@@ -286,7 +286,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              */
             memcpy(&tmpflags, &meta->metaflags, sizeof(uint8_t));
             if (fld_isset(tmpflags, DBMETA_CHKSUM))
-                f_set(&(dbp)->flags, DB_AM_CHKSUM);
+                f_set(&dbp->flags, DB_AM_CHKSUM);
             memcpy(&tmpflags, &meta->encrypt_alg, sizeof(uint8_t));
             if (tmpflags != 0) {
                 if (!CRYPTO_ON(dbp->env)) {
@@ -295,7 +295,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
                     ret = EINVAL;
                     goto err;
                 }
-                f_set(&(dbp)->flags, DB_AM_ENCRYPT);
+                f_set(&dbp->flags, DB_AM_ENCRYPT);
             }
 
             /*

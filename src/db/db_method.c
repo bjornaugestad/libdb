@@ -139,7 +139,7 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
         if ((ret = db_env_create(&dbenv, 0)) != 0)
             return ret;
         env = dbenv->env;
-        f_set(&(env)->flags, ENV_DBLOCAL);
+        f_set(&env->flags, ENV_DBLOCAL);
     } else
         dbenv = env->dbenv;
 
@@ -199,7 +199,7 @@ err:
         __os_free(env, dbp);
     }
 
-    if (dbp != NULL && f_isset((env)->flags, ENV_DBLOCAL))
+    if (dbp != NULL && f_isset(env->flags, ENV_DBLOCAL))
         (void)__env_close(dbp->dbenv, 0);
 
     return ret;
@@ -371,7 +371,7 @@ static int __db_get_byteswapped(DB *dbp, int *isswapped)
 {
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_byteswapped");
 
-    *isswapped = f_isset((dbp)->flags, DB_AM_SWAP) ? 1 : 0;
+    *isswapped = f_isset(dbp->flags, DB_AM_SWAP) ? 1 : 0;
     return 0;
 }
 
@@ -421,7 +421,7 @@ static int __db_get_multiple(DB *dbp)
      * return TRUE.  (We don't need to check it's a Btree, I suppose, but
      * it doesn't hurt.)
      */
-    return (dbp->type == DB_BTREE && f_isset((dbp)->flags, DB_AM_SUBDB) && dbp->meta_pgno == PGNO_BASE_MD
+    return (dbp->type == DB_BTREE && f_isset(dbp->flags, DB_AM_SUBDB) && dbp->meta_pgno == PGNO_BASE_MD
                 ? 1
                 : 0);
 }
@@ -432,7 +432,7 @@ static int __db_get_multiple(DB *dbp)
  */
 static int __db_get_transactional(DB *dbp)
 {
-    return (f_isset((dbp)->flags, DB_AM_TXN) ? 1 : 0);
+    return (f_isset(dbp->flags, DB_AM_TXN) ? 1 : 0);
 }
 
 /*
@@ -588,7 +588,7 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
      * env, we must do it here.
      */
     db_cipher = dbp->env->crypto_handle;
-    if (!f_isset((db_cipher)->flags, CIPHER_ANY) && (ret = db_cipher->init(dbp->env, db_cipher)) != 0)
+    if (!f_isset(db_cipher->flags, CIPHER_ANY) && (ret = db_cipher->init(dbp->env, db_cipher)) != 0)
         return ret;
 
     return (__db_set_flags(dbp, DB_ENCRYPT));
@@ -705,7 +705,7 @@ int __db_get_flags(DB *dbp, uint32_t *flagsp)
         __qam_map_flags(dbp, &f, &mapped_flag);
 #endif
         DB_ASSERT(dbp->env, f == 0);
-        if (f_isset((dbp)->flags, mapped_flag) == mapped_flag)
+        if (f_isset(dbp->flags, mapped_flag) == mapped_flag)
             flags_set(&flags, db_flags[i]);
     }
 
@@ -754,10 +754,10 @@ int __db_get_lorder(DB *dbp, int *db_lorderp)
     /* Flag if the specified byte order requires swapping. */
     switch (ret = __db_byteorder(dbp->env, 1234)) {
     case 0:
-        *db_lorderp = f_isset((dbp)->flags, DB_AM_SWAP) ? 4321 : 1234;
+        *db_lorderp = f_isset(dbp->flags, DB_AM_SWAP) ? 4321 : 1234;
         break;
     case DB_SWAPBYTES:
-        *db_lorderp = f_isset((dbp)->flags, DB_AM_SWAP) ? 1234 : 4321;
+        *db_lorderp = f_isset(dbp->flags, DB_AM_SWAP) ? 1234 : 4321;
         break;
     default:
         return ret;
@@ -779,10 +779,10 @@ int __db_set_lorder(DB *dbp, int db_lorder)
     /* Flag if the specified byte order requires swapping. */
     switch (ret = __db_byteorder(dbp->env, db_lorder)) {
     case 0:
-        f_clear(&(dbp)->flags, DB_AM_SWAP);
+        f_clear(&dbp->flags, DB_AM_SWAP);
         break;
     case DB_SWAPBYTES:
-        f_set(&(dbp)->flags, DB_AM_SWAP);
+        f_set(&dbp->flags, DB_AM_SWAP);
         break;
     default:
         return ret;

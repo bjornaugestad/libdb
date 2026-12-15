@@ -33,7 +33,7 @@ int __mutex_open(ENV *env, int create_ok)
 
     dbenv = env->dbenv;
     if (dbenv->mutex_max == 0 && dbenv->mutex_cnt == 0 && dbenv->mutex_inc == 0 &&
-        f_isset((env)->flags, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)
+        f_isset(env->flags, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)
         return 0;
 
     /*
@@ -57,7 +57,7 @@ int __mutex_open(ENV *env, int create_ok)
      * applications allocate at run-time.  The application may have kicked
      * up our count to allocate its own mutexes, add that in.
      */
-    if (dbenv->mutex_cnt == 0 && f_isset((env)->flags, ENV_PRIVATE | ENV_THREAD) != ENV_PRIVATE)
+    if (dbenv->mutex_cnt == 0 && f_isset(env->flags, ENV_PRIVATE | ENV_THREAD) != ENV_PRIVATE)
         dbenv->mutex_cnt = __lock_region_mutex_count(env) + __log_region_mutex_count(env) +
                            __memp_region_mutex_count(env) + __txn_region_mutex_count(env);
 
@@ -174,7 +174,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
      * in each link.
      */
     env->mutex_handle = mtxmgr;
-    if (f_isset((env)->flags, ENV_PRIVATE)) {
+    if (f_isset(env->flags, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mutex_array;
         mutexp++;
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
@@ -185,7 +185,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     }
     for (mutex = 1; mutex < mtxregion->stat.st_mutex_cnt; ++mutex) {
         mutexp->flags = 0;
-        if (f_isset((env)->flags, ENV_PRIVATE))
+        if (f_isset(env->flags, ENV_PRIVATE))
             mutexp->mutex_next_link = (db_mutex_t)(mutexp + 1);
         else
             mutexp->mutex_next_link = mutex + 1;
@@ -249,7 +249,7 @@ int __mutex_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (f_isset((env)->flags, ENV_PRIVATE)) {
+    if (f_isset(env->flags, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
 
         /* Discard the mutex array. */
@@ -308,7 +308,7 @@ static size_t __mutex_region_max(ENV *env)
     dbenv = env->dbenv;
 
     if ((max = dbenv->mutex_max) == 0) {
-        if (f_isset((env)->flags, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)
+        if (f_isset(env->flags, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)
             max = dbenv->mutex_inc + 1;
         else
             max = __lock_region_mutex_max(env) + __txn_region_mutex_max(env) +

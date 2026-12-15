@@ -167,7 +167,7 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
                     break;
                 /* FALLTHROUGH */
             case LOGREC_DATA:
-                if (downrev ? LOG_SWAPPED(env) : (dbp != NULL && f_isset((dbp)->flags, DB_AM_SWAP)))
+                if (downrev ? LOG_SWAPPED(env) : (dbp != NULL && f_isset(dbp->flags, DB_AM_SWAP)))
                     __db_recordswap(op, hdrsize, hdrstart, (has_data && uinttmp != 0) ? bp : NULL,
                                     1);
                 __db_msgadd(env, &msgbuf, "\t%s: ", hdrname);
@@ -196,7 +196,7 @@ pr_data:
                 /* FALLTHROUGH */
             case LOGREC_PGDDBT:
                 DB_ASSERT(env, hdrstart != NULL);
-                if (dbp != NULL && (downrev ? LOG_SWAPPED(env) : f_isset((dbp)->flags, DB_AM_SWAP))) {
+                if (dbp != NULL && (downrev ? LOG_SWAPPED(env) : f_isset(dbp->flags, DB_AM_SWAP))) {
                     dbt.data = bp;
                     dbt.size = uinttmp;
                     if ((ret = __db_pageswap(env, dbp, hdrstart, hdrsize,
@@ -303,17 +303,17 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
             goto err;
         memcpy(dbp->fileid, argp->uid.data, DB_FILE_ID_LEN);
         dbp->meta_pgno = argp->meta_pgno;
-        f_set(&(dbp)->flags, DB_AM_RECOVER);
+        f_set(&dbp->flags, DB_AM_RECOVER);
         /*
          * We need to swap bytes if we are on a BIGEND machine XOR
          *	we have a BIGEND database.
          */
-        if ((f_isset((env)->flags, ENV_LITTLEENDIAN) == 0) ^ (fld_isset(argp->opcode, DBREG_BIGEND) != 0))
-            f_set(&(dbp)->flags, DB_AM_SWAP);
+        if ((f_isset(env->flags, ENV_LITTLEENDIAN) == 0) ^ (fld_isset(argp->opcode, DBREG_BIGEND) != 0))
+            f_set(&dbp->flags, DB_AM_SWAP);
         if (fld_isset(argp->opcode, DBREG_CHKSUM))
-            f_set(&(dbp)->flags, DB_AM_CHKSUM);
+            f_set(&dbp->flags, DB_AM_CHKSUM);
         if (fld_isset(argp->opcode, DBREG_ENCRYPT))
-            f_set(&(dbp)->flags, DB_AM_ENCRYPT);
+            f_set(&dbp->flags, DB_AM_ENCRYPT);
         if (fld_isset(argp->opcode, DBREG_EXCL))
             f2_set(dbp, DB2_AM_EXCL);
         dbe->dbp = dbp;

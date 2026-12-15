@@ -18,7 +18,7 @@ int __dbt_usercopy(ENV *env, DBT *dbt)
     void *buf;
     int ret;
 
-    if (dbt == NULL || !f_isset((dbt)->flags, DB_DBT_USERCOPY) || dbt->size == 0 || dbt->data != NULL)
+    if (dbt == NULL || !f_isset(dbt->flags, DB_DBT_USERCOPY) || dbt->size == 0 || dbt->data != NULL)
         return 0;
 
     buf = NULL;
@@ -43,15 +43,15 @@ err:
  */
 void __dbt_userfree(ENV *env, DBT *key, DBT *pkey, DBT *data)
 {
-    if (key != NULL && f_isset((key)->flags, DB_DBT_USERCOPY) && key->data != NULL) {
+    if (key != NULL && f_isset(key->flags, DB_DBT_USERCOPY) && key->data != NULL) {
         __os_ufree(env, key->data);
         key->data = NULL;
     }
-    if (pkey != NULL && f_isset((pkey)->flags, DB_DBT_USERCOPY) && pkey->data != NULL) {
+    if (pkey != NULL && f_isset(pkey->flags, DB_DBT_USERCOPY) && pkey->data != NULL) {
         __os_ufree(env, pkey->data);
         pkey->data = NULL;
     }
-    if (data != NULL && f_isset((data)->flags, DB_DBT_USERCOPY) && data->data != NULL) {
+    if (data != NULL && f_isset(data->flags, DB_DBT_USERCOPY) && data->data != NULL) {
         __os_ufree(env, data->data);
         data->data = NULL;
     }

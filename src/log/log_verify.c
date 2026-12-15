@@ -101,9 +101,9 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
         goto err;
     logvrfy_hdl->lv_config = lvconfig;
     if (lvconfig->continue_after_fail)
-        f_set(&(logvrfy_hdl)->flags, DB_LOG_VERIFY_CAF);
+        f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_CAF);
     if (lvconfig->verbose)
-        f_set(&(logvrfy_hdl)->flags, DB_LOG_VERIFY_VERBOSE);
+        f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_VERBOSE);
 
     /* Allocate a log cursor. */
     if ((ret = __log_cursor(dbenv->env, &logc)) != 0) {
@@ -153,7 +153,7 @@ vrfyscroll:
     } else {
         key = start;
         logcflag = DB_SET;
-        f_set(&(logvrfy_hdl)->flags, DB_LOG_VERIFY_PARTIAL);
+        f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_PARTIAL);
     }
     goprev = 0;
 
@@ -163,7 +163,7 @@ vrfyscroll:
      * environment home directory.
      */
     if (lvconfig->dbfile != NULL) {
-        f_set(&(logvrfy_hdl)->flags, DB_LOG_VERIFY_DBFILE | DB_LOG_VERIFY_PARTIAL);
+        f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_DBFILE | DB_LOG_VERIFY_PARTIAL);
         if ((ret = __set_logvrfy_dbfuid(logvrfy_hdl)) != 0)
             goto err;
     }
@@ -193,7 +193,7 @@ startscroll:
             if (ret == DB_NOTFOUND) {
                 /* We may not start from the first log file. */
                 if (logcflag == DB_PREV && key.file > 1)
-                    f_set(&(logvrfy_hdl)->flags, DB_LOG_VERIFY_PARTIAL);
+                    f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_PARTIAL);
                 break;
             }
             __db_err(dbenv->env, ret, "DB_LOGC->get");
@@ -265,18 +265,18 @@ startscroll:
         ret = __db_dispatch(dbenv->env, &dtab, &data, &key, DB_TXN_LOG_VERIFY, logvrfy_hdl);
 
         if (!fwdscroll && ret != 0) {
-            if (!f_isset((logvrfy_hdl)->flags, DB_LOG_VERIFY_CAF)) {
+            if (!f_isset(logvrfy_hdl->flags, DB_LOG_VERIFY_CAF)) {
                 __db_err(dbenv->env, ret, "[%lu][%lu] __db_dispatch", (u_long)key.file,
                          (u_long)key.offset);
                 goto err;
             } else
-                f_set(&(logvrfy_hdl)->flags, DB_LOG_VERIFY_ERR);
+                f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_ERR);
         }
     }
 
     if (fwdscroll) {
         fwdscroll = 0;
-        f_clear(&(logvrfy_hdl)->flags, DB_LOG_VERIFY_FORWARD);
+        f_clear(&logvrfy_hdl->flags, DB_LOG_VERIFY_FORWARD);
         goto vrfyscroll;
     }
 out:
@@ -287,7 +287,7 @@ out:
     ret = 0;
 
     /* If continuing after fail, we can complete the entire log. */
-    if (f_isset((logvrfy_hdl)->flags, DB_LOG_VERIFY_ERR) || f_isset((logvrfy_hdl)->flags, DB_LOG_VERIFY_INTERR))
+    if (f_isset(logvrfy_hdl->flags, DB_LOG_VERIFY_ERR) || f_isset(logvrfy_hdl->flags, DB_LOG_VERIFY_INTERR))
         ret = DB_LOG_VERIFY_BAD;
     /*
      * This function can be called when the environment is alive, so

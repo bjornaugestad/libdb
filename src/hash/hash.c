@@ -213,7 +213,7 @@ static int __hamc_close(DBC *dbc, db_pgno_t root_pgno,
 
 out:
     if (ret != 0)
-        f_set(&(dbc)->flags, DBC_ERROR);
+        f_set(&dbc->flags, DBC_ERROR);
     if (hcp->page != NULL &&
         (t_ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
@@ -317,8 +317,8 @@ int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
     DB_ASSERT(env, hcp->indx == ohcp->indx);
 
     /* Only compare the duplicate offsets if this is a duplicate item. */
-    if ((f_isset((hcp)->flags, H_ISDUP) && hcp->dup_off != ohcp->dup_off) ||
-        f_isset((hcp)->flags, H_DELETED) != f_isset((ohcp)->flags, H_DELETED))
+    if ((f_isset(hcp->flags, H_ISDUP) && hcp->dup_off != ohcp->dup_off) ||
+        f_isset(hcp->flags, H_DELETED) != f_isset(ohcp->flags, H_DELETED))
         *result = 1;
     else
         *result = 0;
@@ -337,7 +337,7 @@ static int __hamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
 
-    if (f_isset((hcp)->flags, H_DELETED))
+    if (f_isset(hcp->flags, H_DELETED))
         return DB_NOTFOUND;
 
     if ((ret = __ham_get_meta(dbc)) != 0)
@@ -352,7 +352,7 @@ static int __hamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 
     DB_ASSERT(dbp->env, IS_DIRTY(hcp->page));
 
-    if (f_isset((hcp)->flags, H_ISDUP)) { /* On-page duplicate. */
+    if (f_isset(hcp->flags, H_ISDUP)) { /* On-page duplicate. */
         if (hcp->dup_off == 0 &&
             DUP_SIZE(hcp->dup_len) ==
                 LEN_HDATA(dbp, hcp->page, hcp->hdr->dbmeta.pagesize, hcp->indx))
@@ -366,7 +366,7 @@ static int __hamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
             repldbt.data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx));
             if ((ret = __ham_replpair(dbc, &repldbt, H_DUPLICATE)) == 0) {
                 hcp->dup_tlen -= DUP_SIZE(hcp->dup_len);
-                f_set(&(hcp)->flags, H_DELETED);
+                f_set(&hcp->flags, H_DELETED);
                 /*
                  * Clear any cached streaming information.
                  */
@@ -405,10 +405,10 @@ int __hamc_dup(DBC *orig_dbc, DBC *new_dbc)
     new->dup_len = orig->dup_len;
     new->dup_tlen = orig->dup_tlen;
 
-    if (f_isset((orig)->flags, H_DELETED))
-        f_set(&(new)->flags, H_DELETED);
-    if (f_isset((orig)->flags, H_ISDUP))
-        f_set(&(new)->flags, H_ISDUP);
+    if (f_isset(orig->flags, H_DELETED))
+        f_set(&new->flags, H_DELETED);
+    if (f_isset(orig->flags, H_ISDUP))
+        f_set(&new->flags, H_ISDUP);
 
     return 0;
 }
@@ -428,7 +428,7 @@ static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     mpf = dbp->mpf;
 
     /* Clear OR'd in additional bits so we can check for flag equality. */
-    if (f_isset((dbc)->flags, DBC_RMW))
+    if (f_isset(dbc->flags, DBC_RMW))
         lock_type = DB_LOCK_WRITE;
     else
         lock_type = DB_LOCK_READ;
@@ -440,10 +440,10 @@ static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     ret = 0;
     switch (flags) {
     case DB_PREV_DUP:
-        f_set(&(hcp)->flags, H_DUPONLY);
+        f_set(&hcp->flags, H_DUPONLY);
         goto prev;
     case DB_PREV_NODUP:
-        f_set(&(hcp)->flags, H_NEXT_NODUP);
+        f_set(&hcp->flags, H_NEXT_NODUP);
         /* FALLTHROUGH */
     case DB_PREV:
         if (IS_INITIALIZED(dbc)) {
@@ -458,10 +458,10 @@ prev:
     case DB_NEXT_DUP:
     case DB_GET_BOTHC:
         /* cgetchk has already determined that the cursor is set. */
-        f_set(&(hcp)->flags, H_DUPONLY);
+        f_set(&hcp->flags, H_DUPONLY);
         goto next;
     case DB_NEXT_NODUP:
-        f_set(&(hcp)->flags, H_NEXT_NODUP);
+        f_set(&hcp->flags, H_NEXT_NODUP);
         /* FALLTHROUGH */
     case DB_NEXT:
         if (IS_INITIALIZED(dbc)) {
@@ -481,7 +481,7 @@ next:
         break;
     case DB_CURRENT:
         /* cgetchk has already determined that the cursor is set. */
-        if (f_isset((hcp)->flags, H_DELETED)) {
+        if (f_isset(hcp->flags, H_DELETED)) {
             ret = DB_KEYEMPTY;
             goto err;
         }
@@ -500,11 +500,11 @@ next:
     for (;;) {
         if (ret != 0 && ret != DB_NOTFOUND)
             goto err;
-        else if (f_isset((hcp)->flags, H_OK)) {
+        else if (f_isset(hcp->flags, H_OK)) {
             if (*pgnop == PGNO_INVALID)
                 ret = __ham_dup_return(dbc, data, flags);
             break;
-        } else if (!f_isset((hcp)->flags, H_NOMORE)) {
+        } else if (!f_isset(hcp->flags, H_NOMORE)) {
             __db_errx(env, DB_STR("1130", "H_NOMORE returned to __hamc_get"));
             ret = EINVAL;
             break;
@@ -525,7 +525,7 @@ next:
                 hcp->pgno = PGNO_INVALID;
                 goto err;
             }
-            f_clear(&(hcp)->flags, H_ISDUP);
+            f_clear(&hcp->flags, H_ISDUP);
             hcp->bucket--;
             hcp->indx = NDX_INVALID;
             hcp->pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
@@ -539,7 +539,7 @@ next:
             hcp->page = NULL;
             hcp->indx = NDX_INVALID;
             hcp->bucket++;
-            f_clear(&(hcp)->flags, H_ISDUP);
+            f_clear(&hcp->flags, H_ISDUP);
             hcp->pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
             if (hcp->bucket > hcp->hdr->max_bucket) {
                 ret = DB_NOTFOUND;
@@ -576,8 +576,8 @@ err:
     if ((t_ret = __ham_release_meta(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
-    f_clear(&(hcp)->flags, H_DUPONLY);
-    f_clear(&(hcp)->flags, H_NEXT_NODUP);
+    f_clear(&hcp->flags, H_DUPONLY);
+    f_clear(&hcp->flags, H_NEXT_NODUP);
 
     return ret;
 }
@@ -624,7 +624,7 @@ static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
     offp = endp;
 
     key_size = 0;
-    lock_mode = f_isset((dbc)->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+    lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
 
 next_pg:
     need_pg = 1;
@@ -703,7 +703,7 @@ back_up:
                             dup_len = 0;
                             dup_off = 0;
                             dup_tlen = 0;
-                            f_clear(&(cp)->flags, H_ISDUP);
+                            f_clear(&cp->flags, H_ISDUP);
                         }
                         goto get_space;
                     }
@@ -747,7 +747,7 @@ get_space:
                     /*
                      * See if we put any data in the buffer.
                      */
-                    if (offp >= endp || f_isset((dbc)->flags, DBC_TRANSIENT)) {
+                    if (offp >= endp || f_isset(dbc->flags, DBC_TRANSIENT)) {
                         data->size = (uint32_t)DB_ALIGN(size + data->ulen - space, 1024);
                         return DB_BUFFER_SMALL;
                     }
@@ -778,7 +778,7 @@ get_space:
              *	dup_tlen.
              *   3. The current item is not a dup.
              */
-            if (f_isset((cp)->flags, H_ISDUP)) {
+            if (f_isset(cp->flags, H_ISDUP)) {
                 /* Case 1 */
                 is_dup = 1;
                 dup_len = cp->dup_len;
@@ -792,7 +792,7 @@ get_space:
                  * make sure the fact we're in a dup set
                  * isn't ignored later.
                  */
-                f_set(&(cp)->flags, H_ISDUP);
+                f_set(&cp->flags, H_ISDUP);
                 dup_off = 0;
                 memcpy(&dup_len, HKEYDATA_DATA(hk), sizeof(db_indx_t));
                 dup_tlen = LEN_HDATA(dbp, pg, pagesize, indx);
@@ -836,7 +836,7 @@ get_space:
                     *offp-- = LEN_HDATA(dbp, pg, pagesize, indx);
                 }
             } while (is_dup && dup_off < dup_tlen && no_dup == 0);
-            f_clear(&(cp)->flags, H_ISDUP);
+            f_clear(&cp->flags, H_ISDUP);
             break;
         case H_OFFDUP:
             memcpy(&pgno, HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
@@ -935,7 +935,7 @@ get_space:
              */
             cp->pgno = BUCKET_TO_PAGE(cp, cp->bucket);
             cp->indx = NDX_INVALID;
-            f_clear(&(cp)->flags, H_ISDUP);
+            f_clear(&cp->flags, H_ISDUP);
             ret = __ham_item_next(dbc, lock_mode, &pgno);
         }
 
@@ -963,7 +963,7 @@ static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
 
-    if (f_isset((hcp)->flags, H_DELETED) && flags != DB_KEYFIRST && flags != DB_KEYLAST &&
+    if (f_isset(hcp->flags, H_DELETED) && flags != DB_KEYFIRST && flags != DB_KEYLAST &&
         flags != DB_OVERWRITE_DUP)
         return DB_NOTFOUND;
 
@@ -987,7 +987,7 @@ static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
                 hcp->indx = NDX_INVALID;
             }
 
-            if (f_isset((data)->flags, DB_DBT_PARTIAL) && data->doff != 0) {
+            if (f_isset(data->flags, DB_DBT_PARTIAL) && data->doff != 0) {
                 /*
                  * A partial put, but the key does not exist
                  * and we are not beginning the write at 0.
@@ -1007,7 +1007,7 @@ static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
 
             ret = __ham_add_el(dbc, key, myval, H_KEYDATA);
             goto done;
-        } else if (ret == 0 && flags == DB_NOOVERWRITE && !f_isset((hcp)->flags, H_DELETED)) {
+        } else if (ret == 0 && flags == DB_NOOVERWRITE && !f_isset(hcp->flags, H_DELETED)) {
             if (*pgnop == PGNO_INVALID)
                 ret = DB_KEYEXIST;
             else
@@ -1037,7 +1037,7 @@ static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
         if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
             0)
             goto done;
-        if (flags == DB_CURRENT || (!(f_isset((dbp)->flags, DB_AM_DUP) || f_isset((key)->flags, DB_DBT_DUPOK)) &&
+        if (flags == DB_CURRENT || (!(f_isset(dbp->flags, DB_AM_DUP) || f_isset(key->flags, DB_DBT_DUPOK)) &&
                                     (flags == DB_KEYFIRST || flags == DB_KEYLAST ||
                                      flags == DB_NODUPDATA || flags == DB_OVERWRITE_DUP)))
             ret = __ham_overwrite(dbc, data, flags);
@@ -1053,16 +1053,16 @@ done:
             hcp->page = NULL;
     }
 
-    if (ret == 0 && f_isset((hcp)->flags, H_EXPAND)) {
+    if (ret == 0 && f_isset(hcp->flags, H_EXPAND)) {
         ret = __ham_expand_table(dbc);
-        f_clear(&(hcp)->flags, H_EXPAND);
+        f_clear(&hcp->flags, H_EXPAND);
         /* If we are out of space, ignore the error. */
         if (ret == ENOSPC && dbc->txn == NULL)
             ret = 0;
-    } else if (ret == 0 && f_isset((hcp)->flags, H_CONTRACT)) {
-        if (!f_isset((dbp)->flags, DB_AM_REVSPLITOFF))
+    } else if (ret == 0 && f_isset(hcp->flags, H_CONTRACT)) {
+        if (!f_isset(dbp->flags, DB_AM_REVSPLITOFF))
             ret = __ham_contract_table(dbc, NULL);
-        f_clear(&(hcp)->flags, H_CONTRACT);
+        f_clear(&hcp->flags, H_CONTRACT);
     }
 
 err2:
@@ -1196,7 +1196,7 @@ static int __ham_expand_table(DBC *dbc)
         lsn = h->lsn;
     } else {
         /* Get the master meta-data page to do allocation. */
-        if (f_isset((dbp)->flags, DB_AM_SUBDB)) {
+        if (f_isset(dbp->flags, DB_AM_SUBDB)) {
             mpgno = PGNO_BASE_MD;
             if ((ret = __db_lget(dbc, 0, mpgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
                 goto err;
@@ -1351,8 +1351,8 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
      * duplicate.  In this case, we do initialization and then
      * let the normal duplicate code handle it. (Case 2)
      */
-    if (!f_isset((hcp)->flags, H_ISDUP) && type == H_DUPLICATE) {
-        f_set(&(hcp)->flags, H_ISDUP);
+    if (!f_isset(hcp->flags, H_ISDUP) && type == H_DUPLICATE) {
+        f_set(&hcp->flags, H_ISDUP);
         hcp->dup_tlen = LEN_HDATA(dbp, hcp->page, hcp->hdr->dbmeta.pagesize, hcp->indx);
         hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
         if (flags == DB_LAST || flags == DB_PREV || flags == DB_PREV_NODUP) {
@@ -1375,13 +1375,13 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
      * Case 4
      */
     if (flags == DB_GET_BOTH || flags == DB_GET_BOTHC || flags == DB_GET_BOTH_RANGE) {
-        if (f_isset((hcp)->flags, H_ISDUP)) {
+        if (f_isset(hcp->flags, H_ISDUP)) {
             /*
              * If we're doing a join, search forward from the
              * current position, not the beginning of the dup set.
              */
             if (flags == DB_GET_BOTHC)
-                f_set(&(hcp)->flags, H_CONTINUE);
+                f_set(&hcp->flags, H_CONTINUE);
 
             __ham_dsearch(dbc, val, &off, &cmp, flags);
 
@@ -1389,7 +1389,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
              * This flag is set nowhere else and is safe to
              * clear unconditionally.
              */
-            f_clear(&(hcp)->flags, H_CONTINUE);
+            f_clear(&hcp->flags, H_CONTINUE);
             hcp->dup_off = off;
         } else {
             hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
@@ -1410,7 +1410,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
                                                : dbp->dup_compare(dbp, &tmp_val, val);
             }
 
-            if (cmp > 0 && flags == DB_GET_BOTH_RANGE && f_isset((dbp)->flags, DB_AM_DUPSORT))
+            if (cmp > 0 && flags == DB_GET_BOTH_RANGE && f_isset(dbp->flags, DB_AM_DUPSORT))
                 cmp = 0;
         }
 
@@ -1422,14 +1422,14 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
      * If we've already got the data for this value, or we're doing a bulk
      * get, we don't want to return the data.
      */
-    if (f_isset((dbc)->flags, DBC_MULTIPLE | DBC_MULTIPLE_KEY) || f_isset((val)->flags, DB_DBT_ISSET))
+    if (f_isset(dbc->flags, DBC_MULTIPLE | DBC_MULTIPLE_KEY) || f_isset(val->flags, DB_DBT_ISSET))
         return 0;
 
     /*
      * Now, everything is initialized, grab a duplicate if
      * necessary.
      */
-    if (f_isset((hcp)->flags, H_ISDUP)) { /* Case 3 */
+    if (f_isset(hcp->flags, H_ISDUP)) { /* Case 3 */
         /*
          * Copy the DBT in case we are retrieving into user
          * memory and we need the parameters for it.  If the
@@ -1483,7 +1483,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
     val->data = myval->data;
     val->size = myval->size;
 
-    f_set(&(val)->flags, DB_DBT_ISSET);
+    f_set(&val->flags, DB_DBT_ISSET);
 
     return 0;
 }
@@ -1506,14 +1506,14 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
     dbp = dbc->dbp;
     env = dbp->env;
     hcp = (HASH_CURSOR *)dbc->internal;
-    if (f_isset((hcp)->flags, H_ISDUP)) {
+    if (f_isset(hcp->flags, H_ISDUP)) {
         /*
          * This is an overwrite of a duplicate. We should never
          * be off-page at this point.
          */
         DB_ASSERT(env, hcp->opd == NULL);
         /* On page dups */
-        if (f_isset((nval)->flags, DB_DBT_PARTIAL)) {
+        if (f_isset(nval->flags, DB_DBT_PARTIAL)) {
             /*
              * We're going to have to get the current item, then
              * construct the record, do any padding and do a
@@ -1667,7 +1667,7 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
             hcp->dup_len = (db_indx_t)nval->size;
         }
         myval = &tmp_val;
-    } else if (!f_isset((nval)->flags, DB_DBT_PARTIAL)) {
+    } else if (!f_isset(nval->flags, DB_DBT_PARTIAL)) {
         /* Put/overwrite */
         memcpy(&tmp_val, nval, sizeof(*nval));
         f_set(&(&tmp_val)->flags, DB_DBT_PARTIAL);
@@ -1682,7 +1682,7 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
         /* Regular partial put */
         myval = nval;
 
-    return (__ham_replpair(dbc, myval, f_isset((hcp)->flags, H_ISDUP) ? H_DUPLICATE : H_KEYDATA));
+    return (__ham_replpair(dbc, myval, f_isset(hcp->flags, H_ISDUP) ? H_DUPLICATE : H_KEYDATA));
 }
 
 /*
@@ -1722,7 +1722,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
     *pgnop = PGNO_INVALID;
     if (hcp->indx == NDX_INVALID) {
         hcp->indx = 0;
-        f_clear(&(hcp)->flags, H_ISDUP);
+        f_clear(&hcp->flags, H_ISDUP);
     }
     while (hcp->pgno != PGNO_INVALID) {
         /* Are we looking for space to insert an item. */
@@ -1744,7 +1744,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
             hcp->seek_found_indx = hcp->indx;
 
         if (match == 0) {
-            f_set(&(hcp)->flags, H_OK);
+            f_set(&hcp->flags, H_OK);
             dk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
             if (HPAGE_PTYPE(dk) == H_OFFDUP)
                 memcpy(pgnop, HOFFDUP_PGNO(dk), sizeof(db_pgno_t));
@@ -1759,7 +1759,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
         if ((ret = __ham_next_cpage(dbc, next_pgno)) != 0)
             return ret;
     }
-    f_set(&(hcp)->flags, H_NOMORE);
+    f_set(&hcp->flags, H_NOMORE);
     return DB_NOTFOUND;
 }
 
@@ -1805,7 +1805,7 @@ static int __hamc_update_getorder(DBC *cp, DBC *dbc, uint32_t *orderp,
     if (cp == dbc || cp->dbtype != DB_HASH)
         return 0;
     lcp = (HASH_CURSOR *)cp->internal;
-    if (f_isset((lcp)->flags, H_DELETED) && hcp->pgno == lcp->pgno && hcp->indx == lcp->indx &&
+    if (f_isset(lcp->flags, H_DELETED) && hcp->pgno == lcp->pgno && hcp->indx == lcp->indx &&
         *orderp < lcp->order && (!is_dup || hcp->dup_off == lcp->dup_off) &&
         !MVCC_SKIP_CURADJ(cp, lcp->pgno))
         *orderp = lcp->order;
@@ -1853,9 +1853,9 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
              * We are "undeleting" so unmark all
              * cursors with the same order.
              */
-            if (lcp->indx == hcp->indx && f_isset((lcp)->flags, H_DELETED)) {
+            if (lcp->indx == hcp->indx && f_isset(lcp->flags, H_DELETED)) {
                 if (lcp->order == hcp->order)
-                    f_clear(&(lcp)->flags, H_DELETED);
+                    f_clear(&lcp->flags, H_DELETED);
                 else if (lcp->order > hcp->order) {
 
                     /*
@@ -1875,11 +1875,11 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
         } else {
             if (lcp->indx > hcp->indx) {
                 lcp->indx -= 2;
-                if (lcp->indx == hcp->indx && f_isset((lcp)->flags, H_DELETED))
+                if (lcp->indx == hcp->indx && f_isset(lcp->flags, H_DELETED))
                     lcp->order += args->order;
-            } else if (lcp->indx == hcp->indx && !f_isset((lcp)->flags, H_DELETED)) {
-                f_set(&(lcp)->flags, H_DELETED);
-                f_clear(&(lcp)->flags, H_ISDUP);
+            } else if (lcp->indx == hcp->indx && !f_isset(lcp->flags, H_DELETED)) {
+                f_set(&lcp->flags, H_DELETED);
+                f_clear(&lcp->flags, H_ISDUP);
                 lcp->order = args->order;
             }
         }
@@ -1891,11 +1891,11 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
          */
         if (args->was_add == 1) {
             lcp->dup_tlen += args->len;
-            if (lcp->dup_off == hcp->dup_off && f_isset((hcp)->flags, H_DELETED) &&
-                f_isset((lcp)->flags, H_DELETED)) {
+            if (lcp->dup_off == hcp->dup_off && f_isset(hcp->flags, H_DELETED) &&
+                f_isset(lcp->flags, H_DELETED)) {
                 /* Abort of a delete. */
                 if (lcp->order == hcp->order)
-                    f_clear(&(lcp)->flags, H_DELETED);
+                    f_clear(&lcp->flags, H_DELETED);
                 else if (lcp->order > hcp->order) {
                     lcp->order -= (hcp->order - 1);
                     lcp->dup_off += args->len;
@@ -1907,10 +1907,10 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
             lcp->dup_tlen -= args->len;
             if (lcp->dup_off > hcp->dup_off) {
                 lcp->dup_off -= args->len;
-                if (lcp->dup_off == hcp->dup_off && f_isset((lcp)->flags, H_DELETED))
+                if (lcp->dup_off == hcp->dup_off && f_isset(lcp->flags, H_DELETED))
                     lcp->order += args->order;
-            } else if (!args->was_mod && lcp->dup_off == hcp->dup_off && !f_isset((lcp)->flags, H_DELETED)) {
-                f_set(&(lcp)->flags, H_DELETED);
+            } else if (!args->was_mod && lcp->dup_off == hcp->dup_off && !f_isset(lcp->flags, H_DELETED)) {
+                f_set(&lcp->flags, H_DELETED);
                 lcp->order = args->order;
             }
         }

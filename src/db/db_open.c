@@ -82,17 +82,17 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
      * no way of knowing which dbp goes with which thread, so whichever
      * one it finds has to be usable in any of them.)
      */
-    if (f_isset((env)->flags, ENV_THREAD))
+    if (f_isset(env->flags, ENV_THREAD))
         flags_set(&flags, DB_THREAD);
 
     /* Convert any DB->open flags. */
     if (flags_isset(flags, DB_RDONLY))
-        f_set(&(dbp)->flags, DB_AM_RDONLY);
+        f_set(&dbp->flags, DB_AM_RDONLY);
     if (flags_isset(flags, DB_READ_UNCOMMITTED))
-        f_set(&(dbp)->flags, DB_AM_READ_UNCOMMITTED);
+        f_set(&dbp->flags, DB_AM_READ_UNCOMMITTED);
 
     if (IS_REAL_TXN(txn))
-        f_set(&(dbp)->flags, DB_AM_TXN);
+        f_set(&dbp->flags, DB_AM_TXN);
 
     /* Fill in the type. */
     dbp->type = type;
@@ -122,8 +122,8 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
                 return ENOENT;
             }
 
-            f_set(&(dbp)->flags, DB_AM_INMEM);
-            f_set(&(dbp)->flags, DB_AM_CREATED);
+            f_set(&dbp->flags, DB_AM_INMEM);
+            f_set(&dbp->flags, DB_AM_CREATED);
 
             if (dbp->type == DB_UNKNOWN) {
                 __db_errx(env, DB_STR("0636", "DBTYPE of unknown without existing file"));
@@ -173,7 +173,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
          * read-only.  The create will force it to be read/write
          * So clear the RDONLY flag if we just created it.
          */
-        if (!f_isset((dbp)->flags, DB_AM_RDONLY))
+        if (!f_isset(dbp->flags, DB_AM_RDONLY))
             flags_clear(&flags, DB_RDONLY);
     } else {
         if (dbp->p_internal != NULL) {
@@ -192,7 +192,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
         return ret;
 
     /* For in-memory databases, we now need to open/create the database. */
-    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
+    if (f_isset(dbp->flags, DB_AM_INMEM)) {
         if (dname == NULL)
             ret = __db_new_file(dbp, ip, txn, NULL, NULL);
         else {
@@ -246,7 +246,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
      * for a handle lock downgrade or lockevent in the case of named
      * files.
      */
-    if (!f_isset((dbp)->flags, DB_AM_RECOVER) && (fname != NULL || dname != NULL) &&
+    if (!f_isset(dbp->flags, DB_AM_RECOVER) && (fname != NULL || dname != NULL) &&
         LOCK_ISSET(dbp->handle_lock)) {
         if (IS_REAL_TXN(txn))
             ret = __txn_lockevent(env, txn, dbp, &dbp->handle_lock, dbp->locker);
@@ -284,7 +284,7 @@ int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const ch
      * For in-memory database, it is created by mpool and doesn't
      * take any lock, so temporarily turn off the lock checking here.
      */
-    if (f_isset((dbp)->flags, DB_AM_INMEM))
+    if (f_isset(dbp->flags, DB_AM_INMEM))
         LOCK_CHECK_OFF(ip);
 
     switch (dbp->type) {
@@ -316,7 +316,7 @@ int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const ch
 
     DB_TEST_RECOVERY(dbp, DB_TEST_POSTSYNC, ret, name);
 
-    if (f_isset((dbp)->flags, DB_AM_INMEM))
+    if (f_isset(dbp->flags, DB_AM_INMEM))
         LOCK_CHECK_ON(ip);
 
     DB_TEST_RECOVERY_LABEL
@@ -333,7 +333,7 @@ int __db_init_subdb(DB *mdbp, DB *dbp, const char *name, DB_THREAD_INFO *ip, DB_
     int ret, t_ret;
 
     ret = 0;
-    if (!f_isset((dbp)->flags, DB_AM_CREATED)) {
+    if (!f_isset(dbp->flags, DB_AM_CREATED)) {
         /* Subdb exists; read meta-data page and initialize. */
         mpf = mdbp->mpf;
         if ((ret = __memp_fget(mpf, &dbp->meta_pgno, ip, txn, 0, &meta)) != 0)
@@ -391,7 +391,7 @@ int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
 
     if (fld_isset(meta->metaflags, DBMETA_CHKSUM)) {
         if (dbp != NULL)
-            f_set(&(dbp)->flags, DB_AM_CHKSUM);
+            f_set(&dbp->flags, DB_AM_CHKSUM);
 
         is_hmac = meta->encrypt_alg == 0 ? 0 : 1;
         chksum = ((BTMETA *)meta)->chksum;
@@ -422,7 +422,7 @@ chk_retry:
             }
         }
     } else if (dbp != NULL)
-        f_clear(&(dbp)->flags, DB_AM_CHKSUM);
+        f_clear(&dbp->flags, DB_AM_CHKSUM);
 
 #ifdef HAVE_CRYPTO
     if (__crypto_decrypt_meta(env, dbp, (uint8_t *)meta, flags_isset(flags, DB_CHK_META)) != 0)
@@ -486,7 +486,7 @@ int __db_meta_setup(ENV *env, DB *dbp, const char *name, DBMETA *meta, uint32_t 
      * we don't consider it an error, for example, if the user set
      * an expected byte order and the found file doesn't match it.
      */
-    f_clear(&(dbp)->flags, DB_AM_SWAP | DB_AM_IN_RENAME);
+    f_clear(&dbp->flags, DB_AM_SWAP | DB_AM_IN_RENAME);
     magic = meta->magic;
 
 swap_retry:
@@ -504,18 +504,18 @@ swap_retry:
          * subdatabase had its meta-data page allocated, but
          * not yet initialized.
          */
-        if (f_isset((dbp)->flags, DB_AM_SUBDB) &&
+        if (f_isset(dbp->flags, DB_AM_SUBDB) &&
             ((IS_RECOVERING(env) && f_isset((env->lg_handle)->flags, DBLOG_FORCE_OPEN)) ||
              meta->pgno != PGNO_INVALID))
             return ENOENT;
 
         goto bad_format;
     default:
-        if (f_isset((dbp)->flags, DB_AM_SWAP))
+        if (f_isset(dbp->flags, DB_AM_SWAP))
             goto bad_format;
 
         M_32_SWAP(magic);
-        f_set(&(dbp)->flags, DB_AM_SWAP);
+        f_set(&dbp->flags, DB_AM_SWAP);
         goto swap_retry;
     }
 
@@ -540,7 +540,7 @@ swap_retry:
             goto bad_format;
 
         flags = meta->flags;
-        if (f_isset((dbp)->flags, DB_AM_SWAP))
+        if (f_isset(dbp->flags, DB_AM_SWAP))
             M_32_SWAP(flags);
         if (flags_isset(flags, BTM_RECNO))
             dbp->type = DB_RECNO;
@@ -573,7 +573,7 @@ swap_retry:
             return ret;
         break;
     case DB_RENAMEMAGIC:
-        f_set(&(dbp)->flags, DB_AM_IN_RENAME);
+        f_set(&dbp->flags, DB_AM_IN_RENAME);
 
         /* Copy the file's ID. */
         memcpy(dbp->fileid, ((DBMETA *)meta)->uid, DB_FILE_ID_LEN);
@@ -589,7 +589,7 @@ swap_retry:
     return 0;
 
 bad_format:
-    if (f_isset((dbp)->flags, DB_AM_RECOVER))
+    if (f_isset(dbp->flags, DB_AM_RECOVER))
         ret = ENOENT;
     else
         __db_errx(env,
@@ -733,8 +733,8 @@ static int __db_handle_lock(DB *dbp)
      * their own handle locks so that the client cannot open any
      * external handles on that database.
      */
-    f_clear(&(dbp)->flags, DB_AM_RECOVER);
-    f_set(&(dbp)->flags, DB_AM_NOT_DURABLE);
+    f_clear(&dbp->flags, DB_AM_RECOVER);
+    f_set(&dbp->flags, DB_AM_NOT_DURABLE);
 
     /* Begin exclusive handle lockout. */
     dbp->mpf->mfp->excl_lockout = 1;

@@ -98,7 +98,7 @@ int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_
      * If this is marked dummy, we are using it to unpin a buffer for
      * another thread.
      */
-    if (f_isset((dbmfp)->flags, MP_DUMMY))
+    if (f_isset(dbmfp->flags, MP_DUMMY))
         goto unpin;
 
     /*

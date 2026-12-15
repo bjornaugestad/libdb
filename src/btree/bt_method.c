@@ -135,7 +135,7 @@ static int __ram_set_re_delim(DB *dbp, int re_delim)
     t = dbp->bt_internal;
 
     t->re_delim = re_delim;
-    f_set(&(dbp)->flags, DB_AM_DELIMITER);
+    f_set(&dbp->flags, DB_AM_DELIMITER);
 
     return 0;
 }
@@ -161,7 +161,7 @@ static int __ram_set_re_len(DB *dbp, uint32_t re_len)
     q->re_len = re_len;
 #endif
 
-    f_set(&(dbp)->flags, DB_AM_FIXEDLEN);
+    f_set(&dbp->flags, DB_AM_FIXEDLEN);
 
     return 0;
 }
@@ -187,7 +187,7 @@ static int __ram_set_re_pad(DB *dbp, int re_pad)
     q->re_pad = re_pad;
 #endif
 
-    f_set(&(dbp)->flags, DB_AM_PAD);
+    f_set(&dbp->flags, DB_AM_PAD);
 
     return 0;
 }
@@ -245,7 +245,7 @@ int __bam_db_create(DB *dbp)
      * DB_AM_COMPRESS may have been set in __bam_metachk before the
      * bt_internal structure existed.
      */
-    if (f_isset((dbp)->flags, DB_AM_COMPRESS) && (ret = __bam_set_bt_compress(dbp, NULL, NULL)) != 0)
+    if (f_isset(dbp->flags, DB_AM_COMPRESS) && (ret = __bam_set_bt_compress(dbp, NULL, NULL)) != 0)
         return ret;
 #endif
 
@@ -361,11 +361,11 @@ int __bam_set_flags(DB *dbp, uint32_t *flagsp)
         DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
 
     /* DB_DUP/DB_DUPSORT is incompatible with DB_RECNUM. */
-    if (flags_isset(flags, DB_DUP | DB_DUPSORT) && f_isset((dbp)->flags, DB_AM_RECNUM))
+    if (flags_isset(flags, DB_DUP | DB_DUPSORT) && f_isset(dbp->flags, DB_AM_RECNUM))
         goto incompat;
 
     /* DB_RECNUM is incompatible with DB_DUP/DB_DUPSORT. */
-    if (flags_isset(flags, DB_RECNUM) && f_isset((dbp)->flags, DB_AM_DUP))
+    if (flags_isset(flags, DB_RECNUM) && f_isset(dbp->flags, DB_AM_DUP))
         goto incompat;
 
     /* DB_RECNUM is incompatible with DB_DUP/DB_DUPSORT. */
@@ -380,7 +380,7 @@ int __bam_set_flags(DB *dbp, uint32_t *flagsp)
     }
 
     /* DB_DUP without DB_DUPSORT is incompatible with compression */
-    if (flags_isset(flags, DB_DUP) && !flags_isset(flags, DB_DUPSORT) && !f_isset((dbp)->flags, DB_AM_DUPSORT) &&
+    if (flags_isset(flags, DB_DUP) && !flags_isset(flags, DB_DUPSORT) && !f_isset(dbp->flags, DB_AM_DUPSORT) &&
         DB_IS_COMPRESSED(dbp)) {
         __db_errx(dbp->env,
                   DB_STR("1025", "DB_DUP cannot be used with compression without DB_DUPSORT"));
@@ -444,13 +444,13 @@ int __bam_set_bt_compress(DB *dbp,
     t = dbp->bt_internal;
 
     /* compression is incompatible with DB_RECNUM */
-    if (f_isset((dbp)->flags, DB_AM_RECNUM)) {
+    if (f_isset(dbp->flags, DB_AM_RECNUM)) {
         __db_errx(dbp->env, DB_STR("1027", "compression cannot be used with DB_RECNUM"));
         return EINVAL;
     }
 
     /* compression is incompatible with DB_DUP without DB_DUPSORT */
-    if (f_isset((dbp)->flags, DB_AM_DUP) && !f_isset((dbp)->flags, DB_AM_DUPSORT)) {
+    if (f_isset(dbp->flags, DB_AM_DUP) && !f_isset(dbp->flags, DB_AM_DUPSORT)) {
         __db_errx(dbp->env,
                   DB_STR("1028", "compression cannot be used with DB_DUP without DB_DUPSORT"));
         return EINVAL;
@@ -468,11 +468,11 @@ int __bam_set_bt_compress(DB *dbp,
             DB_STR("1029", "to enable compression you need to supply both function arguments"));
         return EINVAL;
     }
-    f_set(&(dbp)->flags, DB_AM_COMPRESS);
+    f_set(&dbp->flags, DB_AM_COMPRESS);
 
     /* Copy dup_compare to compress_dup_compare, and use the compression
        duplicate compare */
-    if (f_isset((dbp)->flags, DB_AM_DUPSORT)) {
+    if (f_isset(dbp->flags, DB_AM_DUPSORT)) {
         t->compress_dup_compare = dbp->dup_compare;
         dbp->dup_compare = __bam_compress_dupcmp;
     }

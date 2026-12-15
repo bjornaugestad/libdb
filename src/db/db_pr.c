@@ -759,7 +759,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         case P_IBTREE:
             bi = sp;
 
-            if (f_isset((dbp)->flags, DB_AM_RECNUM))
+            if (f_isset(dbp->flags, DB_AM_RECNUM))
                 __db_msgadd(env, mbp, "count: %4lu ", (u_long)bi->nrecs);
             __db_msgadd(env, mbp, "pgno: %4lu type: %lu ", (u_long)bi->pgno, (u_long)bi->type);
             switch (B_TYPE(bi->type)) {
@@ -1285,7 +1285,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &pip)) != 0)
             return ret;
 
-        if (f_isset((vdp)->flags, SALVAGE_PRINTABLE))
+        if (f_isset(vdp->flags, SALVAGE_PRINTABLE))
             pflag = 1;
         using_vdp = 1;
     } else {
@@ -1302,7 +1302,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
     else if (using_vdp)
         switch (pip->type) {
         case P_BTREEMETA:
-            if (f_isset((pip)->flags, VRFY_IS_RECNO))
+            if (f_isset(pip->flags, VRFY_IS_RECNO))
                 dbtype = DB_RECNO;
             else
                 dbtype = DB_BTREE;
@@ -1323,7 +1323,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
              * the verifier for pip to be non-NULL.) Pretend we're
              * a Btree and salvage what we can.
              */
-            DB_ASSERT(env, f_isset((dbp)->flags, DB_AM_VERIFYING));
+            DB_ASSERT(env, f_isset(dbp->flags, DB_AM_VERIFYING));
             dbtype = DB_BTREE;
             break;
         }
@@ -1359,13 +1359,13 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if ((ret = callback(handle, "type=btree\n")) != 0)
             goto err;
         if (using_vdp)
-            tmp_int = f_isset((pip)->flags, VRFY_HAS_RECNUMS) ? 1 : 0;
+            tmp_int = f_isset(pip->flags, VRFY_HAS_RECNUMS) ? 1 : 0;
         else {
             if ((ret = __db_get_flags(dbp, &flags)) != 0) {
                 __db_err(env, ret, "DB->get_flags");
                 goto err;
             }
-            tmp_int = f_isset((dbp)->flags, DB_AM_RECNUM) ? 1 : 0;
+            tmp_int = f_isset(dbp->flags, DB_AM_RECNUM) ? 1 : 0;
         }
         if (tmp_int && (ret = callback(handle, "recnum=1\n")) != 0)
             goto err;
@@ -1498,16 +1498,16 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if ((ret = callback(handle, "type=recno\n")) != 0)
             goto err;
         if (using_vdp)
-            tmp_int = f_isset((pip)->flags, VRFY_IS_RRECNO) ? 1 : 0;
+            tmp_int = f_isset(pip->flags, VRFY_IS_RRECNO) ? 1 : 0;
         else
-            tmp_int = f_isset((dbp)->flags, DB_AM_RENUMBER) ? 1 : 0;
+            tmp_int = f_isset(dbp->flags, DB_AM_RENUMBER) ? 1 : 0;
         if (tmp_int != 0 && (ret = callback(handle, "renumber=1\n")) != 0)
             goto err;
 
         if (using_vdp)
-            tmp_int = f_isset((pip)->flags, VRFY_IS_FIXEDLEN) ? 1 : 0;
+            tmp_int = f_isset(pip->flags, VRFY_IS_FIXEDLEN) ? 1 : 0;
         else
-            tmp_int = f_isset((dbp)->flags, DB_AM_FIXEDLEN) ? 1 : 0;
+            tmp_int = f_isset(dbp->flags, DB_AM_FIXEDLEN) ? 1 : 0;
         if (tmp_int) {
             if (using_vdp)
                 tmp_u_int32 = pip->re_len;
@@ -1538,17 +1538,17 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
     }
 
     if (using_vdp) {
-        if (f_isset((pip)->flags, VRFY_HAS_CHKSUM))
+        if (f_isset(pip->flags, VRFY_HAS_CHKSUM))
             if ((ret = callback(handle, "chksum=1\n")) != 0)
                 goto err;
-        if (f_isset((pip)->flags, VRFY_HAS_DUPS))
+        if (f_isset(pip->flags, VRFY_HAS_DUPS))
             if ((ret = callback(handle, "duplicates=1\n")) != 0)
                 goto err;
-        if (f_isset((pip)->flags, VRFY_HAS_DUPSORT))
+        if (f_isset(pip->flags, VRFY_HAS_DUPSORT))
             if ((ret = callback(handle, "dupsort=1\n")) != 0)
                 goto err;
 #ifdef HAVE_COMPRESSION
-        if (f_isset((pip)->flags, VRFY_HAS_COMPRESS))
+        if (f_isset(pip->flags, VRFY_HAS_COMPRESS))
             if ((ret = callback(handle, "compressed=1\n")) != 0)
                 goto err;
 #endif
@@ -1559,13 +1559,13 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
          * we ignore it for now.
          */
     } else {
-        if (f_isset((dbp)->flags, DB_AM_CHKSUM))
+        if (f_isset(dbp->flags, DB_AM_CHKSUM))
             if ((ret = callback(handle, "chksum=1\n")) != 0)
                 goto err;
-        if (f_isset((dbp)->flags, DB_AM_DUP))
+        if (f_isset(dbp->flags, DB_AM_DUP))
             if ((ret = callback(handle, "duplicates=1\n")) != 0)
                 goto err;
-        if (f_isset((dbp)->flags, DB_AM_DUPSORT))
+        if (f_isset(dbp->flags, DB_AM_DUPSORT))
             if ((ret = callback(handle, "dupsort=1\n")) != 0)
                 goto err;
 #ifdef HAVE_COMPRESSION
@@ -1573,7 +1573,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
             if ((ret = callback(handle, "compressed=1\n")) != 0)
                 goto err;
 #endif
-        if (!f_isset((dbp)->flags, DB_AM_PGDEF)) {
+        if (!f_isset(dbp->flags, DB_AM_PGDEF)) {
             snprintf(buf, buflen, "db_pagesize=%lu\n", (u_long)dbp->pgsize);
             if ((ret = callback(handle, buf)) != 0)
                 goto err;

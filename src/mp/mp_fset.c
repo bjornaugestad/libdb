@@ -52,7 +52,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
         flags = DB_MPOOL_DIRTY;
     DB_ASSERT(env, flags == DB_MPOOL_DIRTY || flags == DB_MPOOL_EDIT);
 
-    if (f_isset((dbmfp)->flags, MP_READONLY)) {
+    if (f_isset(dbmfp->flags, MP_READONLY)) {
         __db_errx(env, DB_STR_A("3008", "%s: dirty flag set for readonly file page", "%s"),
                   __memp_fn(dbmfp));
         return EACCES;

@@ -71,7 +71,7 @@ static void __db_init_meta(DB *dbp, void *p, db_pgno_t pgno, uint32_t pgtype)
     memset(meta, 0, sizeof(DBMETA));
     meta->lsn = save_lsn;
     meta->pagesize = dbp->pgsize;
-    if (f_isset((dbp)->flags, DB_AM_CHKSUM))
+    if (f_isset(dbp->flags, DB_AM_CHKSUM))
         fld8_set(&meta->metaflags, DBMETA_CHKSUM);
     meta->pgno = pgno;
     meta->type = (uint8_t)pgtype;
@@ -998,9 +998,9 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
      * We do not always check if we're configured for locking before
      * calling __db_lget to acquire the lock.
      */
-    if (CDB_LOCKING(env) || !LOCKING_ON(env) || f_isset((dbc)->flags, DBC_DONTLOCK) ||
-        (f_isset((dbc)->flags, DBC_RECOVER) && (action != LCK_ROLLBACK || IS_REP_CLIENT(env))) ||
-        (action != LCK_ALWAYS && f_isset((dbc)->flags, DBC_OPD))) {
+    if (CDB_LOCKING(env) || !LOCKING_ON(env) || f_isset(dbc->flags, DBC_DONTLOCK) ||
+        (f_isset(dbc->flags, DBC_RECOVER) && (action != LCK_ROLLBACK || IS_REP_CLIENT(env))) ||
+        (action != LCK_ALWAYS && f_isset(dbc->flags, DBC_OPD))) {
         LOCK_INIT(*lockp);
         return 0;
     }
@@ -1011,14 +1011,14 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
      * instead acquires a SIREAD marker, and SSI writes are flagged so the
      * lock manager can track read/write antidependencies.
      */
-    if (MULTIVERSION(dbp) && mode == DB_LOCK_READ && txn != NULL && f_isset((txn)->flags, TXN_SNAPSHOT)) {
-        if (!f_isset((txn)->flags, TXN_SNAPSHOT_SAFE)) {
+    if (MULTIVERSION(dbp) && mode == DB_LOCK_READ && txn != NULL && f_isset(txn->flags, TXN_SNAPSHOT)) {
+        if (!f_isset(txn->flags, TXN_SNAPSHOT_SAFE)) {
             LOCK_INIT(*lockp);
             return 0;
         }
         lkflags |= DB_LOCK_SNAPSHOT_SAFE;
         mode = DB_LOCK_SIREAD;
-    } else if (MULTIVERSION(dbp) && txn != NULL && f_isset((txn)->flags, TXN_SNAPSHOT_SAFE))
+    } else if (MULTIVERSION(dbp) && txn != NULL && f_isset(txn->flags, TXN_SNAPSHOT_SAFE))
         lkflags |= DB_LOCK_SNAPSHOT_SAFE;
 
     /*
@@ -1040,10 +1040,10 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
         dbc->lock.type = DB_DATABASE_LOCK;
         dbc->lock.pgno = PGNO_BASE_MD;
         if ((ret = __lock_get(env, dbc->locker, DB_LOCK_NOWAIT, &dbc->lock_dbt,
-                              f_isset((dbp)->flags, DB_AM_RDONLY) ? DB_LOCK_READ : DB_LOCK_WRITE, lockp)) ==
+                              f_isset(dbp->flags, DB_AM_RDONLY) ? DB_LOCK_READ : DB_LOCK_WRITE, lockp)) ==
             0) {
             if (f_isset((dbp->mpf->mfp)->flags, MP_DATABASE_LOCKING)) {
-                f_set(&(dbc)->flags, DBC_DONTLOCK);
+                f_set(&dbc->flags, DBC_DONTLOCK);
                 if (!IS_REAL_TXN(txn))
                     dbc->mylock = *lockp;
                 LOCK_INIT(*lockp);
@@ -1067,10 +1067,10 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
         dbc->lock.type = DB_PAGE_LOCK;
     lkflags &= ~DB_LOCK_RECORD;
 
-    if (f_isset((dbc)->flags, DBC_READ_UNCOMMITTED) && mode == DB_LOCK_READ)
+    if (f_isset(dbc->flags, DBC_READ_UNCOMMITTED) && mode == DB_LOCK_READ)
         mode = DB_LOCK_READ_UNCOMMITTED;
 
-    has_timeout = f_isset((dbc)->flags, DBC_RECOVER) || (txn != NULL && f_isset((txn)->flags, TXN_LOCKTIMEOUT));
+    has_timeout = f_isset(dbc->flags, DBC_RECOVER) || (txn != NULL && f_isset(txn->flags, TXN_LOCKTIMEOUT));
 
     /*
      * Transactional locking.
@@ -1084,12 +1084,12 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
         action = 0;
     else if (dbc->txn == NULL || action == LCK_COUPLE_ALWAYS)
         action = LCK_COUPLE;
-    else if (f_isset((dbc)->flags, DBC_READ_COMMITTED | DBC_WAS_READ_COMMITTED) &&
+    else if (f_isset(dbc->flags, DBC_READ_COMMITTED | DBC_WAS_READ_COMMITTED) &&
              lockp->mode == DB_LOCK_READ)
         action = LCK_COUPLE;
     else if (lockp->mode == DB_LOCK_READ_UNCOMMITTED)
         action = LCK_COUPLE;
-    else if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) && !f_isset((dbc)->flags, DBC_ERROR) &&
+    else if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) && !f_isset(dbc->flags, DBC_ERROR) &&
              lockp->mode == DB_LOCK_WRITE)
         action = LCK_DOWNGRADE;
     else
@@ -1119,7 +1119,7 @@ do_couple:
         UMRW_SET(couple[i].timeout);
         i++;
         if (has_timeout)
-            couple[0].timeout = f_isset((dbc)->flags, DBC_RECOVER) ? 0 : txn->lock_timeout;
+            couple[0].timeout = f_isset(dbc->flags, DBC_RECOVER) ? 0 : txn->lock_timeout;
         if (action == LCK_COUPLE || action == LCK_DOWNGRADE) {
             couple[i].op = DB_LOCK_PUT;
             couple[i].lock = *lockp;
@@ -1133,7 +1133,7 @@ do_couple:
     }
 
     if (txn != NULL && ret == DB_LOCK_DEADLOCK)
-        f_set(&(txn)->flags, TXN_DEADLOCK);
+        f_set(&txn->flags, TXN_DEADLOCK);
     return ((ret == DB_LOCK_NOTGRANTED && !f_isset((env->dbenv)->flags, DB_ENV_TIME_NOTGRANTED))
                 ? DB_LOCK_DEADLOCK
                 : ret);
@@ -1205,12 +1205,12 @@ int __db_lput(DBC *dbc, DB_LOCK *lockp)
      * Downgrade write locks if we are supporting dirty readers unless
      * there was an error.
      */
-    if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) && !f_isset((dbc)->flags, DBC_ERROR) &&
+    if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) && !f_isset(dbc->flags, DBC_ERROR) &&
         lockp->mode == DB_LOCK_WRITE)
         action = LCK_DOWNGRADE;
     else if (dbc->txn == NULL)
         action = LCK_COUPLE;
-    else if (f_isset((dbc)->flags, DBC_READ_COMMITTED | DBC_WAS_READ_COMMITTED) &&
+    else if (f_isset(dbc->flags, DBC_READ_COMMITTED | DBC_WAS_READ_COMMITTED) &&
              lockp->mode == DB_LOCK_READ)
         action = LCK_COUPLE;
     else if (lockp->mode == DB_LOCK_READ_UNCOMMITTED)

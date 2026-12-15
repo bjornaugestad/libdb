@@ -48,7 +48,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      */
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (dbmfp->mfp == mfp && !f_isset((dbmfp)->flags, MP_READONLY)) {
+    if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
         ++dbmfp->ref;
         break;
     }
@@ -90,7 +90,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      * !!!
      * It's the caller's choice if we're going to open extent files.
      */
-    if (!open_extents && f_isset((mfp)->flags, MP_EXTENT))
+    if (!open_extents && f_isset(mfp->flags, MP_EXTENT))
         return EPERM;
 
     /*
@@ -113,7 +113,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      * has already been closed in another process, in which case it should
      * be marked dead.
      */
-    if (f_isset((mfp)->flags, MP_TEMP) || mfp->no_backing_file)
+    if (f_isset(mfp->flags, MP_TEMP) || mfp->no_backing_file)
         return EPERM;
 
     /*
@@ -182,12 +182,12 @@ pgwrite:
          * Getting the mfp mutex while holding the dbmp is
          * ok we never do it in the reverse order.
          */
-        if (!f_isset((dbmfp)->flags, MP_FLUSH)) {
-            f_set(&(dbmfp)->flags, MP_FLUSH);
+        if (!f_isset(dbmfp->flags, MP_FLUSH)) {
+            f_set(&dbmfp->flags, MP_FLUSH);
             MUTEX_LOCK(env, dbmfp->mfp->mutex);
-            if (!f_isset((dbmfp)->flags, MP_FOR_FLUSH)) {
+            if (!f_isset(dbmfp->flags, MP_FOR_FLUSH)) {
                 mfp->neutral_cnt++;
-                f_set(&(dbmfp)->flags, MP_FOR_FLUSH);
+                f_set(&dbmfp->flags, MP_FOR_FLUSH);
             }
             MUTEX_UNLOCK(env, dbmfp->mfp->mutex);
         }
@@ -512,12 +512,12 @@ static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
     mfp = dbmfp->mfp;
     MUTEX_LOCK(env, dbmp->mutex);
     if (!w->opened && dbmfp->ref == 1) {
-        if (!f_isset((dbmfp)->flags, MP_FLUSH)) {
-            f_set(&(dbmfp)->flags, MP_FLUSH);
+        if (!f_isset(dbmfp->flags, MP_FLUSH)) {
+            f_set(&dbmfp->flags, MP_FLUSH);
             MUTEX_LOCK(env, mfp->mutex);
-            if (!f_isset((dbmfp)->flags, MP_FOR_FLUSH)) {
+            if (!f_isset(dbmfp->flags, MP_FOR_FLUSH)) {
                 mfp->neutral_cnt++;
-                f_set(&(dbmfp)->flags, MP_FOR_FLUSH);
+                f_set(&dbmfp->flags, MP_FOR_FLUSH);
             }
             MUTEX_UNLOCK(env, mfp->mutex);
         }
@@ -553,7 +553,7 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
         return (__memp_bhwrite(dbmp, hp, mfp, bhp, 1));
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (dbmfp->mfp == mfp && !f_isset((dbmfp)->flags, MP_READONLY)) {
+    if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
         ++dbmfp->ref;
         break;
     }

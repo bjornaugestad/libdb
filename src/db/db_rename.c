@@ -66,7 +66,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
         if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
             goto err;
         txn_local = 1;
-    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset((txn)->flags, TXN_FAMILY))) {
+    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset(txn->flags, TXN_FAMILY))) {
         ret = __db_not_txn_env(env);
         goto err;
     }
@@ -143,7 +143,7 @@ int __db_rename_pp(DB *dbp, const char *name, const char *subdb, const char *new
      * a database -- we'll destroy the handle, and the application won't
      * ever be able to close the database.
      */
-    if (f_isset((dbp)->flags, DB_AM_OPEN_CALLED))
+    if (f_isset(dbp->flags, DB_AM_OPEN_CALLED))
         return (__db_mi_open(env, "DB->rename", 1));
 
     /* Validate arguments. */
@@ -222,7 +222,7 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
      *
      * Find the real name of the file.
      */
-    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
+    if (f_isset(dbp->flags, DB_AM_INMEM)) {
         old = (char *)subdb;
         real_name = (char *)subdb;
     } else {
@@ -265,7 +265,7 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
 
     DB_TEST_RECOVERY_LABEL
 err:
-    if (!f_isset((dbp)->flags, DB_AM_INMEM) && real_name != NULL)
+    if (!f_isset(dbp->flags, DB_AM_INMEM) && real_name != NULL)
         __os_free(env, real_name);
 
     return ret;
@@ -290,7 +290,7 @@ static int __db_subdb_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
      * We have not opened this dbp so it isn't marked as a subdb,
      * but it ought to be.
      */
-    f_set(&(dbp)->flags, DB_AM_SUBDB);
+    f_set(&dbp->flags, DB_AM_SUBDB);
 
     /*
      * Rename the entry in the main database.  We need to first

@@ -132,9 +132,9 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
 
     /* flags */
     if (f_isset((&m->dbmeta)->flags, DB_HASH_DUP))
-        f_set(&(pip)->flags, VRFY_HAS_DUPS);
+        f_set(&pip->flags, VRFY_HAS_DUPS);
     if (f_isset((&m->dbmeta)->flags, DB_HASH_DUPSORT))
-        f_set(&(pip)->flags, VRFY_HAS_DUPSORT);
+        f_set(&pip->flags, VRFY_HAS_DUPSORT);
     /* XXX: Why is the DB_HASH_SUBDB flag necessary? */
 
     /* spares array */
@@ -302,9 +302,9 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
                 goto err;
             }
         }
-        f_set(&(pip)->flags, VRFY_HAS_DUPS);
+        f_set(&pip->flags, VRFY_HAS_DUPS);
         if (!flags_isset(flags, DB_NOORDERCHK) && __ham_dups_unsorted(dbp, databuf, len))
-            f_set(&(pip)->flags, VRFY_DUPS_UNSORTED);
+            f_set(&pip->flags, VRFY_DUPS_UNSORTED);
         break;
     case H_OFFPAGE:
         /* Offpage item.  Make sure pgno is sane, save off. */
@@ -338,7 +338,7 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
         child.type = V_DUPLICATE;
         if ((ret = __db_vrfy_childput(vdp, pip->pgno, &child)) != 0)
             goto err;
-        f_set(&(pip)->flags, VRFY_HAS_DUPS);
+        f_set(&pip->flags, VRFY_HAS_DUPS);
         break;
     default:
         EPRINT((dbp->env, DB_STR_A("1109", "Page %lu: item %lu has bad type", "%lu %lu"),
@@ -416,7 +416,7 @@ int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_
             goto err;
 
         /* It's okay if these pages are totally zeroed;  unmark it. */
-        f_clear(&(pip)->flags, VRFY_IS_ALLZEROES);
+        f_clear(&pip->flags, VRFY_IS_ALLZEROES);
 
         /* It's also OK if this page is simply invalid. */
         if (pip->type == P_INVALID) {
@@ -505,7 +505,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
      * a bucket to not exist.  This flag would have been set in
      * __db_vrfy_walkpages.
      */
-    if (f_isset((pip)->flags, VRFY_NONEXISTENT))
+    if (f_isset(pip->flags, VRFY_NONEXISTENT))
         goto err;
 
     /* Make sure we got a plausible page number. */
@@ -528,8 +528,8 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
     /*
      * Set flags for dups and sorted dups.
      */
-    flags |= f_isset((mip)->flags, VRFY_HAS_DUPS) ? DB_ST_DUPOK : 0;
-    flags |= f_isset((mip)->flags, VRFY_HAS_DUPSORT) ? DB_ST_DUPSORT : 0;
+    flags |= f_isset(mip->flags, VRFY_HAS_DUPS) ? DB_ST_DUPOK : 0;
+    flags |= f_isset(mip->flags, VRFY_HAS_DUPSORT) ? DB_ST_DUPSORT : 0;
 
     /* Loop until we find a fatal bug, or until we run out of pages. */
     for (;;) {
@@ -558,10 +558,10 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
          * to have no flags set and zero entries, so should
          * otherwise verify correctly.
          */
-        f_clear(&(pip)->flags, VRFY_IS_ALLZEROES);
+        f_clear(&pip->flags, VRFY_IS_ALLZEROES);
 
         /* If we have dups, our meta page had better know about it. */
-        if (f_isset((pip)->flags, VRFY_HAS_DUPS) && !f_isset((mip)->flags, VRFY_HAS_DUPS)) {
+        if (f_isset(pip->flags, VRFY_HAS_DUPS) && !f_isset(mip->flags, VRFY_HAS_DUPS)) {
             EPRINT(
                 (env,
                  DB_STR_A("1117", "Page %lu: duplicates present in non-duplicate database", "%lu"),
@@ -573,7 +573,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
          * If the database has sorted dups, this page had better
          * not have unsorted ones.
          */
-        if (f_isset((mip)->flags, VRFY_HAS_DUPSORT) && f_isset((pip)->flags, VRFY_DUPS_UNSORTED)) {
+        if (f_isset(mip->flags, VRFY_HAS_DUPSORT) && f_isset(pip->flags, VRFY_DUPS_UNSORTED)) {
             EPRINT((env, DB_STR_A("1118", "Page %lu: unsorted dups in sorted-dup database", "%lu"),
                     (u_long)pgno));
             isbad = 1;

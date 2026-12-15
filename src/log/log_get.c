@@ -302,7 +302,7 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
             __log_persistswap(persist);
         logc->p_lsn = *alsn;
         logc->p_version = persist->version;
-        if (f_isset((dbt)->flags, DB_DBT_MALLOC)) {
+        if (f_isset(dbt->flags, DB_DBT_MALLOC)) {
             __os_free(env, dbt->data);
             dbt->data = NULL;
         }
@@ -353,7 +353,7 @@ static int __logc_get_int(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
      * We don't acquire the log region lock until we need it, and we
      * release it as soon as we're done.
      */
-    rlock = f_isset((logc)->flags, DB_LOG_LOCKED) ? L_ALREADY : L_NONE;
+    rlock = f_isset(logc->flags, DB_LOG_LOCKED) ? L_ALREADY : L_NONE;
 
 #ifdef HAVE_LOG_CHECKSUM
 nextrec:
@@ -491,8 +491,8 @@ next_file:
      * isn't an issue for this request.
      */
     ZERO_LSN(last_lsn);
-    if (!f_isset((logc)->flags, DB_LOG_DISK) || LOG_COMPARE(&nlsn, &logc->lsn) > 0) {
-        f_clear(&(logc)->flags, DB_LOG_DISK);
+    if (!f_isset(logc->flags, DB_LOG_DISK) || LOG_COMPARE(&nlsn, &logc->lsn) > 0) {
+        f_clear(&logc->flags, DB_LOG_DISK);
 
         if ((ret = __logc_inregion(logc, &nlsn, &rlock, &last_lsn, &hdr, &rp, &need_cksum)) != 0)
             goto err;
@@ -572,7 +572,7 @@ nohdr:
         }
     }
 
-    f_set(&(logc)->flags, DB_LOG_DISK);
+    f_set(&logc->flags, DB_LOG_DISK);
 
 cksum: /*
      * Discard the region lock if we're still holding it.  (The path to
@@ -658,7 +658,7 @@ cksum: /*
             goto nextrec;
         }
 
-        if (f_isset((logc)->flags, DB_LOG_SILENT_ERR)) {
+        if (f_isset(logc->flags, DB_LOG_SILENT_ERR)) {
             if (ret == -1)
                 ret = EIO;
         } else if (ret == -1) {
@@ -1167,7 +1167,7 @@ static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
     return 0;
 
 err:
-    if (!f_isset((logc)->flags, DB_LOG_SILENT_ERR))
+    if (!f_isset(logc->flags, DB_LOG_SILENT_ERR))
         __db_errx(
             env,
             DB_STR_A("2580", "DB_LOGC->get: LSN %lu/%lu: invalid log record header", "%lu %lu"),
@@ -1211,7 +1211,7 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
             if (eofp != NULL) {
                 *eofp = 1;
                 ret = 0;
-            } else if (!f_isset((logc)->flags, DB_LOG_SILENT_ERR))
+            } else if (!f_isset(logc->flags, DB_LOG_SILENT_ERR))
                 __db_err(env, ret, "DB_LOGC->get: %s", np == NULL ? "__log_name failed" : np);
             __os_free(env, np);
             return ret;
@@ -1230,7 +1230,7 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
     STAT_INC(env, log, read, lp->stat.st_rcount, fnum);
     /* Seek to the record's offset and read the data. */
     if ((ret = __os_io(env, DB_IO_READ, logc->fhp, 0, 0, offset, (uint32_t)*nrp, p, nrp)) != 0) {
-        if (!f_isset((logc)->flags, DB_LOG_SILENT_ERR))
+        if (!f_isset(logc->flags, DB_LOG_SILENT_ERR))
             __db_err(env, ret, DB_STR_A("2581", "DB_LOGC->get: LSN: %lu/%lu: read", "%lu %lu"),
                      (u_long)fnum, (u_long)offset);
         return ret;
@@ -1244,7 +1244,7 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
  */
 static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
 {
-    if (!check_silent || !f_isset((logc)->flags, DB_LOG_SILENT_ERR))
+    if (!check_silent || !f_isset(logc->flags, DB_LOG_SILENT_ERR))
         __db_errx(logc->env, DB_STR_A("2582", "DB_LOGC->get: LSN: %lu/%lu: short read", "%lu %lu"),
                   (u_long)lsn->file, (u_long)lsn->offset);
     return EIO;

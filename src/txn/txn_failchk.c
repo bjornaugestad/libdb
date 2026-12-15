@@ -52,7 +52,7 @@ retry:
         if (dbenv->is_alive(dbenv, td->pid, td->tid, 0))
             continue;
 
-        if (f_isset((td)->flags, TXN_DTL_INMEMORY)) {
+        if (f_isset(td->flags, TXN_DTL_INMEMORY)) {
             TXN_SYSTEM_UNLOCK(env);
             return (__db_failed(env, DB_STR("4501", "Transaction has in memory logs"), td->pid,
                                 td->tid));
@@ -66,7 +66,7 @@ retry:
             return ret;
         SH_TAILQ_FOREACH(ktd, &td->kids, klinks, __txn_detail)
         {
-            if (f_isset((ktd)->flags, TXN_DTL_INMEMORY))
+            if (f_isset(ktd->flags, TXN_DTL_INMEMORY))
                 return (__db_failed(env, DB_STR("4502", "Transaction has in memory logs"), td->pid,
                                     td->tid));
             if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &ktxn)) != 0)

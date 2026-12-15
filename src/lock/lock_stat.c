@@ -518,7 +518,7 @@ static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKE
             __db_msgadd(env, mbp, "expires %lu.%09lu", (u_long)lip->tx_expire.tv_sec,
                         (u_long)lip->tx_expire.tv_nsec);
     }
-    if (f_isset((lip)->flags, DB_LOCKER_TIMEOUT))
+    if (f_isset(lip->flags, DB_LOCKER_TIMEOUT))
         __db_msgadd(env, mbp, " lk timeout %lu", (u_long)lip->lk_timeout);
     if (timespecisset(&lip->lk_expire)) {
         time_t t = (time_t)lip->lk_expire.tv_sec;

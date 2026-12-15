@@ -744,17 +744,17 @@ int __db_vrfy_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
          * Check and clear the SALVAGE_PRINTHEADER flag;  if
          * it was set, print a subdatabase header.
          */
-        if (f_isset((vdp)->flags, SALVAGE_PRINTHEADER)) {
+        if (f_isset(vdp->flags, SALVAGE_PRINTHEADER)) {
             (void)__db_prheader(NULL, "__OTHER__", 0, 0, handle, callback, vdp, 0);
-            f_clear(&(vdp)->flags, SALVAGE_PRINTHEADER);
-            f_set(&(vdp)->flags, SALVAGE_PRINTFOOTER);
+            f_clear(&vdp->flags, SALVAGE_PRINTHEADER);
+            f_set(&vdp->flags, SALVAGE_PRINTFOOTER);
         }
 
         /*
          * Even if the printable flag wasn't set by our immediate
          * caller, it may be set on a salvage-wide basis.
          */
-        if (f_isset((vdp)->flags, SALVAGE_PRINTABLE))
+        if (f_isset(vdp->flags, SALVAGE_PRINTABLE))
             checkprint = 1;
     }
     return (__db_prdbt(dbtp, checkprint, prefix, handle, callback, is_recno, is_heap));

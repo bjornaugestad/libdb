@@ -126,7 +126,7 @@ int __qam_set_ext_data(DB *dbp, const char *name)
 
     t = dbp->q_internal;
     t->pginfo.db_pagesize = dbp->pgsize;
-    t->pginfo.flags = f_isset((dbp)->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
+    t->pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
     t->pginfo.type = dbp->type;
     t->pgcookie.data = &t->pginfo;
     t->pgcookie.size = sizeof(DB_PGINFO);
@@ -157,7 +157,7 @@ int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
      * Check the version, the database may be out of date.
      */
     vers = qmeta->dbmeta.version;
-    if (f_isset((dbp)->flags, DB_AM_SWAP))
+    if (f_isset(dbp->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
     case 1:
@@ -176,7 +176,7 @@ int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
     }
 
     /* Swap the page if we need to. */
-    if (f_isset((dbp)->flags, DB_AM_SWAP) && (ret = __qam_mswap(env, (PAGE *)qmeta)) != 0)
+    if (f_isset(dbp->flags, DB_AM_SWAP) && (ret = __qam_mswap(env, (PAGE *)qmeta)) != 0)
         return ret;
 
     /* Check the type. */
@@ -216,9 +216,9 @@ static int __qam_init_meta(DB *dbp, QMETA *meta)
     meta->dbmeta.magic = DB_QAMMAGIC;
     meta->dbmeta.version = DB_QAMVERSION;
     meta->dbmeta.pagesize = dbp->pgsize;
-    if (f_isset((dbp)->flags, DB_AM_CHKSUM))
+    if (f_isset(dbp->flags, DB_AM_CHKSUM))
         fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
-    if (f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
+    if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
         meta->crypto_magic = meta->dbmeta.magic;
@@ -268,7 +268,7 @@ int __qam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
      * the initialization, and 3) the "put page" chunk which either does a
      * fop write or an __memp_fput.
      */
-    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
+    if (f_isset(dbp->flags, DB_AM_INMEM)) {
         mpf = dbp->mpf;
         pgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
@@ -291,13 +291,13 @@ err1:
             goto err2;
 
         pginfo.db_pagesize = dbp->pgsize;
-        pginfo.flags = f_isset((dbp)->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
+        pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pginfo.type = DB_QUEUE;
         DB_SET_DBT(pdbt, &pginfo, sizeof(pginfo));
         if ((ret = __db_pgout(env->dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
             goto err2;
         ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 0, 0, meta,
-                          dbp->pgsize, 1, f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
+                          dbp->pgsize, 1, f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
 
 err2:
         __os_free(env, meta);

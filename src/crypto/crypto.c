@@ -37,11 +37,11 @@ int __crypto_region_init(ENV *env)
     if (renv->cipher_off == INVALID_ROFF) {
         if (!CRYPTO_ON(env))
             return 0;
-        if (!f_isset((infop)->flags, REGION_CREATE)) {
+        if (!f_isset(infop->flags, REGION_CREATE)) {
             __db_errx(env, DB_STR("0172", "Joining non-encrypted environment with encryption key"));
             return EINVAL;
         }
-        if (f_isset((db_cipher)->flags, CIPHER_ANY)) {
+        if (f_isset(db_cipher->flags, CIPHER_ANY)) {
             __db_errx(env, DB_STR("0173", "Encryption algorithm not supplied"));
             return EINVAL;
         }
@@ -80,11 +80,11 @@ int __crypto_region_init(ENV *env)
             __db_errx(env, DB_STR("0175", "Invalid password"));
             return EPERM;
         }
-        if (!f_isset((db_cipher)->flags, CIPHER_ANY) && db_cipher->alg != cipher->flags) {
+        if (!f_isset(db_cipher->flags, CIPHER_ANY) && db_cipher->alg != cipher->flags) {
             __db_errx(env, DB_STR("0176", "Environment encrypted using a different algorithm"));
             return EINVAL;
         }
-        if (f_isset((db_cipher)->flags, CIPHER_ANY))
+        if (f_isset(db_cipher->flags, CIPHER_ANY))
             /*
              * We have CIPHER_ANY and we are joining the existing
              * env.  Setup our cipher structure for whatever
@@ -130,7 +130,7 @@ int __crypto_env_close(ENV *env)
 
     ret = 0;
     db_cipher = env->crypto_handle;
-    if (!f_isset((db_cipher)->flags, CIPHER_ANY))
+    if (!f_isset(db_cipher->flags, CIPHER_ANY))
         ret = db_cipher->close(env, db_cipher->data);
     __os_free(env, db_cipher);
 
@@ -152,7 +152,7 @@ int __crypto_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (f_isset((env)->flags, ENV_PRIVATE)) {
+    if (f_isset(env->flags, ENV_PRIVATE)) {
         infop = env->reginfo;
         renv = infop->primary;
         if (renv->cipher_off != INVALID_ROFF) {
@@ -179,7 +179,7 @@ int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
         __db_errx(env, DB_STR("0177", "No cipher structure given"));
         return EINVAL;
     }
-    f_clear(&(db_cipher)->flags, CIPHER_ANY);
+    f_clear(&db_cipher->flags, CIPHER_ANY);
     switch (alg) {
     case CIPHER_AES:
         db_cipher->alg = CIPHER_AES;
@@ -256,7 +256,7 @@ int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
      */
     if (meta->encrypt_alg != 0) {
         db_cipher = env->crypto_handle;
-        if (!f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
+        if (!f_isset(dbp->flags, DB_AM_ENCRYPT)) {
             if (!CRYPTO_ON(env)) {
                 __db_errx(env, DB_STR("0178", "Encrypted database: no encryption flag specified"));
                 return EINVAL;
@@ -267,18 +267,18 @@ int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
              * didn't dbp->set_flags.  Since it is existing, use
              * encryption if it is that way already.
              */
-            f_set(&(dbp)->flags, DB_AM_ENCRYPT | DB_AM_CHKSUM);
+            f_set(&dbp->flags, DB_AM_ENCRYPT | DB_AM_CHKSUM);
         }
         /*
          * This was checked in set_flags when DB_AM_ENCRYPT was set.
          * So it better still be true here.
          */
         DB_ASSERT(env, CRYPTO_ON(env));
-        if (!f_isset((db_cipher)->flags, CIPHER_ANY) && meta->encrypt_alg != db_cipher->alg) {
+        if (!f_isset(db_cipher->flags, CIPHER_ANY) && meta->encrypt_alg != db_cipher->alg) {
             __db_errx(env, DB_STR("0179", "Database encrypted using a different algorithm"));
             return EINVAL;
         }
-        DB_ASSERT(env, f_isset((dbp)->flags, DB_AM_CHKSUM));
+        DB_ASSERT(env, f_isset(dbp->flags, DB_AM_CHKSUM));
         iv = ((BTMETA *)mbuf)->iv;
         /*
          * For ALL pages, we do not encrypt the beginning of the page
@@ -291,7 +291,7 @@ alg_retry:
          * If they asked for a specific algorithm, then
          * use it.  Otherwise walk through those we know.
          */
-        if (!f_isset((db_cipher)->flags, CIPHER_ANY)) {
+        if (!f_isset(db_cipher->flags, CIPHER_ANY)) {
             if (do_metachk && (ret = db_cipher->decrypt(env, db_cipher->data, iv, mbuf + pg_off,
                                                         DBMETASIZE - pg_off)))
                 return ret;
@@ -313,7 +313,7 @@ alg_retry:
          */
         ret = __crypto_algsetup(env, db_cipher, meta->encrypt_alg, 1);
         goto alg_retry;
-    } else if (f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
+    } else if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         /*
          * They gave us a passwd, but the database is not encrypted.
          * This is an error.  We do NOT want to silently allow them

@@ -113,10 +113,10 @@ int __txn_get_prepared(
     /* Now begin collecting active transactions. */
     for (td = SH_TAILQ_FIRST(&region->active_txn, __txn_detail); td != NULL && *retp < count;
          td = SH_TAILQ_NEXT(td, links, __txn_detail)) {
-        if (td->status != TXN_PREPARED || (flags != DB_FIRST && f_isset((td)->flags, TXN_DTL_COLLECTED)))
+        if (td->status != TXN_PREPARED || (flags != DB_FIRST && f_isset(td->flags, TXN_DTL_COLLECTED)))
             continue;
 
-        if (f_isset((td)->flags, TXN_DTL_RESTORED))
+        if (f_isset(td->flags, TXN_DTL_RESTORED))
             restored = 1;
 
         if (xids != NULL) {
@@ -146,11 +146,11 @@ int __txn_get_prepared(
             min = td->begin_lsn;
 
         (*retp)++;
-        f_set(&(td)->flags, TXN_DTL_COLLECTED);
+        f_set(&td->flags, TXN_DTL_COLLECTED);
     }
     if (flags == DB_FIRST)
         for (; td != NULL; td = SH_TAILQ_NEXT(td, links, __txn_detail))
-            f_clear(&(td)->flags, TXN_DTL_COLLECTED);
+            f_clear(&td->flags, TXN_DTL_COLLECTED);
     TXN_SYSTEM_UNLOCK(env);
 
     /*

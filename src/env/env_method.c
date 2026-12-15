@@ -365,8 +365,8 @@ static int __db_env_init(DB_ENV *dbenv)
     TAILQ_INIT(&env->fdlist);
 
     if (!__db_isbigendian())
-        f_set(&(env)->flags, ENV_LITTLEENDIAN);
-    f_set(&(env)->flags, ENV_NO_OUTPUT_SET);
+        f_set(&env->flags, ENV_LITTLEENDIAN);
+    f_set(&env->flags, ENV_NO_OUTPUT_SET);
 
     return 0;
 }
@@ -500,7 +500,7 @@ int __env_get_memory_max(DB_ENV *dbenv, uint32_t *gbytes, uint32_t *bytes)
     ENV *env;
     env = dbenv->env;
 
-    if (f_isset((env)->flags, ENV_OPEN_CALLED)) {
+    if (f_isset(env->flags, ENV_OPEN_CALLED)) {
         *gbytes = (uint32_t)(env->reginfo->rp->max / GIGABYTE);
         *bytes = (uint32_t)(env->reginfo->rp->max % GIGABYTE);
     } else {
@@ -643,7 +643,7 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     __db_derive_mac((uint8_t *)dbenv->passwd, dbenv->passwd_len, db_cipher->mac_key);
     switch (flags) {
     case 0:
-        f_set(&(db_cipher)->flags, CIPHER_ANY);
+        f_set(&db_cipher->flags, CIPHER_ANY);
         break;
     case DB_ENCRYPT_AES:
         if ((ret = __crypto_algsetup(env, db_cipher, CIPHER_AES, 0)) != 0)
@@ -800,8 +800,8 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
      * logging is not in memory.
      */
     if (on && flags_isset(flags, DB_TXN_NOSYNC | DB_TXN_WRITE_NOSYNC)) {
-        f_clear(&(dbenv)->flags, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
-        if (!f_isset((env)->flags, ENV_OPEN_CALLED)) {
+        f_clear(&dbenv->flags, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
+        if (!f_isset(env->flags, ENV_OPEN_CALLED)) {
             if ((ret = __log_set_config(dbenv, DB_LOG_IN_MEMORY, 0)) != 0)
                 return ret;
         } else if (LOGGING_ON(env)) {
@@ -834,9 +834,9 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
     mapped_flags = 0;
     __env_map_flags(EnvMap, sizeof(EnvMap), &flags, &mapped_flags);
     if (on)
-        f_set(&(dbenv)->flags, mapped_flags);
+        f_set(&dbenv->flags, mapped_flags);
     else
-        f_clear(&(dbenv)->flags, mapped_flags);
+        f_clear(&dbenv->flags, mapped_flags);
 
     return 0;
 }
@@ -1081,7 +1081,7 @@ void __env_set_errcall(DB_ENV *dbenv, void (*errcall)(const DB_ENV *, const char
 
     env = dbenv->env;
 
-    f_clear(&(env)->flags, ENV_NO_OUTPUT_SET);
+    f_clear(&env->flags, ENV_NO_OUTPUT_SET);
     dbenv->db_errcall = errcall;
 }
 
@@ -1102,7 +1102,7 @@ void __env_set_errfile(DB_ENV *dbenv, FILE *errfile)
 
     env = dbenv->env;
 
-    f_clear(&(env)->flags, ENV_NO_OUTPUT_SET);
+    f_clear(&env->flags, ENV_NO_OUTPUT_SET);
     dbenv->db_errfile = errfile;
 }
 
@@ -1187,7 +1187,7 @@ static int __env_get_isalive(DB_ENV *dbenv,
 
     env = dbenv->env;
 
-    if (f_isset((env)->flags, ENV_OPEN_CALLED) && env->thr_nbucket == 0) {
+    if (f_isset(env->flags, ENV_OPEN_CALLED) && env->thr_nbucket == 0) {
         __db_errx(env, DB_STR("1562", "is_alive method specified but no thread region allocated"));
         return EINVAL;
     }
@@ -1206,7 +1206,7 @@ static int __env_set_isalive(DB_ENV *dbenv,
 
     env = dbenv->env;
 
-    if (f_isset((env)->flags, ENV_OPEN_CALLED) && env->thr_nbucket == 0) {
+    if (f_isset(env->flags, ENV_OPEN_CALLED) && env->thr_nbucket == 0) {
         __db_errx(env, DB_STR("1563", "is_alive method specified but no thread region allocated"));
         return EINVAL;
     }

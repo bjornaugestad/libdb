@@ -76,7 +76,7 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
      */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
                            (flags_isset(flags, DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0) |
-                               (f_isset((dbp)->flags, DB_AM_RECOVER) ? DB_RECOVER : 0))) != 0)
+                               (f_isset(dbp->flags, DB_AM_RECOVER) ? DB_RECOVER : 0))) != 0)
         return ret;
 
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -93,17 +93,17 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
         if (hashp->h_hash == NULL)
             hashp->h_hash = dbmeta->version < 5 ? __ham_func4 : __ham_func5;
         hashp->h_nelem = hcp->hdr->nelem;
-        if (f_isset((dbmeta)->flags, DB_HASH_DUP))
-            f_set(&(dbp)->flags, DB_AM_DUP);
-        if (f_isset((dbmeta)->flags, DB_HASH_DUPSORT))
-            f_set(&(dbp)->flags, DB_AM_DUPSORT);
-        if (f_isset((dbmeta)->flags, DB_HASH_SUBDB))
-            f_set(&(dbp)->flags, DB_AM_SUBDB);
-        if (PGNO(hcp->hdr) == PGNO_BASE_MD && !f_isset((dbp)->flags, DB_AM_RECOVER) &&
-            (txn == NULL || !f_isset((txn)->flags, TXN_SNAPSHOT)) &&
+        if (f_isset(dbmeta->flags, DB_HASH_DUP))
+            f_set(&dbp->flags, DB_AM_DUP);
+        if (f_isset(dbmeta->flags, DB_HASH_DUPSORT))
+            f_set(&dbp->flags, DB_AM_DUPSORT);
+        if (f_isset(dbmeta->flags, DB_HASH_SUBDB))
+            f_set(&dbp->flags, DB_AM_SUBDB);
+        if (PGNO(hcp->hdr) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER) &&
+            (txn == NULL || !f_isset(txn->flags, TXN_SNAPSHOT)) &&
             (ret = __memp_set_last_pgno(dbp->mpf, dbmeta->last_pgno)) != 0)
             goto err;
-    } else if (!IS_RECOVERING(env) && !f_isset((dbp)->flags, DB_AM_RECOVER)) {
+    } else if (!IS_RECOVERING(env) && !f_isset(dbp->flags, DB_AM_RECOVER)) {
         __db_errx(env, DB_STR_A("1124", "%s: Invalid hash meta page %lu", "%s %lu"), name,
                   (u_long)base_pgno);
         ret = EINVAL;
@@ -132,7 +132,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
      * Check the version, the database may be out of date.
      */
     vers = hashm->dbmeta.version;
-    if (f_isset((dbp)->flags, DB_AM_SWAP))
+    if (f_isset(dbp->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
     case 4:
@@ -153,7 +153,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
     }
 
     /* Swap the page if we need to. */
-    if (f_isset((dbp)->flags, DB_AM_SWAP) && (ret = __ham_mswap(env, (PAGE *)hashm)) != 0)
+    if (f_isset(dbp->flags, DB_AM_SWAP) && (ret = __ham_mswap(env, (PAGE *)hashm)) != 0)
         return ret;
 
     /* Check the type. */
@@ -171,8 +171,8 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
         return ret;
 
     if (f_isset((&hashm->dbmeta)->flags, DB_HASH_DUP))
-        f_set(&(dbp)->flags, DB_AM_DUP);
-    else if (f_isset((dbp)->flags, DB_AM_DUP)) {
+        f_set(&dbp->flags, DB_AM_DUP);
+    else if (f_isset(dbp->flags, DB_AM_DUP)) {
         __db_errx(
             env,
             DB_STR_A("1127", "%s: DB_DUP specified to open method but not set in database", "%s"),
@@ -181,8 +181,8 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
     }
 
     if (f_isset((&hashm->dbmeta)->flags, DB_HASH_SUBDB))
-        f_set(&(dbp)->flags, DB_AM_SUBDB);
-    else if (f_isset((dbp)->flags, DB_AM_SUBDB)) {
+        f_set(&dbp->flags, DB_AM_SUBDB);
+    else if (f_isset(dbp->flags, DB_AM_SUBDB)) {
         __db_errx(
             env,
             DB_STR_A("1128", "%s: multiple databases specified but not supported in file", "%s"),
@@ -247,9 +247,9 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
     meta->dbmeta.magic = DB_HASHMAGIC;
     meta->dbmeta.version = DB_HASHVERSION;
     meta->dbmeta.pagesize = dbp->pgsize;
-    if (f_isset((dbp)->flags, DB_AM_CHKSUM))
+    if (f_isset(dbp->flags, DB_AM_CHKSUM))
         fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
-    if (f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
+    if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
         meta->crypto_magic = meta->dbmeta.magic;
@@ -265,9 +265,9 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
     meta->h_charkey = hashp->h_hash(dbp, CHARKEY, sizeof(CHARKEY));
     memcpy(meta->dbmeta.uid, dbp->fileid, DB_FILE_ID_LEN);
 
-    if (f_isset((dbp)->flags, DB_AM_DUP))
+    if (f_isset(dbp->flags, DB_AM_DUP))
         f_set(&(&meta->dbmeta)->flags, DB_HASH_DUP);
-    if (f_isset((dbp)->flags, DB_AM_SUBDB))
+    if (f_isset(dbp->flags, DB_AM_SUBDB))
         f_set(&(&meta->dbmeta)->flags, DB_HASH_SUBDB);
     if (dbp->dup_compare != NULL)
         f_set(&(&meta->dbmeta)->flags, DB_HASH_DUPSORT);
@@ -275,9 +275,9 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
 #ifdef HAVE_PARTITION
     if ((part = dbp->p_internal) != NULL) {
         meta->dbmeta.nparts = part->nparts;
-        if (f_isset((part)->flags, PART_CALLBACK))
+        if (f_isset(part->flags, PART_CALLBACK))
             fld8_set(&meta->dbmeta.metaflags, DBMETA_PART_CALLBACK);
-        if (f_isset((part)->flags, PART_RANGE))
+        if (f_isset(part->flags, PART_RANGE))
             fld8_set(&meta->dbmeta.metaflags, DBMETA_PART_RANGE);
     }
 #endif
@@ -330,7 +330,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
     page = NULL;
     buf = NULL;
 
-    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
+    if (f_isset(dbp->flags, DB_AM_INMEM)) {
         /* Build meta-data page. */
         lpgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &lpgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
@@ -362,7 +362,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         /* Build meta-data page. */
         pginfo.db_pagesize = dbp->pgsize;
         pginfo.type = dbp->type;
-        pginfo.flags = f_isset((dbp)->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
+        pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
         if ((ret = __os_calloc(dbp->env, 1, dbp->pgsize, &buf)) != 0)
@@ -375,7 +375,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 0, 0,
                                buf, dbp->pgsize, 1,
-                               f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                               f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
             goto err;
         meta = NULL;
 
@@ -390,7 +390,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, lpgno,
                                0, buf, dbp->pgsize, 1,
-                               f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                               f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
             goto err;
         page = NULL;
     }

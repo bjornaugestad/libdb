@@ -98,10 +98,10 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
          * it in the dbp.
          */
         if (fld_isset(((DBMETA *)pp)->metaflags, DBMETA_CHKSUM))
-            f_set(&(dbp)->flags, DB_AM_CHKSUM);
+            f_set(&dbp->flags, DB_AM_CHKSUM);
         else
-            f_clear(&(dbp)->flags, DB_AM_CHKSUM);
-        if (((DBMETA *)pp)->encrypt_alg != 0 || f_isset((dbp)->flags, DB_AM_ENCRYPT))
+            f_clear(&dbp->flags, DB_AM_CHKSUM);
+        if (((DBMETA *)pp)->encrypt_alg != 0 || f_isset(dbp->flags, DB_AM_ENCRYPT))
             is_hmac = 1;
         /*
          * !!!
@@ -139,8 +139,8 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
      * If there is no configuration problem and we don't get a match,
      * it's fatal: panic the system.
      */
-    if (f_isset((dbp)->flags, DB_AM_CHKSUM) && sum_len != 0) {
-        if (f_isset((dbp)->flags, DB_AM_SWAP) && is_hmac == 0)
+    if (f_isset(dbp->flags, DB_AM_CHKSUM) && sum_len != 0) {
+        if (f_isset(dbp->flags, DB_AM_SWAP) && is_hmac == 0)
             P_32_SWAP(chksum);
         switch (ret = __db_check_chksum(env, NULL, db_cipher, chksum, pp, sum_len, is_hmac)) {
         case 0:
@@ -307,9 +307,9 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
     db_cipher = env->crypto_handle;
     ret = 0;
     iv = NULL;
-    if (f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
+    if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         DB_ASSERT(env, db_cipher != NULL);
-        DB_ASSERT(env, f_isset((dbp)->flags, DB_AM_CHKSUM));
+        DB_ASSERT(env, f_isset(dbp->flags, DB_AM_CHKSUM));
 
         pg_off = P_OVERHEAD(dbp);
         DB_ASSERT(env, db_cipher->adj_size(pg_off) == 0);
@@ -359,9 +359,9 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
     chksum = iv = key = NULL;
     db_cipher = env->crypto_handle;
 
-    if (f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
+    if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         DB_ASSERT(env, db_cipher != NULL);
-        DB_ASSERT(env, f_isset((dbp)->flags, DB_AM_CHKSUM));
+        DB_ASSERT(env, f_isset(dbp->flags, DB_AM_CHKSUM));
 
         pg_off = P_OVERHEAD(dbp);
         DB_ASSERT(env, db_cipher->adj_size(pg_off) == 0);
@@ -391,7 +391,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
                                       pg_len - pg_off)) != 0)
             return ret;
     }
-    if (f_isset((dbp)->flags, DB_AM_CHKSUM)) {
+    if (f_isset(dbp->flags, DB_AM_CHKSUM)) {
         switch (pagep->type) {
         case P_HASHMETA:
         case P_HEAPMETA:
@@ -412,7 +412,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
             break;
         }
         __db_chksum(NULL, (uint8_t *)pagep, sum_len, key, chksum);
-        if (f_isset((dbp)->flags, DB_AM_SWAP) && !f_isset((dbp)->flags, DB_AM_ENCRYPT))
+        if (f_isset(dbp->flags, DB_AM_SWAP) && !f_isset(dbp->flags, DB_AM_ENCRYPT))
             P_32_SWAP(chksum);
     }
     return 0;
@@ -720,7 +720,7 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
                 __os_free(env, pgcopy);
                 return ret;
             }
-            f_set(&(pdata)->flags, DB_DBT_APPMALLOC);
+            f_set(&pdata->flags, DB_DBT_APPMALLOC);
         }
         memcpy(pdata->data, (uint8_t *)pgcopy + hoffset, pdata->size);
         __os_free(env, pgcopy);

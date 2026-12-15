@@ -56,10 +56,10 @@ loop:
     infop->id = REGION_ID_ENV;
     infop->flags = REGION_JOIN_OK;
     if (create_ok)
-        f_set(&(infop)->flags, REGION_CREATE_OK);
+        f_set(&infop->flags, REGION_CREATE_OK);
 
     /* Build the region name. */
-    if (f_isset((env)->flags, ENV_PRIVATE))
+    if (f_isset(env->flags, ENV_PRIVATE))
         ret = __os_strdup(env, "process-private", &infop->name);
     else {
         (void)snprintf(buf, sizeof(buf), "%s", DB_REGION_ENV);
@@ -84,7 +84,7 @@ loop:
      * it's actually a creation or not, and we'll have to fall-back to a
      * join if it's not a create.
      */
-    if (f_isset((env)->flags, ENV_PRIVATE) || DB_GLOBAL(j_region_map) != NULL)
+    if (f_isset(env->flags, ENV_PRIVATE) || DB_GLOBAL(j_region_map) != NULL)
         goto creation;
 
     /*
@@ -106,7 +106,7 @@ loop:
     }
 
     /* The region must exist, it's not okay to recreate it. */
-    f_clear(&(infop)->flags, REGION_CREATE_OK);
+    f_clear(&infop->flags, REGION_CREATE_OK);
 
     /*
      * If we couldn't create the file, try and open it.  (If that fails,
@@ -175,8 +175,8 @@ loop:
     else {
 
         if (size == sizeof(ref))
-            f_set(&(env)->flags, ENV_SYSTEM_MEM);
-        else if (f_isset((env)->flags, ENV_SYSTEM_MEM)) {
+            f_set(&env->flags, ENV_SYSTEM_MEM);
+        else if (f_isset(env->flags, ENV_SYSTEM_MEM)) {
             ret = EINVAL;
             __db_err(
                 env, ret,
@@ -271,7 +271,7 @@ user_map_functions:
      * I'd rather play permissions games using the underlying file, but I
      * can't because Windows/NT filesystems won't open files mode 0.
      */
-    if (renv->panic && !f_isset((dbenv)->flags, DB_ENV_NOPANIC)) {
+    if (renv->panic && !f_isset(dbenv->flags, DB_ENV_NOPANIC)) {
         ret = __env_panic_msg(env);
         goto err;
     }
@@ -336,7 +336,7 @@ user_map_functions:
 
 creation:
     /* Create the environment region. */
-    f_set(&(infop)->flags, REGION_CREATE);
+    f_set(&infop->flags, REGION_CREATE);
 
     /*
      * Allocate room for REGION structures plus overhead.
@@ -374,7 +374,7 @@ creation:
                   (u_long)tregion.size, (u_long)tregion.max);
         ret = EINVAL;
         goto err;
-    } else if (f_isset((env)->flags, ENV_PRIVATE))
+    } else if (f_isset(env->flags, ENV_PRIVATE))
         infop->max_alloc = dbenv->memory_max;
 
     if ((ret = __env_sys_attach(env, infop, &tregion)) != 0)
@@ -385,7 +385,7 @@ creation:
      * know until we get here if we are creating the region or not.   The
      * way we find out is underlying functions clear the REGION_CREATE flag.
      */
-    if (!f_isset((infop)->flags, REGION_CREATE))
+    if (!f_isset(infop->flags, REGION_CREATE))
         goto user_map_functions;
 
     /*
@@ -546,11 +546,11 @@ retry: /* Close any open file handle. */
          * may have been reassigned or NULLed by __env_des_get above, so
          * recover the array via renv->region_off instead.)
          */
-        if (f_isset((env)->flags, ENV_PRIVATE) && f_isset((infop)->flags, REGION_CREATE) && renv != NULL &&
+        if (f_isset(env->flags, ENV_PRIVATE) && f_isset(infop->flags, REGION_CREATE) && renv != NULL &&
             renv->region_off != INVALID_ROFF)
             __env_alloc_free(infop, R_ADDR(infop, renv->region_off));
 
-        (void)__env_sys_detach(env, infop, f_isset((infop)->flags, REGION_CREATE));
+        (void)__env_sys_detach(env, infop, f_isset(infop->flags, REGION_CREATE));
     }
 
     /* Free the allocated name and/or REGINFO structure. */
@@ -584,7 +584,7 @@ int __env_turn_on(ENV *env)
     renv = infop->primary;
 
     /* If we didn't create the region, there's no need for further work. */
-    if (!f_isset((infop)->flags, REGION_CREATE))
+    if (!f_isset(infop->flags, REGION_CREATE))
         return 0;
 
     /*
@@ -672,7 +672,7 @@ int __env_ref_increment(ENV *env)
     renv = infop->primary;
 
     /* If we're creating the primary region, allocate a mutex. */
-    if (f_isset((infop)->flags, REGION_CREATE)) {
+    if (f_isset(infop->flags, REGION_CREATE)) {
         if ((ret = __mutex_alloc(env, MTX_ENV_REGION, 0, &renv->mtx_regenv)) != 0)
             return ret;
         renv->refcnt = 1;
@@ -683,7 +683,7 @@ int __env_ref_increment(ENV *env)
         MUTEX_UNLOCK(env, renv->mtx_regenv);
     }
 
-    f_set(&(env)->flags, ENV_REF_COUNTED);
+    f_set(&env->flags, ENV_REF_COUNTED);
     return 0;
 }
 
@@ -702,7 +702,7 @@ int __env_ref_decrement(ENV *env)
     renv = infop->primary;
 
     /* Even if we have an environment, may not have reference counted it. */
-    if (f_isset((env)->flags, ENV_REF_COUNTED)) {
+    if (f_isset(env->flags, ENV_REF_COUNTED)) {
         /* Lock the environment, decrement the reference, unlock. */
         MUTEX_LOCK(env, renv->mtx_regenv);
         if (renv->refcnt == 0)
@@ -711,11 +711,11 @@ int __env_ref_decrement(ENV *env)
             --renv->refcnt;
         MUTEX_UNLOCK(env, renv->mtx_regenv);
 
-        f_clear(&(env)->flags, ENV_REF_COUNTED);
+        f_clear(&env->flags, ENV_REF_COUNTED);
     }
 
     /* If a private environment, we're done with the mutex, destroy it. */
-    return (f_isset((env)->flags, ENV_PRIVATE) ? __mutex_free(env, &renv->mtx_regenv) : 0);
+    return (f_isset(env->flags, ENV_PRIVATE) ? __mutex_free(env, &renv->mtx_regenv) : 0);
 }
 
 /*
@@ -815,8 +815,8 @@ int __env_remove_env(ENV *env)
      * We do not want to hang on a mutex request, nor do we care about
      * panics.
      */
-    flags_orig = f_isset((dbenv)->flags, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
-    f_set(&(dbenv)->flags, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
+    flags_orig = f_isset(dbenv->flags, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
+    f_set(&dbenv->flags, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
 
     /*
      * This routine has to walk a nasty line between not looking into the
@@ -880,8 +880,8 @@ remfiles:
      */
     __env_remove_file(env);
 
-    f_clear(&(dbenv)->flags, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
-    f_set(&(dbenv)->flags, flags_orig);
+    f_clear(&dbenv->flags, DB_ENV_NOLOCKING | DB_ENV_NOPANIC);
+    f_set(&dbenv->flags, flags_orig);
 
     return 0;
 }
@@ -992,7 +992,7 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
      * Find or create a REGION structure for this region.  If we create
      * it, the REGION_CREATE flag will be set in the infop structure.
      */
-    f_clear(&(infop)->flags, REGION_CREATE);
+    f_clear(&infop->flags, REGION_CREATE);
     if ((ret = __env_des_get(env, env->reginfo, infop, &rp)) != 0)
         return ret;
     infop->env = env;
@@ -1004,7 +1004,7 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
      * __env_des_get may have created the region and reset the create
      * flag.  If we're creating the region, set the desired size.
      */
-    if (f_isset((infop)->flags, REGION_CREATE)) {
+    if (f_isset(infop->flags, REGION_CREATE)) {
         rp->alloc = rp->size = (roff_t)init;
         rp->max = (roff_t)max;
     }
@@ -1021,7 +1021,7 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
      * anything because we're writing pages in created regions, not just
      * reading them.
      */
-    (void)__env_faultmem(env, infop->addr, rp->size, f_isset((infop)->flags, REGION_CREATE));
+    (void)__env_faultmem(env, infop->addr, rp->size, f_isset(infop->flags, REGION_CREATE));
 
     /*
      * !!!
@@ -1031,14 +1031,14 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
      *
      * If we created the region, initialize it for allocation.
      */
-    if (f_isset((infop)->flags, REGION_CREATE))
+    if (f_isset(infop->flags, REGION_CREATE))
         __env_alloc_init(infop, rp->size);
 
     return 0;
 
 err: /* Discard the underlying region. */
     if (infop->addr != NULL)
-        (void)__env_sys_detach(env, infop, f_isset((infop)->flags, REGION_CREATE));
+        (void)__env_sys_detach(env, infop, f_isset(infop->flags, REGION_CREATE));
     else if (infop->name != NULL) {
         __os_free(env, infop->name);
         infop->name = NULL;
@@ -1047,9 +1047,9 @@ err: /* Discard the underlying region. */
     infop->id = INVALID_REGION_ID;
 
     /* Discard the REGION structure if we created it. */
-    if (f_isset((infop)->flags, REGION_CREATE)) {
+    if (f_isset(infop->flags, REGION_CREATE)) {
         __env_des_destroy(rp);
-        f_clear(&(infop)->flags, REGION_CREATE);
+        f_clear(&infop->flags, REGION_CREATE);
     }
 
     return ret;
@@ -1065,7 +1065,7 @@ int __env_region_share(ENV *env, REGINFO *infop)
 
     envinfo = env->reginfo;
     rp = envinfo->rp;
-    f_set(&(infop)->flags, f_isset((envinfo)->flags, REGION_CREATE) | REGION_SHARED);
+    f_set(&infop->flags, f_isset(envinfo->flags, REGION_CREATE) | REGION_SHARED);
     infop->addr = envinfo->addr;
     infop->head = envinfo->head;
 
@@ -1088,9 +1088,9 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
     REGION_MEM *mem, *next;
     int ret;
 
-    if (f_isset((env)->flags, ENV_PRIVATE))
+    if (f_isset(env->flags, ENV_PRIVATE))
         destroy = 1;
-    else if (f_isset((infop)->flags, REGION_SHARED))
+    else if (f_isset(infop->flags, REGION_SHARED))
         return 0;
 
     rp = infop->rp;
@@ -1101,7 +1101,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
      * we use them, and db_region_destroy is the last region-specific call
      * we make.
      */
-    if (f_isset((env)->flags, ENV_PRIVATE) && infop->primary != NULL) {
+    if (f_isset(env->flags, ENV_PRIVATE) && infop->primary != NULL) {
         for (mem = infop->mem; mem != NULL; mem = next) {
             next = mem->next;
             __env_alloc_free(infop, mem);
@@ -1109,7 +1109,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
         __env_alloc_free(infop, infop->primary);
     }
 
-    if (f_isset((infop)->flags, REGION_SHARED))
+    if (f_isset(infop->flags, REGION_SHARED))
         return 0;
 
     /* Detach from the underlying OS region. */
@@ -1145,7 +1145,7 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
             (i) += OS_VMPAGESIZE - 1;                                                              \
         (i) -= (i) % OS_VMPAGESIZE;                                                                \
     }
-    if (f_isset((infop)->flags, REGION_CREATE)) {
+    if (f_isset(infop->flags, REGION_CREATE)) {
         OS_VMROUNDOFF(rp->size);
         OS_VMROUNDOFF(rp->max);
     }
@@ -1172,7 +1172,7 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
      * using the MAP_ANON or MAP_ANONYMOUS flags would be an alternative.
      * I don't know of any architectures (yet!) where malloc is a problem.
      */
-    if (f_isset((env)->flags, ENV_PRIVATE)) {
+    if (f_isset(env->flags, ENV_PRIVATE)) {
         if ((ret = __os_malloc(env, sizeof(REGENV), &infop->addr)) != 0)
             return ret;
 
@@ -1195,7 +1195,7 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
      */
     if (infop->addr != ALIGNP_INC(infop->addr, sizeof(uintmax_t))) {
         __db_errx(env, DB_STR("1552", "region memory was not correctly aligned"));
-        (void)__env_sys_detach(env, infop, f_isset((infop)->flags, REGION_CREATE));
+        (void)__env_sys_detach(env, infop, f_isset(infop->flags, REGION_CREATE));
         return EINVAL;
     }
 
@@ -1209,7 +1209,7 @@ static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
 {
 
     /* If a region is private, free the memory. */
-    if (f_isset((env)->flags, ENV_PRIVATE)) {
+    if (f_isset(env->flags, ENV_PRIVATE)) {
         __os_free(env, infop->addr);
         return 0;
     }
@@ -1255,7 +1255,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
                 break;
             continue;
         }
-        if (infop->type == rp->type && f_isset((infop)->flags, REGION_JOIN_OK) &&
+        if (infop->type == rp->type && f_isset(infop->flags, REGION_JOIN_OK) &&
             (first_type == NULL || first_type->id > rp->id))
             first_type = rp;
 
@@ -1275,7 +1275,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
      * If we didn't find a region and we don't have permission to create
      * the region, fail.  The caller generates any error message.
      */
-    if (!f_isset((infop)->flags, REGION_CREATE_OK))
+    if (!f_isset(infop->flags, REGION_CREATE_OK))
         return ENOENT;
 
     /*
@@ -1301,7 +1301,7 @@ static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **
     empty_slot->type = infop->type;
     empty_slot->id = infop->id == INVALID_REGION_ID ? maxid + 1 : infop->id;
 
-    f_set(&(infop)->flags, REGION_CREATE);
+    f_set(&infop->flags, REGION_CREATE);
 
     *rpp = empty_slot;
     return 0;
@@ -1324,7 +1324,7 @@ static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
     uint8_t *p, *t;
 
     /* Ignore heap regions. */
-    if (f_isset((env)->flags, ENV_PRIVATE))
+    if (f_isset(env->flags, ENV_PRIVATE))
         return 0;
 
     /*

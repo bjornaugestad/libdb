@@ -833,7 +833,7 @@ int __repmgr_env_refresh(ENV *env)
     infop = env->reginfo;
     ret = 0;
 
-    if (f_isset((env)->flags, ENV_PRIVATE)) {
+    if (f_isset(env->flags, ENV_PRIVATE)) {
         ret = __mutex_free(env, &rep->mtx_repmgr);
         if (rep->siteinfo_off != INVALID_ROFF) {
             shared_array = R_ADDR(infop, rep->siteinfo_off);
@@ -1345,7 +1345,7 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
     /* Scan "touched" flags so as to notice sites that have been removed. */
     for (i = 0; i < db_rep->site_cnt; i++) {
         site = SITE_FROM_EID(i);
-        if (f_isset((site)->flags, SITE_TOUCHED))
+        if (f_isset(site->flags, SITE_TOUCHED))
             continue;
         host = site->net_addr.host;
         port = site->net_addr.port;

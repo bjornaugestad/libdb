@@ -169,7 +169,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
     real_name = NULL;
     has_subdbs = isbad = ret = t_ret = 0;
 
-    f_set(&(dbp)->flags, DB_AM_VERIFYING);
+    f_set(&dbp->flags, DB_AM_VERIFYING);
 
     /* Initialize any feedback function. */
     if (!flags_isset(flags, DB_SALVAGE) && dbp->db_feedback != NULL)
@@ -193,7 +193,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * we're not salvaging.
      */
     if (flags_isset(flags, DB_PRINTABLE))
-        f_set(&(vdp)->flags, SALVAGE_PRINTABLE);
+        f_set(&vdp->flags, SALVAGE_PRINTABLE);
 
     if (name != NULL) {
         /* Find the real name of the file. */
@@ -249,7 +249,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
         goto err;
 
     /* Mark the dbp as opened, so that we correctly handle its close. */
-    f_set(&(dbp)->flags, DB_AM_OPEN_CALLED);
+    f_set(&dbp->flags, DB_AM_OPEN_CALLED);
 
     /*
      * Find out the page number of the last page in the database.  We'll
@@ -301,8 +301,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
          * "__OTHER__" subdatabase header printed first.
          */
         if (has_subdbs) {
-            f_set(&(vdp)->flags, SALVAGE_PRINTHEADER);
-            f_set(&(vdp)->flags, SALVAGE_HASSUBDBS);
+            f_set(&vdp->flags, SALVAGE_PRINTHEADER);
+            f_set(&vdp->flags, SALVAGE_HASSUBDBS);
         }
     }
 
@@ -345,7 +345,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
 
     /* Don't display a footer for a database holding other databases. */
     if (flags_isset(flags, DB_SALVAGE | DB_VERIFY_PARTITION) == DB_SALVAGE &&
-        (!has_subdbs || f_isset((vdp)->flags, SALVAGE_PRINTFOOTER)))
+        (!has_subdbs || f_isset(vdp->flags, SALVAGE_PRINTFOOTER)))
         (void)__db_prfooter(handle, callback);
 
 done:
@@ -398,7 +398,7 @@ static int __db_vrfy_getpagezero(DB *dbp, DB_FH *fhp, const char *name, uint8_t 
 
     env = dbp->env;
 
-    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
+    if (f_isset(dbp->flags, DB_AM_INMEM)) {
         /*
          * Now get the metadata page from the cache, if possible.  If
          * we're verifying an in-memory db, this is the only metadata
@@ -585,11 +585,11 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
                     (u_long)PGNO_BASE_MD, (u_long)meta->metaflags));
         }
         if (fld_isset(meta->metaflags, DBMETA_CHKSUM))
-            f_set(&(pip)->flags, VRFY_HAS_CHKSUM);
+            f_set(&pip->flags, VRFY_HAS_CHKSUM);
         if (fld_isset(meta->metaflags, DBMETA_PART_RANGE))
-            f_set(&(pip)->flags, VRFY_HAS_PART_RANGE);
+            f_set(&pip->flags, VRFY_HAS_PART_RANGE);
         if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK))
-            f_set(&(pip)->flags, VRFY_HAS_PART_CALLBACK);
+            f_set(&pip->flags, VRFY_HAS_PART_CALLBACK);
 
         if (fld_isset(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK) &&
             (ret = __partition_init(dbp, meta->metaflags)) != 0)
@@ -621,7 +621,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
      * Signal that we still have to check the info specific to
      * a given type of meta page.
      */
-    f_set(&(pip)->flags, VRFY_INCOMPLETE);
+    f_set(&pip->flags, VRFY_INCOMPLETE);
 
     pip->free = freelist;
 
@@ -633,7 +633,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     dbp->preserve_fid = 1;
 
     if (swapped == 1)
-        f_set(&(dbp)->flags, DB_AM_SWAP);
+        f_set(&dbp->flags, DB_AM_SWAP);
 
     return isbad ? DB_VERIFY_BAD : 0;
 }
@@ -673,13 +673,13 @@ static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
          *  * We are salvaging, flag the error and continue.
          */
         if ((t_ret = __memp_fget(mpf, &i, vdp->thread_info, NULL, 0, &h)) != 0) {
-            if (dbp->type == DB_HASH || (dbp->type == DB_QUEUE && f_isset((dbp)->flags, DB_AM_INMEM))) {
+            if (dbp->type == DB_HASH || (dbp->type == DB_QUEUE && f_isset(dbp->flags, DB_AM_INMEM))) {
                 if ((t_ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
                     goto err1;
                 pip->type = P_INVALID;
                 pip->pgno = i;
-                f_clear(&(pip)->flags, VRFY_IS_ALLZEROES);
-                f_set(&(pip)->flags, VRFY_NONEXISTENT);
+                f_clear(&pip->flags, VRFY_IS_ALLZEROES);
+                f_set(&pip->flags, VRFY_NONEXISTENT);
                 if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
                     goto err1;
                 continue;
@@ -819,7 +819,7 @@ err1:
      * If we've seen a Queue metadata page, we may need to walk Queue
      * extent pages that won't show up between 0 and vdp->last_pgno.
      */
-    if (f_isset((vdp)->flags, VRFY_QMETA_SET) &&
+    if (f_isset(vdp->flags, VRFY_QMETA_SET) &&
         (t_ret = __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)) != 0) {
         if (ret == 0)
             ret = t_ret;
@@ -898,7 +898,7 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
          */
         if ((ret = __db_vrfy_getpageinfo(vdp, 0, &pip)) != 0)
             goto err;
-        hassubs = f_isset((pip)->flags, VRFY_HAS_SUBDBS) ? 1 : 0;
+        hassubs = f_isset(pip->flags, VRFY_HAS_SUBDBS) ? 1 : 0;
         if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
             goto err;
         pip = NULL;
@@ -987,7 +987,7 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
             isbad = 1;
         }
 
-        if (f_isset((pip)->flags, VRFY_IS_ALLZEROES)
+        if (f_isset(pip->flags, VRFY_IS_ALLZEROES)
         ) {
             EPRINT((env, DB_STR_A("0535", "Page %lu: totally zeroed page", "%lu"), (u_long)i));
             isbad = 1;
@@ -1042,7 +1042,7 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
         return ret;
 
     pip->pgno = pgno;
-    f_clear(&(pip)->flags, VRFY_IS_ALLZEROES);
+    f_clear(&pip->flags, VRFY_IS_ALLZEROES);
 
     /*
      * Hash expands the table by leaving some pages between the
@@ -1052,10 +1052,10 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
      * Queue will create sparse files if sparse record numbers are used.
      */
     if (pgno != 0 && PGNO(h) == 0) {
-        f_set(&(pip)->flags, VRFY_IS_ALLZEROES);
+        f_set(&pip->flags, VRFY_IS_ALLZEROES);
         for (p = (uint8_t *)h; p < (uint8_t *)h + dbp->pgsize; p++)
             if (*p != 0) {
-                f_clear(&(pip)->flags, VRFY_IS_ALLZEROES);
+                f_clear(&pip->flags, VRFY_IS_ALLZEROES);
                 break;
             }
         /*
@@ -1353,11 +1353,11 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
                     (u_long)PGNO_BASE_MD, (u_long)meta->metaflags));
         }
         if (fld_isset(meta->metaflags, DBMETA_CHKSUM))
-            f_set(&(pip)->flags, VRFY_HAS_CHKSUM);
+            f_set(&pip->flags, VRFY_HAS_CHKSUM);
         if (fld_isset(meta->metaflags, DBMETA_PART_RANGE))
-            f_set(&(pip)->flags, VRFY_HAS_PART_RANGE);
+            f_set(&pip->flags, VRFY_HAS_PART_RANGE);
         if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK))
-            f_set(&(pip)->flags, VRFY_HAS_PART_CALLBACK);
+            f_set(&pip->flags, VRFY_HAS_PART_CALLBACK);
     }
 
     /*
@@ -1401,7 +1401,7 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
      * We have now verified the common fields of the metadata page.
      * Clear the flag that told us they had been incompletely checked.
      */
-    f_clear(&(pip)->flags, VRFY_INCOMPLETE);
+    f_clear(&pip->flags, VRFY_INCOMPLETE);
 
 err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
@@ -1829,7 +1829,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
          * If we're salvaging aggressively, we don't know whether or not
          * there's subdatabases, so we wait on all recno pages.
          */
-        if (!flags_isset(flags, DB_AGGRESSIVE) && !f_isset((vdp)->flags, SALVAGE_HASSUBDBS) && dbp->type == DB_RECNO)
+        if (!flags_isset(flags, DB_AGGRESSIVE) && !f_isset(vdp->flags, SALVAGE_HASSUBDBS) && dbp->type == DB_RECNO)
             return (__db_salvage_leaf(dbp, vdp, pgno, h, handle, callback, flags));
         return (__db_salvage_markneeded(vdp, pgno, SALVAGE_LRECNODUP));
     case P_OVERFLOW:
@@ -1860,7 +1860,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
      */
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
-    if (!f_isset((pip)->flags, VRFY_HAS_SUBDBS) && !flags_isset(flags, DB_VERIFY_PARTITION))
+    if (!f_isset(pip->flags, VRFY_HAS_SUBDBS) && !flags_isset(flags, DB_VERIFY_PARTITION))
         ret = __db_prheader(dbp, NULL, 0, keyflag, handle, callback, vdp, pgno);
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
@@ -2188,7 +2188,7 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
          * (we assumed it was a hash page, as they're allowed to be
          * zeroed);  handle this case specially.
          */
-        if (f_isset((pip)->flags, VRFY_IS_ALLZEROES))
+        if (f_isset(pip->flags, VRFY_IS_ALLZEROES))
             ZEROPG_ERR_PRINT(env, pgno, DB_STR_P("duplicate page"));
         else
             EPRINT(
@@ -2304,7 +2304,7 @@ static int __db_salvage_all(DB *dbp, VRFY_DBINFO *vdp, void *handle,
         (t_ret = __db_vrfy_common(dbp, vdp, h, PGNO_BASE_MD, flags)) == 0 &&
         (t_ret = __db_salvage_pg(dbp, vdp, PGNO_BASE_MD, h, handle, callback, flags)) == 0 &&
         (t_ret = __db_vrfy_getpageinfo(vdp, 0, &pip)) == 0)
-        if (f_isset((pip)->flags, VRFY_HAS_SUBDBS))
+        if (f_isset(pip->flags, VRFY_HAS_SUBDBS))
             *hassubsp = 1;
     if (pip != NULL && (t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;

@@ -58,7 +58,7 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
             return DB_PAGE_NOTFOUND;
         hdr = (HEAPHDR *)((uint8_t *)h + off);
         /* Split records are copied out separately; skip the size check. */
-        if (!f_isset((hdr)->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
+        if (!f_isset(hdr->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
             (size_t)off + sizeof(HEAPHDR) + hdr->size > pgsize)
             return DB_PAGE_NOTFOUND;
         return 0;
@@ -138,7 +138,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
     uint8_t *hk;
     void *data;
 
-    if (f_isset((dbt)->flags, DB_DBT_READONLY))
+    if (f_isset(dbt->flags, DB_DBT_READONLY))
         return 0;
     dbp = dbc->dbp;
 
@@ -165,7 +165,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
         break;
     case P_HEAP:
         hdr = (HEAPHDR *)P_ENTRY(dbp, h, indx);
-        if (f_isset((hdr)->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)))
+        if (f_isset(hdr->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)))
             return (__heapc_gsplit(dbc, dbt, memp, memsize));
         len = hdr->size;
         data = (uint8_t *)hdr + sizeof(HEAPHDR);
@@ -195,12 +195,12 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
 {
     int ret;
 
-    if (f_isset((dbt)->flags, DB_DBT_READONLY))
+    if (f_isset(dbt->flags, DB_DBT_READONLY))
         return 0;
     ret = 0;
 
     /* If returning a partial record, reset the length. */
-    if (f_isset((dbt)->flags, DB_DBT_PARTIAL)) {
+    if (f_isset(dbt->flags, DB_DBT_PARTIAL)) {
         data = (uint8_t *)data + dbt->doff;
         if (len > dbt->doff) {
             len -= dbt->doff;
@@ -225,16 +225,16 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
      * If the length we're going to copy is 0, the application-supplied
      * memory pointer is allowed to be NULL.
      */
-    if (f_isset((dbt)->flags, DB_DBT_USERCOPY)) {
+    if (f_isset(dbt->flags, DB_DBT_USERCOPY)) {
         dbt->size = len;
         return (len == 0 ? 0 : env->dbt_usercopy(dbt, 0, data, len, DB_USERCOPY_SETDATA));
 
-    } else if (f_isset((dbt)->flags, DB_DBT_MALLOC))
+    } else if (f_isset(dbt->flags, DB_DBT_MALLOC))
         ret = __os_umalloc(env, len, &dbt->data);
-    else if (f_isset((dbt)->flags, DB_DBT_REALLOC)) {
+    else if (f_isset(dbt->flags, DB_DBT_REALLOC)) {
         if (dbt->data == NULL || dbt->size == 0 || dbt->size < len)
             ret = __os_urealloc(env, len, &dbt->data);
-    } else if (f_isset((dbt)->flags, DB_DBT_USERMEM)) {
+    } else if (f_isset(dbt->flags, DB_DBT_USERMEM)) {
         if (len != 0 && (dbt->data == NULL || dbt->ulen < len))
             ret = DB_BUFFER_SMALL;
     } else if (memp == NULL || memsize == NULL)

@@ -740,9 +740,9 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
     heapflag = flag & ~DB_OPFLAGS_MASK;
     heapflag &= ~DB_MULTIPLE_KEY;
     heapflag &= ~DB_MULTIPLE;
-    if (f_isset((dbc)->flags, DBC_READ_COMMITTED))
+    if (f_isset(dbc->flags, DBC_READ_COMMITTED))
         heapflag |= DB_READ_COMMITTED;
-    if (f_isset((dbc)->flags, DBC_READ_UNCOMMITTED))
+    if (f_isset(dbc->flags, DBC_READ_UNCOMMITTED))
         heapflag |= DB_READ_UNCOMMITTED;
 
     /*

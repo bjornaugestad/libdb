@@ -117,16 +117,16 @@ int __rep_open(ENV *env)
             return ret;
 
         /* Copy application type flags if set before env open. */
-        if (f_isset((db_rep)->flags, DBREP_APP_REPMGR))
-            f_set(&(rep)->flags, REP_F_APP_REPMGR);
-        if (f_isset((db_rep)->flags, DBREP_APP_BASEAPI))
-            f_set(&(rep)->flags, REP_F_APP_BASEAPI);
+        if (f_isset(db_rep->flags, DBREP_APP_REPMGR))
+            f_set(&rep->flags, REP_F_APP_REPMGR);
+        if (f_isset(db_rep->flags, DBREP_APP_BASEAPI))
+            f_set(&rep->flags, REP_F_APP_BASEAPI);
 
         /* Initialize encapsulating region. */
         renv->rep_off = R_OFFSET(infop, rep);
         (void)time(&renv->rep_timestamp);
         renv->op_timestamp = 0;
-        f_clear(&(renv)->flags, DB_REGENV_REPLOCKED);
+        f_clear(&renv->flags, DB_REGENV_REPLOCKED);
 
 #ifdef HAVE_REPLICATION_THREADS
         if ((ret = __repmgr_open(env, rep)) != 0)
@@ -138,8 +138,8 @@ int __rep_open(ENV *env)
          * Prevent an application type mismatch between a process
          * and the environment it is trying to join.
          */
-        if ((f_isset((db_rep)->flags, DBREP_APP_REPMGR) && f_isset((rep)->flags, REP_F_APP_BASEAPI)) ||
-            (f_isset((db_rep)->flags, DBREP_APP_BASEAPI) && f_isset((rep)->flags, REP_F_APP_REPMGR))) {
+        if ((f_isset(db_rep->flags, DBREP_APP_REPMGR) && f_isset(rep->flags, REP_F_APP_BASEAPI)) ||
+            (f_isset(db_rep->flags, DBREP_APP_BASEAPI) && f_isset(rep->flags, REP_F_APP_REPMGR))) {
             __db_errx(env, DB_STR("3535", "Application type mismatch for a replication "
                                           "process joining the environment"));
             return EINVAL;
@@ -220,8 +220,8 @@ int __rep_env_refresh(ENV *env)
      * rep_start had already been called.
      */
     if (renv->refcnt == 1) {
-        f_clear(&(rep)->flags, REP_F_GROUP_ESTD);
-        f_clear(&(rep)->flags, REP_F_START_CALLED);
+        f_clear(&rep->flags, REP_F_GROUP_ESTD);
+        f_clear(&rep->flags, REP_F_START_CALLED);
     }
 
 #ifdef HAVE_REPLICATION_THREADS
@@ -233,7 +233,7 @@ int __rep_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (f_isset((env)->flags, ENV_PRIVATE)) {
+    if (f_isset(env->flags, ENV_PRIVATE)) {
         if (rep != NULL) {
             if ((t_ret = __mutex_free(env, &rep->mtx_region)) != 0 && ret == 0)
                 ret = t_ret;
@@ -379,7 +379,7 @@ int __rep_closefiles(ENV *env)
     if (dblp == NULL)
         return ret;
     if ((ret = __dbreg_close_files(env, 0)) == 0)
-        f_clear(&(db_rep)->flags, DBREP_OPENFILES);
+        f_clear(&db_rep->flags, DBREP_OPENFILES);
 
     return ret;
 }

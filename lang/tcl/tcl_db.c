@@ -3274,7 +3274,7 @@ tcl_second_call(dbp, pkey, data, skey)
                 nskeys * sizeof(DBT), &skey->data)) != 0)
                 return ret;
             skey->size = nskeys;
-            f_set(&(skey)->flags, DB_DBT_MULTIPLE | DB_DBT_APPMALLOC);
+            f_set(&skey->flags, DB_DBT_MULTIPLE | DB_DBT_APPMALLOC);
             tskey = (DBT *)skey->data;
         }
     }
@@ -3296,7 +3296,7 @@ tcl_second_call(dbp, pkey, data, skey)
         memset(tskey, 0, sizeof(DBT));
         tskey->data = databuf;
         tskey->size = (uint32_t)len;
-        f_set(&(tskey)->flags, DB_DBT_APPMALLOC);
+        f_set(&tskey->flags, DB_DBT_APPMALLOC);
     }
 
     return 0;
@@ -3369,7 +3369,7 @@ static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
                 return ret;
             memcpy(data->data, retbuf, len);
             data->size = (uint32_t)len;
-            f_set(&(data)->flags, DB_DBT_APPMALLOC);
+            f_set(&data->flags, DB_DBT_APPMALLOC);
         }
     }
 

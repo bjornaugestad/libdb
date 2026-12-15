@@ -31,7 +31,7 @@ int __bam_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
         goto err;
 
     /* Avoid locking every page, we have the handle locked exclusive. */
-    f_set(&(dbc)->flags, DBC_DONTLOCK);
+    f_set(&dbc->flags, DBC_DONTLOCK);
 
     /* Walk the tree, freeing pages. */
     ret = __bam_traverse(dbc, DB_LOCK_WRITE, PGNO_INVALID, __db_reclaim_callback, &flags);

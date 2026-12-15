@@ -335,7 +335,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
 #undef SEND_ONE_CONNECTION
 
         nsites_sent = 1;
-        npeers_sent = f_isset((site)->flags, SITE_ELECTABLE) ? 1 : 0;
+        npeers_sent = f_isset(site->flags, SITE_ELECTABLE) ? 1 : 0;
         missed_peer = FALSE;
     }
 
@@ -695,7 +695,7 @@ next:
         if (full_member) {
             if (sent1 || sent2) {
                 nsites++;
-                if (f_isset((site)->flags, SITE_ELECTABLE))
+                if (f_isset(site->flags, SITE_ELECTABLE))
                     npeers++;
             } else {
                 /*
@@ -704,7 +704,7 @@ next:
                  * we don't know a site's electability yet, we
                  * assume the worst in order to be safe.
                  */
-                if (!f_isset((site)->flags, SITE_HAS_PRIO) || f_isset((site)->flags, SITE_ELECTABLE))
+                if (!f_isset(site->flags, SITE_HAS_PRIO) || f_isset(site->flags, SITE_ELECTABLE))
                     has_missing_peer = TRUE;
             }
         }
@@ -1005,7 +1005,7 @@ static int got_acks(ENV *env, void *context)
         site = SITE_FROM_EID(eid);
         if (site->membership != SITE_PRESENT)
             continue;
-        if (!f_isset((site)->flags, SITE_HAS_PRIO)) {
+        if (!f_isset(site->flags, SITE_HAS_PRIO)) {
             /*
              * Never connected to this site: since we can't know
              * whether it's a peer, assume the worst.
@@ -1016,11 +1016,11 @@ static int got_acks(ENV *env, void *context)
 
         if (LOG_COMPARE(&site->max_ack, &perm->lsn) >= 0) {
             sites_acked++;
-            if (f_isset((site)->flags, SITE_ELECTABLE))
+            if (f_isset(site->flags, SITE_ELECTABLE))
                 peers_acked++;
         } else {
             /* This site hasn't ack'ed the message. */
-            if (f_isset((site)->flags, SITE_ELECTABLE))
+            if (f_isset(site->flags, SITE_ELECTABLE))
                 has_unacked_peer = TRUE;
         }
     }
@@ -1222,8 +1222,8 @@ int __repmgr_disable_connection(ENV *env, REPMGR_CONNECTION *conn)
     } else if (conn->type == APP_CONNECTION) {
         for (i = 0; i < conn->aresp; i++) {
             resp = &conn->responses[i];
-            if (f_isset((resp)->flags, RESP_IN_USE) && f_isset((resp)->flags, RESP_THREAD_WAITING)) {
-                f_set(&(resp)->flags, RESP_COMPLETE);
+            if (f_isset(resp->flags, RESP_IN_USE) && f_isset(resp->flags, RESP_THREAD_WAITING)) {
+                f_set(&resp->flags, RESP_COMPLETE);
                 resp->ret = DB_REP_UNAVAIL;
             }
         }
@@ -1324,8 +1324,8 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
              */
             DB_ASSERT(env, conn->cur_resp < conn->aresp && conn->responses != NULL);
             resp = &conn->responses[conn->cur_resp];
-            DB_ASSERT(env, f_isset((resp)->flags, RESP_READING));
-            if (f_isset((resp)->flags, RESP_DUMMY_BUF))
+            DB_ASSERT(env, f_isset(resp->flags, RESP_READING));
+            if (f_isset(resp->flags, RESP_DUMMY_BUF))
                 free(resp->dbt.data);
             break;
 

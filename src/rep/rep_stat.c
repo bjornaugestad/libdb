@@ -254,9 +254,9 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     stats->st_gen = rep->gen;
     stats->st_egen = rep->egen;
 
-    if (f_isset((rep)->flags, REP_F_MASTER))
+    if (f_isset(rep->flags, REP_F_MASTER))
         stats->st_status = DB_REP_MASTER;
-    else if (f_isset((rep)->flags, REP_F_CLIENT))
+    else if (f_isset(rep->flags, REP_F_CLIENT))
         stats->st_status = DB_REP_CLIENT;
     else
         stats->st_status = 0;
@@ -267,7 +267,7 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
      */
     if (dolock)
         MUTEX_LOCK(env, rep->mtx_clientdb);
-    if (f_isset((rep)->flags, REP_F_CLIENT)) {
+    if (f_isset(rep->flags, REP_F_CLIENT)) {
         stats->st_next_lsn = lp->ready_lsn;
         stats->st_waiting_lsn = lp->waiting_lsn;
         stats->st_next_pg = rep->ready_pg;
@@ -275,7 +275,7 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         stats->st_max_lease_sec = (uint32_t)lp->max_lease_ts.tv_sec;
         stats->st_max_lease_usec = (uint32_t)(lp->max_lease_ts.tv_nsec / NS_PER_US);
     } else {
-        if (f_isset((rep)->flags, REP_F_MASTER)) {
+        if (f_isset(rep->flags, REP_F_MASTER)) {
             LOG_SYSTEM_LOCK(env);
             stats->st_next_lsn = lp->lsn;
             LOG_SYSTEM_UNLOCK(env);

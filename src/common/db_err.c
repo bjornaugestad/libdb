@@ -559,7 +559,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
      * an abort may be transactional, but we undo operations
      * outside a transaction since we're aborting.
      */
-    if (IS_RECOVERING(env) || f_isset((dbp)->flags, DB_AM_RECOVER))
+    if (IS_RECOVERING(env) || f_isset(dbp->flags, DB_AM_RECOVER))
         return 0;
 
     /*
@@ -568,19 +568,19 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
      *	a transaction handle in a non-transactional environment
      *	a transaction handle for a non-transactional database
      */
-    if (!read_op && txn != NULL && f_isset((txn)->flags, TXN_READONLY)) {
+    if (!read_op && txn != NULL && f_isset(txn->flags, TXN_READONLY)) {
         __db_errx(env, DB_STR("0096", "Read-only transaction cannot be used for an update"));
         return EINVAL;
-    } else if (txn == NULL || f_isset((txn)->flags, TXN_PRIVATE)) {
+    } else if (txn == NULL || f_isset(txn->flags, TXN_PRIVATE)) {
         if (dbp->cur_locker != NULL && dbp->cur_locker->id >= TXN_MINIMUM)
             goto open_err;
 
-        if (!read_op && f_isset((dbp)->flags, DB_AM_TXN)) {
+        if (!read_op && f_isset(dbp->flags, DB_AM_TXN)) {
             __db_errx(env,
                       DB_STR("0097", "Transaction not specified for a transactional database"));
             return EINVAL;
         }
-    } else if (f_isset((txn)->flags, TXN_FAMILY)) {
+    } else if (f_isset(txn->flags, TXN_FAMILY)) {
         /*
          * Family transaction handles can be passed to any method,
          * since they only determine locker IDs.
@@ -590,13 +590,13 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
         if (!TXN_ON(env))
             return (__db_not_txn_env(env));
 
-        if (!f_isset((dbp)->flags, DB_AM_TXN)) {
+        if (!f_isset(dbp->flags, DB_AM_TXN)) {
             __db_errx(env,
                       DB_STR("0098", "Transaction specified for a non-transactional database"));
             return EINVAL;
         }
 
-        if (f_isset((txn)->flags, TXN_DEADLOCK))
+        if (f_isset(txn->flags, TXN_DEADLOCK))
             return (__db_txn_deadlock_err(env, txn));
 
         if (dbp->cur_locker != NULL && dbp->cur_locker->id >= TXN_MINIMUM &&
@@ -714,12 +714,12 @@ int __dbc_logging(DBC *dbc)
     env = dbc->env;
     db_rep = env->rep_handle;
 
-    ret = LOGGING_ON(env) && !f_isset((dbc)->flags, DBC_RECOVER) && !IS_REP_CLIENT(env);
+    ret = LOGGING_ON(env) && !f_isset(dbc->flags, DBC_RECOVER) && !IS_REP_CLIENT(env);
 
     /*
      * If we're not using replication or running recovery, return.
      */
-    if (db_rep == NULL || f_isset((dbc)->flags, DBC_RECOVER))
+    if (db_rep == NULL || f_isset(dbc->flags, DBC_RECOVER))
         return ret;
 
 #ifndef DEBUG_ROP

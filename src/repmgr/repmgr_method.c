@@ -75,7 +75,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     }
 
     ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->repmgr_start", DB_INIT_REP);
-    if (!f_isset((env)->flags, ENV_THREAD)) {
+    if (!f_isset(env->flags, ENV_THREAD)) {
         __db_errx(env, DB_STR("3636", "Replication Manager needs an environment with DB_THREAD"));
         return EINVAL;
     }
@@ -454,7 +454,7 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
     DB_ASSERT(env, REP_ON(env));
     rep = db_rep->region;
 
-    cur_repflags = f_isset((rep)->flags, REP_F_MASTER | REP_F_CLIENT);
+    cur_repflags = f_isset(rep->flags, REP_F_MASTER | REP_F_CLIENT);
     DB_ASSERT(env, cur_repflags);
     if (fld_isset(cur_repflags, REP_F_MASTER) && flags == DB_REP_CLIENT)
         ret = __repmgr_become_client(env);
@@ -1457,7 +1457,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
 
     meta.tag = i;
     meta.flags = REPMGR_REQUEST_MSG_TYPE | (flags_isset(flags, DB_MULTIPLE) ? REPMGR_MULTI_RESP : 0) |
-                 (f_isset((response)->flags, DB_DBT_USERMEM) ? REPMGR_RESPONSE_LIMIT : 0);
+                 (f_isset(response->flags, DB_DBT_USERMEM) ? REPMGR_RESPONSE_LIMIT : 0);
     meta.limit = response->ulen;
 
     /*
@@ -1506,15 +1506,15 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
 
     resp = &conn->responses[i];
     if (ret == 0) {
-        DB_ASSERT(env, f_isset((resp)->flags, RESP_COMPLETE));
+        DB_ASSERT(env, f_isset(resp->flags, RESP_COMPLETE));
         *response = resp->dbt;
         if ((ret = resp->ret) == 0 && flags_isset(flags, DB_MULTIPLE))
             adjust_bulk_response(env, response);
-        f_clear(&(resp)->flags, RESP_IN_USE | RESP_THREAD_WAITING);
+        f_clear(&resp->flags, RESP_IN_USE | RESP_THREAD_WAITING);
 
     } else {
-        f_clear(&(resp)->flags, RESP_THREAD_WAITING);
-        if (ret == DB_TIMEOUT && f_isset((resp)->flags, RESP_READING)) {
+        f_clear(&resp->flags, RESP_THREAD_WAITING);
+        if (ret == DB_TIMEOUT && f_isset(resp->flags, RESP_READING)) {
             /*
              * The select thread is in the midst of reading the
              * response, but we're about to yank the buffer out from
@@ -1539,7 +1539,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
             __repmgr_iovec_init(&conn->iovecs);
             DB_INIT_DBT(resp->dbt, dummy, sz);
             __repmgr_add_dbt(&conn->iovecs, &resp->dbt);
-            f_set(&(resp)->flags, RESP_DUMMY_BUF);
+            f_set(&resp->flags, RESP_DUMMY_BUF);
         }
     }
 
@@ -1593,7 +1593,7 @@ static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response
     channel.response.dbt = *response;
 
     meta.flags = REPMGR_REQUEST_MSG_TYPE | (flags_isset(flags, DB_MULTIPLE) ? REPMGR_MULTI_RESP : 0) |
-                 (f_isset((response)->flags, DB_DBT_USERMEM) ? REPMGR_RESPONSE_LIMIT : 0);
+                 (f_isset(response->flags, DB_DBT_USERMEM) ? REPMGR_RESPONSE_LIMIT : 0);
     meta.limit = response->ulen;
 
     (*db_rep->msg_dispatch)(env->dbenv, &db_channel, request, nrequest, DB_REPMGR_NEED_RESPONSE);
@@ -1636,7 +1636,7 @@ static void adjust_bulk_response(ENV *env, DBT *response)
      * unless the buffer happened to be exactly the right size we need to
      * shuffle them to the end of the buffer.
      */
-    if (f_isset((response)->flags, DB_DBT_USERMEM))
+    if (f_isset(response->flags, DB_DBT_USERMEM))
         memmove((uint8_t *)response->data + response->ulen - n * sizeof(uint32_t), p,
                 n * sizeof(uint32_t));
     else
@@ -1725,9 +1725,9 @@ small:
         if (conn == NULL) {
             sz = APP_RESP_BUFFER_SIZE(msg_hdr);
             dbt = &channel->response.dbt;
-            if (f_isset((dbt)->flags, DB_DBT_MALLOC))
+            if (f_isset(dbt->flags, DB_DBT_MALLOC))
                 ret = __os_umalloc(env, sz, &dbt->data);
-            else if (f_isset((dbt)->flags, DB_DBT_REALLOC)) {
+            else if (f_isset(dbt->flags, DB_DBT_REALLOC)) {
                 if (dbt->data == NULL || dbt->size < sz)
                     ret = __os_urealloc(env, sz, &dbt->data);
                 else
@@ -2396,7 +2396,7 @@ int __repmgr_get_eid(DB_SITE *dbsite, int *eidp)
     if ((ret = refresh_site(dbsite)) != 0)
         return ret;
 
-    if (f_isset((dbsite)->flags, DB_SITE_PREOPEN)) {
+    if (f_isset(dbsite->flags, DB_SITE_PREOPEN)) {
         __db_errx(dbsite->env, DB_STR("3662", "Can't determine EID before env open"));
         return EINVAL;
     }
@@ -2591,13 +2591,13 @@ static int refresh_site(DB_SITE *dbsite)
 
     env = dbsite->env;
     PANIC_CHECK(env);
-    if (f_isset((dbsite)->flags, DB_SITE_PREOPEN) && REP_ON(env)) {
+    if (f_isset(dbsite->flags, DB_SITE_PREOPEN) && REP_ON(env)) {
         db_rep = env->rep_handle;
         LOCK_MUTEX(db_rep->mutex);
         site = __repmgr_lookup_site(env, dbsite->host, dbsite->port);
         DB_ASSERT(env, site != NULL);
         dbsite->eid = EID_FROM_SITE(site);
-        f_clear(&(dbsite)->flags, DB_SITE_PREOPEN);
+        f_clear(&dbsite->flags, DB_SITE_PREOPEN);
         UNLOCK_MUTEX(db_rep->mutex);
     }
     return 0;

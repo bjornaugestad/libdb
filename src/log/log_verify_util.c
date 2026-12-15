@@ -1629,11 +1629,11 @@ int __add_page_to_txn(DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, db_pgno_t pgno,
     key.size = sizeof(dbregid);
     if ((ret = __db_get(lvinfo->dbregids, lvinfo->ip, NULL, &key, &data, 0)) != 0) {
         if (ret == DB_NOTFOUND) {
-            if (f_isset((lvinfo)->flags, DB_LOG_VERIFY_PARTIAL)) {
+            if (f_isset(lvinfo->flags, DB_LOG_VERIFY_PARTIAL)) {
                 ret = 0;
                 goto out;
             } else
-                f_set(&(lvinfo)->flags, DB_LOG_VERIFY_INTERR);
+                f_set(&lvinfo->flags, DB_LOG_VERIFY_INTERR);
         }
         goto err;
     }

@@ -36,7 +36,7 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
      * Heap can't be used in subdatabases, so if this isn't set
      * something very odd is going on.
      */
-    if (!f_isset((pip)->flags, VRFY_INCOMPLETE))
+    if (!f_isset(pip->flags, VRFY_INCOMPLETE))
         EPRINT((dbp->env, DB_STR_A("1156", "Page %lu: Heap databases must be one-per-file", "%lu"),
                 (u_long)pgno));
 

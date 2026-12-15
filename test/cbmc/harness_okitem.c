@@ -214,7 +214,7 @@ uint32_t indx;
         if (off == 0 || (size_t)off + sizeof(HEAPHDR) > pgsize)
             return DB_PAGE_NOTFOUND;
         hdr = (HEAPHDR *)((uint8_t *)h + off);
-        if (!f_isset((hdr)->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
+        if (!f_isset(hdr->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)) &&
             (size_t)off + sizeof(HEAPHDR) + hdr->size > pgsize)
             return DB_PAGE_NOTFOUND;
         return 0;
@@ -339,7 +339,7 @@ void harness(void)
             HEAPHDR *hdr = (HEAPHDR *)((uint8_t *)h + off);
             /* Split records are copied out elsewhere; okitem skips
              * their size check, so we do too. */
-            if (f_isset((hdr)->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)))
+            if (f_isset(hdr->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)))
                 return;
             len = hdr->size;
             data = (uint8_t *)hdr + sizeof(HEAPHDR);

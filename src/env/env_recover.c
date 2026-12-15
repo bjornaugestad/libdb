@@ -88,7 +88,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     /* Set in-recovery flags. */
     f_set(&(env->lg_handle)->flags, DBLOG_RECOVER);
     region = env->tx_handle->reginfo.primary;
-    f_set(&(region)->flags, TXN_IN_RECOVERY);
+    f_set(&region->flags, TXN_IN_RECOVERY);
 
     /* Allocate a cursor for the log. */
     if ((ret = __log_cursor(env, &logc)) != 0)
@@ -598,7 +598,7 @@ err:
     dbenv->tx_timestamp = 0;
 
     f_clear(&(env->lg_handle)->flags, DBLOG_RECOVER);
-    f_clear(&(region)->flags, TXN_IN_RECOVERY);
+    f_clear(&region->flags, TXN_IN_RECOVERY);
 
     return ret;
 }

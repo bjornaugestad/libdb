@@ -165,7 +165,7 @@ static int __lock_si_coalescible(ENV *env, struct __db_lock *lp)
         return 0;
     td = LOCKER_TD(env, sh_locker);
     return (td->status == TXN_COMMITTED && IS_MAX_LSN(td->visible_lsn) &&
-            !f_isset((td)->flags, TXN_DTL_WCONF));
+            !f_isset(td->flags, TXN_DTL_WCONF));
 }
 
 /*
@@ -265,7 +265,7 @@ reclaim:
          */
         if (sh_locker->td_off != INVALID_ROFF &&
             atomic_dec(&LOCKER_TD(env, sh_locker)->si_ref) == 0 &&
-            f_isset((sh_locker)->flags, DB_LOCKER_FREED))
+            f_isset(sh_locker->flags, DB_LOCKER_FREED))
             /*
              * We just removed the LAST marker of a locker whose
              * reclamation __lock_freelocker_int deferred (that
@@ -418,7 +418,7 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
             break;
     }
     if (is_commit && detached > 0)
-        f_set(&(sh_locker)->flags, DB_LOCKER_FREED);
+        f_set(&sh_locker->flags, DB_LOCKER_FREED);
     UNLOCK_LOCKERS(env, region);
     LOCK_SYSTEM_UNLOCK(lt, region);
 
@@ -496,7 +496,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
             if (list[i].op == DB_LOCK_PUT_READ)
                 writes = 0;
             else if (list[i].op == DB_LOCK_UPGRADE_WRITE) {
-                if (f_isset((sh_locker)->flags, DB_LOCKER_DIRTY))
+                if (f_isset(sh_locker->flags, DB_LOCKER_DIRTY))
                     upgrade = 1;
                 writes = 0;
             }
@@ -641,7 +641,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                         continue;
                     lock.off = R_OFFSET(&lt->reginfo, lp);
                     lock.gen = lp->gen;
-                    f_set(&(sh_locker)->flags, DB_LOCKER_INABORT);
+                    f_set(&sh_locker->flags, DB_LOCKER_INABORT);
                     if ((ret = __lock_get_internal(lt, sh_locker, flags | DB_LOCK_UPGRADE, NULL,
                                                    DB_LOCK_WRITE, 0, &lock)) != 0)
                         break;
@@ -997,17 +997,17 @@ static int __lock_si_rconflict(ENV *env, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_ob
          * end it becomes the pivot and must abort now (it is the txn
          * doing the acquire, so it is the natural one to resolve).
          */
-        if (f_isset((rtd)->flags, TXN_DTL_WCONF))
+        if (f_isset(rtd->flags, TXN_DTL_WCONF))
             ret = DB_SNAPSHOT_UNSAFE;
         else {
-            f_set(&(rtd)->flags, TXN_DTL_RCONF);
+            f_set(&rtd->flags, TXN_DTL_RCONF);
             /*
              * Mark W as a write end.  If W already carries the read
              * end it is now a pivot, but W is RUNNING and will reach
              * its own commit pivot check, so leave the resolution to
              * W rather than aborting R for W's structure.
              */
-            f_set(&(wtd)->flags, TXN_DTL_WCONF);
+            f_set(&wtd->flags, TXN_DTL_WCONF);
         }
         if (si_txn_lock)
             TXN_SYSTEM_UNLOCK(env);
@@ -1587,7 +1587,7 @@ upgrade:
          * the global timeout value.
          */
         if (!flags_isset(flags, DB_LOCK_SET_TIMEOUT)) {
-            if (f_isset((sh_locker)->flags, DB_LOCKER_TIMEOUT))
+            if (f_isset(sh_locker->flags, DB_LOCKER_TIMEOUT))
                 timeout = sh_locker->lk_timeout;
             else
                 timeout = region->lk_timeout;
@@ -1681,7 +1681,7 @@ in_abort:
              * mistakenly picked this transaction to abort again
              * ignore the abort and request the lock again.
              */
-            if (f_isset((sh_locker)->flags, DB_LOCKER_INABORT))
+            if (f_isset(sh_locker->flags, DB_LOCKER_INABORT))
                 goto in_abort;
             ret = DB_LOCK_DEADLOCK;
             goto err;
@@ -1757,7 +1757,7 @@ out:
     if (IS_WRITELOCK(newl->mode)) {
         sh_locker->nwrites++;
         if (newl->mode == DB_LOCK_WWRITE)
-            f_set(&(sh_locker)->flags, DB_LOCKER_DIRTY);
+            f_set(&sh_locker->flags, DB_LOCKER_DIRTY);
     }
 
     /*
@@ -2328,7 +2328,7 @@ static int __lock_same_family(DB_LOCKTAB *lt, DB_LOCKER *sh_locker1, DB_LOCKER *
             return 1;
     }
 
-    if (!f_isset((sh_locker2)->flags, DB_LOCKER_FAMILY_LOCKER))
+    if (!f_isset(sh_locker2->flags, DB_LOCKER_FAMILY_LOCKER))
         return 0;
 
     /*

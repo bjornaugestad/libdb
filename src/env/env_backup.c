@@ -32,7 +32,7 @@ int __env_get_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t *va
 
     switch (config) {
     case DB_BACKUP_WRITE_DIRECT:
-        *valuep = f_isset((backup)->flags, BACKUP_WRITE_DIRECT);
+        *valuep = f_isset(backup->flags, BACKUP_WRITE_DIRECT);
         break;
 
     case DB_BACKUP_READ_COUNT:
@@ -62,9 +62,9 @@ int __env_set_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t val
     switch (config) {
     case DB_BACKUP_WRITE_DIRECT:
         if (value == 0)
-            f_clear(&(backup)->flags, BACKUP_WRITE_DIRECT);
+            f_clear(&backup->flags, BACKUP_WRITE_DIRECT);
         else
-            f_set(&(backup)->flags, BACKUP_WRITE_DIRECT);
+            f_set(&backup->flags, BACKUP_WRITE_DIRECT);
         break;
 
     case DB_BACKUP_READ_COUNT:

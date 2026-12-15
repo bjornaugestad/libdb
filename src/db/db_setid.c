@@ -113,7 +113,7 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         (ret = __part_fileid_reset(env, ip, name, meta->nparts, encrypted)) != 0)
         goto err;
 
-    subdb = meta->type == P_BTREEMETA && f_isset((meta)->flags, BTM_SUBDB);
+    subdb = meta->type == P_BTREEMETA && f_isset(meta->flags, BTM_SUBDB);
 
     memcpy(meta->uid, fileid, DB_FILE_ID_LEN);
     cookie.db_pagesize = sizeof(mbuf);

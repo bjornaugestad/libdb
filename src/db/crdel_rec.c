@@ -58,7 +58,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
      * that did not finish. We can let the file creation take care
      * of any necessary undo/cleanup.
      */
-    if (DB_UNDO(op) && !f_isset((file_dbp)->flags, DB_AM_OPEN_CALLED))
+    if (DB_UNDO(op) && !f_isset(file_dbp->flags, DB_AM_OPEN_CALLED))
         goto done;
 
     if ((ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
@@ -66,10 +66,10 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
          * If this is an in-memory file, this might be OK. Also, heap
          * can get there through a truncate and we have to redo page 1
          */
-        if ((file_dbp->type == DB_HEAP || f_isset((file_dbp)->flags, DB_AM_INMEM)) &&
+        if ((file_dbp->type == DB_HEAP || f_isset(file_dbp->flags, DB_AM_INMEM)) &&
             (ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE | DB_MPOOL_DIRTY,
                                &pagep)) == 0) {
-            if (f_isset((file_dbp)->flags, DB_AM_INMEM))
+            if (f_isset(file_dbp->flags, DB_AM_INMEM))
                 LSN_NOT_LOGGED(LSN(pagep));
         } else {
             *lsnp = argp->prev_lsn;
@@ -91,7 +91,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
          * and this is the meta-data page, then we need to set up a
          * bunch of fields in the dbo as well.
          */
-        if (f_isset((file_dbp)->flags, DB_AM_INMEM) && argp->pgno == PGNO_BASE_MD &&
+        if (f_isset(file_dbp->flags, DB_AM_INMEM) && argp->pgno == PGNO_BASE_MD &&
             (ret = __db_meta_setup(file_dbp->env, file_dbp, file_dbp->dname, (DBMETA *)pagep, 0,
                                    DB_CHK_META)) != 0)
             goto out;
@@ -157,7 +157,7 @@ int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
             if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
                 goto out;
 
-            f_set(&(dbp)->flags, DB_AM_RECOVER | DB_AM_INMEM);
+            f_set(&dbp->flags, DB_AM_RECOVER | DB_AM_INMEM);
             memcpy(dbp->fileid, argp->fid.data, DB_FILE_ID_LEN);
             if (((ret = __os_strdup(env, argp->name.data, &dbp->dname)) != 0))
                 goto out;

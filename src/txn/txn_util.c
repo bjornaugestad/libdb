@@ -517,7 +517,7 @@ void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
 {
     DB *db_tmp;
 
-    if (txn == NULL || !f_isset((txn)->flags, TXN_BULK))
+    if (txn == NULL || !f_isset(txn->flags, TXN_BULK))
         return;
 
     TAILQ_FOREACH(db_tmp, &txn->femfs, felink)
@@ -539,7 +539,7 @@ void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
 {
     MPOOLFILE *mfp;
 
-    if (txn == NULL || !f_isset((txn)->flags, TXN_BULK))
+    if (txn == NULL || !f_isset(txn->flags, TXN_BULK))
         return;
 
     mfp = db->mpf->mfp;
@@ -599,7 +599,7 @@ int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
     ENV *env;
     int skip;
 
-    if (txn == NULL || (!f_isset((txn)->flags, TXN_BULK)) || mpf->fe_watermark == PGNO_INVALID)
+    if (txn == NULL || (!f_isset(txn->flags, TXN_BULK)) || mpf->fe_watermark == PGNO_INVALID)
         return 0;
 
     env = txn->mgrp->env;

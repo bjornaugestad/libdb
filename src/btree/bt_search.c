@@ -532,7 +532,7 @@ int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, in
      * Retrieve the root page.
      */
 try_again:
-    *stack = flags_isset(flags, SR_STACK) && (dbc->dbtype == DB_RECNO || f_isset((cp)->flags, C_RECNUM));
+    *stack = flags_isset(flags, SR_STACK) && (dbc->dbtype == DB_RECNO || f_isset(cp->flags, C_RECNUM));
     lock_mode = DB_LOCK_READ;
     if (*stack || flags_isset(flags, SR_DEL) || (flags_isset(flags, SR_NEXT) && flags_isset(flags, SR_WRITE)))
         lock_mode = DB_LOCK_WRITE;
@@ -547,8 +547,8 @@ try_again:
 retry:
     if (lock_mode == DB_LOCK_WRITE)
         get_mode = DB_MPOOL_DIRTY;
-    else if (LOCK_ISSET(lock) || !STD_LOCKING(dbc) || f_isset((dbc)->flags, DBC_DOWNREV) ||
-             dbc->dbtype == DB_RECNO || f_isset((cp)->flags, C_RECNUM))
+    else if (LOCK_ISSET(lock) || !STD_LOCKING(dbc) || f_isset(dbc->flags, DBC_DOWNREV) ||
+             dbc->dbtype == DB_RECNO || f_isset(cp->flags, C_RECNUM))
         get_mode = 0;
     else
         get_mode = DB_MPOOL_TRY;
@@ -603,7 +603,7 @@ retry:
                     LEVEL(h) == LEAFLEVEL || (flags_isset(flags, SR_START) && slevel == LEVEL(h)))) {
         *stack = 1;
         /* If we already have the write lock, we are done. */
-        if (dbc->dbtype == DB_RECNO || f_isset((cp)->flags, C_RECNUM)) {
+        if (dbc->dbtype == DB_RECNO || f_isset(cp->flags, C_RECNUM)) {
             if (lock_mode == DB_LOCK_WRITE)
                 goto done;
             if ((ret = __LPUT(dbc, lock)) != 0)
@@ -736,7 +736,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     BH_SAMPLE opt_parent;
     int from_opt, opt_ok, opt_tries;
 
-    if (f_isset((dbc)->flags, DBC_OPD))
+    if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
     dbp = dbc->dbp;
@@ -783,7 +783,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     opt_ok = root_pgno == PGNO_INVALID && key != NULL && slevel == LEAFLEVEL && flags_isset(flags, SR_READ) &&
              !flags_isset(flags, SR_WRITE | SR_PARENT | SR_STACK | SR_NEXT | SR_DEL | SR_START | SR_BOTH |
                        SR_MIN | SR_MAX | SR_STK_ONLY) &&
-             !f_isset((dbc)->flags, DBC_OPD) && dbc->dbtype == DB_BTREE && !f_isset((cp)->flags, C_RECNUM) &&
+             !f_isset(dbc->flags, DBC_OPD) && dbc->dbtype == DB_BTREE && !f_isset(cp->flags, C_RECNUM) &&
              atomic_read(&mpf->mfp->multiversion) == 0;
 
     /*
@@ -810,7 +810,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
 opt_retry:
     from_snap = 0;
     from_opt = 0;
-    if (opt_ok && LOGGING_ON(env) && !f_isset((dbp)->flags, DB_AM_NOT_DURABLE) && __bam_rsnap_enabled()) {
+    if (opt_ok && LOGGING_ON(env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE) && __bam_rsnap_enabled()) {
         if (__bam_rsnap_child(dbc, key, &snap_child, &snap_lsn) == 0) {
             start_pgno = snap_child;
             from_snap = 1;
@@ -882,11 +882,11 @@ retry:
      * a stack of nodes.  SR_NEXT will eventually get a stack and
      * release the locks above that level.
      */
-    if (f_isset((dbc)->flags, DBC_DOWNREV)) {
+    if (f_isset(dbc->flags, DBC_DOWNREV)) {
         getlock = 1;
         wait = 0;
     } else
-        getlock = f_isset((cp)->flags, C_RECNUM) ||
+        getlock = f_isset(cp->flags, C_RECNUM) ||
                   (lock_mode == DB_LOCK_WRITE && (stack || flags_isset(flags, SR_NEXT | SR_DEL)));
 
     /*
@@ -962,7 +962,7 @@ retry:
     }
 
     /* Choose a comparison function. */
-    func = f_isset((dbc)->flags, DBC_OPD) ? (dbp->dup_compare == NULL ? __bam_defcmp : dbp->dup_compare)
+    func = f_isset(dbc->flags, DBC_OPD) ? (dbp->dup_compare == NULL ? __bam_defcmp : dbp->dup_compare)
                                  : t->bt_compare;
 
     for (;;) {
@@ -1347,8 +1347,8 @@ lock_next:
                  * could have OPDs.
                  */
                 if (level - 1 > LEAFLEVEL &&
-                    (f_isset((dbp)->flags, DB_AM_SUBDB) ||
-                     (dbp->type == DB_BTREE && f_isset((dbp)->flags, DB_AM_DUPSORT))))
+                    (f_isset(dbp->flags, DB_AM_SUBDB) ||
+                     (dbp->type == DB_BTREE && f_isset(dbp->flags, DB_AM_DUPSORT))))
                     goto drop_lock;
 
                 /*
@@ -1507,7 +1507,7 @@ found:
     DB_ASSERT(env, parent_h == NULL);
 
 done:
-    if (f_isset((dbc)->flags, DBC_OPD))
+    if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
 
     if ((ret = __LPUT(dbc, saved_lock)) != 0)
@@ -1540,7 +1540,7 @@ err:
     BT_STK_POP(cp);
     (void)__bam_stkrel(dbc, 0);
 
-    if (f_isset((dbc)->flags, DBC_OPD))
+    if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
 
     return ret;

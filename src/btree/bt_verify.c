@@ -85,7 +85,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
 
     /* Flags. */
     if (f_isset((&meta->dbmeta)->flags, BTM_RENUMBER))
-        f_set(&(pip)->flags, VRFY_IS_RRECNO);
+        f_set(&pip->flags, VRFY_IS_RRECNO);
 
     if (f_isset((&meta->dbmeta)->flags, BTM_SUBDB)) {
         /*
@@ -101,16 +101,16 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
                          "%lu"),
                 (u_long)pgno));
         }
-        f_set(&(pip)->flags, VRFY_HAS_SUBDBS);
+        f_set(&pip->flags, VRFY_HAS_SUBDBS);
     }
 
     if (f_isset((&meta->dbmeta)->flags, BTM_DUP))
-        f_set(&(pip)->flags, VRFY_HAS_DUPS);
+        f_set(&pip->flags, VRFY_HAS_DUPS);
     if (f_isset((&meta->dbmeta)->flags, BTM_DUPSORT))
-        f_set(&(pip)->flags, VRFY_HAS_DUPSORT);
+        f_set(&pip->flags, VRFY_HAS_DUPSORT);
     if (f_isset((&meta->dbmeta)->flags, BTM_RECNUM))
-        f_set(&(pip)->flags, VRFY_HAS_RECNUMS);
-    if (f_isset((pip)->flags, VRFY_HAS_RECNUMS) && f_isset((pip)->flags, VRFY_HAS_DUPS)) {
+        f_set(&pip->flags, VRFY_HAS_RECNUMS);
+    if (f_isset(pip->flags, VRFY_HAS_RECNUMS) && f_isset(pip->flags, VRFY_HAS_DUPS)) {
         EPRINT(
             (env,
              DB_STR_A("1037", "Page %lu: Btree metadata page illegally has both recnums and dups",
@@ -120,9 +120,9 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
     }
 
     if (f_isset((&meta->dbmeta)->flags, BTM_RECNO)) {
-        f_set(&(pip)->flags, VRFY_IS_RECNO);
+        f_set(&pip->flags, VRFY_IS_RECNO);
         dbp->type = DB_RECNO;
-    } else if (f_isset((pip)->flags, VRFY_IS_RRECNO)) {
+    } else if (f_isset(pip->flags, VRFY_IS_RRECNO)) {
         isbad = 1;
         EPRINT((env,
                 DB_STR_A("1038", "Page %lu: metadata page has renumber flag set but is not recno",
@@ -132,7 +132,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
 
 #ifdef HAVE_COMPRESSION
     if (f_isset((&meta->dbmeta)->flags, BTM_COMPRESS)) {
-        f_set(&(pip)->flags, VRFY_HAS_COMPRESS);
+        f_set(&pip->flags, VRFY_HAS_COMPRESS);
         if (!DB_IS_COMPRESSED(dbp)) {
             ((BTREE *)dbp->bt_internal)->bt_compress = __bam_defcompress;
             ((BTREE *)dbp->bt_internal)->bt_decompress = __bam_defdecompress;
@@ -141,7 +141,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
          * Copy dup_compare to compress_dup_compare, and use the
          * compression duplicate compare.
          */
-        if (f_isset((pip)->flags, VRFY_HAS_DUPSORT)) {
+        if (f_isset(pip->flags, VRFY_HAS_DUPSORT)) {
             if (dbp->dup_compare == NULL)
                 dbp->dup_compare = __bam_defcmp;
             if (((BTREE *)dbp->bt_internal)->compress_dup_compare == NULL) {
@@ -151,7 +151,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
         }
     }
 
-    if (f_isset((pip)->flags, VRFY_HAS_RECNUMS) && f_isset((pip)->flags, VRFY_HAS_COMPRESS)) {
+    if (f_isset(pip->flags, VRFY_HAS_RECNUMS) && f_isset(pip->flags, VRFY_HAS_COMPRESS)) {
         EPRINT((env,
                 DB_STR_A("1039",
                          "Page %lu: Btree metadata page illegally has both recnums and compression",
@@ -159,8 +159,8 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
                 (u_long)pgno));
         isbad = 1;
     }
-    if (f_isset((pip)->flags, VRFY_HAS_DUPS) && !f_isset((pip)->flags, VRFY_HAS_DUPSORT) &&
-        f_isset((pip)->flags, VRFY_HAS_COMPRESS)) {
+    if (f_isset(pip->flags, VRFY_HAS_DUPS) && !f_isset(pip->flags, VRFY_HAS_DUPSORT) &&
+        f_isset(pip->flags, VRFY_HAS_COMPRESS)) {
         EPRINT((env,
                 DB_STR_A("1040",
                          "Page %lu: Btree metadata page illegally has both "
@@ -171,14 +171,14 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
     }
 #endif
 
-    if (f_isset((pip)->flags, VRFY_IS_RECNO) && f_isset((pip)->flags, VRFY_HAS_DUPS)) {
+    if (f_isset(pip->flags, VRFY_IS_RECNO) && f_isset(pip->flags, VRFY_HAS_DUPS)) {
         EPRINT((env, DB_STR_A("1041", "Page %lu: recno metadata page specifies duplicates", "%lu"),
                 (u_long)pgno));
         isbad = 1;
     }
 
     if (f_isset((&meta->dbmeta)->flags, BTM_FIXEDLEN))
-        f_set(&(pip)->flags, VRFY_IS_FIXEDLEN);
+        f_set(&pip->flags, VRFY_IS_FIXEDLEN);
     else if (pip->re_len > 0) {
         /*
          * It's wrong to have an re_len if it's not a fixed-length
@@ -244,7 +244,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     if ((ret = __bam_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0)
         goto err;
 
-    if (f_isset((pip)->flags, VRFY_HAS_DUPS)) {
+    if (f_isset(pip->flags, VRFY_HAS_DUPS)) {
         EPRINT((env, DB_STR_A("1043", "Page %lu: Recno database has dups", "%lu"), (u_long)pgno));
         ret = DB_VERIFY_BAD;
         goto err;
@@ -578,7 +578,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
              */
             if ((i % P_INDX == 0) && (TYPE(h) == P_LBTREE)) {
                 /* Flag for later. */
-                f_set(&(pip)->flags, VRFY_HAS_DUPS);
+                f_set(&pip->flags, VRFY_HAS_DUPS);
 
                 /* Bump up nentries so we don't undercount. */
                 nentries++;
@@ -615,7 +615,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
              * Flag that we have dups; we'll check whether
              * that's okay during the structure check.
              */
-            f_set(&(pip)->flags, VRFY_HAS_DUPS);
+            f_set(&pip->flags, VRFY_HAS_DUPS);
             /* FALLTHROUGH */
         case B_OVERFLOW:
             /*
@@ -1019,7 +1019,7 @@ retry:
 overflow:
             if (!ovflok) {
                 if (pip != NULL)
-                    f_set(&(pip)->flags, VRFY_INCOMPLETE);
+                    f_set(&pip->flags, VRFY_INCOMPLETE);
                 goto err;
             }
 
@@ -1088,7 +1088,7 @@ overflow:
                  * structure check.
                  */
                 if (pip != NULL)
-                    f_set(&(pip)->flags, VRFY_HAS_DUPS);
+                    f_set(&pip->flags, VRFY_HAS_DUPS);
                 else if (hasdups == 0) {
                     /* See above. */
                     if (TYPE(h) == P_IBTREE && func != dupfunc) {
@@ -1145,7 +1145,7 @@ overflow:
                     if (dup_1.data == NULL || dup_2.data == NULL) {
                         DB_ASSERT(env, !ovflok);
                         if (pip != NULL)
-                            f_set(&(pip)->flags, VRFY_INCOMPLETE);
+                            f_set(&pip->flags, VRFY_INCOMPLETE);
                         goto err;
                     }
 
@@ -1156,7 +1156,7 @@ overflow:
                      * and see whether DUPSORT is set.
                      */
                     if (dupfunc(dbp, &dup_1, &dup_2) > 0 && pip != NULL)
-                        f_set(&(pip)->flags, VRFY_DUPS_UNSORTED);
+                        f_set(&pip->flags, VRFY_DUPS_UNSORTED);
 
                     if (freedup_1)
                         free(dup_1.data);
@@ -1227,11 +1227,11 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
     case P_IBTREE:
     case P_LBTREE:
         stflags = flags | DB_ST_TOPLEVEL;
-        if (f_isset((mip)->flags, VRFY_HAS_DUPS))
+        if (f_isset(mip->flags, VRFY_HAS_DUPS))
             stflags |= DB_ST_DUPOK;
-        if (f_isset((mip)->flags, VRFY_HAS_DUPSORT))
+        if (f_isset(mip->flags, VRFY_HAS_DUPSORT))
             stflags |= DB_ST_DUPSORT;
-        if (f_isset((mip)->flags, VRFY_HAS_RECNUMS))
+        if (f_isset(mip->flags, VRFY_HAS_RECNUMS))
             stflags |= DB_ST_RECNUM;
         ret = __bam_vrfy_subtree(dbp, vdp, root, lp, rp, stflags, NULL, NULL, NULL);
         break;
@@ -1419,7 +1419,7 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
              * Don't do the prev/next_pgno checks if we've lost
              * leaf pages due to another corruption.
              */
-            if (!f_isset((vdp)->flags, VRFY_LEAFCHAIN_BROKEN)) {
+            if (!f_isset(vdp->flags, VRFY_LEAFCHAIN_BROKEN)) {
                 if (pip->pgno != vdp->next_pgno) {
                     isbad = 1;
                     EPRINT((
@@ -1445,7 +1445,7 @@ bad_prev:
         }
         vdp->prev_pgno = pip->pgno;
         vdp->next_pgno = pip->next_pgno;
-        f_clear(&(vdp)->flags, VRFY_LEAFCHAIN_BROKEN);
+        f_clear(&vdp->flags, VRFY_LEAFCHAIN_BROKEN);
 
         /*
          * Overflow pages are common to all three leaf types;
@@ -1494,7 +1494,7 @@ bad_prev:
         /* Case 3 */
 
         /* Check if we have any dups. */
-        if (f_isset((pip)->flags, VRFY_HAS_DUPS)) {
+        if (f_isset(pip->flags, VRFY_HAS_DUPS)) {
             /* If dups aren't allowed in this btree, trouble. */
             if (!flags_isset(flags, DB_ST_DUPOK)) {
                 isbad = 1;
@@ -1536,7 +1536,7 @@ bad_prev:
                  * If VRFY_DUPS_UNSORTED is set,
                  * DB_ST_DUPSORT had better not be.
                  */
-                if (f_isset((pip)->flags, VRFY_DUPS_UNSORTED) && flags_isset(flags, DB_ST_DUPSORT)) {
+                if (f_isset(pip->flags, VRFY_DUPS_UNSORTED) && flags_isset(flags, DB_ST_DUPSORT)) {
                     isbad = 1;
                     EPRINT(
                         (env,
@@ -1563,7 +1563,7 @@ bad_prev:
          * (we assumed it was a hash page, as they're allowed to be
          * zeroed);  handle this case specially.
          */
-        if (f_isset((pip)->flags, VRFY_IS_ALLZEROES))
+        if (f_isset(pip->flags, VRFY_IS_ALLZEROES))
             ZEROPG_ERR_PRINT(env, pgno, DB_STR_P("btree or recno page"));
         else
             EPRINT((env,
@@ -1578,7 +1578,7 @@ bad_prev:
          * spew error messages about erroneous prev/next_pgnos,
          * since that's probably not the real problem.
          */
-        f_set(&(vdp)->flags, VRFY_LEAFCHAIN_BROKEN);
+        f_set(&vdp->flags, VRFY_LEAFCHAIN_BROKEN);
 
         ret = DB_VERIFY_BAD;
         goto err;
@@ -1772,7 +1772,7 @@ leaf:
             *relenp = pip->re_len;
     }
 done:
-    if (f_isset((pip)->flags, VRFY_INCOMPLETE) && isbad == 0 && ret == 0) {
+    if (f_isset(pip->flags, VRFY_INCOMPLETE) && isbad == 0 && ret == 0) {
         /*
          * During the page-by-page pass, item order verification was
          * not finished due to the presence of overflow items.  If
@@ -1783,7 +1783,7 @@ done:
             goto err;
         if ((ret = __bam_vrfy_itemorder(dbp, vdp, vdp->thread_info, h, pgno, 0, 1, 0, flags)) != 0)
             goto err;
-        f_clear(&(pip)->flags, VRFY_INCOMPLETE);
+        f_clear(&pip->flags, VRFY_INCOMPLETE);
     }
 
     /*
@@ -2585,7 +2585,7 @@ static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, 
                                    &dbc)) != 0)
             return ret;
         bo = (BOVERFLOW *)bk;
-        f_set(&(dbt)->flags, DB_DBT_MALLOC);
+        f_set(&dbt->flags, DB_DBT_MALLOC);
 
         *freedbtp = 1;
         return (__db_goff(dbc, dbt, bo->tlen, bo->pgno, NULL, NULL));

@@ -91,8 +91,8 @@ int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
      * Flag that we're creating a database with subdatabases.
      */
     dbp->pgsize = subdbp->pgsize;
-    f_set(&(dbp)->flags, DB_AM_SUBDB);
-    f_set(&(dbp)->flags, f_isset((subdbp)->flags, DB_AM_RECOVER | DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM |
+    f_set(&dbp->flags, DB_AM_SUBDB);
+    f_set(&dbp->flags, f_isset(subdbp->flags, DB_AM_RECOVER | DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM |
                                    DB_AM_NOT_DURABLE));
 
     /*
@@ -112,8 +112,8 @@ int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
      * the meta-page caused checksumming to be turned on and it wasn't
      * already, set it here.
      */
-    if (f_isset((dbp)->flags, DB_AM_CHKSUM))
-        f_set(&(subdbp)->flags, DB_AM_CHKSUM);
+    if (f_isset(dbp->flags, DB_AM_CHKSUM))
+        f_set(&subdbp->flags, DB_AM_CHKSUM);
 
     /*
      * The user may have specified a page size for an existing file,
@@ -124,7 +124,7 @@ int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
 
     if (0) {
 err:
-        if (!f_isset((dbp)->flags, DB_AM_DISCARD))
+        if (!f_isset(dbp->flags, DB_AM_DISCARD))
             (void)__db_close(dbp, txn, DB_NOSYNC);
     }
 
@@ -154,7 +154,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
      *
      * Might we modify the master database?  If so, we'll need to lock.
      */
-    modify = (!f_isset((mdbp)->flags, DB_AM_RDONLY) && (action != MU_OPEN || flags_isset(flags, DB_CREATE))) ? 1 : 0;
+    modify = (!f_isset(mdbp->flags, DB_AM_RDONLY) && (action != MU_OPEN || flags_isset(flags, DB_CREATE))) ? 1 : 0;
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc,
                            (CDB_LOCKING(env) && modify) ? DB_WRITECURSOR : 0)) != 0)
@@ -307,7 +307,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         }
 
         /* Create a subdatabase. */
-        if (f_isset((mdbp)->flags, DB_AM_RDONLY)) {
+        if (f_isset(mdbp->flags, DB_AM_RDONLY)) {
             ret = EBADF;
             goto err;
         }
@@ -328,7 +328,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         ndata.size = sizeof(db_pgno_t);
         if ((ret = __dbc_put(dbc, &key, &ndata, 0)) != 0)
             goto err;
-        f_set(&(sdbp)->flags, DB_AM_CREATED);
+        f_set(&sdbp->flags, DB_AM_CREATED);
         break;
 
     case MU_MOVE:
@@ -373,14 +373,14 @@ int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname
     env = dbp->env;
     if (dbp->log_filename == NULL
 #if !defined(DEBUG_ROP) && !defined(DEBUG_WOP) && !defined(DIAGNOSTIC)
-        && (txn != NULL || f_isset((dbp)->flags, DB_AM_RECOVER))
+        && (txn != NULL || f_isset(dbp->flags, DB_AM_RECOVER))
 #endif
 #if !defined(DEBUG_ROP)
-        && !f_isset((dbp)->flags, DB_AM_RDONLY)
+        && !f_isset(dbp->flags, DB_AM_RDONLY)
 #endif
     ) {
-        if ((ret = __dbreg_setup(dbp, f_isset((dbp)->flags, DB_AM_INMEM) ? dname : fname,
-                                 f_isset((dbp)->flags, DB_AM_INMEM) ? NULL : dname, id)) != 0)
+        if ((ret = __dbreg_setup(dbp, f_isset(dbp->flags, DB_AM_INMEM) ? dname : fname,
+                                 f_isset(dbp->flags, DB_AM_INMEM) ? NULL : dname, id)) != 0)
             return ret;
 
         /*
@@ -388,7 +388,7 @@ int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname
          * recovery function that already did so, then assign
          * this dbp a log fileid.
          */
-        if (DBENV_LOGGING(env) && !f_isset((dbp)->flags, DB_AM_RECOVER) &&
+        if (DBENV_LOGGING(env) && !f_isset(dbp->flags, DB_AM_RECOVER) &&
             (ret = __dbreg_new_id(dbp, txn)) != 0)
             return ret;
     }
@@ -414,11 +414,11 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      * When verifying an in-memory db, we need to pass dname to
      * __env_mpool.  That is the only time fname will be used.
      */
-    if (f_isset((dbp)->flags, DB_AM_INMEM) && f_isset((dbp)->flags, DB_AM_VERIFYING))
+    if (f_isset(dbp->flags, DB_AM_INMEM) && f_isset(dbp->flags, DB_AM_VERIFYING))
         fname = dname;
 
     /* If we don't yet have an environment, it's time to create it. */
-    if (!f_isset((env)->flags, ENV_OPEN_CALLED)) {
+    if (!f_isset(env->flags, ENV_OPEN_CALLED)) {
         /* Make sure we have at least DB_MINCACHE pages in our cache. */
         if (dbenv->mp_gbytes == 0 && dbenv->mp_bytes < dbp->pgsize * DB_MINPAGECACHE &&
             (ret = __memp_set_cachesize(dbenv, 0, dbp->pgsize * DB_MINPAGECACHE, 0)) != 0)
@@ -431,7 +431,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     }
 
     /* Join the underlying cache. */
-    if ((!f_isset((dbp)->flags, DB_AM_INMEM) || f_isset((dbp)->flags, DB_AM_VERIFYING) || dname == NULL) &&
+    if ((!f_isset(dbp->flags, DB_AM_INMEM) || f_isset(dbp->flags, DB_AM_VERIFYING) || dname == NULL) &&
         (ret = __env_mpool(dbp, fname, flags)) != 0)
         return ret;
 
@@ -462,7 +462,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      * or a replication client, where we won't log registries, we'll
      * still need an FNAME struct, so LOGGING_ON is the correct macro.
      */
-    if (LOGGING_ON(env) && (!f_isset((dbp)->flags, DB_AM_INMEM) || dname == NULL) &&
+    if (LOGGING_ON(env) && (!f_isset(dbp->flags, DB_AM_INMEM) || dname == NULL) &&
         (ret = __env_dbreg_setup(dbp, txn, fname, dname, id)) != 0)
         return ret;
 
@@ -484,12 +484,12 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
          * named in-memory database (second clause), temporary database
          * (never matches; no clause).
          */
-        if (!f_isset((dbp)->flags, DB_AM_INMEM)) {
+        if (!f_isset(dbp->flags, DB_AM_INMEM)) {
             if (memcmp(ldbp->fileid, dbp->fileid, DB_FILE_ID_LEN) == 0 &&
                 ldbp->meta_pgno == dbp->meta_pgno)
                 break;
         } else if (dname != NULL) {
-            if (f_isset((ldbp)->flags, DB_AM_INMEM) && ldbp->dname != NULL &&
+            if (f_isset(ldbp->flags, DB_AM_INMEM) && ldbp->dname != NULL &&
                 strcmp(ldbp->dname, dname) == 0)
                 break;
         }
@@ -535,10 +535,10 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
     env = dbp->env;
 
     /* The LSN is the first entry on a DB page, byte offset 0. */
-    lsn_off = f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LSN_OFF_NOTSET : 0;
+    lsn_off = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LSN_OFF_NOTSET : 0;
 
     /* It's possible that this database is already open. */
-    if (f_isset((dbp)->flags, DB_AM_OPEN_CALLED))
+    if (f_isset(dbp->flags, DB_AM_OPEN_CALLED))
         return 0;
 
     /*
@@ -553,7 +553,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
     case DB_BTREE:
     case DB_HEAP:
     case DB_RECNO:
-        ftype = f_isset((dbp)->flags, DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM) ? DB_FTYPE_SET
+        ftype = f_isset(dbp->flags, DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM) ? DB_FTYPE_SET
                                                                         : DB_FTYPE_NOTSET;
         clear_len =
             CRYPTO_ON(env) ? (dbp->pgsize != 0 ? dbp->pgsize : DB_CLEARLEN_NOTSET) : DB_PAGE_DB_LEN;
@@ -564,7 +564,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
             CRYPTO_ON(env) ? (dbp->pgsize != 0 ? dbp->pgsize : DB_CLEARLEN_NOTSET) : DB_PAGE_DB_LEN;
         break;
     case DB_QUEUE:
-        ftype = f_isset((dbp)->flags, DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM) ? DB_FTYPE_SET
+        ftype = f_isset(dbp->flags, DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM) ? DB_FTYPE_SET
                                                                         : DB_FTYPE_NOTSET;
 
         /*
@@ -588,7 +588,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
          * than it actually is, but at best, we may be able
          * to salvage some data even with no metadata page.
          */
-        if (f_isset((dbp)->flags, DB_AM_VERIFYING)) {
+        if (f_isset(dbp->flags, DB_AM_VERIFYING)) {
             ftype = DB_FTYPE_NOTSET;
             clear_len = DB_PAGE_DB_LEN;
             break;
@@ -599,7 +599,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
          * file type until after we open it and read the meta-data
          * page.
          */
-        if (f_isset((dbp)->flags, DB_AM_INMEM)) {
+        if (f_isset(dbp->flags, DB_AM_INMEM)) {
             clear_len = DB_CLEARLEN_NOTSET;
             ftype = DB_FTYPE_NOTSET;
             lsn_off = DB_LSN_OFF_NOTSET;
@@ -622,7 +622,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
     (void)__memp_set_lsn_offset(mpf, lsn_off);
 
     pginfo.db_pagesize = dbp->pgsize;
-    pginfo.flags = f_isset((dbp)->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
+    pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
     pginfo.type = dbp->type;
     pgcookie.data = &pginfo;
     pgcookie.size = sizeof(DB_PGINFO);
@@ -631,14 +631,14 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
 #ifndef DIAG_MVCC
     if (f_isset((env->dbenv)->flags, DB_ENV_MULTIVERSION))
 #endif
-        if (f_isset((dbp)->flags, DB_AM_TXN) && dbp->type != DB_QUEUE && dbp->type != DB_UNKNOWN)
+        if (f_isset(dbp->flags, DB_AM_TXN) && dbp->type != DB_QUEUE && dbp->type != DB_UNKNOWN)
             flags_set(&flags, DB_MULTIVERSION);
 
     if ((ret = __memp_fopen(mpf, NULL, fname, &dbp->dirname,
                             flags_isset(flags, DB_CREATE | DB_DURABLE_UNKNOWN | DB_MULTIVERSION | DB_NOMMAP |
                                      DB_ODDFILESIZE | DB_RDONLY | DB_TRUNCATE) |
                                 (f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB) ? DB_DIRECT : 0) |
-                                (f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_TXN_NOT_DURABLE : 0),
+                                (f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_TXN_NOT_DURABLE : 0),
                             0, dbp->pgsize)) != 0) {
         /*
          * The open didn't work; we need to reset the mpf,
@@ -646,7 +646,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
          */
         (void)__memp_fclose(dbp->mpf, 0);
         (void)__memp_fcreate(env, &dbp->mpf);
-        if (f_isset((dbp)->flags, DB_AM_INMEM))
+        if (f_isset(dbp->flags, DB_AM_INMEM))
             MAKE_INMEM(dbp);
         return ret;
     }
@@ -658,7 +658,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
      * things like acquire cursors, so the open flag has to be set
      * before calling them.
      */
-    f_set(&(dbp)->flags, DB_AM_OPEN_CALLED);
+    f_set(&dbp->flags, DB_AM_OPEN_CALLED);
     if (!fidset && fname != NULL) {
         (void)__memp_get_fileid(dbp->mpf, dbp->fileid);
         dbp->preserve_fid = 1;
@@ -703,7 +703,7 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
     MUTEX_LOCK(env, env->mtx_dblist);
     db_ref = --env->db_ref;
     MUTEX_UNLOCK(env, env->mtx_dblist);
-    if (f_isset((env)->flags, ENV_DBLOCAL) && db_ref == 0 && (t_ret = __env_close(env->dbenv, 0)) != 0 &&
+    if (f_isset(env->flags, ENV_DBLOCAL) && db_ref == 0 && (t_ret = __env_close(env->dbenv, 0)) != 0 &&
         ret == 0)
         ret = t_ret;
 
@@ -751,7 +751,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         flags_set(&flags, DB_NOSYNC);
 
     /* If never opened, or not currently open, it's easy. */
-    if (!f_isset((dbp)->flags, DB_AM_OPEN_CALLED))
+    if (!f_isset(dbp->flags, DB_AM_OPEN_CALLED))
         goto never_opened;
 
     /*
@@ -769,7 +769,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         if ((t_ret = __db_disassociate(sdbp)) != 0 && ret == 0)
             ret = t_ret;
     }
-    if (f_isset((dbp)->flags, DB_AM_SECONDARY))
+    if (f_isset(dbp->flags, DB_AM_SECONDARY))
         LIST_REMOVE(dbp, s_links);
 
     /*
@@ -797,7 +797,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
      * entire buffer cache is searched.  If we're in recovery, don't flush
      * the file, it's not necessary.
      */
-    if (!flags_isset(flags, DB_NOSYNC) && !f_isset((dbp)->flags, DB_AM_DISCARD | DB_AM_RECOVER) &&
+    if (!flags_isset(flags, DB_NOSYNC) && !f_isset(dbp->flags, DB_AM_DISCARD | DB_AM_RECOVER) &&
         (t_ret = __db_sync(dbp)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -856,7 +856,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
      * entire buffer cache is searched.  If we're in recovery, don't flush
      * the file, it's not necessary.
      */
-    if (resync && !flags_isset(flags, DB_NOSYNC) && !f_isset((dbp)->flags, DB_AM_DISCARD | DB_AM_RECOVER) &&
+    if (resync && !flags_isset(flags, DB_NOSYNC) && !f_isset(dbp->flags, DB_AM_DISCARD | DB_AM_RECOVER) &&
         (t_ret = __memp_fsync(dbp->mpf)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -886,7 +886,7 @@ never_opened:
          * or a dead dbp handle.
          */
         DB_ASSERT(env, renv != NULL);
-        if (f_isset((dbp)->flags, DB_AM_RECOVER) || IS_REP_CLIENT(env) ||
+        if (f_isset(dbp->flags, DB_AM_RECOVER) || IS_REP_CLIENT(env) ||
             dbp->timestamp != renv->rep_timestamp) {
             if ((t_ret = __dbreg_revoke_id(dbp, 0, DB_LOGFILEID_INVALID)) == 0 && ret == 0)
                 ret = t_ret;
@@ -951,7 +951,7 @@ never_opened:
 
     /* Close the memory pool file handle. */
     if (dbp->mpf != NULL) {
-        if ((t_ret = __memp_fclose(dbp->mpf, f_isset((dbp)->flags, DB_AM_DISCARD) ? DB_MPOOL_DISCARD : 0)) !=
+        if ((t_ret = __memp_fclose(dbp->mpf, f_isset(dbp->flags, DB_AM_DISCARD) ? DB_MPOOL_DISCARD : 0)) !=
                 0 &&
             ret == 0)
             ret = t_ret;
@@ -1025,7 +1025,7 @@ never_opened:
      * If this is a temporary file (un-named in-memory file), then
      * discard the locker ID allocated as the fileid.
      */
-    if (LOCKING_ON(env) && f_isset((dbp)->flags, DB_AM_INMEM) && !dbp->preserve_fid &&
+    if (LOCKING_ON(env) && f_isset(dbp->flags, DB_AM_INMEM) && !dbp->preserve_fid &&
         *(uint32_t *)dbp->fileid != DB_LOCK_INVALIDID) {
         if ((t_ret = __lock_getlocker(env->lk_handle, *(uint32_t *)dbp->fileid, 0, &locker)) == 0)
             t_ret = __lock_id_free(env, locker);
@@ -1040,7 +1040,7 @@ never_opened:
          * This code is borrowed from __db_init, which does more
          * than we can do here.
          */
-        save_flags = f_isset((dbp)->flags, DB_AM_INMEM | DB_AM_RDONLY | DB_AM_TXN);
+        save_flags = f_isset(dbp->flags, DB_AM_INMEM | DB_AM_RDONLY | DB_AM_TXN);
 
         if ((ret = __bam_db_create(dbp)) != 0)
             return ret;
@@ -1165,7 +1165,7 @@ static int __db_disassociate(DB *sdbp)
             if ((t_ret = __dbc_destroy(dbc)) != 0 && ret == 0)
                 ret = t_ret;
 
-    f_clear(&(sdbp)->flags, DB_AM_SECONDARY);
+    f_clear(&sdbp->flags, DB_AM_SECONDARY);
     return ret;
 }
 
@@ -1215,7 +1215,7 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
     page_dbt.data = page;
 
     ret = __crdel_metasub_log(dbp, txn, &new_lsn,
-                              f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0, pgno,
+                              f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0, pgno,
                               &page_dbt, lsn);
 
     if (ret == 0)

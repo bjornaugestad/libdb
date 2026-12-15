@@ -186,7 +186,7 @@ int __memp_fsync(DB_MPOOLFILE *dbmfp)
      * been written since it was flushed, there's no reason to proceed
      * further.
      */
-    if (f_isset((dbmfp)->flags, MP_READONLY))
+    if (f_isset(dbmfp->flags, MP_READONLY))
         return 0;
 
     if (f_isset((dbmfp->mfp)->flags, MP_TEMP) || dbmfp->mfp->no_backing_file)
@@ -402,7 +402,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                  */
                 if (mfp->no_backing_file)
                     continue;
-                if (!flags_isset(flags, DB_SYNC_FILE) && f_isset((mfp)->flags, MP_TEMP))
+                if (!flags_isset(flags, DB_SYNC_FILE) && f_isset(mfp->flags, MP_TEMP))
                     continue;
 
                 /*
@@ -416,7 +416,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                  * Ignore files that aren't Queue extent files
                  * if we're flushing a Queue file with extents.
                  */
-                if (flags_isset(flags, DB_SYNC_QUEUE_EXTENT) && !f_isset((mfp)->flags, MP_EXTENT))
+                if (flags_isset(flags, DB_SYNC_QUEUE_EXTENT) && !f_isset(mfp->flags, MP_EXTENT))
                     continue;
 
                 /*
@@ -776,7 +776,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     int ret, t_ret;
 
 
-    if (!mfp->file_written || mfp->no_backing_file || mfp->deadfile || f_isset((mfp)->flags, MP_TEMP))
+    if (!mfp->file_written || mfp->no_backing_file || mfp->deadfile || f_isset(mfp->flags, MP_TEMP))
         return 0;
     /*
      * Pin the MPOOLFILE structure into memory, and release the
@@ -815,7 +815,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
     {
-        if (dbmfp->mfp != mfp || f_isset((dbmfp)->flags, MP_READONLY))
+        if (dbmfp->mfp != mfp || f_isset(dbmfp->flags, MP_READONLY))
             continue;
         /*
          * We don't want to hold the mutex while calling sync.
@@ -856,7 +856,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
      * the region lock, no possibility of another thread of control
      * racing with us to open a MPOOLFILE.
      */
-    if (mfp->mpf_cnt == 1 || (mfp->mpf_cnt == 2 && dbmfp != NULL && f_isset((dbmfp)->flags, MP_FLUSH))) {
+    if (mfp->mpf_cnt == 1 || (mfp->mpf_cnt == 2 && dbmfp != NULL && f_isset(dbmfp->flags, MP_FLUSH))) {
         mfp->file_written = 0;
 
         /*
@@ -1010,8 +1010,8 @@ static int __memp_close_flush_files(ENV *env, int dosync)
 retry:
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (f_isset((dbmfp)->flags, MP_FLUSH)) {
-        f_clear(&(dbmfp)->flags, MP_FLUSH);
+    if (f_isset(dbmfp->flags, MP_FLUSH)) {
+        f_clear(&dbmfp->flags, MP_FLUSH);
         MUTEX_UNLOCK(env, dbmp->mutex);
         if (dosync) {
             /*

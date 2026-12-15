@@ -106,7 +106,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
     BH *newer;
     int ret;
 
-    if (txn == NULL || txn->td == NULL || !f_isset((txn)->flags, TXN_SNAPSHOT_SAFE))
+    if (txn == NULL || txn->td == NULL || !f_isset(txn->flags, TXN_SNAPSHOT_SAFE))
         return 0;
     if (!SH_CHAIN_HASNEXT(visible_bhp, vc))
         return 0;
@@ -139,7 +139,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
          * read-end flag.  If R already holds the write end it becomes
          * the pivot (both ends) and must abort now.
          */
-        if (f_isset((rtd)->flags, TXN_DTL_WCONF)) {
+        if (f_isset(rtd->flags, TXN_DTL_WCONF)) {
             ret = DB_SNAPSHOT_CONFLICT;
             break;
         }
@@ -153,12 +153,12 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
          * instead.  Testing W's status alone missed the committing case
          * and let a write skew commit (issue #136).
          */
-        if (f_isset((wtd)->flags, TXN_DTL_RCONF) && TXN_SI_PAST_CHECK(wtd)) {
+        if (f_isset(wtd->flags, TXN_DTL_RCONF) && TXN_SI_PAST_CHECK(wtd)) {
             ret = DB_SNAPSHOT_CONFLICT;
             break;
         }
-        f_set(&(wtd)->flags, TXN_DTL_WCONF);
-        f_set(&(rtd)->flags, TXN_DTL_RCONF);
+        f_set(&wtd->flags, TXN_DTL_WCONF);
+        f_set(&rtd->flags, TXN_DTL_RCONF);
     }
     if (TXN_ON(env))
         TXN_SYSTEM_UNLOCK(env);
@@ -207,7 +207,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     b_incr = b_lock = h_locked = extending = makecopy = ret = 0;
 
     if (flags_isset(flags, DB_MPOOL_DIRTY)) {
-        if (f_isset((dbmfp)->flags, MP_READONLY)) {
+        if (f_isset(dbmfp->flags, MP_READONLY)) {
             __db_errx(env, DB_STR_A("3021", "%s: dirty flag set for readonly file page", "%s"),
                       __memp_fn(dbmfp));
             return EINVAL;
@@ -230,7 +230,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
         while (txn->parent != NULL)
             txn = txn->parent;
         td = (TXN_DETAIL *)txn->td;
-        if (f_isset((txn)->flags, TXN_SNAPSHOT)) {
+        if (f_isset(txn->flags, TXN_SNAPSHOT)) {
             read_lsnp = &td->read_lsn;
             if (IS_MAX_LSN(*read_lsnp) &&
                 (ret = __log_current_lsn_int(env, read_lsnp, NULL, NULL)) != 0)
@@ -281,7 +281,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
      * It would be possible to do so by reference counting the open
      * pages from the mmap, but it's unclear to me that it's worth it.
      */
-    if (dbmfp->addr != NULL && f_isset((mfp)->flags, MP_CAN_MMAP) && *pgnoaddr <= mfp->orig_last_pgno) {
+    if (dbmfp->addr != NULL && f_isset(mfp->flags, MP_CAN_MMAP) && *pgnoaddr <= mfp->orig_last_pgno) {
         *(void **)addrp = (uint8_t *)dbmfp->addr + (*pgnoaddr * mfp->pagesize);
         STAT_INC_VERB(env, mpool, map, mfp->stat.st_map, __memp_fn(dbmfp), *pgnoaddr);
         return 0;

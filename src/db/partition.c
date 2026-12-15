@@ -92,8 +92,8 @@ int __partition_init( DB *dbp, uint32_t flags)
     int ret;
 
     if ((part = dbp->p_internal) != NULL) {
-        if ((flags_isset(flags, DBMETA_PART_RANGE) && f_isset((part)->flags, PART_CALLBACK)) ||
-            (flags_isset(flags, DBMETA_PART_CALLBACK) && f_isset((part)->flags, PART_RANGE))) {
+        if ((flags_isset(flags, DBMETA_PART_RANGE) && f_isset(part->flags, PART_CALLBACK)) ||
+            (flags_isset(flags, DBMETA_PART_CALLBACK) && f_isset(part->flags, PART_RANGE))) {
             __db_errx(dbp->env, DB_STR("0645", "Cannot specify callback and range keys."));
             return EINVAL;
         }
@@ -101,9 +101,9 @@ int __partition_init( DB *dbp, uint32_t flags)
         return ret;
 
     if (flags_isset(flags, DBMETA_PART_RANGE))
-        f_set(&(part)->flags, PART_RANGE);
+        f_set(&part->flags, PART_RANGE);
     if (flags_isset(flags, DBMETA_PART_CALLBACK))
-        f_set(&(part)->flags, PART_CALLBACK);
+        f_set(&part->flags, PART_CALLBACK);
     dbp->p_internal = part;
     /* Set up AM-specific methods that do not require an open. */
     dbp->db_am_rename = __part_rename;
@@ -174,7 +174,7 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
     ndirs = 1;
     slen = 0;
     for (dir = dirp; *dir != NULL; dir++) {
-        if (f_isset((env)->flags, ENV_DBLOCAL))
+        if (f_isset(env->flags, ENV_DBLOCAL))
             slen += (uint32_t)strlen(*dir) + 1;
         ndirs++;
     }
@@ -187,7 +187,7 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
     cp = (char *)part_dirs + (sizeof(char *) * ndirs);
     pd = part_dirs;
     for (dir = dirp; *dir != NULL; dir++, pd++) {
-        if (f_isset((env)->flags, ENV_DBLOCAL)) {
+        if (f_isset(env->flags, ENV_DBLOCAL)) {
             (void)strcpy(cp, *dir);
             *pd = cp;
             cp += strlen(*dir) + 1;
@@ -259,7 +259,7 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
         sp = name + (np - fname);
     }
 
-    if (f_isset((dbp)->flags, DB_AM_RECOVER))
+    if (f_isset(dbp->flags, DB_AM_RECOVER))
         goto done;
     dirp = part->dirs;
     for (part_id = 0; part_id < part->nparts; part_id++) {
@@ -267,8 +267,8 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
             goto err;
 
         part_db = part->handles[part_id];
-        part_db->flags = f_isset((dbp)->flags, ~(DB_AM_CREATED | DB_AM_CREATED_MSTR | DB_AM_OPEN_CALLED));
-        f_set(&(part_db)->flags, DB_AM_PARTDB);
+        part_db->flags = f_isset(dbp->flags, ~(DB_AM_CREATED | DB_AM_CREATED_MSTR | DB_AM_OPEN_CALLED));
+        f_set(&part_db->flags, DB_AM_PARTDB);
         part_db->adj_fileid = dbp->adj_fileid;
         part_db->pgsize = dbp->pgsize;
         part_db->priority = dbp->priority;
@@ -354,7 +354,7 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
     if ((ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta)) != 0)
         goto err;
 
-    if (meta->magic != DB_HASHMAGIC && (meta->magic != DB_BTREEMAGIC || f_isset((meta)->flags, BTM_RECNO))) {
+    if (meta->magic != DB_HASHMAGIC && (meta->magic != DB_BTREEMAGIC || f_isset(meta->flags, BTM_RECNO))) {
         __db_errx(env,
                   DB_STR("0650", "Partitioning may only specified on BTREE and HASH databases."));
         ret = EINVAL;
@@ -366,21 +366,21 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
         goto err;
     }
 
-    if ((f_isset((part)->flags, PART_RANGE) && fld_isset(meta->metaflags, DBMETA_PART_CALLBACK)) ||
-        (f_isset((part)->flags, PART_CALLBACK) && fld_isset(meta->metaflags, DBMETA_PART_RANGE))) {
+    if ((f_isset(part->flags, PART_RANGE) && fld_isset(meta->metaflags, DBMETA_PART_CALLBACK)) ||
+        (f_isset(part->flags, PART_CALLBACK) && fld_isset(meta->metaflags, DBMETA_PART_RANGE))) {
         __db_errx(env, DB_STR("0652", "Incompatible partitioning specified."));
         ret = EINVAL;
         goto err;
     }
 
     if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK) && part->callback == NULL &&
-        !IS_RECOVERING(env) && !f_isset((dbp)->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
+        !IS_RECOVERING(env) && !f_isset(dbp->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
         __db_errx(env, DB_STR("0653", "Partition callback not specified."));
         ret = EINVAL;
         goto err;
     }
 
-    if (f_isset((dbp)->flags, DB_AM_RECNUM)) {
+    if (f_isset(dbp->flags, DB_AM_RECNUM)) {
         __db_errx(env,
                   DB_STR("0654", "Record numbers are not supported in partitioned databases."));
         ret = EINVAL;
@@ -401,7 +401,7 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
     }
 
     if (meta->magic == DB_HASHMAGIC) {
-        if (!f_isset((part)->flags, PART_CALLBACK)) {
+        if (!f_isset(part->flags, PART_CALLBACK)) {
             __db_errx(env, DB_STR("0657", "Hash database must specify a partition callback."));
             ret = EINVAL;
         }
@@ -475,17 +475,17 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
     if ((ret = __dbc_get(dbc, &key, &data, DB_FIRST)) != 0) {
         if (ret != DB_NOTFOUND)
             goto err;
-        if (f_isset((part)->flags, PART_CALLBACK)) {
+        if (f_isset(part->flags, PART_CALLBACK)) {
             ret = 0;
             goto done;
         }
-        if (!flags_isset(flags, DB_CREATE) && !f_isset((dbp)->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
+        if (!flags_isset(flags, DB_CREATE) && !f_isset(dbp->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
             __db_errx(env, DB_STR("0659", "No range keys found."));
             ret = EINVAL;
             goto err;
         }
     } else {
-        if (f_isset((part)->flags, PART_CALLBACK)) {
+        if (f_isset(part->flags, PART_CALLBACK)) {
             __db_errx(env, DB_STR("0660", "Keys found and callback set."));
             ret = EINVAL;
             goto err;
@@ -520,7 +520,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
             goto err;
     }
 done:
-    if (f_isset((part)->flags, PART_RANGE)) {
+    if (f_isset(part->flags, PART_RANGE)) {
         /*
          * Allocate one page to hold the keys plus space at the
          * end of the buffer to put an array of DBTs.  If there
@@ -576,7 +576,7 @@ again:
                     break;
                 }
                 if (keys != NULL && j != 0 && compare(dbc->dbp, ks[j - 1].key, kp) != 0) {
-                    if (kp->data == NULL && f_isset((dbp)->flags, DB_AM_RECOVER))
+                    if (kp->data == NULL && f_isset(dbp->flags, DB_AM_RECOVER))
                         goto err;
                     __db_errx(env, DB_STR_A("0662", "Partition key %d does not match", "%d"), j);
                     ret = EINVAL;
@@ -585,7 +585,7 @@ again:
             }
         }
     }
-    if (ret == DB_NOTFOUND && f_isset((dbp)->flags, DB_AM_RECOVER))
+    if (ret == DB_NOTFOUND && f_isset(dbp->flags, DB_AM_RECOVER))
         ret = 0;
 
 err:
@@ -604,7 +604,7 @@ int __partition_get_callback(DB *dbp, uint32_t *parts, uint32_t (**callback)(DB 
 
     part = dbp->p_internal;
     /* Only return populated results if partitioned using callbacks. */
-    if (part != NULL && !f_isset((part)->flags, PART_CALLBACK))
+    if (part != NULL && !f_isset(part->flags, PART_CALLBACK))
         part = NULL;
     if (parts != NULL)
         *parts = (part != NULL ? part->nparts : 0);
@@ -623,7 +623,7 @@ int __partition_get_keys(DB *dbp, uint32_t *parts, DBT **keys)
 
     part = dbp->p_internal;
     /* Only return populated results if partitioned using ranges. */
-    if (part != NULL && !f_isset((part)->flags, PART_RANGE))
+    if (part != NULL && !f_isset(part->flags, PART_RANGE))
         part = NULL;
     if (parts != NULL)
         *parts = (part != NULL ? part->nparts : 0);
@@ -648,7 +648,7 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
         *dirpp = NULL;
         return 0;
     }
-    if (!f_isset((dbp)->flags, DB_AM_OPEN_CALLED)) {
+    if (!f_isset(dbp->flags, DB_AM_OPEN_CALLED)) {
         *dirpp = part->dirs;
         return 0;
     }
@@ -703,7 +703,7 @@ int __partc_init( DBC *dbc)
     dbc->am_writelock = __partc_writelock;
 
     /* We avoid swapping partition cursors since we swap the sub cursors */
-    f_set(&(dbc)->flags, DBC_PARTITIONED);
+    f_set(&dbc->flags, DBC_PARTITIONED);
 
     return 0;
 }
@@ -814,7 +814,7 @@ int __partc_get( DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * If we need to find the partition to start on, then
      * do a binary search of the in memory partition table.
      */
-    if (search == 1 && f_isset((part)->flags, PART_CALLBACK))
+    if (search == 1 && f_isset(part->flags, PART_CALLBACK))
         part_id = part->callback(dbp, key) % part->nparts;
     else if (search == 1)
         __part_search(dbp, part, key, &part_id);
@@ -899,7 +899,7 @@ static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     case DB_NODUPDATA:
     case DB_NOOVERWRITE:
     case DB_OVERWRITE_DUP:
-        if (f_isset((part)->flags, PART_CALLBACK)) {
+        if (f_isset(part->flags, PART_CALLBACK)) {
             part_id = part->callback(dbp, key) % part->nparts;
             break;
         }
@@ -916,8 +916,8 @@ static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
             goto err;
     }
 
-    if (f_isset((dbc)->flags, DBC_WRITER | DBC_WRITECURSOR))
-        f_set(&(new_dbc)->flags, DBC_WRITER);
+    if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
+        f_set(&new_dbc->flags, DBC_WRITER);
     if ((ret = __dbc_put(new_dbc, key, data, flags)) != 0)
         goto err;
 
@@ -947,7 +947,7 @@ static int __partc_del(DBC *dbc, uint32_t flags)
     PART_CURSOR *cp;
     cp = (PART_CURSOR *)dbc->internal;
 
-    if (f_isset((dbc)->flags, DBC_WRITER | DBC_WRITECURSOR))
+    if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
         f_set(&(cp->sub_cursor)->flags, DBC_WRITER);
     return (__dbc_del(cp->sub_cursor, flags));
 }
@@ -1304,7 +1304,7 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
      * First we find the key range for the partition that contains the
      * key.  Then we scale based on estimates of the other partitions.
      */
-    if (f_isset((part)->flags, PART_CALLBACK))
+    if (f_isset(part->flags, PART_CALLBACK))
         part_id = part->callback(dbc->dbp, dbt) % part->nparts;
     else
         __part_search(dbc->dbp, part, dbt, &part_id);
@@ -1520,7 +1520,7 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
     if (newname != NULL)
         __os_free(env, np);
 
-    if (!f_isset((dbp)->flags, DB_AM_OPEN_CALLED)) {
+    if (!f_isset(dbp->flags, DB_AM_OPEN_CALLED)) {
 err: /*
          * Since we copied the locker ID from the dbp, we'd better not
          * free it here.
@@ -1606,7 +1606,7 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
 
     pdbp = part->handles;
     for (i = 0; i < part->nparts; i++, pdbp++) {
-        if (!f_isset((part)->flags, PART_RANGE) || part->keys == NULL)
+        if (!f_isset(part->flags, PART_RANGE) || part->keys == NULL)
             goto vrfy;
         if (lp != NULL)
             __os_free(env, lp);

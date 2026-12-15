@@ -40,7 +40,7 @@ int __ham_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
         goto err;
 
     /* Avoid locking every page, we have the handle locked exclusive. */
-    f_set(&(dbc)->flags, DBC_DONTLOCK);
+    f_set(&dbc->flags, DBC_DONTLOCK);
 
     if ((ret = __ham_traverse(dbc, DB_LOCK_WRITE, __db_reclaim_callback, &flags, 1)) != 0)
         goto err;

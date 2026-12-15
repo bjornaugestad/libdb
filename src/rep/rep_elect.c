@@ -170,7 +170,7 @@ int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t f
 
     orig_tally = 0;
     /* If we are already master, simply broadcast that fact and return. */
-    if (f_isset((rep)->flags, REP_F_MASTER)) {
+    if (f_isset(rep->flags, REP_F_MASTER)) {
 master:
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
@@ -230,7 +230,7 @@ master:
                          repflags, egen, rep->egen, __rep_islease_granted(env)));
             goto unlck_lv;
         }
-        f_set(&(rep)->flags, REP_F_LEASE_EXPIRED);
+        f_set(&rep->flags, REP_F_LEASE_EXPIRED);
     }
 
     /*
@@ -238,7 +238,7 @@ master:
      * expire, without the mutex, we need to recheck our state.  It
      * may have changed.  If we are now master, we're done.
      */
-    if (f_isset((rep)->flags, REP_F_MASTER)) {
+    if (f_isset(rep->flags, REP_F_MASTER)) {
         REP_SYSTEM_UNLOCK(env);
         goto master;
     }
@@ -295,7 +295,7 @@ master:
      */
     rep->full_elect = 0;
     timeout = rep->elect_timeout;
-    if (!f_isset((rep)->flags, REP_F_GROUP_ESTD) && rep->full_elect_timeout != 0) {
+    if (!f_isset(rep->flags, REP_F_GROUP_ESTD) && rep->full_elect_timeout != 0) {
         rep->full_elect = 1;
         timeout = rep->full_elect_timeout;
     }
@@ -564,9 +564,9 @@ out:
     DB_ASSERT(env, rep->elect_th > 0);
     rep->elect_th--;
     if (rep->elect_th == 0) {
-        need_req = f_isset((rep)->flags, REP_F_SKIPPED_APPLY) && !I_HAVE_WON(rep, rep->winner);
+        need_req = f_isset(rep->flags, REP_F_SKIPPED_APPLY) && !I_HAVE_WON(rep, rep->winner);
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_APPLY);
-        f_clear(&(rep)->flags, REP_F_SKIPPED_APPLY);
+        f_clear(&rep->flags, REP_F_SKIPPED_APPLY);
     }
     /*
      * Only clear archiving lockout if the election failed.  If
@@ -637,7 +637,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
 
-    if (f_isset((rep)->flags, REP_F_MASTER)) {
+    if (f_isset(rep->flags, REP_F_MASTER)) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Master received vote"));
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
@@ -745,7 +745,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     RPRINT(env,
            (env, DB_VERB_REP_ELECT,
             "Incoming vote: (eid)%d (pri)%lu %s (gen)%lu (egen)%lu (datagen)%lu [%lu,%lu]", eid,
-            (u_long)vi->priority, f_isset((rp)->flags, REPCTL_ELECTABLE) ? "ELECTABLE" : "", (u_long)rp->gen,
+            (u_long)vi->priority, f_isset(rp->flags, REPCTL_ELECTABLE) ? "ELECTABLE" : "", (u_long)rp->gen,
             (u_long)vi->egen, (u_long)vi->data_gen, (u_long)rp->lsn.file, (u_long)rp->lsn.offset));
     if (rep->sites > 1)
         RPRINT(env,
@@ -846,8 +846,8 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     lp = dblp->reginfo.primary;
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "We received a vote%s",
-                 f_isset((rep)->flags, REP_F_MASTER) ? " (master)" : ""));
-    if (f_isset((rep)->flags, REP_F_MASTER)) {
+                 f_isset(rep->flags, REP_F_MASTER) ? " (master)" : ""));
+    if (f_isset(rep->flags, REP_F_MASTER)) {
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
         LOG_SYSTEM_UNLOCK(env);
@@ -1186,12 +1186,12 @@ err:
  */
 static void __rep_elect_master(ENV *env, REP *rep)
 {
-    if (f_isset((rep)->flags, REP_F_MASTERELECT | REP_F_MASTER)) {
+    if (f_isset(rep->flags, REP_F_MASTERELECT | REP_F_MASTER)) {
         /* We've been through here already; avoid double counting. */
         return;
     }
 
-    f_set(&(rep)->flags, REP_F_MASTERELECT);
+    f_set(&rep->flags, REP_F_MASTERELECT);
     STAT_INC(env, rep, election_won, rep->stat.st_elections_won, rep->egen);
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Got enough votes to win; election done; (prev) gen %lu",
@@ -1253,7 +1253,7 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
          * applicable for the phase 0 wait, which uses a completely
          * unrelated timeout value.)
          */
-        if (!flags_isset(flags, REP_E_PHASE0) && full_elect && f_isset((rep)->flags, REP_F_GROUP_ESTD)) {
+        if (!flags_isset(flags, REP_E_PHASE0) && full_elect && f_isset(rep->flags, REP_F_GROUP_ESTD)) {
             *timeoutp = rep->elect_timeout;
             timeout = *timeoutp;
             if (sleeptotal >= timeout)

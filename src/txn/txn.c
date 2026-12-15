@@ -148,8 +148,8 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
         __db_errx(env, DB_STR("4521", "Family transactions cannot have parents"));
         return EINVAL;
     } else if (IS_REAL_TXN(parent) &&
-               ((!f_isset((parent)->flags, TXN_SNAPSHOT) && flags_isset(flags, DB_TXN_SNAPSHOT)) ||
-                (!f_isset((parent)->flags, TXN_SNAPSHOT_SAFE) && flags_isset(flags, DB_TXN_SERIALIZABLE)))) {
+               ((!f_isset(parent->flags, TXN_SNAPSHOT) && flags_isset(flags, DB_TXN_SNAPSHOT)) ||
+                (!f_isset(parent->flags, TXN_SNAPSHOT_SAFE) && flags_isset(flags, DB_TXN_SERIALIZABLE)))) {
         __db_errx(env, DB_STR("4522", "Child transaction snapshot setting must match parent"));
         return EINVAL;
     }
@@ -195,7 +195,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     TXN_DETAIL *ptd, *td;
     int ret;
 
-    if (f_isset((env)->flags, ENV_FORCE_TXN_BULK))
+    if (f_isset(env->flags, ENV_FORCE_TXN_BULK))
         flags |= DB_TXN_BULK;
 
     *txnpp = NULL;
@@ -207,7 +207,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     dbenv = env->dbenv;
     txn->mgrp = env->tx_handle;
     txn->parent = parent;
-    if (parent != NULL && f_isset((parent)->flags, TXN_FAMILY))
+    if (parent != NULL && f_isset(parent->flags, TXN_FAMILY))
         parent = NULL;
     TAILQ_INIT(&txn->kids);
     TAILQ_INIT(&txn->events);
@@ -222,26 +222,26 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      * in the environment.  SYNC is the default.
      */
     if (flags_isset(flags, DB_TXN_SYNC))
-        f_set(&(txn)->flags, TXN_SYNC);
+        f_set(&txn->flags, TXN_SYNC);
     else if (flags_isset(flags, DB_TXN_NOSYNC))
-        f_set(&(txn)->flags, TXN_NOSYNC);
+        f_set(&txn->flags, TXN_NOSYNC);
     else if (flags_isset(flags, DB_TXN_WRITE_NOSYNC))
-        f_set(&(txn)->flags, TXN_WRITE_NOSYNC);
-    else if (f_isset((dbenv)->flags, DB_ENV_TXN_NOSYNC))
-        f_set(&(txn)->flags, TXN_NOSYNC);
-    else if (f_isset((dbenv)->flags, DB_ENV_TXN_WRITE_NOSYNC))
-        f_set(&(txn)->flags, TXN_WRITE_NOSYNC);
+        f_set(&txn->flags, TXN_WRITE_NOSYNC);
+    else if (f_isset(dbenv->flags, DB_ENV_TXN_NOSYNC))
+        f_set(&txn->flags, TXN_NOSYNC);
+    else if (f_isset(dbenv->flags, DB_ENV_TXN_WRITE_NOSYNC))
+        f_set(&txn->flags, TXN_WRITE_NOSYNC);
     else
-        f_set(&(txn)->flags, TXN_SYNC);
+        f_set(&txn->flags, TXN_SYNC);
 
-    if (flags_isset(flags, DB_TXN_NOWAIT) || (f_isset((dbenv)->flags, DB_ENV_TXN_NOWAIT) && !flags_isset(flags, DB_TXN_WAIT)))
-        f_set(&(txn)->flags, TXN_NOWAIT);
+    if (flags_isset(flags, DB_TXN_NOWAIT) || (f_isset(dbenv->flags, DB_ENV_TXN_NOWAIT) && !flags_isset(flags, DB_TXN_WAIT)))
+        f_set(&txn->flags, TXN_NOWAIT);
     if (flags_isset(flags, DB_READ_COMMITTED))
-        f_set(&(txn)->flags, TXN_READ_COMMITTED);
+        f_set(&txn->flags, TXN_READ_COMMITTED);
     if (flags_isset(flags, DB_READ_UNCOMMITTED))
-        f_set(&(txn)->flags, TXN_READ_UNCOMMITTED);
+        f_set(&txn->flags, TXN_READ_UNCOMMITTED);
     if (flags_isset(flags, DB_TXN_FAMILY))
-        f_set(&(txn)->flags, TXN_FAMILY | TXN_INFAMILY | TXN_READONLY);
+        f_set(&txn->flags, TXN_FAMILY | TXN_INFAMILY | TXN_READONLY);
     /*
      * Establish the isolation level:
      *
@@ -261,14 +261,14 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      * substrate, so it also triggers the rep-client guard below.
      */
     if (flags_isset(flags, DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
-        f_isset((dbenv)->flags, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE) ||
-        (parent != NULL && f_isset((parent)->flags, TXN_SNAPSHOT))) {
+        f_isset(dbenv->flags, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE) ||
+        (parent != NULL && f_isset(parent->flags, TXN_SNAPSHOT))) {
         if (IS_REP_CLIENT(env)) {
             __db_errx(env,
                       DB_STR("4572", "DB_TXN_SNAPSHOT may not be used on a replication client"));
             return EINVAL;
         } else
-            f_set(&(txn)->flags, TXN_SNAPSHOT);
+            f_set(&txn->flags, TXN_SNAPSHOT);
     }
     /*
      * SSI (serializable snapshot isolation) layers rw-antidependency
@@ -279,9 +279,9 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      * above for these transactions, and a replication client has already
      * returned EINVAL.)
      */
-    if (flags_isset(flags, DB_TXN_SERIALIZABLE) || f_isset((dbenv)->flags, DB_ENV_TXN_SERIALIZABLE) ||
-        (parent != NULL && f_isset((parent)->flags, TXN_SNAPSHOT_SAFE))) {
-        f_set(&(txn)->flags, TXN_SNAPSHOT_SAFE);
+    if (flags_isset(flags, DB_TXN_SERIALIZABLE) || f_isset(dbenv->flags, DB_ENV_TXN_SERIALIZABLE) ||
+        (parent != NULL && f_isset(parent->flags, TXN_SNAPSHOT_SAFE))) {
+        f_set(&txn->flags, TXN_SNAPSHOT_SAFE);
         /*
          * SSI: committed readers' SIREAD markers persist until GC, which
          * otherwise runs only at checkpoint -- so between checkpoints the
@@ -323,7 +323,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
         }
     }
     if (flags_isset(flags, DB_IGNORE_LEASE))
-        f_set(&(txn)->flags, TXN_IGNORE_LEASE);
+        f_set(&txn->flags, TXN_IGNORE_LEASE);
 
     /*
      * We set TXN_BULK only for the outermost transaction.  This
@@ -333,7 +333,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      * Also, ignore requests for DB_TXN_BULK if replication is enabled.
      */
     if (flags_isset(flags, DB_TXN_BULK) && parent == NULL && !REP_ON(txn->mgrp->env))
-        f_set(&(txn)->flags, TXN_BULK);
+        f_set(&txn->flags, TXN_BULK);
 
     if ((ret = __txn_begin_int(txn)) != 0)
         goto err;
@@ -465,7 +465,7 @@ static int __txn_begin_int(DB_TXN *txn)
     inserted = 0;
 
     TXN_SYSTEM_LOCK(env);
-    if (!f_isset((txn)->flags, TXN_COMPENSATE) && f_isset((region)->flags, TXN_IN_RECOVERY)) {
+    if (!f_isset(txn->flags, TXN_COMPENSATE) && f_isset(region->flags, TXN_IN_RECOVERY)) {
         __db_errx(env, DB_STR("4524", "operation not permitted during recovery"));
         ret = EINVAL;
         goto err;
@@ -488,7 +488,7 @@ static int __txn_begin_int(DB_TXN *txn)
      * detail is no staler than a freshly-allocated one.  The list refills
      * from __env_alloc only when empty.
      */
-    if (f_isset((region)->flags, TXN_REGION_FREELIST) &&
+    if (f_isset(region->flags, TXN_REGION_FREELIST) &&
         (td = SH_TAILQ_FIRST(&region->free_txn, __txn_detail)) != NULL) {
         SH_TAILQ_REMOVE(&region->free_txn, td, links, __txn_detail);
     } else if ((ret = __env_alloc(&mgr->reginfo, sizeof(TXN_DETAIL), &td)) != 0) {
@@ -532,14 +532,14 @@ static int __txn_begin_int(DB_TXN *txn)
      * never-locked mutex has no owner for failchk to key on, so match
      * P13's rule and keep allocating/freeing per txn when failchk is on.
      */
-    if (__txn_mvcc_mtx_reuse() && !f_isset((dbenv)->flags, DB_ENV_FAILCHK) &&
+    if (__txn_mvcc_mtx_reuse() && !f_isset(dbenv->flags, DB_ENV_FAILCHK) &&
         region->free_mvcc_mtx != INVALID_ROFF && region->free_mvcc_n != 0) {
         db_mutex_t *mv;
         mv = R_ADDR(&mgr->reginfo, region->free_mvcc_mtx);
         td->mvcc_mtx = mv[--region->free_mvcc_n];
     }
     td->status = TXN_RUNNING;
-    td->flags = f_isset((txn)->flags, TXN_NOWAIT) ? TXN_DTL_NOWAIT : 0;
+    td->flags = f_isset(txn->flags, TXN_NOWAIT) ? TXN_DTL_NOWAIT : 0;
     td->nlog_dbs = 0;
     td->nlog_slots = TXN_NSLOTS;
     td->log_dbs = R_OFFSET(&mgr->reginfo, td->slots);
@@ -564,7 +564,7 @@ static int __txn_begin_int(DB_TXN *txn)
     region->curtxns++;
 
     /* Increment bulk transaction counter while holding transaction lock. */
-    if (f_isset((txn)->flags, TXN_BULK))
+    if (f_isset(txn->flags, TXN_BULK))
         ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_bulk_txn++;
 
     inserted = 1;
@@ -623,11 +623,11 @@ static int __txn_begin_int(DB_TXN *txn)
          */
         if (f_isset((txn->parent)->flags, TXN_FAMILY)) {
             txn->parent = NULL;
-            f_set(&(txn)->flags, TXN_INFAMILY);
+            f_set(&txn->flags, TXN_INFAMILY);
         }
     }
 
-    if (f_isset((txn)->flags, TXN_MALLOC)) {
+    if (f_isset(txn->flags, TXN_MALLOC)) {
         MUTEX_LOCK(env, mgr->mutex);
         TAILQ_INSERT_TAIL(&mgr->txn_chain, txn, links);
         MUTEX_UNLOCK(env, mgr->mutex);
@@ -640,7 +640,7 @@ err:
         TXN_SYSTEM_LOCK(env);
         SH_TAILQ_REMOVE(&region->active_txn, td, links, __txn_detail);
         region->curtxns--;
-        if (f_isset((txn)->flags, TXN_BULK))
+        if (f_isset(txn->flags, TXN_BULK))
             ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_bulk_txn--;
     }
     if (td != NULL)
@@ -713,7 +713,7 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
     txn->set_txn_lsnp = __txn_set_txn_lsnp;
 
     /* XXX Do we need to explicitly set a SYNC flag here? */
-    txn->flags = TXN_MALLOC | (f_isset((td)->flags, TXN_DTL_NOWAIT) ? TXN_NOWAIT : 0);
+    txn->flags = TXN_MALLOC | (f_isset(td->flags, TXN_DTL_NOWAIT) ? TXN_NOWAIT : 0);
     txn->xa_thr_status = TXN_XA_THREAD_NOTA;
 
     /*
@@ -722,8 +722,8 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
      * transaction, we need to make sure that we have a locker associated
      * with this transaction.
      */
-    if (f_isset((td)->flags, TXN_DTL_RESTORED))
-        f_set(&(txn)->flags, TXN_RESTORED);
+    if (f_isset(td->flags, TXN_DTL_RESTORED))
+        f_set(&txn->flags, TXN_RESTORED);
     else if ((ret = __lock_getlocker(env->lk_handle, txn->txnid, 0, &txn->locker)) == 0)
         ret = __txn_set_priority(txn, td->priority);
 
@@ -783,7 +783,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * A common mistake in Berkeley DB programs is to mis-handle deadlock
      * return.  If the transaction deadlocked, they want abort, not commit.
      */
-    if (f_isset((txn)->flags, TXN_DEADLOCK)) {
+    if (f_isset(txn->flags, TXN_DEADLOCK)) {
         ret = __db_txn_deadlock_err(env, txn);
         goto err;
     }
@@ -815,15 +815,15 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * Only a snapshot-safe txn is examined by those writers, so nothing is
      * published for the ordinary path.
      */
-    if (f_isset((txn)->flags, TXN_SNAPSHOT_SAFE)) {
+    if (f_isset(txn->flags, TXN_SNAPSHOT_SAFE)) {
         int is_pivot;
         if (TXN_ON(env))
             TXN_SYSTEM_LOCK(env);
-        is_pivot = f_isset((td)->flags, TXN_DTL_WCONF) && f_isset((td)->flags, TXN_DTL_RCONF);
+        is_pivot = f_isset(td->flags, TXN_DTL_WCONF) && f_isset(td->flags, TXN_DTL_RCONF);
         /* Crash point 1: pivot decided, SICHECKED not yet published. */
         SSI_CRASH_POINT(txn, 1);
         if (!is_pivot)
-            f_set(&(td)->flags, TXN_DTL_SICHECKED);
+            f_set(&td->flags, TXN_DTL_SICHECKED);
         if (TXN_ON(env))
             TXN_SYSTEM_UNLOCK(env);
         /* Crash point 2: check done, SICHECKED published. */
@@ -852,7 +852,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * (i.e. td->last_lsn).
      */
     if (txn->parent == NULL && IS_REP_MASTER(env) && IS_USING_LEASES(env) &&
-        !f_isset((txn)->flags, TXN_IGNORE_LEASE) && !IS_ZERO_LSN(td->last_lsn) &&
+        !f_isset(txn->flags, TXN_IGNORE_LEASE) && !IS_ZERO_LSN(td->last_lsn) &&
         (ret = __rep_lease_check(env, 1)) != 0) {
         DB_ASSERT(env, ret != DB_NOTFOUND);
         goto err;
@@ -880,19 +880,19 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
         flags = DB_TXN_SYNC;
 
     if (flags_isset(flags, DB_TXN_WRITE_NOSYNC)) {
-        f_clear(&(txn)->flags, TXN_SYNC_FLAGS);
-        f_set(&(txn)->flags, TXN_WRITE_NOSYNC);
+        f_clear(&txn->flags, TXN_SYNC_FLAGS);
+        f_set(&txn->flags, TXN_WRITE_NOSYNC);
     }
     if (flags_isset(flags, DB_TXN_NOSYNC)) {
-        f_clear(&(txn)->flags, TXN_SYNC_FLAGS);
-        f_set(&(txn)->flags, TXN_NOSYNC);
+        f_clear(&txn->flags, TXN_SYNC_FLAGS);
+        f_set(&txn->flags, TXN_NOSYNC);
     }
     if (flags_isset(flags, DB_TXN_SYNC)) {
-        f_clear(&(txn)->flags, TXN_SYNC_FLAGS);
-        f_set(&(txn)->flags, TXN_SYNC);
+        f_clear(&txn->flags, TXN_SYNC_FLAGS);
+        f_set(&txn->flags, TXN_SYNC);
     }
 
-    DB_ASSERT(env, f_isset((txn)->flags, TXN_SYNC_FLAGS));
+    DB_ASSERT(env, f_isset(txn->flags, TXN_SYNC_FLAGS));
 
     /*
      * Commit any unresolved children.  If anyone fails to commit,
@@ -1011,7 +1011,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * (i.e. td->last_lsn).
      */
     if (txn->parent == NULL && IS_REP_MASTER(env) && IS_USING_LEASES(env) &&
-        !f_isset((txn)->flags, TXN_IGNORE_LEASE) && !IS_ZERO_LSN(td->last_lsn) &&
+        !f_isset(txn->flags, TXN_IGNORE_LEASE) && !IS_ZERO_LSN(td->last_lsn) &&
         (ret = __rep_lease_check(env, 1)) != 0)
         return (__env_panic(env, ret));
 
@@ -1069,7 +1069,7 @@ static int __txn_close_cursors(DB_TXN *txn)
         dbc->txn_cursors.tqe_prev = NULL;
 
         /* Removed from the active queue here. */
-        if (f_isset((dbc)->flags, DBC_ACTIVE))
+        if (f_isset(dbc->flags, DBC_ACTIVE))
             ret = __dbc_close(dbc);
 
         dbc->txn = NULL;
@@ -1350,11 +1350,11 @@ int __txn_discard_int(DB_TXN *txn)
     /* Free the space. */
     MUTEX_LOCK(env, mgr->mutex);
     mgr->n_discards++;
-    if (f_isset((txn)->flags, TXN_MALLOC)) {
+    if (f_isset(txn->flags, TXN_MALLOC)) {
         TAILQ_REMOVE(&mgr->txn_chain, txn, links);
     }
     MUTEX_UNLOCK(env, mgr->mutex);
-    if (f_isset((txn)->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED)
+    if (f_isset(txn->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED)
         __os_free(env, txn);
 
     return 0;
@@ -1385,7 +1385,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
 
     if ((ret = __txn_isvalid(txn, TXN_OP_PREPARE)) != 0)
         goto err;
-    if (f_isset((txn)->flags, TXN_DEADLOCK)) {
+    if (f_isset(txn->flags, TXN_DEADLOCK)) {
         ret = __db_txn_deadlock_err(env, txn);
         goto err;
     }
@@ -1401,7 +1401,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
      * reachable, environment-wide crash for any XA user.  Until SSI's
      * conflict status is frozen at prepare time, refuse the combination.
      */
-    if (f_isset((txn)->flags, TXN_SNAPSHOT_SAFE)) {
+    if (f_isset(txn->flags, TXN_SNAPSHOT_SAFE)) {
         __db_errx(env, DB_STR("4575", "DB_TXN->prepare: DB_TXN_SERIALIZABLE (SSI) transactions "
                                       "cannot be prepared for two-phase commit"));
         ret = EINVAL;
@@ -1584,7 +1584,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
     region = mgr->reginfo.primary;
 
     /* Check for recovery. */
-    if (!f_isset((txn)->flags, TXN_COMPENSATE) && f_isset((region)->flags, TXN_IN_RECOVERY)) {
+    if (!f_isset(txn->flags, TXN_COMPENSATE) && f_isset(region->flags, TXN_IN_RECOVERY)) {
         __db_errx(env, DB_STR("4530", "operation not permitted during recovery"));
         goto err;
     }
@@ -1614,7 +1614,7 @@ static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
          * What we've got had better be either a prepared or
          * restored transaction.
          */
-        if (td->status != TXN_PREPARED && !f_isset((td)->flags, TXN_DTL_RESTORED)) {
+        if (td->status != TXN_PREPARED && !f_isset(td->flags, TXN_DTL_RESTORED)) {
             __db_errx(env, DB_STR("4532", "not a restored transaction"));
             return (__env_panic(env, EINVAL));
         }
@@ -1734,7 +1734,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
          * SSI: handle this txn's SIREAD markers before normal lock
          * release -- persist them on commit, drop them on abort.
          */
-        if (f_isset((txn)->flags, TXN_SNAPSHOT_SAFE) &&
+        if (f_isset(txn->flags, TXN_SNAPSHOT_SAFE) &&
             (ret = __lock_sicommit(env, txn->locker, is_commit)) != 0)
             return (__env_panic(env, ret));
         request.op = txn->parent == NULL || is_commit == 0 ? DB_LOCK_PUT_ALL : DB_LOCK_INHERIT;
@@ -1760,7 +1760,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     td->status = is_commit ? TXN_COMMITTED : TXN_ABORTED;
     SH_TAILQ_REMOVE(&region->active_txn, td, links, __txn_detail);
     region->curtxns--;
-    if (f_isset((td)->flags, TXN_DTL_RESTORED)) {
+    if (f_isset(td->flags, TXN_DTL_RESTORED)) {
         region->stat.st_nrestores--;
         do_closefiles = region->stat.st_nrestores == 0;
     }
@@ -1785,7 +1785,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
              * committed snapshot transactions with active pages.
              * It needs to be freed when the last page is evicted.
              */
-            f_set(&(td)->flags, TXN_DTL_SNAPSHOT);
+            f_set(&td->flags, TXN_DTL_SNAPSHOT);
 #ifdef HAVE_STATISTICS
             STAT_INC(env, txn, nsnapshot, region->stat.st_nsnapshot, txn->txnid);
             if (region->stat.st_nsnapshot > region->stat.st_maxnsnapshot)
@@ -1823,7 +1823,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
              * sub-allocations were already freed above; only the
              * fixed-size detail struct is recycled.
              */
-            if (f_isset((region)->flags, TXN_REGION_FREELIST))
+            if (f_isset(region->flags, TXN_REGION_FREELIST))
                 SH_TAILQ_INSERT_HEAD(&region->free_txn, td, links, __txn_detail);
             else
                 __env_alloc_free(&mgr->reginfo, td);
@@ -1838,7 +1838,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
              * (a leak) or freeing it early (a use-after-free).
              */
             SH_TAILQ_INSERT_HEAD(&region->mvcc_txn, td, links, __txn_detail);
-            f_set(&(td)->flags, TXN_DTL_SNAPSHOT);
+            f_set(&td->flags, TXN_DTL_SNAPSHOT);
 #ifdef HAVE_STATISTICS
             /*
              * st_nsnapshot counts details parked on mvcc_txn, so it
@@ -1869,7 +1869,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
 #endif
 
     /* Increment bulk transaction counter while holding transaction lock. */
-    if (f_isset((txn)->flags, TXN_BULK))
+    if (f_isset(txn->flags, TXN_BULK))
         ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_bulk_txn--;
 
     TXN_SYSTEM_UNLOCK(env);
@@ -1892,7 +1892,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
      * not in an XA transaction that will be freed when we exit the XA
      * wrapper routines.
      */
-    if (f_isset((txn)->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED) {
+    if (f_isset(txn->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED) {
         MUTEX_LOCK(env, mgr->mutex);
         TAILQ_REMOVE(&mgr->txn_chain, txn, links);
         MUTEX_UNLOCK(env, mgr->mutex);
@@ -1926,10 +1926,10 @@ static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn
     txnlist->td = txn->td;
     ret = __db_dispatch(env, &env->recover_dtab, rdbt, key_lsn, DB_TXN_ABORT, txnlist);
     if (ret == DB_SURPRISE_KID) {
-        f_set(&(txn)->flags, TXN_CHILDCOMMIT);
+        f_set(&txn->flags, TXN_CHILDCOMMIT);
         ret = 0;
     }
-    if (ret == 0 && f_isset((txn)->flags, TXN_CHILDCOMMIT) && IS_ZERO_LSN(*key_lsn))
+    if (ret == 0 && f_isset(txn->flags, TXN_CHILDCOMMIT) && IS_ZERO_LSN(*key_lsn))
         ret = __db_txnlist_lsnget(env, txnlist, key_lsn, 0);
 
     return ret;
@@ -2040,7 +2040,7 @@ int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
      * On a child commit, we know that there are children (i.e., the
      * committing child at the least.  In that case, skip this check.
      */
-    if (f_isset((txn)->flags, TXN_COMPENSATE) || rectype == DB___txn_child)
+    if (f_isset(txn->flags, TXN_COMPENSATE) || rectype == DB___txn_child)
         return 0;
 
     if (TAILQ_FIRST(&txn->kids) != NULL) {

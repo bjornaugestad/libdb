@@ -56,7 +56,7 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
          * the bucket.
          */
         hcp->indx = NDX_INVALID;
-        f_clear(&(hcp)->flags, H_ISDUP);
+        f_clear(&hcp->flags, H_ISDUP);
         hcp->pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
         pgno = PGNO_INVALID;
         ret = __ham_item_next(dbc, DB_LOCK_WRITE, &pgno);
@@ -464,7 +464,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
         }
         meta->spares[i] = free_pgno - (size + bucket);
     }
-    if (ret == 0 && f_isset((dbp)->flags, DB_AM_SUBDB) && PGNO(hcp->hdr) > c_data->compact_truncate)
+    if (ret == 0 && f_isset(dbp->flags, DB_AM_SUBDB) && PGNO(hcp->hdr) > c_data->compact_truncate)
         ret = __db_move_metadata(dbc, (DBMETA **)&hcp->hdr, c_data, &pgs_done);
 
 err:

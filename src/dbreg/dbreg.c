@@ -145,22 +145,22 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
     fnp->create_txnid = create_txnid;
     dbp->dbenv->thread_id(dbp->dbenv, &fnp->pid, NULL);
 
-    if (f_isset((dbp)->flags, DB_AM_INMEM))
-        f_set(&(fnp)->flags, DB_FNAME_INMEM);
-    if (f_isset((dbp)->flags, DB_AM_RECOVER))
-        f_set(&(fnp)->flags, DB_FNAME_RECOVER);
+    if (f_isset(dbp->flags, DB_AM_INMEM))
+        f_set(&fnp->flags, DB_FNAME_INMEM);
+    if (f_isset(dbp->flags, DB_AM_RECOVER))
+        f_set(&fnp->flags, DB_FNAME_RECOVER);
     /*
      * The DB is BIGENDed if its bytes are swapped XOR
      *	the machine is bigended
      */
-    if ((f_isset((dbp)->flags, DB_AM_SWAP) != 0) ^ (f_isset((env)->flags, ENV_LITTLEENDIAN) == 0))
-        f_set(&(fnp)->flags, DBREG_BIGEND);
-    if (f_isset((dbp)->flags, DB_AM_CHKSUM))
-        f_set(&(fnp)->flags, DBREG_CHKSUM);
-    if (f_isset((dbp)->flags, DB_AM_ENCRYPT))
-        f_set(&(fnp)->flags, DBREG_ENCRYPT);
+    if ((f_isset(dbp->flags, DB_AM_SWAP) != 0) ^ (f_isset(env->flags, ENV_LITTLEENDIAN) == 0))
+        f_set(&fnp->flags, DBREG_BIGEND);
+    if (f_isset(dbp->flags, DB_AM_CHKSUM))
+        f_set(&fnp->flags, DBREG_CHKSUM);
+    if (f_isset(dbp->flags, DB_AM_ENCRYPT))
+        f_set(&fnp->flags, DBREG_ENCRYPT);
     if (f2_isset(dbp, DB2_AM_EXCL))
-        f_set(&(fnp)->flags, DBREG_EXCL);
+        f_set(&fnp->flags, DBREG_EXCL);
     fnp->txn_ref = 1;
     fnp->mutex = dbp->mutex;
 
@@ -213,7 +213,7 @@ int __dbreg_teardown_int(ENV *env, FNAME *fnp)
     REGINFO *infop;
     int ret;
 
-    if (f_isset((fnp)->flags, DB_FNAME_NOTLOGGED))
+    if (f_isset(fnp->flags, DB_FNAME_NOTLOGGED))
         return 0;
     dblp = env->lg_handle;
     infop = &dblp->reginfo;
@@ -300,8 +300,8 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
         id = lp->fid_max++;
 
     /* If the file is durable (i.e., not, not-durable), mark it as such. */
-    if (!f_isset((dbp)->flags, DB_AM_NOT_DURABLE))
-        f_set(&(fnp)->flags, DB_FNAME_DURABLE);
+    if (!f_isset(dbp->flags, DB_AM_NOT_DURABLE))
+        f_set(&fnp->flags, DB_FNAME_DURABLE);
 
     /* Hook the FNAME into the list of open files. */
     SH_TAILQ_INSERT_HEAD(&lp->fq, fnp, q, __fname);
@@ -310,7 +310,7 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
      * Log the registry.  We should only request a new ID in situations
      * where logging is reasonable.
      */
-    DB_ASSERT(env, !f_isset((dbp)->flags, DB_AM_RECOVER));
+    DB_ASSERT(env, !f_isset(dbp->flags, DB_AM_RECOVER));
 
     if ((ret = __dbreg_log_id(dbp, txn, id, 0)) != 0)
         goto err;
@@ -408,8 +408,8 @@ cont:
     /* Now go ahead and assign the id to our dbp. */
     fnp->id = id;
     /* If the file is durable (i.e., not, not-durable), mark it as such. */
-    if (!f_isset((dbp)->flags, DB_AM_NOT_DURABLE))
-        f_set(&(fnp)->flags, DB_FNAME_DURABLE);
+    if (!f_isset(dbp->flags, DB_AM_NOT_DURABLE))
+        f_set(&fnp->flags, DB_FNAME_DURABLE);
     SH_TAILQ_INSERT_HEAD(&lp->fq, fnp, q, __fname);
 
     /*
@@ -452,7 +452,7 @@ int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
      * should not be reused
      */
     db_rep = env->rep_handle;
-    push = (!f_isset((dbp)->flags, DB_AM_RECOVER) || IS_RECOVERING(env)) &&
+    push = (!f_isset(dbp->flags, DB_AM_RECOVER) || IS_RECOVERING(env)) &&
            (!REP_ON(env) || ((REP *)db_rep->region)->gen == dbp->fid_gen);
 
     return (__dbreg_revoke_id_int(dbp->env, dbp->log_filename, have_lock, push, force_id));
@@ -558,7 +558,7 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
              * Mark it so that if recovery reopens the file id
              * the transaction will not close the wrong handle.
              */
-            f_set(&(fnp)->flags, DB_FNAME_CLOSED);
+            f_set(&fnp->flags, DB_FNAME_CLOSED);
             fnp->txn_ref--;
             MUTEX_UNLOCK(env, dbp->mutex);
             /* The mutex now lives only in the FNAME. */
@@ -599,7 +599,7 @@ int __dbreg_close_id_int(ENV *env, FNAME *fnp, uint32_t op, int locked)
     if (fnp->id == DB_LOGFILEID_INVALID)
         return (__dbreg_revoke_id_int(env, fnp, locked, 1, DB_LOGFILEID_INVALID));
 
-    if (f_isset((fnp)->flags, DB_FNAME_RECOVER))
+    if (f_isset(fnp->flags, DB_FNAME_RECOVER))
         return (__dbreg_close_file(env, fnp));
     /*
      * If log_close fails then it will mark the name DB_FNAME_NOTLOGGED
@@ -654,16 +654,16 @@ int __dbreg_failchk(ENV *env)
         __db_msg(env,
                  DB_STR_A("1502", "Freeing log information for process: %s, (ref %lu)", "%s %lu"),
                  dbenv->thread_id_string(dbenv, fnp->pid, unused, buf), (u_long)fnp->txn_ref);
-        if (fnp->txn_ref > 1 || f_isset((fnp)->flags, DB_FNAME_CLOSED)) {
-            if (!f_isset((fnp)->flags, DB_FNAME_CLOSED)) {
+        if (fnp->txn_ref > 1 || f_isset(fnp->flags, DB_FNAME_CLOSED)) {
+            if (!f_isset(fnp->flags, DB_FNAME_CLOSED)) {
                 fnp->txn_ref--;
-                f_set(&(fnp)->flags, DB_FNAME_CLOSED);
+                f_set(&fnp->flags, DB_FNAME_CLOSED);
             }
             MUTEX_UNLOCK(env, fnp->mutex);
             fnp->mutex = MUTEX_INVALID;
             fnp->pid = 0;
         } else {
-            f_set(&(fnp)->flags, DB_FNAME_CLOSED);
+            f_set(&fnp->flags, DB_FNAME_CLOSED);
             if ((t_ret = __dbreg_close_id_int(env, fnp, DBREG_CLOSE, 1)) && ret == 0)
                 ret = t_ret;
         }
@@ -701,7 +701,7 @@ int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
     fid_dbt.data = fnp->ufid;
     fid_dbt.size = DB_FILE_ID_LEN;
     if ((ret = __dbreg_register_log(
-             env, txn, &r_unused, f_isset((fnp)->flags, DB_FNAME_DURABLE) ? 0 : DB_LOG_NOT_DURABLE, op, dbtp,
+             env, txn, &r_unused, f_isset(fnp->flags, DB_FNAME_DURABLE) ? 0 : DB_LOG_NOT_DURABLE, op, dbtp,
              &fid_dbt, fnp->id, fnp->s_type, fnp->meta_pgno, TXN_INVALID)) != 0) {
         /*
          * We are trying to close, but the log write failed.
@@ -713,7 +713,7 @@ int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
          * per-process table, so that we don't try to close it
          * later.
          */
-        f_set(&(fnp)->flags, DB_FNAME_NOTLOGGED);
+        f_set(&fnp->flags, DB_FNAME_NOTLOGGED);
         (void)__dbreg_rem_dbentry(dblp, fnp->id);
     }
     return ret;
@@ -885,14 +885,14 @@ int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
     fid_dbt.data = dbp->fileid;
     fid_dbt.size = DB_FILE_ID_LEN;
 
-    op = !f_isset((dbp)->flags, DB_AM_OPEN_CALLED)
+    op = !f_isset(dbp->flags, DB_AM_OPEN_CALLED)
              ? DBREG_PREOPEN
-             : (f_isset((dbp)->flags, DB_AM_INMEM)
+             : (f_isset(dbp->flags, DB_AM_INMEM)
                     ? (f2_isset(dbp, DB2_AM_EXCL) ? DBREG_XREOPEN : DBREG_REOPEN)
                     : (f2_isset(dbp, DB2_AM_EXCL) ? DBREG_XOPEN : DBREG_OPEN));
     ret = __dbreg_register_log(
-        env, txn, &unused, f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0,
-        op | f_isset((fnp)->flags, DB_FNAME_DBREG_MASK), r_name.size == 0 ? NULL : &r_name, &fid_dbt, id,
+        env, txn, &unused, f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0,
+        op | f_isset(fnp->flags, DB_FNAME_DBREG_MASK), r_name.size == 0 ? NULL : &r_name, &fid_dbt, id,
         fnp->s_type, fnp->meta_pgno, fnp->create_txnid);
 
     if (needlock)

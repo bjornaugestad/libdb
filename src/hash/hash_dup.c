@@ -89,7 +89,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
 
     DB_ASSERT(env, flags != DB_CURRENT);
 
-    add_bytes = nval->size + (f_isset((nval)->flags, DB_DBT_PARTIAL) ? nval->doff : 0);
+    add_bytes = nval->size + (f_isset(nval->flags, DB_DBT_PARTIAL) ? nval->doff : 0);
     add_bytes = DUP_SIZE(add_bytes);
 
     if ((ret = __ham_check_move(dbc, add_bytes)) != 0)
@@ -138,7 +138,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
              * Update the cursor position since we now are in
              * duplicates.
              */
-            f_set(&(hcp)->flags, H_ISDUP);
+            f_set(&hcp->flags, H_ISDUP);
             hcp->dup_off = 0;
             hcp->dup_len = pval.size;
             hcp->dup_tlen = DUP_SIZE(hcp->dup_len);
@@ -171,7 +171,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
             } else {
                 hcp->dup_tlen = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
                 hcp->dup_len = nval->size;
-                f_set(&(hcp)->flags, H_ISDUP);
+                f_set(&hcp->flags, H_ISDUP);
                 if (flags == DB_KEYFIRST)
                     hcp->dup_off = tmp_val.doff = 0;
                 else
@@ -371,7 +371,7 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
     uint8_t *p;
 
     item_size = (db_indx_t)notdup->size;
-    if (f_isset((notdup)->flags, DB_DBT_PARTIAL))
+    if (f_isset(notdup->flags, DB_DBT_PARTIAL))
         item_size += notdup->doff;
 
     tsize = DUP_SIZE(item_size);
@@ -380,12 +380,12 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
 
     duplicate->dlen = 0;
     duplicate->flags = notdup->flags;
-    f_set(&(duplicate)->flags, DB_DBT_PARTIAL);
+    f_set(&duplicate->flags, DB_DBT_PARTIAL);
 
     p = duplicate->data;
     memcpy(p, &item_size, sizeof(db_indx_t));
     p += sizeof(db_indx_t);
-    if (f_isset((notdup)->flags, DB_DBT_PARTIAL)) {
+    if (f_isset(notdup->flags, DB_DBT_PARTIAL)) {
         memset(p, 0, notdup->doff);
         p += notdup->doff;
     }
@@ -589,8 +589,8 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     hcp->page = new_pagep;
     hcp->pgno = PGNO(hcp->page);
     hcp->indx = new_indx;
-    f_set(&(hcp)->flags, H_EXPAND);
-    f_clear(&(hcp)->flags, H_DELETED);
+    f_set(&hcp->flags, H_EXPAND);
+    f_clear(&hcp->flags, H_DELETED);
 
     return ret;
 
@@ -689,7 +689,7 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
     hcp = (HASH_CURSOR *)dbc->internal;
     func = dbp->dup_compare == NULL ? __bam_defcmp : dbp->dup_compare;
 
-    i = f_isset((hcp)->flags, H_CONTINUE) ? hcp->dup_off : 0;
+    i = f_isset(hcp->flags, H_CONTINUE) ? hcp->dup_off : 0;
     data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx)) + i;
     hcp->dup_tlen = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
     len = hcp->dup_len;
@@ -720,7 +720,7 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
     *offp = i;
     hcp->dup_off = i;
     hcp->dup_len = len;
-    f_set(&(hcp)->flags, H_ISDUP);
+    f_set(&hcp->flags, H_ISDUP);
 }
 
 /*
@@ -756,9 +756,9 @@ static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
      * Transfer the deleted flag from the top-level cursor to the
      * created one.
      */
-    if (f_isset((hcp)->flags, H_DELETED)) {
-        f_set(&(dcp)->flags, C_DELETED);
-        f_clear(&(hcp)->flags, H_DELETED);
+    if (f_isset(hcp->flags, H_DELETED)) {
+        f_set(&dcp->flags, C_DELETED);
+        f_clear(&hcp->flags, H_DELETED);
     }
 
     return 0;
@@ -786,7 +786,7 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
      * item--it just happens to have the same indx, but
      * it points to a former neighbor.  Don't move it.
      */
-    if (f_isset((hcp)->flags, H_DELETED))
+    if (f_isset(hcp->flags, H_DELETED))
         return 0;
 
     args = vargs;

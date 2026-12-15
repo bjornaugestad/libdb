@@ -27,12 +27,12 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
      */
     if (alloc_id != MTX_APPLICATION && alloc_id != MTX_MUTEX_TEST &&
         (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||
-         (!f_isset((env)->flags, ENV_THREAD) &&
-          (flags_isset(flags, DB_MUTEX_PROCESS_ONLY) || f_isset((env)->flags, ENV_PRIVATE)))))
+         (!f_isset(env->flags, ENV_THREAD) &&
+          (flags_isset(flags, DB_MUTEX_PROCESS_ONLY) || f_isset(env->flags, ENV_PRIVATE)))))
         return 0;
 
     /* Private environments never share mutexes. */
-    if (f_isset((env)->flags, ENV_PRIVATE))
+    if (f_isset(env->flags, ENV_PRIVATE))
         flags_set(&flags, DB_MUTEX_PROCESS_ONLY);
 
     /*
@@ -89,7 +89,7 @@ nomem:
         if (mtxregion->stat.st_mutex_max != 0 &&
             mtxregion->stat.st_mutex_cnt + cnt > mtxregion->stat.st_mutex_max)
             cnt = mtxregion->stat.st_mutex_max - mtxregion->stat.st_mutex_cnt;
-        if (f_isset((env)->flags, ENV_PRIVATE)) {
+        if (f_isset(env->flags, ENV_PRIVATE)) {
             f_set(&(&mtxmgr->reginfo)->flags, REGION_TRACKED);
             while (__env_alloc(&mtxmgr->reginfo,
                                (cnt * mtxregion->mutex_size) + mtxregion->stat.st_mutex_align,
@@ -115,7 +115,7 @@ nomem:
         mtxregion->stat.st_mutex_cnt += cnt;
         while (--cnt > 0) {
             mutexp->flags = 0;
-            if (f_isset((env)->flags, ENV_PRIVATE))
+            if (f_isset(env->flags, ENV_PRIVATE))
                 mutexp->mutex_next_link = (uintptr_t)(mutexp + 1);
             else
                 mutexp->mutex_next_link = ++i;
@@ -237,7 +237,7 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
     mtxregion = mtxmgr->reginfo.primary;
     mutexp = MUTEXP_SET(env, mutex);
 
-    DB_ASSERT(env, f_isset((mutexp)->flags, DB_MUTEX_ALLOCATED));
+    DB_ASSERT(env, f_isset(mutexp->flags, DB_MUTEX_ALLOCATED));
     f_atomic_clear(&(mutexp)->flags, DB_MUTEX_ALLOCATED);
 
     ret = __mutex_destroy(env, mutex);

@@ -258,7 +258,7 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
      * Since regular rename no longer opens the database, we may have
      * to do it here.
      */
-    if (f_isset((dbp)->flags, DB_AM_OPEN_CALLED))
+    if (f_isset(dbp->flags, DB_AM_OPEN_CALLED))
         tmpdbp = dbp;
     else {
         if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
@@ -278,7 +278,7 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     if (qp->page_ext != 0)
         ret = __qam_nameop(tmpdbp, txn, newname, op);
 
-    if (!f_isset((dbp)->flags, DB_AM_OPEN_CALLED)) {
+    if (!f_isset(dbp->flags, DB_AM_OPEN_CALLED)) {
 err: /*
          * Since we copied the locker ID from the dbp, we'd better not
          * free it here.

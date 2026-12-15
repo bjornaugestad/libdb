@@ -56,7 +56,7 @@ retry:
 
             /* If the locker is still alive, it's not a problem. */
             if (dbenv->is_alive(dbenv, lip->pid, lip->tid,
-                                f_isset((lip)->flags, DB_LOCKER_HANDLE_LOCKER) ? DB_MUTEX_PROCESS_ONLY : 0))
+                                f_isset(lip->flags, DB_LOCKER_HANDLE_LOCKER) ? DB_MUTEX_PROCESS_ONLY : 0))
                 continue;
 
             /*

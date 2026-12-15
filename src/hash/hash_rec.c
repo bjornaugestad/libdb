@@ -1523,7 +1523,7 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     hcp->dup_off = argp->dup_off;
     hcp->order = argp->order;
     if (mode == DB_HAM_CURADJ_DEL)
-        f_set(&(hcp)->flags, H_DELETED);
+        f_set(&hcp->flags, H_DELETED);
     (void)__hamc_update(rec.dbc, argp->len, hamc_mode, argp->is_dup);
 
 done:
@@ -1553,7 +1553,7 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
     case DB_HAM_DELFIRSTPG:
         if (lcp->pgno != argp->new_pgno || MVCC_SKIP_CURADJ(cp, lcp->pgno))
             break;
-        if (lcp->indx != indx || !f_isset((lcp)->flags, H_DELETED) || lcp->order >= order) {
+        if (lcp->indx != indx || !f_isset(lcp->flags, H_DELETED) || lcp->order >= order) {
             lcp->pgno = argp->old_pgno;
             if (lcp->indx == indx)
                 lcp->order -= order;
@@ -1561,7 +1561,7 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
         break;
     case DB_HAM_DELMIDPG:
     case DB_HAM_DELLASTPG:
-        if (lcp->pgno == argp->new_pgno && lcp->indx == indx && f_isset((lcp)->flags, H_DELETED) &&
+        if (lcp->pgno == argp->new_pgno && lcp->indx == indx && f_isset(lcp->flags, H_DELETED) &&
             lcp->order >= order && !MVCC_SKIP_CURADJ(cp, lcp->pgno)) {
             lcp->pgno = argp->old_pgno;
             lcp->order -= order;
@@ -1576,7 +1576,7 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
          * flag set do not belong to this item;
          * don't touch them.
          */
-        if (f_isset((lcp)->flags, H_DELETED))
+        if (f_isset(lcp->flags, H_DELETED))
             break;
         /* FALLTHROUGH */
     case DB_HAM_SPLIT:
@@ -1594,8 +1594,8 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
             MVCC_SKIP_CURADJ(lcp->opd, opdcp->pgno))
             break;
 
-        if (f_isset((opdcp)->flags, C_DELETED))
-            f_set(&(lcp)->flags, H_DELETED);
+        if (f_isset(opdcp->flags, C_DELETED))
+            f_set(&lcp->flags, H_DELETED);
         /*
          * We can't close a cursor while we hold the cursor-queue
          * partition mutex, since __dbc_close reacquires it.  Drop the

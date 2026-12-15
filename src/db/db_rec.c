@@ -1322,7 +1322,7 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
      * We had a checksum failure -- the only option is to run catastrophic
      * recovery.
      */
-    if (f_isset((env)->flags, ENV_RECOVER_FATAL))
+    if (f_isset(env->flags, ENV_RECOVER_FATAL))
         ret = 0;
     else {
         __db_errx(env, DB_STR("0642", "Checksum failure requires catastrophic recovery"));
@@ -2527,7 +2527,7 @@ do_lsn:
                     file_dbp->mpf->mfp->revision++;
             }
             if (argp->npgno == file_dbp->meta_pgno) {
-                f_clear(&(file_dbp)->flags, DB_AM_RECOVER);
+                f_clear(&file_dbp->flags, DB_AM_RECOVER);
                 if ((ret = __fop_lock_handle(file_dbp->env, file_dbp, rec.dbc->locker, DB_LOCK_READ,
                                              NULL, 0)) != 0)
                     goto err;
@@ -2547,7 +2547,7 @@ err:
                 if ((t_ret = __lock_vec(file_dbp->env, rec.dbc->locker, 0, &request, 1, NULL)) != 0 &&
                     ret == 0)
                     ret = t_ret;
-                f_set(&(file_dbp)->flags, DB_AM_RECOVER);
+                f_set(&file_dbp->flags, DB_AM_RECOVER);
                 if (ret != 0)
                     goto out;
             }

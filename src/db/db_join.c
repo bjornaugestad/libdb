@@ -317,7 +317,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * all possible data are a predictable large structure, for instance)
      * and causes us no headaches, so we permit it.
      */
-    if (f_isset((key)->flags, DB_DBT_PARTIAL)) {
+    if (f_isset(key->flags, DB_DBT_PARTIAL)) {
         __db_errx(env, DB_STR("0516", "DB_DBT_PARTIAL may not be set on key during join_get"));
         return EINVAL;
     }
@@ -372,7 +372,7 @@ static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
      * management flags.  If necessary, use a stack-allocated DBT;
      * we'll appropriately copy and/or allocate the data later.
      */
-    if (f_isset((key_arg)->flags, DB_DBT_MALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM)) {
+    if (f_isset(key_arg->flags, DB_DBT_MALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM)) {
         /* We just use the default buffer;  no need to go malloc. */
         key_n = &key_n_mem;
         memset(key_n, 0, sizeof(DBT));
@@ -383,16 +383,16 @@ static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
          */
         key_n = key_arg;
     }
-    if (f_isset((key_arg)->flags, DB_DBT_USERCOPY))
+    if (f_isset(key_arg->flags, DB_DBT_USERCOPY))
         key_arg->data = NULL;
 
     /*
      * If our last attempt to do a get on the primary key failed,
      * short-circuit the join and try again with the same key.
      */
-    if (f_isset((jc)->flags, JOIN_RETRY))
+    if (f_isset(jc->flags, JOIN_RETRY))
         goto samekey;
-    f_clear(&(jc)->flags, JOIN_RETRY);
+    f_clear(&jc->flags, JOIN_RETRY);
 
 retry:
     ret = __dbc_get(jc->j_workcurs[0], &jc->j_key, key_n,
@@ -585,7 +585,7 @@ samekey: /*
          */
         if ((ret = __dbc_get(jc->j_workcurs[0], &jc->j_key, key_n, DB_CURRENT | opmods)) != 0)
             return ret;
-        f_clear(&(jc)->flags, JOIN_RETRY);
+        f_clear(&jc->flags, JOIN_RETRY);
     }
 
     /*
@@ -595,17 +595,17 @@ samekey: /*
      * back into the dbt we were given for the key; call __db_retcopy.
      * Otherwise, assert that we do not need to copy anything and proceed.
      */
-    DB_ASSERT(env, f_isset((key_arg)->flags, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_USERCOPY) ||
+    DB_ASSERT(env, f_isset(key_arg->flags, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_USERCOPY) ||
                        key_n == key_arg);
 
-    if ((f_isset((key_arg)->flags, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_USERCOPY)) &&
+    if ((f_isset(key_arg->flags, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_USERCOPY)) &&
         (ret = __db_retcopy(env, key_arg, key_n->data, key_n->size, NULL, NULL)) != 0) {
         /*
          * The retcopy failed, most commonly because we have a user
          * buffer for the key which is too small. Set things up to
          * retry next time, and return.
          */
-        f_set(&(jc)->flags, JOIN_RETRY);
+        f_set(&jc->flags, JOIN_RETRY);
         return ret;
     }
 
@@ -626,7 +626,7 @@ samekey: /*
      * Instead, use memory that is managed by the join cursor, in
      * jc->j_rdata.
      */
-    if (!f_isset((data_arg)->flags, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERMEM | DB_DBT_USERCOPY))
+    if (!f_isset(data_arg->flags, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERMEM | DB_DBT_USERCOPY))
         db_manage_data = 1;
     else
         db_manage_data = 0;
@@ -653,7 +653,7 @@ samekey: /*
              * buffer that's not big enough.  Flag our failure
              * so we can return the same key next time.
              */
-            f_set(&(jc)->flags, JOIN_RETRY);
+            f_set(&jc->flags, JOIN_RETRY);
     }
     if (db_manage_data && ret == 0) {
         data_arg->data = jc->j_rdata.data;
@@ -823,16 +823,16 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
      * if we allow any other flags down in here.
      */
     rmw = flags_isset(flags, DB_RMW);
-    if (flags_isset(flags, DB_READ_UNCOMMITTED) || (txn != NULL && f_isset((txn)->flags, TXN_READ_UNCOMMITTED)))
-        f_set(&(dbc)->flags, DBC_READ_UNCOMMITTED);
+    if (flags_isset(flags, DB_READ_UNCOMMITTED) || (txn != NULL && f_isset(txn->flags, TXN_READ_UNCOMMITTED)))
+        f_set(&dbc->flags, DBC_READ_UNCOMMITTED);
 
-    if (flags_isset(flags, DB_READ_COMMITTED) || (txn != NULL && f_isset((txn)->flags, TXN_READ_COMMITTED)))
-        f_set(&(dbc)->flags, DBC_READ_COMMITTED);
+    if (flags_isset(flags, DB_READ_COMMITTED) || (txn != NULL && f_isset(txn->flags, TXN_READ_COMMITTED)))
+        f_set(&dbc->flags, DBC_READ_COMMITTED);
 
     flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
     DB_ASSERT(dbp->env, flags == 0);
 
-    f_set(&(dbc)->flags, DBC_TRANSIENT);
+    f_set(&dbc->flags, DBC_TRANSIENT);
 
     /*
      * This shouldn't be necessary, thanks to the fact that join cursors

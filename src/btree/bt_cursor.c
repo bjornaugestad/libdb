@@ -175,12 +175,12 @@ static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
      * !!!
      * This code handles empty pages and pages with only deleted entries.
      */
-    if (f_isset((dbc)->flags, DBC_OPD)) {
+    if (f_isset(dbc->flags, DBC_OPD)) {
         adjust = O_INDX;
         lock_mode = DB_LOCK_NG;
     } else {
         adjust = dbc->dbtype == DB_BTREE ? P_INDX : O_INDX;
-        lock_mode = f_isset((dbc)->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+        lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
     }
     if (cp->page == NULL) {
         ACQUIRE_CUR(dbc, lock_mode, cp->pgno, 0, ret);
@@ -258,12 +258,12 @@ static int __bamc_prev(DBC *dbc)
      * !!!
      * This code handles empty pages and pages with only deleted entries.
      */
-    if (f_isset((dbc)->flags, DBC_OPD)) {
+    if (f_isset(dbc->flags, DBC_OPD)) {
         adjust = O_INDX;
         lock_mode = DB_LOCK_NG;
     } else {
         adjust = dbc->dbtype == DB_BTREE ? P_INDX : O_INDX;
-        lock_mode = f_isset((dbc)->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+        lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
     }
     if (cp->page == NULL) {
         ACQUIRE_CUR(dbc, lock_mode, cp->pgno, 0, ret);
@@ -566,7 +566,7 @@ get_space:
                      * buffer or if we are doing a DBP->get
                      * did we get all of the data.
                      */
-                    if (offp >= (is_key ? &endp[-1] : endp) || f_isset((dbc)->flags, DBC_FROM_DB_GET)) {
+                    if (offp >= (is_key ? &endp[-1] : endp) || f_isset(dbc->flags, DBC_FROM_DB_GET)) {
                         data->size = (uint32_t)DB_ALIGN(size + data->ulen - space, 1024);
                         return DB_BUFFER_SMALL;
                     }
@@ -619,7 +619,7 @@ get_space:
      * interface to fetch the balance.
      */
 
-    if (ret == 0 && indx < pg->entries && f_isset((dbc)->flags, DBC_TRANSIENT) && pg_keyoff == inp[indx]) {
+    if (ret == 0 && indx < pg->entries && f_isset(dbc->flags, DBC_TRANSIENT) && pg_keyoff == inp[indx]) {
         data->size = (data->ulen - space) + size;
         return DB_BUFFER_SMALL;
     }
@@ -696,7 +696,7 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     ret = 0;
 
     /* If the item was already deleted, return failure. */
-    if (f_isset((cp)->flags, C_DELETED))
+    if (f_isset(cp->flags, C_DELETED))
         return DB_KEYEMPTY;
 
     /*
@@ -704,7 +704,7 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
      */
     DB_ASSERT(dbp->env, cp->page == NULL);
 
-    if (f_isset((dbc)->flags, DBC_OPD))
+    if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
     /*
@@ -716,7 +716,7 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
      * If we're maintaining record numbers, we lock the entire tree, else
      * we lock the single page.
      */
-    if (f_isset((cp)->flags, C_RECNUM)) {
+    if (f_isset(cp->flags, C_RECNUM)) {
         if ((ret = __bamc_getstack(dbc)) != 0)
             goto err;
         cp->page = cp->csp->page;
@@ -748,7 +748,7 @@ err: /*
      * If we've been successful so far and the tree has record numbers,
      * adjust the record counts.  Either way, release acquired page(s).
      */
-    if (f_isset((cp)->flags, C_RECNUM)) {
+    if (f_isset(cp->flags, C_RECNUM)) {
         cp->csp->page = cp->page;
         if (ret == 0)
             ret = __bam_adjust(dbc, -1);
@@ -767,7 +767,7 @@ err: /*
     if (ret == 0)
         ret = __bam_ca_delete(dbp, cp->pgno, cp->indx, 1, &count);
 
-    if (f_isset((dbc)->flags, DBC_OPD))
+    if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
     return ret;
 }
@@ -799,7 +799,7 @@ static int __bamc_physdel(DBC *dbc)
      * can't turn off reverse splits in off-page duplicate trees, that
      * space will never be reused unless the exact same key is specified.
      */
-    if (delete_page && !f_isset((dbc)->flags, DBC_OPD) && f_isset((dbp)->flags, DB_AM_REVSPLITOFF))
+    if (delete_page && !f_isset(dbc->flags, DBC_OPD) && f_isset(dbp->flags, DB_AM_REVSPLITOFF))
         delete_page = 0;
 
     /*
@@ -855,7 +855,7 @@ static int __bamc_physdel(DBC *dbc)
         goto err;
 
     /* Clear the deleted flag, the item is gone. */
-    f_clear(&(cp)->flags, C_DELETED);
+    f_clear(&cp->flags, C_DELETED);
 
     if (!empty_page)
         if ((ret = __bam_ca_di(dbc, PGNO(cp->page), cp->indx, -1)) != 0)
@@ -905,7 +905,7 @@ static int __bamc_physdel(DBC *dbc)
 
 err:
     if (ret != 0)
-        f_set(&(dbc)->flags, DBC_ERROR);
+        f_set(&dbc->flags, DBC_ERROR);
     (void)__TLPUT(dbc, prev_lock);
     (void)__TLPUT(dbc, next_lock);
     return ret;
@@ -989,7 +989,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
      * cursor we're using to do the delete points at the bottom of that
      * stack and we need the top of the stack.
      */
-    if (f_isset((cp)->flags, C_DELETED)) {
+    if (f_isset(cp->flags, C_DELETED)) {
         dbc_c = dbc;
         switch (dbc->dbtype) {
         case DB_BTREE: /* Case #1, #3. */
@@ -999,7 +999,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
                 goto lock;
             goto done;
         case DB_RECNO:
-            if (!f_isset((dbc)->flags, DBC_OPD)) /* Case #1. */
+            if (!f_isset(dbc->flags, DBC_OPD)) /* Case #1. */
                 goto done;
             /* Case #3. */
             if ((ret = __ram_ca_delete(dbp, cp->root, &count)) != 0)
@@ -1019,7 +1019,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     if (dbc_opd == NULL)
         goto done;
 
-    if (f_isset((cp_opd)->flags, C_DELETED)) { /* Case #2. */
+    if (f_isset(cp_opd->flags, C_DELETED)) { /* Case #2. */
         /*
          * We will not have been provided a root page number.  Acquire
          * one from the primary database.
@@ -1066,7 +1066,7 @@ lock:
      * at the moment.
      */
     if (CDB_LOCKING(env)) {
-        if (f_isset((dbc)->flags, DBC_WRITECURSOR)) {
+        if (f_isset(dbc->flags, DBC_WRITECURSOR)) {
             if ((ret = __lock_get(env, dbc->locker, DB_LOCK_UPGRADE, &dbc->lock_dbt, DB_LOCK_WRITE,
                                   &dbc->mylock)) != 0)
                 goto err;
@@ -1084,7 +1084,7 @@ lock:
      * that is, the primary database isn't a btree database, our caller
      * is responsible for acquiring any necessary locks before calling us.
      */
-    if (f_isset((dbc)->flags, DBC_OPD))
+    if (f_isset(dbc->flags, DBC_OPD))
         goto do_del;
 
     /*
@@ -1130,7 +1130,7 @@ do_del: /*
      *
      * Delete the on-page physical item referenced by the cursor.
      */
-    if (f_isset((dbc_c)->flags, DBC_OPD))
+    if (f_isset(dbc_c->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc_c->thread_info);
     if (dbc_c->dbtype == DB_BTREE) {
         if ((ret = __memp_fget(mpf, &cp_c->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
@@ -1144,7 +1144,7 @@ do_del: /*
      * If we're not working in an off-page duplicate tree, then we're
      * done.
      */
-    if (!f_isset((dbc_c)->flags, DBC_OPD) || root_pgno == PGNO_INVALID)
+    if (!f_isset(dbc_c->flags, DBC_OPD) || root_pgno == PGNO_INVALID)
         goto done;
 
     /*
@@ -1170,7 +1170,7 @@ do_del: /*
         ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
 
 err_c:
-    if (f_isset((dbc_c)->flags, DBC_OPD))
+    if (f_isset(dbc_c->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc_c->thread_info);
     if (ret != 0)
         goto err;
@@ -1263,7 +1263,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     cp = (BTREE_CURSOR *)dbc->internal;
     t = dbp->bt_internal;
     ret = 0;
-    bulk = (f_isset((dbc)->flags, DBC_BULK) && cp->pgno != PGNO_INVALID);
+    bulk = (f_isset(dbc->flags, DBC_BULK) && cp->pgno != PGNO_INVALID);
 
     /*
      * Find an entry in the database.  Discard any lock we currently hold,
@@ -1275,29 +1275,29 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
 
     switch (flags) {
     case DB_FIRST:
-        sflags = (f_isset((dbc)->flags, DBC_RMW) ? SR_WRITE : SR_READ) | SR_MIN;
+        sflags = (f_isset(dbc->flags, DBC_RMW) ? SR_WRITE : SR_READ) | SR_MIN;
         goto search;
     case DB_LAST:
-        sflags = (f_isset((dbc)->flags, DBC_RMW) ? SR_WRITE : SR_READ) | SR_MAX;
+        sflags = (f_isset(dbc->flags, DBC_RMW) ? SR_WRITE : SR_READ) | SR_MAX;
         goto search;
     case DB_SET_RECNO:
         if ((ret = __ram_getno(dbc, key, &recno, 0)) != 0)
             return ret;
-        sflags = (f_isset((dbc)->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND) | SR_EXACT;
+        sflags = (f_isset(dbc->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND) | SR_EXACT;
         if ((ret = __bam_rsearch(dbc, &recno, sflags, 1, exactp)) != 0)
             return ret;
         goto done;
     case DB_SET:
     case DB_GET_BOTH:
-        sflags = (f_isset((dbc)->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND) | SR_EXACT;
+        sflags = (f_isset(dbc->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND) | SR_EXACT;
         if (bulk)
             break;
         goto search;
     case DB_GET_BOTH_RANGE:
-        sflags = (f_isset((dbc)->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND);
+        sflags = (f_isset(dbc->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND);
         goto search;
     case DB_SET_RANGE:
-        sflags = (f_isset((dbc)->flags, DBC_RMW) ? SR_WRITE : SR_READ) | SR_DUPFIRST;
+        sflags = (f_isset(dbc->flags, DBC_RMW) ? SR_WRITE : SR_READ) | SR_DUPFIRST;
         goto search;
     case DB_KEYFIRST:
     case DB_NOOVERWRITE:
@@ -1322,7 +1322,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     if (bulk)
         bt_lpgno = cp->pgno;
     else {
-        if (f_isset((dbc)->flags, DBC_OPD))
+        if (f_isset(dbc->flags, DBC_OPD))
             goto search;
 
         /*
@@ -1370,7 +1370,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         goto fast_miss;
 
     /* Verify that this page cannot have moved to another db. */
-    if (f_isset((dbp)->flags, DB_AM_SUBDB) && LOG_COMPARE(&t->bt_llsn, &LSN(h)) != 0)
+    if (f_isset(dbp->flags, DB_AM_SUBDB) && LOG_COMPARE(&t->bt_llsn, &LSN(h)) != 0)
         goto fast_miss;
 
     /*
@@ -1614,7 +1614,7 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
      * for one which matches (do a normal btree search, then verify
      * that the retrieved record is greater than the original one).
      */
-    if (f_isset((dbc)->flags, DBC_OPD)) {
+    if (f_isset(dbc->flags, DBC_OPD)) {
         /*
          * Check to make sure the desired item comes strictly after
          * the current position;  if it doesn't, return DB_NOTFOUND.
@@ -1673,7 +1673,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     switch (flags) {
     case DB_CURRENT:
         /* It's not possible to return a deleted record. */
-        if (f_isset((cp)->flags, C_DELETED)) {
+        if (f_isset(cp->flags, C_DELETED)) {
             ret = DB_KEYEMPTY;
             goto err;
         }
@@ -1707,7 +1707,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
          * return a reference to off-page duplicate tree, continue
          * with an on-page search.
          */
-        if (f_isset((dbc)->flags, DBC_OPD)) {
+        if (f_isset(dbc->flags, DBC_OPD)) {
             if ((ret = __bamc_search(dbc, PGNO_INVALID, data, flags, &exact)) != 0)
                 goto err;
             if (flags == DB_GET_BOTH) {
@@ -1854,8 +1854,8 @@ err: /*
      * moved, clear the delete flag, DBcursor->get never references a
      * deleted key, if it moved at all.
      */
-    if (f_isset((cp)->flags, C_DELETED) && (cp->pgno != orig_pgno || cp->indx != orig_indx))
-        f_clear(&(cp)->flags, C_DELETED);
+    if (f_isset(cp->flags, C_DELETED) && (cp->pgno != orig_pgno || cp->indx != orig_indx))
+        f_clear(&cp->flags, C_DELETED);
 
     return ret;
 }
@@ -2155,7 +2155,7 @@ split:
     ret = stack = 0;
     switch (flags) {
     case DB_CURRENT:
-        if (f_isset((cp)->flags, C_DELETED))
+        if (f_isset(cp->flags, C_DELETED))
             return DB_NOTFOUND;
         /* FALLTHROUGH */
     case DB_AFTER:
@@ -2184,8 +2184,8 @@ split:
          *
          * See comment below regarding where we can start the search.
          */
-        if (f_isset((dbc)->flags, DBC_OPD)) {
-            if ((ret = __bamc_search(dbc, f_isset((cp)->flags, C_RECNUM) ? cp->root : root_pgno, data, flags,
+        if (f_isset(dbc->flags, DBC_OPD)) {
+            if ((ret = __bamc_search(dbc, f_isset(cp->flags, C_RECNUM) ? cp->root : root_pgno, data, flags,
                                      &exact)) != 0)
                 goto err;
             stack = 1;
@@ -2212,7 +2212,7 @@ split:
          * numbering.  In that case, we'll need the true root page
          * in order to adjust the record count.
          */
-        if ((ret = __bamc_search(dbc, f_isset((cp)->flags, C_RECNUM) ? cp->root : root_pgno, key,
+        if ((ret = __bamc_search(dbc, f_isset(cp->flags, C_RECNUM) ? cp->root : root_pgno, key,
                                  flags == DB_KEYFIRST || dbp->dup_compare != NULL ? DB_KEYFIRST
                                                                                   : DB_KEYLAST,
                                  &exact)) != 0)
@@ -2243,7 +2243,7 @@ split:
         /*
          * If duplicates aren't supported, replace the current item.
          */
-        if (!f_isset((dbp)->flags, DB_AM_DUP)) {
+        if (!f_isset(dbp->flags, DB_AM_DUP)) {
             iiop = DB_CURRENT;
             break;
         }
@@ -2290,7 +2290,7 @@ split:
              * KEYFIRST/KEYLAST-class flag here, so the split key is
              * the caller's key.
              */
-            arg = f_isset((dbc)->flags, DBC_OPD) ? data : key;
+            arg = f_isset(dbc->flags, DBC_OPD) ? data : key;
             goto split_tree;
         }
 
@@ -2367,7 +2367,7 @@ split:
                 goto err;
             arg = &dbt;
         } else
-            arg = f_isset((dbc)->flags, DBC_OPD) ? data : key;
+            arg = f_isset(dbc->flags, DBC_OPD) ? data : key;
 
 split_tree:
         /*
@@ -2422,13 +2422,13 @@ done: /*
 
     t = dbp->bt_internal;
     if (ret == 0 && TYPE(cp->page) == P_LBTREE && (flags == DB_KEYFIRST || flags == DB_KEYLAST) &&
-        !f_isset((cp)->flags, C_RECNUM) &&
-        (!f_isset((dbp)->flags, DB_AM_SUBDB) ||
-         (LOGGING_ON(dbp->env) && !f_isset((dbp)->flags, DB_AM_NOT_DURABLE))) &&
+        !f_isset(cp->flags, C_RECNUM) &&
+        (!f_isset(dbp->flags, DB_AM_SUBDB) ||
+         (LOGGING_ON(dbp->env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE))) &&
         ((NEXT_PGNO(cp->page) == PGNO_INVALID && cp->indx >= NUM_ENT(cp->page) - P_INDX) ||
          (PREV_PGNO(cp->page) == PGNO_INVALID && cp->indx == 0))) {
         t->bt_lpgno = cp->pgno;
-        if (f_isset((dbp)->flags, DB_AM_SUBDB))
+        if (f_isset(dbp->flags, DB_AM_SUBDB))
             t->bt_llsn = LSN(cp->page);
     } else
         t->bt_lpgno = PGNO_INVALID;
@@ -2451,10 +2451,10 @@ done: /*
      * We may have instantiated off-page duplicate cursors during the put,
      * so clear the deleted bit from the off-page duplicate cursor as well.
      */
-    f_clear(&(cp)->flags, C_DELETED);
+    f_clear(&cp->flags, C_DELETED);
     if (cp->opd != NULL) {
         cp = (BTREE_CURSOR *)cp->opd->internal;
-        f_clear(&(cp)->flags, C_DELETED);
+        f_clear(&cp->flags, C_DELETED);
     }
 
     return ret;
@@ -2593,24 +2593,24 @@ int __bamc_refresh(DBC *dbc)
      *
      * Recno uses the btree bt_ovflsize value -- it's close enough.
      */
-    cp->ovflsize = B_MINKEY_TO_OVFLSIZE(dbp, f_isset((dbc)->flags, DBC_OPD) ? 2 : t->bt_minkey, dbp->pgsize);
+    cp->ovflsize = B_MINKEY_TO_OVFLSIZE(dbp, f_isset(dbc->flags, DBC_OPD) ? 2 : t->bt_minkey, dbp->pgsize);
 
     cp->recno = RECNO_OOB;
     cp->order = INVALID_ORDER;
     cp->flags = 0;
 
     /* Initialize for record numbers. */
-    if (f_isset((dbc)->flags, DBC_OPD) || dbc->dbtype == DB_RECNO || f_isset((dbp)->flags, DB_AM_RECNUM)) {
-        f_set(&(cp)->flags, C_RECNUM);
+    if (f_isset(dbc->flags, DBC_OPD) || dbc->dbtype == DB_RECNO || f_isset(dbp->flags, DB_AM_RECNUM)) {
+        f_set(&cp->flags, C_RECNUM);
 
         /*
          * All btrees that support record numbers, optionally standard
          * recno trees, and all off-page duplicate recno trees have
          * mutable record numbers.
          */
-        if ((f_isset((dbc)->flags, DBC_OPD) && dbc->dbtype == DB_RECNO) ||
-            f_isset((dbp)->flags, DB_AM_RECNUM | DB_AM_RENUMBER))
-            f_set(&(cp)->flags, C_RENUMBER);
+        if ((f_isset(dbc->flags, DBC_OPD) && dbc->dbtype == DB_RECNO) ||
+            f_isset(dbp->flags, DB_AM_RECNUM | DB_AM_RENUMBER))
+            f_set(&cp->flags, C_RENUMBER);
     }
 
     return 0;
@@ -2636,7 +2636,7 @@ int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
     DB_ASSERT(env, bcp->indx == obcp->indx);
 
     /* Check to see if both cursors have the same deleted flag. */
-    *result = ((f_isset((bcp)->flags, C_DELETED)) == f_isset((obcp)->flags, C_DELETED)) ? 0 : 1;
+    *result = ((f_isset(bcp->flags, C_DELETED)) == f_isset(obcp->flags, C_DELETED)) ? 0 : 1;
     return 0;
 }
 
@@ -3105,7 +3105,7 @@ int __bamc_rget(DBC *dbc, DBT *data)
     if (ret != 0)
         return ret;
 
-    if ((ret = __bam_search(dbc, PGNO_INVALID, &dbt, f_isset((dbc)->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND,
+    if ((ret = __bam_search(dbc, PGNO_INVALID, &dbt, f_isset(dbc->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND,
                             1, &recno, &exact)) != 0)
         goto err;
 

@@ -564,7 +564,7 @@ tcl_RepNoarchiveTimeout(interp, dbenv)
     infop = env->reginfo;
     renv = infop->primary;
     REP_SYSTEM_LOCK(env);
-    f_clear(&(renv)->flags, DB_REGENV_REPLOCKED);
+    f_clear(&renv->flags, DB_REGENV_REPLOCKED);
     renv->op_timestamp = 0;
     REP_SYSTEM_UNLOCK(env);
 

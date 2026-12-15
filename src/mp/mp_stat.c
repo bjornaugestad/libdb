@@ -456,7 +456,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     for (cnt = 0, dbmfp = TAILQ_FIRST(&dbmp->dbmfq); dbmfp != NULL;
          dbmfp = TAILQ_NEXT(dbmfp, q), ++cnt) {
         __db_msg(env, "File #%lu: %s: per-process, %s", (u_long)cnt + 1, __memp_fn(dbmfp),
-                 f_isset((dbmfp)->flags, MP_READONLY) ? "readonly" : "read/write");
+                 f_isset(dbmfp->flags, MP_READONLY) ? "readonly" : "read/write");
         STAT_ULONG("Reference count", dbmfp->ref);
         STAT_ULONG("Pinned block reference count", dbmfp->ref);
         STAT_ULONG("Clear length", dbmfp->clear_len);
