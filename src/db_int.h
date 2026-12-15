@@ -193,9 +193,26 @@ typedef struct __fn {
 #define	F2_CLR(p, f)		((p)->flags2 &= ~(f))
 #define	F2_ISSET(p, f)		((p)->flags2 & (f))
 #define	F2_SET(p, f)		((p)->flags2 |= (f))
-#define	LF_CLR(f)		((flags) &= ~(f))
-#define	LF_ISSET(f)		((flags) & (f))
-#define	LF_SET(f)		((flags) |= (f))
+
+static inline uint32_t flags_isset(uint32_t flags, uint32_t mask)
+{
+    return flags & mask;
+}
+
+static inline uint32_t flags_set(uint32_t *flags, uint32_t mask)
+{
+    return *flags |= mask;
+}
+
+static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
+{
+    return *flags &= ~mask;
+}
+
+#define LF_ISSET(f) flags_isset(flags, (f))
+#define LF_SET(f)   flags_set(&flags, (f))
+#define LF_CLR(f)   flags_clear(&flags, (f))
+
 
 /*
  * Calculate a percentage.  The values can overflow 32-bit integer arithmetic
