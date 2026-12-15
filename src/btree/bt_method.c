@@ -13,19 +13,212 @@
 #include "dbinc/btree.h"
 #include "dbinc/qam.h"
 
-static int __bam_set_bt_minkey(DB *, uint32_t);
-static int __bam_get_bt_compare(DB *, int (**)(DB *, const DBT *, const DBT *));
-static int __bam_get_bt_prefix(DB *, size_t (**)(DB *, const DBT *, const DBT *));
-static int __bam_set_bt_prefix(DB *, size_t (*)(DB *, const DBT *, const DBT *));
-static int __bam_get_bt_compress
-    __P((DB *, int (**)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
-         int (**)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *)));
-static int __ram_get_re_delim(DB *, int *);
-static int __ram_set_re_delim(DB *, int);
-static int __ram_set_re_len(DB *, uint32_t);
-static int __ram_set_re_pad(DB *, int);
-static int __ram_get_re_source(DB *, const char **);
-static int __ram_set_re_source(DB *, const char *);
+/*
+ *	Set the minimum keys per page.
+ */
+static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
+{
+    BTREE *t;
+
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_minkey");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
+
+    t = dbp->bt_internal;
+
+    if (bt_minkey < 2) {
+        __db_errx(dbp->env, DB_STR("1031", "minimum bt_minkey value is 2"));
+        return EINVAL;
+    }
+
+    t->bt_minkey = bt_minkey;
+    return 0;
+}
+
+/*
+ *	Get the comparison function.
+ */
+static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
+{
+    BTREE *t;
+
+    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
+
+    t = dbp->bt_internal;
+
+    if (funcp != NULL)
+        *funcp = t->bt_compare;
+
+    return 0;
+}
+
+/*
+ *	Get the prefix function.
+ */
+static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, const DBT *))
+{
+    BTREE *t;
+
+    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
+
+    t = dbp->bt_internal;
+    if (funcp != NULL)
+        *funcp = t->bt_prefix;
+    return 0;
+}
+
+/*
+ *	Set the prefix function.
+ */
+static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const DBT *))
+{
+    BTREE *t;
+
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_prefix");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
+
+    t = dbp->bt_internal;
+
+    t->bt_prefix = func;
+    return 0;
+}
+
+
+/*
+ *	Get the compression functions.
+ */
+static int __bam_get_bt_compress(DB *dbp,
+    int (**compressp)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
+    int (**decompressp)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
+{
+#ifdef HAVE_COMPRESSION
+    BTREE *t;
+
+    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
+
+    t = dbp->bt_internal;
+
+    if (compressp != NULL)
+        *compressp = t->bt_compress;
+    if (decompressp != NULL)
+        *decompressp = t->bt_decompress;
+
+    return 0;
+#else
+    __db_errx(dbp->env, DB_STR("1026", "compression support has not been compiled in"));
+    return EINVAL;
+#endif
+}
+
+/*
+ *	Get the variable-length input record delimiter.
+ */
+static int __ram_get_re_delim(DB *dbp, int *re_delimp)
+{
+    BTREE *t;
+
+    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
+    t = dbp->bt_internal;
+    *re_delimp = t->re_delim;
+    return 0;
+}
+
+/*
+ *	Set the variable-length input record delimiter.
+ */
+static int __ram_set_re_delim(DB *dbp, int re_delim)
+{
+    BTREE *t;
+
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_delim");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
+
+    t = dbp->bt_internal;
+
+    t->re_delim = re_delim;
+    F_SET(dbp, DB_AM_DELIMITER);
+
+    return 0;
+}
+
+/*
+ *	Set the variable-length input record length.
+ */
+static int __ram_set_re_len(DB *dbp, uint32_t re_len)
+{
+    BTREE *t;
+#ifdef HAVE_QUEUE
+    QUEUE *q;
+#endif
+
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_len");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
+
+    t = dbp->bt_internal;
+    t->re_len = re_len;
+
+#ifdef HAVE_QUEUE
+    q = dbp->q_internal;
+    q->re_len = re_len;
+#endif
+
+    F_SET(dbp, DB_AM_FIXEDLEN);
+
+    return 0;
+}
+
+/*
+ *	Set the fixed-length record pad character.
+ */
+static int __ram_set_re_pad(DB *dbp, int re_pad)
+{
+    BTREE *t;
+#ifdef HAVE_QUEUE
+    QUEUE *q;
+#endif
+
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_pad");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
+
+    t = dbp->bt_internal;
+    t->re_pad = re_pad;
+
+#ifdef HAVE_QUEUE
+    q = dbp->q_internal;
+    q->re_pad = re_pad;
+#endif
+
+    F_SET(dbp, DB_AM_PAD);
+
+    return 0;
+}
+/*
+ *	Get the backing source file name.
+ */
+static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
+{
+    BTREE *t;
+
+    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
+
+    t = dbp->bt_internal;
+    *re_sourcep = t->re_source;
+    return 0;
+}
+
+/*
+ *	Set the backing source file name.
+ */
+static int __ram_set_re_source(DB *dbp, const char *re_source)
+{
+    BTREE *t;
+
+    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_source");
+    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
+
+    t = dbp->bt_internal;
+
+    return (__os_strdup(dbp->env, re_source, &t->re_source));
+}
 
 /*
  *	Btree specific initialization of the DB structure.
@@ -213,23 +406,6 @@ incompat:
 }
 
 /*
- *	Get the comparison function.
- */
-static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
-{
-    BTREE *t;
-
-    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
-
-    t = dbp->bt_internal;
-
-    if (funcp != NULL)
-        *funcp = t->bt_compare;
-
-    return 0;
-}
-
-/*
  *	Set the comparison function.
  */
 int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
@@ -250,32 +426,6 @@ int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
         t->bt_prefix = NULL;
 
     return 0;
-}
-
-/*
- *	Get the compression functions.
- */
-static int __bam_get_bt_compress(DB *dbp,
-    int (**compressp)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
-    int (**decompressp)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
-{
-#ifdef HAVE_COMPRESSION
-    BTREE *t;
-
-    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
-
-    t = dbp->bt_internal;
-
-    if (compressp != NULL)
-        *compressp = t->bt_compress;
-    if (decompressp != NULL)
-        *decompressp = t->bt_decompress;
-
-    return 0;
-#else
-    __db_errx(dbp->env, DB_STR("1026", "compression support has not been compiled in"));
-    return EINVAL;
-#endif
 }
 
 /*
@@ -349,58 +499,6 @@ int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
 }
 
 /*
- *	Set the minimum keys per page.
- */
-static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
-{
-    BTREE *t;
-
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_minkey");
-    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
-
-    t = dbp->bt_internal;
-
-    if (bt_minkey < 2) {
-        __db_errx(dbp->env, DB_STR("1031", "minimum bt_minkey value is 2"));
-        return EINVAL;
-    }
-
-    t->bt_minkey = bt_minkey;
-    return 0;
-}
-
-/*
- *	Get the prefix function.
- */
-static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, const DBT *))
-{
-    BTREE *t;
-
-    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
-
-    t = dbp->bt_internal;
-    if (funcp != NULL)
-        *funcp = t->bt_prefix;
-    return 0;
-}
-
-/*
- *	Set the prefix function.
- */
-static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const DBT *))
-{
-    BTREE *t;
-
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_prefix");
-    DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
-
-    t = dbp->bt_internal;
-
-    t->bt_prefix = func;
-    return 0;
-}
-
-/*
  *	Copy the configuration of one DB handle to another.
  */
 void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)))
@@ -453,38 +551,6 @@ int __ram_set_flags(DB *dbp, uint32_t *flagsp)
 }
 
 /*
- * __db_get_re_delim --
- *	Get the variable-length input record delimiter.
- */
-static int __ram_get_re_delim(DB *dbp, int *re_delimp)
-{
-    BTREE *t;
-
-    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
-    t = dbp->bt_internal;
-    *re_delimp = t->re_delim;
-    return 0;
-}
-
-/*
- *	Set the variable-length input record delimiter.
- */
-static int __ram_set_re_delim(DB *dbp, int re_delim)
-{
-    BTREE *t;
-
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_delim");
-    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
-
-    t = dbp->bt_internal;
-
-    t->re_delim = re_delim;
-    F_SET(dbp, DB_AM_DELIMITER);
-
-    return 0;
-}
-
-/*
  *	Get the variable-length input record length.
  */
 int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
@@ -508,32 +574,6 @@ int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
         t = dbp->bt_internal;
         *re_lenp = t->re_len;
     }
-
-    return 0;
-}
-
-/*
- *	Set the variable-length input record length.
- */
-static int __ram_set_re_len(DB *dbp, uint32_t re_len)
-{
-    BTREE *t;
-#ifdef HAVE_QUEUE
-    QUEUE *q;
-#endif
-
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_len");
-    DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
-
-    t = dbp->bt_internal;
-    t->re_len = re_len;
-
-#ifdef HAVE_QUEUE
-    q = dbp->q_internal;
-    q->re_len = re_len;
-#endif
-
-    F_SET(dbp, DB_AM_FIXEDLEN);
 
     return 0;
 }
@@ -566,58 +606,3 @@ int __ram_get_re_pad(DB *dbp, int *re_padp)
     return 0;
 }
 
-/*
- *	Set the fixed-length record pad character.
- */
-static int __ram_set_re_pad(DB *dbp, int re_pad)
-{
-    BTREE *t;
-#ifdef HAVE_QUEUE
-    QUEUE *q;
-#endif
-
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_pad");
-    DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
-
-    t = dbp->bt_internal;
-    t->re_pad = re_pad;
-
-#ifdef HAVE_QUEUE
-    q = dbp->q_internal;
-    q->re_pad = re_pad;
-#endif
-
-    F_SET(dbp, DB_AM_PAD);
-
-    return 0;
-}
-
-/*
- * __db_get_re_source --
- *	Get the backing source file name.
- */
-static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
-{
-    BTREE *t;
-
-    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
-
-    t = dbp->bt_internal;
-    *re_sourcep = t->re_source;
-    return 0;
-}
-
-/*
- *	Set the backing source file name.
- */
-static int __ram_set_re_source(DB *dbp, const char *re_source)
-{
-    BTREE *t;
-
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_source");
-    DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
-
-    t = dbp->bt_internal;
-
-    return (__os_strdup(dbp->env, re_source, &t->re_source));
-}
