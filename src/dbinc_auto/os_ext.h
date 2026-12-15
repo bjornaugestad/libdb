@@ -23,7 +23,7 @@ int __os_malloc(ENV *, size_t, void *);
 int __os_realloc(ENV *, size_t, void *);
 void __os_free(ENV *, void *);
 void *__ua_memcpy(void *, const void *, size_t);
-void __os_gettime(ENV *, struct timespec *, int);
+void __os_gettime(ENV *, struct timespec *, clockid_t);
 int __os_fs_notzero(void);
 int __os_support_direct_io(void);
 int __os_support_db_register(void);

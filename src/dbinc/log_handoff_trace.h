@@ -122,17 +122,17 @@ void __db_hoff_dump(const char *);
     do {                                                                                           \
         __hoff_waited = 1;                                                                         \
         __hoff_round0 = (lp)->hoff_round;                                                          \
-        __os_gettime(env, &__hoff_t0, 1);                                                          \
+        __os_gettime(env, &__hoff_t0, CLOCK_MONOTONIC);                                                          \
     } while (0)
 
 /* Waiter: just returned from MUTEX_LOCK on its own mtx_txnwait. */
-#define DB_HOFF_WAIT_WOKEN(env) __os_gettime(env, &__hoff_t1, 1)
+#define DB_HOFF_WAIT_WOKEN(env) __os_gettime(env, &__hoff_t1, CLOCK_MONOTONIC)
 
 /* Waiter: has the region lock back; lp->hoff_round is stable to read. */
 #define DB_HOFF_WAIT_DONE(env, lp)                                                                 \
     do {                                                                                           \
         if (__hoff_waited) {                                                                       \
-            __os_gettime(env, &__hoff_t2, 1);                                                      \
+            __os_gettime(env, &__hoff_t2, CLOCK_MONOTONIC);                                                      \
             __db_hoff_wait((uint32_t)((lp)->hoff_round - __hoff_round0),                           \
                            DB_HOFF_US(__hoff_t0, __hoff_t2), DB_HOFF_US(__hoff_t0, __hoff_t1),     \
                            DB_HOFF_US(__hoff_t1, __hoff_t2));                                      \
@@ -143,7 +143,7 @@ void __db_hoff_dump(const char *);
 #define DB_HOFF_LEAD_BEGIN(env)                                                                    \
     do {                                                                                           \
         __hoff_leader = 1;                                                                         \
-        __os_gettime(env, &__hoff_h0, 1);                                                          \
+        __os_gettime(env, &__hoff_h0, CLOCK_MONOTONIC);                                                          \
         __hoff_f0 = __hoff_h0;                                                                     \
         __hoff_f1 = __hoff_h0;                                                                     \
     } while (0)
@@ -151,13 +151,13 @@ void __db_hoff_dump(const char *);
 #define DB_HOFF_FSYNC_BEGIN(env)                                                                   \
     do {                                                                                           \
         if (__hoff_leader)                                                                         \
-            __os_gettime(env, &__hoff_f0, 1);                                                      \
+            __os_gettime(env, &__hoff_f0, CLOCK_MONOTONIC);                                                      \
     } while (0)
 
 #define DB_HOFF_FSYNC_END(env)                                                                     \
     do {                                                                                           \
         if (__hoff_leader)                                                                         \
-            __os_gettime(env, &__hoff_f1, 1);                                                      \
+            __os_gettime(env, &__hoff_f1, CLOCK_MONOTONIC);                                                      \
     } while (0)
 
 /* Wake pass: one waiter released / the FLUSH baton handed on. */
@@ -173,7 +173,7 @@ void __db_hoff_dump(const char *);
 #define DB_HOFF_LEAD_END(env, lp)                                                                  \
     do {                                                                                           \
         if (__hoff_leader) {                                                                       \
-            __os_gettime(env, &__hoff_h1, 1);                                                      \
+            __os_gettime(env, &__hoff_h1, CLOCK_MONOTONIC);                                                      \
             __db_hoff_round(DB_HOFF_US(__hoff_h0, __hoff_h1), DB_HOFF_US(__hoff_f0, __hoff_f1),    \
                             __hoff_woke, __hoff_baton);                                            \
             (lp)->hoff_round++;                                                                    \

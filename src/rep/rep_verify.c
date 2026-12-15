@@ -108,7 +108,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
         if ((ret = __rep_log_backup(env, logc, &lsn, REP_REC_PERM)) == 0) {
             MUTEX_LOCK(env, rep->mtx_clientdb);
             lp->verify_lsn = lsn;
-            __os_gettime(env, &lp->rcvd_ts, 1);
+            __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
             lp->wait_ts = rep->request_gap;
             MUTEX_UNLOCK(env, rep->mtx_clientdb);
             if (master != DB_EID_INVALID)
@@ -622,7 +622,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     ZERO_LSN(lp->max_wait_lsn);
     lp->max_perm_lsn = *reclsnp;
     lp->wait_ts = rep->request_gap;
-    __os_gettime(env, &lp->rcvd_ts, 1);
+    __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     ZERO_LSN(lp->verify_lsn);
     ZERO_LSN(lp->prev_ckp);
 

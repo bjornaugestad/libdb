@@ -21,7 +21,7 @@ void __clock_set_expires(ENV *env, struct timespec *timespecp, db_timeout_t time
      * system calls to get the time.
      */
     if (!timespecisset(timespecp))
-        __os_gettime(env, timespecp, 1);
+        __os_gettime(env, timespecp, CLOCK_MONOTONIC);
 
     /* Convert the microsecond timeout argument to a timespec. */
     v = timeout_to_timespec(timeout);
@@ -39,7 +39,7 @@ int __clock_expired(ENV *env, struct timespec *now, struct timespec *timespecp)
         return 0;
 
     if (!timespecisset(now))
-        __os_gettime(env, now, 1);
+        __os_gettime(env, now, CLOCK_MONOTONIC);
 
     return timespec_cmp(now, timespecp) >= 0;
 }

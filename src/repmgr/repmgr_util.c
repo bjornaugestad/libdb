@@ -50,7 +50,7 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
 
     DB_ASSERT(env, IS_VALID_EID(eid));
     site = SITE_FROM_EID(eid);
-    __os_gettime(env, &t, 1);
+    __os_gettime(env, &t, CLOCK_MONOTONIC);
     if (immediate)
         TAILQ_INSERT_HEAD(&db_rep->retries, retry, entries);
     else {

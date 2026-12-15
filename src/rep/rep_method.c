@@ -943,7 +943,7 @@ static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
 
     data.envid = renv->envid;
     data.lsn = *lsnp;
-    __os_gettime(env, &now, 0);
+    __os_gettime(env, &now, CLOCK_REALTIME);
     data.hist_sec = (uint32_t)now.tv_sec;
     data.hist_nsec = (uint32_t)now.tv_nsec;
     __rep_lsn_hist_data_marshal(env, &data, data_buf);
@@ -2198,7 +2198,7 @@ int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
                  (u_long)commit_info->gen, (u_long)commit_info->envid,
                  (u_long)commit_info->lsn.file, (u_long)commit_info->lsn.offset));
     locked = 0;
-    __os_gettime(env, &limit, 1);
+    __os_gettime(env, &limit, CLOCK_MONOTONIC);
     timespec_add_timeout(&limit, timeout);
 
 retry:
@@ -2231,7 +2231,7 @@ retry:
      * waiting, at all.
      */
     if (ret == DB_TIMEOUT && t_ret == 0 && F_ISSET(rep, REP_F_CLIENT)) {
-        __os_gettime(env, &now, 1);
+        __os_gettime(env, &now, CLOCK_MONOTONIC);
         if (timespec_cmp(&now, &limit) < 0) {
 
             /* Compute how much time remains before the limit. */

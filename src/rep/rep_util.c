@@ -386,7 +386,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
         FLD_ISSET(ctlflags, REPCTL_LEASE | REPCTL_PERM)) {
         F_SET(&cntrl, REPCTL_LEASE);
         DB_ASSERT(env, rep->version == DB_REPVERSION);
-        __os_gettime(env, &msg_time, 1);
+        __os_gettime(env, &msg_time, CLOCK_MONOTONIC);
         cntrl.msg_sec = (uint32_t)msg_time.tv_sec;
         cntrl.msg_nsec = (uint32_t)msg_time.tv_nsec;
     }
@@ -591,7 +591,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         REP_SYSTEM_UNLOCK(env);
 
         MUTEX_LOCK(env, rep->mtx_clientdb);
-        __os_gettime(env, &lp->rcvd_ts, 1);
+        __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
         lp->wait_ts = rep->request_gap;
         ZERO_LSN(lp->verify_lsn);
         ZERO_LSN(lp->prev_ckp);
@@ -752,7 +752,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
      */
     MUTEX_LOCK(env, rep->mtx_clientdb);
     lp->verify_lsn = lsn;
-    __os_gettime(env, &lp->rcvd_ts, 1);
+    __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
     if (!F_ISSET(rep, REP_F_DELAY))
@@ -867,7 +867,7 @@ void __rep_elect_done(ENV *env, REP *rep)
     rep->votes = 0;
     if (inelect) {
         if (timespecisset(&rep->etime)) {
-            __os_gettime(env, &endtime, 1);
+            __os_gettime(env, &endtime, CLOCK_MONOTONIC);
             timespecsub(&endtime, &rep->etime);
 #ifdef HAVE_STATISTICS
             rep->stat.st_election_sec = (uint32_t)endtime.tv_sec;
@@ -1983,7 +1983,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     __os_id(env->dbenv, &pid, &tid);
     if (diag_msg)
         MUTEX_LOCK(env, rep->mtx_diag);
-    __os_gettime(env, &ts, 1);
+    __os_gettime(env, &ts, CLOCK_MONOTONIC);
     __db_msgadd(env, &mb, "[%lu:%lu][%s] %s: ", (u_long)ts.tv_sec, (u_long)ts.tv_nsec / NS_PER_US,
                 env->dbenv->thread_id_string(env->dbenv, pid, tid, buf), s);
 

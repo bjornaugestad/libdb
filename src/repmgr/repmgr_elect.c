@@ -186,7 +186,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
          * retry time and then call for an election if nothing else
          * interesting happens before then.
          */
-        __os_gettime(env, &failtime, 1);
+        __os_gettime(env, &failtime, CLOCK_MONOTONIC);
 
         /*
          * Although we didn't do a repstart in this thread, we know that
@@ -228,7 +228,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
             goto unlock;
 
         timespecclear(&wait_til);
-        __os_gettime(env, &now, 1);
+        __os_gettime(env, &now, CLOCK_MONOTONIC);
 
         /*
          * See if it's time to retry the operation.  Normally it's an
@@ -293,7 +293,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
             done_repstart = TRUE;
 
             LOCK_MUTEX(db_rep->mutex);
-            __os_gettime(env, &db_rep->repstart_time, 1);
+            __os_gettime(env, &db_rep->repstart_time, CLOCK_MONOTONIC);
         }
     }
 
@@ -409,7 +409,7 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
 
     switch (ret = __rep_elect_int(env, nsites, nvotes, 0)) {
     case DB_REP_UNAVAIL:
-        __os_gettime(env, failtimep, 1);
+        __os_gettime(env, failtimep, CLOCK_MONOTONIC);
         DB_EVENT(env, DB_EVENT_REP_ELECTION_FAILED, NULL);
         if ((t_ret = send_membership(env)) != 0)
             ret = t_ret;

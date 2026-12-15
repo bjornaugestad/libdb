@@ -287,7 +287,7 @@ master:
         priority = 0;
     }
 #endif
-    __os_gettime(env, &rep->etime, 1);
+    __os_gettime(env, &rep->etime, CLOCK_MONOTONIC);
 
     /*
      * Default to the normal timeout unless the user configured

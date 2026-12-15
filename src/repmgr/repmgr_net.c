@@ -649,7 +649,7 @@ int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT 
      * placated (i.e., possibly sending a heartbeat slightly more frequently
      * than necessary).
      */
-    __os_gettime(env, &db_rep->last_bcast, 1);
+    __os_gettime(env, &db_rep->last_bcast, CLOCK_MONOTONIC);
 
     msg.iovecs = &iovecs;
     setup_sending_msg(env, &msg, msg_hdr_buf, type, control, rec);

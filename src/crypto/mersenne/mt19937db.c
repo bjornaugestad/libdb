@@ -149,7 +149,7 @@ static unsigned long __db_genrand(ENV *env)
          */
             if (__os_csprng(env, &seed, sizeof(seed)) != 0 || seed == 0)
                 do {
-                    __os_gettime(env, &ts, 1);
+                    __os_gettime(env, &ts, CLOCK_MONOTONIC);
                     __db_chksum(NULL, (uint8_t *)&ts.tv_sec, sizeof(ts.tv_sec), NULL,
                                 (uint8_t *)&seed);
                 } while (seed == 0);

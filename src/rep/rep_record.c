@@ -1099,7 +1099,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
          * the count of records we've received and are applying
          * towards the request interval.
          */
-        __os_gettime(env, &lp->rcvd_ts, 1);
+        __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
         ZERO_LSN(lp->max_wait_lsn);
 
         /*
@@ -1142,7 +1142,7 @@ gap_check:
             lp->rcvd_ts = lp->last_ts;
             lp->wait_ts = rep->request_gap;
             if ((ret = __rep_getnext(env, ip)) == DB_NOTFOUND) {
-                __os_gettime(env, &lp->rcvd_ts, 1);
+                __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
                 ret = 0;
                 break;
             } else if (ret != 0)
@@ -1183,7 +1183,7 @@ gap_check:
         ret = __db_put(dbp, ip, NULL, &key_dbt, rec, DB_NOOVERWRITE);
         if (ret == 0) {
             STAT(rep->stat.st_log_queued++);
-            __os_gettime(env, &lp->last_ts, 1);
+            __os_gettime(env, &lp->last_ts, CLOCK_MONOTONIC);
 #ifdef HAVE_STATISTICS
             rep->stat.st_log_queued_total++;
             if (rep->stat.st_log_queued_max < rep->stat.st_log_queued)
@@ -1211,7 +1211,7 @@ gap_check:
              * does not (likely) immediately rerequest.
              */
             if (IS_ZERO_LSN(lp->waiting_lsn))
-                __os_gettime(env, &lp->rcvd_ts, 1);
+                __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
             lp->waiting_lsn = rp->lsn;
         }
 
@@ -2139,7 +2139,7 @@ int __rep_check_doreq(ENV *env, REP *rep)
 
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
-    __os_gettime(env, &now, 1);
+    __os_gettime(env, &now, CLOCK_MONOTONIC);
     timespecsub(&now, &lp->rcvd_ts);
     req = timespec_cmp(&now, &lp->wait_ts) >= 0;
     if (req) {
@@ -2149,7 +2149,7 @@ int __rep_check_doreq(ENV *env, REP *rep)
         timespecadd(&lp->wait_ts, &lp->wait_ts);
         if (timespec_cmp(&lp->wait_ts, &rep->max_gap) > 0)
             lp->wait_ts = rep->max_gap;
-        __os_gettime(env, &lp->rcvd_ts, 1);
+        __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     }
     return req;
 }

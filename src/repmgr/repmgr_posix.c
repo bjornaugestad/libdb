@@ -171,7 +171,7 @@ void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeou
      * and the subsequent pthread_cond_timewait call to use a monotonic
      * timer.
      */
-    __os_gettime(env, (struct timespec *)result, 0);
+    __os_gettime(env, result, CLOCK_REALTIME);
     timespec_add_timeout(result, wait);
 }
 

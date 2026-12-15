@@ -29,7 +29,7 @@ void __os_unique_id(ENV *env, uint32_t *idp)
      * time of day and a stack address, all XOR'd together.
      */
     __os_id(dbenv, &pid, NULL);
-    __os_gettime(env, &v, 1);
+    __os_gettime(env, &v, CLOCK_MONOTONIC);
 
     id = (uint32_t)pid ^ (uint32_t)v.tv_sec ^ (uint32_t)v.tv_nsec ^ P_TO_UINT32(&pid);
 

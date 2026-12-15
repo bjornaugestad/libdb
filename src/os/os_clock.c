@@ -19,7 +19,7 @@
  *	Return the current time-of-day clock in seconds and nanoseconds.
  */
 void __os_gettime(ENV *env, struct timespec *tp,
-    int monotonic __attribute__((unused)))
+    clockid_t clock_id __attribute__((unused)))
 {
     int ret;
 
@@ -40,6 +40,6 @@ void __os_gettime(ENV *env, struct timespec *tp,
      * lease/election timers) reads "now" through.  A no-op when no sim is
      * running; compiled out entirely without --enable-dst (zero overhead).
      */
-    __db_sim_clock_hook(tp, monotonic);
+    __db_sim_clock_hook(tp, clock_id == CLOCK_MONOTONIC);
 #endif
 }

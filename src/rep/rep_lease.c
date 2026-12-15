@@ -43,7 +43,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
      * Get current time, and add in the (skewed) lease duration
      * time to send the grant to the master.
      */
-    __os_gettime(env, &mytime, 1);
+    __os_gettime(env, &mytime, CLOCK_MONOTONIC);
     timespecadd(&mytime, &rep->lease_duration);
     REP_SYSTEM_LOCK(env);
     /*
@@ -97,7 +97,7 @@ int __rep_islease_granted(ENV *env)
      * Get current time and compare against our granted lease.
      */
     timespecclear(&mytime);
-    __os_gettime(env, &mytime, 1);
+    __os_gettime(env, &mytime, CLOCK_MONOTONIC);
 
     return (timespec_cmp(&mytime, &rep->grant_expire) <= 0 ? 1 : 0);
 }
@@ -281,7 +281,7 @@ retry:
     REP_SYSTEM_LOCK(env);
     min_leases = rep->config_nsites / 2;
     ret = 0;
-    __os_gettime(env, &curtime, 1);
+    __os_gettime(env, &curtime, CLOCK_MONOTONIC);
     VPRINT(env, (env, DB_VERB_REP_LEASE,
                  "%s %d of %d refresh %d min_leases %lu curtime %lu %lu, maxLSN [%lu][%lu]",
                  "lease_check: try ", tries, max_tries, refresh, (u_long)min_leases,
@@ -462,7 +462,7 @@ db_timeout_t __rep_lease_waittime(ENV *env)
         if (!F_ISSET(rep, REP_F_LEASE_EXPIRED))
             to = rep->lease_timeout;
     } else {
-        __os_gettime(env, &mytime, 1);
+        __os_gettime(env, &mytime, CLOCK_MONOTONIC);
         RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: mytime %lu %lu, grant_expire %lu %lu",
                      (u_long)mytime.tv_sec, (u_long)mytime.tv_nsec, (u_long)exptime.tv_sec,
                      (u_long)exptime.tv_nsec));

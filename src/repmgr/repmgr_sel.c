@@ -175,7 +175,7 @@ int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
     }
 
     if (have_timeout) {
-        __os_gettime(env, &now, 1);
+        __os_gettime(env, &now, CLOCK_MONOTONIC);
         if (timespec_cmp(&now, &t) >= 0)
             timespecclear(timeout);
         else {
@@ -323,7 +323,7 @@ int __repmgr_check_timeouts(ENV *env)
      * it's time to do it, do so.
      */
     if (__repmgr_next_timeout(env, &when, &action)) {
-        __os_gettime(env, &now, 1);
+        __os_gettime(env, &now, CLOCK_MONOTONIC);
         if (timespec_cmp(&when, &now) <= 0 && (ret = (*action)(env)) != 0)
             return ret;
     }
@@ -344,7 +344,7 @@ static int __repmgr_retry_connections(ENV *env)
     int eid, ret;
 
     db_rep = env->rep_handle;
-    __os_gettime(env, &now, 1);
+    __os_gettime(env, &now, CLOCK_MONOTONIC);
 
     while (!TAILQ_EMPTY(&db_rep->retries)) {
         retry = TAILQ_FIRST(&db_rep->retries);
@@ -505,7 +505,7 @@ static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
         site = SITE_FROM_EID(th->args.eid);
         site->ref.conn.out = conn;
         site->state = SITE_CONNECTED;
-        __os_gettime(env, &site->last_rcvd_timestamp, 1);
+        __os_gettime(env, &site->last_rcvd_timestamp, CLOCK_MONOTONIC);
         ret = __repmgr_wake_main_thread(env);
     } else if (ret == DB_REP_UNAVAIL) {
         /* Retryable error while trying to connect: retry later. */
@@ -609,7 +609,7 @@ int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
         case 0:
             if (IS_VALID_EID(conn->eid)) {
                 site = SITE_FROM_EID(conn->eid);
-                __os_gettime(env, &site->last_rcvd_timestamp, 1);
+                __os_gettime(env, &site->last_rcvd_timestamp, CLOCK_MONOTONIC);
             }
             return (conn->reading_phase == SIZES_PHASE ? prepare_input(env, conn)
                                                        : dispatch_msgin(env, conn));
@@ -1613,7 +1613,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
                 conn->eid = eid;
                 site->state = SITE_CONNECTED;
                 site->ref.conn.in = conn;
-                __os_gettime(env, &site->last_rcvd_timestamp, 1);
+                __os_gettime(env, &site->last_rcvd_timestamp, CLOCK_MONOTONIC);
             }
         } else {
             RPRINT(env,

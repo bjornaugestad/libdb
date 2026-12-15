@@ -900,7 +900,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
 
     REP_SYSTEM_UNLOCK(env);
     MUTEX_LOCK(env, rep->mtx_clientdb);
-    __os_gettime(env, &lp->rcvd_ts, 1);
+    __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
     ZERO_LSN(lp->ready_lsn);
     ZERO_LSN(lp->verify_lsn);
@@ -1819,7 +1819,7 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
         /*
          * We receive a page larger than the one we're expecting.
          */
-        __os_gettime(env, &rep->last_pg_ts, 1);
+        __os_gettime(env, &rep->last_pg_ts, CLOCK_MONOTONIC);
         if (rep->waiting_pg == PGNO_INVALID || msgfp->pgno < rep->waiting_pg)
             rep->waiting_pg = msgfp->pgno;
     } else {
@@ -1827,7 +1827,7 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
          * We received the page we're expecting.
          */
         rep->ready_pg++;
-        __os_gettime(env, &lp->rcvd_ts, 1);
+        __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
         if (rep->ready_pg == rep->waiting_pg) {
             /*
              * If we get here we know we just filled a gap.
@@ -2336,7 +2336,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
                  (u_long)rep->first_lsn.file, (u_long)rep->first_lsn.offset,
                  (u_long)rep->last_lsn.file, (u_long)rep->last_lsn.offset));
     REP_SYSTEM_UNLOCK(env);
-    __os_gettime(env, &lp->rcvd_ts, 1);
+    __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
     (void)__rep_send_message(env, eid, REP_LOG_REQ, &rep->first_lsn, &dbt, REPCTL_INIT,
                              DB_REP_ANYWHERE);
@@ -2383,7 +2383,7 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     ZERO_LSN(lp->max_wait_lsn);
     lp->max_perm_lsn = *lsnp;
     lp->wait_ts = rep->request_gap;
-    __os_gettime(env, &lp->rcvd_ts, 1);
+    __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     ZERO_LSN(lp->verify_lsn);
 
     if (db_rep->rep_db == NULL && (ret = __rep_client_dbinit(env, 0, REP_DB)) != 0) {

@@ -114,7 +114,7 @@ int __log_open(ENV *env)
             lp->bulk_len = MEGABYTE;
             lp->bulk_off = 0;
             lp->wait_ts = env->rep_handle->request_gap;
-            __os_gettime(env, &lp->rcvd_ts, 1);
+            __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
         } else {
             lp->bulk_buf = INVALID_ROFF;
             lp->bulk_len = 0;
