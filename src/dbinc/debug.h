@@ -16,13 +16,6 @@ extern "C" {
 #endif
 
 /*
- * Turn on additional error checking in gcc 3.X.
- */
-#if !defined(__GNUC__) || __GNUC__ < 2 || (__GNUC__ == 2 && __GNUC_MINOR__ < 5)
-#define __attribute__(s)
-#endif
-
-/*
  * When running with #DIAGNOSTIC defined, we smash memory and do memory
  * guarding with a special byte value.
  */

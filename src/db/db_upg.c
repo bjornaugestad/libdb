@@ -85,9 +85,58 @@ static int (*const func_46_list[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *
     NULL,              /* P_IHEAP */
 };
 
-static int __db_page_pass(DB *, char *, uint32_t, int(*const[])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *);
 static int __db_set_lastpgno(DB *, char *, DB_FH *);
 
+/*
+ *	Walk the pages of the database, upgrading whatever needs it.
+ */
+static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
+    int (*const fl[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *fhp)
+{
+    ENV *env;
+    PAGE *page;
+    db_pgno_t i, pgno_last;
+    size_t n;
+    int dirty, ret;
+
+    env = dbp->env;
+
+    /* Determine the last page of the file. */
+    if ((ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last)) != 0)
+        return ret;
+
+    /* Allocate memory for a single page. */
+    if ((ret = __os_malloc(env, dbp->pgsize, &page)) != 0)
+        return ret;
+
+    /* Walk the file, calling the underlying conversion functions. */
+    for (i = 0; i < pgno_last; ++i) {
+        if (dbp->db_feedback != NULL)
+            dbp->db_feedback(dbp, DB_UPGRADE, (int)((i * 100) / pgno_last));
+        if ((ret = __os_seek(env, fhp, i, dbp->pgsize, 0)) != 0)
+            break;
+        if ((ret = __os_read(env, fhp, page, dbp->pgsize, &n)) != 0)
+            break;
+        dirty = 0;
+        /* Always decrypt the page. */
+        if ((ret = __db_decrypt_pg(env, dbp, page)) != 0)
+            break;
+        if (fl[TYPE(page)] != NULL &&
+            (ret = fl[TYPE(page)](dbp, real_name, flags, fhp, page, &dirty)) != 0)
+            break;
+        if (dirty) {
+            if ((ret = __db_encrypt_and_checksum_pg(env, dbp, page)) != 0)
+                break;
+            if ((ret = __os_seek(env, fhp, i, dbp->pgsize, 0)) != 0)
+                break;
+            if ((ret = __os_write(env, fhp, page, dbp->pgsize, &n)) != 0)
+                break;
+        }
+    }
+
+    __os_free(dbp->env, page);
+    return ret;
+}
 /*
  *	Upgrade an existing database.
  */
@@ -354,56 +403,6 @@ err:
     return ret;
 }
 
-/*
- *	Walk the pages of the database, upgrading whatever needs it.
- */
-static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
-    int (*const fl[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *fhp)
-{
-    ENV *env;
-    PAGE *page;
-    db_pgno_t i, pgno_last;
-    size_t n;
-    int dirty, ret;
-
-    env = dbp->env;
-
-    /* Determine the last page of the file. */
-    if ((ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last)) != 0)
-        return ret;
-
-    /* Allocate memory for a single page. */
-    if ((ret = __os_malloc(env, dbp->pgsize, &page)) != 0)
-        return ret;
-
-    /* Walk the file, calling the underlying conversion functions. */
-    for (i = 0; i < pgno_last; ++i) {
-        if (dbp->db_feedback != NULL)
-            dbp->db_feedback(dbp, DB_UPGRADE, (int)((i * 100) / pgno_last));
-        if ((ret = __os_seek(env, fhp, i, dbp->pgsize, 0)) != 0)
-            break;
-        if ((ret = __os_read(env, fhp, page, dbp->pgsize, &n)) != 0)
-            break;
-        dirty = 0;
-        /* Always decrypt the page. */
-        if ((ret = __db_decrypt_pg(env, dbp, page)) != 0)
-            break;
-        if (fl[TYPE(page)] != NULL &&
-            (ret = fl[TYPE(page)](dbp, real_name, flags, fhp, page, &dirty)) != 0)
-            break;
-        if (dirty) {
-            if ((ret = __db_encrypt_and_checksum_pg(env, dbp, page)) != 0)
-                break;
-            if ((ret = __os_seek(env, fhp, i, dbp->pgsize, 0)) != 0)
-                break;
-            if ((ret = __os_write(env, fhp, page, dbp->pgsize, &n)) != 0)
-                break;
-        }
-    }
-
-    __os_free(dbp->env, page);
-    return ret;
-}
 
 /*
  *	Return the current last page number of the file.
