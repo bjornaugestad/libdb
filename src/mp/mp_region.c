@@ -18,10 +18,7 @@ static void __memp_region_size(ENV *, roff_t *, uint32_t *);
 #define MPOOL_DEFAULT_PAGESIZE (4 * 1024)
 
 /*
- * __memp_open --
  *	Internal version of memp_open: only called from ENV->open.
- *
- * PUBLIC: int __memp_open (ENV *, int);
  */
 int __memp_open(ENV *env, int create_ok)
 {
@@ -195,11 +192,7 @@ err:
 }
 
 /*
- * __memp_init --
  *	Initialize a MPOOL structure in shared memory.
- *
- * PUBLIC: int	__memp_init
- * PUBLIC:     (ENV *, DB_MPOOL *, u_int, uint32_t, u_int);
  */
 int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_buckets, u_int max_nreg)
 {
@@ -339,9 +332,6 @@ mem_err:
     return ret;
 }
 
-/*
- * PUBLIC: uint32_t __memp_max_regions (ENV *);
- */
 uint32_t __memp_max_regions(ENV *env)
 {
     DB_ENV *dbenv;
@@ -365,7 +355,6 @@ uint32_t __memp_max_regions(ENV *env)
 }
 
 /*
- * __memp_region_size --
  *	Size the region and figure out how many hash buckets we'll have.
  */
 static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucketsp)
@@ -411,10 +400,7 @@ static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucke
 }
 
 /*
- * __memp_region_mutex_count --
  *	Return the number of mutexes the mpool region will need.
- *
- * PUBLIC: uint32_t __memp_region_mutex_count (ENV *);
  */
 uint32_t __memp_region_mutex_count(ENV *env)
 {
@@ -448,7 +434,6 @@ uint32_t __memp_region_mutex_count(ENV *env)
 }
 
 /*
- * __memp_init_config --
  *	Initialize shared configuration information.
  */
 static int __memp_init_config(ENV *env, MPOOL *mp)
@@ -472,10 +457,7 @@ static int __memp_init_config(ENV *env, MPOOL *mp)
 }
 
 /*
- * __memp_env_refresh --
  *	Clean up after the mpool system on a close or failed open.
- *
- * PUBLIC: int __memp_env_refresh (ENV *);
  */
 int __memp_env_refresh(ENV *env)
 {

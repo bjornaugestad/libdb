@@ -43,9 +43,6 @@
 #include "dbinc/db_am.h"
 
 /*
- * PUBLIC: int __txn_regop_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
- *
  * These records are only ever written for commits.  Normally, we redo any
  * committed transaction, however if we are doing recovery to a timestamp, then
  * we may treat transactions that committed after the timestamp as aborted.
@@ -119,9 +116,6 @@ err:
 }
 
 /*
- * PUBLIC: int __txn_prepare_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
- *
  * These records are only ever written for prepares.
  */
 int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
@@ -224,10 +218,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __txn_ckp_recover
- * PUBLIC: (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __txn_ckp_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_ckp_args *argp;
@@ -248,11 +238,7 @@ int __txn_ckp_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 }
 
 /*
- * __txn_child_recover
  *	Recover a commit record for a child transaction.
- *
- * PUBLIC: int __txn_child_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -352,7 +338,6 @@ out:
 }
 
 /*
- * __txn_restore_txn --
  *	Using only during XA recovery.  If we find any transactions that are
  * prepared, but not yet committed, then we need to restore the transaction's
  * state into the shared region, because the TM is going to issue an abort
@@ -360,8 +345,6 @@ out:
  *
  * lsnp is the LSN of the returned LSN
  * argp is the prepare record (in an appropriate structure)
- *
- * PUBLIC: int __txn_restore_txn (ENV *, DB_LSN *, __txn_prepare_args *);
  */
 int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
 {
@@ -417,11 +400,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
 }
 
 /*
- * __txn_recycle_recover --
  *	Recovery function for recycle.
- *
- * PUBLIC: int __txn_recycle_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused)), db_recops op, void *info)
 {
@@ -444,9 +423,6 @@ int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unuse
 }
 
 /*
- * PUBLIC: int __txn_regop_42_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
- *
  * These records are only ever written for commits.  Normally, we redo any
  * committed transaction, however if we are doing recovery to a timestamp, then
  * we may treat transactions that committed after the timestamp as aborted.
@@ -519,10 +495,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __txn_ckp_42_recover
- * PUBLIC: (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __txn_ckp_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __txn_ckp_42_args *argp;

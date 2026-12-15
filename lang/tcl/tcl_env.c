@@ -32,9 +32,6 @@ static int  env_GetTimeout (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 static int  env_GetVerbose (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
 
 /*
- * PUBLIC: int env_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
- *
- * env_Cmd --
  *	Implements the "env" command.
  */
 int
@@ -1227,11 +1224,6 @@ env_Cmd(clientData, interp, objc, objv)
     return result;
 }
 
-/*
- * PUBLIC: int tcl_EnvRemove (Tcl_Interp *, int, Tcl_Obj * CONST*);
- *
- * tcl_EnvRemove --
- */
 int
 tcl_EnvRemove(interp, objc, objv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -1511,10 +1503,6 @@ _EnvInfoDelete(interp, envip)
 }
 
 /*
- * PUBLIC: int tcl_EnvClose __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *, DBTCL_INFO *));
- *
- * tcl_EnvClose --
  *	Implements the DB_ENV->close command.
  */
 int
@@ -1576,10 +1564,6 @@ tcl_EnvClose(interp, objc, objv, dbenv, envip)
 
 #ifdef CONFIG_TEST
 /*
- * PUBLIC: int tcl_EnvIdReset __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_EnvIdReset --
  *	Implements the ENV->fileid_reset command.
  */
 int
@@ -1628,10 +1612,6 @@ tcl_EnvIdReset(interp, objc, objv, dbenv)
 }
 
 /*
- * PUBLIC: int tcl_EnvLsnReset __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_EnvLsnReset --
  *	Implements the ENV->lsn_reset command.
  */
 int
@@ -1680,12 +1660,6 @@ tcl_EnvLsnReset(interp, objc, objv, dbenv)
     return result;
 }
 
-/*
- * PUBLIC: int tcl_EnvVerbose __P((Tcl_Interp *, DB_ENV *, Tcl_Obj *,
- * PUBLIC:    Tcl_Obj *));
- *
- * tcl_EnvVerbose --
- */
 int
 tcl_EnvVerbose(interp, dbenv, which, onoff)
     Tcl_Interp *interp;		/* Interpreter */
@@ -1824,9 +1798,6 @@ tcl_EnvVerbose(interp, dbenv, which, onoff)
 
 #ifdef CONFIG_TEST
 /*
- * PUBLIC: int tcl_EnvAttr (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
- *
- * tcl_EnvAttr --
  *	Return a list of the env's attributes
  */
 int
@@ -1909,7 +1880,6 @@ err:
 }
 
 /*
- * env_EventInfo --
  *	Implements the ENV->event_info command.
  */
 static int
@@ -2083,10 +2053,6 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
 }
 
 /*
- * PUBLIC: int tcl_EnvSetFlags __P((Tcl_Interp *, DB_ENV *, Tcl_Obj *,
- * PUBLIC:    Tcl_Obj *));
- *
- * tcl_EnvSetFlags --
  *	Set flags in an env.
  */
 int
@@ -2215,7 +2181,6 @@ tcl_EnvSetFlags(interp, dbenv, which, onoff)
 }
 
 /*
- * tcl_EnvTest --
  *	The "$env test ..." command is a sort of catch-all for any sort of
  * desired test hook manipulation.  The "abort", "check" and "copy" subcommands
  * all set one or another certain location in the DB_ENV handle to a specific
@@ -2227,8 +2192,6 @@ tcl_EnvSetFlags(interp, dbenv, which, onoff)
  *	Although these functions may not all seem closely related, putting them
  * all under the name "test" has the aesthetic appeal of keeping the rest of the
  * API clean.
- *
- * PUBLIC: int tcl_EnvTest (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
  */
 int
 tcl_EnvTest(interp, objc, objv, dbenv)
@@ -2406,7 +2369,6 @@ done:
 #endif
 
 /*
- * env_DbRemove --
  *	Implements the ENV->dbremove command.
  */
 static int
@@ -2599,7 +2561,6 @@ error:
 }
 
 /*
- * env_DbRename --
  *	Implements the ENV->dbrename command.
  */
 static int
@@ -2815,7 +2776,6 @@ error:
 }
 
 /*
- * env_GetFlags --
  *	Implements the ENV->get_flags command.
  */
 static int
@@ -2884,7 +2844,6 @@ env_GetFlags(interp, objc, objv, dbenv)
 }
 
 /*
- * env_GetOpenFlag --
  *	Implements the ENV->get_open_flags command.
  */
 static int
@@ -2951,10 +2910,6 @@ env_GetOpenFlag(interp, objc, objv, dbenv)
 }
 
 /*
- * PUBLIC: int tcl_EnvGetEncryptFlags __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:      DB_ENV *));
- *
- * tcl_EnvGetEncryptFlags --
  *	Implements the ENV->get_encrypt_flags command.
  */
 int
@@ -3004,7 +2959,6 @@ tcl_EnvGetEncryptFlags(interp, objc, objv, dbenv)
 }
 
 /*
- * env_GetLockDetect --
  *	Implements the ENV->get_lk_detect command.
  */
 static int
@@ -3054,7 +3008,6 @@ env_GetLockDetect(interp, objc, objv, dbenv)
 }
 
 /*
- * env_GetTimeout --
  *	Implements the ENV->get_timeout command.
  */
 static int
@@ -3105,7 +3058,6 @@ err:	if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
 }
 
 /*
- * env_GetVerbose --
  *	Implements the ENV->get_open_flags command.
  */
 static int
@@ -3195,9 +3147,6 @@ void tcl_EnvSetErrfile(
 }
 
 /*
- * PUBLIC: void tcl_EnvSetMsgfile(Tcl_Interp *, DB_ENV *, DBTCL_INFO *, * char *);
- *
- * tcl_EnvSetMsgfile --
  *	Implements the ENV->set_msgfile command.
  */
 void tcl_EnvSetMsgfile(
@@ -3224,9 +3173,6 @@ void tcl_EnvSetMsgfile(
 }
 
 /*
- * PUBLIC: int tcl_EnvSetErrpfx(Tcl_Interp *, DB_ENV *, DBTCL_INFO *, char *);
- *
- * tcl_EnvSetErrpfx --
  *	Implements the ENV->set_errpfx command.
  */
 int tcl_EnvSetErrpfx(Tcl_Interp *interp, DB_ENV *dbenv, DBTCL_INFO *ip,
@@ -3258,11 +3204,6 @@ int tcl_EnvSetErrpfx(Tcl_Interp *interp, DB_ENV *dbenv, DBTCL_INFO *ip,
     return result;
 }
 
-/*
- * tcl_EnvStatPrint --
- *
- * PUBLIC: int tcl_EnvStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
- */
 int tcl_EnvStatPrint(
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */

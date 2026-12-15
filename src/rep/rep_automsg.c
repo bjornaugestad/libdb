@@ -8,10 +8,6 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-/*
- * PUBLIC: int __rep_bulk_marshal __P((ENV *, __rep_bulk_args *,
- * PUBLIC:	 uint8_t *, size_t, size_t *));
- */
 int __rep_bulk_marshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
@@ -33,10 +29,6 @@ int __rep_bulk_marshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max,
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_bulk_unmarshal __P((ENV *, __rep_bulk_args *,
- * PUBLIC:	 uint8_t *, size_t, uint8_t **));
- */
 int __rep_bulk_unmarshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max, uint8_t **nextp)
 {
     size_t needed;
@@ -66,10 +58,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_control_marshal __P((ENV *, __rep_control_args *,
- * PUBLIC:	 uint8_t *, size_t, size_t *));
- */
 int __rep_control_marshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
@@ -92,10 +80,6 @@ int __rep_control_marshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_control_unmarshal __P((ENV *,
- * PUBLIC:	 __rep_control_args *, uint8_t *, size_t, uint8_t **));
- */
 int __rep_control_unmarshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
@@ -120,10 +104,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_egen_marshal __P((ENV *, __rep_egen_args *,
- * PUBLIC:	 uint8_t *, size_t, size_t *));
- */
 int __rep_egen_marshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
@@ -138,10 +118,6 @@ int __rep_egen_marshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t max,
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_egen_unmarshal __P((ENV *, __rep_egen_args *,
- * PUBLIC:	 uint8_t *, size_t, uint8_t **));
- */
 int __rep_egen_unmarshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t max, uint8_t **nextp)
 {
     if (max < __REP_EGEN_SIZE)
@@ -157,10 +133,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_fileinfo_marshal __P((ENV *, uint32_t,
- * PUBLIC:	 __rep_fileinfo_args *, uint8_t *, size_t, size_t *));
- */
 int __rep_fileinfo_marshal(ENV *env, uint32_t version, __rep_fileinfo_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
@@ -242,10 +214,6 @@ int __rep_fileinfo_marshal(ENV *env, uint32_t version, __rep_fileinfo_args *argp
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_fileinfo_unmarshal __P((ENV *, uint32_t,
- * PUBLIC:	 __rep_fileinfo_args **, uint8_t *, size_t, uint8_t **));
- */
 int __rep_fileinfo_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_args **argpp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
@@ -348,10 +316,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_fileinfo_v6_marshal __P((ENV *, uint32_t,
- * PUBLIC:	 __rep_fileinfo_v6_args *, uint8_t *, size_t, size_t *));
- */
 int __rep_fileinfo_v6_marshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
@@ -423,10 +387,6 @@ int __rep_fileinfo_v6_marshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_fileinfo_v6_unmarshal __P((ENV *, uint32_t,
- * PUBLIC:	 __rep_fileinfo_v6_args **, uint8_t *, size_t, uint8_t **));
- */
 int __rep_fileinfo_v6_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args **argpp,
     uint8_t *bp, size_t max, uint8_t **nextp)
 {
@@ -516,10 +476,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_grant_info_marshal __P((ENV *,
- * PUBLIC:	 __rep_grant_info_args *, uint8_t *, size_t, size_t *));
- */
 int __rep_grant_info_marshal(ENV *env, __rep_grant_info_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
@@ -536,10 +492,6 @@ int __rep_grant_info_marshal(ENV *env, __rep_grant_info_args *argp, uint8_t *bp,
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_grant_info_unmarshal __P((ENV *,
- * PUBLIC:	 __rep_grant_info_args *, uint8_t *, size_t, uint8_t **));
- */
 int __rep_grant_info_unmarshal(ENV *env, __rep_grant_info_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
@@ -557,10 +509,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_logreq_marshal __P((ENV *, __rep_logreq_args *,
- * PUBLIC:	 uint8_t *, size_t, size_t *));
- */
 int __rep_logreq_marshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
@@ -576,10 +524,6 @@ int __rep_logreq_marshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_t 
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_logreq_unmarshal __P((ENV *, __rep_logreq_args *,
- * PUBLIC:	 uint8_t *, size_t, uint8_t **));
- */
 int __rep_logreq_unmarshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
@@ -597,10 +541,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_newfile_marshal __P((ENV *, __rep_newfile_args *,
- * PUBLIC:	 uint8_t *, size_t, size_t *));
- */
 int __rep_newfile_marshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
     uint8_t *start;
@@ -615,10 +555,6 @@ int __rep_newfile_marshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, size_
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_newfile_unmarshal __P((ENV *,
- * PUBLIC:	 __rep_newfile_args *, uint8_t *, size_t, uint8_t **));
- */
 int __rep_newfile_unmarshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
@@ -635,10 +571,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_update_marshal __P((ENV *, uint32_t,
- * PUBLIC:	 __rep_update_args *, uint8_t *, size_t, size_t *));
- */
 int __rep_update_marshal(ENV *env, uint32_t version, __rep_update_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
@@ -676,10 +608,6 @@ int __rep_update_marshal(ENV *env, uint32_t version, __rep_update_args *argp, ui
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_update_unmarshal __P((ENV *, uint32_t,
- * PUBLIC:	 __rep_update_args **, uint8_t *, size_t, uint8_t **));
- */
 int __rep_update_unmarshal(ENV *env, uint32_t version, __rep_update_args **argpp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
@@ -725,10 +653,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_vote_info_marshal __P((ENV *,
- * PUBLIC:	 __rep_vote_info_args *, uint8_t *, size_t, size_t *));
- */
 int __rep_vote_info_marshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
@@ -750,10 +674,6 @@ int __rep_vote_info_marshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, s
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_vote_info_unmarshal __P((ENV *,
- * PUBLIC:	 __rep_vote_info_args *, uint8_t *, size_t, uint8_t **));
- */
 int __rep_vote_info_unmarshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
@@ -776,10 +696,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: int __rep_vote_info_v5_marshal __P((ENV *,
- * PUBLIC:	 __rep_vote_info_v5_args *, uint8_t *, size_t, size_t *));
- */
 int __rep_vote_info_v5_marshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
@@ -799,10 +715,6 @@ int __rep_vote_info_v5_marshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t 
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_vote_info_v5_unmarshal __P((ENV *,
- * PUBLIC:	 __rep_vote_info_v5_args *, uint8_t *, size_t, uint8_t **));
- */
 int __rep_vote_info_v5_unmarshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
@@ -823,20 +735,12 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: void __rep_lsn_hist_key_marshal __P((ENV *,
- * PUBLIC:	 __rep_lsn_hist_key_args *, uint8_t *));
- */
 void __rep_lsn_hist_key_marshal(ENV *env, __rep_lsn_hist_key_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->version);
     DB_HTONL_COPYOUT(env, bp, argp->gen);
 }
 
-/*
- * PUBLIC: int __rep_lsn_hist_key_unmarshal __P((ENV *,
- * PUBLIC:	 __rep_lsn_hist_key_args *, uint8_t *, size_t, uint8_t **));
- */
 int __rep_lsn_hist_key_unmarshal(ENV *env, __rep_lsn_hist_key_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
@@ -854,10 +758,6 @@ too_few:
     return EINVAL;
 }
 
-/*
- * PUBLIC: void __rep_lsn_hist_data_marshal __P((ENV *,
- * PUBLIC:	 __rep_lsn_hist_data_args *, uint8_t *));
- */
 void __rep_lsn_hist_data_marshal(ENV *env, __rep_lsn_hist_data_args *argp, uint8_t *bp)
 {
     DB_HTONL_COPYOUT(env, bp, argp->envid);
@@ -867,10 +767,6 @@ void __rep_lsn_hist_data_marshal(ENV *env, __rep_lsn_hist_data_args *argp, uint8
     DB_HTONL_COPYOUT(env, bp, argp->hist_nsec);
 }
 
-/*
- * PUBLIC: int __rep_lsn_hist_data_unmarshal __P((ENV *,
- * PUBLIC:	 __rep_lsn_hist_data_args *, uint8_t *, size_t, uint8_t **));
- */
 int __rep_lsn_hist_data_unmarshal(ENV *env, __rep_lsn_hist_data_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {

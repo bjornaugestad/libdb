@@ -161,7 +161,6 @@ static void disarm_watchdog(void)
 }
 
 /*
- * arm_watchdog_txnwait --
  *	The txn_wait watchdog, factored out so the verdict text lives next to
  *	the other watchdog machinery.  30s is well past the 2s lock timeout the
  *	mode configures, so it fires only if the timeout was not enforced.
@@ -215,7 +214,6 @@ static const uint32_t ENVFLAGS =
     DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN | DB_INIT_LOCK;
 
 /*
- * env_open --
  *	Open an environment, optionally with ENV_FLAG set through set_flags
  *	BEFORE the open (which is required for DB_NOLOCKING and DB_CDB_ALLDB).
  */
@@ -264,7 +262,6 @@ static int db_open_t(DB_ENV *dbenv, DB **dbpp, const char *fname, DBTYPE type, u
 /* ---------------------------------------------------------- DB_SEQUENCE */
 
 /*
- * seq_open --
  *	A sequence on KEY in DBP, with SFLAGS set through set_flags and the
  *	given initial value / optional range.
  */
@@ -301,7 +298,6 @@ static int seq_open(DB *dbp, DB_SEQUENCE **seqp, const char *keystr, uint32_t sf
 }
 
 /*
- * m_seq_dir --
  *	DB_SEQ_INC / DB_SEQ_DEC: the VALUES must go the stated direction.
  */
 static int m_seq_dir(const char *name, const char *arm)
@@ -359,7 +355,6 @@ out:
 }
 
 /*
- * m_seq_wrap --
  *	DB_SEQ_WRAP and DB_SEQ_WRAPPED, against a control with no DB_SEQ_WRAP.
  *
  *	The control arm is the whole point: a sequence that simply never reached
@@ -449,7 +444,6 @@ out:
 }
 
 /*
- * m_seq_range --
  *	DB_SEQ_RANGE_SET is set internally by DB_SEQUENCE->set_range; the
  *	observable is that the declared bounds are ENFORCED.  Asserted against
  *	a sequence with NO set_range call, which must produce far more values
@@ -524,7 +518,6 @@ out:
 /* -------------------------------------------------------------- DB_TXN_* */
 
 /*
- * m_txn_family --
  *	DB_TXN_FAMILY.  A family transaction's children share locks, so a child
  *	can read a row another child wrote uncommitted.  The observable
  *	consequence is the LOCK OUTCOME, compared against two independent
@@ -651,7 +644,6 @@ struct detect_arg {
 };
 
 /*
- * detect_thread --
  *	Sweep expired lock waiters once every 100 ms, which is what the
  *	db_deadlock utility does in production.  Nothing else triggers the
  *	sweep in this mode: the detector runs on a CONFLICTING lock request,
@@ -772,7 +764,6 @@ out:
 /* ----------------------------------------------------------- DB_CURSOR_* */
 
 /*
- * m_cursor_bulk --
  *	DB_CURSOR_BULK: every record stored through a bulk cursor must be
  *	readable afterwards, and the flag must be REFUSED on a non-btree
  *	(db_am.c only sets DBC_BULK for DB_BTREE).  The round-trip is the
@@ -873,7 +864,6 @@ out:
 /* ------------------------------------------------------------- DB_INORDER */
 
 /*
- * m_inorder --
  *	DB_INORDER on a queue.  Records 0..N are appended; a middle one is
  *	deleted; then DB_CONSUME drains the queue.  With DB_INORDER the consumed
  *	record numbers must be strictly increasing (the queue head does not go
@@ -1012,7 +1002,6 @@ out:
 /* ------------------------------------------------------- DB_FREELIST_ONLY */
 
 /*
- * m_freelist_only --
  *	DB_FREELIST_ONLY (with DB_FREE_SPACE, which it requires): compaction
  *	must return free pages to the filesystem.  Asserted on the FILE SIZE and
  *	on DB_COMPACT.compact_pages_truncated, and on every surviving record
@@ -1129,7 +1118,6 @@ out:
 /* ------------------------------------------------------------ DB_NOLOCKING */
 
 /*
- * m_nolocking --
  *	DB_NOLOCKING: lock requests must stop being made.  Asserted on
  *	DB_LOCK_STAT.st_nrequests across two arms running the SAME workload,
  *	plus the requirement that the workload still completes and reads back
@@ -1257,7 +1245,6 @@ static int ovw_probe_seen;
 static char ovw_target[512];
 
 /*
- * ovw_unlink --
  *	The db_env_set_func_unlink hook.  When the path being removed is the one
  *	being watched, read its leading bytes BEFORE unlinking, then unlink.
  */
@@ -1414,7 +1401,6 @@ static int m_overwrite(const char *name, const char *arm)
 /* -------------------------------------------------- DB_HOTBACKUP_IN_PROGRESS */
 
 /*
- * m_hotbackup --
  *	DB_HOTBACKUP_IN_PROGRESS.  Two observables:
  *
  *	1. it reads back through get_flags while set, and NOT after the
@@ -1692,7 +1678,6 @@ out:
 }
 
 /*
- * m_stat_summary --
  *	DB_STAT_SUMMARY on rep_stat_print.  rep_stat.c:266 takes a completely
  *	different branch under this flag, so the output must DIFFER from the
  *	plain arm.  A single-process environment with no replication configured
@@ -1749,7 +1734,6 @@ static int m_stat_summary(const char *name)
 /* ------------------------------------------------------- DB->verify flags */
 
 /*
- * m_verify_flags --
  *	DB_SALVAGE, DB_PRINTABLE, DB_AGGRESSIVE, DB_ORDERCHKONLY.
  *
  *	Graded on the SALVAGE OUTPUT, not on the return code:
@@ -2016,7 +2000,6 @@ static int noflush_child(int noflush, int priv)
 }
 
 /*
- * run_noflush_arm --
  *	Run noflush_child in a FORKED process so a fatal signal is reported
  *	rather than killing the driver.  Returns the child's exit code, or
  *	-(signal) when it died on one.

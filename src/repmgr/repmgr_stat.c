@@ -17,10 +17,7 @@ static int __repmgr_print_stats(ENV *, uint32_t);
 static int __repmgr_stat(ENV *, DB_REPMGR_STAT **, uint32_t);
 
 /*
- * __repmgr_stat_pp --
  *	DB_ENV->repmgr_stat pre/post processing.
- *
- * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
  */
 int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
 {
@@ -38,7 +35,6 @@ int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
 }
 
 /*
- * __repmgr_stat --
  *	ENV->repmgr_stat.
  */
 static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
@@ -71,10 +67,7 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
 }
 
 /*
- * __repmgr_stat_print_pp --
  *	DB_ENV->repmgr_stat_print pre/post processing.
- *
- * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, uint32_t);
  */
 int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -92,9 +85,6 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
     return (__repmgr_stat_print(env, flags));
 }
 
-/*
- * PUBLIC: int __repmgr_stat_print (ENV *, uint32_t);
- */
 int __repmgr_stat_print(ENV *env, uint32_t flags)
 {
     uint32_t orig_flags;
@@ -169,7 +159,6 @@ static int __repmgr_print_sites(ENV *env)
 }
 
 /*
- * __repmgr_print_all --
  *	Display debugging replication manager statistics.
  */
 static int __repmgr_print_all(ENV *env __attribute__((unused)), uint32_t flags __attribute__((unused)))
@@ -197,9 +186,6 @@ uint32_t flags;
 }
 #endif
 
-/*
- * PUBLIC: int __repmgr_site_list (DB_ENV *, u_int *, DB_REPMGR_SITE **);
- */
 int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
 {
     DB_REP *db_rep;

@@ -48,11 +48,6 @@
         return __h;                                                                              \
     }
 
-/*
- * __lock_ohash --
- *
- * PUBLIC: uint32_t __lock_ohash (const DBT *);
- */
 uint32_t __lock_ohash(const DBT *dbt)
 {
     if (dbt->size == sizeof(DB_LOCK_ILOCK))
@@ -61,11 +56,6 @@ uint32_t __lock_ohash(const DBT *dbt)
     return (__ham_func5(NULL, dbt->data, dbt->size));
 }
 
-/*
- * __lock_lhash --
- *
- * PUBLIC: uint32_t __lock_lhash (DB_LOCKOBJ *);
- */
 uint32_t __lock_lhash(DB_LOCKOBJ *lock_obj)
 {
     void *obj_data;
@@ -79,10 +69,7 @@ uint32_t __lock_lhash(DB_LOCKOBJ *lock_obj)
 }
 
 /*
- * __lock_nomem --
  *	Report a lack of some resource.
- *
- * PUBLIC: int __lock_nomem (ENV *, const char *);
  */
 int __lock_nomem(ENV *env, const char *res)
 {

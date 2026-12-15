@@ -150,7 +150,6 @@ static void lm_env_open(void)
 }
 
 /*
- * lm_obj --
  *	Build a lock object.  Real page locks are DB_LOCK_ILOCKs, and
  *	__lock_fix_list treats an object of exactly sizeof(DB_LOCK_ILOCK) as a
  *	page lock to be coalesced by fileid.  Using genuine ILOCKs is what

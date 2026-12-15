@@ -20,12 +20,9 @@
     snprintf((B), (L), QUEUE_EXTENT, (Q)->dir, PATH_SEPARATOR[0], (Q)->name, (I))
 
 /*
- * __qam_fprobe -- calculate and open extent
+ * calculate and open extent
  *
  * Calculate which extent the page is in, open and create if necessary.
- *
- * PUBLIC: int __qam_fprobe __P((DBC *, db_pgno_t,
- * PUBLIC:     void *, qam_probe_mode, DB_CACHE_PRIORITY, uint32_t));
  */
 int __qam_fprobe(DBC *dbc, db_pgno_t pgno, void *addrp, qam_probe_mode mode,
     DB_CACHE_PRIORITY priority, uint32_t flags)
@@ -347,7 +344,6 @@ err:
 }
 
 /*
- * __qam_extent_maxpage --
  *	Find the highest page number that any extent file present on disk can
  *	hold.
  *
@@ -365,8 +361,6 @@ err:
  *
  * *maxpagep is set to PGNO_INVALID when no extent file exists at all, which is
  * a legitimate state (a newly created or fully consumed queue).
- *
- * PUBLIC: int __qam_extent_maxpage (DB *, db_pgno_t *);
  */
 int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
 {
@@ -435,12 +429,10 @@ err:
 }
 
 /*
- * __qam_fclose -- close an extent.
+ * close an extent.
  *
  * Calculate which extent the page is in and close it.
  * We assume the mpf entry is present.
- *
- * PUBLIC: int __qam_fclose (DB *, db_pgno_t);
  */
 int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
 {
@@ -479,13 +471,11 @@ done:
 }
 
 /*
- * __qam_fremove -- remove an extent.
+ * remove an extent.
  *
  * Calculate which extent the page is in and remove it.  There is no way
  * to remove an extent without probing it first and seeing that is is empty
  * so we assume the mpf entry is present.
- *
- * PUBLIC: int __qam_fremove (DB *, db_pgno_t);
  */
 int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
 {
@@ -552,10 +542,7 @@ err:
 }
 
 /*
- * __qam_sync --
  *	Flush the database cache.
- *
- * PUBLIC: int __qam_sync (DB *);
  */
 int __qam_sync(DB *dbp)
 {
@@ -572,12 +559,9 @@ int __qam_sync(DB *dbp)
 }
 
 /*
- * __qam_gen_filelist -- generate a list of extent files.
+ * generate a list of extent files.
  *	Another thread may close the handle so this should only
  *	be used single threaded or with care.
- *
- * PUBLIC: int __qam_gen_filelist __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, QUEUE_FILELIST **));
  */
 int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
 {
@@ -675,9 +659,7 @@ err:
 }
 
 /*
- * __qam_extent_names -- generate a list of extent files names.
- *
- * PUBLIC: int __qam_extent_names (ENV *, char *, char ***);
+ * generate a list of extent files names.
  */
 int __qam_extent_names(ENV *env, char *name, char ***namelistp)
 {
@@ -737,7 +719,6 @@ done:
 }
 
 /*
- * __qam_exid --
  *	Generate a fileid for an extent based on the fileid of the main
  * file.  Since we do not log schema creates/deletes explicitly, the log
  * never captures the fileid of an extent file.  In order that masters and
@@ -747,8 +728,6 @@ done:
  * An extent file id retains the low order 12 bytes of the file id and
  * overwrites the dev/inode fields, placing a 0 in the inode field, and
  * the extent number in the dev field.
- *
- * PUBLIC: void __qam_exid (DB *, uint8_t *, uint32_t);
  */
 void __qam_exid(DB *dbp, uint8_t *fidp, uint32_t exnum)
 {
@@ -768,14 +747,11 @@ void __qam_exid(DB *dbp, uint8_t *fidp, uint32_t exnum)
 }
 
 /*
- * __qam_nameop --
  *	Remove or rename  extent files associated with a particular file.
  * This is to remove or rename (both in mpool and the file system) any
  * extent files associated with the given dbp.
  * This is either called from the QUEUE remove or rename methods or
  * when undoing a transaction that created the database.
- *
- * PUBLIC: int __qam_nameop (DB *, DB_TXN *, const char *, qam_name_op);
  */
 int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
 {
@@ -927,9 +903,7 @@ err:
 }
 
 /*
- * __qam_lsn_reset -- reset the lsns for extents.
- *
- * PUBLIC: int __qam_lsn_reset (DB *, DB_THREAD_INFO *);
+ * reset the lsns for extents.
  */
 int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
 {
@@ -958,8 +932,6 @@ int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
 /*
  * __qam_backup_extents--
  *	Routine to safely copy the active queue extents of a database.
- * PUBLIC: int __qam_backup_extents __P((DB *,
- * PUBLIC:       DB_THREAD_INFO *, const char *, uint32_t));
  */
 int __qam_backup_extents(DB *dbp, DB_THREAD_INFO *ip, const char *target, uint32_t flags)
 {

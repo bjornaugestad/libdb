@@ -43,7 +43,6 @@ static int fi_env_checked = 0; /* DB_FI_FAIL_AT consulted yet? */
 static int fi_verbose = 0;     /* DB_FI_VERBOSE: trace fired failures */
 
 /*
- * fi_check_env --
  *	Lazily honor DB_FI_FAIL_AT / DB_FI_VERBOSE on the first allocation,
  *	so setting the env var before running any libdb code arms the
  *	sweep without an API call.  An explicit __db_fi_arm() overrides it.

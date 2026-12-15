@@ -14,7 +14,6 @@
 #include "dbinc/db_upgrade.h"
 
 /*
- * __ham_30_hashmeta --
  *	Upgrade the database from version 4/5 to version 6.
  */
 int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
@@ -95,11 +94,8 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
 }
 
 /*
- * __ham_30_sizefix --
  *	Make sure that all hash pages belonging to the current
  *	hash doubling are within the bounds of the file.
- *
- * PUBLIC: int __ham_30_sizefix (DB *, DB_FH *, char *, uint8_t *);
  */
 int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 {
@@ -186,11 +182,7 @@ int __ham_31_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribu
 }
 
 /*
- * __ham_31_hash --
  *	Upgrade the database hash leaf pages.
- *
- * PUBLIC: int __ham_31_hash
- * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
 {
@@ -219,11 +211,7 @@ int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * 
 }
 
 /*
- * __ham_46_hashmeta --
  *	Upgrade the database from version 8 to version 9.
- *
- * PUBLIC: int __ham_46_hashmeta
- * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int __ham_46_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
     uint32_t flags __attribute__((unused)), DB_FH * fhp __attribute__((unused)), PAGE * h,
@@ -241,13 +229,9 @@ int __ham_46_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribu
 }
 
 /*
- * __ham_46_hash --
  *	Upgrade the database hash leaf pages.
  *	From version 8 databases to version 9.
  *	Involves sorting leaf pages, no format change.
- *
- * PUBLIC: int __ham_46_hash
- * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int __ham_46_hash(DB *dbp, char *real_name __attribute__((unused)),
     uint32_t flags __attribute__((unused)), DB_FH * fhp __attribute__((unused)), PAGE * h,

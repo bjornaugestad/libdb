@@ -12,11 +12,8 @@
 #include "dbinc/heap.h"
 
 /*
- * __heap_pgin --
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
- *
- * PUBLIC: int __heap_pgin (DB *, db_pgno_t, void *, DBT *);
  */
 int __heap_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 {
@@ -52,8 +49,6 @@ int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 
 /*
  *	Swap the bytes on the heap metadata page.
- *
- * PUBLIC: int __heap_mswap (PAGE *);
  */
 int __heap_mswap(PAGE * pg)
 {

@@ -56,11 +56,7 @@
 static void __bam_init_meta(DB *, BTMETA *, db_pgno_t, DB_LSN *);
 
 /*
- * __bam_open --
  *	Open a btree.
- *
- * PUBLIC: int __bam_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
 int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
@@ -98,11 +94,6 @@ int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attr
     return (__bam_read_root(dbp, ip, txn, base_pgno, flags));
 }
 
-/*
- * __bam_metachk --
- *
- * PUBLIC: int __bam_metachk (DB *, const char *, BTMETA *);
- */
 int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
 {
     ENV *env;
@@ -271,11 +262,7 @@ wrong_type:
 }
 
 /*
- * __bam_read_root --
  *	Read the root page and check a tree.
- *
- * PUBLIC: int __bam_read_root __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, db_pgno_t, uint32_t));
  */
 int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags __attribute__((unused)))
 {
@@ -365,8 +352,6 @@ err: /* Put the metadata page back. */
 }
 
 /*
- * __bam_init_meta --
- *
  * Initialize a btree meta-data page.  The following fields may need
  * to be updated later: last_pgno, root.
  */
@@ -433,7 +418,6 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 }
 
 /*
- * __bam_new_file --
  * Create the necessary pages to begin a new database file.
  *
  * This code appears more complex than it is because of the two cases (named
@@ -441,9 +425,6 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
  * there are three parts: 1) a "get page" chunk (which either uses malloc'd
  * memory or calls __memp_fget), 2) the initialization, and 3) the "put page"
  * chunk which either does a fop write or an __memp_fput.
- *
- * PUBLIC: int __bam_new_file __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
 int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
@@ -547,10 +528,7 @@ err:
 }
 
 /*
- * __bam_new_subdb --
  *	Create a metadata page and a root page for a new btree.
- *
- * PUBLIC: int __bam_new_subdb (DB *, DB *, DB_THREAD_INFO *, DB_TXN *);
  */
 int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {

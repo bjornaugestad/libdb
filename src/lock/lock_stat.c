@@ -23,10 +23,7 @@ static void __lock_print_header(ENV *);
 static int __lock_stat(ENV *, DB_LOCK_STAT **, uint32_t);
 
 /*
- * __lock_stat_pp --
  *	ENV->lock_stat pre/post processing.
- *
- * PUBLIC: int __lock_stat_pp (DB_ENV *, DB_LOCK_STAT **, uint32_t);
  */
 int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
 {
@@ -48,7 +45,6 @@ int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
 }
 
 /*
- * __lock_stat --
  *	ENV->lock_stat.
  */
 static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
@@ -194,10 +190,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
 }
 
 /*
- * __lock_stat_print_pp --
  *	ENV->lock_stat_print pre/post processing.
- *
- * PUBLIC: int __lock_stat_print_pp (DB_ENV *, uint32_t);
  */
 int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -223,10 +216,7 @@ int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __lock_stat_print --
  *	ENV->lock_stat_print method.
- *
- * PUBLIC: int  __lock_stat_print (ENV *, uint32_t);
  */
 int __lock_stat_print(ENV *env, uint32_t flags)
 {
@@ -250,7 +240,6 @@ int __lock_stat_print(ENV *env, uint32_t flags)
 }
 
 /*
- * __lock_print_stats --
  *	Display default lock region statistics.
  */
 static int __lock_print_stats(ENV *env, uint32_t flags)
@@ -403,7 +392,6 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
 }
 
 /*
- * __lock_print_all --
  *	Display debugging lock region statistics.
  */
 static int __lock_print_all(ENV *env, uint32_t flags)
@@ -593,9 +581,6 @@ static int __lock_dump_object(
     return 0;
 }
 
-/*
- * __lock_print_header --
- */
 static void __lock_print_header(ENV *env)
 {
     __db_msg(env, "%-8s %-10s%-4s %-7s %s", "Locker", "Mode", "Count", "Status",
@@ -603,11 +588,7 @@ static void __lock_print_header(ENV *env)
 }
 
 /*
- * __lock_printlock --
  *	Print one lock.  Resolves the file name itself, taking mtx_filelist.
- *
- * PUBLIC: void __lock_printlock
- * PUBLIC:     (DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int);
  */
 void __lock_printlock(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int ispgno)
 {
@@ -615,7 +596,6 @@ void __lock_printlock(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int 
 }
 
 /*
- * __lock_printlock_fl --
  *	__lock_printlock, but the caller may already hold mtx_filelist.
  *
  *	L1: resolving a page lock's file name takes mtx_filelist (rank 20,
@@ -629,9 +609,6 @@ void __lock_printlock(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int 
  *	lock.  So the dump was inverted, not the ranking.  The dump now takes
  *	mtx_filelist once, before the object walk, and passes fl_locked=1 so it
  *	is not taken again underneath.
- *
- * PUBLIC: void __lock_printlock_fl
- * PUBLIC:     (DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int, int);
  */
 void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int ispgno,
     int fl_locked)

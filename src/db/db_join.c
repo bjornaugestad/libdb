@@ -52,7 +52,6 @@ static int __db_join_put(DBC *, DBT *, DBT *, uint32_t);
  */
 
 /*
- * __db_join --
  *	This is the interface to the duplicate-assisted join functionality.
  * In the same way that cursors mark a position in a database, a cursor
  * can mark a position in a join.  While most cursors are created by the
@@ -64,8 +63,6 @@ static int __db_join_put(DBC *, DBT *, DBT *, uint32_t);
  * cursors in the curslist is used as the key into the primary and that
  * key and data are returned.  When no more items are left in the join
  * set, the  c_next operation off the join cursor will return DB_NOTFOUND.
- *
- * PUBLIC: int __db_join (DB *, DBC **, DBC **, uint32_t);
  */
 int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 {
@@ -235,7 +232,6 @@ err:
 }
 
 /*
- * __db_join_close_pp --
  *	DBC->close pre/post processing for join cursors.
  */
 static int __db_join_close_pp(DBC *dbc)
@@ -280,7 +276,6 @@ static int __db_join_del(DBC *dbc __attribute__((unused)),
 }
 
 /*
- * __db_join_get_pp --
  *	DBjoin->get pre/post processing.
  */
 static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
@@ -669,10 +664,7 @@ samekey: /*
 }
 
 /*
- * __db_join_close --
  *	DBC->close for join cursors.
- *
- * PUBLIC: int __db_join_close (DBC *);
  */
 int __db_join_close(DBC *dbc)
 {
@@ -728,7 +720,6 @@ int __db_join_close(DBC *dbc)
 }
 
 /*
- * __db_join_getnext --
  *	This function replaces the DBC_CONTINUE and DBC_KEYSET
  *	functionality inside the various cursor get routines.
  *
@@ -795,7 +786,6 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
 }
 
 /*
- * __db_join_cmp --
  *	Comparison function for sorting DBCs in cardinality order.
  */
 static int __db_join_cmp(const void *a, const void *b)
@@ -813,7 +803,6 @@ static int __db_join_cmp(const void *a, const void *b)
 }
 
 /*
- * __db_join_primget --
  *	Perform a DB->get in the primary, being careful not to use a new
  * locker ID if we're doing CDB locking.
  */
@@ -861,10 +850,7 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
 }
 
 /*
- * __db_secondary_corrupt --
  *	Report primary/secondary inconsistencies.
- *
- * PUBLIC: int __db_secondary_corrupt (DB *);
  */
 int __db_secondary_corrupt(DB *dbp)
 {

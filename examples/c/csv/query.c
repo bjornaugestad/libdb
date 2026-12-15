@@ -44,7 +44,6 @@ static CMDTAB cmdtab[] = {
 };
 
 /*
- * query_interactive --
  *	Allow the user to interactively query the database.
  */
 int
@@ -79,7 +78,6 @@ query_interactive()
 }
 
 /*
- * query --
  *	Process a query.
  */
 int
@@ -108,7 +106,6 @@ query(char *cmd, int *donep)
 }
 
 /*
- * query_by_field --
  *	Query the primary database by field.
  */
 static int
@@ -197,7 +194,6 @@ query_by_field(char *input)
 }
 
 /*
- * query_fieldlist --
  *	Display list of field names.
  */
 static int
@@ -213,7 +209,6 @@ query_fieldlist(char *input)
 }
 
 /*
- * query_help --
  *	Query command list.
  */
 static int
@@ -230,7 +225,6 @@ query_help(char *input)
 }
 
 /*
- * query_usage --
  *	Query usage message.
  */
 static int

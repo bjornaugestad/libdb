@@ -85,12 +85,8 @@ static void __lv_on_bdbop_err(int ret __attribute__((unused)))
 }
 
 /*
- * __create_log_vrfy_info --
  *	Initialize and return a log verification handle to be used throughout
  *	a verification process.
- *
- * PUBLIC: int __create_log_vrfy_info __P((const DB_LOG_VERIFY_CONFIG *,
- * PUBLIC:     DB_LOG_VRFY_INFO **, DB_THREAD_INFO *));
  */
 int __create_log_vrfy_info(const DB_LOG_VERIFY_CONFIG *cfg, DB_LOG_VRFY_INFO **lvinfopp,
     DB_THREAD_INFO *ip)
@@ -183,10 +179,7 @@ err:
 }
 
 /*
- * __destroy_log_vrfy_info --
  *	Destroy and free a log verification handle.
- *
- * PUBLIC: int __destroy_log_vrfy_info (DB_LOG_VRFY_INFO *);
  */
 int __destroy_log_vrfy_info(DB_LOG_VRFY_INFO *lvinfop)
 {
@@ -389,10 +382,6 @@ static int __lv_lsn_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
  * and VRFY_FILEREG_INFO may realloc the structure.
  */
 
-/*
- * PUBLIC: int __put_txn_vrfy_info __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     const VRFY_TXN_INFO *));
- */
 int __put_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TXN_INFO *txninfop)
 {
     int ret;
@@ -464,12 +453,8 @@ static size_t __lv_dbt_arrsz(const DBT *arr, uint32_t arrlen)
 }
 
 /*
- *  __get_txn_vrfy_info --
  *	Get a VRFY_TXN_INFO object from db by txnid. Callers should free the
  *	object by calling __free_txninfo.
- *
- * PUBLIC: int __get_txn_vrfy_info __P((const DB_LOG_VRFY_INFO *, uint32_t,
- * PUBLIC:     VRFY_TXN_INFO **));
  */
 int __get_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, VRFY_TXN_INFO **txninfopp)
 {
@@ -558,11 +543,7 @@ err:
 }
 
 /*
- * __add_recycle_lsn_range --
  *	Add recycle info for each txn within the recycled txnid range.
- *
- * PUBLIC: int __add_recycle_lsn_range __P((DB_LOG_VRFY_INFO *,
- * PUBLIC:     const DB_LSN *, uint32_t, uint32_t));
  */
 int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_t min, uint32_t max)
 {
@@ -619,13 +600,9 @@ err:
 }
 
 /*
- *  __iterate_txninfo --
  *	Iterate throught the transaction info database as fast as possible,
  *	and process each key/data pair using a callback handler. Break the
  *	iteration if the handler returns non-zero values.
- *
- * PUBLIC: int __iterate_txninfo __P((DB_LOG_VRFY_INFO *, uint32_t,
- * PUBLIC:     uint32_t, TXNINFO_HANDLER, void *));
  */
 int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNINFO_HANDLER handler,
     void *param)
@@ -781,9 +758,6 @@ static int __lv_add_recycle_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txn
 err:
     return ret;
 }
-/*
- * PUBLIC: int __rem_last_recycle_lsn (VRFY_TXN_INFO *);
- */
 int __rem_last_recycle_lsn(VRFY_TXN_INFO *txninfop)
 {
     int ret;
@@ -804,11 +778,8 @@ err:
 }
 
 /*
- * __add_file_updated --
  *	Add a file's dbregid and uid to the updating txn if it's not yet
  *	recorded.
- *
- * PUBLIC: int __add_file_updated (VRFY_TXN_INFO *, const DBT *, int32_t);
  */
 int __add_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid, int32_t dbregid)
 {
@@ -848,9 +819,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __del_file_updated (VRFY_TXN_INFO *, const DBT *);
- */
 int __del_file_updated(VRFY_TXN_INFO *txninfop, const DBT *fileid)
 {
     uint32_t found, i;
@@ -899,9 +867,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __clear_fileups (VRFY_TXN_INFO *);
- */
 int __clear_fileups(VRFY_TXN_INFO *txninfop)
 {
     uint32_t i;
@@ -919,9 +884,7 @@ int __clear_fileups(VRFY_TXN_INFO *txninfop)
 }
 
 /*
- *  __free_txninfo_stack  --
  *	The object is on stack, only free its internal memory, not itself.
- * PUBLIC: int __free_txninfo_stack (VRFY_TXN_INFO *);
  */
 int __free_txninfo_stack(VRFY_TXN_INFO *p)
 {
@@ -944,9 +907,6 @@ int __free_txninfo_stack(VRFY_TXN_INFO *p)
 
     return 0;
 }
-/*
- * PUBLIC: int __free_txninfo (VRFY_TXN_INFO *);
- */
 int __free_txninfo(VRFY_TXN_INFO *p)
 {
     (void)__free_txninfo_stack(p);
@@ -986,10 +946,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __put_filereg_info __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:    const VRFY_FILEREG_INFO *));
- */
 int __put_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_FILEREG_INFO *freginfo)
 {
 
@@ -1024,9 +980,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __del_filelife (const DB_LOG_VRFY_INFO *, int32_t);
- */
 int __del_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid)
 {
     int ret;
@@ -1043,9 +996,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __put_filelife (const DB_LOG_VRFY_INFO *, VRFY_FILELIFE *);
- */
 int __put_filelife(const DB_LOG_VRFY_INFO *lvinfo, VRFY_FILELIFE *pflife)
 {
     int ret;
@@ -1065,10 +1015,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __get_filelife __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     int32_t, VRFY_FILELIFE **));
- */
 int __get_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, VRFY_FILELIFE **flifepp)
 {
     int ret;
@@ -1093,10 +1039,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __get_filereg_by_dbregid __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     int32_t, VRFY_FILEREG_INFO **));
- */
 int __get_filereg_by_dbregid(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid,
     VRFY_FILEREG_INFO **freginfopp)
 {
@@ -1133,10 +1075,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __add_dbregid __P((DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *,
- * PUBLIC:     int32_t, uint32_t, DB_LSN, DBTYPE, db_pgno_t, int *));
- */
 int __add_dbregid(DB_LOG_VRFY_INFO *lvh, VRFY_FILEREG_INFO *freg, int32_t dbregid, uint32_t opcode,
     DB_LSN lsn, DBTYPE dbtype, db_pgno_t meta_pgno, int *addp)
 {
@@ -1196,10 +1134,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __get_filereg_info __P((const DB_LOG_VRFY_INFO *, const DBT *,
- * PUBLIC:     VRFY_FILEREG_INFO **));
- */
 int __get_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const DBT *fuid,
     VRFY_FILEREG_INFO **freginfopp)
 {
@@ -1263,9 +1197,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __free_filereg_info (VRFY_FILEREG_INFO *);
- */
 int __free_filereg_info(VRFY_FILEREG_INFO *p)
 {
     if (p == NULL)
@@ -1281,10 +1212,6 @@ int __free_filereg_info(VRFY_FILEREG_INFO *p)
     return 0;
 }
 
-/*
- * PUBLIC: int __get_ckp_info __P((const DB_LOG_VRFY_INFO *, DB_LSN,
- * PUBLIC:     VRFY_CKP_INFO **));
- */
 int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_CKP_INFO **ckpinfopp)
 {
     int ret;
@@ -1309,10 +1236,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __get_last_ckp_info __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     VRFY_CKP_INFO **));
- */
 int __get_last_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, VRFY_CKP_INFO **ckpinfopp)
 {
     int ret, tret;
@@ -1341,10 +1264,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __put_ckp_info __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     const VRFY_CKP_INFO *));
- */
 int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
 {
     int ret;
@@ -1362,10 +1281,6 @@ int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
     return 0;
 }
 
-/*
- * PUBLIC: int __get_timestamp_info __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     DB_LSN, VRFY_TIMESTAMP_INFO **));
- */
 int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_TIMESTAMP_INFO **tsinfopp)
 {
     int ret;
@@ -1392,10 +1307,7 @@ err:
 }
 
 /*
- * __get_latest_timestamp_info --
  *	Get latest timestamp info before lsn.
- * PUBLIC: int __get_latest_timestamp_info __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     DB_LSN, VRFY_TIMESTAMP_INFO **));
  */
 int __get_latest_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn,
     VRFY_TIMESTAMP_INFO **tsinfopp)
@@ -1431,10 +1343,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __put_timestamp_info __P((const DB_LOG_VRFY_INFO *,
- * PUBLIC:     const VRFY_TIMESTAMP_INFO *));
- */
 int __put_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TIMESTAMP_INFO *tsinfo)
 {
     int ret;
@@ -1465,11 +1373,8 @@ static int __lv_txnrgns_lsn_cmp(DB *db, const DBT *d1, const DBT *d2)
 }
 
 /*
- * __find_lsnrg_by_timerg --
  *	Find the lsn closed interval [beginlsn, endlsn] so that the
  *	corresponding timestamp interval fully contains interval [begin, end].
- * PUBLIC: int __find_lsnrg_by_timerg __P((DB_LOG_VRFY_INFO *,
- * PUBLIC:     time_t, time_t, DB_LSN *, DB_LSN *));
  */
 int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, DB_LSN *startlsn,
     DB_LSN *endlsn)
@@ -1538,10 +1443,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __add_txnrange __P((DB_LOG_VRFY_INFO *, uint32_t,
- * PUBLIC:     DB_LSN, int32_t, int));
- */
 int __add_txnrange(
     DB_LOG_VRFY_INFO *lvinfo,
     uint32_t txnid,
@@ -1593,11 +1494,8 @@ err:
 }
 
 /*
- * __get_aborttxn --
  *	If lsn is the last log of an aborted txn T, T's txnid is
  *	returned via the log verify handle.
- *
- * PUBLIC: int __get_aborttxn (DB_LOG_VRFY_INFO *, DB_LSN);
  */
 int __get_aborttxn(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn)
 {
@@ -1634,11 +1532,7 @@ err:
 }
 
 /*
- * __txn_started --
  *	Whether txnid is started before lsn and ended after lsn.
- *
- * PUBLIC: int __txn_started __P((DB_LOG_VRFY_INFO *,
- * PUBLIC:     DB_LSN, uint32_t, int *));
  */
 int __txn_started(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, uint32_t txnid, int *res)
 {
@@ -1672,9 +1566,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __set_logvrfy_dbfuid (DB_LOG_VRFY_INFO *);
- */
 int __set_logvrfy_dbfuid(DB_LOG_VRFY_INFO *lvinfo)
 {
     int ret;
@@ -1701,11 +1592,8 @@ int __set_logvrfy_dbfuid(DB_LOG_VRFY_INFO *lvinfo)
 }
 
 /*
- * __add_page_to_txn --
  *	Try adding a page to a txn, result brings back if really added(0/1)
  *	or if there is an access violation(-1).
- * PUBLIC: int __add_page_to_txn __P((DB_LOG_VRFY_INFO *,
- * PUBLIC:     int32_t, db_pgno_t, uint32_t, uint32_t *, int *));
  */
 int __add_page_to_txn(DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, db_pgno_t pgno, uint32_t txnid,
     uint32_t *otxn, int *result)
@@ -1782,9 +1670,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __del_txn_pages (DB_LOG_VRFY_INFO *, uint32_t);
- */
 int __del_txn_pages(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid)
 {
     int ret;
@@ -1802,11 +1687,7 @@ err:
 }
 
 /*
- * __is_ancestor_txn --
  *	Tells via res if ptxnid is txnid's parent txn at the moment of lsn.
- *
- * PUBLIC: int __is_ancestor_txn __P((DB_LOG_VRFY_INFO *,
- * PUBLIC:     uint32_t, uint32_t, DB_LSN, int *));
  */
 int __is_ancestor_txn(DB_LOG_VRFY_INFO *lvinfo, uint32_t ptxnid, uint32_t txnid, DB_LSN lsn,
     int *res)
@@ -1858,10 +1739,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __return_txn_pages __P((DB_LOG_VRFY_INFO *,
- * PUBLIC:     uint32_t, uint32_t));
- */
 int __return_txn_pages(DB_LOG_VRFY_INFO *lvh, uint32_t ctxn, uint32_t ptxn)
 {
     int ret, tret;

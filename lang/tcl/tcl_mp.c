@@ -27,11 +27,8 @@ static int      tcl_PgIsset (Tcl_Interp *, int, Tcl_Obj * CONST*, void *, DBTCL_
 #endif
 
 /*
- * _MpInfoDelete --
  *	Removes "sub" mp page info structures that are children
  *	of this mp.
- *
- * PUBLIC: void _MpInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
 void _MpInfoDelete(Tcl_Interp *interp, DBTCL_INFO *mpip)
 {
@@ -51,11 +48,6 @@ void _MpInfoDelete(Tcl_Interp *interp, DBTCL_INFO *mpip)
 }
 
 #ifdef CONFIG_TEST
-/*
- * tcl_MpSync --
- *
- * PUBLIC: int tcl_MpSync (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
- */
 int
 tcl_MpSync(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -88,12 +80,6 @@ tcl_MpSync(interp, objc, objv, dbenv)
     return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "memp sync"));
 }
 
-/*
- * tcl_MpTrickle --
- *
- * PUBLIC: int tcl_MpTrickle __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_MpTrickle(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -130,12 +116,6 @@ tcl_MpTrickle(interp, objc, objv, dbenv)
 
 }
 
-/*
- * tcl_Mp --
- *
- * PUBLIC: int tcl_Mp __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *, DBTCL_INFO *));
- */
 int
 tcl_Mp(interp, objc, objv, dbenv, envip)
     Tcl_Interp *interp;		/* Interpreter */
@@ -293,11 +273,6 @@ error:
     return result;
 }
 
-/*
- * tcl_MpStat --
- *
- * PUBLIC: int tcl_MpStat (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
- */
 int
 tcl_MpStat(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -437,12 +412,6 @@ error:
     return result;
 }
 
-/*
- * tcl_MpStatPrint --
- *
- * PUBLIC: int tcl_MpStatPrint __P((Tcl_Interp *, int,
- * PUBLIC:     Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_MpStatPrint(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -502,7 +471,6 @@ error:
 }
 
 /*
- * mp_Cmd --
  *	Implements the "mp" widget.
  */
 static int
@@ -655,9 +623,6 @@ mp_Cmd(clientData, interp, objc, objv)
     return result;
 }
 
-/*
- * tcl_MpGet --
- */
 static int
 tcl_MpGet(interp, objc, objv, mp, mpip)
     Tcl_Interp *interp;		/* Interpreter */
@@ -791,7 +756,6 @@ error:
 }
 
 /*
- * pg_Cmd --
  *	Implements the "pg" widget.
  */
 static int

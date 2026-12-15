@@ -13,12 +13,7 @@
 #include "dbinc/mp.h"
 
 /*
- * memp_register_pp --
  *	ENV->memp_register pre/post processing.
- *
- * PUBLIC: int __memp_register_pp __P((DB_ENV *, int,
- * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
- * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
  */
 int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *),
     int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))
@@ -45,12 +40,7 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
 }
 
 /*
- * memp_register --
  *	ENV->memp_register.
- *
- * PUBLIC: int __memp_register __P((ENV *, int,
- * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
- * PUBLIC:     int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
  */
 int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *),
     int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))

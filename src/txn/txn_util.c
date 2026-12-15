@@ -48,12 +48,8 @@ struct __txn_event {
 static void __clear_fe_watermark(DB_TXN *, DB *);
 
 /*
- * __txn_closeevent --
- *
  * Creates a close event that can be added to the [so-called] commit list, so
  * that we can redo a failed DB handle close once we've aborted the transaction.
- *
- * PUBLIC: int __txn_closeevent (ENV *, DB_TXN *, DB *);
  */
 int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
 {
@@ -73,12 +69,7 @@ int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
 }
 
 /*
- * __txn_remevent --
- *
  * Creates a remove event that can be added to the commit list.
- *
- * PUBLIC: int __txn_remevent __P((ENV *,
- * PUBLIC:       DB_TXN *, const char *, uint8_t *, int));
  */
 int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int inmem)
 {
@@ -113,11 +104,8 @@ err:
 }
 
 /*
- * __txn_remrem --
  *	Remove a remove event because the remove has been superceeded,
  * by a create of the same name, for example.
- *
- * PUBLIC: void __txn_remrem (ENV *, DB_TXN *, const char *);
  */
 void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
 {
@@ -138,13 +126,8 @@ void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
 }
 
 /*
- * __txn_lockevent --
- *
  * Add a lockevent to the commit-queue.  The lock event indicates a locker
  * trade.
- *
- * PUBLIC: int __txn_lockevent __P((ENV *,
- * PUBLIC:     DB_TXN *, DB *, DB_LOCK *, DB_LOCKER *));
  */
 int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *locker)
 {
@@ -173,11 +156,8 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *lo
 }
 
 /*
- * __txn_remlock --
  *	Remove a lock event because the locker is going away.  We can remove
  * by lock (using offset) or by locker_id (or by both).
- *
- * PUBLIC: void __txn_remlock (ENV *, DB_TXN *, DB_LOCK *, DB_LOCKER *);
  */
 void __txn_remlock(ENV *env, DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
 {
@@ -196,11 +176,8 @@ void __txn_remlock(ENV *env, DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
 }
 
 /*
- * __txn_doevents --
  * Process the list of events associated with a transaction.  On commit,
  * apply the events; on abort, just toss the entries.
- *
- * PUBLIC: int __txn_doevents (ENV *, DB_TXN *, int, int);
  */
 
 /*
@@ -358,7 +335,6 @@ dofree:
 }
 
 /*
- * __txn_fname_recorded --
  *	RFC 0015 M5: has this transaction already recorded this FNAME?  A
  *	lock-free read of the per-transaction td->log_dbs array, used by the
  *	cursor-create path (__db_cursor_int) to skip taking dbp->mutex and
@@ -373,8 +349,6 @@ dofree:
  *	__txn_record_fname, which re-checks under the lock and does the shared
  *	fname->txn_ref increment -- so a stale false is merely the status quo,
  *	never a missed increment.
- *
- * PUBLIC: int __txn_fname_recorded (ENV *, DB_TXN *, FNAME *);
  */
 int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
 {
@@ -396,9 +370,6 @@ int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
     return 0;
 }
 
-/*
- * PUBLIC: int __txn_record_fname (ENV *, DB_TXN *, FNAME *);
- */
 int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
 {
     DB_LOG *dblp;
@@ -446,11 +417,8 @@ int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
 }
 
 /*
- * __txn_dref_fnam --
  *	Either pass the fname to our parent txn or decrement the refcount
  * and close the fileid if it goes to zero.
- *
- * PUBLIC: int __txn_dref_fname (ENV *, DB_TXN *);
  */
 int __txn_dref_fname(ENV *env, DB_TXN *txn)
 {
@@ -528,10 +496,7 @@ static void __clear_fe_watermark(DB_TXN *txn, DB *db)
 }
 
 /*
- * __txn_reset_fe_watermarks
  * Reset the file extension state of MPOOLFILEs involved in this transaction.
- *
- * PUBLIC: void __txn_reset_fe_watermarks (DB_TXN *);
  */
 void __txn_reset_fe_watermarks(DB_TXN *txn)
 {
@@ -546,10 +511,7 @@ void __txn_reset_fe_watermarks(DB_TXN *txn)
 }
 
 /*
- * __txn_remove_fe_watermark
  * Remove a watermark from the transaction's list
- *
- * PUBLIC: void __txn_remove_fe_watermark (DB_TXN *,DB *);
  */
 void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
 {
@@ -568,14 +530,10 @@ void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
 }
 
 /*
- * __txn_add_fe_watermark
- *
  * Add an entry to the transaction's list of
  * file_extension_watermarks, if warranted.  Also, set the watermark
  * page number in the MPOOLFILE.  The metadata lock associated with
  * the mfp must be held when this function is called.
- *
- * PUBLIC: void __txn_add_fe_watermark (DB_TXN *, DB *, db_pgno_t);
  */
 void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
 {
@@ -601,11 +559,8 @@ void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
 }
 
 /*
- * __txn_flush_fe_files
  * For every extended file in which a log record write was skipped,
  * flush the data pages.  This is called during commit.
- *
- * PUBLIC: int __txn_flush_fe_files (DB_TXN *);
  */
 int __txn_flush_fe_files(DB_TXN *txn)
 {
@@ -633,16 +588,11 @@ int __txn_flush_fe_files(DB_TXN *txn)
 }
 
 /*
- * __txn_pg_above_fe_watermark --
- *
  * Test whether there is a file extension watermark for the given
  * database, and, if so, whether the given page number is above the
  * watermark.  If this test returns true, then logging of the page's
  * update can be suppressed when the file extension/bulk loading
  * optimization is in force.
- *
- * PUBLIC: int __txn_pg_above_fe_watermark
- * PUBLIC:	(DB_TXN*, MPOOLFILE*, db_pgno_t);
  */
 int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
 {

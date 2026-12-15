@@ -166,7 +166,6 @@ static long walk_all(DB *dbp)
 }
 
 /*
- * corrupt_meta_wrapped --
  *	Rewrite the queue meta page to claim a wrapped, near-UINT32_MAX range:
  *	first_recno high, cur_recno low.  QMETA offsets: first_recno at 72,
  *	cur_recno at 76 (see QMETA in dbinc/db_page.h).

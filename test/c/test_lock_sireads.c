@@ -71,7 +71,6 @@ static int retryable(int ret)
 }
 
 /*
- * send_message --
  *	Stub replication transport.  Broadcasts are accepted and dropped; there
  *	is no client, so a targeted send would be a bug in this test.
  */
@@ -133,7 +132,6 @@ static int fill_database(DB *db)
 }
 
 /*
- * run_transaction --
  *	One snapshot transaction: a write (WRITE lock) plus, unless this is the
  *	control run, a read of a key on another page (SIREAD marker).  The
  *	commit is where __lock_vec builds the commit lock list, with both locks

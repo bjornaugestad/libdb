@@ -22,12 +22,6 @@ static int __env_backup_alloc(DB_ENV *dbenv)
     return (__os_calloc(env, 1, sizeof(*env->backup_handle), &env->backup_handle));
 }
 
-/*
- * __env_get_backup_config --
- *
- * PUBLIC: int __env_get_backup_config __P((DB_ENV *,
- * PUBLIC:      DB_BACKUP_CONFIG, uint32_t*));
- */
 int __env_get_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t *valuep)
 {
     DB_BACKUP *backup;
@@ -56,12 +50,6 @@ int __env_get_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t *va
     return 0;
 }
 
-/*
- * __env_set_backup_config --
- *
- * PUBLIC: int __env_set_backup_config __P((DB_ENV *,
- * PUBLIC:      DB_BACKUP_CONFIG, uint32_t));
- */
 int __env_set_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t value)
 {
     DB_BACKUP *backup;
@@ -95,15 +83,6 @@ int __env_set_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t val
     return 0;
 }
 
-/*
- * __env_get_backup_callbacks --
- *
- * PUBLIC: int __env_get_backup_callbacks __P((DB_ENV *,
- * PUBLIC:     int (**)(DB_ENV *, const char *, const char *, void **),
- * PUBLIC:     int (**)(DB_ENV *,
- * PUBLIC:	    uint32_t, uint32_t, uint32_t, uint8_t *, void *),
- * PUBLIC:     int (**)(DB_ENV *, const char *, void *)));
- */
 int __env_get_backup_callbacks(DB_ENV *dbenv,
     int (**openp)(DB_ENV *, const char *, const char *, void **),
     int (**writep)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),
@@ -121,15 +100,6 @@ int __env_get_backup_callbacks(DB_ENV *dbenv,
     return 0;
 }
 
-/*
- * __env_set_backup_callbacks --
- *
- * PUBLIC: int __env_set_backup_callbacks __P((DB_ENV *,
- * PUBLIC: int (*)(DB_ENV *, const char *, const char *, void **),
- * PUBLIC: int (*)(DB_ENV *,
- * PUBLIC:     uint32_t, uint32_t, uint32_t, uint8_t *, void *),
- * PUBLIC: int (*)(DB_ENV *, const char *, void *)));
- */
 int __env_set_backup_callbacks(DB_ENV *dbenv,
     int (*open_func)(DB_ENV *, const char *, const char *, void **),
     int (*write_func)(DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *),

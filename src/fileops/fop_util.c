@@ -84,15 +84,9 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char
     }
 
 /*
- * __fop_lock_handle --
- *
  * Get the handle lock for a database.  If the envlock is specified, do this
  * as a lock_vec call that releases the environment lock before acquiring the
  * handle lock.
- *
- * PUBLIC: int __fop_lock_handle __P((ENV *,
- * PUBLIC:     DB *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, uint32_t));
- *
  */
 int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, DB_LOCK *elockp,
     uint32_t flags)
@@ -146,8 +140,6 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
 }
 
 /*
- * __fop_file_setup --
- *
  * Perform all the needed checking and locking to open up or create a
  * file.
  *
@@ -187,9 +179,6 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
  * it's reasonable that you are trying to create a database into a 0-length
  * file and we allow it, while under normal conditions, we do not create
  * databases if the files already exist and are not Berkeley DB files.
- *
- * PUBLIC: int __fop_file_setup __P((DB *, DB_THREAD_INFO *ip,
- * PUBLIC:     DB_TXN *, const char *, int, uint32_t, uint32_t *));
  */
 int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, int mode,
     uint32_t flags, uint32_t *retidp)
@@ -701,7 +690,6 @@ done: /*
 }
 
 /*
- * __fop_set_pgsize --
  *	Set the page size based on file information.
  */
 static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
@@ -743,8 +731,6 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
 }
 
 /*
- * __fop_subdb_setup --
- *
  * Subdb setup is significantly simpler than file setup.  In terms of
  * locking, for the duration of the operation/transaction, the locks on
  * the meta-data page will suffice to protect us from simultaneous operations
@@ -753,9 +739,6 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
  * while we've got it open.  We use an object that looks like the meta-data
  * page lock with a different type (DB_HANDLE_LOCK) for the long-term handle.
  * locks.
- *
- * PUBLIC: int __fop_subdb_setup __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     const char *, const char *, int, uint32_t));
  */
 int __fop_subdb_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *mname, const char *name,
     int mode, uint32_t flags)
@@ -916,11 +899,7 @@ err:
 }
 
 /*
- * __fop_remove_setup --
  *	Open handle appropriately and lock for removal of a database file.
- *
- * PUBLIC: int __fop_remove_setup __P((DB *,
- * PUBLIC:      DB_TXN *, const char *, uint32_t));
  */
 int __fop_remove_setup( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags)
 {

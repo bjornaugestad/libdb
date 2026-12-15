@@ -13,7 +13,6 @@
 #include "dbinc/hash.h"
 
 /*
- * __ham_reclaim --
  *	Reclaim the pages from a subdatabase and return them to the
  * parent free list.  For now, we link each freed page on the list
  * separately.  If people really store hash databases in subdatabases
@@ -21,9 +20,6 @@
  * because hash needs chunks of contiguous storage.  We may eventually
  * need to go to a model where we maintain the free list with chunks of
  * contiguous pages as well.
- *
- * PUBLIC: int __ham_reclaim __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *txn, uint32_t));
  */
 int __ham_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
@@ -62,11 +58,8 @@ err:
 }
 
 /*
- * __ham_truncate --
  *	Reclaim the pages from a subdatabase and return them to the
  * parent free list.
- *
- * PUBLIC: int __ham_truncate (DBC *, uint32_t *);
  */
 int __ham_truncate(DBC *dbc, uint32_t *countp)
 {

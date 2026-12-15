@@ -608,11 +608,6 @@ static const u32 rcon[] = {
  *
  * @return	the number of rounds for the given cipher key size.
  */
-/*
- * __db_rijndaelKeySetupEnc --
- *
- * PUBLIC: int __db_rijndaelKeySetupEnc (u32 *, const u8 *, int);
- */
 int __db_rijndaelKeySetupEnc(
     u32 *rk, /* rk[4*(Nr + 1)] */
     const u8 *cipherKey,
@@ -692,11 +687,6 @@ int __db_rijndaelKeySetupEnc(
  *
  * @return	the number of rounds for the given cipher key size.
  */
-/*
- * __db_rijndaelKeySetupDec --
- *
- * PUBLIC: int __db_rijndaelKeySetupDec (u32 *, const u8 *, int);
- */
 int __db_rijndaelKeySetupDec(
     u32 *rk, /* rk[4*(Nr + 1)] */
     const u8 *cipherKey,
@@ -737,11 +727,6 @@ int __db_rijndaelKeySetupDec(
     return Nr;
 }
 
-/*
- * __db_rijndaelEncrypt --
- *
- * PUBLIC: void __db_rijndaelEncrypt (u32 *, int, const u8 *, u8 *);
- */
 void __db_rijndaelEncrypt(
     u32 *rk, /* rk[4*(Nr + 1)] */
     int Nr,
@@ -896,11 +881,6 @@ void __db_rijndaelEncrypt(
     PUTU32(ct + 12, s3);
 }
 
-/*
- * __db_rijndaelDecrypt --
- *
- * PUBLIC: void __db_rijndaelDecrypt (u32 *, int, const u8 *, u8 *);
- */
 void __db_rijndaelDecrypt(
     u32 *rk, /* rk[4*(Nr + 1)] */
     int Nr,
@@ -1057,11 +1037,6 @@ void __db_rijndaelDecrypt(
 
 #ifdef INTERMEDIATE_VALUE_KAT
 
-/*
- * __db_rijndaelEncryptRound --
- *
- * PUBLIC: void __db_rijndaelEncryptRound (const u32 *, int, u8 *, int);
- */
 void __db_rijndaelEncryptRound(rk, Nr, pt, ct) const u32 *rk; /* rk[4*(Nr + 1)] */
 int Nr;
 u8 *block;
@@ -1126,11 +1101,6 @@ int rounds;
     PUTU32(block + 12, s3);
 }
 
-/*
- * __db_rijndaelDecryptRound --
- *
- * PUBLIC: void __db_rijndaelDecryptRound (const u32 *, int, u8 *, int);
- */
 void __db_rijndaelDecryptRound(rk, Nr, pt, ct) const u32 *rk; /* rk[4*(Nr + 1)] */
 int Nr;
 u8 *block;

@@ -43,11 +43,6 @@ static int	tcl_DbGetjoin (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
 static int	tcl_DbCount (Tcl_Interp *, int, Tcl_Obj * CONST*, DB *);
 static int	tcl_second_call (DB *, const DBT *, const DBT *, DBT *);
 static int	tcl_foreign_call (DB *, const DBT *, DBT *, const DBT *, int *);
-/*
- * _DbInfoDelete --
- *
- * PUBLIC: void _DbInfoDelete (Tcl_Interp *, DBTCL_INFO *);
- */
 void
 _DbInfoDelete(interp, dbip)
     Tcl_Interp *interp;
@@ -75,10 +70,6 @@ _DbInfoDelete(interp, dbip)
 }
 
 /*
- *
- * PUBLIC: int db_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
- *
- * db_Cmd --
  *	Implements the "db" widget.
  */
 int
@@ -2962,7 +2953,6 @@ out:
 }
 
 /*
- * tcl_DbAssociate --
  *	Call DB->associate().
  */
 static int
@@ -3091,7 +3081,6 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 }
 
 /*
- * tcl_DbAssociateForeign --
  *	Call DB->associate_foreign().
  */
 static int
@@ -3210,7 +3199,6 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 }
 
 /*
- * tcl_second_call --
  *	Callback function for secondary indices.  Get the callback
  *	out of ip->i_second_call and call it.
  */
@@ -3317,7 +3305,6 @@ tcl_second_call(dbp, pkey, data, skey)
 }
 
 /*
- * tcl_foreign_call --
  *	Foreign callback function for secondary indices.  Get the callback
  *	out of ip->i_foreign_call and call it.
  */
@@ -3649,9 +3636,6 @@ out:
     return result;
 }
 
-/*
- * tcl_DbGetFlags --
- */
 static int
 tcl_DbGetFlags(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
@@ -3707,9 +3691,6 @@ tcl_DbGetFlags(interp, objc, objv, dbp)
     return result;
 }
 
-/*
- * tcl_DbGetOpenFlags --
- */
 static int
 tcl_DbGetOpenFlags(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
@@ -3764,9 +3745,6 @@ tcl_DbGetOpenFlags(interp, objc, objv, dbp)
     return result;
 }
 
-/*
- * tcl_DbCount --
- */
 static int
 tcl_DbCount(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
@@ -3883,9 +3861,6 @@ out:	if (ktmp != NULL && freekey)
 }
 
 #ifdef CONFIG_TEST
-/*
- * tcl_DbKeyRange --
- */
 static int
 tcl_DbKeyRange(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
@@ -4003,9 +3978,6 @@ out:	if (ktmp != NULL && freekey)
 }
 #endif
 
-/*
- * tcl_DbTruncate --
- */
 static int
 tcl_DbTruncate(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
@@ -4080,9 +4052,6 @@ out:
 }
 
 #ifdef CONFIG_TEST
-/*
- * tcl_DbCompact --
- */
 static int
 tcl_DbCompact(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */

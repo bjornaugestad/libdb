@@ -17,7 +17,6 @@
 #endif
 
 /*
- * __memp_put_counter_eager --
  *	Should every __memp_fput bump c_mp->put_counter (the pre-RFC-0015-S3
  *	behaviour), rather than only the put that actually releases a buffer
  *	to the allocator?
@@ -43,11 +42,7 @@ static int __memp_put_counter_eager(void)
 }
 
 /*
- * __memp_fput_pp --
  *	DB_MPOOLFILE->put pre/post processing.
- *
- * PUBLIC: int __memp_fput_pp
- * PUBLIC:     (DB_MPOOLFILE *, void *, DB_CACHE_PRIORITY, uint32_t);
  */
 int __memp_fput_pp(DB_MPOOLFILE *dbmfp, void *pgaddr, DB_CACHE_PRIORITY priority, uint32_t flags)
 {
@@ -73,11 +68,7 @@ int __memp_fput_pp(DB_MPOOLFILE *dbmfp, void *pgaddr, DB_CACHE_PRIORITY priority
 }
 
 /*
- * __memp_fput --
  *	DB_MPOOLFILE->put.
- *
- * PUBLIC: int __memp_fput __P((DB_MPOOLFILE *,
- * PUBLIC:      DB_THREAD_INFO *, void *, DB_CACHE_PRIORITY));
  */
 int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_PRIORITY priority)
 {
@@ -291,10 +282,7 @@ unpin:
 }
 
 /*
- * __memp_unpin_buffers --
  *	Unpin buffers pinned by a thread.
- *
- * PUBLIC: int __memp_unpin_buffers (ENV *, DB_THREAD_INFO *);
  */
 int __memp_unpin_buffers(ENV *env, DB_THREAD_INFO *ip)
 {
@@ -326,7 +314,6 @@ int __memp_unpin_buffers(ENV *env, DB_THREAD_INFO *ip)
 }
 
 /*
- * __memp_wire --
  *	Mark a resident buffer as non-evictable ("wired").  Used for B-tree
  *	internal/root pages so the Stage 1 optimistic descent can read them
  *	without the frame being reclaimed under it.  The set is a plain
@@ -340,8 +327,6 @@ int __memp_unpin_buffers(ENV *env, DB_THREAD_INFO *ip)
  *	reached).  Callers that cache the frame address for later lock-free
  *	reads MUST only do so when *wiredp is 1; a non-wired frame is evictable
  *	and its address may dangle.
- *
- * PUBLIC: int __memp_wire (DB_MPOOLFILE *, void *, int *);
  */
 int __memp_wire(DB_MPOOLFILE *dbmfp, void *pgaddr, int *wiredp)
 {
@@ -392,11 +377,8 @@ int __memp_wire(DB_MPOOLFILE *dbmfp, void *pgaddr, int *wiredp)
 }
 
 /*
- * __memp_unwire --
  *	Clear the wired mark on a buffer (e.g. when its page is freed) so the
  *	frame becomes evictable again.  Safe on mmap'd pages (no-op).
- *
- * PUBLIC: int __memp_unwire (DB_MPOOLFILE *, void *);
  */
 int __memp_unwire(DB_MPOOLFILE *dbmfp, void *pgaddr)
 {

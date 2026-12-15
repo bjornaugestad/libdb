@@ -46,13 +46,9 @@
  */
 
 /*
- * __fop_create --
  * Create a (transactionally protected) file system object.  This is used
  * to create DB files now, potentially blobs, queue extents and anything
  * else you wish to store in a file system object.
- *
- * PUBLIC: int __fop_create __P((ENV *, DB_TXN *,
- * PUBLIC:     DB_FH **, const char *, const char **, APPNAME, int, uint32_t));
  */
 int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const char **dirp,
     APPNAME appname, int mode, uint32_t flags)
@@ -103,11 +99,7 @@ err:
 }
 
 /*
- * __fop_remove --
  *	Remove a file system object.
- *
- * PUBLIC: int __fop_remove __P((ENV *, DB_TXN *,
- * PUBLIC:     uint8_t *, const char *, const char **, APPNAME, uint32_t));
  */
 int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const char **dirp,
     APPNAME appname, uint32_t flags)
@@ -149,8 +141,6 @@ err:
 }
 
 /*
- * __fop_write
- *
  * Write "size" bytes from "buf" to file "name" beginning at offset "off."
  * If the file is open, supply a handle in fhp.  Istmp indicate if this is
  * an operation that needs to be undone in the face of failure (i.e., if
@@ -160,10 +150,6 @@ err:
  * Currently, we *only* use this with istmp true.  If we need more general
  * handling, then we'll have to zero out regions on abort (and possibly
  * log the before image of the data in the log record).
- *
- * PUBLIC: int __fop_write __P((ENV *, DB_TXN *,
- * PUBLIC:     const char *, const char *, APPNAME, DB_FH *, uint32_t,
- * PUBLIC:     db_pgno_t, uint32_t, void *, uint32_t, uint32_t, uint32_t));
  */
 int __fop_write(ENV *env, DB_TXN *txn, const char *name, const char *dirname, APPNAME appname,
     DB_FH *fhp, uint32_t pgsize, db_pgno_t pageno, uint32_t off, void *buf, uint32_t size,
@@ -226,11 +212,7 @@ err:
 }
 
 /*
- * __fop_rename --
  *	Change a file's name.
- *
- * PUBLIC: int __fop_rename __P((ENV *, DB_TXN *, const char *, const char *,
- * PUBLIC:      const char **, uint8_t *, APPNAME, int, uint32_t));
  */
 int __fop_rename(ENV *env, DB_TXN *txn, const char *oldname, const char *newname, const char **dirp,
     uint8_t *fid, APPNAME appname, int with_undo, uint32_t flags)

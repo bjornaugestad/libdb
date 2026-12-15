@@ -204,11 +204,7 @@ err:
 }
 
 /*
- * __ram_vrfy_leaf --
  *	Verify a recno leaf page.
- *
- * PUBLIC: int __ram_vrfy_leaf __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     uint32_t));
  */
 int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
@@ -301,11 +297,7 @@ err:
 }
 
 /*
- * __bam_vrfy --
  *	Verify a btree leaf or internal page.
- *
- * PUBLIC: int __bam_vrfy __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     uint32_t));
  */
 int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
@@ -384,7 +376,6 @@ err:
 }
 
 /*
- * __ram_vrfy_inp --
  *	Verify that all entries in a P_IRECNO inp[] array are reasonable,
  *	and count them.  Note that P_LRECNO uses __bam_vrfy_inp;
  *	P_IRECNOs are a special, and simpler, case, since they have
@@ -495,7 +486,6 @@ err:
 typedef enum { VRFY_ITEM_NOTSET = 0, VRFY_ITEM_BEGIN, VRFY_ITEM_END } VRFY_ITEM;
 
 /*
- * __bam_vrfy_inp --
  *	Verify that all entries in inp[] array are reasonable;
  *	count them.
  */
@@ -832,7 +822,6 @@ err:
 }
 
 /*
- * __bam_vrfy_itemorder --
  *	Make sure the items on a page sort correctly.
  *
  *	Assumes that NUM_ENT(h) and inp[0]..inp[NUM_ENT(h) - 1] are
@@ -843,9 +832,6 @@ err:
  *	can use __bam_cmp to verify their ordering.  If it is not set,
  *	and we run into an overflow page, carp and return DB_VERIFY_BAD;
  *	we shouldn't be called if any exist.
- *
- * PUBLIC: int __bam_vrfy_itemorder __P((DB *, VRFY_DBINFO *, DB_THREAD_INFO *,
- * PUBLIC:      PAGE *, db_pgno_t, uint32_t, int, int, uint32_t));
  */
 int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h, db_pgno_t pgno,
     uint32_t nentries, int ovflok, int hasdups, uint32_t flags)
@@ -1194,12 +1180,8 @@ err:
 }
 
 /*
- * __bam_vrfy_structure --
  *	Verify the tree structure of a btree database (including the master
  *	database containing subdbs).
- *
- * PUBLIC: int __bam_vrfy_structure __P((DB *, VRFY_DBINFO *, db_pgno_t,
- * PUBLIC:     void *, void *, uint32_t));
  */
 int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *lp, void *rp,
     uint32_t flags)
@@ -1304,9 +1286,6 @@ err:
  *
  *	Note that this is public because it must be called to verify
  *	offpage dup trees, including from hash.
- *
- * PUBLIC: int __bam_vrfy_subtree __P((DB *, VRFY_DBINFO *, db_pgno_t, void *,
- * PUBLIC:     void *, uint32_t, uint32_t *, uint32_t *, uint32_t *));
  */
 int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void *r, uint32_t flags,
     uint32_t *levelp, uint32_t *nrecsp, uint32_t *relenp)
@@ -1916,7 +1895,6 @@ err:
 }
 
 /*
- * __bam_vrfy_treeorder --
  *	Verify that the lowest key on a page sorts greater than the
  *	BINTERNAL which points to it (lp), and the highest key
  *	sorts less than the BINTERNAL above that (rp).
@@ -2050,14 +2028,9 @@ err:
 }
 
 /*
- * __bam_salvage --
  *	Safely dump out anything that looks like a key on an alleged
  *	btree leaf page, also mark overflow pages as seen.  For internal btree
  *	pages, just mark any overflow pages as seen.
- *
- * PUBLIC: int __bam_salvage __P((DB *, VRFY_DBINFO *,
- * PUBLIC:     db_pgno_t, uint32_t, PAGE *, void *,
- * PUBLIC:     int (*)(void *, const void *), DBT *, uint32_t));
  */
 int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PAGE *h, void *handle,
     int (*callback)(void *, const void *), DBT *key, uint32_t flags)
@@ -2443,12 +2416,8 @@ err:
 }
 
 /*
- * __bam_salvage_walkdupint --
  *	Walk a known-good btree or recno internal page which is part of
  *	a dup tree, calling __db_salvage_duptree on each child page.
- *
- * PUBLIC: int __bam_salvage_walkdupint __P((DB *, VRFY_DBINFO *, PAGE *,
- * PUBLIC:     DBT *, void *, int (*)(void *, const void *), uint32_t));
  */
 int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
@@ -2487,7 +2456,6 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
 }
 
 /*
- * __bam_meta2pgset --
  *	Given a known-good meta page, return in pgsetp a 0-terminated list of
  *	db_pgno_t's corresponding to the pages in the btree.
  *
@@ -2499,9 +2467,6 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
  *	avoids the memory management hassles of recursion and the
  *	trouble of walking internal pages--they just don't matter, except
  *	for the left branch.
- *
- * PUBLIC: int __bam_meta2pgset __P((DB *, VRFY_DBINFO *, BTMETA *,
- * PUBLIC:     uint32_t, DB *));
  */
 int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, DB *pgset)
 {
@@ -2595,8 +2560,6 @@ err:
 }
 
 /*
- * __bam_safe_getdata --
- *
  *	Utility function for __bam_vrfy_itemorder.  Safely gets the datum at
  *	index i, page h, and sticks it in DBT dbt.  If ovflok is 1 and i's an
  *	overflow item, we do a safe_goff to get the item and signal that we need

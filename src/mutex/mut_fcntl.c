@@ -13,10 +13,7 @@
 static inline int __db_fcntl_mutex_lock_int(ENV *, db_mutex_t, db_timeout_t, int);
 
 /*
- * __db_fcntl_mutex_init --
  *	Initialize a fcntl mutex.
- *
- * PUBLIC: int __db_fcntl_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
 int __db_fcntl_mutex_init(env, mutex, flags)
 ENV *env;
@@ -28,7 +25,6 @@ uint32_t flags;
 }
 
 /*
- * __db_fcntl_mutex_lock_int
  *	Internal function to lock a mutex, blocking only when requested
  */
 inline int __db_fcntl_mutex_lock_int(env, mutex, timeout, wait)
@@ -155,10 +151,7 @@ err:
 }
 
 /*
- * __db_fcntl_mutex_lock
  *	Lock a mutex, blocking if necessary.
- *
- * PUBLIC: int __db_fcntl_mutex_lock (ENV *, db_mutex_t, db_timeout_t);
  */
 int __db_fcntl_mutex_lock(env, mutex, timeout)
 ENV *env;
@@ -169,10 +162,7 @@ db_timeout_t timeout;
 }
 
 /*
- * __db_fcntl_mutex_trylock
  *	Try to lock a mutex, without blocking when it is busy.
- *
- * PUBLIC: int __db_fcntl_mutex_trylock (ENV *, db_mutex_t);
  */
 int __db_fcntl_mutex_trylock(env, mutex)
 ENV *env;
@@ -182,10 +172,7 @@ db_mutex_t mutex;
 }
 
 /*
- * __db_fcntl_mutex_unlock --
  *	Release a mutex.
- *
- * PUBLIC: int __db_fcntl_mutex_unlock (ENV *, db_mutex_t);
  */
 int __db_fcntl_mutex_unlock(env, mutex)
 ENV *env;
@@ -220,10 +207,7 @@ db_mutex_t mutex;
 }
 
 /*
- * __db_fcntl_mutex_destroy --
  *	Destroy a mutex.
- *
- * PUBLIC: int __db_fcntl_mutex_destroy (ENV *, db_mutex_t);
  */
 int __db_fcntl_mutex_destroy(env, mutex)
 ENV *env;

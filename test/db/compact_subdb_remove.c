@@ -105,7 +105,7 @@ static void verify(DB_ENV *e, int removed)
 }
 
 /*
- * run -- create the four sub-databases (one big record each), close the one
+ * create the four sub-databases (one big record each), close the one
  * to be removed, open a second independent handle on a survivor, then in one
  * transaction optionally remove s1 (in a child) and compact the survivors.
  * with_remove 0 is the control: compaction alone must succeed.

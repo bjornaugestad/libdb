@@ -50,7 +50,6 @@ int init_xa_server(int num_db, const char *progname, int use_mvcc);
 void close_xa_server(int num_db, const char *progname);
 
 /*
- * check_data --
  *	Compare data between two databases to ensure that they are identical.
  */
 int check_data(DB_ENV *dbenv1, const char *name1, DB_ENV *dbenv2, const char *name2,

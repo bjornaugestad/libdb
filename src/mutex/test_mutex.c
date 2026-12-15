@@ -504,7 +504,6 @@ int wakeup_wait()
 }
 
 /*
- * run_wthread --
  *	Thread to wake up other threads that are sleeping.
  */
 void *run_wthread(arg) void *arg;
@@ -571,7 +570,6 @@ void *run_wthread(arg) void *arg;
 }
 
 /*
- * tm_env_init --
  *	Create the backing database environment.
  */
 int tm_env_init()
@@ -615,7 +613,6 @@ int tm_env_init()
 }
 
 /*
- * tm_env_close --
  *	Close the backing database environment.
  */
 void tm_env_close()
@@ -624,7 +621,6 @@ void tm_env_close()
 }
 
 /*
- * tm_mutex_init --
  *	Initialize the mutexes.
  */
 void tm_mutex_init()
@@ -680,7 +676,6 @@ void tm_mutex_init()
 }
 
 /*
- * tm_mutex_destroy --
  *	Destroy the mutexes.
  */
 void tm_mutex_destroy()
@@ -721,7 +716,6 @@ void tm_mutex_destroy()
 }
 
 /*
- * tm_mutex_stats --
  *	Display mutex statistics.
  */
 void tm_mutex_stats()
@@ -741,7 +735,6 @@ void tm_mutex_stats()
 }
 
 /*
- * data_on --
  *	Map in or allocate the backing data space.
  */
 void data_on(gm_addrp, tm_addrp, lm_addrp, fhpp, init) uint8_t **gm_addrp, **tm_addrp, **lm_addrp;
@@ -800,7 +793,6 @@ int init;
 }
 
 /*
- * data_off --
  *	Discard or de-allocate the backing data space.
  */
 void data_off(addr, fhp) uint8_t *addr;
@@ -816,10 +808,6 @@ DB_FH *fhp;
     }
 }
 
-/*
- * usage --
- *
- */
 int usage()
 {
     fprintf(stderr, "usage: %s %s\n\t%s\n", progname, "[-v] [-l maxlocks]",
@@ -828,7 +816,6 @@ int usage()
 }
 
 /*
- * os_wait --
  *	Wait for an array of N procs.
  */
 int os_wait(procs, n)

@@ -16,7 +16,6 @@
 static int __lock_freelocker_int(DB_LOCKTAB *, DB_LOCKREGION *, DB_LOCKER *, int);
 
 /*
- * __lock_locker_mutex_reuse --
  *	P13: is a freed locker allowed to retain its mtx_locker for the next
  *	locker that recycles the slot?
  *
@@ -41,10 +40,7 @@ static int __lock_locker_mutex_reuse(void)
 }
 
 /*
- * __lock_id_pp --
  *	ENV->lock_id pre/post processing.
- *
- * PUBLIC: int __lock_id_pp (DB_ENV *, uint32_t *);
  */
 int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 {
@@ -63,10 +59,7 @@ int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 }
 
 /*
- * __lock_id --
  *	ENV->lock_id.
- *
- * PUBLIC: int  __lock_id (ENV *, uint32_t *, DB_LOCKER **);
  */
 int __lock_id(ENV *env, uint32_t *idp, DB_LOCKER **lkp)
 {
@@ -174,9 +167,7 @@ err:
 }
 
 /*
- * __lock_set_thread_id --
  *	Set the thread_id in an existing locker.
- * PUBLIC: void __lock_set_thread_id (void *, pid_t, db_threadid_t);
  */
 void __lock_set_thread_id(void *lref_arg, pid_t pid, db_threadid_t tid)
 {
@@ -188,10 +179,7 @@ void __lock_set_thread_id(void *lref_arg, pid_t pid, db_threadid_t tid)
 }
 
 /*
- * __lock_id_free_pp --
  *	ENV->lock_id_free pre/post processing.
- *
- * PUBLIC: int __lock_id_free_pp (DB_ENV *, uint32_t);
  */
 int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
 {
@@ -238,10 +226,7 @@ err:
 }
 
 /*
- * __lock_id_free --
  *	Free a locker id.
- *
- * PUBLIC: int  __lock_id_free (ENV *, DB_LOCKER *);
  */
 int __lock_id_free(ENV *env, DB_LOCKER *sh_locker)
 {
@@ -268,11 +253,8 @@ err:
 }
 
 /*
- * __lock_id_set --
  *	Set the current locker ID and current maximum unused ID (for
  *	testing purposes only).
- *
- * PUBLIC: int __lock_id_set (ENV *, uint32_t, uint32_t);
  */
 int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
 {
@@ -290,17 +272,11 @@ int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
 }
 
 /*
- * __lock_getlocker --
  *	Get a locker in the locker hash table.  The create parameter
  * indicates if the locker should be created if it doesn't exist in
  * the table.
  *
  * This must be called with the locker mutex lock if create == 1.
- *
- * PUBLIC: int __lock_getlocker __P((DB_LOCKTAB *,
- * PUBLIC:     uint32_t, int, DB_LOCKER **));
- * PUBLIC: int __lock_getlocker_int __P((DB_LOCKTAB *,
- * PUBLIC:     uint32_t, int, DB_LOCKER **));
  */
 int __lock_getlocker(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **retp)
 {
@@ -356,7 +332,6 @@ int __lock_getlocker(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **re
 }
 
 /*
- * __lock_nlockers --
  *	Sum the per-stripe in-use locker counts.
  *
  * nlockers was a single region-wide counter bumped under stripe 0 on every
@@ -373,8 +348,6 @@ int __lock_getlocker(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **re
  * LOCK_REGION_LOCK only, so its value may be skewed across stripes; that is
  * the same latitude the old single counter had (it was read without stripe 0)
  * and is harmless for a reported statistic.
- *
- * PUBLIC: uint32_t __lock_nlockers (DB_LOCKREGION *);
  */
 uint32_t __lock_nlockers(DB_LOCKREGION *region)
 {
@@ -386,7 +359,6 @@ uint32_t __lock_nlockers(DB_LOCKREGION *region)
 }
 
 /*
- * __lock_maxnlockers --
  *	Sum the per-stripe in-use locker watermarks.
  *
  * The sum of the per-stripe peaks, which is an upper bound on (not necessarily
@@ -394,8 +366,6 @@ uint32_t __lock_nlockers(DB_LOCKREGION *region)
  * st_maxnlockers is an operator-facing "how close did I come to the ceiling"
  * figure, so erring high is the safe direction; a single exact region-wide
  * watermark is what P12 removed from the per-transaction path.
- *
- * PUBLIC: uint32_t __lock_maxnlockers (DB_LOCKREGION *);
  */
 uint32_t __lock_maxnlockers(DB_LOCKREGION *region)
 {
@@ -626,11 +596,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
 }
 
 /*
- * __lock_addfamilylocker
  *	Put a locker entry in for a child transaction.
- *
- * PUBLIC: int __lock_addfamilylocker __P((ENV *,
- * PUBLIC:     uint32_t, uint32_t, uint32_t));
  */
 int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_family)
 {
@@ -690,7 +656,6 @@ err:
 }
 
 /*
- * __lock_freelocker_int
  *      Common code for deleting a locker; must be called with the
  *	locker bucket locked.
  */
@@ -822,7 +787,6 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
 }
 
 /*
- * __lock_sireap_lockers --
  *	Free committed-reader (SSI) lockers whose last SIREAD marker has been
  *	reclaimed.  __lock_siclean_obj marks such a locker while holding the
  *	object partition mutex, by clearing its td_off once the marker count
@@ -835,8 +799,6 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
  *	This deliberately dereferences no TXN_DETAIL: mpool may free the detail
  *	as soon as si_ref reaches zero, so the marker-count observation has to
  *	happen (and does) in __lock_siclean_obj, not here.
- *
- * PUBLIC: int __lock_sireap_lockers (ENV *);
  */
 int __lock_sireap_lockers(ENV *env)
 {
@@ -883,12 +845,9 @@ int __lock_sireap_lockers(ENV *env)
 }
 
 /*
- * __lock_freelocker
  *	Remove a locker its family from the hash table.
  *
  * This must be called without the locker bucket locked.
- *
- * PUBLIC: int __lock_freelocker  (DB_LOCKTAB *, DB_LOCKER *);
  */
 int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 {
@@ -939,12 +898,9 @@ int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 }
 
 /*
- * __lock_familyremove
  *	Remove a locker from its family.
  *
  * This must be called without the locker bucket locked.
- *
- * PUBLIC: int __lock_familyremove  (DB_LOCKTAB *, DB_LOCKER *);
  */
 int __lock_familyremove(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 {

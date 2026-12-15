@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __db_tablesize --
  *	Choose a size for the hash table.
- *
- * PUBLIC: uint32_t __db_tablesize (uint32_t);
  */
 uint32_t __db_tablesize(uint32_t n_buckets)
 {
@@ -83,10 +80,7 @@ uint32_t __db_tablesize(uint32_t n_buckets)
 }
 
 /*
- * __db_hashinit --
  *	Initialize a hash table that resides in shared memory.
- *
- * PUBLIC: void __db_hashinit (void *, uint32_t);
  */
 void __db_hashinit(void *begin, uint32_t nelements)
 {

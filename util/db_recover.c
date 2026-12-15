@@ -167,7 +167,6 @@ err:
 }
 
 /*
- * db_recover_feedback --
  *	Provide feedback on recovery progress.
  */
 void db_recover_feedback(dbenv, opcode, percent) DB_ENV *dbenv;

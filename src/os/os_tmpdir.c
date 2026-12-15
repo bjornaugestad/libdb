@@ -17,13 +17,10 @@
 #endif
 
 /*
- * __os_tmpdir --
  *	Set the temporary directory path.
  *
  * The order of items in the list structure and the order of checks in
  * the environment are documented.
- *
- * PUBLIC: int __os_tmpdir (ENV *, uint32_t);
  */
 int __os_tmpdir(ENV *env, uint32_t flags)
 {

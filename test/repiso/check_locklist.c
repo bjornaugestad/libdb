@@ -240,7 +240,6 @@ static const char *const pgfields[] = {"pgno",      "left",     "right",     "pp
                                        "meta_pgno", "new_pgno", "root_pgno", "pgno_ovfl", NULL};
 
 /*
- * parse_pgfield --
  *	Match a STRICT single-value field line: a leading tab or spaces, a name
  *	from pgfields, a colon, whitespace, a number, then nothing but
  *	whitespace.  The strictness is what rejects the multi-field page-dump

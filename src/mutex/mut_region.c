@@ -20,10 +20,7 @@ static size_t __mutex_region_size(ENV *);
 static size_t __mutex_region_max(ENV *);
 
 /*
- * __mutex_open --
  *	Open a mutex region.
- *
- * PUBLIC: int __mutex_open (ENV *, int);
  */
 int __mutex_open(ENV *env, int create_ok)
 {
@@ -108,7 +105,6 @@ err:
 }
 
 /*
- * __mutex_region_init --
  *	Initialize a mutex region in shared memory.
  */
 static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
@@ -237,10 +233,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
 }
 
 /*
- * __mutex_env_refresh --
  *	Clean up after the mutex region on a close or failed open.
- *
- * PUBLIC: int __mutex_env_refresh (ENV *);
  */
 int __mutex_env_refresh(ENV *env)
 {
@@ -276,7 +269,6 @@ int __mutex_env_refresh(ENV *env)
 }
 
 /*
- * __mutex_align_size --
  *	Return how much memory each mutex will take up if an array of them
  *	are to be properly aligned, individually, within the array.
  */
@@ -290,7 +282,6 @@ static db_size_t __mutex_align_size(ENV *env)
 }
 
 /*
- * __mutex_region_size --
  *	 Return the amount of space needed for the mutex region.
  */
 static size_t __mutex_region_size(ENV *env)
@@ -309,7 +300,6 @@ static size_t __mutex_region_size(ENV *env)
 }
 
 /*
- * __mutex_region_max --
  *	 Return the amount of space needed to reach the maximum size.
  */
 static size_t __mutex_region_max(ENV *env)

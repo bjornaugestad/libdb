@@ -97,7 +97,6 @@ run_mpool(pagesize, cachesize, hits, npages, progname)
 }
 
 /*
- * init --
  *	Create a backing file.
  */
 int
@@ -145,7 +144,6 @@ init(file, pagesize, npages, progname)
 }
 
 /*
- * run --
  *	Get a set of pages.
  */
 int

@@ -31,12 +31,8 @@ static int mutex_trylock(DB_MUTEX *mutexp)
 
 
 /*
- * __db_pthread_mutex_init --
  *	Initialize a pthread mutex: either a native one or
  *	just the mutex for block/wakeup of a hybrid test-and-set mutex
- *
- *
- * PUBLIC: int __db_pthread_mutex_init (ENV *, db_mutex_t, uint32_t);
  */
 int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 {
@@ -132,7 +128,6 @@ err:
 }
 
 /*
- * __db_pthread_mutex_prep
  *	Prepare to use a pthread-based DB_MUTEX.
  *
  *	This exclusively locks a DB_MUTEX's pthread_mutex_t or pthread_rwlock_t,
@@ -181,7 +176,6 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute
 }
 
 /*
- * __db_pthread_mutex_condwait
  *	Perform a pthread condition wait for a DB_MUTEX.
  *
  *	This will be a timed wait when a timespec has been specified. EINTR and
@@ -244,15 +238,10 @@ ret:
 
 #ifndef HAVE_MUTEX_HYBRID
 /*
- * __db_pthread_mutex_lock
  *	Lock on a mutex, blocking if necessary.
  *	Timeouts are supported only for self-blocking mutexes.
  *
  *	Self-blocking shared latches are not supported.
- *
- * PUBLIC: #ifndef HAVE_MUTEX_HYBRID
- * PUBLIC: int __db_pthread_mutex_lock (ENV *, db_mutex_t, db_timeout_t);
- * PUBLIC: #endif
  */
 int __db_pthread_mutex_lock(env, mutex, timeout)
 ENV *env;
@@ -353,12 +342,7 @@ err:
 
 #if defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_HYBRID)
 /*
- * __db_pthread_mutex_readlock
  *	Take a shared lock on a mutex, blocking if necessary.
- *
- * PUBLIC: #if defined(HAVE_SHARED_LATCHES)
- * PUBLIC: int __db_pthread_mutex_readlock (ENV *, db_mutex_t);
- * PUBLIC: #endif
  */
 int __db_pthread_mutex_readlock(env, mutex)
 ENV *env;
@@ -415,17 +399,11 @@ err:
 
 #ifdef HAVE_MUTEX_HYBRID
 /*
- * __db_hybrid_mutex_suspend
  *	Suspend this thread until the mutex is free enough to give the caller a
  *	good chance of getting the mutex in the requested exclusivity mode.
  *
  *	The major difference between this and the old __db_pthread_mutex_lock()
  *	is the additional 'exclusive' parameter.
- *
- * PUBLIC: #ifdef HAVE_MUTEX_HYBRID
- * PUBLIC: int __db_hybrid_mutex_suspend
- * PUBLIC:	(ENV *, db_mutex_t, struct timespec *, int);
- * PUBLIC: #endif
  */
 int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *timespec, int exclusive)
 {
@@ -488,10 +466,7 @@ err:
 #endif
 
 /*
- * __db_pthread_mutex_unlock --
  *	Release a mutex, or, if hybrid, wake a thread up from a suspend.
- *
- * PUBLIC: int __db_pthread_mutex_unlock (ENV *, db_mutex_t);
  */
 int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 {
@@ -563,13 +538,10 @@ err:
 }
 
 /*
- * __db_pthread_mutex_destroy --
  *	Destroy a mutex.
  *	If it is a native shared latch (not hybrid) then
  *	destroy only one half of the rwlock/mutex&cond union,
  *	depending whether it was allocated as shared
- *
- * PUBLIC: int __db_pthread_mutex_destroy (ENV *, db_mutex_t);
  */
 int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 {

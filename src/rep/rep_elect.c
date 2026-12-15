@@ -36,12 +36,8 @@ static int __rep_tally(ENV *, REP *, int, uint32_t *, uint32_t, int);
 static int __rep_wait(ENV *, db_timeout_t *, int, uint32_t, uint32_t);
 
 /*
- * __rep_elect_pp --
  *	Called after master failure to hold/participate in an election for
  *	a new master.
- *
- * PUBLIC:  int __rep_elect_pp
- * PUBLIC:      (DB_ENV *, uint32_t, uint32_t, uint32_t);
  */
 int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32_t flags)
 {
@@ -94,12 +90,8 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
 }
 
 /*
- * __rep_elect_int --
  *	Internal processing to hold/participate in an election for
  *	a new master after master failure.
- *
- * PUBLIC:  int __rep_elect_int
- * PUBLIC:      (ENV *, uint32_t, uint32_t, uint32_t);
  */
 int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags __attribute__((unused)))
 {
@@ -618,10 +610,7 @@ envleave:
 }
 
 /*
- * __rep_vote1 --
  *	Handle incoming vote1 message on a client.
- *
- * PUBLIC: int __rep_vote1 (ENV *, __rep_control_args *, DBT *, int);
  */
 int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
@@ -836,10 +825,7 @@ err:
 }
 
 /*
- * __rep_vote2 --
  *	Handle incoming vote2 message on a client.
- *
- * PUBLIC: int __rep_vote2 (ENV *, __rep_control_args *, DBT *, int);
  */
 int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
@@ -952,7 +938,6 @@ err:
 }
 
 /*
- * __rep_tally --
  *	Handle incoming vote message on a client.  This will record either a
  *	VOTE1 or a VOTE2, depending on the "phase" value the caller passed in.
  *
@@ -1017,10 +1002,8 @@ static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t e
 }
 
 /*
- * __rep_cmp_vote --
  *	Compare incoming vote1 message on a client.  Called with the db_rep
  *	mutex held.
- *
  */
 static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t priority,
     uint32_t gen, uint32_t data_gen, uint32_t tiebreaker, uint32_t flags)
@@ -1140,7 +1123,6 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
 }
 
 /*
- * __rep_elect_init
  *	Initialize an election.  Sets beginp non-zero if the election is
  * already in progress; makes it 0 otherwise.  Leaves it untouched if we return
  * DB_REP_NEWMASTER.
@@ -1199,7 +1181,6 @@ err:
 }
 
 /*
- * __rep_elect_master
  *	Set up for new master from election.  Must be called with
  *	the replication region mutex held.
  */
@@ -1238,8 +1219,6 @@ static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)
 #define SLEEPTIME(timeout) ((timeout > 5000000) ? 500000 : ((timeout >= 10) ? timeout / 10 : 1))
 
 /*
- * __rep_wait --
- *
  * Sleep until the indicated phase is over, or the timeout expires.  The phase
  * is over when someone clears the phase flag (in the course of processing an
  * incoming message).  This could either be a normal progression one one phase
@@ -1294,7 +1273,6 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
 }
 
 /*
- * __rep_grow_sites --
  *	Called to allocate more space in the election tally information.
  * Called with the rep mutex held.  We need to call the region mutex, so
  * we need to make sure that we *never* acquire those mutexes in the
@@ -1358,7 +1336,6 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
 }
 
 /*
- * __rep_send_vote
  *	Send this site's vote for the election.
  */
 static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nvotes, uint32_t pri,

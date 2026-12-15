@@ -194,7 +194,6 @@ static int flag_isset(const char *name)
 }
 
 /*
- * flag_clear_all --
  *	Remove every rendezvous flag.  Called by the MASTER at startup, before
  *	it accepts the connection, so a rerun in a reused directory cannot see
  *	a previous run's flags.  A stale reader_holds would let the master
@@ -217,7 +216,6 @@ static void flag_clear_all(void)
 }
 
 /*
- * flag_wait --
  *	Poll for a flag.  Returns 1 if it appeared, 0 on timeout.  10ms polls:
  *	fine-grained enough that the poll interval is not what the harness
  *	measures, coarse enough not to burn a core.
@@ -279,7 +277,6 @@ static int riso_get(DB *db, DB_TXN *txn, const char *key, int *out)
 }
 
 /*
- * env_open_common --
  *	Both sites want the same environment except for the replication role.
  */
 static DB_ENV *env_open_common(const char *home, int is_master)
@@ -545,7 +542,6 @@ static int run_master(const char *home, int port)
  */
 
 /*
- * open_when_replicated --
  *	Retry DB->open until apply has created the file.
  *
  *	The open happens INSIDE a transaction on purpose.  __db_open sets

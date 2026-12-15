@@ -18,10 +18,7 @@
 static int __ham_stat_callback(DBC *, PAGE *, void *, int *);
 
 /*
- * __ham_stat --
  *	Gather/print the hash statistics
- *
- * PUBLIC: int __ham_stat (DBC *, void *, uint32_t);
  */
 int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
 {
@@ -117,10 +114,7 @@ err:
 }
 
 /*
- * __ham_stat_print --
  *	Display hash statistics.
- *
- * PUBLIC: int __ham_stat_print (DBC *, uint32_t);
  */
 int __ham_stat_print(DBC *dbc, uint32_t flags)
 {
@@ -276,10 +270,7 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
 }
 
 /*
- * __ham_print_cursor --
  *	Display the current cursor.
- *
- * PUBLIC: void __ham_print_cursor (DBC *);
  */
 void __ham_print_cursor(DBC *dbc)
 {

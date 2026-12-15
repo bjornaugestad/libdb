@@ -51,7 +51,6 @@
 #include <unistd.h>
 
 /*
- * iso_set_partitions --
  *	Apply ISO_LK_PARTITIONS to a not-yet-opened DB_ENV.  Unset or "0"
  *	leaves the library default alone.  Returns the DB_ENV method's rc.
  */
@@ -108,7 +107,6 @@ static void iso_watchdog_fired(int sig)
 }
 
 /*
- * iso_watchdog --
  *	Fail with a named verdict after `seconds' rather than hanging.  ISO_WATCHDOG
  *	overrides; 0 disables (for interactive debugging under a debugger).
  */

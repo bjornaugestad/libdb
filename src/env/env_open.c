@@ -20,7 +20,6 @@ static int __env_open_arg(DB_ENV *, uint32_t);
 static int __file_handle_cleanup(ENV *);
 
 /*
- * db_version --
  *	Return legacy version information, including DB Major Version,
  *	DB Minor Version, and DB Patch/Build numbers.
  *
@@ -38,7 +37,6 @@ char *db_version(int *majverp, int *minverp, int *patchp)
 }
 
 /*
- * db_full_version --
  *	Return complete version information, including Oracle Family,
  *	Oracle Release, DB Major Version, DB Minor Version, and DB
  *	Patch/Build numbers.
@@ -61,10 +59,7 @@ char *db_full_version(int *familyp, int *releasep, int *majverp, int *minverp, i
 }
 
 /*
- * __env_open_pp --
  *	DB_ENV->open pre/post processing.
- *
- * PUBLIC: int __env_open_pp (DB_ENV *, const char *, uint32_t, int);
  */
 int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 {
@@ -103,10 +98,7 @@ int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 }
 
 /*
- * __env_open --
  *	DB_ENV->open.
- *
- * PUBLIC: int __env_open (DB_ENV *, const char *, uint32_t, int);
  */
 int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 {
@@ -239,7 +231,6 @@ err:
 }
 
 /*
- * __env_open_arg --
  *	DB_ENV->open flags checking.
  */
 static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
@@ -353,10 +344,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __env_remove --
  *	DB_ENV->remove.
- *
- * PUBLIC: int __env_remove (DB_ENV *, const char *, uint32_t);
  */
 int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
 {
@@ -391,10 +379,7 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
 }
 
 /*
- * __env_config --
  *	Argument-based initialization.
- *
- * PUBLIC: int __env_config (DB_ENV *, const char *, uint32_t *, int);
  */
 int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
 {
@@ -459,10 +444,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
 }
 
 /*
- * __env_close_pp --
  *	DB_ENV->close pre/post processor.
- *
- * PUBLIC: int __env_close_pp (DB_ENV *, uint32_t);
  */
 int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -578,10 +560,7 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __env_close --
  *	DB_ENV->close.
- *
- * PUBLIC: int __env_close (DB_ENV *, uint32_t);
  */
 int __env_close(DB_ENV *dbenv, uint32_t flags)
 {
@@ -697,9 +676,7 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __env_refresh --
  *	Refresh the DB_ENV structure.
- * PUBLIC: int __env_refresh (DB_ENV *, uint32_t, int);
  */
 int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
 {
@@ -905,7 +882,6 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
 }
 
 /*
- * __file_handle_cleanup --
  *	Close any underlying open file handles so we don't leak system
  *	resources.
  */
@@ -925,10 +901,7 @@ static int __file_handle_cleanup(ENV *env)
 }
 
 /*
- * __env_get_open_flags
  *	DbEnv.get_open_flags method.
- *
- * PUBLIC: int __env_get_open_flags (DB_ENV *, uint32_t *);
  */
 int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
@@ -942,10 +915,7 @@ int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
     return 0;
 }
 /*
- * __env_attach_regions --
  *	Perform attaches to env and required regions (subsystems)
- *
- * PUBLIC: int __env_attach_regions (DB_ENV *,  uint32_t, uint32_t, int);
  */
 int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int retry_ok)
 {

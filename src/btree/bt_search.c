@@ -55,7 +55,6 @@ static int __bam_opt_child(DBC *, const DBT *, PAGE *, db_pgno_t *);
 static int __bam_opt_descend (DBC *, const DBT *, db_pgno_t, BH_SAMPLE *, db_pgno_t *);
 
 /*
- * __bam_opt_enabled --
  *	The optimistic (pin-free) interior descent of RFC 0007 phase 1.
  *
  *	OFF BY DEFAULT.  Set DB_OPTREAD in the environment to enable it.
@@ -133,7 +132,6 @@ uint32_t __bam_opt_bailouts;
 uint32_t __bam_opt_why[4];
 
 /*
- * __bam_opt_child --
  *	Pick the child an internal page's descent for "key" would take, reading
  *	the page WITHOUT any latch or pin -- so every byte read may be torn.
  *
@@ -239,7 +237,6 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
 }
 
 /*
- * __bam_opt_descend --
  *	Walk the interior pages from "pg" down to the leaf WITHOUT pinning or
  *	latching any of them, and return the leaf's page number.  On success
  *	*lastp holds the leaf's parent's sample, still un-released: the caller
@@ -361,7 +358,6 @@ bail:
 }
 
 /*
- * __bam_rsnap_enabled --
  *	The lock-free root-snapshot read descent is on by default; setting
  *	DB_NO_RSNAP in the environment disables it (A/B benchmarking and
  *	bisecting a suspected fast-path bug).  Read once, cached process-wide.
@@ -376,7 +372,6 @@ static int __bam_rsnap_enabled(void)
 }
 
 /*
- * __bam_rsnap_refresh --
  *	Refresh this handle's private copy of the B-tree root.  Fetches the
  *	(wired) root once under its shared latch, takes a consistent copy and
  *	its LSN, and publishes it.  The previously-current copy is retired to
@@ -451,7 +446,6 @@ static int __bam_rsnap_refresh(DBC *dbc)
 }
 
 /*
- * __bam_rsnap_child --
  *	If this handle holds a current snapshot of the root (its LSN still
  *	matches the live root), search the snapshot copy for the child that
  *	the descent for "key" would take, returning that child page number and
@@ -510,11 +504,8 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
 }
 
 /*
- * __bam_get_root --
  *	Fetch the root of a tree and see if we want to keep
  * it in the stack.
- *
- * PUBLIC: int __bam_get_root (DBC *, db_pgno_t, int, uint32_t, int *);
  */
 int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, int *stack)
 {
@@ -718,11 +709,7 @@ done:
 }
 
 /*
- * __bam_search --
  *	Search a btree for a key.
- *
- * PUBLIC: int __bam_search __P((DBC *, db_pgno_t,
- * PUBLIC:     const DBT *, uint32_t, int, db_recno_t *, int *));
  */
 int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, int slevel,
     db_recno_t *recnop, int *exactp)
@@ -1560,10 +1547,7 @@ err:
 }
 
 /*
- * __bam_stkrel --
  *	Release all pages currently held in the stack.
- *
- * PUBLIC: int __bam_stkrel (DBC *, uint32_t);
  */
 int __bam_stkrel(DBC *dbc, uint32_t flags)
 {
@@ -1618,10 +1602,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
 }
 
 /*
- * __bam_stkgrow --
  *	Grow the stack.
- *
- * PUBLIC: int __bam_stkgrow (ENV *, BTREE_CURSOR *);
  */
 int __bam_stkgrow(ENV *env, BTREE_CURSOR *cp)
 {

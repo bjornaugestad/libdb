@@ -46,10 +46,7 @@ static const uint8_t db_cdb_conflicts[] = {
     /*  IW */ 0, 0, 1, 0, 1};
 
 /*
- * __lock_open --
  *	Internal version of lock_open: only called from ENV->open.
- *
- * PUBLIC: int __lock_open (ENV *);
  */
 int __lock_open(ENV *env)
 {
@@ -141,7 +138,6 @@ err:
 }
 
 /*
- * __lock_region_init --
  *	Initialize the lock region.
  */
 static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
@@ -364,10 +360,7 @@ mem_err:
 }
 
 /*
- * __lock_env_refresh --
  *	Clean up after the lock system on a close or failed open.
- *
- * PUBLIC: int __lock_env_refresh (ENV *);
  */
 int __lock_env_refresh(ENV *env)
 {
@@ -445,10 +438,7 @@ int __lock_env_refresh(ENV *env)
 }
 
 /*
- * __lock_region_mutex_count --
  *	Return the number of mutexes the lock region will need.
- *
- * PUBLIC: uint32_t __lock_region_mutex_count (ENV *);
  */
 uint32_t __lock_region_mutex_count(ENV *env)
 {
@@ -462,10 +452,7 @@ uint32_t __lock_region_mutex_count(ENV *env)
     return dbenv->lk_init_lockers + dbenv->lk_partitions + 3;
 }
 /*
- * __lock_region_mutex_max --
  *	Return the number of additional mutexes the lock region will need.
- *
- * PUBLIC: uint32_t __lock_region_mutex_max (ENV *);
  */
 uint32_t __lock_region_mutex_max(ENV *env)
 {
@@ -487,9 +474,7 @@ uint32_t __lock_region_mutex_max(ENV *env)
 }
 
 /*
- * __lock_region_max --
  *	Return the amount of extra memory to allocate for locking information.
- * PUBLIC: size_t __lock_region_max (ENV *);
  */
 size_t __lock_region_max(ENV *env)
 {
@@ -520,9 +505,7 @@ size_t __lock_region_max(ENV *env)
 }
 
 /*
- * __lock_region_size --
  *	Return the initial region size.
- * PUBLIC: size_t __lock_region_size (ENV *, size_t);
  */
 size_t __lock_region_size(ENV *env, size_t other_alloc)
 {

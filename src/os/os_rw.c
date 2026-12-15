@@ -15,11 +15,7 @@
 #endif
 
 /*
- * __os_io --
  *	Do an I/O.
- *
- * PUBLIC: int __os_io __P((ENV *, int, DB_FH *, db_pgno_t,
- * PUBLIC:     uint32_t, uint32_t, uint32_t, uint8_t *, size_t *));
  */
 int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint32_t relative,
     uint32_t io_len, uint8_t *buf, size_t *niop)
@@ -154,10 +150,7 @@ err:
 }
 
 /*
- * __os_read --
  *	Read from a file handle.
- *
- * PUBLIC: int __os_read (ENV *, DB_FH *, void *, size_t, size_t *);
  */
 int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
 {
@@ -207,10 +200,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
 }
 
 /*
- * __os_write --
  *	Write to a file handle.
- *
- * PUBLIC: int __os_write (ENV *, DB_FH *, void *, size_t, size_t *);
  */
 int __os_write(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 {
@@ -228,11 +218,7 @@ int __os_write(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 }
 
 /*
- * __os_physwrite --
  *	Physical write to a file handle.
- *
- * PUBLIC: int __os_physwrite
- * PUBLIC:     (ENV *, DB_FH *, void *, size_t, size_t *);
  */
 int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 {

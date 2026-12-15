@@ -46,14 +46,10 @@ static void __rep_print_logmsg(ENV *, const DBT *, DB_LSN *);
 static int __rep_show_progress(ENV *, const char *, int mins);
 
 /*
- * __rep_bulk_message --
  *	This is a wrapper for putting a record into a bulk buffer.  Since
  * we have different bulk buffers, the caller must hand us the information
  * we need to put the record into the correct buffer.  All bulk buffers
  * are protected by the REP->mtx_clientdb.
- *
- * PUBLIC: int __rep_bulk_message __P((ENV *, REP_BULK *, REP_THROTTLE *,
- * PUBLIC:     DB_LSN *, const DBT *, uint32_t));
  */
 int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *lsn, const DBT *dbt,
     uint32_t flags)
@@ -188,12 +184,9 @@ err:
 }
 
 /*
- * __rep_send_bulk --
  *	This function transmits the bulk buffer given.  It assumes the
  * caller holds the REP->mtx_clientdb.  We may release it and reacquire
  * it during this call.  We will return with it held.
- *
- * PUBLIC: int __rep_send_bulk (ENV *, REP_BULK *, uint32_t);
  */
 int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
 {
@@ -238,13 +231,9 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
 }
 
 /*
- * __rep_bulk_alloc --
  *	This function allocates and initializes an internal bulk buffer.
  * This is used by the master when fulfilling a request for a chunk of
  * log records or a bunch of pages.
- *
- * PUBLIC: int __rep_bulk_alloc __P((ENV *, REP_BULK *, int, uintptr_t *,
- * PUBLIC:    uint32_t *, uint32_t));
  */
 int __rep_bulk_alloc(ENV *env, REP_BULK *bulkp, int eid, uintptr_t *offp, uint32_t *flagsp,
     uint32_t type)
@@ -269,10 +258,7 @@ int __rep_bulk_alloc(ENV *env, REP_BULK *bulkp, int eid, uintptr_t *offp, uint32
 }
 
 /*
- * __rep_bulk_free --
  *	This function sends the remainder of the bulk buffer and frees it.
- *
- * PUBLIC: int __rep_bulk_free (ENV *, REP_BULK *, uint32_t);
  */
 int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
 {
@@ -289,12 +275,8 @@ int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
 }
 
 /*
- * __rep_send_message --
  *	This is a wrapper for sending a message.  It takes care of constructing
  * the control structure and calling the user's specified send function.
- *
- * PUBLIC: int __rep_send_message __P((ENV *, int,
- * PUBLIC:     uint32_t, DB_LSN *, const DBT *, uint32_t, uint32_t));
  */
 int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DBT *dbt,
     uint32_t ctlflags, uint32_t repflags)
@@ -482,7 +464,6 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
 
 #ifdef REP_DIAGNOSTIC
 /*
- * __rep_print_logmsg --
  *	This is a debugging routine for printing out log records that
  * we are about to transmit to a client.
  */
@@ -512,7 +493,6 @@ DB_LSN *lsnp;
 #endif
 
 /*
- * __rep_new_master --
  *	Called after a master election to sync back up with a new master.
  * It's possible that we already know of this new master in which case
  * we don't need to do anything.
@@ -520,8 +500,6 @@ DB_LSN *lsnp;
  * This is written assuming that this message came from the master; we
  * need to enforce that in __rep_process_record, but right now, we have
  * no way to identify the master.
- *
- * PUBLIC: int __rep_new_master (ENV *, __rep_control_args *, int);
  */
 int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
 {
@@ -828,7 +806,6 @@ newmaster_complete:
 }
 
 /*
- * __rep_newmaster_empty
  *      Handle the case of a NEWMASTER message received when we have an empty
  * log.  This requires internal init.  If we can't do that because
  * AUTOINIT off, return JOIN_FAILURE.  If F_DELAY is in effect, don't even
@@ -875,11 +852,8 @@ static int __rep_newmaster_empty(ENV *env, int eid)
 }
 
 /*
- * __rep_elect_done
  *	Clear all election information for this site.  Assumes the
  *	caller hold the region mutex.
- *
- * PUBLIC: void __rep_elect_done (ENV *, REP *);
  */
 void __rep_elect_done(ENV *env, REP *rep)
 {
@@ -909,14 +883,10 @@ void __rep_elect_done(ENV *env, REP *rep)
 }
 
 /*
- * __env_rep_enter --
- *
  * Check if we are in the middle of replication initialization and/or
  * recovery, and if so, disallow operations.  If operations are allowed,
  * increment handle-counts, so that we do not start recovery while we
  * are operating in the library.
- *
- * PUBLIC: int __env_rep_enter (ENV *, int);
  */
 int __env_rep_enter(ENV *env, int checklock)
 {
@@ -1034,11 +1004,7 @@ static int __rep_show_progress(ENV *env, const char *which, int mins)
 }
 
 /*
- * __env_db_rep_exit --
- *
  *	Decrement handle count upon routine exit.
- *
- * PUBLIC: int __env_db_rep_exit (ENV *);
  */
 int __env_db_rep_exit(ENV *env)
 {
@@ -1060,7 +1026,6 @@ int __env_db_rep_exit(ENV *env)
 }
 
 /*
- * __db_rep_enter --
  *	Called in replicated environments to keep track of in-use handles
  * and prevent any concurrent operation during recovery.  If checkgen is
  * non-zero, then we verify that the dbp has the same handle as the env.
@@ -1074,8 +1039,6 @@ int __env_db_rep_exit(ENV *env)
  * Typically calls with txns set return_now so that we return immediately.
  * We want to return immediately because we want the txn to abort ASAP
  * so that the lockout can proceed.
- *
- * PUBLIC: int __db_rep_enter (DB *, int, int, int);
  */
 int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
 {
@@ -1149,8 +1112,6 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
  * Check for permission to increment handle_cnt, and do so if possible.  Used in
  * cases where we want to count an operation in the context of a transaction,
  * but the operation does not involve a DB handle.
- *
- * PUBLIC: int __op_handle_enter (ENV *);
  */
 int __op_handle_enter(ENV *env)
 {
@@ -1170,15 +1131,11 @@ int __op_handle_enter(ENV *env)
 }
 
 /*
- * __op_rep_enter --
- *
  *	Check if we are in the middle of replication initialization and/or
  * recovery, and if so, disallow new multi-step operations, such as
  * transaction and memp gets.  If operations are allowed,
  * increment the op_cnt, so that we do not start recovery while we have
  * active operations.
- *
- * PUBLIC: int __op_rep_enter (ENV *, int, int);
  */
 int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
 {
@@ -1222,12 +1179,8 @@ int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
 }
 
 /*
- * __op_rep_exit --
- *
  *	Decrement op count upon transaction commit/abort/discard or
  *	memp_fput.
- *
- * PUBLIC: int __op_rep_exit (ENV *);
  */
 int __op_rep_exit(ENV *env)
 {
@@ -1250,11 +1203,8 @@ int __op_rep_exit(ENV *env)
 }
 
 /*
- * __archive_rep_enter
  *	Used by log_archive to determine if it is okay to remove
  * log files.
- *
- * PUBLIC: int __archive_rep_enter (ENV *);
  */
 int __archive_rep_enter(ENV *env)
 {
@@ -1300,10 +1250,7 @@ int __archive_rep_enter(ENV *env)
 }
 
 /*
- * __archive_rep_exit
  *	Clean up accounting for log archive threads.
- *
- * PUBLIC: int __archive_rep_exit (ENV *);
  */
 int __archive_rep_exit(ENV *env)
 {
@@ -1322,13 +1269,10 @@ int __archive_rep_exit(ENV *env)
 }
 
 /*
- * __rep_lockout_archive --
  *	Coordinate with other threads archiving log files so that
  *	we can run and know that no log files will be removed out
  *	from underneath us.
  *	Assumes the caller holds the region mutex.
- *
- * PUBLIC: int __rep_lockout_archive (ENV *, REP *);
  */
 int __rep_lockout_archive(ENV *env, REP *rep)
 {
@@ -1336,12 +1280,9 @@ int __rep_lockout_archive(ENV *env, REP *rep)
 }
 
 /*
- * __rep_lockout_api --
  *	Coordinate with other threads in the library and active txns so
  *	that we can run single-threaded, for recovery or internal backup.
  *	Assumes the caller holds the region mutex.
- *
- * PUBLIC: int __rep_lockout_api (ENV *, REP *);
  */
 int __rep_lockout_api(ENV *env, REP *rep)
 {
@@ -1362,8 +1303,6 @@ int __rep_lockout_api(ENV *env, REP *rep)
 }
 
 /*
- * PUBLIC: int __rep_take_apilockout (ENV *);
- *
  * For use by repmgr (keep the module boundaries reasonably clean).
  */
 int __rep_take_apilockout(ENV *env)
@@ -1378,9 +1317,6 @@ int __rep_take_apilockout(ENV *env)
     return ret;
 }
 
-/*
- * PUBLIC: int __rep_clear_apilockout (ENV *);
- */
 int __rep_clear_apilockout(ENV *env)
 {
     REP *rep;
@@ -1394,7 +1330,6 @@ int __rep_clear_apilockout(ENV *env)
 }
 
 /*
- * __rep_lockout_apply --
  *	Coordinate with other threads processing messages so that
  *	we can run single-threaded and know that no incoming
  *	message can apply new log records.
@@ -1402,8 +1337,6 @@ int __rep_clear_apilockout(ENV *env)
  *	operation where we need to make sure no new records change
  *	the log.  Currently used to coordinate with elections.
  *	Assumes the caller holds the region mutex.
- *
- * PUBLIC: int __rep_lockout_apply (ENV *, REP *, uint32_t);
  */
 int __rep_lockout_apply(ENV *env, REP *rep, uint32_t apply_th)
 {
@@ -1411,7 +1344,6 @@ int __rep_lockout_apply(ENV *env, REP *rep, uint32_t apply_th)
 }
 
 /*
- * __rep_lockout_msg --
  *	Coordinate with other threads processing messages so that
  *	we can run single-threaded and know that no incoming
  *	message can change the world (i.e., like a NEWMASTER message).
@@ -1419,8 +1351,6 @@ int __rep_lockout_apply(ENV *env, REP *rep, uint32_t apply_th)
  *	operation where we need to make sure no new messages arrive
  *	in the middle and all message threads are out before we start it.
  *	Assumes the caller holds the region mutex.
- *
- * PUBLIC: int __rep_lockout_msg (ENV *, REP *, uint32_t);
  */
 int __rep_lockout_msg(ENV *env, REP *rep, uint32_t msg_th)
 {
@@ -1428,11 +1358,9 @@ int __rep_lockout_msg(ENV *env, REP *rep, uint32_t msg_th)
 }
 
 /*
- * __rep_lockout_int --
  *	Internal common code for locking out and coordinating
  *	with other areas of the code.
  *	Assumes the caller holds the region mutex.
- *
  */
 static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t field_val,
     const char *msg, uint32_t lockout_flag)
@@ -1483,9 +1411,6 @@ static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t fiel
  * Throttling is always only relevant in serving requests, so we always send
  * with REPCTL_RESEND.  Additional desired flags can be passed in the ctlflags
  * argument.
- *
- * PUBLIC: int __rep_send_throttle __P((ENV *, int, REP_THROTTLE *,
- * PUBLIC:    uint32_t, uint32_t));
  */
 int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, uint32_t ctlflags)
 {
@@ -1552,10 +1477,7 @@ snd:
 }
 
 /*
- * __rep_msg_to_old --
  *	Convert current message numbers to old message numbers.
- *
- * PUBLIC: uint32_t __rep_msg_to_old (uint32_t, uint32_t);
  */
 uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
 {
@@ -1748,10 +1670,7 @@ uint32_t __rep_msg_to_old(uint32_t version, uint32_t rectype)
 }
 
 /*
- * __rep_msg_from_old --
  *	Convert old message numbers to current message numbers.
- *
- * PUBLIC: uint32_t __rep_msg_from_old (uint32_t, uint32_t);
  */
 uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
 {
@@ -1946,11 +1865,7 @@ uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
 }
 
 /*
- * __rep_print_system --
  *	Optionally print a verbose message, including to the system file.
- *
- * PUBLIC: int __rep_print_system (ENV *, uint32_t, const char *, ...)
- * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int
 #ifdef STDC_HEADERS
@@ -1977,11 +1892,7 @@ va_dcl
 }
 
 /*
- * __rep_print --
  *	Optionally print a verbose message.
- *
- * PUBLIC: int __rep_print (ENV *, uint32_t, const char *, ...)
- * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int
 #ifdef STDC_HEADERS
@@ -2008,7 +1919,6 @@ va_dcl
 }
 
 /*
- * __rep_print_int --
  *	Optionally print a verbose message.
  *
  * NOTE:
@@ -2085,10 +1995,6 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     return 0;
 }
 
-/*
- * PUBLIC: void __rep_print_message
- * PUBLIC:     (ENV *, int, __rep_control_args *, char *, uint32_t);
- */
 void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, uint32_t flags)
 {
     uint32_t ctlflags, rectype, verbflag;
@@ -2274,9 +2180,6 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
     DB_ASSERT(env, rp->log_version <= DB_LOGVERSION + 10);
 }
 
-/*
- * PUBLIC: void __rep_fire_event (ENV *, uint32_t, void *);
- */
 void __rep_fire_event(ENV *env, uint32_t event, void *info)
 {
     int ret;
@@ -2294,12 +2197,9 @@ void __rep_fire_event(ENV *env, uint32_t event, void *info)
 }
 
 /*
- * __rep_msg --
  *      Rep system diagnostic messaging routine.
  * This function is called from the __db_msg subsystem to
  * write out diagnostic messages to replication-owned files.
- *
- * PUBLIC: void __rep_msg (const ENV *, const char *);
  */
 void __rep_msg(const ENV *env, const char *msg)
 {
@@ -2342,8 +2242,6 @@ void __rep_msg(const ENV *env, const char *msg)
 }
 
 /*
- * PUBLIC: int __rep_notify_threads (ENV *, rep_waitreason_t);
- *
  * Caller must hold rep region mutex.  In the AWAIT_LSN case, caller must also
  * hold mtx_clientdb.
  */
@@ -2398,8 +2296,6 @@ out:
  * DB_TIMEOUT if not.
  *
  * Caller must hold REP_SYSTEM lock and/or mtx_clientdb as appropriate.
- *
- * PUBLIC: int __rep_check_goal (ENV *, struct rep_waitgoal *);
  */
 int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
 {
@@ -2461,11 +2357,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
 }
 
 /*
- * __rep_log_backup --
- *
  * Walk backwards in the log looking for specific kinds of records.
- *
- * PUBLIC: int __rep_log_backup (ENV *, DB_LOGC *, DB_LSN *, uint32_t);
  */
 int __rep_log_backup(ENV *env, DB_LOGC *logc, DB_LSN *lsn, uint32_t match)
 {
@@ -2488,11 +2380,7 @@ int __rep_log_backup(ENV *env, DB_LOGC *logc, DB_LSN *lsn, uint32_t match)
 }
 
 /*
- * __rep_get_maxpermlsn --
- *
  * Safely retrieve the current max_perm_lsn value.
- *
- * PUBLIC: int __rep_get_maxpermlsn (ENV *, DB_LSN *);
  */
 int __rep_get_maxpermlsn(ENV *env, DB_LSN *max_perm_lsnp)
 {
@@ -2516,13 +2404,9 @@ int __rep_get_maxpermlsn(ENV *env, DB_LSN *max_perm_lsnp)
 }
 
 /*
- * __rep_is_internal_rep_file --
- *
  * Return 1 if filename is an internal replication file; 0 otherwise.
  * Works for all internal replication files including internal database
  * files.
- *
- * PUBLIC: int __rep_is_internal_rep_file (char *);
  */
 int __rep_is_internal_rep_file(char *filename)
 {
@@ -2531,8 +2415,6 @@ int __rep_is_internal_rep_file(char *filename)
 
 /*
  * Get the last generation number from the LSN history database.
- *
- * PUBLIC: int __rep_get_datagen (ENV *, uint32_t *);
  */
 int __rep_get_datagen(ENV *env, uint32_t *data_genp)
 {

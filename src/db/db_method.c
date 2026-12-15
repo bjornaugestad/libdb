@@ -61,7 +61,6 @@ static void __dbh_err(DB *, int, const char *, ...);
 static void __dbh_errx(DB *, const char *, ...);
 
 /*
- * db_create --
  *	DB constructor.
  *
  * EXTERN: int db_create (DB **, DB_ENV *, uint32_t);
@@ -124,10 +123,7 @@ err:
 }
 
 /*
- * __db_create_internal --
  *	DB constructor internal routine.
- *
- * PUBLIC: int __db_create_internal  (DB **, ENV *, uint32_t);
  */
 int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
 {
@@ -210,7 +206,6 @@ err:
 }
 
 /*
- * __db_init --
  *	Initialize a DB structure.
  */
 static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
@@ -325,10 +320,7 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
 }
 
 /*
- * __dbh_am_chk --
  *	Error if an unreasonable method is called.
- *
- * PUBLIC: int __dbh_am_chk (DB *, uint32_t);
  */
 int __dbh_am_chk(DB *dbp, uint32_t flags)
 {
@@ -353,7 +345,6 @@ int __dbh_am_chk(DB *dbp, uint32_t flags)
 }
 
 /*
- * __dbh_err --
  *	Db.err method.
  */
 static void
@@ -371,7 +362,6 @@ va_dcl
 }
 
 /*
- * __dbh_errx --
  *	Db.errx method.
  */
 static void
@@ -388,7 +378,6 @@ va_dcl
 }
 
 /*
- * __db_get_byteswapped --
  *	Return if database requires byte swapping.
  */
 static int __db_get_byteswapped(DB *dbp, int *isswapped)
@@ -400,7 +389,6 @@ static int __db_get_byteswapped(DB *dbp, int *isswapped)
 }
 
 /*
- * __db_get_dbname --
  *	Get the name of the database as passed to DB->open.
  */
 static int __db_get_dbname(DB *dbp, const char **fnamep, const char **dnamep)
@@ -415,7 +403,6 @@ static int __db_get_dbname(DB *dbp, const char **fnamep, const char **dnamep)
 }
 
 /*
- * __db_get_env --
  *	Get the DB_ENV handle that was passed to db_create.
  */
 static DB_ENV *__db_get_env(DB *dbp)
@@ -424,7 +411,6 @@ static DB_ENV *__db_get_env(DB *dbp)
 }
 
 /*
- * __db_get_mpf --
  *	Get the underlying DB_MPOOLFILE handle.
  */
 static DB_MPOOLFILE *__db_get_mpf(DB *dbp)
@@ -463,7 +449,6 @@ static int __db_get_transactional(DB *dbp)
 }
 
 /*
- * __db_get_type --
  *	Return type of underlying database.
  */
 static int __db_get_type(DB *dbp, DBTYPE *dbtype)
@@ -475,7 +460,6 @@ static int __db_get_type(DB *dbp, DBTYPE *dbtype)
 }
 
 /*
- * __db_get_append_recno --
  *	Get record number append routine.
  */
 static int __db_get_append_recno(DB *dbp, int (**funcp)(DB *, DBT *, db_recno_t))
@@ -487,7 +471,6 @@ static int __db_get_append_recno(DB *dbp, int (**funcp)(DB *, DBT *, db_recno_t)
     return 0;
 }
 /*
- * __db_set_append_recno --
  *	Set record number append routine.
  */
 static int __db_set_append_recno(DB *dbp, int (*func)(DB *, DBT *, db_recno_t))
@@ -501,7 +484,6 @@ static int __db_set_append_recno(DB *dbp, int (*func)(DB *, DBT *, db_recno_t))
 }
 
 /*
- * __db_get_cachesize --
  *	Get underlying cache size.
  */
 static int __db_get_cachesize(DB *dbp, uint32_t *cache_gbytesp, uint32_t *cache_bytesp,
@@ -513,7 +495,6 @@ static int __db_get_cachesize(DB *dbp, uint32_t *cache_gbytesp, uint32_t *cache_
 }
 
 /*
- * __db_set_cachesize --
  *	Set underlying cache size.
  */
 static int __db_set_cachesize(DB *dbp, uint32_t cache_gbytes, uint32_t cache_bytes, int ncache)
@@ -551,7 +532,6 @@ static int __db_get_create_dir(DB *dbp, const char **dirp)
 }
 
 /*
- * __db_get_dup_compare --
  *	Get duplicate comparison routine.
  */
 static int __db_get_dup_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
@@ -572,7 +552,6 @@ static int __db_get_dup_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const 
 }
 
 /*
- * __db_set_dup_compare --
  *	Set duplicate comparison routine.
  */
 static int __db_set_dup_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
@@ -596,9 +575,6 @@ static int __db_set_dup_compare(DB *dbp, int (*func)(DB *, const DBT *, const DB
     return 0;
 }
 
-/*
- * __db_get_encrypt_flags --
- */
 static int __db_get_encrypt_flags(DB *dbp, uint32_t *flagsp)
 {
     DB_ILLEGAL_IN_ENV(dbp, "DB->get_encrypt_flags");
@@ -607,7 +583,6 @@ static int __db_get_encrypt_flags(DB *dbp, uint32_t *flagsp)
 }
 
 /*
- * __db_set_encrypt --
  *	Set database passwd.
  */
 static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
@@ -692,7 +667,6 @@ static int __db_set_lk_exclusive(DB *dbp, int nowait)
 }
 
 /*
- * __db_map_flags --
  *	Maps between public and internal flag values.
  *      This function doesn't check for validity, so it can't fail.
  */
@@ -712,9 +686,6 @@ static void __db_map_flags(uint32_t *inflagsp, uint32_t *outflagsp)
     }
 }
 
-/*
- * __db_get_assoc_flags --
- */
 static int __db_get_assoc_flags(DB *dbp, uint32_t *flagsp)
 {
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_assoc_flags");
@@ -724,10 +695,7 @@ static int __db_get_assoc_flags(DB *dbp, uint32_t *flagsp)
 }
 
 /*
- * __db_get_flags --
  *	The DB->get_flags method.
- *
- * PUBLIC: int __db_get_flags (DB *, uint32_t *);
  */
 int __db_get_flags(DB *dbp, uint32_t *flagsp)
 {
@@ -759,10 +727,7 @@ int __db_get_flags(DB *dbp, uint32_t *flagsp)
 }
 
 /*
- * __db_set_flags --
  *	DB->set_flags.
- *
- * PUBLIC: int  __db_set_flags (DB *, uint32_t);
  */
 int __db_set_flags(DB *dbp, uint32_t flags)
 {
@@ -793,10 +758,7 @@ int __db_set_flags(DB *dbp, uint32_t flags)
 }
 
 /*
- * __db_get_lorder --
  *	Get whether lorder is swapped or not.
- *
- * PUBLIC: int  __db_get_lorder (DB *, int *);
  */
 int __db_get_lorder(DB *dbp, int *db_lorderp)
 {
@@ -819,10 +781,7 @@ int __db_get_lorder(DB *dbp, int *db_lorderp)
 }
 
 /*
- * __db_set_lorder --
  *	Set whether lorder is swapped or not.
- *
- * PUBLIC: int  __db_set_lorder (DB *, int);
  */
 int __db_set_lorder(DB *dbp, int db_lorder)
 {
@@ -872,10 +831,7 @@ static int __db_get_pagesize(DB *dbp, uint32_t *db_pagesizep)
 }
 
 /*
- * __db_set_pagesize --
  *	DB->set_pagesize
- *
- * PUBLIC: int  __db_set_pagesize (DB *, uint32_t);
  */
 int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
 {

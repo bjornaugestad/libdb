@@ -74,7 +74,6 @@ static int __dbreg_pluck_id(ENV *, int32_t);
  */
 
 /*
- * __dbreg_setup --
  *	Allocate and initialize an FNAME structure.  The FNAME structures
  * live in the log shared region and map one-to-one with open database handles.
  * When the handle needs to be logged, the FNAME should have a valid fid
@@ -82,8 +81,6 @@ static int __dbreg_pluck_id(ENV *, int32_t);
  * entry.  If we later discover that the handle needs to be logged, we can
  * allocate a id for it later.  (This happens when the handle is on a
  * replication client that later becomes a master.)
- *
- * PUBLIC: int __dbreg_setup (DB *, const char *, const char *, uint32_t);
  */
 int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create_txnid)
 {
@@ -181,11 +178,8 @@ err:
 }
 
 /*
- * __dbreg_teardown --
  *	Destroy a DB handle's FNAME struct.  This is only called when closing
  * the DB.
- *
- * PUBLIC: int __dbreg_teardown (DB *);
  */
 int __dbreg_teardown(DB *dbp)
 {
@@ -208,10 +202,7 @@ int __dbreg_teardown(DB *dbp)
 }
 
 /*
- * __dbreg_teardown_int --
  *	Destroy an FNAME struct.
- *
- * PUBLIC: int __dbreg_teardown_int (ENV *, FNAME *);
  */
 int __dbreg_teardown_int(ENV *env, FNAME *fnp)
 {
@@ -246,12 +237,9 @@ int __dbreg_teardown_int(ENV *env, FNAME *fnp)
 }
 
 /*
- * __dbreg_new_id --
  *	Get an unused dbreg id to this database handle.
  *	Used as a wrapper to acquire the mutex and
  *	only set the id on success.
- *
- * PUBLIC: int __dbreg_new_id (DB *, DB_TXN *);
  */
 int __dbreg_new_id(DB *dbp, DB_TXN *txn)
 {
@@ -280,12 +268,9 @@ int __dbreg_new_id(DB *dbp, DB_TXN *txn)
 }
 
 /*
- * __dbreg_get_id --
  *	Assign an unused dbreg id to this database handle.
  *	Assume the caller holds the mtx_filelist locked.  Assume the
  *	caller will set the fnp->id field with the id we return.
- *
- * PUBLIC: int __dbreg_get_id (DB *, DB_TXN *, int32_t *);
  */
 int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
 {
@@ -357,10 +342,7 @@ err:
 }
 
 /*
- * __dbreg_assign_id --
  *	Assign a particular dbreg id to this database handle.
- *
- * PUBLIC: int __dbreg_assign_id (DB *, int32_t, int);
  */
 int __dbreg_assign_id(DB *dbp, int32_t id, int deleted)
 {
@@ -451,11 +433,8 @@ err:
 }
 
 /*
- * __dbreg_revoke_id --
  *	Take a log id away from a dbp, in preparation for closing it,
  *	but without logging the close.
- *
- * PUBLIC: int __dbreg_revoke_id (DB *, int, int32_t);
  */
 int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
 {
@@ -479,12 +458,8 @@ int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
     return (__dbreg_revoke_id_int(dbp->env, dbp->log_filename, have_lock, push, force_id));
 }
 /*
- * __dbreg_revoke_id_int --
  *	Revoke a log, in preparation for closing it, but without logging
  *	the close.
- *
- * PUBLIC: int __dbreg_revoke_id_int
- * PUBLIC:     (ENV *, FNAME *, int, int, int32_t);
  */
 int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t force_id)
 {
@@ -538,11 +513,8 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
 }
 
 /*
- * __dbreg_close_id --
  *	Take a dbreg id away from a dbp that we're closing, and log
  * the unregistry if the refcount goes to 0.
- *
- * PUBLIC: int __dbreg_close_id (DB *, DB_TXN *, uint32_t);
  */
 int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
 {
@@ -611,11 +583,8 @@ no_log:
     return ret;
 }
 /*
- * __dbreg_close_id_int --
  *	Close down a dbreg id and log the unregistry.  This is called only
  * when a transaction has the last ref to the fname.
- *
- * PUBLIC: int __dbreg_close_id_int (ENV *, FNAME *, uint32_t, int);
  */
 int __dbreg_close_id_int(ENV *env, FNAME *fnp, uint32_t op, int locked)
 {
@@ -653,13 +622,9 @@ err:
 }
 
 /*
- * __dbreg_failchk --
- *
  * Look for entries that belong to dead processes and either close them
  * out or, if there are pending transactions, just remove the mutex which
  * will get discarded later.
- *
- * PUBLIC: int __dbreg_failchk (ENV *);
  */
 int __dbreg_failchk(ENV *env)
 {
@@ -708,16 +673,11 @@ int __dbreg_failchk(ENV *env)
     return ret;
 }
 /*
- * __dbreg_log_close --
- *
  * Log a close of a database.  Called when closing a file or when a
  * replication client is becoming a master.  That closes all the
  * files it previously had open.
  *
  * Assumes caller holds the lp->mutex_filelist lock already.
- *
- * PUBLIC: int __dbreg_log_close __P((ENV *, FNAME *,
- * PUBLIC:    DB_TXN *, uint32_t));
  */
 int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
 {
@@ -830,7 +790,6 @@ static int __dbreg_pop_id(ENV *env, int32_t *id)
 }
 
 /*
- * __dbreg_pluck_id --
  *	Remove a particular dbreg id from the stack of free ids.  This is
  * used when we open a file, as in recovery, with a specific ID that might
  * be on the stack.
@@ -871,7 +830,6 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
 }
 
 /*
- * __dbreg_log_id --
  *	Used for in-memory named files.  They are created in mpool and
  * are given id's early in the open process so that we can read and
  * create pages in the mpool for the files.  However, at the time that
@@ -879,8 +837,6 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
  * meta-data may not be fully known, so we can't do a full dbregister.
  * This is a routine exported that will log a complete dbregister
  * record that will allow for both recovery and replication.
- *
- * PUBLIC: int __dbreg_log_id (DB *, DB_TXN *, int32_t, int);
  */
 int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
 {

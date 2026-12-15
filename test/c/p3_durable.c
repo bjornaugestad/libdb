@@ -141,7 +141,6 @@ static int open_db(DB_ENV *dbenv, DB **dbpp, uint32_t flags)
 }
 
 /*
- * m_writer --
  *	Commit n transactions DB_TXN_SYNC under DB_LOG_DIRECT and announce each
  *	one as durable.  Exits hard: no close, no checkpoint, no flush.
  */
@@ -212,7 +211,6 @@ static int m_writer(const char *name, int n)
 }
 
 /*
- * m_verify --
  *	Run recovery and require every acked commit to be present and correct.
  */
 static int m_verify(const char *name, int n)
@@ -327,7 +325,6 @@ err:
 }
 
 /*
- * m_group --
  *	Group commit under DB_LOG_DIRECT: commits must outnumber log flushes,
  *	and at least one flush must have covered more than one commit.
  */

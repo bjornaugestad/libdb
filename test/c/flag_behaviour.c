@@ -125,7 +125,6 @@ static void verdict(const char *name, const char *v, const char *fmt, ...)
 }
 
 /*
- * fdinfo_scan --
  *	Find every open descriptor whose /proc/self/fd link contains MATCH and
  *	report how many there were plus the OR and AND of their open flags.
  *
@@ -197,7 +196,6 @@ static int fdinfo_scan(const char *match, long *orp, long *andp, char *say, size
 }
 
 /*
- * open_log_min --
  *	The LOWEST log file number currently open.  log_set_config takes effect
  *	on the next log file OPEN, so probing a descriptor that predates the call
  *	reports a false negative; requiring every open log file to be number 2
@@ -248,7 +246,6 @@ static void fillval(char *buf, int key)
 }
 
 /*
- * workload --
  *	Write NKEYS records, force them to the data file, and read them all
  *	back.  This is what makes the fd probe meaningful: the descriptor must
  *	have carried real I/O under the flag, not merely have been opened.
@@ -303,7 +300,6 @@ static const uint32_t ENVFLAGS =
 static const uint32_t ENVFLAGS_MPOOL_ONLY = DB_CREATE | DB_INIT_MPOOL;
 
 /*
- * open_env --
  *	Open an environment with OFLAGS, optionally setting ENV_FLAG before the
  *	open and LOG_FLAG through DB_ENV->log_set_config.  Sets *unsupp when the
  *	library was built without O_DIRECT so the caller can SKIP loudly.
@@ -383,7 +379,6 @@ static int open_db(DB_ENV *dbenv, DB **dbpp, uint32_t dbflags)
 }
 
 /*
- * probe_file --
  *	Assert WANT (a mask of O_DIRECT / O_DSYNC) is set on every descriptor
  *	open on SUFFIX, or -- when want == 0 -- that neither bit is set on any.
  */
@@ -427,7 +422,6 @@ static void probe_file(const char *name, const char *match, long want)
 /* ------------------------------------------------------------------ modes */
 
 /*
- * m_datafile --
  *	control / direct_db / dsync_db: open an env (optionally with the flag),
  *	create the database, run the workload, and probe the DATA file's fds.
  */
@@ -483,7 +477,6 @@ static int m_datafile(const char *name, uint32_t env_flag, long want)
 }
 
 /*
- * m_logfile --
  *	direct_log / dsync_log.  log_set_config takes effect when the log file
  *	is next OPENED, so this shrinks the log file size, writes enough to roll
  *	past the file that was open when the flag was set, and probes the log
@@ -584,7 +577,6 @@ out:
 }
 
 /*
- * m_direct_mpf --
  *	DB_DIRECT through the DB_MPOOLFILE->open path, which does NOT go through
  *	__fop_read_meta.  It therefore isolates P2: if this passes while
  *	direct_db XFAILs, the O_DIRECT plumbing in os_open works and the defect
@@ -648,7 +640,6 @@ static int m_direct_mpf(const char *name)
 }
 
 /*
- * m_syncs --
  *	DB_LOG_WRNOSYNC, asserted on the MECHANISM.  DB_TXN_WRITE_NOSYNC makes
  *	__txn_commit pass DB_LOG_WRNOSYNC to log_put, which WRITES the log
  *	buffer but does not fsync it.  So against the default (DB_TXN_SYNC
@@ -741,7 +732,6 @@ out:
 }
 
 /*
- * m_closesync --
  *	DB_NOSYNC on DB->close.  The flag's whole meaning is "do not flush this
  *	handle's dirty pages on close", which is only observable as the ABSENCE
  *	of the I/O -- so the assertion is made by the runner, which counts

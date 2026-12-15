@@ -10,10 +10,7 @@
 
 #include "db_int.h"
 /*
- * __os_concat_path --
  *	Concatenate two elements of a path.
- * PUBLIC: int __os_concat_path __P((char *,
- * PUBLIC:     size_t, const char *, const char *));
  */
 int __os_concat_path(char *dest, size_t destsize, const char *path, const char *file)
 {

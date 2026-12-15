@@ -20,10 +20,7 @@
  */
 
 /*
- * __db_no_heap_am --
  *	Error when a Berkeley DB build doesn't include the access method.
- *
- * PUBLIC: int __db_no_heap_am (ENV *);
  */
 int __db_no_heap_am(env)
 ENV *env;

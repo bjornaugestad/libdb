@@ -31,12 +31,6 @@ static int __memp_close_flush_files(ENV *, int);
 static int __memp_sync_files(ENV *);
 static int __memp_sync_file __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t));
 
-/*
- * __memp_walk_files --
- * PUBLIC: int __memp_walk_files __P((ENV *, MPOOL *,
- * PUBLIC:	int (*) __P((ENV *, MPOOLFILE *, void *,
- * PUBLIC:	uint32_t *, uint32_t)), void *, uint32_t *, uint32_t));
- */
 int __memp_walk_files(ENV *env, MPOOL *mp,
     int (*func)(ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t), void *arg, uint32_t *countp,
     uint32_t flags)
@@ -67,11 +61,8 @@ int __memp_walk_files(ENV *env, MPOOL *mp,
 }
 
 /*
- * __memp_discard_all_mpfs --
  *	Force discard all mpoolfiles. When closing a private environment, we
  *	always want to discard all mpoolfiles to avoid memory leak.
- *
- * PUBLIC: int __memp_discard_all_mpfs (ENV *, MPOOL *);
  */
 int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
 {
@@ -99,10 +90,7 @@ int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
 }
 
 /*
- * __memp_sync_pp --
  *	ENV->memp_sync pre/post processing.
- *
- * PUBLIC: int __memp_sync_pp (DB_ENV *, DB_LSN *);
  */
 int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
 {
@@ -128,10 +116,7 @@ int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
 }
 
 /*
- * __memp_sync --
  *	ENV->memp_sync.
- *
- * PUBLIC: int __memp_sync (ENV *, uint32_t, DB_LSN *);
  */
 int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
 {
@@ -168,10 +153,7 @@ int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
 }
 
 /*
- * __memp_fsync_pp --
  *	DB_MPOOLFILE->sync pre/post processing.
- *
- * PUBLIC: int __memp_fsync_pp (DB_MPOOLFILE *);
  */
 int __memp_fsync_pp(DB_MPOOLFILE *dbmfp)
 {
@@ -190,10 +172,7 @@ int __memp_fsync_pp(DB_MPOOLFILE *dbmfp)
 }
 
 /*
- * __memp_fsync --
  *	DB_MPOOLFILE->sync.
- *
- * PUBLIC: int __memp_fsync (DB_MPOOLFILE *);
  */
 int __memp_fsync(DB_MPOOLFILE *dbmfp)
 {
@@ -220,10 +199,7 @@ int __memp_fsync(DB_MPOOLFILE *dbmfp)
 }
 
 /*
- * __mp_xxx_fh --
  *	Return a file descriptor for DB 1.85 compatibility locking.
- *
- * PUBLIC: int __mp_xxx_fh (DB_MPOOLFILE *, DB_FH **);
  */
 int __mp_xxx_fh(DB_MPOOLFILE *dbmfp, DB_FH **fhp)
 {
@@ -252,11 +228,7 @@ int __mp_xxx_fh(DB_MPOOLFILE *dbmfp, DB_FH **fhp)
 }
 
 /*
- * __memp_sync_int --
  *	Mpool sync internal function.
- *
- * PUBLIC: int __memp_sync_int __P((ENV *,
- * PUBLIC:     DB_MPOOLFILE *, uint32_t, uint32_t, uint32_t *, int *));
  */
 int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_t flags,
     uint32_t *wrote_totalp, int *interruptedp)
@@ -919,7 +891,6 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
 }
 
 /*
- * __memp_sync_files --
  *	Sync all the files in the environment, open or not.
  */
 static int __memp_sync_files(ENV *env)
@@ -971,10 +942,7 @@ retry:
 }
 
 /*
- * __memp_mf_sync --
  *	Flush an MPOOLFILE, when no currently open handle is available.
- *
- * PUBLIC: int __memp_mf_sync (DB_MPOOL *, MPOOLFILE *, int);
  */
 int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
 {
@@ -1015,7 +983,6 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
 }
 
 /*
- * __memp_close_flush_files --
  *	Close files opened only to flush buffers.
  */
 static int __memp_close_flush_files(ENV *env, int dosync)

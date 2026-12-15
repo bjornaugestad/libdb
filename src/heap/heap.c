@@ -83,10 +83,7 @@ static int __heapc_split(DBC *, DBT *, DBT *, int);
     } while (0)
 
 /*
- * __heapc_init --
  *	Initialize the access private portion of a cursor
- *
- * PUBLIC: int __heapc_init (DBC *);
  */
 int __heapc_init(DBC *dbc)
 {
@@ -416,11 +413,7 @@ err:
 }
 
 /*
- * __heap_ditem --
  *   Remove an item from a page.
- *
- * PUBLIC: int __heap_ditem
- * PUBLIC:   (DBC *, PAGE *, uint32_t, uint32_t);
  */
 int __heap_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
@@ -489,7 +482,6 @@ static int __heapc_destroy(DBC *dbc)
 }
 
 /*
- * __heapc_get --
  *	Get using a cursor (heap).
  */
 static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
@@ -902,7 +894,6 @@ err:
 #undef IS_FIRST
 #define IS_FIRST (last_rid.pgno == PGNO_INVALID)
 /*
- * __heapc_reloc_partial --
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
@@ -1283,7 +1274,6 @@ err:
 }
 
 /*
- * __heapc_reloc --
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
@@ -1485,8 +1475,6 @@ err:
 }
 
 /*
- * __heapc_put --
- *
  * Put using a cursor.  If the given key exists, update the associated data.  If
  * the given key does not exsist, return an error.
  */
@@ -1687,7 +1675,6 @@ err:
 }
 
 /*
- * __heap_getpage --
  *	Return a page with sufficient free space.  The page will be write locked
  *	and marked dirty.
  */
@@ -2037,11 +2024,7 @@ err:
 }
 
 /*
- * __heap_append --
  *	Add an item to a heap database.
- *
- * PUBLIC: int __heap_append
- * PUBLIC:     (DBC *, DBT *, DBT *);
  */
 int __heap_append(DBC *dbc, DBT *key, DBT *data)
 {
@@ -2319,12 +2302,8 @@ err:
 }
 
 /*
- * __heapc_pitem --
  *	Put an item on a heap page.  Copy all bytes from the header (if any)
  *	first and then copy from data.
- *
- * PUBLIC: int __heap_pitem __P((DBC *,
- * PUBLIC:	PAGE *, uint32_t, uint32_t, DBT *, DBT *));
  */
 int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
@@ -2390,11 +2369,8 @@ int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr
 }
 
 /*
- * __heapc_dup --
  *      Duplicate a heap cursor, such that the new one holds appropriate
  *      locks for the position of the original.
- *
- * PUBLIC: int __heapc_dup (DBC *, DBC *);
  */
 int __heapc_dup(DBC *orig_dbc, DBC *new_dbc)
 {
@@ -2407,12 +2383,8 @@ int __heapc_dup(DBC *orig_dbc, DBC *new_dbc)
 }
 
 /*
- * __heapc_gsplit --
  *      Get a heap split record.  The page pointed to by the cursor must
  *	be the first segment of this record.
- *
- * PUBLIC: int __heapc_gsplit __P((DBC *,
- * PUBLIC:     DBT *, void **, uint32_t *));
  */
 int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
 {
@@ -2607,10 +2579,7 @@ err:
     return ret;
 }
 /*
- * __heapc_refresh --
  *      do the proper set up for cursor reuse.
- *
- * PUBLIC: int __heapc_refresh (DBC *);
  */
 int __heapc_refresh(DBC *dbc)
 {

@@ -11,7 +11,6 @@
 #include "db_int.h"
 
 /*
- * __os_csprng --
  *	Fill a buffer with cryptographically strong random bytes from the
  *	operating system.
  *
@@ -24,8 +23,6 @@
  *	Returns 0 on success, or a non-zero error if no OS entropy source is
  *	available; callers MUST handle failure rather than silently falling back
  *	to a weak source.
- *
- * PUBLIC: int __os_csprng (ENV *, void *, size_t);
  */
 int __os_csprng(ENV *env __attribute__((unused)), void *buf, size_t len)
 {

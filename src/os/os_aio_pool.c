@@ -292,7 +292,6 @@ static const DB_AIO_BACKEND __aio_pool_backend = {"threadpool", __aio_pool_submi
                                                   NULL, __aio_pool_destroy};
 
 /*
- * __os_aio_pool_init --
  *	Attach the thread-pool backend to a context.  No worker threads are
  *	created here; the shared pool starts lazily on the first submit.
  *
@@ -324,9 +323,7 @@ int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
 #else /* !HAVE_AIO_THREADPOOL */
 
 /*
- * __os_aio_pool_init --
  *	Thread-pool offload not configured.
- *
  */
 int __os_aio_pool_init(env, ctx)
 ENV *env;

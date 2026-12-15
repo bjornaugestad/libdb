@@ -16,10 +16,7 @@
 
 #ifdef HAVE_STATISTICS
 /*
- * __heap_stat --
  *	Gather/print the heap statistics
- *
- * PUBLIC: int __heap_stat (DBC *, void *, uint32_t);
  */
 int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
 {
@@ -106,10 +103,7 @@ err: /* Discard metadata page. */
 }
 
 /*
- * __heap_stat_print --
  *	Display heap statistics.
- *
- * PUBLIC: int __heap_stat_print (DBC *, uint32_t);
  */
 int __heap_stat_print(DBC *dbc, uint32_t flags)
 {
@@ -142,10 +136,7 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
 }
 
 /*
- * __heap_print_cursor --
  *	Display the current cursor.
- *
- * PUBLIC: void __heap_print_cursor (DBC *);
  */
 void __heap_print_cursor(DBC *dbc __attribute__((unused)))
 {
@@ -154,10 +145,7 @@ void __heap_print_cursor(DBC *dbc __attribute__((unused)))
 }
 
 /*
- * __heap_stat_callback --
  *	Statistics callback.
- *
- * PUBLIC: int __heap_stat_callback (DBC *, PAGE *, void *, int *);
  */
 int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 {
@@ -204,11 +192,7 @@ uint32_t flags;
 #endif
 
 /*
- * __heap_traverse --
  *	Walk a Heap database.
- *
- * PUBLIC: int __heap_traverse __P((DBC *,
- * PUBLIC:     int (*)(DBC *, PAGE *, void *, int *), void *));
  */
 int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), void *cookie)
 {

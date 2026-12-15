@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __db_util_logset --
  *	Log that we're running.
- *
- * PUBLIC: int __db_util_logset (const char *, char *);
  */
 int __db_util_logset(const char *progname, char *fname)
 {

@@ -11,7 +11,6 @@
 #include "db_int.h"
 
 /*
- * __db_zero_fill --
  *	Zero out bytes in the file.
  *
  *	Pages allocated by writing pages past end-of-file are not zeroed,
@@ -22,8 +21,6 @@
  *	page subsequent to this one might reach the disk first, and if we
  *	crashed at the right moment, leave us with this page as the one
  *	allocated by writing a page past it in the file.
- *
- * PUBLIC: int __db_zero_fill (ENV *, DB_FH *);
  */
 int __db_zero_fill(ENV *env __attribute__((unused)), DB_FH *fhp __attribute__((unused)))
 {
@@ -90,11 +87,7 @@ err:
 }
 
 /*
- * __db_zero --
  *	Zero to the end of the file.
- *
- * PUBLIC: int __db_zero_extend __P((ENV *,
- * PUBLIC:     DB_FH *, db_pgno_t, db_pgno_t, uint32_t));
  */
 int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, uint32_t pgsize)
 {

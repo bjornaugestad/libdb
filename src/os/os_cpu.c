@@ -17,10 +17,7 @@
 #endif
 
 /*
- * __os_cpu_count --
  *	Return the number of CPUs.
- *
- * PUBLIC: uint32_t __os_cpu_count (void);
  */
 uint32_t __os_cpu_count(void)
 {

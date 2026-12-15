@@ -141,7 +141,6 @@ static int soak_is_giveup(int rc)
 }
 
 /*
- * soak_resource_rc --
  *	Is this rc the resource exhaustion we are hunting?  ENOMEM from a
  *	libdb region allocation is the #137/#138 failure mode.  It is NOT
  *	treated as a harness error: recording it and continuing gives a much
@@ -169,7 +168,6 @@ static void soak_rmtree(const char *dir)
 }
 
 /*
- * soak_env_open --
  *	One long-lived environment.  The region sizes are deliberately left
  *	at their defaults: the point of the tier is that a correct engine
  *	does not need a bigger region to run 2000 sequential transactions,
@@ -218,7 +216,6 @@ static void soak_env_close(void)
 }
 
 /*
- * soak_sample_now --
  *	Read every counter through the public stat APIs.  DB_STAT_SUBSYSTEM
  *	is not used; each call is the plain documented one so the tier stays
  *	a legitimate API consumer.
@@ -520,7 +517,6 @@ static soak_workload workloads[] = {
  *	because a single noisy endpoint should not decide the verdict.
  */
 /*
- * soak_peak_grew --
  *	Does counter `c' peak HIGHER in the second half of [lo, hi) than in the
  *	first?  This separates a genuine leak from a bounded sawtooth: a leak
  *	climbs, so its later peaks exceed its earlier ones, while bookkeeping
@@ -572,7 +568,6 @@ static double soak_slope(const soak_sample *s, int lo, int hi, int c)
 }
 
 /*
- * run_workload --
  *	Returns 0 if the outcome matched the expectation, 1 if not.
  */
 static int run_workload(soak_workload *w)

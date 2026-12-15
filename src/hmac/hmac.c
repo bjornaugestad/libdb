@@ -38,7 +38,6 @@ static void __db_hmac(uint8_t *, uint8_t *, size_t, uint8_t *);
  */
 
 /*
- * __db_hmac --
  *	Do a hashed MAC.
  */
 static void __db_hmac(uint8_t *k, uint8_t *data, size_t data_len, uint8_t *mac)
@@ -73,11 +72,7 @@ static void __db_hmac(uint8_t *k, uint8_t *data, size_t data_len, uint8_t *mac)
 }
 
 /*
- * __db_chksum --
  *	Create a MAC/SHA1 checksum.
- *
- * PUBLIC: void __db_chksum __P((void *,
- * PUBLIC:     uint8_t *, size_t, uint8_t *, uint8_t *));
  */
 void __db_chksum(void *hdr, uint8_t *data, size_t data_len, uint8_t *mac_key, uint8_t *store)
 {
@@ -118,10 +113,7 @@ void __db_chksum(void *hdr, uint8_t *data, size_t data_len, uint8_t *mac_key, ui
     return;
 }
 /*
- * __db_derive_mac --
  *	Create a MAC/SHA1 key.
- *
- * PUBLIC: void __db_derive_mac (uint8_t *, size_t, uint8_t *);
  */
 void __db_derive_mac(uint8_t *passwd, size_t plen, uint8_t *mac_key)
 {
@@ -138,13 +130,9 @@ void __db_derive_mac(uint8_t *passwd, size_t plen, uint8_t *mac_key)
 }
 
 /*
- * __db_check_chksum --
  *	Verify a checksum.
  *
  *	Return 0 on success, >0 (errno) on error, -1 on checksum mismatch.
- *
- * PUBLIC: int __db_check_chksum __P((ENV *,
- * PUBLIC:     void *, DB_CIPHER *, uint8_t *, void *, size_t, int));
  */
 int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum, void *data,
     size_t data_len, int is_hmac)

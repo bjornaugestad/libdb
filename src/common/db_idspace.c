@@ -28,14 +28,10 @@ static int __db_idcmp(const void *a, const void *b)
 }
 
 /*
- * __db_idspace --
- *
  * On input, minp and maxp contain the minimum and maximum valid values for
  * the name space and on return, they contain the minimum and maximum ids
  * available (by finding the biggest gap).  The minimum can be an inuse
  * value, but the maximum cannot be.
- *
- * PUBLIC: void __db_idspace (uint32_t *, int, uint32_t *, uint32_t *);
  */
 void __db_idspace(uint32_t *inuse, int n, uint32_t *minp, uint32_t *maxp)
 {

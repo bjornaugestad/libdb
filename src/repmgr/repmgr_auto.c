@@ -14,9 +14,6 @@ DB_LOG_RECSPEC __repmgr_member_desc[] = {
     {LOGREC_DBT, SSZ(__repmgr_member_args, host), "host", ""},
     {LOGREC_ARG, SSZ(__repmgr_member_args, port), "port", "%lu"},
     {LOGREC_Done, 0, "", ""}};
-/*
- * PUBLIC: int __repmgr_init_recover (ENV *, DB_DISTAB *);
- */
 int __repmgr_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;

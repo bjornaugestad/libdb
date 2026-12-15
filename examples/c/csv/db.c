@@ -100,7 +100,6 @@ csv_env_open(const char *home, int is_rdonly)
 }
 
 /*
- * csv_env_close --
  *	Discard the database environment.
  */
 int
@@ -130,7 +129,6 @@ csv_env_close()
 }
 
 /*
- * csv_secondary_open --
  *	Open any secondary indices.
  */
 int
@@ -209,7 +207,6 @@ csv_secondary_open()
 }
 
 /*
- * csv_secondary_close --
  *	Close any secondary indices.
  */
 int
@@ -228,7 +225,6 @@ csv_secondary_close()
 }
 
 /*
- * compare_uint32 --
  *	Compare two keys.
  */
 static int

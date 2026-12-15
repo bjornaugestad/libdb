@@ -12,10 +12,7 @@
 #include <stddef.h>
 
 /*
- * __mutex_alloc --
  *	Allocate a mutex from the mutex region.
- *
- * PUBLIC: int __mutex_alloc (ENV *, int, uint32_t, db_mutex_t *);
  */
 int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 {
@@ -50,11 +47,7 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 }
 
 /*
- * __mutex_alloc_int --
  *	Internal routine to allocate a mutex.
- *
- * PUBLIC: int __mutex_alloc_int
- * PUBLIC:	(ENV *, int, int, uint32_t, db_mutex_t *);
  */
 int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 {
@@ -170,10 +163,7 @@ nomem:
 }
 
 /*
- * __mutex_free --
  *	Free a mutex.
- *
- * PUBLIC: int __mutex_free (ENV *, db_mutex_t *);
  */
 int __mutex_free(ENV *env, db_mutex_t *indxp)
 {
@@ -230,10 +220,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
 }
 
 /*
- * __mutex_free_int --
  *	Internal routine to free a mutex.
- *
- * PUBLIC: int __mutex_free_int (ENV *, int, db_mutex_t *);
  */
 int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
 {
@@ -271,10 +258,7 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
 }
 
 /*
- * __mutex_refresh --
  *	Reinitialize a mutex, if we are not sure of its state.
- *
- * PUBLIC: int __mutex_refresh (ENV *, db_mutex_t);
  */
 int __mutex_refresh(ENV *env, db_mutex_t mutex)
 {

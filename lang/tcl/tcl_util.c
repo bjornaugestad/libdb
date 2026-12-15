@@ -15,10 +15,7 @@
 #include "dbinc/tcl_db.h"
 
 /*
- * bdb_RandCommand --
  *	Implements rand* functions.
- *
- * PUBLIC: int bdb_RandCommand (Tcl_Interp *, int, Tcl_Obj * CONST*);
  */
 int
 bdb_RandCommand(interp, objc, objv)
@@ -120,9 +117,6 @@ bdb_RandCommand(interp, objc, objv)
     return result;
 }
 
-/*
- * PUBLIC: int tcl_LockMutex (DB_ENV *, db_mutex_t);
- */
 int
 tcl_LockMutex(dbenv, mutex)
     DB_ENV *dbenv;
@@ -139,9 +133,6 @@ tcl_LockMutex(dbenv, mutex)
     return 0;
 }
 
-/*
- * PUBLIC: int tcl_UnlockMutex (DB_ENV *, db_mutex_t);
- */
 int
 tcl_UnlockMutex(dbenv, mutex)
     DB_ENV *dbenv;

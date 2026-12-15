@@ -15,10 +15,7 @@
 #include "dbinc/mp.h"
 
 /*
- * __env_fileid_reset_pp --
  *	ENV->fileid_reset pre/post processing.
- *
- * PUBLIC: int __env_fileid_reset_pp (DB_ENV *, const char *, uint32_t);
  */
 int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 {
@@ -46,10 +43,7 @@ int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 }
 
 /*
- * __env_fileid_reset --
  *	Reset the file IDs for every database in the file.
- * PUBLIC: int __env_fileid_reset
- * PUBLIC:	 (ENV *, DB_THREAD_INFO *, const char *, int);
  */
 int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
 {

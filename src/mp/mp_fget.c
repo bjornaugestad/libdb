@@ -19,11 +19,7 @@
 #endif
 
 /*
- * __memp_fget_pp --
  *	DB_MPOOLFILE->get pre/post processing.
- *
- * PUBLIC: int __memp_fget_pp
- * PUBLIC:     (DB_MPOOLFILE *, db_pgno_t *, DB_TXN *, uint32_t, void *);
  */
 int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint32_t flags,
     void *addrp)
@@ -92,7 +88,6 @@ err:
 }
 
 /*
- * __memp_si_rwconflict --
  *	SSI mechanism (b): a snapshot-safe reader R was handed the version
  *	visible at its read_lsn, but newer versions exist on the chain that R
  *	skipped -- each created by a concurrent writer W.  Record the
@@ -171,11 +166,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
 }
 
 /*
- * __memp_fget --
  *	Get a page from the file.
- *
- * PUBLIC: int __memp_fget __P((DB_MPOOLFILE *,
- * PUBLIC:     db_pgno_t *, DB_THREAD_INFO *, DB_TXN *, uint32_t, void *));
  */
 int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB_TXN *txn,
     uint32_t flags, void *addrp)
@@ -1237,7 +1228,6 @@ uint32_t __memp_opt_why[4];
 uint32_t __memp_opt_flags, __memp_opt_gen;
 
 /*
- * __memp_fget_opt --
  *	Optimistic (pin-free) page fetch -- RFC 0007 phase 1.
  *
  *	Locate the frame holding <mfp, pgno>, sample (gen, pgno, mf_offset) and
@@ -1260,9 +1250,6 @@ uint32_t __memp_opt_flags, __memp_opt_gen;
  *	about, and walking an unlocked SH_TAILQ would risk a wild pointer
  *	rather than a stale read.  What is removed is the atomic RMW on the
  *	frame that every other core also wants.
- *
- * PUBLIC: int __memp_fget_opt __P((DB_MPOOLFILE *,
- * PUBLIC:      db_pgno_t *, DB_THREAD_INFO *, BH_SAMPLE *, void *));
  */
 int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, BH_SAMPLE *sample,
     void *addrp)
@@ -1393,7 +1380,6 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
 }
 
 /*
- * __memp_fget_opt_valid --
  *	Has the frame this sample came from stayed exactly as it was?  Anything
  *	the caller read from the page is trustworthy only if this returns 1.
  *
@@ -1404,8 +1390,6 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
  *	NULL-tolerant and these two are documented as a pair the caller must use
  *	together; the asymmetry invited a caller to check a sample before
  *	knowing whether its fetch had succeeded, and faulted when one did.
- *
- * PUBLIC: int __memp_fget_opt_valid (BH_SAMPLE *);
  */
 int __memp_fget_opt_valid(BH_SAMPLE *sample)
 {
@@ -1413,13 +1397,9 @@ int __memp_fget_opt_valid(BH_SAMPLE *sample)
 }
 
 /*
- * __memp_fget_opt_release --
  *	Drop the pin record taken by __memp_fget_opt.  Must be called whether
  *	or not validation succeeded (the record is what keeps the frame from
  *	being evicted, and leaking one wedges the frame).
- *
- * PUBLIC: void __memp_fget_opt_release __P((ENV *,
- * PUBLIC:      DB_THREAD_INFO *, BH_SAMPLE *));
  */
 void __memp_fget_opt_release(ENV *env, DB_THREAD_INFO *ip, BH_SAMPLE *sample)
 {

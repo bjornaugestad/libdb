@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_unique_id --
  *	Return a unique 32-bit value.
- *
- * PUBLIC: void __os_unique_id (ENV *, uint32_t *);
  */
 void __os_unique_id(ENV *env, uint32_t *idp)
 {

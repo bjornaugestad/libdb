@@ -23,10 +23,7 @@ static int __env_in_api(ENV *);
 static void __env_clear_state(ENV *);
 
 /*
- * __env_failchk_pp --
  *	ENV->failchk pre/post processing.
- *
- * PUBLIC: int __env_failchk_pp (DB_ENV *, uint32_t);
  */
 int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -66,10 +63,7 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
     return ret;
 }
 /*
- * __env_failchk_int --
  *	Process the subsystem failchk routines
- *
- * PUBLIC: int __env_failchk_int (DB_ENV *);
  */
 int __env_failchk_int(DB_ENV *dbenv)
 {
@@ -113,9 +107,7 @@ err:
 }
 
 /*
- * __env_thread_size --
  *	Initial amount of memory for thread info blocks.
- * PUBLIC: size_t __env_thread_size (ENV *, size_t);
  */
 size_t __env_thread_size(ENV *env, size_t other_alloc)
 {
@@ -156,9 +148,7 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
 }
 
 /*
- * __env_thread_max --
  *	Return the amount of extra memory to hold thread information.
- * PUBLIC: size_t __env_thread_max (ENV *);
  */
 size_t __env_thread_max(ENV *env)
 {
@@ -184,10 +174,7 @@ size_t __env_thread_max(ENV *env)
 }
 
 /*
- * __env_thread_init --
  *	Initialize the thread control block table.
- *
- * PUBLIC: int __env_thread_init (ENV *, int);
  */
 int __env_thread_init(ENV *env, int during_creation)
 {
@@ -247,10 +234,7 @@ int __env_thread_init(ENV *env, int during_creation)
 }
 
 /*
- * __env_thread_destroy --
  *	Destroy the thread control block table.
- *
- * PUBLIC: void __env_thread_destroy (ENV *);
  */
 void __env_thread_destroy(ENV *env)
 {
@@ -283,7 +267,6 @@ void __env_thread_destroy(ENV *env)
 }
 
 /*
- * __env_in_api --
  *	Look for threads which died in the api and complain.
  *	If no threads died but there are blocked threads unpin
  *	any buffers they may have locked.
@@ -341,7 +324,6 @@ static int __env_in_api(ENV *env)
 }
 
 /*
- * __env_clear_state --
  *	Look for threads which died while blockedi and clear them..
  */
 static void __env_clear_state(ENV *env)
@@ -362,9 +344,6 @@ struct __db_threadid {
     db_threadid_t tid;
 };
 
-/*
- * PUBLIC: int __env_set_state (ENV *, DB_THREAD_INFO **, DB_THREAD_STATE);
- */
 int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
 {
     struct __db_threadid id;

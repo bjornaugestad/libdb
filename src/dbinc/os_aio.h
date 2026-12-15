@@ -149,13 +149,6 @@ struct __db_aio_context {
     db_mutex_t mtx_aio;            /* Exclusive-use latch; see above. */
 };
 
-/*
- * PUBLIC: int __os_aio_create (ENV *, uint32_t, DB_AIO_CONTEXT **);
- * PUBLIC: int __os_aio_submit (ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
- * PUBLIC: int __os_aio_reap (ENV *, DB_AIO_CONTEXT *, int, int);
- * PUBLIC: int __os_aio_destroy (ENV *, DB_AIO_CONTEXT *);
- * PUBLIC: int __os_aio_available (ENV *);
- */
 int __os_aio_create(ENV *, uint32_t, DB_AIO_CONTEXT **);
 int __os_aio_submit(ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
 int __os_aio_reap(ENV *, DB_AIO_CONTEXT *, int /*max*/, int /*wait*/);
@@ -164,7 +157,6 @@ int __os_aio_available(ENV *);                /* 1 if a real async backend is ac
 int __os_aio_ctx_available(DB_AIO_CONTEXT *); /* per-context async? */
 
 /*
- * PUBLIC: int __os_aio_uring_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the Linux io_uring backend on a context (HAVE_IO_URING
  *	builds only).  Returns 0 and sets ctx->backend on success, or a
  *	non-zero error leaving the context on the synchronous fallback.
@@ -172,7 +164,6 @@ int __os_aio_ctx_available(DB_AIO_CONTEXT *); /* per-context async? */
 int __os_aio_uring_init(ENV *, DB_AIO_CONTEXT *);
 
 /*
- * PUBLIC: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the POSIX.1b aio backend (aio_read/aio_write + aio_suspend) on
  *	a context (HAVE_AIO_POSIX builds only).  Native async path on
  *	Solaris/illumos and macOS; portable fallback ahead of the thread pool.
@@ -180,14 +171,12 @@ int __os_aio_uring_init(ENV *, DB_AIO_CONTEXT *);
 int __os_aio_posix_init(ENV *, DB_AIO_CONTEXT *);
 
 /*
- * PUBLIC: int __os_aio_kqueue_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the BSD kqueue + aio backend (EVFILT_AIO completions) on a
  *	context (HAVE_AIO_KQUEUE builds only; FreeBSD/BSD, not macOS).
  */
 int __os_aio_kqueue_init(ENV *, DB_AIO_CONTEXT *);
 
 /*
- * PUBLIC: int __os_aio_pool_init (ENV *, DB_AIO_CONTEXT *);
  *	Install the portable thread-pool offload backend (HAVE_AIO_THREADPOOL
  *	builds only).  Returns 0 and sets ctx->backend on success.
  */

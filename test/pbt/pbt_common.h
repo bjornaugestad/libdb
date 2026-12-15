@@ -67,7 +67,7 @@ typedef struct pbt_entry {
 } pbt_entry_t;
 
 /*
- * pbt_run_all -- run every entry in `tests` against a single hegel
+ * run every entry in `tests` against a single hegel
  * session.  Returns 0 if all pass, 1 if any fail (or the session cannot
  * start, which usually means the `hegel` server binary is not on PATH).
  */

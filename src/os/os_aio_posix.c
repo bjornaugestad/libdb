@@ -66,7 +66,6 @@ static const DB_AIO_BACKEND __aio_posix_backend = {"posixaio", __aio_posix_submi
                                                    __aio_posix_destroy};
 
 /*
- * __os_aio_posix_init --
  *	Attach the POSIX aio backend to a context.
  *
  * Declared in dbinc/os_aio.h: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
@@ -89,7 +88,6 @@ int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
 }
 
 /*
- * __aio_posix_submit --
  *	Find a free slot, fill its aiocb, and hand it to aio_read/aio_write.
  *	Returns DB_OPNOTSUP if the table is full (caller writes synchronously).
  */
@@ -130,7 +128,6 @@ static int __aio_posix_submit(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *
 }
 
 /*
- * __aio_posix_finish_slot --
  *	Collect one completed slot's result, run its completion, free the slot.
  */
 static void __aio_posix_finish_slot(ENV *env, DB_AIO_CONTEXT *ctx, AIO_POSIX_OP *slot, int aio_err)
@@ -158,7 +155,6 @@ static void __aio_posix_finish_slot(ENV *env, DB_AIO_CONTEXT *ctx, AIO_POSIX_OP 
 }
 
 /*
- * __aio_posix_reap --
  *	Reap up to "max" completions (max < 0 means all ready).  When "wait"
  *	is set and nothing is ready, block in aio_suspend on the in-flight set.
  */
@@ -214,7 +210,6 @@ static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 }
 
 /*
- * __aio_posix_destroy --
  *	Drain all in-flight ops, then free the context state.
  */
 static int __aio_posix_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
@@ -234,9 +229,7 @@ static int __aio_posix_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
 #else /* !HAVE_AIO_POSIX */
 
 /*
- * __os_aio_posix_init --
  *	POSIX aio not configured.
- *
  */
 int __os_aio_posix_init(env, ctx)
 ENV *env;

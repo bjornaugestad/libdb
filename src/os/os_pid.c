@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_id --
  *	Return the current process ID.
- *
- * PUBLIC: void __os_id (DB_ENV *, pid_t *, db_threadid_t*);
  */
 void __os_id(DB_ENV *dbenv, pid_t *pidp, db_threadid_t *tidp)
 {

@@ -109,10 +109,7 @@ static int __envreg_create_active_pid(ENV *, char *);
 #define DB_ENVREG_KILL_ALL 0
 
 /*
- * __envreg_register --
  *	Register a ENV handle.
- *
- * PUBLIC: int __envreg_register (ENV *, int *, uint32_t);
  */
 int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
 {
@@ -193,7 +190,6 @@ err:
 }
 
 /*
- * __envreg_add --
  *	Add the process' pid to the register.
  */
 static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
@@ -452,10 +448,7 @@ add:
 }
 
 /*
- * __envreg_unregister --
  *	Unregister a ENV handle.
- *
- * PUBLIC: int __envreg_unregister (ENV *, int);
  */
 int __envreg_unregister(ENV *env, int recovery_failed)
 {
@@ -508,10 +501,7 @@ err:
 }
 
 /*
- * __envreg_xunlock --
  *	Discard the exclusive lock held by the ENV handle.
- *
- * PUBLIC: int __envreg_xunlock (ENV *);
  */
 int __envreg_xunlock(ENV *env)
 {
@@ -533,7 +523,6 @@ int __envreg_xunlock(ENV *env)
 }
 
 /*
- * __envreg_pid_compare --
  *	Compare routine for qsort and bsearch calls.
  *	returns neg if key is less than membr, 0 if equal and
  *	pos if key is greater than membr.
@@ -544,13 +533,9 @@ static int __envreg_pid_compare(const void *key, const void *membr)
 }
 
 /*
- * __envreg_isalive --
  *	Default isalive function that uses contents of an array of active pids
  *	gotten from the db_register file to determine if process is still
  *	alive.
- *
- * PUBLIC: int __envreg_isalive
- * PUBLIC:   (DB_ENV *, pid_t, db_threadid_t, uint32_t);
  */
 int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
     db_threadid_t tid __attribute__((unused)), uint32_t flags)
@@ -575,7 +560,6 @@ int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
 }
 
 /*
- * __envreg_create_active_pid --
  *	Create array of pids, if need more room in array then double size.
  *	Only add active pids from DB_REGISTER file into array.
  */

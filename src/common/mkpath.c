@@ -11,10 +11,8 @@
 #include "db_int.h"
 
 /*
- * __db_mkpath -- --
+ * --
  *	Create intermediate directories.
- *
- * PUBLIC: int __db_mkpath (ENV *, const char *);
  */
 int __db_mkpath(ENV *env, const char *name)
 {

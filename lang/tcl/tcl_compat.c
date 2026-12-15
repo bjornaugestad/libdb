@@ -16,10 +16,7 @@
 #include "dbinc/tcl_db.h"
 
 /*
- * bdb_HCommand --
  *	Implements h* functions.
- *
- * PUBLIC: int bdb_HCommand (Tcl_Interp *, int, Tcl_Obj * CONST*);
  */
 int
 bdb_HCommand(
@@ -136,13 +133,7 @@ bdb_HCommand(
 }
 
 /*
- *
- * bdb_NdbmOpen --
  *	Opens an ndbm database.
- *
- * PUBLIC: #if DB_DBM_HSEARCH != 0
- * PUBLIC: int bdb_NdbmOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBM **);
- * PUBLIC: #endif
  */
 int
 bdb_NdbmOpen(
@@ -277,13 +268,7 @@ error:
 }
 
 /*
- * bdb_DbmCommand --
  *	Implements "dbm" commands.
- *
- * PUBLIC: #if DB_DBM_HSEARCH != 0
- * PUBLIC: int bdb_DbmCommand
- * PUBLIC:     (Tcl_Interp *, int, Tcl_Obj * CONST*, int, DBM *);
- * PUBLIC: #endif
  */
 int
 bdb_DbmCommand(
@@ -569,10 +554,7 @@ out:	if (dtmp != NULL && freedata)
 }
 
 /*
- * ndbm_Cmd --
  *	Implements the "ndbm" widget.
- *
- * PUBLIC: int ndbm_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
  */
 int
 ndbm_Cmd(

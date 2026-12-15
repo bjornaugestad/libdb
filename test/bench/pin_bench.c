@@ -95,7 +95,6 @@ static int bucket_of(uint64_t ns)
 }
 
 /*
- * biggest_anon_map --
  *	Start address and size of the largest anonymous mapping, read from
  *	/proc/self/maps.  In a DB_PRIVATE environment the mpool region is one
  *	large malloc, so this is the region's placement.  Reported because this
@@ -206,7 +205,6 @@ static double pctile(uint64_t hist[NBUCK], double p)
 }
 
 /*
- * one_window --
  *	Run nthreads workers for secs seconds.  Returns keys/sec, or a negative
  *	value if any worker failed.  Aggregated latency histogram in *agg.
  */

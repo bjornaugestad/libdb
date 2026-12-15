@@ -127,7 +127,6 @@ static int die(const char *op, int ret)
 /* ------------------------------------------------------- directory probes */
 
 /*
- * count_matching --
  *	How many entries of DIR start with PREFIX.  This is the primitive every
  *	presence/absence assertion is built on, so it reports -1 (not 0) when
  *	the directory cannot be read: "unreadable" must never be mistaken for
@@ -183,7 +182,6 @@ static void fillval(char *buf, int key)
 }
 
 /*
- * setup --
  *	An environment with SEVERAL log files and two databases, checkpointed.
  *
  *	The checkpoint matters: without it no log file is archivable, so
@@ -255,7 +253,6 @@ static int setup(DB_ENV **dbenvp, DB **dbpp)
 }
 
 /*
- * assert_rolled --
  *	Refuse to grade anything unless the environment really has several log
  *	files.  With one log file DB_ARCH_LOG/DB_ARCH_REMOVE have nothing to
  *	act on and every assertion below would be vacuously satisfied.
@@ -305,7 +302,6 @@ static void showlist(const char *tag, char **list)
 /* ------------------------------------------------------------------ modes */
 
 /*
- * m_arch_log --
  *	DB_ARCH_LOG: the list must name log files, ONLY log files, and every
  *	name must resolve to a file that exists.  The existence half is what
  *	makes this more than a string check: a list of plausible-looking names
@@ -362,7 +358,6 @@ out:
 }
 
 /*
- * m_arch_data --
  *	DB_ARCH_DATA: the list must name the DATA files and no log file, and
  *	must contain BOTH databases created by setup().  The "both" part is the
  *	control against a directory walk that stops after one entry.
@@ -432,7 +427,6 @@ out:
 }
 
 /*
- * m_arch_abs --
  *	DB_ARCH_ABS, asserted as a DIFFERENCE against the same call without it
  *	in the same environment.  Checking only "the names start with /" would
  *	pass on a library that always returned absolute paths and ignored the
@@ -505,7 +499,6 @@ out:
 }
 
 /*
- * m_arch_remove --
  *	DB_ARCH_REMOVE, the flag that DELETES FILES.  Three assertions, and all
  *	three are needed:
  *
@@ -637,7 +630,6 @@ out:
 }
 
 /*
- * backup_to --
  *	DB_ENV->backup into TGT with FLAGS, having made TGT exist and be empty.
  */
 static int backup_to(DB_ENV *dbenv, const char *tgt, uint32_t flags)
@@ -665,7 +657,6 @@ static void clean_dir(const char *dir)
 }
 
 /*
- * m_backup_nologs --
  *	DB_BACKUP_NO_LOGS -- documented as "Back up only the *.db files.  Do not
  *	backup the log files."  Asserted as a DIFFERENCE between two backups of
  *	the SAME environment:
@@ -753,7 +744,6 @@ out:
 }
 
 /*
- * m_backup_update --
  *	DB_BACKUP_UPDATE -- documented as "Perform an incremental back up ...
  *	only log files are copied to the target directory."  Asserted on what
  *	lands in the directory:

@@ -16,10 +16,7 @@ static int __rep_egen_init(ENV *, REP *);
 static int __rep_gen_init(ENV *, REP *);
 
 /*
- * __rep_open --
  *	Initialize the shared memory state for the replication system.
- *
- * PUBLIC: int __rep_open (ENV *);
  */
 int __rep_open(ENV *env)
 {
@@ -179,10 +176,7 @@ err:
 }
 
 /*
- * __rep_close_diagfiles --
  *	Close any diag message files that are open.
- *
- * PUBLIC: int __rep_close_diagfiles (ENV *);
  */
 int __rep_close_diagfiles(ENV *env)
 {
@@ -202,10 +196,7 @@ int __rep_close_diagfiles(ENV *env)
 }
 
 /*
- * __rep_env_refresh --
  *	Replication-specific refresh of the ENV structure.
- *
- * PUBLIC: int __rep_env_refresh (ENV *);
  */
 int __rep_env_refresh(ENV *env)
 {
@@ -286,10 +277,7 @@ int __rep_env_refresh(ENV *env)
 }
 
 /*
- * __rep_close --
  *      Shut down all of replication.
- *
- * PUBLIC: int __rep_env_close (ENV *);
  */
 int __rep_env_close(ENV *env)
 {
@@ -302,11 +290,8 @@ int __rep_env_close(ENV *env)
 }
 
 /*
- * __rep_preclose --
  *	If we are a client, shut down our client database and send
  * any outstanding bulk buffers.
- *
- * PUBLIC: int __rep_preclose (ENV *);
  */
 int __rep_preclose(ENV *env)
 {
@@ -372,13 +357,10 @@ out:
 }
 
 /*
- * __rep_closefiles --
  *	If we were a client and are now a master, close all databases
  *	we've opened while applying messages as a client.  This can
  *	be called from __env_close and we need to check if the env,
  *	handles and regions are set up, or not.
- *
- * PUBLIC: int __rep_closefiles (ENV *);
  */
 int __rep_closefiles(ENV *env)
 {
@@ -402,7 +384,6 @@ int __rep_closefiles(ENV *env)
 }
 
 /*
- * __rep_egen_init --
  *	Initialize the value of egen in the region.  Called only from
  *	__rep_region_init, which is guaranteed to be single-threaded
  *	as we create the rep region.  We set the rep->egen field which
@@ -443,10 +424,8 @@ err:
 }
 
 /*
- * __rep_write_egen --
  *	Write out the egen into the env file.
  *
- * PUBLIC: int __rep_write_egen (ENV *, REP *, uint32_t);
  *
  * Caller relies on us not dropping the REP_SYSTEM_LOCK.
  */
@@ -478,7 +457,6 @@ int __rep_write_egen(ENV *env, REP *rep, uint32_t egen)
 }
 
 /*
- * __rep_gen_init --
  *	Initialize the value of gen in the region.  Called only from
  *	__rep_region_init, which is guaranteed to be single-threaded
  *	as we create the rep region.  We set the rep->gen field which
@@ -519,10 +497,7 @@ err:
 }
 
 /*
- * __rep_write_gen --
  *	Write out the gen into the env file.
- *
- * PUBLIC: int __rep_write_gen (ENV *, REP *, uint32_t);
  */
 int __rep_write_gen(ENV *env, REP *rep, uint32_t gen)
 {

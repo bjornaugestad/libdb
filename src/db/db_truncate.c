@@ -22,10 +22,7 @@ static int __db_cursor_check_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t,
 static int __db_cursor_check(DB *);
 
 /*
- * __db_truncate_pp
  *	DB->truncate pre/post processing.
- *
- * PUBLIC: int __db_truncate_pp (DB *, DB_TXN *, uint32_t *, uint32_t);
  */
 int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
 {
@@ -107,11 +104,7 @@ err:
 }
 
 /*
- * __db_truncate
  *	DB->truncate.
- *
- * PUBLIC: int __db_truncate __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     uint32_t *));
  */
 int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
 {
@@ -196,7 +189,6 @@ static int __db_cursor_check_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     return 0;
 }
 /*
- * __db_cursor_check --
  *	See if there are any active cursors on this db.
  */
 static int __db_cursor_check(DB *dbp)

@@ -31,10 +31,7 @@ static int __logc_shortread(DB_LOGC *, DB_LSN *, int);
 static int __logc_version_pp(DB_LOGC *, uint32_t *, uint32_t);
 
 /*
- * __log_cursor_pp --
  *	ENV->log_cursor
- *
- * PUBLIC: int __log_cursor_pp (DB_ENV *, DB_LOGC **, uint32_t);
  */
 int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
 {
@@ -57,10 +54,7 @@ int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
 }
 
 /*
- * __log_cursor --
  *	Create a log cursor.
- *
- * PUBLIC: int __log_cursor (ENV *, DB_LOGC **);
  */
 int __log_cursor(ENV *env, DB_LOGC **logcp)
 {
@@ -93,7 +87,6 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
 }
 
 /*
- * __logc_close_pp --
  *	DB_LOGC->close pre/post processing.
  */
 static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
@@ -114,10 +107,7 @@ static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
 }
 
 /*
- * __logc_close --
  *	DB_LOGC->close.
- *
- * PUBLIC: int __logc_close (DB_LOGC *);
  */
 int __logc_close(DB_LOGC *logc)
 {
@@ -140,7 +130,6 @@ int __logc_close(DB_LOGC *logc)
 }
 
 /*
- * __logc_version_pp --
  *	DB_LOGC->version.
  */
 static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
@@ -161,10 +150,7 @@ static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
 }
 
 /*
- * __logc_version --
  *	DB_LOGC->version.
- *
- * PUBLIC: int __logc_version (DB_LOGC *, uint32_t *);
  */
 int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 {
@@ -215,7 +201,6 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 }
 
 /*
- * __logc_get_pp --
  *	DB_LOGC->get pre/post processing.
  */
 static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
@@ -252,10 +237,7 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 }
 
 /*
- * __logc_get --
  *	DB_LOGC->get.
- *
- * PUBLIC: int __logc_get (DB_LOGC *, DB_LSN *, DBT *, uint32_t);
  */
 int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 {
@@ -336,7 +318,6 @@ err:
 }
 
 /*
- * __logc_get_int --
  *	Get a log record; internal version.
  */
 static int __logc_get_int(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
@@ -740,7 +721,6 @@ err:
 }
 
 /*
- * __logc_incursor --
  *	Check to see if the requested record is in the cursor's buffer.
  */
 static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
@@ -794,7 +774,6 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
 }
 
 /*
- * __logc_inregion --
  *	Check to see if the requested record is in the region's buffer.
  */
 static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *last_lsn, HDR *hdr,
@@ -998,10 +977,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
 }
 
 /*
- * __log_hdrswap --
  *	Swap the bytes in a log header from machines with different endianness.
- *
- * PUBLIC: void __log_hdrswap (HDR *, int);
  */
 void __log_hdrswap(HDR *hdr, int is_hmac)
 {
@@ -1012,11 +988,8 @@ void __log_hdrswap(HDR *hdr, int is_hmac)
 }
 
 /*
- * __log_persistswap --
  *	Swap the bytes in a log file persistent header from machines with
  *	different endianness.
- *
- * PUBLIC: void __log_persistswap (LOGP *);
  */
 void __log_persistswap(LOGP *persist)
 {
@@ -1027,7 +1000,6 @@ void __log_persistswap(LOGP *persist)
 }
 
 /*
- * __logc_ondisk --
  *	Read a record off disk.
  */
 static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t flags, HDR *hdr,
@@ -1133,8 +1105,6 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
 }
 
 /*
- * __logc_hdrchk --
- *
  * Check for corrupted HDRs before we use them to allocate memory or find
  * records.
  *
@@ -1206,7 +1176,6 @@ err:
 }
 
 /*
- * __logc_io --
  *	Read records from a log file.
  */
 static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, size_t *nrp, int *eofp)
@@ -1271,7 +1240,6 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
 }
 
 /*
- * __logc_shortread --
  *	Read was short -- return a consistent error message and error.
  */
 static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
@@ -1283,7 +1251,6 @@ static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
 }
 
 /*
- * __logc_set_maxrec --
  *	Bound the maximum log record size in a log file.
  */
 static int __logc_set_maxrec(DB_LOGC *logc, char *np)
@@ -1332,10 +1299,6 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
     return 0;
 }
 
-/*
- * PUBLIC: int __log_read_record_pp  __P((DB_ENV *, DB **, void *, void *,
- * PUBLIC:     DB_LOG_RECSPEC *, uint32_t, void **));
- */
 int __log_read_record_pp(DB_ENV *dbenv, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
     uint32_t size, void **argpp)
 {
@@ -1359,10 +1322,6 @@ done:
     return ret;
 }
 
-/*
- * PUBLIC: int __log_read_record  __P((ENV *, DB **, void *, void *,
- * PUBLIC:     DB_LOG_RECSPEC *, uint32_t, void **));
- */
 int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
     uint32_t size, void **argpp)
 {

@@ -188,7 +188,6 @@ err1:	(void)dbp->close(dbp, 0);
 }
 
 /*
- * show --
  *	Display a key/data pair.
  */
 void

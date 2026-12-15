@@ -27,11 +27,7 @@ static int __memp_get_files __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_
 static int __memp_print_files __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t));
 
 /*
- * __memp_stat_pp --
  *	DB_ENV->memp_stat pre/post processing.
- *
- * PUBLIC: int __memp_stat_pp
- * PUBLIC:     (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t);
  */
 int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
 {
@@ -53,7 +49,6 @@ int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, 
 }
 
 /*
- * __memp_stat --
  *	ENV->memp_stat
  */
 static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
@@ -232,7 +227,6 @@ static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
 }
 
 /*
- * __memp_get_files --
  *	get file specific statistics
  *
  * Build each individual entry.  We assume that an array of pointers are
@@ -284,10 +278,7 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
 }
 
 /*
- * __memp_stat_print_pp --
  *	ENV->memp_stat_print pre/post processing.
- *
- * PUBLIC: int __memp_stat_print_pp (DB_ENV *, uint32_t);
  */
 int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -312,10 +303,7 @@ int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 #define FMAP_ENTRIES 200 /* Files we map. */
 
 /*
- * __memp_stat_print --
  *	ENV->memp_stat_print method.
- *
- * PUBLIC: int  __memp_stat_print (ENV *, uint32_t);
  */
 int __memp_stat_print(ENV *env, uint32_t flags)
 {
@@ -337,7 +325,6 @@ int __memp_stat_print(ENV *env, uint32_t flags)
 }
 
 /*
- * __memp_print_stats --
  *	Display default mpool region statistics.
  */
 static int __memp_print_stats(ENV *env, uint32_t flags)
@@ -431,7 +418,6 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
 }
 
 /*
- * __memp_print_all --
  *	Display debugging mpool region statistics.
  */
 static int __memp_print_all(ENV *env, uint32_t flags)
@@ -569,7 +555,6 @@ static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
 }
 
 /*
- * __memp_print_hash --
  *	Display hash bucket statistics for a cache.
  */
 static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t *fmap,
@@ -621,7 +606,6 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
 }
 
 /*
- * __memp_print_bh --
  *	Display a BH structure.
  */
 static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bhp, roff_t *fmap)
@@ -663,7 +647,6 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
 }
 
 /*
- * __memp_stat_wait --
  *	Total hash bucket wait stats into the region.
  */
 static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, DB_MPOOL_STAT *mstat,
@@ -721,10 +704,7 @@ uint32_t flags;
 #endif
 
 /*
- * __memp_stat_hash --
  *	Total hash bucket stats (other than mutex wait) into the region.
- *
- * PUBLIC: void __memp_stat_hash (REGINFO *, MPOOL *, uint32_t *);
  */
 void __memp_stat_hash(REGINFO *reginfo, MPOOL *mp, uint32_t *dirtyp)
 {

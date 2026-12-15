@@ -16,10 +16,7 @@ static int __rep_log_split __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, D
                                 DB_LSN *));
 
 /*
- * __rep_allreq --
  *      Handle a REP_ALL_REQ message.
- *
- * PUBLIC: int __rep_allreq (ENV *, __rep_control_args *, int);
  */
 int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
 {
@@ -219,11 +216,7 @@ err:
 }
 
 /*
- * __rep_log --
  *      Handle a REP_LOG/REP_LOG_MORE message.
- *
- * PUBLIC: int __rep_log __P((ENV *, DB_THREAD_INFO *,
- * PUBLIC:     __rep_control_args *, DBT *, int, time_t, DB_LSN *));
  */
 int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, int eid,
     time_t savetime, DB_LSN *ret_lsnp)
@@ -329,11 +322,7 @@ out:
 }
 
 /*
- * __rep_bulk_log --
  *      Handle a REP_BULK_LOG message.
- *
- * PUBLIC: int __rep_bulk_log __P((ENV *, DB_THREAD_INFO *,
- * PUBLIC:     __rep_control_args *, DBT *, time_t, DB_LSN *));
  */
 int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, time_t savetime,
     DB_LSN *ret_lsnp)
@@ -365,7 +354,6 @@ int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *re
 }
 
 /*
- * __rep_log_split --
  *	- Split a log buffer into individual records.
  *
  * This is used by a client to process a bulk log message from the
@@ -489,10 +477,7 @@ out:
 }
 
 /*
- * __rep_log_req --
  *      Handle a REP_LOG_REQ message.
- *
- * PUBLIC: int __rep_logreq (ENV *, __rep_control_args *, DBT *, int);
  */
 int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
@@ -725,8 +710,6 @@ err:
  *	if we ask for a gap or singleton.
  * gapflags are flags that may override the algorithm or control the
  *	processing in some way.
- *
- * PUBLIC: int __rep_loggap_req (ENV *, REP *, DB_LSN *, uint32_t);
  */
 int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
 {
@@ -830,8 +813,6 @@ err:
  * __rep_logready -
  *	Handle getting back REP_LOGREADY.  Any call to __rep_apply
  * can return it.
- *
- * PUBLIC: int __rep_logready (ENV *, REP *, time_t, DB_LSN *);
  */
 int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
 {
@@ -873,7 +854,6 @@ err:
 }
 
 /*
- * __rep_chk_newfile --
  *     Determine if getting DB_NOTFOUND is because we're at the
  * end of a log file and need to send a NEWFILE message.
  *

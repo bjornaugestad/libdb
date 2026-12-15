@@ -26,11 +26,7 @@
 #endif
 
 /*
- * __memp_alloc --
  *	Allocate some space from a cache region.
- *
- * PUBLIC: int __memp_alloc __P((DB_MPOOL *,
- * PUBLIC:     REGINFO *, MPOOLFILE *, size_t, roff_t *, void *));
  */
 int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, roff_t *offsetp,
     void *retp)
@@ -718,10 +714,7 @@ next_hb:
 }
 
 /*
- * __memp_free --
  *	Free some space from a cache region.
- *
- * PUBLIC: void __memp_free (REGINFO *, void *);
  */
 void __memp_free(REGINFO *infop, void *buf)
 {
@@ -729,7 +722,6 @@ void __memp_free(REGINFO *infop, void *buf)
 }
 
 /*
- * __memp_purge_obsolete --
  *	Proactively reclaim obsolete MVCC version buffers -- those that no
  *	active reader's snapshot can ever see again -- so the committed
  *	snapshot TXN_DETAILs their versions pin (parked on region->mvcc_txn
@@ -758,8 +750,6 @@ void __memp_free(REGINFO *infop, void *buf)
  *	This is best effort: any buffer that is busy (referenced, dirty,
  *	frozen, or momentarily latched by another thread) is simply skipped;
  *	it will be revisited at the next checkpoint or by eviction.
- *
- * PUBLIC: int __memp_purge_obsolete (ENV *);
  */
 int __memp_purge_obsolete(ENV *env)
 {
@@ -900,7 +890,6 @@ retry_bucket:
 }
 
 /*
- * __memp_bh_pinned --
  *	RFC 0007 phase 1: is this frame referenced by any LIVE thread's pin
  *	list?  Eviction must not reuse a frame that an optimistic (pin-free)
  *	reader is looking at, and bhp->ref no longer tells it -- the per-thread
@@ -918,8 +907,6 @@ retry_bucket:
  *	the behaviour bhp->ref had, since a dead process's leaked ref also
  *	blocked eviction.  DB_ENV->set_isalive is what buys the improvement, and
  *	that is already the documented requirement for failchk.
- *
- * PUBLIC: int __memp_bh_pinned (ENV *, REGINFO *, BH *);
  */
 int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
 {

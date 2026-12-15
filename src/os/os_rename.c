@@ -11,11 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_rename --
  *	Rename a file.
- *
- * PUBLIC: int __os_rename __P((ENV *,
- * PUBLIC:    const char *, const char *, uint32_t));
  */
 int __os_rename(ENV *env, const char *oldname, const char *newname, uint32_t silent)
 {

@@ -14,12 +14,8 @@ static int __db_quicksort __P((DB *, DBT *, DBT *, uint32_t *, uint32_t *, uint3
                                uint32_t));
 
 /*
- * __db_compare_both --
  *	Use the comparison functions from db to compare akey and bkey, and if
  *	DB_DUPSORT adata and bdata.
- *
- * PUBLIC: int __db_compare_both __P((DB *, const DBT *, const DBT *,
- * PUBLIC:   const DBT *, const DBT *));
  */
 int __db_compare_both(DB *db, const DBT *akey, const DBT *adata, const DBT *bkey, const DBT *bdata)
 {
@@ -81,7 +77,6 @@ int __db_compare_both(DB *db, const DBT *akey, const DBT *adata, const DBT *bkey
 #define DB_SORT_STACKSIZE 32
 
 /*
- * __db_quicksort --
  *	The quicksort implementation for __db_sort_multiple() and
  *	__db_sort_multiple_key().
  */
@@ -266,7 +261,6 @@ error:
 #undef DB_SORT_LOAD_DBT
 
 /*
- * __db_sort_multiple --
  *	If flags == DB_MULTIPLE_KEY, sorts a DB_MULTIPLE_KEY format DBT using
  *	the BTree comparison function and duplicate comparison function.
  *
@@ -278,8 +272,6 @@ error:
  *
  *	Uses an in-place quicksort algorithm, with median of three for the pivot
  *	point.
- *
- * PUBLIC: int __db_sort_multiple (DB *, DBT *, DBT *, uint32_t);
  */
 int __db_sort_multiple(DB *db, DBT *key, DBT *data, uint32_t flags)
 {

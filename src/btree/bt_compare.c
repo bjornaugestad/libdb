@@ -48,11 +48,7 @@
 #include "dbinc/btree.h"
 
 /*
- * __bam_cmp --
  *	Compare a key to a given record.
- *
- * PUBLIC: int __bam_cmp __P((DBC *, const DBT *, PAGE *, uint32_t,
- * PUBLIC:    int (*)(DB *, const DBT *, const DBT *), int *));
  */
 int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
     int (*func)(DB *, const DBT *, const DBT *), int *cmpp)
@@ -139,10 +135,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
 }
 
 /*
- * __bam_defcmp --
  *	Default comparison routine.
- *
- * PUBLIC: int __bam_defcmp (DB *, const DBT *, const DBT *);
  */
 int __bam_defcmp(DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {
@@ -169,10 +162,7 @@ int __bam_defcmp(DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 }
 
 /*
- * __bam_defpfx --
  *	Default prefix routine.
- *
- * PUBLIC: size_t __bam_defpfx (DB *, const DBT *, const DBT *);
  */
 size_t __bam_defpfx( DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {

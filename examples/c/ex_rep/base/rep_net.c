@@ -86,7 +86,6 @@ static int quote_send_broadcast (machtab_t *, const DBT *, const DBT *, uint32_t
 static int quote_send_one (const DBT *, const DBT *, socket_t, uint32_t);
 
 /*
- * machtab_init --
  *	Initialize the machine ID table.
  * XXX Right now we treat the number of sites as the maximum
  * number we've ever had on the list at one time.  We probably
@@ -120,7 +119,6 @@ machtab_init(machtabp, nsites)
 }
 
 /*
- * machtab_add --
  *	Add a file descriptor to the table of machines, returning
  *  a new machine ID.
  */
@@ -183,7 +181,6 @@ machtab_add(machtab, fd, hostaddr, port, idp)
 }
 
 /*
- * machtab_getinfo --
  *	Return host and port information for a particular machine id.
  */
 int
@@ -219,7 +216,6 @@ machtab_getinfo(machtab, eid, hostp, portp)
 }
 
 /*
- * machtab_rem --
  *	Remove a mapping from the table of machines.  Lock indicates
  * whether we need to lock the machtab or not (0 indicates we do not
  * need to lock; non-zero indicates that we do need to lock).
@@ -303,7 +299,6 @@ machtab_print(machtab)
 }
 #endif
 /*
- * listen_socket_init --
  *	Initialize a socket for listening on the specified port.  Returns
  *	a file descriptor for the socket, ready for an accept() call
  *	in a thread that we're happy to let block.
@@ -353,7 +348,6 @@ err:	closesocket(s);
 }
 
 /*
- * listen_socket_accept --
  *	Accept a connection on a socket.  This is essentially just a wrapper
  *	for accept(3).
  */
@@ -403,7 +397,6 @@ err:	closesocket(ns);
 }
 
 /*
- * get_connected_socket --
  *	Connect to the specified port of the specified remote machine,
  *	and return a file descriptor when we have accepted a connection on it.
  *	Add this connection to the machtab.  If we already have a connection
@@ -469,7 +462,6 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
 }
 
 /*
- * get_next_message --
  *	Read a single message from the specified file descriptor, and
  * return it in the format used by rep functions (two DBTs and a type).
  *
@@ -540,7 +532,6 @@ get_next_message(fd, rec, control)
 }
 
 /*
- * readn --
  *     Read a full n characters from a file descriptor, unless we get an error
  * or EOF.
  */
@@ -579,7 +570,6 @@ readn(fd, vptr, n)
 }
 
 /*
- * quote_send --
  * The f_send function for DB_ENV->rep_set_transport.
  */
 int
@@ -642,7 +632,6 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
 }
 
 /*
- * quote_send_broadcast --
  *	Send a message to everybody.
  * Returns the number of sites to which this message was successfully
  * communicated.  A -1 indicates a fatal error.
@@ -680,7 +669,6 @@ quote_send_broadcast(machtab, rec, control, flags)
 }
 
 /*
- * quote_send_one --
  *	Send a message to a single machine, given that machine's file
  * descriptor.
  *

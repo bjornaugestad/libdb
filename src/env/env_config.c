@@ -236,10 +236,7 @@ static int __config_scan(char *, char **, const CFG_DESC **);
 static int cmp_cfg_name(const void *, const void *element);
 
 /*
- * __env_read_db_config --
  *	Read the DB_CONFIG file.
- *
- * PUBLIC: int __env_read_db_config (ENV *);
  */
 int __env_read_db_config(ENV *env)
 {
@@ -313,7 +310,6 @@ int __env_read_db_config(ENV *env)
 #define CFG_SLOTS 10
 
 /*
- * __config_parse --
  *	Parse a single NAME VALUE pair.
  */
 static int __config_parse(ENV *env, char *s, int lc)
@@ -632,7 +628,6 @@ static int cmp_cfg_name(const void *sought, const void *element)
 }
 
 /*
- * __config_scan --
  *      Split DB_CONFIG lines into fields. Usually each whitespace separated
  *	field is scanned as a distinct argument. However, if the command is
  *	recognized as one needing a single string value, then the rest of the

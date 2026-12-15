@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_exists --
  *	Return if the file exists.
- *
- * PUBLIC: int __os_exists (ENV *, const char *, int *);
  */
 int __os_exists(ENV *env, const char *path, int *isdirp)
 {
@@ -49,12 +46,8 @@ int __os_exists(ENV *env, const char *path, int *isdirp)
 }
 
 /*
- * __os_ioinfo --
  *	Return file size and I/O size; abstracted to make it easier
  *	to replace.
- *
- * PUBLIC: int __os_ioinfo __P((ENV *, const char *,
- * PUBLIC:    DB_FH *, uint32_t *, uint32_t *, uint32_t *));
  */
 int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint32_t *bytesp,
     uint32_t *iosizep)

@@ -128,8 +128,6 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
 #define ANYSITE(rep)
 
 /*
- * __rep_process_message_pp --
- *
  * This routine takes an incoming message and processes it.
  *
  * control: contains the control fields from the record
@@ -138,9 +136,6 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  * ret_lsnp: On DB_REP_ISPERM and DB_REP_NOTPERM returns, contains the
  *	lsn of the maximum permanent or current not permanent log record
  *	(respectively).
- *
- * PUBLIC: int __rep_process_message_pp
- * PUBLIC:      (DB_ENV *, DBT *, DBT *, int, DB_LSN *);
  */
 int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_LSN *ret_lsnp)
 {
@@ -190,12 +185,7 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
 }
 
 /*
- * __rep_process_message_int --
- *
  * This routine performs the internal steps to process an incoming message.
- *
- * PUBLIC: int __rep_process_message_int
- * PUBLIC:     (ENV *, DBT *, DBT *, int, DB_LSN *);
  */
 int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN *ret_lsnp)
 {
@@ -1002,17 +992,12 @@ out:
 }
 
 /*
- * __rep_apply --
- *
  * Handle incoming log records on a client, applying when possible and
  * entering into the bookkeeping table otherwise.  This routine manages
  * the state of the incoming message stream -- processing records, via
  * __rep_process_rec, when possible and enqueuing in the __db.rep.db
  * when necessary.  As gaps in the stream are filled in, this is where
  * we try to process as much as possible from __db.rep.db to catch up.
- *
- * PUBLIC: int __rep_apply __P((ENV *, DB_THREAD_INFO *, __rep_control_args *,
- * PUBLIC:     DBT *, DB_LSN *, int *, DB_LSN *));
  */
 int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, DB_LSN *ret_lsnp,
     int *is_dupp, DB_LSN *last_lsnp)
@@ -1410,12 +1395,8 @@ out:
 }
 
 /*
- * __rep_process_txn --
- *
  * This is the routine that actually gets a transaction ready for
  * processing.
- *
- * PUBLIC: int __rep_process_txn (ENV *, DBT *);
  */
 int __rep_process_txn(ENV *env, DBT *rec)
 {
@@ -1574,7 +1555,6 @@ err1:
 }
 
 /*
- * __rep_collect_txn
  *	Recursive function that will let us visit every entry in a transaction
  *	chain including all child transactions so that we can then apply
  *	the entire transaction family at once.
@@ -1639,7 +1619,6 @@ err:
 }
 
 /*
- * __rep_lsn_cmp --
  *	qsort-type-compatible wrapper for LOG_COMPARE.
  */
 static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
@@ -1649,7 +1628,6 @@ static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
 }
 
 /*
- * __rep_newfile --
  *	NEWFILE messages have the LSN of the last record in the previous
  * log file.  When applying a NEWFILE message, make sure we haven't already
  * swapped files.  Assume caller hold mtx_clientdb.
@@ -1716,7 +1694,6 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
 }
 
 /*
- * __rep_do_ckp --
  * Perform the memp_sync necessary for this checkpoint without holding the
  * REP->mtx_clientdb.  Callers of this function must hold REP->mtx_clientdb
  * and must not be holding the region mutex.
@@ -1773,7 +1750,6 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
 }
 
 /*
- * __rep_remfirst --
  * Remove the first entry from the __db.rep.db
  */
 static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
@@ -1800,7 +1776,6 @@ static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
 }
 
 /*
- * __rep_getnext --
  * Get the next record out of the __db.rep.db table.
  */
 static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
@@ -1862,8 +1837,6 @@ err:
 }
 
 /*
- * __rep_process_rec --
- *
  * Given a record in 'rp', process it.  In the case of a NEWFILE, that means
  * potentially switching files.  In the case of a checkpoint, it means doing
  * the checkpoint, and in other cases, it means simply writing the record into
@@ -2082,12 +2055,9 @@ out:
 }
 
 /*
- * __rep_resend_req --
  *	We might have dropped a message, we need to resend our request.
  *	The request we send is dependent on what recovery state we're in.
  *	The caller holds no locks.
- *
- * PUBLIC: int __rep_resend_req (ENV *, int);
  */
 int __rep_resend_req(ENV *env, int rereq)
 {
@@ -2154,9 +2124,6 @@ int __rep_resend_req(ENV *env, int rereq)
 }
 
 /*
- * __rep_check_doreq --
- * PUBLIC: int __rep_check_doreq (ENV *, REP *);
- *
  * Check if we need to send another request.  If so, compare with
  * the request limits the user might have set.  This assumes the
  * caller holds the REP->mtx_clientdb mutex.  Returns 1 if a request
@@ -2235,9 +2202,6 @@ static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
 }
 
 /*
- * __rep_check_missing --
- * PUBLIC: int __rep_check_missing (ENV *, uint32_t, DB_LSN *);
- *
  * Check for and request any missing client information.
  */
 int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)

@@ -340,7 +340,6 @@ clean:
 }
 
 /*
- * env_init --
  *	Open a database environment.
  */
 int env_init(dbenvp, home, log_dirp, data_dirp, passwd, which, verbose)

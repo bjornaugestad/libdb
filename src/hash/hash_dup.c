@@ -70,8 +70,6 @@ static int __hamc_chgpg_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
  *	   have to push the set onto a new page.
  * Case 4: The element is large enough to push the duplicate set onto a
  *	   separate page.
- *
- * PUBLIC: int __ham_add_dup (DBC *, DBT *, uint32_t, db_pgno_t *);
  */
 int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
 {
@@ -229,8 +227,6 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
 
 /*
  * Convert an on-page set of duplicates to an offpage set of duplicates.
- *
- * PUBLIC: int __ham_dup_convert (DBC *);
  */
 int __ham_dup_convert(DBC *dbc)
 {
@@ -364,14 +360,9 @@ err:
 }
 
 /*
- * __ham_make_dup
- *
  * Take a regular dbt and make it into a duplicate item with all the partial
  * information set appropriately. If the incoming dbt is a partial, assume
  * we are creating a new entry and make sure that we do any initial padding.
- *
- * PUBLIC: int __ham_make_dup __P((ENV *,
- * PUBLIC:     const DBT *, DBT *d, void **, uint32_t *));
  */
 int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uint32_t *sizep)
 {
@@ -409,8 +400,6 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
 }
 
 /*
- * __ham_check_move --
- *
  * Check if we can do whatever we need to on this page.  If not,
  * then we'll have to move the current element to a new page.
  */
@@ -614,14 +603,12 @@ err:
 }
 
 /*
- * __ham_move_offpage --
  *	Replace an onpage set of duplicates with the OFFDUP structure
  *	that references the duplicate page.
  *
  * XXX
  * This is really just a special case of __onpage_replace; we should
  * probably combine them.
- *
  */
 static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgno)
 {
@@ -688,9 +675,6 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
  * __ham_dsearch:
  *	Locate a particular duplicate in a duplicate set.  Make sure that
  *	we exit with the cursor set appropriately.
- *
- * PUBLIC: void __ham_dsearch
- * PUBLIC:     (DBC *, DBT *, uint32_t *, int *, uint32_t);
  */
 void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags)
 {
@@ -740,8 +724,6 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
 }
 
 /*
- * __ham_dcursor --
- *
  *	Create an off page duplicate cursor for this cursor.
  */
 static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
@@ -819,7 +801,6 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
 }
 
 /*
- * __hamc_chgpg --
  *	Adjust the cursors after moving an item to a new page.  We only
  *	move cursors that are pointing at this one item and are not
  *	deleted;  since we only touch non-deleted cursors, and since

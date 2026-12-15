@@ -286,7 +286,6 @@ static void env_close(void)
 }
 
 /*
- * filler_reads --
  *	GC pressure (a): n short read-only SERIALIZABLE transactions, each
  *	touching a different filler key.  Every one of them leaves a
  *	committed-reader SIREAD marker behind, so the live-marker count keeps

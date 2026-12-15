@@ -241,7 +241,7 @@ static int walk_check(DB *d, DB_TXN *t, const char *label, const char *want, siz
 }
 
 /*
- * count_check -- DBC->count on the NEW key must equal the live set size.
+ * DBC->count on the NEW key must equal the live set size.
  * get_both_check -- a live datum is found, a deleted one is not.
  */
 static int count_check(DB *d, DB_TXN *t, const char *newkeybytes, size_t nkl, int want)

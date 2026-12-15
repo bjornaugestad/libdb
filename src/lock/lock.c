@@ -36,7 +36,6 @@ static const char __db_lock_invalid[] = "%s: Lock is no longer valid";
 static const char __db_locker_invalid[] = "Locker is not valid";
 
 /*
- * __lock_refresh_lock_mutex --
  *	Should __lock_freelock re-arm a freed lock's (really: its locker's)
  *	blocking mutex with __mutex_refresh's destroy+init, instead of simply
  *	locking it when it is not already held?
@@ -67,11 +66,7 @@ extern void __db_loadme(void);
 #endif
 
 /*
- * __lock_vec_pp --
  *	ENV->lock_vec pre/post processing.
- *
- * PUBLIC: int __lock_vec_pp __P((DB_ENV *,
- * PUBLIC:     uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
  */
 int __lock_vec_pp(DB_ENV *dbenv, uint32_t lid, uint32_t flags, DB_LOCKREQ *list, int nlist,
     DB_LOCKREQ **elistp)
@@ -106,7 +101,6 @@ static int __lock_vec_api(ENV *env, uint32_t lid, uint32_t flags, DB_LOCKREQ *li
 }
 
 /*
- * __lock_si_coalescible --
  *	TRUE when this committed reader's SIREAD marker is INTERCHANGEABLE with
  *	every other marker on the same object that also satisfies this
  *	predicate: the effect it has on any future acquirer is identical, so
@@ -175,7 +169,6 @@ static int __lock_si_coalescible(ENV *env, struct __db_lock *lp)
 }
 
 /*
- * __lock_siclean_obj --
  *	Garbage-collect SSI snapshot-read (SIREAD) locks on one object whose
  *	owning transactions have committed and whose snapshots are no longer
  *	visible to any active reader (old_lsnp == oldest active read LSN), plus
@@ -304,13 +297,10 @@ reclaim:
 }
 
 /*
- * __lock_sicleanup --
  *	Sweep all objects and garbage-collect SIREAD locks that are no longer
  *	needed for serializable-snapshot conflict detection.  The oldest active
  *	read LSN is computed once up front (before any partition mutex is held,
  *	since __txn_oldest_reader takes the txn system lock).
- *
- * PUBLIC: int __lock_sicleanup (ENV *);
  */
 int __lock_sicleanup(ENV *env)
 {
@@ -365,15 +355,12 @@ int __lock_sicleanup(ENV *env)
 }
 
 /*
- * __lock_sicommit --
  *	Handle a transaction's SIREAD markers at txn end.  On commit the markers
  *	persist on their objects' sireaders lists (detached from the locker so
  *	normal lock release leaves them in place); the locker is flagged
  *	DB_LOCKER_FREED so it survives until GC reclaims the last marker.  On
  *	abort the markers are released immediately (an aborted reader leaves no
  *	footprint).
- *
- * PUBLIC: int __lock_sicommit (ENV *, DB_LOCKER *, int);
  */
 int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
 {
@@ -439,7 +426,6 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
 }
 
 /*
- * __lock_vec --
  *	ENV->lock_vec.
  *
  *	Vector lock routine.  This function takes a set of operations
@@ -447,9 +433,6 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
  *	functionality for lock inheritance, releasing all locks for a
  *	given locker (used during transaction commit/abort), releasing
  *	all locks on a given object, and generating debugging information.
- *
- * PUBLIC: int __lock_vec __P((ENV *,
- * PUBLIC:     DB_LOCKER *, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
  */
 int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list, int nlist,
     DB_LOCKREQ **elistp)
@@ -772,11 +755,7 @@ up_done:
 }
 
 /*
- * __lock_get_pp --
  *	ENV->lock_get pre/post processing.
- *
- * PUBLIC: int __lock_get_pp __P((DB_ENV *,
- * PUBLIC:     uint32_t, uint32_t, DBT *, db_lockmode_t, DB_LOCK *));
  */
 int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_lockmode_t lock_mode,
     DB_LOCK *lock)
@@ -825,11 +804,7 @@ static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const DBT *
 }
 
 /*
- * __lock_get --
  *	ENV->lock_get.
- *
- * PUBLIC: int __lock_get __P((ENV *,
- * PUBLIC:     DB_LOCKER *, uint32_t, const DBT *, db_lockmode_t, DB_LOCK *));
  */
 int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_lockmode_t lock_mode,
     DB_LOCK *lock)
@@ -850,7 +825,7 @@ int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_l
     return ret;
 }
 /*
- * __lock_alloclock -- allocate a lock from another partition.
+ * allocate a lock from another partition.
  *	We assume we have the partition locked on entry and leave
  * it unlocked on success since we will have to retry the lock operation.
  * The mutex will still be locked if we are out of space.
@@ -872,7 +847,6 @@ static int __lock_alloclock(DB_LOCKTAB *lt, uint32_t part_id)
 }
 
 /*
- * __lock_si_wconflict --
  *	SSI mechanism (a): a snapshot-safe WRITE on sh_obj is being granted.
  *	Walk the object's SIREAD markers and record every rw-antidependency
  *	R --rw--> W (R = a snapshot reader of this page, W = this writer).
@@ -969,7 +943,6 @@ static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt __attribute__((unused)),
 }
 
 /*
- * __lock_si_rconflict --
  *	SSI: the symmetric counterpart to __lock_si_wconflict, run when a
  *	snapshot-safe SIREAD marker is being placed on sh_obj by reader R
  *	(sh_locker).  Walk the object's WRITE holders and record R --rw--> W
@@ -1045,12 +1018,8 @@ static int __lock_si_rconflict(ENV *env, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_ob
 }
 
 /*
- * __lock_get_internal --
  *	All the work for lock_get (and for the GET option of lock_vec) is done
  *	inside of lock_get_internal.
- *
- * PUBLIC: int  __lock_get_internal __P((DB_LOCKTAB *, DB_LOCKER *, uint32_t,
- * PUBLIC:     const DBT *, db_lockmode_t, db_timeout_t, DB_LOCK *));
  */
 int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, const DBT *obj,
     db_lockmode_t lock_mode, db_timeout_t timeout, DB_LOCK *lock)
@@ -1838,10 +1807,7 @@ done:
 }
 
 /*
- * __lock_put_pp --
  *	ENV->lock_put pre/post processing.
- *
- * PUBLIC: int  __lock_put_pp (DB_ENV *, DB_LOCK *);
  */
 int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
 {
@@ -1860,9 +1826,6 @@ int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
 }
 
 /*
- * __lock_put --
- *
- * PUBLIC: int  __lock_put (ENV *, DB_LOCK *);
  *  Internal lock_put interface.
  */
 int __lock_put(ENV *env, DB_LOCK *lock)
@@ -1927,16 +1890,11 @@ static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
 }
 
 /*
- * __lock_downgrade --
- *
  * Used to downgrade locks.  Currently this is used in three places: 1) by the
  * Concurrent Data Store product to downgrade write locks back to iwrite locks
  * and 2) to downgrade write-handle locks to read-handle locks at the end of
  * an open/create. 3) To downgrade write locks to was_write to support dirty
  * reads.
- *
- * PUBLIC: int __lock_downgrade __P((ENV *,
- * PUBLIC:     DB_LOCK *, db_lockmode_t, uint32_t));
  */
 int __lock_downgrade(ENV *env, DB_LOCK *lock, db_lockmode_t new_mode, uint32_t flags)
 {
@@ -1986,7 +1944,7 @@ out:
 }
 
 /*
- * __lock_put_internal -- put a lock structure
+ * put a lock structure
  * We assume that we are called with the proper object locked.
  */
 static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t obj_ndx,
@@ -2103,10 +2061,8 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
 }
 
 /*
- * __lock_freelock --
  *	Free a lock.  Unlink it from its locker if necessary.
  * We must hold the object lock.
- *
  */
 static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *sh_locker,
     uint32_t flags)
@@ -2229,7 +2185,7 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
 #undef STEAL_NAME
 #undef STEAL_EVENT
 /*
- * __lock_allocobj -- allocate a object from another partition.
+ * allocate a object from another partition.
  *	We assume we have the partition locked on entry and leave
  * with the same partition locked on exit.
  */
@@ -2250,7 +2206,6 @@ static int __lock_allocobj(DB_LOCKTAB *lt, uint32_t part_id)
 }
 
 /*
- * __lock_getobj --
  *	Get an object in the object hash table.  The create parameter
  * indicates if the object should be created if it doesn't exist in
  * the table.
@@ -2355,7 +2310,6 @@ err:
 }
 
 /*
- * __lock_same_family --
  *	Looks for compatible lockers. There are two modes:
  *	1) If the lockers 2 belongs to a family transaction, then the locks are
  *	   compatible if the lockers share the same last ancestor.
@@ -2388,12 +2342,8 @@ static int __lock_same_family(DB_LOCKTAB *lt, DB_LOCKER *sh_locker1, DB_LOCKER *
 }
 
 /*
- * __lock_locker_same_family --
  *	Determine if "locker" is an ancestor of "child".
  * *retp == 1 if so, 0 otherwise.
- *
- * PUBLIC: int __lock_locker_same_family
- * PUBLIC:     (ENV *, DB_LOCKER *, DB_LOCKER *, int *);
  */
 int __lock_locker_same_family(ENV *env, DB_LOCKER *locker1, DB_LOCKER *locker2, int *retp)
 {
@@ -2413,7 +2363,6 @@ int __lock_locker_same_family(ENV *env, DB_LOCKER *locker1, DB_LOCKER *locker2, 
 }
 
 /*
- * __lock_inherit_locks --
  *	Called on child commit to merge child's locks with parent's.
  */
 static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags)
@@ -2503,11 +2452,7 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
     return 0;
 }
 /*
- * __lock_wakeup --
- *
  * Wakeup any waiters on a lock objects.
- *
- * PUBLIC: int __lock_wakeup (ENV *, const DBT *);
  */
 int __lock_wakeup(ENV *env, const DBT *obj)
 {
@@ -2533,13 +2478,8 @@ int __lock_wakeup(ENV *env, const DBT *obj)
 }
 
 /*
- * __lock_promote --
- *
  * Look through the waiters and holders lists and decide which (if any)
  * locks can be promoted.   Promote any that are eligible.
- *
- * PUBLIC: int __lock_promote
- * PUBLIC:    (DB_LOCKTAB *, DB_LOCKOBJ *, int *, uint32_t);
  */
 int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_t flags)
 {
@@ -2617,7 +2557,6 @@ int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_
 }
 
 /*
- * __lock_remove_waiter --
  *	Any lock on the waitlist has a process waiting for it.  Therefore,
  * we can't return the lock to the freelist immediately.  Instead, we can
  * remove the lock from the list of waiters, set the status field of the
@@ -2656,8 +2595,6 @@ static int __lock_remove_waiter(DB_LOCKTAB *lt, DB_LOCKOBJ *sh_obj, struct __db_
 }
 
 /*
- * __lock_trade --
- *
  * Trade locker ids on a lock.  This is used to reassign file locks from
  * a transactional locker id to a long-lived locker id.  This should be
  * called with the region mutex held.
@@ -2695,10 +2632,6 @@ static int __lock_trade(ENV *env, DB_LOCK *lock, DB_LOCKER *new_locker)
 }
 
 /*
- * __lock_change --
- *
- * PUBLIC: int __lock_change (ENV *, DB_LOCK *, DB_LOCK *);
- *
  * Change a lock to a different object.  This is used when we move a
  * metadata page to change the handle lock.  We know that the new lock
  * has replaced the old lock so we just delete that lock.

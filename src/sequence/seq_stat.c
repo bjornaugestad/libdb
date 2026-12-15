@@ -20,10 +20,7 @@ static int __seq_print_all(DB_SEQUENCE *, uint32_t);
 static int __seq_print_stats(DB_SEQUENCE *, uint32_t);
 
 /*
- * __seq_stat --
  *	Get statistics from the sequence.
- *
- * PUBLIC: int __seq_stat (DB_SEQUENCE *, DB_SEQUENCE_STAT **, uint32_t);
  */
 int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
 {
@@ -107,10 +104,7 @@ err:
 }
 
 /*
- * __seq_stat_print --
  *	Print statistics from the sequence.
- *
- * PUBLIC: int __seq_stat_print (DB_SEQUENCE *, uint32_t);
  */
 int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
 {
@@ -155,10 +149,7 @@ static const FN __db_seq_flags_fn[] = {{DB_SEQ_DEC, "decrement"},
                                        {0, NULL}};
 
 /*
- * __db_get_seq_flags_fn --
  *	Return the __db_seq_flags_fn array.
- *
- * PUBLIC: const FN * __db_get_seq_flags_fn (void);
  */
 const FN *__db_get_seq_flags_fn(void)
 {
@@ -166,7 +157,6 @@ const FN *__db_get_seq_flags_fn(void)
 }
 
 /*
- * __seq_print_stats --
  *	Display sequence stat structure.
  */
 static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
@@ -193,7 +183,6 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
 }
 
 /*
- * __seq_print_all --
  *	Display sequence debugging information - none for now.
  *	(The name seems a bit strange, no?)
  */
@@ -222,10 +211,7 @@ uint32_t flags;
 }
 
 /*
- * __db_get_seq_flags_fn --
  *	Return the __db_seq_flags_fn array.
- *
- * PUBLIC: const FN * __db_get_seq_flags_fn (void);
  */
 const FN *__db_get_seq_flags_fn()
 {

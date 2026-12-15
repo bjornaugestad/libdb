@@ -42,10 +42,7 @@ static int __db_setup_freelist(DB *, db_pglist_t *, uint32_t);
     } while (0)
 
 /*
- * __db_compact_int -- compact a database.
- *
- * PUBLIC: int __db_compact_int __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *));
+ * compact a database.
  */
 int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop,
     DB_COMPACT *c_data, uint32_t flags, DBT *end)
@@ -347,7 +344,7 @@ err:
 }
 
 /*
- * __db_exchange_page -- try to move a page 'down', to earlier in the file.
+ * try to move a page 'down', to earlier in the file.
  *
  * This tries to move a page to a lower location the file, by swapping it
  * with an earlier free page. The free page comes either from the free list or
@@ -356,9 +353,6 @@ err:
  * the caller is left unchanged.  After a successful swap, this routine can
  * optionally free the old, higher numbered page.
  * The cursor's stack includes at least the immediate parent of this page.
- *
- * PUBLIC: int __db_exchange_page
- * PUBLIC:    (DBC *, PAGE **, PAGE *, db_pgno_t, int, int *);
  */
 int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int flags,
     int *pgs_donep)
@@ -542,12 +536,10 @@ err:
 }
 
 /*
- * __db_truncate_overflow -- find overflow pages to truncate.
+ * find overflow pages to truncate.
  *	Walk the pages of an overflow chain and swap out
  * high numbered pages.  We are passed the first page
  * but only deal with the second and subsequent pages.
- * PUBLIC: int __db_truncate_overflow __P((DBC *, db_pgno_t,
- * PUBLIC:    PAGE **, DB_COMPACT *, int *));
  */
 int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_data, int *pgs_donep)
 {
@@ -600,9 +592,7 @@ err:
 }
 
 /*
- * __db_truncate_root -- swap a root page for a lower numbered page.
- * PUBLIC: int __db_truncate_root __P((DBC *,
- * PUBLIC:      PAGE *, uint32_t, db_pgno_t *, uint32_t, int *));
+ * swap a root page for a lower numbered page.
  */
 int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uint32_t tlen,
     int *pgs_donep)
@@ -664,12 +654,9 @@ err:
 }
 
 /*
- * __db_find_free --
  *	Find a contiguous "size" range of free pages that are lower numbers
  * than the pages starting at "bstart".  We can also return a set of pages
  * that overlaps with the pages at "bstart".
- * PUBLIC: int __db_find_free __P((DBC *, uint32_t,
- * PUBLIC:	uint32_t, db_pgno_t, db_pgno_t *));
  */
 int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_pgno_t *freep)
 {
@@ -822,10 +809,8 @@ err:
 }
 
 /*
- * __db_relink --
  *	Relink around a deleted page.
  *
- * PUBLIC: int __db_relink (DBC *, PAGE *, PAGE *, db_pgno_t);
  *	Otherp can be either the previous or the next page to use if
  * the caller already holds that page.
  */
@@ -922,11 +907,8 @@ err:
 }
 
 /*
- * __db_move_metadata -- move a meta data page to a lower page number.
+ * move a meta data page to a lower page number.
  * The meta data page must be exclusively latched on entry.
- *
- * PUBLIC: int __db_move_metadata
- * PUBLIC:     (DBC *, DBMETA **, DB_COMPACT *, int *);
  */
 int __db_move_metadata(DBC *dbc, DBMETA **metap, DB_COMPACT *c_data, int *pgs_donep)
 {

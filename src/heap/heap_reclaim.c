@@ -15,10 +15,7 @@
 #include "dbinc/mp.h"
 
 /*
- * __heap_truncate --
  *	Truncate a database.
- *
- * PUBLIC: int __heap_truncate (DBC *, uint32_t *);
  */
 int __heap_truncate(DBC *dbc, uint32_t *countp)
 {

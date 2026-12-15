@@ -48,10 +48,7 @@
 #include "dbinc/hash.h"
 
 /*
- * __ham_func2 --
  *	Phong Vo's linear congruential hash.
- *
- * PUBLIC: uint32_t __ham_func2 (DB *, const void *, uint32_t);
  */
 #define DCHARHASH(h, c) ((h) = 0x63c63cd9 * (h) + 0x9c39c33d + (c))
 
@@ -73,15 +70,12 @@ uint32_t __ham_func2( DB *dbp __attribute__((unused)), const void *key, uint32_t
 }
 
 /*
- * __ham_func3 --
  *	Ozan Yigit's original sdbm hash.
  *
  * Ugly, but fast.  Break the string up into 8 byte units.  On the first time
  * through the loop get the "leftover bytes" (strlen % 8).  On every other
  * iteration, perform 8 HASHC's so we handle all 8 bytes.  Essentially, this
  * saves us 7 cmp & branch instructions.
- *
- * PUBLIC: uint32_t __ham_func3 (DB *, const void *, uint32_t);
  */
 uint32_t __ham_func3( DB *dbp __attribute__((unused)), const void *key, uint32_t len)
 {
@@ -127,7 +121,6 @@ uint32_t __ham_func3( DB *dbp __attribute__((unused)), const void *key, uint32_t
 }
 
 /*
- * __ham_func4 --
  *	Chris Torek's hash function.  Although this function performs only
  *	slightly worse than __ham_func5 on strings, it performs horribly on
  *	numbers.
@@ -205,9 +198,6 @@ uint32_t __ham_func5( DB *dbp __attribute__((unused)), const void *key, uint32_t
     return h;
 }
 
-/*
- * __ham_test --
- */
 uint32_t __ham_test( DB *dbp __attribute__((unused)), const void *key, uint32_t len __attribute__((unused)))
 {
     return ((uint32_t)*(char *)key);

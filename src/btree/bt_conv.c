@@ -14,11 +14,8 @@
 #include "dbinc/btree.h"
 
 /*
- * __bam_pgin --
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
- *
- * PUBLIC: int __bam_pgin (DB *, db_pgno_t, void *, DBT *);
  */
 int __bam_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
@@ -35,11 +32,8 @@ int __bam_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 }
 
 /*
- * __bam_pgout --
  *	Convert host-specific page layout to the host-independent format
  *	stored on disk.
- *
- * PUBLIC: int __bam_pgout (DB *, db_pgno_t, void *, DBT *);
  */
 int __bam_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
@@ -56,10 +50,7 @@ int __bam_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 }
 
 /*
- * __bam_mswap --
  *	Swap the bytes on the btree metadata page.
- *
- * PUBLIC: int __bam_mswap (ENV *, PAGE *);
  */
 int __bam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
 {

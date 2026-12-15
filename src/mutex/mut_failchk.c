@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __mut_failchk --
  *	Check for mutexes held by dead processes.
- *
- * PUBLIC: int __mut_failchk (ENV *);
  */
 int __mut_failchk(ENV *env)
 {

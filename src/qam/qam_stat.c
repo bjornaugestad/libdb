@@ -17,10 +17,7 @@
 
 #ifdef HAVE_STATISTICS
 /*
- * __qam_stat --
  *	Gather/print the qam statistics
- *
- * PUBLIC: int __qam_stat (DBC *, void *, uint32_t);
  */
 int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
 {
@@ -179,10 +176,7 @@ err:
 }
 
 /*
- * __qam_stat_print --
  *	Display queue statistics.
- *
- * PUBLIC: int __qam_stat_print (DBC *, uint32_t);
  */
 int __qam_stat_print(DBC *dbc, uint32_t flags)
 {

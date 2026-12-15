@@ -20,10 +20,7 @@ static void __mutex_print_summary(ENV *);
 static int __mutex_stat(ENV *, DB_MUTEX_STAT **, uint32_t);
 
 /*
- * __mutex_stat_pp --
  *	ENV->mutex_stat pre/post processing.
- *
- * PUBLIC: int __mutex_stat_pp (DB_ENV *, DB_MUTEX_STAT **, uint32_t);
  */
 int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
 {
@@ -45,7 +42,6 @@ int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
 }
 
 /*
- * __mutex_stat --
  *	ENV->mutex_stat.
  */
 static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
@@ -83,10 +79,7 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
 }
 
 /*
- * __mutex_stat_print_pp --
  *	ENV->mutex_stat_print pre/post processing.
- *
- * PUBLIC: int __mutex_stat_print_pp (DB_ENV *, uint32_t);
  */
 int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -109,10 +102,7 @@ int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __mutex_stat_print
  *	ENV->mutex_stat_print method.
- *
- * PUBLIC: int __mutex_stat_print (ENV *, uint32_t);
  */
 int __mutex_stat_print(ENV *env, uint32_t flags)
 {
@@ -184,7 +174,6 @@ static void __mutex_print_summary(ENV *env)
 }
 
 /*
- * __mutex_print_stats --
  *	Display default mutex region statistics.
  */
 static int __mutex_print_stats(ENV *env, uint32_t flags)
@@ -230,7 +219,6 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
 }
 
 /*
- * __mutex_print_all --
  *	Display debugging mutex region statistics.
  */
 static int __mutex_print_all(ENV *env, uint32_t flags)
@@ -304,12 +292,8 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
 }
 
 /*
- * __mutex_print_debug_single --
  *	Print mutex internal debugging statistics for a single mutex on a
  *	single output line.
- *
- * PUBLIC: void __mutex_print_debug_single
- * PUBLIC:          (ENV *, const char *, db_mutex_t, uint32_t);
  */
 void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uint32_t flags)
 {
@@ -326,12 +310,8 @@ void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uin
 }
 
 /*
- * __mutex_print_debug_stats --
  *	Print mutex internal debugging statistics, that is, the statistics
  *	in the [] square brackets.
- *
- * PUBLIC: void __mutex_print_debug_stats
- * PUBLIC:          (ENV *, DB_MSGBUF *, db_mutex_t, uint32_t);
  */
 void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint32_t flags)
 {
@@ -496,11 +476,7 @@ static const char *__mutex_print_id(int alloc_id)
 }
 
 /*
- * __mutex_set_wait_info --
  *	Return mutex statistics.
- *
- * PUBLIC: void __mutex_set_wait_info
- * PUBLIC:	(ENV *, db_mutex_t, uintmax_t *, uintmax_t *);
  */
 void __mutex_set_wait_info(ENV *env, db_mutex_t mutex, uintmax_t *waitp, uintmax_t *nowaitp)
 {
@@ -518,10 +494,7 @@ void __mutex_set_wait_info(ENV *env, db_mutex_t mutex, uintmax_t *waitp, uintmax
 }
 
 /*
- * __mutex_clear --
  *	Clear mutex statistics.
- *
- * PUBLIC: void __mutex_clear (ENV *, db_mutex_t);
  */
 void __mutex_clear(ENV *env, db_mutex_t mutex)
 {

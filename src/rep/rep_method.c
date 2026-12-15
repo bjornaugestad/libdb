@@ -27,10 +27,7 @@ static int __rep_read_lsn_history __P((ENV *, DB_THREAD_INFO *, DB_TXN **, DBC *
 static int __rep_restore_prepared(ENV *);
 static int __rep_save_lsn_hist(ENV *, DB_THREAD_INFO *, DB_LSN *);
 /*
- * __rep_env_create --
  *	Replication-specific initialization of the ENV structure.
- *
- * PUBLIC: int __rep_env_create (DB_ENV *);
  */
 int __rep_env_create(DB_ENV *dbenv)
 {
@@ -76,10 +73,7 @@ int __rep_env_create(DB_ENV *dbenv)
 }
 
 /*
- * __rep_env_destroy --
  *	Replication-specific destruction of the ENV structure.
- *
- * PUBLIC: void __rep_env_destroy (DB_ENV *);
  */
 void __rep_env_destroy(DB_ENV *dbenv)
 {
@@ -97,10 +91,7 @@ void __rep_env_destroy(DB_ENV *dbenv)
 }
 
 /*
- * __rep_get_config --
  *	Return the replication subsystem configuration.
- *
- * PUBLIC: int __rep_get_config (DB_ENV *, uint32_t, int *);
  */
 int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 {
@@ -141,10 +132,7 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 }
 
 /*
- * __rep_set_config --
  *	Configure the replication subsystem.
- *
- * PUBLIC: int __rep_set_config (DB_ENV *, uint32_t, int);
  */
 int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
 {
@@ -334,12 +322,9 @@ static void __rep_config_map(ENV *env, uint32_t *inflagsp, uint32_t *outflagsp)
 }
 
 /*
- * __rep_start_pp --
  *	Become a master or client, and start sending messages to participate
  * in the replication environment.  Must be called after the environment
  * is open.
- *
- * PUBLIC: int __rep_start_pp (DB_ENV *, DBT *, uint32_t);
  */
 int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
 {
@@ -379,7 +364,6 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
 }
 
 /*
- * __rep_start_int --
  *	Internal processing to become a master or client and start sending
  * messages to participate in the replication environment.  If this is
  * a newly created environment, then this site has likely been in an
@@ -406,8 +390,6 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
  * stored in the replication region.  This prevents the use of handles on
  * clients that reference non-existent files whose creation was backed out
  * during a synchronizing recovery.
- *
- * PUBLIC: int __rep_start_int (ENV *, DBT *, uint32_t);
  */
 int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
 {
@@ -992,8 +974,6 @@ err:
  * the database in the place where we knew it should be.  The code here tries to
  * be more flexible/resilient to mis-matching INMEM settings, even though we
  * recommend against that.
- * PUBLIC: int __rep_open_sysdb __P((ENV *,
- * PUBLIC:    DB_THREAD_INFO *, DB_TXN *, const char *, uint32_t, DB **));
  */
 int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbname, uint32_t flags,
     DB **dbpp)
@@ -1068,8 +1048,6 @@ found:
 }
 
 /*
- * __rep_client_dbinit --
- *
  * Initialize the LSN database on the client side.  This is called from the
  * client initialization code.  The startup flag value indicates if
  * this is the first thread/process starting up and therefore should create
@@ -1077,8 +1055,6 @@ found:
  * as a client.
  *
  * Assumes caller holds appropriate mutex.
- *
- * PUBLIC: int __rep_client_dbinit (ENV *, int, repdb_t);
  */
 int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
 {
@@ -1160,8 +1136,6 @@ err:
 }
 
 /*
- * __rep_bt_cmp --
- *
  * Comparison function for the LSN table.  We use the entire control
  * structure as a key (for simplicity, so we don't have to merge the
  * other fields in the control with the data field), but really only
@@ -1195,7 +1169,6 @@ static int __rep_bt_cmp(DB *dbp __attribute__((unused)), const DBT *dbt1, const 
 }
 
 /*
- * __rep_abort_prepared --
  *	Abort any prepared transactions that recovery restored.
  *
  *	This is used by clients that have just run recovery, since
@@ -1241,7 +1214,6 @@ static int __rep_abort_prepared(ENV *env)
 }
 
 /*
- * __rep_restore_prepared --
  *	Restore to a prepared state any prepared but not yet committed
  * transactions.
  *
@@ -1473,11 +1445,8 @@ err:
 }
 
 /*
- * __rep_get_limit --
  *	Get the limit on the amount of data that will be sent during a single
  * invocation of __rep_process_message.
- *
- * PUBLIC: int __rep_get_limit (DB_ENV *, uint32_t *, uint32_t *);
  */
 int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
 {
@@ -1512,11 +1481,8 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
 }
 
 /*
- * __rep_set_limit --
  *	Set a limit on the amount of data that will be sent during a single
  * invocation of __rep_process_message.
- *
- * PUBLIC: int __rep_set_limit (DB_ENV *, uint32_t, uint32_t);
  */
 int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 {
@@ -1551,9 +1517,6 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_set_nsites_pp (DB_ENV *, uint32_t);
- */
 int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
 {
     DB_REP *db_rep;
@@ -1577,9 +1540,6 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
     return ret;
 }
 
-/*
- * PUBLIC: int __rep_set_nsites_int (ENV *, uint32_t);
- */
 int __rep_set_nsites_int(ENV *env, uint32_t n)
 {
     DB_REP *db_rep;
@@ -1602,9 +1562,6 @@ int __rep_set_nsites_int(ENV *env, uint32_t n)
     return ret;
 }
 
-/*
- * PUBLIC: int __rep_get_nsites (DB_ENV *, uint32_t *);
- */
 int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
 {
     DB_REP *db_rep;
@@ -1627,9 +1584,6 @@ int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_set_priority (DB_ENV *, uint32_t);
- */
 int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
 {
     DB_REP *db_rep;
@@ -1656,9 +1610,6 @@ int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
     return ret;
 }
 
-/*
- * PUBLIC: int __rep_get_priority (DB_ENV *, uint32_t *);
- */
 int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 {
     DB_REP *db_rep;
@@ -1678,9 +1629,6 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_set_timeout (DB_ENV *, int, db_timeout_t);
- */
 int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 {
     DB_REP *db_rep;
@@ -1793,9 +1741,6 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
     return ret;
 }
 
-/*
- * PUBLIC: int __rep_get_timeout (DB_ENV *, int, db_timeout_t *);
- */
 int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 {
     DB_REP *db_rep;
@@ -1847,12 +1792,8 @@ int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 }
 
 /*
- * __rep_get_request --
  *	Get the minimum and maximum number of log records that we wait
  *	before retransmitting.
- *
- * PUBLIC: int __rep_get_request
- * PUBLIC:     (DB_ENV *, db_timeout_t *, db_timeout_t *);
  */
 int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
 {
@@ -1890,11 +1831,8 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
 }
 
 /*
- * __rep_set_request --
  *	Set the minimum and maximum number of log records that we wait
  *	before retransmitting.
- *
- * PUBLIC: int __rep_set_request (DB_ENV *, db_timeout_t, db_timeout_t);
  */
 int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
 {
@@ -1941,12 +1879,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
 }
 
 /*
- * __rep_set_transport_pp --
  *	Set the transport function for replication.
- *
- * PUBLIC: int __rep_set_transport_pp __P((DB_ENV *, int,
- * PUBLIC:     int (*)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
- * PUBLIC:     int, uint32_t)));
  */
 int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
     int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
@@ -1990,12 +1923,7 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
 }
 
 /*
- * __rep_set_transport_int --
  *	Set the internal values for the transport function for replication.
- *
- * PUBLIC: int __rep_set_transport_int __P((ENV *, int,
- * PUBLIC:     int (*)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *,
- * PUBLIC:     int, uint32_t)));
  */
 int __rep_set_transport_int(ENV *env, int eid,
     int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
@@ -2013,9 +1941,6 @@ int __rep_set_transport_int(ENV *env, int eid,
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_get_clockskew (DB_ENV *, uint32_t *, uint32_t *);
- */
 int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clockp)
 {
     DB_REP *db_rep;
@@ -2044,9 +1969,6 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
     return 0;
 }
 
-/*
- * PUBLIC: int __rep_set_clockskew (DB_ENV *, uint32_t, uint32_t);
- */
 int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
 {
     DB_REP *db_rep;
@@ -2110,11 +2032,8 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
 }
 
 /*
- * __rep_flush --
  *	Re-push the last log record to all clients, in case they've lost
  *	messages and don't know it.
- *
- * PUBLIC: int __rep_flush (DB_ENV *);
  */
 int __rep_flush(DB_ENV *dbenv)
 {
@@ -2162,11 +2081,8 @@ err:
 }
 
 /*
- * __rep_sync --
  *	Force a synchronization to occur between this client and the master.
  *	This is the other half of configuring DELAYCLIENT.
- *
- * PUBLIC: int __rep_sync (DB_ENV *, uint32_t);
  */
 int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
@@ -2262,10 +2178,6 @@ out:
     return ret;
 }
 
-/*
- * PUBLIC: int __rep_txn_applied __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, DB_COMMIT_INFO *, db_timeout_t));
- */
 int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     db_timeout_t timeout)
 {
@@ -2765,7 +2677,6 @@ err:
 }
 
 /*
- * __rep_conv_vers --
  *	Convert from a log version to the replication message version
  *	that release used.
  */

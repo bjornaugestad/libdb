@@ -83,7 +83,6 @@ char *argv[];
 }
 
 /*
- * run --
  *	Read a configuration file and run the tests.
  */
 static int run(ifile)

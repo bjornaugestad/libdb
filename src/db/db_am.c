@@ -24,7 +24,6 @@ static int __dbc_set_priority(DBC *, DB_CACHE_PRIORITY);
 static int __dbc_get_priority(DBC *, DB_CACHE_PRIORITY *);
 
 /*
- * __db_fname_cache --
  *	RFC 0015 M5: may the cursor-create path skip dbp->mutex and
  *	__txn_record_fname when a lock-free scan shows this txn already
  *	recorded this logged handle?
@@ -50,13 +49,10 @@ static int __db_fname_cache(void)
 }
 
 /*
- * __db_cursor_part --
  *	Return the cursor-queue partition index for the calling thread.
  *
  *	Derived from the thread id (not the process id, and not the optional
  *	DB_THREAD_INFO block) -- see DB_CURSOR_PART_PICK in db_am.h for why.
- *
- * PUBLIC: uint32_t __db_cursor_part (DB *);
  */
 uint32_t __db_cursor_part(DB *dbp)
 {
@@ -82,12 +78,9 @@ uint32_t __db_cursor_part(DB *dbp)
 }
 
 /*
- * __db_cq_active_any --
  *	Return 1 if any cursor-queue partition of this handle has an active
  *	cursor, else 0.  Used by the (non-hot) paths that must check for
  *	open cursors across all partitions.
- *
- * PUBLIC: int __db_cq_active_any (DB *);
  */
 int __db_cq_active_any(DB *dbp)
 {
@@ -100,11 +93,7 @@ int __db_cq_active_any(DB *dbp)
 }
 
 /*
- * __db_cursor_int --
  *	Internal routine to create a cursor.
- *
- * PUBLIC: int __db_cursor_int __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, DBTYPE, db_pgno_t, int, DB_LOCKER *, DBC **));
  */
 int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_pgno_t root,
     int flags, DB_LOCKER *locker, DBC **dbcp)
@@ -485,11 +474,7 @@ err:
 }
 
 /*
- * __db_put --
  *	Store a key/data pair.
- *
- * PUBLIC: int __db_put __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DBT *, DBT *, uint32_t));
  */
 int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 {
@@ -820,10 +805,7 @@ err: /* Discard the cursor. */
 }
 
 /*
- * __db_sync --
  *	Flush the database cache.
- *
- * PUBLIC: int __db_sync (DB *);
  */
 int __db_sync(DB *dbp)
 {
@@ -858,11 +840,7 @@ int __db_sync(DB *dbp)
 }
 
 /*
- * __db_associate --
  *	Associate another database as a secondary index to this one.
- *
- * PUBLIC: int __db_associate __P((DB *, DB_THREAD_INFO *, DB_TXN *, DB *,
- * PUBLIC:     int (*)(DB *, const DBT *, const DBT *, DBT *), uint32_t));
  */
 int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
     int (*callback)(DB *, const DBT *, const DBT *, DBT *), uint32_t flags)
@@ -1022,7 +1000,6 @@ err:
 }
 
 /*
- * __db_secondary_get --
  *	This wrapper function for DB->pget() is the DB->get() function
  *	on a database which has been made into a secondary index.
  */
@@ -1033,12 +1010,9 @@ static int __db_secondary_get(DB *sdbp, DB_TXN *txn, DBT *skey, DBT *data, uint3
 }
 
 /*
- * __db_secondary_close --
  *	Wrapper function for DB->close() which we use on secondaries to
  *	manage refcounting and make sure we don't close them underneath
  *	a primary that is updating.
- *
- * PUBLIC: int __db_secondary_close (DB *, uint32_t);
  */
 int __db_secondary_close(DB *sdbp, uint32_t flags)
 {
@@ -1086,14 +1060,9 @@ done:
 }
 
 /*
- * __db_associate_foreign --
  *	Associate this database (fdbp) as a foreign constraint to another
  *	database (pdbp).  That is, dbp's keys appear as foreign key values in
  *	pdbp.
- *
- * PUBLIC: int __db_associate_foreign __P((DB *, DB *,
- * PUBLIC:     int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
- * PUBLIC:     uint32_t));
  */
 int __db_associate_foreign(DB *fdbp, DB *pdbp,
     int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)

@@ -632,7 +632,7 @@ static const char *xe_arm_name(const struct xe_config *c)
 }
 
 /*
- * xe_version_banner -- print the library identity of EVERY engine this binary
+ * print the library identity of EVERY engine this binary
  * can reach, at the start of every run.
  *
  * This is not decoration.  A hardcoded -ldb-5.3 once resolved to Debian's 2013
@@ -768,7 +768,7 @@ static void xe_thread_done(xe_thread *th)
 /* ---------------- public: tables ---------------- */
 
 /*
- * xe_table_open -- open (or create) one table with a specific access method.
+ * open (or create) one table with a specific access method.
  *
  * libdb: DB_BTREE or DB_HASH.
  * WiredTiger: type=row ALWAYS.  WT has no hash access method, so an
@@ -970,7 +970,6 @@ static int xe_get_fl(xe_table *, xe_txn *, const xe_key *, void *, size_t, size_
 static int xe_get(xe_table *, xe_txn *, const xe_key *, void *, size_t, size_t *);
 
 /*
- * xe_get_rmw --
  *	Read a record that the caller is about to WRITE in the same transaction.
  *
  *	B2: xe_get passes flags 0, so every read-modify-write in this driver took
@@ -1009,7 +1008,6 @@ static int xe_get(xe_table *t, xe_txn *txn, const xe_key *key, void *val, size_t
 }
 
 /*
- * xe_get_fl --
  *	The read worker.  dbflags is passed to DB->get and is 0 for a plain read
  *	or DB_RMW when the caller will write this record in the same txn.  It is
  *	ignored by the WT arm, which has no equivalent (see xe_get_rmw).
@@ -1449,7 +1447,7 @@ static void xe_stats_get(xe_env *env, struct xe_stats *st)
 }
 
 /*
- * xe_stats_delta_print -- the out-of-cache evidence line.
+ * the out-of-cache evidence line.
  *
  * hit_rate is computed over the MEASURED INTERVAL only (end minus start), not
  * cumulatively, because the load phase's misses would otherwise swamp the
@@ -1487,7 +1485,7 @@ static void xe_stats_delta_print(const char *tag, const struct xe_stats *a,
 }
 
 /*
- * xe_data_bytes -- on-disk size of the DATA files only.
+ * on-disk size of the DATA files only.
  *
  * NOT the size of the environment home.  A `du -s` of the home directory also
  * counts things that are NOT the working set and would inflate the reported
@@ -1541,7 +1539,7 @@ static uint64_t xe_dir_bytes(const char *path)
 }
 
 /*
- * xe_optread_report -- did RFC 0007's optimistic read path actually engage?
+ * did RFC 0007's optimistic read path actually engage?
  *
  * set_thread_count() is necessary but not sufficient: the path also refuses a
  * dirty pool and bails on various frame states.  So we read the counters and

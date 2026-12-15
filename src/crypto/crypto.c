@@ -16,7 +16,6 @@
 #include "dbinc/crypto.h"
 
 /*
- * __crypto_region_init --
  *	Initialize crypto.
  */
 int __crypto_region_init(ENV *env)
@@ -110,10 +109,7 @@ int __crypto_region_init(ENV *env)
 }
 
 /*
- * __crypto_env_close --
  *	Crypto-specific destruction of ENV structure.
- *
- * PUBLIC: int __crypto_env_close (ENV *);
  */
 int __crypto_env_close(ENV *env)
 {
@@ -143,10 +139,7 @@ int __crypto_env_close(ENV *env)
 }
 
 /*
- * __crypto_env_refresh --
  *	Clean up after the crpto system on a close or failed open.
- *
- * PUBLIC: int __crypto_env_refresh (ENV *);
  */
 int __crypto_env_refresh(ENV *env)
 {
@@ -174,11 +167,8 @@ int __crypto_env_refresh(ENV *env)
 }
 
 /*
- * __crypto_algsetup --
  *	Given a db_cipher structure and a valid algorithm flag, call
  * the specific algorithm setup function.
- *
- * PUBLIC: int __crypto_algsetup (ENV *, DB_CIPHER *, uint32_t, int);
  */
 int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
 {
@@ -205,10 +195,7 @@ int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
 }
 
 /*
- * __crypto_decrypt_meta --
  *	Perform decryption on a metapage if needed.
- *
- * PUBLIC:  int __crypto_decrypt_meta (ENV *, DB *, uint8_t *, int);
  */
 int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
 {
@@ -354,11 +341,8 @@ alg_retry:
 }
 
 /*
- * __crypto_set_passwd --
  *	Get the password from the shared region; and set it in a new
  * environment handle.  Use this to duplicate environment handles.
- *
- * PUBLIC: int __crypto_set_passwd (ENV *, ENV *);
  */
 int __crypto_set_passwd(ENV *env_src, ENV *env_dest)
 {

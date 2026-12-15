@@ -42,7 +42,6 @@ static int checks = 0;
     } while (0)
 
 /*
- * rep_nsites_preopen --
  *	Case 1.  Configure repmgr but never open the environment.
  */
 static int rep_nsites_preopen(void)
@@ -82,7 +81,6 @@ static int rep_nsites_preopen(void)
 }
 
 /*
- * cds_method_slots --
  *	Case 2.  Every DB_TXN slot on a CDS group handle must be callable.
  */
 static int cds_method_slots(const char *home)

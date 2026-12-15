@@ -124,7 +124,6 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra)
 }
 
 /*
- * recover --
  *	Re-open the environment under DB_RECOVER (normal) or DB_RECOVER_FATAL
  *	(catastrophic, replays the whole log from the start), then close.  This
  *	is the replay pass that drives the *_recover handlers.
@@ -141,7 +140,6 @@ static void recover(uint32_t mode)
 }
 
 /*
- * scenario_ovref --
  *	__db_ovref_recover: put a big (overflow) data item, then DB->truncate()
  *	the db under a txn.  Truncate logs one __db_ovref(-1) record per
  *	overflow page.  Run once committing the truncate (REDO on replay) and
@@ -226,7 +224,6 @@ static void scenario_ovref(int do_abort)
 }
 
 /*
- * scenario_root --
  *	__bam_root_recover: creating a sub-database inside a file logs a
  *	__bam_root record (sets the subdb tree root on the file meta page).
  *	Do the create under a txn; commit -> REDO on replay, abort -> UNDO.
@@ -277,7 +274,6 @@ static void scenario_root(int do_abort)
 }
 
 /*
- * scenario_irep --
  *	__bam_irep_recover: __bam_irep is logged from __bam_pupdate ->
  *	__bam_pinsert(BPI_REPLACE) -> __bam_irep on a BTREE internal page.
  *	BPI_UPDATE / __bam_pupdate is only ever driven by COMPACTION (plain
@@ -373,7 +369,6 @@ static void scenario_irep(void)
 }
 
 /*
- * scenario_rcuradj --
  *	__bam_rcuradj_recover: rrecno cursor adjustment logged under a nested
  *	(child) transaction, then abort the child txn.  The handler acts only
  *	on op == DB_TXN_ABORT, so the abort's undo pass replays __bam_rcuradj.

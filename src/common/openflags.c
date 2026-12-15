@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __db_openflags --
  *	Convert open(2) flags to DB flags.
- *
- * PUBLIC: uint32_t __db_openflags (int);
  */
 uint32_t __db_openflags(int oflags)
 {

@@ -28,10 +28,7 @@ static int __ram_get_re_source(DB *, const char **);
 static int __ram_set_re_source(DB *, const char *);
 
 /*
- * __bam_db_create --
  *	Btree specific initialization of the DB structure.
- *
- * PUBLIC: int __bam_db_create (DB *);
  */
 int __bam_db_create(DB *dbp)
 {
@@ -85,10 +82,7 @@ int __bam_db_create(DB *dbp)
 }
 
 /*
- * __bam_db_close --
  *	Btree specific discard of the DB structure.
- *
- * PUBLIC: int __bam_db_close (DB *);
  */
 int __bam_db_close(DB *dbp)
 {
@@ -150,10 +144,7 @@ void __bam_map_flags( DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint3
 }
 
 /*
- * __bam_set_flags --
  *	Set Btree specific flags.
- *
- * PUBLIC: int __bam_set_flags (DB *, uint32_t *flagsp);
  */
 int __bam_set_flags(DB *dbp, uint32_t *flagsp)
 {
@@ -222,7 +213,6 @@ incompat:
 }
 
 /*
- * __bam_get_bt_compare --
  *	Get the comparison function.
  */
 static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
@@ -240,11 +230,7 @@ static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const 
 }
 
 /*
- * __bam_set_bt_compare --
  *	Set the comparison function.
- *
- * PUBLIC: int __bam_set_bt_compare
- * PUBLIC:         (DB *, int (*)(DB *, const DBT *, const DBT *));
  */
 int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 {
@@ -267,7 +253,6 @@ int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 }
 
 /*
- * __bam_get_bt_compress --
  *	Get the compression functions.
  */
 static int __bam_get_bt_compress(DB *dbp,
@@ -294,13 +279,7 @@ static int __bam_get_bt_compress(DB *dbp,
 }
 
 /*
- * __bam_set_bt_compress --
  *	Set the compression functions.
- *
- * PUBLIC: int __bam_set_bt_compress __P((DB *,
- * PUBLIC:  int (*)(DB *, const DBT *, const DBT *,
- * PUBLIC:	    const DBT *, const DBT *, DBT *),
- * PUBLIC:  int (*)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *)));
  */
 int __bam_set_bt_compress(DB *dbp,
     int (*compress)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
@@ -356,10 +335,7 @@ int __bam_set_bt_compress(DB *dbp,
 }
 
 /*
- * __db_get_bt_minkey --
  *	Get the minimum keys per page.
- *
- * PUBLIC: int __bam_get_bt_minkey (DB *, uint32_t *);
  */
 int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
 {
@@ -373,7 +349,6 @@ int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
 }
 
 /*
- * __bam_set_bt_minkey --
  *	Set the minimum keys per page.
  */
 static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
@@ -395,7 +370,6 @@ static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
 }
 
 /*
- * __bam_get_bt_prefix --
  *	Get the prefix function.
  */
 static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, const DBT *))
@@ -411,7 +385,6 @@ static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, cons
 }
 
 /*
- * __bam_set_bt_prefix --
  *	Set the prefix function.
  */
 static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const DBT *))
@@ -428,9 +401,7 @@ static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const 
 }
 
 /*
- * __bam_copy_config
  *	Copy the configuration of one DB handle to another.
- * PUBLIC: void __bam_copy_config (DB *, DB*, uint32_t);
  */
 void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)))
 {
@@ -450,10 +421,7 @@ void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)
 }
 
 /*
- * __ram_map_flags --
  *	Map Recno specific flags from public to the internal values.
- *
- * PUBLIC: void __ram_map_flags (DB *, uint32_t *, uint32_t *);
  */
 void __ram_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
@@ -468,10 +436,7 @@ void __ram_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32
 }
 
 /*
- * __ram_set_flags --
  *	Set Recno specific flags.
- *
- * PUBLIC: int __ram_set_flags (DB *, uint32_t *flagsp);
  */
 int __ram_set_flags(DB *dbp, uint32_t *flagsp)
 {
@@ -502,7 +467,6 @@ static int __ram_get_re_delim(DB *dbp, int *re_delimp)
 }
 
 /*
- * __ram_set_re_delim --
  *	Set the variable-length input record delimiter.
  */
 static int __ram_set_re_delim(DB *dbp, int re_delim)
@@ -521,10 +485,7 @@ static int __ram_set_re_delim(DB *dbp, int re_delim)
 }
 
 /*
- * __db_get_re_len --
  *	Get the variable-length input record length.
- *
- * PUBLIC: int __ram_get_re_len (DB *, uint32_t *);
  */
 int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
 {
@@ -552,7 +513,6 @@ int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
 }
 
 /*
- * __ram_set_re_len --
  *	Set the variable-length input record length.
  */
 static int __ram_set_re_len(DB *dbp, uint32_t re_len)
@@ -579,10 +539,7 @@ static int __ram_set_re_len(DB *dbp, uint32_t re_len)
 }
 
 /*
- * __db_get_re_pad --
  *	Get the fixed-length record pad character.
- *
- * PUBLIC: int __ram_get_re_pad (DB *, int *);
  */
 int __ram_get_re_pad(DB *dbp, int *re_padp)
 {
@@ -610,7 +567,6 @@ int __ram_get_re_pad(DB *dbp, int *re_padp)
 }
 
 /*
- * __ram_set_re_pad --
  *	Set the fixed-length record pad character.
  */
 static int __ram_set_re_pad(DB *dbp, int re_pad)
@@ -652,7 +608,6 @@ static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
 }
 
 /*
- * __ram_set_re_source --
  *	Set the backing source file name.
  */
 static int __ram_set_re_source(DB *dbp, const char *re_source)

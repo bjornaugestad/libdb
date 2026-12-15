@@ -55,10 +55,7 @@ static void __db_lsgenrand(unsigned long *, unsigned long *, int *);
 static unsigned long __db_genrand(ENV *);
 
 /*
- * __db_generate_iv --
  *	Generate an initialization vector (IV)
- *
- * PUBLIC: int __db_generate_iv (ENV *, uint32_t *);
  */
 int __db_generate_iv(ENV *env, uint32_t *iv)
 {

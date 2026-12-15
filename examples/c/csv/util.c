@@ -11,7 +11,6 @@
 #include "csv_extern.h"
 
 /*
- * entry_print --
  *	Display the primary database's data item.
  */
 int
@@ -45,7 +44,6 @@ entry_print(void *data, size_t len, uint32_t field_count)
 }
 
 /*
- * strtod_err --
  *	strtod(3) with error checking.
  */
 int
@@ -75,7 +73,6 @@ strtod_err(char *input, double *valp)
 }
 
 /*
- * strtoul_err --
  *	strtoul(3) with error checking.
  */
 int
@@ -152,7 +149,6 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
 }
 
 /*
- * compare_double --
  *	Compare two keys.
  */
 int
@@ -168,7 +164,6 @@ compare_double(DB *db_arg, const DBT *a_arg, const DBT *b_arg)
 }
 
 /*
- * compare_ulong --
  *	Compare two keys.
  */
 int
@@ -184,7 +179,6 @@ compare_ulong(DB *db_arg, const DBT *a_arg, const DBT *b_arg)
 }
 
 /*
- * field_cmp_double --
  *	Compare two double.
  */
 int
@@ -213,7 +207,6 @@ field_cmp_double(void *a, void *b, OPERATOR op)
 }
 
 /*
- * field_cmp_re --
  *	Compare against regular expression.
  */
 int
@@ -248,7 +241,6 @@ field_cmp_re(void *a, void *b, OPERATOR op)
 }
 
 /*
- * field_cmp_string --
  *	Compare two strings.
  */
 int
@@ -280,7 +272,6 @@ field_cmp_string(void *a, void *b, OPERATOR op)
 }
 
 /*
- * field_cmp_ulong --
  *	Compare two ulongs.
  */
 int

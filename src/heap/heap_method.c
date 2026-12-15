@@ -13,10 +13,7 @@
 #include "dbinc/heap.h"
 
 /*
- * __heap_db_create --
  *	Heap specific initialization of the DB structure.
- *
- * PUBLIC: int __heap_db_create (DB *);
  */
 int __heap_db_create(DB *dbp)
 {
@@ -37,10 +34,7 @@ int __heap_db_create(DB *dbp)
 }
 
 /*
- * __heap_db_close --
  *      Heap specific discard of the DB structure.
- *
- * PUBLIC: int __heap_db_close (DB *);
  */
 int __heap_db_close(DB *dbp)
 {
@@ -56,10 +50,7 @@ int __heap_db_close(DB *dbp)
 }
 
 /*
- * __heap_get_heapsize --
  *	Get the initial size of the heap.
- *
- * PUBLIC: int __heap_get_heapsize (DB *, uint32_t *, uint32_t *);
  */
 int __heap_get_heapsize(DB *dbp, uint32_t *gbytes, uint32_t *bytes)
 {
@@ -75,10 +66,7 @@ int __heap_get_heapsize(DB *dbp, uint32_t *gbytes, uint32_t *bytes)
 }
 
 /*
- * __heap_get_heap_regionsize --
  *	Get the region size of the heap.
- *
- * PUBLIC: int __heap_get_heap_regionsize (DB *, uint32_t *);
  */
 int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
 {
@@ -93,10 +81,7 @@ int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
 }
 
 /*
- * __heap_set_heapsize --
  *	Set the initial size of the heap.
- *
- * PUBLIC: int __heap_set_heapsize (DB *, uint32_t, uint32_t, uint32_t);
  */
 int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags __attribute__((unused)))
 {
@@ -113,10 +98,7 @@ int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags
 }
 
 /*
- * __heap_set_heap_regionsize --
  *	Set the region size of the heap.
- *
- * PUBLIC: int __heap_set_heap_regionsize (DB *, uint32_t);
  */
 int __heap_set_heap_regionsize(DB *dbp, uint32_t npages)
 {
@@ -137,10 +119,7 @@ int __heap_set_heap_regionsize(DB *dbp, uint32_t npages)
 }
 
 /*
- * __heap_exist --
  *	Test to see if heap exists or not, used in Perl interface
- *
- * PUBLIC: int __heap_exist (void);
  */
 int __heap_exist(void)
 {

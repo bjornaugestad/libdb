@@ -57,7 +57,6 @@ static int __db_pglistcmp(const void *, const void *);
 static int __db_truncate_freelist __P((DBC *, DBMETA *, PAGE *, db_pgno_t *, uint32_t, uint32_t));
 
 /*
- * __db_init_meta --
  *	Helper function for __db_new that initializes the important fields in
  * a meta-data page (used instead of P_INIT).  We need to make sure that we
  * retain the page number and LSN of the existing page.
@@ -79,10 +78,7 @@ static void __db_init_meta(DB *dbp, void *p, db_pgno_t pgno, uint32_t pgtype)
 }
 
 /*
- * __db_new --
  *	Get a new page, preferably from the freelist.
- *
- * PUBLIC: int __db_new (DBC *, uint32_t, DB_LOCK *, PAGE **);
  */
 int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
 {
@@ -248,10 +244,7 @@ err:
 }
 
 /*
- * __db_free --
  *	Add a page to the head of the freelist.
- *
- * PUBLIC: int __db_free (DBC *, PAGE *, uint32_t);
  */
 int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 {
@@ -523,13 +516,8 @@ err:
 }
 
 /*
- * __db_freelist_pos -- find the position of a page in the freelist.
+ * find the position of a page in the freelist.
  *	The list is sorted, we do a binary search.
- *
- * PUBLIC: #ifdef HAVE_FTRUNCATE
- * PUBLIC: void __db_freelist_pos __P((db_pgno_t,
- * PUBLIC:       db_pgno_t *, uint32_t, uint32_t *));
- * PUBLIC: #endif
  */
 void __db_freelist_pos(db_pgno_t pgno, db_pgno_t *list, uint32_t nelem, uint32_t *posp)
 {
@@ -564,8 +552,7 @@ static int __db_pglistcmp(const void *a, const void *b)
 }
 
 /*
- * __db_freelist_sort -- sort a list of free pages.
- * PUBLIC: void __db_freelist_sort (db_pglist_t *, uint32_t);
+ * sort a list of free pages.
  */
 void __db_freelist_sort(db_pglist_t *list, uint32_t nelems)
 {
@@ -573,13 +560,7 @@ void __db_freelist_sort(db_pglist_t *list, uint32_t nelems)
 }
 
 /*
- * __db_pg_truncate -- find the truncation point in a sorted freelist.
- *
- * PUBLIC: #ifdef HAVE_FTRUNCATE
- * PUBLIC: int __db_pg_truncate __P((DBC *, DB_TXN *,
- * PUBLIC:    db_pglist_t *, DB_COMPACT *, uint32_t *,
- * PUBLIC:    db_pgno_t , db_pgno_t *, DB_LSN *, int));
- * PUBLIC: #endif
+ * find the truncation point in a sorted freelist.
  */
 int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_data, uint32_t *nelemp,
     db_pgno_t free_pgno, db_pgno_t *last_pgno, DB_LSN *lsnp, int in_recovery)
@@ -735,15 +716,8 @@ err:
 }
 
 /*
- * __db_free_truncate --
  *	  Build a sorted free list and truncate free pages at the end
  *	  of the file.
- *
- * PUBLIC: #ifdef HAVE_FTRUNCATE
- * PUBLIC: int __db_free_truncate __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:    uint32_t, DB_COMPACT *, db_pglist_t **, uint32_t *,
- * PUBLIC:    db_pgno_t *));
- * PUBLIC: #endif
  */
 int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags __attribute__((unused)), DB_COMPACT *c_data,
     db_pglist_t **listp, uint32_t *nelemp, db_pgno_t *last_pgnop)
@@ -985,10 +959,7 @@ err:
 
 #ifdef DEBUG
 /*
- * __db_lprint --
  *	Print out the list of locks currently held by a cursor.
- *
- * PUBLIC: int __db_lprint (DBC *);
  */
 int __db_lprint(DBC *dbc)
 {
@@ -1008,11 +979,7 @@ int __db_lprint(DBC *dbc)
 #endif
 
 /*
- * __db_lget --
  *	The standard lock get call.
- *
- * PUBLIC: int __db_lget __P((DBC *,
- * PUBLIC:     int, db_pgno_t, db_lockmode_t, uint32_t, DB_LOCK *));
  */
 int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t lkflags,
     DB_LOCK *lockp)
@@ -1174,14 +1141,8 @@ do_couple:
 
 #ifdef DIAGNOSTIC
 /*
- * __db_haslock --
  *	Determine if this locker holds a particular lock.
  *	Returns 0 if lock is held, non-zero otherwise.
- *
- * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: int __db_haslock __P((ENV *, DB_LOCKER *,
- * PUBLIC:     DB_MPOOLFILE *, db_pgno_t, db_lockmode_t, uint32_t));
- * PUBLIC: #endif
  */
 int __db_haslock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgno,
     db_lockmode_t mode, uint32_t type)
@@ -1201,14 +1162,8 @@ int __db_haslock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgn
     return (__lock_get(env, locker, DB_LOCK_CHECK, &lkdata, mode, &lock));
 }
 /*
- * __db_has_pagelock --
  *	Determine if this locker holds a particular page lock.
  *	Returns 0 if lock is held, non-zero otherwise.
- *
- * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: int __db_has_pagelock __P((ENV *, DB_LOCKER *,
- * PUBLIC:     DB_MPOOLFILE *, PAGE *, db_lockmode_t));
- * PUBLIC: #endif
  */
 int __db_has_pagelock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pagep,
     db_lockmode_t mode)
@@ -1236,10 +1191,7 @@ int __db_has_pagelock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pa
 #endif
 
 /*
- * __db_lput --
  *	The standard lock put call.
- *
- * PUBLIC: int __db_lput (DBC *, DB_LOCK *);
  */
 int __db_lput(DBC *dbc, DB_LOCK *lockp)
 {

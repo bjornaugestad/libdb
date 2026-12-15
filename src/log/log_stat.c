@@ -18,10 +18,7 @@ static int __log_print_stats(ENV *, uint32_t);
 static int __log_stat(ENV *, DB_LOG_STAT **, uint32_t);
 
 /*
- * __log_stat_pp --
  *	DB_ENV->log_stat pre/post processing.
- *
- * PUBLIC: int __log_stat_pp (DB_ENV *, DB_LOG_STAT **, uint32_t);
  */
 int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
 {
@@ -43,7 +40,6 @@ int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
 }
 
 /*
- * __log_stat --
  *	DB_ENV->log_stat.
  */
 static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
@@ -90,10 +86,7 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
 }
 
 /*
- * __log_stat_print_pp --
  *	DB_ENV->log_stat_print pre/post processing.
- *
- * PUBLIC: int __log_stat_print_pp (DB_ENV *, uint32_t);
  */
 int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -116,10 +109,7 @@ int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __log_stat_print --
  *	DB_ENV->log_stat_print method.
- *
- * PUBLIC: int __log_stat_print (ENV *, uint32_t);
  */
 int __log_stat_print(ENV *env, uint32_t flags)
 {
@@ -141,7 +131,6 @@ int __log_stat_print(ENV *env, uint32_t flags)
 }
 
 /*
- * __log_print_stats --
  *	Display default log region statistics.
  */
 static int __log_print_stats(ENV *env, uint32_t flags)
@@ -197,7 +186,6 @@ static int __log_print_stats(ENV *env, uint32_t flags)
 }
 
 /*
- * __log_print_all --
  *	Display debugging log region statistics.
  */
 static int __log_print_all(ENV *env, uint32_t flags)

@@ -515,7 +515,6 @@ static int edge_cmp(const void *a, const void *b)
 }
 
 /*
- * iter_cycle --
  *	Explicit-stack DFS from every unvisited node.  `it[u]' is the next
  *	out-edge index to try for node u; `path' is the current gray chain
  *	(node ids) and `pos[u]' its index in `path' when u is gray.
@@ -564,7 +563,6 @@ static int iter_cycle(long n, struct edge *E, int m, int *start, char *color, in
 }
 
 /*
- * cyc_check --
  *	Build the DSG from g_log and return 1 if serializable (acyclic), 0 if a
  *	cycle exists.  On a cycle, prints the offending transactions.
  */
@@ -956,7 +954,6 @@ static int geti(const char *name, int dflt)
 }
 
 /*
- * cyc_selfcheck --
  *	Prove the oracle has TEETH, independent of concurrency.  Run the
  *	deterministic two-transaction write skew single-threaded, exactly as
  *	test_iso_anomaly does (disjoint one-page databases are not needed here --

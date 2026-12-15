@@ -49,7 +49,6 @@ extern "C" {
 #endif
 
 /*
- * __db_fi_fail --
  *	Consulted once per allocation.  Returns non-zero (inject an OOM)
  *	when injection is armed and this is the allocation that should
  *	fail; else 0.  Also bumps the total-allocation counter used to

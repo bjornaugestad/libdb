@@ -27,9 +27,6 @@ static int __db_pg_free_recover_42_int __P((ENV *, DB_THREAD_INFO *, __db_pg_fre
                                             DB *, DB_LSN *, DB_MPOOLFILE *, db_recops, int));
 
 /*
- * PUBLIC: int __db_addrem_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
- *
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
@@ -119,9 +116,6 @@ out:
 }
 
 /*
- * PUBLIC: int __db_addrem_42_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
- *
  * This log message is generated whenever we add or remove a duplicate
  * to/from a duplicate page.  On recover, we just do the opposite.
  */
@@ -187,10 +181,6 @@ out:
     REC_CLOSE;
 }
 
-/*
- * PUBLIC: int __db_big_recover
- * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_big_args *argp;
@@ -340,10 +330,6 @@ out:
     REC_CLOSE;
 }
 
-/*
- * PUBLIC: int __db_big_42_recover
- * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_big_42_args *argp;
@@ -491,11 +477,7 @@ out:
     REC_CLOSE;
 }
 /*
- * __db_ovref_recover --
  *	Recovery function for __db_ovref().
- *
- * PUBLIC: int __db_ovref_recover
- * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_ovref_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -544,11 +526,7 @@ out:
 }
 
 /*
- * __db_debug_recover --
  *	Recovery function for debug.
- *
- * PUBLIC: int __db_debug_recover __P((ENV *,
- * PUBLIC:     DBT *, DB_LSN *, db_recops, void *));
  */
 int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
@@ -565,11 +543,7 @@ int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribu
 }
 
 /*
- * __db_noop_recover --
  *	Recovery function for noop.
- *
- * PUBLIC: int __db_noop_recover __P((ENV *,
- * PUBLIC:      DBT *, DB_LSN *, db_recops, void *));
  */
 int __db_noop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -611,11 +585,7 @@ out:
 }
 
 /*
- * __db_pg_alloc_recover --
  *	Recovery function for pg_alloc.
- *
- * PUBLIC: int __db_pg_alloc_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -836,9 +806,6 @@ out:
     REC_CLOSE;
 }
 
-/*
- * __db_pg_free_recover_int --
- */
 static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
     DB *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
@@ -1028,11 +995,7 @@ out:
 }
 
 /*
- * __db_pg_free_recover --
  *	Recovery function for pg_free.
- *
- * PUBLIC: int __db_pg_free_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_free_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1058,11 +1021,7 @@ out:
 }
 
 /*
- * __db_pg_freedata_recover --
  *	Recovery function for pg_freedata.
- *
- * PUBLIC: int __db_pg_freedata_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_freedata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1087,11 +1046,7 @@ out:
 }
 
 /*
- * __db_cksum_recover --
  *	Recovery function for checksum failure log record.
- *
- * PUBLIC: int __db_cksum_recover __P((ENV *,
- * PUBLIC:      DBT *, DB_LSN *, db_recops, void *));
  */
 int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused)), db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
@@ -1119,11 +1074,7 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
 }
 
 /*
- * __db_pg_init_recover --
  *	Recovery function to reinit pages after truncation.
- *
- * PUBLIC: int __db_pg_init_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1195,11 +1146,7 @@ out:
 }
 
 /*
- * __db_pg_trunc_recover --
  *	Recovery function for pg_trunc.
- *
- * PUBLIC: int __db_pg_trunc_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1360,11 +1307,7 @@ out:
     REC_CLOSE;
 }
 /*
- * __db_realloc_recover --
  *	Recovery function for realloc.
- *
- * PUBLIC: int __db_realloc_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1462,12 +1405,8 @@ out:
     REC_CLOSE;
 }
 /*
- * __db_pg_sort_44_recover --
  *	Recovery function for pg_sort.
  * This is deprecated and kept for replication upgrades.
- *
- * PUBLIC: int __db_pg_sort_44_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1586,11 +1525,7 @@ out:
 }
 
 /*
- * __db_pg_alloc_42_recover --
  *	Recovery function for pg_alloc.
- *
- * PUBLIC: int __db_pg_alloc_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1747,9 +1682,6 @@ out:
     REC_CLOSE;
 }
 
-/*
- * __db_pg_free_recover_42_int --
- */
 static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
     DB *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
@@ -1867,11 +1799,7 @@ out:
 }
 
 /*
- * __db_pg_free_42_recover --
  *	Recovery function for pg_free.
- *
- * PUBLIC: int __db_pg_free_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_free_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1896,11 +1824,7 @@ out:
 }
 
 /*
- * __db_pg_freedata_42_recover --
  *	Recovery function for pg_freedata.
- *
- * PUBLIC: int __db_pg_freedata_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pg_freedata_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1924,11 +1848,7 @@ out:
 }
 
 /*
- * __db_relink_42_recover --
  *	Recovery function for relink.
- *
- * PUBLIC: int __db_relink_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_relink_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -2059,11 +1979,7 @@ out:
 }
 
 /*
- * __db_relink_recover --
  *	Recovery function for relink.
- *
- * PUBLIC: int __db_relink_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_relink_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -2167,11 +2083,7 @@ out:
 }
 
 /*
- * __db_merge_recover --
  *	Recovery function for merge.
- *
- * PUBLIC: int __db_merge_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -2450,11 +2362,7 @@ out:
 }
 
 /*
- * __db_pgno_recover --
  *	Recovery function for page number replacment.
- *
- * PUBLIC: int __db_pgno_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -2538,8 +2446,7 @@ out:
 }
 
 /*
- * __db_pglist_swap -- swap a list of freelist pages.
- * PUBLIC: void __db_pglist_swap (uint32_t, void *);
+ * swap a list of freelist pages.
  */
 void __db_pglist_swap(uint32_t size, void *list)
 {
@@ -2558,8 +2465,7 @@ void __db_pglist_swap(uint32_t size, void *list)
 }
 
 /*
- * __db_pglist_print -- print a list of freelist pages.
- * PUBLIC: void __db_pglist_print (ENV *, DB_MSGBUF *, DBT *);
+ * print a list of freelist pages.
  */
 void __db_pglist_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
 {

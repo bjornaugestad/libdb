@@ -276,7 +276,6 @@ done:
 }
 
 /*
- * load --
  *	Load a database.
  */
 int load(dbenv, name, argtype, clist, flags, ldg, existedp)
@@ -603,7 +602,6 @@ err:
 }
 
 /*
- * env_create --
  *	Create the environment and initialize it for error reporting.
  */
 int env_create(dbenvp, ldg)
@@ -633,7 +631,6 @@ LDG *ldg;
 }
 
 /*
- * db_init --
  *	Initialize the environment.
  */
 int db_init(dbenv, home, cache, is_private)
@@ -748,7 +745,6 @@ err:
     }
 
 /*
- * configure --
  *	Handle command-line configuration options.
  */
 int configure(dbenv, dbp, clp, subdbp, keysp)
@@ -828,7 +824,6 @@ err:
 }
 
 /*
- * rheader --
  *	Read the header message.
  */
 int rheader(dbenv, dbp, dbtypep, subdbp, checkprintp, keysp, part_keyp)
@@ -1193,7 +1188,6 @@ void free_keys(part_keys) DBT *part_keys;
     }
 
 /*
- * convprintable --
  *	Convert a printable-encoded string into a newly allocated string.
  *
  * In an ideal world, this would probably share code with dbt_rprint but
@@ -1239,7 +1233,6 @@ char *instr, **outstrp;
 }
 
 /*
- * dbt_rprint --
  *	Read a printable line into a DBT structure.
  */
 int dbt_rprint(dbenv, dbtp)
@@ -1305,7 +1298,6 @@ DBT *dbtp;
 }
 
 /*
- * dbt_rdump --
  *	Read a byte dump line into a DBT structure.
  */
 int dbt_rdump(dbenv, dbtp)
@@ -1361,7 +1353,6 @@ DBT *dbtp;
 }
 
 /*
- * dbt_rrecno --
  *	Read a record number dump line into a DBT structure.
  */
 int dbt_rrecno(dbenv, dbtp, ishex)
@@ -1434,7 +1425,6 @@ db_recno_t *recnop;
 }
 
 /*
- * badnum --
  *	Display the bad number message.
  */
 void badnum(dbenv) DB_ENV *dbenv;
@@ -1443,7 +1433,6 @@ void badnum(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * badend --
  *	Display the bad end to input message.
  */
 int badend(dbenv)
@@ -1454,7 +1443,6 @@ DB_ENV *dbenv;
 }
 
 /*
- * usage --
  *	Display the usage message.
  */
 int usage()

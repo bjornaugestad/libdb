@@ -12,15 +12,11 @@
 #include "dbinc/lock.h"
 
 /*
- * __lock_set_timeout --
  *	Set timeout values in shared memory.
  *
  * This is called from the transaction system.  We either set the time that
  * this transaction expires or the amount of time a lock for this transaction
  * is permitted to wait.
- *
- * PUBLIC: int __lock_set_timeout __P((ENV *,
- * PUBLIC:      DB_LOCKER *, db_timeout_t, uint32_t));
  */
 int __lock_set_timeout(ENV *env, DB_LOCKER *locker, db_timeout_t timeout, uint32_t op)
 {
@@ -35,15 +31,11 @@ int __lock_set_timeout(ENV *env, DB_LOCKER *locker, db_timeout_t timeout, uint32
 }
 
 /*
- * __lock_set_timeout_internal
  *		-- set timeout values in shared memory.
  *
  * This is the internal version called from the lock system.  We either set
  * the time that this transaction expires or the amount of time that a lock
  * for this transaction is permitted to wait.
- *
- * PUBLIC: int __lock_set_timeout_internal
- * PUBLIC:     (ENV *, DB_LOCKER *, db_timeout_t, uint32_t);
  */
 int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t timeout, uint32_t op)
 {
@@ -72,13 +64,10 @@ int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t tim
 }
 
 /*
- * __lock_inherit_timeout
  *		-- inherit timeout values from parent locker.
  * This is called from the transaction system.  This will
  * return EINVAL if the parent does not exist or did not
  * have a current txn timeout set.
- *
- * PUBLIC: int __lock_inherit_timeout (ENV *, DB_LOCKER *, DB_LOCKER *);
  */
 int __lock_inherit_timeout(ENV *env, DB_LOCKER *parent, DB_LOCKER *locker)
 {

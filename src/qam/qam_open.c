@@ -20,12 +20,6 @@
 
 static int __qam_init_meta(DB *, QMETA *);
 
-/*
- * __qam_open
- *
- * PUBLIC: int __qam_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char *, db_pgno_t, int, uint32_t));
- */
 int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
     int mode, uint32_t flags)
 {
@@ -123,10 +117,7 @@ err:
 }
 
 /*
- * __qam_set_ext_data --
  *	Setup DBP data for opening queue extents.
- *
- * PUBLIC: int __qam_set_ext_data (DB*, const char *);
  */
 int __qam_set_ext_data(DB *dbp, const char *name)
 {
@@ -152,11 +143,6 @@ int __qam_set_ext_data(DB *dbp, const char *name)
     return 0;
 }
 
-/*
- * __qam_metachk --
- *
- * PUBLIC: int __qam_metachk (DB *, const char *, QMETA *);
- */
 int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
 {
     ENV *env;
@@ -213,7 +199,6 @@ int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
 }
 
 /*
- * __qam_init_meta --
  *	Initialize the meta-data for a Queue database.
  */
 static int __qam_init_meta(DB *dbp, QMETA *meta)
@@ -260,11 +245,7 @@ static int __qam_init_meta(DB *dbp, QMETA *meta)
 }
 
 /*
- * __qam_new_file --
  * Create the necessary pages to begin a new queue database file.
- *
- * PUBLIC: int __qam_new_file __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
 int __qam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {

@@ -12,7 +12,6 @@
 #include "dbinc/db_am.h"
 
 /*
- * db_copy --
  *	Copy a database file coordinated with mpool.
  * This is for backward compatibility to the quick fix in 5.2.
  */

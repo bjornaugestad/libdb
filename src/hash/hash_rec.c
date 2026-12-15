@@ -53,12 +53,6 @@ static int __ham_alloc_pages(DBC *, __ham_groupalloc_args *, DB_LSN *);
 static int __ham_alloc_pages_42(DBC *, __ham_groupalloc_42_args *, DB_LSN *);
 static int __ham_chgpg_recover_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
-/*
- * __ham_insdel_recover --
- *
- * PUBLIC: int __ham_insdel_recover
- * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_insdel_args *argp;
@@ -146,12 +140,6 @@ out:
     REC_CLOSE;
 }
 
-/*
- * __ham_insdel_42_recover --
- *
- * PUBLIC: int __ham_insdel_42_recover
- * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_insdel_42_args *argp;
@@ -249,12 +237,8 @@ out:
 }
 
 /*
- * __ham_newpage_recover --
  *	This log message is used when we add/remove overflow pages.  This
  *	message takes care of the pointer chains, not the data on the pages.
- *
- * PUBLIC: int __ham_newpage_recover
- * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -385,13 +369,9 @@ out:
 }
 
 /*
- * __ham_replace_recover --
  *	This log message refers to partial puts that are local to a single
  *	page.  You can think of them as special cases of the more general
  *	insdel log message.
- *
- * PUBLIC: int __ham_replace_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -499,13 +479,9 @@ out:
 }
 
 /*
- * __ham_replace_42_recover --
  *	This log message refers to partial puts that are local to a single
  *	page.  You can think of them as special cases of the more general
  *	insdel log message.
- *
- * PUBLIC: int __ham_replace_42_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -597,12 +573,6 @@ out:
     REC_CLOSE;
 }
 
-/*
- * __ham_splitdata_recover --
- *
- * PUBLIC: int __ham_splitdata_recover
- * PUBLIC:    (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_splitdata_args *argp;
@@ -695,11 +665,7 @@ out:
 }
 
 /*
- * __ham_copypage_recover --
  *	Recovery function for copypage.
- *
- * PUBLIC: int __ham_copypage_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_copypage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -798,11 +764,7 @@ out:
 }
 
 /*
- * __ham_metagroup_recover --
  *	Recovery function for metagroup.
- *
- * PUBLIC: int __ham_metagroup_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -998,11 +960,7 @@ out:
 }
 
 /*
- * __ham_contract_recover --
  *	Recovery function for contracting a hash table
- *
- * PUBLIC: int __ham_contract_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_contract_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1057,11 +1015,7 @@ done:
 }
 
 /*
- * __ham_groupalloc_recover --
  *	Recover the batch creation of a set of pages for a new database.
- *
- * PUBLIC: int __ham_groupalloc_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1172,8 +1126,6 @@ out:
 }
 
 /*
- * __ham_alloc_pages --
- *
  * Called during redo of a file create.  We create new pages in the file
  * using the MPOOL_NEW_GROUP flag.  We then log the meta-data page with a
  * __crdel_metasub message.  If we manage to crash without the newly written
@@ -1219,13 +1171,9 @@ out:
 }
 
 /*
- * __ham_changeslot_recover --
  *	Recovery function for changeslot.
  * When we compact a hash database we may change one of the spares slots
  * to point at a new block of pages.
- *
- * PUBLIC: int __ham_changeslot_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1272,11 +1220,7 @@ out:
 }
 
 /*
- * __ham_curadj_recover --
  *	Undo cursor adjustments if a subtransaction fails.
- *
- * PUBLIC: int __ham_curadj_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1426,11 +1370,7 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
     return 0;
 }
 /*
- * __ham_chgpg_recover --
  *	Undo cursor adjustments if a subtransaction fails.
- *
- * PUBLIC: int __ham_chgpg_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_chgpg_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1459,11 +1399,7 @@ out:
 }
 
 /*
- * __ham_metagroup_recover --
  *	Recovery function for metagroup.
- *
- * PUBLIC: int __ham_metagroup_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1631,11 +1567,7 @@ out:
 }
 
 /*
- * __ham_groupalloc_42_recover --
  *	Recover the batch creation of a set of pages for a new database.
- *
- * PUBLIC: int __ham_groupalloc_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1716,8 +1648,6 @@ out:
 }
 
 /*
- * __ham_alloc_pages_42 --
- *
  * Called during redo of a file create.  We create new pages in the file
  * using the MPOOL_NEW_GROUP flag.  We then log the meta-data page with a
  * __crdel_metasub message.  If we manage to crash without the newly written

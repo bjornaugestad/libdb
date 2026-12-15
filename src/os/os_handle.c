@@ -11,11 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_openhandle --
  *	Open a file, using POSIX 1003.1 open flags.
- *
- * PUBLIC: int __os_openhandle
- * PUBLIC:     (ENV *, const char *, int, int, DB_FH **);
  */
 int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhpp)
 {
@@ -125,10 +121,7 @@ err:
 }
 
 /*
- * __os_closehandle --
  *	Close a file.
- *
- * PUBLIC: int __os_closehandle (ENV *, DB_FH *);
  */
 int __os_closehandle(ENV *env, DB_FH *fhp)
 {

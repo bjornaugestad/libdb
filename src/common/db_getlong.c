@@ -11,11 +11,7 @@
 #include "db_int.h"
 
 /*
- * __db_getlong --
  *	Return a long value inside of basic parameters.
- *
- * PUBLIC: int __db_getlong
- * PUBLIC:     (DB_ENV *, const char *, char *, long, long, long *);
  */
 int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long max, long *storep)
 {
@@ -64,11 +60,7 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
 }
 
 /*
- * __db_getulong --
  *	Return an unsigned long value inside of basic parameters.
- *
- * PUBLIC: int __db_getulong
- * PUBLIC:     (DB_ENV *, const char *, char *, u_long, u_long, u_long *);
  */
 int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_long max,
     u_long *storep)

@@ -14,10 +14,7 @@
 #include "dbinc/qam.h"
 
 /*
- * __qam_31_qammeta --
  *	Upgrade the database from version 1 to version 2.
- *
- * PUBLIC: int __qam_31_qammeta (DB *, char *, uint8_t *);
  */
 int __qam_31_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {
@@ -51,10 +48,7 @@ int __qam_31_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribut
 }
 
 /*
- * __qam_32_qammeta --
  *	Upgrade the database from version 2 to version 3.
- *
- * PUBLIC: int __qam_32_qammeta (DB *, char *, uint8_t *);
  */
 int __qam_32_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {

@@ -86,7 +86,6 @@ static void report(const char *name, const char *v, const char *fmt, ...)
 }
 
 /*
- * unsupported --
  *	Does RET mean "this build does not have the feature"?  A --disable-
  *	option makes the stub return DB_OPNOTSUP, which is EOPNOTSUPP on Linux,
  *	ENOTSUP elsewhere and EINVAL on platforms with neither -- so all three
@@ -119,7 +118,6 @@ static void fillval(char *buf, int n)
 }
 
 /*
- * am_roundtrip --
  *	Populate, read back and delete on one access method.  RECNO/QUEUE/HEAP
  *	number their own records, so the key is supplied by the library
  *	(DB_APPEND) and the check is "every appended value reads back".
@@ -303,7 +301,6 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
 }
 
 /*
- * t_txn --
  *	COMMIT makes a record visible and ABORT makes it disappear.  Both halves
  *	are asserted: a build where abort silently committed would pass a
  *	commit-only check.
@@ -383,7 +380,7 @@ static void t_txn(DB_ENV *dbenv)
 }
 
 /*
- * t_verify -- DB->verify on a populated database.  --disable-verify: SKIP.
+ * DB->verify on a populated database.  --disable-verify: SKIP.
  *
  * DB->verify IS A DESTRUCTOR: both db_vrfy.c and db_vrfy_stub.c call
  * __db_close() on the handle before returning, on the success AND the failure
@@ -411,7 +408,7 @@ static void t_verify(DB_ENV *dbenv)
         report("verify", "FAIL", "DB->verify: %s (%d)", db_strerror(ret), ret);
 }
 
-/* t_stat -- DB->stat must report the records we wrote.  --disable-statistics. */
+/* DB->stat must report the records we wrote.  --disable-statistics. */
 static void t_stat(DB_ENV *dbenv)
 {
     DB *dbp;
@@ -451,7 +448,7 @@ static void t_stat(DB_ENV *dbenv)
     (void)dbp->close(dbp, 0);
 }
 
-/* t_log -- the log write counter must rise across transactions. */
+/* the log write counter must rise across transactions. */
 static void t_log(DB_ENV *dbenv)
 {
     DB_LOG_STAT *a, *b;
@@ -517,7 +514,7 @@ static void t_log(DB_ENV *dbenv)
     free(b);
 }
 
-/* t_compact -- DB->compact on a partly-deleted database. */
+/* DB->compact on a partly-deleted database. */
 static void t_compact(DB_ENV *dbenv)
 {
     DB *dbp;
@@ -572,7 +569,7 @@ static void t_compact(DB_ENV *dbenv)
     (void)dbp->close(dbp, 0);
 }
 
-/* t_mpool -- memp_stat must report cache activity after all that I/O. */
+/* memp_stat must report cache activity after all that I/O. */
 static void t_mpool(DB_ENV *dbenv)
 {
     DB_MPOOL_STAT *gsp;

@@ -14,11 +14,8 @@
 #include "dbinc/hash.h"
 
 /*
- * __ham_pgin --
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
- *
- * PUBLIC: int __ham_pgin (DB *, db_pgno_t, void *, DBT *);
  */
 int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
@@ -46,11 +43,8 @@ int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 }
 
 /*
- * __ham_pgout --
  *	Convert host-specific page layout to the host-independent format
  *	stored on disk.
- *
- * PUBLIC: int __ham_pgout (DB *, db_pgno_t, void *, DBT *);
  */
 int __ham_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {

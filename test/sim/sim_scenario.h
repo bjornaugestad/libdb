@@ -109,7 +109,6 @@ DB_ENV **envp;
 }
 
 /*
- * sim_recover_child --
  *	Fork; the child runs a full DB_RECOVER pass on `home` with the
  *	seed active and a crash armed on the `crash_at`-th recovery I/O op
  *	(0 => run recovery to completion, no crash).  On a completed

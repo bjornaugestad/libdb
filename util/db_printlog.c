@@ -332,9 +332,6 @@ err:
     return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
-/*
- * env_init_print --
- */
 int env_init_print(env, version, dtabp)
 ENV *env;
 uint32_t version;
@@ -462,10 +459,6 @@ err:
     return ret;
 }
 
-/*
- * env_init_print_47 --
- *
- */
 int env_init_print_47(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;
@@ -614,7 +607,6 @@ err:
 }
 
 /*
- * lsn_arg --
  *	Parse a LSN argument.
  */
 int lsn_arg(arg, lsnp)

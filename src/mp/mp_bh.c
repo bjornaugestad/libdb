@@ -22,11 +22,7 @@
 static int __memp_pgwrite(ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, BH *);
 
 /*
- * __memp_bhwrite --
  *	Write the page associated with a given buffer header.
- *
- * PUBLIC: int __memp_bhwrite __P((DB_MPOOL *,
- * PUBLIC:      DB_MPOOL_HASH *, MPOOLFILE *, BH *, int));
  */
 int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, int open_extents)
 {
@@ -203,10 +199,7 @@ pgwrite:
 }
 
 /*
- * __memp_pgread --
  *	Read a page from a file.
- *
- * PUBLIC: int __memp_pgread (DB_MPOOLFILE *, BH *, int);
  */
 int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
 {
@@ -288,7 +281,6 @@ err:
 }
 
 /*
- * __memp_pgwrite_prep --
  *	Everything before the page write: WAL flush, write-ahead verification,
  *	backup coordination, and pgout.  On return *do_iop is set if there is a
  *	page image (c->buf) to write; otherwise the caller skips the I/O and
@@ -384,7 +376,6 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
 }
 
 /*
- * __memp_pgwrite_finish --
  *	Everything after the page write: release the backup-writer count and
  *	page-image copy, update statistics on a successful write, and clear
  *	BH_DIRTY/BH_TRASH under the hash-bucket latch.  "did_io" is set if a
@@ -447,7 +438,6 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
 }
 
 /*
- * __memp_pgwrite --
  *	Write a page to a file.
  */
 static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *bhp)
@@ -490,7 +480,6 @@ static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *
 }
 
 /*
- * __memp_aio_writeback_done --
  *	os_aio completion callback for an async checkpoint write.  Records the
  *	result only; the finish + reference release run in the reaping thread
  *	(via __memp_aio_drain), so no latches are taken in this callback.
@@ -505,7 +494,6 @@ static void __memp_aio_writeback_done(ENV *env __attribute__((unused)), void *co
 }
 
 /*
- * __memp_aio_writeback_finish --
  *	Complete one async checkpoint write: run the shared page-write finish,
  *	then release the held file-handle reference (mirrors __memp_bhwrite's
  *	tail; opened is always 0 on the async fast path).
@@ -540,7 +528,6 @@ static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
 }
 
 /*
- * __memp_bhwrite_async --
  *	Asynchronous variant of __memp_bhwrite for the checkpoint/sync path.
  *	For the common case -- a durable, already-open file handle -- it
  *	prepares the write and submits it via os_aio, holding the buffer pin
@@ -548,10 +535,6 @@ static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
  *	completion; *deferredp is set and the caller must later reap via
  *	__memp_aio_drain.  Dead/temporary/extent/unopened/read-only files and
  *	the skip/error cases are handled synchronously here (*deferredp == 0).
- *
- * PUBLIC: int __memp_bhwrite_async __P((DB_MPOOL *, DB_MPOOL_HASH *,
- * PUBLIC:     MPOOLFILE *, BH *, struct __db_aio_context *, MEMP_AIO_W *,
- * PUBLIC:     int *));
  */
 int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp,
     struct __db_aio_context *aioc, MEMP_AIO_W *w, int *deferredp)
@@ -622,7 +605,6 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
 }
 
 /*
- * __memp_aio_drain --
  *	Reap all "n" outstanding async checkpoint writes, run each completion
  *	(BH_DIRTY clear + file-handle release), and release each buffer pin.
  *	Returns the number of writes completed (n).  If any write FAILED, the
@@ -641,9 +623,6 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
  *	comes back undone is a mis-attributed or lost completion: we must NOT
  *	clear BH_DIRTY for it (that is precisely the false durable frontier),
  *	so it is reported as an I/O error, failing this caller's checkpoint.
- *
- * PUBLIC: int __memp_aio_drain __P((ENV *, DB_MPOOL *,
- * PUBLIC:     struct __db_aio_context *, MEMP_AIO_W *, int, int *));
  */
 int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, MEMP_AIO_W *w, int n,
     int *errp)
@@ -687,10 +666,7 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
 }
 
 /*
- * __memp_pg --
  *	Call the pgin/pgout routine.
- *
- * PUBLIC: int __memp_pg (DB_MPOOLFILE *, db_pgno_t, void *, int);
  */
 int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
 {
@@ -739,11 +715,7 @@ err:
 }
 
 /*
- * __memp_bhfree --
  *	Free a bucket header and its referenced data.
- *
- * PUBLIC: int __memp_bhfree __P((DB_MPOOL *,
- * PUBLIC:	REGINFO *, MPOOLFILE *, DB_MPOOL_HASH *, BH *, uint32_t));
  */
 int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH *hp, BH *bhp,
     uint32_t flags)

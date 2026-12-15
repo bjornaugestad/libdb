@@ -96,7 +96,6 @@ static unsigned long cmp_calls, cmp_equalities;
     } while (0)
 
 /*
- * byte_compare --
  *	The comparison Berkeley DB itself used before 4.6 introduced
  *	DB->set_h_compare: unsigned byte order, shorter key first on a
  *	common prefix.  DB->set_h_compare on an existing database requires
@@ -138,7 +137,6 @@ static void set_dbt(DBT *dbt, void *data, uint32_t size)
 }
 
 /*
- * open_db --
  *	Open the Hash database, optionally configuring the comparator.
  */
 static int open_db(DB **dbpp, const char *path, int custom, uint32_t flags)
@@ -165,7 +163,6 @@ static int open_db(DB **dbpp, const char *path, int custom, uint32_t flags)
 }
 
 /*
- * produce --
  *	Build a current-format Hash database with inline and off-page keys.
  */
 static int produce(const char *path)
@@ -196,7 +193,6 @@ static int produce(const char *path)
 }
 
 /*
- * make_legacy --
  *	Rewrite every sorted hash page into the pre-4.6 unsorted page type
  *	and set the metadata version back to the 4.5.20 hash version.
  *	Returns the number of pages converted, -1 on error.
@@ -255,7 +251,6 @@ static int make_legacy(const char *path)
 }
 
 /*
- * count_unsorted --
  *	How many P_HASH_UNSORTED pages does the file still hold?
  */
 static int count_unsorted(const char *path)
@@ -303,7 +298,6 @@ static int copy_file(const char *src, const char *dst)
 }
 
 /*
- * count_records --
  *	Total records, and how many carry the target key bytes.  Read with
  *	the built-in comparison so the count is independent of the code
  *	under test.
@@ -337,7 +331,6 @@ static void count_records(const char *path, int *records, int *dups)
 }
 
 /*
- * check_get --
  *	DB->get must find a key that is on the legacy page.
  */
 static void check_get(const char *path, int custom, int big)
@@ -388,7 +381,6 @@ static void check_get(const char *path, int custom, int big)
 }
 
 /*
- * check_missing --
  *	A key that is not stored must be reported absent.  "prefix" asks for
  *	a proper prefix of a stored key, otherwise for a stored key with
  *	extra bytes appended.  Both probe whether the stored-key DBT handed
@@ -427,7 +419,6 @@ static void check_missing(const char *path, int custom, int prefix)
 }
 
 /*
- * check_nooverwrite --
  *	DB->put(DB_NOOVERWRITE) for a key that is present must return
  *	DB_KEYEXIST and leave the record count alone.
  */

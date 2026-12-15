@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __db_file_extend --
  *	Initialize a regular file by writing the last page of the file.
- *
- * PUBLIC: int __db_file_extend (ENV *, DB_FH *, size_t);
  */
 int __db_file_extend(ENV *env, DB_FH *fhp, size_t size)
 {
@@ -41,10 +38,7 @@ int __db_file_extend(ENV *env, DB_FH *fhp, size_t size)
 }
 
 /*
- * __db_file_multi_write  --
  *	Overwrite a file with multiple passes to corrupt the data.
- *
- * PUBLIC: int __db_file_multi_write (ENV *, const char *);
  */
 int __db_file_multi_write(ENV *env, const char *path)
 {
@@ -76,11 +70,7 @@ err:
 }
 
 /*
- * __db_file_write --
  *	A single pass over the file, writing the specified byte pattern.
- *
- * PUBLIC: int __db_file_write __P((ENV *,
- * PUBLIC:     DB_FH *, uint32_t, uint32_t, int));
  */
 int __db_file_write(ENV *env, DB_FH *fhp, uint32_t mbytes, uint32_t bytes, int pattern)
 {

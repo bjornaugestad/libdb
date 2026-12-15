@@ -42,10 +42,6 @@
 #include "dbinc/txn.h"
 
 static int __dbreg_open_file __P((ENV *, DB_TXN *, __dbreg_register_args *, void *));
-/*
- * PUBLIC: int __dbreg_register_recover
- * PUBLIC:     (ENV *, DBT *, DB_LSN *, db_recops, void *);
- */
 int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __dbreg_register_args *argp;
@@ -275,7 +271,6 @@ out:
 }
 
 /*
- * __dbreg_open_file --
  *	Called during log_register recovery.  Make sure that we have an
  *	entry in the dbentry table for this ndx.  Returns 0 on success,
  *	non-zero on error.

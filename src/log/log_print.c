@@ -15,10 +15,6 @@
 
 static int __log_print_dbregister(ENV *, DBT *, DB_LOG *);
 
-/*
- * PUBLIC: int __log_print_record  __P((ENV *,
- * PUBLIC:      DBT *, DB_LSN *, char *, DB_LOG_RECSPEC *, void *));
- */
 int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_RECSPEC *spec,
     void *info)
 {
@@ -264,7 +260,6 @@ pr_data:
 }
 
 /*
- * __log_print_dbregister --
  *	So that we can properly swap and print information from databases
  * we generate dummy DB handles here.  These are real handles that are never
  * opened but their fileid, meta_pgno and some flags are set properly.

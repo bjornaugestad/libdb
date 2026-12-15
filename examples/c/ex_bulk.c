@@ -656,7 +656,7 @@ err:
 }
 
 /*
- * bulk_get -- loop getting batches of records.
+ * loop getting batches of records.
  */
 int
 bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
@@ -768,7 +768,6 @@ compare_int(dbp, a, b)
 }
 
 /*
- * db_init --
  *	Initialize the environment.
  */
 DB_ENV *

@@ -124,11 +124,6 @@ char *msg;
 
 /* Hash a single 512-bit block. This is the core of the algorithm. */
 
-/*
- * __db_SHA1Transform --
- *
- * PUBLIC: void __db_SHA1Transform (uint32_t *, unsigned char *);
- */
 void __db_SHA1Transform(uint32_t *state, unsigned char *buffer)
 {
     uint32_t a, b, c, d, e;
@@ -248,10 +243,7 @@ void __db_SHA1Transform(uint32_t *state, unsigned char *buffer)
 /* SHA1Init - Initialize new context */
 
 /*
- * __db_SHA1Init --
  *      Initialize new context
- *
- * PUBLIC: void __db_SHA1Init (SHA1_CTX *);
  */
 void __db_SHA1Init(SHA1_CTX *context)
 {
@@ -267,11 +259,7 @@ void __db_SHA1Init(SHA1_CTX *context)
 /* Run your data through this. */
 
 /*
- * __db_SHA1Update --
  *      Run your data through this.
- *
- * PUBLIC: void __db_SHA1Update __P((SHA1_CTX *, unsigned char *,
- * PUBLIC:     size_t));
  */
 void __db_SHA1Update(SHA1_CTX *context, unsigned char *data, size_t len)
 {
@@ -302,10 +290,7 @@ void __db_SHA1Update(SHA1_CTX *context, unsigned char *data, size_t len)
 /* Add padding and return the message digest. */
 
 /*
- * __db_SHA1Final --
  *      Add padding and return the message digest.
- *
- * PUBLIC: void __db_SHA1Final (unsigned char *, SHA1_CTX *);
  */
 void __db_SHA1Final(unsigned char *digest, SHA1_CTX *context)
 {

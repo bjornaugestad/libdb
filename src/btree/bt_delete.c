@@ -50,10 +50,7 @@
 #include "dbinc/mp.h"
 
 /*
- * __bam_ditem --
  *	Delete one or more entries from a page.
- *
- * PUBLIC: int __bam_ditem (DBC *, PAGE *, uint32_t);
  */
 int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
 {
@@ -149,10 +146,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
 }
 
 /*
- * __bam_adjindx --
  *	Adjust an index on the page.
- *
- * PUBLIC: int __bam_adjindx (DBC *, PAGE *, uint32_t, uint32_t, int);
  */
 int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_insert)
 {
@@ -188,10 +182,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
 }
 
 /*
- * __bam_dpages --
  *	Delete a set of locked pages.
- *
- * PUBLIC: int __bam_dpages (DBC *, int, int);
  */
 int __bam_dpages(DBC *dbc, int use_top, int flags)
 {
@@ -466,12 +457,8 @@ stop:
 }
 
 /*
- * __bam_pupdate --
  *	Update parent key pointers up the tree after putting a new key
  *	at the start of a leaf page.
- *
- *
- * PUBLIC: int __bam_pupdate (DBC *, PAGE *);
  */
 int __bam_pupdate(DBC *dbc, PAGE *lpg)
 {

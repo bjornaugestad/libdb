@@ -11,11 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_open --
  *	Open a file descriptor (including page size and log size information).
- *
- * PUBLIC: int __os_open __P((ENV *,
- * PUBLIC:     const char *, uint32_t, uint32_t, int, DB_FH **));
  */
 int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unused)), uint32_t flags, int mode,
     DB_FH **fhpp)

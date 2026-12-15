@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_get_errno_ret_zero --
  *	Return the last system error, including an error of zero.
- *
- * PUBLIC: int __os_get_errno_ret_zero (void);
  */
 int __os_get_errno_ret_zero(void)
 {
@@ -32,8 +29,6 @@ int __os_get_errno_ret_zero(void)
  * __os_get_errno --
  *	Return the last ANSI C "errno" value or EAGAIN if the last error
  *	is zero.
- *
- * PUBLIC: int __os_get_errno (void);
  */
 int __os_get_errno(void)
 {
@@ -43,11 +38,8 @@ int __os_get_errno(void)
 
 #if 0
 /*
- * __os_get_neterr --
  *      Return the last network-related error or EAGAIN if the last
  *	error is zero.
- *
- * PUBLIC: int __os_get_neterr (void);
  */
 int
 __os_get_neterr()
@@ -58,10 +50,7 @@ __os_get_neterr()
 #endif
 
 /*
- * __os_get_syserr --
  *	Return the last system error or EAGAIN if the last error is zero.
- *
- * PUBLIC: int __os_get_syserr (void);
  */
 int __os_get_syserr(void)
 {
@@ -72,10 +61,7 @@ int __os_get_syserr(void)
 }
 
 /*
- * __os_set_errno --
  *	Set the value of errno.
- *
- * PUBLIC: void __os_set_errno (int);
  */
 void __os_set_errno(int evalue)
 {
@@ -91,10 +77,7 @@ void __os_set_errno(int evalue)
 }
 
 /*
- * __os_strerror --
  *	Return a string associated with the system error.
- *
- * PUBLIC: char *__os_strerror (int, char *, size_t);
  */
 char *__os_strerror(int error, char *buf, size_t len)
 {
@@ -106,10 +89,7 @@ char *__os_strerror(int error, char *buf, size_t len)
 }
 
 /*
- * __os_posix_err
  *	Convert a system error to a POSIX error.
- *
- * PUBLIC: int __os_posix_err (int);
  */
 int __os_posix_err(int error)
 {

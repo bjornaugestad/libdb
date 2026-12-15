@@ -28,9 +28,7 @@ static struct __db_hoff_stats hoff;
 static int hoff_ready;
 
 /*
- * __db_hoff_init --
  *	Allocate the sample rings.  Idempotent; called from the first flush.
- *
  */
 void __db_hoff_init()
 {
@@ -62,9 +60,7 @@ void __db_hoff_init()
 }
 
 /*
- * __db_hoff_wait --
  *	Record one waiter's experience.  Called by the waiter itself.
- *
  */
 void __db_hoff_wait(rounds, wait_us, block_us, reacq_us) uint32_t rounds, wait_us, block_us,
     reacq_us;
@@ -94,9 +90,7 @@ void __db_hoff_wait(rounds, wait_us, block_us, reacq_us) uint32_t rounds, wait_u
 }
 
 /*
- * __db_hoff_round --
  *	Record one flush round.  Called by the leader under the region lock.
- *
  */
 void __db_hoff_round(hold_us, fsync_us, woke, baton) uint32_t hold_us, fsync_us, woke, baton;
 {
@@ -148,10 +142,8 @@ FILE *out;
 }
 
 /*
- * __db_hoff_dump --
  *	Print the histograms.  Called from the benchmark driver, not from the
  *	library's own paths.
- *
  */
 void __db_hoff_dump(path) const char *path;
 {

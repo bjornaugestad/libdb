@@ -14,11 +14,7 @@
 #include "dbinc/txn.h"
 
 /*
- * __memp_dirty --
  *	Upgrade a page from a read-only to a writable pointer.
- *
- * PUBLIC: int __memp_dirty __P((DB_MPOOLFILE *, void *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, DB_CACHE_PRIORITY, uint32_t));
  */
 int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *txn,
     DB_CACHE_PRIORITY priority, uint32_t flags)
@@ -133,10 +129,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
 }
 
 /*
- * __memp_shared --
  *	Downgrade a page from exlusively held to shared.
- *
- * PUBLIC: int __memp_shared (DB_MPOOLFILE *, void *);
  */
 int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
 {

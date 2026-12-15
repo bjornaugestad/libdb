@@ -111,7 +111,6 @@ int n;
 }
 
 /*
- * btree_workload --
  *	Splits, overflow items, reverse splits, off-page duplicates, cursor
  *	adjustment under a child txn, sub-database creation, and compaction.
  *	Emits: __bam_split, __bam_rsplit, __bam_adj, __bam_cadjust,
@@ -323,7 +322,6 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * hash_workload --
  *	Hash-specific record kinds: __ham_insdel, __ham_replace,
  *	__ham_splitdata, __ham_metagroup, __ham_groupalloc, __ham_curadj,
  *	__ham_chgpg, __ham_changeslot, __ham_contract.
@@ -450,7 +448,6 @@ static void hash_workload(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * queue_heap_workload --
  *	Queue extent create/delete (__qam_incfirst, __qam_mvptr, __qam_del,
  *	__qam_add, __qam_delete) and the heap access method's records
  *	(__heap_addrem, __heap_pg_alloc, __heap_trunc*) -- heap_autop.c has 4
@@ -570,7 +567,6 @@ static void queue_heap_workload(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * fileops_workload --
  *	fileops_autop.c: __fop_create, __fop_remove, __fop_write,
  *	__fop_write_file, __fop_rename, __fop_file_remove.  Transactional
  *	create / rename / remove of a database file emits all of them; the
@@ -633,7 +629,6 @@ static void fileops_workload(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * diagnostic_and_prepare --
  *	__db_debug (the DIAGNOSTIC record written by DB_ENV->log_printf) --
  *	__db_debug_print is never called and this is the ONLY way to produce
  *	the record.  Plus a prepared (2PC) txn so __txn_xa_regop / the
@@ -686,7 +681,6 @@ static void diagnostic_and_prepare(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * find_util --
  *	Locate a built utility.  In a libtool build tree the wrapper script
  *	sits in build_unix/ and the real binary in build_unix/.libs/; the
  *	driver may be run from build_unix itself or from a rundir beside it.
@@ -710,7 +704,6 @@ static char *find_util(name) const char *name;
 }
 
 /*
- * print_whole_log --
  *	Walk the ENTIRE log through the DB_TXN_PRINT dispatch table -- exactly
  *	what db_printlog does -- and assert every record formats.  This is
  *	the step that executes the *_autop.c printers.
@@ -754,7 +747,6 @@ static int print_whole_log()
 }
 
 /*
- * verify_whole_log --
  *	Walk the ENTIRE log through the DB_TXN_VERIFY dispatch table --
  *	`db_log_verify` / DB_ENV->log_verify -- which is what executes
  *	log_verify_int.c's 62 never-called `__<rec>_verify` handlers and the

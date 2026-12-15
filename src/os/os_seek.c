@@ -11,11 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_seek --
  *	Seek to a page/byte offset in the file.
- *
- * PUBLIC: int __os_seek __P((ENV *,
- * PUBLIC:      DB_FH *, db_pgno_t, uint32_t, off_t));
  */
 int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relative)
 {

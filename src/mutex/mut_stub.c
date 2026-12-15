@@ -20,7 +20,6 @@
 static int __db_nomutex(ENV *);
 
 /*
- * __db_nomutex --
  *	Error when a Berkeley DB build doesn't include mutexes.
  */
 static int __db_nomutex(env)

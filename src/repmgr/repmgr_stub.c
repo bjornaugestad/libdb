@@ -18,7 +18,6 @@
 static int __db_norepmgr(DB_ENV *);
 
 /*
- * __db_norepmgr --
  *	Error when a Berkeley DB build doesn't include replication mgr support.
  */
 static int __db_norepmgr(dbenv)
@@ -29,22 +28,12 @@ DB_ENV *dbenv;
     return DB_OPNOTSUP;
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_close (ENV *);
- * PUBLIC: #endif
- */
 int __repmgr_close(env)
 ENV *env;
 {
     return 0;
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_get_ack_policy (DB_ENV *, int *);
- * PUBLIC: #endif
- */
 int __repmgr_get_ack_policy(dbenv, policy)
 DB_ENV *dbenv;
 int *policy;
@@ -52,11 +41,6 @@ int *policy;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_set_ack_policy (DB_ENV *, int);
- * PUBLIC: #endif
- */
 int __repmgr_set_ack_policy(dbenv, policy)
 DB_ENV *dbenv;
 int policy;
@@ -64,12 +48,6 @@ int policy;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_site
- * PUBLIC:     (DB_ENV *, const char *, u_int, DB_SITE **, uint32_t);
- * PUBLIC: #endif
- */
 int __repmgr_site(dbenv, host, port, dbsitep, flags)
 DB_ENV *dbenv;
 const char *host;
@@ -80,11 +58,6 @@ uint32_t flags;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_site_by_eid (DB_ENV *, int, DB_SITE **);
- * PUBLIC: #endif
- */
 int __repmgr_site_by_eid(dbenv, eid, dbsitep)
 DB_ENV *dbenv;
 int eid;
@@ -93,12 +66,6 @@ DB_SITE **dbsitep;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_local_site
- * PUBLIC:     (DB_ENV *, DB_SITE **);
- * PUBLIC: #endif
- */
 int __repmgr_local_site(dbenv, dbsitep)
 DB_ENV *dbenv;
 DB_SITE **dbsitep;
@@ -106,11 +73,6 @@ DB_SITE **dbsitep;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_site_list (DB_ENV *, u_int *, DB_REPMGR_SITE **);
- * PUBLIC: #endif
- */
 int __repmgr_site_list(dbenv, countp, listp)
 DB_ENV *dbenv;
 u_int *countp;
@@ -119,11 +81,6 @@ DB_REPMGR_SITE **listp;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_start (DB_ENV *, int, uint32_t);
- * PUBLIC: #endif
- */
 int __repmgr_start(dbenv, nthreads, flags)
 DB_ENV *dbenv;
 int nthreads;
@@ -132,11 +89,6 @@ uint32_t flags;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_stat_pp (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
- * PUBLIC: #endif
- */
 int __repmgr_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
 DB_REPMGR_STAT **statp;
@@ -145,11 +97,6 @@ uint32_t flags;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_stat_print_pp (DB_ENV *, uint32_t);
- * PUBLIC: #endif
- */
 int __repmgr_stat_print_pp(dbenv, flags)
 DB_ENV *dbenv;
 uint32_t flags;
@@ -157,11 +104,6 @@ uint32_t flags;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_handle_event (ENV *, uint32_t, void *);
- * PUBLIC: #endif
- */
 int __repmgr_handle_event(env, event, info)
 ENV *env;
 uint32_t event;
@@ -176,11 +118,6 @@ void *info;
     return DB_EVENT_NOT_HANDLED;
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, uint32_t);
- * PUBLIC: #endif
- */
 int __repmgr_channel(dbenv, eid, dbchannelp, flags)
 DB_ENV *dbenv;
 int eid;
@@ -190,13 +127,6 @@ uint32_t flags;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_set_msg_dispatch __P((DB_ENV *,
- * PUBLIC:     void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t),
- * PUBLIC:     uint32_t));
- * PUBLIC: #endif
- */
 int __repmgr_set_msg_dispatch(dbenv, dispatch, flags)
 DB_ENV *dbenv;
 void(*dispatch) __P((DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t));
@@ -205,11 +135,6 @@ uint32_t flags;
     return (__db_norepmgr(dbenv));
 }
 
-/*
- * PUBLIC: #ifndef HAVE_REPLICATION_THREADS
- * PUBLIC: int __repmgr_init_recover (ENV *, DB_DISTAB *);
- * PUBLIC: #endif
- */
 int __repmgr_init_recover(env, dtabp)
 ENV *env;
 DB_DISTAB *dtabp;

@@ -58,7 +58,7 @@ static unsigned char sim[FILEBYTES], ref[FILEBYTES];
 static int nwrites, bad_addr, bad_off, bad_len;
 
 /*
- * emit -- stand in for __os_io(DB_IO_WRITE) on an O_DIRECT descriptor, checking
+ * stand in for __os_io(DB_IO_WRITE) on an O_DIRECT descriptor, checking
  * what the kernel would check and refusing to record a write that violates it.
  */
 static void emit(unsigned char *buf, unsigned int off, unsigned int len)
@@ -84,7 +84,7 @@ static void emit(unsigned char *buf, unsigned int off, unsigned int len)
 }
 
 /*
- * stage_write -- the body of __log_write_direct, kept deliberately parallel to
+ * the body of __log_write_direct, kept deliberately parallel to
  * src/log/log_put.c so a reader can diff them by eye.
  */
 static void stage_write(unsigned int w_off, const unsigned char *addr, unsigned int len)

@@ -188,9 +188,6 @@ DB_LOG_RECSPEC __db_pgno_desc[] = {{LOGREC_DB, SSZ(__db_pgno_args, fileid), "fil
                                    {LOGREC_ARG, SSZ(__db_pgno_args, opgno), "opgno", "%lu"},
                                    {LOGREC_ARG, SSZ(__db_pgno_args, npgno), "npgno", "%lu"},
                                    {LOGREC_Done, 0, "", ""}};
-/*
- * PUBLIC: int __db_init_recover (ENV *, DB_DISTAB *);
- */
 int __db_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;

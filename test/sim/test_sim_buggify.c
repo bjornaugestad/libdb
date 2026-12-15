@@ -85,7 +85,6 @@ uint64_t tok;
 }
 
 /*
- * child_dump_activation --
  *	Written by the child at the crash boundary: for each catalog point,
  *	whether it activated (coin came up 1) AND how many times it was
  *	reached this run.  The parent reads this to report the child's ACTUAL
@@ -326,7 +325,6 @@ int *saw_uncommitted, *missing_out;
 }
 
 /*
- * read_child_activation --
  *	Read the child's activation dump: fired[c] = 1 iff catalog point c
  *	activated this run, reached[c] = how many times it was reached.
  *	Returns 0 on success.  Reflects the child's ACTUAL decisions.

@@ -76,8 +76,6 @@ static int __rep_write_page __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_
 /*
  * __rep_update_req -
  *	Process an update_req and send the file information to clients.
- *
- * PUBLIC: int __rep_update_req (ENV *, __rep_control_args *);
  */
 int __rep_update_req(ENV *env, __rep_control_args *rp)
 {
@@ -254,8 +252,6 @@ static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
 }
 
 /*
- * __rep_walk_dir --
- *
  * This is the routine that walks a directory and fills in the structures
  * that we use to generate messages to the client telling it what
  * files are available.  If the directory name is NULL, then we should
@@ -514,11 +510,7 @@ err:
 }
 
 /*
- * __rep_page_req
  *	Process a page_req and send the page information to the client.
- *
- * PUBLIC: int __rep_page_req __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, int, __rep_control_args *, DBT *));
  */
 int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DBT *rec)
 {
@@ -795,11 +787,7 @@ err:
 }
 
 /*
- * __rep_update_setup
  *	Process and setup with this file information.
- *
- * PUBLIC: int __rep_update_setup __P((ENV *, int, __rep_control_args *,
- * PUBLIC:     DBT *, time_t, DB_LSN *));
  */
 int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time_t savetime,
     DB_LSN *lsn)
@@ -1393,11 +1381,7 @@ out:
 }
 
 /*
- * __rep_bulk_page
  *	Process a bulk page message.
- *
- * PUBLIC: int __rep_bulk_page __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, int, __rep_control_args *, DBT *));
  */
 int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DBT *rec)
 {
@@ -1448,12 +1432,8 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
 }
 
 /*
- * __rep_page
  *	Process a page message.  This processes any page related
  * message: REP_PAGE, REP_PAGE_FAIL and REP_PAGE_MORE.
- *
- * PUBLIC: int __rep_page __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, int, __rep_control_args *, DBT *));
  */
 int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DBT *rec)
 {
@@ -1956,8 +1936,6 @@ err:
  *
  * !!!
  * Caller must hold client database mutex (mtx_clientdb) and REP_SYSTEM_LOCK.
- *
- * PUBLIC: int __rep_init_cleanup (ENV *, REP *, int);
  */
 int __rep_init_cleanup(ENV *env, REP *rep, int force)
 {
@@ -2478,9 +2456,6 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
 /*
  * __rep_pggap_req -
  *	Request a page gap.  Assumes the caller holds the rep_mutex.
- *
- * PUBLIC: int __rep_pggap_req __P((ENV *, REP *, __rep_fileinfo_args *,
- * PUBLIC:     uint32_t));
  */
 int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gapflags)
 {
@@ -2612,9 +2587,6 @@ err:
 /*
  * __rep_finfo_alloc -
  *	Allocate and initialize a fileinfo structure.
- *
- * PUBLIC: int __rep_finfo_alloc __P((ENV *, __rep_fileinfo_args *,
- * PUBLIC:     __rep_fileinfo_args **));
  */
 int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args **rfpp)
 {
@@ -2822,9 +2794,6 @@ out:
 #endif
 }
 
-/*
- * PUBLIC: int __rep_remove_init_file (ENV *);
- */
 int __rep_remove_init_file(ENV *env)
 {
     DB_REP *db_rep;
@@ -2865,8 +2834,6 @@ int __rep_remove_init_file(ENV *env)
  * before various subsystems are initialized.  It doesn't rely on the
  * subsystems' code having been initialized, and it summarily deletes files "out
  * from under" them, which might disturb the subsystems if they were up.
- *
- * PUBLIC: int __rep_reset_init (ENV *);
  */
 int __rep_reset_init(ENV *env)
 {

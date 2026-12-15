@@ -14,15 +14,11 @@
 #include "dbinc/mp.h"
 
 /*
- * __db_traverse_big
  *	Traverse a chain of overflow pages and call the callback routine
  * on each one.  The calling convention for the callback is:
  *	callback(dbc, page, cookie, did_put),
  * where did_put is a return value indicating if the page in question has
  * already been returned to the mpool.
- *
- * PUBLIC: int __db_traverse_big __P((DBC *, db_pgno_t,
- * PUBLIC:	int (*)(DBC *, PAGE *, void *, int *), void *));
  */
 int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, void *, int *),
     void *cookie)
@@ -52,15 +48,12 @@ int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, v
 }
 
 /*
- * __db_reclaim_callback
  * This is the callback routine used during a delete of a subdatabase.
  * we are traversing a btree or hash table and trying to free all the
  * pages.  Since they share common code for duplicates and overflow
  * items, we traverse them identically and use this routine to do the
  * actual free.  The reason that this is callback is because hash uses
  * the same traversal code for statistics gathering.
- *
- * PUBLIC: int __db_reclaim_callback (DBC *, PAGE *, void *, int *);
  */
 int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {
@@ -85,12 +78,9 @@ int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 }
 
 /*
- * __db_truncate_callback
  * This is the callback routine used during a truncate.
  * we are traversing a btree or hash table and trying to free all the
  * pages.
- *
- * PUBLIC: int __db_truncate_callback (DBC *, PAGE *, void *, int *);
  */
 int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {

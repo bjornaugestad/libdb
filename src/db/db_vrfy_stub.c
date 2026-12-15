@@ -23,7 +23,6 @@
 static int __db_novrfy(ENV *);
 
 /*
- * __db_novrfy --
  *	Error when a Berkeley DB build doesn't include the access method.
  */
 static int __db_novrfy(env)

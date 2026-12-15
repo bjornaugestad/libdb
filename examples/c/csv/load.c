@@ -23,7 +23,6 @@ static u_long	 record_count = 0;	/* Input record count for errors. */
 static u_long	 version;		/* Version we're loading. */
 
 /*
- * input_load --
  *	Read the input file and load new records into the database.
  */
 int
@@ -150,7 +149,6 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
 }
 
 /*
- * input_getline --
  *	Read in a line of input into a buffer.
  */
 static getline_status
@@ -219,7 +217,6 @@ end:	if (len == 0)
 }
 
 /*
- * input_field_count --
  *	Count the fields in the line.
  */
 static int
@@ -259,7 +256,6 @@ input_field_count(const char *line, size_t len, uint32_t *field_countp)
 }
 
 /*
- * input_put_alloc --
  *	Allocate room for the offset table plus the input.
  */
 static int
@@ -280,7 +276,6 @@ input_put_alloc(uint32_t **put_linep,
 }
 
 /*
- * input_set_offset --
  *	Build an offset table and record combination.
  */
 static int

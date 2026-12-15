@@ -100,7 +100,6 @@ static int writen(int fd, const void *vp, size_t n)
 }
 
 /*
- * riso_send --
  *	The f_send function for DB_ENV->rep_set_transport.  Both DB_EID_BROADCAST
  *	and the peer's eid mean "the one peer", since there is only one.
  */
@@ -138,7 +137,6 @@ int riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *l
 }
 
 /*
- * riso_msg_loop --
  *	Read messages off the socket forever, feeding each to
  *	rep_process_message.  This is the thread that performs APPLY on the
  *	client -- the code path issue #140 is about.
@@ -215,7 +213,6 @@ void riso_event(DB_ENV *dbenv, uint32_t which, void *info)
 }
 
 /*
- * riso_listen --
  *	Bind, listen and accept exactly one connection.  The master listens;
  *	the client connects.  Fixed roles remove the whole "who calls an
  *	election" question from the harness.
@@ -260,7 +257,6 @@ int riso_listen(int port)
 }
 
 /*
- * riso_connect --
  *	Connect to the master, retrying while it comes up.  The retry budget is
  *	generous on purpose: a shared CI runner can take seconds to schedule
  *	the peer process, and "peer not up yet" must not look like a failure.

@@ -23,10 +23,7 @@ static char *__txn_xa_status(DB_TXN_ACTIVE *);
 static void __txn_gid(ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
 
 /*
- * __txn_stat_pp --
  *	DB_ENV->txn_stat pre/post processing.
- *
- * PUBLIC: int __txn_stat_pp (DB_ENV *, DB_TXN_STAT **, uint32_t);
  */
 int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
 {
@@ -48,7 +45,6 @@ int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
 }
 
 /*
- * __txn_stat --
  *	ENV->txn_stat.
  */
 static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
@@ -126,10 +122,7 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
 }
 
 /*
- * __txn_stat_print_pp --
  *	DB_ENV->txn_stat_print pre/post processing.
- *
- * PUBLIC: int __txn_stat_print_pp (DB_ENV *, uint32_t);
  */
 int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -152,10 +145,7 @@ int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __txn_stat_print
  *	ENV->txn_stat_print method.
- *
- * PUBLIC: int  __txn_stat_print (ENV *, uint32_t);
  */
 int __txn_stat_print(ENV *env, uint32_t flags)
 {
@@ -177,7 +167,6 @@ int __txn_stat_print(ENV *env, uint32_t flags)
 }
 
 /*
- * __txn_print_stats --
  *	Display default transaction region statistics.
  */
 static int __txn_print_stats(ENV *env, uint32_t flags)
@@ -278,7 +267,6 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
 }
 
 /*
- * __txn_print_all --
  *	Display debugging transaction region statistics.
  */
 static int __txn_print_all(ENV *env, uint32_t flags)

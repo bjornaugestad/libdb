@@ -21,10 +21,7 @@ char *strsep();
 #endif
 
 /*
- * __db_util_arg --
  *	Convert a string into an argc/argv pair.
- *
- * PUBLIC: int __db_util_arg (char *, char *, int *, char ***);
  */
 int __db_util_arg(arg0, str, argcp, argvp)
 char *arg0, *str, ***argvp;

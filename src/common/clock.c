@@ -10,10 +10,7 @@
 
 #include "db_int.h"
 /*
- * __clock_set_expires --
  *	Set the expire time given the time to live.
- *
- * PUBLIC: void __clock_set_expires (ENV *, struct timespec *, db_timeout_t);
  */
 void __clock_set_expires(ENV *env, struct timespec *timespecp, db_timeout_t timeout)
 {
@@ -34,9 +31,7 @@ void __clock_set_expires(ENV *env, struct timespec *timespecp, db_timeout_t time
 }
 
 /*
- * __clock_expired -- determine if a timeout has expired.
- *
- * PUBLIC: int __clock_expired (ENV *, struct timespec *, struct timespec *);
+ * determine if a timeout has expired.
  */
 int __clock_expired(ENV *env, struct timespec *now, struct timespec *timespecp)
 {

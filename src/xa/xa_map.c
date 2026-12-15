@@ -18,10 +18,7 @@
  */
 
 /*
- * __db_rmid_to_env
  *	Return the environment associated with a given XA rmid.
- *
- * PUBLIC: int __db_rmid_to_env (int, ENV **);
  */
 int __db_rmid_to_env(int rmid, ENV **envp)
 {
@@ -50,10 +47,7 @@ int __db_rmid_to_env(int rmid, ENV **envp)
 }
 
 /*
- * __db_xid_to_txn
  *	Return the txn that corresponds to this XID.
- *
- * PUBLIC: int __db_xid_to_txn (ENV *, XID *, TXN_DETAIL **);
  */
 int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
 {
@@ -84,10 +78,7 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
 }
 
 /*
- * __db_map_rmid
  *	Create a mapping between the specified rmid and environment.
- *
- * PUBLIC: void __db_map_rmid (int, ENV *);
  */
 void __db_map_rmid(int rmid, ENV *env)
 {
@@ -96,10 +87,7 @@ void __db_map_rmid(int rmid, ENV *env)
 }
 
 /*
- * __db_unmap_rmid
  *	Destroy the mapping for the given rmid.
- *
- * PUBLIC: int __db_unmap_rmid (int);
  */
 int __db_unmap_rmid(int rmid)
 {
@@ -116,10 +104,7 @@ int __db_unmap_rmid(int rmid)
 }
 
 /*
- * __db_unmap_xid
  *	Destroy the mapping for the specified XID.
- *
- * PUBLIC: void __db_unmap_xid (ENV *, XID *, size_t);
  */
 
 void __db_unmap_xid(ENV *env, XID *xid __attribute__((unused)), size_t off)

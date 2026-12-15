@@ -90,7 +90,7 @@ static int my_isalive(DB_ENV *dbenv, pid_t pid, db_threadid_t tid, uint32_t flag
 }
 
 /*
- * dump_lockers -- walk locker_tab exactly as __lock_failchk does and print,
+ * walk locker_tab exactly as __lock_failchk does and print,
  * for every locker the failchk loop would NOT skip, the three facts that
  * decide its fate.  This is the measurement: if a locker appears here with
  * "would_free=NO" and a non-empty heldby of only SIREAD, __lock_failchk's

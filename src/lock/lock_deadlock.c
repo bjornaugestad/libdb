@@ -60,10 +60,7 @@ static void __dd_debug(ENV *, locker_info *, uint32_t *, uint32_t, uint32_t);
 #endif
 
 /*
- * __lock_detect_pp --
  *	ENV->lock_detect pre/post processing.
- *
- * PUBLIC: int __lock_detect_pp (DB_ENV *, uint32_t, uint32_t, int *);
  */
 int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp)
 {
@@ -102,10 +99,7 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
 }
 
 /*
- * __lock_detect --
  *	ENV->lock_detect.
- *
- * PUBLIC: int __lock_detect (ENV *, uint32_t, int *);
  */
 int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
 {
@@ -361,7 +355,6 @@ err:
 #define DD_INVALID_ID ((uint32_t)-1)
 
 /*
- * __dd_build --
  *	Build the lock dependency bit maps.
  * Notes on synchronization:
  *	LOCK_SYSTEM_LOCK is used to hold objects locked when we have
@@ -982,8 +975,6 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
 }
 
 /*
- * __dd_isolder --
- *
  * Figure out the relative age of two lockers.  We make all lockers
  * older than all transactions, because that's how it's worked
  * historically (because lockers are lower ids).

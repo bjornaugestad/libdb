@@ -42,11 +42,6 @@
 #include "crypto/rijndael/rijndael-alg-fst.h"
 #include "crypto/rijndael/rijndael-api-fst.h"
 
-/*
- * __db_makeKey --
- *
- * PUBLIC: int __db_makeKey (keyInstance *, int, int, char *);
- */
 int __db_makeKey(keyInstance *key, int direction, int keyLen, char *keyMaterial)
 {
     u8 cipherKey[MAXKB];
@@ -80,11 +75,6 @@ int __db_makeKey(keyInstance *key, int direction, int keyLen, char *keyMaterial)
     return TRUE;
 }
 
-/*
- * __db_cipherInit --
- *
- * PUBLIC: int __db_cipherInit (cipherInstance *, int, char *);
- */
 int __db_cipherInit(cipherInstance *cipher, int mode, char *IV)
 {
     if ((mode == MODE_ECB) || (mode == MODE_CBC) || (mode == MODE_CFB1)) {
@@ -98,12 +88,6 @@ int __db_cipherInit(cipherInstance *cipher, int mode, char *IV)
     return TRUE;
 }
 
-/*
- * __db_blockEncrypt --
- *
- * PUBLIC: int __db_blockEncrypt __P((cipherInstance *, keyInstance *, uint8_t *,
- * PUBLIC:    size_t, uint8_t *));
- */
 int __db_blockEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, size_t inputLen,
     uint8_t *outBuffer)
 {
@@ -177,12 +161,6 @@ int __db_blockEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
  *
  * @return	length in octets (not bits) of the encrypted output buffer.
  */
-/*
- * __db_padEncrypt --
- *
- * PUBLIC: int __db_padEncrypt __P((cipherInstance *, keyInstance *, uint8_t *,
- * PUBLIC:    int, uint8_t *));
- */
 int __db_padEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, int inputOctets,
     uint8_t *outBuffer)
 {
@@ -244,12 +222,6 @@ int __db_padEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, in
     return 16 * (numBlocks + 1);
 }
 
-/*
- * __db_blockDecrypt --
- *
- * PUBLIC: int __db_blockDecrypt __P((cipherInstance *, keyInstance *, uint8_t *,
- * PUBLIC:    size_t, uint8_t *));
- */
 int __db_blockDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, size_t inputLen,
     uint8_t *outBuffer)
 {
@@ -315,12 +287,6 @@ int __db_blockDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
     return 128 * numBlocks;
 }
 
-/*
- * __db_padDecrypt --
- *
- * PUBLIC: int __db_padDecrypt __P((cipherInstance *, keyInstance *, uint8_t *,
- * PUBLIC:    int, uint8_t *));
- */
 int __db_padDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, int inputOctets,
     uint8_t *outBuffer)
 {
@@ -411,12 +377,6 @@ int __db_padDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, in
  *	Returns:
  *		TRUE - on success
  *		BAD_CIPHER_STATE - cipher in bad state (e.g., not initialized)
- */
-/*
- * __db_cipherUpdateRounds --
- *
- * PUBLIC: int __db_cipherUpdateRounds __P((cipherInstance *, keyInstance *,
- * PUBLIC:    uint8_t *, int, uint8_t *, int));
  */
 int __db_cipherUpdateRounds(cipher, key, input, inputLen, outBuffer, rounds)
 cipherInstance *cipher;

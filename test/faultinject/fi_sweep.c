@@ -73,7 +73,6 @@ static void cleanup(void);
 static int seckey(DB *, const DBT *, const DBT *, DBT *);
 
 /*
- * seckey --
  *	Secondary-index key extractor: the secondary key is the first 4
  *	bytes of the primary value (deterministic, so associate/pget/
  *	get-by-secondary hit the same alloc sites every run).
@@ -94,7 +93,6 @@ DBT *skey;
 }
 
 /*
- * cleanup --
  *	Remove the env home so each run starts clean.  Best-effort.
  */
 static void cleanup()
@@ -104,7 +102,6 @@ static void cleanup()
 }
 
 /*
- * workload --
  *	A representative single-process DB_PRIVATE workload touching the
  *	paths a real app hits: open a transactional env, a btree AND a
  *	hash DB, put/get, a cursor walk, a committed txn and an aborted
@@ -513,7 +510,6 @@ done:
 }
 
 /*
- * reopen_ok --
  *	With injection DISARMED, open a fresh env on the same home and the
  *	btree DB we created, do one get, and close.  Returns 0 iff the
  *	environment left behind by a failed injection run is still usable.
@@ -544,7 +540,6 @@ done:
 }
 
 /*
- * run_child --
  *	Arm "fail the Kth allocation" (K==0 => baseline, no injection), run
  *	the workload, and exit with a code the parent classifies.  Runs in
  *	a forked child; a crash here becomes a signal the parent sees, and

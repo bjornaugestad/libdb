@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_fileid --
  *	Return a unique identifier for a file.
- *
- * PUBLIC: int __os_fileid (ENV *, const char *, int, uint8_t *);
  */
 int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
 {

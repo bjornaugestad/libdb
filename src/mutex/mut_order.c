@@ -56,17 +56,12 @@ static DB_LO_TLS db_mutex_t lo_last_held; /* Survey-mode dedup. */
 static DB_LO_TLS db_mutex_t lo_last_new;
 
 /*
- * __db_lo_rank --
  *	Map an MTX_* allocation id to its rank in A3's partial order.
  *
  *	A switch, not a table, on purpose: a new MTX_* id added without a rank
  *	produces a -Wswitch warning in a DIAGNOSTIC build rather than silently
  *	defaulting to some rank and being checked wrongly.  The same reasoning
  *	as dist/validate/s_chk_mutex_print applies to __mutex_print_id.
- *
- * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: int __db_lo_rank (int);
- * PUBLIC: #endif
  */
 int __db_lo_rank(int alloc_id)
 {
@@ -244,7 +239,6 @@ int __db_lo_rank(int alloc_id)
 }
 
 /*
- * lo_alloc_id --
  *	Recover the MTX_* class of a latch.
  *
  *	alloc_id only exists under HAVE_STATISTICS.  Without it the class is
@@ -354,7 +348,6 @@ static const char *lo_name(int alloc_id)
 }
 
 /*
- * lo_report --
  *	Say exactly what happened, loudly, then stop the process.
  *
  *	Both classes, both mutex indices and both acquisition sites, because
@@ -432,7 +425,6 @@ static void lo_report(ENV *env, const char *why, DB_LO_HELD *held, DB_LO_HELD *n
 }
 
 /*
- * __db_lo_check --
  *	Validate a pending acquisition against everything this thread holds.
  *
  *	Called BEFORE the latch is taken, because a self-deadlock never returns
@@ -440,10 +432,6 @@ static void lo_report(ENV *env, const char *why, DB_LO_HELD *held, DB_LO_HELD *n
  *	case this exists to diagnose.  Being early means a report describes an
  *	acquisition the thread was ABOUT to make, which is what a developer
  *	needs to see anyway: the two sites and the two classes.
- *
- * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_lo_check (ENV *, db_mutex_t, const char *, int);
- * PUBLIC: #endif
  */
 void __db_lo_check(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
@@ -501,15 +489,10 @@ void __db_lo_check(ENV *env, db_mutex_t mutex, const char *file, int line)
 }
 
 /*
- * __db_lo_acquire --
  *	Record that this thread now holds a latch.
  *
  *	Called only after the acquisition succeeded; validation already happened
  *	in __db_lo_check.
- *
- * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_lo_acquire (ENV *, db_mutex_t, const char *, int);
- * PUBLIC: #endif
  */
 void __db_lo_acquire(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
@@ -558,16 +541,11 @@ void __db_lo_acquire(ENV *env, db_mutex_t mutex, const char *file, int line)
 }
 
 /*
- * __db_lo_release --
  *	Pop a latch.
  *
  *	Searches rather than assuming the top: mpool legitimately releases out
  *	of order (take bucket, take buffer, drop bucket, keep buffer -- see
  *	mp_fget.c:387-397), so a strict stack discipline would be wrong.
- *
- * PUBLIC: #ifdef DIAGNOSTIC
- * PUBLIC: void __db_lo_release (ENV *, db_mutex_t);
- * PUBLIC: #endif
  */
 void __db_lo_release(ENV *env, db_mutex_t mutex)
 {

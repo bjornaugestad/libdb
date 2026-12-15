@@ -47,10 +47,7 @@
 #include "dbinc/mp.h"
 
 /*
- * __bam_rsearch --
  *	Search a btree for a record number.
- *
- * PUBLIC: int __bam_rsearch (DBC *, db_recno_t *, uint32_t, int, int *);
  */
 int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *exactp)
 {
@@ -357,10 +354,7 @@ done:
 }
 
 /*
- * __bam_adjust --
  *	Adjust the tree after adding or deleting a record.
- *
- * PUBLIC: int __bam_adjust (DBC *, int32_t);
  */
 int __bam_adjust(DBC *dbc, int32_t adjust)
 {
@@ -406,10 +400,7 @@ int __bam_adjust(DBC *dbc, int32_t adjust)
 }
 
 /*
- * __bam_nrecs --
  *	Return the number of records in the tree.
- *
- * PUBLIC: int __bam_nrecs (DBC *, db_recno_t *);
  */
 int __bam_nrecs(DBC *dbc, db_recno_t *rep)
 {
@@ -441,10 +432,7 @@ err:
 }
 
 /*
- * __bam_total --
  *	Return the number of records below a page.
- *
- * PUBLIC: db_recno_t __bam_total (DB *, PAGE *);
  */
 db_recno_t __bam_total(DB *dbp, PAGE *h)
 {

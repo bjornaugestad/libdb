@@ -17,11 +17,7 @@
 #include "dbinc_auto/db_ext.h"
 
 /*
- * __txn_recover_pp --
  *	ENV->txn_recover pre/post processing.
- *
- * PUBLIC: int __txn_recover_pp __P((DB_ENV *,
- * PUBLIC:     DB_PREPLIST *, long, long *, uint32_t));
  */
 int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *retp, uint32_t flags)
 {
@@ -48,11 +44,7 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
 }
 
 /*
- * __txn_recover --
  *	ENV->txn_recover.
- *
- * PUBLIC: int __txn_recover __P((ENV *,
- * PUBLIC:         DB_PREPLIST *, long, long *, uint32_t));
  */
 int __txn_recover(ENV *env, DB_PREPLIST *txns, long count, long *retp, uint32_t flags)
 {
@@ -65,7 +57,6 @@ int __txn_recover(ENV *env, DB_PREPLIST *txns, long count, long *retp, uint32_t 
 }
 
 /*
- * __txn_get_prepared --
  *      Returns a list of prepared (and for XA, heuristically completed)
  *      transactions (less than or equal to the count parameter).  One of
  *      xids or txns must be set to point to an array of the appropriate type.
@@ -73,9 +64,6 @@ int __txn_recover(ENV *env, DB_PREPLIST *txns, long count, long *retp, uint32_t 
  *      txns array. The retp parameter will be set to indicate the number of
  *      entries returned in the xids/txns array.  Flags indicates the operation,
  *      one of DB_FIRST or DB_NEXT.
- *
- * PUBLIC: int __txn_get_prepared __P((ENV *,
- * PUBLIC:     XID *, DB_PREPLIST *, long, long *, uint32_t));
  */
 int __txn_get_prepared(
     ENV *env,
@@ -207,10 +195,7 @@ err:
 }
 
 /*
- * __txn_openfiles --
  *	Call env_openfiles.
- *
- * PUBLIC: int __txn_openfiles (ENV *, DB_THREAD_INFO *, DB_LSN *, int);
  */
 int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
 {

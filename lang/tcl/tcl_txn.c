@@ -18,13 +18,10 @@ static int tcl_TxnCommit (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_TXN *, DBTCL_
 static int txn_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST *);
 
 /*
- * _TxnInfoDelete --
  *	Removes nested txn info structures that are children
  *	of this txn.
  *	RECURSIVE:  Transactions can be arbitrarily nested, so we
  *	must recurse down until we get them all.
- *
- * PUBLIC: void _TxnInfoDelete (Tcl_Interp *, DBTCL_INFO *);
  */
 void _TxnInfoDelete(Tcl_Interp *interp, DBTCL_INFO *txnip)
 {
@@ -44,12 +41,6 @@ void _TxnInfoDelete(Tcl_Interp *interp, DBTCL_INFO *txnip)
     }
 }
 
-/*
- * tcl_TxnCheckpoint --
- *
- * PUBLIC: int tcl_TxnCheckpoint __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_TxnCheckpoint(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -117,12 +108,6 @@ tcl_TxnCheckpoint(interp, objc, objv, dbenv)
     return result;
 }
 
-/*
- * tcl_Txn --
- *
- * PUBLIC: int tcl_Txn __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *, DBTCL_INFO *));
- */
 int
 tcl_Txn(interp, objc, objv, dbenv, envip)
     Tcl_Interp *interp;		/* Interpreter */
@@ -330,12 +315,6 @@ err:
     return result;
 }
 
-/*
- * tcl_CDSGroup --
- *
- * PUBLIC: int tcl_CDSGroup __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *, DBTCL_INFO *));
- */
 int
 tcl_CDSGroup(interp, objc, objv, dbenv, envip)
     Tcl_Interp *interp;		/* Interpreter */
@@ -387,12 +366,6 @@ tcl_CDSGroup(interp, objc, objv, dbenv, envip)
     return result;
 }
 
-/*
- * tcl_TxnStat --
- *
- * PUBLIC: int tcl_TxnStat __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_TxnStat(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -469,12 +442,6 @@ error:
     return result;
 }
 
-/*
- * tcl_TxnStatPrint --
- *
- * PUBLIC: int tcl_TxnStatPrint __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_TxnStatPrint(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -528,12 +495,6 @@ error:
 
 }
 
-/*
- * tcl_TxnTimeout --
- *
- * PUBLIC: int tcl_TxnTimeout __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_TxnTimeout(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -562,7 +523,6 @@ tcl_TxnTimeout(interp, objc, objv, dbenv)
 }
 
 /*
- * txn_Cmd --
  *	Implements the "txn" widget.
  */
 static int
@@ -807,12 +767,6 @@ tcl_TxnCommit(interp, objc, objv, txnp, txnip)
 }
 
 #ifdef CONFIG_TEST
-/*
- * tcl_TxnRecover --
- *
- * PUBLIC: int tcl_TxnRecover __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *, DBTCL_INFO *));
- */
 int
 tcl_TxnRecover(interp, objc, objv, dbenv, envip)
     Tcl_Interp *interp;		/* Interpreter */

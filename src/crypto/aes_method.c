@@ -23,10 +23,7 @@ static void __aes_err(ENV *, int);
 static int __aes_derivekeys(ENV *, DB_CIPHER *, uint8_t *, size_t);
 
 /*
- * __aes_setup --
  *	Setup AES functions.
- *
- * PUBLIC: int __aes_setup (ENV *, DB_CIPHER *);
  */
 int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
 {
@@ -64,11 +61,8 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
 }
 
 /*
- * __aes_adj_size --
  *	Given a size, return an addition amount needed to meet the
  *	"chunk" needs of the algorithm.
- *
- * PUBLIC: u_int __aes_adj_size (size_t);
  */
 u_int __aes_adj_size(size_t len)
 {
@@ -78,10 +72,7 @@ u_int __aes_adj_size(size_t len)
 }
 
 /*
- * __aes_close --
  *	Destroy the AES encryption instantiation.
- *
- * PUBLIC: int __aes_close (ENV *, void *);
  */
 int __aes_close(ENV *env, void *data)
 {
@@ -94,11 +85,7 @@ int __aes_close(ENV *env, void *data)
 }
 
 /*
- * __aes_decrypt --
  *	Decrypt data with AES.
- *
- * PUBLIC: int __aes_decrypt __P((ENV *, void *, void *,
- * PUBLIC:     uint8_t *, size_t));
  */
 int __aes_decrypt(ENV *env, void *aes_data, void *iv, uint8_t *cipher, size_t cipher_len)
 {
@@ -142,11 +129,7 @@ int __aes_decrypt(ENV *env, void *aes_data, void *iv, uint8_t *cipher, size_t ci
 }
 
 /*
- * __aes_encrypt --
  *	Encrypt data with AES.
- *
- * PUBLIC: int __aes_encrypt __P((ENV *, void *, void *,
- * PUBLIC:     uint8_t *, size_t));
  */
 int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data_len)
 {
@@ -203,10 +186,7 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
 }
 
 /*
- * __aes_init --
  *	Initialize the AES encryption instantiation.
- *
- * PUBLIC: int __aes_init (ENV *, DB_CIPHER *);
  */
 int __aes_init(ENV *env, DB_CIPHER *db_cipher)
 {
@@ -260,7 +240,6 @@ static int __aes_derivekeys(ENV *env, DB_CIPHER *db_cipher, uint8_t *passwd, siz
 }
 
 /*
- * __aes_err --
  *	Handle AES-specific errors.  Codes and messages derived from
  *	rijndael/rijndael-api-fst.h.
  */

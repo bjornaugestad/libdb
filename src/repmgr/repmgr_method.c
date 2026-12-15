@@ -49,9 +49,6 @@ static int send_msg_conn(ENV *, REPMGR_CONNECTION *, DBT *, uint32_t);
 static int send_msg_self(ENV *, REPMGR_IOVECS *, uint32_t);
 static int site_by_addr(ENV *, const char *, u_int, DB_SITE **);
 
-/*
- * PUBLIC: int __repmgr_start (DB_ENV *, int, uint32_t);
- */
 int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 {
     DB_REP *db_rep;
@@ -375,9 +372,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_valid_config (ENV *, uint32_t);
- */
 int __repmgr_valid_config(ENV *env, uint32_t flags)
 {
     DB_REP *db_rep;
@@ -542,8 +536,6 @@ out:
 }
 
 /*
- * PUBLIC: int __repmgr_autostart (ENV *);
- *
  * Preconditions: rep_start() has been called; we're within an ENV_ENTER.
  */
 int __repmgr_autostart(ENV *env)
@@ -587,9 +579,6 @@ out:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_start_selector (ENV *);
- */
 int __repmgr_start_selector(ENV *env)
 {
     DB_REP *db_rep;
@@ -618,8 +607,6 @@ int __repmgr_start_selector(ENV *env)
 }
 
 /*
- * PUBLIC: int __repmgr_close (ENV *);
- *
  * Close repmgr during env close.  It stops repmgr, frees sites array and
  * its addresses.
  */
@@ -648,8 +635,6 @@ int __repmgr_close(ENV *env)
 }
 
 /*
- * PUBLIC: int __repmgr_stop (ENV *);
- *
  * Stop repmgr either when closing the env or removing the current repmgr from
  * replication group.  It stops threads if necessary, frees resources allocated
  * after __repmgr_start, and cleans up site membership.
@@ -696,9 +681,6 @@ int __repmgr_stop(ENV *env)
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_set_ack_policy (DB_ENV *, int);
- */
 int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
 {
     DB_REP *db_rep;
@@ -744,9 +726,6 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
     }
 }
 
-/*
- * PUBLIC: int __repmgr_get_ack_policy (DB_ENV *, int *);
- */
 int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
 {
     ENV *env;
@@ -761,9 +740,6 @@ int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_env_create (ENV *, DB_REP *);
- */
 int __repmgr_env_create(ENV *env, DB_REP *db_rep)
 {
     int ret;
@@ -791,9 +767,6 @@ int __repmgr_env_create(ENV *env, DB_REP *db_rep)
     return ret;
 }
 
-/*
- * PUBLIC: void __repmgr_env_destroy (ENV *, DB_REP *);
- */
 void __repmgr_env_destroy(ENV *env, DB_REP *db_rep)
 {
     if (db_rep->mutex != NULL) {
@@ -803,8 +776,6 @@ void __repmgr_env_destroy(ENV *env, DB_REP *db_rep)
 }
 
 /*
- * PUBLIC: int __repmgr_stop_threads (ENV *);
- *
  * Caller must hold mutex;
  */
 int __repmgr_stop_threads(ENV *env)
@@ -914,9 +885,6 @@ static int __repmgr_await_threads(ENV *env)
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_local_site (DB_ENV *, DB_SITE **);
- */
 int __repmgr_local_site(DB_ENV *dbenv, DB_SITE **sitep)
 {
     DB_REP *db_rep;
@@ -943,9 +911,6 @@ static int addr_chk(const ENV *env, const char *host, u_int port)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_channel (DB_ENV *, int, DB_CHANNEL **, uint32_t);
- */
 int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t flags)
 {
     ENV *env;
@@ -1200,11 +1165,6 @@ out:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_set_msg_dispatch __P((DB_ENV *,
- * PUBLIC:     void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t),
- * PUBLIC:     uint32_t));
- */
 int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
     void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t), uint32_t flags)
 {
@@ -1228,9 +1188,6 @@ int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
 /*
  * Implementation of DB_CHANNEL->send_msg() method for use in a normal channel
  * explicitly created by the message-originator application.
- *
- * PUBLIC: int __repmgr_send_msg __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, uint32_t, uint32_t));
  */
 int __repmgr_send_msg(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t flags)
 {
@@ -1434,10 +1391,6 @@ out:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_send_request __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, uint32_t, DBT *, db_timeout_t, uint32_t));
- */
 int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nrequest, DBT *response,
     db_timeout_t timeout, uint32_t flags)
 {
@@ -1693,9 +1646,6 @@ static void adjust_bulk_response(ENV *env, DBT *response)
 /*
  * Implementation of DB_CHANNEL->send_msg() method for use in recipient's msg
  * dispatch callback function.
- *
- * PUBLIC: int __repmgr_send_response __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, uint32_t, uint32_t));
  */
 int __repmgr_send_response(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t flags)
 {
@@ -1961,9 +1911,6 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_channel_close (DB_CHANNEL *, uint32_t);
- */
 int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
 {
     ENV *env;
@@ -2016,19 +1963,12 @@ int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_channel_timeout (DB_CHANNEL *, db_timeout_t);
- */
 int __repmgr_channel_timeout(DB_CHANNEL *chan, db_timeout_t timeout)
 {
     chan->timeout = timeout;
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_send_request_inval __P((DB_CHANNEL *,
- * PUBLIC:     DBT *, uint32_t, DBT *, db_timeout_t, uint32_t));
- */
 int __repmgr_send_request_inval(DB_CHANNEL *dbchan, DBT *request __attribute__((unused)),
     uint32_t nrequest __attribute__((unused)),
     DBT *response __attribute__((unused)),
@@ -2038,17 +1978,11 @@ int __repmgr_send_request_inval(DB_CHANNEL *dbchan, DBT *request __attribute__((
     return (bad_callback_method(dbchan, "send_request"));
 }
 
-/*
- * PUBLIC: int __repmgr_channel_close_inval (DB_CHANNEL *, uint32_t);
- */
 int __repmgr_channel_close_inval(DB_CHANNEL *dbchan, uint32_t flags __attribute__((unused)))
 {
     return (bad_callback_method(dbchan, "close"));
 }
 
-/*
- * PUBLIC: int __repmgr_channel_timeout_inval (DB_CHANNEL *, db_timeout_t);
- */
 int __repmgr_channel_timeout_inval(DB_CHANNEL *dbchan, db_timeout_t timeout __attribute__((unused)))
 {
     return (bad_callback_method(dbchan, "set_timeout"));
@@ -2073,8 +2007,6 @@ static int repmgr_only(ENV *env, const char *method)
 /*
  * Attempts to join the replication group, by finding a remote "helper" site and
  * sending a request message to it.
- *
- * PUBLIC: int __repmgr_join_group (ENV *);
  */
 int __repmgr_join_group(ENV *env)
 {
@@ -2345,10 +2277,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_site __P((DB_ENV *,
- * PUBLIC:     const char *, u_int, DB_SITE **, uint32_t));
- */
 int __repmgr_site(DB_ENV *dbenv, const char *host, u_int port, DB_SITE **sitep, uint32_t flags)
 {
     int ret;
@@ -2405,9 +2333,6 @@ static int site_by_addr(ENV *env, const char *host, u_int port, DB_SITE **sitep)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_site_by_eid (DB_ENV *, int, DB_SITE **);
- */
 int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
 {
     ENV *env;
@@ -2455,10 +2380,6 @@ static int init_dbsite(ENV *env, int eid, const char *host, u_int port, DB_SITE 
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_get_site_address __P((DB_SITE *,
- * PUBLIC:     const char **, u_int *));
- */
 int __repmgr_get_site_address(DB_SITE *dbsite, const char **hostp, u_int *port)
 {
     if (hostp != NULL)
@@ -2468,9 +2389,6 @@ int __repmgr_get_site_address(DB_SITE *dbsite, const char **hostp, u_int *port)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_get_eid (DB_SITE *, int *);
- */
 int __repmgr_get_eid(DB_SITE *dbsite, int *eidp)
 {
     int ret;
@@ -2486,9 +2404,6 @@ int __repmgr_get_eid(DB_SITE *dbsite, int *eidp)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_get_config (DB_SITE *, uint32_t, uint32_t *);
- */
 int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
 {
     DB_REP *db_rep;
@@ -2526,9 +2441,6 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_site_config (DB_SITE *, uint32_t, uint32_t);
- */
 int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
 {
     DB_REP *db_rep;
@@ -2766,9 +2678,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_site_close (DB_SITE *);
- */
 int __repmgr_site_close(DB_SITE *dbsite)
 {
     free(dbsite);

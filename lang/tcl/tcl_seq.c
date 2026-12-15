@@ -27,10 +27,6 @@ static int	tcl_SeqStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *)
 static int	tcl_SeqGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
 
 /*
- *
- * PUBLIC: int seq_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
- *
- * seq_Cmd --
  *	Implements the "seq" widget.
  */
 int
@@ -249,9 +245,6 @@ error:	__os_ufree(seq->seq_dbp->env, sp);
     return result;
 }
 
-/*
- * tcl_SeqStatPrint --
- */
 static int
 tcl_SeqStatPrint(interp, objc, objv, seq)
     Tcl_Interp *interp;		/* Interpreter */
@@ -327,9 +320,6 @@ tcl_SeqClose(interp, objc, objv, seq, ip)
     return result;
 }
 
-/*
- * tcl_SeqGet --
- */
 static int
 tcl_SeqGet(interp, objc, objv, seq)
     Tcl_Interp *interp;		/* Interpreter */
@@ -511,9 +501,6 @@ out:
     return result;
 }
 
-/*
- * tcl_SeqGetFlags --
- */
 static int
 tcl_SeqGetFlags(interp, objc, objv, seq)
     Tcl_Interp *interp;		/* Interpreter */

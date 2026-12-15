@@ -19,10 +19,6 @@ static int __memp_merge_buckets(DB_MPOOL *, uint32_t, uint32_t, uint32_t);
 static int __memp_remove_bucket(DB_MPOOL *);
 static int __memp_remove_region(DB_MPOOL *);
 
-/*
- * PUBLIC: int __memp_get_bucket __P((ENV *, MPOOLFILE *,
- * PUBLIC:     db_pgno_t, REGINFO **, DB_MPOOL_HASH **, uint32_t *));
- */
 int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp,
     DB_MPOOL_HASH **hpp, uint32_t *bucketp)
 {
@@ -482,9 +478,6 @@ static int __memp_map_regions(DB_MPOOL *dbmp)
     return ret;
 }
 
-/*
- * PUBLIC: int __memp_resize (DB_MPOOL *, uint32_t, uint32_t);
- */
 int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
 {
     ENV *env;
@@ -518,9 +511,6 @@ int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
     return ret;
 }
 
-/*
- * PUBLIC: int __memp_get_cache_max (DB_ENV *, uint32_t *, uint32_t *);
- */
 int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_bytesp)
 {
     DB_MPOOL *dbmp;
@@ -548,9 +538,6 @@ int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_byt
     return 0;
 }
 
-/*
- * PUBLIC: int __memp_set_cache_max (DB_ENV *, uint32_t, uint32_t);
- */
 int __memp_set_cache_max(DB_ENV *dbenv, uint32_t max_gbytes, uint32_t max_bytes)
 {
     ENV *env;

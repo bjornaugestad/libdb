@@ -10,11 +10,6 @@
 
 #include "db_int.h"
 
-/*
- * __os_abort --
- *
- * PUBLIC: void __os_abort (ENV *);
- */
 void __os_abort(ENV *env)
 {
     __os_stack(env); /* Try and get a stack trace. */

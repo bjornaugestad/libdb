@@ -20,10 +20,7 @@ static int __ham_set_h_nelem(DB *, uint32_t);
 static int __ham_get_h_compare(DB *, int (**)(DB *, const DBT *, const DBT *));
 
 /*
- * __ham_db_create --
  *	Hash specific initialization of the DB structure.
- *
- * PUBLIC: int __ham_db_create (DB *);
  */
 int __ham_db_create(DB *dbp)
 {
@@ -52,9 +49,6 @@ int __ham_db_create(DB *dbp)
     return 0;
 }
 
-/*
- * PUBLIC: int __ham_db_close (DB *);
- */
 int __ham_db_close(DB *dbp)
 {
     if (dbp->h_internal == NULL)
@@ -64,11 +58,6 @@ int __ham_db_close(DB *dbp)
     return 0;
 }
 
-/*
- * __ham_get_h_ffactor --
- *
- * PUBLIC: int __ham_get_h_ffactor (DB *, uint32_t *);
- */
 int __ham_get_h_ffactor(DB *dbp, uint32_t *h_ffactorp)
 {
     HASH *hashp;
@@ -79,7 +68,6 @@ int __ham_get_h_ffactor(DB *dbp, uint32_t *h_ffactorp)
 }
 
 /*
- * __ham_set_h_ffactor --
  *	Set the fill factor.
  */
 static int __ham_set_h_ffactor(DB *dbp, uint32_t h_ffactor)
@@ -95,7 +83,6 @@ static int __ham_set_h_ffactor(DB *dbp, uint32_t h_ffactor)
 }
 
 /*
- * __ham_get_h_hash --
  *	Get the hash function.
  */
 static int __ham_get_h_hash(DB *dbp, uint32_t (**funcp)(DB *, const void *, uint32_t))
@@ -111,7 +98,6 @@ static int __ham_get_h_hash(DB *dbp, uint32_t (**funcp)(DB *, const void *, uint
 }
 
 /*
- * __ham_set_h_hash --
  *	Set the hash function.
  */
 static int __ham_set_h_hash(DB *dbp, uint32_t (*func)(DB *, const void *, uint32_t))
@@ -127,7 +113,6 @@ static int __ham_set_h_hash(DB *dbp, uint32_t (*func)(DB *, const void *, uint32
 }
 
 /*
- * __ham_get_h_compare --
  *	Get the comparison function.
  */
 static int __ham_get_h_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
@@ -144,11 +129,7 @@ static int __ham_get_h_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const D
 }
 
 /*
- * __ham_set_h_compare --
  *	Set the comparison function.
- *
- * PUBLIC: int __ham_set_h_compare
- * PUBLIC:         (DB *, int (*)(DB *, const DBT *, const DBT *));
  */
 int __ham_set_h_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 {
@@ -164,11 +145,6 @@ int __ham_set_h_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
     return 0;
 }
 
-/*
- * __db_get_h_nelem --
- *
- * PUBLIC: int __ham_get_h_nelem (DB *, uint32_t *);
- */
 int __ham_get_h_nelem(DB *dbp, uint32_t *h_nelemp)
 {
     HASH *hashp;
@@ -181,7 +157,6 @@ int __ham_get_h_nelem(DB *dbp, uint32_t *h_nelemp)
 }
 
 /*
- * __ham_set_h_nelem --
  *	Set the table size.
  */
 static int __ham_set_h_nelem(DB *dbp, uint32_t h_nelem)
@@ -197,9 +172,7 @@ static int __ham_set_h_nelem(DB *dbp, uint32_t h_nelem)
 }
 
 /*
- * __ham_copy_config
  *	Copy the configuration of one DB handle to another.
- * PUBLIC: void __ham_copy_config (DB *, DB*, uint32_t);
  */
 void __ham_copy_config(DB *src, DB *dst, uint32_t nparts)
 {

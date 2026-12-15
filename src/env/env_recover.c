@@ -35,14 +35,10 @@ static double __lsn_diff(DB_LSN *, DB_LSN *, DB_LSN *, uint32_t, int);
 static int __log_backup(ENV *, DB_LOGC *, DB_LSN *, DB_LSN *);
 
 /*
- * __db_apprec --
  *	Perform recovery.  If max_lsn is non-NULL, then we are trying
  * to synchronize this system up with another system that has a max
  * LSN of max_lsn, so we need to roll back sufficiently far for that
  * to work.  See __log_backup for details.
- *
- * PUBLIC: int __db_apprec __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, DB_LSN *, DB_LSN *, int, uint32_t));
  */
 int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn, int update,
     uint32_t flags)
@@ -647,8 +643,6 @@ static double __lsn_diff(DB_LSN *low, DB_LSN *high, DB_LSN *current, uint32_t ma
 }
 
 /*
- * __log_backup --
- *
  * This is used to find the earliest log record to process when a client
  * is trying to sync up with a master whose max LSN is less than this
  * client's max lsn; we want to roll back everything after that.
@@ -706,8 +700,6 @@ err:
 }
 
 /*
- * __log_earliest --
- *
  * Return the earliest recovery point for the log files present.  The
  * earliest recovery time is the time stamp of the first checkpoint record
  * whose checkpoint LSN is greater than the first LSN we process.
@@ -746,7 +738,6 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
 }
 
 /*
- * __env_openfiles --
  * Perform the pass of recovery that opens files.  This is used
  * both during regular recovery and an initial call to txn_recover (since
  * we need files open in order to abort prepared, but not yet committed
@@ -757,9 +748,6 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
  *
  * If we are not doing feedback processing (i.e., we are doing txn_recover
  * processing and in_recovery is zero), then last_lsn can be NULL.
- *
- * PUBLIC: int __env_openfiles __P((ENV *,
- * PUBLIC:     DB_LOGC *, void *, DBT *, DB_LSN *, DB_LSN *, double, int));
  */
 int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *open_lsn,
     DB_LSN *last_lsn, double nfiles, int in_recovery)
@@ -815,11 +803,6 @@ static int __db_log_corrupt(ENV *env, DB_LSN *lsnp)
     return EINVAL;
 }
 
-/*
- * __env_init_rec --
- *
- * PUBLIC: int __env_init_rec (ENV *, uint32_t);
- */
 int __env_init_rec(ENV *env, uint32_t version)
 {
     int ret;

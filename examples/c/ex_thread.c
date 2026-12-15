@@ -395,7 +395,6 @@ commit:		/* The transaction finished, commit it. */
 }
 
 /*
- * stats --
  *	Display reader/writer thread statistics.  To display the statistics
  *	for the mpool trickle or deadlock threads, use db_stat(1).
  */
@@ -423,7 +422,6 @@ stats()
 }
 
 /*
- * db_init --
  *	Initialize the environment.
  */
 int
@@ -457,7 +455,6 @@ db_init(home)
 }
 
 /*
- * tstart --
  *	Thread start function for readers and writers.
  */
 void *
@@ -486,7 +483,6 @@ tstart(arg)
 }
 
 /*
- * deadlock --
  *	Thread start function for DB_ENV->lock_detect.
  */
 void *
@@ -515,7 +511,6 @@ deadlock(arg)
 }
 
 /*
- * trickle --
  *	Thread start function for memp_trickle.
  */
 void *
@@ -548,7 +543,6 @@ trickle(arg)
 }
 
 /*
- * word --
  *	Build the dictionary word list.
  */
 void
@@ -574,7 +568,6 @@ word()
 }
 
 /*
- * fatal --
  *	Report a fatal error and quit.
  */
 void
@@ -597,7 +590,6 @@ fatal(msg, err, syserr)
 }
 
 /*
- * usage --
  *	Usage message.
  */
 int
@@ -610,7 +602,6 @@ usage()
 }
 
 /*
- * onint --
  *	Interrupt signal handler.
  */
 void

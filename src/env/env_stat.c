@@ -28,10 +28,7 @@ static char *__env_thread_state_print(DB_THREAD_STATE);
 static const char *__reg_type(reg_type_t);
 
 /*
- * __env_stat_print_pp --
  *	ENV->stat_print pre/post processor.
- *
- * PUBLIC: int __env_stat_print_pp (DB_ENV *, uint32_t);
  */
 int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
@@ -54,7 +51,6 @@ int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 }
 
 /*
- * __env_stat_print --
  *	ENV->stat_print method.
  */
 static int __env_stat_print(ENV *env, uint32_t flags)
@@ -136,9 +132,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
 }
 
 /*
- * __env_print_stats --
  *	Display the default environment statistics.
- *
  */
 static int __env_print_stats(ENV *env, uint32_t flags)
 {
@@ -178,7 +172,6 @@ static int __env_print_stats(ENV *env, uint32_t flags)
 }
 
 /*
- * __env_print_all --
  *	Display the debugging environment statistics.
  */
 static int __env_print_all(ENV *env, uint32_t flags)
@@ -196,7 +189,6 @@ static int __env_print_all(ENV *env, uint32_t flags)
 }
 
 /*
- * __env_print_dbenv_all --
  *	Display the debugging environment statistics.
  */
 static int __env_print_dbenv_all(ENV *env, uint32_t flags)
@@ -333,7 +325,6 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
 }
 
 /*
- * __env_print_env_all --
  *	Display the debugging environment statistics.
  */
 static int __env_print_env_all(ENV *env, uint32_t flags)
@@ -463,7 +454,6 @@ static char *__env_thread_state_print(DB_THREAD_STATE state)
 }
 
 /*
- * __env_print_thread --
  *	Display the thread block state.
  */
 static int __env_print_thread(ENV *env)
@@ -520,7 +510,6 @@ static int __env_print_thread(ENV *env)
 }
 
 /*
- * __env_print_fh --
  *	Display statistics for all handles open in this environment.
  */
 static int __env_print_fh(ENV *env)
@@ -544,10 +533,7 @@ static int __env_print_fh(ENV *env)
 }
 
 /*
- * __db_print_fh --
  *	Print out a file handle.
- *
- * PUBLIC: void __db_print_fh (ENV *, const char *, DB_FH *, uint32_t);
  */
 void __db_print_fh(ENV *env, const char *tag, DB_FH *fh, uint32_t flags)
 {
@@ -580,10 +566,7 @@ void __db_print_fh(ENV *env, const char *tag, DB_FH *fh, uint32_t flags)
 }
 
 /*
- * __db_print_fileid --
  *	Print out a file ID.
- *
- * PUBLIC: void __db_print_fileid (ENV *, uint8_t *, const char *);
  */
 void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
 {
@@ -607,7 +590,6 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
 }
 
 /*
- * __db_util_pct --
  *	Display a "deployment health" utilization line for one statically-sized
  *	shared-region resource: how much of its configured maximum is currently
  *	in use.  This is the operator-facing signal for the resource-exhaustion
@@ -624,9 +606,6 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
  *	we say so rather than print a fabricated 0%.  Callers that can supply a
  *	region-derived bound (the SSI marker sweep ceiling, for example) should
  *	pass that as max instead of 0.
- *
- * PUBLIC: void __db_util_pct
- * PUBLIC:     (ENV *, const char *, u_long, u_long);
  */
 void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
 {
@@ -644,10 +623,7 @@ void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
 }
 
 /*
- * __db_dl --
  *	Display a big value.
- *
- * PUBLIC: void __db_dl (ENV *, const char *, u_long);
  */
 void __db_dl(ENV *env, const char *msg, u_long value)
 {
@@ -662,7 +638,6 @@ void __db_dl(ENV *env, const char *msg, u_long value)
 }
 
 /*
- * __env_regenv_tag --
  *	RFC 0015 S7: the db_stat tag for a subsystem's "region locks" line.
  *
  *	LOCK_REGION_LOCK, TXN_SYSTEM_LOCK and LOG_SYSTEM_LOCK are ONE physical
@@ -673,9 +648,6 @@ void __db_dl(ENV *env, const char *msg, u_long value)
  *	on the line itself, naming the subsystems that share it AT RUNTIME, by
  *	mutex id: when a subsystem gets its own latch (RFC 0015 M1) it drops out
  *	of the list, and a latch nobody else shares is not tagged at all.
- *
- * PUBLIC: const char *__env_regenv_tag
- * PUBLIC:     (ENV *, db_mutex_t, char *, size_t);
  */
 const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
 {
@@ -696,11 +668,7 @@ const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
 }
 
 /*
- * __db_dl_pct --
  *	Display a big value, and related percentage.
- *
- * PUBLIC: void __db_dl_pct
- * PUBLIC:          (ENV *, const char *, u_long, int, const char *);
  */
 void __db_dl_pct(ENV *env, const char *msg, u_long value, int pct, const char *tag)
 {
@@ -725,11 +693,7 @@ void __db_dl_pct(ENV *env, const char *msg, u_long value, int pct, const char *t
 }
 
 /*
- * __db_dlbytes --
  *	Display a big number of bytes.
- *
- * PUBLIC: void __db_dlbytes
- * PUBLIC:     (ENV *, const char *, u_long, u_long, u_long);
  */
 void __db_dlbytes(ENV *env, const char *msg, u_long gbytes, u_long mbytes, u_long bytes)
 {
@@ -775,11 +739,7 @@ void __db_dlbytes(ENV *env, const char *msg, u_long gbytes, u_long mbytes, u_lon
 }
 
 /*
- * __db_print_reginfo --
  *	Print out underlying shared region information.
- *
- * PUBLIC: void __db_print_reginfo
- * PUBLIC:     (ENV *, REGINFO *, const char *, uint32_t);
  */
 void __db_print_reginfo(ENV *env, REGINFO *infop, const char *s, uint32_t flags)
 {
@@ -805,7 +765,6 @@ void __db_print_reginfo(ENV *env, REGINFO *infop, const char *s, uint32_t flags)
 }
 
 /*
- * __reg_type --
  *	Return the region type string.
  */
 static const char *__reg_type(reg_type_t t)

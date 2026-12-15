@@ -69,7 +69,6 @@ static int __seq_set_range(DB_SEQUENCE *, db_seq_t, db_seq_t);
 static int __seq_update(DB_SEQUENCE *, DB_THREAD_INFO *, DB_TXN *, int32_t, uint32_t);
 
 /*
- * db_sequence_create --
  *	DB_SEQUENCE constructor.
  *
  * EXTERN: int db_sequence_create (DB_SEQUENCE **, DB *, uint32_t);
@@ -348,9 +347,7 @@ err:
 }
 
 /*
- * __seq_get_cachesize --
  *	Accessor for value passed into DB_SEQUENCE->set_cachesize call.
- *
  */
 static int __seq_get_cachesize(DB_SEQUENCE *seq, int32_t *cachesize)
 {
@@ -361,9 +358,7 @@ static int __seq_get_cachesize(DB_SEQUENCE *seq, int32_t *cachesize)
 }
 
 /*
- * __seq_set_cachesize --
  *	DB_SEQUENCE->set_cachesize.
- *
  */
 static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
 {
@@ -390,9 +385,7 @@ static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
 
 #define SEQ_SET_FLAGS (DB_SEQ_WRAP | DB_SEQ_INC | DB_SEQ_DEC)
 /*
- * __seq_get_flags --
  *	Accessor for flags passed into DB_SEQUENCE->open call
- *
  */
 static int __seq_get_flags(DB_SEQUENCE *seq, uint32_t *flagsp)
 {
@@ -403,9 +396,7 @@ static int __seq_get_flags(DB_SEQUENCE *seq, uint32_t *flagsp)
 }
 
 /*
- * __seq_set_flags --
  *	DB_SEQUENCE->set_flags.
- *
  */
 static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
 {
@@ -431,9 +422,7 @@ static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
 }
 
 /*
- * __seq_initial_value --
  *	DB_SEQUENCE->initial_value.
- *
  */
 static int __seq_initial_value(DB_SEQUENCE *seq, db_seq_t value)
 {
@@ -455,9 +444,7 @@ static int __seq_initial_value(DB_SEQUENCE *seq, db_seq_t value)
 }
 
 /*
- * __seq_get_range --
  *	Accessor for range passed into DB_SEQUENCE->set_range call
- *
  */
 static int __seq_get_range(DB_SEQUENCE *seq, db_seq_t *minp, db_seq_t *maxp)
 {
@@ -469,9 +456,7 @@ static int __seq_get_range(DB_SEQUENCE *seq, db_seq_t *minp, db_seq_t *maxp)
 }
 
 /*
- * __seq_set_range --
  *	SEQUENCE->set_range.
- *
  */
 static int __seq_set_range(DB_SEQUENCE *seq, db_seq_t min, db_seq_t max)
 {
@@ -735,9 +720,7 @@ err:
 }
 
 /*
- * __seq_get_db --
  *	Accessor for dbp passed into db_sequence_create call
- *
  */
 static int __seq_get_db(DB_SEQUENCE *seq, DB **dbpp)
 {
@@ -746,9 +729,7 @@ static int __seq_get_db(DB_SEQUENCE *seq, DB **dbpp)
 }
 
 /*
- * __seq_get_key --
  *	Accessor for key passed into DB_SEQUENCE->open call
- *
  */
 static int __seq_get_key(DB_SEQUENCE *seq, DBT *key)
 {
@@ -765,9 +746,7 @@ static int __seq_get_key(DB_SEQUENCE *seq, DBT *key)
 }
 
 /*
- * __seq_close_pp --
  *	Close a sequence pre/post processing
- *
  */
 static int __seq_close_pp(DB_SEQUENCE *seq, uint32_t flags)
 {
@@ -782,9 +761,7 @@ static int __seq_close_pp(DB_SEQUENCE *seq, uint32_t flags)
 }
 
 /*
- * __seq_close --
  *	Close a sequence
- *
  */
 static int __seq_close(DB_SEQUENCE *seq, uint32_t flags)
 {
@@ -813,7 +790,6 @@ static int __seq_close(DB_SEQUENCE *seq, uint32_t flags)
 }
 
 /*
- * __seq_remove --
  *	Remove a sequence from the database.
  */
 static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
@@ -877,7 +853,6 @@ err:
 }
 
 /*
- * __seq_chk_cachesize --
  *	Validate the cache size vs. the range.
  */
 static int __seq_chk_cachesize(ENV *env, int32_t cachesize, db_seq_t max, db_seq_t min)

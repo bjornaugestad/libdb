@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __dbt_usercopy --
  *	Take a copy of the user's data, if a callback is supplied.
- *
- * PUBLIC: int __dbt_usercopy (ENV *, DBT *);
  */
 int __dbt_usercopy(ENV *env, DBT *dbt)
 {
@@ -42,10 +39,7 @@ err:
 }
 
 /*
- * __dbt_userfree --
  *	Free a copy of the user's data, if necessary.
- *
- * PUBLIC: void __dbt_userfree (ENV *, DBT *, DBT *, DBT *);
  */
 void __dbt_userfree(ENV *env, DBT *key, DBT *pkey, DBT *data)
 {

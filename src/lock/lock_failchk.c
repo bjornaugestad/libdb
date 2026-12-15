@@ -13,14 +13,11 @@
 #include "dbinc/txn.h"
 
 /*
- * __lock_failchk --
  *	Check for locks held by dead threads of control and release
  *	read locks.  If any write locks were held by dead non-trasnactional
  *	lockers then we must abort and run recovery.  Otherwise we release
  *	read locks for lockers owned by dead threads.  Write locks for
  *	dead transactional lockers will be freed when we abort the transaction.
- *
- * PUBLIC: int __lock_failchk (ENV *);
  */
 int __lock_failchk(ENV *env)
 {

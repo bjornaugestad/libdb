@@ -145,7 +145,6 @@ static void clean_home(home) const char *home;
 }
 
 /*
- * rep_config_roundtrip --
  *	Every DB_REP_CONF_* / DB_REPMGR_CONF_* flag through set_config then
  *	get_config, before AND after env open.  __rep_get_config is never
  *	called by the Tcl suite at all; __rep_set_config's !REP_ON(env)
@@ -200,7 +199,6 @@ int opened;
 }
 
 /*
- * rep_scalar_knobs --
  *	The numeric rep knobs, set then GET.  Every one of these getters is in
  *	the never-called list.  Also drives each setter's rejection branch.
  */
@@ -300,7 +298,6 @@ static void rep_scalar_knobs(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * repmgr_knobs --
  *	The repmgr configuration + query surface on a NON-started repmgr env.
  *	__repmgr_get_ack_policy / __repmgr_get_config / __repmgr_local_site /
  *	__repmgr_site_by_eid / __repmgr_get_eid / __repmgr_get_site_address
@@ -412,7 +409,6 @@ static void repmgr_knobs(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * repmgr_before_start --
  *	The repmgr entry points that must FAIL cleanly when repmgr has not
  *	been started.  These are the *_inval stubs and the "not started"
  *	guards -- __repmgr_channel_timeout_inval, __repmgr_send_request_inval,
@@ -465,7 +461,6 @@ static void repmgr_before_start(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * base_api_rejects_repmgr --
  *	A base-API replication application (one that called rep_set_transport)
  *	must be refused when it calls repmgr entry points, and vice versa.
  *	That APP_IS_BASEAPI / APP_IS_REPMGR cross-check is a branch in
@@ -485,7 +480,6 @@ static void base_api_rejects_repmgr(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * txn_applied_paths --
  *	DB_ENV->txn_applied (__rep_txn_applied) with a real commit token from a
  *	master.  Never called anywhere in the suite.  On a master the answer is
  *	immediate (already applied); a zero-gen token is the EINVAL branch.
@@ -551,7 +545,6 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * rep_stat_and_flush --
  *	rep_stat / rep_stat_print / rep_flush / rep_sync on a configured but
  *	quiescent env: the "nothing to do" arms.
  */
@@ -581,7 +574,6 @@ static void rep_stat_and_flush(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * unconfigured_env_rejects --
  *	Every rep_* / repmgr_* method on an env opened WITHOUT DB_INIT_REP must
  *	take the ENV_NOT_CONFIGURED branch.  That branch exists in essentially
  *	every function in rep_method.c and repmgr_method.c and is never
@@ -637,7 +629,6 @@ static void unconfigured_env_rejects()
 }
 
 /*
- * pre_open_knobs --
  *	Every rep knob set + read back on a handle that has NOT been opened.
  *	Each setter has a distinct !REP_ON(env) arm that stores into the
  *	DB_REP handle instead of the shared region -- half of every setter.

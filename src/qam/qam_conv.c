@@ -15,10 +15,7 @@
 #include "dbinc/qam.h"
 
 /*
- * __qam_mswap --
  *	Swap the bytes on the queue metadata page.
- *
- * PUBLIC: int __qam_mswap (ENV *, PAGE *);
  */
 int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
 {
@@ -41,12 +38,9 @@ int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
 }
 
 /*
- * __qam_pgin_out --
  *	Convert host-specific page layout to/from the host-independent format
  *	stored on disk.
  *  We only need to fix up a few fields in the header
- *
- * PUBLIC: int __qam_pgin_out (ENV *, db_pgno_t, void *, DBT *);
  */
 int __qam_pgin_out(ENV *env, db_pgno_t pg __attribute__((unused)), void *pp, DBT *cookie)
 {

@@ -71,7 +71,6 @@ static long checks = 0;
 #define MAXLEN 9
 
 /*
- * one_value --
  *	Encode v, check the three properties, and hand back the encoding so
  *	the caller can check ordering against the previous value.
  */
@@ -158,7 +157,6 @@ size_t *lenp;
 }
 
 /*
- * enc_cmp --
  *	memcmp over encodings of possibly different length, the way a btree
  *	key comparison sees them (shorter is a prefix; compare then length).
  */
@@ -177,7 +175,6 @@ size_t alen, blen;
 }
 
 /*
- * compint_boundaries --
  *	Walk every size-class boundary.  For each byte length L that the codec
  *	uses, find the smallest value needing L bytes (by scanning up from the
  *	previous class's top through the powers of two, which is cheap and does
@@ -344,7 +341,6 @@ static void compint_boundaries()
 }
 
 /*
- * getlong --
  *	src/common/db_getlong.c -- __db_getlong / __db_getulong, the
  *	string-to-number parsers every db_* utility uses for its numeric
  *	options.  47% line / 40% branch in report #3: the utilities are run

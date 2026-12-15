@@ -173,10 +173,7 @@ static int __bam_getlte(DBC *, DBT *, DBT *);
       IS_DUPLICATE(dbc, ((BTREE_CURSOR *)(dbc)->internal)->indx, orig_indx)))
 
 /*
- * __bamc_init --
  *	Initialize the access private portion of a cursor
- *
- * PUBLIC: int __bamc_init (DBC *, DBTYPE);
  */
 int __bamc_init(DBC *dbc, DBTYPE dbtype)
 {
@@ -236,10 +233,7 @@ int __bamc_init(DBC *dbc, DBTYPE dbtype)
 }
 
 /*
- * __bamc_refresh
  *	Set things up properly for cursor re-use.
- *
- * PUBLIC: int __bamc_refresh (DBC *);
  */
 int __bamc_refresh(DBC *dbc)
 {
@@ -312,7 +306,6 @@ int __bamc_refresh(DBC *dbc)
 }
 
 /*
- * __bamc_close --
  *	Close down the cursor.
  */
 static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
@@ -616,14 +609,11 @@ done: /*
 }
 
 /*
- * __bamc_cmp --
  *	Compare two btree cursors for equality.
  *
  * This function is only called with two cursors that point to the same item.
  * It only distinguishes cursors pointing to deleted and undeleted items at
  * the same location.
- *
- * PUBLIC: int __bamc_cmp (DBC *, DBC *, int *);
  */
 int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
@@ -643,7 +633,6 @@ int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 }
 
 /*
- * __bamc_destroy --
  *	Close a single cursor -- internal version.
  */
 static int __bamc_destroy(DBC *dbc)
@@ -673,10 +662,7 @@ static int __bamc_destroy(DBC *dbc)
 }
 
 /*
- * __bamc_count --
  *	Return a count of on and off-page duplicates.
- *
- * PUBLIC: int __bamc_count (DBC *, db_recno_t *);
  */
 int __bamc_count(DBC *dbc, db_recno_t *recnop)
 {
@@ -755,7 +741,6 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
 }
 
 /*
- * __bamc_del --
  *	Delete using a cursor.
  */
 static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
@@ -849,11 +834,8 @@ err: /*
 }
 
 /*
- * __bamc_dup --
  *	Duplicate a btree cursor, such that the new one holds appropriate
  *	locks for the position of the original.
- *
- * PUBLIC: int __bamc_dup (DBC *, DBC *, uint32_t);
  */
 int __bamc_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 {
@@ -875,7 +857,6 @@ int __bamc_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 }
 
 /*
- * __bamc_get --
  *	Get using a cursor (btree).
  */
 static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
@@ -1106,7 +1087,7 @@ static int __bam_get_prev(DBC *dbc)
 }
 
 /*
- * __bam_bulk -- Return bulk data from a btree.
+ * Return bulk data from a btree.
  */
 static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
@@ -1430,11 +1411,8 @@ get_space:
 }
 
 /*
- * __bam_bulk_overflow --
  *	Dump overflow record into the buffer.
  *	The space requirements have already been checked.
- * PUBLIC: int __bam_bulk_overflow
- * PUBLIC:    (DBC *, uint32_t, db_pgno_t, uint8_t *);
  */
 int __bam_bulk_overflow(DBC *dbc, uint32_t len, db_pgno_t pgno, uint8_t *dp)
 {
@@ -1448,13 +1426,9 @@ int __bam_bulk_overflow(DBC *dbc, uint32_t len, db_pgno_t pgno, uint8_t *dp)
 }
 
 /*
- * __bam_bulk_duplicates --
  *	Put as many off page duplicates as will fit into the buffer.
  * This routine will adjust the cursor to reflect the position in
  * the overflow tree.
- * PUBLIC: int __bam_bulk_duplicates __P((DBC *,
- * PUBLIC:       db_pgno_t, uint8_t *, int32_t *,
- * PUBLIC:	 int32_t **, uint8_t **, uint32_t *, int));
  */
 int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyoff, int32_t **offpp,
     uint8_t **dpp, uint32_t *spacep, int no_dup)
@@ -1626,7 +1600,6 @@ close_opd:
 }
 
 /*
- * __bam_getbothc --
  *	Search for a matching data item on a join.
  */
 static int __bam_getbothc(DBC *dbc, DBT *data)
@@ -1693,7 +1666,6 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
 
 #ifdef HAVE_COMPRESSION
 /*
- * __bam_getlte --
  *	Search for the largest entry <= key/data - used by compression.
  *
  *	data == NULL indicates the DB_SET_LTE flag
@@ -1834,7 +1806,6 @@ find_last_dup:
 #endif
 
 /*
- * __bam_getboth_finddatum --
  *	Find a matching on-page data item.
  */
 static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
@@ -1933,7 +1904,6 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
 }
 
 /*
- * __bamc_put --
  *	Put using a cursor.
  */
 static int __bamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
@@ -2263,10 +2233,7 @@ done: /*
 }
 
 /*
- * __bamc_rget --
  *	Return the record number for a cursor.
- *
- * PUBLIC: int __bamc_rget (DBC *, DBT *);
  */
 int __bamc_rget(DBC *dbc, DBT *data)
 {
@@ -2312,7 +2279,6 @@ err:
 }
 
 /*
- * __bamc_writelock --
  *	Upgrade the cursor to a write lock.
  */
 static int __bamc_writelock(DBC *dbc)
@@ -2336,7 +2302,6 @@ static int __bamc_writelock(DBC *dbc)
 }
 
 /*
- * __bamc_next --
  *	Move to the next record.
  */
 static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
@@ -2401,7 +2366,6 @@ static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
 }
 
 /*
- * __bamc_prev --
  *	Move to the previous record.
  */
 static int __bamc_prev(DBC *dbc)
@@ -2460,7 +2424,6 @@ static int __bamc_prev(DBC *dbc)
 }
 
 /*
- * __bamc_search --
  *	Move to a specified record.
  */
 static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, int *exactp)
@@ -2705,7 +2668,6 @@ done: /* Initialize the cursor from the stack. */
 }
 
 /*
- * __bamc_physdel --
  *	Physically remove an item from the page.
  */
 static int __bamc_physdel(DBC *dbc)
@@ -2845,7 +2807,6 @@ err:
 }
 
 /*
- * __bamc_getstack --
  *	Acquire a full stack for a cursor.
  */
 static int __bamc_getstack(DBC *dbc)
@@ -2885,7 +2846,6 @@ static int __bamc_getstack(DBC *dbc)
 }
 
 /*
- * __bam_isopd --
  *	Return if the cursor references an off-page duplicate tree via its
  *	page number.
  */
@@ -2905,7 +2865,6 @@ static int __bam_isopd(DBC *dbc, db_pgno_t *pgnop)
 }
 
 /*
- * __bam_opd_alldel --
  *	Walk an off-page duplicate tree from its root; set *allp if every data
  *	item in it is deleted (so the set is logically gone but kept because a
  *	cursor pins it).  An empty tree counts as all-deleted.  Short-circuits
@@ -2954,7 +2913,6 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
 }
 
 /*
- * __bam_dup_alldeleted --
  *	Set *gonep if the cursor's matched key is the key of a duplicate set
  *	whose members are ALL deleted AND whose stored key bytes differ from
  *	key (R2, finishing R1).  Such a set is kept only because a cursor pins
@@ -3035,7 +2993,6 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
 }
 
 /*
- * __bam_dup_rekey --
  *	Rewrite the key of the cursor's matched duplicate set (all of whose
  *	members are deleted -- __bam_dup_alldeleted said so) to the caller's
  *	key bytes, so the whole set adopts the new key and the member about to
@@ -3115,7 +3072,6 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
 }
 
 /*
- * __bam_rekey_slot --
  *	Rewrite the key item at the cursor's current slot (a lone, unshared
  *	key -- the off-page-duplicate parent slot) to the caller's bytes by
  *	delete-and-re-add, as R1 does for a non-dup revive.  Handles overflow
@@ -3180,9 +3136,7 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
 }
 
 /*
- * __bam_opd_exists --
  *	Return if the current position has any data.
- * PUBLIC: int  __bam_opd_exists (DBC *, db_pgno_t);
  */
 int __bam_opd_exists(DBC *dbc, db_pgno_t pgno)
 {

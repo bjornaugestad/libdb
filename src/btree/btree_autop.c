@@ -9,149 +9,90 @@
 #include "dbinc/btree.h"
 #include "dbinc/txn.h"
 
-/*
- * PUBLIC: int __bam_split_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_split_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_split", __bam_split_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_split_48_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_split_48_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_split_48", __bam_split_48_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_split_42_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_split_42_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_split_42", __bam_split_42_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_rsplit_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_rsplit_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_rsplit", __bam_rsplit_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_adj_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_adj_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_adj", __bam_adj_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_cadjust_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_cadjust_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_cadjust", __bam_cadjust_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_cdel_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_cdel_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_cdel", __bam_cdel_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_repl_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_repl_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_repl", __bam_repl_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_irep_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_irep_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_irep", __bam_irep_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_root_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_root_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_root", __bam_root_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_curadj_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_curadj_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_curadj", __bam_curadj_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_rcuradj_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_rcuradj_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_rcuradj", __bam_rcuradj_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_relink_43_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_relink_43_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_relink_43", __bam_relink_43_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_merge_44_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __bam_merge_44_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
     return (__log_print_record(env, dbtp, lsnp, "__bam_merge_44", __bam_merge_44_desc, info));
 }
 
-/*
- * PUBLIC: int __bam_init_print (ENV *, DB_DISTAB *);
- */
 int __bam_init_print(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;

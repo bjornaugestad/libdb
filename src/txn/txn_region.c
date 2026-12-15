@@ -15,10 +15,7 @@
 static int __txn_init(ENV *, DB_TXNMGR *);
 
 /*
- * __txn_open --
  *	Open a transaction region.
- *
- * PUBLIC: int __txn_open (ENV *);
  */
 int __txn_open(ENV *env)
 {
@@ -64,7 +61,6 @@ err:
 }
 
 /*
- * __txn_init --
  *	Initialize a transaction region in shared memory.
  */
 static int __txn_init(ENV *env, DB_TXNMGR *mgr)
@@ -187,12 +183,9 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
 }
 
 /*
- * __txn_findlastckp --
  *	Find the last checkpoint in the log, walking backwards from the
  *	max_lsn given or the beginning of the last log file.  (The
  *	log system looked through the last log file when it started up.)
- *
- * PUBLIC: int __txn_findlastckp (ENV *, DB_LSN *, DB_LSN *);
  */
 int __txn_findlastckp(ENV *env, DB_LSN *lsnp, DB_LSN *max_lsn)
 {
@@ -247,10 +240,7 @@ err:
 }
 
 /*
- * __txn_env_refresh --
  *	Clean up after the transaction system on a close or failed open.
- *
- * PUBLIC: int __txn_env_refresh (ENV *);
  */
 int __txn_env_refresh(ENV *env)
 {
@@ -351,10 +341,7 @@ int __txn_env_refresh(ENV *env)
 }
 
 /*
- * __txn_region_mutex_count --
  *	Return the number of mutexes the txn region will need.
- *
- * PUBLIC: uint32_t __txn_region_mutex_count (ENV *);
  */
 uint32_t __txn_region_mutex_count(ENV *env __attribute__((unused)))
 {
@@ -365,10 +352,7 @@ uint32_t __txn_region_mutex_count(ENV *env __attribute__((unused)))
     return 1 + 2;
 }
 /*
- * __txn_region_mutex_max --
  *	Return the number of additional mutexes the txn region will need.
- *
- * PUBLIC: uint32_t __txn_region_mutex_max (ENV *);
  */
 uint32_t __txn_region_mutex_max(ENV *env)
 {
@@ -384,9 +368,7 @@ uint32_t __txn_region_mutex_max(ENV *env)
 }
 
 /*
- * __txn_region_size --
  *	 Return the amount of space needed for the txn region.
- * PUBLIC:  size_t __txn_region_size (ENV *);
  */
 size_t __txn_region_size(ENV *env)
 {
@@ -408,9 +390,7 @@ size_t __txn_region_size(ENV *env)
 }
 
 /*
- * __txn_region_max --
  *	 Return the additional amount of space needed for the txn region.
- * PUBLIC:  size_t __txn_region_max (ENV *);
  */
 size_t __txn_region_max(ENV *env)
 {
@@ -429,11 +409,8 @@ size_t __txn_region_max(ENV *env)
 }
 
 /*
- * __txn_id_set --
  *	Set the current transaction ID and current maximum unused ID (for
  *	testing purposes only).
- *
- * PUBLIC: int __txn_id_set (ENV *, uint32_t, uint32_t);
  */
 int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
 {
@@ -463,11 +440,8 @@ int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
 }
 
 /*
- * __txn_oldest_reader --
  *	 Find the oldest "read LSN" of any active transaction'
  *	 MVCC changes older than this can safely be discarded from the cache.
- *
- * PUBLIC: int __txn_oldest_reader (ENV *, DB_LSN *);
  */
 int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
 {
@@ -496,7 +470,6 @@ int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
 }
 
 /*
- * __txn_reap_si_details --
  *	Free committed snapshot-safe reader details that __txn_end parked on
  *	the mvcc_txn list (TXN_DTL_SNAPSHOT) because their SIREAD markers still
  *	referenced them, and whose markers have since been garbage-collected
@@ -510,8 +483,6 @@ int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
  *	routine and __txn_remove_buffer test the same predicate, so without a
  *	shared claim both could free the same detail.  Ordering here is
  *	TXN_SYSTEM_LOCK -> mvcc_mtx, matching __txn_end.
- *
- * PUBLIC: int __txn_reap_si_details (ENV *);
  */
 int __txn_reap_si_details(ENV *env)
 {
@@ -571,7 +542,6 @@ int __txn_reap_si_details(ENV *env)
 }
 
 /*
- * __txn_mvcc_mtx_free --
  *	Release an MVCC-writer detail's mvcc_mtx: RFC 0015 S4 retains it in the
  *	bounded region cache for the next writer instead of __mutex_free'ing it
  *	(and __mutex_alloc'ing a fresh one on the next first dirty fget), each
@@ -589,8 +559,6 @@ int __txn_reap_si_details(ENV *env)
  *	postcondition __mutex_free would leave for the mutex free list -- so a
  *	cached mutex and a freshly-allocated one are indistinguishable to the
  *	next writer (the same property P13 relies on for locker mutexes).
- *
- * PUBLIC: int __txn_mvcc_mtx_free (ENV *, DB_TXNREGION *, db_mutex_t *);
  */
 int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
 {
@@ -616,10 +584,7 @@ int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
 }
 
 /*
- * __txn_add_buffer --
  *	Add to the count of buffers created by the given transaction.
- *
- * PUBLIC: int __txn_add_buffer (ENV *, TXN_DETAIL *);
  */
 int __txn_add_buffer(ENV *env, TXN_DETAIL *td)
 {
@@ -634,10 +599,7 @@ int __txn_add_buffer(ENV *env, TXN_DETAIL *td)
 }
 
 /*
- * __txn_remove_buffer --
  *	Remove a buffer from a transaction -- free the transaction if necessary.
- *
- * PUBLIC: int __txn_remove_buffer (ENV *, TXN_DETAIL *, db_mutex_t);
  */
 int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
 {

@@ -76,7 +76,6 @@ static int ck(int ret, const char *what, int line)
 #define CK(call) ck((call), #call, __LINE__)
 
 /*
- * workload --
  *	Form one SSI rw-antidependency: a serializable reader leaves a SIREAD
  *	marker on a key, then a writer write-locks that same key.  The writer's
  *	__lock_get_internal walks sh_obj->sireaders, finds the marker, and takes

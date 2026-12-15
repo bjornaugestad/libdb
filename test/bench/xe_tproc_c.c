@@ -431,7 +431,6 @@ static int get_rec(int tbl, xe_txn *txn, uint32_t a, uint32_t b, uint32_t c, voi
 }
 
 /*
- * get_rec_rmw --
  *	Read a record this transaction is about to WRITE.  B2: using get_rec for
  *	that takes a read lock and then upgrades on the put, which deadlocks
  *	against any concurrent transaction doing the same to the same row -- so

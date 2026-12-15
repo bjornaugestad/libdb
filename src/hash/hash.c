@@ -65,11 +65,8 @@ static int __hamc_update_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t,
 static int __ham_get_clist_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
 /*
- * __ham_quick_delete --
  *	This function is called by __db_del when the appropriate conditions
  *	are met, and it performs the delete in the optimized way.
- *
- * PUBLIC: int __ham_quick_delete (DBC *);
  */
 int __ham_quick_delete(DBC *dbc)
 {
@@ -129,10 +126,7 @@ int __ham_quick_delete(DBC *dbc)
 
 /* ****************** CURSORS ********************************** */
 /*
- * __hamc_init --
  *	Initialize the hash-specific portion of a cursor.
- *
- * PUBLIC: int __hamc_init (DBC *);
  */
 int __hamc_init(DBC *dbc)
 {
@@ -169,7 +163,6 @@ int __hamc_init(DBC *dbc)
 }
 
 /*
- * __hamc_close --
  *	Close down the cursor from a single use.
  */
 static int __hamc_close(DBC *dbc, db_pgno_t root_pgno,
@@ -310,8 +303,6 @@ err:
  * It distinguishes two cases:
  * * Cursors pointing to different items in the same on-page duplicate set.
  * * Cursors pointing to the same item, with different DELETED flags.
- *
- * PUBLIC: int __hamc_cmp (DBC *, DBC *, int *);
  */
 int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
 {
@@ -592,7 +583,7 @@ err:
 }
 
 /*
- * __ham_bulk -- Return bulk data from a hash table.
+ * Return bulk data from a hash table.
  */
 static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
@@ -1702,8 +1693,6 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
  * field is non-0, the pagep, bndx, pgno (dpagep, dndx, dpgno) fields
  * are set indicating where an add might take place.  If it is 0,
  * none of the cursor pointer field are valid.
- * PUBLIC: int  __ham_lookup __P((DBC *,
- * PUBLIC:	const DBT *, uint32_t, db_lockmode_t, db_pgno_t *));
  */
 int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode, db_pgno_t *pgnop)
 {
@@ -2028,14 +2017,10 @@ static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     return 0;
 }
 /*
- * __ham_get_clist --
- *
  * Get a list of cursors either on a particular bucket or on a particular
  * page and index combination.  The former is so that we can update
  * cursors on a split.  The latter is so we can update cursors when we
  * move items off page.
- *
- * PUBLIC: int __ham_get_clist (DB *, db_pgno_t, uint32_t, DBC ***);
  */
 int __ham_get_clist(DB *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
 {

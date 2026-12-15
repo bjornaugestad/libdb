@@ -37,11 +37,6 @@
 #define	GLOB_CHAR(c)	((c) == '*' || (c) == '?')
 
 /*
- * PUBLIC: DBTCL_INFO *_NewInfo __P((Tcl_Interp *,
- * PUBLIC:    void *, char *, enum INFOTYPE));
- *
- * _NewInfo --
- *
  * This function will create a new info structure and fill it in
  * with the name and pointer, id and type.
  */
@@ -73,9 +68,6 @@ _NewInfo(interp, anyp, name, type)
     return p;
 }
 
-/*
- * PUBLIC: void *_NameToPtr (CONST char *);
- */
 void	*
 _NameToPtr(name)
     CONST char *name;
@@ -88,9 +80,6 @@ _NameToPtr(name)
     return NULL;
 }
 
-/*
- * PUBLIC: DBTCL_INFO *_PtrToInfo (CONST void *);
- */
 DBTCL_INFO *
 _PtrToInfo(ptr)
     CONST void *ptr;
@@ -103,9 +92,6 @@ _PtrToInfo(ptr)
     return NULL;
 }
 
-/*
- * PUBLIC: DBTCL_INFO *_NameToInfo (CONST char *);
- */
 DBTCL_INFO *
 _NameToInfo(name)
     CONST char *name;
@@ -120,9 +106,6 @@ _NameToInfo(name)
     return NULL;
 }
 
-/*
- * PUBLIC: void  _SetInfoData (DBTCL_INFO *, void *);
- */
 void
 _SetInfoData(p, data)
     DBTCL_INFO *p;
@@ -134,9 +117,6 @@ _SetInfoData(p, data)
     return;
 }
 
-/*
- * PUBLIC: void  _DeleteInfo (DBTCL_INFO *);
- */
 void
 _DeleteInfo(p)
     DBTCL_INFO *p;
@@ -188,10 +168,6 @@ _DeleteInfo(p)
     return;
 }
 
-/*
- * PUBLIC: int _SetListElem __P((Tcl_Interp *,
- * PUBLIC:    Tcl_Obj *, void *, uint32_t, void *, uint32_t));
- */
 int
 _SetListElem(interp, list, elem1, e1cnt, elem2, e2cnt)
     Tcl_Interp *interp;
@@ -212,9 +188,6 @@ _SetListElem(interp, list, elem1, e1cnt, elem2, e2cnt)
 
 }
 
-/*
- * PUBLIC: int _SetListElemInt (Tcl_Interp *, Tcl_Obj *, void *, long);
- */
 int
 _SetListElemInt(interp, list, elem1, elem2)
     Tcl_Interp *interp;
@@ -236,10 +209,6 @@ _SetListElemInt(interp, list, elem1, elem2)
 }
 
 #ifdef HAVE_64BIT_TYPES
-/*
- * PUBLIC: int _SetListElemWideInt __P((Tcl_Interp *,
- * PUBLIC:     Tcl_Obj *, void *, int64_t));
- */
 int
 _SetListElemWideInt(interp, list, elem1, elem2)
     Tcl_Interp *interp;
@@ -261,10 +230,6 @@ _SetListElemWideInt(interp, list, elem1, elem2)
 }
 #endif /* HAVE_64BIT_TYPES */
 
-/*
- * PUBLIC: int _SetListRecnoElem __P((Tcl_Interp *, Tcl_Obj *,
- * PUBLIC:     db_recno_t, u_char *, uint32_t));
- */
 int
 _SetListRecnoElem(interp, list, elem1, elem2, e2size)
     Tcl_Interp *interp;
@@ -286,10 +251,6 @@ _SetListRecnoElem(interp, list, elem1, elem2, e2size)
 
 }
 
-/*
- * PUBLIC: int _SetListHeapElem __P((Tcl_Interp *, Tcl_Obj *,
- * PUBLIC:     DB_HEAP_RID, u_char *, uint32_t));
- */
 int
 _SetListHeapElem(interp, list, elem1, elem2, e2size)
     Tcl_Interp *interp;
@@ -321,7 +282,6 @@ _SetListHeapElem(interp, list, elem1, elem2, e2size)
 }
 
 /*
- * _Set3DBTList --
  *	This is really analogous to both _SetListElem and
  *	_SetListRecnoElem--it's used for three-DBT lists returned by
  *	DB->pget and DBC->pget().  We'd need a family of four functions
@@ -332,9 +292,6 @@ _SetListHeapElem(interp, list, elem1, elem2, e2size)
  *	One of these days all these functions should probably be cleaned up
  *	to eliminate redundancy and bring them into the standard DB
  *	function namespace.
- *
- * PUBLIC: int _Set3DBTList __P((Tcl_Interp *, Tcl_Obj *, DBT *, int,
- * PUBLIC:     DBT *, int, DBT *));
  */
 int
 _Set3DBTList(interp, list, elem1, is1recno, elem2, is2recno, elem3)
@@ -371,10 +328,7 @@ _Set3DBTList(interp, list, elem1, is1recno, elem2, is2recno, elem3)
 }
 
 /*
- * _SetMultiList -- build a list for return from multiple get.
- *
- * PUBLIC: int _SetMultiList __P((Tcl_Interp *,
- * PUBLIC:	    Tcl_Obj *, DBT *, DBT*, DBTYPE, uint32_t, DBC*));
+ * build a list for return from multiple get.
  */
 int
 _SetMultiList(interp, list, key, data, type, flag, dbc)
@@ -462,9 +416,6 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
 
     return result;
 }
-/*
- * PUBLIC: int _GetGlobPrefix (char *, char **);
- */
 int
 _GetGlobPrefix(pattern, prefix)
     char *pattern;
@@ -493,9 +444,6 @@ _GetGlobPrefix(pattern, prefix)
     return 0;
 }
 
-/*
- * PUBLIC: int _ReturnSetup (Tcl_Interp *, int, int, char *);
- */
 int
 _ReturnSetup(interp, ret, ok, errmsg)
     Tcl_Interp *interp;
@@ -530,9 +478,6 @@ _ReturnSetup(interp, ret, ok, errmsg)
     }
 }
 
-/*
- * PUBLIC: int _ErrorSetup (Tcl_Interp *, int, char *);
- */
 int
 _ErrorSetup(interp, ret, errmsg)
     Tcl_Interp *interp;
@@ -544,9 +489,6 @@ _ErrorSetup(interp, ret, errmsg)
     return TCL_ERROR;
 }
 
-/*
- * PUBLIC: void _ErrorFunc (const DB_ENV *, CONST char *, const char *);
- */
 void
 _ErrorFunc(dbenv, pfx, msg)
     const DB_ENV *dbenv;
@@ -581,11 +523,6 @@ _ErrorFunc(dbenv, pfx, msg)
 }
 
 #ifdef CONFIG_TEST
-/*
- * PUBLIC: #ifdef CONFIG_TEST
- * PUBLIC: void _EventFunc (DB_ENV *, uint32_t, void *);
- * PUBLIC: #endif
- */
 void
 _EventFunc(dbenv, event, info)
     DB_ENV *dbenv;
@@ -683,9 +620,6 @@ _EventFunc(dbenv, event, info)
 
 #define	INVALID_LSNMSG "Invalid LSN with %d parts. Should have 2.\n"
 
-/*
- * PUBLIC: int _GetLsn (Tcl_Interp *, Tcl_Obj *, DB_LSN *);
- */
 int
 _GetLsn(interp, obj, lsn)
     Tcl_Interp *interp;
@@ -717,9 +651,6 @@ _GetLsn(interp, obj, lsn)
 
 #define	INVALID_RIDMSG "Invalid RID with %d parts. Should have 2.\n"
 
-/*
- * PUBLIC: int _GetRid (Tcl_Interp *, Tcl_Obj *, DB_HEAP_RID *);
- */
 int
 _GetRid(interp, obj, rid)
     Tcl_Interp *interp;
@@ -750,7 +681,6 @@ _GetRid(interp, obj, rid)
 }
 
 /*
- * _GetUInt32 --
  *	Get a uint32_t from a Tcl object.  Tcl_GetIntFromObj does the
  * right thing most of the time, but on machines where a long is 8 bytes
  * and an int is 4 bytes, it errors on integers between the maximum
@@ -761,8 +691,6 @@ _GetRid(interp, obj, rid)
  * This code looks much like Tcl_GetIntFromObj, only with a different
  * bounds check.  It's essentially Tcl_GetUnsignedIntFromObj, which
  * unfortunately doesn't exist.
- *
- * PUBLIC: int _GetUInt32 (Tcl_Interp *, Tcl_Obj *, uint32_t *);
  */
 int
 _GetUInt32(interp, obj, resp)
@@ -791,11 +719,8 @@ _GetUInt32(interp, obj, resp)
 }
 
 /*
- * _GetFlagsList --
  *	Get a new Tcl object, containing a list of the string values
  * associated with a particular set of flag values.
- *
- * PUBLIC: Tcl_Obj *_GetFlagsList (Tcl_Interp *, uint32_t, const FN *);
  */
 Tcl_Obj *
 _GetFlagsList(interp, flags, fnp)
@@ -839,9 +764,6 @@ _GetFlagsList(interp, flags, fnp)
 
 int __debug_stop, __debug_on, __debug_print, __debug_test;
 
-/*
- * PUBLIC: void _debug_check  (void);
- */
 void
 _debug_check()
 {
@@ -868,10 +790,6 @@ _debug_check()
  * Workaround is for all byte arrays we want to use, if it can be
  * represented as an integer, we copy it so that we don't lose the
  * memory.
- */
-/*
- * PUBLIC: int _CopyObjBytes  __P((Tcl_Interp *, Tcl_Obj *obj, void *,
- * PUBLIC:     uint32_t *, int *));
  */
 int
 _CopyObjBytes(interp, obj, newp, sizep, freep)

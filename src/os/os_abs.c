@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_abspath --
  *	Return if a path is an absolute path.
- *
- * PUBLIC: int __os_abspath (const char *);
  */
 int __os_abspath(const char *path)
 {

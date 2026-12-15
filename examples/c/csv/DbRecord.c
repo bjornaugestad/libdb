@@ -15,7 +15,6 @@ static int	DbRecord_search_field(DbField *, char *, OPERATOR);
 static int	DbRecord_search_recno(char *, OPERATOR);
 
 /*
- * DbRecord_print --
  *	Display a DbRecord structure.
  */
 void
@@ -50,7 +49,6 @@ DbRecord_print(DbRecord *recordp, FILE *fp)
 }
 
 /*
- * DbRecord_read --
  *	Read a specific record from the database.
  */
 int
@@ -93,7 +91,6 @@ DbRecord_read(u_long recno_ulong, DbRecord *recordp)
 }
 
 /*
- * DbRecord_discard --
  *	Discard a DbRecord structure.
  */
 int
@@ -107,7 +104,6 @@ DbRecord_discard(DbRecord *recordp)
 }
 
 /*
- * DbRecord_init --
  *	Fill in a DbRecord from the database key/data pair.
  */
 int
@@ -142,7 +138,6 @@ DbRecord_init(const DBT *key, const DBT *data, DbRecord *recordp)
 }
 
 /*
- * DbRecord_field --
  *	Fill in an individual field of the DbRecord.
  */
 static int
@@ -202,7 +197,6 @@ fmt_err:			dbenv->errx(dbenv,
 }
 
 /*
- * DbRecord_search_field_name --
  *	Search, looking for a record by field name.
  */
 int
@@ -223,7 +217,6 @@ DbRecord_search_field_name(char *field, char *value, OPERATOR op)
 }
 
 /*
- * DbRecord_search_field_number --
  *	Search, looking for a record by field number.
  */
 int
@@ -240,7 +233,6 @@ DbRecord_search_field_number(uint32_t fieldno, char *value, OPERATOR op)
 }
 
 /*
- * DbRecord_search_recno --
  *	Search, looking for a record by record number.
  */
 static int
@@ -311,7 +303,6 @@ err:	return (ret == DB_NOTFOUND ? 0 : ret);
 }
 
 /*
- * DbRecord_search_field --
  *	Search, looking for a record by field.
  */
 static int

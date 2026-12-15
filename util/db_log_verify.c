@@ -297,7 +297,6 @@ err:
 }
 
 /*
- * lsn_arg --
  *	Parse a LSN argument.
  */
 int lsn_arg(arg, lsnp)

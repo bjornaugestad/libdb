@@ -32,13 +32,10 @@ static int __db_up_ovref(DB *, DB_FH *, db_pgno_t);
     }
 
 /*
- * __db_31_offdup --
  *	Convert 3.0 off-page duplicates to 3.1 off-page duplicates.
  *
  *	This code and its descendants should be removed when support for
  *	upgrading from a 3.0 database format is removed.
- *
- * PUBLIC: int __db_31_offdup (DB *, char *, DB_FH *, int, db_pgno_t *);
  */
 int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *pgnop)
 {
@@ -177,7 +174,6 @@ err:
 }
 
 /*
- * __db_build_bi --
  *	Build a BINTERNAL entry for a parent page.
  */
 static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
@@ -285,7 +281,6 @@ static int __db_build_ri(DB *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *n
 }
 
 /*
- * __db_up_ovref --
  *	Increment the reference count on an overflow page.
  */
 static int __db_up_ovref(DB *dbp, DB_FH *fhp, db_pgno_t pgno)

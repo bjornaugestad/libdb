@@ -19,11 +19,7 @@ static int __heap_safe_gsplit __P((DB *, VRFY_DBINFO *, PAGE *, db_indx_t, DBT *
 static int __heap_verify_offset_cmp(const void *, const void *);
 
 /*
- * __heap_vrfy_meta --
  *	Verify the heap-specific part of a metadata page.
- *
- * PUBLIC: int __heap_vrfy_meta __P((DB *, VRFY_DBINFO *, HEAPMETA *,
- * PUBLIC:     db_pgno_t, uint32_t));
  */
 int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
@@ -109,11 +105,7 @@ err:
 }
 
 /*
- * __heap_vrfy --
  *	Verify a heap data or internal page.
- *
- * PUBLIC: int __heap_vrfy __P((DB *,
- * PUBLIC:     VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t));
  */
 int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
@@ -229,10 +221,7 @@ static int __heap_verify_offset_cmp(const void *off1, const void *off2)
 }
 
 /*
- * __heap_vrfy_structure --
  *	Verify the structure of a heap database.
- *
- * PUBLIC: int __heap_vrfy_structure (DB *, VRFY_DBINFO *, uint32_t);
  */
 int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 {
@@ -305,12 +294,8 @@ err:
 }
 
 /*
- * __heap_salvage --
  *	Safely dump out anything that looks like a record on an alleged heap
  *	data page.
- *
- * PUBLIC: int __heap_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t,
- * PUBLIC:     PAGE *, void *, int (*)(void *, const void *), uint32_t));
  */
 int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags __attribute__((unused)))
@@ -364,7 +349,6 @@ err:
 }
 
 /*
- * __heap_safe_gsplit --
  *	Given a page and offset, retrieve a split record.
  */
 static int __heap_safe_gsplit(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, DBT *dbt)
@@ -416,7 +400,6 @@ err:
 }
 
 /*
- * __heap_meta2pgset --
  *	Given a known-good meta page, populate pgsetp with the db_pgno_t's
  *	corresponding to the pages in the heap.  This is just all pages in the
  *	database.

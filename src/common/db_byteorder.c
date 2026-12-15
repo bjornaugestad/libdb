@@ -11,13 +11,10 @@
 #include "db_int.h"
 
 /*
- * __db_isbigendian --
  *	Return 1 if big-endian (Motorola and Sparc), not little-endian
  *	(Intel and Vax).  We do this work at run-time, rather than at
  *	configuration time so cross-compilation and general embedded
  *	system support is simpler.
- *
- * PUBLIC: int __db_isbigendian (void);
  */
 int __db_isbigendian(void)
 {
@@ -31,11 +28,8 @@ int __db_isbigendian(void)
 }
 
 /*
- * __db_byteorder --
  *	Return if we need to do byte swapping, checking for illegal
  *	values.
- *
- * PUBLIC: int __db_byteorder (ENV *, int);
  */
 int __db_byteorder(ENV *env, int lorder)
 {

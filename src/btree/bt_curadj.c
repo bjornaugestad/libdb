@@ -35,9 +35,8 @@ static int __bam_ca_undosplit_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t
  */
 
 /*
-  * __bam_ca_delete_func
   *	Callback function for walking cursors to update them due to a delete.
-  */
+ */
 static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     uint32_t *countp, db_pgno_t pgno, uint32_t indx, void *args)
 {
@@ -93,12 +92,8 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 }
 
 /*
- * __bam_ca_delete --
  *	Update the cursors when items are deleted and when already deleted
  *	items are overwritten.  Return the number of relevant cursors found.
- *
- * PUBLIC: int __bam_ca_delete __P((DB *,
- * PUBLIC:     db_pgno_t, uint32_t, int, uint32_t *));
  */
 int __bam_ca_delete(DB *dbp, db_pgno_t pgno, uint32_t indx, int del, uint32_t *countp)
 {
@@ -136,10 +131,7 @@ static int __ram_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 }
 
 /*
- * __ram_ca_delete --
  *	Return if any relevant cursors found.
- *
- * PUBLIC: int __ram_ca_delete (DB *, db_pgno_t, uint32_t *);
  */
 int __ram_ca_delete(DB *dbp, db_pgno_t root_pgno, uint32_t *foundp)
 {
@@ -183,10 +175,7 @@ static int __bam_ca_di_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t p
     return 0;
 }
 /*
- * __bam_ca_di --
  *	Adjust the cursors during a delete or insert.
- *
- * PUBLIC: int __bam_ca_di (DBC *, db_pgno_t, uint32_t, int);
  */
 int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
 {
@@ -216,7 +205,7 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
 }
 
 /*
- * __bam_opd_cursor -- create a new opd cursor.
+ * create a new opd cursor.
  */
 static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, uint32_t ti)
 {
@@ -319,12 +308,8 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 }
 
 /*
- * __bam_ca_dup --
  *	Adjust the cursors when moving items from a leaf page to a duplicates
  *	page.
- *
- * PUBLIC: int __bam_ca_dup __P((DBC *,
- * PUBLIC:    uint32_t, db_pgno_t, uint32_t, db_pgno_t, uint32_t));
  */
 int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_pgno_t tpgno,
     uint32_t ti)
@@ -397,13 +382,9 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 }
 
 /*
- * __bam_ca_undodup --
  *	Adjust the cursors when returning items to a leaf page
  *	from a duplicate page.
  *	Called only during undo processing.
- *
- * PUBLIC: int __bam_ca_undodup __P((DB *,
- * PUBLIC:    uint32_t, db_pgno_t, uint32_t, uint32_t));
  */
 int __bam_ca_undodup(DB *dbp, uint32_t first, db_pgno_t fpgno, uint32_t fi, uint32_t ti)
 {
@@ -437,10 +418,7 @@ static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
 }
 
 /*
- * __bam_ca_rsplit --
  *	Adjust the cursors when doing reverse splits.
- *
- * PUBLIC: int __bam_ca_rsplit (DBC *, db_pgno_t, db_pgno_t);
  */
 int __bam_ca_rsplit(DBC *my_dbc, db_pgno_t fpgno, db_pgno_t tpgno)
 {
@@ -497,11 +475,7 @@ static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 }
 
 /*
- * __bam_ca_split --
  *	Adjust the cursors when splitting a page.
- *
- * PUBLIC: int __bam_ca_split __P((DBC *,
- * PUBLIC:    db_pgno_t, db_pgno_t, db_pgno_t, uint32_t, int));
  */
 int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgno,
     uint32_t split_indx, int cleft)
@@ -560,14 +534,10 @@ static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc __attribute__((unused))
 }
 
 /*
- * __bam_ca_undosplit --
  *	Adjust the cursors when undoing a split of a page.
  *	If we grew a level we will execute this for both the
  *	left and the right pages.
  *	Called only during undo processing.
- *
- * PUBLIC: int __bam_ca_undosplit __P((DB *,
- * PUBLIC:    db_pgno_t, db_pgno_t, db_pgno_t, uint32_t));
  */
 int __bam_ca_undosplit(DB *dbp, db_pgno_t frompgno, db_pgno_t topgno, db_pgno_t lpgno,
     uint32_t split_indx)

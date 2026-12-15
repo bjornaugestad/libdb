@@ -16,11 +16,7 @@
 #include "dbinc/txn.h"
 
 /*
- * __crdel_metasub_recover --
  *	Recovery function for metasub.
- *
- * PUBLIC: int __crdel_metasub_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops op, void *info)
@@ -110,11 +106,7 @@ out:
 }
 
 /*
- * __crdel_inmem_create_recover --
  *	Recovery function for inmem_create.
- *
- * PUBLIC: int __crdel_inmem_create_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
@@ -201,11 +193,7 @@ out:
 }
 
 /*
- * __crdel_inmem_rename_recover --
  *	Recovery function for inmem_rename.
- *
- * PUBLIC: int __crdel_inmem_rename_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
@@ -233,11 +221,7 @@ int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
 }
 
 /*
- * __crdel_inmem_remove_recover --
  *	Recovery function for inmem_remove.
- *
- * PUBLIC: int __crdel_inmem_remove_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {

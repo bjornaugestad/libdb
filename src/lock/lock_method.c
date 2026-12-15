@@ -12,10 +12,7 @@
 #include "dbinc/lock.h"
 
 /*
- * __lock_env_create --
  *	Lock specific creation of the DB_ENV structure.
- *
- * PUBLIC: int __lock_env_create (DB_ENV *);
  */
 int __lock_env_create(DB_ENV *dbenv)
 {
@@ -43,10 +40,7 @@ int __lock_env_create(DB_ENV *dbenv)
 }
 
 /*
- * __lock_env_destroy --
  *	Lock specific destruction of the DB_ENV structure.
- *
- * PUBLIC: void __lock_env_destroy (DB_ENV *);
  */
 void __lock_env_destroy(DB_ENV *dbenv)
 {
@@ -61,11 +55,7 @@ void __lock_env_destroy(DB_ENV *dbenv)
 }
 
 /*
- * __lock_get_lk_conflicts
  *	Get the conflicts matrix.
- *
- * PUBLIC: int __lock_get_lk_conflicts
- * PUBLIC:     (DB_ENV *, const uint8_t **, int *);
  */
 int __lock_get_lk_conflicts(DB_ENV *dbenv, const uint8_t **lk_conflictsp, int *lk_modesp)
 {
@@ -93,10 +83,7 @@ int __lock_get_lk_conflicts(DB_ENV *dbenv, const uint8_t **lk_conflictsp, int *l
 }
 
 /*
- * __lock_set_lk_conflicts
  *	Set the conflicts matrix.
- *
- * PUBLIC: int __lock_set_lk_conflicts (DB_ENV *, uint8_t *, int);
  */
 int __lock_set_lk_conflicts(DB_ENV *dbenv, uint8_t *lk_conflicts, int lk_modes)
 {
@@ -119,9 +106,6 @@ int __lock_set_lk_conflicts(DB_ENV *dbenv, uint8_t *lk_conflicts, int lk_modes)
     return 0;
 }
 
-/*
- * PUBLIC: int __lock_get_lk_detect (DB_ENV *, uint32_t *);
- */
 int __lock_get_lk_detect(DB_ENV *dbenv, uint32_t *lk_detectp)
 {
     DB_LOCKTAB *lt;
@@ -145,10 +129,7 @@ int __lock_get_lk_detect(DB_ENV *dbenv, uint32_t *lk_detectp)
 }
 
 /*
- * __lock_set_lk_detect
  *	DB_ENV->set_lk_detect.
- *
- * PUBLIC: int __lock_set_lk_detect (DB_ENV *, uint32_t);
  */
 int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
 {
@@ -210,9 +191,6 @@ int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
     return ret;
 }
 
-/*
- * PUBLIC: int __lock_get_lk_max_locks (DB_ENV *, uint32_t *);
- */
 int __lock_get_lk_max_locks(DB_ENV *dbenv, uint32_t *lk_maxp)
 {
     ENV *env;
@@ -230,10 +208,7 @@ int __lock_get_lk_max_locks(DB_ENV *dbenv, uint32_t *lk_maxp)
 }
 
 /*
- * __lock_set_lk_max_locks
  *	DB_ENV->set_lk_max_locks.
- *
- * PUBLIC: int __lock_set_lk_max_locks (DB_ENV *, uint32_t);
  */
 int __lock_set_lk_max_locks(DB_ENV *dbenv, uint32_t lk_max)
 {
@@ -247,9 +222,6 @@ int __lock_set_lk_max_locks(DB_ENV *dbenv, uint32_t lk_max)
     return 0;
 }
 
-/*
- * PUBLIC: int __lock_get_lk_max_lockers (DB_ENV *, uint32_t *);
- */
 int __lock_get_lk_max_lockers(DB_ENV *dbenv, uint32_t *lk_maxp)
 {
     ENV *env;
@@ -267,10 +239,7 @@ int __lock_get_lk_max_lockers(DB_ENV *dbenv, uint32_t *lk_maxp)
 }
 
 /*
- * __lock_set_lk_max_lockers
  *	DB_ENV->set_lk_max_lockers.
- *
- * PUBLIC: int __lock_set_lk_max_lockers (DB_ENV *, uint32_t);
  */
 int __lock_set_lk_max_lockers(DB_ENV *dbenv, uint32_t lk_max)
 {
@@ -284,9 +253,6 @@ int __lock_set_lk_max_lockers(DB_ENV *dbenv, uint32_t lk_max)
     return 0;
 }
 
-/*
- * PUBLIC: int __lock_get_lk_max_objects (DB_ENV *, uint32_t *);
- */
 int __lock_get_lk_max_objects(DB_ENV *dbenv, uint32_t *lk_maxp)
 {
     ENV *env;
@@ -304,10 +270,7 @@ int __lock_get_lk_max_objects(DB_ENV *dbenv, uint32_t *lk_maxp)
 }
 
 /*
- * __lock_set_lk_max_objects
  *	DB_ENV->set_lk_max_objects.
- *
- * PUBLIC: int __lock_set_lk_max_objects (DB_ENV *, uint32_t);
  */
 int __lock_set_lk_max_objects(DB_ENV *dbenv, uint32_t lk_max)
 {
@@ -320,9 +283,6 @@ int __lock_set_lk_max_objects(DB_ENV *dbenv, uint32_t lk_max)
     dbenv->lk_max_objects = lk_max;
     return 0;
 }
-/*
- * PUBLIC: int __lock_get_lk_partitions (DB_ENV *, uint32_t *);
- */
 int __lock_get_lk_partitions(DB_ENV *dbenv, uint32_t *lk_partitionp)
 {
     ENV *env;
@@ -340,10 +300,7 @@ int __lock_get_lk_partitions(DB_ENV *dbenv, uint32_t *lk_partitionp)
 }
 
 /*
- * __lock_set_lk_partitions
  *	DB_ENV->set_lk_partitions.
- *
- * PUBLIC: int __lock_set_lk_partitions (DB_ENV *, uint32_t);
  */
 int __lock_set_lk_partitions(DB_ENV *dbenv, uint32_t lk_partitions)
 {
@@ -356,9 +313,6 @@ int __lock_set_lk_partitions(DB_ENV *dbenv, uint32_t lk_partitions)
     dbenv->lk_partitions = lk_partitions;
     return 0;
 }
-/*
- * PUBLIC: int __lock_get_lk_tablesize (DB_ENV *, uint32_t *);
- */
 int __lock_get_lk_tablesize(DB_ENV *dbenv, uint32_t *lk_tablesizep)
 {
     ENV *env;
@@ -376,10 +330,7 @@ int __lock_get_lk_tablesize(DB_ENV *dbenv, uint32_t *lk_tablesizep)
 }
 
 /*
- * __lock_set_lk_tablesize
  *	DB_ENV->set_lk_tablesize.
- *
- * PUBLIC: int __lock_set_lk_tablesize (DB_ENV *, uint32_t);
  */
 int __lock_set_lk_tablesize(DB_ENV *dbenv, uint32_t lk_tablesize)
 {
@@ -394,10 +345,7 @@ int __lock_set_lk_tablesize(DB_ENV *dbenv, uint32_t lk_tablesize)
 }
 
 /*
- * __lock_set_lk_priority --
  *	Set a locker's priority.
- *
- * PUBLIC: int __lock_set_lk_priority (DB_ENV *, uint32_t, uint32_t);
  */
 int __lock_set_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t priority)
 {
@@ -426,10 +374,7 @@ int __lock_set_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t priority)
 }
 
 /*
- * __lock_get_lk_priority --
  *	Get a locker's priority.
- *
- * PUBLIC: int __lock_get_lk_priority (DB_ENV *, uint32_t, uint32_t *);
  */
 int __lock_get_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t *priorityp)
 {
@@ -451,10 +396,6 @@ int __lock_get_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t *priorityp)
     return ret;
 }
 
-/*
- * PUBLIC: int __lock_get_env_timeout
- * PUBLIC:     (DB_ENV *, db_timeout_t *, uint32_t);
- */
 int __lock_get_env_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flag)
 {
     DB_LOCKREGION *region;
@@ -506,10 +447,7 @@ int __lock_get_env_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flag)
 }
 
 /*
- * __lock_set_env_timeout
  *	DB_ENV->set_lock_timeout.
- *
- * PUBLIC: int __lock_set_env_timeout (DB_ENV *, db_timeout_t, uint32_t);
  */
 int __lock_set_env_timeout(DB_ENV *dbenv, db_timeout_t timeout, uint32_t flags)
 {

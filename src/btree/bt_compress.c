@@ -293,10 +293,7 @@ static int __bam_compress_marshal_data(DB *dbp, const DBT *data, DBT *destbuf)
 /******************************************************************************/
 
 /*
- * __bam_compress_dupcmp --
  *	Duplicate comparison function for compressed BTrees.
- *
- * PUBLIC: int __bam_compress_dupcmp (DB *, const DBT *, const DBT *);
  */
 int __bam_compress_dupcmp(DB *db, const DBT *a, const DBT *b)
 {
@@ -399,11 +396,7 @@ int __bam_defcompress(DB *dbp __attribute__((unused)), const DBT *prevKey, const
 }
 
 /*
- * __bam_defdecompress --
  *	Default decompression routine.
- *
- * PUBLIC: int __bam_defdecompress __P((DB *, const DBT *, const DBT *, DBT *,
- * PUBLIC:     DBT *, DBT *));
  */
 int __bam_defdecompress(DB *dbp __attribute__((unused)), const DBT *prevKey, const DBT *prevData,
     DBT *compressed,
@@ -1907,7 +1900,6 @@ static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t 
 }
 
 /*
- * __bamc_compress_iget --
  *	Get using a compressed cursor. (internal)
  */
 static int __bamc_compress_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
@@ -2018,10 +2010,7 @@ err:
 }
 
 /*
- * __bamc_compress_get --
  *	Get using a compressed cursor.
- *
- * PUBLIC: int __bamc_compress_get (DBC *, DBT *, DBT *, uint32_t);
  */
 int __bamc_compress_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
@@ -2075,7 +2064,6 @@ err:
 }
 
 /*
- * __bamc_compress_iput --
  *	Put using a compressed cursor (internal)
  */
 static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
@@ -2205,10 +2193,7 @@ end:
 }
 
 /*
- * __bamc_compress_put --
  *	Put using a compressed cursor.
- *
- * PUBLIC: int __bamc_compress_put (DBC *, DBT *, DBT *, uint32_t);
  */
 int __bamc_compress_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
@@ -2327,7 +2312,6 @@ err:
 }
 
 /*
- * __bamc_compress_ibulk_del --
  *	Bulk del using a compressed cursor. (internal)
  */
 static int __bamc_compress_ibulk_del(DBC *dbc, DBT *key, uint32_t flags)
@@ -2357,10 +2341,7 @@ static int __bamc_compress_ibulk_del(DBC *dbc, DBT *key, uint32_t flags)
 }
 
 /*
- * __bamc_compress_bulk_del --
  *	Bulk del using a compressed cursor.
- *
- * PUBLIC: int __bamc_compress_bulk_del (DBC *, DBT *, uint32_t);
  */
 int __bamc_compress_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
 {
@@ -2393,10 +2374,7 @@ err:
 }
 
 /*
- * __bamc_compress_count --
  *	Count using a compressed cursor.
- *
- * PUBLIC: int __bamc_compress_count (DBC *, db_recno_t *);
  */
 int __bamc_compress_count(DBC *dbc, db_recno_t *countp)
 {
@@ -2448,10 +2426,7 @@ err:
 }
 
 /*
- * __bamc_compress_cmp --
  *	Compare which compressed value is pointed to.
- *
- * PUBLIC: int __bamc_compress_cmp (DBC *, DBC *, int *);
  */
 int __bamc_compress_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
@@ -2510,10 +2485,7 @@ err:
 }
 
 /*
- * __bamc_compress_dup --
  *	Duplicate the compression specific part of a btree cursor.
- *
- * PUBLIC: int __bamc_compress_dup (DBC *, DBC *, uint32_t);
  */
 int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 {
@@ -2580,11 +2552,7 @@ int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 }
 
 /*
- * __bam_compress_salvage --
  *	Salvage the compressed data from the key/data pair
- *
- * PUBLIC: int __bam_compress_salvage __P((DB *, VRFY_DBINFO *,
- * PUBLIC:     void *, int (*)(void *, const void *), DBT *, DBT *));
  */
 int __bam_compress_salvage(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), DBT *key, DBT *data)
@@ -2708,10 +2676,7 @@ err:
 }
 
 /*
- * __bam_compress_count --
  *	Calculate key and entry counts for the compressed BTree
- *
- * PUBLIC: int __bam_compress_count (DBC *, uint32_t *, uint32_t *);
  */
 int __bam_compress_count(DBC *dbc, uint32_t *nkeysp, uint32_t *ndatap)
 {

@@ -14,10 +14,7 @@
 #include "dbinc/lock.h"
 
 /*
- * __bam_reclaim --
  *	Free a database.
- *
- * PUBLIC: int __bam_reclaim (DB *, DB_THREAD_INFO *, DB_TXN *, uint32_t);
  */
 int __bam_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
@@ -51,10 +48,7 @@ err:
 }
 
 /*
- * __bam_truncate --
  *	Truncate a database.
- *
- * PUBLIC: int __bam_truncate (DBC *, uint32_t *);
  */
 int __bam_truncate(DBC *dbc, uint32_t *countp)
 {

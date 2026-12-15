@@ -19,10 +19,7 @@ static int __ham_copy_data(DBC *, PAGE *, DB_COMPACT *, int *);
 static int __ham_truncate_overflow(DBC *, uint32_t, DB_COMPACT *, int *);
 
 /*
- * __ham_compact_int -- internal HASH compaction routine.
- *
- * PUBLIC: int __ham_compact_int __P((DBC *,
- * PUBLIC:      DBT *, DBT *, uint32_t, DB_COMPACT *, int *, uint32_t));
+ * internal HASH compaction routine.
  */
 int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPACT *c_data,
     int *donep, uint32_t flags)
@@ -191,9 +188,7 @@ err:
 }
 
 /*
- * __ham_compact_bucket -- move data to as few pages as possible.
- *
- * PUBLIC: int __ham_compact_bucket (DBC *, DB_COMPACT *, int *);
+ * move data to as few pages as possible.
  */
 int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
 {
@@ -248,7 +243,7 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
 }
 
 /*
- * __ham_copy_data -- copy as many records as possible from next page
+ * copy as many records as possible from next page
  */
 static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_donep)
 {
@@ -343,7 +338,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
 }
 
 /*
- * __ham_truncate_overflow -- try to truncate pages from an overflow chain.
+ * try to truncate pages from an overflow chain.
  */
 static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, int *pgs_done)
 {
@@ -375,9 +370,7 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
 }
 
 /*
- * __ham_compact_hash -- compact the hash table.
- * PUBLIC: int __ham_compact_hash __P((DB *,
- * PUBLIC:       DB_THREAD_INFO *, DB_TXN *, DB_COMPACT *));
+ * compact the hash table.
  */
 int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data)
 {

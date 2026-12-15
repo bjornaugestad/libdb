@@ -18,11 +18,7 @@
     (TYPE(pagep) == P_IBTREE || TYPE(pagep) == P_LBTREE || TYPE(pagep) == P_LDUP)
 
 /*
- * __bam_split_recover --
  *	Recovery function for split.
- *
- * PUBLIC: int __bam_split_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -326,11 +322,7 @@ out: /* Free any pages that are left. */
     REC_CLOSE;
 }
 /*
- * __bam_split_48_recover --
  *	Recovery function for split.
- *
- * PUBLIC: int __bam_split_48_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -633,11 +625,7 @@ out: /* Free any pages that are left. */
     REC_CLOSE;
 }
 /*
- * __bam_split_recover --
  *	Recovery function for split.
- *
- * PUBLIC: int __bam_split_42_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -910,11 +898,7 @@ out: /* Free any pages that weren't dirtied. */
 }
 
 /*
- * __bam_rsplit_recover --
  *	Recovery function for a reverse split.
- *
- * PUBLIC: int __bam_rsplit_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1018,11 +1002,7 @@ out:
 }
 
 /*
- * __bam_adj_recover --
  *	Recovery function for adj.
- *
- * PUBLIC: int __bam_adj_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1081,12 +1061,8 @@ out:
 }
 
 /*
- * __bam_cadjust_recover --
  *	Recovery function for the adjust of a count change in an internal
  *	page.
- *
- * PUBLIC: int __bam_cadjust_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1158,11 +1134,7 @@ out:
 }
 
 /*
- * __bam_cdel_recover --
  *	Recovery function for the intent-to-delete of a cursor record.
- *
- * PUBLIC: int __bam_cdel_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1226,11 +1198,7 @@ out:
 }
 
 /*
- * __bam_repl_recover --
  *	Recovery function for page item replacement.
- *
- * PUBLIC: int __bam_repl_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1342,11 +1310,7 @@ out:
 }
 
 /*
- * __bam_irep_recover --
  *	Recovery function for internal page item replacement.
- *
- * PUBLIC: int __bam_irep_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_irep_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1407,11 +1371,7 @@ out:
 }
 
 /*
- * __bam_root_recover --
  *	Recovery function for setting the root page on the meta-data page.
- *
- * PUBLIC: int __bam_root_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1466,12 +1426,8 @@ out:
 }
 
 /*
- * __bam_curadj_recover --
  *	Transaction abort function to undo cursor adjustments.
  *	This should only be triggered by subtransaction aborts.
- *
- * PUBLIC: int __bam_curadj_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1520,12 +1476,8 @@ out:
 }
 
 /*
- * __bam_rcuradj_recover --
  *	Transaction abort function to undo cursor adjustments in rrecno.
  *	This should only be triggered by subtransaction aborts.
- *
- * PUBLIC: int __bam_rcuradj_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1600,11 +1552,7 @@ out:
 }
 
 /*
- * __bam_merge_44_recover --
  *	Recovery function for merge.
- *
- * PUBLIC: int __bam_merge_44_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
@@ -1763,11 +1711,7 @@ out:
 }
 
 /*
- * __bam_relink_43_recover --
  *	Recovery function for relink.
- *
- * PUBLIC: int __bam_relink_43_recover
- * PUBLIC:   (ENV *, DBT *, DB_LSN *, db_recops, void *);
  */
 int __bam_relink_43_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {

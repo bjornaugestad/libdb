@@ -227,7 +227,6 @@ static void clean_home()
 }
 
 /*
- * env_getters_pre_open --
  *	Every DB_ENV getter on a created-but-unopened handle, each paired with
  *	its setter so the value read back can be checked.  A getter that only
  *	ever runs post-open takes a different branch than pre-open (region vs.
@@ -559,7 +558,6 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * env_getters_post_open --
  *	The same getters after DB_ENV->open: each now reads the shared region
  *	instead of the handle, which is the other half of the branch.  Plus the
  *	post-open-illegal setters (ENV_ILLEGAL_AFTER_OPEN), which is a branch
@@ -675,7 +673,6 @@ static void env_getters_post_open(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * db_getters --
  *	The DB handle getter surface.  __db_get_mpf, __db_get_transactional,
  *	__db_get_priority, __db_get_dup_compare, __db_get_encrypt_flags,
  *	__db_get_assoc_flags, __db_get_append_recno, __db_get_feedback,
@@ -873,7 +870,6 @@ static void db_getters(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * db_getters_standalone --
  *	The DB-handle getters that are only reachable on a STANDALONE handle
  *	(db_create(&dbp, NULL, 0) -- no environment).  The DB-level
  *	set_cachesize is rejected when the handle belongs to an env, so
@@ -948,7 +944,6 @@ static void db_getters_standalone()
 }
 
 /*
- * txn_getters --
  *	__txn_get_priority, __txn_set_commit_token / __txn_build_token, and the
  *	txn name accessors.  set_commit_token in a NON-replication env is the
  *	interesting arm: it must be accepted (tokens are legal) and the token
@@ -1021,7 +1016,6 @@ static void txn_getters(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * err_helpers --
  *	common/db_err.c has 10 never-called formatting helpers.  Most are
  *	reachable only from an internal failure, but three are reachable from
  *	the public API with bad arguments, and the DB_ENV err/errx emitters
@@ -1050,7 +1044,6 @@ static void err_helpers(dbenv) DB_ENV *dbenv;
 }
 
 /*
- * no_txn_env --
  *	An env WITHOUT DB_INIT_TXN: __db_not_txn_env and the "operation
  *	requires transactions" rejection arms.  Also drives DB->cds_group
  *	(db_cds.c, 8 never-called functions) which needs DB_INIT_CDB.
@@ -1091,7 +1084,6 @@ static void no_txn_env()
 }
 
 /*
- * cds_group --
  *	DB_ENV->cds_group_begin (db/db_cds.c) -- 8 of that file's 11 functions
  *	are never called.  A CDS (Concurrent Data Store) group is a
  *	pseudo-transaction handle whose method table is mostly "not supported"

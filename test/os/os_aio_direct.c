@@ -101,7 +101,6 @@ static int check_page(const uint8_t *buf, int page)
 }
 
 /*
- * run_backend --
  *	Submit NPAGES writes through the given (already-installed) context,
  *	reaping when the in-flight window fills, then read every page back and
  *	verify.  Mirrors the buffer pool's submit/drain window discipline.
@@ -236,7 +235,6 @@ const char *label;
 }
 
 /*
- * drive_one_init --
  *	Create a bare context, force a specific backend via its *_init, run the
  *	workload, and destroy.  init_ret==0 means the backend attached; if it
  *	returns non-zero the backend is not configured and we skip (still a
@@ -426,7 +424,6 @@ static void exercise_os_methods()
 }
 
 /*
- * exercise_mpool_aio --
  *	Drive the REAL buffer-pool async-writeback path (mp_sync.c
  *	__memp_bhwrite_async + __memp_aio_drain), which is reachable only with
  *	DB_ENV->set_flags(DB_MPOOL_AIO).  Opens its own env with a tiny cache,

@@ -14,7 +14,6 @@
 #include "dbinc/heap.h"
 
 /*
- * __db_ret_okitem --
  *	Bounds-check the on-page leaf item at (h, indx) against the page size
  *	before __db_ret dereferences its length/offset fields.
  *
@@ -126,11 +125,7 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
 }
 
 /*
- * __db_ret --
  *	Build return DBT.
- *
- * PUBLIC: int __db_ret __P((DBC *,
- * PUBLIC:    PAGE *, uint32_t, DBT *, void **, uint32_t *));
  */
 int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *memsize)
 {
@@ -194,11 +189,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
 }
 
 /*
- * __db_retcopy --
  *	Copy the returned data into the user's DBT, handling special flags.
- *
- * PUBLIC: int __db_retcopy __P((ENV *, DBT *,
- * PUBLIC:    void *, uint32_t, void **, uint32_t *));
  */
 int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint32_t *memsize)
 {

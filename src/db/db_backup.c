@@ -26,11 +26,7 @@ static int backup_data_copy(DB_ENV *, const char *, const char *, const char *, 
 static int __db_backup(DB_ENV *, const char *, DB_THREAD_INFO *, int, uint32_t);
 
 /*
- * __db_dbbackup_pp --
  *	Copy a database file coordinated with mpool.
- *
- * PUBLIC: int __db_dbbackup_pp __P((DB_ENV *,
- * PUBLIC:     const char *, const char *, uint32_t));
  */
 int __db_dbbackup_pp(DB_ENV *dbenv, const char *dbfile, const char *target, uint32_t flags)
 {
@@ -46,11 +42,7 @@ int __db_dbbackup_pp(DB_ENV *dbenv, const char *dbfile, const char *target, uint
 }
 
 /*
- * __db_dbbackup --
  *	Copy a database file coordinated with mpool.
- *
- * PUBLIC: int __db_dbbackup __P((DB_ENV *, DB_THREAD_INFO *,
- * PUBLIC:     const char *, const char *, uint32_t));
  */
 int __db_dbbackup(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *dbfile, const char *target,
     uint32_t flags)
@@ -111,7 +103,6 @@ retry:
 }
 
 /*
- * backup_dir_clean --
  *	Clean out the backup directory.
  */
 static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *log_dir,
@@ -176,7 +167,6 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
 }
 
 /*
- * backup_data_copy --
  *	Copy a non-database file into the backup directory.
  */
 static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_dir,
@@ -295,7 +285,6 @@ static void save_error(const DB_ENV *dbenv, const char *prefix __attribute__((un
 }
 
 /*
- * backup_read_data_dir --
  *	Read a directory looking for databases to copy.
  */
 static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *dir,
@@ -426,7 +415,6 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
 }
 
 /*
- * backup_read_log_dir --
  *	Read a directory looking for log files to copy.
  */
 static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_minp,
@@ -583,10 +571,7 @@ err:
 }
 
 /*
- * __db_backup --
  *	Backup databases in the enviornment.
- *
- * PUBLIC: int __db_backup_pp (DB_ENV *, const char *, uint32_t);
  */
 int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
 {
@@ -634,7 +619,6 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
 }
 
 /*
- * __db_backup --
  *	Backup databases in the enviornment.
  */
 static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, int remove_max,

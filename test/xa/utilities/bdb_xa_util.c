@@ -144,7 +144,6 @@ const char *progname;
 }
 
 /*
- * check_data --
  *	Compare data between two databases to ensure that they are identical.
  */
 int check_data(dbenv1, name1, dbenv2, name2, progname)

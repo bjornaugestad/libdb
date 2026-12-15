@@ -36,16 +36,11 @@
 #include "sim_clock.h"
 
 /*
- * db_sim_fkey --
  *	Stable 64-bit key for a file handle's logical file (FNV-1a of the
  *	name).  Handles with no name (anonymous temp) get key 0, which the
  *	write-back table treats as a single shared bucket -- fine, since
  *	anonymous files are not the durability-critical WAL/db files a
  *	crash test tracks.
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: uint64_t db_sim_fkey (DB_FH *);
- * PUBLIC: #endif
  */
 uint64_t db_sim_fkey(fhp)
 DB_FH *fhp;
@@ -63,15 +58,10 @@ DB_FH *fhp;
 }
 
 /*
- * __db_sim_io_write_hook --
  *	Called from the write path AFTER the real bytes have been written.
  *	Records the written high-water in the write-back model (so a later
  *	crash can drop everything past the last fsync).  `end_off` is the
  *	byte just past the end of this write.
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_write_hook (DB_FH *, uint32_t);
- * PUBLIC: #endif
  */
 void __db_sim_io_write_hook(fhp, end_off) DB_FH *fhp;
 uint32_t end_off;
@@ -82,13 +72,8 @@ uint32_t end_off;
 }
 
 /*
- * __db_sim_io_write_off_hook --
  *	As above but takes the 64-bit absolute end offset directly (the
  *	page write path in __os_io computes (pgno*pgsize + io_len)).
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_write_off_hook (DB_FH *, u_int64_t);
- * PUBLIC: #endif
  */
 void __db_sim_io_write_off_hook(fhp, end_off) DB_FH *fhp;
 u_int64_t end_off;
@@ -114,7 +99,6 @@ u_int64_t end_off;
 }
 
 /*
- * __db_sim_io_write_fault_hook --
  *	Called from the write fast path BEFORE the real bytes are written,
  *	with the intended transfer length.  Consults the seeded write-side
  *	fault knobs and returns:
@@ -124,10 +108,6 @@ u_int64_t end_off;
  *	       full success, leaving a latent bad tail a checksum must catch;
  *	       len itself means "write it all", the common case).
  *	A no-op (returns len) unless a sim armed the knobs.
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: int __db_sim_io_write_fault_hook (DB_FH *, uint32_t);
- * PUBLIC: #endif
  */
 int __db_sim_io_write_fault_hook(fhp, len)
 DB_FH *fhp;
@@ -146,13 +126,8 @@ uint32_t len;
 }
 
 /*
- * __db_sim_io_sync_hook --
  *	Called from __os_fsync after a successful fsync/fdatasync: promotes
  *	this file's written extent to durable in the write-back model.
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_sync_hook (DB_FH *);
- * PUBLIC: #endif
  */
 void __db_sim_io_sync_hook(fhp) DB_FH *fhp;
 {
@@ -170,15 +145,10 @@ void __db_sim_io_sync_hook(fhp) DB_FH *fhp;
 }
 
 /*
- * __db_sim_io_read_hook --
  *	Called from the read path AFTER bytes land in the caller's buffer.
  *	On a seeded corrupt-read coin, flips one bit of one returned byte --
  *	a silent corrupt read the engine's page checksum must catch.  A
  *	no-op unless a sim armed the corrupt knob.
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_read_hook (void *, size_t);
- * PUBLIC: #endif
  */
 void __db_sim_io_read_hook(fhp, off, buf, len) DB_FH *fhp;
 u_int64_t off;
@@ -200,17 +170,12 @@ size_t len;
 }
 
 /*
- * __db_sim_io_presnapshot_hook --
  *	Called from the write fast path BEFORE overwriting (fhp, off, len).
  *	When the stale-read model is armed it reads the bytes CURRENTLY on
  *	disk at this (file,offset) and records them in the stale-read ring,
  *	so a later seeded stale read can hand back this now-prior version.
  *	A no-op (no pread, no cost) unless stale injection is armed -- so it
  *	never perturbs a non-stale run.
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_presnapshot_hook (DB_FH *, u_int64_t, uint32_t);
- * PUBLIC: #endif
  */
 void __db_sim_io_presnapshot_hook(fhp, off, len) DB_FH *fhp;
 u_int64_t off;
@@ -245,13 +210,8 @@ uint32_t len;
 }
 
 /*
- * __db_sim_io_latency_hook --
  *	Consume the seeded per-I/O latency knob (a tiny capped sleep when
  *	armed; a no-op otherwise).
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_io_latency_hook (void);
- * PUBLIC: #endif
  */
 void __db_sim_io_latency_hook()
 {
@@ -261,7 +221,6 @@ void __db_sim_io_latency_hook()
 }
 
 /*
- * __db_sim_clock_hook --
  *	Called from __os_gettime AFTER a real clock reading has landed in
  *	`tp`.  When the clock-skew fault is armed, applies the seeded skew
  *	(fixed offset + jitter + occasional forward/backward jump) in place;
@@ -269,10 +228,6 @@ void __db_sim_io_latency_hook()
  *	one seam every lock/txn timeout deadline, the deadlock detector's
  *	expiry scan, checkpoint scheduling and the replication timers read
  *	their notion of "now" through.
- *
- * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_clock_hook (struct timespec *, int);
- * PUBLIC: #endif
  */
 void __db_sim_clock_hook(tp, monotonic) struct timespec *tp;
 int monotonic;

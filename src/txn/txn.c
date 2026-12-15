@@ -55,7 +55,6 @@
 
 #ifdef DIAGNOSTIC
 /*
- * __txn_ssi_crash --
  *	DIAGNOSTIC-ONLY crash hook for the SSI commit-window durability test
  *	(test/isolation/test_ssi_crash_pivot.c).  Cahill's SSI has no crash
  *	model: the pivot check is a live-execution argument, so the question "can
@@ -123,10 +122,7 @@ static void __txn_set_txn_lsnp(DB_TXN *, DB_LSN **, DB_LSN **);
 #define TxnAlloc "Unable to allocate a transaction handle"
 
 /*
- * __txn_begin_pp --
  *	ENV->txn_begin pre/post processing.
- *
- * PUBLIC: int __txn_begin_pp (DB_ENV *, DB_TXN *, DB_TXN **, uint32_t);
  */
 int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags)
 {
@@ -182,7 +178,6 @@ err:
 }
 
 /*
- * __txn_begin --
  *	ENV->txn_begin.
  *
  * This is a wrapper to the actual begin process.  We allocate a DB_TXN
@@ -191,9 +186,6 @@ err:
  * Internally, we use TXN_DETAIL structures, but the DB_TXN structure
  * provides access to the transaction ID and the offset in the transaction
  * region of the TXN_DETAIL structure.
- *
- * PUBLIC: int __txn_begin __P((ENV *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_TXN **, uint32_t));
  */
 int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags)
 {
@@ -385,10 +377,7 @@ err:
 }
 
 /*
- * __txn_recycle_id --
  *	Find a range of useable transaction ids.
- *
- * PUBLIC: int __txn_recycle_id (ENV *, int);
  */
 int __txn_recycle_id(ENV *env, int locked)
 {
@@ -432,7 +421,6 @@ int __txn_recycle_id(ENV *env, int locked)
 }
 
 /*
- * __txn_mvcc_mtx_reuse --
  *	RFC 0015 S4: may a committed MVCC-writer txn's td->mvcc_mtx be retained
  *	in the region cache for the next writer, instead of __mutex_free'd (and
  *	__mutex_alloc'd on the next first dirty fget)?  Each of those takes the
@@ -457,7 +445,6 @@ static int __txn_mvcc_mtx_reuse(void)
 }
 
 /*
- * __txn_begin_int --
  *	Normal DB version of txn_begin.
  */
 static int __txn_begin_int(DB_TXN *txn)
@@ -663,13 +650,9 @@ err:
 }
 
 /*
- * __txn_continue
  *	Fill in the fields of the local transaction structure given
  *	the detail transaction structure.  Optionally link transactions
  *	to transaction manager list.
- *
- * PUBLIC: int __txn_continue __P((ENV *,
- * PUBLIC:     DB_TXN *, TXN_DETAIL *, DB_THREAD_INFO *, int));
  */
 int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, int add_to_list)
 {
@@ -757,7 +740,6 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
 }
 
 /*
- * __txn_commit_pp --
  *	Interface routine to TXN->commit.
  */
 static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
@@ -778,10 +760,7 @@ static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
 }
 
 /*
- * __txn_commit --
  *	Commit a transaction.
- *
- * PUBLIC: int __txn_commit (DB_TXN *, uint32_t);
  */
 int __txn_commit(DB_TXN *txn, uint32_t flags)
 {
@@ -1063,7 +1042,6 @@ err: /*
 }
 
 /*
- * __txn_close_cursors
  *	Close a transaction's registered cursors, all its cursors are
  *	guaranteed to be closed.
  */
@@ -1110,7 +1088,6 @@ static int __txn_close_cursors(DB_TXN *txn)
 }
 
 /*
- * __txn_set_commit_token --
  *	Store a pointer to user's commit token buffer, for later use.
  */
 static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
@@ -1144,7 +1121,6 @@ static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
 }
 
 /*
- * __txn_build_token --
  *	Stash a token describing the committing transaction into the buffer
  * previously designated by the user.  Called only in the case where the user
  * has indeed supplied a buffer address.
@@ -1171,7 +1147,6 @@ static void __txn_build_token(DB_TXN *txn, DB_LSN *lsnp)
 }
 
 /*
- * __txn_abort_pp --
  *	Interface routine to TXN->abort.
  */
 static int __txn_abort_pp(DB_TXN *txn)
@@ -1192,10 +1167,7 @@ static int __txn_abort_pp(DB_TXN *txn)
 }
 
 /*
- * __txn_abort --
  *	Abort a transaction.
- *
- * PUBLIC: int __txn_abort (DB_TXN *);
  */
 int __txn_abort(DB_TXN *txn)
 {
@@ -1333,7 +1305,6 @@ done:
 }
 
 /*
- * __txn_discard --
  *	Interface routine to TXN->discard.
  */
 static int __txn_discard(DB_TXN *txn, uint32_t flags __attribute__((unused)))
@@ -1390,10 +1361,7 @@ int __txn_discard_int(DB_TXN *txn)
 }
 
 /*
- * __txn_prepare --
  *	Flush the log so a future commit is guaranteed to succeed.
- *
- * PUBLIC: int __txn_prepare (DB_TXN *, uint8_t *);
  */
 int __txn_prepare(DB_TXN *txn, uint8_t *gid)
 {
@@ -1483,10 +1451,7 @@ err:
 }
 
 /*
- * __txn_id --
  *	Return the transaction ID.
- *
- * PUBLIC: uint32_t __txn_id (DB_TXN *);
  */
 uint32_t __txn_id(DB_TXN *txn)
 {
@@ -1494,10 +1459,7 @@ uint32_t __txn_id(DB_TXN *txn)
 }
 
 /*
- * __txn_get_name --
  *	Get a descriptive string from a transaction.
- *
- * PUBLIC: int __txn_get_name (DB_TXN *, const char **);
  */
 int __txn_get_name(DB_TXN *txn, const char **namep)
 {
@@ -1507,10 +1469,7 @@ int __txn_get_name(DB_TXN *txn, const char **namep)
 }
 
 /*
- * __txn_set_name --
  *	Set a descriptive string for a transaction.
- *
- * PUBLIC: int __txn_set_name (DB_TXN *, const char *);
  */
 int __txn_set_name(DB_TXN *txn, const char *name)
 {
@@ -1565,9 +1524,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
 }
 
 /*
- * __txn_get_priority --
  *	Get a transaction's priority level
- * PUBLIC: int __txn_get_priority (DB_TXN *, uint32_t *);
  */
 int __txn_get_priority(DB_TXN *txn, uint32_t *priorityp)
 {
@@ -1579,9 +1536,7 @@ int __txn_get_priority(DB_TXN *txn, uint32_t *priorityp)
 }
 
 /*
- * __txn_set_priority --
  *	Assign a transaction a priority level
- * PUBLIC: int __txn_set_priority (DB_TXN *, uint32_t);
  */
 int __txn_set_priority(DB_TXN *txn, uint32_t priority)
 {
@@ -1595,9 +1550,7 @@ int __txn_set_priority(DB_TXN *txn, uint32_t priority)
 }
 
 /*
- * __txn_set_timeout --
  *	ENV->set_txn_timeout.
- * PUBLIC: int  __txn_set_timeout (DB_TXN *, db_timeout_t, uint32_t);
  */
 int __txn_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t op)
 {
@@ -1617,7 +1570,6 @@ int __txn_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t op)
 }
 
 /*
- * __txn_isvalid --
  *	Return 0 if the DB_TXN is reasonable, otherwise panic.
  */
 static int __txn_isvalid(const DB_TXN *txn, txnop_t op)
@@ -1721,7 +1673,6 @@ err: /*
 }
 
 /*
- * __txn_end --
  *	Internal transaction end routine.
  */
 static int __txn_end(DB_TXN *txn, int is_commit)
@@ -1985,7 +1936,6 @@ static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn
 }
 
 /*
- * __txn_undo --
  *	Undo the transaction with id txnid.
  */
 static int __txn_undo(DB_TXN *txn)
@@ -2082,10 +2032,7 @@ err:
 }
 
 /*
- * __txn_activekids --
  *	Return if this transaction has any active children.
- *
- * PUBLIC: int __txn_activekids (ENV *, uint32_t, DB_TXN *);
  */
 int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
 {
@@ -2104,11 +2051,8 @@ int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
 }
 
 /*
- * __txn_force_abort --
  *	Force an abort record into the log if the commit record
  *	failed to get to disk.
- *
- * PUBLIC: int __txn_force_abort (ENV *, uint8_t *);
  */
 int __txn_force_abort(ENV *env, uint8_t *buffer)
 {
@@ -2166,12 +2110,9 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
 }
 
 /*
- * __txn_preclose --
  *	Before we can close an environment, we need to check if we were in the
  *	middle of taking care of restored transactions.  If so, close the files
  *	we opened.
- *
- * PUBLIC: int __txn_preclose (ENV *);
  */
 int __txn_preclose(ENV *env)
 {
@@ -2204,10 +2145,7 @@ int __txn_preclose(ENV *env)
 }
 
 /*
- * __txn_reset --
  *	Reset the last txnid to its minimum value, and log the reset.
- *
- * PUBLIC: int __txn_reset (ENV *);
  */
 int __txn_reset(ENV *env)
 {
@@ -2241,10 +2179,6 @@ static void __txn_set_txn_lsnp(DB_TXN *txn, DB_LSN **blsnp, DB_LSN **llsnp)
         *blsnp = &td->begin_lsn;
 }
 
-/*
- * PUBLIC: int __txn_applied_pp __P((DB_ENV *,
- * PUBLIC:     DB_TXN_TOKEN *, db_timeout_t, uint32_t));
- */
 int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, uint32_t flags)
 {
     ENV *env;

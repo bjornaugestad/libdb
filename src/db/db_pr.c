@@ -33,10 +33,7 @@ static int __db_prtree __P((DB *, DB_TXN *, uint32_t, db_pgno_t, db_pgno_t));
 #endif
 
 /*
- * __db_loadme --
  *	A nice place to put a breakpoint.
- *
- * PUBLIC: void __db_loadme (void);
  */
 void __db_loadme(void)
 {
@@ -47,11 +44,7 @@ void __db_loadme(void)
 
 #ifdef HAVE_STATISTICS
 /*
- * __db_dumptree --
  *	Dump the tree to a file.
- *
- * PUBLIC: int __db_dumptree __P((DB *, DB_TXN *,
- * PUBLIC:     char *, char *, db_pgno_t, db_pgno_t));
  */
 int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, db_pgno_t last)
 {
@@ -131,10 +124,7 @@ static const FN __db_flags_fn[] = {{DB_AM_CHKSUM, "checksumming"},
                                    {0, NULL}};
 
 /*
- * __db_get_flags_fn --
  *	Return the __db_flags_fn array.
- *
- * PUBLIC: const FN * __db_get_flags_fn (void);
  */
 const FN *__db_get_flags_fn(void)
 {
@@ -142,7 +132,6 @@ const FN *__db_get_flags_fn(void)
 }
 
 /*
- * __db_prdb --
  *	Print out the DB structure information.
  */
 static void __db_prdb(DB *dbp, uint32_t flags)
@@ -216,7 +205,6 @@ static void __db_prdb(DB *dbp, uint32_t flags)
 }
 
 /*
- * __db_prtree --
  *	Print out the entire tree.
  */
 static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db_pgno_t last)
@@ -249,10 +237,7 @@ static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db
 }
 
 /*
- * __db_prnpage
  *	-- Print out a specific page.
- *
- * PUBLIC: int __db_prnpage (DB *, DB_TXN *, db_pgno_t);
  */
 int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
 {
@@ -274,10 +259,7 @@ int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
 }
 
 /*
- * __db_prpage
  *	-- Print out a page.
- *
- * PUBLIC: int __db_prpage (DB *, PAGE *, uint32_t);
  */
 int __db_prpage(DB *dbp, PAGE *h, uint32_t flags)
 {
@@ -295,10 +277,7 @@ int __db_prpage(DB *dbp, PAGE *h, uint32_t flags)
 }
 
 /*
- * __db_lockmode_to_string --
  *	Return the name of the lock mode.
- *
- * PUBLIC: const char * __db_lockmode_to_string (db_lockmode_t);
  */
 const char *__db_lockmode_to_string(db_lockmode_t mode)
 {
@@ -332,11 +311,7 @@ const char *__db_lockmode_to_string(db_lockmode_t mode)
 #else /* !HAVE_STATISTICS */
 
 /*
- * __db_dumptree --
  *	Dump the tree to a file.
- *
- * PUBLIC: int __db_dumptree __P((DB *, DB_TXN *,
- * PUBLIC:     char *, char *, db_pgno_t, db_pgno_t));
  */
 int __db_dumptree(dbp, txn, op, name, first, last)
 DB *dbp;
@@ -348,10 +323,7 @@ db_pgno_t first, last;
 }
 
 /*
- * __db_get_flags_fn --
  *	Return the __db_flags_fn array.
- *
- * PUBLIC: const FN * __db_get_flags_fn (void);
  */
 const FN *__db_get_flags_fn()
 {
@@ -364,7 +336,6 @@ const FN *__db_get_flags_fn()
 #endif
 
 /*
- * __db_meta --
  *	Print out common metadata information.
  */
 static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t flags)
@@ -434,7 +405,6 @@ static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t 
 }
 
 /*
- * __db_bmeta --
  *	Print out the btree meta-data page.
  */
 static int __db_bmeta(ENV *env, DB *dbp, BTMETA *h, uint32_t flags)
@@ -460,7 +430,6 @@ static int __db_bmeta(ENV *env, DB *dbp, BTMETA *h, uint32_t flags)
 }
 
 /*
- * __db_hmeta --
  *	Print out the hash meta-data page.
  */
 static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
@@ -495,7 +464,6 @@ static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
 }
 
 /*
- * __db_qmeta --
  *	Print out the queue meta-data page.
  */
 static int __db_qmeta(ENV *env, DB *dbp, QMETA *h, uint32_t flags)
@@ -513,7 +481,6 @@ static int __db_qmeta(ENV *env, DB *dbp, QMETA *h, uint32_t flags)
 }
 
 /*
- * __db_heapmeta --
  *	Print out the heap meta-data page.
  */
 static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
@@ -530,7 +497,6 @@ static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
 }
 
 /*
- * __db_heapint --
  *	Print out the heap internal-data page.
  */
 static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused)))
@@ -576,11 +542,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
 #define PR_ENTRY(dbp, h, i, data)                                                                  \
     (data == NULL ? P_ENTRY(dbp, h, i) : (uint8_t *)data + P_INP(dbp, h)[i] - HOFFSET(h))
 /*
- * __db_prpage_int
  *	-- Print out a page.
- *
- * PUBLIC: int __db_prpage_int __P((ENV *, DB_MSGBUF *,
- * PUBLIC:      DB *, char *, PAGE *, uint32_t, uint8_t *, uint32_t));
  */
 int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint32_t pagesize,
     uint8_t *data, uint32_t flags)
@@ -865,10 +827,7 @@ type_err:
 }
 
 /*
- * __db_prbytes --
  *	Print out a data element.
- *
- * PUBLIC: void __db_prbytes (ENV *, DB_MSGBUF *, uint8_t *, uint32_t);
  */
 void __db_prbytes(ENV *env, DB_MSGBUF *mbp, uint8_t *bytes, uint32_t len)
 {
@@ -918,7 +877,6 @@ void __db_prbytes(ENV *env, DB_MSGBUF *mbp, uint8_t *bytes, uint32_t len)
 }
 
 /*
- * __db_proff --
  *	Print out an off-page element.
  */
 static void __db_proff(ENV *env, DB_MSGBUF *mbp, void *vp)
@@ -942,11 +900,7 @@ static void __db_proff(ENV *env, DB_MSGBUF *mbp, void *vp)
 }
 
 /*
- * __db_prflags --
  *	Print out flags values.
- *
- * PUBLIC: void __db_prflags __P((ENV *, DB_MSGBUF *,
- * PUBLIC:     uint32_t, const FN *, const char *, const char *));
  */
 void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const char *prefix,
     const char *suffix)
@@ -986,12 +940,9 @@ void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const 
 }
 
 /*
- * __db_name_to_val --
  *	Return the integral value associated with the string, or -1 if missing.
  *	It is intended for looking up string names of enums and single bit
  *	in order to get a numeric value.
- *
- * PUBLIC: int __db_name_to_val (FN const *, char *);
  */
 int __db_name_to_val(FN const *strtable, char *s)
 {
@@ -1005,9 +956,7 @@ int __db_name_to_val(FN const *strtable, char *s)
 }
 
 /*
- * __db_pagetype_to_string --
  *	Return the name of the specified page type.
- * PUBLIC: const char *__db_pagetype_to_string (uint32_t);
  */
 const char *__db_pagetype_to_string(uint32_t type)
 {
@@ -1071,11 +1020,7 @@ const char *__db_pagetype_to_string(uint32_t type)
 }
 
 /*
- * __db_dump_pp --
  *	DB->dump pre/post processing.
- *
- * PUBLIC: int __db_dump_pp __P((DB *, const char *,
- * PUBLIC:     int (*)(void *, const void *), void *, int, int));
  */
 int __db_dump_pp(DB *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
     int pflag, int keyflag)
@@ -1109,11 +1054,7 @@ err:
 }
 
 /*
- * __db_dump --
  *	DB->dump.
- *
- * PUBLIC: int __db_dump __P((DB *, const char *,
- * PUBLIC:     int (*)(void *, const void *), void *, int, int));
  */
 int __db_dump(DB *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
     int pflag, int keyflag)
@@ -1209,11 +1150,7 @@ err:
 }
 
 /*
- * __db_prdbt --
  *	Print out a DBT data element.
- *
- * PUBLIC: int __db_prdbt __P((DBT *, int, const char *, void *,
- * PUBLIC:     int (*)(void *, const void *), int, int));
  */
 int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
     int (*callback)(void *, const void *), int is_recno, int is_heap)
@@ -1303,11 +1240,7 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
 }
 
 /*
- * __db_prheader --
  *	Write out header information in the format expected by db_load.
- *
- * PUBLIC: int	__db_prheader __P((DB *, const char *, int, int, void *,
- * PUBLIC:     int (*)(void *, const void *), VRFY_DBINFO *, db_pgno_t));
  */
 int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *handle,
     int (*callback)(void *, const void *), VRFY_DBINFO *vdp, db_pgno_t meta_pgno)
@@ -1681,12 +1614,9 @@ err:
 }
 
 /*
- * __db_prfooter --
  *	Print the footer that marks the end of a DB dump.  This is trivial,
  *	but for consistency's sake we don't want to put its literal contents
  *	in multiple places.
- *
- * PUBLIC: int __db_prfooter (void *, int (*)(void *, const void *));
  */
 int __db_prfooter(void *handle, int (*callback)(void *, const void *))
 {
@@ -1694,10 +1624,7 @@ int __db_prfooter(void *handle, int (*callback)(void *, const void *))
 }
 
 /*
- * __db_pr_callback --
  *	Callback function for using pr_* functions from C.
- *
- * PUBLIC: int  __db_pr_callback (void *, const void *);
  */
 int __db_pr_callback(void *handle, const void *str_arg)
 {
@@ -1714,10 +1641,7 @@ int __db_pr_callback(void *handle, const void *str_arg)
 }
 
 /*
- * __db_dbtype_to_string --
  *	Return the name of the database type.
- *
- * PUBLIC: const char * __db_dbtype_to_string (DBTYPE);
  */
 const char *__db_dbtype_to_string(DBTYPE type)
 {

@@ -110,7 +110,6 @@ static void *t_realloc(void *p, size_t n)
 enum end { ABORT_PARENT, ABORT_CHILD, COMMIT_BOTH, TOP_ABORT, NOREMOVE };
 
 /*
- * run --
  *	Create database "sub" (in memory, or file f.db), then remove it inside
  *	a txn family that ends as 'how' says.  Returns the number of blocks
  *	still live after the environment is closed that were allocated after

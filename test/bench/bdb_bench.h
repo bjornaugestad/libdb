@@ -92,7 +92,7 @@ static void bb_config_defaults(bb_config *c)
 }
 
 /*
- * bb_getopt -- parse the shared options.  A benchmark may pre-scan argv for
+ * parse the shared options.  A benchmark may pre-scan argv for
  * its own flags; unknown flags are reported by the caller's usage().  Returns
  * 0 on success, -1 on a parse error (after printing a message).
  *

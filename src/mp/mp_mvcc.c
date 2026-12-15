@@ -16,10 +16,7 @@
 static int __pgno_cmp(const void *, const void *);
 
 /*
- * __memp_bh_settxn --
  *	Set the transaction that owns the given buffer.
- *
- * PUBLIC: int __memp_bh_settxn (DB_MPOOL *, MPOOLFILE *mfp, BH *, void *);
  */
 int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
 {
@@ -46,11 +43,8 @@ int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
 }
 
 /*
- * __memp_skip_curadj --
  *	Indicate whether a cursor adjustment can be skipped for a snapshot
  *	cursor.
- *
- * PUBLIC: int __memp_skip_curadj (DBC *, db_pgno_t);
  */
 int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
 {
@@ -105,14 +99,10 @@ int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
 #define DB_FREEZER_MAGIC 0x06102002
 
 /*
- * __memp_bh_freeze --
  *	Save a buffer to temporary storage in case it is needed later by
  *	a snapshot transaction.  This function should be called with the buffer
  *	locked and will exit with it locked.  A BH_FROZEN buffer header is
  *	allocated to represent the frozen data in mpool.
- *
- * PUBLIC: int __memp_bh_freeze __P((DB_MPOOL *, REGINFO *, DB_MPOOL_HASH *,
- * PUBLIC:     BH *, int *));
  */
 int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp, int *need_frozenp)
 {
@@ -329,13 +319,9 @@ static int __pgno_cmp(const void *a, const void *b)
 }
 
 /*
- * __memp_bh_thaw --
  *	Free a buffer header in temporary storage.  Optionally restore the
  *	buffer (if alloc_bhp != NULL).  This function should be
  *	called with the hash bucket locked and will return with it unlocked.
- *
- * PUBLIC: int __memp_bh_thaw __P((DB_MPOOL *, REGINFO *,
- * PUBLIC:	DB_MPOOL_HASH *, BH *, BH *));
  */
 int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen_bhp, BH *alloc_bhp)
 {

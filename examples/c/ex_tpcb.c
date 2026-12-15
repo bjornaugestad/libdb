@@ -230,7 +230,6 @@ usage(progname)
 }
 
 /*
- * db_init --
  *	Initialize the environment.
  */
 DB_ENV *

@@ -12,9 +12,6 @@
 #include "dbinc/qam.h"
 #include "dbinc/fop.h"
 
-/*
- * PUBLIC: int __crdel_init_verify (ENV *, DB_DISTAB *);
- */
 int __crdel_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -33,9 +30,6 @@ int __crdel_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-/*
- * PUBLIC: int __db_init_verify (ENV *, DB_DISTAB *);
- */
 int __db_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -74,9 +68,6 @@ int __db_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-/*
- * PUBLIC: int __dbreg_init_verify (ENV *, DB_DISTAB *);
- */
 int __dbreg_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -87,9 +78,6 @@ int __dbreg_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-/*
- * PUBLIC: int __bam_init_verify (ENV *, DB_DISTAB *);
- */
 int __bam_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -117,9 +105,6 @@ int __bam_init_verify(ENV *env, DB_DISTAB *dtabp)
     return 0;
 }
 
-/*
- * PUBLIC: int __fop_init_verify (ENV *, DB_DISTAB *);
- */
 int __fop_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -141,9 +126,6 @@ int __fop_init_verify(ENV *env, DB_DISTAB *dtabp)
 }
 
 #ifdef HAVE_HASH
-/*
- * PUBLIC: int __ham_init_verify (ENV *, DB_DISTAB *);
- */
 int __ham_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -177,9 +159,6 @@ int __ham_init_verify(ENV *env, DB_DISTAB *dtabp)
 
 #endif /* HAVE_HASH */
 #ifdef HAVE_HEAP
-/*
- * PUBLIC: int __heap_init_verify (ENV *, DB_DISTAB *);
- */
 int __heap_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -198,9 +177,6 @@ int __heap_init_verify(ENV *env, DB_DISTAB *dtabp)
 }
 #endif /* HAVE_HEAP */
 #ifdef HAVE_QUEUE
-/*
- * PUBLIC: int __qam_init_verify (ENV *, DB_DISTAB *);
- */
 int __qam_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;
@@ -219,9 +195,6 @@ int __qam_init_verify(ENV *env, DB_DISTAB *dtabp)
 }
 
 #endif /* HAVE_QUEUE */
-/*
- * PUBLIC: int __txn_init_verify (ENV *, DB_DISTAB *);
- */
 int __txn_init_verify(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;

@@ -28,11 +28,8 @@ static int __qam_getno(DB *, const DBT *, db_recno_t *);
     ((dbc)->txn == NULL || F_ISSET(dbc, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED))
 
 /*
- * __qam_position --
  *	Position a queued access method cursor at a record.  This returns
  *	the page locked.  *exactp will be set if the record is valid.
- * PUBLIC: int __qam_position
- * PUBLIC:      (DBC *, db_recno_t *, uint32_t, int *);
  */
 int __qam_position(
     DBC *dbc, /* open cursor */
@@ -83,15 +80,11 @@ int __qam_position(
 }
 
 /*
- * __qam_pitem --
  *	Put an item on a queue page.  Copy the data to the page and set the
  *	VALID and SET bits.  If logging and the record was previously set,
  *	log that data, otherwise just log the new data.
  *
  *   pagep must be write locked
- *
- * PUBLIC: int __qam_pitem
- * PUBLIC:    (DBC *,  QPAGE *, uint32_t, db_recno_t, DBT *);
  */
 int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *data)
 {
@@ -197,7 +190,6 @@ err:
     return ret;
 }
 /*
- * __qamc_put
  *	Cursor put for queued access method.
  *	BEFORE and AFTER cannot be specified.
  */
@@ -333,10 +325,7 @@ done:
 }
 
 /*
- * __qam_append --
  *	Perform a put(DB_APPEND) in queue.
- *
- * PUBLIC: int __qam_append (DBC *, DBT *, DBT *);
  */
 int __qam_append(DBC *dbc, DBT *key, DBT *data)
 {
@@ -466,7 +455,6 @@ err: /* Release the meta page. */
 }
 
 /*
- * __qamc_del --
  *	Qam cursor->am_del function
  */
 static int __qamc_del(DBC *dbc, uint32_t flags)
@@ -574,7 +562,6 @@ err:
 #endif
 
 /*
- * __qamc_get --
  *	Queue DBC->get function.
  */
 static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
@@ -1117,8 +1104,7 @@ err:
 }
 
 /*
- * __qam_consume -- try to reset the head of the queue.
- *
+ * try to reset the head of the queue.
  */
 static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
 {
@@ -1441,7 +1427,6 @@ done: /* Release the meta page. */
 }
 
 /*
- * __qamc_close --
  *	Close down the cursor from a single use.
  */
 static int __qamc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
@@ -1468,11 +1453,8 @@ static int __qamc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
 }
 
 /*
- * __qamc_dup --
  *	Duplicate a queue cursor, such that the new one holds appropriate
  *	locks for the position of the original.
- *
- * PUBLIC: int __qamc_dup (DBC *, DBC *);
  */
 int __qamc_dup(DBC *orig_dbc, DBC *new_dbc)
 {
@@ -1486,11 +1468,6 @@ int __qamc_dup(DBC *orig_dbc, DBC *new_dbc)
     return 0;
 }
 
-/*
- * __qamc_init
- *
- * PUBLIC: int __qamc_init (DBC *);
- */
 int __qamc_init(DBC *dbc)
 {
     DB *dbp;
@@ -1528,7 +1505,6 @@ int __qamc_init(DBC *dbc)
 }
 
 /*
- * __qamc_destroy --
  *	Close a single cursor -- internal version.
  */
 static int __qamc_destroy(DBC *dbc)
@@ -1540,7 +1516,6 @@ static int __qamc_destroy(DBC *dbc)
 }
 
 /*
- * __qam_getno --
  *	Check the user's record number.
  */
 static int __qam_getno(DB *dbp, const DBT *key, db_recno_t *rep)
@@ -1559,10 +1534,7 @@ static int __qam_getno(DB *dbp, const DBT *key, db_recno_t *rep)
 }
 
 /*
- * __qam_truncate --
  *	Truncate a queue database
- *
- * PUBLIC: int __qam_truncate (DBC *, uint32_t *);
  */
 int __qam_truncate(DBC *dbc, uint32_t *countp)
 {
@@ -1613,10 +1585,7 @@ err:
 }
 
 /*
- * __qam_delete --
  *	Queue fast delete function.
- *
- * PUBLIC: int __qam_delete (DBC *,  DBT *, uint32_t);
  */
 int __qam_delete(DBC *dbc, DBT *key, uint32_t flags)
 {

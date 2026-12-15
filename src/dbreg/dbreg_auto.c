@@ -17,9 +17,6 @@ DB_LOG_RECSPEC __dbreg_register_desc[] = {
     {LOGREC_ARG, SSZ(__dbreg_register_args, meta_pgno), "meta_pgno", "%lu"},
     {LOGREC_ARG, SSZ(__dbreg_register_args, id), "id", "%lx"},
     {LOGREC_Done, 0, "", ""}};
-/*
- * PUBLIC: int __dbreg_init_recover (ENV *, DB_DISTAB *);
- */
 int __dbreg_init_recover(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;

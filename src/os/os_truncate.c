@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_truncate --
  *	Truncate the file.
- *
- * PUBLIC: int __os_truncate (ENV *, DB_FH *, db_pgno_t, uint32_t);
  */
 int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
 {

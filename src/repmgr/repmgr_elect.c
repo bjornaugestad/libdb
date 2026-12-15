@@ -19,7 +19,6 @@ static int send_membership(ENV *);
 /*
  * Starts an election thread.
  *
- * PUBLIC: int __repmgr_init_election (ENV *, uint32_t);
  *
  * !!!
  * Caller must hold mutex.
@@ -465,8 +464,6 @@ out:
 
 /*
  * Becomes master after we've won an election, if we can.
- *
- * PUBLIC: int __repmgr_claim_victory (ENV *);
  */
 int __repmgr_claim_victory(ENV *env)
 {
@@ -485,8 +482,6 @@ int __repmgr_claim_victory(ENV *env)
  * When turning on elections in an already-running system, check to see if we're
  * in a state where we need an election (i.e., we would have started one
  * previously if elections hadn't been turned off), and if so start one.
- *
- * PUBLIC: int __repmgr_turn_on_elections (ENV *);
  */
 int __repmgr_turn_on_elections(ENV *env)
 {

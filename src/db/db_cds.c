@@ -29,7 +29,6 @@ static int __cdsgroup_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp);
 static void __cdsgroup_set_txn_lsnp(DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp);
 
 /*
- * __cdsgroup_notsup --
  *	Error when CDS groups don't support a method.
  */
 static int __cdsgroup_notsup(ENV *env, const char *meth)
@@ -118,7 +117,6 @@ static int __cdsgroup_set_commit_token( DB_TXN *txn, DB_TXN_TOKEN *tokenp __attr
 }
 
 /*
- * __cdsgroup_set_txn_lsnp --
  *	The DB_TXN method table declares this one void, so it cannot report
  *	DB_OPNOTSUP the way the others do.  A CDS group has no transactional
  *	LSNs, so hand back NULL pointers: callers in the log path test these for
@@ -133,9 +131,6 @@ static void __cdsgroup_set_txn_lsnp( DB_TXN *txn __attribute__((unused)), DB_LSN
         *lsnp = NULL;
 }
 
-/*
- * PUBLIC: int __cdsgroup_begin (ENV *, DB_TXN **);
- */
 int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
 {
     DB_TXN *txn;
@@ -189,10 +184,7 @@ err:
 }
 
 /*
- * __cds_txn_begin_pp --
  *	DB_ENV->cdsgroup_begin
- *
- * PUBLIC: int __cdsgroup_begin_pp (DB_ENV *, DB_TXN **);
  */
 int __cdsgroup_begin_pp(DB_ENV *dbenv, DB_TXN **txnpp)
 {

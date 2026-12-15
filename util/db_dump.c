@@ -309,7 +309,6 @@ done:
 }
 
 /*
- * db_init --
  *	Initialize the environment.
  */
 int db_init(dbenv, home, is_salvage, cache, is_privatep)
@@ -368,7 +367,6 @@ err:
 }
 
 /*
- * dump_sub --
  *	Dump out the records for a DB containing subdatabases.
  */
 int dump_sub(dbenv, parent_dbp, parent_name, pflag, keyflag)
@@ -444,7 +442,6 @@ int pflag, keyflag;
 }
 
 /*
- * show_subs --
  *	Display the subdatabases for a database.
  */
 int show_subs(dbp)
@@ -484,7 +481,6 @@ DB *dbp;
 }
 
 /*
- * usage --
  *	Display the usage message.
  */
 int usage()

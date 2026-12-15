@@ -16,10 +16,7 @@
 #include "dbinc/txn.h"
 
 /*
- * __db_ditem_nolog --
  *	Remove an item from a page without affecting its recoverability.
- *
- * PUBLIC:  int __db_ditem_nolog (DBC *, PAGE *, uint32_t, uint32_t);
  */
 int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
@@ -66,10 +63,7 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 }
 
 /*
- * __db_ditem --
  *	Remove an item from a page, logging it if enabled.
- *
- * PUBLIC:  int __db_ditem (DBC *, PAGE *, uint32_t, uint32_t);
  */
 int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
@@ -93,11 +87,7 @@ int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 }
 
 /*
- * __db_pitem_nolog --
  *	Put an item on a page without logging.
- *
- * PUBLIC: int __db_pitem_nolog
- * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
 int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
@@ -142,11 +132,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
 }
 
 /*
- * __db_pitem --
  *	Put an item on a page.
- *
- * PUBLIC: int __db_pitem
- * PUBLIC:     (DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
  */
 int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {

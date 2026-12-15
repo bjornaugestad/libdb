@@ -569,7 +569,6 @@ uint64_t key;
 }
 
 /*
- * __db_sim_wb_note_name --
  *	Record the on-disk path for a tracked file so a crash can truncate
  *	it to the durable frontier.  Called from the write hook (which has
  *	the DB_FH name).  A no-op unless the write-back model is armed.
@@ -650,7 +649,6 @@ uint64_t key;
 }
 
 /*
- * __db_sim_wb_crash --
  *	Model a power loss: every tracked file's bytes past its last fsync
  *	(durable frontier) never reached the platter, so truncate the real
  *	file back to durable_end.  This is what makes an ACK-before-fsync

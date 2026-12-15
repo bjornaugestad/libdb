@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __db_util_cache --
  *	Compute if we have enough cache.
- *
- * PUBLIC: int __db_util_cache (DB *, uint32_t *, int *);
  */
 int __db_util_cache(DB *dbp, uint32_t *cachep, int *resizep)
 {

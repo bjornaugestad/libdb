@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_isroot --
  *	Return if user has special permissions.
- *
- * PUBLIC: int __os_isroot (void);
  */
 int __os_isroot(void)
 {

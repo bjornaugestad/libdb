@@ -19,11 +19,7 @@
 static void __heap_init_meta(DB *, HEAPMETA *, db_pgno_t, DB_LSN *);
 
 /*
- * __heap_open --
  *	Open a heap.
- *
- * PUBLIC: int __heap_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
 int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
@@ -56,11 +52,6 @@ int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __att
     return ret;
 }
 
-/*
- * __heap_metachk --
- *
- * PUBLIC: int __heap_metachk (DB *, const char *, HEAPMETA *);
- */
 int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
 {
     ENV *env;
@@ -110,11 +101,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
 }
 
 /*
- * __heap_read_meta --
  *	Read the meta page and set up the internal structure.
- *
- * PUBLIC: int __heap_read_meta __P((DB *,
- * PUBLIC:	DB_THREAD_INFO *, DB_TXN *, db_pgno_t, uint32_t));
  */
 int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pgno, uint32_t flags __attribute__((unused)))
 {
@@ -190,11 +177,7 @@ err: /* Put the metadata page back. */
 }
 
 /*
- * __heap_new_file --
  * Create the necessary pages to begin a new database file.
- *
- * PUBLIC: int __heap_new_file __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
 int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
@@ -298,10 +281,7 @@ err:
 }
 
 /*
- * __heap_create_region --
  * Create a region page
- *
- * PUBLIC: int __heap_create_region (DBC *, db_pgno_t);
  */
 int __heap_create_region(DBC *dbc, db_pgno_t pgno)
 {

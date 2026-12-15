@@ -43,10 +43,7 @@
  */
 
 /*
- * __os_umalloc --
  *	Allocate memory to be used by the application.
- *
- * PUBLIC: int __os_umalloc (ENV *, size_t, void *);
  */
 int __os_umalloc(ENV *env, size_t size, void *storep)
 {
@@ -54,12 +51,9 @@ int __os_umalloc(ENV *env, size_t size, void *storep)
 }
 
 /*
- * __os_urealloc --
  *	Allocate memory to be used by the application.
  *
  *	A realloc(3) counterpart to __os_umalloc's malloc(3).
- *
- * PUBLIC: int __os_urealloc (ENV *, size_t, void *);
  */
 int __os_urealloc(ENV *env, size_t size, void *storep)
 {
@@ -88,12 +82,9 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
 }
 
 /*
- * __os_ufree --
  *	Free memory used by the application.
  *
  *	A free(3) counterpart to __os_umalloc's malloc(3).
- *
- * PUBLIC: void __os_ufree (ENV *, void *);
  */
 void __os_ufree(ENV *env, void *ptr)
 {
@@ -102,10 +93,7 @@ void __os_ufree(ENV *env, void *ptr)
 }
 
 /*
- * __os_strdup --
  *	The strdup(3) function for DB.
- *
- * PUBLIC: int __os_strdup (ENV *, const char *, void *);
  */
 int __os_strdup(ENV *env, const char *str, void *storep)
 {
@@ -126,10 +114,7 @@ int __os_strdup(ENV *env, const char *str, void *storep)
 }
 
 /*
- * __os_calloc --
  *	The calloc(3) function for DB.
- *
- * PUBLIC: int __os_calloc (ENV *, size_t, size_t, void *);
  */
 int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
 {
@@ -145,10 +130,7 @@ int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
 }
 
 /*
- * __os_malloc --
  *	The malloc(3) function for DB.
- *
- * PUBLIC: int __os_malloc (ENV *, size_t, void *);
  */
 int __os_malloc(ENV *env, size_t size, void *storep)
 {
@@ -186,10 +168,7 @@ int __os_malloc(ENV *env, size_t size, void *storep)
 }
 
 /*
- * __os_realloc --
  *	The realloc(3) function for DB.
- *
- * PUBLIC: int __os_realloc (ENV *, size_t, void *);
  */
 int __os_realloc(ENV *env, size_t size, void *storep)
 {
@@ -235,10 +214,7 @@ int __os_realloc(ENV *env, size_t size, void *storep)
 }
 
 /*
- * __os_free --
  *	The free(3) function for DB.
- *
- * PUBLIC: void __os_free (ENV *, void *);
  */
 void __os_free(ENV *env, void *ptr)
 {
@@ -248,7 +224,6 @@ void __os_free(ENV *env, void *ptr)
 }
 
 /*
- * __ua_memcpy --
  *	Copy memory to memory without relying on any kind of alignment.
  *
  *	There are places in DB that we have unaligned data, for example,
@@ -273,8 +248,6 @@ void __os_free(ENV *env, void *ptr)
  *	Casting the memcpy arguments to (uint8_t *) appears to work most
  *	of the time, but we've seen examples where it wasn't sufficient
  *	and there's nothing in ANSI C that requires that work.
- *
- * PUBLIC: void *__ua_memcpy (void *, const void *, size_t);
  */
 void *__ua_memcpy(void *dst, const void *src, size_t len)
 {

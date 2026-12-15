@@ -5,10 +5,6 @@
 #include "db_int.h"
 #include "dbinc/log.h"
 #include "ex_apprec.h"
-/*
- * PUBLIC: int ex_apprec_mkdir_print __P((DB_ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops));
- */
 int
 ex_apprec_mkdir_print(dbenv, dbtp, lsnp, notused2)
     DB_ENV *dbenv;
@@ -21,9 +17,6 @@ ex_apprec_mkdir_print(dbenv, dbtp, lsnp, notused2)
     return (__log_print_record(dbenv->env, dbtp, lsnp, "ex_apprec_mkdir", ex_apprec_mkdir_desc, NULL));
 }
 
-/*
- * PUBLIC: int ex_apprec_init_print (DB_ENV *, DB_DISTAB *);
- */
 int
 ex_apprec_init_print(dbenv, dtabp)
     DB_ENV *dbenv;

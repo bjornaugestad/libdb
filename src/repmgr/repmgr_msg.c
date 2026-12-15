@@ -41,9 +41,6 @@ static int serve_repmgr_request(ENV *, REPMGR_MESSAGE *);
  */
 #define NEXT_STATUS(s) (uint32_t)((s) == SITE_ADDING ? SITE_PRESENT : 0)
 
-/*
- * PUBLIC: void *__repmgr_msg_thread (void *);
- */
 void *__repmgr_msg_thread(void *argsp)
 {
     REPMGR_RUNNABLE *th;
@@ -243,9 +240,6 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_send_err_resp (ENV *, CHANNEL *, int);
- */
 int __repmgr_send_err_resp(ENV *env, CHANNEL *channel, int err)
 {
     DB_REP *db_rep;
@@ -381,8 +375,6 @@ err:
 /*
  * Handle replication-related events.  Returns only 0 or DB_EVENT_NOT_HANDLED;
  * no other error returns are tolerated.
- *
- * PUBLIC: int __repmgr_handle_event (ENV *, uint32_t, void *);
  */
 int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
 {
@@ -909,9 +901,6 @@ out:
  * updated is implied by "eid"; "pstatus" is the provisional status (ADDING or
  * DELETING) to be used in the first phase of the update.  The ultimate goal
  * status is inferred (ADDING -> PRESENT, or DELETING -> 0).
- *
- * PUBLIC: int __repmgr_update_membership __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, int, uint32_t));
  */
 int __repmgr_update_membership(
     ENV *env,
@@ -1141,10 +1130,6 @@ static int incr_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_set_gm_version __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN *, uint32_t));
- */
 int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t version)
 {
     DB_REP *db_rep;
@@ -1223,9 +1208,6 @@ err:
  * or may not include providing a transaction in which to do the updates
  * (depending on whether the caller wants the creation of the database to be in
  * the same transaction as the updates).
- *
- * PUBLIC: int __repmgr_setup_gmdb_op __P((ENV *,
- * PUBLIC:     DB_THREAD_INFO *, DB_TXN **, uint32_t));
  */
 int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t flags)
 {
@@ -1309,9 +1291,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_cleanup_gmdb_op (ENV *, int);
- */
 int __repmgr_cleanup_gmdb_op(ENV *env, int do_close)
 {
     DB_REP *db_rep;
@@ -1348,8 +1327,6 @@ int __repmgr_cleanup_gmdb_op(ENV *env, int do_close)
  * Of course we can't simply take the mutex for the duration, because
  * the mutex needs to be available in order to send out the log
  * records.
- *
- * PUBLIC: int __repmgr_hold_master_role (ENV *, REPMGR_CONNECTION *);
  */
 int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
 {
@@ -1382,8 +1359,6 @@ int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
 /*
  * Releases the "master role" lock once we're finished performing a membership
  * DB operation.
- *
- * PUBLIC: int __repmgr_rlse_master_role (ENV *);
  */
 int __repmgr_rlse_master_role(ENV *env)
 {
@@ -1470,8 +1445,6 @@ static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, DBT *dbt)
 }
 
 /*
- * PUBLIC: void __repmgr_set_sites (ENV *);
- *
  * Caller must hold mutex.
  */
 void __repmgr_set_sites(ENV *env)

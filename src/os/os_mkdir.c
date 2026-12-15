@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_mkdir --
  *	Create a directory.
- *
- * PUBLIC: int __os_mkdir (ENV *, const char *, int);
  */
 int __os_mkdir(ENV *env, const char *name, int mode)
 {

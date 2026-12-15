@@ -60,8 +60,6 @@ static int	 tcl_set_partition_keys
 int Db_tcl_Init (Tcl_Interp *);
 
 /*
- * Db_tcl_Init --
- *
  * This is a package initialization procedure, which is called by Tcl when
  * this package is to be added to an interpreter.  The name is based on the
  * name of the shared library, currently libdb_tcl-X.Y.so, which Tcl uses
@@ -1741,7 +1739,6 @@ error:	if (result == TCL_ERROR) {
 }
 
 /*
- * bdb_DbOpen --
  *	Implements the "db_create/db_open" command.
  *	There are many, many options to the open command.
  *	Here is the general flow:
@@ -2924,7 +2921,6 @@ error:
 
 #ifdef HAVE_64BIT_TYPES
 /*
- * bdb_SeqOpen --
  *	Implements the "Seq_create/Seq_open" command.
  */
 static int
@@ -3163,7 +3159,6 @@ error:		if (*seqp != NULL)
 #endif
 
 /*
- * bdb_DbRemove --
  *	Implements the DB_ENV->remove and DB->remove command.
  */
 static int
@@ -3526,7 +3521,6 @@ error:
 }
 
 /*
- * bdb_DbRename --
  *	Implements the DB_ENV->dbrename and DB->rename commands.
  */
 static int
@@ -3910,7 +3904,6 @@ error:
 
 #ifdef CONFIG_TEST
 /*
- * bdb_DbVerify --
  *	Implements the DB->verify command.
  */
 static int
@@ -4284,7 +4277,6 @@ error:
 #endif
 
 /*
- * bdb_Version --
  *	Implements the version command.
  */
 static int
@@ -4430,7 +4422,6 @@ bdb_GetConfig(interp, objc, objv)
 }
 
 /*
- * bdb_Handles --
  *	Implements the handles command.
  */
 static int
@@ -4524,7 +4515,6 @@ bdb_MsgType(interp, objc, objv)
 }
 
 /*
- * bdb_DbUpgrade --
  *	Implements the DB->upgrade command.
  */
 static int
@@ -4662,7 +4652,6 @@ tcl_dup_compare(dbp, dbta, dbtb)
 }
 
 /*
- * tcl_compare_callback --
  *	Tcl callback for set_bt_compare and set_dup_compare. What this
  * function does is stuff the data fields of the two DBTs into Tcl ByteArray
  * objects, then call the procedure stored in ip->i_compare on the two
@@ -4729,7 +4718,6 @@ err:		__db_errx(dbp->env, "Tcl %s callback failed", errname);
 }
 
 /*
- * tcl_h_hash --
  *	Tcl callback for the hashing function.  See tcl_compare_callback--
  * this works much the same way, only we're given a buffer and a length
  * instead of two DBTs.
@@ -4821,9 +4809,6 @@ err:	env = dbenv->env;
     return 0;
 }
 
-/*
- * tcl_part_callback --
- */
 static uint32_t
 tcl_part_callback(dbp, data)
     DB *dbp;
@@ -4858,11 +4843,7 @@ err:	__db_errx(dbp->env, "Tcl part_callback callback failed");
 }
 
 /*
- * tcl_rep_send --
  *	Replication send callback.
- *
- * PUBLIC: int tcl_rep_send __P((DB_ENV *,
- * PUBLIC:      const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
  */
 int
 tcl_rep_send(dbenv, control, rec, lsnp, eid, flags)

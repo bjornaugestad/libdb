@@ -41,7 +41,6 @@ int b_util_have_queue()
 }
 
 /*
- * b_util_dir_setup --
  *	Create the test directory.
  */
 int b_util_dir_setup()
@@ -66,7 +65,6 @@ int b_util_dir_setup()
 #endif
 
 /*
- * b_util_dir_teardown
  *	Clean up the test directory.
  */
 int b_util_dir_teardown()
@@ -81,7 +79,6 @@ int b_util_dir_teardown()
 }
 
 /*
- * testdir_remove --
  *	Remove a directory and all its contents, the "dir" must contain no
  *	subdirectories, because testdir_remove will not recursively delete
  *	all subdirectories.

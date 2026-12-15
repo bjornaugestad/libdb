@@ -24,11 +24,7 @@
 #include "ex_apprec.h"
 
 /*
- * ex_apprec_mkdir_recover --
  *	Recovery function for mkdir.
- *
- * PUBLIC: int ex_apprec_mkdir_recover
- * PUBLIC:   (DB_ENV *, DBT *, DB_LSN *, db_recops);
  */
 int
 ex_apprec_mkdir_recover(dbenv, dbtp, lsnp, op)

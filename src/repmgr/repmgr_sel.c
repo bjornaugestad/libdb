@@ -41,9 +41,6 @@ static int send_version_response(ENV *, REPMGR_CONNECTION *);
         }                                                                                          \
     } while (0)
 
-/*
- * PUBLIC: void *__repmgr_select_thread (void *);
- */
 void *__repmgr_select_thread(void *argsp)
 {
     REPMGR_RUNNABLE *args;
@@ -60,9 +57,6 @@ void *__repmgr_select_thread(void *argsp)
     return NULL;
 }
 
-/*
- * PUBLIC: int __repmgr_bow_out (ENV *);
- */
 int __repmgr_bow_out(ENV *env)
 {
     DB_REP *db_rep;
@@ -76,9 +70,6 @@ int __repmgr_bow_out(ENV *env)
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_accept (ENV *);
- */
 int __repmgr_accept(ENV *env)
 {
     DB_REP *db_rep;
@@ -155,8 +146,6 @@ int __repmgr_accept(ENV *env)
  * there is nothing to wait for.
  *
  * Note that the resulting timeout could be zero; but it can't be negative.
- *
- * PUBLIC: int __repmgr_compute_timeout (ENV *, struct timespec *);
  */
 int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
 {
@@ -284,9 +273,6 @@ static int __repmgr_send_heartbeat(ENV *env)
                                     &unused3));
 }
 
-/*
- * PUBLIC: REPMGR_SITE *__repmgr_connected_master (ENV *);
- */
 REPMGR_SITE *__repmgr_connected_master(ENV *env)
 {
     DB_REP *db_rep;
@@ -323,8 +309,6 @@ static int __repmgr_call_election(ENV *env)
 }
 
 /*
- * PUBLIC: int __repmgr_check_timeouts (ENV *);
- *
  * !!!
  * Assumes caller holds the mutex.
  */
@@ -385,8 +369,6 @@ static int __repmgr_retry_connections(ENV *env)
 }
 
 /*
- * PUBLIC: int __repmgr_first_try_connections (ENV *);
- *
  * !!!
  * Assumes caller holds the mutex.
  */
@@ -554,10 +536,6 @@ out:
     return ret;
 }
 
-/*
- * PUBLIC: int __repmgr_send_v1_handshake __P((ENV *,
- * PUBLIC:     REPMGR_CONNECTION *, void *, size_t));
- */
 int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, size_t len)
 {
     DB_REP *db_rep;
@@ -596,8 +574,6 @@ int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, siz
 }
 
 /*
- * PUBLIC: int __repmgr_read_from_site (ENV *, REPMGR_CONNECTION *);
- *
  * !!!
  * Caller is assumed to hold repmgr->mutex, 'cuz we call queue_put() from here.
  */
@@ -657,8 +633,6 @@ int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
  *
  * Makes no assumption about synchronization: it's up to the caller to hold
  * mutex if necessary.
- *
- * PUBLIC: int __repmgr_read_conn (REPMGR_CONNECTION *);
  */
 int __repmgr_read_conn(REPMGR_CONNECTION *conn)
 {
@@ -919,10 +893,6 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
     return 0;
 }
 
-/*
- * PUBLIC: int __repmgr_prepare_simple_input __P((ENV *,
- * PUBLIC:     REPMGR_CONNECTION *, __repmgr_msg_hdr_args *));
- */
 int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_msg_hdr_args *msg_hdr)
 {
     DBT *dbt;
@@ -1308,9 +1278,6 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
  * Sends a version-aware handshake to the remote site, only after we've verified
  * that it is indeed version-aware.  We can send either v2 or v3 handshake,
  * depending on the connection's version.
- *
- * PUBLIC: int __repmgr_send_handshake __P((ENV *,
- * PUBLIC:     REPMGR_CONNECTION *, void *, size_t, uint32_t));
  */
 int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t optlen,
     uint32_t flags)
@@ -1454,9 +1421,6 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
  * information in it.  This is the magic that lets us allows version-aware sites
  * to exchange information, and yet avoids tripping up v1 sites, which don't
  * know how to look for it.
- *
- * PUBLIC: int __repmgr_find_version_info __P((ENV *,
- * PUBLIC:     REPMGR_CONNECTION *, DBT *));
  */
 int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, DBT *vi)
 {
@@ -1839,9 +1803,6 @@ static void check_min_log_file(ENV *env)
         rep->min_log_file = min_log;
 }
 
-/*
- * PUBLIC: int __repmgr_write_some (ENV *, REPMGR_CONNECTION *);
- */
 int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
 {
     QUEUED_OUTPUT *output;

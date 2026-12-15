@@ -297,16 +297,13 @@ int __db_dispatch(
 }
 
 /*
- * __db_add_recovery -- Add recovery functions to the dispatch table.
+ * Add recovery functions to the dispatch table.
  *
  * We have two versions of this, an external one and an internal one,
  * because application-specific functions take different arguments
  * for dispatch (ENV versus DB_ENV).
  *
  * This is the external version.
- *
- * PUBLIC: int __db_add_recovery __P((DB_ENV *, DB_DISTAB *,
- * PUBLIC:   int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t));
  */
 int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
     int (*func)(DB_ENV *, DBT *, DB_LSN *, db_recops), uint32_t ndx)
@@ -341,13 +338,7 @@ int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
 }
 
 /*
- * __db_add_recovery_int --
- *
  * Internal version of dispatch addition function.
- *
- *
- * PUBLIC: int __db_add_recovery_int __P((ENV *, DB_DISTAB *,
- * PUBLIC:   int (*)(ENV *, DBT *, DB_LSN *, db_recops, void *), uint32_t));
  */
 int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
     int (*func)(ENV *, DBT *, DB_LSN *, db_recops, void *), uint32_t ndx)
@@ -378,11 +369,7 @@ int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
 }
 
 /*
- * __db_txnlist_init --
  *	Initialize transaction linked list.
- *
- * PUBLIC: int __db_txnlist_init __P((ENV *, DB_THREAD_INFO *,
- * PUBLIC:     uint32_t, uint32_t, DB_LSN *, DB_TXNHEAD **));
  */
 int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t hi_txn,
     DB_LSN *trunc_lsn, DB_TXNHEAD **retp)
@@ -461,11 +448,7 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
     } while (0)
 
 /*
- * __db_txnlist_add --
  *	Add an element to our transaction linked list.
- *
- * PUBLIC: int __db_txnlist_add __P((ENV *,
- * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t, DB_LSN *));
  */
 int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, DB_LSN *lsn)
 {
@@ -493,10 +476,7 @@ int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, 
 }
 
 /*
- * __db_txnlist_remove --
  *	Remove an element from our transaction linked list.
- *
- * PUBLIC: int __db_txnlist_remove (ENV *, DB_TXNHEAD *, uint32_t);
  */
 int __db_txnlist_remove(ENV *env, DB_TXNHEAD *hp, uint32_t txnid)
 {
@@ -507,13 +487,11 @@ int __db_txnlist_remove(ENV *env, DB_TXNHEAD *hp, uint32_t txnid)
 }
 
 /*
- * __db_txnlist_ckp --
  *	Used to record the maximum checkpoint that will be retained
  * after recovery.  Typically this is simply the max checkpoint, but
  * if we are doing client replication recovery or timestamp-based
  * recovery, we are going to virtually truncate the log and we need
  * to retain the last checkpoint before the truncation point.
- *
  */
 void __db_txnlist_ckp(DB_TXNHEAD *hp, DB_LSN *ckp_lsn)
 {
@@ -523,10 +501,7 @@ void __db_txnlist_ckp(DB_TXNHEAD *hp, DB_LSN *ckp_lsn)
 }
 
 /*
- * __db_txnlist_end --
  *	Discard transaction linked list.
- *
- * PUBLIC: void __db_txnlist_end (ENV *, DB_TXNHEAD *);
  */
 void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
 {
@@ -561,15 +536,11 @@ void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
 }
 
 /*
- * __db_txnlist_find --
  *	Checks to see if a txnid with the current generation is in the
  *	txnid list.  This returns DB_NOTFOUND if the item isn't in the
  *	list otherwise it returns (like __db_txnlist_find_internal)
  *	the status of the transaction.  A txnid of 0 means the record
  *	was generated while not in a transaction.
- *
- * PUBLIC: int __db_txnlist_find __P((ENV *,
- * PUBLIC:     DB_TXNHEAD *, uint32_t, uint32_t *));
  */
 int __db_txnlist_find(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *statusp)
 {
@@ -582,12 +553,8 @@ int __db_txnlist_find(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *status
 }
 
 /*
- * __db_txnlist_update --
  *	Change the status of an existing transaction entry.
  *	Returns DB_NOTFOUND if no such entry exists.
- *
- * PUBLIC: int __db_txnlist_update __P((ENV *, DB_TXNHEAD *,
- * PUBLIC:     uint32_t, uint32_t, DB_LSN *, uint32_t *, int));
  */
 int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, DB_LSN *lsn,
     uint32_t *ret_status, int add_ok)
@@ -619,7 +586,6 @@ int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t statu
 }
 
 /*
- * __db_txnlist_find_internal --
  *	Find an entry on the transaction list.  If the entry is not there or
  *	the list pointer is not initialized we return DB_NOTFOUND.  If the
  *	item is found, we return the status.  Currently we always call this
@@ -684,11 +650,7 @@ static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type 
 }
 
 /*
- * __db_txnlist_gen --
  *	Change the current generation number.
- *
- * PUBLIC: int __db_txnlist_gen __P((ENV *,
- * PUBLIC:       DB_TXNHEAD *, int, uint32_t, uint32_t));
  */
 int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t max)
 {
@@ -726,10 +688,7 @@ int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t 
 }
 
 /*
- * __db_txnlist_lsnadd --
  *	Save the prev_lsn from a txn_child record.
- *
- * PUBLIC: int __db_txnlist_lsnadd (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
 int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 {
@@ -763,10 +722,6 @@ int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 }
 
 /*
- * __db_txnlist_lsnget --
- *
- * PUBLIC: int __db_txnlist_lsnget __P((ENV *,
- * PUBLIC:     DB_TXNHEAD *, DB_LSN *, uint32_t));
  *	Get the lsn saved from a txn_child record.
  */
 int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, DB_LSN *lsnp, uint32_t flags __attribute__((unused)))
@@ -788,10 +743,7 @@ int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, DB_LSN
 }
 
 /*
- * __db_txnlist_lsninit --
  *	Initialize a transaction list with an lsn array entry.
- *
- * PUBLIC: int __db_txnlist_lsninit (ENV *, DB_TXNHEAD *, DB_LSN *);
  */
 int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 {
@@ -820,10 +772,7 @@ err:
 
 #ifdef DEBUG
 /*
- * __db_txnlist_print --
  *	Print out the transaction list.
- *
- * PUBLIC: void __db_txnlist_print (DB_TXNHEAD *);
  */
 void __db_txnlist_print(DB_TXNHEAD *hp)
 {

@@ -14,7 +14,6 @@ static int b_txn_write_send __P((DB_ENV *, const DBT *, const DBT *, const DB_LS
                                  uint32_t));
 
 /*
- * b_txn_write_send --
  *	A stubbed-out replication message function.
  */
 static int b_txn_write_send(dbenv, control, rec, lsn, eid, flags)

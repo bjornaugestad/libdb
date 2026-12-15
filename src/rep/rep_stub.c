@@ -20,7 +20,6 @@
 static int __db_norep(ENV *);
 
 /*
- * __db_norep --
  *	Error when a Berkeley DB build doesn't include replication support.
  */
 static int __db_norep(env)

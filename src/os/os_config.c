@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_fs_notzero --
  *	Return 1 if allocated filesystem blocks are not zeroed.
- *
- * PUBLIC: int __os_fs_notzero (void);
  */
 int __os_fs_notzero(void)
 {
@@ -23,10 +20,7 @@ int __os_fs_notzero(void)
 }
 
 /*
- * __os_support_direct_io --
  *	Return 1 if we support direct I/O.
- *
- * PUBLIC: int __os_support_direct_io (void);
  */
 int __os_support_direct_io(void)
 {
@@ -44,10 +38,7 @@ int __os_support_direct_io(void)
 }
 
 /*
- * __os_support_db_register --
  *	Return 1 if the system supports DB_REGISTER.
- *
- * PUBLIC: int __os_support_db_register (void);
  */
 int __os_support_db_register(void)
 {
@@ -55,10 +46,7 @@ int __os_support_db_register(void)
 }
 
 /*
- * __os_support_replication --
  *	Return 1 if the system supports replication.
- *
- * PUBLIC: int __os_support_replication (void);
  */
 int __os_support_replication(void)
 {

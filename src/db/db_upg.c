@@ -16,10 +16,7 @@
 #include "dbinc/qam.h"
 
 /*
- * __db_upgrade_pp --
  *	DB->upgrade pre/post processing.
- *
- * PUBLIC: int __db_upgrade_pp (DB *, const char *, uint32_t);
  */
 int __db_upgrade_pp(DB *dbp, const char *fname, uint32_t flags)
 {
@@ -92,10 +89,7 @@ static int __db_page_pass(DB *, char *, uint32_t, int(*const[])(DB *, char *, ui
 static int __db_set_lastpgno(DB *, char *, DB_FH *);
 
 /*
- * __db_upgrade --
  *	Upgrade an existing database.
- *
- * PUBLIC: int __db_upgrade (DB *, const char *, uint32_t);
  */
 int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
 {
@@ -361,7 +355,6 @@ err:
 }
 
 /*
- * __db_page_pass --
  *	Walk the pages of the database, upgrading whatever needs it.
  */
 static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
@@ -413,10 +406,7 @@ static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
 }
 
 /*
- * __db_lastpgno --
  *	Return the current last page number of the file.
- *
- * PUBLIC: int __db_lastpgno (DB *, char *, DB_FH *, db_pgno_t *);
  */
 int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
 {
@@ -446,7 +436,6 @@ int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
 }
 
 /*
- * __db_set_lastpgno --
  *	Update the meta->last_pgno field.
  *
  * Code assumes that we do not have checksums/crypto on the page.

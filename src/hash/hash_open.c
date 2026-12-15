@@ -55,12 +55,6 @@
 
 static db_pgno_t __ham_init_meta(DB *, HMETA *, db_pgno_t, DB_LSN *);
 
-/*
- * __ham_open --
- *
- * PUBLIC: int __ham_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char * name, db_pgno_t, uint32_t));
- */
 int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
     uint32_t flags)
 {
@@ -125,11 +119,6 @@ err:
     return ret;
 }
 
-/*
- * __ham_metachk --
- *
- * PUBLIC: int __ham_metachk (DB *, const char *, HMETA *);
- */
 int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
 {
     ENV *env;
@@ -222,8 +211,6 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
 }
 
 /*
- * __ham_init_meta --
- *
  * Initialize a hash meta-data page.  We assume that the meta-data page is
  * contiguous with the initial buckets that we create.  If that turns out
  * to be false, we'll fix it up later.  Return the initial number of buckets
@@ -312,7 +299,6 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
 }
 
 /*
- * __ham_new_file --
  *	Create the necessary pages to begin a new database file.  If name
  * is NULL, then this is an unnamed file, the mpf has been set in the dbp
  * and we simply create the pages using mpool.  In this case, we don't log
@@ -324,9 +310,6 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
  * there are three parts: 1) a "get page" chunk (which either uses malloc'd
  * memory or calls __memp_fget), 2) the initialization, and 3) the "put page"
  * chunk which either does a fop write or an __memp_fput.
- *
- * PUBLIC: int __ham_new_file __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
 int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
@@ -425,10 +408,7 @@ err:
 }
 
 /*
- * __ham_new_subdb --
  *	Create the necessary pages to begin a new subdatabase.
- *
- * PUBLIC: int __ham_new_subdb (DB *, DB *, DB_THREAD_INFO *, DB_TXN *);
  */
 int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {

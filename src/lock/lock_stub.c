@@ -18,7 +18,6 @@
 static int __db_nolocking(ENV *);
 
 /*
- * __db_nolocking --
  *	Error when a Berkeley DB build doesn't include the locking subsystem.
  */
 static int __db_nolocking(env)

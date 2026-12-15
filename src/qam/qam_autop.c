@@ -11,10 +11,6 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-/*
- * PUBLIC: int __qam_incfirst_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __qam_incfirst_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
@@ -22,10 +18,6 @@ int __qam_incfirst_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return (__log_print_record(env, dbtp, lsnp, "__qam_incfirst", __qam_incfirst_desc, info));
 }
 
-/*
- * PUBLIC: int __qam_mvptr_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __qam_mvptr_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
@@ -33,10 +25,6 @@ int __qam_mvptr_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return (__log_print_record(env, dbtp, lsnp, "__qam_mvptr", __qam_mvptr_desc, info));
 }
 
-/*
- * PUBLIC: int __qam_del_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __qam_del_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
@@ -44,10 +32,6 @@ int __qam_del_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return (__log_print_record(env, dbtp, lsnp, "__qam_del", __qam_del_desc, info));
 }
 
-/*
- * PUBLIC: int __qam_add_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __qam_add_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
@@ -55,10 +39,6 @@ int __qam_add_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return (__log_print_record(env, dbtp, lsnp, "__qam_add", __qam_add_desc, info));
 }
 
-/*
- * PUBLIC: int __qam_delext_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __qam_delext_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
@@ -66,9 +46,6 @@ int __qam_delext_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return (__log_print_record(env, dbtp, lsnp, "__qam_delext", __qam_delext_desc, info));
 }
 
-/*
- * PUBLIC: int __qam_init_print (ENV *, DB_DISTAB *);
- */
 int __qam_init_print(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;

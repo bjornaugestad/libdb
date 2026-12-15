@@ -17,10 +17,7 @@
 static void __os_sleep(ENV *, u_long, u_long);
 
 /*
- * __os_yield --
  *	Yield the processor, optionally pausing until running again.
- *
- * PUBLIC: void __os_yield (ENV *, u_long, u_long);
  */
 void __os_yield(
     ENV *env,
@@ -60,7 +57,6 @@ void __os_yield(
 }
 
 /*
- * __os_sleep --
  *	Pause the thread of control.
  */
 static void __os_sleep(

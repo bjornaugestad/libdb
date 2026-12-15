@@ -20,11 +20,7 @@ static int __memp_mpf_find __P((ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, const ch
                                 MPOOLFILE **));
 
 /*
- * __memp_fopen_pp --
  *	DB_MPOOLFILE->open pre/post processing.
- *
- * PUBLIC: int __memp_fopen_pp
- * PUBLIC:     (DB_MPOOLFILE *, const char *, uint32_t, int, size_t);
  */
 int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int mode,
     size_t pagesize)
@@ -80,11 +76,7 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
  */
 #define MFP_OPEN_CNT(mfp) ((mfp)->mpf_cnt - ((mfp)->neutral_cnt + (uint32_t)(mfp)->no_backing_file))
 /*
- * __memp_fopen --
  *	DB_MPOOLFILE->open.
- *
- * PUBLIC: int __memp_fopen __P((DB_MPOOLFILE *, MPOOLFILE *,
- * PUBLIC:     const char *, const char **, uint32_t, int, size_t));
  */
 int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const char **dirp,
     uint32_t flags, int mode, size_t pgsize)
@@ -624,7 +616,6 @@ err:
 }
 
 /*
- * __memp_mpf_find --
  *	Search a hash bucket for a MPOOLFILE.
  */
 static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, const char *path,
@@ -816,10 +807,7 @@ err:
 }
 
 /*
- * memp_fclose_pp --
  *	DB_MPOOLFILE->close pre/post processing.
- *
- * PUBLIC: int __memp_fclose_pp (DB_MPOOLFILE *, uint32_t);
  */
 int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
 {
@@ -842,10 +830,7 @@ int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
 }
 
 /*
- * __memp_fclose --
  *	DB_MPOOLFILE->close.
- *
- * PUBLIC: int __memp_fclose (DB_MPOOLFILE *, uint32_t);
  */
 int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
 {
@@ -989,10 +974,7 @@ done: /* Discard the DB_MPOOLFILE structure. */
 }
 
 /*
- * __memp_mf_discard --
  *	Discard an MPOOLFILE.
- *
- * PUBLIC: int __memp_mf_discard (DB_MPOOL *, MPOOLFILE *, int);
  */
 int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 {
@@ -1089,10 +1071,7 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 }
 
 /*
- * __memp_inmemlist --
  *	Return a list of the named in-memory databases.
- *
- * PUBLIC: int __memp_inmemlist (ENV *, char ***, int *);
  */
 int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
 {

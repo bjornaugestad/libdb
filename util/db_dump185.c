@@ -243,7 +243,6 @@ char *argv[];
 }
 
 /*
- * db_hash --
  *	Dump out hash header information.
  */
 void db_hash(dbp, pflag) DB *dbp;
@@ -273,7 +272,6 @@ int pflag;
 }
 
 /*
- * db_btree --
  *	Dump out btree header information.
  */
 void db_btree(dbp, pflag) DB *dbp;
@@ -300,7 +298,6 @@ int pflag;
 static char hex[] = "0123456789abcdef";
 
 /*
- * dbt_dump --
  *	Write out a key or data item using byte values.
  */
 void dbt_dump(dbtp) DBT *dbtp;
@@ -314,7 +311,6 @@ void dbt_dump(dbtp) DBT *dbtp;
 }
 
 /*
- * dbt_print --
  *	Write out a key or data item using printable characters.
  */
 void dbt_print(dbtp) DBT *dbtp;
@@ -333,7 +329,6 @@ void dbt_print(dbtp) DBT *dbtp;
 }
 
 /*
- * usage --
  *	Display the usage message.
  */
 int usage()

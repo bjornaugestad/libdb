@@ -109,10 +109,7 @@ typedef struct __alloc_element {
 static void __env_size_insert(ALLOC_LAYOUT *, ALLOC_ELEMENT *);
 
 /*
- * __env_alloc_init --
  *	Initialize the area as one large chunk.
- *
- * PUBLIC: void __env_alloc_init (REGINFO *, size_t);
  */
 void __env_alloc_init(REGINFO *infop, size_t size)
 {
@@ -158,10 +155,7 @@ void __env_alloc_init(REGINFO *infop, size_t size)
 #endif
 
 /*
- * __env_alloc_overhead --
  *	Return the overhead needed for an allocation.
- *
- * PUBLIC: size_t __env_alloc_overhead (void);
  */
 size_t __env_alloc_overhead(void)
 {
@@ -169,10 +163,7 @@ size_t __env_alloc_overhead(void)
 }
 
 /*
- * __env_alloc_size --
  *	Return the space needed for an allocation, including alignment.
- *
- * PUBLIC: size_t __env_alloc_size (size_t);
  */
 size_t __env_alloc_size(size_t len)
 {
@@ -180,10 +171,7 @@ size_t __env_alloc_size(size_t len)
 }
 
 /*
- * __env_alloc --
  *	Allocate space from the shared region.
- *
- * PUBLIC: int __env_alloc (REGINFO *, size_t, void *);
  */
 int __env_alloc(REGINFO *infop, size_t len, void *retp)
 {
@@ -360,10 +348,7 @@ retry:
 }
 
 /*
- * __env_alloc_free --
  *	Free space into the shared region.
- *
- * PUBLIC: void __env_alloc_free (REGINFO *, void *);
  */
 void __env_alloc_free(REGINFO *infop, void *ptr)
 {
@@ -456,10 +441,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
 }
 
 /*
- * __env_alloc_extend --
  *	Extend a previously allocated chunk at the end of a region.
- *
- * PUBLIC: int __env_alloc_extend (REGINFO *, void *, size_t *);
  */
 int __env_alloc_extend(REGINFO *infop, void *ptr, size_t *lenp)
 {
@@ -550,7 +532,6 @@ done:
 }
 
 /*
- * __env_size_insert --
  *	Insert into the correct place in the size queues.
  */
 static void __env_size_insert(ALLOC_LAYOUT *head, ALLOC_ELEMENT *elp)
@@ -573,10 +554,7 @@ static void __env_size_insert(ALLOC_LAYOUT *head, ALLOC_ELEMENT *elp)
 }
 
 /*
- * __env_region_extend --
  *	Extend a region.
- *
- * PUBLIC: int __env_region_extend (ENV *, REGINFO *);
  */
 int __env_region_extend(ENV *env, REGINFO *infop)
 {
@@ -615,9 +593,7 @@ int __env_region_extend(ENV *env, REGINFO *infop)
 }
 
 /*
- * __env_elem_size --
  *	Return the size of an allocated element.
- * PUBLIC: uintmax_t __env_elem_size (ENV *, void *);
  */
 uintmax_t __env_elem_size(ENV *env, void *p)
 {
@@ -635,9 +611,7 @@ uintmax_t __env_elem_size(ENV *env, void *p)
 }
 
 /*
- * __env_get_chunk --
  *	Return the next chunk allocated in a private region.
- * PUBLIC: void * __env_get_chunk (REGINFO *, void **, uintmax_t *);
  */
 void *__env_get_chunk(REGINFO *infop, void **nextp, uintmax_t *sizep)
 {
@@ -658,10 +632,7 @@ void *__env_get_chunk(REGINFO *infop, void **nextp, uintmax_t *sizep)
 
 #ifdef HAVE_STATISTICS
 /*
- * __env_alloc_print --
  *	Display the lists of memory chunks.
- *
- * PUBLIC: void __env_alloc_print (REGINFO *, uint32_t);
  */
 void __env_alloc_print(REGINFO *infop, uint32_t flags)
 {

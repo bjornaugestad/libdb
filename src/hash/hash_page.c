@@ -67,9 +67,6 @@ static int __ham_getindex_unsorted(DBC *, PAGE *, const DBT *, int *, db_indx_t 
 static int __hamc_delpg_getorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 static int __hamc_delpg_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
-/*
- * PUBLIC: int __ham_item (DBC *, db_lockmode_t, db_pgno_t *);
- */
 int __ham_item(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 {
     DB *dbp;
@@ -133,9 +130,6 @@ recheck:
     return 0;
 }
 
-/*
- * PUBLIC: int __ham_item_reset (DBC *);
- */
 int __ham_item_reset(DBC *dbc)
 {
     DB *dbp;
@@ -159,9 +153,6 @@ int __ham_item_reset(DBC *dbc)
     return ret;
 }
 
-/*
- * PUBLIC: int __ham_item_init (DBC *);
- */
 int __ham_item_init(DBC *dbc)
 {
     HASH_CURSOR *hcp;
@@ -201,8 +192,6 @@ int __ham_item_init(DBC *dbc)
 
 /*
  * Returns the last item in a bucket.
- *
- * PUBLIC: int __ham_item_last (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int __ham_item_last(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 {
@@ -219,9 +208,6 @@ int __ham_item_last(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     return (__ham_item_prev(dbc, mode, pgnop));
 }
 
-/*
- * PUBLIC: int __ham_item_first (DBC *, db_lockmode_t, db_pgno_t *);
- */
 int __ham_item_first(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 {
     HASH_CURSOR *hcp;
@@ -238,12 +224,9 @@ int __ham_item_first(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 }
 
 /*
- * __ham_item_prev --
  *	Returns a pointer to key/data pair on a page.  In the case of
  *	bigkeys, just returns the page number and index of the bigkey
  *	pointer pair.
- *
- * PUBLIC: int __ham_item_prev (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 {
@@ -350,8 +333,6 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 
 /*
  * Sets the cursor to the next key/data pair on a page.
- *
- * PUBLIC: int __ham_item_next (DBC *, db_lockmode_t, db_pgno_t *);
  */
 int __ham_item_next(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 {
@@ -420,8 +401,6 @@ int __ham_item_next(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 }
 
 /*
- * __ham_insertpair --
- *
  * Used for adding a pair of elements to a sorted page. We are guaranteed that
  * the pair will fit on this page.
  *
@@ -433,10 +412,6 @@ int __ham_item_next(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
  * entry" as opposed to constructing an H_KEYDATA around it. In the recovery
  * case it is assumed that a valid index is passed in, since a lookup using
  * the overloaded H_OFFPAGE key will be incorrect.
- *
- * PUBLIC: int __ham_insertpair __P((DBC *, PAGE *p,
- * PUBLIC:     db_indx_t *indxp, const DBT *,
- * PUBLIC:     const DBT *, uint32_t, uint32_t));
  */
 int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, const DBT *data_dbt,
     uint32_t key_type, uint32_t data_type)
@@ -546,15 +521,10 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
 }
 
 /*
- * __hame_getindex --
- *
  * The key_type parameter overloads the entry type to allow for comparison of
  * a key DBT that contains off-page data. A key that is not of type H_OFFPAGE
  * might contain data larger than the page size, since this routine can be
  * called with user-provided DBTs.
- *
- * PUBLIC: int __ham_getindex __P((DBC *,
- * PUBLIC:     PAGE *, const DBT *, uint32_t, int *, db_indx_t *));
  */
 int __ham_getindex(DBC *dbc, PAGE *p, const DBT *key, uint32_t key_type, int *match,
     db_indx_t *indx)
@@ -758,8 +728,6 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
 }
 
 /*
- * PUBLIC: int __ham_verify_sorted_page (DBC *, PAGE *);
- *
  * The__ham_verify_sorted_page function is used to determine the correctness
  * of sorted hash pages. The checks are used by verification, they are
  * implemented in the hash code because they are also useful debugging aids.
@@ -854,7 +822,6 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
 /*
  * A wrapper for the __ham_sort_page function. Implements logging and cursor
  * adjustments associated with sorting a page outside of recovery/upgrade.
- * PUBLIC: int __ham_sort_page_cursor (DBC *, PAGE *);
  */
 int __ham_sort_page_cursor(DBC *dbc, PAGE *page)
 {
@@ -889,8 +856,6 @@ int __ham_sort_page_cursor(DBC *dbc, PAGE *page)
 }
 
 /*
- * PUBLIC: int __ham_sort_page (DBC *,  PAGE **, PAGE *);
- *
  * Convert a page from P_HASH_UNSORTED into the sorted format P_HASH.
  *
  * All locking and logging is carried out be the caller. A user buffer can
@@ -930,9 +895,6 @@ int __ham_sort_page(DBC *dbc, PAGE **tmp_buf, PAGE *page)
     return ret;
 }
 
-/*
- * PUBLIC: int __ham_del_pair (DBC *, int, PAGE *);
- */
 int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
 {
     DB *dbp;
@@ -1228,11 +1190,8 @@ err: /* Clean up any pages. */
 }
 
 /*
- * __ham_replpair --
  *	Given the key data indicated by the cursor, replace part/all of it
  *	according to the fields in the dbt.
- *
- * PUBLIC: int __ham_replpair (DBC *, DBT *, uint32_t);
  */
 int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
 {
@@ -1558,9 +1517,6 @@ err:
  * off: Offset at which we are beginning the replacement.
  * change: the number of bytes (+ or -) that the element is growing/shrinking.
  * dbt: the new data that gets written at beg.
- *
- * PUBLIC: void __ham_onpage_replace __P((DB *, PAGE *, uint32_t,
- * PUBLIC:     int32_t, uint32_t,  int, DBT *));
  */
 void __ham_onpage_replace(DB *dbp, PAGE *pagep, uint32_t ndx, int32_t off, uint32_t change,
     int is_plus, DBT *dbt)
@@ -1611,10 +1567,7 @@ void __ham_onpage_replace(DB *dbp, PAGE *pagep, uint32_t ndx, int32_t off, uint3
 }
 
 /*
- * __ham_merge_page --
  *	Merge pages from one bucket to another.
- * PUBLIC: int __ham_merge_pages __P((DBC *,
- * PUBLIC:      uint32_t, uint32_t, DB_COMPACT *));
  */
 int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPACT *c_data)
 {
@@ -1950,9 +1903,6 @@ err:
     return ret;
 }
 
-/*
- * PUBLIC: int __ham_split_page (DBC *, uint32_t, uint32_t);
- */
 int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
 {
     DB *dbp;
@@ -2214,8 +2164,6 @@ err:
  * in via the pagep parameter.  On return, pagep will contain the page
  * to which we just added something.  This allows us to link overflow
  * pages and return the new page having correctly put the last page.
- *
- * PUBLIC: int __ham_add_el (DBC *, const DBT *, const DBT *, uint32_t);
  */
 int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
 {
@@ -2445,9 +2393,6 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
  * * ignored if NULL
  * * Used as an insert index if non-null and not NDX_INVALID
  * * Populated with the insert index if non-null and NDX_INVALID
- *
- * PUBLIC: int __ham_copypair __P((DBC *, PAGE *, uint32_t,
- * PUBLIC:     PAGE *, db_indx_t *, int));
  */
 int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
     db_indx_t *dest_indx, int log)
@@ -2515,12 +2460,8 @@ int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
 }
 
 /*
- * __ham_add_ovflpage --
- *
  * Returns:
  *	0 on success: pp points to new page; !0 on error, pp not valid.
- *
- * PUBLIC: int __ham_add_ovflpage (DBC *, PAGE **);
  */
 int __ham_add_ovflpage(DBC *dbc, PAGE **pp)
 {
@@ -2559,9 +2500,6 @@ int __ham_add_ovflpage(DBC *dbc, PAGE **pp)
     return 0;
 }
 
-/*
- * PUBLIC: int __ham_get_cpage (DBC *, db_lockmode_t);
- */
 int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
 {
     DB *dbp;
@@ -2638,8 +2576,6 @@ int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
  * Get a new page at the cursor, putting the last page if necessary.
  * If the flag is set to H_ISDUP, then we are talking about the
  * duplicate page, not the main page.
- *
- * PUBLIC: int __ham_next_cpage (DBC *, db_pgno_t);
  */
 int __ham_next_cpage(DBC *dbc, db_pgno_t pgno)
 {
@@ -2670,10 +2606,7 @@ int __ham_next_cpage(DBC *dbc, db_pgno_t pgno)
 }
 
 /*
- * __ham_lock_bucket --
  *	Get the lock on a particular bucket.
- *
- * PUBLIC: int __ham_lock_bucket (DBC *, db_lockmode_t);
  */
 int __ham_lock_bucket(DBC *dbc, db_lockmode_t mode)
 {
@@ -2698,15 +2631,12 @@ int __ham_lock_bucket(DBC *dbc, db_lockmode_t mode)
 }
 
 /*
- * __ham_dpair --
  *	Delete a pair on a page, paying no attention to what the pair
  *	represents.  The caller is responsible for freeing up duplicates
  *	or offpage entries that might be referenced by this pair.
  *
  *	Recovery assumes that this may be called without the metadata
  *	page pinned.
- *
- * PUBLIC: void __ham_dpair (DB *, PAGE *, uint32_t);
  */
 void __ham_dpair(DB *dbp, PAGE *p, uint32_t indx)
 {
@@ -2821,8 +2751,6 @@ static int __hamc_delpg_setorder(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno
 }
 
 /*
- * __hamc_delpg --
- *
  * Adjust the cursors after we've emptied a page in a bucket, taking
  * care that when we move cursors pointing to deleted items, their
  * orders don't collide with the orders of cursors on the page we move

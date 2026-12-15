@@ -17,7 +17,6 @@ static void set_signal(int, int);
 static void signal_handler(int);
 
 /*
- * signal_handler --
  *	Interrupt signal handler.
  */
 static void signal_handler(int signo)
@@ -31,9 +30,6 @@ static void signal_handler(int signo)
         interrupt = SIGINT;
 }
 
-/*
- * set_signal
- */
 static void set_signal(int s, int is_dflt)
 {
     /*
@@ -51,11 +47,6 @@ static void set_signal(int s, int is_dflt)
 #endif
 }
 
-/*
- * __db_util_siginit --
- *
- * PUBLIC: void __db_util_siginit (void);
- */
 void __db_util_siginit(void)
 {
     /*
@@ -78,21 +69,13 @@ void __db_util_siginit(void)
 }
 
 /*
- * __db_util_interrupted --
  *	Return if interrupted.
- *
- * PUBLIC: int __db_util_interrupted (void);
  */
 int __db_util_interrupted(void)
 {
     return interrupt != 0;
 }
 
-/*
- * __db_util_sigresend --
- *
- * PUBLIC: void __db_util_sigresend (void);
- */
 void __db_util_sigresend(void)
 {
     /* Resend any caught signal. */

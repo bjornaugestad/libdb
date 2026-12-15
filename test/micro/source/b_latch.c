@@ -48,7 +48,6 @@ static int latch_usage()
 }
 
 /*
- * time_latches --
  *	Repeat acquire and release of an exclusive latch, counting the
  *	number of times that 'someone else' got it just as we tried to.
  */
@@ -73,7 +72,6 @@ int iterations;
 
 #ifdef _POSIX_THREADS
 /*
- * latch_threadmain --
  *	Entry point for multithreaded latching test.
  *
  *	Currently only supported for POSIX threads.
@@ -89,10 +87,7 @@ static void *latch_threadmain(arg) void *arg;
 #endif
 
 /*
- * b_latch --
  *	Measure the speed of latching and mutex operations.
- *
- *
  */
 int b_latch(argc, argv)
 int argc;

@@ -51,10 +51,7 @@ static int __bam_psplit(DBC *, EPG *, PAGE *, PAGE *, db_indx_t *);
 static int __bam_root(DBC *, EPG *);
 
 /*
- * __bam_split --
  *	Split a page.
- *
- * PUBLIC: int __bam_split (DBC *, void *, db_pgno_t *);
  */
 int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
 {
@@ -190,7 +187,6 @@ done:
 }
 
 /*
- * __bam_root --
  *	Split the root page of a btree.
  */
 static int __bam_root(DBC *dbc, EPG *cp)
@@ -315,7 +311,6 @@ err:
 }
 
 /*
- * __bam_page --
  *	Split the non-root page of a btree.
  */
 static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
@@ -555,9 +550,7 @@ err:
 }
 
 /*
- * __bam_broot --
  *	Fix up the btree root page after it has been split.
- * PUBLIC: int __bam_broot (DBC *, PAGE *, uint32_t, PAGE *, PAGE *);
  */
 int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
 {
@@ -693,9 +686,7 @@ err:
 }
 
 /*
- * __ram_root --
  *	Fix up the recno root page after it has been split.
- * PUBLIC:  int __ram_root (DBC *, PAGE *, PAGE *, PAGE *);
  */
 int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
 {
@@ -729,8 +720,6 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
 }
 
 /*
- * __bam_pinsert --
- *
  *	Construct a internal index item and place it in the parent page. It is
  *	primarily used by __bam_page() to add a new page into the tree. The sole
  *	other use is by __bam_pupdate() after a reverse split or compact has
@@ -754,9 +743,6 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
  *	as parent[1].page. The key for DB_BTREE comes from the next lower page
  *	in the stack under parent, not from either lchild or rchild parameter --
  *	though often rchild is a copy of parent[1].page.
- *
- * PUBLIC: int __bam_pinsert
- * PUBLIC:     (DBC *, EPG *, uint32_t, PAGE *, PAGE *, int);
  */
 int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rchild, int flags)
 {
@@ -1045,7 +1031,6 @@ pgfmt:
 }
 
 /*
- * __bam_psplit --
  *	Do the real work of splitting the page.
  */
 static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitret)
@@ -1227,10 +1212,7 @@ sort:
 }
 
 /*
- * __bam_copy --
  *	Copy a set of records from one page to another.
- *
- * PUBLIC: int __bam_copy (DB *, PAGE *, PAGE *, uint32_t, uint32_t);
  */
 int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
 {

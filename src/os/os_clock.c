@@ -15,10 +15,7 @@
 #endif
 
 /*
- * __os_gettime --
  *	Return the current time-of-day clock in seconds and nanoseconds.
- *
- * PUBLIC: void __os_gettime (ENV *, struct timespec *, int);
  */
 void __os_gettime(ENV *env, struct timespec *tp, int monotonic)
 {

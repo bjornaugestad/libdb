@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_unlink --
  *	Remove a file.
- *
- * PUBLIC: int __os_unlink (ENV *, const char *, int);
  */
 int __os_unlink(ENV *env, const char *path, int overwrite_test)
 {

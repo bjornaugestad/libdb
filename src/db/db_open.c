@@ -25,7 +25,6 @@
 static int __db_handle_lock(DB *);
 
 /*
- * __db_open --
  *	DB->open method.
  *
  * This routine gets called in three different ways:
@@ -44,9 +43,6 @@ static int __db_handle_lock(DB *);
  *    name will be non-NULL, subname may be NULL and meta-pgno will be
  *    a valid pgno (i.e., not PGNO_BASE_MD).
  * 6. It can be called during recovery to open an in-memory database.
- *
- * PUBLIC: int __db_open __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:     const char *, const char *, DBTYPE, uint32_t, int, db_pgno_t));
  */
 int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const char *dname,
     DBTYPE type, uint32_t flags, int mode, db_pgno_t meta_pgno)
@@ -267,10 +263,7 @@ err:
 }
 
 /*
- * __db_get_open_flags --
  *	Accessor for flags passed into DB->open call
- *
- * PUBLIC: int __db_get_open_flags (DB *, uint32_t *);
  */
 int __db_get_open_flags(DB *dbp, uint32_t *flagsp)
 {
@@ -281,11 +274,7 @@ int __db_get_open_flags(DB *dbp, uint32_t *flagsp)
 }
 
 /*
- * __db_new_file --
  *	Create a new database file.
- *
- * PUBLIC: int __db_new_file __P((DB *,
- * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *));
  */
 int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
@@ -335,11 +324,7 @@ int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const ch
 }
 
 /*
- * __db_init_subdb --
  *	Initialize the dbp for a subdb.
- *
- * PUBLIC: int __db_init_subdb __P((DB *,
- * PUBLIC:       DB *, const char *, DB_THREAD_INFO *, DB_TXN *));
  */
 int __db_init_subdb(DB *mdbp, DB *dbp, const char *name, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
@@ -389,13 +374,10 @@ err:
 }
 
 /*
- * __db_chk_meta --
  *	Take a buffer containing a meta-data page and check it for a valid LSN,
  *	checksum (and verify the checksum if necessary) and possibly decrypt it.
  *
  *	Return 0 on success, >0 (errno).
- *
- * PUBLIC: int __db_chk_meta (ENV *, DB *, DBMETA *, uint32_t);
  */
 int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
 {
@@ -485,13 +467,8 @@ lsn_retry:
 }
 
 /*
- * __db_meta_setup --
- *
  * Take a buffer containing a meta-data page and figure out if it's
  * valid, and if so, initialize the dbp from the meta-data page.
- *
- * PUBLIC: int __db_meta_setup __P((ENV *,
- * PUBLIC:     DB *, const char *, DBMETA *, uint32_t, uint32_t));
  */
 int __db_meta_setup(ENV *env, DB *dbp, const char *name, DBMETA *meta, uint32_t oflags,
     uint32_t flags)
@@ -622,9 +599,7 @@ bad_format:
 }
 
 /*
- * __db_reopen --
  *	Reopen a subdatabase if its meta/root pages move.
- * PUBLIC: int __db_reopen (DBC *);
  */
 int __db_reopen(DBC *arg_dbc)
 {

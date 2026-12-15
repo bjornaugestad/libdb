@@ -105,7 +105,6 @@ main(int argc, char *argv[])
 }
 
 /*
- * usage --
  *	Program usage message.
  */
 static int

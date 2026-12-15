@@ -25,9 +25,6 @@ static int tcl_DbcHeapDel (Tcl_Interp *, DBC *);
 static int tcl_DbcPut (Tcl_Interp *, int, Tcl_Obj * CONST*, DBC *);
 
 /*
- * PUBLIC: int dbc_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
- *
- * dbc_cmd --
  *	Implements the cursor command.
  */
 int
@@ -136,9 +133,6 @@ dbc_Cmd(clientData, interp, objc, objv)
     return result;
 }
 
-/*
- * tcl_DbcHeapDel --
- */
 static int
 tcl_DbcHeapDel(interp, dbc)
     Tcl_Interp *interp;
@@ -184,9 +178,6 @@ err:	result = _ReturnSetup(
     return result;
 }
 
-/*
- * tcl_DbcPut --
- */
 static int
 tcl_DbcPut(interp, objc, objv, dbc)
     Tcl_Interp *interp;		/* Interpreter */
@@ -1085,9 +1076,6 @@ out:
 
 }
 
-/*
- * tcl_DbcCompare --
- */
 static int
 tcl_DbcCompare(interp, objc, objv, dbc)
     Tcl_Interp *interp;		/* Interpreter */
@@ -1151,9 +1139,6 @@ out:
 
 }
 
-/*
- * tcl_DbcDup --
- */
 static int
 tcl_DbcDup(interp, objc, objv, dbc)
     Tcl_Interp *interp;		/* Interpreter */
@@ -1267,9 +1252,6 @@ out:
 
 }
 
-/*
- * tcl_DbcDel --
- */
 static int
 tcl_DbcDel(interp, objc, objv, dbc)
     Tcl_Interp *interp;		/* Interpreter */

@@ -27,10 +27,7 @@ static int __db_stat(DB *, DB_THREAD_INFO *, DB_TXN *, void *, uint32_t);
 static int __db_stat_arg(DB *, uint32_t);
 
 /*
- * __db_stat_pp --
  *	DB->stat pre/post processing.
- *
- * PUBLIC: int __db_stat_pp (DB *, DB_TXN *, void *, uint32_t);
  */
 int __db_stat_pp(DB *dbp, DB_TXN *txn, void *spp, uint32_t flags)
 {
@@ -66,9 +63,7 @@ err:
 }
 
 /*
- * __db_stat --
  *	DB->stat.
- *
  */
 static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32_t flags)
 {
@@ -117,7 +112,6 @@ static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32
 }
 
 /*
- * __db_stat_arg --
  *	Check DB->stat arguments.
  */
 static int __db_stat_arg(DB *dbp, uint32_t flags)
@@ -140,10 +134,7 @@ static int __db_stat_arg(DB *dbp, uint32_t flags)
 }
 
 /*
- * __db_stat_print_pp --
  *	DB->stat_print pre/post processing.
- *
- * PUBLIC: int __db_stat_print_pp (DB *, uint32_t);
  */
 int __db_stat_print_pp(DB *dbp, uint32_t flags)
 {
@@ -183,10 +174,7 @@ err:
 }
 
 /*
- * __db_stat_print --
  *	DB->stat_print.
- *
- * PUBLIC: int __db_stat_print (DB *, DB_THREAD_INFO *, uint32_t);
  */
 int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
@@ -207,7 +195,6 @@ int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 }
 
 /*
- * __db_print_stats --
  *	Display default DB handle statistics.
  */
 static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
@@ -251,7 +238,6 @@ static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 }
 
 /*
- * __db_print_all --
  *	Display debugging DB handle statistics.
  */
 static int __db_print_all(DB *dbp, uint32_t flags)
@@ -342,7 +328,6 @@ static int __db_print_all(DB *dbp, uint32_t flags)
 }
 
 /*
- * __db_print_cursor --
  *	Display the cursor active and free queues.
  */
 static int __db_print_cursor(DB *dbp)

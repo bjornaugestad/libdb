@@ -22,11 +22,7 @@ static int __db_subdb_remove __P((DB *, DB_THREAD_INFO *, DB_TXN *, const char *
                                   uint32_t));
 
 /*
- * __env_dbremove_pp
  *	ENV->dbremove pre/post processing.
- *
- * PUBLIC: int __env_dbremove_pp __P((DB_ENV *,
- * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t));
  */
 int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
@@ -133,11 +129,7 @@ err:
 }
 
 /*
- * __db_remove_pp
  *	DB->remove pre/post processing.
- *
- * PUBLIC: int __db_remove_pp
- * PUBLIC:     (DB *, const char *, const char *, uint32_t);
  */
 int __db_remove_pp(DB *dbp, const char *name, const char *subdb, uint32_t flags)
 {
@@ -188,11 +180,7 @@ err:
 }
 
 /*
- * __db_remove
  *	DB->remove method.
- *
- * PUBLIC: int __db_remove __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t));
  */
 int __db_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
@@ -208,11 +196,7 @@ int __db_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, cons
 }
 
 /*
- * __db_remove_int
  *	Worker function for the DB->remove method.
- *
- * PUBLIC: int __db_remove_int __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:    DB_TXN *, const char *, const char *, uint32_t));
  */
 int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
@@ -284,10 +268,7 @@ err:
 }
 
 /*
- * __db_inmem_remove --
  *	Removal of a named in-memory database.
- *
- * PUBLIC: int __db_inmem_remove (DB *, DB_TXN *, const char *);
  */
 int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
 {
@@ -346,7 +327,6 @@ int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
 }
 
 /*
- * __db_subdb_remove --
  *	Remove a subdatabase.
  */
 static int __db_subdb_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,

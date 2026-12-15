@@ -231,7 +231,6 @@ static void rmtree(const char *dir)
 }
 
 /*
- * env_open --
  *	Open the environment.  `extra' carries DB_CREATE or DB_RECOVER.
  *	DB_TXN_SYNC (the default) matters: kill point 4 is defined as "commit
  *	record written and flushed", so the log must really be flushed on
@@ -274,7 +273,6 @@ static void env_open(DB_ENV **envp, DB **ap, DB **bp, uint32_t extra)
 }
 
 /*
- * child_run --
  *	Drive the schedule and (if a kill point is armed) die inside T2's
  *	commit.  Runs in the forked child; never returns on a successful kill.
  *	Exit codes: 10 = T2 was refused (the correct live outcome),
@@ -378,7 +376,6 @@ static int child_run(int point, unsigned int seed)
 }
 
 /*
- * verify_db --
  *	DB->verify needs a FRESH, never-opened handle (and it closes the handle
  *	itself), so this cannot reuse the read-back handles.
  */
@@ -394,7 +391,6 @@ static void verify_db(DB_ENV *env, const char *name)
 }
 
 /*
- * parent_verify --
  *	Recover and check serializability of the recovered state.  Returns 0 if
  *	serializable, 1 if not.  *state gets a 2-digit code 10*A + B for the
  *	report.

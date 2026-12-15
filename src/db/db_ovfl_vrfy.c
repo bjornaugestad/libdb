@@ -50,11 +50,7 @@
 #include "dbinc/mp.h"
 
 /*
- * __db_vrfy_overflow --
  *	Verify overflow page.
- *
- * PUBLIC: int __db_vrfy_overflow __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     uint32_t));
  */
 int __db_vrfy_overflow(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
@@ -90,12 +86,8 @@ err:
 }
 
 /*
- * __db_vrfy_ovfl_structure --
  *	Walk a list of overflow pages, avoiding cycles and marking
  *	pages seen.
- *
- * PUBLIC: int __db_vrfy_ovfl_structure
- * PUBLIC:     (DB *, VRFY_DBINFO *, db_pgno_t, uint32_t, uint32_t);
  */
 int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t tlen,
     uint32_t flags)
@@ -274,12 +266,8 @@ err:
 }
 
 /*
- * __db_safe_goff --
  *	Get an overflow item, very carefully, from an untrusted database,
  *	in the context of the salvager.
- *
- * PUBLIC: int __db_safe_goff __P((DB *, VRFY_DBINFO *,
- * PUBLIC:      db_pgno_t, DBT *, void *, uint32_t *, uint32_t));
  */
 int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *buf, uint32_t *bufsz,
     uint32_t flags)

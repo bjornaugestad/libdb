@@ -182,7 +182,6 @@ main(argc, argv)
 }
 
 /*
- * db_init --
  *	Initialize the environment.
  */
 int

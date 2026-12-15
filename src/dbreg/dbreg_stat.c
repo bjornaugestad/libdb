@@ -17,10 +17,7 @@
 static int __dbreg_print_all(ENV *, uint32_t);
 
 /*
- * __dbreg_stat_print --
  *	Print the dbreg statistics.
- *
- * PUBLIC: int __dbreg_stat_print (ENV *, uint32_t);
  */
 int __dbreg_stat_print(ENV *env, uint32_t flags)
 {
@@ -33,10 +30,7 @@ int __dbreg_stat_print(ENV *env, uint32_t flags)
 }
 
 /*
- * __dbreg_print_fname --
  *	Display the contents of an FNAME structure.
- *
- * PUBLIC: void __dbreg_print_fname (ENV *, FNAME *);
  */
 void __dbreg_print_fname(ENV *env, FNAME *fnp)
 {
@@ -57,7 +51,6 @@ void __dbreg_print_fname(ENV *env, FNAME *fnp)
 }
 
 /*
- * __dbreg_print_all --
  *	Display the ENV's list of files.
  */
 static int __dbreg_print_all(ENV *env, uint32_t flags)

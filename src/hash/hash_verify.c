@@ -21,15 +21,11 @@ static int __ham_vrfy_bucket __P((DB *, VRFY_DBINFO *, HMETA *, uint32_t, uint32
 static int __ham_vrfy_item __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, uint32_t, uint32_t));
 
 /*
- * __ham_vrfy_meta --
  *	Verify the hash-specific part of a metadata page.
  *
  *	Note that unlike btree, we don't save things off, because we
  *	will need most everything again to verify each page and the
  *	amount of state here is significant.
- *
- * PUBLIC: int __ham_vrfy_meta __P((DB *, VRFY_DBINFO *, HMETA *,
- * PUBLIC:     db_pgno_t, uint32_t));
  */
 int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_t flags)
 {
@@ -165,11 +161,7 @@ err:
 }
 
 /*
- * __ham_vrfy --
  *	Verify hash page.
- *
- * PUBLIC: int __ham_vrfy __P((DB *, VRFY_DBINFO *, PAGE *, db_pgno_t,
- * PUBLIC:     uint32_t));
  */
 int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
@@ -244,7 +236,6 @@ err:
 }
 
 /*
- * __ham_vrfy_item --
  *	Given a hash page and an offset, sanity-check the item itself,
  *	and save off any overflow items or off-page dup children as necessary.
  */
@@ -363,11 +354,7 @@ err:
 }
 
 /*
- * __ham_vrfy_structure --
  *	Verify the structure of a hash database.
- *
- * PUBLIC: int __ham_vrfy_structure __P((DB *, VRFY_DBINFO *, db_pgno_t,
- * PUBLIC:     uint32_t));
  */
 int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_t flags)
 {
@@ -479,7 +466,6 @@ err:
 }
 
 /*
- * __ham_vrfy_bucket --
  *	Verify a given bucket.
  */
 static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucket, uint32_t flags)
@@ -675,12 +661,7 @@ err:
 }
 
 /*
- * __ham_vrfy_hashing --
  *	Verify that all items on a given hash page hash correctly.
- *
- * PUBLIC: int __ham_vrfy_hashing __P((DBC *,
- * PUBLIC:     uint32_t, HMETA *, uint32_t, db_pgno_t, uint32_t,
- * PUBLIC:     uint32_t (*) (DB *, const void *, uint32_t)));
  */
 int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucket, db_pgno_t pgno,
     uint32_t flags, uint32_t (*hfunc)(DB *, const void *, uint32_t))
@@ -739,12 +720,8 @@ err:
 }
 
 /*
- * __ham_salvage --
  *	Safely dump out anything that looks like a key on an alleged
  *	hash page.
- *
- * PUBLIC: int __ham_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *,
- * PUBLIC:     void *, int (*)(void *, const void *), uint32_t));
  */
 int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
@@ -1006,7 +983,6 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, DB *pgset)
 }
 
 /*
- * __ham_dups_unsorted --
  *	Takes a known-safe hash duplicate set and its total length.
  *	Returns 1 if there are out-of-order duplicates in this set,
  *	0 if there are not.

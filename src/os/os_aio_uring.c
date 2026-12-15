@@ -52,7 +52,6 @@ static const DB_AIO_BACKEND __aio_uring_backend = {"io_uring", __aio_uring_submi
                                                    __aio_uring_destroy};
 
 /*
- * __os_aio_uring_init --
  *	Bring up an io_uring and attach the backend to the context.
  */
 int __os_aio_uring_init(env, ctx)
@@ -75,7 +74,6 @@ DB_AIO_CONTEXT *ctx;
 }
 
 /*
- * __aio_uring_get_sqe --
  *	Get an SQE, flushing the ring once if it is momentarily full.
  */
 static struct io_uring_sqe *__aio_uring_get_sqe(st)
@@ -131,7 +129,6 @@ DB_AIO_OP *aio;
 }
 
 /*
- * __aio_uring_reap --
  *	Drain up to "max" completions (max < 0 means all currently ready),
  *	invoking each op's completion callback.  If "wait" is set and ops
  *	are outstanding, block for at least one completion first.
@@ -202,7 +199,6 @@ DB_AIO_CONTEXT *ctx;
 #else /* !HAVE_IO_URING */
 
 /*
- * __os_aio_uring_init --
  *	io_uring not configured; leave the context on the synchronous
  *	fallback.
  */

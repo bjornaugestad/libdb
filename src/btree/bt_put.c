@@ -61,10 +61,7 @@ static uint32_t __bam_partsize(DB *, uint32_t, DBT *, PAGE *, uint32_t);
 static int __bam_revive_chk(DBC *, PAGE *, uint32_t, DBT *, int *);
 
 /*
- * __bam_iitem --
  *	Insert an item into the tree.
- *
- * PUBLIC: int __bam_iitem (DBC *, DBT *, DBT *, uint32_t, uint32_t);
  */
 int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 {
@@ -539,7 +536,6 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 }
 
 /*
- * __bam_revive_chk --
  *	Set *revivep if a DB_CURRENT put at indx revives a deleted key/data
  *	pair whose stored key bytes differ from key's (R1).
  *
@@ -590,7 +586,6 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
 }
 
 /*
- * __bam_partsize --
  *	Figure out how much space a partial data item is in total.
  */
 static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_t indx)
@@ -616,7 +611,6 @@ static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_
 }
 
 /*
- * __bam_build --
  *	Build the real record for a partial put, or short fixed-length record.
  */
 static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, uint32_t nbytes)
@@ -736,10 +730,7 @@ user_copy:
 }
 
 /*
- * __bam_ritem --
  *	Replace an item on a page.
- *
- * PUBLIC: int __bam_ritem (DBC *, PAGE *, uint32_t, DBT *, uint32_t);
  */
 int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
 {
@@ -795,11 +786,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
 }
 
 /*
- * __bam_ritem_nolog --
  *	Replace an item on a page.
- *
- * PUBLIC: int __bam_ritem_nolog __P((DBC *,
- * PUBLIC:      PAGE *, uint32_t, DBT *, DBT *, uint32_t));
  */
 int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uint32_t type)
 {
@@ -879,10 +866,7 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
 }
 
 /*
- * __bam_irep --
  *	Replace an item on an internal page.
- *
- * PUBLIC: int __bam_irep (DBC *, PAGE *, uint32_t, DBT *, DBT *);
  */
 int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
 {
@@ -913,7 +897,6 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
 }
 
 /*
- * __bam_dup_check --
  *	Check to see if the duplicate set at indx should have its own page.
  */
 static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32_t sz,
@@ -975,7 +958,6 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
 }
 
 /*
- * __bam_dup_convert --
  *	Move a set of duplicates off-page and into their own tree.
  */
 static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
@@ -1071,7 +1053,6 @@ err:
 }
 
 /*
- * __bam_ovput --
  *	Build an item for an off-page duplicates page or overflow page and
  *	insert it on the page.
  */

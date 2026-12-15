@@ -35,10 +35,7 @@ static int __log_putr __P((DB_LOG *, DB_LSN *, const DBT *, uint32_t, HDR *));
 static int __log_write(DB_LOG *, void *, uint32_t);
 
 /*
- * __log_put_pp --
  *	ENV->log_put pre/post processing.
- *
- * PUBLIC: int __log_put_pp (DB_ENV *, DB_LSN *, const DBT *, uint32_t);
  */
 int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 {
@@ -73,10 +70,7 @@ int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 }
 
 /*
- * __log_put --
  *	ENV->log_put.
- *
- * PUBLIC: int __log_put (ENV *, DB_LSN *, const DBT *, uint32_t);
  */
 int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 {
@@ -350,11 +344,7 @@ err:
 }
 
 /*
- * __log_current_lsn_int --
  *	internal operations of __log_current_lsn
- *
- * PUBLIC: int __log_current_lsn_int
- * PUBLIC:     (ENV *, DB_LSN *, uint32_t *, uint32_t *);
  */
 int __log_current_lsn_int(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
 {
@@ -397,11 +387,7 @@ int __log_current_lsn_int(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *b
 }
 
 /*
- * __log_current_lsn --
  *	Return the current LSN.
- *
- * PUBLIC: int __log_current_lsn
- * PUBLIC:     (ENV *, DB_LSN *, uint32_t *, uint32_t *);
  */
 int __log_current_lsn(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *bytesp)
 {
@@ -417,7 +403,6 @@ int __log_current_lsn(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *bytes
 }
 
 /*
- * __log_put_next --
  *	Put the given record as the next in the log, wherever that may
  * turn out to be.
  */
@@ -507,7 +492,6 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
 }
 
 /*
- * __log_flush_commit --
  *	Flush a record.
  */
 static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
@@ -604,11 +588,8 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
 }
 
 /*
- * __log_newfile --
  *	Initialize and switch to a new log file.  (Note that this is
  * called both when no log yet exists and when we fill a log file.)
- *
- * PUBLIC: int __log_newfile (DB_LOG *, DB_LSN *, uint32_t, uint32_t);
  */
 int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version)
 {
@@ -733,7 +714,6 @@ err:
 }
 
 /*
- * __log_putr --
  *	Actually put a record into the log.
  */
 static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, HDR *h)
@@ -857,10 +837,7 @@ err:
 }
 
 /*
- * __log_flush_pp --
  *	ENV->log_flush pre/post processing.
- *
- * PUBLIC: int __log_flush_pp (DB_ENV *, const DB_LSN *);
  */
 int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
 {
@@ -891,7 +868,6 @@ int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
      ((lp)->s_lsn.file == (lsnp)->file && (lp)->s_lsn.offset > (lsnp)->offset))
 
 /*
- * __log_group_commit_enabled --
  *	Group commit (the leader/followers batching of commit-record flushes
  *	in __log_flush_int) is on by default; setting DB_NO_GROUP_COMMIT in
  *	the environment disables the waiter queue, so each committer performs
@@ -916,10 +892,7 @@ static int __log_group_commit_enabled(void)
 }
 
 /*
- * __log_flush --
  *	ENV->log_flush
- *
- * PUBLIC: int __log_flush (ENV *, const DB_LSN *);
  */
 int __log_flush(ENV *env, const DB_LSN *lsn)
 {
@@ -938,11 +911,8 @@ int __log_flush(ENV *env, const DB_LSN *lsn)
 }
 
 /*
- * __log_flush_int --
  *	Write all records less than or equal to the specified LSN; internal
  *	version.
- *
- * PUBLIC: int __log_flush_int (DB_LOG *, const DB_LSN *, int);
  */
 int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
 {
@@ -1236,7 +1206,6 @@ done:
 }
 
 /*
- * __log_fill --
  *	Write information into the log.
  */
 static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
@@ -1299,7 +1268,6 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
 }
 
 /*
- * __log_write_direct --
  *	Write the log buffer through a descriptor opened O_DIRECT.
  *
  * O_DIRECT constrains all three of the buffer address, the file offset and the
@@ -1400,7 +1368,6 @@ static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
 }
 
 /*
- * __log_write --
  *	Write the log buffer to disk.
  */
 static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
@@ -1499,10 +1466,7 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
 }
 
 /*
- * __log_file_pp --
  *	ENV->log_file pre/post processing.
- *
- * PUBLIC: int __log_file_pp (DB_ENV *, const DB_LSN *, char *, size_t);
  */
 int __log_file_pp(DB_ENV *dbenv, const DB_LSN *lsn, char *namep, size_t len)
 {
@@ -1528,7 +1492,6 @@ int __log_file_pp(DB_ENV *dbenv, const DB_LSN *lsn, char *namep, size_t len)
 }
 
 /*
- * __log_file --
  *	ENV->log_file.
  */
 static int __log_file(ENV *env, const DB_LSN *lsn, char *namep, size_t len)
@@ -1557,7 +1520,6 @@ static int __log_file(ENV *env, const DB_LSN *lsn, char *namep, size_t len)
 }
 
 /*
- * __log_newfh --
  *	Acquire a file handle for the current log file.
  */
 static int __log_newfh(DB_LOG *dblp, int create)
@@ -1592,11 +1554,7 @@ static int __log_newfh(DB_LOG *dblp, int create)
 }
 
 /*
- * __log_name --
  *	Return the log name for a particular file, and optionally open it.
- *
- * PUBLIC: int __log_name __P((DB_LOG *,
- * PUBLIC:     uint32_t, char **, DB_FH **, uint32_t));
  */
 int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, uint32_t flags)
 {
@@ -1707,7 +1665,6 @@ err:
 }
 
 /*
- * __log_rep_put --
  *	Short-circuit way for replication clients to put records into the
  * log.  Replication clients' logs need to be laid out exactly as their masters'
  * are, so we let replication take responsibility for when the log gets
@@ -1716,8 +1673,6 @@ err:
  *
  * Note that the REP->mtx_clientdb should be held when this is called.
  * Note that we acquire the log region mutex while holding mtx_clientdb.
- *
- * PUBLIC: int __log_rep_put (ENV *, DB_LSN *, const DBT *, uint32_t);
  */
 int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
 {
@@ -1783,12 +1738,7 @@ static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
     return 0;
 }
 /*
- * __log_put_record_pp --
  *	DB_ENV->log_put_record pre/post processing.
- *
- * PUBLIC: int __log_put_record_pp __P((DB_ENV *, DB *, DB_TXN *, DB_LSN *,
- * PUBLIC:     uint32_t, uint32_t, uint32_t, uint32_t,
- * PUBLIC:     DB_LOG_RECSPEC *, ...));
  */
 #ifdef STDC_HEADERS
 int __log_put_record_pp(DB_ENV *dbenv, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
@@ -1844,11 +1794,6 @@ va_dcl
     return ret;
 }
 
-/*
- * PUBLIC: int __log_put_record __P((ENV *, DB *, DB_TXN *, DB_LSN *,
- * PUBLIC:     uint32_t, uint32_t, uint32_t, uint32_t,
- * PUBLIC:     DB_LOG_RECSPEC *, ...));
- */
 #ifdef STDC_HEADERS
 int __log_put_record(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                      uint32_t rectype, uint32_t has_data, uint32_t size, DB_LOG_RECSPEC *spec, ...)

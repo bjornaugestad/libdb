@@ -104,7 +104,6 @@ DBT *skeyp;
 }
 
 /*
- * workload --
  *	A BREADTH-first workload: touch as many distinct subsystems as
  *	possible with as few allocations each as possible, so a sweep over K
  *	lands failures in many different functions rather than deep inside

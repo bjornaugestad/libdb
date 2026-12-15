@@ -30,7 +30,7 @@ static int __bam_truncate_root_page (DBC *, PAGE *, uint32_t, int *);
 static int __bam_savekey(DBC *, int, DBT *);
 
 /*
- * __bam_csearch -- isolate search code for bam_compact.
+ * isolate search code for bam_compact.
  * This routine hides the differences between searching
  * a BTREE and a RECNO from the rest of the code.
  */
@@ -124,7 +124,7 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
 }
 
 /*
- * __bam_compact_int -- internal compaction routine.
+ * internal compaction routine.
  *	Called either with a cursor on the main database
  * or a cursor initialized to the root of an off page duplicate
  * tree.
@@ -949,7 +949,7 @@ out:
 }
 
 /*
- * __bam_merge -- do actual merging of leaf pages.
+ * do actual merging of leaf pages.
  */
 static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPACT *c_data,
     int *isdonep, int *pgs_donep)
@@ -1770,7 +1770,7 @@ err:
 }
 
 /*
- * __bam_compact_dups -- try to compress off page dup trees.
+ * try to compress off page dup trees.
  * We may or may not have a write lock on this page.
  */
 static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_lock, DB_COMPACT *c_data, int *pgs_donep)
@@ -1840,10 +1840,7 @@ err:
 }
 
 /*
- * __bam_compact_opd -- compact an off page duplicate tree.
- *
- * PUBLIC: int __bam_compact_opd __P((DBC *,
- * PUBLIC:      db_pgno_t, PAGE **, uint32_t, DB_COMPACT *, int *));
+ * compact an off page duplicate tree.
  */
 int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
 {
@@ -1912,7 +1909,7 @@ done:
 }
 
 /*
- * __bam_truncate_root_page -- swap a page which is
+ * swap a page which is
  *    the root of an off page dup tree or the head of an overflow.
  * The page is reference by the pg/indx passed in.
  */
@@ -1977,7 +1974,7 @@ static int __bam_truncate_internal_overflow( DBC *dbc, PAGE *page, DB_COMPACT *c
 }
 
 /*
- * __bam_compact_isdone ---
+ * -
  *
  * Check to see if the stop key specified by the caller is on the
  * current page, in which case we are done compacting.
@@ -2084,7 +2081,7 @@ static int __bam_lock_subtree( DBC *dbc, PAGE *page, uint32_t indx, uint32_t sto
 }
 
 /*
- * __bam_savekey -- save the key from an internal page.
+ * save the key from an internal page.
  *  We need to save information so that we can
  * fetch then next internal node of the tree.  This means
  * we need the btree key on this current page, or the
@@ -2191,11 +2188,8 @@ retry:
 }
 
 /*
- * bam_truncate_ipages --
  *	Find high numbered pages in the internal nodes of a tree and
  *	swap them for lower numbered pages.
- * PUBLIC:  int __bam_truncate_ipages __P((DB *,
- * PUBLIC:    DB_THREAD_INFO *, DB_TXN *, DB_COMPACT *, int *));
  */
 int __bam_truncate_ipages(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data,
     int *pgs_donep)

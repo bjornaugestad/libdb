@@ -21,10 +21,7 @@ static int __qam_rr __P((DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const c
 static int __qam_set_extentsize(DB *, uint32_t);
 
 /*
- * __qam_db_create --
  *	Queue specific initialization of the DB structure.
- *
- * PUBLIC: int __qam_db_create (DB *);
  */
 int __qam_db_create(DB *dbp)
 {
@@ -44,10 +41,7 @@ int __qam_db_create(DB *dbp)
 }
 
 /*
- * __qam_db_close --
  *	Queue specific discard of the DB structure.
- *
- * PUBLIC: int __qam_db_close (DB *, uint32_t);
  */
 int __qam_db_close(DB *dbp, uint32_t flags)
 {
@@ -95,10 +89,7 @@ again:
 }
 
 /*
- * __qam_get_extentsize --
  *	The DB->q_get_extentsize method.
- *
- * PUBLIC: int __qam_get_extentsize (DB *, uint32_t *);
  */
 int __qam_get_extentsize(DB *dbp, uint32_t *q_extentsizep)
 {
@@ -123,9 +114,6 @@ static int __qam_set_extentsize(DB *dbp, uint32_t extentsize)
 /*
  * __queue_pageinfo -
  *	Given a dbp, get first/last page information about a queue.
- *
- * PUBLIC: int __queue_pageinfo __P((DB *, db_pgno_t *, db_pgno_t *,
- * PUBLIC:       int *, int, uint32_t));
  */
 int __queue_pageinfo(DB *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, int prpage,
     uint32_t flags)
@@ -168,10 +156,7 @@ int __queue_pageinfo(DB *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, 
 
 #ifdef HAVE_STATISTICS
 /*
- * __db_prqueue --
  *	Print out a queue
- *
- * PUBLIC: int __db_prqueue (DB *, uint32_t);
  */
 int __db_prqueue(DB *dbp, uint32_t flags)
 {
@@ -233,11 +218,7 @@ err:
 #endif
 
 /*
- * __qam_remove --
  *	Remove method for a Queue.
- *
- * PUBLIC: int __qam_remove __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:    const char *, const char *, uint32_t));
  */
 int __qam_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags __attribute__((unused)))
@@ -246,11 +227,7 @@ int __qam_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, con
 }
 
 /*
- * __qam_rename --
  *	Rename method for a Queue.
- *
- * PUBLIC: int __qam_rename __P((DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:         const char *, const char *, const char *));
  */
 int __qam_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     const char *newname)
@@ -259,7 +236,6 @@ int __qam_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, con
 }
 
 /*
- * __qam_rr --
  *	Remove/Rename method for a Queue.
  */
 static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
@@ -320,10 +296,7 @@ err: /*
 }
 
 /*
- * __qam_map_flags --
  *	Map queue-specific flags from public to the internal values.
- *
- * PUBLIC: void __qam_map_flags (DB *, uint32_t *, uint32_t *);
  */
 void __qam_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
@@ -335,10 +308,7 @@ void __qam_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32
 }
 
 /*
- * __qam_set_flags --
  *	Set queue-specific flags.
- *
- * PUBLIC: int __qam_set_flags (DB *, uint32_t *flagsp);
  */
 int __qam_set_flags(DB *dbp, uint32_t *flagsp)
 {

@@ -27,10 +27,7 @@ static int __no_system_mem(ENV *);
 #endif
 
 /*
- * __os_attach --
  *	Create/join a shared memory region.
- *
- * PUBLIC: int __os_attach (ENV *, REGINFO *, REGION *);
  */
 int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 {
@@ -226,10 +223,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 }
 
 /*
- * __os_detach --
  *	Detach from a shared memory region.
- *
- * PUBLIC: int __os_detach (ENV *, REGINFO *, int);
  */
 int __os_detach(ENV *env, REGINFO *infop, int destroy)
 {
@@ -305,10 +299,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
 }
 
 /*
- * __os_mapfile --
  *	Map in a shared memory file.
- *
- * PUBLIC: int __os_mapfile (ENV *, char *, DB_FH *, size_t, int, void **);
  */
 int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, void **addrp)
 {
@@ -334,10 +325,7 @@ int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, vo
 }
 
 /*
- * __os_unmapfile --
  *	Unmap the shared memory file.
- *
- * PUBLIC: int __os_unmapfile (ENV *, void *, size_t);
  */
 int __os_unmapfile(ENV *env, void *addr, size_t len)
 {
@@ -370,7 +358,6 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
 }
 
 /*
- * __os_map --
  *	Call the mmap(2) function.
  */
 static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region __attribute__((unused)), int is_rdonly,
@@ -493,7 +480,6 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
 #endif
 
 /*
- * __shm_mode --
  *	Map the DbEnv::open method file mode permissions to shmget call
  *	permissions.
  */
@@ -522,7 +508,6 @@ static int __shm_mode(ENV *env)
 }
 #else
 /*
- * __no_system_mem --
  *	No system memory environments error message.
  */
 static int __no_system_mem(env)

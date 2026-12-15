@@ -41,7 +41,6 @@ extern "C" {
 #endif
 
 /*
- * __db_sim_sched_killpoint --
  *	Draw the seeded operation boundary at which the victim process
  *	should stop and let itself be killed, in [0, nsteps).  Drawn from
  *	the reserved DB_SIM_RNG_SCHED stream so it never perturbs v1 seeds.

@@ -15,11 +15,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/qam.h"
 /*
- * __qam_vrfy_meta --
  *	Verify the queue-specific part of a metadata page.
- *
- * PUBLIC: int __qam_vrfy_meta __P((DB *, VRFY_DBINFO *, QMETA *,
- * PUBLIC:     db_pgno_t, uint32_t));
  */
 int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
@@ -188,15 +184,12 @@ err:
 }
 
 /*
- * __qam_meta2pgset --
  * For a given Queue meta page, add all of the db's pages to the pgset.  Dealing
  * with extents complicates things, as it is possible for there to be gaps in
  * the page number sequence (the user could have re-inserted record numbers that
  * had been on deleted extents) so we test the existence of each extent before
  * adding its pages to the pgset.  If there are no extents, just loop from
  * first_recno to last_recno.
- *
- * PUBLIC: int __qam_meta2pgset (DB *, VRFY_DBINFO *, DB *);
  */
 int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
 {
@@ -293,11 +286,7 @@ err:
 }
 
 /*
- * __qam_vrfy_data --
  *	Verify a queue data page.
- *
- * PUBLIC: int __qam_vrfy_data __P((DB *, VRFY_DBINFO *, QPAGE *,
- * PUBLIC:     db_pgno_t, uint32_t));
  */
 int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_t flags)
 {
@@ -340,10 +329,7 @@ int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_
 }
 
 /*
- * __qam_vrfy_structure --
  *	Verify a queue database structure, such as it is.
- *
- * PUBLIC: int __qam_vrfy_structure (DB *, VRFY_DBINFO *, uint32_t);
  */
 int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 {
@@ -393,12 +379,8 @@ err:
 }
 
 /*
- * __qam_vrfy_walkqueue --
  *    Do a "walkpages" per-page verification pass over the set of Queue
  * extent pages.
- *
- * PUBLIC: int __qam_vrfy_walkqueue __P((DB *, VRFY_DBINFO *, void *,
- * PUBLIC:    int (*)(void *, const void *), uint32_t));
  */
 int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
@@ -600,11 +582,7 @@ err1:
 }
 
 /*
- * __qam_salvage --
  *	Safely dump out all recnos and data on a queue page.
- *
- * PUBLIC: int __qam_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *,
- * PUBLIC:     void *, int (*)(void *, const void *), uint32_t));
  */
 int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)

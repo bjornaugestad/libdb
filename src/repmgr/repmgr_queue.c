@@ -14,8 +14,6 @@ static REPMGR_MESSAGE *available_work(ENV *);
 
 /*
  * Deallocates memory used by all messages on the queue.
- *
- * PUBLIC: int __repmgr_queue_destroy (ENV *);
  */
 int __repmgr_queue_destroy(ENV *env)
 {
@@ -41,9 +39,6 @@ int __repmgr_queue_destroy(ENV *env)
 }
 
 /*
- * PUBLIC: int __repmgr_queue_get __P((ENV *,
- * PUBLIC:     REPMGR_MESSAGE **, REPMGR_RUNNABLE *));
- *
  * Get the first input message from the queue and return it to the caller.  The
  * caller hereby takes responsibility for the entire message buffer, and should
  * free it when done.
@@ -109,8 +104,6 @@ static REPMGR_MESSAGE *available_work(ENV *env)
 }
 
 /*
- * PUBLIC: int __repmgr_queue_put (ENV *, REPMGR_MESSAGE *);
- *
  * !!!
  * Caller must hold repmgr->mutex.
  */
@@ -127,8 +120,6 @@ int __repmgr_queue_put(ENV *env, REPMGR_MESSAGE *msg)
 }
 
 /*
- * PUBLIC: int __repmgr_queue_size (ENV *);
- *
  * !!!
  * Caller must hold repmgr->mutex.
  */

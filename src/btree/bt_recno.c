@@ -94,11 +94,7 @@ static int __ram_ca_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
     }
 
 /*
- * __ram_open --
  *	Recno open function.
- *
- * PUBLIC: int __ram_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
 int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
@@ -143,10 +139,7 @@ int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attr
 }
 
 /*
- * __ram_append --
  *	Recno append function.
- *
- * PUBLIC: int __ram_append (DBC *, DBT *, DBT *);
  */
 int __ram_append(DBC *dbc, DBT *key, DBT *data)
 {
@@ -175,10 +168,7 @@ int __ram_append(DBC *dbc, DBT *key, DBT *data)
 }
 
 /*
- * __ramc_del --
  *	Recno DBC->del function.
- *
- * PUBLIC: int __ramc_del (DBC *, uint32_t);
  */
 int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
@@ -331,11 +321,7 @@ err:
 }
 
 /*
- * __ramc_get --
  *	Recno DBC->get function.
- *
- * PUBLIC: int __ramc_get
- * PUBLIC:     (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
 int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
@@ -569,10 +555,7 @@ err:
 }
 
 /*
- * __ramc_put --
  *	Recno DBC->put function.
- *
- * PUBLIC: int __ramc_put (DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
  */
 int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
@@ -833,10 +816,7 @@ iafter:
 }
 
 /*
- * __ram_ca --
  *	Adjust cursors.  Returns the number of relevant cursors.
- *
- * PUBLIC: int __ram_ca (DBC *, ca_recno_arg, int *);
  */
 int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
 {
@@ -883,10 +863,7 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
 }
 
 /*
- * __ram_getno --
  *	Check the user's record number, and make sure we've seen it.
- *
- * PUBLIC: int __ram_getno (DBC *, const DBT *, db_recno_t *, int);
  */
 int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
 {
@@ -917,7 +894,6 @@ int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
 }
 
 /*
- * __ram_update --
  *	Ensure the tree has records up to and including the specified one.
  */
 static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
@@ -969,7 +945,6 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
 }
 
 /*
- * __ram_source --
  *	Load information about the backing file.
  */
 static int __ram_source(DB *dbp)
@@ -1005,10 +980,7 @@ static int __ram_source(DB *dbp)
 }
 
 /*
- * __ram_writeback --
  *	Rewrite the backing file.
- *
- * PUBLIC: int __ram_writeback (DB *);
  */
 int __ram_writeback(DB *dbp)
 {
@@ -1160,7 +1132,6 @@ done: /* Close the file descriptor. */
 }
 
 /*
- * __ram_sread --
  *	Read records from a source file.
  */
 static int __ram_sread(DBC *dbc, db_recno_t top)
@@ -1257,7 +1228,6 @@ err:
 }
 
 /*
- * __ram_add --
  *	Add records into the tree.
  */
 static int __ram_add(DBC *dbc, db_recno_t *recnop, DBT *data, uint32_t flags, uint32_t bi_flags)

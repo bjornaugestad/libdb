@@ -16,10 +16,6 @@
 
 #ifdef CONFIG_TEST
 /*
- * PUBLIC: int tcl_Mutex __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_Mutex --
  *      Implements dbenv->mutex_alloc method.
  */
 int
@@ -84,10 +80,6 @@ tcl_Mutex(interp, objc, objv, dbenv)
 }
 
 /*
- * PUBLIC: int tcl_MutFree __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_MutFree --
  *      Implements dbenv->mutex_free method.
  */
 int
@@ -113,9 +105,6 @@ tcl_MutFree(interp, objc, objv, dbenv)
 }
 
 /*
- * PUBLIC: int tcl_MutGet (Tcl_Interp *, DB_ENV *, int);
- *
- * tcl_MutGet --
  *      Implements dbenv->mutex_get_* methods.
  */
 int
@@ -160,10 +149,6 @@ tcl_MutGet(interp, dbenv, op)
 }
 
 /*
- * PUBLIC: int tcl_MutLock __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_MutLock --
  *      Implements dbenv->mutex_lock method.
  */
 int
@@ -189,10 +174,6 @@ tcl_MutLock(interp, objc, objv, dbenv)
 }
 
 /*
- * PUBLIC: int tcl_MutSet __P((Tcl_Interp *, Tcl_Obj *,
- * PUBLIC:    DB_ENV *, int));
- *
- * tcl_MutSet --
  *      Implements dbenv->mutex_set methods.
  */
 int
@@ -230,10 +211,6 @@ tcl_MutSet(interp, obj, dbenv, op)
 }
 
 /*
- * PUBLIC: int tcl_MutStat __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_MutStat --
  *      Implements dbenv->mutex_stat method.
  */
 int
@@ -299,10 +276,6 @@ error:	__os_ufree(dbenv->env, sp);
 }
 
 /*
- * PUBLIC: int tcl_MutStatPrint __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_MutStat --
  *      Implements dbenv->mutex_stat_print method.
  */
 int
@@ -358,10 +331,6 @@ error:
 }
 
 /*
- * PUBLIC: int tcl_MutUnlock __P((Tcl_Interp *, int, Tcl_Obj * CONST*,
- * PUBLIC:    DB_ENV *));
- *
- * tcl_MutUnlock --
  *      Implements dbenv->mutex_unlock method.
  */
 int

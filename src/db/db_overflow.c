@@ -58,11 +58,7 @@
  */
 
 /*
- * __db_goff --
  *	Get an offpage item.
- *
- * PUBLIC: int __db_goff __P((DBC *,
- * PUBLIC:     DBT *, uint32_t, db_pgno_t, void **, uint32_t *));
  */
 int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uint32_t *bpsz)
 {
@@ -212,10 +208,7 @@ skip_alloc:
 }
 
 /*
- * __db_poff --
  *	Put an offpage item.
- *
- * PUBLIC: int __db_poff (DBC *, const DBT *, db_pgno_t *);
  */
 int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
 {
@@ -354,10 +347,7 @@ err:
 }
 
 /*
- * __db_ovref --
  *	Decrement the reference count on an overflow page.
- *
- * PUBLIC: int __db_ovref (DBC *, db_pgno_t);
  */
 int __db_ovref(DBC *dbc, db_pgno_t pgno)
 {
@@ -395,10 +385,7 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
 }
 
 /*
- * __db_doff --
  *	Delete an offpage chain of overflow pages.
- *
- * PUBLIC: int __db_doff (DBC *, db_pgno_t);
  */
 int __db_doff(DBC *dbc, db_pgno_t pgno)
 {
@@ -454,7 +441,6 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
 }
 
 /*
- * __db_moff --
  *	Match on overflow pages.
  *
  * Given a starting page number and a key, return <0, 0, >0 to indicate if the
@@ -466,9 +452,6 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
  * __db_moff and __db_coff are generic functions useful in searching and
  * ordering off page items. __db_moff matches an overflow DBT with an offpage
  * item. __db_coff compares two offpage items for lexicographic sort order.
- *
- * PUBLIC: int __db_moff __P((DBC *, const DBT *, db_pgno_t, uint32_t,
- * PUBLIC:     int (*)(DB *, const DBT *, const DBT *), int *));
  */
 int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
     int (*cmpfunc)(DB *, const DBT *, const DBT *), int *cmpp)
@@ -535,7 +518,6 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
 }
 
 /*
- * __db_coff --
  *	Match two offpage dbts.
  *
  * The DBTs must both refer to offpage items.
@@ -547,9 +529,6 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
  * be simple to extend it for use with B_OVERFLOW type items. It would only
  * require extracting the total length, and page number, dependent on the
  * DBT type.
- *
- * PUBLIC: int __db_coff __P((DBC *, const DBT *, const DBT *,
- * PUBLIC:     int (*)(DB *, const DBT *, const DBT *), int *));
  */
 int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
     int (*cmpfunc)(DB *, const DBT *, const DBT *), int *cmpp)

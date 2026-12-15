@@ -18,10 +18,7 @@
 static int __dbreg_check_master(ENV *, uint8_t *, char *);
 
 /*
- * __dbreg_add_dbentry --
  *	Adds a DB entry to the dbreg DB entry table.
- *
- * PUBLIC: int __dbreg_add_dbentry (ENV *, DB_LOG *, DB *, int32_t);
  */
 int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, DB *dbp, int32_t ndx)
 {
@@ -60,10 +57,7 @@ err:
 }
 
 /*
- * __dbreg_rem_dbentry
  *	Remove an entry from the DB entry table.
- *
- * PUBLIC: int __dbreg_rem_dbentry (DB_LOG *, int32_t);
  */
 int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
 {
@@ -78,10 +72,7 @@ int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
 }
 
 /*
- * __dbreg_log_files --
  *	Put a DBREG_CHKPNT/CLOSE log record for each open database.
- *
- * PUBLIC: int __dbreg_log_files (ENV *, uint32_t);
  */
 int __dbreg_log_files(ENV *env, uint32_t opcode)
 {
@@ -139,11 +130,6 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
     return ret;
 }
 
-/*
- * __dbreg_log_nofiles --
- *
- * PUBLIC: int __dbreg_log_nofiles (ENV *);
- */
 int __dbreg_log_nofiles(ENV *env)
 {
     DB_LOG *dblp;
@@ -155,14 +141,11 @@ int __dbreg_log_nofiles(ENV *env)
     return (SH_TAILQ_EMPTY(&lp->fq));
 }
 /*
- * __dbreg_close_files --
  *	Remove the id's of open files and actually close those
  *	files that were opened by the recovery daemon.  We sync the
  *	file, unless its mpf pointer has been NULLed by a db_remove or
  *	db_rename.  We may not have flushed the log_register record that
  *	closes the file.
- *
- * PUBLIC: int __dbreg_close_files (ENV *, int);
  */
 int __dbreg_close_files(ENV *env, int do_restored)
 {
@@ -224,9 +207,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
 }
 
 /*
- * __dbreg_close_file --
  *	Close a database file opened by recovery.
- * PUBLIC: int __dbreg_close_file (ENV *, FNAME *);
  */
 int __dbreg_close_file(ENV *env, FNAME *fnp)
 {
@@ -244,12 +225,9 @@ int __dbreg_close_file(ENV *env, FNAME *fnp)
 }
 
 /*
- * __dbreg_mark_restored --
  *	Mark files when we change replication roles and there are outstanding
  * prepared txns that may use these files.  These will be invalidated later
  * when all outstanding prepared txns are resolved.
- *
- * PUBLIC: int __dbreg_mark_restored (ENV *);
  */
 int __dbreg_mark_restored(ENV *env)
 {
@@ -274,12 +252,9 @@ int __dbreg_mark_restored(ENV *env)
 }
 
 /*
- * __dbreg_invalidate_files --
  *	Invalidate files when we change replication roles.  Save the
  * id so that another process will be able to clean up the information
  * when it notices.
- *
- * PUBLIC: int __dbreg_invalidate_files (ENV *, int);
  */
 int __dbreg_invalidate_files(ENV *env, int do_restored)
 {
@@ -321,10 +296,7 @@ err:
 }
 
 /*
- * __dbreg_id_to_db --
  *	Return the DB corresponding to the specified dbreg id.
- *
- * PUBLIC: int __dbreg_id_to_db (ENV *, DB_TXN *, DB **, int32_t, int);
  */
 int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
 {
@@ -453,11 +425,8 @@ err:
 }
 
 /*
- * __dbreg_id_to_fname --
  *	Traverse the shared-memory region looking for the entry that
  *	matches the passed dbreg id.  Returns 0 on success; -1 on error.
- *
- * PUBLIC: int __dbreg_id_to_fname (DB_LOG *, int32_t, int, FNAME **);
  */
 int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
 {
@@ -485,11 +454,8 @@ int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
     return ret;
 }
 /*
- * __dbreg_fid_to_fname --
  *	Traverse the shared-memory region looking for the entry that
  *	matches the passed file unique id.  Returns 0 on success; -1 on error.
- *
- * PUBLIC: int __dbreg_fid_to_fname (DB_LOG *, uint8_t *, int, FNAME **);
  */
 int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnamep)
 {
@@ -518,13 +484,9 @@ int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnam
 }
 
 /*
- * __dbreg_get_name
- *
  * Interface to get name of registered files.  This is mainly diagnostic
  * and the name passed could be transient unless there is something
  * ensuring that the file cannot be closed.
- *
- * PUBLIC: int __dbreg_get_name (ENV *, uint8_t *, char **, char **);
  */
 int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
 {
@@ -532,7 +494,6 @@ int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
 }
 
 /*
- * __dbreg_get_name_locked --
  *	__dbreg_get_name, but the caller may already hold mtx_filelist.
  *
  *	This exists for the lock-object dump (L1).  __lock_printlock resolved a
@@ -548,9 +509,6 @@ int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
  *	walk, and tell this function not to take it again -- which also makes the
  *	whole dump see one consistent view of the file-name list instead of
  *	re-locking per lock.
- *
- * PUBLIC: int __dbreg_get_name_locked
- * PUBLIC:     (ENV *, uint8_t *, char **, char **, int);
  */
 int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep, int have_lock)
 {
@@ -570,12 +528,8 @@ int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep
 }
 
 /*
- * __dbreg_do_open --
  *	Open files referenced in the log.  This is the part of the open that
  * is not protected by the thread mutex.
- * PUBLIC: int __dbreg_do_open __P((ENV *,
- * PUBLIC:     DB_TXN *, DB_LOG *, uint8_t *, char *, DBTYPE,
- * PUBLIC:     int32_t, db_pgno_t, void *, uint32_t, uint32_t));
  */
 int __dbreg_do_open(ENV *env, DB_TXN *txn, DB_LOG *lp, uint8_t *uid, char *name, DBTYPE ftype,
     int32_t ndx, db_pgno_t meta_pgno, void *info, uint32_t id, uint32_t opcode)
@@ -758,7 +712,6 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
 }
 
 /*
- * __dbreg_lazy_id --
  *	When a replication client gets upgraded to being a replication master,
  * it may have database handles open that have not been assigned an ID, but
  * which have become legal to use for logging.
@@ -772,8 +725,6 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
  *	We first revoke any old id this handle may have had.  That can happen
  * if a master becomes a client and then becomes a master again and
  * there are other processes with valid open handles to this env.
- *
- * PUBLIC: int __dbreg_lazy_id (DB *);
  */
 int __dbreg_lazy_id(DB *dbp)
 {

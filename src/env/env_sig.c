@@ -42,10 +42,7 @@
 #endif
 
 /*
- * __env_struct_sig --
  *	Compute signature of structures.
- *
- * PUBLIC: uint32_t __env_struct_sig (void);
  */
 uint32_t __env_struct_sig(void)
 {

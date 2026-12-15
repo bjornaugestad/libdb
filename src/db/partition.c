@@ -320,7 +320,6 @@ err:
 }
 
 /*
- * __partition_chk_meta --
  * Check for a consistent meta data page and parameters when opening a
  * partitioned database.
  */
@@ -445,7 +444,6 @@ static int __part_key_cmp(const void *a, const void *b)
     return (ka->compare(ka->dbp, ka->key, kb->key));
 }
 /*
- * __partition_setup_keys --
  *	Get the partition keys into memory, or put them to disk if we
  * are creating a partitioned database.
  */
@@ -878,9 +876,7 @@ err:
 }
 
 /*
- * __partc_put --
  *	cursor put opeartion on a partitioned cursor.
- *
  */
 static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
@@ -944,9 +940,7 @@ err:
 }
 
 /*
- * __partc_del
  *	Delete interface to partitioned cursors.
- *
  */
 static int __partc_del(DBC *dbc, uint32_t flags)
 {
@@ -959,9 +953,7 @@ static int __partc_del(DBC *dbc, uint32_t flags)
 }
 
 /*
- * __partc_writelock
  *	Writelock interface to partitioned cursors.
- *
  */
 static int __partc_writelock(DBC *dbc)
 {
@@ -990,7 +982,6 @@ static int __partc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
 }
 
 /*
- * __partc_destroy --
  *	Destroy a single cursor.
  */
 static int __partc_destroy(DBC *dbc)
@@ -1732,10 +1723,8 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
 }
 
 /*
- * __partition_set_dirs --
  *	Set the directories for creating the partition databases.
  * They must be in the environment.
- * PUBLIC: int __partition_set_dirs (DB *, const char **);
  */
 int __partition_set_dirs(DB *dbp, const char **dirp)
 {

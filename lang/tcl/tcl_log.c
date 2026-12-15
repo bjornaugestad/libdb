@@ -18,12 +18,6 @@
 #ifdef CONFIG_TEST
 static int tcl_LogcGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_LOGC *);
 
-/*
- * tcl_LogArchive --
- *
- * PUBLIC: int tcl_LogArchive __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LogArchive(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -89,12 +83,6 @@ tcl_LogArchive(interp, objc, objv, dbenv)
     return result;
 }
 
-/*
- * tcl_LogCompare --
- *
- * PUBLIC: int tcl_LogCompare __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*));
- */
 int
 tcl_LogCompare(interp, objc, objv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -128,12 +116,6 @@ tcl_LogCompare(interp, objc, objv)
     return result;
 }
 
-/*
- * tcl_LogFile --
- *
- * PUBLIC: int tcl_LogFile __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LogFile(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -187,12 +169,6 @@ tcl_LogFile(interp, objc, objv, dbenv)
     return result;
 }
 
-/*
- * tcl_LogFlush --
- *
- * PUBLIC: int tcl_LogFlush __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LogFlush(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -237,12 +213,6 @@ int tcl_LogGet(interp, objc, objv, dbenv)
     return TCL_ERROR;
 }
 
-/*
- * tcl_LogPut --
- *
- * PUBLIC: int tcl_LogPut __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LogPut(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -319,12 +289,6 @@ tcl_LogPut(interp, objc, objv, dbenv)
         __os_free(NULL, dtmp);
     return result;
 }
-/*
- * tcl_LogStat --
- *
- * PUBLIC: int tcl_LogStat __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LogStat(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -394,12 +358,6 @@ error:
     return result;
 }
 
-/*
- * tcl_LogStatPrint --
- *
- * PUBLIC: int tcl_LogStatPrint __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LogStatPrint(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -453,10 +411,7 @@ error:
 }
 
 /*
- * logc_Cmd --
  *	Implements the log cursor command.
- *
- * PUBLIC: int logc_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
  */
 int
 logc_Cmd(clientData, interp, objc, objv)
@@ -695,11 +650,7 @@ enum logwhich {
 };
 
 /*
- * tcl_LogConfig --
  *	Call DB_ENV->log_set_config().
- *
- * PUBLIC: int tcl_LogConfig
- * PUBLIC:     (Tcl_Interp *, DB_ENV *, Tcl_Obj *, Tcl_Obj *);
  */
 int
 tcl_LogConfig(interp, dbenv, which, onoff)
@@ -762,11 +713,7 @@ tcl_LogConfig(interp, dbenv, which, onoff)
 }
 
 /*
- * tcl_LogGetConfig --
  *	Call DB_ENV->rep_get_config().
- *
- * PUBLIC: int tcl_LogGetConfig
- * PUBLIC:     (Tcl_Interp *, DB_ENV *, Tcl_Obj *);
  */
 int
 tcl_LogGetConfig(interp, dbenv, which)

@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __os_getenv --
  *	Retrieve an environment variable.
- *
- * PUBLIC: int __os_getenv (ENV *, const char *, char **, size_t);
  */
 int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
 {

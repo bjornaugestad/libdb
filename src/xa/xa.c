@@ -58,7 +58,6 @@ const struct xa_switch_t db_xa_switch = {
 };
 
 /*
- * __xa_get_txn --
  *	Return a pointer to the current transaction structure for the
  * designated environment.  We take the XA flags so we can specifically
  * test for TMJOIN and TMRESUME.  These are testing for compliance with
@@ -74,7 +73,6 @@ const struct xa_switch_t db_xa_switch = {
  * In addition, we use this to retrieve the current txn during __db_xa_end.
  * In this case, the td and the txn should exist and the txn should currently
  * be associated.
- *
  */
 static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_long flags, int ending)
 {
@@ -220,7 +218,6 @@ static int __xa_thread_enter(ENV *env, DB_THREAD_INFO **ipp)
 }
 
 /*
- * __xa_txn_get_prepared --
  *	Wrap the internal call to __txn_get_prepared so that we can call
  * it from XA. XA routines are not considered to be running "inside" the
  * library, so when they make calls into the library, we need to use interface
@@ -251,7 +248,6 @@ static int __xa_txn_get_prepared(
      DB_REGISTER | DB_RECOVER)
 
 /*
- * __db_xa_open --
  *	The open call in the XA protocol.  The rmid field is an id number
  * that the TM assigned us and will pass us on every xa call.  We need to
  * map that rmid number into a env structure that we create during
@@ -345,7 +341,6 @@ err:
 }
 
 /*
- * __db_xa_close --
  *	The close call of the XA protocol.  The only trickiness here
  * is that if there are any active transactions, we must fail.  It is
  * *not* an error to call close on an environment that has already been
@@ -427,7 +422,6 @@ out:
 }
 
 /*
- * __db_xa_start --
  *	Begin a transaction for the current resource manager.
  */
 static int __db_xa_start(XID *xid, int rmid, long arg_flags)
@@ -488,7 +482,6 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 }
 
 /*
- * __db_xa_end --
  *	Disassociate the current transaction from the current process.
  */
 static int __db_xa_end(XID *xid, int rmid, long arg_flags)
@@ -620,7 +613,6 @@ err:
 }
 
 /*
- * __db_xa_prepare --
  *	Sync the log to disk so we can guarantee recoverability.
  */
 static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
@@ -698,7 +690,6 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
 }
 
 /*
- * __db_xa_commit --
  *	Commit the transaction
  */
 static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
@@ -786,7 +777,6 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
 }
 
 /*
- * __db_xa_recover --
  *	Returns a list of prepared and heuristically completed transactions.
  *
  * The return value is the number of xids placed into the xid array (less
@@ -821,7 +811,6 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
 }
 
 /*
- * __db_xa_rollback
  *	Abort an XA transaction.
  */
 static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
@@ -898,7 +887,6 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
 }
 
 /*
- * __db_xa_forget --
  *	Forget about an XID for a transaction that was heuristically
  * completed.  Since we do not heuristically complete anything, I
  * don't think we have to do anything here, but we should make sure
@@ -949,7 +937,6 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 }
 
 /*
- * __db_xa_complete --
  *	Used to wait for asynchronous operations to complete.  Since we're
  *	not doing asynch, this is an invalid operation.
  */

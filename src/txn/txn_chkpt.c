@@ -51,11 +51,7 @@
 #endif
 
 /*
- * __txn_checkpoint_pp --
  *	ENV->txn_checkpoint pre/post processing.
- *
- * PUBLIC: int __txn_checkpoint_pp
- * PUBLIC:     (DB_ENV *, uint32_t, uint32_t, uint32_t);
  */
 int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
@@ -86,11 +82,7 @@ int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32
 }
 
 /*
- * __txn_checkpoint --
  *	ENV->txn_checkpoint.
- *
- * PUBLIC: int __txn_checkpoint
- * PUBLIC:	(ENV *, uint32_t, uint32_t, uint32_t);
  */
 int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
@@ -372,7 +364,6 @@ err:
 }
 
 /*
- * __txn_getactive --
  *	 Find the oldest active transaction and figure out its "begin" LSN.
  *	 This is the lowest LSN we can checkpoint, since any record written
  *	 after it may be involved in a transaction and may therefore need
@@ -382,8 +373,6 @@ err:
  *	 transition.  If it is then we don't care about this txn because it
  *	 must be starting after we set the initial value of lsnp in the caller.
  *	 All txns must initialize their begin_lsn before writing to the log.
- *
- * PUBLIC: int __txn_getactive (ENV *, DB_LSN *);
  */
 int __txn_getactive(ENV *env, DB_LSN *lsnp)
 {
@@ -423,10 +412,7 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
 }
 
 /*
- * __txn_getckp --
  *	Get the LSN of the last transaction checkpoint.
- *
- * PUBLIC: int __txn_getckp (ENV *, DB_LSN *);
  */
 int __txn_getckp(ENV *env, DB_LSN *lsnp)
 {
@@ -449,12 +435,9 @@ int __txn_getckp(ENV *env, DB_LSN *lsnp)
 }
 
 /*
- * __txn_updateckp --
  *	Update the last_ckp field in the transaction region.  This happens
  * at the end of a normal checkpoint and also when a replication client
  * receives a checkpoint record.
- *
- * PUBLIC: int __txn_updateckp (ENV *, DB_LSN *);
  */
 int __txn_updateckp(ENV *env, DB_LSN *lsnp)
 {

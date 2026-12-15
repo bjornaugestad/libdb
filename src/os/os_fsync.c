@@ -29,10 +29,7 @@ int fd;
 #endif
 
 /*
- * __os_fsync --
  *	Flush a file descriptor.
- *
- * PUBLIC: int __os_fsync (ENV *, DB_FH *);
  */
 int __os_fsync(ENV *env, DB_FH *fhp)
 {

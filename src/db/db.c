@@ -67,11 +67,7 @@ static int __qam_testdocopy(DB *, const char *);
  */
 
 /*
- * __db_master_open --
  *	Open up a handle on a master database.
- *
- * PUBLIC: int __db_master_open __P((DB *, DB_THREAD_INFO *,
- * PUBLIC:     DB_TXN *, const char *, uint32_t, int, DB **));
  */
 int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, uint32_t flags,
     int mode, DB **dbpp)
@@ -136,11 +132,7 @@ err:
 }
 
 /*
- * __db_master_update --
  *	Add/Open/Remove a subdatabase from a master database.
- *
- * PUBLIC: int __db_master_update __P((DB *, DB *, DB_THREAD_INFO *, DB_TXN *,
- * PUBLIC:      const char *, DBTYPE, mu_action, const char *, uint32_t));
  */
 int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *subdb,
     DBTYPE type, mu_action action, const char *newname, uint32_t flags)
@@ -373,12 +365,6 @@ done: /*
     return ret;
 }
 
-/*
- * __env_dbreg_setup --
- *
- * PUBLIC: int __env_dbreg_setup __P((DB *,
- * PUBLIC:      DB_TXN *, const char *, const char *, uint32_t));
- */
 int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id)
 {
     ENV *env;
@@ -410,11 +396,7 @@ int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname
 }
 
 /*
- * __env_setup --
  *	Set up the underlying environment during a db_open.
- *
- * PUBLIC: int __env_setup __P((DB *,
- * PUBLIC:     DB_TXN *, const char *, const char *, uint32_t, uint32_t));
  */
 int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id,
     uint32_t flags)
@@ -542,10 +524,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
 }
 
 /*
- * __env_mpool --
  *	Set up the underlying environment cache during a db_open.
- *
- * PUBLIC: int __env_mpool (DB *, const char *, uint32_t);
  */
 int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
 {
@@ -694,10 +673,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
 }
 
 /*
- * __db_close --
  *	DB->close method.
- *
- * PUBLIC: int __db_close (DB *, DB_TXN *, uint32_t);
  */
 int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
 {
@@ -744,14 +720,11 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
 }
 
 /*
- * __db_refresh --
  *	Refresh the DB structure, releasing any allocated resources.
  * This does most of the work of closing files now because refresh
  * is what is used during abort processing (since we can't destroy
  * the actual handle) and during abort processing, we may have a
  * fully opened handle.
- *
- * PUBLIC: int __db_refresh (DB *, DB_TXN *, uint32_t, int *, int);
  */
 int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int reuse)
 {
@@ -1165,7 +1138,6 @@ never_opened:
 }
 
 /*
- * __db_disassociate --
  *	Destroy the association between a given secondary and its primary.
  */
 static int __db_disassociate(DB *sdbp)
@@ -1203,7 +1175,6 @@ static int __db_disassociate(DB *sdbp)
 }
 
 /*
- * __db_disassociate_foreign --
  *     Destroy the association between a given secondary and its foreign.
  */
 static int __db_disassociate_foreign(DB *sdbp)
@@ -1233,10 +1204,7 @@ static int __db_disassociate_foreign(DB *sdbp)
 }
 
 /*
- * __db_log_page
  *	Log a meta-data or root page during a subdatabase create operation.
- *
- * PUBLIC: int __db_log_page (DB *, DB_TXN *, DB_LSN *, db_pgno_t, PAGE *);
  */
 int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
 {
@@ -1261,13 +1229,7 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
 }
 
 /*
- * __db_walk_cursors
  *	Walk all cursors for a database.
- *
- * PUBLIC: int __db_walk_cursors __P((DB *, DBC *,
- * PUBLIC:	int (*) __P((DBC *, DBC *,
- * PUBLIC:      uint32_t *, db_pgno_t, uint32_t, void *)),
- * PUBLIC:      uint32_t *, db_pgno_t, uint32_t, void *));
  */
 int __db_walk_cursors(DB *dbp, DBC *my_dbc,
     int (*func)(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *), uint32_t *countp,
@@ -1352,11 +1314,7 @@ loop:
 }
 
 /*
- * __db_backup_name
  *	Create the backup file name for a given file.
- *
- * PUBLIC: int __db_backup_name __P((ENV *,
- * PUBLIC:     const char *, DB_TXN *, char **));
  */
 #undef BACKUP_PREFIX
 #define BACKUP_PREFIX "__db."
@@ -1417,12 +1375,7 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
 
 #ifdef CONFIG_TEST
 /*
- * __db_testcopy
  *	Create a copy of all backup files and our "main" DB.
- *
- * PUBLIC: #ifdef CONFIG_TEST
- * PUBLIC: int __db_testcopy (ENV *, DB *, const char *);
- * PUBLIC: #endif
  */
 int __db_testcopy(env, dbp, name)
 ENV *env;
@@ -1484,9 +1437,7 @@ done:
 }
 
 /*
- * __db_testdocopy
  *	Create a copy of all backup files and our "main" DB.
- * PUBLIC: int __db_testdocopy (ENV *, const char *);
  */
 int __db_testdocopy(env, name)
 ENV *env;

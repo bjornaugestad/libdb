@@ -12,10 +12,7 @@
 #include "dbinc/txn.h"
 
 /*
- * __txn_env_create --
  *	Transaction specific initialization of the DB_ENV structure.
- *
- * PUBLIC: int __txn_env_create (DB_ENV *);
  */
 int __txn_env_create(DB_ENV *dbenv)
 {
@@ -31,18 +28,12 @@ int __txn_env_create(DB_ENV *dbenv)
 }
 
 /*
- * __txn_env_destroy --
  *	Transaction specific destruction of the DB_ENV structure.
- *
- * PUBLIC: void __txn_env_destroy (DB_ENV *);
  */
 void __txn_env_destroy(DB_ENV *dbenv __attribute__((unused)))
 {
 }
 
-/*
- * PUBLIC: int __txn_get_tx_max (DB_ENV *, uint32_t *);
- */
 int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
 {
     ENV *env;
@@ -60,10 +51,7 @@ int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
 }
 
 /*
- * __txn_set_tx_max --
  *	DB_ENV->set_tx_max.
- *
- * PUBLIC: int __txn_set_tx_max (DB_ENV *, uint32_t);
  */
 int __txn_set_tx_max(DB_ENV *dbenv, uint32_t tx_max)
 {
@@ -77,9 +65,6 @@ int __txn_set_tx_max(DB_ENV *dbenv, uint32_t tx_max)
     return 0;
 }
 
-/*
- * PUBLIC: int __txn_get_tx_timestamp (DB_ENV *, time_t *);
- */
 int __txn_get_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 {
     *timestamp = dbenv->tx_timestamp;
@@ -87,10 +72,7 @@ int __txn_get_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 }
 
 /*
- * __txn_set_tx_timestamp --
  *	Set the transaction recovery timestamp.
- *
- * PUBLIC: int __txn_set_tx_timestamp (DB_ENV *, time_t *);
  */
 int __txn_set_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 {

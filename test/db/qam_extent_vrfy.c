@@ -57,7 +57,6 @@ static int checks = 0;
     } while (0)
 
 /*
- * build_queue --
  *	Build a queue with tiny extents and a small page size, so the data
  *	lands in many separate extent files and the main .db holds only its
  *	meta page -- the shape that made the 5.3.35 bound degenerate.
@@ -107,7 +106,6 @@ static int build_queue(const char *path)
 }
 
 /*
- * count_extents --
  *	How many __dbq.<name>.<id> files exist, and the name of the first.
  */
 static int count_extents(char *firstp, size_t firstlen)
@@ -138,7 +136,6 @@ static int count_extents(char *firstp, size_t firstlen)
 }
 
 /*
- * corrupt_extent_page --
  *	Set the page-type byte of the first page of an extent file to an
  *	invalid value.  Offset 25 is the type field of a Berkeley DB page.
  */
@@ -165,7 +162,6 @@ static int corrupt_extent_page(const char *path)
 }
 
 /*
- * verify_db --
  *	DB->verify() consumes the handle on both success and failure.
  */
 static int verify_db(const char *path)

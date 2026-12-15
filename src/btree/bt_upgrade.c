@@ -14,10 +14,7 @@
 #include "dbinc/btree.h"
 
 /*
- * __bam_30_btreemeta --
  *	Upgrade the metadata pages from version 6 to version 7.
- *
- * PUBLIC: int __bam_30_btreemeta (DB *, char *, uint8_t *);
  */
 int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
 {
@@ -56,11 +53,7 @@ int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
 }
 
 /*
- * __bam_31_btreemeta --
  *	Upgrade the database from version 7 to version 8.
- *
- * PUBLIC: int __bam_31_btreemeta
- * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
     uint32_t flags, DB_FH *fhp __attribute__((unused)), PAGE *h, int *dirtyp)
@@ -99,11 +92,7 @@ int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attrib
 }
 
 /*
- * __bam_31_lbtree --
  *	Upgrade the database btree leaf pages.
- *
- * PUBLIC: int __bam_31_lbtree
- * PUBLIC:      (DB *, char *, uint32_t, DB_FH *, PAGE *, int *);
  */
 int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *h, int *dirtyp)
 {

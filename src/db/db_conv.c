@@ -51,10 +51,7 @@
 #include "dbinc/qam.h"
 
 /*
- * __db_pgin --
  *	Primary page-swap routine.
- *
- * PUBLIC: int __db_pgin (DB_ENV *, db_pgno_t, void *, DBT *);
  */
 int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
@@ -210,10 +207,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 }
 
 /*
- * __db_pgout --
  *	Primary page-swap routine.
- *
- * PUBLIC: int __db_pgout (DB_ENV *, db_pgno_t, void *, DBT *);
  */
 int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
@@ -301,10 +295,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 }
 
 /*
- * __db_decrypt_pg --
  *      Utility function to decrypt a db page.
- *
- * PUBLIC: int __db_decrypt_pg (ENV *, DB *, PAGE *);
  */
 int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
 {
@@ -356,11 +347,7 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
 }
 
 /*
- * __db_encrypt_and_checksum_pg --
  *	Utility function to encrypt and checksum a db page.
- *
- * PUBLIC: int __db_encrypt_and_checksum_pg
- * PUBLIC:     (ENV *, DB *, PAGE *);
  */
 int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
 {
@@ -432,10 +419,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
 }
 
 /*
- * __db_metaswap --
  *	Byteswap the common part of the meta-data page.
- *
- * PUBLIC: void __db_metaswap (PAGE *);
  */
 void __db_metaswap(PAGE *pg)
 {
@@ -460,11 +444,7 @@ void __db_metaswap(PAGE *pg)
 }
 
 /*
- * __db_byteswap --
  *	Byteswap an ordinary database page.
- *
- * PUBLIC: int __db_byteswap
- * PUBLIC:         (DB *, db_pgno_t, PAGE *, size_t, int);
  */
 int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
 {
@@ -668,15 +648,11 @@ out:
 }
 
 /*
- * __db_pageswap --
  *	Byteswap any database page.  Normally, the page to be swapped will be
  *	referenced by the "pp" argument and the pdata argument will be NULL.
  *	This function is also called by automatically generated log functions,
  *	where the page may be split into separate header and data parts.  In
  *	that case, pdata is not NULL we reconsitute
- *
- * PUBLIC: int __db_pageswap
- * PUBLIC:         (ENV *, DB *, void *, size_t, DBT *, int);
  */
 int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
 {
@@ -754,11 +730,7 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
 }
 
 /*
- * __db_recordswap --
  *	Byteswap any database record.
- *
- * PUBLIC: void __db_recordswap __P((uint32_t,
- * PUBLIC:     uint32_t, void *, void *, uint32_t));
  */
 void __db_recordswap(uint32_t op, uint32_t size, void *hdr, void *data, uint32_t pgin)
 {

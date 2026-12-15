@@ -15,10 +15,7 @@
 static int __memp_trickle(ENV *, int, int *);
 
 /*
- * __memp_trickle_pp --
  *	ENV->memp_trickle pre/post processing.
- *
- * PUBLIC: int __memp_trickle_pp (DB_ENV *, int, int *);
  */
 int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
 {
@@ -37,7 +34,6 @@ int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
 }
 
 /*
- * __memp_trickle --
  *	ENV->memp_trickle.
  */
 static int __memp_trickle(ENV *env, int pct, int *nwrotep)

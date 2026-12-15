@@ -85,7 +85,7 @@ static int my_open(const char *name, int flags, ...)
 }
 
 /*
- * run -- write enough to roll the log so a new log file must be opened.
+ * write enough to roll the log so a new log file must be opened.
  * With do_inject set, that open gets EMFILE.  Afterwards the environment
  * must still be alive (a read returns something other than DB_RUNRECOVERY).
  */
@@ -164,7 +164,7 @@ static void run(const char *home, int do_inject)
 }
 
 /*
- * region_run -- open a fresh environment while a region-file (__db.NNN) open
+ * open a fresh environment while a region-file (__db.NNN) open
  * fails with EMFILE after the first region exists.  This exercises the
  * sibling site to __log_name: __env_attach_regions used to call __env_panic
  * on any post-REGION_CREATE error (abort, in diagnostic builds) rather than

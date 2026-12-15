@@ -23,12 +23,6 @@ static int	_LockMode (Tcl_Interp *, Tcl_Obj *, db_lockmode_t *);
 static int	_GetThisLock (Tcl_Interp *, DB_ENV *, uint32_t, uint32_t, DBT *, db_lockmode_t, char *);
 static void	_LockPutInfo (Tcl_Interp *, db_lockop_t, DB_LOCK *, uint32_t, DBT *);
 
-/*
- * tcl_LockDetect --
- *
- * PUBLIC: int tcl_LockDetect __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LockDetect(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -116,12 +110,6 @@ tcl_LockDetect(interp, objc, objv, dbenv)
     return result;
 }
 
-/*
- * tcl_LockGet --
- *
- * PUBLIC: int tcl_LockGet __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LockGet(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -200,12 +188,6 @@ out:
     return result;
 }
 
-/*
- * tcl_LockStat --
- *
- * PUBLIC: int tcl_LockStat __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LockStat(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -309,12 +291,6 @@ error:
     return result;
 }
 
-/*
- * tcl_LockStatPrint --
- *
- * PUBLIC: int tcl_LockStatPrint __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LockStatPrint(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -388,12 +364,6 @@ error:
 
 }
 
-/*
- * tcl_LockTimeout --
- *
- * PUBLIC: int tcl_LockTimeout __P((Tcl_Interp *, int,
- * PUBLIC:    Tcl_Obj * CONST*, DB_ENV *));
- */
 int
 tcl_LockTimeout(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */
@@ -422,7 +392,6 @@ tcl_LockTimeout(interp, objc, objv, dbenv)
 }
 
 /*
- * lock_Cmd --
  *	Implements the "lock" widget.
  */
 static int
@@ -488,11 +457,6 @@ lock_Cmd(clientData, interp, objc, objv)
     return result;
 }
 
-/*
- * tcl_LockVec --
- *
- * PUBLIC: int tcl_LockVec (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_ENV *);
- */
 int
 tcl_LockVec(interp, objc, objv, dbenv)
     Tcl_Interp *interp;		/* Interpreter */

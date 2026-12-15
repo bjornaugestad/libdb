@@ -16,11 +16,7 @@
 static int __rep_internal_init(ENV *, uint32_t);
 
 /*
- * __rep_verify --
  *	Handle a REP_VERIFY message.
- *
- * PUBLIC: int __rep_verify __P((ENV *, __rep_control_args *, DBT *,
- * PUBLIC:     int, time_t));
  */
 int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t savetime)
 {
@@ -226,10 +222,7 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
 }
 
 /*
- * __rep_verify_fail --
  *	Handle a REP_VERIFY_FAIL message.
- *
- * PUBLIC: int __rep_verify_fail (ENV *, __rep_control_args *);
  */
 int __rep_verify_fail(ENV *env, __rep_control_args *rp)
 {
@@ -357,10 +350,7 @@ unlock:
 }
 
 /*
- * __rep_verify_req --
  *	Handle a REP_VERIFY_REQ message.
- *
- * PUBLIC: int __rep_verify_req (ENV *, __rep_control_args *, int);
  */
 int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
 {
@@ -410,9 +400,6 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
     return (__logc_close(logc));
 }
 
-/*
- * PUBLIC: int __rep_dorecovery (ENV *, DB_LSN *, DB_LSN *);
- */
 int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
 {
     DBT mylog;
@@ -545,13 +532,10 @@ err:
 }
 
 /*
- * __rep_verify_match --
  *	We have just received a matching log record during verification.
  * Figure out if we're going to need to run recovery. If so, wait until
  * everything else has exited the library.  If not, set up the world
  * correctly and move forward.
- *
- * PUBLIC: int __rep_verify_match (ENV *, DB_LSN *, time_t);
  */
 int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
 {

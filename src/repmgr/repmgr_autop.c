@@ -9,10 +9,6 @@
 #include "dbinc/db_am.h"
 #include "dbinc_auto/repmgr_auto.h"
 
-/*
- * PUBLIC: int __repmgr_member_print __P((ENV *, DBT *, DB_LSN *,
- * PUBLIC:     db_recops, void *));
- */
 int __repmgr_member_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *info)
 {
@@ -20,9 +16,6 @@ int __repmgr_member_print(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     return (__log_print_record(env, dbtp, lsnp, "__repmgr_member", __repmgr_member_desc, info));
 }
 
-/*
- * PUBLIC: int __repmgr_init_print (ENV *, DB_DISTAB *);
- */
 int __repmgr_init_print(ENV *env, DB_DISTAB *dtabp)
 {
     int ret;

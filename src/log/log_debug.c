@@ -15,11 +15,7 @@
 static int __log_printf_int(ENV *, DB_TXN *, const char *, va_list);
 
 /*
- * __log_printf_capi --
  *	Write a printf-style format string into the DB log.
- *
- * PUBLIC: int __log_printf_capi (DB_ENV *, DB_TXN *, const char *, ...)
- * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int
 #ifdef STDC_HEADERS
@@ -47,15 +43,11 @@ va_dcl
 }
 
 /*
- * __log_printf_pp --
  *	Handle the arguments and call an internal routine to do the work.
  *
  *	The reason this routine isn't just folded into __log_printf_capi
  *	is because the C++ API has to call a C API routine, and you can
  *	only pass variadic arguments to a single routine.
- *
- * PUBLIC: int __log_printf_pp
- * PUBLIC:     (DB_ENV *, DB_TXN *, const char *, va_list);
  */
 int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
 {
@@ -75,11 +67,7 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
 }
 
 /*
- * __log_printf --
  *	Write a printf-style format string into the DB log.
- *
- * PUBLIC: int __log_printf (ENV *, DB_TXN *, const char *, ...)
- * PUBLIC:    __attribute__ ((__format__ (__printf__, 3, 4)));
  */
 int
 #ifdef STDC_HEADERS
@@ -107,7 +95,6 @@ va_dcl
 }
 
 /*
- * __log_printf_int --
  *	Write a printf-style format string into the DB log (internal).
  */
 static int __log_printf_int(ENV *env, DB_TXN *txnid, const char *fmt, va_list ap)

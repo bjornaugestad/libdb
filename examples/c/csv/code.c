@@ -108,7 +108,6 @@ main(int argc, char *argv[])
 }
 
 /*
- * desc_load --
  *	Load a description file.
  */
 int
@@ -221,7 +220,6 @@ desc_load()
 }
 
 /*
- * desc_dump --
  *	Dump a set of FIELD structures.
  */
 int
@@ -254,7 +252,6 @@ desc_dump()
 }
 
 /*
- * code_header --
  *	Print out the C #include file.
  */
 int
@@ -313,7 +310,6 @@ code_header()
 }
 
 /*
- * code_source --
  *	Print out the C structure initialization.
  */
 int

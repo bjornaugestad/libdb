@@ -221,7 +221,6 @@ static void iso_home_init(const char *scenario)
 }
 
 /*
- * iso_env_open --
  *	Open (creating if asked) the environment and `n' databases.  pagesize
  *	!= 0 forces a small page size, which the same-btree scenario needs to
  *	push two records onto different pages.
@@ -355,7 +354,6 @@ static void iso_note(iso_txn *t, const char *fmt, ...)
 }
 
 /*
- * iso_finish --
  *	End a transaction: commit if its operations succeeded, abort if one of
  *	them already told us to give up.  Records the outcome on the txn.
  */
@@ -406,7 +404,6 @@ static int iso_state_matches(const iso_scenario *sc, const iso_state *model,
 }
 
 /*
- * iso_try_orders --
  *	Depth-first enumeration of every permutation of the COMMITTED
  *	transactions.  Returns 1 (and fills `order') as soon as one serial
  *	order reproduces the observed state.
@@ -435,7 +432,6 @@ static int iso_try_orders(const iso_scenario *sc, const iso_state *cur, const is
 }
 
 /*
- * iso_serializable --
  *	Is `actual' reachable from `initial' by some serial order of the
  *	committed transactions?
  */
@@ -1268,7 +1264,6 @@ static void iso_print_state(const iso_scenario *sc, const char *tag, const iso_s
 }
 
 /*
- * run_one_attempt --
  *	Run the schedule once.  Returns 1 if the resulting history IS
  *	serializable, 0 if it is not, -1 if the shape could not be set up.
  *	Prints the schedule when `report' is set (or always, when the history
@@ -1309,7 +1304,6 @@ static int run_one_attempt(iso_scenario *sc, int attempt, int report)
 }
 
 /*
- * iso_expect_fail --
  *	The effective "a non-serializable history is expected" verdict for the
  *	current isolation level.  A snapshot-isolation anomaly (si_anomaly) is
  *	expected to reproduce under plain DB_TXN_SNAPSHOT and is required to be
@@ -1322,7 +1316,6 @@ static int iso_expect_fail(const iso_scenario *sc)
 }
 
 /*
- * run_scenario --
  *	Returns 0 if the outcome matched the expectation, 1 if not.
  *
  *	A scenario PASSES only if EVERY attempt produced a serializable

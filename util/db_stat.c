@@ -388,7 +388,6 @@ err:
 }
 
 /*
- * db_init --
  *	Initialize the environment.
  */
 int db_init(dbenv, home, ttype, cache, is_private)

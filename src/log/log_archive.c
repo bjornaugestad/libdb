@@ -20,10 +20,7 @@ static int __cmpfunc(const void *, const void *);
 static int __usermem(ENV *, char ***);
 
 /*
- * __log_archive_pp --
  *	ENV->log_archive pre/post processing.
- *
- * PUBLIC: int __log_archive_pp (DB_ENV *, char **[], uint32_t);
  */
 int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 {
@@ -54,9 +51,7 @@ int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 }
 
 /*
- * __log_archive --
  *	ENV->log_archive.  Internal.
- * PUBLIC: int __log_archive (ENV *, char **[], uint32_t);
  */
 int __log_archive(ENV *env, char ***listp, uint32_t flags)
 {
@@ -245,10 +240,7 @@ err:
 }
 
 /*
- * __log_get_stable_lsn --
  *	Get the stable lsn based on where checkpoints are.
- *
- * PUBLIC: int __log_get_stable_lsn (ENV *, DB_LSN *, int);
  */
 int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
 {
@@ -316,10 +308,7 @@ err:
 }
 
 /*
- * __log_autoremove --
  *	Delete any non-essential log files.
- *
- * PUBLIC: void __log_autoremove (ENV *);
  */
 void __log_autoremove(ENV *env)
 {
@@ -347,7 +336,6 @@ void __log_autoremove(ENV *env)
 }
 
 /*
- * __build_data --
  *	Build a list of datafiles for return.
  */
 static int __build_data(ENV *env, char *pref, char ***listp)
@@ -514,7 +502,6 @@ err1:
 }
 
 /*
- * __absname --
  *	Return an absolute path name for the file.
  */
 static int __absname(ENV *env, char *pref, char *name, char **newnamep)
@@ -544,7 +531,6 @@ static int __absname(ENV *env, char *pref, char *name, char **newnamep)
 }
 
 /*
- * __usermem --
  *	Create a single chunk of memory that holds the returned information.
  *	If the user has their own malloc routine, use it.
  */

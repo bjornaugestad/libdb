@@ -11,10 +11,7 @@
 #include "db_int.h"
 
 /*
- * __mutex_alloc_pp --
  *	Allocate a mutex, application method.
- *
- * PUBLIC: int __mutex_alloc_pp (DB_ENV *, uint32_t, db_mutex_t *);
  */
 int __mutex_alloc_pp(DB_ENV *dbenv, uint32_t flags, db_mutex_t *indxp)
 {
@@ -36,10 +33,7 @@ int __mutex_alloc_pp(DB_ENV *dbenv, uint32_t flags, db_mutex_t *indxp)
 }
 
 /*
- * __mutex_free_pp --
  *	Destroy a mutex, application method.
- *
- * PUBLIC: int __mutex_free_pp (DB_ENV *, db_mutex_t);
  */
 int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
@@ -66,10 +60,7 @@ int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
 }
 
 /*
- * __mutex_lock --
  *	Lock a mutex, application method.
- *
- * PUBLIC: int __mutex_lock_pp (DB_ENV *, db_mutex_t);
  */
 int __mutex_lock_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
@@ -89,10 +80,7 @@ int __mutex_lock_pp(DB_ENV *dbenv, db_mutex_t indx)
 }
 
 /*
- * __mutex_unlock --
  *	Unlock a mutex, application method.
- *
- * PUBLIC: int __mutex_unlock_pp (DB_ENV *, db_mutex_t);
  */
 int __mutex_unlock_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
@@ -112,10 +100,7 @@ int __mutex_unlock_pp(DB_ENV *dbenv, db_mutex_t indx)
 }
 
 /*
- * __mutex_get_align --
  *	DB_ENV->mutex_get_align.
- *
- * PUBLIC: int __mutex_get_align (DB_ENV *, uint32_t *);
  */
 int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
 {
@@ -132,10 +117,7 @@ int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
 }
 
 /*
- * __mutex_set_align --
  *	DB_ENV->mutex_set_align.
- *
- * PUBLIC: int __mutex_set_align (DB_ENV *, uint32_t);
  */
 int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
 {
@@ -158,10 +140,7 @@ int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
 }
 
 /*
- * __mutex_get_increment --
  *	DB_ENV->mutex_get_increment.
- *
- * PUBLIC: int __mutex_get_increment (DB_ENV *, uint32_t *);
  */
 int __mutex_get_increment(DB_ENV *dbenv, uint32_t *incrementp)
 {
@@ -175,10 +154,7 @@ int __mutex_get_increment(DB_ENV *dbenv, uint32_t *incrementp)
 }
 
 /*
- * __mutex_set_increment --
  *	DB_ENV->mutex_set_increment.
- *
- * PUBLIC: int __mutex_set_increment (DB_ENV *, uint32_t);
  */
 int __mutex_set_increment(DB_ENV *dbenv, uint32_t increment)
 {
@@ -194,10 +170,7 @@ int __mutex_set_increment(DB_ENV *dbenv, uint32_t increment)
 }
 
 /*
- * __mutex_get_init --
  *	DB_ENV->mutex_get_init.
- *
- * PUBLIC: int __mutex_get_init (DB_ENV *, uint32_t *);
  */
 int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
 {
@@ -214,10 +187,7 @@ int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
 }
 
 /*
- * __mutex_set_init --
  *	DB_ENV->mutex_set_init.
- *
- * PUBLIC: int __mutex_set_init (DB_ENV *, uint32_t);
  */
 int __mutex_set_init(DB_ENV *dbenv, uint32_t init)
 {
@@ -233,10 +203,7 @@ int __mutex_set_init(DB_ENV *dbenv, uint32_t init)
 }
 
 /*
- * __mutex_get_max --
  *	DB_ENV->mutex_get_max.
- *
- * PUBLIC: int __mutex_get_max (DB_ENV *, uint32_t *);
  */
 int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
 {
@@ -253,10 +220,7 @@ int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
 }
 
 /*
- * __mutex_set_max --
  *	DB_ENV->mutex_set_max.
- *
- * PUBLIC: int __mutex_set_max (DB_ENV *, uint32_t);
  */
 int __mutex_set_max(DB_ENV *dbenv, uint32_t max)
 {
@@ -272,10 +236,7 @@ int __mutex_set_max(DB_ENV *dbenv, uint32_t max)
 }
 
 /*
- * __mutex_get_tas_spins --
  *	DB_ENV->mutex_get_tas_spins.
- *
- * PUBLIC: int __mutex_get_tas_spins (DB_ENV *, uint32_t *);
  */
 int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
 {
@@ -293,10 +254,7 @@ int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
 }
 
 /*
- * __mutex_set_tas_spins --
  *	DB_ENV->mutex_set_tas_spins.
- *
- * PUBLIC: int __mutex_set_tas_spins (DB_ENV *, uint32_t);
  */
 int __mutex_set_tas_spins(DB_ENV *dbenv, uint32_t tas_spins)
 {
