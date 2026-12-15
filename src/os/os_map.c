@@ -48,7 +48,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
         return ret;
     }
 
-    if (f_isset(env->flags, ENV_SYSTEM_MEM)) {
+    if (env_isset_flags(env, ENV_SYSTEM_MEM)) {
         /*
          * If the region is in system memory on UNIX, we use shmget(2).
          *
@@ -145,7 +145,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
             }
 
             /* Optionally lock the memory down. */
-            if (f_isset(env->flags, ENV_LOCKDOWN)) {
+            if (env_isset_flags(env, ENV_LOCKDOWN)) {
                 ret = shmctl(id, SHM_LOCK, NULL) == 0 ? 0 : __os_get_syserr();
                 if (ret != 0) {
                     __db_syserr(
@@ -228,7 +228,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
     if (DB_GLOBAL(j_region_unmap) != NULL)
         return (DB_GLOBAL(j_region_unmap)(dbenv, infop->addr));
 
-    if (f_isset(env->flags, ENV_SYSTEM_MEM)) {
+    if (env_isset_flags(env, ENV_SYSTEM_MEM)) {
         int segid;
 
         /*
@@ -257,7 +257,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
         return 0;
     }
 
-    if (f_isset(env->flags, ENV_LOCKDOWN))
+    if (env_isset_flags(env, ENV_LOCKDOWN))
         (void)munlock(infop->addr, rp->max);
     if (infop->fhp != NULL) {
         ret = __os_closehandle(env, infop->fhp);
@@ -326,7 +326,7 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
     if (DB_GLOBAL(j_file_unmap) != NULL)
         return (DB_GLOBAL(j_file_unmap)(dbenv, addr));
 
-    if (f_isset(env->flags, ENV_LOCKDOWN))
+    if (env_isset_flags(env, ENV_LOCKDOWN))
         RETRY_CHK((munlock(addr, len)), ret);
     /*
          * !!!
@@ -439,7 +439,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      * to map read-only databases -- we don't want them paged, either, so
      * the call isn't conditional.
      */
-    if (f_isset(env->flags, ENV_LOCKDOWN)) {
+    if (env_isset_flags(env, ENV_LOCKDOWN)) {
         ret = mlock(p, len) == 0 ? 0 : __os_get_syserr();
         if (ret != 0) {
             __db_syserr(env, ret, DB_STR("0127", "mlock"));

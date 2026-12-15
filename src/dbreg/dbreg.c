@@ -153,7 +153,7 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
      * The DB is BIGENDed if its bytes are swapped XOR
      *	the machine is bigended
      */
-    if ((f_isset(dbp->flags, DB_AM_SWAP) != 0) ^ (f_isset(env->flags, ENV_LITTLEENDIAN) == 0))
+    if ((f_isset(dbp->flags, DB_AM_SWAP) != 0) ^ (env_isset_flags(env, ENV_LITTLEENDIAN) == 0))
         f_set(&fnp->flags, DBREG_BIGEND);
     if (f_isset(dbp->flags, DB_AM_CHKSUM))
         f_set(&fnp->flags, DBREG_CHKSUM);

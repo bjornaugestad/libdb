@@ -64,7 +64,7 @@ int __memp_open(ENV *env, int create_ok)
     if ((ret = __env_region_attach(env, &reginfo, reg_size, max_size)) != 0)
         goto err;
     cache_size = reginfo.rp->max;
-    if (f_isset(env->flags, ENV_PRIVATE))
+    if (env_isset_flags(env, ENV_PRIVATE))
         reginfo.max_alloc = reginfo.rp->max;
 
     /*
@@ -103,7 +103,7 @@ int __memp_open(ENV *env, int create_ok)
             dbmp->reginfo[i].flags = REGION_CREATE_OK;
             if ((ret = __env_region_attach(env, &dbmp->reginfo[i], reg_size, max_size)) != 0)
                 goto err;
-            if (f_isset(env->flags, ENV_PRIVATE))
+            if (env_isset_flags(env, ENV_PRIVATE))
                 dbmp->reginfo[i].max_alloc = max_size;
             cache_size += dbmp->reginfo[i].rp->max;
             if ((ret = __memp_init(env, dbmp, i, htab_buckets, max_nreg)) != 0)
@@ -246,7 +246,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
          * the cache is resized.
          */
         mtx_base = mtx_prev = MUTEX_INVALID;
-        if (!MUTEX_ON(env) || f_isset(env->flags, ENV_PRIVATE))
+        if (!MUTEX_ON(env) || env_isset_flags(env, ENV_PRIVATE))
             goto no_prealloc;
         for (i = 0; i < mp->max_nreg * dbenv->mp_mtxcount; i++) {
             if ((ret = __mutex_alloc(env, MTX_MPOOL_HASH_BUCKET, DB_MUTEX_SHARED, &mtx_discard)) !=
@@ -281,7 +281,7 @@ no_prealloc:
         hp = &htab[i];
         if (!MUTEX_ON(env) || dbenv->mp_mtxcount == 0)
             hp->mtx_hash = MUTEX_INVALID;
-        else if (f_isset(env->flags, ENV_PRIVATE)) {
+        else if (env_isset_flags(env, ENV_PRIVATE)) {
             if (i >= dbenv->mp_mtxcount)
                 hp->mtx_hash = htab[i % dbenv->mp_mtxcount].mtx_hash;
             else if ((ret = __mutex_alloc(env, MTX_MPOOL_HASH_BUCKET, DB_MUTEX_SHARED,
@@ -489,7 +489,7 @@ int __memp_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (!f_isset(env->flags, ENV_PRIVATE))
+    if (!env_isset_flags(env, ENV_PRIVATE))
         goto not_priv;
 
     /* Discard buffers. */
@@ -539,7 +539,7 @@ not_priv:
     if ((t_ret = __mutex_free(env, &dbmp->mutex)) != 0 && ret == 0)
         ret = t_ret;
 
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         /* Discard REGION IDs. */
         infop = &dbmp->reginfo[0];
         infop->mtx_alloc = MUTEX_INVALID;

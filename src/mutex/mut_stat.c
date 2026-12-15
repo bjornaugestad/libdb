@@ -140,7 +140,7 @@ static void __mutex_print_summary(ENV *env)
     memset(counts, 0, sizeof(counts));
     size = 0;
 
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
         chunk = NULL;
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
@@ -156,7 +156,7 @@ static void __mutex_print_summary(ENV *env)
             counts[mutexp->alloc_id]++;
 
         mutexp++;
-        if (f_isset(env->flags, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
+        if (env_isset_flags(env, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
             mutexp = __env_get_chunk(&mtxmgr->reginfo, &chunk, &size);
         }
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
@@ -259,7 +259,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "%s", DB_GLOBAL(db_line));
     __db_msg(env, "mutex\twait/nowait, pct wait, holder, flags");
     size = 0;
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
         chunk = NULL;
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
@@ -270,7 +270,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         if (f_isset(mutexp->flags, DB_MUTEX_ALLOCATED)) {
             __db_msgadd(env, mbp, "%5lu\t", (u_long)i);
 
-            __mutex_print_debug_stats(env, mbp, f_isset(env->flags, ENV_PRIVATE) ? (db_mutex_t)mutexp : i,
+            __mutex_print_debug_stats(env, mbp, env_isset_flags(env, ENV_PRIVATE) ? (db_mutex_t)mutexp : i,
                                       flags);
 
             if (mutexp->alloc_id != 0)
@@ -282,7 +282,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         }
 
         mutexp++;
-        if (f_isset(env->flags, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
+        if (env_isset_flags(env, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
             mutexp = __env_get_chunk(&mtxmgr->reginfo, &chunk, &size);
         }
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);

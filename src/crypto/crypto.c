@@ -152,7 +152,7 @@ int __crypto_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         infop = env->reginfo;
         renv = infop->primary;
         if (renv->cipher_off != INVALID_ROFF) {

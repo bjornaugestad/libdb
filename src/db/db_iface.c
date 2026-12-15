@@ -1349,7 +1349,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         DB_ILLEGAL_METHOD(dbp, ok_flags);
 
     /* The environment may have been created, but never opened. */
-    if (!f_isset(env->flags, ENV_DBLOCAL | ENV_OPEN_CALLED)) {
+    if (!env_isset_flags(env, ENV_DBLOCAL | ENV_OPEN_CALLED)) {
         __db_errx(env, DB_STR("0594", "database environment not yet opened"));
         return EINVAL;
     }
@@ -1359,7 +1359,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      * mpool, and DB would create a private one behind the scenes.  This
      * no longer works.
      */
-    if (!f_isset(env->flags, ENV_DBLOCAL) && !MPOOL_ON(env)) {
+    if (!env_isset_flags(env, ENV_DBLOCAL) && !MPOOL_ON(env)) {
         __db_errx(env, DB_STR("0595", "environment did not include a memory pool"));
         return EINVAL;
     }
@@ -1368,7 +1368,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      * You can't specify threads during DB->open if subsystems in the
      * environment weren't configured with them.
      */
-    if (flags_isset(flags, DB_THREAD) && !f_isset(env->flags, ENV_DBLOCAL | ENV_THREAD)) {
+    if (flags_isset(flags, DB_THREAD) && !env_isset_flags(env, ENV_DBLOCAL | ENV_THREAD)) {
         __db_errx(env, DB_STR("0596", "environment not created using DB_THREAD"));
         return EINVAL;
     }

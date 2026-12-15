@@ -82,7 +82,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
      * no way of knowing which dbp goes with which thread, so whichever
      * one it finds has to be usable in any of them.)
      */
-    if (f_isset(env->flags, ENV_THREAD))
+    if (env_isset_flags(env, ENV_THREAD))
         flags_set(&flags, DB_THREAD);
 
     /* Convert any DB->open flags. */

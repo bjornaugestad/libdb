@@ -847,7 +847,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             locked = 0;
         }
 
-        if (f_isset(env->flags, ENV_PRIVATE))
+        if (env_isset_flags(env, ENV_PRIVATE))
             /*
              * If we think we're a new client, and we have a
              * private env, set our gen number down to 0.
@@ -991,7 +991,7 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
         return ret;
 
-    myflags = DB_INTERNAL_PERSISTENT_DB | (f_isset(env->flags, ENV_THREAD) ? DB_THREAD : 0);
+    myflags = DB_INTERNAL_PERSISTENT_DB | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
 
     /*
      * First, try opening it as a sub-database within a disk-resident
@@ -1117,7 +1117,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
         goto err;
 
     flags = DB_NO_AUTO_COMMIT | DB_CREATE | DB_INTERNAL_TEMPORARY_DB |
-            (f_isset(env->flags, ENV_THREAD) ? DB_THREAD : 0);
+            (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
 
     if ((ret = __db_open(dbp, ip, NULL, fname, subdb, (which == REP_DB ? DB_BTREE : DB_RECNO),
                          flags, 0, PGNO_BASE_MD)) != 0)

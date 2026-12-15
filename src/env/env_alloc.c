@@ -121,7 +121,7 @@ void __env_alloc_init(REGINFO *infop, size_t size)
     env = infop->env;
 
     /* No initialization needed for heap memory regions. */
-    if (f_isset(env->flags, ENV_PRIVATE))
+    if (env_isset_flags(env, ENV_PRIVATE))
         return;
 
     /*
@@ -200,7 +200,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
      *
      * { uintmax_t total-length } { user-memory } { guard-byte }
      */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         /*
          * If we are shared then we must track the allocation
          * in the main environment region.
@@ -360,7 +360,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
     env = infop->env;
 
     /* In a private region, we call free. */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         /* Find the start of the memory chunk and its length. */
         p = (uint8_t *)((uintmax_t *)ptr - 1);
         len = (size_t)*(uintmax_t *)p;
@@ -451,7 +451,7 @@ int __env_alloc_extend(REGINFO *infop, void *ptr, size_t *lenp)
 
     env = infop->env;
 
-    DB_ASSERT(env, !f_isset(env->flags, ENV_PRIVATE));
+    DB_ASSERT(env, !env_isset_flags(env, ENV_PRIVATE));
 
     MUTEX_REQUIRED(env, infop->mtx_alloc);
 
@@ -556,7 +556,7 @@ int __env_region_extend(ENV *env, REGINFO *infop)
     REGION *rp;
     int ret;
 
-    DB_ASSERT(env, !f_isset(env->flags, ENV_PRIVATE));
+    DB_ASSERT(env, !env_isset_flags(env, ENV_PRIVATE));
 
     ret = 0;
     rp = infop->rp;
@@ -594,7 +594,7 @@ uintmax_t __env_elem_size(ENV *env, void *p)
     ALLOC_ELEMENT *elp;
     uintmax_t size;
 
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         size = *((uintmax_t *)p - 1);
         size -= sizeof(uintmax_t);
     } else {
@@ -638,7 +638,7 @@ void __env_alloc_print(REGINFO *infop, uint32_t flags)
     env = infop->env;
     head = infop->head;
 
-    if (f_isset(env->flags, ENV_PRIVATE))
+    if (env_isset_flags(env, ENV_PRIVATE))
         return;
 
     __db_msg(env, "Region allocations: %lu allocations, %lu failures, %lu frees, %lu longest",

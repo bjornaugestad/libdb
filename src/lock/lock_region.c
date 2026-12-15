@@ -380,7 +380,7 @@ int __lock_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /* Discard the conflict matrix. */
         __env_alloc_free(reginfo, R_ADDR(reginfo, lr->conf_off));

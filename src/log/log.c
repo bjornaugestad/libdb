@@ -160,7 +160,7 @@ err:
          * normal-close path frees it in __log_env_refresh.  Free it here
          * to match, before we detach and lose the primary reference.
          */
-        if (f_isset(env->flags, ENV_PRIVATE) && f_isset((&dblp->reginfo)->flags, REGION_CREATE) &&
+        if (env_isset_flags(env, ENV_PRIVATE) && f_isset((&dblp->reginfo)->flags, REGION_CREATE) &&
             (lp = dblp->reginfo.primary) != NULL && lp->buffer_off != INVALID_ROFF)
             __env_alloc_free(&dblp->reginfo, R_ADDR(&dblp->reginfo, lp->buffer_off));
         (void)__env_region_detach(env, &dblp->reginfo, 0);
@@ -853,7 +853,7 @@ int __log_env_refresh(ENV *env)
      * that this gets done, but in case the application has forgotten to
      * flush for durability, it's the polite thing to do.
      */
-    if (f_isset(env->flags, ENV_PRIVATE) && (t_ret = __log_flush(env, NULL)) != 0 && ret == 0)
+    if (env_isset_flags(env, ENV_PRIVATE) && (t_ret = __log_flush(env, NULL)) != 0 && ret == 0)
         ret = t_ret;
 
     if ((t_ret = __dbreg_close_files(env, 0)) != 0 && ret == 0)
@@ -877,7 +877,7 @@ int __log_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /* Discard the flush mutex. */
         if ((t_ret = __mutex_free(env, &lp->mtx_flush)) != 0 && ret == 0)

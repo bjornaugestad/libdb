@@ -296,10 +296,10 @@ struct __db_reginfo_t { /* __env_region_attach IN parameters. */
  * R_OFFSET	Return a shared region offset for a per-process address.
  */
 #define R_ADDR(reginfop, offset)                                                                   \
-    (f_isset(((reginfop)->env)->flags, ENV_PRIVATE) ? ROFF_TO_P(offset)                                     \
+    (env_isset_flags((reginfop)->env, ENV_PRIVATE) ? ROFF_TO_P(offset)                                     \
                                            : (void *)((uint8_t *)((reginfop)->addr) + (offset)))
 #define R_OFFSET(reginfop, p)                                                                      \
-    (f_isset(((reginfop)->env)->flags, ENV_PRIVATE)                                                         \
+    (env_isset_flags((reginfop)->env, ENV_PRIVATE)                                                         \
          ? P_TO_ROFF(p)                                                                            \
          : (roff_t)((uint8_t *)(p) - (uint8_t *)(reginfop)->addr))
 

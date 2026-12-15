@@ -308,7 +308,7 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
          * We need to swap bytes if we are on a BIGEND machine XOR
          *	we have a BIGEND database.
          */
-        if ((f_isset(env->flags, ENV_LITTLEENDIAN) == 0) ^ (fld_isset(argp->opcode, DBREG_BIGEND) != 0))
+        if ((env_isset_flags(env, ENV_LITTLEENDIAN) == 0) ^ (fld_isset(argp->opcode, DBREG_BIGEND) != 0))
             f_set(&dbp->flags, DB_AM_SWAP);
         if (fld_isset(argp->opcode, DBREG_CHKSUM))
             f_set(&dbp->flags, DB_AM_CHKSUM);

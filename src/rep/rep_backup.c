@@ -457,7 +457,7 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
      */
     f_set(&dbp->flags, DB_AM_RECOVER);
     if ((ret = __db_open(dbp, ip, NULL, file, subdb, DB_UNKNOWN,
-                         DB_RDONLY | (f_isset(env->flags, ENV_THREAD) ? DB_THREAD : 0), 0,
+                         DB_RDONLY | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0), 0,
                          PGNO_BASE_MD)) != 0)
         goto err;
 
@@ -618,7 +618,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             if ((ret = __db_open(qdbp, ip, NULL,
                                  fld_isset(msgfp->db_flags, DB_AM_INMEM) ? NULL : msgfp->info.data,
                                  fld_isset(msgfp->db_flags, DB_AM_INMEM) ? msgfp->info.data : NULL,
-                                 DB_UNKNOWN, DB_RDONLY | (f_isset(env->flags, ENV_THREAD) ? DB_THREAD : 0),
+                                 DB_UNKNOWN, DB_RDONLY | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0),
                                  0, PGNO_BASE_MD)) != 0)
                 goto err;
             opened = 1;
@@ -708,7 +708,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
          * client-to-client synchronization, the receiving client needs
          * to know the byte order of each page independently.
          */
-        if (f_isset(env->flags, ENV_LITTLEENDIAN))
+        if (env_isset_flags(env, ENV_LITTLEENDIAN))
             fld_set(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
         else
             fld_clear(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
@@ -1701,9 +1701,9 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
      * byte order of our local environment.  But the page image we've
      * received may be in the opposite order (as indicated in finfo_flags).
      */
-    if ((f_isset(env->flags, ENV_LITTLEENDIAN) &&
+    if ((env_isset_flags(env, ENV_LITTLEENDIAN) &&
          !fld_isset(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN)) ||
-        (!f_isset(env->flags, ENV_LITTLEENDIAN) &&
+        (!env_isset_flags(env, ENV_LITTLEENDIAN) &&
          fld_isset(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN))) {
         VPRINT(env,
                (env, DB_VERB_REP_SYNC, "write_page: Page %d needs to be swapped", msgfp->pgno));
@@ -2435,8 +2435,8 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
      * byte order.  If so, set the swap bit so that the necessary swapping
      * will be done during file I/O.
      */
-    if ((f_isset(env->flags, ENV_LITTLEENDIAN) && !fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN)) ||
-        (!f_isset(env->flags, ENV_LITTLEENDIAN) && fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN))) {
+    if ((env_isset_flags(env, ENV_LITTLEENDIAN) && !fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN)) ||
+        (!env_isset_flags(env, ENV_LITTLEENDIAN) && fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN))) {
         RPRINT(env,
                (env, DB_VERB_REP_SYNC, "rep_mpf_open: Different endian database.  Set swap bit."));
         f_set(&(&db)->flags, DB_AM_SWAP);
@@ -2710,7 +2710,7 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
             goto out;
         if ((ret = __db_create_internal(&queue_dbp, env, 0)) != 0)
             goto out;
-        flags = DB_NO_AUTO_COMMIT | (f_isset(env->flags, ENV_THREAD) ? DB_THREAD : 0);
+        flags = DB_NO_AUTO_COMMIT | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
         /*
          * We need to check whether this is in-memory so that we pass
          * the name correctly as either the file or the database name.

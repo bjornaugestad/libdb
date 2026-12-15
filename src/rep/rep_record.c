@@ -1427,7 +1427,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
 
     ENV_ENTER(env, ip);
     memset(&data_dbt, 0, sizeof(data_dbt));
-    if (f_isset(env->flags, ENV_THREAD))
+    if (env_isset_flags(env, ENV_THREAD))
         f_set(&(&data_dbt)->flags, DB_DBT_REALLOC);
 
     /*

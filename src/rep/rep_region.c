@@ -233,7 +233,7 @@ int __rep_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         if (rep != NULL) {
             if ((t_ret = __mutex_free(env, &rep->mtx_region)) != 0 && ret == 0)
                 ret = t_ret;

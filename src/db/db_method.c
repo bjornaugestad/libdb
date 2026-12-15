@@ -139,7 +139,7 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
         if ((ret = db_env_create(&dbenv, 0)) != 0)
             return ret;
         env = dbenv->env;
-        f_set(&env->flags, ENV_DBLOCAL);
+        env_set_flags(env, ENV_DBLOCAL);
     } else
         dbenv = env->dbenv;
 
@@ -199,7 +199,7 @@ err:
         __os_free(env, dbp);
     }
 
-    if (dbp != NULL && f_isset(env->flags, ENV_DBLOCAL))
+    if (dbp != NULL && env_isset_flags(env, ENV_DBLOCAL))
         (void)__env_close(dbp->dbenv, 0);
 
     return ret;

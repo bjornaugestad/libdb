@@ -171,13 +171,13 @@ extern "C" {
 #undef DB_HTONL_SWAP
 #define DB_HTONL_SWAP(env, p)                                                                      \
     do {                                                                                           \
-        if (f_isset(((env))->flags, ENV_LITTLEENDIAN))                                                      \
+        if (env_isset_flags((env), ENV_LITTLEENDIAN))                                                      \
             P_32_SWAP(p);                                                                          \
     } while (0)
 #undef DB_NTOHL_SWAP
 #define DB_NTOHL_SWAP(env, p)                                                                      \
     do {                                                                                           \
-        if (f_isset(((env))->flags, ENV_LITTLEENDIAN))                                                      \
+        if (env_isset_flags((env), ENV_LITTLEENDIAN))                                                      \
             P_32_SWAP(p);                                                                          \
     } while (0)
 
@@ -186,7 +186,7 @@ extern "C" {
     do {                                                                                           \
         uint8_t *tmp;                                                                             \
         tmp = (uint8_t *)&(i);                                                                    \
-        if (f_isset((env)->flags, ENV_LITTLEENDIAN)) {                                                      \
+        if (env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                      \
             tmp[3] = *p++;                                                                         \
             tmp[2] = *p++;                                                                         \
             tmp[1] = *p++;                                                                         \
@@ -202,7 +202,7 @@ extern "C" {
     do {                                                                                           \
         uint8_t *tmp;                                                                             \
         tmp = (uint8_t *)&(i);                                                                    \
-        if (f_isset((env)->flags, ENV_LITTLEENDIAN)) {                                                      \
+        if (env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                      \
             tmp[1] = *p++;                                                                         \
             tmp[0] = *p++;                                                                         \
         } else {                                                                                   \
@@ -216,7 +216,7 @@ extern "C" {
     do {                                                                                           \
         uint8_t *tmp;                                                                             \
         tmp = (uint8_t *)p;                                                                       \
-        if (f_isset((env)->flags, ENV_LITTLEENDIAN)) {                                                      \
+        if (env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                      \
             *tmp++ = ((uint8_t *)&(i))[3];                                                        \
             *tmp++ = ((uint8_t *)&(i))[2];                                                        \
             *tmp++ = ((uint8_t *)&(i))[1];                                                        \
@@ -231,7 +231,7 @@ extern "C" {
     do {                                                                                           \
         uint8_t *tmp;                                                                             \
         tmp = (uint8_t *)p;                                                                       \
-        if (f_isset((env)->flags, ENV_LITTLEENDIAN)) {                                                      \
+        if (env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                      \
             *tmp++ = ((uint8_t *)&(i))[1];                                                        \
             *tmp++ = ((uint8_t *)&(i))[0];                                                        \
         } else                                                                                     \
@@ -244,7 +244,7 @@ extern "C" {
  * minimize disruption on x86 when upgrading from native byte order to
  * platform-independent logs.
  */
-#define LOG_SWAPPED(env) !f_isset((env)->flags, ENV_LITTLEENDIAN)
+#define LOG_SWAPPED(env) !env_isset_flags((env), ENV_LITTLEENDIAN)
 
 #define LOGCOPY_32(env, x, p)                                                                      \
     do {                                                                                           \

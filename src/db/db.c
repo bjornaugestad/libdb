@@ -418,7 +418,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
         fname = dname;
 
     /* If we don't yet have an environment, it's time to create it. */
-    if (!f_isset(env->flags, ENV_OPEN_CALLED)) {
+    if (!env_isset_flags(env, ENV_OPEN_CALLED)) {
         /* Make sure we have at least DB_MINCACHE pages in our cache. */
         if (dbenv->mp_gbytes == 0 && dbenv->mp_bytes < dbp->pgsize * DB_MINPAGECACHE &&
             (ret = __memp_set_cachesize(dbenv, 0, dbp->pgsize * DB_MINPAGECACHE, 0)) != 0)
@@ -703,7 +703,7 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
     MUTEX_LOCK(env, env->mtx_dblist);
     db_ref = --env->db_ref;
     MUTEX_UNLOCK(env, env->mtx_dblist);
-    if (f_isset(env->flags, ENV_DBLOCAL) && db_ref == 0 && (t_ret = __env_close(env->dbenv, 0)) != 0 &&
+    if (env_isset_flags(env, ENV_DBLOCAL) && db_ref == 0 && (t_ret = __env_close(env->dbenv, 0)) != 0 &&
         ret == 0)
         ret = t_ret;
 

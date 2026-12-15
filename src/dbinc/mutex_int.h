@@ -176,7 +176,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 
 /* Macro to get a reference to a specific mutex. */
 #define MUTEXP_SET(env, indx)                                                                      \
-    (f_isset((env)->flags, ENV_PRIVATE)                                                                     \
+    (env_isset_flags((env), ENV_PRIVATE)                                                                     \
          ? (DB_MUTEX *)indx                                                                        \
          : (DB_MUTEX *)((uint8_t *)env->mutex_handle->mutex_array +                               \
                         (indx) *                                                                   \

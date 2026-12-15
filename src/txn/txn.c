@@ -195,7 +195,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     TXN_DETAIL *ptd, *td;
     int ret;
 
-    if (f_isset(env->flags, ENV_FORCE_TXN_BULK))
+    if (env_isset_flags(env, ENV_FORCE_TXN_BULK))
         flags |= DB_TXN_BULK;
 
     *txnpp = NULL;

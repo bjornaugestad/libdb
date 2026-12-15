@@ -78,7 +78,7 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         va_start(__ap, fmt);                                                                       \
         if ((dbenv) == NULL || (dbenv)->db_errfile != NULL ||                                      \
             ((dbenv)->db_errcall == NULL &&                                                        \
-             ((app_call) || f_isset(((dbenv)->env)->flags, ENV_NO_OUTPUT_SET))))                            \
+             ((app_call) || env_isset_flags((dbenv)->env, ENV_NO_OUTPUT_SET))))                            \
             __db_errfile(dbenv, error, error_set, fmt, __ap);                                      \
         va_end(__ap);                                                                              \
     }

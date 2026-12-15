@@ -833,7 +833,7 @@ int __repmgr_env_refresh(ENV *env)
     infop = env->reginfo;
     ret = 0;
 
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         ret = __mutex_free(env, &rep->mtx_repmgr);
         if (rep->siteinfo_off != INVALID_ROFF) {
             shared_array = R_ADDR(infop, rep->siteinfo_off);

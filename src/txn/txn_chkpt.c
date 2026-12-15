@@ -239,7 +239,7 @@ do_ckp:
          * participate in replication (i.e., sending replication
          * messages to clients).
          */
-        if (env->rep_handle->send == NULL && f_isset(env->flags, ENV_THREAD) && APP_IS_REPMGR(env) &&
+        if (env->rep_handle->send == NULL && env_isset_flags(env, ENV_THREAD) && APP_IS_REPMGR(env) &&
             (ret = __repmgr_autostart(env)) != 0)
             goto err;
 #endif

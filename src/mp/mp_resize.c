@@ -423,7 +423,7 @@ static int __memp_remove_region(DB_MPOOL *dbmp)
      * detaches/munmaps a stale slot one past the end -> SIGSEGV.)
      */
     infop = &dbmp->reginfo[mp->nreg - 1];
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         hp = R_ADDR(infop, ((MPOOL *)infop->primary)->htab);
         for (i = 0; i < env->dbenv->mp_mtxcount; i++)
             if ((ret = __mutex_free(env, &hp[i].mtx_hash)) != 0)

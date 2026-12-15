@@ -174,7 +174,7 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
     ndirs = 1;
     slen = 0;
     for (dir = dirp; *dir != NULL; dir++) {
-        if (f_isset(env->flags, ENV_DBLOCAL))
+        if (env_isset_flags(env, ENV_DBLOCAL))
             slen += (uint32_t)strlen(*dir) + 1;
         ndirs++;
     }
@@ -187,7 +187,7 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
     cp = (char *)part_dirs + (sizeof(char *) * ndirs);
     pd = part_dirs;
     for (dir = dirp; *dir != NULL; dir++, pd++) {
-        if (f_isset(env->flags, ENV_DBLOCAL)) {
+        if (env_isset_flags(env, ENV_DBLOCAL)) {
             (void)strcpy(cp, *dir);
             *pd = cp;
             cp += strlen(*dir) + 1;

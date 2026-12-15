@@ -36,7 +36,7 @@
 
 #define SEQ_SWAP_IN(env, seq)                                                                      \
     do {                                                                                           \
-        if (!f_isset(((env))->flags, ENV_LITTLEENDIAN)) {                                                   \
+        if (!env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                   \
             memcpy(&seq->seq_record, seq->seq_data.data, sizeof(seq->seq_record));                 \
             SEQ_SWAP(&seq->seq_record);                                                            \
         }                                                                                          \
@@ -44,7 +44,7 @@
 
 #define SEQ_SWAP_OUT(env, seq)                                                                     \
     do {                                                                                           \
-        if (!f_isset(((env))->flags, ENV_LITTLEENDIAN)) {                                                   \
+        if (!env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                   \
             memcpy(seq->seq_data.data, &seq->seq_record, sizeof(seq->seq_record));                 \
             SEQ_SWAP((DB_SEQ_RECORD *)seq->seq_data.data);                                         \
         }                                                                                          \
@@ -186,7 +186,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
     }
 
     memset(&seq->seq_data, 0, sizeof(DBT));
-    if (f_isset(env->flags, ENV_LITTLEENDIAN)) {
+    if (env_isset_flags(env, ENV_LITTLEENDIAN)) {
         seq->seq_data.data = &seq->seq_record;
         seq->seq_data.flags = DB_DBT_USERMEM;
     } else {
@@ -262,7 +262,7 @@ retry:
         goto err;
     }
 
-    if (f_isset(env->flags, ENV_LITTLEENDIAN))
+    if (env_isset_flags(env, ENV_LITTLEENDIAN))
         seq->seq_rp = seq->seq_data.data;
 
     /*
@@ -277,7 +277,7 @@ oldver:
             goto err;
         }
         rp->seq_version = DB_SEQUENCE_VERSION;
-        if (!f_isset(env->flags, ENV_LITTLEENDIAN)) {
+        if (!env_isset_flags(env, ENV_LITTLEENDIAN)) {
             if (IS_DB_AUTO_COMMIT(dbp, txn)) {
                 if ((ret = __txn_begin(env, ip, NULL, &txn, 0)) != 0)
                     goto err;
@@ -557,7 +557,7 @@ retry:
             seq->seq_data.size = data->size;
         }
     }
-    if (f_isset(env->flags, ENV_LITTLEENDIAN))
+    if (env_isset_flags(env, ENV_LITTLEENDIAN))
         seq->seq_rp = seq->seq_data.data;
     SEQ_SWAP_IN(env, seq);
     rp = seq->seq_rp;

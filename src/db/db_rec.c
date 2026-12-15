@@ -1322,7 +1322,7 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
      * We had a checksum failure -- the only option is to run catastrophic
      * recovery.
      */
-    if (f_isset(env->flags, ENV_RECOVER_FATAL))
+    if (env_isset_flags(env, ENV_RECOVER_FATAL))
         ret = 0;
     else {
         __db_errx(env, DB_STR("0642", "Checksum failure requires catastrophic recovery"));

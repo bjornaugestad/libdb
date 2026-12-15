@@ -111,7 +111,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
      * wrapping in the calculation of the number of hash buckets.  See
      * __memp_open for details.
      */
-    if (!f_isset(env->flags, ENV_OPEN_CALLED)) {
+    if (!env_isset_flags(env, ENV_OPEN_CALLED)) {
         if (sizeof(roff_t) <= 4 && gbytes / ncache >= 4) {
             __db_errx(env, DB_STR("3003", "individual cache size too large: maximum is 4GB"));
             return EINVAL;
@@ -140,7 +140,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
             bytes = ncache * DB_CACHESIZE_MIN;
     }
 
-    if (f_isset(env->flags, ENV_OPEN_CALLED)) {
+    if (env_isset_flags(env, ENV_OPEN_CALLED)) {
         ENV_ENTER(env, ip);
         ret = __memp_resize(env->mp_handle, gbytes, bytes);
         ENV_LEAVE(env, ip);

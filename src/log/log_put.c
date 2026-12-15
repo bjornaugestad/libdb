@@ -109,7 +109,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 
     if (IS_REP_MASTER(env) && db_rep->send == NULL) {
 #ifdef HAVE_REPLICATION_THREADS
-        if (f_isset(env->flags, ENV_THREAD) && APP_IS_REPMGR(env)) {
+        if (env_isset_flags(env, ENV_THREAD) && APP_IS_REPMGR(env)) {
             if ((ret = __repmgr_autostart(env)) != 0)
                 return ret;
         } else

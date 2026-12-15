@@ -24,7 +24,7 @@ int __mut_failchk(ENV *env)
     char buf[DB_THREADID_STRLEN];
     db_threadid_t unused;
 
-    if (f_isset(env->flags, ENV_PRIVATE))
+    if (env_isset_flags(env, ENV_PRIVATE))
         return 0;
 
     unused = 0;

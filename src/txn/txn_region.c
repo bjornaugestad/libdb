@@ -300,7 +300,7 @@ int __txn_env_refresh(ENV *env)
         ret = t_ret;
 
     /* Detach from the region. */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /*
          * RFC 0015 S4: MVCC-writer mutexes retained in the region cache

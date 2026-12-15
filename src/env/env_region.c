@@ -59,7 +59,7 @@ loop:
         f_set(&infop->flags, REGION_CREATE_OK);
 
     /* Build the region name. */
-    if (f_isset(env->flags, ENV_PRIVATE))
+    if (env_isset_flags(env, ENV_PRIVATE))
         ret = __os_strdup(env, "process-private", &infop->name);
     else {
         (void)snprintf(buf, sizeof(buf), "%s", DB_REGION_ENV);
@@ -84,7 +84,7 @@ loop:
      * it's actually a creation or not, and we'll have to fall-back to a
      * join if it's not a create.
      */
-    if (f_isset(env->flags, ENV_PRIVATE) || DB_GLOBAL(j_region_map) != NULL)
+    if (env_isset_flags(env, ENV_PRIVATE) || DB_GLOBAL(j_region_map) != NULL)
         goto creation;
 
     /*
@@ -175,8 +175,8 @@ loop:
     else {
 
         if (size == sizeof(ref))
-            f_set(&env->flags, ENV_SYSTEM_MEM);
-        else if (f_isset(env->flags, ENV_SYSTEM_MEM)) {
+            env_set_flags(env, ENV_SYSTEM_MEM);
+        else if (env_isset_flags(env, ENV_SYSTEM_MEM)) {
             ret = EINVAL;
             __db_err(
                 env, ret,
@@ -374,7 +374,7 @@ creation:
                   (u_long)tregion.size, (u_long)tregion.max);
         ret = EINVAL;
         goto err;
-    } else if (f_isset(env->flags, ENV_PRIVATE))
+    } else if (env_isset_flags(env, ENV_PRIVATE))
         infop->max_alloc = dbenv->memory_max;
 
     if ((ret = __env_sys_attach(env, infop, &tregion)) != 0)
@@ -546,7 +546,7 @@ retry: /* Close any open file handle. */
          * may have been reassigned or NULLed by __env_des_get above, so
          * recover the array via renv->region_off instead.)
          */
-        if (f_isset(env->flags, ENV_PRIVATE) && f_isset(infop->flags, REGION_CREATE) && renv != NULL &&
+        if (env_isset_flags(env, ENV_PRIVATE) && f_isset(infop->flags, REGION_CREATE) && renv != NULL &&
             renv->region_off != INVALID_ROFF)
             __env_alloc_free(infop, R_ADDR(infop, renv->region_off));
 
@@ -683,7 +683,7 @@ int __env_ref_increment(ENV *env)
         MUTEX_UNLOCK(env, renv->mtx_regenv);
     }
 
-    f_set(&env->flags, ENV_REF_COUNTED);
+    env_set_flags(env, ENV_REF_COUNTED);
     return 0;
 }
 
@@ -702,7 +702,7 @@ int __env_ref_decrement(ENV *env)
     renv = infop->primary;
 
     /* Even if we have an environment, may not have reference counted it. */
-    if (f_isset(env->flags, ENV_REF_COUNTED)) {
+    if (env_isset_flags(env, ENV_REF_COUNTED)) {
         /* Lock the environment, decrement the reference, unlock. */
         MUTEX_LOCK(env, renv->mtx_regenv);
         if (renv->refcnt == 0)
@@ -711,11 +711,11 @@ int __env_ref_decrement(ENV *env)
             --renv->refcnt;
         MUTEX_UNLOCK(env, renv->mtx_regenv);
 
-        f_clear(&env->flags, ENV_REF_COUNTED);
+        env_clear_flags(env, ENV_REF_COUNTED);
     }
 
     /* If a private environment, we're done with the mutex, destroy it. */
-    return (f_isset(env->flags, ENV_PRIVATE) ? __mutex_free(env, &renv->mtx_regenv) : 0);
+    return (env_isset_flags(env, ENV_PRIVATE) ? __mutex_free(env, &renv->mtx_regenv) : 0);
 }
 
 /*
@@ -1088,7 +1088,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
     REGION_MEM *mem, *next;
     int ret;
 
-    if (f_isset(env->flags, ENV_PRIVATE))
+    if (env_isset_flags(env, ENV_PRIVATE))
         destroy = 1;
     else if (f_isset(infop->flags, REGION_SHARED))
         return 0;
@@ -1101,7 +1101,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
      * we use them, and db_region_destroy is the last region-specific call
      * we make.
      */
-    if (f_isset(env->flags, ENV_PRIVATE) && infop->primary != NULL) {
+    if (env_isset_flags(env, ENV_PRIVATE) && infop->primary != NULL) {
         for (mem = infop->mem; mem != NULL; mem = next) {
             next = mem->next;
             __env_alloc_free(infop, mem);
@@ -1172,7 +1172,7 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
      * using the MAP_ANON or MAP_ANONYMOUS flags would be an alternative.
      * I don't know of any architectures (yet!) where malloc is a problem.
      */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         if ((ret = __os_malloc(env, sizeof(REGENV), &infop->addr)) != 0)
             return ret;
 
@@ -1209,7 +1209,7 @@ static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
 {
 
     /* If a region is private, free the memory. */
-    if (f_isset(env->flags, ENV_PRIVATE)) {
+    if (env_isset_flags(env, ENV_PRIVATE)) {
         __os_free(env, infop->addr);
         return 0;
     }
@@ -1324,7 +1324,7 @@ static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
     uint8_t *p, *t;
 
     /* Ignore heap regions. */
-    if (f_isset(env->flags, ENV_PRIVATE))
+    if (env_isset_flags(env, ENV_PRIVATE))
         return 0;
 
     /*

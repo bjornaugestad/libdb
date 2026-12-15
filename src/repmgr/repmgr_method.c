@@ -75,7 +75,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     }
 
     ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->repmgr_start", DB_INIT_REP);
-    if (!f_isset(env->flags, ENV_THREAD)) {
+    if (!env_isset_flags(env, ENV_THREAD)) {
         __db_errx(env, DB_STR("3636", "Replication Manager needs an environment with DB_THREAD"));
         return EINVAL;
     }
