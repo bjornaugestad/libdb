@@ -249,7 +249,7 @@ alloc:
          * found; treating that as "in range" is how the scan stayed
          * unbounded.
          */
-        if (!LF_ISSET(DB_MPOOL_CREATE)) {
+        if (!flags_isset(flags, DB_MPOOL_CREATE)) {
             if (!qp->q_maxpage_valid && __qam_extent_maxpage(dbp, &qp->q_maxpage) == 0)
                 qp->q_maxpage_valid = 1;
             if (qp->q_maxpage_valid && (qp->q_maxpage == PGNO_INVALID || pgno > qp->q_maxpage)) {
@@ -271,7 +271,7 @@ alloc:
         __qam_exid(dbp, fid, extid);
         (void)__memp_set_fileid(mpf, fid);
         openflags = DB_EXTENT;
-        if (LF_ISSET(DB_MPOOL_CREATE)) {
+        if (flags_isset(flags, DB_MPOOL_CREATE)) {
             openflags |= DB_CREATE;
             /* A new extent may exceed the cached bound. */
             qp->q_maxpage_valid = 0;
@@ -300,7 +300,7 @@ alloc:
      * the file may nolonger be empty after this operation
      * so we clear the UNLINK flag.
      */
-    if (LF_ISSET(DB_MPOOL_CREATE))
+    if (flags_isset(flags, DB_MPOOL_CREATE))
         (void)__memp_set_flags(mpf, DB_MPOOL_UNLINK, 0);
 
 err:
@@ -332,7 +332,7 @@ err:
         if (--array->mpfarray[offset].pinref == 0 && (mode == QAM_PROBE_GET || ret == 0)) {
             /* Check to see if this file will be unlinked. */
             (void)__memp_get_flags(mpf, &flags);
-            if (LF_ISSET(DB_MPOOL_UNLINK)) {
+            if (flags_isset(flags, DB_MPOOL_UNLINK)) {
                 array->mpfarray[offset].mpf = NULL;
                 if ((t_ret = __memp_fclose(mpf, 0)) != 0 && ret == 0)
                     ret = t_ret;

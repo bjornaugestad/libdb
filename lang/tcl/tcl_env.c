@@ -2825,7 +2825,7 @@ env_GetFlags(interp, objc, objv, dbenv)
         buf[0] = '\0';
 
         for (i = 0; open_flags[i].flag != 0; i++)
-            if (LF_ISSET(open_flags[i].flag)) {
+            if (flags_isset(flags, open_flags[i].flag)) {
                 if (strlen(buf) > 0)
                     (void)strncat(buf, " ",
                         sizeof(buf) - strlen(buf) - 1);
@@ -2892,7 +2892,7 @@ env_GetOpenFlag(interp, objc, objv, dbenv)
         buf[0] = '\0';
 
         for (i = 0; open_flags[i].flag != 0; i++)
-            if (LF_ISSET(open_flags[i].flag)) {
+            if (flags_isset(flags, open_flags[i].flag)) {
                 if (strlen(buf) > 0)
                     (void)strncat(buf, " ",
                         sizeof(buf) - strlen(buf) - 1);
@@ -2941,7 +2941,7 @@ tcl_EnvGetEncryptFlags(interp, objc, objv, dbenv)
         buf[0] = '\0';
 
         for (i = 0; encrypt_flags[i].flag != 0; i++)
-            if (LF_ISSET(encrypt_flags[i].flag)) {
+            if (flags_isset(flags, encrypt_flags[i].flag)) {
                 if (strlen(buf) > 0)
                     (void)strncat(buf, " ",
                         sizeof(buf) - strlen(buf) - 1);

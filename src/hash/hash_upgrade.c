@@ -174,7 +174,7 @@ int __ham_31_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribu
     newmeta->dbmeta.version = 7;
 
     /* Upgrade the flags. */
-    if (LF_ISSET(DB_DUPSORT))
+    if (flags_isset(flags, DB_DUPSORT))
         F_SET(&newmeta->dbmeta, DB_HASH_DUPSORT);
 
     *dirtyp = 1;
@@ -197,7 +197,7 @@ int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * 
         if (HPAGE_PTYPE(hk) == H_OFFDUP) {
             memcpy(&pgno, HOFFDUP_PGNO(hk), sizeof(db_pgno_t));
             tpgno = pgno;
-            if ((ret = __db_31_offdup(dbp, real_name, fhp, LF_ISSET(DB_DUPSORT) ? 1 : 0, &tpgno)) !=
+            if ((ret = __db_31_offdup(dbp, real_name, fhp, flags_isset(flags, DB_DUPSORT) ? 1 : 0, &tpgno)) !=
                 0)
                 break;
             if (pgno != tpgno) {

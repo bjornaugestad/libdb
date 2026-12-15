@@ -23,7 +23,7 @@ static void __db_msgfile(const DB_ENV *, const char *, va_list);
  */
 int __db_fchk(ENV *env, const char *name, uint32_t flags, uint32_t ok_flags)
 {
-    return (LF_ISSET(~ok_flags) ? __db_ferr(env, name, 0) : 0);
+    return (flags_isset(flags, ~ok_flags) ? __db_ferr(env, name, 0) : 0);
 }
 
 /*
@@ -31,7 +31,7 @@ int __db_fchk(ENV *env, const char *name, uint32_t flags, uint32_t ok_flags)
  */
 int __db_fcchk(ENV *env, const char *name, uint32_t flags, uint32_t flag1, uint32_t flag2)
 {
-    return (LF_ISSET(flag1) && LF_ISSET(flag2) ? __db_ferr(env, name, 1) : 0);
+    return (flags_isset(flags, flag1) && flags_isset(flags, flag2) ? __db_ferr(env, name, 1) : 0);
 }
 
 /*

@@ -475,7 +475,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             return (__db_rec_toobig(env, data_size, t->re_len));
 
         /* Records that are deleted anyway needn't be padded out. */
-        if (!LF_ISSET(BI_DELETED) && data_size < t->re_len) {
+        if (!flags_isset(flags, BI_DELETED) && data_size < t->re_len) {
             padrec = 1;
             data_size = t->re_len;
         }
@@ -844,10 +844,10 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
          * We do not have to handle deleted (BI_DELETED) records
          * in this case; the actual records should never be created.
          */
-        DB_ASSERT(env, !LF_ISSET(BI_DELETED));
+        DB_ASSERT(env, !flags_isset(flags, BI_DELETED));
         ret = __bam_ovput(dbc, B_OVERFLOW, PGNO_INVALID, h, indx, data);
     } else {
-        if (LF_ISSET(BI_DELETED)) {
+        if (flags_isset(flags, BI_DELETED)) {
             B_TSET_DELETED(bk_tmp.type, B_KEYDATA);
             bk_tmp.len = data->size;
             bk_hdr.data = &bk_tmp;

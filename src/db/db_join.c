@@ -166,7 +166,7 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
      * If DB_JOIN_NOSORT is not set, optimize secondary cursors by
      * sorting in order of increasing cardinality.
      */
-    if (!LF_ISSET(DB_JOIN_NOSORT))
+    if (!flags_isset(flags, DB_JOIN_NOSORT))
         qsort(jc->j_curslist, ncurs, sizeof(DBC *), __db_join_cmp);
 
     /*
@@ -292,10 +292,10 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     /* Save the original flags value. */
     save_flags = flags;
 
-    if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
+    if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
         if (!LOCKING_ON(env))
             return (__db_fnl(env, "DBC->get"));
-        LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
+        flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
     }
 
     switch (flags) {
@@ -358,13 +358,13 @@ static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
     env = dbp->env;
     jc = (JOIN_CURSOR *)dbc->internal;
 
-    operation = LF_ISSET(DB_OPFLAGS_MASK);
+    operation = flags_isset(flags, DB_OPFLAGS_MASK);
 
     /* !!!
      * If the set of flags here changes, check that __db_join_primget
      * is updated to handle them properly.
      */
-    opmods = LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
+    opmods = flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
 
     /*
      * Since we are fetching the key as a datum in the secondary indices,
@@ -634,7 +634,7 @@ samekey: /*
                                  jc->j_curslist[0]->locker, key_n,
                                  db_manage_data ? &jc->j_rdata : data_arg, opmods)) != 0) {
         if (ret == DB_NOTFOUND) {
-            if (LF_ISSET(DB_READ_UNCOMMITTED) ||
+            if (flags_isset(flags, DB_READ_UNCOMMITTED) ||
                 (jc->j_curslist[0]->txn != NULL &&
                  F_ISSET(jc->j_curslist[0]->txn, TXN_READ_UNCOMMITTED)))
                 goto retry;
@@ -822,14 +822,14 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
      * op on the c_get call, the latter on the cursor call.  It's a DB bug
      * if we allow any other flags down in here.
      */
-    rmw = LF_ISSET(DB_RMW);
-    if (LF_ISSET(DB_READ_UNCOMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_UNCOMMITTED)))
+    rmw = flags_isset(flags, DB_RMW);
+    if (flags_isset(flags, DB_READ_UNCOMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_UNCOMMITTED)))
         F_SET(dbc, DBC_READ_UNCOMMITTED);
 
-    if (LF_ISSET(DB_READ_COMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_COMMITTED)))
+    if (flags_isset(flags, DB_READ_COMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_COMMITTED)))
         F_SET(dbc, DBC_READ_COMMITTED);
 
-    LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
+    flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
     DB_ASSERT(dbp->env, flags == 0);
 
     F_SET(dbc, DBC_TRANSIENT);

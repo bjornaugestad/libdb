@@ -58,12 +58,12 @@ int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, d
     for (flags = 0; *op != '\0'; ++op)
         switch (*op) {
         case 'a':
-            LF_SET(DB_PR_PAGE);
+            flags_set(&flags, DB_PR_PAGE);
             break;
         case 'h':
             break;
         case 'r':
-            LF_SET(DB_PR_RECOVERYTEST);
+            flags_set(&flags, DB_PR_RECOVERYTEST);
             break;
         default:
             return EINVAL;
@@ -157,11 +157,11 @@ static void __db_prdb(DB *dbp, uint32_t flags)
         bt = dbp->bt_internal;
         __db_msg(env, "bt_meta: %lu bt_root: %lu", (u_long)bt->bt_meta, (u_long)bt->bt_root);
         __db_msg(env, "bt_minkey: %lu", (u_long)bt->bt_minkey);
-        if (!LF_ISSET(DB_PR_RECOVERYTEST))
+        if (!flags_isset(flags, DB_PR_RECOVERYTEST))
             __db_msg(env, "bt_compare: %#lx bt_prefix: %#lx", P_TO_ULONG(bt->bt_compare),
                      P_TO_ULONG(bt->bt_prefix));
 #ifdef HAVE_COMPRESSION
-        if (!LF_ISSET(DB_PR_RECOVERYTEST))
+        if (!flags_isset(flags, DB_PR_RECOVERYTEST))
             __db_msg(env, "bt_compress: %#lx bt_decompress: %#lx", P_TO_ULONG(bt->bt_compress),
                      P_TO_ULONG(bt->bt_decompress));
 #endif
@@ -179,7 +179,7 @@ static void __db_prdb(DB *dbp, uint32_t flags)
         __db_msg(env, "meta_pgno: %lu", (u_long)h->meta_pgno);
         __db_msg(env, "h_ffactor: %lu", (u_long)h->h_ffactor);
         __db_msg(env, "h_nelem: %lu", (u_long)h->h_nelem);
-        if (!LF_ISSET(DB_PR_RECOVERYTEST))
+        if (!flags_isset(flags, DB_PR_RECOVERYTEST))
             __db_msg(env, "h_hash: %#lx", P_TO_ULONG(h->h_hash));
         break;
     case DB_QUEUE:
@@ -364,7 +364,7 @@ static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t 
      * If we're doing recovery testing, don't display the free list,
      * it may have changed and that makes the dump diff not work.
      */
-    if (dbp != NULL && !LF_ISSET(DB_PR_RECOVERYTEST)) {
+    if (dbp != NULL && !flags_isset(flags, DB_PR_RECOVERYTEST)) {
         mpf = dbp->mpf;
         __db_msgadd(env, &mb, "\tfree list: %lu", (u_long)dbmeta->free);
         for (pgno = dbmeta->free, cnt = 0, sep = ", "; pgno != PGNO_INVALID;) {
@@ -567,7 +567,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
      * If we're doing recovery testing and this page is P_INVALID,
      * assume it's a page that's on the free list, and don't display it.
      */
-    if (LF_ISSET(DB_PR_RECOVERYTEST) && TYPE(h) == P_INVALID)
+    if (flags_isset(flags, DB_PR_RECOVERYTEST) && TYPE(h) == P_INVALID)
         return 0;
 
     if ((s = __db_pagetype_to_string(TYPE(h))) == NULL) {
@@ -583,7 +583,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
      * LSNs on a metadata page will be different from the original after an
      * abort, in some cases.  Don't display them if we're testing recovery.
      */
-    if (!LF_ISSET(DB_PR_RECOVERYTEST) ||
+    if (!flags_isset(flags, DB_PR_RECOVERYTEST) ||
         (TYPE(h) != P_BTREEMETA && TYPE(h) != P_HASHMETA && TYPE(h) != P_QAMMETA &&
          TYPE(h) != P_QAMDATA && TYPE(h) != P_HEAPMETA))
         __db_msgadd(env, mbp, " LSN [%lu][%lu]:", (u_long)LSN(h).file, (u_long)LSN(h).offset);
@@ -609,7 +609,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     case P_QAMMETA:
         return (__db_qmeta(env, dbp, (QMETA *)h, flags));
     case P_QAMDATA: /* Should be meta->start. */
-        if (!LF_ISSET(DB_PR_PAGE) || dbp == NULL)
+        if (!flags_isset(flags, DB_PR_PAGE) || dbp == NULL)
             return 0;
 
         qlen = ((QUEUE *)dbp->q_internal)->re_len;
@@ -630,7 +630,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     case P_HEAPMETA:
         return (__db_heapmeta(env, dbp, (HEAPMETA *)h, flags));
     case P_IHEAP:
-        if (!LF_ISSET(DB_PR_PAGE) || dbp == NULL)
+        if (!flags_isset(flags, DB_PR_PAGE) || dbp == NULL)
             return 0;
         return (__db_heapint(dbp, (HEAPPG *)h, flags));
     default:
@@ -662,7 +662,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     __db_msgadd(env, mbp, " offset: %4lu", (u_long)HOFFSET(h));
     DB_MSGBUF_FLUSH(env, mbp);
 
-    if (dbp == NULL || TYPE(h) == P_INVALID || !LF_ISSET(DB_PR_PAGE))
+    if (dbp == NULL || TYPE(h) == P_INVALID || !flags_isset(flags, DB_PR_PAGE))
         return 0;
 
     if (data != NULL)
@@ -927,7 +927,7 @@ void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const 
 
     sep = prefix == NULL ? "" : prefix;
     for (found = 0, fnp = fn; fnp->mask != 0; ++fnp)
-        if (LF_ISSET(fnp->mask)) {
+        if (flags_isset(flags, fnp->mask)) {
             __db_msgadd(env, mbp, "%s%s", sep, fnp->name);
             sep = ", ";
             found = 1;

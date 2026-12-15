@@ -1710,7 +1710,7 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
 
     flags = 0;
     pagep = NULL;
-    LF_SET(DB_MPOOL_CREATE);
+    flags_set(&flags, DB_MPOOL_CREATE);
     ret = __memp_fget(rec.mpf, &pgno, ip, NULL, flags, &pagep);
 
     if (ret != 0) {

@@ -65,7 +65,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
     if ((ret = __env_print_stats(env, flags)) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __env_print_all(env, flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __env_print_all(env, flags)) != 0)
         return ret;
 
     if ((ret = __env_print_thread(env)) != 0)
@@ -74,7 +74,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
     if ((ret = __env_print_fh(env)) != 0)
         return ret;
 
-    if (!LF_ISSET(DB_STAT_SUBSYSTEM))
+    if (!flags_isset(flags, DB_STAT_SUBSYSTEM))
         return 0;
 
     if (LOGGING_ON(env)) {
@@ -141,7 +141,7 @@ static int __env_print_stats(ENV *env, uint32_t flags)
     infop = env->reginfo;
     renv = infop->primary;
 
-    if (LF_ISSET(DB_STAT_ALL)) {
+    if (flags_isset(flags, DB_STAT_ALL)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Default database environment information:");
     }

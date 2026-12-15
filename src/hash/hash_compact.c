@@ -159,7 +159,7 @@ err:
         if (ret == 0 && atomic_read(&dbp->mpf->mfp->multiversion) == 0 &&
             (pgs_done == 0 || dbc->txn == NULL))
             ret = __LPUT(dbc, hcp->lock);
-        else if (LF_ISSET(DB_AUTO_COMMIT)) {
+        else if (flags_isset(flags, DB_AUTO_COMMIT)) {
             if (ret == 0)
                 hcp->bucket++;
             break;
@@ -171,7 +171,7 @@ err:
      * page. Wait till we are done with everything else as we
      * need to get an exclusive lock on the metadata page.
      */
-    if (ret == 0 && empty_buckets != 0 && LF_ISSET(DB_FREE_SPACE)) {
+    if (ret == 0 && empty_buckets != 0 && flags_isset(flags, DB_FREE_SPACE)) {
         for (i = 0; i < empty_buckets && hcp->hdr->max_bucket > 2; i++)
             if ((ret = __ham_contract_table(dbc, c_data)) != 0)
                 break;

@@ -269,10 +269,10 @@ char *argv[];
 
     flags = DB_CREATE | DB_BACKUP_CLEAN | DB_BACKUP_FILES;
     if (update)
-        LF_SET(DB_BACKUP_UPDATE);
+        flags_set(&flags, DB_BACKUP_UPDATE);
 
     if (!db_config)
-        LF_SET(DB_BACKUP_SINGLE_DIR);
+        flags_set(&flags, DB_BACKUP_SINGLE_DIR);
     if ((ret = dbenv->backup(dbenv, backup_dir, flags)) != 0)
         goto err;
 

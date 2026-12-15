@@ -275,7 +275,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
          * be trying to establish its first set of lease grants.
          */
         if (IS_USING_LEASES(env) && !rep->stat.st_startup_complete)
-            LF_CLR(DB_REP_ANYWHERE);
+            flags_clear(&flags, DB_REP_ANYWHERE);
         /*
          * If this is a request that can be sent anywhere, then see if
          * we can send it to our peer (to save load on the master), but
@@ -355,7 +355,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
      * for.  It's usually still also controls the determination of the
      * durability result; except not for ALL_AVAILABLE.
      */
-    if (LF_ISSET(DB_REP_PERMANENT)) {
+    if (flags_isset(flags, DB_REP_PERMANENT)) {
         /* Adjust so as not to count the local site, which is master. */
         nclients = db_rep->region->config_nsites - 1;
 
@@ -521,7 +521,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
 
 out:
     UNLOCK_MUTEX(db_rep->mutex);
-    if (LF_ISSET(DB_REP_PERMANENT)) {
+    if (flags_isset(flags, DB_REP_PERMANENT)) {
         if (ret != 0) {
             switch (db_rep->active_gmdb_update) {
             case none:
@@ -1146,7 +1146,7 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
          */
         flags = ELECT_F_EVENT_NOTIFY;
         if (FLD_ISSET(db_rep->region->config, REP_C_ELECTIONS))
-            LF_SET(ELECT_F_IMMED | ELECT_F_FAST);
+            flags_set(&flags, ELECT_F_IMMED | ELECT_F_FAST);
         else
             RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Master failure, but no elections"));
 

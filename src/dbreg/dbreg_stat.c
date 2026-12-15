@@ -23,7 +23,7 @@ int __dbreg_stat_print(ENV *env, uint32_t flags)
 {
     int ret;
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __dbreg_print_all(env, flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __dbreg_print_all(env, flags)) != 0)
         return ret;
 
     return 0;

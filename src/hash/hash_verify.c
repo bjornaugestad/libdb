@@ -62,7 +62,7 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
     }
 
     /* h_charkey */
-    if (!LF_ISSET(DB_NOORDERCHK))
+    if (!flags_isset(flags, DB_NOORDERCHK))
         if (m->h_charkey != hfunc(dbp, CHARKEY, sizeof(CHARKEY))) {
             EPRINT(
                 (env,
@@ -155,7 +155,7 @@ int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_
 err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
-    if (LF_ISSET(DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
+    if (flags_isset(flags, DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
         ret = t_ret;
     return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
 }
@@ -225,7 +225,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     if ((ret = __db_cursor_int(dbp, vdp->thread_info, NULL, DB_HASH, PGNO_INVALID, 0,
                                DB_LOCK_INVALIDID, &dbc)) != 0)
         return ret;
-    if (!LF_ISSET(DB_NOORDERCHK) && TYPE(h) == P_HASH &&
+    if (!flags_isset(flags, DB_NOORDERCHK) && TYPE(h) == P_HASH &&
         (ret = __ham_verify_sorted_page(dbc, h)) != 0)
         isbad = 1;
 
@@ -303,7 +303,7 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
             }
         }
         F_SET(pip, VRFY_HAS_DUPS);
-        if (!LF_ISSET(DB_NOORDERCHK) && __ham_dups_unsorted(dbp, databuf, len))
+        if (!flags_isset(flags, DB_NOORDERCHK) && __ham_dups_unsorted(dbp, databuf, len))
             F_SET(pip, VRFY_DUPS_UNSORTED);
         break;
     case H_OFFPAGE:
@@ -534,7 +534,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
     /* Loop until we find a fatal bug, or until we run out of pages. */
     for (;;) {
         /* Provide feedback on our progress to the application. */
-        if (!LF_ISSET(DB_SALVAGE))
+        if (!flags_isset(flags, DB_SALVAGE))
             __db_vrfy_struct_feedback(dbp, vdp);
 
         if ((ret = __db_vrfy_pgset_get(vdp->pgset, vdp->thread_info, vdp->txn, pgno, &p)) != 0)
@@ -613,7 +613,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
                                    DB_LOCK_INVALIDID, &cc)) != 0)
             goto err;
         /* If it's safe to check that things hash properly, do so. */
-        if (isbad == 0 && !LF_ISSET(DB_NOORDERCHK) &&
+        if (isbad == 0 && !flags_isset(flags, DB_NOORDERCHK) &&
             (ret = __ham_vrfy_hashing(cc, pip->entries, m, bucket, pgno, flags, hfunc)) != 0) {
             if (ret == DB_VERIFY_BAD)
                 isbad = 1;
@@ -752,7 +752,7 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     himark = dbp->pgsize;
     for (i = 0;; i++) {
         /* If we're not aggressive, break when we hit NUM_ENT(h). */
-        if (!LF_ISSET(DB_AGGRESSIVE) && i >= NUM_ENT(h))
+        if (!flags_isset(flags, DB_AGGRESSIVE) && i >= NUM_ENT(h))
             break;
 
         /*
@@ -832,7 +832,7 @@ keydata:
                  */
                 if (i % 2 == 0) {
                     err_ret = ret;
-                    if (LF_ISSET(DB_AGGRESSIVE))
+                    if (flags_isset(flags, DB_AGGRESSIVE))
                         goto keydata;
                     break;
                 }
@@ -893,7 +893,7 @@ keydata:
                 __os_free(dbp->env, key_buf);
                 break;
             default:
-                if (!LF_ISSET(DB_AGGRESSIVE))
+                if (!flags_isset(flags, DB_AGGRESSIVE))
                     break;
                 err_ret = DB_VERIFY_BAD;
                 break;

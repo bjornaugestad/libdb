@@ -144,12 +144,12 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
         return ret;
     if ((ret = __db_fcchk(env, "txn_begin", flags, DB_TXN_WRITE_NOSYNC, DB_TXN_NOSYNC)) != 0)
         return ret;
-    if (parent != NULL && LF_ISSET(DB_TXN_FAMILY)) {
+    if (parent != NULL && flags_isset(flags, DB_TXN_FAMILY)) {
         __db_errx(env, DB_STR("4521", "Family transactions cannot have parents"));
         return EINVAL;
     } else if (IS_REAL_TXN(parent) &&
-               ((!F_ISSET(parent, TXN_SNAPSHOT) && LF_ISSET(DB_TXN_SNAPSHOT)) ||
-                (!F_ISSET(parent, TXN_SNAPSHOT_SAFE) && LF_ISSET(DB_TXN_SERIALIZABLE)))) {
+               ((!F_ISSET(parent, TXN_SNAPSHOT) && flags_isset(flags, DB_TXN_SNAPSHOT)) ||
+                (!F_ISSET(parent, TXN_SNAPSHOT_SAFE) && flags_isset(flags, DB_TXN_SERIALIZABLE)))) {
         __db_errx(env, DB_STR("4522", "Child transaction snapshot setting must match parent"));
         return EINVAL;
     }
@@ -157,7 +157,7 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
     ENV_ENTER(env, ip);
 
     /* Replication accounts for top-level transactions. */
-    rep_check = IS_ENV_REPLICATED(env) && !IS_REAL_TXN(parent) && !LF_ISSET(DB_TXN_FAMILY);
+    rep_check = IS_ENV_REPLICATED(env) && !IS_REAL_TXN(parent) && !flags_isset(flags, DB_TXN_FAMILY);
 
     if (rep_check && (ret = __op_rep_enter(env, 0, 1)) != 0)
         goto err;
@@ -221,11 +221,11 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      * Set the sync mode for commit.  Any local bits override those
      * in the environment.  SYNC is the default.
      */
-    if (LF_ISSET(DB_TXN_SYNC))
+    if (flags_isset(flags, DB_TXN_SYNC))
         F_SET(txn, TXN_SYNC);
-    else if (LF_ISSET(DB_TXN_NOSYNC))
+    else if (flags_isset(flags, DB_TXN_NOSYNC))
         F_SET(txn, TXN_NOSYNC);
-    else if (LF_ISSET(DB_TXN_WRITE_NOSYNC))
+    else if (flags_isset(flags, DB_TXN_WRITE_NOSYNC))
         F_SET(txn, TXN_WRITE_NOSYNC);
     else if (F_ISSET(dbenv, DB_ENV_TXN_NOSYNC))
         F_SET(txn, TXN_NOSYNC);
@@ -234,13 +234,13 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     else
         F_SET(txn, TXN_SYNC);
 
-    if (LF_ISSET(DB_TXN_NOWAIT) || (F_ISSET(dbenv, DB_ENV_TXN_NOWAIT) && !LF_ISSET(DB_TXN_WAIT)))
+    if (flags_isset(flags, DB_TXN_NOWAIT) || (F_ISSET(dbenv, DB_ENV_TXN_NOWAIT) && !flags_isset(flags, DB_TXN_WAIT)))
         F_SET(txn, TXN_NOWAIT);
-    if (LF_ISSET(DB_READ_COMMITTED))
+    if (flags_isset(flags, DB_READ_COMMITTED))
         F_SET(txn, TXN_READ_COMMITTED);
-    if (LF_ISSET(DB_READ_UNCOMMITTED))
+    if (flags_isset(flags, DB_READ_UNCOMMITTED))
         F_SET(txn, TXN_READ_UNCOMMITTED);
-    if (LF_ISSET(DB_TXN_FAMILY))
+    if (flags_isset(flags, DB_TXN_FAMILY))
         F_SET(txn, TXN_FAMILY | TXN_INFAMILY | TXN_READONLY);
     /*
      * Establish the isolation level:
@@ -260,7 +260,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      * a flag nor a parent does.  DB_TXN_SERIALIZABLE implies the snapshot
      * substrate, so it also triggers the rep-client guard below.
      */
-    if (LF_ISSET(DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
+    if (flags_isset(flags, DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
         F_ISSET(dbenv, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE) ||
         (parent != NULL && F_ISSET(parent, TXN_SNAPSHOT))) {
         if (IS_REP_CLIENT(env)) {
@@ -279,7 +279,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      * above for these transactions, and a replication client has already
      * returned EINVAL.)
      */
-    if (LF_ISSET(DB_TXN_SERIALIZABLE) || F_ISSET(dbenv, DB_ENV_TXN_SERIALIZABLE) ||
+    if (flags_isset(flags, DB_TXN_SERIALIZABLE) || F_ISSET(dbenv, DB_ENV_TXN_SERIALIZABLE) ||
         (parent != NULL && F_ISSET(parent, TXN_SNAPSHOT_SAFE))) {
         F_SET(txn, TXN_SNAPSHOT_SAFE);
         /*
@@ -322,7 +322,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
                 (void)__lock_sicleanup(env);
         }
     }
-    if (LF_ISSET(DB_IGNORE_LEASE))
+    if (flags_isset(flags, DB_IGNORE_LEASE))
         F_SET(txn, TXN_IGNORE_LEASE);
 
     /*
@@ -332,7 +332,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      *
      * Also, ignore requests for DB_TXN_BULK if replication is enabled.
      */
-    if (LF_ISSET(DB_TXN_BULK) && parent == NULL && !REP_ON(txn->mgrp->env))
+    if (flags_isset(flags, DB_TXN_BULK) && parent == NULL && !REP_ON(txn->mgrp->env))
         F_SET(txn, TXN_BULK);
 
     if ((ret = __txn_begin_int(txn)) != 0)
@@ -879,15 +879,15 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
                    DB_TXN_NOSYNC | DB_TXN_WRITE_NOSYNC) != 0)
         flags = DB_TXN_SYNC;
 
-    if (LF_ISSET(DB_TXN_WRITE_NOSYNC)) {
+    if (flags_isset(flags, DB_TXN_WRITE_NOSYNC)) {
         F_CLR(txn, TXN_SYNC_FLAGS);
         F_SET(txn, TXN_WRITE_NOSYNC);
     }
-    if (LF_ISSET(DB_TXN_NOSYNC)) {
+    if (flags_isset(flags, DB_TXN_NOSYNC)) {
         F_CLR(txn, TXN_SYNC_FLAGS);
         F_SET(txn, TXN_NOSYNC);
     }
-    if (LF_ISSET(DB_TXN_SYNC)) {
+    if (flags_isset(flags, DB_TXN_SYNC)) {
         F_CLR(txn, TXN_SYNC_FLAGS);
         F_SET(txn, TXN_SYNC);
     }

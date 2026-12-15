@@ -608,9 +608,9 @@ static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
     pagesize = dbp->pgsize;
     mpf = dbp->mpf;
     cp = (HASH_CURSOR *)dbc->internal;
-    is_key = LF_ISSET(DB_MULTIPLE_KEY) ? 1 : 0;
-    next_key = is_key && LF_ISSET(DB_OPFLAGS_MASK) != DB_NEXT_DUP;
-    no_dup = LF_ISSET(DB_OPFLAGS_MASK) == DB_NEXT_NODUP;
+    is_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
+    next_key = is_key && flags_isset(flags, DB_OPFLAGS_MASK) != DB_NEXT_DUP;
+    no_dup = flags_isset(flags, DB_OPFLAGS_MASK) == DB_NEXT_NODUP;
     dbuf = data->data;
     np = dp = dbuf;
 

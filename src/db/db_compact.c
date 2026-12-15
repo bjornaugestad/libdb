@@ -86,27 +86,27 @@ int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *
 
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         txn_local = 1;
-        LF_SET(DB_AUTO_COMMIT);
+        flags_set(&flags, DB_AUTO_COMMIT);
     } else
         txn_local = 0;
-    if (!LF_ISSET(DB_FREE_SPACE | DB_FREELIST_ONLY))
+    if (!flags_isset(flags, DB_FREE_SPACE | DB_FREELIST_ONLY))
         goto no_free;
-    if (LF_ISSET(DB_FREELIST_ONLY))
-        LF_SET(DB_FREE_SPACE);
+    if (flags_isset(flags, DB_FREELIST_ONLY))
+        flags_set(&flags, DB_FREE_SPACE);
 
     /* Sort the freelist and set up the in-memory list representation. */
     if (txn_local && (ret = __txn_begin(env, ip, txn_orig, &txn, 0)) != 0)
         goto err;
 
     if ((ret = __db_free_truncate(dbp, ip, txn, flags, c_data, &list, &nelems, &last_pgno)) != 0) {
-        LF_CLR(DB_FREE_SPACE);
+        flags_clear(&flags, DB_FREE_SPACE);
         goto terr;
     }
 
     /* If the freelist is empty and we are not filling, get out. */
-    if (nelems == 0 && LF_ISSET(DB_FREELIST_ONLY)) {
+    if (nelems == 0 && flags_isset(flags, DB_FREELIST_ONLY)) {
         ret = 0;
-        LF_CLR(DB_FREE_SPACE);
+        flags_clear(&flags, DB_FREE_SPACE);
         goto terr;
     }
     if ((ret = __db_setup_freelist(dbp, list, nelems)) != 0) {
@@ -129,7 +129,7 @@ terr:
 
     /* Save the number truncated so far, we will add what we get below. */
     truncated = c_data->compact_pages_truncated;
-    if (LF_ISSET(DB_FREELIST_ONLY))
+    if (flags_isset(flags, DB_FREELIST_ONLY))
         goto done;
 
     /*
@@ -232,7 +232,7 @@ err:
      * the in-memory free list.
      */
 done:
-    if (LF_ISSET(DB_FREE_SPACE)) {
+    if (flags_isset(flags, DB_FREE_SPACE)) {
         DBMETA *meta;
         db_pgno_t pgno;
         int pgs_done;
@@ -240,7 +240,7 @@ done:
         pgno = PGNO_BASE_MD;
         isdone = 1;
         pgs_done = 0;
-        if (ret == 0 && !LF_ISSET(DB_FREELIST_ONLY) &&
+        if (ret == 0 && !flags_isset(flags, DB_FREELIST_ONLY) &&
             __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &meta) == 0) {
             isdone = meta->free == PGNO_INVALID;
             ret = __memp_fput(dbp->mpf, ip, meta, dbp->priority);
@@ -480,7 +480,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
      * For HASH we may reuse the old page for an even higher numbered
      * page.  Otherwise we free the old page.
      */
-    if (!LF_ISSET(DB_EXCH_FREE)) {
+    if (!flags_isset(flags, DB_EXCH_FREE)) {
         NEXT_PGNO(*pgp) = PREV_PGNO(*pgp) = PGNO_INVALID;
         ret = __memp_fput(dbp->mpf, dbc->thread_info, *pgp, dbc->priority);
     } else
@@ -490,7 +490,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     if (ret != 0)
         return ret;
 
-    if (!LF_ISSET(DB_EXCH_PARENT))
+    if (!flags_isset(flags, DB_EXCH_PARENT))
         goto done;
 
     /* Update the parent. */

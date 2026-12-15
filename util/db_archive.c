@@ -48,16 +48,16 @@ char *argv[];
     while ((ch = getopt(argc, argv, "adh:lP:sVv")) != EOF)
         switch (ch) {
         case 'a':
-            LF_SET(DB_ARCH_ABS);
+            flags_set(&flags, DB_ARCH_ABS);
             break;
         case 'd':
-            LF_SET(DB_ARCH_REMOVE);
+            flags_set(&flags, DB_ARCH_REMOVE);
             break;
         case 'h':
             home = optarg;
             break;
         case 'l':
-            LF_SET(DB_ARCH_LOG);
+            flags_set(&flags, DB_ARCH_LOG);
             break;
         case 'P':
             if (passwd != NULL) {
@@ -74,7 +74,7 @@ char *argv[];
             }
             break;
         case 's':
-            LF_SET(DB_ARCH_DATA);
+            flags_set(&flags, DB_ARCH_DATA);
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));

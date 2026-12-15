@@ -232,7 +232,7 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
      * It will deadlock here.  Before we unlink the subtree, we relink the
      * leaf page chain.
      */
-    if (LF_ISSET(BTD_RELINK) && LEVEL(cp->csp->page) == 1 &&
+    if (flags_isset(flags, BTD_RELINK) && LEVEL(cp->csp->page) == 1 &&
         (ret = __db_relink(dbc, cp->csp->page, NULL, PGNO_INVALID)) != 0)
         goto discard;
 
@@ -251,7 +251,7 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
     if ((ret = __bam_ca_di(dbc, PGNO(epg->page), epg->indx, -1)) != 0)
         goto discard;
 
-    if (LF_ISSET(BTD_UPDATE) && epg->indx == 0) {
+    if (flags_isset(flags, BTD_UPDATE) && epg->indx == 0) {
         save_sp = cp->csp;
         cp->csp = epg;
         ret = __bam_pupdate(dbc, epg->page);

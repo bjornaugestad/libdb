@@ -24,7 +24,7 @@ extern "C" {
  */
 #define EPRINT(x)                                                                                  \
     do {                                                                                           \
-        if (!LF_ISSET(DB_SALVAGE))                                                                 \
+        if (!flags_isset(flags, DB_SALVAGE))                                                                 \
             __db_errx x;                                                                           \
     } while (0)
 

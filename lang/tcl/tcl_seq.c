@@ -531,7 +531,7 @@ tcl_SeqGetFlags(interp, objc, objv, seq)
         buf[0] = '\0';
 
         for (i = 0; seq_flags[i].flag != 0; i++)
-            if (LF_ISSET(seq_flags[i].flag)) {
+            if (flags_isset(flags, seq_flags[i].flag)) {
                 if (strlen(buf) > 0)
                     (void)strncat(buf, " ",
                         sizeof(buf) - strlen(buf) - 1);

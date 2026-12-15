@@ -136,7 +136,7 @@ int __ham_return_meta(DBC *dbc, uint32_t flags, DBMETA **metap)
     if (hcp->hdr == NULL || PGNO(hcp->hdr) != PGNO_BASE_MD)
         return 0;
 
-    if (LF_ISSET(DB_MPOOL_DIRTY) && (ret = __ham_dirty_meta(dbc, flags)) != 0)
+    if (flags_isset(flags, DB_MPOOL_DIRTY) && (ret = __ham_dirty_meta(dbc, flags)) != 0)
         return ret;
 
     *metap = (DBMETA *)hcp->hdr;

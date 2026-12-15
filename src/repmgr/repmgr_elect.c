@@ -114,7 +114,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
     rep = db_rep->region;
     flags = th->args.flags;
 
-    if (LF_ISSET(ELECT_F_EVENT_NOTIFY))
+    if (flags_isset(flags, ELECT_F_EVENT_NOTIFY))
         DB_EVENT(env, DB_EVENT_REP_MASTER_FAILURE, NULL);
 
     /*
@@ -166,7 +166,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
      * called.  The one exception is at initial start-up, where we
      * first probe for a master by sending out rep_start(CLIENT) calls.
      */
-    if (LF_ISSET(ELECT_F_IMMED)) {
+    if (flags_isset(flags, ELECT_F_IMMED)) {
         /*
          * When the election succeeds, we've successfully completed
          * everything we need to do.  If it fails in an unexpected way,
@@ -235,7 +235,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
          * election we're interested in retrying.  But we refrain from
          * calling for elections if so configured.
          */
-        suppress_election = LF_ISSET(ELECT_F_STARTUP) ? db_rep->init_policy == DB_REP_CLIENT
+        suppress_election = flags_isset(flags, ELECT_F_STARTUP) ? db_rep->init_policy == DB_REP_CLIENT
                                                       : !FLD_ISSET(rep->config, REP_C_ELECTIONS);
         repstart_time = db_rep->repstart_time;
         target = suppress_election ? repstart_time : failtime;
@@ -373,7 +373,7 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
     else
         nvotes = ELECTION_MAJORITY(nsites);
 
-    if (LF_ISSET(ELECT_F_INVITEE)) {
+    if (flags_isset(flags, ELECT_F_INVITEE)) {
         /*
          * We're going to the election party because we were invited by
          * another site.  Accept the other site's suggested value, if
@@ -388,7 +388,7 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
             nsites = invitation;
         }
     }
-    if (LF_ISSET(ELECT_F_FAST) && nsites > nvotes) {
+    if (flags_isset(flags, ELECT_F_FAST) && nsites > nvotes) {
         /*
          * If we're doing an election because we noticed that the master
          * failed, it's reasonable to expect that the master won't

@@ -384,7 +384,7 @@ int __repmgr_valid_config(ENV *env, uint32_t flags)
     LOCK_MUTEX(db_rep->mutex);
 
     /* (Can't check IS_SUBORDINATE if select thread isn't running yet.) */
-    if (LF_ISSET(REP_C_ELECTIONS) && db_rep->selector != NULL && IS_SUBORDINATE(db_rep)) {
+    if (flags_isset(flags, REP_C_ELECTIONS) && db_rep->selector != NULL && IS_SUBORDINATE(db_rep)) {
         __db_errx(env, DB_STR("3642", "can't configure repmgr elections from subordinate process"));
         ret = EINVAL;
     }
@@ -1456,7 +1456,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
      */
 
     meta.tag = i;
-    meta.flags = REPMGR_REQUEST_MSG_TYPE | (LF_ISSET(DB_MULTIPLE) ? REPMGR_MULTI_RESP : 0) |
+    meta.flags = REPMGR_REQUEST_MSG_TYPE | (flags_isset(flags, DB_MULTIPLE) ? REPMGR_MULTI_RESP : 0) |
                  (F_ISSET(response, DB_DBT_USERMEM) ? REPMGR_RESPONSE_LIMIT : 0);
     meta.limit = response->ulen;
 
@@ -1508,7 +1508,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
     if (ret == 0) {
         DB_ASSERT(env, F_ISSET(resp, RESP_COMPLETE));
         *response = resp->dbt;
-        if ((ret = resp->ret) == 0 && LF_ISSET(DB_MULTIPLE))
+        if ((ret = resp->ret) == 0 && flags_isset(flags, DB_MULTIPLE))
             adjust_bulk_response(env, response);
         F_CLR(resp, RESP_IN_USE | RESP_THREAD_WAITING);
 
@@ -1592,7 +1592,7 @@ static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response
     channel.meta = &meta;
     channel.response.dbt = *response;
 
-    meta.flags = REPMGR_REQUEST_MSG_TYPE | (LF_ISSET(DB_MULTIPLE) ? REPMGR_MULTI_RESP : 0) |
+    meta.flags = REPMGR_REQUEST_MSG_TYPE | (flags_isset(flags, DB_MULTIPLE) ? REPMGR_MULTI_RESP : 0) |
                  (F_ISSET(response, DB_DBT_USERMEM) ? REPMGR_RESPONSE_LIMIT : 0);
     meta.limit = response->ulen;
 
@@ -1604,7 +1604,7 @@ static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response
     } else {
         response->data = channel.response.dbt.data;
         response->size = channel.response.dbt.size;
-        if (LF_ISSET(DB_MULTIPLE))
+        if (flags_isset(flags, DB_MULTIPLE))
             adjust_bulk_response(env, response);
     }
     return 0;

@@ -77,7 +77,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
 
     /* There are no log files if logs are in memory. */
     if (lp->db_log_inmemory) {
-        LF_CLR(~DB_ARCH_DATA);
+        flags_clear(&flags, ~DB_ARCH_DATA);
         if (flags == 0)
             return 0;
     }
@@ -87,7 +87,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
      * at a bad time in replication initialization.
      */
     handle_check = 0;
-    if (!LF_ISSET(DB_ARCH_DATA) && !LF_ISSET(DB_ARCH_LOG)) {
+    if (!flags_isset(flags, DB_ARCH_DATA) && !flags_isset(flags, DB_ARCH_LOG)) {
         /*
          * If we're locked out, just return success.  No files
          * can be archived right now.  Any other error pass back
@@ -105,7 +105,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
      * Prepend the original absolute pathname if the user wants an
      * absolute path to the database environment directory.
      */
-    if (LF_ISSET(DB_ARCH_ABS)) {
+    if (flags_isset(flags, DB_ARCH_ABS)) {
         /*
          * XXX
          * Can't trust getcwd(3) to set a valid errno, so don't display
@@ -124,7 +124,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     } else
         pref = NULL;
 
-    LF_CLR(DB_ARCH_ABS);
+    flags_clear(&flags, DB_ARCH_ABS);
     switch (flags) {
     case DB_ARCH_DATA:
         ret = __build_data(env, pref, listp);
@@ -183,7 +183,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
         if (__os_exists(env, name, NULL) != 0) {
             __os_free(env, name);
             name = NULL;
-            if (LF_ISSET(DB_ARCH_LOG) && fnum == stable_lsn.file)
+            if (flags_isset(flags, DB_ARCH_LOG) && fnum == stable_lsn.file)
                 continue;
             break;
         }

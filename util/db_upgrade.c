@@ -68,7 +68,7 @@ char *argv[];
             }
             break;
         case 's':
-            LF_SET(DB_DUPSORT);
+            flags_set(&flags, DB_DUPSORT);
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));

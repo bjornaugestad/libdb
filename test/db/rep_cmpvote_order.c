@@ -95,7 +95,7 @@ uint32_t data_gen, flags, gen, tiebreaker;
     int cmp, like_pri;
 
     cmp = LOG_COMPARE(lsnp, &rep->w_lsn);
-    if (rep->sites > 1 && (priority != 0 || LF_ISSET(REPCTL_ELECTABLE))) {
+    if (rep->sites > 1 && (priority != 0 || flags_isset(flags, REPCTL_ELECTABLE))) {
         like_pri =
             (priority == 0 && rep->w_priority == 0) || (priority != 0 && rep->w_priority != 0);
         if ((priority != 0 && rep->w_priority == 0) || (like_pri && data_gen > rep->w_datagen) ||
@@ -110,7 +110,7 @@ uint32_t data_gen, flags, gen, tiebreaker;
             rep->w_tiebreaker = tiebreaker;
         }
     } else if (rep->sites == 1) {
-        if (priority != 0 || LF_ISSET(REPCTL_ELECTABLE)) {
+        if (priority != 0 || flags_isset(flags, REPCTL_ELECTABLE)) {
             rep->winner = eid;
             rep->w_priority = priority;
             rep->w_gen = gen;
@@ -182,7 +182,7 @@ uint32_t data_gen, flags, gen, tiebreaker;
      * non-electable vote never becomes the winner, so whenever there is a
      * running winner (sites>1) it is electable.
      */
-    electable = (priority != 0 || LF_ISSET(REPCTL_ELECTABLE));
+    electable = (priority != 0 || flags_isset(flags, REPCTL_ELECTABLE));
 
     if (rep->sites == 1) {
         /*

@@ -536,11 +536,11 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
      * the metapage and check again as lower numbered
      * record may have been inserted.
      */
-    if (LF_ISSET(DB_CONSUME) || cp->recno == first) {
+    if (flags_isset(flags, DB_CONSUME) || cp->recno == first) {
         if ((ret = __memp_fget(mpf, &metapg, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &meta)) !=
             0)
             goto err;
-        if (LF_ISSET(DB_CONSUME) || cp->recno == meta->first_recno)
+        if (flags_isset(flags, DB_CONSUME) || cp->recno == meta->first_recno)
             ret = __qam_consume(dbc, meta, RECNO_OOB);
     }
 
@@ -1294,7 +1294,7 @@ static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     recs = ((QUEUE *)dbp->q_internal)->rec_page;
     metapno = ((QUEUE *)dbp->q_internal)->q_meta;
 
-    is_key = LF_ISSET(DB_MULTIPLE_KEY) ? 1 : 0;
+    is_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
     size = 0;
 
     dbuf = data->data;

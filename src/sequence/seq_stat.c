@@ -62,7 +62,7 @@ int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
     if (seq->mtx_seq != MUTEX_INVALID) {
         __mutex_set_wait_info(env, seq->mtx_seq, &sp->st_wait, &sp->st_nowait);
 
-        if (LF_ISSET(DB_STAT_CLEAR))
+        if (flags_isset(flags, DB_STAT_CLEAR))
             __mutex_clear(env, seq->mtx_seq);
     }
     memset(&data, 0, sizeof(data));
@@ -129,7 +129,7 @@ int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
     if ((ret = __seq_print_stats(seq, flags)) != 0)
         goto err;
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __seq_print_all(seq, flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __seq_print_all(seq, flags)) != 0)
         goto err;
 
     /* Release replication block. */

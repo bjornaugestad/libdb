@@ -75,11 +75,11 @@ static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32
 
     /* Acquire a cursor. */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
-                           LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED))) != 0)
+                           flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED))) != 0)
         return ret;
 
     DEBUG_LWRITE(dbc, NULL, "DB->stat", NULL, NULL, flags);
-    LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
+    flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp))
         ret = __partition_stat(dbc, spp, flags);
@@ -121,7 +121,7 @@ static int __db_stat_arg(DB *dbp, uint32_t flags)
     env = dbp->env;
 
     /* Check for invalid function flags. */
-    LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
+    flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
     switch (flags) {
     case 0:
     case DB_FAST_STAT:
@@ -185,7 +185,7 @@ int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
     (void)time(&now);
     __db_msg(dbp->env, "%.24s\tLocal time", __os_ctime(&now, time_buf));
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __db_print_all(dbp, flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __db_print_all(dbp, flags)) != 0)
         return ret;
 
     if ((ret = __db_print_stats(dbp, ip, flags)) != 0)

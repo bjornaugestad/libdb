@@ -181,7 +181,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
          * overflow chains used as Btree duplicate keys may be
          * referenced multiply from a single Btree leaf page.
          */
-        if (LF_ISSET(DB_ST_OVFL_LEAF)) {
+        if (flags_isset(flags, DB_ST_OVFL_LEAF)) {
             if (F_ISSET(pip, VRFY_OVFL_LEAFSEEN)) {
                 EPRINT(
                     (env,
@@ -212,7 +212,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
             tlen -= pip->olen;
 
             /* Send the application feedback about our progress. */
-            if (!LF_ISSET(DB_SALVAGE))
+            if (!flags_isset(flags, DB_SALVAGE))
                 __db_vrfy_struct_feedback(dbp, vdp);
         } else
             goto done;
@@ -323,7 +323,7 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
          * Make sure it's really an overflow page, unless we're
          * being aggressive, in which case we pretend it is.
          */
-        if (!LF_ISSET(DB_AGGRESSIVE) && TYPE(h) != P_OVERFLOW) {
+        if (!flags_isset(flags, DB_AGGRESSIVE) && TYPE(h) != P_OVERFLOW) {
             ret = DB_VERIFY_BAD;
             break;
         }
@@ -359,7 +359,7 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
      * If we're being aggressive, salvage a partial datum if there
      * was an error somewhere along the way.
      */
-    if (ret == 0 || LF_ISSET(DB_AGGRESSIVE)) {
+    if (ret == 0 || flags_isset(flags, DB_AGGRESSIVE)) {
         dbt->size = bytesgot;
         dbt->data = *(void **)buf;
     }

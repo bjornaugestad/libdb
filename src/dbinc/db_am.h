@@ -82,9 +82,9 @@ struct __db_foreign_info {
  *	Auto-commit test for enviroment operations: DbEnv::{open,remove,rename}
  */
 #define IS_ENV_AUTO_COMMIT(env, txn, flags)                                                        \
-    (LF_ISSET(DB_AUTO_COMMIT) ||                                                                   \
+    (flags_isset(flags, DB_AUTO_COMMIT) ||                                                                   \
      (((txn) == NULL || F_ISSET((txn), TXN_FAMILY)) &&                                             \
-      F_ISSET((env)->dbenv, DB_ENV_AUTO_COMMIT) && !LF_ISSET(DB_NO_AUTO_COMMIT)))
+      F_ISSET((env)->dbenv, DB_ENV_AUTO_COMMIT) && !flags_isset(flags, DB_NO_AUTO_COMMIT)))
 
 /*
  * IS_DB_AUTO_COMMIT --

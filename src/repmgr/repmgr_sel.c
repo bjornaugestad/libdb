@@ -1553,7 +1553,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
          * "orphans" list.  But now that we've received the parameters
          * we'll be able to figure all that out.
          */
-        if (LF_ISSET(APP_CHANNEL_CONNECTION)) {
+        if (flags_isset(flags, APP_CHANNEL_CONNECTION)) {
             conn->type = APP_CONNECTION;
             return 0;
         } else
@@ -1569,7 +1569,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
             conn->ref_count--;
 
             eid = EID_FROM_SITE(site);
-            if (LF_ISSET(REPMGR_SUBORDINATE)) {
+            if (flags_isset(flags, REPMGR_SUBORDINATE)) {
                 /*
                  * Accept it, as a supplementary source of
                  * input, but nothing else.
@@ -1649,7 +1649,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
      * connectivity to find out.
      */
     if (!IS_SUBORDINATE(db_rep) &&                                         /* us */
-        !__repmgr_master_is_known(env) && !LF_ISSET(REPMGR_SUBORDINATE)) { /* the remote site */
+        !__repmgr_master_is_known(env) && !flags_isset(flags, REPMGR_SUBORDINATE)) { /* the remote site */
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                      "handshake with no known master to wake election thread"));
         db_rep->new_connection = TRUE;

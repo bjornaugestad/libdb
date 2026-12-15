@@ -166,7 +166,7 @@ static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
     data_size = 0;
 
     /* is_key indicates whether keys are returned. */
-    is_key = LF_ISSET(DB_MULTIPLE_KEY) ? 1 : 0;
+    is_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
 
 next_pg:
     rid.indx = cp->indx;

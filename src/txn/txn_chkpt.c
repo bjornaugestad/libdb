@@ -151,7 +151,7 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
      * Save for possible use in START_SYNC message.
      */
     msg_lsn = ckp_lsn;
-    if (!LF_ISSET(DB_FORCE)) {
+    if (!flags_isset(flags, DB_FORCE)) {
         /* Don't checkpoint a quiescent database. */
         if (bytes == 0 && mbytes == 0)
             goto err;
@@ -289,7 +289,7 @@ do_ckp:
      */
 #ifndef CONFIG_TEST
     if (LOGGING_ON(env) && IS_REP_MASTER(env) && env->rep_handle->send != NULL &&
-        !LF_ISSET(DB_CKP_INTERNAL) && env->rep_handle->region->chkpt_delay != 0)
+        !flags_isset(flags, DB_CKP_INTERNAL) && env->rep_handle->region->chkpt_delay != 0)
         __os_yield(env, 0, env->rep_handle->region->chkpt_delay);
 #endif
 

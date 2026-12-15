@@ -347,40 +347,40 @@ int __bam_set_flags(DB *dbp, uint32_t *flagsp)
     t = dbp->bt_internal;
 
     flags = *flagsp;
-    if (LF_ISSET(DB_DUP | DB_DUPSORT | DB_RECNUM | DB_REVSPLITOFF))
+    if (flags_isset(flags, DB_DUP | DB_DUPSORT | DB_RECNUM | DB_REVSPLITOFF))
         DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_flags");
 
     /*
      * The DB_DUP and DB_DUPSORT flags are shared by the Hash
      * and Btree access methods.
      */
-    if (LF_ISSET(DB_DUP | DB_DUPSORT))
+    if (flags_isset(flags, DB_DUP | DB_DUPSORT))
         DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
 
-    if (LF_ISSET(DB_RECNUM | DB_REVSPLITOFF))
+    if (flags_isset(flags, DB_RECNUM | DB_REVSPLITOFF))
         DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
 
     /* DB_DUP/DB_DUPSORT is incompatible with DB_RECNUM. */
-    if (LF_ISSET(DB_DUP | DB_DUPSORT) && F_ISSET(dbp, DB_AM_RECNUM))
+    if (flags_isset(flags, DB_DUP | DB_DUPSORT) && F_ISSET(dbp, DB_AM_RECNUM))
         goto incompat;
 
     /* DB_RECNUM is incompatible with DB_DUP/DB_DUPSORT. */
-    if (LF_ISSET(DB_RECNUM) && F_ISSET(dbp, DB_AM_DUP))
+    if (flags_isset(flags, DB_RECNUM) && F_ISSET(dbp, DB_AM_DUP))
         goto incompat;
 
     /* DB_RECNUM is incompatible with DB_DUP/DB_DUPSORT. */
-    if (LF_ISSET(DB_RECNUM) && LF_ISSET(DB_DUP | DB_DUPSORT))
+    if (flags_isset(flags, DB_RECNUM) && flags_isset(flags, DB_DUP | DB_DUPSORT))
         goto incompat;
 
 #ifdef HAVE_COMPRESSION
     /* DB_RECNUM is incompatible with compression */
-    if (LF_ISSET(DB_RECNUM) && DB_IS_COMPRESSED(dbp)) {
+    if (flags_isset(flags, DB_RECNUM) && DB_IS_COMPRESSED(dbp)) {
         __db_errx(dbp->env, DB_STR("1024", "DB_RECNUM cannot be used with compression"));
         return EINVAL;
     }
 
     /* DB_DUP without DB_DUPSORT is incompatible with compression */
-    if (LF_ISSET(DB_DUP) && !LF_ISSET(DB_DUPSORT) && !F_ISSET(dbp, DB_AM_DUPSORT) &&
+    if (flags_isset(flags, DB_DUP) && !flags_isset(flags, DB_DUPSORT) && !F_ISSET(dbp, DB_AM_DUPSORT) &&
         DB_IS_COMPRESSED(dbp)) {
         __db_errx(dbp->env,
                   DB_STR("1025", "DB_DUP cannot be used with compression without DB_DUPSORT"));
@@ -388,7 +388,7 @@ int __bam_set_flags(DB *dbp, uint32_t *flagsp)
     }
 #endif
 
-    if (LF_ISSET(DB_DUPSORT) && dbp->dup_compare == NULL) {
+    if (flags_isset(flags, DB_DUPSORT) && dbp->dup_compare == NULL) {
 #ifdef HAVE_COMPRESSION
         if (DB_IS_COMPRESSED(dbp)) {
             dbp->dup_compare = __bam_compress_dupcmp;
@@ -541,7 +541,7 @@ int __ram_set_flags(DB *dbp, uint32_t *flagsp)
     uint32_t flags;
 
     flags = *flagsp;
-    if (LF_ISSET(DB_RENUMBER | DB_SNAPSHOT)) {
+    if (flags_isset(flags, DB_RENUMBER | DB_SNAPSHOT)) {
         DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_flags");
         DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
     }

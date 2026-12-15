@@ -343,7 +343,7 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
         return EINVAL;
     }
 
-    switch (LF_ISSET(DB_REP_CLIENT | DB_REP_MASTER)) {
+    switch (flags_isset(flags, DB_REP_CLIENT | DB_REP_MASTER)) {
     case DB_REP_CLIENT:
     case DB_REP_MASTER:
         break;
@@ -414,7 +414,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
     renv = infop->primary;
     interrupting = locked = 0;
     pending_event = DB_EVENT_NO_SUCH_EVENT;
-    role = LF_ISSET(DB_REP_CLIENT | DB_REP_MASTER);
+    role = flags_isset(flags, DB_REP_CLIENT | DB_REP_MASTER);
     start_th = 0;
 
     /*
@@ -1024,7 +1024,7 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
     dbp = NULL;
     if (ret != 0)
         goto err;
-    if (LF_ISSET(DB_CREATE)) {
+    if (flags_isset(flags, DB_CREATE)) {
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
             goto err;
         if ((ret = __db_set_pagesize(dbp, REPSYSDBPGSZ)) != 0)

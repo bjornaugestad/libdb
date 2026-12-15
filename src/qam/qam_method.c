@@ -64,7 +64,7 @@ again:
             mpf = mpfp->mpf;
             mpfp->mpf = NULL;
             if (mpf != NULL &&
-                (t_ret = __memp_fclose(mpf, LF_ISSET(DB_AM_DISCARD) ? DB_MPOOL_DISCARD : 0)) != 0 &&
+                (t_ret = __memp_fclose(mpf, flags_isset(flags, DB_AM_DISCARD) ? DB_MPOOL_DISCARD : 0)) != 0 &&
                 ret == 0)
                 ret = t_ret;
         }
@@ -76,7 +76,7 @@ again:
         goto again;
     }
 
-    if (LF_ISSET(DB_AM_DISCARD) && (t_ret = __qam_nameop(dbp, NULL, NULL, QAM_NAME_DISCARD)) != 0 &&
+    if (flags_isset(flags, DB_AM_DISCARD) && (t_ret = __qam_nameop(dbp, NULL, NULL, QAM_NAME_DISCARD)) != 0 &&
         ret == 0)
         ret = t_ret;
 

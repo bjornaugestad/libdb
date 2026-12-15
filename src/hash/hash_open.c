@@ -75,7 +75,7 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
      * lock instead.
      */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
-                           (LF_ISSET(DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0) |
+                           (flags_isset(flags, DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0) |
                                (F_ISSET(dbp, DB_AM_RECOVER) ? DB_RECOVER : 0))) != 0)
         return ret;
 

@@ -928,13 +928,13 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
      * to remove the big item and then update the page to remove the
      * entry referring to the big item.
      */
-    if (!LF_ISSET(HAM_DEL_IGNORE_OFFPAGE) && HPAGE_PTYPE(H_PAIRKEY(dbp, p, ndx)) == H_OFFPAGE) {
+    if (!flags_isset(flags, HAM_DEL_IGNORE_OFFPAGE) && HPAGE_PTYPE(H_PAIRKEY(dbp, p, ndx)) == H_OFFPAGE) {
         memcpy(&pgno, HOFFPAGE_PGNO(P_ENTRY(dbp, p, H_KEYINDEX(ndx))), sizeof(db_pgno_t));
         ret = __db_doff(dbc, pgno);
     } else
         ret = 0;
 
-    if (!LF_ISSET(HAM_DEL_IGNORE_OFFPAGE) && ret == 0)
+    if (!flags_isset(flags, HAM_DEL_IGNORE_OFFPAGE) && ret == 0)
         switch (HPAGE_PTYPE(H_PAIRDATA(dbp, p, ndx))) {
         case H_OFFPAGE:
             memcpy(&pgno, HOFFPAGE_PGNO(P_ENTRY(dbp, p, H_DATAINDEX(ndx))), sizeof(db_pgno_t));
@@ -1016,7 +1016,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     }
 
     /* The HAM_DEL_NO_CURSOR flag implies HAM_DEL_NO_RECLAIM. */
-    if (LF_ISSET(HAM_DEL_NO_CURSOR))
+    if (flags_isset(flags, HAM_DEL_NO_CURSOR))
         return 0;
     /*
      * Update cursors that are on the page where the delete happened.
@@ -1032,7 +1032,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
      * the second page into it and remove the second page.
      * If its the only page in the bucket we leave it alone.
      */
-    if (LF_ISSET(HAM_DEL_NO_RECLAIM) || NUM_ENT(p) != 0 ||
+    if (flags_isset(flags, HAM_DEL_NO_RECLAIM) || NUM_ENT(p) != 0 ||
         (PREV_PGNO(p) == PGNO_INVALID && NEXT_PGNO(p) == PGNO_INVALID)) {
         if (NUM_ENT(p) == 0)
             F_SET(hcp, H_CONTRACT);

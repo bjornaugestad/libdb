@@ -198,7 +198,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
 err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
-    if (LF_ISSET(DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
+    if (flags_isset(flags, DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
         ret = t_ret;
     return ((ret == 0 && isbad == 1) ? DB_VERIFY_BAD : ret);
 }
@@ -355,7 +355,7 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
             goto err;
         EPRINT((env, DB_STR_A("1045", "Page %lu: item order check unsafe: skipping", "%lu"),
                 (u_long)pgno));
-    } else if (!LF_ISSET(DB_NOORDERCHK) &&
+    } else if (!flags_isset(flags, DB_NOORDERCHK) &&
                (ret = __bam_vrfy_itemorder(dbp, vdp, vdp->thread_info, h, pgno, 0, 0, 0, flags)) !=
                    0) {
         /*
@@ -524,7 +524,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          * we merely suspect is a btree page.  Otherwise, it
          * shouldn't get called--if it is, that's a verifier bug.
          */
-        if (LF_ISSET(DB_SALVAGE))
+        if (flags_isset(flags, DB_SALVAGE))
             break;
         ret = __db_unknown_path(env, "__bam_vrfy_inp");
         goto err;
@@ -877,7 +877,7 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
 
     buf1 = buf2 = NULL;
 
-    DB_ASSERT(env, !LF_ISSET(DB_NOORDERCHK));
+    DB_ASSERT(env, !flags_isset(flags, DB_NOORDERCHK));
 
     dupfunc = (dbp->dup_compare == NULL) ? __bam_defcmp : dbp->dup_compare;
     if (TYPE(h) == P_LDUP)
@@ -1321,7 +1321,7 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
     isbad = ret = 0;
 
     /* Provide feedback on our progress to the application. */
-    if (!LF_ISSET(DB_SALVAGE))
+    if (!flags_isset(flags, DB_SALVAGE))
         __db_vrfy_struct_feedback(dbp, vdp);
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
@@ -1330,8 +1330,8 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
     cc = NULL;
     level = pip->bt_level;
 
-    toplevel = LF_ISSET(DB_ST_TOPLEVEL) ? 1 : 0;
-    LF_CLR(DB_ST_TOPLEVEL);
+    toplevel = flags_isset(flags, DB_ST_TOPLEVEL) ? 1 : 0;
+    flags_clear(&flags, DB_ST_TOPLEVEL);
 
     /*
      * If this is the root, initialize the vdp's prev- and next-pgno
@@ -1469,14 +1469,14 @@ bad_prev:
 
         /* Case 1 */
         if (pip->type == P_LRECNO) {
-            if (!LF_ISSET(DB_ST_IS_RECNO) && !(LF_ISSET(DB_ST_DUPOK) && !LF_ISSET(DB_ST_DUPSORT))) {
+            if (!flags_isset(flags, DB_ST_IS_RECNO) && !(flags_isset(flags, DB_ST_DUPOK) && !flags_isset(flags, DB_ST_DUPSORT))) {
                 isbad = 1;
                 EPRINT((env, DB_STR_A("1077", "Page %lu: recno leaf page non-recno tree", "%lu"),
                         (u_long)pgno));
                 goto done;
             }
             goto leaf;
-        } else if (LF_ISSET(DB_ST_IS_RECNO)) {
+        } else if (flags_isset(flags, DB_ST_IS_RECNO)) {
             /*
              * It's a non-recno leaf.  Had better not be a recno
              * subtree.
@@ -1496,7 +1496,7 @@ bad_prev:
         /* Check if we have any dups. */
         if (F_ISSET(pip, VRFY_HAS_DUPS)) {
             /* If dups aren't allowed in this btree, trouble. */
-            if (!LF_ISSET(DB_ST_DUPOK)) {
+            if (!flags_isset(flags, DB_ST_DUPOK)) {
                 isbad = 1;
                 EPRINT((env, DB_STR_A("1079", "Page %lu: duplicates in non-dup btree", "%lu"),
                         (u_long)pgno));
@@ -1536,7 +1536,7 @@ bad_prev:
                  * If VRFY_DUPS_UNSORTED is set,
                  * DB_ST_DUPSORT had better not be.
                  */
-                if (F_ISSET(pip, VRFY_DUPS_UNSORTED) && LF_ISSET(DB_ST_DUPSORT)) {
+                if (F_ISSET(pip, VRFY_DUPS_UNSORTED) && flags_isset(flags, DB_ST_DUPSORT)) {
                     isbad = 1;
                     EPRINT(
                         (env,
@@ -1605,7 +1605,7 @@ bad_prev:
                     goto done;
             }
 
-            if (LF_ISSET(DB_ST_RELEN)) {
+            if (flags_isset(flags, DB_ST_RELEN)) {
                 if (relen == 0)
                     relen = child_relen;
                 /*
@@ -1622,7 +1622,7 @@ bad_prev:
                 if (relenp)
                     *relenp = relen;
             }
-            if (LF_ISSET(DB_ST_RECNUM)) {
+            if (flags_isset(flags, DB_ST_RECNUM)) {
                 if (child->nrecs != child_nrecs) {
                     isbad = 1;
                     EPRINT((env,
@@ -1722,7 +1722,7 @@ bad_prev:
                 goto done;
         }
 
-        if (LF_ISSET(DB_ST_RECNUM)) {
+        if (flags_isset(flags, DB_ST_RECNUM)) {
             /*
              * Keep a running tally on the actual record count so
              * we can return it to our parent (if we have one) or
@@ -1757,7 +1757,7 @@ bad_prev:
     if (0) {
 leaf:
         level = LEAFLEVEL;
-        if (LF_ISSET(DB_ST_RECNUM))
+        if (flags_isset(flags, DB_ST_RECNUM))
             nrecs = pip->rec_cnt;
 
         /* XXX
@@ -1768,7 +1768,7 @@ leaf:
          * soon, so for now we don't bother.
          */
 
-        if (LF_ISSET(DB_ST_RELEN) && relenp)
+        if (flags_isset(flags, DB_ST_RELEN) && relenp)
             *relenp = pip->re_len;
     }
 done:
@@ -1814,7 +1814,7 @@ done:
      * so that we can verify our place with respect to them.  If it's
      * appropriate--we have a default sort function--verify this.
      */
-    if (isbad == 0 && ret == 0 && !LF_ISSET(DB_NOORDERCHK) && pip->type != P_IRECNO &&
+    if (isbad == 0 && ret == 0 && !flags_isset(flags, DB_NOORDERCHK) && pip->type != P_IRECNO &&
         pip->type != P_LRECNO) {
         if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             goto err;
@@ -1825,7 +1825,7 @@ done:
          * and we use the duplicate comparison function;  otherwise,
          * use the btree one.  If unset, use the default, of course.
          */
-        func = LF_ISSET(DB_ST_DUPSET) ? dbp->dup_compare : ((BTREE *)dbp->bt_internal)->bt_compare;
+        func = flags_isset(flags, DB_ST_DUPSET) ? dbp->dup_compare : ((BTREE *)dbp->bt_internal)->bt_compare;
         if (func == NULL)
             func = __bam_defcmp;
 
@@ -1843,7 +1843,7 @@ done:
      * Internal pages below the top level do not store their own
      * record numbers, so we skip them.
      */
-    if (LF_ISSET(DB_ST_RECNUM) && nrecs != pip->rec_cnt && toplevel) {
+    if (flags_isset(flags, DB_ST_RECNUM) && nrecs != pip->rec_cnt && toplevel) {
         isbad = 1;
         EPRINT((env,
                 DB_STR_A("1089", "Page %lu: bad record count: has %lu records, claims %lu",
@@ -2060,10 +2060,10 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 
 #ifdef HAVE_COMPRESSION
     memset(&kcpy, 0, sizeof(DBT));
-    unknown_dup_key = LF_ISSET(DB_SA_UNKNOWNKEY);
+    unknown_dup_key = flags_isset(flags, DB_SA_UNKNOWNKEY);
     last_key = unknown_dup_key ? NULL : key;
 #endif
-    LF_CLR(DB_SA_UNKNOWNKEY);
+    flags_clear(&flags, DB_SA_UNKNOWNKEY);
 
     DB_INIT_DBT(unknown_key, "UNKNOWN_KEY", sizeof("UNKNOWN_KEY") - 1);
     DB_INIT_DBT(unknown_data, "UNKNOWN_DATA", sizeof("UNKNOWN_DATA") - 1);
@@ -2078,7 +2078,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
         goto err;
     ovfl_bufsz = dbp->pgsize;
 
-    if (LF_ISSET(DB_AGGRESSIVE) &&
+    if (flags_isset(flags, DB_AGGRESSIVE) &&
         (ret = __os_calloc(env, dbp->pgsize, sizeof(pgmap[0]), &pgmap)) != 0)
         goto err;
 
@@ -2095,7 +2095,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
          * If we're not aggressive, or if we're on an internal page,
          * break when we hit NUM_ENT(h).
          */
-        if ((!LF_ISSET(DB_AGGRESSIVE) || pgtype == P_IBTREE) && i >= NUM_ENT(h))
+        if ((!flags_isset(flags, DB_AGGRESSIVE) || pgtype == P_IBTREE) && i >= NUM_ENT(h))
             break;
 
         /* Verify the current item. */
@@ -2136,7 +2136,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
          * We only print deleted items if DB_AGGRESSIVE is set.
          */
         bk = GET_BKEYDATA(dbp, h, i);
-        if (!LF_ISSET(DB_AGGRESSIVE) && B_DISSET(bk->type))
+        if (!flags_isset(flags, DB_AGGRESSIVE) && B_DISSET(bk->type))
             continue;
 
         /*
@@ -2162,7 +2162,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
          * first, unless DB_SA_SKIPFIRSTKEY is set and we're on the
          * first entry.
          */
-        if (key != NULL && (i != 0 || !LF_ISSET(DB_SA_SKIPFIRSTKEY))) {
+        if (key != NULL && (i != 0 || !flags_isset(flags, DB_SA_SKIPFIRSTKEY))) {
 #ifdef HAVE_COMPRESSION
             last_key = unknown_dup_key ? NULL : key;
 #endif
@@ -2242,7 +2242,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                     if (t_ret == DB_VERIFY_FATAL) {
                         if (ret == 0)
                             ret = DB_VERIFY_BAD;
-                        if (!LF_ISSET(DB_AGGRESSIVE))
+                        if (!flags_isset(flags, DB_AGGRESSIVE))
                             goto err;
                     } else if (ret == 0) {
                         ret = t_ret;
@@ -2345,7 +2345,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                     if (t_ret == DB_VERIFY_FATAL) {
                         if (ret == 0)
                             ret = DB_VERIFY_BAD;
-                        if (!LF_ISSET(DB_AGGRESSIVE))
+                        if (!flags_isset(flags, DB_AGGRESSIVE))
                             goto err;
                     } else if (ret == 0) {
                         ret = t_ret;
@@ -2390,7 +2390,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
          * the gaps in case we had any bogus inp elements and thereby
          * missed stuff.
          */
-        if (LF_ISSET(DB_AGGRESSIVE) && pgtype != P_IBTREE) {
+        if (flags_isset(flags, DB_AGGRESSIVE) && pgtype != P_IBTREE) {
             pgmap[beg] = VRFY_ITEM_BEGIN;
             pgmap[end] = VRFY_ITEM_END;
         }
@@ -2449,7 +2449,7 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
             return (__db_unknown_path(env, "__bam_salvage_walkdupint"));
         }
         /* Pass DB_SA_SKIPFIRSTKEY, if set, on to the 0th child only. */
-        flags &= ~LF_ISSET(DB_SA_SKIPFIRSTKEY);
+        flags &= ~flags_isset(flags, DB_SA_SKIPFIRSTKEY);
     }
 
     return ret;

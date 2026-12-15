@@ -741,7 +741,7 @@ _GetFlagsList(interp, flags, fnp)
      * specified Tcl list.
      */
     for (; fnp->mask != 0; ++fnp)
-        if (LF_ISSET(fnp->mask)) {
+        if (flags_isset(flags, fnp->mask)) {
             newobj = NewStringObj(fnp->name, strlen(fnp->name));
             result =
                 Tcl_ListObjAppendElement(interp, newlist, newobj);

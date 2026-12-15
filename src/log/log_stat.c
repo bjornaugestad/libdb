@@ -60,7 +60,7 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
     /* Copy out the global statistics. */
     LOG_SYSTEM_LOCK(env);
     *stats = lp->stat;
-    if (LF_ISSET(DB_STAT_CLEAR))
+    if (flags_isset(flags, DB_STAT_CLEAR))
         memset(&lp->stat, 0, sizeof(lp->stat));
 
     stats->st_magic = lp->persist.magic;
@@ -70,7 +70,7 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
     stats->st_lg_size = lp->log_nsize;
 
     __mutex_set_wait_info(env, lp->mtx_region, &stats->st_region_wait, &stats->st_region_nowait);
-    if (LF_ISSET(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM) == DB_STAT_CLEAR)
+    if (flags_isset(flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM) == DB_STAT_CLEAR)
         __mutex_clear(env, lp->mtx_region);
     stats->st_regsize = dblp->reginfo.rp->size;
 
@@ -117,14 +117,14 @@ int __log_stat_print(ENV *env, uint32_t flags)
     int ret;
 
     orig_flags = flags;
-    LF_CLR(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
-    if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
+    flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
+    if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __log_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
             return ret;
     }
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __log_print_all(env, orig_flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __log_print_all(env, orig_flags)) != 0)
         return ret;
 
     return 0;
@@ -142,7 +142,7 @@ static int __log_print_stats(ENV *env, uint32_t flags)
     if ((ret = __log_stat(env, &sp, flags)) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL))
+    if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default logging region information:");
     STAT_HEX("Log magic number", sp->st_magic);
     STAT_ULONG("Log version number", sp->st_version);

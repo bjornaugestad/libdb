@@ -406,7 +406,7 @@ no_sort:
         case P_LBTREE:
         case P_LRECNO:
         case P_LDUP:
-            if (h->entries > 0 && (h->pgno == last_pgno || !LF_ISSET(DB_LOG_NO_DATA))) {
+            if (h->entries > 0 && (h->pgno == last_pgno || !flags_isset(flags, DB_LOG_NO_DATA))) {
                 ldbt.size += h->entries * sizeof(db_indx_t);
                 ddbt.data = (uint8_t *)h + HOFFSET(h);
                 ddbt.size = dbp->pgsize - HOFFSET(h);

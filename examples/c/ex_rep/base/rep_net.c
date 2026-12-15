@@ -594,7 +594,7 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
          * transmission on PERMANENT requests.
          */
         n = quote_send_broadcast(machtab, rec, control, flags);
-        if (n < 0 /*|| (n == 0 && LF_ISSET(DB_REP_PERMANENT))*/)
+        if (n < 0 /*|| (n == 0 && flags_isset(flags, DB_REP_PERMANENT))*/)
             return DB_REP_UNAVAIL;
         return 0;
     }

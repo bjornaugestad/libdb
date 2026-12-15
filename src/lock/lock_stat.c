@@ -91,7 +91,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
             stats->st_maxhobjects = lt->obj_stat[i].st_maxnobjects;
         if (stats->st_hash_len < lt->obj_stat[i].st_hash_len)
             stats->st_hash_len = lt->obj_stat[i].st_hash_len;
-        if (LF_ISSET(DB_STAT_CLEAR)) {
+        if (flags_isset(flags, DB_STAT_CLEAR)) {
             htmp = lt->obj_stat[i];
             memset(&lt->obj_stat[i], 0, sizeof(lt->obj_stat[i]));
             lt->obj_stat[i].st_nlocks = htmp.st_nlocks;
@@ -120,7 +120,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
             stats->st_part_max_wait = tmp_wait;
         }
 
-        if (LF_ISSET(DB_STAT_CLEAR)) {
+        if (flags_isset(flags, DB_STAT_CLEAR)) {
             ptmp = lt->part_array[i].part_stat;
             memset(&lt->part_array[i].part_stat, 0, sizeof(lt->part_array[i].part_stat));
             lt->part_array[i].part_stat.st_nlocks = ptmp.st_nlocks;
@@ -153,10 +153,10 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
      */
     stats->st_maxnlockers = __lock_maxnlockers(region);
     stats->st_regsize = lt->reginfo.rp->size;
-    if (LF_ISSET(DB_STAT_CLEAR)) {
+    if (flags_isset(flags, DB_STAT_CLEAR)) {
         tmp = region->stat;
         memset(&region->stat, 0, sizeof(region->stat));
-        if (!LF_ISSET(DB_STAT_SUBSYSTEM)) {
+        if (!flags_isset(flags, DB_STAT_SUBSYSTEM)) {
             __mutex_clear(env, region->mtx_region);
             __mutex_clear(env, region->mtx_dd);
             for (i = 0; i < LOCK_LOCKER_STRIPES; i++)
@@ -224,14 +224,14 @@ int __lock_stat_print(ENV *env, uint32_t flags)
     int ret;
 
     orig_flags = flags;
-    LF_CLR(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
-    if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
+    flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
+    if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __lock_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
             return ret;
     }
 
-    if (LF_ISSET(DB_STAT_ALL | DB_STAT_LOCK_CONF | DB_STAT_LOCK_LOCKERS | DB_STAT_LOCK_OBJECTS |
+    if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_CONF | DB_STAT_LOCK_LOCKERS | DB_STAT_LOCK_OBJECTS |
                  DB_STAT_LOCK_PARAMS) &&
         (ret = __lock_print_all(env, orig_flags)) != 0)
         return ret;
@@ -283,7 +283,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     if ((ret = __lock_stat(env, &sp, flags)) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL))
+    if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default locking region information:");
     __db_dl(env, "Last allocated locker ID", (u_long)sp->st_id);
     __db_msg(env, "%#lx\tCurrent maximum unused locker ID", (u_long)sp->st_cur_maxid);
@@ -413,7 +413,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     LOCK_REGION_LOCK(env);
     __db_print_reginfo(env, &lt->reginfo, "Lock", flags);
 
-    if (LF_ISSET(DB_STAT_ALL | DB_STAT_LOCK_PARAMS)) {
+    if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_PARAMS)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Lock region parameters:");
         __mutex_print_debug_single(env, "Lock region region mutex", lrp->mtx_region, flags);
@@ -433,7 +433,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         }
     }
 
-    if (LF_ISSET(DB_STAT_ALL | DB_STAT_LOCK_CONF)) {
+    if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_CONF)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Lock conflict matrix:");
         for (i = 0; i < lrp->stat.st_nmodes; i++) {
@@ -444,7 +444,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     }
     LOCK_REGION_UNLOCK(env);
 
-    if (LF_ISSET(DB_STAT_ALL | DB_STAT_LOCK_LOCKERS)) {
+    if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_LOCKERS)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Locks grouped by lockers:");
         __lock_print_header(env);
@@ -455,7 +455,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         UNLOCK_LOCKERS(env, lrp);
     }
 
-    if (LF_ISSET(DB_STAT_ALL | DB_STAT_LOCK_OBJECTS)) {
+    if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_OBJECTS)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Locks grouped by object:");
         __lock_print_header(env);

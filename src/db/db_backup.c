@@ -128,7 +128,7 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
 
     /* Get a list of file names. */
     if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
-        if (log_dir != NULL && !LF_ISSET(DB_BACKUP_UPDATE))
+        if (log_dir != NULL && !flags_isset(flags, DB_BACKUP_UPDATE))
             return 0;
         __db_err(env, ret, DB_STR_A("0718", "%s: directory read", "%s"), dir);
         return ret;
@@ -138,7 +138,7 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
          * Skip non-log files (if update was specified).
          */
         if (!IS_LOG_FILE(names[cnt])) {
-            if (LF_ISSET(DB_BACKUP_UPDATE))
+            if (flags_isset(flags, DB_BACKUP_UPDATE))
                 continue;
         } else {
             /* Track the highest-numbered log file removed. */
@@ -303,20 +303,20 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
     memset(bbuf, 0, sizeof(bbuf));
 
     bd = backup_dir;
-    if (!LF_ISSET(DB_BACKUP_SINGLE_DIR) && dir != env->db_home) {
+    if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && dir != env->db_home) {
         cnt = sizeof(bbuf);
         /* Build a path name to the destination. */
         if ((ret = __os_concat_path(bbuf, sizeof(bbuf), backup_dir, dir)) != 0 ||
             (((cnt = strlen(bbuf)) == sizeof(bbuf) ||
               (cnt == sizeof(bbuf) - 1 && strchr(PATH_SEPARATOR, bbuf[cnt - 1]) == NULL)) &&
-             LF_ISSET(DB_CREATE))) {
+             flags_isset(flags, DB_CREATE))) {
             bbuf[sizeof(bbuf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0720", "%s: path too long", "%s"), bbuf);
             return 1;
         }
 
         /* Create the path. */
-        if (LF_ISSET(DB_CREATE)) {
+        if (flags_isset(flags, DB_CREATE)) {
             if (strchr(PATH_SEPARATOR, bbuf[cnt - 1]) == NULL)
                 bbuf[cnt] = PATH_SEPARATOR[0];
 
@@ -359,7 +359,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         /*
          * Skip DB_CONFIG.
          */
-        if (LF_ISSET(DB_BACKUP_SINGLE_DIR) &&
+        if (flags_isset(flags, DB_BACKUP_SINGLE_DIR) &&
             !strncmp(names[cnt], "DB_CONFIG", sizeof("DB_CONFIG")))
             continue;
 
@@ -392,7 +392,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
                 __db_msgadd(env, &mb, " -- Not a database");
                 DB_MSGBUF_FLUSH(env, &mb);
             }
-            if (LF_ISSET(DB_BACKUP_FILES))
+            if (flags_isset(flags, DB_BACKUP_FILES))
                 ret = backup_data_copy(dbenv, names[cnt], dir, bd, 0);
             else
                 ret = 0;
@@ -441,17 +441,17 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
     if ((logd = dbenv->db_log_dir) == NULL)
         logd = env->db_home;
     else {
-        if (!LF_ISSET(DB_BACKUP_SINGLE_DIR)) {
+        if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR)) {
             cnt = sizeof(to);
             if ((ret = __os_concat_path(to, sizeof(to), backup_dir, logd)) != 0 ||
                 (((cnt = strlen(to)) == sizeof(to) ||
                   (cnt == sizeof(to) - 1 && strchr(PATH_SEPARATOR, to[cnt - 1]) == NULL)) &&
-                 LF_ISSET(DB_CREATE))) {
+                 flags_isset(flags, DB_CREATE))) {
                 to[sizeof(to) - 1] = '\0';
                 __db_errx(env, DB_STR_A("0733", "%s: path too long", "%s"), to);
                 goto err;
             }
-            if (LF_ISSET(DB_CREATE)) {
+            if (flags_isset(flags, DB_CREATE)) {
                 if (strchr(PATH_SEPARATOR, to[cnt - 1]) == NULL)
                     to[cnt] = PATH_SEPARATOR[0];
 
@@ -475,7 +475,7 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
         }
     }
 
-    update = LF_ISSET(DB_BACKUP_UPDATE);
+    update = flags_isset(flags, DB_BACKUP_UPDATE);
 again:
     aflag = DB_ARCH_LOG;
 
@@ -601,11 +601,11 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
      * it's simpler and more portable to just always try the create.  If
      * there's a problem, we'll fail with reasonable errors later.
      */
-    if (LF_ISSET(DB_CREATE))
+    if (flags_isset(flags, DB_CREATE))
         (void)__os_mkdir(NULL, target, DB_MODE_700);
 
-    if (LF_ISSET(DB_BACKUP_CLEAN)) {
-        if (!LF_ISSET(DB_BACKUP_SINGLE_DIR) && dbenv->db_log_dir != NULL &&
+    if (flags_isset(flags, DB_BACKUP_CLEAN)) {
+        if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && dbenv->db_log_dir != NULL &&
             (ret = backup_dir_clean(dbenv, target, dbenv->db_log_dir, &remove_max, flags)) != 0)
             return ret;
         if ((ret = backup_dir_clean(dbenv, target, NULL, &remove_max, flags)) != 0)
@@ -639,7 +639,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
     if ((ret = __env_set_backup(env, 1)) != 0)
         goto end;
     F_SET(dbenv, DB_ENV_HOTBACKUP);
-    if (!LF_ISSET(DB_BACKUP_UPDATE)) {
+    if (!flags_isset(flags, DB_BACKUP_UPDATE)) {
         if ((ret = backup_read_data_dir(dbenv, ip, env->db_home, target, flags)) != 0)
             goto err;
         for (dir = dbenv->db_data_dir; dir != NULL && *dir != NULL; ++dir) {
@@ -648,7 +648,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
              * enviroment  -- running recovery with them would
              * corrupt the source files.
              */
-            if (!LF_ISSET(DB_BACKUP_SINGLE_DIR) && __os_abspath(*dir)) {
+            if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && __os_abspath(*dir)) {
                 __db_errx(env,
                           DB_STR_A("0725",
                                    "data directory '%s' is absolute path, not permitted unless "
@@ -673,7 +673,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
      *
      * The log directory defaults to the home directory.
      */
-    if (!LF_ISSET(DB_BACKUP_NO_LOGS) &&
+    if (!flags_isset(flags, DB_BACKUP_NO_LOGS) &&
         (ret = backup_read_log_dir(dbenv, target, &copy_min, flags)) != 0)
         goto err;
     /*
@@ -682,7 +682,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
      * highest-numbered log file removed from the backup directory during
      * cleanup.
      */
-    if (LF_ISSET(DB_BACKUP_UPDATE) && remove_max < copy_min &&
+    if (flags_isset(flags, DB_BACKUP_UPDATE) && remove_max < copy_min &&
         !(remove_max == 0 && copy_min == 1)) {
         __db_errx(env,
                   DB_STR_A("0743",

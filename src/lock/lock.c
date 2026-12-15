@@ -458,7 +458,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
     for (i = 0, ret = 0; i < nlist && ret == 0; i++)
         switch (list[i].op) {
         case DB_LOCK_GET_TIMEOUT:
-            LF_SET(DB_LOCK_SET_TIMEOUT);
+            flags_set(&flags, DB_LOCK_SET_TIMEOUT);
             /* FALLTHROUGH */
         case DB_LOCK_GET:
             if (IS_RECOVERING(env)) {
@@ -814,7 +814,7 @@ int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_l
 
     lt = env->lk_handle;
 
-    if (IS_RECOVERING(env) && !LF_ISSET(DB_LOCK_IGNORE_REC)) {
+    if (IS_RECOVERING(env) && !flags_isset(flags, DB_LOCK_IGNORE_REC)) {
         LOCK_INIT(*lock);
         return 0;
     }
@@ -1058,15 +1058,15 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
         return EINVAL;
     }
 
-    DB_ASSERT(env, lock_mode == DB_LOCK_WAIT || !LF_ISSET(DB_LOCK_SWITCH));
+    DB_ASSERT(env, lock_mode == DB_LOCK_WAIT || !flags_isset(flags, DB_LOCK_SWITCH));
 
     no_dd = ret = 0;
     newl = NULL;
     sh_obj = NULL;
 
     /* SSI: snapshot-safe bookkeeping is strictly opt-in. */
-    safe_si = LF_ISSET(DB_LOCK_SNAPSHOT_SAFE) ? 1 : 0;
-    LF_CLR(DB_LOCK_SNAPSHOT_SAFE);
+    safe_si = flags_isset(flags, DB_LOCK_SNAPSHOT_SAFE) ? 1 : 0;
+    flags_clear(&flags, DB_LOCK_SNAPSHOT_SAFE);
     if (safe_si)
         DB_ASSERT(env, sh_locker->td_off != INVALID_ROFF);
 
@@ -1148,14 +1148,14 @@ again:
         /* Allocate a shared memory new object. */
         OBJECT_LOCK(lt, region, obj, lock->ndx);
         ndx = lock->ndx;
-        if ((ret = __lock_getobj(lt, obj, lock->ndx, !LF_ISSET(DB_LOCK_CHECK), &sh_obj)) != 0)
+        if ((ret = __lock_getobj(lt, obj, lock->ndx, !flags_isset(flags, DB_LOCK_CHECK), &sh_obj)) != 0)
             goto err;
 #ifdef DIAGNOSTIC
         if (sh_obj == NULL) {
             ret = ENOENT;
             goto err;
         }
-        if (LF_ISSET(DB_LOCK_UPGRADE)) {
+        if (flags_isset(flags, DB_LOCK_UPGRADE)) {
             DB_ASSERT(env, LOCK_ISSET(*lock));
             lp = R_ADDR(&lt->reginfo, lock->off);
             DB_ASSERT(env, lock->gen == lp->gen);
@@ -1165,9 +1165,9 @@ again:
     }
 
 #ifdef HAVE_STATISTICS
-    if (LF_ISSET(DB_LOCK_UPGRADE))
+    if (flags_isset(flags, DB_LOCK_UPGRADE))
         STAT_INC_VERB(env, lock, upgrade, lt->obj_stat[ndx].st_nupgrade, (DBT *)obj, sh_locker->id);
-    else if (!LF_ISSET(DB_LOCK_SWITCH | DB_LOCK_CHECK))
+    else if (!flags_isset(flags, DB_LOCK_SWITCH | DB_LOCK_CHECK))
         STAT_INC_VERB(env, lock, request, lt->obj_stat[ndx].st_nrequests, (DBT *)obj,
                       sh_locker->id);
 #endif
@@ -1221,11 +1221,11 @@ again:
     for (; lp != NULL; lp = SH_TAILQ_NEXT(lp, links, __db_lock)) {
         if (sh_off == lp->holder) {
             if (lp->mode == lock_mode && lp->status == DB_LSTAT_HELD) {
-                if (LF_ISSET(DB_LOCK_UPGRADE))
+                if (flags_isset(flags, DB_LOCK_UPGRADE))
                     goto upgrade;
 
 #ifdef DIAGNOSTIC
-                if (LF_ISSET(DB_LOCK_CHECK))
+                if (flags_isset(flags, DB_LOCK_CHECK))
                     goto done;
 #endif
 
@@ -1333,7 +1333,7 @@ again:
     }
 
 #ifdef DIAGNOSTIC
-    if (LF_ISSET(DB_LOCK_CHECK)) {
+    if (flags_isset(flags, DB_LOCK_CHECK)) {
         ret = ENOENT;
         goto err;
     }
@@ -1346,12 +1346,12 @@ again:
      * else to the back.
      */
     if (lp != NULL) {
-        if (ihold || LF_ISSET(DB_LOCK_UPGRADE) || lock_mode == DB_LOCK_READ_UNCOMMITTED)
+        if (ihold || flags_isset(flags, DB_LOCK_UPGRADE) || lock_mode == DB_LOCK_READ_UNCOMMITTED)
             action = HEAD;
         else
             action = TAIL;
     } else {
-        if (LF_ISSET(DB_LOCK_UPGRADE))
+        if (flags_isset(flags, DB_LOCK_UPGRADE))
             action = UPGRADE;
         else if (lock_mode == DB_LOCK_WAIT)
             action = TAIL;
@@ -1417,7 +1417,7 @@ again:
     case HEAD:
     case TAIL:
     case SECOND:
-        if (LF_ISSET(DB_LOCK_NOWAIT) && lock_mode != DB_LOCK_WAIT) {
+        if (flags_isset(flags, DB_LOCK_NOWAIT) && lock_mode != DB_LOCK_WAIT) {
             ret = DB_LOCK_NOTGRANTED;
             STAT_INC_VERB(env, lock, nowait_notgranted, region->stat.st_lock_nowait, (DBT *)obj,
                           sh_locker->id);
@@ -1586,7 +1586,7 @@ upgrade:
          * for this transaction then use that, otherwise use
          * the global timeout value.
          */
-        if (!LF_ISSET(DB_LOCK_SET_TIMEOUT)) {
+        if (!flags_isset(flags, DB_LOCK_SET_TIMEOUT)) {
             if (F_ISSET(sh_locker, DB_LOCKER_TIMEOUT))
                 timeout = sh_locker->lk_timeout;
             else
@@ -1598,7 +1598,7 @@ upgrade:
          * That way we can unpin the metadata page first and then
          * block.
          */
-        if (lock_mode == DB_LOCK_WAIT && LF_ISSET(DB_LOCK_NOWAIT)) {
+        if (lock_mode == DB_LOCK_WAIT && flags_isset(flags, DB_LOCK_NOWAIT)) {
             newl->mtx_lock = sh_locker->mtx_locker;
             newl->status = DB_LSTAT_WAITING;
             goto out;
@@ -1627,7 +1627,7 @@ in_abort:
         OBJECT_UNLOCK(lt, region, sh_obj->indx);
 
         /* If we are switching drop the lock we had. */
-        if (LF_ISSET(DB_LOCK_SWITCH) && (ret = __lock_put_nolock(env, lock, &ihold, 0)) != 0) {
+        if (flags_isset(flags, DB_LOCK_SWITCH) && (ret = __lock_put_nolock(env, lock, &ihold, 0)) != 0) {
             OBJECT_LOCK_NDX(lt, region, sh_obj->indx);
             (void)__lock_remove_waiter(lt, sh_obj, newl, DB_LSTAT_FREE);
             goto err;
@@ -1701,7 +1701,7 @@ expired:
             timespecclear(&sh_locker->lk_expire);
             goto err;
         case DB_LSTAT_PENDING:
-            if (LF_ISSET(DB_LOCK_UPGRADE)) {
+            if (flags_isset(flags, DB_LOCK_UPGRADE)) {
                 /*
                  * The lock just granted got put on the holders
                  * list.  Since we're upgrading some other lock,
@@ -1793,7 +1793,7 @@ out:
     return 0;
 
 err:
-    if (!LF_ISSET(DB_LOCK_UPGRADE | DB_LOCK_SWITCH))
+    if (!flags_isset(flags, DB_LOCK_UPGRADE | DB_LOCK_SWITCH))
         LOCK_INIT(*lock);
 
 done:
@@ -1972,13 +1972,13 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
     }
 
 #ifdef HAVE_STATISTICS
-    if (LF_ISSET(DB_LOCK_DOALL))
+    if (flags_isset(flags, DB_LOCK_DOALL))
         lt->obj_stat[obj_ndx].st_nreleases += lockp->refcount;
     else
         lt->obj_stat[obj_ndx].st_nreleases++;
 #endif
 
-    if (!LF_ISSET(DB_LOCK_DOALL) && lockp->refcount > 1) {
+    if (!flags_isset(flags, DB_LOCK_DOALL) && lockp->refcount > 1) {
         lockp->refcount--;
         return 0;
     }
@@ -2015,7 +2015,7 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
         lockp->links.stqe_prev = -1;
     }
 
-    if (LF_ISSET(DB_LOCK_NOPROMOTE))
+    if (flags_isset(flags, DB_LOCK_NOPROMOTE))
         state_changed = 0;
     else if ((ret = __lock_promote(lt, sh_obj, &state_changed, flags)) != 0)
         return ret;
@@ -2047,7 +2047,7 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
     }
 
     /* Free lock. */
-    if (LF_ISSET(DB_LOCK_UNLINK | DB_LOCK_FREE))
+    if (flags_isset(flags, DB_LOCK_UNLINK | DB_LOCK_FREE))
         ret = __lock_freelock(lt, lockp, R_ADDR(&lt->reginfo, lockp->holder), flags);
 
     /*
@@ -2075,7 +2075,7 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
     env = lt->env;
     region = lt->reginfo.primary;
 
-    if (LF_ISSET(DB_LOCK_UNLINK)) {
+    if (flags_isset(flags, DB_LOCK_UNLINK)) {
         SH_LIST_REMOVE(lockp, locker_links, __db_lock);
         if (lockp->status == DB_LSTAT_HELD) {
             sh_locker->nlocks--;
@@ -2084,7 +2084,7 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
         }
     }
 
-    if (LF_ISSET(DB_LOCK_FREE)) {
+    if (flags_isset(flags, DB_LOCK_FREE)) {
         /*
          * Re-arm the holder locker's blocking mutex, which this lock
          * ALIASES.  It must be left LOCKED exactly once, by us.
@@ -2531,7 +2531,7 @@ int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_
         /* Wake up waiter. */
         MUTEX_UNLOCK(lt->env, lp_w->mtx_lock);
         state_changed = 1;
-        if (LF_ISSET(DB_LOCK_ONEWAITER))
+        if (flags_isset(flags, DB_LOCK_ONEWAITER))
             break;
     }
 

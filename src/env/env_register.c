@@ -316,11 +316,11 @@ kill_all: /*
         if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
             __db_msg(env, "%lu: recovery required", (u_long)pid);
 
-        if (LF_ISSET(DB_FAILCHK) || LF_ISSET(DB_FAILCHK_ISALIVE)) {
+        if (flags_isset(flags, DB_FAILCHK) || flags_isset(flags, DB_FAILCHK_ISALIVE)) {
             if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env, "%lu: performing failchk", (u_long)pid);
 
-            if (LF_ISSET(DB_FAILCHK_ISALIVE))
+            if (flags_isset(flags, DB_FAILCHK_ISALIVE))
                 if ((ret = __envreg_create_active_pid(env, pid_buf)) != 0)
                     goto sig_proc;
 
@@ -332,7 +332,7 @@ kill_all: /*
              * Set DB_ENV_FAILCHK before attach to help ensure we
              * dont block on a mutex held by the dead process.
              */
-            LF_CLR(DB_CREATE | DB_RECOVER | DB_RECOVER_FATAL);
+            flags_clear(&flags, DB_CREATE | DB_RECOVER | DB_RECOVER_FATAL);
             orig_flags = dbenv->flags;
             F_SET(dbenv, DB_ENV_FAILCHK);
             /* Attach to environment and subsystems. */
@@ -344,7 +344,7 @@ kill_all: /*
                 ret = t_ret;
 
             /* Free active pid array if used. */
-            if (LF_ISSET(DB_FAILCHK_ISALIVE)) {
+            if (flags_isset(flags, DB_FAILCHK_ISALIVE)) {
                 DB_GLOBAL(num_active_pids) = 0;
                 DB_GLOBAL(size_active_pids) = 0;
                 __os_free(env, DB_GLOBAL(active_pids));

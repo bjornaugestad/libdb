@@ -365,17 +365,17 @@ static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
      * next_key is set if we are going after the next key rather than dup.
      */
     if (dbc->dbtype == DB_BTREE) {
-        is_key = LF_ISSET(DB_MULTIPLE_KEY) ? 1 : 0;
+        is_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
         rec_key = 0;
-        next_key = is_key && LF_ISSET(DB_OPFLAGS_MASK) != DB_NEXT_DUP;
+        next_key = is_key && flags_isset(flags, DB_OPFLAGS_MASK) != DB_NEXT_DUP;
         adj = 2;
     } else {
         is_key = 0;
-        rec_key = LF_ISSET(DB_MULTIPLE_KEY) ? 1 : 0;
-        next_key = LF_ISSET(DB_OPFLAGS_MASK) != DB_NEXT_DUP;
+        rec_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
+        next_key = flags_isset(flags, DB_OPFLAGS_MASK) != DB_NEXT_DUP;
         adj = 1;
     }
-    no_dup = LF_ISSET(DB_OPFLAGS_MASK) == DB_NEXT_NODUP;
+    no_dup = flags_isset(flags, DB_OPFLAGS_MASK) == DB_NEXT_NODUP;
 
 next_pg:
     indx = cp->indx;

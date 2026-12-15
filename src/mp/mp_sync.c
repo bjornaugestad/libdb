@@ -50,11 +50,11 @@ int __memp_walk_files(ENV *env, MPOOL *mp,
         {
             if ((t_ret = func(env, mfp, arg, countp, flags)) != 0 && ret == 0)
                 ret = t_ret;
-            if (ret != 0 && !LF_ISSET(DB_STAT_MEMP_NOERROR))
+            if (ret != 0 && !flags_isset(flags, DB_STAT_MEMP_NOERROR))
                 break;
         }
         MUTEX_UNLOCK(env, hp->mtx_hash);
-        if (ret != 0 && !LF_ISSET(DB_STAT_MEMP_NOERROR))
+        if (ret != 0 && !flags_isset(flags, DB_STAT_MEMP_NOERROR))
             break;
     }
     return ret;
@@ -346,7 +346,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
      * it's hard to get.
      */
     required_write =
-        LF_ISSET(DB_SYNC_CACHE | DB_SYNC_CHECKPOINT | DB_SYNC_FILE | DB_SYNC_QUEUE_EXTENT);
+        flags_isset(flags, DB_SYNC_CACHE | DB_SYNC_CHECKPOINT | DB_SYNC_FILE | DB_SYNC_QUEUE_EXTENT);
 
     /* Get shared configuration information. */
     MPOOL_SYSTEM_LOCK(env);
@@ -402,21 +402,21 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                  */
                 if (mfp->no_backing_file)
                     continue;
-                if (!LF_ISSET(DB_SYNC_FILE) && F_ISSET(mfp, MP_TEMP))
+                if (!flags_isset(flags, DB_SYNC_FILE) && F_ISSET(mfp, MP_TEMP))
                     continue;
 
                 /*
                  * Ignore files that aren't involved in DB's
                  * transactional operations during checkpoints.
                  */
-                if (LF_ISSET(DB_SYNC_CHECKPOINT) && mfp->lsn_off == DB_LSN_OFF_NOTSET)
+                if (flags_isset(flags, DB_SYNC_CHECKPOINT) && mfp->lsn_off == DB_LSN_OFF_NOTSET)
                     continue;
 
                 /*
                  * Ignore files that aren't Queue extent files
                  * if we're flushing a Queue file with extents.
                  */
-                if (LF_ISSET(DB_SYNC_QUEUE_EXTENT) && !F_ISSET(mfp, MP_EXTENT))
+                if (flags_isset(flags, DB_SYNC_QUEUE_EXTENT) && !F_ISSET(mfp, MP_EXTENT))
                     continue;
 
                 /*
@@ -456,7 +456,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             MUTEX_UNLOCK(env, hp->mtx_hash);
 
             /* Check if the call has been interrupted. */
-            if (LF_ISSET(DB_SYNC_INTERRUPT_OK) &&
+            if (flags_isset(flags, DB_SYNC_INTERRUPT_OK) &&
                 FLD_ISSET(mp->config_flags, DB_MEMP_SYNC_INTERRUPT)) {
                 STAT(++mp->stat.st_sync_interrupted);
                 if (interruptedp != NULL)
@@ -482,7 +482,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
      * If we're trickling buffers, only write enough to reach the correct
      * percentage.
      */
-    if (LF_ISSET(DB_SYNC_TRICKLE) && ar_cnt > trickle_max)
+    if (flags_isset(flags, DB_SYNC_TRICKLE) && ar_cnt > trickle_max)
         ar_cnt = trickle_max;
 
     /*
@@ -674,7 +674,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
         }
 
         /* Check if the call has been interrupted. */
-        if (LF_ISSET(DB_SYNC_INTERRUPT_OK) && FLD_ISSET(mp->config_flags, DB_MEMP_SYNC_INTERRUPT)) {
+        if (flags_isset(flags, DB_SYNC_INTERRUPT_OK) && FLD_ISSET(mp->config_flags, DB_MEMP_SYNC_INTERRUPT)) {
             STAT(++mp->stat.st_sync_interrupted);
             if (interruptedp != NULL)
                 *interruptedp = 1;
@@ -691,7 +691,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * down might reset the value in order to do a fast flush or
          * checkpoint.
          */
-        if (!LF_ISSET(DB_SYNC_SUPPRESS_WRITE) &&
+        if (!flags_isset(flags, DB_SYNC_SUPPRESS_WRITE) &&
             !FLD_ISSET(mp->config_flags, DB_MEMP_SUPPRESS_WRITE) && mp->mp_maxwrite != 0 &&
             wrote_cnt >= mp->mp_maxwrite) {
             wrote_cnt = 0;

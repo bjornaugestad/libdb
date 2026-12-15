@@ -532,9 +532,9 @@ int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, in
      * Retrieve the root page.
      */
 try_again:
-    *stack = LF_ISSET(SR_STACK) && (dbc->dbtype == DB_RECNO || F_ISSET(cp, C_RECNUM));
+    *stack = flags_isset(flags, SR_STACK) && (dbc->dbtype == DB_RECNO || F_ISSET(cp, C_RECNUM));
     lock_mode = DB_LOCK_READ;
-    if (*stack || LF_ISSET(SR_DEL) || (LF_ISSET(SR_NEXT) && LF_ISSET(SR_WRITE)))
+    if (*stack || flags_isset(flags, SR_DEL) || (flags_isset(flags, SR_NEXT) && flags_isset(flags, SR_WRITE)))
         lock_mode = DB_LOCK_WRITE;
 
     /*
@@ -575,7 +575,7 @@ retry:
      * normal (non-snapshot) descent the root type is invariant, so keep the
      * assertion.
      */
-    if (LF_ISSET(SR_SNAPSHOT) && TYPE(h) != P_IBTREE && TYPE(h) != P_IRECNO &&
+    if (flags_isset(flags, SR_SNAPSHOT) && TYPE(h) != P_IBTREE && TYPE(h) != P_IRECNO &&
         TYPE(h) != P_LBTREE && TYPE(h) != P_LRECNO && TYPE(h) != P_LDUP) {
         (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
         (void)__LPUT(dbc, lock);
@@ -599,8 +599,8 @@ retry:
      * Decide if we need to dirty and/or lock this page.
      * We must not hold the latch while we get the lock.
      */
-    if (!*stack && ((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
-                    LEVEL(h) == LEAFLEVEL || (LF_ISSET(SR_START) && slevel == LEVEL(h)))) {
+    if (!*stack && ((flags_isset(flags, SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
+                    LEVEL(h) == LEAFLEVEL || (flags_isset(flags, SR_START) && slevel == LEVEL(h)))) {
         *stack = 1;
         /* If we already have the write lock, we are done. */
         if (dbc->dbtype == DB_RECNO || F_ISSET(cp, C_RECNUM)) {
@@ -615,7 +615,7 @@ retry:
          * write lock?  If not or we got the lock before latching
          * we are done.
          */
-        if (LEVEL(h) != LEAFLEVEL || LF_ISSET(SR_WRITE)) {
+        if (LEVEL(h) != LEAFLEVEL || flags_isset(flags, SR_WRITE)) {
             lock_mode = DB_LOCK_WRITE;
             /* Drop the read lock if we got it above. */
             if ((ret = __LPUT(dbc, lock)) != 0)
@@ -674,8 +674,8 @@ retry:
          * While getting dirty or locked we need to drop the mutex
          * so someone else could get in and split the root.
          */
-        if (!((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
-              LEVEL(h) == LEAFLEVEL || (LF_ISSET(SR_START) && slevel == LEVEL(h)))) {
+        if (!((flags_isset(flags, SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
+              LEVEL(h) == LEAFLEVEL || (flags_isset(flags, SR_START) && slevel == LEVEL(h)))) {
             /* Someone else split the root, start over. */
             ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             h = NULL;
@@ -752,7 +752,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     BT_STK_CLR(cp);
     LOCK_INIT(saved_lock);
     LOCK_INIT(lock);
-    was_next = LF_ISSET(SR_NEXT);
+    was_next = flags_isset(flags, SR_NEXT);
     wait = DB_LOCK_NOWAIT;
 
     /*
@@ -780,8 +780,8 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     from_opt = 0;
     opt_tries = 0;
     opt_parent.bhp = NULL;
-    opt_ok = root_pgno == PGNO_INVALID && key != NULL && slevel == LEAFLEVEL && LF_ISSET(SR_READ) &&
-             !LF_ISSET(SR_WRITE | SR_PARENT | SR_STACK | SR_NEXT | SR_DEL | SR_START | SR_BOTH |
+    opt_ok = root_pgno == PGNO_INVALID && key != NULL && slevel == LEAFLEVEL && flags_isset(flags, SR_READ) &&
+             !flags_isset(flags, SR_WRITE | SR_PARENT | SR_STACK | SR_NEXT | SR_DEL | SR_START | SR_BOTH |
                        SR_MIN | SR_MAX | SR_STK_ONLY) &&
              !F_ISSET(dbc, DBC_OPD) && dbc->dbtype == DB_BTREE && !F_ISSET(cp, C_RECNUM) &&
              atomic_read(&mpf->mfp->multiversion) == 0;
@@ -887,14 +887,14 @@ retry:
         wait = 0;
     } else
         getlock = F_ISSET(cp, C_RECNUM) ||
-                  (lock_mode == DB_LOCK_WRITE && (stack || LF_ISSET(SR_NEXT | SR_DEL)));
+                  (lock_mode == DB_LOCK_WRITE && (stack || flags_isset(flags, SR_NEXT | SR_DEL)));
 
     /*
      * If we are asked a level that is above the root,
      * just return the root.  This can happen if the tree
      * collapses while we are trying to lock the root.
      */
-    if (!LF_ISSET(SR_START) && LEVEL(h) < slevel)
+    if (!flags_isset(flags, SR_START) && LEVEL(h) < slevel)
         goto done;
 
     BT_STK_CLR(cp);
@@ -985,16 +985,16 @@ retry:
             adjust = O_INDX;
         }
         inp = P_INP(dbp, h);
-        if (LF_ISSET(SR_MIN | SR_MAX)) {
-            if (LF_ISSET(SR_MIN) || NUM_ENT(h) == 0)
+        if (flags_isset(flags, SR_MIN | SR_MAX)) {
+            if (flags_isset(flags, SR_MIN) || NUM_ENT(h) == 0)
                 indx = 0;
             else if (TYPE(h) == P_LBTREE)
                 indx = NUM_ENT(h) - 2;
             else
                 indx = NUM_ENT(h) - 1;
 
-            if (LEVEL(h) == LEAFLEVEL || (!LF_ISSET(SR_START) && LEVEL(h) == slevel)) {
-                if (LF_ISSET(SR_NEXT))
+            if (LEVEL(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && LEVEL(h) == slevel)) {
+                if (flags_isset(flags, SR_NEXT))
                     goto get_next;
                 goto found;
             }
@@ -1013,8 +1013,8 @@ retry:
             if ((ret = __bam_cmp(dbc, key, h, indx, func, &cmp)) != 0)
                 goto err;
             if (cmp == 0) {
-                if (LEVEL(h) == LEAFLEVEL || (!LF_ISSET(SR_START) && LEVEL(h) == slevel)) {
-                    if (LF_ISSET(SR_NEXT))
+                if (LEVEL(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && LEVEL(h) == slevel)) {
+                    if (flags_isset(flags, SR_NEXT))
                         goto get_next;
                     goto found;
                 }
@@ -1032,15 +1032,15 @@ retry:
          * return base as the "found" value.
          * Delete only deletes exact matches.
          */
-        if (LEVEL(h) == LEAFLEVEL || (!LF_ISSET(SR_START) && LEVEL(h) == slevel)) {
+        if (LEVEL(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && LEVEL(h) == slevel)) {
             *exactp = 0;
 
-            if (LF_ISSET(SR_EXACT)) {
+            if (flags_isset(flags, SR_EXACT)) {
                 ret = DB_NOTFOUND;
                 goto err;
             }
 
-            if (LF_ISSET(SR_STK_ONLY)) {
+            if (flags_isset(flags, SR_STK_ONLY)) {
                 BT_STK_NUM(env, cp, h, base, ret);
                 if ((t_ret = __LPUT(dbc, lock)) != 0 && ret == 0)
                     ret = t_ret;
@@ -1051,7 +1051,7 @@ retry:
                     goto err;
                 goto done;
             }
-            if (LF_ISSET(SR_NEXT)) {
+            if (flags_isset(flags, SR_NEXT)) {
 get_next: /*
                  * The caller could have asked for a NEXT
                  * at the root if the tree recently collapsed.
@@ -1075,10 +1075,10 @@ get_next: /*
                  * Search down again starting at the
                  * next child of the root of this subtree.
                  */
-                LF_SET(SR_MIN);
-                LF_CLR(SR_NEXT);
+                flags_set(&flags, SR_MIN);
+                flags_clear(&flags, SR_NEXT);
                 set_stack = stack = 1;
-                if (LF_ISSET(SR_BOTH)) {
+                if (flags_isset(flags, SR_BOTH)) {
                     cp->csp++;
                     BT_STK_PUSH(env, cp, h, indx, lock, lock_mode, ret);
                     if (ret != 0)
@@ -1112,7 +1112,7 @@ get_next: /*
              * to find an undeleted record.  This is handled by the
              * calling routine.
              */
-            if (LF_ISSET(SR_DEL) && cp->csp == cp->sp)
+            if (flags_isset(flags, SR_DEL) && cp->csp == cp->sp)
                 cp->csp++;
             BT_STK_ENTER(env, cp, h, base, lock, lock_mode, ret);
             if (ret != 0)
@@ -1141,10 +1141,10 @@ next:
         level = LEVEL(h);
 
         /* See if we are at the level to start stacking. */
-        if (LF_ISSET(SR_START) && slevel == level)
+        if (flags_isset(flags, SR_START) && slevel == level)
             set_stack = stack = 1;
 
-        if (LF_ISSET(SR_STK_ONLY)) {
+        if (flags_isset(flags, SR_STK_ONLY)) {
             if (slevel == LEVEL(h)) {
                 BT_STK_NUM(env, cp, h, indx, ret);
                 if ((t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 && ret == 0)
@@ -1159,13 +1159,13 @@ next:
             h = NULL;
         } else if (stack) {
             /* Return if this is the lowest page wanted. */
-            if (LF_ISSET(SR_PARENT) && slevel == level) {
+            if (flags_isset(flags, SR_PARENT) && slevel == level) {
                 BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
                 if (ret != 0)
                     goto err;
                 goto done;
             }
-            if (LF_ISSET(SR_DEL) && NUM_ENT(h) > 1) {
+            if (flags_isset(flags, SR_DEL) && NUM_ENT(h) > 1) {
                 /*
                  * There was a page with a singleton pointer
                  * to a non-empty subtree.
@@ -1194,7 +1194,7 @@ next:
              * set until we leave this clause. If we are locking
              * then we must lock this level before getting the page.
              */
-            if ((LF_ISSET(SR_PARENT) && (uint8_t)(slevel + 1) >= (level - 1)) ||
+            if ((flags_isset(flags, SR_PARENT) && (uint8_t)(slevel + 1) >= (level - 1)) ||
                 (level - 1) == LEAFLEVEL)
                 set_stack = 1;
 
@@ -1202,7 +1202,7 @@ next:
              * Check for a normal search.  If so, we need to
              * latch couple the parent/chid buffers.
              */
-            if (!LF_ISSET(SR_DEL | SR_NEXT)) {
+            if (!flags_isset(flags, SR_DEL | SR_NEXT)) {
                 parent_h = h;
                 goto lock_next;
             }
@@ -1220,14 +1220,14 @@ next:
              * edge, then drop the subtree.
              */
 
-            if ((LF_ISSET(SR_DEL) && NUM_ENT(h) == 1)) {
+            if ((flags_isset(flags, SR_DEL) && NUM_ENT(h) == 1)) {
                 /*
                  * We are pushing the things on the stack,
                  * set the stack variable now to indicate this
                  * has happened.
                  */
                 stack = set_stack = 1;
-                LF_SET(SR_WRITE);
+                flags_set(&flags, SR_WRITE);
                 /* Push the parent. */
                 cp->csp++;
                 /* Push this node. */
@@ -1247,7 +1247,7 @@ next:
              */
 do_del:
                 if (cp->csp->page != NULL) {
-                    if (LF_ISSET(SR_NEXT) && indx == NUM_ENT(h) - 1)
+                    if (flags_isset(flags, SR_NEXT) && indx == NUM_ENT(h) - 1)
                         cp->csp++;
                     else if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
                         goto err;
@@ -1262,7 +1262,7 @@ do_del:
 lock_next:
             h = NULL;
 
-            if (set_stack && LF_ISSET(SR_WRITE)) {
+            if (set_stack && flags_isset(flags, SR_WRITE)) {
                 lock_mode = DB_LOCK_WRITE;
                 get_mode = DB_MPOOL_DIRTY;
                 getlock = 1;
@@ -1289,7 +1289,7 @@ lock_next:
                  * have an extra level saved in the stack,
                  * push it so it will get freed.
                  */
-                if (LF_ISSET(SR_DEL | SR_NEXT) && !stack)
+                if (flags_isset(flags, SR_DEL | SR_NEXT) && !stack)
                     cp->csp++;
                 /*
                  * If we fail, discard the lock we held.
@@ -1378,8 +1378,8 @@ drop_lock:
                 h = NULL;
 
                 if (was_next) {
-                    LF_CLR(SR_MIN);
-                    LF_SET(SR_NEXT);
+                    flags_clear(&flags, SR_MIN);
+                    flags_set(&flags, SR_NEXT);
                 }
                 /*
                  * We have the lock but we dropped the
@@ -1437,10 +1437,10 @@ found:
      * single leaf page.
      */
     if (TYPE(h) == P_LBTREE && NUM_ENT(h) > P_INDX) {
-        if (LF_ISSET(SR_DUPLAST))
+        if (flags_isset(flags, SR_DUPLAST))
             while (indx < (db_indx_t)(NUM_ENT(h) - P_INDX) && inp[indx] == inp[indx + P_INDX])
                 indx += P_INDX;
-        else if (LF_ISSET(SR_DUPFIRST))
+        else if (flags_isset(flags, SR_DUPFIRST))
             while (indx > 0 && inp[indx] == inp[indx - P_INDX])
                 indx -= P_INDX;
     }
@@ -1451,10 +1451,10 @@ found:
      * not move from the original found key on the basis of the SR_DELNO
      * flag.)
      */
-    DB_ASSERT(env, recnop == NULL || LF_ISSET(SR_DELNO));
-    if (LF_ISSET(SR_DELNO)) {
+    DB_ASSERT(env, recnop == NULL || flags_isset(flags, SR_DELNO));
+    if (flags_isset(flags, SR_DELNO)) {
         deloffset = TYPE(h) == P_LBTREE ? O_INDX : 0;
-        if (LF_ISSET(SR_DUPLAST))
+        if (flags_isset(flags, SR_DUPLAST))
             while (B_DISSET(GET_BKEYDATA(dbp, h, indx + deloffset)->type) && indx > 0 &&
                    inp[indx] == inp[indx - adjust])
                 indx -= adjust;
@@ -1490,13 +1490,13 @@ found:
         }
     }
 
-    if (LF_ISSET(SR_STK_ONLY)) {
+    if (flags_isset(flags, SR_STK_ONLY)) {
         BT_STK_NUM(env, cp, h, indx, ret);
         if ((t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 && ret == 0)
             ret = t_ret;
         h = NULL;
     } else {
-        if (LF_ISSET(SR_DEL) && cp->csp == cp->sp)
+        if (flags_isset(flags, SR_DEL) && cp->csp == cp->sp)
             cp->csp++;
         BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
     }
@@ -1570,7 +1570,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
      */
     for (ret = 0, epg = cp->sp; epg <= cp->csp; ++epg) {
         if (epg->page != NULL) {
-            if (LF_ISSET(STK_CLRDBC) && cp->page == epg->page) {
+            if (flags_isset(flags, STK_CLRDBC) && cp->page == epg->page) {
                 cp->page = NULL;
                 LOCK_INIT(cp->lock);
             }
@@ -1584,9 +1584,9 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
          * but are not logically ready to have the pages
          * visible.
          */
-        if (LF_ISSET(STK_PGONLY))
+        if (flags_isset(flags, STK_PGONLY))
             continue;
-        if (LF_ISSET(STK_NOLOCK) &&
+        if (flags_isset(flags, STK_NOLOCK) &&
             (epg->lock.mode == DB_LOCK_READ || atomic_read(&mpf->mfp->multiversion) == 0)) {
             if ((t_ret = __LPUT(dbc, epg->lock)) != 0 && ret == 0)
                 ret = t_ret;
@@ -1595,7 +1595,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
     }
 
     /* Clear the stack, all pages have been released. */
-    if (!LF_ISSET(STK_PGONLY))
+    if (!flags_isset(flags, STK_PGONLY))
         BT_STK_CLR(cp);
 
     return ret;

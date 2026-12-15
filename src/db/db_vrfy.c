@@ -79,8 +79,8 @@ int __db_verify_internal(DB *dbp, const char *fname, const char *dname, void *ha
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->verify");
 
-    if (!LF_ISSET(DB_SALVAGE))
-        LF_SET(DB_UNREF);
+    if (!flags_isset(flags, DB_SALVAGE))
+        flags_set(&flags, DB_UNREF);
 
     ENV_ENTER(env, ip);
 
@@ -116,14 +116,14 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
      *
      * DB_SALVAGE requires an output stream.
      */
-    if (LF_ISSET(DB_SALVAGE)) {
-        if (LF_ISSET(~(DB_AGGRESSIVE | DB_PRINTABLE | DB_SALVAGE)))
+    if (flags_isset(flags, DB_SALVAGE)) {
+        if (flags_isset(flags, ~(DB_AGGRESSIVE | DB_PRINTABLE | DB_SALVAGE)))
             return (__db_ferr(env, "DB->verify", 1));
         if (handle == NULL) {
             __db_errx(env, DB_STR("0518", "DB_SALVAGE requires a an output handle"));
             return EINVAL;
         }
-    } else if (LF_ISSET(DB_AGGRESSIVE | DB_PRINTABLE))
+    } else if (flags_isset(flags, DB_AGGRESSIVE | DB_PRINTABLE))
         return (__db_ferr(env, "DB->verify", 1));
 
     /*
@@ -133,7 +133,7 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
     if ((ret = __db_fcchk(env, "DB->verify", flags, DB_ORDERCHKONLY, DB_SALVAGE | DB_NOORDERCHK)) !=
         0)
         return ret;
-    if (LF_ISSET(DB_ORDERCHKONLY) && dname == NULL) {
+    if (flags_isset(flags, DB_ORDERCHKONLY) && dname == NULL) {
         __db_errx(env, DB_STR("0519", "DB_ORDERCHKONLY requires a database name"));
         return EINVAL;
     }
@@ -172,7 +172,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
     F_SET(dbp, DB_AM_VERIFYING);
 
     /* Initialize any feedback function. */
-    if (!LF_ISSET(DB_SALVAGE) && dbp->db_feedback != NULL)
+    if (!flags_isset(flags, DB_SALVAGE) && dbp->db_feedback != NULL)
         dbp->db_feedback(dbp, DB_VERIFY, 0);
 
     /*
@@ -192,7 +192,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * chars where possible.  We won't get here with this flag if
      * we're not salvaging.
      */
-    if (LF_ISSET(DB_PRINTABLE))
+    if (flags_isset(flags, DB_PRINTABLE))
         F_SET(vdp, SALVAGE_PRINTABLE);
 
     if (name != NULL) {
@@ -267,14 +267,14 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * requires a subdatabase, and assumes that everything but that
      * database's sorting/hashing is correct.
      */
-    if (LF_ISSET(DB_ORDERCHKONLY)) {
+    if (flags_isset(flags, DB_ORDERCHKONLY)) {
         ret = __db_vrfy_orderchkonly(dbp, vdp, name, subdb, flags);
         goto done;
     }
 
     sflags = flags;
     if (dbp->p_internal != NULL)
-        LF_CLR(DB_SALVAGE);
+        flags_clear(&flags, DB_SALVAGE);
 
     /*
      * When salvaging, we use a db to keep track of whether we've seen a
@@ -282,7 +282,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * If in the end we have not, we assume its key got lost and print it
      * with key "UNKNOWN".
      */
-    if (LF_ISSET(DB_SALVAGE)) {
+    if (flags_isset(flags, DB_SALVAGE)) {
         if ((ret = __db_salvage_init(vdp)) != 0)
             goto err;
 
@@ -291,7 +291,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
          * and only printing the leaves we find.  "has_subdbs" will
          * indicate whether we found subdatabases.
          */
-        if (!LF_ISSET(DB_AGGRESSIVE) &&
+        if (!flags_isset(flags, DB_AGGRESSIVE) &&
             __db_salvage_all(dbp, vdp, handle, callback, flags, &has_subdbs) != 0)
             isbad = 1;
 
@@ -315,7 +315,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
     }
 
     /* If we're verifying, verify inter-page structure. */
-    if (!LF_ISSET(DB_SALVAGE) && isbad == 0)
+    if (!flags_isset(flags, DB_SALVAGE) && isbad == 0)
         if ((t_ret = __db_vrfy_structure(dbp, vdp, name, 0, lp, rp, flags)) != 0) {
             if (t_ret == DB_VERIFY_BAD)
                 isbad = 1;
@@ -328,7 +328,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * we haven't been able to put in context.  Then destroy the salvager's
      * state-saving database.
      */
-    if (LF_ISSET(DB_SALVAGE)) {
+    if (flags_isset(flags, DB_SALVAGE)) {
         if ((ret = __db_salvage_unknowns(dbp, vdp, handle, callback, flags)) != 0)
             isbad = 1;
     }
@@ -344,17 +344,17 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
         ret = t_ret;
 
     /* Don't display a footer for a database holding other databases. */
-    if (LF_ISSET(DB_SALVAGE | DB_VERIFY_PARTITION) == DB_SALVAGE &&
+    if (flags_isset(flags, DB_SALVAGE | DB_VERIFY_PARTITION) == DB_SALVAGE &&
         (!has_subdbs || F_ISSET(vdp, SALVAGE_PRINTFOOTER)))
         (void)__db_prfooter(handle, callback);
 
 done:
 err:
     /* Send feedback that we're done. */
-    if (!LF_ISSET(DB_SALVAGE) && dbp->db_feedback != NULL)
+    if (!flags_isset(flags, DB_SALVAGE) && dbp->db_feedback != NULL)
         dbp->db_feedback(dbp, DB_VERIFY, 100);
 
-    if (LF_ISSET(DB_SALVAGE) && (t_ret = __db_salvage_destroy(vdp)) != 0 && ret == 0)
+    if (flags_isset(flags, DB_SALVAGE) && (t_ret = __db_salvage_destroy(vdp)) != 0 && ret == 0)
         ret = t_ret;
     if (fhp != NULL && (t_ret = __os_closehandle(env, fhp)) != 0 && ret == 0)
         ret = t_ret;
@@ -662,7 +662,7 @@ static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
          * If DB_SALVAGE is set, we inspect our database of completed
          * pages, and skip any we've already printed in the subdb pass.
          */
-        if (LF_ISSET(DB_SALVAGE) && (__db_salvage_isdone(vdp, i) != 0))
+        if (flags_isset(flags, DB_SALVAGE) && (__db_salvage_isdone(vdp, i) != 0))
             continue;
 
         /*
@@ -699,12 +699,12 @@ static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 err1:
             if (ret == 0)
                 ret = t_ret;
-            if (LF_ISSET(DB_SALVAGE))
+            if (flags_isset(flags, DB_SALVAGE))
                 continue;
             return ret;
         }
 
-        if (LF_ISSET(DB_SALVAGE)) {
+        if (flags_isset(flags, DB_SALVAGE)) {
             /*
              * We pretty much don't want to quit unless a
              * bomb hits.  May as well return that something
@@ -810,7 +810,7 @@ err1:
         if ((t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0) {
             if (ret == 0)
                 ret = t_ret;
-            if (!LF_ISSET(DB_SALVAGE))
+            if (!flags_isset(flags, DB_SALVAGE))
                 return ret;
         }
     }
@@ -825,7 +825,7 @@ err1:
             ret = t_ret;
         if (t_ret == DB_VERIFY_BAD)
             isbad = 1;
-        else if (!LF_ISSET(DB_SALVAGE))
+        else if (!flags_isset(flags, DB_SALVAGE))
             return ret;
     }
 
@@ -1614,7 +1614,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
     mpf = dbp->mpf;
     currpg = h = NULL;
 
-    LF_CLR(DB_NOORDERCHK);
+    flags_clear(&flags, DB_NOORDERCHK);
 
     /* Open the master database and get the meta_pgno for the subdb. */
     if ((ret = __db_master_open(dbp, vdp->thread_info, NULL, name, DB_RDONLY, 0, &mdbp)) != 0)
@@ -1756,7 +1756,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
     int keyflag, ret, t_ret;
 
     env = dbp->env;
-    DB_ASSERT(env, LF_ISSET(DB_SALVAGE));
+    DB_ASSERT(env, flags_isset(flags, DB_SALVAGE));
 
     /*
      * !!!
@@ -1829,7 +1829,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
          * If we're salvaging aggressively, we don't know whether or not
          * there's subdatabases, so we wait on all recno pages.
          */
-        if (!LF_ISSET(DB_AGGRESSIVE) && !F_ISSET(vdp, SALVAGE_HASSUBDBS) && dbp->type == DB_RECNO)
+        if (!flags_isset(flags, DB_AGGRESSIVE) && !F_ISSET(vdp, SALVAGE_HASSUBDBS) && dbp->type == DB_RECNO)
             return (__db_salvage_leaf(dbp, vdp, pgno, h, handle, callback, flags));
         return (__db_salvage_markneeded(vdp, pgno, SALVAGE_LRECNODUP));
     case P_OVERFLOW:
@@ -1860,7 +1860,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
      */
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
-    if (!F_ISSET(pip, VRFY_HAS_SUBDBS) && !LF_ISSET(DB_VERIFY_PARTITION))
+    if (!F_ISSET(pip, VRFY_HAS_SUBDBS) && !flags_isset(flags, DB_VERIFY_PARTITION))
         ret = __db_prheader(dbp, NULL, 0, keyflag, handle, callback, vdp, pgno);
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
@@ -1877,7 +1877,7 @@ int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *
     ENV *env;
 
     env = dbp->env;
-    DB_ASSERT(env, LF_ISSET(DB_SALVAGE));
+    DB_ASSERT(env, flags_isset(flags, DB_SALVAGE));
 
     /* If we got this page in the subdb pass, we can safely skip it. */
     if (__db_salvage_isdone(vdp, pgno))
@@ -2164,7 +2164,7 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
     switch (pip->type) {
     case P_IBTREE:
     case P_LDUP:
-        if (!LF_ISSET(DB_ST_DUPSORT)) {
+        if (!flags_isset(flags, DB_ST_DUPSORT)) {
             EPRINT(
                 (env,
                  DB_STR_A("0568", "Page %lu: sorted duplicate set in unsorted-dup database", "%lu"),
@@ -2174,7 +2174,7 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
         break;
     case P_IRECNO:
     case P_LRECNO:
-        if (LF_ISSET(DB_ST_DUPSORT)) {
+        if (flags_isset(flags, DB_ST_DUPSORT)) {
             EPRINT(
                 (env,
                  DB_STR_A("0569", "Page %lu: unsorted duplicate set in sorted-dup database", "%lu"),

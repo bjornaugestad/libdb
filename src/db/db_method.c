@@ -108,7 +108,7 @@ int db_create(DB **dbpp, DB_ENV *dbenv, uint32_t flags)
      * If we are opening an XA database, make sure we don't have a global XA
      * transaction running.
      */
-    if (LF_ISSET(DB_XA_CREATE)) {
+    if (flags_isset(flags, DB_XA_CREATE)) {
         XA_NO_TXN(ip, ret);
         if (ret != 0)
             goto err;
@@ -329,11 +329,11 @@ int __dbh_am_chk(DB *dbp, uint32_t flags)
      * application calls the methods the options become restricted.  The
      * idea is to quit as soon as an illegal method combination is called.
      */
-    if ((LF_ISSET(DB_OK_BTREE) && FLD_ISSET(dbp->am_ok, DB_OK_BTREE)) ||
-        (LF_ISSET(DB_OK_HASH) && FLD_ISSET(dbp->am_ok, DB_OK_HASH)) ||
-        (LF_ISSET(DB_OK_HEAP) && FLD_ISSET(dbp->am_ok, DB_OK_HEAP)) ||
-        (LF_ISSET(DB_OK_QUEUE) && FLD_ISSET(dbp->am_ok, DB_OK_QUEUE)) ||
-        (LF_ISSET(DB_OK_RECNO) && FLD_ISSET(dbp->am_ok, DB_OK_RECNO))) {
+    if ((flags_isset(flags, DB_OK_BTREE) && FLD_ISSET(dbp->am_ok, DB_OK_BTREE)) ||
+        (flags_isset(flags, DB_OK_HASH) && FLD_ISSET(dbp->am_ok, DB_OK_HASH)) ||
+        (flags_isset(flags, DB_OK_HEAP) && FLD_ISSET(dbp->am_ok, DB_OK_HEAP)) ||
+        (flags_isset(flags, DB_OK_QUEUE) && FLD_ISSET(dbp->am_ok, DB_OK_QUEUE)) ||
+        (flags_isset(flags, DB_OK_RECNO) && FLD_ISSET(dbp->am_ok, DB_OK_RECNO))) {
         FLD_CLR(dbp->am_ok, ~flags);
         return 0;
     }
@@ -706,7 +706,7 @@ int __db_get_flags(DB *dbp, uint32_t *flagsp)
 #endif
         DB_ASSERT(dbp->env, f == 0);
         if (F_ISSET(dbp, mapped_flag) == mapped_flag)
-            LF_SET(db_flags[i]);
+            flags_set(&flags, db_flags[i]);
     }
 
     *flagsp = flags;
@@ -723,11 +723,11 @@ int __db_set_flags(DB *dbp, uint32_t flags)
 
     env = dbp->env;
 
-    if (LF_ISSET(DB_ENCRYPT) && !CRYPTO_ON(env)) {
+    if (flags_isset(flags, DB_ENCRYPT) && !CRYPTO_ON(env)) {
         __db_errx(env, DB_STR("0508", "Database environment not configured for encryption"));
         return EINVAL;
     }
-    if (LF_ISSET(DB_TXN_NOT_DURABLE))
+    if (flags_isset(flags, DB_TXN_NOT_DURABLE))
         ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_NOT_DURABLE", DB_INIT_TXN);
 
     __db_map_flags(&flags, &dbp->flags);

@@ -206,7 +206,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     hp = NULL;
     b_incr = b_lock = h_locked = extending = makecopy = ret = 0;
 
-    if (LF_ISSET(DB_MPOOL_DIRTY)) {
+    if (flags_isset(flags, DB_MPOOL_DIRTY)) {
         if (F_ISSET(dbmfp, MP_READONLY)) {
             __db_errx(env, DB_STR_A("3021", "%s: dirty flag set for readonly file page", "%s"),
                       __memp_fn(dbmfp));
@@ -216,8 +216,8 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
             return ret;
     }
 
-    dirty = LF_ISSET(DB_MPOOL_DIRTY | DB_MPOOL_EDIT | DB_MPOOL_FREE);
-    LF_CLR(DB_MPOOL_DIRTY | DB_MPOOL_EDIT);
+    dirty = flags_isset(flags, DB_MPOOL_DIRTY | DB_MPOOL_EDIT | DB_MPOOL_FREE);
+    flags_clear(&flags, DB_MPOOL_DIRTY | DB_MPOOL_EDIT);
 
     /*
      * If the transaction is being used to update a multiversion database
@@ -236,7 +236,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
                 (ret = __log_current_lsn_int(env, read_lsnp, NULL, NULL)) != 0)
                 return ret;
         }
-        if ((dirty || LF_ISSET(DB_MPOOL_CREATE | DB_MPOOL_NEW)) && td->mvcc_mtx == MUTEX_INVALID &&
+        if ((dirty || flags_isset(flags, DB_MPOOL_CREATE | DB_MPOOL_NEW)) && td->mvcc_mtx == MUTEX_INVALID &&
             (ret = __mutex_alloc(env, MTX_TXN_MVCC, 0, &td->mvcc_mtx)) != 0)
             return ret;
     }
@@ -363,13 +363,13 @@ retry:
         h_locked = 0;
         if (dirty || extending || makecopy || F_ISSET(bhp, BH_FROZEN)) {
 xlatch:
-            if (LF_ISSET(DB_MPOOL_TRY)) {
+            if (flags_isset(flags, DB_MPOOL_TRY)) {
                 if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0)
                     goto err;
             } else
                 MUTEX_LOCK(env, bhp->mtx_buf);
             BH_SET_EXCLUSIVE(bhp);
-        } else if (LF_ISSET(DB_MPOOL_TRY)) {
+        } else if (flags_isset(flags, DB_MPOOL_TRY)) {
             if ((ret = MUTEX_TRY_READLOCK(env, bhp->mtx_buf)) != 0)
                 goto err;
         } else
@@ -616,7 +616,7 @@ reuse:
         /*
          * The buffer is not in the pool, so we don't need to free it.
          */
-        if (LF_ISSET(DB_MPOOL_FREE) && (bhp == NULL || F_ISSET(bhp, BH_FREED) || !makecopy))
+        if (flags_isset(flags, DB_MPOOL_FREE) && (bhp == NULL || F_ISSET(bhp, BH_FREED) || !makecopy))
             goto done;
 
         if (bhp != NULL)
@@ -940,7 +940,7 @@ alloc: /* Allocate a new buffer header and data space. */
      */
     if (F_ISSET(bhp, BH_TRASH) && flags != DB_MPOOL_FREE && !F_ISSET(bhp, BH_FREED)) {
         MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
-        if ((ret = __memp_pgread(dbmfp, bhp, LF_ISSET(DB_MPOOL_CREATE) ? 1 : 0)) != 0)
+        if ((ret = __memp_pgread(dbmfp, bhp, flags_isset(flags, DB_MPOOL_CREATE) ? 1 : 0)) != 0)
             goto err;
         DB_ASSERT(env, read_lsnp != NULL || !SH_CHAIN_HASNEXT(bhp, vc));
     }

@@ -105,8 +105,8 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
     __mutex_set_wait_info(env, region->mtx_region, &stats->st_region_wait,
                           &stats->st_region_nowait);
     stats->st_regsize = (roff_t)mgr->reginfo.rp->size;
-    if (LF_ISSET(DB_STAT_CLEAR)) {
-        if (!LF_ISSET(DB_STAT_SUBSYSTEM))
+    if (flags_isset(flags, DB_STAT_CLEAR)) {
+        if (!flags_isset(flags, DB_STAT_SUBSYSTEM))
             __mutex_clear(env, region->mtx_region);
         memset(&region->stat, 0, sizeof(region->stat));
         region->stat.st_maxtxns = region->maxtxns;
@@ -153,14 +153,14 @@ int __txn_stat_print(ENV *env, uint32_t flags)
     int ret;
 
     orig_flags = flags;
-    LF_CLR(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
-    if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
+    flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
+    if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __txn_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
             return ret;
     }
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __txn_print_all(env, orig_flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __txn_print_all(env, orig_flags)) != 0)
         return ret;
 
     return 0;
@@ -184,7 +184,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
     if ((ret = __txn_stat(env, &sp, flags)) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL))
+    if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default transaction region information:");
     __db_msg(env, "%lu/%lu\t%s", (u_long)sp->st_last_ckp.file, (u_long)sp->st_last_ckp.offset,
              sp->st_last_ckp.file == 0 ? "No checkpoint LSN"

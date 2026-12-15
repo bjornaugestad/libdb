@@ -770,7 +770,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
     child = parent + 1;
 
     /* If handling record numbers, count records split to the right page. */
-    nrecs = F_ISSET(cp, C_RECNUM) && !LF_ISSET(BPI_SPACEONLY) ? __bam_total(dbp, rchild) : 0;
+    nrecs = F_ISSET(cp, C_RECNUM) && !flags_isset(flags, BPI_SPACEONLY) ? __bam_total(dbp, rchild) : 0;
 
     /*
      * Now we insert the new page's first key into the parent page, which
@@ -786,7 +786,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
      * key is unavailable.
      */
     off = parent->indx + O_INDX;
-    if (LF_ISSET(BPI_REPLACE))
+    if (flags_isset(flags, BPI_REPLACE))
         oldsize = TYPE(ppage) == P_IRECNO ? RINTERNAL_PSIZE
                                           : BINTERNAL_PSIZE(GET_BINTERNAL(dbp, ppage, off)->len);
     else
@@ -811,7 +811,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
 
         if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
             return DB_NEEDSPLIT;
-        if (LF_ISSET(BPI_SPACEONLY))
+        if (flags_isset(flags, BPI_SPACEONLY))
             return 0;
 
         switch (B_TYPE(child_bi->type)) {
@@ -832,7 +832,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
             memset(&bo, 0, sizeof(bo));
             bo.type = B_OVERFLOW;
             bo.tlen = child_bo->tlen;
-            if (LF_ISSET(BPI_REPLACE)) {
+            if (flags_isset(flags, BPI_REPLACE)) {
                 /*
                  * Replace (compact or reverse split) needs to
                  * copy in case the data item gets removed.
@@ -914,7 +914,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
 noprefix:
             if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
                 return DB_NEEDSPLIT;
-            if (LF_ISSET(BPI_SPACEONLY))
+            if (flags_isset(flags, BPI_SPACEONLY))
                 return 0;
 
             memset(&bi, 0, sizeof(bi));
@@ -931,7 +931,7 @@ noprefix:
 
             if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
                 return DB_NEEDSPLIT;
-            if (LF_ISSET(BPI_SPACEONLY))
+            if (flags_isset(flags, BPI_SPACEONLY))
                 return 0;
 
             /* Copy the overflow key. */
@@ -969,7 +969,7 @@ noprefix:
 
         if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
             return DB_NEEDSPLIT;
-        if (LF_ISSET(BPI_SPACEONLY))
+        if (flags_isset(flags, BPI_SPACEONLY))
             return 0;
 
         /* Add a new record for the right page. */
@@ -982,10 +982,10 @@ noprefix:
          * For now, we are locking internal recno nodes so
          * use two steps.
          */
-        if (LF_ISSET(BPI_REPLACE)) {
+        if (flags_isset(flags, BPI_REPLACE)) {
             if ((ret = __bam_ditem(dbc, ppage, off)) != 0)
                 return ret;
-            LF_CLR(BPI_REPLACE);
+            flags_clear(&flags, BPI_REPLACE);
         }
         break;
     default:
@@ -993,12 +993,12 @@ pgfmt:
         return (__db_pgfmt(dbp->env, PGNO(child->page)));
     }
 
-    if (LF_ISSET(BPI_REPLACE)) {
-        DB_ASSERT(dbp->env, !LF_ISSET(BPI_NOLOGGING));
+    if (flags_isset(flags, BPI_REPLACE)) {
+        DB_ASSERT(dbp->env, !flags_isset(flags, BPI_NOLOGGING));
         if ((ret = __bam_irep(dbc, ppage, off, &hdr, &data)) != 0)
             return ret;
     } else {
-        if (LF_ISSET(BPI_NOLOGGING))
+        if (flags_isset(flags, BPI_NOLOGGING))
             pitem = __db_pitem_nolog;
         else
             pitem = __db_pitem;
@@ -1011,7 +1011,7 @@ pgfmt:
      * If a Recno or Btree with record numbers AM page, or an off-page
      * duplicates tree, adjust the parent page's left page record count.
      */
-    if (F_ISSET(cp, C_RECNUM) && !LF_ISSET(BPI_NORECNUM)) {
+    if (F_ISSET(cp, C_RECNUM) && !flags_isset(flags, BPI_NORECNUM)) {
         /* Log the change. */
         if (DBC_LOGGING(dbc)) {
             if ((ret = __bam_cadjust_log(dbp, dbc->txn, &LSN(ppage), 0, PGNO(ppage), &LSN(ppage),

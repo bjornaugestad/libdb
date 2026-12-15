@@ -752,9 +752,9 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
         (void)atomic_dec(&((MPOOL *)infop->primary)->wired_pages);
     }
 
-    DB_ASSERT(env, LF_ISSET(BH_FREE_UNLOCKED) || (hp != NULL && MUTEX_IS_OWNED(env, hp->mtx_hash)));
+    DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || (hp != NULL && MUTEX_IS_OWNED(env, hp->mtx_hash)));
     DB_ASSERT(env, BH_REFCOUNT(bhp) == 1 && !F_ISSET(bhp, BH_DIRTY | BH_FROZEN));
-    DB_ASSERT(env, LF_ISSET(BH_FREE_UNLOCKED) || SH_CHAIN_SINGLETON(bhp, vc) ||
+    DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || SH_CHAIN_SINGLETON(bhp, vc) ||
                        (SH_CHAIN_HASNEXT(bhp, vc) &&
                         (SH_CHAIN_NEXTP(bhp, vc, __bh)->td_off == bhp->td_off ||
                          bhp->td_off == INVALID_ROFF || IS_MAX_LSN(*VISIBLE_LSN(env, bhp)) ||
@@ -781,7 +781,7 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
      * discarding the environment, so the transaction region is already
      * gone.
      */
-    if (bhp->td_off != INVALID_ROFF && !LF_ISSET(BH_FREE_UNLOCKED)) {
+    if (bhp->td_off != INVALID_ROFF && !flags_isset(flags, BH_FREE_UNLOCKED)) {
         ret = __txn_remove_buffer(env, BH_OWNER(env, bhp), hp->mtx_hash);
         bhp->td_off = INVALID_ROFF;
     }
@@ -798,23 +798,23 @@ no_hp:
      * Discard the hash bucket's mutex, it's no longer needed, and
      * we don't want to be holding it when acquiring other locks.
      */
-    if (!LF_ISSET(BH_FREE_UNLOCKED))
+    if (!flags_isset(flags, BH_FREE_UNLOCKED))
         MUTEX_UNLOCK(env, hp->mtx_hash);
 
     /*
      * If we're only removing this header from the chain for reuse, we're
      * done.
      */
-    if (LF_ISSET(BH_FREE_REUSE))
+    if (flags_isset(flags, BH_FREE_REUSE))
         return ret;
 
     /*
      * If we're not reusing the buffer immediately, free the buffer for
      * real.
      */
-    if (!LF_ISSET(BH_FREE_UNLOCKED))
+    if (!flags_isset(flags, BH_FREE_UNLOCKED))
         MUTEX_UNLOCK(env, bhp->mtx_buf);
-    if (LF_ISSET(BH_FREE_FREEMEM)) {
+    if (flags_isset(flags, BH_FREE_FREEMEM)) {
         if ((ret = __mutex_free(env, &bhp->mtx_buf)) != 0)
             return ret;
         MPOOL_REGION_LOCK(env, infop);

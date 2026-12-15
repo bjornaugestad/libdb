@@ -610,7 +610,7 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_encrypt");
 #define OK_CRYPTO_FLAGS (DB_ENCRYPT_AES)
 
-    if (flags != 0 && LF_ISSET(~OK_CRYPTO_FLAGS))
+    if (flags != 0 && flags_isset(flags, ~OK_CRYPTO_FLAGS))
         return (__db_ferr(env, "DB_ENV->set_encrypt", 0));
 
     if (passwd == NULL || strlen(passwd) == 0) {
@@ -768,21 +768,21 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
      DB_TXN_SERIALIZABLE | DB_TXN_SNAPSHOT | DB_TXN_WRITE_NOSYNC | DB_YIELDCPU |                   \
      DB_HOTBACKUP_IN_PROGRESS | DB_NOFLUSH)
 
-    if (LF_ISSET(~OK_FLAGS))
+    if (flags_isset(flags, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->set_flags", 0));
     if (on) {
         if ((ret = __db_fcchk(env, "DB_ENV->set_flags", flags, DB_TXN_NOSYNC,
                               DB_TXN_WRITE_NOSYNC)) != 0)
             return ret;
-        if (LF_ISSET(DB_DIRECT_DB) && __os_support_direct_io() == 0) {
+        if (flags_isset(flags, DB_DIRECT_DB) && __os_support_direct_io() == 0) {
             __db_errx(env, "DB_ENV->set_flags: direct I/O either not configured or not supported");
             return EINVAL;
         }
     }
 
-    if (LF_ISSET(DB_CDB_ALLDB))
+    if (flags_isset(flags, DB_CDB_ALLDB))
         ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_flags: DB_CDB_ALLDB");
-    if (LF_ISSET(DB_PANIC_ENVIRONMENT)) {
+    if (flags_isset(flags, DB_PANIC_ENVIRONMENT)) {
         ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->set_flags: DB_PANIC_ENVIRONMENT");
         if (on) {
             __db_errx(env, DB_STR("1558", "Environment panic set"));
@@ -790,7 +790,7 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
         } else
             __env_panic_set(env, 0);
     }
-    if (LF_ISSET(DB_REGION_INIT))
+    if (flags_isset(flags, DB_REGION_INIT))
         ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_flags: DB_REGION_INIT");
 
     /*
@@ -799,7 +799,7 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
      * current settings.  If the environment is open, check to see that
      * logging is not in memory.
      */
-    if (on && LF_ISSET(DB_TXN_NOSYNC | DB_TXN_WRITE_NOSYNC)) {
+    if (on && flags_isset(flags, DB_TXN_NOSYNC | DB_TXN_WRITE_NOSYNC)) {
         F_CLR(dbenv, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
         if (!F_ISSET(env, ENV_OPEN_CALLED)) {
             if ((ret = __log_set_config(dbenv, DB_LOG_IN_MEMORY, 0)) != 0)
@@ -819,7 +819,7 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
      * Settings of DB_HOTBACKUP_IN_PROGRESS are reference-counted
      * in REGENV.
      */
-    if (LF_ISSET(DB_HOTBACKUP_IN_PROGRESS)) {
+    if (flags_isset(flags, DB_HOTBACKUP_IN_PROGRESS)) {
         /* You can't take a hot backup without transactions. */
         ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_ENV->set_flags: DB_HOTBACKUP_IN_PROGRESS",
                             DB_INIT_TXN);

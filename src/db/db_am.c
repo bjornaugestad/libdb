@@ -126,7 +126,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * page duplicate cursor.  If we knew this cursor will not be used in
      * an update, we could avoid this, but we don't have that information.
      */
-    if (IS_REAL_TXN(txn) && !LF_ISSET(DBC_OPD | DBC_DUPLICATE) && !F_ISSET(dbp, DB_AM_RECOVER) &&
+    if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE) && !F_ISSET(dbp, DB_AM_RECOVER) &&
         dbp->log_filename != NULL && !IS_REP_CLIENT(env) &&
         !(__db_fname_cache() && __txn_fname_recorded(env, txn, dbp->log_filename))) {
         MUTEX_LOCK(env, dbp->mutex);
@@ -308,7 +308,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
          */
         if (locker != NULL)
             dbc->locker = locker;
-        else if (LF_ISSET(DB_RECOVER))
+        else if (flags_isset(flags, DB_RECOVER))
             dbc->locker = NULL;
         else {
             if (dbc->lref == NULL) {
@@ -343,13 +343,13 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * a full search avoids taking write locks necessary to maintain
      * consistent numbering.
      */
-    if (LF_ISSET(DB_CURSOR_BULK) && dbtype == DB_BTREE && !F_ISSET(dbp, DB_AM_RECNUM))
+    if (flags_isset(flags, DB_CURSOR_BULK) && dbtype == DB_BTREE && !F_ISSET(dbp, DB_AM_RECNUM))
         F_SET(dbc, DBC_BULK);
-    if (LF_ISSET(DB_CURSOR_TRANSIENT))
+    if (flags_isset(flags, DB_CURSOR_TRANSIENT))
         F_SET(dbc, DBC_TRANSIENT);
-    if (LF_ISSET(DBC_OPD))
+    if (flags_isset(flags, DBC_OPD))
         F_SET(dbc, DBC_OPD);
-    if (F_ISSET(dbp, DB_AM_RECOVER) || LF_ISSET(DB_RECOVER))
+    if (F_ISSET(dbp, DB_AM_RECOVER) || flags_isset(flags, DB_RECOVER))
         F_SET(dbc, DBC_RECOVER);
     if (F_ISSET(dbp, DB_AM_COMPENSATE))
         F_SET(dbc, DBC_DONTLOCK);
@@ -359,7 +359,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     */
     if (F2_ISSET(dbp, DB2_AM_EXCL)) {
         F_SET(dbc, DBC_DONTLOCK);
-        if (IS_REAL_TXN(txn) && !LF_ISSET(DBC_OPD | DBC_DUPLICATE)) {
+        if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE)) {
             /*
              * Exclusive databases can only have one active
              * transaction at a time since there are no internal
@@ -492,7 +492,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
      * position-dependent.
      */
     cursor_flags = DB_WRITELOCK;
-    if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY))
+    if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY))
         cursor_flags |= DB_CURSOR_BULK;
     else
         cursor_flags |= DB_CURSOR_TRANSIENT;
@@ -552,7 +552,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
                LIST_FIRST(&dbp->f_primaries) == NULL) {
         ret = __dbc_put(dbc, key, data, flags);
 #endif
-    } else if (LF_ISSET(DB_MULTIPLE)) {
+    } else if (flags_isset(flags, DB_MULTIPLE)) {
         ret = 0;
         memset(&tkey, 0, sizeof(tkey));
         if (dbp->type == DB_QUEUE || dbp->type == DB_RECNO) {
@@ -575,11 +575,11 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
                 memcpy(&rid, tkey.data, sizeof(DB_HEAP_RID));
                 tkey.data = &rid;
             }
-            ret = __dbc_put(dbc, &tkey, &tdata, LF_ISSET(DB_OPFLAGS_MASK));
+            ret = __dbc_put(dbc, &tkey, &tdata, flags_isset(flags, DB_OPFLAGS_MASK));
             if (ret == 0)
                 ++key->doff;
         }
-    } else if (LF_ISSET(DB_MULTIPLE_KEY)) {
+    } else if (flags_isset(flags, DB_MULTIPLE_KEY)) {
         ret = 0;
         memset(&tkey, 0, sizeof(tkey));
         if (dbp->type == DB_QUEUE || dbp->type == DB_RECNO) {
@@ -599,7 +599,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
                 memcpy(&rid, tkey.data, sizeof(DB_HEAP_RID));
                 tkey.data = &rid;
             }
-            ret = __dbc_put(dbc, &tkey, &tdata, LF_ISSET(DB_OPFLAGS_MASK));
+            ret = __dbc_put(dbc, &tkey, &tdata, flags_isset(flags, DB_OPFLAGS_MASK));
             if (ret == 0)
                 ++key->doff;
         }
@@ -630,7 +630,7 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
 
     /* Allocate a cursor. */
     cursor_flags = DB_WRITELOCK;
-    if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY))
+    if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY))
         cursor_flags |= DB_CURSOR_BULK;
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, cursor_flags)) != 0)
         return ret;
@@ -657,7 +657,7 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
     F_SET(&data, DB_DBT_USERMEM);
     tkey = *key;
 
-    f_init = LF_ISSET(DB_MULTIPLE_KEY) ? DB_GET_BOTH : DB_SET;
+    f_init = flags_isset(flags, DB_MULTIPLE_KEY) ? DB_GET_BOTH : DB_SET;
     f_next = DB_NEXT_DUP;
 
     /*
@@ -669,7 +669,7 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
         f_next |= DB_RMW;
     }
 
-    if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
+    if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY)) {
         if (dbp->type == DB_QUEUE || dbp->type == DB_RECNO) {
             memset(&tkey, 0, sizeof(tkey));
             tkey.data = &recno;
@@ -681,7 +681,7 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
 bulk_next:
         if (dbp->type == DB_QUEUE || dbp->type == DB_RECNO)
             DB_MULTIPLE_RECNO_NEXT(bulk_ptr, key, recno, data.data, data.size);
-        else if (LF_ISSET(DB_MULTIPLE))
+        else if (flags_isset(flags, DB_MULTIPLE))
             DB_MULTIPLE_NEXT(bulk_ptr, key, tkey.data, tkey.size);
         else
             DB_MULTIPLE_KEY_NEXT(bulk_ptr, key, tkey.data, tkey.size, data.data, data.size);
@@ -740,7 +740,7 @@ bulk_next:
          * Hash "quick delete" removes all on-page duplicates.  We
          * can't do that if deleting specific key/data pairs.
          */
-        if (dbp->type == DB_HASH && !LF_ISSET(DB_MULTIPLE_KEY)) {
+        if (dbp->type == DB_HASH && !flags_isset(flags, DB_MULTIPLE_KEY)) {
             DBC *sdbc;
             sdbc = dbc;
 #ifdef HAVE_PARTITION
@@ -770,7 +770,7 @@ bulk_next:
          * exact records they want deleted.  We don't need to walk
          * through a set of duplicates.
          */
-        if (LF_ISSET(DB_MULTIPLE_KEY))
+        if (flags_isset(flags, DB_MULTIPLE_KEY))
             break;
 
         F_SET(&tkey, DB_DBT_ISSET);
@@ -783,7 +783,7 @@ bulk_next:
     }
 
 next:
-    if (ret == 0 && LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
+    if (ret == 0 && flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY)) {
         ++key->doff;
         goto bulk_next;
     }
@@ -858,7 +858,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
      * error.
      */
     build = 0;
-    if (LF_ISSET(DB_CREATE)) {
+    if (flags_isset(flags, DB_CREATE)) {
         FLD_SET(sdbp->s_assoc_flags, DB_ASSOC_CREATE);
 
         if ((ret = __db_cursor(sdbp, ip, txn, &sdbc, 0)) != 0)
@@ -904,7 +904,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
 
     F_SET(sdbp, DB_AM_SECONDARY);
 
-    if (LF_ISSET(DB_IMMUTABLE_KEY))
+    if (flags_isset(flags, DB_IMMUTABLE_KEY))
         FLD_SET(sdbp->s_assoc_flags, DB_ASSOC_IMMUTABLE_KEY);
 
     /*

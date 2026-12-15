@@ -689,14 +689,14 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
     MUTEX_UNLOCK(env, mfp->mutex);
 
     if (pgno > last_pgno) {
-        if (LF_ISSET(MP_TRUNC_RECOVER))
+        if (flags_isset(flags, MP_TRUNC_RECOVER))
             return 0;
         __db_errx(env, DB_STR("3005", "Truncate beyond the end of file"));
         return EINVAL;
     }
 
     pg = pgno;
-    if (!LF_ISSET(MP_TRUNC_NOCACHE))
+    if (!flags_isset(flags, MP_TRUNC_NOCACHE))
         do {
             if (mfp->block_cnt == 0)
                 break;

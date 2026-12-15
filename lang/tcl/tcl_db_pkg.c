@@ -2988,7 +2988,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
             oflags |= DB_CREATE;
             break;
         case TCL_SEQ_INC:
-            LF_SET(DB_SEQ_INC);
+            flags_set(&flags, DB_SEQ_INC);
             break;
         case TCL_SEQ_CACHESIZE:
             if (i >= objc) {
@@ -3013,7 +3013,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
             setvalue = 1;
             break;
         case TCL_SEQ_DEC:
-            LF_SET(DB_SEQ_DEC);
+            flags_set(&flags, DB_SEQ_DEC);
             break;
         case TCL_SEQ_MAX:
             if (i >= objc) {
@@ -3062,7 +3062,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
             }
             break;
         case TCL_SEQ_WRAP:
-            LF_SET(DB_SEQ_WRAP);
+            flags_set(&flags, DB_SEQ_WRAP);
             break;
         case TCL_SEQ_ENDARG:
             endarg = 1;
@@ -4758,14 +4758,14 @@ tcl_isalive(dbenv, pid, tid, flags)
     int answer, result;
 
     __os_id(dbenv, &mypid, &mytid);
-    if (mypid == pid && (LF_ISSET(DB_MUTEX_PROCESS_ONLY) ||
+    if (mypid == pid && (flags_isset(flags, DB_MUTEX_PROCESS_ONLY) ||
         mytid == tid))
         return 1;
     /*
      * We only support the PROCESS_ONLY case for now, because that seems
      * easiest, and that's all we need for our tests for the moment.
      */
-    if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY))
+    if (!flags_isset(flags, DB_MUTEX_PROCESS_ONLY))
         return 1;
 
     ip = (DBTCL_INFO *)dbenv->app_private;
@@ -4862,13 +4862,13 @@ tcl_rep_send(dbenv, control, rec, lsnp, eid, flags)
     myobjv[myobjc = 0] = NULL;
     if (flags == 0)
         myobjv[myobjc++] = NewStringObj("none", strlen("none"));
-    if (LF_ISSET(DB_REP_ANYWHERE))
+    if (flags_isset(flags, DB_REP_ANYWHERE))
         myobjv[myobjc++] = NewStringObj("any", strlen("any"));
-    if (LF_ISSET(DB_REP_NOBUFFER))
+    if (flags_isset(flags, DB_REP_NOBUFFER))
         myobjv[myobjc++] = NewStringObj("nobuffer", strlen("nobuffer"));
-    if (LF_ISSET(DB_REP_PERMANENT))
+    if (flags_isset(flags, DB_REP_PERMANENT))
         myobjv[myobjc++] = NewStringObj("perm", strlen("perm"));
-    if (LF_ISSET(DB_REP_REREQUEST))
+    if (flags_isset(flags, DB_REP_REREQUEST))
         myobjv[myobjc++] =
             NewStringObj("rerequest", strlen("rerequest"));
     /*

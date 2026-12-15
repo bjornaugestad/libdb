@@ -54,7 +54,7 @@ int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
         return ret;
 
     /* DB_LOG_WRNOSYNC and DB_FLUSH are mutually exclusive. */
-    if (LF_ISSET(DB_LOG_WRNOSYNC) && LF_ISSET(DB_FLUSH))
+    if (flags_isset(flags, DB_LOG_WRNOSYNC) && flags_isset(flags, DB_FLUSH))
         return (__db_ferr(env, "DB_ENV->log_put", 1));
 
     /* Replication clients should never write log records. */
@@ -134,7 +134,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
      * so that we retain an unencrypted copy of the log record to send
      * to clients.
      */
-    if (!LF_ISSET(DB_LOG_NOCOPY) || IS_REP_MASTER(env)) {
+    if (!flags_isset(flags, DB_LOG_NOCOPY) || IS_REP_MASTER(env)) {
         if (CRYPTO_ON(env))
             t.size += db_cipher->adj_size(udbt->size);
         if ((ret = __os_calloc(env, 1, t.size, &t.data)) != 0)
@@ -181,10 +181,10 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
          * Replication masters need to drop the lock to send messages,
          * but want to drop and reacquire it a minimal number of times.
          */
-        ctlflags = LF_ISSET(DB_LOG_COMMIT | DB_LOG_CHKPNT) ? REPCTL_PERM : 0;
+        ctlflags = flags_isset(flags, DB_LOG_COMMIT | DB_LOG_CHKPNT) ? REPCTL_PERM : 0;
         LOG_SYSTEM_UNLOCK(env);
         lock_held = 0;
-        if (LF_ISSET(DB_FLUSH))
+        if (flags_isset(flags, DB_FLUSH))
             ctlflags |= REPCTL_FLUSH;
 
         /*
@@ -264,7 +264,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
          * form somewhere.
          */
         if (ret != 0 && FLD_ISSET(ctlflags, REPCTL_PERM))
-            LF_SET(DB_FLUSH);
+            flags_set(&flags, DB_FLUSH);
         /*
          * We ignore send failures so reset 'ret' to 0 here.
          * We needed to check special return values from
@@ -294,9 +294,9 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
      * lazy WRNOSYNC workload would.
      */
     if (DB_BUGGIFY(BUGGIFY_LOG_FLUSH_NOW))
-        LF_SET(DB_FLUSH);
+        flags_set(&flags, DB_FLUSH);
 #endif
-    if (LF_ISSET(DB_FLUSH | DB_LOG_WRNOSYNC)) {
+    if (flags_isset(flags, DB_FLUSH | DB_LOG_WRNOSYNC)) {
         if (!lock_held) {
             LOG_SYSTEM_LOCK(env);
             lock_held = 1;
@@ -309,7 +309,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
      * If flushed a checkpoint record, reset the "bytes since the last
      * checkpoint" counters.
      */
-    if (LF_ISSET(DB_LOG_CHKPNT))
+    if (flags_isset(flags, DB_LOG_CHKPNT))
         lp->stat.st_wc_bytes = lp->stat.st_wc_mbytes = 0;
 
     /* Increment count of records added to the log. */
@@ -517,7 +517,7 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
      * DB_LOG_WRNOSYNC:
      *	If there's anything in the current log buffer, write it out.
      */
-    if (LF_ISSET(DB_FLUSH))
+    if (flags_isset(flags, DB_FLUSH))
         ret = __log_flush_int(dblp, &flush_lsn, 1);
     else if (!lp->db_log_inmemory && lp->b_off != 0)
         if ((ret = __log_write(dblp, dblp->bufp, (uint32_t)lp->b_off)) == 0)
@@ -529,10 +529,10 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
      * if the commit we care about made it to disk successfully, we just
      * ignore the failure, because there's no way to undo the commit.)
      */
-    if (ret == 0 || !LF_ISSET(DB_LOG_COMMIT))
+    if (ret == 0 || !flags_isset(flags, DB_LOG_COMMIT))
         return ret;
 
-    if (LF_ISSET(DB_FLUSH) ? flush_lsn.file != lp->s_lsn.file || flush_lsn.offset < lp->s_lsn.offset
+    if (flags_isset(flags, DB_FLUSH) ? flush_lsn.file != lp->s_lsn.file || flush_lsn.offset < lp->s_lsn.offset
                            : flush_lsn.file != lp->lsn.file || flush_lsn.offset < lp->w_off)
         return 0;
 
@@ -1595,7 +1595,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
     if (lp->filemode == 0)
         mode = env->db_mode;
     else {
-        LF_SET(DB_OSO_ABSMODE);
+        flags_set(&flags, DB_OSO_ABSMODE);
         mode = lp->filemode;
     }
 
@@ -1630,7 +1630,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
      * The open failed... if the DB_RDONLY flag isn't set, we're done,
      * the caller isn't interested in old-style files.
      */
-    if (!LF_ISSET(DB_OSO_RDONLY)) {
+    if (!flags_isset(flags, DB_OSO_RDONLY)) {
         __db_err(env, ret, DB_STR_A("2521", "%s: log file open failed", "%s"), *namep);
         return (__env_panic(env, ret));
     }
@@ -1710,7 +1710,7 @@ err:
      */
     lp->ready_lsn = lp->lsn;
 
-    if (LF_ISSET(DB_LOG_CHKPNT))
+    if (flags_isset(flags, DB_LOG_CHKPNT))
         lp->stat.st_wc_bytes = lp->stat.st_wc_mbytes = 0;
 
     /* Increment count of records added to the log. */
@@ -1760,7 +1760,7 @@ int __log_put_record_pp(DB_ENV *dbenv, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, 
         return ret;
 
     /* DB_LOG_WRNOSYNC and DB_FLUSH are mutually exclusive. */
-    if (LF_ISSET(DB_LOG_WRNOSYNC) && LF_ISSET(DB_FLUSH))
+    if (flags_isset(flags, DB_LOG_WRNOSYNC) && flags_isset(flags, DB_FLUSH))
         return (__db_ferr(env, "DB_ENV->log_put_record", 1));
 
     /* Replication clients should never write log records. */
@@ -1817,7 +1817,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
      * may be the lsn of a page and we do not want to set it if
      * the log_put fails after writing the record (due to an I/O error).
      */
-    if (LF_ISSET(DB_LOG_COMMIT))
+    if (flags_isset(flags, DB_LOG_COMMIT))
         rlsnp = ret_lsnp;
     else
         rlsnp = &lsn;
@@ -1825,7 +1825,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
     ret = 0;
     data = NULL;
 
-    if (LF_ISSET(DB_LOG_NOT_DURABLE) || (dbp != NULL && F_ISSET(dbp, DB_AM_NOT_DURABLE))) {
+    if (flags_isset(flags, DB_LOG_NOT_DURABLE) || (dbp != NULL && F_ISSET(dbp, DB_AM_NOT_DURABLE))) {
         if (txnp == NULL)
             return 0;
         is_durable = 0;

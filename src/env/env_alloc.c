@@ -645,14 +645,14 @@ void __env_alloc_print(REGINFO *infop, uint32_t flags)
              (u_long)head->success, (u_long)head->failure, (u_long)head->freed,
              (u_long)head->longest);
 
-    if (!LF_ISSET(DB_STAT_ALL))
+    if (!flags_isset(flags, DB_STAT_ALL))
         return;
 
     __db_msg(env, "%s", "Allocations by power-of-two sizes:");
     for (i = 0; i < DB_SIZE_Q_COUNT; ++i)
         __db_msg(env, "%3dKB\t%lu", (1024 << i) / 1024, (u_long)head->pow2_size[i]);
 
-    if (!LF_ISSET(DB_STAT_ALLOC))
+    if (!flags_isset(flags, DB_STAT_ALLOC))
         return;
     /*
      * We don't normally display the list of address/chunk pairs, a few

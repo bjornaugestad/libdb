@@ -56,7 +56,7 @@ char *argv[];
     while ((ch = getopt(argc, argv, "aC:cd:Eefgh:L:lM:mNP:R:rs:tVxX:Z")) != EOF)
         switch (ch) {
         case 'a':
-            LF_SET(DB_STAT_ALLOC);
+            flags_set(&flags, DB_STAT_ALLOC);
             break;
         case 'C':
         case 'c':
@@ -67,21 +67,21 @@ char *argv[];
                 for (p = optarg; *p; ++p)
                     switch (*p) {
                     case 'A':
-                        LF_SET(DB_STAT_ALL);
+                        flags_set(&flags, DB_STAT_ALL);
                         break;
                     case 'c':
-                        LF_SET(DB_STAT_LOCK_CONF);
+                        flags_set(&flags, DB_STAT_LOCK_CONF);
                         break;
                     case 'l':
-                        LF_SET(DB_STAT_LOCK_LOCKERS);
+                        flags_set(&flags, DB_STAT_LOCK_LOCKERS);
                         break;
                     case 'm': /* Backward compatible. */
                         break;
                     case 'o':
-                        LF_SET(DB_STAT_LOCK_OBJECTS);
+                        flags_set(&flags, DB_STAT_LOCK_OBJECTS);
                         break;
                     case 'p':
-                        LF_SET(DB_STAT_LOCK_PARAMS);
+                        flags_set(&flags, DB_STAT_LOCK_PARAMS);
                         break;
                     default:
                         return (usage());
@@ -98,15 +98,15 @@ char *argv[];
             if (ttype != T_NOTSET && ttype != T_ENV)
                 goto argcombo;
             ttype = T_ENV;
-            LF_SET(DB_STAT_SUBSYSTEM);
+            flags_set(&flags, DB_STAT_SUBSYSTEM);
             if (ch == 'E')
-                LF_SET(DB_STAT_ALL);
+                flags_set(&flags, DB_STAT_ALL);
             break;
         case 'f':
             if (ttype != T_NOTSET && ttype != T_DB)
                 goto argcombo;
             ttype = T_DB;
-            LF_SET(DB_FAST_STAT);
+            flags_set(&flags, DB_FAST_STAT);
             break;
         case 'h':
             home = optarg;
@@ -120,7 +120,7 @@ char *argv[];
                 for (p = optarg; *p; ++p)
                     switch (*p) {
                     case 'A':
-                        LF_SET(DB_STAT_ALL);
+                        flags_set(&flags, DB_STAT_ALL);
                         break;
                     default:
                         return (usage());
@@ -135,10 +135,10 @@ char *argv[];
                 for (p = optarg; *p; ++p)
                     switch (*p) {
                     case 'A':
-                        LF_SET(DB_STAT_ALL);
+                        flags_set(&flags, DB_STAT_ALL);
                         break;
                     case 'h':
-                        LF_SET(DB_STAT_MEMP_HASH);
+                        flags_set(&flags, DB_STAT_MEMP_HASH);
                         break;
                     case 'm': /* Backward compatible. */
                         break;
@@ -172,7 +172,7 @@ char *argv[];
                 for (p = optarg; *p; ++p)
                     switch (*p) {
                     case 'A':
-                        LF_SET(DB_STAT_ALL);
+                        flags_set(&flags, DB_STAT_ALL);
                         break;
                     default:
                         return (usage());
@@ -205,14 +205,14 @@ argcombo:
                 for (p = optarg; *p; ++p)
                     switch (*p) {
                     case 'A':
-                        LF_SET(DB_STAT_ALL);
+                        flags_set(&flags, DB_STAT_ALL);
                         break;
                     default:
                         return (usage());
                     }
             break;
         case 'Z':
-            LF_SET(DB_STAT_CLEAR);
+            flags_set(&flags, DB_STAT_CLEAR);
             break;
         case '?':
         default:
@@ -238,7 +238,7 @@ argcombo:
         return (usage());
     }
 
-    if (LF_ISSET(DB_STAT_ALL | DB_STAT_ALLOC) == DB_STAT_ALLOC)
+    if (flags_isset(flags, DB_STAT_ALL | DB_STAT_ALLOC) == DB_STAT_ALLOC)
         return (usage());
 
     /* Handle possible interruptions. */

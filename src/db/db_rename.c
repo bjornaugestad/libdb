@@ -71,7 +71,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
         goto err;
     }
 
-    LF_CLR(DB_AUTO_COMMIT);
+    flags_clear(&flags, DB_AUTO_COMMIT);
 
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
         goto err;
@@ -329,7 +329,7 @@ err:
         ret = t_ret;
 
     if (mdbp != NULL &&
-        (t_ret = __db_close(mdbp, txn, (LF_ISSET(DB_NOSYNC) || txn != NULL) ? DB_NOSYNC : 0)) !=
+        (t_ret = __db_close(mdbp, txn, (flags_isset(flags, DB_NOSYNC) || txn != NULL) ? DB_NOSYNC : 0)) !=
             0 &&
         ret == 0)
         ret = t_ret;

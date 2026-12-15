@@ -249,13 +249,13 @@ void __log_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 
     flags = *flagsp;
     if (lp->db_log_autoremove)
-        LF_SET(DB_LOG_AUTO_REMOVE);
+        flags_set(&flags, DB_LOG_AUTO_REMOVE);
     else
-        LF_CLR(DB_LOG_AUTO_REMOVE);
+        flags_clear(&flags, DB_LOG_AUTO_REMOVE);
     if (lp->db_log_inmemory)
-        LF_SET(DB_LOG_IN_MEMORY);
+        flags_set(&flags, DB_LOG_IN_MEMORY);
     else
-        LF_CLR(DB_LOG_IN_MEMORY);
+        flags_clear(&flags, DB_LOG_IN_MEMORY);
     *flagsp = flags;
 }
 
@@ -272,9 +272,9 @@ void __log_set_flags(ENV *env, uint32_t flags, int on)
 
     lp = dblp->reginfo.primary;
 
-    if (LF_ISSET(DB_LOG_AUTO_REMOVE))
+    if (flags_isset(flags, DB_LOG_AUTO_REMOVE))
         lp->db_log_autoremove = on ? 1 : 0;
-    if (LF_ISSET(DB_LOG_IN_MEMORY))
+    if (flags_isset(flags, DB_LOG_IN_MEMORY))
         lp->db_log_inmemory = on ? 1 : 0;
 }
 
@@ -311,7 +311,7 @@ int __log_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     } else
         flags = dbenv->lg_flags;
 
-    if (LF_ISSET(which))
+    if (flags_isset(flags, which))
         *onp = 1;
     else
         *onp = 0;
@@ -340,13 +340,13 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
     if (FLD_ISSET(flags, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->log_set_config", 0));
     ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_set_config", DB_INIT_LOG);
-    if (LF_ISSET(DB_LOG_DIRECT) && __os_support_direct_io() == 0) {
+    if (flags_isset(flags, DB_LOG_DIRECT) && __os_support_direct_io() == 0) {
         __db_errx(env, "DB_ENV->log_set_config: direct I/O either not configured or not supported");
         return EINVAL;
     }
 
     if (LOGGING_ON(env)) {
-        if (!in_open && LF_ISSET(DB_LOG_IN_MEMORY) &&
+        if (!in_open && flags_isset(flags, DB_LOG_IN_MEMORY) &&
             ((LOG *)dblp->reginfo.primary)->db_log_inmemory == 0)
             ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->log_set_config: DB_LOG_IN_MEMORY");
         __log_set_flags(env, flags, on);
@@ -362,7 +362,7 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
          * are mutually incompatible.  If we're setting one of them,
          * clear all current settings.
          */
-        if (on && LF_ISSET(DB_LOG_IN_MEMORY))
+        if (on && flags_isset(flags, DB_LOG_IN_MEMORY))
             F_CLR(dbenv, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
 
         if (on)

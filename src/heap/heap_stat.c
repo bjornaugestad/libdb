@@ -58,7 +58,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
     sp->heap_nregions = meta->nregions;
     sp->heap_regionsize = meta->region_size;
 
-    if (LF_ISSET(DB_FAST_STAT)) {
+    if (flags_isset(flags, DB_FAST_STAT)) {
         sp->heap_nrecs = meta->dbmeta.record_count;
     } else {
         /* Count the entries in the database. */
@@ -115,10 +115,10 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
     dbp = dbc->dbp;
     env = dbp->env;
 
-    if ((ret = __heap_stat(dbc, &sp, LF_ISSET(DB_FAST_STAT))) != 0)
+    if ((ret = __heap_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL)) {
+    if (flags_isset(flags, DB_STAT_ALL)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Default Heap database information:");
     }

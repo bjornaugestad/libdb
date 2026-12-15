@@ -73,13 +73,13 @@ char *argv[];
             }
             break;
         case 'o':
-            LF_SET(DB_NOORDERCHK);
+            flags_set(&flags, DB_NOORDERCHK);
             break;
         case 'q':
             quiet = 1;
             break;
         case 'u': /* Undocumented. */
-            LF_SET(DB_UNREF);
+            flags_set(&flags, DB_UNREF);
             break;
         case 'V':
             printf("%s\n", db_version(NULL, NULL, NULL));

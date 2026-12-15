@@ -223,7 +223,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     }
     first_lsn = ckp_lsn;
 
-    if (!LF_ISSET(DB_RECOVER_FATAL)) {
+    if (!flags_isset(flags, DB_RECOVER_FATAL)) {
         if ((ret = __txn_getckp(env, &ckp_lsn)) == 0 &&
             (ret = __logc_get(logc, &ckp_lsn, &data, DB_SET)) == 0) {
             /* We have a recent checkpoint.  This is LSN (1). */
@@ -482,7 +482,7 @@ done:
 
     /* If we had no txns, figure out if we need a checkpoint. */
     if (hi_txn == 0 && __dbreg_log_nofiles(env))
-        LF_SET(DB_NO_CHECKPOINT);
+        flags_set(&flags, DB_NO_CHECKPOINT);
     /*
      * Usually we close all files at the end of recovery, unless there are
      * prepared transactions or errors in the checkpoint.
@@ -493,7 +493,7 @@ done:
      * done; this is unnecessary for HA rep clients, as they do not write
      * log records.
      */
-    if (max_lsn == NULL && !LF_ISSET(DB_NO_CHECKPOINT) &&
+    if (max_lsn == NULL && !flags_isset(flags, DB_NO_CHECKPOINT) &&
         (ret = __txn_checkpoint(env, 0, 0, DB_CKP_INTERNAL | DB_FORCE)) != 0) {
         /*
          * If there was no space for the checkpoint or flushing db

@@ -124,7 +124,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
      * If we're going to register with the environment, that's the first
      * thing we do.
      */
-    if (LF_ISSET(DB_REGISTER)) {
+    if (flags_isset(flags, DB_REGISTER)) {
         /*
          * Through the SQL interface (btree.c) we set
          * DB_FAILCHK_ISALIVE.  When set, we want to run failchk
@@ -133,7 +133,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
          * count or an isalive, so force it here. Failchk is run
          * inside of register code.
          */
-        if (LF_ISSET(DB_FAILCHK_ISALIVE)) {
+        if (flags_isset(flags, DB_FAILCHK_ISALIVE)) {
             (void)__env_set_thread_count(dbenv, 50);
             dbenv->is_alive = __envreg_isalive;
         }
@@ -141,7 +141,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
         if ((ret = __envreg_register(env, &register_recovery, flags)) != 0)
             goto err;
         if (register_recovery) {
-            if (!LF_ISSET(DB_RECOVER)) {
+            if (!flags_isset(flags, DB_RECOVER)) {
                 __db_errx(env,
                           DB_STR("1567",
                                  "The DB_RECOVER flag was not specified, and recovery is needed"));
@@ -149,7 +149,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
                 goto err;
             }
         } else
-            LF_CLR(DB_RECOVER);
+            flags_clear(&flags, DB_RECOVER);
     }
 
     /*
@@ -164,7 +164,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
      * want to remove files left over for any reason, from any session.
      */
 retry:
-    if (LF_ISSET(DB_RECOVER | DB_RECOVER_FATAL))
+    if (flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL))
 #ifdef HAVE_REPLICATION
         if ((ret = __rep_reset_init(env)) != 0 || (ret = __env_remove_env(env)) != 0 ||
 #else
@@ -181,7 +181,7 @@ retry:
      * recovery.  Not providing this option with the DB_FAILCHK_ISALIVE
      * flag.
      */
-    if (LF_ISSET(DB_FAILCHK) && !register_recovery) {
+    if (flags_isset(flags, DB_FAILCHK) && !register_recovery) {
         ENV_ENTER(env, ip);
         if ((ret = __env_failchk_int(dbenv)) != 0)
             goto err;
@@ -213,9 +213,9 @@ err:
      * Only retry if DB_RECOVER was specified - the register_recovery flag
      * indicates that.
      */
-    if (ret == DB_RUNRECOVERY && !register_recovery && !LF_ISSET(DB_RECOVER) &&
-        LF_ISSET(DB_REGISTER)) {
-        LF_SET(DB_RECOVER);
+    if (ret == DB_RUNRECOVERY && !register_recovery && !flags_isset(flags, DB_RECOVER) &&
+        flags_isset(flags, DB_REGISTER)) {
+        flags_set(&flags, DB_RECOVER);
         goto retry;
     }
 
@@ -233,7 +233,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
     env = dbenv->env;
     ret = 0;
 
-    if (LF_ISSET(DB_REGISTER)) {
+    if (flags_isset(flags, DB_REGISTER)) {
         if (!__os_support_db_register()) {
             __db_errx(
                 env,
@@ -243,7 +243,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
         if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_PRIVATE,
                               DB_REGISTER | DB_SYSTEM_MEM)) != 0)
             return ret;
-        if (LF_ISSET(DB_CREATE) && !LF_ISSET(DB_INIT_TXN)) {
+        if (flags_isset(flags, DB_CREATE) && !flags_isset(flags, DB_INIT_TXN)) {
             __db_errx(env, DB_STR("1569", "registration requires transaction support"));
             return EINVAL;
         }
@@ -252,37 +252,37 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
      * Only check for flags compatible with DB_INIT_REP when creating
      * since otherwise it'll be ignored anyway.
      */
-    if (LF_ISSET(DB_INIT_REP) && LF_ISSET(DB_CREATE)) {
+    if (flags_isset(flags, DB_INIT_REP) && flags_isset(flags, DB_CREATE)) {
         if (!__os_support_replication()) {
             __db_errx(
                 env,
                 DB_STR("1570", "Berkeley DB library does not support replication on this system"));
             return EINVAL;
         }
-        if (!LF_ISSET(DB_INIT_LOCK)) {
+        if (!flags_isset(flags, DB_INIT_LOCK)) {
             __db_errx(env, DB_STR("1571", "replication requires locking support"));
             return EINVAL;
         }
-        if (!LF_ISSET(DB_INIT_TXN)) {
+        if (!flags_isset(flags, DB_INIT_TXN)) {
             __db_errx(env, DB_STR("1572", "replication requires transaction support"));
             return EINVAL;
         }
     }
-    if (LF_ISSET(DB_RECOVER | DB_RECOVER_FATAL)) {
+    if (flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL)) {
         if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_RECOVER, DB_RECOVER_FATAL)) != 0)
             return ret;
         if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_REGISTER, DB_RECOVER_FATAL)) != 0)
             return ret;
-        if (!LF_ISSET(DB_CREATE)) {
+        if (!flags_isset(flags, DB_CREATE)) {
             __db_errx(env, DB_STR("1573", "recovery requires the create flag"));
             return EINVAL;
         }
-        if (!LF_ISSET(DB_INIT_TXN)) {
+        if (!flags_isset(flags, DB_INIT_TXN)) {
             __db_errx(env, DB_STR("1574", "recovery requires transaction support"));
             return EINVAL;
         }
     }
-    if (LF_ISSET(DB_FAILCHK)) {
+    if (flags_isset(flags, DB_FAILCHK)) {
         if (!ALIVE_ON(env)) {
             __db_errx(env, DB_STR("1575", "DB_FAILCHK requires DB_ENV->is_alive be configured"));
             return EINVAL;
@@ -300,7 +300,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
      * POSIX 1003.1 pthreads, because a variety of systems don't support
      * the full pthreads API, and our only alternative is test-and-set.
      */
-    if (!LF_ISSET(DB_PRIVATE)) {
+    if (!flags_isset(flags, DB_PRIVATE)) {
         __db_errx(
             env,
             DB_STR("1577", "Berkeley DB library configured to support only private environments"));
@@ -361,7 +361,7 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
      * Turn the environment off -- if the environment is corrupted, this
      * could fail.  Ignore any error if we're forcing the question.
      */
-    if ((ret = __env_turn_off(env, flags)) == 0 || LF_ISSET(DB_FORCE))
+    if ((ret = __env_turn_off(env, flags)) == 0 || flags_isset(flags, DB_FORCE))
         ret = __env_remove_env(env);
 
     if ((t_ret = __env_close(dbenv, 0)) != 0 && ret == 0)
@@ -393,7 +393,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
      */
     home = (char *)db_home;
     if (home == NULL &&
-        (LF_ISSET(DB_USE_ENVIRON) || (LF_ISSET(DB_USE_ENVIRON_ROOT) && __os_isroot()))) {
+        (flags_isset(flags, DB_USE_ENVIRON) || (flags_isset(flags, DB_USE_ENVIRON_ROOT) && __os_isroot()))) {
         home = home_buf;
         if ((ret = __os_getenv(env, "DB_HOME", &home, sizeof(home_buf))) != 0)
             return ret;
@@ -564,8 +564,8 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
     ret = 0;
-    close_flags = LF_ISSET(DBENV_FORCESYNC) ? 0 : DB_NOSYNC;
-    rep_check = LF_ISSET(DBENV_CLOSE_REPCHECK);
+    close_flags = flags_isset(flags, DBENV_FORCESYNC) ? 0 : DB_NOSYNC;
+    rep_check = flags_isset(flags, DBENV_CLOSE_REPCHECK);
 
     /*
      * Check to see if we were in the middle of restoring transactions and
@@ -920,16 +920,16 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     rep_check = 0;
 
     /* Convert the DB_ENV->open flags to internal flags. */
-    create_ok = LF_ISSET(DB_CREATE) ? 1 : 0;
-    if (LF_ISSET(DB_LOCKDOWN))
+    create_ok = flags_isset(flags, DB_CREATE) ? 1 : 0;
+    if (flags_isset(flags, DB_LOCKDOWN))
         F_SET(env, ENV_LOCKDOWN);
-    if (LF_ISSET(DB_PRIVATE))
+    if (flags_isset(flags, DB_PRIVATE))
         F_SET(env, ENV_PRIVATE);
-    if (LF_ISSET(DB_RECOVER_FATAL))
+    if (flags_isset(flags, DB_RECOVER_FATAL))
         F_SET(env, ENV_RECOVER_FATAL);
-    if (LF_ISSET(DB_SYSTEM_MEM))
+    if (flags_isset(flags, DB_SYSTEM_MEM))
         F_SET(env, ENV_SYSTEM_MEM);
-    if (LF_ISSET(DB_THREAD))
+    if (flags_isset(flags, DB_THREAD))
         F_SET(env, ENV_THREAD);
 
     /*
@@ -939,19 +939,19 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * to match the existing environment.
      */
     init_flags = 0;
-    if (LF_ISSET(DB_INIT_CDB))
+    if (flags_isset(flags, DB_INIT_CDB))
         FLD_SET(init_flags, DB_INITENV_CDB);
     if (F_ISSET(dbenv, DB_ENV_CDB_ALLDB))
         FLD_SET(init_flags, DB_INITENV_CDB_ALLDB);
-    if (LF_ISSET(DB_INIT_LOCK))
+    if (flags_isset(flags, DB_INIT_LOCK))
         FLD_SET(init_flags, DB_INITENV_LOCK);
-    if (LF_ISSET(DB_INIT_LOG))
+    if (flags_isset(flags, DB_INIT_LOG))
         FLD_SET(init_flags, DB_INITENV_LOG);
-    if (LF_ISSET(DB_INIT_MPOOL))
+    if (flags_isset(flags, DB_INIT_MPOOL))
         FLD_SET(init_flags, DB_INITENV_MPOOL);
-    if (LF_ISSET(DB_INIT_REP))
+    if (flags_isset(flags, DB_INIT_REP))
         FLD_SET(init_flags, DB_INITENV_REP);
-    if (LF_ISSET(DB_INIT_TXN))
+    if (flags_isset(flags, DB_INIT_TXN))
         FLD_SET(init_flags, DB_INITENV_TXN);
     if ((ret = __env_attach(env, &init_flags, create_ok, retry_ok)) != 0)
         goto err;
@@ -964,24 +964,24 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * ones in the environment.
      */
     if (FLD_ISSET(init_flags, DB_INITENV_CDB))
-        LF_SET(DB_INIT_CDB);
+        flags_set(&flags, DB_INIT_CDB);
     if (FLD_ISSET(init_flags, DB_INITENV_LOCK))
-        LF_SET(DB_INIT_LOCK);
+        flags_set(&flags, DB_INIT_LOCK);
     if (FLD_ISSET(init_flags, DB_INITENV_LOG))
-        LF_SET(DB_INIT_LOG);
+        flags_set(&flags, DB_INIT_LOG);
     if (FLD_ISSET(init_flags, DB_INITENV_MPOOL))
-        LF_SET(DB_INIT_MPOOL);
+        flags_set(&flags, DB_INIT_MPOOL);
     if (FLD_ISSET(init_flags, DB_INITENV_REP))
-        LF_SET(DB_INIT_REP);
+        flags_set(&flags, DB_INIT_REP);
     if (FLD_ISSET(init_flags, DB_INITENV_TXN))
-        LF_SET(DB_INIT_TXN);
+        flags_set(&flags, DB_INIT_TXN);
     if (FLD_ISSET(init_flags, DB_INITENV_CDB_ALLDB) &&
         (ret = __env_set_flags(dbenv, DB_CDB_ALLDB, 1)) != 0)
         goto err;
 
     /* Initialize for CDB product. */
-    if (LF_ISSET(DB_INIT_CDB)) {
-        LF_SET(DB_INIT_LOCK);
+    if (flags_isset(flags, DB_INIT_CDB)) {
+        flags_set(&flags, DB_INIT_LOCK);
         F_SET(env, ENV_CDB);
     }
 
@@ -1043,14 +1043,14 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * Initialize the replication area next, so that we can lock out this
      * call if we're currently running recovery for replication.
      */
-    if (LF_ISSET(DB_INIT_REP) && (ret = __rep_open(env)) != 0)
+    if (flags_isset(flags, DB_INIT_REP) && (ret = __rep_open(env)) != 0)
         goto err;
 
     rep_check = IS_ENV_REPLICATED(env) ? 1 : 0;
     if (rep_check && (ret = __env_rep_enter(env, 0)) != 0)
         goto err;
 
-    if (LF_ISSET(DB_INIT_MPOOL)) {
+    if (flags_isset(flags, DB_INIT_MPOOL)) {
         if ((ret = __memp_open(env, create_ok)) != 0)
             goto err;
 
@@ -1094,7 +1094,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * This must be after the mpool init, but before the log initialization
      * because log_open may attempt to run log_recover during its open.
      */
-    if (LF_ISSET(DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN) &&
+    if (flags_isset(flags, DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN) &&
         (ret = __crypto_region_init(env)) != 0)
         goto err;
     if ((ret = __mutex_alloc(env, MTX_TWISTER, DB_MUTEX_PROCESS_ONLY, &env->mtx_mt)) != 0)
@@ -1106,14 +1106,14 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * unreasonable for a single threaded process to want transactions for
      * atomicity guarantees, but not necessarily need concurrency.
      */
-    if (LF_ISSET(DB_INIT_LOG | DB_INIT_TXN))
+    if (flags_isset(flags, DB_INIT_LOG | DB_INIT_TXN))
         if ((ret = __log_open(env)) != 0)
             goto err;
-    if (LF_ISSET(DB_INIT_LOCK))
+    if (flags_isset(flags, DB_INIT_LOCK))
         if ((ret = __lock_open(env)) != 0)
             goto err;
 
-    if (LF_ISSET(DB_INIT_TXN)) {
+    if (flags_isset(flags, DB_INIT_TXN)) {
         if ((ret = __txn_open(env)) != 0)
             goto err;
 
@@ -1127,9 +1127,9 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     }
 
     /* Perform recovery for any previous run. */
-    if (LF_ISSET(DB_RECOVER | DB_RECOVER_FATAL) &&
+    if (flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL) &&
         (ret = __db_apprec(env, ip, NULL, NULL, 1,
-                           LF_ISSET(DB_RECOVER | DB_RECOVER_FATAL | DB_NO_CHECKPOINT))) != 0)
+                           flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL | DB_NO_CHECKPOINT))) != 0)
         goto err;
 
     /*
@@ -1143,7 +1143,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * don't need to do anything here in the recover case.
      */
     if (TXN_ON(env) && !FLD_ISSET(dbenv->lg_flags, DB_LOG_IN_MEMORY) &&
-        F_ISSET(infop, REGION_CREATE) && !LF_ISSET(DB_RECOVER | DB_RECOVER_FATAL) &&
+        F_ISSET(infop, REGION_CREATE) && !flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL) &&
         (ret = __txn_reset(env)) != 0)
         goto err;
 
@@ -1155,7 +1155,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
         ret = __env_db_rep_exit(env);
 
     /* Turn any application-specific max-write configuration back on. */
-    if (LF_ISSET(DB_INIT_MPOOL))
+    if (flags_isset(flags, DB_INIT_MPOOL))
         (void)__memp_set_config(dbenv, DB_MEMP_SUPPRESS_WRITE, 0);
 
 err:

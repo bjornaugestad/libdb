@@ -188,10 +188,10 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
     dbp = dbc->dbp;
     env = dbp->env;
 
-    if ((ret = __qam_stat(dbc, &sp, LF_ISSET(DB_FAST_STAT))) != 0)
+    if ((ret = __qam_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL)) {
+    if (flags_isset(flags, DB_STAT_ALL)) {
         __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Default Queue database information:");
     }

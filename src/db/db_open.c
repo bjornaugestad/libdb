@@ -59,7 +59,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
      * We must flush any existing pages before truncating the file
      * since they could age out of mpool and overwrite new pages.
      */
-    if (LF_ISSET(DB_TRUNCATE)) {
+    if (flags_isset(flags, DB_TRUNCATE)) {
         if ((ret = __db_create_internal(&tdbp, dbp->env, 0)) != 0)
             goto err;
         ret = __db_open(tdbp, ip, txn, fname, dname, DB_UNKNOWN,
@@ -83,12 +83,12 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
      * one it finds has to be usable in any of them.)
      */
     if (F_ISSET(env, ENV_THREAD))
-        LF_SET(DB_THREAD);
+        flags_set(&flags, DB_THREAD);
 
     /* Convert any DB->open flags. */
-    if (LF_ISSET(DB_RDONLY))
+    if (flags_isset(flags, DB_RDONLY))
         F_SET(dbp, DB_AM_RDONLY);
-    if (LF_ISSET(DB_READ_UNCOMMITTED))
+    if (flags_isset(flags, DB_READ_UNCOMMITTED))
         F_SET(dbp, DB_AM_READ_UNCOMMITTED);
 
     if (IS_REAL_TXN(txn))
@@ -117,7 +117,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
             return ENOENT;
         }
         if (dname == NULL) {
-            if (!LF_ISSET(DB_CREATE)) {
+            if (!flags_isset(flags, DB_CREATE)) {
                 __db_errx(env, DB_STR("0635", "DB_CREATE must be specified to create databases."));
                 return ENOENT;
             }
@@ -174,7 +174,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
          * So clear the RDONLY flag if we just created it.
          */
         if (!F_ISSET(dbp, DB_AM_RDONLY))
-            LF_CLR(DB_RDONLY);
+            flags_clear(&flags, DB_RDONLY);
     } else {
         if (dbp->p_internal != NULL) {
             __db_errx(env,
@@ -407,7 +407,7 @@ int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
          * We cannot add this to __db_metaswap because that gets done
          * later after we've verified the checksum or decrypted.
          */
-        if (LF_ISSET(DB_CHK_META)) {
+        if (flags_isset(flags, DB_CHK_META)) {
             swapped = 0;
 chk_retry:
             if ((ret = __db_check_chksum(env, NULL, env->crypto_handle, chksum, meta, DBMETASIZE,
@@ -425,13 +425,13 @@ chk_retry:
         F_CLR(dbp, DB_AM_CHKSUM);
 
 #ifdef HAVE_CRYPTO
-    if (__crypto_decrypt_meta(env, dbp, (uint8_t *)meta, LF_ISSET(DB_CHK_META)) != 0)
+    if (__crypto_decrypt_meta(env, dbp, (uint8_t *)meta, flags_isset(flags, DB_CHK_META)) != 0)
         ret = DB_CHKSUM_FAIL;
     else
 #endif
 
         /* Now that we're decrypted, we can check LSN. */
-        if (LOGGING_ON(env) && !LF_ISSET(DB_CHK_NOLSN)) {
+        if (LOGGING_ON(env) && !flags_isset(flags, DB_CHK_NOLSN)) {
             /*
          * This gets called both before and after swapping, so we
          * need to check ourselves.  If we already swapped it above,
@@ -528,7 +528,7 @@ swap_retry:
      * If DB_SKIP_CHK is set, it means the checksum was already checked
      * and the page was already decrypted.
      */
-    if (!LF_ISSET(DB_SKIP_CHK) && (ret = __db_chk_meta(env, dbp, meta, flags)) != 0) {
+    if (!flags_isset(flags, DB_SKIP_CHK) && (ret = __db_chk_meta(env, dbp, meta, flags)) != 0) {
         if (ret == DB_CHKSUM_FAIL)
             __db_errx(env, DB_STR_A("0640", "%s: metadata page checksum error", "%s"), name);
         goto bad_format;
@@ -542,7 +542,7 @@ swap_retry:
         flags = meta->flags;
         if (F_ISSET(dbp, DB_AM_SWAP))
             M_32_SWAP(flags);
-        if (LF_ISSET(BTM_RECNO))
+        if (flags_isset(flags, BTM_RECNO))
             dbp->type = DB_RECNO;
         else
             dbp->type = DB_BTREE;

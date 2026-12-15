@@ -44,7 +44,7 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 
 #ifndef HAVE_MUTEX_HYBRID
     /* Can't have self-blocking shared latches.  */
-    DB_ASSERT(env, !LF_ISSET(DB_MUTEX_SELF_BLOCK) || !LF_ISSET(DB_MUTEX_SHARED));
+    DB_ASSERT(env, !flags_isset(flags, DB_MUTEX_SELF_BLOCK) || !flags_isset(flags, DB_MUTEX_SHARED));
 #endif
 
     {
@@ -56,10 +56,10 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
         pthread_mutexattr_t *mutexattrp = NULL;
 
 #ifndef HAVE_MUTEX_HYBRID
-        if (LF_ISSET(DB_MUTEX_SHARED)) {
+        if (flags_isset(flags, DB_MUTEX_SHARED)) {
             pthread_rwlockattr_t rwlockattr, *rwlockattrp = NULL;
 #ifndef HAVE_MUTEX_THREAD_ONLY
-            if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
+            if (!flags_isset(flags, DB_MUTEX_PROCESS_ONLY)) {
                 ret = pthread_rwlockattr_init(&rwlockattr;
                 if (ret != 0)
                     goto err;
@@ -79,7 +79,7 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
         }
 #endif
 #ifndef HAVE_MUTEX_THREAD_ONLY
-        if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
+        if (!flags_isset(flags, DB_MUTEX_PROCESS_ONLY)) {
             ret = pthread_mutexattr_init(&mutexattr);
             if (ret != 0)
                 goto err;
@@ -95,9 +95,9 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             (void)pthread_mutexattr_destroy(mutexattrp);
         if (ret != 0)
             goto err;
-        if (LF_ISSET(DB_MUTEX_SELF_BLOCK)) {
+        if (flags_isset(flags, DB_MUTEX_SELF_BLOCK)) {
 #ifndef HAVE_MUTEX_THREAD_ONLY
-            if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
+            if (!flags_isset(flags, DB_MUTEX_PROCESS_ONLY)) {
                 ret = pthread_condattr_init(&condattr);
                 if (ret != 0)
                     goto err;

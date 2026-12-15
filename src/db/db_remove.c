@@ -70,18 +70,18 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !F_ISSET(txn, TXN_FAMILY))) {
         ret = __db_not_txn_env(env);
         goto err;
-    } else if (txn != NULL && LF_ISSET(DB_LOG_NO_DATA)) {
+    } else if (txn != NULL && flags_isset(flags, DB_LOG_NO_DATA)) {
         ret = EINVAL;
         __db_errx(env, DB_STR("0690", "DB_LOG_NO_DATA may not be specified within a transaction."));
         goto err;
     }
-    LF_CLR(DB_AUTO_COMMIT);
+    flags_clear(&flags, DB_AUTO_COMMIT);
 
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
         goto err;
-    if (LF_ISSET(DB_TXN_NOT_DURABLE) && (ret = __db_set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0)
+    if (flags_isset(flags, DB_TXN_NOT_DURABLE) && (ret = __db_set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
-    LF_CLR(DB_TXN_NOT_DURABLE);
+    flags_clear(&flags, DB_TXN_NOT_DURABLE);
 
     ret = __db_remove_int(dbp, ip, txn, name, subdb, flags);
 
@@ -242,7 +242,7 @@ int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
      * may have been left around.  Ignore errors because the temporary file
      * might not exist.
      */
-    if (!F_ISSET(dbp, DB_AM_INMEM) && LF_ISSET(DB_FORCE) &&
+    if (!F_ISSET(dbp, DB_AM_INMEM) && flags_isset(flags, DB_FORCE) &&
         (ret = __db_backup_name(env, real_name, NULL, &tmpname)) == 0)
         (void)__os_unlink(env, tmpname, 0);
 
@@ -388,7 +388,7 @@ err:
         ret = t_ret;
 
     if (mdbp != NULL &&
-        (t_ret = __db_close(mdbp, txn, (LF_ISSET(DB_NOSYNC) || txn != NULL) ? DB_NOSYNC : 0)) !=
+        (t_ret = __db_close(mdbp, txn, (flags_isset(flags, DB_NOSYNC) || txn != NULL) ? DB_NOSYNC : 0)) !=
             0 &&
         ret == 0)
         ret = t_ret;

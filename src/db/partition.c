@@ -92,17 +92,17 @@ int __partition_init( DB *dbp, uint32_t flags)
     int ret;
 
     if ((part = dbp->p_internal) != NULL) {
-        if ((LF_ISSET(DBMETA_PART_RANGE) && F_ISSET(part, PART_CALLBACK)) ||
-            (LF_ISSET(DBMETA_PART_CALLBACK) && F_ISSET(part, PART_RANGE))) {
+        if ((flags_isset(flags, DBMETA_PART_RANGE) && F_ISSET(part, PART_CALLBACK)) ||
+            (flags_isset(flags, DBMETA_PART_CALLBACK) && F_ISSET(part, PART_RANGE))) {
             __db_errx(dbp->env, DB_STR("0645", "Cannot specify callback and range keys."));
             return EINVAL;
         }
     } else if ((ret = __os_calloc(dbp->env, 1, sizeof(*part), &part)) != 0)
         return ret;
 
-    if (LF_ISSET(DBMETA_PART_RANGE))
+    if (flags_isset(flags, DBMETA_PART_RANGE))
         F_SET(part, PART_RANGE);
-    if (LF_ISSET(DBMETA_PART_CALLBACK))
+    if (flags_isset(flags, DBMETA_PART_CALLBACK))
         F_SET(part, PART_CALLBACK);
     dbp->p_internal = part;
     /* Set up AM-specific methods that do not require an open. */
@@ -374,7 +374,7 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
     }
 
     if (FLD_ISSET(meta->metaflags, DBMETA_PART_CALLBACK) && part->callback == NULL &&
-        !IS_RECOVERING(env) && !F_ISSET(dbp, DB_AM_RECOVER) && !LF_ISSET(DB_RDWRMASTER)) {
+        !IS_RECOVERING(env) && !F_ISSET(dbp, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
         __db_errx(env, DB_STR("0653", "Partition callback not specified."));
         ret = EINVAL;
         goto err;
@@ -388,7 +388,7 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
     }
 
     if (part->nparts == 0) {
-        if (LF_ISSET(DB_CREATE) && meta->nparts == 0) {
+        if (flags_isset(flags, DB_CREATE) && meta->nparts == 0) {
             __db_errx(env, DB_STR("0655", "Zero paritions specified."));
             ret = EINVAL;
             goto err;
@@ -479,7 +479,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
             ret = 0;
             goto done;
         }
-        if (!LF_ISSET(DB_CREATE) && !F_ISSET(dbp, DB_AM_RECOVER) && !LF_ISSET(DB_RDWRMASTER)) {
+        if (!flags_isset(flags, DB_CREATE) && !F_ISSET(dbp, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
             __db_errx(env, DB_STR("0659", "No range keys found."));
             ret = EINVAL;
             goto err;
@@ -498,7 +498,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
         have_keys = 1;
     }
 
-    if (LF_ISSET(DB_CREATE) && have_keys == 0) {
+    if (flags_isset(flags, DB_CREATE) && have_keys == 0) {
         /* Insert the keys into the master database. */
         for (i = 0; i < part->nparts - 1; i++) {
             if ((ret = __db_put(dbp, dbc->thread_info, dbc->txn, &part->keys[i], &data, 0)) != 0)
@@ -720,8 +720,8 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     dbp = dbc->dbp;
     env = dbp->env;
 
-    ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
-    LF_CLR(DB_IGNORE_LEASE);
+    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
+    flags_clear(&flags, DB_IGNORE_LEASE);
     if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0)
         return ret;
 
@@ -1591,9 +1591,9 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
         goto err;
     part = dbp->p_internal;
 
-    if (LF_ISSET(DB_SALVAGE)) {
+    if (flags_isset(flags, DB_SALVAGE)) {
         /* If we are being aggressive we don't want to dump the keys. */
-        if (LF_ISSET(DB_AGGRESSIVE))
+        if (flags_isset(flags, DB_AGGRESSIVE))
             dbp->p_internal = NULL;
         ret = __db_prheader(dbp, NULL, 0, 0, handle, callback, vdp, PGNO_BASE_MD);
         dbp->p_internal = part;

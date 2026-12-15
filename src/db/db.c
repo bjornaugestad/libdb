@@ -100,8 +100,8 @@ int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
      * DB_EXCL to the subdb, not the actual file.  We only got here
      * because there was a subdb specified.
      */
-    LF_CLR(DB_EXCL);
-    LF_SET(DB_RDWRMASTER);
+    flags_clear(&flags, DB_EXCL);
+    flags_set(&flags, DB_RDWRMASTER);
     if ((ret = __db_open(dbp, ip, txn, name, NULL, DB_BTREE, flags, mode, PGNO_BASE_MD)) != 0)
         goto err;
 
@@ -154,7 +154,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
      *
      * Might we modify the master database?  If so, we'll need to lock.
      */
-    modify = (!F_ISSET(mdbp, DB_AM_RDONLY) && (action != MU_OPEN || LF_ISSET(DB_CREATE))) ? 1 : 0;
+    modify = (!F_ISSET(mdbp, DB_AM_RDONLY) && (action != MU_OPEN || flags_isset(flags, DB_CREATE))) ? 1 : 0;
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc,
                            (CDB_LOCKING(env) && modify) ? DB_WRITECURSOR : 0)) != 0)
@@ -286,7 +286,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
          */
         switch (ret) {
         case 0:
-            if (LF_ISSET(DB_CREATE) && LF_ISSET(DB_EXCL)) {
+            if (flags_isset(flags, DB_CREATE) && flags_isset(flags, DB_EXCL)) {
                 ret = EEXIST;
                 goto err;
             }
@@ -294,7 +294,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
             DB_NTOHL_SWAP(env, &sdbp->meta_pgno);
             goto done;
         case DB_NOTFOUND:
-            if (LF_ISSET(DB_CREATE))
+            if (flags_isset(flags, DB_CREATE))
                 break;
             /*
              * No db_err, it is reasonable to remove a
@@ -425,7 +425,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
             return ret;
 
         if ((ret = __env_open(dbenv, NULL,
-                              DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE | LF_ISSET(DB_THREAD), 0)) !=
+                              DB_CREATE | DB_INIT_MPOOL | DB_PRIVATE | flags_isset(flags, DB_THREAD), 0)) !=
             0)
             return ret;
     }
@@ -436,7 +436,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
         return ret;
 
     /* We may need a per-thread mutex. */
-    if (LF_ISSET(DB_THREAD) &&
+    if (flags_isset(flags, DB_THREAD) &&
         (ret = __mutex_alloc(env, MTX_DB_HANDLE, DB_MUTEX_PROCESS_ONLY, &dbp->mutex)) != 0)
         return ret;
 
@@ -447,7 +447,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      * Non-threaded handles leave these MUTEX_INVALID (CQ_LOCK is then a
      * no-op, matching the old unlocked single-queue behavior).
      */
-    if (LF_ISSET(DB_THREAD)) {
+    if (flags_isset(flags, DB_THREAD)) {
         uint32_t cqi;
 
         for (cqi = 0; cqi < DB_CURSOR_NPART; cqi++)
@@ -632,10 +632,10 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
     if (F_ISSET(env->dbenv, DB_ENV_MULTIVERSION))
 #endif
         if (F_ISSET(dbp, DB_AM_TXN) && dbp->type != DB_QUEUE && dbp->type != DB_UNKNOWN)
-            LF_SET(DB_MULTIVERSION);
+            flags_set(&flags, DB_MULTIVERSION);
 
     if ((ret = __memp_fopen(mpf, NULL, fname, &dbp->dirname,
-                            LF_ISSET(DB_CREATE | DB_DURABLE_UNKNOWN | DB_MULTIVERSION | DB_NOMMAP |
+                            flags_isset(flags, DB_CREATE | DB_DURABLE_UNKNOWN | DB_MULTIVERSION | DB_NOMMAP |
                                      DB_ODDFILESIZE | DB_RDONLY | DB_TRUNCATE) |
                                 (F_ISSET(env->dbenv, DB_ENV_DIRECT_DB) ? DB_DIRECT : 0) |
                                 (F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_TXN_NOT_DURABLE : 0),
@@ -748,7 +748,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
      * sync without an mpool file.
      */
     if (dbp->mpf == NULL)
-        LF_SET(DB_NOSYNC);
+        flags_set(&flags, DB_NOSYNC);
 
     /* If never opened, or not currently open, it's easy. */
     if (!F_ISSET(dbp, DB_AM_OPEN_CALLED))
@@ -797,7 +797,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
      * entire buffer cache is searched.  If we're in recovery, don't flush
      * the file, it's not necessary.
      */
-    if (!LF_ISSET(DB_NOSYNC) && !F_ISSET(dbp, DB_AM_DISCARD | DB_AM_RECOVER) &&
+    if (!flags_isset(flags, DB_NOSYNC) && !F_ISSET(dbp, DB_AM_DISCARD | DB_AM_RECOVER) &&
         (t_ret = __db_sync(dbp)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -856,7 +856,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
      * entire buffer cache is searched.  If we're in recovery, don't flush
      * the file, it's not necessary.
      */
-    if (resync && !LF_ISSET(DB_NOSYNC) && !F_ISSET(dbp, DB_AM_DISCARD | DB_AM_RECOVER) &&
+    if (resync && !flags_isset(flags, DB_NOSYNC) && !F_ISSET(dbp, DB_AM_DISCARD | DB_AM_RECOVER) &&
         (t_ret = __memp_fsync(dbp->mpf)) != 0 && ret == 0)
         ret = t_ret;
 

@@ -57,12 +57,12 @@ static inline int __dbc_put_secondaries __P((DBC *, DBT *, DBT *, DBT *, int, DB
     do {                                                                                           \
         var = 0;                                                                                   \
         if (!F_ISSET(dbc, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED)) {                            \
-            if (LF_ISSET(DB_READ_COMMITTED))                                                       \
+            if (flags_isset(flags, DB_READ_COMMITTED))                                                       \
                 var = DBC_READ_COMMITTED | DBC_WAS_READ_COMMITTED;                                 \
-            if (LF_ISSET(DB_READ_UNCOMMITTED))                                                     \
+            if (flags_isset(flags, DB_READ_UNCOMMITTED))                                                     \
                 var = DBC_READ_UNCOMMITTED;                                                        \
         }                                                                                          \
-        LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED);                                           \
+        flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED);                                           \
     } while (0)
 
 /*
@@ -568,7 +568,7 @@ int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
         return ret;
 
     /* Position the cursor if requested, acquiring the necessary locks. */
-    if (LF_ISSET(DB_POSITION)) {
+    if (flags_isset(flags, DB_POSITION)) {
         int_n = dbc_n->internal;
         int_orig = dbc_orig->internal;
 
@@ -740,13 +740,13 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
 
     /* Clear OR'd in additional bits so we can check for flag equality. */
-    tmp_rmw = LF_ISSET(DB_RMW);
-    LF_CLR(DB_RMW);
+    tmp_rmw = flags_isset(flags, DB_RMW);
+    flags_clear(&flags, DB_RMW);
 
     SET_READ_LOCKING_FLAGS(dbc, tmp_read_locking);
 
-    multi = LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY);
-    LF_CLR(DB_MULTIPLE | DB_MULTIPLE_KEY);
+    multi = flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
+    flags_clear(&flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
 
     /*
      * Return a cursor's record number.  It has nothing to do with the
@@ -2276,8 +2276,8 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     }
 
     /* Clear OR'd in additional bits so we can check for flag equality. */
-    tmp_rmw = LF_ISSET(DB_RMW);
-    LF_CLR(DB_RMW);
+    tmp_rmw = flags_isset(flags, DB_RMW);
+    flags_clear(&flags, DB_RMW);
 
     SET_READ_LOCKING_FLAGS(dbc, tmp_read_locking);
     /*
@@ -2534,7 +2534,7 @@ static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
     pdbc = NULL;
     ret = t_ret = 0;
 
-    rmw = LF_ISSET(DB_RMW);
+    rmw = flags_isset(flags, DB_RMW);
 
     memset(&discardme, 0, sizeof(DBT));
     F_SET(&discardme, DB_DBT_USERMEM | DB_DBT_PARTIAL);
@@ -2845,7 +2845,7 @@ static int __dbc_del_foreign(DBC *dbc)
         pdbp = sdbp->s_primary;
         flags = f_info->flags;
 
-        rmw = (STD_LOCKING(dbc) && !LF_ISSET(DB_FOREIGN_ABORT)) ? DB_RMW : 0;
+        rmw = (STD_LOCKING(dbc) && !flags_isset(flags, DB_FOREIGN_ABORT)) ? DB_RMW : 0;
 
         /*
          * Handle CDB locking.  Some of this is copied from
@@ -2866,10 +2866,10 @@ static int __dbc_del_foreign(DBC *dbc)
          * primary via __db_cursor_int to avoid deadlocking.
          */
         sdbc = pdbc = NULL;
-        if (!LF_ISSET(DB_FOREIGN_ABORT) && CDB_LOCKING(env) &&
+        if (!flags_isset(flags, DB_FOREIGN_ABORT) && CDB_LOCKING(env) &&
             !F_ISSET(env->dbenv, DB_ENV_CDB_ALLDB)) {
             ret = __db_cursor(sdbp, dbc->thread_info, dbc->txn, &sdbc, DB_WRITECURSOR);
-            if (LF_ISSET(DB_FOREIGN_NULLIFY) && ret == 0) {
+            if (flags_isset(flags, DB_FOREIGN_NULLIFY) && ret == 0) {
                 ret = __db_cursor_int(pdbp, dbc->thread_info, dbc->txn, pdbp->type, PGNO_INVALID, 0,
                                       dbc->locker, &pdbc);
                 F_SET(pdbc, DBC_WRITER);
@@ -2877,7 +2877,7 @@ static int __dbc_del_foreign(DBC *dbc)
         } else {
             ret = __db_cursor_int(sdbp, dbc->thread_info, dbc->txn, sdbp->type, PGNO_INVALID, 0,
                                   dbc->locker, &sdbc);
-            if (LF_ISSET(DB_FOREIGN_NULLIFY) && ret == 0)
+            if (flags_isset(flags, DB_FOREIGN_NULLIFY) && ret == 0)
                 ret = __db_cursor_int(pdbp, dbc->thread_info, dbc->txn, pdbp->type, PGNO_INVALID, 0,
                                       dbc->locker, &pdbc);
         }
@@ -2889,7 +2889,7 @@ static int __dbc_del_foreign(DBC *dbc)
         if (CDB_LOCKING(env) && F_ISSET(env->dbenv, DB_ENV_CDB_ALLDB)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
             F_SET(sdbc, DBC_WRITER);
-            if (LF_ISSET(DB_FOREIGN_NULLIFY) && pdbc != NULL) {
+            if (flags_isset(flags, DB_FOREIGN_NULLIFY) && pdbc != NULL) {
                 DB_ASSERT(env, pdbc->mylock.off == LOCK_INVALID);
                 F_SET(pdbc, DBC_WRITER);
             }
@@ -2914,7 +2914,7 @@ static int __dbc_del_foreign(DBC *dbc)
         if (ret == DB_NOTFOUND) {
             /* No entry means no constraint */
             ret = __dbc_close(sdbc);
-            if (LF_ISSET(DB_FOREIGN_NULLIFY) && (t_ret = __dbc_close(pdbc)) != 0)
+            if (flags_isset(flags, DB_FOREIGN_NULLIFY) && (t_ret = __dbc_close(pdbc)) != 0)
                 ret = t_ret;
             if (ret != 0)
                 return ret;
@@ -2922,10 +2922,10 @@ static int __dbc_del_foreign(DBC *dbc)
         } else if (ret != 0) {
             /* Just return the error code from the pget */
             (void)__dbc_close(sdbc);
-            if (LF_ISSET(DB_FOREIGN_NULLIFY))
+            if (flags_isset(flags, DB_FOREIGN_NULLIFY))
                 (void)__dbc_close(pdbc);
             return ret;
-        } else if (LF_ISSET(DB_FOREIGN_ABORT)) {
+        } else if (flags_isset(flags, DB_FOREIGN_ABORT)) {
             /* If the record exists and ABORT is set, we're done */
             if ((ret = __dbc_close(sdbc)) != 0)
                 return ret;
@@ -2937,7 +2937,7 @@ static int __dbc_del_foreign(DBC *dbc)
          * is either DB_FOREIGN_CASCADE or DB_FOREIGN_NULLIFY.
          */
         while (ret == 0) {
-            if (LF_ISSET(DB_FOREIGN_CASCADE)) {
+            if (flags_isset(flags, DB_FOREIGN_CASCADE)) {
                 /*
                  * Don't use the DB_UPDATE_SECONDARY flag,
                  * since we want the delete to cascade into the
@@ -2950,7 +2950,7 @@ static int __dbc_del_foreign(DBC *dbc)
                                "Attempt to execute cascading delete in a foreign index failed"));
                     break;
                 }
-            } else if (LF_ISSET(DB_FOREIGN_NULLIFY)) {
+            } else if (flags_isset(flags, DB_FOREIGN_NULLIFY)) {
                 changed = 0;
                 if ((ret = f_info->callback(sdbp, &pkey, &data, &fkey, &changed)) != 0) {
                     __db_err(env, ret, DB_STR("0699", "Foreign database application callback"));
@@ -2978,7 +2978,7 @@ static int __dbc_del_foreign(DBC *dbc)
             ret = 0;
         if ((t_ret = __dbc_close(sdbc)) != 0 && ret == 0)
             ret = t_ret;
-        if (LF_ISSET(DB_FOREIGN_NULLIFY) && (t_ret = __dbc_close(pdbc)) != 0 && ret == 0)
+        if (flags_isset(flags, DB_FOREIGN_NULLIFY) && (t_ret = __dbc_close(pdbc)) != 0 && ret == 0)
             ret = t_ret;
         if (ret != 0)
             return ret;

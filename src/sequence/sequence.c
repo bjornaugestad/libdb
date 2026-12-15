@@ -180,7 +180,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
         goto err;
     }
 
-    if (LF_ISSET(DB_THREAD)) {
+    if (flags_isset(flags, DB_THREAD)) {
         if ((ret = __mutex_alloc(env, MTX_SEQUENCE, DB_MUTEX_PROCESS_ONLY, &seq->mtx_seq)) != 0)
             goto err;
     }
@@ -215,7 +215,7 @@ retry:
             seq->seq_data.data = NULL;
             goto retry;
         }
-        if ((ret != DB_NOTFOUND && ret != DB_KEYEMPTY) || !LF_ISSET(DB_CREATE))
+        if ((ret != DB_NOTFOUND && ret != DB_KEYEMPTY) || !flags_isset(flags, DB_CREATE))
             goto err;
         if (IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE)) {
             ret = __db_rdonly(env, "DB_SEQUENCE->open");
@@ -253,7 +253,7 @@ retry:
                 goto err;
             }
         }
-    } else if (LF_ISSET(DB_CREATE) && LF_ISSET(DB_EXCL)) {
+    } else if (flags_isset(flags, DB_CREATE) && flags_isset(flags, DB_EXCL)) {
         ret = EEXIST;
         goto err;
     } else if (seq->seq_data.size < sizeof(seq->seq_record)) {
@@ -413,7 +413,7 @@ static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
     if ((ret = __db_fcchk(env, "DB_SEQUENCE->set_flags", flags, DB_SEQ_DEC, DB_SEQ_INC)) != 0)
         return ret;
 
-    if (LF_ISSET(DB_SEQ_DEC | DB_SEQ_INC))
+    if (flags_isset(flags, DB_SEQ_DEC | DB_SEQ_INC))
         F_CLR(rp, DB_SEQ_DEC | DB_SEQ_INC);
     F_SET(rp, flags);
 
@@ -636,7 +636,7 @@ err:
             __os_ufree(env, data->data);
         MUTEX_LOCK(env, seq->mtx_seq);
     }
-    return (txn_local ? __db_txn_auto_resolve(env, txn, LF_ISSET(DB_TXN_NOSYNC), ret) : ret);
+    return (txn_local ? __db_txn_auto_resolve(env, txn, flags_isset(flags, DB_TXN_NOSYNC), ret) : ret);
 }
 
 static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *retp, uint32_t flags)
@@ -655,7 +655,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
     STRIP_AUTO_COMMIT(flags);
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get");
 
-    if (delta < 0 || (delta == 0 && !LF_ISSET(DB_CURRENT))) {
+    if (delta < 0 || (delta == 0 && !flags_isset(flags, DB_CURRENT))) {
         __db_errx(env, "Sequence delta must be greater than 0");
         return EINVAL;
     }
@@ -685,7 +685,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
         goto err;
     }
 
-    if (LF_ISSET(DB_CURRENT)) {
+    if (flags_isset(flags, DB_CURRENT)) {
         *retp = seq->seq_prev_value;
     } else if (F_ISSET(rp, DB_SEQ_INC)) {
         if (seq->seq_last_value + 1 - rp->seq_value < delta &&

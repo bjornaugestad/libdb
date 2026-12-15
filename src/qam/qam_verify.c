@@ -178,7 +178,7 @@ err:
         __os_free(env, buf);
     if (ret != 0 && extents != NULL)
         __os_free(env, extents);
-    if (LF_ISSET(DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
+    if (flags_isset(flags, DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)
         ret = t_ret;
     return ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret;
 }
@@ -354,7 +354,7 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 
     for (i = 1; i <= vdp->last_pgno; i++) {
         /* Send feedback to the application about our progress. */
-        if (!LF_ISSET(DB_SALVAGE))
+        if (!flags_isset(flags, DB_SALVAGE))
             __db_vrfy_struct_feedback(dbp, vdp);
 
         if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0 ||
@@ -464,7 +464,7 @@ begin:
          * If DB_SALVAGE is set, we inspect our database of completed
          * pages, and skip any we've already printed in the subdb pass.
          */
-        if (LF_ISSET(DB_SALVAGE) && (__db_salvage_isdone(vdp, i) != 0))
+        if (flags_isset(flags, DB_SALVAGE) && (__db_salvage_isdone(vdp, i) != 0))
             continue;
         if ((t_ret = __qam_fget(dbc, &i, 0, &h)) != 0) {
             if (t_ret == ENOENT || t_ret == DB_PAGE_NOTFOUND) {
@@ -476,7 +476,7 @@ begin:
              * If an individual page get fails, keep going iff
              * we're salvaging.
              */
-            if (LF_ISSET(DB_SALVAGE)) {
+            if (flags_isset(flags, DB_SALVAGE)) {
                 if (ret == 0)
                     ret = t_ret;
                 continue;
@@ -486,7 +486,7 @@ begin:
             goto err;
         }
 
-        if (LF_ISSET(DB_SALVAGE)) {
+        if (flags_isset(flags, DB_SALVAGE)) {
             /*
              * We pretty much don't want to quit unless a
              * bomb hits.  May as well return that something
@@ -540,7 +540,7 @@ put:
 
         /* Again, keep going iff we're salvaging. */
         if ((t_ret = __qam_fput(dbc, i, h, dbp->priority)) != 0) {
-            if (LF_ISSET(DB_SALVAGE)) {
+            if (flags_isset(flags, DB_SALVAGE)) {
                 if (ret == 0)
                     ret = t_ret;
                 continue;
@@ -561,7 +561,7 @@ put:
      * Now check to see if there were any lingering
      * extents and dump their data.
      */
-    if (LF_ISSET(DB_SALVAGE) && nextents != 0) {
+    if (flags_isset(flags, DB_SALVAGE) && nextents != 0) {
         nextents--;
         i = 1 + vdp->extents[nextents] * vdp->page_ext;
         stop = i + vdp->page_ext;
@@ -613,7 +613,7 @@ int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
         if (!F_ISSET(qp, QAM_SET))
             continue;
 
-        if (!LF_ISSET(DB_AGGRESSIVE) && !F_ISSET(qp, QAM_VALID))
+        if (!flags_isset(flags, DB_AGGRESSIVE) && !F_ISSET(qp, QAM_VALID))
             continue;
 
         dbt.data = qp->data;

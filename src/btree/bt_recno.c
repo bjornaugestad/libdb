@@ -333,7 +333,7 @@ int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     dbp = dbc->dbp;
     cp = (BTREE_CURSOR *)dbc->internal;
 
-    LF_CLR(DB_MULTIPLE | DB_MULTIPLE_KEY);
+    flags_clear(&flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
 retry:
     switch (flags) {
     case DB_CURRENT:

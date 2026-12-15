@@ -228,7 +228,7 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
 
     /* Read the atomic counters without blocking message processing. */
     dolock = IS_REP_RECOVERING(rep) ? 0 : 1;
-    rep_statistics_snapshot(&rep->stat, stats, LF_ISSET(DB_STAT_CLEAR) != 0);
+    rep_statistics_snapshot(&rep->stat, stats, flags_isset(flags, DB_STAT_CLEAR) != 0);
 
     /* Copy out election stats. */
     if (FLD_ISSET(rep->elect_flags, REP_E_PHASE1))
@@ -326,17 +326,17 @@ int __rep_stat_print(ENV *env, uint32_t flags)
     int ret;
 
     orig_flags = flags;
-    LF_CLR(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
-    if (LF_ISSET(DB_STAT_SUMMARY))
+    flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
+    if (flags_isset(flags, DB_STAT_SUMMARY))
         return (__rep_stat_summary_print(env));
 
-    if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
+    if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __rep_print_stats(env, orig_flags);
         if (flags == 0 || ret != 0)
             return ret;
     }
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __rep_print_all(env, orig_flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __rep_print_all(env, orig_flags)) != 0)
         return ret;
 
     return 0;
@@ -354,7 +354,7 @@ static int __rep_print_stats(ENV *env, uint32_t flags)
     if ((ret = __rep_stat(env, &sp, flags)) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL))
+    if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default replication region information:");
     PRINT_STATUS(sp, is_client);
 

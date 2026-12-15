@@ -56,7 +56,7 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
         return ret;
 
     memcpy(copy, stats, sizeof(*stats));
-    if (LF_ISSET(DB_STAT_CLEAR)) {
+    if (flags_isset(flags, DB_STAT_CLEAR)) {
         tmp = stats->st_max_elect_threads;
         memset(stats, 0, sizeof(DB_REPMGR_STAT));
         stats->st_max_elect_threads = tmp;
@@ -91,15 +91,15 @@ int __repmgr_stat_print(ENV *env, uint32_t flags)
     int ret;
 
     orig_flags = flags;
-    LF_CLR(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
-    if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
+    flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
+    if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         if ((ret = __repmgr_print_stats(env, orig_flags)) == 0)
             ret = __repmgr_print_sites(env);
         if (flags == 0 || ret != 0)
             return ret;
     }
 
-    if (LF_ISSET(DB_STAT_ALL) && (ret = __repmgr_print_all(env, orig_flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __repmgr_print_all(env, orig_flags)) != 0)
         return ret;
 
     return 0;

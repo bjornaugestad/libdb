@@ -84,7 +84,7 @@ int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attrib
     newmeta->dbmeta.version = 8;
 
     /* Upgrade the flags. */
-    if (LF_ISSET(DB_DUPSORT))
+    if (flags_isset(flags, DB_DUPSORT))
         F_SET(&newmeta->dbmeta, BTM_DUPSORT);
 
     *dirtyp = 1;
@@ -106,7 +106,7 @@ int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *
         bk = GET_BKEYDATA(dbp, h, indx);
         if (B_TYPE(bk->type) == B_DUPLICATE) {
             pgno = GET_BOVERFLOW(dbp, h, indx)->pgno;
-            if ((ret = __db_31_offdup(dbp, real_name, fhp, LF_ISSET(DB_DUPSORT) ? 1 : 0, &pgno)) !=
+            if ((ret = __db_31_offdup(dbp, real_name, fhp, flags_isset(flags, DB_DUPSORT) ? 1 : 0, &pgno)) !=
                 0)
                 break;
             if (pgno != GET_BOVERFLOW(dbp, h, indx)->pgno) {

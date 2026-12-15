@@ -72,7 +72,7 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char
 #define CLOSE_HANDLE(D, F)                                                                         \
     {                                                                                              \
         if ((F) != NULL) {                                                                         \
-            if (LF_ISSET(DB_FCNTL_LOCKING))                                                        \
+            if (flags_isset(flags, DB_FCNTL_LOCKING))                                                        \
                 (D)->saved_open_fhp = (F);                                                         \
             else if ((t_ret = __os_closehandle((D)->env, (F))) != 0) {                             \
                 if (ret == 0)                                                                      \
@@ -207,10 +207,10 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     created_locker = tmp_created = truncating = was_inval = 0;
     real_name = real_tmpname = tmpname = NULL;
     dflags = F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
-    aflags = LF_ISSET(DB_INTERNAL_PERSISTENT_DB)
+    aflags = flags_isset(flags, DB_INTERNAL_PERSISTENT_DB)
                  ? DB_APP_META
-                 : (LF_ISSET(DB_INTERNAL_TEMPORARY_DB) ? DB_APP_NONE : DB_APP_DATA);
-    LF_CLR(DB_INTERNAL_PERSISTENT_DB | DB_INTERNAL_TEMPORARY_DB);
+                 : (flags_isset(flags, DB_INTERNAL_TEMPORARY_DB) ? DB_APP_NONE : DB_APP_DATA);
+    flags_clear(&flags, DB_INTERNAL_PERSISTENT_DB | DB_INTERNAL_TEMPORARY_DB);
 
     ret = 0;
     retries = 0;
@@ -253,15 +253,15 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
         if (mode == 0)
             mode = DB_MODE_660;
 
-        if (LF_ISSET(DB_RDONLY))
+        if (flags_isset(flags, DB_RDONLY))
             oflags |= DB_OSO_RDONLY;
-        if (LF_ISSET(DB_TRUNCATE))
+        if (flags_isset(flags, DB_TRUNCATE))
             oflags |= DB_OSO_TRUNC;
     }
 
     retries = 0;
-    create_ok = LF_ISSET(DB_CREATE);
-    LF_CLR(DB_CREATE);
+    create_ok = flags_isset(flags, DB_CREATE);
+    flags_clear(&flags, DB_CREATE);
 
 retry:
     /*
@@ -325,8 +325,8 @@ reopen:
             goto err;
 
         /* Case 2: DB_TRUNCATE: we must do the creation in place. */
-        if (LF_ISSET(DB_TRUNCATE)) {
-            if (LF_ISSET(DB_EXCL)) {
+        if (flags_isset(flags, DB_TRUNCATE)) {
+            if (flags_isset(flags, DB_EXCL)) {
                 /* Case 1a: DB_EXCL and DB_TRUNCATE. */
                 ret = EEXIST;
                 goto err;
@@ -344,11 +344,11 @@ reopen:
         } else {
             ret = __fop_read_meta(
                 env, real_name, mbuf, sizeof(mbuf), fhp,
-                LF_ISSET(DB_NOERROR) || (LF_ISSET(DB_FCNTL_LOCKING) && txn == NULL) ? 1 : 0, &len);
+                flags_isset(flags, DB_NOERROR) || (flags_isset(flags, DB_FCNTL_LOCKING) && txn == NULL) ? 1 : 0, &len);
 
             /* Case 3: 0-length, no txns. */
             if (ret != 0 && len == 0 && txn == NULL) {
-                if (LF_ISSET(DB_EXCL)) {
+                if (flags_isset(flags, DB_EXCL)) {
                     /*
                      * Case 1b: DB_EXCL and
                      * 0-length file exists.
@@ -425,7 +425,7 @@ reopen:
              * We assert it here to make sure we aren't destroying
              * any application level FCNTL semantics.
              */
-            DB_ASSERT(env, !LF_ISSET(DB_FCNTL_LOCKING));
+            DB_ASSERT(env, !flags_isset(flags, DB_FCNTL_LOCKING));
             if (!F_ISSET(dbp, DB_AM_INMEM))
                 CLOSE_HANDLE(dbp, fhp);
             if ((ret = __fop_lock_handle(env, dbp, locker, lockmode, &elock, 0)) != 0) {
@@ -481,7 +481,7 @@ reopen:
                     RESET_MPF(dbp, DB_MPOOL_DISCARD);
                 } else
                     CLOSE_HANDLE(dbp, fhp);
-                LF_SET(DB_CREATE);
+                flags_set(&flags, DB_CREATE);
                 goto create;
             } else {
                 ret = ENOENT;
@@ -502,7 +502,7 @@ reopen:
          * continue to hold the handle lock, since technically, we
          * should not have been allowed to open it.
          */
-        if (LF_ISSET(DB_EXCL)) {
+        if (flags_isset(flags, DB_EXCL)) {
             ret = __ENV_LPUT(env, dbp->handle_lock);
             LOCK_INIT(dbp->handle_lock);
             if (ret == 0)
@@ -515,12 +515,12 @@ reopen:
     /* File does not exist. */
     if (!create_ok || ret != ENOENT)
         goto err;
-    LF_SET(DB_CREATE);
+    flags_set(&flags, DB_CREATE);
     /*
      * If we were trying to open a non-existent master database
      * readonly clear that here.
      */
-    LF_CLR(DB_RDONLY);
+    flags_clear(&flags, DB_RDONLY);
     F_CLR(dbp, DB_AM_RDONLY);
     ret = 0;
 
@@ -768,7 +768,7 @@ retry:
      * We are going to close this instance of the master, so we can
      * steal its handle instead of reopening a handle on the database.
      */
-    if (LF_ISSET(DB_FCNTL_LOCKING)) {
+    if (flags_isset(flags, DB_FCNTL_LOCKING)) {
         dbp->saved_open_fhp = mdbp->saved_open_fhp;
         mdbp->saved_open_fhp = NULL;
     }
@@ -808,7 +808,7 @@ retry:
      */
 
     memcpy(dbp->fileid, mdbp->fileid, DB_FILE_ID_LEN);
-    lkmode = F_ISSET(dbp, DB_AM_CREATED) || LF_ISSET(DB_WRITEOPEN) || F2_ISSET(dbp, DB2_AM_EXCL)
+    lkmode = F_ISSET(dbp, DB_AM_CREATED) || flags_isset(flags, DB_WRITEOPEN) || F2_ISSET(dbp, DB2_AM_EXCL)
                  ? DB_LOCK_WRITE
                  : DB_LOCK_READ;
     if ((ret = __fop_lock_handle(env, dbp, txn == NULL ? dbp->locker : txn->locker, lkmode, NULL,
@@ -940,7 +940,7 @@ retry:
      * that we shouldn't close the handle.
      */
     fhp = dbp->saved_open_fhp;
-    DB_ASSERT(env, LF_ISSET(DB_FCNTL_LOCKING) || fhp == NULL);
+    DB_ASSERT(env, flags_isset(flags, DB_FCNTL_LOCKING) || fhp == NULL);
 
     /*
      * Lock environment to protect file open.  That will enable us to
@@ -978,7 +978,7 @@ retry:
          * Close the file, block on the lock, clean up the dbp, and
          * then start all over again.
          */
-        if (!F_ISSET(dbp, DB_AM_INMEM) && !LF_ISSET(DB_FCNTL_LOCKING)) {
+        if (!F_ISSET(dbp, DB_AM_INMEM) && !flags_isset(flags, DB_FCNTL_LOCKING)) {
             (void)__os_closehandle(env, fhp);
             fhp = NULL;
         }
@@ -1005,7 +1005,7 @@ retry:
 err:
         (void)__ENV_LPUT(env, elock);
     }
-    if (fhp != NULL && !LF_ISSET(DB_FCNTL_LOCKING))
+    if (fhp != NULL && !flags_isset(flags, DB_FCNTL_LOCKING))
         (void)__os_closehandle(env, fhp);
     /*
      * If this is a real file and we are going to proceed with the removal,

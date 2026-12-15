@@ -29,7 +29,7 @@ int __os_tmpdir(ENV *env, uint32_t flags)
     dbenv = env->dbenv;
 
     /* Use the environment if it's permitted and initialized. */
-    if (LF_ISSET(DB_USE_ENVIRON) || (LF_ISSET(DB_USE_ENVIRON_ROOT) && __os_isroot())) {
+    if (flags_isset(flags, DB_USE_ENVIRON) || (flags_isset(flags, DB_USE_ENVIRON_ROOT) && __os_isroot())) {
         /* POSIX: TMPDIR */
         tdir = tdir_buf;
         if ((ret = __os_getenv(env, "TMPDIR", &tdir, sizeof(tdir_buf))) != 0)

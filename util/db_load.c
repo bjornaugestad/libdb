@@ -297,7 +297,7 @@ int *existedp;
     int ascii_recno, checkprint, hexkeys, keyflag, keys, resize, ret, rval;
     char *subdb;
 
-    put_flags = LF_ISSET(LDF_NOOVERWRITE) ? DB_NOOVERWRITE : 0;
+    put_flags = flags_isset(flags, LDF_NOOVERWRITE) ? DB_NOOVERWRITE : 0;
     G(endodata) = 0;
 
     dbc = NULL;
@@ -321,7 +321,7 @@ retry_db:
     }
 
     /* Read the header -- if there's no header, we expect flat text. */
-    if (LF_ISSET(LDF_NOHEADER)) {
+    if (flags_isset(flags, LDF_NOHEADER)) {
         checkprint = 1;
         dbtype = argtype;
     } else {
@@ -403,7 +403,7 @@ retry_db:
         ascii_recno = 0;
 
     /* If configured with a password, encrypt databases we create. */
-    if (LF_ISSET(LDF_PASSWORD) && (ret = dbp->set_flags(dbp, DB_ENCRYPT)) != 0) {
+    if (flags_isset(flags, LDF_PASSWORD) && (ret = dbp->set_flags(dbp, DB_ENCRYPT)) != 0) {
         dbp->err(dbp, ret, "DB->set_flags: DB_ENCRYPT");
         goto err;
     }
@@ -662,8 +662,8 @@ int *is_private;
      * an mpool region exists).  Create one, but make it private so that
      * no files are actually created.
      */
-    LF_CLR(DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN);
-    LF_SET(DB_CREATE | DB_PRIVATE);
+    flags_clear(&flags, DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_TXN);
+    flags_set(&flags, DB_CREATE | DB_PRIVATE);
     *is_private = 1;
     if ((ret = dbenv->set_cachesize(dbenv, 0, cache, 1)) != 0) {
         dbenv->err(dbenv, ret, "set_cachesize");

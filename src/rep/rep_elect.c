@@ -1053,7 +1053,7 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
      * non-electable vote never becomes the winner, so whenever there is a
      * running winner (sites>1) it is electable.
      */
-    electable = (priority != 0 || LF_ISSET(REPCTL_ELECTABLE));
+    electable = (priority != 0 || flags_isset(flags, REPCTL_ELECTABLE));
 
     if (rep->sites == 1) {
         /*
@@ -1253,7 +1253,7 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
          * applicable for the phase 0 wait, which uses a completely
          * unrelated timeout value.)
          */
-        if (!LF_ISSET(REP_E_PHASE0) && full_elect && F_ISSET(rep, REP_F_GROUP_ESTD)) {
+        if (!flags_isset(flags, REP_E_PHASE0) && full_elect && F_ISSET(rep, REP_F_GROUP_ESTD)) {
             *timeoutp = rep->elect_timeout;
             timeout = *timeoutp;
             if (sleeptotal >= timeout)

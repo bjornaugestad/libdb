@@ -2062,8 +2062,8 @@ static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     memset(&pdata, 0, sizeof(DBT));
     memset(&empty, 0, sizeof(DBT));
 
-    multi = LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY);
-    LF_CLR(DB_MULTIPLE | DB_MULTIPLE_KEY);
+    multi = flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
+    flags_clear(&flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
     if (flags == 0)
         flags = DB_KEYLAST;
 
@@ -2477,7 +2477,7 @@ int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
     orig = (BTREE_CURSOR *)orig_dbc->internal;
     new = (BTREE_CURSOR *)new_dbc->internal;
 
-    if (orig->currentKey != NULL && !LF_ISSET(DB_SHALLOW_DUP)) {
+    if (orig->currentKey != NULL && !flags_isset(flags, DB_SHALLOW_DUP)) {
         new->currentKey = &new->key1;
         new->currentData = &new->data1;
 

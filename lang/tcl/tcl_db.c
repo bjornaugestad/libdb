@@ -3674,7 +3674,7 @@ tcl_DbGetFlags(interp, objc, objv, dbp)
         buf[0] = '\0';
 
         for (i = 0; db_flags[i].flag != 0; i++)
-            if (LF_ISSET(db_flags[i].flag)) {
+            if (flags_isset(flags, db_flags[i].flag)) {
                 if (strlen(buf) > 0)
                     (void)strncat(buf, " ",
                         sizeof(buf) - strlen(buf) - 1);
@@ -3728,7 +3728,7 @@ tcl_DbGetOpenFlags(interp, objc, objv, dbp)
         buf[0] = '\0';
 
         for (i = 0; open_flags[i].flag != 0; i++)
-            if (LF_ISSET(open_flags[i].flag)) {
+            if (flags_isset(flags, open_flags[i].flag)) {
                 if (strlen(buf) > 0)
                     (void)strncat(buf, " ",
                         sizeof(buf) - strlen(buf) - 1);
@@ -4122,11 +4122,11 @@ tcl_DbCompact(interp, objc, objv, dbp)
             fillfactor = arg;
             break;
         case DBREORG_FREESPACE:
-            LF_SET(DB_FREE_SPACE);
+            flags_set(&flags, DB_FREE_SPACE);
             break;
 
         case DBREORG_FREEONLY:
-            LF_SET(DB_FREELIST_ONLY);
+            flags_set(&flags, DB_FREELIST_ONLY);
             break;
 
         case DBREORG_PAGES:

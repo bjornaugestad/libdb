@@ -50,34 +50,34 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      * same time with DB_OSO_CREATE/O_CREAT and DB_OSO_EXCL/O_EXCL flags
      * set return an EEXIST failure in at least one.
      */
-    if (LF_ISSET(DB_OSO_CREATE))
+    if (flags_isset(flags, DB_OSO_CREATE))
         oflags |= O_CREAT;
 
-    if (LF_ISSET(DB_OSO_EXCL))
+    if (flags_isset(flags, DB_OSO_EXCL))
         oflags |= O_EXCL;
 
 #ifdef HAVE_O_DIRECT
-    if (LF_ISSET(DB_OSO_DIRECT))
+    if (flags_isset(flags, DB_OSO_DIRECT))
         oflags |= O_DIRECT;
 #endif
 #ifdef O_DSYNC
-    if (LF_ISSET(DB_OSO_DSYNC))
+    if (flags_isset(flags, DB_OSO_DSYNC))
         oflags |= O_DSYNC;
 #endif
 
-    if (LF_ISSET(DB_OSO_RDONLY))
+    if (flags_isset(flags, DB_OSO_RDONLY))
         oflags |= O_RDONLY;
     else
         oflags |= O_RDWR;
 
-    if (LF_ISSET(DB_OSO_TRUNC))
+    if (flags_isset(flags, DB_OSO_TRUNC))
         oflags |= O_TRUNC;
 
     /*
      * Undocumented feature: allow applications to create intermediate
      * directories whenever a file is opened.
      */
-    if (dbenv != NULL && env->dir_mode != 0 && LF_ISSET(DB_OSO_CREATE) &&
+    if (dbenv != NULL && env->dir_mode != 0 && flags_isset(flags, DB_OSO_CREATE) &&
         (ret = __db_mkpath(env, name)) != 0)
         return ret;
 
@@ -86,7 +86,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
     if (ret != 0)
         return ret;
 
-    if (LF_ISSET(DB_OSO_REGION))
+    if (flags_isset(flags, DB_OSO_REGION))
         F_SET(fhp, DB_FH_REGION);
     /*
      * If the code using Berkeley DB is a library, that code may not be able
@@ -96,7 +96,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      * process may be multi-threaded and the umask value is per-process, not
      * per-thread.
      */
-    if (LF_ISSET(DB_OSO_CREATE) && LF_ISSET(DB_OSO_ABSMODE))
+    if (flags_isset(flags, DB_OSO_CREATE) && flags_isset(flags, DB_OSO_ABSMODE))
         (void)fchmod(fhp->fd, mode);
 
 #ifdef O_DSYNC
@@ -104,7 +104,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      * If we can configure the file descriptor to flush on write, the
      * file descriptor does not need to be explicitly sync'd.
      */
-    if (LF_ISSET(DB_OSO_DSYNC))
+    if (flags_isset(flags, DB_OSO_DSYNC))
         F_SET(fhp, DB_FH_NOSYNC);
 #endif
 
@@ -114,7 +114,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      * compile flags to #define DIRECTIO_ON.  Require both in order to call
      * directio.
      */
-    if (LF_ISSET(DB_OSO_DIRECT))
+    if (flags_isset(flags, DB_OSO_DIRECT))
         (void)directio(fhp->fd, DIRECTIO_ON);
 #endif
 
@@ -128,7 +128,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      * reasonable way to avoid the race (playing signal games isn't worth
      * the portability nightmare), so we just live with it.
      */
-    if (LF_ISSET(DB_OSO_TEMP)) {
+    if (flags_isset(flags, DB_OSO_TEMP)) {
 #if defined(HAVE_UNLINK_WITH_OPEN_FAILURE) || defined(CONFIG_TEST)
         F_SET(fhp, DB_FH_UNLINK);
 #else

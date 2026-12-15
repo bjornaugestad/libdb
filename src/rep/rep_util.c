@@ -174,7 +174,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     /*
      * Send the buffer if it is a perm record or a force.
      */
-    if (LF_ISSET(REPCTL_PERM)) {
+    if (flags_isset(flags, REPCTL_PERM)) {
         VPRINT(env, (env, DB_VERB_REP_MSGS, "bulk_msg: Send buffer after copy due to PERM"));
         ret = __rep_send_bulk(env, bulk, flags);
     }
@@ -1421,7 +1421,7 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
      * If we only want to do throttle processing and we don't have it
      * turned on, return immediately.
      */
-    if (!check_limit && LF_ISSET(REP_THROTTLE_ONLY))
+    if (!check_limit && flags_isset(flags, REP_THROTTLE_ONLY))
         return 0;
 
     db_rep = env->rep_handle;
@@ -1466,7 +1466,7 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
      * needed, the data_dbt.  This function just sends what it is given.
      */
 snd:
-    if ((repth->type == typemore || !LF_ISSET(REP_THROTTLE_ONLY)) &&
+    if ((repth->type == typemore || !flags_isset(flags, REP_THROTTLE_ONLY)) &&
         (__rep_send_message(env, eid, repth->type, &repth->lsn, repth->data_dbt,
                             (REPCTL_RESEND | ctlflags), 0) != 0))
         return DB_REP_UNAVAIL;
@@ -2118,7 +2118,7 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
      * length cannot overflow the buffer.
      */
     ftype[0] = '\0';
-    if (LF_ISSET(DB_REP_ANYWHERE))
+    if (flags_isset(flags, DB_REP_ANYWHERE))
         (void)strcat(ftype, " any"); /* 4 */
     if (FLD_ISSET(ctlflags, REPCTL_FLUSH))
         (void)strcat(ftype, " flush"); /* 10 */
@@ -2131,11 +2131,11 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
         (void)strcat(ftype, " nogroup"); /* 18 */
     if (FLD_ISSET(ctlflags, REPCTL_LEASE))
         (void)strcat(ftype, " lease"); /* 24 */
-    if (LF_ISSET(DB_REP_NOBUFFER))
+    if (flags_isset(flags, DB_REP_NOBUFFER))
         (void)strcat(ftype, " nobuf"); /* 30 */
     if (FLD_ISSET(ctlflags, REPCTL_PERM))
         (void)strcat(ftype, " perm"); /* 35 */
-    if (LF_ISSET(DB_REP_REREQUEST))
+    if (flags_isset(flags, DB_REP_REREQUEST))
         (void)strcat(ftype, " rereq"); /* 41 */
     if (FLD_ISSET(ctlflags, REPCTL_RESEND))
         (void)strcat(ftype, " resend"); /* 48 */

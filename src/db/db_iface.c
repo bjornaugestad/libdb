@@ -323,7 +323,7 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
     env = dbp->env;
 
     if (MULTIVERSION(dbp) && txn == NULL &&
-        (LF_ISSET(DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
+        (flags_isset(flags, DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
          F_ISSET(env->dbenv, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE))) {
         /*
          * Auto-create a snapshot txn for the cursor at the isolation
@@ -331,7 +331,7 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
          * defaulted by the env, otherwise plain snapshot isolation.
          */
         uint32_t txnflags =
-            (LF_ISSET(DB_TXN_SERIALIZABLE) || F_ISSET(env->dbenv, DB_ENV_TXN_SERIALIZABLE))
+            (flags_isset(flags, DB_TXN_SERIALIZABLE) || F_ISSET(env->dbenv, DB_ENV_TXN_SERIALIZABLE))
                 ? DB_TXN_SERIALIZABLE
                 : DB_TXN_SNAPSHOT;
         if ((ret = __txn_begin(env, ip, NULL, &txn, txnflags)) != 0)
@@ -341,7 +341,7 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
 
 
     if ((ret = __db_cursor_int(dbp, ip, txn, dbp->type, PGNO_INVALID,
-                               LF_ISSET(DB_CURSOR_BULK | DB_CURSOR_TRANSIENT | DB_RECOVER), NULL,
+                               flags_isset(flags, DB_CURSOR_BULK | DB_CURSOR_TRANSIENT | DB_RECOVER), NULL,
                                &dbc)) != 0)
         return ret;
 
@@ -350,21 +350,21 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
      * right here.
      */
     if (CDB_LOCKING(env)) {
-        mode = (LF_ISSET(DB_WRITELOCK))
+        mode = (flags_isset(flags, DB_WRITELOCK))
                    ? DB_LOCK_WRITE
-                   : ((LF_ISSET(DB_WRITECURSOR) || txn != NULL) ? DB_LOCK_IWRITE : DB_LOCK_READ);
+                   : ((flags_isset(flags, DB_WRITECURSOR) || txn != NULL) ? DB_LOCK_IWRITE : DB_LOCK_READ);
         if ((ret = __lock_get(env, dbc->locker, 0, &dbc->lock_dbt, mode, &dbc->mylock)) != 0)
             goto err;
-        if (LF_ISSET(DB_WRITECURSOR))
+        if (flags_isset(flags, DB_WRITECURSOR))
             F_SET(dbc, DBC_WRITECURSOR);
-        if (LF_ISSET(DB_WRITELOCK))
+        if (flags_isset(flags, DB_WRITELOCK))
             F_SET(dbc, DBC_WRITER);
     }
 
-    if (LF_ISSET(DB_READ_UNCOMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_UNCOMMITTED)))
+    if (flags_isset(flags, DB_READ_UNCOMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_UNCOMMITTED)))
         F_SET(dbc, DBC_READ_UNCOMMITTED);
 
-    if (LF_ISSET(DB_READ_COMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_COMMITTED)))
+    if (flags_isset(flags, DB_READ_COMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_COMMITTED)))
         F_SET(dbc, DBC_READ_COMMITTED);
 
     *dbcp = dbc;
@@ -387,25 +387,25 @@ static int __db_cursor_arg(DB *dbp, uint32_t flags)
     /*
      * DB_READ_COMMITTED and DB_READ_UNCOMMITTED require locking.
      */
-    if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED)) {
+    if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED)) {
         if (!LOCKING_ON(env))
             return (__db_fnl(env, "DB->cursor"));
     }
 
-    LF_CLR(DB_CURSOR_BULK | DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_TXN_SNAPSHOT |
+    flags_clear(&flags, DB_CURSOR_BULK | DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_TXN_SNAPSHOT |
            DB_TXN_SERIALIZABLE);
 
     /* Check for invalid function flags. */
-    if (LF_ISSET(DB_WRITECURSOR)) {
+    if (flags_isset(flags, DB_WRITECURSOR)) {
         if (DB_IS_READONLY(dbp))
             return (__db_rdonly(env, "DB->cursor"));
         if (!CDB_LOCKING(env))
             return (__db_ferr(env, "DB->cursor", 0));
-        LF_CLR(DB_WRITECURSOR);
-    } else if (LF_ISSET(DB_WRITELOCK)) {
+        flags_clear(&flags, DB_WRITECURSOR);
+    } else if (flags_isset(flags, DB_WRITELOCK)) {
         if (DB_IS_READONLY(dbp))
             return (__db_rdonly(env, "DB->cursor"));
-        LF_CLR(DB_WRITELOCK);
+        flags_clear(&flags, DB_WRITELOCK);
     }
 
     if (flags != 0)
@@ -607,8 +607,8 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
     STRIP_AUTO_COMMIT(flags);
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get");
 
-    ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
-    LF_CLR(DB_IGNORE_LEASE);
+    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
+    flags_clear(&flags, DB_IGNORE_LEASE);
 
     if ((ret = __db_get_arg(dbp, key, data, flags)) != 0) {
         __dbt_userfree(env, key, NULL, data);
@@ -625,7 +625,7 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
         goto err;
     }
 
-    if (LF_ISSET(DB_READ_UNCOMMITTED))
+    if (flags_isset(flags, DB_READ_UNCOMMITTED))
         mode = DB_READ_UNCOMMITTED;
     else if ((flags & DB_OPFLAGS_MASK) == DB_CONSUME ||
              (flags & DB_OPFLAGS_MASK) == DB_CONSUME_WAIT) {
@@ -639,7 +639,7 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 
     /* Check for consistent transaction usage. */
     if ((ret = __db_check_txn(dbp, txn, DB_LOCK_INVALIDID,
-                              mode == DB_WRITELOCK || LF_ISSET(DB_RMW) ? 0 : 1)) != 0)
+                              mode == DB_WRITELOCK || flags_isset(flags, DB_RMW) ? 0 : 1)) != 0)
         goto err;
 
     ret = __db_get(dbp, ip, txn, key, data, flags);
@@ -679,12 +679,12 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
      * case.
      */
     mode = DB_CURSOR_TRANSIENT;
-    if (LF_ISSET(DB_READ_UNCOMMITTED)) {
+    if (flags_isset(flags, DB_READ_UNCOMMITTED)) {
         mode |= DB_READ_UNCOMMITTED;
-        LF_CLR(DB_READ_UNCOMMITTED);
-    } else if (LF_ISSET(DB_READ_COMMITTED)) {
+        flags_clear(&flags, DB_READ_UNCOMMITTED);
+    } else if (flags_isset(flags, DB_READ_COMMITTED)) {
         mode |= DB_READ_COMMITTED;
-        LF_CLR(DB_READ_COMMITTED);
+        flags_clear(&flags, DB_READ_COMMITTED);
     } else if ((flags & DB_OPFLAGS_MASK) == DB_CONSUME ||
                (flags & DB_OPFLAGS_MASK) == DB_CONSUME_WAIT)
         mode |= DB_WRITELOCK;
@@ -708,8 +708,8 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
      */
     SET_RET_MEM(dbc, dbp);
 
-    if (LF_ISSET(~(DB_RMW | DB_MULTIPLE)) == 0)
-        LF_SET(DB_SET);
+    if (flags_isset(flags, ~(DB_RMW | DB_MULTIPLE)) == 0)
+        flags_set(&flags, DB_SET);
 
 #ifdef HAVE_PARTITION
     if (F_ISSET(dbc, DBC_PARTITIONED))
@@ -743,22 +743,22 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
      * flag in a path where CDB may have been configured.
      */
     dirty = 0;
-    if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
+    if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
         if (!LOCKING_ON(env))
             return (__db_fnl(env, "DB->get"));
         if ((ret = __db_fcchk(env, "DB->get", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) != 0)
             return ret;
-        if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED))
+        if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED))
             dirty = 1;
-        LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
+        flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
     }
 
     multi = 0;
-    if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
-        if (LF_ISSET(DB_MULTIPLE_KEY))
+    if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY)) {
+        if (flags_isset(flags, DB_MULTIPLE_KEY))
             goto multi_err;
-        multi = LF_ISSET(DB_MULTIPLE) ? 1 : 0;
-        LF_CLR(DB_MULTIPLE);
+        multi = flags_isset(flags, DB_MULTIPLE) ? 1 : 0;
+        flags_clear(&flags, DB_MULTIPLE);
     }
 
     /* Check for invalid function flags. */
@@ -785,7 +785,7 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
             __db_errx(
                 env,
                 DB_STR_A("0583", "%s is not supported with DB_CONSUME or DB_CONSUME_WAIT", "%s"),
-                LF_ISSET(DB_READ_UNCOMMITTED) ? "DB_READ_UNCOMMITTED" : "DB_READ_COMMITTED");
+                flags_isset(flags, DB_READ_UNCOMMITTED) ? "DB_READ_UNCOMMITTED" : "DB_READ_COMMITTED");
             return EINVAL;
         }
         if (multi)
@@ -830,7 +830,7 @@ err:
 
     /* Check invalid partial key. */
     if (F_ISSET(key, DB_DBT_PARTIAL) &&
-        !(LF_ISSET(DB_CONSUME) && LF_ISSET(DB_CONSUME_WAIT) && LF_ISSET(DB_SET_RECNO))) {
+        !(flags_isset(flags, DB_CONSUME) && flags_isset(flags, DB_CONSUME_WAIT) && flags_isset(flags, DB_SET_RECNO))) {
         __db_errx(env, DB_STR("0708", "Invalid positioning flag combined with DB_DBT_PARTIAL"));
         return EINVAL;
     }
@@ -887,8 +887,8 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     if (nkeys == 0)
         return 0;
 
-    ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
-    LF_CLR(DB_IGNORE_LEASE);
+    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
+    flags_clear(&flags, DB_IGNORE_LEASE);
 
     /*
      * Only the read flags that are meaningful per-key and cheap to hold
@@ -898,9 +898,9 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
      * resets between keys) or return bulk buffers, and supporting them here
      * would not be equivalent to the per-key path.
      */
-    if (LF_ISSET(~(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW | DB_GET_BOTH)) != 0)
+    if (flags_isset(flags, ~(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW | DB_GET_BOTH)) != 0)
         return (__db_ferr(env, "db_get_multiple", 0));
-    if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW) && !LOCKING_ON(env))
+    if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW) && !LOCKING_ON(env))
         return (__db_fnl(env, "db_get_multiple"));
     if ((ret = __db_fcchk(env, "db_get_multiple", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) !=
         0)
@@ -925,7 +925,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
      * environment.
      */
     for (i = 0; i < nkeys; i++) {
-        if (LF_ISSET(DB_GET_BOTH) && (ret = __dbt_usercopy(env, &datas[i])) != 0)
+        if (flags_isset(flags, DB_GET_BOTH) && (ret = __dbt_usercopy(env, &datas[i])) != 0)
             goto ufree;
         if ((ret = __dbt_usercopy(env, &keys[i])) != 0)
             goto ufree;
@@ -942,7 +942,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     }
 
     /* Check for consistent transaction usage -- once for the batch. */
-    if ((ret = __db_check_txn(dbp, txn, DB_LOCK_INVALIDID, LF_ISSET(DB_RMW) ? 0 : 1)) != 0)
+    if ((ret = __db_check_txn(dbp, txn, DB_LOCK_INVALIDID, flags_isset(flags, DB_RMW) ? 0 : 1)) != 0)
         goto err;
 
     /*
@@ -955,9 +955,9 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
      * what closing and reopening the cursor did.
      */
     mode = DB_CURSOR_TRANSIENT;
-    if (LF_ISSET(DB_READ_UNCOMMITTED))
+    if (flags_isset(flags, DB_READ_UNCOMMITTED))
         mode |= DB_READ_UNCOMMITTED;
-    else if (LF_ISSET(DB_READ_COMMITTED))
+    else if (flags_isset(flags, DB_READ_COMMITTED))
         mode |= DB_READ_COMMITTED;
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
         goto err;
@@ -968,7 +968,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
         uint32_t kflags;
 
         kflags = (flags & (DB_RMW | DB_GET_BOTH));
-        if (!LF_ISSET(DB_GET_BOTH))
+        if (!flags_isset(flags, DB_GET_BOTH))
             kflags |= DB_SET;
 
         DEBUG_LREAD(dbc, txn, "db_get_multiple", &keys[i], NULL, flags);
@@ -1206,7 +1206,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * client, so there's a race condition.
      */
     if (IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE))
-        LF_CLR(DB_CREATE);
+        flags_clear(&flags, DB_CREATE);
 
     /*
      * Create local transaction as necessary, check for consistent
@@ -1220,7 +1220,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
         ret = __db_not_txn_env(env);
         goto err;
     }
-    LF_CLR(DB_AUTO_COMMIT);
+    flags_clear(&flags, DB_AUTO_COMMIT);
 
     /*
      * We check arguments after possibly creating a local transaction,
@@ -1241,7 +1241,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * rename and remove so we can be sure they're fully sync'ed, so
      * we provide an override flag for the purpose.
      */
-    if (dname == NULL && !IS_RECOVERING(env) && !LF_ISSET(DB_RDONLY) && !LF_ISSET(DB_RDWRMASTER) &&
+    if (dname == NULL && !IS_RECOVERING(env) && !flags_isset(flags, DB_RDONLY) && !flags_isset(flags, DB_RDWRMASTER) &&
         F_ISSET(dbp, DB_AM_SUBDB)) {
         __db_errx(env, DB_STR("0590",
                               "files containing multiple databases may only be opened read-only"));
@@ -1306,14 +1306,14 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      DB_TRUNCATE)
     if ((ret = __db_fchk(env, "DB->open", flags, OKFLAGS)) != 0)
         return ret;
-    if (LF_ISSET(DB_EXCL) && !LF_ISSET(DB_CREATE))
+    if (flags_isset(flags, DB_EXCL) && !flags_isset(flags, DB_CREATE))
         return (__db_ferr(env, "DB->open", 1));
-    if (LF_ISSET(DB_RDONLY) && LF_ISSET(DB_CREATE))
+    if (flags_isset(flags, DB_RDONLY) && flags_isset(flags, DB_CREATE))
         return (__db_ferr(env, "DB->open", 1));
 
     switch (type) {
     case DB_UNKNOWN:
-        if (LF_ISSET(DB_CREATE | DB_TRUNCATE)) {
+        if (flags_isset(flags, DB_CREATE | DB_TRUNCATE)) {
             __db_errx(env,
                       DB_STR("0592", "DB_UNKNOWN type specified with DB_CREATE or DB_TRUNCATE"));
             return EINVAL;
@@ -1368,13 +1368,13 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      * You can't specify threads during DB->open if subsystems in the
      * environment weren't configured with them.
      */
-    if (LF_ISSET(DB_THREAD) && !F_ISSET(env, ENV_DBLOCAL | ENV_THREAD)) {
+    if (flags_isset(flags, DB_THREAD) && !F_ISSET(env, ENV_DBLOCAL | ENV_THREAD)) {
         __db_errx(env, DB_STR("0596", "environment not created using DB_THREAD"));
         return EINVAL;
     }
 
     /* Exclusive database handles cannot be threaded.*/
-    if (LF_ISSET(DB_THREAD) && F2_ISSET(dbp, DB2_AM_EXCL)) {
+    if (flags_isset(flags, DB_THREAD) && F2_ISSET(dbp, DB2_AM_EXCL)) {
         __db_errx(env, DB_STR("0744", "Exclusive database handles cannot be threaded."));
         return EINVAL;
     }
@@ -1395,18 +1395,18 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     }
 
     /* DB_MULTIVERSION requires a database configured for transactions. */
-    if (LF_ISSET(DB_MULTIVERSION) && !IS_REAL_TXN(txn)) {
+    if (flags_isset(flags, DB_MULTIVERSION) && !IS_REAL_TXN(txn)) {
         __db_errx(env, DB_STR("0597", "DB_MULTIVERSION illegal without a transaction specified"));
         return EINVAL;
     }
 
-    if (LF_ISSET(DB_MULTIVERSION) && type == DB_QUEUE) {
+    if (flags_isset(flags, DB_MULTIVERSION) && type == DB_QUEUE) {
         __db_errx(env, DB_STR("0598", "DB_MULTIVERSION illegal with queue databases"));
         return EINVAL;
     }
 
     /* DB_TRUNCATE is neither transaction recoverable nor lockable. */
-    if (LF_ISSET(DB_TRUNCATE) && (LOCKING_ON(env) || txn != NULL)) {
+    if (flags_isset(flags, DB_TRUNCATE) && (LOCKING_ON(env) || txn != NULL)) {
         __db_errx(env, DB_STR_A("0599", "DB_TRUNCATE illegal with %s specified", "%s"),
                   LOCKING_ON(env) ? "locking" : "transactions");
         return EINVAL;
@@ -1422,7 +1422,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
          * is touched.  A named in-memory database (fname == NULL) has no
          * file, so it is left as it was.
          */
-        if (LF_ISSET(DB_TRUNCATE) && fname != NULL) {
+        if (flags_isset(flags, DB_TRUNCATE) && fname != NULL) {
             __db_errx(env, DB_STR("5384", "DB_TRUNCATE illegal with a subdatabase name: it would "
                                           "truncate the whole file"));
             return EINVAL;
@@ -1458,8 +1458,8 @@ int __db_pget_pp(DB *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, uint32_t
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->pget");
 
-    ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
-    LF_CLR(DB_IGNORE_LEASE);
+    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
+    flags_clear(&flags, DB_IGNORE_LEASE);
 
     if ((ret = __db_pget_arg(dbp, pkey, flags)) != 0 ||
         (ret = __db_get_arg(dbp, skey, data, flags)) != 0) {
@@ -1504,12 +1504,12 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
     int ret, t_ret;
 
     mode = DB_CURSOR_TRANSIENT;
-    if (LF_ISSET(DB_READ_UNCOMMITTED)) {
+    if (flags_isset(flags, DB_READ_UNCOMMITTED)) {
         mode |= DB_READ_UNCOMMITTED;
-        LF_CLR(DB_READ_UNCOMMITTED);
-    } else if (LF_ISSET(DB_READ_COMMITTED)) {
+        flags_clear(&flags, DB_READ_UNCOMMITTED);
+    } else if (flags_isset(flags, DB_READ_COMMITTED)) {
         mode |= DB_READ_COMMITTED;
-        LF_CLR(DB_READ_COMMITTED);
+        flags_clear(&flags, DB_READ_COMMITTED);
     }
 
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
@@ -1566,7 +1566,7 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
         return EINVAL;
     }
 
-    if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
+    if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY)) {
         __db_errx(
             env,
             DB_STR("0602", "DB_MULTIPLE and DB_MULTIPLE_KEY may not be used on secondary indices"));
@@ -1574,7 +1574,7 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
     }
 
     /* DB_CONSUME makes no sense on a secondary index. */
-    LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
+    flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
     switch (flags) {
     case DB_CONSUME:
     case DB_CONSUME_WAIT:
@@ -1686,11 +1686,11 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
         return EINVAL;
     }
 
-    if (LF_ISSET(DB_MULTIPLE_KEY | DB_MULTIPLE)) {
-        if (LF_ISSET(DB_MULTIPLE) && LF_ISSET(DB_MULTIPLE_KEY))
+    if (flags_isset(flags, DB_MULTIPLE_KEY | DB_MULTIPLE)) {
+        if (flags_isset(flags, DB_MULTIPLE) && flags_isset(flags, DB_MULTIPLE_KEY))
             goto err;
 
-        switch (LF_ISSET(DB_OPFLAGS_MASK)) {
+        switch (flags_isset(flags, DB_OPFLAGS_MASK)) {
         case 0:
         case DB_OVERWRITE_DUP:
             break;
@@ -1708,7 +1708,7 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
             return EINVAL;
         }
     }
-    if (LF_ISSET(DB_MULTIPLE)) {
+    if (flags_isset(flags, DB_MULTIPLE)) {
         if (!F_ISSET(data, DB_DBT_BULK)) {
             __db_errx(env, DB_STR("0607", "DB->put with DB_MULTIPLE requires a bulk data buffer"));
             return EINVAL;
@@ -1716,7 +1716,7 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
     }
 
     /* Check for invalid function flags. */
-    switch (LF_ISSET(DB_OPFLAGS_MASK)) {
+    switch (flags_isset(flags, DB_OPFLAGS_MASK)) {
     case 0:
     case DB_NOOVERWRITE:
     case DB_OVERWRITE_DUP:
@@ -1743,7 +1743,7 @@ err:
     if (((returnkey && key != NULL) || !returnkey) &&
         (ret = __dbt_ferr(dbp, "key", key, returnkey)) != 0)
         return ret;
-    if (!LF_ISSET(DB_MULTIPLE_KEY) && (ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
+    if (!flags_isset(flags, DB_MULTIPLE_KEY) && (ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
         return ret;
 
     /*
@@ -1769,7 +1769,7 @@ err:
     }
 
     if ((flags != DB_APPEND && (ret = __dbt_usercopy(env, key)) != 0) ||
-        (!LF_ISSET(DB_MULTIPLE_KEY) && (ret = __dbt_usercopy(env, data)) != 0))
+        (!flags_isset(flags, DB_MULTIPLE_KEY) && (ret = __dbt_usercopy(env, data)) != 0))
         return ret;
 
     return 0;
@@ -1946,11 +1946,11 @@ static int __db_associate_foreign_arg(DB *fdbp, DB *dbp,
         __db_errx(env, DB_STR("0613", "The associating database must be a secondary index."));
         return EINVAL;
     }
-    if (LF_ISSET(DB_FOREIGN_NULLIFY) && callback == NULL) {
+    if (flags_isset(flags, DB_FOREIGN_NULLIFY) && callback == NULL) {
         __db_errx(env, DB_STR("0614", "When specifying a delete action of nullify, a callback "
                                       "function needs to be configured"));
         return EINVAL;
-    } else if (!LF_ISSET(DB_FOREIGN_NULLIFY) && callback != NULL) {
+    } else if (!flags_isset(flags, DB_FOREIGN_NULLIFY) && callback != NULL) {
         __db_errx(env, DB_STR("0615", "When not specifying a delete action of nullify, a "
                                       "callback function cannot be configured"));
         return EINVAL;
@@ -2241,8 +2241,8 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     dbp = dbc->dbp;
     env = dbp->env;
 
-    ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
-    LF_CLR(DB_IGNORE_LEASE);
+    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
+    flags_clear(&flags, DB_IGNORE_LEASE);
     if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0) {
         __dbt_userfree(env, key, NULL, data);
         return ret;
@@ -2293,20 +2293,20 @@ int __dbc_get_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * flag in a path where CDB may have been configured.
      */
     dirty = 0;
-    if (LF_ISSET(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
+    if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
         if (!LOCKING_ON(env))
             return (__db_fnl(env, "DBcursor->get"));
-        if (LF_ISSET(DB_READ_UNCOMMITTED))
+        if (flags_isset(flags, DB_READ_UNCOMMITTED))
             dirty = 1;
-        LF_CLR(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
+        flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
     }
 
     multi = 0;
-    if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
+    if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY)) {
         multi = 1;
-        if (LF_ISSET(DB_MULTIPLE) && LF_ISSET(DB_MULTIPLE_KEY))
+        if (flags_isset(flags, DB_MULTIPLE) && flags_isset(flags, DB_MULTIPLE_KEY))
             goto multi_err;
-        LF_CLR(DB_MULTIPLE | DB_MULTIPLE_KEY);
+        flags_clear(&flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
     }
 
     /* Check for invalid function flags. */
@@ -2418,7 +2418,7 @@ err:
         return (__db_curinval(env));
 
     /* Check for consistent transaction usage. */
-    if (LF_ISSET(DB_RMW) && (ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0)) != 0)
+    if (flags_isset(flags, DB_RMW) && (ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0)) != 0)
         return ret;
 
     return 0;
@@ -2480,8 +2480,8 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     dbp = dbc->dbp;
     env = dbp->env;
 
-    ignore_lease = LF_ISSET(DB_IGNORE_LEASE) ? 1 : 0;
-    LF_CLR(DB_IGNORE_LEASE);
+    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
+    flags_clear(&flags, DB_IGNORE_LEASE);
     if ((ret = __dbc_pget_arg(dbc, pkey, flags)) != 0 ||
         (ret = __dbc_get_arg(dbc, skey, data, flags)) != 0) {
         __dbt_userfree(env, skey, pkey, data);
@@ -2521,14 +2521,14 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
         return EINVAL;
     }
 
-    if (LF_ISSET(DB_MULTIPLE | DB_MULTIPLE_KEY)) {
+    if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY)) {
         __db_errx(
             env,
             DB_STR("0625", "DB_MULTIPLE and DB_MULTIPLE_KEY may not be used on secondary indices"));
         return EINVAL;
     }
 
-    switch (LF_ISSET(DB_OPFLAGS_MASK)) {
+    switch (flags_isset(flags, DB_OPFLAGS_MASK)) {
     case DB_CONSUME:
     case DB_CONSUME_WAIT:
         /* These flags make no sense on a secondary index. */
@@ -2538,7 +2538,7 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
         /* BOTH is "get both the primary and the secondary". */
         if (pkey == NULL) {
             __db_errx(env, DB_STR_A("0626", "%s requires both a secondary and a primary key", "%s"),
-                      LF_ISSET(DB_GET_BOTH) ? "DB_GET_BOTH" : "DB_GET_BOTH_RANGE");
+                      flags_isset(flags, DB_GET_BOTH) ? "DB_GET_BOTH" : "DB_GET_BOTH_RANGE");
             return EINVAL;
         }
         if ((ret = __dbt_usercopy(env, pkey)) != 0)

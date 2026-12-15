@@ -44,7 +44,7 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
      */
     if (!POWER_OF_TWO(pagesize) ||
         (pagesize == 0 &&
-         (LF_ISSET(DB_CREATE) || !FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)))) {
+         (flags_isset(flags, DB_CREATE) || !FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)))) {
         __db_errx(env, DB_STR("3033", "DB_MPOOLFILE->open: page sizes must be a power-of-2"));
         return EINVAL;
     }
@@ -54,12 +54,12 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
     }
 
     /* Read-only checks, and local flag. */
-    if (LF_ISSET(DB_RDONLY) && path == NULL) {
+    if (flags_isset(flags, DB_RDONLY) && path == NULL) {
         __db_errx(env, DB_STR("3035", "DB_MPOOLFILE->open: temporary files can't be readonly"));
         return EINVAL;
     }
 
-    if (LF_ISSET(DB_MULTIVERSION) && !TXN_ON(env)) {
+    if (flags_isset(flags, DB_MULTIVERSION) && !TXN_ON(env)) {
         __db_errx(env, DB_STR("3036", "DB_MPOOLFILE->open: DB_MULTIVERSION requires transactions"));
         return EINVAL;
     }
@@ -187,8 +187,8 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
             if (ret == 0 && mfp != NULL) {
                 refinc = 1;
 
-                if (LF_ISSET(DB_MULTIVERSION)) {
-                    if (MFP_OPEN_CNT(mfp) > (uint32_t)(LF_ISSET(DB_RDONLY) ? 0 : 1) &&
+                if (flags_isset(flags, DB_MULTIVERSION)) {
+                    if (MFP_OPEN_CNT(mfp) > (uint32_t)(flags_isset(flags, DB_RDONLY) ? 0 : 1) &&
                         atomic_read(&mfp->multiversion) == 0) {
                         MUTEX_UNLOCK(env, hp->mtx_hash);
                         goto mvcc_err;
@@ -209,7 +209,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
          */
         MUTEX_LOCK(env, mfp->mutex);
         if (!mfp->deadfile) {
-            if (LF_ISSET(DB_MULTIVERSION)) {
+            if (flags_isset(flags, DB_MULTIVERSION)) {
                 MUTEX_UNLOCK(env, mfp->mutex);
                 if (MFP_OPEN_CNT(mfp) > 0 && atomic_read(&mfp->multiversion) == 0) {
 mvcc_err:
@@ -230,9 +230,9 @@ mvcc_err:
              * are using the handle just to flush a buffer.
              */
             ++mfp->mpf_cnt;
-            if (LF_ISSET(DB_FLUSH | DB_RDONLY))
+            if (flags_isset(flags, DB_FLUSH | DB_RDONLY))
                 ++mfp->neutral_cnt;
-            if (LF_ISSET(DB_FLUSH))
+            if (flags_isset(flags, DB_FLUSH))
                 F_SET(dbmfp, MP_FOR_FLUSH);
             refinc = 1;
         }
@@ -250,9 +250,9 @@ mvcc_err:
         }
     }
 
-    if (LF_ISSET(DB_RDONLY))
+    if (flags_isset(flags, DB_RDONLY))
         F_SET(dbmfp, MP_READONLY);
-    if (LF_ISSET(DB_FLUSH))
+    if (flags_isset(flags, DB_FLUSH))
         F_SET(dbmfp, MP_FLUSH);
     /*
      * Share the underlying file descriptor if that's possible.
@@ -280,11 +280,11 @@ mvcc_err:
     if (!FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
         /* Convert MP open flags to DB OS-layer open flags. */
         oflags = 0;
-        if (LF_ISSET(DB_CREATE))
+        if (flags_isset(flags, DB_CREATE))
             oflags |= DB_OSO_CREATE;
-        if (LF_ISSET(DB_DIRECT))
+        if (flags_isset(flags, DB_DIRECT))
             oflags |= DB_OSO_DIRECT;
-        if (LF_ISSET(DB_RDONLY))
+        if (flags_isset(flags, DB_RDONLY))
             oflags |= DB_OSO_RDONLY;
 
         /*
@@ -368,7 +368,7 @@ mvcc_err:
             goto err;
         }
         if (bytes % pagesize != 0) {
-            if (LF_ISSET(DB_ODDFILESIZE))
+            if (flags_isset(flags, DB_ODDFILESIZE))
                 bytes -= (uint32_t)(bytes % pagesize);
             else {
                 __db_errx(env,
@@ -444,7 +444,7 @@ check:
             goto err;
         }
     }
-    if (mfp != NULL && LF_ISSET(DB_MULTIVERSION)) {
+    if (mfp != NULL && flags_isset(flags, DB_MULTIVERSION)) {
         if (MFP_OPEN_CNT(mfp) > 1 && atomic_read(&mfp->multiversion) == 0) {
             MUTEX_UNLOCK(env, hp->mtx_hash);
             goto mvcc_err;
@@ -465,7 +465,7 @@ check:
          * If we didn't find the file and this is an in-memory file,
          * then the create flag should be set.
          */
-        if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) && !LF_ISSET(DB_CREATE)) {
+        if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) && !flags_isset(flags, DB_CREATE)) {
             ret = ENOENT;
             goto err;
         }
@@ -497,7 +497,7 @@ alloc:
 
         mfp = alloc_mfp;
 
-        if (LF_ISSET(DB_MULTIVERSION)) {
+        if (flags_isset(flags, DB_MULTIVERSION)) {
             atomic_inc(&mfp->multiversion);
             F_SET(dbmfp, MP_MULTIVERSION);
         }
@@ -513,12 +513,12 @@ have_mfp:
      * durable.  This needs to be cross process and cross sub-databases, so
      * mpool is the place to do it.
      */
-    if (!LF_ISSET(DB_DURABLE_UNKNOWN | DB_RDONLY)) {
+    if (!flags_isset(flags, DB_DURABLE_UNKNOWN | DB_RDONLY)) {
         if (F_ISSET(mfp, MP_DURABLE_UNKNOWN)) {
-            if (LF_ISSET(DB_TXN_NOT_DURABLE))
+            if (flags_isset(flags, DB_TXN_NOT_DURABLE))
                 F_SET(mfp, MP_NOT_DURABLE);
             F_CLR(mfp, MP_DURABLE_UNKNOWN);
-        } else if (!LF_ISSET(DB_TXN_NOT_DURABLE) != !F_ISSET(mfp, MP_NOT_DURABLE)) {
+        } else if (!flags_isset(flags, DB_TXN_NOT_DURABLE) != !F_ISSET(mfp, MP_NOT_DURABLE)) {
             __db_errx(env, DB_STR("3039",
                                   "Cannot open DURABLE and NOT DURABLE handles in the same file"));
             ret = EINVAL;
@@ -562,7 +562,7 @@ have_mfp:
             F_CLR(mfp, MP_CAN_MMAP);
         else if (dbmfp->ftype != 0)
             F_CLR(mfp, MP_CAN_MMAP);
-        else if (LF_ISSET(DB_NOMMAP) || F_ISSET(dbenv, DB_ENV_NOMMAP))
+        else if (flags_isset(flags, DB_NOMMAP) || F_ISSET(dbenv, DB_ENV_NOMMAP))
             F_CLR(mfp, MP_CAN_MMAP);
         else {
             MPOOL_SYSTEM_LOCK(env);
@@ -603,7 +603,7 @@ err:
              */
             MUTEX_LOCK(env, mfp->mutex);
             --mfp->mpf_cnt;
-            if (LF_ISSET(DB_FLUSH | DB_RDONLY)) {
+            if (flags_isset(flags, DB_FLUSH | DB_RDONLY)) {
                 DB_ASSERT(env, mfp->neutral_cnt != 0);
                 --mfp->neutral_cnt;
             }
@@ -662,7 +662,7 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
          * We should be able to set mfp to NULL and break out of the
          * loop, but I like the idea of checking all the entries.
          */
-        if (LF_ISSET(DB_TRUNCATE)) {
+        if (flags_isset(flags, DB_TRUNCATE)) {
             MUTEX_LOCK(env, mfp->mutex);
             mfp->deadfile = 1;
             MUTEX_UNLOCK(env, mfp->mutex);
@@ -687,9 +687,9 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
             continue;
         }
         ++mfp->mpf_cnt;
-        if (LF_ISSET(DB_FLUSH | DB_RDONLY))
+        if (flags_isset(flags, DB_FLUSH | DB_RDONLY))
             ++mfp->neutral_cnt;
-        if (LF_ISSET(DB_FLUSH))
+        if (flags_isset(flags, DB_FLUSH))
             F_SET(dbmfp, MP_FOR_FLUSH);
         MUTEX_UNLOCK(env, mfp->mutex);
 
@@ -725,9 +725,9 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
     atomic_init(&mfp->writers, 0);
     atomic_init(&mfp->multiversion, 0);
     mfp->mpf_cnt = 1;
-    if (LF_ISSET(DB_FLUSH | DB_RDONLY))
+    if (flags_isset(flags, DB_FLUSH | DB_RDONLY))
         mfp->neutral_cnt = 1;
-    if (LF_ISSET(DB_FLUSH))
+    if (flags_isset(flags, DB_FLUSH))
         F_SET(dbmfp, MP_FOR_FLUSH);
     mfp->ftype = dbmfp->ftype;
     mfp->pagesize = pagesize;
@@ -746,13 +746,13 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
     F_SET(mfp, MP_CAN_MMAP);
     if (F_ISSET(env->dbenv, DB_ENV_DATABASE_LOCKING))
         F_SET(mfp, MP_DATABASE_LOCKING);
-    if (LF_ISSET(DB_DIRECT))
+    if (flags_isset(flags, DB_DIRECT))
         F_SET(mfp, MP_DIRECT);
-    if (LF_ISSET(DB_DURABLE_UNKNOWN | DB_RDONLY))
+    if (flags_isset(flags, DB_DURABLE_UNKNOWN | DB_RDONLY))
         F_SET(mfp, MP_DURABLE_UNKNOWN);
-    if (LF_ISSET(DB_EXTENT))
+    if (flags_isset(flags, DB_EXTENT))
         F_SET(mfp, MP_EXTENT);
-    if (LF_ISSET(DB_TXN_NOT_DURABLE))
+    if (flags_isset(flags, DB_TXN_NOT_DURABLE))
         F_SET(mfp, MP_NOT_DURABLE);
 
     /*
@@ -920,17 +920,17 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
      * when we try to flush them.
      */
     deleted = 0;
-    if (!LF_ISSET(DB_MPOOL_NOLOCK))
+    if (!flags_isset(flags, DB_MPOOL_NOLOCK))
         MUTEX_LOCK(env, mfp->mutex);
     if (F_ISSET(dbmfp, MP_MULTIVERSION))
         atomic_dec(&mfp->multiversion);
-    if (F_ISSET(dbmfp, MP_READONLY) || (LF_ISSET(DB_FLUSH) && F_ISSET(dbmfp, MP_FOR_FLUSH))) {
+    if (F_ISSET(dbmfp, MP_READONLY) || (flags_isset(flags, DB_FLUSH) && F_ISSET(dbmfp, MP_FOR_FLUSH))) {
         DB_ASSERT(env, mfp->neutral_cnt != 0);
         --mfp->neutral_cnt;
     }
     DB_ASSERT(env, mfp->neutral_cnt < mfp->mpf_cnt);
-    if (--mfp->mpf_cnt == 0 || LF_ISSET(DB_MPOOL_DISCARD)) {
-        if (LF_ISSET(DB_MPOOL_DISCARD) || F_ISSET(mfp, MP_TEMP) || mfp->unlink_on_close) {
+    if (--mfp->mpf_cnt == 0 || flags_isset(flags, DB_MPOOL_DISCARD)) {
+        if (flags_isset(flags, DB_MPOOL_DISCARD) || F_ISSET(mfp, MP_TEMP) || mfp->unlink_on_close) {
             mfp->deadfile = 1;
         }
         if (mfp->unlink_on_close) {
@@ -954,13 +954,13 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
              * is holding the lock on it.  See comment in
              * __memp_sync_file.
              */
-            DB_ASSERT(env, !LF_ISSET(DB_MPOOL_NOLOCK));
+            DB_ASSERT(env, !flags_isset(flags, DB_MPOOL_NOLOCK));
             if ((t_ret = __memp_mf_discard(dbmp, mfp, 0)) != 0 && ret == 0)
                 ret = t_ret;
             deleted = 1;
         }
     }
-    if (!deleted && !LF_ISSET(DB_MPOOL_NOLOCK))
+    if (!deleted && !flags_isset(flags, DB_MPOOL_NOLOCK))
         MUTEX_UNLOCK(env, mfp->mutex);
 
 done: /* Discard the DB_MPOOLFILE structure. */

@@ -136,8 +136,8 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
             if (sp->st_alloc_max_pages < c_mp->stat.st_alloc_max_pages)
                 sp->st_alloc_max_pages = c_mp->stat.st_alloc_max_pages;
 
-            if (LF_ISSET(DB_STAT_CLEAR)) {
-                if (!LF_ISSET(DB_STAT_SUBSYSTEM))
+            if (flags_isset(flags, DB_STAT_CLEAR)) {
+                if (!flags_isset(flags, DB_STAT_SUBSYSTEM))
                     __mutex_clear(env, c_mp->mtx_region);
 
                 memset(&c_mp->stat, 0, sizeof(c_mp->stat));
@@ -153,7 +153,7 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
          * add the per-file information.
          */
         if ((ret = __memp_walk_files(env, mp, __memp_file_stats, sp, NULL,
-                                     fspp == NULL ? LF_ISSET(DB_STAT_CLEAR) : 0)) != 0)
+                                     fspp == NULL ? flags_isset(flags, DB_STAT_CLEAR) : 0)) != 0)
             return ret;
     }
 
@@ -204,7 +204,7 @@ static int __memp_file_stats(ENV *env __attribute__((unused)), MPOOLFILE *mfp, v
     sp->st_page_create += mfp->stat.st_page_create;
     sp->st_page_in += mfp->stat.st_page_in;
     sp->st_page_out += mfp->stat.st_page_out;
-    if (LF_ISSET(DB_STAT_CLEAR))
+    if (flags_isset(flags, DB_STAT_CLEAR))
         memset(&mfp->stat, 0, sizeof(mfp->stat));
 
     return 0;
@@ -271,7 +271,7 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     *(DB_MPOOL_FSTAT ***)argp = tfsp;
     (*countp)--;
 
-    if (LF_ISSET(DB_STAT_CLEAR))
+    if (flags_isset(flags, DB_STAT_CLEAR))
         memset(&mfp->stat, 0, sizeof(mfp->stat));
 
     return 0;
@@ -311,14 +311,14 @@ int __memp_stat_print(ENV *env, uint32_t flags)
     int ret;
 
     orig_flags = flags;
-    LF_CLR(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
-    if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
-        ret = __memp_print_stats(env, LF_ISSET(DB_STAT_ALL) ? flags : orig_flags);
+    flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
+    if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
+        ret = __memp_print_stats(env, flags_isset(flags, DB_STAT_ALL) ? flags : orig_flags);
         if (flags == 0 || ret != 0)
             return ret;
     }
 
-    if (LF_ISSET(DB_STAT_ALL | DB_STAT_MEMP_HASH) && (ret = __memp_print_all(env, orig_flags)) != 0)
+    if (flags_isset(flags, DB_STAT_ALL | DB_STAT_MEMP_HASH) && (ret = __memp_print_all(env, orig_flags)) != 0)
         return ret;
 
     return 0;
@@ -336,7 +336,7 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
     if ((ret = __memp_stat(env, &gsp, &fsp, flags)) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL))
+    if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default cache region information:");
     __db_dlbytes(env, "Total cache size", (u_long)gsp->st_gbytes, (u_long)0, (u_long)gsp->st_bytes);
     __db_dl(env, "Number of caches", (u_long)gsp->st_ncache);
@@ -394,7 +394,7 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
     __db_dl(env, "The number of times a sync is interrupted", (u_long)gsp->st_sync_interrupted);
 
     for (tfsp = fsp; fsp != NULL && *tfsp != NULL; ++tfsp) {
-        if (LF_ISSET(DB_STAT_ALL))
+        if (flags_isset(flags, DB_STAT_ALL))
             __db_msg(env, "%s", DB_GLOBAL(db_line));
         __db_msg(env, "Pool File: %s", (*tfsp)->file_name);
         __db_dl(env, "Page size", (u_long)(*tfsp)->st_pagesize);
@@ -666,14 +666,14 @@ static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, DB_MPOOL_STA
             mstat->st_hash_max_wait = tmp_wait;
             mstat->st_hash_max_nowait = tmp_nowait;
         }
-        if (LF_ISSET(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM) == DB_STAT_CLEAR)
+        if (flags_isset(flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM) == DB_STAT_CLEAR)
             __mutex_clear(env, hp->mtx_hash);
 
         mstat->st_io_wait += hp->hash_io_wait;
         mstat->st_mvcc_frozen += hp->hash_frozen;
         mstat->st_mvcc_thawed += hp->hash_thawed;
         mstat->st_mvcc_freed += hp->hash_frozen_freed;
-        if (LF_ISSET(DB_STAT_CLEAR)) {
+        if (flags_isset(flags, DB_STAT_CLEAR)) {
             hp->hash_io_wait = 0;
             hp->hash_frozen = 0;
             hp->hash_thawed = 0;

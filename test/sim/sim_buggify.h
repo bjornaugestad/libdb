@@ -71,7 +71,7 @@ extern "C" {
  *
  *	    #ifdef HAVE_DST
  *	    if (DB_BUGGIFY(BUGGIFY_LOG_FLUSH_NOW))
- *	            LF_SET(DB_FLUSH);    // legal: an extra flush is always OK
+ *	            flags_set(&flags, DB_FLUSH);    // legal: an extra flush is always OK
  *	    #endif
  */
 #define DB_BUGGIFY(name) __db_sim_buggify(name)

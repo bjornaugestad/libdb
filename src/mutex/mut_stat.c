@@ -69,7 +69,7 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
     stats->st_regmax = mtxmgr->reginfo.rp->max;
     __mutex_set_wait_info(env, mtxregion->mtx_region, &stats->st_region_wait,
                           &stats->st_region_nowait);
-    if (LF_ISSET(DB_STAT_CLEAR))
+    if (flags_isset(flags, DB_STAT_CLEAR))
         __mutex_clear(env, mtxregion->mtx_region);
 
     MUTEX_SYSTEM_UNLOCK(env);
@@ -110,15 +110,15 @@ int __mutex_stat_print(ENV *env, uint32_t flags)
     int ret;
 
     orig_flags = flags;
-    LF_CLR(DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
-    if (flags == 0 || LF_ISSET(DB_STAT_ALL)) {
+    flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
+    if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __mutex_print_stats(env, orig_flags);
         __mutex_print_summary(env);
         if (flags == 0 || ret != 0)
             return ret;
     }
 
-    if (LF_ISSET(DB_STAT_ALL))
+    if (flags_isset(flags, DB_STAT_ALL))
         ret = __mutex_print_all(env, orig_flags);
 
     return 0;
@@ -181,10 +181,10 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
     DB_MUTEX_STAT *sp;
     int ret;
 
-    if ((ret = __mutex_stat(env, &sp, LF_ISSET(DB_STAT_CLEAR))) != 0)
+    if ((ret = __mutex_stat(env, &sp, flags_isset(flags, DB_STAT_CLEAR))) != 0)
         return ret;
 
-    if (LF_ISSET(DB_STAT_ALL))
+    if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default mutex region information:");
 
     __db_dlbytes(env, "Mutex region size", (u_long)0, (u_long)0, (u_long)sp->st_regsize);
@@ -302,8 +302,8 @@ void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uin
     DB_MSGBUF_INIT(&mb);
     mbp = &mb;
 
-    if (LF_ISSET(DB_STAT_SUBSYSTEM))
-        LF_CLR(DB_STAT_CLEAR);
+    if (flags_isset(flags, DB_STAT_SUBSYSTEM))
+        flags_clear(&flags, DB_STAT_CLEAR);
     __db_msgadd(env, mbp, "%lu\t%s ", (u_long)mutex, tag);
     __mutex_print_debug_stats(env, mbp, mutex, flags);
     DB_MSGBUF_FLUSH(env, mbp);
@@ -382,7 +382,7 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
         __db_msgadd(env, mbp, " <wakeups %d/%d>", mutexp->hybrid_wait, mutexp->hybrid_wakeup);
 #endif
 
-    if (LF_ISSET(DB_STAT_CLEAR))
+    if (flags_isset(flags, DB_STAT_CLEAR))
         __mutex_clear(env, mutex);
 }
 

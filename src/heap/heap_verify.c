@@ -98,7 +98,7 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
     }
 
 err:
-    if (LF_ISSET(DB_SALVAGE))
+    if (flags_isset(flags, DB_SALVAGE))
         ret = __db_salvage_markdone(vdp, pgno);
 
     return ret == 0 && isbad == 1 ? DB_VERIFY_BAD : ret;
@@ -253,7 +253,7 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
     high_pgno = 0;
     for (i = 1; i <= vdp->last_pgno; i++) {
         /* Send feedback to the application about our progress. */
-        if (!LF_ISSET(DB_SALVAGE))
+        if (!flags_isset(flags, DB_SALVAGE))
             __db_vrfy_struct_feedback(dbp, vdp);
 
         if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0 ||

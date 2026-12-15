@@ -633,7 +633,7 @@ int __env_turn_off(ENV *env, uint32_t flags)
      * any thread of control attempting to connect (or racing with us) will
      * back off and retry, or just die.
      */
-    if (renv->refcnt > 0 && !LF_ISSET(DB_FORCE) && !renv->panic)
+    if (renv->refcnt > 0 && !flags_isset(flags, DB_FORCE) && !renv->panic)
         ret = EBUSY;
     else
         renv->panic = 1;

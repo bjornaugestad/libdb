@@ -115,7 +115,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
      * a fast check now.
      */
     total = RE_NREC(h);
-    if (LF_ISSET(SR_APPEND)) {
+    if (flags_isset(flags, SR_APPEND)) {
         *exactp = 0;
         *recnop = recno = total + 1;
     } else {
@@ -124,7 +124,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
             *exactp = 1;
         else {
             *exactp = 0;
-            if (!LF_ISSET(SR_PAST_EOF) || recno > total + 1) {
+            if (!flags_isset(flags, SR_PAST_EOF) || recno > total + 1) {
                 /*
                  * Keep the page locked for serializability.
                  *
@@ -152,13 +152,13 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
     for (total = 0;;) {
         switch (TYPE(h)) {
         case P_LBTREE:
-            if (LF_ISSET(SR_MAX)) {
+            if (flags_isset(flags, SR_MAX)) {
                 indx = NUM_ENT(h) - 2;
                 goto enter;
             }
             /* FALLTHROUGH */
         case P_LDUP:
-            if (LF_ISSET(SR_MAX)) {
+            if (flags_isset(flags, SR_MAX)) {
                 indx = NUM_ENT(h) - 1;
                 goto enter;
             }
@@ -177,7 +177,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
             for (t_recno = 0, indx = 0;; indx += adjust) {
                 if (indx >= NUM_ENT(h)) {
                     *exactp = 0;
-                    if (!LF_ISSET(SR_PAST_EOF) || recno > t_recno + 1) {
+                    if (!flags_isset(flags, SR_PAST_EOF) || recno > t_recno + 1) {
                         ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
                         h = NULL;
                         if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)
@@ -194,11 +194,11 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
             BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
             if (ret != 0)
                 goto err;
-            if (LF_ISSET(SR_BOTH))
+            if (flags_isset(flags, SR_BOTH))
                 goto get_prev;
             goto done;
         case P_IBTREE:
-            if (LF_ISSET(SR_MAX)) {
+            if (flags_isset(flags, SR_MAX)) {
                 indx = NUM_ENT(h);
                 bi = GET_BINTERNAL(dbp, h, indx - 1);
             } else
@@ -211,7 +211,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
             pg = bi->pgno;
             break;
         case P_LRECNO:
-            if (LF_ISSET(SR_MAX))
+            if (flags_isset(flags, SR_MAX))
                 recno = NUM_ENT(h);
             else
                 recno -= total;
@@ -222,9 +222,9 @@ enter:
             BT_STK_ENTER(env, cp, h, recno, lock, lock_mode, ret);
             if (ret != 0)
                 goto err;
-            if (LF_ISSET(SR_BOTH)) {
+            if (flags_isset(flags, SR_BOTH)) {
 get_prev:
-                DB_ASSERT(env, LF_ISSET(SR_NEXT));
+                DB_ASSERT(env, flags_isset(flags, SR_NEXT));
                 /*
                  * We have a NEXT tree, now add the sub tree
                  * that points gets to the previous page.
@@ -240,15 +240,15 @@ get_prev:
                     bi = GET_BINTERNAL(dbp, h, indx);
                     pg = bi->pgno;
                 }
-                LF_CLR(SR_NEXT | SR_BOTH);
-                LF_SET(SR_MAX);
+                flags_clear(&flags, SR_NEXT | SR_BOTH);
+                flags_set(&flags, SR_MAX);
                 stack = 1;
                 h = NULL;
                 goto lock_next;
             }
             goto done;
         case P_IRECNO:
-            if (LF_ISSET(SR_MAX)) {
+            if (flags_isset(flags, SR_MAX)) {
                 indx = NUM_ENT(h);
                 ri = GET_RINTERNAL(dbp, h, indx - 1);
             } else
@@ -283,7 +283,7 @@ get_prev:
             get_mode = DB_MPOOL_DIRTY;
             if ((ret = __db_lget(dbc, 0, pg, lock_mode, 0, &lock)) != 0)
                 goto err;
-        } else if (LF_ISSET(SR_NEXT)) {
+        } else if (flags_isset(flags, SR_NEXT)) {
             /*
              * For RECNO if we are doing a NEXT search the
              * search recno is the one we are looking for
@@ -312,7 +312,7 @@ lock_next:
              * page in the stack.  If we do, write lock it and
              * never unlock it.
              */
-            if ((LF_ISSET(SR_PARENT) && (uint8_t)(stop + 1) >= (uint8_t)(LEVEL(h) - 1)) ||
+            if ((flags_isset(flags, SR_PARENT) && (uint8_t)(stop + 1) >= (uint8_t)(LEVEL(h) - 1)) ||
                 (LEVEL(h) - 1) == LEAFLEVEL)
                 stack = 1;
 
@@ -320,7 +320,7 @@ lock_next:
                 goto err;
             h = NULL;
 
-            lock_mode = stack && LF_ISSET(SR_WRITE) ? DB_LOCK_WRITE : DB_LOCK_READ;
+            lock_mode = stack && flags_isset(flags, SR_WRITE) ? DB_LOCK_WRITE : DB_LOCK_READ;
             if (lock_mode == DB_LOCK_WRITE)
                 get_mode = DB_MPOOL_DIRTY;
             if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pg, lock_mode, 0, &lock)) != 0) {
