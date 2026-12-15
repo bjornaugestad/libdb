@@ -516,11 +516,9 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
         if (sharecount == MUTEX_SHARE_ISEXCLUSIVE) {
             F_CLR(mutexp, DB_MUTEX_LOCKED);
             /* Flush flag update before zeroing count */
-            MEMBAR_EXIT();
             atomic_store_explicit(&mutexp->sharecount, 0, memory_order_release);
         } else {
             DB_ASSERT(env, sharecount > 0);
-            MEMBAR_EXIT();
             sharecount = atomic_dec(&mutexp->sharecount);
             DB_ASSERT(env, sharecount >= 0);
             if (sharecount > 0)

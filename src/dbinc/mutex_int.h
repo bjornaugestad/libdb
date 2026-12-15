@@ -89,9 +89,7 @@ typedef volatile unsigned char tsl_t;
  *
  * 1. Acquire: MUTEX_SET is an exchange with ACQUIRE semantics.  No load or
  *    store in the critical section can be performed before the swap reads
- *    0.  That is the whole of the acquire requirement, so MEMBAR_ENTER is
- *    empty.  (The shared-latch acquire is __os_atomic_cas, SEQ_CST,
- *    os_atomic.c, which is stronger still.)
+ *    0. Shared latch acquisition uses a sequentially consistent CAS.
  *
  * 2. Release: MUTEX_UNSET is a store-release (`stlrb').  Every store of the
  *    critical section, INCLUDING the F_CLR(DB_MUTEX_LOCKED) that
@@ -99,14 +97,8 @@ typedef volatile unsigned char tsl_t;
  *    the lock byte reads 0.  A plain `*tsl = 0' -- correct on x86 -- would
  *    let the next owner see the byte clear and then read stale data.
  *
- * 3. Release of an EXCLUSIVELY held SHARED latch: __db_tas_mutex_unlock
- *    publishes it with atomic_init(&sharecount, 0), which is a RELAXED
- *    store (os_atomic.c), preceded by MEMBAR_EXIT.  On x86 MEMBAR_EXIT can
- *    be empty because TSO orders stores.  Here it is NOT optional: it is
- *    the only thing ordering the critical section's stores before the
- *    relaxed store, so it must be at least a release fence.  (Other weakly
- *    ordered TAS ports -- ARM32, PPC, MIPS -- leave MEMBAR_EXIT empty and
- *    carry this latent defect; they are not configured as hybrid here.)
+ * 3. Shared latch release uses a release store for exclusive holders
+ *    and an acquire-release decrement for shared holders.
  *
  * 4. The hybrid sleep/wake handshake is Dekker-shaped.  The unlocker STORES
  *    the lock free and then LOADS mutexp->wait; a sleeper
@@ -126,7 +118,6 @@ typedef volatile unsigned char tsl_t;
         __atomic_thread_fence(__ATOMIC_SEQ_CST);                                                   \
         1;                                                                                         \
     })
-#define MEMBAR_EXIT() __atomic_thread_fence(__ATOMIC_RELEASE)
 
 /*
  * The spin-wait hint is `isb', not `yield'.  Measured on Neoverse-V1
@@ -336,9 +327,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
          ? atomic_compare_exchange(&(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
          : MUTEX_SET(&(mutexp)->tas))
 
-#ifndef MEMBAR_EXIT
-#define MEMBAR_EXIT()
-#endif
 
 
 #if defined(__cplusplus)
