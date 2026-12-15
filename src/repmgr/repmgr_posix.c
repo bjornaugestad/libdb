@@ -107,7 +107,7 @@ int __repmgr_set_nonblocking(socket_t fd)
  * Caller must hold the db_rep->mutex, if this thread synchronization is to work
  * properly.
  */
-int __repmgr_wake_waiters(ENV *env, waiter_t *waiter)
+int __repmgr_wake_waiters(ENV *env __attribute__((unused)), waiter_t *waiter)
 {
     return (pthread_cond_broadcast(waiter));
 }
@@ -411,7 +411,7 @@ int __repmgr_deinit(ENV *env)
 /*
  * PUBLIC: int __repmgr_init_waiters (ENV *, waiter_t *);
  */
-int __repmgr_init_waiters(ENV *env, waiter_t *waiters)
+int __repmgr_init_waiters(ENV *env __attribute__((unused)), waiter_t *waiters)
 {
     return (pthread_cond_init(waiters, NULL));
 }
@@ -419,7 +419,7 @@ int __repmgr_init_waiters(ENV *env, waiter_t *waiters)
 /*
  * PUBLIC: int __repmgr_destroy_waiters (ENV *, waiter_t *);
  */
-int __repmgr_destroy_waiters(ENV *env, waiter_t *waiters)
+int __repmgr_destroy_waiters(ENV *env __attribute__((unused)), waiter_t *waiters)
 {
     return (pthread_cond_destroy(waiters));
 }
@@ -462,7 +462,7 @@ int __repmgr_signal(cond_var_t *v)
  *
  * PUBLIC: int __repmgr_wake_msngers (ENV*, u_int);
  */
-int __repmgr_wake_msngers(ENV *env, u_int n)
+int __repmgr_wake_msngers(ENV *env, u_int n __attribute__((unused)))
 {
     DB_REP *db_rep;
 

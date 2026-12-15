@@ -101,7 +101,7 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
  * PUBLIC:  int __rep_elect_int
  * PUBLIC:      (ENV *, uint32_t, uint32_t, uint32_t);
  */
-int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags)
+int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags __attribute__((unused)))
 {
     DB_LOG *dblp;
     DB_LOGC *logc;

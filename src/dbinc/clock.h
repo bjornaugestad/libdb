@@ -41,9 +41,24 @@
 #define _DB_CLOCK_H_
 
 #include <time.h>
+#undef timespecclear
+static inline void timespecclear(struct timespec *ts)
+{
+    ts->tv_sec = 0;
+    ts->tv_nsec = 0;
+}
 
-#include <time.h>
+#undef timespecisset
+static inline int timespecisset(const struct timespec *ts)
+{
+    return ts->tv_sec != 0 || ts->tv_nsec != 0;
+}
 
+#undef timespeccmp
+#define timespeccmp(a, b, op) \
+    (((a)->tv_sec == (b)->tv_sec) ? \
+        ((a)->tv_nsec op (b)->tv_nsec) : \
+        ((a)->tv_sec op (b)->tv_sec))
 #if defined(__cplusplus)
 extern "C" {
 #endif

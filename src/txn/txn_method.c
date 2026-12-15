@@ -36,7 +36,7 @@ int __txn_env_create(DB_ENV *dbenv)
  *
  * PUBLIC: void __txn_env_destroy (DB_ENV *);
  */
-void __txn_env_destroy(DB_ENV *dbenv)
+void __txn_env_destroy(DB_ENV *dbenv __attribute__((unused)))
 {
 }
 

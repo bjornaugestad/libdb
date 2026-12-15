@@ -27,7 +27,7 @@
  *
  * PUBLIC: int __os_csprng (ENV *, void *, size_t);
  */
-int __os_csprng(ENV *env, void *buf, size_t len)
+int __os_csprng(ENV *env __attribute__((unused)), void *buf, size_t len)
 {
     uint8_t *p;
     size_t need;

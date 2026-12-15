@@ -197,7 +197,7 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
  *	Display sequence debugging information - none for now.
  *	(The name seems a bit strange, no?)
  */
-static int __seq_print_all(DB_SEQUENCE *seq, uint32_t flags)
+static int __seq_print_all(DB_SEQUENCE *seq __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return 0;
 }

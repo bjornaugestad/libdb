@@ -1167,7 +1167,7 @@ err:
  * other fields in the control with the data field), but really only
  * care about the LSNs.
  */
-static int __rep_bt_cmp(DB *dbp, const DBT *dbt1, const DBT *dbt2)
+static int __rep_bt_cmp(DB *dbp __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     DB_LSN lsn1, lsn2;
     __rep_control_args *rp1, *rp2;
@@ -2168,7 +2168,7 @@ err:
  *
  * PUBLIC: int __rep_sync (DB_ENV *, uint32_t);
  */
-int __rep_sync(DB_ENV *dbenv, uint32_t flags)
+int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
     DB_LOG *dblp;
     DB_LSN lsn;
@@ -2769,7 +2769,7 @@ err:
  *	Convert from a log version to the replication message version
  *	that release used.
  */
-static uint32_t __rep_conv_vers(ENV *env, uint32_t log_ver)
+static uint32_t __rep_conv_vers(ENV *env __attribute__((unused)), uint32_t log_ver)
 {
 
     /*

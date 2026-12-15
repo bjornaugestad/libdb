@@ -373,7 +373,7 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
  * __os_map --
  *	Call the mmap(2) function.
  */
-static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region, int is_rdonly,
+static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region __attribute__((unused)), int is_rdonly,
     void **addrp)
 {
     DB_ENV *dbenv;

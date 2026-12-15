@@ -19,7 +19,7 @@
  *
  * PUBLIC: int __qam_31_qammeta (DB *, char *, uint8_t *);
  */
-int __qam_31_qammeta(DB *dbp, char *real_name, uint8_t *buf)
+int __qam_31_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {
     QMETA30 *oldmeta;
     QMETA31 *newmeta;
@@ -56,7 +56,7 @@ int __qam_31_qammeta(DB *dbp, char *real_name, uint8_t *buf)
  *
  * PUBLIC: int __qam_32_qammeta (DB *, char *, uint8_t *);
  */
-int __qam_32_qammeta(DB *dbp, char *real_name, uint8_t *buf)
+int __qam_32_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {
     QMETA31 *oldmeta;
     QMETA32 *newmeta;

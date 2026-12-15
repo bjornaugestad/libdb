@@ -270,7 +270,7 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, u_int por
 /*
  * PUBLIC: int __repmgr_create_mutex (ENV *, mgr_mutex_t **);
  */
-int __repmgr_create_mutex(ENV *env, mgr_mutex_t **mtxp)
+int __repmgr_create_mutex(ENV *env __attribute__((unused)), mgr_mutex_t **mtxp)
 {
     mgr_mutex_t *mtx;
     int ret;
@@ -288,7 +288,7 @@ int __repmgr_create_mutex(ENV *env, mgr_mutex_t **mtxp)
 /*
  * PUBLIC: int __repmgr_destroy_mutex (ENV *, mgr_mutex_t *);
  */
-int __repmgr_destroy_mutex(ENV *env, mgr_mutex_t *mtx)
+int __repmgr_destroy_mutex(ENV *env __attribute__((unused)), mgr_mutex_t *mtx)
 {
     int ret;
 
@@ -304,7 +304,7 @@ int __repmgr_destroy_mutex(ENV *env, mgr_mutex_t *mtx)
  *
  * PUBLIC: void __repmgr_cleanup_netaddr (ENV *, repmgr_netaddr_t *);
  */
-void __repmgr_cleanup_netaddr(ENV *env, repmgr_netaddr_t *addr)
+void __repmgr_cleanup_netaddr(ENV *env __attribute__((unused)), repmgr_netaddr_t *addr)
 {
     if (addr->host != NULL) {
         free(addr->host);

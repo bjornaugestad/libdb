@@ -122,7 +122,7 @@ int __db_unmap_rmid(int rmid)
  * PUBLIC: void __db_unmap_xid (ENV *, XID *, size_t);
  */
 
-void __db_unmap_xid(ENV *env, XID *xid, size_t off)
+void __db_unmap_xid(ENV *env, XID *xid __attribute__((unused)), size_t off)
 {
     TXN_DETAIL *td;
 

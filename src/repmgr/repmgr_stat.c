@@ -172,7 +172,7 @@ static int __repmgr_print_sites(ENV *env)
  * __repmgr_print_all --
  *	Display debugging replication manager statistics.
  */
-static int __repmgr_print_all(ENV *env, uint32_t flags)
+static int __repmgr_print_all(ENV *env __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return 0;
 }

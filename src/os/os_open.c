@@ -17,7 +17,7 @@
  * PUBLIC: int __os_open __P((ENV *,
  * PUBLIC:     const char *, uint32_t, uint32_t, int, DB_FH **));
  */
-int __os_open(ENV *env, const char *name, uint32_t page_size, uint32_t flags, int mode,
+int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unused)), uint32_t flags, int mode,
     DB_FH **fhpp)
 {
     DB_ENV *dbenv;

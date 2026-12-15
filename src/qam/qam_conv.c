@@ -20,7 +20,7 @@
  *
  * PUBLIC: int __qam_mswap (ENV *, PAGE *);
  */
-int __qam_mswap(ENV *env, PAGE *pg)
+int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
 {
     uint8_t *p;
 
@@ -48,7 +48,7 @@ int __qam_mswap(ENV *env, PAGE *pg)
  *
  * PUBLIC: int __qam_pgin_out (ENV *, db_pgno_t, void *, DBT *);
  */
-int __qam_pgin_out(ENV *env, db_pgno_t pg, void *pp, DBT *cookie)
+int __qam_pgin_out(ENV *env, db_pgno_t pg __attribute__((unused)), void *pp, DBT *cookie)
 {
     DB_PGINFO *pginfo;
     QPAGE *h;

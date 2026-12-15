@@ -958,7 +958,7 @@ empty:
  * PUBLIC: int __repmgr_write_iovecs __P((ENV *, REPMGR_CONNECTION *,
  * PUBLIC:     REPMGR_IOVECS *, size_t *));
  */
-int __repmgr_write_iovecs(ENV *env, REPMGR_CONNECTION *conn, REPMGR_IOVECS *iovecs,
+int __repmgr_write_iovecs(ENV *env __attribute__((unused)), REPMGR_CONNECTION *conn, REPMGR_IOVECS *iovecs,
     size_t *writtenp)
 {
     REPMGR_IOVECS iovec_buf, *v;
@@ -1687,7 +1687,7 @@ int __repmgr_net_close(ENV *env)
 }
 
 /* Called only from env->close(), so we know we're single threaded. */
-static int final_cleanup(ENV *env, REPMGR_CONNECTION *conn, void *unused)
+static int final_cleanup(ENV *env, REPMGR_CONNECTION *conn, void *unused __attribute__((unused)))
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;

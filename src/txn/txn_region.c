@@ -356,7 +356,7 @@ int __txn_env_refresh(ENV *env)
  *
  * PUBLIC: uint32_t __txn_region_mutex_count (ENV *);
  */
-uint32_t __txn_region_mutex_count(ENV *env)
+uint32_t __txn_region_mutex_count(ENV *env __attribute__((unused)))
 {
     /*
      * We need  a mutex for DB_TXNMGR structure, two mutexes for

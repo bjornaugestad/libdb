@@ -352,7 +352,7 @@ err:
  * closed (I am interpreting that to mean it's OK to call close on an
  * environment that has never been opened).
  */
-static int __db_xa_close(char *xa_info, int rmid, long arg_flags)
+static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long arg_flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -953,7 +953,7 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
  *	Used to wait for asynchronous operations to complete.  Since we're
  *	not doing asynch, this is an invalid operation.
  */
-static int __db_xa_complete(int *handle, int *retval, int rmid, long flags)
+static int __db_xa_complete(int *handle __attribute__((unused)), int *retval __attribute__((unused)), int rmid __attribute__((unused)), long flags __attribute__((unused)))
 {
 
     return XAER_INVAL;

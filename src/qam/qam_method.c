@@ -240,7 +240,7 @@ err:
  * PUBLIC:    const char *, const char *, uint32_t));
  */
 int __qam_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
-    uint32_t flags)
+    uint32_t flags __attribute__((unused)))
 {
     return (__qam_rr(dbp, ip, txn, name, subdb, NULL, QAM_NAME_REMOVE));
 }
@@ -325,7 +325,7 @@ err: /*
  *
  * PUBLIC: void __qam_map_flags (DB *, uint32_t *, uint32_t *);
  */
-void __qam_map_flags(DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
+void __qam_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (FLD_ISSET(*inflagsp, DB_INORDER)) {
