@@ -332,6 +332,35 @@ struct __db_foreign_info {
 #include "dbinc_auto/crdel_auto.h"
 #include "dbinc_auto/db_ext.h"
 
+struct rec_state {
+    DB *dbp;
+    DBC *dbc;
+    DB_MPOOLFILE *mpf;
+    void *args;
+};
+
+static inline int rec_read(ENV *env, struct rec_state *s,
+    void *td, void *data, DB_LOG_RECSPEC *spec, uint32_t size)
+{
+    s->dbp = NULL;
+    s->dbc = NULL;
+    s->mpf = NULL;
+    s->args = NULL;
+
+    int ret = __log_read_record(env, &s->dbp, td, data,
+        spec, size, &s->args);
+    if (ret == 0)
+        s->mpf = s->dbp->mpf;
+
+    return ret;
+}
+
+static inline int rec_open_cursor(struct rec_state *s,
+    DB_THREAD_INFO *ip)
+{
+    return __db_cursor(s->dbp, ip, NULL, &s->dbc, DB_RECOVER);
+}
+
 static inline int rec_close(ENV *env, void *argp, DBC *dbc, int ret)
 {
     if (argp != NULL)

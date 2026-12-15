@@ -1001,6 +1001,15 @@ out:
     return rec_close(env, argp, dbc, ret);
 }
 
+static inline int rec_read_bam_adj(ENV *env, struct rec_state *s,
+    void *td, void *data, __bam_adj_args **args)
+{
+    int ret = rec_read(env, s, td, data,
+        __bam_adj_desc, sizeof(**args));
+    *args = s->args;
+    return ret;
+}
+
 /*
  *	Recovery function for adj.
  */
@@ -1009,18 +1018,26 @@ int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     __bam_adj_args *argp;
     DB_THREAD_INFO *ip;
     DB *file_dbp;
-    DBC *dbc;
-    DB_MPOOLFILE *mpf;
+    struct rec_state rec;
     PAGE *pagep;
     int cmp_n, cmp_p, ret;
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     pagep = NULL;
     REC_PRINT(__bam_adj_print);
-    REC_INTRO(__bam_adj_read, ip, 1);
+    ret = rec_read_bam_adj(env, &rec,
+        info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
+        dbtp->data, &argp);
+    file_dbp = rec.dbp;
+    if (ret == DB_DELETED)
+        goto done;
+    if (ret != 0)
+        goto out;
+    if ((ret = rec_open_cursor(&rec, ip)) != 0)
+        goto out;
 
     /* Get the page; if it never existed and we're undoing, we're done. */
-    if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
+    if ((ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
         if (ret != DB_PAGE_NOTFOUND) {
             ret = __db_pgerr(file_dbp, argp->pgno, ret);
             goto out;
@@ -1033,20 +1050,20 @@ int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
-        REC_DIRTY(mpf, ip, dbc->priority, &pagep);
-        if ((ret = __bam_adjindx(dbc, pagep, argp->indx, argp->indx_copy, argp->is_insert)) != 0)
+        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
+        if ((ret = __bam_adjindx(rec.dbc, pagep, argp->indx, argp->indx_copy, argp->is_insert)) != 0)
             goto out;
 
         LSN(pagep) = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
-        REC_DIRTY(mpf, ip, dbc->priority, &pagep);
-        if ((ret = __bam_adjindx(dbc, pagep, argp->indx, argp->indx_copy, !argp->is_insert)) != 0)
+        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
+        if ((ret = __bam_adjindx(rec.dbc, pagep, argp->indx, argp->indx_copy, !argp->is_insert)) != 0)
             goto out;
 
         LSN(pagep) = argp->lsn;
     }
-    if ((ret = __memp_fput(mpf, ip, pagep, dbc->priority)) != 0)
+    if ((ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority)) != 0)
         goto out;
     pagep = NULL;
 
@@ -1056,8 +1073,8 @@ done:
 
 out:
     if (pagep != NULL)
-        (void)__memp_fput(mpf, ip, pagep, dbc->priority);
-    return rec_close(env, argp, dbc, ret);
+        (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
+    return rec_close(env, rec.args, rec.dbc, ret);
 }
 
 /*
