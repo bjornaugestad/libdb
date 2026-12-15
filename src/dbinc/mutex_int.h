@@ -119,6 +119,11 @@ typedef struct __db_mutexregion { /* SHARED */
     DB_MUTEX_STAT stat; /* Mutex statistics */
 } DB_MUTEXREGION;
 
+_Static_assert(sizeof(_Atomic uint32_t) == sizeof(uint32_t),
+    "Atomic uint32_t size mismatch");
+_Static_assert(_Alignof(_Atomic uint32_t) == _Alignof(uint32_t),
+    "Atomic uint32_t alignment mismatch");
+
 struct __db_mutex_t { /* SHARED */ /* Mutex. */
     union {
         struct {
@@ -166,7 +171,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
      * the possible flags values, getting a single byte on some machines
      * is expensive, and the mutex structure is a MP hot spot.
      */
-    volatile uint32_t flags; /* MUTEX_XXX */
+    _Atomic uint32_t flags; /* MUTEX_XXX */
 };
 
 /* Macro to get a reference to a specific mutex. */

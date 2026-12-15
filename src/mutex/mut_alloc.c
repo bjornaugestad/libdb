@@ -9,6 +9,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include <stddef.h>
 
 /*
  * __mutex_alloc --
@@ -142,7 +143,8 @@ nomem:
         mtxregion->stat.st_mutex_inuse_max = mtxregion->stat.st_mutex_inuse;
 
     /* Initialize the mutex. */
-    memset(mutexp, 0, sizeof(*mutexp));
+    memset(mutexp, 0, offsetof(DB_MUTEX, flags));
+        atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
     F_SET(mutexp, DB_MUTEX_ALLOCATED |
                       LF_ISSET(DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SHARED));
 
@@ -283,7 +285,8 @@ int __mutex_refresh(ENV *env, db_mutex_t mutex)
     mutexp = MUTEXP_SET(env, mutex);
     flags = mutexp->flags;
     if ((ret = __mutex_destroy(env, mutex)) == 0) {
-        memset(mutexp, 0, sizeof(*mutexp));
+        memset(mutexp, 0, offsetof(DB_MUTEX, flags));
+        atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
         F_SET(mutexp, DB_MUTEX_ALLOCATED | LF_ISSET(DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY |
                                                     DB_MUTEX_SHARED));
         LF_CLR(DB_MUTEX_LOCKED);
