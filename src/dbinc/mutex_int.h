@@ -56,7 +56,7 @@ extern "C" {
  * require getting a pthread_mutex_t, also it would not make sense.
  */
 
-#if defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_HYBRID)
+#ifndef HAVE_MUTEX_HYBRID
 #define RET_SET_PTHREAD_LOCK(mutexp, ret)                                                          \
     do {                                                                                           \
         if (F_ISSET(mutexp, DB_MUTEX_SHARED))                                                      \
@@ -146,7 +146,6 @@ typedef volatile unsigned char tsl_t;
         __atomic_thread_fence(__ATOMIC_SEQ_CST);                                                   \
         1;                                                                                         \
     })
-#define MEMBAR_ENTER()
 #define MEMBAR_EXIT() __atomic_thread_fence(__ATOMIC_RELEASE)
 
 /*
@@ -163,7 +162,7 @@ typedef volatile unsigned char tsl_t;
 /*********************************************************************
  * x86/gcc (32- and 64-bit) assembly.
  *********************************************************************/
-#if defined(HAVE_MUTEX_X86_GCC_ASSEMBLY) || defined(HAVE_MUTEX_X86_64_GCC_ASSEMBLY)
+#ifdef HAVE_MUTEX_X86_64_GCC_ASSEMBLY
 typedef volatile unsigned char tsl_t;
 
 /* gcc/x86: 0 is clear, 1 is set. */
@@ -275,7 +274,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
         } m;
         pthread_rwlock_t rwlock;
     } u;
-#if defined(HAVE_MUTEX_HYBRID) || (defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_PTHREADS))
+#ifdef HAVE_MUTEX_HYBRID
         /*
      * For hybrid and test-and-set shared latches it is a counter:
      * 0 means it is free,
@@ -333,8 +332,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
     (mutex == MUTEX_INVALID || !MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||          \
      F_ISSET(MUTEXP_SET(env, mutex), DB_MUTEX_LOCKED))
 
-#if defined(HAVE_MUTEX_HYBRID) || defined(DB_WIN32) ||                                             \
-    (defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_PTHREADS))
+#ifdef HAVE_MUTEX_HYBRID
 #define MUTEXP_IS_BUSY(mutexp)                                                                     \
     (F_ISSET(mutexp, DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount) != 0)                  \
                                       : F_ISSET(mutexp, DB_MUTEX_LOCKED))
@@ -375,8 +373,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
          ? atomic_compare_exchange(&(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
          : MUTEX_SET(&(mutexp)->tas))
 
-#ifndef MEMBAR_ENTER
-#define MEMBAR_ENTER()
+#ifndef MEMBAR_EXIT
 #define MEMBAR_EXIT()
 #endif
 

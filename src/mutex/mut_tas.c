@@ -196,7 +196,6 @@ loop: /* Attempt to acquire the resource for N spins. */
             continue;
         }
 
-        MEMBAR_ENTER();
 
 #ifdef DIAGNOSTIC
         if (F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
@@ -370,7 +369,6 @@ loop: /* Attempt to acquire the resource for N spins. */
             continue;
         }
 
-        MEMBAR_ENTER();
         /* For shared latches the threadid is the last requestor's id.
          */
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
