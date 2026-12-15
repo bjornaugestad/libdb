@@ -42,8 +42,6 @@
     defined(HAVE_MUTEX_UI_THREADS) || defined(HAVE_MUTEX_SOLARIS_LWP)
 #if defined(__GNUC__) || defined(__clang__) || defined(__SUNPRO_C)
 #define DB_LO_TLS __thread
-#elif defined(_MSC_VER)
-#define DB_LO_TLS __declspec(thread)
 #endif
 #endif
 

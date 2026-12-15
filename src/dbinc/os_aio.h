@@ -16,7 +16,7 @@
  * a foreground thread on a device write.  The default backend is synchronous
  * (submit performs the I/O inline and the completion runs immediately), so the
  * abstraction is behaviour-preserving everywhere; platform backends
- * (Linux io_uring, BSD/macOS kqueue+aio, Windows IOCP, POSIX aio) override it.
+ * (Linux io_uring, BSD/macOS kqueue+aio, POSIX aio) override it.
  *
  * Per-process: an AIO context is owned by the process that created it; in a
  * multi-process environment a page marked in-transit by one process is reaped
@@ -193,12 +193,6 @@ int __os_aio_kqueue_init(ENV *, DB_AIO_CONTEXT *);
  */
 int __os_aio_pool_init(ENV *, DB_AIO_CONTEXT *);
 
-/*
- * PUBLIC: int __os_aio_iocp_init (ENV *, DB_AIO_CONTEXT *);
- *	Install the Windows IOCP native file-AIO backend (HAVE_IOCP builds
- *	only).  Returns 0 and sets ctx->backend on success.
- */
-int __os_aio_iocp_init(ENV *, DB_AIO_CONTEXT *);
 
 /* Queue depth requested at create time; backends may clamp. */
 #define DB_AIO_DEFAULT_DEPTH 64

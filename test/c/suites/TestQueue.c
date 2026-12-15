@@ -17,10 +17,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#ifndef _WINDOWS
 #include <sys/time.h>
 #include <unistd.h>
-#endif
 
 #include "dbinc/queue.h"
 #include "dbinc/shqueue.h"

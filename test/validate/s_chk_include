@@ -26,7 +26,6 @@ done |
 sed -e '/^build/d' \
     -e '/^clib\/getopt.c/d' \
     -e '/^dbinc\/mutex_int.h.*<sys\/mman.h>/d' \
-    -e '/^dbinc\/win_db.h:/d' \
     -e '/^mutex\/tm.c/d' \
     -e '/^os\/os_map.c.*<sys\/mman.h>/d' \
     > $t2

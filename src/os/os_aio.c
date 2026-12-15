@@ -13,7 +13,7 @@
  *
  * The synchronous backend performs each submitted op inline and invokes its
  * completion immediately; it is the behaviour-preserving default and the
- * fallback when no platform async backend (io_uring/kqueue/IOCP/POSIX aio) is
+ * fallback when no platform async backend (io_uring/kqueue/POSIX aio) is
  * available or enabled.  Platform backends plug in via DB_AIO_BACKEND.
  */
 #include "db_config.h"
@@ -54,7 +54,7 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
      * Probe and install a platform backend in preference order; on
      * failure the context stays on the synchronous fallback
      * (backend == NULL).  Native file-completion engines first
-     * (io_uring on Linux, IOCP on Windows, kqueue+aio on BSD), then
+     * (io_uring on Linux, kqueue+aio on BSD), then
      * POSIX aio (Solaris/illumos, macOS), then the portable thread-pool
      * offload as the last-resort async path.
      */
