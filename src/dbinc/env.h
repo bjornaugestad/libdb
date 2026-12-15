@@ -147,4 +147,24 @@ struct __env {
     u_int32_t flags;
 };
 
+static inline uint32_t env_get_flags(const ENV *env)
+{
+    return env->flags;
+}
+
+static inline uint32_t env_isset_flags(const ENV *env, uint32_t mask)
+{
+    return env->flags & mask;
+}
+
+static inline void env_set_flags(ENV *env, uint32_t mask)
+{
+    env->flags |= mask;
+}
+
+static inline void env_clear_flags(ENV *env, uint32_t mask)
+{
+    env->flags &= ~mask;
+}
+
 #endif /* _DB_ENV_H_ */

@@ -541,7 +541,7 @@ typedef enum {
  * be NULL.
  */
 #define	ALIVE_ON(env)		((env)->dbenv->is_alive != NULL)
-#define	CDB_LOCKING(env)	f_isset((env)->flags, ENV_CDB)
+#define	CDB_LOCKING(env)	env_isset_flags((env), ENV_CDB)
 #define	CRYPTO_ON(env)		((env)->crypto_handle != NULL)
 #define	LOCKING_ON(env)		((env)->lk_handle != NULL)
 #define	LOGGING_ON(env)		((env)->lg_handle != NULL)
@@ -567,11 +567,11 @@ typedef enum {
 
 /* Initialization methods are often illegal before/after open is called. */
 #define	ENV_ILLEGAL_AFTER_OPEN(env, name)				\
-    if (f_isset(((env))->flags, ENV_OPEN_CALLED))				\
+    if (env_isset_flags((env), ENV_OPEN_CALLED))				\
         return (__db_mi_open(env, name, 1));
 
 #define	ENV_ILLEGAL_BEFORE_OPEN(env, name)				\
-    if (!f_isset(((env))->flags, ENV_OPEN_CALLED))				\
+    if (!env_isset_flags((env), ENV_OPEN_CALLED))				\
         return (__db_mi_open(env, name, 0));
 
 /* We're not actually user hostile, honest. */
@@ -584,7 +584,7 @@ typedef enum {
         return (__env_not_config(env, i, flags));
 
 #define	ENV_NOT_CONFIGURED(env, handle, i, mask)			\
-    if (f_isset(((env))->flags, ENV_OPEN_CALLED))				\
+    if (env_isset_flags((env), ENV_OPEN_CALLED))				\
         ENV_REQUIRES_CONFIG(env, handle, i, mask)
 
 #define	ENV_ENTER_RET(env, ip, ret) do {				\
@@ -744,7 +744,7 @@ typedef struct __flag_map {
         return (__db_mi_open((dbp)->env, name, 0));
 /* Some initialization methods are illegal if environment isn't local. */
 #define	DB_ILLEGAL_IN_ENV(dbp, name)					\
-    if (!f_isset(((dbp)->env)->flags, ENV_DBLOCAL))				\
+    if (!env_isset_flags((dbp)->env, ENV_DBLOCAL))				\
         return (__db_mi_env((dbp)->env, name));
 #define	DB_ILLEGAL_METHOD(dbp, flags) {					\
     int __ret;							\
