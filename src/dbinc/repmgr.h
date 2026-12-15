@@ -99,8 +99,6 @@ struct __repmgr_runnable;
 typedef struct __repmgr_runnable REPMGR_RUNNABLE;
 struct __repmgr_site;
 typedef struct __repmgr_site REPMGR_SITE;
-struct __cond_waiters_table;
-typedef struct __cond_waiters_table COND_WAITERS_TABLE;
 
 /* Current Group Membership DB format ID. */
 #define REPMGR_GMDB_FMT_VERSION 1

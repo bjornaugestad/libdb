@@ -13,7 +13,7 @@ typedef struct ___fop_create_42_args {
     uint32_t mode;
 } __fop_create_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_create_42_desc[];
+extern DB_LOG_RECSPEC __fop_create_42_desc[];
 static inline int __fop_create_42_read(ENV *env, void *data, __fop_create_42_args **arg)
 {
     *arg = NULL;
@@ -31,7 +31,7 @@ typedef struct ___fop_create_args {
     uint32_t mode;
 } __fop_create_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_create_desc[];
+extern DB_LOG_RECSPEC __fop_create_desc[];
 static inline int __fop_create_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    const DBT *name, const DBT *dirname, uint32_t appname,
                                    uint32_t mode)
@@ -59,7 +59,7 @@ typedef struct ___fop_remove_args {
     uint32_t appname;
 } __fop_remove_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_remove_desc[];
+extern DB_LOG_RECSPEC __fop_remove_desc[];
 static inline int __fop_remove_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    const DBT *name, const DBT *fid, uint32_t appname)
 {
@@ -89,7 +89,7 @@ typedef struct ___fop_write_42_args {
     uint32_t flag;
 } __fop_write_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_write_42_desc[];
+extern DB_LOG_RECSPEC __fop_write_42_desc[];
 static inline int __fop_write_42_read(ENV *env, void *data, __fop_write_42_args **arg)
 {
     *arg = NULL;
@@ -111,7 +111,7 @@ typedef struct ___fop_write_args {
     uint32_t flag;
 } __fop_write_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_write_desc[];
+extern DB_LOG_RECSPEC __fop_write_desc[];
 static inline int __fop_write_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   const DBT *name, const DBT *dirname, uint32_t appname,
                                   uint32_t pgsize, db_pgno_t pageno, uint32_t offset,
@@ -143,14 +143,14 @@ typedef struct ___fop_rename_42_args {
     uint32_t appname;
 } __fop_rename_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_rename_42_desc[];
+extern DB_LOG_RECSPEC __fop_rename_42_desc[];
 static inline int __fop_rename_42_read(ENV *env, void *data, __fop_rename_42_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, NULL, NULL, data, __fop_rename_42_desc,
                               sizeof(__fop_rename_42_args), (void **)arg));
 }
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_rename_noundo_46_desc[];
+extern DB_LOG_RECSPEC __fop_rename_noundo_46_desc[];
 static inline int __fop_rename_noundo_46_read(ENV *env, void *data, __fop_rename_42_args **arg)
 {
     *arg = NULL;
@@ -170,7 +170,7 @@ typedef struct ___fop_rename_args {
     uint32_t appname;
 } __fop_rename_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_rename_desc[];
+extern DB_LOG_RECSPEC __fop_rename_desc[];
 static inline int __fop_rename_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    const DBT *oldname, const DBT *newname, const DBT *dirname,
                                    const DBT *fileid, uint32_t appname)
@@ -188,7 +188,7 @@ static inline int __fop_rename_read(ENV *env, void *data, __fop_rename_args **ar
     return (__log_read_record(env, NULL, NULL, data, __fop_rename_desc, sizeof(__fop_rename_args),
                               (void **)arg));
 }
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_rename_noundo_desc[];
+extern DB_LOG_RECSPEC __fop_rename_noundo_desc[];
 static inline int __fop_rename_noundo_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                           const DBT *oldname, const DBT *newname,
                                           const DBT *dirname, const DBT *fileid, uint32_t appname)
@@ -218,7 +218,7 @@ typedef struct ___fop_file_remove_args {
     uint32_t child;
 } __fop_file_remove_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __fop_file_remove_desc[];
+extern DB_LOG_RECSPEC __fop_file_remove_desc[];
 static inline int __fop_file_remove_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                         const DBT *real_fid, const DBT *tmp_fid, const DBT *name,
                                         uint32_t appname, uint32_t child)

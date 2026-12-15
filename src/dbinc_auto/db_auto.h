@@ -18,7 +18,7 @@ typedef struct ___db_addrem_args {
     DB_LSN pagelsn;
 } __db_addrem_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_addrem_desc[];
+extern DB_LOG_RECSPEC __db_addrem_desc[];
 static inline int __db_addrem_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   uint32_t opcode, db_pgno_t pgno, uint32_t indx, uint32_t nbytes,
                                   const DBT *hdr, const DBT *dbt, DB_LSN *pagelsn)
@@ -53,7 +53,7 @@ typedef struct ___db_addrem_42_args {
     DB_LSN pagelsn;
 } __db_addrem_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_addrem_42_desc[];
+extern DB_LOG_RECSPEC __db_addrem_42_desc[];
 static inline int __db_addrem_42_read(ENV *env, DB **dbpp, void *td, void *data,
                                       __db_addrem_42_args **arg)
 {
@@ -77,7 +77,7 @@ typedef struct ___db_big_args {
     DB_LSN nextlsn;
 } __db_big_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_big_desc[];
+extern DB_LOG_RECSPEC __db_big_desc[];
 static inline int __db_big_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                uint32_t opcode, db_pgno_t pgno, db_pgno_t prev_pgno,
                                db_pgno_t next_pgno, const DBT *dbt, DB_LSN *pagelsn,
@@ -113,7 +113,7 @@ typedef struct ___db_big_42_args {
     DB_LSN nextlsn;
 } __db_big_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_big_42_desc[];
+extern DB_LOG_RECSPEC __db_big_42_desc[];
 static inline int __db_big_42_read(ENV *env, DB **dbpp, void *td, void *data,
                                    __db_big_42_args **arg)
 {
@@ -132,7 +132,7 @@ typedef struct ___db_ovref_args {
     DB_LSN lsn;
 } __db_ovref_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_ovref_desc[];
+extern DB_LOG_RECSPEC __db_ovref_desc[];
 static inline int __db_ovref_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, int32_t adjust, DB_LSN *lsn)
 {
@@ -164,7 +164,7 @@ typedef struct ___db_relink_42_args {
     DB_LSN lsn_next;
 } __db_relink_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_relink_42_desc[];
+extern DB_LOG_RECSPEC __db_relink_42_desc[];
 static inline int __db_relink_42_read(ENV *env, DB **dbpp, void *td, void *data,
                                       __db_relink_42_args **arg)
 {
@@ -184,7 +184,7 @@ typedef struct ___db_debug_args {
     uint32_t arg_flags;
 } __db_debug_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_debug_desc[];
+extern DB_LOG_RECSPEC __db_debug_desc[];
 static inline int __db_debug_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  const DBT *op, int32_t fileid, const DBT *key, const DBT *data,
                                  uint32_t arg_flags)
@@ -212,7 +212,7 @@ typedef struct ___db_noop_args {
     DB_LSN prevlsn;
 } __db_noop_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_noop_desc[];
+extern DB_LOG_RECSPEC __db_noop_desc[];
 static inline int __db_noop_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 db_pgno_t pgno, DB_LSN *prevlsn)
 {
@@ -242,7 +242,7 @@ typedef struct ___db_pg_alloc_42_args {
     db_pgno_t next;
 } __db_pg_alloc_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_alloc_42_desc[];
+extern DB_LOG_RECSPEC __db_pg_alloc_42_desc[];
 static inline int __db_pg_alloc_42_read(ENV *env, DB **dbpp, void *td, void *data,
                                         __db_pg_alloc_42_args **arg)
 {
@@ -265,7 +265,7 @@ typedef struct ___db_pg_alloc_args {
     db_pgno_t last_pgno;
 } __db_pg_alloc_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_alloc_desc[];
+extern DB_LOG_RECSPEC __db_pg_alloc_desc[];
 static inline int __db_pg_alloc_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     DB_LSN *meta_lsn, db_pgno_t meta_pgno, DB_LSN *page_lsn,
                                     db_pgno_t pgno, uint32_t ptype, db_pgno_t next,
@@ -299,7 +299,7 @@ typedef struct ___db_pg_free_42_args {
     db_pgno_t next;
 } __db_pg_free_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_free_42_desc[];
+extern DB_LOG_RECSPEC __db_pg_free_42_desc[];
 static inline int __db_pg_free_42_read(ENV *env, DB **dbpp, void *td, void *data,
                                        __db_pg_free_42_args **arg)
 {
@@ -321,7 +321,7 @@ typedef struct ___db_pg_free_args {
     db_pgno_t last_pgno;
 } __db_pg_free_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_free_desc[];
+extern DB_LOG_RECSPEC __db_pg_free_desc[];
 static inline int __db_pg_free_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    db_pgno_t pgno, DB_LSN *meta_lsn, db_pgno_t meta_pgno,
                                    const DBT *header, db_pgno_t next, db_pgno_t last_pgno)
@@ -348,7 +348,7 @@ typedef struct ___db_cksum_args {
     DB_LSN prev_lsn;
 } __db_cksum_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_cksum_desc[];
+extern DB_LOG_RECSPEC __db_cksum_desc[];
 static inline int __db_cksum_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___db_cksum, 0,
@@ -376,7 +376,7 @@ typedef struct ___db_pg_freedata_42_args {
     DBT data;
 } __db_pg_freedata_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_freedata_42_desc[];
+extern DB_LOG_RECSPEC __db_pg_freedata_42_desc[];
 static inline int __db_pg_freedata_42_read(ENV *env, DB **dbpp, void *td, void *data,
                                            __db_pg_freedata_42_args **arg)
 {
@@ -399,7 +399,7 @@ typedef struct ___db_pg_freedata_args {
     DBT data;
 } __db_pg_freedata_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_freedata_desc[];
+extern DB_LOG_RECSPEC __db_pg_freedata_desc[];
 static inline int __db_pg_freedata_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                        db_pgno_t pgno, DB_LSN *meta_lsn, db_pgno_t meta_pgno,
                                        const DBT *header, db_pgno_t next, db_pgno_t last_pgno,
@@ -431,7 +431,7 @@ typedef struct ___db_pg_init_args {
     DBT data;
 } __db_pg_init_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_init_desc[];
+extern DB_LOG_RECSPEC __db_pg_init_desc[];
 static inline int __db_pg_init_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    db_pgno_t pgno, const DBT *header, const DBT *data)
 {
@@ -463,7 +463,7 @@ typedef struct ___db_pg_sort_44_args {
     DBT list;
 } __db_pg_sort_44_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_sort_44_desc[];
+extern DB_LOG_RECSPEC __db_pg_sort_44_desc[];
 static inline int __db_pg_sort_44_read(ENV *env, DB **dbpp, void *td, void *data,
                                        __db_pg_sort_44_args **arg)
 {
@@ -486,7 +486,7 @@ typedef struct ___db_pg_trunc_args {
     DBT list;
 } __db_pg_trunc_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pg_trunc_desc[];
+extern DB_LOG_RECSPEC __db_pg_trunc_desc[];
 static inline int __db_pg_trunc_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     db_pgno_t meta, DB_LSN *meta_lsn, db_pgno_t last_free,
                                     DB_LSN *last_lsn, db_pgno_t next_free, db_pgno_t last_pgno,
@@ -520,7 +520,7 @@ typedef struct ___db_realloc_args {
     DBT list;
 } __db_realloc_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_realloc_desc[];
+extern DB_LOG_RECSPEC __db_realloc_desc[];
 static inline int __db_realloc_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    db_pgno_t prev_pgno, DB_LSN *page_lsn, db_pgno_t next_free,
                                    uint32_t ptype, const DBT *list)
@@ -553,7 +553,7 @@ typedef struct ___db_relink_args {
     DB_LSN lsn_next;
 } __db_relink_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_relink_desc[];
+extern DB_LOG_RECSPEC __db_relink_desc[];
 static inline int __db_relink_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   db_pgno_t pgno, db_pgno_t new_pgno, db_pgno_t prev_pgno,
                                   DB_LSN *lsn_prev, db_pgno_t next_pgno, DB_LSN *lsn_next)
@@ -588,7 +588,7 @@ typedef struct ___db_merge_args {
     int32_t pg_copy;
 } __db_merge_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_merge_desc[];
+extern DB_LOG_RECSPEC __db_merge_desc[];
 static inline int __db_merge_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, DB_LSN *lsn, db_pgno_t npgno, DB_LSN *nlsn,
                                  const DBT *hdr, const DBT *data, int32_t pg_copy)
@@ -620,7 +620,7 @@ typedef struct ___db_pgno_args {
     db_pgno_t npgno;
 } __db_pgno_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __db_pgno_desc[];
+extern DB_LOG_RECSPEC __db_pgno_desc[];
 static inline int __db_pgno_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, db_pgno_t opgno,
                                 db_pgno_t npgno)

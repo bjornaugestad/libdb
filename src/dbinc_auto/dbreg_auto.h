@@ -17,7 +17,7 @@ typedef struct ___dbreg_register_args {
     uint32_t id;
 } __dbreg_register_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __dbreg_register_desc[];
+extern DB_LOG_RECSPEC __dbreg_register_desc[];
 static inline int __dbreg_register_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                        uint32_t opcode, const DBT *name, const DBT *uid,
                                        int32_t fileid, DBTYPE ftype, db_pgno_t meta_pgno,

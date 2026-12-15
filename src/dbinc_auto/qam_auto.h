@@ -14,7 +14,7 @@ typedef struct ___qam_incfirst_args {
     db_pgno_t meta_pgno;
 } __qam_incfirst_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __qam_incfirst_desc[];
+extern DB_LOG_RECSPEC __qam_incfirst_desc[];
 static inline int __qam_incfirst_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                      db_recno_t recno, db_pgno_t meta_pgno)
 {
@@ -46,7 +46,7 @@ typedef struct ___qam_mvptr_args {
     db_pgno_t meta_pgno;
 } __qam_mvptr_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __qam_mvptr_desc[];
+extern DB_LOG_RECSPEC __qam_mvptr_desc[];
 static inline int __qam_mvptr_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   uint32_t opcode, db_recno_t old_first, db_recno_t new_first,
                                   db_recno_t old_cur, db_recno_t new_cur, DB_LSN *metalsn,
@@ -79,7 +79,7 @@ typedef struct ___qam_del_args {
     db_recno_t recno;
 } __qam_del_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __qam_del_desc[];
+extern DB_LOG_RECSPEC __qam_del_desc[];
 static inline int __qam_del_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 DB_LSN *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno)
 {
@@ -111,7 +111,7 @@ typedef struct ___qam_add_args {
     DBT olddata;
 } __qam_add_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __qam_add_desc[];
+extern DB_LOG_RECSPEC __qam_add_desc[];
 static inline int __qam_add_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 DB_LSN *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno,
                                 const DBT *data, uint32_t vflag, const DBT *olddata)
@@ -143,7 +143,7 @@ typedef struct ___qam_delext_args {
     DBT data;
 } __qam_delext_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __qam_delext_desc[];
+extern DB_LOG_RECSPEC __qam_delext_desc[];
 static inline int __qam_delext_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    DB_LSN *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno,
                                    const DBT *data)

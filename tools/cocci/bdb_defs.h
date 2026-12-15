@@ -32,7 +32,7 @@
 #define protos		protos
 
 /* Windows DLL import decoration collapses to nothing on the analysis host. */
-#define __DB_IMPORT
+#define 
 
 /*
  * The C++ guard `extern "C" {` trips the C parser inside headers.  spatch

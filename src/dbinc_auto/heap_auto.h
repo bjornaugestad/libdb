@@ -19,7 +19,7 @@ typedef struct ___heap_addrem_args {
     DB_LSN pagelsn;
 } __heap_addrem_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __heap_addrem_desc[];
+extern DB_LOG_RECSPEC __heap_addrem_desc[];
 static inline int __heap_addrem_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     uint32_t opcode, db_pgno_t pgno, uint32_t indx, uint32_t nbytes,
                                     const DBT *hdr, const DBT *dbt, DB_LSN *pagelsn)
@@ -52,7 +52,7 @@ typedef struct ___heap_pg_alloc_args {
     db_pgno_t last_pgno;
 } __heap_pg_alloc_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __heap_pg_alloc_desc[];
+extern DB_LOG_RECSPEC __heap_pg_alloc_desc[];
 static inline int __heap_pg_alloc_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                       DB_LSN *meta_lsn, db_pgno_t meta_pgno, db_pgno_t pgno,
                                       uint32_t ptype, db_pgno_t last_pgno)
@@ -86,7 +86,7 @@ typedef struct ___heap_trunc_meta_args {
     DB_LSN pagelsn;
 } __heap_trunc_meta_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __heap_trunc_meta_desc[];
+extern DB_LOG_RECSPEC __heap_trunc_meta_desc[];
 static inline int __heap_trunc_meta_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                         db_pgno_t pgno, uint32_t last_pgno, uint32_t key_count,
                                         uint32_t record_count, uint32_t curregion,
@@ -120,7 +120,7 @@ typedef struct ___heap_trunc_page_args {
     DB_LSN pagelsn;
 } __heap_trunc_page_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __heap_trunc_page_desc[];
+extern DB_LOG_RECSPEC __heap_trunc_page_desc[];
 static inline int __heap_trunc_page_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                         db_pgno_t pgno, const DBT *old_data, uint32_t is_region,
                                         DB_LSN *pagelsn)

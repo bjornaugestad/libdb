@@ -91,15 +91,6 @@ extern "C" {
 #endif
 
 /*
- * The Windows compiler needs to be told about structures that are available
- * outside a dll.
- */
-#if defined(DB_WIN32) && defined(_MSC_VER) && \
-    !defined(DB_CREATE_DLL) && !defined(_LIB)
-#define	__DB_IMPORT __declspec(dllimport)
-#else
-#define	__DB_IMPORT
-#endif
 
 /*******************************************************
  * Forward structure declarations.

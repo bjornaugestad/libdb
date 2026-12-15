@@ -84,7 +84,7 @@ egrep '^#define' $d/src/dbinc/*.h $d/src/dbinc/*.in |
 	-e '/^__lock_locker_hash/d' \
 	-e '/^i_/d' \
 	-e '/_H_/d' \
-	-e '/__DB_IMPORT/d' \
+	-e '//d' \
 	-e '/LOG_DBT_SIZE/d' \
 	-e '/__mutex_timedlock/d' \
 	-e '/__mutex_tryrdlock/d' \

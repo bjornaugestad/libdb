@@ -14,7 +14,7 @@ typedef struct ___crdel_metasub_args {
     DB_LSN lsn;
 } __crdel_metasub_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __crdel_metasub_desc[];
+extern DB_LOG_RECSPEC __crdel_metasub_desc[];
 static inline int __crdel_metasub_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                       db_pgno_t pgno, const DBT *page, DB_LSN *lsn)
 {
@@ -43,7 +43,7 @@ typedef struct ___crdel_inmem_create_args {
     uint32_t pgsize;
 } __crdel_inmem_create_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __crdel_inmem_create_desc[];
+extern DB_LOG_RECSPEC __crdel_inmem_create_desc[];
 static inline int __crdel_inmem_create_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                            int32_t fileid, const DBT *name, const DBT *fid,
                                            uint32_t pgsize)
@@ -71,7 +71,7 @@ typedef struct ___crdel_inmem_rename_args {
     DBT fid;
 } __crdel_inmem_rename_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __crdel_inmem_rename_desc[];
+extern DB_LOG_RECSPEC __crdel_inmem_rename_desc[];
 static inline int __crdel_inmem_rename_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                            const DBT *oldname, const DBT *newname, const DBT *fid)
 {
@@ -96,7 +96,7 @@ typedef struct ___crdel_inmem_remove_args {
     DBT fid;
 } __crdel_inmem_remove_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __crdel_inmem_remove_desc[];
+extern DB_LOG_RECSPEC __crdel_inmem_remove_desc[];
 static inline int __crdel_inmem_remove_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                            const DBT *name, const DBT *fid)
 {

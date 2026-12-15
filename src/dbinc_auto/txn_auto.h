@@ -13,7 +13,7 @@ typedef struct ___txn_regop_42_args {
     DBT locks;
 } __txn_regop_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_regop_42_desc[];
+extern DB_LOG_RECSPEC __txn_regop_42_desc[];
 static inline int __txn_regop_42_read(ENV *env, void *data, __txn_regop_42_args **arg)
 {
     *arg = NULL;
@@ -31,7 +31,7 @@ typedef struct ___txn_regop_args {
     DBT locks;
 } __txn_regop_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_regop_desc[];
+extern DB_LOG_RECSPEC __txn_regop_desc[];
 static inline int __txn_regop_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   uint32_t opcode, int32_t timestamp, uint32_t envid,
                                   const DBT *locks)
@@ -60,7 +60,7 @@ typedef struct ___txn_ckp_42_args {
     uint32_t rep_gen;
 } __txn_ckp_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_ckp_42_desc[];
+extern DB_LOG_RECSPEC __txn_ckp_42_desc[];
 static inline int __txn_ckp_42_read(ENV *env, void *data, __txn_ckp_42_args **arg)
 {
     *arg = NULL;
@@ -79,7 +79,7 @@ typedef struct ___txn_ckp_args {
     uint32_t spare;
 } __txn_ckp_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_ckp_desc[];
+extern DB_LOG_RECSPEC __txn_ckp_desc[];
 static inline int __txn_ckp_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 DB_LSN *ckp_lsn, DB_LSN *last_ckp, int32_t timestamp,
                                 uint32_t envid, uint32_t spare)
@@ -106,7 +106,7 @@ typedef struct ___txn_child_args {
     DB_LSN c_lsn;
 } __txn_child_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_child_desc[];
+extern DB_LOG_RECSPEC __txn_child_desc[];
 static inline int __txn_child_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   uint32_t child, DB_LSN *c_lsn)
 {
@@ -136,7 +136,7 @@ typedef struct ___txn_xa_regop_42_args {
     DBT locks;
 } __txn_xa_regop_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_xa_regop_42_desc[];
+extern DB_LOG_RECSPEC __txn_xa_regop_42_desc[];
 static inline int __txn_xa_regop_42_read(ENV *env, void *data, __txn_xa_regop_42_args **arg)
 {
     *arg = NULL;
@@ -154,7 +154,7 @@ typedef struct ___txn_prepare_args {
     DBT locks;
 } __txn_prepare_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_prepare_desc[];
+extern DB_LOG_RECSPEC __txn_prepare_desc[];
 static inline int __txn_prepare_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     uint32_t opcode, const DBT *gid, DB_LSN *begin_lsn,
                                     const DBT *locks)
@@ -181,7 +181,7 @@ typedef struct ___txn_recycle_args {
     uint32_t max;
 } __txn_recycle_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __txn_recycle_desc[];
+extern DB_LOG_RECSPEC __txn_recycle_desc[];
 static inline int __txn_recycle_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     uint32_t min, uint32_t max)
 {

@@ -16,7 +16,7 @@ typedef struct ___repmgr_member_args {
     uint32_t port;
 } __repmgr_member_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __repmgr_member_desc[];
+extern DB_LOG_RECSPEC __repmgr_member_desc[];
 static inline int __repmgr_member_log(ENV *env, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                       uint32_t version, uint32_t prev_status, uint32_t status,
                                       const DBT *host, uint32_t port)

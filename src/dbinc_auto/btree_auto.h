@@ -25,7 +25,7 @@ typedef struct ___bam_split_args {
     DBT rentry;
 } __bam_split_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_split_desc[];
+extern DB_LOG_RECSPEC __bam_split_desc[];
 static inline int __bam_split_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   uint32_t opflags, db_pgno_t left, DB_LSN *llsn, db_pgno_t right,
                                   DB_LSN *rlsn, uint32_t indx, db_pgno_t npgno, DB_LSN *nlsn,
@@ -71,7 +71,7 @@ typedef struct ___bam_split_48_args {
     uint32_t opflags;
 } __bam_split_48_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_split_48_desc[];
+extern DB_LOG_RECSPEC __bam_split_48_desc[];
 static inline int __bam_split_48_read(ENV *env, DB **dbpp, void *td, void *data,
                                       __bam_split_48_args **arg)
 {
@@ -97,7 +97,7 @@ typedef struct ___bam_split_42_args {
     uint32_t opflags;
 } __bam_split_42_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_split_42_desc[];
+extern DB_LOG_RECSPEC __bam_split_42_desc[];
 static inline int __bam_split_42_read(ENV *env, DB **dbpp, void *td, void *data,
                                       __bam_split_42_args **arg)
 {
@@ -119,7 +119,7 @@ typedef struct ___bam_rsplit_args {
     DB_LSN rootlsn;
 } __bam_rsplit_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_rsplit_desc[];
+extern DB_LOG_RECSPEC __bam_rsplit_desc[];
 static inline int __bam_rsplit_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    db_pgno_t pgno, const DBT *pgdbt, db_pgno_t root_pgno,
                                    db_pgno_t nrec, const DBT *rootent, DB_LSN *rootlsn)
@@ -152,7 +152,7 @@ typedef struct ___bam_adj_args {
     uint32_t is_insert;
 } __bam_adj_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_adj_desc[];
+extern DB_LOG_RECSPEC __bam_adj_desc[];
 static inline int __bam_adj_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t indx_copy,
                                 uint32_t is_insert)
@@ -183,7 +183,7 @@ typedef struct ___bam_cadjust_args {
     uint32_t opflags;
 } __bam_cadjust_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_cadjust_desc[];
+extern DB_LOG_RECSPEC __bam_cadjust_desc[];
 static inline int __bam_cadjust_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, int32_t adjust,
                                     uint32_t opflags)
@@ -213,7 +213,7 @@ typedef struct ___bam_cdel_args {
     uint32_t indx;
 } __bam_cdel_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_cdel_desc[];
+extern DB_LOG_RECSPEC __bam_cdel_desc[];
 static inline int __bam_cdel_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, DB_LSN *lsn, uint32_t indx)
 {
@@ -246,7 +246,7 @@ typedef struct ___bam_repl_args {
     uint32_t suffix;
 } __bam_repl_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_repl_desc[];
+extern DB_LOG_RECSPEC __bam_repl_desc[];
 static inline int __bam_repl_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t isdeleted,
                                  const DBT *orig, const DBT *repl, uint32_t prefix, uint32_t suffix)
@@ -280,7 +280,7 @@ typedef struct ___bam_irep_args {
     DBT old;
 } __bam_irep_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_irep_desc[];
+extern DB_LOG_RECSPEC __bam_irep_desc[];
 static inline int __bam_irep_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t ptype,
                                  const DBT *hdr, const DBT *data, const DBT *old)
@@ -310,7 +310,7 @@ typedef struct ___bam_root_args {
     DB_LSN meta_lsn;
 } __bam_root_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_root_desc[];
+extern DB_LOG_RECSPEC __bam_root_desc[];
 static inline int __bam_root_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t meta_pgno, db_pgno_t root_pgno, DB_LSN *meta_lsn)
 {
@@ -342,7 +342,7 @@ typedef struct ___bam_curadj_args {
     uint32_t to_indx;
 } __bam_curadj_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_curadj_desc[];
+extern DB_LOG_RECSPEC __bam_curadj_desc[];
 static inline int __bam_curadj_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    db_ca_mode mode, db_pgno_t from_pgno, db_pgno_t to_pgno,
                                    db_pgno_t left_pgno, uint32_t first_indx, uint32_t from_indx,
@@ -375,7 +375,7 @@ typedef struct ___bam_rcuradj_args {
     uint32_t order;
 } __bam_rcuradj_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_rcuradj_desc[];
+extern DB_LOG_RECSPEC __bam_rcuradj_desc[];
 static inline int __bam_rcuradj_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     ca_recno_arg mode, db_pgno_t root, db_recno_t recno,
                                     uint32_t order)
@@ -408,7 +408,7 @@ typedef struct ___bam_relink_43_args {
     DB_LSN lsn_next;
 } __bam_relink_43_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_relink_43_desc[];
+extern DB_LOG_RECSPEC __bam_relink_43_desc[];
 static inline int __bam_relink_43_read(ENV *env, DB **dbpp, void *td, void *data,
                                        __bam_relink_43_args **arg)
 {
@@ -431,7 +431,7 @@ typedef struct ___bam_merge_44_args {
     DBT ind;
 } __bam_merge_44_args;
 
-extern __DB_IMPORT DB_LOG_RECSPEC __bam_merge_44_desc[];
+extern DB_LOG_RECSPEC __bam_merge_44_desc[];
 static inline int __bam_merge_44_read(ENV *env, DB **dbpp, void *td, void *data,
                                       __bam_merge_44_args **arg)
 {
