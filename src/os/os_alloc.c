@@ -10,21 +10,6 @@
 
 #include "db_int.h"
 
-#ifdef HAVE_FAULT_INJECT
-#include "fi_alloc.h" /* Malloc-failure injection (--enable-faultinject). */
-/*
- * FI_FAIL() --
- *	Consulted once per allocation from the __os_* seam.  Non-zero when
- *	injection is armed and this is the allocation that should fail; the
- *	caller then skips the real allocator and its existing OOM branch
- *	runs exactly as for a real malloc() failure.  Compiles to constant
- *	0 in production, so a stock build is bit-for-bit unchanged.
- */
-#define FI_FAIL() __db_fi_fail()
-#else
-#define FI_FAIL() 0
-#endif
-
 /*
  * !!!
  * Correct for systems that return NULL when you allocate 0 bytes of memory.
@@ -66,10 +51,7 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
     if (ptr == NULL)
         return (__os_umalloc(env, size, storep));
 
-    if (FI_FAIL())
-        *(void **)storep = NULL;
-    else
-        *(void **)storep = realloc(ptr, size);
+    *(void **)storep = realloc(ptr, size);
     if (*(void **)storep == NULL) {
         if ((ret = __os_get_errno_ret_zero()) == 0) {
             ret = ENOMEM;
@@ -142,10 +124,7 @@ int __os_malloc(ENV *env, size_t size, void *storep)
     if (size == 0)
         ++size;
 
-    if (FI_FAIL())
-        p = NULL;
-    else
-        p = malloc(size);
+    p = malloc(size);
     if (p == NULL) {
         /*
          * Some C libraries don't correctly set errno when malloc(3)
@@ -188,10 +167,7 @@ int __os_realloc(ENV *env, size_t size, void *storep)
      * Don't overwrite the original pointer, there are places in DB we
      * try to continue after realloc fails.
      */
-    if (FI_FAIL())
-        p = NULL;
-    else
-        p = realloc(ptr, size);
+    p = realloc(ptr, size);
     if (p == NULL) {
         /*
          * Some C libraries don't correctly set errno when malloc(3)
