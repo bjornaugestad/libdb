@@ -141,7 +141,6 @@ typedef volatile unsigned char tsl_t;
  */
 #define MUTEX_SET(tsl) (__atomic_exchange_n((tsl), 1, __ATOMIC_ACQUIRE) == 0)
 #define MUTEX_UNSET(tsl) __atomic_store_n((tsl), 0, __ATOMIC_RELEASE)
-#define MUTEX_INIT(tsl) (MUTEX_UNSET(tsl), 0)
 #define MUTEX_MEMBAR(addr)                                                                         \
     ({                                                                                             \
         __atomic_thread_fence(__ATOMIC_SEQ_CST);                                                   \
@@ -180,7 +179,6 @@ typedef volatile unsigned char tsl_t;
     })
 
 #define MUTEX_UNSET(tsl) (*(tsl_t *)(tsl) = 0)
-#define MUTEX_INIT(tsl) (MUTEX_UNSET(tsl), 0)
 /*
  * We need to pass a valid address to generate the memory barrier
  * otherwise PURIFY will complain.  Use something referenced recently

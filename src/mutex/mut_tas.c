@@ -94,11 +94,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
         atomic_init(&mutexp->sharecount, 0);
     else
 #endif
-        if (MUTEX_INIT(&mutexp->tas)) {
-        ret = __os_get_syserr();
-        __db_syserr(env, ret, DB_STR("2029", "TAS: mutex initialize"));
-        return (__os_posix_err(ret));
-    }
+        MUTEX_UNSET(&mutexp->tas);
 #ifdef HAVE_MUTEX_HYBRID
     if ((ret = __db_pthread_mutex_init(env, mutex, flags | DB_MUTEX_SELF_BLOCK)) != 0)
         return ret;
