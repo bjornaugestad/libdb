@@ -444,13 +444,10 @@ thawed:
      * Update the hash bucket search statistics -- do now because our next
      * search may be for a different bucket. Are these too frequent also?
      */
-    STAT_INC_VERB(env, mpool, hash_search, c_mp->stat.st_hash_searches, __memp_fn(dbmfp),
-                  *pgnoaddr);
+    c_mp->stat.st_hash_searches++;
     if (st_hsearch > c_mp->stat.st_hash_longest)
-        STAT_SET_VERB(env, mpool, hash_longest, c_mp->stat.st_hash_longest, st_hsearch,
-                      __memp_fn(dbmfp), *pgnoaddr);
-    STAT_ADJUST_VERB(env, mpool, hash_examined, c_mp->stat.st_hash_examined, st_hsearch,
-                     __memp_fn(dbmfp), *pgnoaddr);
+        c_mp->stat.st_hash_longest = st_hsearch;
+    c_mp->stat.st_hash_examined += st_hsearch;
 #endif
 
     /*

@@ -222,14 +222,10 @@ typedef struct __fn {
     do {								\
         (val) += (amount);					\
     } while (0)
-#define	STAT_ADJUST_VERB(env, cat, subcat, val, amount, id1, id2)	\
-    do {								\
-        (val) += (amount);					\
-    } while (0)
 #define	STAT_INC(env, cat, subcat, val, id) 				\
     STAT_ADJUST(env, cat, subcat, (val), 1, (id))
 #define	STAT_INC_VERB(env, cat, subcat, val, id1, id2) 			\
-    STAT_ADJUST_VERB((env), cat, subcat, (val), 1, (id1), (id2))
+    STAT_ADJUST((env), cat, subcat, (val), 1, (id1))
 /*
  * STAT_DEC() subtracts one rather than adding (-1) with STAT_ADJUST(); the
  * latter might generate a compilation warning for an unsigned value.
@@ -244,19 +240,13 @@ typedef struct __fn {
     do {								\
         (val) = (newval);					\
     } while (0)
-#define	STAT_SET_VERB(env, cat, subcat, val, newval, id1, id2) 		\
-    do {								\
-        (val) = (newval);					\
-    } while (0)
 #else
 #define	STAT(x)							NOP_STATEMENT
 #define	STAT_ADJUST(env, cat, subcat, val, amt, id)		NOP_STATEMENT
-#define	STAT_ADJUST_VERB(env, cat, subcat, val, amt, id1, id2)	NOP_STATEMENT
 #define	STAT_INC(env, cat, subcat, val, id)			NOP_STATEMENT
 #define	STAT_INC_VERB(env, cat, subcat, val, id1, id2)		NOP_STATEMENT
 #define	STAT_DEC(env, cat, subcat, val, id)			NOP_STATEMENT
 #define	STAT_SET(env, cat, subcat, val, newval, id)		NOP_STATEMENT
-#define	STAT_SET_VERB(env, cat, subcat, val, newval, id1, id2)	NOP_STATEMENT
 #endif
 
 
