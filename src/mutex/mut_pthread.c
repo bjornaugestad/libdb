@@ -203,7 +203,7 @@ inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUT
 
 #ifdef MUTEX_DIAG
     printf("condwait %ld %x wait busy %x count %d\n", mutex, pthread_self(),
-           MUTEXP_BUSY_FIELD(mutexp), mutexp->wait);
+           MUTEXP_BUSY_FIELD(mutexp), atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
 #endif
     PERFMON4(env, mutex, suspend, mutex, TRUE, mutexp->alloc_id, mutexp);
 
@@ -455,7 +455,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
      * is still locked.  The holder will clear DB_MUTEX_LOCKED
      * before checking the wait counter.
      */
-    mutexp->wait++;
+    atomic_fetch_add_explicit(&mutexp->wait, 1, memory_order_relaxed);
     atomic_thread_fence(memory_order_seq_cst);
     while (exclusive ? MUTEXP_IS_BUSY(mutexp)
                      : atomic_read(&mutexp->sharecount) == MUTEX_SHARE_ISEXCLUSIVE) {
@@ -469,7 +469,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
         atomic_thread_fence(memory_order_seq_cst);
     }
 
-    mutexp->wait--;
+    atomic_fetch_sub_explicit(&mutexp->wait, 1, memory_order_relaxed);
 
     /* #2471: HP-UX can sporadically return EFAULT. See above */
     ret = pthread_mutex_unlock(&mutexp->u.m.mutex);
@@ -517,7 +517,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 
     mutexp = MUTEXP_SET(env, mutex);
 #if defined(MUTEX_DIAG) && defined(HAVE_MUTEX_HYBRID)
-    waiters = mutexp->wait;
+    waiters = atomic_load_explicit(&mutexp->wait, memory_order_relaxed);
 #endif
 
 #if !defined(HAVE_MUTEX_HYBRID) && defined(DIAGNOSTIC)
@@ -563,9 +563,9 @@ err:
         return (__env_panic(env, ret));
     }
 #if defined(MUTEX_DIAG) && defined(HAVE_MUTEX_HYBRID)
-    if (!MUTEXP_IS_BUSY(mutexp) && mutexp->wait != 0)
+    if (!MUTEXP_IS_BUSY(mutexp) && atomic_load_explicit(&mutexp->wait, memory_order_relaxed) != 0)
         printf("unlock %ld %x busy %x waiters %d/%d\n", mutex, pthread_self(), ret,
-               MUTEXP_BUSY_FIELD(mutexp), waiters, mutexp->wait);
+               MUTEXP_BUSY_FIELD(mutexp), waiters, atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
 #endif
     return ret;
 }

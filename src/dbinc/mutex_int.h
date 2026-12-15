@@ -139,7 +139,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
     _Atomic int sharecount;
 #endif
 #ifdef HAVE_MUTEX_HYBRID
-    volatile uint32_t wait; /* Count of waiters. */
+    _Atomic uint32_t wait; /* Count of waiters. */
 #endif
     pid_t pid;         /* Process owning mutex */
     db_threadid_t tid; /* Thread owning mutex */

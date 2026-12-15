@@ -96,6 +96,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 #endif
         atomic_store_explicit(&mutexp->tas, 0, memory_order_release);
 #ifdef HAVE_MUTEX_HYBRID
+    atomic_store_explicit(&mutexp->wait, 0, memory_order_relaxed);
     if ((ret = __db_pthread_mutex_init(env, mutex, flags | DB_MUTEX_SELF_BLOCK)) != 0)
         return ret;
 #endif
@@ -485,7 +486,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 
     mutexp = MUTEXP_SET(env, mutex);
 #if defined(HAVE_MUTEX_HYBRID) && defined(MUTEX_DIAG)
-    waiters = mutexp->wait;
+    waiters = atomic_load_explicit(&mutexp->wait, memory_order_relaxed);
 #endif
 
 #if defined(DIAGNOSTIC)
@@ -533,13 +534,13 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 
     /* Prevent the load of wait from being hoisted before releasing the lock */
     atomic_thread_fence(memory_order_seq_cst);
-    if (mutexp->wait && (ret = __db_pthread_mutex_unlock(env, mutex)) != 0)
+    if (atomic_load_explicit(&mutexp->wait, memory_order_relaxed) && (ret = __db_pthread_mutex_unlock(env, mutex)) != 0)
         return ret;
 
 #ifdef MUTEX_DIAG
-    if (mutexp->wait)
+    if (atomic_load_explicit(&mutexp->wait, memory_order_relaxed))
         printf("tas_unlock %ld %x waiters! busy %x waiters %d/%d\n", mutex, pthread_self(),
-               MUTEXP_BUSY_FIELD(mutexp), waiters, mutexp->wait);
+               MUTEXP_BUSY_FIELD(mutexp), waiters, atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
 #endif
 #endif
 
