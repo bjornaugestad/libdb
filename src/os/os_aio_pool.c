@@ -119,17 +119,17 @@ static void *__aio_pool_worker(void *arg __attribute__((unused)))
     }
 }
 
-static void __aio_atfork_prepare()
+static void __aio_atfork_prepare(void)
 {
     (void)pthread_mutex_lock(&g_lock);
 }
 
-static void __aio_atfork_parent()
+static void __aio_atfork_parent(void)
 {
     (void)pthread_mutex_unlock(&g_lock);
 }
 
-static void __aio_atfork_child()
+static void __aio_atfork_child(void)
 {
     AIO_POOL_STATE *st;
 
@@ -166,13 +166,13 @@ static void __aio_atfork_child()
     }
 }
 
-static void __aio_install_atfork()
+static void __aio_install_atfork(void)
 {
     (void)pthread_atfork(__aio_atfork_prepare, __aio_atfork_parent, __aio_atfork_child);
 }
 
 /* Start the pool on first use.  Caller holds g_lock.  Returns 0 on success. */
-static int __aio_pool_start_locked()
+static int __aio_pool_start_locked(void)
 {
     int i;
 
