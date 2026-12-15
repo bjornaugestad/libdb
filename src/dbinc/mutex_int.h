@@ -56,26 +56,6 @@ extern "C" {
  * require getting a pthread_mutex_t, also it would not make sense.
  */
 
-#ifndef HAVE_MUTEX_HYBRID
-#define RET_SET_PTHREAD_LOCK(mutexp, ret)                                                          \
-    do {                                                                                           \
-        if (F_ISSET(mutexp, DB_MUTEX_SHARED))                                                      \
-            RET_SET((pthread_rwlock_wrlock(&(mutexp)->u.rwlock)), ret);                            \
-        else                                                                                       \
-            RET_SET((pthread_mutex_lock(&(mutexp)->u.m.mutex)), ret);                              \
-    } while (0)
-#define RET_SET_PTHREAD_TRYLOCK(mutexp, ret)                                                       \
-    do {                                                                                           \
-        if (F_ISSET(mutexp, DB_MUTEX_SHARED))                                                      \
-            RET_SET((pthread_rwlock_trywrlock(&(mutexp)->u.rwlock)), ret);                         \
-        else                                                                                       \
-            RET_SET((pthread_mutex_trylock(&(mutexp)->u.m.mutex)), ret);                           \
-    } while (0)
-#else
-#define RET_SET_PTHREAD_LOCK(mutexp, ret) RET_SET(pthread_mutex_lock(&(mutexp)->u.m.mutex), ret);
-#define RET_SET_PTHREAD_TRYLOCK(mutexp, ret)                                                       \
-    RET_SET(pthread_mutex_trylock(&(mutexp)->u.m.mutex), ret);
-#endif
 
 
 /*********************************************************************

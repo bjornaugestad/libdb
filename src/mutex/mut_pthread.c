@@ -11,39 +11,24 @@
 #include "db_int.h"
 #include "dbinc/lock.h"
 
-/*
- * This is where we load in architecture/compiler specific mutex code.
- */
+static int mutex_lock(DB_MUTEX *mutexp)
+{
+#ifndef HAVE_MUTEX_HYBRID
+    if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+        return pthread_rwlock_wrlock(&mutexp->u.rwlock);
+#endif
+    return pthread_mutex_lock(&mutexp->u.m.mutex);
+}
 
+static int mutex_trylock(DB_MUTEX *mutexp)
+{
+#ifndef HAVE_MUTEX_HYBRID
+    if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+        return pthread_rwlock_trywrlock(&mutexp->u.rwlock);
+#endif
+    return pthread_mutex_trylock(&mutexp->u.m.mutex);
+}
 
-/*
- * According to HP-UX engineers contacted by Netscape,
- * pthread_mutex_unlock() will occasionally return EFAULT for no good reason
- * on mutexes in shared memory regions, and the correct caller behavior
- * is to try again.  Do so, up to EFAULT_RETRY_ATTEMPTS consecutive times.
- * Note that we don't bother to restrict this to HP-UX;
- * it should be harmless elsewhere. [#2471]
- */
-#define EFAULT_RETRY_ATTEMPTS 5
-#define RETRY_ON_EFAULT(func_invocation, ret)                                                      \
-    do {                                                                                           \
-        int i;                                                                                     \
-        i = EFAULT_RETRY_ATTEMPTS;                                                                 \
-        do {                                                                                       \
-            RET_SET((func_invocation), ret);                                                       \
-        } while (ret == EFAULT && --i > 0);                                                        \
-    } while (0)
-
-/*
- * IBM's MVS pthread mutex implementation returns -1 and sets errno rather than
- * returning errno itself.  As -1 is not a valid errno value, assume functions
- * returning -1 have set errno.  If they haven't, return a random error value.
- */
-#define RET_SET(f, ret)                                                                            \
-    do {                                                                                           \
-        if (((ret) = (f)) == -1 && ((ret) = errno) == 0)                                           \
-            (ret) = EAGAIN;                                                                        \
-    } while (0)
 
 /*
  * __db_pthread_mutex_init --
@@ -81,16 +66,16 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             pthread_rwlockattr_t rwlockattr, *rwlockattrp = NULL;
 #ifndef HAVE_MUTEX_THREAD_ONLY
             if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
-                RET_SET((pthread_rwlockattr_init(&rwlockattr)), ret);
+                ret = pthread_rwlockattr_init(&rwlockattr;
                 if (ret != 0)
                     goto err;
-                RET_SET((pthread_rwlockattr_setpshared(&rwlockattr, PTHREAD_PROCESS_SHARED)), ret);
+                ret = pthread_rwlockattr_setpshared(&rwlockattr, PTHREAD_PROCESS_SHARED;
                 rwlockattrp = &rwlockattr;
             }
 #endif
 
             if (ret == 0)
-                RET_SET((pthread_rwlock_init(&mutexp->u.rwlock, rwlockattrp)), ret);
+                ret = pthread_rwlock_init(&mutexp->u.rwlock, rwlockattrp;
             if (rwlockattrp != NULL)
                 (void)pthread_rwlockattr_destroy(rwlockattrp);
 
@@ -102,16 +87,16 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 #endif
 #ifndef HAVE_MUTEX_THREAD_ONLY
         if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
-            RET_SET((pthread_mutexattr_init(&mutexattr)), ret);
+            ret = pthread_mutexattr_init(&mutexattr);
             if (ret != 0)
                 goto err;
-            RET_SET((pthread_mutexattr_setpshared(&mutexattr, PTHREAD_PROCESS_SHARED)), ret);
+            ret = pthread_mutexattr_setpshared(&mutexattr, PTHREAD_PROCESS_SHARED);
             mutexattrp = &mutexattr;
         }
 #endif
 
         if (ret == 0)
-            RET_SET((pthread_mutex_init(&mutexp->u.m.mutex, mutexattrp)), ret);
+            ret = pthread_mutex_init(&mutexp->u.m.mutex, mutexattrp);
 
         if (mutexattrp != NULL)
             (void)pthread_mutexattr_destroy(mutexattrp);
@@ -120,17 +105,17 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
         if (LF_ISSET(DB_MUTEX_SELF_BLOCK)) {
 #ifndef HAVE_MUTEX_THREAD_ONLY
             if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
-                RET_SET((pthread_condattr_init(&condattr)), ret);
+                ret = pthread_condattr_init(&condattr);
                 if (ret != 0)
                     goto err;
 
                 condattrp = &condattr;
-                RET_SET((pthread_condattr_setpshared(&condattr, PTHREAD_PROCESS_SHARED)), ret);
+                ret = pthread_condattr_setpshared(&condattr, PTHREAD_PROCESS_SHARED);
             }
 #endif
 
             if (ret == 0)
-                RET_SET((pthread_cond_init(&mutexp->u.m.cond, condattrp)), ret);
+                ret = pthread_cond_init(&mutexp->u.m.cond, condattrp);
 
             F_SET(mutexp, DB_MUTEX_SELF_BLOCK);
             if (condattrp != NULL)
@@ -167,7 +152,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *
     PERFMON4(env, mutex, suspend, mutex, exclusive, mutexp->alloc_id, mutexp);
     if (F_ISSET(dbenv, DB_ENV_FAILCHK)) {
         for (;;) {
-            RET_SET_PTHREAD_TRYLOCK(mutexp, ret);
+            ret = mutex_trylock(mutexp);
             if (ret != EBUSY)
                 break;
             if (dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
@@ -185,13 +170,13 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *
                      * hadn't gone down the 'if
                      * DB_ENV_FAILCHK' path to start with.
                      */
-                    RET_SET_PTHREAD_LOCK(mutexp, ret);
+                    ret = mutex_lock(mutexp);
                     break;
                 }
             }
         }
     } else
-        RET_SET_PTHREAD_LOCK(mutexp, ret);
+        ret = mutex_lock(mutexp);
 
     PERFMON4(env, mutex, resume, mutex, exclusive, mutexp->alloc_id, mutexp);
     return ret;
@@ -223,15 +208,14 @@ inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUT
     PERFMON4(env, mutex, suspend, mutex, TRUE, mutexp->alloc_id, mutexp);
 
     if (timespec != NULL) {
-        RET_SET((pthread_cond_timedwait(&mutexp->u.m.cond, &mutexp->u.m.mutex,
-                                        (struct timespec *)timespec)),
-                ret);
+        ret = pthread_cond_timedwait(&mutexp->u.m.cond,
+            &mutexp->u.m.mutex, (struct timespec *)timespec);
         if (ret == ETIMEDOUT) {
             ret = DB_TIMEOUT;
             goto ret;
         }
     } else
-        RET_SET((pthread_cond_wait(&mutexp->u.m.cond, &mutexp->u.m.mutex)), ret);
+        ret = pthread_cond_wait(&mutexp->u.m.cond, &mutexp->u.m.mutex);
 #ifdef MUTEX_DIAG
     printf("condwait %ld %x wait returns %d busy %x\n", mutex, pthread_self(), ret,
            MUTEXP_BUSY_FIELD(mutexp));
@@ -335,7 +319,7 @@ db_timeout_t timeout;
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 out:
         /* #2471: HP-UX can sporadically return EFAULT. See above */
-        RETRY_ON_EFAULT(pthread_mutex_unlock(&mutexp->u.m.mutex), ret);
+        ret = pthread_mutex_unlock(&mutexp->u.m.mutex);
         if (ret != 0)
             goto err;
     } else {
@@ -413,7 +397,7 @@ db_mutex_t mutex;
 #endif
 
     PERFMON4(env, mutex, suspend, mutex, FALSE, mutexp->alloc_id, mutexp);
-    RET_SET((pthread_rwlock_rdlock(&mutexp->u.rwlock)), ret);
+    ret = pthread_rwlock_rdlock(&mutexp->u.rwlock;
     PERFMON4(env, mutex, resume, mutex, FALSE, mutexp->alloc_id, mutexp);
     DB_ASSERT(env, !F_ISSET(mutexp, DB_MUTEX_LOCKED));
     if (ret != 0)
@@ -488,7 +472,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
     mutexp->wait--;
 
     /* #2471: HP-UX can sporadically return EFAULT. See above */
-    RETRY_ON_EFAULT(pthread_mutex_unlock(&mutexp->u.m.mutex), ret);
+    ret = pthread_mutex_unlock(&mutexp->u.m.mutex);
     if (ret != 0)
         goto err;
 
@@ -554,9 +538,9 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 #endif
 
         if (F_ISSET(mutexp, DB_MUTEX_SHARED))
-            RET_SET((pthread_cond_broadcast(&mutexp->u.m.cond)), ret);
+            ret = pthread_cond_broadcast(&mutexp->u.m.cond);
         else
-            RET_SET((pthread_cond_signal(&mutexp->u.m.cond)), ret);
+            ret = pthread_cond_signal(&mutexp->u.m.cond);
         if (ret != 0)
             goto err;
     } else {
@@ -568,10 +552,10 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
     /* See comment above; workaround for [#2471]. */
 #if defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_HYBRID)
     if (F_ISSET(mutexp, DB_MUTEX_SHARED))
-        RETRY_ON_EFAULT(pthread_rwlock_unlock(&mutexp->u.rwlock), ret);
+        ret = pthread_rwlock_unlock(&mutexp->u.rwlock);
     else
 #endif
-        RETRY_ON_EFAULT(pthread_mutex_unlock(&mutexp->u.m.mutex), ret);
+        ret = pthread_mutex_unlock(&mutexp->u.m.mutex);
 
 err:
     if (ret != 0) {
@@ -627,7 +611,7 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 #ifdef HAVE_PTHREAD_RWLOCK_REINIT_OKAY
         if (!failchk_thread)
 #endif
-            RET_SET((pthread_rwlock_destroy(&mutexp->u.rwlock)), ret);
+            ret = pthread_rwlock_destroy(&mutexp->u.rwlock;
         /* For rwlocks, we're done - must not destroy rest of union */
         return ret;
 #endif
@@ -642,11 +626,11 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 #ifdef HAVE_PTHREAD_COND_REINIT_OKAY
         if (!failchk_thread)
 #endif
-            RET_SET((pthread_cond_destroy(&mutexp->u.m.cond)), ret);
+            ret = pthread_cond_destroy(&mutexp->u.m.cond);
         if (ret != 0)
             __db_err(env, ret, DB_STR("2026", "unable to destroy cond"));
     }
-    RET_SET((pthread_mutex_destroy(&mutexp->u.m.mutex)), t_ret);
+    t_ret = pthread_mutex_destroy(&mutexp->u.m.mutex);
     if (t_ret != 0 && !failchk_thread) {
         __db_err(env, t_ret, DB_STR("2027", "unable to destroy mutex"));
         if (ret == 0)
