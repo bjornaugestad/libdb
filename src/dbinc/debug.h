@@ -9,6 +9,8 @@
 #ifndef _DB_DEBUG_H_
 #define _DB_DEBUG_H_
 
+#include <stdarg.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

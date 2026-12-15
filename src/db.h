@@ -22,7 +22,6 @@
 
 #ifndef	__NO_SYSTEM_INCLUDES
 #include <sys/types.h>
-#include <inttypes.h>
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>

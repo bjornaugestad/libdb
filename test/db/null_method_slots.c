@@ -22,7 +22,6 @@
  * the call order, or the handle type, is unusual.
  */
 #include <sys/types.h>
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

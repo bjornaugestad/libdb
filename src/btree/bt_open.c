@@ -62,7 +62,7 @@ static void __bam_init_meta(DB *, BTMETA *, db_pgno_t, DB_LSN *);
  * PUBLIC: int __bam_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
-int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
     BTREE *t;
@@ -277,7 +277,7 @@ wrong_type:
  * PUBLIC: int __bam_read_root __P((DB *,
  * PUBLIC:      DB_THREAD_INFO *, DB_TXN *, db_pgno_t, uint32_t));
  */
-int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags)
+int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags __attribute__((unused)))
 {
     BTMETA *meta;
     BTREE *t;

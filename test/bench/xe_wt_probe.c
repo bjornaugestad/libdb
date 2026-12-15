@@ -26,8 +26,6 @@
  * probe, and the report quotes it.
  */
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include <wiredtiger.h>
 
 static const char *dir_;

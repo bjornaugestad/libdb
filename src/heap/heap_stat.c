@@ -147,7 +147,7 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
  *
  * PUBLIC: void __heap_print_cursor (DBC *);
  */
-void __heap_print_cursor(DBC *dbc)
+void __heap_print_cursor(DBC *dbc __attribute__((unused)))
 {
 
     return;

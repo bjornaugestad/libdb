@@ -37,7 +37,6 @@
  * one attempt committed both (a write skew under DB_TXN_SERIALIZABLE); 2 =
  * harness error.
  */
-#include <errno.h>
 #include <pthread.h>
 #include <sched.h>
 #include <stdatomic.h>

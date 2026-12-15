@@ -58,7 +58,6 @@
 #include <errno.h>
 #include <math.h>
 #include <pthread.h>
-#include <stdarg.h>
 #include <stdint.h>
 #include <stddef.h> /* offsetof, used by the workload record sizes */
 #include <stdio.h>

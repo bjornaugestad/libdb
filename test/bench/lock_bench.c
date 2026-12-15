@@ -30,7 +30,6 @@
  * Prints ops/sec per thread count.
  */
 #include <sys/types.h>
-#include <errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>

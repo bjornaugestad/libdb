@@ -11,13 +11,10 @@
 
 #include <db.h>
 #include <xa.h>
-#include <stdio.h>
 #include <stdlib.h>
-#include <ctype.h>
 #include <atmi.h>    /* TUXEDO Header File */
 #include <userlog.h> /* TUXEDO Header File */
 #include <string.h>
-#include <time.h>
 #include <tpadm.h>
 #include "../utilities/bdb_xa_util.h"
 

@@ -20,7 +20,6 @@
  */
 #include <stdio.h>
 #include <stdint.h>
-#include <string.h>
 
 #define DBMETASIZE 512
 #define DB_FOP_DIRECT_ALIGN 4096

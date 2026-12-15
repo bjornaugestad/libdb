@@ -30,7 +30,6 @@
  * ~60 seeds x 300 ops (~30 s).  Exit nonzero on the first violation.
  */
 #include <db.h>
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

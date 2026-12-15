@@ -13,7 +13,6 @@
 
 #include "../utilities/bdb_xa_util.h"
 
-#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

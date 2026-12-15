@@ -213,7 +213,7 @@ err:
  * __db_init --
  *	Initialize a DB structure.
  */
-static int __db_init(DB *dbp, uint32_t flags)
+static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
 {
     int ret;
 

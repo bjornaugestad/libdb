@@ -128,7 +128,7 @@ int __bam_db_close(DB *dbp)
 /*
  *	Map Btree specific flags from public to the internal values.
  */
-void __bam_map_flags( DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
+void __bam_map_flags( DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (FLD_ISSET(*inflagsp, DB_DUP)) {
@@ -432,7 +432,7 @@ static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const 
  *	Copy the configuration of one DB handle to another.
  * PUBLIC: void __bam_copy_config (DB *, DB*, uint32_t);
  */
-void __bam_copy_config(DB *src, DB *dst, uint32_t nparts)
+void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)))
 {
     BTREE *s, *d;
 
@@ -455,7 +455,7 @@ void __bam_copy_config(DB *src, DB *dst, uint32_t nparts)
  *
  * PUBLIC: void __ram_map_flags (DB *, uint32_t *, uint32_t *);
  */
-void __ram_map_flags(DB *dbp, uint32_t *inflagsp, uint32_t *outflagsp)
+void __ram_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
     if (FLD_ISSET(*inflagsp, DB_RENUMBER)) {
         FLD_SET(*outflagsp, DB_AM_RENUMBER);

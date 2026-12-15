@@ -12,7 +12,6 @@
  * mode 'a' attaches only (no DB_CREATE). */
 #include <db.h>
 #include <stdio.h>
-#include <string.h>
 int main(int c, char **v)
 {
     DB_ENV *e;

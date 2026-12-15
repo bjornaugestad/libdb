@@ -2751,7 +2751,7 @@ void __ham_dpair(DB *dbp, PAGE *p, uint32_t indx)
 }
 
 static int __hamc_delpg_getorder(DBC *cp, DBC *my_dbc, uint32_t *orderp, db_pgno_t new_pgno,
-    uint32_t indx, void *args)
+    uint32_t indx, void *args __attribute__((unused)))
 {
     HASH_CURSOR *hcp;
 

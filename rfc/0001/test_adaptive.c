@@ -17,7 +17,6 @@
  * Build/run:  cc -O2 -Wall adaptive.c test_adaptive.c -o t && ./t
  */
 #include <stdio.h>
-#include <stdlib.h>
 #include "adaptive.h"
 
 static int failures = 0;

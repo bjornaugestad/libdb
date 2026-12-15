@@ -25,7 +25,7 @@
  *
  * PUBLIC: int __db_zero_fill (ENV *, DB_FH *);
  */
-int __db_zero_fill(ENV *env, DB_FH *fhp)
+int __db_zero_fill(ENV *env __attribute__((unused)), DB_FH *fhp)
 {
 #ifdef HAVE_FILESYSTEM_NOTZERO
     off_t stat_offset, write_offset;

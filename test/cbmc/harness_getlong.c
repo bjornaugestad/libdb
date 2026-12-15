@@ -34,7 +34,6 @@
  *        libc strtol/strtoul CBMC models; --unwind covers the SLEN scan.
  */
 
-#include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <limits.h>

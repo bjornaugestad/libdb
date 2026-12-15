@@ -61,7 +61,7 @@ int __bam_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
  *
  * PUBLIC: int __bam_mswap (ENV *, PAGE *);
  */
-int __bam_mswap(ENV *env, PAGE *pg)
+int __bam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
 {
     uint8_t *p;
 

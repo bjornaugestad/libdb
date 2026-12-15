@@ -313,7 +313,7 @@ err:
  * PUBLIC:     PAGE *, void *, int (*)(void *, const void *), uint32_t));
  */
 int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
-    int (*callback)(void *, const void *), uint32_t flags)
+    int (*callback)(void *, const void *), uint32_t flags __attribute__((unused)))
 {
     DBT dbt;
     HEAPHDR *hdr;

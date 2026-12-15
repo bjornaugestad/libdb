@@ -25,7 +25,7 @@ static void __heap_init_meta(DB *, HEAPMETA *, db_pgno_t, DB_LSN *);
  * PUBLIC: int __heap_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
-int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
     HEAP *h;
@@ -116,7 +116,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
  * PUBLIC: int __heap_read_meta __P((DB *,
  * PUBLIC:	DB_THREAD_INFO *, DB_TXN *, db_pgno_t, uint32_t));
  */
-int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pgno, uint32_t flags)
+int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pgno, uint32_t flags __attribute__((unused)))
 {
     DBC *dbc;
     DB_LOCK metalock;

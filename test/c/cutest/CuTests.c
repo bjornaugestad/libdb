@@ -7,9 +7,7 @@
  */
 
 /* This is auto-generated code. Edit at your own peril. */
-#include <stdio.h>
 #include <stdlib.h>
-
 #include "CuTest.h"
 
 extern int TestChannelSuiteSetup(CuSuite *suite);

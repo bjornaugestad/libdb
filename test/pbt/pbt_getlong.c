@@ -55,7 +55,6 @@ extern int __db_getulong(DB_ENV *, const char *, char *, u_long, u_long, u_long 
 
 #include <errno.h>
 #include <limits.h>
-#include <string.h>
 
 /*
  * All these tests pass dbenv == NULL, which sends the error messages to

@@ -58,7 +58,6 @@ typedef struct {
 #include <sys/wait.h>
 #include <netdb.h>
 #include <pthread.h>
-#include <signal.h>
 #include <unistd.h>
 
 typedef pthread_mutex_t mutex_t;

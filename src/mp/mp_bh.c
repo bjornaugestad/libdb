@@ -495,7 +495,7 @@ static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *
  *	result only; the finish + reference release run in the reaping thread
  *	(via __memp_aio_drain), so no latches are taken in this callback.
  */
-static void __memp_aio_writeback_done(ENV *env, void *cookie, int io_ret)
+static void __memp_aio_writeback_done(ENV *env __attribute__((unused)), void *cookie, int io_ret)
 {
     MEMP_AIO_W *w;
 

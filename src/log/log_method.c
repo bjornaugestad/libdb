@@ -37,7 +37,7 @@ int __log_env_create(DB_ENV *dbenv)
  *
  * PUBLIC: void __log_env_destroy (DB_ENV *);
  */
-void __log_env_destroy(DB_ENV *dbenv)
+void __log_env_destroy(DB_ENV *dbenv __attribute__((unused)))
 {
 }
 

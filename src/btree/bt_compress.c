@@ -2290,12 +2290,9 @@ err:
 }
 
 /*
- * __bamc_compress_del --
  *	Del using a compressed cursor.
- *
- * PUBLIC: int __bamc_compress_del (DBC *, uint32_t);
  */
-int __bamc_compress_del(DBC *dbc, uint32_t flags)
+int __bamc_compress_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     int ret, t_ret;
     DBC *dbc_n;

@@ -132,7 +132,7 @@ int __os_aio_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
  * __os_aio_available --
  *	Return 1 if a real (non-synchronous) async backend is active.
  */
-int __os_aio_available(ENV *env)
+int __os_aio_available(ENV *env __attribute__((unused)))
 {
     return 0; /* overridden per-context; see __os_aio_ctx_available */
 }

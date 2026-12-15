@@ -37,6 +37,7 @@
  * $Id$
  */
 
+#include <signal.h>
 #include "db_config.h"
 
 #include "db_int.h"

@@ -79,7 +79,7 @@ static int __lv_ui32_cmp(DB *, const DBT *, const DBT *);
 static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **, const DBT *);
 static int __lv_unpack_filereg(const DBT *, VRFY_FILEREG_INFO **);
 
-static void __lv_on_bdbop_err(int ret)
+static void __lv_on_bdbop_err(int ret __attribute__((unused)))
 {
     /* Pass lint checks. We need the ret and this function for debugging. */
 }

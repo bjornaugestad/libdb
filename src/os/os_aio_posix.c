@@ -93,7 +93,7 @@ int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
  *	Find a free slot, fill its aiocb, and hand it to aio_read/aio_write.
  *	Returns DB_OPNOTSUP if the table is full (caller writes synchronously).
  */
-static int __aio_posix_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
+static int __aio_posix_submit(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
     AIO_POSIX_STATE *st;
     AIO_POSIX_OP *slot;

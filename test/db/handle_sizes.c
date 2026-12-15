@@ -34,8 +34,6 @@
  */
 #include <sys/types.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #include "db.h"
 
 struct rec {

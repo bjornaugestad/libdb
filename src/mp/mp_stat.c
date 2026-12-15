@@ -196,7 +196,7 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
     return 0;
 }
 
-static int __memp_file_stats(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
+static int __memp_file_stats(ENV *env __attribute__((unused)), MPOOLFILE *mfp, void *argp, uint32_t *countp __attribute__((unused)), uint32_t flags)
 {
     DB_MPOOL_STAT *sp;
 
@@ -216,7 +216,7 @@ static int __memp_file_stats(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *cou
 }
 
 static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp,
-    uint32_t flags)
+    uint32_t flags __attribute__((unused)))
 {
     DB_MPOOL *dbmp;
     size_t len;

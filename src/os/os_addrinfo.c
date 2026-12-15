@@ -45,7 +45,7 @@ int __os_getaddrinfo(ENV *env, const char *nodename, u_int port, const char *ser
  * PUBLIC: void __os_freeaddrinfo (ENV *, ADDRINFO *);
  * PUBLIC: #endif
  */
-void __os_freeaddrinfo(ENV *env, ADDRINFO *ai)
+void __os_freeaddrinfo(ENV *env __attribute__((unused)), ADDRINFO *ai)
 {
 
     freeaddrinfo(ai);

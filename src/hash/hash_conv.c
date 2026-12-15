@@ -69,7 +69,7 @@ int __ham_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 /*
  *	Swap the bytes on the hash metadata page.
  */
-int __ham_mswap( ENV *env, void *pg)
+int __ham_mswap( ENV *env __attribute__((unused)), void *pg)
 {
     uint8_t *p;
     int i;

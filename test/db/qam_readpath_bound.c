@@ -32,7 +32,6 @@
  * Case 3 is the DoS itself; cases 1 and 2 are what a careless bound breaks.
  */
 #include <sys/types.h>
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

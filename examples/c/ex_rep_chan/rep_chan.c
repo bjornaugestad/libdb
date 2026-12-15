@@ -7,10 +7,8 @@
  */
 #include <sys/types.h>
 #include <errno.h>
-#include <signal.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <unistd.h>
 #include <db.h>
 

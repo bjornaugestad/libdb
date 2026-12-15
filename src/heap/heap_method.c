@@ -98,7 +98,7 @@ int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
  *
  * PUBLIC: int __heap_set_heapsize (DB *, uint32_t, uint32_t, uint32_t);
  */
-int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags)
+int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags __attribute__((unused)))
 {
     HEAP *h;
 

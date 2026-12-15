@@ -105,7 +105,7 @@ err:
  * PUBLIC:     db_pgno_t, db_pgno_t, DB_FH *, void *,  uint32_t));
  */
 int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t first_pgno,
-    db_pgno_t last_pgno, DB_FH *fp, void *handle, uint32_t flags)
+    db_pgno_t last_pgno, DB_FH *fp, void *handle, uint32_t flags __attribute__((unused)))
 {
     DB_BACKUP *backup;
     MPOOLFILE *mfp;
@@ -251,8 +251,8 @@ int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *
  * __memp_check_backup --
  *	check for a dead thread backing up a mp file.
  */
-static int __memp_check_backup(ENV *env, MPOOLFILE *mfp, void *arg, uint32_t *countp,
-    uint32_t flags)
+static int __memp_check_backup(ENV *env, MPOOLFILE *mfp, void *arg __attribute__((unused)), uint32_t *countp __attribute__((unused)),
+    uint32_t flags __attribute__((unused)))
 {
     DB_ENV *dbenv;
     char buf[DB_THREADID_STRLEN];

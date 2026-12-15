@@ -745,7 +745,7 @@ err:
  * PUBLIC:    db_pgno_t *));
  * PUBLIC: #endif
  */
-int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags, DB_COMPACT *c_data,
+int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags __attribute__((unused)), DB_COMPACT *c_data,
     db_pglist_t **listp, uint32_t *nelemp, db_pgno_t *last_pgnop)
 {
     DBC *dbc;

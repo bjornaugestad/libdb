@@ -6,12 +6,9 @@
 
 #include <sys/types.h>
 
-#include <ctype.h>
-#include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <strings.h>
 /* added to get clean compile on linux blade server else pread undefined */
 #ifdef __linux__

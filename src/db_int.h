@@ -26,16 +26,10 @@
 #include <arpa/inet.h>
 #endif
 
-#include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <inttypes.h>
-#include <limits.h>
-#include <signal.h>
-#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -286,10 +280,12 @@ typedef struct __db_msgbuf {
     char *cur;			/* Current end of message. */
     size_t len;			/* Allocated length of buffer. */
 } DB_MSGBUF;
-#define	DB_MSGBUF_INIT(a) do {						\
-    (a)->buf = (a)->cur = NULL;					\
-    (a)->len = 0;							\
+
+#define	DB_MSGBUF_INIT(a) do {	\
+    (a)->buf = (a)->cur = NULL;	\
+    (a)->len = 0;				\
 } while (0)
+
 #define	DB_MSGBUF_FLUSH(env, a) do {					\
     if ((a)->buf != NULL) {						\
         if ((a)->cur != (a)->buf)				\
@@ -298,6 +294,7 @@ typedef struct __db_msgbuf {
         DB_MSGBUF_INIT(a);					\
     }								\
 } while (0)
+
 #define	DB_MSGBUF_REP_FLUSH(env, a, diag_msg, regular_msg) do {		\
     if ((a)->buf != NULL) {						\
         if ((a)->cur != (a)->buf && diag_msg)			\
@@ -310,30 +307,27 @@ typedef struct __db_msgbuf {
         }							\
     }								\
 } while (0)
-#define	STAT_FMT(msg, fmt, type, v) do {				\
-    DB_MSGBUF __mb;							\
+
+#define	STAT_FMT(msg, fmt, type, v) do {		\
+    DB_MSGBUF __mb;							    \
     DB_MSGBUF_INIT(&__mb);						\
-    __db_msgadd(env, &__mb, fmt, (type)(v));			\
-    __db_msgadd(env, &__mb, "\t%s", msg);				\
-    DB_MSGBUF_FLUSH(env, &__mb);					\
+    __db_msgadd(env, &__mb, fmt, (type)(v));	\
+    __db_msgadd(env, &__mb, "\t%s", msg);		\
+    DB_MSGBUF_FLUSH(env, &__mb);				\
 } while (0)
-#define	STAT_HEX(msg, v)						\
-    __db_msg(env, "%#lx\t%s", (u_long)(v), msg)
-#define	STAT_ISSET(msg, p)						\
-    __db_msg(env, "%sSet\t%s", (p) == NULL ? "!" : " ", msg)
-#define	STAT_LONG(msg, v)						\
-    __db_msg(env, "%ld\t%s", (long)(v), msg)
-#define	STAT_LSN(msg, lsnp)						\
-    __db_msg(env, "%lu/%lu\t%s",					\
-        (u_long)(lsnp)->file, (u_long)(lsnp)->offset, msg)
-#define	STAT_POINTER(msg, v)						\
-    __db_msg(env, "%#lx\t%s", P_TO_ULONG(v), msg)
+
+#define	STAT_HEX(msg, v) __db_msg(env, "%#lx\t%s", (u_long)(v), msg)
+#define	STAT_ISSET(msg, p) __db_msg(env, "%sSet\t%s", (p) == NULL ? "!" : " ", msg)
+#define	STAT_LONG(msg, v) __db_msg(env, "%ld\t%s", (long)(v), msg)
+#define	STAT_LSN(msg, lsnp) __db_msg(env, "%lu/%lu\t%s", (u_long)(lsnp)->file, (u_long)(lsnp)->offset, msg)
+#define	STAT_POINTER(msg, v) __db_msg(env, "%#lx\t%s", P_TO_ULONG(v), msg)
+
 #define	STAT_STRING(msg, p) do {					\
     const char *__p = p;	/* p may be a function call. */		\
     __db_msg(env, "%s\t%s", __p == NULL ? "!Set" : __p, msg);	\
 } while (0)
-#define	STAT_ULONG(msg, v)						\
-    __db_msg(env, "%lu\t%s", (u_long)(v), msg)
+
+#define	STAT_ULONG(msg, v) __db_msg(env, "%lu\t%s", (u_long)(v), msg)
 
 /*
  * The following macros are used to control how error and message strings are
@@ -503,13 +497,13 @@ typedef enum {
 /*
  * IS_RECOVERING: The system is running recovery.
  */
-#define	IS_RECOVERING(env)						\
-    (LOGGING_ON(env) && F_ISSET((env)->lg_handle, DBLOG_RECOVER))
+#define	IS_RECOVERING(env) (LOGGING_ON(env) && F_ISSET((env)->lg_handle, DBLOG_RECOVER))
 
 /* Initialization methods are often illegal before/after open is called. */
 #define	ENV_ILLEGAL_AFTER_OPEN(env, name)				\
     if (F_ISSET((env), ENV_OPEN_CALLED))				\
         return (__db_mi_open(env, name, 1));
+
 #define	ENV_ILLEGAL_BEFORE_OPEN(env, name)				\
     if (!F_ISSET((env), ENV_OPEN_CALLED))				\
         return (__db_mi_open(env, name, 0));
@@ -518,9 +512,11 @@ typedef enum {
 #define	ENV_REQUIRES_CONFIG(env, handle, i, flags)			\
     if (handle == NULL)						\
         return (__env_not_config(env, i, flags));
+
 #define	ENV_REQUIRES_CONFIG_XX(env, handle, i, flags)			\
     if ((env)->handle->region == NULL)				\
         return (__env_not_config(env, i, flags));
+
 #define	ENV_NOT_CONFIGURED(env, handle, i, flags)			\
     if (F_ISSET((env), ENV_OPEN_CALLED))				\
         ENV_REQUIRES_CONFIG(env, handle, i, flags)

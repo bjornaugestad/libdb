@@ -43,7 +43,7 @@ int __memp_env_create(DB_ENV *dbenv)
  *
  * PUBLIC: void __memp_env_destroy (DB_ENV *);
  */
-void __memp_env_destroy(DB_ENV *dbenv)
+void __memp_env_destroy(DB_ENV *dbenv __attribute__((unused)))
 {
 }
 

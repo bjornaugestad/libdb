@@ -23,7 +23,6 @@
  *   ./scale_bench <workload> <nkeys> <secs> <t1> [t2 ...]
  */
 #include <sys/types.h>
-#include <errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>

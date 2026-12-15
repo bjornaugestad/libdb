@@ -141,8 +141,8 @@ err:
  *
  *	Test for failchk concerns here too, to avoid hanging on a dead pid/tid.
  */
-inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *mutexp,
-    int exclusive)
+inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
+    int exclusive __attribute__((unused)))
 {
     DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
@@ -194,7 +194,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *
  *		DB_TIMEOUT if the timeout exceeded
  *		<other> a fatal error. The mutexp->u.m.mutex has been unlocked.
  */
-inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUTEX *mutexp,
+inline static int __db_pthread_mutex_condwait(ENV *env __attribute__((unused)), db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
     db_timespec *timespec)
 {
     int ret;

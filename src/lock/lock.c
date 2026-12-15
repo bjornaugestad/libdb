@@ -890,7 +890,7 @@ static int __lock_alloclock(DB_LOCKTAB *lt, uint32_t part_id)
  *	second miss under write-write contention, which is why it surfaced
  *	only at high thread counts.
  */
-static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_obj,
+static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt __attribute__((unused)), DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_obj,
     roff_t sh_off, int si_txn_lock, int *rwconfp)
 {
     struct __db_lock *sireadlp, *next_lock;

@@ -13,7 +13,6 @@
 #include <tx.h>
 #include <db.h>
 #include <stdlib.h>
-#include <errno.h>
 
 /*
  * The sync function syncs all threads by putting them to

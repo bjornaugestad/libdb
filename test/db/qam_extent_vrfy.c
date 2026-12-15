@@ -31,7 +31,6 @@
  * Case 2 is the one that fails if the bound ever degenerates again.
  */
 #include <sys/types.h>
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

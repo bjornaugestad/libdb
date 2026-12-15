@@ -797,7 +797,7 @@ err:
     return ret;
 }
 
-static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
+static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     DB_MPOOL *dbmp;
     DB_MPOOLFILE *dbmfp;

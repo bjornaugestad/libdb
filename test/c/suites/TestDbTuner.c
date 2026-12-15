@@ -18,7 +18,6 @@
  *
  * This test program test db_tuner on all above possible btree databases.
  */
-#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

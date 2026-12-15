@@ -6,6 +6,7 @@
  * $Id$
  */
 
+#include <inttypes.h>
 #include "db_config.h"
 #ifdef HAVE_64BIT_TYPES
 

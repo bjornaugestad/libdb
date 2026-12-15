@@ -22,7 +22,6 @@
  * removes anything, so it is safe to run on a shared box).
  */
 #include <sys/types.h>
-#include <errno.h>
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>

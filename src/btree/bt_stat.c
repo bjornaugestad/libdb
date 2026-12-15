@@ -444,7 +444,7 @@ uint32_t flags;
  *
  * PUBLIC: int __bam_key_range (DBC *, DBT *, DB_KEY_RANGE *, uint32_t);
  */
-int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
+int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags __attribute__((unused)))
 {
     BTREE_CURSOR *cp;
     EPG *sp;

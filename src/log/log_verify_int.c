@@ -24,6 +24,7 @@
  * verify other information.
  */
 
+#include <ctype.h>
 #include "db_config.h"
 
 #include "db_int.h"
@@ -3479,7 +3480,7 @@ err:
  * Called whenever a new transaction is started, including child transactions.
  */
 static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_TXN *txnp,
-    uint32_t type, int32_t dbregid, const DBT *fid)
+    uint32_t type __attribute__((unused)), int32_t dbregid, const DBT *fid)
 {
     VRFY_TXN_INFO vti, *pvti, *vtip;
     int ret, tret;
@@ -3614,7 +3615,7 @@ static uint32_t __lv_first_offset(ENV *env)
 }
 
 /* Called when we see a non-transactional update log record. */
-static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, uint32_t txnid,
+static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, uint32_t txnid __attribute__((unused)),
     uint32_t logtype, int32_t fileid)
 {
     lvh->lrtypes[logtype]++;

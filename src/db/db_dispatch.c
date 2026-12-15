@@ -769,7 +769,7 @@ int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
  * PUBLIC:     DB_TXNHEAD *, DB_LSN *, uint32_t));
  *	Get the lsn saved from a txn_child record.
  */
-int __db_txnlist_lsnget(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp, uint32_t flags)
+int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, DB_LSN *lsnp, uint32_t flags __attribute__((unused)))
 {
     DB_TXNLIST *elp;
 

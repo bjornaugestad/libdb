@@ -2,9 +2,6 @@
 
 #include "db_config.h"
 
-#include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include "db_int.h"
 #include "dbinc/log.h"
 #include "ex_apprec.h"

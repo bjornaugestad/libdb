@@ -100,7 +100,7 @@ static int __ram_ca_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
  * PUBLIC: int __ram_open __P((DB *, DB_THREAD_INFO *,
  * PUBLIC:      DB_TXN *, const char *, db_pgno_t, uint32_t));
  */
-int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
     BTREE *t;
@@ -180,7 +180,7 @@ int __ram_append(DBC *dbc, DBT *key, DBT *data)
  *
  * PUBLIC: int __ramc_del (DBC *, uint32_t);
  */
-int __ramc_del(DBC *dbc, uint32_t flags)
+int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     BKEYDATA bk;
     BTREE *t;

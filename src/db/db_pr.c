@@ -6,6 +6,8 @@
  * $Id$
  */
 
+#include <ctype.h>
+
 #include "db_config.h"
 
 #include "db_int.h"
@@ -531,7 +533,7 @@ static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
  * __db_heapint --
  *	Print out the heap internal-data page.
  */
-static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags)
+static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused)))
 {
     DB_MSGBUF mb;
     ENV *env;
