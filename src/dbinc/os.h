@@ -16,26 +16,6 @@ extern "C" {
 /* Number of times to retry system calls that return EINTR or EBUSY. */
 #define DB_RETRY 100
 
-#ifdef __TANDEM
-/*
- * OSS Tandem problem: fsync can return a Guardian file system error of 70,
- * which has no symbolic name in OSS.  HP says to retry the fsync. [#12957]
- */
-#define RETRY_CHK(op, ret)                                                                         \
-    do {                                                                                           \
-        int __retries, __t_ret;                                                                    \
-        for ((ret) = 0, __retries = DB_RETRY;;) {                                                  \
-            if ((op) == 0)                                                                         \
-                break;                                                                             \
-            (ret) = __os_get_syserr();                                                             \
-            if (((__t_ret = __os_posix_err(ret)) == EAGAIN || __t_ret == EBUSY ||                  \
-                 __t_ret == EINTR || __t_ret == EIO || __t_ret == 70) &&                           \
-                --__retries > 0)                                                                   \
-                continue;                                                                          \
-            break;                                                                                 \
-        }                                                                                          \
-    } while (0)
-#else
 #define RETRY_CHK(op, ret)                                                                         \
     do {                                                                                           \
         int __retries, __t_ret;                                                                    \
@@ -50,7 +30,6 @@ extern "C" {
             break;                                                                                 \
         }                                                                                          \
     } while (0)
-#endif
 
 #define RETRY_CHK_EINTR_ONLY(op, ret)                                                              \
     do {                                                                                           \
