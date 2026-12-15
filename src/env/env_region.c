@@ -894,14 +894,6 @@ int __env_remove_env(ENV *env)
         if (__env_region_attach(env, &reginfo, 0, 0) != 0)
             continue;
 
-#ifdef HAVE_MUTEX_SYSTEM_RESOURCES
-        /*
-         * If destroying the mutex region, return any system
-         * resources to the system.
-         */
-        if (reginfo.type == REGION_TYPE_MUTEX)
-            __mutex_resource_return(env, &reginfo);
-#endif
         (void)__env_region_detach(env, &reginfo, 1);
     }
 

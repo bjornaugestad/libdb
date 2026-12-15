@@ -1485,7 +1485,6 @@
 #define	__db_pthread_mutex_destroy __db_pthread_mutex_destroy@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_open __mutex_open@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_env_refresh __mutex_env_refresh@DB_VERSION_UNIQUE_NAME@
-#define	__mutex_resource_return __mutex_resource_return@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_stat_pp __mutex_stat_pp@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_stat_print_pp __mutex_stat_print_pp@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_stat_print __mutex_stat_print@DB_VERSION_UNIQUE_NAME@

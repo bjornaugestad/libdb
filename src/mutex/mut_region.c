@@ -261,13 +261,6 @@ int __mutex_env_refresh(ENV *env)
     if (F_ISSET(env, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
 
-#ifdef HAVE_MUTEX_SYSTEM_RESOURCES
-        /*
-         * If destroying the mutex region, return any system resources
-         * to the system.
-         */
-        __mutex_resource_return(env, reginfo);
-#endif
         /* Discard the mutex array. */
         __env_alloc_free(reginfo, R_ADDR(reginfo, mtxregion->mutex_off_alloc));
     }
@@ -340,75 +333,3 @@ static size_t __mutex_region_max(ENV *env)
     return (__env_alloc_size(max * __mutex_align_size(env)));
 }
 
-#ifdef HAVE_MUTEX_SYSTEM_RESOURCES
-/*
- * __mutex_resource_return
- *	Return any system-allocated mutex resources to the system.
- *
- * PUBLIC: void __mutex_resource_return (ENV *, REGINFO *);
- */
-void __mutex_resource_return(env, infop) ENV *env;
-REGINFO *infop;
-{
-    DB_MUTEX *mutexp;
-    DB_MUTEXMGR *mtxmgr, mtxmgr_st;
-    DB_MUTEXREGION *mtxregion;
-    db_mutex_t i, indx;
-    void *orig_handle, *chunk;
-    uintmax_t size;
-
-    /*
-     * This routine is called in two cases: when discarding the regions
-     * from a previous Berkeley DB run, during recovery, and two, when
-     * discarding regions as we shut down the database environment.
-     *
-     * Walk the list of mutexes and destroy any live ones.
-     *
-     * This is just like joining a region -- the REGINFO we're handed is
-     * the same as the one returned by __env_region_attach(), all we have
-     * to do is fill in the links.
-     *
-     * !!!
-     * The region may be corrupted, of course.  We're safe because the
-     * only things we look at are things that are initialized when the
-     * region is created, and never modified after that.
-     */
-    memset(&mtxmgr_st, 0, sizeof(mtxmgr_st));
-    mtxmgr = &mtxmgr_st;
-    mtxmgr->reginfo = *infop;
-    mtxregion = mtxmgr->reginfo.primary = R_ADDR(&mtxmgr->reginfo, mtxmgr->reginfo.rp->primary);
-    mtxmgr->mutex_array = R_ADDR(&mtxmgr->reginfo, mtxregion->mutex_off);
-
-    /*
-     * This is a little strange, but the mutex_handle is what all of the
-     * underlying mutex routines will use to determine if they should do
-     * any work and to find their information.  Save/restore the handle
-     * around the work loop.
-     *
-     * The OOB mutex (MUTEX_INVALID) is 0, skip it.
-     */
-    orig_handle = env->mutex_handle;
-    env->mutex_handle = mtxmgr;
-    if (F_ISSET(env, ENV_PRIVATE)) {
-        mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
-        chunk = NULL;
-        size = __env_elem_size(env, (void *)mtxregion->mutex_off_alloc);
-        size -= sizeof(*mutexp);
-    } else
-        mutexp = MUTEXP_SET(env, 1);
-    for (i = 1; i <= mtxregion->stat.st_mutex_cnt; ++i) {
-        if (F_ISSET(env, ENV_PRIVATE))
-            indx = (db_mutex_t)mutexp;
-        else
-            indx = i;
-        if (F_ISSET(mutexp, DB_MUTEX_ALLOCATED))
-            (void)__mutex_destroy(env, indx);
-        mutexp++;
-        if (F_ISSET(env, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
-            mutexp = __env_get_chunk(&mtxmgr->reginfo, &chunk, &size);
-        }
-        mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
-    }
-    env->mutex_handle = orig_handle;
-}
-#endif

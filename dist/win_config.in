@@ -315,8 +315,6 @@
 /* Define to 1 if the Berkeley DB library should support mutexes. */
 #define HAVE_MUTEX_SUPPORT 1
 
-/* Define to 1 if mutexes hold system resources. */
-/* #undef HAVE_MUTEX_SYSTEM_RESOURCES */
 
 /* Define to 1 to configure mutexes intra-process only. */
 /* #undef HAVE_MUTEX_THREAD_ONLY */
