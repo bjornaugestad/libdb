@@ -114,7 +114,6 @@ int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeou
     db_rep = env->rep_handle;
     if ((timed = (timeout > 0)))
         __repmgr_compute_wait_deadline(env, &deadline, timeout);
-    else
 
     while (!(*pred)(env, ctx)) {
         if (timed)
