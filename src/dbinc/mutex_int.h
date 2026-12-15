@@ -94,7 +94,6 @@ extern "C" {
 #ifdef HAVE_MUTEX_ARM64_GCC_ASSEMBLY
 typedef volatile unsigned char tsl_t;
 
-#ifdef LOAD_ACTUAL_MUTEX_CODE
 /*
  * 0 is clear, 1 is set.
  *
@@ -171,7 +170,6 @@ typedef volatile unsigned char tsl_t;
  */
 #define MUTEX_PAUSE __asm__ volatile("isb" : : : "memory");
 #endif
-#endif
 
 /*********************************************************************
  * x86/gcc (32- and 64-bit) assembly.
@@ -179,7 +177,6 @@ typedef volatile unsigned char tsl_t;
 #if defined(HAVE_MUTEX_X86_GCC_ASSEMBLY) || defined(HAVE_MUTEX_X86_64_GCC_ASSEMBLY)
 typedef volatile unsigned char tsl_t;
 
-#ifdef LOAD_ACTUAL_MUTEX_CODE
 /* gcc/x86: 0 is clear, 1 is set. */
 #define MUTEX_SET(tsl)                                                                             \
     ({                                                                                             \
@@ -223,7 +220,6 @@ typedef volatile unsigned char tsl_t;
  * platforms, and it improves performance on Pentium 4 processor platforms."
  */
 #define MUTEX_PAUSE __asm__ volatile("rep; nop" : :);
-#endif
 #endif
 
 /* End of operating system & hardware architecture-specific definitions */
@@ -398,7 +394,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
  * Test and set (and thus hybrid) shared latches use compare & exchange
  * to acquire; the others the mutex-setting primitive defined above.
  */
-#ifdef LOAD_ACTUAL_MUTEX_CODE
 
 #if defined(HAVE_SHARED_LATCHES)
 /* This is the value of the 'sharecount' of an exclusively held tas latch.
@@ -424,7 +419,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 #define MEMBAR_EXIT()
 #endif
 
-#endif
 
 #if defined(__cplusplus)
 }

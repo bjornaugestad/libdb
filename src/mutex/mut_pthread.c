@@ -14,7 +14,6 @@
 /*
  * This is where we load in architecture/compiler specific mutex code.
  */
-#define LOAD_ACTUAL_MUTEX_CODE
 
 
 /*

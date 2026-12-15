@@ -11,7 +11,6 @@
 
 #ifdef HAVE_MUTEX_SUPPORT
 /* The inlined trylock calls need access to the details of mutexes. */
-#define LOAD_ACTUAL_MUTEX_CODE
 #include "dbinc/mutex_int.h"
 
 #ifndef HAVE_SHARED_LATCHES

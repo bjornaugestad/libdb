@@ -8,7 +8,6 @@
 
 #include "db_config.h"
 
-#define LOAD_ACTUAL_MUTEX_CODE
 #include "db_int.h"
 
 #include "dbinc/atomic.h"
