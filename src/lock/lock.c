@@ -1645,7 +1645,7 @@ upgrade:
             sh_locker->lk_expire = sh_locker->tx_expire;
         if (timespecisset(&sh_locker->lk_expire) &&
             (!timespecisset(&region->next_timeout) ||
-             timespeccmp(&region->next_timeout, &sh_locker->lk_expire, >)))
+             timespec_cmp(&region->next_timeout, &sh_locker->lk_expire) > 0))
             region->next_timeout = sh_locker->lk_expire;
 
 in_abort:
@@ -1723,7 +1723,7 @@ expired:
             if (ret != 0)
                 goto err;
 #ifdef HAVE_STATISTICS
-            if (timespeccmp(&sh_locker->lk_expire, &sh_locker->tx_expire, ==))
+            if (timespec_cmp(&sh_locker->lk_expire, &sh_locker->tx_expire) == 0)
                 STAT_INC(env, lock, txntimeout, lt->obj_stat[ndx].st_ntxntimeouts, (DBT *)obj);
             else
                 STAT_INC(env, lock, locktimeout, lt->obj_stat[ndx].st_nlocktimeouts, (DBT *)obj);

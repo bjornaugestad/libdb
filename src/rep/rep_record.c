@@ -1264,7 +1264,7 @@ gap_check:
          * configured, all clients must also.
          */
         if (IS_USING_LEASES(env) && F_ISSET(rp, REPCTL_LEASE) && timespecisset(&msg_time)) {
-            if (timespeccmp(&msg_time, &lp->max_lease_ts, >))
+            if (timespec_cmp(&msg_time, &lp->max_lease_ts) > 0)
                 max_ts = msg_time;
             else
                 max_ts = lp->max_lease_ts;
@@ -1348,7 +1348,7 @@ err: /*
     if (ret == DB_REP_ISPERM && IS_USING_LEASES(env) && timespecisset(&max_ts)) {
         if ((t_ret = __rep_update_grant(env, &max_ts)) != 0)
             ret = t_ret;
-        else if (timespeccmp(&max_ts, &lp->max_lease_ts, >))
+        else if (timespec_cmp(&max_ts, &lp->max_lease_ts) > 0)
             lp->max_lease_ts = max_ts;
     }
 
@@ -2174,13 +2174,13 @@ int __rep_check_doreq(ENV *env, REP *rep)
     lp = dblp->reginfo.primary;
     __os_gettime(env, &now, 1);
     timespecsub(&now, &lp->rcvd_ts);
-    req = timespeccmp(&now, &lp->wait_ts, >=);
+    req = timespec_cmp(&now, &lp->wait_ts) >= 0;
     if (req) {
         /*
          * Add wait_ts to itself to double it.
          */
         timespecadd(&lp->wait_ts, &lp->wait_ts);
-        if (timespeccmp(&lp->wait_ts, &rep->max_gap, >))
+        if (timespec_cmp(&lp->wait_ts, &rep->max_gap) > 0)
             lp->wait_ts = rep->max_gap;
         __os_gettime(env, &lp->rcvd_ts, 1);
     }

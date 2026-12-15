@@ -2320,7 +2320,7 @@ retry:
      */
     if (ret == DB_TIMEOUT && t_ret == 0 && F_ISSET(rep, REP_F_CLIENT)) {
         __os_gettime(env, &now, 1);
-        if (timespeccmp(&now, &limit, <)) {
+        if (timespec_cmp(&now, &limit) < 0) {
 
             /* Compute how much time remains before the limit. */
             t = limit;

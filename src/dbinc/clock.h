@@ -41,54 +41,63 @@
 #define _DB_CLOCK_H_
 
 #include <time.h>
-#undef timespecclear
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
 static inline void timespecclear(struct timespec *ts)
 {
     ts->tv_sec = 0;
     ts->tv_nsec = 0;
 }
 
-#undef timespecisset
 static inline int timespecisset(const struct timespec *ts)
 {
     return ts->tv_sec != 0 || ts->tv_nsec != 0;
 }
 
-#undef timespeccmp
-#define timespeccmp(a, b, op) \
-    (((a)->tv_sec == (b)->tv_sec) ? \
-        ((a)->tv_nsec op (b)->tv_nsec) : \
-        ((a)->tv_sec op (b)->tv_sec))
-#if defined(__cplusplus)
-extern "C" {
-#endif
+static inline int timespec_cmp(const struct timespec *a,
+    const struct timespec *b)
+{
+    if (a->tv_sec != b->tv_sec)
+        return a->tv_sec > b->tv_sec ? 1 : -1;
 
-#define timespecadd(vvp, uvp)                                                                      \
-    do {                                                                                           \
-        (vvp)->tv_sec += (uvp)->tv_sec;                                                            \
-        (vvp)->tv_nsec += (uvp)->tv_nsec;                                                          \
-        if ((vvp)->tv_nsec >= 1000000000) {                                                        \
-            (vvp)->tv_sec++;                                                                       \
-            (vvp)->tv_nsec -= 1000000000;                                                          \
-        }                                                                                          \
-    } while (0)
-#undef timespecsub
-#define timespecsub(vvp, uvp)                                                                      \
-    do {                                                                                           \
-        (vvp)->tv_sec -= (uvp)->tv_sec;                                                            \
-        (vvp)->tv_nsec -= (uvp)->tv_nsec;                                                          \
-        if ((vvp)->tv_nsec < 0) {                                                                  \
-            (vvp)->tv_sec--;                                                                       \
-            (vvp)->tv_nsec += 1000000000;                                                          \
-        }                                                                                          \
-    } while (0)
+    return (a->tv_nsec > b->tv_nsec)
+         - (a->tv_nsec < b->tv_nsec);
+}
 
-#undef timespecset
-#define timespecset(vvp, sec, nsec)                                                                \
-    do {                                                                                           \
-        (vvp)->tv_sec = (time_t)(sec);                                                             \
-        (vvp)->tv_nsec = (long)(nsec);                                                             \
-    } while (0)
+static inline void timespecadd(struct timespec *a,
+    const struct timespec *b)
+{
+    a->tv_sec += b->tv_sec;
+    a->tv_nsec += b->tv_nsec;
+
+    if (a->tv_nsec >= 1000000000L) {
+        a->tv_sec++;
+        a->tv_nsec -= 1000000000L;
+    }
+}
+
+static inline void timespecsub(struct timespec *a,
+    const struct timespec *b)
+{
+    a->tv_sec -= b->tv_sec;
+    a->tv_nsec -= b->tv_nsec;
+
+    if (a->tv_nsec < 0) {
+        a->tv_sec--;
+        a->tv_nsec += 1000000000L;
+    }
+}
+
+static inline void timespecset(struct timespec *ts,
+    time_t sec, long nsec)
+{
+    ts->tv_sec = sec;
+    ts->tv_nsec = nsec;
+}
+
 
 #define DB_TIMEOUT_TO_TIMESPEC(t, vvp)                                                             \
     do {                                                                                           \

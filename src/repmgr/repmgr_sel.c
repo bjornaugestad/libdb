@@ -178,7 +178,7 @@ int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
         retry = TAILQ_FIRST(&db_rep->retries);
         if (have_timeout) {
             /* Choose earliest timeout deadline. */
-            t = timespeccmp(&retry->time, &t, <) ? retry->time : t;
+            t = timespec_cmp(&retry->time, &t) < 0 ? retry->time : t;
         } else {
             t = retry->time;
             have_timeout = TRUE;
@@ -187,7 +187,7 @@ int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
 
     if (have_timeout) {
         __os_gettime(env, &now, 1);
-        if (timespeccmp(&now, &t, >=))
+        if (timespec_cmp(&now, &t) >= 0)
             timespecclear(timeout);
         else {
             *timeout = t;
@@ -340,7 +340,7 @@ int __repmgr_check_timeouts(ENV *env)
      */
     if (__repmgr_next_timeout(env, &when, &action)) {
         __os_gettime(env, &now, 1);
-        if (timespeccmp(&when, &now, <=) && (ret = (*action)(env)) != 0)
+        if (timespec_cmp(&when, &now) <= 0 && (ret = (*action)(env)) != 0)
             return ret;
     }
 
@@ -364,7 +364,7 @@ static int __repmgr_retry_connections(ENV *env)
 
     while (!TAILQ_EMPTY(&db_rep->retries)) {
         retry = TAILQ_FIRST(&db_rep->retries);
-        if (timespeccmp(&retry->time, &now, >=))
+        if (timespec_cmp(&retry->time, &now) >= 0)
             break; /* since items are in time order */
 
         TAILQ_REMOVE(&db_rep->retries, retry, entries);

@@ -56,7 +56,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
         REP_SYSTEM_UNLOCK(env);
         return 0;
     }
-    if (timespeccmp(&mytime, &rep->grant_expire, >))
+    if (timespec_cmp(&mytime, &rep->grant_expire) > 0)
         rep->grant_expire = mytime;
     F_CLR(rep, REP_F_LEASE_EXPIRED);
     REP_SYSTEM_UNLOCK(env);
@@ -103,7 +103,7 @@ int __rep_islease_granted(ENV *env)
     timespecclear(&mytime);
     __os_gettime(env, &mytime, 1);
 
-    return (timespeccmp(&mytime, &rep->grant_expire, <=) ? 1 : 0);
+    return (timespec_cmp(&mytime, &rep->grant_expire) <= 0 ? 1 : 0);
 }
 
 /*
@@ -193,7 +193,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      */
     VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_grant: grant msg time %lu %lu",
                  (u_long)msg_time.tv_sec, (u_long)msg_time.tv_nsec));
-    if (le->eid == DB_EID_INVALID || timespeccmp(&msg_time, &le->start_time, >)) {
+    if (le->eid == DB_EID_INVALID || timespec_cmp(&msg_time, &le->start_time) > 0) {
         le->eid = eid;
         le->start_time = msg_time;
         le->end_time = le->start_time;
@@ -314,7 +314,7 @@ retry:
             VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_check: endtime %lu %lu",
                          (u_long)le->end_time.tv_sec, (u_long)le->end_time.tv_nsec));
         }
-        if (le->eid != DB_EID_INVALID && timespeccmp(&le->end_time, &curtime, >=) &&
+        if (le->eid != DB_EID_INVALID && timespec_cmp(&le->end_time, &curtime) >= 0 &&
             LOG_COMPARE(&le->lease_lsn, &lease_lsn) >= 0)
             valid_leases++;
     }
@@ -482,7 +482,7 @@ db_timeout_t __rep_lease_waittime(ENV *env)
         RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: mytime %lu %lu, grant_expire %lu %lu",
                      (u_long)mytime.tv_sec, (u_long)mytime.tv_nsec, (u_long)exptime.tv_sec,
                      (u_long)exptime.tv_nsec));
-        if (timespeccmp(&mytime, &exptime, <=)) {
+        if (timespec_cmp(&mytime, &exptime) <= 0) {
             /*
              * If the current time is before the grant expiration
              * compute the difference and return remaining grant

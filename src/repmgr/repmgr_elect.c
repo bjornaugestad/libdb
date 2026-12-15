@@ -241,7 +241,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
         repstart_time = db_rep->repstart_time;
         target = suppress_election ? repstart_time : failtime;
         TIMESPEC_ADD_DB_TIMEOUT(&target, rep->election_retry_wait);
-        if (timespeccmp(&now, &target, >=)) {
+        if (timespec_cmp(&now, &target) >= 0) {
             /*
              * We've surpassed our target retry time.
              * However, elections should generally alternate with
@@ -260,7 +260,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
             response_time = __repmgr_compute_response_time(env);
             target = repstart_time;
             TIMESPEC_ADD_DB_TIMEOUT(&target, response_time);
-            if (timespeccmp(&now, &target, <)) {
+            if (timespec_cmp(&now, &target) < 0) {
                 /* We haven't waited long enough. */
                 wait_til = target;
             }

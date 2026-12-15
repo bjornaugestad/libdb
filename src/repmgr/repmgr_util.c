@@ -63,7 +63,7 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
          */
         TAILQ_FOREACH(target, &db_rep->retries, entries)
         {
-            if (timespeccmp(&target->time, &t, >))
+            if (timespec_cmp(&target->time, &t) > 0)
                 break;
         }
         if (target == NULL)

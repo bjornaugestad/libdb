@@ -63,7 +63,7 @@ int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t tim
         __clock_set_expires(env, &sh_locker->tx_expire, 0);
         sh_locker->lk_expire = sh_locker->tx_expire;
         if (!timespecisset(&region->next_timeout) ||
-            timespeccmp(&region->next_timeout, &sh_locker->lk_expire, >))
+            timespec_cmp(&region->next_timeout, &sh_locker->lk_expire) > 0)
             region->next_timeout = sh_locker->lk_expire;
     } else
         return EINVAL;

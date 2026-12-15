@@ -46,5 +46,5 @@ int __clock_expired(ENV *env, struct timespec *now, struct timespec *timespecp)
     if (!timespecisset(now))
         __os_gettime(env, now, 1);
 
-    return (timespeccmp(now, timespecp, >=));
+    return timespec_cmp(now, timespecp) >= 0;
 }

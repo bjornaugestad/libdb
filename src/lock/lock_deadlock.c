@@ -426,7 +426,7 @@ skip:
                     }
                     if (timespecisset(&lockerp->lk_expire) &&
                         (!timespecisset(&min_timeout) ||
-                         timespeccmp(&min_timeout, &lockerp->lk_expire, >)))
+                         timespec_cmp(&min_timeout, &lockerp->lk_expire) > 0))
                         min_timeout = lockerp->lk_expire;
                 }
             }
@@ -612,7 +612,7 @@ again:
                 }
                 if (timespecisset(&lockerp->lk_expire) &&
                     (!timespecisset(&min_timeout) ||
-                     timespeccmp(&min_timeout, &lockerp->lk_expire, >)))
+                     timespec_cmp(&min_timeout, &lockerp->lk_expire) > 0))
                     min_timeout = lockerp->lk_expire;
             }
 
