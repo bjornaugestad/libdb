@@ -39,6 +39,7 @@ int __rep_open(ENV *env)
         if ((ret = __env_alloc(infop, sizeof(REP), &rep)) != 0)
             return ret;
         memset(rep, 0, sizeof(*rep));
+        rep_statistics_init(&rep->stat);
 
         /*
          * We have the region; fill in the values.  Some values may

@@ -9,6 +9,7 @@
 #ifndef _DB_REP_H_
 #define _DB_REP_H_
 
+#include <stdatomic.h>
 #include "dbinc_auto/rep_automsg.h"
 
 #if defined(__cplusplus)
@@ -258,6 +259,98 @@ typedef struct {
     uint32_t data_gen;
 } VOTE1_CONTENT;
 
+/* Internal shared statistics; DB_REP_STAT is a public snapshot. */
+struct rep_statistics {
+    _Atomic uint32_t st_startup_complete;
+    _Atomic uintmax_t st_log_queued;
+    _Atomic uint32_t st_dupmasters;
+    _Atomic uintmax_t st_bulk_fills;
+    _Atomic uintmax_t st_bulk_overflows;
+    _Atomic uintmax_t st_bulk_records;
+    _Atomic uintmax_t st_bulk_transfers;
+    _Atomic uintmax_t st_client_rerequests;
+    _Atomic uintmax_t st_client_svc_req;
+    _Atomic uintmax_t st_client_svc_miss;
+    _Atomic uintmax_t st_lease_chk;
+    _Atomic uintmax_t st_lease_chk_misses;
+    _Atomic uintmax_t st_lease_chk_refresh;
+    _Atomic uintmax_t st_lease_sends;
+    _Atomic uintmax_t st_log_duplicated;
+    _Atomic uintmax_t st_log_queued_max;
+    _Atomic uintmax_t st_log_queued_total;
+    _Atomic uintmax_t st_log_records;
+    _Atomic uintmax_t st_log_requested;
+    _Atomic uintmax_t st_master_changes;
+    _Atomic uintmax_t st_msgs_badgen;
+    _Atomic uintmax_t st_msgs_processed;
+    _Atomic uintmax_t st_msgs_recover;
+    _Atomic uintmax_t st_msgs_send_failures;
+    _Atomic uintmax_t st_msgs_sent;
+    _Atomic uintmax_t st_newsites;
+    _Atomic uintmax_t st_nthrottles;
+    _Atomic uintmax_t st_outdated;
+    _Atomic uintmax_t st_pg_duplicated;
+    _Atomic uintmax_t st_pg_records;
+    _Atomic uintmax_t st_pg_requested;
+    _Atomic uintmax_t st_txns_applied;
+    _Atomic uintmax_t st_startsync_delayed;
+    _Atomic uintmax_t st_elections;
+    _Atomic uintmax_t st_elections_won;
+    _Atomic uint32_t st_election_sec;
+    _Atomic uint32_t st_election_usec;
+#ifdef CONFIG_TEST
+    _Atomic uint32_t st_filefail_cleanups;
+#endif
+};
+
+_Static_assert(ATOMIC_INT_LOCK_FREE == 2 &&
+    ATOMIC_LONG_LOCK_FREE == 2 && ATOMIC_LLONG_LOCK_FREE == 2,
+    "Replication statistics require lock-free integer atomics");
+
+static inline void rep_statistics_init(struct rep_statistics *s)
+{
+    atomic_init(&s->st_startup_complete, 0);
+    atomic_init(&s->st_log_queued, 0);
+    atomic_init(&s->st_dupmasters, 0);
+    atomic_init(&s->st_bulk_fills, 0);
+    atomic_init(&s->st_bulk_overflows, 0);
+    atomic_init(&s->st_bulk_records, 0);
+    atomic_init(&s->st_bulk_transfers, 0);
+    atomic_init(&s->st_client_rerequests, 0);
+    atomic_init(&s->st_client_svc_req, 0);
+    atomic_init(&s->st_client_svc_miss, 0);
+    atomic_init(&s->st_lease_chk, 0);
+    atomic_init(&s->st_lease_chk_misses, 0);
+    atomic_init(&s->st_lease_chk_refresh, 0);
+    atomic_init(&s->st_lease_sends, 0);
+    atomic_init(&s->st_log_duplicated, 0);
+    atomic_init(&s->st_log_queued_max, 0);
+    atomic_init(&s->st_log_queued_total, 0);
+    atomic_init(&s->st_log_records, 0);
+    atomic_init(&s->st_log_requested, 0);
+    atomic_init(&s->st_master_changes, 0);
+    atomic_init(&s->st_msgs_badgen, 0);
+    atomic_init(&s->st_msgs_processed, 0);
+    atomic_init(&s->st_msgs_recover, 0);
+    atomic_init(&s->st_msgs_send_failures, 0);
+    atomic_init(&s->st_msgs_sent, 0);
+    atomic_init(&s->st_newsites, 0);
+    atomic_init(&s->st_nthrottles, 0);
+    atomic_init(&s->st_outdated, 0);
+    atomic_init(&s->st_pg_duplicated, 0);
+    atomic_init(&s->st_pg_records, 0);
+    atomic_init(&s->st_pg_requested, 0);
+    atomic_init(&s->st_txns_applied, 0);
+    atomic_init(&s->st_startsync_delayed, 0);
+    atomic_init(&s->st_elections, 0);
+    atomic_init(&s->st_elections_won, 0);
+    atomic_init(&s->st_election_sec, 0);
+    atomic_init(&s->st_election_usec, 0);
+#ifdef CONFIG_TEST
+    atomic_init(&s->st_filefail_cleanups, 0);
+#endif
+}
+
 /*
  * REP --
  * Shared replication structure.
@@ -403,7 +496,7 @@ typedef struct __rep {       /* SHARED */
 #endif /* HAVE_REPLICATION_THREADS */
 
     /* Statistics. */
-    DB_REP_STAT stat;
+    struct rep_statistics stat;
 #if defined(HAVE_REPLICATION_THREADS) && defined(HAVE_STATISTICS)
     DB_REPMGR_STAT mstat;
 #endif

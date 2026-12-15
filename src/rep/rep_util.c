@@ -445,19 +445,16 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
      */
     ret = db_rep->send(dbenv, &cdbt, dbt, &cntrl.lsn, eid, myflags);
 
-    /*
-     * We don't hold the rep lock, so this could miscount if we race.
-     * I don't think it's worth grabbing the mutex for that bit of
-     * extra accuracy.
-     */
-    if (ret != 0) {
+    if (ret != 0)
         RPRINT(env, (env, DB_VERB_REP_MSGS, "rep_send_function returned: %d", ret));
+
 #ifdef HAVE_STATISTICS
-        rep->stat.st_msgs_send_failures++;
-    } else
-        rep->stat.st_msgs_sent++;
-#else
-    }
+    if (ret != 0)
+        atomic_fetch_add_explicit(&rep->stat.st_msgs_send_failures,
+            1, memory_order_relaxed);
+    else
+        atomic_fetch_add_explicit(&rep->stat.st_msgs_sent,
+            1, memory_order_relaxed);
 #endif
     return ret;
 }

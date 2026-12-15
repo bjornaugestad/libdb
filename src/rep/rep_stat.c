@@ -8,6 +8,8 @@
 
 #include "db_config.h"
 
+#include <stdbool.h>
+
 #include "db_int.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -95,6 +97,112 @@ int __rep_stat_pp(DB_ENV *dbenv, DB_REP_STAT **statp, uint32_t flags)
     return ret;
 }
 
+/* Read or read-and-reset one counter, not a global point-in-time snapshot. */
+static inline uintmax_t rep_counter_read(_Atomic uintmax_t *p,
+    bool clear, uintmax_t reset)
+{
+    if (clear)
+        return atomic_exchange_explicit(p, reset, memory_order_relaxed);
+    return atomic_load_explicit(p, memory_order_relaxed);
+}
+
+static inline uint32_t rep_counter32_read(_Atomic uint32_t *p, bool clear)
+{
+    if (clear)
+        return atomic_exchange_explicit(p, 0, memory_order_relaxed);
+    return atomic_load_explicit(p, memory_order_relaxed);
+}
+
+static void rep_statistics_snapshot(struct rep_statistics *s,
+    DB_REP_STAT *stats, bool clear)
+{
+    uintmax_t queued;
+
+    /* The destination is private, non-atomic storage. */
+    memset(stats, 0, sizeof(*stats));
+
+    /* These fields are live state, not resettable counters. */
+    stats->st_startup_complete = atomic_load_explicit(
+        &s->st_startup_complete, memory_order_acquire);
+    queued = atomic_load_explicit(&s->st_log_queued, memory_order_relaxed);
+    stats->st_log_queued = queued;
+
+    stats->st_dupmasters = rep_counter32_read(
+        &s->st_dupmasters, clear);
+    stats->st_bulk_fills = rep_counter_read(
+        &s->st_bulk_fills, clear, 0);
+    stats->st_bulk_overflows = rep_counter_read(
+        &s->st_bulk_overflows, clear, 0);
+    stats->st_bulk_records = rep_counter_read(
+        &s->st_bulk_records, clear, 0);
+    stats->st_bulk_transfers = rep_counter_read(
+        &s->st_bulk_transfers, clear, 0);
+    stats->st_client_rerequests = rep_counter_read(
+        &s->st_client_rerequests, clear, 0);
+    stats->st_client_svc_req = rep_counter_read(
+        &s->st_client_svc_req, clear, 0);
+    stats->st_client_svc_miss = rep_counter_read(
+        &s->st_client_svc_miss, clear, 0);
+    stats->st_lease_chk = rep_counter_read(
+        &s->st_lease_chk, clear, 0);
+    stats->st_lease_chk_misses = rep_counter_read(
+        &s->st_lease_chk_misses, clear, 0);
+    stats->st_lease_chk_refresh = rep_counter_read(
+        &s->st_lease_chk_refresh, clear, 0);
+    stats->st_lease_sends = rep_counter_read(
+        &s->st_lease_sends, clear, 0);
+    stats->st_log_duplicated = rep_counter_read(
+        &s->st_log_duplicated, clear, 0);
+    stats->st_log_queued_max = rep_counter_read(
+        &s->st_log_queued_max, clear, queued);
+    stats->st_log_queued_total = rep_counter_read(
+        &s->st_log_queued_total, clear, queued);
+    stats->st_log_records = rep_counter_read(
+        &s->st_log_records, clear, 0);
+    stats->st_log_requested = rep_counter_read(
+        &s->st_log_requested, clear, 0);
+    stats->st_master_changes = rep_counter_read(
+        &s->st_master_changes, clear, 0);
+    stats->st_msgs_badgen = rep_counter_read(
+        &s->st_msgs_badgen, clear, 0);
+    stats->st_msgs_processed = rep_counter_read(
+        &s->st_msgs_processed, clear, 0);
+    stats->st_msgs_recover = rep_counter_read(
+        &s->st_msgs_recover, clear, 0);
+    stats->st_msgs_send_failures = rep_counter_read(
+        &s->st_msgs_send_failures, clear, 0);
+    stats->st_msgs_sent = rep_counter_read(
+        &s->st_msgs_sent, clear, 0);
+    stats->st_newsites = rep_counter_read(
+        &s->st_newsites, clear, 0);
+    stats->st_nthrottles = rep_counter_read(
+        &s->st_nthrottles, clear, 0);
+    stats->st_outdated = rep_counter_read(
+        &s->st_outdated, clear, 0);
+    stats->st_pg_duplicated = rep_counter_read(
+        &s->st_pg_duplicated, clear, 0);
+    stats->st_pg_records = rep_counter_read(
+        &s->st_pg_records, clear, 0);
+    stats->st_pg_requested = rep_counter_read(
+        &s->st_pg_requested, clear, 0);
+    stats->st_txns_applied = rep_counter_read(
+        &s->st_txns_applied, clear, 0);
+    stats->st_startsync_delayed = rep_counter_read(
+        &s->st_startsync_delayed, clear, 0);
+    stats->st_elections = rep_counter_read(
+        &s->st_elections, clear, 0);
+    stats->st_elections_won = rep_counter_read(
+        &s->st_elections_won, clear, 0);
+    stats->st_election_sec = rep_counter32_read(
+        &s->st_election_sec, clear);
+    stats->st_election_usec = rep_counter32_read(
+        &s->st_election_usec, clear);
+#ifdef CONFIG_TEST
+    stats->st_filefail_cleanups = rep_counter32_read(
+        &s->st_filefail_cleanups, clear);
+#endif
+}
+
 /*
  *	ENV->rep_stat.
  */
@@ -105,8 +213,6 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     DB_REP_STAT *stats;
     LOG *lp;
     REP *rep;
-    uint32_t startupdone;
-    uintmax_t queued;
     int dolock, ret;
 
     db_rep = env->rep_handle;
@@ -120,13 +226,9 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     if ((ret = __os_umalloc(env, sizeof(DB_REP_STAT), &stats)) != 0)
         return ret;
 
-    /*
-     * Read without holding the lock.  If we are in client recovery, we
-     * copy just the stats struct so we won't block.  We only copy out
-     * those stats that don't require acquiring any mutex.
-     */
+    /* Read the atomic counters without blocking message processing. */
     dolock = IS_REP_RECOVERING(rep) ? 0 : 1;
-    memcpy(stats, &rep->stat, sizeof(*stats));
+    rep_statistics_snapshot(&rep->stat, stats, LF_ISSET(DB_STAT_CLEAR) != 0);
 
     /* Copy out election stats. */
     if (FLD_ISSET(rep->elect_flags, REP_E_PHASE1))
@@ -158,15 +260,6 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         stats->st_status = DB_REP_CLIENT;
     else
         stats->st_status = 0;
-
-    if (LF_ISSET(DB_STAT_CLEAR)) {
-        queued = rep->stat.st_log_queued;
-        startupdone = rep->stat.st_startup_complete;
-        memset(&rep->stat, 0, sizeof(rep->stat));
-        rep->stat.st_log_queued = rep->stat.st_log_queued_total = rep->stat.st_log_queued_max =
-            queued;
-        rep->stat.st_startup_complete = startupdone;
-    }
 
     /*
      * Log-related replication info is stored in the log system and
