@@ -86,7 +86,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
         return EINVAL;
     }
 
-    if (f_isset(mutexp->flags, DB_MUTEX_SHARED))
+    if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
         atomic_store_explicit(&mutexp->sharecount, 0, memory_order_relaxed);
     else
         atomic_store_explicit(&mutexp->tas, 0, memory_order_release);
@@ -131,7 +131,7 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
     CHECK_MTX_THREAD(env, mutexp);
 
 #ifdef HAVE_STATISTICS
-    if (f_isset(mutexp->flags, DB_MUTEX_LOCKED))
+    if (mutex_isset_flags(mutexp, DB_MUTEX_LOCKED))
         STAT_INC(env, mutex, set_wait, mutexp->mutex_set_wait, mutex);
     else
         STAT_INC(env, mutex, set_nowait, mutexp->mutex_set_nowait, mutex);
@@ -144,7 +144,7 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
      * SR: #7675
      */
     micros = 1000;
-    max_micros = f_isset(mutexp->flags, DB_MUTEX_LOGICAL_LOCK) ? 10000 : 25000;
+    max_micros = mutex_isset_flags(mutexp, DB_MUTEX_LOGICAL_LOCK) ? 10000 : 25000;
 #endif
 
     /* Clear the ending timespec so it'll be initialed upon first need. */
@@ -188,7 +188,7 @@ loop: /* Attempt to acquire the resource for N spins. */
 
 
 #ifdef DIAGNOSTIC
-        if (f_isset(mutexp->flags, DB_MUTEX_LOCKED)) {
+        if (mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {
             char buf[DB_THREADID_STRLEN];
             __db_errx(
                 env,
@@ -197,7 +197,7 @@ loop: /* Attempt to acquire the resource for N spins. */
             return (__env_panic(env, EACCES));
         }
 #endif
-        f_atomic_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        mutex_set_flags(mutexp, DB_MUTEX_LOCKED);
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 
 #ifdef DIAGNOSTIC
@@ -315,9 +315,9 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
 
     CHECK_MTX_THREAD(env, mutexp);
 
-    DB_ASSERT(env, f_isset(mutexp->flags, DB_MUTEX_SHARED));
+    DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_SHARED));
 #ifdef HAVE_STATISTICS
-    if (f_isset(mutexp->flags, DB_MUTEX_LOCKED))
+    if (mutex_isset_flags(mutexp, DB_MUTEX_LOCKED))
         STAT_INC(env, mutex, set_rd_wait, mutexp->mutex_set_rd_wait, mutex);
     else
         STAT_INC(env, mutex, set_rd_nowait, mutexp->mutex_set_rd_nowait, mutex);
@@ -330,7 +330,7 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
      * SR: #7675
      */
     micros = 1000;
-    max_micros = f_isset(mutexp->flags, DB_MUTEX_LOGICAL_LOCK) ? 10000 : 25000;
+    max_micros = mutex_isset_flags(mutexp, DB_MUTEX_LOGICAL_LOCK) ? 10000 : 25000;
 #endif
     backoff = 1;
     backoff_max = __db_tas_backoff_max();
@@ -454,23 +454,23 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 #endif
 
 #if defined(DIAGNOSTIC)
-    if (f_isset(mutexp->flags, DB_MUTEX_SHARED)) {
+    if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED)) {
         if (atomic_read(&mutexp->sharecount) == 0) {
             __db_errx(env, DB_STR_A("2031", "shared unlock %ld already unlocked", "%ld"),
                       (long)mutex);
             return (__env_panic(env, EACCES));
         }
     } else
-        if (!f_isset(mutexp->flags, DB_MUTEX_LOCKED)) {
+        if (!mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {
         __db_errx(env, DB_STR_A("2032", "unlock %ld already unlocked", "%ld"), (long)mutex);
         return (__env_panic(env, EACCES));
     }
 #endif
 
-    if (f_isset(mutexp->flags, DB_MUTEX_SHARED)) {
+    if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED)) {
         sharecount = atomic_read(&mutexp->sharecount);
         if (sharecount == MUTEX_SHARE_ISEXCLUSIVE) {
-            f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
+            mutex_clear_flags(mutexp, DB_MUTEX_LOCKED);
             /* Flush flag update before zeroing count */
             atomic_store_explicit(&mutexp->sharecount, 0, memory_order_release);
         } else {
@@ -482,7 +482,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
         }
     } else
     {
-        f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
+        mutex_clear_flags(mutexp, DB_MUTEX_LOCKED);
         atomic_store_explicit(&mutexp->tas, 0, memory_order_release);
     }
 

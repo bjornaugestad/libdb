@@ -51,7 +51,7 @@ int wait;
     CHECK_MTX_THREAD(env, mutexp);
 
 #ifdef HAVE_STATISTICS
-    if (f_isset(mutexp->flags, DB_MUTEX_LOCKED))
+    if (mutex_isset_flags(mutexp, DB_MUTEX_LOCKED))
         ++mutexp->mutex_set_wait;
     else
         ++mutexp->mutex_set_nowait;
@@ -80,7 +80,7 @@ int wait;
          * Wait for the lock to become available; wait 1ms initially,
          * up to 1 second.
          */
-        for (ms = 1; f_isset(mutexp->flags, DB_MUTEX_LOCKED);) {
+        for (ms = 1; mutex_isset_flags(mutexp, DB_MUTEX_LOCKED);) {
             if (f_isset(dbenv->flags, DB_ENV_FAILCHK) && ip == NULL &&
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
                 ret = __env_set_state(env, &ip, THREAD_VERIFY);
@@ -109,10 +109,10 @@ int wait;
             goto err;
 
         /* If the resource is still available, it's ours. */
-        if (!f_isset(mutexp->flags, DB_MUTEX_LOCKED)) {
+        if (!mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {
             locked = 1;
 
-            f_atomic_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
+            mutex_set_flags(mutexp, DB_MUTEX_LOCKED);
             dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
         }
 
@@ -189,7 +189,7 @@ db_mutex_t mutex;
     mutexp = MUTEXP_SET(env, mutex);
 
 #ifdef DIAGNOSTIC
-    if (!f_isset(mutexp->flags, DB_MUTEX_LOCKED)) {
+    if (!mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {
         __db_errx(env, DB_STR("2020", "fcntl unlock failed: lock already unlocked"));
         return (__env_panic(env, EACCES));
     }
@@ -201,7 +201,7 @@ db_mutex_t mutex;
      * go to 0.  Once that happens the waiters will serialize acquiring
      * an exclusive kernel lock before locking the mutex.
      */
-    f_atomic_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
+    mutex_clear_flags(mutexp, DB_MUTEX_LOCKED);
 
     return 0;
 }

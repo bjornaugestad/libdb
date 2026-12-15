@@ -114,14 +114,14 @@ nomem:
         mtxregion->mutex_next = i;
         mtxregion->stat.st_mutex_cnt += cnt;
         while (--cnt > 0) {
-            mutexp->flags = 0;
+            mutex_reset_flags(mutexp, memory_order_seq_cst);
             if (env_isset_flags(env, ENV_PRIVATE))
                 mutexp->mutex_next_link = (uintptr_t)(mutexp + 1);
             else
                 mutexp->mutex_next_link = ++i;
             mutexp++;
         }
-        mutexp->flags = 0;
+        mutex_reset_flags(mutexp, memory_order_seq_cst);
         mutexp->mutex_next_link = MUTEX_INVALID;
     }
 
@@ -137,8 +137,8 @@ nomem:
 
     /* Initialize the mutex. */
     memset(mutexp, 0, offsetof(DB_MUTEX, flags));
-        atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
-    f_atomic_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED |
+        mutex_reset_flags(mutexp, memory_order_relaxed);
+    mutex_set_flags(mutexp, DB_MUTEX_ALLOCATED |
                       flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SHARED));
 
     /*
@@ -211,7 +211,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
      * across its whole walk, so a slot that reads free has already been
      * fully returned to the free list rather than being mid-free.
      */
-    if (!f_isset((MUTEXP_SET(env, *indxp))->flags, DB_MUTEX_ALLOCATED)) {
+    if (!mutex_isset_flags(MUTEXP_SET(env, *indxp), DB_MUTEX_ALLOCATED)) {
         *indxp = MUTEX_INVALID;
         return 0;
     }
@@ -237,8 +237,8 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
     mtxregion = mtxmgr->reginfo.primary;
     mutexp = MUTEXP_SET(env, mutex);
 
-    DB_ASSERT(env, f_isset(mutexp->flags, DB_MUTEX_ALLOCATED));
-    f_atomic_clear(&(mutexp)->flags, DB_MUTEX_ALLOCATED);
+    DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_ALLOCATED));
+    mutex_clear_flags(mutexp, DB_MUTEX_ALLOCATED);
 
     ret = __mutex_destroy(env, mutex);
 
@@ -267,11 +267,11 @@ int __mutex_refresh(ENV *env, db_mutex_t mutex)
     int ret;
 
     mutexp = MUTEXP_SET(env, mutex);
-    flags = mutexp->flags;
+    flags = mutex_get_flags(mutexp);
     if ((ret = __mutex_destroy(env, mutex)) == 0) {
         memset(mutexp, 0, offsetof(DB_MUTEX, flags));
-        atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
-        f_atomic_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED | flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY |
+        mutex_reset_flags(mutexp, memory_order_relaxed);
+        mutex_set_flags(mutexp, DB_MUTEX_ALLOCATED | flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY |
                                                     DB_MUTEX_SHARED));
         flags_clear(&flags, DB_MUTEX_LOCKED);
         ret = __mutex_init(env, mutex, flags);

@@ -184,7 +184,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
         mutexp = MUTEXP_SET(env, 1);
     }
     for (mutex = 1; mutex < mtxregion->stat.st_mutex_cnt; ++mutex) {
-        mutexp->flags = 0;
+        mutex_reset_flags(mutexp, memory_order_seq_cst);
         if (env_isset_flags(env, ENV_PRIVATE))
             mutexp->mutex_next_link = (db_mutex_t)(mutexp + 1);
         else
@@ -192,7 +192,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
         mutexp++;
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
     }
-    mutexp->flags = 0;
+    mutex_reset_flags(mutexp, memory_order_seq_cst);
     mutexp->mutex_next_link = MUTEX_INVALID;
     mtxregion->stat.st_mutex_free = mtxregion->stat.st_mutex_cnt;
     mtxregion->stat.st_mutex_inuse = mtxregion->stat.st_mutex_inuse_max = 0;
