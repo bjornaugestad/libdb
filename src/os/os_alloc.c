@@ -86,9 +86,8 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
  *
  *	A free(3) counterpart to __os_umalloc's malloc(3).
  */
-void __os_ufree(ENV *env, void *ptr)
+void __os_ufree(void *ptr)
 {
-    (void)env;
     free(ptr);
 }
 

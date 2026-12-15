@@ -549,7 +549,7 @@ again:
         }
     }
 
-    __os_ufree(env, begin);
+    __os_ufree(begin);
     begin = NULL;
 done:
     if (update) {
@@ -565,7 +565,7 @@ err:
     if (backupd != NULL && backupd != backup_dir)
         __os_free((void *)backupd);
     if (begin != NULL)
-        __os_ufree(env, begin);
+        __os_ufree(begin);
 
     return ret;
 }

@@ -1314,7 +1314,7 @@ int __log_read_record_pp(DB_ENV *dbenv, DB **dbpp, void *td, void *recbuf, DB_LO
     REPLICATION_WRAP(dbenv->env,
                      (__log_read_record(dbenv->env, dbpp, td, recbuf, spec, size, argpp)), 0, ret);
     if (ret != 0) {
-        __os_ufree(dbenv->env, *argpp);
+        __os_ufree(*argpp);
         *argpp = NULL;
     }
 done:

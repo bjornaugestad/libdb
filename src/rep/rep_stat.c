@@ -460,7 +460,7 @@ static int __rep_print_stats(ENV *env, uint32_t flags)
         __db_msg(env, "%lu.%.6lu\tDuration of maximum lease (seconds)",
                  (u_long)sp->st_max_lease_sec, (u_long)sp->st_max_lease_usec);
 
-    __os_ufree(env, sp);
+    __os_ufree(sp);
 
     return 0;
 }
@@ -640,7 +640,7 @@ static int __rep_stat_summary_print(ENV *env)
         PRINT_MSGSSENDFAILURES(sp);
         PRINT_MSGSRECOVER(sp);
         PRINT_LOGQUEUED(sp);
-        __os_ufree(env, sp);
+        __os_ufree(sp);
     }
     return ret;
 }

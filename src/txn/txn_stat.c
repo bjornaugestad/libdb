@@ -261,7 +261,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
         DB_MSGBUF_FLUSH(env, &mb);
     }
 
-    __os_ufree(env, sp);
+    __os_ufree(sp);
 
     return 0;
 }

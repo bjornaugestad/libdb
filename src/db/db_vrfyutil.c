@@ -229,7 +229,7 @@ int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
     if (p != NULL)
         LIST_REMOVE(p, links);
 
-    __os_ufree(env, p);
+    __os_ufree(p);
     return 0;
 }
 

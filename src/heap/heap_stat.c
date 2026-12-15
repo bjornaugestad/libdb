@@ -95,7 +95,7 @@ err: /* Discard metadata page. */
         ret = t_ret;
 
     if (ret != 0 && sp != NULL) {
-        __os_ufree(env, sp);
+        __os_ufree(sp);
         *(DB_BTREE_STAT **)spp = NULL;
     }
 
@@ -130,7 +130,7 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
     __db_dl(env, "Number of database regions", (u_long)sp->heap_nregions);
     __db_dl(env, "Number of pages in a region", (u_long)sp->heap_regionsize);
 
-    __os_ufree(env, sp);
+    __os_ufree(sp);
 
     return 0;
 }

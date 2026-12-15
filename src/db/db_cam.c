@@ -1526,7 +1526,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
                 ret = __dbc_get(sdbc, tskeyp, &oldpkey, rmw | DB_SET);
                 if (ret == 0) {
                     cmp = __bam_defcmp(sdbp, &oldpkey, pkey);
-                    __os_ufree(env, oldpkey.data);
+                    __os_ufree(oldpkey.data);
                     /*
                      * If the secondary key is unchanged,
                      * skip the put and go on to the next
@@ -1806,7 +1806,7 @@ err:
     if (newdata.data != NULL && newdata.data != data->data)
         __os_free(newdata.data);
     if (olddata.data != NULL)
-        __os_ufree(env, olddata.data);
+        __os_ufree(olddata.data);
 
     CDB_LOCKING_DONE(env, dbc);
 
@@ -2576,7 +2576,7 @@ static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
         ret = __dbc_get(pdbc, &discardme, data, rmw | DB_GET_RECNO);
 
 perr:
-        __os_ufree(env, primary_key.data);
+        __os_ufree(primary_key.data);
         if (pdbc != NULL && (t_ret = __dbc_close(pdbc)) != 0 && ret == 0)
             ret = t_ret;
         if (ret != 0)

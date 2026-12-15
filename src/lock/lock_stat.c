@@ -386,7 +386,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
             &((DB_LOCKREGION *)((DB_LOCKTAB *)env->lk_handle)->reginfo.primary)->nsireaders),
         (u_long)(sp->st_objects / SI_CLEANUP_TRIGGER_DIV));
 
-    __os_ufree(env, sp);
+    __os_ufree(sp);
 
     return 0;
 }

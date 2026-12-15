@@ -177,7 +177,7 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
     STAT_FMT("The maximum sequence value", "%" PRId64, db_seq_t, sp->st_max);
     STAT_ULONG("The cache size", sp->st_cache_size);
     __db_prflags(env, NULL, sp->st_flags, __db_seq_flags_fn, NULL, "\tSequence flags");
-    __os_ufree(seq->seq_dbp->env, sp);
+    __os_ufree(sp);
     return 0;
 }
 

@@ -712,7 +712,7 @@ int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucke
 
 err:
     if (dbt.data != NULL)
-        __os_ufree(dbp->env, dbt.data);
+        __os_ufree(dbt.data);
     if ((t_ret = __memp_fput(mpf, ip, h, dbp->priority)) != 0)
         return t_ret;
 

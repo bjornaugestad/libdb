@@ -105,7 +105,7 @@ done:
 
 err:
     if (sp != NULL)
-        __os_ufree(env, sp);
+        __os_ufree(sp);
 
     if (hcp->hdr != NULL)
         (void)__ham_release_meta(dbc);
@@ -178,7 +178,7 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
 
     __db_dl(env, "Number of pages on the free list", (u_long)sp->hash_free);
 
-    __os_ufree(env, sp);
+    __os_ufree(sp);
 
     return 0;
 }

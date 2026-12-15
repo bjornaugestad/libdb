@@ -180,7 +180,7 @@ static int __log_print_stats(ENV *env, uint32_t flags)
                 __env_regenv_tag(env, ((LOG *)env->lg_handle->reginfo.primary)->mtx_region, tagbuf,
                                  sizeof(tagbuf)));
 
-    __os_ufree(env, sp);
+    __os_ufree(sp);
 
     return 0;
 }

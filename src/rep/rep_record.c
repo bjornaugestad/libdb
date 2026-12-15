@@ -1362,9 +1362,9 @@ err: /*
     if ((ret == 0 || ret == DB_REP_ISPERM) && newfile_seen && lp->db_log_autoremove)
         __log_autoremove(env);
     if (control_dbt.data != NULL)
-        __os_ufree(env, control_dbt.data);
+        __os_ufree(control_dbt.data);
     if (rec_dbt.data != NULL)
-        __os_ufree(env, rec_dbt.data);
+        __os_ufree(rec_dbt.data);
 
 out:
     switch (ret) {
@@ -1541,7 +1541,7 @@ err1:
         __db_txnlist_end(env, txninfo);
 
     if (f_isset((&data_dbt)->flags, DB_DBT_REALLOC) && data_dbt.data != NULL)
-        __os_ufree(env, data_dbt.data);
+        __os_ufree(data_dbt.data);
 
 #ifdef HAVE_STATISTICS
     if (ret == 0)
@@ -1614,7 +1614,7 @@ err:
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
     if (data.data != NULL)
-        __os_ufree(env, data.data);
+        __os_ufree(data.data);
     return ret;
 }
 
@@ -2047,9 +2047,9 @@ out:
     if (ret == 0 && f_isset(rp->flags, REPCTL_FLUSH))
         ret = __log_flush(env, NULL);
     if (control_dbt.data != NULL)
-        __os_ufree(env, control_dbt.data);
+        __os_ufree(control_dbt.data);
     if (rec_dbt.data != NULL)
-        __os_ufree(env, rec_dbt.data);
+        __os_ufree(rec_dbt.data);
 
     return ret;
 }

@@ -551,7 +551,7 @@ retry:
          */
         if (data->size <= seq->seq_data.size) {
             memcpy(seq->seq_data.data, data->data, data->size);
-            __os_ufree(env, data->data);
+            __os_ufree(data->data);
         } else {
             seq->seq_data.data = data->data;
             seq->seq_data.size = data->size;
@@ -633,7 +633,7 @@ overflow:
 err:
     if (need_mutex) {
         if (data->data != NULL)
-            __os_ufree(env, data->data);
+            __os_ufree(data->data);
         MUTEX_LOCK(env, seq->mtx_seq);
     }
     return (txn_local ? __db_txn_auto_resolve(env, txn, flags_isset(flags, DB_TXN_NOSYNC), ret) : ret);
@@ -779,7 +779,7 @@ static int __seq_close(DB_SEQUENCE *seq, uint32_t flags)
     if (seq->seq_key.data != NULL)
         __os_free(seq->seq_key.data);
     if (seq->seq_data.data != NULL && seq->seq_data.data != &seq->seq_record)
-        __os_ufree(env, seq->seq_data.data);
+        __os_ufree(seq->seq_data.data);
     seq->seq_key.data = NULL;
 
     memset(seq, CLEAR_BYTE, sizeof(*seq));

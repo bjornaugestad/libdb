@@ -331,7 +331,7 @@ void __log_autoremove(ENV *env)
     if (list != NULL) {
         for (begin = list; *list != NULL; ++list)
             (void)__os_unlink(env, *list, 0);
-        __os_ufree(env, begin);
+        __os_ufree(begin);
     }
 }
 

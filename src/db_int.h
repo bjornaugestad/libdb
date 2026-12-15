@@ -798,7 +798,7 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
 /* Free the callback-allocated buffer, if necessary, hanging off of a DBT. */
 #define	FREE_IF_NEEDED(env, dbt)					\
     if (f_isset(((dbt))->flags, DB_DBT_APPMALLOC)) {				\
-        __os_ufree((env), (dbt)->data);				\
+        __os_ufree((dbt)->data);				\
         f_clear(&((dbt))->flags, DB_DBT_APPMALLOC);				\
     }
 
