@@ -271,10 +271,10 @@ void __db_sim_io_latency_hook()
  *	their notion of "now" through.
  *
  * PUBLIC: #ifdef HAVE_DST
- * PUBLIC: void __db_sim_clock_hook (db_timespec *, int);
+ * PUBLIC: void __db_sim_clock_hook (struct timespec *, int);
  * PUBLIC: #endif
  */
-void __db_sim_clock_hook(tp, monotonic) db_timespec *tp;
+void __db_sim_clock_hook(tp, monotonic) struct timespec *tp;
 int monotonic;
 {
     time_t sec;

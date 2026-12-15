@@ -25,7 +25,7 @@ static int record_permlsn(ENV *, REPMGR_CONNECTION *);
 static int __repmgr_call_election(ENV *);
 static int __repmgr_connector_main(ENV *, REPMGR_RUNNABLE *);
 static void *__repmgr_connector_thread(void *);
-static int __repmgr_next_timeout __P((ENV *, db_timespec *, HEARTBEAT_ACTION *));
+static int __repmgr_next_timeout __P((ENV *, struct timespec *, HEARTBEAT_ACTION *));
 static int __repmgr_retry_connections(ENV *);
 static int __repmgr_send_heartbeat(ENV *);
 static int __repmgr_try_one(ENV *, int);
@@ -156,13 +156,13 @@ int __repmgr_accept(ENV *env)
  *
  * Note that the resulting timeout could be zero; but it can't be negative.
  *
- * PUBLIC: int __repmgr_compute_timeout (ENV *, db_timespec *);
+ * PUBLIC: int __repmgr_compute_timeout (ENV *, struct timespec *);
  */
-int __repmgr_compute_timeout(ENV *env, db_timespec *timeout)
+int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
 {
     DB_REP *db_rep;
     REPMGR_RETRY *retry;
-    db_timespec now, t;
+    struct timespec now, t;
     int have_timeout;
 
     db_rep = env->rep_handle;
@@ -204,14 +204,14 @@ int __repmgr_compute_timeout(ENV *env, db_timespec *timeout)
  * done both before each select() call, and after (when we're checking for timer
  * expiration).
  */
-static int __repmgr_next_timeout(ENV *env, db_timespec *deadline, HEARTBEAT_ACTION *action)
+static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_ACTION *action)
 {
     DB_REP *db_rep;
     REP *rep;
     HEARTBEAT_ACTION my_action;
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *master;
-    db_timespec t;
+    struct timespec t;
     uint32_t version;
 
     db_rep = env->rep_handle;
@@ -330,7 +330,7 @@ static int __repmgr_call_election(ENV *env)
  */
 int __repmgr_check_timeouts(ENV *env)
 {
-    db_timespec when, now;
+    struct timespec when, now;
     HEARTBEAT_ACTION action;
     int ret;
 
@@ -356,7 +356,7 @@ static int __repmgr_retry_connections(ENV *env)
     DB_REP *db_rep;
     REPMGR_SITE *site;
     REPMGR_RETRY *retry;
-    db_timespec now;
+    struct timespec now;
     int eid, ret;
 
     db_rep = env->rep_handle;

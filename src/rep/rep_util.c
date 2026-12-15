@@ -308,7 +308,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     REP_46_CONTROL cntrl46;
     REP_OLD_CONTROL ocntrl;
     __rep_control_args cntrl;
-    db_timespec msg_time;
+    struct timespec msg_time;
     int ret;
     uint32_t myflags;
     uint8_t buf[__REP_CONTROL_SIZE];
@@ -884,7 +884,7 @@ static int __rep_newmaster_empty(ENV *env, int eid)
 void __rep_elect_done(ENV *env, REP *rep)
 {
     int inelect;
-    db_timespec endtime;
+    struct timespec endtime;
 
     inelect = IN_ELECTION(rep);
     FLD_CLR(rep->elect_flags, REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY);
@@ -2020,7 +2020,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
 {
     DB_MSGBUF mb;
     REP *rep;
-    db_timespec ts;
+    struct timespec ts;
     pid_t pid;
     db_threadid_t tid;
     int diag_msg;

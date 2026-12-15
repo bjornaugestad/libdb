@@ -42,7 +42,7 @@ int wait;
     DB_THREAD_INFO *ip;
     struct flock k_lock;
     int locked, ms, ret;
-    db_timespec now, timespec;
+    struct timespec now, timespec;
     db_timeout_t time_left;
 
     dbenv = env->dbenv;

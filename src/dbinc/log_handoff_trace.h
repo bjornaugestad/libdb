@@ -105,12 +105,12 @@ void __db_hoff_round(uint32_t, uint32_t, uint32_t, uint32_t);
 void __db_hoff_dump(const char *);
 
 #define DB_HOFF_DECL_WAIT                                                                          \
-    db_timespec __hoff_t0, __hoff_t1, __hoff_t2;                                                   \
+    struct timespec __hoff_t0, __hoff_t1, __hoff_t2;                                                   \
     u_int64_t __hoff_round0 = 0;                                                                   \
     int __hoff_waited = 0
 
 #define DB_HOFF_DECL_ROUND                                                                         \
-    db_timespec __hoff_h0, __hoff_h1, __hoff_f0, __hoff_f1;                                        \
+    struct timespec __hoff_h0, __hoff_h1, __hoff_f0, __hoff_f1;                                        \
     uint32_t __hoff_woke = 0, __hoff_baton = 0;                                                    \
     int __hoff_leader = 0
 

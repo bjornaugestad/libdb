@@ -11,7 +11,7 @@
 #include "db_int.h"
 
 static db_timeout_t __repmgr_compute_response_time(ENV *);
-static int __repmgr_elect(ENV *, uint32_t, db_timespec *);
+static int __repmgr_elect(ENV *, uint32_t, struct timespec *);
 static int __repmgr_elect_main(ENV *, REPMGR_RUNNABLE *);
 static void *__repmgr_elect_thread(void *);
 static int send_membership(ENV *);
@@ -103,7 +103,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
     DB_REP *db_rep;
     REP *rep;
     struct timespec deadline;
-    db_timespec failtime, now, repstart_time, target, wait_til;
+    struct timespec failtime, now, repstart_time, target, wait_til;
     db_timeout_t delay_time, response_time, tmp_time;
     u_long sec, usec;
     uint32_t flags;
@@ -353,7 +353,7 @@ static db_timeout_t __repmgr_compute_response_time(ENV *env)
     return eto;
 }
 
-static int __repmgr_elect(ENV *env, uint32_t flags, db_timespec *failtimep)
+static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
 {
     DB_REP *db_rep;
     REP *rep;

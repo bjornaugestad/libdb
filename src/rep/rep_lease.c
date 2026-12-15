@@ -20,9 +20,9 @@ static void __rep_find_entry(ENV *, REP *, int, REP_LEASE_ENTRY **);
  *	hold the mtx_clientdb mutex.  Timespec given is in
  *	host local format.
  *
- * PUBLIC: int __rep_update_grant (ENV *, db_timespec *);
+ * PUBLIC: int __rep_update_grant (ENV *, struct timespec *);
  */
-int __rep_update_grant(ENV *env, db_timespec *ts)
+int __rep_update_grant(ENV *env, struct timespec *ts)
 {
     DBT lease_dbt;
     DB_LOG *dblp;
@@ -30,7 +30,7 @@ int __rep_update_grant(ENV *env, db_timespec *ts)
     LOG *lp;
     REP *rep;
     __rep_grant_info_args gi;
-    db_timespec mytime;
+    struct timespec mytime;
     uint8_t buf[__REP_GRANT_INFO_SIZE];
     int master, ret;
     size_t len;
@@ -93,7 +93,7 @@ int __rep_islease_granted(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
-    db_timespec mytime;
+    struct timespec mytime;
 
     db_rep = env->rep_handle;
     rep = db_rep->region;
@@ -166,7 +166,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     REP *rep;
     __rep_grant_info_args gi;
     REP_LEASE_ENTRY *le;
-    db_timespec msg_time;
+    struct timespec msg_time;
     int ret;
 
     db_rep = env->rep_handle;
@@ -264,7 +264,7 @@ int __rep_lease_check(ENV *env, int refresh)
     REGINFO *infop;
     REP *rep;
     REP_LEASE_ENTRY *le, *table;
-    db_timespec curtime;
+    struct timespec curtime;
     int max_tries, ret, tries;
     uint32_t i, min_leases, valid_leases;
 
@@ -456,7 +456,7 @@ db_timeout_t __rep_lease_waittime(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
-    db_timespec exptime, mytime;
+    struct timespec exptime, mytime;
     db_timeout_t to;
 
     db_rep = env->rep_handle;

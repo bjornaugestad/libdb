@@ -6,8 +6,8 @@
 extern "C" {
 #endif
 
-void __clock_set_expires(ENV *, db_timespec *, db_timeout_t);
-int __clock_expired(ENV *, db_timespec *, db_timespec *);
+void __clock_set_expires(ENV *, struct timespec *, db_timeout_t);
+int __clock_expired(ENV *, struct timespec *, struct timespec *);
 int __crypto_region_init(ENV *);
 int __db_isbigendian(void);
 int __db_byteorder(ENV *, int);

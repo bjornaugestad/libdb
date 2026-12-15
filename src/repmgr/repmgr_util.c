@@ -39,7 +39,7 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
     REP *rep;
     REPMGR_RETRY *retry, *target;
     REPMGR_SITE *site;
-    db_timespec t;
+    struct timespec t;
     int ret;
 
     db_rep = env->rep_handle;

@@ -32,7 +32,7 @@ void __db_sim_io_presnapshot_hook(DB_FH *, u_int64_t, uint32_t);
 void __db_sim_io_sync_hook(DB_FH *);
 void __db_sim_io_read_hook(DB_FH *, u_int64_t, void *, size_t);
 void __db_sim_io_latency_hook(void);
-void __db_sim_clock_hook(db_timespec *, int);
+void __db_sim_clock_hook(struct timespec *, int);
 
 #if defined(__cplusplus)
 }

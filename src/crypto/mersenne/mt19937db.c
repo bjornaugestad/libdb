@@ -128,7 +128,7 @@ int *mtip;
 
 static unsigned long __db_genrand(ENV *env)
 {
-    db_timespec ts;
+    struct timespec ts;
     unsigned long y;
     static unsigned long mag01[2] = {0x0, MATRIX_A};
     /* mag01[x] = x * MATRIX_A  for x=0,1 */

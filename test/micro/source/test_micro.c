@@ -14,7 +14,7 @@ static int run(char *);
 static int usage(void);
 
 char *progname;                       /* program name */
-db_timespec __start_time, __end_time; /* TIMER_START & TIMER_END */
+struct timespec __start_time, __end_time; /* TIMER_START & TIMER_END */
 
 static int test_start = 1; /* first test to run */
 static int test_end = 0;   /* last test to run */

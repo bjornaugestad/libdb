@@ -40,41 +40,14 @@
 #ifndef _DB_CLOCK_H_
 #define _DB_CLOCK_H_
 
+#include <time.h>
+
+#include <time.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-/*
- * This declaration is POSIX-compatible.  Because there are lots of different
- * time.h include file patterns out there, it's easier to declare our own name
- * in all cases than to try and discover if a system has a struct timespec.
- * For the same reason, and because we'd have to #include <sys/time.h> in db.h,
- * we don't export any timespec structures in the DB API, even in places where
- * it would make sense, like the replication statistics information.
- */
-typedef struct {
-    time_t tv_sec; /* seconds */
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-    int32_t tv_nsec;
-#else
-    long tv_nsec; /* nanoseconds */
-#endif
-} db_timespec;
-
-/* Operations on timespecs */
-#undef timespecclear
-#define timespecclear(tvp) ((tvp)->tv_sec = (tvp)->tv_nsec = 0)
-#undef timespecisset
-#define timespecisset(tvp) ((tvp)->tv_sec || (tvp)->tv_nsec)
-#undef timespeccmp
-#define timespeccmp(tvp, uvp, cmp)                                                                 \
-    (((tvp)->tv_sec == (uvp)->tv_sec) ? ((tvp)->tv_nsec cmp(uvp)->tv_nsec)                         \
-                                      : ((tvp)->tv_sec cmp(uvp)->tv_sec))
-#undef timespecadd
-/*
- * Note that using timespecadd to add to yourself (i.e. doubling)
- * must be supported.
- */
 #define timespecadd(vvp, uvp)                                                                      \
     do {                                                                                           \
         (vvp)->tv_sec += (uvp)->tv_sec;                                                            \
@@ -119,7 +92,7 @@ typedef struct {
 
 #define TIMESPEC_ADD_DB_TIMEOUT(vvp, t)                                                            \
     do {                                                                                           \
-        db_timespec __tmp;                                                                         \
+        struct timespec __tmp;                                                                         \
         DB_TIMEOUT_TO_TIMESPEC(t, &__tmp);                                                         \
         timespecadd((vvp), &__tmp);                                                                \
     } while (0)

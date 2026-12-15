@@ -23,7 +23,7 @@ static int __rep_getnext(ENV *, DB_THREAD_INFO *);
 static int __rep_lsn_cmp(const void *, const void *);
 static int __rep_newfile(ENV *, __rep_control_args *, DBT *);
 static int __rep_process_rec __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *,
-                                  db_timespec *, DB_LSN *));
+                                  struct timespec *, DB_LSN *));
 static int __rep_remfirst(ENV *, DB_THREAD_INFO *, DBT *, DBT *);
 static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
 
@@ -1025,7 +1025,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
     DB_REP *db_rep;
     LOG *lp;
     REP *rep;
-    db_timespec msg_time, max_ts;
+    struct timespec msg_time, max_ts;
     uint32_t gen, rectype;
     int cmp, event, master, newfile_seen, ret, set_apply, t_ret;
 
@@ -1870,7 +1870,7 @@ err:
  * the log.
  */
 static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec,
-    db_timespec *ret_tsp, DB_LSN *ret_lsnp)
+    struct timespec *ret_tsp, DB_LSN *ret_lsnp)
 {
     DB *dbp;
     DBT control_dbt, key_dbt, rec_dbt;
@@ -1880,7 +1880,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
     LOG *lp;
     REP *rep;
     DB_LSN lsn;
-    db_timespec msg_time;
+    struct timespec msg_time;
     uint32_t rectype, txnid;
     int ret, t_ret;
 
@@ -2167,7 +2167,7 @@ int __rep_check_doreq(ENV *env, REP *rep)
 
     DB_LOG *dblp;
     LOG *lp;
-    db_timespec now;
+    struct timespec now;
     int req;
 
     dblp = env->lg_handle;

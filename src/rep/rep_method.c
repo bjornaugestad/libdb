@@ -933,7 +933,7 @@ static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
     __rep_lsn_hist_data_args data;
     uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
     uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
-    db_timespec now;
+    struct timespec now;
     int ret, t_ret;
 
     db_rep = env->rep_handle;
@@ -2270,7 +2270,7 @@ int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     db_timeout_t timeout)
 {
     REP *rep;
-    db_timespec limit, now, t;
+    struct timespec limit, now, t;
     db_timeout_t duration;
     struct rep_waitgoal reason;
     int locked, ret, t_ret;

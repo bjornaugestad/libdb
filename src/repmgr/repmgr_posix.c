@@ -181,7 +181,7 @@ void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeou
      *
      * Start with "now"; then add the "wait" offset.
      *
-     * A db_timespec is the same as a "struct timespec" so we can pass
+     * A struct timespec is the same as a "struct timespec" so we can pass
      * result directly to the underlying Berkeley DB OS routine.
      *
      * !!!
@@ -192,7 +192,7 @@ void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeou
      * and the subsequent pthread_cond_timewait call to use a monotonic
      * timer.
      */
-    __os_gettime(env, (db_timespec *)result, 0);
+    __os_gettime(env, (struct timespec *)result, 0);
     TIMESPEC_ADD_DB_TIMEOUT(result, wait);
 }
 
@@ -541,7 +541,7 @@ int __repmgr_select_loop(ENV *env)
 {
     struct timeval select_timeout, *select_timeout_p;
     DB_REP *db_rep;
-    db_timespec timeout;
+    struct timespec timeout;
     fd_set reads, writes;
     struct io_info io_info;
     int ret;

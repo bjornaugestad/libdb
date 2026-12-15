@@ -305,10 +305,10 @@ struct __log {             /* SHARED */
     DB_LSN prev_ckp;          /* LSN of ckp preceding verify_lsn. */
     DB_LSN max_wait_lsn;      /* Maximum LSN requested. */
     DB_LSN max_perm_lsn;      /* Maximum PERMANENT LSN processed. */
-    db_timespec max_lease_ts; /* Maximum Lease timestamp seen. */
-    db_timespec wait_ts;      /* Time to wait before requesting. */
-    db_timespec rcvd_ts;      /* Initial received time to wait. */
-    db_timespec last_ts;      /* Last time of insert in temp db. */
+    struct timespec max_lease_ts; /* Maximum Lease timestamp seen. */
+    struct timespec wait_ts;      /* Time to wait before requesting. */
+    struct timespec rcvd_ts;      /* Initial received time to wait. */
+    struct timespec last_ts;      /* Last time of insert in temp db. */
     /*
      * The ready_lsn is also used by the replication system.  It is the
      * next LSN we expect to receive.  It's normally equal to "lsn",

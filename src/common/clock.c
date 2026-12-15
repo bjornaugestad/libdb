@@ -13,11 +13,11 @@
  * __clock_set_expires --
  *	Set the expire time given the time to live.
  *
- * PUBLIC: void __clock_set_expires (ENV *, db_timespec *, db_timeout_t);
+ * PUBLIC: void __clock_set_expires (ENV *, struct timespec *, db_timeout_t);
  */
-void __clock_set_expires(ENV *env, db_timespec *timespecp, db_timeout_t timeout)
+void __clock_set_expires(ENV *env, struct timespec *timespecp, db_timeout_t timeout)
 {
-    db_timespec v;
+    struct timespec v;
 
     /*
      * If timespecp is set then it contains "now".  This avoids repeated
@@ -36,9 +36,9 @@ void __clock_set_expires(ENV *env, db_timespec *timespecp, db_timeout_t timeout)
 /*
  * __clock_expired -- determine if a timeout has expired.
  *
- * PUBLIC: int __clock_expired (ENV *, db_timespec *, db_timespec *);
+ * PUBLIC: int __clock_expired (ENV *, struct timespec *, struct timespec *);
  */
-int __clock_expired(ENV *env, db_timespec *now, db_timespec *timespecp)
+int __clock_expired(ENV *env, struct timespec *now, struct timespec *timespecp)
 {
     if (!timespecisset(timespecp))
         return 0;

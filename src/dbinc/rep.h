@@ -296,9 +296,9 @@ typedef struct __rep {       /* SHARED */
     uint32_t bytes;                          /* __rep_process_message call. */
 #define DB_REP_REQUEST_GAP 40000             /* 40 msecs */
 #define DB_REP_MAX_GAP 1280000               /* 1.28 seconds */
-    db_timespec request_gap;                 /* Minimum time to wait before we
+    struct timespec request_gap;                 /* Minimum time to wait before we
                      * request a missing log record. */
-    db_timespec max_gap;                     /* Maximum time to wait before
+    struct timespec max_gap;                     /* Maximum time to wait before
                      * requesting a missing log record. */
     /* Status change information */
     uint32_t apply_th;   /* Number of callers in rep_apply. */
@@ -343,7 +343,7 @@ typedef struct __rep {       /* SHARED */
     uint32_t first_vers;  /* Log version of first log file. */
     DB_LSN last_lsn;      /* Latest LSN we need. */
     /* These are protected by mtx_clientdb. */
-    db_timespec last_pg_ts; /* Last page stored timestamp. */
+    struct timespec last_pg_ts; /* Last page stored timestamp. */
     db_pgno_t ready_pg;     /* Next pg expected. */
     db_pgno_t waiting_pg;   /* First pg after gap. */
     db_pgno_t max_wait_pg;  /* Maximum pg requested. */
@@ -363,15 +363,15 @@ typedef struct __rep {       /* SHARED */
 
     VOTE1_CONTENT vote1; /* Valid until rep->egen changes. */
 
-    db_timespec etime; /* Election start timestamp. */
+    struct timespec etime; /* Election start timestamp. */
     int full_elect;    /* Is current election a "full" one? */
 
     /* Leases. */
     db_timeout_t lease_timeout; /* Lease timeout. */
-    db_timespec lease_duration; /* Lease timeout with clock skew. */
+    struct timespec lease_duration; /* Lease timeout with clock skew. */
     uint32_t clock_skew;        /* Clock skew. */
     uint32_t clock_base;        /* Clock scale factor base. */
-    db_timespec grant_expire;   /* Local grant expiration time. */
+    struct timespec grant_expire;   /* Local grant expiration time. */
 
     /* Cached LSN history, matching current gen. */
     DB_LSN gen_base_lsn;   /* Base LSN of current generation. */
@@ -688,9 +688,9 @@ struct __db_rep {
     uint32_t gbytes; /* Limit on data sent in single... */
     uint32_t bytes;  /* __rep_process_message call. */
 
-    db_timespec request_gap; /* Minimum time to wait before we
+    struct timespec request_gap; /* Minimum time to wait before we
                      * request a missing log record. */
-    db_timespec max_gap;     /* Maximum time to wait before
+    struct timespec max_gap;     /* Maximum time to wait before
                      * requesting a missing log record. */
 
     uint32_t clock_skew; /* Clock skew factor. */
@@ -755,7 +755,7 @@ struct __db_rep {
     /* Thread synchronization. */
     REPMGR_RUNNABLE *selector, **messengers, **elect_threads;
     REPMGR_RUNNABLE *preferred_elect_thr;
-    db_timespec repstart_time;
+    struct timespec repstart_time;
     mgr_mutex_t *mutex;
     cond_var_t check_election, gmdb_idle, msg_avail;
     waiter_t ack_waiters; /* For threads awaiting PERM acks. */
@@ -780,7 +780,7 @@ struct __db_rep {
     } input_queue;
 
     socket_t listen_fd;
-    db_timespec last_bcast; /* Time of last broadcast msg. */
+    struct timespec last_bcast; /* Time of last broadcast msg. */
 
     /*
      * Status of repmgr.  It is ready when repmgr is not yet started.  It
@@ -963,7 +963,7 @@ typedef struct {
     DB_LSN lsn;           /* Log sequence number. */
     uint32_t rectype;     /* Message type. */
     uint32_t gen;         /* Generation number. */
-    db_timespec msg_time; /* Timestamp seconds for leases. */
+    struct timespec msg_time; /* Timestamp seconds for leases. */
     uint32_t flags;       /* log_put flag value. */
 } REP_46_CONTROL;
 
@@ -986,8 +986,8 @@ typedef struct {
 /* Master granted lease information. */
 typedef struct __rep_lease_entry {
     int eid;                /* EID of client grantor. */
-    db_timespec start_time; /* Start time clients echo back. */
-    db_timespec end_time;   /* Master lease expiration time. */
+    struct timespec start_time; /* Start time clients echo back. */
+    struct timespec end_time;   /* Master lease expiration time. */
     DB_LSN lease_lsn;       /* Durable LSN lease applies to. */
 } REP_LEASE_ENTRY;
 

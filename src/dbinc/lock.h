@@ -195,7 +195,7 @@ typedef struct __db_lockregion { /* SHARED */
 
     uint32_t need_dd;         /* flag for deadlock detector */
     uint32_t detect;          /* run dd on every conflict */
-    db_timespec next_timeout; /* next time to expire a lock */
+    struct timespec next_timeout; /* next time to expire a lock */
     db_mutex_t mtx_dd;        /* mutex for lock object dd list. */
     /*
      * Striped shared latches over the locker hash table.  The lock-get hot
@@ -323,8 +323,8 @@ struct __db_locker { /* SHARED */
     SH_TAILQ_ENTRY links;       /* Links for free and hash list. */
     SH_TAILQ_ENTRY ulinks;      /* Links in-use list. */
     SH_LIST_HEAD(_held) heldby; /* Locks held by this locker. */
-    db_timespec lk_expire;      /* When current lock expires. */
-    db_timespec tx_expire;      /* When this txn expires. */
+    struct timespec lk_expire;      /* When current lock expires. */
+    struct timespec tx_expire;      /* When this txn expires. */
     db_timeout_t lk_timeout;    /* How long do we let locks live. */
 
 #define DB_LOCKER_DIRTY 0x0001         /* Has write locks. */

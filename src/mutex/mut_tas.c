@@ -115,7 +115,7 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
     DB_MUTEXMGR *mtxmgr;
     DB_MUTEXREGION *mtxregion;
     DB_THREAD_INFO *ip;
-    db_timespec now, timespec;
+    struct timespec now, timespec;
     uint32_t backoff, backoff_max, nspins;
     int ret;
 #ifdef HAVE_MUTEX_HYBRID

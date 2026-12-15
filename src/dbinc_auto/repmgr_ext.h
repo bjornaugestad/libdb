@@ -150,7 +150,7 @@ int __repmgr_member_recover(ENV *, DBT *, DB_LSN *, db_recops, void *);
 void *__repmgr_select_thread(void *);
 int __repmgr_bow_out(ENV *);
 int __repmgr_accept(ENV *);
-int __repmgr_compute_timeout(ENV *, db_timespec *);
+int __repmgr_compute_timeout(ENV *, struct timespec *);
 REPMGR_SITE *__repmgr_connected_master(ENV *);
 int __repmgr_check_timeouts(ENV *);
 int __repmgr_first_try_connections(ENV *);

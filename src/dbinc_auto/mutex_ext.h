@@ -51,7 +51,7 @@ int __db_pthread_mutex_lock(ENV *, db_mutex_t, db_timeout_t);
 int __db_pthread_mutex_readlock(ENV *, db_mutex_t);
 #endif
 #ifdef HAVE_MUTEX_HYBRID
-int __db_hybrid_mutex_suspend(ENV *, db_mutex_t, db_timespec *, int);
+int __db_hybrid_mutex_suspend(ENV *, db_mutex_t, struct timespec *, int);
 #endif
 int __db_pthread_mutex_unlock(ENV *, db_mutex_t);
 int __db_pthread_mutex_destroy(ENV *, db_mutex_t);

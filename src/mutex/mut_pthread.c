@@ -195,7 +195,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute
  *		<other> a fatal error. The mutexp->u.m.mutex has been unlocked.
  */
 inline static int __db_pthread_mutex_condwait(ENV *env __attribute__((unused)), db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
-    db_timespec *timespec)
+    struct timespec *timespec)
 {
     int ret;
 
@@ -261,7 +261,7 @@ db_timeout_t timeout;
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
-    db_timespec timespec;
+    struct timespec timespec;
     int ret, t_ret;
 
     dbenv = env->dbenv;
@@ -424,10 +424,10 @@ err:
  *
  * PUBLIC: #ifdef HAVE_MUTEX_HYBRID
  * PUBLIC: int __db_hybrid_mutex_suspend
- * PUBLIC:	(ENV *, db_mutex_t, db_timespec *, int);
+ * PUBLIC:	(ENV *, db_mutex_t, struct timespec *, int);
  * PUBLIC: #endif
  */
-int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec, int exclusive)
+int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *timespec, int exclusive)
 {
     DB_MUTEX *mutexp;
     int ret, t_ret;

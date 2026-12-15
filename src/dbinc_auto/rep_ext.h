@@ -50,7 +50,7 @@ int __rep_elect_pp(DB_ENV *, uint32_t, uint32_t, uint32_t);
 int __rep_elect_int(ENV *, uint32_t, uint32_t, uint32_t);
 int __rep_vote1(ENV *, __rep_control_args *, DBT *, int);
 int __rep_vote2(ENV *, __rep_control_args *, DBT *, int);
-int __rep_update_grant(ENV *, db_timespec *);
+int __rep_update_grant(ENV *, struct timespec *);
 int __rep_islease_granted(ENV *);
 int __rep_lease_table_alloc(ENV *, uint32_t);
 int __rep_lease_grant(ENV *, __rep_control_args *, DBT *, int);

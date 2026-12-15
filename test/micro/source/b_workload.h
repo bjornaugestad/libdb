@@ -149,8 +149,8 @@ typedef struct {
     char *ts;
     char *message;
     /* Fields used to store timing information */
-    db_timespec put_time;
-    db_timespec get_time;
-    db_timespec del_time;
-    db_timespec tot_time;
+    struct timespec put_time;
+    struct timespec get_time;
+    struct timespec del_time;
+    struct timespec tot_time;
 } CONFIG;

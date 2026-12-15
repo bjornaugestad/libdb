@@ -49,7 +49,6 @@
 #define MS_PER_NS 1000000 /* Milliseconds in a nanosecond */
 #endif
 
-#ifdef DB_TIMEOUT_TO_TIMESPEC
 /*
  * We have the timer routines in the Berkeley DB library after their conversion
  * to the POSIX timespec interfaces.  We'd rather use something that gives us
@@ -70,56 +69,8 @@
 #define TIMER_STOP SET_TIMER_FROM_GETRUSAGE(&__end_time);
 
 
-#else /* !DB_TIMEOUT_TO_TIMESPEC */
 
-#if defined(HAVE_CLOCK_GETTIME)
-typedef struct timespec db_timespec;
-#else
-typedef struct {
-    time_t tv_sec; /* seconds */
-    long tv_nsec;  /* nanoseconds */
-} db_timespec;
-#endif
-
-#define timespecadd(vvp, uvp)                                                                      \
-    do {                                                                                           \
-        (vvp)->tv_sec += (uvp)->tv_sec;                                                            \
-        (vvp)->tv_nsec += (uvp)->tv_nsec;                                                          \
-        if ((vvp)->tv_nsec >= NS_PER_SEC) {                                                        \
-            (vvp)->tv_sec++;                                                                       \
-            (vvp)->tv_nsec -= NS_PER_SEC;                                                          \
-        }                                                                                          \
-    } while (0)
-#define timespecsub(vvp, uvp)                                                                      \
-    do {                                                                                           \
-        (vvp)->tv_sec -= (uvp)->tv_sec;                                                            \
-        (vvp)->tv_nsec -= (uvp)->tv_nsec;                                                          \
-        if ((vvp)->tv_nsec < 0) {                                                                  \
-            (vvp)->tv_sec--;                                                                       \
-            (vvp)->tv_nsec += NS_PER_SEC;                                                          \
-        }                                                                                          \
-    } while (0)
-
-#define TIMER_START CLOCK(__start_time)
-#define TIMER_STOP CLOCK(__end_time)
-
-#if defined(HAVE_CLOCK_GETTIME)
-#define CLOCK(tm)                                                                                  \
-    do {                                                                                           \
-        DB_BENCH_ASSERT(clock_gettime(CLOCK_REALTIME, (struct timespec *)&(tm)) == 0);             \
-    } while (0)
-#else
-#define CLOCK(tm)                                                                                  \
-    do {                                                                                           \
-        struct timeval __tp;                                                                       \
-        DB_BENCH_ASSERT(gettimeofday(&__tp, NULL) == 0);                                           \
-        (tm).tv_sec = __tp.tv_sec;                                                                 \
-        (tm).tv_nsec = __tp.tv_usec * NS_PER_US;                                                   \
-    } while (0)
-#endif
-#endif /* !DB_TIMEOUT_TO_TIMESPEC */
-
-extern db_timespec __start_time, __end_time;
+extern struct timespec __start_time, __end_time;
 
 #define TIMER_GET(tm)                                                                              \
     do {                                                                                           \
@@ -128,7 +79,7 @@ extern db_timespec __start_time, __end_time;
     } while (0)
 #define TIMER_DISPLAY(ops)                                                                         \
     do {                                                                                           \
-        db_timespec __tmp_time;                                                                    \
+        struct timespec __tmp_time;                                                                    \
         __tmp_time = __end_time;                                                                   \
         timespecsub(&__tmp_time, &__start_time);                                                   \
         TIME_DISPLAY(ops, __tmp_time);                                                             \

@@ -19,7 +19,7 @@
 void __os_unique_id(ENV *env, uint32_t *idp)
 {
     DB_ENV *dbenv;
-    db_timespec v;
+    struct timespec v;
     pid_t pid;
     uint32_t id;
 

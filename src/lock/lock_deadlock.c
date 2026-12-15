@@ -111,7 +111,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
 {
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
-    db_timespec now;
+    struct timespec now;
     locker_info *idmap;
     uint32_t *bitmap, *copymap, **deadp, **deadlist, *tmpmap;
     uint32_t i, cid, keeper, killid, limit, nalloc, nlockers;
@@ -380,7 +380,7 @@ static int __dd_build(ENV *env, uint32_t atype, uint32_t **bmp, uint32_t *nlocke
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
     locker_info *id_array;
-    db_timespec now, min_timeout;
+    struct timespec now, min_timeout;
     uint32_t *bitmap, count, dd;
     uint32_t *entryp, gen, id, indx, ndx, nentries, stripe, *tmpmap;
     uint8_t *pptr;

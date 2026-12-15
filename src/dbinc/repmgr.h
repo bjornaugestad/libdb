@@ -195,7 +195,7 @@ struct __repmgr_runnable {
 struct __repmgr_retry {
     TAILQ_ENTRY(__repmgr_retry) entries;
     int eid;
-    db_timespec time;
+    struct timespec time;
 };
 
 /*
@@ -458,7 +458,7 @@ struct __repmgr_site {
     DB_LSN max_ack;      /* Best ack we've heard from this site. */
     int ack_policy;      /* Or 0 if unknown. */
     u_int16_t alignment; /* Requirements for app channel msgs. */
-    db_timespec last_rcvd_timestamp;
+    struct timespec last_rcvd_timestamp;
 
     /* Contents depends on state. */
     struct {
