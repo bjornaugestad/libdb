@@ -111,27 +111,6 @@ struct __bam_compress_stream {
     DBT *key, *data;
 };
 
-/*
- * These function prototypes can not go at the beginning because they rely on
- * on BTREE_COMPRESS_STREAM defined above.
- * The prototypes are required to avoid the Microsoft C++ compiler generating
- * warnings about mismatching parameter lists.
- */
-static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static int __bam_cs_single_next(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static void __bam_cs_create_single(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static int __bam_cs_single_keyonly_next(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static void __bam_cs_create_single_keyonly(BTREE_COMPRESS_STREAM *, DBT *);
-static int __bam_cs_multiple_key_next(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static void __bam_cs_create_multiple_key(BTREE_COMPRESS_STREAM *, DBT *);
-static int __bam_cs_multiple_next(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static void __bam_cs_create_multiple(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static int __bam_cs_multiple_keyonly_next(BTREE_COMPRESS_STREAM *, DBT *, DBT *);
-static void __bam_cs_create_multiple_keyonly(BTREE_COMPRESS_STREAM *, DBT *);
-static int __bamc_compress_merge_insert(DBC *, BTREE_COMPRESS_STREAM *, uint32_t *, uint32_t);
-static int __bamc_compress_merge_delete(DBC *, BTREE_COMPRESS_STREAM *, uint32_t *);
-static int __bamc_compress_merge_delete_dups(DBC *, BTREE_COMPRESS_STREAM *, uint32_t *);
-
 /* BTREE_COMPRESS_STREAM->next() for when the data has finished. */
 static int __bam_cs_next_done(BTREE_COMPRESS_STREAM *stream __attribute__((unused)),
     DBT *key __attribute__((unused)), DBT *data __attribute__((unused)))
