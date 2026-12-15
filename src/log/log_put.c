@@ -1740,23 +1740,9 @@ static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
 /*
  *	DB_ENV->log_put_record pre/post processing.
  */
-#ifdef STDC_HEADERS
 int __log_put_record_pp(DB_ENV *dbenv, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                         uint32_t rectype, uint32_t has_data, uint32_t size, DB_LOG_RECSPEC *spec,
                         ...)
-#else
-int __log_put_record_pp(dbenv, dbp, txnp, ret_lsnp, flags, rectype, has_data, size, spec, va_alist)
-DB_ENV *dbenv;
-DB *dbp;
-DB_TXN *txnp;
-DB_LSN *ret_lsnp;
-uint32_t flags;
-uint32_t rectype;
-uint32_t has_data;
-uint32_t size;
-DB_LOG_RECSPEC *spec;
-va_dcl
-#endif
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -1794,22 +1780,8 @@ va_dcl
     return ret;
 }
 
-#ifdef STDC_HEADERS
 int __log_put_record(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                      uint32_t rectype, uint32_t has_data, uint32_t size, DB_LOG_RECSPEC *spec, ...)
-#else
-int __log_put_record(env, dbp, txnp, ret_lsnp, flags, rectype, has_data, size, spec, va_alist);
-ENV *env;
-DB *dbp;
-DB_TXN *txnp;
-DB_LSN *ret_lsnp;
-uint32_t flags;
-uint32_t rectype;
-uint32_t has_data;
-uint32_t size;
-DB_LOG_RECSPEC *spec;
-va_dcl
-#endif
 {
     va_list argp;
     int ret;
@@ -1821,23 +1793,9 @@ va_dcl
     return ret;
 }
 
-#ifdef STDC_HEADERS
 static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 uint32_t rectype, uint32_t has_data, uint32_t size,
                                 DB_LOG_RECSPEC *spec, va_list argp)
-#else
-int __log_put_record_int(env, dbp, txnp, ret_lsnp, flags, rectype, has_data, size, spec, argp);
-ENV *env;
-DB *dbp;
-DB_TXN *txnp;
-DB_LSN *ret_lsnp;
-uint32_t flags;
-uint32_t has_data;
-uint32_t size;
-uint32_t rectype;
-DB_LOG_RECSPEC *spec;
-va_list argp;
-#endif
 {
     DBT *data, *dbt, *header, logrec;
     DB_LOG_RECSPEC *sp;

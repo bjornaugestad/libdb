@@ -304,14 +304,7 @@ char *__db_unknown_error(int error)
  *	Standard error routine.
  */
 void
-#ifdef STDC_HEADERS
 __db_syserr(const ENV *env, int error, const char *fmt, ...)
-#else
-    __db_syserr(env, error, fmt, va_alist) const ENV *env;
-int error;
-const char *fmt;
-va_dcl
-#endif
 {
     DB_ENV *dbenv;
 
@@ -329,14 +322,7 @@ va_dcl
  *	Standard error routine.
  */
 void
-#ifdef STDC_HEADERS
 __db_err(const ENV *env, int error, const char *fmt, ...)
-#else
-    __db_err(env, error, fmt, va_alist) const ENV *env;
-int error;
-const char *fmt;
-va_dcl
-#endif
 {
     DB_ENV *dbenv;
 
@@ -353,13 +339,7 @@ va_dcl
  *	Standard error routine.
  */
 void
-#ifdef STDC_HEADERS
 __db_errx(const ENV *env, const char *fmt, ...)
-#else
-    __db_errx(env, fmt, va_alist) const ENV *env;
-const char *fmt;
-va_dcl
-#endif
 {
     DB_ENV *dbenv;
 
@@ -428,22 +408,11 @@ void __db_errfile(const DB_ENV *dbenv, int error, db_error_set_t error_set, cons
  *	Aggregate a set of strings into a buffer for the callback API.
  */
 void
-#ifdef STDC_HEADERS
 __db_msgadd(ENV *env, DB_MSGBUF *mbp, const char *fmt, ...)
-#else
-    __db_msgadd(env, mbp, fmt, va_alist) ENV *env;
-DB_MSGBUF *mbp;
-const char *fmt;
-va_dcl
-#endif
 {
     va_list ap;
 
-#ifdef STDC_HEADERS
     va_start(ap, fmt);
-#else
-    va_start(ap);
-#endif
     __db_msgadd_ap(env, mbp, fmt, ap);
     va_end(ap);
 }
@@ -479,13 +448,7 @@ void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
  *	Standard DB stat message routine.
  */
 void
-#ifdef STDC_HEADERS
 __db_msg(const ENV *env, const char *fmt, ...)
-#else
-    __db_msg(env, fmt, va_alist) const ENV *env;
-const char *fmt;
-va_dcl
-#endif
 {
     DB_ENV *dbenv;
 
@@ -498,22 +461,12 @@ va_dcl
  *	Replication system message routine.
  */
 void
-#ifdef STDC_HEADERS
 __db_repmsg(const ENV *env, const char *fmt, ...)
-#else
-    __db_repmsg(env, fmt, va_alist) const ENV *env;
-const char *fmt;
-va_dcl
-#endif
 {
     va_list ap;
     char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 
-#ifdef STDC_HEADERS
     va_start(ap, fmt);
-#else
-    va_start(ap);
-#endif
     (void)vsnprintf(buf, sizeof(buf), fmt, ap);
     __rep_msg(env, buf);
     va_end(ap);

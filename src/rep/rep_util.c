@@ -1865,24 +1865,12 @@ uint32_t __rep_msg_from_old(uint32_t version, uint32_t rectype)
  *	Optionally print a verbose message, including to the system file.
  */
 int
-#ifdef STDC_HEADERS
 __rep_print_system(ENV *env, uint32_t verbose, const char *fmt, ...)
-#else
-__rep_print_system(env, verbose, fmt, va_alist)
-ENV *env;
-uint32_t verbose;
-const char *fmt;
-va_dcl
-#endif
 {
     va_list ap;
     int ret;
 
-#ifdef STDC_HEADERS
     va_start(ap, fmt);
-#else
-    va_start(ap);
-#endif
     ret = __rep_print_int(env, verbose | DB_VERB_REP_SYSTEM, fmt, ap);
     va_end(ap);
     return ret;
@@ -1892,24 +1880,12 @@ va_dcl
  *	Optionally print a verbose message.
  */
 int
-#ifdef STDC_HEADERS
 __rep_print(ENV *env, uint32_t verbose, const char *fmt, ...)
-#else
-__rep_print(env, verbose, fmt, va_alist)
-ENV *env;
-uint32_t verbose;
-const char *fmt;
-va_dcl
-#endif
 {
     va_list ap;
     int ret;
 
-#ifdef STDC_HEADERS
     va_start(ap, fmt);
-#else
-    va_start(ap);
-#endif
     ret = __rep_print_int(env, verbose, fmt, ap);
     va_end(ap);
     return ret;

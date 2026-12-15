@@ -348,14 +348,7 @@ int __dbh_am_chk(DB *dbp, uint32_t flags)
  *	Db.err method.
  */
 static void
-#ifdef STDC_HEADERS
 __dbh_err(DB *dbp, int error, const char *fmt, ...)
-#else
-    __dbh_err(dbp, error, fmt, va_alist) DB *dbp;
-int error;
-const char *fmt;
-va_dcl
-#endif
 {
     /* Message with error string, to stderr by default. */
     DB_REAL_ERR(dbp->dbenv, error, DB_ERROR_SET, 1, fmt);
@@ -365,13 +358,7 @@ va_dcl
  *	Db.errx method.
  */
 static void
-#ifdef STDC_HEADERS
 __dbh_errx(DB *dbp, const char *fmt, ...)
-#else
-    __dbh_errx(dbp, fmt, va_alist) DB *dbp;
-const char *fmt;
-va_dcl
-#endif
 {
     /* Message without error string, to stderr by default. */
     DB_REAL_ERR(dbp->dbenv, 0, DB_ERROR_NOT_SET, 1, fmt);

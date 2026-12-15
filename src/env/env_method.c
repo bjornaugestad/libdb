@@ -375,14 +375,7 @@ static int __db_env_init(DB_ENV *dbenv)
  *	DbEnv.err method.
  */
 static void
-#ifdef STDC_HEADERS
 __env_err(const DB_ENV *dbenv, int error, const char *fmt, ...)
-#else
-    __env_err(dbenv, error, fmt, va_alist) const DB_ENV *dbenv;
-int error;
-const char *fmt;
-va_dcl
-#endif
 {
     /* Message with error string, to stderr by default. */
     DB_REAL_ERR(dbenv, error, DB_ERROR_SET, 1, fmt);
@@ -392,13 +385,7 @@ va_dcl
  *	DbEnv.errx method.
  */
 static void
-#ifdef STDC_HEADERS
 __env_errx(const DB_ENV *dbenv, const char *fmt, ...)
-#else
-    __env_errx(dbenv, fmt, va_alist) const DB_ENV *dbenv;
-const char *fmt;
-va_dcl
-#endif
 {
     /* Message without error string, to stderr by default. */
     DB_REAL_ERR(dbenv, 0, DB_ERROR_NOT_SET, 1, fmt);

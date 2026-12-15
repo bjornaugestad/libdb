@@ -18,24 +18,12 @@ static int __log_printf_int(ENV *, DB_TXN *, const char *, va_list);
  *	Write a printf-style format string into the DB log.
  */
 int
-#ifdef STDC_HEADERS
 __log_printf_capi(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, ...)
-#else
-__log_printf_capi(dbenv, txnid, fmt, va_alist)
-DB_ENV *dbenv;
-DB_TXN *txnid;
-const char *fmt;
-va_dcl
-#endif
 {
     va_list ap;
     int ret;
 
-#ifdef STDC_HEADERS
     va_start(ap, fmt);
-#else
-    va_start(ap);
-#endif
     ret = __log_printf_pp(dbenv, txnid, fmt, ap);
     va_end(ap);
 
@@ -70,24 +58,12 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
  *	Write a printf-style format string into the DB log.
  */
 int
-#ifdef STDC_HEADERS
 __log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
-#else
-__log_printf(env, txnid, fmt, va_alist)
-ENV *env;
-DB_TXN *txnid;
-const char *fmt;
-va_dcl
-#endif
 {
     va_list ap;
     int ret;
 
-#ifdef STDC_HEADERS
     va_start(ap, fmt);
-#else
-    va_start(ap);
-#endif
     ret = __log_printf_int(env, txnid, fmt, ap);
     va_end(ap);
 

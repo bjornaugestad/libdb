@@ -65,7 +65,6 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
  * variadic argument list (and then rescanned), by functions other than the
  * original routine that took the variadic list of arguments.
  */
-#if defined(STDC_HEADERS) || defined(__cplusplus)
 #define DB_REAL_ERR(dbenv, error, error_set, app_call, fmt)                                        \
     {                                                                                              \
         va_list __ap;                                                                              \
@@ -90,33 +89,6 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
             __db_errfile(dbenv, error, error_set, fmt, __ap);                                      \
         va_end(__ap);                                                                              \
     }
-#else
-#define DB_REAL_ERR(dbenv, error, error_set, app_call, fmt)                                        \
-    {                                                                                              \
-        va_list __ap;                                                                              \
-                                                                                                   \
-        /* Call the application's callback function, if specified. */                              \
-        va_start(__ap);                                                                            \
-        if ((dbenv) != NULL && (dbenv)->db_errcall != NULL)                                        \
-            __db_errcall(dbenv, error, error_set, fmt, __ap);                                      \
-        va_end(__ap);                                                                              \
-                                                                                                   \
-        /*								\
-     * If the application specified a file descriptor, write to it.	\
-     * If we wrote to neither the application's callback routine or	\
-     * its file descriptor, and it's an application error message	\
-     * using {DbEnv,Db}.{err,errx} or the application has never	\
-     * configured an output channel, default by writing to stderr.	\
-     */                                                                                \
-        va_start(__ap);                                                                            \
-        if ((dbenv) == NULL || (dbenv)->db_errfile != NULL ||                                      \
-            ((dbenv)->db_errcall == NULL &&                                                        \
-             ((app_call) || F_ISSET((dbenv)->env, ENV_NO_OUTPUT_SET))))                            \
-            __db_errfile(env, error, error_set, fmt, __ap);                                        \
-        va_end(__ap);                                                                              \
-    }
-#endif
-#if defined(STDC_HEADERS) || defined(__cplusplus)
 #define DB_REAL_MSG(dbenv, fmt)                                                                    \
     {                                                                                              \
         va_list __ap;                                                                              \
@@ -138,29 +110,6 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
         }                                                                                          \
         va_end(__ap);                                                                              \
     }
-#else
-#define DB_REAL_MSG(dbenv, fmt)                                                                    \
-    {                                                                                              \
-        va_list __ap;                                                                              \
-                                                                                                   \
-        /* Call the application's callback function, if specified. */                              \
-        va_start(__ap);                                                                            \
-        if ((dbenv) != NULL && (dbenv)->db_msgcall != NULL)                                        \
-            __db_msgcall(dbenv, fmt, __ap);                                                        \
-        va_end(__ap);                                                                              \
-                                                                                                   \
-        /*								\
-     * If the application specified a file descriptor, write to it.	\
-     * If we wrote to neither the application's callback routine or	\
-     * its file descriptor, write to stdout.			\
-     */                                                                                \
-        va_start(__ap);                                                                            \
-        if ((dbenv) == NULL || (dbenv)->db_msgfile != NULL || (dbenv)->db_msgcall == NULL) {       \
-            __db_msgfile(dbenv, fmt, __ap);                                                        \
-        }                                                                                          \
-        va_end(__ap);                                                                              \
-    }
-#endif
 
 /*
  * Debugging macro to log operations.
