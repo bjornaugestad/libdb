@@ -63,7 +63,9 @@ int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
     real_name = NULL;
     REC_PRINT(__fop_create_print);
-    REC_NOOP_INTRO(__fop_create_read);
+    argp = NULL;
+    if ((ret = __fop_create_read(env, dbtp->data, &argp)) != 0)
+        return ret;
     meta = (DBMETA *)mbuf;
 
     if (argp->dirname.size == 0)
@@ -107,7 +109,9 @@ out:
     if (real_name != NULL)
         __os_free(env, real_name);
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -124,7 +128,9 @@ int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 
     real_name = NULL;
     REC_PRINT(__fop_create_print);
-    REC_NOOP_INTRO(__fop_create_read);
+    argp = NULL;
+    if ((ret = __fop_create_read(env, dbtp->data, &argp)) != 0)
+        return ret;
     meta = (DBMETA *)mbuf;
 
     if ((ret = __db_appname(env, (APPNAME)argp->appname, (const char *)argp->name.data, NULL,
@@ -160,7 +166,9 @@ out:
     if (real_name != NULL)
         __os_free(env, real_name);
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -174,7 +182,9 @@ int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
     real_name = NULL;
     REC_PRINT(__fop_remove_print);
-    REC_NOOP_INTRO(__fop_remove_read);
+    argp = NULL;
+    if ((ret = __fop_remove_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     if ((ret = __db_appname(env, (APPNAME)argp->appname, (const char *)argp->name.data, NULL,
                             &real_name)) != 0)
@@ -188,7 +198,9 @@ int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 out:
     if (real_name != NULL)
         __os_free(env, real_name);
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -200,7 +212,9 @@ int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     int ret;
 
     REC_PRINT(__fop_write_print);
-    REC_NOOP_INTRO(__fop_write_read);
+    argp = NULL;
+    if ((ret = __fop_write_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     ret = 0;
     if (DB_UNDO(op))
@@ -214,7 +228,9 @@ int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 
     if (ret == 0)
         *lsnp = argp->prev_lsn;
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -226,7 +242,9 @@ int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     int ret;
 
     REC_PRINT(__fop_write_print);
-    REC_NOOP_INTRO(__fop_write_read);
+    argp = NULL;
+    if ((ret = __fop_write_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     ret = 0;
     if (DB_UNDO(op))
@@ -238,7 +256,9 @@ int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
 
     if (ret == 0)
         *lsnp = argp->prev_lsn;
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -278,7 +298,9 @@ static int __fop_rename_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops
     real_new = real_old = NULL;
 
     REC_PRINT(__fop_rename_print);
-    REC_NOOP_INTRO(__fop_rename_read);
+    argp = NULL;
+    if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)
+        return ret;
     fileid = argp->fileid.data;
 
     if (argp->dirname.size == 0)
@@ -354,7 +376,9 @@ out:
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 /*
  *	Recovery functions for rename.  There are two variants that
@@ -390,7 +414,9 @@ static int __fop_rename_42_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_rec
     real_new = real_old = NULL;
 
     REC_PRINT(__fop_rename_print);
-    REC_NOOP_INTRO(__fop_rename_read);
+    argp = NULL;
+    if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)
+        return ret;
     fileid = argp->fileid.data;
 
     if ((ret = __db_appname(env, (APPNAME)argp->appname, (const char *)argp->newname.data, NULL,
@@ -456,7 +482,9 @@ out:
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -482,7 +510,9 @@ int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
     is_real = is_tmp = 0;
     real_name = NULL;
     REC_PRINT(__fop_file_remove_print);
-    REC_NOOP_INTRO(__fop_file_remove_read);
+    argp = NULL;
+    if ((ret = __fop_file_remove_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     /*
      * This record is only interesting on the backward, forward, and
@@ -552,5 +582,7 @@ out:
         __os_free(env, real_name);
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }

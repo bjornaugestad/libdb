@@ -23,7 +23,9 @@ int __repmgr_member_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __at
 
 
     REC_PRINT(__repmgr_member_print);
-    REC_NOOP_INTRO(__repmgr_member_read);
+    argp = NULL;
+    if ((ret = __repmgr_member_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     /*
      * The annotation log record describes the update in enough detail for
@@ -37,5 +39,7 @@ int __repmgr_member_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __at
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }

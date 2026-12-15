@@ -534,12 +534,16 @@ int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribu
     int ret;
 
     REC_PRINT(__db_debug_print);
-    REC_NOOP_INTRO(__db_debug_read);
+    argp = NULL;
+    if ((ret = __db_debug_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*

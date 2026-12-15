@@ -117,7 +117,9 @@ int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     dbp = NULL;
     do_close = 0;
     REC_PRINT(__crdel_inmem_create_print);
-    REC_NOOP_INTRO(__crdel_inmem_create_read);
+    argp = NULL;
+    if ((ret = __crdel_inmem_create_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     /* First, see if the DB handle already exists. */
     if (argp->fileid == DB_LOGFILEID_INVALID) {
@@ -189,7 +191,9 @@ out:
         if (t_ret != 0 && ret == 0)
             ret = t_ret;
     }
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -202,7 +206,9 @@ int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     int ret;
 
     REC_PRINT(__crdel_inmem_rename_print);
-    REC_NOOP_INTRO(__crdel_inmem_rename_read);
+    argp = NULL;
+    if ((ret = __crdel_inmem_rename_read(env, dbtp->data, &argp)) != 0)
+        return ret;
     fileid = argp->fid.data;
 
     /* Void out errors because the files may or may not still exist. */
@@ -217,7 +223,9 @@ int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }
 
 /*
@@ -229,7 +237,9 @@ int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     int ret;
 
     REC_PRINT(__crdel_inmem_remove_print);
-    REC_NOOP_INTRO(__crdel_inmem_remove_read);
+    argp = NULL;
+    if ((ret = __crdel_inmem_remove_read(env, dbtp->data, &argp)) != 0)
+        return ret;
 
     /*
      * Since removes are delayed; there is no undo for a remove; only redo.
@@ -242,5 +252,7 @@ int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    REC_NOOP_CLOSE;
+    if (argp != NULL)
+        __os_free(env, argp);
+    return ret;
 }

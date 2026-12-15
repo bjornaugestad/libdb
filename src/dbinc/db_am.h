@@ -145,16 +145,6 @@ struct __db_foreign_info {
 /*
  * No-op versions of the same macros.
  */
-#define REC_NOOP_INTRO(func)                                                                       \
-    do {                                                                                           \
-        argp = NULL;                                                                               \
-        if ((ret = func(env, dbtp->data, &argp)) != 0)                                             \
-            return ret;                                                                          \
-    } while (0)
-#define REC_NOOP_CLOSE                                                                             \
-    if (argp != NULL)                                                                              \
-        __os_free(env, argp);                                                                      \
-    return (ret)
 
 /*
  * Macro for reading pages during recovery.  In most cases we
