@@ -248,7 +248,7 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
     meta->dbmeta.version = DB_HASHVERSION;
     meta->dbmeta.pagesize = dbp->pgsize;
     if (F_ISSET(dbp, DB_AM_CHKSUM))
-        FLD_SET(meta->dbmeta.metaflags, DBMETA_CHKSUM);
+        fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
     if (F_ISSET(dbp, DB_AM_ENCRYPT)) {
         meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
@@ -276,9 +276,9 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
     if ((part = dbp->p_internal) != NULL) {
         meta->dbmeta.nparts = part->nparts;
         if (F_ISSET(part, PART_CALLBACK))
-            FLD_SET(meta->dbmeta.metaflags, DBMETA_PART_CALLBACK);
+            fld8_set(&meta->dbmeta.metaflags, DBMETA_PART_CALLBACK);
         if (F_ISSET(part, PART_RANGE))
-            FLD_SET(meta->dbmeta.metaflags, DBMETA_PART_RANGE);
+            fld8_set(&meta->dbmeta.metaflags, DBMETA_PART_RANGE);
     }
 #endif
 

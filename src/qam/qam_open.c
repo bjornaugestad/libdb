@@ -217,7 +217,7 @@ static int __qam_init_meta(DB *dbp, QMETA *meta)
     meta->dbmeta.version = DB_QAMVERSION;
     meta->dbmeta.pagesize = dbp->pgsize;
     if (F_ISSET(dbp, DB_AM_CHKSUM))
-        FLD_SET(meta->dbmeta.metaflags, DBMETA_CHKSUM);
+        fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
     if (F_ISSET(dbp, DB_AM_ENCRYPT)) {
         meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);

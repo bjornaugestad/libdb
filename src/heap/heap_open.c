@@ -365,7 +365,7 @@ static void __heap_init_meta(DB *dbp, HEAPMETA *meta, db_pgno_t pgno, DB_LSN *ls
     meta->dbmeta.version = DB_HEAPVERSION;
     meta->dbmeta.pagesize = dbp->pgsize;
     if (F_ISSET(dbp, DB_AM_CHKSUM))
-        FLD_SET(meta->dbmeta.metaflags, DBMETA_CHKSUM);
+        fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
     if (F_ISSET(dbp, DB_AM_ENCRYPT)) {
         meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);

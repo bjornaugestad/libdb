@@ -72,7 +72,7 @@ static void __db_init_meta(DB *dbp, void *p, db_pgno_t pgno, uint32_t pgtype)
     meta->lsn = save_lsn;
     meta->pagesize = dbp->pgsize;
     if (F_ISSET(dbp, DB_AM_CHKSUM))
-        FLD_SET(meta->metaflags, DBMETA_CHKSUM);
+        fld8_set(&meta->metaflags, DBMETA_CHKSUM);
     meta->pgno = pgno;
     meta->type = (uint8_t)pgtype;
 }

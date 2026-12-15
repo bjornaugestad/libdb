@@ -184,16 +184,34 @@ typedef struct __fn {
 } FN;
 
 /* Set, clear and test flags. */
-#define	FLD_CLR(fld, f)		(fld) &= ~(f)
-#define	FLD_ISSET(fld, f)	((fld) & (f))
-#define	FLD_SET(fld, f)		(fld) |= (f)
 #define	F_CLR(p, f)		(p)->flags &= ~(f)
 #define	F_ISSET(p, f)		((p)->flags & (f))
 #define	F_SET(p, f)		(p)->flags |= (f)
 #define	F2_CLR(p, f)		((p)->flags2 &= ~(f))
 #define	F2_ISSET(p, f)		((p)->flags2 & (f))
 #define	F2_SET(p, f)		((p)->flags2 |= (f))
+static inline uint32_t fld_isset(uint32_t fld, uint32_t mask)
+{
+    return fld & mask;
+}
 
+static inline uint32_t fld_set(uint32_t *fld, uint32_t mask)
+{
+    return *fld |= mask;
+}
+
+static inline uint32_t fld_clear(uint32_t *fld, uint32_t mask)
+{
+    return *fld &= ~mask;
+}
+static inline uint8_t fld8_set(uint8_t *fld, uint8_t mask)
+{
+    return *fld |= mask;
+}
+
+#define FLD_ISSET(fld, f) fld_isset((fld), (f))
+#define FLD_SET(fld, f)   fld_set(&(fld), (f))
+#define FLD_CLR(fld, f)   fld_clear(&(fld), (f))
 static inline uint32_t flags_isset(uint32_t flags, uint32_t mask)
 {
     return flags & mask;
