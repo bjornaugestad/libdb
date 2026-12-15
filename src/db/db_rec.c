@@ -1133,7 +1133,7 @@ check_meta:
     } else if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0)
         goto out;
 
-    (void)__ua_memcpy(&copy_lsn, &LSN(argp->header.data), sizeof(DB_LSN));
+    memcpy(&copy_lsn, argp->header.data, sizeof(copy_lsn));
     cmp_n = IS_ZERO_LSN(LSN(pagep)) ? 0 : LOG_COMPARE(lsnp, &LSN(pagep));
     cmp_p = LOG_COMPARE(&LSN(pagep), &copy_lsn);
 
@@ -1382,7 +1382,7 @@ int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         }
     }
 
-    (void)__ua_memcpy(&copy_lsn, &LSN(argp->header.data), sizeof(DB_LSN));
+    memcpy(&copy_lsn, argp->header.data, sizeof(copy_lsn));
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
     cmp_p = LOG_COMPARE(&LSN(pagep), &copy_lsn);
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &copy_lsn);
@@ -2067,7 +2067,7 @@ check_meta:
     if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0)
         goto out;
 
-    (void)__ua_memcpy(&copy_lsn, &LSN(argp->header.data), sizeof(DB_LSN));
+    memcpy(&copy_lsn, argp->header.data, sizeof(copy_lsn));
     cmp_n = IS_ZERO_LSN(LSN(pagep)) ? 0 : LOG_COMPARE(lsnp, &LSN(pagep));
     cmp_p = LOG_COMPARE(&LSN(pagep), &copy_lsn);
 

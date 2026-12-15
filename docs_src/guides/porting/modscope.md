@@ -55,7 +55,7 @@ Within a Berkeley DB distribution, typically, there is only a single version of 
 </tr>
 <tr>
 <td><p>malloc(), realloc(), strdup(), free(), memcpy(), memset(), strlen()</p></td>
-<td>__os_umalloc(), __os_urealloc(), __os_ufree(), __os_strdup(), __os_calloc(), __os_malloc(), __os_realloc(), __os_free(), __os_guard(), __ua_memcpy()</td>
+<td>__os_umalloc(), __os_urealloc(), __os_ufree(), __os_strdup(), __os_calloc(), __os_malloc(), __os_realloc(), __os_free(), __os_guard()</td>
 <td><p>os_alloc.c</p></td>
 </tr>
 <tr>

@@ -1125,7 +1125,7 @@ do_page:
         } else
             goto done;
     }
-    (void)__ua_memcpy(&copy_lsn, &LSN(argp->pgdbt.data), sizeof(DB_LSN));
+    memcpy(&copy_lsn, argp->pgdbt.data, sizeof(copy_lsn));
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
     cmp_p = LOG_COMPARE(&LSN(pagep), &copy_lsn);
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &copy_lsn);

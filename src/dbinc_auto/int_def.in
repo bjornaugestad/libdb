@@ -1519,7 +1519,6 @@
 #define	__os_malloc __os_malloc@DB_VERSION_UNIQUE_NAME@
 #define	__os_realloc __os_realloc@DB_VERSION_UNIQUE_NAME@
 #define	__os_free __os_free@DB_VERSION_UNIQUE_NAME@
-#define	__ua_memcpy __ua_memcpy@DB_VERSION_UNIQUE_NAME@
 #define	__os_gettime __os_gettime@DB_VERSION_UNIQUE_NAME@
 #define	__os_fs_notzero __os_fs_notzero@DB_VERSION_UNIQUE_NAME@
 #define	__os_support_direct_io __os_support_direct_io@DB_VERSION_UNIQUE_NAME@

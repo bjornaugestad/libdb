@@ -1144,14 +1144,11 @@ err:
 static int __rep_bt_cmp(DB *dbp __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     DB_LSN lsn1, lsn2;
-    __rep_control_args *rp1, *rp2;
+    const uint8_t *p1 = dbt1->data;
+    const uint8_t *p2 = dbt2->data;
 
-
-    rp1 = dbt1->data;
-    rp2 = dbt2->data;
-
-    (void)__ua_memcpy(&lsn1, &rp1->lsn, sizeof(DB_LSN));
-    (void)__ua_memcpy(&lsn2, &rp2->lsn, sizeof(DB_LSN));
+    memcpy(&lsn1, p1 + offsetof(__rep_control_args, lsn), sizeof(lsn1));
+    memcpy(&lsn2, p2 + offsetof(__rep_control_args, lsn), sizeof(lsn2));
 
     if (lsn1.file > lsn2.file)
         return 1;

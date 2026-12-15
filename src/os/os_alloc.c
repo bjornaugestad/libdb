@@ -195,34 +195,3 @@ void __os_free(void *ptr)
 {
     free(ptr);
 }
-
-/*
- *	Copy memory to memory without relying on any kind of alignment.
- *
- *	There are places in DB that we have unaligned data, for example,
- *	when we've stored a structure in a log record as a DBT, and now
- *	we want to look at it.  Unfortunately, if you have code like:
- *
- *		struct a {
- *			int x;
- *		} *p;
- *
- *		void *func_argument;
- *		int local;
- *
- *		p = (struct a *)func_argument;
- *		memcpy(&local, p->x, sizeof(local));
- *
- *	compilers optimize to use inline instructions requiring alignment,
- *	and records in the log don't have any particular alignment.  (This
- *	isn't a compiler bug, because it's a structure they're allowed to
- *	assume alignment.)
- *
- *	Casting the memcpy arguments to (uint8_t *) appears to work most
- *	of the time, but we've seen examples where it wasn't sufficient
- *	and there's nothing in ANSI C that requires that work.
- */
-void *__ua_memcpy(void *dst, const void *src, size_t len)
-{
-    return ((void *)memcpy(dst, src, len));
-}

@@ -1178,7 +1178,7 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
          * in a platform-independent way.  So we use the numeral in
          * straight ASCII.
          */
-        (void)__ua_memcpy(&recno, dbtp->data, sizeof(recno));
+        memcpy(&recno, dbtp->data, sizeof(recno));
         snprintf(buf, DBTBUFLEN, "%lu", (u_long)recno);
 
         /* If we're printing data as hex, print keys as hex too. */
@@ -1200,7 +1200,7 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
          * done in a platform-independent way.  So we use the numeral
          * in straight ASCII.
          */
-        (void)__ua_memcpy(&rid, dbtp->data, sizeof(rid));
+        memcpy(&rid, dbtp->data, sizeof(rid));
         snprintf(buf, DBTBUFLEN, "%lu %hu", (u_long)rid.pgno, (u_short)rid.indx);
 
         /* If we're printing data as hex, print keys as hex too. */
