@@ -121,25 +121,6 @@ struct __db_foreign_info {
 /*
  * Standard initialization and shutdown macros for all recovery functions.
  */
-#define REC_INTRO(func, ip, do_cursor)                                                             \
-    do {                                                                                           \
-        argp = NULL;                                                                               \
-        dbc = NULL;                                                                                \
-        file_dbp = NULL;                                                                           \
-        if ((ret = func(env, &file_dbp, (info != NULL) ? ((DB_TXNHEAD *)info)->td : NULL,          \
-                        dbtp->data, &argp)) != 0) {                                                \
-            if (ret == DB_DELETED) {                                                               \
-                ret = 0;                                                                           \
-                goto done;                                                                         \
-            }                                                                                      \
-            goto out;                                                                              \
-        }                                                                                          \
-        if (do_cursor) {                                                                           \
-            if ((ret = __db_cursor(file_dbp, ip, NULL, &dbc, DB_RECOVER)) != 0)                    \
-                goto out;                                                                          \
-        }                                                                                          \
-        mpf = file_dbp->mpf;                                                                       \
-    } while (0)
 
 
 /*
