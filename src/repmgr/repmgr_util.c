@@ -55,7 +55,7 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
     if (immediate)
         TAILQ_INSERT_HEAD(&db_rep->retries, retry, entries);
     else {
-        TIMESPEC_ADD_DB_TIMEOUT(&t, rep->connection_retry_wait);
+        timespec_add_timeout(&t, rep->connection_retry_wait);
         /*
          * Insert the new "retry" on the (time-ordered) list in its
          * proper position.  To do so, find the list entry ("target")

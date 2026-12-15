@@ -240,7 +240,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
                                                       : !FLD_ISSET(rep->config, REP_C_ELECTIONS);
         repstart_time = db_rep->repstart_time;
         target = suppress_election ? repstart_time : failtime;
-        TIMESPEC_ADD_DB_TIMEOUT(&target, rep->election_retry_wait);
+        timespec_add_timeout(&target, rep->election_retry_wait);
         if (timespec_cmp(&now, &target) >= 0) {
             /*
              * We've surpassed our target retry time.
@@ -259,7 +259,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
         if (!timespecisset(&wait_til)) {
             response_time = __repmgr_compute_response_time(env);
             target = repstart_time;
-            TIMESPEC_ADD_DB_TIMEOUT(&target, response_time);
+            timespec_add_timeout(&target, response_time);
             if (timespec_cmp(&now, &target) < 0) {
                 /* We haven't waited long enough. */
                 wait_til = target;

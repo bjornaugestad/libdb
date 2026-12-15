@@ -489,7 +489,7 @@ db_timeout_t __rep_lease_waittime(ENV *env)
              * time.
              */
             timespecsub(&exptime, &mytime);
-            DB_TIMESPEC_TO_TIMEOUT(to, &exptime, 1);
+            to = timespec_to_timeout(&exptime, 1);
         }
     }
     return to;

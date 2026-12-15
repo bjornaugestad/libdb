@@ -219,7 +219,7 @@ static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_
 
     if (rep->master_id == db_rep->self_eid && rep->heartbeat_frequency > 0) {
         t = db_rep->last_bcast;
-        TIMESPEC_ADD_DB_TIMEOUT(&t, rep->heartbeat_frequency);
+        timespec_add_timeout(&t, rep->heartbeat_frequency);
         my_action = __repmgr_send_heartbeat;
     } else if ((master = __repmgr_connected_master(env)) != NULL && !IS_SUBORDINATE(db_rep) &&
                rep->heartbeat_monitor_timeout > 0) {
@@ -236,7 +236,7 @@ static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_
              * nothing we can do.
              */
             t = master->last_rcvd_timestamp;
-            TIMESPEC_ADD_DB_TIMEOUT(&t, rep->heartbeat_monitor_timeout);
+            timespec_add_timeout(&t, rep->heartbeat_monitor_timeout);
             my_action = __repmgr_call_election;
         } else
             return FALSE;

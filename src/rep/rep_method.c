@@ -45,8 +45,8 @@ int __rep_env_create(DB_ENV *dbenv)
 
     db_rep->eid = DB_EID_INVALID;
     db_rep->bytes = REP_DEFAULT_THROTTLE;
-    DB_TIMEOUT_TO_TIMESPEC(DB_REP_REQUEST_GAP, &db_rep->request_gap);
-    DB_TIMEOUT_TO_TIMESPEC(DB_REP_MAX_GAP, &db_rep->max_gap);
+    db_rep->request_gap = timeout_to_timespec(DB_REP_REQUEST_GAP);
+    db_rep->max_gap = timeout_to_timespec(DB_REP_MAX_GAP);
     db_rep->elect_timeout = 2 * US_PER_SEC; /*  2 seconds */
     db_rep->chkpt_delay = 30 * US_PER_SEC;  /* 30 seconds */
     db_rep->my_priority = DB_REP_DEFAULT_PRIORITY;
@@ -635,7 +635,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
              */
             tmp = (db_timeout_t)((double)rep->lease_timeout /
                                  ((double)rep->clock_skew / (double)rep->clock_base));
-            DB_TIMEOUT_TO_TIMESPEC(tmp, &rep->lease_duration);
+            rep->lease_duration = timeout_to_timespec(tmp);
             if ((ret = __rep_lease_table_alloc(env, rep->config_nsites)) != 0)
                 goto errunlock;
         }
@@ -820,7 +820,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
              */
             tmp = (db_timeout_t)((double)rep->lease_timeout *
                                  ((double)rep->clock_skew / (double)rep->clock_base));
-            DB_TIMEOUT_TO_TIMESPEC(tmp, &rep->lease_duration);
+            rep->lease_duration = timeout_to_timespec(tmp);
             if (rep->lease_off != INVALID_ROFF) {
                 MUTEX_LOCK(env, renv->mtx_regenv);
                 __env_alloc_free(infop, R_ADDR(infop, rep->lease_off));
@@ -1874,16 +1874,16 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
          */
         REP_SYSTEM_LOCK(env);
         if (minp != NULL)
-            DB_TIMESPEC_TO_TIMEOUT((*minp), &rep->request_gap, 0);
+            (*minp) = timespec_to_timeout(&rep->request_gap, 0);
         if (maxp != NULL)
-            DB_TIMESPEC_TO_TIMEOUT((*maxp), &rep->max_gap, 0);
+            (*maxp) = timespec_to_timeout(&rep->max_gap, 0);
         REP_SYSTEM_UNLOCK(env);
         ENV_LEAVE(env, ip);
     } else {
         if (minp != NULL)
-            DB_TIMESPEC_TO_TIMEOUT((*minp), &db_rep->request_gap, 0);
+            (*minp) = timespec_to_timeout(&db_rep->request_gap, 0);
         if (maxp != NULL)
-            DB_TIMESPEC_TO_TIMEOUT((*maxp), &db_rep->max_gap, 0);
+            (*maxp) = timespec_to_timeout(&db_rep->max_gap, 0);
     }
 
     return 0;
@@ -1921,20 +1921,20 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
          * We acquire the mtx_region or mtx_clientdb mutexes as needed.
          */
         REP_SYSTEM_LOCK(env);
-        DB_TIMEOUT_TO_TIMESPEC(min, &rep->request_gap);
-        DB_TIMEOUT_TO_TIMESPEC(max, &rep->max_gap);
+        rep->request_gap = timeout_to_timespec(min);
+        rep->max_gap = timeout_to_timespec(max);
         REP_SYSTEM_UNLOCK(env);
 
         MUTEX_LOCK(env, rep->mtx_clientdb);
         dblp = env->lg_handle;
         if (dblp != NULL && (lp = dblp->reginfo.primary) != NULL) {
-            DB_TIMEOUT_TO_TIMESPEC(min, &lp->wait_ts);
+            lp->wait_ts = timeout_to_timespec(min);
         }
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
         ENV_LEAVE(env, ip);
     } else {
-        DB_TIMEOUT_TO_TIMESPEC(min, &db_rep->request_gap);
-        DB_TIMEOUT_TO_TIMESPEC(max, &db_rep->max_gap);
+        db_rep->request_gap = timeout_to_timespec(min);
+        db_rep->max_gap = timeout_to_timespec(max);
     }
 
     return 0;
@@ -2287,7 +2287,7 @@ int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
                  (u_long)commit_info->lsn.file, (u_long)commit_info->lsn.offset));
     locked = 0;
     __os_gettime(env, &limit, 1);
-    TIMESPEC_ADD_DB_TIMEOUT(&limit, timeout);
+    timespec_add_timeout(&limit, timeout);
 
 retry:
     /*
@@ -2325,7 +2325,7 @@ retry:
             /* Compute how much time remains before the limit. */
             t = limit;
             timespecsub(&t, &now);
-            DB_TIMESPEC_TO_TIMEOUT(duration, &t, 1);
+            duration = timespec_to_timeout(&t, 1);
 
             /*
              * Wait for whatever __rep_check_applied told us we

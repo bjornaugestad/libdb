@@ -232,7 +232,7 @@ loop: /* Attempt to acquire the resource for N spins. */
                 return DB_TIMEOUT;
 #ifndef HAVE_MUTEX_HYBRID
             timespecsub(&now, &timespec);
-            DB_TIMESPEC_TO_TIMEOUT(time_left, &now, 0);
+            time_left = timespec_to_timeout(&now, 0);
             time_left = timeout - time_left;
             if (micros > time_left)
                 micros = time_left;

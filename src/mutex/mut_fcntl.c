@@ -97,7 +97,7 @@ int wait;
                 timespecclear(&now);
                 if (__clock_expired(env, &now, &timespec))
                     return DB_TIMEOUT;
-                DB_TIMESPEC_TO_TIMEOUT(time_left, &now, 0);
+                time_left = timespec_to_timeout(&now, 0);
                 time_left = timeout - time_left;
                 if (ms * US_PER_MS > time_left)
                     ms = time_left / US_PER_MS;

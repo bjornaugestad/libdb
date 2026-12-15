@@ -193,7 +193,7 @@ void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeou
      * timer.
      */
     __os_gettime(env, (struct timespec *)result, 0);
-    TIMESPEC_ADD_DB_TIMEOUT(result, wait);
+    timespec_add_timeout(result, wait);
 }
 
 /*

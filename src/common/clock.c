@@ -27,7 +27,7 @@ void __clock_set_expires(ENV *env, struct timespec *timespecp, db_timeout_t time
         __os_gettime(env, timespecp, 1);
 
     /* Convert the microsecond timeout argument to a timespec. */
-    DB_TIMEOUT_TO_TIMESPEC(timeout, &v);
+    v = timeout_to_timespec(timeout);
 
     /* Add the timeout to "now". */
     timespecadd(timespecp, &v);

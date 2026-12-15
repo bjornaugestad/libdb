@@ -40,6 +40,7 @@
 #ifndef _DB_CLOCK_H_
 #define _DB_CLOCK_H_
 
+#include <stdbool.h>
 #include <time.h>
 
 #if defined(__cplusplus)
@@ -99,27 +100,31 @@ static inline void timespecset(struct timespec *ts,
 }
 
 
-#define DB_TIMEOUT_TO_TIMESPEC(t, vvp)                                                             \
-    do {                                                                                           \
-        (vvp)->tv_sec = (time_t)((t) / 1000000);                                                   \
-        (vvp)->tv_nsec = (long)(((t) % 1000000) * 1000);                                           \
-    } while (0)
+static inline struct timespec timeout_to_timespec(db_timeout_t us)
+{
+    struct timespec ts = {
+        us / 1000000,
+        (us % 1000000) * 1000L
+    };
 
-#define DB_TIMESPEC_TO_TIMEOUT(t, vvp, prec)                                                       \
-    do {                                                                                           \
-        t = (u_long)((vvp)->tv_sec * 1000000);                                                     \
-        t += (u_long)((vvp)->tv_nsec / 1000);                                                      \
-        /* Add in 1 usec for lost nsec precision if wanted. */                                     \
-        if (prec)                                                                                  \
-            t++;                                                                                   \
-    } while (0)
+    return ts;
+}
 
-#define TIMESPEC_ADD_DB_TIMEOUT(vvp, t)                                                            \
-    do {                                                                                           \
-        struct timespec __tmp;                                                                         \
-        DB_TIMEOUT_TO_TIMESPEC(t, &__tmp);                                                         \
-        timespecadd((vvp), &__tmp);                                                                \
-    } while (0)
+static inline db_timeout_t timespec_to_timeout(
+    const struct timespec *ts, bool extra_usec)
+{
+    uint64_t us = (uint64_t)ts->tv_sec * 1000000
+        + (uint64_t)(ts->tv_nsec / 1000);
+
+    return (db_timeout_t)(us + extra_usec);
+}
+
+static inline void timespec_add_timeout(struct timespec *ts,
+    db_timeout_t us)
+{
+    struct timespec delta = timeout_to_timespec(us);
+    timespecadd(ts, &delta);
+}
 
 #if defined(__cplusplus)
 }
