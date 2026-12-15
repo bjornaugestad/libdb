@@ -18,8 +18,8 @@
  * parses the real declarations.  The WORKING invocation is:
  *
  *   spatch -I build_unix -I src -I src/dbinc -I src/dbinc_auto \
- *          --all-includes --macro-file dist/cocci/bdb_defs.h \
- *          --sp-file dist/cocci/rule_X.cocci <file-or---dir>
+ *          --all-includes --macro-file tools/cocci/bdb_defs.h \
+ *          --sp-file tools/cocci/rule_X.cocci <file-or---dir>
  *
  * Keep the expansions token-for-token compatible with the real macros in
  * src/dbinc/shqueue.h and build_unix/db.h so that struct layouts parse the

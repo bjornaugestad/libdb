@@ -15,14 +15,14 @@
 # sites.  spatch runs against the shimmed copy; -I still points at the real
 # headers so macros/typedefs resolve.
 #
-# Usage: sh dist/cocci/run_conventions.sh [repo-root]
+# Usage: sh tools/cocci/run_conventions.sh [repo-root]
 #   Env: SPATCH (default spatch), COCCI_DIR (default dist/cocci)
 set -eu
 
 ROOT="${1:-$(pwd)}"
 cd "$ROOT"
 SPATCH="${SPATCH:-spatch}"
-COCCI_DIR="${COCCI_DIR:-dist/cocci}"
+COCCI_DIR="${COCCI_DIR:-tools/cocci}"
 SHIM="$(mktemp -d)"
 trap 'rm -rf "$SHIM"' EXIT
 

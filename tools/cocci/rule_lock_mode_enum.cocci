@@ -14,10 +14,10 @@
  *
  * Two shapes are flagged.  Neither is automatically a bug; the point is that
  * adding a lock mode must be a deliberate visit to each one.  Sites judged
- * correct live in dist/cocci/baseline.txt, so a NEW match fails CI
+ * correct live in tools/cocci/baseline.txt, so a NEW match fails CI
  * (.github/workflows/cocci.yml).  The complementary, exhaustive check -- which
  * catches mode SWITCHES too, and which fires when a mode is added to
- * src/dbinc/db.in at all -- is dist/cocci/lockmode_inventory.sh; Coccinelle
+ * src/dbinc/db.in at all -- is tools/cocci/lockmode_inventory.sh; Coccinelle
  * cannot express "switch statement missing a case" in this spatch build (a
  * `... when != case X:` inside a switch is a parse error), so the inventory is
  * the authority for that shape.  See rfc/0003/lock-mode-audit.md.

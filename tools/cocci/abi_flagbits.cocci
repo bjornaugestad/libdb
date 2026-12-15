@@ -9,12 +9,12 @@
 // (1.3.0) is incomplete -- it binds a single `constant` and misses flag
 // defines whose value carries extra tokens or unusual spacing, so it reports
 // ~131 of the 328 hex flag bits.  The AUTHORITATIVE flag inventory in CI is
-// therefore produced by a one-line awk (see dist/cocci/flagbits_inventory.sh
+// therefore produced by a one-line awk (see tools/cocci/flagbits_inventory.sh
 // and README.md), which is exact.  This .cocci is kept as the SmPL/AST view
 // and a sanity cross-check, NOT as the source of truth.
 //
 // Report mode (`*`): run with
-//   spatch --sp-file dist/cocci/abi_flagbits.cocci --dir src/dbinc --include-headers
+//   spatch --sp-file tools/cocci/abi_flagbits.cocci --dir src/dbinc --include-headers
 // and post-process the `-#define NAME VALUE` lines into NAME=VALUE.
 
 @flagbit@

@@ -1,5 +1,5 @@
 # lockmode_inventory.txt -- the CHECKED inventory of DB_LOCK_* mode enumeration
-# sites in libdb.  Enforced by dist/cocci/lockmode_inventory.sh in CI
+# sites in libdb.  Enforced by tools/cocci/lockmode_inventory.sh in CI
 # (.github/workflows/cocci.yml).  Rationale + the reviewer checklist:
 # rfc/0003/lock-mode-audit.md.
 #

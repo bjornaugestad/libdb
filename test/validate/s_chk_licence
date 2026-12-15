@@ -48,7 +48,7 @@ pat="AGPL""-3.0"
 
 # git ls-files from the repo root; -I makes the match literal.
 hits=$( (cd $d && git grep -l -I -F -e "$pat" -- . 2>/dev/null) |
-    grep -v '^dist/validate/s_chk_licence$' )
+    grep -v '^test/validate/s_chk_licence$' )
 
 if [ -n "$hits" ] ; then
 	echo "FAIL: the excluded copyleft licence identifier appears in:"

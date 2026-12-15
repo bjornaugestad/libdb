@@ -1,4 +1,4 @@
-# Core C source manifest from dist/meson.build (libdb LTS 2026.10.7.3).
+# Core C source manifest (libdb LTS 2026.10.7.3).
 # Linux/glibc, no language bindings, no optional DBM API.
 # The conditional TAS source is selected in the top-level Makefile.
 LIB_SRC := $(addprefix src/btree/, \

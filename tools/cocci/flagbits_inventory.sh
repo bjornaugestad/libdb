@@ -3,7 +3,7 @@
 # #defines in src/dbinc/*.h.  Exact (awk-based); the abi_flagbits.cocci rule is
 # the AST cross-check only.  Output is sorted for stable diffing.
 #
-# Usage: sh dist/cocci/flagbits_inventory.sh [srcdir]
+# Usage: sh tools/cocci/flagbits_inventory.sh [srcdir]
 set -eu
 SRC="${1:-src/dbinc}"
 awk '

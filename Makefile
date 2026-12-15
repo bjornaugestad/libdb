@@ -72,7 +72,7 @@ $(error Missing $(MISSING_HEADERS); restore the checked-in headers)
 endif
 
 OUTDIR := .build/$(TOOLCHAIN)/$(BUILD)
-VERSION := $(shell sed -n 's/^DB_CALVER="\([^"]*\)"$$/\1/p' dist/RELEASE)
+VERSION := $(shell sed -n 's/^DB_CALVER="\([^"]*\)"$$/\1/p' RELEASE)
 BDB_ROOT ?= $(HOME)/opt/bdb/$(VERSION)
 PREFIX := $(abspath $(BDB_ROOT)/$(TOOLCHAIN)/$(BUILD))
 COMPILER := $(if $(filter gcc,$(TOOLCHAIN)),$(GCC),$(CLANG))

@@ -13,13 +13,13 @@
 # This script is the AUTHORITATIVE guard for that class, because Coccinelle
 # cannot express "a switch over db_lockmode_t that is missing a case" in the
 # spatch build we use (`... when != case X:` inside a switch is a parse error).
-# dist/cocci/rule_lock_mode_enum.cocci covers the two expression-level shapes;
+# tools/cocci/rule_lock_mode_enum.cocci covers the two expression-level shapes;
 # this covers the enum itself and the switch sites.
 #
 # WHAT IT CHECKS (all three are hard failures):
 #
 #  1. MODE SET.  The db_lockmode_t members in src/dbinc/db.in must exactly equal
-#     the committed list in dist/cocci/lockmode_inventory.txt.  Add a mode =>
+#     the committed list in tools/cocci/lockmode_inventory.txt.  Add a mode =>
 #     this fails => you must walk the SITES list below and record a verdict for
 #     each, then update the inventory in the same commit.
 #
@@ -30,8 +30,8 @@
 #     must contain a case arm for EVERY mode in the mode set.  This is the check
 #     that #140's class cannot evade: a new mode with no arm fails CI.
 #
-# Usage:  sh dist/cocci/lockmode_inventory.sh [repo-root]
-#         sh dist/cocci/lockmode_inventory.sh --print   (emit the current mode
+# Usage:  sh tools/cocci/lockmode_inventory.sh [repo-root]
+#         sh tools/cocci/lockmode_inventory.sh --print   (emit the current mode
 #                                                        set, for updating .txt)
 set -eu
 
@@ -44,8 +44,8 @@ fi
 ROOT="${1:-$(pwd)}"
 cd "$ROOT"
 
-DBIN=src/dbinc/db.in
-INV=dist/cocci/lockmode_inventory.txt
+DBIN=src/db.h
+INV=tools/cocci/lockmode_inventory.txt
 
 # ---------------------------------------------------------------------------
 # The declared mode set: the DB_LOCK_* members of the db_lockmode_t enum.

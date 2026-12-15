@@ -51,13 +51,13 @@ The resulting recipe (see `run_conventions.sh`):
 
 ```sh
 # 1. shim every .c (line-preserving K&R -> ANSI) into $SHIM
-python3 dist/cocci/kr2ansi.py src/foo.c "$SHIM/src/foo.c"
+python3 tools/cocci/kr2ansi.py src/foo.c "$SHIM/src/foo.c"
 
 # 2. run spatch against the shim, real headers on -I
 spatch --force-kr \
   -I build_unix -I src -I src/dbinc -I src/dbinc_auto \
-  --macro-file dist/cocci/bdb_defs.h \
-  --sp-file dist/cocci/rule_relaxed_refcount.cocci \
+  --macro-file tools/cocci/bdb_defs.h \
+  --sp-file tools/cocci/rule_relaxed_refcount.cocci \
   --dir "$SHIM/src"
 ```
 
@@ -102,16 +102,16 @@ it is the SmPL/AST cross-check only. The authoritative inventory is
 cd build_unix && ../dist/configure && cd ..
 
 # all convention rules, normalized violation list (rule|tag|path|code-signature)
-sh dist/cocci/run_conventions.sh
+sh tools/cocci/run_conventions.sh
 
 # a single rule against the whole tree (see the recipe above), e.g.
-python3 dist/cocci/kr2ansi.py src/lock/lock.c /tmp/lock.c   # or shim a whole dir
+python3 tools/cocci/kr2ansi.py src/lock/lock.c /tmp/lock.c   # or shim a whole dir
 spatch --force-kr -I build_unix -I src -I src/dbinc -I src/dbinc_auto \
-  --macro-file dist/cocci/bdb_defs.h \
-  --sp-file dist/cocci/rule_relaxed_refcount.cocci /tmp/lock.c | grep '//@'
+  --macro-file tools/cocci/bdb_defs.h \
+  --sp-file tools/cocci/rule_relaxed_refcount.cocci /tmp/lock.c | grep '//@'
 
 # flag-bit inventory
-sh dist/cocci/flagbits_inventory.sh
+sh tools/cocci/flagbits_inventory.sh
 
 # header-regen drift check (should print nothing / exit 0 on a clean tree)
 (cd dist && sh s_include) && git diff --exit-code src/dbinc_auto/
@@ -127,8 +127,8 @@ on lines present now but absent from `baseline.txt` (NEW violations).
 To update after intentionally adding/removing/fixing a flagged pattern:
 
 ```sh
-sh dist/cocci/run_conventions.sh > dist/cocci/baseline.txt
-git add dist/cocci/baseline.txt
+sh tools/cocci/run_conventions.sh > tools/cocci/baseline.txt
+git add tools/cocci/baseline.txt
 git commit -m "cocci: refresh convention baseline"
 ```
 
@@ -140,11 +140,11 @@ so you know when to shrink the baseline.
 > **Note on placement:** this branch was pushed by a token without the GitHub
 > `workflow` scope, so the workflow could not be committed at
 > `.github/workflows/cocci.yml` directly. The identical file is staged at
-> `dist/cocci/cocci.yml.workflow`; a maintainer (or any push with `workflow`
+> `tools/cocci/cocci.yml.workflow`; a maintainer (or any push with `workflow`
 > scope) moves it into place with:
 >
 > ```sh
-> git mv dist/cocci/cocci.yml.workflow .github/workflows/cocci.yml
+> git mv tools/cocci/cocci.yml.workflow .github/workflows/cocci.yml
 > ```
 
 - **`conventions`** — installs `coccinelle` (apt), runs `configure` to generate
