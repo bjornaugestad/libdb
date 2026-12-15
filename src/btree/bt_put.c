@@ -53,12 +53,390 @@
 #include "sim_buggify.h" /* DST buggify points (--enable-dst only). */
 #endif
 
-static int __bam_build(DBC *, uint32_t, DBT *, PAGE *, uint32_t, uint32_t);
-static int __bam_dup_check (DBC *, uint32_t, PAGE *, uint32_t, uint32_t, db_indx_t *);
-static int __bam_dup_convert(DBC *, PAGE *, uint32_t, uint32_t);
-static int __bam_ovput(DBC *, uint32_t, db_pgno_t, PAGE *, uint32_t, DBT *);
-static uint32_t __bam_partsize(DB *, uint32_t, DBT *, PAGE *, uint32_t);
-static int __bam_revive_chk(DBC *, PAGE *, uint32_t, DBT *, int *);
+/*
+ *	Build the real record for a partial put, or short fixed-length record.
+ */
+static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, uint32_t nbytes)
+{
+    BKEYDATA *bk, tbk;
+    BOVERFLOW *bo;
+    BTREE *t;
+    DB *dbp;
+    DBT copy, *rdata;
+    uint32_t len, tlen;
+    uint8_t *p;
+    int ret;
+
+    dbp = dbc->dbp;
+    t = dbp->bt_internal;
+
+    /* We use the record data return memory, it's only a short-term use. */
+    rdata = &dbc->my_rdata;
+    if (rdata->ulen < nbytes) {
+        if ((ret = __os_realloc(dbp->env, nbytes, &rdata->data)) != 0) {
+            rdata->ulen = 0;
+            rdata->data = NULL;
+            return ret;
+        }
+        rdata->ulen = nbytes;
+    }
+
+    /*
+     * We use nul or pad bytes for any part of the record that isn't
+     * specified; get it over with.
+     */
+    memset(rdata->data, F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_pad : 0, nbytes);
+
+    /*
+     * In the next clauses, we need to do three things: a) set p to point
+     * to the place at which to copy the user's data, b) set tlen to the
+     * total length of the record, not including the bytes contributed by
+     * the user, and c) copy any valid data from an existing record.  If
+     * it's not a partial put (this code is called for both partial puts
+     * and fixed-length record padding) or it's a new key, we can cut to
+     * the chase.
+     */
+    if (!F_ISSET(dbt, DB_DBT_PARTIAL) || op != DB_CURRENT) {
+        p = (uint8_t *)rdata->data + dbt->doff;
+        tlen = dbt->doff;
+        goto user_copy;
+    }
+
+    /* Find the current record. */
+    if (indx < NUM_ENT(h)) {
+        bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+        bo = (BOVERFLOW *)bk;
+    } else {
+        bk = &tbk;
+        B_TSET(bk->type, B_KEYDATA);
+        bk->len = 0;
+    }
+    if (B_TYPE(bk->type) == B_OVERFLOW) {
+        /*
+         * In the case of an overflow record, we shift things around
+         * in the current record rather than allocate a separate copy.
+         */
+        memset(&copy, 0, sizeof(copy));
+        if ((ret = __db_goff(dbc, &copy, bo->tlen, bo->pgno, &rdata->data, &rdata->ulen)) != 0)
+            return ret;
+
+        /* Skip any leading data from the original record. */
+        tlen = dbt->doff;
+        p = (uint8_t *)rdata->data + dbt->doff;
+
+        /*
+         * Copy in any trailing data from the original record.
+         *
+         * If the original record was larger than the original offset
+         * plus the bytes being deleted, there is trailing data in the
+         * original record we need to preserve.  If we aren't deleting
+         * the same number of bytes as we're inserting, copy it up or
+         * down, into place.
+         *
+         * Use memmove(), the regions may overlap.
+         */
+        if (bo->tlen > dbt->doff + dbt->dlen) {
+            len = bo->tlen - (dbt->doff + dbt->dlen);
+            if (dbt->dlen != dbt->size)
+                memmove(p + dbt->size, p + dbt->dlen, len);
+            tlen += len;
+        }
+    } else {
+        /* Copy in any leading data from the original record. */
+        memcpy(rdata->data, bk->data, dbt->doff > bk->len ? bk->len : dbt->doff);
+        tlen = dbt->doff;
+        p = (uint8_t *)rdata->data + dbt->doff;
+
+        /* Copy in any trailing data from the original record. */
+        len = dbt->doff + dbt->dlen;
+        if (bk->len > len) {
+            memcpy(p + dbt->size, bk->data + len, bk->len - len);
+            tlen += bk->len - len;
+        }
+    }
+
+user_copy:
+    /*
+     * Copy in the application provided data -- p and tlen must have been
+     * initialized above.
+     */
+    memcpy(p, dbt->data, dbt->size);
+    tlen += dbt->size;
+
+    /* Set the DBT to reference our new record. */
+    rdata->size = F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_len : tlen;
+    rdata->dlen = 0;
+    rdata->doff = 0;
+    rdata->flags = 0;
+    *dbt = *rdata;
+    return 0;
+}
+
+/*
+ *	Check to see if the duplicate set at indx should have its own page.
+ */
+static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32_t sz,
+    db_indx_t *cntp)
+{
+    BKEYDATA *bk;
+    DB *dbp;
+    db_indx_t cnt, first, *inp;
+
+    dbp = dbc->dbp;
+    inp = P_INP(dbp, h);
+
+    /*
+     * Count the duplicate records and calculate how much room they're
+     * using on the page.
+     */
+    while (indx > 0 && inp[indx] == inp[indx - P_INDX])
+        indx -= P_INDX;
+
+    /* Count the key once. */
+    bk = GET_BKEYDATA(dbp, h, indx);
+    sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
+
+    /*
+     * Sum up all the data items.
+     * Account for the record being inserted.  If we are replacing it,
+     * don't count it twice.
+     *
+     * We execute the loop with first == indx to get the size of the
+     * first record.
+     */
+    cnt = op == DB_CURRENT ? 0 : 1;
+    for (first = indx; indx < NUM_ENT(h) && inp[first] == inp[indx]; ++cnt, indx += P_INDX) {
+        bk = GET_BKEYDATA(dbp, h, indx + O_INDX);
+        sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
+    }
+
+    /*
+     * We have to do these checks when the user is replacing the cursor's
+     * data item -- if the application replaces a duplicate item with a
+     * larger data item, it can increase the amount of space used by the
+     * duplicates, requiring this check.  But that means we may have done
+     * this check when it wasn't a duplicate item after all.
+     */
+    if (cnt == 1)
+        return 0;
+
+    /*
+     * If this set of duplicates is using more than 25% of the page, move
+     * them off.  The choice of 25% is a WAG, but the value must be small
+     * enough that we can always split a page without putting duplicates
+     * on two different pages.
+     */
+    if (sz < dbp->pgsize / 4)
+        return 0;
+
+    *cntp = cnt;
+    return 1;
+}
+
+
+/*
+ *	Build an item for an off-page duplicates page or overflow page and
+ *	insert it on the page.
+ */
+static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_t indx, DBT *item)
+{
+    BOVERFLOW bo;
+    DBT hdr;
+    int ret;
+
+    UMRW_SET(bo.unused1);
+    B_TSET(bo.type, type);
+    UMRW_SET(bo.unused2);
+
+    /*
+     * If we're creating an overflow item, do so and acquire the page
+     * number for it.  If we're creating an off-page duplicates tree,
+     * we are giving the page number as an argument.
+     */
+    if (type == B_OVERFLOW) {
+        if ((ret = __db_poff(dbc, item, &bo.pgno)) != 0)
+            return ret;
+        bo.tlen = item->size;
+    } else {
+        bo.pgno = pgno;
+        bo.tlen = 0;
+    }
+
+    /* Store the new record on the page. */
+    memset(&hdr, 0, sizeof(hdr));
+    hdr.data = &bo;
+    hdr.size = BOVERFLOW_SIZE;
+    return (__db_pitem(dbc, h, indx, BOVERFLOW_SIZE, &hdr, NULL));
+}
+/*
+ *	Move a set of duplicates off-page and into their own tree.
+ */
+static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
+{
+    BKEYDATA *bk;
+    DB *dbp;
+    DBT hdr;
+    DB_LOCK lock;
+    DB_MPOOLFILE *mpf;
+    PAGE *dp;
+    db_indx_t cpindx, dindx, first, *inp;
+    int ret, t_ret;
+
+    dbp = dbc->dbp;
+    mpf = dbp->mpf;
+    inp = P_INP(dbp, h);
+
+    /* Move to the beginning of the dup set. */
+    while (indx > 0 && inp[indx] == inp[indx - P_INDX])
+        indx -= P_INDX;
+
+    /* Get a new page. */
+    if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, &lock, &dp)) != 0)
+        return ret;
+    P_INIT(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
+
+    /*
+     * Move this set of duplicates off the page.  First points to the first
+     * key of the first duplicate key/data pair, cnt is the number of pairs
+     * we're dealing with.
+     */
+    memset(&hdr, 0, sizeof(hdr));
+    first = indx;
+    dindx = indx;
+    cpindx = 0;
+    do {
+        /* Move cursors referencing the old entry to the new entry. */
+        if ((ret = __bam_ca_dup(dbc, first, PGNO(h), indx, PGNO(dp), cpindx)) != 0)
+            goto err;
+
+        /*
+         * Copy the entry to the new page.  If the off-duplicate page
+         * If the off-duplicate page is a Btree page (i.e. dup_compare
+         * will be non-NULL, we use Btree pages for sorted dups,
+         * and Recno pages for unsorted dups), move all entries
+         * normally, even deleted ones.  If it's a Recno page,
+         * deleted entries are discarded (if the deleted entry is
+         * overflow, then free up those pages).
+         */
+        bk = GET_BKEYDATA(dbp, h, dindx + 1);
+        hdr.data = bk;
+        hdr.size = B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_SIZE(bk->len) : BOVERFLOW_SIZE;
+        if (dbp->dup_compare == NULL && B_DISSET(bk->type)) {
+            /*
+             * Unsorted dups, i.e. recno page, and we have
+             * a deleted entry, don't move it, but if it was
+             * an overflow entry, we need to free those pages.
+             */
+            if (B_TYPE(bk->type) == B_OVERFLOW &&
+                (ret = __db_doff(dbc, (GET_BOVERFLOW(dbp, h, dindx + 1))->pgno)) != 0)
+                goto err;
+        } else {
+            if ((ret = __db_pitem(dbc, dp, cpindx, hdr.size, &hdr, NULL)) != 0)
+                goto err;
+            ++cpindx;
+        }
+        /* Delete all but the last reference to the key. */
+        if (cnt != 1) {
+            if ((ret = __bam_adjindx(dbc, h, dindx, first + 1, 0)) != 0)
+                goto err;
+        } else
+            dindx++;
+
+        /* Delete the data item. */
+        if ((ret = __db_ditem(dbc, h, dindx, hdr.size)) != 0)
+            goto err;
+        indx += P_INDX;
+    } while (--cnt);
+
+    /* Put in a new data item that points to the duplicates page. */
+    if ((ret = __bam_ovput(dbc, B_DUPLICATE, dp->pgno, h, first + 1, NULL)) != 0)
+        goto err;
+
+    /* Adjust cursors for all the above movements. */
+    ret = __bam_ca_di(dbc, PGNO(h), first + P_INDX, (int)(first + P_INDX - indx));
+
+err:
+    if ((t_ret = __memp_fput(mpf, dbc->thread_info, dp, dbc->priority)) != 0 && ret == 0)
+        ret = t_ret;
+
+    (void)__TLPUT(dbc, lock);
+    return ret;
+}
+
+/*
+ *	Figure out how much space a partial data item is in total.
+ */
+static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_t indx)
+{
+    BKEYDATA *bk;
+    uint32_t nbytes;
+
+    /*
+     * If the record doesn't already exist, it's simply the data we're
+     * provided.
+     */
+    if (op != DB_CURRENT)
+        return data->doff + data->size;
+
+    /*
+     * Otherwise, it's the data provided plus any already existing data
+     * that we're not replacing.
+     */
+    bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+    nbytes = B_TYPE(bk->type) == B_OVERFLOW ? ((BOVERFLOW *)bk)->tlen : bk->len;
+
+    return (__db_partsize(nbytes, data));
+}
+
+/*
+ *	Set *revivep if a DB_CURRENT put at indx revives a deleted key/data
+ *	pair whose stored key bytes differ from key's (R1).
+ *
+ * A slot is kept after its delete while a cursor references it, and a put
+ * of a key the comparator calls equal lands back on it.  Without this the
+ * pair comes back to life under the DELETED key's bytes.  A live pair keeps
+ * its stored key (the documented replace semantics), and so does a key item
+ * shared by a set of on-page duplicates, which may be a live item's key.
+ *
+ * ponytail: a sorted on-page duplicate set whose members are ALL deleted and
+ * pinned, revived through one member, keeps the old key bytes; replacing a
+ * shared key means splitting it off the set (__bam_adjindx surgery).  Typed
+ * databases refuse duplicates (RFC 0014 C12), so nothing relies on it yet.
+ */
+static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *revivep)
+{
+    BKEYDATA *bk;
+    BOVERFLOW *bo;
+    DB *dbp;
+    db_indx_t *inp;
+    int cmp, ret;
+
+    dbp = dbc->dbp;
+    *revivep = 0;
+    if (TYPE(h) != P_LBTREE || key == NULL || !B_DISSET(GET_BKEYDATA(dbp, h, indx + O_INDX)->type))
+        return 0;
+    inp = P_INP(dbp, h);
+    if ((indx > 0 && inp[indx] == inp[indx - P_INDX]) ||
+        (indx + P_INDX < NUM_ENT(h) && inp[indx] == inp[indx + P_INDX]))
+        return 0;
+
+    bk = GET_BKEYDATA(dbp, h, indx);
+    if (B_TYPE(bk->type) == B_KEYDATA) {
+        /* A zero-length DBT may have NULL data: no memcmp then. */
+        *revivep =
+            bk->len != key->size || (key->size != 0 && memcmp(bk->data, key->data, key->size) != 0);
+        return 0;
+    }
+    bo = (BOVERFLOW *)bk;
+    if (bo->tlen != key->size) {
+        *revivep = 1;
+        return 0;
+    }
+    if ((ret = __db_moff(dbc, key, bo->pgno, bo->tlen, NULL, &cmp)) != 0)
+        return ret;
+    *revivep = cmp != 0;
+    return 0;
+}
 
 /*
  *	Insert an item into the tree.
@@ -536,200 +914,6 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 }
 
 /*
- *	Set *revivep if a DB_CURRENT put at indx revives a deleted key/data
- *	pair whose stored key bytes differ from key's (R1).
- *
- * A slot is kept after its delete while a cursor references it, and a put
- * of a key the comparator calls equal lands back on it.  Without this the
- * pair comes back to life under the DELETED key's bytes.  A live pair keeps
- * its stored key (the documented replace semantics), and so does a key item
- * shared by a set of on-page duplicates, which may be a live item's key.
- *
- * ponytail: a sorted on-page duplicate set whose members are ALL deleted and
- * pinned, revived through one member, keeps the old key bytes; replacing a
- * shared key means splitting it off the set (__bam_adjindx surgery).  Typed
- * databases refuse duplicates (RFC 0014 C12), so nothing relies on it yet.
- */
-static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *revivep)
-{
-    BKEYDATA *bk;
-    BOVERFLOW *bo;
-    DB *dbp;
-    db_indx_t *inp;
-    int cmp, ret;
-
-    dbp = dbc->dbp;
-    *revivep = 0;
-    if (TYPE(h) != P_LBTREE || key == NULL || !B_DISSET(GET_BKEYDATA(dbp, h, indx + O_INDX)->type))
-        return 0;
-    inp = P_INP(dbp, h);
-    if ((indx > 0 && inp[indx] == inp[indx - P_INDX]) ||
-        (indx + P_INDX < NUM_ENT(h) && inp[indx] == inp[indx + P_INDX]))
-        return 0;
-
-    bk = GET_BKEYDATA(dbp, h, indx);
-    if (B_TYPE(bk->type) == B_KEYDATA) {
-        /* A zero-length DBT may have NULL data: no memcmp then. */
-        *revivep =
-            bk->len != key->size || (key->size != 0 && memcmp(bk->data, key->data, key->size) != 0);
-        return 0;
-    }
-    bo = (BOVERFLOW *)bk;
-    if (bo->tlen != key->size) {
-        *revivep = 1;
-        return 0;
-    }
-    if ((ret = __db_moff(dbc, key, bo->pgno, bo->tlen, NULL, &cmp)) != 0)
-        return ret;
-    *revivep = cmp != 0;
-    return 0;
-}
-
-/*
- *	Figure out how much space a partial data item is in total.
- */
-static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_t indx)
-{
-    BKEYDATA *bk;
-    uint32_t nbytes;
-
-    /*
-     * If the record doesn't already exist, it's simply the data we're
-     * provided.
-     */
-    if (op != DB_CURRENT)
-        return data->doff + data->size;
-
-    /*
-     * Otherwise, it's the data provided plus any already existing data
-     * that we're not replacing.
-     */
-    bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
-    nbytes = B_TYPE(bk->type) == B_OVERFLOW ? ((BOVERFLOW *)bk)->tlen : bk->len;
-
-    return (__db_partsize(nbytes, data));
-}
-
-/*
- *	Build the real record for a partial put, or short fixed-length record.
- */
-static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, uint32_t nbytes)
-{
-    BKEYDATA *bk, tbk;
-    BOVERFLOW *bo;
-    BTREE *t;
-    DB *dbp;
-    DBT copy, *rdata;
-    uint32_t len, tlen;
-    uint8_t *p;
-    int ret;
-
-    dbp = dbc->dbp;
-    t = dbp->bt_internal;
-
-    /* We use the record data return memory, it's only a short-term use. */
-    rdata = &dbc->my_rdata;
-    if (rdata->ulen < nbytes) {
-        if ((ret = __os_realloc(dbp->env, nbytes, &rdata->data)) != 0) {
-            rdata->ulen = 0;
-            rdata->data = NULL;
-            return ret;
-        }
-        rdata->ulen = nbytes;
-    }
-
-    /*
-     * We use nul or pad bytes for any part of the record that isn't
-     * specified; get it over with.
-     */
-    memset(rdata->data, F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_pad : 0, nbytes);
-
-    /*
-     * In the next clauses, we need to do three things: a) set p to point
-     * to the place at which to copy the user's data, b) set tlen to the
-     * total length of the record, not including the bytes contributed by
-     * the user, and c) copy any valid data from an existing record.  If
-     * it's not a partial put (this code is called for both partial puts
-     * and fixed-length record padding) or it's a new key, we can cut to
-     * the chase.
-     */
-    if (!F_ISSET(dbt, DB_DBT_PARTIAL) || op != DB_CURRENT) {
-        p = (uint8_t *)rdata->data + dbt->doff;
-        tlen = dbt->doff;
-        goto user_copy;
-    }
-
-    /* Find the current record. */
-    if (indx < NUM_ENT(h)) {
-        bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
-        bo = (BOVERFLOW *)bk;
-    } else {
-        bk = &tbk;
-        B_TSET(bk->type, B_KEYDATA);
-        bk->len = 0;
-    }
-    if (B_TYPE(bk->type) == B_OVERFLOW) {
-        /*
-         * In the case of an overflow record, we shift things around
-         * in the current record rather than allocate a separate copy.
-         */
-        memset(&copy, 0, sizeof(copy));
-        if ((ret = __db_goff(dbc, &copy, bo->tlen, bo->pgno, &rdata->data, &rdata->ulen)) != 0)
-            return ret;
-
-        /* Skip any leading data from the original record. */
-        tlen = dbt->doff;
-        p = (uint8_t *)rdata->data + dbt->doff;
-
-        /*
-         * Copy in any trailing data from the original record.
-         *
-         * If the original record was larger than the original offset
-         * plus the bytes being deleted, there is trailing data in the
-         * original record we need to preserve.  If we aren't deleting
-         * the same number of bytes as we're inserting, copy it up or
-         * down, into place.
-         *
-         * Use memmove(), the regions may overlap.
-         */
-        if (bo->tlen > dbt->doff + dbt->dlen) {
-            len = bo->tlen - (dbt->doff + dbt->dlen);
-            if (dbt->dlen != dbt->size)
-                memmove(p + dbt->size, p + dbt->dlen, len);
-            tlen += len;
-        }
-    } else {
-        /* Copy in any leading data from the original record. */
-        memcpy(rdata->data, bk->data, dbt->doff > bk->len ? bk->len : dbt->doff);
-        tlen = dbt->doff;
-        p = (uint8_t *)rdata->data + dbt->doff;
-
-        /* Copy in any trailing data from the original record. */
-        len = dbt->doff + dbt->dlen;
-        if (bk->len > len) {
-            memcpy(p + dbt->size, bk->data + len, bk->len - len);
-            tlen += bk->len - len;
-        }
-    }
-
-user_copy:
-    /*
-     * Copy in the application provided data -- p and tlen must have been
-     * initialized above.
-     */
-    memcpy(p, dbt->data, dbt->size);
-    tlen += dbt->size;
-
-    /* Set the DBT to reference our new record. */
-    rdata->size = F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_len : tlen;
-    rdata->dlen = 0;
-    rdata->doff = 0;
-    rdata->flags = 0;
-    *dbt = *rdata;
-    return 0;
-}
-
-/*
  *	Replace an item on a page.
  */
 int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
@@ -896,193 +1080,3 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
     return (__bam_ritem_nolog(dbc, h, indx, hdr, data, bn->type));
 }
 
-/*
- *	Check to see if the duplicate set at indx should have its own page.
- */
-static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32_t sz,
-    db_indx_t *cntp)
-{
-    BKEYDATA *bk;
-    DB *dbp;
-    db_indx_t cnt, first, *inp;
-
-    dbp = dbc->dbp;
-    inp = P_INP(dbp, h);
-
-    /*
-     * Count the duplicate records and calculate how much room they're
-     * using on the page.
-     */
-    while (indx > 0 && inp[indx] == inp[indx - P_INDX])
-        indx -= P_INDX;
-
-    /* Count the key once. */
-    bk = GET_BKEYDATA(dbp, h, indx);
-    sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
-
-    /*
-     * Sum up all the data items.
-     * Account for the record being inserted.  If we are replacing it,
-     * don't count it twice.
-     *
-     * We execute the loop with first == indx to get the size of the
-     * first record.
-     */
-    cnt = op == DB_CURRENT ? 0 : 1;
-    for (first = indx; indx < NUM_ENT(h) && inp[first] == inp[indx]; ++cnt, indx += P_INDX) {
-        bk = GET_BKEYDATA(dbp, h, indx + O_INDX);
-        sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
-    }
-
-    /*
-     * We have to do these checks when the user is replacing the cursor's
-     * data item -- if the application replaces a duplicate item with a
-     * larger data item, it can increase the amount of space used by the
-     * duplicates, requiring this check.  But that means we may have done
-     * this check when it wasn't a duplicate item after all.
-     */
-    if (cnt == 1)
-        return 0;
-
-    /*
-     * If this set of duplicates is using more than 25% of the page, move
-     * them off.  The choice of 25% is a WAG, but the value must be small
-     * enough that we can always split a page without putting duplicates
-     * on two different pages.
-     */
-    if (sz < dbp->pgsize / 4)
-        return 0;
-
-    *cntp = cnt;
-    return 1;
-}
-
-/*
- *	Move a set of duplicates off-page and into their own tree.
- */
-static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
-{
-    BKEYDATA *bk;
-    DB *dbp;
-    DBT hdr;
-    DB_LOCK lock;
-    DB_MPOOLFILE *mpf;
-    PAGE *dp;
-    db_indx_t cpindx, dindx, first, *inp;
-    int ret, t_ret;
-
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    inp = P_INP(dbp, h);
-
-    /* Move to the beginning of the dup set. */
-    while (indx > 0 && inp[indx] == inp[indx - P_INDX])
-        indx -= P_INDX;
-
-    /* Get a new page. */
-    if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, &lock, &dp)) != 0)
-        return ret;
-    P_INIT(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
-
-    /*
-     * Move this set of duplicates off the page.  First points to the first
-     * key of the first duplicate key/data pair, cnt is the number of pairs
-     * we're dealing with.
-     */
-    memset(&hdr, 0, sizeof(hdr));
-    first = indx;
-    dindx = indx;
-    cpindx = 0;
-    do {
-        /* Move cursors referencing the old entry to the new entry. */
-        if ((ret = __bam_ca_dup(dbc, first, PGNO(h), indx, PGNO(dp), cpindx)) != 0)
-            goto err;
-
-        /*
-         * Copy the entry to the new page.  If the off-duplicate page
-         * If the off-duplicate page is a Btree page (i.e. dup_compare
-         * will be non-NULL, we use Btree pages for sorted dups,
-         * and Recno pages for unsorted dups), move all entries
-         * normally, even deleted ones.  If it's a Recno page,
-         * deleted entries are discarded (if the deleted entry is
-         * overflow, then free up those pages).
-         */
-        bk = GET_BKEYDATA(dbp, h, dindx + 1);
-        hdr.data = bk;
-        hdr.size = B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_SIZE(bk->len) : BOVERFLOW_SIZE;
-        if (dbp->dup_compare == NULL && B_DISSET(bk->type)) {
-            /*
-             * Unsorted dups, i.e. recno page, and we have
-             * a deleted entry, don't move it, but if it was
-             * an overflow entry, we need to free those pages.
-             */
-            if (B_TYPE(bk->type) == B_OVERFLOW &&
-                (ret = __db_doff(dbc, (GET_BOVERFLOW(dbp, h, dindx + 1))->pgno)) != 0)
-                goto err;
-        } else {
-            if ((ret = __db_pitem(dbc, dp, cpindx, hdr.size, &hdr, NULL)) != 0)
-                goto err;
-            ++cpindx;
-        }
-        /* Delete all but the last reference to the key. */
-        if (cnt != 1) {
-            if ((ret = __bam_adjindx(dbc, h, dindx, first + 1, 0)) != 0)
-                goto err;
-        } else
-            dindx++;
-
-        /* Delete the data item. */
-        if ((ret = __db_ditem(dbc, h, dindx, hdr.size)) != 0)
-            goto err;
-        indx += P_INDX;
-    } while (--cnt);
-
-    /* Put in a new data item that points to the duplicates page. */
-    if ((ret = __bam_ovput(dbc, B_DUPLICATE, dp->pgno, h, first + 1, NULL)) != 0)
-        goto err;
-
-    /* Adjust cursors for all the above movements. */
-    ret = __bam_ca_di(dbc, PGNO(h), first + P_INDX, (int)(first + P_INDX - indx));
-
-err:
-    if ((t_ret = __memp_fput(mpf, dbc->thread_info, dp, dbc->priority)) != 0 && ret == 0)
-        ret = t_ret;
-
-    (void)__TLPUT(dbc, lock);
-    return ret;
-}
-
-/*
- *	Build an item for an off-page duplicates page or overflow page and
- *	insert it on the page.
- */
-static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_t indx, DBT *item)
-{
-    BOVERFLOW bo;
-    DBT hdr;
-    int ret;
-
-    UMRW_SET(bo.unused1);
-    B_TSET(bo.type, type);
-    UMRW_SET(bo.unused2);
-
-    /*
-     * If we're creating an overflow item, do so and acquire the page
-     * number for it.  If we're creating an off-page duplicates tree,
-     * we are giving the page number as an argument.
-     */
-    if (type == B_OVERFLOW) {
-        if ((ret = __db_poff(dbc, item, &bo.pgno)) != 0)
-            return ret;
-        bo.tlen = item->size;
-    } else {
-        bo.pgno = pgno;
-        bo.tlen = 0;
-    }
-
-    /* Store the new record on the page. */
-    memset(&hdr, 0, sizeof(hdr));
-    hdr.data = &bo;
-    hdr.size = BOVERFLOW_SIZE;
-    return (__db_pitem(dbc, h, indx, BOVERFLOW_SIZE, &hdr, NULL));
-}
