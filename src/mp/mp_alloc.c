@@ -355,9 +355,9 @@ retry_search:
                 if (bucket_priority > warmth) {
                     bucket_priority = warmth;
                     if (bhp != NULL)
-                        atomic_dec(env, &bhp->ref);
+                        atomic_dec(&bhp->ref);
                     bhp = current_bhp;
-                    atomic_inc(env, &bhp->ref);
+                    atomic_inc(&bhp->ref);
                 }
                 continue;
             }
@@ -376,9 +376,9 @@ retry_search:
                 if (!F_ISSET(mvcc_bhp, BH_FROZEN) &&
                     (bhp == NULL || bhp->priority > mvcc_bhp->priority)) {
                     if (bhp != NULL)
-                        atomic_dec(env, &bhp->ref);
+                        atomic_dec(&bhp->ref);
                     bhp = mvcc_bhp;
-                    atomic_inc(env, &bhp->ref);
+                    atomic_inc(&bhp->ref);
                 }
             }
 
@@ -397,7 +397,7 @@ retry_search:
                     (ret = __txn_oldest_reader(env, &oldest_reader)) != 0) {
                     MUTEX_UNLOCK(env, hp->mtx_hash);
                     if (bhp != NULL)
-                        atomic_dec(env, &bhp->ref);
+                        atomic_dec(&bhp->ref);
                     return ret;
                 }
                 if (LOG_COMPARE(&oldest_reader, &hp->old_reader) > 0)
@@ -409,9 +409,9 @@ retry_search:
                     buffers++;
                 obsolete = 1;
                 if (bhp != NULL)
-                    atomic_dec(env, &bhp->ref);
+                    atomic_dec(&bhp->ref);
                 bhp = oldest_bhp;
-                atomic_inc(env, &bhp->ref);
+                atomic_inc(&bhp->ref);
                 goto this_buffer;
             }
         }
@@ -471,7 +471,7 @@ retry_search:
             MUTEX_READLOCK(env, hp->mtx_hash);
             h_locked = 1;
             DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             goto retry_search;
         }
 
@@ -573,7 +573,7 @@ this_buffer: /*
                 goto next_hb;
             } else if (ret != 0) {
                 DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
-                atomic_dec(env, &bhp->ref);
+                atomic_dec(&bhp->ref);
                 DB_ASSERT(env, b_lock);
                 BH_CLR_EXCLUSIVE(bhp);
                 MUTEX_UNLOCK(env, bhp->mtx_buf);
@@ -614,7 +614,7 @@ this_buffer: /*
                     return ret;
                 MUTEX_READLOCK(env, hp->mtx_hash);
             } else {
-                need_free = (atomic_dec(env, &bhp->ref) == 0);
+                need_free = (atomic_dec(&bhp->ref) == 0);
                 BH_CLR_EXCLUSIVE(bhp);
                 MUTEX_UNLOCK(env, bhp->mtx_buf);
                 if (need_free) {
@@ -694,7 +694,7 @@ this_buffer: /*
 next_hb:
             if (bhp != NULL) {
                 DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
-                atomic_dec(env, &bhp->ref);
+                atomic_dec(&bhp->ref);
                 if (b_lock) {
                     BH_CLR_EXCLUSIVE(bhp);
                     MUTEX_UNLOCK(env, bhp->mtx_buf);
@@ -850,11 +850,11 @@ retry_bucket:
              * re-verify the buffer is still the free-able obsolete
              * oldest version before calling __memp_bhfree.
              */
-            atomic_inc(env, &bhp->ref);
+            atomic_inc(&bhp->ref);
             MUTEX_UNLOCK(env, hp->mtx_hash);
 
             if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0) {
-                atomic_dec(env, &bhp->ref);
+                atomic_dec(&bhp->ref);
                 if (ret != DB_LOCK_NOTGRANTED)
                     return ret;
                 ret = 0;
@@ -873,7 +873,7 @@ retry_bucket:
             if (BH_REFCOUNT(bhp) != 1 || F_ISSET(bhp, BH_DIRTY | BH_FROZEN) ||
                 SH_CHAIN_HASPREV(bhp, vc) || !SH_CHAIN_HASNEXT(bhp, vc) ||
                 !BH_OBSOLETE(bhp, hp->old_reader, vlsn)) {
-                atomic_dec(env, &bhp->ref);
+                atomic_dec(&bhp->ref);
                 BH_CLR_EXCLUSIVE(bhp);
                 MUTEX_UNLOCK(env, bhp->mtx_buf);
                 MUTEX_UNLOCK(env, hp->mtx_hash);

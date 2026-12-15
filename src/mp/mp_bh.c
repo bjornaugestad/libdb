@@ -352,11 +352,11 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
             MUTEX_UNLOCK(env, c->mfp->mtx_write);
             return EAGAIN;
         }
-        atomic_inc(env, &c->mfp->writers);
+        atomic_inc(&c->mfp->writers);
         c->writers_inced = 1;
         MUTEX_UNLOCK(env, c->mfp->mtx_write);
     } else {
-        atomic_inc(env, &c->mfp->writers);
+        atomic_inc(&c->mfp->writers);
         c->writers_inced = 1;
     }
 #endif
@@ -405,7 +405,7 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
 
 #ifndef HAVE_ATOMICFILEREAD
     if (c->writers_inced)
-        atomic_dec(env, &c->mfp->writers);
+        atomic_dec(&c->mfp->writers);
 #endif
 
     if (did_io && ret == 0 && c->mfp != NULL) {
@@ -433,7 +433,7 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
         if (ret == 0 && F_ISSET(bhp, BH_DIRTY)) {
             F_CLR(bhp, BH_DIRTY | BH_DIRTY_CREATE);
             DB_ASSERT(env, atomic_read_relaxed(&hp->hash_page_dirty) > 0);
-            atomic_dec(env, &hp->hash_page_dirty);
+            atomic_dec(&hp->hash_page_dirty);
         }
 
         /* put the page back if necessary. */
@@ -682,7 +682,7 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
         if (t_ret != 0 && errp != NULL && *errp == 0)
             *errp = t_ret;
         DB_ASSERT(env, atomic_read(&w[j].bhp->ref) > 0);
-        atomic_dec(env, &w[j].bhp->ref);
+        atomic_dec(&w[j].bhp->ref);
         MUTEX_UNLOCK(env, w[j].bhp->mtx_buf);
     }
     return n;
@@ -779,7 +779,7 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
      */
     if (bhp->wired != 0) {
         bhp->wired = 0;
-        (void)atomic_dec(env, &((MPOOL *)infop->primary)->wired_pages);
+        (void)atomic_dec(&((MPOOL *)infop->primary)->wired_pages);
     }
 
     DB_ASSERT(env, LF_ISSET(BH_FREE_UNLOCKED) || (hp != NULL && MUTEX_IS_OWNED(env, hp->mtx_hash)));

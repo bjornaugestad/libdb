@@ -123,10 +123,10 @@ typedef struct {
 #define atomic_read_relaxed(p) __os_atomic_read_relaxed(p)
 
 
-#define atomic_inc(env, p) __os_atomic_inc((env), (p))
-#define atomic_dec(env, p) __os_atomic_dec((env), (p))
-#define atomic_compare_exchange(env, p, oldval, newval)                                            \
-    __os_atomic_cas((env), (p), (oldval), (newval))
+#define atomic_inc(p) __os_atomic_inc((p))
+#define atomic_dec(p) __os_atomic_dec((p))
+#define atomic_compare_exchange(p, oldval, newval)                                            \
+    __os_atomic_cas((p), (oldval), (newval))
 
 
 #if defined(__cplusplus)

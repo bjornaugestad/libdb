@@ -521,10 +521,10 @@ int __memp_env_refresh(ENV *env)
                     SH_TAILQ_REMOVE(&hp->hash_bucket, bhp, hq, __bh);
                 else {
                     if (F_ISSET(bhp, BH_DIRTY)) {
-                        atomic_dec(env, &hp->hash_page_dirty);
+                        atomic_dec(&hp->hash_page_dirty);
                         F_CLR(bhp, BH_DIRTY | BH_DIRTY_CREATE);
                     }
-                    atomic_inc(env, &bhp->ref);
+                    atomic_inc(&bhp->ref);
                     if ((t_ret = __memp_bhfree(dbmp, infop, R_ADDR(dbmp->reginfo, bhp->mf_offset),
                                                hp, bhp, BH_FREE_FREEMEM | BH_FREE_UNLOCKED)) != 0 &&
                         ret == 0)

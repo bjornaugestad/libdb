@@ -154,7 +154,7 @@ free_old:
              * the new hash bucket.
              */
             DB_ASSERT(env, !F_ISSET(bhp, BH_DIRTY) && atomic_read(&bhp->ref) == 0);
-            atomic_inc(env, &bhp->ref);
+            atomic_inc(&bhp->ref);
             mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
             if ((ret = __memp_bhfree(dbmp, new_infop, mfp, new_hp, bhp, BH_FREE_FREEMEM)) != 0) {
                 MUTEX_UNLOCK(env, new_hp->mtx_hash);
@@ -186,7 +186,7 @@ retry:
             __os_yield(env, 0, 0);
             goto retry;
         } else if (bucket == new_bucket && F_ISSET(bhp, BH_FROZEN)) {
-            atomic_inc(env, &bhp->ref);
+            atomic_inc(&bhp->ref);
             /*
              * We need to drop the hash bucket mutex to avoid
              * self-blocking when we allocate a new buffer.
@@ -220,7 +220,7 @@ retry:
              * unreferenced.
              */
 err:
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             BH_CLR_EXCLUSIVE(bhp);
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             if (ret != 0)
@@ -292,11 +292,11 @@ err:
         MUTEX_LOCK(env, new_hp->mtx_hash);
         SH_TAILQ_INSERT_TAIL(&new_hp->hash_bucket, new_bhp, hq);
         if (F_ISSET(new_bhp, BH_DIRTY))
-            atomic_inc(env, &new_hp->hash_page_dirty);
+            atomic_inc(&new_hp->hash_page_dirty);
 
         if (F_ISSET(bhp, BH_DIRTY)) {
             F_CLR(bhp, BH_DIRTY);
-            atomic_dec(env, &old_hp->hash_page_dirty);
+            atomic_dec(&old_hp->hash_page_dirty);
         }
         MUTEX_UNLOCK(env, new_hp->mtx_hash);
     }

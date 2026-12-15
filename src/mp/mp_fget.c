@@ -361,7 +361,7 @@ retry:
             ret = __env_panic(env, EINVAL);
             goto err;
         }
-        atomic_inc(env, &bhp->ref);
+        atomic_inc(&bhp->ref);
         b_incr = 1;
 
         /*
@@ -406,7 +406,7 @@ xlatch:
          */
         if (F_ISSET(bhp, BH_THAWED)) {
 thawed:
-            need_free = (atomic_dec(env, &bhp->ref) == 0);
+            need_free = (atomic_dec(&bhp->ref) == 0);
             b_incr = 0;
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             b_lock = 0;
@@ -432,7 +432,7 @@ thawed:
         if (SH_CHAIN_HASNEXT(bhp, vc) && (SH_CHAIN_NEXTP(bhp, vc, __bh)->td_off == bhp->td_off ||
                                           (!dirty && read_lsnp == NULL))) {
             DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) != 0);
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             b_incr = 0;
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             b_lock = 0;
@@ -506,7 +506,7 @@ freebuf:
             if (F_ISSET(bhp, BH_DIRTY)) {
                 F_CLR(bhp, BH_DIRTY | BH_DIRTY_CREATE);
                 DB_ASSERT(env, atomic_read_relaxed(&hp->hash_page_dirty) > 0);
-                atomic_dec(env, &hp->hash_page_dirty);
+                atomic_dec(&hp->hash_page_dirty);
             }
 
             /*
@@ -592,7 +592,7 @@ reuse:
 
                 if (BH_OBSOLETE(oldest_bhp, hp->old_reader, vlsn) && BH_REFCOUNT(oldest_bhp) == 0) {
                     DB_ASSERT(env, !F_ISSET(oldest_bhp, BH_DIRTY));
-                    atomic_inc(env, &oldest_bhp->ref);
+                    atomic_inc(&oldest_bhp->ref);
                     if (F_ISSET(oldest_bhp, BH_FROZEN)) {
                         /*
                          * This call will release the
@@ -801,7 +801,7 @@ alloc: /* Allocate a new buffer header and data space. */
          */
         if (flags == DB_MPOOL_NEW) {
             DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) != 0);
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             b_incr = 0;
             if (F_ISSET(bhp, BH_EXCLUSIVE))
                 BH_CLR_EXCLUSIVE(bhp);
@@ -851,7 +851,7 @@ alloc: /* Allocate a new buffer header and data space. */
 
         /* We created a new page, it starts dirty. */
         if (extending) {
-            atomic_inc(env, &hp->hash_page_dirty);
+            atomic_inc(&hp->hash_page_dirty);
             F_SET(bhp, BH_DIRTY | BH_DIRTY_CREATE);
         }
 
@@ -1030,7 +1030,7 @@ alloc: /* Allocate a new buffer header and data space. */
         MUTEX_UNLOCK(env, hp->mtx_hash);
         h_locked = 0;
         DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) > 0);
-        if (atomic_dec(env, &bhp->ref) == 0) {
+        if (atomic_dec(&bhp->ref) == 0) {
             bhp->priority = MPOOL_CLOCK_DEFAULT;
             MVCC_MPROTECT(bhp->buf, mfp->pagesize, 0);
         }
@@ -1087,7 +1087,7 @@ alloc: /* Allocate a new buffer header and data space. */
             MUTEX_LOCK(env, hp->mtx_hash);
 #endif
             DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
-            atomic_inc(env, &hp->hash_page_dirty);
+            atomic_inc(&hp->hash_page_dirty);
             F_SET(bhp, BH_DIRTY);
 #ifdef DIAGNOSTIC
             MUTEX_UNLOCK(env, hp->mtx_hash);
@@ -1103,7 +1103,7 @@ alloc: /* Allocate a new buffer header and data space. */
          * switched locks, we have to go through it all again.
          */
         if (SH_CHAIN_HASNEXT(bhp, vc) && read_lsnp == NULL) {
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             b_incr = 0;
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             b_lock = 0;
@@ -1216,7 +1216,7 @@ err: /*
 
     if (bhp != NULL) {
         if (b_incr)
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
         if (b_lock) {
             BH_CLR_EXCLUSIVE(bhp);
             MUTEX_UNLOCK(env, bhp->mtx_buf);

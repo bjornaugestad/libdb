@@ -365,7 +365,7 @@ loop: /* Attempt to acquire the resource for N spins. */
     for (nspins = mtxregion->stat.st_mutex_tas_spins; nspins > 0; --nspins) {
         lock = atomic_read(&mutexp->sharecount);
         if (lock == MUTEX_SHARE_ISEXCLUSIVE ||
-            !atomic_compare_exchange(env, &mutexp->sharecount, lock, lock + 1)) {
+            !atomic_compare_exchange(&mutexp->sharecount, lock, lock + 1)) {
             /*
              * Some systems (notably those with newer Intel CPUs)
              * need a small pause here. [#6975]
@@ -527,7 +527,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
         } else {
             DB_ASSERT(env, sharecount > 0);
             MEMBAR_EXIT();
-            sharecount = atomic_dec(env, &mutexp->sharecount);
+            sharecount = atomic_dec(&mutexp->sharecount);
             DB_ASSERT(env, sharecount >= 0);
             if (sharecount > 0)
                 return 0;

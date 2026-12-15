@@ -62,7 +62,7 @@ void __os_atomic_store(db_atomic_t *p, atomic_value_t val)
 /*
  *	Atomically increment by 1, return the new value.
  */
-atomic_value_t __os_atomic_inc(ENV *env, db_atomic_t *p)
+atomic_value_t __os_atomic_inc(db_atomic_t *p)
 {
     return (__atomic_add_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
@@ -72,7 +72,7 @@ atomic_value_t __os_atomic_inc(ENV *env, db_atomic_t *p)
  *	Atomically decrement by 1, return the new value.
  *
  */
-atomic_value_t __os_atomic_dec(ENV *env, db_atomic_t *p)
+atomic_value_t __os_atomic_dec(db_atomic_t *p)
 {
     return (__atomic_sub_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
 }
@@ -81,7 +81,7 @@ atomic_value_t __os_atomic_dec(ENV *env, db_atomic_t *p)
  *	Atomic compare-and-swap.  If *p equals oldval, set to newval.
  *	Returns 1 on success (swap performed), 0 on failure.
  */
-int __os_atomic_cas(ENV *env, db_atomic_t *p, atomic_value_t oldval, atomic_value_t newval)
+int __os_atomic_cas(db_atomic_t *p, atomic_value_t oldval, atomic_value_t newval)
 {
     atomic_value_t expected;
 
@@ -94,7 +94,7 @@ int __os_atomic_cas(ENV *env, db_atomic_t *p, atomic_value_t oldval, atomic_valu
 /*
  *	Atomically add a value, return the new value.
  */
-atomic_value_t __os_atomic_add(ENV *env, db_atomic_t *p, atomic_value_t val)
+atomic_value_t __os_atomic_add(db_atomic_t *p, atomic_value_t val)
 {
     return (__atomic_add_fetch(&p->value, val, __ATOMIC_SEQ_CST));
 }
@@ -102,7 +102,7 @@ atomic_value_t __os_atomic_add(ENV *env, db_atomic_t *p, atomic_value_t val)
 /*
  *	Atomically add a value, return the old value (before addition).
  */
-atomic_value_t __os_atomic_fetch_add(ENV *env, db_atomic_t *p, atomic_value_t val)
+atomic_value_t __os_atomic_fetch_add(db_atomic_t *p, atomic_value_t val)
 {
     return (__atomic_fetch_add(&p->value, val, __ATOMIC_SEQ_CST));
 }
@@ -110,7 +110,7 @@ atomic_value_t __os_atomic_fetch_add(ENV *env, db_atomic_t *p, atomic_value_t va
 /*
  *	Atomically set a new value, return the old value.
  */
-atomic_value_t __os_atomic_exchange(ENV *env, db_atomic_t *p, atomic_value_t val)
+atomic_value_t __os_atomic_exchange(db_atomic_t *p, atomic_value_t val)
 {
     return (__atomic_exchange_n(&p->value, val, __ATOMIC_SEQ_CST));
 }

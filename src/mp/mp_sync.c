@@ -589,7 +589,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
         }
 
         /* Pin the buffer into memory. */
-        atomic_inc(env, &bhp->ref);
+        atomic_inc(&bhp->ref);
         MUTEX_UNLOCK(env, mutex);
         /*
          * Do not block here while holding deferred pins (stall variant
@@ -614,7 +614,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             wrote_total += t_ret;
             nflight = 0;
             if (trylock_err != 0) {
-                atomic_dec(env, &bhp->ref);
+                atomic_dec(&bhp->ref);
                 if (ret == 0)
                     ret = trylock_err;
                 goto err;
@@ -632,7 +632,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * dirty, so we can't just write it).
          */
         if (SH_CHAIN_HASNEXT(bhp, vc)) {
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             continue;
         }
@@ -670,7 +670,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             } else {
                 /* The buffer is being backed up, try again. */
                 if (t_ret == EAGAIN) {
-                    atomic_dec(env, &bhp->ref);
+                    atomic_dec(&bhp->ref);
                     MUTEX_UNLOCK(env, bhp->mtx_buf);
                     continue;
                 }
@@ -692,7 +692,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          */
         if (!deferred) {
             DB_ASSERT(env, atomic_read(&bhp->ref) > 0);
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             MUTEX_UNLOCK(env, bhp->mtx_buf);
         } else if (nflight >= MEMP_AIO_WINDOW) {
             t_ret = __memp_aio_drain(env, dbmp, dbmp->aio_ctx, aiow, nflight, &ret);

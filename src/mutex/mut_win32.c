@@ -340,7 +340,7 @@ retry:
                 return DB_LOCK_NOTGRANTED;
 
             continue;
-        } else if (!atomic_compare_exchange(env, &mutexp->sharecount, mtx_val, mtx_val + 1)) {
+        } else if (!atomic_compare_exchange(&mutexp->sharecount, mtx_val, mtx_val + 1)) {
             /*
              * Some systems (notably those with newer Intel CPUs)
              * need a small pause here. [#6975]

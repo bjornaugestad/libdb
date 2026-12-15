@@ -871,7 +871,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
  */
 #define MUTEXP_ACQUIRE(mutexp)                                                                     \
     (F_ISSET(mutexp, DB_MUTEX_SHARED)                                                              \
-         ? atomic_compare_exchange(env, &(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
+         ? atomic_compare_exchange(&(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
          : MUTEX_SET(&(mutexp)->tas))
 #else
 #define MUTEXP_ACQUIRE(mutexp) MUTEX_SET(&(mutexp)->tas)

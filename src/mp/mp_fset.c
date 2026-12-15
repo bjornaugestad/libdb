@@ -67,12 +67,12 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
 
     if (mvcc && txn != NULL && flags == DB_MPOOL_DIRTY &&
         (!BH_OWNED_BY(env, bhp, ancestor) || SH_CHAIN_HASNEXT(bhp, vc))) {
-        atomic_inc(env, &bhp->ref);
+        atomic_inc(&bhp->ref);
         *(void **)addrp = NULL;
         if ((ret = __memp_fput(dbmfp, ip, pgaddr, priority)) != 0) {
             __db_errx(env, DB_STR_A("3009", "%s: error releasing a read-only page", "%s"),
                       __memp_fn(dbmfp));
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             return ret;
         }
         if ((ret = __memp_fget(dbmfp, &pgno, ip, txn, flags, addrp)) != 0) {
@@ -84,10 +84,10 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
             if (ret != DB_LOCK_DEADLOCK && ret != DB_SNAPSHOT_CONFLICT && ret != DB_SNAPSHOT_UNSAFE)
                 __db_errx(env, DB_STR_A("3010", "%s: error getting a page for writing", "%s"),
                           __memp_fn(dbmfp));
-            atomic_dec(env, &bhp->ref);
+            atomic_dec(&bhp->ref);
             return ret;
         }
-        atomic_dec(env, &bhp->ref);
+        atomic_dec(&bhp->ref);
 
         /*
          * If the MVCC handle count hasn't changed, we should get a
@@ -117,7 +117,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
 #ifdef DIAGNOSTIC
         MUTEX_LOCK(env, hp->mtx_hash);
 #endif
-        atomic_inc(env, &hp->hash_page_dirty);
+        atomic_inc(&hp->hash_page_dirty);
         F_SET(bhp, BH_DIRTY);
 #ifdef DIAGNOSTIC
         MUTEX_UNLOCK(env, hp->mtx_hash);

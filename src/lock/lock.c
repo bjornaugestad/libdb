@@ -262,7 +262,7 @@ reclaim:
         SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
         sh_locker = LOCK_HOLDER(env, lp);
         if (atomic_read_relaxed(&((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders) > 0)
-            (void)atomic_dec(env, &((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders);
+            (void)atomic_dec(&((DB_LOCKREGION *)lt->reginfo.primary)->nsireaders);
         /*
          * Committed readers' markers were already detached from the
          * locker's heldby list by __lock_sicommit, so free WITHOUT
@@ -271,7 +271,7 @@ reclaim:
          * __lock_sicleanup once their last marker is gone.
          */
         if (sh_locker->td_off != INVALID_ROFF &&
-            atomic_dec(env, &LOCKER_TD(env, sh_locker)->si_ref) == 0 &&
+            atomic_dec(&LOCKER_TD(env, sh_locker)->si_ref) == 0 &&
             F_ISSET(sh_locker, DB_LOCKER_FREED))
             /*
              * We just removed the LAST marker of a locker whose
@@ -421,9 +421,9 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
         OBJECT_LOCK_NDX(lt, region, obj->indx);
         SH_TAILQ_REMOVE(&obj->sireaders, lp, links, __db_lock);
         if (atomic_read_relaxed(&region->nsireaders) > 0)
-            (void)atomic_dec(env, &region->nsireaders);
+            (void)atomic_dec(&region->nsireaders);
         if (sh_locker->td_off != INVALID_ROFF)
-            (void)atomic_dec(env, &LOCKER_TD(env, sh_locker)->si_ref);
+            (void)atomic_dec(&LOCKER_TD(env, sh_locker)->si_ref);
         sh_locker->nlocks--;
         ret = __lock_freelock(lt, lp, sh_locker, DB_LOCK_FREE);
         OBJECT_UNLOCK(lt, region, obj->indx);
@@ -1550,8 +1550,8 @@ upgrade:
              * live-marker detail (use-after-free).
              */
             if (sh_locker->td_off != INVALID_ROFF)
-                (void)atomic_inc(env, &LOCKER_TD(env, sh_locker)->si_ref);
-            (void)atomic_inc(env, &region->nsireaders); /* SSI GC hint. */
+                (void)atomic_inc(&LOCKER_TD(env, sh_locker)->si_ref);
+            (void)atomic_inc(&region->nsireaders); /* SSI GC hint. */
             /*
              * SSI: close the SIREAD-after-WRITE-scan race.  A writer that
              * already holds this page scanned the sireaders list BEFORE

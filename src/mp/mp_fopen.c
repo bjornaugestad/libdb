@@ -201,7 +201,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
                         MUTEX_UNLOCK(env, hp->mtx_hash);
                         goto mvcc_err;
                     }
-                    atomic_inc(env, &mfp->multiversion);
+                    atomic_inc(&mfp->multiversion);
                     F_SET(dbmfp, MP_MULTIVERSION);
                 }
             }
@@ -227,7 +227,7 @@ mvcc_err:
                     goto err;
                 }
 
-                atomic_inc(env, &mfp->multiversion);
+                atomic_inc(&mfp->multiversion);
                 F_SET(dbmfp, MP_MULTIVERSION);
             }
             /*
@@ -457,7 +457,7 @@ check:
             MUTEX_UNLOCK(env, hp->mtx_hash);
             goto mvcc_err;
         }
-        atomic_inc(env, &mfp->multiversion);
+        atomic_inc(&mfp->multiversion);
         F_SET(dbmfp, MP_MULTIVERSION);
     }
 
@@ -506,7 +506,7 @@ alloc:
         mfp = alloc_mfp;
 
         if (LF_ISSET(DB_MULTIVERSION)) {
-            atomic_inc(env, &mfp->multiversion);
+            atomic_inc(&mfp->multiversion);
             F_SET(dbmfp, MP_MULTIVERSION);
         }
 
@@ -936,7 +936,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     if (!LF_ISSET(DB_MPOOL_NOLOCK))
         MUTEX_LOCK(env, mfp->mutex);
     if (F_ISSET(dbmfp, MP_MULTIVERSION))
-        atomic_dec(env, &mfp->multiversion);
+        atomic_dec(&mfp->multiversion);
     if (F_ISSET(dbmfp, MP_READONLY) || (LF_ISSET(DB_FLUSH) && F_ISSET(dbmfp, MP_FOR_FLUSH))) {
         DB_ASSERT(env, mfp->neutral_cnt != 0);
         --mfp->neutral_cnt;

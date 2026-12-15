@@ -207,7 +207,7 @@ unpin:
      * for a while.
      */
     DB_ASSERT(env, atomic_read(&bhp->ref) != 0);
-    if (atomic_dec(env, &bhp->ref) > 1 ||
+    if (atomic_dec(&bhp->ref) > 1 ||
         (atomic_read(&bhp->ref) == 1 && !F_ISSET(bhp, BH_DIRTY))) {
         /*
          * __memp_pgwrite only has a shared lock while it clears
@@ -385,7 +385,7 @@ int __memp_wire(DB_MPOOLFILE *dbmfp, void *pgaddr, int *wiredp)
         return 0;
 
     bhp->wired = 1;
-    (void)atomic_inc(env, &c_mp->wired_pages);
+    (void)atomic_inc(&c_mp->wired_pages);
     if (wiredp != NULL)
         *wiredp = 1;
     return 0;
@@ -417,6 +417,6 @@ int __memp_unwire(DB_MPOOLFILE *dbmfp, void *pgaddr)
     env = dbmfp->env;
     dbmp = env->mp_handle;
     c_mp = dbmp->reginfo[bhp->region].primary;
-    (void)atomic_dec(env, &c_mp->wired_pages);
+    (void)atomic_dec(&c_mp->wired_pages);
     return 0;
 }

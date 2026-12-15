@@ -528,7 +528,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
      * incremented the reference count and will be waiting on the mutex.
      * For that reason, we can't unconditionally free the memory here.
      */
-    needfree = (atomic_dec(env, &frozen_bhp->ref) == 0);
+    needfree = (atomic_dec(&frozen_bhp->ref) == 0);
     if (!needfree)
         F_SET(frozen_bhp, BH_THAWED);
     MUTEX_UNLOCK(env, hp->mtx_hash);
