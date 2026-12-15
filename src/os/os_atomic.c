@@ -50,16 +50,6 @@ atomic_value_t __os_atomic_read_relaxed(const db_atomic_t *p)
 }
 
 /*
- *	Atomically store a value.
- */
-void __os_atomic_store(db_atomic_t *p, atomic_value_t val)
-{
-    /* RELEASE, not SEQ_CST: publish this store and everything before it to
-     * an ACQUIRE reader; no need for a global total order. */
-    __atomic_store_n(&p->value, val, __ATOMIC_RELEASE);
-}
-
-/*
  *	Atomically increment by 1, return the new value.
  */
 atomic_value_t __os_atomic_inc(db_atomic_t *p)
@@ -90,30 +80,6 @@ int __os_atomic_cas(db_atomic_t *p, atomic_value_t oldval, atomic_value_t newval
                                         __ATOMIC_SEQ_CST));
 }
 
-
-/*
- *	Atomically add a value, return the new value.
- */
-atomic_value_t __os_atomic_add(db_atomic_t *p, atomic_value_t val)
-{
-    return (__atomic_add_fetch(&p->value, val, __ATOMIC_SEQ_CST));
-}
-
-/*
- *	Atomically add a value, return the old value (before addition).
- */
-atomic_value_t __os_atomic_fetch_add(db_atomic_t *p, atomic_value_t val)
-{
-    return (__atomic_fetch_add(&p->value, val, __ATOMIC_SEQ_CST));
-}
-
-/*
- *	Atomically set a new value, return the old value.
- */
-atomic_value_t __os_atomic_exchange(db_atomic_t *p, atomic_value_t val)
-{
-    return (__atomic_exchange_n(&p->value, val, __ATOMIC_SEQ_CST));
-}
 
 /*
  *	Full memory barrier (sequentially consistent fence).
