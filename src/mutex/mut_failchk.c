@@ -27,7 +27,7 @@ int __mut_failchk(ENV *env)
     if (F_ISSET(env, ENV_PRIVATE))
         return 0;
 
-    DB_THREADID_INIT(unused);
+    unused = 0;
 
     dbenv = env->dbenv;
     mtxmgr = env->mutex_handle;

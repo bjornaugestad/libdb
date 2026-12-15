@@ -1022,7 +1022,7 @@ int __repmgr_failchk(ENV *env)
     db_rep = env->rep_handle;
     rep = db_rep->region;
 
-    DB_THREADID_INIT(unused);
+    unused = 0;
     MUTEX_LOCK(env, rep->mtx_repmgr);
 
     /*

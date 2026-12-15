@@ -259,7 +259,6 @@ typedef struct __fn {
 #define	STAT_SET_VERB(env, cat, subcat, val, newval, id1, id2)	NOP_STATEMENT
 #endif
 
-#define DB_THREADID_INIT(t) ((t) = 0)
 
 
 /*
@@ -287,18 +286,6 @@ typedef struct __db_msgbuf {
     }								\
 } while (0)
 
-#define	DB_MSGBUF_REP_FLUSH(env, a, diag_msg, regular_msg) do {		\
-    if ((a)->buf != NULL) {						\
-        if ((a)->cur != (a)->buf && diag_msg)			\
-            __db_repmsg(env, "%s", (a)->buf);		\
-        if (regular_msg)					\
-            DB_MSGBUF_FLUSH(env, a);			\
-        else {							\
-            __os_free(env, (a)->buf);			\
-            DB_MSGBUF_INIT(a);				\
-        }							\
-    }								\
-} while (0)
 
 #define	STAT_FMT(msg, fmt, type, v) do {		\
     DB_MSGBUF __mb;							    \

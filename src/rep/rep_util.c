@@ -1962,7 +1962,18 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
 
     __db_msgadd_ap(env, &mb, fmt, ap);
 
-    DB_MSGBUF_REP_FLUSH(env, &mb, diag_msg, regular_msg);
+    if (mb.buf != NULL) {
+        if (mb.cur != mb.buf && diag_msg)
+            __db_repmsg(env, "%s", mb.buf);
+
+        if (regular_msg)
+            DB_MSGBUF_FLUSH(env, &mb);
+        else {
+            __os_free(env, mb.buf);
+            DB_MSGBUF_INIT(&mb);
+        }
+    }
+
     if (diag_msg)
         MUTEX_UNLOCK(env, rep->mtx_diag);
     return 0;

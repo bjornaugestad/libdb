@@ -59,7 +59,7 @@ uint32_t __db_cursor_part(DB *dbp)
     db_threadid_t tid;
     pid_t pid;
 
-    DB_THREADID_INIT(tid);
+    tid = 0;
     dbp->dbenv->thread_id(dbp->dbenv, &pid, &tid);
 
     /*

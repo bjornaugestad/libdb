@@ -639,7 +639,7 @@ int __dbreg_failchk(ENV *env)
     if ((dblp = env->lg_handle) == NULL)
         return 0;
 
-    DB_THREADID_INIT(unused);
+    unused = 0;
 
     lp = dblp->reginfo.primary;
     dbenv = env->dbenv;
