@@ -18,8 +18,23 @@ typedef struct __db_backup_handle {
     u_int32_t	read_count;
     u_int32_t	read_sleep;
 #define	BACKUP_WRITE_DIRECT	0x0001
-    int	flags;
+    uint32_t flags;
 } DB_BACKUP;
+
+static inline uint32_t backup_isset_flags(const DB_BACKUP *backup, uint32_t mask)
+{
+    return backup->flags & mask;
+}
+
+static inline void backup_set_flags(DB_BACKUP *backup, uint32_t mask)
+{
+    backup->flags |= mask;
+}
+
+static inline void backup_clear_flags(DB_BACKUP *backup, uint32_t mask)
+{
+    backup->flags &= ~mask;
+}
 
 /*
  * Internal database environment structure.

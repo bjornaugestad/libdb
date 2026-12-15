@@ -54,7 +54,7 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
         oflags = DB_OSO_CREATE | DB_OSO_TRUNC;
         if (flags_isset(flags, DB_EXCL))
             fld_set(&(oflags), DB_OSO_EXCL);
-        if (backup != NULL && f_isset(backup->flags, BACKUP_WRITE_DIRECT))
+        if (backup != NULL && backup_isset_flags(backup, BACKUP_WRITE_DIRECT))
             fld_set(&(oflags), DB_OSO_DIRECT);
         ret = __os_open(env, path, 0, oflags, DB_MODE_600, fpp);
     }
