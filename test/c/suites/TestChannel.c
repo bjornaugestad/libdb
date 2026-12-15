@@ -153,12 +153,20 @@ int TestChannelTestTeardown(CuTest *test)
     return ret;
 }
 
-static void myerrcall(const DB_ENV *dbenv, const char *errpfx __attribute__((unused)), const char *msg)
+static void myerrcall(const DB_ENV *dbenv, const char *errpfx,
+    const char *msg)
 {
+    (void)errpfx;
     struct report *rpt = get_rpt(dbenv);
 
-    assert(rpt->msg_count < MAX_MSGS);
-    assert((rpt->msg[rpt->msg_count++] = strdup(msg)) != NULL);
+    if (rpt->msg_count >= MAX_MSGS)
+        abort();
+
+    char *s = strdup(msg);
+    if (s == NULL)
+        abort();
+
+    rpt->msg[rpt->msg_count++] = s;
 }
 
 static int fortify(DB_ENV *dbenv, struct channel_test_globals *g)
@@ -1175,7 +1183,7 @@ static int get_avail_ports(u_int *ports, int count)
 /* This function is used only when replication is supported. */
 #ifdef HAVE_REPLICATION
     u_int base, port, upper, curport;
-    int ret, t_ret, incr, i;
+    int ret, incr, i;
     char buf[20], *rbuf, *str;
     socket_t s;
     ADDRINFO *orig_ai, *ai;

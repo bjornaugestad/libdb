@@ -156,19 +156,14 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     uint32_t extra_locks, extra_objects, i, j, max;
     uint8_t *addr;
     int lk_modes, ret;
-    /*
-     * The DB_LOCKERSTRIPE size assertion (dbinc/lock.h) instantiated: the
-     * negative-width bitfield only fires where the type is USED, and this
-     * is the function that lays the stripe array out, so it is the right
-     * place for "a stripe is still exactly one cache line" to be checked.
-     */
-    DB_LOCKERSTRIPE_SIZE_CHECK szchk;
+
+    _Static_assert(sizeof(DB_LOCKERSTRIPE) == DB_CACHE_LINE_BYTES, "DB_LOCKERSTRIPE must occupy exactly one cache line");
 
     dbenv = env->dbenv;
-    DB_ASSERT(env, sizeof(DB_LOCKERSTRIPE) == DB_CACHE_LINE_BYTES);
 
     if ((ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKREGION), &lt->reginfo.primary)) != 0)
         goto mem_err;
+
     ((REGENV *)env->reginfo->primary)->lt_primary = R_OFFSET(&lt->reginfo, lt->reginfo.primary);
     region = lt->reginfo.primary;
     memset(region, 0, sizeof(*region));
