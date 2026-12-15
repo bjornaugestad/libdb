@@ -186,19 +186,11 @@ typedef volatile unsigned char tsl_t;
  * otherwise PURIFY will complain.  Use something referenced recently
  * and initialized.
  */
-#if defined(HAVE_MUTEX_X86_GCC_ASSEMBLY)
-#define MUTEX_MEMBAR(addr)                                                                         \
-    ({                                                                                             \
-        __asm__ volatile("lock; addl $0, %0" ::"m"(addr) : "memory");                              \
-        1;                                                                                         \
-    })
-#else
 #define MUTEX_MEMBAR(addr)                                                                         \
     ({                                                                                             \
         __asm__ volatile("mfence" ::: "memory");                                                   \
         1;                                                                                         \
     })
-#endif
 
 /*
  * From Intel's performance tuning documentation (and see SR #6975):
@@ -277,7 +269,6 @@ typedef struct __db_mutexregion { /* SHARED */
     DB_MUTEX_STAT stat; /* Mutex statistics */
 } DB_MUTEXREGION;
 
-#ifdef HAVE_MUTEX_SUPPORT
 struct __db_mutex_t { /* SHARED */ /* Mutex. */
     union {
         struct {
@@ -286,7 +277,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
         } m;
         pthread_rwlock_t rwlock;
     } u;
-#ifndef HAVE_MUTEX_FCNTL
 #if defined(HAVE_MUTEX_HYBRID) || (defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_PTHREADS))
         /*
      * For hybrid and test-and-set shared latches it is a counter:
@@ -297,7 +287,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
      */
         tsl_t tas;
     db_atomic_t sharecount;
-#endif
 #endif
 #ifdef HAVE_MUTEX_HYBRID
     volatile uint32_t wait; /* Count of waiters. */
@@ -312,10 +301,8 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 
     uint32_t mutex_set_wait;   /* Granted after wait. */
     uint32_t mutex_set_nowait; /* Granted without waiting. */
-#ifdef HAVE_SHARED_LATCHES
     uint32_t mutex_set_rd_wait;   /* Granted shared lock after wait. */
     uint32_t mutex_set_rd_nowait; /* Granted shared lock w/out waiting. */
-#endif
 #ifdef HAVE_MUTEX_HYBRID
     uint32_t hybrid_wait;
     uint32_t hybrid_wakeup; /* for counting spurious wakeups */
@@ -331,7 +318,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
      */
     volatile uint32_t flags; /* MUTEX_XXX */
 };
-#endif
 
 /* Macro to get a reference to a specific mutex. */
 #define MUTEXP_SET(env, indx)                                                                      \
@@ -345,13 +331,9 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
  * Check that a particular mutex is exclusively held at least by someone, not
  * necessarily the current thread.
  */
-#ifdef HAVE_MUTEX_SUPPORT
 #define MUTEX_IS_OWNED(env, mutex)                                                                 \
     (mutex == MUTEX_INVALID || !MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||          \
      F_ISSET(MUTEXP_SET(env, mutex), DB_MUTEX_LOCKED))
-#else
-#define MUTEX_IS_OWNED(env, mutex) 0
-#endif
 
 #if defined(HAVE_MUTEX_HYBRID) || defined(DB_WIN32) ||                                             \
     (defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_PTHREADS))
@@ -380,7 +362,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
  * to acquire; the others the mutex-setting primitive defined above.
  */
 
-#if defined(HAVE_SHARED_LATCHES)
 /* This is the value of the 'sharecount' of an exclusively held tas latch.
  * The particular value is not special; it is just unlikely to be caused
  * by releasing or acquiring a shared latch too many times.
@@ -395,9 +376,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
     (F_ISSET(mutexp, DB_MUTEX_SHARED)                                                              \
          ? atomic_compare_exchange(&(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
          : MUTEX_SET(&(mutexp)->tas))
-#else
-#define MUTEXP_ACQUIRE(mutexp) MUTEX_SET(&(mutexp)->tas)
-#endif
 
 #ifndef MEMBAR_ENTER
 #define MEMBAR_ENTER()

@@ -56,7 +56,6 @@ egrep '^#define' $d/src/dbinc/*.h $d/src/dbinc/*.in |
 	-e '/^MAX_ID/d' \
 	-e '/^MAXHOSTNAMELEN/d' \
 	-e '/^MINFILL/d' \
-	-e '/^MUTEX_FIELDS/d' \
 	-e '/^MUTEX_LOCK_PARTITION/d' \
 	-e '/^MUTEX_UNLOCK_PARTITION/d' \
 	-e '/^NAME_TO_SEQUENCE/d' \
