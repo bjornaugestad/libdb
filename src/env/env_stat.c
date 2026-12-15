@@ -317,7 +317,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     STAT_ULONG("Registry offset", dbenv->registry_off);
     STAT_ULONG("Registry timeout", dbenv->envreg_timeout);
 
-    __db_prflags(env, NULL, dbenv_get_flags(env), db_env_fn, NULL, "\tPublic environment flags");
+    __db_prflags(env, NULL, env_get_flags(env), db_env_fn, NULL, "\tPublic environment flags");
 
     return 0;
 }
@@ -425,7 +425,7 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     }
     __db_prflags(env, NULL, renv->init_flags, ofn, NULL, "\tInitialization flags");
     STAT_ULONG("Region slots", renv->region_cnt);
-    __db_prflags(env, NULL, renv_get_flags(env), regenvfn, NULL, "\tReplication flags");
+    __db_prflags(env, NULL, env_get_flags(env), regenvfn, NULL, "\tReplication flags");
     __db_msg(env, "%.24s\tOperation timestamp",
              renv->op_timestamp == 0 ? "!Set" : __os_ctime(&renv->op_timestamp, time_buf));
     __db_msg(env, "%.24s\tReplication timestamp",
