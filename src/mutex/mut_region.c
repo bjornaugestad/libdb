@@ -45,7 +45,7 @@ int __mutex_open(ENV *env, int create_ok)
      * Align mutexes on the byte boundaries specified by the application.
      */
     if (dbenv->mutex_align == 0)
-        dbenv->mutex_align = MUTEX_ALIGN;
+        dbenv->mutex_align = _Alignof(DB_MUTEX);
     if (dbenv->mutex_tas_spins == 0) {
         cpu_count = __os_cpu_count();
         if ((ret = __mutex_set_tas_spins(

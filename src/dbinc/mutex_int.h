@@ -192,9 +192,6 @@ typedef volatile unsigned char tsl_t;
  * to return reasonable alignment, all other mutex users must ensure proper
  * alignment locally.
  */
-#ifndef MUTEX_ALIGN
-#define MUTEX_ALIGN sizeof(unsigned int)
-#endif
 
 /*
  * Mutex destruction defaults to a no-op.
