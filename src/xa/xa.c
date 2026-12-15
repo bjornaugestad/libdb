@@ -100,7 +100,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
      */
     if (td == NULL) {
         DB_ASSERT(env, ending == 0);
-        if (flags_isset(flags, TMJOIN | TMRESUME))
+        if ((flags & (TMJOIN | TMRESUME)))
             ret = XAER_NOTA;
         /*
          * The snapshot flag is ignored if the database is not
@@ -126,7 +126,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
         }
     } else {
         /* If we get here, the transaction exists. */
-        if (ending == 0 && !flags_isset(flags, TMRESUME) && !flags_isset(flags, TMJOIN)) {
+        if (ending == 0 && !(flags & TMRESUME) && !(flags & TMJOIN)) {
             ret = XAER_DUPID;
             goto out;
         }
@@ -146,7 +146,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
             if (ending) {
                 DB_ASSERT(env, (*txnp)->xa_thr_status == TXN_XA_THREAD_ASSOCIATED);
                 DB_ASSERT(env, (*txnp) == SH_TAILQ_FIRST(&ip->dbth_xatxn, __db_txn));
-            } else if (flags_isset(flags, TMRESUME)) {
+            } else if ((flags & TMRESUME)) {
                 DB_ASSERT(env, (*txnp)->xa_thr_status == TXN_XA_THREAD_SUSPENDED);
                 DB_ASSERT(env, ip->dbth_xa_status == TXN_XA_THREAD_SUSPENDED);
                 (*txnp)->xa_thr_status = TXN_XA_THREAD_ASSOCIATED;
@@ -160,7 +160,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
             } else
                 ret = XAER_PROTO;
         } else {
-            if (flags_isset(flags, TMRESUME)) {
+            if ((flags & TMRESUME)) {
                 dbenv->err(dbenv, EINVAL, DB_STR("4542", "xa_get_txn: transaction does not exist"));
                 ret = XAER_PROTO;
             } else if ((ret = __os_malloc(env, sizeof(DB_TXN), txnp)) == 0) {
@@ -269,7 +269,7 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
     ret = 0;
 
-    if (flags_isset(flags, TMASYNC))
+    if ((flags & TMASYNC))
         return XAER_ASYNC;
     if (flags != TMNOFLAGS)
         return XAER_INVAL;
@@ -358,7 +358,7 @@ static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long a
 
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
 
-    if (flags_isset(flags, TMASYNC))
+    if ((flags & TMASYNC))
         return XAER_ASYNC;
     if (flags != TMNOFLAGS)
         return XAER_INVAL;
@@ -437,13 +437,13 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
     ret = 0;
 
 #define OK_FLAGS (TMJOIN | TMRESUME | TMNOWAIT | TMASYNC | TMNOFLAGS)
-    if (flags_isset(flags, ~OK_FLAGS))
+    if ((flags & ~OK_FLAGS))
         return XAER_INVAL;
 
-    if (flags_isset(flags, TMJOIN) && flags_isset(flags, TMRESUME))
+    if ((flags & TMJOIN) && (flags & TMRESUME))
         return XAER_INVAL;
 
-    if (flags_isset(flags, TMASYNC))
+    if ((flags & TMASYNC))
         return XAER_ASYNC;
 
     if (__db_rmid_to_env(rmid, &env) != 0)
@@ -494,7 +494,7 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
     u_long flags;
 
     flags = (u_long)arg_flags; /* Convert for bit manipulation. */
-    if (flags != TMNOFLAGS && !flags_isset(flags, TMSUSPEND | TMSUCCESS | TMFAIL))
+    if (flags != TMNOFLAGS && !(flags & (TMSUSPEND | TMSUCCESS | TMFAIL)))
         return XAER_INVAL;
 
     if (__db_rmid_to_env(rmid, &env) != 0)
@@ -550,7 +550,7 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
      */
     if (td->xa_ref == 1 && td->xa_br_status == TXN_XA_ACTIVE)
         td->xa_br_status = TXN_XA_IDLE;
-    if (flags_isset(flags, TMSUSPEND)) {
+    if ((flags & TMSUSPEND)) {
         txn->thread_info->dbth_xa_status = TXN_XA_THREAD_SUSPENDED;
         txn->xa_thr_status = TXN_XA_THREAD_SUSPENDED;
     } else {
@@ -627,7 +627,7 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
     ret = 0;
 
-    if (flags_isset(flags, TMASYNC))
+    if ((flags & TMASYNC))
         return XAER_ASYNC;
     if (flags != TMNOFLAGS)
         return XAER_INVAL;
@@ -704,11 +704,11 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
     ret = 0;
 
-    if (flags_isset(flags, TMASYNC))
+    if ((flags & TMASYNC))
         return XAER_ASYNC;
 #undef OK_FLAGS
 #define OK_FLAGS (TMNOFLAGS | TMNOWAIT | TMONEPHASE)
-    if (flags_isset(flags, ~OK_FLAGS))
+    if ((flags & ~OK_FLAGS))
         return XAER_INVAL;
 
     /*
@@ -746,13 +746,13 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
     if (td->xa_br_status == TXN_XA_ROLLEDBACK)
         return XA_RBOTHER;
 
-    if (flags_isset(flags, TMONEPHASE) && td->xa_br_status != TXN_XA_IDLE) {
+    if ((flags & TMONEPHASE) && td->xa_br_status != TXN_XA_IDLE) {
         dbenv->err(dbenv, EINVAL,
                    DB_STR("4561", "xa_commit: commiting transaction active in branch"));
         return XAER_PROTO;
     }
 
-    if (!flags_isset(flags, TMONEPHASE) && td->xa_br_status != TXN_XA_PREPARED) {
+    if (!(flags & TMONEPHASE) && td->xa_br_status != TXN_XA_PREPARED) {
         dbenv->err(dbenv, EINVAL,
                    DB_STR("4562", "xa_commit: attempting to commit unprepared transaction"));
         return XAER_PROTO;
@@ -794,9 +794,9 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
 
-    if (flags_isset(flags, TMSTARTRSCAN))
+    if ((flags & TMSTARTRSCAN))
         newflags = DB_FIRST;
-    else if (flags_isset(flags, TMENDRSCAN))
+    else if ((flags & TMENDRSCAN))
         newflags = DB_LAST;
     else
         newflags = DB_NEXT;
@@ -825,7 +825,7 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
     ret = 0;
 
-    if (flags_isset(flags, TMASYNC))
+    if ((flags & TMASYNC))
         return XAER_ASYNC;
     if (flags != TMNOFLAGS)
         return XAER_INVAL;
@@ -903,7 +903,7 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 
     flags = (u_long)arg_flags; /* Conversion for bit operations. */
 
-    if (flags_isset(flags, TMASYNC))
+    if ((flags & TMASYNC))
         return XAER_ASYNC;
     if (flags != TMNOFLAGS)
         return XAER_INVAL;
