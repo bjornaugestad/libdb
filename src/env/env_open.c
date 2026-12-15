@@ -85,14 +85,6 @@ int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
     if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_INIT_CDB, ~OKFLAGS_CDB)) != 0)
         return ret;
 
-#if defined(HAVE_MIXED_SIZE_ADDRESSING) && (SIZEOF_CHAR_P == 8)
-    if (F_ISSET(env, DB_PRIVATE)) {
-        __db_errx(env, DB_STR("1589", "DB_PRIVATE is not "
-                                      "supported by 64-bit applications in "
-                                      "mixed-size-addressing mode"));
-        return EINVAL;
-    }
-#endif
 
     return (__env_open(dbenv, db_home, flags, mode));
 }

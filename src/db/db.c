@@ -419,11 +419,6 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
 
     /* If we don't yet have an environment, it's time to create it. */
     if (!F_ISSET(env, ENV_OPEN_CALLED)) {
-#if defined(HAVE_MIXED_SIZE_ADDRESSING) && (SIZEOF_CHAR_P == 8)
-        __db_errx(env, DB_STR("0701", "DB_PRIVATE is not supported by"
-                                      " 64-bit applications in mixed-size-addressing mode"));
-        return EINVAL;
-#endif
         /* Make sure we have at least DB_MINCACHE pages in our cache. */
         if (dbenv->mp_gbytes == 0 && dbenv->mp_bytes < dbp->pgsize * DB_MINPAGECACHE &&
             (ret = __memp_set_cachesize(dbenv, 0, dbp->pgsize * DB_MINPAGECACHE, 0)) != 0)

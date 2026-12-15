@@ -35,11 +35,7 @@
  * signature. For compatible environment, we only check the structures in
  * shared memory.
  */
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-#define __STRUCTURE_COUNT 42
-#else
 #define __STRUCTURE_COUNT (42 + 104)
-#endif
 
 /*
  *	Compute signature of structures.
@@ -95,7 +91,6 @@ uint32_t __env_struct_sig(void)
     __ADD(__db_txn_stat_int);
     __ADD(__db_txnregion);
 
-#ifndef HAVE_MIXED_SIZE_ADDRESSING
     __ADD(__db_dbt);
     __ADD(__db_lockreq);
     __ADD(__db_log_cursor);
@@ -200,7 +195,6 @@ uint32_t __env_struct_sig(void)
     __ADD(__db_txnmgr);
     __ADD(__db_commit_info);
     __ADD(__txn_logrec);
-#endif
 
     return (__ham_func5(NULL, t, i * sizeof(t[0])));
 }

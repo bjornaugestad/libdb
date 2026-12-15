@@ -180,11 +180,7 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
  * fixed size and filed offset on both 32bit and 64bit platforms when
  * HAVE_MIXED_SIZE_ADDRESSING is defined.
  */
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-#define DB_ALIGN8 @DB_STRUCT_ALIGN8@
-#else
 #define DB_ALIGN8
-#endif
 
 /*
  * Berkeley DB uses the va_copy macro from C99, not all compilers include

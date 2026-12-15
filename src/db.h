@@ -81,17 +81,9 @@ extern "C" {
  */
 
 
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-typedef uint32_t db_size_t;
-#else
 typedef size_t db_size_t;
-#endif
 
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-typedef int32_t db_ssize_t;
-#else
 typedef ssize_t db_ssize_t;
-#endif
 
 
 /*
@@ -225,11 +217,7 @@ struct __db_dbt {
  * When mixed size addressing is supported mutexes need to be the same size
  * independent of the process address size is.
  */
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-typedef db_size_t	db_mutex_t;
-#else
 typedef uintptr_t	db_mutex_t;
-#endif
 
 struct __db_mutex_stat { /* SHARED */
     /* The following fields are maintained in the region's copy. */

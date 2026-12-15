@@ -134,11 +134,7 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
  * fixed size and filed offset on both 32bit and 64bit platforms when
  * HAVE_MIXED_SIZE_ADDRESSING is defined.
  */
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-#define DB_ALIGN8 __attribute__ ((aligned (8)))
-#else
 #define DB_ALIGN8
-#endif
 
 /*
  * Print an address as a u_long (a u_long is the largest type we can print

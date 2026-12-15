@@ -848,13 +848,6 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
 
     if (count * sizeof(db_pgno_t) > mfp->free_size) {
         size = (size_t)DB_ALIGN(count * sizeof(db_pgno_t), 512);
-#ifdef HAVE_MIXED_SIZE_ADDRESSING
-        if (size >= 0xFFFFFFFF) {
-            __db_errx(env, DB_STR("3006", "Can't get the required free size while"
-                                          "operating in mixed-size-addressing mode"));
-            return EINVAL;
-        }
-#endif
         *listp = R_ADDR(dbmp->reginfo, mfp->free_list);
         if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, size, &mfp->free_list, &retp)) != 0)
             return ret;
