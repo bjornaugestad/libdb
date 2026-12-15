@@ -797,7 +797,7 @@ The areas of the library which can issue messages are:
 | 2015 | Unable to acquire/release a mutex; check configuration |
 | 2016 | Unable to acquire/release a shared latch; check configuration |
 | 2017 | Freeing mutex for process: %s |
-| 2018 | DB_ENV-\>mutex_set_align: alignment value must be a non-zero power-of-two |
+| 2018 | DB_ENV-\>mutex_set_align: alignment must be a power of two and satisfy DB_MUTEX alignment |
 | 2019 | fcntl lock failed |
 | 2020 | fcntl unlock failed: lock already unlocked |
 | 2021 | unable to initialize mutex |

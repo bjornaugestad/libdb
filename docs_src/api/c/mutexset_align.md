@@ -28,7 +28,7 @@ The `DB_ENV->mutex_set_align()` method returns a non-zero error value on failure
 
 #### align
 
-The **align** parameter is the mutex alignment, in bytes. The mutex alignment must be a power-of-two.
+The **align** parameter is the mutex alignment, in bytes. The mutex alignment must be a power of two and at least the natural alignment of the internal mutex structure.
 
 ### Errors
 

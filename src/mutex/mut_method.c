@@ -145,11 +145,11 @@ int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_align");
 
-    if (align == 0 || !POWER_OF_TWO(align)) {
+    if (align < _Alignof(DB_MUTEX) || !POWER_OF_TWO(align)) {
         __db_errx(
             env,
             DB_STR("2018",
-                   "DB_ENV->mutex_set_align: alignment value must be a non-zero power-of-two"));
+                   "DB_ENV->mutex_set_align: alignment must be a power of two and satisfy DB_MUTEX alignment"));
         return EINVAL;
     }
 

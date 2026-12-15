@@ -184,20 +184,6 @@ typedef volatile unsigned char tsl_t;
 /* End of operating system & hardware architecture-specific definitions */
 
 /*
- * Mutex alignment defaults to sizeof(unsigned int).
- *
- * !!!
- * Various systems require different alignments for mutexes (the worst we've
- * seen so far is 16-bytes on some HP architectures).  Malloc(3) is assumed
- * to return reasonable alignment, all other mutex users must ensure proper
- * alignment locally.
- */
-
-/*
- * Mutex destruction defaults to a no-op.
- */
-
-/*
  * Mutex pause defaults to a no-op.
  */
 #ifndef MUTEX_PAUSE

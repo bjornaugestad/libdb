@@ -91,6 +91,7 @@ int __mutex_open(ENV *env, int create_ok)
     /* Set the local addresses. */
     mtxregion = mtxmgr->reginfo.primary = R_ADDR(&mtxmgr->reginfo, mtxmgr->reginfo.rp->primary);
     mtxmgr->mutex_array = R_ADDR(&mtxmgr->reginfo, mtxregion->mutex_off);
+    dbenv->mutex_align = mtxregion->stat.st_mutex_align;
 
     env->mutex_handle = mtxmgr;
 
