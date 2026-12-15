@@ -94,7 +94,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
         atomic_store_explicit(&mutexp->sharecount, 0, memory_order_relaxed);
     else
 #endif
-        MUTEX_UNSET(&mutexp->tas);
+        atomic_store_explicit(&mutexp->tas, 0, memory_order_release);
 #ifdef HAVE_MUTEX_HYBRID
     if ((ret = __db_pthread_mutex_init(env, mutex, flags | DB_MUTEX_SELF_BLOCK)) != 0)
         return ret;
@@ -168,11 +168,6 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
 
 loop: /* Attempt to acquire the resource for N spins. */
     for (nspins = mtxregion->stat.st_mutex_tas_spins; nspins > 0; --nspins) {
-#ifdef HAVE_MUTEX_S390_CC_ASSEMBLY
-        tsl_t zero;
-
-        zero = 0;
-#endif
 
         /*
          * Avoid interlocked instructions until they're likely to
@@ -512,7 +507,6 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 #ifdef HAVE_SHARED_LATCHES
     if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
         sharecount = atomic_read(&mutexp->sharecount);
-        /*MUTEX_MEMBAR(mutexp->sharecount);*/ /* XXX why? */
         if (sharecount == MUTEX_SHARE_ISEXCLUSIVE) {
             F_CLR(mutexp, DB_MUTEX_LOCKED);
             /* Flush flag update before zeroing count */
@@ -528,7 +522,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 #endif
     {
         F_CLR(mutexp, DB_MUTEX_LOCKED);
-        MUTEX_UNSET(&mutexp->tas);
+        atomic_store_explicit(&mutexp->tas, 0, memory_order_release);
     }
 
 #ifdef HAVE_MUTEX_HYBRID
@@ -537,8 +531,8 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
         __os_yield(env, 0, 0);
 #endif
 
-    /* Prevent the load of wait from being hoisted before MUTEX_UNSET */
-    MUTEX_MEMBAR(mutexp->flags);
+    /* Prevent the load of wait from being hoisted before releasing the lock */
+    atomic_thread_fence(memory_order_seq_cst);
     if (mutexp->wait && (ret = __db_pthread_mutex_unlock(env, mutex)) != 0)
         return ret;
 

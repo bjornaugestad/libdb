@@ -456,7 +456,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
      * before checking the wait counter.
      */
     mutexp->wait++;
-    MUTEX_MEMBAR(mutexp->wait);
+    atomic_thread_fence(memory_order_seq_cst);
     while (exclusive ? MUTEXP_IS_BUSY(mutexp)
                      : atomic_read(&mutexp->sharecount) == MUTEX_SHARE_ISEXCLUSIVE) {
         t_ret = __db_pthread_mutex_condwait(env, mutex, mutexp, timespec);
@@ -466,7 +466,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
             ret = t_ret;
             goto err;
         }
-        MUTEX_MEMBAR(mutexp->flags);
+        atomic_thread_fence(memory_order_seq_cst);
     }
 
     mutexp->wait--;

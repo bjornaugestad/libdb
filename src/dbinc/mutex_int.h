@@ -58,127 +58,26 @@ extern "C" {
 
 
 
-/*********************************************************************
- * ARM64/AArch64 gcc/clang.
- *********************************************************************/
-#ifdef HAVE_MUTEX_ARM64_GCC_ASSEMBLY
-typedef volatile unsigned char tsl_t;
-
 /*
- * 0 is clear, 1 is set.
- *
- * The primitives are the compiler's __atomic builtins rather than hand-written
- * asm, because the right instruction depends on the target and only the
- * compiler knows the target:
- *
- *   -march=armv8.1-a or later (Graviton2+, Neoverse, Apple M*):
- *	MUTEX_SET is one LSE `swpab' (swap byte, acquire).
- *   -march=armv8-a with outline atomics (the clang and gcc >= 10 default):
- *	a call to __aarch64_swp1_acq, which tests for LSE ONCE at load time
- *	and uses `swpab' or an `ldaxrb'/`stxrb' retry loop.
- *   -mno-outline-atomics on armv8.0:
- *	an inline `ldaxrb'/`stxrb' loop.
- * Inline `swpab' asm would SIGILL on armv8.0 cores (Cortex-A53/A72,
- * Graviton1), which still run Linux and FreeBSD.
- *
- * MEMORY ORDERING.  AArch64 is weakly ordered; the x86 TSO argument ("a plain
- * store is a release, a locked instruction is a full fence") does NOT carry
- * over.  On AArch64 plain stores to different addresses can become visible
- * out of program order, and a plain load can be satisfied before an earlier
- * plain store is visible.  So each edge is made explicit:
- *
- * 1. Acquire: MUTEX_SET is an exchange with ACQUIRE semantics.  No load or
- *    store in the critical section can be performed before the swap reads
- *    0. Shared latch acquisition uses a sequentially consistent CAS.
- *
- * 2. Release: MUTEX_UNSET is a store-release (`stlrb').  Every store of the
- *    critical section, INCLUDING the F_CLR(DB_MUTEX_LOCKED) that
- *    __db_tas_mutex_unlock does immediately before it, is visible before
- *    the lock byte reads 0.  A plain `*tsl = 0' -- correct on x86 -- would
- *    let the next owner see the byte clear and then read stale data.
- *
- * 3. Shared latch release uses a release store for exclusive holders
- *    and an acquire-release decrement for shared holders.
- *
- * 4. The hybrid sleep/wake handshake is Dekker-shaped.  The unlocker STORES
- *    the lock free and then LOADS mutexp->wait; a sleeper
- *    (__db_hybrid_mutex_suspend) STORES wait++ and then LOADS the lock
- *    state.  If either side's load may pass its own earlier store, both can
- *    read the old value: the unlocker sees wait == 0 and signals nobody, and
- *    the sleeper sees the lock held and sleeps forever -- a lost wakeup.
- *    Acquire/release orderings do NOT forbid that outcome (it is the
- *    store-buffering litmus test); only a store->load fence does.  So
- *    MUTEX_MEMBAR is a full SEQ_CST fence (`dmb ish'), placed between the
- *    store and the load on both sides (mut_tas.c, mut_pthread.c).
+ * The TAS lock byte is 0 when free and 1 when held.
+ * Acquisition uses an acquire exchange; release uses a release store.
+ * Shared latches use the atomic sharecount instead.
+ * The hybrid sleep/wake handshake requires sequentially consistent
+ * fences between publishing state and observing the other party.
  */
-#define MUTEX_SET(tsl) (__atomic_exchange_n((tsl), 1, __ATOMIC_ACQUIRE) == 0)
-#define MUTEX_UNSET(tsl) __atomic_store_n((tsl), 0, __ATOMIC_RELEASE)
-#define MUTEX_MEMBAR(addr)                                                                         \
-    ({                                                                                             \
-        __atomic_thread_fence(__ATOMIC_SEQ_CST);                                                   \
-        1;                                                                                         \
-    })
+_Static_assert(ATOMIC_CHAR_LOCK_FREE == 2,
+    "Lock-free char atomics required");
+_Static_assert(sizeof(_Atomic unsigned char) == sizeof(unsigned char),
+    "Atomic char size mismatch");
+_Static_assert(_Alignof(_Atomic unsigned char) == _Alignof(unsigned char),
+    "Atomic char alignment mismatch");
 
-/*
- * The spin-wait hint is `isb', not `yield'.  Measured on Neoverse-V1
- * (Graviton3, test/bench/spin_hint_cost.c): `yield' costs 0.39 ns, exactly a
- * `nop' -- it is an SMT hint and these cores have no SMT -- so a `yield'
- * spin loop issues loads at full speed on the line the holder must write.
- * `isb' costs 12.7 ns, close to x86 `pause' on Ice Lake (11.9 ns, same
- * program), so the spin count means about the same wall time on both.
- */
+#if defined(HAVE_MUTEX_ARM64_GCC_ASSEMBLY)
 #define MUTEX_PAUSE __asm__ volatile("isb" : : : "memory");
-#endif
-
-/*********************************************************************
- * x86/gcc (32- and 64-bit) assembly.
- *********************************************************************/
-#ifdef HAVE_MUTEX_X86_64_GCC_ASSEMBLY
-typedef volatile unsigned char tsl_t;
-
-/* gcc/x86: 0 is clear, 1 is set. */
-#define MUTEX_SET(tsl)                                                                             \
-    ({                                                                                             \
-        tsl_t __r;                                                                                 \
-        __asm__ volatile("movb $1, %b0\n\t"                                                        \
-                         "xchgb %b0,%1"                                                            \
-                         : "=&q"(__r)                                                              \
-                         : "m"(*(tsl_t *)(tsl))                                                    \
-                         : "memory", "cc");                                                        \
-        !__r; /* return 1 on success, 0 on failure */                                              \
-    })
-
-#define MUTEX_UNSET(tsl) (*(tsl_t *)(tsl) = 0)
-/*
- * We need to pass a valid address to generate the memory barrier
- * otherwise PURIFY will complain.  Use something referenced recently
- * and initialized.
- */
-#define MUTEX_MEMBAR(addr)                                                                         \
-    ({                                                                                             \
-        __asm__ volatile("mfence" ::: "memory");                                                   \
-        1;                                                                                         \
-    })
-
-/*
- * From Intel's performance tuning documentation (and see SR #6975):
- * ftp://download.intel.com/design/perftool/cbts/appnotes/sse2/w_spinlock.pdf
- *
- * "For this reason, it is highly recommended that you insert the PAUSE
- * instruction into all spin-wait code immediately. Using the PAUSE
- * instruction does not affect the correctness of programs on existing
- * platforms, and it improves performance on Pentium 4 processor platforms."
- */
-#define MUTEX_PAUSE __asm__ volatile("rep; nop" : :);
-#endif
-
-/* End of operating system & hardware architecture-specific definitions */
-
-/*
- * Mutex pause defaults to a no-op.
- */
-#ifndef MUTEX_PAUSE
-#define MUTEX_PAUSE
+#elif defined(HAVE_MUTEX_X86_64_GCC_ASSEMBLY)
+#define MUTEX_PAUSE __asm__ volatile("pause" : :);
+#else
+#define MUTEX_PAUSE (void)0;
 #endif
 
 
@@ -236,7 +135,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
      * > 0 is the number of shared readers.
      * Pthreads shared latches use pthread_rwlock instead.
      */
-        tsl_t tas;
+        _Atomic unsigned char tas;
     _Atomic int sharecount;
 #endif
 #ifdef HAVE_MUTEX_HYBRID
@@ -320,12 +219,12 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 
 /*
  * Get an exclusive lock on a possibly sharable latch. We use the native
- * MUTEX_SET() operation for non-sharable latches; it usually is faster.
+ * atomic exchange operation for non-sharable latches; it usually is faster.
  */
 #define MUTEXP_ACQUIRE(mutexp)                                                                     \
     (F_ISSET(mutexp, DB_MUTEX_SHARED)                                                              \
          ? atomic_compare_exchange(&(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
-         : MUTEX_SET(&(mutexp)->tas))
+         : atomic_exchange_explicit(&(mutexp)->tas, 1, memory_order_acquire) == 0)
 
 
 
