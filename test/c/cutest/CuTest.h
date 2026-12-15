@@ -154,7 +154,7 @@ void CuSuiteSummary(CuSuite *testSuite, CuString *summary);
 void CuSuiteDetails(CuSuite *testSuite, CuString *details);
 
 /* Berkeley DB extensions. */
-int RunAllSuites();
+int RunAllSuites(void);
 int RunSuite(const char *suite);
 int RunTest(const char *suite, const char *test);
 

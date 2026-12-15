@@ -16,7 +16,7 @@
  *
  * PUBLIC: int __os_isroot (void);
  */
-int __os_isroot()
+int __os_isroot(void)
 {
     return (getuid() == 0);
 }

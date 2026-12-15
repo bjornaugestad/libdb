@@ -31,7 +31,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *, DB_LOCKREGION *, DB_LOCKER *, int
  *	inherit: two processes disagreeing about it simply allocate mutexes at
  *	different rates.
  */
-static int __lock_locker_mutex_reuse()
+static int __lock_locker_mutex_reuse(void)
 {
     static int cached = -1;
 

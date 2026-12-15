@@ -35,7 +35,7 @@ static uint32_t __db_tas_backoff_max(void);
  * (nothing is stored in the region), so processes sharing an environment
  * may differ.
  */
-static uint32_t __db_tas_backoff_max()
+static uint32_t __db_tas_backoff_max(void)
 {
     static uint32_t cached = 0;
     const char *p;

@@ -33,7 +33,7 @@
  *	process-local static: it is a pure performance choice with no
  *	region-visible consequence, so attachers need not agree.
  */
-static int __memp_put_counter_eager()
+static int __memp_put_counter_eager(void)
 {
     static int cached = -1;
 

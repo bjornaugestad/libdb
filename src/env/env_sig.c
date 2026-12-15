@@ -47,7 +47,7 @@
  *
  * PUBLIC: uint32_t __env_struct_sig (void);
  */
-uint32_t __env_struct_sig()
+uint32_t __env_struct_sig(void)
 {
     u_short t[__STRUCTURE_COUNT + 5];
     u_int i;

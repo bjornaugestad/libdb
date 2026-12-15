@@ -53,7 +53,7 @@ static const char __db_locker_invalid[] = "Locker is not valid";
  *	re-arm their own lockers' mutexes by different means, and both means
  *	leave the same postcondition.
  */
-static int __lock_refresh_lock_mutex()
+static int __lock_refresh_lock_mutex(void)
 {
     static int cached = -1;
 

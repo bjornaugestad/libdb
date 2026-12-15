@@ -16,7 +16,7 @@
  *
  * PUBLIC: int __os_get_errno_ret_zero (void);
  */
-int __os_get_errno_ret_zero()
+int __os_get_errno_ret_zero(void)
 {
     /* This routine must be able to return the same value repeatedly. */
     return errno;
@@ -35,7 +35,7 @@ int __os_get_errno_ret_zero()
  *
  * PUBLIC: int __os_get_errno (void);
  */
-int __os_get_errno()
+int __os_get_errno(void)
 {
     /* This routine must be able to return the same value repeatedly. */
     return (__os_get_syserr());
@@ -63,7 +63,7 @@ __os_get_neterr()
  *
  * PUBLIC: int __os_get_syserr (void);
  */
-int __os_get_syserr()
+int __os_get_syserr(void)
 {
     /* This routine must be able to return the same value repeatedly. */
     if (errno == 0)

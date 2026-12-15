@@ -19,7 +19,7 @@
  *
  * PUBLIC: int __db_isbigendian (void);
  */
-int __db_isbigendian()
+int __db_isbigendian(void)
 {
     union { /* From Harbison & Steele.  */
         long l;

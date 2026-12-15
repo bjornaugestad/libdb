@@ -447,7 +447,7 @@ int __txn_recycle_id(ENV *env, int locked)
  *	pure performance choice, so attachers need not agree -- the cache is in
  *	the shared region and any attacher may pop from or push to it.
  */
-static int __txn_mvcc_mtx_reuse()
+static int __txn_mvcc_mtx_reuse(void)
 {
     static int cached = -1;
 

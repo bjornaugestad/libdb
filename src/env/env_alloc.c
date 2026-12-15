@@ -163,7 +163,7 @@ void __env_alloc_init(REGINFO *infop, size_t size)
  *
  * PUBLIC: size_t __env_alloc_overhead (void);
  */
-size_t __env_alloc_overhead()
+size_t __env_alloc_overhead(void)
 {
     return (sizeof(ALLOC_ELEMENT));
 }

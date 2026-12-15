@@ -54,7 +54,7 @@ static void set_signal(int s, int is_dflt)
  *
  * PUBLIC: void __db_util_siginit (void);
  */
-void __db_util_siginit()
+void __db_util_siginit(void)
 {
     /*
      * Initialize the set of signals for which we want to clean up.
@@ -81,7 +81,7 @@ void __db_util_siginit()
  *
  * PUBLIC: int __db_util_interrupted (void);
  */
-int __db_util_interrupted()
+int __db_util_interrupted(void)
 {
     return interrupt != 0;
 }
@@ -91,7 +91,7 @@ int __db_util_interrupted()
  *
  * PUBLIC: void __db_util_sigresend (void);
  */
-void __db_util_sigresend()
+void __db_util_sigresend(void)
 {
     /* Resend any caught signal. */
     if (interrupt != 0) {

@@ -79,7 +79,7 @@ static size_t tq_pool_used;
  * Drop everything handed out so far.  Called when a test case builds its
  * list, by which point the previous case has been discarded.
  */
-static void tq_pool_reset()
+static void tq_pool_reset(void)
 {
     tq_pool_used = 0;
 }

@@ -20,7 +20,7 @@
 
 
 int append_case(char **cases, int *num_cases, const char *this_case);
-int usage();
+int usage(void);
 void CuTestAssertForDb(const char *msg, const char *file, int line);
 
 const char *progname;
@@ -114,7 +114,7 @@ void CuTestAssertForDb(const char *msg, const char *file, int line)
     CuFail_Line(NULL, file, line, NULL, msg);
 }
 
-int usage()
+int usage(void)
 {
     (void)fprintf(stderr, "usage: %s %s\n", progname,
                   "[-s suite] [-t test] -v. Multiple test and suite args allowed.");

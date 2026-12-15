@@ -36,7 +36,7 @@ static int __db_prtree __P((DB *, DB_TXN *, uint32_t, db_pgno_t, db_pgno_t));
  *
  * PUBLIC: void __db_loadme (void);
  */
-void __db_loadme()
+void __db_loadme(void)
 {
     pid_t pid;
 
@@ -134,7 +134,7 @@ static const FN __db_flags_fn[] = {{DB_AM_CHKSUM, "checksumming"},
  *
  * PUBLIC: const FN * __db_get_flags_fn (void);
  */
-const FN *__db_get_flags_fn()
+const FN *__db_get_flags_fn(void)
 {
     return __db_flags_fn;
 }

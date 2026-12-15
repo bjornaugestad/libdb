@@ -159,7 +159,7 @@ static const FN __db_seq_flags_fn[] = {{DB_SEQ_DEC, "decrement"},
  *
  * PUBLIC: const FN * __db_get_seq_flags_fn (void);
  */
-const FN *__db_get_seq_flags_fn()
+const FN *__db_get_seq_flags_fn(void)
 {
     return __db_seq_flags_fn;
 }

@@ -142,7 +142,7 @@ int __heap_set_heap_regionsize(DB *dbp, uint32_t npages)
  *
  * PUBLIC: int __heap_exist (void);
  */
-int __heap_exist()
+int __heap_exist(void)
 {
     return 1;
 }

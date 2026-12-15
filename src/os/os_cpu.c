@@ -22,7 +22,7 @@
  *
  * PUBLIC: uint32_t __os_cpu_count (void);
  */
-uint32_t __os_cpu_count()
+uint32_t __os_cpu_count(void)
 {
 #if defined(HAVE_PSTAT_GETDYNAMIC)
     /*

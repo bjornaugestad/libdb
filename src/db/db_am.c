@@ -40,7 +40,7 @@ static int __dbc_get_priority(DBC *, DB_CACHE_PRIORITY *);
  *	a process-local static: a pure performance choice with no
  *	region-visible consequence.
  */
-static int __db_fname_cache()
+static int __db_fname_cache(void)
 {
     static int cached = -1;
 

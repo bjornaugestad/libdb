@@ -1162,7 +1162,7 @@ static int open_db(DB **dbpp, DB_ENV *dbenv, char *dbname, char *subdb)
 }
 
 /* Usage flag information to indicate what can user query for given database.*/
-static int usage()
+static int usage(void)
 {
     fprintf(stderr, "usage: %s %s\n", progname,
             "[-c cachesize] -d file [-h home] [-s database] [-v verbose]");
@@ -1170,7 +1170,7 @@ static int usage()
 }
 
 /*Check the verion of Berkeley DB libaray, make sure it is the right version.*/
-static int version_check()
+static int version_check(void)
 {
     int v_major, v_minor, v_patch;
 

@@ -96,7 +96,7 @@ static int __bam_opt_descend (DBC *, const DBT *, db_pgno_t, BH_SAMPLE *, db_pgn
  *	way to A/B this (see the DB_PRIVATE layout warning atop
  *	test/bench/run_bench.sh).  Read once, cached.
  */
-static int __bam_opt_enabled()
+static int __bam_opt_enabled(void)
 {
     static int cached = -1;
 
@@ -366,7 +366,7 @@ bail:
  *	DB_NO_RSNAP in the environment disables it (A/B benchmarking and
  *	bisecting a suspected fast-path bug).  Read once, cached process-wide.
  */
-static int __bam_rsnap_enabled()
+static int __bam_rsnap_enabled(void)
 {
     static int cached = -1;
 

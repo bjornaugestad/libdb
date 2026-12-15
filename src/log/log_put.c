@@ -906,7 +906,7 @@ int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
  *	unchanged.  Same reasoning and same shape as DB_NO_RSNAP in
  *	src/btree/bt_search.c.
  */
-static int __log_group_commit_enabled()
+static int __log_group_commit_enabled(void)
 {
     static int cached = -1;
 

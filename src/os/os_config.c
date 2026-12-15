@@ -16,7 +16,7 @@
  *
  * PUBLIC: int __os_fs_notzero (void);
  */
-int __os_fs_notzero()
+int __os_fs_notzero(void)
 {
     /* Most filesystems zero out implicitly created pages. */
     return 0;
@@ -28,7 +28,7 @@ int __os_fs_notzero()
  *
  * PUBLIC: int __os_support_direct_io (void);
  */
-int __os_support_direct_io()
+int __os_support_direct_io(void)
 {
     int ret;
 
@@ -49,7 +49,7 @@ int __os_support_direct_io()
  *
  * PUBLIC: int __os_support_db_register (void);
  */
-int __os_support_db_register()
+int __os_support_db_register(void)
 {
     return 1;
 }
@@ -60,7 +60,7 @@ int __os_support_db_register()
  *
  * PUBLIC: int __os_support_replication (void);
  */
-int __os_support_replication()
+int __os_support_replication(void)
 {
     return 1;
 }
