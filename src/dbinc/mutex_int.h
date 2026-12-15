@@ -246,7 +246,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
      * Pthreads shared latches use pthread_rwlock instead.
      */
         tsl_t tas;
-    db_atomic_t sharecount;
+    _Atomic int sharecount;
 #endif
 #ifdef HAVE_MUTEX_HYBRID
     volatile uint32_t wait; /* Count of waiters. */

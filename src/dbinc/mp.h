@@ -244,7 +244,7 @@ struct __mpool { /* SHARED */
      * starve the cache; over the cap, wiring is simply skipped (the descent
      * falls back to a normal pin).
      */
-    db_atomic_t wired_pages;
+    _Atomic int wired_pages;
 
     /*
      * The stat fields are not thread protected, and cannot be trusted.
@@ -382,7 +382,7 @@ struct __db_mpool_hash {
 
     DB_HASHTAB hash_bucket; /* Head of bucket. */
 
-    db_atomic_t hash_page_dirty; /* Count of dirty pages. */
+    _Atomic int hash_page_dirty; /* Count of dirty pages. */
 
 #ifndef __TEST_DB_NO_STATISTICS
     uint32_t hash_io_wait;      /* Count of I/O waits. */
@@ -486,7 +486,7 @@ struct __mpoolfile {  /* SHARED */
     uint32_t backup_in_progress;   /* Backup running. */
     pid_t pid;                     /* Process doing backup. */
     db_threadid_t tid;             /* Thread doing backup. */
-    db_atomic_t writers;           /* Number of current writers. */
+    _Atomic int writers;           /* Number of current writers. */
     db_mutex_t mtx_write;          /* block writers while updating.*/
     db_pgno_t low_pgno, high_pgno; /* Low and high backup range.*/
 #endif
@@ -568,7 +568,7 @@ struct __mpoolfile {  /* SHARED */
     int32_t file_written;     /* File was written. */
     int32_t no_backing_file;  /* Never open a backing file. */
     int32_t unlink_on_close;  /* Unlink file on last close. */
-    db_atomic_t multiversion; /* Number of DB_MULTIVERSION handles. */
+    _Atomic int multiversion; /* Number of DB_MULTIVERSION handles. */
 
     /*
      * We do not protect the statistics in "stat" because of the cost of
@@ -624,7 +624,7 @@ struct __mpoolfile {  /* SHARED */
  */
 struct __bh {           /* SHARED */
     db_mutex_t mtx_buf; /* Shared/Exclusive mutex */
-    db_atomic_t ref;    /* Reference count. */
+    _Atomic int ref;    /* Reference count. */
 #define BH_REFCOUNT(bhp) atomic_read(&(bhp)->ref)
 
 #define BH_CALLPGIN 0x001     /* Convert the page before use. */

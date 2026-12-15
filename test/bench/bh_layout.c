@@ -30,7 +30,7 @@ int main()
     printf("sizeof(BH)            = %zu\n", sizeof(BH));
     printf("sizeof(db_mutex_t)    = %zu\n", sizeof(db_mutex_t));
     printf("sizeof(roff_t)        = %zu\n", sizeof(roff_t));
-    printf("sizeof(db_atomic_t)   = %zu\n", sizeof(db_atomic_t));
+    printf("sizeof(_Atomic int)   = %zu\n", sizeof(_Atomic int));
     printf("sizeof(SH_TAILQ_ENTRY)= %zu\n", sizeof(SH_TAILQ_ENTRY));
     printf("sizeof(SH_CHAIN_ENTRY)= %zu\n", sizeof(SH_CHAIN_ENTRY));
     printf("members:\n");

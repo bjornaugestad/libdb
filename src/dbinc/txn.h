@@ -95,7 +95,7 @@ typedef struct __txn_detail {
     db_mutex_t mvcc_mtx; /* Version mutex. */
     uint32_t mvcc_ref;   /* Number of buffers created by this
                        transaction still in cache.  */
-    db_atomic_t si_ref;  /* SSI: outstanding SIREAD markers that
+    _Atomic int si_ref;  /* SSI: outstanding SIREAD markers that
                        reference this detail (keeps it alive
                        past commit, parallels mvcc_ref).
                        Atomic: inc/dec occur under different

@@ -10,82 +10,38 @@
 #include "db_int.h"
 #include "dbinc/atomic.h"
 
-/*
- *	Initialize an atomic variable.  Not itself atomic; the caller
- *	must guarantee single-threaded access during initialization.
- */
-void __os_atomic_init(db_atomic_t *p, atomic_value_t val)
+#include <limits.h>
+
+int __os_atomic_read(const _Atomic int *p)
 {
-    __atomic_store_n(&p->value, val, __ATOMIC_RELAXED);
+    return atomic_load_explicit(p, memory_order_acquire);
 }
 
-/*
- *	Atomically load and return the current value.
- *
- */
-atomic_value_t __os_atomic_read(const db_atomic_t *p)
+int __os_atomic_read_relaxed(const _Atomic int *p)
 {
-    /*
-     * ACQUIRE, not SEQ_CST: a reader only needs to observe a fully
-     * published value (and any writes the publisher released before it).
-     * SEQ_CST here forced a full barrier on every read -- the hottest
-     * atomic op in the engine (~113 call sites) -- which is a real penalty
-     * on ARM/POWER and unnecessary; no BDB caller relies on a single total
-     * order across independent atomics.  Stats-only readers that do not even
-     * need ACQUIRE use __os_atomic_read_relaxed().
-     */
-    return (__atomic_load_n((volatile atomic_value_t *)&p->value, __ATOMIC_ACQUIRE));
+    return atomic_load_explicit(p, memory_order_relaxed);
 }
 
-/*
- *	Atomically load with RELAXED ordering: no synchronization, just a
- *	torn-read-free load.  For pure statistics counters (hash_page_dirty,
- *	nsireaders, ...) where an exact/ordered value is not required and the
- *	ACQUIRE fence of __os_atomic_read would be wasted.
- *
- */
-atomic_value_t __os_atomic_read_relaxed(const db_atomic_t *p)
+int __os_atomic_inc(_Atomic int *p)
 {
-    return (__atomic_load_n((volatile atomic_value_t *)&p->value, __ATOMIC_RELAXED));
+    int old = atomic_fetch_add_explicit(p, 1, memory_order_acq_rel);
+    return old == INT_MAX ? INT_MIN : old + 1;
 }
 
-/*
- *	Atomically increment by 1, return the new value.
- */
-atomic_value_t __os_atomic_inc(db_atomic_t *p)
+int __os_atomic_dec(_Atomic int *p)
 {
-    return (__atomic_add_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
+    int old = atomic_fetch_sub_explicit(p, 1, memory_order_acq_rel);
+    return old == INT_MIN ? INT_MAX : old - 1;
 }
 
-/*
- * __os_atomic_dec --
- *	Atomically decrement by 1, return the new value.
- *
- */
-atomic_value_t __os_atomic_dec(db_atomic_t *p)
+int __os_atomic_cas(_Atomic int *p, int oldval, int newval)
 {
-    return (__atomic_sub_fetch(&p->value, 1, __ATOMIC_ACQ_REL));
+    return atomic_compare_exchange_strong_explicit(
+        p, &oldval, newval,
+        memory_order_seq_cst, memory_order_seq_cst);
 }
 
-/*
- *	Atomic compare-and-swap.  If *p equals oldval, set to newval.
- *	Returns 1 on success (swap performed), 0 on failure.
- */
-int __os_atomic_cas(db_atomic_t *p, atomic_value_t oldval, atomic_value_t newval)
-{
-    atomic_value_t expected;
-
-    expected = oldval;
-    return (__atomic_compare_exchange_n(&p->value, &expected, newval, 0, __ATOMIC_SEQ_CST,
-                                        __ATOMIC_SEQ_CST));
-}
-
-
-/*
- *	Full memory barrier (sequentially consistent fence).
- */
 void __os_atomic_thread_fence(void)
 {
-    __atomic_thread_fence(__ATOMIC_SEQ_CST);
+    atomic_thread_fence(memory_order_seq_cst);
 }
-

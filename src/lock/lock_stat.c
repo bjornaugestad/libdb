@@ -380,7 +380,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
      * indicator for #137.  Read straight from the region rather than from a
      * new DB_LOCK_STAT field, because growing that struct would change
      * __env_struct_sig() and stop existing deployments attaching to their
-     * own regions.  region->nsireaders is a db_atomic_t read exactly as the
+     * own regions.  region->nsireaders is a _Atomic int read exactly as the
      * lock-get hot path reads it (relaxed, no region lock), and it is a
      * deliberately approximate GC hint -- treat it as a trend, not an exact
      * population.  Its bound is not a configured maximum but the sweep

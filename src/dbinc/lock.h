@@ -250,7 +250,7 @@ typedef struct __db_lockregion { /* SHARED */
      *    the same binary over the same region layout.
      */
     uint32_t locker_shard;
-    db_atomic_t nsireaders; /* SSI: approximate count of live SIREAD
+    _Atomic int nsireaders; /* SSI: approximate count of live SIREAD
                        markers held by committed readers,
                        used only to trigger best-effort GC
                        (__lock_sicleanup) before the count
