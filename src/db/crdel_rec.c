@@ -15,6 +15,16 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
+static inline int rec_read_crdel_metasub(ENV *env, struct rec_state *s,
+    void *td, void *data, __crdel_metasub_args **args)
+{
+    int ret = rec_read(env, s, td, data,
+        __crdel_metasub_desc, sizeof(**args));
+    *args = s->args;
+    return ret;
+}
+
+
 /*
  *	Recovery function for metasub.
  */
@@ -24,15 +34,23 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
     __crdel_metasub_args *argp;
     DB_THREAD_INFO *ip;
     DB *file_dbp;
-    DBC *dbc;
-    DB_MPOOLFILE *mpf;
+    struct rec_state rec;
     PAGE *pagep;
     int cmp_p, ret, t_ret;
 
     ip = ((DB_TXNHEAD *)info)->thread_info;
     pagep = NULL;
     REC_PRINT(__crdel_metasub_print);
-    REC_INTRO(__crdel_metasub_read, ip, 0);
+    ret = rec_read_crdel_metasub(env, &rec,
+        info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
+        dbtp->data, &argp);
+    file_dbp = rec.dbp;
+    if (ret == DB_DELETED) {
+        ret = 0;
+        goto done;
+    }
+    if (ret != 0)
+        goto out;
 
     /*
      * If we are undoing this operation, but the DB that we got back
@@ -43,13 +61,13 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if (DB_UNDO(op) && !F_ISSET(file_dbp, DB_AM_OPEN_CALLED))
         goto done;
 
-    if ((ret = __memp_fget(mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
+    if ((ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
         /*
          * If this is an in-memory file, this might be OK. Also, heap
          * can get there through a truncate and we have to redo page 1
          */
         if ((file_dbp->type == DB_HEAP || F_ISSET(file_dbp, DB_AM_INMEM)) &&
-            (ret = __memp_fget(mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE | DB_MPOOL_DIRTY,
+            (ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE | DB_MPOOL_DIRTY,
                                &pagep)) == 0) {
             if (F_ISSET(file_dbp, DB_AM_INMEM))
                 LSN_NOT_LOGGED(LSN(pagep));
@@ -64,7 +82,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
     CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
-        REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
+        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         memcpy(pagep, argp->page.data, argp->page.size);
         LSN(pagep) = *lsnp;
 
@@ -90,7 +108,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
          * freed.  Opening the subdb will have reinitialized the
          * page, but not the lsn.
          */
-        REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
+        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         LSN(pagep) = argp->lsn;
     }
 
@@ -99,10 +117,10 @@ done:
     ret = 0;
 
 out:
-    if (pagep != NULL && (t_ret = __memp_fput(mpf, ip, pagep, file_dbp->priority)) != 0 && ret == 0)
+    if (pagep != NULL && (t_ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0 && ret == 0)
         ret = t_ret;
 
-    return rec_close(env, argp, dbc, ret);
+    return rec_close(env, rec.args, rec.dbc, ret);
 }
 
 /*
