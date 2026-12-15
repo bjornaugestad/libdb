@@ -33,7 +33,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
      * our absolute offsets are known to fit into a uint32_t, while
      * our database pages might be at offsets larger than a uint32_t.
      */
-    DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, f_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
     DB_ASSERT(env, (pgno == 0 && pgsize == 0) || relative == 0);
 
     dbenv = env == NULL ? NULL : env->dbenv;
@@ -159,7 +159,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
     dbenv = env == NULL ? NULL : env->dbenv;
     ret = 0;
 
-    DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, f_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
 
 #if defined(HAVE_STATISTICS)
     ++fhp->read_count;
@@ -200,7 +200,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
  */
 int __os_write(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 {
-    DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, f_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
 
 #ifdef HAVE_FILESYSTEM_NOTZERO
     /* Zero-fill as necessary. */

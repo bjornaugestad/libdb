@@ -173,9 +173,9 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
 
     MUTEX_LOCK(env, hp->mtx_hash);
     h_locked = 1;
-    DB_ASSERT(env, F_ISSET(bhp, BH_EXCLUSIVE) && !F_ISSET(bhp, BH_FROZEN));
+    DB_ASSERT(env, f_isset((bhp)->flags, BH_EXCLUSIVE) && !f_isset((bhp)->flags, BH_FROZEN));
 
-    if (BH_REFCOUNT(bhp) > 1 || F_ISSET(bhp, BH_DIRTY)) {
+    if (BH_REFCOUNT(bhp) > 1 || f_isset((bhp)->flags, BH_DIRTY)) {
         ret = EBUSY;
         goto err;
     }
@@ -242,7 +242,7 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
         frozen_bhp->mtx_buf = mutex;
     else if ((ret = __mutex_alloc(env, MTX_MPOOL_BH, DB_MUTEX_SHARED, &frozen_bhp->mtx_buf)) != 0)
         goto err;
-    F_SET(frozen_bhp, BH_FROZEN);
+    f_set(&(frozen_bhp)->flags, BH_FROZEN);
     BH_CLR_EXCLUSIVE(frozen_bhp);
     ((BH_FROZEN_PAGE *)frozen_bhp)->spgno = newpgno;
 
@@ -350,14 +350,14 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     real_name = NULL;
 
     MUTEX_REQUIRED(env, hp->mtx_hash);
-    DB_ASSERT(env, F_ISSET(frozen_bhp, BH_EXCLUSIVE) || alloc_bhp == NULL);
+    DB_ASSERT(env, f_isset((frozen_bhp)->flags, BH_EXCLUSIVE) || alloc_bhp == NULL);
     h_locked = 1;
 
-    DB_ASSERT(env, F_ISSET(frozen_bhp, BH_FROZEN) && !F_ISSET(frozen_bhp, BH_THAWED));
+    DB_ASSERT(env, f_isset((frozen_bhp)->flags, BH_FROZEN) && !f_isset((frozen_bhp)->flags, BH_THAWED));
     DB_ASSERT(env, alloc_bhp != NULL || SH_CHAIN_SINGLETON(frozen_bhp, vc) ||
                        (SH_CHAIN_HASNEXT(frozen_bhp, vc) &&
                         BH_OBSOLETE(frozen_bhp, hp->old_reader, vlsn)));
-    DB_ASSERT(env, alloc_bhp == NULL || !F_ISSET(alloc_bhp, BH_FROZEN));
+    DB_ASSERT(env, alloc_bhp == NULL || !f_isset((alloc_bhp)->flags, BH_FROZEN));
 
     spgno = ((BH_FROZEN_PAGE *)frozen_bhp)->spgno;
 
@@ -371,7 +371,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
         alloc_bhp->mtx_buf = mutex;
         MUTEX_LOCK(env, alloc_bhp->mtx_buf);
         atomic_store_explicit(&alloc_bhp->ref, 1, memory_order_relaxed);
-        F_CLR(alloc_bhp, BH_FROZEN);
+        f_clear(&(alloc_bhp)->flags, BH_FROZEN);
     }
 
     /*
@@ -405,7 +405,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
 
     /* Read the buffer from the frozen page. */
     if (alloc_bhp != NULL) {
-        DB_ASSERT(env, !F_ISSET(frozen_bhp, BH_FREED));
+        DB_ASSERT(env, !f_isset((frozen_bhp)->flags, BH_FREED));
         if ((ret = __os_io(env, DB_IO_READ, fhp, spgno, pagesize, 0, pagesize, alloc_bhp->buf,
                            &nio)) != 0)
             goto err;
@@ -516,9 +516,9 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
      */
     needfree = (atomic_dec(&frozen_bhp->ref) == 0);
     if (!needfree)
-        F_SET(frozen_bhp, BH_THAWED);
+        f_set(&(frozen_bhp)->flags, BH_THAWED);
     MUTEX_UNLOCK(env, hp->mtx_hash);
-    if (F_ISSET(frozen_bhp, BH_EXCLUSIVE))
+    if (f_isset((frozen_bhp)->flags, BH_EXCLUSIVE))
         MUTEX_UNLOCK(env, frozen_bhp->mtx_buf);
     h_locked = 0;
     if (needfree) {

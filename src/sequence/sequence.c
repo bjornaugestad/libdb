@@ -168,7 +168,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
      * We can let replication clients open sequences, but must
      * check later that they do not update them.
      */
-    if (F_ISSET(dbp, DB_AM_RDONLY)) {
+    if (f_isset((dbp)->flags, DB_AM_RDONLY)) {
         ret = __db_rdonly(dbp->env, "DB_SEQUENCE->open");
         goto err;
     }
@@ -186,7 +186,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
     }
 
     memset(&seq->seq_data, 0, sizeof(DBT));
-    if (F_ISSET(env, ENV_LITTLEENDIAN)) {
+    if (f_isset((env)->flags, ENV_LITTLEENDIAN)) {
         seq->seq_data.data = &seq->seq_record;
         seq->seq_data.flags = DB_DBT_USERMEM;
     } else {
@@ -217,20 +217,20 @@ retry:
         }
         if ((ret != DB_NOTFOUND && ret != DB_KEYEMPTY) || !flags_isset(flags, DB_CREATE))
             goto err;
-        if (IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE)) {
+        if (IS_REP_CLIENT(env) && !f_isset((dbp)->flags, DB_AM_NOT_DURABLE)) {
             ret = __db_rdonly(env, "DB_SEQUENCE->open");
             goto err;
         }
         ret = 0;
 
         rp = &seq->seq_record;
-        if (!F_ISSET(rp, DB_SEQ_RANGE_SET)) {
+        if (!f_isset((rp)->flags, DB_SEQ_RANGE_SET)) {
             rp->seq_max = INT64_MAX;
             rp->seq_min = INT64_MIN;
         }
         /* INC is the default. */
-        if (!F_ISSET(rp, DB_SEQ_DEC))
-            F_SET(rp, DB_SEQ_INC);
+        if (!f_isset((rp)->flags, DB_SEQ_DEC))
+            f_set(&(rp)->flags, DB_SEQ_INC);
 
         rp->seq_version = DB_SEQUENCE_VERSION;
 
@@ -262,7 +262,7 @@ retry:
         goto err;
     }
 
-    if (F_ISSET(env, ENV_LITTLEENDIAN))
+    if (f_isset((env)->flags, ENV_LITTLEENDIAN))
         seq->seq_rp = seq->seq_data.data;
 
     /*
@@ -272,12 +272,12 @@ retry:
     rp = seq->seq_data.data;
     if (rp->seq_version == DB_SEQUENCE_OLDVER) {
 oldver:
-        if (IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE)) {
+        if (IS_REP_CLIENT(env) && !f_isset((dbp)->flags, DB_AM_NOT_DURABLE)) {
             ret = __db_rdonly(env, "DB_SEQUENCE->open");
             goto err;
         }
         rp->seq_version = DB_SEQUENCE_VERSION;
-        if (!F_ISSET(env, ENV_LITTLEENDIAN)) {
+        if (!f_isset((env)->flags, ENV_LITTLEENDIAN)) {
             if (IS_DB_AUTO_COMMIT(dbp, txn)) {
                 if ((ret = __txn_begin(env, ip, NULL, &txn, 0)) != 0)
                     goto err;
@@ -317,7 +317,7 @@ oldver:
     }
 
     seq->seq_last_value = seq->seq_prev_value = rp->seq_value;
-    if (F_ISSET(rp, DB_SEQ_INC))
+    if (f_isset((rp)->flags, DB_SEQ_INC))
         seq->seq_last_value--;
     else
         seq->seq_last_value++;
@@ -390,7 +390,7 @@ static int __seq_get_flags(DB_SEQUENCE *seq, uint32_t *flagsp)
 {
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_flags");
 
-    *flagsp = F_ISSET(seq->seq_rp, SEQ_SET_FLAGS);
+    *flagsp = f_isset((seq->seq_rp)->flags, SEQ_SET_FLAGS);
     return 0;
 }
 
@@ -414,8 +414,8 @@ static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
         return ret;
 
     if (flags_isset(flags, DB_SEQ_DEC | DB_SEQ_INC))
-        F_CLR(rp, DB_SEQ_DEC | DB_SEQ_INC);
-    F_SET(rp, flags);
+        f_clear(&(rp)->flags, DB_SEQ_DEC | DB_SEQ_INC);
+    f_set(&(rp)->flags, flags);
 
     return 0;
 }
@@ -432,7 +432,7 @@ static int __seq_initial_value(DB_SEQUENCE *seq, db_seq_t value)
     SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->initial_value");
 
     rp = seq->seq_rp;
-    if (F_ISSET(rp, DB_SEQ_RANGE_SET) && (value > rp->seq_max || value < rp->seq_min)) {
+    if (f_isset((rp)->flags, DB_SEQ_RANGE_SET) && (value > rp->seq_max || value < rp->seq_min)) {
         __db_errx(env, DB_STR("4008", "Sequence value out of range"));
         return EINVAL;
     }
@@ -474,7 +474,7 @@ static int __seq_set_range(DB_SEQUENCE *seq, db_seq_t min, db_seq_t max)
 
     rp->seq_min = min;
     rp->seq_max = max;
-    F_SET(rp, DB_SEQ_RANGE_SET);
+    f_set(&(rp)->flags, DB_SEQ_RANGE_SET);
 
     return 0;
 }
@@ -557,12 +557,12 @@ retry:
             seq->seq_data.size = data->size;
         }
     }
-    if (F_ISSET(env, ENV_LITTLEENDIAN))
+    if (f_isset((env)->flags, ENV_LITTLEENDIAN))
         seq->seq_rp = seq->seq_data.data;
     SEQ_SWAP_IN(env, seq);
     rp = seq->seq_rp;
 
-    if (F_ISSET(rp, DB_SEQ_WRAPPED))
+    if (f_isset((rp)->flags, DB_SEQ_WRAPPED))
         goto overflow;
 
     adjust = delta > seq->seq_cache_size ? delta : seq->seq_cache_size;
@@ -577,7 +577,7 @@ retry:
      * checks whether we hit the end of the sequence.
      */
 again:
-    if (F_ISSET(rp, DB_SEQ_INC)) {
+    if (f_isset((rp)->flags, DB_SEQ_INC)) {
         if (rp->seq_value + adjust - 1 < rp->seq_value ||
             rp->seq_value + adjust - 1 > rp->seq_max) {
             /* Don't wrap just to fill the cache. */
@@ -585,7 +585,7 @@ again:
                 adjust = delta;
                 goto again;
             }
-            if (F_ISSET(rp, DB_SEQ_WRAP))
+            if (f_isset((rp)->flags, DB_SEQ_WRAP))
                 rp->seq_value = rp->seq_min;
             else {
 overflow:
@@ -595,8 +595,8 @@ overflow:
             }
         }
         /* See if we are at the end of the 64 bit range. */
-        if (!F_ISSET(rp, DB_SEQ_WRAP) && rp->seq_value + adjust < rp->seq_value)
-            F_SET(rp, DB_SEQ_WRAPPED);
+        if (!f_isset((rp)->flags, DB_SEQ_WRAP) && rp->seq_value + adjust < rp->seq_value)
+            f_set(&(rp)->flags, DB_SEQ_WRAPPED);
     } else {
         if ((rp->seq_value - adjust) + 1 > rp->seq_value ||
             (rp->seq_value - adjust) + 1 < rp->seq_min) {
@@ -605,14 +605,14 @@ overflow:
                 adjust = delta;
                 goto again;
             }
-            if (F_ISSET(rp, DB_SEQ_WRAP))
+            if (f_isset((rp)->flags, DB_SEQ_WRAP))
                 rp->seq_value = rp->seq_max;
             else
                 goto overflow;
         }
         /* See if we are at the end of the 64 bit range. */
-        if (!F_ISSET(rp, DB_SEQ_WRAP) && rp->seq_value - adjust > rp->seq_value)
-            F_SET(rp, DB_SEQ_WRAPPED);
+        if (!f_isset((rp)->flags, DB_SEQ_WRAP) && rp->seq_value - adjust > rp->seq_value)
+            f_set(&(rp)->flags, DB_SEQ_WRAPPED);
         adjust = -adjust;
     }
 
@@ -625,7 +625,7 @@ overflow:
         goto err;
     }
     seq->seq_last_value = rp->seq_value + adjust;
-    if (F_ISSET(rp, DB_SEQ_INC))
+    if (f_isset((rp)->flags, DB_SEQ_INC))
         seq->seq_last_value--;
     else
         seq->seq_last_value++;
@@ -674,7 +674,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
 
     MUTEX_LOCK(env, seq->mtx_seq);
 
-    if (handle_check && IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE)) {
+    if (handle_check && IS_REP_CLIENT(env) && !f_isset((dbp)->flags, DB_AM_NOT_DURABLE)) {
         ret = __db_rdonly(env, "DB_SEQUENCE->get");
         goto err;
     }
@@ -687,7 +687,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
 
     if (flags_isset(flags, DB_CURRENT)) {
         *retp = seq->seq_prev_value;
-    } else if (F_ISSET(rp, DB_SEQ_INC)) {
+    } else if (f_isset((rp)->flags, DB_SEQ_INC)) {
         if (seq->seq_last_value + 1 - rp->seq_value < delta &&
             (ret = __seq_update(seq, ip, txn, delta, flags)) != 0)
             goto err;
@@ -734,7 +734,7 @@ static int __seq_get_key(DB_SEQUENCE *seq, DBT *key)
 {
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_key");
 
-    if (F_ISSET(key, DB_DBT_USERCOPY))
+    if (f_isset((key)->flags, DB_DBT_USERCOPY))
         return (
             __db_retcopy(seq->seq_dbp->env, key, seq->seq_key.data, seq->seq_key.size, NULL, 0));
 

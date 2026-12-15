@@ -239,7 +239,7 @@ do_ckp:
          * participate in replication (i.e., sending replication
          * messages to clients).
          */
-        if (env->rep_handle->send == NULL && F_ISSET(env, ENV_THREAD) && APP_IS_REPMGR(env) &&
+        if (env->rep_handle->send == NULL && f_isset((env)->flags, ENV_THREAD) && APP_IS_REPMGR(env) &&
             (ret = __repmgr_autostart(env)) != 0)
             goto err;
 #endif
@@ -398,13 +398,13 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
      * 64-bit atomic, which would touch DB_LSN handling everywhere.
      */
     TXN_SYSTEM_LOCK(env);
-    if (F_ISSET(region, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
+    if (f_isset((region)->flags, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
         LOG_SYSTEM_LOCK(env);
     SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
     if (td->begin_lsn.file != 0 && td->begin_lsn.offset != 0 &&
         LOG_COMPARE(&td->begin_lsn, lsnp) < 0)
         *lsnp = td->begin_lsn;
-    if (F_ISSET(region, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
+    if (f_isset((region)->flags, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
         LOG_SYSTEM_UNLOCK(env);
     TXN_SYSTEM_UNLOCK(env);
 

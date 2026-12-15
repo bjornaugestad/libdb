@@ -218,12 +218,12 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
         DB_INIT_DBT(*segment, data, size);
     }
 
-    flags = F_ISSET(&meta, REPMGR_REQUEST_MSG_TYPE) ? DB_REPMGR_NEED_RESPONSE : 0;
+    flags = f_isset((&meta)->flags, REPMGR_REQUEST_MSG_TYPE) ? DB_REPMGR_NEED_RESPONSE : 0;
 
     if (db_rep->msg_dispatch == NULL) {
         __db_errx(env,
                   DB_STR("3670", "No message dispatch call-back function has been configured"));
-        if (F_ISSET(channel.meta, REPMGR_REQUEST_MSG_TYPE))
+        if (f_isset((channel.meta)->flags, REPMGR_REQUEST_MSG_TYPE))
             return (__repmgr_send_err_resp(env, &channel, DB_NOSERVER));
         else
             return 0;
@@ -232,7 +232,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     (*db_rep->msg_dispatch)(env->dbenv, &db_channel, &msg->v.appmsg.segments[0],
                             APP_MSG_SEGMENT_COUNT(msg->msg_hdr), flags);
 
-    if (F_ISSET(channel.meta, REPMGR_REQUEST_MSG_TYPE) && !channel.responded) {
+    if (f_isset((channel.meta)->flags, REPMGR_REQUEST_MSG_TYPE) && !channel.responded) {
         __db_errx(env, DB_STR("3671", "Application failed to provide a response"));
         return (__repmgr_send_err_resp(env, &channel, DB_KEYEMPTY));
     }

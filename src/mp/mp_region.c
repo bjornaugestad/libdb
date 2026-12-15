@@ -60,18 +60,18 @@ int __memp_open(ENV *env, int create_ok)
         reg_size = max_size;
 
     if (create_ok)
-        F_SET(&reginfo, REGION_CREATE_OK);
+        f_set(&(&reginfo)->flags, REGION_CREATE_OK);
     if ((ret = __env_region_attach(env, &reginfo, reg_size, max_size)) != 0)
         goto err;
     cache_size = reginfo.rp->max;
-    if (F_ISSET(env, ENV_PRIVATE))
+    if (f_isset((env)->flags, ENV_PRIVATE))
         reginfo.max_alloc = reginfo.rp->max;
 
     /*
      * If we created the region, initialize it.  Create or join any
      * additional regions.
      */
-    if (F_ISSET(&reginfo, REGION_CREATE)) {
+    if (f_isset((&reginfo)->flags, REGION_CREATE)) {
         /*
          * We define how many regions there are going to be, allocate
          * the REGINFO structures and create them.  Make sure we don't
@@ -103,7 +103,7 @@ int __memp_open(ENV *env, int create_ok)
             dbmp->reginfo[i].flags = REGION_CREATE_OK;
             if ((ret = __env_region_attach(env, &dbmp->reginfo[i], reg_size, max_size)) != 0)
                 goto err;
-            if (F_ISSET(env, ENV_PRIVATE))
+            if (f_isset((env)->flags, ENV_PRIVATE))
                 dbmp->reginfo[i].max_alloc = max_size;
             cache_size += dbmp->reginfo[i].rp->max;
             if ((ret = __memp_init(env, dbmp, i, htab_buckets, max_nreg)) != 0)
@@ -172,7 +172,7 @@ int __memp_open(ENV *env, int create_ok)
      * sizeof(struct __db_mpool) into the build signature, so growing
      * DB_MPOOL would make every existing environment unattachable.
      */
-    if (F_ISSET(env->dbenv, DB_ENV_MPOOL_AIO))
+    if (f_isset((env->dbenv)->flags, DB_ENV_MPOOL_AIO))
         (void)__os_aio_create(env, 0, &dbmp->aio_ctx);
 
     return 0;
@@ -246,7 +246,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
          * the cache is resized.
          */
         mtx_base = mtx_prev = MUTEX_INVALID;
-        if (!MUTEX_ON(env) || F_ISSET(env, ENV_PRIVATE))
+        if (!MUTEX_ON(env) || f_isset((env)->flags, ENV_PRIVATE))
             goto no_prealloc;
         for (i = 0; i < mp->max_nreg * dbenv->mp_mtxcount; i++) {
             if ((ret = __mutex_alloc(env, MTX_MPOOL_HASH_BUCKET, DB_MUTEX_SHARED, &mtx_discard)) !=
@@ -281,7 +281,7 @@ no_prealloc:
         hp = &htab[i];
         if (!MUTEX_ON(env) || dbenv->mp_mtxcount == 0)
             hp->mtx_hash = MUTEX_INVALID;
-        else if (F_ISSET(env, ENV_PRIVATE)) {
+        else if (f_isset((env)->flags, ENV_PRIVATE)) {
             if (i >= dbenv->mp_mtxcount)
                 hp->mtx_hash = htab[i % dbenv->mp_mtxcount].mtx_hash;
             else if ((ret = __mutex_alloc(env, MTX_MPOOL_HASH_BUCKET, DB_MUTEX_SHARED,
@@ -412,7 +412,7 @@ uint32_t __memp_region_mutex_count(ENV *env)
     dbenv = env->dbenv;
 
     __memp_region_size(env, &reg_size, &htab_buckets);
-    if (F_ISSET(env->dbenv, DB_ENV_MULTIVERSION))
+    if (f_isset((env->dbenv)->flags, DB_ENV_MULTIVERSION))
         pgsize = sizeof(BH_FROZEN_ALLOC) + sizeof(BH_FROZEN_PAGE);
     if ((pgsize = dbenv->mp_pagesize) == 0)
         pgsize = MPOOL_DEFAULT_PAGESIZE;
@@ -489,7 +489,7 @@ int __memp_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (!F_ISSET(env, ENV_PRIVATE))
+    if (!f_isset((env)->flags, ENV_PRIVATE))
         goto not_priv;
 
     /* Discard buffers. */
@@ -499,12 +499,12 @@ int __memp_env_refresh(ENV *env)
         for (hp = R_ADDR(infop, c_mp->htab), bucket = 0; bucket < c_mp->htab_buckets;
              ++hp, ++bucket) {
             while ((bhp = SH_TAILQ_FIRST(&hp->hash_bucket, __bh)) != NULL)
-                if (F_ISSET(bhp, BH_FROZEN))
+                if (f_isset((bhp)->flags, BH_FROZEN))
                     SH_TAILQ_REMOVE(&hp->hash_bucket, bhp, hq, __bh);
                 else {
-                    if (F_ISSET(bhp, BH_DIRTY)) {
+                    if (f_isset((bhp)->flags, BH_DIRTY)) {
                         atomic_dec(&hp->hash_page_dirty);
-                        F_CLR(bhp, BH_DIRTY | BH_DIRTY_CREATE);
+                        f_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
                     }
                     atomic_inc(&bhp->ref);
                     if ((t_ret = __memp_bhfree(dbmp, infop, R_ADDR(dbmp->reginfo, bhp->mf_offset),
@@ -539,7 +539,7 @@ not_priv:
     if ((t_ret = __mutex_free(env, &dbmp->mutex)) != 0 && ret == 0)
         ret = t_ret;
 
-    if (F_ISSET(env, ENV_PRIVATE)) {
+    if (f_isset((env)->flags, ENV_PRIVATE)) {
         /* Discard REGION IDs. */
         infop = &dbmp->reginfo[0];
         infop->mtx_alloc = MUTEX_INVALID;

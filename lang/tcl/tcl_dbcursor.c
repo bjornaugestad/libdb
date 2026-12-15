@@ -740,9 +740,9 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
     heapflag = flag & ~DB_OPFLAGS_MASK;
     heapflag &= ~DB_MULTIPLE_KEY;
     heapflag &= ~DB_MULTIPLE;
-    if (F_ISSET(dbc, DBC_READ_COMMITTED))
+    if (f_isset((dbc)->flags, DBC_READ_COMMITTED))
         heapflag |= DB_READ_COMMITTED;
-    if (F_ISSET(dbc, DBC_READ_UNCOMMITTED))
+    if (f_isset((dbc)->flags, DBC_READ_UNCOMMITTED))
         heapflag |= DB_READ_UNCOMMITTED;
 
     /*
@@ -915,9 +915,9 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         rkey.data = &recno;
         rkey.ulen = rkey.size = sizeof(db_recno_t);
         rkey.flags |= DB_DBT_USERMEM;
-        if (key.data != NULL && F_ISSET(&key, DB_DBT_USERMEM))
+        if (key.data != NULL && f_isset((&key)->flags, DB_DBT_USERMEM))
             __os_free(NULL, key.data);
-        if (key.data != NULL && F_ISSET(&key, DB_DBT_MALLOC))
+        if (key.data != NULL && f_isset((&key)->flags, DB_DBT_MALLOC))
             __os_ufree(NULL, key.data);
         memset(&key, 0, sizeof(DBT));
         key.data = &rid;
@@ -948,9 +948,9 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         rkey.data = &precno;
         rkey.size = rkey.ulen = sizeof(db_recno_t);
         rkey.flags = DB_DBT_USERMEM;
-        if (data.data != NULL && F_ISSET(&data, DB_DBT_USERMEM))
+        if (data.data != NULL && f_isset((&data)->flags, DB_DBT_USERMEM))
             __os_free(NULL, data.data);
-        if (data.data != NULL && F_ISSET(&data, DB_DBT_MALLOC))
+        if (data.data != NULL && f_isset((&data)->flags, DB_DBT_MALLOC))
             __os_ufree(NULL, data.data);
         memset(&data, 0, sizeof(DBT));
         data.data = &rid;
@@ -966,7 +966,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
     }
 
     if (ispget) {
-        F_SET(&pdata, DB_DBT_MALLOC);
+        f_set(&(&pdata)->flags, DB_DBT_MALLOC);
         ret = dbc->pget(dbc, &key, &data, &pdata, flag);
         if (ret == 0 && ptype == DB_HEAP) {
             rid.pgno = ((DB_HEAP_RID *)data.data)->pgno;
@@ -1054,17 +1054,17 @@ out1:
      * malloc anything but move pointers around so nothing to free.
      */
 out:
-    if (key.data != NULL && F_ISSET(&key, DB_DBT_MALLOC))
+    if (key.data != NULL && f_isset((&key)->flags, DB_DBT_MALLOC))
         __os_ufree(dbc->env, key.data);
-    if (key.data != NULL && F_ISSET(&key, DB_DBT_USERMEM) &&
+    if (key.data != NULL && f_isset((&key)->flags, DB_DBT_USERMEM) &&
         key.data != &rid)
         __os_free(dbc->env, key.data);
-    if (data.data != NULL && F_ISSET(&data, DB_DBT_MALLOC))
+    if (data.data != NULL && f_isset((&data)->flags, DB_DBT_MALLOC))
         __os_ufree(dbc->env, data.data);
-    if (data.data != NULL && F_ISSET(&data, DB_DBT_USERMEM) &&
+    if (data.data != NULL && f_isset((&data)->flags, DB_DBT_USERMEM) &&
         data.data != &rid)
         __os_free(dbc->env, data.data);
-    if (pdata.data != NULL && F_ISSET(&pdata, DB_DBT_MALLOC))
+    if (pdata.data != NULL && f_isset((&pdata)->flags, DB_DBT_MALLOC))
         __os_ufree(dbc->env, pdata.data);
     if (freedata)
         __os_free(NULL, dtmp);

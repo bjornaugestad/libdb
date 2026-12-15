@@ -833,7 +833,7 @@ int __repmgr_env_refresh(ENV *env)
     infop = env->reginfo;
     ret = 0;
 
-    if (F_ISSET(env, ENV_PRIVATE)) {
+    if (f_isset((env)->flags, ENV_PRIVATE)) {
         ret = __mutex_free(env, &rep->mtx_repmgr);
         if (rep->siteinfo_off != INVALID_ROFF) {
             shared_array = R_ADDR(infop, rep->siteinfo_off);
@@ -1207,11 +1207,11 @@ static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
     memset(&key_dbt, 0, sizeof(key_dbt));
     key_dbt.data = key_buf;
     key_dbt.ulen = sizeof(key_buf);
-    F_SET(&key_dbt, DB_DBT_USERMEM);
+    f_set(&(&key_dbt)->flags, DB_DBT_USERMEM);
     memset(&data_dbt, 0, sizeof(data_dbt));
     data_dbt.data = metadata_buf;
     data_dbt.ulen = sizeof(metadata_buf);
-    F_SET(&data_dbt, DB_DBT_USERMEM);
+    f_set(&(&data_dbt)->flags, DB_DBT_USERMEM);
 
     /* Get metadata record, make sure key looks right. */
     if ((ret = __dbc_get(dbc, &key_dbt, &data_dbt, DB_NEXT)) != 0)
@@ -1345,7 +1345,7 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
     /* Scan "touched" flags so as to notice sites that have been removed. */
     for (i = 0; i < db_rep->site_cnt; i++) {
         site = SITE_FROM_EID(i);
-        if (F_ISSET(site, SITE_TOUCHED))
+        if (f_isset((site)->flags, SITE_TOUCHED))
             continue;
         host = site->net_addr.host;
         port = site->net_addr.port;

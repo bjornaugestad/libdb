@@ -183,13 +183,50 @@ typedef struct __fn {
     const char *name;		/* Flag name. */
 } FN;
 
+#if 0
 /* Set, clear and test flags. */
 #define	F_CLR(p, f)		(p)->flags &= ~(f)
 #define	F_ISSET(p, f)		((p)->flags & (f))
 #define	F_SET(p, f)		(p)->flags |= (f)
-#define	F2_CLR(p, f)		((p)->flags2 &= ~(f))
-#define	F2_ISSET(p, f)		((p)->flags2 & (f))
-#define	F2_SET(p, f)		((p)->flags2 |= (f))
+#define	f2_clear(p, f)		((p)->flags2 &= ~(f))
+#define	f2_isset(p, f)		((p)->flags2 & (f))
+#define	f2_set(p, f)		((p)->flags2 |= (f))
+#endif
+
+static inline uint32_t f2_isset(const DB *p, uint32_t mask)
+{
+    return p->flags2 & mask;
+}
+
+static inline uint32_t f2_set(DB *p, uint32_t mask)
+{
+    return p->flags2 |= mask;
+}
+
+static inline uint32_t f2_clear(DB *p, uint32_t mask)
+{
+    return p->flags2 &= ~mask;
+}
+
+static inline uint32_t f_isset(uint32_t flags, uint32_t mask)
+{
+    return flags & mask;
+}
+
+static inline uint32_t f_set(uint32_t *flags, uint32_t mask)
+{
+    return *flags |= mask;
+}
+
+static inline uint32_t f_clear(uint32_t *flags, uint32_t mask)
+{
+    return *flags &= ~mask;
+}
+
+#define F_ISSET(p, f) f_isset((p)->flags, (f))
+#define F_SET(p, f)   f_set(&(p)->flags, (f))
+#define F_CLR(p, f)   f_clear(&(p)->flags, (f))
+
 static inline uint32_t fld_isset(uint32_t fld, uint32_t mask)
 {
     return fld & mask;
@@ -479,7 +516,7 @@ typedef enum {
  * be NULL.
  */
 #define	ALIVE_ON(env)		((env)->dbenv->is_alive != NULL)
-#define	CDB_LOCKING(env)	F_ISSET(env, ENV_CDB)
+#define	CDB_LOCKING(env)	f_isset((env)->flags, ENV_CDB)
 #define	CRYPTO_ON(env)		((env)->crypto_handle != NULL)
 #define	LOCKING_ON(env)		((env)->lk_handle != NULL)
 #define	LOGGING_ON(env)		((env)->lg_handle != NULL)
@@ -495,7 +532,7 @@ typedef enum {
  *		so we check for that in the cursor first.
  */
 #define	STD_LOCKING(dbc)						\
-    (!F_ISSET(dbc, DBC_OPD) &&					\
+    (!f_isset((dbc)->flags, DBC_OPD) &&					\
         !CDB_LOCKING((dbc)->env) && LOCKING_ON((dbc)->env))
 
 /*
@@ -974,7 +1011,7 @@ typedef struct __dbpginfo {
 #define	NOWAIT_FLAG(txn) \
     ((txn) != NULL && F_ISSET((txn), TXN_NOWAIT) ? DB_LOCK_NOWAIT : 0)
 #define	IS_REAL_TXN(txn)						\
-    ((txn) != NULL && !F_ISSET(txn, TXN_FAMILY))
+    ((txn) != NULL && !f_isset((txn)->flags, TXN_FAMILY))
 #define	IS_SUBTRANSACTION(txn)						\
     ((txn) != NULL && (txn)->parent != NULL)
 

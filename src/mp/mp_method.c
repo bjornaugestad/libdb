@@ -111,7 +111,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
      * wrapping in the calculation of the number of hash buckets.  See
      * __memp_open for details.
      */
-    if (!F_ISSET(env, ENV_OPEN_CALLED)) {
+    if (!f_isset((env)->flags, ENV_OPEN_CALLED)) {
         if (sizeof(roff_t) <= 4 && gbytes / ncache >= 4) {
             __db_errx(env, DB_STR("3003", "individual cache size too large: maximum is 4GB"));
             return EINVAL;
@@ -140,7 +140,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
             bytes = ncache * DB_CACHESIZE_MIN;
     }
 
-    if (F_ISSET(env, ENV_OPEN_CALLED)) {
+    if (f_isset((env)->flags, ENV_OPEN_CALLED)) {
         ENV_ENTER(env, ip);
         ret = __memp_resize(env->mp_handle, gbytes, bytes);
         ENV_LEAVE(env, ip);
@@ -577,7 +577,7 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     SH_TAILQ_FOREACH(mfp, &hp->hash_bucket, q, __mpoolfile)
     {
         /* Ignore non-active files. */
-        if (mfp->deadfile || F_ISSET(mfp, MP_TEMP))
+        if (mfp->deadfile || f_isset((mfp)->flags, MP_TEMP))
             continue;
 
         /* Try to match on fileid. */
@@ -712,7 +712,7 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
      * we are out of disk space we can generate an error [#12743].
      */
     MUTEX_LOCK(env, mfp->mutex);
-    if (!F_ISSET(mfp, MP_TEMP) && !mfp->no_backing_file && pgno <= mfp->last_flushed_pgno)
+    if (!f_isset((mfp)->flags, MP_TEMP) && !mfp->no_backing_file && pgno <= mfp->last_flushed_pgno)
         ret = __os_truncate(env, dbmfp->fhp, pgno, mfp->pagesize);
 
     /*

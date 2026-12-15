@@ -326,7 +326,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
      * threaded.  That doesn't work because fcntl will lock the underlying
      * process, including all its threads.
      */
-    if (F_ISSET(env, ENV_THREAD)) {
+    if (f_isset((env)->flags, ENV_THREAD)) {
         __db_errx(env, DB_STR("1578",
                               "architecture lacks fast mutexes: applications cannot be threaded"));
         return EINVAL;
@@ -474,12 +474,12 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
              * LAST_PANIC_CHECK_BEFORE_IO check in __os_physwr
              * thus allowing the unregister to happen correctly.
              */
-            flags_orig = F_ISSET(dbenv, DB_ENV_NOPANIC);
-            F_SET(dbenv, DB_ENV_NOPANIC);
+            flags_orig = f_isset((dbenv)->flags, DB_ENV_NOPANIC);
+            f_set(&(dbenv)->flags, DB_ENV_NOPANIC);
             (void)__envreg_unregister(env, 0);
             dbenv->registry = NULL;
             if (!flags_orig)
-                F_CLR(dbenv, DB_ENV_NOPANIC);
+                f_clear(&(dbenv)->flags, DB_ENV_NOPANIC);
         }
 
         /* Close all underlying threads and sockets. */
@@ -510,12 +510,12 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
          * be corrupt and there is nothing durable to preserve for a
          * private, panicked env; we only want to reclaim memory.
          */
-        if (!F_ISSET(env, ENV_PRIVATE)) {
+        if (!f_isset((env)->flags, ENV_PRIVATE)) {
             /* Close all underlying file handles. */
             (void)__file_handle_cleanup(env);
             PANIC_CHECK(env);
         }
-        F_SET(dbenv, DB_ENV_NOPANIC | DB_ENV_NOIO);
+        f_set(&(dbenv)->flags, DB_ENV_NOPANIC | DB_ENV_NOIO);
     }
 
     ENV_ENTER(env, ip);
@@ -588,7 +588,7 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
          * Do not close the handle on a database partition, since it
          * will be closed when closing the handle on the main database.
          */
-        while (dbp != NULL && F_ISSET(dbp, DB_AM_PARTDB))
+        while (dbp != NULL && f_isset((dbp)->flags, DB_AM_PARTDB))
             dbp = TAILQ_NEXT(dbp, dblistlinks);
         DB_ASSERT(env, dbp != NULL);
         /*
@@ -705,7 +705,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
      * in files closing which may require locks being released.
      */
     if (LOCKING_ON(env)) {
-        if (!F_ISSET(env, ENV_THREAD) && env->env_lref != NULL &&
+        if (!f_isset((env)->flags, ENV_THREAD) && env->env_lref != NULL &&
             (t_ret = __lock_id_free(env, env->env_lref)) != 0 && ret == 0)
             ret = t_ret;
         env->env_lref = NULL;
@@ -758,7 +758,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
          * Ignore application max-write configuration, we're shutting
          * down.
          */
-        if (F_ISSET(env, ENV_PRIVATE) && !F_ISSET(dbenv, DB_ENV_NOFLUSH) &&
+        if (f_isset((env)->flags, ENV_PRIVATE) && !f_isset((dbenv)->flags, DB_ENV_NOFLUSH) &&
             (t_ret = __memp_sync_int(env, NULL, 0, DB_SYNC_CACHE | DB_SYNC_SUPPRESS_WRITE, NULL,
                                      NULL)) != 0 &&
             ret == 0)
@@ -839,7 +839,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
         ret = t_ret;
     /* Free memory for thread tracking. */
     if (env->reginfo != NULL) {
-        if (F_ISSET(env, ENV_PRIVATE)) {
+        if (f_isset((env)->flags, ENV_PRIVATE)) {
             __env_thread_destroy(env);
             t_ret = __env_detach(env, 1);
         } else
@@ -922,15 +922,15 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     /* Convert the DB_ENV->open flags to internal flags. */
     create_ok = flags_isset(flags, DB_CREATE) ? 1 : 0;
     if (flags_isset(flags, DB_LOCKDOWN))
-        F_SET(env, ENV_LOCKDOWN);
+        f_set(&(env)->flags, ENV_LOCKDOWN);
     if (flags_isset(flags, DB_PRIVATE))
-        F_SET(env, ENV_PRIVATE);
+        f_set(&(env)->flags, ENV_PRIVATE);
     if (flags_isset(flags, DB_RECOVER_FATAL))
-        F_SET(env, ENV_RECOVER_FATAL);
+        f_set(&(env)->flags, ENV_RECOVER_FATAL);
     if (flags_isset(flags, DB_SYSTEM_MEM))
-        F_SET(env, ENV_SYSTEM_MEM);
+        f_set(&(env)->flags, ENV_SYSTEM_MEM);
     if (flags_isset(flags, DB_THREAD))
-        F_SET(env, ENV_THREAD);
+        f_set(&(env)->flags, ENV_THREAD);
 
     /*
      * Create/join the environment.  We pass in the flags of interest to
@@ -941,7 +941,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     init_flags = 0;
     if (flags_isset(flags, DB_INIT_CDB))
         fld_set(&(init_flags), DB_INITENV_CDB);
-    if (F_ISSET(dbenv, DB_ENV_CDB_ALLDB))
+    if (f_isset((dbenv)->flags, DB_ENV_CDB_ALLDB))
         fld_set(&(init_flags), DB_INITENV_CDB_ALLDB);
     if (flags_isset(flags, DB_INIT_LOCK))
         fld_set(&(init_flags), DB_INITENV_LOCK);
@@ -982,7 +982,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     /* Initialize for CDB product. */
     if (flags_isset(flags, DB_INIT_CDB)) {
         flags_set(&flags, DB_INIT_LOCK);
-        F_SET(env, ENV_CDB);
+        f_set(&(env)->flags, ENV_CDB);
     }
 
     /*
@@ -1000,7 +1000,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * use of the DB_ENV structure and most initialization methods, we're
      * about to act on the values we currently have.
      */
-    F_SET(env, ENV_OPEN_CALLED);
+    f_set(&(env)->flags, ENV_OPEN_CALLED);
 
     infop = env->reginfo;
 
@@ -1016,7 +1016,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     /*
      * Initialize thread tracking and enter the API.
      */
-    if ((ret = __env_thread_init(env, F_ISSET(infop, REGION_CREATE) ? 1 : 0)) != 0)
+    if ((ret = __env_thread_init(env, f_isset((infop)->flags, REGION_CREATE) ? 1 : 0)) != 0)
         goto err;
 
     ENV_ENTER(env, ip);
@@ -1143,7 +1143,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * don't need to do anything here in the recover case.
      */
     if (TXN_ON(env) && !fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) &&
-        F_ISSET(infop, REGION_CREATE) && !flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL) &&
+        f_isset((infop)->flags, REGION_CREATE) && !flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL) &&
         (ret = __txn_reset(env)) != 0)
         goto err;
 
@@ -1170,7 +1170,7 @@ err:
          * calls to __env_refresh.
          */
         infop = env->reginfo;
-        if (infop != NULL && F_ISSET(infop, REGION_CREATE)) {
+        if (infop != NULL && f_isset((infop)->flags, REGION_CREATE)) {
             /*
              * A transient, process-local resource shortage (out of
              * file descriptors) while bringing the regions up is not
@@ -1193,7 +1193,7 @@ err:
         } else
             (void)__env_refresh(dbenv, orig_flags, rep_check);
         /* clear the fact that the region had been opened */
-        F_CLR(env, ENV_OPEN_CALLED);
+        f_clear(&(env)->flags, ENV_OPEN_CALLED);
     }
 
     return ret;

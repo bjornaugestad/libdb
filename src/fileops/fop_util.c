@@ -96,7 +96,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
     DB_LOCK_ILOCK lock_desc;
     int ret;
 
-    if (!LOCKING_ON(env) || F_ISSET(dbp, DB_AM_COMPENSATE | DB_AM_RECOVER))
+    if (!LOCKING_ON(env) || f_isset((dbp)->flags, DB_AM_COMPENSATE | DB_AM_RECOVER))
         return 0;
 
     /*
@@ -105,7 +105,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
      * is if we are opening an exclusive database on a client
      * syncing with the master.
      */
-    if (IS_RECOVERING(env) && !F2_ISSET(dbp, DB2_AM_INTEXCL))
+    if (IS_RECOVERING(env) && !f2_isset(dbp, DB2_AM_INTEXCL))
         return (elockp == NULL ? 0 : __ENV_LPUT(env, *elockp));
 
     memcpy(lock_desc.fileid, dbp->fileid, DB_FILE_ID_LEN);
@@ -116,7 +116,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
     fileobj.data = &lock_desc;
     fileobj.size = sizeof(lock_desc);
     DB_TEST_SUBLOCKS(env, flags);
-    if (F2_ISSET(dbp, DB2_AM_INTEXCL))
+    if (f2_isset(dbp, DB2_AM_INTEXCL))
         flags |= DB_LOCK_IGNORE_REC;
     if (elockp == NULL)
         ret = __lock_get(env, locker, flags, &fileobj, mode, &dbp->handle_lock);
@@ -206,7 +206,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     stxn = NULL;
     created_locker = tmp_created = truncating = was_inval = 0;
     real_name = real_tmpname = tmpname = NULL;
-    dflags = F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
+    dflags = f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
     aflags = flags_isset(flags, DB_INTERNAL_PERSISTENT_DB)
                  ? DB_APP_META
                  : (flags_isset(flags, DB_INTERNAL_TEMPORARY_DB) ? DB_APP_NONE : DB_APP_DATA);
@@ -215,7 +215,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     ret = 0;
     retries = 0;
     save_type = dbp->type;
-    if (F2_ISSET(dbp, DB2_AM_EXCL))
+    if (f2_isset(dbp, DB2_AM_EXCL))
         lockmode = DB_LOCK_WRITE;
     else
         lockmode = DB_LOCK_READ;
@@ -225,7 +225,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
      * rename and remove where this dbp already has a locker, so make
      * sure we don't clobber it and conflict.
      */
-    if (LOCKING_ON(env) && !F_ISSET(dbp, DB_AM_COMPENSATE) && !F_ISSET(dbp, DB_AM_RECOVER) &&
+    if (LOCKING_ON(env) && !f_isset((dbp)->flags, DB_AM_COMPENSATE) && !f_isset((dbp)->flags, DB_AM_RECOVER) &&
         dbp->locker == DB_LOCK_INVALIDID) {
         if ((ret = __lock_id(env, NULL, &dbp->locker)) != 0)
             goto err;
@@ -233,7 +233,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     }
     LOCK_INIT(dbp->handle_lock);
 
-    if (txn != NULL && dbp->locker != NULL && F_ISSET(txn, TXN_INFAMILY)) {
+    if (txn != NULL && dbp->locker != NULL && f_isset((txn)->flags, TXN_INFAMILY)) {
         if ((ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1)) != 0)
             goto err;
         txn = NULL;
@@ -242,7 +242,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     locker = txn == NULL ? dbp->locker : txn->locker;
 
     oflags = 0;
-    if (F_ISSET(dbp, DB_AM_INMEM))
+    if (f_isset((dbp)->flags, DB_AM_INMEM))
         real_name = (char *)name;
     else {
         /* Get the real backing file name. */
@@ -276,11 +276,11 @@ retry:
                   DB_RETRY);
         goto err;
     }
-    if (!F_ISSET(dbp, DB_AM_COMPENSATE) && !F_ISSET(dbp, DB_AM_RECOVER))
+    if (!f_isset((dbp)->flags, DB_AM_COMPENSATE) && !f_isset((dbp)->flags, DB_AM_RECOVER))
         GET_ENVLOCK(env, locker, &elock);
     if (name == NULL)
         ret = ENOENT;
-    else if (F_ISSET(dbp, DB_AM_INMEM)) {
+    else if (f_isset((dbp)->flags, DB_AM_INMEM)) {
         ret = __env_mpool(dbp, name, flags);
         /*
          * We are using __env_open as a check for existence.
@@ -320,7 +320,7 @@ retry:
 
         /* Open file (if there is one). */
 reopen:
-        if (!F_ISSET(dbp, DB_AM_INMEM) &&
+        if (!f_isset((dbp)->flags, DB_AM_INMEM) &&
             (ret = __os_open(env, real_name, 0, oflags, 0, &fhp)) != 0)
             goto err;
 
@@ -336,7 +336,7 @@ reopen:
         }
 
         /* Cases 1,3-5: we need to read the meta-data page. */
-        if (F_ISSET(dbp, DB_AM_INMEM)) {
+        if (f_isset((dbp)->flags, DB_AM_INMEM)) {
             if (LOGGING_ON(env) &&
                 (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
                 return ret;
@@ -385,7 +385,7 @@ reopen:
                 if (!(retries < DB_RETRY)) {
                     __db_errx(env, DB_STR_A("0210", "%s: metadata page checksum error", "%s"),
                               real_name);
-                    if (F_ISSET(dbp, DB_AM_RECOVER))
+                    if (f_isset((dbp)->flags, DB_AM_RECOVER))
                         ret = ENOENT;
                     else
                         ret = EINVAL;
@@ -408,7 +408,7 @@ reopen:
             if ((ret = __ENV_LPUT(env, elock)) != 0)
                 goto err;
         } else if (ret != DB_LOCK_NOTGRANTED ||
-                   ((txn != NULL && (F_ISSET(txn, TXN_NOWAIT))) || F2_ISSET(dbp, DB2_AM_NOWAIT)))
+                   ((txn != NULL && (f_isset((txn)->flags, TXN_NOWAIT))) || f2_isset(dbp, DB2_AM_NOWAIT)))
             goto err;
         else {
             /*
@@ -426,10 +426,10 @@ reopen:
              * any application level FCNTL semantics.
              */
             DB_ASSERT(env, !flags_isset(flags, DB_FCNTL_LOCKING));
-            if (!F_ISSET(dbp, DB_AM_INMEM))
+            if (!f_isset((dbp)->flags, DB_AM_INMEM))
                 CLOSE_HANDLE(dbp, fhp);
             if ((ret = __fop_lock_handle(env, dbp, locker, lockmode, &elock, 0)) != 0) {
-                if (F_ISSET(dbp, DB_AM_INMEM))
+                if (f_isset((dbp)->flags, DB_AM_INMEM))
                     RESET_MPF(dbp, 0);
                 goto err;
             }
@@ -440,7 +440,7 @@ reopen:
              * To be sure we have the correct information we
              * try again.
              */
-            if (F_ISSET(dbp, DB_AM_INMEM)) {
+            if (f_isset((dbp)->flags, DB_AM_INMEM)) {
                 RESET_MPF(dbp, 0);
                 MAKE_INMEM(dbp);
             }
@@ -456,7 +456,7 @@ reopen:
          * safe to check the rest of the meta data, since the file
          * will not be deleted out from under the handle.
          */
-        if (F_ISSET(dbp, DB_AM_INMEM)) {
+        if (f_isset((dbp)->flags, DB_AM_INMEM)) {
             if ((ret = __fop_inmem_read_meta(dbp, txn, name, flags, DB_SKIP_CHK)) != 0)
                 goto err;
         } else {
@@ -474,10 +474,10 @@ reopen:
          * handle because we reuse it below.  This is a case where
          * a 'was_inval' above is OK.
          */
-        if (F_ISSET(dbp, DB_AM_IN_RENAME)) {
+        if (f_isset((dbp)->flags, DB_AM_IN_RENAME)) {
             was_inval = 0;
             if (create_ok) {
-                if (F_ISSET(dbp, DB_AM_INMEM)) {
+                if (f_isset((dbp)->flags, DB_AM_INMEM)) {
                     RESET_MPF(dbp, DB_MPOOL_DISCARD);
                 } else
                     CLOSE_HANDLE(dbp, fhp);
@@ -521,7 +521,7 @@ reopen:
      * readonly clear that here.
      */
     flags_clear(&flags, DB_RDONLY);
-    F_CLR(dbp, DB_AM_RDONLY);
+    f_clear(&(dbp)->flags, DB_AM_RDONLY);
     ret = 0;
 
     /*
@@ -531,17 +531,17 @@ reopen:
      * the environment lock, while for on-disk files, we drop the env lock
      * and create into a temporary.
      */
-    if (!F_ISSET(dbp, DB_AM_INMEM) && (ret = __ENV_LPUT(env, elock)) != 0)
+    if (!f_isset((dbp)->flags, DB_AM_INMEM) && (ret = __ENV_LPUT(env, elock)) != 0)
         goto err;
 
 create:
-    if (txn != NULL && IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE)) {
+    if (txn != NULL && IS_REP_CLIENT(env) && !f_isset((dbp)->flags, DB_AM_NOT_DURABLE)) {
         __db_errx(env, DB_STR("0003", "Transactional create on replication client disallowed"));
         ret = EINVAL;
         goto err;
     }
 
-    if (F_ISSET(dbp, DB_AM_INMEM)) {
+    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
         if (LOGGING_ON(env) && (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
             return ret;
         if ((ret = __fop_inmem_create(dbp, name, txn, flags)) != 0)
@@ -571,7 +571,7 @@ create:
     }
 
 creat2:
-    if (!F_ISSET(dbp, DB_AM_INMEM)) {
+    if (!f_isset((dbp)->flags, DB_AM_INMEM)) {
         if ((ret = __db_appname(env, aflags, tmpname, &dbp->dirname, &real_tmpname)) != 0)
             goto err;
 
@@ -584,11 +584,11 @@ creat2:
             goto errmsg;
     }
 
-    if ((ret = __db_new_file(dbp, ip, F_ISSET(dbp, DB_AM_INMEM) ? txn : stxn, fhp, tmpname)) != 0)
+    if ((ret = __db_new_file(dbp, ip, f_isset((dbp)->flags, DB_AM_INMEM) ? txn : stxn, fhp, tmpname)) != 0)
         goto err;
 
     /* Output the REOPEN record after we create. */
-    if (F_ISSET(dbp, DB_AM_INMEM) && dbp->log_filename != NULL &&
+    if (f_isset((dbp)->flags, DB_AM_INMEM) && dbp->log_filename != NULL &&
         (ret = __dbreg_log_id(dbp, txn, dbp->log_filename->id, 0)) != 0)
         return ret;
 
@@ -604,15 +604,15 @@ creat2:
      * this is an in-memory file, we may or may not hold the environment
      * lock depending on how we got here.
      */
-    if (!F_ISSET(dbp, DB_AM_COMPENSATE) && !F_ISSET(dbp, DB_AM_RECOVER) && !LOCK_ISSET(elock))
+    if (!f_isset((dbp)->flags, DB_AM_COMPENSATE) && !f_isset((dbp)->flags, DB_AM_RECOVER) && !LOCK_ISSET(elock))
         GET_ENVLOCK(env, locker, &elock);
 
-    if (F_ISSET(dbp, DB_AM_IN_RENAME)) {
-        F_CLR(dbp, DB_AM_IN_RENAME);
+    if (f_isset((dbp)->flags, DB_AM_IN_RENAME)) {
+        f_clear(&(dbp)->flags, DB_AM_IN_RENAME);
         __txn_remrem(env, txn, real_name);
     } else if (name == tmpname) {
         /* We created it in place. */
-    } else if (!F_ISSET(dbp, DB_AM_INMEM) && __os_exists(env, real_name, NULL) == 0) {
+    } else if (!f_isset((dbp)->flags, DB_AM_INMEM) && __os_exists(env, real_name, NULL) == 0) {
         /*
          * Someone managed to create the file; remove our temp
          * and try to open the file that now exists.
@@ -633,7 +633,7 @@ creat2:
     if (name != NULL &&
         (ret = __fop_lock_handle(env, dbp, locker, DB_LOCK_WRITE, NULL,
                                  NOWAIT_FLAG(txn) |
-                                     (F2_ISSET(dbp, DB2_AM_NOWAIT) ? DB_LOCK_NOWAIT : 0))) != 0)
+                                     (f2_isset(dbp, DB2_AM_NOWAIT) ? DB_LOCK_NOWAIT : 0))) != 0)
         goto err;
     if (tmpname != NULL && tmpname != name &&
         (ret = __fop_rename(env, stxn, tmpname, name, &dbp->dirname, dbp->fileid, aflags, 1,
@@ -652,7 +652,7 @@ creat2:
     if (ret != 0)
         goto err;
 
-    F_SET(dbp, DB_AM_CREATED);
+    f_set(&(dbp)->flags, DB_AM_CREATED);
 
     if (0) {
 errmsg:
@@ -725,7 +725,7 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
         iopsize = DB_DEF_IOSIZE;
 
     dbp->pgsize = iopsize;
-    F_SET(dbp, DB_AM_PGDEF);
+    f_set(&(dbp)->flags, DB_AM_PGDEF);
 
     return 0;
 }
@@ -761,8 +761,8 @@ retry:
      * that if we fail in the middle of this routine, we discard from the
      * mpool any pages that we just created.
      */
-    if (F_ISSET(mdbp, DB_AM_CREATED))
-        F_SET(mdbp, DB_AM_DISCARD);
+    if (f_isset((mdbp)->flags, DB_AM_CREATED))
+        f_set(&(mdbp)->flags, DB_AM_DISCARD);
 
     /*
      * We are going to close this instance of the master, so we can
@@ -775,11 +775,11 @@ retry:
 
     /* Copy the pagesize and set the sub-database flag. */
     dbp->pgsize = mdbp->pgsize;
-    F_SET(dbp, DB_AM_SUBDB);
+    f_set(&(dbp)->flags, DB_AM_SUBDB);
 
     if (name != NULL && (ret = __db_master_update(mdbp, dbp, ip, txn, name, dbp->type, MU_OPEN,
                                                   NULL, flags)) != 0) {
-        if (ret == EBADF && F_ISSET(mdbp, DB_AM_RDONLY)) {
+        if (ret == EBADF && f_isset((mdbp)->flags, DB_AM_RDONLY)) {
             /* We need to reopen the master R/W to do the create. */
             if ((ret = __db_close(mdbp, txn, 0)) != 0)
                 goto err;
@@ -808,12 +808,12 @@ retry:
      */
 
     memcpy(dbp->fileid, mdbp->fileid, DB_FILE_ID_LEN);
-    lkmode = F_ISSET(dbp, DB_AM_CREATED) || flags_isset(flags, DB_WRITEOPEN) || F2_ISSET(dbp, DB2_AM_EXCL)
+    lkmode = f_isset((dbp)->flags, DB_AM_CREATED) || flags_isset(flags, DB_WRITEOPEN) || f2_isset(dbp, DB2_AM_EXCL)
                  ? DB_LOCK_WRITE
                  : DB_LOCK_READ;
     if ((ret = __fop_lock_handle(env, dbp, txn == NULL ? dbp->locker : txn->locker, lkmode, NULL,
                                  NOWAIT_FLAG(txn) |
-                                     (F2_ISSET(dbp, DB2_AM_NOWAIT) ? DB_LOCK_NOWAIT : 0))) != 0)
+                                     (f2_isset(dbp, DB2_AM_NOWAIT) ? DB_LOCK_NOWAIT : 0))) != 0)
         goto err;
 
     if ((ret = __db_init_subdb(mdbp, dbp, name, ip, txn)) != 0) {
@@ -821,9 +821,9 @@ retry:
          * If there was no transaction and we created this database,
          * then we need to undo the update of the master database.
          */
-        if (F_ISSET(dbp, DB_AM_CREATED) && txn == NULL)
+        if (f_isset((dbp)->flags, DB_AM_CREATED) && txn == NULL)
             (void)__db_master_update(mdbp, dbp, ip, txn, name, dbp->type, MU_REMOVE, NULL, 0);
-        F_CLR(dbp, DB_AM_CREATED);
+        f_clear(&(dbp)->flags, DB_AM_CREATED);
         goto err;
     }
 
@@ -836,8 +836,8 @@ retry:
      * the DB_AM_SWAP flag.  However, we use the master's metadata page and
      * that has already been swapped, so they get the is-swapped test wrong.
      */
-    F_CLR(dbp, DB_AM_SWAP);
-    F_SET(dbp, F_ISSET(mdbp, DB_AM_SWAP));
+    f_clear(&(dbp)->flags, DB_AM_SWAP);
+    f_set(&(dbp)->flags, f_isset((mdbp)->flags, DB_AM_SWAP));
 
     /*
      * In the file create case, these happen in separate places so we have
@@ -851,9 +851,9 @@ retry:
      * File exists and we have the appropriate locks; we should now
      * process a normal open.
      */
-    if (F_ISSET(mdbp, DB_AM_CREATED)) {
-        F_SET(dbp, DB_AM_CREATED_MSTR);
-        F_CLR(mdbp, DB_AM_DISCARD);
+    if (f_isset((mdbp)->flags, DB_AM_CREATED)) {
+        f_set(&(dbp)->flags, DB_AM_CREATED_MSTR);
+        f_clear(&(mdbp)->flags, DB_AM_DISCARD);
     }
 
     if (0) {
@@ -873,7 +873,7 @@ err:
      * before we register this event, we'd better remove any
      * events that we've already registered for the master.
      */
-    if (!F_ISSET(dbp, DB_AM_RECOVER) && IS_REAL_TXN(txn)) {
+    if (!f_isset((dbp)->flags, DB_AM_RECOVER) && IS_REAL_TXN(txn)) {
         /* Unregister old master events. */
         __txn_remlock(env, txn, &mdbp->handle_lock, DB_LOCK_INVALIDID);
 
@@ -891,7 +891,7 @@ err:
      * mpool.  If we're opening a subdb in an existing file, we can skip
      * the sync.
      */
-    if ((t_ret = __db_close(mdbp, txn, F_ISSET(dbp, DB_AM_CREATED_MSTR) ? 0 : DB_NOSYNC)) != 0 &&
+    if ((t_ret = __db_close(mdbp, txn, f_isset((dbp)->flags, DB_AM_CREATED_MSTR) ? 0 : DB_NOSYNC)) != 0 &&
         ret == 0)
         ret = t_ret;
 
@@ -923,7 +923,7 @@ retry:
         else if (dbp->locker == DB_LOCK_INVALIDID) {
             if ((ret = __lock_id(env, NULL, &dbp->locker)) != 0)
                 goto err;
-            if (txn != NULL && F_ISSET(txn, TXN_INFAMILY) &&
+            if (txn != NULL && f_isset((txn)->flags, TXN_INFAMILY) &&
                 (ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1)) != 0)
                 goto err;
         }
@@ -950,7 +950,7 @@ retry:
     GET_ENVLOCK(env, dbp->locker, &elock);
 
     /* Open database. */
-    if (F_ISSET(dbp, DB_AM_INMEM)) {
+    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
         if ((ret = __env_mpool(dbp, name, flags)) == 0)
             ret = __os_strdup(env, name, &dbp->dname);
     } else if (fhp == NULL)
@@ -959,7 +959,7 @@ retry:
         goto err;
 
     /* Get meta-data */
-    if (F_ISSET(dbp, DB_AM_INMEM))
+    if (f_isset((dbp)->flags, DB_AM_INMEM))
         ret = __fop_inmem_read_meta(dbp, txn, name, flags, DB_CHK_META);
     else if ((ret = __fop_read_meta(env, name, mbuf, sizeof(mbuf), fhp, 0, NULL)) == 0)
         ret = __db_meta_setup(env, dbp, name, (DBMETA *)mbuf, flags, DB_CHK_META | DB_CHK_NOLSN);
@@ -978,16 +978,16 @@ retry:
          * Close the file, block on the lock, clean up the dbp, and
          * then start all over again.
          */
-        if (!F_ISSET(dbp, DB_AM_INMEM) && !flags_isset(flags, DB_FCNTL_LOCKING)) {
+        if (!f_isset((dbp)->flags, DB_AM_INMEM) && !flags_isset(flags, DB_FCNTL_LOCKING)) {
             (void)__os_closehandle(env, fhp);
             fhp = NULL;
         }
-        if (ret != DB_LOCK_NOTGRANTED || (txn != NULL && F_ISSET(txn, TXN_NOWAIT)))
+        if (ret != DB_LOCK_NOTGRANTED || (txn != NULL && f_isset((txn)->flags, TXN_NOWAIT)))
             goto err;
         else if ((ret = __fop_lock_handle(env, dbp, dbp->locker, DB_LOCK_WRITE, &elock, 0)) != 0)
             goto err;
 
-        if (F_ISSET(dbp, DB_AM_INMEM)) {
+        if (f_isset((dbp)->flags, DB_AM_INMEM)) {
             (void)__lock_put(env, &dbp->handle_lock);
             (void)__db_refresh(dbp, txn, DB_NOSYNC, NULL, 1);
         } else {
@@ -998,7 +998,7 @@ retry:
         goto retry;
     } else if ((ret = __ENV_LPUT(env, elock)) != 0)
         goto err;
-    else if (F_ISSET(dbp, DB_AM_IN_RENAME))
+    else if (f_isset((dbp)->flags, DB_AM_IN_RENAME))
         ret = ENOENT;
 
     if (0) {
@@ -1015,8 +1015,8 @@ err:
      * we will handle the discard from the mpool later as it's the "real"
      * removal of the database.
      */
-    if (ret == 0 && !F_ISSET(dbp, DB_AM_INMEM))
-        F_SET(dbp, DB_AM_DISCARD);
+    if (ret == 0 && !f_isset((dbp)->flags, DB_AM_INMEM))
+        f_set(&(dbp)->flags, DB_AM_DISCARD);
     return ret;
 }
 
@@ -1067,7 +1067,7 @@ int __fop_read_meta( ENV *env, const char *name, uint8_t *buf, size_t size, DB_F
      */
     nr = 0;
     rbuf = buf;
-    if (size <= DBMETASIZE && F_ISSET(env->dbenv, DB_ENV_DIRECT_DB))
+    if (size <= DBMETASIZE && f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB))
         rbuf = ALIGNP_INC(alignbuf, DB_FOP_DIRECT_ALIGN);
 
     ret = __os_read(env, fhp, rbuf, size, &nr);
@@ -1130,16 +1130,16 @@ int __fop_dummy( DB *dbp, DB_TXN *txn, const char *old, const char *new)
     /* Create a dummy dbp handle. */
     if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
         goto err;
-    if (F_ISSET(dbp, DB_AM_NOT_DURABLE) && (ret = __db_set_flags(tmpdbp, DB_TXN_NOT_DURABLE)) != 0)
+    if (f_isset((dbp)->flags, DB_AM_NOT_DURABLE) && (ret = __db_set_flags(tmpdbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
     memset(mbuf, 0, sizeof(mbuf));
-    ret = F_ISSET(dbp, DB_AM_INMEM) ? __fop_inmem_dummy(tmpdbp, stxn, back, mbuf)
+    ret = f_isset((dbp)->flags, DB_AM_INMEM) ? __fop_inmem_dummy(tmpdbp, stxn, back, mbuf)
                                     : __fop_ondisk_dummy(tmpdbp, stxn, back, mbuf);
 
     if (ret != 0)
         goto err;
 
-    ret = F_ISSET(dbp, DB_AM_INMEM)
+    ret = f_isset((dbp)->flags, DB_AM_INMEM)
               ? __fop_inmem_swap(dbp, tmpdbp, stxn, old, new, back, txn->locker)
               : __fop_ondisk_swap(dbp, tmpdbp, stxn, old, new, back, txn->locker);
     stxn = NULL;
@@ -1174,7 +1174,7 @@ int __fop_dbrename(DB *dbp, const char *old, const char *new)
     real_old = NULL;
     LOCK_INIT(elock);
 
-    if (F_ISSET(dbp, DB_AM_INMEM)) {
+    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
         real_new = (char *)new;
         real_old = (char *)old;
     } else {
@@ -1192,7 +1192,7 @@ int __fop_dbrename(DB *dbp, const char *old, const char *new)
      * for ondisk files, but it's done memp_nameop for in-memory ones.
      */
     GET_ENVLOCK(env, dbp->locker, &elock);
-    ret = F_ISSET(dbp, DB_AM_INMEM) ? ENOENT : __os_exists(env, real_new, NULL);
+    ret = f_isset((dbp)->flags, DB_AM_INMEM) ? ENOENT : __os_exists(env, real_new, NULL);
 
     if (ret == 0) {
         ret = EEXIST;
@@ -1200,14 +1200,14 @@ int __fop_dbrename(DB *dbp, const char *old, const char *new)
         goto err;
     }
 
-    ret = __memp_nameop(env, dbp->fileid, new, real_old, real_new, F_ISSET(dbp, DB_AM_INMEM));
+    ret = __memp_nameop(env, dbp->fileid, new, real_old, real_new, f_isset((dbp)->flags, DB_AM_INMEM));
 
 err:
     if ((t_ret = __ENV_LPUT(env, elock)) != 0 && ret == 0)
         ret = t_ret;
-    if (!F_ISSET(dbp, DB_AM_INMEM) && real_old != NULL)
+    if (!f_isset((dbp)->flags, DB_AM_INMEM) && real_old != NULL)
         __os_free(env, real_old);
-    if (!F_ISSET(dbp, DB_AM_INMEM) && real_new != NULL)
+    if (!f_isset((dbp)->flags, DB_AM_INMEM) && real_new != NULL)
         __os_free(env, real_new);
     return ret;
 }
@@ -1222,7 +1222,7 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
     uint32_t dflags, *p32;
 
     env = dbp->env;
-    dflags = F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
+    dflags = f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
     MAKE_INMEM(dbp);
 
@@ -1281,7 +1281,7 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
             goto err;
     }
 
-    F_SET(dbp, DB_AM_CREATED);
+    f_set(&(dbp)->flags, DB_AM_CREATED);
 
 err:
     return ret;
@@ -1323,7 +1323,7 @@ static int __fop_ondisk_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *
 
     realname = NULL;
     env = dbp->env;
-    dflags = F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
+    dflags = f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
     if ((ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &realname)) != 0)
         goto err;
@@ -1409,7 +1409,7 @@ static int __fop_ondisk_swap( DB *dbp, DB *tmpdbp, DB_TXN *txn, const char *old,
     realold = realnew = NULL;
     LOCK_INIT(elock);
     fhp = NULL;
-    dflags = F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
+    dflags = f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
     if ((ret = __db_appname(env, DB_APP_DATA, new, &dbp->dirname, &realnew)) != 0)
         goto err;
@@ -1487,7 +1487,7 @@ retry:
              */
             (void)__lock_put(env, &tmpdbp->handle_lock);
             ret = EEXIST;
-        } else if (F_ISSET(tmpdbp, DB_AM_IN_RENAME))
+        } else if (f_isset((tmpdbp)->flags, DB_AM_IN_RENAME))
             /* We got the lock and are renaming it. */
             ret = 0;
         else { /* We got the lock, but the file exists. */
@@ -1529,7 +1529,7 @@ retry:
      * If the new name is available because it was previously renamed
      * remove it from the remove list.
      */
-    if (F_ISSET(tmpdbp, DB_AM_IN_RENAME))
+    if (f_isset((tmpdbp)->flags, DB_AM_IN_RENAME))
         __txn_remrem(env, parent, realnew);
 
     /* Now log the child information in the parent. */
@@ -1623,7 +1623,7 @@ retry:
             goto retry;
         } else {
             (void)__lock_put(env, &tmpdbp->handle_lock);
-            if (!F_ISSET(tmpdbp, DB_AM_IN_RENAME))
+            if (!f_isset((tmpdbp)->flags, DB_AM_IN_RENAME))
                 ret = EEXIST;
         }
         if (ret != 0)
@@ -1656,7 +1656,7 @@ retry:
      * of rename, then we need to delete it first, else nameop is
      * going to consider it an error.
      */
-    if (F_ISSET(tmpdbp, DB_AM_IN_RENAME)) {
+    if (f_isset((tmpdbp)->flags, DB_AM_IN_RENAME)) {
         if ((ret = __memp_nameop(env, tmpdbp->fileid, NULL, new, NULL, 1)) != 0)
             goto err;
         __txn_remrem(env, parent, new);

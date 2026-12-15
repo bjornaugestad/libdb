@@ -334,7 +334,7 @@ kill_all: /*
              */
             flags_clear(&flags, DB_CREATE | DB_RECOVER | DB_RECOVER_FATAL);
             orig_flags = dbenv->flags;
-            F_SET(dbenv, DB_ENV_FAILCHK);
+            f_set(&(dbenv)->flags, DB_ENV_FAILCHK);
             /* Attach to environment and subsystems. */
             if ((ret = __env_attach_regions(dbenv, flags, orig_flags, 0)) != 0)
                 goto sig_proc;

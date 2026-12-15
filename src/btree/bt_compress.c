@@ -86,7 +86,7 @@ static int __bam_compress_set_dbt(DB *dbp, DBT *dbt, const void *data, uint32_t 
     int ret;
 
     ret = 0;
-    DB_ASSERT(dbp->env, F_ISSET(dbt, DB_DBT_USERMEM));
+    DB_ASSERT(dbp->env, f_isset((dbt)->flags, DB_DBT_USERMEM));
 
     dbt->size = size;
     if (CMP_RESIZE_DBT(ret, dbp->env, dbt) != 0)
@@ -245,7 +245,7 @@ static int __bam_compress_marshal_data(DB *dbp, const DBT *data, DBT *destbuf)
     uint8_t *ptr;
 
     ret = 0;
-    DB_ASSERT(dbp->env, F_ISSET(destbuf, DB_DBT_USERMEM));
+    DB_ASSERT(dbp->env, f_isset((destbuf)->flags, DB_DBT_USERMEM));
 
     destbuf->size = __db_compress_count_int(data->size);
     destbuf->size += data->size;
@@ -663,7 +663,7 @@ static int __bamc_compress_seek(DBC *dbc, const DBT *seek_key, const DBT *seek_d
      * We allow seek_data to be 0 for __bamc_compress_get_set() with
      * DB_SET
      */
-    if (F_ISSET(dbp, DB_AM_DUPSORT) && seek_data != NULL) {
+    if (f_isset((dbp)->flags, DB_AM_DUPSORT) && seek_data != NULL) {
         if ((ret = __bam_compress_marshal_data(dbp, seek_data, &cp->compressed)) != 0)
             return ret;
 
@@ -673,7 +673,7 @@ static int __bamc_compress_seek(DBC *dbc, const DBT *seek_key, const DBT *seek_d
 
     CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, method | flags);
 
-    if (ret == 0 && F_ISSET(dbp, DB_AM_DUPSORT) && seek_data == NULL &&
+    if (ret == 0 && f_isset((dbp)->flags, DB_AM_DUPSORT) && seek_data == NULL &&
         __db_compare_both(dbp, seek_key, 0, &cp->key1, 0) == 0) {
         /*
          * Some entries for seek_key might be in the previous chunk,
@@ -705,7 +705,7 @@ static void __bamc_compress_reset(DBC *dbc)
     cp->prevcursor = 0;
     cp->prev2cursor = 0;
 
-    F_CLR(cp, C_COMPRESS_DELETED | C_COMPRESS_MODIFIED);
+    f_clear(&(cp)->flags, C_COMPRESS_DELETED | C_COMPRESS_MODIFIED);
 }
 
 /*
@@ -721,7 +721,7 @@ static int __bamc_compress_del_and_get_next(DBC *dbc, DBT *nextk, DBT *nextc)
 
     if ((ret = __dbc_dup(dbc, &dbc_n, DB_POSITION | DB_SHALLOW_DUP)) != 0)
         return ret;
-    F_SET(dbc_n, DBC_TRANSIENT);
+    f_set(&(dbc_n)->flags, DBC_TRANSIENT);
 
     if ((ret = __dbc_idel(dbc_n, 0)) != 0)
         goto err;
@@ -755,11 +755,11 @@ static int __bamc_compress_relocate(DBC *dbc)
 
     if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
         return ret;
-    F_SET(dbc_n, DBC_TRANSIENT);
+    f_set(&(dbc_n)->flags, DBC_TRANSIENT);
 
     cp_n = (BTREE_CURSOR *)dbc_n->internal;
 
-    if (F_ISSET(cp, C_COMPRESS_DELETED)) {
+    if (f_isset((cp)->flags, C_COMPRESS_DELETED)) {
         /* Find the position after the deleted entry again */
         ret = __bamc_compress_get_set(dbc_n, &cp->del_key, &cp->del_data, 0, 0);
         if (ret == DB_NOTFOUND) {
@@ -768,12 +768,12 @@ static int __bamc_compress_relocate(DBC *dbc)
         } else if (ret != 0)
             goto err;
 
-        F_SET(cp_n, C_COMPRESS_DELETED);
+        f_set(&(cp_n)->flags, C_COMPRESS_DELETED);
 
     } else if (cp->currentKey != NULL) {
         /* Find the current entry again */
         ret = __bamc_compress_get_set(dbc_n, cp->currentKey, cp->currentData,
-                                      F_ISSET(dbc->dbp, DB_AM_DUPSORT) ? DB_GET_BOTH : DB_SET, 0);
+                                      f_isset((dbc->dbp)->flags, DB_AM_DUPSORT) ? DB_GET_BOTH : DB_SET, 0);
 
         if (ret == DB_NOTFOUND) {
             /* The current entry has been deleted */
@@ -783,7 +783,7 @@ static int __bamc_compress_relocate(DBC *dbc)
             if ((ret = __bam_compress_set_dbt(dbc_n->dbp, &cp_n->del_data, cp->currentData->data,
                                               cp->currentData->size)) != 0)
                 return ret;
-            F_SET(cp_n, C_COMPRESS_DELETED);
+            f_set(&(cp_n)->flags, C_COMPRESS_DELETED);
             ret = 0;
         } else if (ret != 0)
             goto err;
@@ -922,7 +922,7 @@ store_current:
                 case DB_KEYLAST:
                 case DB_KEYFIRST:
                 case DB_NODUPDATA:
-                    if (cmp == 0 && bulk_ret == 0 && F_ISSET(dbp, DB_AM_DUPSORT)) {
+                    if (cmp == 0 && bulk_ret == 0 && f_isset((dbp)->flags, DB_AM_DUPSORT)) {
                         bulk_ret = __db_duperr(dbp, flags);
 
                         /*
@@ -1382,7 +1382,7 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
              */
             if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
                 goto end;
-            F_SET(dbc_n, DBC_TRANSIENT);
+            f_set(&(dbc_n)->flags, DBC_TRANSIENT);
 
             ret = __dbc_iput(dbc_n, &destkey, &destbuf, DB_KEYLAST);
 
@@ -1424,7 +1424,7 @@ static int __bamc_compress_get_prev(DBC *dbc, uint32_t flags)
     ret = 0;
     cp = (BTREE_CURSOR *)dbc->internal;
 
-    F_CLR(cp, C_COMPRESS_DELETED);
+    f_clear(&(cp)->flags, C_COMPRESS_DELETED);
 
     if (cp->prevKey != NULL) {
         /* Return the stored previous key */
@@ -1492,7 +1492,7 @@ static int __bamc_compress_get_prev_dup(DBC *dbc, uint32_t flags)
 
     /* If this is a deleted entry, del_key is already set, otherwise we
        have to set it now */
-    if (!F_ISSET(cp, C_COMPRESS_DELETED)) {
+    if (!f_isset((cp)->flags, C_COMPRESS_DELETED)) {
         if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                           cp->currentKey->size)) != 0)
             return ret;
@@ -1526,7 +1526,7 @@ static int __bamc_compress_get_prev_nodup(DBC *dbc, uint32_t flags)
      * If this is a deleted entry, del_key is already set, otherwise we
      * have to set it now.
      */
-    if (!F_ISSET(cp, C_COMPRESS_DELETED))
+    if (!f_isset((cp)->flags, C_COMPRESS_DELETED))
         if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                           cp->currentKey->size)) != 0)
             return ret;
@@ -1554,10 +1554,10 @@ static int __bamc_compress_get_next(DBC *dbc, uint32_t flags)
 
     cp = (BTREE_CURSOR *)dbc->internal;
 
-    if (F_ISSET(cp, C_COMPRESS_DELETED)) {
+    if (f_isset((cp)->flags, C_COMPRESS_DELETED)) {
         if (cp->currentKey == 0)
             return DB_NOTFOUND;
-        F_CLR(cp, C_COMPRESS_DELETED);
+        f_clear(&(cp)->flags, C_COMPRESS_DELETED);
         return 0;
     } else if (cp->currentKey) {
         ret = __bamc_next_decompress(dbc);
@@ -1597,14 +1597,14 @@ static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
     dbp = dbc->dbp;
     t = (BTREE *)dbp->bt_internal;
 
-    if (F_ISSET(cp, C_COMPRESS_DELETED)) {
+    if (f_isset((cp)->flags, C_COMPRESS_DELETED)) {
         /*
          * Check that the next entry has the same key as the
          * deleted entry.
          */
         if (cp->currentKey == 0)
             return DB_NOTFOUND;
-        F_CLR(cp, C_COMPRESS_DELETED);
+        f_clear(&(cp)->flags, C_COMPRESS_DELETED);
         return (t->bt_compare(dbp, cp->currentKey, &cp->del_key) == 0 ? 0 : DB_NOTFOUND);
     } else if (cp->currentKey == 0)
         return EINVAL;
@@ -1665,7 +1665,7 @@ static int __bamc_compress_get_next_nodup(DBC *dbc, uint32_t flags)
      * If this is a deleted entry, del_key is already set, otherwise
      * we have to set it now
      */
-    if (!F_ISSET(cp, C_COMPRESS_DELETED))
+    if (!f_isset((cp)->flags, C_COMPRESS_DELETED))
         if ((ret = __bam_compress_set_dbt(dbp, &cp->del_key, cp->currentKey->data,
                                           cp->currentKey->size)) != 0)
             return ret;
@@ -1695,7 +1695,7 @@ static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t metho
     if (method == DB_SET || method == DB_SET_RANGE)
         data = NULL;
 
-    F_CLR(cp, C_COMPRESS_DELETED);
+    f_clear(&(cp)->flags, C_COMPRESS_DELETED);
 
     ret = __bamc_compress_seek(dbc, key, data, flags);
     if (ret == DB_NOTFOUND)
@@ -1729,7 +1729,7 @@ static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t metho
         }
         break;
     case DB_GET_BOTH:
-        if (ret == 0 && (cmp != 0 || (!F_ISSET(dbp, DB_AM_DUPSORT) &&
+        if (ret == 0 && (cmp != 0 || (!f_isset((dbp)->flags, DB_AM_DUPSORT) &&
                                       __bam_defcmp(dbp, cp->currentData, data) != 0))) {
             /* We didn't find the key/data pair */
             ret = DB_NOTFOUND;
@@ -1857,7 +1857,7 @@ static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t 
              * duplicates into the buffer or return DB_BUFFER_SMALL.
              * [#17039]
              */
-            if (F_ISSET(dbc, DBC_FROM_DB_GET))
+            if (f_isset((dbc)->flags, DBC_FROM_DB_GET))
                 return DB_BUFFER_SMALL;
             break;
         }
@@ -1898,7 +1898,7 @@ static int __bamc_compress_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     switch (method) {
     case DB_CURRENT:
-        if (F_ISSET(cp, C_COMPRESS_DELETED))
+        if (f_isset((cp)->flags, C_COMPRESS_DELETED))
             ret = DB_KEYEMPTY;
         else if (cp->currentKey == NULL)
             ret = EINVAL;
@@ -1931,19 +1931,19 @@ static int __bamc_compress_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         break;
     case DB_SET:
         if (((BTREE *)dbc->dbp->bt_internal)->bt_compare == __bam_defcmp)
-            F_SET(key, DB_DBT_ISSET);
+            f_set(&(key)->flags, DB_DBT_ISSET);
         /* FALL THROUGH */
     case DB_SET_RANGE:
         ret = __bamc_compress_get_set(dbc, key, 0, method, flags);
         break;
     case DB_GET_BOTH:
-        if (!F_ISSET(dbc->dbp, DB_AM_DUPSORT) ||
+        if (!f_isset((dbc->dbp)->flags, DB_AM_DUPSORT) ||
             ((BTREE *)dbc->dbp->bt_internal)->compress_dup_compare == __bam_defcmp)
-            F_SET(data, DB_DBT_ISSET);
+            f_set(&(data)->flags, DB_DBT_ISSET);
         /* FALL THROUGH */
     case DB_GET_BOTH_RANGE:
         if (((BTREE *)dbc->dbp->bt_internal)->bt_compare == __bam_defcmp)
-            F_SET(key, DB_DBT_ISSET);
+            f_set(&(key)->flags, DB_DBT_ISSET);
         ret = __bamc_compress_get_set(dbc, key, data, method, flags);
         break;
     case DB_GET_BOTHC:
@@ -1959,15 +1959,15 @@ static int __bamc_compress_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     switch (multiple) {
     case 0:
-        if (!F_ISSET(key, DB_DBT_ISSET))
+        if (!f_isset((key)->flags, DB_DBT_ISSET))
             ret = __db_retcopy(dbc->env, key, cp->currentKey->data, cp->currentKey->size,
                                &dbc->rkey->data, &dbc->rkey->ulen);
-        if (!F_ISSET(data, DB_DBT_ISSET) && ret == 0)
+        if (!f_isset((data)->flags, DB_DBT_ISSET) && ret == 0)
             ret = __db_retcopy(dbc->env, data, cp->currentData->data, cp->currentData->size,
                                &dbc->rdata->data, &dbc->rdata->ulen);
         break;
     case DB_MULTIPLE:
-        if (!F_ISSET(key, DB_DBT_ISSET))
+        if (!f_isset((key)->flags, DB_DBT_ISSET))
             ret = __db_retcopy(dbc->env, key, cp->currentKey->data, cp->currentKey->size,
                                &dbc->rkey->data, &dbc->rkey->ulen);
         if (ret == 0)
@@ -1982,8 +1982,8 @@ static int __bamc_compress_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     }
 
 err:
-    F_CLR(key, DB_DBT_ISSET);
-    F_CLR(data, DB_DBT_ISSET);
+    f_clear(&(key)->flags, DB_DBT_ISSET);
+    f_clear(&(data)->flags, DB_DBT_ISSET);
 
     return ret;
 }
@@ -2017,7 +2017,7 @@ int __bamc_compress_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         break;
     }
 
-    if (F_ISSET(dbc, DBC_TRANSIENT))
+    if (f_isset((dbc)->flags, DBC_TRANSIENT))
         dbc_n = dbc;
     else {
         if ((ret = __dbc_dup(dbc, &dbc_n, tmp_flags)) != 0)
@@ -2027,7 +2027,7 @@ int __bamc_compress_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
          * We don't care about preserving the cursor's position on
          * error.
          */
-        F_SET(dbc_n, DBC_TRANSIENT);
+        f_set(&(dbc_n)->flags, DBC_TRANSIENT);
 
         COPY_RET_MEM(dbc, dbc_n);
     }
@@ -2069,18 +2069,18 @@ static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     switch (flags) {
     case DB_CURRENT:
-        if (cp->currentKey == 0 || F_ISSET(cp, C_COMPRESS_DELETED)) {
+        if (cp->currentKey == 0 || f_isset((cp)->flags, C_COMPRESS_DELETED)) {
             ret = DB_NOTFOUND;
             goto end;
         }
 
-        if (F_ISSET(data, DB_DBT_PARTIAL)) {
+        if (f_isset((data)->flags, DB_DBT_PARTIAL)) {
             if ((ret = __db_buildpartial(dbp, cp->currentData, data, &pdata)) != 0)
                 goto end;
             data = &pdata;
         }
 
-        if (F_ISSET(dbp, DB_AM_DUPSORT) &&
+        if (f_isset((dbp)->flags, DB_AM_DUPSORT) &&
             ((BTREE *)dbp->bt_internal)->compress_dup_compare(dbp, cp->currentData, data) != 0) {
             __db_errx(env, DB_STR("1032", "Existing data sorts differently from put data"));
             ret = EINVAL;
@@ -2106,7 +2106,7 @@ static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     case DB_OVERWRITE_DUP:
         switch (multi) {
         case 0:
-            if (F_ISSET(data, DB_DBT_PARTIAL)) {
+            if (f_isset((data)->flags, DB_DBT_PARTIAL)) {
                 if ((ret = __bamc_compress_get_set(dbc, key, data, DB_SET, 0)) != 0 &&
                     ret != DB_NOTFOUND)
                     goto end;
@@ -2148,7 +2148,7 @@ static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
             goto end;
         }
 
-        if (F_ISSET(data, DB_DBT_PARTIAL)) {
+        if (f_isset((data)->flags, DB_DBT_PARTIAL)) {
             if ((ret = __db_buildpartial(dbp, &empty, data, &pdata)) != 0)
                 goto end;
             data = &pdata;
@@ -2185,7 +2185,7 @@ int __bamc_compress_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
     }
 
-    if (F_ISSET(dbc, DBC_TRANSIENT))
+    if (f_isset((dbc)->flags, DBC_TRANSIENT))
         dbc_n = dbc;
     else {
         if ((ret = __dbc_dup(dbc, &dbc_n,
@@ -2196,7 +2196,7 @@ int __bamc_compress_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
          * We don't care about preserving the cursor's position on
          * error.
          */
-        F_SET(dbc_n, DBC_TRANSIENT);
+        f_set(&(dbc_n)->flags, DBC_TRANSIENT);
     }
 
     if ((ret = __bamc_compress_iput(dbc_n, key, data, flags)) != 0)
@@ -2222,7 +2222,7 @@ static int __bamc_compress_idel(DBC *dbc)
     dbp = dbc->dbp;
     cp = (BTREE_CURSOR *)dbc->internal;
 
-    if (F_ISSET(cp, C_COMPRESS_DELETED))
+    if (f_isset((cp)->flags, C_COMPRESS_DELETED))
         return DB_KEYEMPTY;
     if (cp->currentKey == 0)
         return DB_NOTFOUND;
@@ -2247,7 +2247,7 @@ static int __bamc_compress_idel(DBC *dbc)
         goto err;
 
     /* Mark current as being deleted */
-    F_SET(cp, C_COMPRESS_DELETED);
+    f_set(&(cp)->flags, C_COMPRESS_DELETED);
 
 err:
     return ret;
@@ -2265,7 +2265,7 @@ int __bamc_compress_del(DBC *dbc, uint32_t flags __attribute__((unused)))
         (ret = __bamc_compress_relocate(dbc)) != 0)
         return ret;
 
-    if (F_ISSET(dbc, DBC_TRANSIENT))
+    if (f_isset((dbc)->flags, DBC_TRANSIENT))
         dbc_n = dbc;
     else {
         if ((ret = __dbc_dup(dbc, &dbc_n, DB_POSITION)) != 0)
@@ -2275,7 +2275,7 @@ int __bamc_compress_del(DBC *dbc, uint32_t flags __attribute__((unused)))
          * We don't care about preserving the cursor's position on
          * error.
          */
-        F_SET(dbc_n, DBC_TRANSIENT);
+        f_set(&(dbc_n)->flags, DBC_TRANSIENT);
 
         COPY_RET_MEM(dbc, dbc_n);
     }
@@ -2329,7 +2329,7 @@ int __bamc_compress_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
 
     F_CLR((BTREE_CURSOR *)dbc->internal, C_COMPRESS_MODIFIED);
 
-    if (F_ISSET(dbc, DBC_TRANSIENT))
+    if (f_isset((dbc)->flags, DBC_TRANSIENT))
         dbc_n = dbc;
     else {
         if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
@@ -2339,7 +2339,7 @@ int __bamc_compress_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
          * We don't care about preserving the cursor's position on
          * error.
          */
-        F_SET(dbc_n, DBC_TRANSIENT);
+        f_set(&(dbc_n)->flags, DBC_TRANSIENT);
     }
 
     if ((ret = __bamc_compress_ibulk_del(dbc_n, key, flags)) != 0)
@@ -2369,7 +2369,7 @@ int __bamc_compress_count(DBC *dbc, db_recno_t *countp)
      * If the current entry is deleted use del_key, otherwise use
      * currentKey.
      */
-    if (F_ISSET(cp, C_COMPRESS_DELETED))
+    if (f_isset((cp)->flags, C_COMPRESS_DELETED))
         key = &cp->del_key;
     else
         key = cp->currentKey;
@@ -2379,7 +2379,7 @@ int __bamc_compress_count(DBC *dbc, db_recno_t *countp)
         return ret;
 
     /* We don't care about preserving the cursor's position on error */
-    F_SET(dbc_n, DBC_TRANSIENT);
+    f_set(&(dbc_n)->flags, DBC_TRANSIENT);
 
     /* Find the first duplicate */
     if ((ret = __bamc_compress_get_set(dbc_n, key, 0, DB_SET, 0)) != 0)
@@ -2421,8 +2421,8 @@ int __bamc_compress_cmp(DBC *dbc, DBC *other_dbc, int *result)
     cp = (BTREE_CURSOR *)dbc->internal;
     ocp = (BTREE_CURSOR *)other_dbc->internal;
 
-    if (F_ISSET(cp, C_COMPRESS_DELETED))
-        if (F_ISSET(ocp, C_COMPRESS_DELETED))
+    if (f_isset((cp)->flags, C_COMPRESS_DELETED))
+        if (f_isset((ocp)->flags, C_COMPRESS_DELETED))
             *result = __db_compare_both(dbp, &cp->del_key, &cp->del_data, &ocp->del_key,
                                         &ocp->del_data) == 0
                           ? 0
@@ -2440,7 +2440,7 @@ int __bamc_compress_cmp(DBC *dbc, DBC *other_dbc, int *result)
         if (cp->currentKey == 0)
             goto err;
 
-        if (F_ISSET(ocp, C_COMPRESS_DELETED))
+        if (f_isset((ocp)->flags, C_COMPRESS_DELETED))
             *result = __db_compare_both(dbp, cp->currentKey, cp->currentData, &ocp->del_key,
                                         &ocp->del_data) == 0
                           ? 0
@@ -2517,7 +2517,7 @@ int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
                                : (uint8_t *)new->compressed.data +
                                      (orig->prev2cursor - (uint8_t *)orig->compressed.data);
 
-        if (F_ISSET(orig, C_COMPRESS_DELETED)) {
+        if (f_isset((orig)->flags, C_COMPRESS_DELETED)) {
             if ((ret = __bam_compress_set_dbt(dbp, &new->del_key, orig->del_key.data,
                                               orig->del_key.size)) != 0)
                 return ret;
@@ -2674,7 +2674,7 @@ int __bam_compress_count(DBC *dbc, uint32_t *nkeysp, uint32_t *ndatap)
         return ret;
 
     /* We don't care about preserving the cursor's position on error */
-    F_SET(dbc_n, DBC_TRANSIENT);
+    f_set(&(dbc_n)->flags, DBC_TRANSIENT);
 
     cp_n = (BTREE_CURSOR *)dbc_n->internal;
 

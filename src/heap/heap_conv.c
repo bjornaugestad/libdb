@@ -21,7 +21,7 @@ int __heap_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
     PAGE *h;
 
     pginfo = (DB_PGINFO *)cookie->data;
-    if (!F_ISSET(pginfo, DB_AM_SWAP))
+    if (!f_isset((pginfo)->flags, DB_AM_SWAP))
         return 0;
 
     h = pp;
@@ -39,7 +39,7 @@ int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
     PAGE *h;
 
     pginfo = (DB_PGINFO *)cookie->data;
-    if (!F_ISSET(pginfo, DB_AM_SWAP))
+    if (!f_isset((pginfo)->flags, DB_AM_SWAP))
         return 0;
 
     h = pp;

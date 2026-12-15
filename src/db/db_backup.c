@@ -638,7 +638,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
      */
     if ((ret = __env_set_backup(env, 1)) != 0)
         goto end;
-    F_SET(dbenv, DB_ENV_HOTBACKUP);
+    f_set(&(dbenv)->flags, DB_ENV_HOTBACKUP);
     if (!flags_isset(flags, DB_BACKUP_UPDATE)) {
         if ((ret = backup_read_data_dir(dbenv, ip, env->db_home, target, flags)) != 0)
             goto err;
@@ -694,7 +694,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
     }
 
 err:
-    F_CLR(dbenv, DB_ENV_HOTBACKUP);
+    f_clear(&(dbenv)->flags, DB_ENV_HOTBACKUP);
     (void)__env_set_backup(env, 0);
 end:
     return ret;

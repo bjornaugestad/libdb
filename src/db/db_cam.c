@@ -40,23 +40,23 @@ static inline int __dbc_put_secondaries __P((DBC *, DBT *, DBT *, DBT *, int, DB
      * it to a write lock.						\
      */                                                                                    \
     if (CDB_LOCKING(env)) {                                                                        \
-        if (!F_ISSET(dbc, DBC_WRITECURSOR | DBC_WRITER))                                           \
+        if (!f_isset((dbc)->flags, DBC_WRITECURSOR | DBC_WRITER))                                           \
             return (__db_wrlock_err(env));                                                         \
                                                                                                    \
-        if (F_ISSET(dbc, DBC_WRITECURSOR) &&                                                       \
+        if (f_isset((dbc)->flags, DBC_WRITECURSOR) &&                                                       \
             (ret = __lock_get(env, (dbc)->locker, DB_LOCK_UPGRADE, &(dbc)->lock_dbt,               \
                               DB_LOCK_WRITE, &(dbc)->mylock)) != 0)                                \
             return ret;                                                                          \
     }
 #define CDB_LOCKING_DONE(env, dbc)                                                                 \
     /* Release the upgraded lock. */                                                               \
-    if (F_ISSET(dbc, DBC_WRITECURSOR))                                                             \
+    if (f_isset((dbc)->flags, DBC_WRITECURSOR))                                                             \
         (void)__lock_downgrade(env, &(dbc)->mylock, DB_LOCK_IWRITE, 0);
 
 #define SET_READ_LOCKING_FLAGS(dbc, var)                                                           \
     do {                                                                                           \
         var = 0;                                                                                   \
-        if (!F_ISSET(dbc, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED)) {                            \
+        if (!f_isset((dbc)->flags, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED)) {                            \
             if (flags_isset(flags, DB_READ_COMMITTED))                                                       \
                 var = DBC_READ_COMMITTED | DBC_WAS_READ_COMMITTED;                                 \
             if (flags_isset(flags, DB_READ_UNCOMMITTED))                                                     \
@@ -102,18 +102,18 @@ int __dbc_close(DBC *dbc)
     if (opd != NULL) {
         struct __cq_part *opd_cqp = DB_CURSOR_PART(opd);
 
-        DB_ASSERT(env, F_ISSET(opd, DBC_ACTIVE));
+        DB_ASSERT(env, f_isset((opd)->flags, DBC_ACTIVE));
         CQ_LOCK(env, opd_cqp);
-        F_CLR(opd, DBC_ACTIVE);
+        f_clear(&(opd)->flags, DBC_ACTIVE);
         TAILQ_REMOVE(&opd_cqp->active_queue, opd, links);
         CQ_UNLOCK(env, opd_cqp);
     }
     {
         struct __cq_part *dbc_cqp = DB_CURSOR_PART(dbc);
 
-        DB_ASSERT(env, F_ISSET(dbc, DBC_ACTIVE));
+        DB_ASSERT(env, f_isset((dbc)->flags, DBC_ACTIVE));
         CQ_LOCK(env, dbc_cqp);
-        F_CLR(dbc, DBC_ACTIVE);
+        f_clear(&(dbc)->flags, DBC_ACTIVE);
         TAILQ_REMOVE(&dbc_cqp->active_queue, dbc, links);
         CQ_UNLOCK(env, dbc_cqp);
     }
@@ -143,10 +143,10 @@ int __dbc_close(DBC *dbc)
     /*
      * Remove this cursor's locker ID from its family.
      */
-    if (F_ISSET(dbc, DBC_OWN_LID) && F_ISSET(dbc, DBC_FAMILY)) {
+    if (f_isset((dbc)->flags, DBC_OWN_LID) && f_isset((dbc)->flags, DBC_FAMILY)) {
         if ((t_ret = __lock_familyremove(env->lk_handle, dbc->lref)) != 0 && ret == 0)
             ret = t_ret;
-        F_CLR(dbc, DBC_FAMILY);
+        f_clear(&(dbc)->flags, DBC_FAMILY);
     }
 
     if ((txn = dbc->txn) != NULL)
@@ -170,7 +170,7 @@ int __dbc_close(DBC *dbc)
         CQ_UNLOCK(env, dbc_cqp);
     }
 
-    if (txn != NULL && F_ISSET(txn, TXN_PRIVATE) && txn->cursors == 0 &&
+    if (txn != NULL && f_isset((txn)->flags, TXN_PRIVATE) && txn->cursors == 0 &&
         (t_ret = __txn_commit(txn, 0)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -212,7 +212,7 @@ int __dbc_destroy(DBC *dbc)
     /*
      * Release the lock id for this cursor.
      */
-    if (LOCKING_ON(env) && F_ISSET(dbc, DBC_OWN_LID) &&
+    if (LOCKING_ON(env) && f_isset((dbc)->flags, DBC_OWN_LID) &&
         (t_ret = __lock_id_free(env, dbc->lref)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -389,7 +389,7 @@ int __dbc_del(DBC *dbc, uint32_t flags)
     env = dbp->env;
 
     CDB_LOCKING_INIT(env, dbc);
-    F_CLR(dbc, DBC_ERROR);
+    f_clear(&(dbc)->flags, DBC_ERROR);
 
     /*
      * If we're a secondary index, and DB_UPDATE_SECONDARY isn't set
@@ -399,7 +399,7 @@ int __dbc_del(DBC *dbc, uint32_t flags)
      * Note that this will delete the current item;  we don't need to
      * delete it ourselves as well, so we can just goto done.
      */
-    if (flags != DB_UPDATE_SECONDARY && F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (flags != DB_UPDATE_SECONDARY && f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         ret = __dbc_del_secondary(dbc);
         goto done;
     }
@@ -430,7 +430,7 @@ done:
     CDB_LOCKING_DONE(env, dbc);
 
     if (!DB_RETOK_DBCDEL(ret))
-        F_SET(dbc, DBC_ERROR);
+        f_set(&(dbc)->flags, DBC_ERROR);
     return ret;
 }
 
@@ -472,7 +472,7 @@ int __dbc_idel(DBC *dbc, uint32_t flags)
      * to explicitly downgrade this lock.  The closed cursor
      * may only have had a read lock.
      */
-    if (ret == 0 && F_ISSET(dbp, DB_AM_READ_UNCOMMITTED) &&
+    if (ret == 0 && f_isset((dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
         dbc->internal->lock_mode == DB_LOCK_WRITE) {
         if ((ret = __TLPUT(dbc, dbc->internal->lock)) == 0)
             dbc->internal->lock_mode = DB_LOCK_WWRITE;
@@ -501,7 +501,7 @@ int __dbc_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
     DB_ASSERT(env, DB_IS_COMPRESSED(dbc->dbp));
 
     CDB_LOCKING_INIT(env, dbc);
-    F_CLR(dbc, DBC_ERROR);
+    f_clear(&(dbc)->flags, DBC_ERROR);
 
     ret = __bamc_compress_bulk_del(dbc, key, flags);
 
@@ -563,7 +563,7 @@ int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
     env = dbp->env;
 
     if ((ret = __db_cursor_int(dbp, dbc_orig->thread_info, dbc_orig->txn, dbc_orig->dbtype,
-                               dbc_orig->internal->root, F_ISSET(dbc_orig, DBC_OPD) | DBC_DUPLICATE,
+                               dbc_orig->internal->root, f_isset((dbc_orig)->flags, DBC_OPD) | DBC_DUPLICATE,
                                dbc_orig->locker, &dbc_n)) != 0)
         return ret;
 
@@ -606,7 +606,7 @@ int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
             ret = __db_unknown_type(env, "__dbc_idup", dbc_orig->dbtype);
             goto err;
         }
-    } else if (F_ISSET(dbc_orig, DBC_BULK)) {
+    } else if (f_isset((dbc_orig)->flags, DBC_BULK)) {
         /*
          * For bulk cursors, remember what page were on, even if we
          * don't know that the next operation will be nearby.
@@ -615,16 +615,16 @@ int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
     }
 
     /* Copy the locking flags to the new cursor. */
-    F_SET(dbc_n, F_ISSET(dbc_orig,
+    f_set(&(dbc_n)->flags, f_isset((dbc_orig)->flags,
                          DBC_BULK | DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED | DBC_WRITECURSOR));
 
     /*
      * If we're in CDB and this isn't an offpage dup cursor, then
      * we need to get a lock for the duplicated cursor.
      */
-    if (CDB_LOCKING(env) && !F_ISSET(dbc_n, DBC_OPD) &&
+    if (CDB_LOCKING(env) && !f_isset((dbc_n)->flags, DBC_OPD) &&
         (ret = __lock_get(env, dbc_n->locker, 0, &dbc_n->lock_dbt,
-                          F_ISSET(dbc_orig, DBC_WRITECURSOR) ? DB_LOCK_IWRITE : DB_LOCK_READ,
+                          f_isset((dbc_orig)->flags, DBC_WRITECURSOR) ? DB_LOCK_IWRITE : DB_LOCK_READ,
                           &dbc_n->mylock)) != 0)
         goto err;
 
@@ -691,9 +691,9 @@ int __dbc_newopd(DBC *dbc_parent, db_pgno_t root, DBC *oldopd, DBC **dbcp)
  */
 int __dbc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    F_CLR(dbc, DBC_ERROR);
+    f_clear(&(dbc)->flags, DBC_ERROR);
 #ifdef HAVE_PARTITION
-    if (F_ISSET(dbc, DBC_PARTITIONED))
+    if (f_isset((dbc)->flags, DBC_PARTITIONED))
         return (__partc_get(dbc, key, data, flags));
 #endif
 
@@ -754,13 +754,13 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      */
     if (flags == DB_GET_RECNO) {
         if (tmp_rmw)
-            F_SET(dbc, DBC_RMW);
-        F_SET(dbc, tmp_read_locking);
+            f_set(&(dbc)->flags, DBC_RMW);
+        f_set(&(dbc)->flags, tmp_read_locking);
         ret = __bamc_rget(dbc, data);
         if (tmp_rmw)
-            F_CLR(dbc, DBC_RMW);
+            f_clear(&(dbc)->flags, DBC_RMW);
         /* Clear the temp flags, but leave WAS_READ_COMMITTED. */
-        F_CLR(dbc, tmp_read_locking & ~DBC_WAS_READ_COMMITTED);
+        f_clear(&(dbc)->flags, tmp_read_locking & ~DBC_WAS_READ_COMMITTED);
         return ret;
     }
 
@@ -769,9 +769,9 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     /* Don't return the key or data if it was passed to us. */
     if (!DB_RETURNS_A_KEY(dbp, flags))
-        F_SET(key, DB_DBT_ISSET);
+        f_set(&(key)->flags, DB_DBT_ISSET);
     if (flags == DB_GET_BOTH && (dbp->dup_compare == NULL || dbp->dup_compare == __bam_defcmp))
-        F_SET(data, DB_DBT_ISSET);
+        f_set(&(data)->flags, DB_DBT_ISSET);
 
     /*
      * If we have an off-page duplicates cursor, and the operation applies
@@ -789,7 +789,7 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
                             flags == DB_NEXT_DUP || flags == DB_PREV || flags == DB_PREV_DUP)) {
         if (tmp_rmw && (ret = dbc->am_writelock(dbc)) != 0)
             goto err;
-        if (F_ISSET(dbc, DBC_TRANSIENT))
+        if (f_isset((dbc)->flags, DBC_TRANSIENT))
             opd = cp->opd;
         else if ((ret = __dbc_idup(cp->opd, &opd, DB_POSITION)) != 0)
             goto err;
@@ -804,12 +804,12 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         if (ret == DB_NOTFOUND && (flags == DB_PREV || flags == DB_NEXT)) {
             ret = __dbc_close(opd);
             opd = NULL;
-            if (F_ISSET(dbc, DBC_TRANSIENT))
+            if (f_isset((dbc)->flags, DBC_TRANSIENT))
                 cp->opd = NULL;
         }
         if (ret != 0)
             goto err;
-    } else if (cp->opd != NULL && F_ISSET(dbc, DBC_TRANSIENT)) {
+    } else if (cp->opd != NULL && f_isset((dbc)->flags, DBC_TRANSIENT)) {
         if ((ret = __dbc_close(cp->opd)) != 0)
             goto err;
         cp->opd = NULL;
@@ -839,7 +839,7 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * If this cursor is going to be closed immediately, we don't
      * need to take precautions to clean it up on error.
      */
-    if (F_ISSET(dbc, DBC_TRANSIENT | DBC_PARTITIONED))
+    if (f_isset((dbc)->flags, DBC_TRANSIENT | DBC_PARTITIONED))
         dbc_n = dbc;
     else {
         ret = __dbc_idup(dbc, &dbc_n, tmp_flags);
@@ -850,18 +850,18 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     }
 
     if (tmp_rmw)
-        F_SET(dbc_n, DBC_RMW);
-    F_SET(dbc_n, tmp_read_locking);
+        f_set(&(dbc_n)->flags, DBC_RMW);
+    f_set(&(dbc_n)->flags, tmp_read_locking);
 
     switch (multi) {
     case DB_MULTIPLE:
-        F_SET(dbc_n, DBC_MULTIPLE);
+        f_set(&(dbc_n)->flags, DBC_MULTIPLE);
         break;
     case DB_MULTIPLE_KEY:
-        F_SET(dbc_n, DBC_MULTIPLE_KEY);
+        f_set(&(dbc_n)->flags, DBC_MULTIPLE_KEY);
         break;
     case DB_MULTIPLE | DB_MULTIPLE_KEY:
-        F_SET(dbc_n, DBC_MULTIPLE | DBC_MULTIPLE_KEY);
+        f_set(&(dbc_n)->flags, DBC_MULTIPLE | DBC_MULTIPLE_KEY);
         break;
     case 0:
     default:
@@ -872,15 +872,15 @@ retry:
     pgno = PGNO_INVALID;
     ret = dbc_n->am_get(dbc_n, key, data, flags, &pgno);
     if (tmp_rmw)
-        F_CLR(dbc_n, DBC_RMW);
+        f_clear(&(dbc_n)->flags, DBC_RMW);
     /*
      * Clear the temporary locking flags in the new cursor.  The user's
      * (old) cursor needs to have the WAS_READ_COMMITTED flag because this
      * is used on the next call on that cursor.
      */
-    F_CLR(dbc_n, tmp_read_locking);
-    F_SET(dbc, tmp_read_locking & DBC_WAS_READ_COMMITTED);
-    F_CLR(dbc_n, DBC_MULTIPLE | DBC_MULTIPLE_KEY);
+    f_clear(&(dbc_n)->flags, tmp_read_locking);
+    f_set(&(dbc)->flags, tmp_read_locking & DBC_WAS_READ_COMMITTED);
+    f_clear(&(dbc_n)->flags, DBC_MULTIPLE | DBC_MULTIPLE_KEY);
     if (ret != 0)
         goto err;
 
@@ -964,7 +964,7 @@ done: /*
      * either, should we?
      */
     cp_n = dbc_n == NULL ? dbc->internal : dbc_n->internal;
-    if (!F_ISSET(key, DB_DBT_ISSET)) {
+    if (!f_isset((key)->flags, DB_DBT_ISSET)) {
         if (cp_n->page == NULL &&
             (ret = __memp_fget(mpf, &cp_n->pgno, dbc->thread_info, dbc->txn, 0, &cp_n->page)) != 0)
             goto err;
@@ -978,7 +978,7 @@ done: /*
              * don't want to copy the data, so we set the ulen to
              * zero before calling __db_ret.
              */
-            if (ret == DB_BUFFER_SMALL && F_ISSET(data, DB_DBT_USERMEM)) {
+            if (ret == DB_BUFFER_SMALL && f_isset((data)->flags, DB_DBT_USERMEM)) {
                 key_small = 1;
                 orig_ulen = data->ulen;
                 data->ulen = 0;
@@ -999,7 +999,7 @@ done: /*
              * might need to be preserved.
              */
             if ((!(multi & DB_MULTIPLE_KEY) && dbc->internal->opd == NULL) ||
-                F_ISSET(dbc, DBC_TRANSIENT | DBC_PARTITIONED))
+                f_isset((dbc)->flags, DBC_TRANSIENT | DBC_PARTITIONED))
                 dbc_n = dbc;
             else {
                 if ((ret = __dbc_idup(dbc, &dbc_n, DB_POSITION)) != 0)
@@ -1031,7 +1031,7 @@ done: /*
          */
         data->size = data->ulen;
         ret = dbc_n->am_bulk(dbc_n, data, flags | multi);
-    } else if (!F_ISSET(data, DB_DBT_ISSET)) {
+    } else if (!f_isset((data)->flags, DB_DBT_ISSET)) {
         ddbc = opd != NULL ? opd : cp_n->opd != NULL ? cp_n->opd : dbc_n;
         cp = ddbc->internal;
         if (cp->page == NULL &&
@@ -1045,8 +1045,8 @@ done: /*
     }
 
 err: /* Don't pass DB_DBT_ISSET back to application level, error or no. */
-    F_CLR(key, DB_DBT_ISSET);
-    F_CLR(data, DB_DBT_ISSET);
+    f_clear(&(key)->flags, DB_DBT_ISSET);
+    f_clear(&(data)->flags, DB_DBT_ISSET);
 
     /* Cleanup and cursor resolution. */
     if (opd != NULL) {
@@ -1057,7 +1057,7 @@ err: /* Don't pass DB_DBT_ISSET back to application level, error or no. */
          * about the referencing page or cursor we need
          * to peek at the OPD cursor and get the lock here.
          */
-        if (F_ISSET(dbp, DB_AM_READ_UNCOMMITTED) &&
+        if (f_isset((dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
             F_ISSET((BTREE_CURSOR *)dbc->internal->opd->internal, C_DELETED))
             if ((t_ret = dbc->am_writelock(dbc)) != 0 && ret == 0)
                 ret = t_ret;
@@ -1156,7 +1156,7 @@ static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_
      * If this cursor is going to be closed immediately, we don't
      * need to take precautions to clean it up on error.
      */
-    if (F_ISSET(dbc, DBC_TRANSIENT))
+    if (f_isset((dbc)->flags, DBC_TRANSIENT))
         dbc_n = dbc;
     else if ((ret = __dbc_idup(dbc, &dbc_n, 0)) != 0)
         goto err;
@@ -1242,7 +1242,7 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
          */
         DB_ASSERT(env, flags != DB_CURRENT);
 
-        F_SET(pkey, DB_DBT_ISSET);
+        f_set(&(pkey)->flags, DB_DBT_ISSET);
         ret = __dbc_get(pdbc, pkey, orig_data, rmw | DB_SET);
         if (ret == DB_KEYEMPTY || ret == DB_NOTFOUND) {
             fld_set(&(*put_statep), DBC_PUT_NODEL);
@@ -1308,7 +1308,7 @@ static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
          * If we're doing a partial put, the data we want are already
          * in out_data.data; we just need to pad.
          */
-        if (F_ISSET(data, DB_DBT_PARTIAL)) {
+        if (f_isset((data)->flags, DB_DBT_PARTIAL)) {
             if ((ret = __os_realloc(env, re_len, &out_data->data)) != 0)
                 return ret;
             /*
@@ -1374,7 +1374,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
         if ((ret = sdbp->s_callback(sdbp, pkey, data, skeyp)) != 0) {
             /* Not indexing is equivalent to an empty key set. */
             if (ret == DB_DONOTINDEX) {
-                F_SET(skeyp, DB_DBT_MULTIPLE);
+                f_set(&(skeyp)->flags, DB_DBT_MULTIPLE);
                 skeyp->size = 0;
                 ret = 0;
             } else
@@ -1398,33 +1398,33 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          * this check before setting DB_DBT_ISSET, otherwise __dbc_get
          * will overwrite the flag values.
          */
-        if (F_ISSET(skeyp, DB_DBT_MULTIPLE)) {
+        if (f_isset((skeyp)->flags, DB_DBT_MULTIPLE)) {
 #ifdef DIAGNOSTIC
             __db_check_skeyset(sdbp, skeyp);
 #endif
             for (tskeyp = (DBT *)skeyp->data, nskey = skeyp->size; nskey > 0; nskey--, tskeyp++) {
                 if (fdbc != NULL) {
                     memset(&fdata, 0, sizeof(DBT));
-                    F_SET(&fdata, DB_DBT_PARTIAL | DB_DBT_USERMEM);
+                    f_set(&(&fdata)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
                     if ((ret = __dbc_get(fdbc, tskeyp, &fdata, DB_SET | rmw)) == DB_NOTFOUND ||
                         ret == DB_KEYEMPTY) {
                         ret = DB_FOREIGN_CONFLICT;
                         break;
                     }
                 }
-                F_SET(tskeyp, DB_DBT_ISSET);
+                f_set(&(tskeyp)->flags, DB_DBT_ISSET);
             }
             tskeyp = (DBT *)skeyp->data;
             nskey = skeyp->size;
         } else {
             if (fdbc != NULL) {
                 memset(&fdata, 0, sizeof(DBT));
-                F_SET(&fdata, DB_DBT_PARTIAL | DB_DBT_USERMEM);
+                f_set(&(&fdata)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
                 if ((ret = __dbc_get(fdbc, skeyp, &fdata, DB_SET | rmw)) == DB_NOTFOUND ||
                     ret == DB_KEYEMPTY)
                     ret = DB_FOREIGN_CONFLICT;
             }
-            F_SET(skeyp, DB_DBT_ISSET);
+            f_set(&(skeyp)->flags, DB_DBT_ISSET);
             tskeyp = skeyp;
             nskey = 1;
         }
@@ -1471,7 +1471,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          */
         if (CDB_LOCKING(env)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
-            F_SET(sdbc, DBC_WRITER);
+            f_set(&(sdbc)->flags, DBC_WRITER);
         }
 
         /*
@@ -1484,7 +1484,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
 
         for (; nskey > 0 && ret == 0; nskey--, tskeyp++) {
             /* Skip this key if it is already in the database. */
-            if (!F_ISSET(tskeyp, DB_DBT_ISSET))
+            if (!f_isset((tskeyp)->flags, DB_DBT_ISSET))
                 continue;
 
             /*
@@ -1519,10 +1519,10 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
              *	error;  and if the secondary does not exist,
              *	put it.
              */
-            if (!F_ISSET(sdbp, DB_AM_DUP)) {
+            if (!f_isset((sdbp)->flags, DB_AM_DUP)) {
                 /* Case 3. */
                 memset(&oldpkey, 0, sizeof(DBT));
-                F_SET(&oldpkey, DB_DBT_MALLOC);
+                f_set(&(&oldpkey)->flags, DB_DBT_MALLOC);
                 ret = __dbc_get(sdbc, tskeyp, &oldpkey, rmw | DB_SET);
                 if (ret == 0) {
                     cmp = __bam_defcmp(sdbp, &oldpkey, pkey);
@@ -1541,7 +1541,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
                 }
                 if (ret != DB_NOTFOUND && ret != DB_KEYEMPTY)
                     break;
-            } else if (!F_ISSET(sdbp, DB_AM_DUPSORT)) {
+            } else if (!f_isset((sdbp)->flags, DB_AM_DUPSORT)) {
                 /* Case 2. */
                 DB_INIT_DBT(tempskey, tskeyp->data, tskeyp->size);
                 DB_INIT_DBT(temppkey, pkey->data, pkey->size);
@@ -1575,7 +1575,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          * it later before deleting the old one.  We can't set it
          * earlier or it would be cleared in the calls above.
          */
-        F_SET(skeyp, DB_DBT_ISSET);
+        f_set(&(skeyp)->flags, DB_DBT_ISSET);
     }
 err:
     if (sdbp != NULL && (t_ret = __db_s_done(sdbp, dbc->txn)) != 0 && ret == 0)
@@ -1608,7 +1608,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * access the data DBT information.  Set DB_DBT_MALLOC so we don't risk
      * modification of the data between our uses of it.
      */
-    F_SET(&olddata, DB_DBT_MALLOC);
+    f_set(&(&olddata)->flags, DB_DBT_MALLOC);
 
     /*
      * We have at least one secondary which we may need to update.
@@ -1714,7 +1714,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      */
     if (flags == DB_NOOVERWRITE) {
         /* Don't bother retrieving the data. */
-        F_SET(key, DB_DBT_ISSET);
+        f_set(&(key)->flags, DB_DBT_ISSET);
         olddata.dlen = 0;
         olddata.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
         ret = __dbc_get(dbc, key, &olddata, DB_SET);
@@ -1728,7 +1728,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     /*
      * Check for partial puts using DB_DBT_PARTIAL (Step 2).
      */
-    if (F_ISSET(data, DB_DBT_PARTIAL)) {
+    if (f_isset((data)->flags, DB_DBT_PARTIAL)) {
         if ((ret = __dbc_put_partial(dbc, key, data, &olddata, &newdata, &put_state, flags)) != 0)
             goto err;
     } else {
@@ -1738,7 +1738,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     /*
      * Check for partial puts, with fixed length record databases (Step 2).
      */
-    if ((dbp->type == DB_RECNO && F_ISSET(dbp, DB_AM_FIXEDLEN)) || (dbp->type == DB_QUEUE)) {
+    if ((dbp->type == DB_RECNO && f_isset((dbp)->flags, DB_AM_FIXEDLEN)) || (dbp->type == DB_QUEUE)) {
         if ((ret = __dbc_put_fixed_len(dbc, data, &newdata)) != 0)
             goto err;
     }
@@ -1762,7 +1762,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     if ((ret = __dbc_idup(dbc, &pdbc, 0)) != 0)
         goto err;
     DB_ASSERT(env, flags != DB_CURRENT);
-    F_SET(key, DB_DBT_ISSET);
+    f_set(&(key)->flags, DB_DBT_ISSET);
     ret = __dbc_get(pdbc, key, &olddata, rmw | DB_SET);
     if (ret == DB_KEYEMPTY || ret == DB_NOTFOUND) {
         fld_set(&(put_state), DBC_PUT_NODEL);
@@ -1815,7 +1815,7 @@ err:
 
     if (all_skeys != NULL) {
         for (skeyp = all_skeys; skeyp - all_skeys < s_count; skeyp++) {
-            if (F_ISSET(skeyp, DB_DBT_MULTIPLE)) {
+            if (f_isset((skeyp)->flags, DB_DBT_MULTIPLE)) {
                 for (nskey = skeyp->size, tskeyp = (DBT *)skeyp->data; nskey > 0; nskey--, tskeyp++)
                     FREE_IF_NEEDED(env, tskeyp);
             }
@@ -1836,7 +1836,7 @@ int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     dbp = dbc->dbp;
     ret = 0;
-    F_CLR(dbc, DBC_ERROR);
+    f_clear(&(dbc)->flags, DBC_ERROR);
 
     /*
      * Putting to secondary indices is forbidden;  when we need to
@@ -1853,7 +1853,7 @@ int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * to test for it explicitly.
      */
     if (flags == DB_UPDATE_SECONDARY || flags == 0 ||
-        (flags == DB_OVERWRITE_DUP && !F_ISSET(dbp, DB_AM_DUPSORT)))
+        (flags == DB_OVERWRITE_DUP && !f_isset((dbp)->flags, DB_AM_DUPSORT)))
         flags = DB_KEYLAST;
 
     CDB_LOCKING_INIT(dbc->env, dbc);
@@ -1949,7 +1949,7 @@ int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * If this cursor is going to be closed immediately, we don't
      * need to take precautions to clean it up on error.
      */
-    if (F_ISSET(dbc, DBC_TRANSIENT | DBC_PARTITIONED))
+    if (f_isset((dbc)->flags, DBC_TRANSIENT | DBC_PARTITIONED))
         dbc_n = dbc;
     else if ((ret = __dbc_idup(dbc, &dbc_n, tmp_flags)) != 0)
         goto err;
@@ -1981,7 +1981,7 @@ int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 done:
 err: /* Cleanup and cursor resolution. */
     if (dbc_n != NULL && !DB_RETOK_DBCPUT(ret))
-        F_SET(dbc_n, DBC_ERROR);
+        f_set(&(dbc_n)->flags, DBC_ERROR);
     if ((t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && ret == 0)
         ret = t_ret;
     return ret;
@@ -2012,13 +2012,13 @@ static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *oldd
      */
     memset(&oldskey, 0, sizeof(DBT));
     if ((ret = sdbp->s_callback(sdbp, pkey, olddata, &oldskey)) != 0) {
-        if (ret == DB_DONOTINDEX || (F_ISSET(&oldskey, DB_DBT_MULTIPLE) && oldskey.size == 0))
+        if (ret == DB_DONOTINDEX || (f_isset((&oldskey)->flags, DB_DBT_MULTIPLE) && oldskey.size == 0))
             /* There's no old key to delete. */
             ret = 0;
         return ret;
     }
 
-    if (F_ISSET(&oldskey, DB_DBT_MULTIPLE)) {
+    if (f_isset((&oldskey)->flags, DB_DBT_MULTIPLE)) {
 #ifdef DIAGNOSTIC
         __db_check_skeyset(sdbp, &oldskey);
 #endif
@@ -2029,11 +2029,11 @@ static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *oldd
         noldskey = 1;
     }
 
-    if (F_ISSET(skey, DB_DBT_MULTIPLE)) {
+    if (f_isset((skey)->flags, DB_DBT_MULTIPLE)) {
         nskey = skey->size;
         skey = (DBT *)skey->data;
     } else
-        nskey = F_ISSET(skey, DB_DBT_ISSET) ? 1 : 0;
+        nskey = f_isset((skey)->flags, DB_DBT_ISSET) ? 1 : 0;
 
     for (; noldskey > 0 && ret == 0; noldskey--, toldskeyp++) {
         /*
@@ -2044,7 +2044,7 @@ static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *oldd
         for (i = 0, tskeyp = skey; i < nskey; i++, tskeyp++)
             if (((BTREE *)sdbp->bt_internal)->bt_compare(sdbp, toldskeyp, tskeyp) == 0) {
                 nsame++;
-                F_CLR(tskeyp, DB_DBT_ISSET);
+                f_clear(&(tskeyp)->flags, DB_DBT_ISSET);
                 break;
             }
 
@@ -2059,7 +2059,7 @@ static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *oldd
                 goto err;
             if (CDB_LOCKING(env)) {
                 DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
-                F_SET(sdbc, DBC_WRITER);
+                f_set(&(sdbc)->flags, DBC_WRITER);
             }
         }
 
@@ -2107,7 +2107,7 @@ int __db_duperr(DB *dbp, uint32_t flags)
      * to check for dup dups, or we need to maintain the implicit
      * "DB_NODUPDATA" behavior for databases with DB_AM_SECONDARY set.
      */
-    if (flags != DB_NODUPDATA && !F_ISSET(dbp, DB_AM_SECONDARY))
+    if (flags != DB_NODUPDATA && !f_isset((dbp)->flags, DB_AM_SECONDARY))
         __db_errx(dbp->env,
                   DB_STR("0696", "Duplicate data items are not supported with sorted data"));
     return DB_KEYEXIST;
@@ -2124,7 +2124,7 @@ int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
     DB_MPOOLFILE *mpf;
     int ret, t_ret;
 
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
     dbp = dbc->dbp;
@@ -2220,12 +2220,12 @@ int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
      * to explicitly downgrade this lock.  The closed cursor
      * may only have had a read lock.
      */
-    if (ret == 0 && failed == 0 && F_ISSET(dbp, DB_AM_READ_UNCOMMITTED) &&
+    if (ret == 0 && failed == 0 && f_isset((dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
         dbc->internal->lock_mode == DB_LOCK_WRITE && (ret = __TLPUT(dbc, dbc->internal->lock)) == 0)
         dbc->internal->lock_mode = DB_LOCK_WWRITE;
 
 done:
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
 
     return ret;
@@ -2237,7 +2237,7 @@ done:
  */
 int __dbc_secondary_get_pp(DBC *dbc, DBT *skey, DBT *data, uint32_t flags)
 {
-    DB_ASSERT(dbc->env, F_ISSET(dbc->dbp, DB_AM_SECONDARY));
+    DB_ASSERT(dbc->env, f_isset((dbc->dbp)->flags, DB_AM_SECONDARY));
     return (__dbc_pget_pp(dbc, skey, NULL, data, flags));
 }
 
@@ -2287,13 +2287,13 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
      */
     if (flags == DB_GET_RECNO) {
         if (tmp_rmw)
-            F_SET(dbc, DBC_RMW);
-        F_SET(dbc, tmp_read_locking);
+            f_set(&(dbc)->flags, DBC_RMW);
+        f_set(&(dbc)->flags, tmp_read_locking);
         ret = __dbc_pget_recno(dbc, pkey, data, flags);
         if (tmp_rmw)
-            F_CLR(dbc, DBC_RMW);
+            f_clear(&(dbc)->flags, DBC_RMW);
         /* Clear the temp flags, but leave WAS_READ_COMMITTED. */
-        F_CLR(dbc, tmp_read_locking & ~DBC_WAS_READ_COMMITTED);
+        f_clear(&(dbc)->flags, tmp_read_locking & ~DBC_WAS_READ_COMMITTED);
         return ret;
     }
 
@@ -2332,7 +2332,7 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
      * duration of the next call.
      */
     save_pkey_flags = pkey->flags;
-    F_CLR(pkey, DB_DBT_PARTIAL);
+    f_clear(&(pkey)->flags, DB_DBT_PARTIAL);
 
     /*
      * Now we can go ahead with the meat of this call.  First, get the
@@ -2357,20 +2357,20 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
         break;
     }
 
-    if (dbc->internal->opd != NULL || F_ISSET(dbc, DBC_PARTITIONED | DBC_TRANSIENT)) {
+    if (dbc->internal->opd != NULL || f_isset((dbc)->flags, DBC_PARTITIONED | DBC_TRANSIENT)) {
         dbc_n = dbc;
         save_data = dbc_n->rdata;
     } else {
         if ((ret = __dbc_dup(dbc, &dbc_n, tmp_flags)) != 0)
             return ret;
-        F_SET(dbc_n, DBC_TRANSIENT);
+        f_set(&(dbc_n)->flags, DBC_TRANSIENT);
     }
     dbc_n->rdata = dbc->rkey;
     dbc_n->rkey = dbc->rskey;
 
     if (tmp_rmw)
-        F_SET(dbc_n, DBC_RMW);
-    F_SET(dbc_n, tmp_read_locking);
+        f_set(&(dbc_n)->flags, DBC_RMW);
+    f_set(&(dbc_n)->flags, tmp_read_locking);
 
     /*
      * If we've been handed a primary key, it will be in native byte order,
@@ -2421,8 +2421,8 @@ retry: /* Step 1. */
                                dbc->locker, &pdbc)) != 0)
         goto err;
 
-    F_SET(pdbc,
-          tmp_read_locking | F_ISSET(dbc, DBC_READ_UNCOMMITTED | DBC_READ_COMMITTED | DBC_RMW));
+    f_set(&(pdbc)->flags,
+          tmp_read_locking | f_isset((dbc)->flags, DBC_READ_UNCOMMITTED | DBC_READ_COMMITTED | DBC_RMW));
 
     /*
      * We're about to use pkey a second time.  If DB_DBT_MALLOC is set on
@@ -2443,11 +2443,11 @@ retry: /* Step 1. */
      * function if a malloc function is specified.  I think this is a
      * reasonable requirement.
      */
-    if (F_ISSET(pkey, DB_DBT_MALLOC)) {
-        F_CLR(pkey, DB_DBT_MALLOC);
-        F_SET(pkey, DB_DBT_REALLOC);
+    if (f_isset((pkey)->flags, DB_DBT_MALLOC)) {
+        f_clear(&(pkey)->flags, DB_DBT_MALLOC);
+        f_set(&(pkey)->flags, DB_DBT_REALLOC);
         pkeymalloc = 1;
-    } else if (F_ISSET(pkey, DB_DBT_USERCOPY)) {
+    } else if (f_isset((pkey)->flags, DB_DBT_USERCOPY)) {
         if (flags == DB_GET_BOTH_RANGE)
             __dbt_userfree(sdbp->env, NULL, pkey, NULL);
         if ((ret = __dbt_usercopy(sdbp->env, pkey)) != 0)
@@ -2459,7 +2459,7 @@ retry: /* Step 1. */
      * preserving the position on error, and it's faster.  SET_RET_MEM so
      * that the secondary DBC owns any returned-data memory.
      */
-    F_SET(pdbc, DBC_TRANSIENT);
+    f_set(&(pdbc)->flags, DBC_TRANSIENT);
     SET_RET_MEM(pdbc, dbc);
     ret = __dbc_get(pdbc, pkey, data, DB_SET);
     DB_ASSERT(pdbp->env, ret != DB_PAGE_NOTFOUND);
@@ -2475,7 +2475,7 @@ retry: /* Step 1. */
         ret = t_ret;
 
     else if (ret == DB_NOTFOUND) {
-        if (!F_ISSET(dbc, DBC_READ_UNCOMMITTED))
+        if (!f_isset((dbc)->flags, DBC_READ_UNCOMMITTED))
             ret = __db_secondary_corrupt(pdbp);
         else
             switch (flags) {
@@ -2506,8 +2506,8 @@ err: /* Cleanup and cursor resolution. */
          * NULL'ing its data field or changing the flags, we may drop
          * core.
          */
-        F_CLR(pkey, DB_DBT_REALLOC);
-        F_SET(pkey, DB_DBT_MALLOC);
+        f_clear(&(pkey)->flags, DB_DBT_REALLOC);
+        f_set(&(pkey)->flags, DB_DBT_MALLOC);
     }
 
     return ret;
@@ -2537,7 +2537,7 @@ static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
     rmw = flags_isset(flags, DB_RMW);
 
     memset(&discardme, 0, sizeof(DBT));
-    F_SET(&discardme, DB_DBT_USERMEM | DB_DBT_PARTIAL);
+    f_set(&(&discardme)->flags, DB_DBT_USERMEM | DB_DBT_PARTIAL);
 
     oob = RECNO_OOB;
 
@@ -2547,13 +2547,13 @@ static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
      *
      * If it's not an rbtree, return RECNO_OOB in "data".
      */
-    if (F_ISSET(pdbp, DB_AM_RECNUM)) {
+    if (f_isset((pdbp)->flags, DB_AM_RECNUM)) {
         /*
          * Get the primary key, so we can find the record number
          * in the primary. (We're uninterested in the secondary key.)
          */
         memset(&primary_key, 0, sizeof(DBT));
-        F_SET(&primary_key, DB_DBT_MALLOC);
+        f_set(&(&primary_key)->flags, DB_DBT_MALLOC);
         if ((ret = __dbc_get(sdbc, &discardme, &primary_key, rmw | DB_CURRENT)) != 0)
             return ret;
 
@@ -2591,7 +2591,7 @@ perr:
      *
      * If it's not an rbtree, return RECNO_OOB in "pkey".
      */
-    if (F_ISSET(sdbp, DB_AM_RECNUM))
+    if (f_isset((sdbp)->flags, DB_AM_RECNUM))
         return (__dbc_get(sdbc, &discardme, pkey, flags));
     else
         return (__db_retcopy(env, pkey, &oob, sizeof(oob), &sdbc->rdata->data, &sdbc->rdata->ulen));
@@ -2635,7 +2635,7 @@ static int __dbc_del_secondary(DBC *dbc)
      */
     memset(&skey, 0, sizeof(DBT));
     memset(&pkey, 0, sizeof(DBT));
-    F_SET(&skey, DB_DBT_PARTIAL | DB_DBT_USERMEM);
+    f_set(&(&skey)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
     if ((ret = __dbc_get(dbc, &skey, &pkey, DB_CURRENT)) != 0)
         return ret;
 
@@ -2664,7 +2664,7 @@ static int __dbc_del_secondary(DBC *dbc)
      */
     if (CDB_LOCKING(env)) {
         DB_ASSERT(env, pdbc->mylock.off == LOCK_INVALID);
-        F_SET(pdbc, DBC_WRITER);
+        f_set(&(pdbc)->flags, DBC_WRITER);
     }
 
     /*
@@ -2729,18 +2729,18 @@ int __dbc_del_primary(DBC *dbc)
         if ((ret = sdbp->s_callback(sdbp, &pkey, &data, &skey)) != 0) {
             /* Not indexing is equivalent to an empty key set. */
             if (ret == DB_DONOTINDEX) {
-                F_SET(&skey, DB_DBT_MULTIPLE);
+                f_set(&(&skey)->flags, DB_DBT_MULTIPLE);
                 skey.size = 0;
             } else /* We had a substantive error.  Bail. */
                 goto err;
         }
 
 #ifdef DIAGNOSTIC
-        if (F_ISSET(&skey, DB_DBT_MULTIPLE))
+        if (f_isset((&skey)->flags, DB_DBT_MULTIPLE))
             __db_check_skeyset(sdbp, &skey);
 #endif
 
-        if (F_ISSET(&skey, DB_DBT_MULTIPLE)) {
+        if (f_isset((&skey)->flags, DB_DBT_MULTIPLE)) {
             tskeyp = (DBT *)skey.data;
             nskey = skey.size;
             if (nskey == 0)
@@ -2757,7 +2757,7 @@ int __dbc_del_primary(DBC *dbc)
         /* See comment above and in __dbc_put. */
         if (CDB_LOCKING(env)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
-            F_SET(sdbc, DBC_WRITER);
+            f_set(&(sdbc)->flags, DBC_WRITER);
         }
 
         for (; nskey > 0; nskey--, tskeyp++) {
@@ -2867,12 +2867,12 @@ static int __dbc_del_foreign(DBC *dbc)
          */
         sdbc = pdbc = NULL;
         if (!flags_isset(flags, DB_FOREIGN_ABORT) && CDB_LOCKING(env) &&
-            !F_ISSET(env->dbenv, DB_ENV_CDB_ALLDB)) {
+            !f_isset((env->dbenv)->flags, DB_ENV_CDB_ALLDB)) {
             ret = __db_cursor(sdbp, dbc->thread_info, dbc->txn, &sdbc, DB_WRITECURSOR);
             if (flags_isset(flags, DB_FOREIGN_NULLIFY) && ret == 0) {
                 ret = __db_cursor_int(pdbp, dbc->thread_info, dbc->txn, pdbp->type, PGNO_INVALID, 0,
                                       dbc->locker, &pdbc);
-                F_SET(pdbc, DBC_WRITER);
+                f_set(&(pdbc)->flags, DBC_WRITER);
             }
         } else {
             ret = __db_cursor_int(sdbp, dbc->thread_info, dbc->txn, sdbp->type, PGNO_INVALID, 0,
@@ -2886,12 +2886,12 @@ static int __dbc_del_foreign(DBC *dbc)
                 (void)__dbc_close(sdbc);
             return ret;
         }
-        if (CDB_LOCKING(env) && F_ISSET(env->dbenv, DB_ENV_CDB_ALLDB)) {
+        if (CDB_LOCKING(env) && f_isset((env->dbenv)->flags, DB_ENV_CDB_ALLDB)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
-            F_SET(sdbc, DBC_WRITER);
+            f_set(&(sdbc)->flags, DBC_WRITER);
             if (flags_isset(flags, DB_FOREIGN_NULLIFY) && pdbc != NULL) {
                 DB_ASSERT(env, pdbc->mylock.off == LOCK_INVALID);
-                F_SET(pdbc, DBC_WRITER);
+                f_set(&(pdbc)->flags, DBC_WRITER);
             }
         }
 
@@ -3134,7 +3134,7 @@ int __db_buildpartial(DB *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
 
     env = dbp->env;
 
-    DB_ASSERT(env, F_ISSET(partial, DB_DBT_PARTIAL));
+    DB_ASSERT(env, f_isset((partial)->flags, DB_DBT_PARTIAL));
 
     memset(newrec, 0, sizeof(DBT));
 
@@ -3146,7 +3146,7 @@ int __db_buildpartial(DB *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
     newrec->data = buf;
 
     /* Nul or pad out the buffer, for any part that isn't specified. */
-    memset(buf, F_ISSET(dbp, DB_AM_FIXEDLEN) ? ((BTREE *)dbp->bt_internal)->re_pad : 0, nbytes);
+    memset(buf, f_isset((dbp)->flags, DB_AM_FIXEDLEN) ? ((BTREE *)dbp->bt_internal)->re_pad : 0, nbytes);
 
     /* Copy in any leading data from the original record. */
     memcpy(buf, oldrec->data, partial->doff > oldrec->size ? oldrec->size : partial->doff);

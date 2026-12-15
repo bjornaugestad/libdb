@@ -159,7 +159,7 @@ typedef struct __txn_detail {
  */
 #define TXN_SI_PAST_CHECK(td)                                                                      \
     ((td)->status == TXN_COMMITTED ||                                                              \
-     ((td)->status == TXN_RUNNING && F_ISSET(td, TXN_DTL_SICHECKED)))
+     ((td)->status == TXN_RUNNING && f_isset((td)->flags, TXN_DTL_SICHECKED)))
 
 /*
  * DB_TXNMGR --

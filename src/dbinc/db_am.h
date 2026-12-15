@@ -195,7 +195,7 @@ struct __db_foreign_info {
  * and the user did not specify DB_TXN_NOT_DURABLE.
  */
 #define DB_IS_READONLY(dbp)                                                                        \
-    (F_ISSET(dbp, DB_AM_RDONLY) ||                                                                 \
+    (f_isset((dbp)->flags, DB_AM_RDONLY) ||                                                                 \
      (IS_REP_CLIENT((dbp)->env) && !F_ISSET((dbp), DB_AM_NOT_DURABLE)))
 
 #ifdef HAVE_COMPRESSION

@@ -66,7 +66,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
     uint32_t get_mode;
     int ret, stack, t_ret;
 
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
     dbp = dbc->dbp;
@@ -348,7 +348,7 @@ err:
     (void)__bam_stkrel(dbc, 0);
 
 done:
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
     return ret;
 }

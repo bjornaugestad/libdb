@@ -48,7 +48,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      */
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (dbmfp->mfp == mfp && !F_ISSET(dbmfp, MP_READONLY)) {
+    if (dbmfp->mfp == mfp && !f_isset((dbmfp)->flags, MP_READONLY)) {
         ++dbmfp->ref;
         break;
     }
@@ -69,7 +69,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 
             MUTEX_LOCK(env, dbmp->mutex);
             if (dbmfp->fhp == NULL) {
-                ret = __db_tmp_open(env, F_ISSET(env->dbenv, DB_ENV_DIRECT_DB) ? DB_OSO_DIRECT : 0,
+                ret = __db_tmp_open(env, f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB) ? DB_OSO_DIRECT : 0,
                                     &dbmfp->fhp);
             } else
                 ret = 0;
@@ -90,7 +90,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      * !!!
      * It's the caller's choice if we're going to open extent files.
      */
-    if (!open_extents && F_ISSET(mfp, MP_EXTENT))
+    if (!open_extents && f_isset((mfp)->flags, MP_EXTENT))
         return EPERM;
 
     /*
@@ -113,7 +113,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      * has already been closed in another process, in which case it should
      * be marked dead.
      */
-    if (F_ISSET(mfp, MP_TEMP) || mfp->no_backing_file)
+    if (f_isset((mfp)->flags, MP_TEMP) || mfp->no_backing_file)
         return EPERM;
 
     /*
@@ -182,12 +182,12 @@ pgwrite:
          * Getting the mfp mutex while holding the dbmp is
          * ok we never do it in the reverse order.
          */
-        if (!F_ISSET(dbmfp, MP_FLUSH)) {
-            F_SET(dbmfp, MP_FLUSH);
+        if (!f_isset((dbmfp)->flags, MP_FLUSH)) {
+            f_set(&(dbmfp)->flags, MP_FLUSH);
             MUTEX_LOCK(env, dbmfp->mfp->mutex);
-            if (!F_ISSET(dbmfp, MP_FOR_FLUSH)) {
+            if (!f_isset((dbmfp)->flags, MP_FOR_FLUSH)) {
                 mfp->neutral_cnt++;
-                F_SET(dbmfp, MP_FOR_FLUSH);
+                f_set(&(dbmfp)->flags, MP_FOR_FLUSH);
             }
             MUTEX_UNLOCK(env, dbmfp->mfp->mutex);
         }
@@ -214,12 +214,12 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     pagesize = mfp->pagesize;
 
     /* We should never be called with a dirty or unlocked buffer. */
-    DB_ASSERT(env, !F_ISSET(bhp, BH_DIRTY_CREATE | BH_FROZEN));
-    DB_ASSERT(env, can_create || F_ISSET(bhp, BH_TRASH) || !F_ISSET(bhp, BH_DIRTY));
-    DB_ASSERT(env, F_ISSET(bhp, BH_EXCLUSIVE));
+    DB_ASSERT(env, !f_isset((bhp)->flags, BH_DIRTY_CREATE | BH_FROZEN));
+    DB_ASSERT(env, can_create || f_isset((bhp)->flags, BH_TRASH) || !f_isset((bhp)->flags, BH_DIRTY));
+    DB_ASSERT(env, f_isset((bhp)->flags, BH_EXCLUSIVE));
 
     /* Mark the buffer as in transition. */
-    F_SET(bhp, BH_TRASH);
+    f_set(&(bhp)->flags, BH_TRASH);
 
     /*
      * Temporary files may not yet have been created.  We don't create
@@ -275,7 +275,7 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
      * flag.
      */
     if (ret == 0)
-        F_CLR(bhp, BH_TRASH);
+        f_clear(&(bhp)->flags, BH_TRASH);
 err:
     return ret;
 }
@@ -300,14 +300,14 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
     *do_iop = 0;
 
     /* Another thread could have already written this buffer. */
-    if (!F_ISSET(bhp, BH_DIRTY))
+    if (!f_isset((bhp)->flags, BH_DIRTY))
         return 0;
 
     c->mfp = dbmfp == NULL ? NULL : dbmfp->mfp;
     ret = 0;
 
     /* We should never be called with a frozen or trashed buffer. */
-    DB_ASSERT(env, !F_ISSET(bhp, BH_FROZEN | BH_TRASH));
+    DB_ASSERT(env, !f_isset((bhp)->flags, BH_FROZEN | BH_TRASH));
 
     /* The underlying file may not exist; finish discards the dirty page. */
     if (c->mfp == NULL || c->mfp->deadfile)
@@ -329,7 +329,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         lp = dblp->reginfo.primary;
         if (!lp->db_log_inmemory && LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) <= 0) {
             MUTEX_LOCK(env, lp->mtx_flush);
-            DB_ASSERT(env, F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||
+            DB_ASSERT(env, f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||
                                LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) > 0);
             MUTEX_UNLOCK(env, lp->mtx_flush);
         }
@@ -358,8 +358,8 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
      */
     c->buf = bhp->buf;
     if (c->mfp->ftype != 0) {
-        if (F_ISSET(bhp, BH_EXCLUSIVE))
-            F_SET(bhp, BH_TRASH);
+        if (f_isset((bhp)->flags, BH_EXCLUSIVE))
+            f_set(&(bhp)->flags, BH_TRASH);
         else {
             if ((ret = __os_malloc(env, c->mfp->pagesize, &c->buf)) != 0) {
                 c->buf = NULL;
@@ -417,19 +417,19 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
      * page is no longer dirty.  We latch the hash bucket because this is
      * the only place the flags are updated holding only a shared latch.
      */
-    if (F_ISSET(bhp, BH_DIRTY | BH_TRASH)) {
+    if (f_isset((bhp)->flags, BH_DIRTY | BH_TRASH)) {
         MUTEX_LOCK(env, hp->mtx_hash);
         DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
-        if (ret == 0 && F_ISSET(bhp, BH_DIRTY)) {
-            F_CLR(bhp, BH_DIRTY | BH_DIRTY_CREATE);
+        if (ret == 0 && f_isset((bhp)->flags, BH_DIRTY)) {
+            f_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
             DB_ASSERT(env, atomic_read_relaxed(&hp->hash_page_dirty) > 0);
             atomic_dec(&hp->hash_page_dirty);
         }
 
         /* put the page back if necessary. */
-        if ((ret != 0 || BH_REFCOUNT(bhp) > 1) && F_ISSET(bhp, BH_TRASH)) {
+        if ((ret != 0 || BH_REFCOUNT(bhp) > 1) && f_isset((bhp)->flags, BH_TRASH)) {
             ret = __memp_pg(c->dbmfp, bhp->pgno, bhp->buf, 1);
-            F_CLR(bhp, BH_TRASH);
+            f_clear(&(bhp)->flags, BH_TRASH);
         }
         MUTEX_UNLOCK(env, hp->mtx_hash);
     }
@@ -512,12 +512,12 @@ static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
     mfp = dbmfp->mfp;
     MUTEX_LOCK(env, dbmp->mutex);
     if (!w->opened && dbmfp->ref == 1) {
-        if (!F_ISSET(dbmfp, MP_FLUSH)) {
-            F_SET(dbmfp, MP_FLUSH);
+        if (!f_isset((dbmfp)->flags, MP_FLUSH)) {
+            f_set(&(dbmfp)->flags, MP_FLUSH);
             MUTEX_LOCK(env, mfp->mutex);
-            if (!F_ISSET(dbmfp, MP_FOR_FLUSH)) {
+            if (!f_isset((dbmfp)->flags, MP_FOR_FLUSH)) {
                 mfp->neutral_cnt++;
-                F_SET(dbmfp, MP_FOR_FLUSH);
+                f_set(&(dbmfp)->flags, MP_FOR_FLUSH);
             }
             MUTEX_UNLOCK(env, mfp->mutex);
         }
@@ -553,7 +553,7 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
         return (__memp_bhwrite(dbmp, hp, mfp, bhp, 1));
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (dbmfp->mfp == mfp && !F_ISSET(dbmfp, MP_READONLY)) {
+    if (dbmfp->mfp == mfp && !f_isset((dbmfp)->flags, MP_READONLY)) {
         ++dbmfp->ref;
         break;
     }
@@ -753,7 +753,7 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
     }
 
     DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || (hp != NULL && MUTEX_IS_OWNED(env, hp->mtx_hash)));
-    DB_ASSERT(env, BH_REFCOUNT(bhp) == 1 && !F_ISSET(bhp, BH_DIRTY | BH_FROZEN));
+    DB_ASSERT(env, BH_REFCOUNT(bhp) == 1 && !f_isset((bhp)->flags, BH_DIRTY | BH_FROZEN));
     DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || SH_CHAIN_SINGLETON(bhp, vc) ||
                        (SH_CHAIN_HASNEXT(bhp, vc) &&
                         (SH_CHAIN_NEXTP(bhp, vc, __bh)->td_off == bhp->td_off ||

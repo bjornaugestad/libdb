@@ -115,7 +115,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
          * yet written as we may be creating subdatabase.
          */
         if (op == DB_TXN_OPENFILES && opcode != DBREG_CHKPNT && opcode != DBREG_XCHKPNT)
-            F_SET(dblp, DBLOG_FORCE_OPEN);
+            f_set(&(dblp)->flags, DBLOG_FORCE_OPEN);
 
         /*
          * During an abort or an open pass to recover prepared txns,
@@ -158,7 +158,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             if (ret == ENOENT || ret == EINVAL)
                 ret = 0;
         }
-        F_CLR(dblp, DBLOG_FORCE_OPEN);
+        f_clear(&(dblp)->flags, DBLOG_FORCE_OPEN);
     }
 
     if (do_close) {
@@ -212,7 +212,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
                  * inside a currently aborting transaction
                  * but not by the recovery code.
                  */
-                do_rem = (F_ISSET(dbp, DB_AM_RECOVER) || F2_ISSET(dbp, DB2_AM_EXCL))
+                do_rem = (f_isset((dbp)->flags, DB_AM_RECOVER) || f2_isset(dbp, DB2_AM_EXCL))
                              ? op != DB_TXN_ABORT
                              : op == DB_TXN_ABORT;
                 MUTEX_UNLOCK(env, dblp->mtx_dbreg);
@@ -248,7 +248,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
                     ret != 0)
                     goto out;
                 if (ret == DB_NOTFOUND || status != TXN_COMMIT)
-                    F_SET(dbp, DB_AM_DISCARD);
+                    f_set(&(dbp)->flags, DB_AM_DISCARD);
                 ret = 0;
             }
 
@@ -320,11 +320,11 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
          */
         if ((dbp = dbe->dbp) != NULL) {
             if (opcode == DBREG_REOPEN || opcode == DBREG_XREOPEN ||
-                !F_ISSET(dbp, DB_AM_OPEN_CALLED) || dbp->meta_pgno != argp->meta_pgno ||
+                !f_isset((dbp)->flags, DB_AM_OPEN_CALLED) || dbp->meta_pgno != argp->meta_pgno ||
                 argp->name.size == 0 || memcmp(dbp->fileid, argp->uid.data, DB_FILE_ID_LEN) != 0) {
                 MUTEX_UNLOCK(env, dblp->mtx_dbreg);
                 (void)__dbreg_revoke_id(dbp, 0, DB_LOGFILEID_INVALID);
-                if (F_ISSET(dbp, DB_AM_RECOVER))
+                if (f_isset((dbp)->flags, DB_AM_RECOVER))
                     (void)__db_close(dbp, NULL, DB_NOSYNC);
                 goto reopen;
             }

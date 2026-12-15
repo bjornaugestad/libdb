@@ -43,7 +43,7 @@
  *
  * These are header macros (no libdb symbol), like pbt_byteswap.c, but
  * real on-disk-format code exercised on every cross-endian log replay.
- * F_ISSET(env, ENV_LITTLEENDIAN) is the only field the macros read, so a
+ * f_isset((env)->flags, ENV_LITTLEENDIAN) is the only field the macros read, so a
  * one-field local struct stands in for ENV exactly.
  */
 

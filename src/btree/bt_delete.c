@@ -415,11 +415,11 @@ err:
          * stores its LSN on the child page.  When the child is copied
          * onto the parent, the correct LSN is copied into place.
          */
-        if (F_ISSET(cp, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
+        if (f_isset((cp)->flags, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
             rcnt = RE_NREC(parent);
         memcpy(parent, child, dbp->pgsize);
         PGNO(parent) = root_pgno;
-        if (F_ISSET(cp, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
+        if (f_isset((cp)->flags, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
             RE_NREC_SET(parent, rcnt);
 
         /* Adjust the cursors. */

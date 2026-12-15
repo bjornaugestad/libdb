@@ -173,7 +173,7 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
     env = pgdbp->env;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
-    F_SET(&data, DB_DBT_MALLOC);
+    f_set(&(&data)->flags, DB_DBT_MALLOC);
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
 
@@ -276,7 +276,7 @@ int __db_vrfy_pgset_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno
     key.size = sizeof(db_pgno_t);
     data.data = &val;
     data.ulen = sizeof(int);
-    F_SET(&data, DB_DBT_USERMEM);
+    f_set(&(&data)->flags, DB_DBT_USERMEM);
 
     if ((ret = __db_get(dbp, ip, txn, &key, &data, 0)) == 0) {
         DB_ASSERT(dbp->env, data.size == sizeof(int));
@@ -307,7 +307,7 @@ int __db_vrfy_pgset_inc(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno
     key.size = sizeof(db_pgno_t);
     data.data = &val;
     data.ulen = sizeof(int);
-    F_SET(&data, DB_DBT_USERMEM);
+    f_set(&(&data)->flags, DB_DBT_USERMEM);
 
     if ((ret = __db_get(dbp, ip, txn, &key, &data, 0)) == 0) {
         DB_ASSERT(dbp->env, data.size == sizeof(int));
@@ -333,8 +333,8 @@ int __db_vrfy_pgset_next(DBC *dbc, db_pgno_t *pgnop)
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     /* We don't care about the data, just the keys. */
-    F_SET(&data, DB_DBT_USERMEM | DB_DBT_PARTIAL);
-    F_SET(&key, DB_DBT_USERMEM);
+    f_set(&(&data)->flags, DB_DBT_USERMEM | DB_DBT_PARTIAL);
+    f_set(&(&key)->flags, DB_DBT_USERMEM);
     key.data = &pgno;
     key.ulen = sizeof(db_pgno_t);
 
@@ -744,17 +744,17 @@ int __db_vrfy_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
          * Check and clear the SALVAGE_PRINTHEADER flag;  if
          * it was set, print a subdatabase header.
          */
-        if (F_ISSET(vdp, SALVAGE_PRINTHEADER)) {
+        if (f_isset((vdp)->flags, SALVAGE_PRINTHEADER)) {
             (void)__db_prheader(NULL, "__OTHER__", 0, 0, handle, callback, vdp, 0);
-            F_CLR(vdp, SALVAGE_PRINTHEADER);
-            F_SET(vdp, SALVAGE_PRINTFOOTER);
+            f_clear(&(vdp)->flags, SALVAGE_PRINTHEADER);
+            f_set(&(vdp)->flags, SALVAGE_PRINTFOOTER);
         }
 
         /*
          * Even if the printable flag wasn't set by our immediate
          * caller, it may be set on a salvage-wide basis.
          */
-        if (F_ISSET(vdp, SALVAGE_PRINTABLE))
+        if (f_isset((vdp)->flags, SALVAGE_PRINTABLE))
             checkprint = 1;
     }
     return (__db_prdbt(dbtp, checkprint, prefix, handle, callback, is_recno, is_heap));

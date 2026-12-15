@@ -113,10 +113,10 @@ int __txn_get_prepared(
     /* Now begin collecting active transactions. */
     for (td = SH_TAILQ_FIRST(&region->active_txn, __txn_detail); td != NULL && *retp < count;
          td = SH_TAILQ_NEXT(td, links, __txn_detail)) {
-        if (td->status != TXN_PREPARED || (flags != DB_FIRST && F_ISSET(td, TXN_DTL_COLLECTED)))
+        if (td->status != TXN_PREPARED || (flags != DB_FIRST && f_isset((td)->flags, TXN_DTL_COLLECTED)))
             continue;
 
-        if (F_ISSET(td, TXN_DTL_RESTORED))
+        if (f_isset((td)->flags, TXN_DTL_RESTORED))
             restored = 1;
 
         if (xids != NULL) {
@@ -146,11 +146,11 @@ int __txn_get_prepared(
             min = td->begin_lsn;
 
         (*retp)++;
-        F_SET(td, TXN_DTL_COLLECTED);
+        f_set(&(td)->flags, TXN_DTL_COLLECTED);
     }
     if (flags == DB_FIRST)
         for (; td != NULL; td = SH_TAILQ_NEXT(td, links, __txn_detail))
-            F_CLR(td, TXN_DTL_COLLECTED);
+            f_clear(&(td)->flags, TXN_DTL_COLLECTED);
     TXN_SYSTEM_UNLOCK(env);
 
     /*
@@ -161,13 +161,13 @@ int __txn_get_prepared(
         for (i = 0; i < *retp; i++) {
             if ((ret = __txn_continue(env, txns[i].txn, txns[i].txn->td, ip, 0)) != 0)
                 goto err;
-            F_SET(txns[i].txn, TXN_MALLOC);
-            if (F_ISSET(env->dbenv, DB_ENV_TXN_NOSYNC))
-                F_SET(txns[i].txn, TXN_NOSYNC);
-            else if (F_ISSET(env->dbenv, DB_ENV_TXN_WRITE_NOSYNC))
-                F_SET(txns[i].txn, TXN_WRITE_NOSYNC);
+            f_set(&(txns[i].txn)->flags, TXN_MALLOC);
+            if (f_isset((env->dbenv)->flags, DB_ENV_TXN_NOSYNC))
+                f_set(&(txns[i].txn)->flags, TXN_NOSYNC);
+            else if (f_isset((env->dbenv)->flags, DB_ENV_TXN_WRITE_NOSYNC))
+                f_set(&(txns[i].txn)->flags, TXN_WRITE_NOSYNC);
             else
-                F_SET(txns[i].txn, TXN_SYNC);
+                f_set(&(txns[i].txn)->flags, TXN_SYNC);
             TAILQ_INSERT_TAIL(&mgr->txn_chain, txns[i].txn, links);
         }
         MUTEX_UNLOCK(env, mgr->mutex);
@@ -184,7 +184,7 @@ int __txn_get_prepared(
     }
 
     /* If recovery already opened the files for us, don't do it here. */
-    if (restored != 0 && flags == DB_FIRST && !F_ISSET(env->lg_handle, DBLOG_OPENFILES))
+    if (restored != 0 && flags == DB_FIRST && !f_isset((env->lg_handle)->flags, DBLOG_OPENFILES))
         ret = __txn_openfiles(env, ip, &min, 0);
 
     if (0) {

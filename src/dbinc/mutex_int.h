@@ -176,7 +176,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 
 /* Macro to get a reference to a specific mutex. */
 #define MUTEXP_SET(env, indx)                                                                      \
-    (F_ISSET(env, ENV_PRIVATE)                                                                     \
+    (f_isset((env)->flags, ENV_PRIVATE)                                                                     \
          ? (DB_MUTEX *)indx                                                                        \
          : (DB_MUTEX *)((uint8_t *)env->mutex_handle->mutex_array +                               \
                         (indx) *                                                                   \
@@ -187,15 +187,15 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
  * necessarily the current thread.
  */
 #define MUTEX_IS_OWNED(env, mutex)                                                                 \
-    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||          \
+    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||          \
      F_ISSET(MUTEXP_SET(env, mutex), DB_MUTEX_LOCKED))
 
 #ifdef HAVE_MUTEX_HYBRID
 #define MUTEXP_IS_BUSY(mutexp)                                                                     \
-    (F_ISSET(mutexp, DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount) != 0)                  \
-                                      : F_ISSET(mutexp, DB_MUTEX_LOCKED))
+    (f_isset((mutexp)->flags, DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount) != 0)                  \
+                                      : f_isset((mutexp)->flags, DB_MUTEX_LOCKED))
 #define MUTEXP_BUSY_FIELD(mutexp)                                                                  \
-    (F_ISSET(mutexp, DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount)) : (mutexp)->flags)
+    (f_isset((mutexp)->flags, DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount)) : (mutexp)->flags)
 #else
 /* Pthread_rwlocks don't have an low-cost 'is it being shared?' predicate. */
 #define MUTEXP_IS_BUSY(mutexp) (F_ISSET((mutexp), DB_MUTEX_LOCKED))
@@ -203,7 +203,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
 #endif
 
 #define MUTEX_IS_BUSY(env, mutex)                                                                  \
-    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||          \
+    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||          \
      MUTEXP_IS_BUSY(MUTEXP_SET(env, mutex)))
 
 #define MUTEX_REQUIRED(env, mutex) DB_ASSERT(env, MUTEX_IS_OWNED(env, mutex))
@@ -227,7 +227,7 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
  * atomic exchange operation for non-sharable latches; it usually is faster.
  */
 #define MUTEXP_ACQUIRE(mutexp)                                                                     \
-    (F_ISSET(mutexp, DB_MUTEX_SHARED)                                                              \
+    (f_isset((mutexp)->flags, DB_MUTEX_SHARED)                                                              \
          ? atomic_compare_exchange(&(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
          : atomic_exchange_explicit(&(mutexp)->tas, 1, memory_order_acquire) == 0)
 

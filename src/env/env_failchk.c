@@ -67,7 +67,7 @@ int __env_failchk_int(DB_ENV *dbenv)
     int ret;
 
     env = dbenv->env;
-    F_SET(dbenv, DB_ENV_FAILCHK);
+    f_set(&(dbenv)->flags, DB_ENV_FAILCHK);
 
     /*
      * We check for dead threads in the API first as this would be likely
@@ -96,7 +96,7 @@ int __env_failchk_int(DB_ENV *dbenv)
     ret = __mut_failchk(env);
 
 err:
-    F_CLR(dbenv, DB_ENV_FAILCHK);
+    f_clear(&(dbenv)->flags, DB_ENV_FAILCHK);
     return ret;
 }
 
@@ -353,7 +353,7 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
     dbenv = env->dbenv;
     htab = env->thr_hashtab;
 
-    if (F_ISSET(dbenv, DB_ENV_NOLOCKING)) {
+    if (f_isset((dbenv)->flags, DB_ENV_NOLOCKING)) {
         *ipp = NULL;
         return 0;
     }

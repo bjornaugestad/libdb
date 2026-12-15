@@ -31,7 +31,7 @@
     do {                                                                                           \
         if (renv->op_timestamp != 0 && renv->op_timestamp + DB_REGENV_TIMEOUT < ts) {              \
             REP_SYSTEM_LOCK(env);                                                                  \
-            F_CLR(renv, DB_REGENV_REPLOCKED);                                                      \
+            f_clear(&(renv)->flags, DB_REGENV_REPLOCKED);                                                      \
             renv->op_timestamp = 0;                                                                \
             REP_SYSTEM_UNLOCK(env);                                                                \
         }                                                                                          \
@@ -363,7 +363,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
          * application shouldn't be distracted/confused in case there is
          * a failure.
          */
-        if (!F_ISSET(rep, REP_F_SYS_DB_OP))
+        if (!f_isset((rep)->flags, REP_F_SYS_DB_OP))
             myflags |= DB_REP_PERMANENT;
     } else if (rtype != REP_LOG || fld_isset(ctlflags, REPCTL_RESEND))
         myflags |= DB_REP_NOBUFFER;
@@ -371,8 +371,8 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     /*
      * Let everyone know if we've been in an established group.
      */
-    if (F_ISSET(rep, REP_F_GROUP_ESTD))
-        F_SET(&cntrl, REPCTL_GROUP_ESTD);
+    if (f_isset((rep)->flags, REP_F_GROUP_ESTD))
+        f_set(&(&cntrl)->flags, REPCTL_GROUP_ESTD);
 
     /*
      * If we are a master sending a perm record, then set the
@@ -384,7 +384,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
      */
     if (IS_REP_MASTER(env) && IS_USING_LEASES(env) &&
         fld_isset(ctlflags, REPCTL_LEASE | REPCTL_PERM)) {
-        F_SET(&cntrl, REPCTL_LEASE);
+        f_set(&(&cntrl)->flags, REPCTL_LEASE);
         DB_ASSERT(env, rep->version == DB_REPVERSION);
         __os_gettime(env, &msg_time, CLOCK_MONOTONIC);
         cntrl.msg_sec = (uint32_t)msg_time.tv_sec;
@@ -407,9 +407,9 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
      */
     memset(&cdbt, 0, sizeof(cdbt));
     if (rep->version <= DB_REPVERSION_45) {
-        if (rep->version == DB_REPVERSION_45 && F_ISSET(&cntrl, REPCTL_INIT)) {
-            F_CLR(&cntrl, REPCTL_INIT);
-            F_SET(&cntrl, REPCTL_INIT_45);
+        if (rep->version == DB_REPVERSION_45 && f_isset((&cntrl)->flags, REPCTL_INIT)) {
+            f_clear(&(&cntrl)->flags, REPCTL_INIT);
+            f_set(&(&cntrl)->flags, REPCTL_INIT_45);
         }
         ocntrl.rep_version = cntrl.rep_version;
         ocntrl.log_version = cntrl.log_version;
@@ -565,7 +565,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
             REP_SYSTEM_UNLOCK(env);
             __os_yield(env, 0, (u_long)lease_to);
             REP_SYSTEM_LOCK(env);
-            F_SET(rep, REP_F_LEASE_EXPIRED);
+            f_set(&(rep)->flags, REP_F_LEASE_EXPIRED);
         }
 
         vers = lp->persist.version;
@@ -619,7 +619,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
              * environment for a moment (until the master responds
              * to our ALL_REQ).
              */
-            F_CLR(rep, REP_F_ABBREVIATED);
+            f_clear(&(rep)->flags, REP_F_ABBREVIATED);
             CLR_RECOVERY_SETTINGS(rep);
         }
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
@@ -659,7 +659,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * actively delaying.
          */
         if (fld_isset(rep->config, REP_C_DELAYCLIENT))
-            F_SET(rep, REP_F_DELAY);
+            f_set(&(rep)->flags, REP_F_DELAY);
         if ((ret = __rep_lockout_archive(env, rep)) != 0)
             goto errlck;
         rep->sync_state = SYNC_VERIFY;
@@ -752,7 +752,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
-    if (!F_ISSET(rep, REP_F_DELAY))
+    if (!f_isset((rep)->flags, REP_F_DELAY))
         (void)__rep_send_message(env, eid, REP_VERIFY_REQ, &lsn, NULL, 0, DB_REP_ANYWHERE);
     goto newmaster_complete;
 
@@ -766,7 +766,7 @@ errlck:
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
         (void)__memp_set_config(env->dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
     }
-    F_CLR(rep, REP_F_DELAY);
+    f_clear(&(rep)->flags, REP_F_DELAY);
     CLR_RECOVERY_SETTINGS(rep);
 lckout:
     REP_SYSTEM_UNLOCK(env);
@@ -827,7 +827,7 @@ static int __rep_newmaster_empty(ENV *env, int eid)
     /* Usual case is to skip to UPDATE state; we may revise this below. */
     rep->sync_state = SYNC_UPDATE;
 
-    if (F_ISSET(rep, REP_F_DELAY)) {
+    if (f_isset((rep)->flags, REP_F_DELAY)) {
         /*
          * Having properly set up wait_ts for later, nothing more to
          * do now.
@@ -895,7 +895,7 @@ int __env_rep_enter(ENV *env, int checklock)
     time_t timestamp;
 
     /* Check if locks have been globally turned off. */
-    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     db_rep = env->rep_handle;
@@ -903,14 +903,14 @@ int __env_rep_enter(ENV *env, int checklock)
 
     infop = env->reginfo;
     renv = infop->primary;
-    if (checklock && F_ISSET(renv, DB_REGENV_REPLOCKED)) {
+    if (checklock && f_isset((renv)->flags, DB_REGENV_REPLOCKED)) {
         (void)time(&timestamp);
         TIMESTAMP_CHECK(env, timestamp, renv);
         /*
          * Check if we're still locked out after checking
          * the timestamp.
          */
-        if (F_ISSET(renv, DB_REGENV_REPLOCKED))
+        if (f_isset((renv)->flags, DB_REGENV_REPLOCKED))
             return EINVAL;
     }
 
@@ -1009,7 +1009,7 @@ int __env_db_rep_exit(ENV *env)
     REP *rep;
 
     /* Check if locks have been globally turned off. */
-    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     db_rep = env->rep_handle;
@@ -1048,7 +1048,7 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
 
     env = dbp->env;
     /* Check if locks have been globally turned off. */
-    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     db_rep = env->rep_handle;
@@ -1056,14 +1056,14 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
     infop = env->reginfo;
     renv = infop->primary;
 
-    if (checklock && F_ISSET(renv, DB_REGENV_REPLOCKED)) {
+    if (checklock && f_isset((renv)->flags, DB_REGENV_REPLOCKED)) {
         (void)time(&timestamp);
         TIMESTAMP_CHECK(env, timestamp, renv);
         /*
          * Check if we're still locked out after checking
          * the timestamp.
          */
-        if (F_ISSET(renv, DB_REGENV_REPLOCKED))
+        if (f_isset((renv)->flags, DB_REGENV_REPLOCKED))
             return EINVAL;
     }
 
@@ -1141,7 +1141,7 @@ int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
     int cnt, ret;
 
     /* Check if locks have been globally turned off. */
-    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     db_rep = env->rep_handle;
@@ -1185,7 +1185,7 @@ int __op_rep_exit(ENV *env)
     REP *rep;
 
     /* Check if locks have been globally turned off. */
-    if (F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     db_rep = env->rep_handle;
@@ -1221,14 +1221,14 @@ int __archive_rep_enter(ENV *env)
      * to obey if any replication process has disabled archiving.
      * Everything is in the environment region that we need here.
      */
-    if (F_ISSET(renv, DB_REGENV_REPLOCKED)) {
+    if (f_isset((renv)->flags, DB_REGENV_REPLOCKED)) {
         (void)time(&timestamp);
         TIMESTAMP_CHECK(env, timestamp, renv);
         /*
          * Check if we're still locked out after checking
          * the timestamp.
          */
-        if (F_ISSET(renv, DB_REGENV_REPLOCKED))
+        if (f_isset((renv)->flags, DB_REGENV_REPLOCKED))
             return DB_REP_LOCKOUT;
     }
 
@@ -1946,9 +1946,9 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     if (env->dbenv->db_errpfx != NULL)
         s = env->dbenv->db_errpfx;
     else if (rep != NULL) {
-        if (F_ISSET(rep, REP_F_CLIENT))
+        if (f_isset((rep)->flags, REP_F_CLIENT))
             s = "CLIENT";
-        else if (F_ISSET(rep, REP_F_MASTER))
+        else if (f_isset((rep)->flags, REP_F_MASTER))
             s = "MASTER";
     }
     if (s == NULL)
@@ -2244,7 +2244,7 @@ int __rep_notify_threads(ENV *env, rep_waitreason_t wake_reason)
         goal = &waiter->goal;
         wake = 0;
         if (wake_reason == LOCKOUT) {
-            F_SET(waiter, REP_F_PENDING_LOCKOUT);
+            f_set(&(waiter)->flags, REP_F_PENDING_LOCKOUT);
             wake = 1;
         } else if (wake_reason == goal->why ||
                    (goal->why == AWAIT_HISTORY && wake_reason == AWAIT_LSN)) {
@@ -2266,7 +2266,7 @@ int __rep_notify_threads(ENV *env, rep_waitreason_t wake_reason)
         if (wake) {
             MUTEX_UNLOCK(env, waiter->mtx_repwait);
             SH_TAILQ_REMOVE(&rep->waiters, waiter, links, __rep_waiter);
-            F_SET(waiter, REP_F_WOKEN);
+            f_set(&(waiter)->flags, REP_F_WOKEN);
         }
     }
 
@@ -2331,7 +2331,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
             ret = 0;
         break;
     case AWAIT_NIMDB:
-        if (F_ISSET(rep, REP_F_NIMDBS_LOADED))
+        if (f_isset((rep)->flags, REP_F_NIMDBS_LOADED))
             ret = 0;
         break;
     default:
@@ -2442,12 +2442,12 @@ retry:
 
     DB_INIT_DBT(key_dbt, key_buf, __REP_LSN_HIST_KEY_SIZE);
     key_dbt.ulen = __REP_LSN_HIST_KEY_SIZE;
-    F_SET(&key_dbt, DB_DBT_USERMEM);
+    f_set(&(&key_dbt)->flags, DB_DBT_USERMEM);
 
     memset(&data_dbt, 0, sizeof(data_dbt));
     data_dbt.data = data_buf;
     data_dbt.ulen = __REP_LSN_HIST_DATA_SIZE;
-    F_SET(&data_dbt, DB_DBT_USERMEM);
+    f_set(&(&data_dbt)->flags, DB_DBT_USERMEM);
     if ((ret = __dbc_get(dbc, &key_dbt, &data_dbt, flags)) != 0) {
         if ((ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED) &&
             ++tries < 5) /* Limit of 5 is an arbitrary choice. */

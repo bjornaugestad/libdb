@@ -48,7 +48,7 @@ int __qam_pgin_out(ENV *env, db_pgno_t pg __attribute__((unused)), void *pp, DBT
     QPAGE *h;
 
     pginfo = (DB_PGINFO *)cookie->data;
-    if (!F_ISSET(pginfo, DB_AM_SWAP))
+    if (!f_isset((pginfo)->flags, DB_AM_SWAP))
         return 0;
 
     h = pp;

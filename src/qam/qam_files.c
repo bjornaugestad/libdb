@@ -276,9 +276,9 @@ alloc:
             /* A new extent may exceed the cached bound. */
             qp->q_maxpage_valid = 0;
         }
-        if (F_ISSET(dbp, DB_AM_RDONLY))
+        if (f_isset((dbp)->flags, DB_AM_RDONLY))
             openflags |= DB_RDONLY;
-        if (F_ISSET(env->dbenv, DB_ENV_DIRECT_DB))
+        if (f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB))
             openflags |= DB_DIRECT;
         if ((ret = __memp_fopen(mpf, NULL, buf, NULL, openflags, qp->mode, dbp->pgsize)) != 0) {
             array->mpfarray[offset].mpf = NULL;
@@ -381,7 +381,7 @@ int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
     *maxpagep = PGNO_INVALID;
 
     /* No extents configured, or nothing to look at: nothing to bound. */
-    if (qp->page_ext == 0 || qp->name == NULL || F_ISSET(dbp, DB_AM_INMEM))
+    if (qp->page_ext == 0 || qp->name == NULL || f_isset((dbp)->flags, DB_AM_INMEM))
         return 0;
 
     if ((ret = __db_appname(env, DB_APP_DATA, qp->dir, NULL, &dirbuf)) != 0)
@@ -868,7 +868,7 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
         case QAM_NAME_DISCARD:
             snprintf(exname, exlen, "%s%s", fullname, names[i] + len);
             if ((t_ret = __memp_nameop(dbp->env, fid, NULL, exname, NULL,
-                                       F_ISSET(dbp, DB_AM_INMEM))) != 0 &&
+                                       f_isset((dbp)->flags, DB_AM_INMEM))) != 0 &&
                 ret == 0)
                 ret = t_ret;
             break;
@@ -877,14 +877,14 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
             snprintf(nbuf, sizeof(nbuf), QUEUE_EXTENT, ndir, PATH_SEPARATOR[0], new, exid);
             QAM_EXNAME(qp, exid, buf, sizeof(buf));
             if ((ret = __fop_rename(env, txn, buf, nbuf, &dbp->dirname, fid, DB_APP_DATA, 1,
-                                    F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                                    f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
                 goto err;
             break;
 
         case QAM_NAME_REMOVE:
             QAM_EXNAME(qp, exid, buf, sizeof(buf));
             if ((ret = __fop_remove(env, txn, fid, buf, &dbp->dirname, DB_APP_DATA,
-                                    F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                                    f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
                 goto err;
             break;
         }

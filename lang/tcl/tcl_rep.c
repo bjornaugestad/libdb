@@ -564,7 +564,7 @@ tcl_RepNoarchiveTimeout(interp, dbenv)
     infop = env->reginfo;
     renv = infop->primary;
     REP_SYSTEM_LOCK(env);
-    F_CLR(renv, DB_REGENV_REPLOCKED);
+    f_clear(&(renv)->flags, DB_REGENV_REPLOCKED);
     renv->op_timestamp = 0;
     REP_SYSTEM_UNLOCK(env);
 
@@ -1386,7 +1386,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
             st = "disconnected";
         else
             st = "unknown";
-        if (F_ISSET(&sp[i], DB_REPMGR_ISPEER))
+        if (f_isset((&sp[i])->flags, DB_REPMGR_ISPEER))
             pr = "peer";
         else
             pr = "non-peer";

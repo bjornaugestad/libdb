@@ -108,17 +108,17 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
 {
     int ret;
     DB_MUTEX *mutexp;
-    if (!MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+    if (!MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
     mutexp = MUTEXP_SET(env, mutex);
-    if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_SHARED))
         ret = pthread_rwlock_trywrlock(&mutexp->u.rwlock);
     else
         ret = pthread_mutex_trylock(&mutexp->u.m.mutex);
     if (ret == EBUSY)
         ret = DB_LOCK_NOTGRANTED;
     else if (ret == 0) {
-        F_SET(mutexp, DB_MUTEX_LOCKED);
+        f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
         env->dbenv->thread_id(env->dbenv, &mutexp->pid, &mutexp->tid);
         STAT_INC(env, mutex, set_nowait, mutexp->mutex_set_nowait, mutex);
     }
@@ -130,10 +130,10 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
 {
     int ret;
     DB_MUTEX *mutexp;
-    if (!MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
+    if (!MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
     mutexp = MUTEXP_SET(env, mutex);
-    if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_SHARED))
         ret = pthread_rwlock_tryrdlock(&mutexp->u.rwlock);
     else
         return EINVAL;

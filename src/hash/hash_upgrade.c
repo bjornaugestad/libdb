@@ -175,7 +175,7 @@ int __ham_31_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribu
 
     /* Upgrade the flags. */
     if (flags_isset(flags, DB_DUPSORT))
-        F_SET(&newmeta->dbmeta, DB_HASH_DUPSORT);
+        f_set(&(&newmeta->dbmeta)->flags, DB_HASH_DUPSORT);
 
     *dirtyp = 1;
     return 0;

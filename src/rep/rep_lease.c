@@ -56,7 +56,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
     }
     if (timespec_cmp(&mytime, &rep->grant_expire) > 0)
         rep->grant_expire = mytime;
-    F_CLR(rep, REP_F_LEASE_EXPIRED);
+    f_clear(&(rep)->flags, REP_F_LEASE_EXPIRED);
     REP_SYSTEM_UNLOCK(env);
 
     /*
@@ -459,7 +459,7 @@ db_timeout_t __rep_lease_waittime(ENV *env)
     RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: grant_expire %lu %lu lease_to %lu",
                  (u_long)exptime.tv_sec, (u_long)exptime.tv_nsec, (u_long)rep->lease_timeout));
     if (!timespecisset(&exptime)) {
-        if (!F_ISSET(rep, REP_F_LEASE_EXPIRED))
+        if (!f_isset((rep)->flags, REP_F_LEASE_EXPIRED))
             to = rep->lease_timeout;
     } else {
         __os_gettime(env, &mytime, CLOCK_MONOTONIC);

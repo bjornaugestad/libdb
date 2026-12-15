@@ -1748,7 +1748,7 @@ int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         goto out;
 
     cp = (BTREE_CURSOR *)rdbc->internal;
-    F_SET(cp, C_RENUMBER);
+    f_set(&(cp)->flags, C_RENUMBER);
     cp->recno = argp->recno;
 
     switch (argp->mode) {
@@ -1757,8 +1757,8 @@ int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
          * The way to undo a delete is with an insert.  Since
          * we're undoing it, the delete flag must be set.
          */
-        F_SET(cp, C_DELETED);
-        F_SET(cp, C_RENUMBER); /* Just in case. */
+        f_set(&(cp)->flags, C_DELETED);
+        f_set(&(cp)->flags, C_RENUMBER); /* Just in case. */
         cp->order = argp->order;
         if ((ret = __ram_ca(rdbc, CA_ICURRENT, NULL)) != 0)
             goto out;
@@ -1770,7 +1770,7 @@ int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
          * The way to undo an insert is with a delete.  The delete
          * flag is unset to start with.
          */
-        F_CLR(cp, C_DELETED);
+        f_clear(&(cp)->flags, C_DELETED);
         cp->order = INVALID_ORDER;
         if ((ret = __ram_ca(rdbc, CA_DELETE, NULL)) != 0)
             goto out;

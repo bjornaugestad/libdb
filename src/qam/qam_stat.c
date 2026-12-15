@@ -108,7 +108,7 @@ begin:
         ep = (QAMDATA *)((uint8_t *)h + dbp->pgsize - re_len);
         for (indx = 0, qp = QAM_GET_RECORD(dbp, h, indx); qp <= ep;
              ++indx, qp = QAM_GET_RECORD(dbp, h, indx)) {
-            if (F_ISSET(qp, QAM_VALID))
+            if (f_isset((qp)->flags, QAM_VALID))
                 sp->qs_ndata++;
             else
                 sp->qs_pgfree += re_len;
@@ -132,13 +132,13 @@ begin:
 
     /* Get the meta-data page. */
     if ((ret = __db_lget(dbc, 0, t->q_meta,
-                         F_ISSET(dbp, DB_AM_RDONLY) ? DB_LOCK_READ : DB_LOCK_WRITE, 0, &lock)) != 0)
+                         f_isset((dbp)->flags, DB_AM_RDONLY) ? DB_LOCK_READ : DB_LOCK_WRITE, 0, &lock)) != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &t->q_meta, dbc->thread_info, dbc->txn,
-                           F_ISSET(dbp, DB_AM_RDONLY) ? 0 : DB_MPOOL_DIRTY, &meta)) != 0)
+                           f_isset((dbp)->flags, DB_AM_RDONLY) ? 0 : DB_MPOOL_DIRTY, &meta)) != 0)
         goto err;
 
-    if (!F_ISSET(dbp, DB_AM_RDONLY))
+    if (!f_isset((dbp)->flags, DB_AM_RDONLY))
         meta->dbmeta.key_count = meta->dbmeta.record_count = sp->qs_ndata;
     sp->qs_nkeys = sp->qs_ndata;
 

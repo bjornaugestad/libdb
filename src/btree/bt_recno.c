@@ -39,17 +39,17 @@ static int __ram_ca_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
  */
 #define CD_SET(cp)                                                                                 \
     {                                                                                              \
-        if (F_ISSET(cp, C_RENUMBER))                                                               \
-            F_SET(cp, C_DELETED);                                                                  \
+        if (f_isset((cp)->flags, C_RENUMBER))                                                               \
+            f_set(&(cp)->flags, C_DELETED);                                                                  \
     }
 #define CD_CLR(cp)                                                                                 \
     {                                                                                              \
-        if (F_ISSET(cp, C_RENUMBER)) {                                                             \
-            F_CLR(cp, C_DELETED);                                                                  \
+        if (f_isset((cp)->flags, C_RENUMBER)) {                                                             \
+            f_clear(&(cp)->flags, C_DELETED);                                                                  \
             cp->order = INVALID_ORDER;                                                             \
         }                                                                                          \
     }
-#define CD_ISSET(cp) (F_ISSET(cp, C_RENUMBER) && F_ISSET(cp, C_DELETED) ? 1 : 0)
+#define CD_ISSET(cp) (f_isset((cp)->flags, C_RENUMBER) && f_isset((cp)->flags, C_DELETED) ? 1 : 0)
 
 /*
  * Macros for comparing the ordering of two cursors.
@@ -121,7 +121,7 @@ int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attr
         return ret;
 
     /* If we're snapshotting an underlying source file, do it now. */
-    if (F_ISSET(dbp, DB_AM_SNAPSHOT)) {
+    if (f_isset((dbp)->flags, DB_AM_SNAPSHOT)) {
         /* Allocate a cursor. */
         if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
             return ret;
@@ -163,7 +163,7 @@ int __ram_append(DBC *dbc, DBT *key, DBT *data)
                            &dbc->rkey->ulen);
 
     if (!DB_RETOK_DBCPUT(ret))
-        F_SET(dbc, DBC_ERROR);
+        f_set(&(dbc)->flags, DBC_ERROR);
     return ret;
 }
 
@@ -235,7 +235,7 @@ retry:
         goto err;
     }
 
-    if (F_ISSET(cp, C_RENUMBER)) {
+    if (f_isset((cp)->flags, C_RENUMBER)) {
         /* If we are going to drop the page, lock its neighbors. */
         if (STD_LOCKING(dbc) && NUM_ENT(cp->page) == 1 && PGNO(cp->page) != BAM_ROOT_PGNO(dbc)) {
             if ((npgno = NEXT_PGNO(cp->page)) != PGNO_INVALID)
@@ -277,10 +277,10 @@ retry:
              * We want to delete a single item out of the last page
              * that we're not deleting.
              */
-            if (F_ISSET(dbc, DBC_OPD))
+            if (f_isset((dbc)->flags, DBC_OPD))
                 LOCK_CHECK_OFF(dbc->thread_info);
             ret = __bam_dpages(dbc, 0, BTD_RELINK);
-            if (F_ISSET(dbc, DBC_OPD))
+            if (f_isset((dbc)->flags, DBC_OPD))
                 LOCK_CHECK_ON(dbc->thread_info);
 
             /*
@@ -309,7 +309,7 @@ retry:
 
 err:
     if (!DB_RETOK_DBCDEL(ret))
-        F_SET(dbc, DBC_ERROR);
+        f_set(&(dbc)->flags, DBC_ERROR);
     if (stack && (t_ret = __bam_stkrel(dbc, STK_CLRDBC)) != 0 && ret == 0)
         ret = t_ret;
     if ((t_ret = __TLPUT(dbc, next_lock)) != 0 && ret == 0)
@@ -352,7 +352,7 @@ retry:
          * are in an off-page dup set, the next item assuredly is
          * a dup, so we set flags to DB_NEXT and keep going.
          */
-        if (!F_ISSET(dbc, DBC_OPD))
+        if (!f_isset((dbc)->flags, DBC_OPD))
             return DB_NOTFOUND;
         /* FALLTHROUGH */
     case DB_NEXT_NODUP:
@@ -392,7 +392,7 @@ retry:
          * are in an off-page dup set, the previous item assuredly
          * is a dup, so we set flags to DB_PREV and keep going.
          */
-        if (!F_ISSET(dbc, DBC_OPD))
+        if (!f_isset((dbc)->flags, DBC_OPD))
             return DB_NOTFOUND;
         /* FALLTHROUGH */
     case DB_PREV_NODUP:
@@ -433,7 +433,7 @@ retry:
          * Otherwise, we know there are no additional matching
          * data, as recnos don't have dups.  return DB_NOTFOUND.
          */
-        if (F_ISSET(dbc, DBC_OPD)) {
+        if (f_isset((dbc)->flags, DBC_OPD)) {
             cp->recno++;
             break;
         }
@@ -448,7 +448,7 @@ retry:
          * we compare the single data item associated with the
          * requested record for a match.
          */
-        if (F_ISSET(dbc, DBC_OPD)) {
+        if (f_isset((dbc)->flags, DBC_OPD)) {
             cp->recno = 1;
             break;
         }
@@ -478,7 +478,7 @@ retry:
 
     for (;; ++cp->recno) {
         /* Search the tree for the record. */
-        if ((ret = __bam_rsearch(dbc, &cp->recno, F_ISSET(dbc, DBC_RMW) ? SR_FIND_WR : SR_FIND, 1,
+        if ((ret = __bam_rsearch(dbc, &cp->recno, f_isset((dbc)->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND, 1,
                                  &exact)) != 0)
             goto err;
         if (!exact) {
@@ -515,7 +515,7 @@ retry:
                  * normal recno should give up and return
                  * DB_NOTFOUND if the matching recno is deleted.
                  */
-                if (F_ISSET(dbc, DBC_OPD)) {
+                if (f_isset((dbc)->flags, DBC_OPD)) {
                     (void)__bam_stkrel(dbc, STK_CLRDBC);
                     continue;
                 }
@@ -531,7 +531,7 @@ retry:
                 return ret;
             if (cmp == 0)
                 break;
-            if (!F_ISSET(dbc, DBC_OPD)) {
+            if (!f_isset((dbc)->flags, DBC_OPD)) {
                 ret = DB_NOTFOUND;
                 goto err;
             }
@@ -541,10 +541,10 @@ retry:
     }
 
     /* Return the key if the user didn't give us one. */
-    if (!F_ISSET(dbc, DBC_OPD) && !F_ISSET(key, DB_DBT_ISSET)) {
+    if (!f_isset((dbc)->flags, DBC_OPD) && !f_isset((key)->flags, DB_DBT_ISSET)) {
         ret = __db_retcopy(dbp->env, key, &cp->recno, sizeof(cp->recno), &dbc->rkey->data,
                            &dbc->rkey->ulen);
-        F_SET(key, DB_DBT_ISSET);
+        f_set(&(key)->flags, DB_DBT_ISSET);
     }
 
     /* The cursor was reset, no further delete adjustment is necessary. */
@@ -579,7 +579,7 @@ int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
      * tree" and "put at the end of the tree" respectively, so translate
      * them to something else.
      */
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         switch (flags) {
         case DB_KEYFIRST:
             cp->recno = 1;
@@ -703,7 +703,7 @@ split:
     }
 
     /* Return the key if we've created a new record. */
-    if (!F_ISSET(dbc, DBC_OPD) && (flags == DB_AFTER || flags == DB_BEFORE) && key != NULL)
+    if (!f_isset((dbc)->flags, DBC_OPD) && (flags == DB_AFTER || flags == DB_BEFORE) && key != NULL)
         ret = __db_retcopy(env, key, &cp->recno, sizeof(cp->recno), &dbc->rkey->data,
                            &dbc->rkey->ulen);
 
@@ -712,7 +712,7 @@ err:
     CD_CLR(cp);
 
     if (!DB_RETOK_DBCDEL(ret))
-        F_SET(dbc, DBC_ERROR);
+        f_set(&(dbc)->flags, DBC_ERROR);
     return ret;
 }
 
@@ -836,7 +836,7 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
      * It only makes sense to adjust cursors if we're a renumbering
      * recno;  we should only be called if this is one.
      */
-    DB_ASSERT(env, F_ISSET(cp_arg, C_RENUMBER));
+    DB_ASSERT(env, f_isset((cp_arg)->flags, C_RENUMBER));
 
     /*
      * Adjust the cursors.  See the comment in __bam_ca_delete().
@@ -1019,7 +1019,7 @@ int __ram_writeback(DB *dbp)
     key.size = sizeof(db_recno_t);
     key.data = &keyno;
     memset(&data, 0, sizeof(data));
-    F_SET(&data, DB_DBT_REALLOC);
+    f_set(&(&data)->flags, DB_DBT_REALLOC);
 
     /* Allocate a cursor. */
     ENV_GET_THREAD_INFO(env, ip);
@@ -1079,7 +1079,7 @@ int __ram_writeback(DB *dbp)
                 goto write_err;
             break;
         case DB_KEYEMPTY:
-            if (F_ISSET(dbp, DB_AM_FIXEDLEN)) {
+            if (f_isset((dbp)->flags, DB_AM_FIXEDLEN)) {
                 if (pad == NULL) {
                     pad = malloc(t->re_len);
                     ret = pad == NULL ? ENOMEM : 0;
@@ -1097,7 +1097,7 @@ int __ram_writeback(DB *dbp)
         default:
             goto err;
         }
-        if (!F_ISSET(dbp, DB_AM_FIXEDLEN) && fwrite(&delim, 1, 1, fp) != 1) {
+        if (!f_isset((dbp)->flags, DB_AM_FIXEDLEN) && fwrite(&delim, 1, 1, fp) != 1) {
 write_err:
             ret = __os_get_errno();
             __db_err(env, ret, DB_STR_A("1003", "%s: write failed to backing file", "%s"),
@@ -1155,7 +1155,7 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
      * The record data return memory is used by __bam_iitem, which
      * we'll indirectly call, so use the key so as not to collide.
      */
-    len = F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_len : 256;
+    len = f_isset((dbp)->flags, DB_AM_FIXEDLEN) ? t->re_len : 256;
     rdata = &dbc->my_rkey;
     if (rdata->ulen < len) {
         if ((ret = __os_realloc(dbp->env, len, &rdata->data)) != 0) {
@@ -1170,7 +1170,7 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
     while (recno < top) {
         data.data = rdata->data;
         data.size = 0;
-        if (F_ISSET(dbp, DB_AM_FIXEDLEN))
+        if (f_isset((dbp)->flags, DB_AM_FIXEDLEN))
             for (len = t->re_len; len > 0; --len) {
                 if ((ch = fgetc(t->re_fp)) == EOF) {
                     if (data.size == 0)

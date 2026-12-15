@@ -61,7 +61,7 @@ int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
     db_pgno_t pgno, next_pgno, root_pgno;
     int exact, level, ret;
 
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -181,7 +181,7 @@ done:
     (void)__LPUT(dbc, metalock);
     (void)__TLPUT(dbc, next_lock);
 
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
     return ret;
 }
@@ -419,7 +419,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     bc = (BTREE_CURSOR *)dbc->internal;
 
     /* Actually update the parent page. */
-    if ((ret = __bam_pinsert(dbc, pp, split, lp, rp, F_ISSET(bc, C_RECNUM) ? 0 : BPI_NOLOGGING)) !=
+    if ((ret = __bam_pinsert(dbc, pp, split, lp, rp, f_isset((bc)->flags, C_RECNUM) ? 0 : BPI_NOLOGGING)) !=
         0)
         goto err;
 
@@ -430,7 +430,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
         log_dbt.size = dbp->pgsize;
         memset(&rentry, 0, sizeof(rentry));
         rentry.data = GET_BINTERNAL(dbp, pp->page, pp->indx + 1);
-        opflags = F_ISSET(bc, C_RECNUM) ? SPL_NRECS : 0;
+        opflags = f_isset((bc)->flags, C_RECNUM) ? SPL_NRECS : 0;
         if (dbc->dbtype == DB_RECNO) {
             opflags |= SPL_RECNO;
             rentry.size = RINTERNAL_SIZE;
@@ -450,7 +450,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
              * database trees are locked and therefore
              * the parent can be logged independently.
              */
-            if (F_ISSET(bc, C_RECNUM) == 0) {
+            if (f_isset((bc)->flags, C_RECNUM) == 0) {
                 t_ret = __db_ditem_nolog(dbc, pp->page, pp->indx + 1, rentry.size);
                 DB_ASSERT(dbp->env, t_ret == 0);
             }
@@ -668,7 +668,7 @@ pgfmt:
     memset(&bi0, 0, sizeof(bi0));
     B_TSET(bi0.type, B_KEYDATA);
     bi0.pgno = lp->pgno;
-    if (F_ISSET(cp, C_RECNUM)) {
+    if (f_isset((cp)->flags, C_RECNUM)) {
         bi0.nrecs = __bam_total(dbp, lp);
         RE_NREC_SET(rootp, bi0.nrecs);
         bi.nrecs = __bam_total(dbp, rp);
@@ -770,7 +770,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
     child = parent + 1;
 
     /* If handling record numbers, count records split to the right page. */
-    nrecs = F_ISSET(cp, C_RECNUM) && !flags_isset(flags, BPI_SPACEONLY) ? __bam_total(dbp, rchild) : 0;
+    nrecs = f_isset((cp)->flags, C_RECNUM) && !flags_isset(flags, BPI_SPACEONLY) ? __bam_total(dbp, rchild) : 0;
 
     /*
      * Now we insert the new page's first key into the parent page, which
@@ -890,7 +890,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
              * from a comparison of the last key on the left child
              * page and the first key on the right child page.
              */
-            if (F_ISSET(dbc, DBC_OPD)) {
+            if (f_isset((dbc)->flags, DBC_OPD)) {
                 if (dbp->dup_compare == __bam_defcmp)
                     func = __bam_defpfx;
                 else
@@ -1011,7 +1011,7 @@ pgfmt:
      * If a Recno or Btree with record numbers AM page, or an off-page
      * duplicates tree, adjust the parent page's left page record count.
      */
-    if (F_ISSET(cp, C_RECNUM) && !flags_isset(flags, BPI_NORECNUM)) {
+    if (f_isset((cp)->flags, C_RECNUM) && !flags_isset(flags, BPI_NORECNUM)) {
         /* Log the change. */
         if (DBC_LOGGING(dbc)) {
             if ((ret = __bam_cadjust_log(dbp, dbc->txn, &LSN(ppage), 0, PGNO(ppage), &LSN(ppage),

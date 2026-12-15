@@ -26,13 +26,13 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
      * need to mutex at all.
      */
     if (alloc_id != MTX_APPLICATION && alloc_id != MTX_MUTEX_TEST &&
-        (F_ISSET(env->dbenv, DB_ENV_NOLOCKING) ||
-         (!F_ISSET(env, ENV_THREAD) &&
-          (flags_isset(flags, DB_MUTEX_PROCESS_ONLY) || F_ISSET(env, ENV_PRIVATE)))))
+        (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||
+         (!f_isset((env)->flags, ENV_THREAD) &&
+          (flags_isset(flags, DB_MUTEX_PROCESS_ONLY) || f_isset((env)->flags, ENV_PRIVATE)))))
         return 0;
 
     /* Private environments never share mutexes. */
-    if (F_ISSET(env, ENV_PRIVATE))
+    if (f_isset((env)->flags, ENV_PRIVATE))
         flags_set(&flags, DB_MUTEX_PROCESS_ONLY);
 
     /*
@@ -89,14 +89,14 @@ nomem:
         if (mtxregion->stat.st_mutex_max != 0 &&
             mtxregion->stat.st_mutex_cnt + cnt > mtxregion->stat.st_mutex_max)
             cnt = mtxregion->stat.st_mutex_max - mtxregion->stat.st_mutex_cnt;
-        if (F_ISSET(env, ENV_PRIVATE)) {
-            F_SET(&mtxmgr->reginfo, REGION_TRACKED);
+        if (f_isset((env)->flags, ENV_PRIVATE)) {
+            f_set(&(&mtxmgr->reginfo)->flags, REGION_TRACKED);
             while (__env_alloc(&mtxmgr->reginfo,
                                (cnt * mtxregion->mutex_size) + mtxregion->stat.st_mutex_align,
                                &i) != 0)
                 if ((cnt >> 1) == 0)
                     break;
-            F_CLR(&mtxmgr->reginfo, REGION_TRACKED);
+            f_clear(&(&mtxmgr->reginfo)->flags, REGION_TRACKED);
             i = (db_mutex_t)ALIGNP_INC(i, mtxregion->stat.st_mutex_align);
         } else {
             len = cnt * mtxregion->mutex_size;
@@ -115,7 +115,7 @@ nomem:
         mtxregion->stat.st_mutex_cnt += cnt;
         while (--cnt > 0) {
             mutexp->flags = 0;
-            if (F_ISSET(env, ENV_PRIVATE))
+            if (f_isset((env)->flags, ENV_PRIVATE))
                 mutexp->mutex_next_link = (uintptr_t)(mutexp + 1);
             else
                 mutexp->mutex_next_link = ++i;
@@ -138,7 +138,7 @@ nomem:
     /* Initialize the mutex. */
     memset(mutexp, 0, offsetof(DB_MUTEX, flags));
         atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
-    F_SET(mutexp, DB_MUTEX_ALLOCATED |
+    f_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED |
                       flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SHARED));
 
     /*
@@ -237,8 +237,8 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
     mtxregion = mtxmgr->reginfo.primary;
     mutexp = MUTEXP_SET(env, mutex);
 
-    DB_ASSERT(env, F_ISSET(mutexp, DB_MUTEX_ALLOCATED));
-    F_CLR(mutexp, DB_MUTEX_ALLOCATED);
+    DB_ASSERT(env, f_isset((mutexp)->flags, DB_MUTEX_ALLOCATED));
+    f_clear(&(mutexp)->flags, DB_MUTEX_ALLOCATED);
 
     ret = __mutex_destroy(env, mutex);
 
@@ -271,7 +271,7 @@ int __mutex_refresh(ENV *env, db_mutex_t mutex)
     if ((ret = __mutex_destroy(env, mutex)) == 0) {
         memset(mutexp, 0, offsetof(DB_MUTEX, flags));
         atomic_store_explicit(&mutexp->flags, 0, memory_order_relaxed);
-        F_SET(mutexp, DB_MUTEX_ALLOCATED | flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY |
+        f_set(&(mutexp)->flags, DB_MUTEX_ALLOCATED | flags_isset(flags, DB_MUTEX_LOGICAL_LOCK | DB_MUTEX_PROCESS_ONLY |
                                                     DB_MUTEX_SHARED));
         flags_clear(&flags, DB_MUTEX_LOCKED);
         ret = __mutex_init(env, mutex, flags);

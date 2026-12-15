@@ -148,7 +148,7 @@ static int __repmgr_print_sites(ENV *env)
         if (list[i].status != 0)
             __db_msgadd(env, &mb, ", %sconnected",
                         list[i].status == DB_REPMGR_CONNECTED ? "" : "dis");
-        __db_msgadd(env, &mb, ", %speer", F_ISSET(&list[i], DB_REPMGR_ISPEER) ? "" : "non-");
+        __db_msgadd(env, &mb, ", %speer", f_isset((&list[i])->flags, DB_REPMGR_ISPEER) ? "" : "non-");
         __db_msgadd(env, &mb, ")");
         DB_MSGBUF_FLUSH(env, &mb);
     }
@@ -271,7 +271,7 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
         status[i].flags = 0;
 
         if (fld_isset(site->config, DB_REPMGR_PEER))
-            F_SET(&status[i], DB_REPMGR_ISPEER);
+            f_set(&(&status[i])->flags, DB_REPMGR_ISPEER);
 
         /*
          * If we haven't started a communications thread, connection

@@ -144,7 +144,7 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *lo
     e->u.t.locker = locker;
     e->u.t.lock = *lock;
     e->u.t.dbp = dbp;
-    if (F2_ISSET(dbp, DB2_AM_EXCL))
+    if (f2_isset(dbp, DB2_AM_EXCL))
         e->op = TXN_XTRADE;
     else
         e->op = TXN_TRADE;
@@ -198,7 +198,7 @@ void __txn_remlock(ENV *env, DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
             } else {                                                                               \
                 e->op = TXN_TRADED;                                                                \
                 e->u.t.dbp->cur_locker = e->u.t.locker;                                            \
-                F_SET(e->u.t.dbp->cur_locker, DB_LOCKER_HANDLE_LOCKER);                            \
+                f_set(&(e->u.t.dbp->cur_locker)->flags, DB_LOCKER_HANDLE_LOCKER);                            \
                 if (opcode != TXN_PREPARE)                                                         \
                     e->u.t.dbp->cur_txn = NULL;                                                    \
             }                                                                                      \
@@ -289,7 +289,7 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
              * should not have any locks other than the
              * handle lock.
              */
-            if (ret == 0 && !F2_ISSET(e->u.t.dbp, DB2_AM_EXCL)) {
+            if (ret == 0 && !f2_isset(e->u.t.dbp, DB2_AM_EXCL)) {
                 if ((t_ret = __lock_downgrade(env, &e->u.t.lock, DB_LOCK_READ, 0)) != 0 && ret == 0)
                     ret = t_ret;
                 /* Update the handle lock mode. */
@@ -517,7 +517,7 @@ void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
 {
     DB *db_tmp;
 
-    if (txn == NULL || !F_ISSET(txn, TXN_BULK))
+    if (txn == NULL || !f_isset((txn)->flags, TXN_BULK))
         return;
 
     TAILQ_FOREACH(db_tmp, &txn->femfs, felink)
@@ -539,7 +539,7 @@ void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
 {
     MPOOLFILE *mfp;
 
-    if (txn == NULL || !F_ISSET(txn, TXN_BULK))
+    if (txn == NULL || !f_isset((txn)->flags, TXN_BULK))
         return;
 
     mfp = db->mpf->mfp;
@@ -599,7 +599,7 @@ int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
     ENV *env;
     int skip;
 
-    if (txn == NULL || (!F_ISSET(txn, TXN_BULK)) || mpf->fe_watermark == PGNO_INVALID)
+    if (txn == NULL || (!f_isset((txn)->flags, TXN_BULK)) || mpf->fe_watermark == PGNO_INVALID)
         return 0;
 
     env = txn->mgrp->env;

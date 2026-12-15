@@ -113,7 +113,7 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
      * Get the subdatabase metadata page if it's not the same as the
      * one we already have.
      */
-    write_meta = !F_ISSET(dbp, DB_AM_RDONLY) && (!MULTIVERSION(dbp) || dbc->txn != NULL);
+    write_meta = !f_isset((dbp)->flags, DB_AM_RDONLY) && (!MULTIVERSION(dbp) || dbc->txn != NULL);
 meta_only:
     if (meta == NULL || t->bt_meta != PGNO_BASE_MD || write_meta) {
         if (meta != NULL) {
@@ -133,7 +133,7 @@ meta_only:
             goto err;
     }
     if (flags == DB_FAST_STAT) {
-        if (dbp->type == DB_RECNO || (dbp->type == DB_BTREE && F_ISSET(dbp, DB_AM_RECNUM))) {
+        if (dbp->type == DB_RECNO || (dbp->type == DB_BTREE && f_isset((dbp)->flags, DB_AM_RECNUM))) {
             BAM_GET_ROOT(dbc, pgno, h, 0, DB_LOCK_READ, lock, ret);
             if (ret != 0)
                 goto err;
@@ -344,7 +344,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
              * Correct for deleted items in non-renumbering Recno
              * databases.
              */
-            if (F_ISSET(dbp, DB_AM_RENUMBER)) {
+            if (f_isset((dbp)->flags, DB_AM_RENUMBER)) {
                 sp->bt_nkeys += top;
                 sp->bt_ndata += top;
             } else

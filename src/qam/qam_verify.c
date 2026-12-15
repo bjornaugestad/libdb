@@ -43,7 +43,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
      * Queue can't be used in subdatabases, so if this isn't set
      * something very odd is going on.
      */
-    if (!F_ISSET(pip, VRFY_INCOMPLETE))
+    if (!f_isset((pip)->flags, VRFY_INCOMPLETE))
         EPRINT((env, DB_STR_A("1146", "Page %lu: queue databases must be one-per-file", "%lu"),
                 (u_long)pgno));
 
@@ -109,7 +109,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
      * this assumption fails.  (We need the qp info to be reasonable
      * before we do per-page verification of queue extents.)
      */
-    if (F_ISSET(vdp, VRFY_QMETA_SET)) {
+    if (f_isset((vdp)->flags, VRFY_QMETA_SET)) {
         isbad = 1;
         EPRINT(
             (env,
@@ -117,7 +117,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
              (u_long)pgno));
         goto err;
     }
-    F_SET(vdp, VRFY_QMETA_SET);
+    f_set(&(vdp)->flags, VRFY_QMETA_SET);
     qp->page_ext = meta->page_ext;
     dbp->pgsize = meta->dbmeta.pagesize;
     qp->q_meta = pgno;
@@ -144,7 +144,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
 
     /* In-memory dbs cannot have extents. */
     nextents = 0;
-    if (!F_ISSET(dbp, DB_AM_INMEM)) {
+    if (!f_isset((dbp)->flags, DB_AM_INMEM)) {
         len = strlen(QUEUE_EXTENT_HEAD) + strlen(qp->name) + 1;
         if ((ret = __os_malloc(env, len, &buf)) != 0)
             goto err;
@@ -360,8 +360,8 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
         if ((ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0 ||
             (ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
             return ret;
-        if (!F_ISSET(pip, VRFY_IS_ALLZEROES) && pip->type != P_QAMDATA &&
-            !F_ISSET(pip, VRFY_NONEXISTENT)) {
+        if (!f_isset((pip)->flags, VRFY_IS_ALLZEROES) && pip->type != P_QAMDATA &&
+            !f_isset((pip)->flags, VRFY_NONEXISTENT)) {
             EPRINT(
                 (dbp->env,
                  DB_STR_A("1153", "Page %lu: queue database page of incorrect type %lu", "%lu %lu"),
@@ -515,7 +515,7 @@ begin:
 
             if ((ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
                 goto err;
-            if (F_ISSET(pip, VRFY_IS_ALLZEROES))
+            if (f_isset((pip)->flags, VRFY_IS_ALLZEROES))
                 goto put;
             if (pip->type != P_QAMDATA) {
                 EPRINT((env,
@@ -608,12 +608,12 @@ int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     i = 0;
     qep = (QAMDATA *)((uint8_t *)h + pagesize - qlen);
     for (qp = QAM_GET_RECORD(dbp, h, i); qp < qep; recno++, i++, qp = QAM_GET_RECORD(dbp, h, i)) {
-        if (F_ISSET(qp, ~(QAM_VALID | QAM_SET)))
+        if (f_isset((qp)->flags, ~(QAM_VALID | QAM_SET)))
             continue;
-        if (!F_ISSET(qp, QAM_SET))
+        if (!f_isset((qp)->flags, QAM_SET))
             continue;
 
-        if (!flags_isset(flags, DB_AGGRESSIVE) && !F_ISSET(qp, QAM_VALID))
+        if (!flags_isset(flags, DB_AGGRESSIVE) && !f_isset((qp)->flags, QAM_VALID))
             continue;
 
         dbt.data = qp->data;

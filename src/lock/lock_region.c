@@ -68,7 +68,7 @@ int __lock_open(ENV *env)
         goto err;
 
     /* If we created the region, initialize it. */
-    if (F_ISSET(&lt->reginfo, REGION_CREATE))
+    if (f_isset((&lt->reginfo)->flags, REGION_CREATE))
         if ((ret = __lock_region_init(env, lt)) != 0)
             goto err;
 
@@ -380,7 +380,7 @@ int __lock_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (F_ISSET(env, ENV_PRIVATE)) {
+    if (f_isset((env)->flags, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /* Discard the conflict matrix. */
         __env_alloc_free(reginfo, R_ADDR(reginfo, lr->conf_off));

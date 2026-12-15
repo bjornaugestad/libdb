@@ -456,7 +456,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     for (cnt = 0, dbmfp = TAILQ_FIRST(&dbmp->dbmfq); dbmfp != NULL;
          dbmfp = TAILQ_NEXT(dbmfp, q), ++cnt) {
         __db_msg(env, "File #%lu: %s: per-process, %s", (u_long)cnt + 1, __memp_fn(dbmfp),
-                 F_ISSET(dbmfp, MP_READONLY) ? "readonly" : "read/write");
+                 f_isset((dbmfp)->flags, MP_READONLY) ? "readonly" : "read/write");
         STAT_ULONG("Reference count", dbmfp->ref);
         STAT_ULONG("Pinned block reference count", dbmfp->ref);
         STAT_ULONG("Clear length", dbmfp->clear_len);
@@ -635,8 +635,8 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
         __db_msgadd(env, &mb, "%5lu, #%d, ", (u_long)bhp->pgno, i + 1);
 
     __db_msgadd(env, &mb, "%2lu, %lu/%lu", (u_long)atomic_read(&bhp->ref),
-                F_ISSET(bhp, BH_FROZEN) ? 0 : (u_long)LSN(bhp->buf).file,
-                F_ISSET(bhp, BH_FROZEN) ? 0 : (u_long)LSN(bhp->buf).offset);
+                f_isset((bhp)->flags, BH_FROZEN) ? 0 : (u_long)LSN(bhp->buf).file,
+                f_isset((bhp)->flags, BH_FROZEN) ? 0 : (u_long)LSN(bhp->buf).offset);
     if (bhp->td_off != INVALID_ROFF)
         __db_msgadd(env, &mb, " (@%lu/%lu 0x%x)", (u_long)VISIBLE_LSN(env, bhp)->file,
                     (u_long)VISIBLE_LSN(env, bhp)->offset, BH_OWNER(env, bhp)->txnid);

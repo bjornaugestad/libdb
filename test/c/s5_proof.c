@@ -146,7 +146,7 @@ static int dump_lockers(ENV *env, const char *tag)
 
             alive =
                 dbenv->is_alive(dbenv, lip->pid, lip->tid,
-                                F_ISSET(lip, DB_LOCKER_HANDLE_LOCKER) ? DB_MUTEX_PROCESS_ONLY : 0);
+                                f_isset((lip)->flags, DB_LOCKER_HANDLE_LOCKER) ? DB_MUTEX_PROCESS_ONLY : 0);
             if (alive)
                 continue;
 

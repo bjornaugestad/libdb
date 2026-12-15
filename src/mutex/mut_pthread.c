@@ -14,7 +14,7 @@
 static int mutex_lock(DB_MUTEX *mutexp)
 {
 #ifndef HAVE_MUTEX_HYBRID
-    if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_SHARED))
         return pthread_rwlock_wrlock(&mutexp->u.rwlock);
 #endif
     return pthread_mutex_lock(&mutexp->u.m.mutex);
@@ -23,7 +23,7 @@ static int mutex_lock(DB_MUTEX *mutexp)
 static int mutex_trylock(DB_MUTEX *mutexp)
 {
 #ifndef HAVE_MUTEX_HYBRID
-    if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_SHARED))
         return pthread_rwlock_trywrlock(&mutexp->u.rwlock);
 #endif
     return pthread_mutex_trylock(&mutexp->u.m.mutex);
@@ -73,7 +73,7 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             if (rwlockattrp != NULL)
                 (void)pthread_rwlockattr_destroy(rwlockattrp);
 
-            F_SET(mutexp, DB_MUTEX_SHARED);
+            f_set(&(mutexp)->flags, DB_MUTEX_SHARED);
             /* For rwlocks, we're done - cannot use the mutex or cond */
             goto err;
         }
@@ -110,7 +110,7 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             if (ret == 0)
                 ret = pthread_cond_init(&mutexp->u.m.cond, condattrp);
 
-            F_SET(mutexp, DB_MUTEX_SELF_BLOCK);
+            f_set(&(mutexp)->flags, DB_MUTEX_SELF_BLOCK);
             if (condattrp != NULL)
                 (void)pthread_condattr_destroy(condattrp);
         }
@@ -140,7 +140,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute
     int ret;
 
     dbenv = env->dbenv;
-    if (F_ISSET(dbenv, DB_ENV_FAILCHK)) {
+    if (f_isset((dbenv)->flags, DB_ENV_FAILCHK)) {
         for (;;) {
             ret = mutex_trylock(mutexp);
             if (ret != EBUSY)
@@ -251,7 +251,7 @@ db_timeout_t timeout;
 
     dbenv = env->dbenv;
 
-    if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
+    if (!MUTEX_ON(env) || f_isset((dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     t_ret = 0;
@@ -267,7 +267,7 @@ db_timeout_t timeout;
      * spinning only if the thread holding the mutex is actually running
      * on a CPU.  Make a guess, using a normal load instruction.
      */
-    if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_LOCKED))
         STAT_INC(env, mutex, set_wait, mutexp->mutex_set_wait, mutex);
     else
         STAT_INC(env, mutex, set_nowait, mutexp->mutex_set_nowait, mutex);
@@ -277,7 +277,7 @@ db_timeout_t timeout;
     if ((ret = __db_pthread_mutex_prep(env, mutex, mutexp, TRUE)) != 0)
         goto err;
 
-    if (F_ISSET(mutexp, DB_MUTEX_SELF_BLOCK)) {
+    if (f_isset((mutexp)->flags, DB_MUTEX_SELF_BLOCK)) {
         if (timeout != 0)
             timespecclear(&timespec);
         while (MUTEXP_IS_BUSY(mutexp)) {
@@ -296,7 +296,7 @@ db_timeout_t timeout;
             }
         }
 
-        F_SET(mutexp, DB_MUTEX_LOCKED);
+        f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 out:
         /* #2471: HP-UX can sporadically return EFAULT. See above */
@@ -305,7 +305,7 @@ out:
             goto err;
     } else {
 #ifdef DIAGNOSTIC
-        if (F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
+        if (f_isset((mutexp)->flags, DB_MUTEX_LOCKED)) {
             char buf[DB_THREADID_STRLEN];
             (void)dbenv->thread_id_string(dbenv, mutexp->pid, mutexp->tid, buf);
             __db_errx(
@@ -316,7 +316,7 @@ out:
             goto err;
         }
 #endif
-        F_SET(mutexp, DB_MUTEX_LOCKED);
+        f_set(&(mutexp)->flags, DB_MUTEX_LOCKED);
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
     }
 
@@ -325,7 +325,7 @@ out:
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
      */
-    if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
+    if (f_isset((dbenv)->flags, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
     return t_ret;
@@ -350,11 +350,11 @@ db_mutex_t mutex;
 
     dbenv = env->dbenv;
 
-    if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
+    if (!MUTEX_ON(env) || f_isset((dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
-    DB_ASSERT(env, F_ISSET(mutexp, DB_MUTEX_SHARED));
+    DB_ASSERT(env, f_isset((mutexp)->flags, DB_MUTEX_SHARED));
 
     CHECK_MTX_THREAD(env, mutexp);
 
@@ -366,14 +366,14 @@ db_mutex_t mutex;
      * spinning only if the thread holding the mutex is actually running
      * on a CPU.  Make a guess, using a normal load instruction.
      */
-    if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_LOCKED))
         STAT_INC(env, mutex, set_rd_wait, mutexp->mutex_set_rd_wait, mutex);
     else
         STAT_INC(env, mutex, set_rd_nowait, mutexp->mutex_set_rd_nowait, mutex);
 #endif
 
     ret = pthread_rwlock_rdlock(&mutexp->u.rwlock;
-    DB_ASSERT(env, !F_ISSET(mutexp, DB_MUTEX_LOCKED));
+    DB_ASSERT(env, !f_isset((mutexp)->flags, DB_MUTEX_LOCKED));
     if (ret != 0)
         goto err;
 
@@ -382,7 +382,7 @@ db_mutex_t mutex;
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
      */
-    if (F_ISSET(dbenv, DB_ENV_YIELDCPU))
+    if (f_isset((dbenv)->flags, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
     return 0;
@@ -410,8 +410,8 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *times
     mutexp = MUTEXP_SET(env, mutex);
 
     if (!exclusive)
-        DB_ASSERT(env, F_ISSET(mutexp, DB_MUTEX_SHARED));
-    DB_ASSERT(env, F_ISSET(mutexp, DB_MUTEX_SELF_BLOCK));
+        DB_ASSERT(env, f_isset((mutexp)->flags, DB_MUTEX_SHARED));
+    DB_ASSERT(env, f_isset((mutexp)->flags, DB_MUTEX_SELF_BLOCK));
 
     if ((ret = __db_pthread_mutex_prep(env, mutex, mutexp, exclusive)) != 0)
         goto err;
@@ -450,7 +450,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *times
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
      */
-    if (F_ISSET(env->dbenv, DB_ENV_YIELDCPU))
+    if (f_isset((env->dbenv)->flags, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
     return t_ret;
@@ -475,7 +475,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 
     dbenv = env->dbenv;
 
-    if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
+    if (!MUTEX_ON(env) || f_isset((dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
@@ -484,12 +484,12 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 #endif
 
 #if !defined(HAVE_MUTEX_HYBRID) && defined(DIAGNOSTIC)
-    if (!F_ISSET(mutexp, DB_MUTEX_LOCKED | DB_MUTEX_SHARED)) {
+    if (!f_isset((mutexp)->flags, DB_MUTEX_LOCKED | DB_MUTEX_SHARED)) {
         __db_errx(env, DB_STR("2025", "pthread unlock failed: lock already unlocked"));
         return (__env_panic(env, EACCES));
     }
 #endif
-    if (F_ISSET(mutexp, DB_MUTEX_SELF_BLOCK)) {
+    if (f_isset((mutexp)->flags, DB_MUTEX_SELF_BLOCK)) {
         ret = __db_pthread_mutex_prep(env, mutex, mutexp, TRUE);
         if (ret != 0)
             goto err;
@@ -497,10 +497,10 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 #ifdef HAVE_MUTEX_HYBRID
         STAT_INC(env, mutex, hybrid_wakeup, mutexp->hybrid_wakeup, mutex);
 #else
-        F_CLR(mutexp, DB_MUTEX_LOCKED); /* nop if DB_MUTEX_SHARED */
+        f_clear(&(mutexp)->flags, DB_MUTEX_LOCKED); /* nop if DB_MUTEX_SHARED */
 #endif
 
-        if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+        if (f_isset((mutexp)->flags, DB_MUTEX_SHARED))
             ret = pthread_cond_broadcast(&mutexp->u.m.cond);
         else
             ret = pthread_cond_signal(&mutexp->u.m.cond);
@@ -508,13 +508,13 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
             goto err;
     } else {
 #ifndef HAVE_MUTEX_HYBRID
-        F_CLR(mutexp, DB_MUTEX_LOCKED);
+        f_clear(&(mutexp)->flags, DB_MUTEX_LOCKED);
 #endif
     }
 
     /* See comment above; workaround for [#2471]. */
 #if defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_HYBRID)
-    if (F_ISSET(mutexp, DB_MUTEX_SHARED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_SHARED))
         ret = pthread_rwlock_unlock(&mutexp->u.rwlock);
     else
 #endif
@@ -553,14 +553,14 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
     ret = 0;
     failchk_thread = FALSE;
     /* Get information to determine if we are really the failchk thread. */
-    if (F_ISSET(env->dbenv, DB_ENV_FAILCHK)) {
+    if (f_isset((env->dbenv)->flags, DB_ENV_FAILCHK)) {
         ret = __env_set_state(env, &ip, THREAD_VERIFY);
         if (ip != NULL && ip->dbth_state == THREAD_FAILCHK)
             failchk_thread = TRUE;
     }
 
 #ifndef HAVE_MUTEX_HYBRID
-    if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
+    if (f_isset((mutexp)->flags, DB_MUTEX_SHARED)) {
         /*
          * If there were dead processes waiting on the condition
          * we may not be able to destroy it.  Let failchk thread skip
@@ -575,7 +575,7 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
         return ret;
     }
 #endif
-    if (F_ISSET(mutexp, DB_MUTEX_SELF_BLOCK)) {
+    if (f_isset((mutexp)->flags, DB_MUTEX_SELF_BLOCK)) {
         /*
          * If there were dead processes waiting on the condition
          * we may not be able to destroy it.  Let failchk thread

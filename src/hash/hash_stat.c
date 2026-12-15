@@ -84,7 +84,7 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
     if ((ret = __ham_traverse(dbc, DB_LOCK_READ, __ham_stat_callback, sp, 0)) != 0)
         goto err;
 
-    if (!F_ISSET(dbp, DB_AM_RDONLY)) {
+    if (!f_isset((dbp)->flags, DB_AM_RDONLY)) {
         /*
          * A transaction is not required for DB->stat, so this update
          * can't safely make a copy of the meta page.  We have to

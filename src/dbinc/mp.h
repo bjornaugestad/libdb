@@ -38,10 +38,10 @@ typedef struct __mpool MPOOL;
  * other methods cannot be called before open is called
  */
 #define MPF_ILLEGAL_AFTER_OPEN(dbmfp, name)                                                        \
-    if (F_ISSET(dbmfp, MP_OPEN_CALLED))                                                            \
+    if (f_isset((dbmfp)->flags, MP_OPEN_CALLED))                                                            \
         return (__db_mi_open((dbmfp)->env, name, 1));
 #define MPF_ILLEGAL_BEFORE_OPEN(dbmfp, name)                                                       \
-    if (!F_ISSET(dbmfp, MP_OPEN_CALLED))                                                           \
+    if (!f_isset((dbmfp)->flags, MP_OPEN_CALLED))                                                           \
         return (__db_mi_open((dbmfp)->env, name, 0));
 
 /*
@@ -747,13 +747,13 @@ struct __bh_frozen_a {
  * Writers: BH_GEN_EXCL_ENTER at every exclusive acquisition (bump + mark),
  * BH_GEN_EXCL_EXIT at release (clear the mark).  Both are done while holding
  * mtx_buf exclusively, so the read-modify-write needs no atomic -- it is the
- * same argument that lets the existing code do F_SET(bhp, BH_EXCLUSIVE) there.
+ * same argument that lets the existing code do f_set(&(bhp)->flags, BH_EXCLUSIVE) there.
  *
  * The asymmetry is deliberate and is what makes this auditable: MISSING an
  * ENTER would be a correctness bug, but missing an EXIT only leaves the frame
  * looking permanently in flux, which makes optimistic readers fall back to the
  * pinning path forever.  Fail-closed.  There are 8 acquisition sites (7
- * F_SET(bhp, BH_EXCLUSIVE) plus the fresh-frame initialization in
+ * f_set(&(bhp)->flags, BH_EXCLUSIVE) plus the fresh-frame initialization in
  * __memp_fget) and they are all routed through BH_GEN_EXCL_ENTER.
  *
  * gen is never assigned outside these macros -- in particular it is NOT reset
@@ -785,7 +785,7 @@ struct __bh_frozen_a {
 
 /*
  * Set/clear BH_EXCLUSIVE together with the generation.  Every existing
- * F_SET(bhp, BH_EXCLUSIVE) / F_CLR(bhp, BH_EXCLUSIVE) is spelled this way so
+ * f_set(&(bhp)->flags, BH_EXCLUSIVE) / f_clear(&(bhp)->flags, BH_EXCLUSIVE) is spelled this way so
  * the two can never drift apart.
  */
 #define BH_SET_EXCLUSIVE(bhp)                                                                      \
@@ -850,7 +850,7 @@ typedef struct __bh_sample {
                                : BH_VISIBLE(env, bhp, &(old_lsn), vlsn))
 
 #define MVCC_SKIP_CURADJ(dbc, pgno)                                                                \
-    (dbc->txn != NULL && F_ISSET(dbc->txn, TXN_SNAPSHOT) && MULTIVERSION(dbc->dbp) &&              \
+    (dbc->txn != NULL && f_isset((dbc->txn)->flags, TXN_SNAPSHOT) && MULTIVERSION(dbc->dbp) &&              \
      dbc->txn->td != NULL && __memp_skip_curadj(dbc, pgno))
 
 #if defined(DIAG_MVCC) && defined(HAVE_MPROTECT)

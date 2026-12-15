@@ -80,7 +80,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
      * We use nul or pad bytes for any part of the record that isn't
      * specified; get it over with.
      */
-    memset(rdata->data, F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_pad : 0, nbytes);
+    memset(rdata->data, f_isset((dbp)->flags, DB_AM_FIXEDLEN) ? t->re_pad : 0, nbytes);
 
     /*
      * In the next clauses, we need to do three things: a) set p to point
@@ -91,7 +91,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
      * and fixed-length record padding) or it's a new key, we can cut to
      * the chase.
      */
-    if (!F_ISSET(dbt, DB_DBT_PARTIAL) || op != DB_CURRENT) {
+    if (!f_isset((dbt)->flags, DB_DBT_PARTIAL) || op != DB_CURRENT) {
         p = (uint8_t *)rdata->data + dbt->doff;
         tlen = dbt->doff;
         goto user_copy;
@@ -163,7 +163,7 @@ user_copy:
     tlen += dbt->size;
 
     /* Set the DBT to reference our new record. */
-    rdata->size = F_ISSET(dbp, DB_AM_FIXEDLEN) ? t->re_len : tlen;
+    rdata->size = f_isset((dbp)->flags, DB_AM_FIXEDLEN) ? t->re_len : tlen;
     rdata->dlen = 0;
     rdata->doff = 0;
     rdata->flags = 0;
@@ -457,7 +457,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * Fixed-length records with partial puts: it's an error to specify
      * anything other simple overwrite.
      */
-    if (F_ISSET(dbp, DB_AM_FIXEDLEN) && F_ISSET(data, DB_DBT_PARTIAL) && data->size != data->dlen)
+    if (f_isset((dbp)->flags, DB_AM_FIXEDLEN) && f_isset((data)->flags, DB_DBT_PARTIAL) && data->size != data->dlen)
         return (__db_rec_repl(env, data->size, data->dlen));
 
     /*
@@ -468,9 +468,9 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * longer than the fixed-length, and we never require less than
      * the fixed-length record size.
      */
-    uint32_t data_size = F_ISSET(data, DB_DBT_PARTIAL) ? __bam_partsize(dbp, op, data, h, indx) : data->size;
+    uint32_t data_size = f_isset((data)->flags, DB_DBT_PARTIAL) ? __bam_partsize(dbp, op, data, h, indx) : data->size;
     int padrec = 0;
-    if (F_ISSET(dbp, DB_AM_FIXEDLEN)) {
+    if (f_isset((dbp)->flags, DB_AM_FIXEDLEN)) {
         if (data_size > t->re_len)
             return (__db_rec_toobig(env, data_size, t->re_len));
 
@@ -487,7 +487,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * append if there are secondaries: we need the whole data item for the
      * application's secondary callback.
      */
-    if (op == DB_CURRENT && dbp->dup_compare == NULL && F_ISSET(data, DB_DBT_PARTIAL) &&
+    if (op == DB_CURRENT && dbp->dup_compare == NULL && f_isset((data)->flags, DB_DBT_PARTIAL) &&
         !DB_IS_PRIMARY(dbp)) {
         bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
         /*
@@ -536,11 +536,11 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             tdbt.dlen = data->size;
             tdbt.size = data_size;
             data = &tdbt;
-            F_SET(data, DB_DBT_STREAMING);
+            f_set(&(data)->flags, DB_DBT_STREAMING);
         }
     }
 
-    if (!F_ISSET(data, DB_DBT_STREAMING) && (padrec || F_ISSET(data, DB_DBT_PARTIAL))) {
+    if (!f_isset((data)->flags, DB_DBT_STREAMING) && (padrec || f_isset((data)->flags, DB_DBT_PARTIAL))) {
         tdbt = *data;
         if ((ret = __bam_build(dbc, op, &tdbt, h, indx, data_size)) != 0)
             return ret;
@@ -670,7 +670,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * so, we'll need a page.
      */
     db_indx_t cnt;
-    if (F_ISSET(dbp, DB_AM_DUP) && TYPE(h) == P_LBTREE && op != DB_KEYFIRST &&
+    if (f_isset((dbp)->flags, DB_AM_DUP) && TYPE(h) == P_LBTREE && op != DB_KEYFIRST &&
         P_FREESPACE(dbp, h) - needed <= dbp->pgsize / 2 &&
         __bam_dup_check(dbc, op, h, indx, needed, &cnt)) {
         pages = 1;
@@ -694,13 +694,13 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             return (__db_space_err(dbp));
     }
 
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
     ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0);
     if (cp->csp->page == cp->page)
         cp->csp->page = h;
     cp->page = h;
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
     if (ret != 0)
         return ret;
@@ -822,7 +822,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
              * page, because there is no easy way to log a
              * modification.
              */
-            if (F_ISSET(data, DB_DBT_STREAMING)) {
+            if (f_isset((data)->flags, DB_DBT_STREAMING)) {
                 if ((ret = __db_ditem(dbc, h, indx, BOVERFLOW_SIZE)) != 0)
                     return ret;
             } else if ((ret = __bam_ditem(dbc, h, indx)) != 0)
@@ -882,7 +882,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * need to adjust the count if the operation not performed on the
      * current record or when the current record was previously deleted.
      */
-    if (F_ISSET(cp, C_RECNUM) && (op != DB_CURRENT || was_deleted))
+    if (f_isset((cp)->flags, C_RECNUM) && (op != DB_CURRENT || was_deleted))
         if ((ret = __bam_adjust(dbc, 1)) != 0)
             return ret;
 

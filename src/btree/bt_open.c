@@ -107,7 +107,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
      * Check the version, the database may be out of date.
      */
     vers = btm->dbmeta.version;
-    if (F_ISSET(dbp, DB_AM_SWAP))
+    if (f_isset((dbp)->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
     case 6:
@@ -126,7 +126,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
     }
 
     /* Swap the page if we need to. */
-    if (F_ISSET(dbp, DB_AM_SWAP) && (ret = __bam_mswap(env, (PAGE *)btm)) != 0)
+    if (f_isset((dbp)->flags, DB_AM_SWAP) && (ret = __bam_mswap(env, (PAGE *)btm)) != 0)
         return ret;
 
     /*
@@ -136,7 +136,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
     if ((ret = __db_fchk(env, "DB->open", btm->dbmeta.flags, BTM_MASK)) != 0)
         return ret;
 
-    if (F_ISSET(&btm->dbmeta, BTM_RECNO)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_RECNO)) {
         if (dbp->type == DB_BTREE)
             goto wrong_type;
         dbp->type = DB_RECNO;
@@ -148,9 +148,9 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
     }
 
-    if (F_ISSET(&btm->dbmeta, BTM_DUP))
-        F_SET(dbp, DB_AM_DUP);
-    else if (F_ISSET(dbp, DB_AM_DUP)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_DUP))
+        f_set(&(dbp)->flags, DB_AM_DUP);
+    else if (f_isset((dbp)->flags, DB_AM_DUP)) {
         __db_errx(
             env,
             DB_STR_A("1010", "%s: DB_DUP specified to open method but not set in database", "%s"),
@@ -158,14 +158,14 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         return EINVAL;
     }
 
-    if (F_ISSET(&btm->dbmeta, BTM_RECNUM)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_RECNUM)) {
         if (dbp->type != DB_BTREE)
             goto wrong_type;
-        F_SET(dbp, DB_AM_RECNUM);
+        f_set(&(dbp)->flags, DB_AM_RECNUM);
 
         if ((ret = __db_fcchk(env, "DB->open", dbp->flags, DB_AM_DUP, DB_AM_RECNUM)) != 0)
             return ret;
-    } else if (F_ISSET(dbp, DB_AM_RECNUM)) {
+    } else if (f_isset((dbp)->flags, DB_AM_RECNUM)) {
         __db_errx(env,
                   DB_STR_A("1011", "%s: DB_RECNUM specified to open method but not set in database",
                            "%s"),
@@ -173,11 +173,11 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         return EINVAL;
     }
 
-    if (F_ISSET(&btm->dbmeta, BTM_FIXEDLEN)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_FIXEDLEN)) {
         if (dbp->type != DB_RECNO)
             goto wrong_type;
-        F_SET(dbp, DB_AM_FIXEDLEN);
-    } else if (F_ISSET(dbp, DB_AM_FIXEDLEN)) {
+        f_set(&(dbp)->flags, DB_AM_FIXEDLEN);
+    } else if (f_isset((dbp)->flags, DB_AM_FIXEDLEN)) {
         __db_errx(env,
                   DB_STR_A("1012",
                            "%s: DB_FIXEDLEN specified to open method but not set in database",
@@ -186,11 +186,11 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         return EINVAL;
     }
 
-    if (F_ISSET(&btm->dbmeta, BTM_RENUMBER)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_RENUMBER)) {
         if (dbp->type != DB_RECNO)
             goto wrong_type;
-        F_SET(dbp, DB_AM_RENUMBER);
-    } else if (F_ISSET(dbp, DB_AM_RENUMBER)) {
+        f_set(&(dbp)->flags, DB_AM_RENUMBER);
+    } else if (f_isset((dbp)->flags, DB_AM_RENUMBER)) {
         __db_errx(env,
                   DB_STR_A("1013",
                            "%s: DB_RENUMBER specified to open method but not set in database",
@@ -199,9 +199,9 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         return EINVAL;
     }
 
-    if (F_ISSET(&btm->dbmeta, BTM_SUBDB))
-        F_SET(dbp, DB_AM_SUBDB);
-    else if (F_ISSET(dbp, DB_AM_SUBDB)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_SUBDB))
+        f_set(&(dbp)->flags, DB_AM_SUBDB);
+    else if (f_isset((dbp)->flags, DB_AM_SUBDB)) {
         __db_errx(
             env,
             DB_STR_A("1014", "%s: multiple databases specified but not supported by file", "%s"),
@@ -209,10 +209,10 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         return EINVAL;
     }
 
-    if (F_ISSET(&btm->dbmeta, BTM_DUPSORT)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_DUPSORT)) {
         if (dbp->dup_compare == NULL)
             dbp->dup_compare = __bam_defcmp;
-        F_SET(dbp, DB_AM_DUPSORT);
+        f_set(&(dbp)->flags, DB_AM_DUPSORT);
     } else if (dbp->dup_compare != NULL) {
         __db_errx(
             env,
@@ -222,8 +222,8 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
     }
 
 #ifdef HAVE_COMPRESSION
-    if (F_ISSET(&btm->dbmeta, BTM_COMPRESS)) {
-        F_SET(dbp, DB_AM_COMPRESS);
+    if (f_isset((&btm->dbmeta)->flags, BTM_COMPRESS)) {
+        f_set(&(dbp)->flags, DB_AM_COMPRESS);
         if ((BTREE *)dbp->bt_internal != NULL && !DB_IS_COMPRESSED(dbp) &&
             (ret = __bam_set_bt_compress(dbp, NULL, NULL)) != 0)
             return ret;
@@ -238,7 +238,7 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
         }
     }
 #else
-    if (F_ISSET(&btm->dbmeta, BTM_COMPRESS)) {
+    if (f_isset((&btm->dbmeta)->flags, BTM_COMPRESS)) {
         __db_errx(env, DB_STR_A("1017", "%s: compression support has not been compiled in", "%s"),
                   name);
         return EINVAL;
@@ -280,7 +280,7 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
     ret = 0;
 
     /* Get a cursor.  */
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, F_ISSET(dbp, DB_AM_RECOVER) ? DB_RECOVER : 0)) != 0)
+    if ((ret = __db_cursor(dbp, ip, txn, &dbc, f_isset((dbp)->flags, DB_AM_RECOVER) ? DB_RECOVER : 0)) != 0)
         return ret;
 
     /* Get the metadata page. */
@@ -321,12 +321,12 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
         t->bt_meta = base_pgno;
         t->bt_root = meta->root;
         t->revision = dbp->mpf->mfp->revision;
-        if (PGNO(meta) == PGNO_BASE_MD && !F_ISSET(dbp, DB_AM_RECOVER) &&
-            (txn == NULL || !F_ISSET(txn, TXN_SNAPSHOT)) &&
+        if (PGNO(meta) == PGNO_BASE_MD && !f_isset((dbp)->flags, DB_AM_RECOVER) &&
+            (txn == NULL || !f_isset((txn)->flags, TXN_SNAPSHOT)) &&
             (ret = __memp_set_last_pgno(mpf, meta->dbmeta.last_pgno)) != 0)
             goto err;
     } else {
-        DB_ASSERT(dbp->env, IS_RECOVERING(dbp->env) || F_ISSET(dbp, DB_AM_RECOVER));
+        DB_ASSERT(dbp->env, IS_RECOVERING(dbp->env) || f_isset((dbp)->flags, DB_AM_RECOVER));
     }
 
     /*
@@ -372,9 +372,9 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
     meta->dbmeta.magic = DB_BTREEMAGIC;
     meta->dbmeta.version = DB_BTREEVERSION;
     meta->dbmeta.pagesize = dbp->pgsize;
-    if (F_ISSET(dbp, DB_AM_CHKSUM))
+    if (f_isset((dbp)->flags, DB_AM_CHKSUM))
         fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
-    if (F_ISSET(dbp, DB_AM_ENCRYPT)) {
+    if (f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
         meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
         meta->crypto_magic = meta->dbmeta.magic;
@@ -382,24 +382,24 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
     meta->dbmeta.type = P_BTREEMETA;
     meta->dbmeta.free = PGNO_INVALID;
     meta->dbmeta.last_pgno = pgno;
-    if (F_ISSET(dbp, DB_AM_DUP))
-        F_SET(&meta->dbmeta, BTM_DUP);
-    if (F_ISSET(dbp, DB_AM_FIXEDLEN))
-        F_SET(&meta->dbmeta, BTM_FIXEDLEN);
-    if (F_ISSET(dbp, DB_AM_RECNUM))
-        F_SET(&meta->dbmeta, BTM_RECNUM);
-    if (F_ISSET(dbp, DB_AM_RENUMBER))
-        F_SET(&meta->dbmeta, BTM_RENUMBER);
-    if (F_ISSET(dbp, DB_AM_SUBDB))
-        F_SET(&meta->dbmeta, BTM_SUBDB);
+    if (f_isset((dbp)->flags, DB_AM_DUP))
+        f_set(&(&meta->dbmeta)->flags, BTM_DUP);
+    if (f_isset((dbp)->flags, DB_AM_FIXEDLEN))
+        f_set(&(&meta->dbmeta)->flags, BTM_FIXEDLEN);
+    if (f_isset((dbp)->flags, DB_AM_RECNUM))
+        f_set(&(&meta->dbmeta)->flags, BTM_RECNUM);
+    if (f_isset((dbp)->flags, DB_AM_RENUMBER))
+        f_set(&(&meta->dbmeta)->flags, BTM_RENUMBER);
+    if (f_isset((dbp)->flags, DB_AM_SUBDB))
+        f_set(&(&meta->dbmeta)->flags, BTM_SUBDB);
     if (dbp->dup_compare != NULL)
-        F_SET(&meta->dbmeta, BTM_DUPSORT);
+        f_set(&(&meta->dbmeta)->flags, BTM_DUPSORT);
 #ifdef HAVE_COMPRESSION
     if (DB_IS_COMPRESSED(dbp))
-        F_SET(&meta->dbmeta, BTM_COMPRESS);
+        f_set(&(&meta->dbmeta)->flags, BTM_COMPRESS);
 #endif
     if (dbp->type == DB_RECNO)
-        F_SET(&meta->dbmeta, BTM_RECNO);
+        f_set(&(&meta->dbmeta)->flags, BTM_RECNO);
     memcpy(meta->dbmeta.uid, dbp->fileid, DB_FILE_ID_LEN);
 
     meta->minkey = t->bt_minkey;
@@ -409,9 +409,9 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 #ifdef HAVE_PARTITION
     if ((part = dbp->p_internal) != NULL) {
         meta->dbmeta.nparts = part->nparts;
-        if (F_ISSET(part, PART_CALLBACK))
+        if (f_isset((part)->flags, PART_CALLBACK))
             fld8_set(&meta->dbmeta.metaflags, DBMETA_PART_CALLBACK);
-        if (F_ISSET(part, PART_RANGE))
+        if (f_isset((part)->flags, PART_RANGE))
             fld8_set(&meta->dbmeta.metaflags, DBMETA_PART_RANGE);
     }
 #endif
@@ -445,7 +445,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
     meta = NULL;
     buf = NULL;
 
-    if (F_ISSET(dbp, DB_AM_INMEM)) {
+    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
         /* Build the meta-data page. */
         pgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
@@ -479,7 +479,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
 
         /* Build the meta-data page. */
         pginfo.db_pagesize = dbp->pgsize;
-        pginfo.flags = F_ISSET(dbp, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
+        pginfo.flags = f_isset((dbp)->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pginfo.type = dbp->type;
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
@@ -494,7 +494,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 0, 0,
                                buf, dbp->pgsize, 1,
-                               F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                               f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
             goto err;
         meta = NULL;
 
@@ -510,7 +510,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 1, 0,
                                buf, dbp->pgsize, 1,
-                               F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                               f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
             goto err;
         root = NULL;
     }

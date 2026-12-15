@@ -144,7 +144,7 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     /* Allocate our own cursor without DB_RECOVER as we need a locker. */
     if ((ret = __db_cursor_int(file_dbp, ip, NULL, DB_QUEUE, PGNO_INVALID, 0, NULL, &rec.dbc)) != 0)
         goto out;
-    F_SET(rec.dbc, DBC_RECOVER);
+    f_set(&(rec.dbc)->flags, DBC_RECOVER);
 
     if ((ret = __memp_fget(rec.mpf, &metapg, ip, NULL, 0, &meta)) != 0) {
         if (DB_REDO(op)) {
@@ -232,7 +232,7 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     /* Allocate our own cursor without DB_RECOVER as we need a locker. */
     if ((ret = __db_cursor_int(file_dbp, ip, NULL, DB_QUEUE, PGNO_INVALID, 0, NULL, &rec.dbc)) != 0)
         goto out;
-    F_SET(rec.dbc, DBC_RECOVER);
+    f_set(&(rec.dbc)->flags, DBC_RECOVER);
 
     metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
 
@@ -360,7 +360,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     /* Allocate our own cursor without DB_RECOVER as we need a locker. */
     if ((ret = __db_cursor_int(file_dbp, ip, NULL, DB_QUEUE, PGNO_INVALID, 0, NULL, &rec.dbc)) != 0)
         goto out;
-    F_SET(rec.dbc, DBC_RECOVER);
+    f_set(&(rec.dbc)->flags, DBC_RECOVER);
 
     /* Get the meta page before latching the page. */
     metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
@@ -391,7 +391,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         /* Need to undo delete - mark the record as present */
         QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
         qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-        F_SET(qp, QAM_VALID);
+        f_set(&(qp)->flags, QAM_VALID);
 
         /*
          * Move the LSN back to this point;  do not move it forward.
@@ -410,7 +410,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         /* Need to redo delete - clear the valid bit */
         QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
         qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-        F_CLR(qp, QAM_VALID);
+        f_clear(&(qp)->flags, QAM_VALID);
 
         /*
          * We only move the LSN forward during replication.
@@ -475,7 +475,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     /* Allocate our own cursor without DB_RECOVER as we need a locker. */
     if ((ret = __db_cursor_int(file_dbp, ip, NULL, DB_QUEUE, PGNO_INVALID, 0, NULL, &rec.dbc)) != 0)
         goto out;
-    F_SET(rec.dbc, DBC_RECOVER);
+    f_set(&(rec.dbc)->flags, DBC_RECOVER);
 
     metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
     if ((ret = __memp_fget(rec.mpf, &metapg, ip, NULL, DB_MPOOL_EDIT, &meta)) != 0)
@@ -529,7 +529,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
         /* Need to redo delete - clear the valid bit */
         qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-        F_CLR(qp, QAM_VALID);
+        f_clear(&(qp)->flags, QAM_VALID);
         /*
          * We only move the LSN forward during replication.
          * During recovery we could obscure an update from
@@ -655,7 +655,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 
             if (!(argp->vflag & QAM_VALID)) {
                 qp = QAM_GET_RECORD(file_dbp, pagep, argp->indx);
-                F_CLR(qp, QAM_VALID);
+                f_clear(&(qp)->flags, QAM_VALID);
             }
         } else {
             QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);

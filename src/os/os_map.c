@@ -39,16 +39,16 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
          * the underlying map function, and use the REGINFO structure
          * to pass that information back to our caller.
          */
-        create_ok = F_ISSET(infop, REGION_CREATE) ? 1 : 0;
+        create_ok = f_isset((infop)->flags, REGION_CREATE) ? 1 : 0;
         ret = DB_GLOBAL(j_region_map)(dbenv, infop->name, rp->max, &create_ok, &infop->addr);
         if (create_ok)
-            F_SET(infop, REGION_CREATE);
+            f_set(&(infop)->flags, REGION_CREATE);
         else
-            F_CLR(infop, REGION_CREATE);
+            f_clear(&(infop)->flags, REGION_CREATE);
         return ret;
     }
 
-    if (F_ISSET(env, ENV_SYSTEM_MEM)) {
+    if (f_isset((env)->flags, ENV_SYSTEM_MEM)) {
         /*
          * If the region is in system memory on UNIX, we use shmget(2).
          *
@@ -72,7 +72,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
          * Basing create solely on REGION_CREATE is much safer -- a
          * recovery will get us straightened out.
          */
-            if (F_ISSET(infop, REGION_CREATE)) {
+            if (f_isset((infop)->flags, REGION_CREATE)) {
                 /*
              * The application must give us a base System V IPC key
              * value.  Adjust that value based on the region's ID,
@@ -145,7 +145,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
             }
 
             /* Optionally lock the memory down. */
-            if (F_ISSET(env, ENV_LOCKDOWN)) {
+            if (f_isset((env)->flags, ENV_LOCKDOWN)) {
                 ret = shmctl(id, SHM_LOCK, NULL) == 0 ? 0 : __os_get_syserr();
                 if (ret != 0) {
                     __db_syserr(
@@ -172,7 +172,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
      * of that.
      */
         if ((ret = __os_open(env, infop->name, 0,
-                             DB_OSO_REGION | (F_ISSET(infop, REGION_CREATE_OK) ? DB_OSO_CREATE : 0),
+                             DB_OSO_REGION | (f_isset((infop)->flags, REGION_CREATE_OK) ? DB_OSO_CREATE : 0),
                              env->db_mode, &infop->fhp)) != 0)
             __db_err(env, ret, "%s", infop->name);
 
@@ -185,8 +185,8 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
      */
         if (rp->max < rp->size)
             rp->max = rp->size;
-        if (ret == 0 && F_ISSET(infop, REGION_CREATE)) {
-            if (F_ISSET(dbenv, DB_ENV_REGION_INIT))
+        if (ret == 0 && f_isset((infop)->flags, REGION_CREATE)) {
+            if (f_isset((dbenv)->flags, DB_ENV_REGION_INIT))
                 ret = __db_file_write(env, infop->fhp, rp->size / MEGABYTE, rp->size % MEGABYTE,
                                       0x00);
             else
@@ -228,7 +228,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
     if (DB_GLOBAL(j_region_unmap) != NULL)
         return (DB_GLOBAL(j_region_unmap)(dbenv, infop->addr));
 
-    if (F_ISSET(env, ENV_SYSTEM_MEM)) {
+    if (f_isset((env)->flags, ENV_SYSTEM_MEM)) {
         int segid;
 
         /*
@@ -257,7 +257,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
         return 0;
     }
 
-    if (F_ISSET(env, ENV_LOCKDOWN))
+    if (f_isset((env)->flags, ENV_LOCKDOWN))
         (void)munlock(infop->addr, rp->max);
     if (infop->fhp != NULL) {
         ret = __os_closehandle(env, infop->fhp);
@@ -326,7 +326,7 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
     if (DB_GLOBAL(j_file_unmap) != NULL)
         return (DB_GLOBAL(j_file_unmap)(dbenv, addr));
 
-    if (F_ISSET(env, ENV_LOCKDOWN))
+    if (f_isset((env)->flags, ENV_LOCKDOWN))
         RETRY_CHK((munlock(addr, len)), ret);
     /*
          * !!!
@@ -357,7 +357,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
     if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0125", "fileops: mmap %s", "%s"), path);
 
-    DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
+    DB_ASSERT(env, f_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
 
     /*
      * If it's read-only, it's private, and if it's not, it's shared.
@@ -439,7 +439,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      * to map read-only databases -- we don't want them paged, either, so
      * the call isn't conditional.
      */
-    if (F_ISSET(env, ENV_LOCKDOWN)) {
+    if (f_isset((env)->flags, ENV_LOCKDOWN)) {
         ret = mlock(p, len) == 0 ? 0 : __os_get_syserr();
         if (ret != 0) {
             __db_syserr(env, ret, DB_STR("0127", "mlock"));

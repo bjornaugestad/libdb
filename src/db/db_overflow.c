@@ -87,7 +87,7 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
      * not (DB_DBT_USERMEM), then we'll set the dbt and return
      * appropriately.
      */
-    if (F_ISSET(dbt, DB_DBT_PARTIAL)) {
+    if (f_isset((dbt)->flags, DB_DBT_PARTIAL)) {
         start = dbt->doff;
         if (start > tlen)
             needed = 0;
@@ -111,19 +111,19 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
         return 0;
     }
 
-    if (F_ISSET(dbt, DB_DBT_USERCOPY))
+    if (f_isset((dbt)->flags, DB_DBT_USERCOPY))
         goto skip_alloc;
 
     /* Allocate any necessary memory. */
-    if (F_ISSET(dbt, DB_DBT_USERMEM)) {
+    if (f_isset((dbt)->flags, DB_DBT_USERMEM)) {
         if (needed > dbt->ulen) {
             dbt->size = needed;
             return DB_BUFFER_SMALL;
         }
-    } else if (F_ISSET(dbt, DB_DBT_MALLOC)) {
+    } else if (f_isset((dbt)->flags, DB_DBT_MALLOC)) {
         if ((ret = __os_umalloc(env, needed, &dbt->data)) != 0)
             return ret;
-    } else if (F_ISSET(dbt, DB_DBT_REALLOC)) {
+    } else if (f_isset((dbt)->flags, DB_DBT_REALLOC)) {
         if ((ret = __os_urealloc(env, needed, &dbt->data)) != 0)
             return ret;
     } else if (bpsz != NULL && (*bpsz == 0 || *bpsz < needed)) {
@@ -135,7 +135,7 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
         dbt->data = *bpp;
     else {
         DB_ASSERT(env,
-                  F_ISSET(dbt, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_REALLOC) || bpsz != NULL);
+                  f_isset((dbt)->flags, DB_DBT_USERMEM | DB_DBT_MALLOC | DB_DBT_REALLOC) || bpsz != NULL);
         return DB_BUFFER_SMALL;
     }
 
@@ -180,7 +180,7 @@ skip_alloc:
             }
             if (bytes > needed)
                 bytes = needed;
-            if (F_ISSET(dbt, DB_DBT_USERCOPY)) {
+            if (f_isset((dbt)->flags, DB_DBT_USERCOPY)) {
                 /*
                  * The offset into the DBT is the total size
                  * less the amount of data still needed.  Care
@@ -239,7 +239,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
      * Check whether we are streaming at the end of the overflow item.
      * If so, the last pgno and offset will be cached in the cursor.
      */
-    if (F_ISSET(dbt, DB_DBT_STREAMING)) {
+    if (f_isset((dbt)->flags, DB_DBT_STREAMING)) {
         tlen = dbt->size - dbt->dlen;
         pgno = dbc->internal->stream_curr_pgno;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &lastp)) !=

@@ -203,7 +203,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * Leases can never be turned off once they're turned on.
          */
         if (fld_isset(mapped, REP_C_LEASE)) {
-            if (F_ISSET(rep, REP_F_START_CALLED)) {
+            if (f_isset((rep)->flags, REP_F_START_CALLED)) {
                 __db_errx(env, DB_STR("3550", "DB_ENV->rep_set_config: leases must be "
                                               "configured before DB_ENV->rep_start"));
                 ret = EINVAL;
@@ -446,8 +446,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         goto out;
 
     REP_SYSTEM_LOCK(env);
-    role_chg = (!F_ISSET(rep, REP_F_MASTER) && role == DB_REP_MASTER) ||
-               (!F_ISSET(rep, REP_F_CLIENT) && role == DB_REP_CLIENT);
+    role_chg = (!f_isset((rep)->flags, REP_F_MASTER) && role == DB_REP_MASTER) ||
+               (!f_isset((rep)->flags, REP_F_CLIENT) && role == DB_REP_CLIENT);
 
     /*
      * There is no need for lockout if all we're doing is sending a message.
@@ -545,15 +545,15 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
              * builds up a primordial group, by induction.
              */
             if (IS_USING_LEASES(env) && rep->config_nsites > 1 &&
-                !F_ISSET(rep, REP_F_MASTERELECT)) {
+                !f_isset((rep)->flags, REP_F_MASTERELECT)) {
                 __db_errx(env, DB_STR("3557", "rep_start: Cannot become master without being "
                                               "elected when using leases."));
                 ret = EINVAL;
                 goto errunlock;
             }
-            if (F_ISSET(rep, REP_F_MASTERELECT)) {
+            if (f_isset((rep)->flags, REP_F_MASTERELECT)) {
                 __rep_elect_done(env, rep);
-                F_CLR(rep, REP_F_MASTERELECT);
+                f_clear(&(rep)->flags, REP_F_MASTERELECT);
             } else if (fld_isset(rep->config, REP_C_INMEM))
                 /*
                  * Help detect if application has ignored our
@@ -625,7 +625,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         STAT_INC(env, rep, master_change, rep->stat.st_master_changes, rep->eid);
 
 #ifdef DIAGNOSTIC
-        if (!F_ISSET(rep, REP_F_GROUP_ESTD))
+        if (!f_isset((rep)->flags, REP_F_GROUP_ESTD))
             RPRINT(env, (env, DB_VERB_REP_MISC, "Establishing group as master."));
 #endif
         /*
@@ -647,7 +647,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   NEWFILE: Used to delay client apply during newfile
          *       operation, not applicable to master.
          */
-        F_CLR(rep, REP_F_CLIENT | REP_F_ABBREVIATED | REP_F_MASTERELECT | REP_F_SKIPPED_APPLY |
+        f_clear(&(rep)->flags, REP_F_CLIENT | REP_F_ABBREVIATED | REP_F_MASTERELECT | REP_F_SKIPPED_APPLY |
                        REP_F_DELAY | REP_F_LEASE_EXPIRED | REP_F_NEWFILE);
         /*
          * When becoming a master, set the following flags:
@@ -656,7 +656,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *       group exists.
          *   NIMDBS_LOADED: Inmem dbs are always present on a master.
          */
-        F_SET(rep, REP_F_MASTER | REP_F_GROUP_ESTD | REP_F_NIMDBS_LOADED);
+        f_set(&(rep)->flags, REP_F_MASTER | REP_F_GROUP_ESTD | REP_F_NIMDBS_LOADED);
         /* Master cannot be in internal init. */
         rep->sync_state = SYNC_OFF;
 
@@ -718,7 +718,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             }
 
             REP_SYSTEM_LOCK(env);
-            F_SET(rep, REP_F_SYS_DB_OP);
+            f_set(&(rep)->flags, REP_F_SYS_DB_OP);
             REP_SYSTEM_UNLOCK(env);
             if ((t_ret = __txn_recycle_id(env, 0)) != 0 && ret == 0)
                 ret = t_ret;
@@ -734,7 +734,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             REP_SYSTEM_LOCK(env);
             rep->gen_base_lsn = lsn;
             rep->master_envid = renv->envid;
-            F_CLR(rep, REP_F_SYS_DB_OP);
+            f_clear(&(rep)->flags, REP_F_SYS_DB_OP);
             CLR_LOCKOUT_BDB(rep);
             locked = 0;
             REP_SYSTEM_UNLOCK(env);
@@ -758,7 +758,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * A non-client should not have the following client flags
          * set and should not be in internal init.
          */
-        DB_ASSERT(env, !F_ISSET(rep, REP_F_ABBREVIATED | REP_F_DELAY | REP_F_NEWFILE));
+        DB_ASSERT(env, !f_isset((rep)->flags, REP_F_ABBREVIATED | REP_F_DELAY | REP_F_NEWFILE));
         DB_ASSERT(env, rep->sync_state == SYNC_OFF);
 
         if ((ret = __log_get_oldversion(env, &oldvers)) != 0)
@@ -778,8 +778,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   MASTERELECT: Indicates that a master is elected
          *       rather than appointed, not applicable on client.
          */
-        F_CLR(rep, REP_F_MASTER | REP_F_MASTERELECT);
-        F_SET(rep, REP_F_CLIENT);
+        f_clear(&(rep)->flags, REP_F_MASTER | REP_F_MASTERELECT);
+        f_set(&(rep)->flags, REP_F_CLIENT);
 
         /*
          * On a client, compute the lease duration on the
@@ -847,7 +847,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             locked = 0;
         }
 
-        if (F_ISSET(env, ENV_PRIVATE))
+        if (f_isset((env)->flags, ENV_PRIVATE))
             /*
              * If we think we're a new client, and we have a
              * private env, set our gen number down to 0.
@@ -888,7 +888,7 @@ errunlock:
 out:
     if (ret == 0) {
         REP_SYSTEM_LOCK(env);
-        F_SET(rep, REP_F_START_CALLED);
+        f_set(&(rep)->flags, REP_F_START_CALLED);
         REP_SYSTEM_UNLOCK(env);
     }
     if (pending_event != DB_EVENT_NO_SUCH_EVENT)
@@ -991,7 +991,7 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
         return ret;
 
-    myflags = DB_INTERNAL_PERSISTENT_DB | (F_ISSET(env, ENV_THREAD) ? DB_THREAD : 0);
+    myflags = DB_INTERNAL_PERSISTENT_DB | (f_isset((env)->flags, ENV_THREAD) ? DB_THREAD : 0);
 
     /*
      * First, try opening it as a sub-database within a disk-resident
@@ -1117,7 +1117,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
         goto err;
 
     flags = DB_NO_AUTO_COMMIT | DB_CREATE | DB_INTERNAL_TEMPORARY_DB |
-            (F_ISSET(env, ENV_THREAD) ? DB_THREAD : 0);
+            (f_isset((env)->flags, ENV_THREAD) ? DB_THREAD : 0);
 
     if ((ret = __db_open(dbp, ip, NULL, fname, subdb, (which == REP_DB ? DB_BTREE : DB_RECNO),
                          flags, 0, PGNO_BASE_MD)) != 0)
@@ -1372,7 +1372,7 @@ static int __rep_restore_prepared(ENV *env)
      * Since all PBNYC txns still held locks on the old master and
      * were isolated, this should be safe.
      */
-    F_SET(env->lg_handle, DBLOG_RECOVER);
+    f_set(&(env->lg_handle)->flags, DBLOG_RECOVER);
     for (ret = __logc_get(logc, &lsn, &rec, DB_LAST); ret == 0 && LOG_COMPARE(&lsn, &ckp_lsn) > 0;
          ret = __logc_get(logc, &lsn, &rec, DB_PREV)) {
         LOGCOPY_32(env, &rectype, rec.data);
@@ -1436,7 +1436,7 @@ static int __rep_restore_prepared(ENV *env)
 done:
 err:
     t_ret = __logc_close(logc);
-    F_CLR(env->lg_handle, DBLOG_RECOVER);
+    f_clear(&(env->lg_handle)->flags, DBLOG_RECOVER);
 
     if (txninfo != NULL)
         __db_txnlist_end(env, txninfo);
@@ -2135,7 +2135,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * DELAY flag.  Racing threads in here could otherwise result
      * in dual data streams.
      */
-    if (!F_ISSET(rep, REP_F_DELAY)) {
+    if (!f_isset((rep)->flags, REP_F_DELAY)) {
         REP_SYSTEM_UNLOCK(env);
         goto out;
     }
@@ -2147,7 +2147,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * synchronization.  From this point forward, we will
      * synchronize until the next time the master changes.
      */
-    F_CLR(rep, REP_F_DELAY);
+    f_clear(&(rep)->flags, REP_F_DELAY);
     if (IS_ZERO_LSN(lsn) && !fld_isset(rep->config, REP_C_AUTOINIT)) {
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
         CLR_RECOVERY_SETTINGS(rep);
@@ -2230,7 +2230,7 @@ retry:
      * below) do not have to mess with any actual time computations, or
      * waiting, at all.
      */
-    if (ret == DB_TIMEOUT && t_ret == 0 && F_ISSET(rep, REP_F_CLIENT)) {
+    if (ret == DB_TIMEOUT && t_ret == 0 && f_isset((rep)->flags, REP_F_CLIENT)) {
         __os_gettime(env, &now, CLOCK_MONOTONIC);
         if (timespec_cmp(&now, &limit) < 0) {
 
@@ -2343,7 +2343,7 @@ static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_time
     MUTEX_WAIT(env, waiter->mtx_repwait, duration);
     REP_SYSTEM_LOCK(env);
 
-    if (!F_ISSET(waiter, REP_F_WOKEN))
+    if (!f_isset((waiter)->flags, REP_F_WOKEN))
         SH_TAILQ_REMOVE(&rep->waiters, waiter, links, __rep_waiter);
     SH_TAILQ_INSERT_HEAD(&rep->free_waiters, waiter, links, __rep_waiter);
 
@@ -2378,7 +2378,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
     txn = NULL;
     dbc = NULL;
 
-    if (F_ISSET(rep, REP_F_MASTER)) {
+    if (f_isset((rep)->flags, REP_F_MASTER)) {
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
         LOG_SYSTEM_UNLOCK(env);
@@ -2546,7 +2546,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
          * up yet, so we can wait for it.  Otherwise, it must have been
          * part of a generation that got lost in a roll-back.
          */
-        if (F_ISSET(rep, REP_F_CLIENT) && LOG_COMPARE(&commit_info->lsn, &lsn) > 0) {
+        if (f_isset((rep)->flags, REP_F_CLIENT) && LOG_COMPARE(&commit_info->lsn, &lsn) > 0) {
             reasonp->why = AWAIT_GEN;
             reasonp->u.gen = commit_info->gen;
             return DB_TIMEOUT;
@@ -2611,7 +2611,7 @@ retry:
              * INMEM settings; but since we don't enforce that,
              * leaving it out makes for more optimistic behavior.)
              */
-            if (ret == ENOENT && !F_ISSET(rep, REP_F_NIMDBS_LOADED | REP_F_MASTER)) {
+            if (ret == ENOENT && !f_isset((rep)->flags, REP_F_NIMDBS_LOADED | REP_F_MASTER)) {
                 ret = DB_TIMEOUT;
                 reasonp->why = AWAIT_NIMDB;
             }
@@ -2630,12 +2630,12 @@ retry:
     }
     DB_INIT_DBT(key_dbt, key_buf, __REP_LSN_HIST_KEY_SIZE);
     key_dbt.ulen = __REP_LSN_HIST_KEY_SIZE;
-    F_SET(&key_dbt, DB_DBT_USERMEM);
+    f_set(&(&key_dbt)->flags, DB_DBT_USERMEM);
 
     memset(&data_dbt, 0, sizeof(data_dbt));
     data_dbt.data = data_buf;
     data_dbt.ulen = __REP_LSN_HIST_DATA_SIZE;
-    F_SET(&data_dbt, DB_DBT_USERMEM);
+    f_set(&(&data_dbt)->flags, DB_DBT_USERMEM);
     if ((ret = __dbc_get(*dbc, &key_dbt, &data_dbt, flags)) != 0) {
         if ((ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED) &&
             ++tries < 5) { /* Limit of 5 is an arbitrary choice. */

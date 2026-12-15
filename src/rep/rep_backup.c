@@ -106,11 +106,11 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
-    if (F_ISSET(rep, REP_F_INUPDREQ)) {
+    if (f_isset((rep)->flags, REP_F_INUPDREQ)) {
         REP_SYSTEM_UNLOCK(env);
         return 0;
     }
-    F_SET(rep, REP_F_INUPDREQ);
+    f_set(&(rep)->flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
 
     dblp = env->lg_handle;
@@ -194,7 +194,7 @@ err_noalloc:
     if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
     REP_SYSTEM_LOCK(env);
-    F_CLR(rep, REP_F_INUPDREQ);
+    f_clear(&(rep)->flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
     return ret;
 }
@@ -455,9 +455,9 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
      * Use DB_AM_RECOVER to prevent getting locks, otherwise exclusive
      * database handles would block the master from handling UPDATE_REQ.
      */
-    F_SET(dbp, DB_AM_RECOVER);
+    f_set(&(dbp)->flags, DB_AM_RECOVER);
     if ((ret = __db_open(dbp, ip, NULL, file, subdb, DB_UNKNOWN,
-                         DB_RDONLY | (F_ISSET(env, ENV_THREAD) ? DB_THREAD : 0), 0,
+                         DB_RDONLY | (f_isset((env)->flags, ENV_THREAD) ? DB_THREAD : 0), 0,
                          PGNO_BASE_MD)) != 0)
         goto err;
 
@@ -559,7 +559,7 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
     VPRINT(env, (env, DB_VERB_REP_SYNC, "page_req: Open %d via mpf_open", msgfp->filenum));
     if ((ret = __rep_mpf_open(env, &mpf, msgfp, 0)) != 0) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "page_req: Open %d failed", msgfp->filenum));
-        if (F_ISSET(rep, REP_F_MASTER))
+        if (f_isset((rep)->flags, REP_F_MASTER))
             (void)__rep_send_message(env, eid, REP_FILE_FAIL, NULL, rec, 0, 0);
         else
             ret = DB_NOTFOUND;
@@ -618,7 +618,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             if ((ret = __db_open(qdbp, ip, NULL,
                                  fld_isset(msgfp->db_flags, DB_AM_INMEM) ? NULL : msgfp->info.data,
                                  fld_isset(msgfp->db_flags, DB_AM_INMEM) ? msgfp->info.data : NULL,
-                                 DB_UNKNOWN, DB_RDONLY | (F_ISSET(env, ENV_THREAD) ? DB_THREAD : 0),
+                                 DB_UNKNOWN, DB_RDONLY | (f_isset((env)->flags, ENV_THREAD) ? DB_THREAD : 0),
                                  0, PGNO_BASE_MD)) != 0)
                 goto err;
             opened = 1;
@@ -669,7 +669,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             ret = __memp_fget(mpf, &p, ip, NULL, 0, &pagep);
         msgfp->pgno = p;
         if (ret == DB_PAGE_NOTFOUND) {
-            if (F_ISSET(rep, REP_F_MASTER)) {
+            if (f_isset((rep)->flags, REP_F_MASTER)) {
                 ret = 0;
                 RPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: PAGE_FAIL on page %lu", (u_long)p));
                 if (rp->rep_version < DB_REPVERSION_53)
@@ -708,7 +708,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
          * client-to-client synchronization, the receiving client needs
          * to know the byte order of each page independently.
          */
-        if (F_ISSET(env, ENV_LITTLEENDIAN))
+        if (f_isset((env)->flags, ENV_LITTLEENDIAN))
             fld_set(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
         else
             fld_clear(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
@@ -838,7 +838,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
      * I've already loaded all of them!  The whole abbreviated internal init
      * turns out not to have been necessary after all.
      */
-    if (F_ISSET(rep, REP_F_ABBREVIATED)) {
+    if (f_isset((rep)->flags, REP_F_ABBREVIATED)) {
         count = rup->num_files;
         end = &((uint8_t *)rec->data)[rec->size];
         size = (uint32_t)(end - next);
@@ -852,9 +852,9 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
              * sync point.
              */
             RPRINT(env, (env, DB_VERB_REP_SYNC, "UPDATE msg reveals no NIMDBs"));
-            F_SET(rep, REP_F_NIMDBS_LOADED);
+            f_set(&(rep)->flags, REP_F_NIMDBS_LOADED);
             rep->sync_state = SYNC_VERIFY;
-            F_CLR(rep, REP_F_ABBREVIATED);
+            f_clear(&(rep)->flags, REP_F_ABBREVIATED);
             ret = __rep_notify_threads(env, AWAIT_NIMDB);
 
             REP_SYSTEM_UNLOCK(env);
@@ -924,7 +924,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     STAT_SET(env, rep, log_queued, rep->stat.st_log_queued, 0, &lp->ready_lsn);
 
     REP_SYSTEM_LOCK(env);
-    if (F_ISSET(rep, REP_F_ABBREVIATED)) {
+    if (f_isset((rep)->flags, REP_F_ABBREVIATED)) {
         /*
          * For an abbreviated internal init, the place from which we'll
          * want to request master's logs after (NIMDB) pages are loaded
@@ -974,7 +974,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
      * init, it means only the NIMDBs, and only that portion of the log
      * after the sync point.
      */
-    if (F_ISSET(rep, REP_F_ABBREVIATED)) {
+    if (f_isset((rep)->flags, REP_F_ABBREVIATED)) {
         /*
          * Note that in order to pare the log back to the sync point, we
          * can't just crudely hack it off there.  We need to make sure
@@ -1201,7 +1201,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
         goto out;
     if ((ret = __rep_closefiles(env)) != 0)
         goto out;
-    F_CLR(rep, REP_F_NIMDBS_LOADED);
+    f_clear(&(rep)->flags, REP_F_NIMDBS_LOADED);
     if ((ret = __rep_walk_filelist(env, context.version, FIRST_FILE_PTR(context.buf), context.size,
                                    context.count, __rep_remove_file, NULL)) != 0)
         goto out;
@@ -1357,7 +1357,7 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
             return ret;
         MAKE_INMEM(dbp);
-        F_SET(dbp, DB_AM_RECOVER); /* Skirt locking. */
+        f_set(&(dbp)->flags, DB_AM_RECOVER); /* Skirt locking. */
         ret = __db_inmem_remove(dbp, NULL, name);
     } else if ((ret = __fop_remove(
                     env, NULL, rfp->uid.data, name, (const char **)&rfp->dir.data,
@@ -1701,9 +1701,9 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
      * byte order of our local environment.  But the page image we've
      * received may be in the opposite order (as indicated in finfo_flags).
      */
-    if ((F_ISSET(env, ENV_LITTLEENDIAN) &&
+    if ((f_isset((env)->flags, ENV_LITTLEENDIAN) &&
          !fld_isset(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN)) ||
-        (!F_ISSET(env, ENV_LITTLEENDIAN) &&
+        (!f_isset((env)->flags, ENV_LITTLEENDIAN) &&
          fld_isset(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN))) {
         VPRINT(env,
                (env, DB_VERB_REP_SYNC, "write_page: Page %d needs to be swapped", msgfp->pgno));
@@ -1982,7 +1982,7 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
     }
     if (IN_INTERNAL_INIT(rep) && force) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "clean up interrupted internal init"));
-        t_ret = F_ISSET(rep, REP_F_ABBREVIATED)
+        t_ret = f_isset((rep)->flags, REP_F_ABBREVIATED)
                     ? __rep_walk_filelist(env, rep->infoversion, R_ADDR(infop, rep->originfo_off),
                                           rep->originfolen, rep->nfiles, __rep_cleanup_nimdbs, NULL)
                     : __rep_clean_interrupted(env);
@@ -2022,7 +2022,7 @@ static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp,
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
             goto out;
         MAKE_INMEM(dbp);
-        F_SET(dbp, DB_AM_RECOVER); /* Skirt locking. */
+        f_set(&(dbp)->flags, DB_AM_RECOVER); /* Skirt locking. */
 
         /*
          * Some of these "files" (actually NIMDBs) may not exist
@@ -2246,7 +2246,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         __os_free(env, rffree);
 
         /* Skip over regular DB's in "abbreviated" internal inits. */
-        if (F_ISSET(rep, REP_F_ABBREVIATED) && !fld_isset(curinfo->db_flags, DB_AM_INMEM)) {
+        if (f_isset((rep)->flags, REP_F_ABBREVIATED) && !fld_isset(curinfo->db_flags, DB_AM_INMEM)) {
             VPRINT(env, (env, DB_VERB_REP_SYNC, "Skipping file %d in abbreviated internal init",
                          curinfo->filenum));
             MUTEX_LOCK(env, renv->mtx_regenv);
@@ -2328,7 +2328,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
      * Update ready_lsn so that future rerequests and VERIFY_FAILs know
      * where to start.
      */
-    if (!F_ISSET(rep, REP_F_ABBREVIATED) &&
+    if (!f_isset((rep)->flags, REP_F_ABBREVIATED) &&
         (ret = __rep_log_setup(env, rep, rep->first_lsn.file, rep->first_vers, &lp->ready_lsn)) !=
             0)
         return ret;
@@ -2391,11 +2391,11 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
         goto errlock;
     }
 
-    F_SET(db_rep->rep_db, DB_AM_RECOVER);
+    f_set(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
     ret = __db_truncate(db_rep->rep_db, ip, NULL, &unused);
     MUTEX_LOCK(env, rep->mtx_clientdb);
-    F_CLR(db_rep->rep_db, DB_AM_RECOVER);
+    f_clear(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
     STAT_SET(env, rep, log_queued, rep->stat.st_log_queued, 0, lsnp);
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
 
@@ -2429,22 +2429,22 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
     memcpy(db.fileid, rfp->uid.data, DB_FILE_ID_LEN);
     db.flags = rfp->db_flags;
     /* We need to make sure the dbp isn't marked open. */
-    F_CLR(&db, DB_AM_OPEN_CALLED);
+    f_clear(&(&db)->flags, DB_AM_OPEN_CALLED);
     /*
      * The byte order of this database may be different from my local native
      * byte order.  If so, set the swap bit so that the necessary swapping
      * will be done during file I/O.
      */
-    if ((F_ISSET(env, ENV_LITTLEENDIAN) && !fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN)) ||
-        (!F_ISSET(env, ENV_LITTLEENDIAN) && fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN))) {
+    if ((f_isset((env)->flags, ENV_LITTLEENDIAN) && !fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN)) ||
+        (!f_isset((env)->flags, ENV_LITTLEENDIAN) && fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN))) {
         RPRINT(env,
                (env, DB_VERB_REP_SYNC, "rep_mpf_open: Different endian database.  Set swap bit."));
-        F_SET(&db, DB_AM_SWAP);
+        f_set(&(&db)->flags, DB_AM_SWAP);
     } else
-        F_CLR(&db, DB_AM_SWAP);
+        f_clear(&(&db)->flags, DB_AM_SWAP);
 
     db.mpf = *mpfp;
-    if (F_ISSET(&db, DB_AM_INMEM))
+    if (f_isset((&db)->flags, DB_AM_INMEM))
         (void)__memp_set_flags(db.mpf, DB_MPOOL_NOFILE, 1);
     if ((ret = __env_mpool(&db, rfp->info.data, flags)) != 0) {
         (void)__memp_fclose(db.mpf, 0);
@@ -2710,7 +2710,7 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
             goto out;
         if ((ret = __db_create_internal(&queue_dbp, env, 0)) != 0)
             goto out;
-        flags = DB_NO_AUTO_COMMIT | (F_ISSET(env, ENV_THREAD) ? DB_THREAD : 0);
+        flags = DB_NO_AUTO_COMMIT | (f_isset((env)->flags, ENV_THREAD) ? DB_THREAD : 0);
         /*
          * We need to check whether this is in-memory so that we pass
          * the name correctly as either the file or the database name.
@@ -2812,7 +2812,7 @@ int __rep_remove_init_file(ENV *env)
         return 0;
 
     /* Abbreviated internal init doesn't use an init file. */
-    if (F_ISSET(rep, REP_F_ABBREVIATED))
+    if (f_isset((rep)->flags, REP_F_ABBREVIATED))
         return 0;
 
     if ((ret = __db_appname(env, DB_APP_META, REP_INITNAME, NULL, &name)) != 0)

@@ -67,7 +67,7 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
         if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
             goto err;
         txn_local = 1;
-    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !F_ISSET(txn, TXN_FAMILY))) {
+    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset((txn)->flags, TXN_FAMILY))) {
         ret = __db_not_txn_env(env);
         goto err;
     } else if (txn != NULL && flags_isset(flags, DB_LOG_NO_DATA)) {
@@ -149,7 +149,7 @@ int __db_remove_pp(DB *dbp, const char *name, const char *subdb, uint32_t flags)
      * a database -- we'll destroy the handle, and the application won't
      * ever be able to close the database.
      */
-    if (F_ISSET(dbp, DB_AM_OPEN_CALLED))
+    if (f_isset((dbp)->flags, DB_AM_OPEN_CALLED))
         return (__db_mi_open(env, "DB->remove", 1));
 
     /* Validate arguments. */
@@ -233,7 +233,7 @@ int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
      *
      * Find the real name of the file.
      */
-    if (!F_ISSET(dbp, DB_AM_INMEM) &&
+    if (!f_isset((dbp)->flags, DB_AM_INMEM) &&
         (ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name)) != 0)
         goto err;
 
@@ -242,7 +242,7 @@ int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
      * may have been left around.  Ignore errors because the temporary file
      * might not exist.
      */
-    if (!F_ISSET(dbp, DB_AM_INMEM) && flags_isset(flags, DB_FORCE) &&
+    if (!f_isset((dbp)->flags, DB_AM_INMEM) && flags_isset(flags, DB_FORCE) &&
         (ret = __db_backup_name(env, real_name, NULL, &tmpname)) == 0)
         (void)__os_unlink(env, tmpname, 0);
 
@@ -253,13 +253,13 @@ int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
         (ret = dbp->db_am_remove(dbp, ip, NULL, name, subdb, flags)) != 0)
         goto err;
 
-    ret = F_ISSET(dbp, DB_AM_INMEM)
+    ret = f_isset((dbp)->flags, DB_AM_INMEM)
               ? __db_inmem_remove(dbp, NULL, real_name)
               : __fop_remove(env, NULL, dbp->fileid, name, &dbp->dirname, DB_APP_DATA,
-                             F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
+                             f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
 
 err:
-    if (!F_ISSET(dbp, DB_AM_INMEM) && real_name != NULL)
+    if (!f_isset((dbp)->flags, DB_AM_INMEM) && real_name != NULL)
         __os_free(env, real_name);
     if (tmpname != NULL)
         __os_free(env, tmpname);
@@ -294,7 +294,7 @@ int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
     if (LOCKING_ON(env)) {
         if (dbp->locker == NULL && (ret = __lock_id(env, NULL, &dbp->locker)) != 0)
             return ret;
-        if (!CDB_LOCKING(env) && txn != NULL && F_ISSET(txn, TXN_INFAMILY)) {
+        if (!CDB_LOCKING(env) && txn != NULL && f_isset((txn)->flags, TXN_INFAMILY)) {
             if ((ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1)) != 0)
                 return ret;
             txn = NULL;
@@ -340,7 +340,7 @@ static int __db_subdb_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     /* Open the subdatabase. */
     if ((ret = __db_create_internal(&sdbp, dbp->env, 0)) != 0)
         goto err;
-    if (F_ISSET(dbp, DB_AM_NOT_DURABLE) && (ret = __db_set_flags(sdbp, DB_TXN_NOT_DURABLE)) != 0)
+    if (f_isset((dbp)->flags, DB_AM_NOT_DURABLE) && (ret = __db_set_flags(sdbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
     if ((ret = __db_open(sdbp, ip, txn, name, subdb, DB_UNKNOWN, DB_WRITEOPEN, 0, PGNO_BASE_MD)) !=
         0)
@@ -415,7 +415,7 @@ static int __db_dbtxn_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
      * file being rename/dremoved) and then deleting that file as
      * a delayed remove at commit.
      */
-    if ((ret = __db_backup_name(env, F_ISSET(dbp, DB_AM_INMEM) ? subdb : name, txn, &tmpname)) != 0)
+    if ((ret = __db_backup_name(env, f_isset((dbp)->flags, DB_AM_INMEM) ? subdb : name, txn, &tmpname)) != 0)
         return ret;
 
     DB_TEST_RECOVERY(dbp, DB_TEST_PREDESTROY, ret, name);
@@ -429,10 +429,10 @@ static int __db_dbtxn_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     if (dbp->db_am_remove != NULL && (ret = dbp->db_am_remove(dbp, ip, txn, tmpname, NULL, 0)) != 0)
         goto err;
 
-    ret = F_ISSET(dbp, DB_AM_INMEM)
+    ret = f_isset((dbp)->flags, DB_AM_INMEM)
               ? __db_inmem_remove(dbp, txn, tmpname)
               : __fop_remove(env, txn, dbp->fileid, tmpname, &dbp->dirname, DB_APP_DATA,
-                             F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
+                             f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
 
     DB_TEST_RECOVERY(dbp, DB_TEST_POSTDESTROY, ret, name);
 

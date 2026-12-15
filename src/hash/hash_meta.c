@@ -42,9 +42,9 @@ again:
         return ret;
     }
 
-    if (F_ISSET(dbp, DB_AM_SUBDB) && (revision != dbp->mpf->mfp->revision ||
+    if (f_isset((dbp)->flags, DB_AM_SUBDB) && (revision != dbp->mpf->mfp->revision ||
                                       (TYPE(hcp->hdr) != P_HASHMETA && !IS_RECOVERING(dbp->env) &&
-                                       !F_ISSET(dbp, DB_AM_RECOVER)))) {
+                                       !f_isset((dbp)->flags, DB_AM_RECOVER)))) {
         ret = __LPUT(dbc, hcp->hlock);
         t_ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority);
         hcp->hdr = NULL;
@@ -93,7 +93,7 @@ int __ham_dirty_meta(DBC *dbc, uint32_t flags)
     HASH_CURSOR *hcp;
     int ret;
 
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         dbc = dbc->internal->pdbc;
     hashp = dbc->dbp->h_internal;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -129,7 +129,7 @@ int __ham_return_meta(DBC *dbc, uint32_t flags, DBMETA **metap)
     int ret;
 
     *metap = NULL;
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         dbc = dbc->internal->pdbc;
 
     hcp = (HASH_CURSOR *)dbc->internal;

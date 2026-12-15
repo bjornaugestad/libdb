@@ -150,19 +150,19 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
         return EINVAL;
     }
 
-    if (F_ISSET(sdbp, DB_AM_SECONDARY)) {
+    if (f_isset((sdbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0573", "Secondary index handles may not be re-associated"));
         return EINVAL;
     }
-    if (F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0574", "Secondary indices may not be used as primary databases"));
         return EINVAL;
     }
-    if (F_ISSET(dbp, DB_AM_DUP)) {
+    if (f_isset((dbp)->flags, DB_AM_DUP)) {
         __db_errx(env, DB_STR("0575", "Primary databases may not be configured with duplicates"));
         return EINVAL;
     }
-    if (F_ISSET(dbp, DB_AM_RENUMBER)) {
+    if (f_isset((dbp)->flags, DB_AM_RENUMBER)) {
         __db_errx(env, DB_STR("0576",
                               "Renumbering recno databases may not be used as primary databases"));
         return EINVAL;
@@ -176,7 +176,7 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
      * transactions, as neither of those could work correctly.
      */
     if (dbp->env != sdbp->env &&
-        (!F_ISSET(dbp->env, ENV_DBLOCAL) || !F_ISSET(sdbp->env, ENV_DBLOCAL))) {
+        (!f_isset((dbp->env)->flags, ENV_DBLOCAL) || !f_isset((sdbp->env)->flags, ENV_DBLOCAL))) {
         __db_errx(env, DB_STR("0577",
                               "The primary and secondary must be opened in the same environment"));
         return EINVAL;
@@ -187,7 +187,7 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
                               "The DB_THREAD setting must be the same for primary and secondary"));
         return EINVAL;
     }
-    if (callback == NULL && (!F_ISSET(dbp, DB_AM_RDONLY) || !F_ISSET(sdbp, DB_AM_RDONLY))) {
+    if (callback == NULL && (!f_isset((dbp)->flags, DB_AM_RDONLY) || !f_isset((sdbp)->flags, DB_AM_RDONLY))) {
         __db_errx(env,
                   DB_STR("0579",
                          "Callback function may be NULL only when database handles are read-only"));
@@ -324,19 +324,19 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
 
     if (MULTIVERSION(dbp) && txn == NULL &&
         (flags_isset(flags, DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
-         F_ISSET(env->dbenv, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE))) {
+         f_isset((env->dbenv)->flags, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE))) {
         /*
          * Auto-create a snapshot txn for the cursor at the isolation
          * level requested: SERIALIZABLE (SSI) if asked for explicitly or
          * defaulted by the env, otherwise plain snapshot isolation.
          */
         uint32_t txnflags =
-            (flags_isset(flags, DB_TXN_SERIALIZABLE) || F_ISSET(env->dbenv, DB_ENV_TXN_SERIALIZABLE))
+            (flags_isset(flags, DB_TXN_SERIALIZABLE) || f_isset((env->dbenv)->flags, DB_ENV_TXN_SERIALIZABLE))
                 ? DB_TXN_SERIALIZABLE
                 : DB_TXN_SNAPSHOT;
         if ((ret = __txn_begin(env, ip, NULL, &txn, txnflags)) != 0)
             return ret;
-        F_SET(txn, TXN_PRIVATE);
+        f_set(&(txn)->flags, TXN_PRIVATE);
     }
 
 
@@ -356,16 +356,16 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
         if ((ret = __lock_get(env, dbc->locker, 0, &dbc->lock_dbt, mode, &dbc->mylock)) != 0)
             goto err;
         if (flags_isset(flags, DB_WRITECURSOR))
-            F_SET(dbc, DBC_WRITECURSOR);
+            f_set(&(dbc)->flags, DBC_WRITECURSOR);
         if (flags_isset(flags, DB_WRITELOCK))
-            F_SET(dbc, DBC_WRITER);
+            f_set(&(dbc)->flags, DBC_WRITER);
     }
 
-    if (flags_isset(flags, DB_READ_UNCOMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_UNCOMMITTED)))
-        F_SET(dbc, DBC_READ_UNCOMMITTED);
+    if (flags_isset(flags, DB_READ_UNCOMMITTED) || (txn != NULL && f_isset((txn)->flags, TXN_READ_UNCOMMITTED)))
+        f_set(&(dbc)->flags, DBC_READ_UNCOMMITTED);
 
-    if (flags_isset(flags, DB_READ_COMMITTED) || (txn != NULL && F_ISSET(txn, TXN_READ_COMMITTED)))
-        F_SET(dbc, DBC_READ_COMMITTED);
+    if (flags_isset(flags, DB_READ_COMMITTED) || (txn != NULL && f_isset((txn)->flags, TXN_READ_COMMITTED)))
+        f_set(&(dbc)->flags, DBC_READ_COMMITTED);
 
     *dbcp = dbc;
     return 0;
@@ -493,7 +493,7 @@ static int __db_del_arg(DB *dbp, DBT *key, uint32_t flags)
         goto copy;
     case DB_MULTIPLE:
     case DB_MULTIPLE_KEY:
-        if (!F_ISSET(key, DB_DBT_BULK)) {
+        if (!f_isset((key)->flags, DB_DBT_BULK)) {
             __db_errx(env, DB_STR("0581",
                                   "DB->del with DB_MULTIPLE(_KEY) requires multiple key records"));
             return EINVAL;
@@ -699,7 +699,7 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
      * Mark the cursor so the low-level bulk get routines know which
      * behavior we want.
      */
-    F_SET(dbc, DBC_FROM_DB_GET);
+    f_set(&(dbc)->flags, DBC_FROM_DB_GET);
 
     /*
      * SET_RET_MEM indicates that if key and/or data have no DBT
@@ -712,7 +712,7 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
         flags_set(&flags, DB_SET);
 
 #ifdef HAVE_PARTITION
-    if (F_ISSET(dbc, DBC_PARTITIONED))
+    if (f_isset((dbc)->flags, DBC_PARTITIONED))
         ret = __partc_get(dbc, key, data, flags);
     else
 #endif
@@ -774,7 +774,7 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
         }
         break;
     case DB_SET_RECNO:
-        if (!F_ISSET(dbp, DB_AM_RECNUM))
+        if (!f_isset((dbp)->flags, DB_AM_RECNUM))
             goto err;
         if ((ret = __dbt_usercopy(env, key)) != 0)
             return ret;
@@ -805,7 +805,7 @@ err:
     if ((ret = __dbt_ferr(dbp, "key", key, DB_RETURNS_A_KEY(dbp, flags))) != 0)
         return ret;
 
-    if (F_ISSET(data, DB_DBT_READONLY)) {
+    if (f_isset((data)->flags, DB_DBT_READONLY)) {
         __db_errx(env, DB_STR("0584", "DB_DBT_READONLY should not be set on data DBT."));
         return EINVAL;
     }
@@ -813,11 +813,11 @@ err:
         return ret;
 
     if (multi) {
-        if (!F_ISSET(data, DB_DBT_USERMEM)) {
+        if (!f_isset((data)->flags, DB_DBT_USERMEM)) {
             __db_errx(env, DB_STR("0585", "DB_MULTIPLE requires DB_DBT_USERMEM be set"));
             return EINVAL;
         }
-        if (F_ISSET(key, DB_DBT_PARTIAL) || F_ISSET(data, DB_DBT_PARTIAL)) {
+        if (f_isset((key)->flags, DB_DBT_PARTIAL) || f_isset((data)->flags, DB_DBT_PARTIAL)) {
             __db_errx(env, DB_STR("0586", "DB_MULTIPLE does not support DB_DBT_PARTIAL"));
             return EINVAL;
         }
@@ -829,7 +829,7 @@ err:
     }
 
     /* Check invalid partial key. */
-    if (F_ISSET(key, DB_DBT_PARTIAL) &&
+    if (f_isset((key)->flags, DB_DBT_PARTIAL) &&
         !(flags_isset(flags, DB_CONSUME) && flags_isset(flags, DB_CONSUME_WAIT) && flags_isset(flags, DB_SET_RECNO))) {
         __db_errx(env, DB_STR("0708", "Invalid positioning flag combined with DB_DBT_PARTIAL"));
         return EINVAL;
@@ -910,7 +910,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     for (i = 0; i < nkeys; i++) {
         if ((ret = __dbt_ferr(dbp, "key", &keys[i], DB_RETURNS_A_KEY(dbp, flags))) != 0)
             return ret;
-        if (F_ISSET(&datas[i], DB_DBT_READONLY)) {
+        if (f_isset((&datas[i])->flags, DB_DBT_READONLY)) {
             __db_errx(env, DB_STR("0750", "DB_DBT_READONLY should not be set on data DBT."));
             return EINVAL;
         }
@@ -961,7 +961,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
         mode |= DB_READ_COMMITTED;
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
         goto err;
-    F_SET(dbc, DBC_FROM_DB_GET);
+    f_set(&(dbc)->flags, DBC_FROM_DB_GET);
     SET_RET_MEM(dbc, dbp);
 
     for (i = 0; i < nkeys; i++) {
@@ -973,7 +973,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
 
         DEBUG_LREAD(dbc, txn, "db_get_multiple", &keys[i], NULL, flags);
 #ifdef HAVE_PARTITION
-        if (F_ISSET(dbc, DBC_PARTITIONED))
+        if (f_isset((dbc)->flags, DBC_PARTITIONED))
             t_ret = __partc_get(dbc, &keys[i], &datas[i], kflags);
         else
 #endif
@@ -1205,7 +1205,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * running as master can't be sure that it won't spontaneously become a
      * client, so there's a race condition.
      */
-    if (IS_REP_CLIENT(env) && !F_ISSET(dbp, DB_AM_NOT_DURABLE))
+    if (IS_REP_CLIENT(env) && !f_isset((dbp)->flags, DB_AM_NOT_DURABLE))
         flags_clear(&flags, DB_CREATE);
 
     /*
@@ -1216,7 +1216,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
         if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
             goto err;
         txn_local = 1;
-    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !F_ISSET(txn, TXN_FAMILY))) {
+    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset((txn)->flags, TXN_FAMILY))) {
         ret = __db_not_txn_env(env);
         goto err;
     }
@@ -1242,7 +1242,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * we provide an override flag for the purpose.
      */
     if (dname == NULL && !IS_RECOVERING(env) && !flags_isset(flags, DB_RDONLY) && !flags_isset(flags, DB_RDWRMASTER) &&
-        F_ISSET(dbp, DB_AM_SUBDB)) {
+        f_isset((dbp)->flags, DB_AM_SUBDB)) {
         __db_errx(env, DB_STR("0590",
                               "files containing multiple databases may only be opened read-only"));
         ret = EINVAL;
@@ -1253,11 +1253,11 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * Success: file creations have to be synchronous, otherwise we don't
      * care.
      */
-    if (F_ISSET(dbp, DB_AM_CREATED | DB_AM_CREATED_MSTR))
+    if (f_isset((dbp)->flags, DB_AM_CREATED | DB_AM_CREATED_MSTR))
         nosync = 0;
 
     /* Success: don't discard the file on close. */
-    F_CLR(dbp, DB_AM_DISCARD | DB_AM_CREATED | DB_AM_CREATED_MSTR);
+    f_clear(&(dbp)->flags, DB_AM_DISCARD | DB_AM_CREATED | DB_AM_CREATED_MSTR);
 
     /*
      * If not transactional, remove the databases/subdatabases if it is
@@ -1266,8 +1266,8 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      */
 txnerr:
     if (ret != 0 && !IS_REAL_TXN(txn)) {
-        remove_me = (F_ISSET(dbp, DB_AM_CREATED) && (fname != NULL || dname != NULL)) ? 1 : 0;
-        if (F_ISSET(dbp, DB_AM_CREATED_MSTR) || (dname == NULL && remove_me))
+        remove_me = (f_isset((dbp)->flags, DB_AM_CREATED) && (fname != NULL || dname != NULL)) ? 1 : 0;
+        if (f_isset((dbp)->flags, DB_AM_CREATED_MSTR) || (dname == NULL && remove_me))
             /* Remove file. */
             (void)__db_remove_int(dbp, ip, txn, fname, NULL, DB_FORCE);
         else if (remove_me)
@@ -1349,7 +1349,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         DB_ILLEGAL_METHOD(dbp, ok_flags);
 
     /* The environment may have been created, but never opened. */
-    if (!F_ISSET(env, ENV_DBLOCAL | ENV_OPEN_CALLED)) {
+    if (!f_isset((env)->flags, ENV_DBLOCAL | ENV_OPEN_CALLED)) {
         __db_errx(env, DB_STR("0594", "database environment not yet opened"));
         return EINVAL;
     }
@@ -1359,7 +1359,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      * mpool, and DB would create a private one behind the scenes.  This
      * no longer works.
      */
-    if (!F_ISSET(env, ENV_DBLOCAL) && !MPOOL_ON(env)) {
+    if (!f_isset((env)->flags, ENV_DBLOCAL) && !MPOOL_ON(env)) {
         __db_errx(env, DB_STR("0595", "environment did not include a memory pool"));
         return EINVAL;
     }
@@ -1368,26 +1368,26 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      * You can't specify threads during DB->open if subsystems in the
      * environment weren't configured with them.
      */
-    if (flags_isset(flags, DB_THREAD) && !F_ISSET(env, ENV_DBLOCAL | ENV_THREAD)) {
+    if (flags_isset(flags, DB_THREAD) && !f_isset((env)->flags, ENV_DBLOCAL | ENV_THREAD)) {
         __db_errx(env, DB_STR("0596", "environment not created using DB_THREAD"));
         return EINVAL;
     }
 
     /* Exclusive database handles cannot be threaded.*/
-    if (flags_isset(flags, DB_THREAD) && F2_ISSET(dbp, DB2_AM_EXCL)) {
+    if (flags_isset(flags, DB_THREAD) && f2_isset(dbp, DB2_AM_EXCL)) {
         __db_errx(env, DB_STR("0744", "Exclusive database handles cannot be threaded."));
         return EINVAL;
     }
 
     /* Exclusive database handles require transactional environments. */
-    if (F2_ISSET(dbp, DB2_AM_EXCL) && !TXN_ON(env)) {
+    if (f2_isset(dbp, DB2_AM_EXCL) && !TXN_ON(env)) {
         __db_errx(env,
                   DB_STR("0745", "Exclusive database handles require transactional environments."));
         return EINVAL;
     }
 
     /* Replication clients cannot open exclusive database handles. */
-    if (F2_ISSET(dbp, DB2_AM_EXCL) && IS_REP_CLIENT(env)) {
+    if (f2_isset(dbp, DB2_AM_EXCL) && IS_REP_CLIENT(env)) {
         __db_errx(
             env,
             DB_STR("0746", "Exclusive database handles cannot be opened on replication clients."));
@@ -1439,7 +1439,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
          * so check here.
          */
         if (fname == NULL)
-            F_CLR(dbp, DB_AM_CHKSUM | DB_AM_ENCRYPT);
+            f_clear(&(dbp)->flags, DB_AM_CHKSUM | DB_AM_ENCRYPT);
     }
 
     return 0;
@@ -1561,7 +1561,7 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
 
     env = dbp->env;
 
-    if (!F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (!f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0601", "DB->pget may only be used on secondary indices"));
         return EINVAL;
     }
@@ -1592,7 +1592,7 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
         return ret;
 
     /* Check invalid partial pkey. */
-    if (pkey != NULL && F_ISSET(pkey, DB_DBT_PARTIAL)) {
+    if (pkey != NULL && f_isset((pkey)->flags, DB_DBT_PARTIAL)) {
         __db_errx(env, DB_STR("0709", "The primary key returned by pget can't be partial"));
         return EINVAL;
     }
@@ -1681,7 +1681,7 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
         return (__db_rdonly(env, "DB->put"));
 
     /* Check for puts on a secondary. */
-    if (F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0604", "DB->put forbidden on secondary indices"));
         return EINVAL;
     }
@@ -1702,14 +1702,14 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
             return EINVAL;
         }
 
-        if (!F_ISSET(key, DB_DBT_BULK)) {
+        if (!f_isset((key)->flags, DB_DBT_BULK)) {
             __db_errx(env,
                       DB_STR("0606", "DB->put with DB_MULTIPLE(_KEY) requires a bulk key buffer"));
             return EINVAL;
         }
     }
     if (flags_isset(flags, DB_MULTIPLE)) {
-        if (!F_ISSET(data, DB_DBT_BULK)) {
+        if (!f_isset((data)->flags, DB_DBT_BULK)) {
             __db_errx(env, DB_STR("0607", "DB->put with DB_MULTIPLE requires a bulk data buffer"));
             return EINVAL;
         }
@@ -1727,7 +1727,7 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
         returnkey = 1;
         break;
     case DB_NODUPDATA:
-        if (F_ISSET(dbp, DB_AM_DUPSORT))
+        if (f_isset((dbp)->flags, DB_AM_DUPSORT))
             break;
         /* FALLTHROUGH */
     default:
@@ -1755,13 +1755,13 @@ err:
      * numbers, and returning part of a record number  doesn't make sense:
      * only accept a partial return if the length returned is 0.)
      */
-    if ((returnkey && key != NULL && F_ISSET(key, DB_DBT_PARTIAL) && key->dlen != 0) ||
-        (!returnkey && F_ISSET(key, DB_DBT_PARTIAL)))
+    if ((returnkey && key != NULL && f_isset((key)->flags, DB_DBT_PARTIAL) && key->dlen != 0) ||
+        (!returnkey && f_isset((key)->flags, DB_DBT_PARTIAL)))
         return (__db_ferr(env, "key DBT", 0));
 
     /* Check for partial puts in the presence of duplicates. */
-    if (data != NULL && F_ISSET(data, DB_DBT_PARTIAL) &&
-        (F_ISSET(dbp, DB_AM_DUP) || F_ISSET(key, DB_DBT_DUPOK))) {
+    if (data != NULL && f_isset((data)->flags, DB_DBT_PARTIAL) &&
+        (f_isset((dbp)->flags, DB_AM_DUP) || f_isset((key)->flags, DB_DBT_DUPOK))) {
         __db_errx(
             env, DB_STR("0608",
                         "a partial put in the presence of duplicates requires a cursor operation"));
@@ -1929,20 +1929,20 @@ static int __db_associate_foreign_arg(DB *fdbp, DB *dbp,
 
     env = fdbp->env;
 
-    if (F_ISSET(fdbp, DB_AM_SECONDARY)) {
+    if (f_isset((fdbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0610", "Secondary indices may not be used as foreign databases"));
         return EINVAL;
     }
-    if (F_ISSET(fdbp, DB_AM_DUP)) {
+    if (f_isset((fdbp)->flags, DB_AM_DUP)) {
         __db_errx(env, DB_STR("0611", "Foreign databases may not be configured with duplicates"));
         return EINVAL;
     }
-    if (F_ISSET(fdbp, DB_AM_RENUMBER)) {
+    if (f_isset((fdbp)->flags, DB_AM_RENUMBER)) {
         __db_errx(env, DB_STR("0612",
                               "Renumbering recno databases may not be used as foreign databases"));
         return EINVAL;
     }
-    if (!F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (!f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0613", "The associating database must be a secondary index."));
         return EINVAL;
     }
@@ -2020,7 +2020,7 @@ int __dbc_close_pp(DBC *dbc)
      * assume that the cursor isn't on the active queue.  Don't do any of
      * the remaining cursor close processing.
      */
-    if (!F_ISSET(dbc, DBC_ACTIVE)) {
+    if (!f_isset((dbc)->flags, DBC_ACTIVE)) {
         __db_errx(env, DB_STR("0616", "Closing already-closed cursor"));
         return EINVAL;
     }
@@ -2169,7 +2169,7 @@ static int __dbc_del_arg(DBC *dbc, uint32_t flags)
             return (__db_ferr(env, "DBC->del", 0));
         break;
     case DB_UPDATE_SECONDARY:
-        DB_ASSERT(env, F_ISSET(dbp, DB_AM_SECONDARY));
+        DB_ASSERT(env, f_isset((dbp)->flags, DB_AM_SECONDARY));
         break;
     default:
         return (__db_ferr(env, "DBcursor->del", 0));
@@ -2357,12 +2357,12 @@ multi_err:
          * non-RECNUM dbp is if dbp is a secondary and its primary is
          * DB_AM_RECNUM.
          */
-        if (!F_ISSET(dbp, DB_AM_RECNUM) &&
-            (!F_ISSET(dbp, DB_AM_SECONDARY) || !F_ISSET(dbp->s_primary, DB_AM_RECNUM)))
+        if (!f_isset((dbp)->flags, DB_AM_RECNUM) &&
+            (!f_isset((dbp)->flags, DB_AM_SECONDARY) || !f_isset((dbp->s_primary)->flags, DB_AM_RECNUM)))
             goto err;
         break;
     case DB_SET_RECNO:
-        if (!F_ISSET(dbp, DB_AM_RECNUM))
+        if (!f_isset((dbp)->flags, DB_AM_RECNUM))
             goto err;
         if ((ret = __dbt_usercopy(env, key)) != 0)
             goto err;
@@ -2376,7 +2376,7 @@ err:
     /* Check for invalid key/data flags. */
     if ((ret = __dbt_ferr(dbp, "key", key, 0)) != 0)
         return ret;
-    if (F_ISSET(data, DB_DBT_READONLY)) {
+    if (f_isset((data)->flags, DB_DBT_READONLY)) {
         __db_errx(env, DB_STR("0620", "DB_DBT_READONLY should not be set on data DBT."));
         return EINVAL;
     }
@@ -2384,12 +2384,12 @@ err:
         return ret;
 
     if (multi) {
-        if (!F_ISSET(data, DB_DBT_USERMEM)) {
+        if (!f_isset((data)->flags, DB_DBT_USERMEM)) {
             __db_errx(env,
                       DB_STR("0621", "DB_MULTIPLE/DB_MULTIPLE_KEY require DB_DBT_USERMEM be set"));
             return EINVAL;
         }
-        if (F_ISSET(key, DB_DBT_PARTIAL) || F_ISSET(data, DB_DBT_PARTIAL)) {
+        if (f_isset((key)->flags, DB_DBT_PARTIAL) || f_isset((data)->flags, DB_DBT_PARTIAL)) {
             __db_errx(env,
                       DB_STR("0622", "DB_MULTIPLE/DB_MULTIPLE_KEY do not support DB_DBT_PARTIAL"));
             return EINVAL;
@@ -2402,7 +2402,7 @@ err:
     }
 
     /* Check compatible flags for partial key. */
-    if (F_ISSET(key, DB_DBT_PARTIAL) &&
+    if (f_isset((key)->flags, DB_DBT_PARTIAL) &&
         (flags == DB_GET_BOTH || flags == DB_GET_BOTH_RANGE || flags == DB_SET)) {
         __db_errx(env, DB_STR("0710", "Invalid positioning flag combined with DB_DBT_PARTIAL"));
         return EINVAL;
@@ -2516,7 +2516,7 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
     dbp = dbc->dbp;
     env = dbp->env;
 
-    if (!F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (!f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0624", "DBcursor->pget may only be used on secondary indices"));
         return EINVAL;
     }
@@ -2557,7 +2557,7 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
         return ret;
 
     /* Check invalid partial pkey. */
-    if (pkey != NULL && F_ISSET(pkey, DB_DBT_PARTIAL)) {
+    if (pkey != NULL && f_isset((pkey)->flags, DB_DBT_PARTIAL)) {
         __db_errx(env, DB_STR("0711", "The primary key returned by pget can't be partial."));
         return EINVAL;
     }
@@ -2627,7 +2627,7 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         return (__db_rdonly(env, "DBcursor->put"));
 
     /* Check for puts on a secondary. */
-    if (F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         if (flags == DB_UPDATE_SECONDARY)
             flags = 0;
         else {
@@ -2646,7 +2646,7 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         switch (dbp->type) {
         case DB_BTREE:
         case DB_HASH: /* Only with unsorted duplicates. */
-            if (!F_ISSET(dbp, DB_AM_DUP))
+            if (!f_isset((dbp)->flags, DB_AM_DUP))
                 goto err;
             if (dbp->dup_compare != NULL)
                 goto err;
@@ -2654,7 +2654,7 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         case DB_QUEUE: /* Not permitted. */
             goto err;
         case DB_RECNO: /* Only with mutable record numbers. */
-            if (!F_ISSET(dbp, DB_AM_RENUMBER))
+            if (!f_isset((dbp)->flags, DB_AM_RENUMBER))
                 goto err;
             key_flags = key == NULL ? 0 : 1;
             break;
@@ -2671,7 +2671,7 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
          */
         break;
     case DB_NODUPDATA:
-        if (!F_ISSET(dbp, DB_AM_DUPSORT))
+        if (!f_isset((dbp)->flags, DB_AM_DUPSORT))
             goto err;
         /* FALLTHROUGH */
     case DB_KEYFIRST:
@@ -2705,7 +2705,7 @@ err:
      * numbers, and returning part of a record number  doesn't make sense:
      * only accept a partial return if the length returned is 0.)
      */
-    if (key_flags && F_ISSET(key, DB_DBT_PARTIAL) && key->dlen != 0)
+    if (key_flags && f_isset((key)->flags, DB_DBT_PARTIAL) && key->dlen != 0)
         return (__db_ferr(env, "key DBT", 0));
 
     /*
@@ -2741,7 +2741,7 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
                              DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM | DB_DBT_PARTIAL |
                              DB_DBT_READONLY)) != 0)
         return ret;
-    switch (F_ISSET(dbt, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM)) {
+    switch (f_isset((dbt)->flags, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM)) {
     case 0:
     case DB_DBT_MALLOC:
     case DB_DBT_REALLOC:
@@ -2752,7 +2752,7 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
         return (__db_ferr(env, name, 1));
     }
 
-    if (F_ISSET(dbt, DB_DBT_BULK) && F_ISSET(dbt, DB_DBT_PARTIAL)) {
+    if (f_isset((dbt)->flags, DB_DBT_BULK) && f_isset((dbt)->flags, DB_DBT_PARTIAL)) {
         __db_errx(
             env, DB_STR_A("0629", "Bulk and partial operations cannot be combined on %s DBT", "%s"),
             name);
@@ -2760,7 +2760,7 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
     }
 
     if (check_thread && DB_IS_THREADED(dbp) &&
-        !F_ISSET(dbt, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM |
+        !f_isset((dbt)->flags, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM |
                           DB_DBT_READONLY)) {
         __db_errx(env,
                   DB_STR_A("0630", "DB_THREAD mandates memory allocation flag on %s DBT", "%s"),
@@ -2790,7 +2790,7 @@ int __db_txn_auto_init(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
      * specified if a transaction cookie is also specified, nor can the
      * flag be specified in a non-transactional environment.
      */
-    if (*txnidp != NULL && !F_ISSET(*txnidp, TXN_FAMILY)) {
+    if (*txnidp != NULL && !f_isset((*txnidp)->flags, TXN_FAMILY)) {
         __db_errx(
             env,
             DB_STR("0632", "DB_AUTO_COMMIT may not be specified along with a transaction handle"));

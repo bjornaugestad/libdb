@@ -98,7 +98,7 @@ int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_
      * If this is marked dummy, we are using it to unpin a buffer for
      * another thread.
      */
-    if (F_ISSET(dbmfp, MP_DUMMY))
+    if (f_isset((dbmfp)->flags, MP_DUMMY))
         goto unpin;
 
     /*
@@ -111,7 +111,7 @@ int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_
         (uint8_t *)pgaddr <= (uint8_t *)dbmfp->addr + dbmfp->len)
         return 0;
 
-    DB_ASSERT(env, IS_RECOVERING(env) || bhp->pgno <= mfp->last_pgno || F_ISSET(bhp, BH_FREED) ||
+    DB_ASSERT(env, IS_RECOVERING(env) || bhp->pgno <= mfp->last_pgno || f_isset((bhp)->flags, BH_FREED) ||
                        !SH_CHAIN_SINGLETON(bhp, vc));
 #ifdef DIAGNOSTIC
     /*
@@ -183,7 +183,7 @@ unpin:
     /*
      * Mark the file dirty.
      */
-    if (F_ISSET(bhp, BH_EXCLUSIVE) && F_ISSET(bhp, BH_DIRTY)) {
+    if (f_isset((bhp)->flags, BH_EXCLUSIVE) && f_isset((bhp)->flags, BH_DIRTY)) {
         DB_ASSERT(env, atomic_read_relaxed(&hp->hash_page_dirty) > 0);
         mfp->file_written = 1;
     }
@@ -199,13 +199,13 @@ unpin:
      */
     DB_ASSERT(env, atomic_read(&bhp->ref) != 0);
     if (atomic_dec(&bhp->ref) > 1 ||
-        (atomic_read(&bhp->ref) == 1 && !F_ISSET(bhp, BH_DIRTY))) {
+        (atomic_read(&bhp->ref) == 1 && !f_isset((bhp)->flags, BH_DIRTY))) {
         /*
          * __memp_pgwrite only has a shared lock while it clears
          * the BH_DIRTY bit. If we only have a shared latch then
          * we can't touch the flags bits.
          */
-        if (F_ISSET(bhp, BH_EXCLUSIVE))
+        if (f_isset((bhp)->flags, BH_EXCLUSIVE))
             BH_CLR_EXCLUSIVE(bhp);
         MUTEX_UNLOCK(env, bhp->mtx_buf);
         return 0;
@@ -262,7 +262,7 @@ unpin:
 
         cap = (priority == DB_PRIORITY_LOW || mfp->priority == MPOOL_PRI_LOW) ? MPOOL_CLOCK_LOW
                                                                               : MPOOL_CLOCK_MAX;
-        if (F_ISSET(bhp, BH_DIRTY) && cap <= MPOOL_CLOCK_MAX - MPOOL_CLOCK_DIRTY_BOOST)
+        if (f_isset((bhp)->flags, BH_DIRTY) && cap <= MPOOL_CLOCK_MAX - MPOOL_CLOCK_DIRTY_BOOST)
             cap += MPOOL_CLOCK_DIRTY_BOOST;
         warmth = bhp->priority;
         if (warmth < cap)
@@ -274,7 +274,7 @@ unpin:
      * BH_DIRTY bit. If we only have a shared latch then we can't
      * touch the flags bits.
      */
-    if (F_ISSET(bhp, BH_EXCLUSIVE))
+    if (f_isset((bhp)->flags, BH_EXCLUSIVE))
         BH_CLR_EXCLUSIVE(bhp);
     MUTEX_UNLOCK(env, bhp->mtx_buf);
 

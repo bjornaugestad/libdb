@@ -86,9 +86,9 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     }
 
     /* Set in-recovery flags. */
-    F_SET(env->lg_handle, DBLOG_RECOVER);
+    f_set(&(env->lg_handle)->flags, DBLOG_RECOVER);
     region = env->tx_handle->reginfo.primary;
-    F_SET(region, TXN_IN_RECOVERY);
+    f_set(&(region)->flags, TXN_IN_RECOVERY);
 
     /* Allocate a cursor for the log. */
     if ((ret = __log_cursor(env, &logc)) != 0)
@@ -520,7 +520,7 @@ done:
     } else {
         if ((ret = __dbreg_mark_restored(env)) != 0)
             goto err;
-        F_SET(env->lg_handle, DBLOG_OPENFILES);
+        f_set(&(env->lg_handle)->flags, DBLOG_OPENFILES);
     }
 
     if (max_lsn != NULL) {
@@ -597,8 +597,8 @@ err:
 
     dbenv->tx_timestamp = 0;
 
-    F_CLR(env->lg_handle, DBLOG_RECOVER);
-    F_CLR(region, TXN_IN_RECOVERY);
+    f_clear(&(env->lg_handle)->flags, DBLOG_RECOVER);
+    f_clear(&(region)->flags, TXN_IN_RECOVERY);
 
     return ret;
 }

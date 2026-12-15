@@ -43,7 +43,7 @@ typedef struct __part_internal {
 #define DB_IS_PARTITIONED(dbp)                                                                     \
     (dbp->p_internal != NULL && ((DB_PARTITION *)dbp->p_internal)->handles != NULL)
 
-#define DBC_PART_REFRESH(dbc) (F_SET(dbc, DBC_PARTITIONED))
+#define DBC_PART_REFRESH(dbc) (f_set(&(dbc)->flags, DBC_PARTITIONED))
 #else
 #define DBC_PART_REFRESH(dbc)
 #define DB_IS_PARTITIONED(dbp) (0)

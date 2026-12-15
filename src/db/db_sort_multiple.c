@@ -27,7 +27,7 @@ int __db_compare_both(DB *db, const DBT *akey, const DBT *adata, const DBT *bkey
     cmp = t->bt_compare(db, akey, bkey);
     if (cmp != 0)
         return cmp;
-    if (!F_ISSET(db, DB_AM_DUPSORT))
+    if (!f_isset((db)->flags, DB_AM_DUPSORT))
         return 0;
 
     if (adata == 0)

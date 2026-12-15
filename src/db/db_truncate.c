@@ -36,7 +36,7 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
     STRIP_AUTO_COMMIT(flags);
 
     /* Check for invalid flags. */
-    if (F_ISSET(dbp, DB_AM_SECONDARY)) {
+    if (f_isset((dbp)->flags, DB_AM_SECONDARY)) {
         __db_errx(env, DB_STR("0685", "DB->truncate forbidden on secondary indices"));
         return EINVAL;
     }

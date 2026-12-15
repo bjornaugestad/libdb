@@ -25,7 +25,7 @@ static int __qam_consume(DBC *, QMETA *, db_recno_t);
 static int __qam_getno(DB *, const DBT *, db_recno_t *);
 
 #define DONT_NEED_LOCKS(dbc)                                                                       \
-    ((dbc)->txn == NULL || F_ISSET(dbc, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED))
+    ((dbc)->txn == NULL || f_isset((dbc)->flags, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED))
 
 /*
  *	Position a queued access method cursor at a record.  This returns
@@ -74,7 +74,7 @@ int __qam_position(
     }
 
     qp = QAM_GET_RECORD(dbp, cp->page, cp->indx);
-    *exactp = F_ISSET(qp, QAM_VALID) ? 1 : 0;
+    *exactp = f_isset((qp)->flags, QAM_VALID) ? 1 : 0;
 
     return ret;
 }
@@ -107,7 +107,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
 
     p = qp->data;
     datap = data;
-    if (F_ISSET(data, DB_DBT_PARTIAL)) {
+    if (f_isset((data)->flags, DB_DBT_PARTIAL)) {
         if (data->doff + data->dlen > t->re_len) {
             __db_errx(
                 env,
@@ -137,7 +137,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
          * to log so that both this and the recovery code is simpler.
          */
 
-        if (DBC_LOGGING(dbc) || !F_ISSET(qp, QAM_VALID)) {
+        if (DBC_LOGGING(dbc) || !f_isset((qp)->flags, QAM_VALID)) {
             datap = &pdata;
             memset(datap, 0, sizeof(*datap));
 
@@ -151,7 +151,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
              * all to the pad character.
              */
             dest = datap->data;
-            if (F_ISSET(qp, QAM_VALID))
+            if (f_isset((qp)->flags, QAM_VALID))
                 memcpy(dest, p, t->re_len);
             else
                 memset(dest, (int)t->re_pad, t->re_len);
@@ -167,7 +167,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
 no_partial:
     if (DBC_LOGGING(dbc)) {
         olddata.size = 0;
-        if (F_ISSET(qp, QAM_SET)) {
+        if (f_isset((qp)->flags, QAM_SET)) {
             olddata.data = qp->data;
             olddata.size = t->re_len;
         }
@@ -178,9 +178,9 @@ no_partial:
     } else if (!F_ISSET((dbc), DBC_RECOVER))
         LSN_NOT_LOGGED(LSN(pagep));
 
-    F_SET(qp, QAM_VALID | QAM_SET);
+    f_set(&(qp)->flags, QAM_VALID | QAM_SET);
     memcpy(p, datap->data, datap->size);
-    if (!F_ISSET(data, DB_DBT_PARTIAL))
+    if (!f_isset((data)->flags, DB_DBT_PARTIAL))
         memset(p + datap->size, (int)t->re_pad, t->re_len - datap->size);
 
 err:
@@ -524,7 +524,7 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
     } else
         LSN_NOT_LOGGED(LSN(pagep));
 
-    F_CLR(qp, QAM_VALID);
+    f_clear(&(qp)->flags, QAM_VALID);
     if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
         goto err;
     cp->page = NULL;
@@ -590,7 +590,7 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     cp = (QUEUE_CURSOR *)dbc->internal;
     LOCK_INIT(lock);
 
-    lock_mode = F_ISSET(dbc, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+    lock_mode = f_isset((dbc)->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
     meta_mode = 0;
     meta = NULL;
     *pgnop = 0;
@@ -607,7 +607,7 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         meta_mode = DB_MPOOL_DIRTY;
         lock_mode = DB_LOCK_WRITE;
     }
-    inorder = F_ISSET(dbp, DB_AM_INORDER) && with_delete;
+    inorder = f_isset((dbp)->flags, DB_AM_INORDER) && with_delete;
 
     DEBUG_LREAD(dbc, dbc->txn, "qamc_get", flags == DB_SET || flags == DB_SET_RANGE ? key : NULL,
                 NULL, flags);
@@ -971,19 +971,19 @@ release_retry: /* Release locks and retry, if possible. */
     }
 
     /* Return the key if the user didn't give us one. */
-    if (key != NULL && !F_ISSET(key, DB_DBT_ISSET)) {
+    if (key != NULL && !f_isset((key)->flags, DB_DBT_ISSET)) {
         if ((ret = __db_retcopy(dbp->env, key, &cp->recno, sizeof(cp->recno), &dbc->rkey->data,
                                 &dbc->rkey->ulen)) != 0)
             goto err1;
-        F_SET(key, DB_DBT_ISSET);
+        f_set(&(key)->flags, DB_DBT_ISSET);
     }
 
-    if (data != NULL && !F_ISSET(dbc, DBC_MULTIPLE | DBC_MULTIPLE_KEY) &&
-        !F_ISSET(data, DB_DBT_ISSET)) {
+    if (data != NULL && !f_isset((dbc)->flags, DBC_MULTIPLE | DBC_MULTIPLE_KEY) &&
+        !f_isset((data)->flags, DB_DBT_ISSET)) {
         if ((ret = __db_retcopy(dbp->env, data, qp->data, t->re_len, &dbc->rdata->data,
                                 &dbc->rdata->ulen)) != 0)
             goto err1;
-        F_SET(data, DB_DBT_ISSET);
+        f_set(&(data)->flags, DB_DBT_ISSET);
     }
 
     /* Finally, if we are doing DB_CONSUME mark the record. */
@@ -994,7 +994,7 @@ release_retry: /* Release locks and retry, if possible. */
          * DB_APPEND there;  attempting one should be forbidden by
          * the interface.
          */
-        DB_ASSERT(env, !F_ISSET(dbp, DB_AM_SECONDARY));
+        DB_ASSERT(env, !f_isset((dbp)->flags, DB_AM_SECONDARY));
 
         /*
          * If we have any secondary indices, call __dbc_del_primary to
@@ -1048,7 +1048,7 @@ release_retry: /* Release locks and retry, if possible. */
         } else
             LSN_NOT_LOGGED(LSN(pg));
 
-        F_CLR(qp, QAM_VALID);
+        f_clear(&(qp)->flags, QAM_VALID);
         if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
             goto err;
         cp->page = NULL;
@@ -1098,7 +1098,7 @@ err:
             ret = t_ret;
     }
 
-    return ((ret == DB_LOCK_NOTGRANTED && !F_ISSET(env->dbenv, DB_ENV_TIME_NOTGRANTED))
+    return ((ret == DB_LOCK_NOTGRANTED && !f_isset((env->dbenv)->flags, DB_ENV_TIME_NOTGRANTED))
                 ? DB_LOCK_DEADLOCK
                 : ret);
 }
@@ -1287,7 +1287,7 @@ static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     mpf = dbp->mpf;
     cp = (QUEUE_CURSOR *)dbc->internal;
 
-    lkmode = F_ISSET(dbc, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+    lkmode = f_isset((dbc)->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
 
     pagesize = dbp->pgsize;
     re_len = ((QUEUE *)dbp->q_internal)->re_len;
@@ -1353,7 +1353,7 @@ next_pg:
                     goto done;
             }
             qp = QAM_GET_RECORD(dbp, pg, indx);
-            if (F_ISSET(qp, QAM_VALID)) {
+            if (f_isset((qp)->flags, QAM_VALID)) {
                 valid = 1;
                 space -= (int)((is_key ? 3 : 2) * sizeof(*offp));
                 if (space < 0)

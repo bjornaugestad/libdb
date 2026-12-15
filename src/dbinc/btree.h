@@ -435,15 +435,15 @@ struct __cursor {
         } else                                                                                     \
             __root = root_pgno;                                                                    \
         if (STD_LOCKING(dbc) &&                                                                    \
-            ((lock_mode) == DB_LOCK_WRITE || F_ISSET(dbc, DBC_DOWNREV) ||                          \
-             dbc->dbtype == DB_RECNO || F_ISSET(__cp, C_RECNUM)) &&                                \
+            ((lock_mode) == DB_LOCK_WRITE || f_isset((dbc)->flags, DBC_DOWNREV) ||                          \
+             dbc->dbtype == DB_RECNO || f_isset((__cp)->flags, C_RECNUM)) &&                                \
             (ret = __db_lget(dbc, 0, __root, lock_mode, 0, &(lock))) != 0)                         \
             break;                                                                                 \
         if ((ret = __memp_fget((dbc)->dbp->mpf, &__root, (dbc)->thread_info, dbc->txn, get_mode,   \
                                &page)) == 0) {                                                     \
             if (__root == root_pgno)                                                               \
                 break;                                                                             \
-            if (F_ISSET(dbc, DBC_OPD) || !F_ISSET((dbc)->dbp, DB_AM_SUBDB) ||                      \
+            if (f_isset((dbc)->flags, DBC_OPD) || !F_ISSET((dbc)->dbp, DB_AM_SUBDB) ||                      \
                 (__t->bt_root == __root &&                                                         \
                  (LEVEL(page) == LEAFLEVEL ||                                                      \
                   TYPE(page) == (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO)) &&                \

@@ -140,7 +140,7 @@ static void __mutex_print_summary(ENV *env)
     memset(counts, 0, sizeof(counts));
     size = 0;
 
-    if (F_ISSET(env, ENV_PRIVATE)) {
+    if (f_isset((env)->flags, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
         chunk = NULL;
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
@@ -148,7 +148,7 @@ static void __mutex_print_summary(ENV *env)
     } else
         mutexp = MUTEXP_SET(env, 1);
     for (i = 1; i <= mtxregion->stat.st_mutex_cnt; ++i) {
-        if (!F_ISSET(mutexp, DB_MUTEX_ALLOCATED))
+        if (!f_isset((mutexp)->flags, DB_MUTEX_ALLOCATED))
             counts[0]++;
         else if (mutexp->alloc_id > MTX_MAX_ENTRY)
             counts[MTX_MAX_ENTRY + 1]++;
@@ -156,7 +156,7 @@ static void __mutex_print_summary(ENV *env)
             counts[mutexp->alloc_id]++;
 
         mutexp++;
-        if (F_ISSET(env, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
+        if (f_isset((env)->flags, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
             mutexp = __env_get_chunk(&mtxmgr->reginfo, &chunk, &size);
         }
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
@@ -259,7 +259,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "%s", DB_GLOBAL(db_line));
     __db_msg(env, "mutex\twait/nowait, pct wait, holder, flags");
     size = 0;
-    if (F_ISSET(env, ENV_PRIVATE)) {
+    if (f_isset((env)->flags, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
         chunk = NULL;
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
@@ -267,10 +267,10 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     } else
         mutexp = MUTEXP_SET(env, 1);
     for (i = 1; i <= mtxregion->stat.st_mutex_cnt; ++i) {
-        if (F_ISSET(mutexp, DB_MUTEX_ALLOCATED)) {
+        if (f_isset((mutexp)->flags, DB_MUTEX_ALLOCATED)) {
             __db_msgadd(env, mbp, "%5lu\t", (u_long)i);
 
-            __mutex_print_debug_stats(env, mbp, F_ISSET(env, ENV_PRIVATE) ? (db_mutex_t)mutexp : i,
+            __mutex_print_debug_stats(env, mbp, f_isset((env)->flags, ENV_PRIVATE) ? (db_mutex_t)mutexp : i,
                                       flags);
 
             if (mutexp->alloc_id != 0)
@@ -282,7 +282,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         }
 
         mutexp++;
-        if (F_ISSET(env, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
+        if (f_isset((env)->flags, ENV_PRIVATE) && (size -= sizeof(*mutexp)) < sizeof(*mutexp)) {
             mutexp = __env_get_chunk(&mtxmgr->reginfo, &chunk, &size);
         }
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
@@ -344,7 +344,7 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
     __db_msgadd(env, mbp, " %d%% ",
                 DB_PCT(mutexp->mutex_set_wait, mutexp->mutex_set_wait + mutexp->mutex_set_nowait));
 
-    if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
+    if (f_isset((mutexp)->flags, DB_MUTEX_SHARED)) {
         __db_msgadd(env, mbp, " rd ");
         if ((value = mutexp->mutex_set_rd_wait) < 10000000)
             __db_msgadd(env, mbp, "%lu", value);
@@ -359,11 +359,11 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
                            mutexp->mutex_set_rd_wait + mutexp->mutex_set_rd_nowait));
     }
 
-    if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
+    if (f_isset((mutexp)->flags, DB_MUTEX_LOCKED))
         __db_msgadd(env, mbp, "%s]", dbenv->thread_id_string(dbenv, mutexp->pid, mutexp->tid, buf));
     /* Pthreads-based shared latches do not expose the share count. */
 #if defined(HAVE_SHARED_LATCHES) && (defined(HAVE_MUTEX_HYBRID) || !defined(HAVE_MUTEX_PTHREADS))
-    else if (F_ISSET(mutexp, DB_MUTEX_SHARED) &&
+    else if (f_isset((mutexp)->flags, DB_MUTEX_SHARED) &&
              (sharecount = atomic_read(&mutexp->sharecount)) != 0) {
         if (sharecount == 1)
             __db_msgadd(env, mbp, "1 reader");

@@ -186,10 +186,10 @@ int __memp_fsync(DB_MPOOLFILE *dbmfp)
      * been written since it was flushed, there's no reason to proceed
      * further.
      */
-    if (F_ISSET(dbmfp, MP_READONLY))
+    if (f_isset((dbmfp)->flags, MP_READONLY))
         return 0;
 
-    if (F_ISSET(dbmfp->mfp, MP_TEMP) || dbmfp->mfp->no_backing_file)
+    if (f_isset((dbmfp->mfp)->flags, MP_TEMP) || dbmfp->mfp->no_backing_file)
         return 0;
 
     if (mfp->file_written == 0)
@@ -390,7 +390,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             SH_TAILQ_FOREACH(bhp, &hp->hash_bucket, hq, __bh)
             {
                 /* Always ignore clean pages. */
-                if (!F_ISSET(bhp, BH_DIRTY))
+                if (!f_isset((bhp)->flags, BH_DIRTY))
                     continue;
 
                 dirty++;
@@ -402,7 +402,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                  */
                 if (mfp->no_backing_file)
                     continue;
-                if (!flags_isset(flags, DB_SYNC_FILE) && F_ISSET(mfp, MP_TEMP))
+                if (!flags_isset(flags, DB_SYNC_FILE) && f_isset((mfp)->flags, MP_TEMP))
                     continue;
 
                 /*
@@ -416,7 +416,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                  * Ignore files that aren't Queue extent files
                  * if we're flushing a Queue file with extents.
                  */
-                if (flags_isset(flags, DB_SYNC_QUEUE_EXTENT) && !F_ISSET(mfp, MP_EXTENT))
+                if (flags_isset(flags, DB_SYNC_QUEUE_EXTENT) && !f_isset((mfp)->flags, MP_EXTENT))
                     continue;
 
                 /*
@@ -540,7 +540,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * If the buffer isn't dirty, we're done, there's no work
          * needed.
          */
-        if (bhp == NULL || !F_ISSET(bhp, BH_DIRTY)) {
+        if (bhp == NULL || !f_isset((bhp)->flags, BH_DIRTY)) {
             MUTEX_UNLOCK(env, mutex);
             --remaining;
             bharray[i].track_hp = NULL;
@@ -551,7 +551,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * If the buffer is locked by another thread, ignore it, we'll
          * come back to it.
          */
-        if (F_ISSET(bhp, BH_EXCLUSIVE)) {
+        if (f_isset((bhp)->flags, BH_EXCLUSIVE)) {
             MUTEX_UNLOCK(env, mutex);
             if (!required_write) {
                 --remaining;
@@ -594,7 +594,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             MUTEX_READLOCK(env, bhp->mtx_buf);
         } else if (nflight == 0)
             MUTEX_READLOCK(env, bhp->mtx_buf);
-        DB_ASSERT(env, !F_ISSET(bhp, BH_EXCLUSIVE));
+        DB_ASSERT(env, !f_isset((bhp)->flags, BH_EXCLUSIVE));
 
         /*
          * When swapping the hash bucket mutex for the buffer mutex,
@@ -627,7 +627,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * write the buffer once.
          */
         deferred = 0;
-        if (F_ISSET(bhp, BH_DIRTY)) {
+        if (f_isset((bhp)->flags, BH_DIRTY)) {
             mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
             if (use_aio)
                 t_ret = __memp_bhwrite_async(dbmp, hp, mfp, bhp, dbmp->aio_ctx, &aiow[nflight],
@@ -776,7 +776,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     int ret, t_ret;
 
 
-    if (!mfp->file_written || mfp->no_backing_file || mfp->deadfile || F_ISSET(mfp, MP_TEMP))
+    if (!mfp->file_written || mfp->no_backing_file || mfp->deadfile || f_isset((mfp)->flags, MP_TEMP))
         return 0;
     /*
      * Pin the MPOOLFILE structure into memory, and release the
@@ -815,7 +815,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
     {
-        if (dbmfp->mfp != mfp || F_ISSET(dbmfp, MP_READONLY))
+        if (dbmfp->mfp != mfp || f_isset((dbmfp)->flags, MP_READONLY))
             continue;
         /*
          * We don't want to hold the mutex while calling sync.
@@ -856,7 +856,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
      * the region lock, no possibility of another thread of control
      * racing with us to open a MPOOLFILE.
      */
-    if (mfp->mpf_cnt == 1 || (mfp->mpf_cnt == 2 && dbmfp != NULL && F_ISSET(dbmfp, MP_FLUSH))) {
+    if (mfp->mpf_cnt == 1 || (mfp->mpf_cnt == 2 && dbmfp != NULL && f_isset((dbmfp)->flags, MP_FLUSH))) {
         mfp->file_written = 0;
 
         /*
@@ -1010,8 +1010,8 @@ static int __memp_close_flush_files(ENV *env, int dosync)
 retry:
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (F_ISSET(dbmfp, MP_FLUSH)) {
-        F_CLR(dbmfp, MP_FLUSH);
+    if (f_isset((dbmfp)->flags, MP_FLUSH)) {
+        f_clear(&(dbmfp)->flags, MP_FLUSH);
         MUTEX_UNLOCK(env, dbmp->mutex);
         if (dosync) {
             /*

@@ -17,7 +17,7 @@
  *      curve cannot be mistaken for a scaling curve.
  *   3. An optional DB_PRIVATE + set_thread_count environment ($PIN_PRIVATE),
  *      which is the ONLY configuration in which perf/bhpin-r1's optimistic
- *      fast path fires at all (it is gated on F_ISSET(env, ENV_PRIVATE)).
+ *      fast path fires at all (it is gated on f_isset((env)->flags, ENV_PRIVATE)).
  *   4. A hard non-vacuity check: zero throughput, or any worker error, is
  *      reported as FAIL with a non-zero exit.  rc=0 alone never means pass.
  *

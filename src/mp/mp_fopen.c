@@ -95,7 +95,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
     char *rpath;
 
     /* If this handle is already open, return. */
-    if (F_ISSET(dbmfp, MP_OPEN_CALLED))
+    if (f_isset((dbmfp)->flags, MP_OPEN_CALLED))
         return 0;
 
     env = dbmfp->env;
@@ -139,7 +139,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
          * so this is only for using mpool api to open a file.
          */
 
-        if (!fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) && !F_ISSET(dbmfp, MP_FILEID_SET)) {
+        if (!fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) && !f_isset((dbmfp)->flags, MP_FILEID_SET)) {
             if ((ret = __db_appname(env, DB_APP_DATA, path, dirp, &rpath)) != 0)
                 goto err;
             ret = __os_exists(env, rpath, &isdir);
@@ -149,7 +149,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
             } else if (ret == 0) {
                 if ((ret = __os_fileid(env, rpath, 0, dbmfp->fileid)) != 0)
                     goto err;
-                F_SET(dbmfp, MP_FILEID_SET);
+                f_set(&(dbmfp)->flags, MP_FILEID_SET);
             }
         }
 
@@ -171,7 +171,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
          * we ensure that it's never found again, and we create
          * a new entry for the current request.
          */
-        if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) || F_ISSET(dbmfp, MP_FILEID_SET)) {
+        if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) || f_isset((dbmfp)->flags, MP_FILEID_SET)) {
             if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE))
                 bucket = FNBUCKET(path, strlen(path));
             else
@@ -194,7 +194,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
                         goto mvcc_err;
                     }
                     atomic_inc(&mfp->multiversion);
-                    F_SET(dbmfp, MP_MULTIVERSION);
+                    f_set(&(dbmfp)->flags, MP_MULTIVERSION);
                 }
             }
             MUTEX_UNLOCK(env, hp->mtx_hash);
@@ -220,7 +220,7 @@ mvcc_err:
                 }
 
                 atomic_inc(&mfp->multiversion);
-                F_SET(dbmfp, MP_MULTIVERSION);
+                f_set(&(dbmfp)->flags, MP_MULTIVERSION);
             }
             /*
              * Increment the reference count.  We also track
@@ -233,7 +233,7 @@ mvcc_err:
             if (flags_isset(flags, DB_FLUSH | DB_RDONLY))
                 ++mfp->neutral_cnt;
             if (flags_isset(flags, DB_FLUSH))
-                F_SET(dbmfp, MP_FOR_FLUSH);
+                f_set(&(dbmfp)->flags, MP_FOR_FLUSH);
             refinc = 1;
         }
         MUTEX_UNLOCK(env, mfp->mutex);
@@ -251,9 +251,9 @@ mvcc_err:
     }
 
     if (flags_isset(flags, DB_RDONLY))
-        F_SET(dbmfp, MP_READONLY);
+        f_set(&(dbmfp)->flags, MP_READONLY);
     if (flags_isset(flags, DB_FLUSH))
-        F_SET(dbmfp, MP_FLUSH);
+        f_set(&(dbmfp)->flags, MP_FLUSH);
     /*
      * Share the underlying file descriptor if that's possible.
      */
@@ -261,7 +261,7 @@ mvcc_err:
         MUTEX_LOCK(env, dbmp->mutex);
         TAILQ_FOREACH(tmp_dbmfp, &dbmp->dbmfq, q)
         if (mfp == tmp_dbmfp->mfp &&
-            (F_ISSET(dbmfp, MP_READONLY) || !F_ISSET(tmp_dbmfp, MP_READONLY))) {
+            (f_isset((dbmfp)->flags, MP_READONLY) || !f_isset((tmp_dbmfp)->flags, MP_READONLY))) {
             ++tmp_dbmfp->fhp->ref;
             dbmfp->fhp = tmp_dbmfp->fhp;
             dbmfp->addr = tmp_dbmfp->addr;
@@ -294,7 +294,7 @@ mvcc_err:
          * the cache API.  This needs to be fixed when the general
          * API configuration is fixed.
          */
-        if (F_ISSET(env->dbenv, DB_ENV_DSYNC_DB))
+        if (f_isset((env->dbenv)->flags, DB_ENV_DSYNC_DB))
             oflags |= DB_OSO_DSYNC;
 
         /*
@@ -385,10 +385,10 @@ mvcc_err:
          * other process joining the party.  Don't bother looking for
          * this id in the hash table, its new.
          */
-        if (mfp == NULL && !F_ISSET(dbmfp, MP_FILEID_SET)) {
+        if (mfp == NULL && !f_isset((dbmfp)->flags, MP_FILEID_SET)) {
             if ((ret = __os_fileid(env, rpath, 0, dbmfp->fileid)) != 0)
                 goto err;
-            F_SET(dbmfp, MP_FILEID_SET);
+            f_set(&(dbmfp)->flags, MP_FILEID_SET);
             bucket = FNBUCKET(dbmfp->fileid, DB_FILE_ID_LEN);
             hp += bucket;
             goto alloc;
@@ -450,7 +450,7 @@ check:
             goto mvcc_err;
         }
         atomic_inc(&mfp->multiversion);
-        F_SET(dbmfp, MP_MULTIVERSION);
+        f_set(&(dbmfp)->flags, MP_MULTIVERSION);
     }
 
     MUTEX_UNLOCK(env, hp->mtx_hash);
@@ -499,7 +499,7 @@ alloc:
 
         if (flags_isset(flags, DB_MULTIVERSION)) {
             atomic_inc(&mfp->multiversion);
-            F_SET(dbmfp, MP_MULTIVERSION);
+            f_set(&(dbmfp)->flags, MP_MULTIVERSION);
         }
 
         /* This is a temp, noone else can see it, put it at the end. */
@@ -514,11 +514,11 @@ have_mfp:
      * mpool is the place to do it.
      */
     if (!flags_isset(flags, DB_DURABLE_UNKNOWN | DB_RDONLY)) {
-        if (F_ISSET(mfp, MP_DURABLE_UNKNOWN)) {
+        if (f_isset((mfp)->flags, MP_DURABLE_UNKNOWN)) {
             if (flags_isset(flags, DB_TXN_NOT_DURABLE))
-                F_SET(mfp, MP_NOT_DURABLE);
-            F_CLR(mfp, MP_DURABLE_UNKNOWN);
-        } else if (!flags_isset(flags, DB_TXN_NOT_DURABLE) != !F_ISSET(mfp, MP_NOT_DURABLE)) {
+                f_set(&(mfp)->flags, MP_NOT_DURABLE);
+            f_clear(&(mfp)->flags, MP_DURABLE_UNKNOWN);
+        } else if (!flags_isset(flags, DB_TXN_NOT_DURABLE) != !f_isset((mfp)->flags, MP_NOT_DURABLE)) {
             __db_errx(env, DB_STR("3039",
                                   "Cannot open DURABLE and NOT DURABLE handles in the same file"));
             ret = EINVAL;
@@ -554,36 +554,36 @@ have_mfp:
      * flatly impossible.  Hope that mmap fails if the file is too large.
      */
 #define DB_MAXMMAPSIZE (10 * 1024 * 1024) /* 10 MB. */
-    if (F_ISSET(mfp, MP_CAN_MMAP) && dbmfp->addr == NULL) {
+    if (f_isset((mfp)->flags, MP_CAN_MMAP) && dbmfp->addr == NULL) {
         maxmap = dbenv->mp_mmapsize == 0 ? DB_MAXMMAPSIZE : dbenv->mp_mmapsize;
         if (path == NULL || fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE))
-            F_CLR(mfp, MP_CAN_MMAP);
-        else if (!F_ISSET(dbmfp, MP_READONLY))
-            F_CLR(mfp, MP_CAN_MMAP);
+            f_clear(&(mfp)->flags, MP_CAN_MMAP);
+        else if (!f_isset((dbmfp)->flags, MP_READONLY))
+            f_clear(&(mfp)->flags, MP_CAN_MMAP);
         else if (dbmfp->ftype != 0)
-            F_CLR(mfp, MP_CAN_MMAP);
-        else if (flags_isset(flags, DB_NOMMAP) || F_ISSET(dbenv, DB_ENV_NOMMAP))
-            F_CLR(mfp, MP_CAN_MMAP);
+            f_clear(&(mfp)->flags, MP_CAN_MMAP);
+        else if (flags_isset(flags, DB_NOMMAP) || f_isset((dbenv)->flags, DB_ENV_NOMMAP))
+            f_clear(&(mfp)->flags, MP_CAN_MMAP);
         else {
             MPOOL_SYSTEM_LOCK(env);
             maxmap = mp->mp_mmapsize == 0 ? DB_MAXMMAPSIZE : mp->mp_mmapsize;
             MPOOL_SYSTEM_UNLOCK(env);
             if (mbytes > maxmap / MEGABYTE ||
                 (mbytes == maxmap / MEGABYTE && bytes >= maxmap % MEGABYTE))
-                F_CLR(mfp, MP_CAN_MMAP);
+                f_clear(&(mfp)->flags, MP_CAN_MMAP);
         }
 
         dbmfp->addr = NULL;
-        if (F_ISSET(mfp, MP_CAN_MMAP)) {
+        if (f_isset((mfp)->flags, MP_CAN_MMAP)) {
             dbmfp->len = (size_t)mbytes * MEGABYTE + bytes;
             if (__os_mapfile(env, rpath, dbmfp->fhp, dbmfp->len, 1, &dbmfp->addr) != 0) {
                 dbmfp->addr = NULL;
-                F_CLR(mfp, MP_CAN_MMAP);
+                f_clear(&(mfp)->flags, MP_CAN_MMAP);
             }
         }
     }
 
-    F_SET(dbmfp, MP_OPEN_CALLED);
+    f_set(&(dbmfp)->flags, MP_OPEN_CALLED);
 
     /*
      * Add the file to the process' list of DB_MPOOLFILEs.
@@ -629,7 +629,7 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
     SH_TAILQ_FOREACH(mfp, &hp->hash_bucket, q, __mpoolfile)
     {
         /* Skip dead files and temporary files. */
-        if (mfp->deadfile || F_ISSET(mfp, MP_TEMP))
+        if (mfp->deadfile || f_isset((mfp)->flags, MP_TEMP))
             continue;
 
         /*
@@ -648,7 +648,7 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
              * We matched an in-memory file; grab the fileid if
              * it is set in the region, but not in the dbmfp.
              */
-            if (!F_ISSET(dbmfp, MP_FILEID_SET))
+            if (!f_isset((dbmfp)->flags, MP_FILEID_SET))
                 (void)__memp_set_fileid(dbmfp, R_ADDR(dbmp->reginfo, mfp->fileid_off));
         } else if (memcmp(dbmfp->fileid, R_ADDR(dbmp->reginfo, mfp->fileid_off), DB_FILE_ID_LEN) !=
                    0)
@@ -690,7 +690,7 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
         if (flags_isset(flags, DB_FLUSH | DB_RDONLY))
             ++mfp->neutral_cnt;
         if (flags_isset(flags, DB_FLUSH))
-            F_SET(dbmfp, MP_FOR_FLUSH);
+            f_set(&(dbmfp)->flags, MP_FOR_FLUSH);
         MUTEX_UNLOCK(env, mfp->mutex);
 
         /* Initialize any fields that are not yet set. */
@@ -728,7 +728,7 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
     if (flags_isset(flags, DB_FLUSH | DB_RDONLY))
         mfp->neutral_cnt = 1;
     if (flags_isset(flags, DB_FLUSH))
-        F_SET(dbmfp, MP_FOR_FLUSH);
+        f_set(&(dbmfp)->flags, MP_FOR_FLUSH);
     mfp->ftype = dbmfp->ftype;
     mfp->pagesize = pagesize;
     mfp->lsn_off = dbmfp->lsn_offset;
@@ -743,17 +743,17 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
     if (fld_isset(dbmfp->config_flags, DB_MPOOL_UNLINK))
         mfp->unlink_on_close = 1;
 
-    F_SET(mfp, MP_CAN_MMAP);
-    if (F_ISSET(env->dbenv, DB_ENV_DATABASE_LOCKING))
-        F_SET(mfp, MP_DATABASE_LOCKING);
+    f_set(&(mfp)->flags, MP_CAN_MMAP);
+    if (f_isset((env->dbenv)->flags, DB_ENV_DATABASE_LOCKING))
+        f_set(&(mfp)->flags, MP_DATABASE_LOCKING);
     if (flags_isset(flags, DB_DIRECT))
-        F_SET(mfp, MP_DIRECT);
+        f_set(&(mfp)->flags, MP_DIRECT);
     if (flags_isset(flags, DB_DURABLE_UNKNOWN | DB_RDONLY))
-        F_SET(mfp, MP_DURABLE_UNKNOWN);
+        f_set(&(mfp)->flags, MP_DURABLE_UNKNOWN);
     if (flags_isset(flags, DB_EXTENT))
-        F_SET(mfp, MP_EXTENT);
+        f_set(&(mfp)->flags, MP_EXTENT);
     if (flags_isset(flags, DB_TXN_NOT_DURABLE))
-        F_SET(mfp, MP_NOT_DURABLE);
+        f_set(&(mfp)->flags, MP_NOT_DURABLE);
 
     /*
      * An in-memory database with no name is a temp file.  Named
@@ -762,12 +762,12 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
      * to make them disappear.
      */
     if (path == NULL)
-        F_SET(mfp, MP_TEMP);
+        f_set(&(mfp)->flags, MP_TEMP);
     else if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE))
         mfp->mpf_cnt++;
 
     /* Copy the file identification string into shared memory. */
-    if (F_ISSET(dbmfp, MP_FILEID_SET)) {
+    if (f_isset((dbmfp)->flags, MP_FILEID_SET)) {
         if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, DB_FILE_ID_LEN, &mfp->fileid_off, &p)) !=
             0)
             goto err;
@@ -860,7 +860,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     MUTEX_LOCK(env, dbmp->mutex);
 
     DB_ASSERT(env, dbmfp->ref >= 1);
-    if ((ref = --dbmfp->ref) == 0 && F_ISSET(dbmfp, MP_OPEN_CALLED))
+    if ((ref = --dbmfp->ref) == 0 && f_isset((dbmfp)->flags, MP_OPEN_CALLED))
         TAILQ_REMOVE(&dbmp->dbmfq, dbmfp, q);
 
     /*
@@ -907,9 +907,9 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
      * be NULL and MP_OPEN_CALLED will not be set.
      */
     mfp = dbmfp->mfp;
-    DB_ASSERT(env, (F_ISSET(dbmfp, MP_OPEN_CALLED) && mfp != NULL) ||
-                       (!F_ISSET(dbmfp, MP_OPEN_CALLED) && mfp == NULL));
-    if (!F_ISSET(dbmfp, MP_OPEN_CALLED))
+    DB_ASSERT(env, (f_isset((dbmfp)->flags, MP_OPEN_CALLED) && mfp != NULL) ||
+                       (!f_isset((dbmfp)->flags, MP_OPEN_CALLED) && mfp == NULL));
+    if (!f_isset((dbmfp)->flags, MP_OPEN_CALLED))
         goto done;
 
     /*
@@ -922,15 +922,15 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     deleted = 0;
     if (!flags_isset(flags, DB_MPOOL_NOLOCK))
         MUTEX_LOCK(env, mfp->mutex);
-    if (F_ISSET(dbmfp, MP_MULTIVERSION))
+    if (f_isset((dbmfp)->flags, MP_MULTIVERSION))
         atomic_dec(&mfp->multiversion);
-    if (F_ISSET(dbmfp, MP_READONLY) || (flags_isset(flags, DB_FLUSH) && F_ISSET(dbmfp, MP_FOR_FLUSH))) {
+    if (f_isset((dbmfp)->flags, MP_READONLY) || (flags_isset(flags, DB_FLUSH) && f_isset((dbmfp)->flags, MP_FOR_FLUSH))) {
         DB_ASSERT(env, mfp->neutral_cnt != 0);
         --mfp->neutral_cnt;
     }
     DB_ASSERT(env, mfp->neutral_cnt < mfp->mpf_cnt);
     if (--mfp->mpf_cnt == 0 || flags_isset(flags, DB_MPOOL_DISCARD)) {
-        if (flags_isset(flags, DB_MPOOL_DISCARD) || F_ISSET(mfp, MP_TEMP) || mfp->unlink_on_close) {
+        if (flags_isset(flags, DB_MPOOL_DISCARD) || f_isset((mfp)->flags, MP_TEMP) || mfp->unlink_on_close) {
             mfp->deadfile = 1;
         }
         if (mfp->unlink_on_close) {
@@ -945,8 +945,8 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
             }
         }
         if (MFP_OPEN_CNT(mfp) == 0) {
-            F_CLR(mfp, MP_NOT_DURABLE);
-            F_SET(mfp, MP_DURABLE_UNKNOWN);
+            f_clear(&(mfp)->flags, MP_NOT_DURABLE);
+            f_set(&(mfp)->flags, MP_DURABLE_UNKNOWN);
         }
         if (mfp->block_cnt == 0) {
             /*
@@ -1002,7 +1002,7 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
      * Ignore files not written, discarded, or only temporary.
      */
     need_sync =
-        mfp->file_written && !mfp->deadfile && !F_ISSET(mfp, MP_TEMP) && !mfp->no_backing_file;
+        mfp->file_written && !mfp->deadfile && !f_isset((mfp)->flags, MP_TEMP) && !mfp->no_backing_file;
 
     /*
      * We have to release the MPOOLFILE mutex before acquiring the region
@@ -1093,7 +1093,7 @@ int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
         SH_TAILQ_FOREACH(mfp, &hp->hash_bucket, q, __mpoolfile)
         {
             /* Skip dead files and temporary files. */
-            if (mfp->deadfile || F_ISSET(mfp, MP_TEMP))
+            if (mfp->deadfile || f_isset((mfp)->flags, MP_TEMP))
                 continue;
 
             /* Skip entries that allow files. */

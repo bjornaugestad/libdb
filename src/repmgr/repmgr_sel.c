@@ -807,7 +807,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             return DB_REP_UNAVAIL;
         }
         resp = &conn->responses[conn->cur_resp];
-        DB_ASSERT(env, F_ISSET(resp, RESP_IN_USE));
+        DB_ASSERT(env, f_isset((resp)->flags, RESP_IN_USE));
 
         dbt = &resp->dbt;
 
@@ -816,20 +816,20 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
          * buffer, or one we allocate here.
          */
         ret = 0;
-        if (!F_ISSET(resp, RESP_THREAD_WAITING)) {
+        if (!f_isset((resp)->flags, RESP_THREAD_WAITING)) {
             /* Caller already timed out; allocate dummy buffer. */
             if (size > 0) {
                 memset(dbt, 0, sizeof(*dbt));
                 ret = __os_malloc(env, size, &dbt->data);
-                F_SET(resp, RESP_DUMMY_BUF);
+                f_set(&(resp)->flags, RESP_DUMMY_BUF);
             } else
-                F_CLR(resp, RESP_IN_USE);
-        } else if (F_ISSET(dbt, DB_DBT_MALLOC))
+                f_clear(&(resp)->flags, RESP_IN_USE);
+        } else if (f_isset((dbt)->flags, DB_DBT_MALLOC))
             ret = __os_umalloc(env, size, &dbt->data);
-        else if (F_ISSET(dbt, DB_DBT_REALLOC)) {
+        else if (f_isset((dbt)->flags, DB_DBT_REALLOC)) {
             if (dbt->data == NULL || dbt->size < size)
                 ret = __os_urealloc(env, size, &dbt->data);
-        } else if (F_ISSET(dbt, DB_DBT_USERMEM)) {
+        } else if (f_isset((dbt)->flags, DB_DBT_USERMEM)) {
             /* Recipient should have checked size limit. */
             DB_ASSERT(env, size <= dbt->ulen);
         }
@@ -839,11 +839,11 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
 
         if (size > 0) {
             __repmgr_add_dbt(&conn->iovecs, dbt);
-            F_SET(resp, RESP_READING);
+            f_set(&(resp)->flags, RESP_READING);
         } else {
             skip = TRUE;
-            if (F_ISSET(resp, RESP_THREAD_WAITING)) {
-                F_SET(resp, RESP_COMPLETE);
+            if (f_isset((resp)->flags, RESP_THREAD_WAITING)) {
+                f_set(&(resp)->flags, RESP_COMPLETE);
                 if ((ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0)
                     return ret;
             }
@@ -853,9 +853,9 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
     case REPMGR_RESP_ERROR:
         DB_ASSERT(env, RESP_ERROR_TAG(msg_hdr) < conn->aresp && conn->responses != NULL);
         resp = &conn->responses[RESP_ERROR_TAG(msg_hdr)];
-        DB_ASSERT(env, !F_ISSET(resp, RESP_READING));
-        if (F_ISSET(resp, RESP_THREAD_WAITING)) {
-            F_SET(resp, RESP_COMPLETE);
+        DB_ASSERT(env, !f_isset((resp)->flags, RESP_READING));
+        if (f_isset((resp)->flags, RESP_THREAD_WAITING)) {
+            f_set(&(resp)->flags, RESP_COMPLETE);
 
             /*
              * DB errors are always negative, but we only send
@@ -865,7 +865,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             if ((ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0)
                 return ret;
         } else
-            F_CLR(resp, RESP_IN_USE);
+            f_clear(&(resp)->flags, RESP_IN_USE);
         skip = TRUE;
         break;
 
@@ -1070,10 +1070,10 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
         case REPMGR_APP_RESPONSE:
             DB_ASSERT(env, conn->cur_resp < conn->aresp && conn->responses != NULL);
             resp = &conn->responses[conn->cur_resp];
-            DB_ASSERT(env, F_ISSET(resp, RESP_READING));
-            F_CLR(resp, RESP_READING);
-            if (F_ISSET(resp, RESP_THREAD_WAITING)) {
-                F_SET(resp, RESP_COMPLETE);
+            DB_ASSERT(env, f_isset((resp)->flags, RESP_READING));
+            f_clear(&(resp)->flags, RESP_READING);
+            if (f_isset((resp)->flags, RESP_THREAD_WAITING)) {
+                f_set(&(resp)->flags, RESP_COMPLETE);
                 if ((ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0)
                     return ret;
             } else {
@@ -1082,9 +1082,9 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
                  * yet we're reading, it can only mean we're
                  * reading into a dummy buffer, so free it now.
                  */
-                DB_ASSERT(env, F_ISSET(resp, RESP_DUMMY_BUF));
+                DB_ASSERT(env, f_isset((resp)->flags, RESP_DUMMY_BUF));
                 free(resp->dbt.data);
-                F_CLR(resp, RESP_IN_USE);
+                f_clear(&(resp)->flags, RESP_IN_USE);
             }
             break;
 
@@ -1187,11 +1187,11 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
         DB_ASSERT(env, conn->type == REP_CONNECTION && IS_KNOWN_REMOTE_SITE(conn->eid));
         site = SITE_FROM_EID(conn->eid);
         site->ack_policy = (int)parms.ack_policy;
-        if (F_ISSET(&parms, ELECTABLE_SITE))
-            F_SET(site, SITE_ELECTABLE);
+        if (f_isset((&parms)->flags, ELECTABLE_SITE))
+            f_set(&(site)->flags, SITE_ELECTABLE);
         else
-            F_CLR(site, SITE_ELECTABLE);
-        F_SET(site, SITE_HAS_PRIO);
+            f_clear(&(site)->flags, SITE_ELECTABLE);
+        f_set(&(site)->flags, SITE_HAS_PRIO);
         break;
 
     case REPMGR_GM_FAILURE:
@@ -1349,7 +1349,7 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
         hs.ack_policy = (uint32_t)rep->perm_policy;
         hs.flags = flags;
         if (rep->priority > 0)
-            F_SET(&hs, ELECTABLE_SITE);
+            f_set(&(&hs)->flags, ELECTABLE_SITE);
         __repmgr_handshake_marshal(env, &hs, p);
         break;
     default:
@@ -1488,7 +1488,7 @@ static int accept_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
                                          conn->input.repmgr_msg.cntrl.size, NULL) != 0)
             return DB_REP_UNAVAIL;
         port = hs.port;
-        electable = F_ISSET(&hs, ELECTABLE_SITE);
+        electable = f_isset((&hs)->flags, ELECTABLE_SITE);
         flags = hs.flags;
         ack = hs.ack_policy;
         break;
@@ -1637,10 +1637,10 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
     }
 
     if (electable)
-        F_SET(site, SITE_ELECTABLE);
+        f_set(&(site)->flags, SITE_ELECTABLE);
     else
-        F_CLR(site, SITE_ELECTABLE);
-    F_SET(site, SITE_HAS_PRIO);
+        f_clear(&(site)->flags, SITE_ELECTABLE);
+    f_set(&(site)->flags, SITE_HAS_PRIO);
     site->ack_policy = (int)ack;
 
     /*

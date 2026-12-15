@@ -452,7 +452,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
              * If the max memory is not sized for max objects,
              * allocate as much as possible.
              */
-            F_SET(&lt->reginfo, REGION_TRACKED);
+            f_set(&(&lt->reginfo)->flags, REGION_TRACKED);
             /*
              * Try to allocate nlockers entries; on failure halve the
              * request and retry, down to zero.  The halving assignment
@@ -467,7 +467,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
                    0)
                 if ((nlockers >>= 1) == 0)
                     break;
-            F_CLR(&lt->reginfo, REGION_TRACKED);
+            f_clear(&(&lt->reginfo)->flags, REGION_TRACKED);
             LOCK_REGION_UNLOCK(lt->env);
             LOCK_LOCKERS(env, region);
             if (nlockers == 0) {
@@ -640,7 +640,7 @@ int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_fami
      * lockers.
      */
     if (is_family)
-        F_SET(mlockerp, DB_LOCKER_FAMILY_LOCKER);
+        f_set(&(mlockerp)->flags, DB_LOCKER_FAMILY_LOCKER);
 
     /*
      * Link the child at the head of the master's list.
@@ -687,7 +687,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
      * reclaims the locker once the last marker is gone.
      */
     if (sh_locker->td_off != INVALID_ROFF && atomic_read(&LOCKER_TD(env, sh_locker)->si_ref) != 0) {
-        F_SET(sh_locker, DB_LOCKER_FREED);
+        f_set(&(sh_locker)->flags, DB_LOCKER_FREED);
         return 0;
     }
 
@@ -773,7 +773,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
          * the A/B runs on one binary.
          */
         if (sh_locker->mtx_locker != MUTEX_INVALID) {
-            if (__lock_locker_mutex_reuse() && !F_ISSET(env->dbenv, DB_ENV_FAILCHK)) {
+            if (__lock_locker_mutex_reuse() && !f_isset((env->dbenv)->flags, DB_ENV_FAILCHK)) {
                 MUTEX_UNLOCK(env, sh_locker->mtx_locker);
             } else if ((ret = __mutex_free(env, &sh_locker->mtx_locker)) != 0)
                 return ret;
@@ -833,7 +833,7 @@ int __lock_sireap_lockers(ENV *env)
          * __lock_freelocker_int would return EINVAL rather than free a
          * locker with locks, so skip it instead of failing the sweep.
          */
-            if (!F_ISSET(sh_locker, DB_LOCKER_FREED) || sh_locker->td_off != INVALID_ROFF ||
+            if (!f_isset((sh_locker)->flags, DB_LOCKER_FREED) || sh_locker->td_off != INVALID_ROFF ||
                 !SH_LIST_EMPTY(&sh_locker->heldby))
                 continue;
             if ((ret = __lock_freelocker_int(lt, region, sh_locker, 1)) != 0)

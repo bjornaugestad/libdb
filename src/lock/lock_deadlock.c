@@ -686,7 +686,7 @@ c_retry:
                 if (SH_LIST_EMPTY(&child->heldby) || lp == NULL)
                     goto c_next;
 
-                if (F_ISSET(child, DB_LOCKER_INABORT))
+                if (f_isset((child)->flags, DB_LOCKER_INABORT))
                     id_array[id].in_abort = 1;
                 ndx = lp->indx;
                 OBJECT_LOCK_NDX(lt, region, ndx);
@@ -728,7 +728,7 @@ get_lock:
                 id_array[id].pgno = 0;
             OBJECT_UNLOCK(lt, region, ndx);
         }
-        if (F_ISSET(lockerp, DB_LOCKER_INABORT))
+        if (f_isset((lockerp)->flags, DB_LOCKER_INABORT))
             id_array[id].in_abort = 1;
     }
     UNLOCK_LOCKERS(env, region);
@@ -833,7 +833,7 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
      */
     if ((ret = __lock_getlocker_int(lt, info->last_locker_id, 0, &lockerp)) != 0)
         goto err;
-    if (lockerp == NULL || F_ISSET(lockerp, DB_LOCKER_INABORT)) {
+    if (lockerp == NULL || f_isset((lockerp)->flags, DB_LOCKER_INABORT)) {
         *statusp = DB_ALREADY_ABORTED;
         goto err;
     }
@@ -850,7 +850,7 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
         goto done;
     }
     if (R_OFFSET(&lt->reginfo, lockp) != info->last_lock ||
-        lockp->holder != R_OFFSET(&lt->reginfo, lockerp) || F_ISSET(lockerp, DB_LOCKER_INABORT) ||
+        lockp->holder != R_OFFSET(&lt->reginfo, lockerp) || f_isset((lockerp)->flags, DB_LOCKER_INABORT) ||
         lockp->obj != info->last_obj || lockp->status != DB_LSTAT_WAITING) {
         *statusp = DB_ALREADY_ABORTED;
         goto done;

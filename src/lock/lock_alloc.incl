@@ -89,11 +89,11 @@ alloc:
 		 * If the max memory is not sized for max objects,
 		 * allocate as much as possible.
 		 */
-        F_SET(&lt->reginfo, REGION_TRACKED);
+        f_set(&(&lt->reginfo)->flags, REGION_TRACKED);
         while (__env_alloc(&lt->reginfo, nobjs * sizeof(struct STRUCT_NAME), &sh_thing) != 0)
             if ((nobjs >>= 1) == 0)
                 break;
-        F_CLR(&lt->reginfo, REGION_TRACKED);
+        f_clear(&(&lt->reginfo)->flags, REGION_TRACKED);
         region->stat.CURRENT_COUNT += nobjs;
         if (region->part_t_size != 1)
             LOCK_REGION_UNLOCK(lt->env);

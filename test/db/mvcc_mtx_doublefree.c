@@ -21,7 +21,7 @@
  * frees it a SECOND time when the environment closes:
  *
  *     BDB0059 assert failure: mut_alloc.c/245:
- *         "F_ISSET(mutexp, DB_MUTEX_ALLOCATED)"
+ *         "f_isset((mutexp)->flags, DB_MUTEX_ALLOCATED)"
  *       __os_abort <- __mutex_free_int <- __txn_env_refresh
  *                  <- __env_refresh <- __env_close
  *

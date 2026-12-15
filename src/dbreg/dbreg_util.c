@@ -116,11 +116,11 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
          * closed on the forward pass.
          */
         lopcode = opcode;
-        if (opcode == DBREG_CHKPNT && F_ISSET(fnp, DBREG_EXCL))
+        if (opcode == DBREG_CHKPNT && f_isset((fnp)->flags, DBREG_EXCL))
             lopcode = DBREG_XCHKPNT;
         if ((ret = __dbreg_register_log(env, NULL, &r_unused,
-                                        F_ISSET(fnp, DB_FNAME_DURABLE) ? 0 : DB_LOG_NOT_DURABLE,
-                                        lopcode | F_ISSET(fnp, DB_FNAME_DBREG_MASK), dbtp, &fid_dbt,
+                                        f_isset((fnp)->flags, DB_FNAME_DURABLE) ? 0 : DB_LOG_NOT_DURABLE,
+                                        lopcode | f_isset((fnp)->flags, DB_FNAME_DBREG_MASK), dbtp, &fid_dbt,
                                         fnp->id, fnp->s_type, fnp->meta_pgno, TXN_INVALID)) != 0)
             break;
     }
@@ -187,10 +187,10 @@ int __dbreg_close_files(ENV *env, int do_restored)
              * If we only want to close those FNAMES marked
              * as restored, check now.
              */
-            if (do_restored && !F_ISSET(dbp->log_filename, DB_FNAME_RESTORED))
+            if (do_restored && !f_isset((dbp->log_filename)->flags, DB_FNAME_RESTORED))
                 continue;
             MUTEX_UNLOCK(env, dblp->mtx_dbreg);
-            if (F_ISSET(dbp, DB_AM_RECOVER))
+            if (f_isset((dbp)->flags, DB_AM_RECOVER))
                 t_ret = __db_close(dbp, NULL, dbp->mpf == NULL ? DB_NOSYNC : 0);
             else
                 t_ret = __dbreg_revoke_id(dbp, 0, DB_LOGFILEID_INVALID);
@@ -220,7 +220,7 @@ int __dbreg_close_file(ENV *env, FNAME *fnp)
     if (dbp == NULL)
         return 0;
     DB_ASSERT(env, dbp->log_filename == fnp);
-    DB_ASSERT(env, F_ISSET(dbp, DB_AM_RECOVER));
+    DB_ASSERT(env, f_isset((dbp)->flags, DB_AM_RECOVER));
     return (__db_close(dbp, NULL, DB_NOSYNC));
 }
 
@@ -245,7 +245,7 @@ int __dbreg_mark_restored(ENV *env)
     MUTEX_LOCK(env, lp->mtx_filelist);
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     if (fnp->id != DB_LOGFILEID_INVALID)
-        F_SET(fnp, DB_FNAME_RESTORED);
+        f_set(&(fnp)->flags, DB_FNAME_RESTORED);
 
     MUTEX_UNLOCK(env, lp->mtx_filelist);
     return 0;
@@ -279,9 +279,9 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
          * set.  If do_restored is set, only invalidate
          * those files with the flag set and skip all others.
          */
-        if (F_ISSET(fnp, DB_FNAME_RESTORED) && !do_restored)
+        if (f_isset((fnp)->flags, DB_FNAME_RESTORED) && !do_restored)
             continue;
-        if (!F_ISSET(fnp, DB_FNAME_RESTORED) && do_restored)
+        if (!f_isset((fnp)->flags, DB_FNAME_RESTORED) && do_restored)
             continue;
         if (fnp->id != DB_LOGFILEID_INVALID) {
             if ((ret = __dbreg_log_close(env, fnp, NULL, DBREG_RCLOSE)) != 0)
@@ -326,7 +326,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
      */
     if (ndx >= dblp->dbentry_cnt ||
         (!dblp->dbentry[ndx].deleted && dblp->dbentry[ndx].dbp == NULL)) {
-        if (!tryopen || F_ISSET(dblp, DBLOG_RECOVER)) {
+        if (!tryopen || f_isset((dblp)->flags, DBLOG_RECOVER)) {
             ret = ENOENT;
             goto err;
         }
@@ -367,7 +367,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
          */
         if ((ret = __dbreg_do_open(
                  env, txn, dblp, fname->ufid, name, fname->s_type, ndx, fname->meta_pgno, NULL,
-                 TXN_INVALID, F_ISSET(fname, DB_FNAME_INMEM) ? DBREG_REOPEN : DBREG_OPEN)) != 0)
+                 TXN_INVALID, f_isset((fname)->flags, DB_FNAME_INMEM) ? DBREG_REOPEN : DBREG_OPEN)) != 0)
             return ret;
 
         *dbpp = dblp->dbentry[ndx].dbp;
@@ -384,7 +384,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
          * undoing a transaction at env close.  Treat it as not openable;
          * every REC_INTRO caller already propagates the error.
          */
-        if (!F_ISSET(*dbpp, DB_AM_OPEN_CALLED)) {
+        if (!f_isset((*dbpp)->flags, DB_AM_OPEN_CALLED)) {
             *dbpp = NULL;
             return ENOENT;
         }
@@ -402,7 +402,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
     /* It's an error if we don't have a corresponding writable DB. */
     if ((*dbpp = dblp->dbentry[ndx].dbp) == NULL)
         ret = ENOENT;
-    else if (!F_ISSET(*dbpp, DB_AM_OPEN_CALLED)) {
+    else if (!f_isset((*dbpp)->flags, DB_AM_OPEN_CALLED)) {
         /* See the comment on the tryopen path above. */
         *dbpp = NULL;
         ret = ENOENT;
@@ -562,7 +562,7 @@ retry_inmem:
      * setting DB_AM_RECOVER, we guarantee that we don't log and that
      * we don't try to acquire locks on behalf of a different locker id.
      */
-    F_SET(dbp, DB_AM_RECOVER);
+    f_set(&(dbp)->flags, DB_AM_RECOVER);
     if (meta_pgno != PGNO_BASE_MD) {
         memcpy(dbp->fileid, uid, DB_FILE_ID_LEN);
         dbp->meta_pgno = meta_pgno;
@@ -583,7 +583,7 @@ retry_inmem:
     }
 
     if (opcode == DBREG_XOPEN || opcode == DBREG_XCHKPNT || opcode == DBREG_XREOPEN)
-        F2_SET(dbp, DB2_AM_EXCL | DB2_AM_INTEXCL);
+        f2_set(dbp, DB2_AM_EXCL | DB2_AM_INTEXCL);
 
     if ((ret = __db_open(dbp, NULL, txn, fname, dname, ftype, DB_DURABLE_UNKNOWN | DB_ODDFILESIZE,
                          DB_MODE_600, meta_pgno)) == 0) {
@@ -701,7 +701,7 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
 
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
         return ret;
-    F_SET(dbp, DB_AM_RECOVER);
+    f_set(&(dbp)->flags, DB_AM_RECOVER);
     ret = __db_open(dbp, NULL, NULL, name, NULL, DB_BTREE, 0, DB_MODE_600, PGNO_BASE_MD);
 
     if (ret == 0 && memcmp(uid, dbp->fileid, DB_FILE_ID_LEN) != 0)
@@ -738,7 +738,7 @@ int __dbreg_lazy_id(DB *dbp)
 
     env = dbp->env;
 
-    DB_ASSERT(env, IS_REP_MASTER(env) || F_ISSET(dbp, DB_AM_NOT_DURABLE));
+    DB_ASSERT(env, IS_REP_MASTER(env) || f_isset((dbp)->flags, DB_AM_NOT_DURABLE));
 
     env = dbp->env;
     dblp = env->lg_handle;

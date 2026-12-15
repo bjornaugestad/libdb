@@ -43,8 +43,8 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     pgno = bhp->pgno;
 
     /* If we have it exclusively then its already dirty. */
-    if (F_ISSET(bhp, BH_EXCLUSIVE)) {
-        DB_ASSERT(env, F_ISSET(bhp, BH_DIRTY));
+    if (f_isset((bhp)->flags, BH_EXCLUSIVE)) {
+        DB_ASSERT(env, f_isset((bhp)->flags, BH_DIRTY));
         return 0;
     }
 
@@ -52,7 +52,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
         flags = DB_MPOOL_DIRTY;
     DB_ASSERT(env, flags == DB_MPOOL_DIRTY || flags == DB_MPOOL_EDIT);
 
-    if (F_ISSET(dbmfp, MP_READONLY)) {
+    if (f_isset((dbmfp)->flags, MP_READONLY)) {
         __db_errx(env, DB_STR_A("3008", "%s: dirty flag set for readonly file page", "%s"),
                   __memp_fn(dbmfp));
         return EACCES;
@@ -105,16 +105,16 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     /* Drop the shared latch and get an exclusive. We have the buf ref'ed.*/
     MUTEX_UNLOCK(env, bhp->mtx_buf);
     MUTEX_LOCK(env, bhp->mtx_buf);
-    DB_ASSERT(env, !F_ISSET(bhp, BH_EXCLUSIVE));
+    DB_ASSERT(env, !f_isset((bhp)->flags, BH_EXCLUSIVE));
     BH_SET_EXCLUSIVE(bhp);
 
     /* Set/clear the page bits. */
-    if (!F_ISSET(bhp, BH_DIRTY)) {
+    if (!f_isset((bhp)->flags, BH_DIRTY)) {
 #ifdef DIAGNOSTIC
         MUTEX_LOCK(env, hp->mtx_hash);
 #endif
         atomic_inc(&hp->hash_page_dirty);
-        F_SET(bhp, BH_DIRTY);
+        f_set(&(bhp)->flags, BH_DIRTY);
 #ifdef DIAGNOSTIC
         MUTEX_UNLOCK(env, hp->mtx_hash);
 #endif
@@ -124,7 +124,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     mfp = R_ADDR(env->mp_handle->reginfo, bhp->mf_offset);
     MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
 #endif
-    DB_ASSERT(env, !F_ISSET(bhp, BH_DIRTY) || atomic_read_relaxed(&hp->hash_page_dirty) != 0);
+    DB_ASSERT(env, !f_isset((bhp)->flags, BH_DIRTY) || atomic_read_relaxed(&hp->hash_page_dirty) != 0);
     return 0;
 }
 
@@ -140,9 +140,9 @@ int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
     /* Convert the page address to a buffer header. */
     bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
 
-    if (F_ISSET(bhp, BH_DIRTY))
+    if (f_isset((bhp)->flags, BH_DIRTY))
         dbmfp->mfp->file_written = 1;
-    DB_ASSERT(env, F_ISSET(bhp, BH_EXCLUSIVE));
+    DB_ASSERT(env, f_isset((bhp)->flags, BH_EXCLUSIVE));
     BH_CLR_EXCLUSIVE(bhp);
     MUTEX_UNLOCK(env, bhp->mtx_buf);
     MUTEX_READLOCK(env, bhp->mtx_buf);

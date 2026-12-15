@@ -1865,14 +1865,14 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
         flag == DB_CONSUME || flag == DB_CONSUME_WAIT)) {
 #ifdef	CONFIG_TEST
         if (data_buf_size == 0) {
-            F_CLR(&save, DB_DBT_USERMEM);
-            F_SET(&save, DB_DBT_MALLOC);
+            f_clear(&(&save)->flags, DB_DBT_USERMEM);
+            f_set(&(&save)->flags, DB_DBT_MALLOC);
         } else {
             (void)__os_malloc(
                 NULL, (size_t)data_buf_size, &save.data);
             save.ulen = (uint32_t)data_buf_size;
-            F_CLR(&save, DB_DBT_MALLOC);
-            F_SET(&save, DB_DBT_USERMEM);
+            f_clear(&(&save)->flags, DB_DBT_MALLOC);
+            f_set(&(&save)->flags, DB_DBT_USERMEM);
         }
 #endif
         if (flag == DB_GET_BOTH) {
@@ -1959,8 +1959,8 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
                     goto out;
                 }
                 save.ulen = (uint32_t)bufsize;
-                F_CLR(&save, DB_DBT_MALLOC);
-                F_SET(&save, DB_DBT_USERMEM);
+                f_clear(&(&save)->flags, DB_DBT_MALLOC);
+                f_set(&(&save)->flags, DB_DBT_USERMEM);
             }
 #endif
         }
@@ -1992,7 +1992,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
                     }
                 }
             }
-            F_SET(&pkey, DB_DBT_MALLOC);
+            f_set(&(&pkey)->flags, DB_DBT_MALLOC);
             _debug_check();
             /*
              * In case data has DB_DBT_PARTIAL set, we want
@@ -2097,17 +2097,17 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
          * DB_DBT_MALLOC is not set, this is a bulk get buffer, and
          * needs to be freed no matter what.
          */
-        if (F_ISSET(&key, DB_DBT_MALLOC) && ret == 0 &&
+        if (f_isset((&key)->flags, DB_DBT_MALLOC) && ret == 0 &&
             key.data != ktmp)
             __os_ufree(dbp->env, key.data);
-        if (F_ISSET(&data, DB_DBT_MALLOC) && ret == 0 &&
+        if (f_isset((&data)->flags, DB_DBT_MALLOC) && ret == 0 &&
             data.data != dtmp)
             __os_ufree(dbp->env, data.data);
-        else if (!F_ISSET(&data, DB_DBT_MALLOC))
+        else if (!f_isset((&data)->flags, DB_DBT_MALLOC))
             __os_free(dbp->env, data.data);
         if (ispget && ret == 0 && pkey.data != save.data)
             __os_ufree(dbp->env, pkey.data);
-        if (F_ISSET(&rdata, DB_DBT_USERMEM))
+        if (f_isset((&rdata)->flags, DB_DBT_USERMEM))
              __os_free(dbp->env, rdata.data);
         if (result == TCL_OK)
             Tcl_SetObjResult(interp, retlist);
@@ -2179,7 +2179,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
         cflag = DB_SET;
     if (ispget) {
         _debug_check();
-        F_SET(&pkey, DB_DBT_MALLOC);
+        f_set(&(&pkey)->flags, DB_DBT_MALLOC);
         ret = dbc->pget(dbc, &key, &pkey, &data, cflag | rmw);
     } else {
         _debug_check();
@@ -2231,7 +2231,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
          */
         data = save;
         if (ispget) {
-            F_SET(&pkey, DB_DBT_MALLOC);
+            f_set(&(&pkey)->flags, DB_DBT_MALLOC);
             ret = dbc->pget(dbc, &key, &pkey, &data, cflag | rmw);
         } else
             ret = dbc->get(dbc, &key, &data, cflag | rmw);
@@ -3274,7 +3274,7 @@ tcl_second_call(dbp, pkey, data, skey)
                 nskeys * sizeof(DBT), &skey->data)) != 0)
                 return ret;
             skey->size = nskeys;
-            F_SET(skey, DB_DBT_MULTIPLE | DB_DBT_APPMALLOC);
+            f_set(&(skey)->flags, DB_DBT_MULTIPLE | DB_DBT_APPMALLOC);
             tskey = (DBT *)skey->data;
         }
     }
@@ -3296,7 +3296,7 @@ tcl_second_call(dbp, pkey, data, skey)
         memset(tskey, 0, sizeof(DBT));
         tskey->data = databuf;
         tskey->size = (uint32_t)len;
-        F_SET(tskey, DB_DBT_APPMALLOC);
+        f_set(&(tskey)->flags, DB_DBT_APPMALLOC);
     }
 
     return 0;
@@ -3369,7 +3369,7 @@ static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
                 return ret;
             memcpy(data->data, retbuf, len);
             data->size = (uint32_t)len;
-            F_SET(data, DB_DBT_APPMALLOC);
+            f_set(&(data)->flags, DB_DBT_APPMALLOC);
         }
     }
 

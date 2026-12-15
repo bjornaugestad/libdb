@@ -49,7 +49,7 @@ int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t tim
             __clock_set_expires(env, &sh_locker->tx_expire, timeout);
     } else if (op == DB_SET_LOCK_TIMEOUT) {
         sh_locker->lk_timeout = timeout;
-        F_SET(sh_locker, DB_LOCKER_TIMEOUT);
+        f_set(&(sh_locker)->flags, DB_LOCKER_TIMEOUT);
     } else if (op == DB_SET_TXN_NOW) {
         timespecclear(&sh_locker->tx_expire);
         __clock_set_expires(env, &sh_locker->tx_expire, 0);
@@ -82,16 +82,16 @@ int __lock_inherit_timeout(ENV *env, DB_LOCKER *parent, DB_LOCKER *locker)
      * the child locker at this point.
      */
     if (parent == NULL ||
-        (timespecisset(&parent->tx_expire) && !F_ISSET(parent, DB_LOCKER_TIMEOUT))) {
+        (timespecisset(&parent->tx_expire) && !f_isset((parent)->flags, DB_LOCKER_TIMEOUT))) {
         ret = EINVAL;
         goto err;
     }
 
     locker->tx_expire = parent->tx_expire;
 
-    if (F_ISSET(parent, DB_LOCKER_TIMEOUT)) {
+    if (f_isset((parent)->flags, DB_LOCKER_TIMEOUT)) {
         locker->lk_timeout = parent->lk_timeout;
-        F_SET(locker, DB_LOCKER_TIMEOUT);
+        f_set(&(locker)->flags, DB_LOCKER_TIMEOUT);
         if (!timespecisset(&parent->tx_expire))
             ret = EINVAL;
     }

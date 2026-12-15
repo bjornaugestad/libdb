@@ -65,7 +65,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
         if ((ret = __heap_traverse(dbc, __heap_stat_callback, sp)) != 0)
             goto err;
 
-        write_meta = !F_ISSET(dbp, DB_AM_RDONLY) && (!MULTIVERSION(dbp) || dbc->txn != NULL);
+        write_meta = !f_isset((dbp)->flags, DB_AM_RDONLY) && (!MULTIVERSION(dbp) || dbc->txn != NULL);
         if (write_meta) {
             ret = __memp_fput(mpf, dbc->thread_info, meta, dbc->priority);
             meta = NULL;
@@ -166,7 +166,7 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
          */
         for (i = 0; i < NUM_ENT(h); i++) {
             hdr = (HEAPHDR *)P_ENTRY(dbp, h, i);
-            if (!F_ISSET(hdr, HEAP_RECSPLIT) || F_ISSET(hdr, HEAP_RECFIRST))
+            if (!f_isset((hdr)->flags, HEAP_RECSPLIT) || f_isset((hdr)->flags, HEAP_RECFIRST))
                 sp->heap_nrecs++;
         }
         break;

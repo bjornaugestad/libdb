@@ -583,7 +583,7 @@ new_txn:
      * of date reopen and try again.
      */
 again:
-    if (F_ISSET(dbp, DB_AM_SUBDB) &&
+    if (f_isset((dbp)->flags, DB_AM_SUBDB) &&
         (bt->bt_root > c_data->compact_truncate || bt->bt_meta > c_data->compact_truncate)) {
         if (local_txn && txn == NULL && (ret = __txn_begin(dbp->env, ip, txn_orig, &txn, 0)) != 0)
             goto err;
@@ -769,7 +769,7 @@ static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
     NUM_ENT(npg) = 0;
     HOFFSET(npg) += len;
 
-    if (F_ISSET(cp, C_RECNUM) || F_ISSET(dbc, DBC_OPD)) {
+    if (f_isset((cp)->flags, C_RECNUM) || f_isset((dbc)->flags, DBC_OPD)) {
         /*
          * There are two cases here regarding the stack.
          * Either we have two two level stacks but only ndbc
@@ -981,7 +981,7 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
     bk = GET_BKEYDATA(dbp, npg, indx);
     len = (B_TYPE(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
     if (indx != 0 && BINTERNAL_SIZE(len) >= pfree) {
-        if (F_ISSET(dbc, DBC_OPD)) {
+        if (f_isset((dbc)->flags, DBC_OPD)) {
             if (dbp->dup_compare == __bam_defcmp)
                 func = __bam_defpfx;
             else
@@ -1105,7 +1105,7 @@ no_check:
 
     DB_ASSERT(env, NUM_ENT(npg) != 0);
 
-    if (adjust != 0 && (F_ISSET(cp, C_RECNUM) || F_ISSET(dbc, DBC_OPD))) {
+    if (adjust != 0 && (f_isset((cp)->flags, C_RECNUM) || f_isset((dbc)->flags, DBC_OPD))) {
         if (TYPE(pg) == P_LBTREE)
             adjust /= P_INDX;
         if ((ret = __bam_adjust(ndbc, -adjust)) != 0)
@@ -1407,7 +1407,7 @@ fits:
             bi.nrecs = bip->nrecs;
             hdr.data = &bi;
             hdr.size = SSZA(BINTERNAL, data);
-            if (F_ISSET(cp, C_RECNUM) || F_ISSET(dbc, DBC_OPD))
+            if (f_isset((cp)->flags, C_RECNUM) || f_isset((dbc)->flags, DBC_OPD))
                 nrecs = (int32_t)bip->nrecs;
         } else {
             rk = GET_RINTERNAL(dbp, npg, 0);
@@ -1619,7 +1619,7 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
     LOCK_INIT(metalock);
     LOCK_INIT(prev_lock);
     check_trunc = c_data->compact_truncate != PGNO_INVALID;
-    check_dups = (!F_ISSET(dbc, DBC_OPD) && F_ISSET(dbc->dbp, DB_AM_DUP)) || check_trunc;
+    check_dups = (!f_isset((dbc)->flags, DBC_OPD) && f_isset((dbc->dbp)->flags, DB_AM_DUP)) || check_trunc;
 
     dbp = dbc->dbp;
     env = dbp->env;
@@ -2152,13 +2152,13 @@ retry:
             if ((ret = __memp_fput(dbmp, dbc->thread_info, cp->csp->page, dbc->priority)) != 0)
                 goto err1;
             pg = cp->csp->page = NULL;
-            if (F_ISSET(dbc->dbp, DB_AM_READ_UNCOMMITTED) &&
+            if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
                 (ret = __db_lget(dbc, 0, ppgno, DB_LOCK_WRITE, 0, &epg->lock)) != 0)
                 goto err1;
             if ((ret = __memp_fget(dbmp, &ppgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                    &ppg)) != 0)
                 goto err1;
-            if (F_ISSET(dbc->dbp, DB_AM_READ_UNCOMMITTED) &&
+            if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
                 (ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &cp->csp->lock)) != 0)
                 goto err1;
             if ((ret = __memp_fget(dbmp, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &pg)) !=
@@ -2307,7 +2307,7 @@ next_no_release:
          * If we are at the end of this parent commit the
          * transaction so we don't tie things up.
          */
-        if (do_commit && !F_ISSET(dbc, DBC_OPD) &&
+        if (do_commit && !f_isset((dbc)->flags, DBC_OPD) &&
             (atomic_read(&dbp->mpf->mfp->multiversion) != 0 || pgs_done != 0)) {
 deleted:
             if (ndbc != NULL &&
@@ -2378,7 +2378,7 @@ out:
     *isdonep = isdone;
 
     /* For OPD trees return if we did anything in the span variable. */
-    if (F_ISSET(dbc, DBC_OPD))
+    if (f_isset((dbc)->flags, DBC_OPD))
         *spanp = pgs_done;
 
     return ret;

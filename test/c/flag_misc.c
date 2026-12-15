@@ -881,7 +881,7 @@ out:
  *	the `retry:` label in __qamc_get (src/qam/qam.c:691) reads 22 for the
  *	default arm and >100,001 and still climbing for DB_INORDER.
  *
- *	The mechanism: qam.c:667 sets `inorder = F_ISSET(dbp, DB_AM_INORDER) &&
+ *	The mechanism: qam.c:667 sets `inorder = f_isset((dbp)->flags, DB_AM_INORDER) &&
  *	with_delete`, which then (a) takes the record lock WITHOUT
  *	DB_LOCK_NOWAIT at qam.c:838 and (b) selects the `first != cp->recno`
  *	test at qam.c:866, and over a deleted record that condition never

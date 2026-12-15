@@ -31,7 +31,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
 
 #define MASTER_ONLY(rep, rp)                                                                       \
     do {                                                                                           \
-        if (!F_ISSET(rep, REP_F_MASTER)) {                                                         \
+        if (!f_isset((rep)->flags, REP_F_MASTER)) {                                                         \
             RPRINT(env, (env, DB_VERB_REP_MSGS, "Master record received on client"));              \
             REP_PRINT_MESSAGE(env, eid, rp, "rep_process_message", 0);                             \
             /* Just skip/ignore it. */                                                             \
@@ -42,7 +42,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
 
 #define CLIENT_ONLY(rep, rp)                                                                       \
     do {                                                                                           \
-        if (!F_ISSET(rep, REP_F_CLIENT)) {                                                         \
+        if (!f_isset((rep)->flags, REP_F_CLIENT)) {                                                         \
             RPRINT(env, (env, DB_VERB_REP_MSGS, "Client record received on master"));              \
             /*							\
          * Only broadcast DUPMASTER if leases are not		\
@@ -71,7 +71,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  */
 #define CLIENT_MASTERCHK                                                                           \
     do {                                                                                           \
-        if (F_ISSET(rep, REP_F_CLIENT)) {                                                          \
+        if (f_isset((rep)->flags, REP_F_CLIENT)) {                                                          \
             if (master_id == DB_EID_INVALID) {                                                     \
                 STAT(rep->stat.st_client_svc_miss++);                                              \
                 ret = __rep_skip_msg(env, rep, eid, rp->rectype);                                  \
@@ -87,7 +87,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  */
 #define CLIENT_REREQ                                                                               \
     do {                                                                                           \
-        if (F_ISSET(rep, REP_F_CLIENT)) {                                                          \
+        if (f_isset((rep)->flags, REP_F_CLIENT)) {                                                          \
             STAT(rep->stat.st_client_svc_req++);                                                   \
             if (ret == DB_NOTFOUND) {                                                              \
                 STAT(rep->stat.st_client_svc_miss++);                                              \
@@ -115,7 +115,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  */
 #define RECOVERING_LOG_SKIP                                                                        \
     do {                                                                                           \
-        if (F_ISSET(rep, REP_F_DELAY) || rep->master_id == DB_EID_INVALID ||                       \
+        if (f_isset((rep)->flags, REP_F_DELAY) || rep->master_id == DB_EID_INVALID ||                       \
             (recovering &&                                                                         \
              (rep->sync_state != SYNC_LOG || LOG_COMPARE(&rp->lsn, &rep->last_lsn) >= 0))) {       \
             /* Not holding region mutex, may miscount */                                           \
@@ -233,9 +233,9 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
     rep_version = ((REP_OLD_CONTROL *)control->data)->rep_version;
     if (rep_version <= DB_REPVERSION_45) {
         orp = (REP_OLD_CONTROL *)control->data;
-        if (rep_version == DB_REPVERSION_45 && F_ISSET(orp, REPCTL_INIT_45)) {
-            F_CLR(orp, REPCTL_INIT_45);
-            F_SET(orp, REPCTL_INIT);
+        if (rep_version == DB_REPVERSION_45 && f_isset((orp)->flags, REPCTL_INIT_45)) {
+            f_clear(&(orp)->flags, REPCTL_INIT_45);
+            f_set(&(orp)->flags, REPCTL_INIT);
         }
         tmprp.rep_version = orp->rep_version;
         tmprp.log_version = orp->log_version;
@@ -339,7 +339,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * 3. If it is a c2c request, tell the sender we're not
          * going to handle it.
          */
-        if (F_ISSET(rp, REPCTL_PERM))
+        if (f_isset((rp)->flags, REPCTL_PERM))
             ret = DB_REP_IGNORE;
         REP_SYSTEM_UNLOCK(env);
         /*
@@ -355,7 +355,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * streams avoidance heuristic); let it know we can't serve the
          * request just now.
          */
-        if (F_ISSET(rep, REP_F_CLIENT) && REP_MSG_REQ(rp->rectype)) {
+        if (f_isset((rep)->flags, REP_F_CLIENT) && REP_MSG_REQ(rp->rectype)) {
             STAT(rep->stat.st_client_svc_req++);
             STAT(rep->stat.st_client_svc_miss++);
             (void)__rep_send_message(env, eid, REP_REREQUEST, NULL, NULL, 0, 0);
@@ -377,7 +377,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
      * message requesting a lease, and I'm not using leases, that
      * is an error.
      */
-    if (!IS_USING_LEASES(env) && (F_ISSET(rp, REPCTL_LEASE) || rp->rectype == REP_LEASE_GRANT)) {
+    if (!IS_USING_LEASES(env) && (f_isset((rp)->flags, REPCTL_LEASE) || rp->rectype == REP_LEASE_GRANT)) {
         __db_errx(env, DB_STR("3520", "Inconsistent lease configuration"));
         RPRINT(env, (env, DB_VERB_REP_MSGS, "Client received lease message and not using leases"));
         ret = EINVAL;
@@ -396,7 +396,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * We don't hold the rep mutex, and could miscount if we race.
          */
         STAT(rep->stat.st_msgs_badgen++);
-        if (F_ISSET(rp, REPCTL_PERM))
+        if (f_isset((rp)->flags, REPCTL_PERM))
             ret = DB_REP_IGNORE;
         goto errlock;
     }
@@ -406,7 +406,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * If I am a master and am out of date with a lower generation
          * number, I am in bad shape and should downgrade.
          */
-        if (F_ISSET(rep, REP_F_MASTER)) {
+        if (f_isset((rep)->flags, REP_F_MASTER)) {
             STAT(rep->stat.st_dupmasters++);
             ret = DB_REP_DUPMASTER;
             /*
@@ -461,13 +461,13 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
     /*
      * If the sender is part of an established group, so are we now.
      */
-    if (F_ISSET(rp, REPCTL_GROUP_ESTD)) {
+    if (f_isset((rp)->flags, REPCTL_GROUP_ESTD)) {
         REP_SYSTEM_LOCK(env);
 #ifdef DIAGNOSTIC
-        if (!F_ISSET(rep, REP_F_GROUP_ESTD))
+        if (!f_isset((rep)->flags, REP_F_GROUP_ESTD))
             RPRINT(env, (env, DB_VERB_REP_MSGS, "I am now part of an established group"));
 #endif
-        F_SET(rep, REP_F_GROUP_ESTD);
+        f_set(&(rep)->flags, REP_F_GROUP_ESTD);
         REP_SYSTEM_UNLOCK(env);
     }
 
@@ -522,7 +522,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * where the test suite cannot get the later NEWMASTER because
          * we break out of the messaging loop too early.
          */
-        if (F_ISSET(rep, REP_F_MASTER))
+        if (f_isset((rep)->flags, REP_F_MASTER))
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_NEWMASTER, &lsn, NULL, 0, 0);
 #endif
         REP_SYSTEM_LOCK(env);
@@ -559,7 +559,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         /*
          * Handle even if we're recovering.
          */
-        if (F_ISSET(rep, REP_F_MASTER))
+        if (f_isset((rep)->flags, REP_F_MASTER))
             ret = DB_REP_DUPMASTER;
         break;
 #ifdef NOTYET
@@ -609,7 +609,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                 STAT(rep->stat.st_filefail_cleanups++);
 #endif
                 ret = __rep_init_cleanup(env, rep, DB_FORCE);
-                F_CLR(rep, REP_F_ABBREVIATED);
+                f_clear(&(rep)->flags, REP_F_ABBREVIATED);
                 CLR_RECOVERY_SETTINGS(rep);
             }
             MUTEX_UNLOCK(env, rep->mtx_clientdb);
@@ -647,7 +647,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
     case REP_LOG_REQ:
         RECOVERING_SKIP;
         CLIENT_MASTERCHK;
-        if (F_ISSET(rp, REPCTL_INIT))
+        if (f_isset((rp)->flags, REPCTL_INIT))
             MASTER_UPDATE(env, renv);
         ret = __rep_logreq(env, rp, rec, eid);
         CLIENT_REREQ;
@@ -660,7 +660,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         STAT(rep->stat.st_newsites++);
 
         /* This is a rebroadcast; simply tell the application. */
-        if (F_ISSET(rep, REP_F_MASTER)) {
+        if (f_isset((rep)->flags, REP_F_MASTER)) {
             dblp = env->lg_handle;
             lp = dblp->reginfo.primary;
             LOG_SYSTEM_LOCK(env);
@@ -687,7 +687,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
 
         ret = DB_REP_NEWSITE;
 
-        if (F_ISSET(rep, REP_F_CLIENT)) {
+        if (f_isset((rep)->flags, REP_F_CLIENT)) {
             REP_SYSTEM_LOCK(env);
             egen_arg.egen = rep->egen;
 
@@ -733,7 +733,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                     RPRINT(env, (env, DB_VERB_REP_MSGS,
                                  "NEWCLIENT is cleaning up old internal init for invalid master"));
                     t_ret = __rep_init_cleanup(env, rep, DB_FORCE);
-                    F_CLR(rep, REP_F_ABBREVIATED);
+                    f_clear(&(rep)->flags, REP_F_ABBREVIATED);
                     CLR_RECOVERY_SETTINGS(rep);
                 }
                 MUTEX_UNLOCK(env, rep->mtx_clientdb);
@@ -761,7 +761,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         /* FALLTHROUGH */
     case REP_MASTER_REQ:
         RECOVERING_SKIP;
-        if (F_ISSET(rep, REP_F_MASTER)) {
+        if (f_isset((rep)->flags, REP_F_MASTER)) {
             LOG_SYSTEM_LOCK(env);
             lsn = lp->lsn;
             LOG_SYSTEM_UNLOCK(env);
@@ -775,7 +775,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * is calling an election under an old gen and can
          * never get to the current gen.
          */
-        if (F_ISSET(rep, REP_F_CLIENT) && rp->gen < gen) {
+        if (f_isset((rep)->flags, REP_F_CLIENT) && rp->gen < gen) {
             REP_SYSTEM_LOCK(env);
             egen_arg.egen = rep->egen;
             if (eid == rep->master_id)
@@ -803,7 +803,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * Handle even if we're recovering.
          */
         ANYSITE(rep);
-        if (F_ISSET(rep, REP_F_MASTER) && eid != rep->eid) {
+        if (f_isset((rep)->flags, REP_F_MASTER) && eid != rep->eid) {
             /* We don't hold the rep mutex, and may miscount. */
             STAT(rep->stat.st_dupmasters++);
             ret = DB_REP_DUPMASTER;
@@ -981,7 +981,7 @@ errhlk:
                      (u_long)lsn.file, (u_long)lsn.offset));
     }
 out:
-    if (ret == 0 && F_ISSET(rp, REPCTL_PERM)) {
+    if (ret == 0 && f_isset((rp)->flags, REPCTL_PERM)) {
         if (ret_lsnp != NULL)
             *ret_lsnp = rp->lsn;
         ret = DB_REP_NOTPERM;
@@ -1048,7 +1048,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
      * election so that the election can rerequest proactively.
      */
     if (fld_isset(rep->lockout_flags, REP_LOCKOUT_APPLY) && cmp >= 0)
-        F_SET(rep, REP_F_SKIPPED_APPLY);
+        f_set(&(rep)->flags, REP_F_SKIPPED_APPLY);
 
     /*
      * If we're in the middle of processing a NEWFILE, we've dropped
@@ -1058,7 +1058,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
      * original NEWFILE may not have the log file ready.  It will
      * process those temp db items when it completes.
      */
-    if (F_ISSET(rep, REP_F_NEWFILE) && cmp == 0)
+    if (f_isset((rep)->flags, REP_F_NEWFILE) && cmp == 0)
         cmp = -1;
 
     if (cmp == 0) {
@@ -1222,7 +1222,7 @@ gap_check:
          * If this is permanent; let the caller know that we have
          * not yet written it to disk, but we've accepted it.
          */
-        if (ret == 0 && F_ISSET(rp, REPCTL_PERM)) {
+        if (ret == 0 && f_isset((rp)->flags, REPCTL_PERM)) {
             max_lsn = rp->lsn;
             ret = DB_REP_NOTPERM;
         }
@@ -1248,7 +1248,7 @@ gap_check:
          * in a mixed version group.  If the master has leases
          * configured, all clients must also.
          */
-        if (IS_USING_LEASES(env) && F_ISSET(rp, REPCTL_LEASE) && timespecisset(&msg_time)) {
+        if (IS_USING_LEASES(env) && f_isset((rp)->flags, REPCTL_LEASE) && timespecisset(&msg_time)) {
             if (timespec_cmp(&msg_time, &lp->max_lease_ts) > 0)
                 max_ts = msg_time;
             else
@@ -1305,7 +1305,7 @@ err: /*
      */
     if ((ret == 0 || ret == DB_REP_ISPERM) && rep->stat.st_startup_complete == 0 &&
         rep->sync_state != SYNC_LOG &&
-        ((cmp <= 0 && F_ISSET(rp, REPCTL_LOG_END)) || (cmp == 0 && !F_ISSET(rp, REPCTL_RESEND)))) {
+        ((cmp <= 0 && f_isset((rp)->flags, REPCTL_LOG_END)) || (cmp == 0 && !f_isset((rp)->flags, REPCTL_RESEND)))) {
         rep->stat.st_startup_complete = 1;
         event = 1;
         gen = rep->gen;
@@ -1427,8 +1427,8 @@ int __rep_process_txn(ENV *env, DBT *rec)
 
     ENV_ENTER(env, ip);
     memset(&data_dbt, 0, sizeof(data_dbt));
-    if (F_ISSET(env, ENV_THREAD))
-        F_SET(&data_dbt, DB_DBT_REALLOC);
+    if (f_isset((env)->flags, ENV_THREAD))
+        f_set(&(&data_dbt)->flags, DB_DBT_REALLOC);
 
     /*
      * There are two phases:  First, we have to traverse backwards through
@@ -1540,7 +1540,7 @@ err1:
     if (txninfo != NULL)
         __db_txnlist_end(env, txninfo);
 
-    if (F_ISSET(&data_dbt, DB_DBT_REALLOC) && data_dbt.data != NULL)
+    if (f_isset((&data_dbt)->flags, DB_DBT_REALLOC) && data_dbt.data != NULL)
         __os_ufree(env, data_dbt.data);
 
 #ifdef HAVE_STATISTICS
@@ -1570,7 +1570,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
     int ret, t_ret;
 
     memset(&data, 0, sizeof(data));
-    F_SET(&data, DB_DBT_REALLOC);
+    f_set(&(&data)->flags, DB_DBT_REALLOC);
 
     if ((ret = __log_cursor(env, &logc)) != 0)
         return ret;
@@ -1650,7 +1650,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
     /*
      * If a newfile is already in progress, just ignore.
      */
-    if (F_ISSET(rep, REP_F_NEWFILE))
+    if (f_isset((rep)->flags, REP_F_NEWFILE))
         return 0;
     if (rp->lsn.file + 1 > lp->ready_lsn.file) {
         if (rec == NULL || rec->size == 0) {
@@ -1675,7 +1675,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
          * NEWFILE message by setting an in-progress flag.
          */
         REP_SYSTEM_LOCK(env);
-        F_SET(rep, REP_F_NEWFILE);
+        f_set(&(rep)->flags, REP_F_NEWFILE);
         REP_SYSTEM_UNLOCK(env);
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
         LOG_SYSTEM_LOCK(env);
@@ -1683,7 +1683,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
         LOG_SYSTEM_UNLOCK(env);
         MUTEX_LOCK(env, rep->mtx_clientdb);
         REP_SYSTEM_LOCK(env);
-        F_CLR(rep, REP_F_NEWFILE);
+        f_clear(&(rep)->flags, REP_F_NEWFILE);
         REP_SYSTEM_UNLOCK(env);
         if (ret == 0)
             lp->ready_lsn = tmplsn;
@@ -1765,8 +1765,8 @@ static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
         return ret;
 
     /* The DBTs need to persist through another call. */
-    F_SET(cntrl, DB_DBT_REALLOC);
-    F_SET(rec, DB_DBT_REALLOC);
+    f_set(&(cntrl)->flags, DB_DBT_REALLOC);
+    f_set(&(rec)->flags, DB_DBT_REALLOC);
     if ((ret = __dbc_get(dbc, cntrl, rec, DB_RMW | DB_FIRST)) == 0)
         ret = __dbc_del(dbc, 0);
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
@@ -1809,7 +1809,7 @@ static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
      * Optimize by doing a partial get of the data item.
      */
     memset(&nextrec_dbt, 0, sizeof(nextrec_dbt));
-    F_SET(&nextrec_dbt, DB_DBT_PARTIAL);
+    f_set(&(&nextrec_dbt)->flags, DB_DBT_PARTIAL);
     nextrec_dbt.ulen = nextrec_dbt.dlen = 0;
 
     memset(&lsn_dbt, 0, sizeof(lsn_dbt));
@@ -1952,16 +1952,16 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
          */
         do {
             ret = 0;
-            if (!F_ISSET(db_rep, DBREP_OPENFILES)) {
+            if (!f_isset((db_rep)->flags, DBREP_OPENFILES)) {
                 ret = __txn_openfiles(env, ip, NULL, 1);
-                F_SET(db_rep, DBREP_OPENFILES);
+                f_set(&(db_rep)->flags, DBREP_OPENFILES);
             }
             if (ret == 0)
                 ret = __rep_process_txn(env, rec);
         } while (ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED);
 
         /* Now flush the log unless we're running TXN_NOSYNC. */
-        if (ret == 0 && !F_ISSET(env->dbenv, DB_ENV_TXN_NOSYNC))
+        if (ret == 0 && !f_isset((env->dbenv)->flags, DB_ENV_TXN_NOSYNC))
             ret = __log_flush(env, NULL);
         if (ret != 0) {
             __db_errx(env, DB_STR_A("3526", "Error processing txn [%lu][%lu]", "%lu %lu"),
@@ -2035,16 +2035,16 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
     }
 
 out:
-    if (ret == 0 && F_ISSET(rp, REPCTL_PERM))
+    if (ret == 0 && f_isset((rp)->flags, REPCTL_PERM))
         *ret_lsnp = rp->lsn;
-    if (IS_USING_LEASES(env) && F_ISSET(rp, REPCTL_LEASE))
+    if (IS_USING_LEASES(env) && f_isset((rp)->flags, REPCTL_LEASE))
         *ret_tsp = msg_time;
     /*
      * Set ret_lsnp before flushing the log because if the
      * flush fails, we've still written the record to the
      * log and the LSN has been entered.
      */
-    if (ret == 0 && F_ISSET(rp, REPCTL_FLUSH))
+    if (ret == 0 && f_isset((rp)->flags, REPCTL_FLUSH))
         ret = __log_flush(env, NULL);
     if (control_dbt.data != NULL)
         __os_ufree(env, control_dbt.data);
@@ -2169,7 +2169,7 @@ static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
      * If we have a request message from a client then immediately
      * send a REP_REREQUEST back to that client since we're skipping it.
      */
-    if (F_ISSET(rep, REP_F_CLIENT) && REP_MSG_REQ(rectype))
+    if (f_isset((rep)->flags, REP_F_CLIENT) && REP_MSG_REQ(rectype))
         do_req = 1;
     else {
         /* Check for need to retransmit. */
@@ -2195,7 +2195,7 @@ static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
         else if (eid == rep->master_id) /* Case 2. */
             ret = __rep_resend_req(env, 0);
-        else if (F_ISSET(rep, REP_F_CLIENT)) /* Case 3. */
+        else if (f_isset((rep)->flags, REP_F_CLIENT)) /* Case 3. */
             (void)__rep_send_message(env, eid, REP_REREQUEST, NULL, NULL, 0, 0);
     }
     return ret;
@@ -2229,7 +2229,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
      * Check if we are okay to proceed with this operation.  If not,
      * do not rerequest anything.
      */
-    if (!F_ISSET(rep, REP_F_CLIENT) || rep->master_id == DB_EID_INVALID || gen != rep->gen ||
+    if (!f_isset((rep)->flags, REP_F_CLIENT) || rep->master_id == DB_EID_INVALID || gen != rep->gen ||
         fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG)) {
         REP_SYSTEM_UNLOCK(env);
         MUTEX_UNLOCK(env, rep->mtx_clientdb);

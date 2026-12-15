@@ -85,7 +85,7 @@ int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attrib
 
     /* Upgrade the flags. */
     if (flags_isset(flags, DB_DUPSORT))
-        F_SET(&newmeta->dbmeta, BTM_DUPSORT);
+        f_set(&(&newmeta->dbmeta)->flags, BTM_DUPSORT);
 
     *dirtyp = 1;
     return 0;

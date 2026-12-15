@@ -24,7 +24,7 @@ int __mut_failchk(ENV *env)
     char buf[DB_THREADID_STRLEN];
     db_threadid_t unused;
 
-    if (F_ISSET(env, ENV_PRIVATE))
+    if (f_isset((env)->flags, ENV_PRIVATE))
         return 0;
 
     unused = 0;
@@ -42,7 +42,7 @@ int __mut_failchk(ENV *env)
          * We're looking for per-process mutexes where the process
          * has died.
          */
-        if (!F_ISSET(mutexp, DB_MUTEX_ALLOCATED) || !F_ISSET(mutexp, DB_MUTEX_PROCESS_ONLY))
+        if (!f_isset((mutexp)->flags, DB_MUTEX_ALLOCATED) || !f_isset((mutexp)->flags, DB_MUTEX_PROCESS_ONLY))
             continue;
 
         /*
@@ -56,7 +56,7 @@ int __mut_failchk(ENV *env)
                  dbenv->thread_id_string(dbenv, mutexp->pid, unused, buf));
 
         /* Unlock and free the mutex. */
-        if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
+        if (f_isset((mutexp)->flags, DB_MUTEX_LOCKED))
             MUTEX_UNLOCK(env, i);
 
         if ((ret = __mutex_free_int(env, 0, &i)) != 0)

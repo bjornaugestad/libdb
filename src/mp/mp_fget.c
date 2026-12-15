@@ -106,7 +106,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
     BH *newer;
     int ret;
 
-    if (txn == NULL || txn->td == NULL || !F_ISSET(txn, TXN_SNAPSHOT_SAFE))
+    if (txn == NULL || txn->td == NULL || !f_isset((txn)->flags, TXN_SNAPSHOT_SAFE))
         return 0;
     if (!SH_CHAIN_HASNEXT(visible_bhp, vc))
         return 0;
@@ -139,7 +139,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
          * read-end flag.  If R already holds the write end it becomes
          * the pivot (both ends) and must abort now.
          */
-        if (F_ISSET(rtd, TXN_DTL_WCONF)) {
+        if (f_isset((rtd)->flags, TXN_DTL_WCONF)) {
             ret = DB_SNAPSHOT_CONFLICT;
             break;
         }
@@ -153,12 +153,12 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
          * instead.  Testing W's status alone missed the committing case
          * and let a write skew commit (issue #136).
          */
-        if (F_ISSET(wtd, TXN_DTL_RCONF) && TXN_SI_PAST_CHECK(wtd)) {
+        if (f_isset((wtd)->flags, TXN_DTL_RCONF) && TXN_SI_PAST_CHECK(wtd)) {
             ret = DB_SNAPSHOT_CONFLICT;
             break;
         }
-        F_SET(wtd, TXN_DTL_WCONF);
-        F_SET(rtd, TXN_DTL_RCONF);
+        f_set(&(wtd)->flags, TXN_DTL_WCONF);
+        f_set(&(rtd)->flags, TXN_DTL_RCONF);
     }
     if (TXN_ON(env))
         TXN_SYSTEM_UNLOCK(env);
@@ -207,7 +207,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     b_incr = b_lock = h_locked = extending = makecopy = ret = 0;
 
     if (flags_isset(flags, DB_MPOOL_DIRTY)) {
-        if (F_ISSET(dbmfp, MP_READONLY)) {
+        if (f_isset((dbmfp)->flags, MP_READONLY)) {
             __db_errx(env, DB_STR_A("3021", "%s: dirty flag set for readonly file page", "%s"),
                       __memp_fn(dbmfp));
             return EINVAL;
@@ -230,7 +230,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
         while (txn->parent != NULL)
             txn = txn->parent;
         td = (TXN_DETAIL *)txn->td;
-        if (F_ISSET(txn, TXN_SNAPSHOT)) {
+        if (f_isset((txn)->flags, TXN_SNAPSHOT)) {
             read_lsnp = &td->read_lsn;
             if (IS_MAX_LSN(*read_lsnp) &&
                 (ret = __log_current_lsn_int(env, read_lsnp, NULL, NULL)) != 0)
@@ -281,7 +281,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
      * It would be possible to do so by reference counting the open
      * pages from the mmap, but it's unclear to me that it's worth it.
      */
-    if (dbmfp->addr != NULL && F_ISSET(mfp, MP_CAN_MMAP) && *pgnoaddr <= mfp->orig_last_pgno) {
+    if (dbmfp->addr != NULL && f_isset((mfp)->flags, MP_CAN_MMAP) && *pgnoaddr <= mfp->orig_last_pgno) {
         *(void **)addrp = (uint8_t *)dbmfp->addr + (*pgnoaddr * mfp->pagesize);
         STAT_INC_VERB(env, mpool, map, mfp->stat.st_map, __memp_fn(dbmfp), *pgnoaddr);
         return 0;
@@ -361,7 +361,7 @@ retry:
          */
         MUTEX_UNLOCK(env, hp->mtx_hash);
         h_locked = 0;
-        if (dirty || extending || makecopy || F_ISSET(bhp, BH_FROZEN)) {
+        if (dirty || extending || makecopy || f_isset((bhp)->flags, BH_FROZEN)) {
 xlatch:
             if (flags_isset(flags, DB_MPOOL_TRY)) {
                 if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0)
@@ -379,7 +379,7 @@ xlatch:
          * If buffer is still in transit once we have a shared latch,
          * upgrade to an exclusive latch.
          */
-        if (F_ISSET(bhp, BH_FREED | BH_TRASH) && !F_ISSET(bhp, BH_EXCLUSIVE)) {
+        if (f_isset((bhp)->flags, BH_FREED | BH_TRASH) && !f_isset((bhp)->flags, BH_EXCLUSIVE)) {
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             goto xlatch;
         }
@@ -391,7 +391,7 @@ xlatch:
          * Otherwise, it was thawed while we waited, and we need to
          * search again.
          */
-        if (F_ISSET(bhp, BH_THAWED)) {
+        if (f_isset((bhp)->flags, BH_THAWED)) {
 thawed:
             need_free = (atomic_dec(&bhp->ref) == 0);
             b_incr = 0;
@@ -428,7 +428,7 @@ thawed:
         } else if (dirty && SH_CHAIN_HASNEXT(bhp, vc)) {
             ret = DB_LOCK_DEADLOCK;
             goto err;
-        } else if (F_ISSET(bhp, BH_FREED) && flags != DB_MPOOL_CREATE && flags != DB_MPOOL_NEW &&
+        } else if (f_isset((bhp)->flags, BH_FREED) && flags != DB_MPOOL_CREATE && flags != DB_MPOOL_NEW &&
                    flags != DB_MPOOL_FREE) {
             ret = DB_PAGE_NOTFOUND;
             goto err;
@@ -487,8 +487,8 @@ thawed:
 freebuf:
             MUTEX_LOCK(env, hp->mtx_hash);
             h_locked = 1;
-            if (F_ISSET(bhp, BH_DIRTY)) {
-                F_CLR(bhp, BH_DIRTY | BH_DIRTY_CREATE);
+            if (f_isset((bhp)->flags, BH_DIRTY)) {
+                f_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
                 DB_ASSERT(env, atomic_read_relaxed(&hp->hash_page_dirty) > 0);
                 atomic_dec(&hp->hash_page_dirty);
             }
@@ -500,7 +500,7 @@ freebuf:
              * determine that it is not what they want.  Clear the
              * buffer so that waiting threads get an empty page.
              */
-            if (F_ISSET(bhp, BH_FREED))
+            if (f_isset((bhp)->flags, BH_FREED))
                 goto done;
             else if (BH_REFCOUNT(bhp) != 1 || !SH_CHAIN_SINGLETON(bhp, vc)) {
                 /*
@@ -509,9 +509,9 @@ freebuf:
                  * re-creates this page while it is still in
                  * cache will see stale data.
                  */
-                F_SET(bhp, BH_FREED);
-                F_CLR(bhp, BH_TRASH);
-            } else if (F_ISSET(bhp, BH_FROZEN)) {
+                f_set(&(bhp)->flags, BH_FREED);
+                f_clear(&(bhp)->flags, BH_TRASH);
+            } else if (f_isset((bhp)->flags, BH_FROZEN)) {
                 /*
                  * Freeing a singleton frozen buffer: just free
                  * it.  This call will release the hash bucket
@@ -526,11 +526,11 @@ freebuf:
                 b_incr = b_lock = h_locked = 0;
             }
             goto done;
-        } else if (F_ISSET(bhp, BH_FREED | BH_TRASH)) {
+        } else if (f_isset((bhp)->flags, BH_FREED | BH_TRASH)) {
 revive:
-            if (F_ISSET(bhp, BH_FREED))
+            if (f_isset((bhp)->flags, BH_FREED))
                 makecopy =
-                    makecopy || (mvcc && !BH_OWNED_BY(env, bhp, txn)) || F_ISSET(bhp, BH_FROZEN);
+                    makecopy || (mvcc && !BH_OWNED_BY(env, bhp, txn)) || f_isset((bhp)->flags, BH_FROZEN);
             if (flags == DB_MPOOL_CREATE) {
                 MUTEX_LOCK(env, mfp->mutex);
                 if (*pgnoaddr > mfp->last_pgno)
@@ -538,7 +538,7 @@ revive:
                 MUTEX_UNLOCK(env, mfp->mutex);
             }
             /* We can race with a thread trying to free this. */
-            if (F_ISSET(bhp, BH_TRASH) && *pgnoaddr <= mfp->last_pgno)
+            if (f_isset((bhp)->flags, BH_TRASH) && *pgnoaddr <= mfp->last_pgno)
                 break;
 
             /* Otherwise this page does not currently exist. */
@@ -560,11 +560,11 @@ revive:
              * snapshot read LSN.
              */
 reuse:
-            if ((makecopy || F_ISSET(bhp, BH_FROZEN)) && !h_locked) {
+            if ((makecopy || f_isset((bhp)->flags, BH_FROZEN)) && !h_locked) {
                 MUTEX_LOCK(env, hp->mtx_hash);
                 h_locked = 1;
             }
-            if ((makecopy || F_ISSET(bhp, BH_FROZEN)) && SH_CHAIN_HASPREV(bhp, vc)) {
+            if ((makecopy || f_isset((bhp)->flags, BH_FROZEN)) && SH_CHAIN_HASPREV(bhp, vc)) {
                 oldest_bhp = SH_CHAIN_PREVP(bhp, vc, __bh);
                 while (SH_CHAIN_HASPREV(oldest_bhp, vc))
                     oldest_bhp = SH_CHAIN_PREVP(oldest_bhp, vc, __bh);
@@ -575,9 +575,9 @@ reuse:
                     goto err;
 
                 if (BH_OBSOLETE(oldest_bhp, hp->old_reader, vlsn) && BH_REFCOUNT(oldest_bhp) == 0) {
-                    DB_ASSERT(env, !F_ISSET(oldest_bhp, BH_DIRTY));
+                    DB_ASSERT(env, !f_isset((oldest_bhp)->flags, BH_DIRTY));
                     atomic_inc(&oldest_bhp->ref);
-                    if (F_ISSET(oldest_bhp, BH_FROZEN)) {
+                    if (f_isset((oldest_bhp)->flags, BH_FROZEN)) {
                         /*
                          * This call will release the
                          * hash bucket mutex.
@@ -594,12 +594,12 @@ reuse:
                     h_locked = 0;
                 }
 
-                DB_ASSERT(env, alloc_bhp == NULL || !F_ISSET(alloc_bhp, BH_FROZEN));
+                DB_ASSERT(env, alloc_bhp == NULL || !f_isset((alloc_bhp)->flags, BH_FROZEN));
             }
         }
 
         /* We found the buffer or we're ready to copy -- we're done. */
-        if (!(makecopy || F_ISSET(bhp, BH_FROZEN)) || alloc_bhp != NULL)
+        if (!(makecopy || f_isset((bhp)->flags, BH_FROZEN)) || alloc_bhp != NULL)
             break;
 
         /* FALLTHROUGH */
@@ -616,7 +616,7 @@ reuse:
         /*
          * The buffer is not in the pool, so we don't need to free it.
          */
-        if (flags_isset(flags, DB_MPOOL_FREE) && (bhp == NULL || F_ISSET(bhp, BH_FREED) || !makecopy))
+        if (flags_isset(flags, DB_MPOOL_FREE) && (bhp == NULL || f_isset((bhp)->flags, BH_FREED) || !makecopy))
             goto done;
 
         if (bhp != NULL)
@@ -768,11 +768,11 @@ alloc: /* Allocate a new buffer header and data space. */
          * insert the new page in the version chain similar to when
          * we copy on write.
          */
-        if (F_ISSET(bhp, BH_FREED) && (flags == DB_MPOOL_NEW || flags == DB_MPOOL_CREATE))
+        if (f_isset((bhp)->flags, BH_FREED) && (flags == DB_MPOOL_NEW || flags == DB_MPOOL_CREATE))
             goto revive;
         else if (flags == DB_MPOOL_FREE)
             goto freebuf;
-        else if (makecopy || F_ISSET(bhp, BH_FROZEN))
+        else if (makecopy || f_isset((bhp)->flags, BH_FROZEN))
             break;
 
         /*
@@ -787,7 +787,7 @@ alloc: /* Allocate a new buffer header and data space. */
             DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) != 0);
             atomic_dec(&bhp->ref);
             b_incr = 0;
-            if (F_ISSET(bhp, BH_EXCLUSIVE))
+            if (f_isset((bhp)->flags, BH_EXCLUSIVE))
                 BH_CLR_EXCLUSIVE(bhp);
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             b_lock = 0;
@@ -836,7 +836,7 @@ alloc: /* Allocate a new buffer header and data space. */
         /* We created a new page, it starts dirty. */
         if (extending) {
             atomic_inc(&hp->hash_page_dirty);
-            F_SET(bhp, BH_DIRTY | BH_DIRTY_CREATE);
+            f_set(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
         }
 
         MUTEX_REQUIRED(env, hp->mtx_hash);
@@ -878,7 +878,7 @@ alloc: /* Allocate a new buffer header and data space. */
             STAT_INC_VERB(env, mpool, page_create, mfp->stat.st_page_create, __memp_fn(dbmfp),
                           *pgnoaddr);
         } else {
-            F_SET(bhp, BH_TRASH);
+            f_set(&(bhp)->flags, BH_TRASH);
             STAT_INC_VERB(env, mpool, miss, mfp->stat.st_cache_miss, __memp_fn(dbmfp), *pgnoaddr);
         }
 
@@ -891,10 +891,10 @@ alloc: /* Allocate a new buffer header and data space. */
     }
 
     DB_ASSERT(env, bhp != NULL && BH_REFCOUNT(bhp) != 0 && b_lock);
-    DB_ASSERT(env, !F_ISSET(bhp, BH_FROZEN) || !F_ISSET(bhp, BH_FREED) || makecopy);
+    DB_ASSERT(env, !f_isset((bhp)->flags, BH_FROZEN) || !f_isset((bhp)->flags, BH_FREED) || makecopy);
 
     /* We've got a buffer header we're re-instantiating. */
-    if (F_ISSET(bhp, BH_FROZEN) && !F_ISSET(bhp, BH_FREED)) {
+    if (f_isset((bhp)->flags, BH_FROZEN) && !f_isset((bhp)->flags, BH_FREED)) {
         if (alloc_bhp == NULL)
             goto reuse;
 
@@ -910,7 +910,7 @@ alloc: /* Allocate a new buffer header and data space. */
          * If the empty buffer has been filled in the meantime, don't
          * overwrite it.
          */
-        if (F_ISSET(bhp, BH_THAWED)) {
+        if (f_isset((bhp)->flags, BH_THAWED)) {
             MUTEX_UNLOCK(env, hp->mtx_hash);
             h_locked = 0;
             goto thawed;
@@ -938,7 +938,7 @@ alloc: /* Allocate a new buffer header and data space. */
      * and will also attempt to discard it.  If there's a waiter,
      * we need to decrement our reference count.
      */
-    if (F_ISSET(bhp, BH_TRASH) && flags != DB_MPOOL_FREE && !F_ISSET(bhp, BH_FREED)) {
+    if (f_isset((bhp)->flags, BH_TRASH) && flags != DB_MPOOL_FREE && !f_isset((bhp)->flags, BH_FREED)) {
         MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
         if ((ret = __memp_pgread(dbmfp, bhp, flags_isset(flags, DB_MPOOL_CREATE) ? 1 : 0)) != 0)
             goto err;
@@ -957,10 +957,10 @@ alloc: /* Allocate a new buffer header and data space. */
 
         DB_ASSERT(env, bhp != NULL && alloc_bhp != bhp);
         DB_ASSERT(env, bhp->td_off == INVALID_ROFF || !IS_MAX_LSN(*VISIBLE_LSN(env, bhp)) ||
-                           (F_ISSET(bhp, BH_FREED) && F_ISSET(bhp, BH_FROZEN)));
-        DB_ASSERT(env, txn != NULL || (F_ISSET(bhp, BH_FROZEN) && F_ISSET(bhp, BH_FREED)));
-        DB_ASSERT(env, (extending || flags == DB_MPOOL_FREE || F_ISSET(bhp, BH_FREED)) ||
-                           !F_ISSET(bhp, BH_FROZEN | BH_TRASH));
+                           (f_isset((bhp)->flags, BH_FREED) && f_isset((bhp)->flags, BH_FROZEN)));
+        DB_ASSERT(env, txn != NULL || (f_isset((bhp)->flags, BH_FROZEN) && f_isset((bhp)->flags, BH_FREED)));
+        DB_ASSERT(env, (extending || flags == DB_MPOOL_FREE || f_isset((bhp)->flags, BH_FREED)) ||
+                           !f_isset((bhp)->flags, BH_FROZEN | BH_TRASH));
         MUTEX_REQUIRED(env, bhp->mtx_buf);
 
         if (BH_REFCOUNT(bhp) == 1)
@@ -975,14 +975,14 @@ alloc: /* Allocate a new buffer header and data space. */
         alloc_bhp->mf_offset = bhp->mf_offset;
         alloc_bhp->td_off = INVALID_ROFF;
         if (txn == NULL) {
-            DB_ASSERT(env, F_ISSET(bhp, BH_FROZEN) && F_ISSET(bhp, BH_FREED));
+            DB_ASSERT(env, f_isset((bhp)->flags, BH_FROZEN) && f_isset((bhp)->flags, BH_FREED));
             if (bhp->td_off != INVALID_ROFF &&
                 (ret = __memp_bh_settxn(dbmp, mfp, alloc_bhp, BH_OWNER(env, bhp))) != 0)
                 goto err;
         } else if ((ret = __memp_bh_settxn(dbmp, mfp, alloc_bhp, td)) != 0)
             goto err;
         MVCC_MPROTECT(alloc_bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
-        if (extending || F_ISSET(bhp, BH_FREED) || flags == DB_MPOOL_FREE) {
+        if (extending || f_isset((bhp)->flags, BH_FREED) || flags == DB_MPOOL_FREE) {
             memset(alloc_bhp->buf, 0,
                    (mfp->clear_len == DB_CLEARLEN_NOTSET) ? mfp->pagesize : mfp->clear_len);
 #if defined(DIAGNOSTIC) || defined(UMRW)
@@ -1003,10 +1003,10 @@ alloc: /* Allocate a new buffer header and data space. */
 
         alloc_bhp->flags =
             BH_EXCLUSIVE |
-            ((flags == DB_MPOOL_FREE) ? BH_FREED : F_ISSET(bhp, BH_DIRTY | BH_DIRTY_CREATE));
+            ((flags == DB_MPOOL_FREE) ? BH_FREED : f_isset((bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE));
         alloc_bhp->wired = 0;
-        DB_ASSERT(env, flags != DB_MPOOL_FREE || !F_ISSET(bhp, BH_DIRTY));
-        F_CLR(bhp, BH_DIRTY | BH_DIRTY_CREATE);
+        DB_ASSERT(env, flags != DB_MPOOL_FREE || !f_isset((bhp)->flags, BH_DIRTY));
+        f_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
         DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
         SH_CHAIN_INSERT_AFTER(bhp, alloc_bhp, vc, __bh);
         SH_TAILQ_INSERT_BEFORE(&hp->hash_bucket, bhp, alloc_bhp, hq, __bh);
@@ -1040,7 +1040,7 @@ alloc: /* Allocate a new buffer header and data space. */
     if (flags == DB_MPOOL_FREE) {
         DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
         /* If we have created an empty buffer, it is not returned. */
-        if (!F_ISSET(bhp, BH_FREED))
+        if (!f_isset((bhp)->flags, BH_FREED))
             goto freebuf;
         goto done;
     }
@@ -1056,28 +1056,28 @@ alloc: /* Allocate a new buffer header and data space. */
     }
 
     if (dirty || extending ||
-        (F_ISSET(bhp, BH_FREED) && (flags == DB_MPOOL_CREATE || flags == DB_MPOOL_NEW))) {
+        (f_isset((bhp)->flags, BH_FREED) && (flags == DB_MPOOL_CREATE || flags == DB_MPOOL_NEW))) {
         MUTEX_REQUIRED(env, bhp->mtx_buf);
-        if (F_ISSET(bhp, BH_FREED)) {
+        if (f_isset((bhp)->flags, BH_FREED)) {
             DB_ASSERT(env, bhp->pgno <= mfp->last_pgno);
             memset(bhp->buf, 0,
                    (mfp->clear_len == DB_CLEARLEN_NOTSET) ? mfp->pagesize : mfp->clear_len);
-            F_CLR(bhp, BH_FREED);
+            f_clear(&(bhp)->flags, BH_FREED);
             if (mfp->ftype != 0 && (ret = __memp_pg(dbmfp, bhp->pgno, bhp->buf, 1)) != 0)
                 goto err;
         }
-        if (!F_ISSET(bhp, BH_DIRTY)) {
+        if (!f_isset((bhp)->flags, BH_DIRTY)) {
 #ifdef DIAGNOSTIC
             MUTEX_LOCK(env, hp->mtx_hash);
 #endif
             DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
             atomic_inc(&hp->hash_page_dirty);
-            F_SET(bhp, BH_DIRTY);
+            f_set(&(bhp)->flags, BH_DIRTY);
 #ifdef DIAGNOSTIC
             MUTEX_UNLOCK(env, hp->mtx_hash);
 #endif
         }
-    } else if (F_ISSET(bhp, BH_EXCLUSIVE)) {
+    } else if (f_isset((bhp)->flags, BH_EXCLUSIVE)) {
         BH_CLR_EXCLUSIVE(bhp);
         MUTEX_UNLOCK(env, bhp->mtx_buf);
         MUTEX_READLOCK(env, bhp->mtx_buf);
@@ -1096,7 +1096,7 @@ alloc: /* Allocate a new buffer header and data space. */
     }
 
     MVCC_MPROTECT(bhp->buf, mfp->pagesize,
-                  PROT_READ | (dirty || extending || F_ISSET(bhp, BH_DIRTY) ? PROT_WRITE : 0));
+                  PROT_READ | (dirty || extending || f_isset((bhp)->flags, BH_DIRTY) ? PROT_WRITE : 0));
 
 #ifdef DIAGNOSTIC
     MUTEX_LOCK(env, hp->mtx_hash);
@@ -1107,7 +1107,7 @@ alloc: /* Allocate a new buffer header and data space. */
         DB_ASSERT(env, !mvcc || read_lsnp == NULL || bhp->td_off == INVALID_ROFF ||
                            BH_OWNED_BY(env, bhp, txn) ||
                            (BH_VISIBLE(env, bhp, read_lsnp, vlsn) &&
-                            (next_bhp == NULL || F_ISSET(next_bhp, BH_FROZEN) ||
+                            (next_bhp == NULL || f_isset((next_bhp)->flags, BH_FROZEN) ||
                              (next_bhp->td_off != INVALID_ROFF &&
                               (BH_OWNER(env, next_bhp)->status != TXN_COMMITTED ||
                                IS_ZERO_LSN(BH_OWNER(env, next_bhp)->last_lsn) ||
@@ -1177,13 +1177,13 @@ alloc: /* Allocate a new buffer header and data space. */
      * We want to switch threads as often as possible, and at awkward
      * times.  Yield every time we get a new page to ensure contention.
      */
-    if (F_ISSET(env->dbenv, DB_ENV_YIELDCPU))
+    if (f_isset((env->dbenv)->flags, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
 
     DB_ASSERT(env, alloc_bhp == NULL);
     DB_ASSERT(env, !(dirty || extending) || atomic_read_relaxed(&hp->hash_page_dirty) > 0);
-    DB_ASSERT(env, BH_REFCOUNT(bhp) > 0 && !F_ISSET(bhp, BH_FREED | BH_FROZEN | BH_TRASH));
+    DB_ASSERT(env, BH_REFCOUNT(bhp) > 0 && !f_isset((bhp)->flags, BH_FREED | BH_FROZEN | BH_TRASH));
 
     *(void **)addrp = bhp->buf;
     return 0;
@@ -1194,7 +1194,7 @@ err: /*
      * In that case, check that it has in fact been freed.
      */
     DB_ASSERT(env, ret != 0 || flags != DB_MPOOL_FREE || bhp == NULL ||
-                       (F_ISSET(bhp, BH_FREED) && !SH_CHAIN_HASNEXT(bhp, vc)));
+                       (f_isset((bhp)->flags, BH_FREED) && !SH_CHAIN_HASNEXT(bhp, vc)));
 
     if (bhp != NULL) {
         if (b_incr)
@@ -1297,7 +1297,7 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
          */
         gen = bhp->gen;
         if ((gen & BH_GEN_INFLUX) != 0 ||
-            F_ISSET(bhp, BH_DIRTY | BH_FREED | BH_FROZEN | BH_TRASH | BH_CALLPGIN | BH_EXCLUSIVE) ||
+            f_isset((bhp)->flags, BH_DIRTY | BH_FREED | BH_FROZEN | BH_TRASH | BH_CALLPGIN | BH_EXCLUSIVE) ||
             !SH_CHAIN_SINGLETON(bhp, vc)) {
             __memp_opt_why[1]++;
             __memp_opt_flags = bhp->flags;

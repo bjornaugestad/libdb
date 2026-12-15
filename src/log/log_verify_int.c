@@ -203,7 +203,7 @@ static int __log_vrfy_proc(
      */
     *step = 0;
 
-    if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
+    if (f_isset((lvh)->flags, DB_LOG_VERIFY_FORWARD)) {
         /* Commits are not abort/beginnings. */
         if (NOTCOMMIT(type) &&
             ((ret = __lv_log_fwdscr_onrec(lvh, txnp->txnid, prev_lsn, lsn)) != 0))
@@ -211,7 +211,7 @@ static int __log_vrfy_proc(
         if (SKIP_FORWARD_CHK(type))
             goto out;
     } else { /* Verifying */
-        if (F_ISSET(lvh, DB_LOG_VERIFY_VERBOSE))
+        if (f_isset((lvh)->flags, DB_LOG_VERIFY_VERBOSE))
             __db_errx(lvh->dbenv->env,
                       DB_STR_A("2539", "[%lu][%lu] Verifying log record of type %s", "%lu %lu %s"),
                       (u_long)lsn.file, (u_long)lsn.offset, LOGTYPE_NAME(lvh, type));
@@ -219,15 +219,15 @@ static int __log_vrfy_proc(
          * If verifying a log range and we've passed the initial part
          * which may have partial txns, remove the PARTIAL bit.
          */
-        if (F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL) && LOG_COMPARE(&lsn, &(lvh->valid_lsn)) >= 0) {
+        if (f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL) && LOG_COMPARE(&lsn, &(lvh->valid_lsn)) >= 0) {
             lvh->valid_lsn.offset = lvh->valid_lsn.file = 0;
-            F_CLR(lvh, DB_LOG_VERIFY_PARTIAL);
+            f_clear(&(lvh)->flags, DB_LOG_VERIFY_PARTIAL);
         }
 
         if ((ret = __lv_new_logfile_vrfy(lvh, &lsn)) != 0)
             ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
         /* If only verify a db file, ignore logs about other dbs. */
-        if (F_ISSET(lvh, DB_LOG_VERIFY_DBFILE) && fileid != INVAL_DBREGID &&
+        if (f_isset((lvh)->flags, DB_LOG_VERIFY_DBFILE) && fileid != INVAL_DBREGID &&
             (ret = __lv_vrfy_for_dbfile(lvh, fileid, &dovrfy)) != 0)
             goto err;
         if (!dovrfy)
@@ -263,7 +263,7 @@ static int __lv_on_bam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
     if ((ret = __lv_dbregid_to_dbtype(lvh, fileid, &dbtype)) == 0 && dbtype != DB_BTREE &&
         dbtype != DB_RECNO && dbtype != DB_HASH)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_BTREE);
-    if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+    if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
     return ret;
 }
@@ -274,7 +274,7 @@ static int __lv_on_ham_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
     DBTYPE dbtype;
     if ((ret = __lv_dbregid_to_dbtype(lvh, fileid, &dbtype)) == 0 && dbtype != DB_HASH)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_HASH);
-    if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+    if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
     return ret;
 }
@@ -285,7 +285,7 @@ static int __lv_on_heap_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
     DBTYPE dbtype;
     if ((ret = __lv_dbregid_to_dbtype(lvh, fileid, &dbtype)) == 0 && dbtype != DB_HEAP)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_HEAP);
-    if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+    if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
     return ret;
 }
@@ -296,7 +296,7 @@ static int __lv_on_qam_log(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid)
     DBTYPE dbtype;
     if ((ret = __lv_dbregid_to_dbtype(lvh, fileid, &dbtype)) == 0 && dbtype != DB_QUEUE)
         ret = __lv_log_mismatch(lvh, lsn, dbtype, DB_QUEUE);
-    if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+    if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
         ret = 0;
     return ret;
 }
@@ -1181,7 +1181,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
      * We don't call LOG_VRFY_PROC macro here, so we have to copy the code
      * snippet in __log_vrfy_proc here.
      */
-    if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
+    if (f_isset((lvh)->flags, DB_LOG_VERIFY_FORWARD)) {
         if ((ret = __lv_log_fwdscr_onrec(lvh, argp->txnp->txnid, argp->prev_lsn, *lsnp)) != 0)
             goto err;
         goto out;
@@ -1233,7 +1233,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
             if ((ret = __os_strdup(env, fregp->fname, &(freg.fname))) != 0)
                 goto err;
 
-        if (!IS_DBREG_OPEN(opcode) && !F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
+        if (!IS_DBREG_OPEN(opcode) && !f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL)) {
             /* It's likely that the DBREG_OPEN is not seen.*/
             __db_msg(env,
                      DB_STR_A("2541",
@@ -1318,7 +1318,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
      */
     if (!IS_DBREG_OPEN(opcode) && (ret = __get_filelife(lvh, argp->fileid, &pflife)) != 0) {
         if (ret == DB_NOTFOUND) {
-            if (!F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
+            if (!f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL)) {
                 __db_errx(env,
                           DB_STR_A("2543",
                                    "[%lu][%lu] Wrong dbreg operation sequence,"
@@ -1859,7 +1859,7 @@ int __fop_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         return ret;
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
-    if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
+    if (f_isset((lvh)->flags, DB_LOG_VERIFY_FORWARD)) {
         /*
          * Since we get the fname-fuid map when iterating from end to
          * beginning, we only store the latest file name, that's the
@@ -2527,7 +2527,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
      * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
      * this txn will be taken as an aborted txn.
      */
-    if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
+    if (f_isset((lvh)->flags, DB_LOG_VERIFY_FORWARD)) {
         if ((ret = __lv_log_fwdscr_oncmt(lvh, *lsnp, argp->txnp->txnid, 0, argp->timestamp)) != 0)
             goto err;
 
@@ -2546,7 +2546,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto err;
     if ((ret = __get_txn_vrfy_info(lvh, argp->txnp->txnid, &ptvi)) != 0 && ret != DB_NOTFOUND)
         goto err;
-    if (ret == DB_NOTFOUND && !F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
+    if (ret == DB_NOTFOUND && !f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL)) {
         if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
             (ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->txnp->txnid, &started)) ==
                 0 &&
@@ -2566,7 +2566,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     }
 
     if (ptvi == NULL) {
-        if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+        if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
             ret = 0;
         goto out;
     }
@@ -2590,7 +2590,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto err;
 
     /* Report txn stats. */
-    if (F_ISSET(lvh, DB_LOG_VERIFY_VERBOSE))
+    if (f_isset((lvh)->flags, DB_LOG_VERIFY_VERBOSE))
         __db_msg(env,
                  DB_STR_A("2548",
                           "[%lu][%lu] The number of active, committed and aborted "
@@ -2653,7 +2653,7 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 
     LOG_VRFY_PROC(lvh, *lsnp, argp, INVAL_DBREGID);
 
-    if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
+    if (f_isset((lvh)->flags, DB_LOG_VERIFY_FORWARD)) {
         tsinfo.lsn = *lsnp;
         tsinfo.timestamp = argp->timestamp;
         tsinfo.logtype = argp->type;
@@ -2763,7 +2763,7 @@ static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninf
                   (u_long)cvp->ckp_lsn.offset, (u_long)txninfop->txnid,
                   (u_long)txninfop->first_lsn.file, (u_long)txninfop->first_lsn.offset);
         lvinfo->flags |= DB_LOG_VERIFY_ERR;
-        if (!F_ISSET(lvinfo, DB_LOG_VERIFY_CAF))
+        if (!f_isset((lvinfo)->flags, DB_LOG_VERIFY_CAF))
             /* Stop the iteration. */
             ret = DB_LOG_VERIFY_BAD;
     }
@@ -2796,7 +2796,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
      * The __lv_log_fwdscr_oncmt call must precede LOG_VRFY_PROC otherwise
      * this txn will be taken as an aborted txn.
      */
-    if (F_ISSET(lvh, DB_LOG_VERIFY_FORWARD)) {
+    if (f_isset((lvh)->flags, DB_LOG_VERIFY_FORWARD)) {
         if ((ret = __lv_log_fwdscr_oncmt(lvh, argp->c_lsn, argp->child, argp->txnp->txnid, 0)) != 0)
             goto err;
         if ((ret = __lv_log_fwdscr_onrec(lvh, argp->txnp->txnid, argp->prev_lsn, *lsnp)) != 0)
@@ -2810,7 +2810,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     /* Update parent txn info. */
     if ((ret = __get_txn_vrfy_info(lvh, argp->txnp->txnid, &ptvi)) != 0 && ret != DB_NOTFOUND)
         goto err;
-    if (ret == DB_NOTFOUND && !F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
+    if (ret == DB_NOTFOUND && !f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL)) {
         if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->txnp->txnid, &started)) ==
              0) &&
@@ -2829,7 +2829,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi == NULL) {
-        if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+        if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
             ret = 0;
         goto out;
     }
@@ -2855,7 +2855,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     /* Update child txn info. */
     if ((ret = __get_txn_vrfy_info(lvh, argp->child, &ptvi2)) != 0 && ret != DB_NOTFOUND)
         goto err;
-    if (ret == DB_NOTFOUND && !F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
+    if (ret == DB_NOTFOUND && !f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL)) {
         if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->child, &started)) == 0) &&
             started != 0) {
@@ -2873,7 +2873,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi2 == NULL) {
-        if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+        if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
             ret = 0;
         goto out;
     }
@@ -2937,7 +2937,7 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if ((ret = __get_txn_vrfy_info(lvh, argp->txnp->txnid, &ptvi)) != 0 && ret != DB_NOTFOUND)
         goto err;
 
-    if (ret == DB_NOTFOUND && !F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
+    if (ret == DB_NOTFOUND && !f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL)) {
         if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->txnp->txnid, &started)) ==
              0) &&
@@ -2956,7 +2956,7 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi == NULL) {
-        if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+        if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
             ret = 0;
         goto out;
     }
@@ -3025,7 +3025,7 @@ static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsn, int32_t t
     ret = 0;
     if ((ret = __get_latest_timestamp_info(lvh, *lsn, &ltsinfo)) == 0) {
         DB_ASSERT(lvh->dbenv->env, ltsinfo != NULL);
-        if (ltsinfo->timestamp >= timestamp && F_ISSET(lvh, DB_LOG_VERIFY_VERBOSE)) {
+        if (ltsinfo->timestamp >= timestamp && f_isset((lvh)->flags, DB_LOG_VERIFY_VERBOSE)) {
             __db_errx(lvh->dbenv->env,
                       DB_STR_A("2559",
                                "[%lu][%lu] [WARNING] This log record of type %s "
@@ -3073,7 +3073,7 @@ static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const D
              * It's likely that we are verifying a subset of logs
              * and the DBREG_OPEN is outside the range.
              */
-            if (!F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+            if (!f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
                 __db_msg(lvh->dbenv->env,
                          DB_STR_A("2560",
                                   "[%lu][%lu] Transaction %lx is updating a "
@@ -3095,7 +3095,7 @@ cont:
         goto err;
 
     /* If can't find the txn, there is an internal error. */
-    if (ret == DB_NOTFOUND && !F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL)) {
+    if (ret == DB_NOTFOUND && !f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL)) {
         /*
          * If verifying from middle, it's expected that txns begun
          * before start are not found.
@@ -3120,7 +3120,7 @@ cont:
 
     /* Can't proceed without the txn info. */
     if (pvti == NULL) {
-        if (ret == DB_NOTFOUND && F_ISSET(lvh, DB_LOG_VERIFY_PARTIAL))
+        if (ret == DB_NOTFOUND && f_isset((lvh)->flags, DB_LOG_VERIFY_PARTIAL))
             ret = 0;
         goto out;
     }
@@ -3341,7 +3341,7 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
     if ((ret = __del_txn_pages(lvinfo, lvinfo->aborted_txnid)) != 0 && ret != DB_NOTFOUND)
         goto err; /* Some txns may have updated no pages. */
     ret = __get_txn_vrfy_info(lvinfo, lvinfo->aborted_txnid, &ptvi);
-    if (ret == DB_NOTFOUND && !F_ISSET(lvinfo, DB_LOG_VERIFY_PARTIAL)) {
+    if (ret == DB_NOTFOUND && !f_isset((lvinfo)->flags, DB_LOG_VERIFY_PARTIAL)) {
         /*
          * If verifying from slsn and the txn abtid started before
          * slsn, it's expected that we can't find the txn.
@@ -3362,7 +3362,7 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
         ON_ERROR(lvinfo, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi == NULL) {
-        if (ret == DB_NOTFOUND && F_ISSET(lvinfo, DB_LOG_VERIFY_PARTIAL))
+        if (ret == DB_NOTFOUND && f_isset((lvinfo)->flags, DB_LOG_VERIFY_PARTIAL))
             ret = 0;
         goto out;
     }
@@ -3370,7 +3370,7 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
     lvinfo->ntxn_abort++;
     lvinfo->ntxn_active--;
     /* Report txn stats. */
-    if (F_ISSET(lvinfo, DB_LOG_VERIFY_VERBOSE)) {
+    if (f_isset((lvinfo)->flags, DB_LOG_VERIFY_VERBOSE)) {
         __db_msg(
             lvinfo->dbenv->env,
             DB_STR_A("2567", "[%lu][%lu] Txn %lx aborted after this log record.", "%lu %lu %lx"),

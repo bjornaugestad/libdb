@@ -158,10 +158,10 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
          */
         if (rep->version == DB_REPVERSION_44) {
             REP_SYSTEM_LOCK(env);
-            F_SET(rep, REP_F_NIMDBS_LOADED);
+            f_set(&(rep)->flags, REP_F_NIMDBS_LOADED);
             REP_SYSTEM_UNLOCK(env);
         }
-        if (F_ISSET(rep, REP_F_NIMDBS_LOADED))
+        if (f_isset((rep)->flags, REP_F_NIMDBS_LOADED))
             ret = __rep_verify_match(env, &rp->lsn, savetime);
         else {
             /*
@@ -207,9 +207,9 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
         if (abbrev) {
             RPRINT(env,
                    (env, DB_VERB_REP_SYNC, "send UPDATE_REQ, merely to check for NIMDB refresh"));
-            F_SET(rep, REP_F_ABBREVIATED);
+            f_set(&(rep)->flags, REP_F_ABBREVIATED);
         } else
-            F_CLR(rep, REP_F_ABBREVIATED);
+            f_clear(&(rep)->flags, REP_F_ABBREVIATED);
         ZERO_LSN(rep->first_lsn);
         ZERO_LSN(rep->ckp_lsn);
         ret = 0;
@@ -370,7 +370,7 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
         return ret;
     d = &data_dbt;
     memset(d, 0, sizeof(data_dbt));
-    F_SET(logc, DB_LOG_SILENT_ERR);
+    f_set(&(logc)->flags, DB_LOG_SILENT_ERR);
     ret = __logc_get(logc, &rp->lsn, d, DB_SET);
     /*
      * If the LSN was invalid, then we might get a DB_NOTFOUND
@@ -385,7 +385,7 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
      * a better source.
      */
     if (ret == DB_NOTFOUND) {
-        if (F_ISSET(rep, REP_F_CLIENT)) {
+        if (f_isset((rep)->flags, REP_F_CLIENT)) {
             (void)__logc_close(logc);
             return DB_NOTFOUND;
         }
@@ -511,7 +511,7 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
 
     if (ret != 0)
         goto err;
-    F_SET(db_rep, DBREP_OPENFILES);
+    f_set(&(db_rep)->flags, DBREP_OPENFILES);
 
     /*
      * If we've just updated the env handle timestamp, then we would get
@@ -637,11 +637,11 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
         goto out;
     }
 
-    F_SET(db_rep->rep_db, DB_AM_RECOVER);
+    f_set(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
     ret = __db_truncate(db_rep->rep_db, ip, NULL, &unused);
     MUTEX_LOCK(env, rep->mtx_clientdb);
-    F_CLR(db_rep->rep_db, DB_AM_RECOVER);
+    f_clear(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
 
     REP_SYSTEM_LOCK(env);
     STAT(rep->stat.st_log_queued = 0);

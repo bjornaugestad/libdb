@@ -67,7 +67,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
      * Check the version, the database may be out of date.
      */
     vers = hm->dbmeta.version;
-    if (F_ISSET(dbp, DB_AM_SWAP))
+    if (f_isset((dbp)->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
     case 1:
@@ -78,7 +78,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
     }
 
     /* Swap the page if needed. */
-    if (F_ISSET(dbp, DB_AM_SWAP) && (ret = __heap_mswap((PAGE *)hm)) != 0)
+    if (f_isset((dbp)->flags, DB_AM_SWAP) && (ret = __heap_mswap((PAGE *)hm)) != 0)
         return ret;
 
     /* Check application info against metadata info. */
@@ -159,10 +159,10 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
         h->bytes = meta->bytes;
         h->region_size = meta->region_size;
 
-        if (PGNO(meta) == PGNO_BASE_MD && !F_ISSET(dbp, DB_AM_RECOVER))
+        if (PGNO(meta) == PGNO_BASE_MD && !f_isset((dbp)->flags, DB_AM_RECOVER))
             __memp_set_last_pgno(mpf, meta->dbmeta.last_pgno);
     } else {
-        DB_ASSERT(dbp->env, IS_RECOVERING(dbp->env) || F_ISSET(dbp, DB_AM_RECOVER));
+        DB_ASSERT(dbp->env, IS_RECOVERING(dbp->env) || f_isset((dbp)->flags, DB_AM_RECOVER));
     }
 
 err: /* Put the metadata page back. */
@@ -209,7 +209,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         return EINVAL;
     }
 
-    if (F_ISSET(dbp, DB_AM_INMEM)) {
+    if (f_isset((dbp)->flags, DB_AM_INMEM)) {
         /* Build the meta-data page. */
         pgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
@@ -243,7 +243,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
 
         /* Build the meta-data page. */
         pginfo.db_pagesize = dbp->pgsize;
-        pginfo.flags = F_ISSET(dbp, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
+        pginfo.flags = f_isset((dbp)->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pginfo.type = dbp->type;
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
@@ -256,7 +256,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 0, 0,
                                buf, dbp->pgsize, 1,
-                               F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                               f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
             goto err;
         meta = NULL;
 
@@ -269,7 +269,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 1, 0,
                                buf, dbp->pgsize, 1,
-                               F_ISSET(dbp, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
+                               f_isset((dbp)->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
             goto err;
         region = NULL;
     }
@@ -364,9 +364,9 @@ static void __heap_init_meta(DB *dbp, HEAPMETA *meta, db_pgno_t pgno, DB_LSN *ls
     meta->dbmeta.magic = DB_HEAPMAGIC;
     meta->dbmeta.version = DB_HEAPVERSION;
     meta->dbmeta.pagesize = dbp->pgsize;
-    if (F_ISSET(dbp, DB_AM_CHKSUM))
+    if (f_isset((dbp)->flags, DB_AM_CHKSUM))
         fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
-    if (F_ISSET(dbp, DB_AM_ENCRYPT)) {
+    if (f_isset((dbp)->flags, DB_AM_ENCRYPT)) {
         meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
         meta->crypto_magic = meta->dbmeta.magic;

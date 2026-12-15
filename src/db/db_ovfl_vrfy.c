@@ -182,7 +182,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
          * referenced multiply from a single Btree leaf page.
          */
         if (flags_isset(flags, DB_ST_OVFL_LEAF)) {
-            if (F_ISSET(pip, VRFY_OVFL_LEAFSEEN)) {
+            if (f_isset((pip)->flags, VRFY_OVFL_LEAFSEEN)) {
                 EPRINT(
                     (env,
                      DB_STR_A("0680", "Page %lu: overflow page linked twice from leaf or data page",
@@ -191,7 +191,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
                 ret = DB_VERIFY_BAD;
                 goto err;
             }
-            F_SET(pip, VRFY_OVFL_LEAFSEEN);
+            f_set(&(pip)->flags, VRFY_OVFL_LEAFSEEN);
         }
 
         /*

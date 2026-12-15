@@ -126,7 +126,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * page duplicate cursor.  If we knew this cursor will not be used in
      * an update, we could avoid this, but we don't have that information.
      */
-    if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE) && !F_ISSET(dbp, DB_AM_RECOVER) &&
+    if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE) && !f_isset((dbp)->flags, DB_AM_RECOVER) &&
         dbp->log_filename != NULL && !IS_REP_CLIENT(env) &&
         !(__db_fname_cache() && __txn_fname_recorded(env, txn, dbp->log_filename))) {
         MUTEX_LOCK(env, dbp->mutex);
@@ -141,7 +141,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     TAILQ_FOREACH(dbc, &cqp->free_queue, links)
     if (dbtype == dbc->dbtype) {
         TAILQ_REMOVE(&cqp->free_queue, dbc, links);
-        F_CLR(dbc, ~DBC_OWN_LID);
+        f_clear(&(dbc)->flags, ~DBC_OWN_LID);
         break;
     }
     CQ_UNLOCK(env, cqp);
@@ -191,13 +191,13 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
              * close, all cursors in the secondary when we
              * associate.
              */
-            if (CDB_LOCKING(env) && F_ISSET(dbp, DB_AM_SECONDARY))
+            if (CDB_LOCKING(env) && f_isset((dbp)->flags, DB_AM_SECONDARY))
                 memcpy(dbc->lock.fileid, dbp->s_primary->fileid, DB_FILE_ID_LEN);
             else
                 memcpy(dbc->lock.fileid, dbp->fileid, DB_FILE_ID_LEN);
 
             if (CDB_LOCKING(env)) {
-                if (F_ISSET(env->dbenv, DB_ENV_CDB_ALLDB)) {
+                if (f_isset((env->dbenv)->flags, DB_ENV_CDB_ALLDB)) {
                     /*
                      * If we are doing a single lock per
                      * environment, set up the global
@@ -267,18 +267,18 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * as well.  This doesn't apply to CDS group transactions, where the
      * cursor can simply use the transaction's locker directly.
      */
-    if (!CDB_LOCKING(env) && txn != NULL && F_ISSET(txn, TXN_FAMILY) &&
-        (F_ISSET(dbc, DBC_OWN_LID) || dbc->lref == NULL || envlid)) {
+    if (!CDB_LOCKING(env) && txn != NULL && f_isset((txn)->flags, TXN_FAMILY) &&
+        (f_isset((dbc)->flags, DBC_OWN_LID) || dbc->lref == NULL || envlid)) {
         if (LOCKING_ON(env)) {
             if (dbc->lref == NULL) {
                 if ((ret = __lock_id(env, NULL, &dbc->lref)) != 0)
                     goto err;
-                F_SET(dbc, DBC_OWN_LID);
+                f_set(&(dbc)->flags, DBC_OWN_LID);
             }
             if ((ret = __lock_addfamilylocker(env, txn->txnid, dbc->lref->id, 1)) != 0)
                 goto err;
         }
-        F_SET(dbc, DBC_FAMILY);
+        f_set(&(dbc)->flags, DBC_FAMILY);
         txn = NULL;
     }
 
@@ -314,7 +314,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
             if (dbc->lref == NULL) {
                 if ((ret = __lock_id(env, NULL, &dbc->lref)) != 0)
                     goto err;
-                F_SET(dbc, DBC_OWN_LID);
+                f_set(&(dbc)->flags, DBC_OWN_LID);
             }
             /*
              * If we are threaded then we need to set the
@@ -335,7 +335,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      *
      * __dbc_get is used by all access methods, so this should be safe.
      */
-    if (F_ISSET(dbp, DB_AM_SECONDARY))
+    if (f_isset((dbp)->flags, DB_AM_SECONDARY))
         dbc->get = dbc->c_get = __dbc_secondary_get_pp;
 
     /*
@@ -343,22 +343,22 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * a full search avoids taking write locks necessary to maintain
      * consistent numbering.
      */
-    if (flags_isset(flags, DB_CURSOR_BULK) && dbtype == DB_BTREE && !F_ISSET(dbp, DB_AM_RECNUM))
-        F_SET(dbc, DBC_BULK);
+    if (flags_isset(flags, DB_CURSOR_BULK) && dbtype == DB_BTREE && !f_isset((dbp)->flags, DB_AM_RECNUM))
+        f_set(&(dbc)->flags, DBC_BULK);
     if (flags_isset(flags, DB_CURSOR_TRANSIENT))
-        F_SET(dbc, DBC_TRANSIENT);
+        f_set(&(dbc)->flags, DBC_TRANSIENT);
     if (flags_isset(flags, DBC_OPD))
-        F_SET(dbc, DBC_OPD);
-    if (F_ISSET(dbp, DB_AM_RECOVER) || flags_isset(flags, DB_RECOVER))
-        F_SET(dbc, DBC_RECOVER);
-    if (F_ISSET(dbp, DB_AM_COMPENSATE))
-        F_SET(dbc, DBC_DONTLOCK);
+        f_set(&(dbc)->flags, DBC_OPD);
+    if (f_isset((dbp)->flags, DB_AM_RECOVER) || flags_isset(flags, DB_RECOVER))
+        f_set(&(dbc)->flags, DBC_RECOVER);
+    if (f_isset((dbp)->flags, DB_AM_COMPENSATE))
+        f_set(&(dbc)->flags, DBC_DONTLOCK);
     /*
     * If this database is exclusive then the cursor
     * does not need to get locks.
     */
-    if (F2_ISSET(dbp, DB2_AM_EXCL)) {
-        F_SET(dbc, DBC_DONTLOCK);
+    if (f2_isset(dbp, DB2_AM_EXCL)) {
+        f_set(&(dbc)->flags, DBC_DONTLOCK);
         if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE)) {
             /*
              * Exclusive databases can only have one active
@@ -394,7 +394,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      */
     if (LOGGING_ON(env) &&
         ((LOG *)env->lg_handle->reginfo.primary)->persist.version < DB_LOGVERSION_LATCHING)
-        F_SET(dbc, DBC_DOWNREV);
+        f_set(&(dbc)->flags, DBC_DOWNREV);
 #endif
 
     /* Refresh the DBC internal structure. */
@@ -453,7 +453,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
 
     CQ_LOCK(env, cqp);
     TAILQ_INSERT_TAIL(&cqp->active_queue, dbc, links);
-    F_SET(dbc, DBC_ACTIVE);
+    f_set(&(dbc)->flags, DBC_ACTIVE);
     CQ_UNLOCK(env, cqp);
 
     *dbcp = dbc;
@@ -548,7 +548,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
 
         /* No need for a cursor put;  we're done. */
 #ifdef HAVE_COMPRESSION
-    } else if (DB_IS_COMPRESSED(dbp) && !F_ISSET(dbp, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
+    } else if (DB_IS_COMPRESSED(dbp) && !f_isset((dbp)->flags, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
                LIST_FIRST(&dbp->f_primaries) == NULL) {
         ret = __dbc_put(dbc, key, data, flags);
 #endif
@@ -608,7 +608,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
 
 err: /* Close the cursor. */
     if (!DB_RETOK_DBPUT(ret))
-        F_SET(dbc, DBC_ERROR);
+        f_set(&(dbc)->flags, DBC_ERROR);
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -638,9 +638,9 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
     DEBUG_LWRITE(dbc, txn, "DB->del", key, NULL, flags);
 
 #ifdef HAVE_COMPRESSION
-    if (DB_IS_COMPRESSED(dbp) && !F_ISSET(dbp, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
+    if (DB_IS_COMPRESSED(dbp) && !f_isset((dbp)->flags, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
         LIST_FIRST(&dbp->f_primaries) == NULL) {
-        F_SET(dbc, DBC_TRANSIENT);
+        f_set(&(dbc)->flags, DBC_TRANSIENT);
         ret = __dbc_bulk_del(dbc, key, flags);
         goto err;
     }
@@ -654,7 +654,7 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
      * this.
      */
     memset(&data, 0, sizeof(data));
-    F_SET(&data, DB_DBT_USERMEM);
+    f_set(&(&data)->flags, DB_DBT_USERMEM);
     tkey = *key;
 
     f_init = flags_isset(flags, DB_MULTIPLE_KEY) ? DB_GET_BOTH : DB_SET;
@@ -694,8 +694,8 @@ bulk_next:
     }
 
     /* We're not interested in the data -- do not return it. */
-    F_SET(&tkey, DB_DBT_ISSET);
-    F_SET(&data, DB_DBT_ISSET);
+    f_set(&(&tkey)->flags, DB_DBT_ISSET);
+    f_set(&(&data)->flags, DB_DBT_ISSET);
 
     /*
      * Optimize the simple cases.  For all AMs if we don't have secondaries
@@ -722,7 +722,7 @@ bulk_next:
      * The ordinary AM-independent alternative will work just fine;
      * it'll just be slower.
      */
-    if (!F_ISSET(dbp, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
+    if (!f_isset((dbp)->flags, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
         LIST_FIRST(&dbp->f_primaries) == NULL) {
 #ifdef HAVE_QUEUE
         if (dbp->type == DB_QUEUE) {
@@ -744,7 +744,7 @@ bulk_next:
             DBC *sdbc;
             sdbc = dbc;
 #ifdef HAVE_PARTITION
-            if (F_ISSET(dbc, DBC_PARTITIONED))
+            if (f_isset((dbc)->flags, DBC_PARTITIONED))
                 sdbc = ((PART_CURSOR *)dbc->internal)->sub_cursor;
 #endif
             if (sdbc->internal->opd == NULL) {
@@ -754,7 +754,7 @@ bulk_next:
         }
 #endif
 
-        if (!F_ISSET(dbp, DB_AM_DUP)) {
+        if (!f_isset((dbp)->flags, DB_AM_DUP)) {
             ret = dbc->am_del(dbc, 0);
             goto next;
         }
@@ -773,8 +773,8 @@ bulk_next:
         if (flags_isset(flags, DB_MULTIPLE_KEY))
             break;
 
-        F_SET(&tkey, DB_DBT_ISSET);
-        F_SET(&data, DB_DBT_ISSET);
+        f_set(&(&tkey)->flags, DB_DBT_ISSET);
+        f_set(&(&data)->flags, DB_DBT_ISSET);
         if ((ret = __dbc_get(dbc, &tkey, &data, f_next)) != 0) {
             if (ret == DB_NOTFOUND)
                 ret = 0;
@@ -789,7 +789,7 @@ next:
     }
 err: /* Discard the cursor. */
     if (!DB_RETOK_DBDEL(ret))
-        F_SET(dbc, DBC_ERROR);
+        f_set(&(dbc)->flags, DBC_ERROR);
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -806,7 +806,7 @@ int __db_sync(DB *dbp)
     ret = 0;
 
     /* If the database was read-only, we're done. */
-    if (F_ISSET(dbp, DB_AM_RDONLY))
+    if (f_isset((dbp)->flags, DB_AM_RDONLY))
         return 0;
 
     /* If it's a Recno tree, write the backing source text file. */
@@ -814,7 +814,7 @@ int __db_sync(DB *dbp)
         ret = __ram_writeback(dbp);
 
     /* If the database was never backed by a database file, we're done. */
-    if (F_ISSET(dbp, DB_AM_INMEM))
+    if (f_isset((dbp)->flags, DB_AM_INMEM))
         return ret;
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp))
@@ -870,8 +870,8 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
          */
         memset(&key, 0, sizeof(DBT));
         memset(&data, 0, sizeof(DBT));
-        F_SET(&key, DB_DBT_PARTIAL | DB_DBT_USERMEM);
-        F_SET(&data, DB_DBT_PARTIAL | DB_DBT_USERMEM);
+        f_set(&(&key)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
+        f_set(&(&data)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
         if ((ret = __dbc_get(sdbc, &key, &data, (STD_LOCKING(sdbc) ? DB_RMW : 0) | DB_FIRST)) ==
             DB_NOTFOUND) {
             build = 1;
@@ -879,7 +879,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
         }
 
         if (ret != 0)
-            F_SET(sdbc, DBC_ERROR);
+            f_set(&(sdbc)->flags, DBC_ERROR);
         if ((t_ret = __dbc_close(sdbc)) != 0 && ret == 0)
             ret = t_ret;
 
@@ -902,7 +902,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
     sdbp->stored_close = sdbp->close;
     sdbp->close = __db_secondary_close_pp;
 
-    F_SET(sdbp, DB_AM_SECONDARY);
+    f_set(&(sdbp)->flags, DB_AM_SECONDARY);
 
     if (flags_isset(flags, DB_IMMUTABLE_KEY))
         fld_set(&(sdbp->s_assoc_flags), DB_ASSOC_IMMUTABLE_KEY);
@@ -952,7 +952,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
                     continue;
                 goto err;
             }
-            if (F_ISSET(&skey, DB_DBT_MULTIPLE)) {
+            if (f_isset((&skey)->flags, DB_DBT_MULTIPLE)) {
 #ifdef DIAGNOSTIC
                 __db_check_skeyset(sdbp, &skey);
 #endif
@@ -997,7 +997,7 @@ err:
  */
 static int __db_secondary_get(DB *sdbp, DB_TXN *txn, DBT *skey, DBT *data, uint32_t flags)
 {
-    DB_ASSERT(sdbp->env, F_ISSET(sdbp, DB_AM_SECONDARY));
+    DB_ASSERT(sdbp->env, f_isset((sdbp)->flags, DB_AM_SECONDARY));
     return (__db_pget_pp(sdbp, txn, skey, NULL, data, flags));
 }
 
@@ -1017,7 +1017,7 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
      * will have already been refreshed, we just need to call
      * __db_close to free the data.
      */
-    if (!F_ISSET(sdbp, DB_AM_OPEN_CALLED)) {
+    if (!f_isset((sdbp)->flags, DB_AM_OPEN_CALLED)) {
         doclose = 1;
         goto done;
     }

@@ -44,7 +44,7 @@ int __log_open(ENV *env)
         goto err;
 
     /* If we created the region, initialize it. */
-    if (F_ISSET(&dblp->reginfo, REGION_CREATE))
+    if (f_isset((&dblp->reginfo)->flags, REGION_CREATE))
         if ((ret = __log_init(env, dblp)) != 0)
             goto err;
 
@@ -71,7 +71,7 @@ int __log_open(ENV *env)
      */
     env->lg_handle = dblp;
 
-    if (F_ISSET(&dblp->reginfo, REGION_CREATE)) {
+    if (f_isset((&dblp->reginfo)->flags, REGION_CREATE)) {
         /*
          * We first take the log file size from the environment, if
          * specified.  If that wasn't set, default it.  Regardless,
@@ -160,7 +160,7 @@ err:
          * normal-close path frees it in __log_env_refresh.  Free it here
          * to match, before we detach and lose the primary reference.
          */
-        if (F_ISSET(env, ENV_PRIVATE) && F_ISSET(&dblp->reginfo, REGION_CREATE) &&
+        if (f_isset((env)->flags, ENV_PRIVATE) && f_isset((&dblp->reginfo)->flags, REGION_CREATE) &&
             (lp = dblp->reginfo.primary) != NULL && lp->buffer_off != INVALID_ROFF)
             __env_alloc_free(&dblp->reginfo, R_ADDR(&dblp->reginfo, lp->buffer_off));
         (void)__env_region_detach(env, &dblp->reginfo, 0);
@@ -337,7 +337,7 @@ static int __log_recover(DB_LOG *dblp)
      */
     if ((ret = __log_cursor(env, &logc)) != 0)
         return ret;
-    F_SET(logc, DB_LOG_LOCKED);
+    f_set(&(logc)->flags, DB_LOG_LOCKED);
     memset(&dbt, 0, sizeof(dbt));
     if ((ret = __logc_get(logc, &lsn, &dbt, DB_SET)) != 0)
         goto err;
@@ -346,7 +346,7 @@ static int __log_recover(DB_LOG *dblp)
      * Read to the end of the file.  This may fail at some point, so
      * turn off error messages.
      */
-    F_SET(logc, DB_LOG_SILENT_ERR);
+    f_set(&(logc)->flags, DB_LOG_SILENT_ERR);
     while (__logc_get(logc, &lsn, &dbt, DB_NEXT) == 0) {
         if (dbt.size < sizeof(uint32_t))
             continue;
@@ -359,7 +359,7 @@ static int __log_recover(DB_LOG *dblp)
              */
             lp->cached_ckp_lsn = lsn;
     }
-    F_CLR(logc, DB_LOG_SILENT_ERR);
+    f_clear(&(logc)->flags, DB_LOG_SILENT_ERR);
 
     /*
      * We now know where the end of the log is.  Set the first LSN that
@@ -853,7 +853,7 @@ int __log_env_refresh(ENV *env)
      * that this gets done, but in case the application has forgotten to
      * flush for durability, it's the polite thing to do.
      */
-    if (F_ISSET(env, ENV_PRIVATE) && (t_ret = __log_flush(env, NULL)) != 0 && ret == 0)
+    if (f_isset((env)->flags, ENV_PRIVATE) && (t_ret = __log_flush(env, NULL)) != 0 && ret == 0)
         ret = t_ret;
 
     if ((t_ret = __dbreg_close_files(env, 0)) != 0 && ret == 0)
@@ -867,7 +867,7 @@ int __log_env_refresh(ENV *env)
      */
     MUTEX_LOCK(env, lp->mtx_filelist);
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
-    if (F_ISSET(fnp, DB_FNAME_NOTLOGGED) &&
+    if (f_isset((fnp)->flags, DB_FNAME_NOTLOGGED) &&
         (t_ret = __dbreg_close_id_int(env, fnp, DBREG_CLOSE, 1)) != 0)
         ret = t_ret;
     MUTEX_UNLOCK(env, lp->mtx_filelist);
@@ -877,7 +877,7 @@ int __log_env_refresh(ENV *env)
      * filesystem-backed or system shared memory regions, that memory isn't
      * owned by any particular process.
      */
-    if (F_ISSET(env, ENV_PRIVATE)) {
+    if (f_isset((env)->flags, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /* Discard the flush mutex. */
         if ((t_ret = __mutex_free(env, &lp->mtx_flush)) != 0 && ret == 0)

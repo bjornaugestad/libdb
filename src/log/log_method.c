@@ -353,9 +353,9 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
         mapped_flags = 0;
         __env_map_flags(LogMap, sizeof(LogMap), &flags, &mapped_flags);
         if (on)
-            F_SET(dblp, mapped_flags);
+            f_set(&(dblp)->flags, mapped_flags);
         else
-            F_CLR(dblp, mapped_flags);
+            f_clear(&(dblp)->flags, mapped_flags);
     } else {
         /*
          * DB_LOG_IN_MEMORY, DB_TXN_NOSYNC and DB_TXN_WRITE_NOSYNC
@@ -363,7 +363,7 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
          * clear all current settings.
          */
         if (on && flags_isset(flags, DB_LOG_IN_MEMORY))
-            F_CLR(dbenv, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
+            f_clear(&(dbenv)->flags, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
 
         if (on)
             fld_set(&(dbenv->lg_flags), flags);

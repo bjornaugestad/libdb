@@ -71,7 +71,7 @@ WRAPPED_CLASS(DbTxn, DbTxnImp, DB_TXN)
 #define DB_ERROR_DBT(dbenv, caller, dbt, policy)                                                   \
     DbEnv::runtime_error_dbt(dbenv, caller, dbt, policy)
 
-#define DB_OVERFLOWED_DBT(dbt) (F_ISSET(dbt, DB_DBT_USERMEM) && dbt->size > dbt->ulen)
+#define DB_OVERFLOWED_DBT(dbt) (f_isset((dbt)->flags, DB_DBT_USERMEM) && dbt->size > dbt->ulen)
 
 /* values for Db::flags_ */
 #define DB_CXX_PRIVATE_ENV 0x00000001

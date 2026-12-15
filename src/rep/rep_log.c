@@ -78,7 +78,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
      * REPCTL_LOG_END flag.
      */
     if ((ret = __logc_get(logc, &log_end, &data_dbt, DB_LAST)) != 0) {
-        if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER))
+        if (ret == DB_NOTFOUND && f_isset((rep)->flags, REP_F_MASTER))
             ret = 0;
         goto err;
     }
@@ -100,7 +100,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
      * VERIFY_FAIL.
      */
     if (ret == 0 && repth.lsn.file != 1 && flags == DB_FIRST) {
-        if (F_ISSET(rep, REP_F_CLIENT))
+        if (f_isset((rep)->flags, REP_F_CLIENT))
             ret = DB_NOTFOUND;
         else
             (void)__rep_send_message(env, eid, REP_VERIFY_FAIL, &repth.lsn, NULL, 0, 0);
@@ -120,7 +120,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
          */
         if (ret == 0)
             ret = __logc_get(logc, &repth.lsn, &data_dbt, DB_CURRENT);
-        if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER)) {
+        if (ret == DB_NOTFOUND && f_isset((rep)->flags, REP_F_MASTER)) {
             ret = 0;
             goto err;
         }
@@ -163,7 +163,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
          * ourselves have reached STARTUPDONE.
          */
         end_flag = (LOG_COMPARE(&repth.lsn, &log_end) >= 0 &&
-                    (F_ISSET(rep, REP_F_MASTER) || rep->stat.st_startup_complete))
+                    (f_isset((rep)->flags, REP_F_MASTER) || rep->stat.st_startup_complete))
                        ? REPCTL_LOG_END
                        : 0;
         /*
@@ -387,8 +387,8 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
      * set REPCTL_LOG_END on this message.  We want the end of the
      * bulk buffer to be marked as the end.
      */
-    save_flags = F_ISSET(rp, REPCTL_LOG_END | REPCTL_PERM);
-    F_CLR(&tmprp, REPCTL_LOG_END | REPCTL_PERM);
+    save_flags = f_isset((rp)->flags, REPCTL_LOG_END | REPCTL_PERM);
+    f_clear(&(&tmprp)->flags, REPCTL_LOG_END | REPCTL_PERM);
     is_dup = ret = save_ret = 0;
     for (ep = (uint8_t *)rec->data + rec->size, p = (uint8_t *)rec->data; p < ep;) {
         /*
@@ -417,7 +417,7 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
                 "log_rep_split: p %#lx ep %#lx logrec data %#lx, size %lu (%#lx)", P_TO_ULONG(p),
                 P_TO_ULONG(ep), P_TO_ULONG(logrec.data), (u_long)logrec.size, (u_long)logrec.size));
         if (p >= ep && save_flags)
-            F_SET(&tmprp, save_flags);
+            f_set(&(&tmprp)->flags, save_flags);
         /*
          * A previous call to __rep_apply indicated an earlier
          * record is a dup and the next_new_lsn we are waiting for.
@@ -568,13 +568,13 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
              * We'll just ignore the error and this message.
              * It will get rerequested if needed.
              */
-            if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER))
+            if (ret == DB_NOTFOUND && f_isset((rep)->flags, REP_F_MASTER))
                 ret = 0;
             goto err;
         }
         if (LOG_COMPARE(&firstlsn, &rp->lsn) > 0) {
             /* Case 3 */
-            if (F_ISSET(rep, REP_F_CLIENT)) {
+            if (f_isset((rep)->flags, REP_F_CLIENT)) {
                 ret = DB_NOTFOUND;
                 goto err;
             }
@@ -591,7 +591,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
              * it if we're the master.  Return DB_NOTFOUND if
              * we are the client.
              */
-            if (F_ISSET(rep, REP_F_MASTER)) {
+            if (f_isset((rep)->flags, REP_F_MASTER)) {
                 __db_errx(env, DB_STR_A("3501", "Request for LSN [%lu][%lu] not found", "%lu %lu"),
                           (u_long)rp->lsn.file, (u_long)rp->lsn.offset);
                 ret = 0;
@@ -634,7 +634,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
              * return DB_NOTFOUND so that we send a REREQUEST
              * back to the requester and it can ask for more.
              */
-            if (ret == DB_NOTFOUND && F_ISSET(rep, REP_F_MASTER))
+            if (ret == DB_NOTFOUND && f_isset((rep)->flags, REP_F_MASTER))
                 ret = 0;
             break;
         }
@@ -838,7 +838,7 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
     }
 
     rep->sync_state = SYNC_OFF;
-    F_SET(rep, REP_F_NIMDBS_LOADED);
+    f_set(&(rep)->flags, REP_F_NIMDBS_LOADED);
     ret = __rep_notify_threads(env, AWAIT_NIMDB);
     REP_SYSTEM_UNLOCK(env);
     if (ret != 0)
@@ -920,7 +920,7 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
              * If we're a client servicing a request
              * just return DB_NOTFOUND.
              */
-            if (F_ISSET(rep, REP_F_MASTER)) {
+            if (f_isset((rep)->flags, REP_F_MASTER)) {
                 ret = 0;
                 (void)__rep_send_message(env, eid, REP_VERIFY_FAIL, &rp->lsn, NULL, 0, 0);
             } else

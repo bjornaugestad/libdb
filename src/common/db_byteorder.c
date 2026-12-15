@@ -37,11 +37,11 @@ int __db_byteorder(ENV *env, int lorder)
     case 0:
         break;
     case 1234:
-        if (!F_ISSET(env, ENV_LITTLEENDIAN))
+        if (!f_isset((env)->flags, ENV_LITTLEENDIAN))
             return DB_SWAPBYTES;
         break;
     case 4321:
-        if (F_ISSET(env, ENV_LITTLEENDIAN))
+        if (f_isset((env)->flags, ENV_LITTLEENDIAN))
             return DB_SWAPBYTES;
         break;
     default:

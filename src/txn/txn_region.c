@@ -34,7 +34,7 @@ int __txn_open(ENV *env)
         goto err;
 
     /* If we created the region, initialize it. */
-    if (F_ISSET(&mgr->reginfo, REGION_CREATE))
+    if (f_isset((&mgr->reginfo)->flags, REGION_CREATE))
         if ((ret = __txn_init(env, mgr)) != 0)
             goto err;
 
@@ -158,7 +158,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
 
     /* S5: recycle TXN_DETAILs through a region free list, off __env_alloc. */
     if (getenv("DB_TXN_FREELIST") != NULL)
-        F_SET(region, TXN_REGION_FREELIST);
+        f_set(&(region)->flags, TXN_REGION_FREELIST);
 
     region->maxtxns = dbenv->tx_max;
     region->inittxns = dbenv->tx_init;
@@ -300,7 +300,7 @@ int __txn_env_refresh(ENV *env)
         ret = t_ret;
 
     /* Detach from the region. */
-    if (F_ISSET(env, ENV_PRIVATE)) {
+    if (f_isset((env)->flags, ENV_PRIVATE)) {
         reginfo->mtx_alloc = MUTEX_INVALID;
         /*
          * RFC 0015 S4: MVCC-writer mutexes retained in the region cache
@@ -500,7 +500,7 @@ int __txn_reap_si_details(ENV *env)
     TXN_SYSTEM_LOCK(env);
     for (td = SH_TAILQ_FIRST(&region->mvcc_txn, __txn_detail); td != NULL; td = next_td) {
         next_td = SH_TAILQ_NEXT(td, links, __txn_detail);
-        if (!F_ISSET(td, TXN_DTL_SNAPSHOT))
+        if (!f_isset((td)->flags, TXN_DTL_SNAPSHOT))
             continue;
         /*
          * Re-test and claim under mvcc_mtx: mvcc_ref is only stable
@@ -513,9 +513,9 @@ int __txn_reap_si_details(ENV *env)
         mvcc_mtx = td->mvcc_mtx;
         MUTEX_LOCK(env, mvcc_mtx);
         free_it =
-            F_ISSET(td, TXN_DTL_SNAPSHOT) && td->mvcc_ref == 0 && atomic_read(&td->si_ref) == 0;
+            f_isset((td)->flags, TXN_DTL_SNAPSHOT) && td->mvcc_ref == 0 && atomic_read(&td->si_ref) == 0;
         if (free_it)
-            F_CLR(td, TXN_DTL_SNAPSHOT);
+            f_clear(&(td)->flags, TXN_DTL_SNAPSHOT);
         MUTEX_UNLOCK(env, mvcc_mtx);
         if (!free_it)
             continue;
@@ -573,7 +573,7 @@ int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
         reuse = getenv("DB_NO_MVCC_MTX_REUSE") != NULL ? 0 : 1;
 
     mgr = env->tx_handle;
-    if (reuse && !F_ISSET(env->dbenv, DB_ENV_FAILCHK) && region->free_mvcc_mtx != INVALID_ROFF &&
+    if (reuse && !f_isset((env->dbenv)->flags, DB_ENV_FAILCHK) && region->free_mvcc_mtx != INVALID_ROFF &&
         region->free_mvcc_n < region->free_mvcc_max) {
         mv = R_ADDR(&mgr->reginfo, region->free_mvcc_mtx);
         mv[region->free_mvcc_n++] = *mtxp;
@@ -628,9 +628,9 @@ int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
      * the reaper frees td and we then touch freed region memory.
      */
     need_free =
-        (--td->mvcc_ref == 0) && F_ISSET(td, TXN_DTL_SNAPSHOT) && atomic_read(&td->si_ref) == 0;
+        (--td->mvcc_ref == 0) && f_isset((td)->flags, TXN_DTL_SNAPSHOT) && atomic_read(&td->si_ref) == 0;
     if (need_free)
-        F_CLR(td, TXN_DTL_SNAPSHOT);
+        f_clear(&(td)->flags, TXN_DTL_SNAPSHOT);
     MUTEX_UNLOCK(env, td->mvcc_mtx);
 
     if (need_free) {

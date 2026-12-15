@@ -49,14 +49,14 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
             cp->lock_mode != DB_LOCK_NG);
          */
         if (del) {
-            F_SET(cp, C_DELETED);
+            f_set(&(cp)->flags, C_DELETED);
             /*
              * If we're deleting the item, we can't
              * keep a streaming offset cached.
              */
             cp->stream_start_pgno = PGNO_INVALID;
         } else
-            F_CLR(cp, C_DELETED);
+            f_clear(&(cp)->flags, C_DELETED);
 
 #ifdef HAVE_COMPRESSION
         /*
@@ -73,7 +73,7 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
          * deletes before an update, setting it here is
          * sufficient.
          */
-        F_SET(cp, C_COMPRESS_MODIFIED);
+        f_set(&(cp)->flags, C_COMPRESS_MODIFIED);
 #endif
 
         ++(*countp);
@@ -236,9 +236,9 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
      * Transfer the deleted flag from the top-level cursor to the
      * created one.
      */
-    if (F_ISSET(orig_cp, C_DELETED)) {
-        F_SET(cp, C_DELETED);
-        F_CLR(orig_cp, C_DELETED);
+    if (f_isset((orig_cp)->flags, C_DELETED)) {
+        f_set(&(cp)->flags, C_DELETED);
+        f_clear(&(orig_cp)->flags, C_DELETED);
     }
 
     /* Stack the cursors and reset the initial cursor's index. */

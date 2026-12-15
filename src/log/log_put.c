@@ -109,7 +109,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 
     if (IS_REP_MASTER(env) && db_rep->send == NULL) {
 #ifdef HAVE_REPLICATION_THREADS
-        if (F_ISSET(env, ENV_THREAD) && APP_IS_REPMGR(env)) {
+        if (f_isset((env)->flags, ENV_THREAD) && APP_IS_REPMGR(env)) {
             if ((ret = __repmgr_autostart(env)) != 0)
                 return ret;
         } else
@@ -1016,8 +1016,8 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
          * we need to flush the log to commit.  If so,
          * use the maximal lsn for any committing thread.
          */
-        do_flush = F_ISSET(commit, DB_COMMIT_FLUSH);
-        F_CLR(commit, DB_COMMIT_FLUSH);
+        do_flush = f_isset((commit)->flags, DB_COMMIT_FLUSH);
+        f_clear(&(commit)->flags, DB_COMMIT_FLUSH);
         SH_TAILQ_INSERT_HEAD(&lp->free_commits, commit, links, __db_commit);
         if (do_flush) {
             lp->in_flush--;
@@ -1180,7 +1180,7 @@ done:
             ncommit++;
             DB_HOFF_WOKE_ONE;
         } else if (first == 1) {
-            F_SET(commit, DB_COMMIT_FLUSH);
+            f_set(&(commit)->flags, DB_COMMIT_FLUSH);
             MUTEX_UNLOCK(env, commit->mtx_txnwait);
             SH_TAILQ_REMOVE(&lp->commits, commit, links, __db_commit);
             /*
@@ -1408,12 +1408,12 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
      * call logged named the wrong culprit on every log file creation.
      */
 #ifdef HAVE_FILESYSTEM_NOTZERO
-    if (lp->w_off == 0 && !F_ISSET(dblp, DBLOG_DIRECT) && !__os_fs_notzero()) {
+    if (lp->w_off == 0 && !f_isset((dblp)->flags, DBLOG_DIRECT) && !__os_fs_notzero()) {
 #else
-    if (lp->w_off == 0 && !F_ISSET(dblp, DBLOG_DIRECT)) {
+    if (lp->w_off == 0 && !f_isset((dblp)->flags, DBLOG_DIRECT)) {
 #endif
         (void)__db_file_extend(env, dblp->lfhp, lp->log_size);
-        if (F_ISSET(dblp, DBLOG_ZERO))
+        if (f_isset((dblp)->flags, DBLOG_ZERO))
             (void)__db_zero_extend(env, dblp->lfhp, 0, lp->log_size / lp->buffer_size,
                                    lp->buffer_size);
     }
@@ -1422,7 +1422,7 @@ static int __log_write(DB_LOG *dblp, void *addr, uint32_t len)
      * Seek to the offset in the file (someone may have written it
      * since we last did).
      */
-    if ((ret = F_ISSET(dblp, DBLOG_DIRECT)
+    if ((ret = f_isset((dblp)->flags, DBLOG_DIRECT)
                    ? __log_write_direct(dblp, addr, len)
                    : __os_io(env, DB_IO_WRITE, dblp->lfhp, 0, 0, lp->w_off, len, addr, &nw)) != 0) {
 #if defined(HAVE_DST)
@@ -1540,8 +1540,8 @@ static int __log_newfh(DB_LOG *dblp, int create)
     }
 
     flags = DB_OSO_SEQ | (create ? DB_OSO_CREATE : 0) |
-            (F_ISSET(dblp, DBLOG_DIRECT) ? DB_OSO_DIRECT : 0) |
-            (F_ISSET(dblp, DBLOG_DSYNC) ? DB_OSO_DSYNC : 0);
+            (f_isset((dblp)->flags, DBLOG_DIRECT) ? DB_OSO_DIRECT : 0) |
+            (f_isset((dblp)->flags, DBLOG_DSYNC) ? DB_OSO_DSYNC : 0);
 
     /* Get the path of the new file and open it. */
     dblp->lfname = lp->lsn.file;
@@ -1825,7 +1825,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
     ret = 0;
     data = NULL;
 
-    if (flags_isset(flags, DB_LOG_NOT_DURABLE) || (dbp != NULL && F_ISSET(dbp, DB_AM_NOT_DURABLE))) {
+    if (flags_isset(flags, DB_LOG_NOT_DURABLE) || (dbp != NULL && f_isset((dbp)->flags, DB_AM_NOT_DURABLE))) {
         if (txnp == NULL)
             return 0;
         is_durable = 0;
@@ -1941,7 +1941,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                     memcpy(bp, dbt->data, dbt->size);
             }
             /* Process fields that need to be byte swapped. */
-            if (dbp != NULL && F_ISSET(dbp, DB_AM_SWAP)) {
+            if (dbp != NULL && f_isset((dbp)->flags, DB_AM_SWAP)) {
                 if (sp->type == LOGREC_HDR && dbt != NULL && has_data == 0)
                     __db_recordswap(op, dbt->size, bp, NULL, 0);
                 else if (sp->type == LOGREC_HDR) {
@@ -1972,7 +1972,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                 pghdrstart = (PAGE *)bp;
                 if (header->size != 0)
                     memcpy(bp, header->data, header->size);
-                if (has_data == 0 && F_ISSET(dbp, DB_AM_SWAP) &&
+                if (has_data == 0 && f_isset((dbp)->flags, DB_AM_SWAP) &&
                     (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, NULL, 0)) != 0)
                     return ret;
                 bp += header->size;
@@ -1986,7 +1986,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                 LOGCOPY_32(env, bp, &zero);
                 bp += sizeof(uint32_t);
             } else {
-                if (F_ISSET(dbp, DB_AM_SWAP) &&
+                if (f_isset((dbp)->flags, DB_AM_SWAP) &&
                     (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, (DBT *)data,
                                          0)) != 0)
                     return ret;
@@ -1994,7 +1994,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                 bp += sizeof(data->size);
                 if (data->size != 0)
                     memcpy(bp, data->data, data->size);
-                if (F_ISSET(dbp, DB_AM_SWAP) && F_ISSET(data, DB_DBT_APPMALLOC))
+                if (f_isset((dbp)->flags, DB_AM_SWAP) && f_isset((data)->flags, DB_DBT_APPMALLOC))
                     __os_free(env, data->data);
                 bp += data->size;
             }

@@ -24,7 +24,7 @@ int __os_unlink(ENV *env, const char *path, int overwrite_test)
         __db_msg(env, DB_STR_A("0160", "fileops: unlink %s", "%s"), path);
 
     /* Optionally overwrite the contents of the file to enhance security. */
-    if (dbenv != NULL && overwrite_test && F_ISSET(dbenv, DB_ENV_OVERWRITE))
+    if (dbenv != NULL && overwrite_test && f_isset((dbenv)->flags, DB_ENV_OVERWRITE))
         (void)__db_file_multi_write(env, path);
 
     LAST_PANIC_CHECK_BEFORE_IO(env);
