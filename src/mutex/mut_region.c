@@ -216,7 +216,6 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
         __db_errx(env, DB_STR("2015", "Unable to acquire/release a mutex; check configuration"));
         return ret;
     }
-#ifdef HAVE_SHARED_LATCHES
     if ((ret = __mutex_alloc(env, MTX_MUTEX_TEST, DB_MUTEX_SHARED, &mutex)) != 0 ||
         (ret = __mutex_lock(env, mutex)) != 0 ||
         (ret = __mutex_tryrdlock(env, mutex)) != DB_LOCK_NOTGRANTED ||
@@ -227,7 +226,6 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
                   DB_STR("2016", "Unable to acquire/release a shared latch; check configuration"));
         return ret;
     }
-#endif
 
     return 0;
 }

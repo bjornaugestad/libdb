@@ -97,7 +97,6 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     }
 
     if (ret == 0) {
-#if defined(HAVE_FCNTL_F_SETFD)
         /* Deny file descriptor access to any child process. */
         if ((fcntl_flags = fcntl(fhp->fd, F_GETFD)) == -1 ||
             fcntl(fhp->fd, F_SETFD, fcntl_flags | FD_CLOEXEC) == -1) {
@@ -106,8 +105,6 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
             ret = __os_posix_err(ret);
             goto err;
         }
-#else
-#endif
 
 done:
         F_SET(fhp, DB_FH_OPENED);

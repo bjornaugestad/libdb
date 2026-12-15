@@ -48,9 +48,7 @@ uint32_t __env_struct_sig(void)
     i = 0;
 #define __ADD(s) (t[i++] = sizeof(struct s))
 
-#ifdef HAVE_MUTEX_SUPPORT
     __ADD(__db_mutex_stat);
-#endif
     __ADD(__db_lock_stat);
     __ADD(__db_lock_hstat);
     __ADD(__db_lock_pstat);
@@ -79,12 +77,8 @@ uint32_t __env_struct_sig(void)
     __ADD(__db_mpool_fstat_int);
     __ADD(__mpoolfile);
     __ADD(__bh);
-#ifdef HAVE_MUTEX_SUPPORT
     __ADD(__db_mutexregion);
-#endif
-#ifdef HAVE_MUTEX_SUPPORT
     __ADD(__db_mutex_t);
-#endif
     __ADD(__db_reg_env);
     __ADD(__db_region);
     __ADD(__rep);
@@ -174,9 +168,7 @@ uint32_t __env_struct_sig(void)
     __ADD(__db_mpool_hash);
     __ADD(__bh_frozen_p);
     __ADD(__bh_frozen_a);
-#ifdef HAVE_MUTEX_SUPPORT
     __ADD(__db_mutexmgr);
-#endif
     __ADD(__fh_t);
     __ADD(__db_partition);
     __ADD(__part_internal);

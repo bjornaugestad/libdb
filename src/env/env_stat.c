@@ -115,7 +115,6 @@ static int __env_stat_print(ENV *env, uint32_t flags)
             return ret;
     }
 
-#ifdef HAVE_MUTEX_SUPPORT
     /*
      * Dump the mutexes last.  If DB_STAT_CLEAR is set this will
      * clear out the mutex counters and we want to see them in
@@ -126,7 +125,6 @@ static int __env_stat_print(ENV *env, uint32_t flags)
         if ((ret = __mutex_stat_print(env, flags)) != 0)
             return ret;
     }
-#endif
 
     return 0;
 }

@@ -9,9 +9,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #include <tcl.h>
-#endif
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
 #include "dbinc/tcl_db.h"

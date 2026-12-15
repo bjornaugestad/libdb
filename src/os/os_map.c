@@ -10,21 +10,13 @@
 
 #include "db_int.h"
 
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #include <sys/mman.h>
 
-#ifdef HAVE_SHMGET
 #include <sys/ipc.h>
 #include <sys/shm.h>
-#endif
-#endif
 
 static int __os_map(ENV *, char *, DB_FH *, size_t, int, int, void **);
-#ifdef HAVE_SHMGET
 static int __shm_mode(ENV *);
-#else
-static int __no_system_mem(ENV *);
-#endif
 
 /*
  *	Create/join a shared memory region.
@@ -67,7 +59,6 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
          * threaded.  If we reach this point, we know we're public, so
          * it's an error.
          */
-#if defined(HAVE_SHMGET)
         {
             key_t segid;
             int id, mode;
@@ -155,11 +146,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 
             /* Optionally lock the memory down. */
             if (F_ISSET(env, ENV_LOCKDOWN)) {
-#ifdef HAVE_SHMCTL_SHM_LOCK
                 ret = shmctl(id, SHM_LOCK, NULL) == 0 ? 0 : __os_get_syserr();
-#else
-                ret = DB_OPNOTSUP;
-#endif
                 if (ret != 0) {
                     __db_syserr(
                         env, ret,
@@ -173,9 +160,6 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 
             return 0;
         }
-#else
-        return (__no_system_mem(env));
-#endif
     }
 
     {
@@ -245,7 +229,6 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
         return (DB_GLOBAL(j_region_unmap)(dbenv, infop->addr));
 
     if (F_ISSET(env, ENV_SYSTEM_MEM)) {
-#ifdef HAVE_SHMGET
         int segid;
 
         /*
@@ -272,9 +255,6 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
         }
 
         return 0;
-#else
-        return (__no_system_mem(env));
-#endif
     }
 
     if (F_ISSET(env, ENV_LOCKDOWN))
@@ -471,7 +451,6 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
     return 0;
 }
 
-#ifdef HAVE_SHMGET
 #ifndef SHM_R
 #define SHM_R 0400
 #endif
@@ -506,14 +485,3 @@ static int __shm_mode(ENV *env)
         mode |= SHM_W >> 6;
     return mode;
 }
-#else
-/*
- *	No system memory environments error message.
- */
-static int __no_system_mem(env)
-ENV *env;
-{
-    __db_errx(env, DB_STR("0128", "architecture doesn't support environments in system memory"));
-    return DB_OPNOTSUP;
-}
-#endif /* HAVE_SHMGET */

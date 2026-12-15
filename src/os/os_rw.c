@@ -20,11 +20,9 @@
 int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint32_t relative,
     uint32_t io_len, uint8_t *buf, size_t *niop)
 {
-#if defined(HAVE_PREAD) && defined(HAVE_PWRITE)
     DB_ENV *dbenv;
     off_t offset;
     ssize_t nio;
-#endif
     int ret;
 
     /*
@@ -38,7 +36,6 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
     DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);
     DB_ASSERT(env, (pgno == 0 && pgsize == 0) || relative == 0);
 
-#if defined(HAVE_PREAD) && defined(HAVE_PWRITE)
     dbenv = env == NULL ? NULL : env->dbenv;
 
     if ((offset = relative) == 0)
@@ -126,7 +123,6 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         return 0;
     }
 slow:
-#endif
     MUTEX_LOCK(env, fhp->mtx_fh);
 
     if ((ret = __os_seek(env, fhp, pgno, pgsize, relative)) != 0)

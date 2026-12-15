@@ -79,12 +79,7 @@ int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint3
      * Check for a 0 size -- the HP MPE/iX architecture has st_blksize,
      * but it's always 0.
      */
-#ifdef HAVE_STRUCT_STAT_ST_BLKSIZE
     if (iosizep != NULL && (*iosizep = sb.st_blksize) == 0)
         *iosizep = DB_DEF_IOSIZE;
-#else
-    if (iosizep != NULL)
-        *iosizep = DB_DEF_IOSIZE;
-#endif
     return 0;
 }

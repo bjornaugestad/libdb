@@ -14,10 +14,8 @@ void __os_abort(ENV *env)
 {
     __os_stack(env); /* Try and get a stack trace. */
 
-#ifdef HAVE_ABORT
     abort(); /* Try and drop core. */
              /* NOTREACHED */
-#endif
 #ifdef SIGABRT
     (void)raise(SIGABRT); /* Try and drop core. */
 #endif

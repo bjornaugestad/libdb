@@ -10,10 +10,8 @@
 
 #include "db_int.h"
 
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #ifdef macintosh
 #include <TFileSpec.h>
-#endif
 #endif
 
 /*

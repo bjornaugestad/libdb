@@ -9,9 +9,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #include <tcl.h>
-#endif
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 #include "dbinc/tcl_db.h"
@@ -29,9 +27,7 @@ static int	bdb_DbRemove (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_DbRename (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_Version (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
-#ifdef HAVE_64BIT_TYPES
 static int	bdb_SeqOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB_SEQUENCE **);
-#endif
 
 static int	heap_callback (DB *dbp, const DBT *, const DBT *, DBT *);
 
@@ -141,9 +137,7 @@ berkdb_Cmd(notused, interp, objc, objv)
         "env",
         "envremove",
         "open",
-#ifdef HAVE_64BIT_TYPES
         "sequence",
-#endif
         "version",
 #ifdef CONFIG_TEST
         /* All below are compatibility functions */
@@ -173,9 +167,7 @@ berkdb_Cmd(notused, interp, objc, objv)
         BDB_ENV,
         BDB_ENVREMOVE,
         BDB_OPEN,
-#ifdef HAVE_64BIT_TYPES
         BDB_SEQUENCE,
-#endif
         BDB_VERSION,
 #ifdef CONFIG_TEST
         BDB_HCREATEX,	BDB_HSEARCHX,	BDB_HDESTROYX,
@@ -188,14 +180,10 @@ berkdb_Cmd(notused, interp, objc, objv)
     };
     static int env_id = 0;
     static int db_id = 0;
-#ifdef HAVE_64BIT_TYPES
     static int seq_id = 0;
-#endif
 
     DB *dbp, *hrdbp, *hsdbp;
-#ifdef HAVE_64BIT_TYPES
     DB_SEQUENCE *seq;
-#endif
 #ifdef CONFIG_TEST
     DBM *ndbmp;
     static int ndbm_id = 0;
@@ -351,7 +339,6 @@ berkdb_Cmd(notused, interp, objc, objv)
             result = TCL_ERROR;
         }
         break;
-#ifdef HAVE_64BIT_TYPES
     case BDB_SEQUENCE:
         snprintf(newname, sizeof(newname), "seq%d", seq_id);
         ip = _NewInfo(interp, NULL, newname, I_SEQ);
@@ -373,7 +360,6 @@ berkdb_Cmd(notused, interp, objc, objv)
             result = TCL_ERROR;
         }
         break;
-#endif
 #ifdef CONFIG_TEST
     case BDB_HCREATEX:
     case BDB_HSEARCHX:
@@ -2919,7 +2905,6 @@ error:
     return result;
 }
 
-#ifdef HAVE_64BIT_TYPES
 /*
  *	Implements the "Seq_create/Seq_open" command.
  */
@@ -3156,7 +3141,6 @@ error:		if (*seqp != NULL)
     }
     return result;
 }
-#endif
 
 /*
  *	Implements the DB_ENV->remove and DB->remove command.

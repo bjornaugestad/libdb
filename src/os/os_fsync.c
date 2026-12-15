@@ -61,10 +61,8 @@ int __os_fsync(ENV *env, DB_FH *fhp)
          */
         if (ret == ENOTSUP)
             RETRY_CHK((fsync(fhp->fd)), ret);
-#elif defined(HAVE_FDATASYNC)
-        RETRY_CHK((fdatasync(fhp->fd)), ret);
 #else
-        RETRY_CHK((fsync(fhp->fd)), ret);
+        RETRY_CHK((fdatasync(fhp->fd)), ret);
 #endif
     }
 

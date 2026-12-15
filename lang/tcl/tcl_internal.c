@@ -9,9 +9,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #include <tcl.h>
-#endif
 #include "dbinc/tcl_db.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -208,7 +206,6 @@ _SetListElemInt(interp, list, elem1, elem2)
     return (Tcl_ListObjAppendElement(interp, list, thislist));
 }
 
-#ifdef HAVE_64BIT_TYPES
 int
 _SetListElemWideInt(interp, list, elem1, elem2)
     Tcl_Interp *interp;
@@ -228,7 +225,6 @@ _SetListElemWideInt(interp, list, elem1, elem2)
         return TCL_ERROR;
     return (Tcl_ListObjAppendElement(interp, list, thislist));
 }
-#endif /* HAVE_64BIT_TYPES */
 
 int
 _SetListRecnoElem(interp, list, elem1, elem2, e2size)

@@ -344,7 +344,6 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
     __db_msgadd(env, mbp, " %d%% ",
                 DB_PCT(mutexp->mutex_set_wait, mutexp->mutex_set_wait + mutexp->mutex_set_nowait));
 
-#if defined(HAVE_SHARED_LATCHES)
     if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
         __db_msgadd(env, mbp, " rd ");
         if ((value = mutexp->mutex_set_rd_wait) < 10000000)
@@ -359,7 +358,6 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
                     DB_PCT(mutexp->mutex_set_rd_wait,
                            mutexp->mutex_set_rd_wait + mutexp->mutex_set_rd_nowait));
     }
-#endif
 
     if (F_ISSET(mutexp, DB_MUTEX_LOCKED))
         __db_msgadd(env, mbp, "%s]", dbenv->thread_id_string(dbenv, mutexp->pid, mutexp->tid, buf));
@@ -506,9 +504,7 @@ void __mutex_clear(ENV *env, db_mutex_t mutex)
     mutexp = MUTEXP_SET(env, mutex);
 
     mutexp->mutex_set_wait = mutexp->mutex_set_nowait = 0;
-#ifdef HAVE_SHARED_LATCHES
     mutexp->mutex_set_rd_wait = mutexp->mutex_set_rd_nowait = 0;
-#endif
 #ifdef HAVE_MUTEX_HYBRID
     mutexp->hybrid_wait = mutexp->hybrid_wakeup = 0;
 #endif

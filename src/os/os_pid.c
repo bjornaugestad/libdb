@@ -30,13 +30,6 @@ void __os_id(DB_ENV *dbenv, pid_t *pidp, db_threadid_t *tidp)
     }
 
     if (tidp != NULL) {
-#if defined(HAVE_PTHREAD_SELF)
         *tidp = pthread_self();
-#else
-        /*
-         * Default to just getpid.
-         */
-        DB_THREADID_INIT(*tidp);
-#endif
     }
 }

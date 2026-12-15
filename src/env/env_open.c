@@ -835,10 +835,8 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     if ((t_ret = __env_ref_decrement(env)) != 0 && ret == 0)
         ret = t_ret;
 
-#ifdef HAVE_MUTEX_SUPPORT
     if (MUTEX_ON(env) && (t_ret = __mutex_env_refresh(env)) != 0 && ret == 0)
         ret = t_ret;
-#endif
     /* Free memory for thread tracking. */
     if (env->reginfo != NULL) {
         if (F_ISSET(env, ENV_PRIVATE)) {
@@ -1006,7 +1004,6 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
 
     infop = env->reginfo;
 
-#ifdef HAVE_MUTEX_SUPPORT
     /*
      * Initialize the mutex regions first before ENV_ENTER().
      * Mutexes need to be 'on' when attaching to an existing env
@@ -1016,7 +1013,6 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
         goto err;
     /* The MUTEX_REQUIRED() in __env_alloc() expects this to be set. */
     infop->mtx_alloc = ((REGENV *)infop->primary)->mtx_regenv;
-#endif
     /*
      * Initialize thread tracking and enter the API.
      */

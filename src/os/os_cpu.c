@@ -10,10 +10,8 @@
 
 #include "db_int.h"
 
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #if defined(HAVE_PSTAT_GETDYNAMIC)
 #include <sys/pstat.h>
-#endif
 #endif
 
 /*

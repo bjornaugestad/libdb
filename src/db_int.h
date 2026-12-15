@@ -259,11 +259,7 @@ typedef struct __fn {
 #define	STAT_SET_VERB(env, cat, subcat, val, newval, id1, id2)	NOP_STATEMENT
 #endif
 
-#if defined HAVE_SIMPLE_THREAD_TYPE
 #define DB_THREADID_INIT(t) ((t) = 0)
-#else
-#define DB_THREADID_INIT(t)	memset(&(t), 0, sizeof(t))
-#endif
 
 
 /*

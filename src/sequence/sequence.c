@@ -15,7 +15,6 @@
 #include "dbinc/txn.h"
 #include "dbinc_auto/sequence_ext.h"
 
-#ifdef HAVE_64BIT_TYPES
 /*
  * Sequences must be architecture independent but they are stored as user
  * data in databases so the code here must handle the byte ordering.  We
@@ -872,14 +871,3 @@ static int __seq_chk_cachesize(ENV *env, int32_t cachesize, db_seq_t max, db_seq
     return 0;
 }
 
-#else  /* !HAVE_64BIT_TYPES */
-
-int db_sequence_create(seqp, dbp, flags)
-DB_SEQUENCE **seqp;
-DB *dbp;
-uint32_t flags;
-{
-    __db_errx(dbp->env, DB_STR("4015", "library build did not include support for sequences"));
-    return DB_OPNOTSUP;
-}
-#endif /* HAVE_64BIT_TYPES */

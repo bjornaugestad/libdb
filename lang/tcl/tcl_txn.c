@@ -9,9 +9,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #include <tcl.h>
-#endif
 #include "dbinc/tcl_db.h"
 
 static int tcl_TxnCommit (Tcl_Interp *, int, Tcl_Obj * CONST *, DB_TXN *, DBTCL_INFO *);

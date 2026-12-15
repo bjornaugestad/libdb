@@ -7,12 +7,9 @@
  */
 
 #include "db_config.h"
-#ifdef HAVE_64BIT_TYPES
 
 #include "db_int.h"
-#ifdef HAVE_SYSTEM_INCLUDE_FILES
 #include <tcl.h>
-#endif
 #include "dbinc/tcl_db.h"
 #include "dbinc_auto/sequence_ext.h"
 
@@ -548,4 +545,3 @@ tcl_SeqGetFlags(interp, objc, objv, seq)
 
     return result;
 }
-#endif /* HAVE_64BIT_TYPES */

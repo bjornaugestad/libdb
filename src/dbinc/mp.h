@@ -882,21 +882,11 @@ typedef struct __bh_sample {
         (bhp) = (BH *)((uint8_t *)(bhp) - (bhp)->align_off);                                      \
     } while (0)
 
-#ifdef linux
 #define MVCC_MPROTECT(buf, sz, mode)                                                               \
     do {                                                                                           \
         int __ret = mprotect((buf), (sz), (mode));                                                 \
         DB_ASSERT(env, __ret == 0);                                                                \
     } while (0)
-#else
-#define MVCC_MPROTECT(buf, sz, mode)                                                               \
-    do {                                                                                           \
-        if (!F_ISSET(env, ENV_PRIVATE | ENV_SYSTEM_MEM)) {                                         \
-            int __ret = mprotect((buf), (sz), (mode));                                             \
-            DB_ASSERT(env, __ret == 0);                                                            \
-        }                                                                                          \
-    } while (0)
-#endif /* linux */
 
 #else /* defined(DIAG_MVCC) && defined(HAVE_MPROTECT) */
 #define MVCC_BHSIZE(mfp, sz)                                                                       \

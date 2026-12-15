@@ -8,7 +8,6 @@
 
 #include <inttypes.h>
 #include "db_config.h"
-#ifdef HAVE_64BIT_TYPES
 
 #include "db_int.h"
 #include "dbinc/db_page.h"
@@ -224,4 +223,3 @@ const FN *__db_get_seq_flags_fn()
     return __db_seq_flags_fn;
 }
 #endif /* !HAVE_STATISTICS */
-#endif /* HAVE_64BIT_TYPES */

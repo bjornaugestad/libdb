@@ -62,19 +62,11 @@ uint32_t __db_cursor_part(DB *dbp)
     DB_THREADID_INIT(tid);
     dbp->dbenv->thread_id(dbp->dbenv, &pid, &tid);
 
-#ifdef HAVE_SIMPLE_THREAD_TYPE
     /*
      * A db_threadid_t is a scalar (typically pthread_t, i.e. an address):
      * hash it directly.
      */
     return (DB_CURSOR_PART_HASH(tid));
-#else
-    /*
-     * A db_threadid_t is a struct: fold its bytes first.  __ham_func5 is
-     * the same hash the thread-info table itself uses for this case.
-     */
-    return (DB_CURSOR_PART_HASH(__ham_func5(NULL, &tid, sizeof(tid))));
-#endif
 }
 
 /*

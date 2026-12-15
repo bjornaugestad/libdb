@@ -21,10 +21,6 @@ static void signal_handler(int);
  */
 static void signal_handler(int signo)
 {
-#ifndef HAVE_SIGACTION
-    /* Assume signal() is unreliable and reset it, first thing. */
-    set_signal(signo, 0);
-#endif
     /* Some systems don't pass in the correct signal value -- check. */
     if ((interrupt = signo) == 0)
         interrupt = SIGINT;
@@ -35,16 +31,12 @@ static void set_signal(int s, int is_dflt)
     /*
      * Use sigaction if it's available, otherwise use signal().
      */
-#ifdef HAVE_SIGACTION
     struct sigaction sa, osa;
 
     sa.sa_handler = is_dflt ? SIG_DFL : signal_handler;
     (void)sigemptyset(&sa.sa_mask);
     sa.sa_flags = 0;
     (void)sigaction(s, &sa, &osa);
-#else
-    (void)signal(s, is_dflt ? SIG_DFL : signal_handler);
-#endif
 }
 
 void __db_util_siginit(void)

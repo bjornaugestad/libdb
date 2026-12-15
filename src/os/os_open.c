@@ -88,7 +88,6 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
 
     if (LF_ISSET(DB_OSO_REGION))
         F_SET(fhp, DB_FH_REGION);
-#ifdef HAVE_FCHMOD
     /*
      * If the code using Berkeley DB is a library, that code may not be able
      * to control the application's umask value.  Allow applications to set
@@ -99,7 +98,6 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      */
     if (LF_ISSET(DB_OSO_CREATE) && LF_ISSET(DB_OSO_ABSMODE))
         (void)fchmod(fhp->fd, mode);
-#endif
 
 #ifdef O_DSYNC
     /*

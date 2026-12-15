@@ -47,7 +47,6 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
     DB_ASSERT(env, !LF_ISSET(DB_MUTEX_SELF_BLOCK) || !LF_ISSET(DB_MUTEX_SHARED));
 #endif
 
-#ifdef HAVE_MUTEX_PTHREADS
     {
 #ifndef HAVE_MUTEX_THREAD_ONLY
         pthread_condattr_t condattr;
@@ -58,7 +57,6 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 
 #ifndef HAVE_MUTEX_HYBRID
         if (LF_ISSET(DB_MUTEX_SHARED)) {
-#if defined(HAVE_SHARED_LATCHES)
             pthread_rwlockattr_t rwlockattr, *rwlockattrp = NULL;
 #ifndef HAVE_MUTEX_THREAD_ONLY
             if (!LF_ISSET(DB_MUTEX_PROCESS_ONLY)) {
@@ -78,7 +76,6 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
             F_SET(mutexp, DB_MUTEX_SHARED);
             /* For rwlocks, we're done - cannot use the mutex or cond */
             goto err;
-#endif
         }
 #endif
 #ifndef HAVE_MUTEX_THREAD_ONLY
@@ -118,7 +115,6 @@ int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
                 (void)pthread_condattr_destroy(condattrp);
         }
     }
-#endif
 
 err:
     if (ret != 0) {
@@ -565,7 +561,6 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 
 #ifndef HAVE_MUTEX_HYBRID
     if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
-#if defined(HAVE_SHARED_LATCHES)
         /*
          * If there were dead processes waiting on the condition
          * we may not be able to destroy it.  Let failchk thread skip
@@ -578,7 +573,6 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
             ret = pthread_rwlock_destroy(&mutexp->u.rwlock;
         /* For rwlocks, we're done - must not destroy rest of union */
         return ret;
-#endif
     }
 #endif
     if (F_ISSET(mutexp, DB_MUTEX_SELF_BLOCK)) {

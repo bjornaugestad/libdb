@@ -375,7 +375,6 @@ xlatch:
         } else
             MUTEX_READLOCK(env, bhp->mtx_buf);
 
-#ifdef HAVE_SHARED_LATCHES
         /*
          * If buffer is still in transit once we have a shared latch,
          * upgrade to an exclusive latch.
@@ -384,9 +383,6 @@ xlatch:
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             goto xlatch;
         }
-#else
-        BH_SET_EXCLUSIVE(bhp);
-#endif
         b_lock = 1;
 
         /*
@@ -1086,7 +1082,6 @@ alloc: /* Allocate a new buffer header and data space. */
         }
     } else if (F_ISSET(bhp, BH_EXCLUSIVE)) {
         BH_CLR_EXCLUSIVE(bhp);
-#ifdef HAVE_SHARED_LATCHES
         MUTEX_UNLOCK(env, bhp->mtx_buf);
         MUTEX_READLOCK(env, bhp->mtx_buf);
         /*
@@ -1101,7 +1096,6 @@ alloc: /* Allocate a new buffer header and data space. */
             bhp = NULL;
             goto retry;
         }
-#endif
     }
 
     MVCC_MPROTECT(bhp->buf, mfp->pagesize,

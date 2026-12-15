@@ -423,13 +423,11 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         STAT_ULONG("locker_off", lrp->locker_off);
         STAT_ULONG("need_dd", lrp->need_dd);
         if (timespecisset(&lrp->next_timeout)) {
-#ifdef HAVE_STRFTIME
             time_t t = (time_t)lrp->next_timeout.tv_sec;
             char tbuf[64];
             if (strftime(tbuf, sizeof(tbuf), "%m-%d-%H:%M:%S", localtime(&t)) != 0)
                 __db_msg(env, "next_timeout: %s.%09lu", tbuf, (u_long)lrp->next_timeout.tv_nsec);
             else
-#endif
                 __db_msg(env, "next_timeout: %lu.%09lu", (u_long)lrp->next_timeout.tv_sec,
                          (u_long)lrp->next_timeout.tv_nsec);
         }
@@ -512,26 +510,22 @@ static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKE
     __db_msgadd(env, mbp, " flags %-4x priority %-10u", lip->flags, lip->priority);
 
     if (timespecisset(&lip->tx_expire)) {
-#ifdef HAVE_STRFTIME
         time_t t = (time_t)lip->tx_expire.tv_sec;
         char tbuf[64];
         if (strftime(tbuf, sizeof(tbuf), "%m-%d-%H:%M:%S", localtime(&t)) != 0)
             __db_msgadd(env, mbp, "expires %s.%09lu", tbuf, (u_long)lip->tx_expire.tv_nsec);
         else
-#endif
             __db_msgadd(env, mbp, "expires %lu.%09lu", (u_long)lip->tx_expire.tv_sec,
                         (u_long)lip->tx_expire.tv_nsec);
     }
     if (F_ISSET(lip, DB_LOCKER_TIMEOUT))
         __db_msgadd(env, mbp, " lk timeout %lu", (u_long)lip->lk_timeout);
     if (timespecisset(&lip->lk_expire)) {
-#ifdef HAVE_STRFTIME
         time_t t = (time_t)lip->lk_expire.tv_sec;
         char tbuf[64];
         if (strftime(tbuf, sizeof(tbuf), "%m-%d-%H:%M:%S", localtime(&t)) != 0)
             __db_msgadd(env, mbp, " lk expires %s.%09lu", tbuf, (u_long)lip->lk_expire.tv_nsec);
         else
-#endif
             __db_msgadd(env, mbp, " lk expires %lu.%09lu", (u_long)lip->lk_expire.tv_sec,
                         (u_long)lip->lk_expire.tv_nsec);
     }

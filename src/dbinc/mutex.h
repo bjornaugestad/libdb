@@ -9,14 +9,9 @@
 #ifndef _DB_MUTEX_H_
 #define _DB_MUTEX_H_
 
-#ifdef HAVE_MUTEX_SUPPORT
 /* The inlined trylock calls need access to the details of mutexes. */
 #include "dbinc/mutex_int.h"
 
-#ifndef HAVE_SHARED_LATCHES
-#error "Shared latches are required in DB 4.8 and above"
-#endif
-#endif
 
 #if defined(__cplusplus)
 extern "C" {
@@ -116,11 +111,9 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
     if (!MUTEX_ON(env) || F_ISSET(env->dbenv, DB_ENV_NOLOCKING))
         return 0;
     mutexp = MUTEXP_SET(env, mutex);
-#ifdef HAVE_SHARED_LATCHES
     if (F_ISSET(mutexp, DB_MUTEX_SHARED))
         ret = pthread_rwlock_trywrlock(&mutexp->u.rwlock);
     else
-#endif
         ret = pthread_mutex_trylock(&mutexp->u.m.mutex);
     if (ret == EBUSY)
         ret = DB_LOCK_NOTGRANTED;
@@ -131,7 +124,6 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
     }
     return ret;
 }
-#ifdef HAVE_SHARED_LATCHES
 #define __mutex_rdlock(a, b) __db_pthread_mutex_readlock(a, b)
 #define __mutex_tryrdlock(a, b) __db_pthread_mutex_tryreadlock(a, b)
 static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
@@ -153,7 +145,6 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
 #endif
     return ret;
 }
-#endif
 #elif defined(HAVE_MUTEX_FCNTL)
 #define __mutex_init(a, b, c) __db_fcntl_mutex_init(a, b, c)
 #define __mutex_lock(a, b) __db_fcntl_mutex_lock(a, b, 0)
@@ -168,10 +159,8 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
 #define __mutex_trylock(a, b) __db_tas_mutex_trylock(a, b)
 #define __mutex_unlock(a, b) __db_tas_mutex_unlock(a, b)
 #define __mutex_destroy(a, b) __db_tas_mutex_destroy(a, b)
-#if defined(HAVE_SHARED_LATCHES)
 #define __mutex_rdlock(a, b) __db_tas_mutex_readlock(a, b)
 #define __mutex_tryrdlock(a, b) __db_tas_mutex_tryreadlock(a, b)
-#endif
 #endif
 
 /*
@@ -244,7 +233,6 @@ static inline int __db_lo_wrap_acq(ENV *env, db_mutex_t mutex, int ret, const ch
  * the macros to always return a panic value rather than saving the actual
  * return value of the mutex routine.
  */
-#ifdef HAVE_MUTEX_SUPPORT
 #ifdef DB_REGENV_PROF
 /*
  * RFC 0015 experiment E1: who acquires renv->mtx_regenv, and who WAITS for
@@ -300,35 +288,6 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
             __ret != DB_TIMEOUT)                                                                   \
             return DB_RUNRECOVERY;                                                               \
     } while (0)
-#else
-/*
- * There are calls to lock/unlock mutexes outside of #ifdef's -- replace
- * the call with something the compiler can discard, but which will make
- * if-then-else blocks work correctly.
- */
-/*
- * Each stub must be usable both as a STATEMENT and as a VALUE.  The original
- * form was `(mutex) = (mutex)`, which the comment above explains was chosen so
- * if-then-else blocks still parse -- but it is an assignment expression, so a
- * caller that tests the result, as the os_aio cross-reap latch does with
- *
- *	MUTEX_TRYLOCK(env, dbmp->aio_ctx->mtx_aio) == 0
- *
- * fails with "lvalue required as left operand of assignment" whenever the
- * argument is not a bare lvalue.  Casting to void and yielding 0 keeps the
- * statement use working, makes the value use compile, and returns the success
- * code the trylock/readlock contract specifies (0 == acquired), which is the
- * right answer when there is no mutex to contend for.
- */
-#define MUTEX_LOCK(env, mutex) ((void)(mutex), 0)
-#define MUTEX_TRYLOCK(env, mutex) ((void)(mutex), 0)
-#define MUTEX_READLOCK(env, mutex) ((void)(mutex), 0)
-#define MUTEX_TRY_READLOCK(env, mutex) ((void)(mutex), 0)
-#define MUTEX_UNLOCK(env, mutex) ((void)(mutex), 0)
-#define MUTEX_REQUIRED(env, mutex) (mutex) = (mutex)
-#define MUTEX_REQUIRED_READ(env, mutex) (mutex) = (mutex)
-#define MUTEX_WAIT(env, mutex, duration) (mutex) = (mutex)
-#endif
 
 /*
  * Berkeley DB ports may require single-threading at places in the code.

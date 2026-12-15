@@ -10,9 +10,7 @@
 
 #include "db_int.h"
 
-#if defined(HAVE_SYSTEM_INCLUDE_FILES) && defined(HAVE_SCHED_YIELD)
 #include <sched.h>
-#endif
 
 static void __os_sleep(ENV *, u_long, u_long);
 
@@ -46,12 +44,8 @@ void __os_yield(
     else {
 #if   defined(HAVE_PTHREAD_YIELD)
         pthread_yield();
-#elif defined(HAVE_SCHED_YIELD)
-        (void)sched_yield();
-#elif defined(HAVE_YIELD)
-        yield();
 #else
-        __os_sleep(env, 0, 0);
+        (void)sched_yield();
 #endif
     }
 }

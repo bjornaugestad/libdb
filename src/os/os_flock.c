@@ -15,7 +15,6 @@
  */
 int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
 {
-#ifdef HAVE_FCNTL
     DB_ENV *dbenv;
     struct flock fl;
     int ret, t_ret;
@@ -41,8 +40,4 @@ int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
     if ((t_ret = __os_posix_err(ret)) != EACCES && t_ret != EAGAIN)
         __db_syserr(env, ret, DB_STR("0139", "fcntl"));
     return t_ret;
-#else
-    __db_syserr(env, DB_OPNOTSUP, DB_STR("0140", "advisory file locking unavailable"));
-    return DB_OPNOTSUP;
-#endif
 }

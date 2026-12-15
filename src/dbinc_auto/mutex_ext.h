@@ -47,9 +47,7 @@ int __db_pthread_mutex_init(ENV *, db_mutex_t, uint32_t);
 #ifndef HAVE_MUTEX_HYBRID
 int __db_pthread_mutex_lock(ENV *, db_mutex_t, db_timeout_t);
 #endif
-#if defined(HAVE_SHARED_LATCHES)
 int __db_pthread_mutex_readlock(ENV *, db_mutex_t);
-#endif
 #ifdef HAVE_MUTEX_HYBRID
 int __db_hybrid_mutex_suspend(ENV *, db_mutex_t, struct timespec *, int);
 #endif
@@ -67,12 +65,8 @@ void __mutex_clear(ENV *, db_mutex_t);
 int __db_tas_mutex_init(ENV *, db_mutex_t, uint32_t);
 int __db_tas_mutex_lock(ENV *, db_mutex_t, db_timeout_t);
 int __db_tas_mutex_trylock(ENV *, db_mutex_t);
-#if defined(HAVE_SHARED_LATCHES)
 int __db_tas_mutex_readlock(ENV *, db_mutex_t);
-#endif
-#if defined(HAVE_SHARED_LATCHES)
 int __db_tas_mutex_tryreadlock(ENV *, db_mutex_t);
-#endif
 int __db_tas_mutex_unlock(ENV *, db_mutex_t);
 int __db_tas_mutex_destroy(ENV *, db_mutex_t);
 

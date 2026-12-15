@@ -10,10 +10,6 @@
 #include "db_config.h"
 
 #include "db_int.h"
-#ifndef HAVE_SIMPLE_THREAD_TYPE
-#include "dbinc/db_page.h"
-#include "dbinc/hash.h" /* Needed for call to __ham_func5. */
-#endif
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
@@ -97,9 +93,7 @@ int __env_failchk_int(DB_ENV *dbenv)
     /* Mark any dead blocked threads as dead. */
     __env_clear_state(env);
 
-#ifdef HAVE_MUTEX_SUPPORT
     ret = __mut_failchk(env);
-#endif
 
 err:
     F_CLR(dbenv, DB_ENV_FAILCHK);
@@ -369,32 +363,16 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
      * Hashing of thread ids.  This is simple but could be replaced with
      * something more expensive if needed.
      */
-#ifdef HAVE_SIMPLE_THREAD_TYPE
     /*
      * A thread ID may be a pointer, so explicitly cast to a pointer of
      * the appropriate size before doing the bitwise XOR.
      */
     indx = (uint32_t)((uintptr_t)id.pid ^ (uintptr_t)id.tid);
-#else
-    indx = __ham_func5(NULL, &id.tid, sizeof(id.tid));
-#endif
     indx %= env->thr_nbucket;
     SH_TAILQ_FOREACH(ip, &htab[indx], dbth_links, __db_thread_info)
     {
-#ifdef HAVE_SIMPLE_THREAD_TYPE
         if (id.pid == ip->dbth_pid && id.tid == ip->dbth_tid)
             break;
-#else
-        if (memcmp(&id.pid, &ip->dbth_pid, sizeof(id.pid)) != 0)
-            continue;
-#ifdef HAVE_MUTEX_PTHREADS
-        if (pthread_equal(id.tid, ip->dbth_tid) == 0)
-#else
-        if (memcmp(&id.tid, &ip->dbth_tid, sizeof(id.tid)) != 0)
-#endif
-            continue;
-        break;
-#endif
     }
 
     /*
@@ -485,12 +463,8 @@ init:
 char *__env_thread_id_string(DB_ENV *dbenv __attribute__((unused)), pid_t pid, db_threadid_t tid,
     char *buf)
 {
-#ifdef HAVE_SIMPLE_THREAD_TYPE
     snprintf(buf, DB_THREADID_STRLEN, "%" PRIu64 "/%" PRIu64,
         (uint64_t)pid, (uint64_t)(uintptr_t)tid);
-#else
-    snprintf(buf, DB_THREADID_STRLEN, "%" PRIu64 "/TID", (uint64_t)pid);
-#endif
 
     return buf;
 }

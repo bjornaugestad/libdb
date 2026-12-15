@@ -86,11 +86,9 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
         return EINVAL;
     }
 
-#ifdef HAVE_SHARED_LATCHES
     if (F_ISSET(mutexp, DB_MUTEX_SHARED))
         atomic_store_explicit(&mutexp->sharecount, 0, memory_order_relaxed);
     else
-#endif
         atomic_store_explicit(&mutexp->tas, 0, memory_order_release);
 #ifdef HAVE_MUTEX_HYBRID
     atomic_store_explicit(&mutexp->wait, 0, memory_order_relaxed);
@@ -290,7 +288,6 @@ int __db_tas_mutex_trylock(ENV *env, db_mutex_t mutex)
     return (__db_tas_mutex_lock_int(env, mutex, 0, 1));
 }
 
-#if defined(HAVE_SHARED_LATCHES)
 /*
  *    Internal function to get a shared lock on a latch, blocking if necessary.
  */
@@ -425,7 +422,6 @@ int __db_tas_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
 {
     return (__db_tas_mutex_readlock_int(env, mutex, 1));
 }
-#endif
 
 /*
  *	Release a mutex.
@@ -446,9 +442,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     int waiters;
 #endif
 #endif
-#ifdef HAVE_SHARED_LATCHES
     int sharecount;
-#endif
     dbenv = env->dbenv;
 
     if (!MUTEX_ON(env) || F_ISSET(dbenv, DB_ENV_NOLOCKING))
@@ -460,7 +454,6 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 #endif
 
 #if defined(DIAGNOSTIC)
-#if defined(HAVE_SHARED_LATCHES)
     if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
         if (atomic_read(&mutexp->sharecount) == 0) {
             __db_errx(env, DB_STR_A("2031", "shared unlock %ld already unlocked", "%ld"),
@@ -468,14 +461,12 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
             return (__env_panic(env, EACCES));
         }
     } else
-#endif
         if (!F_ISSET(mutexp, DB_MUTEX_LOCKED)) {
         __db_errx(env, DB_STR_A("2032", "unlock %ld already unlocked", "%ld"), (long)mutex);
         return (__env_panic(env, EACCES));
     }
 #endif
 
-#ifdef HAVE_SHARED_LATCHES
     if (F_ISSET(mutexp, DB_MUTEX_SHARED)) {
         sharecount = atomic_read(&mutexp->sharecount);
         if (sharecount == MUTEX_SHARE_ISEXCLUSIVE) {
@@ -490,7 +481,6 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
                 return 0;
         }
     } else
-#endif
     {
         F_CLR(mutexp, DB_MUTEX_LOCKED);
         atomic_store_explicit(&mutexp->tas, 0, memory_order_release);

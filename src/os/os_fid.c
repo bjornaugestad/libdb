@@ -20,7 +20,6 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
     uint32_t tmp;
     uint8_t *p;
 
-#ifdef HAVE_STAT
     struct stat sb;
     int ret;
 
@@ -75,16 +74,6 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
     tmp = (uint32_t)sb.st_dev;
     for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
         *fidp++ = *p++;
-#else
-    /*
-      * Use the file name.
-      *
-      * XXX
-      * Cast the first argument, the BREW ARM compiler is unhappy if
-      * we don't.
-      */
-    (void)strncpy((char *)fidp, fname, DB_FILE_ID_LEN);
-#endif /* HAVE_STAT */
 
     if (unique_okay) {
         /* Add in 32-bits of (hopefully) unique number. */
