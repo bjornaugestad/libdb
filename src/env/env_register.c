@@ -125,7 +125,7 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
     dbenv->thread_id(dbenv, &pid, NULL);
     pp = NULL;
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+    if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
         __db_msg(env, DB_STR_A("1524", "%lu: register environment", "%lu"), (u_long)pid);
 
     /* Build the path name and open the registry file. */
@@ -153,7 +153,7 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
     if ((ret = __os_ioinfo(env, pp, dbenv->registry, &mbytes, &bytes, NULL)) != 0)
         goto err;
     if (mbytes == 0 && bytes == 0) {
-        if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+        if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
             __db_msg(env, DB_STR_A("1525", "%lu: creating %s", "%lu %s"), (u_long)pid, pp);
         *need_recoveryp = 1;
     }
@@ -214,7 +214,7 @@ static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
     dbenv->thread_id(dbenv, &pid, NULL);
     snprintf(pid_buf, sizeof(pid_buf), PID_FMT, (u_long)pid);
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+    if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
         __db_msg(env, DB_STR_A("1526", "%lu: adding self to registry", "%lu"), (u_long)pid);
 
 #if DB_ENVREG_KILL_ALL
@@ -251,7 +251,7 @@ kill_all: /*
         }
 
         if (PID_ISEMPTY(buf)) {
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+            if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env, DB_STR_A("1527", "%02u: EMPTY", "%02u"), lcnt);
             continue;
         }
@@ -270,7 +270,7 @@ kill_all: /*
             return EINVAL;
         }
 
-        if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER)) {
+        if (fld_isset(dbenv->verbose, DB_VERB_REGISTER)) {
             for (p = buf; *p == ' ';)
                 ++p;
             buf[nr - 1] = '\0';
@@ -281,7 +281,7 @@ kill_all: /*
             pid = (pid_t)strtoul(buf, NULL, 10);
             (void)kill(pid, SIGKILL);
 
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+            if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env, DB_STR_A("1529", "%02u: %s: KILLED", "%02u %s"), lcnt, p);
             continue;
         }
@@ -291,7 +291,7 @@ kill_all: /*
             if ((ret = REGISTRY_UNLOCK(env, pos)) != 0)
                 return ret;
 
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+            if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env, DB_STR_A("1530", "%02u: %s: FAILED", "%02u %s"), lcnt, p);
 
             need_recovery = 1;
@@ -301,7 +301,7 @@ kill_all: /*
 #else
             break;
 #endif
-        } else if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+        } else if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
             __db_msg(env, DB_STR_A("1531", "%02u: %s: LOCKED", "%02u %s"), lcnt, p);
     }
 
@@ -313,11 +313,11 @@ kill_all: /*
      * exiting Berkeley DB -- they'll discard their lock when they exit.
      */
     if (need_recovery) {
-        if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+        if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
             __db_msg(env, "%lu: recovery required", (u_long)pid);
 
         if (flags_isset(flags, DB_FAILCHK) || flags_isset(flags, DB_FAILCHK_ISALIVE)) {
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+            if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env, "%lu: performing failchk", (u_long)pid);
 
             if (flags_isset(flags, DB_FAILCHK_ISALIVE))
@@ -428,7 +428,7 @@ add:
             continue;
         pos = (off_t)lcnt * PID_LEN;
         if (REGISTRY_LOCK(env, pos, 1) == 0) {
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+            if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env,
                          DB_STR_A("1532", "%lu: locking slot %02u at offset %lu", "%lu %02u %lu"),
                          (u_long)pid, lcnt, (u_long)pos);
@@ -512,7 +512,7 @@ int __envreg_xunlock(ENV *env)
     dbenv = env->dbenv;
     dbenv->thread_id(dbenv, &pid, NULL);
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_REGISTER))
+    if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
         __db_msg(env, DB_STR_A("1533", "%lu: recovery completed, unlocking", "%lu"), (u_long)pid);
 
     if ((ret = REGISTRY_EXCL_UNLOCK(env)) == 0)

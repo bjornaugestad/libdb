@@ -61,7 +61,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     if ((ret = __dbreg_register_read(env, dbtp->data, &argp)) != 0)
         goto out;
 
-    opcode = FLD_ISSET(argp->opcode, DBREG_OP_MASK);
+    opcode = fld_isset(argp->opcode, DBREG_OP_MASK);
     switch (opcode) {
     case DBREG_OPEN:
     case DBREG_PREOPEN:
@@ -284,7 +284,7 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
     int ret;
 
     dblp = env->lg_handle;
-    opcode = FLD_ISSET(argp->opcode, DBREG_OP_MASK);
+    opcode = fld_isset(argp->opcode, DBREG_OP_MASK);
 
     /*
      * When we're opening, we have to check that the name we are opening

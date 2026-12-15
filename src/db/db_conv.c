@@ -97,7 +97,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
          * If checksumming is set on the meta-page, we must set
          * it in the dbp.
          */
-        if (FLD_ISSET(((DBMETA *)pp)->metaflags, DBMETA_CHKSUM))
+        if (fld_isset(((DBMETA *)pp)->metaflags, DBMETA_CHKSUM))
             F_SET(dbp, DB_AM_CHKSUM);
         else
             F_CLR(dbp, DB_AM_CHKSUM);

@@ -363,7 +363,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
      * We used first_lsn to tell us how far back we need to recover,
      * use it here.
      */
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_RECOVERY))
+    if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY))
         __db_msg(env, DB_STR_A("1514", "Recovery starting from [%lu][%lu]", "%lu %lu"),
                  (u_long)first_lsn.file, (u_long)first_lsn.offset);
 
@@ -503,7 +503,7 @@ done:
          * of the log [#18590].
          */
         if (max_lsn == NULL && ret == ENOSPC) {
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_RECOVERY))
+            if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY))
                 __db_msg(env,
                          DB_STR_A("1515",
                                   "Recovery continuing after non-fatal checkpoint error: %s", "%s"),
@@ -569,7 +569,7 @@ done:
             goto err;
     }
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_RECOVERY)) {
+    if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY)) {
         (void)time(&now);
         __db_msg(env, DB_STR_A("1518", "Recovery complete at %.24s", "%.24s"),
                  __os_ctime(&now, time_buf));

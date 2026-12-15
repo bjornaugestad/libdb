@@ -174,9 +174,9 @@ int __memp_set_config(DB_ENV *dbenv, uint32_t which, int on)
             dbmp = env->mp_handle;
             mp = dbmp->reginfo[0].primary;
             if (on)
-                FLD_SET(mp->config_flags, which);
+                fld_set(&(mp->config_flags), which);
             else
-                FLD_CLR(mp->config_flags, which);
+                fld_clear(&(mp->config_flags), which);
         }
         break;
     default:
@@ -204,7 +204,7 @@ int __memp_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
         if (MPOOL_ON(env)) {
             dbmp = env->mp_handle;
             mp = dbmp->reginfo[0].primary;
-            *onp = FLD_ISSET(mp->config_flags, which) ? 1 : 0;
+            *onp = fld_isset(mp->config_flags, which) ? 1 : 0;
         } else
             *onp = 0;
         break;

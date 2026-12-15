@@ -47,7 +47,7 @@ int __os_fsync(ENV *env, DB_FH *fhp)
     if (F_ISSET(fhp, DB_FH_NOSYNC))
         return 0;
 
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0150", "fileops: flush %s", "%s"), fhp->name);
 
     if (DB_GLOBAL(j_fsync) != NULL)

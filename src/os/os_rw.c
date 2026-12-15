@@ -47,7 +47,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
 #if defined(HAVE_STATISTICS)
         ++fhp->read_count;
 #endif
-        if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS_ALL))
+        if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
             __db_msg(env,
                      DB_STR_A("0130", "fileops: read %s: %lu bytes at offset %lu", "%s %lu %lu"),
                      fhp->name, (u_long)io_len, (u_long)offset);
@@ -66,7 +66,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
 #if defined(HAVE_STATISTICS)
         ++fhp->write_count;
 #endif
-        if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS_ALL))
+        if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
             __db_msg(env,
                      DB_STR_A("0131", "fileops: write %s: %lu bytes at offset %lu", "%s %lu %lu"),
                      fhp->name, (u_long)io_len, (u_long)offset);
@@ -164,7 +164,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
 #if defined(HAVE_STATISTICS)
     ++fhp->read_count;
 #endif
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0132", "fileops: read %s: %lu bytes", "%s %lu"), fhp->name,
                  (u_long)len);
 
@@ -230,7 +230,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 #if defined(HAVE_STATISTICS)
     ++fhp->write_count;
 #endif
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0135", "fileops: write %s: %lu bytes", "%s %lu"), fhp->name,
                  (u_long)len);
 

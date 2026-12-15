@@ -109,7 +109,7 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         goto err;
 
     meta = (DBMETA *)mbuf;
-    if (FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK) &&
+    if (fld_isset(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK) &&
         (ret = __part_fileid_reset(env, ip, name, meta->nparts, encrypted)) != 0)
         goto err;
 

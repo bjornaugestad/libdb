@@ -152,12 +152,12 @@ int __memp_get_flags(DB_MPOOLFILE *dbmfp, uint32_t *flagsp)
     *flagsp = 0;
 
     if (mfp == NULL)
-        *flagsp = FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE | DB_MPOOL_UNLINK);
+        *flagsp = fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE | DB_MPOOL_UNLINK);
     else {
         if (mfp->no_backing_file)
-            FLD_SET(*flagsp, DB_MPOOL_NOFILE);
+            fld_set(&(*flagsp), DB_MPOOL_NOFILE);
         if (mfp->unlink_on_close)
-            FLD_SET(*flagsp, DB_MPOOL_UNLINK);
+            fld_set(&(*flagsp), DB_MPOOL_UNLINK);
     }
     return 0;
 }
@@ -178,18 +178,18 @@ int __memp_set_flags(DB_MPOOLFILE *dbmfp, uint32_t flags, int onoff)
     case DB_MPOOL_NOFILE:
         if (mfp == NULL)
             if (onoff)
-                FLD_SET(dbmfp->config_flags, DB_MPOOL_NOFILE);
+                fld_set(&(dbmfp->config_flags), DB_MPOOL_NOFILE);
             else
-                FLD_CLR(dbmfp->config_flags, DB_MPOOL_NOFILE);
+                fld_clear(&(dbmfp->config_flags), DB_MPOOL_NOFILE);
         else
             mfp->no_backing_file = onoff;
         break;
     case DB_MPOOL_UNLINK:
         if (mfp == NULL)
             if (onoff)
-                FLD_SET(dbmfp->config_flags, DB_MPOOL_UNLINK);
+                fld_set(&(dbmfp->config_flags), DB_MPOOL_UNLINK);
             else
-                FLD_CLR(dbmfp->config_flags, DB_MPOOL_UNLINK);
+                fld_clear(&(dbmfp->config_flags), DB_MPOOL_UNLINK);
         else
             mfp->unlink_on_close = onoff;
         break;

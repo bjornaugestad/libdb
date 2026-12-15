@@ -27,7 +27,7 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
      */
     offset = (off_t)pgsize * pgno;
 
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0141", "fileops: truncate %s to %lu", "%s %lu"), fhp->name,
                  (u_long)offset);
 

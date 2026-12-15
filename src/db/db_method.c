@@ -228,7 +228,7 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
     TAILQ_INIT(&dbp->join_queue);
     LIST_INIT(&dbp->s_secondaries);
 
-    FLD_SET(dbp->am_ok, DB_OK_BTREE | DB_OK_HASH | DB_OK_HEAP | DB_OK_QUEUE | DB_OK_RECNO);
+    fld_set(&(dbp->am_ok), DB_OK_BTREE | DB_OK_HASH | DB_OK_HEAP | DB_OK_QUEUE | DB_OK_RECNO);
 
     /* DB PUBLIC HANDLE LIST BEGIN */
     dbp->associate = __db_associate_pp;
@@ -329,12 +329,12 @@ int __dbh_am_chk(DB *dbp, uint32_t flags)
      * application calls the methods the options become restricted.  The
      * idea is to quit as soon as an illegal method combination is called.
      */
-    if ((flags_isset(flags, DB_OK_BTREE) && FLD_ISSET(dbp->am_ok, DB_OK_BTREE)) ||
-        (flags_isset(flags, DB_OK_HASH) && FLD_ISSET(dbp->am_ok, DB_OK_HASH)) ||
-        (flags_isset(flags, DB_OK_HEAP) && FLD_ISSET(dbp->am_ok, DB_OK_HEAP)) ||
-        (flags_isset(flags, DB_OK_QUEUE) && FLD_ISSET(dbp->am_ok, DB_OK_QUEUE)) ||
-        (flags_isset(flags, DB_OK_RECNO) && FLD_ISSET(dbp->am_ok, DB_OK_RECNO))) {
-        FLD_CLR(dbp->am_ok, ~flags);
+    if ((flags_isset(flags, DB_OK_BTREE) && fld_isset(dbp->am_ok, DB_OK_BTREE)) ||
+        (flags_isset(flags, DB_OK_HASH) && fld_isset(dbp->am_ok, DB_OK_HASH)) ||
+        (flags_isset(flags, DB_OK_HEAP) && fld_isset(dbp->am_ok, DB_OK_HEAP)) ||
+        (flags_isset(flags, DB_OK_QUEUE) && fld_isset(dbp->am_ok, DB_OK_QUEUE)) ||
+        (flags_isset(flags, DB_OK_RECNO) && fld_isset(dbp->am_ok, DB_OK_RECNO))) {
+        fld_clear(&(dbp->am_ok), ~flags);
         return 0;
     }
 
@@ -659,17 +659,17 @@ static int __db_set_lk_exclusive(DB *dbp, int nowait)
  */
 static void __db_map_flags(uint32_t *inflagsp, uint32_t *outflagsp)
 {
-    if (FLD_ISSET(*inflagsp, DB_CHKSUM)) {
-        FLD_SET(*outflagsp, DB_AM_CHKSUM);
-        FLD_CLR(*inflagsp, DB_CHKSUM);
+    if (fld_isset(*inflagsp, DB_CHKSUM)) {
+        fld_set(&(*outflagsp), DB_AM_CHKSUM);
+        fld_clear(&(*inflagsp), DB_CHKSUM);
     }
-    if (FLD_ISSET(*inflagsp, DB_ENCRYPT)) {
-        FLD_SET(*outflagsp, DB_AM_ENCRYPT | DB_AM_CHKSUM);
-        FLD_CLR(*inflagsp, DB_ENCRYPT);
+    if (fld_isset(*inflagsp, DB_ENCRYPT)) {
+        fld_set(&(*outflagsp), DB_AM_ENCRYPT | DB_AM_CHKSUM);
+        fld_clear(&(*inflagsp), DB_ENCRYPT);
     }
-    if (FLD_ISSET(*inflagsp, DB_TXN_NOT_DURABLE)) {
-        FLD_SET(*outflagsp, DB_AM_NOT_DURABLE);
-        FLD_CLR(*inflagsp, DB_TXN_NOT_DURABLE);
+    if (fld_isset(*inflagsp, DB_TXN_NOT_DURABLE)) {
+        fld_set(&(*outflagsp), DB_AM_NOT_DURABLE);
+        fld_clear(&(*inflagsp), DB_TXN_NOT_DURABLE);
     }
 }
 

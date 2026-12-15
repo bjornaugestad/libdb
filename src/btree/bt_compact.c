@@ -143,12 +143,12 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
 
     if (dbc->dbtype == DB_RECNO) {
         /* If GETRECNO is not set the cp->recno is what we want. */
-        if (FLD_ISSET(sflag, CS_GETRECNO)) {
+        if (fld_isset(sflag, CS_GETRECNO)) {
             if (start == NULL || start->size == 0)
                 cp->recno = 1;
             else if ((ret = __ram_getno(dbc, start, &cp->recno, 0)) != 0)
                 return ret;
-            FLD_CLR(sflag, CS_GETRECNO);
+            fld_clear(&(sflag), CS_GETRECNO);
         }
         switch (sflag) {
         case CS_READ:
@@ -178,7 +178,7 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
         /* Reset the cursor's recno to the beginning of the page. */
         cp->recno -= cp->csp->indx;
     } else {
-        FLD_CLR(sflag, CS_GETRECNO);
+        fld_clear(&(sflag), CS_GETRECNO);
         switch (sflag) {
         case CS_READ:
             sflag = SR_READ | SR_DUPFIRST;
@@ -205,7 +205,7 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
             return (__env_panic(dbc->env, EINVAL));
         }
         if (start == NULL || start->size == 0)
-            FLD_SET(sflag, SR_MIN);
+            fld_set(&(sflag), SR_MIN);
 
         if ((ret = __bam_search(dbc, PGNO_INVALID, start, sflag, level, NULL, &not_used)) != 0)
             return ret;

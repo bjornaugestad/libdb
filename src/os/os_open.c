@@ -25,7 +25,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
     *fhpp = NULL;
     oflags = 0;
 
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0152", "fileops: open %s", "%s"), name);
 
 #undef OKFLAGS

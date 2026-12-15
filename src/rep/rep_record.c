@@ -323,7 +323,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
      * Acquire the replication lock.
      */
     REP_SYSTEM_LOCK(env);
-    if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG)) {
+    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG)) {
         /*
          * If we're racing with a thread in rep_start, then
          * just ignore the message and return.
@@ -583,7 +583,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
             /*
              * If we're already locking out messages, give up.
              */
-            if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG))
+            if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG))
                 goto errhlk;
             /*
              * Lock out other messages to prevent race
@@ -618,7 +618,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                              ret));
                 goto errhlk;
             }
-            FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+            fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
             lockout = 0;
             /*
              * Restart internal init, setting UPDATE flag and
@@ -704,7 +704,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                  * in sync-up recover or internal init,
                  * give up.
                  */
-                if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG))
+                if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG))
                     goto errhlk;
 
                 /*
@@ -744,7 +744,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                                  ret));
                     goto errhlk;
                 }
-                FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+                fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
                 lockout = 0;
             }
             REP_SYSTEM_UNLOCK(env);
@@ -965,7 +965,7 @@ errlock:
     REP_SYSTEM_LOCK(env);
 errhlk:
     if (lockout)
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
     rep->msg_th--;
     REP_SYSTEM_UNLOCK(env);
     if (do_sync) {
@@ -1047,7 +1047,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
      * than a duplicate, make note of it if we're in an
      * election so that the election can rerequest proactively.
      */
-    if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_APPLY) && cmp >= 0)
+    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_APPLY) && cmp >= 0)
         F_SET(rep, REP_F_SKIPPED_APPLY);
 
     /*
@@ -1073,7 +1073,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
          * We can simply return here, and rep_process_message
          * will set NOTPERM if necessary for this record.
          */
-        if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_APPLY)) {
+        if (fld_isset(rep->lockout_flags, REP_LOCKOUT_APPLY)) {
             /*
              * We will simply return now.  All special return
              * processing should be ignored because the special
@@ -2084,7 +2084,7 @@ int __rep_resend_req(ENV *env, int rereq)
     /*
      * If we are delayed we do not rerequest anything.
      */
-    if (FLD_ISSET(repflags, REP_F_DELAY))
+    if (fld_isset(repflags, REP_F_DELAY))
         return ret;
     gapflags = rereq ? REP_GAP_REREQUEST : 0;
 
@@ -2230,7 +2230,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
      * do not rerequest anything.
      */
     if (!F_ISSET(rep, REP_F_CLIENT) || rep->master_id == DB_EID_INVALID || gen != rep->gen ||
-        FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG)) {
+        fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG)) {
         REP_SYSTEM_UNLOCK(env);
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
         /*

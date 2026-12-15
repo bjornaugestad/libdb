@@ -300,7 +300,7 @@ int __log_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     uint32_t flags;
 
     env = dbenv->env;
-    if (FLD_ISSET(which, ~OK_FLAGS))
+    if (fld_isset(which, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->log_get_config", 0));
     dblp = env->lg_handle;
     ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_get_config", DB_INIT_LOG);
@@ -337,7 +337,7 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
 
     env = dbenv->env;
     dblp = env->lg_handle;
-    if (FLD_ISSET(flags, ~OK_FLAGS))
+    if (fld_isset(flags, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->log_set_config", 0));
     ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_set_config", DB_INIT_LOG);
     if (flags_isset(flags, DB_LOG_DIRECT) && __os_support_direct_io() == 0) {
@@ -366,9 +366,9 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
             F_CLR(dbenv, DB_ENV_TXN_NOSYNC | DB_ENV_TXN_WRITE_NOSYNC);
 
         if (on)
-            FLD_SET(dbenv->lg_flags, flags);
+            fld_set(&(dbenv->lg_flags), flags);
         else
-            FLD_CLR(dbenv->lg_flags, flags);
+            fld_clear(&(dbenv->lg_flags), flags);
     }
 
     return 0;
@@ -390,7 +390,7 @@ int __log_check_sizes(ENV *env, uint32_t lg_max, uint32_t lg_bsize)
         inmem = lp->db_log_inmemory;
         lg_bsize = lp->buffer_size;
     } else
-        inmem = (FLD_ISSET(dbenv->lg_flags, DB_LOG_IN_MEMORY) != 0);
+        inmem = (fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) != 0);
 
     if (inmem) {
         if (lg_bsize == 0)

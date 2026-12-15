@@ -189,7 +189,7 @@ master:
      * see if we can discover the master while waiting.
      */
     if (IS_USING_LEASES(env) && (timeout = __rep_lease_waittime(env)) != 0) {
-        FLD_SET(rep->elect_flags, REP_E_PHASE0);
+        fld_set(&(rep->elect_flags), REP_E_PHASE0);
         egen = rep->egen;
         REP_SYSTEM_UNLOCK(env);
         VPRINT(env, (env, DB_VERB_REP_ELECT, "PHASE0 waittime from rep_lease_waittime: %lu",
@@ -213,7 +213,7 @@ master:
             goto envleave;
         REP_SYSTEM_LOCK(env);
         repflags = rep->elect_flags;
-        FLD_CLR(rep->elect_flags, REP_E_PHASE0);
+        fld_clear(&(rep->elect_flags), REP_E_PHASE0);
         /*
          * If any other thread cleared PHASE0 while we were waiting,
          * then we're done.  Either we heard from a master, or some
@@ -224,7 +224,7 @@ master:
          */
         RPRINT(env, (env, DB_VERB_REP_ELECT, "after PHASE0 wait, flags 0x%x, elect_flags 0x%x",
                      rep->flags, rep->elect_flags));
-        if (!FLD_ISSET(repflags, REP_E_PHASE0) || __rep_islease_granted(env) || egen != rep->egen) {
+        if (!fld_isset(repflags, REP_E_PHASE0) || __rep_islease_granted(env) || egen != rep->egen) {
             VPRINT(env, (env, DB_VERB_REP_ELECT,
                          "PHASE0 Done: repflags 0x%x, egen %d rep->egen %d, lease_granted %d",
                          repflags, egen, rep->egen, __rep_islease_granted(env)));
@@ -325,8 +325,8 @@ master:
     /* Generate a randomized tiebreaker value. */
     __os_unique_id(env, &tiebreaker);
 
-    FLD_SET(rep->elect_flags, REP_E_PHASE1);
-    FLD_CLR(rep->elect_flags, REP_E_TALLY);
+    fld_set(&(rep->elect_flags), REP_E_PHASE1);
+    fld_clear(&(rep->elect_flags), REP_E_TALLY);
     /*
      * We made sure that leases were expired before starting the
      * election, but an existing master may be slow in responding.
@@ -435,7 +435,7 @@ master:
          */
         goto out;
 
-    if (FLD_ISSET(rep->elect_flags, REP_E_PHASE2)) {
+    if (fld_isset(rep->elect_flags, REP_E_PHASE2)) {
         /* Received enough votes while waiting to move us to phase 2. */
         REP_SYSTEM_UNLOCK(env);
         goto phase2;
@@ -462,8 +462,8 @@ vote:
                 goto err_locked;
             RPRINT(env, (env, DB_VERB_REP_ELECT, "Counted my vote %d", rep->votes));
         }
-        FLD_SET(rep->elect_flags, REP_E_PHASE2);
-        FLD_CLR(rep->elect_flags, REP_E_PHASE1);
+        fld_set(&(rep->elect_flags), REP_E_PHASE2);
+        fld_clear(&(rep->elect_flags), REP_E_PHASE1);
     }
     if (send_vote == DB_EID_INVALID) {
         /* We do not have enough votes to elect. */
@@ -545,7 +545,7 @@ err_locked:
     if (ret == 0 || ret == DB_REP_UNAVAIL)
         __rep_elect_done(env, rep);
     else if (orig_tally)
-        FLD_SET(rep->elect_flags, orig_tally);
+        fld_set(&(rep->elect_flags), orig_tally);
 
 #ifdef CONFIG_TEST
     if (0) {
@@ -565,7 +565,7 @@ out:
     rep->elect_th--;
     if (rep->elect_th == 0) {
         need_req = F_ISSET(rep, REP_F_SKIPPED_APPLY) && !I_HAVE_WON(rep, rep->winner);
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_APPLY);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_APPLY);
         F_CLR(rep, REP_F_SKIPPED_APPLY);
     }
     /*
@@ -574,7 +574,7 @@ out:
      * become master or complete synchronization with a master.
      */
     if (ret != 0 && rep->elect_th == 0)
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
     REP_SYSTEM_UNLOCK(env);
     /*
      * If we skipped any log records, request them now.
@@ -713,7 +713,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * about more sites, and/or requires more votes, than we do.
      */
     if (!IN_ELECTION_TALLY(rep)) {
-        FLD_SET(rep->elect_flags, REP_E_TALLY);
+        fld_set(&(rep->elect_flags), REP_E_TALLY);
         rep->nsites = vi->nsites;
         rep->nvotes = vi->nvotes;
     } else {
@@ -726,7 +726,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     /*
      * Ignore vote1's if we're in phase 2.
      */
-    if (FLD_ISSET(rep->elect_flags, REP_E_PHASE2)) {
+    if (fld_isset(rep->elect_flags, REP_E_PHASE2)) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "In phase 2, ignoring vote1"));
         goto err;
     }
@@ -770,7 +770,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
          * REP_E_TALLY), then resend, in case the sender of this VOTE1
          * missed our VOTE1.
          */
-        if (rep->full_elect && FLD_ISSET((rep)->elect_flags, REP_E_PHASE1)) {
+        if (rep->full_elect && fld_isset((rep)->elect_flags, REP_E_PHASE1)) {
             resend = 1;
             vote1 = rep->vote1;
             egen = rep->egen;
@@ -789,8 +789,8 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Voting for %d%s", master,
                      master == rep->eid ? "(self)" : ""));
         egen = rep->egen;
-        FLD_SET(rep->elect_flags, REP_E_PHASE2);
-        FLD_CLR(rep->elect_flags, REP_E_PHASE1);
+        fld_set(&(rep->elect_flags), REP_E_PHASE2);
+        fld_clear(&(rep->elect_flags), REP_E_PHASE1);
         if (master == rep->eid) {
             if ((ret = __rep_tally(env, rep, rep->eid, &rep->votes, egen, 2)) != 0 &&
                 ret != DB_REP_IGNORE)
@@ -1142,7 +1142,7 @@ static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beg
     ret = 0;
 
     if (otally != NULL)
-        *otally = FLD_ISSET(rep->elect_flags, REP_E_TALLY);
+        *otally = fld_isset(rep->elect_flags, REP_E_TALLY);
 
     DB_ASSERT(env, rep->spent_egen <= rep->egen);
     *beginp = rep->spent_egen == rep->egen;
@@ -1262,7 +1262,7 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
                 sleeptime = SLEEPTIME(timeout);
         }
 
-        if (egen != rep->egen || !FLD_ISSET(rep->elect_flags, flags))
+        if (egen != rep->egen || !fld_isset(rep->elect_flags, flags))
             done = 1;
         REP_SYSTEM_UNLOCK(env);
 

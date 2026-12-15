@@ -940,19 +940,19 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      */
     init_flags = 0;
     if (flags_isset(flags, DB_INIT_CDB))
-        FLD_SET(init_flags, DB_INITENV_CDB);
+        fld_set(&(init_flags), DB_INITENV_CDB);
     if (F_ISSET(dbenv, DB_ENV_CDB_ALLDB))
-        FLD_SET(init_flags, DB_INITENV_CDB_ALLDB);
+        fld_set(&(init_flags), DB_INITENV_CDB_ALLDB);
     if (flags_isset(flags, DB_INIT_LOCK))
-        FLD_SET(init_flags, DB_INITENV_LOCK);
+        fld_set(&(init_flags), DB_INITENV_LOCK);
     if (flags_isset(flags, DB_INIT_LOG))
-        FLD_SET(init_flags, DB_INITENV_LOG);
+        fld_set(&(init_flags), DB_INITENV_LOG);
     if (flags_isset(flags, DB_INIT_MPOOL))
-        FLD_SET(init_flags, DB_INITENV_MPOOL);
+        fld_set(&(init_flags), DB_INITENV_MPOOL);
     if (flags_isset(flags, DB_INIT_REP))
-        FLD_SET(init_flags, DB_INITENV_REP);
+        fld_set(&(init_flags), DB_INITENV_REP);
     if (flags_isset(flags, DB_INIT_TXN))
-        FLD_SET(init_flags, DB_INITENV_TXN);
+        fld_set(&(init_flags), DB_INITENV_TXN);
     if ((ret = __env_attach(env, &init_flags, create_ok, retry_ok)) != 0)
         goto err;
 
@@ -963,19 +963,19 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * We may be joining an environment -- reset our flags to match the
      * ones in the environment.
      */
-    if (FLD_ISSET(init_flags, DB_INITENV_CDB))
+    if (fld_isset(init_flags, DB_INITENV_CDB))
         flags_set(&flags, DB_INIT_CDB);
-    if (FLD_ISSET(init_flags, DB_INITENV_LOCK))
+    if (fld_isset(init_flags, DB_INITENV_LOCK))
         flags_set(&flags, DB_INIT_LOCK);
-    if (FLD_ISSET(init_flags, DB_INITENV_LOG))
+    if (fld_isset(init_flags, DB_INITENV_LOG))
         flags_set(&flags, DB_INIT_LOG);
-    if (FLD_ISSET(init_flags, DB_INITENV_MPOOL))
+    if (fld_isset(init_flags, DB_INITENV_MPOOL))
         flags_set(&flags, DB_INIT_MPOOL);
-    if (FLD_ISSET(init_flags, DB_INITENV_REP))
+    if (fld_isset(init_flags, DB_INITENV_REP))
         flags_set(&flags, DB_INIT_REP);
-    if (FLD_ISSET(init_flags, DB_INITENV_TXN))
+    if (fld_isset(init_flags, DB_INITENV_TXN))
         flags_set(&flags, DB_INIT_TXN);
-    if (FLD_ISSET(init_flags, DB_INITENV_CDB_ALLDB) &&
+    if (fld_isset(init_flags, DB_INITENV_CDB_ALLDB) &&
         (ret = __env_set_flags(dbenv, DB_CDB_ALLDB, 1)) != 0)
         goto err;
 
@@ -1142,7 +1142,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * transaction ID and logs the reset if that's appropriate, so we
      * don't need to do anything here in the recover case.
      */
-    if (TXN_ON(env) && !FLD_ISSET(dbenv->lg_flags, DB_LOG_IN_MEMORY) &&
+    if (TXN_ON(env) && !fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) &&
         F_ISSET(infop, REGION_CREATE) && !flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL) &&
         (ret = __txn_reset(env)) != 0)
         goto err;

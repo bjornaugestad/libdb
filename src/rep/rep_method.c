@@ -53,13 +53,13 @@ int __rep_env_create(DB_ENV *dbenv)
      */
     db_rep->clock_skew = 1;
     db_rep->clock_base = 1;
-    FLD_SET(db_rep->config, REP_C_AUTOINIT);
-    FLD_SET(db_rep->config, REP_C_AUTOROLLBACK);
+    fld_set(&(db_rep->config), REP_C_AUTOINIT);
+    fld_set(&(db_rep->config), REP_C_AUTOROLLBACK);
 
     /*
      * Turn on system messages by default.
      */
-    FLD_SET(dbenv->verbose, DB_VERB_REP_SYSTEM);
+    fld_set(&(dbenv->verbose), DB_VERB_REP_SYSTEM);
 
 #ifdef HAVE_REPLICATION_THREADS
     if ((ret = __repmgr_env_create(env, db_rep)) != 0) {
@@ -108,7 +108,7 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
      DB_REP_CONF_DELAYCLIENT | DB_REP_CONF_INMEM | DB_REP_CONF_LEASE | DB_REP_CONF_NOWAIT |        \
      DB_REPMGR_CONF_2SITE_STRICT | DB_REPMGR_CONF_ELECTIONS)
 
-    if (FLD_ISSET(which, ~OK_FLAGS))
+    if (fld_isset(which, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->rep_get_config", 0));
 
     db_rep = env->rep_handle;
@@ -118,12 +118,12 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     __rep_config_map(env, &which, &mapped);
     if (REP_ON(env)) {
         rep = db_rep->region;
-        if (FLD_ISSET(rep->config, mapped))
+        if (fld_isset(rep->config, mapped))
             *onp = 1;
         else
             *onp = 0;
     } else {
-        if (FLD_ISSET(db_rep->config, mapped))
+        if (fld_isset(db_rep->config, mapped))
             *onp = 1;
         else
             *onp = 0;
@@ -159,13 +159,13 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_config", DB_INIT_REP);
 
-    if (FLD_ISSET(which, ~OK_FLAGS))
+    if (fld_isset(which, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->rep_set_config", 0));
 
     mapped = 0;
     __rep_config_map(env, &which, &mapped);
 
-    if (APP_IS_BASEAPI(env) && FLD_ISSET(mapped, REPMGR_FLAGS)) {
+    if (APP_IS_BASEAPI(env) && fld_isset(mapped, REPMGR_FLAGS)) {
         __db_errx(env,
                   DB_STR_A("3548",
                            "%s cannot configure repmgr settings from base replication application",
@@ -189,7 +189,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * it doesn't matter.  Any attempt to turn it on or off after
          * env->open is intercepted by this error.
          */
-        if (FLD_ISSET(mapped, REP_C_INMEM)) {
+        if (fld_isset(mapped, REP_C_INMEM)) {
             __db_errx(env,
                       DB_STR_A("3549",
                                "%s in-memory replication must be configured before DB_ENV->open",
@@ -202,7 +202,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * Leases must be turned on before calling rep_start.
          * Leases can never be turned off once they're turned on.
          */
-        if (FLD_ISSET(mapped, REP_C_LEASE)) {
+        if (fld_isset(mapped, REP_C_LEASE)) {
             if (F_ISSET(rep, REP_F_START_CALLED)) {
                 __db_errx(env, DB_STR("3550", "DB_ENV->rep_set_config: leases must be "
                                               "configured before DB_ENV->rep_start"));
@@ -222,9 +222,9 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
         REP_SYSTEM_LOCK(env);
         orig = rep->config;
         if (on)
-            FLD_SET(rep->config, mapped);
+            fld_set(&(rep->config), mapped);
         else
-            FLD_CLR(rep->config, mapped);
+            fld_clear(&(rep->config), mapped);
 
         /*
          * Bulk transfer requires special processing if it is getting
@@ -232,7 +232,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          */
         dblp = env->lg_handle;
         lp = dblp->reginfo.primary;
-        if (FLD_ISSET(rep->config, REP_C_BULK) && !FLD_ISSET(orig, REP_C_BULK))
+        if (fld_isset(rep->config, REP_C_BULK) && !fld_isset(orig, REP_C_BULK))
             db_rep->bulk = R_ADDR(&dblp->reginfo, lp->bulk_buf);
         REP_SYSTEM_UNLOCK(env);
 
@@ -240,7 +240,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * If turning bulk off and it was on, send out whatever is in
          * the buffer already.
          */
-        if (FLD_ISSET(orig, REP_C_BULK) && !FLD_ISSET(rep->config, REP_C_BULK) &&
+        if (fld_isset(orig, REP_C_BULK) && !fld_isset(rep->config, REP_C_BULK) &&
             lp->bulk_off != 0) {
             memset(&bulk, 0, sizeof(bulk));
             if (db_rep->bulk == NULL)
@@ -263,18 +263,18 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * If turning ELECTIONS on, and it was off, check whether we
          * need to start an election immediately.
          */
-        if (!FLD_ISSET(orig, REP_C_ELECTIONS) && FLD_ISSET(rep->config, REP_C_ELECTIONS) &&
+        if (!fld_isset(orig, REP_C_ELECTIONS) && fld_isset(rep->config, REP_C_ELECTIONS) &&
             (t_ret = __repmgr_turn_on_elections(env)) != 0 && ret == 0)
             ret = t_ret;
 #endif
     } else {
         if (on)
-            FLD_SET(db_rep->config, mapped);
+            fld_set(&(db_rep->config), mapped);
         else
-            FLD_CLR(db_rep->config, mapped);
+            fld_clear(&(db_rep->config), mapped);
     }
     /* Configuring 2SITE_STRICT, etc. makes this a repmgr application */
-    if (ret == 0 && FLD_ISSET(mapped, REPMGR_FLAGS))
+    if (ret == 0 && fld_isset(mapped, REPMGR_FLAGS))
         APP_SET_REPMGR(env);
     return ret;
 }
@@ -282,41 +282,41 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
 static void __rep_config_map(ENV *env, uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
-    if (FLD_ISSET(*inflagsp, DB_REP_CONF_AUTOINIT)) {
-        FLD_SET(*outflagsp, REP_C_AUTOINIT);
-        FLD_CLR(*inflagsp, DB_REP_CONF_AUTOINIT);
+    if (fld_isset(*inflagsp, DB_REP_CONF_AUTOINIT)) {
+        fld_set(&(*outflagsp), REP_C_AUTOINIT);
+        fld_clear(&(*inflagsp), DB_REP_CONF_AUTOINIT);
     }
-    if (FLD_ISSET(*inflagsp, DB_REP_CONF_AUTOROLLBACK)) {
-        FLD_SET(*outflagsp, REP_C_AUTOROLLBACK);
-        FLD_CLR(*inflagsp, DB_REP_CONF_AUTOROLLBACK);
+    if (fld_isset(*inflagsp, DB_REP_CONF_AUTOROLLBACK)) {
+        fld_set(&(*outflagsp), REP_C_AUTOROLLBACK);
+        fld_clear(&(*inflagsp), DB_REP_CONF_AUTOROLLBACK);
     }
-    if (FLD_ISSET(*inflagsp, DB_REP_CONF_BULK)) {
-        FLD_SET(*outflagsp, REP_C_BULK);
-        FLD_CLR(*inflagsp, DB_REP_CONF_BULK);
+    if (fld_isset(*inflagsp, DB_REP_CONF_BULK)) {
+        fld_set(&(*outflagsp), REP_C_BULK);
+        fld_clear(&(*inflagsp), DB_REP_CONF_BULK);
     }
-    if (FLD_ISSET(*inflagsp, DB_REP_CONF_DELAYCLIENT)) {
-        FLD_SET(*outflagsp, REP_C_DELAYCLIENT);
-        FLD_CLR(*inflagsp, DB_REP_CONF_DELAYCLIENT);
+    if (fld_isset(*inflagsp, DB_REP_CONF_DELAYCLIENT)) {
+        fld_set(&(*outflagsp), REP_C_DELAYCLIENT);
+        fld_clear(&(*inflagsp), DB_REP_CONF_DELAYCLIENT);
     }
-    if (FLD_ISSET(*inflagsp, DB_REP_CONF_INMEM)) {
-        FLD_SET(*outflagsp, REP_C_INMEM);
-        FLD_CLR(*inflagsp, DB_REP_CONF_INMEM);
+    if (fld_isset(*inflagsp, DB_REP_CONF_INMEM)) {
+        fld_set(&(*outflagsp), REP_C_INMEM);
+        fld_clear(&(*inflagsp), DB_REP_CONF_INMEM);
     }
-    if (FLD_ISSET(*inflagsp, DB_REP_CONF_LEASE)) {
-        FLD_SET(*outflagsp, REP_C_LEASE);
-        FLD_CLR(*inflagsp, DB_REP_CONF_LEASE);
+    if (fld_isset(*inflagsp, DB_REP_CONF_LEASE)) {
+        fld_set(&(*outflagsp), REP_C_LEASE);
+        fld_clear(&(*inflagsp), DB_REP_CONF_LEASE);
     }
-    if (FLD_ISSET(*inflagsp, DB_REP_CONF_NOWAIT)) {
-        FLD_SET(*outflagsp, REP_C_NOWAIT);
-        FLD_CLR(*inflagsp, DB_REP_CONF_NOWAIT);
+    if (fld_isset(*inflagsp, DB_REP_CONF_NOWAIT)) {
+        fld_set(&(*outflagsp), REP_C_NOWAIT);
+        fld_clear(&(*inflagsp), DB_REP_CONF_NOWAIT);
     }
-    if (FLD_ISSET(*inflagsp, DB_REPMGR_CONF_2SITE_STRICT)) {
-        FLD_SET(*outflagsp, REP_C_2SITE_STRICT);
-        FLD_CLR(*inflagsp, DB_REPMGR_CONF_2SITE_STRICT);
+    if (fld_isset(*inflagsp, DB_REPMGR_CONF_2SITE_STRICT)) {
+        fld_set(&(*outflagsp), REP_C_2SITE_STRICT);
+        fld_clear(&(*inflagsp), DB_REPMGR_CONF_2SITE_STRICT);
     }
-    if (FLD_ISSET(*inflagsp, DB_REPMGR_CONF_ELECTIONS)) {
-        FLD_SET(*outflagsp, REP_C_ELECTIONS);
-        FLD_CLR(*inflagsp, DB_REPMGR_CONF_ELECTIONS);
+    if (fld_isset(*inflagsp, DB_REPMGR_CONF_ELECTIONS)) {
+        fld_set(&(*outflagsp), REP_C_ELECTIONS);
+        fld_clear(&(*inflagsp), DB_REPMGR_CONF_ELECTIONS);
     }
     DB_ASSERT(env, *inflagsp == 0);
 }
@@ -464,7 +464,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         goto out;
     }
 
-    if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG)) {
+    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG)) {
         /*
          * There is already someone in msg lockout.  Return.
          */
@@ -554,7 +554,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             if (F_ISSET(rep, REP_F_MASTERELECT)) {
                 __rep_elect_done(env, rep);
                 F_CLR(rep, REP_F_MASTERELECT);
-            } else if (FLD_ISSET(rep->config, REP_C_INMEM))
+            } else if (fld_isset(rep->config, REP_C_INMEM))
                 /*
                  * Help detect if application has ignored our
                  * recommendation against reappointing same
@@ -573,7 +573,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
              * If not running in-memory replication, write
              * gen file.
              */
-            if (!FLD_ISSET(rep->config, REP_C_INMEM) &&
+            if (!fld_isset(rep->config, REP_C_INMEM) &&
                 (ret = __rep_write_gen(env, rep, rep->gen)) != 0)
                 goto errunlock;
         }
@@ -683,7 +683,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   MSG: We set this above to block message processing while
          *       becoming a master, can turn messages back on here.
          */
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE | REP_LOCKOUT_MSG);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE | REP_LOCKOUT_MSG);
         REP_SYSTEM_UNLOCK(env);
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
@@ -753,7 +753,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * a VOTE1 and there is no reason to clear and lose it for an
          * election that may begin shortly.
          */
-        DB_ASSERT(env, !FLD_ISSET(rep->elect_flags, ~REP_E_TALLY));
+        DB_ASSERT(env, !fld_isset(rep->elect_flags, ~REP_E_TALLY));
         /*
          * A non-client should not have the following client flags
          * set and should not be in internal init.
@@ -841,7 +841,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         pending_event = DB_EVENT_REP_CLIENT;
 
         REP_SYSTEM_LOCK(env);
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
         if (locked) {
             CLR_LOCKOUT_BDB(rep);
             locked = 0;
@@ -878,7 +878,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
 errlock:
         REP_SYSTEM_LOCK(env);
 errunlock:
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
         if (locked)
             CLR_LOCKOUT_BDB(rep);
         if (interrupting)
@@ -1029,8 +1029,8 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
             goto err;
         if ((ret = __db_set_pagesize(dbp, REPSYSDBPGSZ)) != 0)
             goto err;
-        FLD_SET(myflags, DB_CREATE);
-        fname = FLD_ISSET(rep->config, REP_C_INMEM) ? NULL : REPSYSDBNAME;
+        fld_set(&(myflags), DB_CREATE);
+        fname = fld_isset(rep->config, REP_C_INMEM) ? NULL : REPSYSDBNAME;
         if ((ret = __db_open(dbp, ip, txn, fname, dbname, DB_BTREE, myflags, 0, PGNO_BASE_MD)) == 0)
             goto found;
     } else
@@ -1086,7 +1086,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
     /* Set up arguments for __db_remove and __db_open calls. */
     fname = name;
     subdb = NULL;
-    if (FLD_ISSET(rep->config, REP_C_INMEM)) {
+    if (fld_isset(rep->config, REP_C_INMEM)) {
         fname = NULL;
         subdb = name;
     }
@@ -1098,7 +1098,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
          * Prevent in-memory database remove from writing to
          * non-existent logs.
          */
-        if (FLD_ISSET(rep->config, REP_C_INMEM))
+        if (fld_isset(rep->config, REP_C_INMEM))
             (void)__db_set_flags(dbp, DB_TXN_NOT_DURABLE);
         /*
          * Ignore errors, because if the file doesn't exist, this
@@ -2148,8 +2148,8 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * synchronize until the next time the master changes.
      */
     F_CLR(rep, REP_F_DELAY);
-    if (IS_ZERO_LSN(lsn) && !FLD_ISSET(rep->config, REP_C_AUTOINIT)) {
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
+    if (IS_ZERO_LSN(lsn) && !fld_isset(rep->config, REP_C_AUTOINIT)) {
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
         CLR_RECOVERY_SETTINGS(rep);
         ret = DB_REP_JOIN_FAILURE;
         REP_SYSTEM_UNLOCK(env);

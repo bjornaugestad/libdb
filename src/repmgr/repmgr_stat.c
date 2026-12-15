@@ -270,7 +270,7 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
 
         status[i].flags = 0;
 
-        if (FLD_ISSET(site->config, DB_REPMGR_PEER))
+        if (fld_isset(site->config, DB_REPMGR_PEER))
             F_SET(&status[i], DB_REPMGR_ISPEER);
 
         /*

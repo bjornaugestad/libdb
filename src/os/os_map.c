@@ -319,7 +319,7 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
     DB_ASSERT(env, env != NULL && env->dbenv != NULL);
     dbenv = env->dbenv;
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+    if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR("0124", "fileops: munmap"));
 
     /* If the user replaced the map call, call through their interface. */
@@ -354,7 +354,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
     DB_ASSERT(env, env != NULL && env->dbenv != NULL);
     dbenv = env->dbenv;
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+    if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0125", "fileops: mmap %s", "%s"), path);
 
     DB_ASSERT(env, F_ISSET(fhp, DB_FH_OPENED) && fhp->fd != -1);

@@ -44,7 +44,7 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
      */
     if (!POWER_OF_TWO(pagesize) ||
         (pagesize == 0 &&
-         (flags_isset(flags, DB_CREATE) || !FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)))) {
+         (flags_isset(flags, DB_CREATE) || !fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE)))) {
         __db_errx(env, DB_STR("3033", "DB_MPOOLFILE->open: page sizes must be a power-of-2"));
         return EINVAL;
     }
@@ -139,7 +139,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
          * so this is only for using mpool api to open a file.
          */
 
-        if (!FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) && !F_ISSET(dbmfp, MP_FILEID_SET)) {
+        if (!fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) && !F_ISSET(dbmfp, MP_FILEID_SET)) {
             if ((ret = __db_appname(env, DB_APP_DATA, path, dirp, &rpath)) != 0)
                 goto err;
             ret = __os_exists(env, rpath, &isdir);
@@ -171,8 +171,8 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
          * we ensure that it's never found again, and we create
          * a new entry for the current request.
          */
-        if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) || F_ISSET(dbmfp, MP_FILEID_SET)) {
-            if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE))
+        if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) || F_ISSET(dbmfp, MP_FILEID_SET)) {
+            if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE))
                 bucket = FNBUCKET(path, strlen(path));
             else
                 bucket = FNBUCKET(dbmfp->fileid, DB_FILE_ID_LEN);
@@ -257,7 +257,7 @@ mvcc_err:
     /*
      * Share the underlying file descriptor if that's possible.
      */
-    if (mfp != NULL && !FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
+    if (mfp != NULL && !fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
         MUTEX_LOCK(env, dbmp->mutex);
         TAILQ_FOREACH(tmp_dbmfp, &dbmp->dbmfq, q)
         if (mfp == tmp_dbmfp->mfp &&
@@ -277,7 +277,7 @@ mvcc_err:
      * If there's no backing file, we can join existing files in the cache,
      * but there's nothing to read from disk.
      */
-    if (!FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
+    if (!fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
         /* Convert MP open flags to DB OS-layer open flags. */
         oflags = 0;
         if (flags_isset(flags, DB_CREATE))
@@ -465,7 +465,7 @@ check:
          * If we didn't find the file and this is an in-memory file,
          * then the create flag should be set.
          */
-        if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE) && !flags_isset(flags, DB_CREATE)) {
+        if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) && !flags_isset(flags, DB_CREATE)) {
             ret = ENOENT;
             goto err;
         }
@@ -556,7 +556,7 @@ have_mfp:
 #define DB_MAXMMAPSIZE (10 * 1024 * 1024) /* 10 MB. */
     if (F_ISSET(mfp, MP_CAN_MMAP) && dbmfp->addr == NULL) {
         maxmap = dbenv->mp_mmapsize == 0 ? DB_MAXMMAPSIZE : dbenv->mp_mmapsize;
-        if (path == NULL || FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE))
+        if (path == NULL || fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE))
             F_CLR(mfp, MP_CAN_MMAP);
         else if (!F_ISSET(dbmfp, MP_READONLY))
             F_CLR(mfp, MP_CAN_MMAP);
@@ -637,7 +637,7 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
          * named databases and need only match other in-memory
          * databases with the same name.
          */
-        if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
+        if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
             if (!mfp->no_backing_file)
                 continue;
 
@@ -738,9 +738,9 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
         mfp->maxpgno = (db_pgno_t)(dbmfp->gbytes * (GIGABYTE / mfp->pagesize));
         mfp->maxpgno += (db_pgno_t)((dbmfp->bytes + mfp->pagesize - 1) / mfp->pagesize);
     }
-    if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE))
+    if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE))
         mfp->no_backing_file = 1;
-    if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_UNLINK))
+    if (fld_isset(dbmfp->config_flags, DB_MPOOL_UNLINK))
         mfp->unlink_on_close = 1;
 
     F_SET(mfp, MP_CAN_MMAP);
@@ -763,7 +763,7 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
      */
     if (path == NULL)
         F_SET(mfp, MP_TEMP);
-    else if (FLD_ISSET(dbmfp->config_flags, DB_MPOOL_NOFILE))
+    else if (fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE))
         mfp->mpf_cnt++;
 
     /* Copy the file identification string into shared memory. */

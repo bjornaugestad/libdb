@@ -123,7 +123,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
 
     last = meta->last_pgno;
     if (meta->free == PGNO_INVALID) {
-        if (FLD_ISSET(type, P_DONTEXTEND)) {
+        if (fld_isset(type, P_DONTEXTEND)) {
             *pagepp = NULL;
             goto err;
         }
@@ -162,7 +162,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
         }
     }
 
-    FLD_CLR(type, P_DONTEXTEND);
+    fld_clear(&(type), P_DONTEXTEND);
 
     /*
      * Log the allocation before fetching the new page.  If we

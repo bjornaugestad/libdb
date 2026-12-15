@@ -578,20 +578,20 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
      * 26: Meta-flags.
      */
     if (meta->metaflags != 0) {
-        if (FLD_ISSET(meta->metaflags,
+        if (fld_isset(meta->metaflags,
                       ~(DBMETA_CHKSUM | DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0529", "Page %lu: bad meta-data flags value %#lx", "%lu %#lx"),
                     (u_long)PGNO_BASE_MD, (u_long)meta->metaflags));
         }
-        if (FLD_ISSET(meta->metaflags, DBMETA_CHKSUM))
+        if (fld_isset(meta->metaflags, DBMETA_CHKSUM))
             F_SET(pip, VRFY_HAS_CHKSUM);
-        if (FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE))
+        if (fld_isset(meta->metaflags, DBMETA_PART_RANGE))
             F_SET(pip, VRFY_HAS_PART_RANGE);
-        if (FLD_ISSET(meta->metaflags, DBMETA_PART_CALLBACK))
+        if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK))
             F_SET(pip, VRFY_HAS_PART_CALLBACK);
 
-        if (FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK) &&
+        if (fld_isset(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK) &&
             (ret = __partition_init(dbp, meta->metaflags)) != 0)
             return ret;
     }
@@ -1346,17 +1346,17 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
 
     /* Flags */
     if (meta->metaflags != 0) {
-        if (FLD_ISSET(meta->metaflags,
+        if (fld_isset(meta->metaflags,
                       ~(DBMETA_CHKSUM | DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0549", "Page %lu: bad meta-data flags value %#lx", "%lu %#lx"),
                     (u_long)PGNO_BASE_MD, (u_long)meta->metaflags));
         }
-        if (FLD_ISSET(meta->metaflags, DBMETA_CHKSUM))
+        if (fld_isset(meta->metaflags, DBMETA_CHKSUM))
             F_SET(pip, VRFY_HAS_CHKSUM);
-        if (FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE))
+        if (fld_isset(meta->metaflags, DBMETA_PART_RANGE))
             F_SET(pip, VRFY_HAS_PART_RANGE);
-        if (FLD_ISSET(meta->metaflags, DBMETA_PART_CALLBACK))
+        if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK))
             F_SET(pip, VRFY_HAS_PART_CALLBACK);
     }
 

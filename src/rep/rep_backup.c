@@ -488,9 +488,9 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
      */
     (void)__db_get_lorder(dbp, &lorder);
     if (lorder == 1234)
-        FLD_SET(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN);
+        fld_set(&(rfp->finfo_flags), REPINFO_DB_LITTLEENDIAN);
     else
-        FLD_CLR(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN);
+        fld_clear(&(rfp->finfo_flags), REPINFO_DB_LITTLEENDIAN);
 
     ret = __memp_fput(dbp->mpf, ip, pagep, dbc->priority);
     pagep = NULL;
@@ -605,7 +605,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
     qdbc = NULL;
     buf = NULL;
     bulk.addr = NULL;
-    use_bulk = FLD_ISSET(rep->config, REP_C_BULK);
+    use_bulk = fld_isset(rep->config, REP_C_BULK);
     if (msgfp->type == (uint32_t)DB_QUEUE) {
         if (dbp == NULL) {
             if ((ret = __db_create_internal(&qdbp, env, 0)) != 0)
@@ -616,8 +616,8 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
              * the database name.
              */
             if ((ret = __db_open(qdbp, ip, NULL,
-                                 FLD_ISSET(msgfp->db_flags, DB_AM_INMEM) ? NULL : msgfp->info.data,
-                                 FLD_ISSET(msgfp->db_flags, DB_AM_INMEM) ? msgfp->info.data : NULL,
+                                 fld_isset(msgfp->db_flags, DB_AM_INMEM) ? NULL : msgfp->info.data,
+                                 fld_isset(msgfp->db_flags, DB_AM_INMEM) ? msgfp->info.data : NULL,
                                  DB_UNKNOWN, DB_RDONLY | (F_ISSET(env, ENV_THREAD) ? DB_THREAD : 0),
                                  0, PGNO_BASE_MD)) != 0)
                 goto err;
@@ -709,9 +709,9 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
          * to know the byte order of each page independently.
          */
         if (F_ISSET(env, ENV_LITTLEENDIAN))
-            FLD_SET(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN);
+            fld_set(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
         else
-            FLD_CLR(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN);
+            fld_clear(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
         RPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: %lu, page lsn [%lu][%lu]", (u_long)p,
                      (u_long)pagep->lsn.file, (u_long)pagep->lsn.offset));
         if (rp->rep_version < DB_REPVERSION_53)
@@ -995,7 +995,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
         ret = __rep_remove_all(env, rp->rep_version, rec);
     if (ret != 0)
         goto err;
-    FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+    fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
 
     REP_SYSTEM_UNLOCK(env);
     MUTEX_LOCK(env, rep->mtx_clientdb);
@@ -1018,7 +1018,7 @@ err: /*
      * In the non-error path, we will have already cleared LOCKOUT_MSG,
      * but it doesn't hurt to clear it again.
      */
-    FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+    fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
     if (ret != 0) {
         if (rep->originfo_off != INVALID_ROFF) {
             MUTEX_LOCK(env, renv->mtx_regenv);
@@ -1042,7 +1042,7 @@ static int __rep_find_inmem(ENV *env __attribute__((unused)), __rep_fileinfo_arg
     void *unused __attribute__((unused)))
 {
 
-    return (FLD_ISSET(rfp->db_flags, DB_AM_INMEM) ? DB_KEYEXIST : 0);
+    return (fld_isset(rfp->db_flags, DB_AM_INMEM) ? DB_KEYEXIST : 0);
 }
 
 /*
@@ -1160,7 +1160,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
      * data2 size (possibly) (4 bytes)
      * data2 (possibly)
      */
-    if (!FLD_ISSET(rep->config, REP_C_INMEM)) {
+    if (!fld_isset(rep->config, REP_C_INMEM)) {
         if ((ret = __db_appname(env, DB_APP_META, REP_INITNAME, NULL, &fname)) != 0)
             goto out;
         /* Sanity check that the write size fits into 32 bits. */
@@ -1214,7 +1214,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
      *    the message version. Only write to file if not running
      *    in-memory replication.
      */
-    if (!FLD_ISSET(rep->config, REP_C_INMEM)) {
+    if (!fld_isset(rep->config, REP_C_INMEM)) {
         mvers = msg_version;
         if ((ret = __os_write(env, fhp, &mvers, sizeof(mvers), &cnt)) != 0 ||
             (ret = __os_write(env, fhp, &rec->size, sizeof(rec->size), &cnt)) != 0 ||
@@ -1323,7 +1323,7 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
      * extent files that might exist under this name.  Note that
      * in-memory queue databases can't have extent files.
      */
-    if (rfp->type == (uint32_t)DB_QUEUE && !FLD_ISSET(rfp->db_flags, DB_AM_INMEM)) {
+    if (rfp->type == (uint32_t)DB_QUEUE && !fld_isset(rfp->db_flags, DB_AM_INMEM)) {
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
             return ret;
 
@@ -1353,7 +1353,7 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
      * That will only have removed extent files.  Now
      * we need to deal with the actual file itself.
      */
-    if (FLD_ISSET(rfp->db_flags, DB_AM_INMEM)) {
+    if (fld_isset(rfp->db_flags, DB_AM_INMEM)) {
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
             return ret;
         MAKE_INMEM(dbp);
@@ -1636,7 +1636,7 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
      */
     GET_CURINFO(rep, infop, rfp);
     if (db_rep->file_mpf == NULL) {
-        if (!FLD_ISSET(rfp->db_flags, DB_AM_INMEM)) {
+        if (!fld_isset(rfp->db_flags, DB_AM_INMEM)) {
             /*
              * Recreate the file on disk.  We'll be putting
              * the data into the file via mpool.  System
@@ -1668,7 +1668,7 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
         }
 
         if ((ret = __rep_mpf_open(env, &db_rep->file_mpf, rfp,
-                                  FLD_ISSET(rfp->db_flags, DB_AM_INMEM) ? DB_CREATE : 0)) != 0)
+                                  fld_isset(rfp->db_flags, DB_AM_INMEM) ? DB_CREATE : 0)) != 0)
             goto err;
     }
     /*
@@ -1702,9 +1702,9 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
      * received may be in the opposite order (as indicated in finfo_flags).
      */
     if ((F_ISSET(env, ENV_LITTLEENDIAN) &&
-         !FLD_ISSET(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN)) ||
+         !fld_isset(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN)) ||
         (!F_ISSET(env, ENV_LITTLEENDIAN) &&
-         FLD_ISSET(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN))) {
+         fld_isset(msgfp->finfo_flags, REPINFO_PG_LITTLEENDIAN))) {
         VPRINT(env,
                (env, DB_VERB_REP_SYNC, "write_page: Page %d needs to be swapped", msgfp->pgno));
         /*
@@ -2016,7 +2016,7 @@ static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp,
     ret = 0;
     dbp = NULL;
 
-    if (FLD_ISSET(rfp->db_flags, DB_AM_INMEM)) {
+    if (fld_isset(rfp->db_flags, DB_AM_INMEM)) {
         namep = rfp->info.data;
 
         if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
@@ -2246,7 +2246,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         __os_free(env, rffree);
 
         /* Skip over regular DB's in "abbreviated" internal inits. */
-        if (F_ISSET(rep, REP_F_ABBREVIATED) && !FLD_ISSET(curinfo->db_flags, DB_AM_INMEM)) {
+        if (F_ISSET(rep, REP_F_ABBREVIATED) && !fld_isset(curinfo->db_flags, DB_AM_INMEM)) {
             VPRINT(env, (env, DB_VERB_REP_SYNC, "Skipping file %d in abbreviated internal init",
                          curinfo->filenum));
             MUTEX_LOCK(env, renv->mtx_regenv);
@@ -2370,7 +2370,7 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     ENV_GET_THREAD_INFO(env, ip);
 
     DB_ASSERT(env,
-              FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_API | REP_LOCKOUT_MSG | REP_LOCKOUT_OP));
+              fld_isset(rep->lockout_flags, REP_LOCKOUT_API | REP_LOCKOUT_MSG | REP_LOCKOUT_OP));
 
     REP_SYSTEM_UNLOCK(env);
 
@@ -2435,8 +2435,8 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
      * byte order.  If so, set the swap bit so that the necessary swapping
      * will be done during file I/O.
      */
-    if ((F_ISSET(env, ENV_LITTLEENDIAN) && !FLD_ISSET(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN)) ||
-        (!F_ISSET(env, ENV_LITTLEENDIAN) && FLD_ISSET(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN))) {
+    if ((F_ISSET(env, ENV_LITTLEENDIAN) && !fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN)) ||
+        (!F_ISSET(env, ENV_LITTLEENDIAN) && fld_isset(rfp->finfo_flags, REPINFO_DB_LITTLEENDIAN))) {
         RPRINT(env,
                (env, DB_VERB_REP_SYNC, "rep_mpf_open: Different endian database.  Set swap bit."));
         F_SET(&db, DB_AM_SWAP);
@@ -2502,7 +2502,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
      * If this is a PAGE_MORE and we're forcing then we want to
      * force the request to ask for the next page after this one.
      */
-    if (FLD_ISSET(gapflags, REP_GAP_FORCE))
+    if (fld_isset(gapflags, REP_GAP_FORCE))
         tmpfp->pgno++;
     else
         tmpfp->pgno = rep->ready_pg;
@@ -2510,13 +2510,13 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
     if ((ret = __os_calloc(env, 1, msgsz, &buf)) != 0)
         goto err;
     if (rep->max_wait_pg == PGNO_INVALID ||
-        FLD_ISSET(gapflags, REP_GAP_FORCE | REP_GAP_REREQUEST)) {
+        fld_isset(gapflags, REP_GAP_FORCE | REP_GAP_REREQUEST)) {
         /*
          * Request the gap - set max to waiting_pg - 1 or if
          * there is no waiting_pg, just ask for one.
          */
         if (rep->waiting_pg == PGNO_INVALID) {
-            if (FLD_ISSET(gapflags, REP_GAP_FORCE | REP_GAP_REREQUEST))
+            if (fld_isset(gapflags, REP_GAP_FORCE | REP_GAP_REREQUEST))
                 rep->max_wait_pg = curinfo->max_pgno;
             else
                 rep->max_wait_pg = rep->ready_pg;
@@ -2526,7 +2526,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
              * the page we want to start this request at, then
              * we set max_wait_pg to the max pgno in the file.
              */
-            if (FLD_ISSET(gapflags, REP_GAP_FORCE) && rep->waiting_pg < tmpfp->pgno)
+            if (fld_isset(gapflags, REP_GAP_FORCE) && rep->waiting_pg < tmpfp->pgno)
                 rep->max_wait_pg = curinfo->max_pgno;
             else
                 rep->max_wait_pg = rep->waiting_pg - 1;
@@ -2535,7 +2535,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
         /*
          * Gap requests are "new" and can go anywhere.
          */
-        if (FLD_ISSET(gapflags, REP_GAP_REREQUEST))
+        if (fld_isset(gapflags, REP_GAP_REREQUEST))
             flags = DB_REP_REREQUEST;
         else
             flags = DB_REP_ANYWHERE;
@@ -2716,8 +2716,8 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
          * the name correctly as either the file or the database name.
          */
         if ((ret = __db_open(queue_dbp, ip, NULL,
-                             FLD_ISSET(rfp->db_flags, DB_AM_INMEM) ? NULL : rfp->info.data,
-                             FLD_ISSET(rfp->db_flags, DB_AM_INMEM) ? rfp->info.data : NULL,
+                             fld_isset(rfp->db_flags, DB_AM_INMEM) ? NULL : rfp->info.data,
+                             fld_isset(rfp->db_flags, DB_AM_INMEM) ? rfp->info.data : NULL,
                              DB_QUEUE, flags, 0, PGNO_BASE_MD)) != 0)
             goto out;
 
@@ -2808,7 +2808,7 @@ int __rep_remove_init_file(ENV *env)
      * If running in-memory replication, return without any file
      * operations.
      */
-    if (FLD_ISSET(rep->config, REP_C_INMEM))
+    if (fld_isset(rep->config, REP_C_INMEM))
         return 0;
 
     /* Abbreviated internal init doesn't use an init file. */

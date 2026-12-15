@@ -447,7 +447,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
              * "strict" behavior: in that case nsites is 2, but the
              * new site is not yet allowed to contribute an ack.
              */
-            if (nclients > 1 || FLD_ISSET(db_rep->region->config, REP_C_2SITE_STRICT) ||
+            if (nclients > 1 || fld_isset(db_rep->region->config, REP_C_2SITE_STRICT) ||
                 db_rep->active_gmdb_update == gmdb_primary)
                 quorum = nclients / 2;
             else
@@ -1145,7 +1145,7 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
          * thread, and certainly not while holding the mutex.
          */
         flags = ELECT_F_EVENT_NOTIFY;
-        if (FLD_ISSET(db_rep->region->config, REP_C_ELECTIONS))
+        if (fld_isset(db_rep->region->config, REP_C_ELECTIONS))
             flags_set(&flags, ELECT_F_IMMED | ELECT_F_FAST);
         else
             RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Master failure, but no elections"));
@@ -1468,7 +1468,7 @@ static REPMGR_SITE *__repmgr_find_available_peer(ENV *env)
     FOR_EACH_REMOTE_SITE_INDEX(i)
     {
         site = &db_rep->sites[i];
-        if (FLD_ISSET(site->config, DB_REPMGR_PEER) && EID_FROM_SITE(site) != rep->master_id &&
+        if (fld_isset(site->config, DB_REPMGR_PEER) && EID_FROM_SITE(site) != rep->master_id &&
             site->state == SITE_CONNECTED &&
             (((conn = site->ref.conn.in) != NULL && conn->state == CONN_READY) ||
              ((conn = site->ref.conn.out) != NULL && conn->state == CONN_READY)))

@@ -589,7 +589,7 @@ struct __rep_waiter {
  * locked out/set individually because they pertain to different pieces of
  * the BDB API, they are otherwise always checked and cleared together.
  */
-#define ISSET_LOCKOUT_BDB(R) (FLD_ISSET((R)->lockout_flags, (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
+#define ISSET_LOCKOUT_BDB(R) (fld_isset((R)->lockout_flags, (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
 
 #define CLR_LOCKOUT_BDB(R) (FLD_CLR((R)->lockout_flags, (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
 
@@ -614,8 +614,8 @@ struct __rep_waiter {
  * master leases and allowing the client to find the master or
  * expire its lease.  However, EPHASE0 is cleared by __rep_elect_done.
  */
-#define IN_ELECTION(R) FLD_ISSET((R)->elect_flags, REP_E_PHASE1 | REP_E_PHASE2)
-#define IN_ELECTION_TALLY(R) FLD_ISSET((R)->elect_flags, REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY)
+#define IN_ELECTION(R) fld_isset((R)->elect_flags, REP_E_PHASE1 | REP_E_PHASE2)
+#define IN_ELECTION_TALLY(R) fld_isset((R)->elect_flags, REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY)
 #define ELECTION_MAJORITY(n) (((n) / 2) + 1)
 
 #define IN_INTERNAL_INIT(R) ((R)->sync_state == SYNC_LOG || (R)->sync_state == SYNC_PAGE)
@@ -628,7 +628,7 @@ struct __rep_waiter {
     (REP_ON(env) && F_ISSET(((env)->rep_handle->region), REP_F_START_CALLED))
 
 #define IS_USING_LEASES(env)                                                                       \
-    (REP_ON(env) && FLD_ISSET(((env)->rep_handle->region)->config, REP_C_LEASE))
+    (REP_ON(env) && fld_isset(((env)->rep_handle->region)->config, REP_C_LEASE))
 
 #define IS_CLIENT_PGRECOVER(env)                                                                   \
     (IS_REP_CLIENT(env) && (((env)->rep_handle->region)->sync_state == SYNC_PAGE))

@@ -360,20 +360,20 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
         ret = EINVAL;
         goto err;
     }
-    if (!FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK)) {
+    if (!fld_isset(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK)) {
         __db_errx(env, DB_STR("0651", "Partitioning specified on a non-partitioned database."));
         ret = EINVAL;
         goto err;
     }
 
-    if ((F_ISSET(part, PART_RANGE) && FLD_ISSET(meta->metaflags, DBMETA_PART_CALLBACK)) ||
-        (F_ISSET(part, PART_CALLBACK) && FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE))) {
+    if ((F_ISSET(part, PART_RANGE) && fld_isset(meta->metaflags, DBMETA_PART_CALLBACK)) ||
+        (F_ISSET(part, PART_CALLBACK) && fld_isset(meta->metaflags, DBMETA_PART_RANGE))) {
         __db_errx(env, DB_STR("0652", "Incompatible partitioning specified."));
         ret = EINVAL;
         goto err;
     }
 
-    if (FLD_ISSET(meta->metaflags, DBMETA_PART_CALLBACK) && part->callback == NULL &&
+    if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK) && part->callback == NULL &&
         !IS_RECOVERING(env) && !F_ISSET(dbp, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
         __db_errx(env, DB_STR("0653", "Partition callback not specified."));
         ret = EINVAL;

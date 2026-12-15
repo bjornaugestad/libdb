@@ -91,8 +91,8 @@ int __rep_open(ENV *env)
          * In-memory replication files must be set before we open
          * the env, so we know if it is in memory here.
          */
-        if (FLD_ISSET(rep->config, REP_C_INMEM))
-            FLD_CLR(env->dbenv->verbose, DB_VERB_REP_SYSTEM);
+        if (fld_isset(rep->config, REP_C_INMEM))
+            fld_clear(&(env->dbenv->verbose), DB_VERB_REP_SYSTEM);
 
         if ((ret = __rep_gen_init(env, rep)) != 0)
             return ret;
@@ -155,7 +155,7 @@ int __rep_open(ENV *env)
      * Open the diagnostic message files for this env handle.  We do
      * this no matter if we created the environment or not.
      */
-    if (FLD_ISSET(rep->config, REP_C_INMEM))
+    if (fld_isset(rep->config, REP_C_INMEM))
         goto out;
     for (i = 0; i < DBREP_DIAG_FILES; i++) {
         db_rep->diagfile[i] = NULL;
@@ -441,7 +441,7 @@ int __rep_write_egen(ENV *env, REP *rep, uint32_t egen)
      * If running in-memory replication, return without any file
      * operations.
      */
-    if (FLD_ISSET(rep->config, REP_C_INMEM)) {
+    if (fld_isset(rep->config, REP_C_INMEM)) {
         return 0;
     }
 
@@ -511,7 +511,7 @@ int __rep_write_gen(ENV *env, REP *rep, uint32_t gen)
      * If running in-memory replication, return without any file
      * operations.
      */
-    if (FLD_ISSET(rep->config, REP_C_INMEM)) {
+    if (fld_isset(rep->config, REP_C_INMEM)) {
         return 0;
     }
 

@@ -51,7 +51,7 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
         if ((ret = __db_fchk(env, "memp_fget", flags, OKFLAGS)) != 0)
             return ret;
 
-        switch (FLD_CLR(flags, DB_MPOOL_DIRTY | DB_MPOOL_EDIT)) {
+        switch (fld_clear(&(flags), DB_MPOOL_DIRTY | DB_MPOOL_EDIT)) {
         case DB_MPOOL_CREATE:
         case DB_MPOOL_LAST:
         case DB_MPOOL_NEW:

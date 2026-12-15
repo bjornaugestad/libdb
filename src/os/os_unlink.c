@@ -20,7 +20,7 @@ int __os_unlink(ENV *env, const char *path, int overwrite_test)
 
     dbenv = env == NULL ? NULL : env->dbenv;
 
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0160", "fileops: unlink %s", "%s"), path);
 
     /* Optionally overwrite the contents of the file to enhance security. */

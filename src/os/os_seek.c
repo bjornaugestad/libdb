@@ -29,7 +29,7 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
 
     offset = (off_t)pgsize * pgno + relative;
 
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0170", "fileops: seek %s to %lu", "%s %lu"), fhp->name,
                  (u_long)offset);
 

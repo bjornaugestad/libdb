@@ -1175,7 +1175,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if ((ret = __dbreg_register_read(env, dbtp->data, &argp)) != 0)
         return ret;
 
-    opcode = FLD_ISSET(argp->opcode, DBREG_OP_MASK);
+    opcode = fld_isset(argp->opcode, DBREG_OP_MASK);
     dbfname = argp->name.size == 0 ? "(null)" : (char *)(argp->name.data);
     /*
      * We don't call LOG_VRFY_PROC macro here, so we have to copy the code

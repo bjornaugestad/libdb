@@ -162,7 +162,7 @@ retry:
                     if (mpf == NULL)
                         continue;
                     (void)__memp_get_flags(mpf, &lflags);
-                    if (!FLD_ISSET(lflags, DB_MPOOL_UNLINK))
+                    if (!fld_isset(lflags, DB_MPOOL_UNLINK))
                         break;
 
                     array->mpfarray[i].mpf = NULL;

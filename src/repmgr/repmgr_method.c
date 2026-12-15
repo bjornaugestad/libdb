@@ -131,7 +131,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
                 ret = __repmgr_join_group(env);
         } else if (ret == ENOENT) {
             ENV_ENTER(env, ip);
-            if (FLD_ISSET(me->config, DB_GROUP_CREATOR))
+            if (fld_isset(me->config, DB_GROUP_CREATOR))
                 start_master = TRUE;
             /*
              * LEGACY is inconsistent with CREATOR, but start_master
@@ -140,13 +140,13 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
              * is irrelevant to establishing initial membership
              * list: LEGACY always takes precedence if set.
              */
-            if (FLD_ISSET(me->config, DB_LEGACY)) {
+            if (fld_isset(me->config, DB_LEGACY)) {
                 LOCK_MUTEX(db_rep->mutex);
                 db_rep->membership_version = 1;
                 db_rep->member_version_gen = 1;
                 for (n = i = 0; i < db_rep->site_cnt; i++) {
                     site = SITE_FROM_EID(i);
-                    if (!FLD_ISSET(site->config, DB_LEGACY))
+                    if (!fld_isset(site->config, DB_LEGACY))
                         continue;
                     if ((ret = __repmgr_set_membership(env, site->net_addr.host,
                                                        site->net_addr.port, SITE_PRESENT)) != 0)
@@ -235,7 +235,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
          * threads.  The __repmgr_restart() function will take care of
          * these cases entirely.
          */
-        if (!is_listener || (flags != 0 && FLD_ISSET(db_rep->region->config, REP_C_ELECTIONS))) {
+        if (!is_listener || (flags != 0 && fld_isset(db_rep->region->config, REP_C_ELECTIONS))) {
             __db_errx(env, DB_STR("3640", "repmgr is already started"));
             ret = EINVAL;
         } else
@@ -456,9 +456,9 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
 
     cur_repflags = F_ISSET(rep, REP_F_MASTER | REP_F_CLIENT);
     DB_ASSERT(env, cur_repflags);
-    if (FLD_ISSET(cur_repflags, REP_F_MASTER) && flags == DB_REP_CLIENT)
+    if (fld_isset(cur_repflags, REP_F_MASTER) && flags == DB_REP_CLIENT)
         ret = __repmgr_become_client(env);
-    else if (FLD_ISSET(cur_repflags, REP_F_CLIENT) && flags == DB_REP_MASTER)
+    else if (fld_isset(cur_repflags, REP_F_CLIENT) && flags == DB_REP_MASTER)
         ret = __repmgr_become_master(env);
     if (ret != 0)
         return ret;
@@ -750,8 +750,8 @@ int __repmgr_env_create(ENV *env, DB_REP *db_rep)
     db_rep->election_retry_wait = DB_REPMGR_DEFAULT_ELECTION_RETRY;
     db_rep->config_nsites = 0;
     db_rep->perm_policy = DB_REPMGR_ACKS_QUORUM;
-    FLD_SET(db_rep->config, REP_C_ELECTIONS);
-    FLD_SET(db_rep->config, REP_C_2SITE_STRICT);
+    fld_set(&(db_rep->config), REP_C_ELECTIONS);
+    fld_set(&(db_rep->config), REP_C_2SITE_STRICT);
 
     db_rep->self_eid = DB_EID_INVALID;
     db_rep->listen_fd = INVALID_SOCKET;
@@ -2040,7 +2040,7 @@ int __repmgr_join_group(ENV *env)
             site = SITE_FROM_EID(i);
             if (pass == 0 && site->membership != SITE_PRESENT)
                 continue;
-            if (pass == 1 && !FLD_ISSET(site->config, DB_BOOTSTRAP_HELPER))
+            if (pass == 1 && !fld_isset(site->config, DB_BOOTSTRAP_HELPER))
                 continue;
             addr = site->net_addr;
             UNLOCK_MUTEX(db_rep->mutex);
@@ -2436,7 +2436,7 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
         MUTEX_UNLOCK(env, rep->mtx_repmgr);
         ENV_LEAVE(env, ip);
     }
-    *valuep = FLD_ISSET(site->config, which) ? 1 : 0;
+    *valuep = fld_isset(site->config, which) ? 1 : 0;
     UNLOCK_MUTEX(db_rep->mutex);
     return 0;
 }
@@ -2506,9 +2506,9 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
          */
         site->config = sites[dbsite->eid].config;
         if (value)
-            FLD_SET(site->config, which);
+            fld_set(&(site->config), which);
         else
-            FLD_CLR(site->config, which);
+            fld_clear(&(site->config), which);
         if (site->config != sites[dbsite->eid].config) {
             sites[dbsite->eid].config = site->config;
             rep->siteinfo_seq++;
@@ -2519,9 +2519,9 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
     } else {
         site = SITE_FROM_EID(dbsite->eid);
         if (value)
-            FLD_SET(site->config, which);
+            fld_set(&(site->config), which);
         else
-            FLD_CLR(site->config, which);
+            fld_clear(&(site->config), which);
     }
     return 0;
 }
@@ -2559,7 +2559,7 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
     } else {
         DB_ASSERT(env, IS_VALID_EID(dbsite->eid));
         site = SITE_FROM_EID(dbsite->eid);
-        if (FLD_ISSET(site->config, DB_BOOTSTRAP_HELPER | DB_REPMGR_PEER)) {
+        if (fld_isset(site->config, DB_BOOTSTRAP_HELPER | DB_REPMGR_PEER)) {
             __db_errx(env, DB_STR("3668", "Local site cannot have HELPER or PEER attributes"));
             ret = EINVAL;
         }

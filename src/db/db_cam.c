@@ -1097,7 +1097,7 @@ static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uin
 
     dbp = dbc->dbp;
     env = dbp->env;
-    rmw = FLD_ISSET(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
+    rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
     DB_ASSERT(env, flags == DB_CURRENT);
 
@@ -1118,7 +1118,7 @@ static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uin
         return ret == DB_KEYEMPTY ? DB_NOTFOUND : ret;
 
     /* Record that we've looked for the old record. */
-    FLD_SET(*put_statep, DBC_PUT_HAVEREC);
+    fld_set(&(*put_statep), DBC_PUT_HAVEREC);
     return 0;
 }
 
@@ -1202,7 +1202,7 @@ static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_
         goto err;
 
     /* An append cannot be replacing an existing item. */
-    FLD_SET(*put_statep, DBC_PUT_NODEL);
+    fld_set(&(*put_statep), DBC_PUT_NODEL);
 
 err:
     if (dbc_n != NULL && (t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && ret == 0)
@@ -1225,9 +1225,9 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
     dbp = dbc->dbp;
     env = dbp->env;
     ret = t_ret = 0;
-    rmw = FLD_ISSET(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
+    rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
-    if (!FLD_ISSET(*put_statep, DBC_PUT_HAVEREC) && !FLD_ISSET(*put_statep, DBC_PUT_NODEL)) {
+    if (!fld_isset(*put_statep, DBC_PUT_HAVEREC) && !fld_isset(*put_statep, DBC_PUT_NODEL)) {
         /*
          * We're going to have to search the tree for the
          * specified key.  Dup a cursor (so we have the same
@@ -1245,7 +1245,7 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
         F_SET(pkey, DB_DBT_ISSET);
         ret = __dbc_get(pdbc, pkey, orig_data, rmw | DB_SET);
         if (ret == DB_KEYEMPTY || ret == DB_NOTFOUND) {
-            FLD_SET(*put_statep, DBC_PUT_NODEL);
+            fld_set(&(*put_statep), DBC_PUT_NODEL);
             ret = 0;
         }
         if ((t_ret = __dbc_close(pdbc)) != 0)
@@ -1253,7 +1253,7 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
         if (ret != 0)
             return ret;
 
-        FLD_SET(*put_statep, DBC_PUT_HAVEREC);
+        fld_set(&(*put_statep), DBC_PUT_HAVEREC);
     }
 
 
@@ -1347,7 +1347,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
     fdbc = sdbc = NULL;
     sdbp = NULL;
     t_ret = 0;
-    rmw = FLD_ISSET(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
+    rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
     /*
      * Loop through the secondaries.  (Step 3.)
@@ -1363,8 +1363,8 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          * know that the old record exists.  This optimization can't be
          * used if we have not checked for the old record yet.
          */
-        if (FLD_ISSET(*put_statep, DBC_PUT_HAVEREC) && !FLD_ISSET(*put_statep, DBC_PUT_NODEL) &&
-            FLD_ISSET(sdbp->s_assoc_flags, DB_ASSOC_IMMUTABLE_KEY))
+        if (fld_isset(*put_statep, DBC_PUT_HAVEREC) && !fld_isset(*put_statep, DBC_PUT_NODEL) &&
+            fld_isset(sdbp->s_assoc_flags, DB_ASSOC_IMMUTABLE_KEY))
             continue;
 
         /*
@@ -1439,7 +1439,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          * old secondary key(s) now.  We can also skip the secondary
          * put if there is no change.
          */
-        if (FLD_ISSET(*put_statep, DBC_PUT_HAVEREC)) {
+        if (fld_isset(*put_statep, DBC_PUT_HAVEREC)) {
             if ((ret = __dbc_del_oldskey(sdbp, dbc, skeyp, pkey, orig_data)) == DB_KEYEXIST)
                 continue;
             else if (ret != 0)
@@ -1690,7 +1690,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      */
     rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
     if (rmw)
-        FLD_SET(put_state, DBC_PUT_RMW);
+        fld_set(&(put_state), DBC_PUT_RMW);
 
     /* Resolve the primary key if required (Step 1). */
     if (flags == DB_CURRENT) {
@@ -1751,7 +1751,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * If we've already got the old primary key/data pair, the secondary
      * updates are already done.
      */
-    if (FLD_ISSET(put_state, DBC_PUT_HAVEREC))
+    if (fld_isset(put_state, DBC_PUT_HAVEREC))
         goto done;
 
     /*
@@ -1765,7 +1765,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     F_SET(key, DB_DBT_ISSET);
     ret = __dbc_get(pdbc, key, &olddata, rmw | DB_SET);
     if (ret == DB_KEYEMPTY || ret == DB_NOTFOUND) {
-        FLD_SET(put_state, DBC_PUT_NODEL);
+        fld_set(&(put_state), DBC_PUT_NODEL);
         ret = 0;
     }
     if ((t_ret = __dbc_close(pdbc)) != 0 && ret == 0)
@@ -1777,7 +1777,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * Check whether we do in fact have an old record we may need to
      * delete.  (Step 5).
      */
-    if (FLD_ISSET(put_state, DBC_PUT_NODEL))
+    if (fld_isset(put_state, DBC_PUT_NODEL))
         goto done;
 
     for (ret = __db_s_first(dbp, &sdbp), skeyp = all_skeys; sdbp != NULL && ret == 0;
@@ -1788,7 +1788,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
          * know that the old record exists, so this optimization can
          * always be used.
          */
-        if (FLD_ISSET(sdbp->s_assoc_flags, DB_ASSOC_IMMUTABLE_KEY))
+        if (fld_isset(sdbp->s_assoc_flags, DB_ASSOC_IMMUTABLE_KEY))
             continue;
 
         if ((ret = __dbc_del_oldskey(sdbp, dbc, skeyp, key, &olddata)) != 0 && ret != DB_KEYEXIST)

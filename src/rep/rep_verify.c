@@ -200,7 +200,7 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
      * materialization, and we always do that even if AUTOINIT has been
      * turned off.
      */
-    if (!FLD_ISSET(rep->config, REP_C_AUTOINIT) && !abbrev)
+    if (!fld_isset(rep->config, REP_C_AUTOINIT) && !abbrev)
         ret = DB_REP_JOIN_FAILURE;
     else {
         rep->sync_state = SYNC_UPDATE;
@@ -261,7 +261,7 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
         /*
          * Already locking out messages, give up.
          */
-        if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG))
+        if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG))
             goto unlock;
 
         /*
@@ -285,7 +285,7 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
             }
             CLR_RECOVERY_SETTINGS(rep);
         }
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
         lockout = 0;
     }
 
@@ -317,7 +317,7 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
          * If REP_C_AUTOINIT is turned off, return
          * DB_REP_JOIN_FAILURE instead of doing internal init.
          */
-        if (!FLD_ISSET(rep->config, REP_C_AUTOINIT)) {
+        if (!fld_isset(rep->config, REP_C_AUTOINIT)) {
             ret = DB_REP_JOIN_FAILURE;
             goto unlock;
         }
@@ -340,7 +340,7 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
          */
 msglck:
         if (lockout)
-            FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+            fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
 unlock:
         REP_SYSTEM_UNLOCK(env);
         if (clnt_lock_held)
@@ -502,7 +502,7 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
                 (u_long)lsnp->offset, (u_long)last_ckp.file, (u_long)last_ckp.offset));
         ret = __log_vtruncate(env, lsnp, &last_ckp, trunclsnp);
     } else {
-        if (rollback && !FLD_ISSET(rep->config, REP_C_AUTOROLLBACK)) {
+        if (rollback && !fld_isset(rep->config, REP_C_AUTOROLLBACK)) {
             ret = DB_REP_WOULDROLLBACK;
             goto err;
         }
@@ -580,7 +580,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
      * operations out of DB and run recovery.
      */
     REP_SYSTEM_LOCK(env);
-    if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG) ||
+    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG) ||
         (rep->sync_state != SYNC_LOG && ISSET_LOCKOUT_BDB(rep))) {
         /*
          * We lost.  The world changed and we should do nothing.
@@ -607,7 +607,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     if ((ret = __rep_dorecovery(env, reclsnp, &trunclsn)) != 0 ||
         (ret = __rep_remove_init_file(env)) != 0) {
         REP_SYSTEM_LOCK(env);
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_API | REP_LOCKOUT_MSG | REP_LOCKOUT_OP);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_API | REP_LOCKOUT_MSG | REP_LOCKOUT_OP);
         goto errunlock;
     }
 
@@ -648,7 +648,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     if (IN_INTERNAL_INIT(rep))
         event = 1;
     CLR_RECOVERY_SETTINGS(rep);
-    FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE | REP_LOCKOUT_MSG);
+    fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE | REP_LOCKOUT_MSG);
     if (ret != 0)
         goto errunlock2;
 

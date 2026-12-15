@@ -135,7 +135,7 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
 
     if (env != NULL) {
         dbenv = env->dbenv;
-        if (fhp->name != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+        if (fhp->name != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
             __db_msg(env, DB_STR_A("0163", "fileops: close %s", "%s"), fhp->name);
 
         if (F_ISSET(fhp, DB_FH_ENVLINK)) {

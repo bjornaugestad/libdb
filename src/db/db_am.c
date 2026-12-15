@@ -859,7 +859,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
      */
     build = 0;
     if (flags_isset(flags, DB_CREATE)) {
-        FLD_SET(sdbp->s_assoc_flags, DB_ASSOC_CREATE);
+        fld_set(&(sdbp->s_assoc_flags), DB_ASSOC_CREATE);
 
         if ((ret = __db_cursor(sdbp, ip, txn, &sdbc, 0)) != 0)
             goto err;
@@ -905,7 +905,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
     F_SET(sdbp, DB_AM_SECONDARY);
 
     if (flags_isset(flags, DB_IMMUTABLE_KEY))
-        FLD_SET(sdbp->s_assoc_flags, DB_ASSOC_IMMUTABLE_KEY);
+        fld_set(&(sdbp->s_assoc_flags), DB_ASSOC_IMMUTABLE_KEY);
 
     /*
      * Add the secondary to the list on the primary.  Do it here
@@ -1078,7 +1078,7 @@ int __db_associate_foreign(DB *fdbp, DB *pdbp,
      * It might be wise to filter this, but for now the flags only
      * set the delete action type.
      */
-    FLD_SET(f_info->flags, flags);
+    fld_set(&(f_info->flags), flags);
 
     /*
      * Add f_info to the foreign database's list of primaries.  That is to

@@ -69,7 +69,7 @@ main(int argc, char *argv[])
 
     for (r = 0; *++argv != NULL;) {
         chk(*argv, "FLD_CLR(");
-        chk(*argv, "FLD_ISSET(");
+        chk(*argv, "fld_isset(");
         chk(*argv, "FLD_SET(");
         chk(*argv, "F_CLR(");
         chk(*argv, "F_ISSET(");

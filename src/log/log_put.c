@@ -210,7 +210,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
          * If we're doing bulk processing put it in the bulk buffer.
          */
         ret = 0;
-        if (FLD_ISSET(rep->config, REP_C_BULK)) {
+        if (fld_isset(rep->config, REP_C_BULK)) {
             /*
              * Bulk could have been turned on by another process.
              * If so, set the address into the bulk region now.
@@ -227,7 +227,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
             bulk.flagsp = &lp->bulk_flags;
             ret = __rep_bulk_message(env, &bulk, NULL, &lsn, udbt, ctlflags);
         }
-        if (!FLD_ISSET(rep->config, REP_C_BULK) || ret == DB_REP_BULKOVF) {
+        if (!fld_isset(rep->config, REP_C_BULK) || ret == DB_REP_BULKOVF) {
             /*
              * Then send the log record itself on to our clients.
              */
@@ -239,7 +239,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
              */
             ret = __rep_send_message(env, DB_EID_BROADCAST, REP_LOG, &lsn, udbt, ctlflags, 0);
         }
-        if (FLD_ISSET(ctlflags, REPCTL_PERM)) {
+        if (fld_isset(ctlflags, REPCTL_PERM)) {
             LOG_SYSTEM_LOCK(env);
 #ifdef HAVE_STATISTICS
             if (IS_USING_LEASES(env))
@@ -263,7 +263,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
          * on the grounds that it should be in durable
          * form somewhere.
          */
-        if (ret != 0 && FLD_ISSET(ctlflags, REPCTL_PERM))
+        if (ret != 0 && fld_isset(ctlflags, REPCTL_PERM))
             flags_set(&flags, DB_FLUSH);
         /*
          * We ignore send failures so reset 'ret' to 0 here.

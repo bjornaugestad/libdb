@@ -566,9 +566,9 @@ format:
         if ((lv1 = __db_name_to_val(config_set_open_flags, argv[1])) == -1)
             goto format;
         if (onoff == 1)
-            FLD_SET(env->open_flags, (uint32_t)lv1);
+            fld_set(&(env->open_flags), (uint32_t)lv1);
         else
-            FLD_CLR(env->open_flags, (uint32_t)lv1);
+            fld_clear(&(env->open_flags), (uint32_t)lv1);
         return 0;
     }
 

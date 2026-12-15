@@ -711,13 +711,13 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 tcl_db_malloc, tcl_db_realloc, tcl_db_free);
             break;
         case TCL_ENV_AUTO_COMMIT:
-            FLD_SET(set_flags, DB_AUTO_COMMIT);
+            fld_set(&(set_flags), DB_AUTO_COMMIT);
             break;
         case TCL_ENV_CDB:
-            FLD_SET(open_flags, DB_INIT_CDB | DB_INIT_MPOOL);
+            fld_set(&(open_flags), DB_INIT_CDB | DB_INIT_MPOOL);
             break;
         case TCL_ENV_CDB_ALLDB:
-            FLD_SET(set_flags, DB_CDB_ALLDB);
+            fld_set(&(set_flags), DB_CDB_ALLDB);
             break;
         case TCL_ENV_EVENT:
             if ((ret = __os_calloc(dbenv->env, 1,
@@ -731,7 +731,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 "set_event_notify");
             break;
         case TCL_ENV_FAILCHK:
-            FLD_SET(open_flags, DB_FAILCHK);
+            fld_set(&(open_flags), DB_FAILCHK);
             break;
         case TCL_ENV_ISALIVE:
             if (i >= objc) {
@@ -754,7 +754,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 "set_isalive");
             break;
         case TCL_ENV_LOCK:
-            FLD_SET(open_flags, DB_INIT_LOCK | DB_INIT_MPOOL);
+            fld_set(&(open_flags), DB_INIT_LOCK | DB_INIT_MPOOL);
             break;
         case TCL_ENV_CONFLICT:
             /*
@@ -951,7 +951,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             result = tcl_MutSet(interp, objv[i++], dbenv, intarg);
             break;
         case TCL_ENV_TXN_NOWAIT:
-            FLD_SET(set_flags, DB_TXN_NOWAIT);
+            fld_set(&(set_flags), DB_TXN_NOWAIT);
             break;
         case TCL_ENV_TXN_TIME:
         case TCL_ENV_TXN_TIMEOUT:
@@ -990,7 +990,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 DB_RETOK_STD(ret), "txn_timestamp");
             break;
         case TCL_ENV_LOG:
-            FLD_SET(open_flags, DB_INIT_LOG | DB_INIT_MPOOL);
+            fld_set(&(open_flags), DB_INIT_LOG | DB_INIT_MPOOL);
             break;
         case TCL_ENV_LOG_BUFFER:
             if (i >= objc) {
@@ -1159,13 +1159,13 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             }
             break;
         case TCL_ENV_MPOOL_NOMMAP:
-            FLD_SET(set_flags, DB_NOMMAP);
+            fld_set(&(set_flags), DB_NOMMAP);
             break;
         case TCL_ENV_MULTIVERSION:
-            FLD_SET(set_flags, DB_MULTIVERSION);
+            fld_set(&(set_flags), DB_MULTIVERSION);
             break;
         case TCL_ENV_OVERWRITE:
-            FLD_SET(set_flags, DB_OVERWRITE);
+            fld_set(&(set_flags), DB_OVERWRITE);
             break;
         case TCL_ENV_MUTEXCOUNT:
             if (i >= objc) {
@@ -1216,7 +1216,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             }
             break;
         case TCL_ENV_REGISTER:
-            FLD_SET(open_flags, DB_REGISTER);
+            fld_set(&(open_flags), DB_REGISTER);
             break;
         case TCL_ENV_REGION_INIT:
             _debug_check();
@@ -1238,15 +1238,15 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 DB_RETOK_STD(ret), "set_intermediate_dir_mode");
             break;
         case TCL_ENV_REP:
-            FLD_SET(open_flags, DB_INIT_REP);
+            fld_set(&(open_flags), DB_INIT_REP);
             break;
         case TCL_ENV_REP_CLIENT:
             rep_flags = DB_REP_CLIENT;
-            FLD_SET(open_flags, DB_INIT_REP);
+            fld_set(&(open_flags), DB_INIT_REP);
             break;
         case TCL_ENV_REP_MASTER:
             rep_flags = DB_REP_MASTER;
-            FLD_SET(open_flags, DB_INIT_REP);
+            fld_set(&(open_flags), DB_INIT_REP);
             break;
         case TCL_ENV_REP_NSITES:
             if (i >= objc) {
@@ -1263,12 +1263,12 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                     DB_RETOK_STD(ret), "rep_set_nsites");
             }
             if (result == TCL_OK)
-                FLD_SET(open_flags, DB_INIT_REP);
+                fld_set(&(open_flags), DB_INIT_REP);
             break;
         case TCL_ENV_REP_INMEM_FILES:
             result = tcl_RepInmemFiles(interp,dbenv);
             if (result == TCL_OK)
-                FLD_SET(open_flags, DB_INIT_REP);
+                fld_set(&(open_flags), DB_INIT_REP);
             break;
         case TCL_ENV_REP_LEASE:
             if (i >= objc) {
@@ -1285,7 +1285,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 break;
             result = tcl_RepLease(interp, myobjc, myobjv, dbenv);
             if (result == TCL_OK)
-                FLD_SET(open_flags, DB_INIT_REP);
+                fld_set(&(open_flags), DB_INIT_REP);
             break;
         case TCL_ENV_REP_TRANSPORT:
             if (i >= objc) {
@@ -1303,14 +1303,14 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             result = tcl_RepTransport(
                 interp, myobjc, myobjv, dbenv, ip);
             if (result == TCL_OK)
-                FLD_SET(open_flags, DB_INIT_REP);
+                fld_set(&(open_flags), DB_INIT_REP);
             break;
         case TCL_ENV_SNAPSHOT:
-            FLD_SET(set_flags, DB_TXN_SNAPSHOT);
+            fld_set(&(set_flags), DB_TXN_SNAPSHOT);
             break;
         case TCL_ENV_THREAD:
             /* Enable DB_THREAD when specified in testing. */
-            FLD_SET(open_flags, DB_THREAD);
+            fld_set(&(open_flags), DB_THREAD);
             break;
         case TCL_ENV_THREAD_COUNT:
             if (i >= objc) {
@@ -1328,7 +1328,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             }
             break;
         case TCL_ENV_TIME_NOTGRANTED:
-            FLD_SET(set_flags, DB_TIME_NOTGRANTED);
+            fld_set(&(set_flags), DB_TIME_NOTGRANTED);
             break;
         case TCL_ENV_VERBOSE:
             result = Tcl_ListObjGetElements(interp, objv[i],
@@ -1347,7 +1347,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 interp, dbenv, myobjv[0], myobjv[1]);
             break;
         case TCL_ENV_WRNOSYNC:
-            FLD_SET(set_flags, DB_TXN_WRITE_NOSYNC);
+            fld_set(&(set_flags), DB_TXN_WRITE_NOSYNC);
             break;
         case TCL_ENV_ZEROLOG:
             if ((ret =
@@ -1357,26 +1357,26 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             break;
 #endif
         case TCL_ENV_TXN:
-            FLD_SET(open_flags, DB_INIT_LOCK |
+            fld_set(&(open_flags), DB_INIT_LOCK |
                 DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN);
             /* Make sure we have an arg to check against! */
             while (i < objc) {
                 arg = Tcl_GetStringFromObj(objv[i], NULL);
                 if (strcmp(arg, "nosync") == 0) {
-                    FLD_SET(set_flags, DB_TXN_NOSYNC);
+                    fld_set(&(set_flags), DB_TXN_NOSYNC);
                     i++;
                 } else if (strcmp(arg, "snapshot") == 0) {
-                    FLD_SET(set_flags, DB_TXN_SNAPSHOT);
+                    fld_set(&(set_flags), DB_TXN_SNAPSHOT);
                     i++;
                 } else if (strcmp(arg, "wrnosync") == 0) {
-                    FLD_SET(set_flags, DB_TXN_WRITE_NOSYNC);
+                    fld_set(&(set_flags), DB_TXN_WRITE_NOSYNC);
                     i++;
                 } else
                     break;
             }
             break;
         case TCL_ENV_CREATE:
-            FLD_SET(open_flags, DB_CREATE | DB_INIT_MPOOL);
+            fld_set(&(open_flags), DB_CREATE | DB_INIT_MPOOL);
             break;
         case TCL_ENV_ENCRYPT_AES:
             /* Make sure we have an arg to check against! */
@@ -1432,22 +1432,22 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             result = Tcl_GetIntFromObj(interp, objv[i++], &mode);
             break;
         case TCL_ENV_PRIVATE:
-            FLD_SET(open_flags, DB_PRIVATE | DB_INIT_MPOOL);
+            fld_set(&(open_flags), DB_PRIVATE | DB_INIT_MPOOL);
             break;
         case TCL_ENV_RECOVER:
-            FLD_SET(open_flags, DB_RECOVER);
+            fld_set(&(open_flags), DB_RECOVER);
             break;
         case TCL_ENV_RECOVER_FATAL:
-            FLD_SET(open_flags, DB_RECOVER_FATAL);
+            fld_set(&(open_flags), DB_RECOVER_FATAL);
             break;
         case TCL_ENV_SYSTEM_MEM:
-            FLD_SET(open_flags, DB_SYSTEM_MEM);
+            fld_set(&(open_flags), DB_SYSTEM_MEM);
             break;
         case TCL_ENV_USE_ENVIRON_ROOT:
-            FLD_SET(open_flags, DB_USE_ENVIRON_ROOT);
+            fld_set(&(open_flags), DB_USE_ENVIRON_ROOT);
             break;
         case TCL_ENV_USE_ENVIRON:
-            FLD_SET(open_flags, DB_USE_ENVIRON);
+            fld_set(&(open_flags), DB_USE_ENVIRON);
             break;
         case TCL_ENV_CACHESIZE:
             result = Tcl_ListObjGetElements(interp, objv[i],

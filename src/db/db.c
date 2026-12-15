@@ -1054,7 +1054,7 @@ never_opened:
         /* Restore flags */
         dbp->flags = dbp->orig_flags | save_flags;
 
-        if (FLD_ISSET(save_flags, DB_AM_INMEM)) {
+        if (fld_isset(save_flags, DB_AM_INMEM)) {
             /*
              * If this is inmem, then it may have a fileid
              * even if it was never opened, and we need to

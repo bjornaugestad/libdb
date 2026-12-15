@@ -151,7 +151,7 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
             __db_errx(env, DB_STR_A("0714", "%s: path too long", "%s"), path);
             return EINVAL;
         }
-        if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
+        if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
             __db_msg(env, DB_STR_A("0715", "removing %s", "%s"), path);
         if ((ret = __os_unlink(env, path, 0)) != 0)
             return ret;
@@ -159,7 +159,7 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
 
     __os_dirfree(env, names, fcnt);
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP) && *remove_maxp != 0)
+    if (fld_isset(dbenv->verbose, DB_VERB_BACKUP) && *remove_maxp != 0)
         __db_msg(env, DB_STR_A("0719", "highest numbered log file removed: %d", "%d"),
                  *remove_maxp);
 
@@ -198,7 +198,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
         __db_errx(env, DB_STR_A("0729", "%s: path too long", "%s"), to);
         goto err;
     }
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
+    if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
         __db_msg(env, DB_STR_A("0726", "copying %s to %s", "%s %s"), from, to);
 
     if ((ret = __os_malloc(env, MEGABYTE, &buf)) != 0) {
@@ -210,7 +210,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
     if ((ret = __os_open(env, from, 0, DB_OSO_RDONLY, 0, &rfhp)) != 0) {
         if (ret == ENOENT && !log) {
             ret = 0;
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
+            if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
                 __db_msg(env, DB_STR_A("0730", "%s%c%s not present", "%s %c %s"), from_dir,
                          PATH_SEPARATOR[0], file);
             goto done;
@@ -368,7 +368,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
          */
 
         DB_MSGBUF_INIT(&mb);
-        if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
+        if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
             __db_msgadd(env, &mb,
                         DB_STR_A("0724", "copying database %s%c%s to %s%c%s", "%s%c%s %s%c%s"), dir,
                         PATH_SEPARATOR[0], names[cnt], bd, PATH_SEPARATOR[0], names[cnt]);
@@ -388,7 +388,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
 
         /* The file might not be a database. */
         if (ret == ENOENT || ret == EINVAL) {
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP)) {
+            if (fld_isset(dbenv->verbose, DB_VERB_BACKUP)) {
                 __db_msgadd(env, &mb, " -- Not a database");
                 DB_MSGBUF_FLUSH(env, &mb);
             }
@@ -396,7 +396,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
                 ret = backup_data_copy(dbenv, names[cnt], dir, bd, 0);
             else
                 ret = 0;
-        } else if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
+        } else if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
             DB_MSGBUF_FLUSH(env, &mb);
 
         if (ret != 0) {
@@ -527,7 +527,7 @@ again:
                 goto err;
             }
             if (__os_rename(env, from, to, 1) == 0) {
-                if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
+                if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
                     __db_msg(env, DB_STR_A("0739", "moving %s to %s", "%s %s"), from, to);
                 continue;
             }
@@ -540,7 +540,7 @@ again:
         }
 
         if (update) {
-            if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP))
+            if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
                 __db_msg(env, DB_STR_A("0740", "removing %s", "%s"), from);
             if ((ret = __os_unlink(env, from, 0)) != 0) {
                 __db_err(env, ret, DB_STR_A("0741", "unlink of %s failed", "%s"), from);
@@ -557,7 +557,7 @@ done:
         goto again;
     }
 
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_BACKUP) && *copy_minp != 0)
+    if (fld_isset(dbenv->verbose, DB_VERB_BACKUP) && *copy_minp != 0)
         __db_msg(env, DB_STR_A("0742", "lowest numbered log file copied: %d", "%d"), *copy_minp);
 err:
     if (logd != dbenv->db_log_dir && logd != env->db_home)

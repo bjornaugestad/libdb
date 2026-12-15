@@ -701,9 +701,9 @@ void __env_map_flags(const FLAG_MAP *flagmap, u_int mapsize, uint32_t *inflagsp,
     u_int i;
 
     for (i = 0, fmp = flagmap; i < mapsize / sizeof(flagmap[0]); ++i, ++fmp)
-        if (FLD_ISSET(*inflagsp, fmp->inflag)) {
-            FLD_SET(*outflagsp, fmp->outflag);
-            FLD_CLR(*inflagsp, fmp->inflag);
+        if (fld_isset(*inflagsp, fmp->inflag)) {
+            fld_set(&(*outflagsp), fmp->outflag);
+            fld_clear(&(*inflagsp), fmp->inflag);
             if (*inflagsp == 0)
                 break;
         }
@@ -720,8 +720,8 @@ void __env_fetch_flags(const FLAG_MAP *flagmap, u_int mapsize, uint32_t *inflags
 
     *outflagsp = 0;
     for (i = 0, fmp = flagmap; i < mapsize / sizeof(flagmap[0]); ++i, ++fmp)
-        if (FLD_ISSET(*inflagsp, fmp->outflag))
-            FLD_SET(*outflagsp, fmp->inflag);
+        if (fld_isset(*inflagsp, fmp->outflag))
+            fld_set(&(*outflagsp), fmp->inflag);
 }
 
 static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
@@ -734,14 +734,14 @@ static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
     env = dbenv->env;
     /* Some flags are persisted in the regions. */
     if (env->reginfo != NULL && ((REGENV *)env->reginfo->primary)->panic != 0)
-        FLD_SET(*flagsp, DB_PANIC_ENVIRONMENT);
+        fld_set(&(*flagsp), DB_PANIC_ENVIRONMENT);
 
     /* If the hotbackup counter is positive, set the flag indicating so. */
     if (TXN_ON(env)) {
         ENV_ENTER(env, ip);
         TXN_SYSTEM_LOCK(env);
         if (((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_hotbackup > 0)
-            FLD_SET(*flagsp, DB_HOTBACKUP_IN_PROGRESS);
+            fld_set(&(*flagsp), DB_HOTBACKUP_IN_PROGRESS);
         TXN_SYSTEM_UNLOCK(env);
         ENV_LEAVE(env, ip);
     }
@@ -1350,7 +1350,7 @@ static int __env_get_verbose(DB_ENV *dbenv, uint32_t which, int *onoffp)
     case DB_VERB_REPMGR_CONNFAIL:
     case DB_VERB_REPMGR_MISC:
     case DB_VERB_WAITSFOR:
-        *onoffp = FLD_ISSET(dbenv->verbose, which) ? 1 : 0;
+        *onoffp = fld_isset(dbenv->verbose, which) ? 1 : 0;
         break;
     default:
         return EINVAL;
@@ -1382,9 +1382,9 @@ int __env_set_verbose(DB_ENV *dbenv, uint32_t which, int on)
     case DB_VERB_REPMGR_MISC:
     case DB_VERB_WAITSFOR:
         if (on)
-            FLD_SET(dbenv->verbose, which);
+            fld_set(&(dbenv->verbose), which);
         else
-            FLD_CLR(dbenv->verbose, which);
+            fld_clear(&(dbenv->verbose), which);
         break;
     default:
         return EINVAL;

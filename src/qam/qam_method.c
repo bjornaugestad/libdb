@@ -301,9 +301,9 @@ err: /*
 void __qam_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
-    if (FLD_ISSET(*inflagsp, DB_INORDER)) {
-        FLD_SET(*outflagsp, DB_AM_INORDER);
-        FLD_CLR(*inflagsp, DB_INORDER);
+    if (fld_isset(*inflagsp, DB_INORDER)) {
+        fld_set(&(*outflagsp), DB_AM_INORDER);
+        fld_clear(&(*inflagsp), DB_INORDER);
     }
 }
 

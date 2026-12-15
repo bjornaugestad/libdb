@@ -318,21 +318,21 @@ int __bam_db_close(DB *dbp)
 void __bam_map_flags( DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
-    if (FLD_ISSET(*inflagsp, DB_DUP)) {
-        FLD_SET(*outflagsp, DB_AM_DUP);
-        FLD_CLR(*inflagsp, DB_DUP);
+    if (fld_isset(*inflagsp, DB_DUP)) {
+        fld_set(&(*outflagsp), DB_AM_DUP);
+        fld_clear(&(*inflagsp), DB_DUP);
     }
-    if (FLD_ISSET(*inflagsp, DB_DUPSORT)) {
-        FLD_SET(*outflagsp, DB_AM_DUP | DB_AM_DUPSORT);
-        FLD_CLR(*inflagsp, DB_DUPSORT);
+    if (fld_isset(*inflagsp, DB_DUPSORT)) {
+        fld_set(&(*outflagsp), DB_AM_DUP | DB_AM_DUPSORT);
+        fld_clear(&(*inflagsp), DB_DUPSORT);
     }
-    if (FLD_ISSET(*inflagsp, DB_RECNUM)) {
-        FLD_SET(*outflagsp, DB_AM_RECNUM);
-        FLD_CLR(*inflagsp, DB_RECNUM);
+    if (fld_isset(*inflagsp, DB_RECNUM)) {
+        fld_set(&(*outflagsp), DB_AM_RECNUM);
+        fld_clear(&(*inflagsp), DB_RECNUM);
     }
-    if (FLD_ISSET(*inflagsp, DB_REVSPLITOFF)) {
-        FLD_SET(*outflagsp, DB_AM_REVSPLITOFF);
-        FLD_CLR(*inflagsp, DB_REVSPLITOFF);
+    if (fld_isset(*inflagsp, DB_REVSPLITOFF)) {
+        fld_set(&(*outflagsp), DB_AM_REVSPLITOFF);
+        fld_clear(&(*inflagsp), DB_REVSPLITOFF);
     }
 }
 
@@ -523,13 +523,13 @@ void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)
  */
 void __ram_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
-    if (FLD_ISSET(*inflagsp, DB_RENUMBER)) {
-        FLD_SET(*outflagsp, DB_AM_RENUMBER);
-        FLD_CLR(*inflagsp, DB_RENUMBER);
+    if (fld_isset(*inflagsp, DB_RENUMBER)) {
+        fld_set(&(*outflagsp), DB_AM_RENUMBER);
+        fld_clear(&(*inflagsp), DB_RENUMBER);
     }
-    if (FLD_ISSET(*inflagsp, DB_SNAPSHOT)) {
-        FLD_SET(*outflagsp, DB_AM_SNAPSHOT);
-        FLD_CLR(*inflagsp, DB_SNAPSHOT);
+    if (fld_isset(*inflagsp, DB_SNAPSHOT)) {
+        fld_set(&(*outflagsp), DB_AM_SNAPSHOT);
+        fld_clear(&(*inflagsp), DB_SNAPSHOT);
     }
 }
 

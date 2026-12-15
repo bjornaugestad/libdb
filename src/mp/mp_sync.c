@@ -457,7 +457,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
 
             /* Check if the call has been interrupted. */
             if (flags_isset(flags, DB_SYNC_INTERRUPT_OK) &&
-                FLD_ISSET(mp->config_flags, DB_MEMP_SYNC_INTERRUPT)) {
+                fld_isset(mp->config_flags, DB_MEMP_SYNC_INTERRUPT)) {
                 STAT(++mp->stat.st_sync_interrupted);
                 if (interruptedp != NULL)
                     *interruptedp = 1;
@@ -674,7 +674,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
         }
 
         /* Check if the call has been interrupted. */
-        if (flags_isset(flags, DB_SYNC_INTERRUPT_OK) && FLD_ISSET(mp->config_flags, DB_MEMP_SYNC_INTERRUPT)) {
+        if (flags_isset(flags, DB_SYNC_INTERRUPT_OK) && fld_isset(mp->config_flags, DB_MEMP_SYNC_INTERRUPT)) {
             STAT(++mp->stat.st_sync_interrupted);
             if (interruptedp != NULL)
                 *interruptedp = 1;
@@ -692,7 +692,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * checkpoint.
          */
         if (!flags_isset(flags, DB_SYNC_SUPPRESS_WRITE) &&
-            !FLD_ISSET(mp->config_flags, DB_MEMP_SUPPRESS_WRITE) && mp->mp_maxwrite != 0 &&
+            !fld_isset(mp->config_flags, DB_MEMP_SUPPRESS_WRITE) && mp->mp_maxwrite != 0 &&
             wrote_cnt >= mp->mp_maxwrite) {
             wrote_cnt = 0;
             __os_yield(env, 0, (u_long)mp->mp_maxwrite_sleep);

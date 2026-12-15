@@ -309,7 +309,7 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
          * code.
          */
         if ((ret = __repmgr_become_client(env)) == 0 &&
-            FLD_ISSET(rep->config, REP_C_LEASE | REP_C_ELECTIONS) == REP_C_ELECTIONS) {
+            fld_isset(rep->config, REP_C_LEASE | REP_C_ELECTIONS) == REP_C_ELECTIONS) {
             LOCK_MUTEX(db_rep->mutex);
             ret = __repmgr_init_election(env, ELECT_F_IMMED);
             UNLOCK_MUTEX(db_rep->mutex);

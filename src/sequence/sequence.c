@@ -172,7 +172,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
         ret = __db_rdonly(dbp->env, "DB_SEQUENCE->open");
         goto err;
     }
-    if (FLD_ISSET(tflags, DB_DUP)) {
+    if (fld_isset(tflags, DB_DUP)) {
         __db_errx(
             env,
             DB_STR("4002", "Sequences not supported in databases configured for duplicate data"));

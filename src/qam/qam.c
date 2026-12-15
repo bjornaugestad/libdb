@@ -52,7 +52,7 @@ int __qam_position(
     cp->page = NULL;
     *exactp = 0;
     if ((ret = __qam_fget(dbc, &pg, get_mode, &cp->page)) != 0) {
-        if (!FLD_ISSET(get_mode, DB_MPOOL_CREATE) && (ret == DB_PAGE_NOTFOUND || ret == ENOENT))
+        if (!fld_isset(get_mode, DB_MPOOL_CREATE) && (ret == DB_PAGE_NOTFOUND || ret == ENOENT))
             ret = 0;
         return ret;
     }
@@ -64,11 +64,11 @@ int __qam_position(
          * we're creating the page.  Otherwise, we know that the record
          * doesn't exist yet.
          */
-        if (!FLD_ISSET(get_mode, DB_MPOOL_CREATE)) {
+        if (!fld_isset(get_mode, DB_MPOOL_CREATE)) {
             *exactp = 0;
             return 0;
         }
-        DB_ASSERT(dbp->env, FLD_ISSET(get_mode, DB_MPOOL_CREATE));
+        DB_ASSERT(dbp->env, fld_isset(get_mode, DB_MPOOL_CREATE));
         PGNO(cp->page) = pg;
         TYPE(cp->page) = P_QAMDATA;
     }

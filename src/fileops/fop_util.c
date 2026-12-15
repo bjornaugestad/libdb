@@ -783,7 +783,7 @@ retry:
             /* We need to reopen the master R/W to do the create. */
             if ((ret = __db_close(mdbp, txn, 0)) != 0)
                 goto err;
-            FLD_CLR(mflags, DB_RDONLY);
+            fld_clear(&(mflags), DB_RDONLY);
             goto retry;
         }
         goto err;
@@ -1302,7 +1302,7 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
     pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &metap)) != 0)
         return ret;
-    if (FLD_ISSET(chkflags, DB_CHK_ONLY)) {
+    if (fld_isset(chkflags, DB_CHK_ONLY)) {
         if ((ret = __db_chk_meta(dbp->env, dbp, metap, chkflags)) == 0)
             memcpy(dbp->fileid, ((DBMETA *)metap)->uid, DB_FILE_ID_LEN);
     } else

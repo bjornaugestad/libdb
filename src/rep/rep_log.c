@@ -53,7 +53,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
      * Use a local var so we don't need to worry if someone else turns
      * on/off bulk in the middle of our call.
      */
-    use_bulk = FLD_ISSET(rep->config, REP_C_BULK);
+    use_bulk = fld_isset(rep->config, REP_C_BULK);
     bulk.addr = NULL;
     if (use_bulk &&
         (ret = __rep_bulk_alloc(env, &bulk, eid, &bulkoff, &bulkflags, REP_BULK_LOG)) != 0)
@@ -207,7 +207,7 @@ err:
         ret = t_ret;
     if (arch_flag) {
         REP_SYSTEM_LOCK(env);
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
         REP_SYSTEM_UNLOCK(env);
     }
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
@@ -616,7 +616,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * Use a local var so we don't need to worry if someone else turns
      * on/off bulk in the middle of our call.
      */
-    use_bulk = FLD_ISSET(rep->config, REP_C_BULK);
+    use_bulk = fld_isset(rep->config, REP_C_BULK);
     if (use_bulk &&
         (ret = __rep_bulk_alloc(env, &bulk, eid, &bulkoff, &bulkflags, REP_BULK_LOG)) != 0)
         goto err;
@@ -695,7 +695,7 @@ err:
     if (ret == ENOENT)
         ret = 0;
     REP_SYSTEM_LOCK(env);
-    FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
+    fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
     REP_SYSTEM_UNLOCK(env);
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
@@ -725,7 +725,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
 
     dblp = env->lg_handle;
     lp = dblp->reginfo.primary;
-    if (FLD_ISSET(gapflags, REP_GAP_FORCE))
+    if (fld_isset(gapflags, REP_GAP_FORCE))
         next_lsn = *lsnp;
     else
         next_lsn = lp->ready_lsn;
@@ -745,7 +745,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
      * send an ALL_REQ.  This is primarily used by REP_REREQUEST when
      * an ALL_REQ was not able to be fulfilled by another client.
      */
-    if (FLD_ISSET(gapflags, (REP_GAP_FORCE | REP_GAP_REREQUEST)) || IS_ZERO_LSN(lp->max_wait_lsn) ||
+    if (fld_isset(gapflags, (REP_GAP_FORCE | REP_GAP_REREQUEST)) || IS_ZERO_LSN(lp->max_wait_lsn) ||
         (lsnp != NULL && LOG_COMPARE(lsnp, &lp->max_wait_lsn) == 0)) {
         lp->max_wait_lsn = lp->waiting_lsn;
         /*
@@ -761,7 +761,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
          * waiting LSN, then it should be zero.  If we're in
          * internal init, it should be our ending LSN.
          */
-        if (FLD_ISSET(gapflags, REP_GAP_FORCE)) {
+        if (fld_isset(gapflags, REP_GAP_FORCE)) {
             if (LOG_COMPARE(&lp->max_wait_lsn, lsnp) <= 0) {
                 if (rep->sync_state == SYNC_LOG) {
                     DB_ASSERT(env, LOG_COMPARE(lsnp, &rep->last_lsn) <= 0);
@@ -786,7 +786,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
          * Gap requests are "new" and can go anywhere, unless
          * this is already a re-request.
          */
-        if (FLD_ISSET(gapflags, REP_GAP_REREQUEST))
+        if (fld_isset(gapflags, REP_GAP_REREQUEST))
             flags = DB_REP_REREQUEST;
         else
             flags = DB_REP_ANYWHERE;

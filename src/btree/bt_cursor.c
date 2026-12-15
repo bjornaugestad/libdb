@@ -1384,7 +1384,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         if ((ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp)) != 0)
             goto fast_miss;
         if (cmp > 0) {
-            if (FLD_ISSET(sflags, SR_EXACT))
+            if (fld_isset(sflags, SR_EXACT))
                 return DB_NOTFOUND;
             else
                 indx += P_INDX;
@@ -1396,7 +1396,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         indx = 0;
         if ((ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp)) != 0)
             goto fast_miss;
-        if (cmp < 0 && FLD_ISSET(sflags, SR_EXACT))
+        if (cmp < 0 && fld_isset(sflags, SR_EXACT))
             return DB_NOTFOUND;
         if (cmp <= 0)
             goto fast_hit;
@@ -1419,7 +1419,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
          */
         indx = base;
         if (indx > 0 && indx < NUM_ENT(h)) {
-            if (FLD_ISSET(sflags, SR_EXACT))
+            if (fld_isset(sflags, SR_EXACT))
                 return DB_NOTFOUND;
             goto fast_hit;
         }
@@ -1431,10 +1431,10 @@ fast_hit:
         /*
          * Found a duplicate.  Deal with DB_KEYFIRST / DB_KEYLAST.
          */
-        if (FLD_ISSET(sflags, SR_DUPFIRST))
+        if (fld_isset(sflags, SR_DUPFIRST))
             while (indx > 0 && inp[indx - P_INDX] == inp[indx])
                 indx -= P_INDX;
-        else if (FLD_ISSET(sflags, SR_DUPLAST))
+        else if (fld_isset(sflags, SR_DUPLAST))
             while (indx < (db_indx_t)(NUM_ENT(h) - P_INDX) && inp[indx] == inp[indx + P_INDX])
                 indx += P_INDX;
     }

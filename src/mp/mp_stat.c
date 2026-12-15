@@ -538,13 +538,13 @@ static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
 
     mfp_flags = 0;
     if (mfp->deadfile)
-        FLD_SET(mfp_flags, MP_FAKE_DEADFILE);
+        fld_set(&(mfp_flags), MP_FAKE_DEADFILE);
     if (mfp->file_written)
-        FLD_SET(mfp_flags, MP_FAKE_FILEWRITTEN);
+        fld_set(&(mfp_flags), MP_FAKE_FILEWRITTEN);
     if (mfp->no_backing_file)
-        FLD_SET(mfp_flags, MP_FAKE_NB);
+        fld_set(&(mfp_flags), MP_FAKE_NB);
     if (mfp->unlink_on_close)
-        FLD_SET(mfp_flags, MP_FAKE_UOC);
+        fld_set(&(mfp_flags), MP_FAKE_UOC);
     __db_prflags(env, NULL, mfp_flags, fn, NULL, "\tFlags");
 
     if (*countp < FMAP_ENTRIES)

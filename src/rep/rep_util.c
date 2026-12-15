@@ -79,7 +79,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
      * just return so that it can be sent as a singleton.
      */
     MUTEX_LOCK(env, rep->mtx_clientdb);
-    if (FLD_ISSET(*(bulk->flagsp), BULK_XMIT)) {
+    if (fld_isset(*(bulk->flagsp), BULK_XMIT)) {
         MUTEX_UNLOCK(env, rep->mtx_clientdb);
         return DB_REP_BULKOVF;
     }
@@ -356,7 +356,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
      * are rerequest records that the app might want to send to the master.
      */
     myflags = repflags;
-    if (FLD_ISSET(ctlflags, REPCTL_PERM)) {
+    if (fld_isset(ctlflags, REPCTL_PERM)) {
         /*
          * When writing to a system database, skip setting the PERMANENT
          * flag.  We don't care; we don't want to wait; and the
@@ -365,7 +365,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
          */
         if (!F_ISSET(rep, REP_F_SYS_DB_OP))
             myflags |= DB_REP_PERMANENT;
-    } else if (rtype != REP_LOG || FLD_ISSET(ctlflags, REPCTL_RESEND))
+    } else if (rtype != REP_LOG || fld_isset(ctlflags, REPCTL_RESEND))
         myflags |= DB_REP_NOBUFFER;
 
     /*
@@ -383,7 +383,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
      * sending to an older version.
      */
     if (IS_REP_MASTER(env) && IS_USING_LEASES(env) &&
-        FLD_ISSET(ctlflags, REPCTL_LEASE | REPCTL_PERM)) {
+        fld_isset(ctlflags, REPCTL_LEASE | REPCTL_PERM)) {
         F_SET(&cntrl, REPCTL_LEASE);
         DB_ASSERT(env, rep->version == DB_REPVERSION);
         __os_gettime(env, &msg_time, CLOCK_MONOTONIC);
@@ -393,14 +393,14 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
 
     REP_PRINT_MESSAGE(env, eid, &cntrl, "rep_send_message", myflags);
 #ifdef REP_DIAGNOSTIC
-    if (FLD_ISSET(env->dbenv->verbose, DB_VERB_REP_MSGS) && rtype == REP_LOG)
+    if (fld_isset(env->dbenv->verbose, DB_VERB_REP_MSGS) && rtype == REP_LOG)
         __rep_print_logmsg(env, dbt, lsnp);
 #endif
 
     /*
      * If DB_REP_PERMANENT is set, the LSN better be non-zero.
      */
-    DB_ASSERT(env, !FLD_ISSET(myflags, DB_REP_PERMANENT) || !IS_ZERO_LSN(cntrl.lsn));
+    DB_ASSERT(env, !fld_isset(myflags, DB_REP_PERMANENT) || !IS_ZERO_LSN(cntrl.lsn));
 
     /*
      * If we're talking to an old version, send an old control structure.
@@ -528,7 +528,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
      * want to clear EPHASE0 in case this site is waiting to
      * hear from the master.
      */
-    FLD_CLR(rep->elect_flags, REP_E_PHASE0);
+    fld_clear(&(rep->elect_flags), REP_E_PHASE0);
     if (change) {
         /*
          * If we are already locking out others, we're either
@@ -547,7 +547,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * section of this code path during which both "message lockout"
          * and "memp sync interrupt" are in effect.
          */
-        if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_MSG))
+        if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG))
             goto lckout;
 
         if ((ret = __rep_lockout_msg(env, rep, 1)) != 0)
@@ -658,12 +658,12 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * new/changed master now, set flag indicating we are
          * actively delaying.
          */
-        if (FLD_ISSET(rep->config, REP_C_DELAYCLIENT))
+        if (fld_isset(rep->config, REP_C_DELAYCLIENT))
             F_SET(rep, REP_F_DELAY);
         if ((ret = __rep_lockout_archive(env, rep)) != 0)
             goto errlck;
         rep->sync_state = SYNC_VERIFY;
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
         (void)__memp_set_config(env->dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
         lockout_msg = 0;
     } else
@@ -694,7 +694,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          */
         if (rep->sync_state == SYNC_OFF) {
             REP_SYSTEM_LOCK(env);
-            FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
+            fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
             REP_SYSTEM_UNLOCK(env);
         }
         return ret;
@@ -763,7 +763,7 @@ err: /*
     REP_SYSTEM_LOCK(env);
 errlck:
     if (lockout_msg) {
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_MSG);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
         (void)__memp_set_config(env->dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
     }
     F_CLR(rep, REP_F_DELAY);
@@ -832,8 +832,8 @@ static int __rep_newmaster_empty(ENV *env, int eid)
          * Having properly set up wait_ts for later, nothing more to
          * do now.
          */
-    } else if (!FLD_ISSET(rep->config, REP_C_AUTOINIT)) {
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_ARCHIVE);
+    } else if (!fld_isset(rep->config, REP_C_AUTOINIT)) {
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
         CLR_RECOVERY_SETTINGS(rep);
         ret = DB_REP_JOIN_FAILURE;
     } else {
@@ -858,7 +858,7 @@ void __rep_elect_done(ENV *env, REP *rep)
     struct timespec endtime;
 
     inelect = IN_ELECTION(rep);
-    FLD_CLR(rep->elect_flags, REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY);
+    fld_clear(&(rep->elect_flags), REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY);
 
     rep->sites = 0;
     rep->votes = 0;
@@ -915,14 +915,14 @@ int __env_rep_enter(ENV *env, int checklock)
     }
 
     REP_SYSTEM_LOCK(env);
-    for (cnt = 0; FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_API);) {
+    for (cnt = 0; fld_isset(rep->lockout_flags, REP_LOCKOUT_API);) {
         REP_SYSTEM_UNLOCK(env);
         /*
          * We're spinning - environment may be hung. Check if
          * recovery has been initiated.
          */
         PANIC_CHECK(env);
-        if (FLD_ISSET(rep->config, REP_C_NOWAIT)) {
+        if (fld_isset(rep->config, REP_C_NOWAIT)) {
             __db_errx(env,
                       DB_STR("3504",
                              "Operation locked out.  Waiting for replication lockout to complete"));
@@ -1088,7 +1088,7 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
      * The correctness of doing this depends on the fact that
      * lockout of the API always sets REP_LOCKOUT_OP first.
      */
-    if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_OP)) {
+    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_OP)) {
         REP_SYSTEM_UNLOCK(env);
         if (!return_now)
             __os_yield(env, 5, 0);
@@ -1117,7 +1117,7 @@ int __op_handle_enter(ENV *env)
 
     rep = env->rep_handle->region;
     REP_SYSTEM_LOCK(env);
-    if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_OP))
+    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_OP))
         ret = DB_LOCK_DEADLOCK;
     else {
         rep->handle_cnt++;
@@ -1148,7 +1148,7 @@ int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
     rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
-    for (cnt = 0; FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_OP);) {
+    for (cnt = 0; fld_isset(rep->lockout_flags, REP_LOCKOUT_OP);) {
         REP_SYSTEM_UNLOCK(env);
         /*
          * We're spinning - environment may be hung.  Check if
@@ -1157,7 +1157,7 @@ int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
         PANIC_CHECK(env);
         if (local_nowait)
             return DB_REP_LOCKOUT;
-        if (FLD_ISSET(rep->config, REP_C_NOWAIT) && obey_user) {
+        if (fld_isset(rep->config, REP_C_NOWAIT) && obey_user) {
             __db_errx(env,
                       DB_STR("3509",
                              "Operation locked out.  Waiting for replication lockout to complete"));
@@ -1238,7 +1238,7 @@ int __archive_rep_enter(ENV *env)
     db_rep = env->rep_handle;
     rep = db_rep->region;
     REP_SYSTEM_LOCK(env);
-    if (FLD_ISSET(rep->lockout_flags, REP_LOCKOUT_ARCHIVE))
+    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_ARCHIVE))
         ret = DB_REP_LOCKOUT;
     else
         rep->arch_th++;
@@ -1295,7 +1295,7 @@ int __rep_lockout_api(ENV *env, REP *rep)
         return ret;
     if ((ret = __rep_lockout_int(env, rep, &rep->handle_cnt, 0, "handle_cnt", REP_LOCKOUT_API)) !=
         0)
-        FLD_CLR(rep->lockout_flags, REP_LOCKOUT_OP);
+        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_OP);
     return ret;
 }
 
@@ -1364,7 +1364,7 @@ static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t fiel
 {
     int ret, wait_cnt;
 
-    FLD_SET(rep->lockout_flags, lockout_flag);
+    fld_set(&(rep->lockout_flags), lockout_flag);
     for (wait_cnt = 0; *fieldp > field_val;) {
         if ((ret = __rep_notify_threads(env, LOCKOUT)) != 0)
             return ret;
@@ -1912,7 +1912,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     char buf[DB_THREADID_STRLEN];
 
     tmp_verbose = env->dbenv->verbose;
-    if (FLD_ISSET(tmp_verbose, verbose | DB_VERB_REPLICATION) == 0)
+    if (fld_isset(tmp_verbose, verbose | DB_VERB_REPLICATION) == 0)
         return 0;
     DB_MSGBUF_INIT(&mb);
 
@@ -1925,16 +1925,16 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
          * message.  This means it will be written to the diagnostic
          * message files.
          */
-        diag_msg = FLD_ISSET(tmp_verbose, DB_VERB_REP_SYSTEM) &&
-                   FLD_ISSET(verbose, DB_VERB_REP_SYSTEM) && !FLD_ISSET(rep->config, REP_C_INMEM);
+        diag_msg = fld_isset(tmp_verbose, DB_VERB_REP_SYSTEM) &&
+                   fld_isset(verbose, DB_VERB_REP_SYSTEM) && !fld_isset(rep->config, REP_C_INMEM);
     } else
         rep = NULL;
     /*
      * We need to know if this message should be printed out
      * via the regular, user mechanism.
      */
-    FLD_CLR(tmp_verbose, DB_VERB_REP_SYSTEM);
-    regular_msg = FLD_ISSET(tmp_verbose, verbose | DB_VERB_REPLICATION);
+    fld_clear(&(tmp_verbose), DB_VERB_REP_SYSTEM);
+    regular_msg = fld_isset(tmp_verbose, verbose | DB_VERB_REPLICATION);
 
     /*
      * It is possible we could be called before the env is finished
@@ -1991,26 +1991,26 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
         rectype = __rep_msg_from_old(rp->rep_version, rectype);
     switch (rectype) {
     case REP_ALIVE:
-        FLD_SET(verbflag, DB_VERB_REP_ELECT | DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_ELECT | DB_VERB_REP_MISC);
         type = "alive";
         break;
     case REP_ALIVE_REQ:
         type = "alive_req";
         break;
     case REP_ALL_REQ:
-        FLD_SET(verbflag, DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_MISC);
         type = "all_req";
         break;
     case REP_BULK_LOG:
-        FLD_SET(verbflag, DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_MISC);
         type = "bulk_log";
         break;
     case REP_BULK_PAGE:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC);
         type = "bulk_page";
         break;
     case REP_DUPMASTER:
-        FLD_SET(verbflag, DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_SYSTEM);
         type = "dupmaster";
         break;
     case REP_FILE:
@@ -2023,88 +2023,88 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
         type = "file_req";
         break;
     case REP_LEASE_GRANT:
-        FLD_SET(verbflag, DB_VERB_REP_LEASE);
+        fld_set(&(verbflag), DB_VERB_REP_LEASE);
         type = "lease_grant";
         break;
     case REP_LOG:
-        FLD_SET(verbflag, DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_MISC);
         type = "log";
         break;
     case REP_LOG_MORE:
-        FLD_SET(verbflag, DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_MISC);
         type = "log_more";
         break;
     case REP_LOG_REQ:
-        FLD_SET(verbflag, DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_MISC);
         type = "log_req";
         break;
     case REP_MASTER_REQ:
         type = "master_req";
         break;
     case REP_NEWCLIENT:
-        FLD_SET(verbflag, DB_VERB_REP_MISC | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_MISC | DB_VERB_REP_SYSTEM);
         type = "newclient";
         break;
     case REP_NEWFILE:
-        FLD_SET(verbflag, DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_MISC);
         type = "newfile";
         break;
     case REP_NEWMASTER:
-        FLD_SET(verbflag, DB_VERB_REP_MISC | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_MISC | DB_VERB_REP_SYSTEM);
         type = "newmaster";
         break;
     case REP_NEWSITE:
         type = "newsite";
         break;
     case REP_PAGE:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC);
         type = "page";
         break;
     case REP_PAGE_FAIL:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC);
         type = "page_fail";
         break;
     case REP_PAGE_MORE:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC);
         type = "page_more";
         break;
     case REP_PAGE_REQ:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC);
         type = "page_req";
         break;
     case REP_REREQUEST:
         type = "rerequest";
         break;
     case REP_START_SYNC:
-        FLD_SET(verbflag, DB_VERB_REP_MISC);
+        fld_set(&(verbflag), DB_VERB_REP_MISC);
         type = "start_sync";
         break;
     case REP_UPDATE:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
         type = "update";
         break;
     case REP_UPDATE_REQ:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
         type = "update_req";
         break;
     case REP_VERIFY:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
         type = "verify";
         break;
     case REP_VERIFY_FAIL:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
         type = "verify_fail";
         break;
     case REP_VERIFY_REQ:
-        FLD_SET(verbflag, DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_SYNC | DB_VERB_REP_SYSTEM);
         type = "verify_req";
         break;
     case REP_VOTE1:
-        FLD_SET(verbflag, DB_VERB_REP_ELECT | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_ELECT | DB_VERB_REP_SYSTEM);
         type = "vote1";
         break;
     case REP_VOTE2:
-        FLD_SET(verbflag, DB_VERB_REP_ELECT | DB_VERB_REP_SYSTEM);
+        fld_set(&(verbflag), DB_VERB_REP_ELECT | DB_VERB_REP_SYSTEM);
         type = "vote2";
         break;
     default:
@@ -2120,26 +2120,26 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
     ftype[0] = '\0';
     if (flags_isset(flags, DB_REP_ANYWHERE))
         (void)strcat(ftype, " any"); /* 4 */
-    if (FLD_ISSET(ctlflags, REPCTL_FLUSH))
+    if (fld_isset(ctlflags, REPCTL_FLUSH))
         (void)strcat(ftype, " flush"); /* 10 */
     /*
      * We expect most of the time the messages will indicate
      * group membership.  Only print if we're not already
      * part of a group.
      */
-    if (!FLD_ISSET(ctlflags, REPCTL_GROUP_ESTD))
+    if (!fld_isset(ctlflags, REPCTL_GROUP_ESTD))
         (void)strcat(ftype, " nogroup"); /* 18 */
-    if (FLD_ISSET(ctlflags, REPCTL_LEASE))
+    if (fld_isset(ctlflags, REPCTL_LEASE))
         (void)strcat(ftype, " lease"); /* 24 */
     if (flags_isset(flags, DB_REP_NOBUFFER))
         (void)strcat(ftype, " nobuf"); /* 30 */
-    if (FLD_ISSET(ctlflags, REPCTL_PERM))
+    if (fld_isset(ctlflags, REPCTL_PERM))
         (void)strcat(ftype, " perm"); /* 35 */
     if (flags_isset(flags, DB_REP_REREQUEST))
         (void)strcat(ftype, " rereq"); /* 41 */
-    if (FLD_ISSET(ctlflags, REPCTL_RESEND))
+    if (fld_isset(ctlflags, REPCTL_RESEND))
         (void)strcat(ftype, " resend"); /* 48 */
-    if (FLD_ISSET(ctlflags, REPCTL_LOG_END))
+    if (fld_isset(ctlflags, REPCTL_LOG_END))
         (void)strcat(ftype, " logend"); /* 55 */
 
     /*
@@ -2198,7 +2198,7 @@ void __rep_msg(const ENV *env, const char *msg)
         return;
     db_rep = env->rep_handle;
     rep = db_rep->region;
-    DB_ASSERT((ENV *)env, !FLD_ISSET(rep->config, REP_C_INMEM));
+    DB_ASSERT((ENV *)env, !fld_isset(rep->config, REP_C_INMEM));
     /*
      * We know the only way we get here is with the mutex locked.  So
      * we can read, modify and change all the diag related fields.

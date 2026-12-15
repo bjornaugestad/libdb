@@ -2031,7 +2031,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
              * incorrect flags will get flagged within get code.
              */
             recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
-            FLD_CLR(hflag, DB_GET_BOTH);
+            fld_clear(&(hflag), DB_GET_BOTH);
             ret = recdbp->get(recdbp,
                 txn, &key, &rdata, hflag | rmw);
             if (ret == 0) {

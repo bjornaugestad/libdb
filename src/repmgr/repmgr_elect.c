@@ -124,7 +124,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
      * Any delay here offsets the time election code will wait for a
      * lease grant to expire.  So with leases we're not adding more delay.
      */
-    if (FLD_ISSET(db_rep->region->config, REP_C_LEASE)) {
+    if (fld_isset(db_rep->region->config, REP_C_LEASE)) {
         /*
          * Use the smallest of the lease timeout, ack timeout,
          * or connection retry timeout.  We want to give straggler
@@ -236,7 +236,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
          * calling for elections if so configured.
          */
         suppress_election = flags_isset(flags, ELECT_F_STARTUP) ? db_rep->init_policy == DB_REP_CLIENT
-                                                      : !FLD_ISSET(rep->config, REP_C_ELECTIONS);
+                                                      : !fld_isset(rep->config, REP_C_ELECTIONS);
         repstart_time = db_rep->repstart_time;
         target = suppress_election ? repstart_time : failtime;
         timespec_add_timeout(&target, rep->election_retry_wait);
@@ -368,7 +368,7 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
      * impossible to get a majority.  So, fudge a little, unless the user
      * really wants strict safety.
      */
-    if (nsites == 2 && !FLD_ISSET(db_rep->region->config, REP_C_2SITE_STRICT))
+    if (nsites == 2 && !fld_isset(db_rep->region->config, REP_C_2SITE_STRICT))
         nvotes = 1;
     else
         nvotes = ELECTION_MAJORITY(nsites);
@@ -495,7 +495,7 @@ int __repmgr_turn_on_elections(ENV *env)
 
     DB_ASSERT(env, REP_ON(env));
     LOCK_MUTEX(db_rep->mutex);
-    if (db_rep->selector == NULL || !FLD_ISSET(rep->config, REP_C_ELECTIONS) ||
+    if (db_rep->selector == NULL || !fld_isset(rep->config, REP_C_ELECTIONS) ||
         __repmgr_master_is_known(env))
         goto out;
 

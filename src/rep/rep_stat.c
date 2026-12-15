@@ -231,9 +231,9 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     rep_statistics_snapshot(&rep->stat, stats, flags_isset(flags, DB_STAT_CLEAR) != 0);
 
     /* Copy out election stats. */
-    if (FLD_ISSET(rep->elect_flags, REP_E_PHASE1))
+    if (fld_isset(rep->elect_flags, REP_E_PHASE1))
         stats->st_election_status = 1;
-    else if (FLD_ISSET(rep->elect_flags, REP_E_PHASE2))
+    else if (fld_isset(rep->elect_flags, REP_E_PHASE2))
         stats->st_election_status = 2;
 
     stats->st_election_nsites = rep->sites;

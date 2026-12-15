@@ -30,7 +30,7 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
 
     dbenv = env == NULL ? NULL : env->dbenv;
 
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0159", "fileops: directory list %s", "%s"), dir);
 
     if (DB_GLOBAL(j_dirlist) != NULL)

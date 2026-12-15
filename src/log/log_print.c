@@ -86,7 +86,7 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
             if (dblp != NULL && (ret = __log_print_dbregister(env, recbuf, dblp)) != 0)
                 return ret;
             LOGCOPY_32(env, &uinttmp, bp);
-            switch (FLD_ISSET(uinttmp, DBREG_OP_MASK)) {
+            switch (fld_isset(uinttmp, DBREG_OP_MASK)) {
             case DBREG_CHKPNT:
                 s = "CHKPNT";
                 break;
@@ -284,7 +284,7 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
     dbe = &dblp->dbentry[argp->fileid];
     dbp = dbe->dbp;
 
-    switch (FLD_ISSET(argp->opcode, DBREG_OP_MASK)) {
+    switch (fld_isset(argp->opcode, DBREG_OP_MASK)) {
     case DBREG_CHKPNT:
     case DBREG_OPEN:
     case DBREG_REOPEN:
@@ -308,13 +308,13 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
          * We need to swap bytes if we are on a BIGEND machine XOR
          *	we have a BIGEND database.
          */
-        if ((F_ISSET(env, ENV_LITTLEENDIAN) == 0) ^ (FLD_ISSET(argp->opcode, DBREG_BIGEND) != 0))
+        if ((F_ISSET(env, ENV_LITTLEENDIAN) == 0) ^ (fld_isset(argp->opcode, DBREG_BIGEND) != 0))
             F_SET(dbp, DB_AM_SWAP);
-        if (FLD_ISSET(argp->opcode, DBREG_CHKSUM))
+        if (fld_isset(argp->opcode, DBREG_CHKSUM))
             F_SET(dbp, DB_AM_CHKSUM);
-        if (FLD_ISSET(argp->opcode, DBREG_ENCRYPT))
+        if (fld_isset(argp->opcode, DBREG_ENCRYPT))
             F_SET(dbp, DB_AM_ENCRYPT);
-        if (FLD_ISSET(argp->opcode, DBREG_EXCL))
+        if (fld_isset(argp->opcode, DBREG_EXCL))
             F2_SET(dbp, DB2_AM_EXCL);
         dbe->dbp = dbp;
         break;

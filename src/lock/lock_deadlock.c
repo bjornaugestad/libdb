@@ -153,7 +153,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
         return 0;
 
 #ifdef DIAGNOSTIC
-    if (FLD_ISSET(env->dbenv->verbose, DB_VERB_WAITSFOR))
+    if (fld_isset(env->dbenv->verbose, DB_VERB_WAITSFOR))
         __dd_debug(env, idmap, bitmap, nlockers, nalloc);
 #endif
 
@@ -331,7 +331,7 @@ dokill:
                           (u_long)idmap[killid].id);
             else
                 region->need_dd = 1;
-        } else if (FLD_ISSET(env->dbenv->verbose, DB_VERB_DEADLOCK))
+        } else if (fld_isset(env->dbenv->verbose, DB_VERB_DEADLOCK))
             __db_msg(env, DB_STR_A("2050", "Aborting locker %lx", "%lx"), (u_long)idmap[killid].id);
     }
 err:
@@ -452,7 +452,7 @@ skip:
         return 0;
     }
 
-    if (FLD_ISSET(env->dbenv->verbose, DB_VERB_DEADLOCK))
+    if (fld_isset(env->dbenv->verbose, DB_VERB_DEADLOCK))
         __db_msg(env, DB_STR_A("2051", "%lu lockers", "%lu"), (u_long)count);
 
     nentries = (uint32_t)DB_ALIGN(count, 32) / 32;

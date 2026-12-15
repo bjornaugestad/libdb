@@ -80,7 +80,7 @@ int __log_open(ENV *env)
          */
         if (lp->log_size == 0)
             lp->log_size =
-                FLD_ISSET(dbenv->lg_flags, DB_LOG_IN_MEMORY) ? LG_MAX_INMEM : LG_MAX_DEFAULT;
+                fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) ? LG_MAX_INMEM : LG_MAX_DEFAULT;
 
         if ((ret = __log_recover(dblp)) != 0)
             goto err;
@@ -302,7 +302,7 @@ static int __log_recover(DB_LOG *dblp)
     if ((ret = __log_find(dblp, 0, &cnt, &status)) != 0)
         return ret;
     if (cnt == 0) {
-        if (FLD_ISSET(dbenv->verbose, DB_VERB_RECOVERY))
+        if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY))
             __db_msg(env, DB_STR("2525", "No log files found"));
         return 0;
     }
@@ -378,7 +378,7 @@ static int __log_recover(DB_LOG *dblp)
     lp->w_off = lp->lsn.offset;
 
 skipsearch:
-    if (FLD_ISSET(dbenv->verbose, DB_VERB_RECOVERY))
+    if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY))
         __db_msg(env,
                  DB_STR_A("2526", "Finding last valid log LSN: file: %lu offset %lu", "%lu %lu"),
                  (u_long)lp->lsn.file, (u_long)lp->lsn.offset);
@@ -1002,7 +1002,7 @@ size_t __log_region_size(ENV *env)
     /* Set the default buffer size, if not otherwise configured. */
     if (dbenv->lg_bsize == 0)
         dbenv->lg_bsize =
-            FLD_ISSET(dbenv->lg_flags, DB_LOG_IN_MEMORY) ? LG_BSIZE_INMEM : LG_BSIZE_DEFAULT;
+            fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) ? LG_BSIZE_INMEM : LG_BSIZE_DEFAULT;
 
     s = dbenv->lg_bsize;
     /* Allocate the initial fileid allocation, plus some path name space. */
@@ -1146,7 +1146,7 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
      * in fnum.  If the log file fnum does not exist and is lower-numbered
      * than the current logs, return *outdatedp non-zero, else we return 0.
      */
-    if (FLD_ISSET(env->dbenv->lg_flags, DB_LOG_IN_MEMORY)) {
+    if (fld_isset(env->dbenv->lg_flags, DB_LOG_IN_MEMORY)) {
         LOG_SYSTEM_LOCK(env);
         lp = (LOG *)dblp->reginfo.primary;
         filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);

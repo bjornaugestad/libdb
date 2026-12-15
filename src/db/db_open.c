@@ -389,7 +389,7 @@ int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
     ret = 0;
     swapped = 0;
 
-    if (FLD_ISSET(meta->metaflags, DBMETA_CHKSUM)) {
+    if (fld_isset(meta->metaflags, DBMETA_CHKSUM)) {
         if (dbp != NULL)
             F_SET(dbp, DB_AM_CHKSUM);
 
@@ -583,7 +583,7 @@ swap_retry:
         goto bad_format;
     }
 
-    if (FLD_ISSET(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))
+    if (fld_isset(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))
         if ((ret = __partition_init(dbp, meta->metaflags)) != 0)
             return ret;
     return 0;

@@ -313,7 +313,7 @@ user_map_functions:
      * correct set of subsystems.
      */
     if (init_flagsp != NULL) {
-        FLD_CLR(*init_flagsp, renv->init_flags);
+        fld_clear(&(*init_flagsp), renv->init_flags);
         if (*init_flagsp != 0) {
             __db_errx(
                 env, DB_STR("1540",
@@ -347,7 +347,7 @@ creation:
     size += dbenv->passwd_len;
     size += (dbenv->thr_max + dbenv->thr_max / 4) * __env_alloc_size(sizeof(DB_THREAD_INFO));
     /* Space for replication buffer. */
-    if (init_flagsp != NULL && FLD_ISSET(*init_flagsp, DB_INITENV_REP))
+    if (init_flagsp != NULL && fld_isset(*init_flagsp, DB_INITENV_REP))
         size += MEGABYTE;
     size += __txn_region_size(env);
     size += __log_region_size(env);

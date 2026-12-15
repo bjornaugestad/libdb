@@ -1962,7 +1962,7 @@ env_EventInfo(interp, objc, objv, dbenv, ip)
     ret = TCL_OK;
     for (i = 0; event_names[i].flag != DB_EVENT_NO_SUCH_EVENT; i++) {
         bit_flag = 1 << event_names[i].flag;
-        if (FLD_ISSET(ip->i_event_info->events, bit_flag)) {
+        if (fld_isset(ip->i_event_info->events, bit_flag)) {
             /*
              * Build the 2-element list "one_event", consisting of
              * the event name and the event info.  The event info is

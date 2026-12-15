@@ -19,7 +19,7 @@ int __os_mkdir(ENV *env, const char *name, int mode)
     int ret;
 
     dbenv = env == NULL ? NULL : env->dbenv;
-    if (dbenv != NULL && FLD_ISSET(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
+    if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0129", "fileops: mkdir %s", "%s"), name);
 
     /* Make the directory, with paranoid permissions. */

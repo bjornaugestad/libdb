@@ -285,7 +285,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              * the fields is safe.
              */
             memcpy(&tmpflags, &meta->metaflags, sizeof(uint8_t));
-            if (FLD_ISSET(tmpflags, DBMETA_CHKSUM))
+            if (fld_isset(tmpflags, DBMETA_CHKSUM))
                 F_SET(dbp, DB_AM_CHKSUM);
             memcpy(&tmpflags, &meta->encrypt_alg, sizeof(uint8_t));
             if (tmpflags != 0) {
