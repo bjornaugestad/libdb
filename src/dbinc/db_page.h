@@ -290,8 +290,8 @@ typedef struct _db_page {
  */
 #define P_OVERHEAD(dbp) \
     ((uint16_t)(SIZEOF_PAGE + \
-        (f_isset((dbp), DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) : \
-         f_isset((dbp), DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0)))
+        (f_isset((dbp)->flags, DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) : \
+         f_isset((dbp)->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0)))
 
 #define P_INP(dbp, pg) \
     ((db_indx_t *)((uint8_t *)(pg) + P_OVERHEAD(dbp)))

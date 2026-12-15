@@ -583,9 +583,9 @@ typedef enum {
     if ((env)->handle->region == NULL)				\
         return (__env_not_config(env, i, flags));
 
-#define	ENV_NOT_CONFIGURED(env, handle, i, flags)			\
+#define	ENV_NOT_CONFIGURED(env, handle, i, mask)			\
     if (f_isset(((env))->flags, ENV_OPEN_CALLED))				\
-        ENV_REQUIRES_CONFIG(env, handle, i, flags)
+        ENV_REQUIRES_CONFIG(env, handle, i, mask)
 
 #define	ENV_ENTER_RET(env, ip, ret) do {				\
     ret = 0;							\

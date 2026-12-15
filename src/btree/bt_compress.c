@@ -44,16 +44,16 @@ static int __bamc_start_decompress(DBC *);
  * We're always using a transient cursor when this macro is used, so
  * we have to replace the OP with DB_CURRENT when we retry.
  */
-#define CMP_IGET_RETRY(ret, dbc, dbt1, dbt2, flags)                                                \
+#define CMP_IGET_RETRY(ret, dbc, dbt1, dbt2, opflags)                                                \
     do {                                                                                           \
         DB_ASSERT((dbc)->env, f_isset(((dbt1))->flags, DB_DBT_USERMEM));                                    \
         DB_ASSERT((dbc)->env, f_isset(((dbt2))->flags, DB_DBT_USERMEM));                                    \
-        if (((ret) = __dbc_iget((dbc), (dbt1), (dbt2), (flags))) == DB_BUFFER_SMALL) {             \
+        if (((ret) = __dbc_iget((dbc), (dbt1), (dbt2), (opflags))) == DB_BUFFER_SMALL) {             \
             if ((CMP_RESIZE_DBT((ret), (dbc)->env, (dbt1))) != 0)                                  \
                 break;                                                                             \
             if ((CMP_RESIZE_DBT((ret), (dbc)->env, (dbt2))) != 0)                                  \
                 break;                                                                             \
-            (ret) = __dbc_iget((dbc), (dbt1), (dbt2), ((flags) & ~DB_OPFLAGS_MASK) | DB_CURRENT);  \
+            (ret) = __dbc_iget((dbc), (dbt1), (dbt2), ((opflags) & ~DB_OPFLAGS_MASK) | DB_CURRENT);  \
         }                                                                                          \
     } while (0)
 
