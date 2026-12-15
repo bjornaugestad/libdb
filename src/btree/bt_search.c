@@ -1304,7 +1304,6 @@ lock_next:
                  */
                 if (LF_ISSET(SR_DEL | SR_NEXT) && !stack)
                     cp->csp++;
-                PERFMON6(env, race, bam_search, dbp->fname, dbp->dname, ret, h, parent_h, flags);
                 /*
                  * If we fail, discard the lock we held.
                  * This is ok because we will either search

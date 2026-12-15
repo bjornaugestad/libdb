@@ -234,7 +234,6 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
      */
     nr = 0;
     if (dbmfp->fhp != NULL) {
-        PERFMON3(env, mpool, read, __memp_fn(dbmfp), bhp->pgno, bhp);
         if ((ret = __os_io(env, DB_IO_READ, dbmfp->fhp, bhp->pgno, pagesize, 0, pagesize, bhp->buf,
                            &nr)) != 0)
             goto err;
@@ -460,7 +459,6 @@ static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *
     ret = __memp_pgwrite_prep(env, dbmfp, hp, bhp, &c, &do_io);
     did_io = 0;
     if (ret == 0 && do_io) {
-        PERFMON3(env, mpool, write, __memp_fn(dbmfp), bhp->pgno, bhp);
         did_io = 1;
 #if defined(HAVE_DST)
 #if DB_DST_BUG(3)
@@ -790,7 +788,6 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
                          bhp->td_off == INVALID_ROFF || IS_MAX_LSN(*VISIBLE_LSN(env, bhp)) ||
                          BH_OBSOLETE(bhp, hp->old_reader, vlsn))));
 
-    PERFMON3(env, mpool, evict, __memp_fns(dbmp, mfp), bhp->pgno, bhp);
 
     /*
      * Delete the buffer header from the hash bucket queue or the

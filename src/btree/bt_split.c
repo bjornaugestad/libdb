@@ -229,7 +229,6 @@ static int __bam_root(DBC *dbc, EPG *cp)
     P_INIT(rp, dbp->pgsize, rp->pgno, ISINTERNAL(cp->page) ? PGNO_INVALID : lp->pgno, PGNO_INVALID,
            cp->page->level, TYPE(cp->page));
 
-    PERFMON5(env, alloc, btree_split, dbp->fname, dbp->dname, lp->pgno, cp->page->pgno, lp->level);
 
     /* Split the page. */
     if ((ret = __bam_psplit(dbc, cp, lp, rp, &split)) != 0)
@@ -411,8 +410,6 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
                            &tp)) != 0)
         goto err;
 
-    PERFMON5(env, alloc, btree_split, dbp->fname, dbp->dname, cp->page->pgno, pp->page->pgno,
-             cp->page->level);
 
     /*
      * Fix up the page numbers we didn't have before.  We have to do this

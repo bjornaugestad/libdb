@@ -707,7 +707,6 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
     env = dbp->env;
     deferred_close = 0;
 
-    PERFMON4(env, db, close, dbp->fname, dbp->dname, flags, &dbp->fileid[0]);
 
     /* Refresh the structure and close any underlying resources. */
     ret = __db_refresh(dbp, txn, flags, &deferred_close, 0);

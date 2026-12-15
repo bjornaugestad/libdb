@@ -1693,9 +1693,7 @@ in_abort:
             goto err;
         }
 
-        PERFMON2(env, lock, suspend, (DBT *)obj, lock_mode);
         MUTEX_LOCK(env, newl->mtx_lock);
-        PERFMON2(env, lock, resume, (DBT *)obj, lock_mode);
 
         if (ip != NULL)
             ip->dbth_state = THREAD_ACTIVE;
@@ -2024,8 +2022,6 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
 
     if (!LF_ISSET(DB_LOCK_DOALL) && lockp->refcount > 1) {
         lockp->refcount--;
-        PERFMON2(env, lock, put_reduce_count,
-                 &(SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ))->lockobj, flags);
         return 0;
     }
 
@@ -2035,7 +2031,6 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
     /* Get the object associated with this lock. */
     sh_obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
 
-    PERFMON2(env, lock, put, &sh_obj->lockobj, flags);
     /*
      * Remove this lock from its holders/waitlist.  Set its status
      * to ABORTED.  It may get freed below, but if not then the

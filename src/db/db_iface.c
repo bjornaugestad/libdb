@@ -354,8 +354,6 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
         F_SET(txn, TXN_PRIVATE);
     }
 
-    PERFMON5(env, db, cursor, dbp->fname, dbp->dname, txn == NULL ? 0 : txn->txnid, flags,
-             &dbp->fileid[0]);
 
     if ((ret = __db_cursor_int(dbp, ip, txn, dbp->type, PGNO_INVALID,
                                LF_ISSET(DB_CURSOR_BULK | DB_CURSOR_TRANSIENT | DB_RECOVER), NULL,

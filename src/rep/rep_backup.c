@@ -1572,8 +1572,6 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
         VPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Received duplicate page %lu from file %d", msg,
                      (u_long)msgfp->pgno, msgfp->filenum));
         STAT(rep->stat.st_pg_duplicated++);
-        PERFMON4(env, rep, pg_duplicated, eid, msgfp->pgno, msgfp->filenum,
-                 rep->stat.st_pg_duplicated);
         ret = 0;
         goto err;
     }

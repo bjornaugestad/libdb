@@ -85,7 +85,6 @@ egrep '^#define' $d/src/dbinc/*.h $d/src/dbinc/*.in |
 	-e '/^i_/d' \
 	-e '/_H_/d' \
 	-e '/__DB_IMPORT/d' \
-	-e '/ERR_ORIGIN/d' \
 	-e '/LOG_DBT_SIZE/d' \
 	-e '/__mutex_timedlock/d' \
 	-e '/__mutex_tryrdlock/d' \
@@ -93,7 +92,6 @@ egrep '^#define' $d/src/dbinc/*.h $d/src/dbinc/*.in |
 	-e '/OP_PAGE_MASK/d' \
 	-e '/PAIR_/d' \
 	-e '/PERFMON/d' \
-	-e '/WARNING_ORIGIN/d' \
 	-e '/STAT_DEC/d' \
 	-e '/STAT_SET/d' \
 	-e '/MUTEX_SET/d' \

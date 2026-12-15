@@ -592,7 +592,6 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
         MUTEX_LOCK(env, mutex);
         ++ls->nlockers;
 #ifdef HAVE_STATISTICS
-        STAT_PERFMON2(env, lock, nlockers, ls->nlockers, locker);
         if (ls->nlockers > ls->maxnlockers)
             ls->maxnlockers = ls->nlockers;
 #endif
@@ -817,7 +816,6 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
         SH_TAILQ_INSERT_HEAD(&ls->free_lockers, sh_locker, links, __db_locker);
         SH_TAILQ_REMOVE(&ls->lockers, sh_locker, ulinks, __db_locker);
         ls->nlockers--;
-        STAT_PERFMON2(env, lock, nlockers, ls->nlockers, sh_locker->id);
     }
 
     return 0;

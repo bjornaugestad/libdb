@@ -519,7 +519,6 @@ retry:
             case DB_NEXT:
             case DB_PREV:
                 (void)__bam_stkrel(dbc, STK_CLRDBC);
-                PERFMON4(env, race, ramc_get, dbp->fname, dbp->dname, cp->page, flags);
                 goto retry;
             case DB_GET_BOTH:
             case DB_GET_BOTH_RANGE:

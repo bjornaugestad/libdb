@@ -376,7 +376,6 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     }
 
     *txnpp = txn;
-    PERFMON2(env, txn, begin, txn->txnid, flags);
     return 0;
 
 err:
@@ -798,7 +797,6 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
 
     env = txn->mgrp->env;
     td = txn->td;
-    PERFMON2(env, txn, commit, txn->txnid, flags);
 
     DB_ASSERT(env, txn->xa_thr_status == TXN_XA_THREAD_NOTA || td->xa_ref == 1);
     /*
@@ -1221,7 +1219,6 @@ int __txn_abort(DB_TXN *txn)
         return 0;
     }
 
-    PERFMON1(env, txn, abort, txn->txnid);
     /*
      * Close registered cursors before the abort. Even if the call fails,
      * all cursors are closed.
@@ -1410,7 +1407,6 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
 
     env = txn->mgrp->env;
     td = txn->td;
-    PERFMON2(env, txn, prepare, txn->txnid, gid);
     DB_ASSERT(env, txn->xa_thr_status == TXN_XA_THREAD_NOTA || td->xa_ref == 1);
     ENV_ENTER(env, ip);
 

@@ -263,7 +263,6 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     }
     DB_TEST_RECOVERY_LABEL
 err:
-    PERFMON4(env, db, open, (char *)fname, (char *)dname, flags, &dbp->fileid[0]);
     return ret;
 }
 

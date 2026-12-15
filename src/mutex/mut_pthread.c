@@ -149,7 +149,6 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *
     int ret;
 
     dbenv = env->dbenv;
-    PERFMON4(env, mutex, suspend, mutex, exclusive, mutexp->alloc_id, mutexp);
     if (F_ISSET(dbenv, DB_ENV_FAILCHK)) {
         for (;;) {
             ret = mutex_trylock(mutexp);
@@ -178,7 +177,6 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex, DB_MUTEX *
     } else
         ret = mutex_lock(mutexp);
 
-    PERFMON4(env, mutex, resume, mutex, exclusive, mutexp->alloc_id, mutexp);
     return ret;
 }
 
@@ -205,7 +203,6 @@ inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUT
     printf("condwait %ld %x wait busy %x count %d\n", mutex, pthread_self(),
            MUTEXP_BUSY_FIELD(mutexp), atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
 #endif
-    PERFMON4(env, mutex, suspend, mutex, TRUE, mutexp->alloc_id, mutexp);
 
     if (timespec != NULL) {
         ret = pthread_cond_timedwait(&mutexp->u.m.cond,
@@ -241,7 +238,6 @@ inline static int __db_pthread_mutex_condwait(ENV *env, db_mutex_t mutex, DB_MUT
     }
 
 ret:
-    PERFMON4(env, mutex, resume, mutex, TRUE, mutexp->alloc_id, mutexp);
 
     return ret;
 }
@@ -396,9 +392,7 @@ db_mutex_t mutex;
         STAT_INC(env, mutex, set_rd_nowait, mutexp->mutex_set_rd_nowait, mutex);
 #endif
 
-    PERFMON4(env, mutex, suspend, mutex, FALSE, mutexp->alloc_id, mutexp);
     ret = pthread_rwlock_rdlock(&mutexp->u.rwlock;
-    PERFMON4(env, mutex, resume, mutex, FALSE, mutexp->alloc_id, mutexp);
     DB_ASSERT(env, !F_ISSET(mutexp, DB_MUTEX_LOCKED));
     if (ret != 0)
         goto err;
@@ -476,7 +470,6 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
     if (ret != 0)
         goto err;
 
-    PERFMON4(env, mutex, resume, mutex, exclusive, mutexp->alloc_id, mutexp);
 
 #ifdef DIAGNOSTIC
     /*
@@ -489,7 +482,6 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, db_timespec *timespec,
     return t_ret;
 
 err:
-    PERFMON4(env, mutex, resume, mutex, exclusive, mutexp->alloc_id, mutexp);
     __db_err(env, ret, "pthread suspend failed");
     return (__env_panic(env, ret));
 }

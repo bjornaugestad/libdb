@@ -239,7 +239,6 @@ search:
              * victim even if every buffer is at maximum warmth.
              */
             high_priority = MPOOL_CLOCK_MAX + 1;
-            PERFMON4(env, mpool, alloc_wrap, len, infop->id, aggressive, c_mp->put_counter);
             switch (aggressive) {
             case 1:
                 break;

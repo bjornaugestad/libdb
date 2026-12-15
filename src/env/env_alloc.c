@@ -206,7 +206,6 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
     MUTEX_REQUIRED(env, infop->mtx_alloc);
 #endif
 
-    PERFMON3(env, mpool, env_alloc, len, infop->id, infop->type);
     /*
      * In a heap-backed environment, we call malloc for additional space.
      * (Malloc must return memory correctly aligned for our use.)
@@ -315,7 +314,6 @@ retry:
 #ifdef HAVE_STATISTICS
     if (head->longest < st_search) {
         head->longest = st_search;
-        STAT_PERFMON3(env, mpool, longest_search, len, infop->id, st_search);
     }
 #endif
 

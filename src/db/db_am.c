@@ -523,7 +523,6 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
         return ret;
 
     DEBUG_LWRITE(dbc, txn, "DB->put", key, data, flags);
-    PERFMON6(env, db, put, dbp->fname, dbp->dname, txn == NULL ? 0 : txn->txnid, key, data, flags);
 
     SET_RET_MEM(dbc, dbp);
 
@@ -660,7 +659,6 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
         return ret;
 
     DEBUG_LWRITE(dbc, txn, "DB->del", key, NULL, flags);
-    PERFMON5(env, db, del, dbp->fname, dbp->dname, txn == NULL ? 0 : txn->txnid, key, flags);
 
 #ifdef HAVE_COMPRESSION
     if (DB_IS_COMPRESSED(dbp) && !F_ISSET(dbp, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&

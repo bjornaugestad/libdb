@@ -247,9 +247,7 @@ loop: /* Attempt to acquire the resource for N spins. */
      * mutex before calling the more expensive library mutex call.
      * Tests have shown this to be a big win when there is contention.
      */
-    PERFMON4(env, mutex, suspend, mutex, TRUE, mutexp->alloc_id, mutexp);
     __os_yield(env, 0, micros);
-    PERFMON4(env, mutex, resume, mutex, TRUE, mutexp->alloc_id, mutexp);
 
 #if defined(HAVE_MUTEX_HYBRID)
     if (!MUTEXP_IS_BUSY(mutexp))
@@ -401,18 +399,14 @@ loop: /* Attempt to acquire the resource for N spins. */
      * mutex before calling the more expensive library mutex call.
      * Tests have shown this to be a big win when there is contention.
      */
-    PERFMON4(env, mutex, suspend, mutex, FALSE, mutexp->alloc_id, mutexp);
     __os_yield(env, 0, 0);
-    PERFMON4(env, mutex, resume, mutex, FALSE, mutexp->alloc_id, mutexp);
     if (atomic_read(&mutexp->sharecount) != MUTEX_SHARE_ISEXCLUSIVE)
         goto loop;
     /* Wait until the mutex is no longer exclusively locked. */
     if ((ret = __db_hybrid_mutex_suspend(env, mutex, NULL, FALSE)) != 0)
         return ret;
 #else
-    PERFMON4(env, mutex, suspend, mutex, FALSE, mutexp->alloc_id, mutexp);
     __os_yield(env, 0, micros);
-    PERFMON4(env, mutex, resume, mutex, FALSE, mutexp->alloc_id, mutexp);
     if ((micros <<= 1) > max_micros)
         micros = max_micros;
 #endif

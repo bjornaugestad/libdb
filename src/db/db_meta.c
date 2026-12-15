@@ -233,7 +233,6 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
     if ((ret = __TLPUT(dbc, metalock)) != 0)
         return ret;
     *pagepp = h;
-    PERFMON6(env, alloc, new, dbp->fname, dbp->dname, pgno, type, h, 0);
     return 0;
 
 err:
@@ -245,7 +244,6 @@ err:
     if (lockp != NULL)
         (void)__LPUT(dbc, *lockp);
     /* Failure return - report 0 pgno, null page address. */
-    PERFMON6(env, alloc, new, dbp->fname, dbp->dname, 0, type, NULL, ret);
     return ret;
 }
 
@@ -517,7 +515,6 @@ err:
         ret == 0)
         ret = t_ret;
 
-    PERFMON4(dbp->env, alloc, free, dbp->fname, dbp->dname, pgno, ret);
     /*
      * XXX
      * We have to unlock the caller's page in the caller!

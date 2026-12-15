@@ -45,7 +45,6 @@
 
 #include "dbinc/queue.h"
 #include "dbinc/shqueue.h"
-#include "dbinc/perfmon.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -236,8 +235,6 @@ typedef struct __fn {
 /*
  * Statistics update shared memory and so are expensive -- don't update the
  * values unless we're going to display the results.
- * When performance monitoring is enabled, the changed value can be published
- * (via DTrace or SystemTap) along with another associated value or two.
  */
 #undef	STAT
 #ifdef	HAVE_STATISTICS
@@ -245,12 +242,10 @@ typedef struct __fn {
 #define	STAT_ADJUST(env, cat, subcat, val, amount, id)			\
     do {								\
         (val) += (amount);					\
-        STAT_PERFMON2((env), cat, subcat, (val), (id));		\
     } while (0)
 #define	STAT_ADJUST_VERB(env, cat, subcat, val, amount, id1, id2)	\
     do {								\
         (val) += (amount);					\
-        STAT_PERFMON3((env), cat, subcat, (val), (id1), (id2));	\
     } while (0)
 #define	STAT_INC(env, cat, subcat, val, id) 				\
     STAT_ADJUST(env, cat, subcat, (val), 1, (id))
@@ -263,19 +258,16 @@ typedef struct __fn {
 #define	STAT_DEC(env, cat, subcat, val, id) 				\
     do {								\
         (val)--;						\
-        STAT_PERFMON2((env), cat, subcat, (val), (id));		\
     } while (0)
 /* N.B.: Add a verbose version of STAT_DEC() when needed. */
 
 #define	STAT_SET(env, cat, subcat, val, newval, id) 			\
     do {								\
         (val) = (newval);					\
-        STAT_PERFMON2((env), cat, subcat, (val), (id));		\
     } while (0)
 #define	STAT_SET_VERB(env, cat, subcat, val, newval, id1, id2) 		\
     do {								\
         (val) = (newval);					\
-        STAT_PERFMON3((env), cat, subcat, (val), (id1), (id2));	\
     } while (0)
 #else
 #define	STAT(x)							NOP_STATEMENT
@@ -294,24 +286,6 @@ typedef struct __fn {
 #define DB_THREADID_INIT(t)	memset(&(t), 0, sizeof(t))
 #endif
 
-/*
- * These macros are used when an error condition is first noticed. They allow
- * one to be notified (via e.g. DTrace, SystemTap, ...) when an error occurs
- * deep inside DB, rather than when it is returned back through the API.
- *
- * The second actual argument to these is the second part of the error or
- * warning event name. They work when 'errcode' is a symbolic name e.g.
- * EINVAL or DB_LOCK_DEALOCK, not a variable.  Noticing system call failures
- * would be handled by tracing on syscall exit; when e.g., it returns < 0.
- */
-#define	ERR_ORIGIN(env, errcode)        				\
-    (PERFMON0(env, error, errcode), errcode)
-
-#define	ERR_ORIGIN_MSG(env, errcode, msg)				\
-    (PERFMON1(env, error, errcode, msg), errcode)
-
-#define	WARNING_ORIGIN(env, errcode)					\
-    (PERFMON0(env, warning, errcode), errcode)
 
 /*
  * Structure used for callback message aggregation.

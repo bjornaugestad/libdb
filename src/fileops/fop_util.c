@@ -422,7 +422,6 @@ reopen:
                    ((txn != NULL && (F_ISSET(txn, TXN_NOWAIT))) || F2_ISSET(dbp, DB2_AM_NOWAIT)))
             goto err;
         else {
-            PERFMON3(env, race, fop_file_setup, (char *)name, ret, flags);
             /*
              * We were unable to acquire the handle lock without
              * blocking.  The fact that we are blocking might mean
@@ -572,7 +571,6 @@ create:
              * with the name.
              */
             if (!TXN_ON(env) && ret == EEXIST) {
-                PERFMON3(env, race, fop_file_setup, tmpname, ret, flags);
                 __os_free(env, tmpname);
                 tmpname = NULL;
                 __os_yield(env, 1, 0);

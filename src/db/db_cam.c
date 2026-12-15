@@ -776,8 +776,6 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     dbc_n = NULL;
     opd = NULL;
 
-    PERFMON6(env, db, get, dbp->fname, dbp->dname, dbc->txn == NULL ? 0 : dbc->txn->txnid, key,
-             data, flags);
 
     /* Clear OR'd in additional bits so we can check for flag equality. */
     tmp_rmw = LF_ISSET(DB_RMW);
@@ -964,7 +962,6 @@ retry:
          * need to skip the empty tree and retry on the parent cursor.
          */
         if (ret == DB_NOTFOUND) {
-            PERFMON5(env, race, dbc_get, dbp->fname, dbp->dname, ret, tmp_flags, key);
 
             switch (flags) {
             case DB_FIRST:
@@ -1907,8 +1904,6 @@ int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     CDB_LOCKING_INIT(dbc->env, dbc);
 
-    PERFMON6(env, db, put, dbp->fname, dbp->dname, dbc->txn == NULL ? 0 : dbc->txn->txnid, key,
-             data, flags);
     /*
      * Check to see if we are a primary and have secondary indices.
      * If we are not, we save ourselves a good bit of trouble and
@@ -2551,7 +2546,6 @@ retry: /* Step 1. */
             case DB_PREV:
             case DB_PREV_DUP:
             case DB_PREV_NODUP:
-                PERFMON5(pdbp->env, race, dbc_get, sdbp->fname, sdbp->dname, ret, flags, pkey);
                 goto retry;
             default:
                 break;
