@@ -51,10 +51,7 @@ proc test097 { method {ndbs 500} {nentries 400} args } {
 	set t2 $testdir/t2
 	set t3 $testdir/t3
 	#
-	# When running with HAVE_MUTEX_SYSTEM_RESOURCES,
-	# we can run out of mutex lock slots due to the nature of this test.
-	# So, for this test, increase the number of pages per extent
-	# to consume fewer resources.
+	# Increase the extent size to reduce mutex resource usage.
 	#
 	if { [is_queueext $method] } {
 		set numdb [expr $ndbs / 4]
