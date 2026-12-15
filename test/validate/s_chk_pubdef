@@ -9,7 +9,7 @@ d=../..
 }
 
 docs=$d/docs_src
-p=$d/dist/pubdef.in
+p=$d/test/validate/pubdef.in
 
 exitv=0
 
