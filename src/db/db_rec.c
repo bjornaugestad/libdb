@@ -112,7 +112,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, dbc->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -178,7 +178,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, dbc->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
@@ -327,7 +327,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
@@ -474,7 +474,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 /*
  *	Recovery function for __db_ovref().
@@ -522,7 +522,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -581,7 +581,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -803,7 +803,7 @@ out:
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
     if (meta != NULL)
         (void)__memp_fput(mpf, ip, meta, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
@@ -1017,7 +1017,7 @@ int __db_pg_free_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 done:
     *lsnp = argp->prev_lsn;
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1042,7 +1042,7 @@ int __db_pg_freedata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 done:
     *lsnp = argp->prev_lsn;
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1142,7 +1142,7 @@ int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 done:
     *lsnp = argp->prev_lsn;
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1304,7 +1304,7 @@ done:
     ret = 0;
 
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 /*
  *	Recovery function for realloc.
@@ -1402,7 +1402,7 @@ done:
     ret = 0;
 
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 /*
  *	Recovery function for pg_sort.
@@ -1521,7 +1521,7 @@ done:
     ret = 0;
 
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1679,7 +1679,7 @@ out:
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
     if (meta != NULL)
         (void)__memp_fput(mpf, ip, meta, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
@@ -1820,7 +1820,7 @@ int __db_pg_free_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
 done:
     *lsnp = argp->prev_lsn;
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1844,7 +1844,7 @@ int __db_pg_freedata_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
 done:
     *lsnp = argp->prev_lsn;
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1975,7 +1975,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -2079,7 +2079,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -2358,7 +2358,7 @@ done:
     ret = 0;
 
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -2442,7 +2442,7 @@ done:
     ret = 0;
 
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*

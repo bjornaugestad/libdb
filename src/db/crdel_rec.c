@@ -102,7 +102,7 @@ out:
     if (pagep != NULL && (t_ret = __memp_fput(mpf, ip, pagep, file_dbp->priority)) != 0 && ret == 0)
         ret = t_ret;
 
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*

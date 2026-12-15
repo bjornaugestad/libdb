@@ -141,15 +141,6 @@ struct __db_foreign_info {
         mpf = file_dbp->mpf;                                                                       \
     } while (0)
 
-#define REC_CLOSE                                                                                  \
-    {                                                                                              \
-        int __t_ret;                                                                               \
-        if (argp != NULL)                                                                          \
-            __os_free(env, argp);                                                                  \
-        if (dbc != NULL && (__t_ret = __dbc_close(dbc)) != 0 && ret == 0)                          \
-            ret = __t_ret;                                                                         \
-    }                                                                                              \
-    return (ret)
 
 /*
  * No-op versions of the same macros.
@@ -350,4 +341,18 @@ struct __db_foreign_info {
 #include "dbinc_auto/db_auto.h"
 #include "dbinc_auto/crdel_auto.h"
 #include "dbinc_auto/db_ext.h"
+
+static inline int rec_close(ENV *env, void *argp, DBC *dbc, int ret)
+{
+    if (argp != NULL)
+        __os_free(env, argp);
+
+    if (dbc != NULL) {
+        int rc = __dbc_close(dbc);
+        if (ret == 0)
+            ret = rc;
+    }
+
+    return ret;
+}
 #endif /* !_DB_AM_H_ */

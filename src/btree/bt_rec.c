@@ -319,7 +319,7 @@ out: /* Free any pages that are left. */
     if (sp != NULL)
         free(sp);
 
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 /*
  *	Recovery function for split.
@@ -622,7 +622,7 @@ out: /* Free any pages that are left. */
     if (sp != NULL)
         free(sp);
 
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 /*
  *	Recovery function for split.
@@ -894,7 +894,7 @@ out: /* Free any pages that weren't dirtied. */
     if (sp != NULL)
         free(sp);
 
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -998,7 +998,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, dbc->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1057,7 +1057,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, dbc->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1130,7 +1130,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1194,7 +1194,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1306,7 +1306,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, dbc->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1367,7 +1367,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, dbc->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1422,7 +1422,7 @@ done:
 out:
     if (meta != NULL)
         (void)__memp_fput(mpf, ip, meta, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1472,7 +1472,7 @@ int __bam_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 done:
     *lsnp = argp->prev_lsn;
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1548,7 +1548,7 @@ done:
 out:
     if (rdbc != NULL && (t_ret = __dbc_close(rdbc)) != 0 && ret == 0)
         ret = t_ret;
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1707,7 +1707,7 @@ done:
     ret = 0;
 
 out:
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
 
 /*
@@ -1833,5 +1833,5 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
-    REC_CLOSE;
+    return rec_close(env, argp, dbc, ret);
 }
