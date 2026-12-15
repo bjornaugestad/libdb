@@ -71,4 +71,11 @@ when its task ends:
 - A new `test/db/run_*.sh` needs a `test/MANIFEST` entry and an executable git
   mode (`git update-index --chmod=+x`).
 
+## Misc
+- Deliver patches as downloadable, numbered .patch files.
+- Assume downloaded patches are stored in ~/Downloads/.
+- Always include the full path in git apply commands.
+- Provide both git apply --check and git apply commands.
+- Do not commit or push changes unless explicitly requested.
+
 See .agent-steering-domains.md for domain-specific steering (local).
