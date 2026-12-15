@@ -384,6 +384,10 @@ Time arithmetic contracts:
   qds_t is void *, making qds_t * a void **. Use typed adapters and make
   failures reach CuTest reliably; do not merely silence cast warnings.
 - TestDbHotBackup: check snprintf results and earlier allocation leaks.
+- Restore test/bench/opt_teeth.sh under GNU Make. Update the mutation
+  of bh_set_exclusive() to match the generation update exactly once.
+  Verify that the normal and control arms pass and that the mutated
+  library fails the intended validation test, not the build.
 - Mutex stress harness: replace unsafe shared coordination flags with
   proper atomics or synchronization; retain intentional protected data
   checks. Run applicable TSan and process-sharing tests.

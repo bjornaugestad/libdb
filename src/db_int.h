@@ -223,6 +223,21 @@ static inline uint32_t f_clear(uint32_t *flags, uint32_t mask)
     return *flags &= ~mask;
 }
 
+static inline uint16_t f16_isset(uint16_t flags, uint16_t mask)
+{
+    return flags & mask;
+}
+
+static inline uint16_t f16_set(uint16_t *flags, uint16_t mask)
+{
+    return *flags |= mask;
+}
+
+static inline uint16_t f16_clear(uint16_t *flags, uint16_t mask)
+{
+    return *flags &= ~mask;
+}
+
 #define F_ISSET(p, f) f_isset((p)->flags, (f))
 #define F_SET(p, f)   f_set(&(p)->flags, (f))
 #define F_CLR(p, f)   f_clear(&(p)->flags, (f))

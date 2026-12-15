@@ -368,7 +368,7 @@ xlatch:
                     goto err;
             } else
                 MUTEX_LOCK(env, bhp->mtx_buf);
-            BH_SET_EXCLUSIVE(bhp);
+            bh_set_exclusive(bhp);
         } else if (flags_isset(flags, DB_MPOOL_TRY)) {
             if ((ret = MUTEX_TRY_READLOCK(env, bhp->mtx_buf)) != 0)
                 goto err;
@@ -788,7 +788,7 @@ alloc: /* Allocate a new buffer header and data space. */
             atomic_dec(&bhp->ref);
             b_incr = 0;
             if (f_isset((bhp)->flags, BH_EXCLUSIVE))
-                BH_CLR_EXCLUSIVE(bhp);
+                bh_clear_exclusive(bhp);
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             b_lock = 0;
             bhp = NULL;
@@ -830,7 +830,7 @@ alloc: /* Allocate a new buffer header and data space. */
          */
         MUTEX_LOCK(env, bhp->mtx_buf);
         b_lock = 1;
-        BH_SET_EXCLUSIVE(bhp);
+        bh_set_exclusive(bhp);
         b_incr = 1;
 
         /* We created a new page, it starts dirty. */
@@ -1018,7 +1018,7 @@ alloc: /* Allocate a new buffer header and data space. */
             bhp->priority = MPOOL_CLOCK_DEFAULT;
             MVCC_MPROTECT(bhp->buf, mfp->pagesize, 0);
         }
-        BH_CLR_EXCLUSIVE(bhp);
+        bh_clear_exclusive(bhp);
         MUTEX_UNLOCK(env, bhp->mtx_buf);
 
         bhp = alloc_bhp;
@@ -1078,7 +1078,7 @@ alloc: /* Allocate a new buffer header and data space. */
 #endif
         }
     } else if (f_isset((bhp)->flags, BH_EXCLUSIVE)) {
-        BH_CLR_EXCLUSIVE(bhp);
+        bh_clear_exclusive(bhp);
         MUTEX_UNLOCK(env, bhp->mtx_buf);
         MUTEX_READLOCK(env, bhp->mtx_buf);
         /*
@@ -1200,7 +1200,7 @@ err: /*
         if (b_incr)
             atomic_dec(&bhp->ref);
         if (b_lock) {
-            BH_CLR_EXCLUSIVE(bhp);
+            bh_clear_exclusive(bhp);
             MUTEX_UNLOCK(env, bhp->mtx_buf);
         }
     }

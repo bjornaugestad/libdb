@@ -243,7 +243,7 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
     else if ((ret = __mutex_alloc(env, MTX_MPOOL_BH, DB_MUTEX_SHARED, &frozen_bhp->mtx_buf)) != 0)
         goto err;
     f_set(&(frozen_bhp)->flags, BH_FROZEN);
-    BH_CLR_EXCLUSIVE(frozen_bhp);
+    bh_clear_exclusive(frozen_bhp);
     ((BH_FROZEN_PAGE *)frozen_bhp)->spgno = newpgno;
 
     /*

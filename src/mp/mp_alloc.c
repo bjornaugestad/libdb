@@ -494,7 +494,7 @@ this_buffer: /*
                 return ret;
             goto next_hb;
         }
-        BH_SET_EXCLUSIVE(bhp);
+        bh_set_exclusive(bhp);
         b_lock = 1;
 
         /* Someone may have grabbed it while we got the lock. */
@@ -504,7 +504,7 @@ this_buffer: /*
         /*
          * RFC 0007 phase 1: an optimistic reader holds no ref, so
          * BH_REFCOUNT above does not see it.  Its per-thread pin record
-         * does.  BH_SET_EXCLUSIVE above already bumped the generation
+         * does.  bh_set_exclusive above already bumped the generation
          * and marked the frame in flux, and it did so with a fence, so
          * the order is: bump, then scan.  A reader that publishes its
          * pin before the bump is seen here; one that publishes after
@@ -570,7 +570,7 @@ this_buffer: /*
                 DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
                 atomic_dec(&bhp->ref);
                 DB_ASSERT(env, b_lock);
-                BH_CLR_EXCLUSIVE(bhp);
+                bh_clear_exclusive(bhp);
                 MUTEX_UNLOCK(env, bhp->mtx_buf);
                 DB_ASSERT(env, !h_locked);
                 return ret;
@@ -610,7 +610,7 @@ this_buffer: /*
                 MUTEX_READLOCK(env, hp->mtx_hash);
             } else {
                 need_free = (atomic_dec(&bhp->ref) == 0);
-                BH_CLR_EXCLUSIVE(bhp);
+                bh_clear_exclusive(bhp);
                 MUTEX_UNLOCK(env, bhp->mtx_buf);
                 if (need_free) {
                     MPOOL_REGION_LOCK(env, infop);
@@ -691,7 +691,7 @@ next_hb:
                 DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
                 atomic_dec(&bhp->ref);
                 if (b_lock) {
-                    BH_CLR_EXCLUSIVE(bhp);
+                    bh_clear_exclusive(bhp);
                     MUTEX_UNLOCK(env, bhp->mtx_buf);
                 }
             }
@@ -849,7 +849,7 @@ retry_bucket:
                 ret = 0;
                 continue;
             }
-            BH_SET_EXCLUSIVE(bhp);
+            bh_set_exclusive(bhp);
             MUTEX_LOCK(env, hp->mtx_hash);
 
             /*
@@ -863,7 +863,7 @@ retry_bucket:
                 SH_CHAIN_HASPREV(bhp, vc) || !SH_CHAIN_HASNEXT(bhp, vc) ||
                 !BH_OBSOLETE(bhp, hp->old_reader, vlsn)) {
                 atomic_dec(&bhp->ref);
-                BH_CLR_EXCLUSIVE(bhp);
+                bh_clear_exclusive(bhp);
                 MUTEX_UNLOCK(env, bhp->mtx_buf);
                 MUTEX_UNLOCK(env, hp->mtx_hash);
                 continue;

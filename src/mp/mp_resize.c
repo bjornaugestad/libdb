@@ -189,7 +189,7 @@ retry:
              */
             MUTEX_UNLOCK(env, old_hp->mtx_hash);
             MUTEX_LOCK(env, bhp->mtx_buf);
-            BH_SET_EXCLUSIVE(bhp);
+            bh_set_exclusive(bhp);
             if (BH_OBSOLETE(bhp, old_hp->old_reader, vlsn))
                 alloc_bhp = NULL;
             else {
@@ -217,7 +217,7 @@ retry:
              */
 err:
             atomic_dec(&bhp->ref);
-            BH_CLR_EXCLUSIVE(bhp);
+            bh_clear_exclusive(bhp);
             MUTEX_UNLOCK(env, bhp->mtx_buf);
             if (ret != 0)
                 return ret;

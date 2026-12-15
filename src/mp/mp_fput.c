@@ -206,7 +206,7 @@ unpin:
          * we can't touch the flags bits.
          */
         if (f_isset((bhp)->flags, BH_EXCLUSIVE))
-            BH_CLR_EXCLUSIVE(bhp);
+            bh_clear_exclusive(bhp);
         MUTEX_UNLOCK(env, bhp->mtx_buf);
         return 0;
     }
@@ -275,7 +275,7 @@ unpin:
      * touch the flags bits.
      */
     if (f_isset((bhp)->flags, BH_EXCLUSIVE))
-        BH_CLR_EXCLUSIVE(bhp);
+        bh_clear_exclusive(bhp);
     MUTEX_UNLOCK(env, bhp->mtx_buf);
 
     return ret;

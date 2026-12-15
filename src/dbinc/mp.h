@@ -744,21 +744,17 @@ struct __bh_frozen_a {
  *			in, modified, frozen/thawed, or reused by eviction).
  *	bits 1..7	episode counter, bumped once per exclusive acquisition.
  *
- * Writers: BH_GEN_EXCL_ENTER at every exclusive acquisition (bump + mark),
- * BH_GEN_EXCL_EXIT at release (clear the mark).  Both are done while holding
- * mtx_buf exclusively, so the read-modify-write needs no atomic -- it is the
- * same argument that lets the existing code do f_set(&(bhp)->flags, BH_EXCLUSIVE) there.
+ * Writers call bh_set_exclusive() at acquisition (bump + mark) and
+ * bh_clear_exclusive() at release (clear the mark), while holding
+ * mtx_buf exclusively.  This serializes the writer updates.
  *
- * The asymmetry is deliberate and is what makes this auditable: MISSING an
- * ENTER would be a correctness bug, but missing an EXIT only leaves the frame
- * looking permanently in flux, which makes optimistic readers fall back to the
- * pinning path forever.  Fail-closed.  There are 8 acquisition sites (7
- * f_set(&(bhp)->flags, BH_EXCLUSIVE) plus the fresh-frame initialization in
- * __memp_fget) and they are all routed through BH_GEN_EXCL_ENTER.
+ * Missing an acquisition update is a correctness bug; missing a release
+ * update leaves the frame in flux, forcing optimistic readers to fall
+ * back to the pinning path.
  *
- * gen is never assigned outside these macros -- in particular it is NOT reset
- * when a frame is reused, because a reset could hand a reader the same value it
- * sampled from the frame's previous life (see the ABA note in struct __bh).
+ * Do not reset gen when reusing a frame: a reset could hand a reader
+ * the value sampled from the frame's previous life (see the ABA note
+ * in struct __bh).
  *
  * Memory ordering (see rfc/0007 and OPTIMISTIC-READS-2026-09.md):
  *
@@ -771,34 +767,23 @@ struct __bh_frozen_a {
 #define BH_GEN_INFLUX 0x01 /* Frame is exclusively held. */
 #define BH_GEN_STEP 0x02   /* One episode. */
 
-#define BH_GEN_EXCL_ENTER(bhp)                                                                     \
-    do {                                                                                           \
-        (bhp)->gen = (uint8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);                       \
-        atomic_thread_fence(memory_order_seq_cst);                                                                \
-    } while (0)
-
-#define BH_GEN_EXCL_EXIT(bhp)                                                                      \
-    do {                                                                                           \
-        atomic_thread_fence(memory_order_seq_cst);                                                                \
-        (bhp)->gen = (uint8_t)((bhp)->gen & ~BH_GEN_INFLUX);                                      \
-    } while (0)
-
 /*
- * Set/clear BH_EXCLUSIVE together with the generation.  Every existing
- * f_set(&(bhp)->flags, BH_EXCLUSIVE) / f_clear(&(bhp)->flags, BH_EXCLUSIVE) is spelled this way so
- * the two can never drift apart.
+ * Set/clear BH_EXCLUSIVE together with the generation.
+ * Preserve the order of the flag, generation and fence operations.
  */
-#define BH_SET_EXCLUSIVE(bhp)                                                                      \
-    do {                                                                                           \
-        F_SET((bhp), BH_EXCLUSIVE);                                                                \
-        BH_GEN_EXCL_ENTER(bhp);                                                                    \
-    } while (0)
+static inline void bh_set_exclusive(BH *bhp)
+{
+    f16_set(&bhp->flags, BH_EXCLUSIVE);
+    bhp->gen = (uint8_t)((bhp->gen + BH_GEN_STEP) | BH_GEN_INFLUX);
+    atomic_thread_fence(memory_order_seq_cst);
+}
 
-#define BH_CLR_EXCLUSIVE(bhp)                                                                      \
-    do {                                                                                           \
-        BH_GEN_EXCL_EXIT(bhp);                                                                     \
-        F_CLR((bhp), BH_EXCLUSIVE);                                                                \
-    } while (0)
+static inline void bh_clear_exclusive(BH *bhp)
+{
+    atomic_thread_fence(memory_order_seq_cst);
+    bhp->gen = (uint8_t)(bhp->gen & ~BH_GEN_INFLUX);
+    f16_clear(&bhp->flags, BH_EXCLUSIVE);
+}
 
 /*
  * BH_SAMPLE --

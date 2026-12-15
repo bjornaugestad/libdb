@@ -106,7 +106,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     MUTEX_UNLOCK(env, bhp->mtx_buf);
     MUTEX_LOCK(env, bhp->mtx_buf);
     DB_ASSERT(env, !f_isset((bhp)->flags, BH_EXCLUSIVE));
-    BH_SET_EXCLUSIVE(bhp);
+    bh_set_exclusive(bhp);
 
     /* Set/clear the page bits. */
     if (!f_isset((bhp)->flags, BH_DIRTY)) {
@@ -143,7 +143,7 @@ int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
     if (f_isset((bhp)->flags, BH_DIRTY))
         dbmfp->mfp->file_written = 1;
     DB_ASSERT(env, f_isset((bhp)->flags, BH_EXCLUSIVE));
-    BH_CLR_EXCLUSIVE(bhp);
+    bh_clear_exclusive(bhp);
     MUTEX_UNLOCK(env, bhp->mtx_buf);
     MUTEX_READLOCK(env, bhp->mtx_buf);
 

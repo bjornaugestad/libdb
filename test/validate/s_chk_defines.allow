@@ -96,8 +96,6 @@ HEAP_SPACEMAP
 # macros stayed on master with the evidence.  MPOOL_CLOCK_* / MPOOL_PRI_DIRTY
 # are priority ladder constants in the same situation as the heap thresholds.
 # ---------------------------------------------------------------------------
-BH_GEN_EXCL_ENTER
-BH_GEN_EXCL_EXIT
 BH_GEN_STEP
 MPOOL_CLOCK_HIGH
 MPOOL_CLOCK_VERY_HIGH
