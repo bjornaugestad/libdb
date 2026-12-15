@@ -52,7 +52,7 @@ LIB_SRC := $(addprefix src/btree/, \
 	mut_method.c mut_pthread.c mut_region.c mut_stat.c) \
 	$(addprefix src/os/,os_abort.c os_abs.c os_addrinfo.c os_aio.c \
 	os_aio_iocp.c os_aio_kqueue.c os_aio_pool.c os_aio_posix.c \
-	os_aio_uring.c os_alloc.c os_atomic.c os_clock.c os_config.c \
+	os_aio_uring.c os_alloc.c os_clock.c os_config.c \
 	os_csprng.c os_cpu.c os_ctime.c os_dir.c os_errno.c os_fid.c \
 	os_flock.c os_fsync.c os_getenv.c os_handle.c os_map.c os_mkdir.c \
 	os_open.c os_path.c os_pid.c os_rename.c os_root.c os_rpath.c \

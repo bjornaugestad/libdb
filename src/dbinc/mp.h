@@ -765,11 +765,8 @@ struct __bh_frozen_a {
  *   writer: [store gen odd] FENCE [store page bytes] ... FENCE [store gen even]
  *   reader: [load gen,pgno,mf] FENCE [load page bytes] FENCE [reload gen,pgno,mf]
  *
- * __os_atomic_thread_fence() is a sequentially-consistent fence on every
- * backend (__atomic_thread_fence / __sync_synchronize / MemoryBarrier / x86
- * lock-prefixed op / membar_enter), so the argument is not an x86-TSO argument:
- * on ARM64, PPC and RISC-V the fence emits the dmb ish / sync / fence needed to
- * order the plain loads and stores on either side of it.
+ * The sequentially consistent fence orders memory accesses
+ * on either side of it.
  */
 #define BH_GEN_INFLUX 0x01 /* Frame is exclusively held. */
 #define BH_GEN_STEP 0x02   /* One episode. */
@@ -777,12 +774,12 @@ struct __bh_frozen_a {
 #define BH_GEN_EXCL_ENTER(bhp)                                                                     \
     do {                                                                                           \
         (bhp)->gen = (uint8_t)(((bhp)->gen + BH_GEN_STEP) | BH_GEN_INFLUX);                       \
-        __os_atomic_thread_fence();                                                                \
+        atomic_thread_fence(memory_order_seq_cst);                                                                \
     } while (0)
 
 #define BH_GEN_EXCL_EXIT(bhp)                                                                      \
     do {                                                                                           \
-        __os_atomic_thread_fence();                                                                \
+        atomic_thread_fence(memory_order_seq_cst);                                                                \
         (bhp)->gen = (uint8_t)((bhp)->gen & ~BH_GEN_INFLUX);                                      \
     } while (0)
 
@@ -819,7 +816,7 @@ typedef struct __bh_sample {
 
 /* True if the frame still holds exactly what the sample recorded. */
 #define BH_SAMPLE_VALID(s)                                                                         \
-    (__os_atomic_thread_fence(), (s)->bhp != NULL && (s)->bhp->gen == (s)->gen &&                  \
+    (atomic_thread_fence(memory_order_seq_cst), (s)->bhp != NULL && (s)->bhp->gen == (s)->gen &&                  \
                                      (s)->bhp->pgno == (s)->pgno &&                                \
                                      (s)->bhp->mf_offset == (s)->mf_offset)
 

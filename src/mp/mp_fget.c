@@ -1348,7 +1348,7 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
         lp->b_ref = R_OFFSET(infop, bhp);
         lp->region = (int)(infop - dbmp->reginfo);
         ip->dbth_pincount++;
-        __os_atomic_thread_fence();
+        atomic_thread_fence(memory_order_seq_cst);
 
         if (bhp->gen != gen || bhp->pgno != *pgnoaddr || bhp->mf_offset != mf_offset) {
             lp->b_ref = INVALID_ROFF;

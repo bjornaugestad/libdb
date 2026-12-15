@@ -10,6 +10,7 @@
 #define _DB_ATOMIC_H_
 
 #include <stdatomic.h>
+#include <limits.h>
 
 _Static_assert(ATOMIC_INT_LOCK_FREE == 2,
     "Lock-free int atomics required");
@@ -20,11 +21,34 @@ _Static_assert(sizeof(_Atomic int) == sizeof(int),
 _Static_assert(_Alignof(_Atomic int) == _Alignof(int),
     "Atomic alignment differs from int");
 
-#define atomic_read(p) __os_atomic_read(p)
-#define atomic_read_relaxed(p) __os_atomic_read_relaxed(p)
-#define atomic_inc(p) __os_atomic_inc(p)
-#define atomic_dec(p) __os_atomic_dec(p)
-#define atomic_compare_exchange(p, oldval, newval) \
-    __os_atomic_cas((p), (oldval), (newval))
+static inline int atomic_read(const _Atomic int *p)
+{
+    return atomic_load_explicit(p, memory_order_acquire);
+}
+
+static inline int atomic_read_relaxed(const _Atomic int *p)
+{
+    return atomic_load_explicit(p, memory_order_relaxed);
+}
+
+static inline int atomic_inc(_Atomic int *p)
+{
+    int old = atomic_fetch_add_explicit(p, 1, memory_order_acq_rel);
+    return old == INT_MAX ? INT_MIN : old + 1;
+}
+
+static inline int atomic_dec(_Atomic int *p)
+{
+    int old = atomic_fetch_sub_explicit(p, 1, memory_order_acq_rel);
+    return old == INT_MIN ? INT_MAX : old - 1;
+}
+
+static inline int atomic_compare_exchange(_Atomic int *p,
+    int oldval, int newval)
+{
+    return atomic_compare_exchange_strong_explicit(
+        p, &oldval, newval,
+        memory_order_seq_cst, memory_order_seq_cst);
+}
 
 #endif
