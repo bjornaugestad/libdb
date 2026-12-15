@@ -30,7 +30,6 @@ extern "C" {
 /*********************************************************************
  * POSIX.1 pthreads interface.
  *********************************************************************/
-#if defined(HAVE_MUTEX_PTHREADS)
 /*
  * Pthreads-based mutexes (exclusive-only) and latches (possibly shared)
  * have the same MUTEX_FIELDS union. Different parts of the union are used
@@ -56,14 +55,6 @@ extern "C" {
  * There can be no self-blocking shared latches: the pthread_cond_wait() would
  * require getting a pthread_mutex_t, also it would not make sense.
  */
-#define MUTEX_FIELDS                                                                               \
-    union {                                                                                        \
-        struct {                                                                                   \
-            pthread_mutex_t mutex; /* Mutex */                                                     \
-            pthread_cond_t cond;   /* Condition variable */                                        \
-        } m;                                                                                       \
-        pthread_rwlock_t rwlock; /* Read/write lock */                                             \
-    } u;
 
 #if defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_HYBRID)
 #define RET_SET_PTHREAD_LOCK(mutexp, ret)                                                          \
@@ -84,7 +75,6 @@ extern "C" {
 #define RET_SET_PTHREAD_LOCK(mutexp, ret) RET_SET(pthread_mutex_lock(&(mutexp)->u.m.mutex), ret);
 #define RET_SET_PTHREAD_TRYLOCK(mutexp, ret)                                                       \
     RET_SET(pthread_mutex_trylock(&(mutexp)->u.m.mutex), ret);
-#endif
 #endif
 
 
@@ -289,9 +279,13 @@ typedef struct __db_mutexregion { /* SHARED */
 
 #ifdef HAVE_MUTEX_SUPPORT
 struct __db_mutex_t { /* SHARED */ /* Mutex. */
-#ifdef MUTEX_FIELDS
-    MUTEX_FIELDS /* Opaque thread mutex structures. */
-#endif
+    union {
+        struct {
+            pthread_mutex_t mutex;
+            pthread_cond_t cond;
+        } m;
+        pthread_rwlock_t rwlock;
+    } u;
 #ifndef HAVE_MUTEX_FCNTL
 #if defined(HAVE_MUTEX_HYBRID) || (defined(HAVE_SHARED_LATCHES) && !defined(HAVE_MUTEX_PTHREADS))
         /*
@@ -303,12 +297,6 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
      */
         tsl_t tas;
     db_atomic_t sharecount;
-#elif !defined(MUTEX_FIELDS)
-        /*
-     * This is the Test and Set flag for exclusive latches (mutexes):
-     * there is a free value (often 0, 1, or -1) and a set value.
-     */
-        tsl_t tas;
 #endif
 #endif
 #ifdef HAVE_MUTEX_HYBRID
