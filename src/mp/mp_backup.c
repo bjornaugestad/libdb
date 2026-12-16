@@ -38,8 +38,8 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
     backup = env->backup_handle;
     *handlep = NULL;
 
-    if (backup != NULL && backup->open != NULL)
-        ret = backup->open(env->dbenv, dbfile, target, handlep);
+    if (backup != NULL && backup->dbb_open != NULL)
+        ret = backup->dbb_open(env->dbenv, dbfile, target, handlep);
     else {
         len = strlen(target) + strlen(dbfile) + 2;
         if ((ret = __os_malloc(env, len, &path)) != 0) {
@@ -86,8 +86,8 @@ err:
     if (ret != 0) {
         if (*fpp != NULL)
             (void)__os_closehandle(env, *fpp);
-        if (backup != NULL && backup->close != NULL)
-            (void)backup->close(env->dbenv, dbfile, *handlep);
+        if (backup != NULL && backup->dbb_close != NULL)
+            (void)backup->dbb_close(env->dbenv, dbfile, *handlep);
     }
     return ret;
 }
@@ -116,7 +116,7 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
     gigs = 0;
     off = 0;
 
-    if (backup == NULL || (len = backup->size) == 0)
+    if (backup == NULL || (len = backup->dbb_size) == 0)
         len = MEGABYTE;
     if ((ret = __os_malloc(env, len, &buf)) != 0)
         return ret;
@@ -159,8 +159,8 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
         if (nr == 0)
             break;
 
-        if (backup != NULL && backup->write != NULL) {
-            if ((ret = backup->write(env->dbenv, gigs, off, (uint32_t)nr, buf, handle)) != 0)
+        if (backup != NULL && backup->dbb_write != NULL) {
+            if ((ret = backup->dbb_write(env->dbenv, gigs, off, (uint32_t)nr, buf, handle)) != 0)
                 break;
         } else {
             if ((ret = __os_io(env, DB_IO_WRITE, fp, pgno, mfp->pagesize, 0, (uint32_t)nr, buf,
@@ -178,9 +178,9 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
             off -= GIGABYTE;
         }
 
-        if (backup != NULL && backup->read_count != 0) {
-            if ((read_count += write_size) >= backup->read_count)
-                __os_yield(env, 0, backup->read_sleep);
+        if (backup != NULL && backup->dbb_read_count != 0) {
+            if ((read_count += write_size) >= backup->dbb_read_count)
+                __os_yield(env, 0, backup->dbb_read_sleep);
         }
 
         /*
@@ -229,8 +229,8 @@ int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *
 #endif
     if (fp != NULL)
         ret = __os_closehandle(env, fp);
-    if (backup != NULL && backup->close != NULL)
-        t_ret = backup->close(env->dbenv, dbfile, handle);
+    if (backup != NULL && backup->dbb_close != NULL)
+        t_ret = backup->dbb_close(env->dbenv, dbfile, handle);
     return ret == 0 ? t_ret : ret;
 }
 

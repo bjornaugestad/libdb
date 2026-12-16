@@ -220,8 +220,8 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
     }
 
     /* Open the output file. */
-    if (backup != NULL && backup->open != NULL)
-        ret = backup->open(env->dbenv, file, to_dir, &handle);
+    if (backup != NULL && backup->dbb_open != NULL)
+        ret = backup->dbb_open(env->dbenv, file, to_dir, &handle);
     else {
         if ((ret = __os_open(env, to, 0, DB_OSO_CREATE | DB_OSO_TRUNC, DB_MODE_600, &wfhp)) != 0) {
             __db_err(env, ret, "%s", to);
@@ -233,8 +233,8 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
     gigs = 0;
     /* Copy the data. */
     while ((ret = __os_read(env, rfhp, buf, MEGABYTE, &nr)) == 0 && nr > 0) {
-        if (backup != NULL && backup->write != NULL) {
-            if ((ret = backup->write(env->dbenv, gigs, off, (uint32_t)nr, (uint8_t *)buf,
+        if (backup != NULL && backup->dbb_write != NULL) {
+            if ((ret = backup->dbb_write(env->dbenv, gigs, off, (uint32_t)nr, (uint8_t *)buf,
                                      handle)) != 0)
                 break;
         } else {
@@ -259,8 +259,8 @@ done:
     if (buf != NULL)
         __os_free(buf);
 
-    if (backup != NULL && backup->close != NULL &&
-        (t_ret = backup->close(env->dbenv, file, handle)) != 0 && ret != 0)
+    if (backup != NULL && backup->dbb_close != NULL &&
+        (t_ret = backup->dbb_close(env->dbenv, file, handle)) != 0 && ret != 0)
         ret = t_ret;
     if (rfhp != NULL && (t_ret = __os_closehandle(env, rfhp)) != 0 && ret == 0)
         ret = t_ret;

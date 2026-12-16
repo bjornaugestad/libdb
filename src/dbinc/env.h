@@ -10,30 +10,29 @@
 /* Internal environment definitions; included by db_int.h. */
 
 typedef struct __db_backup_handle {
-    int	(*open) __P((DB_ENV *, const char *, const char *, void **));
-    int	(*write) __P((DB_ENV *,
-            u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *));
-    int	(*close) __P((DB_ENV *, const char *, void *));
-    u_int32_t	size;
-    u_int32_t	read_count;
-    u_int32_t	read_sleep;
+    int	(*dbb_open) (DB_ENV *, const char *, const char *, void **);
+    int	(*dbb_write) (DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *);
+    int	(*dbb_close) (DB_ENV *, const char *, void *);
+    u_int32_t	dbb_size;
+    u_int32_t	dbb_read_count;
+    u_int32_t	dbb_read_sleep;
 #define	BACKUP_WRITE_DIRECT	0x0001
-    uint32_t flags;
+    uint32_t dbb_flags;
 } DB_BACKUP;
 
 static inline uint32_t backup_isset_flags(const DB_BACKUP *backup, uint32_t mask)
 {
-    return backup->flags & mask;
+    return backup->dbb_flags & mask;
 }
 
 static inline void backup_set_flags(DB_BACKUP *backup, uint32_t mask)
 {
-    backup->flags |= mask;
+    backup->dbb_flags |= mask;
 }
 
 static inline void backup_clear_flags(DB_BACKUP *backup, uint32_t mask)
 {
-    backup->flags &= ~mask;
+    backup->dbb_flags &= ~mask;
 }
 
 /*

@@ -36,15 +36,15 @@ int __env_get_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t *va
         break;
 
     case DB_BACKUP_READ_COUNT:
-        *valuep = backup->read_count;
+        *valuep = backup->dbb_read_count;
         break;
 
     case DB_BACKUP_READ_SLEEP:
-        *valuep = backup->read_sleep;
+        *valuep = backup->dbb_read_sleep;
         break;
 
     case DB_BACKUP_SIZE:
-        *valuep = backup->size;
+        *valuep = backup->dbb_size;
         break;
     }
     return 0;
@@ -68,15 +68,15 @@ int __env_set_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t val
         break;
 
     case DB_BACKUP_READ_COUNT:
-        backup->read_count = value;
+        backup->dbb_read_count = value;
         break;
 
     case DB_BACKUP_READ_SLEEP:
-        backup->read_sleep = value;
+        backup->dbb_read_sleep = value;
         break;
 
     case DB_BACKUP_SIZE:
-        backup->size = value;
+        backup->dbb_size = value;
         break;
     }
 
@@ -94,9 +94,9 @@ int __env_get_backup_callbacks(DB_ENV *dbenv,
     if (backup == NULL)
         return EINVAL;
 
-    *openp = backup->open;
-    *writep = backup->write;
-    *closep = backup->close;
+    *openp = backup->dbb_open;
+    *writep = backup->dbb_write;
+    *closep = backup->dbb_close;
     return 0;
 }
 
@@ -112,8 +112,8 @@ int __env_set_backup_callbacks(DB_ENV *dbenv,
         return ret;
 
     backup = dbenv->env->backup_handle;
-    backup->open = open_func;
-    backup->write = write_func;
-    backup->close = close_func;
+    backup->dbb_open = open_func;
+    backup->dbb_write = write_func;
+    backup->dbb_close = close_func;
     return 0;
 }
