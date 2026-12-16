@@ -279,8 +279,7 @@ done:
 static void save_error(const DB_ENV *dbenv, const char *prefix __attribute__((unused)),
     const char *errstr)
 {
-    if (DB_GLOBAL(gl_saved_errstr) != NULL)
-        __os_free(DB_GLOBAL(gl_saved_errstr));
+    __os_free(DB_GLOBAL(gl_saved_errstr));
     (void)__os_strdup(dbenv->env, errstr, &DB_GLOBAL(gl_saved_errstr));
 }
 
@@ -564,9 +563,8 @@ err:
         __os_free(logd);
     if (backupd != NULL && backupd != backup_dir)
         __os_free((void *)backupd);
-    if (begin != NULL)
-        __os_ufree(begin);
 
+    __os_ufree(begin);
     return ret;
 }
 

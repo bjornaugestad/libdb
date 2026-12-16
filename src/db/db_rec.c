@@ -765,8 +765,7 @@ int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribu
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    if (argp != NULL)
-        __os_free(argp);
+    __os_free(argp);
     return ret;
 }
 

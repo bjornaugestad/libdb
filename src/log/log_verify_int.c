@@ -462,19 +462,16 @@ err:
 
 static int __lv_dbregid_to_dbtype(DB_LOG_VRFY_INFO *lvh, int32_t id, DBTYPE *ptype)
 {
-    int ret;
-    VRFY_FILELIFE *pflife;
-
-    ret = 0;
-    pflife = NULL;
+    int ret = 0;
+    VRFY_FILELIFE *pflife = NULL;
 
     if ((ret = __get_filelife(lvh, id, &pflife)) != 0)
         goto err;
-    *ptype = pflife->dbtype;
-err:
-    if (pflife != NULL)
-        __os_free(pflife);
 
+    *ptype = pflife->dbtype;
+
+err:
+    __os_free(pflife);
     return ret;
 }
 
@@ -509,10 +506,8 @@ int __crdel_metasub_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_metasub_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_metasub_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -525,7 +520,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -533,10 +527,8 @@ int __crdel_inmem_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_inmem_create_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_inmem_create_read(env, dbtp->data, &argp)) != 0)
         return ret;
@@ -548,7 +540,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -556,10 +547,8 @@ int __crdel_inmem_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_inmem_rename_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_inmem_rename_read(env, dbtp->data, &argp)) != 0)
         return ret;
@@ -571,7 +560,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -579,10 +567,8 @@ int __crdel_inmem_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __crdel_inmem_remove_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __crdel_inmem_remove_read(env, dbtp->data, &argp)) != 0)
         return ret;
@@ -594,7 +580,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -602,10 +587,8 @@ int __db_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_addrem_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_addrem_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -626,10 +609,8 @@ int __db_big_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_big_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_big_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -642,7 +623,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -650,10 +630,8 @@ int __db_ovref_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_ovref_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_ovref_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -666,7 +644,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -674,10 +651,8 @@ int __db_relink_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_relink_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_relink_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -687,7 +662,6 @@ int __db_relink_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -695,10 +669,8 @@ int __db_debug_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_debug_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_debug_read(env, dbtp->data, &argp)) != 0)
         return ret;
@@ -710,7 +682,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -718,10 +689,8 @@ int __db_noop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_noop_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_noop_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -731,9 +700,7 @@ int __db_noop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 out:
 
 err:
-
     __os_free(argp);
-
     return ret;
 }
 
@@ -741,10 +708,8 @@ int __db_pg_alloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_alloc_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_alloc_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -754,7 +719,6 @@ int __db_pg_alloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -762,10 +726,8 @@ int __db_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_alloc_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_alloc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -778,7 +740,6 @@ out:
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -786,10 +747,8 @@ int __db_pg_free_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_free_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_free_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -799,7 +758,6 @@ int __db_pg_free_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 err:
 
     __os_free(argp);
-
     return ret;
 }
 
@@ -807,10 +765,8 @@ int __db_pg_free_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_free_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_free_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -831,10 +787,8 @@ int __db_cksum_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_cksum_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_cksum_read(env, dbtp->data, &argp)) != 0)
         return ret;
@@ -854,10 +808,8 @@ int __db_pg_freedata_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_freedata_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_freedata_42_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -875,10 +827,8 @@ int __db_pg_freedata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_freedata_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_freedata_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -899,10 +849,8 @@ int __db_pg_init_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_init_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_init_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -923,10 +871,8 @@ int __db_pg_sort_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_sort_44_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_sort_44_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -944,10 +890,8 @@ int __db_pg_trunc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pg_trunc_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pg_trunc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -963,10 +907,8 @@ int __db_realloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_realloc_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_realloc_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -987,10 +929,8 @@ int __db_relink_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_relink_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_relink_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -1011,10 +951,8 @@ int __db_merge_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_merge_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_merge_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -1035,10 +973,8 @@ int __db_pgno_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __db_pgno_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
-
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __db_pgno_read(env, NULL, NULL, dbtp->data, &argp)) != 0)
         return ret;
@@ -1153,22 +1089,14 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __dbreg_register_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
-    VRFY_FILEREG_INFO *fregp, freg;
-    VRFY_FILELIFE *pflife, flife;
-    int checklife, rmv_dblife, ret, ret2;
-    uint32_t opcode;
-    char *puid;
-    const char *dbfname;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
+    VRFY_FILEREG_INFO *fregp = NULL, freg;
+    VRFY_FILELIFE *pflife = NULL, flife;
+    int checklife = 1, rmv_dblife = 0, ret = 0, ret2 = 0;
+    uint32_t opcode = 0;
+    char *puid = NULL;
+    const char *dbfname = NULL;
 
-    dbfname = NULL;
-    checklife = 1;
-    opcode = 0;
-    ret = ret2 = rmv_dblife = 0;
-    puid = NULL;
-    lvh = (DB_LOG_VRFY_INFO *)lvhp;
-    fregp = NULL;
-    pflife = NULL;
     memset(&flife, 0, sizeof(flife));
     memset(&freg, 0, sizeof(freg));
 
@@ -1393,7 +1321,7 @@ int __bam_split_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_split_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1422,7 +1350,7 @@ int __bam_split_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_split_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1443,7 +1371,7 @@ int __bam_rsplit_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_rsplit_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1469,7 +1397,7 @@ int __bam_adj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_adj_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1495,7 +1423,7 @@ int __bam_irep_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_irep_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1521,7 +1449,7 @@ int __bam_cadjust_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_cadjust_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1547,7 +1475,7 @@ int __bam_cdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_cdel_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1573,7 +1501,7 @@ int __bam_repl_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_repl_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1599,7 +1527,7 @@ int __bam_root_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_root_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1623,7 +1551,7 @@ int __bam_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_curadj_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1648,7 +1576,7 @@ int __bam_rcuradj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_rcuradj_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1673,7 +1601,7 @@ int __bam_relink_43_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_relink_43_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1694,7 +1622,7 @@ int __bam_merge_44_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __bam_merge_44_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1715,7 +1643,7 @@ int __fop_create_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_create_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1736,7 +1664,7 @@ int __fop_create_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_create_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1759,7 +1687,7 @@ int __fop_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_remove_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1782,7 +1710,7 @@ int __fop_write_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_write_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1802,7 +1730,7 @@ int __fop_write_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_write_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1824,7 +1752,7 @@ int __fop_rename_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_rename_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1845,7 +1773,7 @@ int __fop_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_rename_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     char *buf;
     int ret;
     size_t buflen;
@@ -1899,7 +1827,7 @@ int __fop_file_remove_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __fop_file_remove_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1923,7 +1851,7 @@ int __ham_insdel_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_insdel_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1948,7 +1876,7 @@ int __ham_newpage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_newpage_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1973,7 +1901,7 @@ int __ham_splitdata_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_splitdata_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -1999,7 +1927,7 @@ int __ham_replace_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_replace_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2026,7 +1954,7 @@ int __ham_copypage_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_copypage_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2051,7 +1979,7 @@ int __ham_metagroup_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_metagroup_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2072,7 +2000,7 @@ int __ham_metagroup_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_metagroup_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2097,7 +2025,7 @@ int __ham_groupalloc_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_groupalloc_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2118,7 +2046,7 @@ int __ham_groupalloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_groupalloc_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     VRFY_FILELIFE *pflife;
     int ret;
 
@@ -2167,7 +2095,7 @@ int __ham_changeslot_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_changeslot_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2192,7 +2120,7 @@ int __ham_contract_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_contract_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2217,7 +2145,7 @@ int __ham_curadj_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_curadj_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2243,7 +2171,7 @@ int __ham_chgpg_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __ham_chgpg_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2269,7 +2197,7 @@ int __heap_addrem_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_addrem_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2292,7 +2220,7 @@ int __heap_pg_alloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_pg_alloc_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2315,7 +2243,7 @@ int __heap_trunc_meta_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_trunc_meta_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2339,7 +2267,7 @@ int __heap_trunc_page_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __heap_trunc_page_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2364,7 +2292,7 @@ int __qam_incfirst_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_incfirst_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2389,7 +2317,7 @@ int __qam_mvptr_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_mvptr_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2414,7 +2342,7 @@ int __qam_del_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_del_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2439,7 +2367,7 @@ int __qam_add_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_add_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2464,7 +2392,7 @@ int __qam_delext_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __qam_delext_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2490,7 +2418,7 @@ int __txn_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_regop_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2511,7 +2439,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_regop_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret, ret2, started;
     VRFY_TXN_INFO *ptvi, *pptvi;
     VRFY_TIMESTAMP_INFO tsinfo;
@@ -2614,7 +2542,7 @@ int __txn_ckp_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_ckp_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2635,7 +2563,7 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_ckp_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     VRFY_CKP_INFO *lastckp, ckpinfo;
     int ret;
     struct __ckp_verify_params cvp;
@@ -2775,7 +2703,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_child_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     VRFY_TXN_INFO *ptvi, *ptvi2;
     int ret, ret2, started;
 
@@ -2901,7 +2829,7 @@ int __txn_xa_regop_42_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_xa_regop_42_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2921,7 +2849,7 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_prepare_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     VRFY_TXN_INFO *ptvi;
     int ret, ret2, started;
 
@@ -2992,7 +2920,7 @@ int __txn_recycle_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops notused2 __attribute__((unused)), void *lvhp)
 {
     __txn_recycle_args *argp;
-    DB_LOG_VRFY_INFO *lvh;
+    DB_LOG_VRFY_INFO *lvh = lvhp;
     int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;

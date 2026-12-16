@@ -79,7 +79,7 @@ int __db_zero_fill(ENV *env __attribute__((unused)), DB_FH *fhp __attribute__((u
     ret = __os_seek(env, fhp, mbytes, MEGABYTE, bytes);
 
 err:
-    __os_free(env, bp);
+    __os_free(bp);
     return ret;
 #else
     return 0;
