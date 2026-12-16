@@ -392,7 +392,7 @@ bdb_DbmCommand(
             memcpy(t, data.dptr, (size_t)data.dsize);
             t[data.dsize] = '\0';
             Tcl_SetResult(interp, t, TCL_VOLATILE);
-            __os_free(NULL, t);
+            __os_free(t);
         }
         break;
     case DBMSTORE:
@@ -499,7 +499,7 @@ bdb_DbmCommand(
             memcpy(t, key.dptr, (size_t)key.dsize);
             t[key.dsize] = '\0';
             Tcl_SetResult(interp, t, TCL_VOLATILE);
-            __os_free(NULL, t);
+            __os_free(t);
         }
         break;
     case DBMNEXT:
@@ -539,15 +539,16 @@ bdb_DbmCommand(
             memcpy(t, data.dptr, (size_t)data.dsize);
             t[data.dsize] = '\0';
             Tcl_SetResult(interp, t, TCL_VOLATILE);
-            __os_free(NULL, t);
+            __os_free(t);
         }
         break;
     }
 
-out:	if (dtmp != NULL && freedata)
-        __os_free(NULL, dtmp);
-    if (ktmp != NULL && freekey)
-        __os_free(NULL, ktmp);
+out:	
+    if (freedata)
+        __os_free(dtmp);
+    if (freekey)
+        __os_free(ktmp);
     return result;
 }
 

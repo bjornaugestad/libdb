@@ -47,31 +47,17 @@ static int __db_setup_freelist(DB *, db_pglist_t *, uint32_t);
 int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop,
     DB_COMPACT *c_data, uint32_t flags, DBT *end)
 {
-    DBC *dbc;
-    DBT current, save_start;
+    DBC *dbc = NULL;
+    DBT current = {}, save_start = {};
     DB_COMPACT save_data;
-    DB_TXN *txn_orig;
-    ENV *env;
-    uint32_t empty_buckets, factor, retry;
-    int deadlock, have_freelist, isdone, ret, span, t_ret, txn_local;
+    DB_TXN *txn_orig = txn;
+    ENV *env = dbp->env;;
+    uint32_t factor = 0, retry = 0;
+    int deadlock = 0, have_freelist = 0, isdone = 0, ret = 0, span = 0, t_ret;
 
-    db_pglist_t *list;
-    db_pgno_t last_pgno;
-    uint32_t nelems, truncated;
-
-    env = dbp->env;
-
-    memset(&current, 0, sizeof(current));
-    memset(&save_start, 0, sizeof(save_start));
-    dbc = NULL;
-    factor = 0;
-    have_freelist = deadlock = isdone = span = 0;
-    ret = retry = 0;
-    txn_orig = txn;
-
-    list = NULL;
-    last_pgno = 0;
-    nelems = truncated = 0;
+    db_pglist_t *list = NULL;
+    db_pgno_t last_pgno = 0;
+    uint32_t nelems = 0, truncated = 0;
 
     /*
      * We pass "current" to the internal routine, indicating where that
@@ -82,8 +68,9 @@ int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *
                                              &current.ulen)) != 0)
         return ret;
 
-    empty_buckets = c_data->compact_empty_buckets;
+    uint32_t empty_buckets = c_data->compact_empty_buckets;
 
+    int txn_local;
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         txn_local = 1;
         flags_set(&flags, DB_AUTO_COMMIT);
@@ -258,8 +245,7 @@ done:
             ret = __bam_truncate_ipages(dbp, ip, txn_orig, c_data, &pgs_done);
 
         /* Clean up the free list. */
-        if (list != NULL)
-            __os_free(list);
+        __os_free(list);
 
         if ((t_ret = __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &meta)) == 0) {
             c_data->compact_pages_truncated = truncated + last_pgno - meta->last_pgno;
@@ -620,8 +606,8 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
         memset(&orig, 0, sizeof(orig));
         if ((ret = __db_goff(dbc, &orig, tlen, *pgnop, &orig.data, &orig.size)) == 0)
             ret = __db_poff(dbc, &orig, &newpgno);
-        if (orig.data != NULL)
-            __os_free(orig.data);
+        __os_free(orig.data);
+
         if (ret != 0)
             goto err;
     } else {
@@ -661,24 +647,19 @@ err:
 int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_pgno_t *freep)
 {
     DB *dbp;
-    DBMETA *meta;
+    DBMETA *meta = NULL;
     DBT listdbt;
     DB_LOCK metalock;
     DB_LSN lsn;
     DB_MPOOLFILE *mpf;
-    PAGE *page, *freepg;
-    uint32_t i, j, start, nelems;
+    PAGE *page = NULL, *freepg;
+    uint32_t i, j, start, nelems = 0;
     db_pgno_t *list, next_free, pgno;
-    db_pglist_t *lp, *pglist;
-    int hash, ret, t_ret;
+    db_pglist_t *lp, *pglist = NULL;
+    int hash = 0, ret, t_ret;
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
-    nelems = 0;
-    hash = 0;
-    page = NULL;
-    pglist = NULL;
-    meta = NULL;
     LOCK_INIT(metalock);
 
 #ifdef HAVE_HASH
@@ -800,8 +781,8 @@ found: /* We have size range of pages.  Remove them. */
 err:
     if (page != NULL && page != (PAGE *)meta)
         (void)__memp_fput(mpf, dbc->thread_info, page, dbc->priority);
-    if (pglist != NULL)
-        __os_free(pglist);
+
+    __os_free(pglist);
     if (meta != NULL && hash == 0)
         (void)__memp_fput(mpf, dbc->thread_info, meta, dbc->priority);
     (void)__TLPUT(dbc, metalock);
@@ -816,20 +797,16 @@ err:
  */
 int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
 {
-    DB *dbp;
+    DB *dbp = dbc->dbp;
     DB_LOCK npl, ppl;
-    DB_LSN *nlsnp, *plsnp, ret_lsn;
-    DB_MPOOLFILE *mpf;
-    PAGE *np, *pp;
-    int ret, t_ret;
+    DB_LSN *nlsnp = NULL, *plsnp = NULL, ret_lsn;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    PAGE *np = NULL, *pp = NULL;
+    int ret = 0, t_ret;
 
-    dbp = dbc->dbp;
-    np = pp = NULL;
     LOCK_INIT(npl);
     LOCK_INIT(ppl);
-    nlsnp = plsnp = NULL;
     mpf = dbp->mpf;
-    ret = 0;
 
     /*
      * Retrieve the one/two pages.  The caller must have them locked

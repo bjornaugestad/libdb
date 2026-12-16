@@ -530,8 +530,7 @@ void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
             __os_free(p);
         }
 
-    if (hp->gen_array != NULL)
-        __os_free(hp->gen_array);
+    __os_free(hp->gen_array);
     __os_free(hp);
 }
 
@@ -559,13 +558,11 @@ int __db_txnlist_find(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t *status
 int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, DB_LSN *lsn,
     uint32_t *ret_status, int add_ok)
 {
-    DB_TXNLIST *elp;
-    int ret;
-
     if (txnid == 0)
         return DB_NOTFOUND;
 
-    ret = __db_txnlist_find_internal(env, hp, TXNLIST_TXNID, txnid, &elp, 0, ret_status);
+    DB_TXNLIST *elp;
+    int ret = __db_txnlist_find_internal(env, hp, TXNLIST_TXNID, txnid, &elp, 0, ret_status);
 
     if (ret == DB_NOTFOUND && add_ok) {
         *ret_status = status;
@@ -594,12 +591,8 @@ int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t statu
 static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type type,
     uint32_t txnid, DB_TXNLIST **txnlistp, int del, uint32_t *statusp)
 {
-    struct __db_headlink *head;
-    DB_TXNLIST *p;
     uint32_t generation, hash;
-    int ret;
-
-    ret = 0;
+    int ret = 0;
 
     if (hp == NULL)
         return DB_NOTFOUND;
@@ -609,13 +602,16 @@ static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type 
         hash = txnid;
         FIND_GENERATION(hp, txnid, generation);
         break;
+
     case TXNLIST_DELETE:
     case TXNLIST_LSN:
     default:
         return (__env_panic(env, EINVAL));
     }
 
-    head = &hp->head[DB_TXNLIST_MASK(hp, hash)];
+    DB_TXNLIST *p;
+    struct __db_headlink *head = &hp->head[DB_TXNLIST_MASK(hp, hash)];
+    LIST_FOREACH(p, head, links)
     LIST_FOREACH(p, head, links)
     {
         if (p->type != type)
