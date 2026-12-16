@@ -15,11 +15,7 @@
  */
 int __os_exists(ENV *env, const char *path, int *isdirp)
 {
-    DB_ENV *dbenv;
-    struct stat sb;
-    int ret;
-
-    dbenv = env == NULL ? NULL : env->dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->dbenv;
 
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0165", "fileops: stat %s", "%s"), path);
@@ -27,18 +23,12 @@ int __os_exists(ENV *env, const char *path, int *isdirp)
     if (DB_GLOBAL(j_exists) != NULL)
         return (DB_GLOBAL(j_exists)(path, isdirp));
 
+    int ret;
+    struct stat sb;
     RETRY_CHK((stat(CHAR_STAR_CAST path, &sb)), ret);
     if (ret != 0)
         return (__os_posix_err(ret));
 
-#if !defined(S_ISDIR) || defined(STAT_MACROS_BROKEN)
-#undef S_ISDIR
-#ifdef _S_IFDIR
-#define S_ISDIR(m) (_S_IFDIR & (m))
-#else
-#define S_ISDIR(m) (((m) & 0170000) == 0040000)
-#endif
-#endif
     if (isdirp != NULL)
         *isdirp = S_ISDIR(sb.st_mode);
 
