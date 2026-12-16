@@ -19,7 +19,7 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
     off_t offset;
     int ret;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
 

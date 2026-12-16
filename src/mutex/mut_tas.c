@@ -77,7 +77,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 #ifndef HAVE_MUTEX_HYBRID
 #endif
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     mutexp = MUTEXP_SET(env, mutex);
 
     /* Check alignment. */
@@ -119,12 +119,12 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
     db_timeout_t time_left;
 #endif
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    mtxmgr = env->mutex_handle;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
     mutexp = MUTEXP_SET(env, mutex);
 
@@ -304,12 +304,12 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
 #ifndef HAVE_MUTEX_HYBRID
     u_long micros, max_micros;
 #endif
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    mtxmgr = env->mutex_handle;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
     mutexp = MUTEXP_SET(env, mutex);
 
@@ -443,7 +443,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 #endif
 #endif
     int sharecount;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;

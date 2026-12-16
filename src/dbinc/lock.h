@@ -81,9 +81,9 @@ extern "C" {
  * initialization.
  */
 #define LOCK_REGION_LOCK(env)                                                                      \
-    MUTEX_LOCK(env, ((DB_LOCKREGION *)(env)->lk_handle->reginfo.primary)->mtx_region)
+    MUTEX_LOCK(env, ((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region)
 #define LOCK_REGION_UNLOCK(env)                                                                    \
-    MUTEX_UNLOCK(env, ((DB_LOCKREGION *)(env)->lk_handle->reginfo.primary)->mtx_region)
+    MUTEX_UNLOCK(env, ((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region)
 
 /*
  * Cache-line size assumed for PADDING ONLY.  64 bytes on x86-64 and arm64.
@@ -412,9 +412,9 @@ struct __db_lock { /* SHARED */
  * rw-antidependencies recorded by SIREAD locks.
  */
 #define LOCKER_TD(env, lockerp)                                                                    \
-    ((TXN_DETAIL *)R_ADDR(&(env)->tx_handle->reginfo, (lockerp)->td_off))
+    ((TXN_DETAIL *)R_ADDR(&(env)->env_tx_handle->reginfo, (lockerp)->td_off))
 
-#define LOCK_HOLDER(env, lp) ((DB_LOCKER *)R_ADDR(&(env)->lk_handle->reginfo, (lp)->holder))
+#define LOCK_HOLDER(env, lp) ((DB_LOCKER *)R_ADDR(&(env)->env_lk_handle->reginfo, (lp)->holder))
 
 #define LOCK_OWNER(env, lp) LOCKER_TD(env, LOCK_HOLDER(env, lp))
 

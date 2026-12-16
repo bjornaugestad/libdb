@@ -73,7 +73,7 @@ int __db_dispatch(
     uint32_t rectype, status, txnid, urectype;
     int make_call, ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     make_call = ret = 0;
     lvh = NULL;
     info = NULL;

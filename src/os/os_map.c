@@ -30,8 +30,8 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
      * We pass a DB_ENV handle to the user's replacement map function,
      * so there must be a valid handle.
      */
-    DB_ASSERT(env, env != NULL && env->dbenv != NULL);
-    dbenv = env->dbenv;
+    DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
+    dbenv = env->env_dbenv;
 
     if (DB_GLOBAL(gl_j_region_map) != NULL) {
         /*
@@ -173,7 +173,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
      */
         if ((ret = __os_open(env, infop->name, 0,
                              DB_OSO_REGION | (f_isset(infop->flags, REGION_CREATE_OK) ? DB_OSO_CREATE : 0),
-                             env->db_mode, &infop->fhp)) != 0)
+                             env->env_db_mode, &infop->fhp)) != 0)
             __db_err(env, ret, "%s", infop->name);
 
         /*
@@ -219,8 +219,8 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
      * We pass a DB_ENV handle to the user's replacement unmap function,
      * so there must be a valid handle.
      */
-    DB_ASSERT(env, env != NULL && env->dbenv != NULL);
-    dbenv = env->dbenv;
+    DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
+    dbenv = env->env_dbenv;
 
     rp = infop->rp;
 
@@ -292,8 +292,8 @@ int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, vo
          * We pass a DB_ENV handle to the user's replacement map
          * function, so there must be a valid handle.
          */
-        DB_ASSERT(env, env != NULL && env->dbenv != NULL);
-        dbenv = env->dbenv;
+        DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
+        dbenv = env->env_dbenv;
 
         return (DB_GLOBAL(gl_j_file_map)(dbenv, path, len, is_rdonly, addrp));
     }
@@ -316,8 +316,8 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
      * We pass a DB_ENV handle to the user's replacement unmap function,
      * so there must be a valid handle.
      */
-    DB_ASSERT(env, env != NULL && env->dbenv != NULL);
-    dbenv = env->dbenv;
+    DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
+    dbenv = env->env_dbenv;
 
     if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR("0124", "fileops: munmap"));
@@ -351,8 +351,8 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      * We pass a DB_ENV handle to the user's replacement map function,
      * so there must be a valid handle.
      */
-    DB_ASSERT(env, env != NULL && env->dbenv != NULL);
-    dbenv = env->dbenv;
+    DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
+    dbenv = env->env_dbenv;
 
     if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0125", "fileops: mmap %s", "%s"), path);
@@ -467,21 +467,21 @@ static int __shm_mode(ENV *env)
     int mode;
 
     /* Default to r/w owner, r/w group. */
-    if (env->db_mode == 0)
+    if (env->env_db_mode == 0)
         return SHM_R | SHM_W | SHM_R >> 3 | SHM_W >> 3;
 
     mode = 0;
-    if (env->db_mode & S_IRUSR)
+    if (env->env_db_mode & S_IRUSR)
         mode |= SHM_R;
-    if (env->db_mode & S_IWUSR)
+    if (env->env_db_mode & S_IWUSR)
         mode |= SHM_W;
-    if (env->db_mode & S_IRGRP)
+    if (env->env_db_mode & S_IRGRP)
         mode |= SHM_R >> 3;
-    if (env->db_mode & S_IWGRP)
+    if (env->env_db_mode & S_IWGRP)
         mode |= SHM_W >> 3;
-    if (env->db_mode & S_IROTH)
+    if (env->env_db_mode & S_IROTH)
         mode |= SHM_R >> 6;
-    if (env->db_mode & S_IWOTH)
+    if (env->env_db_mode & S_IWOTH)
         mode |= SHM_W >> 6;
     return mode;
 }

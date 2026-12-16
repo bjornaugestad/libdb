@@ -86,7 +86,7 @@ int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, d
 
     if (fp != NULL) {
         (void)fclose(fp);
-        env->dbenv->db_msgfile = orig_fp;
+        env->env_dbenv->db_msgfile = orig_fp;
     }
 
     return ret;
@@ -846,8 +846,8 @@ void __db_prbytes(ENV *env, DB_MSGBUF *mbp, uint8_t *bytes, uint32_t len)
          * heuristic because we're displaying things like
          * lock objects that could be either text or data.
          */
-        if (len > env->data_len) {
-            len = env->data_len;
+        if (len > env->env_data_len) {
+            len = env->env_data_len;
             msg_truncated = 1;
         } else
             msg_truncated = 0;

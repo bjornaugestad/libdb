@@ -19,8 +19,8 @@
 #define PID_LEN (25) /* PID entry length */
 
 #define REGISTRY_LOCK(env, pos, nowait)                                                            \
-    __os_fdlock(env, (env)->dbenv->registry, (off_t)(pos), 1, nowait)
-#define REGISTRY_UNLOCK(env, pos) __os_fdlock(env, (env)->dbenv->registry, (off_t)(pos), 0, 0)
+    __os_fdlock(env, (env)->env_dbenv->registry, (off_t)(pos), 1, nowait)
+#define REGISTRY_UNLOCK(env, pos) __os_fdlock(env, (env)->env_dbenv->registry, (off_t)(pos), 0, 0)
 #define REGISTRY_EXCL_LOCK(env, nowait) REGISTRY_LOCK(env, 1, nowait)
 #define REGISTRY_EXCL_UNLOCK(env) REGISTRY_UNLOCK(env, 1)
 
@@ -121,7 +121,7 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
 
     *need_recoveryp = 0;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     dbenv->thread_id(dbenv, &pid, NULL);
     pp = NULL;
 
@@ -206,7 +206,7 @@ static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
     int need_recovery, ret, t_ret;
     char *p, buf[PID_LEN + 10], pid_buf[PID_LEN + 10];
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     need_recovery = 0;
     ip = NULL;
 
@@ -364,7 +364,7 @@ kill_all: /*
         /* If we can't attach, then we cannot set DB_REGISTER panic. */
 sig_proc:
         if (__env_attach(env, NULL, 0, 0) == 0) {
-            infop = env->reginfo;
+            infop = env->env_reginfo;
             renv = infop->primary;
             /* Indicate DB_REGSITER panic.  Also, set environment
              * panic as this is the panic trigger mechanism in
@@ -456,7 +456,7 @@ int __envreg_unregister(ENV *env, int recovery_failed)
     size_t nw;
     int ret, t_ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     ret = 0;
 
     /*
@@ -509,7 +509,7 @@ int __envreg_xunlock(ENV *env)
     pid_t pid;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     dbenv->thread_id(dbenv, &pid, NULL);
 
     if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
@@ -573,7 +573,7 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
     size_t tmpsize, nr;
     u_int lcnt;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     pos = 0;
     ret = 0;
 

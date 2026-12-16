@@ -26,7 +26,7 @@ void __os_id(DB_ENV *dbenv, pid_t *pidp, db_threadid_t *tidp)
         if (dbenv == NULL) {
             *pidp = getpid();
         } else
-            *pidp = dbenv->env->pid_cache;
+            *pidp = dbenv->env->env_pid_cache;
     }
 
     if (tidp != NULL) {

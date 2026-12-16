@@ -375,7 +375,7 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
     if (f_isset(dbp->flags, DB_AM_CHKSUM))
         fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
     if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
-        meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
+        meta->dbmeta.encrypt_alg = env->env_crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
         meta->crypto_magic = meta->dbmeta.magic;
     }

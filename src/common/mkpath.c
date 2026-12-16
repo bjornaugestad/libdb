@@ -40,7 +40,7 @@ int __db_mkpath(ENV *env, const char *name)
             if (p[0] == PATH_SEPARATOR[0]) {
                 savech = *p;
                 *p = '\0';
-                if (__os_exists(env, t, NULL) && (ret = __os_mkdir(env, t, env->dir_mode)) != 0)
+                if (__os_exists(env, t, NULL) && (ret = __os_mkdir(env, t, env->env_dir_mode)) != 0)
                     break;
                 *p = savech;
             }
@@ -49,7 +49,7 @@ int __db_mkpath(ENV *env, const char *name)
             if (strchr(PATH_SEPARATOR, p[0]) != NULL) {
                 savech = *p;
                 *p = '\0';
-                if (__os_exists(env, t, NULL) && (ret = __os_mkdir(env, t, env->dir_mode)) != 0)
+                if (__os_exists(env, t, NULL) && (ret = __os_mkdir(env, t, env->env_dir_mode)) != 0)
                     break;
                 *p = savech;
             }

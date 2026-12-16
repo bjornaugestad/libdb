@@ -408,7 +408,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     int ret;
 
     env = dbp->env;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * When verifying an in-memory db, we need to pass dname to
@@ -475,9 +475,9 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      * routines, where we don't want to do a lot of ugly and
      * expensive memcmps.
      */
-    MUTEX_LOCK(env, env->mtx_dblist);
+    MUTEX_LOCK(env, env->env_mtx_dblist);
     maxid = 0;
-    TAILQ_FOREACH(ldbp, &env->dblist, dblistlinks)
+    TAILQ_FOREACH(ldbp, &env->env_dblist, dblistlinks)
     {
         /*
          * There are three cases: on-disk database (first clause),
@@ -508,12 +508,12 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      */
     if (ldbp == NULL) {
         dbp->adj_fileid = maxid + 1;
-        TAILQ_INSERT_HEAD(&env->dblist, dbp, dblistlinks);
+        TAILQ_INSERT_HEAD(&env->env_dblist, dbp, dblistlinks);
     } else {
         dbp->adj_fileid = ldbp->adj_fileid;
-        TAILQ_INSERT_AFTER(&env->dblist, ldbp, dbp, dblistlinks);
+        TAILQ_INSERT_AFTER(&env->env_dblist, ldbp, dbp, dblistlinks);
     }
-    MUTEX_UNLOCK(env, env->mtx_dblist);
+    MUTEX_UNLOCK(env, env->env_mtx_dblist);
 
     return 0;
 }
@@ -629,7 +629,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
     (void)__memp_set_pgcookie(mpf, &pgcookie);
 
 #ifndef DIAG_MVCC
-    if (f_isset((env->dbenv)->flags, DB_ENV_MULTIVERSION))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_MULTIVERSION))
 #endif
         if (f_isset(dbp->flags, DB_AM_TXN) && dbp->type != DB_QUEUE && dbp->type != DB_UNKNOWN)
             flags_set(&flags, DB_MULTIVERSION);
@@ -637,7 +637,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
     if ((ret = __memp_fopen(mpf, NULL, fname, &dbp->dirname,
                             flags_isset(flags, DB_CREATE | DB_DURABLE_UNKNOWN | DB_MULTIVERSION | DB_NOMMAP |
                                      DB_ODDFILESIZE | DB_RDONLY | DB_TRUNCATE) |
-                                (f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB) ? DB_DIRECT : 0) |
+                                (f_isset((env->env_dbenv)->flags, DB_ENV_DIRECT_DB) ? DB_DIRECT : 0) |
                                 (f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_TXN_NOT_DURABLE : 0),
                             0, dbp->pgsize)) != 0) {
         /*
@@ -700,10 +700,10 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
      * env, someone's already badly screwed up, so there's no reason
      * to bother engineering around this possibility.
      */
-    MUTEX_LOCK(env, env->mtx_dblist);
-    db_ref = --env->db_ref;
-    MUTEX_UNLOCK(env, env->mtx_dblist);
-    if (env_isset_flags(env, ENV_DBLOCAL) && db_ref == 0 && (t_ret = __env_close(env->dbenv, 0)) != 0 &&
+    MUTEX_LOCK(env, env->env_mtx_dblist);
+    db_ref = --env->env_db_ref;
+    MUTEX_UNLOCK(env, env->env_mtx_dblist);
+    if (env_isset_flags(env, ENV_DBLOCAL) && db_ref == 0 && (t_ret = __env_close(env->env_dbenv, 0)) != 0 &&
         ret == 0)
         ret = t_ret;
 
@@ -737,7 +737,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
     ret = 0;
 
     env = dbp->env;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     if (infop != NULL)
         renv = infop->primary;
     else
@@ -867,7 +867,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
     __txn_remove_fe_watermark(txn, dbp);
 
 never_opened:
-    MUTEX_LOCK(env, env->mtx_dblist);
+    MUTEX_LOCK(env, env->env_mtx_dblist);
     /*
      * At this point, we haven't done anything to render the DB handle
      * unusable, at least by a transaction abort.  Take the opportunity
@@ -894,7 +894,7 @@ never_opened:
                 ret = t_ret;
         } else {
             if ((t_ret = __dbreg_close_id(dbp, txn, DBREG_CLOSE)) != 0 && txn != NULL) {
-                MUTEX_UNLOCK(env, env->mtx_dblist);
+                MUTEX_UNLOCK(env, env->env_mtx_dblist);
                 /*
                  * We're in a txn and the attempt to log the
                  * close failed;  let the txn subsystem know
@@ -944,7 +944,7 @@ never_opened:
      * the field values to NULL so that we can't call TAILQ_REMOVE twice.
      */
     if (!reuse && (dbp->dblistlinks.tqe_next != NULL || dbp->dblistlinks.tqe_prev != NULL)) {
-        TAILQ_REMOVE(&env->dblist, dbp, dblistlinks);
+        TAILQ_REMOVE(&env->env_dblist, dbp, dblistlinks);
         dbp->dblistlinks.tqe_next = NULL;
         dbp->dblistlinks.tqe_prev = NULL;
     }
@@ -960,7 +960,7 @@ never_opened:
             ret = t_ret;
     }
 
-    MUTEX_UNLOCK(env, env->mtx_dblist);
+    MUTEX_UNLOCK(env, env->env_mtx_dblist);
 
     /*
      * Call the access specific close function.
@@ -1027,7 +1027,7 @@ never_opened:
      */
     if (LOCKING_ON(env) && f_isset(dbp->flags, DB_AM_INMEM) && !dbp->preserve_fid &&
         *(uint32_t *)dbp->fileid != DB_LOCK_INVALIDID) {
-        if ((t_ret = __lock_getlocker(env->lk_handle, *(uint32_t *)dbp->fileid, 0, &locker)) == 0)
+        if ((t_ret = __lock_getlocker(env->env_lk_handle, *(uint32_t *)dbp->fileid, 0, &locker)) == 0)
             t_ret = __lock_id_free(env, locker);
         if (ret == 0)
             ret = t_ret;
@@ -1239,7 +1239,7 @@ int __db_walk_cursors(DB *dbp, DBC *my_dbc,
     ret = 0;
 
     /*
-     * SHARED, not exclusive.  mtx_dblist guards the shape of env->dblist --
+     * SHARED, not exclusive.  mtx_dblist guards the shape of env->env_dblist --
      * the dblistlinks pointers we are about to follow -- and nothing else.
      * The cursor queues each have their own per-partition mutex, and the
      * callback mutates only cursor state, never the handle list.  So this
@@ -1258,7 +1258,7 @@ int __db_walk_cursors(DB *dbp, DBC *my_dbc,
      * takes exclusively, so it cannot be unlinked while any reader holds it
      * shared.  See the block comment above the exclusive acquisition there.
      */
-    MUTEX_READLOCK(env, env->mtx_dblist);
+    MUTEX_READLOCK(env, env->env_mtx_dblist);
     FIND_FIRST_DB_MATCH(env, dbp, ldbp);
     for (*countp = 0; ldbp != NULL && ldbp->adj_fileid == dbp->adj_fileid;
          ldbp = TAILQ_NEXT(ldbp, dblistlinks)) {
@@ -1304,7 +1304,7 @@ loop:
         if (ret != 0)
             break;
     }
-    MUTEX_UNLOCK(env, env->mtx_dblist);
+    MUTEX_UNLOCK(env, env->env_mtx_dblist);
     return ret;
 }
 

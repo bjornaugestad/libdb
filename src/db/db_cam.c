@@ -144,7 +144,7 @@ int __dbc_close(DBC *dbc)
      * Remove this cursor's locker ID from its family.
      */
     if (f_isset(dbc->flags, DBC_OWN_LID) && f_isset(dbc->flags, DBC_FAMILY)) {
-        if ((t_ret = __lock_familyremove(env->lk_handle, dbc->lref)) != 0 && ret == 0)
+        if ((t_ret = __lock_familyremove(env->env_lk_handle, dbc->lref)) != 0 && ret == 0)
             ret = t_ret;
         f_clear(&dbc->flags, DBC_FAMILY);
     }
@@ -2867,7 +2867,7 @@ static int __dbc_del_foreign(DBC *dbc)
          */
         sdbc = pdbc = NULL;
         if (!flags_isset(flags, DB_FOREIGN_ABORT) && CDB_LOCKING(env) &&
-            !f_isset((env->dbenv)->flags, DB_ENV_CDB_ALLDB)) {
+            !f_isset((env->env_dbenv)->flags, DB_ENV_CDB_ALLDB)) {
             ret = __db_cursor(sdbp, dbc->thread_info, dbc->txn, &sdbc, DB_WRITECURSOR);
             if (flags_isset(flags, DB_FOREIGN_NULLIFY) && ret == 0) {
                 ret = __db_cursor_int(pdbp, dbc->thread_info, dbc->txn, pdbp->type, PGNO_INVALID, 0,
@@ -2886,7 +2886,7 @@ static int __dbc_del_foreign(DBC *dbc)
                 (void)__dbc_close(sdbc);
             return ret;
         }
-        if (CDB_LOCKING(env) && f_isset((env->dbenv)->flags, DB_ENV_CDB_ALLDB)) {
+        if (CDB_LOCKING(env) && f_isset((env->env_dbenv)->flags, DB_ENV_CDB_ALLDB)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
             f_set(&sdbc->flags, DBC_WRITER);
             if (flags_isset(flags, DB_FOREIGN_NULLIFY) && pdbc != NULL) {

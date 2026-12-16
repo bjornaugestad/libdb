@@ -139,7 +139,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute
     DB_THREAD_INFO *ip;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     if (f_isset(dbenv->flags, DB_ENV_FAILCHK)) {
         for (;;) {
             ret = mutex_trylock(mutexp);
@@ -450,7 +450,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *times
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
      */
-    if (f_isset((env->dbenv)->flags, DB_ENV_YIELDCPU))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
     return t_ret;
@@ -473,7 +473,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
     int waiters;
 #endif
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
@@ -553,7 +553,7 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
     ret = 0;
     failchk_thread = FALSE;
     /* Get information to determine if we are really the failchk thread. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_FAILCHK)) {
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_FAILCHK)) {
         ret = __env_set_state(env, &ip, THREAD_VERIFY);
         if (ip != NULL && ip->dbth_state == THREAD_FAILCHK)
             failchk_thread = TRUE;

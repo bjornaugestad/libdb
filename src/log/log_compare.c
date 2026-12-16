@@ -29,7 +29,7 @@ int __log_check_page_lsn(ENV *env, DB *dbp, DB_LSN *lsnp)
     LOG *lp;
     int ret;
 
-    lp = env->lg_handle->reginfo.primary;
+    lp = env->env_lg_handle->reginfo.primary;
     LOG_SYSTEM_LOCK(env);
 
     ret = LOG_COMPARE(lsnp, &lp->lsn);

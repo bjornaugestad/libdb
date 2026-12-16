@@ -62,7 +62,7 @@ int __repmgr_bow_out(ENV *env)
     DB_REP *db_rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     LOCK_MUTEX(db_rep->mutex);
     ret = __repmgr_stop_threads(env);
     UNLOCK_MUTEX(db_rep->mutex);
@@ -79,7 +79,7 @@ int __repmgr_accept(ENV *env)
     socket_t s;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     addrlen = sizeof(siaddr);
     if ((s = accept(db_rep->listen_fd, (struct sockaddr *)&siaddr, &addrlen)) == -1) {
         /*
@@ -154,7 +154,7 @@ int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
     struct timespec now, t;
     int have_timeout;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * There are two factors to consider: are heartbeats in use?  and, do we
@@ -203,7 +203,7 @@ static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_
     struct timespec t;
     uint32_t version;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (rep->master_id == db_rep->self_eid && rep->heartbeat_frequency > 0) {
@@ -258,7 +258,7 @@ static int __repmgr_send_heartbeat(ENV *env)
     u_int unused1, unused2;
     int ret, unused3;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     permlsn.generation = rep->gen;
@@ -279,7 +279,7 @@ REPMGR_SITE *__repmgr_connected_master(ENV *env)
     REPMGR_SITE *master;
     int master_id;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     master_id = db_rep->region->master_id;
 
     if (!IS_KNOWN_REMOTE_SITE(master_id))
@@ -300,7 +300,7 @@ static int __repmgr_call_election(ENV *env)
     if (master == NULL)
         return 0;
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "heartbeat monitor timeout expired"));
-    STAT(env->rep_handle->region->mstat.st_connection_drop++);
+    STAT(env->env_rep_handle->region->mstat.st_connection_drop++);
     if ((conn = master->ref.conn.in) != NULL && (ret = __repmgr_bust_connection(env, conn)) != 0)
         return ret;
     if ((conn = master->ref.conn.out) != NULL && (ret = __repmgr_bust_connection(env, conn)) != 0)
@@ -343,7 +343,7 @@ static int __repmgr_retry_connections(ENV *env)
     struct timespec now;
     int eid, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     __os_gettime(env, &now, CLOCK_MONOTONIC);
 
     while (!TAILQ_EMPTY(&db_rep->retries)) {
@@ -378,7 +378,7 @@ int __repmgr_first_try_connections(ENV *env)
     REPMGR_SITE *site;
     int eid, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     FOR_EACH_REMOTE_SITE_INDEX(eid)
     {
         site = SITE_FROM_EID(eid);
@@ -407,7 +407,7 @@ static int __repmgr_try_one(ENV *env, int eid)
     REPMGR_RUNNABLE *th;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     DB_ASSERT(env, IS_VALID_EID(eid));
     site = SITE_FROM_EID(eid);
     th = site->connector;
@@ -465,7 +465,7 @@ static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
     SITE_STRING_BUFFER site_string;
     int err, ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     LOCK_MUTEX(db_rep->mutex);
@@ -544,7 +544,7 @@ int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, siz
     DB_REPMGR_V1_HANDSHAKE buffer;
     DBT cntrl, rec;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
@@ -583,7 +583,7 @@ int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
     REPMGR_SITE *site;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * Loop, just in case we get EINTR and need to restart the I/O.  (All
@@ -603,7 +603,7 @@ int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
         case DB_REP_UNAVAIL:
             /* Error 0 is understood to mean EOF. */
             __repmgr_fire_conn_err_event(env, conn, 0);
-            STAT(env->rep_handle->region->mstat.st_connection_drop++);
+            STAT(env->env_rep_handle->region->mstat.st_connection_drop++);
             return DB_REP_UNAVAIL;
 
         case 0:
@@ -700,7 +700,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
          * that it will perform rerequest processing.
          */
     case REPMGR_REP_MESSAGE:
-        env->rep_handle->seen_repmsg = TRUE;
+        env->env_rep_handle->seen_repmsg = TRUE;
         control_size = REP_MSG_CONTROL_SIZE(msg_hdr);
         rec_size = REP_MSG_REC_SIZE(msg_hdr);
         if (control_size == 0) {
@@ -938,7 +938,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
     int eid, ret;
 
     DB_ASSERT(env, conn->reading_phase == DATA_PHASE);
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     switch (conn->state) {
     case CONN_CONNECTED:
@@ -1163,7 +1163,7 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
                      (u_long)reject.gen, (u_long)reject.version));
 
         if (__repmgr_gmdb_version_cmp(env, reject.gen, reject.version) > 0) {
-            if (env->rep_handle->seen_repmsg)
+            if (env->env_rep_handle->seen_repmsg)
                 ret = DB_DELETED;
             else if ((ret = __repmgr_defer_op(env, REPMGR_REJOIN)) == 0)
                 ret = DB_REP_UNAVAIL;
@@ -1183,7 +1183,7 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
         dbt = &conn->input.rep_message->v.gmdb_msg.request;
         if ((ret = __repmgr_parm_refresh_unmarshal(env, &parms, dbt->data, dbt->size, NULL)) != 0)
             return DB_REP_UNAVAIL;
-        db_rep = env->rep_handle;
+        db_rep = env->env_rep_handle;
         DB_ASSERT(env, conn->type == REP_CONNECTION && IS_KNOWN_REMOTE_SITE(conn->eid));
         site = SITE_FROM_EID(conn->eid);
         site->ack_policy = (int)parms.ack_policy;
@@ -1229,7 +1229,7 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
     DBT vi;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
     if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
@@ -1295,7 +1295,7 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
     uint32_t cntrl_len;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
@@ -1382,7 +1382,7 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
     uint32_t flags;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
         return ret;
@@ -1530,7 +1530,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
     uint8_t reject_buf[__REPMGR_CONNECT_REJECT_SIZE];
     int eid, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /* Connection state can be used to discern incoming versus outgoing. */
     if (conn->state == CONN_CONNECTED) {
@@ -1702,7 +1702,7 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
     int ret;
     u_int do_log_check;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     do_log_check = 0;
 
     if (conn->version == 0 || !IS_READY_STATE(conn->state) || !IS_VALID_EID(conn->eid)) {
@@ -1772,7 +1772,7 @@ static void check_min_log_file(ENV *env)
     uint32_t min_log;
     int eid;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     min_log = 0;
 
@@ -1822,7 +1822,7 @@ int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
                 return 0;
             default:
                 __repmgr_fire_conn_err_event(env, conn, ret);
-                STAT(env->rep_handle->region->mstat.st_connection_drop++);
+                STAT(env->env_rep_handle->region->mstat.st_connection_drop++);
                 return DB_REP_UNAVAIL;
             }
         }

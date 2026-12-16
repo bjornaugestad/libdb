@@ -28,8 +28,8 @@ int __rep_open(ENV *env)
     char *p;
     char fname[sizeof(REP_DIAGNAME) + 3];
 
-    db_rep = env->rep_handle;
-    infop = env->reginfo;
+    db_rep = env->env_rep_handle;
+    infop = env->env_reginfo;
     renv = infop->primary;
     ret = 0;
     DB_ASSERT(env, DBREP_DIAG_FILES < 100);
@@ -92,7 +92,7 @@ int __rep_open(ENV *env)
          * the env, so we know if it is in memory here.
          */
         if (fld_isset(rep->config, REP_C_INMEM))
-            fld_clear(&(env->dbenv->verbose), DB_VERB_REP_SYSTEM);
+            fld_clear(&(env->env_dbenv->verbose), DB_VERB_REP_SYSTEM);
 
         if ((ret = __rep_gen_init(env, rep)) != 0)
             return ret;
@@ -184,7 +184,7 @@ int __rep_close_diagfiles(ENV *env)
     DB_REP *db_rep;
     int i, ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = t_ret = 0;
 
     for (i = 0; i < DBREP_DIAG_FILES; i++) {
@@ -208,9 +208,9 @@ int __rep_env_refresh(ENV *env)
     struct __rep_waiter *waiter;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     ret = 0;
 
@@ -252,7 +252,7 @@ int __rep_env_refresh(ENV *env)
             DB_ASSERT(env, SH_TAILQ_EMPTY(&rep->waiters));
             while ((waiter = SH_TAILQ_FIRST(&rep->free_waiters, __rep_waiter)) != NULL) {
                 SH_TAILQ_REMOVE(&rep->free_waiters, waiter, links, __rep_waiter);
-                __env_alloc_free(env->reginfo, waiter);
+                __env_alloc_free(env->env_reginfo, waiter);
             }
 
             if (rep->curinfo_off != INVALID_ROFF)
@@ -273,7 +273,7 @@ int __rep_env_refresh(ENV *env)
     if ((t_ret = __rep_close_diagfiles(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    env->rep_handle->region = NULL;
+    env->env_rep_handle->region = NULL;
     return ret;
 }
 
@@ -305,8 +305,8 @@ int __rep_preclose(ENV *env)
 
     ret = 0;
 
-    db_rep = env->rep_handle;
-    dblp = env->lg_handle;
+    db_rep = env->env_rep_handle;
+    dblp = env->env_lg_handle;
 
     /*
      * If we have a rep region, we can preclose.  Otherwise, return.
@@ -371,8 +371,8 @@ int __rep_closefiles(ENV *env)
 
     ret = 0;
 
-    db_rep = env->rep_handle;
-    dblp = env->lg_handle;
+    db_rep = env->env_rep_handle;
+    dblp = env->env_lg_handle;
 
     if (db_rep == NULL || db_rep->region == NULL)
         return ret;

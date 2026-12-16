@@ -95,9 +95,9 @@ struct __db_mutexmgr {
 
 /* Macros to lock/unlock the mutex region as a whole. */
 #define MUTEX_SYSTEM_LOCK(dbenv)                                                                   \
-    MUTEX_LOCK(dbenv, ((DB_MUTEXREGION *)(dbenv)->mutex_handle->reginfo.primary)->mtx_region)
+    MUTEX_LOCK(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region)
 #define MUTEX_SYSTEM_UNLOCK(dbenv)                                                                 \
-    MUTEX_UNLOCK(dbenv, ((DB_MUTEXREGION *)(dbenv)->mutex_handle->reginfo.primary)->mtx_region)
+    MUTEX_UNLOCK(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region)
 
 /*
  * DB_MUTEXREGION --
@@ -203,16 +203,16 @@ static inline void mutex_reset_flags(DB_MUTEX *mutexp, memory_order order)
 #define MUTEXP_SET(env, indx)                                                                      \
     (env_isset_flags((env), ENV_PRIVATE)                                                                     \
          ? (DB_MUTEX *)indx                                                                        \
-         : (DB_MUTEX *)((uint8_t *)env->mutex_handle->mutex_array +                               \
+         : (DB_MUTEX *)((uint8_t *)env->env_mutex_handle->mutex_array +                               \
                         (indx) *                                                                   \
-                            ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->mutex_size))
+                            ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->mutex_size))
 
 /*
  * Check that a particular mutex is exclusively held at least by someone, not
  * necessarily the current thread.
  */
 #define MUTEX_IS_OWNED(env, mutex)                                                                 \
-    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||          \
+    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||          \
      mutex_isset_flags(MUTEXP_SET(env, mutex), DB_MUTEX_LOCKED))
 
 #ifdef HAVE_MUTEX_HYBRID

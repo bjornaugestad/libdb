@@ -281,27 +281,27 @@ int __env_read_db_config(ENV *env)
 #define CFG_GET_INT(s, vp)                                                                         \
     do {                                                                                           \
         int __ret;                                                                                 \
-        if ((__ret = __db_getlong(env->dbenv, NULL, s, 0, INT_MAX, vp)) != 0)                      \
+        if ((__ret = __db_getlong(env->env_dbenv, NULL, s, 0, INT_MAX, vp)) != 0)                      \
             return __ret;                                                                        \
     } while (0)
 #undef CFG_GET_LONG
 #define CFG_GET_LONG(s, vp)                                                                        \
     do {                                                                                           \
         int __ret;                                                                                 \
-        if ((__ret = __db_getlong(env->dbenv, NULL, s, 0, LONG_MAX, vp)) != 0)                     \
+        if ((__ret = __db_getlong(env->env_dbenv, NULL, s, 0, LONG_MAX, vp)) != 0)                     \
             return __ret;                                                                        \
     } while (0)
 #undef CFG_GET_UINT
 #define CFG_GET_UINT(s, vp)                                                                        \
     do {                                                                                           \
         int __ret;                                                                                 \
-        if ((__ret = __db_getulong(env->dbenv, NULL, s, 0, UINT_MAX, vp)) != 0)                    \
+        if ((__ret = __db_getulong(env->env_dbenv, NULL, s, 0, UINT_MAX, vp)) != 0)                    \
             return __ret;                                                                        \
     } while (0)
 #undef CFG_GET_UINT32
 #define CFG_GET_UINT32(s, vp)                                                                      \
     do {                                                                                           \
-        if (__db_getulong(env->dbenv, NULL, s, 0, UINT32_MAX, vp) != 0)                            \
+        if (__db_getulong(env->env_dbenv, NULL, s, 0, UINT32_MAX, vp) != 0)                            \
             return EINVAL;                                                                       \
     } while (0)
 
@@ -324,7 +324,7 @@ static int __config_parse(ENV *env, char *s, int lc)
     const CFG_DESC *desc;
 
     bad = 0;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * Split the input line in 's' into its argv-like components, returning
@@ -496,7 +496,7 @@ format:
         CFG_GET_INT(argv[1], &lv1);
         if (lv1 <= 0)
             goto format;
-        env->dir_mode = (int)lv1;
+        env->env_dir_mode = (int)lv1;
         return 0;
     }
 
@@ -566,9 +566,9 @@ format:
         if ((lv1 = __db_name_to_val(config_set_open_flags, argv[1])) == -1)
             goto format;
         if (onoff == 1)
-            fld_set(&(env->open_flags), (uint32_t)lv1);
+            fld_set(&(env->env_open_flags), (uint32_t)lv1);
         else
-            fld_clear(&(env->open_flags), (uint32_t)lv1);
+            fld_clear(&(env->env_open_flags), (uint32_t)lv1);
         return 0;
     }
 

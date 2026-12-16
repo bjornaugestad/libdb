@@ -611,7 +611,7 @@ again:
         lpgno = *last_pgno;
         ddbt.size = elems * sizeof(*lp);
         ddbt.data = lp;
-        log_size = ((LOG *)dbc->env->lg_handle->reginfo.primary)->log_size;
+        log_size = ((LOG *)dbc->env->env_lg_handle->reginfo.primary)->log_size;
         if (ddbt.size > log_size / 2) {
             elems = (log_size / 2) / sizeof(*lp);
             ddbt.size = elems * sizeof(*lp);
@@ -881,7 +881,7 @@ static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *li
         ZERO_LSN(null_lsn);
         pp = plist;
         elem = nelem - start;
-        log_size = ((LOG *)dbc->env->lg_handle->reginfo.primary)->log_size;
+        log_size = ((LOG *)dbc->env->env_lg_handle->reginfo.primary)->log_size;
 again:
         ddbt.data = spp = pp;
         free_pgno = pp->pgno;
@@ -1134,7 +1134,7 @@ do_couple:
 
     if (txn != NULL && ret == DB_LOCK_DEADLOCK)
         f_set(&txn->flags, TXN_DEADLOCK);
-    return ((ret == DB_LOCK_NOTGRANTED && !f_isset((env->dbenv)->flags, DB_ENV_TIME_NOTGRANTED))
+    return ((ret == DB_LOCK_NOTGRANTED && !f_isset((env->env_dbenv)->flags, DB_ENV_TIME_NOTGRANTED))
                 ? DB_LOCK_DEADLOCK
                 : ret);
 }

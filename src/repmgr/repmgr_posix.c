@@ -111,7 +111,7 @@ int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeou
     struct timespec deadline;
     int ret, timed;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     if ((timed = (timeout > 0)))
         __repmgr_compute_wait_deadline(env, &deadline, timeout);
 
@@ -141,7 +141,7 @@ int __repmgr_await_gmdbop(ENV *env)
     DB_REP *db_rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     while (db_rep->gmdb_busy)
         if ((ret = pthread_cond_wait(&db_rep->gmdb_idle, db_rep->mutex)) != 0)
             return ret;
@@ -197,7 +197,7 @@ int __repmgr_await_drain(ENV *env, REPMGR_CONNECTION *conn, db_timeout_t timeout
     struct timespec deadline;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     __repmgr_compute_wait_deadline(env, &deadline, timeout);
 
@@ -272,7 +272,7 @@ int __repmgr_init(ENV *env)
     int ack_inited, elect_inited, file_desc[2], gmdb_inited, queue_inited;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * Make sure we're not ignoring SIGPIPE, 'cuz otherwise we'd be killed
@@ -340,7 +340,7 @@ int __repmgr_deinit(ENV *env)
     DB_REP *db_rep;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if (!(REPMGR_INITED(db_rep)))
         return 0;
@@ -408,7 +408,7 @@ int __repmgr_wake_msngers(ENV *env, u_int n __attribute__((unused)))
     DB_REP *db_rep;
 
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     return (__repmgr_signal(&db_rep->msg_avail));
 }
 
@@ -420,7 +420,7 @@ int __repmgr_wake_main_thread(ENV *env)
     DB_REP *db_rep;
     uint8_t any_value = 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * It doesn't matter what byte value we write.  Just the appearance of a
@@ -477,7 +477,7 @@ int __repmgr_select_loop(ENV *env)
     int ret;
     uint8_t buf[10]; /* arbitrary size */
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     /*
      * Almost this entire thread operates while holding the mutex.  But note
      * that it never blocks, except in the call to select() (which is the

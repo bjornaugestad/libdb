@@ -62,7 +62,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     uint32_t recsize, typemore;
     uint8_t *p;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     ret = 0;
 
@@ -201,7 +201,7 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
     if (*(bulkp->offp) == 0)
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     /*
@@ -265,7 +265,7 @@ int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
     DB_REP *db_rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     MUTEX_LOCK(env, db_rep->region->mtx_clientdb);
     ret = __rep_send_bulk(env, bulkp, flags);
@@ -296,10 +296,10 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     uint8_t buf[__REP_CONTROL_SIZE];
     size_t len;
 
-    dbenv = env->dbenv;
-    db_rep = env->rep_handle;
+    dbenv = env->env_dbenv;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     ret = 0;
 
@@ -514,9 +514,9 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     uint32_t unused, vers;
     int change, do_req, lockout_msg, ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     ret = 0;
     logc = NULL;
@@ -553,7 +553,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         if ((ret = __rep_lockout_msg(env, rep, 1)) != 0)
             goto errlck;
 
-        (void)__memp_set_config(env->dbenv, DB_MEMP_SYNC_INTERRUPT, 1);
+        (void)__memp_set_config(env->env_dbenv, DB_MEMP_SYNC_INTERRUPT, 1);
         lockout_msg = 1;
         /*
          * We must wait any remaining lease time before accepting
@@ -664,7 +664,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
             goto errlck;
         rep->sync_state = SYNC_VERIFY;
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
-        (void)__memp_set_config(env->dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
+        (void)__memp_set_config(env->env_dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
         lockout_msg = 0;
     } else
         __rep_elect_done(env, rep);
@@ -764,7 +764,7 @@ err: /*
 errlck:
     if (lockout_msg) {
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
-        (void)__memp_set_config(env->dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
+        (void)__memp_set_config(env->env_dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
     }
     f_clear(&rep->flags, REP_F_DELAY);
     CLR_RECOVERY_SETTINGS(rep);
@@ -791,7 +791,7 @@ notfound:
     }
     if (ret != 0 && ret != DB_NOTFOUND)
         return ret;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     REP_SYSTEM_LOCK(env);
     (void)time(&renv->rep_timestamp);
@@ -815,9 +815,9 @@ static int __rep_newmaster_empty(ENV *env, int eid)
     REP *rep;
     int msg, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    lp = env->lg_handle->reginfo.primary;
+    lp = env->env_lg_handle->reginfo.primary;
     msg = ret = 0;
 
     MUTEX_LOCK(env, rep->mtx_clientdb);
@@ -895,13 +895,13 @@ int __env_rep_enter(ENV *env, int checklock)
     time_t timestamp;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     if (checklock && f_isset(renv->flags, DB_REGENV_REPLOCKED)) {
         (void)time(&timestamp);
@@ -947,8 +947,8 @@ static int __rep_show_progress(ENV *env, const char *which, int mins)
     REP *rep;
     DB_LSN ready_lsn;
 
-    rep = env->rep_handle->region;
-    dblp = env->lg_handle;
+    rep = env->env_rep_handle->region;
+    dblp = env->env_lg_handle;
     lp = dblp == NULL ? NULL : dblp->reginfo.primary;
 
 #define WAITING_MSG                                                                                \
@@ -1009,10 +1009,10 @@ int __env_db_rep_exit(ENV *env)
     REP *rep;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
@@ -1048,12 +1048,12 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
 
     env = dbp->env;
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     if (checklock && f_isset(renv->flags, DB_REGENV_REPLOCKED)) {
@@ -1115,7 +1115,7 @@ int __op_handle_enter(ENV *env)
     REP *rep;
     int ret;
 
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
     REP_SYSTEM_LOCK(env);
     if (fld_isset(rep->lockout_flags, REP_LOCKOUT_OP))
         ret = DB_LOCK_DEADLOCK;
@@ -1141,10 +1141,10 @@ int __op_rep_enter(ENV *env, int local_nowait, int obey_user)
     int cnt, ret;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
@@ -1185,10 +1185,10 @@ int __op_rep_exit(ENV *env)
     REP *rep;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
@@ -1213,7 +1213,7 @@ int __archive_rep_enter(ENV *env)
     int ret;
 
     ret = 0;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     /*
@@ -1235,7 +1235,7 @@ int __archive_rep_enter(ENV *env)
     if (!REP_ON(env))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     REP_SYSTEM_LOCK(env);
     if (fld_isset(rep->lockout_flags, REP_LOCKOUT_ARCHIVE))
@@ -1257,7 +1257,7 @@ int __archive_rep_exit(ENV *env)
     if (!REP_ON(env))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     REP_SYSTEM_LOCK(env);
     rep->arch_th--;
@@ -1307,7 +1307,7 @@ int __rep_take_apilockout(ENV *env)
     REP *rep;
     int ret;
 
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
     REP_SYSTEM_LOCK(env);
     ret = __rep_lockout_api(env, rep);
     REP_SYSTEM_UNLOCK(env);
@@ -1318,7 +1318,7 @@ int __rep_clear_apilockout(ENV *env)
 {
     REP *rep;
 
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
 
     REP_SYSTEM_LOCK(env);
     CLR_LOCKOUT_BDB(rep);
@@ -1424,7 +1424,7 @@ int __rep_send_throttle(ENV *env, int eid, REP_THROTTLE *repth, uint32_t flags, 
     if (!check_limit && flags_isset(flags, REP_THROTTLE_ONLY))
         return 0;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     typemore = 0;
     if (repth->type == REP_LOG)
@@ -1911,14 +1911,14 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     const char *s;
     char buf[DB_THREADID_STRLEN];
 
-    tmp_verbose = env->dbenv->verbose;
+    tmp_verbose = env->env_dbenv->verbose;
     if (fld_isset(tmp_verbose, verbose | DB_VERB_REPLICATION) == 0)
         return 0;
     DB_MSGBUF_INIT(&mb);
 
     diag_msg = 0;
     if (REP_ON(env)) {
-        rep = env->rep_handle->region;
+        rep = env->env_rep_handle->region;
         /*
          * If system diag messages are configured and this message's
          * verbose level includes DB_VERB_REP_SYSTEM, this is a diag
@@ -1943,8 +1943,8 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     if (diag_msg == 0 && regular_msg == 0)
         return 0;
     s = NULL;
-    if (env->dbenv->db_errpfx != NULL)
-        s = env->dbenv->db_errpfx;
+    if (env->env_dbenv->db_errpfx != NULL)
+        s = env->env_dbenv->db_errpfx;
     else if (rep != NULL) {
         if (f_isset(rep->flags, REP_F_CLIENT))
             s = "CLIENT";
@@ -1953,12 +1953,12 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     }
     if (s == NULL)
         s = "REP_UNDEF";
-    __os_id(env->dbenv, &pid, &tid);
+    __os_id(env->env_dbenv, &pid, &tid);
     if (diag_msg)
         MUTEX_LOCK(env, rep->mtx_diag);
     __os_gettime(env, &ts, CLOCK_MONOTONIC);
     __db_msgadd(env, &mb, "[%lu:%lu][%s] %s: ", (u_long)ts.tv_sec, (u_long)ts.tv_nsec / NS_PER_US,
-                env->dbenv->thread_id_string(env->dbenv, pid, tid, buf), s);
+                env->env_dbenv->thread_id_string(env->env_dbenv, pid, tid, buf), s);
 
     __db_msgadd_ap(env, &mb, fmt, ap);
 
@@ -2150,7 +2150,7 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
      * we *must* use the VPRINT macro here.  It will correctly
      * handle the messages whether or not the SYSTEM flag is set.
      */
-    if ((home = env->db_home) == NULL)
+    if ((home = env->env_db_home) == NULL)
         home = "NULL";
     VPRINT(env, (env, verbflag,
                  "%s %s: msgv = %lu logv %lu gen = %lu eid %d, type %s, LSN [%lu][%lu] %s", home,
@@ -2196,7 +2196,7 @@ void __rep_msg(const ENV *env, const char *msg)
 
     if (PANIC_ISSET(env))
         return;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     DB_ASSERT((ENV *)env, !fld_isset(rep->config, REP_C_INMEM));
     /*
@@ -2237,7 +2237,7 @@ int __rep_notify_threads(ENV *env, rep_waitreason_t wake_reason)
     int ret, wake;
 
     ret = 0;
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
 
     SH_TAILQ_FOREACH(waiter, &rep->waiters, links, __rep_waiter)
     {
@@ -2287,8 +2287,8 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
     LOG *lp;
     int ret;
 
-    rep = env->rep_handle->region;
-    lp = env->lg_handle->reginfo.primary;
+    rep = env->env_rep_handle->region;
+    lp = env->env_lg_handle->reginfo.primary;
     ret = DB_TIMEOUT; /* Pessimistic, to start. */
 
     /*
@@ -2374,9 +2374,9 @@ int __rep_get_maxpermlsn(ENV *env, DB_LSN *max_perm_lsnp)
     LOG *lp;
     REP *rep;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     ENV_ENTER(env, ip);
@@ -2413,7 +2413,7 @@ int __rep_get_datagen(ENV *env, uint32_t *data_genp)
     uint32_t flags;
     int ret, t_ret, tries;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
     *data_genp = 0;
     tries = 0;

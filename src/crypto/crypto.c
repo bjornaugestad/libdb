@@ -28,10 +28,10 @@ int __crypto_region_init(ENV *env)
     char *sh_passwd;
     int ret;
 
-    dbenv = env->dbenv;
-    infop = env->reginfo;
+    dbenv = env->env_dbenv;
+    infop = env->env_reginfo;
     renv = infop->primary;
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     ret = 0;
 
     if (renv->cipher_off == INVALID_ROFF) {
@@ -117,7 +117,7 @@ int __crypto_env_close(ENV *env)
     DB_ENV *dbenv;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (dbenv->passwd != NULL) {
         memset(dbenv->passwd, 0xff, dbenv->passwd_len - 1);
@@ -129,12 +129,12 @@ int __crypto_env_close(ENV *env)
         return 0;
 
     ret = 0;
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     if (!f_isset(db_cipher->flags, CIPHER_ANY))
         ret = db_cipher->close(env, db_cipher->data);
     __os_free(db_cipher);
 
-    env->crypto_handle = NULL;
+    env->env_crypto_handle = NULL;
     return ret;
 }
 
@@ -153,7 +153,7 @@ int __crypto_env_refresh(ENV *env)
      * owned by any particular process.
      */
     if (env_isset_flags(env, ENV_PRIVATE)) {
-        infop = env->reginfo;
+        infop = env->env_reginfo;
         renv = infop->primary;
         if (renv->cipher_off != INVALID_ROFF) {
             cipher = R_ADDR(infop, renv->cipher_off);
@@ -255,7 +255,7 @@ int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
      * location, but not in DBMETA, use BTMETA.
      */
     if (meta->encrypt_alg != 0) {
-        db_cipher = env->crypto_handle;
+        db_cipher = env->env_crypto_handle;
         if (!f_isset(dbp->flags, DB_AM_ENCRYPT)) {
             if (!CRYPTO_ON(env)) {
                 __db_errx(env, DB_STR("0178", "Encrypted database: no encryption flag specified"));
@@ -351,12 +351,12 @@ int __crypto_set_passwd(ENV *env_src, ENV *env_dest)
     REGINFO *infop;
     char *sh_passwd;
 
-    infop = env_src->reginfo;
+    infop = env_src->env_reginfo;
     renv = infop->primary;
 
     DB_ASSERT(env_src, CRYPTO_ON(env_src));
 
     cipher = R_ADDR(infop, renv->cipher_off);
     sh_passwd = R_ADDR(infop, cipher->passwd);
-    return (__env_set_encrypt(env_dest->dbenv, sh_passwd, DB_ENCRYPT_AES));
+    return (__env_set_encrypt(env_dest->env_dbenv, sh_passwd, DB_ENCRYPT_AES));
 }

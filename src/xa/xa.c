@@ -80,7 +80,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_lon
     DB_THREAD_INFO *ip;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     ENV_ENTER_RET(env, ip, ret);
     if (ret != 0)
         return XAER_RMFAIL;
@@ -276,7 +276,7 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
 
     /* Verify if we already have this environment open. */
     if (__db_rmid_to_env(rmid, &env) == 0) {
-        env->xa_ref++;
+        env->env_xa_ref++;
         /* Indicate that this thread is in an XA environment. */
         if ((ret = __xa_thread_enter(env, &ip)) == 0) {
             DB_ASSERT(env, ip != NULL);
@@ -317,7 +317,7 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
 
     /* Create the mapping. */
     __db_map_rmid(rmid, env);
-    env->xa_ref = 1;
+    env->env_xa_ref = 1;
 
     /* Indicate that this thread is in an XA environment. */
     if ((ret = __xa_thread_enter(env, &ip)) == 0) {
@@ -399,15 +399,15 @@ static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long a
         goto err;
     }
 
-    if (env->xa_ref > 1) {
-        env->xa_ref--;
+    if (env->env_xa_ref > 1) {
+        env->env_xa_ref--;
         goto err;
     } else {
         /* Destroy the mapping. */
         ret = __db_unmap_rmid(rmid);
 
         /* Close the environment. */
-        t_ret = env->dbenv->close(env->dbenv, 0);
+        t_ret = env->env_dbenv->close(env->env_dbenv, 0);
 
         if (ret != 0 || t_ret != 0)
             ret = XAER_RMERR;
@@ -448,7 +448,7 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
 
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /* Die if the environment is corrupted. */
     PANIC_CHECK_RET(env, ret);
@@ -499,7 +499,7 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
 
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4551", "xa_end: failure mapping xid"));
@@ -576,7 +576,7 @@ static void corrupted_env(ENV *env, int rmid)
     ENV *env2;
 
     ret = 0;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     path = NULL;
     if (dbenv->get_home(dbenv, &path) != 0)
         goto err;
@@ -640,7 +640,7 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
      */
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * If the environment is corrupted, reopen it or die if that
@@ -651,7 +651,7 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
         corrupted_env(env, rmid);
         if (__db_rmid_to_env(rmid, &env) != 0)
             return XAER_PROTO;
-        dbenv = env->dbenv;
+        dbenv = env->env_dbenv;
     }
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
@@ -717,7 +717,7 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
      */
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * If the environment is corrupted, reopen it or die if that
@@ -728,7 +728,7 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
         corrupted_env(env, rmid);
         if (__db_rmid_to_env(rmid, &env) != 0)
             return XAER_PROTO;
-        dbenv = env->dbenv;
+        dbenv = env->env_dbenv;
     }
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
@@ -803,7 +803,7 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
 
     rval = 0;
     if ((ret = __xa_txn_get_prepared(env, xids, NULL, count, &rval, newflags)) != 0) {
-        env->dbenv->err(env->dbenv, ret, DB_STR("4564", "xa_recover: txn_get_prepared failed"));
+        env->env_dbenv->err(env->env_dbenv, ret, DB_STR("4564", "xa_recover: txn_get_prepared failed"));
         return XAER_RMERR;
     }
 
@@ -832,7 +832,7 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
 
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * If the environment is corrupted, reopen it or die if that
@@ -843,7 +843,7 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
         corrupted_env(env, rmid);
         if (__db_rmid_to_env(rmid, &env) != 0)
             return XAER_PROTO;
-        dbenv = env->dbenv;
+        dbenv = env->env_dbenv;
     }
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
@@ -910,7 +910,7 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * If mapping is gone, then we're done.

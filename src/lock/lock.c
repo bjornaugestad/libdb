@@ -77,7 +77,7 @@ int __lock_vec_pp(DB_ENV *dbenv, uint32_t lid, uint32_t flags, DB_LOCKREQ *list,
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_vec", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_vec", DB_INIT_LOCK);
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->lock_vec", flags, DB_LOCK_NOWAIT)) != 0)
@@ -95,7 +95,7 @@ static int __lock_vec_api(ENV *env, uint32_t lid, uint32_t flags, DB_LOCKREQ *li
     DB_LOCKER *sh_locker;
     int ret;
 
-    if ((ret = __lock_getlocker(env->lk_handle, lid, 0, &sh_locker)) == 0)
+    if ((ret = __lock_getlocker(env->env_lk_handle, lid, 0, &sh_locker)) == 0)
         ret = __lock_vec(env, sh_locker, flags, list, nlist, elistp);
     return ret;
 }
@@ -182,7 +182,7 @@ static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
     struct __db_lock *keep, *lp, *next_lock;
     int ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     ret = 0;
 
     /*
@@ -314,7 +314,7 @@ int __lock_sicleanup(ENV *env)
     if (!LOCKING_ON(env))
         return 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     if ((ret = __txn_oldest_reader(env, &old_lsn)) != 0)
@@ -373,7 +373,7 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
     if (!LOCKING_ON(env) || sh_locker == NULL)
         return 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     detached = ret = 0;
 
@@ -447,10 +447,10 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
     int did_abort, i, ret, run_dd, upgrade, writes;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     run_dd = 0;
@@ -766,7 +766,7 @@ int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_l
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_get", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_get", DB_INIT_LOCK);
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->lock_get", flags,
@@ -791,15 +791,15 @@ static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const DBT *
     int ret;
 
 
-    region = env->lk_handle->reginfo.primary;
+    region = env->env_lk_handle->reginfo.primary;
 
     RDLOCK_LOCKER(env, region, locker);
-    ret = __lock_getlocker_int(env->lk_handle, locker, 0, &sh_locker);
+    ret = __lock_getlocker_int(env->env_lk_handle, locker, 0, &sh_locker);
     RDUNLOCK_LOCKER(env, region, locker);
-    LOCK_SYSTEM_LOCK(env->lk_handle, region);
+    LOCK_SYSTEM_LOCK(env->env_lk_handle, region);
     if (ret == 0)
-        ret = __lock_get_internal(env->lk_handle, sh_locker, flags, obj, lock_mode, 0, lock);
-    LOCK_SYSTEM_UNLOCK(env->lk_handle, region);
+        ret = __lock_get_internal(env->env_lk_handle, sh_locker, flags, obj, lock_mode, 0, lock);
+    LOCK_SYSTEM_UNLOCK(env->env_lk_handle, region);
     return ret;
 }
 
@@ -812,7 +812,7 @@ int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_l
     DB_LOCKTAB *lt;
     int ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
 
     if (IS_RECOVERING(env) && !flags_isset(flags, DB_LOCK_IGNORE_REC)) {
         LOCK_INIT(*lock);
@@ -1050,7 +1050,7 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
     region = lt->reginfo.primary;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
     if (sh_locker == NULL) {
@@ -1114,7 +1114,7 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
      * the consistent lock order (lock outer, txn inner).
      */
     txn_split = TXN_ON(env) &&
-                f_isset(((DB_TXNREGION *)env->tx_handle->reginfo.primary)->flags, TXN_REGION_LATCHSPLIT);
+                f_isset(((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->flags, TXN_REGION_LATCHSPLIT);
     si_txn_lock = TXN_ON(env) && (region->part_t_size != 1 || txn_split);
     if (safe_si && TXN_ON(env) && region->part_t_size == 1 && !txn_split) {
         /*
@@ -1125,7 +1125,7 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
          * silently dropping the #136 serialization.
          */
         DB_ASSERT(env, region->mtx_region ==
-                           ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->mtx_region);
+                           ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->mtx_region);
         MUTEX_REQUIRED(env, region->mtx_region);
     }
 
@@ -1656,7 +1656,7 @@ in_abort:
 #endif
 
         ip = NULL;
-        if (env->thr_hashtab != NULL && (ret = __env_set_state(env, &ip, THREAD_BLOCKED)) != 0) {
+        if (env->env_thr_hashtab != NULL && (ret = __env_set_state(env, &ip, THREAD_BLOCKED)) != 0) {
             LOCK_SYSTEM_LOCK(lt, region);
             OBJECT_LOCK_NDX(lt, region, ndx);
             goto err;
@@ -1817,7 +1817,7 @@ int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_LOCK->lock_put", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_LOCK->lock_put", DB_INIT_LOCK);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_put(env, lock)), 0, ret);
@@ -1836,7 +1836,7 @@ int __lock_put(ENV *env, DB_LOCK *lock)
     if (IS_RECOVERING(env))
         return 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
 
     LOCK_SYSTEM_LOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
     ret = __lock_put_nolock(env, lock, &run_dd, 0);
@@ -1861,10 +1861,10 @@ static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
     int ret;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     lockp = R_ADDR(&lt->reginfo, lock->off);
@@ -1908,10 +1908,10 @@ int __lock_downgrade(ENV *env, DB_LOCK *lock, db_lockmode_t new_mode, uint32_t f
     ret = 0;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     LOCK_SYSTEM_LOCK(lt, region);
@@ -2349,7 +2349,7 @@ int __lock_locker_same_family(ENV *env, DB_LOCKER *locker1, DB_LOCKER *locker2, 
 {
     DB_LOCKTAB *lt;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
 
     /*
      * The locker may not exist for this transaction, if not then it has
@@ -2463,10 +2463,10 @@ int __lock_wakeup(ENV *env, const DBT *obj)
     int ret;
 
     /* Check if locks have been globally turned off. */
-    if (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     OBJECT_LOCK(lt, region, obj, ndx);
@@ -2605,7 +2605,7 @@ static int __lock_trade(ENV *env, DB_LOCK *lock, DB_LOCKER *new_locker)
     DB_LOCKTAB *lt;
     int ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     lp = R_ADDR(&lt->reginfo, lock->off);
 
     /* If the lock is already released, simply return. */
@@ -2645,7 +2645,7 @@ int __lock_change(ENV *env, DB_LOCK *old_lock, DB_LOCK *new_lock)
     uint32_t old_part, new_part;
     int ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     old_lp = R_ADDR(&lt->reginfo, old_lock->off);

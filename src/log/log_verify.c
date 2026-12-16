@@ -44,7 +44,7 @@ int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
         ret = EINVAL;
         goto err;
     }
-    phome = dbenv->env->db_home;
+    phome = dbenv->env->env_db_home;
     if (phome != NULL && lvconfig->temp_envhome != NULL &&
         strcmp(phome, lvconfig->temp_envhome) == 0) {
         __db_errx(dbenv->env, "Environment home for log verification internal use "
@@ -111,7 +111,7 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
         goto err;
     }
     /* Ignore failed chksum and go on with next one. */
-    f_set(&(logc->env->lg_handle)->flags, DBLOG_VERIFYING);
+    f_set(&(logc->env->env_lg_handle)->flags, DBLOG_VERIFYING);
 
     /* Only scan the range that we want to verify. */
     if (fwdscroll) {
@@ -392,5 +392,5 @@ int __log_verify_wrap(ENV *env, const char *envhome, uint32_t cachesize, const c
     cfg.continue_after_fail = caf;
     cfg.verbose = verbose;
 
-    return __log_verify_pp(env->dbenv, &cfg);
+    return __log_verify_pp(env->env_dbenv, &cfg);
 }

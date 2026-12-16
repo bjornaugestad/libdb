@@ -22,7 +22,7 @@ void __os_unique_id(ENV *env, uint32_t *idp)
 
     *idp = 0;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * Our randomized value is comprised of our process ID, the current

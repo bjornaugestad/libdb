@@ -26,7 +26,7 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
      * need to mutex at all.
      */
     if (alloc_id != MTX_APPLICATION && alloc_id != MTX_MUTEX_TEST &&
-        (f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||
+        (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||
          (!env_isset_flags(env, ENV_THREAD) &&
           (flags_isset(flags, DB_MUTEX_PROCESS_ONLY) || env_isset_flags(env, ENV_PRIVATE)))))
         return 0;
@@ -60,8 +60,8 @@ int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mu
     uint32_t cnt;
     int ret;
 
-    dbenv = env->dbenv;
-    mtxmgr = env->mutex_handle;
+    dbenv = env->env_dbenv;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
     ret = 0;
 
@@ -233,7 +233,7 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
     mutex = *indxp;
     *indxp = MUTEX_INVALID;
 
-    mtxmgr = env->mutex_handle;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
     mutexp = MUTEXP_SET(env, mutex);
 

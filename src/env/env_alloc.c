@@ -206,7 +206,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
          * in the main environment region.
          */
         if (f_isset(infop->flags, REGION_SHARED))
-            envinfop = env->reginfo;
+            envinfop = env->env_reginfo;
         else
             envinfop = infop;
         /*
@@ -367,7 +367,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
 
         infop->allocated -= len;
         if (f_isset(infop->flags, REGION_SHARED))
-            env->reginfo->allocated -= len;
+            env->env_reginfo->allocated -= len;
 
 #ifdef DIAGNOSTIC
         /* Check the guard byte. */
@@ -521,7 +521,7 @@ done:
     *lenp -= len;
     infop->allocated += *lenp;
     if (f_isset(infop->flags, REGION_SHARED))
-        env->reginfo->allocated += *lenp;
+        env->env_reginfo->allocated += *lenp;
     return 0;
 }
 

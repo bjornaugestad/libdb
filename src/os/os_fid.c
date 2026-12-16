@@ -101,7 +101,7 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
          * base 2.
          */
         if (DB_GLOBAL(gl_fid_serial) == 0) {
-            __os_id(env->dbenv, &pid, NULL);
+            __os_id(env->env_dbenv, &pid, NULL);
             DB_GLOBAL(gl_fid_serial) = (uint32_t)pid;
         } else
             DB_GLOBAL(gl_fid_serial) += 100000;

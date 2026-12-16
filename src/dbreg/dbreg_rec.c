@@ -51,7 +51,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     uint32_t opcode, status;
     int do_close, do_open, do_rem, ret, t_ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     dbp = NULL;
 
 #ifdef DEBUG_RECOVER
@@ -283,7 +283,7 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
     uint32_t id, opcode, status;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     opcode = fld_isset(argp->opcode, DBREG_OP_MASK);
 
     /*
@@ -368,7 +368,7 @@ reopen:
         id = txn->txnid;
         memset(txn, 0, sizeof(DB_TXN));
         txn->txnid = id;
-        txn->mgrp = env->tx_handle;
+        txn->mgrp = env->env_tx_handle;
     }
 
     return (__dbreg_do_open(env, txn, dblp, argp->uid.data, argp->name.data, argp->ftype,

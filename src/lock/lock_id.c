@@ -50,7 +50,7 @@ int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_id", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_id", DB_INIT_LOCK);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_id(env, idp, NULL)), 0, ret);
@@ -70,7 +70,7 @@ int __lock_id(ENV *env, uint32_t *idp, DB_LOCKER **lkp)
     int nids, ret;
 
     lk = NULL;
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     id = DB_LOCK_INVALIDID;
     ret = 0;
@@ -192,7 +192,7 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_id_free", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_id_free", DB_INIT_LOCK);
 
     ENV_ENTER(env, ip);
 
@@ -203,11 +203,11 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
         goto err;
     }
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     LOCK_LOCKERS(env, region);
-    if ((ret = __lock_getlocker_int(env->lk_handle, id, 0, &sh_locker)) == 0) {
+    if ((ret = __lock_getlocker_int(env->env_lk_handle, id, 0, &sh_locker)) == 0) {
         if (sh_locker != NULL)
             ret = __lock_freelocker_int(lt, region, sh_locker, 1);
         else {
@@ -234,7 +234,7 @@ int __lock_id_free(ENV *env, DB_LOCKER *sh_locker)
     DB_LOCKTAB *lt;
     int ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     ret = 0;
 
@@ -261,9 +261,9 @@ int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
     DB_LOCKREGION *region;
     DB_LOCKTAB *lt;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "lock_id_set", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "lock_id_set", DB_INIT_LOCK);
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     region->lock_id = cur_id;
     region->cur_maxid = max_id;
@@ -566,7 +566,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
             ls->maxnlockers = ls->nlockers;
 #endif
         sh_locker->id = locker;
-        env->dbenv->thread_id(env->dbenv, &sh_locker->pid, &sh_locker->tid);
+        env->env_dbenv->thread_id(env->env_dbenv, &sh_locker->pid, &sh_locker->tid);
         sh_locker->mtx_locker = mutex;
         sh_locker->dd_id = 0;
         sh_locker->td_off = INVALID_ROFF; /* SSI: set by txn layer. */
@@ -605,7 +605,7 @@ int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_fami
     DB_LOCKTAB *lt;
     int ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     LOCK_LOCKERS(env, region);
 
@@ -773,7 +773,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
          * the A/B runs on one binary.
          */
         if (sh_locker->mtx_locker != MUTEX_INVALID) {
-            if (__lock_locker_mutex_reuse() && !f_isset((env->dbenv)->flags, DB_ENV_FAILCHK)) {
+            if (__lock_locker_mutex_reuse() && !f_isset((env->env_dbenv)->flags, DB_ENV_FAILCHK)) {
                 MUTEX_UNLOCK(env, sh_locker->mtx_locker);
             } else if ((ret = __mutex_free(env, &sh_locker->mtx_locker)) != 0)
                 return ret;
@@ -810,7 +810,7 @@ int __lock_sireap_lockers(ENV *env)
 
     if (!LOCKING_ON(env))
         return 0;
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     ret = 0;
 

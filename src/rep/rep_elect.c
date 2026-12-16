@@ -46,10 +46,10 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
     int ret;
 
     env = dbenv->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
-    ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->rep_elect", DB_INIT_REP);
+    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_elect", DB_INIT_REP);
 
     if (APP_IS_REPMGR(env)) {
         __db_errx(
@@ -109,9 +109,9 @@ int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t f
     db_timeout_t timeout;
 
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     elected = 0;
     egen = 0;
@@ -632,9 +632,9 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 
 
     elected = resend = ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     if (f_isset(rep->flags, REP_F_MASTER)) {
@@ -840,9 +840,9 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     int ret;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "We received a vote%s",
@@ -959,9 +959,9 @@ static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t e
         return ret;
     }
     if (phase == 1)
-        tally = R_ADDR(env->reginfo, rep->tally_off);
+        tally = R_ADDR(env->env_reginfo, rep->tally_off);
     else
-        tally = R_ADDR(env->reginfo, rep->v2tally_off);
+        tally = R_ADDR(env->env_reginfo, rep->v2tally_off);
     vtp = &tally[0];
     for (i = 0; i < *countp;) {
         /*
@@ -1136,7 +1136,7 @@ static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beg
     REP *rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     ret = 0;
@@ -1234,7 +1234,7 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
     int done;
     uint32_t sleeptime, sleeptotal, timeout;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     done = 0;
 
@@ -1286,7 +1286,7 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
     int ret, *tally;
     uint32_t nalloc;
 
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
 
     /*
      * Allocate either twice the current allocation or nsites,
@@ -1296,7 +1296,7 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
     if (nalloc < nsites)
         nalloc = nsites;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     MUTEX_LOCK(env, renv->mtx_regenv);
 
@@ -1350,7 +1350,7 @@ static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nv
     uint8_t buf[__REP_VOTE_INFO_SIZE];
     size_t len;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     memset(&vi, 0, sizeof(vi));

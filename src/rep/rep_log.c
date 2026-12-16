@@ -35,7 +35,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
     size_t len;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     end_flag = 0;
     arch_flag = 0;
@@ -230,9 +230,9 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
     uint32_t gapflags;
 
     is_dup = ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     ret = __rep_apply(env, ip, rp, rec, ret_lsnp, &is_dup, &last_lsn);
@@ -332,7 +332,7 @@ int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *re
     REP *rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     ret = __rep_log_split(env, ip, rp, rec, ret_lsnp, &last_lsn);
@@ -497,7 +497,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     size_t len;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     ZERO_LSN(lr_args.endlsn);
@@ -723,7 +723,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
     int master, ret;
     uint8_t buf[__REP_LOGREQ_SIZE];
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     if (fld_isset(gapflags, REP_GAP_FORCE))
         next_lsn = *lsnp;
@@ -820,7 +820,7 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
     REGINFO *infop;
     int ret;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     if ((ret = __log_flush(env, NULL)) != 0)
         goto err;
@@ -882,7 +882,7 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
     size_t len;
 
     ret = 0;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     memset(&data_dbt, 0, sizeof(data_dbt));
     LOG_SYSTEM_LOCK(env);

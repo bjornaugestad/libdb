@@ -40,7 +40,7 @@ int __memp_walk_files(ENV *env, MPOOL *mp,
     MPOOLFILE *mfp;
     int i, ret, t_ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     ret = 0;
 
     hp = R_ADDR(dbmp->reginfo, mp->ftab);
@@ -74,7 +74,7 @@ int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
     ret = t_ret = 0;
     mfp = NULL;
     hp = NULL;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
 
     hp = R_ADDR(dbmp->reginfo, mp->ftab);
     for (i = 0; i < MPOOL_FILE_BUCKETS; i++, hp++) {
@@ -100,14 +100,14 @@ int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mp_handle, "memp_sync", DB_INIT_MPOOL);
+    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "memp_sync", DB_INIT_MPOOL);
 
     /*
      * If no LSN is provided, flush the entire cache (reasonable usage
      * even if there's no log subsystem configured).
      */
     if (lsnp != NULL)
-        ENV_REQUIRES_CONFIG(env, env->lg_handle, "memp_sync", DB_INIT_LOG);
+        ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "memp_sync", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_sync(env, DB_SYNC_CACHE, lsnp)), 0, ret);
@@ -124,7 +124,7 @@ int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
     MPOOL *mp;
     int interrupted, ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
 
     /* If we've flushed to the requested LSN, return that information. */
@@ -247,7 +247,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
     MEMP_AIO_W aiow[MEMP_AIO_WINDOW]; /* async writeback window */
     int deferred, nflight, use_aio;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
     last_mf_offset = INVALID_ROFF;
     filecnt = wrote_total = 0;
@@ -811,7 +811,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
      * Look for an already open, writable handle (fsync doesn't
      * work on read-only Windows handles).
      */
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     MUTEX_LOCK(env, dbmp->mutex);
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
     {
@@ -901,7 +901,7 @@ static int __memp_sync_files(ENV *env)
     MPOOLFILE *mfp, *next_mfp;
     int i, need_discard_pass, ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
     need_discard_pass = ret = 0;
 
@@ -992,7 +992,7 @@ static int __memp_close_flush_files(ENV *env, int dosync)
     MPOOLFILE *mfp;
     int ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
 
     /*
      * The routine exists because we must close files opened by sync to

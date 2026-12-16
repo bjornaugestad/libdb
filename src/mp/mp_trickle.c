@@ -25,7 +25,7 @@ int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mp_handle, "memp_trickle", DB_INIT_MPOOL);
+    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "memp_trickle", DB_INIT_MPOOL);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_trickle(env, pct, nwrotep)), 0, ret);
@@ -43,7 +43,7 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
     uint32_t clean, dirty, i, need_clean, total, dtmp, wrote;
     int ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
 
     if (nwrotep != NULL)

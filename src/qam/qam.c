@@ -1098,7 +1098,7 @@ err:
             ret = t_ret;
     }
 
-    return ((ret == DB_LOCK_NOTGRANTED && !f_isset((env->dbenv)->flags, DB_ENV_TIME_NOTGRANTED))
+    return ((ret == DB_LOCK_NOTGRANTED && !f_isset((env->env_dbenv)->flags, DB_ENV_TIME_NOTGRANTED))
                 ? DB_LOCK_DEADLOCK
                 : ret);
 }

@@ -195,7 +195,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     *(void **)addrp = NULL;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
 
     mfp = dbmfp->mfp;
     mvcc = atomic_read(&mfp->multiversion) && (txn != NULL);
@@ -1122,7 +1122,7 @@ alloc: /* Allocate a new buffer header and data space. */
      * a death from within the library itself.
      */
     if (ip != NULL) {
-        reginfo = env->reginfo;
+        reginfo = env->env_reginfo;
         if (ip->dbth_pincount == ip->dbth_pinmax) {
             pinmax = ip->dbth_pinmax;
             renv = reginfo->primary;
@@ -1152,7 +1152,7 @@ alloc: /* Allocate a new buffer header and data space. */
         lp->region = (int)(infop - dbmp->reginfo);
 #ifdef DIAGNOSTIC
         if (dirty && ip->dbth_locker != INVALID_ROFF && ip->dbth_check_off == 0) {
-            lt = env->lk_handle;
+            lt = env->env_lk_handle;
             locker = (DB_LOCKER *)(R_ADDR(&lt->reginfo, ip->dbth_locker));
             DB_ASSERT(env,
                       __db_has_pagelock(env, locker, dbmfp, (PAGE *)bhp->buf, DB_LOCK_WRITE) == 0);
@@ -1177,7 +1177,7 @@ alloc: /* Allocate a new buffer header and data space. */
      * We want to switch threads as often as possible, and at awkward
      * times.  Yield every time we get a new page to ensure contention.
      */
-    if (f_isset((env->dbenv)->flags, DB_ENV_YIELDCPU))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif
 
@@ -1261,7 +1261,7 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
     *(void **)addrp = NULL;
     sample->bhp = NULL;
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mfp = dbmfp->mfp;
 
     /*
@@ -1306,7 +1306,7 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
         }
 
         /* Find a free pin slot.  Never grow the array here. */
-        list = R_ADDR(env->reginfo, ip->dbth_pinlist);
+        list = R_ADDR(env->env_reginfo, ip->dbth_pinlist);
         for (lp = list; lp < &list[ip->dbth_pinmax]; lp++)
             if (lp->b_ref == INVALID_ROFF)
                 break;
@@ -1401,10 +1401,10 @@ void __memp_fget_opt_release(ENV *env, DB_THREAD_INFO *ip, BH_SAMPLE *sample)
 
     if (sample->bhp == NULL)
         return;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     region = sample->bhp->region;
     b_ref = R_OFFSET(&dbmp->reginfo[region], sample->bhp);
-    list = R_ADDR(env->reginfo, ip->dbth_pinlist);
+    list = R_ADDR(env->env_reginfo, ip->dbth_pinlist);
     for (lp = list; lp < &list[ip->dbth_pinmax]; lp++)
         if (lp->b_ref == b_ref && lp->region == region) {
             lp->b_ref = INVALID_ROFF;

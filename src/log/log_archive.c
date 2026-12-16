@@ -30,7 +30,7 @@ int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_archive", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_archive", DB_INIT_LOG);
 
 #undef OKFLAGS
 #define OKFLAGS (DB_ARCH_ABS | DB_ARCH_DATA | DB_ARCH_LOG | DB_ARCH_REMOVE)
@@ -66,7 +66,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     char **array, **arrayp, *name, *p, *pref;
     char path[DB_MAXPATHLEN];
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
     array = NULL;
     name = NULL;
@@ -250,7 +250,7 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
     __txn_ckp_args *ckp_args;
     int ret, t_ret;
 
-    lp = env->lg_handle->reginfo.primary;
+    lp = env->env_lg_handle->reginfo.primary;
 
     ret = 0;
     memset(&rec, 0, sizeof(rec));

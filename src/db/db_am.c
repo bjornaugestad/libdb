@@ -197,7 +197,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
                 memcpy(dbc->lock.fileid, dbp->fileid, DB_FILE_ID_LEN);
 
             if (CDB_LOCKING(env)) {
-                if (f_isset((env->dbenv)->flags, DB_ENV_CDB_ALLDB)) {
+                if (f_isset((env->env_dbenv)->flags, DB_ENV_CDB_ALLDB)) {
                     /*
                      * If we are doing a single lock per
                      * environment, set up the global
@@ -321,7 +321,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
              * proper thread id into the locker.
              */
             if (DB_IS_THREADED(dbp)) {
-                env->dbenv->thread_id(env->dbenv, &pid, &tid);
+                env->env_dbenv->thread_id(env->env_dbenv, &pid, &tid);
                 __lock_set_thread_id(dbc->lref, pid, tid);
             }
             dbc->locker = dbc->lref;
@@ -393,7 +393,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * use old locking protocols.
      */
     if (LOGGING_ON(env) &&
-        ((LOG *)env->lg_handle->reginfo.primary)->persist.version < DB_LOGVERSION_LATCHING)
+        ((LOG *)env->env_lg_handle->reginfo.primary)->persist.version < DB_LOGVERSION_LATCHING)
         f_set(&dbc->flags, DBC_DOWNREV);
 #endif
 
@@ -442,7 +442,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         dbc->thread_info = ip;
 #ifdef DIAGNOSTIC
         if (dbc->locker != NULL)
-            ip->dbth_locker = R_OFFSET(&(env->lk_handle->reginfo), dbc->locker);
+            ip->dbth_locker = R_OFFSET(&(env->env_lk_handle->reginfo), dbc->locker);
         else
             ip->dbth_locker = INVALID_ROFF;
 #endif

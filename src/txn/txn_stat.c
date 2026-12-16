@@ -33,7 +33,7 @@ int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_ENV->txn_stat", DB_INIT_TXN);
+    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_ENV->txn_stat", DB_INIT_TXN);
 
     if ((ret = __db_fchk(env, "DB_ENV->txn_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -58,7 +58,7 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
     int ret;
 
     *statp = NULL;
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     TXN_SYSTEM_LOCK(env);
@@ -132,7 +132,7 @@ int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_ENV->txn_stat_print", DB_INIT_TXN);
+    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_ENV->txn_stat_print", DB_INIT_TXN);
 
     if ((ret = __db_fchk(env, "DB_ENV->txn_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR)) != 0)
@@ -179,7 +179,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
     int ret;
     char buf[DB_THREADID_STRLEN], tagbuf[80], time_buf[CTIME_BUFLEN];
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((ret = __txn_stat(env, &sp, flags)) != 0)
         return ret;
@@ -208,7 +208,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
     __db_dlbytes(env, "Region size", (u_long)0, (u_long)0, (u_long)sp->st_regsize);
     __db_dl_pct(env, "The number of region locks that required waiting", (u_long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait),
-                __env_regenv_tag(env, ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->mtx_region,
+                __env_regenv_tag(env, ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->mtx_region,
                                  tagbuf, sizeof(tagbuf)));
 
     /*
@@ -276,7 +276,7 @@ static int __txn_print_all(ENV *env, uint32_t flags)
     DB_TXNREGION *region;
     char time_buf[CTIME_BUFLEN];
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     TXN_SYSTEM_LOCK(env);

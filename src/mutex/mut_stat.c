@@ -30,7 +30,7 @@ int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mutex_handle, "DB_ENV->mutex_stat", DB_INIT_MUTEX);
+    ENV_REQUIRES_CONFIG(env, env->env_mutex_handle, "DB_ENV->mutex_stat", DB_INIT_MUTEX);
 
     if ((ret = __db_fchk(env, "DB_ENV->mutex_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -52,7 +52,7 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
     int ret;
 
     *statp = NULL;
-    mtxmgr = env->mutex_handle;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
 
     if ((ret = __os_umalloc(env, sizeof(DB_MUTEX_STAT), &stats)) != 0)
@@ -89,7 +89,7 @@ int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mutex_handle, "DB_ENV->mutex_stat_print", DB_INIT_MUTEX);
+    ENV_REQUIRES_CONFIG(env, env->env_mutex_handle, "DB_ENV->mutex_stat_print", DB_INIT_MUTEX);
 
     if ((ret = __db_fchk(env, "DB_ENV->mutex_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR)) != 0)
@@ -135,7 +135,7 @@ static void __mutex_print_summary(ENV *env)
     uintmax_t size;
     int alloc_id;
 
-    mtxmgr = env->mutex_handle;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
     memset(counts, 0, sizeof(counts));
     size = 0;
@@ -238,7 +238,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     DB_MSGBUF_INIT(&mb);
     mbp = &mb;
 
-    mtxmgr = env->mutex_handle;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
 
     __db_print_reginfo(env, &mtxmgr->reginfo, "Mutex", flags);
@@ -328,7 +328,7 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
         return;
     }
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     mutexp = MUTEXP_SET(env, mutex);
 
     __db_msgadd(env, mbp, "[");

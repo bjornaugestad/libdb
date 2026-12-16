@@ -192,7 +192,7 @@ int __aes_init(ENV *env, DB_CIPHER *db_cipher)
 {
     DB_ENV *dbenv;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     return (__aes_derivekeys(env, db_cipher, (uint8_t *)dbenv->passwd, dbenv->passwd_len));
 }

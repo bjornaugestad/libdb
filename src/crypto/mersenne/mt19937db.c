@@ -63,14 +63,14 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
 
     ret = 0;
     n = DB_IV_BYTES / sizeof(uint32_t);
-    MUTEX_LOCK(env, env->mtx_mt);
-    if (env->mt == NULL) {
-        if ((ret = __os_calloc(env, 1, N * sizeof(unsigned long), &env->mt)) != 0) {
-            MUTEX_UNLOCK(env, env->mtx_mt);
+    MUTEX_LOCK(env, env->env_mtx_mt);
+    if (env->env_mt == NULL) {
+        if ((ret = __os_calloc(env, 1, N * sizeof(unsigned long), &env->env_mt)) != 0) {
+            MUTEX_UNLOCK(env, env->env_mtx_mt);
             return ret;
         }
         /* mti==N+1 means mt[N] is not initialized */
-        env->mti = N + 1;
+        env->env_mti = N + 1;
     }
     for (i = 0; i < n; i++) {
         /*
@@ -81,7 +81,7 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
         } while (iv[i] == 0);
     }
 
-    MUTEX_UNLOCK(env, env->mtx_mt);
+    MUTEX_UNLOCK(env, env->env_mtx_mt);
     return 0;
 }
 
@@ -132,12 +132,12 @@ static unsigned long __db_genrand(ENV *env)
     uint32_t seed;
 
     /*
-     * We are called with ENV->mtx_mt locked.
+     * We are called with ENV->env_mtx_mt locked.
      */
-    if (env->mti >= N) { /* generate N words at one time */
+    if (env->env_mti >= N) { /* generate N words at one time */
         int kk;
 
-        if (env->mti == N + 1) { /* if sgenrand() has not been called, */
+        if (env->env_mti == N + 1) { /* if sgenrand() has not been called, */
             /*
          * Seed the generator from the OS entropy source.  This used to
          * hash the wall-clock seconds, which is low-entropy and
@@ -153,24 +153,24 @@ static unsigned long __db_genrand(ENV *env)
                     __db_chksum(NULL, (uint8_t *)&ts.tv_sec, sizeof(ts.tv_sec), NULL,
                                 (uint8_t *)&seed);
                 } while (seed == 0);
-            __db_sgenrand((unsigned long)seed, env->mt, &env->mti);
+            __db_sgenrand((unsigned long)seed, env->env_mt, &env->env_mti);
         }
 
         for (kk = 0; kk < N - M; kk++) {
-            y = (env->mt[kk] & UPPER_MASK) | (env->mt[kk + 1] & LOWER_MASK);
-            env->mt[kk] = env->mt[kk + M] ^ (y >> 1) ^ mag01[y & 0x1];
+            y = (env->env_mt[kk] & UPPER_MASK) | (env->env_mt[kk + 1] & LOWER_MASK);
+            env->env_mt[kk] = env->env_mt[kk + M] ^ (y >> 1) ^ mag01[y & 0x1];
         }
         for (; kk < N - 1; kk++) {
-            y = (env->mt[kk] & UPPER_MASK) | (env->mt[kk + 1] & LOWER_MASK);
-            env->mt[kk] = env->mt[kk + (M - N)] ^ (y >> 1) ^ mag01[y & 0x1];
+            y = (env->env_mt[kk] & UPPER_MASK) | (env->env_mt[kk + 1] & LOWER_MASK);
+            env->env_mt[kk] = env->env_mt[kk + (M - N)] ^ (y >> 1) ^ mag01[y & 0x1];
         }
-        y = (env->mt[N - 1] & UPPER_MASK) | (env->mt[0] & LOWER_MASK);
-        env->mt[N - 1] = env->mt[M - 1] ^ (y >> 1) ^ mag01[y & 0x1];
+        y = (env->env_mt[N - 1] & UPPER_MASK) | (env->env_mt[0] & LOWER_MASK);
+        env->env_mt[N - 1] = env->env_mt[M - 1] ^ (y >> 1) ^ mag01[y & 0x1];
 
-        env->mti = 0;
+        env->env_mti = 0;
     }
 
-    y = env->mt[env->mti++];
+    y = env->env_mt[env->env_mti++];
     y ^= TEMPERING_SHIFT_U(y);
     y ^= TEMPERING_SHIFT_S(y) & TEMPERING_MASK_B;
     y ^= TEMPERING_SHIFT_T(y) & TEMPERING_MASK_C;

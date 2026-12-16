@@ -61,7 +61,7 @@ int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->tx_handle, "txn_checkpoint", DB_INIT_TXN);
+    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_checkpoint", DB_INIT_TXN);
 
     /*
      * On a replication client, all transactions are read-only; therefore,
@@ -119,11 +119,11 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
         return 0;
     }
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     /*
      * No mutex is needed as envid is read-only once it is set.
@@ -239,7 +239,7 @@ do_ckp:
          * participate in replication (i.e., sending replication
          * messages to clients).
          */
-        if (env->rep_handle->send == NULL && env_isset_flags(env, ENV_THREAD) && APP_IS_REPMGR(env) &&
+        if (env->env_rep_handle->send == NULL && env_isset_flags(env, ENV_THREAD) && APP_IS_REPMGR(env) &&
             (ret = __repmgr_autostart(env)) != 0)
             goto err;
 #endif
@@ -248,7 +248,7 @@ do_ckp:
          * on the master.  Clients must have this LSN to assure that
          * they have applied all txns up to this point.
          */
-        if (env->rep_handle->send != NULL)
+        if (env->env_rep_handle->send != NULL)
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_START_SYNC, &msg_lsn, NULL, 0, 0);
     }
 
@@ -288,9 +288,9 @@ do_ckp:
      * take a long time to run.
      */
 #ifndef CONFIG_TEST
-    if (LOGGING_ON(env) && IS_REP_MASTER(env) && env->rep_handle->send != NULL &&
-        !flags_isset(flags, DB_CKP_INTERNAL) && env->rep_handle->region->chkpt_delay != 0)
-        __os_yield(env, 0, env->rep_handle->region->chkpt_delay);
+    if (LOGGING_ON(env) && IS_REP_MASTER(env) && env->env_rep_handle->send != NULL &&
+        !flags_isset(flags, DB_CKP_INTERNAL) && env->env_rep_handle->region->chkpt_delay != 0)
+        __os_yield(env, 0, env->env_rep_handle->region->chkpt_delay);
 #endif
 
     /*
@@ -380,7 +380,7 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
     DB_TXNREGION *region;
     TXN_DETAIL *td;
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     /*
@@ -420,7 +420,7 @@ int __txn_getckp(ENV *env, DB_LSN *lsnp)
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     TXN_SYSTEM_LOCK(env);
@@ -444,7 +444,7 @@ int __txn_updateckp(ENV *env, DB_LSN *lsnp)
     DB_TXNMGR *mgr;
     DB_TXNREGION *region;
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     /*

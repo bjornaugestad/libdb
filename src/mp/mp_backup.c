@@ -35,11 +35,11 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
 
     path = NULL;
     *fpp = NULL;
-    backup = env->backup_handle;
+    backup = env->env_backup_handle;
     *handlep = NULL;
 
     if (backup != NULL && backup->dbb_open != NULL)
-        ret = backup->dbb_open(env->dbenv, dbfile, target, handlep);
+        ret = backup->dbb_open(env->env_dbenv, dbfile, target, handlep);
     else {
         len = strlen(target) + strlen(dbfile) + 2;
         if ((ret = __os_malloc(env, len, &path)) != 0) {
@@ -76,7 +76,7 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
         goto err;
     }
     mfp->backup_in_progress = 1;
-    env->dbenv->thread_id(env->dbenv, &mfp->pid, &mfp->tid);
+    env->env_dbenv->thread_id(env->env_dbenv, &mfp->pid, &mfp->tid);
     MUTEX_UNLOCK(env, mfp->mtx_write);
 #else
 #endif
@@ -87,7 +87,7 @@ err:
         if (*fpp != NULL)
             (void)__os_closehandle(env, *fpp);
         if (backup != NULL && backup->dbb_close != NULL)
-            (void)backup->dbb_close(env->dbenv, dbfile, *handlep);
+            (void)backup->dbb_close(env->env_dbenv, dbfile, *handlep);
     }
     return ret;
 }
@@ -109,7 +109,7 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
     uint8_t *buf;
     int ret;
 
-    backup = env->backup_handle;
+    backup = env->env_backup_handle;
     read_count = 0;
     buf = NULL;
     mfp = mpf->mfp;
@@ -160,7 +160,7 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
             break;
 
         if (backup != NULL && backup->dbb_write != NULL) {
-            if ((ret = backup->dbb_write(env->dbenv, gigs, off, (uint32_t)nr, buf, handle)) != 0)
+            if ((ret = backup->dbb_write(env->env_dbenv, gigs, off, (uint32_t)nr, buf, handle)) != 0)
                 break;
         } else {
             if ((ret = __os_io(env, DB_IO_WRITE, fp, pgno, mfp->pagesize, 0, (uint32_t)nr, buf,
@@ -217,7 +217,7 @@ int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *
 #endif
     int ret, t_ret;
 
-    backup = env->backup_handle;
+    backup = env->env_backup_handle;
     ret = t_ret = 0;
 
 #ifndef HAVE_ATOMICFILEREAD
@@ -230,7 +230,7 @@ int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *
     if (fp != NULL)
         ret = __os_closehandle(env, fp);
     if (backup != NULL && backup->dbb_close != NULL)
-        t_ret = backup->dbb_close(env->dbenv, dbfile, handle);
+        t_ret = backup->dbb_close(env->env_dbenv, dbfile, handle);
     return ret == 0 ? t_ret : ret;
 }
 
@@ -245,13 +245,13 @@ static int __memp_check_backup(ENV *env, MPOOLFILE *mfp, void *arg __attribute__
     char buf[DB_THREADID_STRLEN];
 
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (mfp->backup_in_progress == 0 || dbenv->is_alive(dbenv, mfp->pid, mfp->tid, 0))
         return 0;
 
     __db_msg(env, DB_STR_A("3042", "Releasing backup of %s for %s.", "%s %s"),
-             (char *)R_ADDR(env->mp_handle->reginfo, mfp->path_off),
+             (char *)R_ADDR(env->env_mp_handle->reginfo, mfp->path_off),
              dbenv->thread_id_string(dbenv, mfp->pid, mfp->tid, buf));
     mfp->backup_in_progress = 0;
     return 0;
@@ -269,7 +269,7 @@ int __memp_failchk(ENV *env)
     DB_MPOOL *dbmp;
     MPOOL *mp;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
 
     return (__memp_walk_files(env, mp, __memp_check_backup, NULL, NULL, 0));

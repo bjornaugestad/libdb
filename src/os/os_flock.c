@@ -19,7 +19,7 @@ int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
     struct flock fl;
     int ret, t_ret;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
 

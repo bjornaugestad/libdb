@@ -47,7 +47,7 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
     int isdir, ret, slash;
 
     /* All paths are relative to the environment home. */
-    home = (env == NULL) ? NULL : env->db_home;
+    home = (env == NULL) ? NULL : env->env_db_home;
 
     len = (home == NULL ? 0 : strlen(home) + 1) + (dir == NULL ? 0 : strlen(dir) + 1) +
           (file == NULL ? 0 : strlen(file) + 1);
@@ -106,7 +106,7 @@ int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp,
     const char *dir;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     dir = NULL;
 
     if (namep != NULL)
@@ -198,7 +198,7 @@ int __db_tmp_open(ENV *env, uint32_t oflags, DB_FH **fhpp)
         goto done;
 
     /* Replace the X's with the process ID (in decimal). */
-    __os_id(env->dbenv, &pid, NULL);
+    __os_id(env->env_dbenv, &pid, NULL);
     ipid = (int)pid;
     if (ipid < 0)
         ipid = -ipid;

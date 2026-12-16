@@ -40,11 +40,11 @@ int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->tx_handle, "DB_ENV->get_tx_max", DB_INIT_TXN);
+    ENV_NOT_CONFIGURED(env, env->env_tx_handle, "DB_ENV->get_tx_max", DB_INIT_TXN);
 
     if (TXN_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
-        *tx_maxp = ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->maxtxns;
+        *tx_maxp = ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->maxtxns;
     } else
         *tx_maxp = dbenv->tx_max;
     return 0;

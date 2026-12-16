@@ -40,18 +40,18 @@ int __txn_open(ENV *env)
 
     /* Set the local addresses. */
     region = mgr->reginfo.primary =
-        R_ADDR(&mgr->reginfo, ((REGENV *)env->reginfo->primary)->tx_primary);
+        R_ADDR(&mgr->reginfo, ((REGENV *)env->env_reginfo->primary)->tx_primary);
 
     /* If threaded, acquire a mutex to protect the active TXN list. */
     if ((ret = __mutex_alloc(env, MTX_TXN_ACTIVE, DB_MUTEX_PROCESS_ONLY, &mgr->mutex)) != 0)
         goto err;
 
     mgr->reginfo.mtx_alloc = region->mtx_region;
-    env->tx_handle = mgr;
+    env->env_tx_handle = mgr;
     return 0;
 
 err:
-    env->tx_handle = NULL;
+    env->env_tx_handle = NULL;
     if (mgr->reginfo.addr != NULL)
         (void)__env_region_detach(env, &mgr->reginfo, 0);
 
@@ -70,7 +70,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
     DB_TXNREGION *region;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * Find the last checkpoint in the log.
@@ -96,7 +96,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
         __db_errx(env, DB_STR("4508", "Unable to allocate memory for the transaction region"));
         return ret;
     }
-    ((REGENV *)env->reginfo->primary)->tx_primary = R_OFFSET(&mgr->reginfo, mgr->reginfo.primary);
+    ((REGENV *)env->env_reginfo->primary)->tx_primary = R_OFFSET(&mgr->reginfo, mgr->reginfo.primary);
     region = mgr->reginfo.primary;
     memset(region, 0, sizeof(*region));
 
@@ -153,8 +153,8 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
                                  "region allocator under concurrency (see METAL-AB-2026-10.md). "
                                  "Ignoring."));
     }
-    region->mtx_region = ((REGENV *)env->reginfo->primary)->mtx_regenv;
-    mgr->reginfo.mtx_alloc = ((REGENV *)env->reginfo->primary)->mtx_regenv;
+    region->mtx_region = ((REGENV *)env->env_reginfo->primary)->mtx_regenv;
+    mgr->reginfo.mtx_alloc = ((REGENV *)env->env_reginfo->primary)->mtx_regenv;
 
     /* S5: recycle TXN_DETAILs through a region free list, off __env_alloc. */
     if (getenv("DB_TXN_FREELIST") != NULL)
@@ -251,7 +251,7 @@ int __txn_env_refresh(ENV *env)
     int aborted, ret, t_ret;
 
     ret = 0;
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     reginfo = &mgr->reginfo;
 
     /*
@@ -336,7 +336,7 @@ int __txn_env_refresh(ENV *env)
 
     __os_free(mgr);
 
-    env->tx_handle = NULL;
+    env->env_tx_handle = NULL;
     return ret;
 }
 
@@ -359,7 +359,7 @@ uint32_t __txn_region_mutex_max(ENV *env)
     DB_ENV *dbenv;
     uint32_t count;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((count = dbenv->tx_max) == 0)
         count = DEF_MAX_TXNS;
@@ -375,7 +375,7 @@ size_t __txn_region_size(ENV *env)
     DB_ENV *dbenv;
     size_t s;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * Make the region large enough to hold the primary transaction region
@@ -398,7 +398,7 @@ size_t __txn_region_max(ENV *env)
     size_t s;
     uint32_t count;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((count = dbenv->tx_max) == 0)
         count = DEF_MAX_TXNS;
@@ -418,9 +418,9 @@ int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
     DB_TXNREGION *region;
     int ret;
 
-    ENV_REQUIRES_CONFIG(env, env->tx_handle, "txn_id_set", DB_INIT_TXN);
+    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_id_set", DB_INIT_TXN);
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
     region->last_txnid = cur_txnid;
     region->cur_maxid = max_txnid;
@@ -451,7 +451,7 @@ int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
     TXN_DETAIL *td;
     int ret;
 
-    if ((mgr = env->tx_handle) == NULL)
+    if ((mgr = env->env_tx_handle) == NULL)
         return 0;
     region = mgr->reginfo.primary;
 
@@ -492,7 +492,7 @@ int __txn_reap_si_details(ENV *env)
     db_mutex_t mvcc_mtx;
     int free_it, ret, t_ret;
 
-    if ((mgr = env->tx_handle) == NULL)
+    if ((mgr = env->env_tx_handle) == NULL)
         return 0;
     region = mgr->reginfo.primary;
     ret = 0;
@@ -572,8 +572,8 @@ int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
     if (reuse == -1)
         reuse = getenv("DB_NO_MVCC_MTX_REUSE") != NULL ? 0 : 1;
 
-    mgr = env->tx_handle;
-    if (reuse && !f_isset((env->dbenv)->flags, DB_ENV_FAILCHK) && region->free_mvcc_mtx != INVALID_ROFF &&
+    mgr = env->env_tx_handle;
+    if (reuse && !f_isset((env->env_dbenv)->flags, DB_ENV_FAILCHK) && region->free_mvcc_mtx != INVALID_ROFF &&
         region->free_mvcc_n < region->free_mvcc_max) {
         mv = R_ADDR(&mgr->reginfo, region->free_mvcc_mtx);
         mv[region->free_mvcc_n++] = *mtxp;
@@ -609,7 +609,7 @@ int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
 
     DB_ASSERT(env, td != NULL);
     ret = 0;
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     MUTEX_LOCK(env, td->mvcc_mtx);

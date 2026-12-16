@@ -109,7 +109,7 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
     size_t size;
     uint32_t max;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     size = 0;
 
     max = dbenv->thr_max;
@@ -149,7 +149,7 @@ size_t __env_thread_max(ENV *env)
     DB_ENV *dbenv;
     size_t size;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * Allocate space for thread info blocks.  Max is only advisory,
@@ -179,13 +179,13 @@ int __env_thread_init(ENV *env, int during_creation)
     THREAD_INFO *thread;
     int ret;
 
-    dbenv = env->dbenv;
-    infop = env->reginfo;
+    dbenv = env->env_dbenv;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     if (renv->thread_off == INVALID_ROFF) {
         if (dbenv->thr_max == 0) {
-            env->thr_hashtab = NULL;
+            env->env_thr_hashtab = NULL;
             if (ALIVE_ON(env)) {
                 __db_errx(env, DB_STR("1504",
                                       "is_alive method specified but no thread region allocated"));
@@ -220,8 +220,8 @@ int __env_thread_init(ENV *env, int during_creation)
         htab = R_ADDR(infop, thread->thr_hashoff);
     }
 
-    env->thr_hashtab = htab;
-    env->thr_nbucket = thread->thr_nbucket;
+    env->env_thr_hashtab = htab;
+    env->env_thr_nbucket = thread->thr_nbucket;
     dbenv->thr_max = thread->thr_max;
     dbenv->thr_init = thread->thr_init;
     return 0;
@@ -239,14 +239,14 @@ void __env_thread_destroy(ENV *env)
     THREAD_INFO *thread;
     uint32_t i;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     if (renv->thread_off == INVALID_ROFF)
         return;
 
     thread = R_ADDR(infop, renv->thread_off);
-    if ((htab = env->thr_hashtab) != NULL) {
-        for (i = 0; i < env->thr_nbucket; i++) {
+    if ((htab = env->env_thr_hashtab) != NULL) {
+        for (i = 0; i < env->env_thr_nbucket; i++) {
             ip = SH_TAILQ_FIRST(&htab[i], __db_thread_info);
             for (; ip != NULL; ip = np) {
                 np = SH_TAILQ_NEXT(ip, dbth_links, __db_thread_info);
@@ -276,16 +276,16 @@ static int __env_in_api(ENV *env)
     uint32_t i;
     int unpin, ret;
 
-    if ((htab = env->thr_hashtab) == NULL)
+    if ((htab = env->env_thr_hashtab) == NULL)
         return EINVAL;
 
-    dbenv = env->dbenv;
-    infop = env->reginfo;
+    dbenv = env->env_dbenv;
+    infop = env->env_reginfo;
     renv = infop->primary;
     thread = R_ADDR(infop, renv->thread_off);
     unpin = 0;
 
-    for (i = 0; i < env->thr_nbucket; i++)
+    for (i = 0; i < env->env_thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
         {
             if (ip->dbth_state == THREAD_SLOT_NOT_IN_USE ||
@@ -309,7 +309,7 @@ static int __env_in_api(ENV *env)
     if (unpin == 0)
         return 0;
 
-    for (i = 0; i < env->thr_nbucket; i++)
+    for (i = 0; i < env->env_thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
     if (ip->dbth_state == THREAD_BLOCKED_DEAD && (ret = __memp_unpin_buffers(env, ip)) != 0)
         return ret;
@@ -326,8 +326,8 @@ static void __env_clear_state(ENV *env)
     DB_THREAD_INFO *ip;
     uint32_t i;
 
-    htab = env->thr_hashtab;
-    for (i = 0; i < env->thr_nbucket; i++)
+    htab = env->env_thr_hashtab;
+    for (i = 0; i < env->env_thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
     if (ip->dbth_state == THREAD_BLOCKED_DEAD)
         ip->dbth_state = THREAD_SLOT_NOT_IN_USE;
@@ -350,8 +350,8 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
     uint32_t indx;
     int ret;
 
-    dbenv = env->dbenv;
-    htab = env->thr_hashtab;
+    dbenv = env->env_dbenv;
+    htab = env->env_thr_hashtab;
 
     if (f_isset(dbenv->flags, DB_ENV_NOLOCKING)) {
         *ipp = NULL;
@@ -368,7 +368,7 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
      * the appropriate size before doing the bitwise XOR.
      */
     indx = (uint32_t)((uintptr_t)id.pid ^ (uintptr_t)id.tid);
-    indx %= env->thr_nbucket;
+    indx %= env->env_thr_nbucket;
     SH_TAILQ_FOREACH(ip, &htab[indx], dbth_links, __db_thread_info)
     {
         if (id.pid == ip->dbth_pid && id.tid == ip->dbth_tid)
@@ -392,7 +392,7 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
     *ipp = NULL;
     ret = 0;
     if (ip == NULL) {
-        infop = env->reginfo;
+        infop = env->env_reginfo;
         renv = infop->primary;
         thread = R_ADDR(infop, renv->thread_off);
         MUTEX_LOCK(env, renv->mtx_regenv);

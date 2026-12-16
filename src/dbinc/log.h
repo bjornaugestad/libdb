@@ -214,9 +214,9 @@ struct __log_persist {
 };
 
 /* Macros to lock/unlock the log region as a whole. */
-#define LOG_SYSTEM_LOCK(env) MUTEX_LOCK(env, ((LOG *)(env)->lg_handle->reginfo.primary)->mtx_region)
+#define LOG_SYSTEM_LOCK(env) MUTEX_LOCK(env, ((LOG *)(env)->env_lg_handle->reginfo.primary)->mtx_region)
 #define LOG_SYSTEM_UNLOCK(env)                                                                     \
-    MUTEX_UNLOCK(env, ((LOG *)(env)->lg_handle->reginfo.primary)->mtx_region)
+    MUTEX_UNLOCK(env, ((LOG *)(env)->env_lg_handle->reginfo.primary)->mtx_region)
 
 /*
  * LOG --

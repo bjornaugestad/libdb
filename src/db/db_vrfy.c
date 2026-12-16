@@ -407,7 +407,7 @@ static int __db_vrfy_getpagezero(DB *dbp, DB_FH *fhp, const char *name, uint8_t 
          *
          * Open the in-memory db file and get the metadata page.
          */
-        if ((ret = __memp_fcreate_pp(env->dbenv, &mpf, DB_VERIFY)) != 0)
+        if ((ret = __memp_fcreate_pp(env->env_dbenv, &mpf, DB_VERIFY)) != 0)
             return ret;
         if ((ret = __memp_set_flags(mpf, DB_MPOOL_NOFILE, 1)) != 0)
             goto mpf_err;

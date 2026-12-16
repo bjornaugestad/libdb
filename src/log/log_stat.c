@@ -28,7 +28,7 @@ int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_stat", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_stat", DB_INIT_LOG);
 
     if ((ret = __db_fchk(env, "DB_ENV->log_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -51,7 +51,7 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
 
     *statp = NULL;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     if ((ret = __os_umalloc(env, sizeof(DB_LOG_STAT), &stats)) != 0)
@@ -96,7 +96,7 @@ int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_stat_print", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_stat_print", DB_INIT_LOG);
 
     if ((ret = __db_fchk(env, "DB_ENV->log_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR)) != 0)
@@ -177,7 +177,7 @@ static int __log_print_stats(ENV *env, uint32_t flags)
     __db_dlbytes(env, "Region size", (u_long)0, (u_long)0, (u_long)sp->st_regsize);
     __db_dl_pct(env, "The number of region locks that required waiting", (u_long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait),
-                __env_regenv_tag(env, ((LOG *)env->lg_handle->reginfo.primary)->mtx_region, tagbuf,
+                __env_regenv_tag(env, ((LOG *)env->env_lg_handle->reginfo.primary)->mtx_region, tagbuf,
                                  sizeof(tagbuf)));
 
     __os_ufree(sp);
@@ -204,7 +204,7 @@ static int __log_print_all(ENV *env, uint32_t flags)
     DB_LOG *dblp;
     LOG *lp;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);

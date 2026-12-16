@@ -17,16 +17,16 @@ static int __env_backup_alloc(DB_ENV *dbenv)
     ENV *env;
 
     env = dbenv->env;
-    if (env->backup_handle != NULL)
+    if (env->env_backup_handle != NULL)
         return 0;
-    return (__os_calloc(env, 1, sizeof(*env->backup_handle), &env->backup_handle));
+    return (__os_calloc(env, 1, sizeof(*env->env_backup_handle), &env->env_backup_handle));
 }
 
 int __env_get_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t *valuep)
 {
     DB_BACKUP *backup;
 
-    backup = dbenv->env->backup_handle;
+    backup = dbenv->env->env_backup_handle;
     if (backup == NULL)
         return EINVAL;
 
@@ -58,7 +58,7 @@ int __env_set_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t val
     if ((ret = __env_backup_alloc(dbenv)) != 0)
         return ret;
 
-    backup = dbenv->env->backup_handle;
+    backup = dbenv->env->env_backup_handle;
     switch (config) {
     case DB_BACKUP_WRITE_DIRECT:
         if (value == 0)
@@ -90,7 +90,7 @@ int __env_get_backup_callbacks(DB_ENV *dbenv,
 {
     DB_BACKUP *backup;
 
-    backup = dbenv->env->backup_handle;
+    backup = dbenv->env->env_backup_handle;
     if (backup == NULL)
         return EINVAL;
 
@@ -111,7 +111,7 @@ int __env_set_backup_callbacks(DB_ENV *dbenv,
     if ((ret = __env_backup_alloc(dbenv)) != 0)
         return ret;
 
-    backup = dbenv->env->backup_handle;
+    backup = dbenv->env->env_backup_handle;
     backup->dbb_open = open_func;
     backup->dbb_write = write_func;
     backup->dbb_close = close_func;

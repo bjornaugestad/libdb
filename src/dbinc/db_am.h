@@ -84,7 +84,7 @@ struct __db_foreign_info {
 #define IS_ENV_AUTO_COMMIT(env, txn, flags)                                                        \
     (flags_isset(flags, DB_AUTO_COMMIT) ||                                                                   \
      (((txn) == NULL || f_isset(((txn))->flags, TXN_FAMILY)) &&                                             \
-      f_isset(((env)->dbenv)->flags, DB_ENV_AUTO_COMMIT) && !flags_isset(flags, DB_NO_AUTO_COMMIT)))
+      f_isset(((env)->env_dbenv)->flags, DB_ENV_AUTO_COMMIT) && !flags_isset(flags, DB_NO_AUTO_COMMIT)))
 
 /*
  * IS_DB_AUTO_COMMIT --

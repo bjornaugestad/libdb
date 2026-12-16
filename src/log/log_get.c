@@ -41,7 +41,7 @@ int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_cursor", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_cursor", DB_INIT_LOG);
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->log_cursor", flags, 0)) != 0)
@@ -341,8 +341,8 @@ static int __logc_get_int(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 #endif
 
     env = logc->env;
-    db_cipher = env->crypto_handle;
-    dblp = env->lg_handle;
+    db_cipher = env->env_crypto_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     eof = is_hmac = 0;
     orig_flags = flags; /* flags may be altered later. */
@@ -617,7 +617,7 @@ cksum: /*
          * header info is correct, we can skip the failed log record
          * and goto next one.
          */
-        if (f_isset((logc->env->lg_handle)->flags, DBLOG_VERIFYING) &&
+        if (f_isset((logc->env->env_lg_handle)->flags, DBLOG_VERIFYING) &&
             (orig_flags == DB_FIRST || orig_flags == DB_LAST || orig_flags == DB_PREV ||
              orig_flags == DB_NEXT) &&
             hdr.size > 0 && hdr.len > hdr.size && hdr.len < logfsz &&
@@ -788,8 +788,8 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
     uint8_t *p;
 
     env = logc->env;
-    dblp = env->lg_handle;
-    lp = env->lg_handle->reginfo.primary;
+    dblp = env->env_lg_handle;
+    lp = env->env_lg_handle->reginfo.primary;
 
     ret = 0;
     b_region = 0;
@@ -1187,7 +1187,7 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
     char *np;
 
     env = logc->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     /*
@@ -1262,7 +1262,7 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
     int ret;
 
     env = logc->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
 
     /*
      * We don't want to try and allocate huge chunks of memory because
@@ -1305,7 +1305,7 @@ int __log_read_record_pp(DB_ENV *dbenv, DB **dbpp, void *td, void *recbuf, DB_LO
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV_REQUIRES_CONFIG(dbenv->env, dbenv->env->lg_handle, "DB_ENV->log_read_record", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(dbenv->env, dbenv->env->env_lg_handle, "DB_ENV->log_read_record", DB_INIT_LOG);
 
     *argpp = NULL;
     ENV_ENTER(dbenv->env, ip);
@@ -1343,7 +1343,7 @@ int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPE
     txnp = (DB_TXN *)(ap + size);
     memset(txnp, 0, sizeof(DB_TXN));
     txnp->td = td;
-    lp = env->lg_handle->reginfo.primary;
+    lp = env->env_lg_handle->reginfo.primary;
     downrev = lp->persist.version < DB_LOGVERSION_50;
 
     bp = recbuf;

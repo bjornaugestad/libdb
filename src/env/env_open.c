@@ -402,17 +402,17 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
          */
     }
     if (home != NULL) {
-        if (env->db_home != NULL)
-            __os_free(env->db_home);
-        if ((ret = __os_strdup(env, home, &env->db_home)) != 0)
+        if (env->env_db_home != NULL)
+            __os_free(env->env_db_home);
+        if ((ret = __os_strdup(env, home, &env->env_db_home)) != 0)
             return ret;
     }
 
     /* Save a copy of the DB_ENV->open method flags. */
-    env->open_flags = flags;
+    env->env_open_flags = flags;
 
     /* Default permissions are read-write for both owner and group. */
-    env->db_mode = mode == 0 ? DB_MODE_660 : mode;
+    env->env_db_mode = mode == 0 ? DB_MODE_660 : mode;
 
     /* Read the DB_CONFIG file. */
     if ((ret = __env_read_db_config(env)) != 0)
@@ -422,7 +422,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
      * Update the DB_ENV->open method flags. The copy of the flags might
      * have been changed during reading DB_CONFIG file.
      */
-    flags = env->open_flags;
+    flags = env->env_open_flags;
 
     /*
      * If no temporary directory path was specified in the config file,
@@ -583,7 +583,7 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
      * Close all databases opened in this environment after the rep region
      * is closed. Rep region's internal database is already closed now.
      */
-    while ((dbp = TAILQ_FIRST(&env->dblist)) != NULL) {
+    while ((dbp = TAILQ_FIRST(&env->env_dblist)) != NULL) {
         /*
          * Do not close the handle on a database partition, since it
          * will be closed when closing the handle on the main database.
@@ -651,14 +651,14 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
     }
     if (dbenv->intermediate_dir_mode != NULL)
         __os_free(dbenv->intermediate_dir_mode);
-    if (env->db_home != NULL) {
-        __os_free(env->db_home);
-        env->db_home = NULL;
+    if (env->env_db_home != NULL) {
+        __os_free(env->env_db_home);
+        env->env_db_home = NULL;
     }
 
-    if (env->backup_handle != NULL) {
-        __os_free(env->backup_handle);
-        env->backup_handle = NULL;
+    if (env->env_backup_handle != NULL) {
+        __os_free(env->env_backup_handle);
+        env->env_backup_handle = NULL;
     }
 
     /* Discard the structure. */
@@ -717,7 +717,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     /* Discard the DB_ENV, ENV handle mutexes. */
     if ((t_ret = __mutex_free(env, &dbenv->mtx_db_env)) != 0 && ret == 0)
         ret = t_ret;
-    if ((t_ret = __mutex_free(env, &env->mtx_env)) != 0 && ret == 0)
+    if ((t_ret = __mutex_free(env, &env->env_mtx_env)) != 0 && ret == 0)
         ret = t_ret;
 
     /*
@@ -729,24 +729,24 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
      * database handles and so acquire this mutex when we close log file
      * handles.
      */
-    if (env->db_ref != 0) {
+    if (env->env_db_ref != 0) {
         __db_errx(env, DB_STR("1579", "Database handles still open at environment close"));
-        TAILQ_FOREACH(ldbp, &env->dblist, dblistlinks)
+        TAILQ_FOREACH(ldbp, &env->env_dblist, dblistlinks)
         __db_errx(env, DB_STR_A("1580", "Open database handle: %s%s%s", "%s %s %s"),
                   ldbp->fname == NULL ? "unnamed" : ldbp->fname, ldbp->dname == NULL ? "" : "/",
                   ldbp->dname == NULL ? "" : ldbp->dname);
         if (ret == 0)
             ret = EINVAL;
     }
-    TAILQ_INIT(&env->dblist);
-    if ((t_ret = __mutex_free(env, &env->mtx_dblist)) != 0 && ret == 0)
+    TAILQ_INIT(&env->env_dblist);
+    if ((t_ret = __mutex_free(env, &env->env_mtx_dblist)) != 0 && ret == 0)
         ret = t_ret;
-    if ((t_ret = __mutex_free(env, &env->mtx_mt)) != 0 && ret == 0)
+    if ((t_ret = __mutex_free(env, &env->env_mtx_mt)) != 0 && ret == 0)
         ret = t_ret;
 
-    if (env->mt != NULL) {
-        __os_free(env->mt);
-        env->mt = NULL;
+    if (env->env_mt != NULL) {
+        __os_free(env->env_mt);
+        env->env_mt = NULL;
     }
 
     if (MPOOL_ON(env)) {
@@ -795,7 +795,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
      * Crypto comes last, because higher level close functions need
      * cryptography.
      */
-    if (env->reginfo != NULL && (t_ret = __crypto_env_refresh(env)) != 0 && ret == 0)
+    if (env->env_reginfo != NULL && (t_ret = __crypto_env_refresh(env)) != 0 && ret == 0)
         ret = t_ret;
 #endif
 
@@ -803,7 +803,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
      * Mark the thread as out of the env before we get rid of the handles
      * needed to do so.
      */
-    if (env->thr_hashtab != NULL && (t_ret = __env_set_state(env, &ip, THREAD_OUT)) != 0 &&
+    if (env->env_thr_hashtab != NULL && (t_ret = __env_set_state(env, &ip, THREAD_OUT)) != 0 &&
         ret == 0)
         ret = t_ret;
 
@@ -838,7 +838,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     if (MUTEX_ON(env) && (t_ret = __mutex_env_refresh(env)) != 0 && ret == 0)
         ret = t_ret;
     /* Free memory for thread tracking. */
-    if (env->reginfo != NULL) {
+    if (env->env_reginfo != NULL) {
         if (env_isset_flags(env, ENV_PRIVATE)) {
             __env_thread_destroy(env);
             t_ret = __env_detach(env, 1);
@@ -850,20 +850,20 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
 
         /*
          * !!!
-         * Don't free env->reginfo or set the reference to NULL,
+         * Don't free env->env_reginfo or set the reference to NULL,
          * that was done by __env_detach().
          */
     }
 
-    if (env->recover_dtab.int_dispatch != NULL) {
-        __os_free(env->recover_dtab.int_dispatch);
-        env->recover_dtab.int_size = 0;
-        env->recover_dtab.int_dispatch = NULL;
+    if (env->env_recover_dtab.int_dispatch != NULL) {
+        __os_free(env->env_recover_dtab.int_dispatch);
+        env->env_recover_dtab.int_size = 0;
+        env->env_recover_dtab.int_dispatch = NULL;
     }
-    if (env->recover_dtab.ext_dispatch != NULL) {
-        __os_free(env->recover_dtab.ext_dispatch);
-        env->recover_dtab.ext_size = 0;
-        env->recover_dtab.ext_dispatch = NULL;
+    if (env->env_recover_dtab.ext_dispatch != NULL) {
+        __os_free(env->env_recover_dtab.ext_dispatch);
+        env->env_recover_dtab.ext_size = 0;
+        env->env_recover_dtab.ext_dispatch = NULL;
     }
 
     dbenv->flags = orig_flags;
@@ -879,11 +879,11 @@ static int __file_handle_cleanup(ENV *env)
 {
     DB_FH *fhp;
 
-    if (TAILQ_FIRST(&env->fdlist) == NULL)
+    if (TAILQ_FIRST(&env->env_fdlist) == NULL)
         return 0;
 
     __db_errx(env, DB_STR("1581", "File handles still open at environment close"));
-    while ((fhp = TAILQ_FIRST(&env->fdlist)) != NULL) {
+    while ((fhp = TAILQ_FIRST(&env->env_fdlist)) != NULL) {
         __db_errx(env, DB_STR_A("1582", "Open file handle: %s", "%s"), fhp->name);
         (void)__os_closehandle(env, fhp);
     }
@@ -901,7 +901,7 @@ int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_open_flags");
 
-    *flagsp = env->open_flags;
+    *flagsp = env->env_open_flags;
     return 0;
 }
 /*
@@ -993,7 +993,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * method returns the flags to open the existing environment instead of
      * the specific flags passed to the DbEnv.open method.
      */
-    env->open_flags = flags;
+    env->env_open_flags = flags;
 
     /*
      * The DB_ENV structure has now been initialized.  Turn off further
@@ -1002,7 +1002,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      */
     env_set_flags(env, ENV_OPEN_CALLED);
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
 
     /*
      * Initialize the mutex regions first before ENV_ENTER().
@@ -1036,7 +1036,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      */
     if ((ret = __mutex_alloc(env, MTX_ENV_HANDLE, DB_MUTEX_PROCESS_ONLY, &dbenv->mtx_db_env)) !=
             0 ||
-        (ret = __mutex_alloc(env, MTX_ENV_HANDLE, DB_MUTEX_PROCESS_ONLY, &env->mtx_env)) != 0)
+        (ret = __mutex_alloc(env, MTX_ENV_HANDLE, DB_MUTEX_PROCESS_ONLY, &env->env_mtx_env)) != 0)
         goto err;
 
     /*
@@ -1075,9 +1075,9 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
          * shared, so concurrent inserts no longer serialize on it.  The
          * cursor queues it walks have their own per-partition mutexes.
          */
-        TAILQ_INIT(&env->dblist);
+        TAILQ_INIT(&env->env_dblist);
         if ((ret = __mutex_alloc(env, MTX_ENV_DBLIST, DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SHARED,
-                                 &env->mtx_dblist)) != 0)
+                                 &env->env_mtx_dblist)) != 0)
             goto err;
 
         /* Register DB's pgin/pgout functions.  */
@@ -1097,7 +1097,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     if (flags_isset(flags, DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN) &&
         (ret = __crypto_region_init(env)) != 0)
         goto err;
-    if ((ret = __mutex_alloc(env, MTX_TWISTER, DB_MUTEX_PROCESS_ONLY, &env->mtx_mt)) != 0)
+    if ((ret = __mutex_alloc(env, MTX_TWISTER, DB_MUTEX_PROCESS_ONLY, &env->env_mtx_mt)) != 0)
         goto err;
 
     /*
@@ -1121,8 +1121,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
          * If the application is running with transactions, initialize
          * the function tables.
          */
-        if ((ret = __env_init_rec(env,
-                                  ((LOG *)env->lg_handle->reginfo.primary)->persist.version)) != 0)
+        if ((ret = __env_init_rec(env, ((LOG *)env->env_lg_handle->reginfo.primary)->persist.version)) != 0)
             goto err;
     }
 
@@ -1169,7 +1168,7 @@ err:
          * No need to call __env_db_rep_exit, that work is done by the
          * calls to __env_refresh.
          */
-        infop = env->reginfo;
+        infop = env->env_reginfo;
         if (infop != NULL && f_isset(infop->flags, REGION_CREATE)) {
             /*
              * A transient, process-local resource shortage (out of

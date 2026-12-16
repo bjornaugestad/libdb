@@ -145,7 +145,7 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
     env = dbenv->env;
     ret = 0;
 
-    ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->rep_process_message", DB_INIT_REP);
+    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_process_message", DB_INIT_REP);
 
     if (APP_IS_REPMGR(env)) {
         __db_errx(env,
@@ -211,11 +211,11 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
     ret = 0;
     do_sync = 0;
     lockout = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     /*
      * Casting this to REP_OLD_CONTROL is just kind of stylistic: the
@@ -661,7 +661,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
 
         /* This is a rebroadcast; simply tell the application. */
         if (f_isset(rep->flags, REP_F_MASTER)) {
-            dblp = env->lg_handle;
+            dblp = env->env_lg_handle;
             lp = dblp->reginfo.primary;
             LOG_SYSTEM_LOCK(env);
             lsn = lp->lsn;
@@ -903,7 +903,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * Handle even if we're recovering.
          */
         MASTER_ONLY(rep, rp);
-        infop = env->reginfo;
+        infop = env->env_reginfo;
         renv = infop->primary;
         MASTER_UPDATE(env, renv);
         ret = __rep_update_req(env, rp);
@@ -1015,7 +1015,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
     int cmp, event, master, newfile_seen, ret, set_apply, t_ret;
 
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     event = ret = set_apply = 0;
     memset(&control_dbt, 0, sizeof(control_dbt));
@@ -1025,7 +1025,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
     timespecset(&msg_time, rp->msg_sec, rp->msg_nsec);
     cmp = -2; /* OOB value that LOG_COMPARE can't return. */
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     MUTEX_LOCK(env, rep->mtx_clientdb);
     /*
      * Lazily open the temp db.  Always set the startup flag to 0
@@ -1417,7 +1417,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
     u_int i;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     logc = NULL;
     txn_args = NULL;
@@ -1507,7 +1507,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
                       (u_long)lsnp->file, (u_long)lsnp->offset);
             goto err;
         }
-        if ((ret = __db_dispatch(env, &env->recover_dtab, &data_dbt, lsnp, DB_TXN_APPLY,
+        if ((ret = __db_dispatch(env, &env->env_recover_dtab, &data_dbt, lsnp, DB_TXN_APPLY,
                                  txninfo)) != 0) {
             __db_errx(env, DB_STR_A("3523", "transaction failed at [%lu][%lu]", "%lu %lu"),
                       (u_long)lsnp->file, (u_long)lsnp->offset);
@@ -1642,9 +1642,9 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
     __rep_newfile_args nf_args;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     /*
@@ -1706,7 +1706,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
     REP *rep;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /* Crack the log record and extract the checkpoint LSN. */
     if ((ret = __txn_ckp_read(env, rec->data, &ckp_args)) != 0)
@@ -1714,7 +1714,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
     ckp_lsn = ckp_args->ckp_lsn;
     __os_free(ckp_args);
 
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
 
     MUTEX_UNLOCK(env, rep->mtx_clientdb);
     DB_TEST_WAIT(env, env->test_check);
@@ -1759,7 +1759,7 @@ static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
     DB_REP *db_rep;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     dbp = db_rep->rep_db;
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         return ret;
@@ -1789,10 +1789,10 @@ static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
     __rep_control_args *rp;
     int ret, t_ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     dbp = db_rep->rep_db;
 
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
@@ -1857,9 +1857,9 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
     uint32_t rectype, txnid;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     dbp = db_rep->rep_db;
     ret = 0;
@@ -1939,7 +1939,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
          */
         LOGCOPY_32(env, &txnid, (uint8_t *)rec->data + sizeof(uint32_t));
         if (txnid == TXN_INVALID)
-            ret = __db_dispatch(env, &env->recover_dtab, rec, &rp->lsn, DB_TXN_APPLY, NULL);
+            ret = __db_dispatch(env, &env->env_recover_dtab, rec, &rp->lsn, DB_TXN_APPLY, NULL);
         break;
     case DB___txn_regop:
         /*
@@ -1961,7 +1961,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
         } while (ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED);
 
         /* Now flush the log unless we're running TXN_NOSYNC. */
-        if (ret == 0 && !f_isset((env->dbenv)->flags, DB_ENV_TXN_NOSYNC))
+        if (ret == 0 && !f_isset((env->env_dbenv)->flags, DB_ENV_TXN_NOSYNC))
             ret = __log_flush(env, NULL);
         if (ret != 0) {
             __db_errx(env, DB_STR_A("3526", "Error processing txn [%lu][%lu]", "%lu %lu"),
@@ -2070,9 +2070,9 @@ int __rep_resend_req(ENV *env, int rereq)
     repsync_t sync_state;
     uint32_t gapflags, msgtype, repflags, sendflags;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     ret = 0;
     lsnp = NULL;
@@ -2137,7 +2137,7 @@ int __rep_check_doreq(ENV *env, REP *rep)
     struct timespec now;
     int req;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     __os_gettime(env, &now, CLOCK_MONOTONIC);
     timespecsub(&now, &lp->rcvd_ts);
@@ -2216,10 +2216,10 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
     __rep_fileinfo_args *curinfo;
     int do_req, has_log_gap, has_page_gap, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
-    infop = env->reginfo;
+    dblp = env->env_lg_handle;
+    infop = env->env_reginfo;
     has_log_gap = has_page_gap = ret = 0;
 
     ENV_ENTER(env, ip);
@@ -2308,7 +2308,7 @@ static int __rep_fire_newmaster(ENV *env, uint32_t gen, int master)
     DB_REP *db_rep;
     REP *rep;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     REP_EVENT_LOCK(env);
@@ -2329,7 +2329,7 @@ static int __rep_fire_startupdone(ENV *env, uint32_t gen, int master)
     DB_REP *db_rep;
     REP *rep;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     REP_EVENT_LOCK(env);

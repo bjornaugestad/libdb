@@ -102,7 +102,7 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
      *	__rep_fileinfo_args
      *	...
      */
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
@@ -113,7 +113,7 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     f_set(&rep->flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     logc = NULL;
     if ((ret = __os_calloc(env, 1, MEGABYTE, &context.buf)) != 0)
         goto err_noalloc;
@@ -214,7 +214,7 @@ static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
     int ret;
     char **ddir, *real_dir;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     ret = 0;
     real_dir = NULL;
 
@@ -240,7 +240,7 @@ static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
      * directory, this will also return all user databases.
      */
     if (ret == 0)
-        ret = __rep_walk_dir(env, env->db_home, NULL, context);
+        ret = __rep_walk_dir(env, env->env_db_home, NULL, context);
 
     /* Now, collect any in-memory named databases. */
     if (ret == 0)
@@ -523,7 +523,7 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
     uint8_t *next;
     void *msgfree;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (rp->rep_version < DB_REPVERSION_53) {
@@ -596,8 +596,8 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
     int opened, ret, t_ret;
     uint8_t *buf;
 
-    dblp = env->lg_handle;
-    db_rep = env->rep_handle;
+    dblp = env->env_lg_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     opened = 0;
     t_ret = 0;
@@ -805,11 +805,11 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     uint32_t count, size;
     uint8_t *end, *next;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     clientdb_locked = 0;
     ret = 0;
@@ -1112,7 +1112,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
 #ifdef HAVE_REPLICATION_THREADS
     dbt.data = NULL;
 #endif
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     /*
@@ -1259,7 +1259,7 @@ static int __rep_remove_logs(ENV *env)
     int ret;
     char *name;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     ret = 0;
 
@@ -1449,7 +1449,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     void *msgfree;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (rep->sync_state != SYNC_PAGE)
@@ -1621,8 +1621,8 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
     int ret;
     void *dst;
 
-    db_rep = env->rep_handle;
-    infop = env->reginfo;
+    db_rep = env->env_rep_handle;
+    infop = env->env_reginfo;
     rfp = NULL;
 
     /*
@@ -1648,7 +1648,7 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
             if ((ret = __fop_create(env, NULL, NULL, rfp->info.data, (const char **)&rfp->dir.data,
                                     __rep_is_internal_rep_file(rfp->info.data) ? DB_APP_META
                                                                                : DB_APP_DATA,
-                                    env->db_mode, 0)) != 0) {
+                                    env->env_db_mode, 0)) != 0) {
                 /*
                  * If fop_create fails, it could be because
                  * the client has a different data_dir
@@ -1662,7 +1662,7 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
                 if ((ret = __fop_create(env, NULL, NULL, rfp->info.data, NULL,
                                         __rep_is_internal_rep_file(rfp->info.data) ? DB_APP_META
                                                                                    : DB_APP_DATA,
-                                        env->db_mode, 0)) != 0)
+                                        env->env_db_mode, 0)) != 0)
                     goto err;
             }
         }
@@ -1758,10 +1758,10 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
     db_recno_t recno;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
-    dblp = env->lg_handle;
+    db_rep = env->env_rep_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     ret = 0;
     dbc = NULL;
 
@@ -1945,8 +1945,8 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
     REGINFO *infop;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
-    infop = env->reginfo;
+    db_rep = env->env_rep_handle;
+    infop = env->env_reginfo;
     renv = infop->primary;
     ret = 0;
     /*
@@ -2051,8 +2051,8 @@ static int __rep_clean_interrupted(ENV *env)
     REGINFO *infop;
     int ret, t_ret;
 
-    rep = env->rep_handle->region;
-    infop = env->reginfo;
+    rep = env->env_rep_handle->region;
+    infop = env->env_reginfo;
 
     /*
      * 1. logs
@@ -2075,7 +2075,7 @@ static int __rep_clean_interrupted(ENV *env)
          * file again.  But it's insignificant in the context of
          * interrupted internal init.
          */
-        dblp = env->lg_handle;
+        dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
 
         /* Step 1b. */
@@ -2128,7 +2128,7 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     if (ret == DB_REP_PAGEDONE)
         return 0;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     GET_CURINFO(rep, infop, rfp);
     /*
      * max_pgno is 0-based and npages is 1-based, so we don't have
@@ -2182,7 +2182,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
     size_t len, msgsz;
     void *rffree;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     rfp = NULL;
 
@@ -2322,7 +2322,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
      * processed the UPDATE message, because we had to do it by rolling back
      * to a sync point at an arbitrary LSN.
      */
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     /*
      * Update ready_lsn so that future rerequests and VERIFY_FAILs know
@@ -2363,9 +2363,9 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     int ret;
     uint32_t unused;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     ENV_GET_THREAD_INFO(env, ip);
 
@@ -2467,7 +2467,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
     int alloc, master, ret;
     uint8_t *buf;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     ret = 0;
     alloc = 0;
     /*
@@ -2639,9 +2639,9 @@ static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, 
     LOG *lp;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     /*
@@ -2697,7 +2697,7 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
     uint32_t flags;
     int empty, ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
     queue_dbp = NULL;
     if (db_rep->queue_dbc == NULL) {
@@ -2801,7 +2801,7 @@ int __rep_remove_init_file(ENV *env)
     int ret;
     char *name;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     /*
@@ -2916,10 +2916,10 @@ int __rep_reset_init(ENV *env)
     }
 
     /* Remove all log files. */
-    if (env->dbenv->db_log_dir == NULL)
-        dir = env->db_home;
+    if (env->env_dbenv->db_log_dir == NULL)
+        dir = env->env_db_home;
     else {
-        if ((ret = __db_appname(env, DB_APP_NONE, env->dbenv->db_log_dir, NULL, &dir)) != 0)
+        if ((ret = __db_appname(env, DB_APP_NONE, env->env_dbenv->db_log_dir, NULL, &dir)) != 0)
             goto out;
         allocated_dir = dir;
     }
@@ -3089,14 +3089,14 @@ static int __rep_unlink_by_list(ENV *env, uint32_t version, uint8_t *files, uint
     char **ddir, *dir;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((ret = __rep_walk_filelist(env, version, files, size, count, __rep_unlink_file, NULL)) != 0)
         goto out;
 
     /* Notice how similar this code is to __rep_find_dbs. */
     if (dbenv->db_data_dir == NULL)
-        ret = __rep_remove_by_prefix(env, env->db_home, QUEUE_EXTENT_PREFIX,
+        ret = __rep_remove_by_prefix(env, env->env_db_home, QUEUE_EXTENT_PREFIX,
                                      sizeof(QUEUE_EXTENT_PREFIX) - 1, DB_APP_DATA);
     else {
         for (ddir = dbenv->db_data_dir; *ddir != NULL; ++ddir) {

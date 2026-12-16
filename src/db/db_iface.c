@@ -269,7 +269,7 @@ int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
                 goto err;
             rep_blocked = 1;
         }
-        renv = env->reginfo->primary;
+        renv = env->env_reginfo->primary;
         if (dbp->timestamp != renv->rep_timestamp) {
             __db_errx(env, DB_STR("0580", "replication recovery unrolled committed transactions;"
                                           "open DB and DBcursor handles must be closed"));
@@ -324,14 +324,14 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
 
     if (MULTIVERSION(dbp) && txn == NULL &&
         (flags_isset(flags, DB_TXN_SNAPSHOT | DB_TXN_SERIALIZABLE) ||
-         f_isset((env->dbenv)->flags, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE))) {
+         f_isset((env->env_dbenv)->flags, DB_ENV_TXN_SNAPSHOT | DB_ENV_TXN_SERIALIZABLE))) {
         /*
          * Auto-create a snapshot txn for the cursor at the isolation
          * level requested: SERIALIZABLE (SSI) if asked for explicitly or
          * defaulted by the env, otherwise plain snapshot isolation.
          */
         uint32_t txnflags =
-            (flags_isset(flags, DB_TXN_SERIALIZABLE) || f_isset((env->dbenv)->flags, DB_ENV_TXN_SERIALIZABLE))
+            (flags_isset(flags, DB_TXN_SERIALIZABLE) || f_isset((env->env_dbenv)->flags, DB_ENV_TXN_SERIALIZABLE))
                 ? DB_TXN_SERIALIZABLE
                 : DB_TXN_SNAPSHOT;
         if ((ret = __txn_begin(env, ip, NULL, &txn, txnflags)) != 0)

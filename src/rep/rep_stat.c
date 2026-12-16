@@ -85,7 +85,7 @@ int __rep_stat_pp(DB_ENV *dbenv, DB_REP_STAT **statp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->rep_stat", DB_INIT_REP);
+    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_stat", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->rep_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -215,9 +215,9 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     REP *rep;
     int dolock, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     *statp = NULL;
@@ -304,7 +304,7 @@ int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->rep_stat_print", DB_INIT_REP);
+    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_stat_print", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->rep_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_CLEAR | DB_STAT_SUMMARY)) != 0)
@@ -516,9 +516,9 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     REP *rep;
     char time_buf[CTIME_BUFLEN];
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     ENV_ENTER(env, ip);
 
@@ -577,7 +577,7 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "LOG replication information:");
     MUTEX_LOCK(env, rep->mtx_clientdb);
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
     STAT_LSN("First log record after a gap", &lp->waiting_lsn);
     STAT_LSN("Maximum permanent LSN processed", &lp->max_perm_lsn);
@@ -623,7 +623,7 @@ static int __rep_stat_summary_print(ENV *env)
     REP *rep;
     int is_client, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     ret = 0;
     if ((ret = __rep_stat(env, &sp, 0)) == 0) {

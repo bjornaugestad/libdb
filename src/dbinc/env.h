@@ -46,13 +46,13 @@ static inline void backup_clear_flags(DB_BACKUP *backup, uint32_t mask)
  * discarding the user's configuration.
  */
 struct __env {
-    DB_ENV *dbenv;			/* Linked DB_ENV structure */
+    DB_ENV *env_dbenv;			/* Linked DB_ENV structure */
 
     /*
      * The ENV structure can be used concurrently, so field access is
      * protected.
      */
-    db_mutex_t mtx_env;		/* ENV structure mutex */
+    db_mutex_t env_mtx_env;		/* ENV structure mutex */
 
     /*
      * Some fields are included in the ENV structure rather than in the
@@ -62,60 +62,61 @@ struct __env {
      *
      * Arguments to DB_ENV->open.
      */
-    char	 *db_home;		/* Database home */
-    u_int32_t open_flags;		/* Flags */
-    int	  db_mode;		/* Default open permissions */
+    char	 *env_db_home;		/* Database home */
+    u_int32_t env_open_flags;		/* Flags */
+    int	  env_db_mode;		/* Default open permissions */
 
-    pid_t	pid_cache;		/* Cached process ID */
+    pid_t	env_pid_cache;		/* Cached process ID */
 
-    DB_FH	*lockfhp;		/* fcntl(2) locking file handle */
+    DB_FH	*env_lockfhp;		/* fcntl(2) locking file handle */
 
     DB_LOCKER *env_lref;		/* Locker in non-threaded handles */
 
-    DB_DISTAB   recover_dtab;	/* Dispatch table for recover funcs */
+    DB_DISTAB   env_recover_dtab;	/* Dispatch table for recover funcs */
 
-    int dir_mode;			/* Intermediate directory perms. */
+    int env_dir_mode;			/* Intermediate directory perms. */
 
 #define ENV_DEF_DATA_LEN		100
-    u_int32_t data_len;		/* Data length in __db_prbytes. */
+    u_int32_t env_data_len;		/* Data length in __db_prbytes. */
 
     /* Thread tracking */
-    u_int32_t	 thr_nbucket;	/* Number of hash buckets */
-    DB_HASHTAB	*thr_hashtab;	/* Hash table of DB_THREAD_INFO */
+    u_int32_t	 env_thr_nbucket;	/* Number of hash buckets */
+    DB_HASHTAB	*env_thr_hashtab;	/* Hash table of DB_THREAD_INFO */
 
     /*
      * List of open DB handles for this ENV, used for cursor
      * adjustment.  Must be protected for multi-threaded support.
      */
-    db_mutex_t mtx_dblist;
-    int	   db_ref;		/* DB handle reference count */
-    TAILQ_HEAD(__dblist, __db) dblist;
+    db_mutex_t env_mtx_dblist;
+    int	   env_db_ref;		/* DB handle reference count */
+    TAILQ_HEAD(__dblist, __db) env_dblist;
 
     /*
      * List of open file handles for this ENV.  Must be protected
      * for multi-threaded support.
      */
-    TAILQ_HEAD(__fdlist, __fh_t) fdlist;
+    TAILQ_HEAD(__fdlist, __fh_t) env_fdlist;
 
-    db_mutex_t	 mtx_mt;	/* Mersenne Twister mutex */
-    int		 mti;		/* Mersenne Twister index */
-    u_long		*mt;		/* Mersenne Twister state vector */
+    db_mutex_t	 env_mtx_mt;	/* Mersenne Twister mutex */
+    int		 env_mti;		/* Mersenne Twister index */
+    u_long		*env_mt;		/* Mersenne Twister state vector */
 
-    DB_CIPHER	*crypto_handle;	/* Crypto handle */
-    DB_LOCKTAB	*lk_handle;	/* Lock handle */
-    DB_LOG		*lg_handle;	/* Log handle */
-    DB_MPOOL	*mp_handle;	/* Mpool handle */
-    DB_MUTEXMGR	*mutex_handle;	/* Mutex handle */
-    DB_REP		*rep_handle;	/* Replication handle */
-    DB_TXNMGR	*tx_handle;	/* Txn handle */
+    DB_CIPHER	*env_crypto_handle;	/* Crypto handle */
+    DB_LOCKTAB	*env_lk_handle;	/* Lock handle */
+    DB_LOG		*env_lg_handle;	/* Log handle */
+    DB_MPOOL	*env_mp_handle;	/* Mpool handle */
+    DB_MUTEXMGR	*env_mutex_handle;	/* Mutex handle */
+    DB_REP		*env_rep_handle;	/* Replication handle */
+    DB_TXNMGR	*env_tx_handle;	/* Txn handle */
 
-    DB_BACKUP	*backup_handle;	/* database copy configuration. */
+    DB_BACKUP	*env_backup_handle;	/* database copy configuration. */
 
     /*
      * XA support.
      */
-    int		 xa_rmid;	/* XA Resource Manager ID */
-    int		 xa_ref;	/* XA Reference count */
+    int		 env_xa_rmid;	/* XA Resource Manager ID */
+    int		 env_xa_ref;	/* XA Reference count */
+    // note boa@20261216: Macro requires name 'links'
     TAILQ_ENTRY(__env) links;	/* XA environments */
 
     /* Application callback to copy data to/from a custom data source */
@@ -128,7 +129,7 @@ struct __env {
         const char *, const char *, time_t, time_t, u_int32_t,  u_int32_t,
         u_int32_t, u_int32_t, int, int));
 
-    REGINFO	*reginfo;		/* REGINFO structure reference */
+    REGINFO	*env_reginfo;		/* REGINFO structure reference */
 
 #define	DB_TEST_ELECTINIT	 1	/* after __rep_elect_init */
 #define	DB_TEST_ELECTVOTE1	 2	/* after sending VOTE1 */

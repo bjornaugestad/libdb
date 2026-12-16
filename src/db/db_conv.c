@@ -87,7 +87,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
     dbp->env = env;
     dbp->flags = pginfo->flags;
     dbp->pgsize = pginfo->db_pagesize;
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     switch (pagep->type) {
     case P_HASHMETA:
     case P_HEAPMETA:
@@ -304,7 +304,7 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
     uint8_t *iv;
     int ret;
 
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     ret = 0;
     iv = NULL;
     if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
@@ -357,7 +357,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
     uint8_t *chksum, *iv, *key;
 
     chksum = iv = key = NULL;
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
 
     if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         DB_ASSERT(env, db_cipher != NULL);

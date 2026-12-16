@@ -31,8 +31,8 @@ int __lock_failchk(ENV *env)
     int released, ret;
     char buf[DB_THREADID_STRLEN];
 
-    dbenv = env->dbenv;
-    lt = env->lk_handle;
+    dbenv = env->env_dbenv;
+    lt = env->env_lk_handle;
     lrp = lt->reginfo.primary;
 
 retry:

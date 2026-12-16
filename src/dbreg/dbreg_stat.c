@@ -63,7 +63,7 @@ static int __dbreg_print_all(ENV *env, uint32_t flags)
     int del, first;
     uint32_t i;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     __db_msg(env, "LOG FNAME list:");

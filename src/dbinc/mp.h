@@ -153,9 +153,9 @@ struct __db_mpreg {
 
 /* Macros to lock/unlock the mpool region as a whole. */
 #define MPOOL_SYSTEM_LOCK(env)                                                                     \
-    MUTEX_LOCK(env, ((MPOOL *)(env)->mp_handle->reginfo[0].primary)->mtx_region)
+    MUTEX_LOCK(env, ((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region)
 #define MPOOL_SYSTEM_UNLOCK(env)                                                                   \
-    MUTEX_UNLOCK(env, ((MPOOL *)(env)->mp_handle->reginfo[0].primary)->mtx_region)
+    MUTEX_UNLOCK(env, ((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region)
 
 /* Macros to lock/unlock a specific mpool region. */
 #define MPOOL_REGION_LOCK(env, infop) MUTEX_LOCK(env, ((MPOOL *)(infop)->primary)->mtx_region)
@@ -345,7 +345,7 @@ struct __mpool { /* SHARED */
         DB_MPOOL *__t_dbmp;                                                                        \
         MPOOL *__t_mp;                                                                             \
                                                                                                    \
-        __t_dbmp = dbmfp->env->mp_handle;                                                          \
+        __t_dbmp = dbmfp->env->env_mp_handle;                                                          \
         __t_mp = __t_dbmp->reginfo[0].primary;                                                     \
         if (__t_mp->max_nreg == 1) {                                                               \
             *(infopp) = &__t_dbmp->reginfo[0];                                                     \
@@ -363,7 +363,7 @@ struct __mpool { /* SHARED */
         MPOOL *__t_mp;                                                                             \
         roff_t __t_mf_offset;                                                                      \
                                                                                                    \
-        __t_dbmp = (env)->mp_handle;                                                               \
+        __t_dbmp = (env)->env_mp_handle;                                                               \
         __t_mp = __t_dbmp->reginfo[0].primary;                                                     \
         if (__t_mp->max_nreg == 1) {                                                               \
             *(infopp) = &__t_dbmp->reginfo[0];                                                     \
@@ -808,7 +808,7 @@ typedef struct __bh_sample {
 #define PAGE_TO_BH(p) (BH *)((uint8_t *)(p) - SSZA(BH, buf))
 #define IS_DIRTY(p) (f16_isset((PAGE_TO_BH(p))->flags, BH_DIRTY | BH_EXCLUSIVE) == (BH_DIRTY | BH_EXCLUSIVE))
 
-#define BH_OWNER(env, bhp) ((TXN_DETAIL *)R_ADDR(&env->tx_handle->reginfo, bhp->td_off))
+#define BH_OWNER(env, bhp) ((TXN_DETAIL *)R_ADDR(&env->env_tx_handle->reginfo, bhp->td_off))
 
 #define BH_OWNED_BY(env, bhp, txn)                                                                 \
     ((txn) != NULL && (bhp)->td_off != INVALID_ROFF && (txn)->td == BH_OWNER(env, bhp))

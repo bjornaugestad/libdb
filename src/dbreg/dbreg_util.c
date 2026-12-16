@@ -84,7 +84,7 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
     uint32_t lopcode;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     ret = 0;
@@ -135,7 +135,7 @@ int __dbreg_log_nofiles(ENV *env)
     DB_LOG *dblp;
     LOG *lp;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     return (SH_TAILQ_EMPTY(&lp->fq));
@@ -158,7 +158,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
     if (!LOGGING_ON(env))
         return 0;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     ret = 0;
 
     MUTEX_LOCK(env, dblp->mtx_dbreg);
@@ -214,7 +214,7 @@ int __dbreg_close_file(ENV *env, FNAME *fnp)
     DB *dbp;
     DB_LOG *dblp;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
 
     dbp = dblp->dbentry[fnp->id].dbp;
     if (dbp == NULL)
@@ -239,7 +239,7 @@ int __dbreg_mark_restored(ENV *env)
     if (!LOGGING_ON(env))
         return 0;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     MUTEX_LOCK(env, lp->mtx_filelist);
@@ -267,7 +267,7 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
     if (!LOGGING_ON(env))
         return 0;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     ret = 0;
@@ -305,7 +305,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
     int ret;
     char *name;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     ret = 0;
 
     MUTEX_LOCK(env, dblp->mtx_dbreg);
@@ -515,7 +515,7 @@ int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep
     DB_LOG *dblp;
     FNAME *fnp;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
 
     if (dblp != NULL && __dbreg_fid_to_fname(dblp, fid, have_lock, &fnp) == 0) {
         *fnamep = fnp->fname_off == INVALID_ROFF ? NULL : R_ADDR(&dblp->reginfo, fnp->fname_off);
@@ -741,7 +741,7 @@ int __dbreg_lazy_id(DB *dbp)
     DB_ASSERT(env, IS_REP_MASTER(env) || f_isset(dbp->flags, DB_AM_NOT_DURABLE));
 
     env = dbp->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     fnp = dbp->log_filename;
 

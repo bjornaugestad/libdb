@@ -38,7 +38,7 @@ int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
         return 0;
     }
 
-    bhp->td_off = R_OFFSET(&env->tx_handle->reginfo, td);
+    bhp->td_off = R_OFFSET(&env->env_tx_handle->reginfo, td);
     return (__txn_add_buffer(env, td));
 }
 
@@ -61,7 +61,7 @@ int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
     uint32_t bucket;
 
     env = dbc->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     dbmfp = dbc->dbp->mpf;
     mfp = dbmfp->mfp;
     mf_offset = R_OFFSET(dbmp->reginfo, mfp);
@@ -180,7 +180,7 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
         goto err;
     }
 
-    if ((ret = __os_open(env, real_name, pagesize, DB_OSO_CREATE | DB_OSO_EXCL, env->db_mode,
+    if ((ret = __os_open(env, real_name, pagesize, DB_OSO_CREATE | DB_OSO_EXCL, env->env_db_mode,
                          &fhp)) == 0) {
         /* We're creating the file -- initialize the metadata page. */
         created = 1;
@@ -192,7 +192,7 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
             (ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
             goto err;
     } else if (ret == EEXIST)
-        ret = __os_open(env, real_name, pagesize, 0, env->db_mode, &fhp);
+        ret = __os_open(env, real_name, pagesize, 0, env->env_db_mode, &fhp);
     if (ret != 0)
         goto err;
     if ((ret = __os_read(env, fhp, &magic, sizeof(uint32_t), &nio)) != 0 ||
@@ -386,7 +386,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
 
     if ((ret = __db_appname(env, DB_APP_NONE, filename, NULL, &real_name)) != 0)
         goto err;
-    if ((ret = __os_open(env, real_name, pagesize, 0, env->db_mode, &fhp)) != 0)
+    if ((ret = __os_open(env, real_name, pagesize, 0, env->env_db_mode, &fhp)) != 0)
         goto err;
 
     /*

@@ -52,10 +52,10 @@ int __memp_get_cachesize(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp, int
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_cachesize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_cachesize", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         if (gbytesp != NULL)
             *gbytesp = mp->gbytes;
@@ -87,7 +87,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
 
     env = dbenv->env;
     ret = 0;
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->set_cachesize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->set_cachesize", DB_INIT_MPOOL);
 
     /* Normalize the cache count. */
     ncache = arg_ncache <= 0 ? 1 : (u_int)arg_ncache;
@@ -142,7 +142,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
 
     if (env_isset_flags(env, ENV_OPEN_CALLED)) {
         ENV_ENTER(env, ip);
-        ret = __memp_resize(env->mp_handle, gbytes, bytes);
+        ret = __memp_resize(env->env_mp_handle, gbytes, bytes);
         ENV_LEAVE(env, ip);
         return ret;
     }
@@ -165,13 +165,13 @@ int __memp_set_config(DB_ENV *dbenv, uint32_t which, int on)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->memp_set_config", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->memp_set_config", DB_INIT_MPOOL);
 
     switch (which) {
     case DB_MEMP_SUPPRESS_WRITE:
     case DB_MEMP_SYNC_INTERRUPT:
         if (MPOOL_ON(env)) {
-            dbmp = env->mp_handle;
+            dbmp = env->env_mp_handle;
             mp = dbmp->reginfo[0].primary;
             if (on)
                 fld_set(&(mp->config_flags), which);
@@ -196,13 +196,13 @@ int __memp_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mp_handle, "DB_ENV->memp_get_config", DB_INIT_MPOOL);
+    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_get_config", DB_INIT_MPOOL);
 
     switch (which) {
     case DB_MEMP_SUPPRESS_WRITE:
     case DB_MEMP_SYNC_INTERRUPT:
         if (MPOOL_ON(env)) {
-            dbmp = env->mp_handle;
+            dbmp = env->env_mp_handle;
             mp = dbmp->reginfo[0].primary;
             *onp = fld_isset(mp->config_flags, which) ? 1 : 0;
         } else
@@ -223,10 +223,10 @@ int __memp_get_mp_max_openfd(DB_ENV *dbenv, int *maxopenfdp)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_openfd", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_openfd", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
@@ -250,10 +250,10 @@ int __memp_set_mp_max_openfd(DB_ENV *dbenv, int maxopenfd)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->set_mp_max_openfd", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->set_mp_max_openfd", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
@@ -274,10 +274,10 @@ int __memp_get_mp_max_write(DB_ENV *dbenv, int *maxwritep, db_timeout_t *maxwrit
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_write", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_write", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
@@ -304,10 +304,10 @@ int __memp_set_mp_max_write(DB_ENV *dbenv, int maxwrite, db_timeout_t maxwrite_s
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_write", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_write", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
@@ -331,10 +331,10 @@ int __memp_get_mp_mmapsize(DB_ENV *dbenv, size_t *mp_mmapsizep)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
@@ -358,10 +358,10 @@ int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->set_mp_max_mmapsize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->set_mp_max_mmapsize", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
@@ -387,10 +387,10 @@ int __memp_get_mp_pagesize(DB_ENV *dbenv, uint32_t *mp_pagesizep)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_pagesize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_pagesize", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         *mp_pagesizep = mp->pagesize;
     } else {
@@ -408,7 +408,7 @@ int __memp_set_mp_pagesize(DB_ENV *dbenv, uint32_t mp_pagesize)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_pagesize");
 
     dbenv->mp_pagesize = mp_pagesize;
@@ -423,10 +423,10 @@ int __memp_get_mp_tablesize(DB_ENV *dbenv, uint32_t *mp_tablesizep)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_tablesize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_tablesize", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         *mp_tablesizep = mp->htab_buckets;
     } else
@@ -443,7 +443,7 @@ int __memp_set_mp_tablesize(DB_ENV *dbenv, uint32_t mp_tablesize)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_tablesize");
 
     dbenv->mp_tablesize = mp_tablesize;
@@ -458,10 +458,10 @@ int __memp_get_mp_mtxcount(DB_ENV *dbenv, uint32_t *mp_mtxcountp)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_mtxcount", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mtxcount", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         *mp_mtxcountp = mp->htab_mutexes;
     } else
@@ -478,7 +478,7 @@ int __memp_set_mp_mtxcount(DB_ENV *dbenv, uint32_t mp_mtxcount)
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_mtxcount");
 
     dbenv->mp_mtxcount = mp_mtxcount;
@@ -518,7 +518,7 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     if (!MPOOL_ON(env))
         goto fsop;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
     hp = R_ADDR(dbmp->reginfo, mp->ftab);
 
@@ -747,7 +747,7 @@ int __memp_alloc_freelist(DB_MPOOLFILE *dbmfp, uint32_t nelems, db_pgno_t **list
     int ret;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mfp = dbmfp->mfp;
 
     *listp = NULL;
@@ -784,7 +784,7 @@ int __memp_free_freelist(DB_MPOOLFILE *dbmfp)
     MPOOLFILE *mfp;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mfp = dbmfp->mfp;
 
     DB_ASSERT(env, mfp->free_ref > 0);
@@ -813,7 +813,7 @@ int __memp_get_freelist(DB_MPOOLFILE *dbmfp, uint32_t *nelemp, db_pgno_t **listp
     MPOOLFILE *mfp;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mfp = dbmfp->mfp;
 
     if (mfp->free_size == 0) {
@@ -840,7 +840,7 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
     void *retp;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mfp = dbmfp->mfp;
 
     if (mfp->free_size == 0)

@@ -36,7 +36,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
     DB_ASSERT(env, (pgno == 0 && pgsize == 0) || relative == 0);
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     if ((offset = relative) == 0)
         offset = (off_t)pgno * pgsize;
@@ -156,7 +156,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
     int ret;
     uint8_t *taddr;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
     ret = 0;
 
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
@@ -224,7 +224,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
     int ret;
     uint8_t *taddr;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
     ret = 0;
 
 #if defined(HAVE_STATISTICS)

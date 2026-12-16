@@ -1067,7 +1067,7 @@ int __fop_read_meta( ENV *env, const char *name, uint8_t *buf, size_t size, DB_F
      */
     nr = 0;
     rbuf = buf;
-    if (size <= DBMETASIZE && f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB))
+    if (size <= DBMETASIZE && f_isset((env->env_dbenv)->flags, DB_ENV_DIRECT_DB))
         rbuf = ALIGNP_INC(alignbuf, DB_FOP_DIRECT_ALIGN);
 
     ret = __os_read(env, fhp, rbuf, size, &nr);

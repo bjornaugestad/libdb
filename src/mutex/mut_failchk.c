@@ -29,8 +29,8 @@ int __mut_failchk(ENV *env)
 
     unused = 0;
 
-    dbenv = env->dbenv;
-    mtxmgr = env->mutex_handle;
+    dbenv = env->env_dbenv;
+    mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
     ret = 0;
 

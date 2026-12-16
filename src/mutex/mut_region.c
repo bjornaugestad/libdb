@@ -31,7 +31,7 @@ int __mutex_open(ENV *env, int create_ok)
     uint32_t cpu_count;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     if (dbenv->mutex_max == 0 && dbenv->mutex_cnt == 0 && dbenv->mutex_inc == 0 &&
         env_isset_flags(env, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)
         return 0;
@@ -90,13 +90,13 @@ int __mutex_open(ENV *env, int create_ok)
     mtxmgr->mutex_array = R_ADDR(&mtxmgr->reginfo, mtxregion->mutex_off);
     dbenv->mutex_align = mtxregion->stat.st_mutex_align;
 
-    env->mutex_handle = mtxmgr;
+    env->env_mutex_handle = mtxmgr;
 
 
     return 0;
 
 err:
-    env->mutex_handle = NULL;
+    env->env_mutex_handle = NULL;
     if (mtxmgr->reginfo.addr != NULL)
         (void)__env_region_detach(env, &mtxmgr->reginfo, 0);
 
@@ -116,7 +116,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     int ret;
     void *mutex_array;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
 
     if ((ret = __env_alloc(&mtxmgr->reginfo, sizeof(DB_MUTEXREGION), &mtxmgr->reginfo.primary)) !=
@@ -173,7 +173,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
      * The comparison is <, not <=, because we're looking ahead one
      * in each link.
      */
-    env->mutex_handle = mtxmgr;
+    env->env_mutex_handle = mtxmgr;
     if (env_isset_flags(env, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mutex_array;
         mutexp++;
@@ -240,7 +240,7 @@ int __mutex_env_refresh(ENV *env)
     REGINFO *reginfo;
     int ret;
 
-    mtxmgr = env->mutex_handle;
+    mtxmgr = env->env_mutex_handle;
     reginfo = &mtxmgr->reginfo;
     mtxregion = mtxmgr->reginfo.primary;
 
@@ -261,7 +261,7 @@ int __mutex_env_refresh(ENV *env)
 
     __os_free(mtxmgr);
 
-    env->mutex_handle = NULL;
+    env->env_mutex_handle = NULL;
 
     return ret;
 }
@@ -274,7 +274,7 @@ static db_size_t __mutex_align_size(ENV *env)
 {
     DB_ENV *dbenv;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     return ((db_size_t)DB_ALIGN(sizeof(DB_MUTEX), dbenv->mutex_align));
 }
@@ -287,7 +287,7 @@ static size_t __mutex_region_size(ENV *env)
     DB_ENV *dbenv;
     size_t s;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     s = sizeof(DB_MUTEXMGR) + 1024;
 
@@ -305,7 +305,7 @@ static size_t __mutex_region_max(ENV *env)
     DB_ENV *dbenv;
     uint32_t max;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((max = dbenv->mutex_max) == 0) {
         if (env_isset_flags(env, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)

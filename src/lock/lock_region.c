@@ -55,7 +55,7 @@ int __lock_open(ENV *env)
     DB_LOCKTAB *lt;
     int region_locked, ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     region_locked = 0;
 
     /* Create the lock table structure. */
@@ -74,7 +74,7 @@ int __lock_open(ENV *env)
 
     /* Set the local addresses. */
     region = lt->reginfo.primary =
-        R_ADDR(&lt->reginfo, ((REGENV *)env->reginfo->primary)->lt_primary);
+        R_ADDR(&lt->reginfo, ((REGENV *)env->env_reginfo->primary)->lt_primary);
 
     /* Set remaining pointers into region. */
     lt->conflicts = R_ADDR(&lt->reginfo, region->conf_off);
@@ -85,7 +85,7 @@ int __lock_open(ENV *env)
     lt->part_array = R_ADDR(&lt->reginfo, region->part_off);
     lt->locker_tab = R_ADDR(&lt->reginfo, region->locker_off);
 
-    env->lk_handle = lt;
+    env->env_lk_handle = lt;
     lt->reginfo.mtx_alloc = region->mtx_region;
 
     LOCK_REGION_LOCK(env);
@@ -131,7 +131,7 @@ err:
             LOCK_REGION_UNLOCK(env);
         (void)__env_region_detach(env, &lt->reginfo, 0);
     }
-    env->lk_handle = NULL;
+    env->env_lk_handle = NULL;
 
     __os_free(lt);
     return ret;
@@ -155,17 +155,17 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
 
     _Static_assert(sizeof(DB_LOCKERSTRIPE) == DB_CACHE_LINE_BYTES, "DB_LOCKERSTRIPE must occupy exactly one cache line");
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKREGION), &lt->reginfo.primary)) != 0)
         goto mem_err;
 
-    ((REGENV *)env->reginfo->primary)->lt_primary = R_OFFSET(&lt->reginfo, lt->reginfo.primary);
+    ((REGENV *)env->env_reginfo->primary)->lt_primary = R_OFFSET(&lt->reginfo, lt->reginfo.primary);
     region = lt->reginfo.primary;
     memset(region, 0, sizeof(*region));
 
     /* We share the region so we need the same mutex. */
-    region->mtx_region = ((REGENV *)env->reginfo->primary)->mtx_regenv;
+    region->mtx_region = ((REGENV *)env->env_reginfo->primary)->mtx_regenv;
 
     /* Select a conflict matrix if none specified. */
     if (dbenv->lk_modes == 0)
@@ -371,7 +371,7 @@ int __lock_env_refresh(ENV *env)
     uint32_t j;
     int ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     reginfo = &lt->reginfo;
     lr = reginfo->primary;
 
@@ -432,7 +432,7 @@ int __lock_env_refresh(ENV *env)
 
     /* Discard DB_LOCKTAB. */
     __os_free(lt);
-    env->lk_handle = NULL;
+    env->env_lk_handle = NULL;
 
     return ret;
 }
@@ -444,7 +444,7 @@ uint32_t __lock_region_mutex_count(ENV *env)
 {
     DB_ENV *dbenv;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * We need one mutex per locker for it to block on.
@@ -459,7 +459,7 @@ uint32_t __lock_region_mutex_max(ENV *env)
     DB_ENV *dbenv;
     uint32_t count;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * For backward compatibility, ensure enough mutexes.
@@ -482,7 +482,7 @@ size_t __lock_region_max(ENV *env)
     size_t retval;
     uint32_t count;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     retval = 0;
     if ((count = dbenv->lk_max) == 0)
@@ -513,7 +513,7 @@ size_t __lock_region_size(ENV *env, size_t other_alloc)
     size_t retval;
     uint32_t count;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /* Make sure there is at least 5 objects and locks per partition. */
     if (dbenv->lk_init_objects < dbenv->lk_partitions * 5)

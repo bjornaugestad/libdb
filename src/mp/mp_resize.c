@@ -31,7 +31,7 @@ int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp
     uint32_t *regids;
     int ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mf_offset = R_OFFSET(dbmp->reginfo, mfp);
     mp = dbmp->reginfo[0].primary;
     ret = 0;
@@ -268,7 +268,7 @@ err:
 
             if (alloc_bhp->td_off != INVALID_ROFF &&
                 (ret = __txn_add_buffer(env,
-                                        R_ADDR(&env->tx_handle->reginfo, alloc_bhp->td_off))) != 0)
+                                        R_ADDR(&env->env_tx_handle->reginfo, alloc_bhp->td_off))) != 0)
                 break;
 
             memcpy(alloc_bhp->buf, bhp->buf, mfp->pagesize);
@@ -425,7 +425,7 @@ static int __memp_remove_region(DB_MPOOL *dbmp)
     infop = &dbmp->reginfo[mp->nreg - 1];
     if (env_isset_flags(env, ENV_PRIVATE)) {
         hp = R_ADDR(infop, ((MPOOL *)infop->primary)->htab);
-        for (i = 0; i < env->dbenv->mp_mtxcount; i++)
+        for (i = 0; i < env->env_dbenv->mp_mtxcount; i++)
             if ((ret = __mutex_free(env, &hp[i].mtx_hash)) != 0)
                 return ret;
     }
@@ -520,11 +520,11 @@ int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_byt
 
     env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->mp_handle, "DB_ENV->get_mp_max_ncache", DB_INIT_MPOOL);
+    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_ncache", DB_INIT_MPOOL);
 
     if (MPOOL_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
-        dbmp = env->mp_handle;
+        dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
         reg_size = dbmp->reginfo[0].rp->size;
         max_size = mp->max_nreg * reg_size;

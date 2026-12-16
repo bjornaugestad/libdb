@@ -19,7 +19,7 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
     off_t offset;
     int ret;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * Truncate a file so that "pgno" is discarded from the end of the

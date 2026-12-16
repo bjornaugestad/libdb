@@ -26,7 +26,7 @@ int __os_tmpdir(ENV *env, uint32_t flags)
     int isdir, ret;
     char *tdir, tdir_buf[DB_MAXPATHLEN];
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /* Use the environment if it's permitted and initialized. */
     if (flags_isset(flags, DB_USE_ENVIRON) || (flags_isset(flags, DB_USE_ENVIRON_ROOT) && __os_isroot())) {

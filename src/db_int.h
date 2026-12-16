@@ -540,16 +540,16 @@ typedef enum {
  * replication support, but it was not configured, the region reference will
  * be NULL.
  */
-#define	ALIVE_ON(env)		((env)->dbenv->is_alive != NULL)
+#define	ALIVE_ON(env)		((env)->env_dbenv->is_alive != NULL)
 #define	CDB_LOCKING(env)	env_isset_flags((env), ENV_CDB)
-#define	CRYPTO_ON(env)		((env)->crypto_handle != NULL)
-#define	LOCKING_ON(env)		((env)->lk_handle != NULL)
-#define	LOGGING_ON(env)		((env)->lg_handle != NULL)
-#define	MPOOL_ON(env)		((env)->mp_handle != NULL)
-#define	MUTEX_ON(env)		((env)->mutex_handle != NULL)
+#define	CRYPTO_ON(env)		((env)->env_crypto_handle != NULL)
+#define	LOCKING_ON(env)		((env)->env_lk_handle != NULL)
+#define	LOGGING_ON(env)		((env)->env_lg_handle != NULL)
+#define	MPOOL_ON(env)		((env)->env_mp_handle != NULL)
+#define	MUTEX_ON(env)		((env)->env_mutex_handle != NULL)
 #define	REP_ON(env)							\
-    ((env)->rep_handle != NULL && (env)->rep_handle->region != NULL)
-#define	TXN_ON(env)		((env)->tx_handle != NULL)
+    ((env)->env_rep_handle != NULL && (env)->env_rep_handle->region != NULL)
+#define	TXN_ON(env)		((env)->env_tx_handle != NULL)
 
 /*
  * STD_LOCKING	Standard locking, that is, locking was configured and CDB
@@ -563,7 +563,7 @@ typedef enum {
 /*
  * IS_RECOVERING: The system is running recovery.
  */
-#define	IS_RECOVERING(env) (LOGGING_ON(env) && f_isset(((env)->lg_handle)->flags, DBLOG_RECOVER))
+#define	IS_RECOVERING(env) (LOGGING_ON(env) && f_isset(((env)->env_lg_handle)->flags, DBLOG_RECOVER))
 
 /* Initialization methods are often illegal before/after open is called. */
 #define	ENV_ILLEGAL_AFTER_OPEN(env, name)				\
@@ -591,7 +591,7 @@ typedef enum {
     ret = 0;							\
     PANIC_CHECK_RET(env, ret);					\
      if (ret == 0) {							\
-        if ((env)->thr_hashtab == NULL)				\
+        if ((env)->env_thr_hashtab == NULL)				\
             ip = NULL;					\
         else 							\
             ret = __env_set_state(env, &(ip), THREAD_ACTIVE);\
@@ -630,7 +630,7 @@ typedef enum {
 #endif
 #ifdef DIAGNOSTIC
 #define	CHECK_THREAD(env) do {						\
-    if ((env)->thr_hashtab != NULL)					\
+    if ((env)->env_thr_hashtab != NULL)					\
         (void)__env_set_state(env, NULL, THREAD_VERIFY);	\
 } while (0)
 #ifdef HAVE_STATISTICS
@@ -714,7 +714,7 @@ typedef struct __env_thread_info {
 } THREAD_INFO;
 
 #define	DB_EVENT(env, e, einfo) do {					\
-    DB_ENV *__dbenv = (env)->dbenv;					\
+    DB_ENV *__dbenv = (env)->env_dbenv;					\
     if (__dbenv->db_event_func != NULL)				\
         __dbenv->db_event_func(__dbenv, e, einfo);		\
 } while (0)

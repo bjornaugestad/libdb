@@ -34,7 +34,7 @@ int __db_rmid_to_env(int rmid, ENV **envp)
      * in DB->open.
      */
     for (env = TAILQ_FIRST(&DB_GLOBAL(envq)); env != NULL; env = TAILQ_NEXT(env, links)) {
-        if (env->xa_rmid == rmid) {
+        if (env->env_xa_rmid == rmid) {
             *envp = env;
             if (env != TAILQ_FIRST(&DB_GLOBAL(envq))) {
                 TAILQ_REMOVE(&DB_GLOBAL(envq), env, links);
@@ -55,7 +55,7 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
     DB_TXNREGION *region;
     uint8_t *gid;
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     /*
@@ -82,7 +82,7 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
  */
 void __db_map_rmid(int rmid, ENV *env)
 {
-    env->xa_rmid = rmid;
+    env->env_xa_rmid = rmid;
     TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
 }
 
@@ -93,7 +93,7 @@ int __db_unmap_rmid(int rmid)
 {
     ENV *e;
 
-    for (e = TAILQ_FIRST(&DB_GLOBAL(envq)); e->xa_rmid != rmid; e = TAILQ_NEXT(e, links))
+    for (e = TAILQ_FIRST(&DB_GLOBAL(envq)); e->env_xa_rmid != rmid; e = TAILQ_NEXT(e, links))
         ;
 
     if (e == NULL)
@@ -112,6 +112,6 @@ void __db_unmap_xid(ENV *env, XID *xid __attribute__((unused)), size_t off)
     TXN_DETAIL *td;
 
 
-    td = R_ADDR(&env->tx_handle->reginfo, off);
+    td = R_ADDR(&env->env_tx_handle->reginfo, off);
     memset(td->gid, 0, sizeof(td->gid));
 }

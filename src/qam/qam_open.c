@@ -219,7 +219,7 @@ static int __qam_init_meta(DB *dbp, QMETA *meta)
     if (f_isset(dbp->flags, DB_AM_CHKSUM))
         fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
     if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
-        meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
+        meta->dbmeta.encrypt_alg = env->env_crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
         meta->crypto_magic = meta->dbmeta.magic;
     }
@@ -294,7 +294,7 @@ err1:
         pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pginfo.type = DB_QUEUE;
         DB_SET_DBT(pdbt, &pginfo, sizeof(pginfo));
-        if ((ret = __db_pgout(env->dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
+        if ((ret = __db_pgout(env->env_dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
             goto err2;
         ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 0, 0, meta,
                           dbp->pgsize, 1, f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);

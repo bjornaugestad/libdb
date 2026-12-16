@@ -45,7 +45,7 @@ int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_put", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_put", DB_INIT_LOG);
 
     /* Validate arguments: check for allowed flags. */
     if ((ret = __db_fchk(env, "DB_ENV->log_put", flags,
@@ -85,10 +85,10 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     int lock_held, need_free, ret;
     uint8_t *key;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
-    db_cipher = env->crypto_handle;
-    db_rep = env->rep_handle;
+    db_cipher = env->env_crypto_handle;
+    db_rep = env->env_rep_handle;
     if (db_rep != NULL)
         rep = db_rep->region;
     else
@@ -351,7 +351,7 @@ int __log_current_lsn_int(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *b
     DB_LOG *dblp;
     LOG *lp;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);
@@ -413,7 +413,7 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
     LOG *lp;
     int adv_file, newfile, ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     /*
@@ -504,7 +504,7 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
     size_t nr, nw;
     uint8_t *buffer;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     flush_lsn = *lsnp;
 
@@ -676,7 +676,7 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
 
     need_free = 0;
     tsize = sizeof(LOGP);
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     if (CRYPTO_ON(env))
         tsize += db_cipher->adj_size(tsize);
     if ((ret = __os_calloc(env, 1, tsize, &tpersist)) != 0)
@@ -734,7 +734,7 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
     /*
      * If we weren't given a header, use a local one.
      */
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     if (h == NULL) {
         hdr = &tmp;
         memset(hdr, 0, sizeof(HDR));
@@ -847,7 +847,7 @@ int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_flush", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_flush", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_flush(env, lsn)), 0, ret);
@@ -900,7 +900,7 @@ int __log_flush(ENV *env, const DB_LSN *lsn)
     LOG *lp;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     if (lsn != NULL && ALREADY_FLUSHED(lp, lsn))
         return 0;
@@ -1476,7 +1476,7 @@ int __log_file_pp(DB_ENV *dbenv, const DB_LSN *lsn, char *namep, size_t len)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_file", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_file", DB_INIT_LOG);
 
     if ((ret = __log_get_config(dbenv, DB_LOG_IN_MEMORY, &set)) != 0)
         return ret;
@@ -1500,7 +1500,7 @@ static int __log_file(ENV *env, const DB_LSN *lsn, char *namep, size_t len)
     int ret;
     char *name;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     LOG_SYSTEM_LOCK(env);
     ret = __log_name(dblp, lsn->file, &name, NULL, 0);
     LOG_SYSTEM_UNLOCK(env);
@@ -1593,7 +1593,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
 
     /* The application may have specified an absolute file mode. */
     if (lp->filemode == 0)
-        mode = env->db_mode;
+        mode = env->env_db_mode;
     else {
         flags_set(&flags, DB_OSO_ABSMODE);
         mode = lp->filemode;
@@ -1683,7 +1683,7 @@ int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
     LOG *lp;
     int need_free, ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);
@@ -1691,7 +1691,7 @@ int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
     t = *rec;
     dbt = &t;
     need_free = 0;
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     if (CRYPTO_ON(env))
         t.size += db_cipher->adj_size(rec->size);
     if ((ret = __os_calloc(env, 1, t.size, &t.data)) != 0)
@@ -1727,7 +1727,7 @@ static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
     int ret;
 
     if (CRYPTO_ON(env)) {
-        db_cipher = env->crypto_handle;
+        db_cipher = env->env_crypto_handle;
         hdr->size = HDR_CRYPTO_SZ;
         hdr->orig_size = orig;
         if ((ret = db_cipher->encrypt(env, db_cipher->data, hdr->iv, dbt->data, dbt->size)) != 0)
@@ -1751,7 +1751,7 @@ int __log_put_record_pp(DB_ENV *dbenv, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, 
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_put_record", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_put_record", DB_INIT_LOG);
 
     /* Validate arguments: check for allowed flags. */
     if ((ret = __db_fchk(env, "DB_ENV->log_put_record", flags,
@@ -1858,7 +1858,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
     logrec.size = size;
 
     if (CRYPTO_ON(env)) {
-        npad = env->crypto_handle->adj_size(logrec.size);
+        npad = env->env_crypto_handle->adj_size(logrec.size);
         logrec.size += npad;
     }
 
@@ -1892,7 +1892,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
     bp += sizeof(DB_LSN);
 
     zero = 0;
-    lp = env->lg_handle->reginfo.primary;
+    lp = env->env_lg_handle->reginfo.primary;
     for (sp = spec; sp->type != LOGREC_Done; sp++) {
         switch (sp->type) {
         case LOGREC_DB:

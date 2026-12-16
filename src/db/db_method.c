@@ -141,33 +141,33 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
         env = dbenv->env;
         env_set_flags(env, ENV_DBLOCAL);
     } else
-        dbenv = env->dbenv;
+        dbenv = env->env_dbenv;
 
     /* Allocate and initialize the DB handle. */
     if ((ret = __os_calloc(env, 1, sizeof(*dbp), &dbp)) != 0)
         goto err;
 
-    dbp->dbenv = env->dbenv;
+    dbp->dbenv = env->env_dbenv;
     dbp->env = env;
     if ((ret = __db_init(dbp, flags)) != 0)
         goto err;
 
-    MUTEX_LOCK(env, env->mtx_dblist);
-    ++env->db_ref;
-    MUTEX_UNLOCK(env, env->mtx_dblist);
+    MUTEX_LOCK(env, env->env_mtx_dblist);
+    ++env->env_db_ref;
+    MUTEX_UNLOCK(env, env->env_mtx_dblist);
 
     /*
      * Set the replication timestamp; it's 0 if we're not in a replicated
      * environment.  Don't acquire a lock to read the value, even though
      * it's opaque: all we check later is value equality, nothing else.
      */
-    dbp->timestamp = REP_ON(env) ? ((REGENV *)env->reginfo->primary)->rep_timestamp : 0;
+    dbp->timestamp = REP_ON(env) ? ((REGENV *)env->env_reginfo->primary)->rep_timestamp : 0;
     /*
      * Set the replication generation number for fid management; valid
      * replication generations start at 1.  Don't acquire a lock to
      * read the value.  All we check later is value equality.
      */
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     dbp->fid_gen = REP_ON(env) ? ((REP *)db_rep->region)->gen : 0;
 
     /* Open a backing DB_MPOOLFILE handle in the memory pool. */
@@ -587,7 +587,7 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
      * In a real env, this gets initialized with the region.  In a local
      * env, we must do it here.
      */
-    db_cipher = dbp->env->crypto_handle;
+    db_cipher = dbp->env->env_crypto_handle;
     if (!f_isset(db_cipher->flags, CIPHER_ANY) && (ret = db_cipher->init(dbp->env, db_cipher)) != 0)
         return ret;
 
@@ -728,7 +728,7 @@ int __db_set_flags(DB *dbp, uint32_t flags)
         return EINVAL;
     }
     if (flags_isset(flags, DB_TXN_NOT_DURABLE))
-        ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_NOT_DURABLE", DB_INIT_TXN);
+        ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_NOT_DURABLE", DB_INIT_TXN);
 
     __db_map_flags(&flags, &dbp->flags);
 

@@ -45,7 +45,7 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->log_printf", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_printf", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_printf_int(env, txnid, fmt, ap)), 0, ret);

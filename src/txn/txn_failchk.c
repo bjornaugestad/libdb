@@ -26,8 +26,8 @@ int __txn_failchk(ENV *env)
     char buf[DB_THREADID_STRLEN];
     pid_t pid;
 
-    mgr = env->tx_handle;
-    dbenv = env->dbenv;
+    mgr = env->env_tx_handle;
+    dbenv = env->env_dbenv;
     region = mgr->reginfo.primary;
 
 retry:

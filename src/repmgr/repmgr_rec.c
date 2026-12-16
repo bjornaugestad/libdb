@@ -34,7 +34,7 @@ int __repmgr_member_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __at
      * each time, since changes happen so seldom (and we need to have the
      * code for reading the whole thing anyway, for other cases).
      */
-    env->rep_handle->gmdb_dirty = TRUE;
+    env->env_rep_handle->gmdb_dirty = TRUE;
 
     *lsnp = argp->prev_lsn;
     ret = 0;

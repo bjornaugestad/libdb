@@ -32,9 +32,9 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
     int master, match, ret, t_ret;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     /* Do nothing if VERIFY is not set. */
@@ -188,7 +188,7 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
     REP *rep;
     int master, ret;
 
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
     REP_SYSTEM_LOCK(env);
 #ifdef HAVE_STATISTICS
     if (!abbrev)
@@ -234,9 +234,9 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
 
     clnt_lock_held = lockout = 0;
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     /*
@@ -362,7 +362,7 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
     int old, ret;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     type = REP_VERIFY;
@@ -413,7 +413,7 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
     __txn_regop_args *txnrec;
     __txn_regop_42_args *txn42rec;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     ENV_GET_THREAD_INFO(env, ip);
 
@@ -550,13 +550,13 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     int done, event, master, ret;
     uint32_t unused;
 
-    dblp = env->lg_handle;
-    db_rep = env->rep_handle;
+    dblp = env->env_lg_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     lp = dblp->reginfo.primary;
     ret = 0;
     event = 0;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     ENV_GET_THREAD_INFO(env, ip);
 

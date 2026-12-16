@@ -24,7 +24,7 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mp_handle, "DB_ENV->memp_register", DB_INIT_MPOOL);
+    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_register", DB_INIT_MPOOL);
 
     if (REP_ON(env)) {
         __db_errx(env,
@@ -49,7 +49,7 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
     DB_MPREG *mpreg;
     int ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
 
     /*
      * We keep the DB pgin/pgout functions outside of the linked list

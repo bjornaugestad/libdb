@@ -99,8 +99,8 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
         return 0;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
-    dbenv = env->dbenv;
+    dbmp = env->env_mp_handle;
+    dbenv = env->env_dbenv;
     mp = dbmp->reginfo[0].primary;
     alloc_mfp = NULL;
     mbytes = bytes = 0;
@@ -294,7 +294,7 @@ mvcc_err:
          * the cache API.  This needs to be fixed when the general
          * API configuration is fixed.
          */
-        if (f_isset((env->dbenv)->flags, DB_ENV_DSYNC_DB))
+        if (f_isset((env->env_dbenv)->flags, DB_ENV_DSYNC_DB))
             oflags |= DB_OSO_DSYNC;
 
         /*
@@ -624,7 +624,7 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
     DB_MPOOL *dbmp;
     MPOOLFILE *mfp;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
 
     SH_TAILQ_FOREACH(mfp, &hp->hash_bucket, q, __mpoolfile)
     {
@@ -744,7 +744,7 @@ static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *pat
         mfp->unlink_on_close = 1;
 
     f_set(&mfp->flags, MP_CAN_MMAP);
-    if (f_isset((env->dbenv)->flags, DB_ENV_DATABASE_LOCKING))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_DATABASE_LOCKING))
         f_set(&mfp->flags, MP_DATABASE_LOCKING);
     if (flags_isset(flags, DB_DIRECT))
         f_set(&mfp->flags, MP_DIRECT);
@@ -842,7 +842,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     int deleted, ret, t_ret;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     ret = 0;
 
     /*
@@ -1083,7 +1083,7 @@ int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
     char **names;
 
     names = NULL;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
     hp = R_ADDR(dbmp->reginfo, mp->ftab);
 

@@ -60,7 +60,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     u_int i, n;
 
     env = dbenv->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     switch (flags) {
@@ -74,7 +74,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         return EINVAL;
     }
 
-    ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->repmgr_start", DB_INIT_REP);
+    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_start", DB_INIT_REP);
     if (!env_isset_flags(env, ENV_THREAD)) {
         __db_errx(env, DB_STR("3636", "Replication Manager needs an environment with DB_THREAD"));
         return EINVAL;
@@ -377,7 +377,7 @@ int __repmgr_valid_config(ENV *env, uint32_t flags)
     DB_REP *db_rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     DB_ASSERT(env, REP_ON(env));
@@ -405,7 +405,7 @@ static int __repmgr_start_msg_threads(ENV *env, u_int n)
     REPMGR_RUNNABLE *messenger;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     DB_ASSERT(env, db_rep->athreads >= n);
     while (db_rep->nthreads < n) {
         if ((ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &messenger)) != 0)
@@ -450,7 +450,7 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
     }
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     DB_ASSERT(env, REP_ON(env));
     rep = db_rep->region;
 
@@ -544,7 +544,7 @@ int __repmgr_autostart(ENV *env)
     REP *rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     DB_ASSERT(env, REP_ON(env));
@@ -585,7 +585,7 @@ int __repmgr_start_selector(ENV *env)
     REPMGR_RUNNABLE *selector;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     if ((ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &selector)) != 0)
         return ret;
     selector->run = __repmgr_select_thread;
@@ -617,7 +617,7 @@ int __repmgr_close(ENV *env)
     int ret;
     u_int i;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     ret = __repmgr_stop(env);
@@ -647,7 +647,7 @@ int __repmgr_stop(ENV *env)
     u_int i;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if (db_rep->selector != NULL) {
         if (db_rep->repmgr_status != stopped) {
@@ -690,7 +690,7 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
     int ret;
 
     env = dbenv->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->repmgr_set_ack_policy", DB_INIT_REP);
@@ -733,7 +733,7 @@ int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
     REP *rep;
 
     env = dbenv->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     *policy = REP_ON(env) ? rep->perm_policy : db_rep->perm_policy;
@@ -783,7 +783,7 @@ int __repmgr_stop_threads(ENV *env)
     DB_REP *db_rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     db_rep->repmgr_status = stopped;
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Stopping repmgr threads"));
@@ -826,7 +826,7 @@ static int __repmgr_await_threads(ENV *env)
     int ret, t_ret;
     u_int i;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     /*
@@ -891,7 +891,7 @@ int __repmgr_local_site(DB_ENV *dbenv, DB_SITE **sitep)
     ENV *env;
 
     env = dbenv->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if (!IS_VALID_EID(db_rep->self_eid))
         return DB_NOTFOUND;
@@ -929,7 +929,7 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
     env = dbenv->env;
     if ((ret = __db_fchk(env, "DB_ENV->repmgr_channel", flags, 0)) != 0)
         return ret;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (db_rep->selector == NULL) {
@@ -1034,7 +1034,7 @@ static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
     SITEINFO *base, *p;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     MUTEX_LOCK(env, rep->mtx_repmgr);
@@ -1045,7 +1045,7 @@ static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
     }
     DB_ASSERT(env, rep->siteinfo_off != INVALID_ROFF);
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     base = R_ADDR(infop, rep->siteinfo_off);
     p = &base[eid];
     netaddr->host = R_ADDR(infop, p->addr.host);
@@ -1067,7 +1067,7 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
     __repmgr_version_confirmation_args conf;
     int alloc, locked, ret, unused;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     alloc = locked = FALSE;
 
     if ((ret = get_shared_netaddr(env, eid, &netaddr)) != 0)
@@ -1179,7 +1179,7 @@ int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
     if (APP_IS_BASEAPI(env))
         return (repmgr_only(env, "repmgr_msg_dispatch"));
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     db_rep->msg_dispatch = dispatch;
     APP_SET_REPMGR(env);
     return 0;
@@ -1221,7 +1221,7 @@ static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, DBT *msg, uint32_t n
     __repmgr_msg_metadata_args meta;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     memset(&meta, 0, sizeof(meta));
     if (conn == NULL) {
         /* Sending to DB_EID_MASTER when we ourselves are master. */
@@ -1323,7 +1323,7 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
     int eid, ret;
 
     env = channel->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     db_channel = channel->db_channel;
 
@@ -1410,7 +1410,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
 
     channel = db_channel->channel;
     env = channel->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if ((ret = __db_fchk(env, "DB_CHANNEL->send_request", flags, DB_MULTIPLE)) != 0)
         return ret;
@@ -1571,7 +1571,7 @@ static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response
     CHANNEL channel;
     __repmgr_msg_metadata_args meta;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     if (db_rep->msg_dispatch == NULL) {
         __db_errx(env,
                   DB_STR("3655", "No message dispatch call-back function has been configured"));
@@ -1596,7 +1596,7 @@ static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response
                  (f_isset(response->flags, DB_DBT_USERMEM) ? REPMGR_RESPONSE_LIMIT : 0);
     meta.limit = response->ulen;
 
-    (*db_rep->msg_dispatch)(env->dbenv, &db_channel, request, nrequest, DB_REPMGR_NEED_RESPONSE);
+    (*db_rep->msg_dispatch)(env->env_dbenv, &db_channel, request, nrequest, DB_REPMGR_NEED_RESPONSE);
 
     if (!channel.responded) {
         __db_errx(env, DB_STR("3656", "Application failed to provide a response"));
@@ -1663,7 +1663,7 @@ int __repmgr_send_response(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint
 
     channel = db_channel->channel;
     env = channel->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     conn = channel->c.conn;
 
     if ((ret = __db_fchk(env, "DB_CHANNEL->send_msg", flags, 0)) != 0)
@@ -1923,7 +1923,7 @@ int __repmgr_channel_close(DB_CHANNEL *dbchan, uint32_t flags)
     channel = dbchan->channel;
     env = channel->env;
     ret = __db_fchk(env, "DB_CHANNEL->close", flags, 0);
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * Disable connection(s) (if not already done due to an error having
@@ -2016,7 +2016,7 @@ int __repmgr_join_group(ENV *env)
     u_int i;
     int pass, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * Make two passes through the site list.  On the first pass, try
@@ -2076,7 +2076,7 @@ static int join_group_at_site(ENV *env, repmgr_netaddr_t *addrp)
     size_t len;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     LOCK_MUTEX(db_rep->mutex);
     myaddr = SITE_FROM_EID(db_rep->self_eid)->net_addr;
@@ -2296,7 +2296,7 @@ static int site_by_addr(ENV *env, const char *host, u_int port, DB_SITE **sitep)
     int eid, locked, ret;
 
     PANIC_CHECK(env);
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ENV_NOT_CONFIGURED(env, db_rep->region, "repmgr_site", DB_INIT_REP);
     if (APP_IS_BASEAPI(env))
         return (repmgr_only(env, "repmgr_site"));
@@ -2343,7 +2343,7 @@ int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
 
     env = dbenv->env;
     PANIC_CHECK(env);
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if (eid < 0 || eid >= (int)db_rep->site_cnt)
         return DB_NOTFOUND;
@@ -2416,7 +2416,7 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
     int ret;
 
     env = dbsite->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if ((ret = refresh_site(dbsite)) != 0)
         return ret;
@@ -2425,7 +2425,7 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
     site = SITE_FROM_EID(dbsite->eid);
     if (REP_ON(env)) {
         rep = db_rep->region;
-        infop = env->reginfo;
+        infop = env->env_reginfo;
 
         ENV_ENTER(env, ip);
         MUTEX_LOCK(env, rep->mtx_repmgr);
@@ -2453,7 +2453,7 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
     int ret;
 
     env = dbsite->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if ((ret = refresh_site(dbsite)) != 0)
         return ret;
@@ -2490,7 +2490,7 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
     DB_ASSERT(env, IS_VALID_EID(dbsite->eid));
     if (REP_ON(env)) {
         rep = db_rep->region;
-        infop = env->reginfo;
+        infop = env->env_reginfo;
 
         LOCK_MUTEX(db_rep->mutex);
         ENV_ENTER(env, ip);
@@ -2536,7 +2536,7 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
     int locked, ret;
 
     env = dbsite->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     locked = FALSE;
@@ -2592,7 +2592,7 @@ static int refresh_site(DB_SITE *dbsite)
     env = dbsite->env;
     PANIC_CHECK(env);
     if (f_isset(dbsite->flags, DB_SITE_PREOPEN) && REP_ON(env)) {
-        db_rep = env->rep_handle;
+        db_rep = env->env_rep_handle;
         LOCK_MUTEX(db_rep->mutex);
         site = __repmgr_lookup_site(env, dbsite->host, dbsite->port);
         DB_ASSERT(env, site != NULL);
@@ -2634,7 +2634,7 @@ static int __repmgr_remove_site(DB_SITE *dbsite)
     if ((ret = refresh_site(dbsite)) != 0)
         return ret;
     env = dbsite->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (db_rep->repmgr_status != running || !SELECTOR_RUNNING(db_rep)) {

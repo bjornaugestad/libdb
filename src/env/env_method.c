@@ -76,7 +76,7 @@ int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
     if ((ret = __os_calloc(NULL, 1, sizeof(ENV), &env)) != 0)
         goto err;
     dbenv->env = env;
-    env->dbenv = dbenv;
+    env->env_dbenv = dbenv;
 
     if ((ret = __db_env_init(dbenv)) != 0 || (ret = __lock_env_create(dbenv)) != 0 ||
         (ret = __log_env_create(dbenv)) != 0 || (ret = __memp_env_create(dbenv)) != 0 ||
@@ -357,12 +357,12 @@ static int __db_env_init(DB_ENV *dbenv)
     dbenv->thread_id_string = __env_thread_id_string;
 
     env = dbenv->env;
-    __os_id(NULL, &env->pid_cache, NULL);
+    __os_id(NULL, &env->env_pid_cache, NULL);
 
-    env->db_ref = 0;
+    env->env_db_ref = 0;
     env->log_verify_wrap = __log_verify_wrap;
-    env->data_len = ENV_DEF_DATA_LEN;
-    TAILQ_INIT(&env->fdlist);
+    env->env_data_len = ENV_DEF_DATA_LEN;
+    TAILQ_INIT(&env->env_fdlist);
 
     if (!__db_isbigendian())
         env_set_flags(env, ENV_LITTLEENDIAN);
@@ -398,7 +398,7 @@ static int __env_get_home(DB_ENV *dbenv, const char **homep)
     env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_home");
-    *homep = env->db_home;
+    *homep = env->env_db_home;
 
     return 0;
 }
@@ -414,39 +414,39 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
 
     switch (type) {
     case DB_MEM_LOCK:
-        ENV_NOT_CONFIGURED(env, env->lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
+        ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
         if (LOCKING_ON(env))
-            *countp = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_initlocks;
+            *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initlocks;
         else
             *countp = dbenv->lk_init;
         break;
     case DB_MEM_LOCKOBJECT:
-        ENV_NOT_CONFIGURED(env, env->lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
+        ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
         if (LOCKING_ON(env))
-            *countp = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_initobjects;
+            *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initobjects;
         else
             *countp = dbenv->lk_init_objects;
         break;
     case DB_MEM_LOCKER:
-        ENV_NOT_CONFIGURED(env, env->lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
+        ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
         if (LOCKING_ON(env))
-            *countp = ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->stat.st_initlockers;
+            *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initlockers;
         else
             *countp = dbenv->lk_init_lockers;
         break;
     case DB_MEM_LOGID:
-        ENV_NOT_CONFIGURED(env, env->lg_handle, "DB_ENV->get_memory_init", DB_INIT_LOG);
+        ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_memory_init", DB_INIT_LOG);
 
         if (LOGGING_ON(env))
-            *countp = ((LOG *)env->lg_handle->reginfo.primary)->stat.st_fileid_init;
+            *countp = ((LOG *)env->env_lg_handle->reginfo.primary)->stat.st_fileid_init;
         else
             *countp = dbenv->lg_fileid_init;
         break;
     case DB_MEM_TRANSACTION:
-        ENV_NOT_CONFIGURED(env, env->tx_handle, "DB_ENV->memory_init", DB_INIT_TXN);
+        ENV_NOT_CONFIGURED(env, env->env_tx_handle, "DB_ENV->memory_init", DB_INIT_TXN);
 
         if (TXN_ON(env))
-            *countp = ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->inittxns;
+            *countp = ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->inittxns;
         else
             *countp = dbenv->tx_init;
         break;
@@ -501,8 +501,8 @@ int __env_get_memory_max(DB_ENV *dbenv, uint32_t *gbytes, uint32_t *bytes)
     env = dbenv->env;
 
     if (env_isset_flags(env, ENV_OPEN_CALLED)) {
-        *gbytes = (uint32_t)(env->reginfo->rp->max / GIGABYTE);
-        *bytes = (uint32_t)(env->reginfo->rp->max % GIGABYTE);
+        *gbytes = (uint32_t)(env->env_reginfo->rp->max / GIGABYTE);
+        *bytes = (uint32_t)(env->env_reginfo->rp->max % GIGABYTE);
     } else {
         *gbytes = (uint32_t)(dbenv->memory_max / GIGABYTE);
         *bytes = (uint32_t)(dbenv->memory_max % GIGABYTE);
@@ -582,7 +582,7 @@ int __env_get_encrypt_flags(DB_ENV *dbenv, uint32_t *flagsp)
     env = dbenv->env;
 
 #ifdef HAVE_CRYPTO
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     if (db_cipher != NULL && db_cipher->alg == CIPHER_AES)
         *flagsp = DB_ENCRYPT_AES;
     else
@@ -621,9 +621,9 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     if (!CRYPTO_ON(env)) {
         if ((ret = __os_calloc(env, 1, sizeof(DB_CIPHER), &db_cipher)) != 0)
             goto err;
-        env->crypto_handle = db_cipher;
+        env->env_crypto_handle = db_cipher;
     } else
-        db_cipher = env->crypto_handle;
+        db_cipher = env->env_crypto_handle;
 
     if (dbenv->passwd != NULL)
         __os_free(dbenv->passwd);
@@ -658,7 +658,7 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
 err1:
     __os_free(dbenv->passwd);
     __os_free(db_cipher);
-    env->crypto_handle = NULL;
+    env->env_crypto_handle = NULL;
 err:
     ENV_LEAVE(env, ip);
     return ret;
@@ -733,14 +733,14 @@ static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 
     env = dbenv->env;
     /* Some flags are persisted in the regions. */
-    if (env->reginfo != NULL && ((REGENV *)env->reginfo->primary)->panic != 0)
+    if (env->env_reginfo != NULL && ((REGENV *)env->env_reginfo->primary)->panic != 0)
         fld_set(&(*flagsp), DB_PANIC_ENVIRONMENT);
 
     /* If the hotbackup counter is positive, set the flag indicating so. */
     if (TXN_ON(env)) {
         ENV_ENTER(env, ip);
         TXN_SYSTEM_LOCK(env);
-        if (((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_hotbackup > 0)
+        if (((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_hotbackup > 0)
             fld_set(&(*flagsp), DB_HOTBACKUP_IN_PROGRESS);
         TXN_SYSTEM_UNLOCK(env);
         ENV_LEAVE(env, ip);
@@ -821,7 +821,7 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
      */
     if (flags_isset(flags, DB_HOTBACKUP_IN_PROGRESS)) {
         /* You can't take a hot backup without transactions. */
-        ENV_REQUIRES_CONFIG(env, env->tx_handle, "DB_ENV->set_flags: DB_HOTBACKUP_IN_PROGRESS",
+        ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_ENV->set_flags: DB_HOTBACKUP_IN_PROGRESS",
                             DB_INIT_TXN);
 
         ENV_ENTER(env, ip);
@@ -846,7 +846,7 @@ int __env_set_backup(ENV *env, int on)
     DB_TXNREGION *tenv;
     int needs_checkpoint, ret;
 
-    tenv = (DB_TXNREGION *)env->tx_handle->reginfo.primary;
+    tenv = (DB_TXNREGION *)env->env_tx_handle->reginfo.primary;
     needs_checkpoint = 0;
 
     TXN_SYSTEM_LOCK(env);
@@ -1003,13 +1003,13 @@ static int __env_get_metadata_dir(DB_ENV *dbenv, const char **dirp)
 int __env_set_data_len(DB_ENV *dbenv, uint32_t data_len)
 {
 
-    dbenv->env->data_len = data_len;
+    dbenv->env->env_data_len = data_len;
     return 0;
 }
 
 static int __env_get_data_len(DB_ENV *dbenv, uint32_t *data_lenp)
 {
-    *data_lenp = dbenv->env->data_len;
+    *data_lenp = dbenv->env->env_data_len;
     return 0;
 }
 
@@ -1060,7 +1060,7 @@ format_err:
     if ((ret = __os_strdup(env, mode, &dbenv->intermediate_dir_mode)) != 0)
         return ret;
 
-    env->dir_mode = (int)t;
+    env->env_dir_mode = (int)t;
     return 0;
 }
 
@@ -1187,7 +1187,7 @@ static int __env_get_isalive(DB_ENV *dbenv,
 
     env = dbenv->env;
 
-    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->thr_nbucket == 0) {
+    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
         __db_errx(env, DB_STR("1562", "is_alive method specified but no thread region allocated"));
         return EINVAL;
     }
@@ -1206,7 +1206,7 @@ static int __env_set_isalive(DB_ENV *dbenv,
 
     env = dbenv->env;
 
-    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->thr_nbucket == 0) {
+    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
         __db_errx(env, DB_STR("1563", "is_alive method specified but no thread region allocated"));
         return EINVAL;
     }

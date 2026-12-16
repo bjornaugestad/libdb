@@ -138,7 +138,7 @@ static int __env_print_stats(ENV *env, uint32_t flags)
     REGINFO *infop;
     char lbuf[64], tagbuf[128], time_buf[CTIME_BUFLEN];
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     if (flags_isset(flags, DB_STAT_ALL)) {
@@ -230,7 +230,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     DB_MSGBUF mb;
     char **p;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     DB_MSGBUF_INIT(&mb);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
@@ -366,43 +366,43 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     uint32_t i;
     char time_buf[CTIME_BUFLEN];
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    STAT_POINTER("DB_ENV", env->dbenv);
-    __mutex_print_debug_single(env, "ENV handle mutex", env->mtx_env, flags);
+    STAT_POINTER("DB_ENV", env->env_dbenv);
+    __mutex_print_debug_single(env, "ENV handle mutex", env->env_mtx_env, flags);
 
-    STAT_STRING("Home", env->db_home);
-    __db_prflags(env, NULL, env->open_flags, ofn, NULL, "\tOpen flags");
-    STAT_FMT("Mode", "%#o", int, env->db_mode);
+    STAT_STRING("Home", env->env_db_home);
+    __db_prflags(env, NULL, env->env_open_flags, ofn, NULL, "\tOpen flags");
+    STAT_FMT("Mode", "%#o", int, env->env_db_mode);
 
-    STAT_ULONG("Pid cache", env->pid_cache);
+    STAT_ULONG("Pid cache", env->env_pid_cache);
 
-    STAT_ISSET("Lockfhp", env->lockfhp);
+    STAT_ISSET("Lockfhp", env->env_lockfhp);
 
     STAT_ISSET("Locker", env->env_lref);
 
-    STAT_ISSET("Internal recovery table", env->recover_dtab.int_dispatch);
-    STAT_ULONG("Number of recovery table slots", env->recover_dtab.int_size);
-    STAT_ISSET("External recovery table", env->recover_dtab.ext_dispatch);
-    STAT_ULONG("Number of recovery table slots", env->recover_dtab.ext_size);
+    STAT_ISSET("Internal recovery table", env->env_recover_dtab.int_dispatch);
+    STAT_ULONG("Number of recovery table slots", env->env_recover_dtab.int_size);
+    STAT_ISSET("External recovery table", env->env_recover_dtab.ext_dispatch);
+    STAT_ULONG("Number of recovery table slots", env->env_recover_dtab.ext_size);
 
-    STAT_ULONG("Thread hash buckets", env->thr_nbucket);
-    STAT_ISSET("Thread hash table", env->thr_hashtab);
+    STAT_ULONG("Thread hash buckets", env->env_thr_nbucket);
+    STAT_ISSET("Thread hash table", env->env_thr_hashtab);
 
-    __mutex_print_debug_single(env, "ENV list of DB handles mutex", env->mtx_dblist, flags);
-    STAT_LONG("DB reference count", env->db_ref);
+    __mutex_print_debug_single(env, "ENV list of DB handles mutex", env->env_mtx_dblist, flags);
+    STAT_LONG("DB reference count", env->env_db_ref);
 
-    __mutex_print_debug_single(env, "MT mutex", env->mtx_mt, flags);
+    __mutex_print_debug_single(env, "MT mutex", env->env_mtx_mt, flags);
 
-    STAT_ISSET("Crypto handle", env->crypto_handle);
-    STAT_ISSET("Lock handle", env->lk_handle);
-    STAT_ISSET("Log handle", env->lg_handle);
-    STAT_ISSET("Cache handle", env->mp_handle);
-    STAT_ISSET("Mutex handle", env->mutex_handle);
-    STAT_ISSET("Replication handle", env->rep_handle);
-    STAT_ISSET("Txn handle", env->tx_handle);
+    STAT_ISSET("Crypto handle", env->env_crypto_handle);
+    STAT_ISSET("Lock handle", env->env_lk_handle);
+    STAT_ISSET("Log handle", env->env_lg_handle);
+    STAT_ISSET("Cache handle", env->env_mp_handle);
+    STAT_ISSET("Mutex handle", env->env_mutex_handle);
+    STAT_ISSET("Replication handle", env->env_rep_handle);
+    STAT_ISSET("Txn handle", env->env_tx_handle);
 
     STAT_ISSET("User copy", env->dbt_usercopy);
 
@@ -468,18 +468,18 @@ static int __env_print_thread(ENV *env)
     uint32_t i;
     char buf[DB_THREADID_STRLEN];
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /* The thread table may not be configured. */
-    if ((htab = env->thr_hashtab) == NULL)
+    if ((htab = env->env_thr_hashtab) == NULL)
         return 0;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "Thread tracking information");
 
     /* Dump out the info we have on thread tracking. */
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     thread = R_ADDR(infop, renv->thread_off);
     STAT_ULONG("Thread blocks allocated", thread->thr_count);
@@ -488,7 +488,7 @@ static int __env_print_thread(ENV *env)
 
     /* Dump out the info we have on active threads. */
     __db_msg(env, "Thread status blocks:");
-    for (i = 0; i < env->thr_nbucket; i++)
+    for (i = 0; i < env->env_thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
         {
             if (ip->dbth_state == THREAD_SLOT_NOT_IN_USE)
@@ -496,7 +496,7 @@ static int __env_print_thread(ENV *env)
             __db_msg(env, "\tprocess/thread %s: %s",
                      dbenv->thread_id_string(dbenv, ip->dbth_pid, ip->dbth_tid, buf),
                      __env_thread_state_print(ip->dbth_state));
-            list = R_ADDR(env->reginfo, ip->dbth_pinlist);
+            list = R_ADDR(env->env_reginfo, ip->dbth_pinlist);
             for (lp = list; lp < &list[ip->dbth_pinmax]; lp++) {
                 if (lp->b_ref == INVALID_ROFF)
                     continue;
@@ -514,18 +514,18 @@ static int __env_print_fh(ENV *env)
 {
     DB_FH *fhp;
 
-    if (TAILQ_FIRST(&env->fdlist) == NULL)
+    if (TAILQ_FIRST(&env->env_fdlist) == NULL)
         return 0;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "Environment file handle information");
 
-    MUTEX_LOCK(env, env->mtx_env);
+    MUTEX_LOCK(env, env->env_mtx_env);
 
-    TAILQ_FOREACH(fhp, &env->fdlist, q)
+    TAILQ_FOREACH(fhp, &env->env_fdlist, q)
     __db_print_fh(env, NULL, fhp, 0);
 
-    MUTEX_UNLOCK(env, env->mtx_env);
+    MUTEX_UNLOCK(env, env->env_mtx_env);
 
     return 0;
 }
@@ -652,14 +652,14 @@ const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
     db_mutex_t regenv;
     int lk, tx, lg;
 
-    if (env->reginfo == NULL || mutex == MUTEX_INVALID ||
-        (regenv = ((REGENV *)env->reginfo->primary)->mtx_regenv) != mutex)
+    if (env->env_reginfo == NULL || mutex == MUTEX_INVALID ||
+        (regenv = ((REGENV *)env->env_reginfo->primary)->mtx_regenv) != mutex)
         return NULL;
-    lk = env->lk_handle != NULL &&
-         ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->mtx_region == regenv;
-    tx = env->tx_handle != NULL &&
-         ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->mtx_region == regenv;
-    lg = env->lg_handle != NULL && ((LOG *)env->lg_handle->reginfo.primary)->mtx_region == regenv;
+    lk = env->env_lk_handle != NULL &&
+         ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->mtx_region == regenv;
+    tx = env->env_tx_handle != NULL &&
+         ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->mtx_region == regenv;
+    lg = env->env_lg_handle != NULL && ((LOG *)env->env_lg_handle->reginfo.primary)->mtx_region == regenv;
     (void)snprintf(buf, len, "env latch mtx_regenv, shared by%s%s%s", lk ? " lock" : "",
                    tx ? " txn" : "", lg ? " log" : "");
     return buf;

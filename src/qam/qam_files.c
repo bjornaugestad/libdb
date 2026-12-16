@@ -278,7 +278,7 @@ alloc:
         }
         if (f_isset(dbp->flags, DB_AM_RDONLY))
             openflags |= DB_RDONLY;
-        if (f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB))
+        if (f_isset((env->env_dbenv)->flags, DB_ENV_DIRECT_DB))
             openflags |= DB_DIRECT;
         if ((ret = __memp_fopen(mpf, NULL, buf, NULL, openflags, qp->mode, dbp->pgsize)) != 0) {
             array->mpfarray[offset].mpf = NULL;

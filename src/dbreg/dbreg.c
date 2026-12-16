@@ -96,7 +96,7 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
     void *p;
 
     env = dbp->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     infop = &dblp->reginfo;
 
     fnp = NULL;
@@ -215,7 +215,7 @@ int __dbreg_teardown_int(ENV *env, FNAME *fnp)
 
     if (f_isset(fnp->flags, DB_FNAME_NOTLOGGED))
         return 0;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     infop = &dblp->reginfo;
 #ifdef HAVE_STATISTICS
     lp = dblp->reginfo.primary;
@@ -251,7 +251,7 @@ int __dbreg_new_id(DB *dbp, DB_TXN *txn)
     int ret;
 
     env = dbp->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     fnp = dbp->log_filename;
 
@@ -282,7 +282,7 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
     int ret;
 
     env = dbp->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     fnp = dbp->log_filename;
 
@@ -354,7 +354,7 @@ int __dbreg_assign_id(DB *dbp, int32_t id, int deleted)
     int ret;
 
     env = dbp->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     fnp = dbp->log_filename;
 
@@ -451,7 +451,7 @@ int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
      * If our fid generation in replication has changed, this fid
      * should not be reused
      */
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     push = (!f_isset(dbp->flags, DB_AM_RECOVER) || IS_RECOVERING(env)) &&
            (!REP_ON(env) || ((REP *)db_rep->region)->gen == dbp->fid_gen);
 
@@ -468,7 +468,7 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
     int32_t id;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     ret = 0;
 
@@ -525,7 +525,7 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
     int ret, t_ret;
 
     env = dbp->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     fnp = dbp->log_filename;
 
@@ -549,7 +549,7 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
     if (fnp->txn_ref > 1) {
         MUTEX_LOCK(env, dbp->mutex);
         if (fnp->txn_ref > 1) {
-            if ((t_ret = __dbreg_rem_dbentry(env->lg_handle, fnp->id)) != 0 && ret == 0)
+            if ((t_ret = __dbreg_rem_dbentry(env->env_lg_handle, fnp->id)) != 0 && ret == 0)
                 ret = t_ret;
 
             /*
@@ -593,7 +593,7 @@ int __dbreg_close_id_int(ENV *env, FNAME *fnp, uint32_t op, int locked)
     int ret, t_ret;
 
     DB_ASSERT(env, fnp->txn_ref == 1);
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     if (fnp->id == DB_LOGFILEID_INVALID)
@@ -636,13 +636,13 @@ int __dbreg_failchk(ENV *env)
     char buf[DB_THREADID_STRLEN];
     db_threadid_t unused;
 
-    if ((dblp = env->lg_handle) == NULL)
+    if ((dblp = env->env_lg_handle) == NULL)
         return 0;
 
     unused = 0;
 
     lp = dblp->reginfo.primary;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     ret = 0;
 
     MUTEX_LOCK(env, lp->mtx_filelist);
@@ -686,7 +686,7 @@ int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
     DB_LSN r_unused;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     ret = 0;
 
     if (fnp->fname_off == INVALID_ROFF)
@@ -737,7 +737,7 @@ static int __dbreg_push_id(ENV *env, int32_t id)
     int32_t *stack, *newstack;
     int ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     infop = &dblp->reginfo;
     lp = infop->primary;
 
@@ -776,7 +776,7 @@ static int __dbreg_pop_id(ENV *env, int32_t *id)
     LOG *lp;
     int32_t *stack;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     /* Do we have anything to pop? */
@@ -804,7 +804,7 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
     int32_t *stack;
     u_int i;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     if (id >= lp->fid_max)
@@ -850,7 +850,7 @@ int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
     int i, ret;
 
     env = dbp->env;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     fnp = dbp->log_filename;
 

@@ -360,8 +360,8 @@ int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
 
     if ((td = txn->td) == NULL)
         return 0;
-    mgr = env->tx_handle;
-    dblp = env->lg_handle;
+    mgr = env->env_tx_handle;
+    dblp = env->env_lg_handle;
     fname_off = R_OFFSET(&dblp->reginfo, fname);
     ldbs = R_ADDR(&mgr->reginfo, td->log_dbs);
     for (i = 0, np = ldbs; i < td->nlog_dbs; i++, np++)
@@ -382,8 +382,8 @@ int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
 
     if ((td = txn->td) == NULL)
         return 0;
-    mgr = env->tx_handle;
-    dblp = env->lg_handle;
+    mgr = env->env_tx_handle;
+    dblp = env->env_lg_handle;
     fname_off = R_OFFSET(&dblp->reginfo, fname);
 
     /* See if we already have a ref to this DB handle. */
@@ -435,8 +435,8 @@ int __txn_dref_fname(ENV *env, DB_TXN *txn)
     if (td->nlog_dbs == 0)
         return 0;
 
-    mgr = env->tx_handle;
-    dblp = env->lg_handle;
+    mgr = env->env_tx_handle;
+    dblp = env->env_lg_handle;
     ret = 0;
 
     ptd = txn->parent != NULL ? txn->parent->td : NULL;
@@ -606,7 +606,7 @@ int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
 
     skip = 0;
     TXN_SYSTEM_LOCK(env);
-    if (((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_hotbackup > 0)
+    if (((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_hotbackup > 0)
         skip = 1;
     TXN_SYSTEM_UNLOCK(env);
     if (skip)

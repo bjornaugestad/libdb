@@ -33,7 +33,7 @@ int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_stat", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_stat", DB_INIT_LOCK);
 
     if ((ret = __db_fchk(env, "DB_ENV->lock_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -59,7 +59,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
     uintmax_t tmp_wait, tmp_nowait;
 
     *statp = NULL;
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
 
     if ((ret = __os_umalloc(env, sizeof(*stats), &stats)) != 0)
         return ret;
@@ -200,7 +200,7 @@ int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_stat_print", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_stat_print", DB_INIT_LOCK);
 
 #define DB_STAT_LOCK_FLAGS                                                                         \
     (DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR | DB_STAT_LOCK_CONF | DB_STAT_LOCK_LOCKERS |      \
@@ -254,7 +254,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     uint32_t i;
     uint32_t wait, nowait;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
 
     for (i = 0; i < region->object_t_size; i++) {
@@ -345,7 +345,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     __db_dl_pct(env, "The number of region locks that required waiting", (u_long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait),
                 __env_regenv_tag(env,
-                                 ((DB_LOCKREGION *)env->lk_handle->reginfo.primary)->mtx_region,
+                                 ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->mtx_region,
                                  tagbuf, sizeof(tagbuf)));
     __db_dl(env, "Maximum hash bucket length", (u_long)sp->st_hash_len);
 
@@ -383,7 +383,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     __db_util_pct(
         env, "SSI committed-reader SIREAD markers live",
         (u_long)atomic_read_relaxed(
-            &((DB_LOCKREGION *)((DB_LOCKTAB *)env->lk_handle)->reginfo.primary)->nsireaders),
+            &((DB_LOCKREGION *)((DB_LOCKTAB *)env->env_lk_handle)->reginfo.primary)->nsireaders),
         (u_long)(sp->st_objects / SI_CLEANUP_TRIGGER_DIV));
 
     __os_ufree(sp);
@@ -406,7 +406,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     int fl_locked, i, j;
     uint32_t k;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     lrp = lt->reginfo.primary;
     DB_MSGBUF_INIT(&mb);
 
@@ -474,7 +474,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
          * names to resolve then, and fl_locked stays 0 so nothing tries.
          */
         fl_locked = 0;
-        if ((dblp = env->lg_handle) != NULL) {
+        if ((dblp = env->env_lg_handle) != NULL) {
             lg = dblp->reginfo.primary;
             MUTEX_LOCK(env, lg->mtx_filelist);
             fl_locked = 1;
@@ -506,7 +506,7 @@ static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKE
 
     __db_msgadd(env, mbp, "%8lx dd=%2ld locks held %-4d write locks %-4d pid/thread %s",
                 (u_long)lip->id, (long)lip->dd_id, lip->nlocks, lip->nwrites,
-                env->dbenv->thread_id_string(env->dbenv, lip->pid, lip->tid, buf));
+                env->env_dbenv->thread_id_string(env->env_dbenv, lip->pid, lip->tid, buf));
     __db_msgadd(env, mbp, " flags %-4x priority %-10u", lip->flags, lip->priority);
 
     if (timespecisset(&lip->tx_expire)) {

@@ -61,7 +61,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     char *p, *pass;
     char t1[CTIME_BUFLEN], t2[CTIME_BUFLEN], time_buf[CTIME_BUFLEN];
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     logc = NULL;
     ckp_args = NULL;
     hi_txn = TXN_MAXIMUM;
@@ -74,20 +74,20 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
      * Get the log size.  No locking required because we're single-threaded
      * during recovery.
      */
-    log_size = ((LOG *)env->lg_handle->reginfo.primary)->log_size;
+    log_size = ((LOG *)env->env_lg_handle->reginfo.primary)->log_size;
 
     /*
      * If we need to, update the env handle timestamp.
      */
     if (update && REP_ON(env)) {
-        infop = env->reginfo;
+        infop = env->env_reginfo;
         renv = infop->primary;
         (void)time(&renv->rep_timestamp);
     }
 
     /* Set in-recovery flags. */
-    f_set(&(env->lg_handle)->flags, DBLOG_RECOVER);
-    region = env->tx_handle->reginfo.primary;
+    f_set(&(env->env_lg_handle)->flags, DBLOG_RECOVER);
+    region = env->env_tx_handle->reginfo.primary;
     f_set(&region->flags, TXN_IN_RECOVERY);
 
     /* Allocate a cursor for the log. */
@@ -378,7 +378,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
         }
 
         tlsn = lsn;
-        ret = __db_dispatch(env, &env->recover_dtab, &data, &tlsn, DB_TXN_BACKWARD_ROLL, txninfo);
+        ret = __db_dispatch(env, &env->env_recover_dtab, &data, &tlsn, DB_TXN_BACKWARD_ROLL, txninfo);
         if (ret != 0) {
             if (ret != DB_TXN_CKP)
                 goto msgerr;
@@ -419,7 +419,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
         }
 
         tlsn = lsn;
-        ret = __db_dispatch(env, &env->recover_dtab, &data, &tlsn, DB_TXN_FORWARD_ROLL, txninfo);
+        ret = __db_dispatch(env, &env->env_recover_dtab, &data, &tlsn, DB_TXN_FORWARD_ROLL, txninfo);
         if (ret != 0) {
             if (ret != DB_TXN_CKP)
                 goto msgerr;
@@ -520,7 +520,7 @@ done:
     } else {
         if ((ret = __dbreg_mark_restored(env)) != 0)
             goto err;
-        f_set(&(env->lg_handle)->flags, DBLOG_OPENFILES);
+        f_set(&(env->env_lg_handle)->flags, DBLOG_OPENFILES);
     }
 
     if (max_lsn != NULL) {
@@ -597,7 +597,7 @@ err:
 
     dbenv->tx_timestamp = 0;
 
-    f_clear(&(env->lg_handle)->flags, DBLOG_RECOVER);
+    f_clear(&(env->env_lg_handle)->flags, DBLOG_RECOVER);
     f_clear(&region->flags, TXN_IN_RECOVERY);
 
     return ret;
@@ -757,14 +757,14 @@ int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *o
     uint32_t log_size;
     int progress, ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * XXX
      * Get the log size.  No locking required because we're single-threaded
      * during recovery.
      */
-    log_size = ((LOG *)env->lg_handle->reginfo.primary)->log_size;
+    log_size = ((LOG *)env->env_lg_handle->reginfo.primary)->log_size;
 
     lsn = *open_lsn;
     for (;;) {
@@ -775,7 +775,7 @@ int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *o
         }
 
         tlsn = lsn;
-        ret = __db_dispatch(env, &env->recover_dtab, data, &tlsn,
+        ret = __db_dispatch(env, &env->env_recover_dtab, data, &tlsn,
                             in_recovery ? DB_TXN_OPENFILES : DB_TXN_POPENFILES, txninfo);
         if (ret != 0 && ret != DB_TXN_CKP) {
             __db_errx(env, DB_STR_A("1521", "Recovery function for LSN %lu %lu failed", "%lu %lu"),
@@ -812,25 +812,25 @@ int __env_init_rec(ENV *env, uint32_t version)
      * functions.  Then we overwrite only specific entries based on
      * each previous version we support.
      */
-    if ((ret = __bam_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __bam_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __crdel_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __crdel_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __db_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __db_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __dbreg_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __dbreg_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __fop_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __fop_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __ham_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __ham_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __heap_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __heap_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __qam_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __qam_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __repmgr_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __repmgr_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
-    if ((ret = __txn_init_recover(env, &env->recover_dtab)) != 0)
+    if ((ret = __txn_init_recover(env, &env->env_recover_dtab)) != 0)
         goto err;
 
     /*
@@ -891,27 +891,27 @@ static int __env_init_rec_42(ENV *env)
 {
     int ret;
 
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_relink_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_relink_42_recover,
                                      DB___db_relink_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_pg_alloc_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_pg_alloc_42_recover,
                                      DB___db_pg_alloc_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_pg_free_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_pg_free_42_recover,
                                      DB___db_pg_free_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_pg_freedata_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_pg_freedata_42_recover,
                                      DB___db_pg_freedata_42)) != 0)
         goto err;
 #ifdef HAVE_HASH
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __ham_metagroup_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __ham_metagroup_42_recover,
                                      DB___ham_metagroup_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __ham_groupalloc_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __ham_groupalloc_42_recover,
                                      DB___ham_groupalloc_42)) != 0)
         goto err;
 #endif
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __txn_ckp_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __txn_ckp_42_recover,
                                      DB___txn_ckp_42)) != 0)
         goto err;
 err:
@@ -922,13 +922,13 @@ static int __env_init_rec_43(ENV *env)
 {
     int ret;
 
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __bam_relink_43_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __bam_relink_43_recover,
                                      DB___bam_relink_43)) != 0)
         goto err;
     /*
      * We want to use the 4.2-based txn_regop record.
      */
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __txn_regop_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __txn_regop_42_recover,
                                      DB___txn_regop_42)) != 0)
         goto err;
 err:
@@ -939,7 +939,7 @@ static int __env_init_rec_46(ENV *env)
 {
     int ret;
 
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __bam_merge_44_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __bam_merge_44_recover,
                                      DB___bam_merge_44)) != 0)
         goto err;
 
@@ -951,22 +951,22 @@ static int __env_init_rec_47(ENV *env)
 {
     int ret;
 
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __bam_split_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __bam_split_42_recover,
                                      DB___bam_split_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_pg_sort_44_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_pg_sort_44_recover,
                                      DB___db_pg_sort_44)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __fop_create_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __fop_create_42_recover,
                                      DB___fop_create_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __fop_write_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __fop_write_42_recover,
                                      DB___fop_write_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __fop_rename_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __fop_rename_42_recover,
                                      DB___fop_rename_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __fop_rename_noundo_46_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __fop_rename_noundo_46_recover,
                                      DB___fop_rename_noundo_46)) != 0)
         goto err;
 
@@ -977,23 +977,23 @@ err:
 static int __env_init_rec_48(ENV *env)
 {
     int ret;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_pg_sort_44_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_pg_sort_44_recover,
                                      DB___db_pg_sort_44)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_addrem_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_addrem_42_recover,
                                      DB___db_addrem_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __db_big_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __db_big_42_recover,
                                      DB___db_big_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __bam_split_48_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __bam_split_48_recover,
                                      DB___bam_split_48)) != 0)
         goto err;
 #ifdef HAVE_HASH
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __ham_insdel_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __ham_insdel_42_recover,
                                      DB___ham_insdel_42)) != 0)
         goto err;
-    if ((ret = __db_add_recovery_int(env, &env->recover_dtab, __ham_replace_42_recover,
+    if ((ret = __db_add_recovery_int(env, &env->env_recover_dtab, __ham_replace_42_recover,
                                      DB___ham_replace_42)) != 0)
         goto err;
 #endif

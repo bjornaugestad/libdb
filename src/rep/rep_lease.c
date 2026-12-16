@@ -33,9 +33,9 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
     int master, ret;
     size_t len;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     timespecclear(&mytime);
 
@@ -91,7 +91,7 @@ int __rep_islease_granted(ENV *env)
     REP *rep;
     struct timespec mytime;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     /*
      * Get current time and compare against our granted lease.
@@ -117,9 +117,9 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
     int *lease, ret;
     uint32_t i;
 
-    rep = env->rep_handle->region;
+    rep = env->env_rep_handle->region;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     MUTEX_LOCK(env, renv->mtx_regenv);
     /*
@@ -161,7 +161,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     struct timespec msg_time;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     if ((ret = __rep_grant_info_unmarshal(env, &gi, rec->data, rec->size, NULL)) != 0)
         return ret;
@@ -221,7 +221,7 @@ static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
     REP_LEASE_ENTRY *le, *table;
     uint32_t i;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     table = R_ADDR(infop, rep->lease_off);
 
     for (i = 0; i < rep->config_nsites; i++) {
@@ -258,11 +258,11 @@ int __rep_lease_check(ENV *env, int refresh)
     int max_tries, ret, tries;
     uint32_t i, min_leases, valid_leases;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     tries = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
     LOG_SYSTEM_LOCK(env);
     lease_lsn = lp->max_perm_lsn;
@@ -412,9 +412,9 @@ int __rep_lease_expire(ENV *env)
     uint32_t i;
 
     ret = 0;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
 
     if (rep->lease_off != INVALID_ROFF) {
         table = R_ADDR(infop, rep->lease_off);
@@ -443,7 +443,7 @@ db_timeout_t __rep_lease_waittime(ENV *env)
     struct timespec exptime, mytime;
     db_timeout_t to;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     exptime = rep->grant_expire;
     to = 0;

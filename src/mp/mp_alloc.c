@@ -767,7 +767,7 @@ int __memp_purge_obsolete(ENV *env)
     if (!MPOOL_ON(env) || !TXN_ON(env))
         return 0;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
     ret = 0;
     ZERO_LSN(vlsn);
@@ -919,14 +919,14 @@ int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
     uint32_t i;
     int region;
 
-    if ((htab = env->thr_hashtab) == NULL)
+    if ((htab = env->env_thr_hashtab) == NULL)
         return 0;
-    dbenv = env->dbenv;
-    dbmp = env->mp_handle;
+    dbenv = env->env_dbenv;
+    dbmp = env->env_mp_handle;
     b_ref = R_OFFSET(infop, bhp);
     region = (int)(infop - dbmp->reginfo);
 
-    for (i = 0; i < env->thr_nbucket; i++)
+    for (i = 0; i < env->env_thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
         {
             /*
@@ -946,7 +946,7 @@ int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
             if (ALIVE_ON(env) && !dbenv->is_alive(dbenv, ip->dbth_pid, ip->dbth_tid, 0))
                 continue;
 
-            list = R_ADDR(env->reginfo, ip->dbth_pinlist);
+            list = R_ADDR(env->env_reginfo, ip->dbth_pinlist);
             for (lp = list; lp < &list[ip->dbth_pinmax]; lp++)
                 if (lp->b_ref == b_ref && lp->region == region)
                     return 1;

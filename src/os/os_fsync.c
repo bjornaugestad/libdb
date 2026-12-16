@@ -36,7 +36,7 @@ int __os_fsync(ENV *env, DB_FH *fhp)
     DB_ENV *dbenv;
     int ret;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
 

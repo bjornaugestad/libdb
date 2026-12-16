@@ -18,7 +18,7 @@ int __os_mkdir(ENV *env, const char *name, int mode)
     DB_ENV *dbenv;
     int ret;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0129", "fileops: mkdir %s", "%s"), name);
 

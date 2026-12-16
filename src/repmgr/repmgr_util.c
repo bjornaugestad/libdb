@@ -41,7 +41,7 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
     struct timespec t;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     retry = malloc(sizeof(*retry));
     ret = retry == NULL ? ENOMEM : 0;
@@ -90,7 +90,7 @@ int __repmgr_is_server(ENV *env, REPMGR_SITE *site)
     DB_REP *db_rep;
     int cmp;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     cmp = __repmgr_addrcmp(&site->net_addr, &SITE_FROM_EID(db_rep->self_eid)->net_addr);
     DB_ASSERT(env, cmp != 0);
 
@@ -196,7 +196,7 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, u_int por
     u_int i, new_site_max;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     if (db_rep->site_cnt >= db_rep->site_max) {
         new_site_max = db_rep->site_max == 0 ? INITIAL_SITES_ALLOCATION : db_rep->site_max * 2;
         sites = malloc(sizeof(REPMGR_SITE) * new_site_max);
@@ -384,7 +384,7 @@ int __repmgr_prepare_my_addr(ENV *env, DBT *dbt)
     uint8_t *ptr;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     LOCK_MUTEX(db_rep->mutex);
     addr = SITE_FROM_EID(db_rep->self_eid)->net_addr;
     UNLOCK_MUTEX(db_rep->mutex);
@@ -420,7 +420,7 @@ int __repmgr_get_nsites(ENV *env, uint32_t *nsitesp)
     DB_REP *db_rep;
     uint32_t nsites;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * db_rep->region is only attached once the environment is opened, but
@@ -445,7 +445,7 @@ int __repmgr_thread_failure(ENV *env, int why)
 {
     DB_REP *db_rep;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     LOCK_MUTEX(db_rep->mutex);
     (void)__repmgr_stop_threads(env);
     UNLOCK_MUTEX(db_rep->mutex);
@@ -517,7 +517,7 @@ int __repmgr_become_master(ENV *env)
     u_int i;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     dbp = NULL;
     txn = NULL;
 
@@ -635,7 +635,7 @@ int __repmgr_each_connection(ENV *env, CONNECTION_ACTION callback, void *info, i
             ret = t_ret;                                                                           \
     } while (0)
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     /*
@@ -685,7 +685,7 @@ int __repmgr_open(ENV *env, void *rep_)
     REP *rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = rep_;
 
     if ((ret = __mutex_alloc(env, MTX_REPMGR, 0, &rep->mtx_repmgr)) != 0)
@@ -727,8 +727,8 @@ int __repmgr_join(ENV *env, void *rep_)
     u_int i, j;
     int ret;
 
-    db_rep = env->rep_handle;
-    infop = env->reginfo;
+    db_rep = env->env_rep_handle;
+    infop = env->env_reginfo;
     rep = rep_;
     ret = 0;
 
@@ -828,9 +828,9 @@ int __repmgr_env_refresh(ENV *env)
     u_int i;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     ret = 0;
 
     if (env_isset_flags(env, ENV_PRIVATE)) {
@@ -870,8 +870,8 @@ int __repmgr_share_netaddrs(ENV *env, void *rep_, u_int start, u_int limit)
     u_int i, n;
     int eid, ret, touched;
 
-    db_rep = env->rep_handle;
-    infop = env->reginfo;
+    db_rep = env->env_rep_handle;
+    infop = env->env_reginfo;
     renv = infop->primary;
     rep = rep_;
     ret = 0;
@@ -942,13 +942,13 @@ int __repmgr_copy_in_added_sites(ENV *env)
     int ret;
     u_int i;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (rep->siteinfo_off == INVALID_ROFF)
         goto out;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     base = R_ADDR(infop, rep->siteinfo_off);
 
     /* Create private array slots for new sites. */
@@ -995,7 +995,7 @@ int __repmgr_init_new_sites(ENV *env, int from, int limit)
     REPMGR_SITE *site;
     int i, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if (db_rep->selector == NULL)
         return 0;
@@ -1018,8 +1018,8 @@ int __repmgr_failchk(ENV *env)
     REP *rep;
     db_threadid_t unused;
 
-    dbenv = env->dbenv;
-    db_rep = env->rep_handle;
+    dbenv = env->env_dbenv;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     unused = 0;
@@ -1044,7 +1044,7 @@ int __repmgr_master_is_known(ENV *env)
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *master;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * We are the master, or we know of a master and have a healthy
@@ -1072,7 +1072,7 @@ int __repmgr_stable_lsn(ENV *env, DB_LSN *stable_lsn)
     DB_REP *db_rep;
     REP *rep;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (rep->min_log_file != 0 && rep->min_log_file < stable_lsn->file) {
@@ -1128,7 +1128,7 @@ int __repmgr_marshal_member_list(ENV *env, uint8_t **bufp, size_t *lenp)
     u_int i;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     /* Compute a (generous) upper bound on needed buffer size. */
@@ -1299,7 +1299,7 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
     uint32_t i, n;
     int eid, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     /*
      * Membership list consists of membr_vers followed by a number of
@@ -1367,7 +1367,7 @@ int __repmgr_reload_gmdb(ENV *env)
 
     ENV_ENTER(env, ip);
     if ((ret = read_gmdb(env, ip, &buf, &len)) == 0) {
-        env->rep_handle->have_gmdb = TRUE;
+        env->env_rep_handle->have_gmdb = TRUE;
         ret = __repmgr_refresh_membership(env, buf, len);
         free(buf);
     }
@@ -1384,7 +1384,7 @@ int __repmgr_gmdb_version_cmp(ENV *env, uint32_t gen, uint32_t version)
     DB_REP *db_rep;
     uint32_t g, v;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     g = db_rep->member_version_gen;
     v = db_rep->membership_version;
 
@@ -1400,7 +1400,7 @@ int __repmgr_init_save(ENV *env, DBT *dbt)
     size_t len;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     LOCK_MUTEX(db_rep->mutex);
     if (db_rep->site_cnt == 0) {
         dbt->data = NULL;
@@ -1419,7 +1419,7 @@ int __repmgr_init_restore(ENV *env, DBT *dbt)
 {
     DB_REP *db_rep;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     db_rep->restored_list = dbt->data;
     db_rep->restored_list_length = dbt->size;
     return 0;
@@ -1457,7 +1457,7 @@ void __repmgr_fire_conn_err_event(ENV *env, REPMGR_CONNECTION *conn, int err)
     DB_REP *db_rep;
     DB_REPMGR_CONN_ERR info;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     if (conn->type == REP_CONNECTION && IS_VALID_EID(conn->eid)) {
         __repmgr_print_conn_err(env, &SITE_FROM_EID(conn->eid)->net_addr, err);
         info.eid = conn->eid;
@@ -1489,7 +1489,7 @@ int __repmgr_become_client(ENV *env)
     DB_REP *db_rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     LOCK_MUTEX(db_rep->mutex);
     if ((ret = __repmgr_await_gmdbop(env)) == 0)
         db_rep->client_intent = TRUE;
@@ -1507,7 +1507,7 @@ REPMGR_SITE *__repmgr_lookup_site(ENV *env, const char *host, u_int port)
     REPMGR_SITE *site;
     u_int i;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     for (i = 0; i < db_rep->site_cnt; i++) {
         site = &db_rep->sites[i];
 
@@ -1531,7 +1531,7 @@ int __repmgr_find_site(ENV *env, const char *host, u_int port, int *eidp)
     REPMGR_SITE *site;
     int eid, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
     if (REP_ON(env)) {
         rep = db_rep->region;
@@ -1562,7 +1562,7 @@ static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
     REPMGR_SITE *site;
     int eid, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if ((ret = __repmgr_copy_in_added_sites(env)) != 0)
@@ -1612,9 +1612,9 @@ int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t sta
     uint32_t orig;
     int eid, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
 
     DB_ASSERT(env, REP_ON(env));
 
@@ -1699,7 +1699,7 @@ int __repmgr_bcast_parm_refresh(ENV *env)
     int ret;
 
     DB_ASSERT(env, REP_ON(env));
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     LOCK_MUTEX(db_rep->mutex);
     parms.ack_policy = (uint32_t)rep->perm_policy;
@@ -1731,7 +1731,7 @@ int __repmgr_bcast_own_msg(ENV *env, uint32_t type, uint8_t *buf, size_t len)
     int ret;
     u_int i;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     if (!SELECTOR_RUNNING(db_rep))
         return 0;
     FOR_EACH_REMOTE_SITE_INDEX(i)

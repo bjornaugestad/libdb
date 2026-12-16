@@ -68,7 +68,7 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
     int incremented, ret, t_ret;
     uint32_t membership;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     LOCK_MUTEX(db_rep->mutex);
     while ((ret = __repmgr_queue_get(env, &msg, th)) == 0) {
@@ -124,7 +124,7 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
                  * detect it without the need for application
                  * activity.
                  */
-                ret = __rep_flush(env->dbenv);
+                ret = __rep_flush(env->env_dbenv);
             } else {
                 /*
                  * Use heartbeat message to initiate rerequest
@@ -169,7 +169,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     int ret;
 
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     db_channel.channel = &channel;
     db_channel.send_msg = __repmgr_send_response;
@@ -229,7 +229,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
             return 0;
     }
 
-    (*db_rep->msg_dispatch)(env->dbenv, &db_channel, &msg->v.appmsg.segments[0],
+    (*db_rep->msg_dispatch)(env->env_dbenv, &db_channel, &msg->v.appmsg.segments[0],
                             APP_MSG_SEGMENT_COUNT(msg->msg_hdr), flags);
 
     if (f_isset((channel.meta)->flags, REPMGR_REQUEST_MSG_TYPE) && !channel.responded) {
@@ -249,7 +249,7 @@ int __repmgr_send_err_resp(ENV *env, CHANNEL *channel, int err)
     uint8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     msg_hdr.type = REPMGR_RESP_ERROR;
 
     /* Make it non-negative, so we can send on wire without worry. */
@@ -278,7 +278,7 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
     int dirty, ret, t_ret;
     uint32_t generation;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     /*
@@ -380,7 +380,7 @@ int __repmgr_handle_event(ENV *env, uint32_t event, void *info)
 {
     DB_REP *db_rep;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     if (db_rep->selector == NULL) {
         /* Repmgr is not in use, so all events go to application. */
@@ -422,7 +422,7 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
     REPMGR_SITE *site;
     int ack, bcast, eid, master, policy, ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     ret = 0;
     master = rep->master_id;
@@ -603,7 +603,7 @@ static int serve_join_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
     uint32_t status;
     int eid, ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     conn = msg->v.gmdb_msg.conn;
     dbt = &msg->v.gmdb_msg.request;
@@ -676,7 +676,7 @@ static int serve_remove_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *ms
     uint32_t status, type;
     int eid, ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     conn = msg->v.gmdb_msg.conn;
     dbt = &msg->v.gmdb_msg.request;
@@ -799,7 +799,7 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
     uint8_t key_buf[MAX_MSG_BUF];
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     LOCK_MUTEX(db_rep->mutex);
@@ -922,7 +922,7 @@ int __repmgr_update_membership(
 
     DB_ASSERT(env, pstatus == SITE_ADDING || pstatus == SITE_DELETING);
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
 retry:
     txn = NULL;
@@ -1083,7 +1083,7 @@ static int rescind_pending(ENV *env, DB_THREAD_INFO *ip, int eid, uint32_t cur_s
     uint8_t key_buf[MAX_MSG_BUF];
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
 retry:
     if ((ret = __repmgr_setup_gmdb_op(env, ip, NULL, 0)) != 0)
@@ -1123,7 +1123,7 @@ static int incr_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
     uint32_t version;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     version = db_rep->membership_version + 1;
     if ((ret = __repmgr_set_gm_version(env, ip, txn, version)) == 0)
         db_rep->membership_version = version;
@@ -1141,7 +1141,7 @@ int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t 
     size_t len;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     metadata.format = REPMGR_GMDB_FMT_VERSION;
     metadata.version = version;
@@ -1174,7 +1174,7 @@ static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32
     uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     db_rep->active_gmdb_update = gmdb_secondary;
     if ((ret = __txn_begin(env, ip, NULL, &txn, DB_IGNORE_LEASE)) != 0)
@@ -1216,7 +1216,7 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
     DB *dbp;
     int ret, was_open;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     dbp = NULL;
     txn = NULL;
@@ -1296,7 +1296,7 @@ int __repmgr_cleanup_gmdb_op(ENV *env, int do_close)
     DB_REP *db_rep;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     db_rep->active_gmdb_update = none;
     ret = __rep_clear_apilockout(env);
 
@@ -1334,7 +1334,7 @@ int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
     REP *rep;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     LOCK_MUTEX(db_rep->mutex);
@@ -1365,7 +1365,7 @@ int __repmgr_rlse_master_role(ENV *env)
     DB_REP *db_rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     LOCK_MUTEX(db_rep->mutex);
     db_rep->gmdb_busy = FALSE;
     ret = __repmgr_signal(&db_rep->gmdb_idle);
@@ -1390,7 +1390,7 @@ static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
     size_t len;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     if (IS_KNOWN_REMOTE_SITE(rep->master_id)) {
@@ -1454,7 +1454,7 @@ void __repmgr_set_sites(ENV *env)
     uint32_t n;
     u_int i;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     for (i = 0, n = 0; i < db_rep->site_cnt; i++) {
         if (db_rep->sites[i].membership > 0)

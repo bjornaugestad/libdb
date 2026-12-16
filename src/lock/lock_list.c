@@ -221,7 +221,7 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
     ret = 0;
     data = NULL;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     dp = list->data;
 
     /*

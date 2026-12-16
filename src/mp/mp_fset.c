@@ -34,7 +34,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     void *pgaddr;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mvcc = atomic_read(&dbmfp->mfp->multiversion);
 
     /* Convert the page address to a buffer header. */

@@ -39,7 +39,7 @@ int __env_attach(ENV *env, uint32_t *init_flagsp, int create_ok, int retry_ok)
     char buf[sizeof(DB_REGION_FMT) + 20];
 
     /* Initialization */
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     retry_cnt = 0;
     signature = __env_struct_sig();
 
@@ -97,7 +97,7 @@ loop:
      */
     if (create_ok) {
         if ((ret = __os_open(env, infop->name, 0, DB_OSO_CREATE | DB_OSO_EXCL | DB_OSO_REGION,
-                             env->db_mode, &env->lockfhp)) == 0)
+                             env->env_db_mode, &env->env_lockfhp)) == 0)
             goto creation;
         if (ret != EEXIST) {
             __db_err(env, ret, "%s", infop->name);
@@ -112,7 +112,7 @@ loop:
      * If we couldn't create the file, try and open it.  (If that fails,
      * we're done.)
      */
-    if ((ret = __os_open(env, infop->name, 0, DB_OSO_REGION, 0, &env->lockfhp)) != 0)
+    if ((ret = __os_open(env, infop->name, 0, DB_OSO_REGION, 0, &env->env_lockfhp)) != 0)
         goto err;
 
     /*
@@ -144,7 +144,7 @@ loop:
      * stupid and gross, and I've probably spent six months of my life,
      * now, trying to make different versions of it work.)
      */
-    if ((ret = __os_ioinfo(env, infop->name, env->lockfhp, &mbytes, &bytes, NULL)) != 0) {
+    if ((ret = __os_ioinfo(env, infop->name, env->env_lockfhp, &mbytes, &bytes, NULL)) != 0) {
         __db_err(env, ret, "%s", infop->name);
         goto err;
     }
@@ -184,16 +184,16 @@ loop:
                 infop->name);
             goto err;
         } else {
-            if ((ret = __os_read(env, env->lockfhp, &rbuf, sizeof(rbuf), &nrw)) != 0 ||
+            if ((ret = __os_read(env, env->env_lockfhp, &rbuf, sizeof(rbuf), &nrw)) != 0 ||
                 nrw < (size_t)sizeof(rbuf) ||
-                (ret = __os_seek(env, env->lockfhp, 0, 0, rbuf.region_off)) != 0) {
+                (ret = __os_seek(env, env->env_lockfhp, 0, 0, rbuf.region_off)) != 0) {
                 __db_err(env, ret, DB_STR_A("1536", "%s: unable to read region info", "%s"),
                          infop->name);
                 goto err;
             }
         }
 
-        if ((ret = __os_read(env, env->lockfhp, &ref, sizeof(ref), &nrw)) != 0 ||
+        if ((ret = __os_read(env, env->env_lockfhp, &ref, sizeof(ref), &nrw)) != 0 ||
             nrw < (size_t)sizeof(ref)) {
             if (ret == 0)
                 ret = EIO;
@@ -213,8 +213,8 @@ loop:
      * no longer need it and the less contact between the buffer cache and
      * the VM, the better.
      */
-    (void)__os_closehandle(env, env->lockfhp);
-    env->lockfhp = NULL;
+    (void)__os_closehandle(env, env->env_lockfhp);
+    env->env_lockfhp = NULL;
 #endif
 
     /* Call the region join routine to acquire the region. */
@@ -331,7 +331,7 @@ user_map_functions:
     (void)__env_faultmem(env, infop->primary, rp->size, 0);
 
     /* Everything looks good, we're done. */
-    env->reginfo = infop;
+    env->env_reginfo = infop;
     return 0;
 
 creation:
@@ -494,7 +494,7 @@ find_err:
         ref.size = tregion.size;
         ref.segid = tregion.segid;
         ref.max = tregion.max;
-        if ((ret = __os_write(env, env->lockfhp, &ref, sizeof(ref), &nrw)) != 0) {
+        if ((ret = __os_write(env, env->env_lockfhp, &ref, sizeof(ref), &nrw)) != 0) {
             __db_err(env, ret,
                      DB_STR_A("1545", "%s: unable to write out public environment ID", "%s"),
                      infop->name);
@@ -508,21 +508,21 @@ find_err:
      * no longer need it and the less contact between the buffer cache and
      * the VM, the better.
      */
-    if (env->lockfhp != NULL) {
-        (void)__os_closehandle(env, env->lockfhp);
-        env->lockfhp = NULL;
+    if (env->env_lockfhp != NULL) {
+        (void)__os_closehandle(env, env->env_lockfhp);
+        env->env_lockfhp = NULL;
     }
 #endif
 
     /* Everything looks good, we're done. */
-    env->reginfo = infop;
+    env->env_reginfo = infop;
     return 0;
 
 err:
 retry: /* Close any open file handle. */
-    if (env->lockfhp != NULL) {
-        (void)__os_closehandle(env, env->lockfhp);
-        env->lockfhp = NULL;
+    if (env->env_lockfhp != NULL) {
+        (void)__os_closehandle(env, env->env_lockfhp);
+        env->env_lockfhp = NULL;
     }
 
     /*
@@ -580,7 +580,7 @@ int __env_turn_on(ENV *env)
     REGENV *renv;
     REGINFO *infop;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     /* If we didn't create the region, there's no need for further work. */
@@ -616,7 +616,7 @@ int __env_turn_off(ENV *env, uint32_t flags)
     if (__env_attach(env, NULL, 0, 1) != 0)
         return 0;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     MUTEX_LOCK(env, renv->mtx_regenv);
@@ -655,8 +655,8 @@ int __env_turn_off(ENV *env, uint32_t flags)
  */
 void __env_panic_set(ENV *env, int on)
 {
-    if (env != NULL && env->reginfo != NULL)
-        ((REGENV *)env->reginfo->primary)->panic = on ? 1 : 0;
+    if (env != NULL && env->env_reginfo != NULL)
+        ((REGENV *)env->env_reginfo->primary)->panic = on ? 1 : 0;
 }
 
 /*
@@ -668,7 +668,7 @@ int __env_ref_increment(ENV *env)
     REGINFO *infop;
     int ret;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     /* If we're creating the primary region, allocate a mutex. */
@@ -696,7 +696,7 @@ int __env_ref_decrement(ENV *env)
     REGINFO *infop;
 
     /* Be cautious -- we may not have an environment. */
-    if ((infop = env->reginfo) == NULL)
+    if ((infop = env->env_reginfo) == NULL)
         return 0;
 
     renv = infop->primary;
@@ -730,7 +730,7 @@ int __env_ref_get(DB_ENV *dbenv, uint32_t *countp)
     REGINFO *infop;
 
     env = dbenv->env;
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     *countp = renv->refcnt;
     return 0;
@@ -746,15 +746,15 @@ int __env_detach(ENV *env, int destroy)
     REGION rp;
     int ret, t_ret;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     ret = 0;
 
     /* Close the locking file handle. */
-    if (env->lockfhp != NULL) {
-        if ((t_ret = __os_closehandle(env, env->lockfhp)) != 0 && ret == 0)
+    if (env->env_lockfhp != NULL) {
+        if ((t_ret = __os_closehandle(env, env->env_lockfhp)) != 0 && ret == 0)
             ret = t_ret;
-        env->lockfhp = NULL;
+        env->env_lockfhp = NULL;
     }
 
     /*
@@ -779,20 +779,20 @@ int __env_detach(ENV *env, int destroy)
     }
 
     /*
-     * Set the ENV->reginfo field to NULL.  BDB uses the ENV->reginfo
+     * Set the ENV->env_reginfo field to NULL.  BDB uses the ENV->env_reginfo
      * field to decide if the underlying region can be accessed or needs
      * cleanup.  We're about to destroy what it references, so it needs to
      * be cleared.
      */
-    env->reginfo = NULL;
-    env->thr_hashtab = NULL;
+    env->env_reginfo = NULL;
+    env->env_thr_hashtab = NULL;
 
     if ((t_ret = __env_sys_detach(env, infop, destroy)) != 0 && ret == 0)
         ret = t_ret;
     if (infop->name != NULL)
         __os_free(infop->name);
 
-    /* Discard the ENV->reginfo field's memory. */
+    /* Discard the ENV->env_reginfo field's memory. */
     __os_free(infop);
 
     return ret;
@@ -809,7 +809,7 @@ int __env_remove_env(ENV *env)
     REGION *rp;
     uint32_t flags_orig, i;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * We do not want to hang on a mutex request, nor do we care about
@@ -830,7 +830,7 @@ int __env_remove_env(ENV *env)
     if (__env_attach(env, NULL, 0, 0) != 0)
         goto remfiles;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
 
     /*
@@ -993,7 +993,7 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
      * it, the REGION_CREATE flag will be set in the infop structure.
      */
     f_clear(&infop->flags, REGION_CREATE);
-    if ((ret = __env_des_get(env, env->reginfo, infop, &rp)) != 0)
+    if ((ret = __env_des_get(env, env->env_reginfo, infop, &rp)) != 0)
         return ret;
     infop->env = env;
     infop->rp = rp;
@@ -1063,7 +1063,7 @@ int __env_region_share(ENV *env, REGINFO *infop)
     REGINFO *envinfo;
     REGION *rp;
 
-    envinfo = env->reginfo;
+    envinfo = env->env_reginfo;
     rp = envinfo->rp;
     f_set(&infop->flags, f_isset(envinfo->flags, REGION_CREATE) | REGION_SHARED);
     infop->addr = envinfo->addr;
@@ -1343,7 +1343,7 @@ static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
      * size used in any general purpose processor).
      */
     ret = 0;
-    if (f_isset((env->dbenv)->flags, DB_ENV_REGION_INIT)) {
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_REGION_INIT)) {
         if (created)
             for (p = addr, t = (uint8_t *)addr + size; p < t; p += 512)
                 p[0] = 0xdb;

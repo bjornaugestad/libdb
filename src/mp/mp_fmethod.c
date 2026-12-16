@@ -445,7 +445,7 @@ static int __memp_get_last_pgno_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
  */
 char *__memp_fn(DB_MPOOLFILE *dbmfp)
 {
-    return (__memp_fns(dbmfp->env->mp_handle, dbmfp->mfp));
+    return (__memp_fns(dbmfp->env->env_mp_handle, dbmfp->mfp));
 }
 
 /*

@@ -27,9 +27,9 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->tx_handle, "txn_recover", DB_INIT_TXN);
+    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_recover", DB_INIT_TXN);
 
-    if (f_isset(((DB_TXNREGION *)env->tx_handle->reginfo.primary)->flags, TXN_IN_RECOVERY)) {
+    if (f_isset(((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->flags, TXN_IN_RECOVERY)) {
         __db_errx(env, DB_STR("4505", "operation not permitted while in recovery"));
         return EINVAL;
     }
@@ -97,7 +97,7 @@ int __txn_get_prepared(
      * next time with a continue.
      */
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     /*
@@ -162,9 +162,9 @@ int __txn_get_prepared(
             if ((ret = __txn_continue(env, txns[i].txn, txns[i].txn->td, ip, 0)) != 0)
                 goto err;
             f_set(&(txns[i].txn)->flags, TXN_MALLOC);
-            if (f_isset((env->dbenv)->flags, DB_ENV_TXN_NOSYNC))
+            if (f_isset((env->env_dbenv)->flags, DB_ENV_TXN_NOSYNC))
                 f_set(&(txns[i].txn)->flags, TXN_NOSYNC);
-            else if (f_isset((env->dbenv)->flags, DB_ENV_TXN_WRITE_NOSYNC))
+            else if (f_isset((env->env_dbenv)->flags, DB_ENV_TXN_WRITE_NOSYNC))
                 f_set(&(txns[i].txn)->flags, TXN_WRITE_NOSYNC);
             else
                 f_set(&(txns[i].txn)->flags, TXN_SYNC);
@@ -178,13 +178,13 @@ int __txn_get_prepared(
          */
         if (REP_ON(env)) {
             REP_SYSTEM_LOCK(env);
-            env->rep_handle->region->op_cnt += (u_long)*retp;
+            env->env_rep_handle->region->op_cnt += (u_long)*retp;
             REP_SYSTEM_UNLOCK(env);
         }
     }
 
     /* If recovery already opened the files for us, don't do it here. */
-    if (restored != 0 && flags == DB_FIRST && !f_isset((env->lg_handle)->flags, DBLOG_OPENFILES))
+    if (restored != 0 && flags == DB_FIRST && !f_isset((env->env_lg_handle)->flags, DBLOG_OPENFILES))
         ret = __txn_openfiles(env, ip, &min, 0);
 
     if (0) {

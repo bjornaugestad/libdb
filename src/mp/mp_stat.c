@@ -37,7 +37,7 @@ int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, 
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mp_handle, "DB_ENV->memp_stat", DB_INIT_MPOOL);
+    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_stat", DB_INIT_MPOOL);
 
     if ((ret = __db_fchk(env, "DB_ENV->memp_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -62,7 +62,7 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
     uint32_t i;
     uintmax_t tmp_wait, tmp_nowait;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
 
     /* Global statistics. */
@@ -216,7 +216,7 @@ static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
     DB_MPOOL *dbmp;
     size_t len;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     len = *(size_t *)argp;
 
     (*countp)++;
@@ -245,7 +245,7 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     if (*countp == 0)
         return 0;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     tfsp = *(DB_MPOOL_FSTAT ***)argp;
 
     if (*tfsp == NULL) {
@@ -288,7 +288,7 @@ int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->mp_handle, "DB_ENV->memp_stat_print", DB_INIT_MPOOL);
+    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_stat_print", DB_INIT_MPOOL);
 
 #define DB_STAT_MEMP_FLAGS (DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR | DB_STAT_MEMP_HASH)
     if ((ret = __db_fchk(env, "DB_ENV->memp_stat_print", flags, DB_STAT_MEMP_FLAGS)) != 0)
@@ -431,7 +431,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     uint32_t i, cnt;
     int ret;
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
     ret = 0;
 
@@ -515,7 +515,7 @@ static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
                             {MP_TEMP, "MP_TEMP"},
                             {0, NULL}};
 
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     fmap = argp;
 
     __db_msg(env, "File #%d: %s", *countp + 1, __memp_fns(dbmp, mfp));

@@ -69,7 +69,7 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 
             MUTEX_LOCK(env, dbmp->mutex);
             if (dbmfp->fhp == NULL) {
-                ret = __db_tmp_open(env, f_isset((env->dbenv)->flags, DB_ENV_DIRECT_DB) ? DB_OSO_DIRECT : 0,
+                ret = __db_tmp_open(env, f_isset((env->env_dbenv)->flags, DB_ENV_DIRECT_DB) ? DB_OSO_DIRECT : 0,
                                     &dbmfp->fhp);
             } else
                 ret = 0;
@@ -325,11 +325,11 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         DB_LOG *dblp;
         LOG *lp;
 
-        dblp = env->lg_handle;
+        dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
         if (!lp->db_log_inmemory && LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) <= 0) {
             MUTEX_LOCK(env, lp->mtx_flush);
-            DB_ASSERT(env, f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||
+            DB_ASSERT(env, f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||
                                LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) > 0);
             MUTEX_UNLOCK(env, lp->mtx_flush);
         }
@@ -678,7 +678,7 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
     int ftype, ret;
 
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mfp = dbmfp->mfp;
 
     if ((ftype = mfp->ftype) == DB_FTYPE_SET)
@@ -701,9 +701,9 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
     }
 
     if (is_pgin) {
-        if (mpreg->pgin != NULL && (ret = mpreg->pgin(env->dbenv, pgno, buf, dbtp)) != 0)
+        if (mpreg->pgin != NULL && (ret = mpreg->pgin(env->env_dbenv, pgno, buf, dbtp)) != 0)
             goto err;
-    } else if (mpreg->pgout != NULL && (ret = mpreg->pgout(env->dbenv, pgno, buf, dbtp)) != 0)
+    } else if (mpreg->pgout != NULL && (ret = mpreg->pgout(env->env_dbenv, pgno, buf, dbtp)) != 0)
         goto err;
 
     return 0;

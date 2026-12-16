@@ -186,7 +186,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
     handle = NULL;
     buf = NULL;
     env = dbenv->env;
-    backup = env->backup_handle;
+    backup = env->env_backup_handle;
 
     if ((ret = __os_concat_path(from, sizeof(from), from_dir, file)) != 0) {
         from[sizeof(from) - 1] = '\0';
@@ -221,7 +221,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
 
     /* Open the output file. */
     if (backup != NULL && backup->dbb_open != NULL)
-        ret = backup->dbb_open(env->dbenv, file, to_dir, &handle);
+        ret = backup->dbb_open(env->env_dbenv, file, to_dir, &handle);
     else {
         if ((ret = __os_open(env, to, 0, DB_OSO_CREATE | DB_OSO_TRUNC, DB_MODE_600, &wfhp)) != 0) {
             __db_err(env, ret, "%s", to);
@@ -234,7 +234,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
     /* Copy the data. */
     while ((ret = __os_read(env, rfhp, buf, MEGABYTE, &nr)) == 0 && nr > 0) {
         if (backup != NULL && backup->dbb_write != NULL) {
-            if ((ret = backup->dbb_write(env->dbenv, gigs, off, (uint32_t)nr, (uint8_t *)buf,
+            if ((ret = backup->dbb_write(env->env_dbenv, gigs, off, (uint32_t)nr, (uint8_t *)buf,
                                      handle)) != 0)
                 break;
         } else {
@@ -260,7 +260,7 @@ done:
         __os_free(buf);
 
     if (backup != NULL && backup->dbb_close != NULL &&
-        (t_ret = backup->dbb_close(env->dbenv, file, handle)) != 0 && ret != 0)
+        (t_ret = backup->dbb_close(env->env_dbenv, file, handle)) != 0 && ret != 0)
         ret = t_ret;
     if (rfhp != NULL && (t_ret = __os_closehandle(env, rfhp)) != 0 && ret == 0)
         ret = t_ret;
@@ -303,7 +303,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
     memset(bbuf, 0, sizeof(bbuf));
 
     bd = backup_dir;
-    if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && dir != env->db_home) {
+    if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && dir != env->env_db_home) {
         cnt = sizeof(bbuf);
         /* Build a path name to the destination. */
         if ((ret = __os_concat_path(bbuf, sizeof(bbuf), backup_dir, dir)) != 0 ||
@@ -329,9 +329,9 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         }
         bd = bbuf;
     }
-    if (!__os_abspath(dir) && dir != env->db_home) {
+    if (!__os_abspath(dir) && dir != env->env_db_home) {
         /* Build a path name to the source. */
-        if ((ret = __os_concat_path(buf, sizeof(buf), env->db_home, dir)) != 0) {
+        if ((ret = __os_concat_path(buf, sizeof(buf), env->env_db_home, dir)) != 0) {
             buf[sizeof(buf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0722", "%s: path too long", "%s"), buf);
             return EINVAL;
@@ -439,7 +439,7 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
      */
     backupd = backup_dir;
     if ((logd = dbenv->db_log_dir) == NULL)
-        logd = env->db_home;
+        logd = env->env_db_home;
     else {
         if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR)) {
             cnt = sizeof(to);
@@ -465,7 +465,7 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
                 goto err;
         }
         if (!__os_abspath(logd)) {
-            if ((ret = __os_concat_path(from, sizeof(from), env->db_home, logd)) != 0) {
+            if ((ret = __os_concat_path(from, sizeof(from), env->env_db_home, logd)) != 0) {
                 from[sizeof(from) - 1] = '\0';
                 __db_errx(env, DB_STR_A("0732", "%s: path too long", "%s"), from);
                 goto err;
@@ -560,7 +560,7 @@ done:
     if (fld_isset(dbenv->verbose, DB_VERB_BACKUP) && *copy_minp != 0)
         __db_msg(env, DB_STR_A("0742", "lowest numbered log file copied: %d", "%d"), *copy_minp);
 err:
-    if (logd != dbenv->db_log_dir && logd != env->db_home)
+    if (logd != dbenv->db_log_dir && logd != env->env_db_home)
         __os_free(logd);
     if (backupd != NULL && backupd != backup_dir)
         __os_free((void *)backupd);
@@ -640,7 +640,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
         goto end;
     f_set(&dbenv->flags, DB_ENV_HOTBACKUP);
     if (!flags_isset(flags, DB_BACKUP_UPDATE)) {
-        if ((ret = backup_read_data_dir(dbenv, ip, env->db_home, target, flags)) != 0)
+        if ((ret = backup_read_data_dir(dbenv, ip, env->env_db_home, target, flags)) != 0)
             goto err;
         for (dir = dbenv->db_data_dir; dir != NULL && *dir != NULL; ++dir) {
             /*

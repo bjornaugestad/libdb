@@ -132,7 +132,7 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->tx_handle, "txn_begin", DB_INIT_TXN);
+    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_begin", DB_INIT_TXN);
 
     if ((ret = __db_fchk(env, "txn_begin", flags,
                          DB_IGNORE_LEASE | DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_TXN_FAMILY |
@@ -204,8 +204,8 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
         return ret;
     }
 
-    dbenv = env->dbenv;
-    txn->mgrp = env->tx_handle;
+    dbenv = env->env_dbenv;
+    txn->mgrp = env->env_tx_handle;
     txn->parent = parent;
     if (parent != NULL && f_isset(parent->flags, TXN_FAMILY))
         parent = NULL;
@@ -296,7 +296,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
          * __lock_sicleanup's txn-system-lock-first ordering is respected.
          */
         if (parent == NULL && LOCKING_ON(env)) {
-            DB_LOCKREGION *lkreg = env->lk_handle->reginfo.primary;
+            DB_LOCKREGION *lkreg = env->env_lk_handle->reginfo.primary;
             /*
              * The sweep fires when live SIREAD markers pass
              * st_objects / SI_CLEANUP_TRIGGER_DIV, so the
@@ -346,7 +346,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     }
 
     if (LOCKING_ON(env)) {
-        region = env->lk_handle->reginfo.primary;
+        region = env->env_lk_handle->reginfo.primary;
         if (parent != NULL) {
             ret = __lock_inherit_timeout(env, parent->locker, txn->locker);
             /* No parent locker set yet. */
@@ -388,7 +388,7 @@ int __txn_recycle_id(ENV *env, int locked)
     uint32_t *ids;
     int nids, ret;
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
     if ((ret = __os_malloc(env, sizeof(uint32_t) * region->curtxns, &ids)) != 0) {
@@ -459,7 +459,7 @@ static int __txn_begin_int(DB_TXN *txn)
 
     mgr = txn->mgrp;
     env = mgr->env;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     region = mgr->reginfo.primary;
     td = NULL;
     inserted = 0;
@@ -565,7 +565,7 @@ static int __txn_begin_int(DB_TXN *txn)
 
     /* Increment bulk transaction counter while holding transaction lock. */
     if (f_isset(txn->flags, TXN_BULK))
-        ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_bulk_txn++;
+        ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_bulk_txn++;
 
     inserted = 1;
 
@@ -579,7 +579,7 @@ static int __txn_begin_int(DB_TXN *txn)
     txn->td = td;
 
     /* Allocate a locker for this txn. */
-    if (LOCKING_ON(env) && (ret = __lock_getlocker(env->lk_handle, id, 1, &txn->locker)) != 0)
+    if (LOCKING_ON(env) && (ret = __lock_getlocker(env->env_lk_handle, id, 1, &txn->locker)) != 0)
         goto err;
 
     /* SSI: link the locker to its transaction detail. */
@@ -641,7 +641,7 @@ err:
         SH_TAILQ_REMOVE(&region->active_txn, td, links, __txn_detail);
         region->curtxns--;
         if (f_isset(txn->flags, TXN_BULK))
-            ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_bulk_txn--;
+            ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_bulk_txn--;
     }
     if (td != NULL)
         __env_alloc_free(&mgr->reginfo, td);
@@ -666,7 +666,7 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
      * This code follows the order of the structure definition so it
      * is relatively easy to make sure that we are setting everything.
      */
-    mgr = txn->mgrp = env->tx_handle;
+    mgr = txn->mgrp = env->env_tx_handle;
     txn->parent = NULL;
     txn->thread_info = ip;
     txn->txnid = td->txnid;
@@ -724,11 +724,11 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
      */
     if (f_isset(td->flags, TXN_DTL_RESTORED))
         f_set(&txn->flags, TXN_RESTORED);
-    else if ((ret = __lock_getlocker(env->lk_handle, txn->txnid, 0, &txn->locker)) == 0)
+    else if ((ret = __lock_getlocker(env->env_lk_handle, txn->txnid, 0, &txn->locker)) == 0)
         ret = __txn_set_priority(txn, td->priority);
 
     if (LOCKING_ON(env)) {
-        region = env->lk_handle->reginfo.primary;
+        region = env->env_lk_handle->reginfo.primary;
         if (region->tx_timeout != 0 &&
             (ret = __lock_set_timeout(env, txn->locker, region->tx_timeout, DB_SET_TXN_TIMEOUT)) !=
                 0)
@@ -858,7 +858,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
         goto err;
     }
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     /*
      * No mutex is needed as envid is read-only once it is set.
@@ -1095,7 +1095,7 @@ static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
     ENV *env;
 
     env = txn->mgrp->env;
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_TXN->set_commit_token", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_TXN->set_commit_token", DB_INIT_LOG);
     if (txn->parent != NULL) {
         __db_errx(env, DB_STR("4526", "commit token unavailable for nested txn"));
         return EINVAL;
@@ -1134,11 +1134,11 @@ static void __txn_build_token(DB_TXN *txn, DB_LSN *lsnp)
 
     bp = txn->token_buffer->buf;
     env = txn->mgrp->env;
-    renv = env->reginfo->primary;
+    renv = env->env_reginfo->primary;
 
     /* Marshal the information into external form. */
     version = REP_COMMIT_TOKEN_FMT_VERSION;
-    gen = REP_ON(env) ? env->rep_handle->region->gen : 0;
+    gen = REP_ON(env) ? env->env_rep_handle->region->gen : 0;
     DB_HTONL_COPYOUT(env, bp, version);
     DB_HTONL_COPYOUT(env, bp, gen);
     DB_HTONL_COPYOUT(env, bp, renv->envid);
@@ -1220,7 +1220,7 @@ int __txn_abort(DB_TXN *txn)
         if ((ret = __txn_abort(kid)) != 0)
             return ret;
 
-    infop = env->reginfo;
+    infop = env->env_reginfo;
     renv = infop->primary;
     /*
      * No mutex is needed as envid is read-only once it is set.
@@ -1243,7 +1243,7 @@ int __txn_abort(DB_TXN *txn)
     if (LOCKING_ON(env)) {
         /* Allocate a locker for this restored txn if necessary. */
         if (txn->locker == NULL &&
-            (ret = __lock_getlocker(env->lk_handle, txn->txnid, 1, &txn->locker)) != 0)
+            (ret = __lock_getlocker(env->env_lk_handle, txn->txnid, 1, &txn->locker)) != 0)
             return (__env_panic(env, ret));
         /*
          * We are about to free all the read locks for this transaction
@@ -1728,7 +1728,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     if (LOCKING_ON(env)) {
         /* Allocate a locker for this restored txn if necessary. */
         if (txn->locker == NULL &&
-            (ret = __lock_getlocker(env->lk_handle, txn->txnid, 1, &txn->locker)) != 0)
+            (ret = __lock_getlocker(env->env_lk_handle, txn->txnid, 1, &txn->locker)) != 0)
             return (__env_panic(env, ret));
         /*
          * SSI: handle this txn's SIREAD markers before normal lock
@@ -1753,7 +1753,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
      * its own lock domain (LOCK_LOCKERS), independent of TXN_SYSTEM_LOCK, so
      * releasing it here does not change lock ordering.
      */
-    if (LOCKING_ON(env) && (ret = __lock_freelocker(env->lk_handle, txn->locker)) != 0)
+    if (LOCKING_ON(env) && (ret = __lock_freelocker(env->env_lk_handle, txn->locker)) != 0)
         return (__env_panic(env, ret));
 
     TXN_SYSTEM_LOCK(env);
@@ -1870,7 +1870,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
 
     /* Increment bulk transaction counter while holding transaction lock. */
     if (f_isset(txn->flags, TXN_BULK))
-        ((DB_TXNREGION *)env->tx_handle->reginfo.primary)->n_bulk_txn--;
+        ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_bulk_txn--;
 
     TXN_SYSTEM_UNLOCK(env);
 
@@ -1909,8 +1909,8 @@ static int __txn_end(DB_TXN *txn, int is_commit)
         (void)__dbreg_invalidate_files(env, 1);
         (void)__dbreg_close_files(env, 1);
         if (IS_REP_MASTER(env))
-            f_clear(&(env->rep_handle)->flags, DBREP_OPENFILES);
-        f_clear(&(env->lg_handle)->flags, DBLOG_OPENFILES);
+            f_clear(&(env->env_rep_handle)->flags, DBREP_OPENFILES);
+        f_clear(&(env->env_lg_handle)->flags, DBLOG_OPENFILES);
         mgr->n_discards = 0;
         (void)__txn_checkpoint(env, 0, 0, DB_CKP_INTERNAL | DB_FORCE);
     }
@@ -1924,7 +1924,7 @@ static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn
     int ret;
 
     txnlist->td = txn->td;
-    ret = __db_dispatch(env, &env->recover_dtab, rdbt, key_lsn, DB_TXN_ABORT, txnlist);
+    ret = __db_dispatch(env, &env->env_recover_dtab, rdbt, key_lsn, DB_TXN_ABORT, txnlist);
     if (ret == DB_SURPRISE_KID) {
         f_set(&txn->flags, TXN_CHILDCOMMIT);
         ret = 0;
@@ -2063,7 +2063,7 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
     size_t hdrsize, rec_len;
     int ret;
 
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
 
     /*
      * This routine depends on the layout of HDR and the __txn_regop
@@ -2120,7 +2120,7 @@ int __txn_preclose(ENV *env)
     DB_TXNREGION *region;
     int do_closefiles, ret;
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
     do_closefiles = 0;
 
@@ -2135,9 +2135,9 @@ int __txn_preclose(ENV *env)
          * do not create additional log records that will confuse future
          * recoveries.
          */
-        f_set(&(env->lg_handle)->flags, DBLOG_RECOVER);
+        f_set(&(env->env_lg_handle)->flags, DBLOG_RECOVER);
         ret = __dbreg_close_files(env, 0);
-        f_clear(&(env->lg_handle)->flags, DBLOG_RECOVER);
+        f_clear(&(env->env_lg_handle)->flags, DBLOG_RECOVER);
     } else
         ret = 0;
 
@@ -2152,7 +2152,7 @@ int __txn_reset(ENV *env)
     DB_LSN scrap;
     DB_TXNREGION *region;
 
-    region = env->tx_handle->reginfo.primary;
+    region = env->env_tx_handle->reginfo.primary;
     region->last_txnid = TXN_MINIMUM;
 
     DB_ASSERT(env, LOGGING_ON(env));
@@ -2211,7 +2211,7 @@ int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, u
     if (IS_ZERO_LSN(commit_info.lsn))
         return DB_KEYEMPTY;
 
-    ENV_REQUIRES_CONFIG(env, env->lg_handle, "DB_ENV->txn_applied", DB_INIT_LOG);
+    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->txn_applied", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     ret = __txn_applied(env, ip, &commit_info, timeout);
@@ -2240,12 +2240,12 @@ static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_in
         return EINVAL;
     }
 
-    lp = env->lg_handle->reginfo.primary;
+    lp = env->env_lg_handle->reginfo.primary;
     LOG_SYSTEM_LOCK(env);
     lsn = lp->lsn;
     LOG_SYSTEM_UNLOCK(env);
 
-    renv = env->reginfo->primary;
+    renv = env->env_reginfo->primary;
 
     if (renv->envid == commit_info->envid && LOG_COMPARE(&commit_info->lsn, &lsn) <= 0)
         return 0;

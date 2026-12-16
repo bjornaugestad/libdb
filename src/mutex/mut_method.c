@@ -110,7 +110,7 @@ int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
 
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
-        *alignp = ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_align;
+        *alignp = ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_align;
     } else
         *alignp = dbenv->mutex_align;
     return 0;
@@ -180,7 +180,7 @@ int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
 
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
-        *initp = ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_init;
+        *initp = ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_init;
     } else
         *initp = dbenv->mutex_cnt;
     return 0;
@@ -213,7 +213,7 @@ int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
 
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
-        *maxp = ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_max;
+        *maxp = ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_max;
     } else
         *maxp = dbenv->mutex_max;
     return 0;
@@ -247,7 +247,7 @@ int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
         *tas_spinsp =
-            ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins;
+            ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins;
     } else
         *tas_spinsp = dbenv->mutex_tas_spins;
     return 0;
@@ -278,7 +278,7 @@ int __mutex_set_tas_spins(DB_ENV *dbenv, uint32_t tas_spins)
      * that's awfully unlikely.
      */
     if (MUTEX_ON(env))
-        ((DB_MUTEXREGION *)env->mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins = tas_spins;
+        ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins = tas_spins;
     else
         dbenv->mutex_tas_spins = tas_spins;
     return 0;

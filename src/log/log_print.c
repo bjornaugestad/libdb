@@ -40,7 +40,7 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
     bp = recbuf->data;
     dblp = info;
     dbp = NULL;
-    lp = env->lg_handle->reginfo.primary;
+    lp = env->env_lg_handle->reginfo.primary;
     downrev = lp->persist.version < DB_LOGVERSION_50;
     DB_MSGBUF_INIT(&msgbuf);
 

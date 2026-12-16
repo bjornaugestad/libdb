@@ -31,7 +31,7 @@ int __memp_open(ENV *env, int create_ok)
     uint32_t htab_buckets, *regids;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     cache_size = 0;
 
     /* Calculate the region size and hash bucket count. */
@@ -150,7 +150,7 @@ int __memp_open(ENV *env, int create_ok)
     if ((ret = __mutex_alloc(env, MTX_MPOOL_HANDLE, DB_MUTEX_PROCESS_ONLY, &dbmp->mutex)) != 0)
         goto err;
 
-    env->mp_handle = dbmp;
+    env->env_mp_handle = dbmp;
 
     /* A process joining the region may reset the mpool configuration. */
     if ((ret = __memp_init_config(env, mp)) != 0)
@@ -172,13 +172,13 @@ int __memp_open(ENV *env, int create_ok)
      * sizeof(struct __db_mpool) into the build signature, so growing
      * DB_MPOOL would make every existing environment unattachable.
      */
-    if (f_isset((env->dbenv)->flags, DB_ENV_MPOOL_AIO))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_MPOOL_AIO))
         (void)__os_aio_create(env, 0, &dbmp->aio_ctx);
 
     return 0;
 
 err:
-    env->mp_handle = NULL;
+    env->env_mp_handle = NULL;
     if (dbmp->reginfo != NULL && dbmp->reginfo[0].addr != NULL) {
         for (i = 0; i < dbenv->mp_ncache; ++i)
             if (dbmp->reginfo[i].id != INVALID_REGION_ID)
@@ -207,7 +207,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
     int ret;
     void *p;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     infop = &dbmp->reginfo[reginfo_off];
     if ((ret = __env_alloc(infop, sizeof(MPOOL), &infop->primary)) != 0)
@@ -338,7 +338,7 @@ uint32_t __memp_max_regions(ENV *env)
     roff_t reg_size, max_size;
     size_t max_nreg;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (dbenv->mp_max_gbytes == 0 && dbenv->mp_max_bytes == 0)
         return dbenv->mp_ncache;
@@ -363,7 +363,7 @@ static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucke
     roff_t reg_size, cache_size;
     uint32_t pgsize;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * Figure out how big each cache region is.  Cast an operand to roff_t
@@ -409,10 +409,10 @@ uint32_t __memp_region_mutex_count(ENV *env)
     roff_t reg_size;
     uint32_t max_region, num_per_cache, pgsize;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     __memp_region_size(env, &reg_size, &htab_buckets);
-    if (f_isset((env->dbenv)->flags, DB_ENV_MULTIVERSION))
+    if (f_isset((env->env_dbenv)->flags, DB_ENV_MULTIVERSION))
         pgsize = sizeof(BH_FROZEN_ALLOC) + sizeof(BH_FROZEN_PAGE);
     if ((pgsize = dbenv->mp_pagesize) == 0)
         pgsize = MPOOL_DEFAULT_PAGESIZE;
@@ -440,7 +440,7 @@ static int __memp_init_config(ENV *env, MPOOL *mp)
 {
     DB_ENV *dbenv;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     MPOOL_SYSTEM_LOCK(env);
     if (dbenv->mp_mmapsize != 0)
@@ -473,7 +473,7 @@ int __memp_env_refresh(ENV *env)
     int ret, t_ret;
 
     ret = 0;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
 
     /* Tear down the per-process async-I/O writeback context, if any. */
@@ -571,6 +571,6 @@ not_priv:
     __os_free(dbmp->reginfo);
     __os_free(dbmp);
 
-    env->mp_handle = NULL;
+    env->env_mp_handle = NULL;
     return ret;
 }

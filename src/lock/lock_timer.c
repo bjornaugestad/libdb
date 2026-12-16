@@ -40,7 +40,7 @@ int __lock_set_timeout(ENV *env, DB_LOCKER *locker, db_timeout_t timeout, uint32
 int __lock_set_timeout_internal(ENV *env, DB_LOCKER *sh_locker, db_timeout_t timeout, uint32_t op)
 {
     DB_LOCKREGION *region;
-    region = env->lk_handle->reginfo.primary;
+    region = env->env_lk_handle->reginfo.primary;
 
     if (op == DB_SET_TXN_TIMEOUT) {
         if (timeout == 0)

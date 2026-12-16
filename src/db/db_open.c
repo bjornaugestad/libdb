@@ -410,7 +410,7 @@ int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
         if (flags_isset(flags, DB_CHK_META)) {
             swapped = 0;
 chk_retry:
-            if ((ret = __db_check_chksum(env, NULL, env->crypto_handle, chksum, meta, DBMETASIZE,
+            if ((ret = __db_check_chksum(env, NULL, env->env_crypto_handle, chksum, meta, DBMETASIZE,
                                          is_hmac)) != 0) {
                 if (is_hmac || swapped)
                     return DB_CHKSUM_FAIL;
@@ -505,7 +505,7 @@ swap_retry:
          * not yet initialized.
          */
         if (f_isset(dbp->flags, DB_AM_SUBDB) &&
-            ((IS_RECOVERING(env) && f_isset((env->lg_handle)->flags, DBLOG_FORCE_OPEN)) ||
+            ((IS_RECOVERING(env) && f_isset((env->env_lg_handle)->flags, DBLOG_FORCE_OPEN)) ||
              meta->pgno != PGNO_INVALID))
             return ENOENT;
 

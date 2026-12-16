@@ -31,9 +31,9 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     if ((ret = __os_strdup(env, name, &fhp->name)) != 0)
         goto err;
     if (env != NULL) {
-        MUTEX_LOCK(env, env->mtx_env);
-        TAILQ_INSERT_TAIL(&env->fdlist, fhp, q);
-        MUTEX_UNLOCK(env, env->mtx_env);
+        MUTEX_LOCK(env, env->env_mtx_env);
+        TAILQ_INSERT_TAIL(&env->env_fdlist, fhp, q);
+        MUTEX_UNLOCK(env, env->env_mtx_env);
         fh_set_flags(fhp, DB_FH_ENVLINK);
     }
 
@@ -134,7 +134,7 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
     DB_ASSERT(env, env != NULL || !fh_isset_flags(fhp, DB_FH_ENVLINK));
 
     if (env != NULL) {
-        dbenv = env->dbenv;
+        dbenv = env->env_dbenv;
         if (fhp->name != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
             __db_msg(env, DB_STR_A("0163", "fileops: close %s", "%s"), fhp->name);
 
@@ -143,9 +143,9 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
              * Lock the ENV handle and remove this file
              * handle from the list.
              */
-            MUTEX_LOCK(env, env->mtx_env);
-            TAILQ_REMOVE(&env->fdlist, fhp, q);
-            MUTEX_UNLOCK(env, env->mtx_env);
+            MUTEX_LOCK(env, env->env_mtx_env);
+            TAILQ_REMOVE(&env->env_fdlist, fhp, q);
+            MUTEX_UNLOCK(env, env->env_mtx_env);
         }
     }
 

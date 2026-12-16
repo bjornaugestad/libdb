@@ -31,7 +31,7 @@ int __log_open(ENV *env)
     uint8_t *bulk;
     int region_locked, ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     region_locked = 0;
 
     /* Create/initialize the DB_LOG structure. */
@@ -50,7 +50,7 @@ int __log_open(ENV *env)
 
     /* Set the local addresses. */
     lp = dblp->reginfo.primary =
-        R_ADDR(&dblp->reginfo, ((REGENV *)env->reginfo->primary)->lg_primary);
+        R_ADDR(&dblp->reginfo, ((REGENV *)env->env_reginfo->primary)->lg_primary);
     dblp->bufp = R_ADDR(&dblp->reginfo, lp->buffer_off);
 
     /*
@@ -69,7 +69,7 @@ int __log_open(ENV *env)
      * we reset the log handle before cleaning up, otherwise we will try
      * and clean up again in the mainline ENV initialization code.
      */
-    env->lg_handle = dblp;
+    env->env_lg_handle = dblp;
 
     if (f_isset((&dblp->reginfo)->flags, REGION_CREATE)) {
         /*
@@ -113,7 +113,7 @@ int __log_open(ENV *env)
             lp->bulk_buf = R_OFFSET(&dblp->reginfo, bulk);
             lp->bulk_len = MEGABYTE;
             lp->bulk_off = 0;
-            lp->wait_ts = env->rep_handle->request_gap;
+            lp->wait_ts = env->env_rep_handle->request_gap;
             __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
         } else {
             lp->bulk_buf = INVALID_ROFF;
@@ -165,7 +165,7 @@ err:
             __env_alloc_free(&dblp->reginfo, R_ADDR(&dblp->reginfo, lp->buffer_off));
         (void)__env_region_detach(env, &dblp->reginfo, 0);
     }
-    env->lg_handle = NULL;
+    env->env_lg_handle = NULL;
 
     (void)__mutex_free(env, &dblp->mtx_dbreg);
     __os_free(dblp);
@@ -183,7 +183,7 @@ static int __log_init(ENV *env, DB_LOG *dblp)
     int ret;
     void *p;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /*
      * This is the first point where we can validate the buffer size,
@@ -196,13 +196,13 @@ static int __log_init(ENV *env, DB_LOG *dblp)
     if ((ret = __env_alloc(&dblp->reginfo, sizeof(*lp), &dblp->reginfo.primary)) != 0)
         goto mem_err;
 
-    ((REGENV *)env->reginfo->primary)->lg_primary = R_OFFSET(&dblp->reginfo, dblp->reginfo.primary);
+    ((REGENV *)env->env_reginfo->primary)->lg_primary = R_OFFSET(&dblp->reginfo, dblp->reginfo.primary);
 
     lp = dblp->reginfo.primary;
     memset(lp, 0, sizeof(*lp));
 
     /* We share the region so we need the same mutex. */
-    lp->mtx_region = ((REGENV *)env->reginfo->primary)->mtx_regenv;
+    lp->mtx_region = ((REGENV *)env->env_reginfo->primary)->mtx_regenv;
 
     lp->fid_max = 0;
     SH_TAILQ_INIT(&lp->fq);
@@ -265,7 +265,7 @@ mem_err:
      */
     lp->persist.version = DB_LOGVERSION;
     lp->persist.notused = 0;
-    env->lg_handle = dblp;
+    env->env_lg_handle = dblp;
 
     /* Migrate persistent flags from the ENV into the region. */
     if (dbenv->lg_flags != 0 && (ret = __log_set_config_int(dbenv, dbenv->lg_flags, 1, 1)) != 0)
@@ -291,7 +291,7 @@ static int __log_recover(DB_LOG *dblp)
     logfile_validity status;
 
     env = dblp->env;
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     logc = NULL;
     lp = dblp->reginfo.primary;
 
@@ -578,7 +578,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     char *fname;
 
     env = dblp->env;
-    db_cipher = env->crypto_handle;
+    db_cipher = env->env_crypto_handle;
     fhp = NULL;
     persist = NULL;
     status = DB_LV_NORMAL;
@@ -843,7 +843,7 @@ int __log_env_refresh(ENV *env)
     struct __db_filestart *filestart;
     int ret, t_ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     reginfo = &dblp->reginfo;
     lp = reginfo->primary;
     ret = 0;
@@ -933,7 +933,7 @@ int __log_env_refresh(ENV *env)
 
     __os_free(dblp);
 
-    env->lg_handle = NULL;
+    env->env_lg_handle = NULL;
     return ret;
 }
 
@@ -945,7 +945,7 @@ int __log_get_cached_ckp_lsn(ENV *env, DB_LSN *ckp_lsnp)
     DB_LOG *dblp;
     LOG *lp;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);
@@ -965,7 +965,7 @@ uint32_t __log_region_mutex_count(ENV *env)
      * on the group commit list.  We can't know how many that will be,
      * but it should be bounded by the maximum active transactions.
      */
-    return env->dbenv->tx_init + 5;
+    return env->env_dbenv->tx_init + 5;
 }
 
 /*
@@ -976,7 +976,7 @@ uint32_t __log_region_mutex_max(ENV *env)
     DB_ENV *dbenv;
     uint32_t count;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if ((count = dbenv->tx_max) == 0)
         count = DEF_MAX_TXNS;
@@ -997,7 +997,7 @@ size_t __log_region_size(ENV *env)
     DB_ENV *dbenv;
     size_t s;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     /* Set the default buffer size, if not otherwise configured. */
     if (dbenv->lg_bsize == 0)
@@ -1019,7 +1019,7 @@ size_t __log_region_max(ENV *env)
     DB_ENV *dbenv;
     size_t s;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
     if (dbenv->lg_fileid_init == 0) {
         if ((s = dbenv->lg_regionmax) == 0)
             s = LG_BASE_REGION_SIZE;
@@ -1061,7 +1061,7 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
         return ret;
 
     /* Now do the truncate. */
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);
@@ -1139,14 +1139,14 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
     uint32_t cfile;
     struct __db_filestart *filestart;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
 
     /*
      * The log represented by env is compared to the file number passed
      * in fnum.  If the log file fnum does not exist and is lower-numbered
      * than the current logs, return *outdatedp non-zero, else we return 0.
      */
-    if (fld_isset(env->dbenv->lg_flags, DB_LOG_IN_MEMORY)) {
+    if (fld_isset(env->env_dbenv->lg_flags, DB_LOG_IN_MEMORY)) {
         LOG_SYSTEM_LOCK(env);
         lp = (LOG *)dblp->reginfo.primary;
         filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);
@@ -1197,7 +1197,7 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
     int ret;
     char *fname;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
     DB_ASSERT(env, LOG_COMPARE(from_lsn, &lp->lsn) <= 0);
     if (LOG_COMPARE(from_lsn, &lp->lsn) > 0) {
@@ -1477,7 +1477,7 @@ void __log_set_version(ENV *env, uint32_t newver)
     DB_LOG *dblp;
     LOG *lp;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
     /*
      * We should be able to update this atomically without locking.
@@ -1504,7 +1504,7 @@ int __log_get_oldversion(ENV *env, uint32_t *ver)
     uint32_t firstfnum, fnum, lastver, oldver;
     int ret, t_ret;
 
-    dblp = env->lg_handle;
+    dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
     logc = NULL;

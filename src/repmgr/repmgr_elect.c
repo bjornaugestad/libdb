@@ -31,7 +31,7 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
     u_int i, new_size;
 
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     if (db_rep->repmgr_status == stopped) {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                      "ignoring elect thread request %#lx; repmgr is stopped", (u_long)flags));
@@ -110,7 +110,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
     enum { ELECTION, REPSTART } action;
 
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     flags = th->args.flags;
 
@@ -131,13 +131,13 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
          * messages a chance to get processed, but get an election
          * underway as soon as possible to find a master.
          */
-        if ((ret = __rep_get_timeout(env->dbenv, DB_REP_LEASE_TIMEOUT, &delay_time)) != 0)
+        if ((ret = __rep_get_timeout(env->env_dbenv, DB_REP_LEASE_TIMEOUT, &delay_time)) != 0)
             goto out;
-        if ((ret = __rep_get_timeout(env->dbenv, DB_REP_ACK_TIMEOUT, &tmp_time)) != 0)
+        if ((ret = __rep_get_timeout(env->env_dbenv, DB_REP_ACK_TIMEOUT, &tmp_time)) != 0)
             goto out;
         if (tmp_time < delay_time)
             delay_time = tmp_time;
-        if ((ret = __rep_get_timeout(env->dbenv, DB_REP_CONNECTION_RETRY, &tmp_time)) != 0)
+        if ((ret = __rep_get_timeout(env->env_dbenv, DB_REP_CONNECTION_RETRY, &tmp_time)) != 0)
             goto out;
         if (tmp_time < delay_time)
             delay_time = tmp_time;
@@ -328,7 +328,7 @@ static db_timeout_t __repmgr_compute_response_time(ENV *env)
     REP *rep;
     db_timeout_t ato, eto;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
     /*
@@ -359,7 +359,7 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
     uint32_t invitation, nsites, nvotes;
     int ret, t_ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     nsites = db_rep->region->config_nsites;
     DB_ASSERT(env, nsites > 0);
 
@@ -448,7 +448,7 @@ static int send_membership(ENV *env)
     size_t len;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     buf = NULL;
     LOCK_MUTEX(db_rep->mutex);
     if ((ret = __repmgr_marshal_member_list(env, &buf, &len)) != 0)
@@ -469,7 +469,7 @@ int __repmgr_claim_victory(ENV *env)
 {
     int ret;
 
-    env->rep_handle->takeover_pending = FALSE;
+    env->env_rep_handle->takeover_pending = FALSE;
     if ((ret = __repmgr_become_master(env)) == DB_REP_UNAVAIL) {
         ret = 0;
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
@@ -489,7 +489,7 @@ int __repmgr_turn_on_elections(ENV *env)
     REP *rep;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     rep = db_rep->region;
     ret = 0;
 

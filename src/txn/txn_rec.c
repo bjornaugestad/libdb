@@ -76,8 +76,8 @@ int __txn_regop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
          */
         if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != DB_NOTFOUND && ret != 0)
             goto err;
-    } else if ((env->dbenv->tx_timestamp != 0 &&
-                argp->timestamp > (int32_t)env->dbenv->tx_timestamp) ||
+    } else if ((env->env_dbenv->tx_timestamp != 0 &&
+                argp->timestamp > (int32_t)env->env_dbenv->tx_timestamp) ||
                (!IS_ZERO_LSN(headp->trunc_lsn) && LOG_COMPARE(&headp->trunc_lsn, lsnp) < 0)) {
         /*
          * We failed either the timestamp check or the trunc_lsn check,
@@ -194,7 +194,7 @@ txn_err:
                 /* Re-acquire the locks for this transaction. */
                 lock_dbt = &argp->locks;
                 if (LOCKING_ON(env)) {
-                    lt = env->lk_handle;
+                    lt = env->env_lk_handle;
                     if ((ret = __lock_getlocker(lt, argp->txnp->txnid, 1, &argp->txnp->locker)) !=
                         0)
                         goto err;
@@ -356,7 +356,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
     if (argp->gid.size == 0)
         return 0;
 
-    mgr = env->tx_handle;
+    mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
     TXN_SYSTEM_LOCK(env);
 
@@ -371,7 +371,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
     region->curtxns++;
 
     td->txnid = argp->txnp->txnid;
-    __os_id(env->dbenv, &td->pid, &td->tid);
+    __os_id(env->env_dbenv, &td->pid, &td->tid);
     td->last_lsn = *lsnp;
     td->begin_lsn = argp->begin_lsn;
     td->parent = INVALID_ROFF;
@@ -456,8 +456,8 @@ int __txn_regop_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
          */
         if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != DB_NOTFOUND && ret != 0)
             goto err;
-    } else if ((env->dbenv->tx_timestamp != 0 &&
-                argp->timestamp > (int32_t)env->dbenv->tx_timestamp) ||
+    } else if ((env->env_dbenv->tx_timestamp != 0 &&
+                argp->timestamp > (int32_t)env->env_dbenv->tx_timestamp) ||
                (!IS_ZERO_LSN(headp->trunc_lsn) && LOG_COMPARE(&headp->trunc_lsn, lsnp) < 0)) {
         /*
          * We failed either the timestamp check or the trunc_lsn check,

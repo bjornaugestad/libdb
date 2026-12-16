@@ -88,8 +88,8 @@ int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_
     char buf[DB_THREADID_STRLEN];
 
     env = dbmfp->env;
-    dbenv = env->dbenv;
-    dbmp = env->mp_handle;
+    dbenv = env->env_dbenv;
+    dbmp = env->env_mp_handle;
     mfp = dbmfp->mfp;
     bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
     ret = 0;
@@ -161,7 +161,7 @@ unpin:
         ++c_mp->put_counter;
 
     if (ip != NULL) {
-        reginfo = env->reginfo;
+        reginfo = env->env_reginfo;
         list = R_ADDR(reginfo, ip->dbth_pinlist);
         region = (int)(infop - dbmp->reginfo);
         b_ref = R_OFFSET(infop, bhp);
@@ -296,8 +296,8 @@ int __memp_unpin_buffers(ENV *env, DB_THREAD_INFO *ip)
     memset(&dbmf, 0, sizeof(dbmf));
     dbmf.env = env;
     dbmf.flags = MP_DUMMY;
-    dbmp = env->mp_handle;
-    reginfo = env->reginfo;
+    dbmp = env->env_mp_handle;
+    reginfo = env->env_reginfo;
 
     list = R_ADDR(reginfo, ip->dbth_pinlist);
     for (lp = list; lp < &list[ip->dbth_pinmax]; lp++) {
@@ -364,7 +364,7 @@ int __memp_wire(DB_MPOOLFILE *dbmfp, void *pgaddr, int *wiredp)
      * smaller than 100 buffers.
      */
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     c_mp = dbmp->reginfo[bhp->region].primary;
     if (atomic_read_relaxed(&c_mp->wired_pages) >= c_mp->pages * MPOOL_WIRED_MAX_PCT / 100)
         return 0;
@@ -397,7 +397,7 @@ int __memp_unwire(DB_MPOOLFILE *dbmfp, void *pgaddr)
 
     bhp->wired = 0;
     env = dbmfp->env;
-    dbmp = env->mp_handle;
+    dbmp = env->env_mp_handle;
     c_mp = dbmp->reginfo[bhp->region].primary;
     (void)atomic_dec(&c_mp->wired_pages);
     return 0;

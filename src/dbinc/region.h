@@ -308,8 +308,8 @@ struct __db_reginfo_t { /* __env_region_attach IN parameters. */
  *	Check to see if the DB environment is dead.
  */
 #define PANIC_ISSET(env)                                                                           \
-    ((env) != NULL && (env)->reginfo != NULL && ((REGENV *)(env)->reginfo->primary)->panic != 0 && \
-     !f_isset(((env)->dbenv)->flags, DB_ENV_NOPANIC))
+    ((env) != NULL && (env)->env_reginfo != NULL && ((REGENV *)(env)->env_reginfo->primary)->panic != 0 && \
+     !f_isset(((env)->env_dbenv)->flags, DB_ENV_NOPANIC))
 
 #define PANIC_CHECK(env)                                                                           \
     if (PANIC_ISSET(env))                                                                          \

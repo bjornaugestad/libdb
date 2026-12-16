@@ -21,7 +21,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
     int oflags, ret;
 
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
     *fhpp = NULL;
     oflags = 0;
 
@@ -77,7 +77,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      * Undocumented feature: allow applications to create intermediate
      * directories whenever a file is opened.
      */
-    if (dbenv != NULL && env->dir_mode != 0 && flags_isset(flags, DB_OSO_CREATE) &&
+    if (dbenv != NULL && env->env_dir_mode != 0 && flags_isset(flags, DB_OSO_CREATE) &&
         (ret = __db_mkpath(env, name)) != 0)
         return ret;
 

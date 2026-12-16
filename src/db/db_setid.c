@@ -121,7 +121,7 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
     cookie.type = dbp->type;
     key.data = &cookie;
 
-    if ((ret = __db_pgout(env->dbenv, 0, mbuf, &key)) != 0)
+    if ((ret = __db_pgout(env->env_dbenv, 0, mbuf, &key)) != 0)
         goto err;
     if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
         goto err;

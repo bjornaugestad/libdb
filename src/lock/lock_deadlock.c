@@ -70,7 +70,7 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->lk_handle, "DB_ENV->lock_detect", DB_INIT_LOCK);
+    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_detect", DB_INIT_LOCK);
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->lock_detect", flags, 0)) != 0)
@@ -122,7 +122,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
     copymap = tmpmap = NULL;
     deadlist = NULL;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     if (rejectp != NULL)
         *rejectp = 0;
 
@@ -153,7 +153,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
         return 0;
 
 #ifdef DIAGNOSTIC
-    if (fld_isset(env->dbenv->verbose, DB_VERB_WAITSFOR))
+    if (fld_isset(env->env_dbenv->verbose, DB_VERB_WAITSFOR))
         __dd_debug(env, idmap, bitmap, nlockers, nalloc);
 #endif
 
@@ -191,7 +191,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
      */
     if (TXN_ON(env))
         txn_max =
-            *(volatile uint32_t *)&((DB_TXNREGION *)env->tx_handle->reginfo.primary)->cur_maxid;
+            *(volatile uint32_t *)&((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->cur_maxid;
     else
         txn_max = TXN_MAXIMUM;
 
@@ -331,7 +331,7 @@ dokill:
                           (u_long)idmap[killid].id);
             else
                 region->need_dd = 1;
-        } else if (fld_isset(env->dbenv->verbose, DB_VERB_DEADLOCK))
+        } else if (fld_isset(env->env_dbenv->verbose, DB_VERB_DEADLOCK))
             __db_msg(env, DB_STR_A("2050", "Aborting locker %lx", "%lx"), (u_long)idmap[killid].id);
     }
 err:
@@ -379,7 +379,7 @@ static int __dd_build(ENV *env, uint32_t atype, uint32_t **bmp, uint32_t *nlocke
     uint8_t *pptr;
     int is_first, ret;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     timespecclear(&now);
     timespecclear(&min_timeout);
@@ -452,7 +452,7 @@ skip:
         return 0;
     }
 
-    if (fld_isset(env->dbenv->verbose, DB_VERB_DEADLOCK))
+    if (fld_isset(env->env_dbenv->verbose, DB_VERB_DEADLOCK))
         __db_msg(env, DB_STR_A("2051", "%lu lockers", "%lu"), (u_long)count);
 
     nentries = (uint32_t)DB_ALIGN(count, 32) / 32;
@@ -819,7 +819,7 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
 
     *statusp = 0;
 
-    lt = env->lk_handle;
+    lt = env->env_lk_handle;
     region = lt->reginfo.primary;
     ret = 0;
 

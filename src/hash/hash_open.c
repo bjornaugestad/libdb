@@ -250,7 +250,7 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
     if (f_isset(dbp->flags, DB_AM_CHKSUM))
         fld8_set(&meta->dbmeta.metaflags, DBMETA_CHKSUM);
     if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
-        meta->dbmeta.encrypt_alg = env->crypto_handle->alg;
+        meta->dbmeta.encrypt_alg = env->env_crypto_handle->alg;
         DB_ASSERT(env, meta->dbmeta.encrypt_alg != 0);
         meta->crypto_magic = meta->dbmeta.magic;
     }
@@ -371,7 +371,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         LSN_NOT_LOGGED(lsn);
         lpgno = __ham_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->dbmeta.last_pgno = lpgno;
-        if ((ret = __db_pgout(env->dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
+        if ((ret = __db_pgout(env->env_dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 0, 0,
                                buf, dbp->pgsize, 1,
@@ -386,7 +386,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         page = (PAGE *)buf;
         P_INIT(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         LSN_NOT_LOGGED(page->lsn);
-        if ((ret = __db_pgout(env->dbenv, lpgno, buf, &pdbt)) != 0)
+        if ((ret = __db_pgout(env->env_dbenv, lpgno, buf, &pdbt)) != 0)
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, lpgno,
                                0, buf, dbp->pgsize, 1,

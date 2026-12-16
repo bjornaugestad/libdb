@@ -110,7 +110,7 @@ int __env_panic_msg(ENV *env)
     DB_ENV *dbenv;
     int ret;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     ret = DB_RUNRECOVERY;
 
@@ -123,7 +123,7 @@ int __env_panic_msg(ENV *env)
      * set by itself.  If set, it means panic came from DB_REGISTER code
      * only, otherwise it could be from many possible places in the code.
      */
-    if ((env->reginfo != NULL) && (((REGENV *)env->reginfo->primary)->reg_panic))
+    if ((env->env_reginfo != NULL) && (((REGENV *)env->env_reginfo->primary)->reg_panic))
         DB_EVENT(env, DB_EVENT_REG_PANIC, &ret);
     else
         DB_EVENT(env, DB_EVENT_PANIC, &ret);
@@ -138,7 +138,7 @@ int __env_panic(ENV *env, int errval)
 {
     DB_ENV *dbenv;
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     if (env != NULL) {
         __env_panic_set(env, 1);
@@ -153,7 +153,7 @@ int __env_panic(ENV *env, int errval)
          * code only, otherwise it could be from many possible places
          * in the code.
          */
-        if ((env->reginfo != NULL) && (((REGENV *)env->reginfo->primary)->reg_panic))
+        if ((env->env_reginfo != NULL) && (((REGENV *)env->env_reginfo->primary)->reg_panic))
             DB_EVENT(env, DB_EVENT_REG_PANIC, &errval);
         else
             DB_EVENT(env, DB_EVENT_PANIC, &errval);
@@ -308,7 +308,7 @@ __db_syserr(const ENV *env, int error, const char *fmt, ...)
 {
     DB_ENV *dbenv;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as DB->err, except we don't default to writing to stderr
@@ -326,7 +326,7 @@ __db_err(const ENV *env, int error, const char *fmt, ...)
 {
     DB_ENV *dbenv;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as DB->err, except we don't default to writing to stderr
@@ -343,7 +343,7 @@ __db_errx(const ENV *env, const char *fmt, ...)
 {
     DB_ENV *dbenv;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as DB->errx, except we don't default to writing to stderr
@@ -452,7 +452,7 @@ __db_msg(const ENV *env, const char *fmt, ...)
 {
     DB_ENV *dbenv;
 
-    dbenv = env == NULL ? NULL : env->dbenv;
+    dbenv = env == NULL ? NULL : env->env_dbenv;
 
     DB_REAL_MSG(dbenv, fmt);
 }
@@ -712,7 +712,7 @@ int __dbc_logging(DBC *dbc)
     int ret;
 
     env = dbc->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
 
     ret = LOGGING_ON(env) && !f_isset(dbc->flags, DBC_RECOVER) && !IS_REP_CLIENT(env);
 
@@ -807,7 +807,7 @@ int __db_failed(const ENV *env, const char *msg, pid_t pid, db_threadid_t tid)
     DB_ENV *dbenv;
     char buf[DB_THREADID_STRLEN];
 
-    dbenv = env->dbenv;
+    dbenv = env->env_dbenv;
 
     __db_errx(env, DB_STR_A("0113", "Thread/process %s failed: %s", "%s %s"),
               dbenv->thread_id_string(dbenv, pid, tid, buf), msg);

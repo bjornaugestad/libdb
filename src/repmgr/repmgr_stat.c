@@ -26,7 +26,7 @@ int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->repmgr_stat", DB_INIT_REP);
+    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_stat", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->repmgr_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -44,7 +44,7 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
     uintmax_t tmp;
     int ret;
 
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     stats = &db_rep->region->mstat;
 
     *statp = NULL;
@@ -76,7 +76,7 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, rep_handle, "DB_ENV->repmgr_stat_print", DB_INIT_REP);
+    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_stat_print", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->repmgr_stat_print", flags, DB_STAT_ALL | DB_STAT_CLEAR)) !=
         0)
@@ -133,7 +133,7 @@ static int __repmgr_print_sites(ENV *env)
     u_int count, i;
     int ret;
 
-    if ((ret = __repmgr_site_list(env->dbenv, &count, &list)) != 0)
+    if ((ret = __repmgr_site_list(env->env_dbenv, &count, &list)) != 0)
         return ret;
 
     if (count == 0)
@@ -200,7 +200,7 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
     char *name;
 
     env = dbenv->env;
-    db_rep = env->rep_handle;
+    db_rep = env->env_rep_handle;
     ret = 0;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->repmgr_site_list", DB_INIT_REP);
