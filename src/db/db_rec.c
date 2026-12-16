@@ -765,7 +765,7 @@ int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribu
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 
@@ -1328,7 +1328,7 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
         ret = __env_panic(env, DB_RUNRECOVERY);
     }
 
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 

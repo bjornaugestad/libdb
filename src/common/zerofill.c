@@ -79,7 +79,7 @@ int __db_zero_fill(ENV *env __attribute__((unused)), DB_FH *fhp __attribute__((u
     ret = __os_seek(env, fhp, mbytes, MEGABYTE, bytes);
 
 err:
-    __os_free(bp);
+    free(bp);
     return ret;
 #else
     return 0;
@@ -108,6 +108,6 @@ int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, 
         }
 
 err:
-    __os_free(buf);
+    free(buf);
     return ret;
 }

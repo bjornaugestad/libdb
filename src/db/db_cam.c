@@ -199,12 +199,9 @@ int __dbc_destroy(DBC *dbc)
     }
 
     /* Free up allocated memory. */
-    if (dbc->my_rskey.data != NULL)
-        __os_free(dbc->my_rskey.data);
-    if (dbc->my_rkey.data != NULL)
-        __os_free(dbc->my_rkey.data);
-    if (dbc->my_rdata.data != NULL)
-        __os_free(dbc->my_rdata.data);
+    free(dbc->my_rskey.data);
+    free(dbc->my_rkey.data);
+    free(dbc->my_rdata.data);
 
     /* Call the access specific cursor destroy routine. */
     ret = dbc->am_destroy == NULL ? 0 : dbc->am_destroy(dbc);
@@ -216,7 +213,7 @@ int __dbc_destroy(DBC *dbc)
         (t_ret = __lock_id_free(env, dbc->lref)) != 0 && ret == 0)
         ret = t_ret;
 
-    __os_free(dbc);
+    free(dbc);
 
     return ret;
 }
@@ -1804,7 +1801,7 @@ err:
 
     /* If newdata or olddata were used, free their buffers. */
     if (newdata.data != NULL && newdata.data != data->data)
-        __os_free(newdata.data);
+        free(newdata.data);
     if (olddata.data != NULL)
         __os_ufree(olddata.data);
 
@@ -1821,7 +1818,7 @@ err:
             }
             FREE_IF_NEEDED(env, skeyp);
         }
-        __os_free(all_skeys);
+        free(all_skeys);
     }
     return ret;
 }

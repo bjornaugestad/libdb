@@ -105,8 +105,8 @@ do_unlink:
     *lsnp = argp->prev_lsn;
 
 out:
-    __os_free(real_name);
-    __os_free(argp);
+    free(real_name);
+    free(argp);
     return ret;
 }
 
@@ -159,8 +159,8 @@ do_unlink:
     *lsnp = argp->prev_lsn;
 
 out:
-    __os_free(real_name);
-    __os_free(argp);
+    free(real_name);
+    free(argp);
     return ret;
 }
 
@@ -187,8 +187,8 @@ int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
     *lsnp = argp->prev_lsn;
 out:
-    __os_free(real_name);
-    __os_free(argp);
+    free(real_name);
+    free(argp);
     return ret;
 }
 
@@ -216,7 +216,7 @@ int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 
     if (ret == 0)
         *lsnp = argp->prev_lsn;
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 
@@ -242,7 +242,7 @@ int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
 
     if (ret == 0)
         *lsnp = argp->prev_lsn;
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 
@@ -351,12 +351,12 @@ static int __fop_rename_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops
 done:
     *lsnp = argp->prev_lsn;
 out:
-    __os_free(real_new);
-    __os_free(real_old);
+    free(real_new);
+    free(real_old);
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
 
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 /*
@@ -453,12 +453,12 @@ static int __fop_rename_42_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_rec
 done:
     *lsnp = argp->prev_lsn;
 out:
-    __os_free(real_new);
-    __os_free(real_old);
+    free(real_new);
+    free(real_old);
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
 
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 
@@ -549,9 +549,9 @@ done:
     ret = 0;
 
 out:
-    __os_free(real_name);
+    free(real_name);
     if (fhp != NULL)
         (void)__os_closehandle(env, fhp);
-    __os_free(argp);
+    free(argp);
     return ret;
 }

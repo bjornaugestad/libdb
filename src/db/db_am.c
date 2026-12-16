@@ -461,7 +461,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
 
 err:
     if (allocated)
-        __os_free(dbc);
+        free(dbc);
     return ret;
 }
 

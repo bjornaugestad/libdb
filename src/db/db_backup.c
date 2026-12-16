@@ -257,7 +257,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
 err:
 done:
     if (buf != NULL)
-        __os_free(buf);
+        free(buf);
 
     if (backup != NULL && backup->dbb_close != NULL &&
         (t_ret = backup->dbb_close(env->env_dbenv, file, handle)) != 0 && ret != 0)
@@ -279,7 +279,7 @@ done:
 static void save_error(const DB_ENV *dbenv, const char *prefix __attribute__((unused)),
     const char *errstr)
 {
-    __os_free(DB_GLOBAL(gl_saved_errstr));
+    free(DB_GLOBAL(gl_saved_errstr));
     (void)__os_strdup(dbenv->env, errstr, &DB_GLOBAL(gl_saved_errstr));
 }
 
@@ -401,7 +401,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         if (ret != 0) {
             if (DB_GLOBAL(gl_saved_errstr) != NULL) {
                 __db_errx(env, "%s", DB_GLOBAL(gl_saved_errstr));
-                __os_free(DB_GLOBAL(gl_saved_errstr));
+                free(DB_GLOBAL(gl_saved_errstr));
                 DB_GLOBAL(gl_saved_errstr) = NULL;
             }
             break;
@@ -548,7 +548,7 @@ again:
         }
     }
 
-    __os_ufree(begin);
+    free(begin);
     begin = NULL;
 done:
     if (update) {
@@ -560,11 +560,11 @@ done:
         __db_msg(env, DB_STR_A("0742", "lowest numbered log file copied: %d", "%d"), *copy_minp);
 err:
     if (logd != dbenv->db_log_dir && logd != env->env_db_home)
-        __os_free(logd);
+        free(logd);
     if (backupd != NULL && backupd != backup_dir)
-        __os_free((void *)backupd);
+        free(backupd);
 
-    __os_ufree(begin);
+    free(begin);
     return ret;
 }
 

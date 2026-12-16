@@ -64,8 +64,8 @@ static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags __attribute__((unused)
 
     env = txn->mgrp->env;
     locker = txn->locker;
-    __os_free(txn->mgrp);
-    __os_free(txn);
+    free(txn->mgrp);
+    free(txn);
     if ((t_ret = __lock_id_free(env, locker)) != 0 && ret == 0)
         ret = t_ret;
     return ret;
@@ -175,9 +175,8 @@ int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
     if (0) {
 err:
         if (txn != NULL) {
-            if (txn->mgrp != NULL)
-                __os_free(txn->mgrp);
-            __os_free(txn);
+            free(txn->mgrp);
+            free(txn);
         }
     }
     return ret;

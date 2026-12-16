@@ -209,7 +209,7 @@ out:
         if (t_ret != 0 && ret == 0)
             ret = t_ret;
     }
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 
@@ -240,7 +240,7 @@ int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    __os_free(argp);
+    free(argp);
     return ret;
 }
 
@@ -268,6 +268,6 @@ int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     *lsnp = argp->prev_lsn;
     ret = 0;
 
-    __os_free(argp);
+    free(argp);
     return ret;
 }
