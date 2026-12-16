@@ -277,7 +277,7 @@ static int __db_print_all(DB *dbp, uint32_t flags)
 
     env = dbp->env;
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB handle information:");
     STAT_ULONG("Page size", dbp->pgsize);
     STAT_ISSET("Append recno", dbp->db_append_recno);
@@ -339,7 +339,7 @@ static int __db_print_cursor(DB *dbp)
 
     env = dbp->env;
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB handle cursors:");
 
     ret = 0;

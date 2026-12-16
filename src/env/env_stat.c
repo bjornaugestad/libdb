@@ -78,29 +78,29 @@ static int __env_stat_print(ENV *env, uint32_t flags)
         return 0;
 
     if (LOGGING_ON(env)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         if ((ret = __log_stat_print(env, flags)) != 0)
             return ret;
 
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         if ((ret = __dbreg_stat_print(env, flags)) != 0)
             return ret;
     }
 
     if (LOCKING_ON(env)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         if ((ret = __lock_stat_print(env, flags)) != 0)
             return ret;
     }
 
     if (MPOOL_ON(env)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         if ((ret = __memp_stat_print(env, flags)) != 0)
             return ret;
     }
 
     if (REP_ON(env)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         if ((ret = __rep_stat_print(env, flags)) != 0)
             return ret;
 #ifdef HAVE_REPLICATION_THREADS
@@ -110,7 +110,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
     }
 
     if (TXN_ON(env)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         if ((ret = __txn_stat_print(env, flags)) != 0)
             return ret;
     }
@@ -121,7 +121,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
      * the context of the other subsystems first.
      */
     if (MUTEX_ON(env)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         if ((ret = __mutex_stat_print(env, flags)) != 0)
             return ret;
     }
@@ -142,7 +142,7 @@ static int __env_print_stats(ENV *env, uint32_t flags)
     renv = infop->primary;
 
     if (flags_isset(flags, DB_STAT_ALL)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Default database environment information:");
     }
     STAT_HEX("Magic number", renv->magic);
@@ -233,7 +233,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     dbenv = env->dbenv;
     DB_MSGBUF_INIT(&mb);
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     STAT_POINTER("ENV", dbenv->env);
     __mutex_print_debug_single(env, "DB_ENV handle mutex", dbenv->mtx_db_env, flags);
     STAT_ISSET("Errcall", dbenv->db_errcall);
@@ -369,7 +369,7 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     infop = env->reginfo;
     renv = infop->primary;
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     STAT_POINTER("DB_ENV", env->dbenv);
     __mutex_print_debug_single(env, "ENV handle mutex", env->mtx_env, flags);
 
@@ -413,7 +413,7 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     __db_prflags(env, NULL, env_get_flags(env), env_fn, NULL, "\tPrivate environment flags");
 
     __db_print_reginfo(env, infop, "Primary", flags);
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "Per region database environment information:");
     for (rp = R_ADDR(infop, renv->region_off), i = 0; i < renv->region_cnt; ++i, ++rp) {
         if (rp->id == INVALID_REGION_ID)
@@ -475,7 +475,7 @@ static int __env_print_thread(ENV *env)
         return 0;
 
     dbmp = env->mp_handle;
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "Thread tracking information");
 
     /* Dump out the info we have on thread tracking. */
@@ -517,7 +517,7 @@ static int __env_print_fh(ENV *env)
     if (TAILQ_FIRST(&env->fdlist) == NULL)
         return 0;
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "Environment file handle information");
 
     MUTEX_LOCK(env, env->mtx_env);
@@ -747,7 +747,7 @@ void __db_print_reginfo(ENV *env, REGINFO *infop, const char *s, uint32_t flags)
                             {REGION_SHARED, "REGION_SHARED"},
                             {0, NULL}};
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "%s REGINFO information:", s);
     STAT_STRING("Region type", __reg_type(infop->type));
     STAT_ULONG("Region ID", infop->id);

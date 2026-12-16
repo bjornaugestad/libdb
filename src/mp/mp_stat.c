@@ -395,7 +395,7 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
 
     for (tfsp = fsp; fsp != NULL && *tfsp != NULL; ++tfsp) {
         if (flags_isset(flags, DB_STAT_ALL))
-            __db_msg(env, "%s", DB_GLOBAL(db_line));
+            __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Pool File: %s", (*tfsp)->file_name);
         __db_dl(env, "Page size", (u_long)(*tfsp)->st_pagesize);
         __db_dl(env, "Requested pages mapped into the process' address space",
@@ -438,7 +438,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     MPOOL_SYSTEM_LOCK(env);
 
     __db_print_reginfo(env, dbmp->reginfo, "Mpool", flags);
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
 
     __db_msg(env, "MPOOL structure:");
     __mutex_print_debug_single(env, "MPOOL region mutex", mp->mtx_region, flags);
@@ -446,12 +446,12 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     STAT_ULONG("Hash table entries", mp->htab_buckets);
     STAT_ULONG("Hash table mutexes", mp->htab_mutexes);
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_MPOOL handle information:");
     __mutex_print_debug_single(env, "DB_MPOOL handle mutex", dbmp->mutex, flags);
     STAT_ULONG("Underlying cache regions", mp->nreg);
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_MPOOLFILE structures:");
     for (cnt = 0, dbmfp = TAILQ_FIRST(&dbmp->dbmfq); dbmfp != NULL;
          dbmfp = TAILQ_NEXT(dbmfp, q), ++cnt) {
@@ -472,7 +472,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
         __db_print_fh(env, "File handle", dbmfp->fhp, flags);
     }
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "MPOOLFILE structures:");
     cnt = 0;
     ret = __memp_walk_files(env, mp, __memp_print_files, fmap, &cnt, flags);
@@ -487,7 +487,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
 
     /* Dump the individual caches. */
     for (i = 0; i < mp->nreg; ++i) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Cache #%d:", i + 1);
         if (i > 0)
             __env_alloc_print(&dbmp->reginfo[i], flags);

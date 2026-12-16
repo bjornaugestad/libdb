@@ -192,7 +192,7 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
         return ret;
 
     if (flags_isset(flags, DB_STAT_ALL)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Default Queue database information:");
     }
     __db_msg(env, "%lx\tQueue magic number", (u_long)sp->qs_magic);

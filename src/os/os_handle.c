@@ -38,8 +38,8 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     }
 
     /* If the application specified an interface, use it. */
-    if (DB_GLOBAL(j_open) != NULL) {
-        if ((fhp->fd = DB_GLOBAL(j_open)(name, flags, mode)) == -1) {
+    if (DB_GLOBAL(gl_j_open) != NULL) {
+        if ((fhp->fd = DB_GLOBAL(gl_j_open)(name, flags, mode)) == -1) {
             ret = __os_posix_err(__os_get_syserr());
             goto err;
         }
@@ -151,8 +151,8 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
 
     /* Discard any underlying system file reference. */
     if (fh_isset_flags(fhp, DB_FH_OPENED)) {
-        if (DB_GLOBAL(j_close) != NULL)
-            ret = DB_GLOBAL(j_close)(fhp->fd);
+        if (DB_GLOBAL(gl_j_close) != NULL)
+            ret = DB_GLOBAL(gl_j_close)(fhp->fd);
         else
             RETRY_CHK((close(fhp->fd)), ret);
         if (ret != 0) {

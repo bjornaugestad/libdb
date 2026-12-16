@@ -345,9 +345,9 @@ kill_all: /*
 
             /* Free active pid array if used. */
             if (flags_isset(flags, DB_FAILCHK_ISALIVE)) {
-                DB_GLOBAL(num_active_pids) = 0;
-                DB_GLOBAL(size_active_pids) = 0;
-                __os_free(DB_GLOBAL(active_pids));
+                DB_GLOBAL(gl_num_active_pids) = 0;
+                DB_GLOBAL(gl_size_active_pids) = 0;
+                __os_free(DB_GLOBAL(gl_active_pids));
             }
 
             /* Detach from environment and deregister thread. */
@@ -545,14 +545,14 @@ int __envreg_isalive(DB_ENV *dbenv, pid_t pid,
     if (!((flags == 0) || (flags == DB_MUTEX_PROCESS_ONLY)))
         return EINVAL;
 
-    if (DB_GLOBAL(active_pids) == NULL || DB_GLOBAL(num_active_pids) == 0 || dbenv == NULL)
+    if (DB_GLOBAL(gl_active_pids) == NULL || DB_GLOBAL(gl_num_active_pids) == 0 || dbenv == NULL)
         return 0;
     /*
-     * bsearch returns a pointer to an entry in active_pids if a match
+     * bsearch returns a pointer to an entry in gl_active_pids if a match
      * is found on pid, else no match found it returns NULL.   This
      * routine will return a 1 if a match is found, else a 0.
      */
-    if (bsearch(&pid, DB_GLOBAL(active_pids), DB_GLOBAL(num_active_pids), sizeof(pid_t),
+    if (bsearch(&pid, DB_GLOBAL(gl_active_pids), DB_GLOBAL(gl_num_active_pids), sizeof(pid_t),
                 __envreg_pid_compare))
         return 1;
 
@@ -601,8 +601,8 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
                 return ret;
         } else {
             /* first, check to make sure we have room in arrary */
-            if (DB_GLOBAL(num_active_pids) + 1 > DB_GLOBAL(size_active_pids)) {
-                tmpsize = DB_GLOBAL(size_active_pids) * sizeof(pid_t);
+            if (DB_GLOBAL(gl_num_active_pids) + 1 > DB_GLOBAL(gl_size_active_pids)) {
+                tmpsize = DB_GLOBAL(gl_size_active_pids) * sizeof(pid_t);
 
                 /* start with 512, then double if must grow */
                 tmpsize = tmpsize > 0 ? tmpsize * 2 : 512;
@@ -610,35 +610,35 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
                     return ret;
 
                 /* if array exists, then copy and free */
-                if (DB_GLOBAL(active_pids)) {
-                    memcpy(tmparray, DB_GLOBAL(active_pids),
-                           DB_GLOBAL(num_active_pids) * sizeof(pid_t));
-                    __os_free(DB_GLOBAL(active_pids));
+                if (DB_GLOBAL(gl_active_pids)) {
+                    memcpy(tmparray, DB_GLOBAL(gl_active_pids),
+                           DB_GLOBAL(gl_num_active_pids) * sizeof(pid_t));
+                    __os_free(DB_GLOBAL(gl_active_pids));
                 }
 
-                DB_GLOBAL(active_pids) = tmparray;
-                DB_GLOBAL(size_active_pids) = tmpsize;
+                DB_GLOBAL(gl_active_pids) = tmparray;
+                DB_GLOBAL(gl_size_active_pids) = tmpsize;
 
                 /*
                  * The process getting here has not been added
                  * to the DB_REGISTER file yet, so include it
                  * as the first item in array
                  */
-                if (DB_GLOBAL(num_active_pids) == 0) {
+                if (DB_GLOBAL(gl_num_active_pids) == 0) {
                     pid = (pid_t)strtoul(my_pid, NULL, 10);
-                    DB_GLOBAL(active_pids)
-                    [DB_GLOBAL(num_active_pids)++] = pid;
+                    DB_GLOBAL(gl_active_pids)
+                    [DB_GLOBAL(gl_num_active_pids)++] = pid;
                 }
             }
 
             /* insert into array */
             pid = (pid_t)strtoul(buf, NULL, 10);
-            DB_GLOBAL(active_pids)
-            [DB_GLOBAL(num_active_pids)++] = pid;
+            DB_GLOBAL(gl_active_pids)
+            [DB_GLOBAL(gl_num_active_pids)++] = pid;
         }
     }
 
     /* lets sort the array to allow for binary search in isalive func */
-    qsort(DB_GLOBAL(active_pids), DB_GLOBAL(num_active_pids), sizeof(pid_t), __envreg_pid_compare);
+    qsort(DB_GLOBAL(gl_active_pids), DB_GLOBAL(gl_num_active_pids), sizeof(pid_t), __envreg_pid_compare);
     return ret;
 }

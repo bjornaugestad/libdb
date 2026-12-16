@@ -33,8 +33,8 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
         __db_msg(env, DB_STR_A("0170", "fileops: seek %s to %lu", "%s %lu"), fhp->name,
                  (u_long)offset);
 
-    if (DB_GLOBAL(j_seek) != NULL)
-        ret = DB_GLOBAL(j_seek)(fhp->fd, offset, SEEK_SET);
+    if (DB_GLOBAL(gl_j_seek) != NULL)
+        ret = DB_GLOBAL(gl_j_seek)(fhp->fd, offset, SEEK_SET);
     else
         RETRY_CHK((lseek(fhp->fd, offset, SEEK_SET) == -1 ? 1 : 0), ret);
 

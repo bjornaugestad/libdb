@@ -414,7 +414,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     __db_print_reginfo(env, &lt->reginfo, "Lock", flags);
 
     if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_PARAMS)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Lock region parameters:");
         __mutex_print_debug_single(env, "Lock region region mutex", lrp->mtx_region, flags);
         STAT_ULONG("locker table size", lrp->locker_t_size);
@@ -434,7 +434,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     }
 
     if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_CONF)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Lock conflict matrix:");
         for (i = 0; i < lrp->stat.st_nmodes; i++) {
             for (j = 0; j < lrp->stat.st_nmodes; j++)
@@ -445,7 +445,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     LOCK_REGION_UNLOCK(env);
 
     if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_LOCKERS)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Locks grouped by lockers:");
         __lock_print_header(env);
         LOCK_LOCKERS(env, lrp);
@@ -456,7 +456,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     }
 
     if (flags_isset(flags, DB_STAT_ALL | DB_STAT_LOCK_OBJECTS)) {
-        __db_msg(env, "%s", DB_GLOBAL(db_line));
+        __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Locks grouped by object:");
         __lock_print_header(env);
         /*

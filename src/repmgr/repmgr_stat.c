@@ -139,7 +139,7 @@ static int __repmgr_print_sites(ENV *env)
     if (count == 0)
         return 0;
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_REPMGR site information:");
 
     DB_MSGBUF_INIT(&mb);

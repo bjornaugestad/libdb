@@ -33,8 +33,8 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
 
     LAST_PANIC_CHECK_BEFORE_IO(env);
 
-    if (DB_GLOBAL(j_ftruncate) != NULL)
-        ret = DB_GLOBAL(j_ftruncate)(fhp->fd, offset);
+    if (DB_GLOBAL(gl_j_ftruncate) != NULL)
+        ret = DB_GLOBAL(gl_j_ftruncate)(fhp->fd, offset);
     else {
         RETRY_CHK((ftruncate(fhp->fd, offset)), ret);
     }

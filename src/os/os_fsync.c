@@ -50,8 +50,8 @@ int __os_fsync(ENV *env, DB_FH *fhp)
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0150", "fileops: flush %s", "%s"), fhp->name);
 
-    if (DB_GLOBAL(j_fsync) != NULL)
-        ret = DB_GLOBAL(j_fsync)(fhp->fd);
+    if (DB_GLOBAL(gl_j_fsync) != NULL)
+        ret = DB_GLOBAL(gl_j_fsync)(fhp->fd);
     else {
 #if defined(F_FULLFSYNC)
         RETRY_CHK((fcntl(fhp->fd, F_FULLFSYNC, 0)), ret);

@@ -29,8 +29,8 @@ void __os_yield(
     for (; usecs >= US_PER_SEC; usecs -= US_PER_SEC)
         ++secs;
 
-    if (DB_GLOBAL(j_yield) != NULL) {
-        (void)DB_GLOBAL(j_yield)(secs, usecs);
+    if (DB_GLOBAL(gl_j_yield) != NULL) {
+        (void)DB_GLOBAL(gl_j_yield)(secs, usecs);
         return;
     }
 

@@ -33,8 +33,8 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0159", "fileops: directory list %s", "%s"), dir);
 
-    if (DB_GLOBAL(j_dirlist) != NULL)
-        return (DB_GLOBAL(j_dirlist)(dir, namesp, cntp));
+    if (DB_GLOBAL(gl_j_dirlist) != NULL)
+        return (DB_GLOBAL(gl_j_dirlist)(dir, namesp, cntp));
 
     if ((dirp = opendir(CHAR_STAR_CAST dir)) == NULL)
         return (__os_get_errno());
@@ -95,8 +95,8 @@ err:
  */
 void __os_dirfree(ENV *env, char **names, int cnt)
 {
-    if (DB_GLOBAL(j_dirfree) != NULL)
-        DB_GLOBAL(j_dirfree)(names, cnt);
+    if (DB_GLOBAL(gl_j_dirfree) != NULL)
+        DB_GLOBAL(gl_j_dirfree)(names, cnt);
     else {
         while (cnt > 0)
             __os_free(names[--cnt]);

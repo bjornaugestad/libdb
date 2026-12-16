@@ -80,7 +80,7 @@ int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, d
 
     __db_prdb(dbp, flags);
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
 
     ret = __db_prtree(dbp, txn, flags, first, last);
 

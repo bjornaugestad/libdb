@@ -26,48 +26,48 @@ typedef struct __db_globals {
         struct __env **tqh_last;
     } envq;
 
-    char *db_line; /* DB display string. */
+    char *gl_db_line; /* DB display string. */
 
-    char error_buf[40]; /* Error string buffer. */
+    char gl_error_buf[40]; /* Error string buffer. */
 
-    int uid_init; /* srand set in UID generator */
+    int gl_uid_init; /* srand set in UID generator */
 
-    u_long rand_next; /* rand/srand value */
+    u_long gl_rand_next; /* rand/srand value */
 
-    uint32_t fid_serial; /* file id counter */
+    uint32_t gl_fid_serial; /* file id counter */
 
-    int db_errno; /* Errno value if not available */
+    int gl_db_errno; /* Errno value if not available */
 
-    size_t num_active_pids; /* number of entries in active_pids */
+    size_t gl_num_active_pids; /* number of entries in active_pids */
 
-    size_t size_active_pids; /* allocated size of active_pids */
+    size_t gl_size_active_pids; /* allocated size of active_pids */
 
-    pid_t *active_pids; /* array active pids */
+    pid_t *gl_active_pids; /* array active pids */
 
-    char *saved_errstr; /* saved error string from backup */
+    char *gl_saved_errstr; /* saved error string from backup */
 
     /* Underlying OS interface jump table.*/
-    void (*j_assert)(const char *, const char *, int);
-    int (*j_close)(int);
-    void (*j_dirfree)(char **, int);
-    int (*j_dirlist)(const char *, char ***, int *);
-    int (*j_exists)(const char *, int *);
-    int (*j_fsync)(int);
-    int (*j_ftruncate)(int, off_t);
-    int(*j_ioinfo) __P((const char *, int, uint32_t *, uint32_t *, uint32_t *));
-    int (*j_file_map)(DB_ENV *, char *, size_t, int, void **);
-    int (*j_file_unmap)(DB_ENV *, void *);
-    int (*j_open)(const char *, int, ...);
-    ssize_t (*j_pread)(int, void *, size_t, off_t);
-    ssize_t (*j_pwrite)(int, const void *, size_t, off_t);
-    ssize_t (*j_read)(int, void *, size_t);
-    int (*j_region_map)(DB_ENV *, char *, size_t, int *, void **);
-    int (*j_region_unmap)(DB_ENV *, void *);
-    int (*j_rename)(const char *, const char *);
-    int (*j_seek)(int, off_t, int);
-    int (*j_unlink)(const char *);
-    ssize_t (*j_write)(int, const void *, size_t);
-    int (*j_yield)(u_long, u_long);
+    void (*gl_j_assert)(const char *, const char *, int);
+    int (*gl_j_close)(int);
+    void (*gl_j_dirfree)(char **, int);
+    int (*gl_j_dirlist)(const char *, char ***, int *);
+    int (*gl_j_exists)(const char *, int *);
+    int (*gl_j_fsync)(int);
+    int (*gl_j_ftruncate)(int, off_t);
+    int(*gl_j_ioinfo) __P((const char *, int, uint32_t *, uint32_t *, uint32_t *));
+    int (*gl_j_file_map)(DB_ENV *, char *, size_t, int, void **);
+    int (*gl_j_file_unmap)(DB_ENV *, void *);
+    int (*gl_j_open)(const char *, int, ...);
+    ssize_t (*gl_j_pread)(int, void *, size_t, off_t);
+    ssize_t (*gl_j_pwrite)(int, const void *, size_t, off_t);
+    ssize_t (*gl_j_read)(int, void *, size_t);
+    int (*gl_j_region_map)(DB_ENV *, char *, size_t, int *, void **);
+    int (*gl_j_region_unmap)(DB_ENV *, void *);
+    int (*gl_j_rename)(const char *, const char *);
+    int (*gl_j_seek)(int, off_t, int);
+    int (*gl_j_unlink)(const char *);
+    ssize_t (*gl_j_write)(int, const void *, size_t);
+    int (*gl_j_yield)(u_long, u_long);
 } DB_GLOBALS;
 
 extern DB_GLOBALS __db_global_values;

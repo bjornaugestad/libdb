@@ -279,9 +279,9 @@ done:
 static void save_error(const DB_ENV *dbenv, const char *prefix __attribute__((unused)),
     const char *errstr)
 {
-    if (DB_GLOBAL(saved_errstr) != NULL)
-        __os_free(DB_GLOBAL(saved_errstr));
-    (void)__os_strdup(dbenv->env, errstr, &DB_GLOBAL(saved_errstr));
+    if (DB_GLOBAL(gl_saved_errstr) != NULL)
+        __os_free(DB_GLOBAL(gl_saved_errstr));
+    (void)__os_strdup(dbenv->env, errstr, &DB_GLOBAL(gl_saved_errstr));
 }
 
 /*
@@ -400,10 +400,10 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
             DB_MSGBUF_FLUSH(env, &mb);
 
         if (ret != 0) {
-            if (DB_GLOBAL(saved_errstr) != NULL) {
-                __db_errx(env, "%s", DB_GLOBAL(saved_errstr));
-                __os_free(DB_GLOBAL(saved_errstr));
-                DB_GLOBAL(saved_errstr) = NULL;
+            if (DB_GLOBAL(gl_saved_errstr) != NULL) {
+                __db_errx(env, "%s", DB_GLOBAL(gl_saved_errstr));
+                __os_free(DB_GLOBAL(gl_saved_errstr));
+                DB_GLOBAL(gl_saved_errstr) = NULL;
             }
             break;
         }

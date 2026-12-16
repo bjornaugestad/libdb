@@ -20,8 +20,8 @@ int __os_exists(ENV *env, const char *path, int *isdirp)
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0165", "fileops: stat %s", "%s"), path);
 
-    if (DB_GLOBAL(j_exists) != NULL)
-        return (DB_GLOBAL(j_exists)(path, isdirp));
+    if (DB_GLOBAL(gl_j_exists) != NULL)
+        return (DB_GLOBAL(gl_j_exists)(path, isdirp));
 
     int ret;
     struct stat sb;
@@ -45,8 +45,8 @@ int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint3
     struct stat sb;
     int ret;
 
-    if (DB_GLOBAL(j_ioinfo) != NULL)
-        return (DB_GLOBAL(j_ioinfo)(path, fhp->fd, mbytesp, bytesp, iosizep));
+    if (DB_GLOBAL(gl_j_ioinfo) != NULL)
+        return (DB_GLOBAL(gl_j_ioinfo)(path, fhp->fd, mbytesp, bytesp, iosizep));
 
     DB_ASSERT(env, f8_isset((fhp)->flags, DB_FH_OPENED) && fhp->fd != -1);
 

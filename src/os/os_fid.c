@@ -100,13 +100,13 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
          * 32-bit platforms, and has few interesting properties in
          * base 2.
          */
-        if (DB_GLOBAL(fid_serial) == 0) {
+        if (DB_GLOBAL(gl_fid_serial) == 0) {
             __os_id(env->dbenv, &pid, NULL);
-            DB_GLOBAL(fid_serial) = (uint32_t)pid;
+            DB_GLOBAL(gl_fid_serial) = (uint32_t)pid;
         } else
-            DB_GLOBAL(fid_serial) += 100000;
+            DB_GLOBAL(gl_fid_serial) += 100000;
 
-        for (p = (uint8_t *)&DB_GLOBAL(fid_serial), i = sizeof(uint32_t); i > 0; --i)
+        for (p = (uint8_t *)&DB_GLOBAL(gl_fid_serial), i = sizeof(uint32_t); i > 0; --i)
             *fidp++ = *p++;
     }
 

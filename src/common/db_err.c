@@ -90,8 +90,8 @@ int __db_pgfmt(ENV *env, db_pgno_t pgno)
  */
 void __db_assert(ENV *env, const char *e, const char *file, int line)
 {
-    if (DB_GLOBAL(j_assert) != NULL)
-        DB_GLOBAL(j_assert)(e, file, line);
+    if (DB_GLOBAL(gl_j_assert) != NULL)
+        DB_GLOBAL(gl_j_assert)(e, file, line);
     else {
         __db_errx(env, DB_STR_A("0059", "assert failure: %s/%d: \"%s\"", "%s %d %s"), file, line,
                   e);
@@ -295,9 +295,9 @@ char *__db_unknown_error(int error)
      * be a trailing nul byte since the error buffer is nul filled
      * and longer than any error message.
      */
-    (void)snprintf(DB_GLOBAL(error_buf), sizeof(DB_GLOBAL(error_buf)),
+    (void)snprintf(DB_GLOBAL(gl_error_buf), sizeof(DB_GLOBAL(gl_error_buf)),
                    DB_STR_A("0092", "Unknown error: %d", "%d"), error);
-    return (DB_GLOBAL(error_buf));
+    return (DB_GLOBAL(gl_error_buf));
 }
 
 /*

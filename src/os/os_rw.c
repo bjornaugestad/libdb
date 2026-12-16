@@ -42,7 +42,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         offset = (off_t)pgno * pgsize;
     switch (op) {
     case DB_IO_READ:
-        if (DB_GLOBAL(j_read) != NULL)
+        if (DB_GLOBAL(gl_j_read) != NULL)
             goto slow;
 #if defined(HAVE_STATISTICS)
         ++fhp->read_count;
@@ -53,11 +53,11 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
                      fhp->name, (u_long)io_len, (u_long)offset);
 
         LAST_PANIC_CHECK_BEFORE_IO(env);
-        nio = DB_GLOBAL(j_pread) != NULL ? DB_GLOBAL(j_pread)(fhp->fd, buf, io_len, offset)
+        nio = DB_GLOBAL(gl_j_pread) != NULL ? DB_GLOBAL(gl_j_pread)(fhp->fd, buf, io_len, offset)
                                          : pread(fhp->fd, buf, io_len, offset);
         break;
     case DB_IO_WRITE:
-        if (DB_GLOBAL(j_write) != NULL)
+        if (DB_GLOBAL(gl_j_write) != NULL)
             goto slow;
 #ifdef HAVE_FILESYSTEM_NOTZERO
         if (__os_fs_notzero())
@@ -89,15 +89,15 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
                 *niop = 0;
                 return persist == -1 ? ENOSPC : EIO;
             }
-            nio = DB_GLOBAL(j_pwrite) != NULL
-                      ? DB_GLOBAL(j_pwrite)(fhp->fd, buf, (size_t)persist, offset)
+            nio = DB_GLOBAL(gl_j_pwrite) != NULL
+                      ? DB_GLOBAL(gl_j_pwrite)(fhp->fd, buf, (size_t)persist, offset)
                       : pwrite(fhp->fd, buf, (size_t)persist, offset);
             /* Torn: a short physical write still reports full. */
             if (nio == (ssize_t)persist && persist < (int)io_len)
                 nio = (ssize_t)io_len;
         }
 #else
-        nio = DB_GLOBAL(j_pwrite) != NULL ? DB_GLOBAL(j_pwrite)(fhp->fd, buf, io_len, offset)
+        nio = DB_GLOBAL(gl_j_pwrite) != NULL ? DB_GLOBAL(gl_j_pwrite)(fhp->fd, buf, io_len, offset)
                                           : pwrite(fhp->fd, buf, io_len, offset);
 #endif
         break;
@@ -168,10 +168,10 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
         __db_msg(env, DB_STR_A("0132", "fileops: read %s: %lu bytes", "%s %lu"), fhp->name,
                  (u_long)len);
 
-    if (DB_GLOBAL(j_read) != NULL) {
+    if (DB_GLOBAL(gl_j_read) != NULL) {
         *nrp = len;
         LAST_PANIC_CHECK_BEFORE_IO(env);
-        if (DB_GLOBAL(j_read)(fhp->fd, addr, len) != (ssize_t)len) {
+        if (DB_GLOBAL(gl_j_read)(fhp->fd, addr, len) != (ssize_t)len) {
             ret = __os_get_syserr();
             __db_syserr(env, ret, DB_STR_A("0133", "read: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(addr),
                         (u_long)len);
@@ -244,10 +244,10 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
                            cur_off <= sb.st_size);
     }
 #endif
-    if (DB_GLOBAL(j_write) != NULL) {
+    if (DB_GLOBAL(gl_j_write) != NULL) {
         *nwp = len;
         LAST_PANIC_CHECK_BEFORE_IO(env);
-        if (DB_GLOBAL(j_write)(fhp->fd, addr, len) != (ssize_t)len) {
+        if (DB_GLOBAL(gl_j_write)(fhp->fd, addr, len) != (ssize_t)len) {
             ret = __os_get_syserr();
             __db_syserr(env, ret, DB_STR_A("0136", "write: %#lx, %lu", "%#lx %lu"),
                         P_TO_ULONG(addr), (u_long)len);

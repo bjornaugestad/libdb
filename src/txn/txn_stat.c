@@ -283,12 +283,12 @@ static int __txn_print_all(ENV *env, uint32_t flags)
 
     __db_print_reginfo(env, &mgr->reginfo, "Transaction", flags);
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_TXNMGR handle information:");
     __mutex_print_debug_single(env, "DB_TXNMGR mutex", mgr->mutex, flags);
     __db_dl(env, "Number of transactions discarded", (u_long)mgr->n_discards);
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_TXNREGION handle information:");
     __mutex_print_debug_single(env, "DB_TXNREGION region mutex", region->mtx_region, flags);
     STAT_ULONG("Maximum number of active txns", region->maxtxns);
@@ -302,7 +302,7 @@ static int __txn_print_all(ENV *env, uint32_t flags)
 
     __db_prflags(env, NULL, region->flags, fn, NULL, "\tFlags");
 
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     TXN_SYSTEM_UNLOCK(env);
 
     return 0;

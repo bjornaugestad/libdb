@@ -84,7 +84,7 @@ loop:
      * it's actually a creation or not, and we'll have to fall-back to a
      * join if it's not a create.
      */
-    if (env_isset_flags(env, ENV_PRIVATE) || DB_GLOBAL(j_region_map) != NULL)
+    if (env_isset_flags(env, ENV_PRIVATE) || DB_GLOBAL(gl_j_region_map) != NULL)
         goto creation;
 
     /*
@@ -303,7 +303,7 @@ user_map_functions:
      * map function only knows how to join regions, it has no clue how big
      * those regions are.
      */
-    if (DB_GLOBAL(j_region_map) == NULL && rp->size != size)
+    if (DB_GLOBAL(gl_j_region_map) == NULL && rp->size != size)
         goto retry;
 
     /*

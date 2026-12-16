@@ -24,8 +24,8 @@ int __os_rename(ENV *env, const char *oldname, const char *newname, uint32_t sil
 
     LAST_PANIC_CHECK_BEFORE_IO(env);
 
-    if (DB_GLOBAL(j_rename) != NULL)
-        ret = DB_GLOBAL(j_rename)(oldname, newname);
+    if (DB_GLOBAL(gl_j_rename) != NULL)
+        ret = DB_GLOBAL(gl_j_rename)(oldname, newname);
     else
         RETRY_CHK((rename(oldname, newname)), ret);
 

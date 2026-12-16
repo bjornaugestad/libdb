@@ -242,7 +242,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     mtxregion = mtxmgr->reginfo.primary;
 
     __db_print_reginfo(env, &mtxmgr->reginfo, "Mutex", flags);
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
 
     __db_msg(env, "DB_MUTEXREGION structure:");
     __mutex_print_debug_single(env, "DB_MUTEXREGION region mutex", mtxregion->mtx_region, flags);
@@ -256,7 +256,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
      * control allocating mutexes.  That's OK, it just means we display or
      * clear statistics while mutexes are moving.
      */
-    __db_msg(env, "%s", DB_GLOBAL(db_line));
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "mutex\twait/nowait, pct wait, holder, flags");
     size = 0;
     if (env_isset_flags(env, ENV_PRIVATE)) {

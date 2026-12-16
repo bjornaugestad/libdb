@@ -29,8 +29,8 @@ int __os_unlink(ENV *env, const char *path, int overwrite_test)
 
     LAST_PANIC_CHECK_BEFORE_IO(env);
 
-    if (DB_GLOBAL(j_unlink) != NULL)
-        ret = DB_GLOBAL(j_unlink)(path);
+    if (DB_GLOBAL(gl_j_unlink) != NULL)
+        ret = DB_GLOBAL(gl_j_unlink)(path);
     else {
         RETRY_CHK((unlink(CHAR_STAR_CAST path)), ret);
     }

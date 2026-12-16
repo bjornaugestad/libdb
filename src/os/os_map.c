@@ -33,14 +33,14 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
     DB_ASSERT(env, env != NULL && env->dbenv != NULL);
     dbenv = env->dbenv;
 
-    if (DB_GLOBAL(j_region_map) != NULL) {
+    if (DB_GLOBAL(gl_j_region_map) != NULL) {
         /*
          * We have to find out if the region is being created.  Ask
          * the underlying map function, and use the REGINFO structure
          * to pass that information back to our caller.
          */
         create_ok = f_isset(infop->flags, REGION_CREATE) ? 1 : 0;
-        ret = DB_GLOBAL(j_region_map)(dbenv, infop->name, rp->max, &create_ok, &infop->addr);
+        ret = DB_GLOBAL(gl_j_region_map)(dbenv, infop->name, rp->max, &create_ok, &infop->addr);
         if (create_ok)
             f_set(&infop->flags, REGION_CREATE);
         else
@@ -225,8 +225,8 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
     rp = infop->rp;
 
     /* If the user replaced the unmap call, call through their interface. */
-    if (DB_GLOBAL(j_region_unmap) != NULL)
-        return (DB_GLOBAL(j_region_unmap)(dbenv, infop->addr));
+    if (DB_GLOBAL(gl_j_region_unmap) != NULL)
+        return (DB_GLOBAL(gl_j_region_unmap)(dbenv, infop->addr));
 
     if (env_isset_flags(env, ENV_SYSTEM_MEM)) {
         int segid;
@@ -287,7 +287,7 @@ int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, vo
     DB_ENV *dbenv;
 
     /* If the user replaced the map call, call through their interface. */
-    if (DB_GLOBAL(j_file_map) != NULL) {
+    if (DB_GLOBAL(gl_j_file_map) != NULL) {
         /*
          * We pass a DB_ENV handle to the user's replacement map
          * function, so there must be a valid handle.
@@ -295,7 +295,7 @@ int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, vo
         DB_ASSERT(env, env != NULL && env->dbenv != NULL);
         dbenv = env->dbenv;
 
-        return (DB_GLOBAL(j_file_map)(dbenv, path, len, is_rdonly, addrp));
+        return (DB_GLOBAL(gl_j_file_map)(dbenv, path, len, is_rdonly, addrp));
     }
 
     return (__os_map(env, path, fhp, len, 0, is_rdonly, addrp));
@@ -323,8 +323,8 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
         __db_msg(env, DB_STR("0124", "fileops: munmap"));
 
     /* If the user replaced the map call, call through their interface. */
-    if (DB_GLOBAL(j_file_unmap) != NULL)
-        return (DB_GLOBAL(j_file_unmap)(dbenv, addr));
+    if (DB_GLOBAL(gl_j_file_unmap) != NULL)
+        return (DB_GLOBAL(gl_j_file_unmap)(dbenv, addr));
 
     if (env_isset_flags(env, ENV_LOCKDOWN))
         RETRY_CHK((munlock(addr, len)), ret);
