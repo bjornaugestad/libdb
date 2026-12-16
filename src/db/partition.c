@@ -230,21 +230,16 @@ static int __part_key_cmp(const void *a, const void *b)
 static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, uint32_t flags)
 {
     BTREE *t;
-    DB *dbp;
-    DBT data, key, *keys, *kp;
+    DBT data = { 0 }, key = { 0 }, *keys, *kp;
     ENV *env;
     uint32_t ds, i, j;
     uint8_t *dd;
-    struct key_sort *ks;
+    struct key_sort *ks = NULL;
     int have_keys, ret;
     int (*compare)(DB *, const DBT *, const DBT *);
     void *dp;
 
-    memset(&data, 0, sizeof(data));
-    memset(&key, 0, sizeof(key));
-    ks = NULL;
-
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     env = dbp->env;
 
     /* Need to just read the main database. */

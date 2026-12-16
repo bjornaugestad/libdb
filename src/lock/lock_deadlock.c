@@ -103,11 +103,8 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
  */
 int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
 {
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
-    struct timespec now;
     locker_info *idmap;
-    uint32_t *bitmap, *copymap, **deadp, **deadlist, *tmpmap;
+    uint32_t *bitmap, *copymap = NULL, **deadp, **deadlist = NULL, *tmpmap = NULL;
     uint32_t i, cid, keeper, killid, limit, nalloc, nlockers;
     uint32_t lock_max, txn_max;
     int pri_set, ret, status;
@@ -119,18 +116,16 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
     if (IS_REP_CLIENT(env))
         atype = DB_LOCK_MINWRITE;
 
-    copymap = tmpmap = NULL;
-    deadlist = NULL;
-
-    lt = env->env_lk_handle;
+    DB_LOCKTAB *lt = env->env_lk_handle;
     if (rejectp != NULL)
         *rejectp = 0;
 
     /* Check if a detector run is necessary. */
 
     /* Make a pass only if auto-detect would run. */
-    region = lt->reginfo.primary;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
+    struct timespec now;
     timespecclear(&now);
     if (region->need_dd == 0 && (!timespecisset(&region->next_timeout) ||
                                  !__clock_expired(env, &now, &region->next_timeout))) {
@@ -335,12 +330,9 @@ dokill:
             __db_msg(env, DB_STR_A("2050", "Aborting locker %lx", "%lx"), (u_long)idmap[killid].id);
     }
 err:
-    if (copymap != NULL)
-        __os_free(copymap);
-    if (deadlist != NULL)
-        __os_free(deadlist);
-    if (tmpmap != NULL)
-        __os_free(tmpmap);
+    __os_free(copymap);
+    __os_free(deadlist);
+    __os_free(tmpmap);
     __os_free(bitmap);
     __os_free(idmap);
 
