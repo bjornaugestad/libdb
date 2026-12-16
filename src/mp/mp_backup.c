@@ -24,24 +24,20 @@ static int __memp_check_backup __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint
 int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const char *target,
     uint32_t flags, DB_FH **fpp, void **handlep)
 {
-    DB_BACKUP *backup;
 #ifndef HAVE_ATOMICFILEREAD
     MPOOLFILE *mfp;
 #endif
-    uint32_t oflags;
-    size_t len;
     int ret;
-    char *path;
+    char *path = NULL;
 
-    path = NULL;
     *fpp = NULL;
-    backup = env->env_backup_handle;
+    DB_BACKUP *backup = env->env_backup_handle;
     *handlep = NULL;
 
     if (backup != NULL && backup->dbb_open != NULL)
         ret = backup->dbb_open(env->env_dbenv, dbfile, target, handlep);
     else {
-        len = strlen(target) + strlen(dbfile) + 2;
+        size_t len = strlen(target) + strlen(dbfile) + 2;
         if ((ret = __os_malloc(env, len, &path)) != 0) {
             __db_err(env, ret, DB_STR_A("0703", "Cannot allocate space for path: %s", "%s"),
                      target);
@@ -51,7 +47,7 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
         if ((ret = __os_concat_path(path, len, target, dbfile)) != 0)
             goto err;
 
-        oflags = DB_OSO_CREATE | DB_OSO_TRUNC;
+        uint32_t oflags = DB_OSO_CREATE | DB_OSO_TRUNC;
         if (flags_isset(flags, DB_EXCL))
             fld_set(&(oflags), DB_OSO_EXCL);
         if (backup != NULL && backup_isset_flags(backup, BACKUP_WRITE_DIRECT))
@@ -81,8 +77,7 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
 #else
 #endif
 err:
-    if (path != NULL)
-        __os_free(path);
+    __os_free(path);
     if (ret != 0) {
         if (*fpp != NULL)
             (void)__os_closehandle(env, *fpp);
@@ -99,22 +94,15 @@ err:
 int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t first_pgno,
     db_pgno_t last_pgno, DB_FH *fp, void *handle, uint32_t flags __attribute__((unused)))
 {
-    DB_BACKUP *backup;
-    MPOOLFILE *mfp;
     db_pgno_t high_pgno, pgno;
-    off_t t_off;
-    uint32_t read_count, write_size;
-    uint32_t gigs, off;
+    uint32_t read_count = 0, write_size;
+    uint32_t gigs = 0, off = 0;
     size_t len, nr, nw;
-    uint8_t *buf;
+    uint8_t *buf = NULL;
     int ret;
 
-    backup = env->env_backup_handle;
-    read_count = 0;
-    buf = NULL;
-    mfp = mpf->mfp;
-    gigs = 0;
-    off = 0;
+    DB_BACKUP *backup = env->env_backup_handle;
+    MPOOLFILE *mfp = mpf->mfp;
 
     if (backup == NULL || (len = backup->dbb_size) == 0)
         len = MEGABYTE;
@@ -123,7 +111,7 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
     write_size = (uint32_t)(len / mfp->pagesize);
 
     if (first_pgno > 0) {
-        t_off = (off_t)first_pgno * mfp->pagesize;
+        off_t t_off = (off_t)first_pgno * mfp->pagesize;
         gigs = (uint32_t)(t_off / GIGABYTE);
         off = (uint32_t)(t_off - (off_t)gigs * GIGABYTE);
     }
@@ -241,11 +229,9 @@ int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *
 static int __memp_check_backup(ENV *env, MPOOLFILE *mfp, void *arg __attribute__((unused)), uint32_t *countp __attribute__((unused)),
     uint32_t flags __attribute__((unused)))
 {
-    DB_ENV *dbenv;
     char buf[DB_THREADID_STRLEN];
 
-
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (mfp->backup_in_progress == 0 || dbenv->is_alive(dbenv, mfp->pid, mfp->tid, 0))
         return 0;
@@ -266,11 +252,8 @@ int __memp_failchk(ENV *env)
 #ifdef HAVE_ATOMICFILEREAD
     return 0;
 #else
-    DB_MPOOL *dbmp;
-    MPOOL *mp;
-
-    dbmp = env->env_mp_handle;
-    mp = dbmp->reginfo[0].primary;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    MPOOL *mp = dbmp->reginfo[0].primary;
 
     return (__memp_walk_files(env, mp, __memp_check_backup, NULL, NULL, 0));
 #endif

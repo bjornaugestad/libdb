@@ -110,7 +110,7 @@ err:
                   (u_long)argp->txnp->txnid);
         ret = EINVAL;
     }
-    __os_free(argp);
+    free(argp);
 
     return ret;
 }
@@ -213,7 +213,7 @@ txn_err:
         *lsnp = argp->prev_lsn;
 
 err:
-    __os_free(argp);
+    free(argp);
 
     return ret;
 }
@@ -233,7 +233,7 @@ int __txn_ckp_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         __db_txnlist_ckp(info, lsnp);
 
     *lsnp = argp->last_ckp;
-    __os_free(argp);
+    free(argp);
     return DB_TXN_CKP;
 }
 
@@ -332,7 +332,7 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         *lsnp = argp->prev_lsn;
 
 out:
-    __os_free(argp);
+    free(argp);
 
     return ret;
 }
@@ -404,7 +404,7 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
  */
 int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused)), db_recops op, void *info)
 {
-    __txn_recycle_args *argp;
+    __txn_recycle_args *argp = NULL;
     int ret;
 
 #ifdef DEBUG_RECOVER
@@ -413,12 +413,10 @@ int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unuse
     if ((ret = __txn_recycle_read(env, dbtp->data, &argp)) != 0)
         return ret;
 
-
     if ((ret = __db_txnlist_gen(env, info, DB_UNDO(op) ? -1 : 1, argp->min, argp->max)) != 0)
         return ret;
 
-    __os_free(argp);
-
+    free(argp);
     return 0;
 }
 
@@ -490,7 +488,7 @@ err:
                   (u_long)argp->txnp->txnid);
         ret = EINVAL;
     }
-    __os_free(argp);
+    free(argp);
 
     return ret;
 }
@@ -510,6 +508,6 @@ int __txn_ckp_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         __db_txnlist_ckp(info, lsnp);
 
     *lsnp = argp->last_ckp;
-    __os_free(argp);
+    free(argp);
     return DB_TXN_CKP;
 }

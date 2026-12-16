@@ -211,7 +211,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
     }
 
 err:
-    __os_free(offsets);
+    free(offsets);
     return ret;
 }
 
@@ -339,7 +339,7 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
         if ((ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp)) != 0)
             err_ret = ret;
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT))
-            __os_free(dbt.data);
+            free(dbt.data);
     }
 
 err:
