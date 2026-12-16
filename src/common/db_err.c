@@ -107,12 +107,8 @@ void __db_assert(ENV *env, const char *e, const char *file, int line)
  */
 int __env_panic_msg(ENV *env)
 {
-    DB_ENV *dbenv;
-    int ret;
-
-    dbenv = env->env_dbenv;
-
-    ret = DB_RUNRECOVERY;
+    DB_ENV *dbenv = env->env_dbenv;
+    int ret = DB_RUNRECOVERY;
 
     __db_errx(env, DB_STR("0060", "PANIC: fatal region error detected; run recovery"));
 
@@ -136,9 +132,7 @@ int __env_panic_msg(ENV *env)
  */
 int __env_panic(ENV *env, int errval)
 {
-    DB_ENV *dbenv;
-
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (env != NULL) {
         __env_panic_set(env, 1);
@@ -306,9 +300,7 @@ char *__db_unknown_error(int error)
 void
 __db_syserr(const ENV *env, int error, const char *fmt, ...)
 {
-    DB_ENV *dbenv;
-
-    dbenv = env == NULL ? NULL : env->env_dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as DB->err, except we don't default to writing to stderr
@@ -324,9 +316,7 @@ __db_syserr(const ENV *env, int error, const char *fmt, ...)
 void
 __db_err(const ENV *env, int error, const char *fmt, ...)
 {
-    DB_ENV *dbenv;
-
-    dbenv = env == NULL ? NULL : env->env_dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as DB->err, except we don't default to writing to stderr
@@ -341,9 +331,7 @@ __db_err(const ENV *env, int error, const char *fmt, ...)
 void
 __db_errx(const ENV *env, const char *fmt, ...)
 {
-    DB_ENV *dbenv;
-
-    dbenv = env == NULL ? NULL : env->env_dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * The same as DB->errx, except we don't default to writing to stderr
@@ -447,13 +435,9 @@ void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
 /*
  *	Standard DB stat message routine.
  */
-void
-__db_msg(const ENV *env, const char *fmt, ...)
+void __db_msg(const ENV *env, const char *fmt, ...)
 {
-    DB_ENV *dbenv;
-
-    dbenv = env == NULL ? NULL : env->env_dbenv;
-
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
     DB_REAL_MSG(dbenv, fmt);
 }
 
@@ -804,10 +788,8 @@ int __db_space_err(const DB *dbp)
  */
 int __db_failed(const ENV *env, const char *msg, pid_t pid, db_threadid_t tid)
 {
-    DB_ENV *dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     char buf[DB_THREADID_STRLEN];
-
-    dbenv = env->env_dbenv;
 
     __db_errx(env, DB_STR_A("0113", "Thread/process %s failed: %s", "%s %s"),
               dbenv->thread_id_string(dbenv, pid, tid, buf), msg);

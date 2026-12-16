@@ -113,24 +113,22 @@ static int __envreg_create_active_pid(ENV *, char *);
  */
 int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
 {
-    DB_ENV *dbenv;
     pid_t pid;
-    uint32_t bytes, mbytes;
     int ret;
-    char *pp;
 
     *need_recoveryp = 0;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     dbenv->thread_id(dbenv, &pid, NULL);
-    pp = NULL;
 
     if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
         __db_msg(env, DB_STR_A("1524", "%lu: register environment", "%lu"), (u_long)pid);
 
     /* Build the path name and open the registry file. */
+    char *pp = NULL;
     if ((ret = __db_appname(env, DB_APP_NONE, REGISTER_FILE, NULL, &pp)) != 0)
         goto err;
+
     if ((ret = __os_open(env, pp, 0, DB_OSO_CREATE, DB_MODE_660, &dbenv->registry)) != 0)
         goto err;
 
@@ -150,6 +148,7 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
      * Run recovery if we create the file, that means we can clean up the
      * system by removing the registry file and restarting the application.
      */
+    uint32_t bytes, mbytes;
     if ((ret = __os_ioinfo(env, pp, dbenv->registry, &mbytes, &bytes, NULL)) != 0)
         goto err;
     if (mbytes == 0 && bytes == 0) {
@@ -194,23 +193,18 @@ err:
  */
 static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
 {
-    DB_ENV *dbenv;
-    DB_THREAD_INFO *ip;
-    REGENV *renv;
-    REGINFO *infop;
-    pid_t pid;
-    off_t end, pos, dead;
+    off_t pos, dead;
     size_t nr, nw;
-    u_int lcnt;
-    uint32_t bytes, mbytes, orig_flags;
+    uint32_t mbytes, orig_flags;
     int need_recovery, ret, t_ret;
     char *p, buf[PID_LEN + 10], pid_buf[PID_LEN + 10];
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     need_recovery = 0;
-    ip = NULL;
+    DB_THREAD_INFO *ip = NULL;
 
     /* Get a copy of our process ID. */
+    pid_t pid;
     dbenv->thread_id(dbenv, &pid, NULL);
     snprintf(pid_buf, sizeof(pid_buf), PID_FMT, (u_long)pid);
 
@@ -234,6 +228,7 @@ kill_all: /*
      * indicates a process died holding a handle and recovery needs to
      * be run.
      */
+    u_int lcnt;
     for (lcnt = 0;; ++lcnt) {
         if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
             return ret;
@@ -286,7 +281,7 @@ kill_all: /*
             continue;
         }
 #endif
-        pos = (off_t)lcnt * PID_LEN;
+        off_t pos = (off_t)lcnt * PID_LEN;
         if (REGISTRY_LOCK(env, pos, 1) == 0) {
             if ((ret = REGISTRY_UNLOCK(env, pos)) != 0)
                 return ret;
@@ -364,8 +359,8 @@ kill_all: /*
         /* If we can't attach, then we cannot set DB_REGISTER panic. */
 sig_proc:
         if (__env_attach(env, NULL, 0, 0) == 0) {
-            infop = env->env_reginfo;
-            renv = infop->primary;
+            REGINFO *infop = env->env_reginfo;
+            REGENV *renv = infop->primary;
             /* Indicate DB_REGSITER panic.  Also, set environment
              * panic as this is the panic trigger mechanism in
              * the code that everything looks for.
@@ -379,9 +374,10 @@ sig_proc:
         __os_yield(env, 0, dbenv->envreg_timeout);
 
         /* FIGURE out how big the file is. */
+        uint32_t bytes;
         if ((ret = __os_ioinfo(env, NULL, dbenv->registry, &mbytes, &bytes, NULL)) != 0)
             return ret;
-        end = (off_t)mbytes * MEGABYTE + bytes;
+        off_t end = (off_t)mbytes * MEGABYTE + bytes;
 
         /*
          * Seek to the beginning of the file and overwrite slots to

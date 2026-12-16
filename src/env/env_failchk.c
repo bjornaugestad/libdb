@@ -105,14 +105,10 @@ err:
  */
 size_t __env_thread_size(ENV *env, size_t other_alloc)
 {
-    DB_ENV *dbenv;
-    size_t size;
-    uint32_t max;
+    DB_ENV *dbenv = env->env_dbenv;
+    size_t size = 0;
 
-    dbenv = env->env_dbenv;
-    size = 0;
-
-    max = dbenv->thr_max;
+    uint32_t max = dbenv->thr_max;
     if (dbenv->thr_init != 0) {
         size = dbenv->thr_init * __env_alloc_size(sizeof(DB_THREAD_INFO));
         if (max < dbenv->thr_init)
