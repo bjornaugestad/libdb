@@ -1090,7 +1090,7 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
                 fsp->bt_leaf_pgfree += bsp->bt_leaf_pgfree;
                 fsp->bt_dup_pgfree += bsp->bt_dup_pgfree;
                 fsp->bt_over_pgfree += bsp->bt_over_pgfree;
-                __os_ufree(bsp);
+                free(bsp);
             }
             break;
 #ifdef HAVE_HASH
@@ -1114,7 +1114,7 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
                 hfsp->hash_ovfl_free += hsp->hash_ovfl_free;
                 hfsp->hash_dup += hsp->hash_dup;
                 hfsp->hash_dup_free += hsp->hash_dup_free;
-                __os_ufree(hsp);
+                free(hsp);
             }
             break;
 #endif
@@ -1128,7 +1128,7 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
 
 err:
     if (fsp != NULL)
-        __os_ufree(fsp);
+        free(fsp);
     *(DB_BTREE_STAT **)spp = NULL;
     return ret;
 }

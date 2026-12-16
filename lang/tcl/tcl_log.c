@@ -77,7 +77,7 @@ tcl_LogArchive(interp, objc, objv, dbenv)
         Tcl_SetObjResult(interp, res);
     }
     if (list != NULL)
-        __os_ufree(dbenv->env, list);
+        free(dbenv->env, list);
     return result;
 }
 
@@ -352,7 +352,7 @@ tcl_LogStat(interp, objc, objv, dbenv)
 #endif
     Tcl_SetObjResult(interp, res);
 error:
-    __os_ufree(dbenv->env, sp);
+    free(dbenv->env, sp);
     return result;
 }
 

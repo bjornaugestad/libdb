@@ -238,7 +238,7 @@ tcl_SeqStat(interp, objc, objv, seq)
 
     Tcl_SetObjResult(interp, res);
 
-error:	__os_ufree(seq->seq_dbp->env, sp);
+error:	free(seq->seq_dbp->env, sp);
     return result;
 }
 

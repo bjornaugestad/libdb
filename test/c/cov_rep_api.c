@@ -448,11 +448,11 @@ static void repmgr_before_start(dbenv) DB_ENV *dbenv;
     count = 0;
     list = NULL;
     if (dbenv->repmgr_site_list(dbenv, &count, &list) == 0 && list != NULL)
-        __os_ufree(dbenv->env, list);
+        free(dbenv->env, list);
     checks++;
     rstat = NULL;
     if (dbenv->repmgr_stat(dbenv, &rstat, 0) == 0 && rstat != NULL)
-        __os_ufree(dbenv->env, rstat);
+        free(dbenv->env, rstat);
     checks++;
     /* stat_print with each flag: the repmgr_stat.c formatter. */
     (void)dbenv->repmgr_stat_print(dbenv, 0);
@@ -556,11 +556,11 @@ static void rep_stat_and_flush(dbenv) DB_ENV *dbenv;
     dbenv->set_msgfile(dbenv, NULL);
     sp = NULL;
     if (dbenv->rep_stat(dbenv, &sp, 0) == 0 && sp != NULL)
-        __os_ufree(dbenv->env, sp);
+        free(dbenv->env, sp);
     checks++;
     sp = NULL;
     if (dbenv->rep_stat(dbenv, &sp, DB_STAT_CLEAR) == 0 && sp != NULL)
-        __os_ufree(dbenv->env, sp);
+        free(dbenv->env, sp);
     checks++;
     (void)dbenv->rep_stat_print(dbenv, 0);
     (void)dbenv->rep_stat_print(dbenv, DB_STAT_ALL);

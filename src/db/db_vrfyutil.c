@@ -229,7 +229,7 @@ int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
     if (p != NULL)
         LIST_REMOVE(p, links);
 
-    __os_ufree(p);
+    free(p);
     return 0;
 }
 
@@ -516,7 +516,7 @@ static int __db_vrfy_pageinfo_create(ENV *env, VRFY_PAGEINFO **pipp)
      * allocated by fetching them from a database with DB_DBT_MALLOC.
      * There's no easy way for the destructor to tell which was
      * used, and so we always allocate with __os_umalloc so we can free
-     * with __os_ufree.
+     * with free.
      */
     if ((ret = __os_umalloc(env, sizeof(VRFY_PAGEINFO), &pip)) != 0)
         return ret;

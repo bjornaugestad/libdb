@@ -436,7 +436,7 @@ tcl_TxnStat(interp, objc, objv, dbenv)
 #endif
     Tcl_SetObjResult(interp, res);
 error:
-    __os_ufree(dbenv->env, sp);
+    free(dbenv->env, sp);
     return result;
 }
 

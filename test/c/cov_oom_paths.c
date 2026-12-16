@@ -217,7 +217,7 @@ static int workload()
         /* ---- DB->stat + stat_print: the stat struct allocs. */
         bstat = NULL;
         if (dbp->stat(dbp, NULL, &bstat, 0) == 0 && bstat != NULL)
-            __os_ufree(dbenv->env, bstat);
+            free(dbenv->env, bstat);
         (void)dbp->stat_print(dbp, 0);
 
         /* ---- DB->compact: the compaction working-set allocs. */
@@ -465,26 +465,26 @@ static int workload()
     /* ---- env-level stat allocs across every subsystem. */
     statp = NULL;
     if (dbenv->log_stat(dbenv, (DB_LOG_STAT **)&statp, 0) == 0 && statp != NULL)
-        __os_ufree(dbenv->env, statp);
+        free(dbenv->env, statp);
     statp = NULL;
     if (dbenv->lock_stat(dbenv, (DB_LOCK_STAT **)&statp, 0) == 0 && statp != NULL)
-        __os_ufree(dbenv->env, statp);
+        free(dbenv->env, statp);
     statp = NULL;
     if (dbenv->txn_stat(dbenv, (DB_TXN_STAT **)&statp, 0) == 0 && statp != NULL)
-        __os_ufree(dbenv->env, statp);
+        free(dbenv->env, statp);
     statp = NULL;
     if (dbenv->memp_stat(dbenv, (DB_MPOOL_STAT **)&statp, NULL, 0) == 0 && statp != NULL)
-        __os_ufree(dbenv->env, statp);
+        free(dbenv->env, statp);
     statp = NULL;
     if (dbenv->mutex_stat(dbenv, (DB_MUTEX_STAT **)&statp, 0) == 0 && statp != NULL)
-        __os_ufree(dbenv->env, statp);
+        free(dbenv->env, statp);
     (void)dbenv->stat_print(dbenv, DB_STAT_ALL);
 
     /* ---- log_archive: the file-name list alloc. */
     {
         char **flist = NULL;
         if (dbenv->log_archive(dbenv, &flist, DB_ARCH_ABS) == 0 && flist != NULL)
-            __os_ufree(dbenv->env, flist);
+            free(dbenv->env, flist);
     }
 
     /* ---- a checkpoint + a flush: the sync path. */

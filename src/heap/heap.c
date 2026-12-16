@@ -851,7 +851,7 @@ last:
             }
             cmp = __bam_defcmp(dbp, &tmp_val, data);
             if (f_isset((&tmp_val)->flags, DB_DBT_MALLOC))
-                __os_ufree(tmp_val.data);
+                free(tmp_val.data);
             if (cmp != 0) {
                 ret = DB_NOTFOUND;
                 goto err;

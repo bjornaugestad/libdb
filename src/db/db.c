@@ -356,7 +356,7 @@ done: /*
 
     /* Discard the cursor(s) and data. */
     if (data.data != NULL)
-        __os_ufree(data.data);
+        free(data.data);
     if (dbc != NULL && (t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
     if (ndbc != NULL && (t_ret = __dbc_close(ndbc)) != 0 && ret == 0)

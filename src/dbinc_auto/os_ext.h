@@ -16,7 +16,6 @@ void __os_freeaddrinfo(ENV *, ADDRINFO *);
 #endif
 int __os_umalloc(ENV *, size_t, void *);
 int __os_urealloc(ENV *, size_t, void *);
-void __os_ufree(void *);
 int __os_strdup(ENV *, const char *, void *);
 int __os_calloc(ENV *, size_t, size_t, void *);
 int __os_malloc(ENV *, size_t, void *);

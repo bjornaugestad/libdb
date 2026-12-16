@@ -213,7 +213,7 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
     __db_msg(env, "%s", "Deployment health (alarm on these):");
     __db_util_pct(env, "Mutex slots in use", (u_long)sp->st_mutex_inuse, (u_long)sp->st_mutex_max);
 
-    __os_ufree(sp);
+    free(sp);
 
     return 0;
 }

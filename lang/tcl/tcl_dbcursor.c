@@ -918,7 +918,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         if (key.data != NULL && f_isset((&key)->flags, DB_DBT_USERMEM))
             __os_free(NULL, key.data);
         if (key.data != NULL && f_isset((&key)->flags, DB_DBT_MALLOC))
-            __os_ufree(NULL, key.data);
+            free(NULL, key.data);
         memset(&key, 0, sizeof(DBT));
         key.data = &rid;
         key.ulen = key.size = sizeof(DB_HEAP_RID);
@@ -951,7 +951,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         if (data.data != NULL && f_isset((&data)->flags, DB_DBT_USERMEM))
             __os_free(NULL, data.data);
         if (data.data != NULL && f_isset((&data)->flags, DB_DBT_MALLOC))
-            __os_ufree(NULL, data.data);
+            free(NULL, data.data);
         memset(&data, 0, sizeof(DBT));
         data.data = &rid;
         data.size = data.ulen = sizeof(DB_HEAP_RID);
@@ -1055,17 +1055,17 @@ out1:
      */
 out:
     if (key.data != NULL && f_isset((&key)->flags, DB_DBT_MALLOC))
-        __os_ufree(dbc->env, key.data);
+        free(dbc->env, key.data);
     if (key.data != NULL && f_isset((&key)->flags, DB_DBT_USERMEM) &&
         key.data != &rid)
         __os_free(dbc->env, key.data);
     if (data.data != NULL && f_isset((&data)->flags, DB_DBT_MALLOC))
-        __os_ufree(dbc->env, data.data);
+        free(dbc->env, data.data);
     if (data.data != NULL && f_isset((&data)->flags, DB_DBT_USERMEM) &&
         data.data != &rid)
         __os_free(dbc->env, data.data);
     if (pdata.data != NULL && f_isset((&pdata)->flags, DB_DBT_MALLOC))
-        __os_ufree(dbc->env, pdata.data);
+        free(dbc->env, pdata.data);
     if (freedata)
         __os_free(NULL, dtmp);
     if (freekey)

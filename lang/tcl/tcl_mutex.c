@@ -269,7 +269,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
      * Therefore we cannot remove it, and also we know that
      * sp is allocated at that time.
      */
-error:	__os_ufree(dbenv->env, sp);
+error:	free(dbenv->env, sp);
     return result;
 }
 

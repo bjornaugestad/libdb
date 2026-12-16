@@ -404,9 +404,9 @@ tcl_MpStat(interp, objc, objv, dbenv)
 #endif
     Tcl_SetObjResult(interp, res1);
 error:
-    __os_ufree(dbenv->env, sp);
+    free(dbenv->env, sp);
     if (savefsp != NULL)
-        __os_ufree(dbenv->env, savefsp);
+        free(dbenv->env, savefsp);
     return result;
 }
 

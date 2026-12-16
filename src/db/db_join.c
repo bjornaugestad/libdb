@@ -219,7 +219,7 @@ err:
          * allocation failure after j_key.data was set leaks them.
          */
         __os_free(jc->j_key.data);
-        __os_ufree(jc->j_rdata.data);
+        free(jc->j_rdata.data);
         __os_free(jc);
     }
 
@@ -708,7 +708,7 @@ int __db_join_close(DBC *dbc)
     __os_free(jc->j_fdupcurs);
     __os_free(jc->j_key.data);
     if (jc->j_rdata.data != NULL)
-        __os_ufree(jc->j_rdata.data);
+        free(jc->j_rdata.data);
     __os_free(jc);
     __os_free(dbc);
 
@@ -759,7 +759,7 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
             if ((ret = __db_retcopy(dbp->env, data, ldata.data, ldata.size, &data->data,
                                     &data->size)) != 0)
                 return ret;
-            __os_ufree(ldata.data);
+            free(ldata.data);
             return 0;
         }
 
@@ -768,7 +768,7 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
          * dups.  We just forget about ldata and free
          * its buffer--data contains the value we're searching for.
          */
-        __os_ufree(ldata.data);
+        free(ldata.data);
         /* FALLTHROUGH */
     case 1:
         ret = __dbc_get(dbc, key, data, opmods | DB_GET_BOTHC);

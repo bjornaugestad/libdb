@@ -368,7 +368,7 @@ typedef struct __db_msgbuf {
     if ((a)->buf != NULL) {						\
         if ((a)->cur != (a)->buf)				\
             __db_msg(env, "%s", (a)->buf);			\
-        __os_free((a)->buf);				\
+        free((a)->buf);				\
         DB_MSGBUF_INIT(a);					\
     }								\
 } while (0)
@@ -798,7 +798,7 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
 /* Free the callback-allocated buffer, if necessary, hanging off of a DBT. */
 #define	FREE_IF_NEEDED(env, dbt)					\
     if (f_isset(((dbt))->flags, DB_DBT_APPMALLOC)) {				\
-        __os_ufree((dbt)->data);				\
+        free((dbt)->data);				\
         f_clear(&((dbt))->flags, DB_DBT_APPMALLOC);				\
     }
 

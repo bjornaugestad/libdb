@@ -772,7 +772,7 @@ tcl_DbStat(interp, objc, objv, dbp)
     Tcl_SetObjResult(interp, res);
 error:
     if (sp != NULL)
-        __os_ufree(dbp->env, sp);
+        free(dbp->env, sp);
     return result;
 }
 
@@ -2099,14 +2099,14 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
          */
         if (f_isset((&key)->flags, DB_DBT_MALLOC) && ret == 0 &&
             key.data != ktmp)
-            __os_ufree(dbp->env, key.data);
+            free(dbp->env, key.data);
         if (f_isset((&data)->flags, DB_DBT_MALLOC) && ret == 0 &&
             data.data != dtmp)
-            __os_ufree(dbp->env, data.data);
+            free(dbp->env, data.data);
         else if (!f_isset((&data)->flags, DB_DBT_MALLOC))
             __os_free(dbp->env, data.data);
         if (ispget && ret == 0 && pkey.data != save.data)
-            __os_ufree(dbp->env, pkey.data);
+            free(dbp->env, pkey.data);
         if (f_isset((&rdata)->flags, DB_DBT_USERMEM))
              __os_free(dbp->env, rdata.data);
         if (result == TCL_OK)
@@ -2195,7 +2195,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
             /*
              * Free space from DB_DBT_MALLOC
              */
-            __os_ufree(dbp->env, data.data);
+            free(dbp->env, data.data);
             goto out1;
         }
         cflag = DB_NEXT;
@@ -2216,8 +2216,8 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
          * Free space from DB_DBT_MALLOC
          */
         if (ispget)
-            __os_ufree(dbp->env, pkey.data);
-        __os_ufree(dbp->env, data.data);
+            free(dbp->env, pkey.data);
+        free(dbp->env, data.data);
         if (result != TCL_OK)
             break;
         /*
@@ -2240,7 +2240,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
             /*
              * Free space from DB_DBT_MALLOC
              */
-            __os_ufree(dbp->env, data.data);
+            free(dbp->env, data.data);
             break;
         }
     }
@@ -3286,7 +3286,7 @@ tcl_second_call(dbp, pkey, data, skey)
         /*
          * retbuf is owned by Tcl; copy it into malloc'ed memory.
          * We need to use __os_umalloc rather than ufree because this
-         * will be freed by DB using __os_ufree--the DB_DBT_APPMALLOC
+         * will be freed by DB using free--the DB_DBT_APPMALLOC
          * flag tells DB to free application-allocated memory.
          */
         if ((ret = __os_umalloc(dbp->env, len, &databuf)) != 0)
@@ -3615,8 +3615,8 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
             result = _SetListElem(interp, retlist,
                 key.data, key.size,
                 data.data, data.size);
-            __os_ufree(dbp->env, key.data);
-            __os_ufree(dbp->env, data.data);
+            free(dbp->env, key.data);
+            free(dbp->env, data.data);
         }
     }
     (void)dbc->close(dbc);

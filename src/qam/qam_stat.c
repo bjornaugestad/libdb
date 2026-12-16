@@ -166,7 +166,7 @@ meta_only:
     if (0) {
 err:
         if (sp != NULL)
-            __os_ufree(sp);
+            free(sp);
     }
 
     if ((t_ret = __LPUT(dbc, lock)) != 0 && ret == 0)
@@ -209,7 +209,7 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
     __db_msg(env, "%lu\tFirst undeleted record", (u_long)sp->qs_first_recno);
     __db_msg(env, "%lu\tNext available record number", (u_long)sp->qs_cur_recno);
 
-    __os_ufree(sp);
+    free(sp);
 
     return 0;
 }

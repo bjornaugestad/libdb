@@ -412,8 +412,8 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
             __db_dl(env, "Spins while trying to backup the file", (u_long)(*tfsp)->st_backup_spins);
     }
 
-    __os_ufree(fsp);
-    __os_ufree(gsp);
+    free(fsp);
+    free(gsp);
     return 0;
 }
 

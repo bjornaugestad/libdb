@@ -968,7 +968,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 
     Tcl_SetObjResult(interp, res);
 error:
-    __os_ufree(dbenv->env, sp);
+    free(dbenv->env, sp);
     return result;
 }
 
@@ -1395,7 +1395,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
 
     Tcl_SetObjResult(interp, res);
 error:
-    __os_ufree(dbenv->env, sp);
+    free(dbenv->env, sp);
     return result;
 }
 
@@ -1460,7 +1460,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
 
     Tcl_SetObjResult(interp, res);
 error:
-    __os_ufree(dbenv->env, sp);
+    free(dbenv->env, sp);
     return result;
 }
 
