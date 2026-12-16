@@ -314,8 +314,7 @@ donebreak:
 err:
         (void)__partition_close(dbp, txn, 0);
     }
-    if (name != NULL)
-        __os_free(name);
+    __os_free(name);
     return ret;
 }
 
@@ -590,8 +589,7 @@ again:
 
 err:
     dbp->p_internal = part;
-    if (ks != NULL)
-        __os_free(ks);
+    __os_free(ks);
     return ret;
 }
 
@@ -1608,8 +1606,8 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
     for (i = 0; i < part->nparts; i++, pdbp++) {
         if (!f_isset(part->flags, PART_RANGE) || part->keys == NULL)
             goto vrfy;
-        if (lp != NULL)
-            __os_free(lp);
+
+        __os_free(lp);
         lp = rp;
         rp = NULL;
         if (i + 1 < part->nparts) {
@@ -1628,10 +1626,8 @@ vrfy:
     }
 
 err:
-    if (lp != NULL)
-        __os_free(lp);
-    if (rp != NULL)
-        __os_free(rp);
+    __os_free(lp);
+    __os_free(rp);
     return ret;
 }
 #endif

@@ -402,8 +402,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
          */
     }
     if (home != NULL) {
-        if (env->env_db_home != NULL)
-            __os_free(env->env_db_home);
+        __os_free(env->env_db_home);
         if ((ret = __os_strdup(env, home, &env->env_db_home)) != 0)
             return ret;
     }
@@ -633,14 +632,11 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
         ret = t_ret;
 
     /* Release any string-based configuration parameters we've copied. */
-    if (dbenv->db_log_dir != NULL)
-        __os_free(dbenv->db_log_dir);
+    __os_free(dbenv->db_log_dir);
     dbenv->db_log_dir = NULL;
-    if (dbenv->db_tmp_dir != NULL)
-        __os_free(dbenv->db_tmp_dir);
+    __os_free(dbenv->db_tmp_dir);
     dbenv->db_tmp_dir = NULL;
-    if (dbenv->db_md_dir != NULL)
-        __os_free(dbenv->db_md_dir);
+    __os_free(dbenv->db_md_dir);
     dbenv->db_md_dir = NULL;
     if (dbenv->db_data_dir != NULL) {
         for (p = dbenv->db_data_dir; *p != NULL; ++p)
@@ -649,17 +645,13 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
         dbenv->db_data_dir = NULL;
         dbenv->data_next = 0;
     }
-    if (dbenv->intermediate_dir_mode != NULL)
-        __os_free(dbenv->intermediate_dir_mode);
-    if (env->env_db_home != NULL) {
-        __os_free(env->env_db_home);
-        env->env_db_home = NULL;
-    }
+    
+    __os_free(dbenv->intermediate_dir_mode);
+    __os_free(env->env_db_home);
+    env->env_db_home = NULL;
 
-    if (env->env_backup_handle != NULL) {
-        __os_free(env->env_backup_handle);
-        env->env_backup_handle = NULL;
-    }
+    __os_free(env->env_backup_handle);
+    env->env_backup_handle = NULL;
 
     /* Discard the structure. */
     __db_env_destroy(dbenv);
@@ -744,10 +736,8 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     if ((t_ret = __mutex_free(env, &env->env_mtx_mt)) != 0 && ret == 0)
         ret = t_ret;
 
-    if (env->env_mt != NULL) {
-        __os_free(env->env_mt);
-        env->env_mt = NULL;
-    }
+    __os_free(env->env_mt);
+    env->env_mt = NULL;
 
     if (MPOOL_ON(env)) {
         /*
