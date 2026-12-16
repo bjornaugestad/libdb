@@ -612,7 +612,6 @@ static int __db_txnlist_find_internal(ENV *env, DB_TXNHEAD *hp, db_txnlist_type 
     DB_TXNLIST *p;
     struct __db_headlink *head = &hp->head[DB_TXNLIST_MASK(hp, hash)];
     LIST_FOREACH(p, head, links)
-    LIST_FOREACH(p, head, links)
     {
         if (p->type != type)
             continue;

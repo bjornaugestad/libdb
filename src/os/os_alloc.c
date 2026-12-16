@@ -64,16 +64,6 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
 }
 
 /*
- *	Free memory used by the application.
- *
- *	A free(3) counterpart to __os_umalloc's malloc(3).
- */
-void free(void *ptr)
-{
-    free(ptr);
-}
-
-/*
  *	The strdup(3) function for DB.
  */
 int __os_strdup(ENV *env, const char *str, void *storep)
