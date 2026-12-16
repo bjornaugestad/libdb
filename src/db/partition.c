@@ -3,7 +3,6 @@
  *
  * Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
- * $Id$
  */
 
 #include "db_config.h"
@@ -21,19 +20,18 @@
 #include "dbinc/txn.h"
 #ifdef HAVE_PARTITION
 
-static int __part_rr __P((DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *, uint32_t));
-static int __partc_close(DBC *, db_pgno_t, int *);
-static int __partc_del(DBC *, uint32_t);
-static int __partc_destroy(DBC *);
-static int __partc_get_pp(DBC *, DBT *, DBT *, uint32_t);
-static int __partc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __partc_writelock(DBC *);
-static int __partition_chk_meta __P((DB *, DB_THREAD_INFO *, DB_TXN *, uint32_t));
-static int __partition_setup_keys __P((DBC *, DB_PARTITION *, DBMETA *, uint32_t));
-static int __part_key_cmp(const void *, const void *);
-static inline void __part_search __P((DB *, DB_PARTITION *, DBT *, uint32_t *));
-
 static char *Alloc_err = DB_STR_A("0644", "Partition open failed to allocate %d bytes", "%d");
+
+/*
+ * Support for sorting keys.  Keys must be sorted using the btree
+ * compare function so if we call qsort in __partition_setup_keys
+ * we use this structure to pass the DBP and compare function.
+ */
+struct key_sort {
+    DB *dbp;
+    DBT *key;
+    int (*compare)(DB *, const DBT *, const DBT *);
+};
 
 /*
  * Allocate a partition cursor and copy flags to the partition cursor.
@@ -216,224 +214,6 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
     return 0;
 }
 
-/*
- *	Open/create a partitioned database.
- */
-int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, DBTYPE type,
-    uint32_t flags, int mode, int do_open)
-{
-    DB *part_db;
-    DB_PARTITION *part;
-    DBC *dbc;
-    ENV *env;
-    uint32_t cq_i, part_id;
-    int ret;
-    char *name, *sp;
-    const char **dirp, *np;
-
-    part = dbp->p_internal;
-    env = dbp->dbenv->env;
-    name = NULL;
-
-    if ((ret = __partition_chk_meta(dbp, ip, txn, flags)) != 0 && do_open)
-        goto err;
-
-    if ((ret = __os_calloc(env, part->nparts, sizeof(*part->handles), &part->handles)) != 0) {
-        __db_errx(env, Alloc_err, part->nparts * sizeof(*part->handles));
-        goto err;
-    }
-
-    DB_ASSERT(env, fname != NULL);
-    if ((ret = __os_malloc(env, strlen(fname) + PART_LEN + 1, &name)) != 0) {
-        __db_errx(env, Alloc_err, strlen(fname) + PART_LEN + 1);
-        goto err;
-    }
-
-    sp = name;
-    np = __db_rpath(fname);
-    if (np == NULL)
-        np = fname;
-    else {
-        np++;
-        (void)strncpy(name, fname, (size_t)(np - fname));
-        sp = name + (np - fname);
-    }
-
-    if (f_isset(dbp->flags, DB_AM_RECOVER))
-        goto done;
-    dirp = part->dirs;
-    for (part_id = 0; part_id < part->nparts; part_id++) {
-        if ((ret = __db_create_internal(&part->handles[part_id], dbp->env, 0)) != 0)
-            goto err;
-
-        part_db = part->handles[part_id];
-        part_db->flags = f_isset(dbp->flags, ~(DB_AM_CREATED | DB_AM_CREATED_MSTR | DB_AM_OPEN_CALLED));
-        f_set(&part_db->flags, DB_AM_PARTDB);
-        part_db->adj_fileid = dbp->adj_fileid;
-        part_db->pgsize = dbp->pgsize;
-        part_db->priority = dbp->priority;
-        part_db->db_append_recno = dbp->db_append_recno;
-        part_db->db_feedback = dbp->db_feedback;
-        part_db->dup_compare = dbp->dup_compare;
-        part_db->app_private = dbp->app_private;
-        part_db->api_internal = dbp->api_internal;
-
-        if (dbp->type == DB_BTREE)
-            __bam_copy_config(dbp, part_db, part->nparts);
-#ifdef HAVE_HASH
-        if (dbp->type == DB_HASH)
-            __ham_copy_config(dbp, part_db, part->nparts);
-#endif
-
-        (void)sprintf(sp, PART_NAME, np, part_id);
-        if (do_open) {
-            /*
-             * Cycle through the directory names passed in,
-             * if any.
-             */
-            if (dirp != NULL && (part_db->dirname = *dirp++) == NULL) {
-                part_db->dirname = *(dirp = part->dirs);
-                dirp++;
-            }
-            if ((ret = __db_open(part_db, ip, txn, name, NULL, type, flags, mode, PGNO_BASE_MD)) !=
-                0)
-                goto err;
-        } else if ((ret = __os_strdup(env, name, &part_db->fname)) != 0)
-            goto err;
-    }
-
-    /* Get rid of the cursor used to open the database its the wrong type */
-done:
-    for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
-        while ((dbc = TAILQ_FIRST(&dbp->cq_parts[cq_i].free_queue)) != NULL)
-            if ((ret = __dbc_destroy(dbc)) != 0)
-                goto donebreak;
-donebreak:
-
-    if (0) {
-err:
-        (void)__partition_close(dbp, txn, 0);
-    }
-    __os_free(name);
-    return ret;
-}
-
-/*
- * Check for a consistent meta data page and parameters when opening a
- * partitioned database.
- */
-static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
-{
-    DBMETA *meta;
-    DB_PARTITION *part;
-    DBC *dbc;
-    DB_LOCK metalock;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    db_pgno_t base_pgno;
-    int ret, t_ret;
-
-    dbc = NULL;
-    meta = NULL;
-    LOCK_INIT(metalock);
-    part = dbp->p_internal;
-    mpf = dbp->mpf;
-    env = dbp->env;
-    ret = 0;
-
-    /* Get a cursor on the main db.  */
-    dbp->p_internal = NULL;
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
-        goto err;
-
-    /* Get the metadata page. */
-    base_pgno = PGNO_BASE_MD;
-    if ((ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
-        goto err;
-    if ((ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta)) != 0)
-        goto err;
-
-    if (meta->magic != DB_HASHMAGIC && (meta->magic != DB_BTREEMAGIC || f_isset(meta->flags, BTM_RECNO))) {
-        __db_errx(env,
-                  DB_STR("0650", "Partitioning may only specified on BTREE and HASH databases."));
-        ret = EINVAL;
-        goto err;
-    }
-    if (!fld_isset(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK)) {
-        __db_errx(env, DB_STR("0651", "Partitioning specified on a non-partitioned database."));
-        ret = EINVAL;
-        goto err;
-    }
-
-    if ((f_isset(part->flags, PART_RANGE) && fld_isset(meta->metaflags, DBMETA_PART_CALLBACK)) ||
-        (f_isset(part->flags, PART_CALLBACK) && fld_isset(meta->metaflags, DBMETA_PART_RANGE))) {
-        __db_errx(env, DB_STR("0652", "Incompatible partitioning specified."));
-        ret = EINVAL;
-        goto err;
-    }
-
-    if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK) && part->callback == NULL &&
-        !IS_RECOVERING(env) && !f_isset(dbp->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
-        __db_errx(env, DB_STR("0653", "Partition callback not specified."));
-        ret = EINVAL;
-        goto err;
-    }
-
-    if (f_isset(dbp->flags, DB_AM_RECNUM)) {
-        __db_errx(env,
-                  DB_STR("0654", "Record numbers are not supported in partitioned databases."));
-        ret = EINVAL;
-        goto err;
-    }
-
-    if (part->nparts == 0) {
-        if (flags_isset(flags, DB_CREATE) && meta->nparts == 0) {
-            __db_errx(env, DB_STR("0655", "Zero paritions specified."));
-            ret = EINVAL;
-            goto err;
-        } else
-            part->nparts = meta->nparts;
-    } else if (meta->nparts != 0 && part->nparts != meta->nparts) {
-        __db_errx(env, DB_STR("0656", "Number of partitions does not match."));
-        ret = EINVAL;
-        goto err;
-    }
-
-    if (meta->magic == DB_HASHMAGIC) {
-        if (!f_isset(part->flags, PART_CALLBACK)) {
-            __db_errx(env, DB_STR("0657", "Hash database must specify a partition callback."));
-            ret = EINVAL;
-        }
-    } else if (meta->magic != DB_BTREEMAGIC) {
-        __db_errx(env, DB_STR("0658", "Partitioning only supported on BTREE nad HASH."));
-        ret = EINVAL;
-    } else
-        ret = __partition_setup_keys(dbc, part, meta, flags);
-
-err: /* Put the metadata page back. */
-    if (meta != NULL && (t_ret = __memp_fput(mpf, ip, meta, dbc->priority)) != 0 && ret == 0)
-        ret = t_ret;
-    if ((t_ret = __LPUT(dbc, metalock)) != 0 && ret == 0)
-        ret = t_ret;
-
-    if (dbc != NULL && (t_ret = __dbc_close(dbc)) != 0 && ret == 0)
-        ret = t_ret;
-
-    dbp->p_internal = part;
-    return ret;
-}
-
-/*
- * Support for sorting keys.  Keys must be sorted using the btree
- * compare function so if we call qsort in __partition_setup_keys
- * we use this structure to pass the DBP and compare function.
- */
-struct key_sort {
-    DB *dbp;
-    DBT *key;
-    int (*compare)(DB *, const DBT *, const DBT *);
-};
-
 static int __part_key_cmp(const void *a, const void *b)
 {
     const struct key_sort *ka, *kb;
@@ -442,6 +222,7 @@ static int __part_key_cmp(const void *a, const void *b)
     kb = b;
     return (ka->compare(ka->dbp, ka->key, kb->key));
 }
+
 /*
  *	Get the partition keys into memory, or put them to disk if we
  * are creating a partitioned database.
@@ -593,6 +374,214 @@ err:
     return ret;
 }
 
+
+/*
+ * Check for a consistent meta data page and parameters when opening a
+ * partitioned database.
+ */
+static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
+{
+    DBMETA *meta;
+    DB_PARTITION *part;
+    DBC *dbc;
+    DB_LOCK metalock;
+    DB_MPOOLFILE *mpf;
+    ENV *env;
+    db_pgno_t base_pgno;
+    int ret, t_ret;
+
+    dbc = NULL;
+    meta = NULL;
+    LOCK_INIT(metalock);
+    part = dbp->p_internal;
+    mpf = dbp->mpf;
+    env = dbp->env;
+    ret = 0;
+
+    /* Get a cursor on the main db.  */
+    dbp->p_internal = NULL;
+    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
+        goto err;
+
+    /* Get the metadata page. */
+    base_pgno = PGNO_BASE_MD;
+    if ((ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
+        goto err;
+    if ((ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta)) != 0)
+        goto err;
+
+    if (meta->magic != DB_HASHMAGIC && (meta->magic != DB_BTREEMAGIC || f_isset(meta->flags, BTM_RECNO))) {
+        __db_errx(env,
+                  DB_STR("0650", "Partitioning may only specified on BTREE and HASH databases."));
+        ret = EINVAL;
+        goto err;
+    }
+    if (!fld_isset(meta->metaflags, DBMETA_PART_RANGE | DBMETA_PART_CALLBACK)) {
+        __db_errx(env, DB_STR("0651", "Partitioning specified on a non-partitioned database."));
+        ret = EINVAL;
+        goto err;
+    }
+
+    if ((f_isset(part->flags, PART_RANGE) && fld_isset(meta->metaflags, DBMETA_PART_CALLBACK)) ||
+        (f_isset(part->flags, PART_CALLBACK) && fld_isset(meta->metaflags, DBMETA_PART_RANGE))) {
+        __db_errx(env, DB_STR("0652", "Incompatible partitioning specified."));
+        ret = EINVAL;
+        goto err;
+    }
+
+    if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK) && part->callback == NULL &&
+        !IS_RECOVERING(env) && !f_isset(dbp->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
+        __db_errx(env, DB_STR("0653", "Partition callback not specified."));
+        ret = EINVAL;
+        goto err;
+    }
+
+    if (f_isset(dbp->flags, DB_AM_RECNUM)) {
+        __db_errx(env,
+                  DB_STR("0654", "Record numbers are not supported in partitioned databases."));
+        ret = EINVAL;
+        goto err;
+    }
+
+    if (part->nparts == 0) {
+        if (flags_isset(flags, DB_CREATE) && meta->nparts == 0) {
+            __db_errx(env, DB_STR("0655", "Zero paritions specified."));
+            ret = EINVAL;
+            goto err;
+        } else
+            part->nparts = meta->nparts;
+    } else if (meta->nparts != 0 && part->nparts != meta->nparts) {
+        __db_errx(env, DB_STR("0656", "Number of partitions does not match."));
+        ret = EINVAL;
+        goto err;
+    }
+
+    if (meta->magic == DB_HASHMAGIC) {
+        if (!f_isset(part->flags, PART_CALLBACK)) {
+            __db_errx(env, DB_STR("0657", "Hash database must specify a partition callback."));
+            ret = EINVAL;
+        }
+    } else if (meta->magic != DB_BTREEMAGIC) {
+        __db_errx(env, DB_STR("0658", "Partitioning only supported on BTREE nad HASH."));
+        ret = EINVAL;
+    } else
+        ret = __partition_setup_keys(dbc, part, meta, flags);
+
+err: /* Put the metadata page back. */
+    if (meta != NULL && (t_ret = __memp_fput(mpf, ip, meta, dbc->priority)) != 0 && ret == 0)
+        ret = t_ret;
+    if ((t_ret = __LPUT(dbc, metalock)) != 0 && ret == 0)
+        ret = t_ret;
+
+    if (dbc != NULL && (t_ret = __dbc_close(dbc)) != 0 && ret == 0)
+        ret = t_ret;
+
+    dbp->p_internal = part;
+    return ret;
+}
+
+/*
+ *	Open/create a partitioned database.
+ */
+int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, DBTYPE type,
+    uint32_t flags, int mode, int do_open)
+{
+    DB *part_db;
+    DB_PARTITION *part;
+    DBC *dbc;
+    ENV *env;
+    uint32_t cq_i, part_id;
+    int ret;
+    char *name, *sp;
+    const char **dirp, *np;
+
+    part = dbp->p_internal;
+    env = dbp->dbenv->env;
+    name = NULL;
+
+    if ((ret = __partition_chk_meta(dbp, ip, txn, flags)) != 0 && do_open)
+        goto err;
+
+    if ((ret = __os_calloc(env, part->nparts, sizeof(*part->handles), &part->handles)) != 0) {
+        __db_errx(env, Alloc_err, part->nparts * sizeof(*part->handles));
+        goto err;
+    }
+
+    DB_ASSERT(env, fname != NULL);
+    if ((ret = __os_malloc(env, strlen(fname) + PART_LEN + 1, &name)) != 0) {
+        __db_errx(env, Alloc_err, strlen(fname) + PART_LEN + 1);
+        goto err;
+    }
+
+    sp = name;
+    np = __db_rpath(fname);
+    if (np == NULL)
+        np = fname;
+    else {
+        np++;
+        (void)strncpy(name, fname, (size_t)(np - fname));
+        sp = name + (np - fname);
+    }
+
+    if (f_isset(dbp->flags, DB_AM_RECOVER))
+        goto done;
+    dirp = part->dirs;
+    for (part_id = 0; part_id < part->nparts; part_id++) {
+        if ((ret = __db_create_internal(&part->handles[part_id], dbp->env, 0)) != 0)
+            goto err;
+
+        part_db = part->handles[part_id];
+        part_db->flags = f_isset(dbp->flags, ~(DB_AM_CREATED | DB_AM_CREATED_MSTR | DB_AM_OPEN_CALLED));
+        f_set(&part_db->flags, DB_AM_PARTDB);
+        part_db->adj_fileid = dbp->adj_fileid;
+        part_db->pgsize = dbp->pgsize;
+        part_db->priority = dbp->priority;
+        part_db->db_append_recno = dbp->db_append_recno;
+        part_db->db_feedback = dbp->db_feedback;
+        part_db->dup_compare = dbp->dup_compare;
+        part_db->app_private = dbp->app_private;
+        part_db->api_internal = dbp->api_internal;
+
+        if (dbp->type == DB_BTREE)
+            __bam_copy_config(dbp, part_db, part->nparts);
+#ifdef HAVE_HASH
+        if (dbp->type == DB_HASH)
+            __ham_copy_config(dbp, part_db, part->nparts);
+#endif
+
+        (void)sprintf(sp, PART_NAME, np, part_id);
+        if (do_open) {
+            /*
+             * Cycle through the directory names passed in,
+             * if any.
+             */
+            if (dirp != NULL && (part_db->dirname = *dirp++) == NULL) {
+                part_db->dirname = *(dirp = part->dirs);
+                dirp++;
+            }
+            if ((ret = __db_open(part_db, ip, txn, name, NULL, type, flags, mode, PGNO_BASE_MD)) !=
+                0)
+                goto err;
+        } else if ((ret = __os_strdup(env, name, &part_db->fname)) != 0)
+            goto err;
+    }
+
+    /* Get rid of the cursor used to open the database its the wrong type */
+done:
+    for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
+        while ((dbc = TAILQ_FIRST(&dbp->cq_parts[cq_i].free_queue)) != NULL)
+            if ((ret = __dbc_destroy(dbc)) != 0)
+                goto donebreak;
+donebreak:
+
+    if (0) {
+err:
+        (void)__partition_close(dbp, txn, 0);
+    }
+    __os_free(name);
+    return ret;
+}
+
 /*
  *	Get the partition callback function.
  */
@@ -669,6 +658,164 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
 }
 
 /*
+ *	Close interface to partitioned cursors.
+ */
+static int __partc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
+    int *rmroot __attribute__((unused)))
+{
+    PART_CURSOR *cp;
+    int ret;
+
+    cp = (PART_CURSOR *)dbc->internal;
+
+    if (cp->sub_cursor == NULL)
+        return 0;
+    ret = __dbc_close(cp->sub_cursor);
+    cp->sub_cursor = NULL;
+    return ret;
+}
+
+/*
+ *	Delete interface to partitioned cursors.
+ */
+static int __partc_del(DBC *dbc, uint32_t flags)
+{
+    PART_CURSOR *cp;
+    cp = (PART_CURSOR *)dbc->internal;
+
+    if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
+        f_set(&(cp->sub_cursor)->flags, DBC_WRITER);
+    return (__dbc_del(cp->sub_cursor, flags));
+}
+
+/*
+ *	Destroy a single cursor.
+ */
+static int __partc_destroy(DBC *dbc)
+{
+    PART_CURSOR *cp;
+    ENV *env;
+
+    cp = (PART_CURSOR *)dbc->internal;
+    env = dbc->env;
+
+    /* Discard the structure. Don't recurse. */
+    __os_free(cp);
+
+    return 0;
+}
+
+/*
+ *	cursor get opeartion on a partitioned database.
+ */
+static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+{
+    DB *dbp;
+    DB_THREAD_INFO *ip;
+    ENV *env;
+    int ignore_lease, ret;
+
+    dbp = dbc->dbp;
+    env = dbp->env;
+
+    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
+    flags_clear(&flags, DB_IGNORE_LEASE);
+    if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0)
+        return ret;
+
+    ENV_ENTER(env, ip);
+
+    DEBUG_LREAD(dbc, dbc->txn, "DBcursor->get",
+                flags == DB_SET || flags == DB_SET_RANGE ? key : NULL, NULL, flags);
+
+    ret = __partc_get(dbc, key, data, flags);
+    /*
+     * Check for master leases.
+     */
+    if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
+        ret = __rep_lease_check(env, 1);
+
+    ENV_LEAVE(env, ip);
+    __dbt_userfree(env, key, NULL, data);
+    return ret;
+}
+
+/*
+ *	cursor put opeartion on a partitioned cursor.
+ */
+static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+{
+    DB *dbp;
+    DB_PARTITION *part;
+    DBC *new_dbc;
+    PART_CURSOR *cp;
+    uint32_t part_id;
+    int ret;
+
+    dbp = dbc->dbp;
+    cp = (PART_CURSOR *)dbc->internal;
+    part_id = cp->part_id;
+    part = dbp->p_internal;
+    *pgnop = PGNO_INVALID;
+
+    switch (flags) {
+    case DB_KEYFIRST:
+    case DB_KEYLAST:
+    case DB_NODUPDATA:
+    case DB_NOOVERWRITE:
+    case DB_OVERWRITE_DUP:
+        if (f_isset(part->flags, PART_CALLBACK)) {
+            part_id = part->callback(dbp, key) % part->nparts;
+            break;
+        }
+        __part_search(dbp, part, key, &part_id);
+        break;
+    default:
+        break;
+    }
+
+    if ((new_dbc = cp->sub_cursor) == NULL || cp->part_id != part_id) {
+        if ((ret = __db_cursor_int(part->handles[part_id], dbc->thread_info, dbc->txn,
+                                   part->handles[part_id]->type, PGNO_INVALID, 0, dbc->locker,
+                                   &new_dbc)) != 0)
+            goto err;
+    }
+
+    if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
+        f_set(&new_dbc->flags, DBC_WRITER);
+    if ((ret = __dbc_put(new_dbc, key, data, flags)) != 0)
+        goto err;
+
+    if (new_dbc != cp->sub_cursor) {
+        if (cp->sub_cursor != NULL) {
+            if ((ret = __dbc_close(cp->sub_cursor)) != 0)
+                goto err;
+            cp->sub_cursor = NULL;
+        }
+        cp->sub_cursor = new_dbc;
+        cp->part_id = part_id;
+    }
+
+    return 0;
+
+err:
+    if (new_dbc != NULL && cp->sub_cursor != new_dbc)
+        (void)__dbc_close(new_dbc);
+    return ret;
+}
+
+/*
+ *	Writelock interface to partitioned cursors.
+ */
+static int __partc_writelock(DBC *dbc)
+{
+    PART_CURSOR *cp;
+    cp = (PART_CURSOR *)dbc->internal;
+
+    return (cp->sub_cursor->am_writelock(cp->sub_cursor));
+}
+
+/*
  *	Initialize the access private portion of a cursor
  */
 int __partc_init( DBC *dbc)
@@ -704,40 +851,6 @@ int __partc_init( DBC *dbc)
     f_set(&dbc->flags, DBC_PARTITIONED);
 
     return 0;
-}
-/*
- *	cursor get opeartion on a partitioned database.
- */
-static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
-{
-    DB *dbp;
-    DB_THREAD_INFO *ip;
-    ENV *env;
-    int ignore_lease, ret;
-
-    dbp = dbc->dbp;
-    env = dbp->env;
-
-    ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
-    flags_clear(&flags, DB_IGNORE_LEASE);
-    if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0)
-        return ret;
-
-    ENV_ENTER(env, ip);
-
-    DEBUG_LREAD(dbc, dbc->txn, "DBcursor->get",
-                flags == DB_SET || flags == DB_SET_RANGE ? key : NULL, NULL, flags);
-
-    ret = __partc_get(dbc, key, data, flags);
-    /*
-     * Check for master leases.
-     */
-    if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
-        ret = __rep_lease_check(env, 1);
-
-    ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, data);
-    return ret;
 }
 /*
  *	cursor get opeartion on a partitioned database.
@@ -871,129 +984,6 @@ err:
     if (new_dbc != NULL && new_dbc != orig_dbc)
         (void)__dbc_close(new_dbc);
     return ret;
-}
-
-/*
- *	cursor put opeartion on a partitioned cursor.
- */
-static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
-{
-    DB *dbp;
-    DB_PARTITION *part;
-    DBC *new_dbc;
-    PART_CURSOR *cp;
-    uint32_t part_id;
-    int ret;
-
-    dbp = dbc->dbp;
-    cp = (PART_CURSOR *)dbc->internal;
-    part_id = cp->part_id;
-    part = dbp->p_internal;
-    *pgnop = PGNO_INVALID;
-
-    switch (flags) {
-    case DB_KEYFIRST:
-    case DB_KEYLAST:
-    case DB_NODUPDATA:
-    case DB_NOOVERWRITE:
-    case DB_OVERWRITE_DUP:
-        if (f_isset(part->flags, PART_CALLBACK)) {
-            part_id = part->callback(dbp, key) % part->nparts;
-            break;
-        }
-        __part_search(dbp, part, key, &part_id);
-        break;
-    default:
-        break;
-    }
-
-    if ((new_dbc = cp->sub_cursor) == NULL || cp->part_id != part_id) {
-        if ((ret = __db_cursor_int(part->handles[part_id], dbc->thread_info, dbc->txn,
-                                   part->handles[part_id]->type, PGNO_INVALID, 0, dbc->locker,
-                                   &new_dbc)) != 0)
-            goto err;
-    }
-
-    if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
-        f_set(&new_dbc->flags, DBC_WRITER);
-    if ((ret = __dbc_put(new_dbc, key, data, flags)) != 0)
-        goto err;
-
-    if (new_dbc != cp->sub_cursor) {
-        if (cp->sub_cursor != NULL) {
-            if ((ret = __dbc_close(cp->sub_cursor)) != 0)
-                goto err;
-            cp->sub_cursor = NULL;
-        }
-        cp->sub_cursor = new_dbc;
-        cp->part_id = part_id;
-    }
-
-    return 0;
-
-err:
-    if (new_dbc != NULL && cp->sub_cursor != new_dbc)
-        (void)__dbc_close(new_dbc);
-    return ret;
-}
-
-/*
- *	Delete interface to partitioned cursors.
- */
-static int __partc_del(DBC *dbc, uint32_t flags)
-{
-    PART_CURSOR *cp;
-    cp = (PART_CURSOR *)dbc->internal;
-
-    if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
-        f_set(&(cp->sub_cursor)->flags, DBC_WRITER);
-    return (__dbc_del(cp->sub_cursor, flags));
-}
-
-/*
- *	Writelock interface to partitioned cursors.
- */
-static int __partc_writelock(DBC *dbc)
-{
-    PART_CURSOR *cp;
-    cp = (PART_CURSOR *)dbc->internal;
-
-    return (cp->sub_cursor->am_writelock(cp->sub_cursor));
-}
-
-/*
- *	Close interface to partitioned cursors.
- */
-static int __partc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
-    int *rmroot __attribute__((unused)))
-{
-    PART_CURSOR *cp;
-    int ret;
-
-    cp = (PART_CURSOR *)dbc->internal;
-
-    if (cp->sub_cursor == NULL)
-        return 0;
-    ret = __dbc_close(cp->sub_cursor);
-    cp->sub_cursor = NULL;
-    return ret;
-}
-
-/*
- *	Destroy a single cursor.
- */
-static int __partc_destroy(DBC *dbc)
-{
-    PART_CURSOR *cp;
-    ENV *env;
-
-    cp = (PART_CURSOR *)dbc->internal;
-    env = dbc->env;
-
-    /* Discard the structure. Don't recurse. */
-    __os_free(cp);
-
-    return 0;
 }
 
 /*
@@ -1438,23 +1428,6 @@ err:
 }
 
 /*
- *	Remove method for a partitioned database.
- */
-int __part_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
-                  const char *subdb, uint32_t flags)
-{
-    return (__part_rr(dbp, ip, txn, name, subdb, NULL, flags));
-}
-
-/*
- *	Rename method for a partitioned database.
- */
-int __part_rename( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname)
-{
-    return (__part_rr(dbp, ip, txn, name, subdb, newname, 0));
-}
-
-/*
  *	Remove/Rename method for a partitioned database.
  */
 static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname, uint32_t flags)
@@ -1534,6 +1507,23 @@ err: /*
     }
     return ret;
 }
+/*
+ *	Remove method for a partitioned database.
+ */
+int __part_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+                  const char *subdb, uint32_t flags)
+{
+    return (__part_rr(dbp, ip, txn, name, subdb, NULL, flags));
+}
+
+/*
+ *	Rename method for a partitioned database.
+ */
+int __part_rename( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname)
+{
+    return (__part_rr(dbp, ip, txn, name, subdb, newname, 0));
+}
+
 #ifdef HAVE_VERIFY
 /*
  *	Verify a partitioned database.
