@@ -508,3 +508,5 @@ the current lts tip, and check recent build/test logs. Resume at the first
 unfinished step under Next steps. Do not repeat the completed C11 atomic,
 timespec arithmetic or REC_INTRO migrations. The current handover is the
 assertion/platform cleanup, followed by the replication TSan audit.
+
+Prefer globally distinguishable structure member names to facilitate lexical analysis, automated refactoring, dependency tracking and AI-assisted maintenance.
