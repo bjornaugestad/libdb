@@ -12,14 +12,6 @@
 
 #ifdef HAVE_COMPRESSION
 
-static int __bam_compress_marshal_data(DB *, const DBT *, DBT *);
-static int __bam_compress_set_dbt(DB *, DBT *, const void *, uint32_t);
-static int __bam_compress_check_sort_multiple_key(DB *, DBT *);
-static int __bam_compress_check_sort_multiple(DB *, DBT *, DBT *);
-static int __bam_compress_check_sort_multiple_keyonly(DB *, DBT *);
-static int __bamc_compress_del_and_get_next(DBC *, DBT *, DBT *);
-static int __bamc_compress_get_bothc(DBC *, DBT *, uint32_t);
-static int __bamc_compress_get_multiple_key(DBC *, DBT *, uint32_t);
 static int __bamc_compress_get_multiple(DBC *, DBT *, DBT *, uint32_t);
 static int __bamc_compress_get_next(DBC *, uint32_t);
 static int __bamc_compress_get_next_dup(DBC *, DBT *, uint32_t);
@@ -2043,6 +2035,118 @@ err:
 }
 
 /*
+ * Check if the key/data pairs in the bulk buffer are sorted.
+ */
+static int __bam_compress_check_sort_multiple_key(DB *dbp, DBT *key)
+{
+#ifdef DIAGNOSTIC
+    void *kptr;
+    DBT key1, data1, key2, data2;
+
+    memset(&key1, 0, sizeof(DBT));
+    memset(&data1, 0, sizeof(DBT));
+    memset(&key2, 0, sizeof(DBT));
+    memset(&data2, 0, sizeof(DBT));
+
+    DB_MULTIPLE_INIT(kptr, key);
+    DB_MULTIPLE_KEY_NEXT(kptr, key, key2.data, key2.size, data2.data, data2.size);
+    /* No key/data pair in the bulk buffer */
+    if (kptr == NULL)
+        return 0;
+
+    for (;;) {
+        DB_MULTIPLE_KEY_NEXT(kptr, key, key1.data, key1.size, data1.data, data1.size);
+        if (kptr == NULL)
+            break;
+        if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
+            __db_errx(dbp->env, DB_STR("1170", "The key/data pairs in the buffer are not sorted."));
+            return EINVAL;
+        }
+        key2.data = key1.data;
+        key2.size = key1.size;
+        data2.data = data1.data;
+        data2.size = data1.size;
+    }
+#else
+#endif
+    return 0;
+}
+/*
+ * Check if the key/data pairs in the bulk buffer are sorted.
+ */
+static int __bam_compress_check_sort_multiple(DB *dbp, DBT *key, DBT *data)
+{
+#ifdef DIAGNOSTIC
+    void *kptr, *dptr;
+    DBT key1, data1, key2, data2;
+
+    memset(&key1, 0, sizeof(DBT));
+    memset(&data1, 0, sizeof(DBT));
+    memset(&key2, 0, sizeof(DBT));
+    memset(&data2, 0, sizeof(DBT));
+
+    DB_MULTIPLE_INIT(kptr, key);
+    DB_MULTIPLE_INIT(dptr, data);
+    DB_MULTIPLE_NEXT(kptr, key, key2.data, key2.size);
+    DB_MULTIPLE_NEXT(dptr, data, data2.data, data2.size);
+    /* No key/data pair in the bulk buffer */
+    if (kptr == NULL || dptr == NULL)
+        return 0;
+
+    for (;;) {
+        DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
+        DB_MULTIPLE_NEXT(dptr, data, data1.data, data1.size);
+        if (kptr == NULL || dptr == NULL)
+            break;
+        if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
+            __db_errx(dbp->env, DB_STR("1171", "The key/data pairs in the buffer are not sorted."));
+            return EINVAL;
+        }
+        key2.data = key1.data;
+        key2.size = key1.size;
+        data2.data = data1.data;
+        data2.size = data1.size;
+    }
+#else
+#endif
+    return 0;
+}
+
+/*
+ * Check if the keys in the bulk buffer are sorted.
+ */
+static int __bam_compress_check_sort_multiple_keyonly(DB *dbp, DBT *key)
+{
+#ifdef DIAGNOSTIC
+    void *kptr;
+    DBT key1, key2;
+
+    memset(&key1, 0, sizeof(DBT));
+    memset(&key2, 0, sizeof(DBT));
+
+    DB_MULTIPLE_INIT(kptr, key);
+    DB_MULTIPLE_NEXT(kptr, key, key2.data, key2.size);
+    /* No DBT item in the bulk buffer */
+    if (kptr == NULL)
+        return 0;
+
+    for (;;) {
+        DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
+        if (kptr == NULL)
+            break;
+        if (__db_compare_both(dbp, &key1, NULL, &key2, NULL) < 0) {
+            __db_errx(dbp->env, DB_STR("1172", "The DBT items in the buffer are not sorted"));
+            return EINVAL;
+        }
+        key2.data = key1.data;
+        key2.size = key1.size;
+    }
+#else
+#endif
+    return 0;
+}
+#endif
+/*
  *	Put using a compressed cursor (internal)
  */
 static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
@@ -2737,117 +2841,4 @@ err:
     return ret;
 }
 
-/*
- * Check if the key/data pairs in the bulk buffer are sorted.
- */
-static int __bam_compress_check_sort_multiple_key(DB *dbp, DBT *key)
-{
-#ifdef DIAGNOSTIC
-    void *kptr;
-    DBT key1, data1, key2, data2;
 
-    memset(&key1, 0, sizeof(DBT));
-    memset(&data1, 0, sizeof(DBT));
-    memset(&key2, 0, sizeof(DBT));
-    memset(&data2, 0, sizeof(DBT));
-
-    DB_MULTIPLE_INIT(kptr, key);
-    DB_MULTIPLE_KEY_NEXT(kptr, key, key2.data, key2.size, data2.data, data2.size);
-    /* No key/data pair in the bulk buffer */
-    if (kptr == NULL)
-        return 0;
-
-    for (;;) {
-        DB_MULTIPLE_KEY_NEXT(kptr, key, key1.data, key1.size, data1.data, data1.size);
-        if (kptr == NULL)
-            break;
-        if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
-            __db_errx(dbp->env, DB_STR("1170", "The key/data pairs in the buffer are not sorted."));
-            return EINVAL;
-        }
-        key2.data = key1.data;
-        key2.size = key1.size;
-        data2.data = data1.data;
-        data2.size = data1.size;
-    }
-#else
-#endif
-    return 0;
-}
-
-/*
- * Check if the key/data pairs in the bulk buffer are sorted.
- */
-static int __bam_compress_check_sort_multiple(DB *dbp, DBT *key, DBT *data)
-{
-#ifdef DIAGNOSTIC
-    void *kptr, *dptr;
-    DBT key1, data1, key2, data2;
-
-    memset(&key1, 0, sizeof(DBT));
-    memset(&data1, 0, sizeof(DBT));
-    memset(&key2, 0, sizeof(DBT));
-    memset(&data2, 0, sizeof(DBT));
-
-    DB_MULTIPLE_INIT(kptr, key);
-    DB_MULTIPLE_INIT(dptr, data);
-    DB_MULTIPLE_NEXT(kptr, key, key2.data, key2.size);
-    DB_MULTIPLE_NEXT(dptr, data, data2.data, data2.size);
-    /* No key/data pair in the bulk buffer */
-    if (kptr == NULL || dptr == NULL)
-        return 0;
-
-    for (;;) {
-        DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
-        DB_MULTIPLE_NEXT(dptr, data, data1.data, data1.size);
-        if (kptr == NULL || dptr == NULL)
-            break;
-        if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
-            __db_errx(dbp->env, DB_STR("1171", "The key/data pairs in the buffer are not sorted."));
-            return EINVAL;
-        }
-        key2.data = key1.data;
-        key2.size = key1.size;
-        data2.data = data1.data;
-        data2.size = data1.size;
-    }
-#else
-#endif
-    return 0;
-}
-
-/*
- * Check if the keys in the bulk buffer are sorted.
- */
-static int __bam_compress_check_sort_multiple_keyonly(DB *dbp, DBT *key)
-{
-#ifdef DIAGNOSTIC
-    void *kptr;
-    DBT key1, key2;
-
-    memset(&key1, 0, sizeof(DBT));
-    memset(&key2, 0, sizeof(DBT));
-
-    DB_MULTIPLE_INIT(kptr, key);
-    DB_MULTIPLE_NEXT(kptr, key, key2.data, key2.size);
-    /* No DBT item in the bulk buffer */
-    if (kptr == NULL)
-        return 0;
-
-    for (;;) {
-        DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
-        if (kptr == NULL)
-            break;
-        if (__db_compare_both(dbp, &key1, NULL, &key2, NULL) < 0) {
-            __db_errx(dbp->env, DB_STR("1172", "The DBT items in the buffer are not sorted"));
-            return EINVAL;
-        }
-        key2.data = key1.data;
-        key2.size = key1.size;
-    }
-#else
-#endif
-    return 0;
-}
-
-#endif
