@@ -78,4 +78,9 @@ when its task ends:
 - Provide both git apply --check and git apply commands.
 - Do not commit or push changes unless explicitly requested.
 
+- Agents may edit, commit and push Markdown documentation
+  directly to the active development branch.
+- Source code and build system changes must be delivered
+  as patches unless explicitly requested otherwise.
+
 See .agent-steering-domains.md for domain-specific steering (local).
