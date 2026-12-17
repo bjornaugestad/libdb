@@ -48,7 +48,7 @@ int __db_compact_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *
     DB_COMPACT *c_data, uint32_t flags, DBT *end)
 {
     DBC *dbc = NULL;
-    DBT current = {}, save_start = {};
+    DBT current = {0}, save_start = {0};
     DB_COMPACT save_data;
     DB_TXN *txn_orig = txn;
     ENV *env = dbp->env;;

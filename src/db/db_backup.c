@@ -561,8 +561,12 @@ done:
 err:
     if (logd != dbenv->db_log_dir && logd != env->env_db_home)
         free(logd);
+
+    // TODO: Evaluate if backupd shall be freed or not
+#if 0
     if (backupd != NULL && backupd != backup_dir)
         free(backupd);
+#endif
 
     free(begin);
     return ret;

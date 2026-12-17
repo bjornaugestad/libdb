@@ -18,6 +18,7 @@
  *
  * This test program test db_tuner on all above possible btree databases.
  */
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +27,7 @@
 #include "db.h"
 #include "CuTest.h"
 
-#define random(x) (rand() % x)
+static inline int dbrandom(int x) { return rand() % x; }
 
 int open_db(DB_ENV **, DB **, char *, char *, uint32_t, int);
 int run_test(CuTest *, uint32_t, int, int, int, int, int);
@@ -121,34 +122,32 @@ int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int 
 /* Produce the btree database for the specific test case. */
 int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
 {
-    DBT key, data;
-    db_recno_t recno;
-    int i, ret;
-    int data_sz, key_sz, dup_rec;
+    assert(dbp != NULL);
+    assert(mkeys >= 0);
+
+    DBT key = { 0 }, data = { 0 };
+    int ret = 0;
     char str[37] = "abcdefghijklmnopqrstuvwxyz0123456789";
-    char *buf;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    char *buf = malloc(mdatas);
+    memset(buf, 0, mdatas);
 
-    buf = (char *)malloc(sizeof(char) * mdatas);
-    memset(buf, 0, sizeof(char) * mdatas);
-    for (recno = 1; recno <= (db_recno_t)nrecs; recno++) {
-        data_sz = random(mdatas);
+    for (db_recno_t recno = 1; recno <= (db_recno_t)nrecs; recno++) {
+        uint32_t data_sz = dbrandom(mdatas);
 
-        for (i = 0; i < data_sz; ++i)
+        for (uint32_t i = 0; i < data_sz; ++i)
             buf[i] = str[i % 37];
         buf[data_sz] = '\0';
 
-        key_sz = mkeys < sizeof(recno) ? sizeof(recno) : random(mkeys);
+        uint32_t key_sz = mkeys < (int)sizeof(recno) ? (int)sizeof(recno) : dbrandom(mkeys);
 
         key.data = &recno;
         key.size = key_sz < sizeof(recno) ? sizeof(recno) : key_sz;
 
-        dup_rec = random(mdups);
-        for (i = 0; i <= dup_rec; ++i) {
+        int dup_rec = dbrandom(mdups);
+        for (int i = 0; i <= dup_rec; ++i) {
             data.data = buf;
-            data.size = (uint32_t)strlen(buf) + i + 1;
+            data.size = strlen(buf) + i + 1;
 
             if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
                 dbp->err(dbp, ret, "DB->put");
