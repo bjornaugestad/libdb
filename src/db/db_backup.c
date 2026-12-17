@@ -424,6 +424,7 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
     size_t cnt;
     int ret, update, v;
     const char *backupd;
+    char *owned_backupd = NULL;
     char **begin, **names, *logd;
     char from[DB_MAXPATHLEN], to[DB_MAXPATHLEN];
 
@@ -460,8 +461,9 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
                 }
                 to[cnt] = '\0';
             }
-            if ((ret = __os_strdup(env, to, (void *)&backupd)) != 0)
+            if ((ret = __os_strdup(env, to, &owned_backupd)) != 0)
                 goto err;
+            backupd = owned_backupd;
         }
         if (!__os_abspath(logd)) {
             if ((ret = __os_concat_path(from, sizeof(from), env->env_db_home, logd)) != 0) {
@@ -562,11 +564,7 @@ err:
     if (logd != dbenv->db_log_dir && logd != env->env_db_home)
         free(logd);
 
-    // TODO: Evaluate if backupd shall be freed or not
-#if 0
-    if (backupd != NULL && backupd != backup_dir)
-        free(backupd);
-#endif
+    free(owned_backupd);
 
     free(begin);
     return ret;
