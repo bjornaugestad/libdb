@@ -341,7 +341,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, keyp, NULL, NULL);
+    __dbt_userfree(keyp, NULL, NULL);
     return ret;
 }
 

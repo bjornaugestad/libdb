@@ -30,7 +30,7 @@ uint32_t __os_cpu_count(void);
 int __os_csprng(ENV *, void *, size_t);
 char *__os_ctime(const time_t *, char *);
 int __os_dirlist(ENV *, const char *, int, char ***, int *);
-void __os_dirfree(ENV *, char **, int);
+void __os_dirfree(char **, int);
 int __os_get_errno_ret_zero(void);
 int __os_get_errno(void);
 int __os_get_neterr(void);
@@ -69,9 +69,6 @@ void __os_unique_id(ENV *, uint32_t *);
 int __os_unlink(ENV *, const char *, int);
 void __os_yield(ENV *, u_long, u_long);
 int __os_is_winnt(void);
-#ifdef HAVE_REPLICATION_THREADS
-int __os_get_neterr(void);
-#endif
 
 #if defined(__cplusplus)
 }

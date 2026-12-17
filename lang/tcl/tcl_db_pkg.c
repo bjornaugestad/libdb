@@ -813,7 +813,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
              * and leave the switch on error.
              */
             if (result != TCL_OK) {
-                __os_free(NULL, conflicts);
+                __os_free(conflicts);
                 break;
             }
             _debug_check();
@@ -2624,7 +2624,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
              */
             if (errip->i_errpfx != NULL) {
                 (*dbp)->set_errpfx(*dbp, NULL);
-                __os_free(NULL, errip->i_errpfx);
+                __os_free(errip->i_errpfx);
             }
             if ((ret = __os_strdup((*dbp)->env,
                 arg, &errip->i_errpfx)) != 0) {
@@ -2855,17 +2855,17 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 
 error:
     if (keys != NULL)
-        __os_free(NULL, keys);
+        __os_free(keys);
     if (subdb)
-        __os_free(env, subdb);
+        __os_free(subdb);
     if (subdbr != NULL)
-        __os_free(env, subdbr);
+        __os_free(subdbr);
     if (dbr)
-        __os_free(env, dbr);
+        __os_free(dbr);
     if (result == TCL_ERROR) {
         if (set_pfx && errip && errip->i_errpfx != NULL) {
             (*dbp)->set_errpfx(*dbp, NULL);
-            __os_free(env, errip->i_errpfx);
+            __os_free(errip->i_errpfx);
             errip->i_errpfx = NULL;
         }
         (void)(*dbp)->close(*dbp, 0);
@@ -3494,11 +3494,11 @@ bdb_DbRemove(interp, objc, objv)
     dbp = NULL;
 error:
     if (subdb)
-        __os_free(env, subdb);
+        __os_free(subdb);
     if (dbr)
-        __os_free(env, dbr);
+        __os_free(dbr);
     if (subdbr)
-        __os_free(env, subdbr);
+        __os_free(subdbr);
     if (result == TCL_ERROR && dbp != NULL)
         (void)dbp->close(dbp, 0);
     return result;
@@ -3872,15 +3872,15 @@ bdb_DbRename(interp, objc, objv)
     dbp = NULL;
 error:
     if (subdb)
-        __os_free(env, subdb);
+        __os_free(subdb);
     if (newname)
-        __os_free(env, newname);
+        __os_free(newname);
     if (dbr)
-        __os_free(env, dbr);
+        __os_free(dbr);
     if (subdbr)
-        __os_free(env, subdbr);
+        __os_free(subdbr);
     if (newnamer)
-        __os_free(env, newnamer);
+        __os_free(newnamer);
     if (result == TCL_ERROR && dbp != NULL)
         (void)dbp->close(dbp, 0);
     return result;
@@ -4123,7 +4123,7 @@ bdb_DbVerify(interp, objc, objv, ip)
              * If the user already set one, free it.
              */
             if (errpfx != NULL)
-                __os_free(dbenv->env, errpfx);
+                __os_free(errpfx);
             if ((ret = __os_strdup(NULL, arg, &errpfx)) != 0) {
                 result = _ReturnSetup(interp, ret,
                     DB_RETOK_STD(ret), "__os_strdup");
@@ -4251,9 +4251,9 @@ error:
     if (errf != NULL && errf != stdout && errf != stderr)
         (void)fclose(errf);
     if (errpfx != NULL)
-        __os_free(dbenv->env, errpfx);
+        __os_free(errpfx);
     if (subdb != NULL)
-        __os_free(dbenv->env, subdb);
+        __os_free(subdb);
     if (dbp)
         (void)dbp->close(dbp, 0);
     return result;
@@ -4494,7 +4494,7 @@ bdb_MsgType(interp, objc, objv)
     msgname = NewStringObj(msgnames[msgtype], strlen(msgnames[msgtype]));
     Tcl_SetObjResult(interp, msgname);
     if (rp != NULL && freerp)
-        __os_free(NULL, rp);
+        __os_free(rp);
     return TCL_OK;
 }
 
@@ -5052,7 +5052,7 @@ tcl_set_partition_dirs(interp, dbp, obj)
     if ((ret = dbp->set_partition_dirs(dbp, (const char **)dirs)) != 0)
         return ret;
 
-    __os_free(NULL, dirs);
+    __os_free(dirs);
 
     return 0;
 }

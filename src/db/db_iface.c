@@ -467,7 +467,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, NULL);
+    __dbt_userfree(key, NULL, NULL);
     return ret;
 }
 
@@ -611,7 +611,7 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
     flags_clear(&flags, DB_IGNORE_LEASE);
 
     if ((ret = __db_get_arg(dbp, key, data, flags)) != 0) {
-        __dbt_userfree(env, key, NULL, data);
+        __dbt_userfree(key, NULL, data);
         return ret;
     }
 
@@ -658,7 +658,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, data);
+    __dbt_userfree(key, NULL, data);
     return ret;
 }
 
@@ -769,7 +769,7 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
         /* FALLTHROUGH */
     case 0:
         if ((ret = __dbt_usercopy(env, key)) != 0) {
-            __dbt_userfree(env, key, NULL, data);
+            __dbt_userfree(key, NULL, data);
             return ret;
         }
         break;
@@ -1011,7 +1011,7 @@ err:
     ENV_LEAVE(env, ip);
 ufree:
     for (i = 0; i < nkeys; i++)
-        __dbt_userfree(env, &keys[i], NULL, &datas[i]);
+        __dbt_userfree(&keys[i], NULL, &datas[i]);
     return ret;
 }
 
@@ -1129,7 +1129,7 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
 
         /* Acquire a cursor. */
         if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0) {
-            __dbt_userfree(env, key, NULL, NULL);
+            __dbt_userfree(key, NULL, NULL);
             break;
         }
 
@@ -1143,7 +1143,7 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
 
         if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
             ret = t_ret;
-        __dbt_userfree(env, key, NULL, NULL);
+        __dbt_userfree(key, NULL, NULL);
         break;
     case DB_HASH:
     case DB_QUEUE:
@@ -1463,7 +1463,7 @@ int __db_pget_pp(DB *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, uint32_t
 
     if ((ret = __db_pget_arg(dbp, pkey, flags)) != 0 ||
         (ret = __db_get_arg(dbp, skey, data, flags)) != 0) {
-        __dbt_userfree(env, skey, pkey, data);
+        __dbt_userfree(skey, pkey, data);
         return ret;
     }
 
@@ -1489,7 +1489,7 @@ err: /* Release replication block. */
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, skey, pkey, data);
+    __dbt_userfree(skey, pkey, data);
     return ret;
 }
 
@@ -1661,7 +1661,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, data);
+    __dbt_userfree(key, NULL, data);
     return ret;
 }
 
@@ -1821,7 +1821,7 @@ int __db_compact_pp(DB *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_d
     if (start != NULL && (ret = __dbt_usercopy(env, start)) != 0)
         return ret;
     if (stop != NULL && (ret = __dbt_usercopy(env, stop)) != 0) {
-        __dbt_userfree(env, start, NULL, NULL);
+        __dbt_userfree(start, NULL, NULL);
         return ret;
     }
 
@@ -1878,7 +1878,7 @@ err:
         ret = t_ret;
 
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, start, stop, NULL);
+    __dbt_userfree(start, stop, NULL);
     return ret;
 }
 
@@ -2244,7 +2244,7 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
     if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0) {
-        __dbt_userfree(env, key, NULL, data);
+        __dbt_userfree(key, NULL, data);
         return ret;
     }
 
@@ -2261,7 +2261,7 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         ret = __rep_lease_check(env, 1);
 
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, data);
+    __dbt_userfree(key, NULL, data);
     return ret;
 }
 
@@ -2369,7 +2369,7 @@ multi_err:
         break;
     default:
 err:
-        __dbt_userfree(env, key, NULL, data);
+        __dbt_userfree(key, NULL, data);
         return (__db_ferr(env, "DBcursor->get", 0));
     }
 
@@ -2484,7 +2484,7 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     flags_clear(&flags, DB_IGNORE_LEASE);
     if ((ret = __dbc_pget_arg(dbc, pkey, flags)) != 0 ||
         (ret = __dbc_get_arg(dbc, skey, data, flags)) != 0) {
-        __dbt_userfree(env, skey, pkey, data);
+        __dbt_userfree(skey, pkey, data);
         return ret;
     }
 
@@ -2500,7 +2500,7 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
 
     ENV_LEAVE(env, ip);
 
-    __dbt_userfree(env, skey, pkey, data);
+    __dbt_userfree(skey, pkey, data);
     return ret;
 }
 
@@ -2585,7 +2585,7 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     env = dbp->env;
 
     if ((ret = __dbc_put_arg(dbc, key, data, flags)) != 0) {
-        __dbt_userfree(env, key, NULL, data);
+        __dbt_userfree(key, NULL, data);
         return ret;
     }
 
@@ -2605,7 +2605,7 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
 err:
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, data);
+    __dbt_userfree(key, NULL, data);
     return ret;
 }
 

@@ -342,10 +342,9 @@ static inline int rec_open_cursor(struct rec_state *s,
     return __db_cursor(s->dbp, ip, NULL, &s->dbc, DB_RECOVER);
 }
 
-static inline int rec_close(ENV *env, void *argp, DBC *dbc, int ret)
+static inline int rec_close(void *argp, DBC *dbc, int ret)
 {
-    if (argp != NULL)
-        __os_free(argp);
+    free(argp);
 
     if (dbc != NULL) {
         int rc = __dbc_close(dbc);

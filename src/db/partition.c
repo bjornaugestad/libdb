@@ -731,7 +731,7 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         ret = __rep_lease_check(env, 1);
 
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, data);
+    __dbt_userfree(key, NULL, data);
     return ret;
 }
 
@@ -1004,11 +1004,9 @@ int __partition_close( DB *dbp, DB_TXN *txn, uint32_t flags)
                 ret = t_ret;
         __os_free(part->handles);
     }
-    if (part->dirs != NULL)
-        __os_free((char **)part->dirs);
-    if (part->data != NULL)
-        __os_free((char **)part->data);
-    __os_free(part);
+    free((char **)part->dirs);
+    free((char **)part->data);
+    free(part);
     dbp->p_internal = NULL;
 
     return ret;

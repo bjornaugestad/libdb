@@ -420,11 +420,10 @@ int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
 
 err:
     if (names != NULL)
-        __os_dirfree(env, names, cnt);
-    if (buf != NULL)
-        __os_free(buf);
-    if (dirbuf != NULL)
-        __os_free(dirbuf);
+        __os_dirfree(names, cnt);
+
+    free(buf);
+    free(dirbuf);
     return ret;
 }
 
@@ -891,14 +890,11 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
     }
 
 err:
-    if (fullname != NULL)
-        __os_free(fullname);
-    if (exname != NULL)
-        __os_free(exname);
-    if (namep != NULL)
-        __os_free(namep);
+    free(fullname);
+    free(exname);
+    free(namep);
     if (names != NULL)
-        __os_dirfree(env, names, cnt);
+        __os_dirfree(names, cnt);
     return ret;
 }
 

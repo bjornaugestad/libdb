@@ -84,7 +84,7 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
 
 err:
     if (names != NULL)
-        __os_dirfree(env, names, cnt);
+        __os_dirfree(names, cnt);
     if (dirp != NULL)
         (void)closedir(dirp);
     return ret;
@@ -93,7 +93,7 @@ err:
 /*
  *	Free the list of files.
  */
-void __os_dirfree(ENV *env, char **names, int cnt)
+void __os_dirfree(char **names, int cnt)
 {
     if (DB_GLOBAL(gl_j_dirfree) != NULL)
         DB_GLOBAL(gl_j_dirfree)(names, cnt);

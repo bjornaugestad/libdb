@@ -923,7 +923,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
     }
 
     if (dbip->i_cdata != NULL)
-        __os_free(handle_only ? NULL : dbp->env, dbip->i_cdata);
+        __os_free(dbip->i_cdata);
     _DbInfoDelete(interp, dbip);
     _debug_check();
 
@@ -1502,9 +1502,9 @@ tcl_DbPut(interp, objc, objv, dbp)
 
 
 out:	if (freedata && data.data != NULL)
-        __os_free(dbp->env, data.data);
+        __os_free(data.data);
     if (freekey && key.data != NULL)
-        __os_free(dbp->env, key.data);
+        __os_free(key.data);
     return result;
 }
 
@@ -2104,11 +2104,11 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
             data.data != dtmp)
             free(dbp->env, data.data);
         else if (!f_isset((&data)->flags, DB_DBT_MALLOC))
-            __os_free(dbp->env, data.data);
+            __os_free(data.data);
         if (ispget && ret == 0 && pkey.data != save.data)
             free(dbp->env, pkey.data);
         if (f_isset((&rdata)->flags, DB_DBT_USERMEM))
-             __os_free(dbp->env, rdata.data);
+             __os_free(rdata.data);
         if (result == TCL_OK)
             Tcl_SetObjResult(interp, retlist);
         goto out;
@@ -2255,11 +2255,11 @@ out:
      * have multiple nuls at the end, so we free using __os_free().
      */
     if (prefix != NULL)
-        __os_free(dbp->env, prefix);
+        __os_free(prefix);
     if (dtmp != NULL && freedata)
-        __os_free(dbp->env, dtmp);
+        __os_free(dtmp);
     if (ktmp != NULL && freekey)
-        __os_free(dbp->env, ktmp);
+        __os_free(ktmp);
     return result;
 }
 
@@ -2775,10 +2775,10 @@ tcl_DbDelete(interp, objc, objv, dbp)
          * processing keys.
          */
 loopend:
-        if (freekey && key.data != NULL)
-            __os_free(dbp->env, key.data);
-        if (freerkey && rkey.data != NULL)
-            __os_free(dbp->env, rkey.data);
+        if (freekey)
+            __os_free(key.data);
+        if (freerkey)
+            __os_free(rkey.data);
         if (ret != 0)
             break;
     }
@@ -2847,14 +2847,13 @@ loopend:
          * by copying and condensing another string.  Thus prefix may
          * have multiple nuls at the end, so we free using __os_free().
          */
-        __os_free(dbp->env, prefix);
+        __os_free(prefix);
         (void)dbc->close(dbc);
         result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db del");
     }
 out:
     /* If we allocated memory for a heap delete, release it. */
-    if (rdata.data != NULL)
-        __os_free(dbp->env, rdata.data);
+    __os_free(rdata.data);
 
     return result;
 }
@@ -3454,7 +3453,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
     result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db join");
 
 out:
-    __os_free(dbp->env, listp);
+    __os_free(listp);
     return result;
 }
 
@@ -3623,14 +3622,14 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
     if (result == TCL_OK)
         Tcl_SetObjResult(interp, retlist);
 out:
-    if (ktmp != NULL && freekey)
-        __os_free(dbp->env, ktmp);
+    if (freekey)
+        __os_free(ktmp);
     while (j) {
         if (listp[j])
             (void)(listp[j])->close(listp[j]);
         j--;
     }
-    __os_free(dbp->env, listp);
+    __os_free(listp);
     return result;
 }
 
@@ -3851,8 +3850,8 @@ tcl_DbCount(interp, objc, objv, dbp)
 out1:	res = Tcl_NewWideIntObj((Tcl_WideInt)count);
     Tcl_SetObjResult(interp, res);
 
-out:	if (ktmp != NULL && freekey)
-        __os_free(dbp->env, ktmp);
+out:	if (freekey)
+        __os_free(ktmp);
     if (dbc != NULL)
         (void)dbc->close(dbc);
     return result;
@@ -3971,7 +3970,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
         Tcl_SetObjResult(interp, retlist);
 
 out:	if (ktmp != NULL && freekey)
-        __os_free(dbp->env, ktmp);
+        __os_free(ktmp);
     return result;
 }
 #endif
@@ -4255,11 +4254,10 @@ err:		result = _ReturnSetup(interp,
     }
 out:
     if (start.data != NULL && start.data != &recno)
-        __os_free(NULL, start.data);
+        __os_free(start.data);
     if (stop.data != NULL && stop.data != &srecno)
-        __os_free(NULL, stop.data);
-    if (end.data != NULL)
-        __os_free(NULL, end.data);
+        __os_free(stop.data);
+    __os_free(end.data);
 
     return result;
 }

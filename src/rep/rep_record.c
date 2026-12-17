@@ -172,7 +172,7 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
     }
 
     if ((ret = __dbt_usercopy(env, control)) != 0 || (ret = __dbt_usercopy(env, rec)) != 0) {
-        __dbt_userfree(env, control, rec, NULL);
+        __dbt_userfree(control, rec, NULL);
         __db_errx(env,
                   DB_STR("3515", "DB_ENV->rep_process_message: error retrieving DBT contents"));
         return ret;
@@ -180,7 +180,7 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
 
     ret = __rep_process_message_int(env, control, rec, eid, ret_lsnp);
 
-    __dbt_userfree(env, control, rec, NULL);
+    __dbt_userfree(control, rec, NULL);
     return ret;
 }
 
@@ -986,7 +986,7 @@ out:
             *ret_lsnp = rp->lsn;
         ret = DB_REP_NOTPERM;
     }
-    __dbt_userfree(env, control, rec, NULL);
+    __dbt_userfree(control, rec, NULL);
     ENV_LEAVE(env, ip);
     return ret;
 }

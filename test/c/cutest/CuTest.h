@@ -157,4 +157,11 @@ int RunAllSuites(void);
 int RunSuite(const char *suite);
 int RunTest(const char *suite, const char *test);
 
+
+int TestDbHotBackupTestTeardown(CuTest *ct);
+int TestDbHotBackupSuiteSetup(CuSuite *suite __attribute__((unused)));
+int TestDbHotBackupSuiteTeardown(CuSuite *suite __attribute__((unused)));
+int TestDbHotBackupTestSetup(CuTest *ct);
+int TestDbHotBackupSimpleEnv(CuTest *ct);
+
 #endif /* CU_TEST_H */

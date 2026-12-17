@@ -282,7 +282,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
@@ -388,7 +388,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -528,7 +528,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -646,7 +646,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -749,7 +749,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
@@ -850,7 +850,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -957,7 +957,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1163,7 +1163,7 @@ out:
     if (rec.dbc != NULL)
         (void)__ham_release_meta(rec.dbc);
 
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1228,7 +1228,7 @@ out:
     if ((t_ret = __ham_release_meta(rec.dbc)) != 0 && ret == 0)
         ret = t_ret;
 done:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1349,7 +1349,7 @@ out:
     if (mmeta != NULL)
         (void)__memp_fput(rec.mpf, ip, mmeta, file_dbp->priority);
 
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1453,7 +1453,7 @@ int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 
 done:
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1529,7 +1529,7 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 done:
     *lsnp = argp->prev_lsn;
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused)),
@@ -1650,7 +1650,7 @@ int __ham_chgpg_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 done:
     *lsnp = argp->prev_lsn;
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1828,7 +1828,7 @@ out:
     if (rec.dbc != NULL)
         (void)__ham_release_meta(rec.dbc);
 
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1919,7 +1919,7 @@ out:
     if (mmeta != NULL)
         (void)__memp_fput(rec.mpf, ip, mmeta, rec.dbc->priority);
 
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*

@@ -445,7 +445,7 @@ out: /* Free any pages that are left. */
     if (sp != NULL)
         free(sp);
 
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 /*
  *	Recovery function for split.
@@ -756,7 +756,7 @@ out: /* Free any pages that are left. */
     if (sp != NULL)
         free(sp);
 
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 /*
  *	Recovery function for split.
@@ -1036,7 +1036,7 @@ out: /* Free any pages that weren't dirtied. */
     if (sp != NULL)
         free(sp);
 
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1150,7 +1150,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 static inline int rec_read_bam_adj(ENV *env, struct rec_state *s,
@@ -1226,7 +1226,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1307,7 +1307,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1379,7 +1379,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1501,7 +1501,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1572,7 +1572,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1635,7 +1635,7 @@ done:
 out:
     if (meta != NULL)
         (void)__memp_fput(rec.mpf, ip, meta, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1695,7 +1695,7 @@ int __bam_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 done:
     *lsnp = argp->prev_lsn;
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1782,7 +1782,7 @@ done:
 out:
     if (rdbc != NULL && (t_ret = __dbc_close(rdbc)) != 0 && ret == 0)
         ret = t_ret;
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -1951,7 +1951,7 @@ done:
     ret = 0;
 
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -2085,5 +2085,5 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }

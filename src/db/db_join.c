@@ -336,7 +336,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
 err:
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, key, NULL, NULL);
+    __dbt_userfree(key, NULL, NULL);
     return ret;
 }
 

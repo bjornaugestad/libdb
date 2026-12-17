@@ -779,7 +779,7 @@ int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_l
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_get_api(env, locker, flags, obj, lock_mode, lock)), 0, ret);
     ENV_LEAVE(env, ip);
-    __dbt_userfree(env, obj, NULL, NULL);
+    __dbt_userfree(obj, NULL, NULL);
     return ret;
 }
 

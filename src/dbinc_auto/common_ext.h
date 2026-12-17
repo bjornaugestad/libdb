@@ -57,7 +57,7 @@ uint32_t __db_log2 (uint32_t);
 uint32_t __db_tablesize (uint32_t);
 void __db_hashinit (void *, uint32_t);
 int __dbt_usercopy (ENV *, DBT *);
-void __dbt_userfree (ENV *, DBT *, DBT *, DBT *);
+void __dbt_userfree (DBT *, DBT *, DBT *);
 int __db_mkpath (ENV *, const char *);
 uint32_t __db_openflags (int);
 int __db_util_arg (char *, char *, int *, char ***);

@@ -173,9 +173,8 @@ err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
     if (names != NULL)
-        __os_dirfree(env, names, count);
-    if (buf != NULL)
-        __os_free(buf);
+        __os_dirfree(names, count);
+    free(buf);
     if (ret != 0 && extents != NULL)
         __os_free(extents);
     if (flags_isset(flags, DB_SALVAGE) && (t_ret = __db_salvage_markdone(vdp, pgno)) != 0 && ret == 0)

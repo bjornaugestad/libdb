@@ -313,7 +313,7 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
     }
 
 err:
-    __dbt_userfree(env, dbt, NULL, NULL);
+    __dbt_userfree(dbt, NULL, NULL);
     return ret;
 }
 

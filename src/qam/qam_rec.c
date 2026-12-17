@@ -198,7 +198,7 @@ err:
     }
 
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -322,7 +322,7 @@ err:
     }
 
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -438,7 +438,7 @@ err:
     if (meta != NULL && (t_ret = __memp_fput(rec.mpf, ip, meta, rec.dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -557,7 +557,7 @@ err:
         ret = t_ret;
 
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -687,5 +687,5 @@ err:
     }
 
 out:
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }

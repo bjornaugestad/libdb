@@ -2663,90 +2663,6 @@ struct __db_site {
     /* DB_SITE PUBLIC HANDLE LIST END */
 };
 
-#if DB_DBM_HSEARCH != 0
-/*******************************************************
- * Dbm/Ndbm historic interfaces.
- *******************************************************/
-typedef struct __db DBM;
-
-#define	DBM_INSERT	0		/* Flags to dbm_store(). */
-#define	DBM_REPLACE	1
-
-/*
- * The DB support for ndbm(3) always appends this suffix to the
- * file name to avoid overwriting the user's original database.
- */
-#define	DBM_SUFFIX	".db"
-
-#if defined(_XPG4_2)
-typedef struct {
-    char *dptr;
-    size_t dsize;
-} datum;
-#else
-typedef struct {
-    char *dptr;
-    int dsize;
-} datum;
-#endif
-
-/*
- * Translate NDBM calls into DB calls so that DB doesn't step on the
- * application's name space.
- */
-#define	dbm_clearerr(a)		__db_ndbm_clearerr(a)
-#define	dbm_close(a)		__db_ndbm_close(a)
-#define	dbm_delete(a, b)	__db_ndbm_delete(a, b)
-#define	dbm_dirfno(a)		__db_ndbm_dirfno(a)
-#define	dbm_error(a)		__db_ndbm_error(a)
-#define	dbm_fetch(a, b)		__db_ndbm_fetch(a, b)
-#define	dbm_firstkey(a)		__db_ndbm_firstkey(a)
-#define	dbm_nextkey(a)		__db_ndbm_nextkey(a)
-#define	dbm_open(a, b, c)	__db_ndbm_open(a, b, c)
-#define	dbm_pagfno(a)		__db_ndbm_pagfno(a)
-#define	dbm_rdonly(a)		__db_ndbm_rdonly(a)
-#define	dbm_store(a, b, c, d) \
-    __db_ndbm_store(a, b, c, d)
-
-/*
- * Translate DBM calls into DB calls so that DB doesn't step on the
- * application's name space.
- *
- * The global variables dbrdonly, dirf and pagf were not retained when 4BSD
- * replaced the dbm interface with ndbm, and are not supported here.
- *
- * These unprefixed 4BSD names (delete, fetch, firstkey, nextkey, store, ...)
- * are C-only historic aliases: they collide with C++ keywords and standard
- * library member names (e.g. std::atomic<>::store, which MSVC's <atomic>
- * pulls into any C++ translation unit).  Suppress them for C++.
- */
-#if !defined(__cplusplus)
-#define	dbminit(a)	__db_dbm_init(a)
-#define	dbmclose	__db_dbm_close
-#define	delete(a)	__db_dbm_delete(a)
-#define	fetch(a)	__db_dbm_fetch(a)
-#define	firstkey	__db_dbm_firstkey
-#define	nextkey(a)	__db_dbm_nextkey(a)
-#define	store(a, b)	__db_dbm_store(a, b)
-#endif
-
-/*******************************************************
- * Hsearch historic interface.
- *******************************************************/
-typedef enum {
-    FIND, ENTER
-} ACTION;
-
-typedef struct entry {
-    char *key;
-    char *data;
-} ENTRY;
-
-#define	hcreate(a)	__db_hcreate(a)
-#define	hdestroy	__db_hdestroy
-#define	hsearch(a, b)	__db_hsearch(a, b)
-
-#endif /* DB_DBM_HSEARCH */
 
 #if defined(__cplusplus)
 }
@@ -3016,32 +2932,6 @@ typedef struct entry {
 #define	db_full_version db_full_version
 #define	log_compare log_compare
 #define	db_sequence_create db_sequence_create
-#if DB_DBM_HSEARCH != 0
-#define	__db_ndbm_clearerr __db_ndbm_clearerr
-#define	__db_ndbm_close __db_ndbm_close
-#define	__db_ndbm_delete __db_ndbm_delete
-#define	__db_ndbm_dirfno __db_ndbm_dirfno
-#define	__db_ndbm_error __db_ndbm_error
-#define	__db_ndbm_fetch __db_ndbm_fetch
-#define	__db_ndbm_firstkey __db_ndbm_firstkey
-#define	__db_ndbm_nextkey __db_ndbm_nextkey
-#define	__db_ndbm_open __db_ndbm_open
-#define	__db_ndbm_pagfno __db_ndbm_pagfno
-#define	__db_ndbm_rdonly __db_ndbm_rdonly
-#define	__db_ndbm_store __db_ndbm_store
-#define	__db_dbm_close __db_dbm_close
-#define	__db_dbm_delete __db_dbm_delete
-#define	__db_dbm_fetch __db_dbm_fetch
-#define	__db_dbm_firstkey __db_dbm_firstkey
-#define	__db_dbm_init __db_dbm_init
-#define	__db_dbm_nextkey __db_dbm_nextkey
-#define	__db_dbm_store __db_dbm_store
-#endif
-#if DB_DBM_HSEARCH != 0
-#define	__db_hcreate __db_hcreate
-#define	__db_hsearch __db_hsearch
-#define	__db_hdestroy __db_hdestroy
-#endif
 
 #endif /* !_DB_EXT_DEF_IN_ */
 
@@ -3081,32 +2971,6 @@ char *db_version (int *, int *, int *);
 char *db_full_version (int *, int *, int *, int *, int *);
 int log_compare (const DB_LSN *, const DB_LSN *);
 int db_sequence_create (DB_SEQUENCE **, DB *, uint32_t);
-#if DB_DBM_HSEARCH != 0
-int	 __db_ndbm_clearerr (DBM *);
-void	 __db_ndbm_close (DBM *);
-int	 __db_ndbm_delete (DBM *, datum);
-int	 __db_ndbm_dirfno (DBM *);
-int	 __db_ndbm_error (DBM *);
-datum __db_ndbm_fetch (DBM *, datum);
-datum __db_ndbm_firstkey (DBM *);
-datum __db_ndbm_nextkey (DBM *);
-DBM	*__db_ndbm_open (const char *, int, int);
-int	 __db_ndbm_pagfno (DBM *);
-int	 __db_ndbm_rdonly (DBM *);
-int	 __db_ndbm_store (DBM *, datum, datum, int);
-int	 __db_dbm_close (void);
-int	 __db_dbm_delete (datum);
-datum __db_dbm_fetch (datum);
-datum __db_dbm_firstkey (void);
-int	 __db_dbm_init (char *);
-datum __db_dbm_nextkey (datum);
-int	 __db_dbm_store (datum, datum);
-#endif
-#if DB_DBM_HSEARCH != 0
-int __db_hcreate (size_t);
-ENTRY *__db_hsearch (ENTRY, ACTION);
-void __db_hdestroy (void);
-#endif
 
 #if defined(__cplusplus)
 }

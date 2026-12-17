@@ -976,7 +976,7 @@ static void __env_remove_file(ENV *env)
             (void)__os_unlink(env, path, 1);
             __os_free(path);
         }
-    __os_dirfree(env, names, fcnt);
+    __os_dirfree(names, fcnt);
 }
 
 /*

@@ -31,18 +31,6 @@ int __mutex_get_max(DB_ENV *, uint32_t *);
 int __mutex_set_max(DB_ENV *, uint32_t);
 int __mutex_get_tas_spins(DB_ENV *, uint32_t *);
 int __mutex_set_tas_spins(DB_ENV *, uint32_t);
-#ifdef DIAGNOSTIC
-int __db_lo_rank(int);
-#endif
-#ifdef DIAGNOSTIC
-void __db_lo_check(ENV *, db_mutex_t, const char *, int);
-#endif
-#ifdef DIAGNOSTIC
-void __db_lo_acquire(ENV *, db_mutex_t, const char *, int);
-#endif
-#ifdef DIAGNOSTIC
-void __db_lo_release(ENV *, db_mutex_t);
-#endif
 int __db_pthread_mutex_init(ENV *, db_mutex_t, uint32_t);
 #ifndef HAVE_MUTEX_HYBRID
 int __db_pthread_mutex_lock(ENV *, db_mutex_t, db_timeout_t);

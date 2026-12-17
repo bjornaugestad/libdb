@@ -376,7 +376,7 @@ retry:
         context->fillptr += len;
     }
 err:
-    __os_dirfree(env, names, cnt);
+    __os_dirfree(names, cnt);
     return ret;
 }
 
@@ -3066,11 +3066,11 @@ static int __rep_remove_by_prefix(
             if ((ret = __db_appname(env, appname, names[i], NULL, &namep)) != 0)
                 goto out;
             (void)__os_unlink(env, namep, 0);
-            __os_free(namep);
+            free(namep);
         }
     }
 out:
-    __os_dirfree(env, names, cnt);
+    __os_dirfree(names, cnt);
     return ret;
 }
 

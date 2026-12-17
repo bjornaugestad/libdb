@@ -61,7 +61,7 @@ file_err:
         }
     }
 
-    __os_dirfree(NULL, names, cnt);
+    __os_dirfree(names, cnt);
 
     /*
      * If we removed the contents of the directory, remove the directory

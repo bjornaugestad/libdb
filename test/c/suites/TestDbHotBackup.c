@@ -137,7 +137,7 @@ int TestDbHotBackupSimpleEnv(CuTest *ct)
 
     /* 5b: no other files are in backupdir. */
     CuAssert(ct, "__os_dirlist", __os_dirlist(NULL, BACKUP_DIR, 0, &names, &cnt) == 0);
-    __os_dirfree(NULL, names, cnt);
+    __os_dirfree(names, cnt);
     CuAssert(ct, "too many files in backupdir", cnt == 1);
 
     return 0;
@@ -637,9 +637,9 @@ static int verify_db(ENV_CONF_T envconf)
 
 out:
     if (names1 != NULL)
-        __os_dirfree(NULL, names1, cnt1);
+        __os_dirfree(names1, cnt1);
     if (names2 != NULL)
-        __os_dirfree(NULL, names2, cnt2);
+        __os_dirfree(names2, cnt2);
     return ret;
 }
 
@@ -701,9 +701,9 @@ static int verify_log(ENV_CONF_T envconf)
 
 out:
     if (names1 != NULL)
-        __os_dirfree(NULL, names1, cnt1);
+        __os_dirfree(names1, cnt1);
     if (names2 != NULL)
-        __os_dirfree(NULL, names2, cnt2);
+        __os_dirfree(names2, cnt2);
     return ret;
 }
 

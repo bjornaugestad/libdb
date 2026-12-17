@@ -494,7 +494,7 @@ retry:
             if (ret == ENOENT) {
                 ret = 0;
                 if (cnt == 0) {
-                    __os_dirfree(env, names, fcnt);
+                    __os_dirfree(names, fcnt);
                     goto retry;
                 }
                 continue;
@@ -547,7 +547,7 @@ found:
     *valp = logval;
 
 err:
-    __os_dirfree(env, names, fcnt);
+    __os_dirfree(names, fcnt);
     free(p);
     *statusp = logval_status;
 

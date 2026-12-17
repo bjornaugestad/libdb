@@ -125,7 +125,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -280,7 +280,7 @@ out:
         (void)__memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
     if (meta != NULL)
         (void)__memp_fput(rec.mpf, ip, meta, file_dbp->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -345,7 +345,7 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }
 
 /*
@@ -406,5 +406,5 @@ done:
 out:
     if (pagep != NULL)
         (void)__memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
-    return rec_close(env, rec.args, rec.dbc, ret);
+    return rec_close(rec.args, rec.dbc, ret);
 }

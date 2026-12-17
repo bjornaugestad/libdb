@@ -15,7 +15,6 @@ extern int TestChannelSuiteTeardown(CuSuite *suite);
 extern int TestChannelTestSetup(CuTest *test);
 extern int TestChannelTestTeardown(CuTest *test);
 extern int TestChannelFeature(CuTest *ct);
-extern int TestDbHotBackupSuiteSetup(CuSuite *suite);
 extern int TestDbHotBackupSuiteTeardown(CuSuite *suite);
 extern int TestDbHotBackupTestSetup(CuTest *ct);
 extern int TestDbHotBackupTestTeardown(CuTest *ct);

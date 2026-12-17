@@ -1194,7 +1194,7 @@ static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_
      * not set in the data buffer. Make sure it is there so that secondary
      * updates can complete.
      */
-    __dbt_userfree(env, key, NULL, NULL);
+    __dbt_userfree(key, NULL, NULL);
     if ((ret = __dbt_usercopy(env, key)) != 0)
         goto err;
 
@@ -2446,7 +2446,7 @@ retry: /* Step 1. */
         pkeymalloc = 1;
     } else if (f_isset(pkey->flags, DB_DBT_USERCOPY)) {
         if (flags == DB_GET_BOTH_RANGE)
-            __dbt_userfree(sdbp->env, NULL, pkey, NULL);
+            __dbt_userfree(NULL, pkey, NULL);
         if ((ret = __dbt_usercopy(sdbp->env, pkey)) != 0)
             goto err;
     }

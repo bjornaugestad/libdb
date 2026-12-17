@@ -157,7 +157,7 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
             return ret;
     }
 
-    __os_dirfree(env, names, fcnt);
+    __os_dirfree(names, fcnt);
 
     if (fld_isset(dbenv->verbose, DB_VERB_BACKUP) && *remove_maxp != 0)
         __db_msg(env, DB_STR_A("0719", "highest numbered log file removed: %d", "%d"),
@@ -408,7 +408,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         }
     }
 
-    __os_dirfree(env, names, fcnt);
+    __os_dirfree(names, fcnt);
 
     return ret;
 }

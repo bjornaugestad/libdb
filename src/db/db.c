@@ -1527,7 +1527,7 @@ const char *name;
 
 err:
     if (namesp != NULL)
-        __os_dirfree(env, namesp, dircnt);
+        __os_dirfree(namesp, dircnt);
     if (copy != NULL)
         free(copy);
     if (real_name != NULL)

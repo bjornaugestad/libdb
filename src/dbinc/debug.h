@@ -143,7 +143,7 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
  * Hook for testing recovery at various places in the create/delete paths.
  * Hook for testing subdb locks.
  */
-#if CONFIG_TEST
+#if defined(CONFIG_TEST) && CONFIG_TEST
 #define DB_TEST_SUBLOCKS(env, flags)                                                               \
     do {                                                                                           \
         if ((env)->test_abort == DB_TEST_SUBDB_LOCKS)                                              \

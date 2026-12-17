@@ -41,7 +41,7 @@ err:
 /*
  *	Free a copy of the user's data, if necessary.
  */
-void __dbt_userfree(ENV *env, DBT *key, DBT *pkey, DBT *data)
+void __dbt_userfree(DBT *key, DBT *pkey, DBT *data)
 {
     if (key != NULL && f_isset(key->flags, DB_DBT_USERCOPY) && key->data != NULL) {
         free(key->data);
