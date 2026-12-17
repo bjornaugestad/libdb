@@ -24,6 +24,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 #include <pthread.h>
 
@@ -1807,19 +1808,22 @@ struct __db {
     (pointer = (u_int8_t *)(dbt)->data +				\
         (dbt)->ulen - sizeof(uint32_t))
 
-#define	DB_MULTIPLE_NEXT(pointer, dbt, retdata, retdlen)		\
-    do {								\
-        uint32_t *__p = (uint32_t *)(pointer);		\
-        if (*__p == (uint32_t)-1) {				\
-            retdata = NULL;					\
-            pointer = NULL;					\
-            break;						\
-        }							\
-        retdata = (u_int8_t *)(dbt)->data + *__p--;		\
-        retdlen = *__p--;					\
-        pointer = __p;						\
-        if (retdlen == 0 && retdata == (u_int8_t *)(dbt)->data)	\
-            retdata = NULL;					\
+#define DB_MULTIPLE_NEXT(pointer, dbt, retdata, retdlen) \
+    do {                                                \
+        uint8_t *__p = (uint8_t *)(pointer);              \
+        uint32_t __off, __len;                           \
+        memcpy(&__off, __p, sizeof(__off));               \
+        if (__off == UINT32_MAX) {                       \
+            retdata = NULL;                              \
+            pointer = NULL;                              \
+            break;                                       \
+        }                                                \
+        memcpy(&__len, __p - sizeof(__len), sizeof(__len)); \
+        retdata = (uint8_t *)(dbt)->data + __off;          \
+        retdlen = __len;                                 \
+        pointer = __p - 2 * sizeof(uint32_t);            \
+        if (retdlen == 0 && retdata == (uint8_t *)(dbt)->data) \
+            retdata = NULL;                              \
     } while (0)
 
 #define	DB_MULTIPLE_KEY_NEXT(pointer, dbt, retkey, retklen, retdata, retdlen) \
