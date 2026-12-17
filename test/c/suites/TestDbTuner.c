@@ -19,6 +19,7 @@
  * This test program test db_tuner on all above possible btree databases.
  */
 #include <assert.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -123,14 +124,21 @@ int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int 
 int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
 {
     assert(dbp != NULL);
-    assert(mkeys >= 0);
 
     DBT key = { 0 }, data = { 0 };
     int ret = 0;
     char str[37] = "abcdefghijklmnopqrstuvwxyz0123456789";
 
-    char *buf = malloc(mdatas);
-    memset(buf, 0, mdatas);
+    if (nrecs < 0 || mkeys < 0 || mdatas <= 0 || mdups <= 0)
+        return EINVAL;
+
+    size_t key_capacity = (size_t)mkeys > sizeof(db_recno_t) ? (size_t)mkeys : sizeof(db_recno_t);
+    char *keybuf = calloc(key_capacity, 1);
+    char *buf = calloc((size_t)mdatas + (size_t)mdups, 1);
+    if (keybuf == NULL || buf == NULL) {
+        ret = ENOMEM;
+        goto out;
+    }
 
     for (db_recno_t recno = 1; recno <= (db_recno_t)nrecs; recno++) {
         uint32_t data_sz = dbrandom(mdatas);
@@ -141,7 +149,8 @@ int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
 
         uint32_t key_sz = mkeys < (int)sizeof(recno) ? (int)sizeof(recno) : dbrandom(mkeys);
 
-        key.data = &recno;
+        memcpy(keybuf, &recno, sizeof(recno));
+        key.data = keybuf;
         key.size = key_sz < sizeof(recno) ? sizeof(recno) : key_sz;
 
         int dup_rec = dbrandom(mdups);
@@ -151,11 +160,14 @@ int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
 
             if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
                 dbp->err(dbp, ret, "DB->put");
-                break;
+                goto out;
             }
         }
     }
 
+out:
+    free(keybuf);
+    free(buf);
     return ret;
 }
 

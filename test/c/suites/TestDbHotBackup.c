@@ -137,6 +137,7 @@ int TestDbHotBackupSimpleEnv(CuTest *ct)
 
     /* 5b: no other files are in backupdir. */
     CuAssert(ct, "__os_dirlist", __os_dirlist(NULL, BACKUP_DIR, 0, &names, &cnt) == 0);
+    __os_dirfree(NULL, names, cnt);
     CuAssert(ct, "too many files in backupdir", cnt == 1);
 
     return 0;
@@ -599,9 +600,9 @@ static int verify_db(ENV_CONF_T envconf)
 
     /* Get the lists of db file, partition db files and queue extent. */
     if ((ret = __os_dirlist(NULL, path1, 0, &names1, &cnt1)) != 0)
-        return ret;
+        goto out;
     if ((ret = __os_dirlist(NULL, path2, 0, &names2, &cnt2)) != 0)
-        return ret;
+        goto out;
 
     /* Get the numbers of db files. */
     m_cnt = cnt1 > cnt2 ? cnt1 : cnt2;
@@ -611,16 +612,18 @@ static int verify_db(ENV_CONF_T envconf)
         if (i < cnt1 && strncmp(names1[i], BACKUP_DB, strlen(BACKUP_DB)) != 0 &&
             (strlen(pfx) > 0 ? strncmp(names1[i], pfx, strlen(pfx)) != 0 : 1)) {
             t_cnt1--;
+            __os_free(names1[i]);
             names1[i] = NULL;
         }
         if (i < cnt2 && strncmp(names2[i], BACKUP_DB, strlen(BACKUP_DB)) != 0 &&
             (strlen(pfx) > 0 ? strncmp(names2[i], pfx, strlen(pfx)) != 0 : 1)) {
             t_cnt2--;
+            __os_free(names2[i]);
             names2[i] = NULL;
         }
     }
     if ((ret = t_cnt1 == t_cnt2 ? 0 : EINVAL) != 0)
-        return ret;
+        goto out;
 
     /* Compare each db file. */
     for (i = 0; i < cnt1; i++) {
@@ -632,6 +635,11 @@ static int verify_db(ENV_CONF_T envconf)
             break;
     }
 
+out:
+    if (names1 != NULL)
+        __os_dirfree(NULL, names1, cnt1);
+    if (names2 != NULL)
+        __os_dirfree(NULL, names2, cnt2);
     return ret;
 }
 
@@ -641,6 +649,7 @@ static int verify_log(ENV_CONF_T envconf)
     char **names1, **names2;
     int cnt1, cnt2, i, m_cnt, ret, t_cnt1, t_cnt2;
 
+    names1 = names2 = NULL;
     cnt1 = cnt2 = i = m_cnt = ret = t_cnt1 = t_cnt2 = 0;
 
     /* Get the log paths. */
@@ -657,9 +666,9 @@ static int verify_log(ENV_CONF_T envconf)
 
     /* Get the lists of log files. */
     if ((ret = __os_dirlist(NULL, lg1, 0, &names1, &cnt1)) != 0)
-        return ret;
+        goto out;
     if ((ret = __os_dirlist(NULL, lg2, 0, &names2, &cnt2)) != 0)
-        return ret;
+        goto out;
 
     /* Get the numbers of log files. */
     m_cnt = cnt1 > cnt2 ? cnt1 : cnt2;
@@ -668,15 +677,17 @@ static int verify_log(ENV_CONF_T envconf)
     for (i = 0; i < m_cnt; i++) {
         if (i < cnt1 && strncmp(names1[i], pfx, strlen(pfx)) != 0) {
             t_cnt1--;
+            __os_free(names1[i]);
             names1[i] = NULL;
         }
         if (i < cnt2 && strncmp(names2[i], pfx, strlen(pfx)) != 0) {
             t_cnt2--;
+            __os_free(names2[i]);
             names2[i] = NULL;
         }
     }
     if ((ret = t_cnt1 == t_cnt2 ? 0 : EINVAL) != 0)
-        return ret;
+        goto out;
 
     /* Compare each log file. */
     for (i = 0; i < cnt1; i++) {
@@ -688,6 +699,11 @@ static int verify_log(ENV_CONF_T envconf)
             break;
     }
 
+out:
+    if (names1 != NULL)
+        __os_dirfree(NULL, names1, cnt1);
+    if (names2 != NULL)
+        __os_dirfree(NULL, names2, cnt2);
     return ret;
 }
 
@@ -709,8 +725,11 @@ static int verify_dbconfig(ENV_CONF_T envconf)
     case SIMPLE_ENV:
     case PARTITION_DB:
     case QUEUE_DB:
-        if ((ret = __os_exists(NULL, "BACKUP/DB_CONFIG", 0)) != 0)
-            return 0;
+        ret = __os_exists(NULL, "BACKUP/DB_CONFIG", 0);
+        if (ret == ENOENT)
+            ret = 0;
+        else if (ret == 0)
+            ret = EINVAL;
         break;
     /* DB_CONFIG is in backupdir for MULTI_DATA_DIR and SET_LOG_DIR. */
     case MULTI_DATA_DIR:
@@ -721,7 +740,8 @@ static int verify_dbconfig(ENV_CONF_T envconf)
             goto err;
         break;
     default:
-        return EINVAL;
+        ret = EINVAL;
+        break;
     }
 
 err:

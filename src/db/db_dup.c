@@ -125,7 +125,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
 
     p = P_ENTRY(dbp, pagep, indx);
     memcpy(p, hdr->data, hdr->size);
-    if (data != NULL)
+    if (data != NULL && data->size != 0)
         memcpy(p + hdr->size, data->data, data->size);
 
     return 0;
