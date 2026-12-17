@@ -57,6 +57,7 @@ int TestSetTxMax(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_tx_max(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 37);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -75,6 +76,7 @@ int TestSetLogMax(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lg_max(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 63 * 1024 * 1024);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -93,6 +95,7 @@ int TestSetLogBufferSize(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lg_bsize(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 37 * 1024);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -111,6 +114,7 @@ int TestSetLogRegionSize(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lg_regionmax(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 137 * 1024);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -119,7 +123,7 @@ int TestGetLockConflicts(CuTest *ct)
     DB_ENV *dbenv;
     const uint8_t *lk_conflicts;
     int lk_modes, nmodes;
-    uint8_t conflicts[40];
+    uint8_t conflicts[64];
 
     dbenv = NULL;
     /* lk_get_lk_conflicts: NOT reset at run-time. */
@@ -138,6 +142,7 @@ int TestGetLockConflicts(CuTest *ct)
     CuAssertTrue(ct, lk_conflicts[0] == 'a');
     CuAssertTrue(ct, lk_modes == 6);
 
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -156,6 +161,7 @@ int TestSetLockDetect(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_detect(dbenv, &v) == 0);
     CuAssertTrue(ct, v == DB_LOCK_MAXLOCKS);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -174,6 +180,7 @@ int TestLockMaxLocks(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_max_locks(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 1037);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -192,6 +199,7 @@ int TestLockMaxLockers(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_max_lockers(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 37);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -210,6 +218,7 @@ int TestSetLockMaxObjects(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_lk_max_objects(dbenv, &v) == 0);
     CuAssertTrue(ct, v == 1037);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -228,6 +237,7 @@ int TestSetLockTimeout(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_timeout(dbenv, &timeout, DB_SET_LOCK_TIMEOUT) == 0);
     CuAssertTrue(ct, timeout == 63);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -246,6 +256,7 @@ int TestSetTransactionTimeout(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_timeout(dbenv, &timeout, DB_SET_TXN_TIMEOUT) == 0);
     CuAssertTrue(ct, timeout == 63);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
 
@@ -266,5 +277,6 @@ int TestSetCachesize(CuTest *ct)
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_JOINENV, 0666) == 0);
     CuAssertTrue(ct, dbenv->get_cachesize(dbenv, &a, &b, &ncache) == 0);
     CuAssertTrue(ct, a == 1 && b == 131072 && ncache == 3);
+    CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
     return 0;
 }
