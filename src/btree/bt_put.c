@@ -1028,7 +1028,8 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
         bk = (BKEYDATA *)t;
         bk->len = data->size;
         B_TSET(bk->type, type);
-        memcpy(bk->data, data->data, bk->len);
+        if (bk->len != 0)
+            memcpy(bk->data, data->data, bk->len);
     }
 
     return 0;

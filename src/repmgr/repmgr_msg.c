@@ -163,9 +163,8 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     CHANNEL channel;
     __repmgr_msg_metadata_args meta;
     DBT *dbt, *segment;
-    uint32_t flags, i, size, *uiptr;
-    uint8_t *data;
-    void *ptr;
+    uint32_t flags, i, size, offset;
+    uint8_t *data, *ptr;
     int ret;
 
 
@@ -207,13 +206,20 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     DB_ASSERT(env, ret == 0);
 
     dbt->ulen = dbt->size;
-    DB_MULTIPLE_INIT(ptr, dbt);
+    ptr = data + dbt->size;
     for (i = 0; i < APP_MSG_SEGMENT_COUNT(msg->msg_hdr); i++) {
         segment = &msg->v.appmsg.segments[i];
-        uiptr = ptr;
-        *uiptr = ntohl(*uiptr);
-        uiptr[-1] = ntohl(uiptr[-1]);
-        DB_MULTIPLE_NEXT(ptr, dbt, data, size);
+        ptr -= sizeof(offset);
+        memcpy(&offset, ptr, sizeof(offset));
+        offset = ntohl(offset);
+
+        ptr -= sizeof(size);
+        memcpy(&size, ptr, sizeof(size));
+        size = ntohl(size);
+
+        data = (uint8_t *)dbt->data + offset;
+        if (size == 0 && offset == 0)
+            data = NULL;
         DB_ASSERT(env, data != NULL);
         DB_INIT_DBT(*segment, data, size);
     }

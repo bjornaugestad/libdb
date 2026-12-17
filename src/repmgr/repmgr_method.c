@@ -1612,10 +1612,8 @@ static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response
 
 static void adjust_bulk_response(ENV *env, DBT *response)
 {
-    uint32_t n, *p;
-
-#ifndef DIAGNOSTIC
-#endif
+    uint32_t n, offset, size;
+    uint8_t *p;
 
     /*
      * Convert bulk-buffer segment info to host byte-order, and count
@@ -1624,11 +1622,17 @@ static void adjust_bulk_response(ENV *env, DBT *response)
      * a length, so "n" ends up as the number of uint32_t words we (might)
      * need to shuffle, below.
      */
-    p = (uint32_t *)((uint8_t *)response->data + response->size - sizeof(uint32_t));
-    for (n = 1; *p != (uint32_t)-1; p -= 2) {
-        DB_ASSERT(env, p > (uint32_t *)response->data);
-        p[0] = ntohl(p[0]);
-        p[-1] = ntohl(p[-1]);
+    p = (uint8_t *)response->data + response->size - sizeof(uint32_t);
+    for (n = 1;; p -= 2 * sizeof(uint32_t)) {
+        memcpy(&offset, p, sizeof(offset));
+        if (offset == UINT32_MAX)
+            break;
+        DB_ASSERT(env, p > (uint8_t *)response->data);
+        memcpy(&size, p - sizeof(size), sizeof(size));
+        offset = ntohl(offset);
+        size = ntohl(size);
+        memcpy(p, &offset, sizeof(offset));
+        memcpy(p - sizeof(size), &size, sizeof(size));
         n += 2;
     }
     /*
