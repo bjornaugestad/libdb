@@ -122,7 +122,7 @@ int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **co
     }
 
 out:
-    __os_freeaddrinfo(env, ai0);
+    freeaddrinfo(ai0);
     if (ret == DB_REP_UNAVAIL) {
         __repmgr_print_conn_err(env, netaddr, err);
         *errp = err;
@@ -1496,8 +1496,12 @@ int __repmgr_getaddr(
      * want to consider to be re-tryable), from other failure (e.g., EINVAL,
      * above).
      */
-    if (__os_getaddrinfo(env, host, port, buffer, &hints, &answer) != 0)
+    int ret = getaddrinfo(host, buffer, &hints, &answer);
+    if (ret != 0) {
+        __db_errx(env, DB_STR_A("0153", "%s(%u): host lookup failed: %s", "%s %u %s"), host == NULL ? "" : host, port, gai_strerror(ret));
         return DB_REP_UNAVAIL;
+    }
+
     *result = answer;
 
     return 0;
@@ -1575,7 +1579,7 @@ clean:
     if (s != INVALID_SOCKET)
         (void)closesocket(s);
 out:
-    __os_freeaddrinfo(env, ai);
+    freeaddrinfo(ai);
     return ret;
 }
 
@@ -1765,7 +1769,7 @@ err:
      */
     if (s != INVALID_SOCKET)
         (void)closesocket(s);
-    __os_freeaddrinfo(env, ai0);
+    freeaddrinfo(ai0);
     return port;
 }
 #endif

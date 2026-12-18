@@ -1504,10 +1504,8 @@
 #define	__db_tas_mutex_unlock __db_tas_mutex_unlock@DB_VERSION_UNIQUE_NAME@
 #define	__db_tas_mutex_destroy __db_tas_mutex_destroy@DB_VERSION_UNIQUE_NAME@
 #if defined(HAVE_REPLICATION_THREADS)
-#define	__os_getaddrinfo __os_getaddrinfo@DB_VERSION_UNIQUE_NAME@
 #endif
 #if defined(HAVE_REPLICATION_THREADS)
-#define	__os_freeaddrinfo __os_freeaddrinfo@DB_VERSION_UNIQUE_NAME@
 #endif
 #define	__os_umalloc __os_umalloc@DB_VERSION_UNIQUE_NAME@
 #define	__os_urealloc __os_urealloc@DB_VERSION_UNIQUE_NAME@

@@ -1225,7 +1225,7 @@ static int get_avail_ports(u_int *ports, int count)
 clean:
             if (s != INVALID_SOCKET)
                 (void)closesocket(s);
-            __os_freeaddrinfo(NULL, orig_ai);
+            freeaddrinfo(orig_ai);
             if (ret != 0 && ret != EADDRINUSE)
                 goto end;
             else if (ret != 0)

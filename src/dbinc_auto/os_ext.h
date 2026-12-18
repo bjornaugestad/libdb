@@ -6,12 +6,6 @@
 extern "C" {
 #endif
 
-#if defined(HAVE_REPLICATION_THREADS)
-int __os_getaddrinfo(ENV *, const char *, u_int, const char *, const ADDRINFO *, ADDRINFO **);
-#endif
-#if defined(HAVE_REPLICATION_THREADS)
-void __os_freeaddrinfo(ENV *, ADDRINFO *);
-#endif
 int __os_umalloc(ENV *, size_t, void *);
 int __os_urealloc(ENV *, size_t, void *);
 int __os_strdup(ENV *, const char *, void *);
