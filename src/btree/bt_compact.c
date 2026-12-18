@@ -22,15 +22,13 @@
  */
 static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, int *pgs_donep)
 {
-    BINTERNAL *bi;
     BOVERFLOW *bo;
-    DB *dbp;
     db_pgno_t *pgnop;
     uint32_t tlen;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     if (TYPE(pg) == P_IBTREE) {
-        bi = GET_BINTERNAL(dbp, pg, indx);
+        BINTERNAL *bi = GET_BINTERNAL(dbp, pg, indx);
         if (B_TYPE(bi->type) == B_OVERFLOW) {
             bo = (BOVERFLOW *)(bi->data);
             pgnop = &bo->pgno;
@@ -48,7 +46,7 @@ static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, int *pgs
 
     DB_ASSERT(dbp->env, IS_DIRTY(pg));
 
-    return (__db_truncate_root(dbc, pg, indx, pgnop, tlen, pgs_donep));
+    return __db_truncate_root(dbc, pg, indx, pgnop, tlen, pgs_donep);
 }
 /*
  * try to compress off page dup trees.
@@ -56,27 +54,21 @@ static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, int *pgs
  */
 static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_lock, DB_COMPACT *c_data, int *pgs_donep)
 {
-    BOVERFLOW *bo;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DB_MPOOLFILE *dbmp;
-    db_indx_t i;
-    db_pgno_t pgno;
-    int ret;
-
-    ret = 0;
+    int ret = 0;
 
     DB_ASSERT(NULL, dbc != NULL);
-    dbp = dbc->dbp;
-    dbmp = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *dbmp = dbp->mpf;
+
     /* XXX Don't reserve any free bytes (Force 100% fillfactor) in OPD trees
      * to ensure forward progress.
      */
     factor = 0;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
-    for (i = 0; i < NUM_ENT(*ppg); i++) {
-        bo = GET_BOVERFLOW(dbp, *ppg, i);
+    for (db_indx_t i = 0; i < NUM_ENT(*ppg); i++) {
+        db_pgno_t pgno;
+        BOVERFLOW *bo = GET_BOVERFLOW(dbp, *ppg, i);
         if (B_TYPE(bo->type) == B_KEYDATA)
             continue;
         c_data->compact_pages_examine++;
@@ -94,25 +86,23 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
                 if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &cp->csp->lock)) != 0)
                     goto err;
                 have_lock = 1;
-                if ((ret = __memp_fget(dbmp, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
-                                       ppg)) != 0)
+                if ((ret = __memp_fget(dbmp, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, ppg)) != 0)
                     goto err;
             }
             pgno = bo->pgno;
             if ((ret = __bam_truncate_root_page(dbc, *ppg, i, pgs_donep)) != 0)
                 goto err;
+
             /* Just in case it should move.  Could it? */
             bo = GET_BOVERFLOW(dbp, *ppg, i);
         }
 
         if (B_TYPE(bo->type) == B_OVERFLOW) {
-            if ((ret = __db_truncate_overflow(dbc, bo->pgno, have_lock ? NULL : ppg, c_data,
-                                              pgs_donep)) != 0)
+            if ((ret = __db_truncate_overflow(dbc, bo->pgno, have_lock ? NULL : ppg, c_data, pgs_donep)) != 0)
                 goto err;
             continue;
         }
-        if ((ret = __bam_compact_opd(dbc, bo->pgno, have_lock ? NULL : ppg, factor, c_data,
-                                     pgs_donep)) != 0)
+        if ((ret = __bam_compact_opd(dbc, bo->pgno, have_lock ? NULL : ppg, factor, c_data, pgs_donep)) != 0)
             goto err;
     }
 

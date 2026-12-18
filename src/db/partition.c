@@ -231,8 +231,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
 {
     BTREE *t;
     DBT data = { 0 }, key = { 0 }, *keys, *kp;
-    ENV *env;
-    uint32_t ds, i, j;
+    uint32_t ds, j;
     uint8_t *dd;
     struct key_sort *ks = NULL;
     int have_keys, ret;
@@ -240,7 +239,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
     void *dp;
 
     DB *dbp = dbc->dbp;
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /* Need to just read the main database. */
     dbp->p_internal = NULL;
@@ -275,7 +274,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
 
     if (flags_isset(flags, DB_CREATE) && have_keys == 0) {
         /* Insert the keys into the master database. */
-        for (i = 0; i < part->nparts - 1; i++) {
+        for (int i = 0; i < part->nparts - 1; i++) {
             if ((ret = __db_put(dbp, dbc->thread_info, dbc->txn, &part->keys[i], &data, 0)) != 0)
                 goto err;
         }

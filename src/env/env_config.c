@@ -639,11 +639,10 @@ static int cmp_cfg_name(const void *sought, const void *element)
  */
 static int __config_scan(char *input, char *argv[CFG_SLOTS], const CFG_DESC **descptr)
 {
-    size_t tablecount;
     int count;
     char **ap;
 
-    tablecount = sizeof(config_descs) / sizeof(config_descs[0]);
+    size_t tablecount = sizeof(config_descs) / sizeof(config_descs[0]);
     *descptr = NULL;
     for (count = 0, ap = argv; (*ap = strsep(&input, " \t\n")) != NULL;) {
         /* Empty tokens are adjacent whitespaces; skip them. */

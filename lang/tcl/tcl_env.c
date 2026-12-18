@@ -1805,24 +1805,21 @@ tcl_EnvAttr(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Env pointer */
 {
-    ENV *env;
-    Tcl_Obj *myobj, *retlist;
-    int result;
 
-    env = dbenv->env;
-    result = TCL_OK;
+    ENV *env = dbenv->env;
+    int result = TCL_OK;
 
     if (objc > 2) {
         Tcl_WrongNumArgs(interp, 2, objv, NULL);
         return TCL_ERROR;
     }
-    retlist = Tcl_NewListObj(0, NULL);
+    Tcl_Obj *retlist = Tcl_NewListObj(0, NULL);
     /*
      * XXX
      * We peek at the ENV to determine what subsystems we have available
      * in this environment.
      */
-    myobj = NewStringObj("-home", strlen("-home"));
+    Tcl_Obj *myobj = NewStringObj("-home", strlen("-home"));
     if ((result = Tcl_ListObjAppendElement(interp,
         retlist, myobj)) != TCL_OK)
         goto err;
