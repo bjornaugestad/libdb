@@ -1167,28 +1167,10 @@ static int __bam_truncate_internal_overflow(DBC *dbc, PAGE *page, DB_COMPACT *c_
  *	The first key of an internal page does not have a guaranteed-
  *	useful key.
  */
-static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_data, int *merged, int *pgs_donep)
+static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_data, int *merged, int *pgs_donep)
 {
-    BINTERNAL bi, *bip, *fip;
-    BOVERFLOW bo;
-    BTREE_CURSOR *cp, *ncp;
-    DB *dbp;
-    DBT data, hdr;
-    DB_LOCK root_lock;
-    DB_MPOOLFILE *dbmp;
-    EPG *epg, *save_csp, *nsave_csp;
-    PAGE *pg, *npg;
-    RINTERNAL *rk;
-    db_indx_t first, indx, pind;
-    db_pgno_t pgno;
-    int32_t nrecs, trecs;
-    u_int16_t size;
-    uint32_t freespace, pfree;
-    int ret;
-
     DB_ASSERT(NULL, dbc != NULL);
     DB_ASSERT(NULL, ndbc != NULL);
-    LOCK_INIT(root_lock);
 
     /*
      * ndbc will contain the the dominating parent of the subtree.
@@ -1197,25 +1179,25 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
      * The stacks descend to the leaf level.
      * If this is a recno tree then both stacks will start at the root.
      */
-    dbp = dbc->dbp;
-    dbmp = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ncp = (BTREE_CURSOR *)ndbc->internal;
-    ret = 0;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *dbmp = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
+    int ret = 0;
 
     /*
      * Set the stacks to the level requested.
      * Save the old value to restore when we exit.
      */
-    save_csp = cp->csp;
+    EPG *save_csp = cp->csp;
     cp->csp = &cp->csp[-level + 1];
-    pg = cp->csp->page;
-    pind = NUM_ENT(pg);
+    PAGE *pg = cp->csp->page;
+    db_indx_t pind = NUM_ENT(pg);
 
-    nsave_csp = ncp->csp;
+    EPG *nsave_csp = ncp->csp;
     ncp->csp = &ncp->csp[-level + 1];
-    npg = ncp->csp->page;
-    indx = NUM_ENT(npg);
+    PAGE *npg = ncp->csp->page;
+    db_indx_t indx = NUM_ENT(npg);
 
     /*
      * The caller may have two stacks that include common ancestors, we
@@ -1241,7 +1223,7 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
      * will be room for the new key on all the parents in the stack.
      * If not, move less data.
      */
-    fip = NULL;
+    BINTERNAL *bip, *fip = NULL;
     if (TYPE(pg) == P_IBTREE) {
         /* See where we run out of space. This does not yet include
          * whatever extra pages are needed if an overflow key is
@@ -1249,19 +1231,19 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
          * better to use as little of the key that as necessary, though
          * the effort of determining that might not be worthwhile.
          */
-        freespace = P_FREESPACE(dbp, pg);
+        uint32_t freespace = P_FREESPACE(dbp, pg);
         /*
          * The leftmost key of an internal page is not accurate.
          * Go up the tree to find a non-leftmost parent.
          */
-        epg = ncp->csp;
+        EPG *epg = ncp->csp;
         while (--epg >= ncp->sp && epg->indx == 0)
             continue;
         fip = bip = GET_BINTERNAL(dbp, epg->page, epg->indx);
         epg = ncp->csp;
 
         for (indx = 0;;) {
-            size = BINTERNAL_PSIZE(bip->len);
+            u_int16_t size = BINTERNAL_PSIZE(bip->len);
             if (size > freespace)
                 break;
             freespace -= size;
@@ -1274,7 +1256,7 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
         if (indx == NUM_ENT(npg) && epg[-1].indx != 0)
             goto fits;
 
-        pfree = dbp->pgsize;
+        uint32_t pfree = dbp->pgsize;
         for (epg--; epg >= ncp->sp; epg--)
             if ((freespace = P_FREESPACE(dbp, epg->page)) < pfree) {
                 bip = GET_BINTERNAL(dbp, epg->page, epg->indx);
@@ -1304,19 +1286,24 @@ static int __bam_merge_internal( DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_d
             goto done;
     }
 
+    BINTERNAL bi;
+    DBT data, hdr;
+    BOVERFLOW bo;
+
 fits:
     memset(&bi, 0, sizeof(bi));
     memset(&hdr, 0, sizeof(hdr));
     memset(&data, 0, sizeof(data));
-    trecs = 0;
+    int32_t trecs = 0;
 
     /*
      * Copy data between internal nodes till one is full
      * or the other is empty.
      */
-    first = 0;
-    nrecs = 0;
+    db_indx_t first = 0;
+    int32_t nrecs = 0;
     do {
+        u_int16_t size;
         if (dbc->dbtype == DB_BTREE) {
             bip = GET_BINTERNAL(dbp, npg, 0);
             size = fip == NULL ? BINTERNAL_SIZE(bip->len) : BINTERNAL_SIZE(fip->len);
@@ -1356,7 +1343,7 @@ fits:
             if (f_isset(cp->flags, C_RECNUM) || f_isset(dbc->flags, DBC_OPD))
                 nrecs = (int32_t)bip->nrecs;
         } else {
-            rk = GET_RINTERNAL(dbp, npg, 0);
+            RINTERNAL *rk = GET_RINTERNAL(dbp, npg, 0);
             size = RINTERNAL_SIZE;
             if (P_FREESPACE(dbp, pg) < size + sizeof(db_indx_t))
                 break;
@@ -1453,11 +1440,12 @@ fits:
             level = 0;
 
         COMPACT_TRUNCATE(c_data);
-        ret =
-            __bam_dpages(ndbc, 0, ndbc->dbtype == DB_RECNO ? BTD_RELINK : BTD_UPDATE | BTD_RELINK);
+        ret = __bam_dpages(ndbc, 0, ndbc->dbtype == DB_RECNO ? BTD_RELINK : BTD_UPDATE | BTD_RELINK);
         c_data->compact_pages_free++;
         if (ret == 0 && level != 0) {
-            pgno = PGNO_INVALID;
+            db_pgno_t pgno = PGNO_INVALID;
+            DB_LOCK root_lock;
+            LOCK_INIT(root_lock);
             BAM_GET_ROOT(ndbc, pgno, npg, 0, DB_LOCK_READ, root_lock, ret);
             if (ret != 0)
                 goto err;
@@ -1467,7 +1455,6 @@ fits:
                 goto err;
             if ((ret = __memp_fput(dbmp, dbc->thread_info, npg, dbc->priority)) != 0)
                 goto err;
-            npg = NULL;
             if (level != 0) {
                 c_data->compact_levels++;
                 c_data->compact_pages_free++;
