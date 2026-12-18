@@ -319,43 +319,28 @@ static int __bam_lock_tree(DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_t
  */
 static int __bam_savekey(DBC *dbc, int next, DBT *start)
 {
-    BINTERNAL *bi;
-    BKEYDATA *bk;
-    BOVERFLOW *bo;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DB_LOCK lock;
-    ENV *env;
-    PAGE *pg;
-    RINTERNAL *ri;
-    db_indx_t indx, top;
-    db_pgno_t pgno, saved_pgno;
-    int ret, t_ret;
-    uint32_t len;
-    uint8_t *data;
-    int level;
-
-    dbp = dbc->dbp;
-    env = dbp->env;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    pg = cp->csp->page;
-    ret = 0;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    PAGE *pg = cp->csp->page;
+    int ret = 0, t_ret;
 
     if (dbc->dbtype == DB_RECNO) {
         if (next)
-            for (indx = 0, top = NUM_ENT(pg); indx != top; indx++) {
-                ri = GET_RINTERNAL(dbp, pg, indx);
+            for (db_indx_t indx = 0, top = NUM_ENT(pg); indx != top; indx++) {
+                RINTERNAL *ri = GET_RINTERNAL(dbp, pg, indx);
                 cp->recno += ri->nrecs;
             }
-        return (
-            __db_retcopy(env, start, &cp->recno, sizeof(cp->recno), &start->data, &start->ulen));
+        return __db_retcopy(env, start, &cp->recno, sizeof(cp->recno), &start->data, &start->ulen);
     }
 
-    bi = GET_BINTERNAL(dbp, pg, NUM_ENT(pg) - 1);
-    data = bi->data;
-    len = bi->len;
+    BINTERNAL *bi = GET_BINTERNAL(dbp, pg, NUM_ENT(pg) - 1);
+    uint8_t *data = bi->data;
+    uint32_t len = bi->len;
+    DB_LOCK lock;
     LOCK_INIT(lock);
-    saved_pgno = PGNO_INVALID;
+    db_pgno_t saved_pgno = PGNO_INVALID;
+
     /* If there is single record on the page it may have an empty key. */
     while (len == 0) {
         /*
@@ -364,8 +349,8 @@ static int __bam_savekey(DBC *dbc, int next, DBT *start)
          */
         if (NUM_ENT(pg) == 0)
             goto no_key;
-        pgno = bi->pgno;
-        level = LEVEL(pg);
+        db_pgno_t pgno = bi->pgno;
+        int level = LEVEL(pg);
         if (pg != cp->csp->page &&
             (ret = __memp_fput(dbp->mpf, dbc->thread_info, pg, dbc->priority)) != 0) {
             pg = NULL;
@@ -386,7 +371,7 @@ static int __bam_savekey(DBC *dbc, int next, DBT *start)
          * do, we punt.
          */
         if (pg->level == LEAFLEVEL) {
-            bk = GET_BKEYDATA(dbp, pg, NUM_ENT(pg) - 2);
+            BKEYDATA *bk = GET_BKEYDATA(dbp, pg, NUM_ENT(pg) - 2);
             data = bk->data;
             len = bk->len;
             if (len == 0) {
@@ -402,7 +387,7 @@ no_key:
         }
     }
     if (B_TYPE(bi->type) == B_OVERFLOW) {
-        bo = (BOVERFLOW *)(data);
+        BOVERFLOW *bo = (BOVERFLOW *)data;
         ret = __db_goff(dbc, start, bo->tlen, bo->pgno, &start->data, &start->ulen);
     } else
         ret = __db_retcopy(env, start, data, len, &start->data, &start->ulen);
@@ -697,43 +682,32 @@ err:
     return ret;
 }
 
-static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
+static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
 {
-    BTREE_CURSOR *cp, *ncp;
-    DB *dbp;
-    DBT data, hdr;
     DB_LOCK root_lock;
-    DB_MPOOLFILE *dbmp;
-    PAGE *pg, *npg;
-    db_indx_t nent, *ninp, *pinp;
-    db_pgno_t pgno;
-    uint8_t *bp;
-    uint32_t len;
-    int i, level, ret;
+    int ret;
 
     LOCK_INIT(root_lock);
-    dbp = dbc->dbp;
-    dbmp = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ncp = (BTREE_CURSOR *)ndbc->internal;
-    pg = cp->csp->page;
-    npg = ncp->csp->page;
-    memset(&hdr, 0, sizeof(hdr));
-    nent = NUM_ENT(npg);
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *dbmp = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
+    PAGE *pg = cp->csp->page;
+    PAGE *npg = ncp->csp->page;
+    db_indx_t nent = NUM_ENT(npg);
 
     /* If the page is empty just throw it away. */
     if (nent == 0)
         goto free_page;
 
-    pg = cp->csp->page;
-    npg = ncp->csp->page;
     DB_ASSERT(dbp->env, IS_DIRTY(pg));
     DB_ASSERT(dbp->env, IS_DIRTY(npg));
     DB_ASSERT(dbp->env, nent == NUM_ENT(npg));
 
     /* Bulk copy the data to the new page. */
-    len = dbp->pgsize - HOFFSET(npg);
+    uint32_t len = dbp->pgsize - HOFFSET(npg);
     if (DBC_LOGGING(dbc)) {
+        DBT hdr, data;
         memset(&hdr, 0, sizeof(hdr));
         hdr.data = npg;
         hdr.size = LOFFSET(dbp, npg);
@@ -746,12 +720,13 @@ static int __bam_merge_pages( DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
     } else
         LSN_NOT_LOGGED(LSN(pg));
     LSN(npg) = LSN(pg);
-    bp = (uint8_t *)pg + HOFFSET(pg) - len;
+    uint8_t *bp = (uint8_t *)pg + HOFFSET(pg) - len;
     memcpy(bp, (uint8_t *)npg + HOFFSET(npg), len);
 
     /* Copy index table offset by what was there already. */
-    pinp = P_INP(dbp, pg) + NUM_ENT(pg);
-    ninp = P_INP(dbp, npg);
+    db_indx_t *pinp = P_INP(dbp, pg) + NUM_ENT(pg);
+    db_indx_t *ninp = P_INP(dbp, npg);
+    int i;
     for (i = 0; i < NUM_ENT(npg); i++)
         *pinp++ = *ninp++ - (dbp->pgsize - HOFFSET(pg));
     HOFFSET(pg) -= len;
@@ -792,6 +767,7 @@ free_page:
     /* Drop the duplicate reference to the sub tree root. */
     cp->sp->page = NULL;
     LOCK_INIT(cp->sp->lock);
+    int level;
     if (PGNO(ncp->sp->page) == BAM_ROOT_PGNO(ndbc) && NUM_ENT(ncp->sp->page) == 2) {
         if ((ret = __bam_stkrel(dbc, STK_CLRDBC | STK_PGONLY)) != 0)
             goto err;
@@ -805,7 +781,7 @@ free_page:
     c_data->compact_pages_free++;
     c_data->compact_pages--;
     if (level != 0) {
-        pgno = PGNO_INVALID;
+        db_pgno_t pgno = PGNO_INVALID;
         BAM_GET_ROOT(ndbc, pgno, npg, 0, DB_LOCK_READ, root_lock, ret);
         if (ret != 0)
             goto err;
