@@ -71,10 +71,20 @@ int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
         return EINVAL;
 
     /* Allocate the DB_ENV and ENV structures -- we always have both. */
-    if ((ret = __os_calloc(NULL, 1, sizeof(DB_ENV), &dbenv)) != 0)
+    dbenv = calloc(1, sizeof(DB_ENV));
+    ret = 0;
+    if (dbenv == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_ENV)));
         return ret;
-    if ((ret = __os_calloc(NULL, 1, sizeof(ENV), &env)) != 0)
+    }
+    env = calloc(1, sizeof(ENV));
+    ret = 0;
+    if (env == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(ENV)));
         goto err;
+    }
     dbenv->env = env;
     env->env_dbenv = dbenv;
 
@@ -610,9 +620,13 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     }
     ENV_ENTER(env, ip);
     if (!CRYPTO_ON(env)) {
-        ret = __os_calloc(env, 1, sizeof(DB_CIPHER), &db_cipher);
-        if (ret != 0)
+        db_cipher = calloc(1, sizeof(DB_CIPHER));
+        ret = 0;
+        if (db_cipher == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_CIPHER)));
             goto err;
+        }
         env->env_crypto_handle = db_cipher;
     } else
         db_cipher = env->env_crypto_handle;
@@ -902,8 +916,13 @@ int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
 
 #define DATA_INIT_CNT 20 /* Start with 20 data slots. */
     if (dbenv->db_data_dir == NULL) {
-        if ((ret = __os_calloc(env, DATA_INIT_CNT, sizeof(char **), &dbenv->db_data_dir)) != 0)
+        dbenv->db_data_dir = calloc(DATA_INIT_CNT, sizeof(char **));
+        ret = 0;
+        if (dbenv->db_data_dir == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(DATA_INIT_CNT), (size_t)(sizeof(char **)));
             return ret;
+        }
         dbenv->data_cnt = DATA_INIT_CNT;
     } else if (dbenv->data_next == dbenv->data_cnt - 2) {
         dbenv->data_cnt *= 2;

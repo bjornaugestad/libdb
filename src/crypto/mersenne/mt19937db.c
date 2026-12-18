@@ -66,7 +66,11 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
     if ((env->env_mtx_mt) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_mt, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     if (env->env_mt == NULL) {
-        if ((ret = __os_calloc(env, 1, N * sizeof(unsigned long), &env->env_mt)) != 0) {
+        env->env_mt = calloc(1, N * sizeof(unsigned long));
+        ret = 0;
+        if (env->env_mt == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(N * sizeof(unsigned long)));
             if ((env->env_mtx_mt) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_mt) != 0)
                 return DB_RUNRECOVERY;
             return ret;

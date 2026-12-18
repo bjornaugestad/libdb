@@ -1454,9 +1454,13 @@ int __qamc_init(DBC *dbc)
     /* Allocate the internal structure. */
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     if (cp == NULL) {
-        ret = __os_calloc(dbp->env, 1, sizeof(QUEUE_CURSOR), &cp);
-        if (ret != 0)
+        cp = calloc(1, sizeof(QUEUE_CURSOR));
+        ret = 0;
+        if (cp == NULL) {
+            ret = errno;
+            __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(QUEUE_CURSOR)));
             return ret;
+        }
         dbc->internal = (DBC_INTERNAL *)cp;
     }
 

@@ -29,9 +29,13 @@ int __qam_db_create(DB *dbp)
     int ret;
 
     /* Allocate and initialize the private queue structure. */
-    ret = __os_calloc(dbp->env, 1, sizeof(QUEUE), &t);
-    if (ret != 0)
+    t = calloc(1, sizeof(QUEUE));
+    ret = 0;
+    if (t == NULL) {
+        ret = errno;
+        __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(QUEUE)));
         return ret;
+    }
     dbp->q_internal = t;
     dbp->get_q_extentsize = __qam_get_extentsize;
     dbp->set_q_extentsize = __qam_set_extentsize;

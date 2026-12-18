@@ -64,9 +64,13 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
     *logcp = NULL;
 
     /* Allocate memory for the cursor. */
-    ret = __os_calloc(env, 1, sizeof(DB_LOGC), &logc);
-    if (ret != 0)
+    logc = calloc(1, sizeof(DB_LOGC));
+    ret = 0;
+    if (logc == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_LOGC)));
         return ret;
+    }
 
     logc->bp_size = LG_CURSOR_BUF_SIZE;
     /*

@@ -701,10 +701,20 @@ static int verify_dbconfig(ENV_CONF_T envconf)
     path1 = path2 = NULL;
     int ret = 0;
 
-    if ((ret = __os_calloc(NULL, 1024, 1, &path1)) != 0)
+    path1 = calloc(1024, 1);
+    ret = 0;
+    if (path1 == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1024), (size_t)(1));
         goto err;
-    if ((ret = __os_calloc(NULL, 1024, 1, &path2)) != 0)
+    }
+    path2 = calloc(1024, 1);
+    ret = 0;
+    if (path2 == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1024), (size_t)(1));
         goto err;
+    }
 
     switch (envconf) {
     /* DB_CONFIG is not in backupdir for this test cases. */
@@ -835,10 +845,20 @@ static int cmp_files(const char *name1, const char *name2)
     ret = t_ret = 0;
 
     /* Allocate memory for buffers. */
-    if ((ret = __os_calloc(NULL, MEGABYTE, 1, &buf1)) != 0)
+    buf1 = calloc(MEGABYTE, 1);
+    ret = 0;
+    if (buf1 == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(MEGABYTE), (size_t)(1));
         goto err;
-    if ((ret = __os_calloc(NULL, MEGABYTE, 1, &buf2)) != 0)
+    }
+    buf2 = calloc(MEGABYTE, 1);
+    ret = 0;
+    if (buf2 == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(MEGABYTE), (size_t)(1));
         goto err;
+    }
 
     /* Open the input files. */
     if ((ret = __os_open(NULL, name1, 0, DB_OSO_RDONLY, 0, &fhp1)) != 0 ||

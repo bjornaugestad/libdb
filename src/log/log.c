@@ -33,9 +33,13 @@ int __log_open(ENV *env)
     region_locked = 0;
 
     /* Create/initialize the DB_LOG structure. */
-    ret = __os_calloc(env, 1, sizeof(DB_LOG), &dblp);
-    if (ret != 0)
+    dblp = calloc(1, sizeof(DB_LOG));
+    ret = 0;
+    if (dblp == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_LOG)));
         return ret;
+    }
     dblp->env = env;
 
     /* Join/create the log region. */

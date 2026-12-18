@@ -61,8 +61,13 @@ DB_AIO_CONTEXT *ctx;
     AIO_URING_STATE *st;
     int ret;
 
-    if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
+    st = calloc(1, sizeof(*st));
+    ret = 0;
+    if (st == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*st)));
         return ret;
+    }
     if (io_uring_queue_init((unsigned)ctx->depth, &st->ring, 0) < 0) {
         ret = errno;
         free(st);
@@ -115,8 +120,13 @@ DB_AIO_OP *aio;
         return EINVAL;
     }
 
-    if ((ret = __os_calloc(env, 1, sizeof(*rec), &rec)) != 0)
+    rec = calloc(1, sizeof(*rec));
+    ret = 0;
+    if (rec == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*rec)));
         return ret;
+    }
     rec->cookie = aio->cookie;
     rec->done = aio->done;
     rec->len = aio->pagesize;

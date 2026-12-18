@@ -136,16 +136,24 @@ int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
     int ret;
 
     *txnpp = txn = NULL;
-    ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn);
-    if (ret != 0)
+    txn = calloc(1, sizeof(DB_TXN));
+    ret = 0;
+    if (txn == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXN)));
         goto err;
+    }
     /*
      * We need a dummy DB_TXNMGR -- it's the only way to get from a
      * transaction handle to the environment handle.
      */
-    ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &txn->mgrp);
-    if (ret != 0)
+    txn->mgrp = calloc(1, sizeof(DB_TXNMGR));
+    ret = 0;
+    if (txn->mgrp == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXNMGR)));
         goto err;
+    }
     txn->mgrp->env = env;
 
     ret = __lock_id(env, &txn->txnid, &txn->locker);

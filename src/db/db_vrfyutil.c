@@ -27,8 +27,13 @@ int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_
     VRFY_DBINFO *vdp = NULL;
     cdbp = pgdbp = pgset = NULL;
 
-    if ((ret = __os_calloc(NULL, 1, sizeof(VRFY_DBINFO), &vdp)) != 0)
+    vdp = calloc(1, sizeof(VRFY_DBINFO));
+    ret = 0;
+    if (vdp == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(VRFY_DBINFO)));
         goto err;
+    }
 
     ret = __db_create_internal(&cdbp, env, 0);
     if (ret != 0)

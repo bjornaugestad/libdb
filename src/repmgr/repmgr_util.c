@@ -135,9 +135,13 @@ int __repmgr_new_connection(ENV *env, REPMGR_CONNECTION **connp, socket_t s, int
     REPMGR_CONNECTION *c;
     int ret;
 
-    ret = __os_calloc(env, 1, sizeof(REPMGR_CONNECTION), &c);
-    if (ret != 0)
+    c = calloc(1, sizeof(REPMGR_CONNECTION));
+    ret = 0;
+    if (c == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(REPMGR_CONNECTION)));
         return ret;
+    }
     ret = __repmgr_alloc_cond(&c->drained);
     if (ret != 0) {
         free(c);
@@ -1424,9 +1428,13 @@ int __repmgr_defer_op(ENV *env, uint32_t op)
      *
      * Leave msg->v.gmdb_msg.conn NULL to show no conn to be cleaned up.
      */
-    ret = __os_calloc(env, 1, sizeof(*msg), &msg);
-    if (ret != 0)
+    msg = calloc(1, sizeof(*msg));
+    ret = 0;
+    if (msg == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*msg)));
         return ret;
+    }
     msg->msg_hdr.type = REPMGR_OWN_MSG;
     REPMGR_OWN_MSG_TYPE(msg->msg_hdr) = op;
     ret = __repmgr_queue_put(env, msg);

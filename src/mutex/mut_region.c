@@ -62,9 +62,13 @@ int __mutex_open(ENV *env, int create_ok)
         dbenv->mutex_cnt = dbenv->mutex_max;
 
     /* Create/initialize the mutex manager structure. */
-    ret = __os_calloc(env, 1, sizeof(DB_MUTEXMGR), &mtxmgr);
-    if (ret != 0)
+    mtxmgr = calloc(1, sizeof(DB_MUTEXMGR));
+    ret = 0;
+    if (mtxmgr == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_MUTEXMGR)));
         return ret;
+    }
 
     /* Join/create the mutex region. */
     mtxmgr->reginfo.env = env;

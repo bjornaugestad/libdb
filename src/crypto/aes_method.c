@@ -39,9 +39,13 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
     db_cipher->decrypt = __aes_decrypt;
     db_cipher->encrypt = __aes_encrypt;
     db_cipher->init = __aes_init;
-    ret = __os_calloc(env, 1, sizeof(AES_CIPHER), &aes_cipher);
-    if (ret != 0)
+    aes_cipher = calloc(1, sizeof(AES_CIPHER));
+    ret = 0;
+    if (aes_cipher == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(AES_CIPHER)));
         return ret;
+    }
 #ifdef HAVE_CRYPTO_IPP
     /*
      * IPP AES encryption context size can only be obtained through this

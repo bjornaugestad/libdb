@@ -128,8 +128,11 @@ int __txn_get_prepared(
         }
 
         if (txns != NULL) {
-            ret = __os_calloc(env, 1, sizeof(DB_TXN), &prepp->txn);
-            if (ret != 0) {
+            prepp->txn = calloc(1, sizeof(DB_TXN));
+            ret = 0;
+            if (prepp->txn == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXN)));
                 TXN_SYSTEM_UNLOCK(env);
                 goto err;
             }

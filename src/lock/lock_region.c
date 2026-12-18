@@ -58,9 +58,13 @@ int __lock_open(ENV *env)
     region_locked = 0;
 
     /* Create the lock table structure. */
-    ret = __os_calloc(env, 1, sizeof(DB_LOCKTAB), &lt);
-    if (ret != 0)
+    lt = calloc(1, sizeof(DB_LOCKTAB));
+    ret = 0;
+    if (lt == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_LOCKTAB)));
         return ret;
+    }
     lt->env = env;
 
     /* Join/create the lock region. */

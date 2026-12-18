@@ -37,9 +37,13 @@ int __memp_open(ENV *env, int create_ok)
     __memp_region_size(env, &max_size, &htab_buckets);
 
     /* Create and initialize the DB_MPOOL structure. */
-    ret = __os_calloc(env, 1, sizeof(*dbmp), &dbmp);
-    if (ret != 0)
+    dbmp = calloc(1, sizeof(*dbmp));
+    ret = 0;
+    if (dbmp == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*dbmp)));
         return ret;
+    }
     LIST_INIT(&dbmp->dbregq);
     TAILQ_INIT(&dbmp->dbmfq);
     dbmp->env = env;

@@ -57,9 +57,13 @@ int __memp_fcreate(ENV *env, DB_MPOOLFILE **retp)
     int ret;
 
     /* Allocate and initialize the per-process structure. */
-    ret = __os_calloc(env, 1, sizeof(DB_MPOOLFILE), &dbmfp);
-    if (ret != 0)
+    dbmfp = calloc(1, sizeof(DB_MPOOLFILE));
+    ret = 0;
+    if (dbmfp == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_MPOOLFILE)));
         return ret;
+    }
 
     dbmfp->ref = 1;
     dbmfp->lsn_offset = DB_LSN_OFF_NOTSET;
@@ -321,9 +325,13 @@ int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_pgcookie");
     ENV *env = dbmfp->env;
 
-    ret = __os_calloc(env, 1, sizeof(*cookie), &cookie);
-    if (ret != 0)
+    cookie = calloc(1, sizeof(*cookie));
+    ret = 0;
+    if (cookie == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*cookie)));
         return ret;
+    }
     ret = __os_malloc(env, pgcookie->size, &cookie->data);
     if (ret != 0) {
         free(cookie);

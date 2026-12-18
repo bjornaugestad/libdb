@@ -410,9 +410,13 @@ static int __repmgr_start_msg_threads(ENV *env, u_int n)
     DB_REP *db_rep = env->env_rep_handle;
     DB_ASSERT(env, db_rep->athreads >= n);
     while (db_rep->nthreads < n) {
-        ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &messenger);
-        if (ret != 0)
+        messenger = calloc(1, sizeof(REPMGR_RUNNABLE));
+        ret = 0;
+        if (messenger == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(REPMGR_RUNNABLE)));
             return ret;
+        }
 
         messenger->run = __repmgr_msg_thread;
         ret = __repmgr_thread_start(env, messenger);
@@ -587,9 +591,13 @@ int __repmgr_start_selector(ENV *env)
     int ret;
 
     DB_REP *db_rep = env->env_rep_handle;
-    ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &selector);
-    if (ret != 0)
+    selector = calloc(1, sizeof(REPMGR_RUNNABLE));
+    ret = 0;
+    if (selector == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(REPMGR_RUNNABLE)));
         return ret;
+    }
     selector->run = __repmgr_select_thread;
 
     /*
@@ -2346,9 +2354,13 @@ static int init_dbsite(ENV *env, int eid, const char *host, u_int port, DB_SITE 
     DB_SITE *dbsite;
     int ret;
 
-    ret = __os_calloc(env, 1, sizeof(DB_SITE), &dbsite);
-    if (ret != 0)
+    dbsite = calloc(1, sizeof(DB_SITE));
+    ret = 0;
+    if (dbsite == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_SITE)));
         return ret;
+    }
 
     dbsite->env = env;
     dbsite->eid = eid;

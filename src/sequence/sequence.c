@@ -96,8 +96,13 @@ int db_sequence_create(DB_SEQUENCE **seqp, DB *dbp, uint32_t flags)
     }
 
     /* Allocate the sequence. */
-    if ((ret = __os_calloc(env, 1, sizeof(*seq), &seq)) != 0)
+    seq = calloc(1, sizeof(*seq));
+    ret = 0;
+    if (seq == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*seq)));
         return ret;
+    }
 
     seq->seq_dbp = dbp;
     seq->close = __seq_close_pp;

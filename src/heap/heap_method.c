@@ -20,9 +20,13 @@ int __heap_db_create(DB *dbp)
     HEAP *h;
     int ret;
 
-    ret = __os_calloc(dbp->env, 1, sizeof(HEAP), &h);
-    if (ret != 0)
+    h = calloc(1, sizeof(HEAP));
+    ret = 0;
+    if (h == NULL) {
+        ret = errno;
+        __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(HEAP)));
         return ret;
+    }
     dbp->heap_internal = h;
     h->region_size = 0;
 

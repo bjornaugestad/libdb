@@ -220,9 +220,13 @@ int __bam_db_create(DB *dbp)
     int ret;
 
     /* Allocate and initialize the private btree structure. */
-    ret = __os_calloc(dbp->env, 1, sizeof(BTREE), &t);
-    if (ret != 0)
+    t = calloc(1, sizeof(BTREE));
+    ret = 0;
+    if (t == NULL) {
+        ret = errno;
+        __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(BTREE)));
         return ret;
+    }
     dbp->bt_internal = t;
 
     t->bt_minkey = DEFMINKEYPAGE; /* Btree */

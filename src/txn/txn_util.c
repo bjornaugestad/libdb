@@ -56,9 +56,13 @@ int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
     int ret;
 
     TXN_EVENT *e = NULL;
-    ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e);
-    if (ret != 0)
+    e = calloc(1, sizeof(TXN_EVENT));
+    ret = 0;
+    if (e == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(TXN_EVENT)));
         return ret;
+    }
 
     e->u.c.dbp = dbp;
     e->op = TXN_CLOSE;
@@ -76,16 +80,24 @@ int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int
     int ret;
 
     TXN_EVENT *e = NULL;
-    ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e);
-    if (ret != 0)
+    e = calloc(1, sizeof(TXN_EVENT));
+    ret = 0;
+    if (e == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(TXN_EVENT)));
         return ret;
+    }
 
     ret = __os_strdup(env, name, &e->u.r.name);
     if (ret != 0)
         goto err;
 
     if (fileid != NULL) {
-        if ((ret = __os_calloc(env, 1, DB_FILE_ID_LEN, &e->u.r.fileid)) != 0) {
+        e->u.r.fileid = calloc(1, DB_FILE_ID_LEN);
+        ret = 0;
+        if (e->u.r.fileid == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(DB_FILE_ID_LEN));
             free(e->u.r.name);
             goto err;
         }
@@ -138,9 +150,13 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *lo
         return 0;
 
     TXN_EVENT *e = NULL;
-    ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e);
-    if (ret != 0)
+    e = calloc(1, sizeof(TXN_EVENT));
+    ret = 0;
+    if (e == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(TXN_EVENT)));
         return ret;
+    }
 
     e->u.t.locker = locker;
     e->u.t.lock = *lock;

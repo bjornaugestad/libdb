@@ -24,9 +24,13 @@ int __txn_open(ENV *env)
     int ret;
 
     /* Create/initialize the transaction manager structure. */
-    ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &mgr);
-    if (ret != 0)
+    mgr = calloc(1, sizeof(DB_TXNMGR));
+    ret = 0;
+    if (mgr == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXNMGR)));
         return ret;
+    }
     TAILQ_INIT(&mgr->txn_chain);
     mgr->env = env;
 

@@ -197,8 +197,11 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
         flags |= DB_TXN_BULK;
 
     *txnpp = NULL;
-    ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn);
-    if (ret != 0) {
+    txn = calloc(1, sizeof(DB_TXN));
+    ret = 0;
+    if (txn == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXN)));
         __db_errx(env, TxnAlloc);
         return ret;
     }

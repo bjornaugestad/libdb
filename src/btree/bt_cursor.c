@@ -2481,9 +2481,13 @@ int __bamc_init(DBC *dbc, DBTYPE dbtype)
 
     /* Allocate/initialize the internal structure. */
     if (dbc->internal == NULL) {
-        ret = __os_calloc(env, 1, sizeof(BTREE_CURSOR), &dbc->internal);
-        if (ret != 0)
+        dbc->internal = calloc(1, sizeof(BTREE_CURSOR));
+        ret = 0;
+        if (dbc->internal == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(BTREE_CURSOR)));
             return ret;
+        }
 
 #ifdef HAVE_COMPRESSION
         cp = (BTREE_CURSOR *)dbc->internal;

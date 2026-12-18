@@ -111,8 +111,13 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
 
     DB_LOG *dblp = env->env_lg_handle;
     DB_LOGC *logc = NULL;
-    if ((ret = __os_calloc(env, 1, MEGABYTE, &context.buf)) != 0)
+    context.buf = calloc(1, MEGABYTE);
+    ret = 0;
+    if (context.buf == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(MEGABYTE));
         goto err_noalloc;
+    }
     context.size = MEGABYTE;
     context.count = 0;
     context.version = rp->rep_version;
@@ -1059,8 +1064,13 @@ static int __rep_remove_nimdbs(ENV *env)
     FILE_LIST_CTX context;
     int ret;
 
-    if ((ret = __os_calloc(env, 1, MEGABYTE, &context.buf)) != 0)
+    context.buf = calloc(1, MEGABYTE);
+    ret = 0;
+    if (context.buf == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(MEGABYTE));
         return ret;
+    }
     context.size = MEGABYTE;
     context.count = 0;
     context.fillptr = context.buf;
@@ -1123,8 +1133,13 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
      * 1. Get list of databases currently present at this client, which we
      *    intend to remove.
      */
-    if ((ret = __os_calloc(env, 1, MEGABYTE, &context.buf)) != 0)
+    context.buf = calloc(1, MEGABYTE);
+    ret = 0;
+    if (context.buf == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(MEGABYTE));
         return ret;
+    }
     context.size = MEGABYTE;
     context.count = 0;
     context.version = DB_REPVERSION;

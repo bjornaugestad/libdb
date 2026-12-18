@@ -75,9 +75,13 @@ int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
     AIO_POSIX_STATE *st;
     int ret;
 
-    ret = __os_calloc(env, 1, sizeof(*st), &st);
-    if (ret != 0)
+    st = calloc(1, sizeof(*st));
+    ret = 0;
+    if (st == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*st)));
         return ret;
+    }
     st->depth = ctx->depth == 0 ? DB_AIO_DEFAULT_DEPTH : ctx->depth;
     ret = __os_calloc(env, st->depth, sizeof(AIO_POSIX_OP), &st->ops);
     if (ret != 0) {

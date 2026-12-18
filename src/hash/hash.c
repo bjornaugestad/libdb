@@ -134,9 +134,13 @@ int __hamc_init(DBC *dbc)
     int ret;
 
     ENV *env = dbc->env;
-    ret = __os_calloc(env, 1, sizeof(struct cursor_t), &new_curs);
-    if (ret != 0)
+    new_curs = calloc(1, sizeof(struct cursor_t));
+    ret = 0;
+    if (new_curs == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(struct cursor_t)));
         return ret;
+    }
     ret = __os_malloc(env, dbc->dbp->pgsize, &new_curs->split_buf);
     if (ret != 0) {
         free(new_curs);

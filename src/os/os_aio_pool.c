@@ -198,9 +198,13 @@ static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 
     (void)pthread_once(&g_atfork_once, __aio_install_atfork);
     AIO_POOL_STATE *st = ctx->priv;
-    ret = __os_calloc(env, 1, sizeof(*w), &w);
-    if (ret != 0)
+    w = calloc(1, sizeof(*w));
+    ret = 0;
+    if (w == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*w)));
         return ret;
+    }
     w->env = env;
     w->op = *aio; /* caller's op may be transient. */
     w->result = 0;
@@ -301,9 +305,13 @@ int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
     AIO_POOL_STATE *st;
     int ret;
 
-    ret = __os_calloc(env, 1, sizeof(*st), &st);
-    if (ret != 0)
+    st = calloc(1, sizeof(*st));
+    ret = 0;
+    if (st == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*st)));
         return ret;
+    }
     if (pthread_cond_init(&st->done_cv, NULL) != 0) {
         free(st);
         return DB_OPNOTSUP;

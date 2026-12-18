@@ -46,8 +46,13 @@ int __db_zero_fill(ENV *env __attribute__((unused)), DB_FH *fhp __attribute__((u
     /* Get a large buffer if we're writing lots of data. */
 #undef ZF_LARGE_WRITE
 #define ZF_LARGE_WRITE (64 * 1024)
-    if ((ret = __os_calloc(env, 1, ZF_LARGE_WRITE, &bp)) != 0)
+    bp = calloc(1, ZF_LARGE_WRITE);
+    ret = 0;
+    if (bp == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(ZF_LARGE_WRITE));
         return ret;
+    }
     blen = ZF_LARGE_WRITE;
 
     /* Seek to the current end of the file. */

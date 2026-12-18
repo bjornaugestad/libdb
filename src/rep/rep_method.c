@@ -36,9 +36,13 @@ int __rep_env_create(DB_ENV *dbenv)
 
     ENV *env = dbenv->env;
 
-    ret = __os_calloc(env, 1, sizeof(DB_REP), &db_rep);
-    if (ret != 0)
+    db_rep = calloc(1, sizeof(DB_REP));
+    ret = 0;
+    if (db_rep == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_REP)));
         return ret;
+    }
 
     db_rep->eid = DB_EID_INVALID;
     db_rep->bytes = REP_DEFAULT_THROTTLE;

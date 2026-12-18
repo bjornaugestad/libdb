@@ -26,9 +26,13 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
      *
      * Lock the ENV handle and insert the new file handle on the list.
      */
-    ret = __os_calloc(env, 1, sizeof(DB_FH), &fhp);
-    if (ret != 0)
+    fhp = calloc(1, sizeof(DB_FH));
+    ret = 0;
+    if (fhp == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_FH)));
         return ret;
+    }
     ret = __os_strdup(env, name, &fhp->name);
     if (ret != 0)
         goto err;

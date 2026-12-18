@@ -73,13 +73,21 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     DBC *dbc = NULL;
     JOIN_CURSOR *jc = NULL;
 
-    ret = __os_calloc(env, 1, sizeof(DBC), &dbc);
-    if (ret != 0)
+    dbc = calloc(1, sizeof(DBC));
+    ret = 0;
+    if (dbc == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DBC)));
         goto err;
+    }
 
-    ret = __os_calloc(env, 1, sizeof(JOIN_CURSOR), &jc);
-    if (ret != 0)
+    jc = calloc(1, sizeof(JOIN_CURSOR));
+    ret = 0;
+    if (jc == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(JOIN_CURSOR)));
         goto err;
+    }
 
     ret = __os_malloc(env, 256, &jc->j_key.data);
     if (ret != 0)

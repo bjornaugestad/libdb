@@ -49,9 +49,13 @@ loop:
     rp = NULL;
 
     /* Set up the ENV's REG_INFO structure. */
-    ret = __os_calloc(env, 1, sizeof(REGINFO), &infop);
-    if (ret != 0)
+    infop = calloc(1, sizeof(REGINFO));
+    ret = 0;
+    if (infop == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(REGINFO)));
         return ret;
+    }
     infop->env = env;
     infop->type = REGION_TYPE_ENV;
     infop->id = REGION_ID_ENV;

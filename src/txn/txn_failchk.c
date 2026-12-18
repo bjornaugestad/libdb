@@ -60,9 +60,13 @@ retry:
 
         /* Abort the transaction. */
         TXN_SYSTEM_UNLOCK(env);
-        ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn);
-        if (ret != 0)
+        txn = calloc(1, sizeof(DB_TXN));
+        ret = 0;
+        if (txn == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXN)));
             return ret;
+        }
         if ((ret = __txn_continue(env, txn, td, NULL, 1)) != 0)
             return ret;
         SH_TAILQ_FOREACH(ktd, &td->kids, klinks, __txn_detail)
@@ -70,9 +74,13 @@ retry:
             if (f_isset(ktd->flags, TXN_DTL_INMEMORY))
                 return (__db_failed(env, DB_STR("4502", "Transaction has in memory logs"), td->pid,
                                     td->tid));
-            ret = __os_calloc(env, 1, sizeof(DB_TXN), &ktxn);
-            if (ret != 0)
+            ktxn = calloc(1, sizeof(DB_TXN));
+            ret = 0;
+            if (ktxn == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXN)));
                 return ret;
+            }
             if ((ret = __txn_continue(env, ktxn, ktd, NULL, 1)) != 0)
                 return ret;
             ktxn->parent = txn;

@@ -145,9 +145,13 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     CQ_UNLOCK(env, cqp);
 
     if (dbc == NULL) {
-        ret = __os_calloc(env, 1, sizeof(DBC), &dbc);
-        if (ret != 0)
+        dbc = calloc(1, sizeof(DBC));
+        ret = 0;
+        if (dbc == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DBC)));
             return ret;
+        }
         allocated = 1;
         dbc->flags = 0;
         dbc->part = part;

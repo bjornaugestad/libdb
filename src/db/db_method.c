@@ -143,9 +143,13 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
         dbenv = env->env_dbenv;
 
     /* Allocate and initialize the DB handle. */
-    ret = __os_calloc(env, 1, sizeof(*dbp), &dbp);
-    if (ret != 0)
+    dbp = calloc(1, sizeof(*dbp));
+    ret = 0;
+    if (dbp == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*dbp)));
         goto err;
+    }
 
     dbp->dbenv = env->env_dbenv;
     dbp->env = env;
