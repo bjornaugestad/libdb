@@ -130,7 +130,6 @@ const char *progname = "db_tuner";
 
 int main(int argc, char *argv[])
 {
-    extern char *optarg;
     DB *dbp;
     DB_ENV *dbenv;
     DBTYPE dbtype;

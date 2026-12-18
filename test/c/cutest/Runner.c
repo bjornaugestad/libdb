@@ -28,8 +28,6 @@ const char *progname;
 int main(int argc, char **argv)
 {
 #define MAX_CASES 1000
-    extern char *optarg;
-    extern int optind;
     char *suites[MAX_CASES], *tests[MAX_CASES];
     int ch, failed, i, num_suites, num_tests, verbose;
     char *test;

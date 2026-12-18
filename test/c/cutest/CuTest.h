@@ -164,4 +164,53 @@ int TestDbHotBackupSuiteTeardown(CuSuite *suite __attribute__((unused)));
 int TestDbHotBackupTestSetup(CuTest *ct);
 int TestDbHotBackupSimpleEnv(CuTest *ct);
 
+/* Test suite entry points. */
+int TestChannelSuiteSetup(CuSuite *suite);
+int TestChannelSuiteTeardown(CuSuite *suite);
+int TestChannelTestSetup(CuTest *test);
+int TestChannelTestTeardown(CuTest *test);
+int TestChannelFeature(CuTest *ct);
+int TestDbHotBackupPartitionDB(CuTest *ct);
+int TestDbHotBackupMultiDataDir(CuTest *ct);
+int TestDbHotBackupSetLogDir(CuTest *ct);
+int TestDbHotBackupQueueDB(CuTest *ct);
+int TestDbTuner(CuTest *ct);
+int TestNoEncryptedDb(CuTest *ct);
+int TestEncryptedDbFlag(CuTest *ct);
+int TestEncryptedDb(CuTest *ct);
+int TestEncryptedDbFlagAndDb(CuTest *ct);
+int TestEnvWithNoEncryption(CuTest *ct);
+int TestEnvWithEncryptedDbFlag(CuTest *ct);
+int TestEnvWithEncryptedDb(CuTest *ct);
+int TestEnvWithEncryptedDbFlagAndDb(CuTest *ct);
+int TestEncyptedEnv(CuTest *ct);
+int TestEncyptedEnvWithEncyptedDbFlag(CuTest *ct);
+int TestEncyptedEnvWithEncyptedDb(CuTest *ct);
+int TestEncyptedEnvWithEncryptedDbFlagAndDb(CuTest *ct);
+int TestEnvConfigSuiteSetup(CuSuite *ct);
+int TestEnvConfigSuiteTeardown(CuSuite *ct);
+int TestSetTxMax(CuTest *ct);
+int TestSetLogMax(CuTest *ct);
+int TestSetLogBufferSize(CuTest *ct);
+int TestSetLogRegionSize(CuTest *ct);
+int TestGetLockConflicts(CuTest *ct);
+int TestSetLockDetect(CuTest *ct);
+int TestLockMaxLocks(CuTest *ct);
+int TestLockMaxLockers(CuTest *ct);
+int TestSetLockMaxObjects(CuTest *ct);
+int TestSetLockTimeout(CuTest *ct);
+int TestSetTransactionTimeout(CuTest *ct);
+int TestSetCachesize(CuTest *ct);
+int TestSetThreadCount(CuTest *ct); /* SKIP */
+int TestKeyExistErrorReturn(CuTest *ct);
+int TestPartialSuiteSetup(CuSuite *ct);
+int TestPartialSuiteTeardown(CuSuite *ct);
+int TestPartialTestSetup(CuTest *ct);
+int TestPartialTestTeardown(CuTest *ct);
+int TestDbPartialGet(CuTest *ct);
+int TestDbPartialPGet(CuTest *ct);
+int TestCursorPartialGet(CuTest *ct);
+int TestCursorPartialPGet(CuTest *ct);
+int TestQueue(CuTest *ct);
+
 #endif /* CU_TEST_H */

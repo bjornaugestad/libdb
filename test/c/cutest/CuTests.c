@@ -10,61 +10,8 @@
 #include <stdlib.h>
 #include "CuTest.h"
 
-extern int TestChannelSuiteSetup(CuSuite *suite);
-extern int TestChannelSuiteTeardown(CuSuite *suite);
-extern int TestChannelTestSetup(CuTest *test);
-extern int TestChannelTestTeardown(CuTest *test);
-extern int TestChannelFeature(CuTest *ct);
-extern int TestDbHotBackupSuiteTeardown(CuSuite *suite);
-extern int TestDbHotBackupTestSetup(CuTest *ct);
-extern int TestDbHotBackupTestTeardown(CuTest *ct);
-extern int TestDbHotBackupSimpleEnv(CuTest *ct);
-extern int TestDbHotBackupPartitionDB(CuTest *ct);
-extern int TestDbHotBackupMultiDataDir(CuTest *ct);
-extern int TestDbHotBackupSetLogDir(CuTest *ct);
-extern int TestDbHotBackupQueueDB(CuTest *ct);
-extern int TestDbTuner(CuTest *ct);
-extern int TestNoEncryptedDb(CuTest *ct);
-extern int TestEncryptedDbFlag(CuTest *ct);
-extern int TestEncryptedDb(CuTest *ct);
-extern int TestEncryptedDbFlagAndDb(CuTest *ct);
-extern int TestEnvWithNoEncryption(CuTest *ct);
-extern int TestEnvWithEncryptedDbFlag(CuTest *ct);
-extern int TestEnvWithEncryptedDb(CuTest *ct);
-extern int TestEnvWithEncryptedDbFlagAndDb(CuTest *ct);
-extern int TestEncyptedEnv(CuTest *ct);
-extern int TestEncyptedEnvWithEncyptedDbFlag(CuTest *ct);
-extern int TestEncyptedEnvWithEncyptedDb(CuTest *ct);
-extern int TestEncyptedEnvWithEncryptedDbFlagAndDb(CuTest *ct);
-extern int TestEnvConfigSuiteSetup(CuSuite *ct);
-extern int TestEnvConfigSuiteTeardown(CuSuite *ct);
-extern int TestEnvConfigTestSetup(CuTest *ct);
-extern int TestEnvConfigTestTeardown(CuTest *ct);
-extern int TestSetTxMax(CuTest *ct);
-extern int TestSetLogMax(CuTest *ct);
-extern int TestSetLogBufferSize(CuTest *ct);
-extern int TestSetLogRegionSize(CuTest *ct);
-extern int TestGetLockConflicts(CuTest *ct);
-extern int TestSetLockDetect(CuTest *ct);
-extern int TestLockMaxLocks(CuTest *ct);
-extern int TestLockMaxLockers(CuTest *ct);
-extern int TestSetLockMaxObjects(CuTest *ct);
-extern int TestSetLockTimeout(CuTest *ct);
-extern int TestSetTransactionTimeout(CuTest *ct);
-extern int TestSetCachesize(CuTest *ct);
-extern int TestSetThreadCount(CuTest *ct); /* SKIP */
-extern int TestKeyExistErrorReturn(CuTest *ct);
-extern int TestPartialSuiteSetup(CuSuite *ct);
-extern int TestPartialSuiteTeardown(CuSuite *ct);
-extern int TestPartialTestSetup(CuTest *ct);
-extern int TestPartialTestTeardown(CuTest *ct);
-extern int TestDbPartialGet(CuTest *ct);
-extern int TestDbPartialPGet(CuTest *ct);
-extern int TestCursorPartialGet(CuTest *ct);
-extern int TestCursorPartialPGet(CuTest *ct);
-extern int TestQueue(CuTest *ct);
 
-int RunChannelTests(CuString *output)
+static int RunChannelTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestChannel", TestChannelSuiteSetup, TestChannelSuiteTeardown);
     int count;
@@ -79,7 +26,7 @@ int RunChannelTests(CuString *output)
     return count;
 }
 
-int RunDbHotBackupTests(CuString *output)
+static int RunDbHotBackupTests(CuString *output)
 {
     CuSuite *suite =
         CuSuiteNew("TestDbHotBackup", TestDbHotBackupSuiteSetup, TestDbHotBackupSuiteTeardown);
@@ -104,7 +51,7 @@ int RunDbHotBackupTests(CuString *output)
     return count;
 }
 
-int RunDbTunerTests(CuString *output)
+static int RunDbTunerTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestDbTuner", NULL, NULL);
     int count;
@@ -119,7 +66,7 @@ int RunDbTunerTests(CuString *output)
     return count;
 }
 
-int RunEncryptionTests(CuString *output)
+static int RunEncryptionTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestEncryption", NULL, NULL);
     int count;
@@ -145,7 +92,7 @@ int RunEncryptionTests(CuString *output)
     return count;
 }
 
-int RunEnvConfigTests(CuString *output)
+static int RunEnvConfigTests(CuString *output)
 {
     CuSuite *suite =
         CuSuiteNew("TestEnvConfig", TestEnvConfigSuiteSetup, TestEnvConfigSuiteTeardown);
@@ -173,7 +120,7 @@ int RunEnvConfigTests(CuString *output)
     return count;
 }
 
-int RunEnvMethodTests(CuString *output)
+static int RunEnvMethodTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestEnvMethod", NULL, NULL);
     int count;
@@ -188,7 +135,7 @@ int RunEnvMethodTests(CuString *output)
     return count;
 }
 
-int RunKeyExistErrorReturnTests(CuString *output)
+static int RunKeyExistErrorReturnTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestKeyExistErrorReturn", NULL, NULL);
     int count;
@@ -203,7 +150,7 @@ int RunKeyExistErrorReturnTests(CuString *output)
     return count;
 }
 
-int RunPartialTests(CuString *output)
+static int RunPartialTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestPartial", TestPartialSuiteSetup, TestPartialSuiteTeardown);
     int count;
@@ -221,7 +168,7 @@ int RunPartialTests(CuString *output)
     return count;
 }
 
-int RunQueueTests(CuString *output)
+static int RunQueueTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestQueue", NULL, NULL);
     int count;
