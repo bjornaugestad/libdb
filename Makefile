@@ -131,19 +131,295 @@ LSAN_OPTIONS ?= exitcode=23
 export ASAN_OPTIONS UBSAN_OPTIONS TSAN_OPTIONS LSAN_OPTIONS
 CHECK_TIMEOUT ?= 1800s
 
-# Explicit C source list, taken from the LTS core-library build.
-include mk/sources.mk
+# Explicit core-library objects (relative to OUTDIR).
+OBJ = \
+	src/btree/bt_compact.o \
+	src/btree/bt_compare.o \
+	src/btree/bt_compress.o \
+	src/btree/bt_conv.o \
+	src/btree/bt_curadj.o \
+	src/btree/bt_cursor.o \
+	src/btree/bt_delete.o \
+	src/btree/bt_method.o \
+	src/btree/bt_open.o \
+	src/btree/bt_put.o \
+	src/btree/bt_rec.o \
+	src/btree/bt_reclaim.o \
+	src/btree/bt_recno.o \
+	src/btree/bt_rsearch.o \
+	src/btree/bt_search.o \
+	src/btree/bt_split.o \
+	src/btree/bt_stat.o \
+	src/btree/bt_upgrade.o \
+	src/btree/bt_verify.o \
+	src/btree/btree_auto.o \
+	src/btree/btree_autop.o \
+	src/common/clock.o \
+	src/common/db_byteorder.o \
+	src/common/db_compint.o \
+	src/common/db_err.o \
+	src/common/db_getlong.o \
+	src/common/db_idspace.o \
+	src/common/db_log2.o \
+	src/common/db_shash.o \
+	src/common/dbt.o \
+	src/common/mkpath.o \
+	src/common/openflags.o \
+	src/common/os_method.o \
+	src/common/util_cache.o \
+	src/common/util_log.o \
+	src/common/util_sig.o \
+	src/common/zerofill.o \
+	src/crypto/aes_method.o \
+	src/crypto/crypto.o \
+	src/crypto/rijndael/rijndael-alg-fst.o \
+	src/crypto/rijndael/rijndael-api-fst.o \
+	src/crypto/mersenne/mt19937db.o \
+	src/db/crdel_auto.o \
+	src/db/crdel_autop.o \
+	src/db/crdel_rec.o \
+	src/db/db_am.o \
+	src/db/db_auto.o \
+	src/db/db_autop.o \
+	src/db/db_backup.o \
+	src/db/db_cam.o \
+	src/db/db_cds.o \
+	src/db/db_compact.o \
+	src/db/db_conv.o \
+	src/db/db_copy.o \
+	src/db/db_dispatch.o \
+	src/db/db_dup.o \
+	src/db/db_iface.o \
+	src/db/db_join.o \
+	src/db/db_meta.o \
+	src/db/db_method.o \
+	src/db/db_open.o \
+	src/db/db_overflow.o \
+	src/db/db_ovfl_vrfy.o \
+	src/db/db_pr.o \
+	src/db/db_rec.o \
+	src/db/db_reclaim.o \
+	src/db/db_remove.o \
+	src/db/db_rename.o \
+	src/db/db_ret.o \
+	src/db/db_setid.o \
+	src/db/db_setlsn.o \
+	src/db/db_sort_multiple.o \
+	src/db/db_stati.o \
+	src/db/db_truncate.o \
+	src/db/db_upg_opd.o \
+	src/db/db_upg.o \
+	src/db/db_vrfy.o \
+	src/db/db_vrfyutil.o \
+	src/db/db.o \
+	src/db/partition.o \
+	src/dbreg/dbreg_auto.o \
+	src/dbreg/dbreg_autop.o \
+	src/dbreg/dbreg_rec.o \
+	src/dbreg/dbreg_stat.o \
+	src/dbreg/dbreg_util.o \
+	src/dbreg/dbreg.o \
+	src/env/env_alloc.o \
+	src/env/env_backup.o \
+	src/env/env_config.o \
+	src/env/env_failchk.o \
+	src/env/env_file.o \
+	src/env/env_globals.o \
+	src/env/env_method.o \
+	src/env/env_name.o \
+	src/env/env_open.o \
+	src/env/env_recover.o \
+	src/env/env_region.o \
+	src/env/env_register.o \
+	src/env/env_sig.o \
+	src/env/env_stat.o \
+	src/fileops/fileops_auto.o \
+	src/fileops/fileops_autop.o \
+	src/fileops/fop_basic.o \
+	src/fileops/fop_rec.o \
+	src/fileops/fop_util.o \
+	src/hash/hash_auto.o \
+	src/hash/hash_autop.o \
+	src/hash/hash_compact.o \
+	src/hash/hash_conv.o \
+	src/hash/hash_dup.o \
+	src/hash/hash_func.o \
+	src/hash/hash_meta.o \
+	src/hash/hash_method.o \
+	src/hash/hash_open.o \
+	src/hash/hash_page.o \
+	src/hash/hash_rec.o \
+	src/hash/hash_reclaim.o \
+	src/hash/hash_stat.o \
+	src/hash/hash_upgrade.o \
+	src/hash/hash_verify.o \
+	src/hash/hash.o \
+	src/heap/heap_auto.o \
+	src/heap/heap_autop.o \
+	src/heap/heap_backup.o \
+	src/heap/heap_conv.o \
+	src/heap/heap_method.o \
+	src/heap/heap_open.o \
+	src/heap/heap_rec.o \
+	src/heap/heap_reclaim.o \
+	src/heap/heap_stat.o \
+	src/heap/heap_verify.o \
+	src/heap/heap.o \
+	src/hmac/hmac.o \
+	src/hmac/sha1.o \
+	src/lock/lock_deadlock.o \
+	src/lock/lock_failchk.o \
+	src/lock/lock_id.o \
+	src/lock/lock_list.o \
+	src/lock/lock_method.o \
+	src/lock/lock_region.o \
+	src/lock/lock_stat.o \
+	src/lock/lock_timer.o \
+	src/lock/lock_util.o \
+	src/lock/lock.o \
+	src/log/log_archive.o \
+	src/log/log_compare.o \
+	src/log/log_debug.o \
+	src/log/log_get.o \
+	src/log/log_method.o \
+	src/log/log_print.o \
+	src/log/log_put.o \
+	src/log/log_stat.o \
+	src/log/log_verify_auto.o \
+	src/log/log_verify_int.o \
+	src/log/log_verify_util.o \
+	src/log/log_verify.o \
+	src/log/log.o \
+	src/mp/mp_alloc.o \
+	src/mp/mp_backup.o \
+	src/mp/mp_bh.o \
+	src/mp/mp_fget.o \
+	src/mp/mp_fmethod.o \
+	src/mp/mp_fopen.o \
+	src/mp/mp_fput.o \
+	src/mp/mp_fset.o \
+	src/mp/mp_method.o \
+	src/mp/mp_mvcc.o \
+	src/mp/mp_region.o \
+	src/mp/mp_register.o \
+	src/mp/mp_resize.o \
+	src/mp/mp_stat.o \
+	src/mp/mp_sync.o \
+	src/mp/mp_trickle.o \
+	src/mutex/mut_alloc.o \
+	src/mutex/mut_order.o \
+	src/mutex/mut_failchk.o \
+	src/mutex/mut_method.o \
+	src/mutex/mut_pthread.o \
+	src/mutex/mut_region.o \
+	src/mutex/mut_stat.o \
+	src/os/os_abort.o \
+	src/os/os_abs.o \
+	src/os/os_addrinfo.o \
+	src/os/os_aio.o \
+	src/os/os_aio_kqueue.o \
+	src/os/os_aio_pool.o \
+	src/os/os_aio_posix.o \
+	src/os/os_aio_uring.o \
+	src/os/os_alloc.o \
+	src/os/os_clock.o \
+	src/os/os_config.o \
+	src/os/os_csprng.o \
+	src/os/os_cpu.o \
+	src/os/os_ctime.o \
+	src/os/os_dir.o \
+	src/os/os_errno.o \
+	src/os/os_fid.o \
+	src/os/os_flock.o \
+	src/os/os_fsync.o \
+	src/os/os_getenv.o \
+	src/os/os_handle.o \
+	src/os/os_map.o \
+	src/os/os_mkdir.o \
+	src/os/os_open.o \
+	src/os/os_path.o \
+	src/os/os_pid.o \
+	src/os/os_rename.o \
+	src/os/os_root.o \
+	src/os/os_rpath.o \
+	src/os/os_rw.o \
+	src/os/os_seek.o \
+	src/os/os_stack.o \
+	src/os/os_stat.o \
+	src/os/os_tmpdir.o \
+	src/os/os_truncate.o \
+	src/os/os_uid.o \
+	src/os/os_unlink.o \
+	src/os/os_yield.o \
+	src/qam/qam_auto.o \
+	src/qam/qam_autop.o \
+	src/qam/qam_conv.o \
+	src/qam/qam_files.o \
+	src/qam/qam_method.o \
+	src/qam/qam_open.o \
+	src/qam/qam_rec.o \
+	src/qam/qam_stat.o \
+	src/qam/qam_upgrade.o \
+	src/qam/qam_verify.o \
+	src/qam/qam.o \
+	src/rep/rep_automsg.o \
+	src/rep/rep_backup.o \
+	src/rep/rep_elect.o \
+	src/rep/rep_lease.o \
+	src/rep/rep_log.o \
+	src/rep/rep_method.o \
+	src/rep/rep_record.o \
+	src/rep/rep_region.o \
+	src/rep/rep_stat.o \
+	src/rep/rep_util.o \
+	src/rep/rep_verify.o \
+	src/repmgr/repmgr_auto.o \
+	src/repmgr/repmgr_automsg.o \
+	src/repmgr/repmgr_autop.o \
+	src/repmgr/repmgr_elect.o \
+	src/repmgr/repmgr_method.o \
+	src/repmgr/repmgr_msg.o \
+	src/repmgr/repmgr_net.o \
+	src/repmgr/repmgr_posix.o \
+	src/repmgr/repmgr_queue.o \
+	src/repmgr/repmgr_rec.o \
+	src/repmgr/repmgr_sel.o \
+	src/repmgr/repmgr_stat.o \
+	src/repmgr/repmgr_util.o \
+	src/sequence/seq_stat.o \
+	src/sequence/sequence.o \
+	src/txn/txn_auto.o \
+	src/txn/txn_autop.o \
+	src/txn/txn_chkpt.o \
+	src/txn/txn_failchk.o \
+	src/txn/txn_method.o \
+	src/txn/txn_rec.o \
+	src/txn/txn_recover.o \
+	src/txn/txn_region.o \
+	src/txn/txn_stat.o \
+	src/txn/txn_util.o \
+	src/txn/txn.o \
+	src/xa/xa_map.o \
+	src/xa/xa.o
 ifneq ($(shell grep -E '^#define[[:space:]]+HAVE_MUTEX_X86_64_GCC_ASSEMBLY[[:space:]]+1' $(CONFIG_HEADER)),)
-LIB_SRC += src/mutex/mut_tas.c
+OBJ += src/mutex/mut_tas.o
 endif
-TEST_SRC := $(addprefix test/c/cutest/,CuTest.c CuTests.c Runner.c) \
-	$(addprefix test/c/suites/,TestChannel.c TestDbHotBackup.c \
-	TestDbTuner.c TestEncryption.c TestEnvConfig.c TestEnvMethod.c \
-	TestKeyExistErrorReturn.c TestPartial.c TestQueue.c)
-objects = $(addprefix $(OUTDIR)/,$(1:.c=.o))
-LIB_O := $(call objects,$(LIB_SRC))
-TEST_O := $(call objects,$(TEST_SRC))
-TUNER_O := $(call objects,util/db_tuner.c)
+TEST_OBJ = \
+	test/c/cutest/CuTest.o \
+	test/c/cutest/CuTests.o \
+	test/c/cutest/Runner.o \
+	test/c/suites/TestChannel.o \
+	test/c/suites/TestDbHotBackup.o \
+	test/c/suites/TestDbTuner.o \
+	test/c/suites/TestEncryption.o \
+	test/c/suites/TestEnvConfig.o \
+	test/c/suites/TestEnvMethod.o \
+	test/c/suites/TestKeyExistErrorReturn.o \
+	test/c/suites/TestPartial.o \
+	test/c/suites/TestQueue.o
+LIB_O := $(addprefix $(OUTDIR)/,$(OBJ))
+TEST_O := $(addprefix $(OUTDIR)/,$(TEST_OBJ))
+TUNER_O := $(OUTDIR)/util/db_tuner.o
 LIB := $(OUTDIR)/libdb.a
 TEST := $(OUTDIR)/cutest
 TUNER := $(OUTDIR)/db_tuner
@@ -162,11 +438,11 @@ $(FLAGS): FORCE
 	@cmp -s "$@.tmp" "$@" && rm -f "$@.tmp" || mv -f "$@.tmp" "$@"
 
 $(TEST_O): private TEST_CPPFLAGS = -Itest/c/cutest -Itest/c/suites -Itest/c/common
-$(OUTDIR)/%.o: %.c Makefile mk/sources.mk $(FLAGS) | $(HEADERS)
+$(OUTDIR)/%.o: %.c Makefile $(FLAGS) | $(HEADERS)
 	@mkdir -p "$(@D)"
 	$(COMPILE.c) $(TEST_CPPFLAGS) -MMD -MP -MF "$@.d" -c "$<" -o "$@"
 
-$(LIB): $(LIB_O) Makefile mk/sources.mk $(FLAGS)
+$(LIB): $(LIB_O) Makefile $(FLAGS)
 	rm -f "$@"
 	$(AR) rcs "$@" $(LIB_O)
 $(TEST): $(TEST_O) $(LIB) $(FLAGS)
