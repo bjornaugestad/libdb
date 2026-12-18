@@ -4,6 +4,17 @@ libdb is the community continuation of Berkeley DB. It is an embedded
 transactional key/value store with no server, multi-process shared regions and
 a small footprint. Keep that identity in every change.
 
+## Write permissions
+
+The assistant may commit changes directly to the following files on the lts branch:
+
+- TODO.md
+- MANIFEST.md
+
+All other changes must be delivered as patches for manual review and application.
+
+The assistant must not modify AGENTS.md, create branches, merge pull requests, delete files or rewrite Git history without explicit permission.
+
 ## Release lines (read before any merge, backport, version bump or tag)
 
 There are two lines. Every change belongs to exactly one of them first.
