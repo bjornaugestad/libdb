@@ -1195,8 +1195,7 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
                         rdata->ulen = 0;
                         rdata->data = NULL;
                         return ret;
-                    } else
-                        data.data = rdata->data;
+                    }                         data.data = rdata->data;
                 }
             }
 

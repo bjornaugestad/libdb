@@ -1386,8 +1386,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         if (cmp > 0) {
             if (fld_isset(sflags, SR_EXACT))
                 return DB_NOTFOUND;
-            else
-                indx += P_INDX;
+                            indx += P_INDX;
         }
         if (cmp >= 0)
             goto fast_hit;
@@ -2231,7 +2230,7 @@ split:
          * Check for NOOVERWRITE.  It is possible that there
          * is a key with an empty duplicate page attached.
          */
-        } else if (flags == DB_NOOVERWRITE && !IS_CUR_DELETED(dbc)) {
+        } if (flags == DB_NOOVERWRITE && !IS_CUR_DELETED(dbc)) {
             if (pgnop != NULL && __bam_isopd(dbc, pgnop))
                 ret = __bam_opd_exists(dbc, *pgnop);
             else

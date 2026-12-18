@@ -2301,7 +2301,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                     ret == 0)
                     ret = t_ret;
                 break;
-            } else if (i > adj - 1 && i % adj == 0 && inp[i] == inp[i - adj])
+            } if (i > adj - 1 && i % adj == 0 && inp[i] == inp[i - adj])
                 dbt = repldbt;
             else {
                 /* Don't stop on error. */
@@ -2589,10 +2589,9 @@ static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, 
 
         *freedbtp = 1;
         return (__db_goff(dbc, dbt, bo->tlen, bo->pgno, NULL, NULL));
-    } else {
-        dbt->data = bk->data;
+    }         dbt->data = bk->data;
         dbt->size = bk->len;
-    }
+   
 
     return 0;
 }

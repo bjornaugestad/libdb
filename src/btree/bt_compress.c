@@ -1269,7 +1269,7 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
             if (ret == DB_NOTFOUND) {
                 ret = 0;
                 break;
-            } else if (ret != 0)
+            } if (ret != 0)
                 goto end;
         } else
             /* Seek the ikey position */
@@ -1551,7 +1551,7 @@ static int __bamc_compress_get_next(DBC *dbc, uint32_t flags)
             return DB_NOTFOUND;
         f_clear(&cp->flags, C_COMPRESS_DELETED);
         return 0;
-    } else if (cp->currentKey) {
+    } if (cp->currentKey) {
         ret = __bamc_next_decompress(dbc);
         if (ret != DB_NOTFOUND)
             return ret;
@@ -1569,7 +1569,7 @@ static int __bamc_compress_get_next(DBC *dbc, uint32_t flags)
          */
         __bamc_compress_reset(dbc);
         return DB_NOTFOUND;
-    } else if (ret != 0)
+    } if (ret != 0)
         return ret;
 
     ret = __bamc_start_decompress(dbc);
@@ -1598,7 +1598,7 @@ static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
             return DB_NOTFOUND;
         f_clear(&cp->flags, C_COMPRESS_DELETED);
         return (t->bt_compare(dbp, cp->currentKey, &cp->del_key) == 0 ? 0 : DB_NOTFOUND);
-    } else if (cp->currentKey == 0)
+    } if (cp->currentKey == 0)
         return EINVAL;
 
     /* Check that the next entry has the same key as the previous entry */
@@ -1625,7 +1625,7 @@ static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
          */
         __bamc_compress_reset(dbc);
         return DB_NOTFOUND;
-    } else if (ret != 0)
+    } if (ret != 0)
         return ret;
 
     if ((ret = __bamc_start_decompress(dbc)) != 0)
