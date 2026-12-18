@@ -313,7 +313,6 @@ OBJ = \
 	src/mutex/mut_pthread.o \
 	src/mutex/mut_region.o \
 	src/mutex/mut_stat.o \
-	src/os/os_abs.o \
 	src/os/os_addrinfo.o \
 	src/os/os_aio.o \
 	src/os/os_aio_kqueue.o \

@@ -506,7 +506,7 @@ static int __absname(ENV *env, char *pref, char *name, char **newnamep)
     char *newname;
 
     size_t l_name = strlen(name);
-    isabspath = __os_abspath(name);
+    isabspath = path_is_absolute(name);
     size_t l_pref = isabspath ? 0 : strlen(pref);
 
     /* Malloc space for concatenating the two. */

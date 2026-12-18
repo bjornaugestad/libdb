@@ -234,7 +234,7 @@ char *argv[];
     }
 
     if (log_dir != NULL) {
-        if (db_config && __os_abspath(log_dir)) {
+        if (db_config && path_is_absolute(log_dir)) {
             fprintf(stderr, "%s: %s", progname,
                     DB_STR("5033", "DB_CONFIG must not contain an absolute "
                                    "path for the log directory\n"));

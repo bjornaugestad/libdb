@@ -6,7 +6,6 @@
 extern "C" {
 #endif
 
-int __os_abspath(const char *);
 #if defined(HAVE_REPLICATION_THREADS)
 int __os_getaddrinfo(ENV *, const char *, u_int, const char *, const ADDRINFO *, ADDRINFO **);
 #endif

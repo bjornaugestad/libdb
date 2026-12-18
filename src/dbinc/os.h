@@ -9,9 +9,20 @@
 #ifndef _DB_OS_H_
 #define _DB_OS_H_
 
+#include <assert.h>
+#include <stdbool.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
+
+static inline bool path_is_absolute(const char *path)
+{
+    assert(path != NULL);
+    assert(*path != '\0');
+
+    return *path == '/';
+}
 
 /* Number of times to retry system calls that return EINTR or EBUSY. */
 #define DB_RETRY 100

@@ -327,7 +327,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         }
         bd = bbuf;
     }
-    if (!__os_abspath(dir) && dir != env->env_db_home) {
+    if (!path_is_absolute(dir) && dir != env->env_db_home) {
         /* Build a path name to the source. */
         if ((ret = __os_concat_path(buf, sizeof(buf), env->env_db_home, dir)) != 0) {
             buf[sizeof(buf) - 1] = '\0';
@@ -464,7 +464,7 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
                 goto err;
             backupd = owned_backupd;
         }
-        if (!__os_abspath(logd)) {
+        if (!path_is_absolute(logd)) {
             if ((ret = __os_concat_path(from, sizeof(from), env->env_db_home, logd)) != 0) {
                 from[sizeof(from) - 1] = '\0';
                 __db_errx(env, DB_STR_A("0732", "%s: path too long", "%s"), from);
@@ -645,7 +645,7 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
              * enviroment  -- running recovery with them would
              * corrupt the source files.
              */
-            if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && __os_abspath(*dir)) {
+            if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && path_is_absolute(*dir)) {
                 __db_errx(env,
                           DB_STR_A("0725",
                                    "data directory '%s' is absolute path, not permitted unless "
