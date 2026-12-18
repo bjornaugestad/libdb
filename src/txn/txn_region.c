@@ -24,13 +24,15 @@ int __txn_open(ENV *env)
     int ret;
 
     /* Create/initialize the transaction manager structure. */
-    if ((ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &mgr)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &mgr);
+    if (ret != 0)
         return ret;
     TAILQ_INIT(&mgr->txn_chain);
     mgr->env = env;
 
     /* Join/create the txn region. */
-    if ((ret = __env_region_share(env, &mgr->reginfo)) != 0)
+    ret = __env_region_share(env, &mgr->reginfo);
+    if (ret != 0)
         goto err;
 
     /* If we created the region, initialize it. */
@@ -80,7 +82,8 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
          * The log system has already walked through the last
          * file.  Get the LSN of a checkpoint it may have found.
          */
-        if ((ret = __log_get_cached_ckp_lsn(env, &last_ckp)) != 0)
+        ret = __log_get_cached_ckp_lsn(env, &last_ckp);
+        if (ret != 0)
             return ret;
 
         /*
@@ -91,7 +94,8 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
             return ret;
     }
 
-    if ((ret = __env_alloc(&mgr->reginfo, sizeof(DB_TXNREGION), &mgr->reginfo.primary)) != 0) {
+    ret = __env_alloc(&mgr->reginfo, sizeof(DB_TXNREGION), &mgr->reginfo.primary);
+    if (ret != 0) {
         __db_errx(env, DB_STR("4508", "Unable to allocate memory for the transaction region"));
         return ret;
     }
@@ -195,7 +199,8 @@ int __txn_findlastckp(ENV *env, DB_LSN *lsnp, DB_LSN *max_lsn)
 
     ZERO_LSN(*lsnp);
 
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
 
     /* Get the last LSN. */
@@ -267,7 +272,8 @@ int __txn_env_refresh(ENV *env)
             /* Prepared transactions are OK. */
             txnid = txn->txnid;
             if (((TXN_DETAIL *)txn->td)->status == TXN_PREPARED) {
-                if ((ret = __txn_discard_int(txn)) != 0) {
+                ret = __txn_discard_int(txn);
+                if (ret != 0) {
                     __db_err(env, ret, DB_STR_A("4509", "unable to discard txn %#lx", "%#lx"),
                              (u_long)txnid);
                     break;
@@ -275,7 +281,8 @@ int __txn_env_refresh(ENV *env)
                 continue;
             }
             aborted = 1;
-            if ((t_ret = __txn_abort(txn)) != 0) {
+            t_ret = __txn_abort(txn);
+            if (t_ret != 0) {
                 __db_err(env, t_ret, DB_STR_A("4510", "unable to abort transaction %#lx", "%#lx"),
                          (u_long)txnid);
                 ret = __env_panic(env, t_ret);

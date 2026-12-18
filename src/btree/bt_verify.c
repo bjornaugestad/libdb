@@ -33,7 +33,8 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
     ENV *env = dbp->env;
     isbad = 0;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     /*
@@ -41,7 +42,8 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
      * common fields.  However, we used the on-disk metadata page, it may
      * have been stale.  We now have the page from mpool, so check that.
      */
-    if ((ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags)) != 0) {
+    ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -216,7 +218,8 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     ENV *env = dbp->env;
     isbad = 0;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     if (page_get_type(h) != P_LRECNO) {
@@ -228,7 +231,8 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
      * Verify (and, if relevant, save off) page fields common to
      * all PAGEs.
      */
-    if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
+    ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -239,7 +243,8 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
      * Verify inp[].  Return immediately if it returns DB_VERIFY_BAD;
      * further checks are dangerous.
      */
-    if ((ret = __bam_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0)
+    ret = __bam_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags);
+    if (ret != 0)
         goto err;
 
     if (f_isset(pip->flags, VRFY_HAS_DUPS)) {
@@ -305,7 +310,8 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     ENV *env = dbp->env;
     isbad = 0;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     switch (page_get_type(h)) {
@@ -323,7 +329,8 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
      * Verify (and, if relevant, save off) page fields common to
      * all PAGEs.
      */
-    if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
+    ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -343,7 +350,8 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
      * Verify inp[].
      */
     if (page_get_type(h) == P_IRECNO) {
-        if ((ret = __ram_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0)
+        ret = __ram_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags);
+        if (ret != 0)
             goto err;
     } else if ((ret = __bam_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0) {
         if (ret == DB_VERIFY_BAD)
@@ -394,7 +402,8 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     nentries = 0;
     pagelayout = NULL;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     if (page_get_type(h) != P_IRECNO) {
@@ -443,7 +452,8 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             child.pgno = ri->pgno;
             child.type = V_RECNO;
             child.nrecs = ri->nrecs;
-            if ((ret = __db_vrfy_childput(vdp, pgno, &child)) != 0)
+            ret = __db_vrfy_childput(vdp, pgno, &child);
+            if (ret != 0)
                 goto err;
         } else {
             EPRINT((env,
@@ -503,7 +513,8 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     isbad = isdupitem = 0;
     nentries = 0;
     memset(&child, 0, sizeof(VRFY_CHILDINFO));
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     switch (page_get_type(h)) {
@@ -536,7 +547,8 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
      * it and the region immediately after it.
      */
     himark = dbp->pgsize;
-    if ((ret = __os_calloc(env, dbp->pgsize, sizeof(pagelayout[0]), &pagelayout)) != 0)
+    ret = __os_calloc(env, dbp->pgsize, sizeof(pagelayout[0]), &pagelayout);
+    if (ret != 0)
         goto err;
     for (i = 0; i < page_get_entries(h); i++) {
         switch (ret = __db_vrfy_inpitem(dbp, h, pgno, i, 1, flags, &himark, &offset)) {
@@ -720,7 +732,8 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             child.pgno = bo->pgno;
             child.type = (b_type(bk->type) == B_OVERFLOW ? V_OVERFLOW : V_DUPLICATE);
             child.tlen = bo->tlen;
-            if ((ret = __db_vrfy_childput(vdp, pgno, &child)) != 0)
+            ret = __db_vrfy_childput(vdp, pgno, &child);
+            if (ret != 0)
                 goto err;
             break;
         default:
@@ -853,7 +866,8 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
      * NUM_ENT isn't safe.
      */
     if (vdp != NULL) {
-        if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+        ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+        if (ret != 0)
             return ret;
         nentries = pip->entries;
     } else
@@ -903,7 +917,8 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
                     func = dupfunc;
                 else if (bt->bt_compare != NULL)
                     func = bt->bt_compare;
-                if ((ret = __memp_fput(mpf, vdp->thread_info, child, DB_PRIORITY_UNCHANGED)) != 0)
+                ret = __memp_fput(mpf, vdp->thread_info, child, DB_PRIORITY_UNCHANGED);
+                if (ret != 0)
                     goto err;
             } else if (bt->bt_compare != NULL)
                 func = bt->bt_compare;
@@ -1189,10 +1204,12 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
     mip = rip = 0;
     DB *pgset = vdp->pgset;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &mip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &mip);
+    if (ret != 0)
         return ret;
 
-    if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, meta_pgno, (int *)&p)) != 0)
+    ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, meta_pgno, (int *)&p);
+    if (ret != 0)
         goto err;
     if (p != 0) {
         EPRINT((env, DB_STR_A("1069", "Page %lu: btree metadata page observed twice", "%lu"),
@@ -1200,7 +1217,8 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
         ret = DB_VERIFY_BAD;
         goto err;
     }
-    if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, meta_pgno)) != 0)
+    ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, meta_pgno);
+    if (ret != 0)
         goto err;
 
     root = mip->root;
@@ -1212,7 +1230,8 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
         goto err;
     }
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, root, &rip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, root, &rip);
+    if (ret != 0)
         goto err;
 
     switch (rip->type) {
@@ -1316,7 +1335,8 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
     if (!flags_isset(flags, DB_SALVAGE))
         __db_vrfy_struct_feedback(dbp, vdp);
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     cc = NULL;
@@ -1443,7 +1463,8 @@ bad_prev:
          * Overflow pages are common to all three leaf types;
          * traverse the child list, looking for overflows.
          */
-        if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
+        ret = __db_vrfy_childcursor(vdp, &cc);
+        if (ret != 0)
             goto err;
         for (ret = __db_vrfy_ccset(cc, pgno, &child); ret == 0; ret = __db_vrfy_ccnext(cc, &child))
             if (child->type == V_OVERFLOW &&
@@ -1455,7 +1476,8 @@ bad_prev:
                     goto done;
             }
 
-        if ((ret = __db_vrfy_ccclose(cc)) != 0)
+        ret = __db_vrfy_ccclose(cc);
+        if (ret != 0)
             goto err;
         cc = NULL;
 
@@ -1497,14 +1519,16 @@ bad_prev:
                  * We correctly have dups.  If any are off-page,
                  * traverse those btrees recursively.
                  */
-                if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
+                ret = __db_vrfy_childcursor(vdp, &cc);
+                if (ret != 0)
                     goto err;
                 for (ret = __db_vrfy_ccset(cc, pgno, &child); ret == 0;
                      ret = __db_vrfy_ccnext(cc, &child)) {
                     stflags = flags | DB_ST_RECNUM | DB_ST_DUPSET;
                     /* Skip any overflow entries. */
                     if (child->type == V_DUPLICATE) {
-                        if ((ret = __db_vrfy_duptype(dbp, vdp, child->pgno, stflags)) != 0) {
+                        ret = __db_vrfy_duptype(dbp, vdp, child->pgno, stflags);
+                        if (ret != 0) {
                             isbad = 1;
                             /* Next child. */
                             continue;
@@ -1520,7 +1544,8 @@ bad_prev:
                     }
                 }
 
-                if ((ret = __db_vrfy_ccclose(cc)) != 0)
+                ret = __db_vrfy_ccclose(cc);
+                if (ret != 0)
                     goto err;
                 cc = NULL;
 
@@ -1581,7 +1606,8 @@ bad_prev:
      * recurse, keeping a running count of nrecs and making sure the level
      * is always reasonable.
      */
-    if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
+    ret = __db_vrfy_childcursor(vdp, &cc);
+    if (ret != 0)
         goto err;
     for (ret = __db_vrfy_ccset(cc, pgno, &child); ret == 0; ret = __db_vrfy_ccnext(cc, &child))
         if (child->type == V_RECNO) {
@@ -1678,7 +1704,8 @@ bad_prev:
                     }
         }
 
-    if ((ret = __db_vrfy_ccclose(cc)) != 0)
+    ret = __db_vrfy_ccclose(cc);
+    if (ret != 0)
         goto err;
     cc = NULL;
 
@@ -1773,7 +1800,8 @@ done:
          */
         if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             goto err;
-        if ((ret = __bam_vrfy_itemorder(dbp, vdp, vdp->thread_info, h, pgno, 0, 1, 0, flags)) != 0)
+        ret = __bam_vrfy_itemorder(dbp, vdp, vdp->thread_info, h, pgno, 0, 1, 0, flags);
+        if (ret != 0)
             goto err;
         f_clear(&pip->flags, VRFY_INCOMPLETE);
     }
@@ -1821,7 +1849,8 @@ done:
         if (func == NULL)
             func = __bam_defcmp;
 
-        if ((ret = __bam_vrfy_treeorder(dbp, vdp->thread_info, h, l, r, func, flags)) != 0) {
+        ret = __bam_vrfy_treeorder(dbp, vdp->thread_info, h, l, r, func, flags);
+        if (ret != 0) {
             if (ret == DB_VERIFY_BAD)
                 isbad = 1;
             else
@@ -1849,7 +1878,8 @@ done:
         *nrecsp = nrecs;
 
     pgset = vdp->pgset;
-    if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &p)) != 0)
+    ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &p);
+    if (ret != 0)
         goto err;
     if (p != 0) {
         isbad = 1;
@@ -1961,7 +1991,8 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
             goto err;
         }
 
-        if ((ret = __bam_cmp(dbc, &dbt, h, 0, func, &cmp)) == 0) {
+        ret = __bam_cmp(dbc, &dbt, h, 0, func, &cmp);
+        if (ret == 0) {
             if (cmp > 0) {
                 EPRINT((env,
                         DB_STR_A("1092",
@@ -1994,7 +2025,8 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
             goto err;
         }
 
-        if ((ret = __bam_cmp(dbc, &dbt, h, last, func, &cmp)) == 0) {
+        ret = __bam_cmp(dbc, &dbt, h, last, func, &cmp);
+        if (ret == 0) {
             if (cmp < 0) {
                 EPRINT((env,
                         DB_STR_A("1094",
@@ -2139,7 +2171,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 #ifdef HAVE_COMPRESSION
             last_key = NULL;
 #endif
-            if ((t_ret = __db_vrfy_prdbt(&unknown_key, 0, " ", handle, callback, 0, 0, vdp)) != 0) {
+            t_ret = __db_vrfy_prdbt(&unknown_key, 0, " ", handle, callback, 0, 0, vdp);
+            if (t_ret != 0) {
                 if (ret == 0)
                     ret = t_ret;
                 goto err;
@@ -2157,7 +2190,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 #ifdef HAVE_COMPRESSION
             last_key = unknown_dup_key ? NULL : key;
 #endif
-            if ((t_ret = __db_vrfy_prdbt(key, 0, " ", handle, callback, 0, 0, vdp)) != 0) {
+            t_ret = __db_vrfy_prdbt(key, 0, " ", handle, callback, 0, 0, vdp);
+            if (t_ret != 0) {
                 if (ret == 0)
                     ret = t_ret;
                 goto err;
@@ -2228,7 +2262,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
             if (DB_IS_COMPRESSED(dbp) && last_key != NULL && (key != NULL || (i % P_INDX == 1))) {
                 /* Decompress the key/data pair  - the key
                    is in last_key, and the data is in dbt */
-                if ((t_ret = __bam_compress_salvage(dbp, vdp, handle, callback, last_key, &dbt)) !=
+                t_ret = __bam_compress_salvage(dbp, vdp, handle, callback, last_key, &dbt);
+                if (t_ret !=
                     0) {
                     if (t_ret == DB_VERIFY_FATAL) {
                         if (ret == 0)
@@ -2242,7 +2277,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                 }
             } else {
                 if (key == NULL && i % P_INDX == 0) {
-                    if ((ret = __os_realloc(env, dbt.size, &kcpy.data)) != 0)
+                    ret = __os_realloc(env, dbt.size, &kcpy.data);
+                    if (ret != 0)
                         goto err;
                     memcpy(kcpy.data, dbt.data, dbt.size);
                     kcpy.size = dbt.size;
@@ -2250,7 +2286,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                 }
 #endif
 
-                if ((t_ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp)) != 0) {
+                t_ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp);
+                if (t_ret != 0) {
                     if (ret == 0)
                         ret = t_ret;
                     goto err;
@@ -2310,7 +2347,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                  */
                 if (i % P_INDX == 0) {
                     if (t_ret == 0) {
-                        if ((t_ret = __os_realloc(env, dbt.size, &repldbt.data)) != 0) {
+                        t_ret = __os_realloc(env, dbt.size, &repldbt.data);
+                        if (t_ret != 0) {
                             if (ret == 0)
                                 ret = t_ret;
                             goto err;
@@ -2331,7 +2369,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
                 (key != NULL || (i % P_INDX == 1))) {
                 /* Decompress the key/data pair  - the key
                    is in last_key, and the data is in dbt */
-                if ((t_ret = __bam_compress_salvage(dbp, vdp, handle, callback, last_key, &dbt)) !=
+                t_ret = __bam_compress_salvage(dbp, vdp, handle, callback, last_key, &dbt);
+                if (t_ret !=
                     0) {
                     if (t_ret == DB_VERIFY_FATAL) {
                         if (ret == 0)
@@ -2346,7 +2385,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
             } else {
                 if (key == NULL && i % P_INDX == 0) {
                     if (t_ret == 0) {
-                        if ((ret = __os_realloc(env, dbt.size, &kcpy.data)) != 0)
+                        ret = __os_realloc(env, dbt.size, &kcpy.data);
+                        if (ret != 0)
                             goto err;
                         memcpy(kcpy.data, dbt.data, dbt.size);
                         kcpy.size = dbt.size;
@@ -2425,13 +2465,15 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
         switch (page_get_type(h)) {
         case P_IBTREE:
             bi = get_binternal(dbp, h, i);
-            if ((t_ret = __db_salvage_duptree(dbp, vdp, bi->pgno, key, handle, callback, flags)) !=
+            t_ret = __db_salvage_duptree(dbp, vdp, bi->pgno, key, handle, callback, flags);
+            if (t_ret !=
                 0)
                 ret = t_ret;
             break;
         case P_IRECNO:
             ri = get_rinternal(dbp, h, i);
-            if ((t_ret = __db_salvage_duptree(dbp, vdp, ri->pgno, key, handle, callback, flags)) !=
+            t_ret = __db_salvage_duptree(dbp, vdp, ri->pgno, key, handle, callback, flags);
+            if (t_ret !=
                 0)
                 ret = t_ret;
             break;
@@ -2504,7 +2546,8 @@ int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, 
             goto err;
         }
 
-        if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+        ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED);
+        if (ret != 0)
             err_ret = ret;
         h = NULL;
     }
@@ -2520,7 +2563,8 @@ traverse:
             break;
         }
 
-        if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, current, (int *)&p)) != 0)
+        ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, current, (int *)&p);
+        if (ret != 0)
             goto err;
 
         if (p != 0) {
@@ -2531,11 +2575,13 @@ traverse:
              */
             break;
         }
-        if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, current)) != 0)
+        ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, current);
+        if (ret != 0)
             goto err;
 
         current = page_get_next_pgno(h);
-        if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+        ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED);
+        if (ret != 0)
             err_ret = ret;
         h = NULL;
     }

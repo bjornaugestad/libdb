@@ -37,7 +37,8 @@ int __memp_open(ENV *env, int create_ok)
     __memp_region_size(env, &max_size, &htab_buckets);
 
     /* Create and initialize the DB_MPOOL structure. */
-    if ((ret = __os_calloc(env, 1, sizeof(*dbmp), &dbmp)) != 0)
+    ret = __os_calloc(env, 1, sizeof(*dbmp), &dbmp);
+    if (ret != 0)
         return ret;
     LIST_INIT(&dbmp->dbregq);
     TAILQ_INIT(&dbmp->dbmfq);
@@ -60,7 +61,8 @@ int __memp_open(ENV *env, int create_ok)
 
     if (create_ok)
         f_set(&(&reginfo)->flags, REGION_CREATE_OK);
-    if ((ret = __env_region_attach(env, &reginfo, reg_size, max_size)) != 0)
+    ret = __env_region_attach(env, &reginfo, reg_size, max_size);
+    if (ret != 0)
         goto err;
     cache_size = reginfo.rp->max;
     if (env_isset_flags(env, ENV_PRIVATE))
@@ -77,7 +79,8 @@ int __memp_open(ENV *env, int create_ok)
          * clear the wrong entries on error.
          */
         max_nreg = __memp_max_regions(env);
-        if ((ret = __os_calloc(env, max_nreg, sizeof(REGINFO), &dbmp->reginfo)) != 0)
+        ret = __os_calloc(env, max_nreg, sizeof(REGINFO), &dbmp->reginfo);
+        if (ret != 0)
             goto err;
         /* Make sure we don't clear the wrong entries on error. */
         dbmp->reginfo[0] = reginfo;
@@ -85,7 +88,8 @@ int __memp_open(ENV *env, int create_ok)
             dbmp->reginfo[i].id = INVALID_REGION_ID;
 
         /* Initialize the first region. */
-        if ((ret = __memp_init(env, dbmp, 0, htab_buckets, max_nreg)) != 0)
+        ret = __memp_init(env, dbmp, 0, htab_buckets, max_nreg);
+        if (ret != 0)
             goto err;
 
         /*
@@ -100,12 +104,14 @@ int __memp_open(ENV *env, int create_ok)
             dbmp->reginfo[i].type = REGION_TYPE_MPOOL;
             dbmp->reginfo[i].id = INVALID_REGION_ID;
             dbmp->reginfo[i].flags = REGION_CREATE_OK;
-            if ((ret = __env_region_attach(env, &dbmp->reginfo[i], reg_size, max_size)) != 0)
+            ret = __env_region_attach(env, &dbmp->reginfo[i], reg_size, max_size);
+            if (ret != 0)
                 goto err;
             if (env_isset_flags(env, ENV_PRIVATE))
                 dbmp->reginfo[i].max_alloc = max_size;
             cache_size += dbmp->reginfo[i].rp->max;
-            if ((ret = __memp_init(env, dbmp, i, htab_buckets, max_nreg)) != 0)
+            ret = __memp_init(env, dbmp, i, htab_buckets, max_nreg);
+            if (ret != 0)
                 goto err;
 
             regids[i] = dbmp->reginfo[i].id;
@@ -120,7 +126,8 @@ int __memp_open(ENV *env, int create_ok)
          */
         mp = R_ADDR(&reginfo, reginfo.rp->primary);
         dbenv->mp_ncache = mp->nreg;
-        if ((ret = __os_calloc(env, mp->max_nreg, sizeof(REGINFO), &dbmp->reginfo)) != 0)
+        ret = __os_calloc(env, mp->max_nreg, sizeof(REGINFO), &dbmp->reginfo);
+        if (ret != 0)
             goto err;
         /* Make sure we don't clear the wrong entries on error. */
         for (i = 0; i < dbenv->mp_ncache; ++i)
@@ -134,7 +141,8 @@ int __memp_open(ENV *env, int create_ok)
             dbmp->reginfo[i].type = REGION_TYPE_MPOOL;
             dbmp->reginfo[i].id = regids[i];
             dbmp->reginfo[i].flags = REGION_JOIN_OK;
-            if ((ret = __env_region_attach(env, &dbmp->reginfo[i], 0, 0)) != 0)
+            ret = __env_region_attach(env, &dbmp->reginfo[i], 0, 0);
+            if (ret != 0)
                 goto err;
         }
     }
@@ -152,7 +160,8 @@ int __memp_open(ENV *env, int create_ok)
     env->env_mp_handle = dbmp;
 
     /* A process joining the region may reset the mpool configuration. */
-    if ((ret = __memp_init_config(env, mp)) != 0)
+    ret = __memp_init_config(env, mp);
+    if (ret != 0)
         return ret;
 
     /*
@@ -207,7 +216,8 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
     DB_ENV *dbenv = env->env_dbenv;
 
     REGINFO *infop = &dbmp->reginfo[reginfo_off];
-    if ((ret = __env_alloc(infop, sizeof(MPOOL), &infop->primary)) != 0)
+    ret = __env_alloc(infop, sizeof(MPOOL), &infop->primary);
+    if (ret != 0)
         goto mem_err;
     infop->rp->primary = R_OFFSET(infop, infop->primary);
     mp = infop->primary;
@@ -221,7 +231,8 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
 
         mp->nreg = dbenv->mp_ncache;
         mp->max_nreg = max_nreg;
-        if ((ret = __env_alloc(&dbmp->reginfo[0], max_nreg * sizeof(uint32_t), &p)) != 0)
+        ret = __env_alloc(&dbmp->reginfo[0], max_nreg * sizeof(uint32_t), &p);
+        if (ret != 0)
             goto mem_err;
         mp->regids = R_OFFSET(dbmp->reginfo, p);
         mp->nbuckets = dbenv->mp_ncache * htab_buckets;
@@ -271,7 +282,8 @@ no_prealloc:
         mtx_base += reginfo_off * dbenv->mp_mtxcount;
 
     /* Allocate hash table space and initialize it. */
-    if ((ret = __env_alloc(infop, htab_buckets * sizeof(DB_MPOOL_HASH), &htab)) != 0)
+    ret = __env_alloc(infop, htab_buckets * sizeof(DB_MPOOL_HASH), &htab);
+    if (ret != 0)
         goto mem_err;
     mp->htab = R_OFFSET(infop, htab);
     for (i = 0; i < htab_buckets; i++) {
@@ -308,7 +320,8 @@ no_prealloc:
      * the cache becomes full of pages and we don't even have the 28 bytes
      * (or so) available to allocate a frozen buffer header.
      */
-    if ((ret = __env_alloc(infop, sizeof(BH_FROZEN_ALLOC) + sizeof(BH_FROZEN_PAGE), &frozen)) != 0)
+    ret = __env_alloc(infop, sizeof(BH_FROZEN_ALLOC) + sizeof(BH_FROZEN_PAGE), &frozen);
+    if (ret != 0)
         goto mem_err;
     SH_TAILQ_INSERT_TAIL(&mp->alloc_frozen, frozen, links);
     frozen_bhp = (BH *)(frozen + 1);

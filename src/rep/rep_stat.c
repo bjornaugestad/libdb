@@ -217,7 +217,8 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     *statp = NULL;
 
     /* Allocate a stat struct to return to the user. */
-    if ((ret = __os_umalloc(env, sizeof(DB_REP_STAT), &stats)) != 0)
+    ret = __os_umalloc(env, sizeof(DB_REP_STAT), &stats);
+    if (ret != 0)
         return ret;
 
     /* Read the atomic counters without blocking message processing. */
@@ -358,7 +359,8 @@ static int __rep_print_stats(ENV *env, uint32_t flags)
     int is_client, ret;
     char *p;
 
-    if ((ret = __rep_stat(env, &sp, flags)) != 0)
+    ret = __rep_stat(env, &sp, flags);
+    if (ret != 0)
         return ret;
 
     if (flags_isset(flags, DB_STAT_ALL))
@@ -633,7 +635,8 @@ static int __rep_stat_summary_print(ENV *env)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
     ret = 0;
-    if ((ret = __rep_stat(env, &sp, 0)) == 0) {
+    ret = __rep_stat(env, &sp, 0);
+    if (ret == 0) {
         PRINT_STATUS(sp, is_client);
         if (is_client)
             PRINT_STARTUPCOMPLETE(sp);

@@ -70,7 +70,8 @@ int __env_failchk_int(DB_ENV *dbenv)
      * We check for dead threads in the API first as this would be likely
      * to hang other things we try later, like locks and transactions.
      */
-    if ((ret = __env_in_api(env)) != 0)
+    ret = __env_in_api(env);
+    if (ret != 0)
         goto err;
 
     if (LOCKING_ON(env) && (ret = __lock_failchk(env)) != 0)
@@ -79,7 +80,8 @@ int __env_failchk_int(DB_ENV *dbenv)
     if (TXN_ON(env) && ((ret = __txn_failchk(env)) != 0 || (ret = __dbreg_failchk(env)) != 0))
         goto err;
 
-    if ((ret = __memp_failchk(env)) != 0)
+    ret = __memp_failchk(env);
+    if (ret != 0)
         goto err;
 
 #ifdef HAVE_REPLICATION_THREADS
@@ -191,14 +193,16 @@ int __env_thread_init(ENV *env, int during_creation)
             return EINVAL;
         }
 
-        if ((ret = __env_alloc(infop, sizeof(THREAD_INFO), &thread)) != 0) {
+        ret = __env_alloc(infop, sizeof(THREAD_INFO), &thread);
+        if (ret != 0) {
             __db_err(env, ret, DB_STR("1506", "unable to allocate a thread status block"));
             return ret;
         }
         memset(thread, 0, sizeof(*thread));
         renv->thread_off = R_OFFSET(infop, thread);
         thread->thr_nbucket = __db_tablesize(dbenv->thr_max / 8);
-        if ((ret = __env_alloc(infop, thread->thr_nbucket * sizeof(DB_HASHTAB), &htab)) != 0)
+        ret = __env_alloc(infop, thread->thr_nbucket * sizeof(DB_HASHTAB), &htab);
+        if (ret != 0)
             return ret;
         thread->thr_hashoff = R_OFFSET(infop, htab);
         __db_hashinit(htab, thread->thr_nbucket);
@@ -395,7 +399,8 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
         }
 
         thread->thr_count++;
-        if ((ret = __env_alloc(infop, sizeof(DB_THREAD_INFO), &ip)) == 0) {
+        ret = __env_alloc(infop, sizeof(DB_THREAD_INFO), &ip);
+        if (ret == 0) {
             memset(ip, 0, sizeof(*ip));
             /*
              * This assumes we can link atomically since we do

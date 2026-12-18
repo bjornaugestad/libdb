@@ -47,13 +47,15 @@ int __crypto_region_init(ENV *env)
          */
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        if ((ret = __env_alloc(infop, sizeof(CIPHER), &cipher)) != 0) {
+        ret = __env_alloc(infop, sizeof(CIPHER), &cipher);
+        if (ret != 0) {
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
                 return DB_RUNRECOVERY;
             return ret;
         }
         memset(cipher, 0, sizeof(*cipher));
-        if ((ret = __env_alloc(infop, dbenv->passwd_len, &sh_passwd)) != 0) {
+        ret = __env_alloc(infop, dbenv->passwd_len, &sh_passwd);
+        if (ret != 0) {
             __env_alloc_free(infop, cipher);
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
                 return DB_RUNRECOVERY;

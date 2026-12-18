@@ -235,7 +235,8 @@ master:
         REP_SYSTEM_UNLOCK(env);
         goto master;
     }
-    if ((ret = __rep_elect_init(env, nsites, ack, &in_progress, &orig_tally)) != 0)
+    ret = __rep_elect_init(env, nsites, ack, &in_progress, &orig_tally);
+    if (ret != 0)
         goto unlck_lv;
     /*
      * If another thread is in the middle of an election we
@@ -299,9 +300,11 @@ master:
      * instead of rep_lockout_msg because we do not want to
      * lockout all incoming messages, like other VOTEs!
      */
-    if ((ret = __rep_lockout_apply(env, rep, 0)) != 0)
+    ret = __rep_lockout_apply(env, rep, 0);
+    if (ret != 0)
         goto err_locked;
-    if ((ret = __rep_lockout_archive(env, rep)) != 0)
+    ret = __rep_lockout_archive(env, rep);
+    if (ret != 0)
         goto err_locked;
 
     /*
@@ -350,7 +353,8 @@ master:
         /*
          * Use the last commit record as the LSN in the vote.
          */
-        if ((ret = __log_cursor(env, &logc)) != 0)
+        ret = __log_cursor(env, &logc);
+        if (ret != 0)
             goto err_locked;
         /*
          * If we've walked back and there are no commit records,
@@ -364,7 +368,8 @@ master:
             ret = t_ret;
         if (ret != 0)
             goto err_locked;
-        if ((ret = __rep_get_datagen(env, &data_gen)) != 0)
+        ret = __rep_get_datagen(env, &data_gen);
+        if (ret != 0)
             goto err_locked;
     }
 
@@ -374,11 +379,13 @@ master:
      * so that if we crash we can never participate in this egen
      * again.
      */
-    if ((ret = __rep_write_egen(env, rep, egen + 1)) != 0)
+    ret = __rep_write_egen(env, rep, egen + 1);
+    if (ret != 0)
         goto err_locked;
 
     /* Tally our own vote */
-    if ((ret = __rep_tally(env, rep, rep->eid, &rep->sites, egen, 1)) != 0) {
+    ret = __rep_tally(env, rep, rep->eid, &rep->sites, egen, 1);
+    if (ret != 0) {
         /*
          * __rep_tally is telling us that this vote is a duplicate.  But
          * this is our own vote in this case, and that should be
@@ -728,7 +735,8 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * Record this vote.  If we're ignoring it, there's nothing more we need
      * to do.
      */
-    if ((ret = __rep_tally(env, rep, eid, &rep->sites, vi->egen, 1)) != 0) {
+    ret = __rep_tally(env, rep, eid, &rep->sites, vi->egen, 1);
+    if (ret != 0) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Tally returned %d, sites %d", ret, rep->sites));
         if (ret == DB_REP_IGNORE)
             ret = 0;
@@ -906,7 +914,8 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     /*
      * __rep_tally takes care of cases 2, 3 and 4.
      */
-    if ((ret = __rep_tally(env, rep, eid, &rep->votes, vi->egen, 2)) != 0) {
+    ret = __rep_tally(env, rep, eid, &rep->votes, vi->egen, 2);
+    if (ret != 0) {
         if (ret == DB_REP_IGNORE)
             ret = 0;
         goto err;
@@ -1282,11 +1291,13 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
      * one for VOTE2's.  Always grow them in tandem, because if we
      * get more VOTE1's we'll always expect more VOTE2's then too.
      */
-    if ((ret = __env_alloc(infop, (size_t)nalloc * sizeof(REP_VTALLY), &tally)) == 0) {
+    ret = __env_alloc(infop, (size_t)nalloc * sizeof(REP_VTALLY), &tally);
+    if (ret == 0) {
         if (rep->tally_off != INVALID_ROFF)
             __env_alloc_free(infop, R_ADDR(infop, rep->tally_off));
         rep->tally_off = R_OFFSET(infop, tally);
-        if ((ret = __env_alloc(infop, (size_t)nalloc * sizeof(REP_VTALLY), &tally)) == 0) {
+        ret = __env_alloc(infop, (size_t)nalloc * sizeof(REP_VTALLY), &tally);
+        if (ret == 0) {
             /* Success */
             if (rep->v2tally_off != INVALID_ROFF)
                 __env_alloc_free(infop, R_ADDR(infop, rep->v2tally_off));

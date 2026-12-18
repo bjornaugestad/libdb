@@ -88,7 +88,8 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 
     /* Check if it is a shut-down site, if so, clean the resources. */
     if (db_rep->repmgr_status == stopped) {
-        if ((ret = __repmgr_stop(env)) != 0) {
+        ret = __repmgr_stop(env);
+        if (ret != 0) {
             __db_errx(env, DB_STR("3638", "Could not clean up repmgr"));
             return ret;
         }
@@ -96,7 +97,8 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
     }
 
     db_rep->init_policy = flags;
-    if ((ret = __rep_set_transport_int(env, db_rep->self_eid, __repmgr_send)) != 0)
+    ret = __rep_set_transport_int(env, db_rep->self_eid, __repmgr_send);
+    if (ret != 0)
         return ret;
     if (!REPMGR_INITED(db_rep) && (ret = __repmgr_init(env)) != 0)
         return ret;
@@ -269,7 +271,8 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         nthreads = min;
 
     if (is_listener) {
-        if ((ret = __repmgr_listen(env)) != 0)
+        ret = __repmgr_listen(env);
+        if (ret != 0)
             goto err;
         /*
          * Make some sort of call to rep_start before starting message
@@ -320,13 +323,15 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         db_rep->aelect_threads = ELECT_THREADS_ALLOC;
         STAT(rep->mstat.st_max_elect_threads = ELECT_THREADS_ALLOC);
 
-        if ((ret = __os_calloc(env, (u_int)nthreads, sizeof(REPMGR_RUNNABLE *),
-                               &db_rep->messengers)) != 0)
+        ret = __os_calloc(env, (u_int)nthreads, sizeof(REPMGR_RUNNABLE *),
+                               &db_rep->messengers);
+        if (ret != 0)
             goto err;
         db_rep->athreads = (u_int)nthreads;
 
         db_rep->nthreads = 0;
-        if ((ret = __repmgr_start_msg_threads(env, (u_int)nthreads)) != 0)
+        ret = __repmgr_start_msg_threads(env, (u_int)nthreads);
+        if (ret != 0)
             goto err;
 
         if (need_masterseek) {
@@ -351,7 +356,8 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         locked = FALSE;
     }
     /* All processes (even non-listeners) need a select() thread. */
-    if ((ret = __repmgr_start_selector(env)) == 0)
+    ret = __repmgr_start_selector(env);
+    if (ret == 0)
         return is_listener ? 0 : DB_REP_IGNORE;
 
 err:
@@ -404,11 +410,13 @@ static int __repmgr_start_msg_threads(ENV *env, u_int n)
     DB_REP *db_rep = env->env_rep_handle;
     DB_ASSERT(env, db_rep->athreads >= n);
     while (db_rep->nthreads < n) {
-        if ((ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &messenger)) != 0)
+        ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &messenger);
+        if (ret != 0)
             return ret;
 
         messenger->run = __repmgr_msg_thread;
-        if ((ret = __repmgr_thread_start(env, messenger)) != 0) {
+        ret = __repmgr_thread_start(env, messenger);
+        if (ret != 0) {
             free(messenger);
             return ret;
         }
@@ -470,7 +478,8 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
          * unless we already have enough unused space available.
          */
         if (db_rep->athreads < nth) {
-            if ((ret = __os_realloc(env, sizeof(REPMGR_RUNNABLE *) * nth, &db_rep->messengers)) !=
+            ret = __os_realloc(env, sizeof(REPMGR_RUNNABLE *) * nth, &db_rep->messengers);
+            if (ret !=
                 0)
                 goto out;
             db_rep->athreads = nth;
@@ -498,10 +507,12 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
          * trying (even if errors) so that we definitely free the
          * memory.
          */
-        if ((ret = __repmgr_wake_msngers(env, nth)) != 0)
+        ret = __repmgr_wake_msngers(env, nth);
+        if (ret != 0)
             goto out;
         delta = db_rep->nthreads - nth;
-        if ((ret = __os_calloc(env, (size_t)delta, sizeof(REPMGR_RUNNABLE *), &th)) != 0)
+        ret = __os_calloc(env, (size_t)delta, sizeof(REPMGR_RUNNABLE *), &th);
+        if (ret != 0)
             goto out;
         for (i = 0; i < delta; i++) {
             th[i] = db_rep->messengers[nth + i];
@@ -558,7 +569,8 @@ int __repmgr_autostart(ENV *env)
      * might as well set it properly.
      */
     db_rep->self_eid = rep->eid;
-    if ((ret = __rep_set_transport_int(env, db_rep->self_eid, __repmgr_send)) != 0)
+    ret = __rep_set_transport_int(env, db_rep->self_eid, __repmgr_send);
+    if (ret != 0)
         goto out;
 
     if (db_rep->selector == NULL && db_rep->repmgr_status != running)
@@ -575,7 +587,8 @@ int __repmgr_start_selector(ENV *env)
     int ret;
 
     DB_REP *db_rep = env->env_rep_handle;
-    if ((ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &selector)) != 0)
+    ret = __os_calloc(env, 1, sizeof(REPMGR_RUNNABLE), &selector);
+    if (ret != 0)
         return ret;
     selector->run = __repmgr_select_thread;
 
@@ -585,7 +598,8 @@ int __repmgr_start_selector(ENV *env)
      * racing with it).
      */
     db_rep->selector = selector;
-    if ((ret = __repmgr_thread_start(env, selector)) != 0) {
+    ret = __repmgr_thread_start(env, selector);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR("3645", "can't start selector thread"));
         free(selector);
         db_rep->selector = NULL;
@@ -692,7 +706,8 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
         if (REP_ON(env)) {
             if (rep->perm_policy != policy) {
                 rep->perm_policy = policy;
-                if ((ret = __repmgr_bcast_parm_refresh(env)) != 0)
+                ret = __repmgr_bcast_parm_refresh(env);
+                if (ret != 0)
                     return ret;
             }
         } else
@@ -765,7 +780,8 @@ int __repmgr_stop_threads(ENV *env)
 
     db_rep->repmgr_status = stopped;
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Stopping repmgr threads"));
-    if ((ret = __repmgr_signal(&db_rep->check_election)) != 0)
+    ret = __repmgr_signal(&db_rep->check_election);
+    if (ret != 0)
         return ret;
 
     /*
@@ -773,7 +789,8 @@ int __repmgr_stop_threads(ENV *env)
      * Windows.  (We don't need to wake per-thread Event Objects here, as we
      * did in the case of only wanting to stop a subset of msg threads.)
      */
-    if ((ret = __repmgr_signal(&db_rep->msg_avail)) != 0)
+    ret = __repmgr_signal(&db_rep->msg_avail);
+    if (ret != 0)
         return ret;
 
     if ((ret = __repmgr_each_connection(env, kick_blockers, NULL, TRUE)) != 0)
@@ -896,7 +913,8 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
     REPMGR_CONNECTION *conn = NULL;
 
     ENV *env = dbenv->env;
-    if ((ret = __db_fchk(env, "DB_ENV->repmgr_channel", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_ENV->repmgr_channel", flags, 0);
+    if (ret != 0)
         return ret;
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -955,7 +973,8 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
          * BROADCAST) we need a mutex for dynamic messing with
          * connections that could happen later.
          */
-        if ((ret = __repmgr_create_mutex(env, &channel->c.conns.mutex)) != 0)
+        ret = __repmgr_create_mutex(env, &channel->c.conns.mutex);
+        if (ret != 0)
             goto err;
 
         if (conn != NULL) {
@@ -963,8 +982,9 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
              * Allocate enough array elements to use cur_eid as an
              * index; save the number of slots allocated as "cnt."
              */
-            if ((ret = __os_calloc(env, (u_int)cur_eid + 1, sizeof(REPMGR_CONNECTION *),
-                                   &channel->c.conns.array)) != 0)
+            ret = __os_calloc(env, (u_int)cur_eid + 1, sizeof(REPMGR_CONNECTION *),
+                                   &channel->c.conns.array);
+            if (ret != 0)
                 goto err;
             channel->c.conns.cnt = (u_int)cur_eid + 1;
             channel->c.conns.array[cur_eid] = conn;
@@ -1035,15 +1055,18 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
     DB_REP *db_rep = env->env_rep_handle;
     alloc = locked = FALSE;
 
-    if ((ret = get_shared_netaddr(env, eid, &netaddr)) != 0)
+    ret = get_shared_netaddr(env, eid, &netaddr);
+    if (ret != 0)
         return ret;
 
-    if ((ret = __repmgr_connect(env, &netaddr, &conn, &unused)) != 0)
+    ret = __repmgr_connect(env, &netaddr, &conn, &unused);
+    if (ret != 0)
         return ret;
     conn->type = APP_CONNECTION;
 
     /* Read a handshake msg, to get version confirmation and parameters. */
-    if ((ret = __repmgr_read_conn(conn)) != 0)
+    ret = __repmgr_read_conn(conn);
+    if (ret != 0)
         goto out;
     /*
      * We can only get here after having read the full 9 bytes that we
@@ -1055,17 +1078,20 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
     __repmgr_iovec_init(&conn->iovecs);
     conn->reading_phase = DATA_PHASE;
 
-    if ((ret = __repmgr_prepare_simple_input(env, conn, &msg_hdr)) != 0)
+    ret = __repmgr_prepare_simple_input(env, conn, &msg_hdr);
+    if (ret != 0)
         goto out;
     alloc = TRUE;
 
-    if ((ret = __repmgr_read_conn(conn)) != 0)
+    ret = __repmgr_read_conn(conn);
+    if (ret != 0)
         goto out;
 
     /*
      * Analyze the handshake msg, and stash relevant info.
      */
-    if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
+    ret = __repmgr_find_version_info(env, conn, &vi);
+    if (ret != 0)
         goto out;
     DB_ASSERT(env, vi.size > 0);
     if ((ret = __repmgr_version_confirmation_unmarshal(env, &conf, vi.data, vi.size, NULL)) != 0)
@@ -1082,7 +1108,8 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
         goto out;
     conn->state = CONN_READY;
     __repmgr_reset_for_reading(conn);
-    if ((ret = __repmgr_set_nonblock_conn(conn)) != 0) {
+    ret = __repmgr_set_nonblock_conn(conn);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR("3653", "set_nonblock channel"));
         goto out;
     }
@@ -1093,7 +1120,8 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
      */
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
-    if ((ret = __repmgr_wake_main_thread(env)) != 0)
+    ret = __repmgr_wake_main_thread(env);
+    if (ret != 0)
         goto out;
 
     /*
@@ -1137,7 +1165,8 @@ int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
     int ret;
 
     ENV *env = dbenv->env;
-    if ((ret = __db_fchk(env, "DB_ENV->repmgr_msg_dispatch", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_ENV->repmgr_msg_dispatch", flags, 0);
+    if (ret != 0)
         return ret;
     if (APP_IS_BASEAPI(env))
         return (repmgr_only(env, "repmgr_msg_dispatch"));
@@ -1160,11 +1189,13 @@ int __repmgr_send_msg(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t 
 
     CHANNEL *channel = db_channel->channel;
     ENV *env = channel->env;
-    if ((ret = __db_fchk(env, "DB_CHANNEL->send_msg", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_CHANNEL->send_msg", flags, 0);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
-    if ((ret = get_channel_connection(channel, &conn)) == 0)
+    ret = get_channel_connection(channel, &conn);
+    if (ret == 0)
         ret = send_msg_conn(env, conn, msg, nmsg);
     ENV_LEAVE(env, ip);
     return ret;
@@ -1185,11 +1216,13 @@ static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, DBT *msg, uint32_t n
     memset(&meta, 0, sizeof(meta));
     if (conn == NULL) {
         /* Sending to DB_EID_MASTER when we ourselves are master. */
-        if ((ret = __repmgr_build_data_out(env, msg, nmsg, &meta, &iovecs)) != 0)
+        ret = __repmgr_build_data_out(env, msg, nmsg, &meta, &iovecs);
+        if (ret != 0)
             return ret;
         ret = send_msg_self(env, iovecs, nmsg);
     } else {
-        if ((ret = __repmgr_build_msg_out(env, msg, nmsg, &meta, &iovecs)) != 0)
+        ret = __repmgr_build_msg_out(env, msg, nmsg, &meta, &iovecs);
+        if (ret != 0)
             return ret;
         LOCK_MUTEX(db_rep->mutex);
         ret = __repmgr_send_many(env, conn, iovecs, 0);
@@ -1311,8 +1344,9 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
          */
         RPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "Grow master-channel array to accommodate EID %d", eid));
-        if ((ret = __os_realloc(env, sizeof(REPMGR_CONNECTION *) * ((u_int)eid + 1),
-                                &channel->c.conns.array)) != 0)
+        ret = __os_realloc(env, sizeof(REPMGR_CONNECTION *) * ((u_int)eid + 1),
+                                &channel->c.conns.array);
+        if (ret != 0)
             goto out;
         memset(&channel->c.conns.array[channel->c.conns.cnt], 0,
                sizeof(REPMGR_CONNECTION *) * (((u_int)eid + 1) - channel->c.conns.cnt));
@@ -1321,7 +1355,8 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
     DB_ASSERT(env, (u_int)eid < channel->c.conns.cnt);
 
     if ((conn = channel->c.conns.array[eid]) == NULL) {
-        if ((ret = establish_connection(env, eid, &conn)) != 0)
+        ret = establish_connection(env, eid, &conn);
+        if (ret != 0)
             goto out;
 
         /*
@@ -1412,7 +1447,8 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
      * Build an iovecs structure describing the request message, and then
      * send it.
      */
-    if ((ret = __repmgr_build_msg_out(env, request, nrequest, &meta, &iovecs)) != 0) {
+    ret = __repmgr_build_msg_out(env, request, nrequest, &meta, &iovecs);
+    if (ret != 0) {
         /*
          * Since we haven't sent the message yet, there's no chance the
          * select thread has started relying on the REPMGR_RESPONSE, so
@@ -1614,7 +1650,8 @@ int __repmgr_send_response(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint
     db_rep = env->env_rep_handle;
     conn = channel->c.conn;
 
-    if ((ret = __db_fchk(env, "DB_CHANNEL->send_msg", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_CHANNEL->send_msg", flags, 0);
+    if (ret != 0)
         return ret;
 
     if (!f_isset((channel->meta)->flags, REPMGR_REQUEST_MSG_TYPE))
@@ -1713,7 +1750,8 @@ static int __repmgr_build_msg_out(ENV *env, DBT *msg, uint32_t nmsg,
     __repmgr_msg_hdr_args msg_hdr;
     int ret;
 
-    if ((ret = __repmgr_build_data_out(env, msg, nmsg, meta, &iovecs)) != 0)
+    ret = __repmgr_build_data_out(env, msg, nmsg, meta, &iovecs);
+    if (ret != 0)
         return ret;
 
     /*
@@ -2041,7 +2079,8 @@ retry:
                                       (uint32_t)len)) != 0)
         goto err;
 
-    if ((ret = read_own_msg(env, conn, &type, &response_buf, &len)) != 0)
+    ret = read_own_msg(env, conn, &type, &response_buf, &len);
+    if (ret != 0)
         goto err;
 
     if (type == REPMGR_GM_FAILURE) {
@@ -2118,7 +2157,8 @@ static int read_own_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t *typep, uint
     int ret;
 
     __repmgr_reset_for_reading(conn);
-    if ((ret = __repmgr_read_conn(conn)) != 0)
+    ret = __repmgr_read_conn(conn);
+    if (ret != 0)
         goto err;
     ret = __repmgr_msg_hdr_unmarshal(env, &msg_hdr, conn->msg_hdr_buf, __REPMGR_MSG_HDR_SIZE, NULL);
     DB_ASSERT(env, ret == 0);
@@ -2139,7 +2179,8 @@ static int read_own_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t *typep, uint
         conn->input.rep_message = NULL;
 
         __repmgr_add_buffer(&conn->iovecs, buf, size);
-        if ((ret = __repmgr_read_conn(conn)) != 0) {
+        ret = __repmgr_read_conn(conn);
+        if (ret != 0) {
             free(buf);
             goto err;
         }
@@ -2162,12 +2203,14 @@ static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION
     int alloc, ret, unused;
 
     alloc = FALSE;
-    if ((ret = __repmgr_connect(env, addr, &conn, &unused)) != 0)
+    ret = __repmgr_connect(env, addr, &conn, &unused);
+    if (ret != 0)
         return ret;
     conn->type = APP_CONNECTION;
 
     /* Read a handshake msg, to get version confirmation and parameters. */
-    if ((ret = __repmgr_read_conn(conn)) != 0)
+    ret = __repmgr_read_conn(conn);
+    if (ret != 0)
         goto err;
     /*
      * We can only get here after having read the full 9 bytes that we
@@ -2179,17 +2222,20 @@ static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION
     __repmgr_iovec_init(&conn->iovecs);
     conn->reading_phase = DATA_PHASE;
 
-    if ((ret = __repmgr_prepare_simple_input(env, conn, &msg_hdr)) != 0)
+    ret = __repmgr_prepare_simple_input(env, conn, &msg_hdr);
+    if (ret != 0)
         goto err;
     alloc = TRUE;
 
-    if ((ret = __repmgr_read_conn(conn)) != 0)
+    ret = __repmgr_read_conn(conn);
+    if (ret != 0)
         goto err;
 
     /*
      * Analyze the handshake msg, and stash relevant info.
      */
-    if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
+    ret = __repmgr_find_version_info(env, conn, &vi);
+    if (ret != 0)
         goto err;
     DB_ASSERT(env, vi.size > 0);
     if ((ret = __repmgr_version_confirmation_unmarshal(env, &conf, vi.data, vi.size, NULL)) != 0)
@@ -2222,7 +2268,8 @@ int __repmgr_site(DB_ENV *dbenv, const char *host, u_int port, DB_SITE **sitep, 
 {
     int ret;
 
-    if ((ret = __db_fchk(dbenv->env, "repmgr_site", flags, 0)) == 0)
+    ret = __db_fchk(dbenv->env, "repmgr_site", flags, 0);
+    if (ret == 0)
         ret = site_by_addr(dbenv->env, host, port, sitep);
 
     return ret;
@@ -2239,7 +2286,8 @@ static int site_by_addr(ENV *env, const char *host, u_int port, DB_SITE **sitep)
     ENV_NOT_CONFIGURED(env, db_rep->region, "repmgr_site", DB_INIT_REP);
     if (APP_IS_BASEAPI(env))
         return (repmgr_only(env, "repmgr_site"));
-    if ((ret = addr_chk(env, host, port)) != 0)
+    ret = addr_chk(env, host, port);
+    if (ret != 0)
         return ret;
 
     if (REP_ON(env)) {
@@ -2263,7 +2311,8 @@ static int site_by_addr(ENV *env, const char *host, u_int port, DB_SITE **sitep)
     if (ret != 0)
         return ret;
 
-    if ((ret = init_dbsite(env, eid, host, port, &dbsite)) != 0)
+    ret = init_dbsite(env, eid, host, port, &dbsite);
+    if (ret != 0)
         return ret;
 
     /* Manipulating a site makes this a replication manager application. */
@@ -2285,7 +2334,8 @@ int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
         return DB_NOTFOUND;
     REPMGR_SITE *site = SITE_FROM_EID(eid);
 
-    if ((ret = init_dbsite(env, eid, site->net_addr.host, site->net_addr.port, &dbsite)) != 0)
+    ret = init_dbsite(env, eid, site->net_addr.host, site->net_addr.port, &dbsite);
+    if (ret != 0)
         return ret;
     *sitep = dbsite;
     return 0;
@@ -2296,7 +2346,8 @@ static int init_dbsite(ENV *env, int eid, const char *host, u_int port, DB_SITE 
     DB_SITE *dbsite;
     int ret;
 
-    if ((ret = __os_calloc(env, 1, sizeof(DB_SITE), &dbsite)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_SITE), &dbsite);
+    if (ret != 0)
         return ret;
 
     dbsite->env = env;
@@ -2329,7 +2380,8 @@ int __repmgr_get_eid(DB_SITE *dbsite, int *eidp)
 {
     int ret;
 
-    if ((ret = refresh_site(dbsite)) != 0)
+    ret = refresh_site(dbsite);
+    if (ret != 0)
         return ret;
 
     if (f_isset(dbsite->flags, DB_SITE_PREOPEN)) {
@@ -2351,7 +2403,8 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
     ENV *env = dbsite->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    if ((ret = refresh_site(dbsite)) != 0)
+    ret = refresh_site(dbsite);
+    if (ret != 0)
         return ret;
     LOCK_MUTEX(db_rep->mutex);
     DB_ASSERT(env, IS_VALID_EID(dbsite->eid));
@@ -2388,7 +2441,8 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
     ENV *env = dbsite->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    if ((ret = refresh_site(dbsite)) != 0)
+    ret = refresh_site(dbsite);
+    if (ret != 0)
         return ret;
     switch (which) {
     case DB_BOOTSTRAP_HELPER:
@@ -2563,7 +2617,8 @@ static int __repmgr_remove_site(DB_SITE *dbsite)
     uint32_t type;
     int master, ret, t_ret;
 
-    if ((ret = refresh_site(dbsite)) != 0)
+    ret = refresh_site(dbsite);
+    if (ret != 0)
         return ret;
     env = dbsite->env;
     db_rep = env->env_rep_handle;
@@ -2590,12 +2645,14 @@ static int __repmgr_remove_site(DB_SITE *dbsite)
 
     conn = NULL;
     response_buf = NULL;
-    if ((ret = make_request_conn(env, &addr, &conn)) != 0)
+    ret = make_request_conn(env, &addr, &conn);
+    if (ret != 0)
         return ret;
     if ((ret = __repmgr_send_sync_msg(env, conn, REPMGR_REMOVE_REQUEST, siteinfo_buf,
                                       (uint32_t)len)) != 0)
         goto err;
-    if ((ret = read_own_msg(env, conn, &type, &response_buf, &len)) != 0)
+    ret = read_own_msg(env, conn, &type, &response_buf, &len);
+    if (ret != 0)
         goto err;
     ret = type == REPMGR_REMOVE_SUCCESS ? 0 : DB_REP_UNAVAIL;
 err:

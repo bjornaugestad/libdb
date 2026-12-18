@@ -129,7 +129,8 @@ int main(int argc, char *argv[])
     int ch, is_set_dbfile, ret;
     uint32_t cachesize, verbose;
 
-    if ((ret = version_check()) != 0)
+    ret = version_check();
+    if (ret != 0)
         return ret;
 
     DB_ENV *dbenv = NULL;
@@ -192,12 +193,14 @@ int main(int argc, char *argv[])
         goto err;
     }
 
-    if ((ret = open_db(&dbp, dbenv, dbname, subdb)) != 0) {
+    ret = open_db(&dbp, dbenv, dbname, subdb);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "open_db:");
         goto err;
     }
 
-    if ((ret = dbp->get_type(dbp, &dbtype)) != 0) {
+    ret = dbp->get_type(dbp, &dbtype);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "DB->get_type:");
         goto err;
     }
@@ -236,7 +239,8 @@ static int __tuner_analyze_btree(DB_ENV *dbenv, DB *dbp, uint32_t verbose)
 
     memset(&stats, 0, sizeof(TUNER_FF_STAT));
 
-    if ((ret = __tuner_generate_fillfactor_stats(dbenv, dbp, &stats)) != 0) {
+    ret = __tuner_generate_fillfactor_stats(dbenv, dbp, &stats);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "__tuner_generate_fillfactor_stats fails.");
         return ret;
     }
@@ -386,7 +390,8 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
                 return EXIT_INSERT_ZERO_ONPGDUP;
 
             /* "Move" on-page duplicate set to simualted pages.*/
-            if ((ret = __tuner_leaf_dupdata(dbc, h, findx, lindx, onpd_sz, cookie)) != 0) {
+            ret = __tuner_leaf_dupdata(dbc, h, findx, lindx, onpd_sz, cookie);
+            if (ret != 0) {
                 dbenv->err(dbenv, ret, "__tuner_leaf_dupdata");
                 return ret;
             }
@@ -460,7 +465,8 @@ static int __tuner_leaf_dupdata(DBC *dbc, PAGE *h, int findx, int lindx, uint32_
         is_opd = (dup_sz < (pgsize / 4)) ? 0 : 1;
 
         /* "Move" this on-page duplicate to our simulated pages. */
-        if ((ret = __tuner_leaf_dupdata_entries(dbc, h, findx, lindx, i, is_opd, cookie)) != 0) {
+        ret = __tuner_leaf_dupdata_entries(dbc, h, findx, lindx, i, is_opd, cookie);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_leaf_dupdata_entries");
             return ret;
         }
@@ -556,7 +562,8 @@ static int __tuner_opd_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
     ret = opd_sz = 0;
 
     /* 1st calculate the total size of the duplicate set. */
-    if ((ret = get_opd_size(dbc, h, &opd_sz)) != 0) {
+    ret = get_opd_size(dbc, h, &opd_sz);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "get_opd_size:");
         return ret;
     }
@@ -568,7 +575,8 @@ static int __tuner_opd_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
         /* Check whether this duplicate set go to opd? */
         is_opd = (opd_sz < (pgsize / 4)) ? 0 : 1;
 
-        if ((ret = __tuner_opd_data(dbc, h, i, is_opd, cookie)) != 0) {
+        ret = __tuner_opd_data(dbc, h, i, is_opd, cookie);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_opd_data:");
             break;
         }
@@ -622,7 +630,8 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
         if (next_pgno == PGNO_INVALID)
             break;
 
-        if ((ret = mpf->get(mpf, &next_pgno, dbc->txn, 0, &p)) != 0) {
+        ret = mpf->get(mpf, &next_pgno, dbc->txn, 0, &p);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "DB_MPOOLFILE->get:");
             return ret;
         }
@@ -707,7 +716,8 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         needed += BOVERFLOW_PSIZE;
 
         /* Add big key into ovfl pages. */
-        if ((ret = __tuner_record_ovfl_pg(key_sz, indx_pgsz, stats)) != 0) {
+        ret = __tuner_record_ovfl_pg(key_sz, indx_pgsz, stats);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_ovfl_pg:key_sz");
             return ret;
         }
@@ -730,7 +740,8 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         needed += BOVERFLOW_PSIZE;
 
         /* Add big data into ovfl pages. */
-        if ((ret = __tuner_record_ovfl_pg(data_sz, indx_pgsz, stats)) != 0) {
+        ret = __tuner_record_ovfl_pg(data_sz, indx_pgsz, stats);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_ovfl_pg");
             return ret;
         }
@@ -762,7 +773,8 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
 
     if ((stats->pg_leaf_offset[indx_pgsz] + needed) > pgsize) {
         /* No enough space, then record current page info. */
-        if ((ret = __tuner_record_leaf_pg(indx_pgsz, stats)) != 0) {
+        ret = __tuner_record_leaf_pg(indx_pgsz, stats);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_leaf_pg");
             return ret;
         }
@@ -792,7 +804,8 @@ static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNE
         needed = BOVERFLOW_PSIZE;
 
         /* Add big data into ovfl pages. */
-        if ((ret = __tuner_record_ovfl_pg(data_sz, indx_pgsz, stats)) != 0) {
+        ret = __tuner_record_ovfl_pg(data_sz, indx_pgsz, stats);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_ovfl_pg");
             return ret;
         }
@@ -808,7 +821,8 @@ static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNE
 
     if ((stats->pg_dup_offset[indx_pgsz] + needed) > pgsize) {
         /* no enough space then record current page info. */
-        if ((ret = __tuner_record_dup_pg(indx_pgsz, stats)) != 0) {
+        ret = __tuner_record_dup_pg(indx_pgsz, stats);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "__tuner_record_dup_pg");
             return ret;
         }
@@ -927,7 +941,8 @@ static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
         if (next_pgno == PGNO_INVALID)
             break;
 
-        if ((ret = mpf->get(mpf, &next_pgno, dbc->txn, 0, &p)) != 0) {
+        ret = mpf->get(mpf, &next_pgno, dbc->txn, 0, &p);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "DB_MPOOLFILE->get:");
             return ret;
         }

@@ -52,7 +52,8 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
     DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
     DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
 
-    if ((ret = __os_umalloc(env, sizeof(DB_MUTEX_STAT), &stats)) != 0)
+    ret = __os_umalloc(env, sizeof(DB_MUTEX_STAT), &stats);
+    if (ret != 0)
         return ret;
 
     MUTEX_SYSTEM_LOCK(env);

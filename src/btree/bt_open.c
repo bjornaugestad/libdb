@@ -278,9 +278,11 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
         return ret;
 
     /* Get the metadata page. */
-    if ((ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock);
+    if (ret != 0)
         goto err;
-    if ((ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta)) != 0)
+    ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta);
+    if (ret != 0)
         goto err;
 
     /*
@@ -442,7 +444,8 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         __bam_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->root = 1;
         meta->dbmeta.last_pgno = 1;
-        if ((ret = __db_log_page(dbp, txn, &lsn, pgno, (PAGE *)meta)) != 0)
+        ret = __db_log_page(dbp, txn, &lsn, pgno, (PAGE *)meta);
+        if (ret != 0)
             goto err;
         ret = __memp_fput(mpf, ip, meta, dbp->priority);
         meta = NULL;
@@ -456,7 +459,8 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         page_init(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
                dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE);
         LSN_NOT_LOGGED(root->lsn);
-        if ((ret = __db_log_page(dbp, txn, &root->lsn, pgno, root)) != 0)
+        ret = __db_log_page(dbp, txn, &root->lsn, pgno, root);
+        if (ret != 0)
             goto err;
         ret = __memp_fput(mpf, ip, root, dbp->priority);
         root = NULL;
@@ -471,7 +475,8 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         pginfo.type = dbp->type;
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
-        if ((ret = __os_calloc(env, 1, dbp->pgsize, &buf)) != 0)
+        ret = __os_calloc(env, 1, dbp->pgsize, &buf);
+        if (ret != 0)
             return ret;
         meta = (BTMETA *)buf;
         LSN_NOT_LOGGED(lsn);
@@ -494,7 +499,8 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         page_init(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
                dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE);
         LSN_NOT_LOGGED(root->lsn);
-        if ((ret = __db_pgout(dbp->dbenv, root->pgno, root, &pdbt)) != 0)
+        ret = __db_pgout(dbp->dbenv, root->pgno, root, &pdbt);
+        if (ret != 0)
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 1, 0,
                                buf, dbp->pgsize, 1,
@@ -533,7 +539,8 @@ int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         return ret;
 
     /* Get, and optionally create the metadata page. */
-    if ((ret = __db_lget(dbc, 0, dbp->meta_pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, dbp->meta_pgno, DB_LOCK_WRITE, 0, &metalock);
+    if (ret != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &dbp->meta_pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY,
                            &meta)) != 0)
@@ -542,7 +549,8 @@ int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     /* Build meta-data page. */
     DB_LSN lsn = meta->dbmeta.lsn;
     __bam_init_meta(dbp, meta, dbp->meta_pgno, &lsn);
-    if ((ret = __db_log_page(mdbp, txn, &meta->dbmeta.lsn, dbp->meta_pgno, (PAGE *)meta)) != 0)
+    ret = __db_log_page(mdbp, txn, &meta->dbmeta.lsn, dbp->meta_pgno, (PAGE *)meta);
+    if (ret != 0)
         goto err;
 
     /* Create and initialize a root page. */
@@ -560,14 +568,17 @@ int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         goto err;
 
     meta->root = root->pgno;
-    if ((ret = __db_log_page(mdbp, txn, &root->lsn, root->pgno, root)) != 0)
+    ret = __db_log_page(mdbp, txn, &root->lsn, root->pgno, root);
+    if (ret != 0)
         goto err;
 
     /* Release the metadata and root pages. */
-    if ((ret = __memp_fput(mpf, ip, meta, dbc->priority)) != 0)
+    ret = __memp_fput(mpf, ip, meta, dbc->priority);
+    if (ret != 0)
         goto err;
     meta = NULL;
-    if ((ret = __memp_fput(mpf, ip, root, dbc->priority)) != 0)
+    ret = __memp_fput(mpf, ip, root, dbc->priority);
+    if (ret != 0)
         goto err;
     root = NULL;
 err:

@@ -65,7 +65,8 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
 
     rep_blocked = 0;
     if (txnp == NULL && IS_ENV_REPLICATED(env)) {
-        if ((ret = __op_rep_enter(env, 0, 1)) != 0)
+        ret = __op_rep_enter(env, 0, 1);
+        if (ret != 0)
             goto err;
         rep_blocked = 1;
     }
@@ -334,7 +335,8 @@ retry:
              * writers, record the rw-antidependency and abort if
              * it makes this reader a dangerous-structure pivot.
              */
-            if ((ret = __memp_si_rwconflict(env, txn, bhp)) != 0)
+            ret = __memp_si_rwconflict(env, txn, bhp);
+            if (ret != 0)
                 goto err;
         }
 
@@ -1154,7 +1156,8 @@ alloc: /* Allocate a new buffer header and data space. */
             renv = reginfo->primary;
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
-            if ((ret = __env_alloc(reginfo, 2 * pinmax * sizeof(PIN_LIST), &list)) != 0) {
+            ret = __env_alloc(reginfo, 2 * pinmax * sizeof(PIN_LIST), &list);
+            if (ret != 0) {
                 if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
                     return DB_RUNRECOVERY;
                 goto err;

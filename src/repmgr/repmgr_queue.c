@@ -53,7 +53,8 @@ int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
 
     while ((m = available_work(env)) == NULL && db_rep->repmgr_status == running &&
            !th->quit_requested) {
-        if ((ret = pthread_cond_wait(&db_rep->msg_avail, db_rep->mutex)) != 0)
+        ret = pthread_cond_wait(&db_rep->msg_avail, db_rep->mutex);
+        if (ret != 0)
             goto err;
     }
     if (db_rep->repmgr_status == stopped || th->quit_requested)

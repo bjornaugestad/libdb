@@ -31,7 +31,8 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
     int ret;
 
     *ctxp = NULL;
-    if ((ret = __os_calloc(env, 1, sizeof(DB_AIO_CONTEXT), &ctx)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_AIO_CONTEXT), &ctx);
+    if (ret != 0)
         return ret;
     ctx->depth = depth == 0 ? DB_AIO_DEFAULT_DEPTH : depth;
     ctx->backend = NULL; /* synchronous fallback */

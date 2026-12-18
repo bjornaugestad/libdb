@@ -97,7 +97,8 @@ int __db_associate_pp(DB *dbp, DB_TXN *txn, DB *sdbp,
         goto err;
     }
 
-    if ((ret = __db_associate_arg(dbp, sdbp, callback, flags)) != 0)
+    ret = __db_associate_arg(dbp, sdbp, callback, flags);
+    if (ret != 0)
         goto err;
 
     /*
@@ -261,7 +262,8 @@ int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
     rep_blocked = 0;
     if (IS_ENV_REPLICATED(env)) {
         if (!IS_REAL_TXN(txn)) {
-            if ((ret = __op_rep_enter(env, 0, 1)) != 0)
+            ret = __op_rep_enter(env, 0, 1);
+            if (ret != 0)
                 goto err;
             rep_blocked = 1;
         }
@@ -273,7 +275,8 @@ int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
             goto err;
         }
     }
-    if ((ret = __db_cursor_arg(dbp, flags)) != 0)
+    ret = __db_cursor_arg(dbp, flags);
+    if (ret != 0)
         goto err;
 
     /*
@@ -348,7 +351,8 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
         mode = (flags_isset(flags, DB_WRITELOCK))
                    ? DB_LOCK_WRITE
                    : ((flags_isset(flags, DB_WRITECURSOR) || txn != NULL) ? DB_LOCK_IWRITE : DB_LOCK_READ);
-        if ((ret = __lock_get(env, dbc->locker, 0, &dbc->lock_dbt, mode, &dbc->mylock)) != 0)
+        ret = __lock_get(env, dbc->locker, 0, &dbc->lock_dbt, mode, &dbc->mylock);
+        if (ret != 0)
             goto err;
         if (flags_isset(flags, DB_WRITECURSOR))
             f_set(&dbc->flags, DBC_WRITECURSOR);
@@ -436,7 +440,8 @@ int __db_del_pp(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
         goto err;
     }
 
-    if ((ret = __db_del_arg(dbp, key, flags)) != 0)
+    ret = __db_del_arg(dbp, key, flags);
+    if (ret != 0)
         goto err;
 
     /* Create local transaction as necessary. */
@@ -563,7 +568,8 @@ int __db_fd_pp(DB *dbp, int *fdp)
      * XXX
      * Truly spectacular layering violation.
      */
-    if ((ret = __mp_xxx_fh(dbp->mpf, &fhp)) == 0) {
+    ret = __mp_xxx_fh(dbp->mpf, &fhp);
+    if (ret == 0) {
         if (fhp == NULL) {
             *fdp = -1;
             __db_errx(env, DB_STR("0582", "Database does not have a valid file handle"));
@@ -599,7 +605,8 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
 
-    if ((ret = __db_get_arg(dbp, key, data, flags)) != 0) {
+    ret = __db_get_arg(dbp, key, data, flags);
+    if (ret != 0) {
         __dbt_userfree(key, NULL, data);
         return ret;
     }
@@ -677,7 +684,8 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
                (flags & DB_OPFLAGS_MASK) == DB_CONSUME_WAIT)
         mode |= DB_WRITELOCK;
 
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, mode);
+    if (ret != 0)
         return ret;
 
     DEBUG_LREAD(dbc, txn, "DB->get", key, NULL, flags);
@@ -763,7 +771,8 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
     case DB_SET_RECNO:
         if (!f_isset(dbp->flags, DB_AM_RECNUM))
             goto err;
-        if ((ret = __dbt_usercopy(env, key)) != 0)
+        ret = __dbt_usercopy(env, key);
+        if (ret != 0)
             return ret;
         break;
     case DB_CONSUME:
@@ -796,7 +805,8 @@ err:
         __db_errx(env, DB_STR("0584", "DB_DBT_READONLY should not be set on data DBT."));
         return EINVAL;
     }
-    if ((ret = __dbt_ferr(dbp, "data", data, 1)) != 0)
+    ret = __dbt_ferr(dbp, "data", data, 1);
+    if (ret != 0)
         return ret;
 
     if (multi) {
@@ -1021,7 +1031,8 @@ int __db_join_pp(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
         goto err;
     }
 
-    if ((ret = __db_join_arg(primary, curslist, flags)) == 0)
+    ret = __db_join_arg(primary, curslist, flags);
+    if (ret == 0)
         ret = __db_join(primary, curslist, dbcp, flags);
 
     /* Release replication block. */
@@ -1112,7 +1123,8 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
             goto err;
 
         /* Acquire a cursor. */
-        if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0) {
+        ret = __db_cursor(dbp, ip, txn, &dbc, 0);
+        if (ret != 0) {
             __dbt_userfree(key, NULL, NULL);
             break;
         }
@@ -1196,7 +1208,8 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * transaction usage.
      */
     if (IS_ENV_AUTO_COMMIT(env, txn, flags)) {
-        if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
+        ret = __db_txn_auto_init(env, ip, &txn);
+        if (ret != 0)
             goto err;
         txn_local = 1;
     } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset(txn->flags, TXN_FAMILY))) {
@@ -1210,7 +1223,8 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * which is unusual -- the reason is some flags are illegal if any
      * kind of transaction is in effect.
      */
-    if ((ret = __db_open_arg(dbp, txn, fname, dname, type, flags)) == 0)
+    ret = __db_open_arg(dbp, txn, fname, dname, type, flags);
+    if (ret == 0)
         if ((ret = __db_open(dbp, ip, txn, fname, dname, type, flags, mode, PGNO_BASE_MD)) != 0)
             goto txnerr;
 
@@ -1492,7 +1506,8 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
         flags_clear(&flags, DB_READ_COMMITTED);
     }
 
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, mode);
+    if (ret != 0)
         return ret;
 
     set_ret_mem_db(dbc, dbp);
@@ -1583,7 +1598,8 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
                       DB_STR("0603", "DB_GET_BOTH on a secondary index requires a primary key"));
             return EINVAL;
         }
-        if ((ret = __dbt_usercopy(env, pkey)) != 0)
+        ret = __dbt_usercopy(env, pkey);
+        if (ret != 0)
             return ret;
     }
 
@@ -1604,7 +1620,8 @@ int __db_put_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
     STRIP_AUTO_COMMIT(flags);
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->put");
 
-    if ((ret = __db_put_arg(dbp, key, data, flags)) != 0)
+    ret = __db_put_arg(dbp, key, data, flags);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -1881,7 +1898,8 @@ int __db_associate_foreign_pp(DB *fdbp, DB *dbp,
         goto err;
     }
 
-    if ((ret = __db_associate_foreign_arg(fdbp, dbp, callback, flags)) != 0)
+    ret = __db_associate_foreign_arg(fdbp, dbp, callback, flags);
+    if (ret != 0)
         goto err;
 
     ret = __db_associate_foreign(fdbp, dbp, callback, flags);
@@ -2089,13 +2107,15 @@ int __dbc_del_pp(DBC *dbc, uint32_t flags)
     DB *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
-    if ((ret = __dbc_del_arg(dbc, flags)) != 0)
+    ret = __dbc_del_arg(dbc, flags);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
 
     /* Check for consistent transaction usage. */
-    if ((ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0)) != 0)
+    ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0);
+    if (ret != 0)
         goto err;
 
     DEBUG_LWRITE(dbc, dbc->txn, "DBcursor->del", NULL, NULL, flags);
@@ -2166,7 +2186,8 @@ int __dbc_dup_pp(DBC *dbc, DBC **dbcp, uint32_t flags)
     ENV_ENTER(env, ip);
     rep_blocked = 0;
     if (dbc->txn == NULL && IS_ENV_REPLICATED(env)) {
-        if ((ret = __op_rep_enter(env, 1, 1)) != 0)
+        ret = __op_rep_enter(env, 1, 1);
+        if (ret != 0)
             goto err;
         rep_blocked = 1;
     }
@@ -2198,7 +2219,8 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
-    if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0) {
+    ret = __dbc_get_arg(dbc, key, data, flags);
+    if (ret != 0) {
         __dbt_userfree(key, NULL, data);
         return ret;
     }
@@ -2317,7 +2339,8 @@ multi_err:
     case DB_SET_RECNO:
         if (!f_isset(dbp->flags, DB_AM_RECNUM))
             goto err;
-        if ((ret = __dbt_usercopy(env, key)) != 0)
+        ret = __dbt_usercopy(env, key);
+        if (ret != 0)
             goto err;
         break;
     default:
@@ -2327,13 +2350,15 @@ err:
     }
 
     /* Check for invalid key/data flags. */
-    if ((ret = __dbt_ferr(dbp, "key", key, 0)) != 0)
+    ret = __dbt_ferr(dbp, "key", key, 0);
+    if (ret != 0)
         return ret;
     if (f_isset(data->flags, DB_DBT_READONLY)) {
         __db_errx(env, DB_STR("0620", "DB_DBT_READONLY should not be set on data DBT."));
         return EINVAL;
     }
-    if ((ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
+    ret = __dbt_ferr(dbp, "data", data, 0);
+    if (ret != 0)
         return ret;
 
     if (multi) {
@@ -2489,7 +2514,8 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
                       flags_isset(flags, DB_GET_BOTH) ? "DB_GET_BOTH" : "DB_GET_BOTH_RANGE");
             return EINVAL;
         }
-        if ((ret = __dbt_usercopy(env, pkey)) != 0)
+        ret = __dbt_usercopy(env, pkey);
+        if (ret != 0)
             return ret;
         break;
     default:
@@ -2530,7 +2556,8 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     DB *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
-    if ((ret = __dbc_put_arg(dbc, key, data, flags)) != 0) {
+    ret = __dbc_put_arg(dbc, key, data, flags);
+    if (ret != 0) {
         __dbt_userfree(key, NULL, data);
         return ret;
     }
@@ -2538,7 +2565,8 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     ENV_ENTER(env, ip);
 
     /* Check for consistent transaction usage. */
-    if ((ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0)) != 0)
+    ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0);
+    if (ret != 0)
         goto err;
 
     DEBUG_LWRITE(dbc, dbc->txn, "DBcursor->put",
@@ -2580,7 +2608,8 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         }
     }
 
-    if ((ret = __dbt_usercopy(env, data)) != 0)
+    ret = __dbt_usercopy(env, data);
+    if (ret != 0)
         return ret;
 
     /* Check for invalid function flags. */
@@ -2622,7 +2651,8 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     case DB_KEYLAST:
     case DB_OVERWRITE_DUP:
         key_flags = 1;
-        if ((ret = __dbt_usercopy(env, key)) != 0)
+        ret = __dbt_usercopy(env, key);
+        if (ret != 0)
             return ret;
         break;
     default:
@@ -2637,7 +2667,8 @@ err:
      */
     if (key_flags && (ret = __dbt_ferr(dbp, "key", key, 0)) != 0)
         return ret;
-    if ((ret = __dbt_ferr(dbp, "data", data, 0)) != 0)
+    ret = __dbt_ferr(dbp, "data", data, 0);
+    if (ret != 0)
         return ret;
 
     /*
@@ -2764,7 +2795,8 @@ int __db_txn_auto_resolve(ENV *env, DB_TXN *txn, int nosync, int ret)
     if (ret == 0)
         return (__txn_commit(txn, nosync ? DB_TXN_NOSYNC : 0));
 
-    if ((t_ret = __txn_abort(txn)) != 0)
+    t_ret = __txn_abort(txn);
+    if (t_ret != 0)
         return (__env_panic(env, t_ret));
 
     return ret;

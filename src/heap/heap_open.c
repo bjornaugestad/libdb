@@ -112,13 +112,16 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
     ret = 0;
 
     /* Get a cursor.  */
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, 0);
+    if (ret != 0)
         return ret;
 
     /* Get the metadata page. */
-    if ((ret = __db_lget(dbc, 0, meta_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, meta_pgno, DB_LOCK_READ, 0, &metalock);
+    if (ret != 0)
         goto err;
-    if ((ret = __memp_fget(mpf, &meta_pgno, ip, dbc->txn, 0, &meta)) != 0)
+    ret = __memp_fget(mpf, &meta_pgno, ip, dbc->txn, 0, &meta);
+    if (ret != 0)
         goto err;
 
     /*
@@ -234,7 +237,8 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         pginfo.type = dbp->type;
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
-        if ((ret = __os_calloc(env, 1, dbp->pgsize, &buf)) != 0)
+        ret = __os_calloc(env, 1, dbp->pgsize, &buf);
+        if (ret != 0)
             return ret;
         meta = (HEAPMETA *)buf;
         LSN_NOT_LOGGED(lsn);
@@ -252,7 +256,8 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         region = (HEAPPG *)buf;
         heap_page_init(region, dbp->pgsize, 1, P_IHEAP);
         LSN_NOT_LOGGED(region->lsn);
-        if ((ret = __db_pgout(dbp->dbenv, region->pgno, region, &pdbt)) != 0)
+        ret = __db_pgout(dbp->dbenv, region->pgno, region, &pdbt);
+        if (ret != 0)
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 1, 0,
                                buf, dbp->pgsize, 1,

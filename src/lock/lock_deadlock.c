@@ -72,7 +72,8 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_detect", DB_INIT_LOCK);
 
     /* Validate arguments. */
-    if ((ret = __db_fchk(env, "DB_ENV->lock_detect", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_ENV->lock_detect", flags, 0);
+    if (ret != 0)
         return ret;
     switch (atype) {
     case DB_LOCK_DEFAULT:
@@ -152,15 +153,18 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
 #endif
 
     /* Now duplicate the bitmaps so we can verify deadlock participants. */
-    if ((ret = __os_calloc(env, (size_t)nlockers, sizeof(uint32_t) * nalloc, &copymap)) != 0)
+    ret = __os_calloc(env, (size_t)nlockers, sizeof(uint32_t) * nalloc, &copymap);
+    if (ret != 0)
         goto err;
     memcpy(copymap, bitmap, nlockers * sizeof(uint32_t) * nalloc);
 
-    if ((ret = __os_calloc(env, sizeof(uint32_t), nalloc, &tmpmap)) != 0)
+    ret = __os_calloc(env, sizeof(uint32_t), nalloc, &tmpmap);
+    if (ret != 0)
         goto err;
 
     /* Find a deadlock. */
-    if ((ret = __dd_find(env, bitmap, idmap, nlockers, nalloc, &deadlist)) != 0)
+    ret = __dd_find(env, bitmap, idmap, nlockers, nalloc, &deadlist);
+    if (ret != 0)
         return ret;
 
     /*
@@ -309,7 +313,8 @@ dokill:
         }
 
         /* Kill the locker with lockid idmap[killid]. */
-        if ((ret = __dd_abort(env, &idmap[killid], &status)) != 0)
+        ret = __dd_abort(env, &idmap[killid], &status);
+        if (ret != 0)
             break;
 
         /*
@@ -448,20 +453,23 @@ skip:
     nentries = (uint32_t)DB_ALIGN(count, 32) / 32;
 
     /* Allocate enough space for a count by count bitmap matrix. */
-    if ((ret = __os_calloc(env, (size_t)count, sizeof(uint32_t) * nentries, &bitmap)) != 0) {
+    ret = __os_calloc(env, (size_t)count, sizeof(uint32_t) * nentries, &bitmap);
+    if (ret != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
         return ret;
     }
 
-    if ((ret = __os_calloc(env, sizeof(uint32_t), nentries, &tmpmap)) != 0) {
+    ret = __os_calloc(env, sizeof(uint32_t), nentries, &tmpmap);
+    if (ret != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
         free(bitmap);
         return ret;
     }
 
-    if ((ret = __os_calloc(env, (size_t)count, sizeof(locker_info), &id_array)) != 0) {
+    ret = __os_calloc(env, (size_t)count, sizeof(locker_info), &id_array);
+    if (ret != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
         free(bitmap);
@@ -752,7 +760,8 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
 
     ndeadalloc = INITIAL_DEAD_ALLOC;
     ndead = 0;
-    if ((ret = __os_malloc(env, ndeadalloc * sizeof(uint32_t *), &retp)) != 0)
+    ret = __os_malloc(env, ndeadalloc * sizeof(uint32_t *), &retp);
+    if (ret != 0)
         return ret;
 
     /*
@@ -818,7 +827,8 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
      * Get the locker.  If it's gone or was aborted while we were
      * detecting, return that.
      */
-    if ((ret = __lock_getlocker_int(lt, info->last_locker_id, 0, &lockerp)) != 0)
+    ret = __lock_getlocker_int(lt, info->last_locker_id, 0, &lockerp);
+    if (ret != 0)
         goto err;
     if (lockerp == NULL || f_isset(lockerp->flags, DB_LOCKER_INABORT)) {
         *statusp = DB_ALREADY_ABORTED;

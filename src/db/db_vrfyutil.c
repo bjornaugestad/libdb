@@ -30,13 +30,15 @@ int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_
     if ((ret = __os_calloc(NULL, 1, sizeof(VRFY_DBINFO), &vdp)) != 0)
         goto err;
 
-    if ((ret = __db_create_internal(&cdbp, env, 0)) != 0)
+    ret = __db_create_internal(&cdbp, env, 0);
+    if (ret != 0)
         goto err;
 
     if ((ret = __db_set_flags(cdbp, DB_DUP)) != 0)
         goto err;
 
-    if ((ret = __db_set_pagesize(cdbp, pgsize)) != 0)
+    ret = __db_set_pagesize(cdbp, pgsize);
+    if (ret != 0)
         goto err;
 
     /* If transactional, make sure we don't log. */
@@ -45,10 +47,12 @@ int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_
     if ((ret = __db_open(cdbp, ip, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600, PGNO_BASE_MD)) != 0)
         goto err;
 
-    if ((ret = __db_create_internal(&pgdbp, env, 0)) != 0)
+    ret = __db_create_internal(&pgdbp, env, 0);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __db_set_pagesize(pgdbp, pgsize)) != 0)
+    ret = __db_set_pagesize(pgdbp, pgsize);
+    if (ret != 0)
         goto err;
 
     /* If transactional, make sure we don't log. */
@@ -59,7 +63,8 @@ int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_
         0)
         goto err;
 
-    if ((ret = __db_vrfy_pgset(env, ip, pgsize, &pgset)) != 0)
+    ret = __db_vrfy_pgset(env, ip, pgsize, &pgset);
+    if (ret != 0)
         goto err;
 
     if (CDB_LOCKING(env) && (ret = __cdsgroup_begin(env, &vdp->txn)) != 0)
@@ -175,7 +180,8 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
 
-    if ((ret = __db_get(pgdbp, vdp->thread_info, vdp->txn, &key, &data, 0)) == 0) {
+    ret = __db_get(pgdbp, vdp->thread_info, vdp->txn, &key, &data, 0);
+    if (ret == 0) {
         /* Found it. */
         DB_ASSERT(env, data.size == sizeof(VRFY_PAGEINFO));
         pip = data.data;
@@ -185,7 +191,8 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
         return ret;
 
     /* Case 3 */
-    if ((ret = __db_vrfy_pageinfo_create(env, &pip)) != 0)
+    ret = __db_vrfy_pageinfo_create(env, &pip);
+    if (ret != 0)
         return ret;
 
     LIST_INSERT_HEAD(&vdp->activepips, pip, links);
@@ -217,7 +224,8 @@ int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
     data.data = pip;
     data.size = sizeof(VRFY_PAGEINFO);
 
-    if ((ret = __db_put(pgdbp, vdp->thread_info, vdp->txn, &key, &data, 0)) != 0)
+    ret = __db_put(pgdbp, vdp->thread_info, vdp->txn, &key, &data, 0);
+    if (ret != 0)
         return ret;
 
     LIST_FOREACH(p, &vdp->activepips, links)
@@ -240,9 +248,11 @@ int __db_vrfy_pgset(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, DB **dbpp)
     DB *dbp;
     int ret;
 
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         return ret;
-    if ((ret = __db_set_pagesize(dbp, pgsize)) != 0)
+    ret = __db_set_pagesize(dbp, pgsize);
+    if (ret != 0)
         goto err;
 
     /* If transactional, make sure we don't log. */
@@ -275,7 +285,8 @@ int __db_vrfy_pgset_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno
     data.ulen = sizeof(int);
     f_set(&(&data)->flags, DB_DBT_USERMEM);
 
-    if ((ret = __db_get(dbp, ip, txn, &key, &data, 0)) == 0) {
+    ret = __db_get(dbp, ip, txn, &key, &data, 0);
+    if (ret == 0) {
         DB_ASSERT(dbp->env, data.size == sizeof(int));
     } else if (ret == DB_NOTFOUND)
         val = 0;
@@ -305,7 +316,8 @@ int __db_vrfy_pgset_inc(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno
     data.ulen = sizeof(int);
     f_set(&(&data)->flags, DB_DBT_USERMEM);
 
-    if ((ret = __db_get(dbp, ip, txn, &key, &data, 0)) == 0) {
+    ret = __db_get(dbp, ip, txn, &key, &data, 0);
+    if (ret == 0) {
         DB_ASSERT(dbp->env, data.size == sizeof(int));
     } else if (ret != DB_NOTFOUND)
         return ret;
@@ -354,7 +366,8 @@ int __db_vrfy_childcursor(VRFY_DBINFO *vdp, DBC **dbcp)
 
     DB *cdbp = vdp->cdbp;
 
-    if ((ret = __db_cursor(cdbp, vdp->thread_info, vdp->txn, &dbc, 0)) == 0)
+    ret = __db_cursor(cdbp, vdp->thread_info, vdp->txn, &dbc, 0);
+    if (ret == 0)
         *dbcp = dbc;
 
     return ret;
@@ -391,7 +404,8 @@ int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
      * already a child of the specified page number.  If it's not,
      * put it at the end of the duplicate set.
      */
-    if ((ret = __db_vrfy_childcursor(vdp, &cc)) != 0)
+    ret = __db_vrfy_childcursor(vdp, &cc);
+    if (ret != 0)
         return ret;
     for (ret = __db_vrfy_ccset(cc, pgno, &oldcip); ret == 0; ret = __db_vrfy_ccnext(cc, &oldcip))
         if (oldcip->pgno == cip->pgno) {
@@ -408,7 +422,8 @@ int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
         (void)__db_vrfy_ccclose(cc);
         return ret;
     }
-    if ((ret = __db_vrfy_ccclose(cc)) != 0)
+    ret = __db_vrfy_ccclose(cc);
+    if (ret != 0)
         return ret;
 
     cip->refcnt = 1;
@@ -512,7 +527,8 @@ static int __db_vrfy_pageinfo_create(ENV *env, VRFY_PAGEINFO **pipp)
      * used, and so we always allocate with __os_umalloc so we can free
      * with free.
      */
-    if ((ret = __os_umalloc(env, sizeof(VRFY_PAGEINFO), &pip)) != 0)
+    ret = __os_umalloc(env, sizeof(VRFY_PAGEINFO), &pip);
+    if (ret != 0)
         return ret;
     memset(pip, 0, sizeof(VRFY_PAGEINFO));
 
@@ -531,7 +547,8 @@ int __db_salvage_init(VRFY_DBINFO *vdp)
     if ((ret = __db_create_internal(&dbp, NULL, 0)) != 0)
         return ret;
 
-    if ((ret = __db_set_pagesize(dbp, 1024)) != 0)
+    ret = __db_set_pagesize(dbp, 1024);
+    if (ret != 0)
         goto err;
 
     if ((ret = __db_open(dbp, vdp->thread_info, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0,
@@ -581,7 +598,8 @@ int __db_salvage_getnext(VRFY_DBINFO *vdp, DBC **dbcp, db_pgno_t *pgnop, uint32_
         if (skip_overflow && pgtype == SALVAGE_OVERFLOW)
             continue;
 
-        if ((ret = __dbc_del(*dbcp, 0)) != 0)
+        ret = __dbc_del(*dbcp, 0);
+        if (ret != 0)
             return ret;
         if (pgtype != SALVAGE_IGNORE) {
             DB_ASSERT(dbp->env, key.size == sizeof(db_pgno_t));
@@ -627,7 +645,8 @@ int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
      * If it's there and is marked anything else, that's fine--we
      * want to mark it done.
      */
-    if ((ret = __db_get(dbp, vdp->thread_info, vdp->txn, &key, &data, 0)) == 0) {
+    ret = __db_get(dbp, vdp->thread_info, vdp->txn, &key, &data, 0);
+    if (ret == 0) {
         /*
          * The key's already here.  Check and see if it's already
          * marked done.  If it is, return DB_KEYEXIST.  If it's not,
@@ -679,7 +698,8 @@ int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
      * we've seen this page already--it probably indicates a
      * multiply-linked page.
      */
-    if ((ret = __db_salvage_isdone(vdp, pgno)) != 0)
+    ret = __db_salvage_isdone(vdp, pgno);
+    if (ret != 0)
         return ret == DB_KEYEXIST ? DB_VERIFY_BAD : ret;
 
     data.size = sizeof(uint32_t);

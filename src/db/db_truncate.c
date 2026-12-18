@@ -39,7 +39,8 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
         __db_errx(env, DB_STR("0685", "DB->truncate forbidden on secondary indices"));
         return EINVAL;
     }
-    if ((ret = __db_fchk(env, "DB->truncate", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB->truncate", flags, 0);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -49,7 +50,8 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
      * Make sure there are no active cursors on this db.  Since we drop
      * pages we cannot really adjust cursors.
      */
-    if ((ret = __db_cursor_check(dbp)) != 0) {
+    ret = __db_cursor_check(dbp);
+    if (ret != 0) {
         __db_errx(env, DB_STR("0686", "DB->truncate not permitted with active cursors"));
         goto err;
     }
@@ -121,7 +123,8 @@ int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
      * processing to truncate so it will update the secondaries normally.
      */
     if (dbp->type != DB_QUEUE && DB_IS_PRIMARY(dbp)) {
-        if ((ret = __db_s_first(dbp, &sdbp)) != 0)
+        ret = __db_s_first(dbp, &sdbp);
+        if (ret != 0)
             return ret;
         for (; sdbp != NULL && ret == 0; ret = __db_s_next(&sdbp, txn))
             if ((ret = __db_truncate(sdbp, ip, txn, &scount)) != 0)
@@ -135,7 +138,8 @@ int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
     DB_TEST_RECOVERY(dbp, DB_TEST_PREDESTROY, ret, NULL);
 
     /* Acquire a cursor. */
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, 0);
+    if (ret != 0)
         return ret;
 
     DEBUG_LWRITE(dbc, txn, "DB->truncate", NULL, NULL, 0);

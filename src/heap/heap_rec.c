@@ -72,7 +72,8 @@ int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     }
     if (ret != 0)
         goto out;
-    if ((ret = rec_open_cursor(&rec, ip)) != 0)
+    ret = rec_open_cursor(&rec, ip);
+    if (ret != 0)
         goto out;
     db_pgno_t region_pgno = HEAP_REGION_PGNO(file_dbp, argp->pgno);
 
@@ -85,14 +86,16 @@ int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         (cmp_n == 0 && DB_UNDO(op) && argp->opcode == DB_REM_HEAP)) {
         /* We are either redo-ing an add or undoing a delete. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        if ((ret = __heap_pitem(rec.dbc, pagep, argp->indx, argp->nbytes, &argp->hdr, &argp->dbt)) != 0)
+        ret = __heap_pitem(rec.dbc, pagep, argp->indx, argp->nbytes, &argp->hdr, &argp->dbt);
+        if (ret != 0)
             goto out;
         modified = 1;
     } else if ((cmp_n == 0 && DB_UNDO(op) && argp->opcode == DB_ADD_HEAP) ||
                (cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_REM_HEAP)) {
         /* We are either undoing an add or redo-ing a delete. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        if ((ret = __heap_ditem(rec.dbc, pagep, argp->indx, argp->nbytes)) != 0)
+        ret = __heap_ditem(rec.dbc, pagep, argp->indx, argp->nbytes);
+        if (ret != 0)
             goto out;
         modified = 1;
     }
@@ -111,7 +114,8 @@ int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &regionp);
             HEAP_SETSPACE(file_dbp, regionp, argp->pgno - region_pgno - 1, space);
         }
-        if ((ret = __memp_fput(rec.mpf, ip, regionp, rec.dbc->priority)) != 0)
+        ret = __memp_fput(rec.mpf, ip, regionp, rec.dbc->priority);
+        if (ret != 0)
             goto out;
     }
 
@@ -234,7 +238,8 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     }
     /* If the page is newly allocated and aborted, give it back. */
     if (pagep != NULL && (trunc == 1 || (IS_ZERO_LSN(heap_page_get_lsn(pagep)) && heap_page_get_type(pagep) != P_IHEAP))) {
-        if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
+        ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
+        if (ret != 0)
             goto out;
         pagep = NULL;
         if ((ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, DB_MPOOL_FREE, &pagep)) != 0)
@@ -247,7 +252,8 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
              * not be a previous allocate and free of this
              * page that is reflected on disk.
              */
-            if ((ret = __db_zero_extend(env, rec.mpf->fhp, argp->pgno, argp->pgno, file_dbp->pgsize)) !=
+            ret = __db_zero_extend(env, rec.mpf->fhp, argp->pgno, argp->pgno, file_dbp->pgsize);
+            if (ret !=
                 0)
                 goto out;
         }
@@ -257,7 +263,8 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
      * always need to check it.
      */
     if (DB_REDO(op)) {
-        if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
+        ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
+        if (ret != 0)
             goto out;
         pagep = NULL;
         pgno = HEAP_REGION_PGNO(file_dbp, argp->pgno);
@@ -307,7 +314,8 @@ int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
     }
     if (ret != 0)
         goto out;
-    if ((ret = rec_open_cursor(&rec, ip)) != 0)
+    ret = rec_open_cursor(&rec, ip);
+    if (ret != 0)
         goto out;
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
@@ -367,7 +375,8 @@ int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
     }
     if (ret != 0)
         goto out;
-    if ((ret = rec_open_cursor(&rec, ip)) != 0)
+    ret = rec_open_cursor(&rec, ip);
+    if (ret != 0)
         goto out;
 
     if ((ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, 0, &pagep)) != 0) {
@@ -385,7 +394,8 @@ int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
         memcpy(pagep, argp->old_data.data, argp->old_data.size);
         page_set_lsn(pagep, argp->pagelsn);
     } else if (cmp_p == 0 && DB_REDO(op)) {
-        if ((ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority)) != 0)
+        ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority);
+        if (ret != 0)
             goto out;
         pagep = NULL;
         if ((ret = __memp_fget(rec.mpf, &argp->pgno, rec.dbc->thread_info, rec.dbc->txn, DB_MPOOL_FREE,

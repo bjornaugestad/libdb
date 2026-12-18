@@ -29,7 +29,8 @@ int __qam_db_create(DB *dbp)
     int ret;
 
     /* Allocate and initialize the private queue structure. */
-    if ((ret = __os_calloc(dbp->env, 1, sizeof(QUEUE), &t)) != 0)
+    ret = __os_calloc(dbp->env, 1, sizeof(QUEUE), &t);
+    if (ret != 0)
         return ret;
     dbp->q_internal = t;
     dbp->get_q_extentsize = __qam_get_extentsize;
@@ -164,7 +165,8 @@ int __db_prqueue(DB *dbp, uint32_t flags)
     db_pgno_t first, i, last, pg_ext, stop;
     int empty, ret, t_ret;
 
-    if ((ret = __queue_pageinfo(dbp, &first, &last, &empty, 1, flags)) != 0)
+    ret = __queue_pageinfo(dbp, &first, &last, &empty, 1, flags);
+    if (ret != 0)
         return ret;
 
     if (empty || ret != 0)
@@ -257,7 +259,8 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     if (f_isset(dbp->flags, DB_AM_OPEN_CALLED))
         tmpdbp = dbp;
     else {
-        if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
+        ret = __db_create_internal(&tmpdbp, env, 0);
+        if (ret != 0)
             return ret;
 
         /*

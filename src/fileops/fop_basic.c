@@ -60,7 +60,8 @@ int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const ch
     char *real_name = NULL;
     DB_FH *fhp = NULL;
 
-    if ((ret = __db_appname(env, appname, name, dirp, &real_name)) != 0)
+    ret = __db_appname(env, appname, name, dirp, &real_name);
+    if (ret != 0)
         return ret;
 
     if (mode == 0)
@@ -108,7 +109,8 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
 
     char *real_name = NULL;
 
-    if ((ret = __db_appname(env, appname, name, dirp, &real_name)) != 0)
+    ret = __db_appname(env, appname, name, dirp, &real_name);
+    if (ret != 0)
         goto err;
 
     if (!IS_REAL_TXN(txn)) {
@@ -124,7 +126,8 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
             fdbt.data = fileid;
             fdbt.size = fileid == NULL ? 0 : DB_FILE_ID_LEN;
             DB_INIT_DBT(ndbt, name, strlen(name) + 1);
-            if ((ret = __fop_remove_log(env, txn, &lsn, flags, &ndbt, &fdbt, (uint32_t)appname)) !=
+            ret = __fop_remove_log(env, txn, &lsn, flags, &ndbt, &fdbt, (uint32_t)appname);
+            if (ret !=
                 0)
                 goto err;
         }
@@ -175,27 +178,32 @@ int __fop_write(ENV *env, DB_TXN *txn, const char *name, const char *dirname, AP
             DB_INIT_DBT(dirdbt, dirname, strlen(dirname) + 1);
         else
             memset(&dirdbt, 0, sizeof(dirdbt));
-        if ((ret = __fop_write_log(env, txn, &lsn, flags, &namedbt, &dirdbt, (uint32_t)appname,
-                                   pgsize, pageno, off, &data, istmp)) != 0)
+        ret = __fop_write_log(env, txn, &lsn, flags, &namedbt, &dirdbt, (uint32_t)appname,
+                                   pgsize, pageno, off, &data, istmp);
+        if (ret != 0)
             goto err;
     }
 
     if (fhp == NULL) {
         /* File isn't open; we need to reopen it. */
-        if ((ret = __db_appname(env, appname, name, &dirname, &real_name)) != 0)
+        ret = __db_appname(env, appname, name, &dirname, &real_name);
+        if (ret != 0)
             return ret;
 
-        if ((ret = __os_open(env, real_name, 0, 0, 0, &fhp)) != 0)
+        ret = __os_open(env, real_name, 0, 0, 0, &fhp);
+        if (ret != 0)
             goto err;
         local_open = 1;
     }
 
     /* Seek to offset. */
-    if ((ret = __os_seek(env, fhp, pageno, pgsize, off)) != 0)
+    ret = __os_seek(env, fhp, pageno, pgsize, off);
+    if (ret != 0)
         goto err;
 
     /* Now do the write. */
-    if ((ret = __os_write(env, fhp, buf, size, &nbytes)) != 0)
+    ret = __os_write(env, fhp, buf, size, &nbytes);
+    if (ret != 0)
         goto err;
 
 err:
@@ -219,9 +227,11 @@ int __fop_rename(ENV *env, DB_TXN *txn, const char *oldname, const char *newname
     char *n, *o;
 
     o = n = NULL;
-    if ((ret = __db_appname(env, appname, oldname, dirp, &o)) != 0)
+    ret = __db_appname(env, appname, oldname, dirp, &o);
+    if (ret != 0)
         goto err;
-    if ((ret = __db_appname(env, appname, newname, dirp, &n)) != 0)
+    ret = __db_appname(env, appname, newname, dirp, &n);
+    if (ret != 0)
         goto err;
 
     if (DBENV_LOGGING(env)

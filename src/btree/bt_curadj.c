@@ -177,12 +177,14 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
     /*
      * Adjust the cursors.  See the comment in __bam_ca_delete().
      */
-    if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_di_func, &found, pgno, indx, &args)) != 0)
+    ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_di_func, &found, pgno, indx, &args);
+    if (ret != 0)
         return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {
-        if ((ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_DI, pgno, 0, 0,
-                                    (uint32_t)adjust, indx, 0)) != 0)
+        ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_DI, pgno, 0, 0,
+                                    (uint32_t)adjust, indx, 0);
+        if (ret != 0)
             return ret;
     }
 
@@ -209,7 +211,8 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
      * will do, assert this.
      */
     DB_ASSERT(dbp->env, orig_cp->opd == NULL);
-    if ((ret = __dbc_newopd(dbc, tpgno, orig_cp->opd, &dbc_nopd)) != 0)
+    ret = __dbc_newopd(dbc, tpgno, orig_cp->opd, &dbc_nopd);
+    if (ret != 0)
         return ret;
 
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc_nopd->internal;
@@ -276,7 +279,8 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     struct __cq_part *cqp = DB_CURSOR_PART(dbc);
     CQ_UNLOCK(dbp->env, cqp);
 
-    if ((ret = __bam_opd_cursor(dbp, dbc, args->first, args->tpgno, args->ti)) != 0) {
+    ret = __bam_opd_cursor(dbp, dbc, args->first, args->tpgno, args->ti);
+    if (ret != 0) {
         CQ_LOCK(dbp->env, cqp);
         return ret;
     }
@@ -305,7 +309,8 @@ int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_p
     args.ti = ti;
     args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
 
-    if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_dup_func, &found, fpgno, fi, &args)) != 0)
+    ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_dup_func, &found, fpgno, fi, &args);
+    if (ret != 0)
         return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {
@@ -342,7 +347,8 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
      */
     struct __cq_part *cqp = DB_CURSOR_PART(dbc);
     CQ_UNLOCK(dbp->env, cqp);
-    if ((ret = __dbc_close(orig_cp->opd)) != 0) {
+    ret = __dbc_close(orig_cp->opd);
+    if (ret != 0) {
         CQ_LOCK(dbp->env, cqp);
         return ret;
     }
@@ -401,12 +407,14 @@ int __bam_ca_rsplit(DBC *my_dbc, db_pgno_t fpgno, db_pgno_t tpgno)
 
     DB *dbp = my_dbc->dbp;
 
-    if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_rsplit_func, &found, fpgno, 0, &tpgno)) != 0)
+    ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_rsplit_func, &found, fpgno, 0, &tpgno);
+    if (ret != 0)
         return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {
-        if ((ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_RSPLIT, fpgno, tpgno, 0, 0, 0,
-                                    0)) != 0)
+        ret = __bam_curadj_log(dbp, my_dbc->txn, &lsn, 0, DB_CA_RSPLIT, fpgno, tpgno, 0, 0, 0,
+                                    0);
+        if (ret != 0)
             return ret;
     }
     return 0;
@@ -469,8 +477,9 @@ int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgn
     args.rpgno = rpgno;
     args.cleft = cleft;
     args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
-    if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_split_func, &found, ppgno, split_indx,
-                                 &args)) != 0)
+    ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_split_func, &found, ppgno, split_indx,
+                                 &args);
+    if (ret != 0)
         return ret;
 
     if (found != 0 && DBC_LOGGING(my_dbc)) {

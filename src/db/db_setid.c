@@ -70,7 +70,8 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         return ret;
 
     /* Get a new file ID. */
-    if ((ret = __os_fileid(env, real_name, 1, fileid)) != 0)
+    ret = __os_fileid(env, real_name, 1, fileid);
+    if (ret != 0)
         goto err;
 
     /*
@@ -79,11 +80,13 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
      * updating the file ID on page 0, we might connect to the file from
      * which the copy was made.
      */
-    if ((ret = __os_open(env, real_name, 0, 0, 0, &fhp)) != 0) {
+    ret = __os_open(env, real_name, 0, 0, 0, &fhp);
+    if (ret != 0) {
         __db_err(env, ret, "%s", real_name);
         goto err;
     }
-    if ((ret = __os_read(env, fhp, mbuf, sizeof(mbuf), &n)) != 0)
+    ret = __os_read(env, fhp, mbuf, sizeof(mbuf), &n);
+    if (ret != 0)
         goto err;
 
     if (n != sizeof(mbuf)) {
@@ -97,7 +100,8 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
     /*
      * Create the DB object.
      */
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         goto err;
 
     /* If configured with a password, the databases are encrypted. */
@@ -120,13 +124,17 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
     cookie.type = dbp->type;
     key.data = &cookie;
 
-    if ((ret = __db_pgout(env->env_dbenv, 0, mbuf, &key)) != 0)
+    ret = __db_pgout(env->env_dbenv, 0, mbuf, &key);
+    if (ret != 0)
         goto err;
-    if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+    ret = __os_seek(env, fhp, 0, 0, 0);
+    if (ret != 0)
         goto err;
-    if ((ret = __os_write(env, fhp, mbuf, sizeof(mbuf), &n)) != 0)
+    ret = __os_write(env, fhp, mbuf, sizeof(mbuf), &n);
+    if (ret != 0)
         goto err;
-    if ((ret = __os_fsync(env, fhp)) != 0)
+    ret = __os_fsync(env, fhp);
+    if (ret != 0)
         goto err;
 
     /*
@@ -172,7 +180,8 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         if ((ret = __memp_fget(mpf, &pgno, ip, NULL, DB_MPOOL_DIRTY, &pagep)) != 0)
             goto err;
         memcpy(((DBMETA *)pagep)->uid, fileid, DB_FILE_ID_LEN);
-        if ((ret = __memp_fput(mpf, ip, pagep, dbcp->priority)) != 0)
+        ret = __memp_fput(mpf, ip, pagep, dbcp->priority);
+        if (ret != 0)
             goto err;
     }
     if (ret == DB_NOTFOUND)

@@ -49,7 +49,8 @@ loop:
     rp = NULL;
 
     /* Set up the ENV's REG_INFO structure. */
-    if ((ret = __os_calloc(env, 1, sizeof(REGINFO), &infop)) != 0)
+    ret = __os_calloc(env, 1, sizeof(REGINFO), &infop);
+    if (ret != 0)
         return ret;
     infop->env = env;
     infop->type = REGION_TYPE_ENV;
@@ -222,7 +223,8 @@ loop:
     tregion.size = (roff_t)size;
     tregion.max = (roff_t)max;
     tregion.segid = segid;
-    if ((ret = __env_sys_attach(env, infop, &tregion)) != 0)
+    ret = __env_sys_attach(env, infop, &tregion);
+    if (ret != 0)
         goto err;
 
 user_map_functions:
@@ -377,7 +379,8 @@ creation:
     } else if (env_isset_flags(env, ENV_PRIVATE))
         infop->max_alloc = dbenv->memory_max;
 
-    if ((ret = __env_sys_attach(env, infop, &tregion)) != 0)
+    ret = __env_sys_attach(env, infop, &tregion);
+    if (ret != 0)
         goto err;
 
     /*
@@ -445,7 +448,8 @@ creation:
      */
     renv->region_cnt = nregions;
     renv->region_off = INVALID_ROFF;
-    if ((ret = __env_alloc(infop, nregions * sizeof(REGION), &rp)) != 0) {
+    ret = __env_alloc(infop, nregions * sizeof(REGION), &rp);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR("1543", "unable to create new master region array"));
         goto err;
     }
@@ -465,7 +469,8 @@ creation:
      * structure, which is backwards from the normal procedure.  Update
      * the REGION structure.
      */
-    if ((ret = __env_des_get(env, infop, infop, &rp)) != 0) {
+    ret = __env_des_get(env, infop, infop, &rp);
+    if (ret != 0) {
 find_err:
         __db_errx(env, DB_STR_A("1544", "%s: unable to find environment", "%s"), infop->name);
         if (ret == 0)
@@ -494,7 +499,8 @@ find_err:
         ref.size = tregion.size;
         ref.segid = tregion.segid;
         ref.max = tregion.max;
-        if ((ret = __os_write(env, env->env_lockfhp, &ref, sizeof(ref), &nrw)) != 0) {
+        ret = __os_write(env, env->env_lockfhp, &ref, sizeof(ref), &nrw);
+        if (ret != 0) {
             __db_err(env, ret,
                      DB_STR_A("1545", "%s: unable to write out public environment ID", "%s"),
                      infop->name);
@@ -893,7 +899,8 @@ static void __env_remove_file(ENV *env)
         return;
 
     /* Get the parent directory for the environment. */
-    if ((p = __db_rpath(path)) == NULL) {
+    p = __db_rpath(path);
+    if (p == NULL) {
         p = path;
         saved_char = *p;
 
@@ -906,7 +913,8 @@ static void __env_remove_file(ENV *env)
     }
 
     /* Get the list of file names. */
-    if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0)
+    ret = __os_dirlist(env, dir, 0, &names, &fcnt);
+    if (ret != 0)
         __db_err(env, ret, "%s", dir);
 
     /* Restore the path, and free it. */
@@ -985,7 +993,8 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
      * it, the REGION_CREATE flag will be set in the infop structure.
      */
     f_clear(&infop->flags, REGION_CREATE);
-    if ((ret = __env_des_get(env, env->env_reginfo, infop, &rp)) != 0)
+    ret = __env_des_get(env, env->env_reginfo, infop, &rp);
+    if (ret != 0)
         return ret;
     infop->env = env;
     infop->rp = rp;
@@ -1005,7 +1014,8 @@ int __env_region_attach(ENV *env, REGINFO *infop, size_t init, size_t max)
     (void)snprintf(buf, sizeof(buf), DB_REGION_FMT, infop->id);
     if ((ret = __db_appname(env, DB_APP_NONE, buf, NULL, &infop->name)) != 0)
         goto err;
-    if ((ret = __env_sys_attach(env, infop, rp)) != 0)
+    ret = __env_sys_attach(env, infop, rp);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1161,7 +1171,8 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
      * I don't know of any architectures (yet!) where malloc is a problem.
      */
     if (env_isset_flags(env, ENV_PRIVATE)) {
-        if ((ret = __os_malloc(env, sizeof(REGENV), &infop->addr)) != 0)
+        ret = __os_malloc(env, sizeof(REGENV), &infop->addr);
+        if (ret != 0)
             return ret;
 
     } else {
@@ -1169,7 +1180,8 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
         /* Extend any disk file to its full size before mapping it. */
         rp->size = rp->max;
 #endif
-        if ((ret = __os_attach(env, infop, rp)) != 0)
+        ret = __os_attach(env, infop, rp);
+        if (ret != 0)
             return ret;
     }
 

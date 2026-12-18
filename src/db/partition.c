@@ -174,7 +174,8 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
     }
 
     slen += sizeof(char *) * ndirs;
-    if ((ret = __os_malloc(env, slen, &part_dirs)) != 0)
+    ret = __os_malloc(env, slen, &part_dirs);
+    if (ret != 0)
         return EINVAL;
     memset(part_dirs, 0, slen);
 
@@ -200,7 +201,8 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
     }
 
     if ((part = dbp->p_internal) == NULL) {
-        if ((ret = __partition_init(dbp, 0)) != 0)
+        ret = __partition_init(dbp, 0);
+        if (ret != 0)
             return ret;
         part = dbp->p_internal;
     }
@@ -270,7 +272,8 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
     if (flags_isset(flags, DB_CREATE) && have_keys == 0) {
         /* Insert the keys into the master database. */
         for (int i = 0; i < part->nparts - 1; i++) {
-            if ((ret = __db_put(dbp, dbc->thread_info, dbc->txn, &part->keys[i], &data, 0)) != 0)
+            ret = __db_put(dbp, dbc->thread_info, dbc->txn, &part->keys[i], &data, 0);
+            if (ret != 0)
                 goto err;
         }
 
@@ -296,7 +299,8 @@ done:
          * is not enough space __dbc_get will return how much
          * is needed and we realloc.
          */
-        if ((ret = __os_malloc(env, meta->pagesize + (sizeof(DBT) * part->nparts), &part->data)) !=
+        ret = __os_malloc(env, meta->pagesize + (sizeof(DBT) * part->nparts), &part->data);
+        if (ret !=
             0) {
             __db_errx(env, Alloc_err, meta->pagesize);
             goto err;
@@ -308,7 +312,8 @@ done:
         data.flags = DB_DBT_USERMEM;
 again:
         if ((ret = __dbc_get(dbc, &key, &data, DB_FIRST | DB_MULTIPLE_KEY)) == DB_BUFFER_SMALL) {
-            if ((ret = __os_realloc(env, data.size + (sizeof(DBT) * part->nparts), &part->data)) !=
+            ret = __os_realloc(env, data.size + (sizeof(DBT) * part->nparts), &part->data);
+            if (ret !=
                 0)
                 goto err;
             data.data = part->data;
@@ -324,7 +329,8 @@ again:
             if (have_keys == 1 && (keys = part->keys) != NULL) {
                 t = dbc->dbp->bt_internal;
                 compare = t->bt_compare;
-                if ((ret = __os_malloc(env, (part->nparts - 1) * sizeof(struct key_sort), &ks)) !=
+                ret = __os_malloc(env, (part->nparts - 1) * sizeof(struct key_sort), &ks);
+                if (ret !=
                     0)
                     goto err;
                 for (j = 0; j < part->nparts - 1; j++) {
@@ -386,14 +392,17 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
 
     /* Get a cursor on the main db.  */
     dbp->p_internal = NULL;
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, 0);
+    if (ret != 0)
         goto err;
 
     /* Get the metadata page. */
     db_pgno_t base_pgno = PGNO_BASE_MD;
-    if ((ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock);
+    if (ret != 0)
         goto err;
-    if ((ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta)) != 0)
+    ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta);
+    if (ret != 0)
         goto err;
 
     if (meta->magic != DB_HASHMAGIC && (meta->magic != DB_BTREEMAGIC || f_isset(meta->flags, BTM_RECNO))) {
@@ -484,7 +493,8 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
     if ((ret = __partition_chk_meta(dbp, ip, txn, flags)) != 0 && do_open)
         goto err;
 
-    if ((ret = __os_calloc(env, part->nparts, sizeof(*part->handles), &part->handles)) != 0) {
+    ret = __os_calloc(env, part->nparts, sizeof(*part->handles), &part->handles);
+    if (ret != 0) {
         __db_errx(env, Alloc_err, part->nparts * sizeof(*part->handles));
         goto err;
     }
@@ -509,7 +519,8 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
         goto done;
     const char **dirp = part->dirs;
     for (part_id = 0; part_id < part->nparts; part_id++) {
-        if ((ret = __db_create_internal(&part->handles[part_id], dbp->env, 0)) != 0)
+        ret = __db_create_internal(&part->handles[part_id], dbp->env, 0);
+        if (ret != 0)
             goto err;
 
         part_db = part->handles[part_id];
@@ -626,7 +637,8 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
     if ((*dirpp = part->dirs) != NULL)
         return 0;
 
-    if ((ret = __os_calloc(env, sizeof(char *), part->nparts + 1, (void *)&part->dirs)) != 0)
+    ret = __os_calloc(env, sizeof(char *), part->nparts + 1, (void *)&part->dirs);
+    if (ret != 0)
         return ret;
 
     for (i = 0; i < part->nparts; i++)
@@ -691,7 +703,8 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
-    if ((ret = __dbc_get_arg(dbc, key, data, flags)) != 0)
+    ret = __dbc_get_arg(dbc, key, data, flags);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -750,12 +763,14 @@ static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
 
     if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
         f_set(&new_dbc->flags, DBC_WRITER);
-    if ((ret = __dbc_put(new_dbc, key, data, flags)) != 0)
+    ret = __dbc_put(new_dbc, key, data, flags);
+    if (ret != 0)
         goto err;
 
     if (new_dbc != cp->sub_cursor) {
         if (cp->sub_cursor != NULL) {
-            if ((ret = __dbc_close(cp->sub_cursor)) != 0)
+            ret = __dbc_close(cp->sub_cursor);
+            if (ret != 0)
                 goto err;
             cp->sub_cursor = NULL;
         }
@@ -931,7 +946,8 @@ int __partc_get( DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     if (new_dbc != orig_dbc) {
         if (orig_dbc != NULL) {
             cp->sub_cursor = NULL;
-            if ((ret = __dbc_close(orig_dbc)) != 0)
+            ret = __dbc_close(orig_dbc);
+            if (ret != 0)
                 goto err;
         }
         cp->sub_cursor = new_dbc;
@@ -1078,7 +1094,8 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
         default:
             break;
         }
-        if ((ret = __dbc_close(new_dbc)) != 0)
+        ret = __dbc_close(new_dbc);
+        if (ret != 0)
             goto err;
     }
     return 0;
@@ -1238,24 +1255,28 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
         __part_search(dbc->dbp, part, dbt, &part_id);
     GET_PART_CURSOR(dbc, new_dbc, part_id);
 
-    if ((ret = __bam_key_range(new_dbc, dbt, kp, flags)) != 0)
+    ret = __bam_key_range(new_dbc, dbt, kp, flags);
+    if (ret != 0)
         goto err;
 
     BTREE_CURSOR *cp = (BTREE_CURSOR *)new_dbc->internal;
 
     db_pgno_t root_pgno = BAM_ROOT_PGNO(new_dbc);
-    if ((ret = __memp_fget(new_dbc->dbp->mpf, &root_pgno, new_dbc->thread_info, new_dbc->txn, 0,
-                           &h)) != 0)
+    ret = __memp_fget(new_dbc->dbp->mpf, &root_pgno, new_dbc->thread_info, new_dbc->txn, 0,
+                           &h);
+    if (ret != 0)
         goto c_err;
 
     my_elems = page_get_entries(h);
     my_levels = page_get_level(h);
     max_levels = my_levels;
 
-    if ((ret = __memp_fput(new_dbc->dbp->mpf, new_dbc->thread_info, h, new_dbc->priority)) != 0)
+    ret = __memp_fput(new_dbc->dbp->mpf, new_dbc->thread_info, h, new_dbc->priority);
+    if (ret != 0)
         goto c_err;
 
-    if ((ret = __dbc_close(new_dbc)) != 0)
+    ret = __dbc_close(new_dbc);
+    if (ret != 0)
         goto err;
     /*
      * We have the range within one subtree.  Now estimate
@@ -1271,8 +1292,9 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
         }
         GET_PART_CURSOR(dbc, new_dbc, id);
         cp = (BTREE_CURSOR *)new_dbc->internal;
-        if ((ret = __memp_fget(new_dbc->dbp->mpf, &cp->root, new_dbc->thread_info, new_dbc->txn, 0,
-                               &h)) != 0)
+        ret = __memp_fget(new_dbc->dbp->mpf, &cp->root, new_dbc->thread_info, new_dbc->txn, 0,
+                               &h);
+        if (ret != 0)
             goto c_err;
 
         elems = page_get_entries(h);
@@ -1280,10 +1302,12 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
         if (levels == 1)
             elems /= 2;
 
-        if ((ret = __memp_fput(new_dbc->dbp->mpf, new_dbc->thread_info, h, new_dbc->priority)) != 0)
+        ret = __memp_fput(new_dbc->dbp->mpf, new_dbc->thread_info, h, new_dbc->priority);
+        if (ret != 0)
             goto c_err;
 
-        if ((ret = __dbc_close(new_dbc)) != 0)
+        ret = __dbc_close(new_dbc);
+        if (ret != 0)
             goto err;
 
         /* If the tree is empty, ignore it. */
@@ -1391,7 +1415,8 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
      * Since rename no longer opens the database, we have
      * to do it here.
      */
-    if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
+    ret = __db_create_internal(&tmpdbp, env, 0);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1410,7 +1435,8 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
         goto err;
     }
     for (i = 0; i < part->nparts; i++, pdbp++) {
-        if ((ret = __db_create_internal(&ptmpdbp, env, 0)) != 0)
+        ret = __db_create_internal(&ptmpdbp, env, 0);
+        if (ret != 0)
             break;
         ptmpdbp->locker = (*pdbp)->locker;
         if (newname == NULL)
@@ -1537,7 +1563,8 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
         rp = NULL;
         if (i + 1 < part->nparts) {
             key = &part->keys[i + 1];
-            if ((ret = __os_malloc(env, binternal_size(key->size), &rp)) != 0)
+            ret = __os_malloc(env, binternal_size(key->size), &rp);
+            if (ret != 0)
                 goto err;
             rp->len = key->size;
             memcpy(rp->data, key->data, key->size);

@@ -92,7 +92,8 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
     time_t starttime = lvconfig->start_time;
     time_t endtime = lvconfig->end_time;
 
-    if ((ret = __create_log_vrfy_info(lvconfig, &logvrfy_hdl, ip)) != 0)
+    ret = __create_log_vrfy_info(lvconfig, &logvrfy_hdl, ip);
+    if (ret != 0)
         goto err;
     logvrfy_hdl->lv_config = lvconfig;
     if (lvconfig->continue_after_fail)
@@ -101,7 +102,8 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
         f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_VERBOSE);
 
     /* Allocate a log cursor. */
-    if ((ret = __log_cursor(dbenv->env, &logc)) != 0) {
+    ret = __log_cursor(dbenv->env, &logc);
+    if (ret != 0) {
         __db_err(dbenv->env, ret, "DB_ENV->log_cursor");
         goto err;
     }
@@ -136,7 +138,8 @@ vrfyscroll:
      * either lsn or time to start/stop verification.
      */
     if (starttime != 0 || endtime != 0) {
-        if ((ret = __find_lsnrg_by_timerg(logvrfy_hdl, starttime, endtime, &start2, &stop2)) != 0)
+        ret = __find_lsnrg_by_timerg(logvrfy_hdl, starttime, endtime, &start2, &stop2);
+        if (ret != 0)
             goto err;
         ((DB_LOG_VERIFY_CONFIG *)lvconfig)->start_lsn = start = start2;
         ((DB_LOG_VERIFY_CONFIG *)lvconfig)->end_lsn = stop = stop2;
@@ -159,7 +162,8 @@ vrfyscroll:
      */
     if (lvconfig->dbfile != NULL) {
         f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_DBFILE | DB_LOG_VERIFY_PARTIAL);
-        if ((ret = __set_logvrfy_dbfuid(logvrfy_hdl)) != 0)
+        ret = __set_logvrfy_dbfuid(logvrfy_hdl);
+        if (ret != 0)
             goto err;
     }
 
@@ -216,7 +220,8 @@ startscroll:
              * version of the log file changed as well.
              * If it changed, reset the print table.
              */
-            if ((ret = __logc_version(logc, &newversion)) != 0) {
+            ret = __logc_version(logc, &newversion);
+            if (ret != 0) {
                 __db_err(dbenv->env, ret, "DB_LOGC->version");
                 goto err;
             }
@@ -249,7 +254,8 @@ startscroll:
                     logcflag = DB_SET;
                     continue;
                 }
-                if ((ret = __env_init_verify(env, version, &dtab)) != 0) {
+                ret = __env_init_verify(env, version, &dtab);
+                if (ret != 0) {
                     __db_err(dbenv->env, ret, DB_STR("2503", "callback: initialization"));
                     goto err;
                 }
@@ -323,29 +329,38 @@ static int __env_init_verify(ENV *env, uint32_t version, DB_DISTAB *dtabp)
      * functions.  Then we overwrite only specific entries based on
      * each previous version we support.
      */
-    if ((ret = __bam_init_verify(env, dtabp)) != 0)
+    ret = __bam_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
-    if ((ret = __crdel_init_verify(env, dtabp)) != 0)
+    ret = __crdel_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
-    if ((ret = __db_init_verify(env, dtabp)) != 0)
+    ret = __db_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
-    if ((ret = __dbreg_init_verify(env, dtabp)) != 0)
+    ret = __dbreg_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
-    if ((ret = __fop_init_verify(env, dtabp)) != 0)
+    ret = __fop_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
 #ifdef HAVE_HASH
-    if ((ret = __ham_init_verify(env, dtabp)) != 0)
+    ret = __ham_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
 #endif
 #ifdef HAVE_HEAP
-    if ((ret = __heap_init_verify(env, dtabp)) != 0)
+    ret = __heap_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
 #endif
 #ifdef HAVE_QUEUE
-    if ((ret = __qam_init_verify(env, dtabp)) != 0)
+    ret = __qam_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
 #endif
-    if ((ret = __txn_init_verify(env, dtabp)) != 0)
+    ret = __txn_init_verify(env, dtabp);
+    if (ret != 0)
         goto err;
 
     switch (version) {

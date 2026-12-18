@@ -144,7 +144,8 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      * There's no negative cache, so we may repeatedly try and open files
      * that we have previously tried (and failed) to open.
      */
-    if ((ret = __memp_fcreate(env, &dbmfp)) != 0)
+    ret = __memp_fcreate(env, &dbmfp);
+    if (ret != 0)
         return ret;
     /*
      * The open will set MP_FLUSH and so we need to keep
@@ -370,13 +371,15 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         if (f16_isset((bhp)->flags, BH_EXCLUSIVE))
             f16_set(&(bhp)->flags, BH_TRASH);
         else {
-            if ((ret = __os_malloc(env, c->mfp->pagesize, &c->buf)) != 0) {
+            ret = __os_malloc(env, c->mfp->pagesize, &c->buf);
+            if (ret != 0) {
                 c->buf = NULL;
                 return ret;
             }
             memcpy(c->buf, bhp->buf, c->mfp->pagesize);
         }
-        if ((ret = __memp_pg(dbmfp, bhp->pgno, c->buf, 0)) != 0)
+        ret = __memp_pg(dbmfp, bhp->pgno, c->buf, 0);
+        if (ret != 0)
             return ret;
     }
 
@@ -603,7 +606,8 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
     op.buf = w->ctx.buf;
     op.cookie = w;
     op.done = __memp_aio_writeback_done;
-    if ((ret = __os_aio_submit(env, aioc, &op)) != 0) {
+    ret = __os_aio_submit(env, aioc, &op);
+    if (ret != 0) {
         /* Submit failed: complete the write synchronously. */
         ret = __os_io(env, DB_IO_WRITE, dbmfp->fhp, bhp->pgno, op.pagesize, 0, op.pagesize,
                       w->ctx.buf, &nw);
@@ -830,7 +834,8 @@ no_hp:
     if (!flags_isset(flags, BH_FREE_UNLOCKED))
         do { if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0) return DB_RUNRECOVERY; } while (0);
     if (flags_isset(flags, BH_FREE_FREEMEM)) {
-        if ((ret = __mutex_free(env, &bhp->mtx_buf)) != 0)
+        ret = __mutex_free(env, &bhp->mtx_buf);
+        if (ret != 0)
             return ret;
         MPOOL_REGION_LOCK(env, infop);
 

@@ -108,7 +108,8 @@ int __lock_id(ENV *env, uint32_t *idp, DB_LOCKER **lkp)
          * ids).
          */
         LOCK_LOCKERS_REST(env, region);
-        if ((ret = __os_malloc(env, sizeof(uint32_t) * __lock_nlockers(region), &ids)) != 0) {
+        ret = __os_malloc(env, sizeof(uint32_t) * __lock_nlockers(region), &ids);
+        if (ret != 0) {
             UNLOCK_LOCKERS_REST(env, region);
             goto err;
         }
@@ -199,7 +200,8 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
     DB_LOCKREGION *region = lt->reginfo.primary;
 
     LOCK_LOCKERS(env, region);
-    if ((ret = __lock_getlocker_int(env->env_lk_handle, id, 0, &sh_locker)) == 0) {
+    ret = __lock_getlocker_int(env->env_lk_handle, id, 0, &sh_locker);
+    if (ret == 0) {
         if (sh_locker != NULL)
             ret = __lock_freelocker_int(lt, region, sh_locker, 1);
         else {
@@ -591,7 +593,8 @@ int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_fami
     LOCK_LOCKERS(env, region);
 
     /* get/create the  parent locker info */
-    if ((ret = __lock_getlocker_int(lt, pid, 1, &mlockerp)) != 0)
+    ret = __lock_getlocker_int(lt, pid, 1, &mlockerp);
+    if (ret != 0)
         goto err;
 
     /*
@@ -601,7 +604,8 @@ int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_fami
      * we manipulate it, nor can another child in the
      * family be created at the same time.
      */
-    if ((ret = __lock_getlocker_int(lt, id, 1, &lockerp)) != 0)
+    ret = __lock_getlocker_int(lt, id, 1, &lockerp);
+    if (ret != 0)
         goto err;
 
     /* Point to our parent. */
@@ -814,7 +818,8 @@ int __lock_sireap_lockers(ENV *env)
             if (!f_isset(sh_locker->flags, DB_LOCKER_FREED) || sh_locker->td_off != INVALID_ROFF ||
                 !SH_LIST_EMPTY(&sh_locker->heldby))
                 continue;
-            if ((ret = __lock_freelocker_int(lt, region, sh_locker, 1)) != 0)
+            ret = __lock_freelocker_int(lt, region, sh_locker, 1);
+            if (ret != 0)
                 break;
         }
     UNLOCK_LOCKERS(env, region);

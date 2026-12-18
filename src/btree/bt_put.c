@@ -68,7 +68,8 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
     /* We use the record data return memory, it's only a short-term use. */
     DBT *rdata = &dbc->my_rdata;
     if (rdata->ulen < nbytes) {
-        if ((ret = __os_realloc(dbp->env, nbytes, &rdata->data)) != 0) {
+        ret = __os_realloc(dbp->env, nbytes, &rdata->data);
+        if (ret != 0) {
             rdata->ulen = 0;
             rdata->data = NULL;
             return ret;
@@ -116,7 +117,8 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
          */
         DBT copy;
         memset(&copy, 0, sizeof(copy));
-        if ((ret = __db_goff(dbc, &copy, bo->tlen, bo->pgno, &rdata->data, &rdata->ulen)) != 0)
+        ret = __db_goff(dbc, &copy, bo->tlen, bo->pgno, &rdata->data, &rdata->ulen);
+        if (ret != 0)
             return ret;
 
         /* Skip any leading data from the original record. */
@@ -248,7 +250,8 @@ static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_
      */
     if (type == B_OVERFLOW) {
         int ret;
-        if ((ret = __db_poff(dbc, item, &bo.pgno)) != 0)
+        ret = __db_poff(dbc, item, &bo.pgno);
+        if (ret != 0)
             return ret;
         bo.tlen = item->size;
     } else {
@@ -302,7 +305,8 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
 
     do {
         /* Move cursors referencing the old entry to the new entry. */
-        if ((ret = __bam_ca_dup(dbc, first, page_get_pgno(h), indx, page_get_pgno(dp), cpindx)) != 0)
+        ret = __bam_ca_dup(dbc, first, page_get_pgno(h), indx, page_get_pgno(dp), cpindx);
+        if (ret != 0)
             goto err;
 
         /*
@@ -333,13 +337,15 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
         }
         /* Delete all but the last reference to the key. */
         if (cnt != 1) {
-            if ((ret = __bam_adjindx(dbc, h, dindx, first + 1, 0)) != 0)
+            ret = __bam_adjindx(dbc, h, dindx, first + 1, 0);
+            if (ret != 0)
                 goto err;
         } else
             dindx++;
 
         /* Delete the data item. */
-        if ((ret = __db_ditem(dbc, h, dindx, hdr.size)) != 0)
+        ret = __db_ditem(dbc, h, dindx, hdr.size);
+        if (ret != 0)
             goto err;
         indx += P_INDX;
     } while (--cnt);
@@ -542,7 +548,8 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 
     if (!f_isset(data->flags, DB_DBT_STREAMING) && (padrec || f_isset(data->flags, DB_DBT_PARTIAL))) {
         tdbt = *data;
-        if ((ret = __bam_build(dbc, op, &tdbt, h, indx, data_size)) != 0)
+        ret = __bam_build(dbc, op, &tdbt, h, indx, data_size);
+        if (ret != 0)
             return ret;
         data = &tdbt;
     }
@@ -722,7 +729,8 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         } else if ((ret = __db_pitem(dbc, h, indx, bkeydata_size(key->size), NULL, key)) != 0)
             return ret;
 
-        if ((ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1)) != 0)
+        ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1);
+        if (ret != 0)
             return ret;
         ++indx;
         break;
@@ -745,9 +753,11 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     case DB_BEFORE: /* 3. Insert a new data item. */
         if (page_get_type(h) == P_LBTREE) {
             /* Copy the key for the duplicate and adjust cursors. */
-            if ((ret = __bam_adjindx(dbc, h, indx, indx, 1)) != 0)
+            ret = __bam_adjindx(dbc, h, indx, indx, 1);
+            if (ret != 0)
                 return ret;
-            if ((ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1)) != 0)
+            ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1);
+            if (ret != 0)
                 return ret;
 
             ++indx;
@@ -777,13 +787,15 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             if (bigkey) {
                 memset(&bo, 0, sizeof(bo));
                 b_tset(&(bo.type), B_OVERFLOW);
-                if ((ret = __db_poff(dbc, key, &bo.pgno)) != 0)
+                ret = __db_poff(dbc, key, &bo.pgno);
+                if (ret != 0)
                     return ret;
                 bo.tlen = key->size;
                 bk_hdr.data = &bo;
                 bk_hdr.size = BOVERFLOW_SIZE;
             }
-            if ((ret = __bam_ditem(dbc, h, indx)) != 0)
+            ret = __bam_ditem(dbc, h, indx);
+            if (ret != 0)
                 return ret;
             if ((ret = bigkey ? __db_pitem(dbc, h, indx, BOVERFLOW_SIZE, &bk_hdr, NULL)
                               : __db_pitem(dbc, h, indx, bkeydata_size(key->size), NULL, key)) != 0)
@@ -872,7 +884,8 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * to point to the new item.
      */
     if (op != DB_CURRENT) {
-        if ((ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1)) != 0)
+        ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1);
+        if (ret != 0)
             return ret;
         cp->indx = page_get_type(h) == P_LBTREE ? indx - O_INDX : indx;
     }
@@ -945,8 +958,9 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
         repl.data = (uint8_t *)data->data + prefix;
         repl.size = data->size - (prefix + suffix);
         int ret;
-        if ((ret = __bam_repl_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), (uint32_t)indx,
-                                  typeflag, &orig, &repl, (uint32_t)prefix, (uint32_t)suffix)) != 0)
+        ret = __bam_repl_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), (uint32_t)indx,
+                                  typeflag, &orig, &repl, (uint32_t)prefix, (uint32_t)suffix);
+        if (ret != 0)
             return ret;
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(h)));
@@ -1053,8 +1067,9 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
     if (DBC_LOGGING(dbc)) {
         dbt.data = bi;
         dbt.size = binternal_size(bi->len);
-        if ((ret = __bam_irep_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), (uint32_t)indx,
-                                  page_get_type(h), hdr, data, &dbt)) != 0)
+        ret = __bam_irep_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), (uint32_t)indx,
+                                  page_get_type(h), hdr, data, &dbt);
+        if (ret != 0)
             return ret;
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(h)));

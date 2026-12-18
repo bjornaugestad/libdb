@@ -587,7 +587,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
              * Lock out other messages to prevent race
              * conditions.
              */
-            if ((ret = __rep_lockout_msg(env, rep, 1)) != 0) {
+            ret = __rep_lockout_msg(env, rep, 1);
+            if (ret != 0) {
                 goto errhlk;
             }
             lockout = 1;
@@ -711,7 +712,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                  * Lock out other messages to prevent race
                  * conditions.
                  */
-                if ((t_ret = __rep_lockout_msg(env, rep, 1)) != 0) {
+                t_ret = __rep_lockout_msg(env, rep, 1);
+                if (t_ret != 0) {
                     ret = t_ret;
                     goto errhlk;
                 }
@@ -1099,7 +1101,8 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
         REP_SYSTEM_UNLOCK(env);
         if (rp->rectype == REP_NEWFILE)
             newfile_seen = 1;
-        if ((ret = __rep_process_rec(env, ip, rp, rec, &max_ts, &max_lsn)) != 0)
+        ret = __rep_process_rec(env, ip, rp, rec, &max_ts, &max_lsn);
+        if (ret != 0)
             goto err;
         /*
          * If we get the record we are expecting, reset
@@ -1129,7 +1132,8 @@ gap_check:
             rec = &rec_dbt;
             if (rp->rectype == REP_NEWFILE)
                 newfile_seen = 1;
-            if ((ret = __rep_process_rec(env, ip, rp, rec, &max_ts, &max_lsn)) != 0)
+            ret = __rep_process_rec(env, ip, rp, rec, &max_ts, &max_lsn);
+            if (ret != 0)
                 goto err;
 
             STAT(--rep->stat.st_log_queued);
@@ -1299,7 +1303,8 @@ err: /*
         ret = DB_REP_ISPERM;
         DB_ASSERT(env, LOG_COMPARE(&max_lsn, &lp->max_perm_lsn) >= 0);
         lp->max_perm_lsn = max_lsn;
-        if ((t_ret = __rep_notify_threads(env, AWAIT_LSN)) != 0)
+        t_ret = __rep_notify_threads(env, AWAIT_LSN);
+        if (t_ret != 0)
             ret = t_ret;
     }
 
@@ -1338,7 +1343,8 @@ err: /*
      * the region mutex because rep_update_grant will acquire it.
      */
     if (ret == DB_REP_ISPERM && IS_USING_LEASES(env) && timespecisset(&max_ts)) {
-        if ((t_ret = __rep_update_grant(env, &max_ts)) != 0)
+        t_ret = __rep_update_grant(env, &max_ts);
+        if (t_ret != 0)
             ret = t_ret;
         else if (timespec_cmp(&max_ts, &lp->max_lease_ts) > 0)
             lp->max_lease_ts = max_ts;
@@ -1362,7 +1368,8 @@ err: /*
         RPRINT(env, (env, DB_VERB_REP_MISC, "Start-up is done [%lu][%lu]", (u_long)rp->lsn.file,
                      (u_long)rp->lsn.offset));
 
-        if ((t_ret = __rep_fire_startupdone(env, gen, master)) != 0) {
+        t_ret = __rep_fire_startupdone(env, gen, master);
+        if (t_ret != 0) {
             DB_ASSERT(env, ret == 0 || ret == DB_REP_ISPERM);
             /* Failure trumps either of those values. */
             ret = t_ret;
@@ -1450,7 +1457,8 @@ int __rep_process_txn(ENV *env, DBT *rec)
          * really a commit and not an abort!
          */
         if (rep->version >= DB_REPVERSION_44) {
-            if ((ret = __txn_regop_read(env, rec->data, &txn_args)) != 0)
+            ret = __txn_regop_read(env, rec->data, &txn_args);
+            if (ret != 0)
                 return ret;
             if (txn_args->opcode != TXN_COMMIT) {
                 free(txn_args);
@@ -1459,7 +1467,8 @@ int __rep_process_txn(ENV *env, DBT *rec)
             prev_lsn = txn_args->prev_lsn;
             lock_dbt = &txn_args->locks;
         } else {
-            if ((ret = __txn_regop_42_read(env, rec->data, &txn42_args)) != 0)
+            ret = __txn_regop_42_read(env, rec->data, &txn42_args);
+            if (ret != 0)
                 return ret;
             if (txn42_args->opcode != TXN_COMMIT) {
                 free(txn42_args);
@@ -1472,7 +1481,8 @@ int __rep_process_txn(ENV *env, DBT *rec)
         /* We're a prepare. */
         DB_ASSERT(env, rectype == DB___txn_prepare);
 
-        if ((ret = __txn_prepare_read(env, rec->data, &prep_args)) != 0)
+        ret = __txn_prepare_read(env, rec->data, &prep_args);
+        if (ret != 0)
             return ret;
         prev_lsn = prep_args->prev_lsn;
         lock_dbt = &prep_args->locks;
@@ -1485,11 +1495,13 @@ int __rep_process_txn(ENV *env, DBT *rec)
     /* We are always more important than user transactions. */
     locker->priority = DB_LOCK_MAXPRIORITY;
 
-    if ((ret = __lock_get_list(env, locker, 0, DB_LOCK_WRITE, lock_dbt)) != 0)
+    ret = __lock_get_list(env, locker, 0, DB_LOCK_WRITE, lock_dbt);
+    if (ret != 0)
         goto err;
 
     /* Phase 1.  Get a list of the LSNs in this transaction, and sort it. */
-    if ((ret = __rep_collect_txn(env, &prev_lsn, &lc)) != 0)
+    ret = __rep_collect_txn(env, &prev_lsn, &lc);
+    if (ret != 0)
         goto err;
     qsort(lc.array, lc.nlsns, sizeof(DB_LSN), __rep_lsn_cmp);
 
@@ -1502,7 +1514,8 @@ int __rep_process_txn(ENV *env, DBT *rec)
         goto err;
 
     /* Phase 2: Apply updates. */
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         goto err;
     for (lsnp = &lc.array[0], i = 0; i < lc.nlsns; i++, lsnp++) {
         if ((ret = __logc_get(logc, lsnp, &data_dbt, DB_SET)) != 0) {
@@ -1510,8 +1523,9 @@ int __rep_process_txn(ENV *env, DBT *rec)
                       (u_long)lsnp->file, (u_long)lsnp->offset);
             goto err;
         }
-        if ((ret = __db_dispatch(env, &env->env_recover_dtab, &data_dbt, lsnp, DB_TXN_APPLY,
-                                 txninfo)) != 0) {
+        ret = __db_dispatch(env, &env->env_recover_dtab, &data_dbt, lsnp, DB_TXN_APPLY,
+                                 txninfo);
+        if (ret != 0) {
             __db_errx(env, DB_STR_A("3523", "transaction failed at [%lu][%lu]", "%lu %lu"),
                       (u_long)lsnp->file, (u_long)lsnp->offset);
             goto err;
@@ -1575,13 +1589,15 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
     memset(&data, 0, sizeof(data));
     f_set(&(&data)->flags, DB_DBT_REALLOC);
 
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
 
     while (!IS_ZERO_LSN(*lsnp) && (ret = __logc_get(logc, lsnp, &data, DB_SET)) == 0) {
         LOGCOPY_32(env, &rectype, data.data);
         if (rectype == DB___txn_child) {
-            if ((ret = __txn_child_read(env, data.data, &argp)) != 0)
+            ret = __txn_child_read(env, data.data, &argp);
+            if (ret != 0)
                 goto err;
             c_lsn = argp->c_lsn;
             *lsnp = argp->prev_lsn;
@@ -1590,7 +1606,8 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
         } else {
             if (lc->nalloc < lc->nlsns + 1) {
                 nalloc = lc->nalloc == 0 ? 20 : lc->nalloc * 2;
-                if ((ret = __os_realloc(env, nalloc * sizeof(DB_LSN), &lc->array)) != 0)
+                ret = __os_realloc(env, nalloc * sizeof(DB_LSN), &lc->array);
+                if (ret != 0)
                     goto err;
                 lc->nalloc = nalloc;
             }
@@ -1707,7 +1724,8 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
     DB_ENV *dbenv = env->env_dbenv;
 
     /* Crack the log record and extract the checkpoint LSN. */
-    if ((ret = __txn_ckp_read(env, rec->data, &ckp_args)) != 0)
+    ret = __txn_ckp_read(env, rec->data, &ckp_args);
+    if (ret != 0)
         return ret;
     DB_LSN ckp_lsn = ckp_args->ckp_lsn;
     free(ckp_args);
@@ -1856,7 +1874,8 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
 
     memset(&rec_dbt, 0, sizeof(rec_dbt));
     if (rp->rectype == REP_NEWFILE) {
-        if ((ret = __rep_newfile(env, rp, rec)) != 0)
+        ret = __rep_newfile(env, rp, rec);
+        if (ret != 0)
             return ret;
 
         /*
@@ -1866,7 +1885,8 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
          * the end of the file that the NEWFILE msg normally points to.
          */
         if (rep->sync_state == SYNC_LOG) {
-            if ((ret = __log_cursor(env, &logc)) != 0)
+            ret = __log_cursor(env, &logc);
+            if (ret != 0)
                 return ret;
             if ((ret = __logc_get(logc, &lsn, &rec_dbt, DB_LAST)) == 0)
                 *ret_lsnp = lsn;
@@ -1899,7 +1919,8 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
      * updated to point after the checkpoint record.
      */
     if (rectype != DB___txn_ckp || rep->sync_state == SYNC_LOG) {
-        if ((ret = __log_rep_put(env, &rp->lsn, rec, 0)) != 0)
+        ret = __log_rep_put(env, &rp->lsn, rec, 0);
+        if (ret != 0)
             return ret;
         STAT(rep->stat.st_log_records++);
         if (rep->sync_state == SYNC_LOG) {
@@ -2005,7 +2026,8 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
          * will act like we never received the
          * checkpoint.
          */
-        if ((ret = __rep_do_ckp(env, rec, rp)) == 0)
+        ret = __rep_do_ckp(env, rec, rp);
+        if (ret == 0)
             ret = __log_rep_put(env, &rp->lsn, rec, DB_LOG_CHKPNT);
         if ((t_ret = __rep_remfirst(env, ip, &control_dbt, &rec_dbt)) != 0 && ret == 0)
             ret = t_ret;

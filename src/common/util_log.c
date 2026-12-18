@@ -20,7 +20,8 @@ int __db_util_logset(const char *progname, char *fname)
     time_t now;
     char time_buf[CTIME_BUFLEN];
 
-    if ((fp = fopen(fname, "w")) == NULL)
+    fp = fopen(fname, "w");
+    if (fp == NULL)
         goto err;
 
     (void)time(&now);

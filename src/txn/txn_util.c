@@ -56,7 +56,8 @@ int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
     int ret;
 
     TXN_EVENT *e = NULL;
-    if ((ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e)) != 0)
+    ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e);
+    if (ret != 0)
         return ret;
 
     e->u.c.dbp = dbp;
@@ -75,10 +76,12 @@ int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int
     int ret;
 
     TXN_EVENT *e = NULL;
-    if ((ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e)) != 0)
+    ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e);
+    if (ret != 0)
         return ret;
 
-    if ((ret = __os_strdup(env, name, &e->u.r.name)) != 0)
+    ret = __os_strdup(env, name, &e->u.r.name);
+    if (ret != 0)
         goto err;
 
     if (fileid != NULL) {
@@ -135,7 +138,8 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *lo
         return 0;
 
     TXN_EVENT *e = NULL;
-    if ((ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e)) != 0)
+    ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e);
+    if (ret != 0)
         return ret;
 
     e->u.t.locker = locker;
@@ -386,7 +390,8 @@ int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
 
     if (td->nlog_slots <= td->nlog_dbs) {
         TXN_SYSTEM_LOCK(env);
-        if ((ret = __env_alloc(&mgr->reginfo, sizeof(roff_t) * (td->nlog_slots << 1), &np)) != 0) {
+        ret = __env_alloc(&mgr->reginfo, sizeof(roff_t) * (td->nlog_slots << 1), &np);
+        if (ret != 0) {
             TXN_SYSTEM_UNLOCK(env);
             return ret;
         }

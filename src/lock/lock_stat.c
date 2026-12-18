@@ -58,7 +58,8 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
     *statp = NULL;
     DB_LOCKTAB *lt = env->env_lk_handle;
 
-    if ((ret = __os_umalloc(env, sizeof(*stats), &stats)) != 0)
+    ret = __os_umalloc(env, sizeof(*stats), &stats);
+    if (ret != 0)
         return ret;
 
     /* Copy out the global statistics. */
@@ -275,7 +276,8 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
                 (u_long)lt->obj_stat[i].st_ntxntimeouts);
     }
 #endif
-    if ((ret = __lock_stat(env, &sp, flags)) != 0)
+    ret = __lock_stat(env, &sp, flags);
+    if (ret != 0)
         return ret;
 
     if (flags_isset(flags, DB_STAT_ALL))

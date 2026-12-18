@@ -356,7 +356,8 @@ int __rep_lease_refresh(ENV *env)
     DB_LSN lsn;
     int ret, t_ret;
 
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
 
     memset(&rec, 0, sizeof(rec));

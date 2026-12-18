@@ -127,7 +127,8 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
         reqs[1].mode = mode;
         reqs[1].obj = &fileobj;
         reqs[1].timeout = 0;
-        if ((ret = __lock_vec(env, locker, flags, reqs, 2, &ereq)) == 0) {
+        ret = __lock_vec(env, locker, flags, reqs, 2, &ereq);
+        if (ret == 0) {
             dbp->handle_lock = reqs[1].lock;
             if (elockp != &dbp->handle_lock)
                 lock_init(&(*elockp));
@@ -234,7 +235,8 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     lock_init(&dbp->handle_lock);
 
     if (txn != NULL && dbp->locker != NULL && f_isset(txn->flags, TXN_INFAMILY)) {
-        if ((ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1)) != 0)
+        ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1);
+        if (ret != 0)
             goto err;
         txn = NULL;
     }
@@ -246,7 +248,8 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
         real_name = (char *)name;
     else {
         /* Get the real backing file name. */
-        if ((ret = __db_appname(env, aflags, name, &dbp->dirname, &real_name)) != 0)
+        ret = __db_appname(env, aflags, name, &dbp->dirname, &real_name);
+        if (ret != 0)
             goto err;
 
         /* Fill in the default file mode. */
@@ -428,7 +431,8 @@ reopen:
             DB_ASSERT(env, !flags_isset(flags, DB_FCNTL_LOCKING));
             if (!f_isset(dbp->flags, DB_AM_INMEM))
                 CLOSE_HANDLE(dbp, fhp);
-            if ((ret = __fop_lock_handle(env, dbp, locker, lockmode, &elock, 0)) != 0) {
+            ret = __fop_lock_handle(env, dbp, locker, lockmode, &elock, 0);
+            if (ret != 0) {
                 if (f_isset(dbp->flags, DB_AM_INMEM))
                     RESET_MPF(dbp, 0);
                 goto err;
@@ -544,14 +548,17 @@ create:
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
         if (LOGGING_ON(env) && (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
             return ret;
-        if ((ret = __fop_inmem_create(dbp, name, txn, flags)) != 0)
+        ret = __fop_inmem_create(dbp, name, txn, flags);
+        if (ret != 0)
             return ret;
     } else {
-        if ((ret = __db_backup_name(env, name, txn, &tmpname)) != 0)
+        ret = __db_backup_name(env, name, txn, &tmpname);
+        if (ret != 0)
             goto err;
         if (TXN_ON(env) && txn != NULL && (ret = __txn_begin(env, NULL, txn, &stxn, 0)) != 0)
             goto err;
-        if ((ret = __fop_create(env, stxn, &fhp, tmpname, &dbp->dirname, aflags, mode, dflags)) !=
+        ret = __fop_create(env, stxn, &fhp, tmpname, &dbp->dirname, aflags, mode, dflags);
+        if (ret !=
             0) {
             /*
              * If no transactions, there is a race on creating the
@@ -572,7 +579,8 @@ create:
 
 creat2:
     if (!f_isset(dbp->flags, DB_AM_INMEM)) {
-        if ((ret = __db_appname(env, aflags, tmpname, &dbp->dirname, &real_tmpname)) != 0)
+        ret = __db_appname(env, aflags, tmpname, &dbp->dirname, &real_tmpname);
+        if (ret != 0)
             goto err;
 
         /* Set the pagesize if it isn't yet set. */
@@ -580,7 +588,8 @@ creat2:
             goto errmsg;
 
         /* Construct a file_id. */
-        if ((ret = __os_fileid(env, real_tmpname, 1, dbp->fileid)) != 0)
+        ret = __os_fileid(env, real_tmpname, 1, dbp->fileid);
+        if (ret != 0)
             goto errmsg;
     }
 
@@ -777,7 +786,8 @@ retry:
                                                   NULL, flags)) != 0) {
         if (ret == EBADF && f_isset(mdbp->flags, DB_AM_RDONLY)) {
             /* We need to reopen the master R/W to do the create. */
-            if ((ret = __db_close(mdbp, txn, 0)) != 0)
+            ret = __db_close(mdbp, txn, 0);
+            if (ret != 0)
                 goto err;
             fld_clear(&(mflags), DB_RDONLY);
             goto retry;
@@ -812,7 +822,8 @@ retry:
                                      (f2_isset(dbp, DB2_AM_NOWAIT) ? DB_LOCK_NOWAIT : 0))) != 0)
         goto err;
 
-    if ((ret = __db_init_subdb(mdbp, dbp, name, ip, txn)) != 0) {
+    ret = __db_init_subdb(mdbp, dbp, name, ip, txn);
+    if (ret != 0) {
         /*
          * If there was no transaction and we created this database,
          * then we need to undo the update of the master database.
@@ -946,7 +957,8 @@ retry:
 
     /* Open database. */
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
-        if ((ret = __env_mpool(dbp, name, flags)) == 0)
+        ret = __env_mpool(dbp, name, flags);
+        if (ret == 0)
             ret = __os_strdup(env, name, &dbp->dname);
     } else if (fhp == NULL)
         ret = __os_open(env, name, 0, DB_OSO_RDONLY, 0, &fhp);
@@ -1120,10 +1132,12 @@ int __fop_dummy( DB *dbp, DB_TXN *txn, const char *old, const char *new)
         goto err;
 
     /* We need to create a dummy file as a place holder. */
-    if ((ret = __db_backup_name(env, new, stxn, &back)) != 0)
+    ret = __db_backup_name(env, new, stxn, &back);
+    if (ret != 0)
         goto err;
     /* Create a dummy dbp handle. */
-    if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
+    ret = __db_create_internal(&tmpdbp, env, 0);
+    if (ret != 0)
         goto err;
     if (f_isset(dbp->flags, DB_AM_NOT_DURABLE) && (ret = __db_set_flags(tmpdbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
@@ -1172,10 +1186,12 @@ int __fop_dbrename(DB *dbp, const char *old, const char *new)
         real_old = (char *)old;
     } else {
         /* Get full names. */
-        if ((ret = __db_appname(env, DB_APP_DATA, old, &dbp->dirname, &real_old)) != 0)
+        ret = __db_appname(env, DB_APP_DATA, old, &dbp->dirname, &real_old);
+        if (ret != 0)
             goto err;
 
-        if ((ret = __db_appname(env, DB_APP_DATA, new, &dbp->dirname, &real_new)) != 0)
+        ret = __db_appname(env, DB_APP_DATA, new, &dbp->dirname, &real_new);
+        if (ret != 0)
             goto err;
     }
 
@@ -1252,10 +1268,12 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
     }
 
     /* Now, set the fileid. */
-    if ((ret = __memp_set_fileid(dbp->mpf, dbp->fileid)) != 0)
+    ret = __memp_set_fileid(dbp->mpf, dbp->fileid);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __env_mpool(dbp, name, flags)) != 0)
+    ret = __env_mpool(dbp, name, flags);
+    if (ret != 0)
         goto err;
 
     if (DBENV_LOGGING(env) &&
@@ -1268,8 +1286,9 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
         fid_dbt.data = dbp->fileid;
         fid_dbt.size = DB_FILE_ID_LEN;
         lfid = dbp->log_filename == NULL ? DB_LOGFILEID_INVALID : dbp->log_filename->id;
-        if ((ret = __crdel_inmem_create_log(env, txn, &lsn, dflags, lfid, &name_dbt, &fid_dbt,
-                                            dbp->pgsize)) != 0)
+        ret = __crdel_inmem_create_log(env, txn, &lsn, dflags, lfid, &name_dbt, &fid_dbt,
+                                            dbp->pgsize);
+        if (ret != 0)
             goto err;
     }
 
@@ -1291,10 +1310,12 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
         ip = txn->thread_info;
 
     db_pgno_t pgno = PGNO_BASE_MD;
-    if ((ret = __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &metap)) != 0)
+    ret = __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &metap);
+    if (ret != 0)
         return ret;
     if (fld_isset(chkflags, DB_CHK_ONLY)) {
-        if ((ret = __db_chk_meta(dbp->env, dbp, metap, chkflags)) == 0)
+        ret = __db_chk_meta(dbp->env, dbp, metap, chkflags);
+        if (ret == 0)
             memcpy(dbp->fileid, ((DBMETA *)metap)->uid, DB_FILE_ID_LEN);
     } else
         ret = __db_meta_setup(dbp->env, dbp, name, metap, flags, chkflags);
@@ -1313,13 +1334,15 @@ static int __fop_ondisk_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *
     ENV *env = dbp->env;
     uint32_t dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
-    if ((ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &realname)) != 0)
+    ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &realname);
+    if (ret != 0)
         goto err;
 
     if ((ret = __fop_create(env, txn, NULL, name, &dbp->dirname, DB_APP_DATA, 0, dflags)) != 0)
         goto err;
 
-    if ((ret = __os_fileid(env, realname, 1, ((DBMETA *)mbuf)->uid)) != 0)
+    ret = __os_fileid(env, realname, 1, ((DBMETA *)mbuf)->uid);
+    if (ret != 0)
         goto err;
 
     ((DBMETA *)mbuf)->magic = DB_RENAMEMAGIC;
@@ -1398,7 +1421,8 @@ static int __fop_ondisk_swap( DB *dbp, DB *tmpdbp, DB_TXN *txn, const char *old,
     fhp = NULL;
     dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
-    if ((ret = __db_appname(env, DB_APP_DATA, new, &dbp->dirname, &realnew)) != 0)
+    ret = __db_appname(env, DB_APP_DATA, new, &dbp->dirname, &realnew);
+    if (ret != 0)
         goto err;
 
     /* Now, lock the name space while we initialize this file. */
@@ -1411,7 +1435,8 @@ retry:
          * left a placeholder here.  We need to check for that case
          * and allow this rename to succeed if that's the case.
          */
-        if ((ret = __os_open(env, realnew, 0, 0, 0, &fhp)) != 0)
+        ret = __os_open(env, realnew, 0, 0, 0, &fhp);
+        if (ret != 0)
             goto err;
         if ((ret = __fop_read_meta(env, realnew, mbuf, sizeof(mbuf), fhp, 0, NULL)) != 0 ||
             (ret = __db_meta_setup(env, tmpdbp, realnew, (DBMETA *)mbuf, 0, DB_CHK_META)) != 0) {
@@ -1455,9 +1480,11 @@ retry:
              * Someone holds a write-lock.  Wait for the write-lock
              * and after we get it, release it and start over.
              */
-            if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0)) != 0)
+            ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0);
+            if (ret != 0)
                 goto err;
-            if ((ret = __lock_put(env, &tmpdbp->handle_lock)) != 0)
+            ret = __lock_put(env, &tmpdbp->handle_lock);
+            if (ret != 0)
                 goto err;
             if ((ret = __db_refresh(tmpdbp, NULL, 0, NULL, 0)) != 0)
                 goto err;
@@ -1489,11 +1516,13 @@ retry:
      * While we have the namespace locked, do the renames and then
      * swap for the handle lock.
      */
-    if ((ret = __fop_rename(env, txn, old, new, &dbp->dirname, dbp->fileid, DB_APP_DATA, 1,
-                            dflags)) != 0)
+    ret = __fop_rename(env, txn, old, new, &dbp->dirname, dbp->fileid, DB_APP_DATA, 1,
+                            dflags);
+    if (ret != 0)
         goto err;
-    if ((ret = __fop_rename(env, txn, back, old, &dbp->dirname, tmpdbp->fileid, DB_APP_DATA, 0,
-                            dflags)) != 0)
+    ret = __fop_rename(env, txn, back, old, &dbp->dirname, tmpdbp->fileid, DB_APP_DATA, 0,
+                            dflags);
+    if (ret != 0)
         goto err;
     if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, NOWAIT_FLAG(txn))) !=
         0)
@@ -1533,7 +1562,8 @@ retry:
         ret = t_ret;
 
     /* This is a delayed delete of the dummy file. */
-    if ((ret = __db_appname(env, DB_APP_DATA, old, &dbp->dirname, &realold)) != 0)
+    ret = __db_appname(env, DB_APP_DATA, old, &dbp->dirname, &realold);
+    if (ret != 0)
         goto err;
 
     if ((ret = __txn_remevent(env, parent, realold, NULL, 0)) != 0)
@@ -1568,12 +1598,14 @@ static int __fop_inmem_swap(DB *olddbp, DB *backdbp, DB_TXN *txn, const char *ol
     DB_TXN *parent = txn->parent;
 retry:
     lock_init(&elock);
-    if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
+    ret = __db_create_internal(&tmpdbp, env, 0);
+    if (ret != 0)
         return ret;
     MAKE_INMEM(tmpdbp);
 
     GET_ENVLOCK(env, locker, &elock);
-    if ((ret = __env_mpool(tmpdbp, new, 0)) == 0) {
+    ret = __env_mpool(tmpdbp, new, 0);
+    if (ret == 0) {
         /*
          * It is possible that the only reason this database exists is
          * because we've done a previous rename of it and we have
@@ -1598,7 +1630,8 @@ retry:
              * Someone holds a writelock.  Try for the WRITELOCK
              * and after we get it, retry.
              */
-            if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0)) != 0)
+            ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0);
+            if (ret != 0)
                 goto err;
 
             /* We have the write lock; release it and start over. */
@@ -1625,13 +1658,15 @@ retry:
         DB_INIT_DBT(fid_dbt, olddbp->fileid, DB_FILE_ID_LEN);
         DB_INIT_DBT(n1_dbt, old, strlen(old) + 1);
         DB_INIT_DBT(n2_dbt, new, strlen(new) + 1);
-        if ((ret = __crdel_inmem_rename_log(env, txn, &lsn, 0, &n1_dbt, &n2_dbt, &fid_dbt)) != 0)
+        ret = __crdel_inmem_rename_log(env, txn, &lsn, 0, &n1_dbt, &n2_dbt, &fid_dbt);
+        if (ret != 0)
             goto err;
 
         /* Rename back to old */
         fid_dbt.data = backdbp->fileid;
         DB_SET_DBT(n2_dbt, back, strlen(back) + 1);
-        if ((ret = __crdel_inmem_rename_log(env, txn, &lsn, 0, &n2_dbt, &n1_dbt, &fid_dbt)) != 0)
+        ret = __crdel_inmem_rename_log(env, txn, &lsn, 0, &n2_dbt, &n1_dbt, &fid_dbt);
+        if (ret != 0)
             goto err;
     }
 
@@ -1647,12 +1682,15 @@ retry:
         __txn_remrem(env, parent, new);
     }
 
-    if ((ret = __memp_nameop(env, olddbp->fileid, new, old, new, 1)) != 0)
+    ret = __memp_nameop(env, olddbp->fileid, new, old, new, 1);
+    if (ret != 0)
         goto err;
-    if ((ret = __memp_nameop(env, backdbp->fileid, old, back, old, 1)) != 0)
+    ret = __memp_nameop(env, backdbp->fileid, old, back, old, 1);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0)) != 0)
+    ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, 0);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1668,7 +1706,8 @@ retry:
     ret = __txn_commit(txn, 0);
     txn = NULL;
 
-    if ((ret = __db_inmem_remove(backdbp, parent, old)) != 0)
+    ret = __db_inmem_remove(backdbp, parent, old);
+    if (ret != 0)
         goto err;
 
 err:

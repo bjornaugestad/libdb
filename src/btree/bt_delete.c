@@ -75,7 +75,8 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
             break;
         case B_OVERFLOW:
             nbytes = binternal_size(bi->len);
-            if ((ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
+            ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno);
+            if (ret != 0)
                 return ret;
             break;
         default:
@@ -122,7 +123,8 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
             break;
         case B_OVERFLOW:
             nbytes = BOVERFLOW_SIZE;
-            if ((ret = __db_doff(dbc, (get_boverflow(dbp, h, indx))->pgno)) != 0)
+            ret = __db_doff(dbc, (get_boverflow(dbp, h, indx))->pgno);
+            if (ret != 0)
                 return ret;
             break;
         case B_KEYDATA:
@@ -137,7 +139,8 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
     }
 
     /* Delete the item and mark the page dirty. */
-    if ((ret = __db_ditem(dbc, h, indx, nbytes)) != 0)
+    ret = __db_ditem(dbc, h, indx, nbytes);
+    if (ret != 0)
         return ret;
 
     return 0;
@@ -156,8 +159,9 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
 
     /* Log the change. */
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __bam_adj_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), indx, indx_copy,
-                                 (uint32_t)is_insert)) != 0)
+        ret = __bam_adj_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), indx, indx_copy,
+                                 (uint32_t)is_insert);
+        if (ret != 0)
             return ret;
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(h)));
@@ -237,11 +241,14 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
      * transactions, this lets the rest of the tree get back to business
      * immediately.
      */
-    if ((ret = __memp_dirty(mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
+    ret = __memp_dirty(mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    if (ret != 0)
         goto discard;
-    if ((ret = __bam_ditem(dbc, epg->page, epg->indx)) != 0)
+    ret = __bam_ditem(dbc, epg->page, epg->indx);
+    if (ret != 0)
         goto discard;
-    if ((ret = __bam_ca_di(dbc, page_get_pgno(epg->page), epg->indx, -1)) != 0)
+    ret = __bam_ca_di(dbc, page_get_pgno(epg->page), epg->indx, -1);
+    if (ret != 0)
         goto discard;
 
     if (flags_isset(flags, BTD_UPDATE) && epg->indx == 0) {
@@ -277,7 +284,8 @@ discard:
 
     /* Free the rest of the pages in the stack. */
     while (++epg <= cp->csp) {
-        if ((ret = __memp_dirty(mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
+        ret = __memp_dirty(mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        if (ret !=
             0)
             goto err;
         /*
@@ -289,7 +297,8 @@ discard:
         if (page_get_entries(epg->page) != 0) {
             DB_ASSERT(dbp->env, page_get_level(epg->page) != 1);
 
-            if ((ret = __bam_ditem(dbc, epg->page, epg->indx)) != 0)
+            ret = __bam_ditem(dbc, epg->page, epg->indx);
+            if (ret != 0)
                 goto err;
             /*
              * Sheer paranoia: if we find any pages that aren't
@@ -377,7 +386,8 @@ err:
         }
 
         /* Lock the child page. */
-        if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &c_lock)) != 0)
+        ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &c_lock);
+        if (ret != 0)
             goto stop;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &child)) !=
             0)
@@ -392,8 +402,9 @@ err:
             b.data = p_entry(dbp, parent, 0);
             b.size = page_get_type(parent) == P_IRECNO ? RINTERNAL_SIZE
                                               : binternal_size(((BINTERNAL *)b.data)->len);
-            if ((ret = __bam_rsplit_log(dbp, dbc->txn, &child->lsn, 0, page_get_pgno(child), &a,
-                                        page_get_pgno(parent), re_nrec(parent), &b, &parent->lsn)) != 0)
+            ret = __bam_rsplit_log(dbp, dbc->txn, &child->lsn, 0, page_get_pgno(child), &a,
+                                        page_get_pgno(parent), re_nrec(parent), &b, &parent->lsn);
+            if (ret != 0)
                 goto stop;
         } else
             LSN_NOT_LOGGED(child->lsn);
@@ -417,7 +428,8 @@ err:
             re_nrec_set(parent, rcnt);
 
         /* Adjust the cursors. */
-        if ((ret = __bam_ca_rsplit(dbc, page_get_pgno(child), root_pgno)) != 0)
+        ret = __bam_ca_rsplit(dbc, page_get_pgno(child), root_pgno);
+        if (ret != 0)
             goto stop;
 
         /*
@@ -425,7 +437,8 @@ err:
          * lock.  (The call to __db_free() discards our reference
          * to the page.)
          */
-        if ((ret = __db_free(dbc, child, 0)) != 0) {
+        ret = __db_free(dbc, child, 0);
+        if (ret != 0) {
             child = NULL;
             goto stop;
         }
@@ -469,8 +482,9 @@ int __bam_pupdate(DBC *dbc, PAGE *lpg)
      * pinsert is better.
      */
     for (epg = &cp->csp[-1]; epg >= cp->sp; epg--) {
-        if ((ret = __memp_dirty(dbc->dbp->mpf, &epg->page, dbc->thread_info, dbc->txn,
-                                dbc->priority, 0)) != 0)
+        ret = __memp_dirty(dbc->dbp->mpf, &epg->page, dbc->thread_info, dbc->txn,
+                                dbc->priority, 0);
+        if (ret != 0)
             return ret;
         epg->indx--;
         if ((ret = __bam_pinsert(dbc, epg, 0, lpg, epg[1].page, BPI_NORECNUM | BPI_REPLACE)) != 0) {

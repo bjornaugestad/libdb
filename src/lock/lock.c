@@ -94,7 +94,8 @@ static int __lock_vec_api(ENV *env, uint32_t lid, uint32_t flags, DB_LOCKREQ *li
     DB_LOCKER *sh_locker;
     int ret;
 
-    if ((ret = __lock_getlocker(env->env_lk_handle, lid, 0, &sh_locker)) == 0)
+    ret = __lock_getlocker(env->env_lk_handle, lid, 0, &sh_locker);
+    if (ret == 0)
         ret = __lock_vec(env, sh_locker, flags, list, nlist, elistp);
     return ret;
 }
@@ -310,14 +311,16 @@ int __lock_sicleanup(ENV *env)
     DB_LOCKTAB *lt = env->env_lk_handle;
     DB_LOCKREGION *region = lt->reginfo.primary;
 
-    if ((ret = __txn_oldest_reader(env, &old_lsn)) != 0)
+    ret = __txn_oldest_reader(env, &old_lsn);
+    if (ret != 0)
         return ret;
 
     for (i = 0; i < region->object_t_size; i++) {
         OBJECT_LOCK_NDX(lt, region, i);
         for (obj = SH_TAILQ_FIRST(&lt->obj_tab[i], __db_lockobj); obj != NULL; obj = next_obj) {
             next_obj = SH_TAILQ_NEXT(obj, links, __db_lockobj);
-            if ((ret = __lock_siclean_obj(env, obj, &old_lsn)) != 0) {
+            ret = __lock_siclean_obj(env, obj, &old_lsn);
+            if (ret != 0) {
                 OBJECT_UNLOCK(lt, region, i);
                 return ret;
             }
@@ -514,7 +517,8 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                 if (lock_is_write(lp->mode))
                     nobj++;
                 objlist->size = nobj * sizeof(DBT);
-                if ((ret = __os_malloc(env, objlist->size, &objlist->data)) != 0)
+                ret = __os_malloc(env, objlist->size, &objlist->data);
+                if (ret != 0)
                     goto up_done;
                 memset(objlist->data, 0, objlist->size);
                 np = (DBT *)objlist->data;
@@ -612,7 +616,8 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
              */
             if (objlist != NULL) {
                 nobj = (uint32_t)(np - (DBT *)objlist->data);
-                if ((ret = __lock_fix_list(env, objlist, nobj)) != 0)
+                ret = __lock_fix_list(env, objlist, nobj);
+                if (ret != 0)
                     goto up_done;
             }
             switch (list[i].op) {
@@ -761,7 +766,8 @@ int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_l
                          DB_LOCK_NOWAIT | DB_LOCK_UPGRADE | DB_LOCK_SWITCH)) != 0)
         return ret;
 
-    if ((ret = __dbt_usercopy(env, obj)) != 0)
+    ret = __dbt_usercopy(env, obj);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -1289,8 +1295,9 @@ again:
          * comment where si_txn_lock is computed.
          */
         if (lock_mode == DB_LOCK_WRITE) {
-            if ((ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
-                                           &rwconf)) != 0)
+            ret = __lock_si_wconflict(env, lt, sh_locker, sh_obj, sh_off, si_txn_lock,
+                                           &rwconf);
+            if (ret != 0)
                 goto err;
         } else {
             /* SIREAD: if we already hold a marker here, reuse it. */
@@ -1410,7 +1417,8 @@ again:
         part_id = LOCK_PART(region, ndx);
         /* Allocate a new lock. */
         if ((newl = SH_TAILQ_FIRST(&FREE_LOCKS(lt, part_id), __db_lock)) == NULL) {
-            if ((ret = __lock_alloclock(lt, part_id)) != 0)
+            ret = __lock_alloclock(lt, part_id);
+            if (ret != 0)
                 goto err;
             /* Allocation dropped the mutex, start over. */
             OBJECT_UNLOCK(lt, region, ndx);
@@ -1967,7 +1975,8 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
      */
     if (lockp->status != DB_LSTAT_HELD && lockp->status != DB_LSTAT_PENDING) {
         DB_ASSERT(env, lockp != SH_TAILQ_FIRST(&sh_obj->holders, __db_lock));
-        if ((ret = __lock_remove_waiter(lt, sh_obj, lockp, DB_LSTAT_ABORTED)) != 0)
+        ret = __lock_remove_waiter(lt, sh_obj, lockp, DB_LSTAT_ABORTED);
+        if (ret != 0)
             return ret;
     } else {
         DB_ASSERT(env, lockp != SH_TAILQ_FIRST(&sh_obj->waiters, __db_lock));
@@ -2130,7 +2139,8 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
         if (lockp->mtx_lock != MUTEX_INVALID && lockp->status != DB_LSTAT_HELD &&
             lockp->status != DB_LSTAT_EXPIRED) {
             if (__lock_refresh_lock_mutex()) {
-                if ((ret = __mutex_refresh(env, lockp->mtx_lock)) != 0)
+                ret = __mutex_refresh(env, lockp->mtx_lock);
+                if (ret != 0)
                     return ret;
                 if ((lockp->mtx_lock) != MUTEX_INVALID && mutex_lock(env, lockp->mtx_lock, __FILE__, __LINE__) != 0)
                     return DB_RUNRECOVERY;
@@ -2211,7 +2221,8 @@ retry:
         /* Create new object and then insert it into hash table. */
         part_id = LOCK_PART(region, ndx);
         if ((sh_obj = SH_TAILQ_FIRST(&FREE_OBJS(lt, part_id), __db_lockobj)) == NULL) {
-            if ((ret = __lock_allocobj(lt, part_id)) == 0)
+            ret = __lock_allocobj(lt, part_id);
+            if (ret == 0)
                 goto retry;
             goto err;
         }

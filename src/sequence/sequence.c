@@ -161,7 +161,8 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
         goto err;
     }
 
-    if ((ret = __db_get_flags(dbp, &tflags)) != 0)
+    ret = __db_get_flags(dbp, &tflags);
+    if (ret != 0)
         goto err;
 
     /*
@@ -190,7 +191,8 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
         seq->seq_data.data = &seq->seq_record;
         seq->seq_data.flags = DB_DBT_USERMEM;
     } else {
-        if ((ret = __os_umalloc(env, sizeof(seq->seq_record), &seq->seq_data.data)) != 0)
+        ret = __os_umalloc(env, sizeof(seq->seq_record), &seq->seq_data.data);
+        if (ret != 0)
             goto err;
         seq->seq_data.flags = DB_DBT_REALLOC;
     }
@@ -198,11 +200,13 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
     seq->seq_data.ulen = seq->seq_data.size = sizeof(seq->seq_record);
     seq->seq_rp = &seq->seq_record;
 
-    if ((ret = __dbt_usercopy(env, keyp)) != 0)
+    ret = __dbt_usercopy(env, keyp);
+    if (ret != 0)
         goto err;
 
     memset(&seq->seq_key, 0, sizeof(DBT));
-    if ((ret = __os_malloc(env, keyp->size, &seq->seq_key.data)) != 0)
+    ret = __os_malloc(env, keyp->size, &seq->seq_key.data);
+    if (ret != 0)
         goto err;
     memcpy(seq->seq_key.data, keyp->data, keyp->size);
     seq->seq_key.size = seq->seq_key.ulen = keyp->size;
@@ -287,7 +291,8 @@ oldver:
             memcpy(&seq->seq_record, rp, sizeof(seq->seq_record));
             SEQ_SWAP_OUT(env, seq);
         }
-        if ((ret = __db_put(dbp, ip, txn, &seq->seq_key, &seq->seq_data, 0)) != 0)
+        ret = __db_put(dbp, ip, txn, &seq->seq_key, &seq->seq_data, 0);
+        if (ret != 0)
             goto err;
     }
     rp = seq->seq_rp;

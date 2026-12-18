@@ -198,7 +198,8 @@ static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 
     (void)pthread_once(&g_atfork_once, __aio_install_atfork);
     AIO_POOL_STATE *st = ctx->priv;
-    if ((ret = __os_calloc(env, 1, sizeof(*w), &w)) != 0)
+    ret = __os_calloc(env, 1, sizeof(*w), &w);
+    if (ret != 0)
         return ret;
     w->env = env;
     w->op = *aio; /* caller's op may be transient. */
@@ -234,7 +235,8 @@ static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
     for (;;) {
         if (max >= 0 && got >= max)
             break;
-        if ((w = __aio_q_pop(&st->cmp_head, &st->cmp_tail)) == NULL)
+        w = __aio_q_pop(&st->cmp_head, &st->cmp_tail);
+        if (w == NULL)
             break;
         if (ctx->inflight != 0)
             ctx->inflight--;
@@ -299,7 +301,8 @@ int __os_aio_pool_init(ENV *env, DB_AIO_CONTEXT *ctx)
     AIO_POOL_STATE *st;
     int ret;
 
-    if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
+    ret = __os_calloc(env, 1, sizeof(*st), &st);
+    if (ret != 0)
         return ret;
     if (pthread_cond_init(&st->done_cv, NULL) != 0) {
         free(st);

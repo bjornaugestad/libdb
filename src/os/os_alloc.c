@@ -70,7 +70,8 @@ int __os_strdup(ENV *env, const char *str, void *storep)
     *(void **)storep = NULL;
 
     size_t size = strlen(str) + 1;
-    if ((ret = __os_malloc(env, size, &p)) != 0)
+    ret = __os_malloc(env, size, &p);
+    if (ret != 0)
         return ret;
 
     memcpy(p, str, size);
@@ -87,7 +88,8 @@ int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
     int ret;
 
     size *= num;
-    if ((ret = __os_malloc(env, size, storep)) != 0)
+    ret = __os_malloc(env, size, storep);
+    if (ret != 0)
         return ret;
 
     memset(*(void **)storep, 0, size);

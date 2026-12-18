@@ -47,7 +47,8 @@ static int __qam_adjust_first(DB *file_dbp, DBC *dbc, QMETA *meta, db_recno_t re
     if (meta->first_recno == RECNO_OOB)
         meta->first_recno++;
     while (meta->first_recno != meta->cur_recno && !QAM_BEFORE_FIRST(meta, recno)) {
-        if ((ret = __qam_position(dbc, &meta->first_recno, 0, &exact)) != 0)
+        ret = __qam_position(dbc, &meta->first_recno, 0, &exact);
+        if (ret != 0)
             return ret;
         if (cp->page != NULL && (ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
             return ret;
@@ -187,7 +188,8 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
             }
             dbmeta_set_lsn(&meta->dbmeta, *lsnp);
         }
-        if ((ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno + 1)) != 0)
+        ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno + 1);
+        if (ret != 0)
             goto err;
     }
 
@@ -295,7 +297,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             if (argp->old_first > argp->new_first)
                 meta->first_recno = argp->new_first;
             else {
-                if ((ret = __qam_position(rec.dbc, &meta->first_recno, 0, &exact)) != 0)
+                ret = __qam_position(rec.dbc, &meta->first_recno, 0, &exact);
+                if (ret != 0)
                     goto err;
                 if (!exact)
                     meta->first_recno = argp->new_first;
@@ -309,7 +312,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             if (argp->old_cur < argp->new_cur)
                 meta->cur_recno = argp->new_cur;
             else {
-                if ((ret = __qam_position(rec.dbc, &meta->cur_recno, 0, &exact)) != 0)
+                ret = __qam_position(rec.dbc, &meta->cur_recno, 0, &exact);
+                if (ret != 0)
                     goto err;
                 if (!exact)
                     meta->cur_recno = argp->new_cur;
@@ -322,7 +326,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         meta->dbmeta.lsn = *lsnp;
     }
 
-    if ((ret = __memp_fput(rec.mpf, ip, meta, rec.dbc->priority)) != 0)
+    ret = __memp_fput(rec.mpf, ip, meta, rec.dbc->priority);
+    if (ret != 0)
         goto out;
 
 done:
@@ -434,7 +439,8 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         if ((ret = __qam_fput(rec.dbc, argp->pgno, pagep, rec.dbc->priority)) != 0)
             goto err;
         pagep = NULL;
-        if ((ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno)) != 0)
+        ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno);
+        if (ret != 0)
             goto err;
     }
 
@@ -515,7 +521,8 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         }
 
         QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
-        if ((ret = __qam_pitem(rec.dbc, pagep, argp->indx, argp->recno, &argp->data)) != 0)
+        ret = __qam_pitem(rec.dbc, pagep, argp->indx, argp->recno, &argp->data);
+        if (ret != 0)
             goto err;
 
         /*
@@ -547,7 +554,8 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         if ((ret = __qam_fput(rec.dbc, argp->pgno, pagep, rec.dbc->priority)) != 0)
             goto err;
         pagep = NULL;
-        if ((ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno)) != 0)
+        ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno);
+        if (ret != 0)
             goto err;
     }
 
@@ -591,7 +599,8 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     }
     if (ret != 0)
         goto out;
-    if ((ret = rec_open_cursor(&rec, ip)) != 0)
+    ret = rec_open_cursor(&rec, ip);
+    if (ret != 0)
         goto out;
 
     if ((ret = __qam_fget(rec.dbc, &argp->pgno, DB_UNDO(op) ? 0 : DB_MPOOL_CREATE, &pagep)) != 0) {
@@ -631,14 +640,16 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
             }
             meta->cur_recno = argp->recno + 1;
         }
-        if ((ret = __memp_fput(rec.mpf, ip, meta, rec.dbc->priority)) != 0)
+        ret = __memp_fput(rec.mpf, ip, meta, rec.dbc->priority);
+        if (ret != 0)
             goto err;
 
         /* Now update the actual page if necessary. */
         if (op == DB_TXN_APPLY || cmp_n > 0) {
             QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
             /* Need to redo add - put the record on page */
-            if ((ret = __qam_pitem(rec.dbc, pagep, argp->indx, argp->recno, &argp->data)) != 0)
+            ret = __qam_pitem(rec.dbc, pagep, argp->indx, argp->recno, &argp->data);
+            if (ret != 0)
                 goto err;
             /*
              * We only move the LSN forward during replication.
@@ -659,7 +670,8 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
          */
         if (argp->olddata.size != 0) {
             QAM_DIRTY(rec.dbc, pagep->pgno, &pagep);
-            if ((ret = __qam_pitem(rec.dbc, pagep, argp->indx, argp->recno, &argp->olddata)) != 0)
+            ret = __qam_pitem(rec.dbc, pagep, argp->indx, argp->recno, &argp->olddata);
+            if (ret != 0)
                 goto err;
 
             if (!(argp->vflag & QAM_VALID)) {

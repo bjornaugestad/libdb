@@ -29,7 +29,8 @@ int __ham_get_meta(DBC *dbc)
 
 again:
     revision = hashp->revision;
-    if ((ret = __db_lget(dbc, 0, hashp->meta_pgno, DB_LOCK_READ, 0, &hcp->hlock)) != 0)
+    ret = __db_lget(dbc, 0, hashp->meta_pgno, DB_LOCK_READ, 0, &hcp->hlock);
+    if (ret != 0)
         return ret;
 
     if ((ret = __memp_fget(mpf, &hashp->meta_pgno, dbc->thread_info, dbc->txn, DB_MPOOL_CREATE,
@@ -48,7 +49,8 @@ again:
             return ret;
         if (t_ret != 0)
             return t_ret;
-        if ((ret = __db_reopen(dbc)) != 0)
+        ret = __db_reopen(dbc);
+        if (ret != 0)
             return ret;
         goto again;
     }
@@ -67,7 +69,8 @@ int __ham_release_meta(DBC *dbc)
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if (hcp->hdr != NULL) {
-        if ((ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority);
+        if (ret != 0)
             return ret;
         hcp->hdr = NULL;
     }
@@ -97,7 +100,8 @@ int __ham_dirty_meta(DBC *dbc, uint32_t flags)
                          &hcp->hlock)) != 0) {
         if (ret != DB_LOCK_NOTGRANTED && ret != DB_LOCK_DEADLOCK)
             return ret;
-        if ((ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority);
+        if (ret != 0)
             return ret;
         hcp->hdr = NULL;
         if ((ret = __db_lget(dbc, LCK_COUPLE, hashp->meta_pgno, DB_LOCK_WRITE, 0, &hcp->hlock)) !=

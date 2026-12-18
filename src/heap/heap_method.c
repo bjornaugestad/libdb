@@ -20,7 +20,8 @@ int __heap_db_create(DB *dbp)
     HEAP *h;
     int ret;
 
-    if ((ret = __os_calloc(dbp->env, 1, sizeof(HEAP), &h)) != 0)
+    ret = __os_calloc(dbp->env, 1, sizeof(HEAP), &h);
+    if (ret != 0)
         return ret;
     dbp->heap_internal = h;
     h->region_size = 0;

@@ -36,7 +36,8 @@ int __rep_open(ENV *env)
 
     if (renv->rep_off == INVALID_ROFF) {
         /* Must create the region. */
-        if ((ret = __env_alloc(infop, sizeof(REP), &rep)) != 0)
+        ret = __env_alloc(infop, sizeof(REP), &rep);
+        if (ret != 0)
             return ret;
         memset(rep, 0, sizeof(*rep));
         rep_statistics_init(&rep->stat);
@@ -94,9 +95,11 @@ int __rep_open(ENV *env)
         if (fld_isset(rep->config, REP_C_INMEM))
             fld_clear(&(env->env_dbenv->verbose), DB_VERB_REP_SYSTEM);
 
-        if ((ret = __rep_gen_init(env, rep)) != 0)
+        ret = __rep_gen_init(env, rep);
+        if (ret != 0)
             return ret;
-        if ((ret = __rep_egen_init(env, rep)) != 0)
+        ret = __rep_egen_init(env, rep);
+        if (ret != 0)
             return ret;
         rep->gbytes = db_rep->gbytes;
         rep->bytes = db_rep->bytes;
@@ -113,7 +116,8 @@ int __rep_open(ENV *env)
         rep->chkpt_delay = db_rep->chkpt_delay;
         rep->priority = db_rep->my_priority;
 
-        if ((ret = __rep_lockout_archive(env, rep)) != 0)
+        ret = __rep_lockout_archive(env, rep);
+        if (ret != 0)
             return ret;
 
         /* Copy application type flags if set before env open. */
@@ -129,7 +133,8 @@ int __rep_open(ENV *env)
         f_clear(&renv->flags, DB_REGENV_REPLOCKED);
 
 #ifdef HAVE_REPLICATION_THREADS
-        if ((ret = __repmgr_open(env, rep)) != 0)
+        ret = __repmgr_open(env, rep);
+        if (ret != 0)
             return ret;
 #endif
     } else {
@@ -145,7 +150,8 @@ int __rep_open(ENV *env)
             return EINVAL;
         }
 #ifdef HAVE_REPLICATION_THREADS
-        if ((ret = __repmgr_join(env, rep)) != 0)
+        ret = __repmgr_join(env, rep);
+        if (ret != 0)
             return ret;
 #endif
     }
@@ -368,7 +374,8 @@ int __rep_closefiles(ENV *env)
         return ret;
     if (dblp == NULL)
         return ret;
-    if ((ret = __dbreg_close_files(env, 0)) == 0)
+    ret = __dbreg_close_files(env, 0);
+    if (ret == 0)
         f_clear(&db_rep->flags, DBREP_OPENFILES);
 
     return ret;
@@ -394,7 +401,8 @@ static int __rep_egen_init(ENV *env, REP *rep)
      */
     if (__os_exists(env, p, NULL) != 0) {
         rep->egen = rep->gen + 1;
-        if ((ret = __rep_write_egen(env, rep, rep->egen)) != 0)
+        ret = __rep_write_egen(env, rep, rep->egen);
+        if (ret != 0)
             goto err;
     } else {
         /*
@@ -468,7 +476,8 @@ static int __rep_gen_init(ENV *env, REP *rep)
          * File doesn't exist, create it now and initialize with 0.
          */
         SET_GEN(0);
-        if ((ret = __rep_write_gen(env, rep, rep->gen)) != 0)
+        ret = __rep_write_gen(env, rep, rep->gen);
+        if (ret != 0)
             goto err;
     } else {
         /*

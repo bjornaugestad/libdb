@@ -225,7 +225,8 @@ static int __lv_seccbk_fname(DB *secdb, const DBT *key __attribute__((unused)), 
     size_t buflen, slen;
 
     ret = tret = 0;
-    if ((ret = __lv_unpack_filereg(data, &freg)) != 0)
+    ret = __lv_unpack_filereg(data, &freg);
+    if (ret != 0)
         goto out;
     if (freg->fname == NULL || (slen = strlen(freg->fname)) == 0) {
         ret = DB_DONOTINDEX;
@@ -233,7 +234,8 @@ static int __lv_seccbk_fname(DB *secdb, const DBT *key __attribute__((unused)), 
     }
 
     buflen = (slen + 1);
-    if ((ret = __os_umalloc(secdb->dbenv->env, buflen, &buf)) != 0)
+    ret = __os_umalloc(secdb->dbenv->env, buflen, &buf);
+    if (ret != 0)
         goto out;
     (void)strcpy(buf, freg->fname);
     result->size = (uint32_t)buflen;
@@ -544,8 +546,9 @@ int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_
     memset(&data2, 0, sizeof(DBT));
     memset(&param, 0, sizeof(param));
 
-    if ((ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TXN_INFO *) * (param.ti2ul = 1024),
-                           &(param.ti2u))) != 0)
+    ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TXN_INFO *) * (param.ti2ul = 1024),
+                           &(param.ti2u));
+    if (ret != 0)
         goto err;
     param.ti2ui = 0;
     param.recycle_lsn = *lsn;
@@ -553,7 +556,8 @@ int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_
     param.max = max;
 
     /* Iterate the specified range and process each transaction. */
-    if ((ret = __iterate_txninfo(lvinfo, min, max, __lv_add_recycle_handler, &param)) != 0)
+    ret = __iterate_txninfo(lvinfo, min, max, __lv_add_recycle_handler, &param);
+    if (ret != 0)
         goto err;
 
     /*
@@ -570,7 +574,8 @@ int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_
          * key2.data refers to param.ti2u[i]'s memory, data2.data is
          * freed by DB since we set DB_DBT_MALLOC.
          */
-        if ((ret = __free_txninfo(param.ti2u[i])) != 0)
+        ret = __free_txninfo(param.ti2u[i]);
+        if (ret != 0)
             goto err;
     }
 
@@ -618,7 +623,8 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
     if (bufsz % pgsz != 0)
         bufsz = pgsz * (bufsz / pgsz);
 
-    if ((ret = __os_malloc(env, bufsz, &btbuf)) != 0)
+    ret = __os_malloc(env, bufsz, &btbuf);
+    if (ret != 0)
         goto err;
 
     BDBOP(__db_cursor(lvinfo->txninfo, lvinfo->ip, NULL, &csr, DBC_BULK));
@@ -673,9 +679,11 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
                 data2.data = retd;
                 data2.size = (uint32_t)retdl;
 
-                if ((ret = __lv_unpack_txn_vrfy_info(&txninfop, &data2)) != 0)
+                ret = __lv_unpack_txn_vrfy_info(&txninfop, &data2);
+                if (ret != 0)
                     goto out;
-                if ((ret = handler(lvinfo, txninfop, param)) != 0)
+                ret = handler(lvinfo, txninfop, param);
+                if (ret != 0)
                     /* Stop the iteration on error. */
                     goto out;
             }
@@ -928,7 +936,8 @@ int __put_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_FILEREG_INFO *
 
     memset(&data, 0, sizeof(DBT));
 
-    if ((ret = __lv_pack_filereg(freginfo, &data)) != 0)
+    ret = __lv_pack_filereg(freginfo, &data);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1002,7 +1011,8 @@ int __get_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, VRFY_FILELIF
     key.size = sizeof(dbregid);
     if ((ret = __db_get(lvinfo->dbregids, lvinfo->ip, NULL, &key, &data, 0)) != 0)
         goto err;
-    if ((ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_FILELIFE), &flifep)) != 0)
+    ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_FILELIFE), &flifep);
+    if (ret != 0)
         goto err;
     DB_ASSERT(lvinfo->dbenv->env, flifep != NULL);
     memcpy(flifep, data.data, sizeof(VRFY_FILELIFE));
@@ -1039,7 +1049,8 @@ int __get_filereg_by_dbregid(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid,
            "__get_filereg_by_dbregid");
     if (ret == DB_NOTFOUND)
         goto err;
-    if ((ret = __lv_unpack_filereg(&data, freginfopp)) != 0)
+    ret = __lv_unpack_filereg(&data, freginfopp);
+    if (ret != 0)
         goto err;
 
 err:
@@ -1096,7 +1107,8 @@ int __add_dbregid(DB_LOG_VRFY_INFO *lvh, VRFY_FILEREG_INFO *freg, int32_t dbregi
         flife.dbtype = dbtype;
         flife.lsn = lsn;
         flife.meta_pgno = meta_pgno;
-        if ((ret = __put_filelife(lvh, &flife)) != 0)
+        ret = __put_filelife(lvh, &flife);
+        if (ret != 0)
             goto err;
     }
 
@@ -1117,7 +1129,8 @@ int __get_filereg_info(const DB_LOG_VRFY_INFO *lvinfo, const DBT *fuid,
            DB_NOTFOUND, "__get_filereg_info");
     if (ret == DB_NOTFOUND)
         goto err;
-    if ((ret = __lv_unpack_filereg(&data, freginfopp)) != 0)
+    ret = __lv_unpack_filereg(&data, freginfopp);
+    if (ret != 0)
         goto err;
 
 err:
@@ -1197,7 +1210,8 @@ int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_CKP_INFO **c
     if (ret == DB_NOTFOUND)
         goto err;
 
-    if ((ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_CKP_INFO), &ckpinfo)) != 0)
+    ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_CKP_INFO), &ckpinfo);
+    if (ret != 0)
         goto err;
     memcpy(ckpinfo, data.data, sizeof(VRFY_CKP_INFO));
     *ckpinfopp = ckpinfo;
@@ -1219,7 +1233,8 @@ int __get_last_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, VRFY_CKP_INFO **ckpinfop
     if ((ret = __dbc_get(csr, &key, &data, DB_LAST)) != 0)
         goto err;
 
-    if ((ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_CKP_INFO), &ckpinfo)) != 0)
+    ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_CKP_INFO), &ckpinfo);
+    if (ret != 0)
         goto err;
     DB_ASSERT(lvinfo->dbenv->env, sizeof(VRFY_CKP_INFO) == data.size);
     memcpy(ckpinfo, data.data, sizeof(VRFY_CKP_INFO));
@@ -1265,7 +1280,8 @@ int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, VRFY_TIMEST
     if (ret == DB_NOTFOUND)
         goto err;
 
-    if ((ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TIMESTAMP_INFO), &tsinfo)) != 0)
+    ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TIMESTAMP_INFO), &tsinfo);
+    if (ret != 0)
         goto err;
 
     memcpy(tsinfo, data.data, sizeof(VRFY_TIMESTAMP_INFO));
@@ -1296,7 +1312,8 @@ int __get_latest_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn,
     BDBOP(__dbc_get(csr, &key, &data, DB_SET));
     BDBOP(__dbc_get(csr, &key, &data, DB_PREV));
 
-    if ((ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TIMESTAMP_INFO), &tsinfo)) != 0)
+    ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TIMESTAMP_INFO), &tsinfo);
+    if (ret != 0)
         goto err;
 
     memcpy(tsinfo, data.data, sizeof(VRFY_TIMESTAMP_INFO));

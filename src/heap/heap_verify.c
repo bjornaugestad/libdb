@@ -27,7 +27,8 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
     db_pgno_t last_pgno, max_pgno, npgs;
     int isbad, ret;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     isbad = 0;
@@ -44,7 +45,8 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
      * However, we used the on-disk metadata page, it may have been stale.
      * We now have the page from mpool, so check that.
      */
-    if ((ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags)) != 0) {
+    ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -121,7 +123,8 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
      */
     offsets = NULL;
 
-    if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0)
+    ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags);
+    if (ret != 0)
         goto err;
 
     if (page_get_type(h) == P_IHEAP)
@@ -130,7 +133,8 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
 
     offtbl = HEAP_OFFSETTBL(dbp, h);
 
-    if ((ret = __os_malloc(dbp->env, page_get_entries(h) * sizeof(db_indx_t), &offsets)) != 0)
+    ret = __os_malloc(dbp->env, page_get_entries(h) * sizeof(db_indx_t), &offsets);
+    if (ret != 0)
         goto err;
 
     /*
@@ -240,7 +244,8 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
         goto err;
     }
 
-    if ((ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, 0)) != 0)
+    ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, 0);
+    if (ret != 0)
         goto err;
 
     /*
@@ -327,7 +332,8 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
             dbt.size = ((HEAPSPLITHDR *)hdr)->tsize;
             if (dbt.size > dbp->pgsize * 4)
                 dbt.size = dbp->pgsize * 4;
-            if ((ret = __os_malloc(dbp->env, dbt.size, &dbt.data)) != 0)
+            ret = __os_malloc(dbp->env, dbt.size, &dbt.data);
+            if (ret != 0)
                 goto err;
             __heap_safe_gsplit(dbp, vdp, h, i, &dbt);
         } else {
@@ -335,7 +341,8 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
             dbt.size = hdr->size;
         }
 
-        if ((ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp)) != 0)
+        ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp);
+        if (ret != 0)
             err_ret = ret;
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT))
             free(dbt.data);
@@ -369,7 +376,8 @@ static int __heap_safe_gsplit(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, D
         /* First copy the data from this page */
         if (dbt->size + reclen > bufsz) {
             bufsz = dbt->size + reclen;
-            if ((ret = __os_realloc(dbp->env, bufsz, &dbt->data)) != 0)
+            ret = __os_realloc(dbp->env, bufsz, &dbt->data);
+            if (ret != 0)
                 goto err;
             buf = (uint8_t *)dbt->data + dbt->size;
         }

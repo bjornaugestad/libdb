@@ -364,7 +364,8 @@ static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *
             ret = DB_MPOOL_RETRY;
             goto bail;
         }
-        if ((ret = __memp_fget_opt(mpf, &pg, ip, &child, &h)) != 0) {
+        ret = __memp_fget_opt(mpf, &pg, ip, &child, &h);
+        if (ret != 0) {
             __bam_opt_why[0]++;
             goto bail;
         }
@@ -458,7 +459,8 @@ static int __bam_rsnap_refresh(DBC *dbc)
     if (root_pgno == PGNO_INVALID)
         return 0;
 
-    if ((ret = __memp_fget(mpf, &root_pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+    ret = __memp_fget(mpf, &root_pgno, dbc->thread_info, dbc->txn, 0, &h);
+    if (ret != 0)
         return ret;
     /*
      * Wire the root so the cached buffer address stays resident: only then
@@ -549,7 +551,8 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
     DB_BINARY_SEARCH_FOR(base, lim, (*page_entries_ref(cp)), O_INDX)
     {
         DB_BINARY_SEARCH_INCR(indx, base, lim, O_INDX);
-        if ((ret = __bam_cmp(dbc, key, cp, indx, func, &cmp)) != 0)
+        ret = __bam_cmp(dbc, key, cp, indx, func, &cmp);
+        if (ret != 0)
             return DB_NOTFOUND;
         if (cmp == 0)
             break;
@@ -682,7 +685,8 @@ retry:
         if (!STD_LOCKING(dbc)) {
             if (lock_mode != DB_LOCK_WRITE)
                 goto done;
-            if ((ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0) {
+            ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0);
+            if (ret != 0) {
                 if (h != NULL)
                     (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
                 return ret;
@@ -714,7 +718,8 @@ retry:
             if (lock_mode == DB_LOCK_WRITE)
                 get_mode = DB_MPOOL_DIRTY;
 
-            if ((ret = __db_lget(dbc, 0, root_pgno, lock_mode, 0, &lock)) != 0)
+            ret = __db_lget(dbc, 0, root_pgno, lock_mode, 0, &lock);
+            if (ret != 0)
                 return ret;
             if ((ret = __memp_fget(
                      mpf, &root_pgno, dbc->thread_info, dbc->txn,
@@ -979,7 +984,8 @@ retry:
         __memp_fget_opt_release(env, dbc->thread_info, &opt_parent);
         if (!valid) {
             __bam_opt_invalid++;
-            if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+            ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+            if (ret != 0)
                 goto err;
             h = NULL;
             (void)__LPUT(dbc, lock);
@@ -1002,7 +1008,8 @@ retry:
 
         DB_LSN now = page_get_lsn((PAGE *)t->bt_rootpage);
         if (now.file != snap_lsn.file || now.offset != snap_lsn.offset) {
-            if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+            ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+            if (ret != 0)
                 goto err;
             h = NULL;
             (void)__LPUT(dbc, lock);
@@ -1031,7 +1038,8 @@ retry:
             if (page_get_type(h) != P_LDUP && page_get_entries(h) == 0) {
                 getlock = 1;
                 level = page_get_level(h) + 1;
-                if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+                ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+                if (ret != 0)
                     goto err;
                 goto lock_next;
             }
@@ -1063,7 +1071,8 @@ retry:
         DB_BINARY_SEARCH_FOR(base, lim, (*page_entries_ref(h)), adjust)
         {
             DB_BINARY_SEARCH_INCR(indx, base, lim, adjust);
-            if ((ret = __bam_cmp(dbc, key, h, indx, func, &cmp)) != 0)
+            ret = __bam_cmp(dbc, key, h, indx, func, &cmp);
+            if (ret != 0)
                 goto err;
             if (cmp == 0) {
                 if (page_get_level(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && page_get_level(h) == slevel)) {
@@ -1145,7 +1154,8 @@ get_next: /*
                 } else {
                     if ((ret = __LPUT(dbc, lock)) != 0)
                         goto err;
-                    if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+                    ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+                    if (ret != 0)
                         goto err;
                     h = cp->sp->page;
                     cp->sp->page = NULL;
@@ -1370,7 +1380,8 @@ lock_next:
                 BT_STK_POP(cp);
                 if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
                     goto err;
-                if ((ret = __db_lget(dbc, 0, pg, lock_mode, 0, &saved_lock)) != 0)
+                ret = __db_lget(dbc, 0, pg, lock_mode, 0, &saved_lock);
+                if (ret != 0)
                     goto err;
                 /*
                  * A very strange case: if this page was
@@ -1449,7 +1460,8 @@ skip_lock:
             stack = set_stack;
         }
         /* Get the child page. */
-        if ((ret = __memp_fget(mpf, &pg, dbc->thread_info, dbc->txn, get_mode, &h)) != 0)
+        ret = __memp_fget(mpf, &pg, dbc->thread_info, dbc->txn, get_mode, &h);
+        if (ret != 0)
             goto err;
         /*
          * On an untrusted/corrupt file a BINTERNAL child pointer can
@@ -1661,7 +1673,8 @@ int __bam_stkgrow(ENV *env, BTREE_CURSOR *cp)
 
     size_t entries = cp->esp - cp->sp;
 
-    if ((ret = __os_calloc(env, entries * 2, sizeof(EPG), &p)) != 0)
+    ret = __os_calloc(env, entries * 2, sizeof(EPG), &p);
+    if (ret != 0)
         return ret;
     memcpy(p, cp->sp, entries * sizeof(EPG));
     if (cp->sp != cp->stack)

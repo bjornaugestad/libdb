@@ -124,7 +124,8 @@ int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
     switch (nlocks) {
     case 1:
         size = RET_SIZE(obj->size, 1);
-        if ((ret = __os_malloc(env, size, &data)) != 0)
+        ret = __os_malloc(env, size, &data);
+        if (ret != 0)
             return ret;
 
         dp = data;
@@ -176,7 +177,8 @@ not_ilock:
         }
 
         size = RET_SIZE(size, nfid);
-        if ((ret = __os_malloc(env, size, &data)) != 0)
+        ret = __os_malloc(env, size, &data);
+        if (ret != 0)
             return ret;
 
         dp = data;
@@ -226,7 +228,8 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
      * not have to worry about it.
      */
     if ((uintptr_t)dp != DB_ALIGN((uintptr_t)dp, sizeof(uint32_t))) {
-        if ((ret = __os_malloc(env, list->size, &data)) != 0)
+        ret = __os_malloc(env, list->size, &data);
+        if (ret != 0)
             return ret;
         memcpy(data, list->data, list->size);
         dp = data;
@@ -245,7 +248,8 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
         obj_dbt.size = size;
         dp = ((uint8_t *)dp) + DB_ALIGN(size, sizeof(uint32_t));
         do {
-            if ((ret = __lock_get_internal(lt, locker, flags, &obj_dbt, lock_mode, 0, &ret_lock)) !=
+            ret = __lock_get_internal(lt, locker, flags, &obj_dbt, lock_mode, 0, &ret_lock);
+            if (ret !=
                 0) {
                 lock->pgno = save_pgno;
                 goto err;

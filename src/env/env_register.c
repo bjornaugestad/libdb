@@ -158,7 +158,8 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
     }
 
     /* Register this process. */
-    if ((ret = __envreg_add(env, need_recoveryp, flags)) != 0)
+    ret = __envreg_add(env, need_recoveryp, flags);
+    if (ret != 0)
         goto err;
 
     /*
@@ -331,7 +332,8 @@ kill_all: /*
             orig_flags = dbenv->flags;
             f_set(&dbenv->flags, DB_ENV_FAILCHK);
             /* Attach to environment and subsystems. */
-            if ((ret = __env_attach_regions(dbenv, flags, orig_flags, 0)) != 0)
+            ret = __env_attach_regions(dbenv, flags, orig_flags, 0);
+            if (ret != 0)
                 goto sig_proc;
             if ((t_ret = __env_set_state(env, &ip, THREAD_FAILCHK)) != 0 && ret == 0)
                 ret = t_ret;
@@ -387,7 +389,8 @@ sig_proc:
          * the file if a process died when trying to register.  If so,
          * correct for it and overwrite it as well.
          */
-        if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
+        ret = __os_seek(env, dbenv->registry, 0, 0, 0);
+        if (ret != 0)
             return ret;
         for (lcnt = 0; lcnt < ((u_int)end / PID_LEN + ((u_int)end % PID_LEN == 0 ? 0 : 1));
              ++lcnt) {
@@ -574,7 +577,8 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
      * as those represent processes that are still alive.   Ignore empty
      * slots, or those that are unlocked.
      */
-    if ((ret = __os_seek(env, dbenv->registry, 0, 0, 0)) != 0)
+    ret = __os_seek(env, dbenv->registry, 0, 0, 0);
+    if (ret != 0)
         return ret;
     for (lcnt = 0;; ++lcnt) {
         if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
@@ -598,7 +602,8 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
 
                 /* start with 512, then double if must grow */
                 tmpsize = tmpsize > 0 ? tmpsize * 2 : 512;
-                if ((ret = __os_malloc(env, tmpsize, &tmparray)) != 0)
+                ret = __os_malloc(env, tmpsize, &tmparray);
+                if (ret != 0)
                     return ret;
 
                 /* if array exists, then copy and free */

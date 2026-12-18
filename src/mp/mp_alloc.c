@@ -641,7 +641,8 @@ this_buffer: /*
          * allocated some frozen buffer headers.
          */
         if (alloc_freeze) {
-            if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0)) != 0)
+            ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0);
+            if (ret != 0)
                 return ret;
             b_lock = 0;
             h_locked = 0;
@@ -672,7 +673,8 @@ this_buffer: /*
          * and its space and keep looking.
          */
         if (mfp != NULL && mfp->pagesize == bh_mfp->pagesize) {
-            if ((ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0)) != 0)
+            ret = __memp_bhfree(dbmp, infop, bh_mfp, hp, bhp, 0);
+            if (ret != 0)
                 return ret;
             p = bhp;
             goto found;
@@ -785,7 +787,8 @@ int __memp_purge_obsolete(ENV *env)
      * advances its cached hp->old_reader toward it under mtx_hash, mirroring
      * __memp_alloc.
      */
-    if ((ret = __txn_oldest_reader(env, &oldest_reader)) != 0)
+    ret = __txn_oldest_reader(env, &oldest_reader);
+    if (ret != 0)
         return ret;
 
     for (i = 0; i < mp->nreg; ++i) {

@@ -223,7 +223,8 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
             return ENOMEM;
 
         /* Allocate the space. */
-        if ((ret = __os_malloc(env, len, &p)) != 0)
+        ret = __os_malloc(env, len, &p);
+        if (ret != 0)
             return ret;
         infop->allocated += len;
         if (infop != envinfop)
@@ -498,7 +499,8 @@ again:
     if (len == 0)
         goto done;
 
-    if ((ret = __env_region_extend(env, infop)) != 0) {
+    ret = __env_region_extend(env, infop);
+    if (ret != 0) {
         if (ret != ENOMEM)
             return ret;
         goto done;

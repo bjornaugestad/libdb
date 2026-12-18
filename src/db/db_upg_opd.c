@@ -51,7 +51,8 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
     pgno_cur = pgno_next = NULL;
 
     /* Allocate room to hold a page. */
-    if ((ret = __os_malloc(dbp->env, dbp->pgsize, &page)) != 0)
+    ret = __os_malloc(dbp->env, dbp->pgsize, &page);
+    if (ret != 0)
         goto err;
 
     /*
@@ -63,7 +64,8 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
     for (nrecs = 0, cur_cnt = pgno_max = 0, pgno = *pgnop; pgno != PGNO_INVALID;) {
         if (pgno_max == cur_cnt) {
             pgno_max += 20;
-            if ((ret = __os_realloc(dbp->env, pgno_max * sizeof(db_pgno_t), &pgno_cur)) != 0)
+            ret = __os_realloc(dbp->env, pgno_max * sizeof(db_pgno_t), &pgno_cur);
+            if (ret != 0)
                 goto err;
         }
         pgno_cur[cur_cnt++] = pgno;
@@ -91,15 +93,18 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
      * going to walk that list, but we'll need to create a new
      * list while we do so.
      */
-    if ((ret = __os_malloc(dbp->env, cur_cnt * sizeof(db_pgno_t), &pgno_next)) != 0)
+    ret = __os_malloc(dbp->env, cur_cnt * sizeof(db_pgno_t), &pgno_next);
+    if (ret != 0)
         goto err;
 
     /* Figure out where we can start allocating new pages. */
-    if ((ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last)) != 0)
+    ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last);
+    if (ret != 0)
         goto err;
 
     /* Allocate room for an internal page. */
-    if ((ret = __os_malloc(dbp->env, dbp->pgsize, &ipage)) != 0)
+    ret = __os_malloc(dbp->env, dbp->pgsize, &ipage);
+    if (ret != 0)
         goto err;
     page_set_pgno(ipage, PGNO_INVALID);
 
@@ -128,7 +133,8 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
              */
             nomem = 0;
             if (sorted) {
-                if ((ret = __db_build_bi(dbp, fhp, ipage, page, indx, &nomem)) != 0)
+                ret = __db_build_bi(dbp, fhp, ipage, page, indx, &nomem);
+                if (ret != 0)
                     goto err;
             } else if ((ret = __db_build_ri(dbp, ipage, page, indx, &nomem)) != 0)
                 goto err;
@@ -243,7 +249,8 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
             memcpy(p, child_bk, BOVERFLOW_SIZE);
 
             /* Increment the overflow ref count. */
-            if ((ret = __db_up_ovref(dbp, fhp, ((BOVERFLOW *)child_bk)->pgno)) != 0)
+            ret = __db_up_ovref(dbp, fhp, ((BOVERFLOW *)child_bk)->pgno);
+            if (ret != 0)
                 return ret;
             break;
         default:
@@ -288,7 +295,8 @@ static int __db_up_ovref(DB *dbp, DB_FH *fhp, db_pgno_t pgno)
     int ret;
 
     /* Allocate room to hold a page. */
-    if ((ret = __os_malloc(dbp->env, dbp->pgsize, &page)) != 0)
+    ret = __os_malloc(dbp->env, dbp->pgsize, &page);
+    if (ret != 0)
         return ret;
 
     GET_PAGE(dbp, fhp, pgno, page);

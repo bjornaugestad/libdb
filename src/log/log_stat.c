@@ -51,7 +51,8 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
 
-    if ((ret = __os_umalloc(env, sizeof(DB_LOG_STAT), &stats)) != 0)
+    ret = __os_umalloc(env, sizeof(DB_LOG_STAT), &stats);
+    if (ret != 0)
         return ret;
 
     /* Copy out the global statistics. */
@@ -134,7 +135,8 @@ static int __log_print_stats(ENV *env, uint32_t flags)
     int ret;
     char tagbuf[80];
 
-    if ((ret = __log_stat(env, &sp, flags)) != 0)
+    ret = __log_stat(env, &sp, flags);
+    if (ret != 0)
         return ret;
 
     if (flags_isset(flags, DB_STAT_ALL))

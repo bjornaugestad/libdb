@@ -48,7 +48,8 @@ void *__repmgr_msg_thread(void *argsp)
     REPMGR_RUNNABLE *th = argsp;
     ENV *env = th->env;
 
-    if ((ret = message_loop(env, th)) != 0) {
+    ret = message_loop(env, th);
+    if (ret != 0) {
         __db_err(env, ret, "message thread failed");
         (void)__repmgr_thread_failure(env, ret);
     }
@@ -467,7 +468,8 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
         }
         TAILQ_FOREACH(conn, &site->sub_conns, entries)
         {
-            if ((ret = send_permlsn_conn(env, conn, generation, lsn)) != 0)
+            ret = send_permlsn_conn(env, conn, generation, lsn);
+            if (ret != 0)
                 goto unlock;
         }
     }
@@ -609,7 +611,8 @@ static int serve_join_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
         return ret;
 
     LOCK_MUTEX(db_rep->mutex);
-    if ((ret = __repmgr_find_site(env, host, site_info.port, &eid)) == 0) {
+    ret = __repmgr_find_site(env, host, site_info.port, &eid);
+    if (ret == 0) {
         DB_ASSERT(env, eid != db_rep->self_eid);
         status = SITE_FROM_EID(eid)->membership;
     }
@@ -678,7 +681,8 @@ static int serve_remove_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *ms
         return ret;
 
     LOCK_MUTEX(db_rep->mutex);
-    if ((site = __repmgr_lookup_site(env, host, site_info.port)) == NULL)
+    site = __repmgr_lookup_site(env, host, site_info.port);
+    if (site == NULL)
         eid = DB_EID_INVALID;
     else {
         eid = EID_FROM_SITE(site);
@@ -865,13 +869,15 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     UNLOCK_MUTEX(db_rep->mutex);
     locked = FALSE;
     status = NEXT_STATUS(orig_status);
-    if ((ret = finish_gmdb_update(env, ip, &key_dbt, orig_status, status, &logrec)) != 0)
+    ret = finish_gmdb_update(env, ip, &key_dbt, orig_status, status, &logrec);
+    if (ret != 0)
         goto out;
 
     /* Track modified membership status in our in-memory sites array. */
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
-    if ((ret = __repmgr_set_membership(env, addr.host, addr.port, status)) != 0)
+    ret = __repmgr_set_membership(env, addr.host, addr.port, status);
+    if (ret != 0)
         goto out;
     __repmgr_set_sites(env);
 
@@ -933,7 +939,8 @@ retry:
      * accept acks.  Besides, if we can't clear the previous failure,
      * there's practically no hope that a new update would fare any better.
      */
-    if ((ret = resolve_limbo_int(env, ip)) != 0) {
+    ret = resolve_limbo_int(env, ip);
+    if (ret != 0) {
         if (ret == DB_REP_UNAVAIL)
             do_close = FALSE;
         goto err;
@@ -967,7 +974,8 @@ retry:
      * send() counts acks (we'd have to make active_gmdb_update richer), but
      * those seem even more confusing.
      */
-    if ((ret = __repmgr_set_membership(env, addr.host, addr.port, pstatus)) != 0)
+    ret = __repmgr_set_membership(env, addr.host, addr.port, pstatus);
+    if (ret != 0)
         goto err;
     __repmgr_set_sites(env);
 
@@ -984,9 +992,11 @@ retry:
         goto err;
     marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
     marshal_site_data(env, pstatus, status_buf, &data_dbt);
-    if ((ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0)) != 0)
+    ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0);
+    if (ret != 0)
         goto err;
-    if ((ret = incr_gm_version(env, ip, txn)) != 0)
+    ret = incr_gm_version(env, ip, txn);
+    if (ret != 0)
         goto err;
 
     /*
@@ -996,8 +1006,9 @@ retry:
      * local recovery.
      */
     ZERO_LSN(lsn);
-    if ((ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, orig_status,
-                                   pstatus, &logrec.host, logrec.port)) != 0)
+    ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, orig_status,
+                                   pstatus, &logrec.host, logrec.port);
+    if (ret != 0)
         goto err;
     ret = __txn_commit(txn, 0);
     txn = NULL;
@@ -1024,7 +1035,8 @@ retry:
     UNLOCK_MUTEX(db_rep->mutex);
     locked = FALSE;
 
-    if ((ret = finish_gmdb_update(env, ip, &key_dbt, pstatus, ult_status, &logrec)) != 0)
+    ret = finish_gmdb_update(env, ip, &key_dbt, pstatus, ult_status, &logrec);
+    if (ret != 0)
         goto err;
 
     /* Track modified membership status in our in-memory sites array. */
@@ -1081,7 +1093,8 @@ retry:
     UNLOCK_MUTEX(db_rep->mutex);
 
     marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
-    if ((ret = finish_gmdb_update(env, ip, &key_dbt, cur_status, new_status, &logrec)) != 0)
+    ret = finish_gmdb_update(env, ip, &key_dbt, cur_status, new_status, &logrec);
+    if (ret != 0)
         goto err;
 
     /* Track modified membership status in our in-memory sites array. */
@@ -1108,7 +1121,8 @@ static int incr_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
 
     DB_REP *db_rep = env->env_rep_handle;
     uint32_t version = db_rep->membership_version + 1;
-    if ((ret = __repmgr_set_gm_version(env, ip, txn, version)) == 0)
+    ret = __repmgr_set_gm_version(env, ip, txn, version);
+    if (ret == 0)
         db_rep->membership_version = version;
     return ret;
 }
@@ -1136,7 +1150,8 @@ int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t 
     DB_ASSERT(env, ret == 0);
     DB_INIT_DBT(key_dbt, key_buf, len);
 
-    if ((ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0)) != 0)
+    ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0);
+    if (ret != 0)
         return ret;
     return 0;
 }
@@ -1171,12 +1186,14 @@ static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32
     if (ret != 0)
         goto err;
 
-    if ((ret = incr_gm_version(env, ip, txn)) != 0)
+    ret = incr_gm_version(env, ip, txn);
+    if (ret != 0)
         goto err;
 
     ZERO_LSN(lsn);
-    if ((ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, prev_status,
-                                   status, &logrec->host, logrec->port)) != 0)
+    ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, prev_status,
+                                   status, &logrec->host, logrec->port);
+    if (ret != 0)
         goto err;
 
 err:
@@ -1240,7 +1257,8 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
      * we avoid confusing the application with a PERM_FAIL event for our own
      * txn.
      */
-    if ((ret = __rep_take_apilockout(env)) != 0)
+    ret = __rep_take_apilockout(env);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1314,7 +1332,8 @@ int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
     REP *rep = db_rep->region;
 
     LOCK_MUTEX(db_rep->mutex);
-    if ((ret = __repmgr_await_gmdbop(env)) == 0) {
+    ret = __repmgr_await_gmdbop(env);
+    if (ret == 0) {
         /*
          * If we're currently master, but client_intent is set, it means
          * that another thread is on the way to becoming master, so we

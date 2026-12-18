@@ -62,13 +62,15 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
         (!BH_OWNED_BY(env, bhp, ancestor) || SH_CHAIN_HASNEXT(bhp, vc))) {
         atomic_inc(&bhp->ref);
         *(void **)addrp = NULL;
-        if ((ret = __memp_fput(dbmfp, ip, pgaddr, priority)) != 0) {
+        ret = __memp_fput(dbmfp, ip, pgaddr, priority);
+        if (ret != 0) {
             __db_errx(env, DB_STR_A("3009", "%s: error releasing a read-only page", "%s"),
                       __memp_fn(dbmfp));
             atomic_dec(&bhp->ref);
             return ret;
         }
-        if ((ret = __memp_fget(dbmfp, &pgno, ip, txn, flags, addrp)) != 0) {
+        ret = __memp_fget(dbmfp, &pgno, ip, txn, flags, addrp);
+        if (ret != 0) {
             /*
              * A deadlock or an SSI abort is an ordinary outcome the
              * caller resolves by aborting the txn; only report a real

@@ -105,7 +105,8 @@ int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attr
     BTREE *t = dbp->bt_internal;
 
     /* Start up the tree. */
-    if ((ret = __bam_read_root(dbp, ip, txn, base_pgno, flags)) != 0)
+    ret = __bam_read_root(dbp, ip, txn, base_pgno, flags);
+    if (ret != 0)
         return ret;
 
     /*
@@ -250,11 +251,14 @@ retry:
             }
         }
         /* Delete the item, adjust the counts, adjust the cursors. */
-        if ((ret = __bam_ditem(dbc, cp->page, cp->indx)) != 0)
+        ret = __bam_ditem(dbc, cp->page, cp->indx);
+        if (ret != 0)
             goto err;
-        if ((ret = __bam_adjust(dbc, -1)) != 0)
+        ret = __bam_adjust(dbc, -1);
+        if (ret != 0)
             goto err;
-        if ((ret = __ram_ca(dbc, CA_DELETE, &nc)) != 0)
+        ret = __ram_ca(dbc, CA_DELETE, &nc);
+        if (ret != 0)
             goto err;
         if (nc > 0 && CURADJ_LOG(dbc) &&
             (ret = __bam_rcuradj_log(dbp, dbc->txn, &lsn, 0, CA_DELETE, BAM_ROOT_PGNO(dbc),
@@ -296,14 +300,16 @@ retry:
         }
     } else {
         /* Use a delete/put pair to replace the record with a marker. */
-        if ((ret = __bam_ditem(dbc, cp->page, cp->indx)) != 0)
+        ret = __bam_ditem(dbc, cp->page, cp->indx);
+        if (ret != 0)
             goto err;
 
         b_tset_deleted(&(bk.type), B_KEYDATA);
         bk.len = 0;
         DB_INIT_DBT(hdr, &bk, SSZA(BKEYDATA, data));
         DB_INIT_DBT(data, "", 0);
-        if ((ret = __db_pitem(dbc, cp->page, cp->indx, bkeydata_size(0), &hdr, &data)) != 0)
+        ret = __db_pitem(dbc, cp->page, cp->indx, bkeydata_size(0), &hdr, &data);
+        if (ret != 0)
             goto err;
     }
 
@@ -416,7 +422,8 @@ retry:
         flags = DB_PREV;
         if (((ret = __ram_update(dbc, DB_MAX_RECORDS, 0)) != 0) && ret != DB_NOTFOUND)
             goto err;
-        if ((ret = __bam_nrecs(dbc, &cp->recno)) != 0)
+        ret = __bam_nrecs(dbc, &cp->recno);
+        if (ret != 0)
             goto err;
         if (cp->recno == 0) {
             ret = DB_NOTFOUND;
@@ -527,7 +534,8 @@ retry:
             }
 
         if (flags == DB_GET_BOTH || flags == DB_GET_BOTHC || flags == DB_GET_BOTH_RANGE) {
-            if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx, __bam_defcmp, &cmp)) != 0)
+            ret = __bam_cmp(dbc, data, cp->page, cp->indx, __bam_defcmp, &cmp);
+            if (ret != 0)
                 return ret;
             if (cmp == 0)
                 break;
@@ -688,7 +696,8 @@ split:
             break;
 
         /* Only log if __ram_ca found any relevant cursors. */
-        if ((ret = __ram_ca(dbc, CA_ICURRENT, &nc)) != 0)
+        ret = __ram_ca(dbc, CA_ICURRENT, &nc);
+        if (ret != 0)
             goto err;
         if (nc > 0 && CURADJ_LOG(dbc) &&
             (ret = __bam_rcuradj_log(dbp, dbc->txn, &lsn, 0, CA_ICURRENT, BAM_ROOT_PGNO(dbc),
@@ -843,7 +852,8 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
     } else
         order = INVALID_ORDER;
 
-    if ((ret = __db_walk_cursors(dbp, dbc_arg, __ram_ca_setorder, &found, 0, order, &op)) != 0)
+    ret = __db_walk_cursors(dbp, dbc_arg, __ram_ca_setorder, &found, 0, order, &op);
+    if (ret != 0)
         return ret;
     if (foundp != NULL)
         *foundp = (int)found;
@@ -902,12 +912,14 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
      * If we haven't seen this record yet, try to get it from the original
      * file.
      */
-    if ((ret = __bam_nrecs(dbc, &nrecs)) != 0)
+    ret = __bam_nrecs(dbc, &nrecs);
+    if (ret != 0)
         return ret;
     if (!t->re_eof && recno > nrecs) {
         if ((ret = __ram_sread(dbc, recno)) != 0 && ret != DB_NOTFOUND)
             return ret;
-        if ((ret = __bam_nrecs(dbc, &nrecs)) != 0)
+        ret = __bam_nrecs(dbc, &nrecs);
+        if (ret != 0)
             return ret;
     }
 
@@ -1039,7 +1051,8 @@ int __ram_writeback(DB *dbp)
         }
         t->re_fp = NULL;
     }
-    if ((fp = fopen(t->re_source, "wb")) == NULL) {
+    fp = fopen(t->re_source, "wb");
+    if (fp == NULL) {
         ret = errno;
         __db_err(env, ret, "%s", t->re_source);
         goto err;
@@ -1123,7 +1136,8 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
     dbp = dbc->dbp;
     was_modified = t->re_modified;
 
-    if ((ret = __bam_nrecs(dbc, &recno)) != 0)
+    ret = __bam_nrecs(dbc, &recno);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1134,7 +1148,8 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
     size_t len = f_isset(dbp->flags, DB_AM_FIXEDLEN) ? t->re_len : 256;
     rdata = &dbc->my_rkey;
     if (rdata->ulen < len) {
-        if ((ret = __os_realloc(dbp->env, len, &rdata->data)) != 0) {
+        ret = __os_realloc(dbp->env, len, &rdata->data);
+        if (ret != 0) {
             rdata->ulen = 0;
             rdata->data = NULL;
             return ret;
@@ -1167,7 +1182,8 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
 
                 ((uint8_t *)data.data)[data.size++] = ch;
                 if (data.size == rdata->ulen) {
-                    if ((ret = __os_realloc(dbp->env, rdata->ulen *= 2, &rdata->data)) != 0) {
+                    ret = __os_realloc(dbp->env, rdata->ulen *= 2, &rdata->data);
+                    if (ret != 0) {
                         rdata->ulen = 0;
                         rdata->data = NULL;
                         return ret;
@@ -1184,7 +1200,8 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
          */
         if (t->re_last >= recno) {
             ++recno;
-            if ((ret = __ram_add(dbc, &recno, &data, 0, 0)) != 0)
+            ret = __ram_add(dbc, &recno, &data, 0, 0);
+            if (ret != 0)
                 goto err;
         }
         ++t->re_last;

@@ -55,8 +55,9 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
             memset(&log_dbt, 0, sizeof(DBT));
             log_dbt.data = pg;
             log_dbt.size = dbp->pgsize;
-            if ((ret = __heap_trunc_page_log(dbp, dbc->txn, heap_page_lsn_ref(pg), 0, pgno, &log_dbt,
-                                             (pgno == next_region), heap_page_lsn_ref(pg))) != 0)
+            ret = __heap_trunc_page_log(dbp, dbc->txn, heap_page_lsn_ref(pg), 0, pgno, &log_dbt,
+                                             (pgno == next_region), heap_page_lsn_ref(pg));
+            if (ret != 0)
                 goto err;
         } else
             LSN_NOT_LOGGED((*heap_page_lsn_ref(pg)));
@@ -82,7 +83,8 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
                         count++;
                 }
         }
-        if ((ret = __memp_fput(mpf, dbc->thread_info, pg, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, pg, dbc->priority);
+        if (ret != 0)
             break;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_FREE, &pg)) != 0)
             break;
@@ -94,10 +96,11 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
         *countp = count;
 
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __heap_trunc_meta_log(dbp, dbc->txn, dbmeta_lsn_ref(&meta->dbmeta), 0, meta->dbmeta.pgno,
+        ret = __heap_trunc_meta_log(dbp, dbc->txn, dbmeta_lsn_ref(&meta->dbmeta), 0, meta->dbmeta.pgno,
                                          meta->dbmeta.last_pgno, meta->dbmeta.key_count,
                                          meta->dbmeta.record_count, meta->curregion, meta->nregions,
-                                         dbmeta_lsn_ref(&meta->dbmeta))) != 0)
+                                         dbmeta_lsn_ref(&meta->dbmeta));
+        if (ret != 0)
             goto err;
     } else
         LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));

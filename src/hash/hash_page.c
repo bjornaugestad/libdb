@@ -82,7 +82,8 @@ int __ham_item(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     f_clear(&hcp->flags, H_OK | H_NOMORE);
 
     /* Check if we need to get a page for this cursor. */
-    if ((ret = __ham_get_cpage(dbc, mode)) != 0)
+    ret = __ham_get_cpage(dbc, mode);
+    if (ret != 0)
         return ret;
 
 recheck:
@@ -119,7 +120,8 @@ recheck:
         }
         next_pgno = page_get_next_pgno(hcp->page);
         hcp->indx = 0;
-        if ((ret = __ham_next_cpage(dbc, next_pgno)) != 0)
+        ret = __ham_next_cpage(dbc, next_pgno);
+        if (ret != 0)
             return ret;
         goto recheck;
     }
@@ -191,7 +193,8 @@ int __ham_item_last(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     int ret;
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
-    if ((ret = __ham_item_reset(dbc)) != 0)
+    ret = __ham_item_reset(dbc);
+    if (ret != 0)
         return ret;
 
     hcp->bucket = hcp->hdr->max_bucket;
@@ -205,7 +208,8 @@ int __ham_item_first(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     int ret;
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
-    if ((ret = __ham_item_reset(dbc)) != 0)
+    ret = __ham_item_reset(dbc);
+    if (ret != 0)
         return ret;
     f_set(&hcp->flags, H_OK);
     hcp->bucket = 0;
@@ -238,7 +242,8 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
      */
     f_clear(&hcp->flags, H_OK | H_NOMORE | H_DELETED);
 
-    if ((ret = __ham_get_cpage(dbc, mode)) != 0)
+    ret = __ham_get_cpage(dbc, mode);
+    if (ret != 0)
         return ret;
 
     /*
@@ -303,7 +308,8 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
         hcp->indx = page_get_entries(hcp->page);
         for (next_pgno = page_get_next_pgno(hcp->page); next_pgno != PGNO_INVALID;
              next_pgno = page_get_next_pgno(hcp->page)) {
-            if ((ret = __ham_next_cpage(dbc, next_pgno)) != 0)
+            ret = __ham_next_cpage(dbc, next_pgno);
+            if (ret != 0)
                 return ret;
             hcp->indx = page_get_entries(hcp->page);
         }
@@ -329,7 +335,8 @@ int __ham_item_next(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
-    if ((ret = __ham_get_cpage(dbc, mode)) != 0)
+    ret = __ham_get_cpage(dbc, mode);
+    if (ret != 0)
         return ret;
 
     /*
@@ -559,7 +566,8 @@ static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match
             memcpy(&tlen, HOFFPAGE_TLEN(hk), sizeof(uint32_t));
             if (tlen == key->size) {
                 memcpy(&pgno, HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
-                if ((ret = __db_moff(dbc, key, pgno, tlen, t->h_compare, &res)) != 0)
+                ret = __db_moff(dbc, key, pgno, tlen, t->h_compare, &res);
+                if (ret != 0)
                     return ret;
             }
             break;
@@ -652,13 +660,15 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
                     memset(&tmp_dbt, 0, sizeof(tmp_dbt));
                     tmp_dbt.size = HOFFPAGE_SIZE;
                     tmp_dbt.data = offp;
-                    if ((ret = __db_coff(dbc, key, &tmp_dbt, t->h_compare, &res)) != 0)
+                    ret = __db_coff(dbc, key, &tmp_dbt, t->h_compare, &res);
+                    if (ret != 0)
                         return ret;
                 }
             } else {
                 /* Case 2 */
                 memcpy(&off_pgno, HOFFPAGE_PGNO(offp), sizeof(off_pgno));
-                if ((ret = __db_moff(dbc, key, off_pgno, itemlen, t->h_compare, &res)) != 0)
+                ret = __db_moff(dbc, key, off_pgno, itemlen, t->h_compare, &res);
+                if (ret != 0)
                     return ret;
             }
         } else {
@@ -670,7 +680,8 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
                 offp = key->data;
                 memcpy(&off_pgno, HOFFPAGE_PGNO(offp), sizeof(off_pgno));
                 memcpy(&off_len, HOFFPAGE_TLEN(offp), sizeof(off_len));
-                if ((ret = __db_moff(dbc, &tmp_dbt, off_pgno, off_len, t->h_compare, &res)) != 0)
+                ret = __db_moff(dbc, &tmp_dbt, off_pgno, off_len, t->h_compare, &res);
+                if (ret != 0)
                     return ret;
                 /*
                  * Since we switched the key/match parameters
@@ -749,7 +760,8 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
             prev_dbt.size = curr_dbt.size = HOFFPAGE_SIZE;
             prev_dbt.data = H_PAIRKEY(dbp, p, i - 2);
             curr_dbt.data = H_PAIRKEY(dbp, p, i);
-            if ((ret = __db_coff(dbc, &prev_dbt, &curr_dbt, t->h_compare, &res)) != 0)
+            ret = __db_coff(dbc, &prev_dbt, &curr_dbt, t->h_compare, &res);
+            if (ret != 0)
                 return ret;
         } else if (HPAGE_TYPE(dbp, p, i - 2) == H_OFFPAGE) {
             memset(&curr_dbt, 0, sizeof(curr_dbt));
@@ -757,7 +769,8 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
             curr_dbt.data = H_PAIRKEY(dbp, p, i);
             memcpy(&tlen, HOFFPAGE_TLEN(H_PAIRKEY(dbp, p, i - 2)), sizeof(uint32_t));
             memcpy(&tpgno, HOFFPAGE_PGNO(H_PAIRKEY(dbp, p, i - 2)), sizeof(db_pgno_t));
-            if ((ret = __db_moff(dbc, &curr_dbt, tpgno, tlen, t->h_compare, &res)) != 0)
+            ret = __db_moff(dbc, &curr_dbt, tpgno, tlen, t->h_compare, &res);
+            if (ret != 0)
                 return ret;
         } else if (HPAGE_TYPE(dbp, p, i) == H_OFFPAGE) {
             memset(&prev_dbt, 0, sizeof(prev_dbt));
@@ -765,7 +778,8 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
             prev_dbt.data = H_PAIRKEY(dbp, p, i);
             memcpy(&tlen, HOFFPAGE_TLEN(H_PAIRKEY(dbp, p, i)), sizeof(uint32_t));
             memcpy(&tpgno, HOFFPAGE_PGNO(H_PAIRKEY(dbp, p, i)), sizeof(db_pgno_t));
-            if ((ret = __db_moff(dbc, &prev_dbt, tpgno, tlen, t->h_compare, &res)) != 0)
+            ret = __db_moff(dbc, &prev_dbt, tpgno, tlen, t->h_compare, &res);
+            if (ret != 0)
                 return ret;
         } else
             res = memcmp(prev, curr, min(curr_len, prev_len));
@@ -981,7 +995,8 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
      * Perhaps we can retain incremental numbers and apply them later.
      */
     if (!STD_LOCKING(dbc)) {
-        if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
+        ret = __ham_dirty_meta(dbc, 0);
+        if (ret != 0)
             return ret;
         --hcp->hdr->nelem;
     }
@@ -992,7 +1007,8 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     /*
      * Update cursors that are on the page where the delete happened.
      */
-    if ((ret = __hamc_update(dbc, 0, DB_HAM_CURADJ_DEL, 0)) != 0)
+    ret = __hamc_update(dbc, 0, DB_HAM_CURADJ_DEL, 0);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1059,7 +1075,8 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
          * Update cursors to reflect the fact that records
          * on the second page have moved to the first page.
          */
-        if ((ret = __hamc_delpg(dbc, page_get_pgno(n_pagep), page_get_pgno(p), 0, DB_HAM_DELFIRSTPG, &order)) != 0)
+        ret = __hamc_delpg(dbc, page_get_pgno(n_pagep), page_get_pgno(p), 0, DB_HAM_DELFIRSTPG, &order);
+        if (ret != 0)
             goto err;
 
         /*
@@ -1069,7 +1086,8 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
         hcp->pgno = page_get_pgno(p);
         hcp->order += order;
 
-        if ((ret = __db_free(dbc, n_pagep, 0)) != 0) {
+        ret = __db_free(dbc, n_pagep, 0);
+        if (ret != 0) {
             n_pagep = NULL;
             goto err;
         }
@@ -1144,7 +1162,8 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
             ret = t_ret;
         if (ret != 0)
             return ret;
-        if ((ret = __hamc_delpg(dbc, chg_pgno, hcp->pgno, hcp->indx, op, &order)) != 0)
+        ret = __hamc_delpg(dbc, chg_pgno, hcp->pgno, hcp->indx, op, &order);
+        if (ret != 0)
             return ret;
         hcp->order += order;
     }
@@ -1334,7 +1353,8 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
          */
         orig_pgno = page_get_pgno(hcp->page);
         orig_indx = hcp->indx;
-        if ((ret = __ham_get_clist(dbp, orig_pgno, orig_indx, &carray)) != 0)
+        ret = __ham_get_clist(dbp, orig_pgno, orig_indx, &carray);
+        if (ret != 0)
             goto err;
 
         if (dbt->doff == 0 && dbt->dlen == len) {
@@ -1350,7 +1370,8 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
 
             /* Now shift old data around to make room for new. */
             if (is_plus) {
-                if ((ret = __os_realloc(env, tdata.size + change, &tdata.data)) != 0)
+                ret = __os_realloc(env, tdata.size + change, &tdata.data);
+                if (ret != 0)
                     return ret;
                 memp = tdata.data;
                 memsize = tdata.size + change;
@@ -1387,7 +1408,8 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
          */
         if ((ret = __dbc_dup(dbc, &dbc_n, DB_POSITION)) != 0)
             goto err;
-        if ((ret = __ham_add_el(dbc, &tmp, new_dbt, type)) != 0)
+        ret = __ham_add_el(dbc, &tmp, new_dbt, type);
+        if (ret != 0)
             goto err;
         f_set(&hcp->flags, dup_flag);
 
@@ -1420,8 +1442,9 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
                  * applies the change to all matching cursors.
                  */
                 if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
-                    if ((ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_CHGPG, orig_pgno,
-                                               hcp->pgno, orig_indx, hcp->indx)) != 0)
+                    ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_CHGPG, orig_pgno,
+                                               hcp->pgno, orig_indx, hcp->indx);
+                    if (ret != 0)
                         goto err;
                 }
             }
@@ -1560,7 +1583,8 @@ int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPA
 
     check_trunc = c_data == NULL ? 0 : c_data->compact_truncate != PGNO_INVALID;
     to_pgno = BUCKET_TO_PAGE(hcp, tobucket);
-    if ((ret = __db_lget(dbc, 0, to_pgno, DB_LOCK_WRITE, 0, &tlock)) != 0)
+    ret = __db_lget(dbc, 0, to_pgno, DB_LOCK_WRITE, 0, &tlock);
+    if (ret != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &to_pgno, dbc->thread_info, dbc->txn,
                            DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &to_pagep)) != 0)
@@ -1573,7 +1597,8 @@ int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPA
 
     /* Fetch the first page of the bucket we are getting rid of. */
     from_pgno = BUCKET_TO_PAGE(hcp, frombucket);
-    if ((ret = __db_lget(dbc, 0, from_pgno, DB_LOCK_WRITE, 0, &firstlock)) != 0)
+    ret = __db_lget(dbc, 0, from_pgno, DB_LOCK_WRITE, 0, &firstlock);
+    if (ret != 0)
         goto err;
 next_page:
     /*
@@ -1609,9 +1634,11 @@ next_page:
             to_pgno = page_get_next_pgno(to_pagep);
             if (to_pgno == PGNO_INVALID) {
                 next_pagep = to_pagep;
-                if ((ret = __ham_add_ovflpage(dbc, &next_pagep)) != 0)
+                ret = __ham_add_ovflpage(dbc, &next_pagep);
+                if (ret != 0)
                     goto err;
-                if ((ret = __memp_fput(mpf, dbc->thread_info, to_pagep, dbc->priority)) != 0)
+                ret = __memp_fput(mpf, dbc->thread_info, to_pagep, dbc->priority);
+                if (ret != 0)
                     goto err;
                 to_pagep = next_pagep;
                 next_pagep = NULL;
@@ -1619,7 +1646,8 @@ next_page:
                     c_data->compact_pages_free--;
                 to_pgno = page_get_pgno(to_pagep);
             } else {
-                if ((ret = __memp_fput(mpf, dbc->thread_info, to_pagep, dbc->priority)) != 0)
+                ret = __memp_fput(mpf, dbc->thread_info, to_pagep, dbc->priority);
+                if (ret != 0)
                     goto err;
                 to_pagep = NULL;
                 if ((ret = __memp_fget(mpf, &to_pgno, dbc->thread_info, dbc->txn,
@@ -1636,7 +1664,8 @@ next_page:
             }
         }
         dest_indx = NDX_INVALID;
-        if ((ret = __ham_copypair(dbc, from_pagep, hcp->indx, to_pagep, &dest_indx, 1)) != 0)
+        ret = __ham_copypair(dbc, from_pagep, hcp->indx, to_pagep, &dest_indx, 1);
+        if (ret != 0)
             goto err;
 
         /* Update any cursors pointing at the moved item. */
@@ -1657,8 +1686,9 @@ next_page:
              * applies the change to all matching cursors.
              */
             if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
-                if ((ret = __ham_chgpg_log(dbp, dbc->txn, &from_lsn, 0, DB_HAM_SPLIT, from_pgno,
-                                           page_get_pgno(to_pagep), n, dest_indx)) != 0)
+                ret = __ham_chgpg_log(dbp, dbc->txn, &from_lsn, 0, DB_HAM_SPLIT, from_pgno,
+                                           page_get_pgno(to_pagep), n, dest_indx);
+                if (ret != 0)
                     goto err;
             }
         }
@@ -1671,7 +1701,8 @@ next_page:
                                       from_pagep)) != 0)
                 goto err;
             if (!STD_LOCKING(dbc)) {
-                if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
+                ret = __ham_dirty_meta(dbc, 0);
+                if (ret != 0)
                     return ret;
                 ++hcp->hdr->nelem;
             }
@@ -1695,13 +1726,15 @@ next_page:
 
         page_set_next_pgno(prev_pagep, PGNO_INVALID);
 
-        if ((ret = __db_free(dbc, from_pagep, 0)) != 0) {
+        ret = __db_free(dbc, from_pagep, 0);
+        if (ret != 0) {
             from_pagep = NULL;
             goto err;
         }
         if (c_data != NULL)
             c_data->compact_pages_free++;
-        if ((ret = __memp_fput(mpf, dbc->thread_info, prev_pagep, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, prev_pagep, dbc->priority);
+        if (ret != 0)
             goto err;
         prev_pagep = NULL;
     } else if (from_pgno != PGNO_INVALID)
@@ -1816,7 +1849,8 @@ next_page:
         page_set_prev_pgno(first_pagep, to_pgno);
         if (next_pagep != NULL) {
             page_set_prev_pgno(next_pagep, page_get_pgno(last_pagep));
-            if ((ret = __memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority)) != 0)
+            ret = __memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority);
+            if (ret != 0)
                 goto err;
             next_pagep = NULL;
         }
@@ -1824,7 +1858,8 @@ next_page:
             (ret = __memp_fput(mpf, dbc->thread_info, last_pagep, dbc->priority)) != 0)
             goto err;
         last_pagep = NULL;
-        if ((ret = __memp_fput(mpf, dbc->thread_info, first_pagep, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, first_pagep, dbc->priority);
+        if (ret != 0)
             goto err;
         first_pagep = NULL;
     } else if (last_pagep != NULL &&
@@ -1887,7 +1922,8 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
     lock_init(&block);
 
     bucket_pgno = BUCKET_TO_PAGE(hcp, obucket);
-    if ((ret = __db_lget(dbc, 0, bucket_pgno, DB_LOCK_WRITE, 0, &block)) != 0)
+    ret = __db_lget(dbc, 0, bucket_pgno, DB_LOCK_WRITE, 0, &block);
+    if (ret != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &bucket_pgno, dbc->thread_info, dbc->txn,
                            DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &old_pagep)) != 0)
@@ -1955,9 +1991,11 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                     LSN_NOT_LOGGED(new_lsn);
                 page_set_lsn(*pp, new_lsn);
                 next_pagep = *pp;
-                if ((ret = __ham_add_ovflpage(dbc, &next_pagep)) != 0)
+                ret = __ham_add_ovflpage(dbc, &next_pagep);
+                if (ret != 0)
                     goto err;
-                if ((ret = __memp_fput(mpf, dbc->thread_info, *pp, dbc->priority)) != 0)
+                ret = __memp_fput(mpf, dbc->thread_info, *pp, dbc->priority);
+                if (ret != 0)
                     goto err;
                 *pp = next_pagep;
             }
@@ -1996,9 +2034,11 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                 hcp->indx = dest_indx;
                 hcp->dup_off = 0;
                 hcp->order = 0;
-                if ((ret = __hamc_update(tmp_dbc, len, DB_HAM_CURADJ_ADD, 0)) != 0)
+                ret = __hamc_update(tmp_dbc, len, DB_HAM_CURADJ_ADD, 0);
+                if (ret != 0)
                     goto err;
-                if ((ret = __dbc_close(tmp_dbc)) != 0)
+                ret = __dbc_close(tmp_dbc);
+                if (ret != 0)
                     goto err;
             }
             /* Update any cursors pointing at the moved item. */
@@ -2022,8 +2062,9 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                  * applies the change to all matching cursors.
                  */
                 if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
-                    if ((ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_SPLIT,
-                                               page_get_pgno(temp_pagep), page_get_pgno(*pp), n, dest_indx)) != 0)
+                    ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_SPLIT,
+                                               page_get_pgno(temp_pagep), page_get_pgno(*pp), n, dest_indx);
+                    if (ret != 0)
                         goto err;
                 }
             }
@@ -2165,7 +2206,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
         if (p_freespace(dbp, hcp->page) >= pairsize)
             break;
         next_pgno = page_get_next_pgno(hcp->page);
-        if ((ret = __ham_next_cpage(dbc, next_pgno)) != 0)
+        ret = __ham_next_cpage(dbc, next_pgno);
+        if (ret != 0)
             return ret;
     }
 
@@ -2174,13 +2216,16 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
      */
     if (p_freespace(dbp, hcp->page) < pairsize) {
         do_expand = 1;
-        if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
+        ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        if (ret !=
             0)
             return ret;
         new_pagep = hcp->page;
-        if ((ret = __ham_add_ovflpage(dbc, &new_pagep)) != 0)
+        ret = __ham_add_ovflpage(dbc, &new_pagep);
+        if (ret != 0)
             return ret;
-        if ((ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority)) != 0) {
+        ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority);
+        if (ret != 0) {
             (void)__memp_fput(mpf, dbc->thread_info, new_pagep, dbc->priority);
             return ret;
         }
@@ -2204,7 +2249,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
         }
     }
 
-    if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
+    ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    if (ret != 0)
         return ret;
 
     /*
@@ -2217,7 +2263,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
         UMRW_SET(koff.unused[0]);
         UMRW_SET(koff.unused[1]);
         UMRW_SET(koff.unused[2]);
-        if ((ret = __db_poff(dbc, key, &koff.pgno)) != 0)
+        ret = __db_poff(dbc, key, &koff.pgno);
+        if (ret != 0)
             return ret;
         koff.tlen = key->size;
         key_dbt.data = &koff;
@@ -2234,7 +2281,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
         UMRW_SET(doff.unused[0]);
         UMRW_SET(doff.unused[1]);
         UMRW_SET(doff.unused[2]);
-        if ((ret = __db_poff(dbc, val, &doff.pgno)) != 0)
+        ret = __db_poff(dbc, val, &doff.pgno);
+        if (ret != 0)
             return ret;
         doff.tlen = val->size;
         data_dbt.data = &doff;
@@ -2259,7 +2307,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
      * to a partial put that increases the data size).
      */
     if (page_get_pgno(hcp->page) != hcp->seek_found_page) {
-        if ((ret = __ham_getindex(dbc, hcp->page, pkey, key_type, &match, &hcp->seek_found_indx)) !=
+        ret = __ham_getindex(dbc, hcp->page, pkey, key_type, &match, &hcp->seek_found_indx);
+        if (ret !=
             0)
             return ret;
         hcp->seek_found_page = page_get_pgno(hcp->page);
@@ -2279,15 +2328,17 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
     /* Move lsn onto page. */
     page_set_lsn(hcp->page, new_lsn); /* Structure assignment. */
 
-    if ((ret = __ham_insertpair(dbc, hcp->page, &hcp->seek_found_indx, pkey, pdata, key_type,
-                                data_type)) != 0)
+    ret = __ham_insertpair(dbc, hcp->page, &hcp->seek_found_indx, pkey, pdata, key_type,
+                                data_type);
+    if (ret != 0)
         return ret;
 
     /*
      * Adjust any cursors that were pointing at items whose indices were
      * shuffled due to the insert.
      */
-    if ((ret = __hamc_update(dbc, pairsize, DB_HAM_CURADJ_ADD, 0)) != 0)
+    ret = __hamc_update(dbc, pairsize, DB_HAM_CURADJ_ADD, 0);
+    if (ret != 0)
         return ret;
 
     /*
@@ -2313,7 +2364,8 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
      * Maybe keep incremental numbers here.
      */
     if (!STD_LOCKING(dbc)) {
-        if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
+        ret = __ham_dirty_meta(dbc, 0);
+        if (ret != 0)
             return ret;
         hcp->hdr->nelem++;
     }
@@ -2383,7 +2435,8 @@ int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
     else
         dest = NDX_INVALID;
     if (dest == NDX_INVALID) {
-        if ((ret = __ham_getindex(dbc, dest_page, &tkey, ktype, &match, &dest)) != 0)
+        ret = __ham_getindex(dbc, dest_page, &tkey, ktype, &match, &dest);
+        if (ret != 0)
             return ret;
         /* It is an error to insert a duplicate key */
         DB_ASSERT(dbp->env, match != 0);
@@ -2399,7 +2452,8 @@ int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
             LSN_NOT_LOGGED((*page_lsn_ref(dest_page)));
     }
 
-    if ((ret = __ham_insertpair(dbc, dest_page, &dest, &tkey, &tdata, ktype, dtype)) != 0)
+    ret = __ham_insertpair(dbc, dest_page, &dest, &tkey, &tdata, ktype, dtype);
+    if (ret != 0)
         return ret;
 
     DB_ASSERT(dbp->env,
@@ -2741,13 +2795,15 @@ static int __hamc_delpg(DBC *dbc, db_pgno_t old_pgno, db_pgno_t new_pgno, uint32
     args.my_txn = IS_SUBTRANSACTION(dbc->txn) ? dbc->txn : NULL;
     args.op = op;
     args.new_pgno = new_pgno;
-    if ((ret = __db_walk_cursors(dbp, dbc, __hamc_delpg_setorder, &found, old_pgno, indx, &args)) !=
+    ret = __db_walk_cursors(dbp, dbc, __hamc_delpg_setorder, &found, old_pgno, indx, &args);
+    if (ret !=
         0)
         return ret;
 
     if (found != 0 && DBC_LOGGING(dbc)) {
-        if ((ret = __ham_chgpg_log(dbp, args.my_txn, &lsn, 0, op, old_pgno, new_pgno, indx,
-                                   args.order)) != 0)
+        ret = __ham_chgpg_log(dbp, args.my_txn, &lsn, 0, op, old_pgno, new_pgno, indx,
+                                   args.order);
+        if (ret != 0)
             return ret;
     }
     *orderp = args.order;

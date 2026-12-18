@@ -26,7 +26,8 @@ int __ham_db_create(DB *dbp)
 {
     int ret;
 
-    if ((ret = __os_malloc(dbp->env, sizeof(HASH), &dbp->h_internal)) != 0)
+    ret = __os_malloc(dbp->env, sizeof(HASH), &dbp->h_internal);
+    if (ret != 0)
         return ret;
 
     HASH *hashp = dbp->h_internal;

@@ -58,7 +58,8 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
      * since they could age out of mpool and overwrite new pages.
      */
     if (flags_isset(flags, DB_TRUNCATE)) {
-        if ((ret = __db_create_internal(&tdbp, dbp->env, 0)) != 0)
+        ret = __db_create_internal(&tdbp, dbp->env, 0);
+        if (ret != 0)
             goto err;
         ret = __db_open(tdbp, ip, txn, fname, dname, DB_UNKNOWN,
                         DB_NOERROR | (flags & ~(DB_TRUNCATE | DB_CREATE)), mode, meta_pgno);
@@ -163,7 +164,8 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
          */
     } else if (dname == NULL && meta_pgno == PGNO_BASE_MD) {
         /* Open/create the underlying file.  Acquire locks. */
-        if ((ret = __fop_file_setup(dbp, ip, txn, fname, mode, flags, &id)) != 0)
+        ret = __fop_file_setup(dbp, ip, txn, fname, mode, flags, &id);
+        if (ret != 0)
             return ret;
         /*
          * If we are creating the first sub-db then this is the
@@ -180,13 +182,15 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
                              "Partitioned databases may not be included with multiple databases."));
             return ENOENT;
         }
-        if ((ret = __fop_subdb_setup(dbp, ip, txn, fname, dname, mode, flags)) != 0)
+        ret = __fop_subdb_setup(dbp, ip, txn, fname, dname, mode, flags);
+        if (ret != 0)
             return ret;
         meta_pgno = dbp->meta_pgno;
     }
 
     /* Set up the underlying environment. */
-    if ((ret = __env_setup(dbp, txn, fname, dname, id, flags)) != 0)
+    ret = __env_setup(dbp, txn, fname, dname, id, flags);
+    if (ret != 0)
         return ret;
 
     /* For in-memory databases, we now need to open/create the database. */
@@ -334,7 +338,8 @@ int __db_init_subdb(DB *mdbp, DB *dbp, const char *name, DB_THREAD_INFO *ip, DB_
     if (!f_isset(dbp->flags, DB_AM_CREATED)) {
         /* Subdb exists; read meta-data page and initialize. */
         mpf = mdbp->mpf;
-        if ((ret = __memp_fget(mpf, &dbp->meta_pgno, ip, txn, 0, &meta)) != 0)
+        ret = __memp_fget(mpf, &dbp->meta_pgno, ip, txn, 0, &meta);
+        if (ret != 0)
             goto err;
         ret = __db_meta_setup(mdbp->env, dbp, name, meta, 0, 0);
         if ((t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)
@@ -623,7 +628,8 @@ int __db_reopen(DBC *arg_dbc)
     if (TXN_ON(dbp->env) && (txn = dbc->txn) == NULL) {
         if ((ret = __txn_begin(dbp->env, dbc->thread_info, NULL, &txn, 0)) != 0)
             return ret;
-        if ((ret = __db_cursor(dbp, dbc->thread_info, txn, &dbc, 0)) != 0) {
+        ret = __db_cursor(dbp, dbc->thread_info, txn, &dbc, 0);
+        if (ret != 0) {
             (void)__txn_abort(txn);
             return ret;
         }
@@ -661,7 +667,8 @@ int __db_reopen(DBC *arg_dbc)
         old_page = NULL;
     }
 
-    if ((ret = __db_master_open(dbp, dbc->thread_info, dbc->txn, dbp->fname, 0, 0, &mdbp)) != 0)
+    ret = __db_master_open(dbp, dbc->thread_info, dbc->txn, dbp->fname, 0, 0, &mdbp);
+    if (ret != 0)
         goto err;
 
     if ((ret = __db_master_update(mdbp, dbp, dbc->thread_info, dbc->txn, dbp->dname, dbp->type,
@@ -672,7 +679,8 @@ int __db_reopen(DBC *arg_dbc)
         newpgno = ht->meta_pgno = dbp->meta_pgno;
     else {
         bt->bt_meta = dbp->meta_pgno;
-        if ((ret = __bam_read_root(dbp, dbc->thread_info, dbc->txn, bt->bt_meta, 0)) != 0)
+        ret = __bam_read_root(dbp, dbc->thread_info, dbc->txn, bt->bt_meta, 0);
+        if (ret != 0)
             goto err;
         newpgno = bt->bt_root;
     }
@@ -683,7 +691,8 @@ int __db_reopen(DBC *arg_dbc)
     if (STD_LOCKING(dbc) && (ret = __db_lget(dbc, 0, newpgno, DB_LOCK_READ, 0, &new_lock)) != 0)
         goto err;
 
-    if ((ret = __memp_fget(dbp->mpf, &newpgno, dbc->thread_info, dbc->txn, 0, &new_page)) != 0)
+    ret = __memp_fget(dbp->mpf, &newpgno, dbc->thread_info, dbc->txn, 0, &new_page);
+    if (ret != 0)
         goto err;
 
 done:

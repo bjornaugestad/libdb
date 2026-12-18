@@ -30,7 +30,8 @@ int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, v
 
     do {
         did_put = 0;
-        if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &p)) != 0)
+        ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &p);
+        if (ret != 0)
             return ret;
         /*
          * If we are freeing pages only process the overflow
@@ -68,7 +69,8 @@ int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
     if ((dbp->type == DB_BTREE || dbp->type == DB_RECNO) &&
         page_get_pgno(p) == ((BTREE *)dbp->bt_internal)->bt_root)
         return 0;
-    if ((ret = __db_free(dbc, p, *(uint32_t *)cookie)) != 0)
+    ret = __db_free(dbc, p, *(uint32_t *)cookie);
+    if (ret != 0)
         return ret;
     *putp = 1;
 
@@ -114,7 +116,8 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
         if ((ret = __memp_dirty(mpf, &p, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             return ret;
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __db_ovref_log(dbp, dbc->txn, page_lsn_ref(p), 0, p->pgno, -1, page_lsn_ref(p))) != 0)
+            ret = __db_ovref_log(dbp, dbc->txn, page_lsn_ref(p), 0, p->pgno, -1, page_lsn_ref(p));
+            if (ret != 0)
                 return ret;
         } else
             LSN_NOT_LOGGED((*page_lsn_ref(p)));
@@ -178,7 +181,8 @@ reinit:
                 ldbt.size += p->entries * sizeof(db_indx_t);
                 ddbt.data = (uint8_t *)p + page_get_hf_offset(p);
                 ddbt.size = dbp->pgsize - page_get_hf_offset(p);
-                if ((ret = __db_pg_init_log(dbp, dbc->txn, page_lsn_ref(p), 0, p->pgno, &ldbt, &ddbt)) != 0)
+                ret = __db_pg_init_log(dbp, dbc->txn, page_lsn_ref(p), 0, p->pgno, &ldbt, &ddbt);
+                if (ret != 0)
                     return ret;
             } else
                 LSN_NOT_LOGGED((*page_lsn_ref(p)));
@@ -192,10 +196,12 @@ reinit:
     }
 
     if (*putp == 1) {
-        if ((ret = __db_free(dbc, p, 0)) != 0)
+        ret = __db_free(dbc, p, 0);
+        if (ret != 0)
             return ret;
     } else {
-        if ((ret = __memp_fput(mpf, dbc->thread_info, p, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, p, dbc->priority);
+        if (ret != 0)
             return ret;
         *putp = 1;
     }

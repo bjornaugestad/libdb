@@ -152,7 +152,8 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
             return ret;
         }
     }
-    if ((ret = __db_decrypt_pg(env, dbp, pagep)) != 0)
+    ret = __db_decrypt_pg(env, dbp, pagep);
+    if (ret != 0)
         return ret;
     switch (pagep->type) {
     case P_INVALID:
@@ -374,8 +375,9 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
             pg_len = dbp->pgsize;
             break;
         }
-        if ((ret = db_cipher->encrypt(env, db_cipher->data, iv, ((uint8_t *)pagep) + pg_off,
-                                      pg_len - pg_off)) != 0)
+        ret = db_cipher->encrypt(env, db_cipher->data, iv, ((uint8_t *)pagep) + pg_off,
+                                      pg_len - pg_off);
+        if (ret != 0)
             return ret;
     }
     if (f_isset(dbp->flags, DB_AM_CHKSUM)) {
@@ -685,7 +687,8 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
         ret = __db_byteswap(dbp, pg, (PAGE *)pp, len, pgin);
     else {
         pgsize = hoffset + pdata->size;
-        if ((ret = __os_malloc(env, pgsize, &pgcopy)) != 0)
+        ret = __os_malloc(env, pgsize, &pgcopy);
+        if (ret != 0)
             return ret;
         memset(pgcopy, 0, pgsize);
         memcpy(pgcopy, pp, len);
@@ -701,7 +704,8 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
          * the calling code can free the memory we allocate here.
          */
         if (!pgin) {
-            if ((ret = __os_malloc(env, pdata->size, &pdata->data)) != 0) {
+            ret = __os_malloc(env, pdata->size, &pdata->data);
+            if (ret != 0) {
                 free(pgcopy);
                 return ret;
             }

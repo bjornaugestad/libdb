@@ -197,7 +197,8 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
         flags |= DB_TXN_BULK;
 
     *txnpp = NULL;
-    if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn)) != 0) {
+    ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn);
+    if (ret != 0) {
         __db_errx(env, TxnAlloc);
         return ret;
     }
@@ -333,7 +334,8 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     if (flags_isset(flags, DB_TXN_BULK) && parent == NULL && !REP_ON(txn->mgrp->env))
         f_set(&txn->flags, TXN_BULK);
 
-    if ((ret = __txn_begin_int(txn)) != 0)
+    ret = __txn_begin_int(txn);
+    if (ret != 0)
         goto err;
     td = txn->td;
 
@@ -387,7 +389,8 @@ int __txn_recycle_id(ENV *env, int locked)
     DB_TXNMGR *mgr = env->env_tx_handle;
     DB_TXNREGION *region = mgr->reginfo.primary;
 
-    if ((ret = __os_malloc(env, sizeof(uint32_t) * region->curtxns, &ids)) != 0) {
+    ret = __os_malloc(env, sizeof(uint32_t) * region->curtxns, &ids);
+    if (ret != 0) {
         __db_errx(env, DB_STR("4523", "Unable to allocate transaction recycle buffer"));
         return ret;
     }
@@ -560,7 +563,8 @@ static int __txn_begin_int(DB_TXN *txn)
     inserted = 1;
 
     if (region->last_txnid == region->cur_maxid) {
-        if ((ret = __txn_recycle_id(env, 1)) != 0)
+        ret = __txn_recycle_id(env, 1);
+        if (ret != 0)
             goto err;
     } else
         TXN_SYSTEM_UNLOCK(env);
@@ -820,10 +824,12 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
     }
 
     /* Close registered cursors before committing. */
-    if ((ret = __txn_close_cursors(txn)) != 0)
+    ret = __txn_close_cursors(txn);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __txn_isvalid(txn, TXN_OP_COMMIT)) != 0)
+    ret = __txn_isvalid(txn, TXN_OP_COMMIT);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1021,7 +1027,8 @@ err: /*
     if (td->status == TXN_PREPARED)
         return (__env_panic(env, ret));
 
-    if ((t_ret = __txn_abort(txn)) != 0)
+    t_ret = __txn_abort(txn);
+    if (t_ret != 0)
         ret = t_ret;
     return ret;
 }
@@ -1169,11 +1176,13 @@ int __txn_abort(DB_TXN *txn)
      * Close registered cursors before the abort. Even if the call fails,
      * all cursors are closed.
      */
-    if ((ret = __txn_close_cursors(txn)) != 0)
+    ret = __txn_close_cursors(txn);
+    if (ret != 0)
         return (__env_panic(env, ret));
 
     /* Ensure that abort always fails fatally. */
-    if ((ret = __txn_isvalid(txn, TXN_OP_ABORT)) != 0)
+    ret = __txn_isvalid(txn, TXN_OP_ABORT);
+    if (ret != 0)
         return (__env_panic(env, ret));
 
     /*
@@ -1308,10 +1317,12 @@ int __txn_discard_int(DB_TXN *txn)
     ENV *env = mgr->env;
 
     /* Close registered cursors. */
-    if ((ret = __txn_close_cursors(txn)) != 0)
+    ret = __txn_close_cursors(txn);
+    if (ret != 0)
         return ret;
 
-    if ((ret = __txn_isvalid(txn, TXN_OP_DISCARD)) != 0)
+    ret = __txn_isvalid(txn, TXN_OP_DISCARD);
+    if (ret != 0)
         return ret;
 
     /* Should be no children. */
@@ -1350,10 +1361,12 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     ENV_ENTER(env, ip);
 
     /* Close registered cursors. */
-    if ((ret = __txn_close_cursors(txn)) != 0)
+    ret = __txn_close_cursors(txn);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __txn_isvalid(txn, TXN_OP_PREPARE)) != 0)
+    ret = __txn_isvalid(txn, TXN_OP_PREPARE);
+    if (ret != 0)
         goto err;
     if (f_isset(txn->flags, TXN_DEADLOCK)) {
         ret = __db_txn_deadlock_err(env, txn);
@@ -1454,7 +1467,8 @@ int __txn_set_name(DB_TXN *txn, const char *name)
     TXN_DETAIL *td = txn->td;
     size_t len = strlen(name) + 1;
 
-    if ((ret = __os_realloc(env, len, &txn->name)) != 0)
+    ret = __os_realloc(env, len, &txn->name);
+    if (ret != 0)
         return ret;
     memcpy(txn->name, name, len);
 
@@ -1464,7 +1478,8 @@ int __txn_set_name(DB_TXN *txn, const char *name)
         __env_alloc_free(&mgr->reginfo, R_ADDR(&mgr->reginfo, td->name));
         td->name = INVALID_ROFF;
     }
-    if ((ret = __env_alloc(&mgr->reginfo, len, &p)) != 0) {
+    ret = __env_alloc(&mgr->reginfo, len, &p);
+    if (ret != 0) {
         TXN_SYSTEM_UNLOCK(env);
         __db_errx(env, DB_STR("4529", "Unable to allocate memory for transaction name"));
 
@@ -1767,7 +1782,8 @@ static int __txn_end(DB_TXN *txn, int is_commit)
              * FreeBSD pshared_gc on the destroy).  We hold
              * TXN_SYSTEM_LOCK, as __txn_mvcc_mtx_free requires.
              */
-            if ((ret = __txn_mvcc_mtx_free(env, region, &td->mvcc_mtx)) != 0)
+            ret = __txn_mvcc_mtx_free(env, region, &td->mvcc_mtx);
+            if (ret != 0)
                 return (__env_panic(env, ret));
         }
     }
@@ -2040,8 +2056,9 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
     if (CRYPTO_ON(env)) {
         key = db_cipher->mac_key;
         sum_len = DB_MAC_KEY;
-        if ((ret = db_cipher->decrypt(env, db_cipher->data, &hdrp->iv[0], buffer + hdrsize,
-                                      rec_len)) != 0)
+        ret = db_cipher->decrypt(env, db_cipher->data, &hdrp->iv[0], buffer + hdrsize,
+                                      rec_len);
+        if (ret != 0)
             return (__env_panic(env, ret));
     } else {
         key = NULL;

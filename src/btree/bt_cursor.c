@@ -297,12 +297,14 @@ static int __bam_get_prev(DBC *dbc)
     db_pgno_t pgno;
     int ret;
 
-    if ((ret = __bamc_prev(dbc)) != 0)
+    ret = __bamc_prev(dbc);
+    if (ret != 0)
         return ret;
 
     if (__bam_isopd(dbc, &pgno)) {
         cp = (BTREE_CURSOR *)dbc->internal;
-        if ((ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd)) != 0)
+        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        if (ret != 0)
             return ret;
         if ((ret = cp->opd->am_get(cp->opd, &key, &data, DB_LAST, NULL)) != 0)
             return ret;
@@ -426,7 +428,8 @@ next_pg:
                 size = key_size = bo->tlen;
                 if (key_size > space)
                     goto get_key_space;
-                if ((ret = __bam_bulk_overflow(dbc, bo->tlen, bo->pgno, np)) != 0)
+                ret = __bam_bulk_overflow(dbc, bo->tlen, bo->pgno, np);
+                if (ret != 0)
                     return ret;
                 space -= key_size;
                 key_off = (int32_t)(np - dbuf);
@@ -451,7 +454,8 @@ get_key_space:
                         if (indx != 0)
                             indx -= P_INDX;
                         else {
-                            if ((ret = __bam_get_prev(dbc)) != 0)
+                            ret = __bam_get_prev(dbc);
+                            if (ret != 0)
                                 return ret;
                             indx = cp->indx;
                             pg = cp->page;
@@ -523,7 +527,8 @@ get_key_space:
             size = bo->tlen;
             if (size > space)
                 goto back_up;
-            if ((ret = __bam_bulk_overflow(dbc, bo->tlen, bo->pgno, np)) != 0)
+            ret = __bam_bulk_overflow(dbc, bo->tlen, bo->pgno, np);
+            if (ret != 0)
                 return ret;
             space -= size;
             if (is_key) {
@@ -652,7 +657,8 @@ static int __bamc_getstack(DBC *dbc)
      * routine has to already hold a read lock on the page, so there
      * is no additional lock to acquire.
      */
-    if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+    ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &h);
+    if (ret != 0)
         return ret;
 
     /* Get a copy of a key from the page. */
@@ -705,7 +711,8 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
      * we lock the single page.
      */
     if (f_isset(cp->flags, C_RECNUM)) {
-        if ((ret = __bamc_getstack(dbc)) != 0)
+        ret = __bamc_getstack(dbc);
+        if (ret != 0)
             goto err;
         cp->page = cp->csp->page;
     } else {
@@ -715,13 +722,15 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     }
 
     /* Mark the page dirty. */
-    if ((ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
+    ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    if (ret != 0)
         goto err;
 
     /* Log the change. */
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __bam_cdel_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, page_get_pgno(cp->page), page_lsn_ref(cp->page),
-                                  cp->indx)) != 0)
+        ret = __bam_cdel_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, page_get_pgno(cp->page), page_lsn_ref(cp->page),
+                                  cp->indx);
+        if (ret != 0)
             goto err;
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
@@ -808,7 +817,8 @@ static int __bamc_physdel(DBC *dbc)
      * memory of interest--if we do, we're in trouble anyway.
      */
     if (delete_page) {
-        if ((ret = __db_ret(dbc, cp->page, 0, &key, &dbc->my_rkey.data, &dbc->my_rkey.ulen)) != 0)
+        ret = __db_ret(dbc, cp->page, 0, &key, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
+        if (ret != 0)
             goto err;
     }
 
@@ -827,17 +837,20 @@ static int __bamc_physdel(DBC *dbc)
      * Delete the key item first, otherwise the on-page duplicate checks
      * in __bam_ditem() won't work!
      */
-    if ((ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
+    ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    if (ret !=
         0)
         goto err;
     if (page_get_type(cp->page) == P_LBTREE) {
-        if ((ret = __bam_ditem(dbc, cp->page, cp->indx)) != 0)
+        ret = __bam_ditem(dbc, cp->page, cp->indx);
+        if (ret != 0)
             goto err;
         if (!empty_page)
             if ((ret = __bam_ca_di(dbc, page_get_pgno(cp->page), cp->indx, -1)) != 0)
                 goto err;
     }
-    if ((ret = __bam_ditem(dbc, cp->page, cp->indx)) != 0)
+    ret = __bam_ditem(dbc, cp->page, cp->indx);
+    if (ret != 0)
         goto err;
 
     /* Clear the deleted flag, the item is gone. */
@@ -985,7 +998,8 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
             if (!f_isset(dbc->flags, DBC_OPD)) /* Case #1. */
                 goto done;
             /* Case #3. */
-            if ((ret = __ram_ca_delete(dbp, cp->root, &count)) != 0)
+            ret = __ram_ca_delete(dbp, cp->root, &count);
+            if (ret != 0)
                 goto err;
             if (count == 0)
                 goto lock;
@@ -1011,7 +1025,8 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
             (ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
             goto err;
         root_pgno = get_boverflow(dbp, h, cp->indx + O_INDX)->pgno;
-        if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+        if (ret != 0)
             goto err;
         cp->page = NULL;
 
@@ -1119,7 +1134,8 @@ do_del: /*
         if ((ret = __memp_fget(mpf, &cp_c->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &cp_c->page)) != 0)
             goto err_c;
-        if ((ret = __bamc_physdel(dbc_c)) != 0)
+        ret = __bamc_physdel(dbc_c);
+        if (ret != 0)
             goto err_c;
     }
 
@@ -1142,7 +1158,8 @@ do_del: /*
     if (((h = dbc_c->internal->page) == NULL || h->pgno != root_pgno) &&
         (ret = __memp_fget(mpf, &root_pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
         goto err_c;
-    if ((count = page_get_entries(h)) == 0) {
+    count = page_get_entries(h);
+    if (count == 0) {
         if (h != dbc_c->internal->page)
             DISCARD_CUR(dbc_c, ret);
         else
@@ -1177,7 +1194,8 @@ err_c:
         if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &cp->page)) != 0)
             goto err;
-        if ((ret = __bamc_physdel(dbc)) != 0)
+        ret = __bamc_physdel(dbc);
+        if (ret != 0)
             goto err;
     } else
         *rmroot = 1;
@@ -1263,7 +1281,8 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         if ((ret = __ram_getno(dbc, key, &recno, 0)) != 0)
             return ret;
         sflags = (f_isset(dbc->flags, DBC_RMW) ? SR_FIND_WR : SR_FIND) | SR_EXACT;
-        if ((ret = __bam_rsearch(dbc, &recno, sflags, 1, exactp)) != 0)
+        ret = __bam_rsearch(dbc, &recno, sflags, 1, exactp);
+        if (ret != 0)
             return ret;
         goto done;
     case DB_SET:
@@ -1360,7 +1379,8 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
      */
     if (h->next_pgno == PGNO_INVALID) {
         indx = page_get_entries(h) - P_INDX;
-        if ((ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp)) != 0)
+        ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp);
+        if (ret != 0)
             goto fast_miss;
         if (cmp > 0) {
             if (fld_isset(sflags, SR_EXACT))
@@ -1372,7 +1392,8 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     }
     if (h->prev_pgno == PGNO_INVALID) {
         indx = 0;
-        if ((ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp)) != 0)
+        ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp);
+        if (ret != 0)
             goto fast_miss;
         if (cmp < 0 && fld_isset(sflags, SR_EXACT))
             return DB_NOTFOUND;
@@ -1383,7 +1404,8 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         DB_BINARY_SEARCH_FOR(base, lim, (*page_entries_ref(h)), P_INDX)
         {
             DB_BINARY_SEARCH_INCR(indx, base, lim, P_INDX);
-            if ((ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp)) != 0)
+            ret = __bam_cmp(dbc, key, h, indx, t->bt_compare, &cmp);
+            if (ret != 0)
                 goto fast_miss;
 
             if (cmp == 0)
@@ -1579,7 +1601,8 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
      * write lock, but upgrading to a write lock has no better
      * chance of succeeding now instead of later, so don't try.
      */
-    if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
+    ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1601,7 +1624,8 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
             return DB_NOTFOUND;
 
         /* Discard the current page, we're going to do a full search. */
-        if ((ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority);
+        if (ret != 0)
             return ret;
         cp->page = NULL;
 
@@ -1652,7 +1676,8 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
          * write lock, but upgrading to a write lock has no better
          * chance of succeeding now instead of later, so don't try.
          */
-        if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
+        ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+        if (ret != 0)
             goto err;
         break;
     case DB_FIRST:
@@ -1707,7 +1732,8 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
                 newopd = 1;
                 break;
             }
-            if ((ret = __bam_getboth_finddatum(dbc, data, flags)) != 0)
+            ret = __bam_getboth_finddatum(dbc, data, flags);
+            if (ret != 0)
                 goto err;
         }
         break;
@@ -1753,7 +1779,8 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
                 goto err;
         } else
             do {
-                if ((ret = __bamc_next(dbc, 1, 0)) != 0)
+                ret = __bamc_next(dbc, 1, 0);
+                if (ret != 0)
                     goto err;
             } while (IS_CUR_DUPLICATE(dbc, orig_pgno, orig_indx));
         break;
@@ -1780,7 +1807,8 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
                 goto err;
         } else
             do {
-                if ((ret = __bamc_prev(dbc)) != 0)
+                ret = __bamc_prev(dbc);
+                if (ret != 0)
                     goto err;
             } while (IS_CUR_DUPLICATE(dbc, orig_pgno, orig_indx));
         break;
@@ -1847,7 +1875,8 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
 
     /* Descend to the leftmost leaf, then follow the leaf chain. */
     for (pgno = root;;) {
-        if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+        ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h);
+        if (ret != 0)
             return ret;
         if (page_get_type(h) == P_IBTREE)
             pgno = get_binternal(dbp, h, 0)->pgno;
@@ -1855,7 +1884,8 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
             pgno = get_rinternal(dbp, h, 0)->pgno;
         else
             break;
-        if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+        if (ret != 0)
             return ret;
     }
     for (;;) {
@@ -1865,11 +1895,13 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
                 break;
             }
         pgno = *allp ? page_get_next_pgno(h) : PGNO_INVALID;
-        if ((t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+        t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+        if (t_ret != 0)
             return t_ret;
         if (pgno == PGNO_INVALID)
             return 0;
-        if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+        ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h);
+        if (ret != 0)
             return ret;
     }
 }
@@ -1926,7 +1958,8 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
      */
     bo = get_boverflow(dbp, h, indx + O_INDX);
     if (b_type(bo->type) == B_DUPLICATE) {
-        if ((ret = __bam_opd_alldel(dbc, bo->pgno, &all)) != 0)
+        ret = __bam_opd_alldel(dbc, bo->pgno, &all);
+        if (ret != 0)
             return ret;
         *gonep = all;
         return 0;
@@ -1977,7 +2010,8 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
     if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
-    if ((ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
+    ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    if (ret !=
         0)
         return ret;
     if (cp->csp->page == h)
@@ -1995,13 +2029,15 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
     if (bigkey) {
         memset(&bo, 0, sizeof(bo));
         b_tset(&(bo.type), B_OVERFLOW);
-        if ((ret = __db_poff(dbc, key, &bo.pgno)) != 0)
+        ret = __db_poff(dbc, key, &bo.pgno);
+        if (ret != 0)
             return ret;
         bo.tlen = key->size;
         bk_hdr.data = &bo;
         bk_hdr.size = BOVERFLOW_SIZE;
     }
-    if ((ret = __bam_ditem(dbc, h, indx)) != 0)
+    ret = __bam_ditem(dbc, h, indx);
+    if (ret != 0)
         return ret;
     return (bigkey ? __db_pitem(dbc, h, indx, BOVERFLOW_SIZE, &bk_hdr, NULL)
                    : __db_pitem(dbc, h, indx, bkeydata_size(key->size), NULL, key));
@@ -2064,7 +2100,8 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
     if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
-    if ((ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
+    ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    if (ret !=
         0)
         return ret;
     if (cp->csp->page == h)
@@ -2307,7 +2344,8 @@ split:
          */
         if (flags == DB_AFTER || flags == DB_BEFORE || flags == DB_CURRENT) {
             memset(&dbt, 0, sizeof(DBT));
-            if ((ret = __db_ret(dbc, cp->page, 0, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen)) !=
+            ret = __db_ret(dbc, cp->page, 0, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
+            if (ret !=
                 0)
                 goto err;
             arg = &dbt;
@@ -2343,7 +2381,8 @@ split_tree:
         }
 
         /* Split the tree. */
-        if ((ret = __bam_split(dbc, arg, &root_pgno)) != 0)
+        ret = __bam_split(dbc, arg, &root_pgno);
+        if (ret != 0)
             return ret;
 
         goto split;
@@ -2442,7 +2481,8 @@ int __bamc_init(DBC *dbc, DBTYPE dbtype)
 
     /* Allocate/initialize the internal structure. */
     if (dbc->internal == NULL) {
-        if ((ret = __os_calloc(env, 1, sizeof(BTREE_CURSOR), &dbc->internal)) != 0)
+        ret = __os_calloc(env, 1, sizeof(BTREE_CURSOR), &dbc->internal);
+        if (ret != 0)
             return ret;
 
 #ifdef HAVE_COMPRESSION
@@ -2602,7 +2642,8 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
          * On-page duplicates, get the page and count.
          */
         DB_ASSERT(dbp->env, cp->page == NULL);
-        if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
+        ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+        if (ret != 0)
             return ret;
 
         /*
@@ -2623,8 +2664,9 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
          * Off-page duplicates tree, get the root page of the off-page
          * duplicate tree.
          */
-        if ((ret = __memp_fget(mpf, &cp->opd->internal->root, dbc->thread_info, dbc->txn, 0,
-                               &cp->page)) != 0)
+        ret = __memp_fget(mpf, &cp->opd->internal->root, dbc->thread_info, dbc->txn, 0,
+                               &cp->page);
+        if (ret != 0)
             return ret;
 
         /*
@@ -2739,7 +2781,8 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
 
     do {
         /* Fetch the current record.  No initial move. */
-        if ((ret = __bamc_next(opd, 0, 0)) != 0)
+        ret = __bamc_next(opd, 0, 0);
+        if (ret != 0)
             break;
         pg = cp->page;
         indx = cp->indx;
@@ -2780,7 +2823,8 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
                     *offp-- = keyoff[0];
                     *offp-- = keyoff[-1];
                 }
-                if ((ret = __bam_bulk_overflow(dbc, bo->tlen, bo->pgno, np)) != 0)
+                ret = __bam_bulk_overflow(dbc, bo->tlen, bo->pgno, np);
+                if (ret != 0)
                     return ret;
                 space -= size;
                 *offp-- = (int32_t)(np - dbuf);
@@ -2902,8 +2946,9 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
             goto end;
 
         /* Check if we're still on the correct key */
-        if ((ret = __bam_cmp(dbc, key, cp->page, cp->indx, ((BTREE *)dbp->bt_internal)->bt_compare,
-                             &exact)) != 0)
+        ret = __bam_cmp(dbc, key, cp->page, cp->indx, ((BTREE *)dbp->bt_internal)->bt_compare,
+                             &exact);
+        if (ret != 0)
             goto end;
         exact = (exact == 0);
     }
@@ -2918,7 +2963,8 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
          * We want to do unusual things with off-page duplicates, so
          * deal with them here rather than returning to handle them.
          */
-        if ((ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd)) != 0)
+        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        if (ret != 0)
             goto end;
 
         /* Search for the correct duplicate */
@@ -2943,7 +2989,8 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
 
             if (data != NULL) {
                 /* Check if we're still on the correct data */
-                if ((ret = __bam_cmp(dbc, data, ocp->page, ocp->indx, dbp->dup_compare, &exact)) !=
+                ret = __bam_cmp(dbc, data, ocp->page, ocp->indx, dbp->dup_compare, &exact);
+                if (ret !=
                     0)
                     goto end;
                 exact = (exact == 0);
@@ -2955,7 +3002,8 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
             /* Move to the previous entry */
             ret = __bamc_prev(cp->opd);
             if (ret == DB_NOTFOUND) {
-                if ((ret = __dbc_close(cp->opd)) != 0)
+                ret = __dbc_close(cp->opd);
+                if (ret != 0)
                     goto end;
                 cp->opd = NULL;
                 ret = __bam_get_prev(dbc);
@@ -2992,7 +3040,8 @@ find_last:
         return ret;
 
     if (__bam_isopd(dbc, &pgno)) {
-        if ((ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd)) != 0)
+        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        if (ret != 0)
             return ret;
 find_last_dup:
         if ((ret = __bamc_search(cp->opd, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
@@ -3021,10 +3070,12 @@ int __bamc_rget(DBC *dbc, DBT *data)
      * Get a copy of the key.
      * Release the page, making sure we don't release it twice.
      */
-    if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
+    ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+    if (ret != 0)
         return ret;
     memset(&dbt, 0, sizeof(DBT));
-    if ((ret = __db_ret(dbc, cp->page, cp->indx, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen)) !=
+    ret = __db_ret(dbc, cp->page, cp->indx, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
+    if (ret !=
         0)
         goto err;
     ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority);
@@ -3055,7 +3106,8 @@ int __bam_opd_exists(DBC *dbc, db_pgno_t pgno)
     PAGE *h;
     int ret;
 
-    if ((ret = __memp_fget(dbc->dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+    ret = __memp_fget(dbc->dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h);
+    if (ret != 0)
         return ret;
 
     /*

@@ -45,9 +45,11 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
 
     /* Get the metadata page for the entire database. */
     db_pgno_t pgno = PGNO_BASE_MD;
-    if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_READ, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, pgno, DB_LOCK_READ, 0, &metalock);
+    if (ret != 0)
         goto err;
-    if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
+    ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &meta);
+    if (ret != 0)
         goto err;
 
     if (flags == DB_FAST_STAT)
@@ -57,11 +59,13 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     for (sp->bt_free = 0, pgno = meta->dbmeta.free; pgno != PGNO_INVALID;) {
         ++sp->bt_free;
 
-        if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+        ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h);
+        if (ret != 0)
             goto err;
 
         pgno = h->next_pgno;
-        if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+        ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+        if (ret != 0)
             goto err;
         h = NULL;
     }
@@ -117,8 +121,9 @@ meta_only:
                 goto err;
         }
 
-        if ((ret = __db_lget(dbc, 0, t->bt_meta, write_meta ? DB_LOCK_WRITE : DB_LOCK_READ, 0,
-                             &metalock)) != 0)
+        ret = __db_lget(dbc, 0, t->bt_meta, write_meta ? DB_LOCK_WRITE : DB_LOCK_READ, 0,
+                             &metalock);
+        if (ret != 0)
             goto err;
         if ((ret = __memp_fget(mpf, &t->bt_meta, dbc->thread_info, dbc->txn,
                                write_meta ? DB_MPOOL_DIRTY : 0, &meta)) != 0)
@@ -149,7 +154,8 @@ meta_only:
      * earlier in this function, but I'm asking the underlying cache so the
      * code for the Hash and Btree methods is the same.)
      */
-    if ((ret = __memp_get_last_pgno(dbp->mpf, &pgno)) != 0)
+    ret = __memp_get_last_pgno(dbp->mpf, &pgno);
+    if (ret != 0)
         goto err;
     sp->bt_pagecnt = pgno + 1;
     sp->bt_pagesize = meta->dbmeta.pagesize;
@@ -207,7 +213,8 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
     ENV *env = dbp->env;
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp)) {
-        if ((ret = __partition_stat(dbc, &sp, flags)) != 0)
+        ret = __partition_stat(dbc, &sp, flags);
+        if (ret != 0)
             return ret;
     } else
 #endif
@@ -464,7 +471,8 @@ int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags __attri
         kp->equal = 0;
     }
 
-    if ((ret = __bam_stkrel(dbc, 0)) != 0)
+    ret = __bam_stkrel(dbc, 0);
+    if (ret != 0)
         return ret;
 
     return 0;
@@ -501,14 +509,16 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
                 (ret = __db_traverse_big(dbc, ((BOVERFLOW *)bi->data)->pgno, callback, cookie)) !=
                     0)
                 goto err;
-            if ((ret = __bam_traverse(dbc, mode, bi->pgno, callback, cookie)) != 0)
+            ret = __bam_traverse(dbc, mode, bi->pgno, callback, cookie);
+            if (ret != 0)
                 goto err;
         }
         break;
     case P_IRECNO:
         for (indx = 0; indx < page_get_entries(h); indx += O_INDX) {
             ri = get_rinternal(dbp, h, indx);
-            if ((ret = __bam_traverse(dbc, mode, ri->pgno, callback, cookie)) != 0)
+            ret = __bam_traverse(dbc, mode, ri->pgno, callback, cookie);
+            if (ret != 0)
                 goto err;
         }
         break;
@@ -518,8 +528,9 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
             bk = get_bkeydata(dbp, h, indx);
             if (b_type(bk->type) == B_OVERFLOW &&
                 (indx + P_INDX >= page_get_entries(h) || inp[indx] != inp[indx + P_INDX])) {
-                if ((ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,
-                                             cookie)) != 0)
+                ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,
+                                             cookie);
+                if (ret != 0)
                     goto err;
             }
             bk = get_bkeydata(dbp, h, indx + O_INDX);

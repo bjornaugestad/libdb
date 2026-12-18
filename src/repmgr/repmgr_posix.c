@@ -293,7 +293,8 @@ int __repmgr_init(ENV *env)
     }
 
     ack_inited = elect_inited = gmdb_inited = queue_inited = FALSE;
-    if ((ret = __repmgr_init_waiters(env, &db_rep->ack_waiters)) != 0)
+    ret = __repmgr_init_waiters(env, &db_rep->ack_waiters);
+    if (ret != 0)
         goto err;
     ack_inited = TRUE;
 
@@ -309,7 +310,8 @@ int __repmgr_init(ENV *env)
         goto err;
     queue_inited = TRUE;
 
-    if ((ret = pipe(file_desc)) == -1) {
+    ret = pipe(file_desc);
+    if (ret == -1) {
         ret = errno;
         goto err;
     }
@@ -429,7 +431,8 @@ int __repmgr_writev(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_
 {
     int nw, result;
 
-    if ((nw = writev(fd, iovec, buf_count)) == -1) {
+    nw = writev(fd, iovec, buf_count);
+    if (nw == -1) {
         /* Why?  See note at __repmgr_readv(). */
         result = errno;
         DB_ASSERT(NULL, result != 0);
@@ -444,7 +447,8 @@ int __repmgr_readv(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_c
     int result;
     ssize_t nw;
 
-    if ((nw = readv(fd, iovec, buf_count)) == -1) {
+    nw = readv(fd, iovec, buf_count);
+    if (nw == -1) {
         /*
          * Why bother to assert this obvious "truth"?  On some systems
          * when the library is loaded into a single-threaded Tcl
@@ -477,7 +481,8 @@ int __repmgr_select_loop(ENV *env)
      * one place we relinquish the mutex).
      */
     LOCK_MUTEX(db_rep->mutex);
-    if ((ret = __repmgr_first_try_connections(env)) != 0)
+    ret = __repmgr_first_try_connections(env);
+    if (ret != 0)
         goto out;
     for (;;) {
         FD_ZERO(&reads);
@@ -535,7 +540,8 @@ int __repmgr_select_loop(ENV *env)
          * Timer expiration events include retrying of lost connections.
          * Obviously elements can be added to the connection list there.
          */
-        if ((ret = __repmgr_check_timeouts(env)) != 0)
+        ret = __repmgr_check_timeouts(env);
+        if (ret != 0)
             goto out;
 
         if ((ret = __repmgr_each_connection(env, __repmgr_conn_work, &io_info, TRUE)) != 0)

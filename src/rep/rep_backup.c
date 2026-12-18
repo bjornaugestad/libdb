@@ -119,7 +119,8 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
 
     /* Reserve space for the update_args, and fill in file info. */
     context.fillptr = FIRST_FILE_PTR(context.buf);
-    if ((ret = __rep_find_dbs(env, &context)) != 0)
+    ret = __rep_find_dbs(env, &context);
+    if (ret != 0)
         goto err;
 
     /*
@@ -127,7 +128,8 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
      * non-archivable log file.
      */
     flag = DB_SET;
-    if ((ret = __log_get_stable_lsn(env, &lsn, 0)) != 0) {
+    ret = __log_get_stable_lsn(env, &lsn, 0);
+    if (ret != 0) {
         if (ret != DB_NOTFOUND)
             goto err;
         /*
@@ -141,7 +143,8 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     /*
      * Now get the version number of the log file of that LSN.
      */
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         goto err;
 
     memset(&vdbt, 0, sizeof(vdbt));
@@ -149,7 +152,8 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
      * Set our log cursor on the LSN we are sending.  Or
      * to the first LSN if we have no stable LSN.
      */
-    if ((ret = __logc_get(logc, &lsn, &vdbt, flag)) != 0) {
+    ret = __logc_get(logc, &lsn, &vdbt, flag);
+    if (ret != 0) {
         /*
          * We could be racing a fresh master starting up.  If we
          * have no log records, assume an initial LSN and current
@@ -160,7 +164,8 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
         INIT_LSN(lsn);
         version = DB_LOGVERSION;
     } else {
-        if ((ret = __logc_version(logc, &version)) != 0)
+        ret = __logc_version(logc, &version);
+        if (ret != 0)
             goto err;
     }
     /*
@@ -221,7 +226,8 @@ static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
         for (ddir = dbenv->db_data_dir; *ddir != NULL; ++ddir) {
             if ((ret = __db_appname(env, DB_APP_NONE, *ddir, NULL, &real_dir)) != 0)
                 break;
-            if ((ret = __rep_walk_dir(env, real_dir, *ddir, context)) != 0)
+            ret = __rep_walk_dir(env, real_dir, *ddir, context);
+            if (ret != 0)
                 break;
             free(real_dir);
             real_dir = NULL;
@@ -261,12 +267,14 @@ static int __rep_walk_dir(ENV *env, const char *dir, const char *datadir, FILE_L
 
     if (dir == NULL) {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "Walk_dir: Getting info for in-memory named files"));
-        if ((ret = __memp_inmemlist(env, &names, &cnt)) != 0)
+        ret = __memp_inmemlist(env, &names, &cnt);
+        if (ret != 0)
             return ret;
     } else {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "Walk_dir: Getting info for datadir %s, dir: %s",
                      datadir == NULL ? "NULL" : datadir, dir));
-        if ((ret = __os_dirlist(env, dir, 0, &names, &cnt)) != 0)
+        ret = __os_dirlist(env, dir, 0, &names, &cnt);
+        if (ret != 0)
             return ret;
     }
     VPRINT(env, (env, DB_VERB_REP_SYNC, "Walk_dir: Dir %s has %d files",
@@ -285,7 +293,8 @@ static int __rep_walk_dir(ENV *env, const char *dir, const char *datadir, FILE_L
             file = names[i];
             subdb = NULL;
         }
-        if ((ret = __rep_get_fileinfo(env, file, subdb, &tmpfp, uid)) != 0) {
+        ret = __rep_get_fileinfo(env, file, subdb, &tmpfp, uid);
+        if (ret != 0) {
             /*
              * If we find a file that isn't a database, skip it.
              */
@@ -352,7 +361,8 @@ retry:
             len = (size_t)(context->fillptr - context->buf);
             context->size *= 2;
 
-            if ((ret = __os_realloc(env, context->size, &context->buf)) != 0)
+            ret = __os_realloc(env, context->size, &context->buf);
+            if (ret != 0)
                 goto err;
             context->fillptr = context->buf + len;
 
@@ -438,7 +448,8 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
 
     ENV_GET_THREAD_INFO(env, ip);
 
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         goto err;
     /*
      * Use DB_AM_RECOVER to prevent getting locks, otherwise exclusive
@@ -452,7 +463,8 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
 
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         goto err;
-    if ((ret = __memp_fget(dbp->mpf, &dbp->meta_pgno, ip, dbc->txn, 0, &pagep)) != 0)
+    ret = __memp_fget(dbp->mpf, &dbp->meta_pgno, ip, dbc->txn, 0, &pagep);
+    if (ret != 0)
         goto err;
     /*
      * We have the meta page.  Set up our information.
@@ -520,8 +532,9 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
          * This is safe because all old fields are in the
          * same location in the current struct.
          */
-        if ((ret = __rep_fileinfo_v6_unmarshal(env, rp->rep_version, &msgfpv6, rec->data, rec->size,
-                                               &next)) != 0)
+        ret = __rep_fileinfo_v6_unmarshal(env, rp->rep_version, &msgfpv6, rec->data, rec->size,
+                                               &next);
+        if (ret != 0)
             return ret;
         memcpy(&msgf, msgfpv6, sizeof(__rep_fileinfo_v6_args));
         msgf.dir.data = NULL;
@@ -529,8 +542,9 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
         msgfp = &msgf;
         msgfree = msgfpv6;
     } else {
-        if ((ret = __rep_fileinfo_unmarshal(env, rp->rep_version, &msgfp, rec->data, rec->size,
-                                            &next)) != 0)
+        ret = __rep_fileinfo_unmarshal(env, rp->rep_version, &msgfp, rec->data, rec->size,
+                                            &next);
+        if (ret != 0)
             return ret;
         msgfree = msgfp;
     }
@@ -544,7 +558,8 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
      * If we cannot open the file, we send REP_FILE_FAIL.
      */
     VPRINT(env, (env, DB_VERB_REP_SYNC, "page_req: Open %d via mpf_open", msgfp->filenum));
-    if ((ret = __rep_mpf_open(env, &mpf, msgfp, 0)) != 0) {
+    ret = __rep_mpf_open(env, &mpf, msgfp, 0);
+    if (ret != 0) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "page_req: Open %d failed", msgfp->filenum));
         if (f_isset(rep->flags, REP_F_MASTER))
             (void)__rep_send_message(env, eid, REP_FILE_FAIL, NULL, rec, 0, 0);
@@ -589,7 +604,8 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
     use_bulk = fld_isset(rep->config, REP_C_BULK);
     if (msgfp->type == (uint32_t)DB_QUEUE) {
         if (dbp == NULL) {
-            if ((ret = __db_create_internal(&qdbp, env, 0)) != 0)
+            ret = __db_create_internal(&qdbp, env, 0);
+            if (ret != 0)
                 goto err;
             /*
              * We need to check whether this is in-memory so that
@@ -609,7 +625,8 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             goto err;
     }
     msgsz = __REP_FILEINFO_SIZE + DB_FILE_ID_LEN + msgfp->pgsize + msgfp->dir.size;
-    if ((ret = __os_calloc(env, 1, msgsz, &buf)) != 0)
+    ret = __os_calloc(env, 1, msgsz, &buf);
+    if (ret != 0)
         goto err;
     memset(&msgdbt, 0, sizeof(msgdbt));
     VPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: file %d page %lu to %lu", msgfp->filenum,
@@ -800,7 +817,8 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     }
     rep->sync_state = SYNC_OFF;
 
-    if ((ret = __rep_update_unmarshal(env, rp->rep_version, &rup, rec->data, rec->size, &next)) !=
+    ret = __rep_update_unmarshal(env, rp->rep_version, &rup, rec->data, rec->size, &next);
+    if (ret !=
         0)
         return ret;
     DB_ASSERT(env, next == FIRST_FILE_PTR((uint8_t *)rec->data));
@@ -863,10 +881,12 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
      * using/needing those.  We have to lockout the API for
      * the duration of internal init.
      */
-    if ((ret = __rep_lockout_msg(env, rep, 1)) != 0)
+    ret = __rep_lockout_msg(env, rep, 1);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __rep_lockout_api(env, rep)) != 0)
+    ret = __rep_lockout_api(env, rep);
+    if (ret != 0)
         goto err;
     /*
      * We need to update the timestamp and kill any open handles
@@ -963,7 +983,8 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
          * recovery step.
          */
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Will roll back for abbreviated internal init"));
-        if ((ret = __rep_rollback(env, &rep->first_lsn)) != 0) {
+        ret = __rep_rollback(env, &rep->first_lsn);
+        if (ret != 0) {
             if (ret == DB_REP_WOULDROLLBACK) {
                 DB_ASSERT(env, LOG_COMPARE(&rep->first_lsn, &verify_lsn) == 0);
                 *lsn = verify_lsn;
@@ -1049,7 +1070,8 @@ static int __rep_remove_nimdbs(ENV *env)
     if ((ret = __rep_walk_dir(env, NULL, NULL, &context)) != 0)
         goto out;
 
-    if ((ret = __rep_closefiles(env)) != 0)
+    ret = __rep_closefiles(env);
+    if (ret != 0)
         goto out;
 
     ret = __rep_walk_filelist(env, context.version, context.buf, context.size, context.count,
@@ -1110,7 +1132,8 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
     /* Reserve space for the marshaled update_args. */
     context.fillptr = FIRST_FILE_PTR(context.buf);
 
-    if ((ret = __rep_find_dbs(env, &context)) != 0)
+    ret = __rep_find_dbs(env, &context);
+    if (ret != 0)
         goto out;
     ZERO_LSN(u_args.first_lsn);
     u_args.first_vers = 0;
@@ -1179,9 +1202,11 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
      * we've committed to removing all there's no chance of doing an
      * abbreviated internal init.  This just keeps us honest.
      */
-    if ((ret = __rep_remove_logs(env)) != 0)
+    ret = __rep_remove_logs(env);
+    if (ret != 0)
         goto out;
-    if ((ret = __rep_closefiles(env)) != 0)
+    ret = __rep_closefiles(env);
+    if (ret != 0)
         goto out;
     f_clear(&rep->flags, REP_F_NIMDBS_LOADED);
     if ((ret = __rep_walk_filelist(env, context.version, FIRST_FILE_PTR(context.buf), context.size,
@@ -1207,7 +1232,8 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
         }
 #ifdef HAVE_REPLICATION_THREADS
         /* Invite repmgr to save any info it needs. */
-        if ((ret = __repmgr_init_save(env, &dbt)) != 0)
+        ret = __repmgr_init_save(env, &dbt);
+        if (ret != 0)
             goto out;
         if (dbt.size > 0 && ((ret = __os_write(env, fhp, &dbt.size, sizeof(dbt.size), &cnt)) != 0 ||
                              (ret = __os_write(env, fhp, dbt.data, dbt.size, &cnt)) != 0))
@@ -1259,7 +1285,8 @@ static int __rep_remove_logs(ENV *env)
      */
     if (lp->db_log_inmemory) {
         ZERO_LSN(lsn);
-        if ((ret = __log_zero(env, &lsn)) != 0)
+        ret = __log_zero(env, &lsn);
+        if (ret != 0)
             return ret;
     } else {
         lastfile = lp->lsn.file;
@@ -1302,7 +1329,8 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
      * in-memory queue databases can't have extent files.
      */
     if (rfp->type == (uint32_t)DB_QUEUE && !fld_isset(rfp->db_flags, DB_AM_INMEM)) {
-        if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+        ret = __db_create_internal(&dbp, env, 0);
+        if (ret != 0)
             return ret;
 
         /*
@@ -1332,7 +1360,8 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
      * we need to deal with the actual file itself.
      */
     if (fld_isset(rfp->db_flags, DB_AM_INMEM)) {
-        if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+        ret = __db_create_internal(&dbp, env, 0);
+        if (ret != 0)
             return ret;
         MAKE_INMEM(dbp);
         f_set(&dbp->flags, DB_AM_RECOVER); /* Skirt locking. */
@@ -1382,7 +1411,8 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
          * First thing in the buffer is the length.  Then the LSN
          * of this page, then the page info itself.
          */
-        if ((ret = __rep_bulk_unmarshal(env, &b_args, p, rec->size, &p)) != 0)
+        ret = __rep_bulk_unmarshal(env, &b_args, p, rec->size, &p);
+        if (ret != 0)
             return ret;
         VPRINT(env, (env, DB_VERB_REP_SYNC, "rep_bulk_page: Processing LSN [%lu][%lu]",
                      (u_long)tmprp.lsn.file, (u_long)tmprp.lsn.offset));
@@ -1504,7 +1534,8 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
      * We want to create/open our dbp to the database
      * where we'll keep our page information.
      */
-    if ((ret = __rep_client_dbinit(env, 1, REP_PG)) != 0) {
+    ret = __rep_client_dbinit(env, 1, REP_PG);
+    if (ret != 0) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Client_dbinit %s", msg, db_strerror(ret)));
         goto err;
     }
@@ -1538,7 +1569,8 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     if (rp->rectype != REP_PAGE_FAIL) {
         VPRINT(env,
                (env, DB_VERB_REP_SYNC, "%s: Write page %lu into mpool", msg, (u_long)msgfp->pgno));
-        if ((ret = __rep_write_page(env, ip, rep, msgfp)) != 0) {
+        ret = __rep_write_page(env, ip, rep, msgfp);
+        if (ret != 0) {
             /*
              * We got an error storing the page, therefore, we need
              * remove this page marker from the page database too.
@@ -1692,7 +1724,8 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
         db.type = (DBTYPE)msgfp->type;
         db.pgsize = msgfp->pgsize;
         mpf = db_rep->file_mpf;
-        if ((ret = __memp_get_pgcookie(mpf, &pgcookie)) != 0)
+        ret = __memp_get_pgcookie(mpf, &pgcookie);
+        if (ret != 0)
             goto err;
         pginfo = (DB_PGINFO *)pgcookie.data;
         db.flags = pginfo->flags;
@@ -1986,7 +2019,8 @@ static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp,
     if (fld_isset(rfp->db_flags, DB_AM_INMEM)) {
         namep = rfp->info.data;
 
-        if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+        ret = __db_create_internal(&dbp, env, 0);
+        if (ret != 0)
             goto out;
         MAKE_INMEM(dbp);
         f_set(&dbp->flags, DB_AM_RECOVER); /* Skirt locking. */
@@ -2031,7 +2065,8 @@ static int __rep_clean_interrupted(ENV *env)
      */
 
     /* Step 1a. */
-    if ((ret = __rep_remove_logs(env)) == 0) {
+    ret = __rep_remove_logs(env);
+    if (ret == 0) {
         /*
          * Since we have no logs, recover by making it look like
          * the case when a new client first starts up, namely we
@@ -2113,7 +2148,8 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     /*
      * We have all the pages for this file.  Clean up.
      */
-    if ((ret = __rep_init_cleanup(env, rep, 0)) != 0)
+    ret = __rep_init_cleanup(env, rep, 0);
+    if (ret != 0)
         goto err;
 
     rep->curfile++;
@@ -2167,8 +2203,9 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
              * This is safe because all old fields are in the
              * same location in the current struct.
              */
-            if ((ret = __rep_fileinfo_v6_unmarshal(env, rep->infoversion, &rfpv6, info_ptr,
-                                                   rep->infolen, &nextinfo)) != 0)
+            ret = __rep_fileinfo_v6_unmarshal(env, rep->infoversion, &rfpv6, info_ptr,
+                                                   rep->infolen, &nextinfo);
+            if (ret != 0)
                 return ret;
             memcpy(&rf, rfpv6, sizeof(__rep_fileinfo_v6_args));
             rf.dir.data = NULL;
@@ -2176,8 +2213,9 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             rfp = &rf;
             rffree = rfpv6;
         } else {
-            if ((ret = __rep_fileinfo_unmarshal(env, rep->infoversion, &rfp, info_ptr, rep->infolen,
-                                                &nextinfo)) != 0) {
+            ret = __rep_fileinfo_unmarshal(env, rep->infoversion, &rfp, info_ptr, rep->infolen,
+                                                &nextinfo);
+            if (ret != 0) {
                 RPRINT(env,
                        (env, DB_VERB_REP_SYNC, "NEXTINFO: Fileinfo read: %s", db_strerror(ret)));
                 return ret;
@@ -2237,7 +2275,8 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
                      curinfo->info.size > 0 ? (char *)curinfo->info.data : "NULL",
                      curinfo->dir.size > 0 ? (char *)curinfo->dir.data : "NULL"));
         msgsz = __REP_FILEINFO_SIZE + curinfo->dir.size + curinfo->uid.size + curinfo->info.size;
-        if ((ret = __os_calloc(env, 1, msgsz, &buf)) != 0)
+        ret = __os_calloc(env, 1, msgsz, &buf);
+        if (ret != 0)
             return ret;
         if (rep->infoversion < DB_REPVERSION_53)
             /*
@@ -2337,7 +2376,8 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
 
     REP_SYSTEM_UNLOCK(env);
 
-    if ((ret = __rep_dorecovery(env, lsnp, &trunclsn)) != 0)
+    ret = __rep_dorecovery(env, lsnp, &trunclsn);
+    if (ret != 0)
         goto errlock;
 
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
@@ -2383,7 +2423,8 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
     DB db;
     int ret;
 
-    if ((ret = __memp_fcreate(env, mpfp)) != 0)
+    ret = __memp_fcreate(env, mpfp);
+    if (ret != 0)
         return ret;
 
     /*
@@ -2414,7 +2455,8 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
     db.mpf = *mpfp;
     if (f_isset((&db)->flags, DB_AM_INMEM))
         (void)__memp_set_flags(db.mpf, DB_MPOOL_NOFILE, 1);
-    if ((ret = __env_mpool(&db, rfp->info.data, flags)) != 0) {
+    ret = __env_mpool(&db, rfp->info.data, flags);
+    if (ret != 0) {
         (void)__memp_fclose(db.mpf, 0);
         *mpfp = NULL;
     }
@@ -2448,7 +2490,8 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
         return 0;
     GET_CURINFO(rep, infop, curinfo);
     if (reqfp == NULL) {
-        if ((ret = __rep_finfo_alloc(env, curinfo, &tmpfp)) != 0)
+        ret = __rep_finfo_alloc(env, curinfo, &tmpfp);
+        if (ret != 0)
             return ret;
         alloc = 1;
     } else {
@@ -2473,7 +2516,8 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
     else
         tmpfp->pgno = rep->ready_pg;
     msgsz = __REP_FILEINFO_SIZE + tmpfp->dir.size + tmpfp->uid.size + tmpfp->info.size;
-    if ((ret = __os_calloc(env, 1, msgsz, &buf)) != 0)
+    ret = __os_calloc(env, 1, msgsz, &buf);
+    if (ret != 0)
         goto err;
     if (rep->max_wait_pg == PGNO_INVALID ||
         fld_isset(gapflags, REP_GAP_FORCE | REP_GAP_REREQUEST)) {
@@ -2563,7 +2607,8 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
      * Allocate enough for the structure and the DBT data areas.
      */
     size_t size = sizeof(__rep_fileinfo_args) + rfpsrc->uid.size + rfpsrc->info.size + rfpsrc->dir.size;
-    if ((ret = __os_malloc(env, size, &rfp)) != 0)
+    ret = __os_malloc(env, size, &rfp);
+    if (ret != 0)
         return ret;
 
     /*
@@ -2666,7 +2711,8 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
         if ((ret = __memp_sync_int(env, NULL, 0, DB_SYNC_CACHE | DB_SYNC_INTERRUPT_OK, NULL,
                                    NULL)) != 0)
             goto out;
-        if ((ret = __db_create_internal(&queue_dbp, env, 0)) != 0)
+        ret = __db_create_internal(&queue_dbp, env, 0);
+        if (ret != 0)
             goto out;
         flags = DB_NO_AUTO_COMMIT | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
         /*
@@ -2684,7 +2730,8 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
     } else
         queue_dbp = db_rep->queue_dbc->dbp;
 
-    if ((ret = __queue_pageinfo(queue_dbp, &first, &last, &empty, 0, 0)) != 0)
+    ret = __queue_pageinfo(queue_dbp, &first, &last, &empty, 0, 0);
+    if (ret != 0)
         goto out;
     RPRINT(env, (env, DB_VERB_REP_SYNC, "Queue fileinfo: first %lu, last %lu, empty %d",
                  (u_long)first, (u_long)last, empty));
@@ -2833,7 +2880,8 @@ int __rep_reset_init(ENV *env)
      * If they are non-zero it means we have an old-style init file.
      * Otherwise, pass the file version in to rep_get_file_list.
      */
-    if ((ret = __os_read(env, fhp, &zero, sizeof(zero), &cnt)) != 0)
+    ret = __os_read(env, fhp, &zero, sizeof(zero), &cnt);
+    if (ret != 0)
         goto out;
     /*
      * If we read successfully, but not enough, then unlink the file.
@@ -2846,7 +2894,8 @@ int __rep_reset_init(ENV *env)
          * version of the file and also rewind the file so
          * that __rep_get_file_list can read out the length itself.
          */
-        if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+        ret = __os_seek(env, fhp, 0, 0, 0);
+        if (ret != 0)
             goto out;
         fvers = REP_INITVERSION_46;
     } else if ((ret = __os_read(env, fhp, &fvers, sizeof(fvers), &cnt)) != 0)
@@ -2886,9 +2935,11 @@ int __rep_reset_init(ENV *env)
      * Remove databases according to the list, and queue extent files by
      * searching them out on a walk through the data_dir's.
      */
-    if ((ret = __rep_update_unmarshal(env, dbtvers, &rup, dbt.data, dbt.size, &next)) != 0)
+    ret = __rep_update_unmarshal(env, dbtvers, &rup, dbt.data, dbt.size, &next);
+    if (ret != 0)
         goto out;
-    if ((ret = __rep_unlink_by_list(env, dbtvers, next, dbt.size, rup->num_files)) != 0)
+    ret = __rep_unlink_by_list(env, dbtvers, next, dbt.size, rup->num_files);
+    if (ret != 0)
         goto out;
 
     /* Here, we've established that the file exists. */
@@ -2933,14 +2984,16 @@ static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *d
 #endif
     for (i = 1; i <= 2; i++) {
         if (fvers >= REP_INITVERSION_47) {
-            if ((ret = __os_read(env, fhp, &mvers, sizeof(mvers), &cnt)) != 0)
+            ret = __os_read(env, fhp, &mvers, sizeof(mvers), &cnt);
+            if (ret != 0)
                 goto err;
             if (cnt == 0 && dbt->data != NULL)
                 break;
             if (cnt != sizeof(mvers))
                 goto err;
         }
-        if ((ret = __os_read(env, fhp, &length, sizeof(length), &cnt)) != 0)
+        ret = __os_read(env, fhp, &length, sizeof(length), &cnt);
+        if (ret != 0)
             goto err;
 
         /*
@@ -2952,7 +3005,8 @@ static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *d
         if (cnt != sizeof(length))
             goto err;
 
-        if ((ret = __os_realloc(env, (size_t)length, &dbt->data)) != 0)
+        ret = __os_realloc(env, (size_t)length, &dbt->data);
+        if (ret != 0)
             goto err;
 
         if ((ret = __os_read(env, fhp, dbt->data, length, &cnt)) != 0 || cnt != (size_t)length)
@@ -2961,19 +3015,22 @@ static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *d
 
 #ifdef HAVE_REPLICATION_THREADS
     if (i == 3) {
-        if ((ret = __os_read(env, fhp, &mgrdbt.size, sizeof(mgrdbt.size), &cnt)) != 0)
+        ret = __os_read(env, fhp, &mgrdbt.size, sizeof(mgrdbt.size), &cnt);
+        if (ret != 0)
             goto err;
         if (cnt == 0)
             goto absent;
         if (cnt != sizeof(mgrdbt.size))
             goto err;
-        if ((ret = __os_malloc(env, (size_t)mgrdbt.size, &mgrdbt.data)) != 0)
+        ret = __os_malloc(env, (size_t)mgrdbt.size, &mgrdbt.data);
+        if (ret != 0)
             goto err;
         if ((ret = __os_read(env, fhp, mgrdbt.data, mgrdbt.size, &cnt)) != 0 &&
             cnt != (size_t)mgrdbt.size)
             goto err;
         /* Repmgr takes ownership of the allocated memory. */
-        if ((ret = __repmgr_init_restore(env, &mgrdbt)) != 0)
+        ret = __repmgr_init_restore(env, &mgrdbt);
+        if (ret != 0)
             goto err;
     }
 absent:
@@ -3013,7 +3070,8 @@ static int __rep_remove_by_prefix(
     char *namep, **names;
     int cnt, i, ret;
 
-    if ((ret = __os_dirlist(env, dir, 0, &names, &cnt)) != 0)
+    ret = __os_dirlist(env, dir, 0, &names, &cnt);
+    if (ret != 0)
         return ret;
     for (i = 0; i < cnt; i++) {
         if (strncmp(names[i], prefix, pref_len) == 0) {
@@ -3117,7 +3175,8 @@ static int __rep_walk_filelist(ENV *env, uint32_t version, uint8_t *files, uint3
              * This is safe because all old fields are in the
              * same location in the current struct.
              */
-            if ((ret = __rep_fileinfo_v6_unmarshal(env, version, &rfpv6, files, size, &next)) != 0)
+            ret = __rep_fileinfo_v6_unmarshal(env, version, &rfpv6, files, size, &next);
+            if (ret != 0)
                 break;
             memcpy(&rf, rfpv6, sizeof(__rep_fileinfo_v6_args));
             rf.dir.data = NULL;
@@ -3125,14 +3184,16 @@ static int __rep_walk_filelist(ENV *env, uint32_t version, uint8_t *files, uint3
             rfp = &rf;
             rffree = rfpv6;
         } else {
-            if ((ret = __rep_fileinfo_unmarshal(env, version, &rfp, files, size, &next)) != 0)
+            ret = __rep_fileinfo_unmarshal(env, version, &rfp, files, size, &next);
+            if (ret != 0)
                 break;
             rffree = rfp;
         }
         size -= (uint32_t)(next - files);
         files = next;
 
-        if ((ret = (*fn)(env, rfp, arg)) != 0)
+        ret = (*fn)(env, rfp, arg);
+        if (ret != 0)
             break;
         free(rffree);
         rfp = NULL;

@@ -62,7 +62,8 @@ int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
      * files/databases come in through the __qam_new_file interface
      * and queue doesn't support subdatabases.
      */
-    if ((ret = __memp_fget(mpf, &base_pgno, ip, txn, 0, &qmeta)) != 0)
+    ret = __memp_fget(mpf, &base_pgno, ip, txn, 0, &qmeta);
+    if (ret != 0)
         goto err;
 
     /* If the magic number is incorrect, that's a fatal error. */
@@ -126,7 +127,8 @@ int __qam_set_ext_data(DB *dbp, const char *name)
     t->pgcookie.data = &t->pginfo;
     t->pgcookie.size = sizeof(DB_PGINFO);
 
-    if ((ret = __os_strdup(dbp->env, name, &t->path)) != 0)
+    ret = __os_strdup(dbp->env, name, &t->path);
+    if (ret != 0)
         return ret;
     t->dir = t->path;
     if ((t->name = __db_rpath(t->path)) == NULL) {
@@ -264,20 +266,24 @@ int __qam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
             return ret;
 
-        if ((ret = __qam_init_meta(dbp, meta)) != 0)
+        ret = __qam_init_meta(dbp, meta);
+        if (ret != 0)
             goto err1;
 
-        if ((ret = __db_log_page(dbp, txn, &meta->dbmeta.lsn, pgno, (PAGE *)meta)) != 0)
+        ret = __db_log_page(dbp, txn, &meta->dbmeta.lsn, pgno, (PAGE *)meta);
+        if (ret != 0)
             goto err1;
 err1:
         if ((t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)
             ret = t_ret;
     } else {
         env = dbp->env;
-        if ((ret = __os_calloc(env, 1, dbp->pgsize, &meta)) != 0)
+        ret = __os_calloc(env, 1, dbp->pgsize, &meta);
+        if (ret != 0)
             return ret;
 
-        if ((ret = __qam_init_meta(dbp, meta)) != 0)
+        ret = __qam_init_meta(dbp, meta);
+        if (ret != 0)
             goto err2;
 
         pginfo.db_pagesize = dbp->pgsize;

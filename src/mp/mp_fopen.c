@@ -132,14 +132,16 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
          */
 
         if (!fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE) && !f_isset(dbmfp->flags, MP_FILEID_SET)) {
-            if ((ret = __db_appname(env, DB_APP_DATA, path, dirp, &rpath)) != 0)
+            ret = __db_appname(env, DB_APP_DATA, path, dirp, &rpath);
+            if (ret != 0)
                 goto err;
             ret = __os_exists(env, rpath, &isdir);
             if (ret == 0 && isdir) {
                 ret = EINVAL;
                 goto err;
             } else if (ret == 0) {
-                if ((ret = __os_fileid(env, rpath, 0, dbmfp->fileid)) != 0)
+                ret = __os_fileid(env, rpath, 0, dbmfp->fileid);
+                if (ret != 0)
                     goto err;
                 f_set(&dbmfp->flags, MP_FILEID_SET);
             }
@@ -386,7 +388,8 @@ mvcc_err:
          * this id in the hash table, its new.
          */
         if (mfp == NULL && !f_isset(dbmfp->flags, MP_FILEID_SET)) {
-            if ((ret = __os_fileid(env, rpath, 0, dbmfp->fileid)) != 0)
+            ret = __os_fileid(env, rpath, 0, dbmfp->fileid);
+            if (ret != 0)
                 goto err;
             f_set(&dbmfp->flags, MP_FILEID_SET);
             bucket = FNBUCKET(dbmfp->fileid, DB_FILE_ID_LEN);
@@ -460,7 +463,8 @@ check:
     if (alloc_mfp != NULL) {
         if ((alloc_mfp->mutex) != MUTEX_INVALID && mutex_lock(env, alloc_mfp->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        if ((ret = __memp_mf_discard(dbmp, alloc_mfp, 0)) != 0)
+        ret = __memp_mf_discard(dbmp, alloc_mfp, 0);
+        if (ret != 0)
             goto err;
     }
 
@@ -902,7 +906,8 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     if (dbmfp->fhp != NULL) {
         if ((t_ret = __mutex_free(env, &dbmfp->fhp->mtx_fh)) != 0 && ret == 0)
             ret = t_ret;
-        if ((t_ret = __os_closehandle(env, dbmfp->fhp)) != 0) {
+        t_ret = __os_closehandle(env, dbmfp->fhp);
+        if (t_ret != 0) {
             __db_err(env, t_ret, "%s", __memp_fn(dbmfp));
             if (ret == 0)
                 ret = t_ret;
@@ -1110,7 +1115,8 @@ int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
             /* We found one. */
             if (cnt >= arraysz) {
                 arraysz += 100;
-                if ((ret = __os_realloc(env, (u_int)arraysz * sizeof(names[0]), &names)) != 0)
+                ret = __os_realloc(env, (u_int)arraysz * sizeof(names[0]), &names);
+                if (ret != 0)
                     goto nomem;
             }
             if ((ret = __os_strdup(env, R_ADDR(dbmp->reginfo, mfp->path_off), &names[cnt])) != 0)

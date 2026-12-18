@@ -100,7 +100,8 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
     register_recovery = 0;
 
     /* Initial configuration. */
-    if ((ret = __env_config(dbenv, db_home, &flags, mode)) != 0)
+    ret = __env_config(dbenv, db_home, &flags, mode);
+    if (ret != 0)
         return ret;
 
     /*
@@ -113,7 +114,8 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
     uint32_t orig_flags = dbenv->flags;
 
     /* Check open flags. */
-    if ((ret = __env_open_arg(dbenv, flags)) != 0)
+    ret = __env_open_arg(dbenv, flags);
+    if (ret != 0)
         return ret;
 
     /*
@@ -134,7 +136,8 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
             dbenv->is_alive = __envreg_isalive;
         }
 
-        if ((ret = __envreg_register(env, &register_recovery, flags)) != 0)
+        ret = __envreg_register(env, &register_recovery, flags);
+        if (ret != 0)
             goto err;
         if (register_recovery) {
             if (!flags_isset(flags, DB_RECOVER)) {
@@ -169,7 +172,8 @@ retry:
             (ret = __env_refresh(dbenv, orig_flags, 0)) != 0)
             goto err;
 
-    if ((ret = __env_attach_regions(dbenv, flags, orig_flags, 1)) != 0)
+    ret = __env_attach_regions(dbenv, flags, orig_flags, 1);
+    if (ret != 0)
         goto err;
 
     /*
@@ -179,7 +183,8 @@ retry:
      */
     if (flags_isset(flags, DB_FAILCHK) && !register_recovery) {
         ENV_ENTER(env, ip);
-        if ((ret = __env_failchk_int(dbenv)) != 0)
+        ret = __env_failchk_int(dbenv);
+        if (ret != 0)
             goto err;
         ENV_LEAVE(env, ip);
     }
@@ -347,7 +352,8 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->remove");
 
-    if ((ret = __env_config(dbenv, db_home, &flags, 0)) != 0)
+    ret = __env_config(dbenv, db_home, &flags, 0);
+    if (ret != 0)
         return ret;
 
     /*
@@ -388,7 +394,8 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
     if (home == NULL &&
         (flags_isset(flags, DB_USE_ENVIRON) || (flags_isset(flags, DB_USE_ENVIRON_ROOT) && __os_isroot()))) {
         home = home_buf;
-        if ((ret = __os_getenv(env, "DB_HOME", &home, sizeof(home_buf))) != 0)
+        ret = __os_getenv(env, "DB_HOME", &home, sizeof(home_buf));
+        if (ret != 0)
             return ret;
         /*
          * home set to NULL if __os_getenv failed to find DB_HOME.
@@ -396,7 +403,8 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
     }
     if (home != NULL) {
         free(env->env_db_home);
-        if ((ret = __os_strdup(env, home, &env->env_db_home)) != 0)
+        ret = __os_strdup(env, home, &env->env_db_home);
+        if (ret != 0)
             return ret;
     }
 
@@ -407,7 +415,8 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
     env->env_db_mode = mode == 0 ? DB_MODE_660 : mode;
 
     /* Read the DB_CONFIG file. */
-    if ((ret = __env_read_db_config(env)) != 0)
+    ret = __env_read_db_config(env);
+    if (ret != 0)
         return ret;
 
     /*
@@ -927,7 +936,8 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
         fld_set(&(init_flags), DB_INITENV_REP);
     if (flags_isset(flags, DB_INIT_TXN))
         fld_set(&(init_flags), DB_INITENV_TXN);
-    if ((ret = __env_attach(env, &init_flags, create_ok, retry_ok)) != 0)
+    ret = __env_attach(env, &init_flags, create_ok, retry_ok);
+    if (ret != 0)
         goto err;
 
     /*
@@ -983,7 +993,8 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * Mutexes need to be 'on' when attaching to an existing env
      * in order to safely allocate the thread tracking info.
      */
-    if ((ret = __mutex_open(env, create_ok)) != 0)
+    ret = __mutex_open(env, create_ok);
+    if (ret != 0)
         goto err;
     /* The MUTEX_REQUIRED() in __env_alloc() expects this to be set. */
     infop->mtx_alloc = ((REGENV *)infop->primary)->mtx_regenv;
@@ -1002,7 +1013,8 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * We can now acquire/create mutexes: increment the region's reference
      * count.
      */
-    if ((ret = __env_ref_increment(env)) != 0)
+    ret = __env_ref_increment(env);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1025,7 +1037,8 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
         goto err;
 
     if (flags_isset(flags, DB_INIT_MPOOL)) {
-        if ((ret = __memp_open(env, create_ok)) != 0)
+        ret = __memp_open(env, create_ok);
+        if (ret != 0)
             goto err;
 
         /*
@@ -1088,14 +1101,16 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
             goto err;
 
     if (flags_isset(flags, DB_INIT_TXN)) {
-        if ((ret = __txn_open(env)) != 0)
+        ret = __txn_open(env);
+        if (ret != 0)
             goto err;
 
         /*
          * If the application is running with transactions, initialize
          * the function tables.
          */
-        if ((ret = __env_init_rec(env, ((LOG *)env->env_lg_handle->reginfo.primary)->persist.version)) != 0)
+        ret = __env_init_rec(env, ((LOG *)env->env_lg_handle->reginfo.primary)->persist.version);
+        if (ret != 0)
             goto err;
     }
 
@@ -1121,7 +1136,8 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
         goto err;
 
     /* The database environment is ready for business. */
-    if ((ret = __env_turn_on(env)) != 0)
+    ret = __env_turn_on(env);
+    if (ret != 0)
         goto err;
 
     if (rep_check)

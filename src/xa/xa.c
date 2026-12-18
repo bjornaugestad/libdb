@@ -273,7 +273,8 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     if (__db_rmid_to_env(rmid, &env) == 0) {
         env->env_xa_ref++;
         /* Indicate that this thread is in an XA environment. */
-        if ((ret = __xa_thread_enter(env, &ip)) == 0) {
+        ret = __xa_thread_enter(env, &ip);
+        if (ret == 0) {
             DB_ASSERT(env, ip != NULL);
             ENV_LEAVE(env, ip);
             return XA_OK;
@@ -286,7 +287,8 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
         dbenv->err(dbenv, ret, DB_STR("4545", "xa_open: Failure creating env handle"));
         return XAER_RMERR;
     }
-    if ((ret = dbenv->set_thread_count(dbenv, 25)) != 0) {
+    ret = dbenv->set_thread_count(dbenv, 25);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4546", "xa_open: Failure setting thread count"));
         goto err;
     }
@@ -315,7 +317,8 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     env->env_xa_ref = 1;
 
     /* Indicate that this thread is in an XA environment. */
-    if ((ret = __xa_thread_enter(env, &ip)) == 0) {
+    ret = __xa_thread_enter(env, &ip);
+    if (ret == 0) {
         ENV_LEAVE(env, ip);
         return XA_OK;
     } else
@@ -451,7 +454,8 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
      * If td comes back NULL, then we know that we don't have a
      * transaction yet.
      */
-    if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
+    ret = __db_xid_to_txn(env, xid, &td);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4550", "xa_start: failure mapping xid"));
         return XAER_RMFAIL;
     }
@@ -467,7 +471,8 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
         if (td->xa_br_status == TXN_XA_ROLLEDBACK)
             return XA_RBOTHER;
     }
-    if ((ret = __xa_get_txn(env, xid, td, &txnp, flags, 0)) != 0)
+    ret = __xa_get_txn(env, xid, td, &txnp, flags, 0);
+    if (ret != 0)
         return ret;
 
     return XA_OK;
@@ -491,14 +496,16 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
         return XAER_PROTO;
     DB_ENV *dbenv = env->env_dbenv;
 
-    if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
+    ret = __db_xid_to_txn(env, xid, &td);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4551", "xa_end: failure mapping xid"));
         return XAER_RMFAIL;
     }
     if (td == NULL)
         return XAER_NOTA;
 
-    if ((ret = __xa_get_txn(env, xid, td, &txn, flags, 1)) != 0)
+    ret = __xa_get_txn(env, xid, td, &txn, flags, 1);
+    if (ret != 0)
         return ret;
 
     /* We are ending; make sure there are no open cursors. */
@@ -638,7 +645,8 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
         dbenv = env->env_dbenv;
     }
 
-    if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
+    ret = __db_xid_to_txn(env, xid, &td);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4555", "xa_prepare: failure mapping xid"));
         return XAER_RMFAIL;
     }
@@ -662,7 +670,8 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
         return ret;
 
-    if ((ret = txnp->prepare(txnp, (uint8_t *)xid->data)) != 0) {
+    ret = txnp->prepare(txnp, (uint8_t *)xid->data);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4558", "xa_prepare: txnp->prepare failed"));
         td->xa_br_status = TXN_XA_IDLE;
         return XAER_RMERR;
@@ -713,7 +722,8 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
         dbenv = env->env_dbenv;
     }
 
-    if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
+    ret = __db_xid_to_txn(env, xid, &td);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4559", "xa_commit: failure mapping xid"));
         return XAER_RMFAIL;
     }
@@ -749,7 +759,8 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
      * the transaction structure, which is good, because we need to do that
      * in xa_put_txn below.
      */
-    if ((ret = txnp->commit(txnp, 0)) != 0) {
+    ret = txnp->commit(txnp, 0);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4563", "xa_commit: txnp->commit failed"));
         return XAER_RMERR;
     }
@@ -824,7 +835,8 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
         dbenv = env->env_dbenv;
     }
 
-    if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
+    ret = __db_xid_to_txn(env, xid, &td);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4565", "xa_rollback: failure mapping xid"));
         return XAER_RMFAIL;
     }
@@ -854,7 +866,8 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
      * Normally abort frees the txnp, but if this is an associated XA
      * transaction, then abort will not free it; we do that below.
      */
-    if ((ret = txnp->abort(txnp)) != 0) {
+    ret = txnp->abort(txnp);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4568", "xa_rollback: failure aborting transaction"));
         return XAER_RMERR;
     }
@@ -891,7 +904,8 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
     /*
      * If mapping is gone, then we're done.
      */
-    if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
+    ret = __db_xid_to_txn(env, xid, &td);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4569", "xa_forget: failure mapping xid"));
         return XAER_RMFAIL;
     }
@@ -903,7 +917,8 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
     if ((ret = __xa_get_txn(env, xid, td, &txnp, TMJOIN, 0)) != 0)
         return ret;
 
-    if ((ret = txnp->discard(txnp, 0)) != 0) {
+    ret = txnp->discard(txnp, 0);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, DB_STR("4571", "xa_forget: txnp->discard failed"));
         return XAER_RMFAIL;
     }

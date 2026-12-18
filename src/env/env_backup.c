@@ -52,7 +52,8 @@ int __env_set_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t val
 {
     int ret;
 
-    if ((ret = __env_backup_alloc(dbenv)) != 0)
+    ret = __env_backup_alloc(dbenv);
+    if (ret != 0)
         return ret;
 
     DB_BACKUP *backup = dbenv->env->env_backup_handle;
@@ -103,7 +104,8 @@ int __env_set_backup_callbacks(DB_ENV *dbenv,
 {
     int ret;
 
-    if ((ret = __env_backup_alloc(dbenv)) != 0)
+    ret = __env_backup_alloc(dbenv);
+    if (ret != 0)
         return ret;
 
     DB_BACKUP *backup = dbenv->env->env_backup_handle;

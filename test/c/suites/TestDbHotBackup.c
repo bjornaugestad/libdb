@@ -75,7 +75,8 @@ int TestDbHotBackupTestSetup(CuTest *ct)
 {
     struct handlers *info;
 
-    if ((info = calloc(1, sizeof(*info))) == NULL)
+    info = calloc(1, sizeof(*info));
+    if (info == NULL)
         return ENOMEM;
     ct->context = info;
     setup_envdir(TEST_ENV, 1);
@@ -308,19 +309,22 @@ static int setup_test(ENV_CONF_T envconf)
         break;
     case PARTITION_DB:
         snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[0]);
-        if ((ret = setup_envdir(path, 1)) != 0)
+        ret = setup_envdir(path, 1);
+        if (ret != 0)
             return ret;
         break;
     case MULTI_DATA_DIR:
         for (i = 0; i < 2; i++) {
             snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[i]);
-            if ((ret = setup_envdir(path, 1)) != 0)
+            ret = setup_envdir(path, 1);
+            if (ret != 0)
                 return ret;
         }
         break;
     case SET_LOG_DIR:
         snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], LOG_DIR);
-        if ((ret = setup_envdir(path, 1)) != 0)
+        ret = setup_envdir(path, 1);
+        if (ret != 0)
             return ret;
         break;
     case QUEUE_DB:
@@ -366,7 +370,8 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
     /* Add data directories. */
     case MULTI_DATA_DIR:
         for (i = 0; i < 2; i++) {
-            if ((ret = dbenv->add_data_dir(dbenv, data_dirs[i])) != 0) {
+            ret = dbenv->add_data_dir(dbenv, data_dirs[i]);
+            if (ret != 0) {
                 fprintf(stderr, "DB_ENV->add_data_dir: %s\n", db_strerror(ret));
                 return ret;
             }
@@ -407,7 +412,8 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
 
     /* Set db creation directory for PARTTION_DB and MULTI_DATA_DRI. */
     if (envconf == PARTITION_DB || envconf == MULTI_DATA_DIR) {
-        if ((ret = dbp->set_create_dir(dbp, data_dirs[0])) != 0) {
+        ret = dbp->set_create_dir(dbp, data_dirs[0]);
+        if (ret != 0) {
             fprintf(stderr, "DB_ENV->add_data_dir: %s\n", db_strerror(ret));
             return ret;
         }
@@ -431,11 +437,13 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
 
     /* Set queue record length and extent size. */
     if (envconf == QUEUE_DB) {
-        if ((ret = dbp->set_re_len(dbp, 50)) != 0) {
+        ret = dbp->set_re_len(dbp, 50);
+        if (ret != 0) {
             dbp->err(dbp, ret, "DB->set_re_len");
             return ret;
         }
-        if ((ret = dbp->set_q_extentsize(dbp, 1)) != 0) {
+        ret = dbp->set_q_extentsize(dbp, 1);
+        if (ret != 0) {
             dbp->err(dbp, ret, "DB->set_q_extentsize");
             return ret;
         }
@@ -448,7 +456,8 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
         }
     }
 
-    if ((ret = dbp->set_pagesize(dbp, 512)) != 0) {
+    ret = dbp->set_pagesize(dbp, 512);
+    if (ret != 0) {
         dbp->err(dbp, ret, "DB->set_pagesize");
         return ret;
     }
@@ -607,7 +616,8 @@ static int verify_db(ENV_CONF_T envconf)
             continue;
         snprintf(buf1, sizeof(buf1), "%s%c%s", path1, PATH_SEPARATOR[0], names1[i]);
         snprintf(buf2, sizeof(buf2), "%s%c%s", path2, PATH_SEPARATOR[0], names1[i]);
-        if ((ret = cmp_files(buf1, buf2)) != 0)
+        ret = cmp_files(buf1, buf2);
+        if (ret != 0)
             break;
     }
 
@@ -671,7 +681,8 @@ static int verify_log(ENV_CONF_T envconf)
             continue;
         snprintf(buf1, sizeof(buf1), "%s%c%s", lg1, PATH_SEPARATOR[0], names1[i]);
         snprintf(buf2, sizeof(buf2), "%s%c%s", lg2, PATH_SEPARATOR[0], names1[i]);
-        if ((ret = cmp_files(buf1, buf2)) != 0)
+        ret = cmp_files(buf1, buf2);
+        if (ret != 0)
             break;
     }
 
@@ -711,7 +722,8 @@ static int verify_dbconfig(ENV_CONF_T envconf)
     case SET_LOG_DIR:
         snprintf(path1, 1024, "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], "DB_CONFIG");
         snprintf(path2, 1024, "%s%c%s", BACKUP_DIR, PATH_SEPARATOR[0], "DB_CONFIG");
-        if ((ret = cmp_files(path1, path2)) != 0)
+        ret = cmp_files(path1, path2);
+        if (ret != 0)
             goto err;
         break;
     default:
@@ -843,7 +855,8 @@ static int cmp_files(const char *name1, const char *name2)
             ret = EINVAL;
             break;
         }
-        if ((ret = memcmp(buf1, buf2, nr1)) != 0)
+        ret = memcmp(buf1, buf2, nr1);
+        if (ret != 0)
             break;
     }
     if (ret == 0 && nr1 > 0 && nr2 > 0 && nr1 != nr2)

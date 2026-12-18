@@ -27,25 +27,31 @@ int __ham_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
     int ret;
 
     /* Open up a cursor that we'll use for traversing. */
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, 0);
+    if (ret != 0)
         return ret;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
-    if ((ret = __ham_get_meta(dbc)) != 0)
+    ret = __ham_get_meta(dbc);
+    if (ret != 0)
         goto err;
 
     /* Write lock the metapage for deallocations. */
-    if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
+    ret = __ham_dirty_meta(dbc, 0);
+    if (ret != 0)
         goto err;
 
     /* Avoid locking every page, we have the handle locked exclusive. */
     f_set(&dbc->flags, DBC_DONTLOCK);
 
-    if ((ret = __ham_traverse(dbc, DB_LOCK_WRITE, __db_reclaim_callback, &flags, 1)) != 0)
+    ret = __ham_traverse(dbc, DB_LOCK_WRITE, __db_reclaim_callback, &flags, 1);
+    if (ret != 0)
         goto err;
-    if ((ret = __dbc_close(dbc)) != 0)
+    ret = __dbc_close(dbc);
+    if (ret != 0)
         goto err;
-    if ((ret = __ham_release_meta(dbc)) != 0)
+    ret = __ham_release_meta(dbc);
+    if (ret != 0)
         goto err;
     return 0;
 
@@ -64,7 +70,8 @@ int __ham_truncate(DBC *dbc, uint32_t *countp)
 {
     int ret, t_ret;
 
-    if ((ret = __ham_get_meta(dbc)) != 0)
+    ret = __ham_get_meta(dbc);
+    if (ret != 0)
         return ret;
 
     uint32_t count = 0;

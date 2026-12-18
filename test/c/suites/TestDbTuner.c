@@ -188,12 +188,14 @@ int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsiz
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, progname);
 
-    if ((ret = dbenv->set_cachesize(dbenv, (uint32_t)0, (uint32_t)262144000 * 2, 1)) != 0) {
+    ret = dbenv->set_cachesize(dbenv, (uint32_t)0, (uint32_t)262144000 * 2, 1);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->set_cachesize");
         return EXIT_FAILURE;
     }
 
-    if ((ret = dbenv->mutex_set_max(dbenv, 10000)) != 0) {
+    ret = dbenv->mutex_set_max(dbenv, 10000);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "DB_ENV->mutex_set_max");
         return EXIT_FAILURE;
     }
@@ -210,7 +212,8 @@ int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsiz
 
     *dbpp = dbp;
 
-    if ((ret = dbp->set_pagesize(dbp, pgsize)) != 0) {
+    ret = dbp->set_pagesize(dbp, pgsize);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "DB->set_pagesize");
         return EXIT_FAILURE;
     }

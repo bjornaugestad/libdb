@@ -124,7 +124,8 @@ int TestChannelTestSetup(CuTest *test)
     struct channel_test_globals *g;
     int ret;
 
-    if ((g = calloc(1, sizeof(*g))) == NULL)
+    g = calloc(1, sizeof(*g));
+    if (g == NULL)
         return ENOMEM;
     if ((ret = mutex_init(&g->mtx)) != 0) {
         free(g);
@@ -172,9 +173,11 @@ static int fortify(DB_ENV *dbenv, struct channel_test_globals *g)
     struct report *rpt;
     struct env_info *info;
 
-    if ((info = calloc(1, sizeof(*info))) == NULL)
+    info = calloc(1, sizeof(*info));
+    if (info == NULL)
         return ENOMEM;
-    if ((rpt = calloc(1, sizeof(*rpt))) == NULL) {
+    rpt = calloc(1, sizeof(*rpt));
+    if (rpt == NULL) {
         free(info);
         return ENOMEM;
     }
@@ -769,7 +772,8 @@ static int is_started(void *ctx)
     DB_REP_STAT *st;
     int ret;
 
-    if ((ret = dbenv->rep_stat(dbenv, &st, 0)) != 0) {
+    ret = dbenv->rep_stat(dbenv, &st, 0);
+    if (ret != 0) {
         dbenv->err(dbenv, ret, "rep_stat");
         return 0;
     }

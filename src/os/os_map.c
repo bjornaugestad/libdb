@@ -99,9 +99,11 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
              * application will have to select a different segment
              * ID or clean up some other way.
              */
-                if ((id = shmget(segid, 0, 0)) != -1) {
+                id = shmget(segid, 0, 0);
+                if (id != -1) {
                     (void)shmctl(id, IPC_RMID, NULL);
-                    if ((id = shmget(segid, 0, 0)) != -1) {
+                    id = shmget(segid, 0, 0);
+                    if (id != -1) {
                         __db_errx(
                             env,
                             DB_STR_A("0116",
@@ -117,7 +119,8 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
              * shmget call permissions.
              */
                 mode = IPC_CREAT | __shm_mode(env);
-                if ((id = shmget(segid, rp->max, mode)) == -1) {
+                id = shmget(segid, rp->max, mode);
+                if (id == -1) {
                     ret = errno;
                     __db_syserr(
                         env, ret,

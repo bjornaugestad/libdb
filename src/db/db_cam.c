@@ -344,7 +344,8 @@ int __dbc_count(DBC *dbc, db_recno_t *recnop)
         break;
     case DB_HASH:
         if (dbc->internal->opd == NULL) {
-            if ((ret = __hamc_count(dbc, recnop)) != 0)
+            ret = __hamc_count(dbc, recnop);
+            if (ret != 0)
                 return ret;
             break;
         }
@@ -354,7 +355,8 @@ int __dbc_count(DBC *dbc, db_recno_t *recnop)
         if (DB_IS_COMPRESSED(dbc->dbp))
             return (__bamc_compress_count(dbc, recnop));
 #endif
-        if ((ret = __bamc_count(dbc, recnop)) != 0)
+        ret = __bamc_count(dbc, recnop);
+        if (ret != 0)
             return ret;
         break;
     case DB_UNKNOWN:
@@ -505,7 +507,8 @@ int __dbc_dup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
     dbc_n = dbc_nopd = NULL;
 
     /* Allocate a new cursor and initialize it. */
-    if ((ret = __dbc_idup(dbc_orig, &dbc_n, flags)) != 0)
+    ret = __dbc_idup(dbc_orig, &dbc_n, flags);
+    if (ret != 0)
         goto err;
     *dbcp = dbc_n;
 
@@ -514,7 +517,8 @@ int __dbc_dup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
      * new cursor for that tree and initialize it.
      */
     if (dbc_orig->internal->opd != NULL) {
-        if ((ret = __dbc_idup(dbc_orig->internal->opd, &dbc_nopd, flags)) != 0)
+        ret = __dbc_idup(dbc_orig->internal->opd, &dbc_nopd, flags);
+        if (ret != 0)
             goto err;
         dbc_n->internal->opd = dbc_nopd;
         dbc_nopd->internal->pdbc = dbc_n;
@@ -785,7 +789,8 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         if (ret != 0)
             goto err;
     } else if (cp->opd != NULL && f_isset(dbc->flags, DBC_TRANSIENT)) {
-        if ((ret = __dbc_close(cp->opd)) != 0)
+        ret = __dbc_close(cp->opd);
+        if (ret != 0)
             goto err;
         cp->opd = NULL;
     }
@@ -866,7 +871,8 @@ retry:
      * a new cursor and call the underlying function.
      */
     if (pgno != PGNO_INVALID) {
-        if ((ret = __dbc_newopd(dbc, pgno, cp_n->opd, &cp_n->opd)) != 0)
+        ret = __dbc_newopd(dbc, pgno, cp_n->opd, &cp_n->opd);
+        if (ret != 0)
             goto err;
 
         switch (flags) {
@@ -944,8 +950,9 @@ done: /*
             (ret = __memp_fget(mpf, &cp_n->pgno, dbc->thread_info, dbc->txn, 0, &cp_n->page)) != 0)
             goto err;
 
-        if ((ret = __db_ret(dbc, cp_n->page, cp_n->indx, key, &dbc->rkey->data,
-                            &dbc->rkey->ulen)) != 0) {
+        ret = __db_ret(dbc, cp_n->page, cp_n->indx, key, &dbc->rkey->data,
+                            &dbc->rkey->ulen);
+        if (ret != 0) {
             /*
              * If the key DBT is too small, we still want to return
              * the size of the data.  Otherwise applications are
@@ -1167,7 +1174,8 @@ static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_
      * updates can complete.
      */
     __dbt_userfree(key, NULL, NULL);
-    if ((ret = __dbt_usercopy(env, key)) != 0)
+    ret = __dbt_usercopy(env, key);
+    if (ret != 0)
         goto err;
 
     /* An append cannot be replacing an existing item. */
@@ -1200,7 +1208,8 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
          * specified key.  Dup a cursor (so we have the same
          * locking info) and do a c_get.
          */
-        if ((ret = __dbc_idup(dbc, &pdbc, 0)) != 0)
+        ret = __dbc_idup(dbc, &pdbc, 0);
+        if (ret != 0)
             return ret;
 
         /*
@@ -1215,7 +1224,8 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
             fld_set(&(*put_statep), DBC_PUT_NODEL);
             ret = 0;
         }
-        if ((t_ret = __dbc_close(pdbc)) != 0)
+        t_ret = __dbc_close(pdbc);
+        if (t_ret != 0)
             ret = t_ret;
         if (ret != 0)
             return ret;
@@ -1274,7 +1284,8 @@ static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
          * in out_data.data; we just need to pad.
          */
         if (f_isset(data->flags, DB_DBT_PARTIAL)) {
-            if ((ret = __os_realloc(env, re_len, &out_data->data)) != 0)
+            ret = __os_realloc(env, re_len, &out_data->data);
+            if (ret != 0)
                 return ret;
             /*
             * In the partial case, we have built the item into
@@ -1283,7 +1294,8 @@ static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
             */
             size = out_data->size;
         } else {
-            if ((ret = __os_malloc(env, re_len, &out_data->data)) != 0)
+            ret = __os_malloc(env, re_len, &out_data->data);
+            if (ret != 0)
                 return ret;
             memcpy(out_data->data, data->data, size);
         }
@@ -1334,7 +1346,8 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          * Call the callback for this secondary, to get the
          * appropriate secondary key.
          */
-        if ((ret = sdbp->s_callback(sdbp, pkey, data, skeyp)) != 0) {
+        ret = sdbp->s_callback(sdbp, pkey, data, skeyp);
+        if (ret != 0) {
             /* Not indexing is equivalent to an empty key set. */
             if (ret == DB_DONOTINDEX) {
                 f_set(&skeyp->flags, DB_DBT_MULTIPLE);
@@ -1633,7 +1646,8 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      *    the old secondary in each.
      */
     s_count = __db_s_count(dbp);
-    if ((ret = __os_calloc(env, (u_int)s_count, sizeof(DBT), &all_skeys)) != 0)
+    ret = __os_calloc(env, (u_int)s_count, sizeof(DBT), &all_skeys);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1655,11 +1669,13 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
     /* Resolve the primary key if required (Step 1). */
     if (flags == DB_CURRENT) {
-        if ((ret = __dbc_put_resolve_key(dbc, &oldkey, &olddata, &put_state, flags)) != 0)
+        ret = __dbc_put_resolve_key(dbc, &oldkey, &olddata, &put_state, flags);
+        if (ret != 0)
             goto err;
         key = &oldkey;
     } else if (flags == DB_APPEND) {
-        if ((ret = __dbc_put_append(dbc, key, data, &put_state, flags)) != 0)
+        ret = __dbc_put_append(dbc, key, data, &put_state, flags);
+        if (ret != 0)
             goto err;
     }
 
@@ -1690,7 +1706,8 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * Check for partial puts using DB_DBT_PARTIAL (Step 2).
      */
     if (f_isset(data->flags, DB_DBT_PARTIAL)) {
-        if ((ret = __dbc_put_partial(dbc, key, data, &olddata, &newdata, &put_state, flags)) != 0)
+        ret = __dbc_put_partial(dbc, key, data, &olddata, &newdata, &put_state, flags);
+        if (ret != 0)
             goto err;
     } else {
         newdata = *data;
@@ -1700,13 +1717,15 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * Check for partial puts, with fixed length record databases (Step 2).
      */
     if ((dbp->type == DB_RECNO && f_isset(dbp->flags, DB_AM_FIXEDLEN)) || (dbp->type == DB_QUEUE)) {
-        if ((ret = __dbc_put_fixed_len(dbc, data, &newdata)) != 0)
+        ret = __dbc_put_fixed_len(dbc, data, &newdata);
+        if (ret != 0)
             goto err;
     }
 
     /* Validate any foreign databases, and update secondaries. (Step 3). */
-    if ((ret = __dbc_put_secondaries(dbc, key, &newdata, &olddata, s_count, all_skeys,
-                                     &put_state)) != 0)
+    ret = __dbc_put_secondaries(dbc, key, &newdata, &olddata, s_count, all_skeys,
+                                     &put_state);
+    if (ret != 0)
         goto err;
     /*
      * If we've already got the old primary key/data pair, the secondary
@@ -1720,7 +1739,8 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      *
      * See the comments in step 2.  This is real familiar.
      */
-    if ((ret = __dbc_idup(dbc, &pdbc, 0)) != 0)
+    ret = __dbc_idup(dbc, &pdbc, 0);
+    if (ret != 0)
         goto err;
     DB_ASSERT(env, flags != DB_CURRENT);
     f_set(&key->flags, DB_DBT_ISSET);
@@ -1913,7 +1933,8 @@ int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         goto err;
 
     db_pgno_t pgno = PGNO_INVALID;
-    if ((ret = dbc_n->am_put(dbc_n, key, data, flags, &pgno)) != 0)
+    ret = dbc_n->am_put(dbc_n, key, data, flags, &pgno);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1922,7 +1943,8 @@ int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      */
     if (pgno != PGNO_INVALID) {
         oldopd = dbc_n->internal->opd;
-        if ((ret = __dbc_newopd(dbc, pgno, oldopd, &opd)) != 0) {
+        ret = __dbc_newopd(dbc, pgno, oldopd, &opd);
+        if (ret != 0) {
             dbc_n->internal->opd = opd;
             goto err;
         }
@@ -1966,7 +1988,8 @@ static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *oldd
      * Get the old secondary key.
      */
     memset(&oldskey, 0, sizeof(DBT));
-    if ((ret = sdbp->s_callback(sdbp, pkey, olddata, &oldskey)) != 0) {
+    ret = sdbp->s_callback(sdbp, pkey, olddata, &oldskey);
+    if (ret != 0) {
         if (ret == DB_DONOTINDEX || (f_isset((&oldskey)->flags, DB_DBT_MULTIPLE) && oldskey.size == 0))
             /* There's no old key to delete. */
             ret = 0;
@@ -2313,7 +2336,8 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
         dbc_n = dbc;
         save_data = dbc_n->rdata;
     } else {
-        if ((ret = __dbc_dup(dbc, &dbc_n, tmp_flags)) != 0)
+        ret = __dbc_dup(dbc, &dbc_n, tmp_flags);
+        if (ret != 0)
             return ret;
         f_set(&dbc_n->flags, DBC_TRANSIENT);
     }
@@ -2402,7 +2426,8 @@ retry: /* Step 1. */
     } else if (f_isset(pkey->flags, DB_DBT_USERCOPY)) {
         if (flags == DB_GET_BOTH_RANGE)
             __dbt_userfree(NULL, pkey, NULL);
-        if ((ret = __dbt_usercopy(sdbp->env, pkey)) != 0)
+        ret = __dbt_usercopy(sdbp->env, pkey);
+        if (ret != 0)
             goto err;
     }
 
@@ -2668,7 +2693,8 @@ int __dbc_del_primary(DBC *dbc)
          * Get the secondary key for this secondary and the current
          * item.
          */
-        if ((ret = sdbp->s_callback(sdbp, &pkey, &data, &skey)) != 0) {
+        ret = sdbp->s_callback(sdbp, &pkey, &data, &skey);
+        if (ret != 0) {
             /* Not indexing is equivalent to an empty key set. */
             if (ret == DB_DONOTINDEX) {
                 f_set(&(&skey)->flags, DB_DBT_MULTIPLE);
@@ -2868,7 +2894,8 @@ static int __dbc_del_foreign(DBC *dbc)
             return ret;
         } else if (flags_isset(flags, DB_FOREIGN_ABORT)) {
             /* If the record exists and ABORT is set, we're done */
-            if ((ret = __dbc_close(sdbc)) != 0)
+            ret = __dbc_close(sdbc);
+            if (ret != 0)
                 return ret;
             return DB_FOREIGN_CONFLICT;
         }
@@ -2884,7 +2911,8 @@ static int __dbc_del_foreign(DBC *dbc)
                  * since we want the delete to cascade into the
                  * secondary's primary.
                  */
-                if ((ret = __dbc_del(sdbc, 0)) != 0) {
+                ret = __dbc_del(sdbc, 0);
+                if (ret != 0) {
                     __db_err(
                         env, ret,
                         DB_STR("0698",
@@ -2893,7 +2921,8 @@ static int __dbc_del_foreign(DBC *dbc)
                 }
             } else if (flags_isset(flags, DB_FOREIGN_NULLIFY)) {
                 changed = 0;
-                if ((ret = f_info->callback(sdbp, &pkey, &data, &fkey, &changed)) != 0) {
+                ret = f_info->callback(sdbp, &pkey, &data, &fkey, &changed);
+                if (ret != 0) {
                     __db_err(env, ret, DB_STR("0699", "Foreign database application callback"));
                     break;
                 }
@@ -3081,7 +3110,8 @@ int __db_buildpartial(DB *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
     uint32_t nbytes = __db_partsize(oldrec->size, partial);
     newrec->size = nbytes;
 
-    if ((ret = __os_malloc(env, nbytes, &buf)) != 0)
+    ret = __os_malloc(env, nbytes, &buf);
+    if (ret != 0)
         return ret;
     newrec->data = buf;
 

@@ -36,7 +36,8 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
     if (DB_GLOBAL(gl_j_dirlist) != NULL)
         return (DB_GLOBAL(gl_j_dirlist)(dir, namesp, cntp));
 
-    if ((dirp = opendir(CHAR_STAR_CAST dir)) == NULL)
+    dirp = opendir(CHAR_STAR_CAST dir);
+    if (dirp == NULL)
         return (errno);
     names = NULL;
     for (arraysz = cnt = 0; (dp = readdir(dirp)) != NULL;) {
@@ -68,10 +69,12 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
 
         if (cnt >= arraysz) {
             arraysz += 100;
-            if ((ret = __os_realloc(env, (u_int)arraysz * sizeof(names[0]), &names)) != 0)
+            ret = __os_realloc(env, (u_int)arraysz * sizeof(names[0]), &names);
+            if (ret != 0)
                 goto err;
         }
-        if ((ret = __os_strdup(env, dp->d_name, &names[cnt])) != 0)
+        ret = __os_strdup(env, dp->d_name, &names[cnt]);
+        if (ret != 0)
             goto err;
         cnt++;
     }

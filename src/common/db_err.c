@@ -583,7 +583,8 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
 
         if (dbp->cur_locker != NULL && dbp->cur_locker->id >= TXN_MINIMUM &&
             dbp->cur_locker->id != txn->txnid) {
-            if ((ret = __lock_locker_same_family(env, dbp->cur_locker, txn->locker, &related)) != 0)
+            ret = __lock_locker_same_family(env, dbp->cur_locker, txn->locker, &related);
+            if (ret != 0)
                 return ret;
             if (!related)
                 goto open_err;

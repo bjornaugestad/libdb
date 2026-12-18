@@ -269,7 +269,8 @@ int __env_read_db_config(ENV *env)
         if (*p == '\0' || *p == '#')
             continue;
 
-        if ((ret = __config_parse(env, p, lc)) != 0)
+        ret = __config_parse(env, p, lc);
+        if (ret != 0)
             break;
     }
     (void)fclose(fp);
@@ -331,7 +332,8 @@ static int __config_parse(ENV *env, char *s, int lc)
      * the number of fields. If the command is one of the "simple" ones in
      * config_descs, also return its command descriptor.
      */
-    if ((nf = __config_scan(s, argv, &desc)) < 2) {
+    nf = __config_scan(s, argv, &desc);
+    if (nf < 2) {
 format:
         __db_errx(env, DB_STR_A("1584", "line %d: %s: incorrect name-value pair", "%d %s"), lc,
                   argv[0]);
@@ -397,7 +399,8 @@ format:
     if (strcasecmp(argv[0], "set_memory_init") == 0) {
         if (nf != 3)
             goto format;
-        if ((lv1 = __db_name_to_val(config_mem_init, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_mem_init, argv[1]);
+        if (lv1 == -1)
             goto format;
         CFG_GET_UINT32(argv[2], &uv2);
         return (__env_set_memory_init(dbenv, (DB_MEM_CONFIG)lv1, (uint32_t)uv2));
@@ -414,7 +417,8 @@ format:
             else if (strcasecmp(argv[2], "on") != 0)
                 goto format;
         }
-        if ((lv1 = __db_name_to_val(config_rep_config, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_rep_config, argv[1]);
+        if (lv1 == -1)
             goto format;
         return (__rep_set_config(dbenv, (uint32_t)lv1, onoff));
     }
@@ -423,7 +427,8 @@ format:
     if (strcasecmp(argv[0], "rep_set_timeout") == 0) {
         if (nf != 3)
             goto format;
-        if ((lv1 = __db_name_to_val(config_rep_timeout, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_rep_timeout, argv[1]);
+        if (lv1 == -1)
             goto format;
         CFG_GET_UINT32(argv[2], &uv2);
         return (__rep_set_timeout(dbenv, lv1, (db_timeout_t)uv2));
@@ -433,7 +438,8 @@ format:
     if (strcasecmp(argv[0], "repmgr_set_ack_policy") == 0) {
         if (nf != 2)
             goto format;
-        if ((lv1 = __db_name_to_val(config_repmgr_ack_policy, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_repmgr_ack_policy, argv[1]);
+        if (lv1 == -1)
             goto format;
         return (__repmgr_set_ack_policy(dbenv, lv1));
     }
@@ -450,11 +456,13 @@ format:
         CFG_GET_UINT(argv[2], &uv2);
         port = (u_int)uv2;
 
-        if ((ret = __repmgr_site(dbenv, argv[1], port, &site, 0)) != 0)
+        ret = __repmgr_site(dbenv, argv[1], port, &site, 0);
+        if (ret != 0)
             return ret;
 #ifdef HAVE_REPLICATION_THREADS
         for (i = 3; i < nf; i += 2) {
-            if ((lv1 = __db_name_to_val(config_repmgr_site, argv[i])) == -1) {
+            lv1 = __db_name_to_val(config_repmgr_site, argv[i]);
+            if (lv1 == -1) {
                 bad = 1;
                 break;
             }
@@ -465,7 +473,8 @@ format:
                 uv2 = 0;
             else
                 CFG_GET_UINT32(argv[i + 1], &uv2);
-            if ((ret = __repmgr_site_config(site, (uint32_t)lv1, (uint32_t)uv2)) != 0)
+            ret = __repmgr_site_config(site, (uint32_t)lv1, (uint32_t)uv2);
+            if (ret != 0)
                 break;
         }
         if ((t_ret = __repmgr_site_close(site)) != 0 && ret == 0)
@@ -512,7 +521,8 @@ format:
                 goto format;
         }
         /* First see whether it is an env flag, then a log flag. */
-        if ((lv1 = __db_name_to_val(config_set_flags, argv[1])) != -1)
+        lv1 = __db_name_to_val(config_set_flags, argv[1]);
+        if (lv1 != -1)
             return (__env_set_flags(dbenv, (uint32_t)lv1, onoff));
         else if ((lv1 = __db_name_to_val(config_set_flags_forlog, argv[1])) != -1)
             return (__log_set_config(dbenv, (uint32_t)lv1, onoff));
@@ -530,7 +540,8 @@ format:
             else if (strcasecmp(argv[2], "on") != 0)
                 goto format;
         }
-        if ((lv1 = __db_name_to_val(config_log_set_config, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_log_set_config, argv[1]);
+        if (lv1 == -1)
             goto format;
         return (__log_set_config(dbenv, (uint32_t)lv1, onoff));
     }
@@ -539,7 +550,8 @@ format:
     if (strcasecmp(argv[0], "set_lk_detect") == 0) {
         if (nf != 2)
             goto format;
-        if ((lv1 = __db_name_to_val(config_set_lk_detect, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_set_lk_detect, argv[1]);
+        if (lv1 == -1)
             goto format;
         return (__lock_set_lk_detect(dbenv, (uint32_t)lv1));
     }
@@ -563,7 +575,8 @@ format:
             else if (strcasecmp(argv[2], "on") != 0)
                 goto format;
         }
-        if ((lv1 = __db_name_to_val(config_set_open_flags, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_set_open_flags, argv[1]);
+        if (lv1 == -1)
             goto format;
         if (onoff == 1)
             fld_set(&(env->env_open_flags), (uint32_t)lv1);
@@ -609,7 +622,8 @@ format:
             else if (strcasecmp(argv[2], "on") != 0)
                 goto format;
         }
-        if ((lv1 = __db_name_to_val(config_set_verbose, argv[1])) == -1)
+        lv1 = __db_name_to_val(config_set_verbose, argv[1]);
+        if (lv1 == -1)
             goto format;
         return (__env_set_verbose(dbenv, (uint32_t)lv1, onoff));
     }

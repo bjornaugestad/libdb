@@ -102,7 +102,8 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
 
     /* Allocate an FNAME and, if necessary, a buffer for the name itself. */
     LOG_SYSTEM_LOCK(env);
-    if ((ret = __env_alloc(infop, sizeof(FNAME), &fnp)) != 0)
+    ret = __env_alloc(infop, sizeof(FNAME), &fnp);
+    if (ret != 0)
         goto err;
 
 #ifdef HAVE_STATISTICS
@@ -116,7 +117,8 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
         fnp->fname_off = INVALID_ROFF;
     else {
         len = strlen(fname) + 1;
-        if ((ret = __env_alloc(infop, len, &p)) != 0)
+        ret = __env_alloc(infop, len, &p);
+        if (ret != 0)
             goto err;
         fnp->fname_off = R_OFFSET(infop, p);
         memcpy(p, fname, len);
@@ -125,7 +127,8 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
         fnp->dname_off = INVALID_ROFF;
     else {
         len = strlen(dname) + 1;
-        if ((ret = __env_alloc(infop, len, &p)) != 0)
+        ret = __env_alloc(infop, len, &p);
+        if (ret != 0)
             goto err;
         fnp->dname_off = R_OFFSET(infop, p);
         memcpy(p, dname, len);
@@ -255,7 +258,8 @@ int __dbreg_new_id(DB *dbp, DB_TXN *txn)
             return DB_RUNRECOVERY;
         return 0;
     }
-    if ((ret = __dbreg_get_id(dbp, txn, &id)) == 0)
+    ret = __dbreg_get_id(dbp, txn, &id);
+    if (ret == 0)
         fnp->id = id;
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
         return DB_RUNRECOVERY;
@@ -283,7 +287,8 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
      * to make sure there was no race and we have something useful to do.
      */
     /* Get an unused ID from the free list. */
-    if ((ret = __dbreg_pop_id(env, &id)) != 0)
+    ret = __dbreg_pop_id(env, &id);
+    if (ret != 0)
         goto err;
 
     /* If no ID was found, allocate a new one. */
@@ -303,7 +308,8 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
      */
     DB_ASSERT(env, !f_isset(dbp->flags, DB_AM_RECOVER));
 
-    if ((ret = __dbreg_log_id(dbp, txn, id, 0)) != 0)
+    ret = __dbreg_log_id(dbp, txn, id, 0);
+    if (ret != 0)
         goto err;
 
     /*
@@ -316,7 +322,8 @@ int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
     DB_ASSERT(env, dbp->type == fnp->s_type);
     DB_ASSERT(env, dbp->meta_pgno == fnp->meta_pgno);
 
-    if ((ret = __dbreg_add_dbentry(env, dblp, dbp, id)) != 0)
+    ret = __dbreg_add_dbentry(env, dblp, dbp, id);
+    if (ret != 0)
         goto err;
     /*
      * If we have a successful call, set the ID.  Otherwise
@@ -404,7 +411,8 @@ cont:
      * We void the return value since we want to retain and
      * return the original error in ret anyway.
      */
-    if ((ret = __dbreg_add_dbentry(env, dblp, dbp, id)) != 0)
+    ret = __dbreg_add_dbentry(env, dblp, dbp, id);
+    if (ret != 0)
         (void)__dbreg_revoke_id(dbp, 1, id);
     else
         dblp->dbentry[id].deleted = deleted;
@@ -549,7 +557,8 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
-    if ((ret = __dbreg_log_close(env, fnp, txn, op)) != 0)
+    ret = __dbreg_log_close(env, fnp, txn, op);
+    if (ret != 0)
         goto err;
     ret = __dbreg_revoke_id(dbp, 1, DB_LOGFILEID_INVALID);
 
@@ -725,8 +734,9 @@ static int __dbreg_push_id(ENV *env, int32_t id)
     /* Check if we have room on the stack. */
     if (lp->free_fid_stack == INVALID_ROFF || lp->free_fids_alloced <= lp->free_fids + 1) {
         LOG_SYSTEM_LOCK(env);
-        if ((ret = __env_alloc(infop, (lp->free_fids_alloced + 20) * sizeof(uint32_t),
-                               &newstack)) != 0) {
+        ret = __env_alloc(infop, (lp->free_fids_alloced + 20) * sizeof(uint32_t),
+                               &newstack);
+        if (ret != 0) {
             LOG_SYSTEM_UNLOCK(env);
             return ret;
         }

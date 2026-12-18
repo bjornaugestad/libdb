@@ -60,7 +60,8 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
     TXN_SYSTEM_LOCK(env);
     maxtxn = region->curtxns;
     size_t nbytes = sizeof(DB_TXN_STAT) + sizeof(DB_TXN_ACTIVE) * maxtxn;
-    if ((ret = __os_umalloc(env, nbytes, &stats)) != 0) {
+    ret = __os_umalloc(env, nbytes, &stats);
+    if (ret != 0) {
         TXN_SYSTEM_UNLOCK(env);
         return ret;
     }
@@ -175,7 +176,8 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
 
     dbenv = env->env_dbenv;
 
-    if ((ret = __txn_stat(env, &sp, flags)) != 0)
+    ret = __txn_stat(env, &sp, flags);
+    if (ret != 0)
         return ret;
 
     if (flags_isset(flags, DB_STAT_ALL))

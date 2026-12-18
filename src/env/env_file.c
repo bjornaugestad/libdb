@@ -53,11 +53,14 @@ int __db_file_multi_write(ENV *env, const char *path)
          * byte patterns.  Implies a fixed-block filesystem, journaling
          * or logging filesystems will require operating system support.
          */
-        if ((ret = __db_file_write(env, fhp, mbytes, bytes, 255)) != 0)
+        ret = __db_file_write(env, fhp, mbytes, bytes, 255);
+        if (ret != 0)
             goto err;
-        if ((ret = __db_file_write(env, fhp, mbytes, bytes, 0)) != 0)
+        ret = __db_file_write(env, fhp, mbytes, bytes, 0);
+        if (ret != 0)
             goto err;
-        if ((ret = __db_file_write(env, fhp, mbytes, bytes, 255)) != 0)
+        ret = __db_file_write(env, fhp, mbytes, bytes, 255);
+        if (ret != 0)
             goto err;
     } else
         __db_err(env, ret, "%s", path);
@@ -83,7 +86,8 @@ int __db_file_write(ENV *env, DB_FH *fhp, uint32_t mbytes, uint32_t bytes, int p
         return ret;
     memset(buf, pattern, FILE_WRITE_IO_SIZE);
 
-    if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+    ret = __os_seek(env, fhp, 0, 0, 0);
+    if (ret != 0)
         goto err;
     for (; mbytes > 0; --mbytes)
         for (i = MEGABYTE / FILE_WRITE_IO_SIZE; i > 0; --i)
@@ -91,7 +95,8 @@ int __db_file_write(ENV *env, DB_FH *fhp, uint32_t mbytes, uint32_t bytes, int p
                 goto err;
     for (; bytes > 0; bytes -= (uint32_t)len) {
         len = bytes < FILE_WRITE_IO_SIZE ? bytes : FILE_WRITE_IO_SIZE;
-        if ((ret = __os_write(env, fhp, buf, len, &nw)) != 0)
+        ret = __os_write(env, fhp, buf, len, &nw);
+        if (ret != 0)
             goto err;
     }
 

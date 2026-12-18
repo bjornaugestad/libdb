@@ -33,12 +33,14 @@ int __log_open(ENV *env)
     region_locked = 0;
 
     /* Create/initialize the DB_LOG structure. */
-    if ((ret = __os_calloc(env, 1, sizeof(DB_LOG), &dblp)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_LOG), &dblp);
+    if (ret != 0)
         return ret;
     dblp->env = env;
 
     /* Join/create the log region. */
-    if ((ret = __env_region_share(env, &dblp->reginfo)) != 0)
+    ret = __env_region_share(env, &dblp->reginfo);
+    if (ret != 0)
         goto err;
 
     /* If we created the region, initialize it. */
@@ -80,7 +82,8 @@ int __log_open(ENV *env)
             lp->log_size =
                 fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) ? LG_MAX_INMEM : LG_MAX_DEFAULT;
 
-        if ((ret = __log_recover(dblp)) != 0)
+        ret = __log_recover(dblp);
+        if (ret != 0)
             goto err;
 
         /*
@@ -129,7 +132,8 @@ int __log_open(ENV *env)
         region_locked = 1;
 
         if (dbenv->lg_size != 0) {
-            if ((ret = __log_check_sizes(env, dbenv->lg_size, 0)) != 0)
+            ret = __log_check_sizes(env, dbenv->lg_size, 0);
+            if (ret != 0)
                 goto err;
 
             lp->log_nsize = dbenv->lg_size;
@@ -187,10 +191,12 @@ static int __log_init(ENV *env, DB_LOG *dblp)
      * because we know all three settings have been configured (file size,
      * buffer size and the in-memory flag).
      */
-    if ((ret = __log_check_sizes(env, dbenv->lg_size, dbenv->lg_bsize)) != 0)
+    ret = __log_check_sizes(env, dbenv->lg_size, dbenv->lg_bsize);
+    if (ret != 0)
         return ret;
 
-    if ((ret = __env_alloc(&dblp->reginfo, sizeof(*lp), &dblp->reginfo.primary)) != 0)
+    ret = __env_alloc(&dblp->reginfo, sizeof(*lp), &dblp->reginfo.primary);
+    if (ret != 0)
         goto mem_err;
 
     ((REGENV *)env->env_reginfo->primary)->lg_primary = R_OFFSET(&dblp->reginfo, dblp->reginfo.primary);
@@ -230,7 +236,8 @@ static int __log_init(ENV *env, DB_LOG *dblp)
         return ret;
 
     /* Initialize the buffer. */
-    if ((ret = __env_alloc(&dblp->reginfo, dbenv->lg_bsize, &p)) != 0) {
+    ret = __env_alloc(&dblp->reginfo, dbenv->lg_bsize, &p);
+    if (ret != 0) {
 mem_err:
         __db_errx(env, DB_STR("2524", "unable to allocate log region memory"));
         return ret;
@@ -292,7 +299,8 @@ static int __log_recover(DB_LOG *dblp)
      * Find a log file.  If none exist, we simply return, leaving
      * everything initialized to a new log.
      */
-    if ((ret = __log_find(dblp, 0, &cnt, &status)) != 0)
+    ret = __log_find(dblp, 0, &cnt, &status);
+    if (ret != 0)
         return ret;
     if (cnt == 0) {
         if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY))
@@ -328,7 +336,8 @@ static int __log_recover(DB_LOG *dblp)
      * Allocate a cursor and set it to the first record.  This shouldn't
      * fail, leave error messages on.
      */
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
     f_set(&logc->flags, DB_LOG_LOCKED);
     memset(&dbt, 0, sizeof(dbt));
@@ -420,7 +429,8 @@ int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *s
         free(p);
         return ret;
     }
-    if ((q = __db_rpath(p)) == NULL)
+    q = __db_rpath(p);
+    if (q == NULL)
         dir = PATH_DOT;
     else {
         *q = '\0';
@@ -581,7 +591,8 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     if (flags == 0)
         flags = DB_OSO_RDONLY | DB_OSO_SEQ;
     /* Try to open the log file. */
-    if ((ret = __log_name(dblp, number, &fname, &fhp, flags)) != 0) {
+    ret = __log_name(dblp, number, &fname, &fhp, flags);
+    if (ret != 0) {
         free(fname);
         return ret;
     }
@@ -594,7 +605,8 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         recsize += db_cipher->adj_size(recsize);
         is_hmac = 1;
     }
-    if ((ret = __os_calloc(env, 1, recsize + hdrsize, &tmp)) != 0)
+    ret = __os_calloc(env, 1, recsize + hdrsize, &tmp);
+    if (ret != 0)
         goto err;
 
     hdr = (HDR *)tmp;
@@ -659,8 +671,9 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
          * for recent logs, the fields hdr->{prev,len}.
          */
 #ifdef HAVE_LOG_CHECKSUM
-        if ((ret = __db_check_chksum(env, hdr, db_cipher, &hdr->chksum[0], (uint8_t *)persist,
-                                     hdr->len - hdrsize, is_hmac)) != 0) {
+        ret = __db_check_chksum(env, hdr, db_cipher, &hdr->chksum[0], (uint8_t *)persist,
+                                     hdr->len - hdrsize, is_hmac);
+        if (ret != 0) {
             /*
              * The checksum doesn't verify when the header fields
              * are included; try without the header.
@@ -679,8 +692,9 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         }
 #endif
 
-        if ((ret = db_cipher->decrypt(env, db_cipher->data, &hdr->iv[0], (uint8_t *)persist,
-                                      hdr->len - hdrsize)) != 0)
+        ret = db_cipher->decrypt(env, db_cipher->data, &hdr->iv[0], (uint8_t *)persist,
+                                      hdr->len - hdrsize);
+        if (ret != 0)
             goto err;
     }
 
@@ -1023,7 +1037,8 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
     int ret, t_ret;
 
     /* Need to find out the length of this soon-to-be-last record. */
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
     memset(&log_dbt, 0, sizeof(log_dbt));
     ret = __logc_get(logc, lsn, &log_dbt, DB_SET);
@@ -1093,7 +1108,8 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
         *trunclsn = lp->lsn;
 
     /* Truncate the log to the new point. */
-    if ((ret = __log_zero(env, &lp->lsn)) != 0)
+    ret = __log_zero(env, &lp->lsn);
+    if (ret != 0)
         goto err;
 
 err:
@@ -1215,7 +1231,8 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
     }
 
     /* We removed some log files; have to 0 to end of file. */
-    if ((ret = __log_name(dblp, from_lsn->file, &fname, &dblp->lfhp, 0)) != 0) {
+    ret = __log_name(dblp, from_lsn->file, &fname, &dblp->lfhp, 0);
+    if (ret != 0) {
         free(fname);
         return ret;
     }
@@ -1228,12 +1245,14 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
     memset(buf, 0, sizeof(buf));
 
     /* Initialize the write position. */
-    if ((ret = __os_seek(env, dblp->lfhp, 0, 0, from_lsn->offset)) != 0)
+    ret = __os_seek(env, dblp->lfhp, 0, 0, from_lsn->offset);
+    if (ret != 0)
         goto err;
 
     while (len > 0) {
         nbytes = len > sizeof(buf) ? sizeof(buf) : len;
-        if ((ret = __os_write(env, dblp->lfhp, buf, nbytes, &nw)) != 0)
+        ret = __os_write(env, dblp->lfhp, buf, nbytes, &nw);
+        if (ret != 0)
             goto err;
         len -= nbytes;
     }
@@ -1303,7 +1322,8 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
 
     filestart = SH_TAILQ_FIRST(&lp->free_logfiles, __db_filestart);
     if (filestart == NULL) {
-        if ((ret = __env_alloc(&dblp->reginfo, sizeof(struct __db_filestart), &filestart)) != 0)
+        ret = __env_alloc(&dblp->reginfo, sizeof(struct __db_filestart), &filestart);
+        if (ret != 0)
             return ret;
         memset(filestart, 0, sizeof(*filestart));
     } else
@@ -1478,7 +1498,8 @@ int __log_get_oldversion(ENV *env, uint32_t *ver)
         return 0;
     }
     memset(&rec, 0, sizeof(rec));
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         goto err;
     /*
      * Get the version numbers of the first and last log files.

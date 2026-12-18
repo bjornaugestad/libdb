@@ -87,7 +87,8 @@ int __repmgr_stat_print(ENV *env, uint32_t flags)
     uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
-        if ((ret = __repmgr_print_stats(env, orig_flags)) == 0)
+        ret = __repmgr_print_stats(env, orig_flags);
+        if (ret == 0)
             ret = __repmgr_print_sites(env);
         if (flags == 0 || ret != 0)
             return ret;
@@ -104,7 +105,8 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
     DB_REPMGR_STAT *sp;
     int ret;
 
-    if ((ret = __repmgr_stat(env, &sp, flags)) != 0)
+    ret = __repmgr_stat(env, &sp, flags);
+    if (ret != 0)
         return ret;
 
     __db_dl(env, "Number of PERM messages not acknowledged", (u_long)sp->st_perm_failed);
@@ -127,7 +129,8 @@ static int __repmgr_print_sites(ENV *env)
     u_int count, i;
     int ret;
 
-    if ((ret = __repmgr_site_list(env->env_dbenv, &count, &list)) != 0)
+    ret = __repmgr_site_list(env->env_dbenv, &count, &list);
+    if (ret != 0)
         return ret;
 
     if (count == 0)

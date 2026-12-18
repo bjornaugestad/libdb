@@ -53,7 +53,8 @@ int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
     }
 
     /* Allocate and clear the structure. */
-    if ((ret = __os_umalloc(env, sizeof(*sp), &sp)) != 0)
+    ret = __os_umalloc(env, sizeof(*sp), &sp);
+    if (ret != 0)
         goto err;
     memset(sp, 0, sizeof(*sp));
 
@@ -70,7 +71,8 @@ int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
 retry:
     if ((ret = __db_get(dbp, ip, NULL, &seq->seq_key, &data, 0)) != 0) {
         if (ret == DB_BUFFER_SMALL && data.size > sizeof(seq->seq_record)) {
-            if ((ret = __os_malloc(env, data.size, &data.data)) != 0)
+            ret = __os_malloc(env, data.size, &data.data);
+            if (ret != 0)
                 goto err;
             data.ulen = data.size;
             goto retry;
@@ -122,7 +124,8 @@ int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
         goto err;
     }
 
-    if ((ret = __seq_print_stats(seq, flags)) != 0)
+    ret = __seq_print_stats(seq, flags);
+    if (ret != 0)
         goto err;
 
     if (flags_isset(flags, DB_STAT_ALL) && (ret = __seq_print_all(seq, flags)) != 0)
@@ -161,7 +164,8 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
 
     ENV *env = seq->seq_dbp->env;
 
-    if ((ret = __seq_stat(seq, &sp, flags)) != 0)
+    ret = __seq_stat(seq, &sp, flags);
+    if (ret != 0)
         return ret;
     __db_dl_pct(env, "The number of sequence locks that required waiting", (u_long)sp->st_wait,
                 DB_PCT(sp->st_wait, sp->st_wait + sp->st_nowait), NULL);

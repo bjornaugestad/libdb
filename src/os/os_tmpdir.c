@@ -32,7 +32,8 @@ int __os_tmpdir(ENV *env, uint32_t flags)
     if (flags_isset(flags, DB_USE_ENVIRON) || (flags_isset(flags, DB_USE_ENVIRON_ROOT) && __os_isroot())) {
         /* POSIX: TMPDIR */
         tdir = tdir_buf;
-        if ((ret = __os_getenv(env, "TMPDIR", &tdir, sizeof(tdir_buf))) != 0)
+        ret = __os_getenv(env, "TMPDIR", &tdir, sizeof(tdir_buf));
+        if (ret != 0)
             return ret;
         if (tdir != NULL && tdir[0] != '\0')
             goto found;
@@ -41,20 +42,23 @@ int __os_tmpdir(ENV *env, uint32_t flags)
          * Windows: TEMP, TMP
          */
         tdir = tdir_buf;
-        if ((ret = __os_getenv(env, "TEMP", &tdir, sizeof(tdir_buf))) != 0)
+        ret = __os_getenv(env, "TEMP", &tdir, sizeof(tdir_buf));
+        if (ret != 0)
             return ret;
         if (tdir != NULL && tdir[0] != '\0')
             goto found;
 
         tdir = tdir_buf;
-        if ((ret = __os_getenv(env, "TMP", &tdir, sizeof(tdir_buf))) != 0)
+        ret = __os_getenv(env, "TMP", &tdir, sizeof(tdir_buf));
+        if (ret != 0)
             return ret;
         if (tdir != NULL && tdir[0] != '\0')
             goto found;
 
         /* Macintosh */
         tdir = tdir_buf;
-        if ((ret = __os_getenv(env, "TempFolder", &tdir, sizeof(tdir_buf))) != 0)
+        ret = __os_getenv(env, "TempFolder", &tdir, sizeof(tdir_buf));
+        if (ret != 0)
             return ret;
 
         if (tdir != NULL && tdir[0] != '\0')

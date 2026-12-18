@@ -91,7 +91,8 @@ int __lock_set_lk_conflicts(DB_ENV *dbenv, uint8_t *lk_conflicts, int lk_modes)
         free(dbenv->lk_conflicts);
         dbenv->lk_conflicts = NULL;
     }
-    if ((ret = __os_malloc(env, (size_t)(lk_modes * lk_modes), &dbenv->lk_conflicts)) != 0)
+    ret = __os_malloc(env, (size_t)(lk_modes * lk_modes), &dbenv->lk_conflicts);
+    if (ret != 0)
         return ret;
     memcpy(dbenv->lk_conflicts, lk_conflicts, (size_t)(lk_modes * lk_modes));
     dbenv->lk_modes = lk_modes;
@@ -338,7 +339,8 @@ int __lock_set_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t priority)
     if (!LOCKING_ON(env))
         return EINVAL;
 
-    if ((ret = __lock_getlocker(env->env_lk_handle, lockid, 0, &locker)) == 0) {
+    ret = __lock_getlocker(env->env_lk_handle, lockid, 0, &locker);
+    if (ret == 0) {
         /*
          * __lock_getlocker() with create == 0 reports a missing locker
          * by returning 0 with a NULL locker, not by returning an error,
@@ -366,7 +368,8 @@ int __lock_get_lk_priority(DB_ENV *dbenv, uint32_t lockid, uint32_t *priorityp)
     if (!LOCKING_ON(env))
         return EINVAL;
 
-    if ((ret = __lock_getlocker(env->env_lk_handle, lockid, 0, &locker)) == 0) {
+    ret = __lock_getlocker(env->env_lk_handle, lockid, 0, &locker);
+    if (ret == 0) {
         /* See the comment in __lock_set_lk_priority(). */
         if (locker == NULL)
             return EINVAL;

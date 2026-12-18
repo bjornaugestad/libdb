@@ -81,7 +81,8 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
         n_spares[i] = 1 + o_spares[i - 1];
 
     /* Replace the unique ID. */
-    if ((ret = __os_fileid(env, real_name, 1, newmeta.dbmeta.uid)) != 0)
+    ret = __os_fileid(env, real_name, 1, newmeta.dbmeta.uid);
+    if (ret != 0)
         return ret;
 
     /* Overwrite the original. */
@@ -112,7 +113,8 @@ int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
      * to be set right, so slam it into place.
      */
     dbp->pgsize = pagesize;
-    if ((ret = __db_lastpgno(dbp, realname, fhp, &last_actual)) != 0)
+    ret = __db_lastpgno(dbp, realname, fhp, &last_actual);
+    if (ret != 0)
         return ret;
 
     /*
@@ -126,9 +128,11 @@ int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
      * a zeroed page where last_desired would go.
      */
     if (last_desired > last_actual) {
-        if ((ret = __os_seek(env, fhp, last_desired, pagesize, 0)) != 0)
+        ret = __os_seek(env, fhp, last_desired, pagesize, 0);
+        if (ret != 0)
             return ret;
-        if ((ret = __os_write(env, fhp, buf, pagesize, &nw)) != 0)
+        ret = __os_write(env, fhp, buf, pagesize, &nw);
+        if (ret != 0)
             return ret;
     }
 

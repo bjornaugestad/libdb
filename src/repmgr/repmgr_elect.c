@@ -43,7 +43,8 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
         if (th == NULL)
             break;
         if (atomic_load_explicit(&th->finished, memory_order_acquire)) {
-            if ((ret = __repmgr_thread_join(th)) != 0)
+            ret = __repmgr_thread_join(th);
+            if (ret != 0)
                 return ret;
             /* Reuse the space in a moment. */
             break;
@@ -51,8 +52,9 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
     }
     if (i == db_rep->aelect_threads) {
         new_size = db_rep->aelect_threads + 1;
-        if ((ret = __os_realloc(env, sizeof(REPMGR_RUNNABLE *) * new_size,
-                                &db_rep->elect_threads)) != 0)
+        ret = __os_realloc(env, sizeof(REPMGR_RUNNABLE *) * new_size,
+                                &db_rep->elect_threads);
+        if (ret != 0)
             return ret;
         db_rep->aelect_threads = new_size;
         STAT(db_rep->region->mstat.st_max_elect_threads = new_size);
@@ -64,7 +66,8 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
     th->run = __repmgr_elect_thread;
     th->args.flags = flags;
 
-    if ((ret = __repmgr_thread_start(env, th)) == 0)
+    ret = __repmgr_thread_start(env, th);
+    if (ret == 0)
         STAT(db_rep->region->mstat.st_elect_threads++);
     else {
         free(th);
@@ -84,7 +87,8 @@ static void *__repmgr_elect_thread(void *argsp)
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "starting election thread"));
 
-    if ((ret = __repmgr_elect_main(env, th)) != 0) {
+    ret = __repmgr_elect_main(env, th);
+    if (ret != 0) {
         __db_err(env, ret, "election thread failed");
         (void)__repmgr_thread_failure(env, ret);
     }
@@ -404,7 +408,8 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
     case DB_REP_UNAVAIL:
         __os_gettime(env, failtimep, CLOCK_MONOTONIC);
         DB_EVENT(env, DB_EVENT_REP_ELECTION_FAILED, NULL);
-        if ((t_ret = send_membership(env)) != 0)
+        t_ret = send_membership(env);
+        if (t_ret != 0)
             ret = t_ret;
         break;
 
@@ -442,7 +447,8 @@ static int send_membership(ENV *env)
     DB_REP *db_rep = env->env_rep_handle;
     uint8_t *buf = NULL;
     LOCK_MUTEX(db_rep->mutex);
-    if ((ret = __repmgr_marshal_member_list(env, &buf, &len)) != 0)
+    ret = __repmgr_marshal_member_list(env, &buf, &len);
+    if (ret != 0)
         goto out;
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Broadcast latest membership list"));
     ret = __repmgr_bcast_own_msg(env, REPMGR_SHARING, buf, len);

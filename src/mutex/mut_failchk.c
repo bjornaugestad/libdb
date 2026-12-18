@@ -58,7 +58,8 @@ int __mut_failchk(ENV *env)
         if (mutex_isset_flags(mutexp, DB_MUTEX_LOCKED))
             do { if ((i) != MUTEX_INVALID && mutex_unlock(env, i) != 0) return DB_RUNRECOVERY; } while (0);
 
-        if ((ret = __mutex_free_int(env, 0, &i)) != 0)
+        ret = __mutex_free_int(env, 0, &i);
+        if (ret != 0)
             break;
     }
     MUTEX_SYSTEM_UNLOCK(env);

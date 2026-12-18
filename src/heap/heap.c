@@ -350,7 +350,8 @@ start:
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
 
-    if ((ret = __heap_ditem(dbc, cp->page, cp->indx, size)) != 0)
+    ret = __heap_ditem(dbc, cp->page, cp->indx, size);
+    if (ret != 0)
         goto err;
 
     /*
@@ -1047,7 +1048,8 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                 goto err;
         } else
             LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
-        if ((ret = __heap_ditem(dbc, cp->page, cp->indx, old_size)) != 0)
+        ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
+        if (ret != 0)
             goto err;
 
         if (left == 0)
@@ -1151,7 +1153,8 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                 goto err;
         } else
             LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
-        if ((ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data)) != 0)
+        ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data);
+        if (ret != 0)
             goto err;
 
         left -= new_hdr.std_hdr.size;
@@ -1206,7 +1209,8 @@ next_pg:
         t_key.data = &next_rid;
         t_key.flags = DB_DBT_USERMEM;
         t_data.size = left;
-        if ((ret = __heapc_split(dbc, &t_key, &t_data, 0)) != 0)
+        ret = __heapc_split(dbc, &t_key, &t_data, 0);
+        if (ret != 0)
             goto err;
 
         ACQUIRE_CUR(dbc, DB_LOCK_WRITE, last_rid.pgno, 0, DB_MPOOL_DIRTY, ret);
@@ -1309,7 +1313,8 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
                 goto err;
         } else
             LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
-        if ((ret = __heap_ditem(dbc, cp->page, cp->indx, old_size)) != 0)
+        ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
+        if (ret != 0)
             goto err;
 
         if (left == 0)
@@ -1362,7 +1367,8 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
                 goto err;
         } else
             LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
-        if ((ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data)) != 0)
+        ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data);
+        if (ret != 0)
             goto err;
 
         left -= new_hdr.std_hdr.size;
@@ -1406,7 +1412,8 @@ next_pg:
         t_key.data = &next_rid;
         t_key.flags = DB_DBT_USERMEM;
         t_data.size = left;
-        if ((ret = __heapc_split(dbc, &t_key, &t_data, 0)) != 0)
+        ret = __heapc_split(dbc, &t_key, &t_data, 0);
+        if (ret != 0)
             goto err;
 
         ACQUIRE_CUR(dbc, DB_LOCK_WRITE, last_rid.pgno, 0, DB_MPOOL_DIRTY, ret);
@@ -1480,7 +1487,8 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
             return ret;
         else if (flags == DB_NOOVERWRITE)
             return DB_KEYEXIST;
-        if ((ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
+        ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        if (ret != 0)
             return ret;
     } else {
         /* We have a read lock, but need a write lock. */
@@ -1553,7 +1561,8 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
          * Before replacing the old data, we need to use it to build the
          * new data.
          */
-        if ((ret = __os_malloc(dbp->env, data_size, &buf)) != 0)
+        ret = __os_malloc(dbp->env, data_size, &buf);
+        if (ret != 0)
             goto err;
         new_data.data = buf;
 
@@ -1609,11 +1618,13 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
 
-    if ((ret = __heap_ditem(dbc, cp->page, cp->indx, old_size)) != 0)
+    ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
+    if (ret != 0)
         goto err;
     hdr_dbt.data = &hdr;
     hdr_dbt.size = HEAP_HDRSIZE(&hdr);
-    if ((ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, new_size, &hdr_dbt, &new_data)) != 0)
+    ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, new_size, &hdr_dbt, &new_data);
+    if (ret != 0)
         goto err;
 
     /* Check whether we need to update the space bitmap. */
@@ -1713,7 +1724,8 @@ find:
         if (ret == 0 && (ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority)) != 0)
             return ret;
 
-        if ((ret = __heap_create_region(dbc, region_pgno)) != 0)
+        ret = __heap_create_region(dbc, region_pgno);
+        if (ret != 0)
             return ret;
     }
 
@@ -1765,7 +1777,8 @@ find:
     }
 
     /* Done with the region page, even if we didn't find a page. */
-    if ((ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority)) != 0) {
+    ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority);
+    if (ret != 0) {
         /* Did not read the data page, so we can release its lock. */
         DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
         goto err;
@@ -1971,7 +1984,8 @@ check:
             goto find;
         }
 
-        if ((ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
+        ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        if (ret !=
             0) {
             /* Did not read the page, so we can release the lock. */
             DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
@@ -2019,7 +2033,8 @@ int __heap_append(DBC *dbc, DBT *key, DBT *data)
     else if (data_size < sizeof(HEAPSPLITHDR))
         data_size = sizeof(HEAPSPLITHDR);
 
-    if ((ret = __heap_getpage(dbc, data_size, &avail)) != 0)
+    ret = __heap_getpage(dbc, data_size, &avail);
+    if (ret != 0)
         goto err;
 
     db_indx_t indx = HEAP_FREEINDX(cp->page);
@@ -2039,7 +2054,8 @@ int __heap_append(DBC *dbc, DBT *key, DBT *data)
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
 
-    if ((ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, data_size, &tmp_dbt, data)) != 0)
+    ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, data_size, &tmp_dbt, data);
+    if (ret != 0)
         goto err;
 
     rid.pgno = cp->pgno;
@@ -2127,7 +2143,8 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
         else
             hdrs.std_hdr.flags |= HEAP_RECFIRST;
 
-        if ((ret = __heap_getpage(dbc, size, &availbits)) != 0)
+        ret = __heap_getpage(dbc, size, &availbits);
+        if (ret != 0)
             return ret;
 
         /*
@@ -2205,7 +2222,8 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
         } else
             LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
 
-        if ((ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, size, &hdr_dbt, &t_data)) != 0)
+        ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, size, &hdr_dbt, &t_data);
+        if (ret != 0)
             goto err;
         f8_clear(&(&(hdrs.std_hdr))->flags, HEAP_RECLAST);
         left -= hdrs.std_hdr.size;
@@ -2412,13 +2430,16 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
             return DB_BUFFER_SMALL;
         }
     } else if (f_isset(dbt->flags, DB_DBT_MALLOC)) {
-        if ((ret = __os_umalloc(env, needed, &dbt->data)) != 0)
+        ret = __os_umalloc(env, needed, &dbt->data);
+        if (ret != 0)
             return ret;
     } else if (f_isset(dbt->flags, DB_DBT_REALLOC)) {
-        if ((ret = __os_urealloc(env, needed, &dbt->data)) != 0)
+        ret = __os_urealloc(env, needed, &dbt->data);
+        if (ret != 0)
             return ret;
     } else if (bpsz != NULL && (*bpsz == 0 || *bpsz < needed)) {
-        if ((ret = __os_realloc(env, needed, bpp)) != 0)
+        ret = __os_realloc(env, needed, bpp);
+        if (ret != 0)
             return ret;
         *bpsz = needed;
         dbt->data = *bpp;
@@ -2484,16 +2505,19 @@ skip_alloc:
              * need to be put back.
              */
             if (putpage) {
-                if ((ret = __memp_fput(mpf, dbc->thread_info, dpage, dbp->priority)) != 0)
+                ret = __memp_fput(mpf, dbc->thread_info, dpage, dbp->priority);
+                if (ret != 0)
                     goto err;
                 dpage = NULL;
                 if ((ret = __TLPUT(dbc, data_lock)) != 0)
                     goto err;
             }
 
-            if ((ret = __db_lget(dbc, 0, rid.pgno, DB_LOCK_READ, 0, &data_lock)) != 0)
+            ret = __db_lget(dbc, 0, rid.pgno, DB_LOCK_READ, 0, &data_lock);
+            if (ret != 0)
                 goto err;
-            if ((ret = __memp_fget(mpf, &rid.pgno, dbc->thread_info, dbc->txn, 0, &dpage)) != 0)
+            ret = __memp_fget(mpf, &rid.pgno, dbc->thread_info, dbc->txn, 0, &dpage);
+            if (ret != 0)
                 goto err;
             hdr = (HEAPSPLITHDR *)heap_page_entry(dbp, dpage, rid.indx);
             putpage = TRUE;

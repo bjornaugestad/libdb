@@ -40,16 +40,19 @@ int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
         return 0;
 
     /* Allocate and clear the structure. */
-    if ((ret = __os_umalloc(dbp->env, sizeof(*sp), &sp)) != 0)
+    ret = __os_umalloc(dbp->env, sizeof(*sp), &sp);
+    if (ret != 0)
         goto err;
     memset(sp, 0, sizeof(*sp));
 
     uint32_t re_len = ((QUEUE *)dbp->q_internal)->re_len;
 
     /* Determine the last page of the database. */
-    if ((ret = __db_lget(dbc, 0, t->q_meta, DB_LOCK_READ, 0, &lock)) != 0)
+    ret = __db_lget(dbc, 0, t->q_meta, DB_LOCK_READ, 0, &lock);
+    if (ret != 0)
         goto err;
-    if ((ret = __memp_fget(mpf, &t->q_meta, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
+    ret = __memp_fget(mpf, &t->q_meta, dbc->thread_info, dbc->txn, 0, &meta);
+    if (ret != 0)
         goto err;
 
     if (flags == DB_FAST_STAT) {
@@ -78,7 +81,8 @@ int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
 begin:
     /* Walk through the pages and count. */
     for (; pgno <= stop; ++pgno) {
-        if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_READ, 0, &lock)) != 0)
+        ret = __db_lget(dbc, 0, pgno, DB_LOCK_READ, 0, &lock);
+        if (ret != 0)
             goto err;
         ret = __qam_fget(dbc, &pgno, 0, &h);
         if (ret == ENOENT) {

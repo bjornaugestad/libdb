@@ -409,7 +409,8 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *times
         DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_SHARED));
     DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_SELF_BLOCK));
 
-    if ((ret = __db_pthread_mutex_prep(env, mutex, mutexp, exclusive)) != 0)
+    ret = __db_pthread_mutex_prep(env, mutex, mutexp, exclusive);
+    if (ret != 0)
         goto err;
 
     /*

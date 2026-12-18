@@ -54,7 +54,8 @@ int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp
             /* If we have the correct region mapped, we're done. */
             if (c_mp != NULL && regids[region] == infop->id)
                 break;
-            if ((ret = __memp_map_regions(dbmp)) != 0)
+            ret = __memp_map_regions(dbmp);
+            if (ret != 0)
                 return ret;
         }
 
@@ -352,9 +353,11 @@ static int __memp_add_region(DB_MPOOL *dbmp)
     infop->type = REGION_TYPE_MPOOL;
     infop->id = INVALID_REGION_ID;
     infop->flags = REGION_CREATE_OK;
-    if ((ret = __env_region_attach(env, infop, reg_size, reg_size)) != 0)
+    ret = __env_region_attach(env, infop, reg_size, reg_size);
+    if (ret != 0)
         return ret;
-    if ((ret = __memp_init(env, dbmp, mp->nreg, mp->htab_buckets, mp->max_nreg)) != 0)
+    ret = __memp_init(env, dbmp, mp->nreg, mp->htab_buckets, mp->max_nreg);
+    if (ret != 0)
         return ret;
     cache_size += reg_size;
     mp->gbytes = (uint32_t)(cache_size / GIGABYTE);
@@ -453,7 +456,8 @@ static int __memp_map_regions(DB_MPOOL *dbmp)
         dbmp->reginfo[i].type = REGION_TYPE_MPOOL;
         dbmp->reginfo[i].id = regids[i];
         dbmp->reginfo[i].flags = REGION_JOIN_OK;
-        if ((ret = __env_region_attach(env, &dbmp->reginfo[i], 0, 0)) != 0)
+        ret = __env_region_attach(env, &dbmp->reginfo[i], 0, 0);
+        if (ret != 0)
             return ret;
         dbmp->reginfo[i].primary = R_ADDR(&dbmp->reginfo[i], dbmp->reginfo[i].rp->primary);
     }

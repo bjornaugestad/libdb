@@ -78,7 +78,8 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     HASH *hashp = dbp->h_internal;
     hashp->meta_pgno = base_pgno;
     hashp->revision = dbp->mpf->mfp->revision;
-    if ((ret = __ham_get_meta(dbc)) != 0)
+    ret = __ham_get_meta(dbc);
+    if (ret != 0)
         goto err;
 
     /* Initialize the hdr structure.  */
@@ -324,7 +325,8 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         LSN_NOT_LOGGED(lsn);
         lpgno = __ham_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->dbmeta.last_pgno = lpgno;
-        if ((ret = __db_log_page(dbp, txn, &lsn, meta->dbmeta.pgno, (PAGE *)meta)) != 0)
+        ret = __db_log_page(dbp, txn, &lsn, meta->dbmeta.pgno, (PAGE *)meta);
+        if (ret != 0)
             goto err;
         ret = __memp_fput(mpf, ip, meta, dbp->priority);
         meta = NULL;
@@ -336,7 +338,8 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
             goto err;
         page_init(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         LSN_NOT_LOGGED(page->lsn);
-        if ((ret = __db_log_page(dbp, txn, &page->lsn, lpgno, page)) != 0)
+        ret = __db_log_page(dbp, txn, &page->lsn, lpgno, page);
+        if (ret != 0)
             goto err;
         ret = __memp_fput(mpf, ip, page, dbp->priority);
         page = NULL;
@@ -351,7 +354,8 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
-        if ((ret = __os_calloc(dbp->env, 1, dbp->pgsize, &buf)) != 0)
+        ret = __os_calloc(dbp->env, 1, dbp->pgsize, &buf);
+        if (ret != 0)
             return ret;
         meta = (HMETA *)buf;
         LSN_NOT_LOGGED(lsn);
@@ -372,7 +376,8 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         page = (PAGE *)buf;
         page_init(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         LSN_NOT_LOGGED(page->lsn);
-        if ((ret = __db_pgout(env->env_dbenv, lpgno, buf, &pdbt)) != 0)
+        ret = __db_pgout(env->env_dbenv, lpgno, buf, &pdbt);
+        if (ret != 0)
             goto err;
         if ((ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, lpgno,
                                0, buf, dbp->pgsize, 1,
@@ -415,7 +420,8 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         return ret;
 
     /* Get and lock the new meta data page. */
-    if ((ret = __db_lget(dbc, 0, dbp->meta_pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, dbp->meta_pgno, DB_LOCK_WRITE, 0, &metalock);
+    if (ret != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &dbp->meta_pgno, ip, dbc->txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY,
                            &meta)) != 0)
@@ -432,7 +438,8 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
      * get the master meta data page.
      */
     db_pgno_t mpgno = PGNO_BASE_MD;
-    if ((ret = __db_lget(dbc, 0, mpgno, DB_LOCK_WRITE, 0, &mmlock)) != 0)
+    ret = __db_lget(dbc, 0, mpgno, DB_LOCK_WRITE, 0, &mmlock);
+    if (ret != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &mpgno, ip, dbc->txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &mmeta)) !=
         0)
@@ -447,7 +454,8 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         meta->spares[i] = meta->spares[0];
 
     /* The new meta data page is now complete; log it. */
-    if ((ret = __db_log_page(mdbp, txn, &meta->dbmeta.lsn, dbp->meta_pgno, (PAGE *)meta)) != 0)
+    ret = __db_log_page(mdbp, txn, &meta->dbmeta.lsn, dbp->meta_pgno, (PAGE *)meta);
+    if (ret != 0)
         goto err;
 
     /* Reflect the group allocation. */
@@ -461,14 +469,16 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
             goto err;
 
     /* Release the new meta-data page. */
-    if ((ret = __memp_fput(mpf, ip, meta, dbc->priority)) != 0)
+    ret = __memp_fput(mpf, ip, meta, dbc->priority);
+    if (ret != 0)
         goto err;
     meta = NULL;
 
     lpgno += mmeta->last_pgno;
 
     /* Now allocate the final hash bucket. */
-    if ((ret = __db_lget(dbc, 0, lpgno, DB_LOCK_WRITE, 0, &lock)) != 0)
+    ret = __db_lget(dbc, 0, lpgno, DB_LOCK_WRITE, 0, &lock);
+    if (ret != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &lpgno, ip, dbc->txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &h)) != 0)
         goto err;
@@ -476,7 +486,8 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     mmeta->last_pgno = lpgno;
     page_init(h, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
     page_set_lsn(h, dbmeta_get_lsn(mmeta));
-    if ((ret = __memp_fput(mpf, ip, h, dbc->priority)) != 0)
+    ret = __memp_fput(mpf, ip, h, dbc->priority);
+    if (ret != 0)
         goto err;
 
 err: /* Now put the master-metadata page back. */

@@ -98,7 +98,8 @@ int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **co
 #else
     port = netaddr->port;
 #endif
-    if ((ret = __repmgr_getaddr(env, netaddr->host, port, 0, &ai0)) != 0)
+    ret = __repmgr_getaddr(env, netaddr->host, port, 0, &ai0);
+    if (ret != 0)
         return ret;
 
     /*
@@ -598,7 +599,8 @@ int __repmgr_sync_siteaddr(ENV *env)
         db_rep->self_eid = rep->self_eid;
 
     u_int added = db_rep->site_cnt;
-    if ((ret = __repmgr_copy_in_added_sites(env)) == 0)
+    ret = __repmgr_copy_in_added_sites(env);
+    if (ret == 0)
         ret = __repmgr_init_new_sites(env, (int)added, (int)db_rep->site_cnt);
 
     if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
@@ -668,9 +670,11 @@ int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT 
          * Send message on either or both main connections, as
          * available.
          */
-        if ((ret = send_connection(env, type, site->ref.conn.in, &msg, &sent1)) != 0)
+        ret = send_connection(env, type, site->ref.conn.in, &msg, &sent1);
+        if (ret != 0)
             return ret;
-        if ((ret = send_connection(env, type, site->ref.conn.out, &msg, &sent2)) != 0)
+        ret = send_connection(env, type, site->ref.conn.out, &msg, &sent2);
+        if (ret != 0)
             return ret;
 next:
         /*
@@ -743,7 +747,8 @@ static int send_connection(ENV *env, u_int type, REPMGR_CONNECTION *conn, struct
      * afford to lose.  So don't allow blocking for them (pass
      * maxblock argument as 0).
      */
-    if ((ret = __repmgr_send_internal(env, conn, msg, 0)) == 0)
+    ret = __repmgr_send_internal(env, conn, msg, 0);
+    if (ret == 0)
         *sent = TRUE;
     else if (ret == DB_TIMEOUT) {
         /*
@@ -903,7 +908,8 @@ empty:
      * "flattened" copy of the message, so that the select() thread will
      * finish sending it later.
      */
-    if ((ret = enqueue_msg(env, conn, msg, total_written)) != 0)
+    ret = enqueue_msg(env, conn, msg, total_written);
+    if (ret != 0)
         return ret;
 
     STAT(env->env_rep_handle->region->mstat.st_msgs_queued++);
@@ -1064,7 +1070,8 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
     if (conn->state == CONN_DEFUNCT)
         return 0;
     eid = conn->eid;
-    if ((ret = __repmgr_disable_connection(env, conn)) != 0)
+    ret = __repmgr_disable_connection(env, conn);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1133,7 +1140,8 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
         else
             RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Master failure, but no elections"));
 
-        if ((ret = __repmgr_init_election(env, flags)) != 0)
+        ret = __repmgr_init_election(env, flags);
+        if (ret != 0)
             goto out;
     }
 
@@ -1462,7 +1470,8 @@ int __repmgr_pack_netaddr(ENV *env, const char *host, u_int port, repmgr_netaddr
 
     DB_ASSERT(env, host != NULL);
 
-    if ((ret = __os_strdup(env, host, &addr->host)) != 0)
+    ret = __os_strdup(env, host, &addr->host);
+    if (ret != 0)
         return ret;
     addr->port = (u_int16_t)port;
     return 0;
@@ -1563,7 +1572,8 @@ int __repmgr_listen(ENV *env)
             break;
         }
 
-        if ((ret = __repmgr_set_nonblocking(s)) != 0) {
+        ret = __repmgr_set_nonblocking(s);
+        if (ret != 0) {
             __db_err(env, ret, DB_STR("3588", "can't unblock listen socket"));
             goto clean;
         }

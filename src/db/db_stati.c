@@ -38,7 +38,8 @@ int __db_stat_pp(DB *dbp, DB_TXN *txn, void *spp, uint32_t flags)
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat");
 
-    if ((ret = __db_stat_arg(dbp, flags)) != 0)
+    ret = __db_stat_arg(dbp, flags);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -184,7 +185,8 @@ int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
     if (flags_isset(flags, DB_STAT_ALL) && (ret = __db_print_all(dbp, flags)) != 0)
         return ret;
 
-    if ((ret = __db_print_stats(dbp, ip, flags)) != 0)
+    ret = __db_print_stats(dbp, ip, flags);
+    if (ret != 0)
         return ret;
 
     return 0;

@@ -33,15 +33,18 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
     ret = t_ret = write_meta = 0;
 
     /* Allocate and clear the structure. */
-    if ((ret = __os_umalloc(env, sizeof(*sp), &sp)) != 0)
+    ret = __os_umalloc(env, sizeof(*sp), &sp);
+    if (ret != 0)
         goto err;
     memset(sp, 0, sizeof(*sp));
 
     /* Get the metadata page for the entire database. */
     db_pgno_t metapgno = PGNO_BASE_MD;
-    if ((ret = __db_lget(dbc, 0, metapgno, DB_LOCK_READ, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, metapgno, DB_LOCK_READ, 0, &metalock);
+    if (ret != 0)
         goto err;
-    if ((ret = __memp_fget(mpf, &metapgno, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
+    ret = __memp_fget(mpf, &metapgno, dbc->thread_info, dbc->txn, 0, &meta);
+    if (ret != 0)
         goto err;
 
     sp->heap_metaflags = meta->dbmeta.flags;
@@ -56,7 +59,8 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
         sp->heap_nrecs = meta->dbmeta.record_count;
     } else {
         /* Count the entries in the database. */
-        if ((ret = __heap_traverse(dbc, __heap_stat_callback, sp)) != 0)
+        ret = __heap_traverse(dbc, __heap_stat_callback, sp);
+        if (ret != 0)
             goto err;
 
         write_meta = !f_isset(dbp->flags, DB_AM_RDONLY) && (!MULTIVERSION(dbp) || dbc->txn != NULL);
@@ -68,7 +72,8 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
             if (ret != 0)
                 goto err;
 
-            if ((ret = __db_lget(dbc, 0, metapgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
+            ret = __db_lget(dbc, 0, metapgno, DB_LOCK_WRITE, 0, &metalock);
+            if (ret != 0)
                 goto err;
             if ((ret = __memp_fget(mpf, &metapgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                    &meta)) != 0)
@@ -199,9 +204,11 @@ int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), voi
         already_put = 0;
         h = NULL;
 
-        if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_READ, 0, &lock)) != 0)
+        ret = __db_lget(dbc, 0, pgno, DB_LOCK_READ, 0, &lock);
+        if (ret != 0)
             break;
-        if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0) {
+        ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h);
+        if (ret != 0) {
             if (ret == DB_PAGE_NOTFOUND)
                 ret = 0;
             if ((t_ret = __TLPUT(dbc, lock)) != 0 && ret == 0)

@@ -153,7 +153,8 @@ int __log_set_lg_max(DB_ENV *dbenv, uint32_t lg_max)
         dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
         ENV_ENTER(env, ip);
-        if ((ret = __log_check_sizes(env, lg_max, 0)) == 0) {
+        ret = __log_check_sizes(env, lg_max, 0);
+        if (ret == 0) {
             LOG_SYSTEM_LOCK(env);
             lp->log_nsize = lg_max;
             LOG_SYSTEM_UNLOCK(env);

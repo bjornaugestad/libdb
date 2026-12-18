@@ -38,13 +38,15 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
         ret = backup->dbb_open(env->env_dbenv, dbfile, target, handlep);
     else {
         size_t len = strlen(target) + strlen(dbfile) + 2;
-        if ((ret = __os_malloc(env, len, &path)) != 0) {
+        ret = __os_malloc(env, len, &path);
+        if (ret != 0) {
             __db_err(env, ret, DB_STR_A("0703", "Cannot allocate space for path: %s", "%s"),
                      target);
             goto err;
         }
 
-        if ((ret = __os_concat_path(path, len, target, dbfile)) != 0)
+        ret = __os_concat_path(path, len, target, dbfile);
+        if (ret != 0)
             goto err;
 
         uint32_t oflags = DB_OSO_CREATE | DB_OSO_TRUNC;
@@ -109,7 +111,8 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
 
     if (backup == NULL || (len = backup->dbb_size) == 0)
         len = MEGABYTE;
-    if ((ret = __os_malloc(env, len, &buf)) != 0)
+    ret = __os_malloc(env, len, &buf);
+    if (ret != 0)
         return ret;
     write_size = (uint32_t)(len / mfp->pagesize);
 
@@ -153,7 +156,8 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
             break;
 
         if (backup != NULL && backup->dbb_write != NULL) {
-            if ((ret = backup->dbb_write(env->env_dbenv, gigs, off, (uint32_t)nr, buf, handle)) != 0)
+            ret = backup->dbb_write(env->env_dbenv, gigs, off, (uint32_t)nr, buf, handle);
+            if (ret != 0)
                 break;
         } else {
             if ((ret = __os_io(env, DB_IO_WRITE, fp, pgno, mfp->pagesize, 0, (uint32_t)nr, buf,

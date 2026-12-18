@@ -58,7 +58,8 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
     if (ftype == DB_FTYPE_SET) {
         if (dbmp->pg_inout != NULL)
             return 0;
-        if ((ret = __os_malloc(env, sizeof(DB_MPREG), &dbmp->pg_inout)) != 0)
+        ret = __os_malloc(env, sizeof(DB_MPREG), &dbmp->pg_inout);
+        if (ret != 0)
             return ret;
         dbmp->pg_inout->ftype = ftype;
         dbmp->pg_inout->pgin = pgin;
@@ -80,7 +81,8 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
     }
 
     if (mpreg == NULL) { /* New entry. */
-        if ((ret = __os_malloc(env, sizeof(DB_MPREG), &mpreg)) != 0) {
+        ret = __os_malloc(env, sizeof(DB_MPREG), &mpreg);
+        if (ret != 0) {
             if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
                 return DB_RUNRECOVERY;
             return ret;

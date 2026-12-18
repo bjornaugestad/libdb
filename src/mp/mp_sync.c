@@ -350,7 +350,8 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
 
     /* Assume one dirty page per bucket. */
     ar_max = mp->nreg * mp->htab_buckets;
-    if ((ret = __os_malloc(env, ar_max * sizeof(BH_TRACK), &bharray)) != 0) {
+    ret = __os_malloc(env, ar_max * sizeof(BH_TRACK), &bharray);
+    if (ret != 0) {
         if (use_aio)
             do { if ((dbmp->aio_ctx->mtx_aio) != MUTEX_INVALID && mutex_unlock(env, dbmp->aio_ctx->mtx_aio) != 0) return DB_RUNRECOVERY; } while (0);
         return ret;
@@ -435,7 +436,8 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                  * to minimize disk seeks.
                  */
                 if (ar_cnt >= ar_max) {
-                    if ((ret = __os_realloc(env, (ar_max * 2) * sizeof(BH_TRACK), &bharray)) != 0)
+                    ret = __os_realloc(env, (ar_max * 2) * sizeof(BH_TRACK), &bharray);
+                    if (ret != 0)
                         break;
                     ar_max *= 2;
                 }
@@ -838,7 +840,8 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
 
     /* If we don't find a handle we can use, open one. */
     if (dbmfp == NULL) {
-        if ((ret = __memp_mf_sync(dbmp, mfp, 1)) != 0) {
+        ret = __memp_mf_sync(dbmp, mfp, 1);
+        if (ret != 0) {
             __db_err(env, ret, DB_STR_A("3028", "%s: unable to flush", "%s"),
                      (char *)R_ADDR(dbmp->reginfo, mfp->path_off));
         }
@@ -979,7 +982,8 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
 
     if ((ret = __db_appname(env, DB_APP_DATA, R_ADDR(dbmp->reginfo, mfp->path_off), NULL,
                             &rpath)) == 0) {
-        if ((ret = __os_open(env, rpath, 0, 0, 0, &fhp)) == 0) {
+        ret = __os_open(env, rpath, 0, 0, 0, &fhp);
+        if (ret == 0) {
             ret = __os_fsync(env, fhp);
             if ((t_ret = __os_closehandle(env, fhp)) != 0 && ret == 0)
                 ret = t_ret;
@@ -1041,7 +1045,8 @@ retry:
                 if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
                     return DB_RUNRECOVERY;
             }
-            if ((ret = __os_fsync(env, dbmfp->fhp)) != 0)
+            ret = __os_fsync(env, dbmfp->fhp);
+            if (ret != 0)
                 return ret;
         }
         if ((ret = __memp_fclose(dbmfp, DB_FLUSH)) != 0)

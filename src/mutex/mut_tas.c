@@ -520,7 +520,8 @@ int __db_tas_mutex_destroy(ENV *env, db_mutex_t mutex)
 
 
 #ifdef HAVE_MUTEX_HYBRID
-    if ((ret = __db_pthread_mutex_destroy(env, mutex)) != 0)
+    ret = __db_pthread_mutex_destroy(env, mutex);
+    if (ret != 0)
         return ret;
 #endif
 

@@ -51,7 +51,8 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
     size_t len = (home == NULL ? 0 : strlen(home) + 1) + (dir == NULL ? 0 : strlen(dir) + 1) +
           (file == NULL ? 0 : strlen(file) + 1);
 
-    if ((ret = __os_malloc(env, len, &str)) != 0)
+    ret = __os_malloc(env, len, &str);
+    if (ret != 0)
         return ret;
 
     slash = 0;

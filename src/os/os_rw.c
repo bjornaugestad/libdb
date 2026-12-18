@@ -124,7 +124,8 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
 slow:
     do { if ((fhp->mtx_fh) != MUTEX_INVALID && mutex_lock(env, fhp->mtx_fh, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 
-    if ((ret = __os_seek(env, fhp, pgno, pgsize, relative)) != 0)
+    ret = __os_seek(env, fhp, pgno, pgsize, relative);
+    if (ret != 0)
         goto err;
     switch (op) {
     case DB_IO_READ:

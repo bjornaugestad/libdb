@@ -324,8 +324,9 @@ int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
     /* Check if we have to grow the table. */
     if (ndx >= dtab->ext_size) {
         nsize = ndx + 40;
-        if ((ret = __os_realloc(dbenv->env, nsize * sizeof((dtab->ext_dispatch)[0]),
-                                &dtab->ext_dispatch)) != 0)
+        ret = __os_realloc(dbenv->env, nsize * sizeof((dtab->ext_dispatch)[0]),
+                                &dtab->ext_dispatch);
+        if (ret != 0)
             return ret;
         for (i = dtab->ext_size; i < nsize; ++i)
             (dtab->ext_dispatch)[i] = NULL;
@@ -355,8 +356,9 @@ int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
     /* Check if we have to grow the table. */
     if (ndx >= dtab->int_size) {
         nsize = ndx + 40;
-        if ((ret = __os_realloc(env, nsize * sizeof((dtab->int_dispatch)[0]),
-                                &dtab->int_dispatch)) != 0)
+        ret = __os_realloc(env, nsize * sizeof((dtab->int_dispatch)[0]),
+                                &dtab->int_dispatch);
+        if (ret != 0)
             return ret;
         for (i = dtab->int_size; i < nsize; ++i)
             (dtab->int_dispatch)[i] = NULL;
@@ -401,7 +403,8 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
         if (size < 100)
             size = 100;
     }
-    if ((ret = __os_malloc(env, sizeof(DB_TXNHEAD) + size * sizeof(headp->head), &headp)) != 0)
+    ret = __os_malloc(env, sizeof(DB_TXNHEAD) + size * sizeof(headp->head), &headp);
+    if (ret != 0)
         return ret;
 
     memset(headp, 0, sizeof(DB_TXNHEAD) + size * sizeof(headp->head));
@@ -410,8 +413,9 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
     headp->nslots = size;
     headp->gen_alloc = 8;
     headp->thread_info = ip;
-    if ((ret = __os_malloc(env, headp->gen_alloc * sizeof(headp->gen_array[0]),
-                           &headp->gen_array)) != 0) {
+    ret = __os_malloc(env, headp->gen_alloc * sizeof(headp->gen_array[0]),
+                           &headp->gen_array);
+    if (ret != 0) {
         free(headp);
         return ret;
     }
@@ -454,7 +458,8 @@ int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, 
     DB_TXNLIST *elp;
     int ret;
 
-    if ((ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp)) != 0)
+    ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp);
+    if (ret != 0)
         return ret;
 
     LIST_INSERT_HEAD(&hp->head[DB_TXNLIST_MASK(hp, txnid)], elp, links);
@@ -669,8 +674,9 @@ int __db_txnlist_gen(ENV *env, DB_TXNHEAD *hp, int incr, uint32_t min, uint32_t 
         ++hp->generation;
         if (hp->generation >= hp->gen_alloc) {
             hp->gen_alloc *= 2;
-            if ((ret = __os_realloc(env, hp->gen_alloc * sizeof(hp->gen_array[0]),
-                                    &hp->gen_array)) != 0)
+            ret = __os_realloc(env, hp->gen_alloc * sizeof(hp->gen_array[0]),
+                                    &hp->gen_array);
+            if (ret != 0)
                 return ret;
         }
         memmove(&hp->gen_array[1], &hp->gen_array[0], hp->generation * sizeof(hp->gen_array[0]));
@@ -697,14 +703,16 @@ int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
         break;
 
     if (elp == NULL) {
-        if ((ret = __db_txnlist_lsninit(env, hp, lsnp)) != 0)
+        ret = __db_txnlist_lsninit(env, hp, lsnp);
+        if (ret != 0)
             return ret;
         return DB_SURPRISE_KID;
     }
 
     if (elp->u.l.stack_indx == elp->u.l.stack_size) {
         elp->u.l.stack_size <<= 1;
-        if ((ret = __os_realloc(env, sizeof(DB_LSN) * elp->u.l.stack_size, &elp->u.l.lsn_stack)) !=
+        ret = __os_realloc(env, sizeof(DB_LSN) * elp->u.l.stack_size, &elp->u.l.lsn_stack);
+        if (ret !=
             0) {
             __db_txnlist_end(env, hp);
             return ret;
@@ -745,7 +753,8 @@ int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 
     DB_TXNLIST *elp = NULL;
 
-    if ((ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp)) != 0)
+    ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp);
+    if (ret != 0)
         goto err;
     LIST_INSERT_HEAD(&hp->head[0], elp, links);
 

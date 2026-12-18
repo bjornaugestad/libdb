@@ -36,7 +36,8 @@ int __rep_env_create(DB_ENV *dbenv)
 
     ENV *env = dbenv->env;
 
-    if ((ret = __os_calloc(env, 1, sizeof(DB_REP), &db_rep)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_REP), &db_rep);
+    if (ret != 0)
         return ret;
 
     db_rep->eid = DB_EID_INVALID;
@@ -61,7 +62,8 @@ int __rep_env_create(DB_ENV *dbenv)
     fld_set(&(dbenv->verbose), DB_VERB_REP_SYSTEM);
 
 #ifdef HAVE_REPLICATION_THREADS
-    if ((ret = __repmgr_env_create(env, db_rep)) != 0) {
+    ret = __repmgr_env_create(env, db_rep);
+    if (ret != 0) {
         free(db_rep);
         return ret;
     }
@@ -171,7 +173,8 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
 
     if (REP_ON(env)) {
 #ifdef HAVE_REPLICATION_THREADS
-        if ((ret = __repmgr_valid_config(env, mapped)) != 0)
+        ret = __repmgr_valid_config(env, mapped);
+        if (ret != 0)
             return ret;
 #endif
 
@@ -449,7 +452,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
      */
     if (role == DB_REP_CLIENT && !role_chg) {
         REP_SYSTEM_UNLOCK(env);
-        if ((ret = __dbt_usercopy(env, dbt)) == 0)
+        ret = __dbt_usercopy(env, dbt);
+        if (ret == 0)
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_NEWCLIENT, NULL, dbt, 0, 0);
         goto out;
     }
@@ -482,7 +486,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
      * changing roles.
      */
     if (role_chg) {
-        if ((ret = __rep_lockout_api(env, rep)) != 0)
+        ret = __rep_lockout_api(env, rep);
+        if (ret != 0)
             goto errunlock;
         locked = 1;
     }
@@ -518,7 +523,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
              * closed by the other processes when they notice
              * the change in role.
              */
-            if ((ret = __rep_preclose(env)) != 0)
+            ret = __rep_preclose(env);
+            if (ret != 0)
                 goto errunlock;
 
             new_gen = rep->gen + 1;
@@ -587,7 +593,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             /*
              * Set max_perm_lsn to last PERM record on master.
              */
-            if ((ret = __log_cursor(env, &logc)) != 0)
+            ret = __log_cursor(env, &logc);
+            if (ret != 0)
                 goto errunlock;
             ret = __rep_log_backup(env, logc, &perm_lsn, REP_REC_PERM);
             (void)__logc_close(logc);
@@ -608,7 +615,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             tmp = (db_timeout_t)((double)rep->lease_timeout /
                                  ((double)rep->clock_skew / (double)rep->clock_base));
             rep->lease_duration = timeout_to_timespec(tmp);
-            if ((ret = __rep_lease_table_alloc(env, rep->config_nsites)) != 0)
+            ret = __rep_lease_table_alloc(env, rep->config_nsites);
+            if (ret != 0)
                 goto errunlock;
         }
         rep->master_id = rep->eid;
@@ -751,12 +759,14 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         DB_ASSERT(env, !f_isset(rep->flags, REP_F_ABBREVIATED | REP_F_DELAY | REP_F_NEWFILE));
         DB_ASSERT(env, rep->sync_state == SYNC_OFF);
 
-        if ((ret = __log_get_oldversion(env, &oldvers)) != 0)
+        ret = __log_get_oldversion(env, &oldvers);
+        if (ret != 0)
             goto errunlock;
         RPRINT(env, (env, DB_VERB_REP_MISC, "rep_start: Found old version log %d", oldvers));
         if (oldvers >= DB_LOGVERSION_MIN) {
             __log_set_version(env, oldvers);
-            if ((ret = __env_init_rec(env, oldvers)) != 0)
+            ret = __env_init_rec(env, oldvers);
+            if (ret != 0)
                 goto errunlock;
             oldvers = __rep_conv_vers(env, oldvers);
             DB_ASSERT(env, oldvers != DB_REPVERSION_INVALID);
@@ -778,7 +788,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * a master.
          */
         if (IS_USING_LEASES(env) && !IS_REP_STARTED(env)) {
-            if ((ret = __rep_lease_expire(env)) != 0)
+            ret = __rep_lease_expire(env);
+            if (ret != 0)
                 goto errunlock;
             /*
              * Since the master is also compensating on its
@@ -812,13 +823,15 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * resolved as commits, we'll redo them when commit
          * records come in.  Aborts will simply be ignored.
          */
-        if ((ret = __rep_abort_prepared(env)) != 0)
+        ret = __rep_abort_prepared(env);
+        if (ret != 0)
             goto errlock;
 
         /*
          * Since we're changing roles we need to init the db.
          */
-        if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+        ret = __db_create_internal(&dbp, env, 0);
+        if (ret != 0)
             goto errlock;
         /*
          * Ignore errors, because if the file doesn't exist,
@@ -856,7 +869,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         /*
          * Announce ourselves and send out our data.
          */
-        if ((ret = __dbt_usercopy(env, dbt)) != 0)
+        ret = __dbt_usercopy(env, dbt);
+        if (ret != 0)
             goto out;
         (void)__rep_send_message(env, DB_EID_BROADCAST, REP_NEWCLIENT, NULL, dbt, 0, 0);
     }
@@ -979,7 +993,8 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         return ret;
 
     uint32_t myflags = DB_INTERNAL_PERSISTENT_DB | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
@@ -1016,7 +1031,8 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
     if (ret != 0)
         goto err;
     if (flags_isset(flags, DB_CREATE)) {
-        if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+        ret = __db_create_internal(&dbp, env, 0);
+        if (ret != 0)
             goto err;
         if ((ret = __db_set_pagesize(dbp, REPSYSDBPGSZ)) != 0)
             goto err;
@@ -1080,7 +1096,8 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
     }
 
     if (startup) {
-        if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+        ret = __db_create_internal(&dbp, env, 0);
+        if (ret != 0)
             goto err;
         /*
          * Prevent in-memory database remove from writing to
@@ -1095,7 +1112,8 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
         (void)__db_remove(dbp, ip, NULL, fname, subdb, DB_FORCE);
     }
 
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         goto err;
     if (which == REP_DB && (ret = __bam_set_bt_compare(dbp, __rep_bt_cmp)) != 0)
         goto err;
@@ -1182,7 +1200,8 @@ static int __rep_abort_prepared(ENV *env)
             return ret;
         for (i = 0; i < count; i++) {
             p = &prep[i];
-            if ((ret = __txn_abort(p->txn)) != 0)
+            ret = __txn_abort(p->txn);
+            if (ret != 0)
                 return ret;
             env->env_rep_handle->region->op_cnt--;
             env->env_rep_handle->region->max_prep_lsn = lp->lsn;
@@ -1224,7 +1243,8 @@ static int __rep_restore_prepared(ENV *env)
     ZERO_LSN(ckp_lsn);
     ZERO_LSN(lsn);
 
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1257,7 +1277,8 @@ static int __rep_restore_prepared(ENV *env)
      * If there is no checkpoint in the log, start off by getting
      * the very first record in the log instead.
      */
-    if ((ret = __txn_getckp(env, &lsn)) == 0) {
+    ret = __txn_getckp(env, &lsn);
+    if (ret == 0) {
         if ((ret = __logc_get(logc, &lsn, &rec, DB_SET)) != 0) {
             __db_errx(env,
                       DB_STR_A("3560", "Checkpoint record at LSN [%lu][%lu] not found", "%lu %lu"),
@@ -1265,7 +1286,8 @@ static int __rep_restore_prepared(ENV *env)
             goto err;
         }
 
-        if ((ret = __txn_ckp_read(env, rec.data, &ckp_args)) == 0) {
+        ret = __txn_ckp_read(env, rec.data, &ckp_args);
+        if (ret == 0) {
             ckp_lsn = ckp_args->ckp_lsn;
             free(ckp_args);
         }
@@ -1504,7 +1526,8 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
                    "DB_ENV->rep_set_nsites: cannot call from Replication Manager application"));
         return EINVAL;
     }
-    if ((ret = __rep_set_nsites_int(env, n)) == 0)
+    ret = __rep_set_nsites_int(env, n);
+    if (ret == 0)
         APP_SET_BASEAPI(env);
     return ret;
 }
@@ -1860,7 +1883,8 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
         return EINVAL;
     }
 
-    if ((ret = __rep_set_transport_int(env, eid, f_send)) == 0)
+    ret = __rep_set_transport_int(env, eid, f_send);
+    if (ret == 0)
         /*
          * Setting a non-repmgr send function makes this a base API
          * application.
@@ -2002,7 +2026,8 @@ int __rep_flush(DB_ENV *dbenv)
 
     ENV_ENTER(env, ip);
 
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
 
     memset(&rec, 0, sizeof(rec));
@@ -2255,7 +2280,8 @@ static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_time
     if ((waiter = SH_TAILQ_FIRST(&rep->free_waiters, __rep_waiter)) == NULL) {
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        if ((ret = __env_alloc(env->env_reginfo, sizeof(struct __rep_waiter), &waiter)) == 0) {
+        ret = __env_alloc(env->env_reginfo, sizeof(struct __rep_waiter), &waiter);
+        if (ret == 0) {
             memset(waiter, 0, sizeof(*waiter));
             if ((ret = __mutex_alloc(env, MTX_REP_WAITER, DB_MUTEX_SELF_BLOCK,
                                      &waiter->mtx_repwait)) != 0)
@@ -2567,7 +2593,8 @@ retry:
     data_dbt.data = data_buf;
     data_dbt.ulen = __REP_LSN_HIST_DATA_SIZE;
     f_set(&(&data_dbt)->flags, DB_DBT_USERMEM);
-    if ((ret = __dbc_get(*dbc, &key_dbt, &data_dbt, flags)) != 0) {
+    ret = __dbc_get(*dbc, &key_dbt, &data_dbt, flags);
+    if (ret != 0) {
         if ((ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED) &&
             ++tries < 5) { /* Limit of 5 is an arbitrary choice. */
             ret = __dbc_close(*dbc);

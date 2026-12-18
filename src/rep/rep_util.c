@@ -112,7 +112,8 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
                      "bulk_msg: Record %lu (%#lx) doesn't fit.  Send %lu (%#lx) now.",
                      (u_long)recsize, (u_long)recsize, (u_long)bulk->len, (u_long)bulk->len));
         STAT(rep->stat.st_bulk_fills++);
-        if ((ret = __rep_send_bulk(env, bulk, flags)) != 0) {
+        ret = __rep_send_bulk(env, bulk, flags);
+        if (ret != 0) {
             if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
                 return DB_RUNRECOVERY;
             return ret;
@@ -218,7 +219,8 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
      * Unlocked the mutex and now send the message.
      */
     STAT(rep->stat.st_bulk_transfers++);
-    if ((ret = __rep_send_message(env, bulkp->eid, bulkp->type, &bulkp->lsn, &dbt, ctlflags, 0)) !=
+    ret = __rep_send_message(env, bulkp->eid, bulkp->type, &bulkp->lsn, &dbt, ctlflags, 0);
+    if (ret !=
         0)
         ret = DB_REP_UNAVAIL;
 
@@ -245,7 +247,8 @@ int __rep_bulk_alloc(ENV *env, REP_BULK *bulkp, int eid, uintptr_t *offp, uint32
     memset(bulkp, 0, sizeof(REP_BULK));
     *offp = *flagsp = 0;
     bulkp->len = MEGABYTE;
-    if ((ret = __os_malloc(env, bulkp->len, &bulkp->addr)) != 0)
+    ret = __os_malloc(env, bulkp->len, &bulkp->addr);
+    if (ret != 0)
         return ret;
 
     /*
@@ -547,7 +550,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG))
             goto lckout;
 
-        if ((ret = __rep_lockout_msg(env, rep, 1)) != 0)
+        ret = __rep_lockout_msg(env, rep, 1);
+        if (ret != 0)
             goto errlck;
 
         (void)__memp_set_config(env->env_dbenv, DB_MEMP_SYNC_INTERRUPT, 1);
@@ -578,7 +582,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
                 vers = cntrl->log_version;
             RPRINT(env, (env, DB_VERB_REP_MISC, "newmaster: Setting log version to %d", vers));
             __log_set_version(env, vers);
-            if ((ret = __env_init_rec(env, vers)) != 0)
+            ret = __env_init_rec(env, vers);
+            if (ret != 0)
                 goto errlck;
         }
 
@@ -641,7 +646,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
                      (u_long)rep->gen, (u_long)cntrl->gen, eid));
         SET_GEN(cntrl->gen);
         rep->mgen = cntrl->gen;
-        if ((ret = __rep_notify_threads(env, AWAIT_GEN)) != 0)
+        ret = __rep_notify_threads(env, AWAIT_GEN);
+        if (ret != 0)
             goto errlck;
         (void)__rep_write_gen(env, rep, rep->gen);
         if (rep->egen <= rep->gen)
@@ -660,7 +666,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          */
         if (fld_isset(rep->config, REP_C_DELAYCLIENT))
             f_set(&rep->flags, REP_F_DELAY);
-        if ((ret = __rep_lockout_archive(env, rep)) != 0)
+        ret = __rep_lockout_archive(env, rep);
+        if (ret != 0)
             goto errlck;
         rep->sync_state = SYNC_VERIFY;
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
@@ -713,7 +720,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
      * records from the master.
      */
     if (IS_INIT_LSN(lsn) || IS_ZERO_LSN(lsn)) {
-        if ((ret = __rep_newmaster_empty(env, eid)) != 0)
+        ret = __rep_newmaster_empty(env, eid);
+        if (ret != 0)
             goto err;
         goto newmaster_complete;
     }
@@ -725,7 +733,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
      * far ahead of the master and the client will start over.
      */
     if (cntrl->lsn.file < lsn.file) {
-        if ((ret = __log_cursor(env, &logc)) != 0)
+        ret = __log_cursor(env, &logc);
+        if (ret != 0)
             goto err;
         ret = __logc_get(logc, &first_lsn, &dbt, DB_FIRST);
         if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
@@ -737,7 +746,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         if (cntrl->lsn.file < first_lsn.file)
             goto notfound;
     }
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         goto err;
     ret = __rep_log_backup(env, logc, &lsn, REP_REC_PERM);
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
@@ -801,7 +811,8 @@ notfound:
     REP_SYSTEM_LOCK(env);
     (void)time(&renv->rep_timestamp);
     REP_SYSTEM_UNLOCK(env);
-    if ((ret = __rep_newmaster_empty(env, eid)) != 0)
+    ret = __rep_newmaster_empty(env, eid);
+    if (ret != 0)
         goto err;
 newmaster_complete:
     return DB_REP_NEWMASTER;
@@ -1342,7 +1353,8 @@ static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t fiel
 
     fld_set(&(rep->lockout_flags), lockout_flag);
     for (wait_cnt = 0; *fieldp > field_val;) {
-        if ((ret = __rep_notify_threads(env, LOCKOUT)) != 0)
+        ret = __rep_notify_threads(env, LOCKOUT);
+        if (ret != 0)
             return ret;
         REP_SYSTEM_UNLOCK(env);
         /* We're spinning - environment may be hung.  Check if
@@ -2220,7 +2232,8 @@ int __rep_notify_threads(ENV *env, rep_waitreason_t wake_reason)
              * caller has ensured that it is holding the appropriate
              * mutexes depending on the wake_reason.
              */
-            if ((ret = __rep_check_goal(env, goal)) == 0)
+            ret = __rep_check_goal(env, goal);
+            if (ret == 0)
                 wake = 1;
             else if (ret == DB_TIMEOUT)
                 ret = 0;
@@ -2407,7 +2420,8 @@ retry:
     data_dbt.data = data_buf;
     data_dbt.ulen = __REP_LSN_HIST_DATA_SIZE;
     f_set(&(&data_dbt)->flags, DB_DBT_USERMEM);
-    if ((ret = __dbc_get(dbc, &key_dbt, &data_dbt, flags)) != 0) {
+    ret = __dbc_get(dbc, &key_dbt, &data_dbt, flags);
+    if (ret != 0) {
         if ((ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED) &&
             ++tries < 5) /* Limit of 5 is an arbitrary choice. */
             ret = 0;

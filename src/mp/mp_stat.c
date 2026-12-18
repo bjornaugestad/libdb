@@ -67,7 +67,8 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
     if (gspp != NULL) {
         *gspp = NULL;
 
-        if ((ret = __os_umalloc(env, sizeof(**gspp), gspp)) != 0)
+        ret = __os_umalloc(env, sizeof(**gspp), gspp);
+        if (ret != 0)
             return ret;
         memset(*gspp, 0, sizeof(**gspp));
         sp = *gspp;
@@ -162,7 +163,8 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
         /* Count the MPOOLFILE structures. */
         i = 0;
         len = 0;
-        if ((ret = __memp_walk_files(env, mp, __memp_count_files, &len, &i, flags)) != 0)
+        ret = __memp_walk_files(env, mp, __memp_count_files, &len, &i, flags);
+        if (ret != 0)
             return ret;
 
         if (i == 0)
@@ -170,7 +172,8 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
         len += sizeof(DB_MPOOL_FSTAT *); /* Trailing NULL */
 
         /* Allocate space */
-        if ((ret = __os_umalloc(env, len, fspp)) != 0)
+        ret = __os_umalloc(env, len, fspp);
+        if (ret != 0)
             return ret;
 
         tfsp = *fspp;
@@ -180,7 +183,8 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
          * Files may have been opened since we counted, don't walk
          * off the end of the allocated space.
          */
-        if ((ret = __memp_walk_files(env, mp, __memp_get_files, &tfsp, &i, flags)) != 0)
+        ret = __memp_walk_files(env, mp, __memp_get_files, &tfsp, &i, flags);
+        if (ret != 0)
             return ret;
 
         *++tfsp = NULL;
@@ -324,7 +328,8 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
     DB_MPOOL_STAT *gsp;
     int ret;
 
-    if ((ret = __memp_stat(env, &gsp, &fsp, flags)) != 0)
+    ret = __memp_stat(env, &gsp, &fsp, flags);
+    if (ret != 0)
         return ret;
 
     if (flags_isset(flags, DB_STAT_ALL))
@@ -481,7 +486,8 @@ static int __memp_print_all(ENV *env, uint32_t flags)
         __db_msg(env, "Cache #%d:", i + 1);
         if (i > 0)
             __env_alloc_print(&dbmp->reginfo[i], flags);
-        if ((ret = __memp_print_hash(env, dbmp, &dbmp->reginfo[i], fmap, flags)) != 0)
+        ret = __memp_print_hash(env, dbmp, &dbmp->reginfo[i], fmap, flags);
+        if (ret != 0)
             break;
     }
 

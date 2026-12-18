@@ -121,7 +121,8 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
         goto err;
     case DB_ARCH_LOG:
         memset(&rec, 0, sizeof(rec));
-        if ((ret = __log_cursor(env, &logc)) != 0)
+        ret = __log_cursor(env, &logc);
+        if (ret != 0)
             goto err;
 #ifdef UMRW
         ZERO_LSN(stable_lsn);
@@ -160,7 +161,8 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
 #define LIST_INCREMENT 64
     /* Get some initial space. */
     array_size = 64;
-    if ((ret = __os_malloc(env, sizeof(char *) * array_size, &array)) != 0)
+    ret = __os_malloc(env, sizeof(char *) * array_size, &array);
+    if (ret != 0)
         goto err;
     array[0] = NULL;
 
@@ -180,16 +182,19 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
 
         if (n >= array_size - 2) {
             array_size += LIST_INCREMENT;
-            if ((ret = __os_realloc(env, sizeof(char *) * array_size, &array)) != 0)
+            ret = __os_realloc(env, sizeof(char *) * array_size, &array);
+            if (ret != 0)
                 goto err;
         }
 
         if (pref != NULL) {
-            if ((ret = __absname(env, pref, name, &array[n])) != 0)
+            ret = __absname(env, pref, name, &array[n]);
+            if (ret != 0)
                 goto err;
             free(name);
         } else if ((p = __db_rpath(name)) != NULL) {
-            if ((ret = __os_strdup(env, p + 1, &array[n])) != 0)
+            ret = __os_strdup(env, p + 1, &array[n]);
+            if (ret != 0)
                 goto err;
             free(name);
         } else
@@ -207,7 +212,8 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     qsort(array, (size_t)n, sizeof(char *), __cmpfunc);
 
     /* Rework the memory. */
-    if ((ret = __usermem(env, &array)) != 0)
+    ret = __usermem(env, &array);
+    if (ret != 0)
         goto err;
 
     if (listp != NULL)
@@ -243,7 +249,8 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
     ret = 0;
     memset(&rec, 0, sizeof(rec));
     if (!TXN_ON(env)) {
-        if ((ret = __log_get_cached_ckp_lsn(env, stable_lsn)) != 0)
+        ret = __log_get_cached_ckp_lsn(env, stable_lsn);
+        if (ret != 0)
             goto err;
         /*
          * No need to check for a return value of DB_NOTFOUND;
@@ -263,7 +270,8 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
         }
     } else if ((ret = __txn_getckp(env, stable_lsn)) != 0)
         goto err;
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         goto err;
     /*
      * Read checkpoint records until we find one that is on disk,
@@ -339,12 +347,14 @@ static int __build_data(ENV *env, char *pref, char ***listp)
 
     /* Get some initial space. */
     array_size = 64;
-    if ((ret = __os_malloc(env, sizeof(char *) * array_size, &array)) != 0)
+    ret = __os_malloc(env, sizeof(char *) * array_size, &array);
+    if (ret != 0)
         return ret;
     array[0] = NULL;
 
     memset(&rec, 0, sizeof(rec));
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
     for (n = 0; (ret = __logc_get(logc, &lsn, &rec, DB_PREV)) == 0;) {
         if (rec.size < sizeof(rectype)) {
@@ -356,7 +366,8 @@ static int __build_data(ENV *env, char *pref, char ***listp)
         LOGCOPY_32(env, &rectype, rec.data);
         if (rectype != DB___dbreg_register)
             continue;
-        if ((ret = __dbreg_register_read(env, rec.data, &argp)) != 0) {
+        ret = __dbreg_register_read(env, rec.data, &argp);
+        if (ret != 0) {
             ret = EINVAL;
             __db_errx(env, DB_STR("2573", "DB_ENV->log_archive: unable to read log record"));
             break;
@@ -364,24 +375,29 @@ static int __build_data(ENV *env, char *pref, char ***listp)
 
         if (n >= array_size - 2) {
             array_size += LIST_INCREMENT;
-            if ((ret = __os_realloc(env, sizeof(char *) * array_size, &array)) != 0)
+            ret = __os_realloc(env, sizeof(char *) * array_size, &array);
+            if (ret != 0)
                 goto free_continue;
         }
 
-        if ((ret = __os_strdup(env, argp->name.data, &array[n++])) != 0)
+        ret = __os_strdup(env, argp->name.data, &array[n++]);
+        if (ret != 0)
             goto free_continue;
         array[n] = NULL;
 
         if (argp->ftype == DB_QUEUE) {
-            if ((ret = __qam_extent_names(env, argp->name.data, &list)) != 0)
+            ret = __qam_extent_names(env, argp->name.data, &list);
+            if (ret != 0)
                 goto q_err;
             for (lp = list; lp != NULL && *lp != NULL; lp++) {
                 if (n >= array_size - 2) {
                     array_size += LIST_INCREMENT;
-                    if ((ret = __os_realloc(env, sizeof(char *) * array_size, &array)) != 0)
+                    ret = __os_realloc(env, sizeof(char *) * array_size, &array);
+                    if (ret != 0)
                         goto q_err;
                 }
-                if ((ret = __os_strdup(env, *lp, &array[n++])) != 0)
+                ret = __os_strdup(env, *lp, &array[n++]);
+                if (ret != 0)
                     goto q_err;
                 array[n] = NULL;
             }
@@ -463,7 +479,8 @@ free_continue:
     array[last] = NULL;
 
     /* Rework the memory. */
-    if ((ret = __usermem(env, &array)) != 0)
+    ret = __usermem(env, &array);
+    if (ret != 0)
         goto err1;
 
     *listp = array;
@@ -501,7 +518,8 @@ static int __absname(ENV *env, char *pref, char *name, char **newnamep)
     size_t l_pref = isabspath ? 0 : strlen(pref);
 
     /* Malloc space for concatenating the two. */
-    if ((ret = __os_malloc(env, l_pref + l_name + 2, &newname)) != 0)
+    ret = __os_malloc(env, l_pref + l_name + 2, &newname);
+    if (ret != 0)
         return ret;
     *newnamep = newname;
 
@@ -532,7 +550,8 @@ static int __usermem(ENV *env, char ***listp)
     len += sizeof(char *);
 
     /* Allocate it and set up the pointers. */
-    if ((ret = __os_umalloc(env, len, &array)) != 0)
+    ret = __os_umalloc(env, len, &array);
+    if (ret != 0)
         return ret;
 
     strp = (char *)(array + (orig - *listp) + 1);

@@ -83,7 +83,8 @@ int __db_verify_internal(DB *dbp, const char *fname, const char *dname, void *ha
 
     ENV_ENTER(env, ip);
 
-    if ((ret = __db_verify_arg(dbp, dname, handle, flags)) == 0)
+    ret = __db_verify_arg(dbp, dname, handle, flags);
+    if (ret == 0)
         ret = __db_verify(dbp, ip, fname, dname, handle, callback, NULL, NULL, flags);
 
     /* Db.verify is a DB handle destructor. */
@@ -177,7 +178,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * 1024-byte pagesize is probably not going to be a big hit,
      * and will make us fit better into small spaces.
      */
-    if ((ret = __db_vrfy_dbinfo_create(env, ip, 1024, &vdp)) != 0)
+    ret = __db_vrfy_dbinfo_create(env, ip, 1024, &vdp);
+    if (ret != 0)
         goto err;
 
     /*
@@ -190,7 +192,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
 
     if (name != NULL) {
         /* Find the real name of the file. */
-        if ((ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name)) != 0)
+        ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name);
+        if (ret != 0)
             goto err;
 
         /*
@@ -211,7 +214,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
     }
 
     /* Verify the metadata page 0; set pagesize and type. */
-    if ((ret = __db_vrfy_pagezero(dbp, vdp, fhp, subdb, flags)) != 0) {
+    ret = __db_vrfy_pagezero(dbp, vdp, fhp, subdb, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -249,7 +253,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * use this later to verify the metadata page.  We don't verify now
      * because the data from __db_vrfy_pagezero could be stale.
      */
-    if ((ret = __memp_get_last_pgno(dbp->mpf, &vdp->last_pgno)) != 0)
+    ret = __memp_get_last_pgno(dbp->mpf, &vdp->last_pgno);
+    if (ret != 0)
         goto err;
     /*
      * DB_ORDERCHKONLY is a special case;  our file consists of
@@ -276,7 +281,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * with key "UNKNOWN".
      */
     if (flags_isset(flags, DB_SALVAGE)) {
-        if ((ret = __db_salvage_init(vdp)) != 0)
+        ret = __db_salvage_init(vdp);
+        if (ret != 0)
             goto err;
 
         /*
@@ -300,7 +306,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
     }
 
     /* Walk all the pages, if a page cannot be read, verify structure. */
-    if ((ret = __db_vrfy_walkpages(dbp, vdp, handle, callback, flags)) != 0) {
+    ret = __db_vrfy_walkpages(dbp, vdp, handle, callback, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else if (ret != DB_PAGE_NOTFOUND)
@@ -322,7 +329,8 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * state-saving database.
      */
     if (flags_isset(flags, DB_SALVAGE)) {
-        if ((ret = __db_salvage_unknowns(dbp, vdp, handle, callback, flags)) != 0)
+        ret = __db_salvage_unknowns(dbp, vdp, handle, callback, flags);
+        if (ret != 0)
             isbad = 1;
     }
 
@@ -465,13 +473,15 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     meta = (DBMETA *)mbuf;
     dbp->type = DB_UNKNOWN;
 
-    if ((ret = __db_vrfy_getpagezero(dbp, fhp, name, mbuf, flags)) != 0)
+    ret = __db_vrfy_getpagezero(dbp, fhp, name, mbuf, flags);
+    if (ret != 0)
         return ret;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, PGNO_BASE_MD, &pip)) != 0)
         return ret;
 
-    if ((ret = __db_chk_meta(env, dbp, meta, 1)) != 0) {
+    ret = __db_chk_meta(env, dbp, meta, 1);
+    if (ret != 0) {
         EPRINT((env, DB_STR_A("0522", "Page %lu: metadata page corrupted", "%lu"),
                 (u_long)PGNO_BASE_MD));
         isbad = 1;
@@ -617,7 +627,8 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
 
     pip->free = freelist;
 
-    if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
+    ret = __db_vrfy_putpageinfo(env, vdp, pip);
+    if (ret != 0)
         return ret;
 
     /* Set up the dbp's fileid.  We don't use the regular open path. */
@@ -663,13 +674,15 @@ static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
          */
         if ((t_ret = __memp_fget(mpf, &i, vdp->thread_info, NULL, 0, &h)) != 0) {
             if (dbp->type == DB_HASH || (dbp->type == DB_QUEUE && f_isset(dbp->flags, DB_AM_INMEM))) {
-                if ((t_ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
+                t_ret = __db_vrfy_getpageinfo(vdp, i, &pip);
+                if (t_ret != 0)
                     goto err1;
                 pip->type = P_INVALID;
                 pip->pgno = i;
                 f_clear(&pip->flags, VRFY_IS_ALLZEROES);
                 f_set(&pip->flags, VRFY_NONEXISTENT);
-                if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
+                t_ret = __db_vrfy_putpageinfo(env, vdp, pip);
+                if (t_ret != 0)
                     goto err1;
                 continue;
             }
@@ -699,7 +712,8 @@ err1:
              * bomb hits.  May as well return that something
              * was screwy, however.
              */
-            if ((t_ret = __db_salvage_pg(dbp, vdp, i, h, handle, callback, flags)) != 0) {
+            t_ret = __db_salvage_pg(dbp, vdp, i, h, handle, callback, flags);
+            if (t_ret != 0) {
                 if (ret == 0)
                     ret = t_ret;
                 isbad = 1;
@@ -796,7 +810,8 @@ err1:
          * Just as with the page get, bail if and only if we're
          * not salvaging.
          */
-        if ((t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0) {
+        t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority);
+        if (t_ret != 0) {
             if (ret == 0)
                 ret = t_ret;
             if (!flags_isset(flags, DB_SALVAGE))
@@ -882,10 +897,12 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
          * thus far, sound, it's safe to walk the tree of subdatabases.
          * Do so, and verify the structure of the databases within.
          */
-        if ((ret = __db_vrfy_getpageinfo(vdp, 0, &pip)) != 0)
+        ret = __db_vrfy_getpageinfo(vdp, 0, &pip);
+        if (ret != 0)
             goto err;
         hassubs = f_isset(pip->flags, VRFY_HAS_SUBDBS) ? 1 : 0;
-        if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
+        ret = __db_vrfy_putpageinfo(env, vdp, pip);
+        if (ret != 0)
             goto err;
         pip = NULL;
 
@@ -951,9 +968,11 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
      * pagesoff the end of database.
      */
     for (i = 0; i < vdp->last_pgno + 1; i++) {
-        if ((ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
+        ret = __db_vrfy_getpageinfo(vdp, i, &pip);
+        if (ret != 0)
             goto err;
-        if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, i, &p)) != 0)
+        ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, i, &p);
+        if (ret != 0)
             goto err;
         if (pip->type == P_OVERFLOW) {
             if ((uint32_t)p != pip->refcount) {
@@ -978,7 +997,8 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
             EPRINT((env, DB_STR_A("0535", "Page %lu: totally zeroed page", "%lu"), (u_long)i));
             isbad = 1;
         }
-        if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
+        ret = __db_vrfy_putpageinfo(env, vdp, pip);
+        if (ret != 0)
             goto err;
         pip = NULL;
     }
@@ -1023,7 +1043,8 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
 
     ENV *env = dbp->env;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     pip->pgno = pgno;
@@ -1104,7 +1125,8 @@ static int __db_vrfy_invalid(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno,
 
     ENV *env = dbp->env;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
     pip->next_pgno = pip->prev_pgno = 0;
 
@@ -1137,7 +1159,8 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
 
     ENV *env = dbp->env;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
     isbad = 0;
 
@@ -1272,7 +1295,8 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
     isbad = 0;
     ENV *env = dbp->env;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     /* type plausible for a meta page */
@@ -1406,11 +1430,13 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
     DB *pgset = vdp->pgset;
     DB_ASSERT(env, pgset != NULL);
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, meta, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, meta, &pip);
+    if (ret != 0)
         return ret;
     for (next_pgno = pip->free; next_pgno != PGNO_INVALID; next_pgno = pip->next_pgno) {
         cur_pgno = pip->pgno;
-        if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
+        t_ret = __db_vrfy_putpageinfo(env, vdp, pip);
+        if (t_ret != 0)
             return t_ret;
 
         /* This shouldn't happen, but just in case. */
@@ -1430,7 +1456,8 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
             ret = DB_VERIFY_BAD;
         }
         /* Detect cycles. */
-        if ((t_ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, next_pgno, &p)) != 0)
+        t_ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, next_pgno, &p);
+        if (t_ret != 0)
             return t_ret;
         if (p != 0) {
             EPRINT((env,
@@ -1439,10 +1466,12 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
                     (u_long)cur_pgno, (u_long)next_pgno));
             return DB_VERIFY_BAD;
         }
-        if ((t_ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, next_pgno)) != 0)
+        t_ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, next_pgno);
+        if (t_ret != 0)
             return t_ret;
 
-        if ((t_ret = __db_vrfy_getpageinfo(vdp, next_pgno, &pip)) != 0)
+        t_ret = __db_vrfy_getpageinfo(vdp, next_pgno, &pip);
+        if (t_ret != 0)
             return t_ret;
 
         if (pip->type != P_INVALID) {
@@ -1502,10 +1531,12 @@ static int __db_vrfy_subdbs(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, uint3
             isbad = 1;
             goto err;
         }
-        if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &pip)) != 0)
+        ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &pip);
+        if (ret != 0)
             goto err;
         type = pip->type;
-        if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
+        ret = __db_vrfy_putpageinfo(env, vdp, pip);
+        if (ret != 0)
             goto err;
         switch (type) {
         case P_BTREEMETA:
@@ -1619,7 +1650,8 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
     if ((ret = __memp_fget(mpf, &meta_pgno, vdp->thread_info, NULL, 0, &h)) != 0)
         goto err;
 
-    if ((ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset)) != 0)
+    ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset);
+    if (ret != 0)
         goto err;
 
     switch (page_get_type(h)) {
@@ -1630,7 +1662,8 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
             ret = 0;
             goto err;
         }
-        if ((ret = __db_meta2pgset(dbp, vdp, meta_pgno, flags, pgset)) != 0)
+        ret = __db_meta2pgset(dbp, vdp, meta_pgno, flags, pgset);
+        if (ret != 0)
             goto err;
         if ((ret = __db_cursor_int(pgset, NULL, vdp->txn, dbp->type, PGNO_INVALID, 0,
                                    DB_LOCK_INVALIDID, &pgsc)) != 0)
@@ -1641,7 +1674,8 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
             if ((ret = __bam_vrfy_itemorder(dbp, NULL, vdp->thread_info, currpg, p, page_get_entries(currpg),
                                             1, f_isset((&btmeta->dbmeta)->flags, BTM_DUP), flags)) != 0)
                 goto err;
-            if ((ret = __memp_fput(mpf, vdp->thread_info, currpg, dbp->priority)) != 0)
+            ret = __memp_fput(mpf, vdp->thread_info, currpg, dbp->priority);
+            if (ret != 0)
                 goto err;
             currpg = NULL;
         }
@@ -1687,11 +1721,13 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
             while (pgno != PGNO_INVALID) {
                 if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &currpg)) != 0)
                     goto err;
-                if ((ret = __ham_vrfy_hashing(pgsc, page_get_entries(currpg), hmeta, bucket, pgno, flags,
-                                              h_internal->h_hash)) != 0)
+                ret = __ham_vrfy_hashing(pgsc, page_get_entries(currpg), hmeta, bucket, pgno, flags,
+                                              h_internal->h_hash);
+                if (ret != 0)
                     goto err;
                 pgno = page_get_next_pgno(currpg);
-                if ((ret = __memp_fput(mpf, vdp->thread_info, currpg, dbp->priority)) != 0)
+                ret = __memp_fput(mpf, vdp->thread_info, currpg, dbp->priority);
+                if (ret != 0)
                     goto err;
                 currpg = NULL;
             }
@@ -1831,7 +1867,8 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
      * the first database in a multi-database file, that database simply
      * contains a list of subdatabases.
      */
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
     if (!f_isset(pip->flags, VRFY_HAS_SUBDBS) && !flags_isset(flags, DB_VERIFY_PARTITION))
         ret = __db_prheader(dbp, NULL, 0, keyflag, handle, callback, vdp, pgno);
@@ -1895,7 +1932,8 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
 
     DB_INIT_DBT(unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
 
-    if ((ret = __os_malloc(env, dbp->pgsize, &ovflbuf)) != 0)
+    ret = __os_malloc(env, dbp->pgsize, &ovflbuf);
+    if (ret != 0)
         return ret;
     ovfl_bufsz = dbp->pgsize;
 
@@ -2125,7 +2163,8 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
     ENV *env = dbp->env;
     isbad = 0;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     switch (pip->type) {
@@ -2166,7 +2205,8 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
         break;
     }
 
-    if ((ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0)
+    ret = __db_vrfy_putpageinfo(env, vdp, pip);
+    if (ret != 0)
         return ret;
     return isbad == 1 ? DB_VERIFY_BAD : 0;
 }
@@ -2216,7 +2256,8 @@ int __db_salvage_duptree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, vo
         /*
          * We have a known-healthy internal page.  Walk it.
          */
-        if ((ret = __bam_salvage_walkdupint(dbp, vdp, h, key, handle, callback, flags)) != 0)
+        ret = __bam_salvage_walkdupint(dbp, vdp, h, key, handle, callback, flags);
+        if (ret != 0)
             goto err;
         break;
     case P_LRECNO:
@@ -2287,7 +2328,8 @@ static int __db_salvage_all(DB *dbp, VRFY_DBINFO *vdp, void *handle,
      * walk each of the valid ones, salvaging subdbs as we go.  If any
      * prove invalid, just drop them;  we'll pick them up on a later pass.
      */
-    if ((ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset)) != 0)
+    ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset);
+    if (ret != 0)
         goto err;
     if ((ret = __db_meta2pgset(dbp, vdp, PGNO_BASE_MD, flags, pgset)) != 0)
         goto err;
@@ -2359,7 +2401,8 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
              * name so long it overflows.  Ick.
              */
             bo = (BOVERFLOW *)bkkey;
-            if ((ret = __db_safe_goff(dbp, vdp, bo->pgno, &key, &subdbname, &ovfl_bufsz, flags)) !=
+            ret = __db_safe_goff(dbp, vdp, bo->pgno, &key, &subdbname, &ovfl_bufsz, flags);
+            if (ret !=
                 0) {
                 err_ret = DB_VERIFY_BAD;
                 continue;
@@ -2367,14 +2410,16 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
 
             /* Nul-terminate it. */
             if (ovfl_bufsz < key.size + 1) {
-                if ((ret = __os_realloc(env, key.size + 1, &subdbname)) != 0)
+                ret = __os_realloc(env, key.size + 1, &subdbname);
+                if (ret != 0)
                     goto err;
                 ovfl_bufsz = key.size + 1;
             }
             subdbname[key.size] = '\0';
         } else if (b_type(bkkey->type) == B_KEYDATA) {
             if (ovfl_bufsz < (uint32_t)bkkey->len + 1) {
-                if ((ret = __os_realloc(env, bkkey->len + 1, &subdbname)) != 0)
+                ret = __os_realloc(env, bkkey->len + 1, &subdbname);
+                if (ret != 0)
                     goto err;
                 ovfl_bufsz = bkkey->len + 1;
             }
@@ -2411,7 +2456,8 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
          * the various state info (such as the presence of dups)
          * that we need for __db_prheader().
          */
-        if ((ret = __db_vrfy_common(dbp, vdp, subpg, meta_pgno, flags)) != 0) {
+        ret = __db_vrfy_common(dbp, vdp, subpg, meta_pgno, flags);
+        if (ret != 0) {
             err_ret = ret;
             (void)__memp_fput(mpf, vdp->thread_info, subpg, dbp->priority);
             continue;
@@ -2437,21 +2483,25 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
             continue;
         }
 
-        if ((ret = __memp_fput(mpf, vdp->thread_info, subpg, dbp->priority)) != 0) {
+        ret = __memp_fput(mpf, vdp->thread_info, subpg, dbp->priority);
+        if (ret != 0) {
             err_ret = ret;
             continue;
         }
 
         /* Print a subdatabase header. */
-        if ((ret = __db_prheader(dbp, subdbname, 0, 0, handle, callback, vdp, meta_pgno)) != 0)
+        ret = __db_prheader(dbp, subdbname, 0, 0, handle, callback, vdp, meta_pgno);
+        if (ret != 0)
             goto err;
 
         /* Salvage meta_pgno's tree. */
-        if ((ret = __db_salvage(dbp, vdp, meta_pgno, handle, callback, flags)) != 0)
+        ret = __db_salvage(dbp, vdp, meta_pgno, handle, callback, flags);
+        if (ret != 0)
             err_ret = ret;
 
         /* Print a subdatabase footer. */
-        if ((ret = __db_prfooter(handle, callback)) != 0)
+        ret = __db_prfooter(handle, callback);
+        if (ret != 0)
             goto err;
     }
 
@@ -2465,7 +2515,8 @@ err:
     if (pgset != NULL && (t_ret = __db_close(pgset, NULL, 0)) != 0)
         ret = t_ret;
 
-    if ((t_ret = __db_salvage_markdone(vdp, page_get_pgno(master))) != 0)
+    t_ret = __db_salvage_markdone(vdp, page_get_pgno(master));
+    if (t_ret != 0)
         return t_ret;
 
     return ((err_ret != 0) ? err_ret : ret);
@@ -2489,11 +2540,13 @@ static int __db_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *ha
     DB *pgset = NULL;
     DBC *dbc = NULL;
 
-    if ((ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset)) != 0)
+    ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset);
+    if (ret != 0)
         goto err;
 
     /* Get all page numbers referenced from this meta page. */
-    if ((ret = __db_meta2pgset(dbp, vdp, meta_pgno, flags, pgset)) != 0) {
+    ret = __db_meta2pgset(dbp, vdp, meta_pgno, flags, pgset);
+    if (ret != 0) {
         err_ret = ret;
         goto err;
     }
@@ -2525,7 +2578,8 @@ static int __db_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *ha
             continue;
         }
 
-        if ((ret = __db_salvage_pg(dbp, vdp, p, subpg, handle, callback, flags)) != 0)
+        ret = __db_salvage_pg(dbp, vdp, p, subpg, handle, callback, flags);
+        if (ret != 0)
             err_ret = ret;
 
         if (dbp->type == DB_QUEUE)
@@ -2589,7 +2643,8 @@ static int __db_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t f
         break;
     }
 
-    if ((t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority)) != 0)
+    t_ret = __memp_fput(mpf, vdp->thread_info, h, dbp->priority);
+    if (t_ret != 0)
         return t_ret;
     return ret;
 }

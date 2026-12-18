@@ -52,7 +52,8 @@ static int __env_lsn_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int e
     int t_ret, ret;
 
     /* Create the DB object. */
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         return ret;
 
     /* If configured with a password, the databases are encrypted. */
@@ -103,7 +104,8 @@ int __db_lsn_reset(DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip)
     /* Reset the LSN on every page of the database file. */
     for (pgno = 0; (ret = __memp_fget(mpf, &pgno, ip, NULL, DB_MPOOL_DIRTY, &pagep)) == 0; ++pgno) {
         LSN_NOT_LOGGED(pagep->lsn);
-        if ((ret = __memp_fput(mpf, ip, pagep, DB_PRIORITY_UNCHANGED)) != 0)
+        ret = __memp_fput(mpf, ip, pagep, DB_PRIORITY_UNCHANGED);
+        if (ret != 0)
             break;
     }
 

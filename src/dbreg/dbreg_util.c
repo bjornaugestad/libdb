@@ -589,7 +589,8 @@ skip_open:
             cstat = TXN_EXPECTED;
 
         /* Assign the specific dbreg id to this dbp. */
-        if ((ret = __dbreg_assign_id(dbp, ndx, 0)) != 0)
+        ret = __dbreg_assign_id(dbp, ndx, 0);
+        if (ret != 0)
             goto err;
 
         /*
@@ -689,7 +690,8 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
     DB *dbp;
     int ret;
 
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         return ret;
     f_set(&dbp->flags, DB_AM_RECOVER);
     ret = __db_open(dbp, NULL, NULL, name, NULL, DB_BTREE, 0, DB_MODE_600, PGNO_BASE_MD);
@@ -751,7 +753,8 @@ int __dbreg_lazy_id(DB *dbp)
     if ((ret = __txn_begin(env, NULL, NULL, &txn, DB_IGNORE_LEASE)) != 0)
         goto err;
 
-    if ((ret = __dbreg_get_id(dbp, txn, &id)) != 0) {
+    ret = __dbreg_get_id(dbp, txn, &id);
+    if (ret != 0) {
         (void)__txn_abort(txn);
         goto err;
     }

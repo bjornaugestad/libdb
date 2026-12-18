@@ -238,7 +238,8 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
         ret = EINVAL;
     else {
         if (len != 0 && (*memsize == 0 || *memsize < len)) {
-            if ((ret = __os_realloc(env, len, memp)) == 0)
+            ret = __os_realloc(env, len, memp);
+            if (ret == 0)
                 *memsize = len;
             else
                 *memsize = 0;

@@ -62,7 +62,8 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
      * transaction usage.
      */
     if (IS_ENV_AUTO_COMMIT(env, txn, flags)) {
-        if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
+        ret = __db_txn_auto_init(env, ip, &txn);
+        if (ret != 0)
             goto err;
         txn_local = 1;
     } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset(txn->flags, TXN_FAMILY))) {
@@ -75,7 +76,8 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     }
     flags_clear(&flags, DB_AUTO_COMMIT);
 
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         goto err;
     if (flags_isset(flags, DB_TXN_NOT_DURABLE) && (ret = __db_set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
@@ -281,7 +283,8 @@ int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
     (void)__memp_set_flags(dbp->mpf, DB_MPOOL_NOFILE, 1);
     if ((ret = __memp_fopen(dbp->mpf, NULL, name, &dbp->dirname, 0, 0, 0)) != 0)
         return ret;
-    if ((ret = __memp_get_fileid(dbp->mpf, dbp->fileid)) != 0)
+    ret = __memp_get_fileid(dbp->mpf, dbp->fileid);
+    if (ret != 0)
         return ret;
     dbp->preserve_fid = 1;
 
@@ -289,7 +292,8 @@ int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
         if (dbp->locker == NULL && (ret = __lock_id(env, NULL, &dbp->locker)) != 0)
             return ret;
         if (!CDB_LOCKING(env) && txn != NULL && f_isset(txn->flags, TXN_INFAMILY)) {
-            if ((ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1)) != 0)
+            ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1);
+            if (ret != 0)
                 return ret;
             txn = NULL;
         }
@@ -332,7 +336,8 @@ static int __db_subdb_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     mdbp = sdbp = NULL;
 
     /* Open the subdatabase. */
-    if ((ret = __db_create_internal(&sdbp, dbp->env, 0)) != 0)
+    ret = __db_create_internal(&sdbp, dbp->env, 0);
+    if (ret != 0)
         goto err;
     if (f_isset(dbp->flags, DB_AM_NOT_DURABLE) && (ret = __db_set_flags(sdbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
@@ -367,7 +372,8 @@ static int __db_subdb_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
      * Remove the entry from the main database and free the subdatabase
      * metadata page.
      */
-    if ((ret = __db_master_open(sdbp, ip, txn, name, 0, 0, &mdbp)) != 0)
+    ret = __db_master_open(sdbp, ip, txn, name, 0, 0, &mdbp);
+    if (ret != 0)
         goto err;
 
     if ((ret = __db_master_update(mdbp, sdbp, ip, txn, subdb, sdbp->type, MU_REMOVE, NULL, 0)) != 0)

@@ -61,7 +61,8 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
      * transaction usage.
      */
     if (IS_ENV_AUTO_COMMIT(env, txn, flags)) {
-        if ((ret = __db_txn_auto_init(env, ip, &txn)) != 0)
+        ret = __db_txn_auto_init(env, ip, &txn);
+        if (ret != 0)
             goto err;
         txn_local = 1;
     } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset(txn->flags, TXN_FAMILY))) {
@@ -71,7 +72,8 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
 
     flags_clear(&flags, DB_AUTO_COMMIT);
 
-    if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+    ret = __db_create_internal(&dbp, env, 0);
+    if (ret != 0)
         goto err;
 
     ret = __db_rename_int(dbp, ip, txn, name, subdb, newname, flags);
@@ -222,13 +224,15 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
         old = (char *)subdb;
         real_name = (char *)subdb;
     } else {
-        if ((ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name)) != 0)
+        ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name);
+        if (ret != 0)
             goto err;
         old = (char *)name;
     }
     DB_ASSERT(env, old != NULL);
 
-    if ((ret = __fop_remove_setup(dbp, txn, real_name, 0)) != 0)
+    ret = __fop_remove_setup(dbp, txn, real_name, 0);
+    if (ret != 0)
         goto err;
 
     if (dbp->db_am_rename != NULL &&
@@ -244,10 +248,12 @@ int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
      * taken care of in the fop layer.
      */
     if (IS_REAL_TXN(txn)) {
-        if ((ret = __fop_dummy(dbp, txn, old, newname)) != 0)
+        ret = __fop_dummy(dbp, txn, old, newname);
+        if (ret != 0)
             goto err;
     } else {
-        if ((ret = __fop_dbrename(dbp, old, newname)) != 0)
+        ret = __fop_dbrename(dbp, old, newname);
+        if (ret != 0)
             goto err;
     }
 
@@ -291,13 +297,15 @@ static int __db_subdb_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
      * read the meta-data page and obtain a handle lock.  Once we've
      * done that, we can proceed to do the rename in the master.
      */
-    if ((ret = __db_master_open(dbp, ip, txn, name, 0, 0, &mdbp)) != 0)
+    ret = __db_master_open(dbp, ip, txn, name, 0, 0, &mdbp);
+    if (ret != 0)
         goto err;
 
     if ((ret = __db_master_update(mdbp, dbp, ip, txn, subdb, dbp->type, MU_OPEN, NULL, 0)) != 0)
         goto err;
 
-    if ((ret = __memp_fget(mdbp->mpf, &dbp->meta_pgno, ip, txn, 0, &meta)) != 0)
+    ret = __memp_fget(mdbp->mpf, &dbp->meta_pgno, ip, txn, 0, &meta);
+    if (ret != 0)
         goto err;
     memcpy(dbp->fileid, ((DBMETA *)meta)->uid, DB_FILE_ID_LEN);
     if ((ret = __fop_lock_handle(env, dbp,
@@ -310,7 +318,8 @@ static int __db_subdb_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     if (ret != 0)
         goto err;
 
-    if ((ret = __db_master_update(mdbp, dbp, ip, txn, subdb, dbp->type, MU_RENAME, newname, 0)) !=
+    ret = __db_master_update(mdbp, dbp, ip, txn, subdb, dbp->type, MU_RENAME, newname, 0);
+    if (ret !=
         0)
         goto err;
 

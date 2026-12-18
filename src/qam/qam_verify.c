@@ -33,7 +33,8 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
     char *buf = NULL;
     char **names = NULL;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     /*
@@ -49,7 +50,8 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
      * However, we used the on-disk metadata page, it may have been stale.
      * We now have the page from mpool, so check that.
      */
-    if ((ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags)) != 0) {
+    ret = __db_vrfy_meta(dbp, vdp, &meta->dbmeta, pgno, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -134,7 +136,8 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
 
     if ((ret = __db_appname(env, DB_APP_DATA, qp->dir, NULL, &buf)) != 0)
         goto err;
-    if ((ret = __os_dirlist(env, buf, 0, &names, &count)) != 0)
+    ret = __os_dirlist(env, buf, 0, &names, &count);
+    if (ret != 0)
         goto err;
     free(buf);
     buf = NULL;
@@ -143,7 +146,8 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
     nextents = 0;
     if (!f_isset(dbp->flags, DB_AM_INMEM)) {
         len = strlen(QUEUE_EXTENT_HEAD) + strlen(qp->name) + 1;
-        if ((ret = __os_malloc(env, len, &buf)) != 0)
+        ret = __os_malloc(env, len, &buf);
+        if (ret != 0)
             goto err;
         len = (size_t)snprintf(buf, len, QUEUE_EXTENT_HEAD, qp->name);
         for (i = 0; i < count; i++) {
@@ -344,7 +348,8 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
         goto err;
     }
 
-    if ((ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, 0)) != 0)
+    ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, 0);
+    if (ret != 0)
         goto err;
 
     for (i = 1; i <= vdp->last_pgno; i++) {
@@ -431,7 +436,8 @@ int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
      * extent file exists at all (maxpage == PGNO_INVALID) there is nothing
      * to walk, so the queue's own first/last remain the only bound.
      */
-    if ((ret = __qam_extent_maxpage(dbp, &maxpage)) != 0)
+    ret = __qam_extent_maxpage(dbp, &maxpage);
+    if (ret != 0)
         return ret;
     if (maxpage == PGNO_INVALID)
         /*
@@ -483,7 +489,8 @@ begin:
              * bomb hits.  May as well return that something
              * was screwy, however.
              */
-            if ((t_ret = __db_salvage_pg(dbp, vdp, i, h, handle, callback, flags)) != 0) {
+            t_ret = __db_salvage_pg(dbp, vdp, i, h, handle, callback, flags);
+            if (t_ret != 0) {
                 if (ret == 0)
                     ret = t_ret;
                 isbad = 1;
@@ -504,7 +511,8 @@ begin:
 
             __db_vrfy_struct_feedback(dbp, vdp);
 
-            if ((ret = __db_vrfy_getpageinfo(vdp, i, &pip)) != 0)
+            ret = __db_vrfy_getpageinfo(vdp, i, &pip);
+            if (ret != 0)
                 goto err;
             if (f_isset(pip->flags, VRFY_IS_ALLZEROES))
                 goto put;
@@ -516,7 +524,8 @@ begin:
                 isbad = 1;
                 goto err;
             }
-            if ((ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, i)) != 0)
+            ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, i);
+            if (ret != 0)
                 goto err;
             if ((ret = __qam_vrfy_data(dbp, vdp, (QPAGE *)h, i, flags)) == DB_VERIFY_BAD)
                 isbad = 1;
@@ -606,14 +615,17 @@ int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
             continue;
 
         dbt.data = qp->data;
-        if ((ret = __db_vrfy_prdbt(&key, 0, " ", handle, callback, 1, 0, vdp)) != 0)
+        ret = __db_vrfy_prdbt(&key, 0, " ", handle, callback, 1, 0, vdp);
+        if (ret != 0)
             err_ret = ret;
 
-        if ((ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp)) != 0)
+        ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp);
+        if (ret != 0)
             err_ret = ret;
     }
 
-    if ((t_ret = __db_salvage_markdone(vdp, pgno)) != 0)
+    t_ret = __db_salvage_markdone(vdp, pgno);
+    if (t_ret != 0)
         return t_ret;
     return ((ret == 0 && err_ret != 0) ? err_ret : ret);
 }

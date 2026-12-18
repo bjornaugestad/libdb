@@ -138,7 +138,8 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
      * it are complete.  Our first guess (corrected below based on the list
      * of active transactions) is the last-written LSN.
      */
-    if ((ret = __log_current_lsn_int(env, &ckp_lsn, &mbytes, &bytes)) != 0)
+    ret = __log_current_lsn_int(env, &ckp_lsn, &mbytes, &bytes);
+    if (ret != 0)
         goto err;
 
     /*
@@ -346,7 +347,8 @@ do_ckp:
             goto err;
         }
 
-        if ((ret = __txn_updateckp(env, &ckp_lsn)) != 0)
+        ret = __txn_updateckp(env, &ckp_lsn);
+        if (ret != 0)
             goto err;
     }
 

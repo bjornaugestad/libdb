@@ -384,7 +384,8 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
 
     if ((ret = __db_appname(env, DB_APP_NONE, filename, NULL, &real_name)) != 0)
         goto err;
-    if ((ret = __os_open(env, real_name, pagesize, 0, env->env_db_mode, &fhp)) != 0)
+    ret = __os_open(env, real_name, pagesize, 0, env->env_db_mode, &fhp);
+    if (ret != 0)
         goto err;
 
     /*
@@ -416,13 +417,15 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     needfree = 1;
     if (spgno == maxpgno) {
         listsize = 100;
-        if ((ret = __os_malloc(env, listsize * sizeof(db_pgno_t), &freelist)) != 0)
+        ret = __os_malloc(env, listsize * sizeof(db_pgno_t), &freelist);
+        if (ret != 0)
             goto err;
         nfree = 0;
         while (freepgno != 0) {
             if (nfree == listsize - 1) {
                 listsize *= 2;
-                if ((ret = __os_realloc(env, listsize * sizeof(db_pgno_t), &freelist)) != 0)
+                ret = __os_realloc(env, listsize * sizeof(db_pgno_t), &freelist);
+                if (ret != 0)
                     goto err;
             }
             freelist[nfree++] = freepgno;
@@ -445,7 +448,8 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
         }
         else {
             maxpgno -= (db_pgno_t)ntrunc;
-            if ((ret = __os_truncate(env, fhp, maxpgno + 1, pagesize)) != 0)
+            ret = __os_truncate(env, fhp, maxpgno + 1, pagesize);
+            if (ret != 0)
                 goto err;
 
             /* Fix up the linked list */

@@ -39,10 +39,12 @@ int __bam_try_lock(DBC *dbc, DBC *ndbc, db_pgno_t pgno, db_pgno_t *saved_pgnop,
         BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
         cp->sp->page = NULL;
         lock_init(&cp->sp->lock);
-        if ((ret = __bam_stkrel(ndbc, 0)) != 0)
+        ret = __bam_stkrel(ndbc, 0);
+        if (ret != 0)
             return ret;
     }
-    if ((ret = __bam_stkrel(dbc, 0)) != 0)
+    ret = __bam_stkrel(dbc, 0);
+    if (ret != 0)
         return ret;
     if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno, lock_mode, 0, lockp)) != 0)
         return ret;
@@ -116,17 +118,20 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
                  * and get the write lock.
                  */
                 pgno = page_get_pgno(*ppg);
-                if ((ret = __memp_fput(dbmp, dbc->thread_info, *ppg, dbc->priority)) != 0)
+                ret = __memp_fput(dbmp, dbc->thread_info, *ppg, dbc->priority);
+                if (ret != 0)
                     goto err;
                 *ppg = NULL;
-                if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &cp->csp->lock)) != 0)
+                ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &cp->csp->lock);
+                if (ret != 0)
                     goto err;
                 have_lock = 1;
                 if ((ret = __memp_fget(dbmp, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, ppg)) != 0)
                     goto err;
             }
             pgno = bo->pgno;
-            if ((ret = __bam_truncate_root_page(dbc, *ppg, i, pgs_donep)) != 0)
+            ret = __bam_truncate_root_page(dbc, *ppg, i, pgs_donep);
+            if (ret != 0)
                 goto err;
 
             /* Just in case it should move.  Could it? */
@@ -198,7 +203,8 @@ static int __bam_csearch(DBC *dbc, DBT *start, uint32_t sflag, int level)
         default:
             return __env_panic(dbc->env, EINVAL);
         }
-        if ((ret = __bam_rsearch(dbc, &cp->recno, sflag, level, &not_used)) != 0)
+        ret = __bam_rsearch(dbc, &cp->recno, sflag, level, &not_used);
+        if (ret != 0)
             return ret;
         /* Reset the cursor's recno to the beginning of the page. */
         cp->recno -= cp->csp->indx;
@@ -252,7 +258,8 @@ static int __bam_compact_isdone(DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
         db_recno_t recno;
         int ret;
 
-        if ((ret = __ram_getno(dbc, stop, &recno, 0)) != 0)
+        ret = __ram_getno(dbc, stop, &recno, 0);
+        if (ret != 0)
             return ret;
         *isdone = cp->recno > recno;
     } else {
@@ -260,7 +267,8 @@ static int __bam_compact_isdone(DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
         int cmp, ret;
 
         DB_ASSERT(dbc->dbp->env, page_get_type(pg) == P_LBTREE);
-        if ((ret = __bam_cmp(dbc, stop, pg, 0, t->bt_compare, &cmp)) != 0)
+        ret = __bam_cmp(dbc, stop, pg, 0, t->bt_compare, &cmp);
+        if (ret != 0)
             return ret;
 
         *isdone = cmp <= 0;
@@ -295,7 +303,8 @@ static int __bam_lock_subtree(DBC *dbc, PAGE *page, uint32_t indx, uint32_t stop
             PAGE *cpage;
             int ret;
 
-            if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &cpage)) != 0)
+            ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &cpage);
+            if (ret != 0)
                 return ret;
             ret = __bam_lock_subtree(dbc, cpage, 0, page_get_entries(cpage));
             int t_ret = __memp_fput(dbp->mpf, dbc->thread_info, cpage, dbc->priority);
@@ -401,7 +410,8 @@ static int __bam_savekey(DBC *dbc, int next, DBT *start)
             if (retry_lock)
                 goto retry;
         }
-        if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &pg)) != 0)
+        ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &pg);
+        if (ret != 0)
             goto err;
 
         /*
@@ -478,7 +488,8 @@ new_txn:
     if (local_txn && (ret = __txn_begin(dbp->env, ip, txn_orig, &txn, 0)) != 0)
         goto err;
 
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, 0);
+    if (ret != 0)
         goto err;
     cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -492,7 +503,8 @@ new_txn:
         goto err;
 
     rlevel = page_get_level(root);
-    if ((ret = __memp_fput(dbp->mpf, ip, root, dbp->priority)) != 0)
+    ret = __memp_fput(dbp->mpf, ip, root, dbp->priority);
+    if (ret != 0)
         goto err;
     root = NULL;
 
@@ -501,7 +513,8 @@ new_txn:
 
     pgno = PGNO_INVALID;
     do {
-        if ((ret = __bam_csearch(dbc, &start, sflag, level)) != 0) {
+        ret = __bam_csearch(dbc, &start, sflag, level);
+        if (ret != 0) {
             /* No more at this level, go up one. */
             if (ret == DB_NOTFOUND) {
                 level++;
@@ -575,7 +588,8 @@ new_txn:
 
     if ((ret = __LPUT(dbc, root_lock)) != 0)
         goto err;
-    if ((ret = __dbc_close(dbc)) != 0)
+    ret = __dbc_close(dbc);
+    if (ret != 0)
         goto err;
     dbc = NULL;
     if (local_txn) {
@@ -599,17 +613,20 @@ again:
             goto err;
         if (dbc == NULL && (ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
             goto err;
-        if ((ret = __db_lget(dbc, 0, bt->bt_meta, DB_LOCK_WRITE, 0, &meta_lock)) != 0)
+        ret = __db_lget(dbc, 0, bt->bt_meta, DB_LOCK_WRITE, 0, &meta_lock);
+        if (ret != 0)
             goto err;
         if ((ret = __memp_fget(dbp->mpf, &bt->bt_meta, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &meta)) != 0)
             goto err;
         if (bt->revision != dbp->mpf->mfp->revision) {
-            if ((ret = __memp_fput(dbp->mpf, ip, meta, dbp->priority)) != 0)
+            ret = __memp_fput(dbp->mpf, ip, meta, dbp->priority);
+            if (ret != 0)
                 goto err;
             meta = NULL;
             if (local_txn) {
-                if ((ret = __dbc_close(dbc)) != 0)
+                ret = __dbc_close(dbc);
+                if (ret != 0)
                     goto err;
                 dbc = NULL;
                 ret = __txn_abort(txn);
@@ -620,7 +637,8 @@ again:
                 if ((ret = __LPUT(dbc, meta_lock)) != 0)
                     goto err;
             }
-            if ((ret = __db_reopen(dbc)) != 0)
+            ret = __db_reopen(dbc);
+            if (ret != 0)
                 goto err;
             goto again;
         }
@@ -632,7 +650,8 @@ again:
                 goto err;
         }
         if (bt->bt_root > c_data->compact_truncate) {
-            if ((ret = __db_lget(dbc, 0, bt->bt_root, DB_LOCK_WRITE, 0, &root_lock)) != 0)
+            ret = __db_lget(dbc, 0, bt->bt_root, DB_LOCK_WRITE, 0, &root_lock);
+            if (ret != 0)
                 goto err;
             if ((ret = __memp_fget(dbp->mpf, &bt->bt_root, dbc->thread_info, dbc->txn,
                                    DB_MPOOL_DIRTY, &root)) != 0)
@@ -652,8 +671,9 @@ again:
             if (page_get_pgno(root) == bt->bt_root)
                 goto err;
             if (DBC_LOGGING(dbc)) {
-                if ((ret = __bam_root_log(dbp, txn, dbmeta_lsn_ref(&meta->dbmeta), 0, dbmeta_get_pgno(&meta->dbmeta), page_get_pgno(root),
-                                          dbmeta_lsn_ref(&meta->dbmeta))) != 0)
+                ret = __bam_root_log(dbp, txn, dbmeta_lsn_ref(&meta->dbmeta), 0, dbmeta_get_pgno(&meta->dbmeta), page_get_pgno(root),
+                                          dbmeta_lsn_ref(&meta->dbmeta));
+                if (ret != 0)
                     goto err;
             } else
                 LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
@@ -672,16 +692,19 @@ again:
             bt->bt_rootpage = NULL;
             if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(dbp->env, dbp->mutex) != 0)
                 return DB_RUNRECOVERY;
-            if ((ret = __memp_fput(dbp->mpf, ip, root, dbp->priority)) != 0)
+            ret = __memp_fput(dbp->mpf, ip, root, dbp->priority);
+            if (ret != 0)
                 goto err;
             root = NULL;
             if (txn == NULL && (ret = __LPUT(dbc, root_lock)) != 0)
                 goto err;
         }
-        if ((ret = __memp_fput(dbp->mpf, ip, meta, dbp->priority)) != 0)
+        ret = __memp_fput(dbp->mpf, ip, meta, dbp->priority);
+        if (ret != 0)
             goto err;
         meta = NULL;
-        if ((ret = __dbc_close(dbc)) != 0)
+        ret = __dbc_close(dbc);
+        if (ret != 0)
             goto err;
         dbc = NULL;
         if (local_txn) {
@@ -750,8 +773,9 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
         memset(&data, 0, sizeof(data));
         data.data = (uint8_t *)npg + page_get_hf_offset(npg);
         data.size = len;
-        if ((ret = __db_merge_log(dbp, dbc->txn, page_lsn_ref(pg), 0, page_get_pgno(pg), page_lsn_ref(pg), page_get_pgno(npg),
-                                  page_lsn_ref(npg), &hdr, &data, 0)) != 0)
+        ret = __db_merge_log(dbp, dbc->txn, page_lsn_ref(pg), 0, page_get_pgno(pg), page_lsn_ref(pg), page_get_pgno(npg),
+                                  page_lsn_ref(npg), &hdr, &data, 0);
+        if (ret != 0)
             goto err;
     } else
         LSN_NOT_LOGGED((*page_lsn_ref(pg)));
@@ -781,10 +805,12 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
          */
         if (page_get_type(pg) == P_LBTREE)
             i /= P_INDX;
-        if ((ret = __bam_adjust(ndbc, -i)) != 0)
+        ret = __bam_adjust(ndbc, -i);
+        if (ret != 0)
             goto err;
 
-        if ((ret = __bam_adjust(dbc, i)) != 0)
+        ret = __bam_adjust(dbc, i);
+        if (ret != 0)
             goto err;
     }
 
@@ -824,7 +850,8 @@ free_page:
         DB_ASSERT(dbp->env, npg != NULL);
         if (level == page_get_level(npg))
             level = 0;
-        if ((ret = __memp_fput(dbmp, dbc->thread_info, npg, dbc->priority)) != 0)
+        ret = __memp_fput(dbmp, dbc->thread_info, npg, dbc->priority);
+        if (ret != 0)
             goto err;
         if ((ret = __LPUT(ndbc, root_lock)) != 0)
             goto err;
@@ -1068,7 +1095,8 @@ no_check:
                 hdr.size = SSZA(BKEYDATA, data);
                 data.size = item->len;
                 data.data = item->data;
-                if ((ret = __db_pitem(dbc, pg, pind, bkeydata_size(item->len), &hdr, &data)) != 0)
+                ret = __db_pitem(dbc, pg, pind, bkeydata_size(item->len), &hdr, &data);
+                if (ret != 0)
                     goto err;
                 break;
             case B_OVERFLOW:
@@ -1089,7 +1117,8 @@ no_check:
             if ((ret = __bam_adjindx(ndbc, npg, 0, O_INDX, 0)) != 0)
                 goto err;
         } else {
-            if ((ret = __db_ditem(ndbc, npg, 0, bitem_size(item))) != 0)
+            ret = __db_ditem(ndbc, npg, 0, bitem_size(item));
+            if (ret != 0)
                 goto err;
         }
         adjust++;
@@ -1100,10 +1129,12 @@ no_check:
     if (adjust != 0 && (f_isset(cp->flags, C_RECNUM) || f_isset(dbc->flags, DBC_OPD))) {
         if (page_get_type(pg) == P_LBTREE)
             adjust /= P_INDX;
-        if ((ret = __bam_adjust(ndbc, -adjust)) != 0)
+        ret = __bam_adjust(ndbc, -adjust);
+        if (ret != 0)
             goto err;
 
-        if ((ret = __bam_adjust(dbc, adjust)) != 0)
+        ret = __bam_adjust(dbc, adjust);
+        if (ret != 0)
             goto err;
     }
 
@@ -1145,7 +1176,8 @@ static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPA
 
     /* Find if the stopping point is on this page. */
     if (stop != NULL && stop->size != 0) {
-        if ((ret = __bam_compact_isdone(dbc, stop, npg, isdonep)) != 0)
+        ret = __bam_compact_isdone(dbc, stop, npg, isdonep);
+        if (ret != 0)
             return ret;
         if (*isdonep)
             return 0;
@@ -1247,9 +1279,11 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
          * Check for overflow keys on both pages while we have
          * them locked.
          */
-        if ((ret = __bam_truncate_internal_overflow(dbc, pg, c_data, pgs_donep)) != 0)
+        ret = __bam_truncate_internal_overflow(dbc, pg, c_data, pgs_donep);
+        if (ret != 0)
             goto err;
-        if ((ret = __bam_truncate_internal_overflow(dbc, npg, c_data, pgs_donep)) != 0)
+        ret = __bam_truncate_internal_overflow(dbc, npg, c_data, pgs_donep);
+        if (ret != 0)
             goto err;
     }
 
@@ -1354,7 +1388,8 @@ fits:
                 /* Cast to "BOVERFLOW *" to calm down lint. */
                 memmove(&bo, (BOVERFLOW *)fip->data, sizeof(BOVERFLOW));
                 memset(&hdr, 0, sizeof(hdr));
-                if ((ret = __db_goff(dbc, &hdr, bo.tlen, bo.pgno, &hdr.data, &hdr.size)) == 0)
+                ret = __db_goff(dbc, &hdr, bo.tlen, bo.pgno, &hdr.data, &hdr.size);
+                if (ret == 0)
                     ret = __db_poff(dbc, &hdr, &bo.pgno);
                 if (hdr.data != NULL)
                     free(hdr.data);
@@ -1409,7 +1444,8 @@ fits:
             break;
         }
         first = 1;
-        if ((ret = __db_pitem(dbc, pg, pind, size, &hdr, &data)) != 0)
+        ret = __db_pitem(dbc, pg, pind, size, &hdr, &data);
+        if (ret != 0)
             goto err;
         pind++;
         if (fip != NULL) {
@@ -1420,7 +1456,8 @@ fits:
             size = binternal_size(bip->len);
             fip = NULL;
         }
-        if ((ret = __db_ditem(ndbc, npg, 0, size)) != 0)
+        ret = __db_ditem(ndbc, npg, 0, size);
+        if (ret != 0)
             goto err;
         *merged = 1;
         trecs += nrecs;
@@ -1436,7 +1473,8 @@ fits:
             goto err;
         cp->csp++;
         ncp->csp--;
-        if ((ret = __bam_adjust(ndbc, -trecs)) != 0)
+        ret = __bam_adjust(ndbc, -trecs);
+        if (ret != 0)
             goto err;
         ncp->csp++;
     }
@@ -1449,7 +1487,8 @@ fits:
      * locks on the leaf pages to protect changes at this level.
      */
     do {
-        if ((ret = __memp_fput(dbmp, dbc->thread_info, nsave_csp->page, dbc->priority)) != 0)
+        ret = __memp_fput(dbmp, dbc->thread_info, nsave_csp->page, dbc->priority);
+        if (ret != 0)
             goto err;
         nsave_csp->page = NULL;
         if ((ret = __TLPUT(dbc, nsave_csp->lock)) != 0)
@@ -1489,7 +1528,8 @@ fits:
                 level = 0;
             if ((ret = __LPUT(ndbc, root_lock)) != 0)
                 goto err;
-            if ((ret = __memp_fput(dbmp, dbc->thread_info, npg, dbc->priority)) != 0)
+            ret = __memp_fput(dbmp, dbc->thread_info, npg, dbc->priority);
+            if (ret != 0)
                 goto err;
             if (level != 0) {
                 c_data->compact_levels++;
@@ -1630,14 +1670,16 @@ next: /*
 
         /* If we have fetched the next page, get the new key. */
         if (next_p == 1 && dbc->dbtype != DB_RECNO && page_get_entries(pg) != 0) {
-            if ((ret = __db_ret(dbc, pg, 0, start, &start->data, &start->ulen)) != 0)
+            ret = __db_ret(dbc, pg, 0, start, &start->data, &start->ulen);
+            if (ret != 0)
                 goto err;
         }
         next_recno += page_get_entries(pg);
         if (p_freespace(dbp, pg) > factor || (check_trunc && page_get_pgno(pg) > c_data->compact_truncate))
             break;
         if (stop != NULL && stop->size > 0) {
-            if ((ret = __bam_compact_isdone(dbc, stop, pg, &isdone)) != 0)
+            ret = __bam_compact_isdone(dbc, stop, pg, &isdone);
+            if (ret != 0)
                 goto err;
             if (isdone)
                 goto done;
@@ -1655,7 +1697,8 @@ next: /*
         if (check_dups && (ret = __bam_compact_dups(dbc, &pg, factor, 0, c_data, &pgs_done)) != 0)
             goto err;
         npgno = page_get_next_pgno(pg);
-        if ((ret = __memp_fput(dbmp, dbc->thread_info, pg, dbc->priority)) != 0)
+        ret = __memp_fput(dbmp, dbc->thread_info, pg, dbc->priority);
+        if (ret != 0)
             goto err;
         pg = NULL;
         /*
@@ -1665,7 +1708,8 @@ next: /*
         if ((ret = __db_lget(dbc, tdone == pgs_done ? LCK_COUPLE_ALWAYS : LCK_COUPLE, npgno,
                              DB_LOCK_READ, 0, &cp->csp->lock)) != 0)
             goto err;
-        if ((ret = __memp_fget(dbmp, &npgno, dbc->thread_info, dbc->txn, 0, &pg)) != 0)
+        ret = __memp_fget(dbmp, &npgno, dbc->thread_info, dbc->txn, 0, &pg);
+        if (ret != 0)
             goto err;
     }
 
@@ -1679,11 +1723,13 @@ next: /*
      * In both cases 2 and 3, we need that page's first key or record
      * number.  We may already have it, if not get it here.
      */
-    if ((nentry = page_get_entries(pg)) != 0) {
+    nentry = page_get_entries(pg);
+    if (nentry != 0) {
         /* Get a copy of the first recno on the page. */
         if (dbc->dbtype == DB_RECNO) {
-            if ((ret = __db_retcopy(dbp->env, start, &cp->recno, sizeof(cp->recno), &start->data,
-                                    &start->ulen)) != 0)
+            ret = __db_retcopy(dbp->env, start, &cp->recno, sizeof(cp->recno), &start->data,
+                                    &start->ulen);
+            if (ret != 0)
                 goto err;
         } else if (((next_p == 1 && npgno == PGNO_INVALID) || start->size == 0) &&
                    (ret = __db_ret(dbc, pg, 0, start, &start->data, &start->ulen)) != 0)
@@ -1709,7 +1755,8 @@ next: /*
     }
 
     /* Release the page so we don't deadlock getting its parent. */
-    if ((ret = __memp_fput(dbmp, dbc->thread_info, pg, dbc->priority)) != 0)
+    ret = __memp_fput(dbmp, dbc->thread_info, pg, dbc->priority);
+    if (ret != 0)
         goto err;
     if ((ret = __LPUT(dbc, cp->csp->lock)) != 0)
         goto err;
@@ -1763,7 +1810,8 @@ retry:
             ncp->sp->page = NULL;
             lock_init(&ncp->sp->lock);
         }
-        if ((ret = __bam_stkrel(ndbc, 0)) != 0)
+        ret = __bam_stkrel(ndbc, 0);
+        if (ret != 0)
             goto err;
     }
     clear_root = 0;
@@ -1959,8 +2007,9 @@ retry:
         merged = 0;
         for (epg = cp->sp; epg != cp->csp; epg++) {
             PTRACE(dbc, "PMerge", (*page_pgno_ref(epg->page)), start, 0);
-            if ((ret = __bam_merge_internal(dbc, ndbc, page_get_level(epg->page), c_data, &merged,
-                                            &pgs_done)) != 0)
+            ret = __bam_merge_internal(dbc, ndbc, page_get_level(epg->page), c_data, &merged,
+                                            &pgs_done);
+            if (ret != 0)
                 break;
             if (merged)
                 break;
@@ -2001,7 +2050,8 @@ retry:
                 goto retry;
         }
         /*lint -e{794} */
-        if ((ret = __bam_merge(dbc, ndbc, factor, stop, c_data, &isdone, &pgs_done)) != 0)
+        ret = __bam_merge(dbc, ndbc, factor, stop, c_data, &isdone, &pgs_done);
+        if (ret != 0)
             goto err1;
         /*
          * __bam_merge could have freed our stack if it
@@ -2043,7 +2093,8 @@ retry:
         }
 
         /* We now have a write lock, recheck the page. */
-        if ((nentry = page_get_entries(pg)) == 0) {
+        nentry = page_get_entries(pg);
+        if (nentry == 0) {
             npgno = page_get_pgno(pg);
             goto next_page;
         }
@@ -2133,7 +2184,8 @@ retry:
          */
         epg = &cp->csp[-1];
         if ((ppg = epg->page) == NULL) {
-            if ((ret = __memp_fput(dbmp, dbc->thread_info, cp->csp->page, dbc->priority)) != 0)
+            ret = __memp_fput(dbmp, dbc->thread_info, cp->csp->page, dbc->priority);
+            if (ret != 0)
                 goto err1;
             pg = cp->csp->page = NULL;
             if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED) &&
@@ -2239,7 +2291,8 @@ retry:
          * page or just update its parent pointer.
          */
         PTRACE(dbc, "Merge", (*page_pgno_ref(cp->csp->page)), start, 0);
-        if ((ret = __bam_merge(dbc, ndbc, factor, stop, c_data, &isdone, &pgs_done)) != 0)
+        ret = __bam_merge(dbc, ndbc, factor, stop, c_data, &isdone, &pgs_done);
+        if (ret != 0)
             goto err1;
 
         if ((ret = __TLPUT(dbc, nnext_lock)) != 0)
@@ -2311,7 +2364,8 @@ deleted:
 
         /* Reget the next page to look at. */
         cp->recno = next_recno;
-        if ((ret = __memp_fget(dbmp, &npgno, dbc->thread_info, dbc->txn, 0, &pg)) != 0)
+        ret = __memp_fget(dbmp, &npgno, dbc->thread_info, dbc->txn, 0, &pg);
+        if (ret != 0)
             goto err;
         cp->csp->lock = next_lock;
         lock_init(&next_lock);
@@ -2398,11 +2452,13 @@ int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t facto
      * Take a peek at the root.  If it's a leaf then
      * there is no tree here, avoid all the trouble.
      */
-    if ((ret = __memp_fget(dbmp, &root_pgno, dbc->thread_info, dbc->txn, 0, &dpg)) != 0)
+    ret = __memp_fget(dbmp, &root_pgno, dbc->thread_info, dbc->txn, 0, &dpg);
+    if (ret != 0)
         goto err;
 
     level = dpg->level;
-    if ((ret = __memp_fput(dbmp, dbc->thread_info, dpg, dbc->priority)) != 0)
+    ret = __memp_fput(dbmp, dbc->thread_info, dpg, dbc->priority);
+    if (ret != 0)
         goto err;
     if (level == LEAFLEVEL)
         goto done;
@@ -2415,10 +2471,12 @@ int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t facto
          * and get the write lock.
          */
         pgno = page_get_pgno(*ppg);
-        if ((ret = __memp_fput(dbmp, dbc->thread_info, *ppg, dbc->priority)) != 0)
+        ret = __memp_fput(dbmp, dbc->thread_info, *ppg, dbc->priority);
+        if (ret != 0)
             goto err;
         *ppg = NULL;
-        if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &cp->csp->lock)) != 0)
+        ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &cp->csp->lock);
+        if (ret != 0)
             goto err;
         if ((ret = __memp_fget(dbmp, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, ppg)) != 0)
             goto err;

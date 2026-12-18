@@ -24,7 +24,8 @@ int __db_mkpath(ENV *env, const char *name)
      * quite long, so don't allocate the space on the stack.
      */
     size_t len = strlen(name) + 1;
-    if ((ret = __os_malloc(env, len, &t)) != 0)
+    ret = __os_malloc(env, len, &t);
+    if (ret != 0)
         return ret;
     memcpy(t, name, len);
 

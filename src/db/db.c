@@ -78,7 +78,8 @@ int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
     *dbpp = NULL;
 
     /* Open up a handle on the main database. */
-    if ((ret = __db_create_internal(&dbp, subdbp->env, 0)) != 0)
+    ret = __db_create_internal(&dbp, subdbp->env, 0);
+    if (ret != 0)
         return ret;
 
     /* Set the creation directory. */
@@ -198,7 +199,8 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
          * Delete the subdatabase entry first;  if this fails,
          * we don't want to touch the actual subdb pages.
          */
-        if ((ret = __dbc_del(dbc, 0)) != 0)
+        ret = __dbc_del(dbc, 0);
+        if (ret != 0)
             goto err;
 
         /*
@@ -218,13 +220,15 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
                 goto err;
 
             /* Free and put the page. */
-            if ((ret = __db_free(dbc, r, 0)) != 0) {
+            ret = __db_free(dbc, r, 0);
+            if (ret != 0) {
                 r = NULL;
                 goto err;
             }
         }
         /* Free and put the page. */
-        if ((ret = __db_free(dbc, p, 0)) != 0) {
+        ret = __db_free(dbc, p, 0);
+        if (ret != 0) {
             p = NULL;
             goto err;
         }
@@ -268,7 +272,8 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
          */
         if ((ret = __dbc_put(ndbc, &key, &data, DB_KEYFIRST)) != 0)
             goto err;
-        if ((ret = __dbc_del(dbc, 0)) != 0) {
+        ret = __dbc_del(dbc, 0);
+        if (ret != 0) {
             /*
              * If the delete fails, try to delete the record
              * we just put, in case we're not txn-protected.
@@ -325,7 +330,8 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         memset(&ndata, 0, sizeof(ndata));
         ndata.data = &t_pgno;
         ndata.size = sizeof(db_pgno_t);
-        if ((ret = __dbc_put(dbc, &key, &ndata, 0)) != 0)
+        ret = __dbc_put(dbc, &key, &ndata, 0);
+        if (ret != 0)
             goto err;
         f_set(&sdbp->flags, DB_AM_CREATED);
         break;
@@ -339,7 +345,8 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         memset(&ndata, 0, sizeof(ndata));
         ndata.data = &t_pgno;
         ndata.size = sizeof(db_pgno_t);
-        if ((ret = __dbc_put(dbc, &key, &ndata, 0)) != 0)
+        ret = __dbc_put(dbc, &key, &ndata, 0);
+        if (ret != 0)
             goto err;
         mdbp->mpf->mfp->revision++;
     }
@@ -816,7 +823,8 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
             if (dbc->txn != NULL)
                 TAILQ_REMOVE(&(dbc->txn->my_cursors), dbc, txn_cursors);
 
-            if ((t_ret = __dbc_close(dbc)) != 0) {
+            t_ret = __dbc_close(dbc);
+            if (t_ret != 0) {
                 if (ret == 0)
                     ret = t_ret;
                 break;
@@ -904,7 +912,8 @@ never_opened:
                  * we're out of heap memory--we're really
                  * screwed.  Panic.
                  */
-                if ((ret = __txn_closeevent(env, txn, dbp)) != 0)
+                ret = __txn_closeevent(env, txn, dbp);
+                if (ret != 0)
                     return (__env_panic(env, ret));
                 if (deferred_closep != NULL)
                     *deferred_closep = 1;
@@ -1025,7 +1034,8 @@ never_opened:
      */
     if (LOCKING_ON(env) && f_isset(dbp->flags, DB_AM_INMEM) && !dbp->preserve_fid &&
         *(uint32_t *)dbp->fileid != DB_LOCK_INVALIDID) {
-        if ((t_ret = __lock_getlocker(env->env_lk_handle, *(uint32_t *)dbp->fileid, 0, &locker)) == 0)
+        t_ret = __lock_getlocker(env->env_lk_handle, *(uint32_t *)dbp->fileid, 0, &locker);
+        if (t_ret == 0)
             t_ret = __lock_id_free(env, locker);
         if (ret == 0)
             ret = t_ret;
@@ -1040,13 +1050,17 @@ never_opened:
          */
         save_flags = f_isset(dbp->flags, DB_AM_INMEM | DB_AM_RDONLY | DB_AM_TXN);
 
-        if ((ret = __bam_db_create(dbp)) != 0)
+        ret = __bam_db_create(dbp);
+        if (ret != 0)
             return ret;
-        if ((ret = __ham_db_create(dbp)) != 0)
+        ret = __ham_db_create(dbp);
+        if (ret != 0)
             return ret;
-        if ((ret = __heap_db_create(dbp)) != 0)
+        ret = __heap_db_create(dbp);
+        if (ret != 0)
             return ret;
-        if ((ret = __qam_db_create(dbp)) != 0)
+        ret = __qam_db_create(dbp);
+        if (ret != 0)
             return ret;
 
         /* Restore flags */
@@ -1177,7 +1191,8 @@ static int __db_disassociate_foreign(DB *sdbp)
 
     if (sdbp->s_foreign == NULL)
         return 0;
-    if ((ret = __os_malloc(sdbp->env, sizeof(DB_FOREIGN_INFO), &tmp)) != 0)
+    ret = __os_malloc(sdbp->env, sizeof(DB_FOREIGN_INFO), &tmp);
+    if (ret != 0)
         return ret;
 
     DB *fdbp = sdbp->s_foreign;
@@ -1327,7 +1342,8 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
      * use the entire filename for the backup name.
      */
     size_t len = strlen(name) + strlen(BACKUP_PREFIX) + 2 * MAX_INT_TO_HEX + 1;
-    if ((ret = __os_malloc(env, len, &retp)) != 0)
+    ret = __os_malloc(env, len, &retp);
+    if (ret != 0)
         return ret;
 
     /*

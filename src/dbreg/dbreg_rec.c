@@ -56,7 +56,8 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     REC_PRINT(__dbreg_register_print);
 #endif
     do_open = do_close = 0;
-    if ((ret = __dbreg_register_read(env, dbtp->data, &argp)) != 0)
+    ret = __dbreg_register_read(env, dbtp->data, &argp);
+    if (ret != 0)
         goto out;
 
     opcode = fld_isset(argp->opcode, DBREG_OP_MASK);
@@ -220,7 +221,8 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             } else if (dbe->deleted) {
                 if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
                     return DB_RUNRECOVERY;
-                if ((ret = __dbreg_rem_dbentry(dblp, argp->fileid)) != 0)
+                ret = __dbreg_rem_dbentry(dblp, argp->fileid);
+                if (ret != 0)
                     goto out;
             }
         } else

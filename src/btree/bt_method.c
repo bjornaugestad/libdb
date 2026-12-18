@@ -220,7 +220,8 @@ int __bam_db_create(DB *dbp)
     int ret;
 
     /* Allocate and initialize the private btree structure. */
-    if ((ret = __os_calloc(dbp->env, 1, sizeof(BTREE), &t)) != 0)
+    ret = __os_calloc(dbp->env, 1, sizeof(BTREE), &t);
+    if (ret != 0)
         return ret;
     dbp->bt_internal = t;
 

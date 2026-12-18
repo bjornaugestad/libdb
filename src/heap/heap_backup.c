@@ -32,7 +32,8 @@ int __heap_backup(DB_ENV *dbenv, DB * dbp, DB_THREAD_INFO * ip, DB_FH * fp, void
         if ((ret = __memp_fget(dbp->mpf, &chunk_pgno, ip, NULL, 0, &p)) != 0)
             break;
         high_pgno = p->high_pgno;
-        if ((ret = __memp_fput(dbp->mpf, ip, p, DB_PRIORITY_UNCHANGED)) != 0)
+        ret = __memp_fput(dbp->mpf, ip, p, DB_PRIORITY_UNCHANGED);
+        if (ret != 0)
             break;
 
         /*

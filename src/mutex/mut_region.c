@@ -62,7 +62,8 @@ int __mutex_open(ENV *env, int create_ok)
         dbenv->mutex_cnt = dbenv->mutex_max;
 
     /* Create/initialize the mutex manager structure. */
-    if ((ret = __os_calloc(env, 1, sizeof(DB_MUTEXMGR), &mtxmgr)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_MUTEXMGR), &mtxmgr);
+    if (ret != 0)
         return ret;
 
     /* Join/create the mutex region. */
@@ -73,7 +74,8 @@ int __mutex_open(ENV *env, int create_ok)
     size_t size = __mutex_region_size(env);
     if (create_ok)
         f_set(&(&mtxmgr->reginfo)->flags, REGION_CREATE_OK);
-    if ((ret = __env_region_attach(env, &mtxmgr->reginfo, size, size + __mutex_region_max(env))) !=
+    ret = __env_region_attach(env, &mtxmgr->reginfo, size, size + __mutex_region_max(env));
+    if (ret !=
         0)
         goto err;
 
@@ -114,7 +116,8 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     DB_ENV *dbenv = env->env_dbenv;
 
 
-    if ((ret = __env_alloc(&mtxmgr->reginfo, sizeof(DB_MUTEXREGION), &mtxmgr->reginfo.primary)) !=
+    ret = __env_alloc(&mtxmgr->reginfo, sizeof(DB_MUTEXREGION), &mtxmgr->reginfo.primary);
+    if (ret !=
         0) {
         __db_errx(env, DB_STR("2013", "Unable to allocate memory for the mutex region"));
         return ret;
@@ -147,10 +150,11 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
      * correct the count by 1 here, though, otherwise our counter will be
      * off by 1.
      */
-    if ((ret = __env_alloc(&mtxmgr->reginfo,
+    ret = __env_alloc(&mtxmgr->reginfo,
                            mtxregion->stat.st_mutex_align +
                                (mtxregion->stat.st_mutex_cnt + 1) * mtxregion->mutex_size,
-                           &mutex_array)) != 0) {
+                           &mutex_array);
+    if (ret != 0) {
         __db_errx(env, DB_STR("2014", "Unable to allocate memory for mutexes from the region"));
         return ret;
     }

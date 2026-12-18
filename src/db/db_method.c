@@ -143,12 +143,14 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
         dbenv = env->env_dbenv;
 
     /* Allocate and initialize the DB handle. */
-    if ((ret = __os_calloc(env, 1, sizeof(*dbp), &dbp)) != 0)
+    ret = __os_calloc(env, 1, sizeof(*dbp), &dbp);
+    if (ret != 0)
         goto err;
 
     dbp->dbenv = env->env_dbenv;
     dbp->env = env;
-    if ((ret = __db_init(dbp, flags)) != 0)
+    ret = __db_init(dbp, flags);
+    if (ret != 0)
         goto err;
 
     if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
@@ -172,7 +174,8 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
     dbp->fid_gen = REP_ON(env) ? ((REP *)db_rep->region)->gen : 0;
 
     /* Open a backing DB_MPOOLFILE handle in the memory pool. */
-    if ((ret = __memp_fcreate(env, &dbp->mpf)) != 0)
+    ret = __memp_fcreate(env, &dbp->mpf);
+    if (ret != 0)
         goto err;
 
     dbp->type = DB_UNKNOWN;
@@ -308,13 +311,17 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
     /* DB PUBLIC HANDLE LIST END */
 
     /* Access method specific. */
-    if ((ret = __bam_db_create(dbp)) != 0)
+    ret = __bam_db_create(dbp);
+    if (ret != 0)
         return ret;
-    if ((ret = __ham_db_create(dbp)) != 0)
+    ret = __ham_db_create(dbp);
+    if (ret != 0)
         return ret;
-    if ((ret = __heap_db_create(dbp)) != 0)
+    ret = __heap_db_create(dbp);
+    if (ret != 0)
         return ret;
-    if ((ret = __qam_db_create(dbp)) != 0)
+    ret = __qam_db_create(dbp);
+    if (ret != 0)
         return ret;
 
     return 0;
@@ -579,7 +586,8 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
     DB_ILLEGAL_IN_ENV(dbp, "DB->set_encrypt");
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_encrypt");
 
-    if ((ret = __env_set_encrypt(dbp->dbenv, passwd, flags)) != 0)
+    ret = __env_set_encrypt(dbp->dbenv, passwd, flags);
+    if (ret != 0)
         return ret;
 
     /*
@@ -730,12 +738,15 @@ int __db_set_flags(DB *dbp, uint32_t flags)
 
     __db_map_flags(&flags, &dbp->flags);
 
-    if ((ret = __bam_set_flags(dbp, &flags)) != 0)
+    ret = __bam_set_flags(dbp, &flags);
+    if (ret != 0)
         return ret;
-    if ((ret = __ram_set_flags(dbp, &flags)) != 0)
+    ret = __ram_set_flags(dbp, &flags);
+    if (ret != 0)
         return ret;
 #ifdef HAVE_QUEUE
-    if ((ret = __qam_set_flags(dbp, &flags)) != 0)
+    ret = __qam_set_flags(dbp, &flags);
+    if (ret != 0)
         return ret;
 #endif
 

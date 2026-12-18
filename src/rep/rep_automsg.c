@@ -217,7 +217,8 @@ int __rep_fileinfo_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_args **a
     size_t needed = __REP_FILEINFO_SIZE;
     if (max < needed)
         goto too_few;
-    if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
+    ret = __os_malloc(env, sizeof(*argp), &argp);
+    if (ret != 0)
         return ret;
 
     int copy_only = 0;
@@ -386,7 +387,8 @@ int __rep_fileinfo_v6_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_v6_ar
     size_t needed = __REP_FILEINFO_V6_SIZE;
     if (max < needed)
         goto too_few;
-    if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
+    ret = __os_malloc(env, sizeof(*argp), &argp);
+    if (ret != 0)
         return ret;
 
     int copy_only = 0;
@@ -599,7 +601,8 @@ int __rep_update_unmarshal(ENV *env, uint32_t version, __rep_update_args **argpp
 
     if (max < __REP_UPDATE_SIZE)
         goto too_few;
-    if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
+    ret = __os_malloc(env, sizeof(*argp), &argp);
+    if (ret != 0)
         return ret;
 
     int copy_only = 0;

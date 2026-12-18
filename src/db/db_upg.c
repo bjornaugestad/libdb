@@ -100,34 +100,42 @@ static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
     ENV *env = dbp->env;
 
     /* Determine the last page of the file. */
-    if ((ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last)) != 0)
+    ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last);
+    if (ret != 0)
         return ret;
 
     /* Allocate memory for a single page. */
-    if ((ret = __os_malloc(env, dbp->pgsize, &page)) != 0)
+    ret = __os_malloc(env, dbp->pgsize, &page);
+    if (ret != 0)
         return ret;
 
     /* Walk the file, calling the underlying conversion functions. */
     for (i = 0; i < pgno_last; ++i) {
         if (dbp->db_feedback != NULL)
             dbp->db_feedback(dbp, DB_UPGRADE, (int)((i * 100) / pgno_last));
-        if ((ret = __os_seek(env, fhp, i, dbp->pgsize, 0)) != 0)
+        ret = __os_seek(env, fhp, i, dbp->pgsize, 0);
+        if (ret != 0)
             break;
-        if ((ret = __os_read(env, fhp, page, dbp->pgsize, &n)) != 0)
+        ret = __os_read(env, fhp, page, dbp->pgsize, &n);
+        if (ret != 0)
             break;
         dirty = 0;
         /* Always decrypt the page. */
-        if ((ret = __db_decrypt_pg(env, dbp, page)) != 0)
+        ret = __db_decrypt_pg(env, dbp, page);
+        if (ret != 0)
             break;
         if (fl[page_get_type(page)] != NULL &&
             (ret = fl[page_get_type(page)](dbp, real_name, flags, fhp, page, &dirty)) != 0)
             break;
         if (dirty) {
-            if ((ret = __db_encrypt_and_checksum_pg(env, dbp, page)) != 0)
+            ret = __db_encrypt_and_checksum_pg(env, dbp, page);
+            if (ret != 0)
                 break;
-            if ((ret = __os_seek(env, fhp, i, dbp->pgsize, 0)) != 0)
+            ret = __os_seek(env, fhp, i, dbp->pgsize, 0);
+            if (ret != 0)
                 break;
-            if ((ret = __os_write(env, fhp, page, dbp->pgsize, &n)) != 0)
+            ret = __os_write(env, fhp, page, dbp->pgsize, &n);
+            if (ret != 0)
                 break;
         }
     }
@@ -157,7 +165,8 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
         return ret;
 
     /* Open the file. */
-    if ((ret = __os_open(env, real_name, 0, 0, 0, &fhp)) != 0) {
+    ret = __os_open(env, real_name, 0, 0, 0, &fhp);
+    if (ret != 0) {
         __db_err(env, ret, "%s", real_name);
         return ret;
     }
@@ -170,7 +179,8 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
      * Read the metadata page.  We read 256 bytes, which is larger than
      * any access method's metadata page and smaller than any disk sector.
      */
-    if ((ret = __os_read(env, fhp, mbuf, sizeof(mbuf), &n)) != 0)
+    ret = __os_read(env, fhp, mbuf, sizeof(mbuf), &n);
+    if (ret != 0)
         goto err;
 
     switch (((DBMETA *)mbuf)->magic) {
@@ -183,9 +193,11 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              */
             if ((ret = __bam_30_btreemeta(dbp, real_name, mbuf)) != 0)
                 goto err;
-            if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+            ret = __os_seek(env, fhp, 0, 0, 0);
+            if (ret != 0)
                 goto err;
-            if ((ret = __os_write(env, fhp, mbuf, 256, &n)) != 0)
+            ret = __os_write(env, fhp, mbuf, 256, &n);
+            if (ret != 0)
                 goto err;
             /* FALLTHROUGH */
         case 7:
@@ -195,7 +207,8 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              */
             memcpy(&dbp->pgsize, mbuf + 20, sizeof(uint32_t));
 
-            if ((ret = __db_page_pass(dbp, real_name, flags, func_31_list, fhp)) != 0)
+            ret = __db_page_pass(dbp, real_name, flags, func_31_list, fhp);
+            if (ret != 0)
                 goto err;
             /* FALLTHROUGH */
         case 8:
@@ -221,9 +234,11 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              */
             if ((ret = __ham_30_hashmeta(dbp, real_name, mbuf)) != 0)
                 goto err;
-            if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+            ret = __os_seek(env, fhp, 0, 0, 0);
+            if (ret != 0)
                 goto err;
-            if ((ret = __os_write(env, fhp, mbuf, 256, &n)) != 0)
+            ret = __os_write(env, fhp, mbuf, 256, &n);
+            if (ret != 0)
                 goto err;
 
             /*
@@ -241,7 +256,8 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              * a new last page (whatever that may be).  Grow
              * the database to the end of the current doubling.
              */
-            if ((ret = __ham_30_sizefix(dbp, fhp, real_name, mbuf)) != 0)
+            ret = __ham_30_sizefix(dbp, fhp, real_name, mbuf);
+            if (ret != 0)
                 goto err;
             /* FALLTHROUGH */
         case 6:
@@ -251,7 +267,8 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              */
             memcpy(&dbp->pgsize, mbuf + 20, sizeof(uint32_t));
 
-            if ((ret = __db_page_pass(dbp, real_name, flags, func_31_list, fhp)) != 0)
+            ret = __db_page_pass(dbp, real_name, flags, func_31_list, fhp);
+            if (ret != 0)
                 goto err;
             /* FALLTHROUGH */
         case 7:
@@ -308,7 +325,8 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              * OFFPAGE items.
              */
             use_mp_open = 1;
-            if ((ret = __os_closehandle(env, fhp)) != 0)
+            ret = __os_closehandle(env, fhp);
+            if (ret != 0)
                 return ret;
             dbp->type = DB_HASH;
             if ((ret = __env_mpool(dbp, fname, DB_AM_NOT_DURABLE | DB_AM_VERIFYING)) != 0)
@@ -316,7 +334,8 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
             fhp = dbp->mpf->fhp;
 
             /* Do the actual conversion pass. */
-            if ((ret = __db_page_pass(dbp, real_name, flags, func_46_list, fhp)) != 0)
+            ret = __db_page_pass(dbp, real_name, flags, func_46_list, fhp);
+            if (ret != 0)
                 goto err;
 
             /* FALLTHROUGH */
@@ -348,9 +367,11 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
         case 2:
             if ((ret = __qam_32_qammeta(dbp, real_name, mbuf)) != 0)
                 return ret;
-            if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+            ret = __os_seek(env, fhp, 0, 0, 0);
+            if (ret != 0)
                 goto err;
-            if ((ret = __os_write(env, fhp, mbuf, 256, &n)) != 0)
+            ret = __os_write(env, fhp, mbuf, 256, &n);
+            if (ret != 0)
                 goto err;
             /* FALLTHROUGH */
         case 3:
@@ -443,9 +464,11 @@ static int __db_set_lastpgno(DB *dbp, char *real_name, DB_FH *fhp)
     size_t n;
 
     ENV *env = dbp->env;
-    if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+    ret = __os_seek(env, fhp, 0, 0, 0);
+    if (ret != 0)
         return ret;
-    if ((ret = __os_read(env, fhp, &meta, sizeof(meta), &n)) != 0)
+    ret = __os_read(env, fhp, &meta, sizeof(meta), &n);
+    if (ret != 0)
         return ret;
     dbp->pgsize = meta.pagesize;
     /*
@@ -457,12 +480,15 @@ static int __db_set_lastpgno(DB *dbp, char *real_name, DB_FH *fhp)
      * left last_pgno one too high, which db_verify rejects under
      * HAVE_FTRUNCATE ("last_pgno is not correct").
      */
-    if ((ret = __db_lastpgno(dbp, real_name, fhp, &last_pgno)) != 0)
+    ret = __db_lastpgno(dbp, real_name, fhp, &last_pgno);
+    if (ret != 0)
         return ret;
     meta.last_pgno = last_pgno == 0 ? PGNO_INVALID : last_pgno - 1;
-    if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
+    ret = __os_seek(env, fhp, 0, 0, 0);
+    if (ret != 0)
         return ret;
-    if ((ret = __os_write(env, fhp, &meta, sizeof(meta), &n)) != 0)
+    ret = __os_write(env, fhp, &meta, sizeof(meta), &n);
+    if (ret != 0)
         return ret;
 
     return 0;

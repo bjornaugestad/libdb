@@ -41,7 +41,8 @@ int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
 
     newmeta->dbmeta.version = 7;
     /* Replace the unique ID. */
-    if ((ret = __os_fileid(env, real_name, 1, buf + 36)) != 0)
+    ret = __os_fileid(env, real_name, 1, buf + 36);
+    if (ret != 0)
         return ret;
 
     newmeta->root = 1;

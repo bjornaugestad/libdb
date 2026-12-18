@@ -61,16 +61,19 @@ static int __env_stat_print(ENV *env, uint32_t flags)
     (void)time(&now);
     __db_msg(env, "%.24s\tLocal time", __os_ctime(&now, time_buf));
 
-    if ((ret = __env_print_stats(env, flags)) != 0)
+    ret = __env_print_stats(env, flags);
+    if (ret != 0)
         return ret;
 
     if (flags_isset(flags, DB_STAT_ALL) && (ret = __env_print_all(env, flags)) != 0)
         return ret;
 
-    if ((ret = __env_print_thread(env)) != 0)
+    ret = __env_print_thread(env);
+    if (ret != 0)
         return ret;
 
-    if ((ret = __env_print_fh(env)) != 0)
+    ret = __env_print_fh(env);
+    if (ret != 0)
         return ret;
 
     if (!flags_isset(flags, DB_STAT_SUBSYSTEM))
@@ -78,39 +81,46 @@ static int __env_stat_print(ENV *env, uint32_t flags)
 
     if (LOGGING_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-        if ((ret = __log_stat_print(env, flags)) != 0)
+        ret = __log_stat_print(env, flags);
+        if (ret != 0)
             return ret;
 
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-        if ((ret = __dbreg_stat_print(env, flags)) != 0)
+        ret = __dbreg_stat_print(env, flags);
+        if (ret != 0)
             return ret;
     }
 
     if (LOCKING_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-        if ((ret = __lock_stat_print(env, flags)) != 0)
+        ret = __lock_stat_print(env, flags);
+        if (ret != 0)
             return ret;
     }
 
     if (MPOOL_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-        if ((ret = __memp_stat_print(env, flags)) != 0)
+        ret = __memp_stat_print(env, flags);
+        if (ret != 0)
             return ret;
     }
 
     if (REP_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-        if ((ret = __rep_stat_print(env, flags)) != 0)
+        ret = __rep_stat_print(env, flags);
+        if (ret != 0)
             return ret;
 #ifdef HAVE_REPLICATION_THREADS
-        if ((ret = __repmgr_stat_print(env, flags)) != 0)
+        ret = __repmgr_stat_print(env, flags);
+        if (ret != 0)
             return ret;
 #endif
     }
 
     if (TXN_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-        if ((ret = __txn_stat_print(env, flags)) != 0)
+        ret = __txn_stat_print(env, flags);
+        if (ret != 0)
             return ret;
     }
 
@@ -121,7 +131,8 @@ static int __env_stat_print(ENV *env, uint32_t flags)
      */
     if (MUTEX_ON(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-        if ((ret = __mutex_stat_print(env, flags)) != 0)
+        ret = __mutex_stat_print(env, flags);
+        if (ret != 0)
             return ret;
     }
 

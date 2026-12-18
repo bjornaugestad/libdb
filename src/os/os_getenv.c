@@ -27,7 +27,8 @@ int __os_getenv(ENV *env, const char *name, char **bpp, size_t buflen)
      */
     char *p;
 
-    if ((p = getenv(name)) != NULL) {
+    p = getenv(name);
+    if (p != NULL) {
         if (strlen(p) < buflen) {
             (void)strcpy(*bpp, p);
             return 0;

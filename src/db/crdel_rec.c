@@ -131,7 +131,8 @@ int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     do_close = 0;
     REC_PRINT(__crdel_inmem_create_print);
     __crdel_inmem_create_args *argp = NULL;
-    if ((ret = __crdel_inmem_create_read(env, dbtp->data, &argp)) != 0)
+    ret = __crdel_inmem_create_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     /* First, see if the DB handle already exists. */
@@ -149,12 +150,14 @@ int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
          * tmp file.
          */
         if (ret != 0) {
-            if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+            ret = __db_create_internal(&dbp, env, 0);
+            if (ret != 0)
                 goto out;
 
             f_set(&dbp->flags, DB_AM_RECOVER | DB_AM_INMEM);
             memcpy(dbp->fileid, argp->fid.data, DB_FILE_ID_LEN);
-            if (((ret = __os_strdup(env, argp->name.data, &dbp->dname)) != 0))
+            ret = __os_strdup(env, argp->name.data, &dbp->dname);
+            if ((ret != 0))
                 goto out;
 
             /*
@@ -167,7 +170,8 @@ int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
 
         /* Now, set the fileid. */
         memcpy(dbp->fileid, argp->fid.data, argp->fid.size);
-        if ((ret = __memp_set_fileid(dbp->mpf, dbp->fileid)) != 0)
+        ret = __memp_set_fileid(dbp->mpf, dbp->fileid);
+        if (ret != 0)
             goto out;
         dbp->preserve_fid = 1;
         MAKE_INMEM(dbp);
@@ -217,7 +221,8 @@ int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
 
     REC_PRINT(__crdel_inmem_rename_print);
     __crdel_inmem_rename_args *argp = NULL;
-    if ((ret = __crdel_inmem_rename_read(env, dbtp->data, &argp)) != 0)
+    ret = __crdel_inmem_rename_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
     uint8_t *fileid = argp->fid.data;
 
@@ -246,7 +251,8 @@ int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
 
     REC_PRINT(__crdel_inmem_remove_print);
     __crdel_inmem_remove_args *argp = NULL;
-    if ((ret = __crdel_inmem_remove_read(env, dbtp->data, &argp)) != 0)
+    ret = __crdel_inmem_remove_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     /*

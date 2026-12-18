@@ -145,7 +145,8 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     CQ_UNLOCK(env, cqp);
 
     if (dbc == NULL) {
-        if ((ret = __os_calloc(env, 1, sizeof(DBC), &dbc)) != 0)
+        ret = __os_calloc(env, 1, sizeof(DBC), &dbc);
+        if (ret != 0)
             return ret;
         allocated = 1;
         dbc->flags = 0;
@@ -219,7 +220,8 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         /* Init the DBC internal structure. */
 #ifdef HAVE_PARTITION
         if (DB_IS_PARTITIONED(dbp)) {
-            if ((ret = __partc_init(dbc)) != 0)
+            ret = __partc_init(dbc);
+            if (ret != 0)
                 goto err;
         } else
 #endif
@@ -273,7 +275,8 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
                     goto err;
                 f_set(&dbc->flags, DBC_OWN_LID);
             }
-            if ((ret = __lock_addfamilylocker(env, txn->txnid, dbc->lref->id, 1)) != 0)
+            ret = __lock_addfamilylocker(env, txn->txnid, dbc->lref->id, 1);
+            if (ret != 0)
                 goto err;
         }
         f_set(&dbc->flags, DBC_FAMILY);
@@ -376,11 +379,13 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
                 memset(&req, 0, sizeof(req));
                 req.lock = dbp->handle_lock;
                 req.op = DB_LOCK_TRADE;
-                if ((ret = __lock_vec(env, txn->locker, 0, &req, 1, 0)) != 0)
+                ret = __lock_vec(env, txn->locker, 0, &req, 1, 0);
+                if (ret != 0)
                     goto err;
                 dbp->cur_txn = txn;
                 dbp->cur_locker = txn->locker;
-                if ((ret = __txn_lockevent(env, txn, dbp, &dbp->handle_lock, dbp->locker)) != 0)
+                ret = __txn_lockevent(env, txn, dbp, &dbp->handle_lock, dbp->locker);
+                if (ret != 0)
                     goto err;
             }
         }
@@ -492,7 +497,8 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
         cursor_flags |= DB_CURSOR_BULK;
     else
         cursor_flags |= DB_CURSOR_TRANSIENT;
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, cursor_flags)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, cursor_flags);
+    if (ret != 0)
         return ret;
 
     DEBUG_LWRITE(dbc, txn, "DB->put", key, data, flags);
@@ -628,7 +634,8 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
     cursor_flags = DB_WRITELOCK;
     if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY))
         cursor_flags |= DB_CURSOR_BULK;
-    if ((ret = __db_cursor(dbp, ip, txn, &dbc, cursor_flags)) != 0)
+    ret = __db_cursor(dbp, ip, txn, &dbc, cursor_flags);
+    if (ret != 0)
         return ret;
 
     DEBUG_LWRITE(dbc, txn, "DB->del", key, NULL, flags);
@@ -728,7 +735,8 @@ bulk_next:
 #endif
 
         /* Fetch the first record. */
-        if ((ret = __dbc_get(dbc, &tkey, &data, f_init)) != 0)
+        ret = __dbc_get(dbc, &tkey, &data, f_init);
+        if (ret != 0)
             goto err;
 
 #ifdef HAVE_HASH
@@ -758,7 +766,8 @@ bulk_next:
 
     /* Walk through the set of key/data pairs, deleting as we go. */
     for (;;) {
-        if ((ret = __dbc_del(dbc, flags)) != 0)
+        ret = __dbc_del(dbc, flags);
+        if (ret != 0)
             break;
         /*
          * With DB_MULTIPLE_KEY, the application has specified the
@@ -770,7 +779,8 @@ bulk_next:
 
         f_set(&(&tkey)->flags, DB_DBT_ISSET);
         f_set(&(&data)->flags, DB_DBT_ISSET);
-        if ((ret = __dbc_get(dbc, &tkey, &data, f_next)) != 0) {
+        ret = __dbc_get(dbc, &tkey, &data, f_next);
+        if (ret != 0) {
             if (ret == DB_NOTFOUND)
                 ret = 0;
             break;
@@ -854,7 +864,8 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
     if (flags_isset(flags, DB_CREATE)) {
         fld_set(&(sdbp->s_assoc_flags), DB_ASSOC_CREATE);
 
-        if ((ret = __db_cursor(sdbp, ip, txn, &sdbc, 0)) != 0)
+        ret = __db_cursor(sdbp, ip, txn, &sdbc, 0);
+        if (ret != 0)
             goto err;
 
         /*
@@ -942,7 +953,8 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
         memset(&key, 0, sizeof(DBT));
         memset(&data, 0, sizeof(DBT));
         while ((ret = __dbc_get(pdbc, &key, &data, DB_NEXT)) == 0) {
-            if ((ret = callback(sdbp, &key, &data, &skey)) != 0) {
+            ret = callback(sdbp, &key, &data, &skey);
+            if (ret != 0) {
                 if (ret == DB_DONOTINDEX)
                     continue;
                 goto err;
@@ -1059,7 +1071,8 @@ int __db_associate_foreign(DB *fdbp, DB *pdbp,
     ENV *env = fdbp->env;
     int ret = 0;
 
-    if ((ret = __os_malloc(env, sizeof(DB_FOREIGN_INFO), &f_info)) != 0) {
+    ret = __os_malloc(env, sizeof(DB_FOREIGN_INFO), &f_info);
+    if (ret != 0) {
         return ret;
     }
     memset(f_info, 0, sizeof(DB_FOREIGN_INFO));

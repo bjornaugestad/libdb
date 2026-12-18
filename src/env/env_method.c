@@ -610,7 +610,8 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     }
     ENV_ENTER(env, ip);
     if (!CRYPTO_ON(env)) {
-        if ((ret = __os_calloc(env, 1, sizeof(DB_CIPHER), &db_cipher)) != 0)
+        ret = __os_calloc(env, 1, sizeof(DB_CIPHER), &db_cipher);
+        if (ret != 0)
             goto err;
         env->env_crypto_handle = db_cipher;
     } else
@@ -618,7 +619,8 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
 
     if (dbenv->passwd != NULL)
         free(dbenv->passwd);
-    if ((ret = __os_strdup(env, passwd, &dbenv->passwd)) != 0) {
+    ret = __os_strdup(env, passwd, &dbenv->passwd);
+    if (ret != 0) {
         free(db_cipher);
         goto err;
     }
@@ -873,7 +875,8 @@ int __env_set_data_dir(DB_ENV *dbenv, const char *dir)
 {
     int ret;
 
-    if ((ret = __env_add_data_dir(dbenv, dir)) != 0)
+    ret = __env_add_data_dir(dbenv, dir);
+    if (ret != 0)
         return ret;
 
     if (dbenv->data_next == 1)
@@ -904,8 +907,9 @@ int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
         dbenv->data_cnt = DATA_INIT_CNT;
     } else if (dbenv->data_next == dbenv->data_cnt - 2) {
         dbenv->data_cnt *= 2;
-        if ((ret = __os_realloc(env, (u_int)dbenv->data_cnt * sizeof(char **),
-                                &dbenv->db_data_dir)) != 0)
+        ret = __os_realloc(env, (u_int)dbenv->data_cnt * sizeof(char **),
+                                &dbenv->db_data_dir);
+        if (ret != 0)
             return ret;
     }
 
@@ -1041,7 +1045,8 @@ format_err:
 
     if (dbenv->intermediate_dir_mode != NULL)
         free(dbenv->intermediate_dir_mode);
-    if ((ret = __os_strdup(env, mode, &dbenv->intermediate_dir_mode)) != 0)
+    ret = __os_strdup(env, mode, &dbenv->intermediate_dir_mode);
+    if (ret != 0)
         return ret;
 
     env->env_dir_mode = (int)t;

@@ -39,7 +39,8 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
     db_cipher->decrypt = __aes_decrypt;
     db_cipher->encrypt = __aes_encrypt;
     db_cipher->init = __aes_init;
-    if ((ret = __os_calloc(env, 1, sizeof(AES_CIPHER), &aes_cipher)) != 0)
+    ret = __os_calloc(env, 1, sizeof(AES_CIPHER), &aes_cipher);
+    if (ret != 0)
         return ret;
 #ifdef HAVE_CRYPTO_IPP
     /*
@@ -121,7 +122,8 @@ int __aes_decrypt(ENV *env, void *aes_data, void *iv, uint8_t *cipher, size_t ci
     }
 
     /* Do the decryption */
-    if ((ret = __db_blockDecrypt(&c, &aes->decrypt_ki, cipher, cipher_len * 8, cipher)) < 0) {
+    ret = __db_blockDecrypt(&c, &aes->decrypt_ki, cipher, cipher_len * 8, cipher);
+    if (ret < 0) {
         __aes_err(env, ret);
         return EAGAIN;
     }
@@ -157,7 +159,8 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
      * algorithms someone might add may not use IV's and we always
      * want on here.
      */
-    if ((ret = __db_generate_iv(env, tmp_iv)) != 0)
+    ret = __db_generate_iv(env, tmp_iv);
+    if (ret != 0)
         return ret;
 
 #ifdef HAVE_CRYPTO_IPP
@@ -177,7 +180,8 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
     }
 
     /* Do the encryption */
-    if ((ret = __db_blockEncrypt(&c, &aes->encrypt_ki, data, data_len * 8, data)) < 0) {
+    ret = __db_blockEncrypt(&c, &aes->encrypt_ki, data, data_len * 8, data);
+    if (ret < 0) {
         __aes_err(env, ret);
         return EAGAIN;
     }

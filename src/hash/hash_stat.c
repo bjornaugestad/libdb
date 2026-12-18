@@ -34,11 +34,13 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
-    if ((ret = __ham_get_meta(dbc)) != 0)
+    ret = __ham_get_meta(dbc);
+    if (ret != 0)
         goto err;
 
     /* Allocate and clear the structure. */
-    if ((ret = __os_umalloc(env, sizeof(*sp), &sp)) != 0)
+    ret = __os_umalloc(env, sizeof(*sp), &sp);
+    if (ret != 0)
         goto err;
     memset(sp, 0, sizeof(*sp));
     /* Copy the fields that we have. */
@@ -49,7 +51,8 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
      * only maintained in the primary database, we may have been called on
      * a subdatabase.
      */
-    if ((ret = __memp_get_last_pgno(dbp->mpf, &pgno)) != 0)
+    ret = __memp_get_last_pgno(dbp->mpf, &pgno);
+    if (ret != 0)
         goto err;
     sp->hash_pagecnt = pgno + 1;
     sp->hash_pagesize = dbp->pgsize;
@@ -66,7 +69,8 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
     for (sp->hash_free = 0, pgno = hcp->hdr->dbmeta.free; pgno != PGNO_INVALID;) {
         ++sp->hash_free;
 
-        if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+        ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &h);
+        if (ret != 0)
             goto err;
 
         pgno = h->next_pgno;
@@ -76,7 +80,8 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
     /* Now traverse the rest of the table. */
     sp->hash_nkeys = 0;
     sp->hash_ndata = 0;
-    if ((ret = __ham_traverse(dbc, DB_LOCK_READ, __ham_stat_callback, sp, 0)) != 0)
+    ret = __ham_traverse(dbc, DB_LOCK_READ, __ham_stat_callback, sp, 0);
+    if (ret != 0)
         goto err;
 
     if (!f_isset(dbp->flags, DB_AM_RDONLY)) {
@@ -243,7 +248,8 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
          * fields into our stat structure.
          */
         memset(&bstat, 0, sizeof(bstat));
-        if ((ret = __bam_stat_callback(dbc, pagep, &bstat, putp)) != 0)
+        ret = __bam_stat_callback(dbc, pagep, &bstat, putp);
+        if (ret != 0)
             return ret;
         sp->hash_dup++;
         sp->hash_dup_free += bstat.bt_leaf_pgfree + bstat.bt_dup_pgfree + bstat.bt_int_pgfree;
@@ -374,9 +380,11 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
                     memcpy(&opgno, HOFFDUP_PGNO(hk), sizeof(db_pgno_t));
                     if ((ret = __dbc_newopd(dbc, opgno, NULL, &opd)) != 0)
                         return ret;
-                    if ((ret = __bam_traverse(opd, DB_LOCK_READ, opgno, callback, cookie)) != 0)
+                    ret = __bam_traverse(opd, DB_LOCK_READ, opgno, callback, cookie);
+                    if (ret != 0)
                         goto err;
-                    if ((ret = __dbc_close(opd)) != 0)
+                    ret = __dbc_close(opd);
+                    if (ret != 0)
                         return ret;
                     opd = NULL;
                     break;
@@ -389,7 +397,8 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
                      * looking at it again.
                      */
                     memcpy(&opgno, HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
-                    if ((ret = __db_traverse_big(dbc, opgno, callback, cookie)) != 0)
+                    ret = __db_traverse_big(dbc, opgno, callback, cookie);
+                    if (ret != 0)
                         goto err;
                     break;
                 case H_KEYDATA:
@@ -402,7 +411,8 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
             }
 
             /* Call the callback on main pages. */
-            if ((ret = callback(dbc, hcp->page, cookie, &did_put)) != 0)
+            ret = callback(dbc, hcp->page, cookie, &did_put);
+            if (ret != 0)
                 goto err;
 
             if (did_put)
@@ -414,7 +424,8 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
             goto err;
 
         if (hcp->page != NULL) {
-            if ((ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority)) != 0)
+            ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority);
+            if (ret != 0)
                 return ret;
             hcp->page = NULL;
         }

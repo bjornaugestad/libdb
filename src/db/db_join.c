@@ -73,13 +73,16 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     DBC *dbc = NULL;
     JOIN_CURSOR *jc = NULL;
 
-    if ((ret = __os_calloc(env, 1, sizeof(DBC), &dbc)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DBC), &dbc);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __os_calloc(env, 1, sizeof(JOIN_CURSOR), &jc)) != 0)
+    ret = __os_calloc(env, 1, sizeof(JOIN_CURSOR), &jc);
+    if (ret != 0)
         goto err;
 
-    if ((ret = __os_malloc(env, 256, &jc->j_key.data)) != 0)
+    ret = __os_malloc(env, 256, &jc->j_key.data);
+    if (ret != 0)
         goto err;
     jc->j_key.ulen = 256;
     f_set(&(&jc->j_key)->flags, DB_DBT_USERMEM);
@@ -142,13 +145,17 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     jc->j_fdupcurs = NULL;
     jc->j_exhausted = NULL;
 
-    if ((ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_curslist)) != 0)
+    ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_curslist);
+    if (ret != 0)
         goto err;
-    if ((ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_workcurs)) != 0)
+    ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_workcurs);
+    if (ret != 0)
         goto err;
-    if ((ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_fdupcurs)) != 0)
+    ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_fdupcurs);
+    if (ret != 0)
         goto err;
-    if ((ret = __os_calloc(env, nslots, sizeof(uint8_t), &jc->j_exhausted)) != 0)
+    ret = __os_calloc(env, nslots, sizeof(uint8_t), &jc->j_exhausted);
+    if (ret != 0)
         goto err;
     for (i = 0; curslist[i] != NULL; i++) {
         jc->j_curslist[i] = curslist[i];
@@ -387,7 +394,8 @@ retry:
 
     if (ret == DB_BUFFER_SMALL) {
         jc->j_key.ulen <<= 1;
-        if ((ret = __os_realloc(env, jc->j_key.ulen, &jc->j_key.data)) != 0)
+        ret = __os_realloc(env, jc->j_key.ulen, &jc->j_key.data);
+        if (ret != 0)
             goto mem_err;
         goto retry;
     }
@@ -484,7 +492,8 @@ retry2:
                      * and let strange things happen--we
                      * can't make rope childproof.
                      */
-                    if ((ret = __dbc_close(jc->j_workcurs[j])) != 0)
+                    ret = __dbc_close(jc->j_workcurs[j]);
+                    if (ret != 0)
                         goto err;
                     if (!SORTED_SET(jc, 0) || !SORTED_SET(jc, j) || jc->j_fdupcurs[j] == NULL)
                         /*
@@ -508,7 +517,8 @@ retry2:
              * we don't miss any duplicate duplicates.
              */
             for (j = i + 1; jc->j_workcurs[j] != NULL; j++) {
-                if ((ret = __dbc_close(jc->j_workcurs[j])) != 0)
+                ret = __dbc_close(jc->j_workcurs[j]);
+                if (ret != 0)
                     goto err;
                 jc->j_exhausted[j] = 0;
                 if (jc->j_fdupcurs[j] == NULL)
@@ -522,7 +532,8 @@ retry2:
 
         if (ret == DB_BUFFER_SMALL) {
             jc->j_key.ulen <<= 1;
-            if ((ret = __os_realloc(env, jc->j_key.ulen, &jc->j_key.data)) != 0) {
+            ret = __os_realloc(env, jc->j_key.ulen, &jc->j_key.data);
+            if (ret != 0) {
 mem_err:
                 __db_errx(env, DB_STR_A("0517", "Allocation failed for join key, len = %lu", "%lu"),
                           (u_long)jc->j_key.ulen);
@@ -617,9 +628,10 @@ samekey: /*
         db_manage_data = 1;
     else
         db_manage_data = 0;
-    if ((ret = __db_join_primget(jc->j_primary, dbc->thread_info, jc->j_curslist[0]->txn,
+    ret = __db_join_primget(jc->j_primary, dbc->thread_info, jc->j_curslist[0]->txn,
                                  jc->j_curslist[0]->locker, key_n,
-                                 db_manage_data ? &jc->j_rdata : data_arg, opmods)) != 0) {
+                                 db_manage_data ? &jc->j_rdata : data_arg, opmods);
+    if (ret != 0) {
         if (ret == DB_NOTFOUND) {
             if (flags_isset(flags, DB_READ_UNCOMMITTED) ||
                 (jc->j_curslist[0]->txn != NULL &&
@@ -746,8 +758,9 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
              * it into data, then free the buffer we malloc'ed
              * above.
              */
-            if ((ret = __db_retcopy(dbp->env, data, ldata.data, ldata.size, &data->data,
-                                    &data->size)) != 0)
+            ret = __db_retcopy(dbp->env, data, ldata.data, ldata.size, &data->data,
+                                    &data->size);
+            if (ret != 0)
                 return ret;
             free(ldata.data);
             return 0;

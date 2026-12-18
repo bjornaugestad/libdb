@@ -105,7 +105,8 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     if (IS_REP_MASTER(env) && db_rep->send == NULL) {
 #ifdef HAVE_REPLICATION_THREADS
         if (env_isset_flags(env, ENV_THREAD) && APP_IS_REPMGR(env)) {
-            if ((ret = __repmgr_autostart(env)) != 0)
+            ret = __repmgr_autostart(env);
+            if (ret != 0)
                 return ret;
         } else
 #endif
@@ -132,12 +133,14 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     if (!flags_isset(flags, DB_LOG_NOCOPY) || IS_REP_MASTER(env)) {
         if (CRYPTO_ON(env))
             t.size += db_cipher->adj_size(udbt->size);
-        if ((ret = __os_calloc(env, 1, t.size, &t.data)) != 0)
+        ret = __os_calloc(env, 1, t.size, &t.data);
+        if (ret != 0)
             goto err;
         need_free = 1;
         memcpy(t.data, udbt->data, udbt->size);
     }
-    if ((ret = __log_encrypt_record(env, dbt, &hdr, udbt->size)) != 0)
+    ret = __log_encrypt_record(env, dbt, &hdr, udbt->size);
+    if (ret != 0)
         goto err;
     if (CRYPTO_ON(env))
         key = db_cipher->mac_key;
@@ -150,7 +153,8 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     LOG_SYSTEM_LOCK(env);
     lock_held = 1;
 
-    if ((ret = __log_put_next(env, &lsn, dbt, &hdr, &old_lsn)) != 0)
+    ret = __log_put_next(env, &lsn, dbt, &hdr, &old_lsn);
+    if (ret != 0)
         goto panic_check;
 
     /*
@@ -296,7 +300,8 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
             LOG_SYSTEM_LOCK(env);
             lock_held = 1;
         }
-        if ((ret = __log_flush_commit(env, &lsn, flags)) != 0)
+        ret = __log_flush_commit(env, &lsn, flags);
+        if (ret != 0)
             goto panic_check;
     }
 
@@ -538,7 +543,8 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
      * disk before there was a failure, we can't know for sure.
      */
     if (flush_lsn.offset > lp->w_off) {
-        if ((t_ret = __txn_force_abort(env, dblp->bufp + flush_lsn.offset - lp->w_off)) != 0)
+        t_ret = __txn_force_abort(env, dblp->bufp + flush_lsn.offset - lp->w_off);
+        if (t_ret != 0)
             return (__env_panic(env, t_ret));
     } else {
         /*
@@ -639,7 +645,8 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
             (void)__log_zero(env, &lsn);
         } else {
             lp->s_lsn = lp->lsn;
-            if ((ret = __log_newfh(dblp, 1)) != 0)
+            ret = __log_newfh(dblp, 1);
+            if (ret != 0)
                 return ret;
         }
     }
@@ -661,7 +668,8 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
     DB_CIPHER *db_cipher = env->env_crypto_handle;
     if (CRYPTO_ON(env))
         tsize += db_cipher->adj_size(tsize);
-    if ((ret = __os_calloc(env, 1, tsize, &tpersist)) != 0)
+    ret = __os_calloc(env, 1, tsize, &tpersist);
+    if (ret != 0)
         return ret;
     need_free = 1;
     /*
@@ -670,7 +678,8 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
      */
     if (version != 0) {
         __log_set_version(env, version);
-        if ((ret = __env_init_rec(env, version)) != 0)
+        ret = __env_init_rec(env, version);
+        if (ret != 0)
             goto err;
     }
     lp->persist.log_size = lp->log_size = lp->log_nsize;
@@ -679,10 +688,12 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
     if (LOG_SWAPPED(env))
         __log_persistswap(tpersist);
 
-    if ((ret = __log_encrypt_record(env, &t, &hdr, (uint32_t)sizeof(LOGP))) != 0)
+    ret = __log_encrypt_record(env, &t, &hdr, (uint32_t)sizeof(LOGP));
+    if (ret != 0)
         goto err;
 
-    if ((ret = __log_putr(dblp, &lsn, &t, lastoff == 0 ? 0 : lastoff - lp->len, &hdr)) != 0)
+    ret = __log_putr(dblp, &lsn, &t, lastoff == 0 ? 0 : lastoff - lp->len, &hdr);
+    if (ret != 0)
         goto err;
 
     /* Update the LSN information returned to the caller. */
@@ -781,7 +792,8 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
     if (ret != 0)
         goto err;
 
-    if ((ret = __log_fill(dblp, lsn, dbt->data, dbt->size)) != 0)
+    ret = __log_fill(dblp, lsn, dbt->data, dbt->size);
+    if (ret != 0)
         goto err;
 
     lp->len = (uint32_t)(hdr->size + dbt->size);
@@ -949,7 +961,8 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
      */
     if (release && lp->in_flush != 0 && __log_group_commit_enabled()) {
         if ((commit = SH_TAILQ_FIRST(&lp->free_commits, __db_commit)) == NULL) {
-            if ((ret = __env_alloc(&dblp->reginfo, sizeof(struct __db_commit), &commit)) != 0)
+            ret = __env_alloc(&dblp->reginfo, sizeof(struct __db_commit), &commit);
+            if (ret != 0)
                 goto flush;
             memset(commit, 0, sizeof(*commit));
             if ((ret = __mutex_alloc(env, MTX_TXN_COMMIT, DB_MUTEX_SELF_BLOCK,
@@ -1061,7 +1074,8 @@ flush:
      * already have one.
      */
     if (lp->b_off != 0 && LOG_COMPARE(&flush_lsn, &lp->f_lsn) >= 0) {
-        if ((ret = __log_write(dblp, dblp->bufp, (uint32_t)lp->b_off)) != 0) {
+        ret = __log_write(dblp, dblp->bufp, (uint32_t)lp->b_off);
+        if (ret != 0) {
             if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
                 return DB_RUNRECOVERY;
             goto done;
@@ -1112,7 +1126,8 @@ flush:
     }
 #endif
 #else
-    if ((ret = __os_fsync(env, dblp->lfhp)) != 0) {
+    ret = __os_fsync(env, dblp->lfhp);
+    if (ret != 0) {
         if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
             return DB_RUNRECOVERY;
         if (release)
@@ -1219,7 +1234,8 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
          */
         if (lp->b_off == 0 && len >= bsize) {
             nrec = len / bsize;
-            if ((ret = __log_write(dblp, addr, nrec * bsize)) != 0)
+            ret = __log_write(dblp, addr, nrec * bsize);
+            if (ret != 0)
                 return ret;
             addr = (uint8_t *)addr + nrec * bsize;
             len -= nrec * bsize;
@@ -1237,7 +1253,8 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
 
         /* If we fill the buffer, flush it. */
         if (lp->b_off == bsize) {
-            if ((ret = __log_write(dblp, dblp->bufp, bsize)) != 0)
+            ret = __log_write(dblp, dblp->bufp, bsize);
+            if (ret != 0)
                 return ret;
             lp->b_off = 0;
             STAT(++lp->stat.st_wcount_fill);
@@ -1572,7 +1589,8 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
 
     /* Open the new-style file -- if we succeed, we're done. */
     dblp->lf_timestamp = lp->timestamp;
-    if ((ret = __os_open(env, *namep, 0, flags, mode, fhpp)) == 0)
+    ret = __os_open(env, *namep, 0, flags, mode, fhpp);
+    if (ret == 0)
         return 0;
 
     /*
@@ -1616,7 +1634,8 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
      * space allocated for the new-style name and return the old-style
      * name to the caller.
      */
-    if ((ret = __os_open(env, oname, 0, flags, mode, fhpp)) == 0) {
+    ret = __os_open(env, oname, 0, flags, mode, fhpp);
+    if (ret == 0) {
         free(*namep);
         *namep = oname;
         return 0;
@@ -1661,12 +1680,14 @@ int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
     DB_CIPHER *db_cipher = env->env_crypto_handle;
     if (CRYPTO_ON(env))
         t.size += db_cipher->adj_size(rec->size);
-    if ((ret = __os_calloc(env, 1, t.size, &t.data)) != 0)
+    ret = __os_calloc(env, 1, t.size, &t.data);
+    if (ret != 0)
         goto err;
     need_free = 1;
     memcpy(t.data, rec->data, rec->size);
 
-    if ((ret = __log_encrypt_record(env, dbt, &hdr, rec->size)) != 0)
+    ret = __log_encrypt_record(env, dbt, &hdr, rec->size);
+    if (ret != 0)
         goto err;
 
     DB_ASSERT(env, LOG_COMPARE(lsnp, &lp->lsn) == 0);
@@ -1697,7 +1718,8 @@ static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
         db_cipher = env->env_crypto_handle;
         hdr->size = HDR_CRYPTO_SZ;
         hdr->orig_size = orig;
-        if ((ret = db_cipher->encrypt(env, db_cipher->data, hdr->iv, dbt->data, dbt->size)) != 0)
+        ret = db_cipher->encrypt(env, db_cipher->data, hdr->iv, dbt->data, dbt->size);
+        if (ret != 0)
             return ret;
     } else {
         hdr->size = HDR_NORMAL_SZ;
@@ -1827,10 +1849,12 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
     }
 
     if (is_durable || txnp == NULL) {
-        if ((ret = __os_malloc(env, logrec.size, &logrec.data)) != 0)
+        ret = __os_malloc(env, logrec.size, &logrec.data);
+        if (ret != 0)
             return ret;
     } else {
-        if ((ret = __os_malloc(env, logrec.size + sizeof(DB_TXNLOGREC), &lr)) != 0)
+        ret = __os_malloc(env, logrec.size + sizeof(DB_TXNLOGREC), &lr);
+        if (ret != 0)
             return ret;
 #ifdef DIAGNOSTIC
         if ((ret = __os_malloc(env, logrec.size, &logrec.data)) != 0) {

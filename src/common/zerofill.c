@@ -95,7 +95,8 @@ int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, 
     size_t nwrote;
     uint8_t *buf;
 
-    if ((ret = __os_calloc(env, 1, pgsize, &buf)) != 0)
+    ret = __os_calloc(env, 1, pgsize, &buf);
+    if (ret != 0)
         return ret;
     memset(buf, 0, pgsize);
     for (; pgno <= last_pgno; pgno++)

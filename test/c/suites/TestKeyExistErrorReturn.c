@@ -171,7 +171,8 @@ retry:
             }
         }
 
-        if ((ret = txn->commit(txn, 0)) != 0) {
+        ret = txn->commit(txn, 0);
+        if (ret != 0) {
             dbenv->err(dbenv, ret, "txn commit failed");
             return ((void *)EXIT_FAILURE);
         }

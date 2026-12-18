@@ -86,7 +86,8 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     f_set(&region->flags, TXN_IN_RECOVERY);
 
     /* Allocate a cursor for the log. */
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         goto err;
 
     /*
@@ -95,10 +96,12 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
      */
     ZERO_LSN(lowlsn);
     if (max_lsn != NULL) {
-        if ((ret = __log_backup(env, logc, max_lsn, &lowlsn)) != 0)
+        ret = __log_backup(env, logc, max_lsn, &lowlsn);
+        if (ret != 0)
             goto err;
     } else if (dbenv->tx_timestamp != 0) {
-        if ((ret = __log_earliest(env, logc, &low, &lowlsn)) != 0)
+        ret = __log_earliest(env, logc, &low, &lowlsn);
+        if (ret != 0)
             goto err;
         if ((int32_t)dbenv->tx_timestamp < low) {
             t1[sizeof(t1) - 1] = '\0';
@@ -222,7 +225,8 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
         if ((ret = __txn_getckp(env, &ckp_lsn)) == 0 &&
             (ret = __logc_get(logc, &ckp_lsn, &data, DB_SET)) == 0) {
             /* We have a recent checkpoint.  This is LSN (1). */
-            if ((ret = __txn_ckp_read(env, data.data, &ckp_args)) != 0) {
+            ret = __txn_ckp_read(env, data.data, &ckp_args);
+            if (ret != 0) {
                 __db_errx(env,
                           DB_STR_A("1511", "Invalid checkpoint record at [%ld][%ld]", "%ld %ld"),
                           (u_long)ckp_lsn.file, (u_long)ckp_lsn.offset);
@@ -336,14 +340,16 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
         goto err;
 
     /* Initialize the transaction list. */
-    if ((ret = __db_txnlist_init(env, ip, txnid, hi_txn, max_lsn, &txninfo)) != 0)
+    ret = __db_txnlist_init(env, ip, txnid, hi_txn, max_lsn, &txninfo);
+    if (ret != 0)
         goto err;
 
     /*
      * Pass #1
      * Run forward through the log starting at the first relevant lsn.
      */
-    if ((ret = __env_openfiles(env, logc, txninfo, &data, &first_lsn, &last_lsn, nfiles, 1)) != 0)
+    ret = __env_openfiles(env, logc, txninfo, &data, &first_lsn, &last_lsn, nfiles, 1);
+    if (ret != 0)
         goto err;
 
     /* If there were no transactions, then we can bail out early. */
@@ -440,7 +446,8 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
 done:
     /* We are going to truncate, so we'd best close the cursor. */
     if (logc != NULL) {
-        if ((ret = __logc_close(logc)) != 0)
+        ret = __logc_close(logc);
+        if (ret != 0)
             goto err;
         logc = NULL;
     }
@@ -472,7 +479,8 @@ done:
         vtrunc_lsn = &lsn;
         vtrunc_ckp = &region->last_ckp;
     }
-    if ((ret = __log_vtruncate(env, vtrunc_lsn, vtrunc_ckp, trunclsn)) != 0)
+    ret = __log_vtruncate(env, vtrunc_lsn, vtrunc_ckp, trunclsn);
+    if (ret != 0)
         goto err;
 
     /* If we had no txns, figure out if we need a checkpoint. */
@@ -510,10 +518,12 @@ done:
 
     if (all_recovered) {
         /* Close all the db files that are open. */
-        if ((ret = __dbreg_close_files(env, 0)) != 0)
+        ret = __dbreg_close_files(env, 0);
+        if (ret != 0)
             goto err;
     } else {
-        if ((ret = __dbreg_mark_restored(env)) != 0)
+        ret = __dbreg_mark_restored(env);
+        if (ret != 0)
             goto err;
         f_set(&(env->env_lg_handle)->flags, DBLOG_OPENFILES);
     }
@@ -525,7 +535,8 @@ done:
          * truncated the log, we need to recompute from where the
          * openfiles pass should begin.
          */
-        if ((ret = __log_cursor(env, &logc)) != 0)
+        ret = __log_cursor(env, &logc);
+        if (ret != 0)
             goto err;
         if ((ret = __logc_get(logc, &first_lsn, &data, DB_FIRST)) != 0) {
             if (ret == DB_NOTFOUND)
@@ -537,7 +548,8 @@ done:
         if ((ret = __txn_getckp(env, &first_lsn)) == 0 &&
             (ret = __logc_get(logc, &first_lsn, &data, DB_SET)) == 0) {
             /* We have a recent checkpoint.  This is LSN (1). */
-            if ((ret = __txn_ckp_read(env, data.data, &ckp_args)) != 0) {
+            ret = __txn_ckp_read(env, data.data, &ckp_args);
+            if (ret != 0) {
                 __db_errx(env,
                           DB_STR_A("1517", "Invalid checkpoint record at [%ld][%ld]", "%ld %ld"),
                           (u_long)first_lsn.file, (u_long)first_lsn.offset);
@@ -548,7 +560,8 @@ done:
         }
         if ((ret = __logc_get(logc, &first_lsn, &data, DB_SET)) != 0)
             goto err;
-        if ((ret = __env_openfiles(env, logc, txninfo, &data, &first_lsn, max_lsn, nfiles, 1)) != 0)
+        ret = __env_openfiles(env, logc, txninfo, &data, &first_lsn, max_lsn, nfiles, 1);
+        if (ret != 0)
             goto err;
     } else if (all_recovered) {
         /*
@@ -560,7 +573,8 @@ done:
         if ((rectype != DB___txn_recycle || hi_txn != 0) && (ret = __txn_reset(env)) != 0)
             goto err;
     } else {
-        if ((ret = __txn_recycle_id(env, 0)) != 0)
+        ret = __txn_recycle_id(env, 0);
+        if (ret != 0)
             goto err;
     }
 
@@ -653,10 +667,12 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
     memset(&data, 0, sizeof(data));
     __txn_ckp_args *ckp_args = NULL;
 
-    if ((ret = __txn_getckp(env, &lsn)) != 0)
+    ret = __txn_getckp(env, &lsn);
+    if (ret != 0)
         goto err;
     while ((ret = __logc_get(logc, &lsn, &data, DB_SET)) == 0) {
-        if ((ret = __txn_ckp_read(env, data.data, &ckp_args)) != 0)
+        ret = __txn_ckp_read(env, data.data, &ckp_args);
+        if (ret != 0)
             return ret;
         /*
          * Follow checkpoints through the log until
@@ -717,7 +733,8 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
         LOGCOPY_32(env, &rectype, data.data);
         if (rectype != DB___txn_ckp)
             continue;
-        if ((ret = __txn_ckp_read(env, data.data, &ckpargs)) == 0) {
+        ret = __txn_ckp_read(env, data.data, &ckpargs);
+        if (ret == 0) {
             cmp = LOG_COMPARE(&ckpargs->ckp_lsn, &first_lsn);
             *lowlsn = ckpargs->ckp_lsn;
             *lowtime = ckpargs->timestamp;
@@ -804,25 +821,35 @@ int __env_init_rec(ENV *env, uint32_t version)
      * functions.  Then we overwrite only specific entries based on
      * each previous version we support.
      */
-    if ((ret = __bam_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __bam_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __crdel_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __crdel_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __db_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __db_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __dbreg_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __dbreg_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __fop_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __fop_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __ham_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __ham_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __heap_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __heap_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __qam_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __qam_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __repmgr_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __repmgr_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
-    if ((ret = __txn_init_recover(env, &env->env_recover_dtab)) != 0)
+    ret = __txn_init_recover(env, &env->env_recover_dtab);
+    if (ret != 0)
         goto err;
 
     /*
@@ -841,7 +868,8 @@ int __env_init_rec(ENV *env, uint32_t version)
      */
     if (version > DB_LOGVERSION_48p2)
         goto done;
-    if ((ret = __env_init_rec_48(env)) != 0)
+    ret = __env_init_rec_48(env);
+    if (ret != 0)
         goto err;
     /*
      * Patch 2 added __db_pg_trunc but did not replace any log records
@@ -849,11 +877,13 @@ int __env_init_rec(ENV *env, uint32_t version)
      */
     if (version >= DB_LOGVERSION_48)
         goto done;
-    if ((ret = __env_init_rec_47(env)) != 0)
+    ret = __env_init_rec_47(env);
+    if (ret != 0)
         goto err;
     if (version == DB_LOGVERSION_47)
         goto done;
-    if ((ret = __env_init_rec_46(env)) != 0)
+    ret = __env_init_rec_46(env);
+    if (ret != 0)
         goto err;
     /*
      * There are no log record/recovery differences between 4.4 and 4.5.
@@ -863,7 +893,8 @@ int __env_init_rec(ENV *env, uint32_t version)
      */
     if (version >= DB_LOGVERSION_44)
         goto done;
-    if ((ret = __env_init_rec_43(env)) != 0)
+    ret = __env_init_rec_43(env);
+    if (ret != 0)
         goto err;
     if (version == DB_LOGVERSION_43)
         goto done;

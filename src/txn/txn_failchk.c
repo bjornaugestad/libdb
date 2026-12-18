@@ -60,7 +60,8 @@ retry:
 
         /* Abort the transaction. */
         TXN_SYSTEM_UNLOCK(env);
-        if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn)) != 0)
+        ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn);
+        if (ret != 0)
             return ret;
         if ((ret = __txn_continue(env, txn, td, NULL, 1)) != 0)
             return ret;
@@ -69,7 +70,8 @@ retry:
             if (f_isset(ktd->flags, TXN_DTL_INMEMORY))
                 return (__db_failed(env, DB_STR("4502", "Transaction has in memory logs"), td->pid,
                                     td->tid));
-            if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &ktxn)) != 0)
+            ret = __os_calloc(env, 1, sizeof(DB_TXN), &ktxn);
+            if (ret != 0)
                 return ret;
             if ((ret = __txn_continue(env, ktxn, ktd, NULL, 1)) != 0)
                 return ret;
@@ -82,7 +84,8 @@ retry:
         (void)dbenv->thread_id_string(dbenv, pid, tid, buf);
         __db_msg(env, DB_STR_A("4503", "Aborting txn %#lx: %s", "%#lx %s"), (u_long)txn->txnid,
                  buf);
-        if ((ret = __txn_abort(txn)) != 0)
+        ret = __txn_abort(txn);
+        if (ret != 0)
             return (__db_failed(env, DB_STR("4504", "Transaction abort failed"), pid, tid));
         goto retry;
     }

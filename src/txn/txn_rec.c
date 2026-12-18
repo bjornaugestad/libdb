@@ -58,7 +58,8 @@ int __txn_regop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     (void)__txn_regop_print(env, dbtp, lsnp, op, info);
 #endif
 
-    if ((ret = __txn_regop_read(env, dbtp->data, &argp)) != 0)
+    ret = __txn_regop_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     headp = info;
@@ -131,7 +132,8 @@ int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     (void)__txn_prepare_print(env, dbtp, lsnp, op, info);
 #endif
 
-    if ((ret = __txn_prepare_read(env, dbtp->data, &argp)) != 0)
+    ret = __txn_prepare_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     if (argp->opcode != TXN_PREPARE && argp->opcode != TXN_ABORT) {
@@ -156,7 +158,8 @@ int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
      */
 
     if (op == DB_TXN_FORWARD_ROLL) {
-        if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != 0)
+        ret = __db_txnlist_remove(env, info, argp->txnp->txnid);
+        if (ret != 0)
             goto txn_err;
     } else if (op == DB_TXN_BACKWARD_ROLL && status == TXN_PREPARE) {
         /*
@@ -195,11 +198,13 @@ txn_err:
                 lock_dbt = &argp->locks;
                 if (LOCKING_ON(env)) {
                     lt = env->env_lk_handle;
-                    if ((ret = __lock_getlocker(lt, argp->txnp->txnid, 1, &argp->txnp->locker)) !=
+                    ret = __lock_getlocker(lt, argp->txnp->txnid, 1, &argp->txnp->locker);
+                    if (ret !=
                         0)
                         goto err;
-                    if ((ret = __lock_get_list(env, argp->txnp->locker, 0, DB_LOCK_WRITE,
-                                               lock_dbt)) != 0)
+                    ret = __lock_get_list(env, argp->txnp->locker, 0, DB_LOCK_WRITE,
+                                               lock_dbt);
+                    if (ret != 0)
                         goto err;
                 }
 
@@ -226,7 +231,8 @@ int __txn_ckp_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 #ifdef DEBUG_RECOVER
     __txn_ckp_print(env, dbtp, lsnp, op, info);
 #endif
-    if ((ret = __txn_ckp_read(env, dbtp->data, &argp)) != 0)
+    ret = __txn_ckp_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     if (op == DB_TXN_BACKWARD_ROLL)
@@ -249,7 +255,8 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 #ifdef DEBUG_RECOVER
     (void)__txn_child_print(env, dbtp, lsnp, op, info);
 #endif
-    if ((ret = __txn_child_read(env, dbtp->data, &argp)) != 0)
+    ret = __txn_child_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     /*
@@ -324,7 +331,8 @@ int __txn_child_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             ret = __db_txnlist_update(env, info, argp->txnp->txnid, TXN_IGNORE, NULL, &p_stat, 1);
     } else if (DB_REDO(op)) {
         /* Forward Roll */
-        if ((ret = __db_txnlist_remove(env, info, argp->child)) != 0)
+        ret = __db_txnlist_remove(env, info, argp->child);
+        if (ret != 0)
             __db_errx(env, DB_STR_A("4516", "Transaction not in list %x", "%x"), argp->child);
     }
 
@@ -359,7 +367,8 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
     TXN_SYSTEM_LOCK(env);
 
     /* Allocate a new transaction detail structure. */
-    if ((ret = __env_alloc(&mgr->reginfo, sizeof(TXN_DETAIL), &td)) != 0) {
+    ret = __env_alloc(&mgr->reginfo, sizeof(TXN_DETAIL), &td);
+    if (ret != 0) {
         TXN_SYSTEM_UNLOCK(env);
         return ret;
     }
@@ -408,7 +417,8 @@ int __txn_recycle_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unuse
 #ifdef DEBUG_RECOVER
     (void)__txn_child_print(env, dbtp, lsnp, op, info);
 #endif
-    if ((ret = __txn_recycle_read(env, dbtp->data, &argp)) != 0)
+    ret = __txn_recycle_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     if ((ret = __db_txnlist_gen(env, info, DB_UNDO(op) ? -1 : 1, argp->min, argp->max)) != 0)
@@ -434,7 +444,8 @@ int __txn_regop_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     (void)__txn_regop_42_print(env, dbtp, lsnp, op, info);
 #endif
 
-    if ((ret = __txn_regop_42_read(env, dbtp->data, &argp)) != 0)
+    ret = __txn_regop_42_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     headp = info;
@@ -499,7 +510,8 @@ int __txn_ckp_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 #ifdef DEBUG_RECOVER
     __txn_ckp_42_print(env, dbtp, lsnp, op, info);
 #endif
-    if ((ret = __txn_ckp_42_read(env, dbtp->data, &argp)) != 0)
+    ret = __txn_ckp_42_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     if (op == DB_TXN_BACKWARD_ROLL)

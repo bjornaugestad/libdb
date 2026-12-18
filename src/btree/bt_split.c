@@ -73,7 +73,8 @@ int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
      */
 
     db_pgno_t pgno = PGNO_BASE_MD;
-    if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
+    ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &metalock);
+    if (ret != 0)
         goto err;
     db_pgno_t root_pgno = BAM_ROOT_PGNO(dbc);
 
@@ -214,7 +215,8 @@ static int __bam_root(DBC *dbc, EPG *cp)
         return ENOSPC;
     }
 
-    if ((ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
+    ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    if (ret != 0)
         goto err;
 
     /* Create new left and right pages for the split. */
@@ -228,7 +230,8 @@ static int __bam_root(DBC *dbc, EPG *cp)
 
 
     /* Split the page. */
-    if ((ret = __bam_psplit(dbc, cp, lp, rp, &split)) != 0)
+    ret = __bam_psplit(dbc, cp, lp, rp, &split);
+    if (ret != 0)
         goto err;
 
     if (DBC_LOGGING(dbc)) {
@@ -373,7 +376,8 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * change, we swap the original and the allocated left page after the
      * split.
      */
-    if ((ret = __bam_psplit(dbc, cp, lp, rp, &split)) != 0)
+    ret = __bam_psplit(dbc, cp, lp, rp, &split);
+    if (ret != 0)
         goto err;
 
     /*
@@ -389,7 +393,8 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * We've got everything locked down we need, and we know the split
      * is going to succeed.  Go and get the additional page we'll need.
      */
-    if ((ret = __db_new(dbc, page_get_type(cp->page), &rplock, &alloc_rp)) != 0)
+    ret = __db_new(dbc, page_get_type(cp->page), &rplock, &alloc_rp);
+    if (ret != 0)
         goto err;
 
     /*
@@ -492,7 +497,8 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     cp->page->lsn = save_lsn;
 
     /* Adjust any cursors. */
-    if ((ret = __bam_ca_split(dbc, page_get_pgno(cp->page), page_get_pgno(cp->page), page_get_pgno(rp), split, 0)) != 0)
+    ret = __bam_ca_split(dbc, page_get_pgno(cp->page), page_get_pgno(cp->page), page_get_pgno(rp), split, 0);
+    if (ret != 0)
         goto err;
 
     free(lp);
@@ -623,8 +629,9 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             bo.type = B_OVERFLOW;
             bo.tlen = child_bo->tlen;
             memset(&hdr, 0, sizeof(hdr));
-            if ((ret = __db_goff(dbc, &hdr, child_bo->tlen, child_bo->pgno, &hdr.data,
-                                 &hdr.size)) == 0)
+            ret = __db_goff(dbc, &hdr, child_bo->tlen, child_bo->pgno, &hdr.data,
+                                 &hdr.size);
+            if (ret == 0)
                 ret = __db_poff(dbc, &hdr, &bo.pgno);
 
             if (hdr.data != NULL)
@@ -831,8 +838,9 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
                  * copy in case the data item gets removed.
                  */
                 memset(&hdr, 0, sizeof(hdr));
-                if ((ret = __db_goff(dbc, &hdr, child_bo->tlen, child_bo->pgno, &hdr.data,
-                                     &hdr.size)) == 0)
+                ret = __db_goff(dbc, &hdr, child_bo->tlen, child_bo->pgno, &hdr.data,
+                                     &hdr.size);
+                if (ret == 0)
                     ret = __db_poff(dbc, &hdr, &bo.pgno);
                 if (hdr.data != NULL)
                     free(hdr.data);
@@ -933,8 +941,9 @@ noprefix:
             bo.type = B_OVERFLOW;
             bo.tlen = child_bo->tlen;
             memset(&hdr, 0, sizeof(hdr));
-            if ((ret = __db_goff(dbc, &hdr, child_bo->tlen, child_bo->pgno, &hdr.data,
-                                 &hdr.size)) == 0)
+            ret = __db_goff(dbc, &hdr, child_bo->tlen, child_bo->pgno, &hdr.data,
+                                 &hdr.size);
+            if (ret == 0)
                 ret = __db_poff(dbc, &hdr, &bo.pgno);
 
             if (hdr.data != NULL)
@@ -976,7 +985,8 @@ noprefix:
          * use two steps.
          */
         if (flags_isset(flags, BPI_REPLACE)) {
-            if ((ret = __bam_ditem(dbc, ppage, off)) != 0)
+            ret = __bam_ditem(dbc, ppage, off);
+            if (ret != 0)
                 return ret;
             flags_clear(&flags, BPI_REPLACE);
         }
@@ -988,7 +998,8 @@ pgfmt:
 
     if (flags_isset(flags, BPI_REPLACE)) {
         DB_ASSERT(dbp->env, !flags_isset(flags, BPI_NOLOGGING));
-        if ((ret = __bam_irep(dbc, ppage, off, &hdr, &data)) != 0)
+        ret = __bam_irep(dbc, ppage, off, &hdr, &data);
+        if (ret != 0)
             return ret;
     } else {
         if (flags_isset(flags, BPI_NOLOGGING))
@@ -1007,8 +1018,9 @@ pgfmt:
     if (f_isset(cp->flags, C_RECNUM) && !flags_isset(flags, BPI_NORECNUM)) {
         /* Log the change. */
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __bam_cadjust_log(dbp, dbc->txn, page_lsn_ref(ppage), 0, page_get_pgno(ppage), page_lsn_ref(ppage),
-                                         parent->indx, -(int32_t)nrecs, 0)) != 0)
+            ret = __bam_cadjust_log(dbp, dbc->txn, page_lsn_ref(ppage), 0, page_get_pgno(ppage), page_lsn_ref(ppage),
+                                         parent->indx, -(int32_t)nrecs, 0);
+            if (ret != 0)
                 return ret;
         } else
             LSN_NOT_LOGGED((*page_lsn_ref(ppage)));
@@ -1193,9 +1205,11 @@ sort:
         }
 
     /* We're going to split at splitp. */
-    if ((ret = __bam_copy(dbp, pp, lp, 0, splitp)) != 0)
+    ret = __bam_copy(dbp, pp, lp, 0, splitp);
+    if (ret != 0)
         return ret;
-    if ((ret = __bam_copy(dbp, pp, rp, splitp, page_get_entries(pp))) != 0)
+    ret = __bam_copy(dbp, pp, rp, splitp, page_get_entries(pp));
+    if (ret != 0)
         return ret;
 
     *splitret = splitp;

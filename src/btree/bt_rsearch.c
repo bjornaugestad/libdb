@@ -274,7 +274,8 @@ get_prev:
 
             lock_mode = DB_LOCK_WRITE;
             get_mode = DB_MPOOL_DIRTY;
-            if ((ret = __db_lget(dbc, 0, pg, lock_mode, 0, &lock)) != 0)
+            ret = __db_lget(dbc, 0, pg, lock_mode, 0, &lock);
+            if (ret != 0)
                 goto err;
         } else if (flags_isset(flags, SR_NEXT)) {
             /*
@@ -309,7 +310,8 @@ lock_next:
                 (page_get_level(h) - 1) == LEAFLEVEL)
                 stack = 1;
 
-            if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
+            ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+            if (ret != 0)
                 goto err;
             h = NULL;
 
@@ -327,7 +329,8 @@ lock_next:
             }
         }
 
-        if ((ret = __memp_fget(mpf, &pg, dbc->thread_info, dbc->txn, get_mode, &h)) != 0)
+        ret = __memp_fget(mpf, &pg, dbc->thread_info, dbc->txn, get_mode, &h);
+        if (ret != 0)
             goto err;
     }
     /* NOTREACHED */

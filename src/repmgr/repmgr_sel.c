@@ -48,7 +48,8 @@ void *__repmgr_select_thread(void *argsp)
     REPMGR_RUNNABLE *args = argsp;
     ENV *env = args->env;
 
-    if ((ret = __repmgr_select_loop(env)) != 0) {
+    ret = __repmgr_select_loop(env);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR("3614", "select loop failed"));
         (void)__repmgr_thread_failure(env, ret);
     }
@@ -75,7 +76,8 @@ int __repmgr_accept(ENV *env)
 
     DB_REP *db_rep = env->env_rep_handle;
     socklen_t addrlen = sizeof(siaddr);
-    if ((s = accept(db_rep->listen_fd, (struct sockaddr *)&siaddr, &addrlen)) == -1) {
+    s = accept(db_rep->listen_fd, (struct sockaddr *)&siaddr, &addrlen);
+    if (s == -1) {
         /*
          * Some errors are innocuous and so should be ignored.  MSDN
          * Library documents the Windows ones; the Unix ones are
@@ -111,11 +113,13 @@ int __repmgr_accept(ENV *env)
         (void)closesocket(s);
         return ret;
     }
-    if ((ret = __repmgr_set_keepalive(env, conn)) != 0) {
+    ret = __repmgr_set_keepalive(env, conn);
+    if (ret != 0) {
         (void)__repmgr_destroy_conn(env, conn);
         return ret;
     }
-    if ((ret = __repmgr_set_nonblock_conn(conn)) != 0) {
+    ret = __repmgr_set_nonblock_conn(conn);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR("3616", "can't set nonblock after accept"));
         (void)__repmgr_destroy_conn(env, conn);
         return ret;
@@ -252,7 +256,8 @@ static int __repmgr_send_heartbeat(ENV *env)
     rep = db_rep->region;
 
     permlsn.generation = rep->gen;
-    if ((ret = __rep_get_maxpermlsn(env, &permlsn.lsn)) != 0)
+    ret = __rep_get_maxpermlsn(env, &permlsn.lsn);
+    if (ret != 0)
         return ret;
     __repmgr_permlsn_marshal(env, &permlsn, buf);
     control.data = buf;
@@ -345,7 +350,8 @@ static int __repmgr_retry_connections(ENV *env)
         DB_ASSERT(env, site->state == SITE_PAUSING);
 
         if (site->membership == SITE_PRESENT) {
-            if ((ret = __repmgr_try_one(env, eid)) != 0)
+            ret = __repmgr_try_one(env, eid);
+            if (ret != 0)
                 return ret;
         } else
             site->state = SITE_IDLE;
@@ -393,11 +399,13 @@ static int __repmgr_try_one(ENV *env, int eid)
     REPMGR_SITE *site = SITE_FROM_EID(eid);
     REPMGR_RUNNABLE *th = site->connector;
     if (th == NULL) {
-        if ((ret = __os_malloc(env, sizeof(REPMGR_RUNNABLE), &th)) != 0)
+        ret = __os_malloc(env, sizeof(REPMGR_RUNNABLE), &th);
+        if (ret != 0)
             return ret;
         site->connector = th;
     } else if (atomic_load_explicit(&th->finished, memory_order_acquire)) {
-        if ((ret = __repmgr_thread_join(th)) != 0)
+        ret = __repmgr_thread_join(th);
+        if (ret != 0)
             return ret;
     } else {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
@@ -409,7 +417,8 @@ static int __repmgr_try_one(ENV *env, int eid)
 
     th->run = __repmgr_connector_thread;
     th->args.eid = eid;
-    if ((ret = __repmgr_thread_start(env, th)) != 0) {
+    ret = __repmgr_thread_start(env, th);
+    if (ret != 0) {
         free(th);
         site->connector = NULL;
     }
@@ -424,7 +433,8 @@ static void *__repmgr_connector_thread(void *argsp)
     ENV *env = th->env;
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "starting connector thread, eid %u", th->args.eid));
-    if ((ret = __repmgr_connector_main(env, th)) != 0) {
+    ret = __repmgr_connector_main(env, th);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR("3617", "connector thread failed"));
         (void)__repmgr_thread_failure(env, ret);
     }
@@ -465,10 +475,12 @@ static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
                  __repmgr_format_site_loc(site, site_string)));
     UNLOCK_MUTEX(db_rep->mutex);
 
-    if ((ret = __repmgr_connect(env, &netaddr, &conn, &err)) == 0) {
+    ret = __repmgr_connect(env, &netaddr, &conn, &err);
+    if (ret == 0) {
         DB_EVENT(env, DB_EVENT_REP_CONNECT_ESTD, &th->args.eid);
         LOCK_MUTEX(db_rep->mutex);
-        if ((ret = __repmgr_set_nonblock_conn(conn)) != 0) {
+        ret = __repmgr_set_nonblock_conn(conn);
+        if (ret != 0) {
             __db_err(env, ret, DB_STR("3618", "set_nonblock in connnect thread"));
             goto cleanup;
         }
@@ -616,8 +628,9 @@ int __repmgr_read_conn(REPMGR_CONNECTION *conn)
      * we complete the current read phase as defined in iovecs.
      */
     for (;;) {
-        if ((ret = __repmgr_readv(conn->fd, &conn->iovecs.vectors[conn->iovecs.offset],
-                                  conn->iovecs.count - conn->iovecs.offset, &nr)) != 0)
+        ret = __repmgr_readv(conn->fd, &conn->iovecs.vectors[conn->iovecs.offset],
+                                  conn->iovecs.count - conn->iovecs.offset, &nr);
+        if (ret != 0)
             return ret;
 
         if (nr == 0)
@@ -702,7 +715,8 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             memsize += rec_size;
         }
 
-        if ((ret = __os_malloc(env, memsize, &membase)) != 0)
+        ret = __os_malloc(env, memsize, &membase);
+        if (ret != 0)
             return ret;
 
         conn->input.rep_message = membase;
@@ -732,7 +746,8 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             (size_t)(sizeof(REPMGR_MESSAGE) + APP_MSG_SEGMENT_COUNT(msg_hdr) * sizeof(DBT)),
             MEM_ALIGN);
         memsize = size + APP_MSG_BUFFER_SIZE(msg_hdr);
-        if ((ret = __os_malloc(env, memsize, &membase)) != 0)
+        ret = __os_malloc(env, memsize, &membase);
+        if (ret != 0)
             return ret;
         conn->input.rep_message = membase;
         conn->input.rep_message->msg_hdr = msg_hdr;
@@ -745,7 +760,8 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
 
     case REPMGR_OWN_MSG:
         size = sizeof(REPMGR_MESSAGE) + REPMGR_OWN_BUF_SIZE(msg_hdr);
-        if ((ret = __os_malloc(env, size, &membase)) != 0)
+        ret = __os_malloc(env, size, &membase);
+        if (ret != 0)
             return ret;
         conn->input.rep_message = membase;
         conn->input.rep_message->msg_hdr = msg_hdr;
@@ -815,7 +831,8 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             skip = TRUE;
             if (f_isset(resp->flags, RESP_THREAD_WAITING)) {
                 f_set(&resp->flags, RESP_COMPLETE);
-                if ((ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0)
+                ret = __repmgr_wake_waiters(env, &conn->response_waiters);
+                if (ret != 0)
                     return ret;
             }
         }
@@ -833,7 +850,8 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
              * unsigned values on the wire.
              */
             resp->ret = -((int)RESP_ERROR_CODE(msg_hdr));
-            if ((ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0)
+            ret = __repmgr_wake_waiters(env, &conn->response_waiters);
+            if (ret != 0)
                 return ret;
         } else
             f_clear(&resp->flags, RESP_IN_USE);
@@ -873,14 +891,16 @@ int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_ms
 
     DBT *dbt = &conn->input.repmgr_msg.cntrl;
     if ((dbt->size = control_size) > 0) {
-        if ((ret = __os_malloc(env, dbt->size, &dbt->data)) != 0)
+        ret = __os_malloc(env, dbt->size, &dbt->data);
+        if (ret != 0)
             return ret;
         __repmgr_add_dbt(&conn->iovecs, dbt);
     }
 
     dbt = &conn->input.repmgr_msg.rec;
     if ((dbt->size = rec_size) > 0) {
-        if ((ret = __os_malloc(env, dbt->size, &dbt->data)) != 0) {
+        ret = __os_malloc(env, dbt->size, &dbt->data);
+        if (ret != 0) {
             dbt = &conn->input.repmgr_msg.cntrl;
             if (dbt->size > 0)
                 free(dbt->data);
@@ -928,13 +948,15 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
         site = SITE_FROM_EID(eid);
         th = site->connector;
         if (th != NULL && atomic_load_explicit(&th->finished, memory_order_acquire)) {
-            if ((ret = __repmgr_thread_join(th)) != 0)
+            ret = __repmgr_thread_join(th);
+            if (ret != 0)
                 return ret;
             free(th);
             site->connector = NULL;
         }
 
-        if ((ret = read_version_response(env, conn)) != 0)
+        ret = read_version_response(env, conn);
+        if (ret != 0)
             return ret;
         break;
 
@@ -946,7 +968,8 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
          * legacy V1 handshake).  (We'll verify this of course.)
          */
         ONLY_HANDSHAKE(env, conn);
-        if ((ret = send_version_response(env, conn)) != 0)
+        ret = send_version_response(env, conn);
+        if (ret != 0)
             return ret;
         break;
 
@@ -961,7 +984,8 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
             dbt = &conn->input.repmgr_msg.rec;
             hostname = dbt->data;
             hostname[dbt->size - 1] = '\0';
-            if ((ret = accept_handshake(env, conn, hostname)) != 0)
+            ret = accept_handshake(env, conn, hostname);
+            if (ret != 0)
                 return ret;
             conn->state = CONN_READY;
             break;
@@ -981,7 +1005,8 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
              */
             conn->input.rep_message->v.gmdb_msg.conn = conn;
             TAILQ_REMOVE(&db_rep->connections, conn, entries);
-            if ((ret = __repmgr_queue_put(env, conn->input.rep_message)) != 0)
+            ret = __repmgr_queue_put(env, conn->input.rep_message);
+            if (ret != 0)
                 return ret;
             break;
 
@@ -1031,7 +1056,8 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
              * there is no response that needs to be returned.
              */
             conn->input.rep_message->v.gmdb_msg.conn = NULL;
-            if ((ret = process_own_msg(env, conn)) != 0)
+            ret = process_own_msg(env, conn);
+            if (ret != 0)
                 return ret;
             break;
 
@@ -1042,7 +1068,8 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
             f_clear(&resp->flags, RESP_READING);
             if (f_isset(resp->flags, RESP_THREAD_WAITING)) {
                 f_set(&resp->flags, RESP_COMPLETE);
-                if ((ret = __repmgr_wake_waiters(env, &conn->response_waiters)) != 0)
+                ret = __repmgr_wake_waiters(env, &conn->response_waiters);
+                if (ret != 0)
                     return ret;
             } else {
                 /*
@@ -1199,15 +1226,18 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
     db_rep = env->env_rep_handle;
     my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
-    if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
+    ret = __repmgr_find_version_info(env, conn, &vi);
+    if (ret != 0)
         return ret;
     if (vi.size == 0) {
         /* No version info, so we must be talking to a v1 site. */
         hostname = conn->input.repmgr_msg.rec.data;
-        if ((ret = accept_v1_handshake(env, conn, hostname)) != 0)
+        ret = accept_v1_handshake(env, conn, hostname);
+        if (ret != 0)
             return ret;
-        if ((ret = __repmgr_send_v1_handshake(env, conn, my_addr->host,
-                                              strlen(my_addr->host) + 1)) != 0)
+        ret = __repmgr_send_v1_handshake(env, conn, my_addr->host,
+                                              strlen(my_addr->host) + 1);
+        if (ret != 0)
             return ret;
         conn->state = CONN_READY;
     } else {
@@ -1233,7 +1263,8 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
         __repmgr_version_confirmation_marshal(env, &conf, buf);
         buf[__REPMGR_VERSION_CONFIRMATION_SIZE] = '\0';
         DB_ASSERT(env, !IS_SUBORDINATE(db_rep));
-        if ((ret = __repmgr_send_handshake(env, conn, buf, sizeof(buf), 0)) != 0)
+        ret = __repmgr_send_handshake(env, conn, buf, sizeof(buf), 0);
+        if (ret != 0)
             return ret;
 
         conn->state = CONN_PARAMETERS;
@@ -1289,7 +1320,8 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
     hostname_len = strlen(my_addr->host);
     rec_len = hostname_len + 1 + (opt == NULL ? 0 : optlen);
 
-    if ((ret = __os_malloc(env, cntrl_len + rec_len, &buf)) != 0)
+    ret = __os_malloc(env, cntrl_len + rec_len, &buf);
+    if (ret != 0)
         return ret;
 
     cntrl.data = p = buf;
@@ -1346,11 +1378,13 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
 
     DB_REP *db_rep = env->env_rep_handle;
 
-    if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
+    ret = __repmgr_find_version_info(env, conn, &vi);
+    if (ret != 0)
         return ret;
     char *hostname = conn->input.repmgr_msg.rec.data;
     if (vi.size == 0) {
-        if ((ret = accept_v1_handshake(env, conn, hostname)) != 0)
+        ret = accept_v1_handshake(env, conn, hostname);
+        if (ret != 0)
             return ret;
     } else {
         if ((ret = __repmgr_version_confirmation_unmarshal(env, &conf, vi.data, vi.size, NULL)) !=
@@ -1368,7 +1402,8 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
             return DB_REP_UNAVAIL;
         }
 
-        if ((ret = accept_handshake(env, conn, hostname)) != 0)
+        ret = accept_handshake(env, conn, hostname);
+        if (ret != 0)
             return ret;
         flags = IS_SUBORDINATE(db_rep) ? REPMGR_SUBORDINATE : 0;
         if ((ret = __repmgr_send_handshake(env, conn, NULL, 0, flags)) != 0)
@@ -1551,7 +1586,8 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
                     RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                                  "connection from %s:%u EID %u while already connected", host, port,
                                  eid));
-                    if ((ret = resolve_collision(env, site, conn)) != 0)
+                    ret = resolve_collision(env, site, conn);
+                    if (ret != 0)
                         return ret;
                     break;
                 case SITE_CONNECTING:
@@ -1609,7 +1645,8 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                      "handshake with no known master to wake election thread"));
         db_rep->new_connection = TRUE;
-        if ((ret = __repmgr_signal(&db_rep->check_election)) != 0)
+        ret = __repmgr_signal(&db_rep->check_election);
+        if (ret != 0)
             return ret;
     }
 
@@ -1703,7 +1740,8 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
         memcpy(&site->max_ack, &ackp->lsn, sizeof(DB_LSN));
         if (do_log_check)
             check_min_log_file(env);
-        if ((ret = __repmgr_wake_waiters(env, &db_rep->ack_waiters)) != 0)
+        ret = __repmgr_wake_waiters(env, &db_rep->ack_waiters);
+        if (ret != 0)
             return ret;
     }
     return 0;
@@ -1792,7 +1830,8 @@ int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
              * allowed to try waiting again.
              */
             conn->state = CONN_READY;
-            if ((ret = __repmgr_signal(&conn->drained)) != 0)
+            ret = __repmgr_signal(&conn->drained);
+            if (ret != 0)
                 return ret;
         }
     }

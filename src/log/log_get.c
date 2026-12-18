@@ -43,7 +43,8 @@ int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
     ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_cursor", DB_INIT_LOG);
 
     /* Validate arguments. */
-    if ((ret = __db_fchk(env, "DB_ENV->log_cursor", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_ENV->log_cursor", flags, 0);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -63,7 +64,8 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
     *logcp = NULL;
 
     /* Allocate memory for the cursor. */
-    if ((ret = __os_calloc(env, 1, sizeof(DB_LOGC), &logc)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_LOGC), &logc);
+    if (ret != 0)
         return ret;
 
     logc->bp_size = LG_CURSOR_BUF_SIZE;
@@ -71,7 +73,8 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
      * Set this to something positive.
      */
     logc->bp_maxrec = MEGABYTE;
-    if ((ret = __os_malloc(env, logc->bp_size, &logc->bp)) != 0) {
+    ret = __os_malloc(env, logc->bp_size, &logc->bp);
+    if (ret != 0) {
         free(logc);
         return ret;
     }
@@ -95,7 +98,8 @@ static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
 
     ENV *env = logc->env;
 
-    if ((ret = __db_fchk(env, "DB_LOGC->close", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_LOGC->close", flags, 0);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -136,7 +140,8 @@ static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
 
     ENV *env = logc->env;
 
-    if ((ret = __db_fchk(env, "DB_LOGC->version", flags, 0)) != 0)
+    ret = __db_fchk(env, "DB_LOGC->version", flags, 0);
+    if (ret != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -173,7 +178,8 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
      * have the information we need.
      */
     if (logc->lsn.file != logc->p_lsn.file) {
-        if ((ret = __log_cursor(env, &plogc)) != 0)
+        ret = __log_cursor(env, &plogc);
+        if (ret != 0)
             return ret;
         plsn.file = logc->lsn.file;
         plsn.offset = 0;
@@ -260,7 +266,8 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
      * DB_FIRST, DB_NEXT, DB_LAST or DB_PREV, repeat the operation, log
      * file header records aren't useful to applications.
      */
-    if ((ret = __logc_get_int(logc, alsn, dbt, flags)) != 0) {
+    ret = __logc_get_int(logc, alsn, dbt, flags);
+    if (ret != 0) {
         *alsn = saved_lsn;
         return ret;
     }
@@ -268,7 +275,8 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
      * The DBT was populated by the call to __logc_get_int, copy the data
      * out of DB_DBT_USERMEM space if it is there.
      */
-    if ((ret = __dbt_usercopy(env, dbt)) != 0)
+    ret = __dbt_usercopy(env, dbt);
+    if (ret != 0)
         return ret;
 
     if (alsn->offset == 0 &&
@@ -298,7 +306,8 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
             free(dbt->data);
             dbt->data = NULL;
         }
-        if ((ret = __logc_get_int(logc, alsn, dbt, flags)) != 0) {
+        ret = __logc_get_int(logc, alsn, dbt, flags);
+        if (ret != 0) {
             *alsn = saved_lsn;
             goto err;
         }
@@ -462,7 +471,8 @@ next_file:
      * Check to see if the record is in the cursor's buffer -- if so,
      * we'll need to checksum it.
      */
-    if ((ret = __logc_incursor(logc, &nlsn, &hdr, &rp)) != 0)
+    ret = __logc_incursor(logc, &nlsn, &hdr, &rp);
+    if (ret != 0)
         goto err;
     if (rp != NULL)
         goto cksum;
@@ -486,7 +496,8 @@ next_file:
     if (!f_isset(logc->flags, DB_LOG_DISK) || LOG_COMPARE(&nlsn, &logc->lsn) > 0) {
         f_clear(&logc->flags, DB_LOG_DISK);
 
-        if ((ret = __logc_inregion(logc, &nlsn, &rlock, &last_lsn, &hdr, &rp, &need_cksum)) != 0)
+        ret = __logc_inregion(logc, &nlsn, &rlock, &last_lsn, &hdr, &rp, &need_cksum);
+        if (ret != 0)
             goto err;
         if (rp != NULL) {
             /*
@@ -514,7 +525,8 @@ next_file:
         rlock = L_NONE;
         LOG_SYSTEM_UNLOCK(env);
     }
-    if ((ret = __logc_ondisk(logc, &nlsn, &last_lsn, flags, &hdr, &rp, &eof)) != 0)
+    ret = __logc_ondisk(logc, &nlsn, &last_lsn, flags, &hdr, &rp, &eof);
+    if (ret != 0)
         goto err;
 
     /*
@@ -583,8 +595,9 @@ cksum: /*
      * OK if we're searching for the end of the log, and very, very bad
      * if we're reading random log records.
      */
-    if ((ret = __db_check_chksum(env, &hdr, db_cipher, hdr.chksum, rp + hdr.size,
-                                 hdr.len - hdr.size, is_hmac)) != 0) {
+    ret = __db_check_chksum(env, &hdr, db_cipher, hdr.chksum, rp + hdr.size,
+                                 hdr.len - hdr.size, is_hmac);
+    if (ret != 0) {
         /*
          * This might be a log whose checksum does not include the hdr.
          * Try again without the header, either for logs whose version
@@ -679,13 +692,15 @@ from_memory:
     }
 
     /* Copy the record into the user's DBT. */
-    if ((ret = __db_retcopy(env, dbt, rp + hdr.size, (uint32_t)(hdr.len - hdr.size),
-                            &logc->dbt.data, &logc->dbt.ulen)) != 0)
+    ret = __db_retcopy(env, dbt, rp + hdr.size, (uint32_t)(hdr.len - hdr.size),
+                            &logc->dbt.data, &logc->dbt.ulen);
+    if (ret != 0)
         goto err;
 
     if (CRYPTO_ON(env)) {
-        if ((ret = db_cipher->decrypt(env, db_cipher->data, hdr.iv, dbt->data,
-                                      hdr.len - hdr.size)) != 0) {
+        ret = db_cipher->decrypt(env, db_cipher->data, hdr.iv, dbt->data,
+                                      hdr.len - hdr.size);
+        if (ret != 0) {
             ret = EAGAIN;
             goto err;
         }
@@ -829,7 +844,8 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
     if (LOG_COMPARE(lsn, &lp->lsn) >= 0)
         return DB_NOTFOUND;
     else if (lp->db_log_inmemory) {
-        if ((ret = __log_inmem_lsnoff(dblp, lsn, &b_region)) != 0)
+        ret = __log_inmem_lsnoff(dblp, lsn, &b_region);
+        if (ret != 0)
             return ret;
     } else if (lp->b_off == 0 || LOG_COMPARE(lsn, &lp->f_lsn) < 0)
         return 0;
@@ -872,7 +888,8 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
             return DB_NOTFOUND;
         if (logc->bp_size <= hdr->len) {
             len = (size_t)DB_ALIGN((uintmax_t)hdr->len * 2, 128);
-            if ((ret = __os_realloc(logc->env, len, &logc->bp)) != 0)
+            ret = __os_realloc(logc->env, len, &logc->bp);
+            if (ret != 0)
                 return ret;
             logc->bp_size = (uint32_t)len;
         }
@@ -922,7 +939,8 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
      */
     if (logc->bp_size <= b_region + b_disk) {
         len = (size_t)DB_ALIGN((uintmax_t)(b_region + b_disk) * 2, 128);
-        if ((ret = __os_realloc(logc->env, len, &logc->bp)) != 0)
+        ret = __os_realloc(logc->env, len, &logc->bp);
+        if (ret != 0)
             return ret;
         logc->bp_size = (uint32_t)len;
     }
@@ -999,7 +1017,8 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
     *eofp = 0;
 
     nr = hdr->size;
-    if ((ret = __logc_io(logc, lsn->file, lsn->offset, hdr, &nr, eofp)) != 0)
+    ret = __logc_io(logc, lsn->file, lsn->offset, hdr, &nr, eofp);
+    if (ret != 0)
         return ret;
     if (*eofp)
         return 0;
@@ -1020,7 +1039,8 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
     }
 
     /* Check the HDR. */
-    if ((ret = __logc_hdrchk(logc, lsn, hdr, eofp)) != 0)
+    ret = __logc_hdrchk(logc, lsn, hdr, eofp);
+    if (ret != 0)
         return ret;
     if (*eofp)
         return 0;
@@ -1038,7 +1058,8 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
      */
     if (logc->bp_size <= hdr->len) {
         len = (size_t)DB_ALIGN((uintmax_t)hdr->len * 2, 128);
-        if ((ret = __os_realloc(env, len, &logc->bp)) != 0)
+        ret = __os_realloc(env, len, &logc->bp);
+        if (ret != 0)
             return ret;
         logc->bp_size = (uint32_t)len;
     }
@@ -1065,7 +1086,8 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
     if (lsn->file == last_lsn->file && offset + nr >= last_lsn->offset)
         nr = last_lsn->offset - offset;
 
-    if ((ret = __logc_io(logc, lsn->file, offset, logc->bp, &nr, eofp)) != 0)
+    ret = __logc_io(logc, lsn->file, offset, logc->bp, &nr, eofp);
+    if (ret != 0)
         return ret;
 
     /*
@@ -1198,7 +1220,8 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
             return ret;
         }
 
-        if ((ret = __logc_set_maxrec(logc, np)) != 0) {
+        ret = __logc_set_maxrec(logc, np);
+        if (ret != 0) {
             __db_err(env, ret, "DB_LOGC->get: %s", np);
             free(np);
             return ret;
@@ -1287,7 +1310,8 @@ int __log_read_record_pp(DB_ENV *dbenv, DB **dbpp, void *td, void *recbuf, DB_LO
 
     *argpp = NULL;
     ENV_ENTER(dbenv->env, ip);
-    if ((ret = __os_umalloc(dbenv->env, size + sizeof(DB_TXN), argpp)) != 0)
+    ret = __os_umalloc(dbenv->env, size + sizeof(DB_TXN), argpp);
+    if (ret != 0)
         goto done;
     REPLICATION_WRAP(dbenv->env,
                      (__log_read_record(dbenv->env, dbpp, td, recbuf, spec, size, argpp)), 0, ret);

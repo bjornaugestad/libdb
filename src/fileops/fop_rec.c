@@ -62,7 +62,8 @@ int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     const char *dirname;
 
     REC_PRINT(__fop_create_print);
-    if ((ret = __fop_create_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_create_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     meta = (DBMETA *)mbuf;
@@ -72,9 +73,10 @@ int __fop_create_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     else
         dirname = (const char *)argp->dirname.data;
 
-    if ((ret = __db_appname(
+    ret = __db_appname(
              env, (APPNAME)argp->appname == DB_APP_DATA ? DB_APP_RECOVER : (APPNAME)argp->appname,
-             (const char *)argp->name.data, &dirname, &real_name)) != 0)
+             (const char *)argp->name.data, &dirname, &real_name);
+    if (ret != 0)
         goto out;
 
     if (DB_UNDO(op)) {
@@ -124,7 +126,8 @@ int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     char *real_name = NULL;
     REC_PRINT(__fop_create_print);
     argp = NULL;
-    if ((ret = __fop_create_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_create_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
     meta = (DBMETA *)mbuf;
 
@@ -173,7 +176,8 @@ int __fop_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     int ret;
 
     REC_PRINT(__fop_remove_print);
-    if ((ret = __fop_remove_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_remove_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     if ((ret = __db_appname(env, (APPNAME)argp->appname, (const char *)argp->name.data, NULL,
@@ -200,7 +204,8 @@ int __fop_write_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     int ret;
 
     REC_PRINT(__fop_write_print);
-    if ((ret = __fop_write_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_write_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     ret = 0;
@@ -228,7 +233,8 @@ int __fop_write_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     int ret;
 
     REC_PRINT(__fop_write_print);
-    if ((ret = __fop_write_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_write_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     ret = 0;
@@ -279,7 +285,8 @@ static int __fop_rename_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops
     int ret = 0;
 
     REC_PRINT(__fop_rename_print);
-    if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_rename_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
     fileid = argp->fileid.data;
 
@@ -293,10 +300,12 @@ static int __fop_rename_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops
     else
         appname = (APPNAME)argp->appname;
 
-    if ((ret = __db_appname(env, appname, (const char *)argp->newname.data, &dirname, &real_new)) !=
+    ret = __db_appname(env, appname, (const char *)argp->newname.data, &dirname, &real_new);
+    if (ret !=
         0)
         goto out;
-    if ((ret = __db_appname(env, appname, (const char *)argp->oldname.data, &dirname, &real_old)) !=
+    ret = __db_appname(env, appname, (const char *)argp->oldname.data, &dirname, &real_old);
+    if (ret !=
         0)
         goto out;
 
@@ -388,7 +397,8 @@ static int __fop_rename_42_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_rec
     int ret = 0;
 
     REC_PRINT(__fop_rename_print);
-    if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_rename_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     fileid = argp->fileid.data;
@@ -479,7 +489,8 @@ int __fop_file_remove_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
 
     meta = (DBMETA *)&mbuf[0];
     REC_PRINT(__fop_file_remove_print);
-    if ((ret = __fop_file_remove_read(env, dbtp->data, &argp)) != 0)
+    ret = __fop_file_remove_read(env, dbtp->data, &argp);
+    if (ret != 0)
         return ret;
 
     /*

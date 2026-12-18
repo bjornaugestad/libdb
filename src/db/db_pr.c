@@ -69,7 +69,8 @@ int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, d
         }
 
     if (name != NULL) {
-        if ((fp = fopen(name, "w")) == NULL)
+        fp = fopen(name, "w");
+        if (fp == NULL)
             return (errno);
 
         orig_fp = dbp->dbenv->db_msgfile;
@@ -564,7 +565,8 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     if (flags_isset(flags, DB_PR_RECOVERYTEST) && page_get_type(h) == P_INVALID)
         return 0;
 
-    if ((s = __db_pagetype_to_string(page_get_type(h))) == NULL) {
+    s = __db_pagetype_to_string(page_get_type(h));
+    if (s == NULL) {
         __db_msg(env, "%sILLEGAL PAGE TYPE: page: %lu type: %lu", lead, (u_long)h->pgno,
                  (u_long)page_get_type(h));
         return EINVAL;
@@ -1072,7 +1074,8 @@ int __db_dump(DB *dbp, const char *subname, int (*callback)(void *, const void *
 
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
-    if ((ret = __os_malloc(env, 1024 * 1024, &data.data)) != 0)
+    ret = __os_malloc(env, 1024 * 1024, &data.data);
+    if (ret != 0)
         goto err;
     data.ulen = 1024 * 1024;
     data.flags = DB_DBT_USERMEM;
@@ -1095,7 +1098,8 @@ retry:
            0) {
         if (is_heap) {
             /* Never dump keys for HEAP */
-            if ((ret = __db_prdbt(&data, pflag, " ", handle, callback, 0, 0)) != 0)
+            ret = __db_prdbt(&data, pflag, " ", handle, callback, 0, 0);
+            if (ret != 0)
                 goto err;
             continue;
         }
@@ -1118,7 +1122,8 @@ retry:
     }
     if (ret == DB_BUFFER_SMALL) {
         data.size = (uint32_t)DB_ALIGN(data.size, 1024);
-        if ((ret = __os_realloc(env, data.size, &data.data)) != 0)
+        ret = __os_realloc(env, data.size, &data.data);
+        if (ret != 0)
             goto err;
         data.ulen = data.size;
         goto retry;
@@ -1211,17 +1216,20 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
                 if (*p == '\\' && (ret = callback(handle, "\\")) != 0)
                     return ret;
                 snprintf(buf, DBTBUFLEN, "%c", *p);
-                if ((ret = callback(handle, buf)) != 0)
+                ret = callback(handle, buf);
+                if (ret != 0)
                     return ret;
             } else {
                 snprintf(buf, DBTBUFLEN, "\\%c%c", hex[(uint8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
-                if ((ret = callback(handle, buf)) != 0)
+                ret = callback(handle, buf);
+                if (ret != 0)
                     return ret;
             }
     } else
         for (len = dbtp->size, p = dbtp->data; len--; ++p) {
             snprintf(buf, DBTBUFLEN, "%c%c", hex[(uint8_t)(*p & 0xf0) >> 4], hex[*p & 0x0f]);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 return ret;
         }
 
@@ -1271,7 +1279,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
      * respect that.
      */
     if (vdp != NULL) {
-        if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &pip)) != 0)
+        ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &pip);
+        if (ret != 0)
             return ret;
 
         if (f_isset(vdp->flags, SALVAGE_PRINTABLE))
@@ -1319,10 +1328,12 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
     else
         dbtype = dbp->type;
 
-    if ((ret = callback(handle, "VERSION=3\n")) != 0)
+    ret = callback(handle, "VERSION=3\n");
+    if (ret != 0)
         goto err;
     if (pflag) {
-        if ((ret = callback(handle, "format=print\n")) != 0)
+        ret = callback(handle, "format=print\n");
+        if (ret != 0)
             goto err;
     } else if ((ret = callback(handle, "format=bytevalue\n")) != 0)
         goto err;
@@ -1333,11 +1344,13 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
      * does not need buffer space here.
      */
     buflen = 64;
-    if ((ret = __os_malloc(env, buflen, &buf)) != 0)
+    ret = __os_malloc(env, buflen, &buf);
+    if (ret != 0)
         goto err;
     if (subname != NULL) {
         snprintf(buf, buflen, "database=");
-        if ((ret = callback(handle, buf)) != 0)
+        ret = callback(handle, buf);
+        if (ret != 0)
             goto err;
         DB_INIT_DBT(dbt, subname, strlen(subname));
         if ((ret = __db_prdbt(&dbt, 1, NULL, handle, callback, 0, 0)) != 0)
@@ -1350,7 +1363,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if (using_vdp)
             tmp_int = f_isset(pip->flags, VRFY_HAS_RECNUMS) ? 1 : 0;
         else {
-            if ((ret = __db_get_flags(dbp, &flags)) != 0) {
+            ret = __db_get_flags(dbp, &flags);
+            if (ret != 0) {
                 __db_err(env, ret, "DB->get_flags");
                 goto err;
             }
@@ -1367,7 +1381,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         }
         if (tmp_u_int32 != 0 && tmp_u_int32 != DEFMINKEYPAGE) {
             snprintf(buf, buflen, "bt_minkey=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
         break;
@@ -1383,7 +1398,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         }
         if (tmp_u_int32 != 0) {
             snprintf(buf, buflen, "h_ffactor=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
 
@@ -1399,7 +1415,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
          */
         if (tmp_u_int32 > 1) {
             snprintf(buf, buflen, "h_nelem=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
         break;
@@ -1412,28 +1429,33 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if ((ret = callback(handle, "type=heap\n")) != 0)
             goto err;
 
-        if ((ret = __heap_get_heapsize(dbp, &tmp_u_int32, &tmp2_u_int32)) != 0) {
+        ret = __heap_get_heapsize(dbp, &tmp_u_int32, &tmp2_u_int32);
+        if (ret != 0) {
             __db_err(env, ret, "DB->get_heapsize");
             goto err;
         }
         if (tmp_u_int32 != 0) {
             snprintf(buf, buflen, "heap_gbytes=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
         if (tmp2_u_int32 != 0) {
             snprintf(buf, buflen, "heap_bytes=%lu\n", (u_long)tmp2_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
 
-        if ((ret = __heap_get_heap_regionsize(dbp, &tmp_u_int32)) != 0) {
+        ret = __heap_get_heap_regionsize(dbp, &tmp_u_int32);
+        if (ret != 0) {
             __db_err(env, ret, "DB->get_heap_regionsize");
             goto err;
         }
         if (tmp_u_int32 != 0) {
             snprintf(buf, buflen, "heap_regionsize=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
         break;
@@ -1452,7 +1474,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
             goto err;
         }
         snprintf(buf, buflen, "re_len=%lu\n", (u_long)tmp_u_int32);
-        if ((ret = callback(handle, buf)) != 0)
+        ret = callback(handle, buf);
+        if (ret != 0)
             goto err;
 
         if (using_vdp)
@@ -1463,7 +1486,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         }
         if (tmp_int != 0 && tmp_int != ' ') {
             snprintf(buf, buflen, "re_pad=%#x\n", tmp_int);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
 
@@ -1475,7 +1499,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         }
         if (tmp_u_int32 != 0) {
             snprintf(buf, buflen, "extentsize=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
         break;
@@ -1505,7 +1530,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
                 goto err;
             }
             snprintf(buf, buflen, "re_len=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
 
             if (using_vdp)
@@ -1516,7 +1542,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
             }
             if (tmp_int != 0 && tmp_int != ' ') {
                 snprintf(buf, buflen, "re_pad=%#x\n", (u_int)tmp_int);
-                if ((ret = callback(handle, buf)) != 0)
+                ret = callback(handle, buf);
+                if (ret != 0)
                     goto err;
             }
         }
@@ -1564,7 +1591,8 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
 #endif
         if (!f_isset(dbp->flags, DB_AM_PGDEF)) {
             snprintf(buf, buflen, "db_pagesize=%lu\n", (u_long)dbp->pgsize);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
         }
     }
@@ -1575,11 +1603,13 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         DBT *keys;
         uint32_t i;
 
-        if ((ret = __partition_get_keys(dbp, &tmp_u_int32, &keys)) != 0)
+        ret = __partition_get_keys(dbp, &tmp_u_int32, &keys);
+        if (ret != 0)
             goto err;
         if (tmp_u_int32 != 0) {
             snprintf(buf, buflen, "nparts=%lu\n", (u_long)tmp_u_int32);
-            if ((ret = callback(handle, buf)) != 0)
+            ret = callback(handle, buf);
+            if (ret != 0)
                 goto err;
             for (i = 0; i < tmp_u_int32 - 1; i++)
                 if ((ret = __db_prdbt(&keys[i], pflag, " ", handle, callback, 0, 0)) != 0)

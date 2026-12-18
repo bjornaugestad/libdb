@@ -58,10 +58,12 @@ int __db_vrfy_overflow(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     int isbad, ret, t_ret;
 
     isbad = 0;
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
-    if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0) {
+    ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags);
+    if (ret != 0) {
         if (ret == DB_VERIFY_BAD)
             isbad = 1;
         else
@@ -110,7 +112,8 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
      * Check the first prev_pgno;  it ought to be PGNO_INVALID,
      * since there's no prev page.
      */
-    if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
+    ret = __db_vrfy_getpageinfo(vdp, pgno, &pip);
+    if (ret != 0)
         return ret;
 
     /* The refcount is stored on the first overflow page. */
@@ -142,7 +145,8 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
          * Note that this code also serves to keep us from looping
          * infinitely if there's a cycle in an overflow chain.
          */
-        if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &seen_cnt)) != 0)
+        ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, pgno, &seen_cnt);
+        if (ret != 0)
             goto err;
         if ((uint32_t)seen_cnt > refcount) {
             EPRINT((env,
@@ -152,7 +156,8 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
             ret = DB_VERIFY_BAD;
             goto err;
         }
-        if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0)
+        ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno);
+        if (ret != 0)
             goto err;
 
         /*
@@ -296,10 +301,12 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
 
         pgno = page_get_prev_pgno(h);
 
-        if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+        ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED);
+        if (ret != 0)
             return ret;
     }
-    if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+    ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED);
+    if (ret != 0)
         return ret;
 
     h = NULL;
@@ -309,7 +316,8 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
          * Mark that we're looking at this page;  if we've seen it
          * already, quit.
          */
-        if ((ret = __db_salvage_markdone(vdp, pgno)) != 0)
+        ret = __db_salvage_markdone(vdp, pgno);
+        if (ret != 0)
             break;
 
         if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
@@ -334,7 +342,8 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
          * Realloc if buf is too small
          */
         if (bytesgot + bytes > *bufsz) {
-            if ((ret = __os_realloc(dbp->env, bytesgot + bytes, buf)) != 0)
+            ret = __os_realloc(dbp->env, bytesgot + bytes, buf);
+            if (ret != 0)
                 break;
             *bufsz = bytesgot + bytes;
         }
@@ -346,7 +355,8 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
 
         pgno = page_get_next_pgno(h);
 
-        if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
+        ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED);
+        if (ret != 0)
             break;
         h = NULL;
     }

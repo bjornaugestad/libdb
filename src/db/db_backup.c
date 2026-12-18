@@ -71,7 +71,8 @@ retry:
     }
 
     if (ret == 0) {
-        if ((ret = __memp_backup_open(dbenv->env, dbp->mpf, dbfile, target, flags, &fp, &handle)) ==
+        ret = __memp_backup_open(dbenv->env, dbp->mpf, dbfile, target, flags, &fp, &handle);
+        if (ret ==
             0) {
             if (dbp->type == DB_HEAP)
                 ret = __heap_backup(dbenv, dbp, ip, fp, handle, flags);
@@ -116,7 +117,8 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
 
     /* We may be cleaning a log directory separate from the target. */
     if (log_dir != NULL) {
-        if ((ret = __os_concat_path(buf, sizeof(buf), backup_dir, log_dir)) != 0) {
+        ret = __os_concat_path(buf, sizeof(buf), backup_dir, log_dir);
+        if (ret != 0) {
             buf[sizeof(buf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0717", "%s: path too long", "%s"), buf);
             return EINVAL;
@@ -126,7 +128,8 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
         dir = backup_dir;
 
     /* Get a list of file names. */
-    if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
+    ret = __os_dirlist(env, dir, 0, &names, &fcnt);
+    if (ret != 0) {
         if (log_dir != NULL && !flags_isset(flags, DB_BACKUP_UPDATE))
             return 0;
         __db_err(env, ret, DB_STR_A("0718", "%s: directory read", "%s"), dir);
@@ -145,14 +148,16 @@ static int backup_dir_clean(DB_ENV *dbenv, const char *backup_dir, const char *l
             if (*remove_maxp < v)
                 *remove_maxp = v;
         }
-        if ((ret = __os_concat_path(path, sizeof(path), dir, names[cnt])) != 0) {
+        ret = __os_concat_path(path, sizeof(path), dir, names[cnt]);
+        if (ret != 0) {
             path[sizeof(path) - 1] = '\0';
             __db_errx(env, DB_STR_A("0714", "%s: path too long", "%s"), path);
             return EINVAL;
         }
         if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
             __db_msg(env, DB_STR_A("0715", "removing %s", "%s"), path);
-        if ((ret = __os_unlink(env, path, 0)) != 0)
+        ret = __os_unlink(env, path, 0);
+        if (ret != 0)
             return ret;
     }
 
@@ -187,12 +192,14 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
     env = dbenv->env;
     backup = env->env_backup_handle;
 
-    if ((ret = __os_concat_path(from, sizeof(from), from_dir, file)) != 0) {
+    ret = __os_concat_path(from, sizeof(from), from_dir, file);
+    if (ret != 0) {
         from[sizeof(from) - 1] = '\0';
         __db_errx(env, DB_STR_A("0728", "%s: path too long", "%s"), from);
         goto err;
     }
-    if ((ret = __os_concat_path(to, sizeof(to), to_dir, file)) != 0) {
+    ret = __os_concat_path(to, sizeof(to), to_dir, file);
+    if (ret != 0) {
         to[sizeof(to) - 1] = '\0';
         __db_errx(env, DB_STR_A("0729", "%s: path too long", "%s"), to);
         goto err;
@@ -233,11 +240,13 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
     /* Copy the data. */
     while ((ret = __os_read(env, rfhp, buf, MEGABYTE, &nr)) == 0 && nr > 0) {
         if (backup != NULL && backup->dbb_write != NULL) {
-            if ((ret = backup->dbb_write(env->env_dbenv, gigs, off, (uint32_t)nr, (uint8_t *)buf,
-                                     handle)) != 0)
+            ret = backup->dbb_write(env->env_dbenv, gigs, off, (uint32_t)nr, (uint8_t *)buf,
+                                     handle);
+            if (ret != 0)
                 break;
         } else {
-            if ((ret = __os_write(env, wfhp, buf, nr, &nw)) != 0)
+            ret = __os_write(env, wfhp, buf, nr, &nw);
+            if (ret != 0)
                 break;
             if (nr != nw) {
                 ret = EIO;
@@ -318,7 +327,8 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
             if (strchr(PATH_SEPARATOR, bbuf[cnt - 1]) == NULL)
                 bbuf[cnt] = PATH_SEPARATOR[0];
 
-            if ((ret = __db_mkpath(env, bbuf)) != 0) {
+            ret = __db_mkpath(env, bbuf);
+            if (ret != 0) {
                 __db_err(env, ret, DB_STR_A("0721", "%s: cannot create", "%s"), bbuf);
                 return ret;
             }
@@ -329,7 +339,8 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
     }
     if (!path_is_absolute(dir) && dir != env->env_db_home) {
         /* Build a path name to the source. */
-        if ((ret = __os_concat_path(buf, sizeof(buf), env->env_db_home, dir)) != 0) {
+        ret = __os_concat_path(buf, sizeof(buf), env->env_db_home, dir);
+        if (ret != 0) {
             buf[sizeof(buf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0722", "%s: path too long", "%s"), buf);
             return EINVAL;
@@ -337,7 +348,8 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         dir = buf;
     }
     /* Get a list of file names. */
-    if ((ret = __os_dirlist(env, dir, 0, &names, &fcnt)) != 0) {
+    ret = __os_dirlist(env, dir, 0, &names, &fcnt);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR_A("0723", "%s: directory read", "%s"), dir);
         return ret;
     }
@@ -454,23 +466,27 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
                 if (strchr(PATH_SEPARATOR, to[cnt - 1]) == NULL)
                     to[cnt] = PATH_SEPARATOR[0];
 
-                if ((ret = __db_mkpath(env, to)) != 0) {
+                ret = __db_mkpath(env, to);
+                if (ret != 0) {
                     __db_err(env, ret, DB_STR_A("0734", "%s: cannot create", "%s"), to);
                     goto err;
                 }
                 to[cnt] = '\0';
             }
-            if ((ret = __os_strdup(env, to, &owned_backupd)) != 0)
+            ret = __os_strdup(env, to, &owned_backupd);
+            if (ret != 0)
                 goto err;
             backupd = owned_backupd;
         }
         if (!path_is_absolute(logd)) {
-            if ((ret = __os_concat_path(from, sizeof(from), env->env_db_home, logd)) != 0) {
+            ret = __os_concat_path(from, sizeof(from), env->env_db_home, logd);
+            if (ret != 0) {
                 from[sizeof(from) - 1] = '\0';
                 __db_errx(env, DB_STR_A("0732", "%s: path too long", "%s"), from);
                 goto err;
             }
-            if ((ret = __os_strdup(env, from, &logd)) != 0)
+            ret = __os_strdup(env, from, &logd);
+            if (ret != 0)
                 goto err;
         }
     }
@@ -493,7 +509,8 @@ again:
     }
 
     /* Get a list of file names to be copied. */
-    if ((ret = __log_archive(env, &names, aflag)) != 0) {
+    ret = __log_archive(env, &names, aflag);
+    if (ret != 0) {
         __db_err(env, ret, DB_STR("0736", "Can't get log file names"));
         goto err;
     }
@@ -506,7 +523,8 @@ again:
         if (*copy_minp == 0 || *copy_minp > v)
             *copy_minp = v;
 
-        if ((ret = __os_concat_path(from, sizeof(from), logd, *names)) != 0) {
+        ret = __os_concat_path(from, sizeof(from), logd, *names);
+        if (ret != 0) {
             from[sizeof(from) - 1] = '\0';
             __db_errx(env, DB_STR_A("0737", "%s: path too long", "%s"), from);
             goto err;
@@ -521,7 +539,8 @@ again:
          * on open.
          */
         if (update) {
-            if ((ret = __os_concat_path(to, sizeof(to), backupd, *names)) != 0) {
+            ret = __os_concat_path(to, sizeof(to), backupd, *names);
+            if (ret != 0) {
                 to[sizeof(to) - 1] = '\0';
                 __db_errx(env, DB_STR_A("0738", "%s: path too long", "%s"), to);
                 goto err;
@@ -542,7 +561,8 @@ again:
         if (update) {
             if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
                 __db_msg(env, DB_STR_A("0740", "removing %s", "%s"), from);
-            if ((ret = __os_unlink(env, from, 0)) != 0) {
+            ret = __os_unlink(env, from, 0);
+            if (ret != 0) {
                 __db_err(env, ret, DB_STR_A("0741", "unlink of %s failed", "%s"), from);
                 goto err;
             }
@@ -633,11 +653,13 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
      * files found in the database environment home directory and
      * data directories..
      */
-    if ((ret = __env_set_backup(env, 1)) != 0)
+    ret = __env_set_backup(env, 1);
+    if (ret != 0)
         goto end;
     f_set(&dbenv->flags, DB_ENV_HOTBACKUP);
     if (!flags_isset(flags, DB_BACKUP_UPDATE)) {
-        if ((ret = backup_read_data_dir(dbenv, ip, env->env_db_home, target, flags)) != 0)
+        ret = backup_read_data_dir(dbenv, ip, env->env_db_home, target, flags);
+        if (ret != 0)
             goto err;
         for (dir = dbenv->db_data_dir; dir != NULL && *dir != NULL; ++dir) {
             /*
@@ -655,7 +677,8 @@ static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, in
                 ret = EINVAL;
                 goto err;
             }
-            if ((ret = backup_read_data_dir(dbenv, ip, *dir, target, flags)) != 0)
+            ret = backup_read_data_dir(dbenv, ip, *dir, target, flags);
+            if (ret != 0)
                 goto err;
         }
     }

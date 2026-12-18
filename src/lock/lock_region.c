@@ -58,12 +58,14 @@ int __lock_open(ENV *env)
     region_locked = 0;
 
     /* Create the lock table structure. */
-    if ((ret = __os_calloc(env, 1, sizeof(DB_LOCKTAB), &lt)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_LOCKTAB), &lt);
+    if (ret != 0)
         return ret;
     lt->env = env;
 
     /* Join/create the lock region. */
-    if ((ret = __env_region_share(env, &lt->reginfo)) != 0)
+    ret = __env_region_share(env, &lt->reginfo);
+    if (ret != 0)
         goto err;
 
     /* If we created the region, initialize it. */
@@ -154,7 +156,8 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
 
     DB_ENV *dbenv = env->env_dbenv;
 
-    if ((ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKREGION), &lt->reginfo.primary)) != 0)
+    ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKREGION), &lt->reginfo.primary);
+    if (ret != 0)
         goto mem_err;
 
     ((REGENV *)env->env_reginfo->primary)->lt_primary = R_OFFSET(&lt->reginfo, lt->reginfo.primary);
@@ -211,20 +214,23 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
     region->stat.st_tablesize = dbenv->object_t_size;
 
     /* Allocate room for the conflict matrix and initialize it. */
-    if ((ret = __env_alloc(&lt->reginfo, (size_t)(lk_modes * lk_modes), &addr)) != 0)
+    ret = __env_alloc(&lt->reginfo, (size_t)(lk_modes * lk_modes), &addr);
+    if (ret != 0)
         goto mem_err;
     memcpy(addr, lk_conflicts, (size_t)(lk_modes * lk_modes));
     region->conf_off = R_OFFSET(&lt->reginfo, addr);
 
     /* Allocate room for the object hash table and initialize it. */
-    if ((ret = __env_alloc(&lt->reginfo, region->object_t_size * sizeof(DB_HASHTAB), &addr)) != 0)
+    ret = __env_alloc(&lt->reginfo, region->object_t_size * sizeof(DB_HASHTAB), &addr);
+    if (ret != 0)
         goto mem_err;
     __db_hashinit(addr, region->object_t_size);
     region->obj_off = R_OFFSET(&lt->reginfo, addr);
 
 #ifdef HAVE_STATISTICS
     /* Allocate room for the object hash stats table and initialize it. */
-    if ((ret = __env_alloc(&lt->reginfo, region->object_t_size * sizeof(DB_LOCK_HSTAT), &addr)) !=
+    ret = __env_alloc(&lt->reginfo, region->object_t_size * sizeof(DB_LOCK_HSTAT), &addr);
+    if (ret !=
         0)
         goto mem_err;
     memset(addr, 0, region->object_t_size * sizeof(DB_LOCK_HSTAT));
@@ -232,7 +238,8 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
 #endif
 
     /* Allocate room for the partition table and initialize its mutexes. */
-    if ((ret = __env_alloc(&lt->reginfo, region->part_t_size * sizeof(DB_LOCKPART), &part)) != 0)
+    ret = __env_alloc(&lt->reginfo, region->part_t_size * sizeof(DB_LOCKPART), &part);
+    if (ret != 0)
         goto mem_err;
     memset(part, 0, region->part_t_size * sizeof(DB_LOCKPART));
     region->part_off = R_OFFSET(&lt->reginfo, part);
@@ -261,7 +268,8 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
             return ret;
 
     /* Allocate room for the locker hash table and initialize it. */
-    if ((ret = __env_alloc(&lt->reginfo, region->locker_t_size * sizeof(DB_HASHTAB), &addr)) != 0)
+    ret = __env_alloc(&lt->reginfo, region->locker_t_size * sizeof(DB_HASHTAB), &addr);
+    if (ret != 0)
         goto mem_err;
     __db_hashinit(addr, region->locker_t_size);
     region->locker_off = R_OFFSET(&lt->reginfo, addr);
@@ -284,7 +292,8 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
             extra_locks--;
         }
 
-        if ((ret = __env_alloc(&lt->reginfo, sizeof(struct __db_lock) * max, &lp)) != 0)
+        ret = __env_alloc(&lt->reginfo, sizeof(struct __db_lock) * max, &lp);
+        if (ret != 0)
             goto mem_err;
         part[j].lock_mem_off = R_OFFSET(&lt->reginfo, lp);
         for (i = 0; i < max; ++i) {
@@ -302,7 +311,8 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
         }
         SH_TAILQ_INIT(&part[j].free_objs);
 
-        if ((ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKOBJ) * max, &op)) != 0)
+        ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKOBJ) * max, &op);
+        if (ret != 0)
             goto mem_err;
         part[j].lockobj_mem_off = R_OFFSET(&lt->reginfo, op);
         for (i = 0; i < max; ++i) {
@@ -330,7 +340,8 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
         region->locker_stripe[i].nlockers = 0;
         region->locker_stripe[i].maxnlockers = 0;
     }
-    if ((ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKER) * region->stat.st_lockers, &lidp)) != 0)
+    ret = __env_alloc(&lt->reginfo, sizeof(DB_LOCKER) * region->stat.st_lockers, &lidp);
+    if (ret != 0)
         goto mem_err;
 
     region->locker_mem_off = R_OFFSET(&lt->reginfo, lidp);

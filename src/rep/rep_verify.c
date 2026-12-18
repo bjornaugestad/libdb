@@ -48,7 +48,8 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
     }
 #endif
 
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
     memset(&mylog, 0, sizeof(mylog));
     /* If verify_lsn of ZERO is passed in, get last log. */
@@ -58,7 +59,8 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
     prev_ckp = lp->prev_ckp;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
-    if ((ret = __logc_get(logc, &rp->lsn, &mylog, logflag)) != 0)
+    ret = __logc_get(logc, &rp->lsn, &mylog, logflag);
+    if (ret != 0)
         goto out;
     match = 0;
     if (mylog.size == rec->size && memcmp(mylog.data, rec->data, rec->size) == 0)
@@ -78,7 +80,8 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
         LOGCOPY_32(env, &rectype, mylog.data);
         DB_ASSERT(env, ret == 0);
         if (!lp->db_log_inmemory && rectype == DB___txn_ckp) {
-            if ((ret = __txn_ckp_read(env, mylog.data, &ckp_args)) != 0)
+            ret = __txn_ckp_read(env, mylog.data, &ckp_args);
+            if (ret != 0)
                 goto out;
             lsn = ckp_args->last_ckp;
             free(ckp_args);
@@ -264,7 +267,8 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
         /*
          * Lock out other messages to prevent race conditions.
          */
-        if ((ret = __rep_lockout_msg(env, rep, 1)) != 0)
+        ret = __rep_lockout_msg(env, rep, 1);
+        if (ret != 0)
             goto unlock;
         lockout = 1;
 
@@ -362,7 +366,8 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
     REP *rep = db_rep->region;
 
     uint32_t type = REP_VERIFY;
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
     d = &data_dbt;
     memset(d, 0, sizeof(data_dbt));
@@ -412,7 +417,8 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
     ENV_GET_THREAD_INFO(env, ip);
 
     /* Figure out if we are backing out any committed transactions. */
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         return ret;
 
     memset(&mylog, 0, sizeof(mylog));
@@ -457,12 +463,14 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
             skip_rec = 0;
         if (rectype == DB___txn_regop) {
             if (rep->version >= DB_REPVERSION_44) {
-                if ((ret = __txn_regop_read(env, mylog.data, &txnrec)) != 0)
+                ret = __txn_regop_read(env, mylog.data, &txnrec);
+                if (ret != 0)
                     goto err;
                 opcode = txnrec->opcode;
                 free(txnrec);
             } else {
-                if ((ret = __txn_regop_42_read(env, mylog.data, &txn42rec)) != 0)
+                ret = __txn_regop_42_read(env, mylog.data, &txn42rec);
+                if (ret != 0)
                     goto err;
                 opcode = txn42rec->opcode;
                 free(txn42rec);
@@ -485,7 +493,8 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
      * is necessary.
      */
     if (skip_rec) {
-        if ((ret = __log_get_stable_lsn(env, &last_ckp, 0)) != 0) {
+        ret = __log_get_stable_lsn(env, &last_ckp, 0);
+        if (ret != 0) {
             if (ret != DB_NOTFOUND)
                 goto err;
             ZERO_LSN(last_ckp);
@@ -583,13 +592,15 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     /*
      * Lockout all message threads but ourselves.
      */
-    if ((ret = __rep_lockout_msg(env, rep, 1)) != 0)
+    ret = __rep_lockout_msg(env, rep, 1);
+    if (ret != 0)
         goto errunlock;
 
     /*
      * Lockout the API and wait for operations to complete.
      */
-    if ((ret = __rep_lockout_api(env, rep)) != 0)
+    ret = __rep_lockout_api(env, rep);
+    if (ret != 0)
         goto errunlock;
 
     /* OK, everyone is out, we can now run recovery. */

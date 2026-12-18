@@ -128,7 +128,8 @@ int __txn_get_prepared(
         }
 
         if (txns != NULL) {
-            if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &prepp->txn)) != 0) {
+            ret = __os_calloc(env, 1, sizeof(DB_TXN), &prepp->txn);
+            if (ret != 0) {
                 TXN_SYSTEM_UNLOCK(env);
                 goto err;
             }
@@ -155,7 +156,8 @@ int __txn_get_prepared(
         if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         for (i = 0; i < *retp; i++) {
-            if ((ret = __txn_continue(env, txns[i].txn, txns[i].txn->td, ip, 0)) != 0)
+            ret = __txn_continue(env, txns[i].txn, txns[i].txn->td, ip, 0);
+            if (ret != 0)
                 goto err;
             f_set(&(txns[i].txn)->flags, TXN_MALLOC);
             if (f_isset((env->env_dbenv)->flags, DB_ENV_TXN_NOSYNC))
@@ -207,15 +209,18 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
      * start_lsn in the region.
      */
     DB_LOGC *logc = NULL;
-    if ((ret = __log_cursor(env, &logc)) != 0)
+    ret = __log_cursor(env, &logc);
+    if (ret != 0)
         goto err;
 
     memset(&data, 0, sizeof(data));
-    if ((ret = __txn_getckp(env, &open_lsn)) == 0)
+    ret = __txn_getckp(env, &open_lsn);
+    if (ret == 0)
         while (!IS_ZERO_LSN(open_lsn) && (ret = __logc_get(logc, &open_lsn, &data, DB_SET)) == 0 &&
                (force || (min != NULL && LOG_COMPARE(min, &open_lsn) < 0))) {
             /* Format the log record. */
-            if ((ret = __txn_ckp_read(env, data.data, &ckp_args)) != 0) {
+            ret = __txn_ckp_read(env, data.data, &ckp_args);
+            if (ret != 0) {
                 __db_errx(env,
                           DB_STR_A("4506", "Invalid checkpoint record at [%lu][%lu]", "%lu %lu"),
                           (u_long)open_lsn.file, (u_long)open_lsn.offset);

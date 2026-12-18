@@ -206,13 +206,15 @@ pr_data:
                 if (downrev)
                     goto pr_data;
                 if (ALIGNP_INC(hdrstart, sizeof(uint32_t)) != hdrstart) {
-                    if ((ret = __os_malloc(env, hdrsize, &hdrtmp)) != 0)
+                    ret = __os_malloc(env, hdrsize, &hdrtmp);
+                    if (ret != 0)
                         return ret;
                     memcpy(hdrtmp, hdrstart, hdrsize);
                 } else
                     hdrtmp = hdrstart;
                 if (has_data == 1 && ALIGNP_INC(bp, sizeof(uint32_t)) != bp) {
-                    if ((ret = __os_malloc(env, uinttmp, &datatmp)) != 0)
+                    ret = __os_malloc(env, uinttmp, &datatmp);
+                    if (ret != 0)
                         return ret;
                     memcpy(datatmp, bp, uinttmp);
                 } else if (has_data == 1)
@@ -273,7 +275,8 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
     __dbreg_register_args *argp;
     int ret;
 
-    if ((ret = __dbreg_register_read(env, recbuf->data, &argp)) != 0)
+    ret = __dbreg_register_read(env, recbuf->data, &argp);
+    if (ret != 0)
         return ret;
 
     if (dblp->dbentry_cnt <= argp->fileid &&
@@ -297,7 +300,8 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
                 goto err;
             dbe->dbp = dbp = NULL;
         }
-        if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
+        ret = __db_create_internal(&dbp, env, 0);
+        if (ret != 0)
             goto err;
         memcpy(dbp->fileid, argp->uid.data, DB_FILE_ID_LEN);
         dbp->meta_pgno = argp->meta_pgno;

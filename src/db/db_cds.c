@@ -136,17 +136,20 @@ int __cdsgroup_begin(ENV *env, DB_TXN **txnpp)
     int ret;
 
     *txnpp = txn = NULL;
-    if ((ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_TXN), &txn);
+    if (ret != 0)
         goto err;
     /*
      * We need a dummy DB_TXNMGR -- it's the only way to get from a
      * transaction handle to the environment handle.
      */
-    if ((ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &txn->mgrp)) != 0)
+    ret = __os_calloc(env, 1, sizeof(DB_TXNMGR), &txn->mgrp);
+    if (ret != 0)
         goto err;
     txn->mgrp->env = env;
 
-    if ((ret = __lock_id(env, &txn->txnid, &txn->locker)) != 0)
+    ret = __lock_id(env, &txn->txnid, &txn->locker);
+    if (ret != 0)
         goto err;
 
     txn->flags = TXN_FAMILY;
