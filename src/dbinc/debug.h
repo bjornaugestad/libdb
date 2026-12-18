@@ -47,7 +47,7 @@ extern "C" {
 
 /*
  * Errors are in one of two areas: a Berkeley DB error, or a system-level
- * error.  We use db_strerror to translate the former and __os_strerror to
+ * error.  We use db_strerror to translate the former and strerror_r to
  * translate the latter.
  */
 typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_error_set_t;

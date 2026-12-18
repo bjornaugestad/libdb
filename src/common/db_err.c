@@ -356,7 +356,7 @@ void __db_errcall(const DB_ENV *dbenv, int error, db_error_set_t error_set, cons
     if (error_set != DB_ERROR_NOT_SET)
         p += snprintf(p, sizeof(buf) - (size_t)(p - buf), ": %s",
                       error_set == DB_ERROR_SET ? db_strerror(error)
-                                                : __os_strerror(error, sysbuf, sizeof(sysbuf)));
+                                                : strerror_r(error, sysbuf, sizeof(sysbuf)));
 
     dbenv->db_errcall(dbenv, dbenv->db_errpfx, buf);
 }
@@ -387,7 +387,7 @@ void __db_errfile(const DB_ENV *dbenv, int error, db_error_set_t error_set, cons
     if (error_set != DB_ERROR_NOT_SET)
         (void)fprintf(fp, "%s%s", need_sep ? ": " : "",
                       error_set == DB_ERROR_SET ? db_strerror(error)
-                                                : __os_strerror(error, sysbuf, sizeof(sysbuf)));
+                                                : strerror_r(error, sysbuf, sizeof(sysbuf)));
     (void)fprintf(fp, "\n");
     (void)fflush(fp);
 }

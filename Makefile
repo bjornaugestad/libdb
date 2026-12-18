@@ -325,7 +325,6 @@ OBJ = \
 	src/os/os_cpu.o \
 	src/os/os_ctime.o \
 	src/os/os_dir.o \
-	src/os/os_errno.o \
 	src/os/os_fid.o \
 	src/os/os_flock.o \
 	src/os/os_fsync.o \

@@ -22,7 +22,6 @@ int __os_csprng(ENV *, void *, size_t);
 char *__os_ctime(const time_t *, char *);
 int __os_dirlist(ENV *, const char *, int, char ***, int *);
 void __os_dirfree(char **, int);
-char *__os_strerror(int, char *, size_t);
 int __os_fileid(ENV *, const char *, int, uint8_t *);
 int __os_fdlock(ENV *, DB_FH *, off_t, int, int);
 int __os_fsync(ENV *, DB_FH *);

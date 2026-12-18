@@ -1430,7 +1430,7 @@ void __repmgr_print_conn_err(ENV *env, repmgr_netaddr_t *netaddr, int err)
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "EOF on connection to %s", site_loc_buf));
     else
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "`%s' (%d) on connection to %s",
-                     __os_strerror(err, msgbuf, sizeof(msgbuf)), err, site_loc_buf));
+                     strerror_r(err, msgbuf, sizeof(msgbuf)), err, site_loc_buf));
 }
 
 /*
