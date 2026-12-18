@@ -171,12 +171,12 @@ no_partial:
             olddata.data = qp->data;
             olddata.size = t->re_len;
         }
-        if ((ret = __qam_add_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, page_lsn_ref(pagep), pagep->pgno, indx,
+        if ((ret = __qam_add_log(dbp, dbc->txn, qpage_lsn_ref(pagep), 0, qpage_lsn_ref(pagep), pagep->pgno, indx,
                                  recno, datap, qp->flags, olddata.size == 0 ? NULL : &olddata)) !=
             0)
             goto err;
     } else if (!f_isset(dbc->flags, DBC_RECOVER))
-        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+        LSN_NOT_LOGGED((*qpage_lsn_ref(pagep)));
 
     f8_set(&(qp)->flags, QAM_VALID | QAM_SET);
     memcpy(p, datap->data, datap->size);

@@ -59,14 +59,14 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
             memset(&log_dbt, 0, sizeof(DBT));
             log_dbt.data = pg;
             log_dbt.size = dbp->pgsize;
-            if ((ret = __heap_trunc_page_log(dbp, dbc->txn, page_lsn_ref(pg), 0, pgno, &log_dbt,
-                                             (pgno == next_region), page_lsn_ref(pg))) != 0)
+            if ((ret = __heap_trunc_page_log(dbp, dbc->txn, heap_page_lsn_ref(pg), 0, pgno, &log_dbt,
+                                             (pgno == next_region), heap_page_lsn_ref(pg))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(pg)));
+            LSN_NOT_LOGGED((*heap_page_lsn_ref(pg)));
 
         if (pgno == next_region) {
-            DB_ASSERT(dbp->env, page_get_type(pg) == P_IHEAP);
+            DB_ASSERT(dbp->env, heap_page_get_type(pg) == P_IHEAP);
             next_region += region_size + 1;
         } else {
             /*
@@ -77,11 +77,11 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
              * records. But if the page is empty, there's no work to
              * do.
              */
-            if (page_get_entries(pg) != 0)
+            if (heap_page_get_entries(pg) != 0)
                 for (i = 0; i <= HEAP_HIGHINDX(pg); i++) {
-                    if (HEAP_OFFSETTBL(dbp, pg)[i] == 0)
+                    if (heap_page_offsettbl(dbp, pg)[i] == 0)
                         continue;
-                    hdr = (HEAPHDR *)p_entry(dbp, pg, i);
+                    hdr = (HEAPHDR *)heap_page_entry(dbp, pg, i);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST))
                         count++;
                 }
@@ -122,7 +122,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
         goto err;
 
     memset(pg, 0, dbp->pgsize);
-    page_init(pg, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, 0, P_IHEAP);
+    heap_page_init(pg, dbp->pgsize, 1, P_IHEAP);
     ret = __db_log_page(dbp, dbc->txn, &pg->lsn, pgno, (PAGE *)pg);
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, pg, dbp->priority)) != 0 && ret == 0)
         ret = t_ret;

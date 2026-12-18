@@ -216,21 +216,21 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    if (DB_REDO(op) && IS_ZERO_LSN(page_get_lsn(pagep))) {
+    cmp_n = LOG_COMPARE(lsnp, heap_page_lsn_ref(pagep));
+    if (DB_REDO(op) && IS_ZERO_LSN(heap_page_get_lsn(pagep))) {
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, 0, argp->ptype);
-        page_set_lsn(pagep, *lsnp);
-    } else if ((cmp_n == 0 || IS_ZERO_LSN(page_get_lsn(pagep))) && DB_UNDO(op)) {
+        heap_page_init(pagep, file_dbp->pgsize, argp->pgno, argp->ptype);
+        heap_page_set_lsn(pagep, *lsnp);
+    } else if ((cmp_n == 0 || IS_ZERO_LSN(heap_page_get_lsn(pagep))) && DB_UNDO(op)) {
         if (argp->pgno == file_dbp->mpf->mfp->last_pgno)
             trunc = 1;
-        else if (!IS_ZERO_LSN(page_get_lsn(pagep))) {
+        else if (!IS_ZERO_LSN(heap_page_get_lsn(pagep))) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
             memset(pagep, 0, file_dbp->pgsize);
         }
     }
     /* If the page is newly allocated and aborted, give it back. */
-    if (pagep != NULL && (trunc == 1 || (IS_ZERO_LSN(page_get_lsn(pagep)) && page_get_type(pagep) != P_IHEAP))) {
+    if (pagep != NULL && (trunc == 1 || (IS_ZERO_LSN(heap_page_get_lsn(pagep)) && heap_page_get_type(pagep) != P_IHEAP))) {
         if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
             goto out;
         pagep = NULL;

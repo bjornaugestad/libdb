@@ -230,7 +230,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
             goto err;
         memset(region, 0, dbp->pgsize);
 
-        page_init(region, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, 0, P_IHEAP);
+        heap_page_init(region, dbp->pgsize, 1, P_IHEAP);
         LSN_NOT_LOGGED(region->lsn);
         ret = __db_log_page(dbp, txn, &region->lsn, pgno, (PAGE *)region);
         if ((t_ret = __memp_fput(mpf, ip, region, dbp->priority)) != 0 && ret == 0)
@@ -263,7 +263,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         /* Build the first region page */
         memset(buf, 0, dbp->pgsize);
         region = (HEAPPG *)buf;
-        page_init(region, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, 0, P_IHEAP);
+        heap_page_init(region, dbp->pgsize, 1, P_IHEAP);
         LSN_NOT_LOGGED(region->lsn);
         if ((ret = __db_pgout(dbp->dbenv, region->pgno, region, &pdbt)) != 0)
             goto err;
@@ -326,8 +326,8 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
         LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
 
     memset((void *)region, 0, dbp->pgsize);
-    page_init(region, dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_IHEAP);
-    page_set_lsn(region, dbmeta_get_lsn(&meta->dbmeta));
+    heap_page_init(region, dbp->pgsize, pgno, P_IHEAP);
+    heap_page_set_lsn(region, dbmeta_get_lsn(&meta->dbmeta));
 
     /*
      * We may have created a page earlier with a larger page number

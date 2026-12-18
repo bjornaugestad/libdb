@@ -516,7 +516,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
     max = HEAP_REGION_SIZE(dbp);
 
     for (i = 0; i < max; i++, count++) {
-        avail = HEAP_SPACE(dbp, h, i);
+        avail = heap_page_space(dbp, h, i);
         if (avail != 0) {
             __db_msgadd(env, &mb, "%5lu:%1lu ", (u_long)i, (u_long)avail);
             printed = 1;

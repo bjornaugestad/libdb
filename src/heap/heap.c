@@ -385,7 +385,7 @@ start:
         if ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY,
                                &rpage)) != 0)
             goto err;
-        HEAP_SETSPACE(dbp, rpage, cp->pgno - region_pgno - 1, spacebits);
+        heap_page_setspace(dbp, rpage, cp->pgno - region_pgno - 1, spacebits);
     }
 
 err:
@@ -540,7 +540,7 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
             goto err;
         }
         dpage = (HEAPPG *)cp->page;
-        hdr = (HEAPHDR *)p_entry(dbp, dpage, cp->indx);
+        hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, cp->indx);
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT) && !f8_isset((hdr)->flags, HEAP_RECFIRST)) {
             ret = DB_NOTFOUND;
             goto err;
@@ -572,11 +572,11 @@ first:
              * finding first non-split record or first piece of a
              * split record, then set up cursor.
              */
-            if (page_get_type(dpage) == P_HEAP && page_get_entries(dpage) != 0) {
+            if (heap_page_get_type(dpage) == P_HEAP && heap_page_get_entries(dpage) != 0) {
                 for (indx = 0; indx <= HEAP_HIGHINDX(dpage); indx++) {
-                    if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
+                    if (heap_page_offsettbl(dbp, dpage)[indx] == 0)
                         continue;
-                    hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
+                    hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                         found = TRUE;
                         cp->pgno = pgno;
@@ -631,11 +631,11 @@ last:
              * non-split record or the first piece of a split record
              * is found.
              */
-            if (page_get_type(dpage) == P_HEAP && page_get_entries(dpage) != 0) {
+            if (heap_page_get_type(dpage) == P_HEAP && heap_page_get_entries(dpage) != 0) {
                 for (indx = HEAP_HIGHINDX(dpage); indx >= 0; indx--) {
-                    if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
+                    if (heap_page_offsettbl(dbp, dpage)[indx] == 0)
                         continue;
-                    hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
+                    hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                         found = TRUE;
                         cp->pgno = pgno;
@@ -686,7 +686,7 @@ last:
                  * If page is a spam page or its a data
                  * page without entries, try again.
                  */
-                if (page_get_type(dpage) != P_HEAP || (page_get_type(dpage) == P_HEAP && page_get_entries(dpage) == 0))
+                if (heap_page_get_type(dpage) != P_HEAP || (heap_page_get_type(dpage) == P_HEAP && heap_page_get_entries(dpage) == 0))
                     continue;
 
                 /* When searching, indx gets bumped to 0 */
@@ -703,9 +703,9 @@ last:
              */
             cp->indx++;
             for (indx = cp->indx; indx <= HEAP_HIGHINDX(dpage); indx++) {
-                if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
+                if (heap_page_offsettbl(dbp, dpage)[indx] == 0)
                     continue;
-                hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
+                hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                 if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                     found = TRUE;
                     cp->indx = indx;
@@ -738,7 +738,7 @@ last:
          * already at the first slot.
          */
         for (f_indx = 0;
-             (f_indx <= HEAP_HIGHINDX(dpage)) && (HEAP_OFFSETTBL(dbp, dpage)[f_indx] == 0);
+             (f_indx <= HEAP_HIGHINDX(dpage)) && (heap_page_offsettbl(dbp, dpage)[f_indx] == 0);
              f_indx++)
             ;
 
@@ -770,7 +770,7 @@ last:
                  * If page is a spam page or its a data
                  * page without entries, try again.
                  */
-                if (page_get_type(dpage) != P_HEAP || (page_get_type(dpage) == P_HEAP && page_get_entries(dpage) == 0))
+                if (heap_page_get_type(dpage) != P_HEAP || (heap_page_get_type(dpage) == P_HEAP && heap_page_get_entries(dpage) == 0))
                     continue;
 
                 /* When search, this gets bumped to high indx */
@@ -784,9 +784,9 @@ last:
              */
             cp->indx--;
             for (indx = cp->indx; indx >= 0; indx--) {
-                if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
+                if (heap_page_offsettbl(dbp, dpage)[indx] == 0)
                     continue;
-                hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
+                hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                 if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                     found = TRUE;
                     cp->indx = indx;
@@ -823,12 +823,12 @@ last:
         dpage = (HEAPPG *)cp->page;
 
         /* validate requested index, throw error if not in range */
-        if ((indx > HEAP_HIGHINDX(dpage)) || (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)) {
+        if ((indx > HEAP_HIGHINDX(dpage)) || (heap_page_offsettbl(dbp, dpage)[indx] == 0)) {
             DISCARD(dbc, cp->page, cp->lock, 0, ret);
             ret = DB_NOTFOUND;
             goto err;
         }
-        hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
+        hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT) && !f8_isset((hdr)->flags, HEAP_RECFIRST)) {
             DISCARD(dbc, cp->page, cp->lock, 0, ret);
             ret = DB_NOTFOUND;
@@ -1734,7 +1734,7 @@ static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
     lk_mode = DB_MPOOL_TRY;
 find:
     while ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, lk_mode, &rpage)) != 0 ||
-           page_get_type(rpage) != P_IHEAP) {
+           heap_page_get_type(rpage) != P_IHEAP) {
         if (ret == DB_LOCK_NOTGRANTED)
             goto next_region;
         if (ret != 0 && ret != DB_PAGE_NOTFOUND)
@@ -1769,7 +1769,7 @@ find:
         p = start + i;
         if (p >= max)
             p -= max;
-        if ((*avail = HEAP_SPACE(dbp, rpage, p)) > space)
+        if ((*avail = heap_page_space(dbp, rpage, p)) > space)
             continue;
         data_pgno = region_pgno + p + 1;
         ACQUIRE_CUR(dbc, DB_LOCK_WRITE, data_pgno, DB_LOCK_NOWAIT, 0, ret);
@@ -2095,7 +2095,7 @@ int __heap_append(DBC *dbc, DBT *key, DBT *data)
                                &rpage)) != 0)
             goto err;
 
-        HEAP_SETSPACE(dbp, rpage, cp->pgno - region_pgno - 1, space);
+        heap_page_setspace(dbp, rpage, cp->pgno - region_pgno - 1, space);
     }
 
 err:
@@ -2271,7 +2271,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
                                    &rpage)) != 0)
                 goto err;
 
-            HEAP_SETSPACE(dbp, rpage, cp->pgno - region_pgno - 1, spacebits);
+            heap_page_setspace(dbp, rpage, cp->pgno - region_pgno - 1, spacebits);
             ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority);
             rpage = NULL;
             if (ret != 0)
@@ -2417,7 +2417,7 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     rid.pgno = cp->pgno;
     rid.indx = cp->indx;
     dpage = cp->page;
-    hdr = (HEAPSPLITHDR *)p_entry(dbp, dpage, rid.indx);
+    hdr = (HEAPSPLITHDR *)heap_page_entry(dbp, dpage, rid.indx);
     DB_ASSERT(env, hdr->tsize != 0);
     tlen = hdr->tsize;
 
@@ -2548,7 +2548,7 @@ skip_alloc:
                 goto err;
             if ((ret = __memp_fget(mpf, &rid.pgno, dbc->thread_info, dbc->txn, 0, &dpage)) != 0)
                 goto err;
-            hdr = (HEAPSPLITHDR *)p_entry(dbp, dpage, rid.indx);
+            hdr = (HEAPSPLITHDR *)heap_page_entry(dbp, dpage, rid.indx);
             putpage = TRUE;
 
             /*

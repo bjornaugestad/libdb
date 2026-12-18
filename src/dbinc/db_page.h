@@ -534,6 +534,76 @@ typedef struct _heappg {
     uint8_t iv[DB_IV_BYTES];    /* 48-63: IV */
 } HEAPPG;
 
+/* Accessors for heap pages, without aliasing them as PAGE. */
+static inline DB_LSN heap_page_get_lsn(const HEAPPG *pg)
+{
+    return pg->lsn;
+}
+
+static inline DB_LSN heap_page_set_lsn(HEAPPG *pg, DB_LSN value)
+{
+    return pg->lsn = value;
+}
+
+static inline DB_LSN *heap_page_lsn_ref(HEAPPG *pg)
+{
+    return &pg->lsn;
+}
+
+static inline uint8_t heap_page_get_type(const HEAPPG *pg)
+{
+    return pg->type;
+}
+
+static inline db_indx_t heap_page_get_entries(const HEAPPG *pg)
+{
+    return pg->entries;
+}
+
+/* Match the old page_init(..., PGNO_INVALID, PGNO_INVALID, 0, type).
+ * In particular, do not change the LSN or the checksum/IV bytes.
+ */
+static inline void heap_page_init(HEAPPG *pg, uint32_t pg_size,
+    db_pgno_t n, uint8_t type)
+{
+    pg->pgno = n;
+    pg->high_pgno = PGNO_INVALID;
+    pg->high_indx = 0;
+    pg->free_indx = 0;
+    pg->entries = 0;
+    pg->hf_offset = (db_indx_t)pg_size;
+    pg->unused2[0] = 0;
+    pg->type = type;
+}
+
+/* Preserve the offset calculation used by p_inp/p_entry. */
+static inline db_indx_t *heap_page_offsettbl(const DB *dbp, HEAPPG *pg)
+{
+    return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
+}
+
+static inline uint8_t *heap_page_entry(const DB *dbp, HEAPPG *pg,
+    ptrdiff_t indx)
+{
+    return (uint8_t *)pg + heap_page_offsettbl(dbp, pg)[indx];
+}
+
+static inline int heap_page_space(const DB *dbp, const HEAPPG *pg,
+    db_pgno_t n)
+{
+    const uint8_t *map = (const uint8_t *)pg + p_overhead(dbp);
+    return (map[n / 4] >> (2 * (n % 4))) & 3;
+}
+
+static inline void heap_page_setspace(const DB *dbp, HEAPPG *pg,
+    db_pgno_t n, int b)
+{
+    uint8_t *map = (uint8_t *)pg + p_overhead(dbp);
+    unsigned int shift = 2 * (n % 4);
+    map[n / 4] &= (uint8_t)~(3U << shift);
+    map[n / 4] |= (uint8_t)((b & 3) << shift);
+}
+
 /* Define first possible data page for heap, 0 is metapage, 1 is region page */
 #define FIRST_HEAP_RPAGE 1
 #define FIRST_HEAP_DPAGE 2
@@ -644,6 +714,17 @@ typedef struct _qpage {
     uint8_t chksum[DB_MAC_KEY]; /* 28-47: Checksum */
     uint8_t iv[DB_IV_BYTES];    /* 48-63: IV */
 } QPAGE;
+
+/* Accessors for queue pages. */
+static inline DB_LSN qpage_set_lsn(QPAGE *pg, DB_LSN value)
+{
+    return pg->lsn = value;
+}
+
+static inline DB_LSN *qpage_lsn_ref(QPAGE *pg)
+{
+    return &pg->lsn;
+}
 
 #define QPAGE_SZ(dbp)                                                                              \
     (f_isset(((dbp))->flags, DB_AM_ENCRYPT)  ? QPAGE_SEC                                                    \
