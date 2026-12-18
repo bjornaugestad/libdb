@@ -1462,24 +1462,24 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
              * beyond next_free then this is still in the freelist
              * otherwise the last_free page is at the end.
              */
-            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, 0, &meta)) == 0) {
-                if (LOG_COMPARE(page_lsn_ref(meta), &argp->last_lsn) == 0) {
-                    REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            PAGE *last_free_page;
+            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, 0, &last_free_page)) == 0) {
+                if (LOG_COMPARE(page_lsn_ref(last_free_page), &argp->last_lsn) == 0) {
+                    REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &last_free_page);
                     if (pglist->pgno > last_pgno)
-                        page_set_next_pgno(meta, PGNO_INVALID);
+                        page_set_next_pgno(last_free_page, PGNO_INVALID);
                     else
-                        page_set_next_pgno(meta, pglist->pgno);
-                    page_set_lsn(meta, *lsnp);
+                        page_set_next_pgno(last_free_page, pglist->pgno);
+                    page_set_lsn(last_free_page, *lsnp);
                 }
-                if ((ret = __memp_fput(rec.mpf, ip, meta, file_dbp->priority)) != 0)
+                if ((ret = __memp_fput(rec.mpf, ip, last_free_page, file_dbp->priority)) != 0)
                     goto out;
-                meta = NULL;
             } else if (ret != DB_PAGE_NOTFOUND)
                 goto out;
         }
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, 0, &meta)) != 0)
             goto out;
-        if (LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn) == 0) {
+        if (LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn) == 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
             if (argp->last_free == PGNO_INVALID) {
                 if (nelem == 0)
@@ -1494,7 +1494,7 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
              */
             if (meta->last_pgno > last_pgno)
                 meta->last_pgno = last_pgno;
-            page_set_lsn(meta, *lsnp);
+            dbmeta_set_lsn(meta, *lsnp);
         }
     } else {
         /* Put the free list back in its original order. */
@@ -1516,20 +1516,20 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
          * linked to the metadata page.
          */
         if (argp->last_free != PGNO_INVALID) {
-            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, DB_MPOOL_EDIT, &meta)) == 0) {
-                if (LOG_COMPARE(page_lsn_ref(meta), lsnp) == 0) {
-                    page_set_next_pgno(meta, argp->next_free);
-                    page_set_lsn(meta, argp->last_lsn);
+            PAGE *last_free_page;
+            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, DB_MPOOL_EDIT, &last_free_page)) == 0) {
+                if (LOG_COMPARE(page_lsn_ref(last_free_page), lsnp) == 0) {
+                    page_set_next_pgno(last_free_page, argp->next_free);
+                    page_set_lsn(last_free_page, argp->last_lsn);
                 }
-                if ((ret = __memp_fput(rec.mpf, ip, meta, file_dbp->priority)) != 0)
+                if ((ret = __memp_fput(rec.mpf, ip, last_free_page, file_dbp->priority)) != 0)
                     goto out;
             } else if (ret != DB_PAGE_NOTFOUND)
                 goto out;
-            meta = NULL;
         }
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, DB_MPOOL_EDIT, &meta)) != 0)
             goto out;
-        if (LOG_COMPARE(page_lsn_ref(meta), lsnp) == 0) {
+        if (LOG_COMPARE(dbmeta_lsn_ref(meta), lsnp) == 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
             /*
              * If we had to break up the list last_pgno
@@ -1539,7 +1539,7 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
                 meta->last_pgno = argp->last_pgno;
             if (argp->last_free == PGNO_INVALID)
                 meta->free = argp->next_free;
-            page_set_lsn(meta, argp->meta_lsn);
+            dbmeta_set_lsn(meta, argp->meta_lsn);
         }
     }
 
@@ -1733,21 +1733,21 @@ int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             goto out;
 
         if (argp->last_free != PGNO_INVALID) {
-            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, 0, &meta)) == 0) {
-                if (LOG_COMPARE(page_lsn_ref(meta), &argp->last_lsn) == 0) {
-                    REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
-                    page_set_next_pgno(meta, PGNO_INVALID);
-                    page_set_lsn(meta, *lsnp);
+            PAGE *last_free_page;
+            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, 0, &last_free_page)) == 0) {
+                if (LOG_COMPARE(page_lsn_ref(last_free_page), &argp->last_lsn) == 0) {
+                    REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &last_free_page);
+                    page_set_next_pgno(last_free_page, PGNO_INVALID);
+                    page_set_lsn(last_free_page, *lsnp);
                 }
-                if ((ret = __memp_fput(rec.mpf, ip, meta, file_dbp->priority)) != 0)
+                if ((ret = __memp_fput(rec.mpf, ip, last_free_page, file_dbp->priority)) != 0)
                     goto out;
-                meta = NULL;
             } else if (ret != DB_PAGE_NOTFOUND)
                 goto out;
         }
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, 0, &meta)) != 0)
             goto out;
-        if (LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn) == 0) {
+        if (LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn) == 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
             if (argp->last_free == PGNO_INVALID) {
                 if (nelem == 0)
@@ -1756,7 +1756,7 @@ int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
                     meta->free = pglist->pgno;
             }
             meta->last_pgno = pgno;
-            page_set_lsn(meta, *lsnp);
+            dbmeta_set_lsn(meta, *lsnp);
         }
     } else {
         /* Put the free list back in its original order. */
@@ -1777,25 +1777,25 @@ int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
                 goto out;
         }
         if (argp->last_free != PGNO_INVALID) {
-            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, DB_MPOOL_EDIT, &meta)) == 0) {
-                if (LOG_COMPARE(page_lsn_ref(meta), lsnp) == 0) {
-                    page_set_next_pgno(meta, pglist->pgno);
-                    page_set_lsn(meta, argp->last_lsn);
+            PAGE *last_free_page;
+            if ((ret = __memp_fget(rec.mpf, &argp->last_free, ip, NULL, DB_MPOOL_EDIT, &last_free_page)) == 0) {
+                if (LOG_COMPARE(page_lsn_ref(last_free_page), lsnp) == 0) {
+                    page_set_next_pgno(last_free_page, pglist->pgno);
+                    page_set_lsn(last_free_page, argp->last_lsn);
                 }
-                if ((ret = __memp_fput(rec.mpf, ip, meta, file_dbp->priority)) != 0)
+                if ((ret = __memp_fput(rec.mpf, ip, last_free_page, file_dbp->priority)) != 0)
                     goto out;
             } else if (ret != DB_PAGE_NOTFOUND)
                 goto out;
-            meta = NULL;
         }
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, DB_MPOOL_EDIT, &meta)) != 0)
             goto out;
-        if (LOG_COMPARE(page_lsn_ref(meta), lsnp) == 0) {
+        if (LOG_COMPARE(dbmeta_lsn_ref(meta), lsnp) == 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
             meta->last_pgno = argp->last_pgno;
             if (argp->last_free == PGNO_INVALID)
                 meta->free = pglist->pgno;
-            page_set_lsn(meta, argp->meta_lsn);
+            dbmeta_set_lsn(meta, argp->meta_lsn);
         }
     }
     if (op == DB_TXN_ABORT) {
