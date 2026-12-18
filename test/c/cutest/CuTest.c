@@ -69,7 +69,7 @@ int RunTest(const char *suite, const char *test)
 
 char *CuStrAlloc(int size)
 {
-    char *newStr = (char *)malloc(sizeof(char) * (size));
+    char *newStr = (char *)malloc((size));
     return newStr;
 }
 
@@ -92,7 +92,7 @@ void CuStringInit(CuString *str)
 {
     str->length = 0;
     str->size = STRING_MAX;
-    str->buffer = (char *)malloc(sizeof(char) * str->size);
+    str->buffer = (char *)malloc(str->size);
     str->buffer[0] = '\0';
 }
 
@@ -113,7 +113,7 @@ void CuStringDelete(CuString *str)
 
 int CuStringResize(CuString *str, int newSize)
 {
-    char *newStr = (char *)realloc(str->buffer, sizeof(char) * newSize);
+    char *newStr = (char *)realloc(str->buffer, newSize);
     if (newStr != 0) {
         str->size = newSize;
         str->buffer = newStr;

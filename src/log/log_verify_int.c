@@ -1033,7 +1033,7 @@ static int __lv_dbt_str(const DBT *dbt, char **str)
     int ret = 0;
     p = q = NULL;
     buflen = bufsz = i = 0;
-    bufsz = sizeof(char) * dbt->size * 2;
+    bufsz = (size_t)dbt->size * 2;
 
     if ((ret = __os_malloc(NULL, bufsz, &p)) != 0)
         goto err;
@@ -1149,7 +1149,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
          */
             if ((ret = __os_malloc(env, argp->name.size + 1, &(freg.fname))) != 0)
                 goto err;
-            memset(freg.fname, 0, sizeof(char) * (argp->name.size + 1));
+            memset(freg.fname, 0, (argp->name.size + 1));
             (void)strncpy(freg.fname, (const char *)(argp->name.data), argp->name.size);
         } else /* We already have the name. */
             if ((ret = __os_strdup(env, fregp->fname, &(freg.fname))) != 0)

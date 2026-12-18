@@ -232,7 +232,7 @@ static int __lv_seccbk_fname(DB *secdb, const DBT *key __attribute__((unused)), 
         goto out;
     }
 
-    buflen = (slen + 1) * sizeof(char);
+    buflen = (slen + 1);
     if ((ret = __os_umalloc(secdb->dbenv->env, buflen, &buf)) != 0)
         goto out;
     (void)strcpy(buf, freg->fname);
@@ -1157,7 +1157,7 @@ static int __lv_unpack_filereg(const DBT *data, VRFY_FILEREG_INFO **freginfopp)
     (*freginfopp)->fileid.size = fidsz;
     p += fidsz;
 
-    if ((ret = __os_malloc(NULL, sizeof(char) * (strlen(p) + 1), &q)) != 0)
+    if ((ret = __os_malloc(NULL, (strlen(p) + 1), &q)) != 0)
         goto err;
     (void)strcpy(q, p);
 
@@ -1539,7 +1539,7 @@ int __set_logvrfy_dbfuid(DB_LOG_VRFY_INFO *lvinfo)
 
     /* So far we only support verifying a specific db file. */
     p = lvinfo->lv_config->dbfile;
-    size_t buflen = sizeof(char) * (strlen(p) + 1);
+    size_t buflen = (strlen(p) + 1);
     key.data = (char *)p;
     key.size = (uint32_t)buflen;
 
