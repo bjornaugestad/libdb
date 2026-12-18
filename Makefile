@@ -313,7 +313,6 @@ OBJ = \
 	src/mutex/mut_pthread.o \
 	src/mutex/mut_region.o \
 	src/mutex/mut_stat.o \
-	src/os/os_abort.o \
 	src/os/os_abs.o \
 	src/os/os_addrinfo.o \
 	src/os/os_aio.o \
@@ -344,7 +343,6 @@ OBJ = \
 	src/os/os_rpath.o \
 	src/os/os_rw.o \
 	src/os/os_seek.o \
-	src/os/os_stack.o \
 	src/os/os_stat.o \
 	src/os/os_tmpdir.o \
 	src/os/os_truncate.o \

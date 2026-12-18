@@ -96,7 +96,7 @@ void __db_assert(ENV *env, const char *e, const char *file, int line)
         __db_errx(env, DB_STR_A("0059", "assert failure: %s/%d: \"%s\"", "%s %d %s"), file, line,
                   e);
 
-        __os_abort(env);
+        abort();
         /* NOTREACHED */
     }
 }
@@ -161,7 +161,7 @@ int __env_panic(ENV *env, int errval)
      * test suite to check to make sure that DB_RUNRECOVERY is returned
      * under certain conditions.
      */
-    __os_abort(env);
+    abort();
     /* NOTREACHED */
 #endif
 
@@ -489,7 +489,7 @@ int __db_unknown_flag(ENV *env, char *routine, uint32_t flag)
     __db_errx(env, DB_STR_A("0093", "%s: Unknown flag: %#x", "%s %#x"), routine, (u_int)flag);
 
 #ifdef DIAGNOSTIC
-    __os_abort(env);
+    abort();
     /* NOTREACHED */
 #endif
     return EINVAL;
@@ -504,7 +504,7 @@ int __db_unknown_type(ENV *env, char *routine, DBTYPE type)
               __db_dbtype_to_string(type));
 
 #ifdef DIAGNOSTIC
-    __os_abort(env);
+    abort();
     /* NOTREACHED */
 #endif
     return EINVAL;
@@ -518,7 +518,7 @@ int __db_unknown_path(ENV *env, char *routine)
     __db_errx(env, DB_STR_A("0095", "%s: Unexpected code path error", "%s"), routine);
 
 #ifdef DIAGNOSTIC
-    __os_abort(env);
+    abort();
     /* NOTREACHED */
 #endif
     return EINVAL;
@@ -739,7 +739,7 @@ err:
                       (u_long)rep->flags, (u_long)rep->msg_th);
             __db_errx(env, DB_STR_A("0109", "Rep: handle %lu, opcnt %lu", "%lu %lu"),
                       (u_long)rep->handle_cnt, (u_long)rep->op_cnt);
-            __os_abort(env);
+            abort();
             /* NOTREACHED */
         }
     }

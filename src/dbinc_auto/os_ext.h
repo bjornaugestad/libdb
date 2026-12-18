@@ -6,7 +6,6 @@
 extern "C" {
 #endif
 
-void __os_abort(ENV *);
 int __os_abspath(const char *);
 #if defined(HAVE_REPLICATION_THREADS)
 int __os_getaddrinfo(ENV *, const char *, u_int, const char *, const ADDRINFO *, ADDRINFO **);
@@ -60,7 +59,6 @@ int __os_read(ENV *, DB_FH *, void *, size_t, size_t *);
 int __os_write(ENV *, DB_FH *, void *, size_t, size_t *);
 int __os_physwrite(ENV *, DB_FH *, void *, size_t, size_t *);
 int __os_seek(ENV *, DB_FH *, db_pgno_t, uint32_t, off_t);
-void __os_stack(ENV *);
 int __os_exists(ENV *, const char *, int *);
 int __os_ioinfo(ENV *, const char *, DB_FH *, uint32_t *, uint32_t *, uint32_t *);
 int __os_tmpdir(ENV *, uint32_t);

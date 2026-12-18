@@ -131,9 +131,9 @@ void b_util_abort()
 #if DB_VERSION_MAJOR < 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR < 6
     abort();
 #elif DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR == 6
-    __os_abort();
+    abort();
 #else
-    __os_abort(NULL);
+    abort();
 #endif
 }
 
