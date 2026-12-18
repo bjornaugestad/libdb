@@ -17,15 +17,17 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
 {
     char *end;
 
-    __os_set_errno(0);
+    const int saved_errno = errno;
+    errno = 0;
     long val = strtol(p, &end, 10);
-    if ((val == LONG_MIN || val == LONG_MAX) && __os_get_errno() == ERANGE) {
+    if (errno == ERANGE) {
         if (dbenv == NULL)
             fprintf(stderr, "%s: %s: %s\n", progname, p, strerror(ERANGE));
         else
             dbenv->err(dbenv, ERANGE, "%s", p);
         return ERANGE;
     }
+    errno = saved_errno;
     if (p[0] == '\0' || (end[0] != '\0' && end[0] != '\n')) {
         if (dbenv == NULL)
             fprintf(stderr, DB_STR_A("0042", "%s: %s: Invalid numeric argument\n", "%s %s\n"),
@@ -66,15 +68,17 @@ int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_lo
 {
     char *end;
 
-    __os_set_errno(0);
+    const int saved_errno = errno;
+    errno = 0;
     u_long val = strtoul(p, &end, 10);
-    if (val == ULONG_MAX && __os_get_errno() == ERANGE) {
+    if (errno == ERANGE) {
         if (dbenv == NULL)
             fprintf(stderr, "%s: %s: %s\n", progname, p, strerror(ERANGE));
         else
             dbenv->err(dbenv, ERANGE, "%s", p);
         return ERANGE;
     }
+    errno = saved_errno;
     if (p[0] == '\0' || (end[0] != '\0' && end[0] != '\n')) {
         if (dbenv == NULL)
             fprintf(stderr, DB_STR_A("0048", "%s: %s: Invalid numeric argument\n", "%s %s\n"),
