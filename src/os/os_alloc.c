@@ -81,27 +81,6 @@ int __os_strdup(ENV *env, const char *str, void *storep)
 }
 
 /*
- *	The calloc(3) function for DB.
- */
-int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
-{
-    *(void **)storep = NULL;
-
-    if (num == 0 || size == 0)
-        num = size = 1;
-
-    void *p = calloc(num, size);
-    if (p == NULL) {
-        int ret = errno;
-        __db_err(env, ret, "calloc: %zu * %zu", num, size);
-        return ret;
-    }
-
-    *(void **)storep = p;
-    return 0;
-}
-
-/*
  *	The malloc(3) function for DB.
  */
 int __os_malloc(ENV *env, size_t size, void *storep)

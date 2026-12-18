@@ -278,7 +278,18 @@ err1:
             ret = t_ret;
     } else {
         env = dbp->env;
-        ret = __os_calloc(env, 1, dbp->pgsize, &meta);
+        {
+            size_t alloc_num = 1;
+            size_t alloc_size = dbp->pgsize;
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            meta = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (meta == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             return ret;
 

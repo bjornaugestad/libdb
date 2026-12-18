@@ -317,14 +317,29 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
          */
 #define ELECT_THREADS_ALLOC 2
 
-        if ((ret = __os_calloc(env, ELECT_THREADS_ALLOC, sizeof(REPMGR_RUNNABLE *),
-                               &db_rep->elect_threads)) != 0)
+        db_rep->elect_threads = calloc(ELECT_THREADS_ALLOC, sizeof(REPMGR_RUNNABLE *));
+        ret = 0;
+        if (db_rep->elect_threads == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(ELECT_THREADS_ALLOC), (size_t)(sizeof(REPMGR_RUNNABLE *)));
+        }
+        if (ret != 0)
             goto err;
         db_rep->aelect_threads = ELECT_THREADS_ALLOC;
         STAT(rep->mstat.st_max_elect_threads = ELECT_THREADS_ALLOC);
 
-        ret = __os_calloc(env, (u_int)nthreads, sizeof(REPMGR_RUNNABLE *),
-                               &db_rep->messengers);
+        {
+            size_t alloc_num = (u_int)nthreads;
+            size_t alloc_size = sizeof(REPMGR_RUNNABLE *);
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            db_rep->messengers = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (db_rep->messengers == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             goto err;
         db_rep->athreads = (u_int)nthreads;
@@ -515,7 +530,18 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
         if (ret != 0)
             goto out;
         delta = db_rep->nthreads - nth;
-        ret = __os_calloc(env, (size_t)delta, sizeof(REPMGR_RUNNABLE *), &th);
+        {
+            size_t alloc_num = (size_t)delta;
+            size_t alloc_size = sizeof(REPMGR_RUNNABLE *);
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            th = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (th == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             goto out;
         for (i = 0; i < delta; i++) {
@@ -953,8 +979,21 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
     }
 
     ENV_ENTER(env, ip);
-    if ((ret = __os_calloc(env, 1, sizeof(DB_CHANNEL), &dbchannel)) != 0 ||
-        (ret = __os_calloc(env, 1, sizeof(CHANNEL), &channel)) != 0)
+    dbchannel = calloc(1, sizeof(DB_CHANNEL));
+    ret = 0;
+    if (dbchannel == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_CHANNEL)));
+    }
+    if (ret != 0)
+        goto err;
+    channel = calloc(1, sizeof(CHANNEL));
+    ret = 0;
+    if (channel == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(CHANNEL)));
+    }
+    if (ret != 0)
         goto err;
     dbchannel->channel = channel;
     channel->db_channel = dbchannel;
@@ -990,8 +1029,18 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
              * Allocate enough array elements to use cur_eid as an
              * index; save the number of slots allocated as "cnt."
              */
-            ret = __os_calloc(env, (u_int)cur_eid + 1, sizeof(REPMGR_CONNECTION *),
-                                   &channel->c.conns.array);
+            {
+                size_t alloc_num = (u_int)cur_eid + 1;
+                size_t alloc_size = sizeof(REPMGR_CONNECTION *);
+                if (alloc_num == 0 || alloc_size == 0)
+                    alloc_num = alloc_size = 1;
+                channel->c.conns.array = calloc(alloc_num, alloc_size);
+                ret = 0;
+                if (channel->c.conns.array == NULL) {
+                    ret = errno;
+                    __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+                }
+            }
             if (ret != 0)
                 goto err;
             channel->c.conns.cnt = (u_int)cur_eid + 1;

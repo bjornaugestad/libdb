@@ -19,7 +19,7 @@
  *
  * The decision taken (A1 option (b)) is that handle structs are INTERNAL: they
  * are allocated inside the library (db_create does
- * __os_calloc(env, 1, sizeof(*dbp))) and db.in has zero by-value DB/DBC members
+ * calloc(1, sizeof(*dbp))) and db.in has zero by-value DB/DBC members
  * in any public struct, so no application allocates or embeds one and the soname
  * tracks only the exported-function ABI.  That decision is only safe if a size
  * change is DELIBERATE, which is what this asserts: the numbers below are the

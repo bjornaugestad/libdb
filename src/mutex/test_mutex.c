@@ -753,7 +753,19 @@ int init;
      */
     if (nprocs == 1) {
         if (init) {
-            if ((err = __os_calloc(env, (size_t)len, 1, &addr)) != 0)
+            {
+                size_t alloc_num = (size_t)len;
+                size_t alloc_size = 1;
+                if (alloc_num == 0 || alloc_size == 0)
+                    alloc_num = alloc_size = 1;
+                addr = calloc(alloc_num, alloc_size);
+                err = 0;
+                if (addr == NULL) {
+                    err = errno;
+                    __db_err(env, err, "calloc: %zu * %zu", alloc_num, alloc_size);
+                }
+            }
+            if (err != 0)
                 exit(EXIT_FAILURE);
         } else {
             fprintf(stderr, "%s: init should be set for single process call\n", progname);

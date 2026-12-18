@@ -95,8 +95,16 @@ int __partition_init( DB *dbp, uint32_t flags)
             __db_errx(dbp->env, DB_STR("0645", "Cannot specify callback and range keys."));
             return EINVAL;
         }
-    } else if ((ret = __os_calloc(dbp->env, 1, sizeof(*part), &part)) != 0)
-        return ret;
+    } else {
+        part = calloc(1, sizeof(*part));
+        ret = 0;
+        if (part == NULL) {
+            ret = errno;
+            __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*part)));
+        }
+        if (ret != 0)
+            return ret;
+    }
 
     if (flags_isset(flags, DBMETA_PART_RANGE))
         f_set(&part->flags, PART_RANGE);
@@ -493,7 +501,18 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
     if ((ret = __partition_chk_meta(dbp, ip, txn, flags)) != 0 && do_open)
         goto err;
 
-    ret = __os_calloc(env, part->nparts, sizeof(*part->handles), &part->handles);
+    {
+        size_t alloc_num = part->nparts;
+        size_t alloc_size = sizeof(*part->handles);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        part->handles = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (part->handles == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0) {
         __db_errx(env, Alloc_err, part->nparts * sizeof(*part->handles));
         goto err;
@@ -637,7 +656,18 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
     if ((*dirpp = part->dirs) != NULL)
         return 0;
 
-    ret = __os_calloc(env, sizeof(char *), part->nparts + 1, (void *)&part->dirs);
+    {
+        size_t alloc_num = sizeof(char *);
+        size_t alloc_size = part->nparts + 1;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        part->dirs = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (part->dirs == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         return ret;
 
@@ -806,9 +836,16 @@ int __partc_init( DBC *dbc)
     ENV *env = dbc->env;
 
     /* Allocate/initialize the internal structure. */
-    if (dbc->internal == NULL &&
-        (ret = __os_calloc(env, 1, sizeof(PART_CURSOR), &dbc->internal)) != 0)
-        return ret;
+    if (dbc->internal == NULL) {
+        dbc->internal = calloc(1, sizeof(PART_CURSOR));
+        ret = 0;
+        if (dbc->internal == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(PART_CURSOR)));
+        }
+        if (ret != 0)
+            return ret;
+    }
 
     /* Initialize methods. */
     dbc->close = dbc->c_close = __dbc_close_pp;

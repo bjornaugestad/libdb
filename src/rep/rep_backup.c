@@ -630,7 +630,18 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             goto err;
     }
     msgsz = __REP_FILEINFO_SIZE + DB_FILE_ID_LEN + msgfp->pgsize + msgfp->dir.size;
-    ret = __os_calloc(env, 1, msgsz, &buf);
+    {
+        size_t alloc_num = 1;
+        size_t alloc_size = msgsz;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        buf = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (buf == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
     memset(&msgdbt, 0, sizeof(msgdbt));
@@ -2290,7 +2301,18 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
                      curinfo->info.size > 0 ? (char *)curinfo->info.data : "NULL",
                      curinfo->dir.size > 0 ? (char *)curinfo->dir.data : "NULL"));
         msgsz = __REP_FILEINFO_SIZE + curinfo->dir.size + curinfo->uid.size + curinfo->info.size;
-        ret = __os_calloc(env, 1, msgsz, &buf);
+        {
+            size_t alloc_num = 1;
+            size_t alloc_size = msgsz;
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            buf = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (buf == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             return ret;
         if (rep->infoversion < DB_REPVERSION_53)
@@ -2531,7 +2553,18 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
     else
         tmpfp->pgno = rep->ready_pg;
     msgsz = __REP_FILEINFO_SIZE + tmpfp->dir.size + tmpfp->uid.size + tmpfp->info.size;
-    ret = __os_calloc(env, 1, msgsz, &buf);
+    {
+        size_t alloc_num = 1;
+        size_t alloc_size = msgsz;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        buf = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (buf == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
     if (rep->max_wait_pg == PGNO_INVALID ||

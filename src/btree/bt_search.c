@@ -1673,7 +1673,18 @@ int __bam_stkgrow(ENV *env, BTREE_CURSOR *cp)
 
     size_t entries = cp->esp - cp->sp;
 
-    ret = __os_calloc(env, entries * 2, sizeof(EPG), &p);
+    {
+        size_t alloc_num = entries * 2;
+        size_t alloc_size = sizeof(EPG);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        p = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (p == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         return ret;
     memcpy(p, cp->sp, entries * sizeof(EPG));

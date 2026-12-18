@@ -153,12 +153,34 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
 #endif
 
     /* Now duplicate the bitmaps so we can verify deadlock participants. */
-    ret = __os_calloc(env, (size_t)nlockers, sizeof(uint32_t) * nalloc, &copymap);
+    {
+        size_t alloc_num = (size_t)nlockers;
+        size_t alloc_size = sizeof(uint32_t) * nalloc;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        copymap = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (copymap == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
     memcpy(copymap, bitmap, nlockers * sizeof(uint32_t) * nalloc);
 
-    ret = __os_calloc(env, sizeof(uint32_t), nalloc, &tmpmap);
+    {
+        size_t alloc_num = sizeof(uint32_t);
+        size_t alloc_size = nalloc;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        tmpmap = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (tmpmap == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
 
@@ -453,14 +475,36 @@ skip:
     nentries = (uint32_t)DB_ALIGN(count, 32) / 32;
 
     /* Allocate enough space for a count by count bitmap matrix. */
-    ret = __os_calloc(env, (size_t)count, sizeof(uint32_t) * nentries, &bitmap);
+    {
+        size_t alloc_num = (size_t)count;
+        size_t alloc_size = sizeof(uint32_t) * nentries;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        bitmap = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (bitmap == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
         return ret;
     }
 
-    ret = __os_calloc(env, sizeof(uint32_t), nentries, &tmpmap);
+    {
+        size_t alloc_num = sizeof(uint32_t);
+        size_t alloc_size = nentries;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        tmpmap = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (tmpmap == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
@@ -468,7 +512,18 @@ skip:
         return ret;
     }
 
-    ret = __os_calloc(env, (size_t)count, sizeof(locker_info), &id_array);
+    {
+        size_t alloc_num = (size_t)count;
+        size_t alloc_size = sizeof(locker_info);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        id_array = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (id_array == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);

@@ -100,7 +100,18 @@ int __db_zero_extend(ENV *env, DB_FH *fhp, db_pgno_t pgno, db_pgno_t last_pgno, 
     size_t nwrote;
     uint8_t *buf;
 
-    ret = __os_calloc(env, 1, pgsize, &buf);
+    {
+        size_t alloc_num = 1;
+        size_t alloc_size = pgsize;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        buf = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (buf == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         return ret;
     memset(buf, 0, pgsize);

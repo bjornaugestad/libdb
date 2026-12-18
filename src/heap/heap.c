@@ -91,9 +91,16 @@ int __heapc_init(DBC *dbc)
 
     ENV *env = dbc->env;
 
-    if (dbc->internal == NULL)
-        if ((ret = __os_calloc(env, 1, sizeof(HEAP_CURSOR), &dbc->internal)) != 0)
+    if (dbc->internal == NULL) {
+        dbc->internal = calloc(1, sizeof(HEAP_CURSOR));
+        ret = 0;
+        if (dbc->internal == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(HEAP_CURSOR)));
+        }
+        if (ret != 0)
             return ret;
+    }
 
     /* Initialize methods. */
     dbc->close = dbc->c_close = __dbc_close_pp;

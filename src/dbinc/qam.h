@@ -80,7 +80,7 @@ struct __queue {
      * Consulted only when an extent is not already open, so a walk over
      * extents that are present costs nothing.  Dropped when an extent is
      * created, which is the only way a legitimately higher page appears.
-     * This struct is per-handle heap memory (__os_calloc in
+     * This struct is per-handle heap memory (calloc in
      * __qam_db_create) with no on-disk or shared-region role, so caching
      * here changes no file format and no ABI.
      */

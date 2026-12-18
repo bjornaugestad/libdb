@@ -153,16 +153,60 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
     jc->j_fdupcurs = NULL;
     jc->j_exhausted = NULL;
 
-    ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_curslist);
+    {
+        size_t alloc_num = nslots;
+        size_t alloc_size = sizeof(DBC *);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        jc->j_curslist = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (jc->j_curslist == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
-    ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_workcurs);
+    {
+        size_t alloc_num = nslots;
+        size_t alloc_size = sizeof(DBC *);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        jc->j_workcurs = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (jc->j_workcurs == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
-    ret = __os_calloc(env, nslots, sizeof(DBC *), &jc->j_fdupcurs);
+    {
+        size_t alloc_num = nslots;
+        size_t alloc_size = sizeof(DBC *);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        jc->j_fdupcurs = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (jc->j_fdupcurs == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
-    ret = __os_calloc(env, nslots, sizeof(uint8_t), &jc->j_exhausted);
+    {
+        size_t alloc_num = nslots;
+        size_t alloc_size = sizeof(uint8_t);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        jc->j_exhausted = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (jc->j_exhausted == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
     for (i = 0; curslist[i] != NULL; i++) {

@@ -279,13 +279,20 @@ get_timeout:		if (i >= objc) {
         call = "set_timeout(DB_SET_LOCK_TIMEOUT)";
         goto err;
     }
-    if (use_token_buffer &&
-        ((ret = __os_calloc(dbenv->env, 1,
-        DB_TXN_TOKEN_SIZE, &ip->i_commit_token)) != 0 ||
-        (ret = txn->set_commit_token(txn, ip->i_commit_token)) != 0)) {
-        /* (_DeleteInfo() frees i_commit_token if necessary.) */
-        call = "set_commit_token";
-        goto err;
+    if (use_token_buffer) {
+        ip->i_commit_token = calloc(1, DB_TXN_TOKEN_SIZE);
+        ret = 0;
+        if (ip->i_commit_token == NULL) {
+            ret = errno;
+            __db_err(dbenv->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(DB_TXN_TOKEN_SIZE));
+        }
+        if (ret == 0)
+            ret = txn->set_commit_token(txn, ip->i_commit_token);
+        if (ret != 0) {
+            /* (_DeleteInfo() frees i_commit_token if necessary.) */
+            call = "set_commit_token";
+            goto err;
+        }
     }
 #endif
 

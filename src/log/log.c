@@ -609,7 +609,18 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         recsize += db_cipher->adj_size(recsize);
         is_hmac = 1;
     }
-    ret = __os_calloc(env, 1, recsize + hdrsize, &tmp);
+    {
+        size_t alloc_num = 1;
+        size_t alloc_size = recsize + hdrsize;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        tmp = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (tmp == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
 

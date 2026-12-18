@@ -1646,7 +1646,18 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      *    the old secondary in each.
      */
     s_count = __db_s_count(dbp);
-    ret = __os_calloc(env, (u_int)s_count, sizeof(DBT), &all_skeys);
+    {
+        size_t alloc_num = (u_int)s_count;
+        size_t alloc_size = sizeof(DBT);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        all_skeys = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (all_skeys == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
 

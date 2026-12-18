@@ -48,7 +48,13 @@ _NewInfo(interp, anyp, name, type)
     DBTCL_INFO *p;
     int ret;
 
-    if ((ret = __os_calloc(NULL, sizeof(DBTCL_INFO), 1, &p)) != 0) {
+    p = calloc(sizeof(DBTCL_INFO), 1);
+    ret = 0;
+    if (p == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(sizeof(DBTCL_INFO)), (size_t)(1));
+    }
+    if (ret != 0) {
         Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
         return NULL;
     }

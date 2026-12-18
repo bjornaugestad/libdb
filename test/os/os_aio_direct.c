@@ -127,7 +127,10 @@ const char *label;
     }
 
     /* One contiguous, page-aligned write buffer for all pages. */
-    if (__os_calloc(env, NPAGES, PGSIZE, &pages) != 0) {
+    pages = calloc(NPAGES, PGSIZE);
+    if (pages == NULL)
+        __db_err(env, errno, "calloc: %zu * %zu", (size_t)(NPAGES), (size_t)(PGSIZE));
+    if (pages == NULL) {
         (void)__os_closehandle(env, fhp);
         return 1;
     }
@@ -249,7 +252,10 @@ int (*initfn)(ENV *, DB_AIO_CONTEXT *);
 
     /* __os_aio_create with no backend probing: start on the sync fallback,
      * then override with the requested backend. */
-    if (__os_calloc(env, 1, sizeof(DB_AIO_CONTEXT), &ctx) != 0) {
+    ctx = calloc(1, sizeof(DB_AIO_CONTEXT));
+    if (ctx == NULL)
+        __db_err(env, errno, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_AIO_CONTEXT)));
+    if (ctx == NULL) {
         fails++;
         return;
     }
@@ -564,7 +570,10 @@ char *argv[];
      * backend performs each op inline and completes it immediately
      * (os_aio.c __os_aio_submit / __os_aio_reap sync branches).
      */
-    if (__os_calloc(env, 1, sizeof(DB_AIO_CONTEXT), &ctx) == 0) {
+    ctx = calloc(1, sizeof(DB_AIO_CONTEXT));
+    if (ctx == NULL)
+        __db_err(env, errno, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_AIO_CONTEXT)));
+    if (ctx != NULL) {
         ctx->depth = DB_AIO_DEFAULT_DEPTH;
         ctx->backend = NULL;
         /* Exercise the sync reap branch (nothing ever outstanding). */

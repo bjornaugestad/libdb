@@ -1511,7 +1511,6 @@
 #define	__os_urealloc __os_urealloc@DB_VERSION_UNIQUE_NAME@
 #define	__os_ufree __os_ufree@DB_VERSION_UNIQUE_NAME@
 #define	__os_strdup __os_strdup@DB_VERSION_UNIQUE_NAME@
-#define	__os_calloc __os_calloc@DB_VERSION_UNIQUE_NAME@
 #define	__os_malloc __os_malloc@DB_VERSION_UNIQUE_NAME@
 #define	__os_realloc __os_realloc@DB_VERSION_UNIQUE_NAME@
 #define	__os_gettime __os_gettime@DB_VERSION_UNIQUE_NAME@

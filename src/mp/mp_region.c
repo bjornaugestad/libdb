@@ -83,7 +83,18 @@ int __memp_open(ENV *env, int create_ok)
          * clear the wrong entries on error.
          */
         max_nreg = __memp_max_regions(env);
-        ret = __os_calloc(env, max_nreg, sizeof(REGINFO), &dbmp->reginfo);
+        {
+            size_t alloc_num = max_nreg;
+            size_t alloc_size = sizeof(REGINFO);
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            dbmp->reginfo = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (dbmp->reginfo == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             goto err;
         /* Make sure we don't clear the wrong entries on error. */
@@ -130,7 +141,18 @@ int __memp_open(ENV *env, int create_ok)
          */
         mp = R_ADDR(&reginfo, reginfo.rp->primary);
         dbenv->mp_ncache = mp->nreg;
-        ret = __os_calloc(env, mp->max_nreg, sizeof(REGINFO), &dbmp->reginfo);
+        {
+            size_t alloc_num = mp->max_nreg;
+            size_t alloc_size = sizeof(REGINFO);
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            dbmp->reginfo = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (dbmp->reginfo == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             goto err;
         /* Make sure we don't clear the wrong entries on error. */

@@ -133,7 +133,18 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     if (!flags_isset(flags, DB_LOG_NOCOPY) || IS_REP_MASTER(env)) {
         if (CRYPTO_ON(env))
             t.size += db_cipher->adj_size(udbt->size);
-        ret = __os_calloc(env, 1, t.size, &t.data);
+        {
+            size_t alloc_num = 1;
+            size_t alloc_size = t.size;
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            t.data = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (t.data == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             goto err;
         need_free = 1;
@@ -668,7 +679,18 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
     DB_CIPHER *db_cipher = env->env_crypto_handle;
     if (CRYPTO_ON(env))
         tsize += db_cipher->adj_size(tsize);
-    ret = __os_calloc(env, 1, tsize, &tpersist);
+    {
+        size_t alloc_num = 1;
+        size_t alloc_size = tsize;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        tpersist = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (tpersist == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         return ret;
     need_free = 1;
@@ -1680,7 +1702,18 @@ int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
     DB_CIPHER *db_cipher = env->env_crypto_handle;
     if (CRYPTO_ON(env))
         t.size += db_cipher->adj_size(rec->size);
-    ret = __os_calloc(env, 1, t.size, &t.data);
+    {
+        size_t alloc_num = 1;
+        size_t alloc_size = t.size;
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        t.data = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (t.data == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
     need_free = 1;

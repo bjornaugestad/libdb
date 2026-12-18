@@ -9,7 +9,6 @@ extern "C" {
 int __os_umalloc(ENV *, size_t, void *);
 int __os_urealloc(ENV *, size_t, void *);
 int __os_strdup(ENV *, const char *, void *);
-int __os_calloc(ENV *, size_t, size_t, void *);
 int __os_malloc(ENV *, size_t, void *);
 int __os_realloc(ENV *, size_t, void *);
 void __os_gettime(ENV *, struct timespec *, clockid_t);

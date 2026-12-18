@@ -547,7 +547,18 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
      * it and the region immediately after it.
      */
     himark = dbp->pgsize;
-    ret = __os_calloc(env, dbp->pgsize, sizeof(pagelayout[0]), &pagelayout);
+    {
+        size_t alloc_num = dbp->pgsize;
+        size_t alloc_size = sizeof(pagelayout[0]);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        pagelayout = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (pagelayout == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         goto err;
     for (i = 0; i < page_get_entries(h); i++) {
@@ -2101,9 +2112,22 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
         goto err;
     ovfl_bufsz = dbp->pgsize;
 
-    if (flags_isset(flags, DB_AGGRESSIVE) &&
-        (ret = __os_calloc(env, dbp->pgsize, sizeof(pgmap[0]), &pgmap)) != 0)
-        goto err;
+    if (flags_isset(flags, DB_AGGRESSIVE)) {
+        {
+            size_t alloc_num = dbp->pgsize;
+            size_t alloc_size = sizeof(pgmap[0]);
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            pgmap = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (pgmap == NULL) {
+                ret = errno;
+                __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
+        if (ret != 0)
+            goto err;
+    }
 
     /*
      * Loop through the inp array, spitting out key/data pairs.

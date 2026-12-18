@@ -607,7 +607,18 @@ int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
 
     if (extent_cnt == 0)
         return 0;
-    ret = __os_calloc(env, extent_cnt, sizeof(QUEUE_FILELIST), filelistp);
+    {
+        size_t alloc_num = extent_cnt;
+        size_t alloc_size = sizeof(QUEUE_FILELIST);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        *filelistp = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (*filelistp == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
     if (ret != 0)
         return ret;
     QUEUE_FILELIST *fp = *filelistp;

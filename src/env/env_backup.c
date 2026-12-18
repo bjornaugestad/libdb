@@ -18,7 +18,14 @@ static int __env_backup_alloc(DB_ENV *dbenv)
     ENV *env = dbenv->env;
     if (env->env_backup_handle != NULL)
         return 0;
-    return (__os_calloc(env, 1, sizeof(*env->env_backup_handle), &env->env_backup_handle));
+    env->env_backup_handle = calloc(1, sizeof(*env->env_backup_handle));
+    if (env->env_backup_handle == NULL) {
+        int ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)1,
+                 sizeof(*env->env_backup_handle));
+        return ret;
+    }
+    return 0;
 }
 
 int __env_get_backup_config(DB_ENV *dbenv, DB_BACKUP_CONFIG config, uint32_t *valuep)

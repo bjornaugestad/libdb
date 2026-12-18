@@ -4215,13 +4215,19 @@ tcl_DbCompact(interp, objc, objv, dbp)
     if (result != TCL_OK)
         goto out;
 
-    if (ip->i_cdata == NULL)
-        if ((ret = __os_calloc(dbp->env,
-            1, sizeof(DB_COMPACT), &ip->i_cdata)) != 0) {
+    if (ip->i_cdata == NULL) {
+        ip->i_cdata = calloc(1, sizeof(DB_COMPACT));
+        ret = 0;
+        if (ip->i_cdata == NULL) {
+            ret = errno;
+            __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_COMPACT)));
+        }
+        if (ret != 0) {
             Tcl_SetResult(interp,
                 db_strerror(ret), TCL_STATIC);
             goto out;
         }
+    }
 
     ip->i_cdata->compact_fillpercent = fillfactor;
     ip->i_cdata->compact_timeout = timeout;

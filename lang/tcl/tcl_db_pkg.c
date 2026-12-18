@@ -720,9 +720,13 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             fld_set(&(set_flags), DB_CDB_ALLDB);
             break;
         case TCL_ENV_EVENT:
-            if ((ret = __os_calloc(dbenv->env, 1,
-                sizeof(DBTCL_EVENT_INFO),
-                &ip->i_event_info)) == 0) {
+            ip->i_event_info = calloc(1, sizeof(DBTCL_EVENT_INFO));
+            ret = 0;
+            if (ip->i_event_info == NULL) {
+                ret = errno;
+                __db_err(dbenv->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DBTCL_EVENT_INFO)));
+            }
+            if (ret == 0) {
                 _debug_check();
                 ret = dbenv->set_event_notify(dbenv,
                     _EventFunc);
@@ -5011,7 +5015,19 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
         obj, (int *)&count, &obj_list)) != TCL_OK)
         return EINVAL;
 
-    if ((ret = __os_calloc(NULL, count, sizeof(DBT), &keys)) != 0)
+    {
+        size_t alloc_num = count;
+        size_t alloc_size = sizeof(DBT);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        keys = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (keys == NULL) {
+            ret = errno;
+            __db_err(NULL, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
+    if (ret != 0)
         return ret;
 
     *keyp = keys;
@@ -5042,7 +5058,19 @@ tcl_set_partition_dirs(interp, dbp, obj)
         obj, (int*)&count, &obj_list)) != TCL_OK)
         return EINVAL;
 
-    if ((ret = __os_calloc(NULL, count + 1, sizeof(char *), &dirs)) != 0)
+    {
+        size_t alloc_num = count + 1;
+        size_t alloc_size = sizeof(char *);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        dirs = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (dirs == NULL) {
+            ret = errno;
+            __db_err(NULL, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
+    if (ret != 0)
         return ret;
 
     dp = dirs;

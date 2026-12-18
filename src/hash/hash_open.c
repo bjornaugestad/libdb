@@ -354,7 +354,18 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pdbt.data = &pginfo;
         pdbt.size = sizeof(pginfo);
-        ret = __os_calloc(dbp->env, 1, dbp->pgsize, &buf);
+        {
+            size_t alloc_num = 1;
+            size_t alloc_size = dbp->pgsize;
+            if (alloc_num == 0 || alloc_size == 0)
+                alloc_num = alloc_size = 1;
+            buf = calloc(alloc_num, alloc_size);
+            ret = 0;
+            if (buf == NULL) {
+                ret = errno;
+                __db_err(dbp->env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+            }
+        }
         if (ret != 0)
             return ret;
         meta = (HMETA *)buf;
