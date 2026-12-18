@@ -364,13 +364,13 @@ retry:
         if (dirty || extending || makecopy || f16_isset((bhp)->flags, BH_FROZEN)) {
 xlatch:
             if (flags_isset(flags, DB_MPOOL_TRY)) {
-                if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0)
+                if ((ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_trylock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0)
                     goto err;
             } else
                 MUTEX_LOCK(env, bhp->mtx_buf);
             bh_set_exclusive(bhp);
         } else if (flags_isset(flags, DB_MPOOL_TRY)) {
-            if ((ret = MUTEX_TRY_READLOCK(env, bhp->mtx_buf)) != 0)
+            if ((ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_try_readlock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0)
                 goto err;
         } else
             MUTEX_READLOCK(env, bhp->mtx_buf);

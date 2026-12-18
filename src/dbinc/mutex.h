@@ -262,7 +262,6 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
  * Always check the return value of MUTEX_TRYLOCK()!  Expect 0 on success,
  * or DB_LOCK_NOTGRANTED, or possibly DB_RUNRECOVERY for failchk.
  */
-#define MUTEX_TRYLOCK(env, mutex) (((mutex) == MUTEX_INVALID) ? 0 : __mutex_trylock_ck(env, mutex))
 
 /*
  * Acquire a DB_MUTEX_SHARED "mutex" in shared mode.
@@ -272,8 +271,6 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
         if ((mutex) != MUTEX_INVALID && __mutex_rdlock_ck(env, mutex) != 0)                        \
             return DB_RUNRECOVERY;                                                               \
     } while (0)
-#define MUTEX_TRY_READLOCK(env, mutex)                                                             \
-    ((mutex) != MUTEX_INVALID ? __mutex_tryrdlock_ck(env, mutex) : 0)
 
 #define MUTEX_UNLOCK(env, mutex)                                                                   \
     do {                                                                                           \
@@ -308,4 +305,32 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
 #endif
 
 #include "dbinc_auto/mutex_ext.h"
+
+static inline int mutex_trylock(ENV *env, db_mutex_t mutex, const char *file, int line)
+{
+    if (mutex == MUTEX_INVALID)
+        return 0;
+#ifdef DIAGNOSTIC
+    __db_lo_check(env, mutex, file, line);
+    return __db_lo_wrap_acq(env, mutex, __mutex_trylock(env, mutex), file, line);
+#else
+    (void)file;
+    (void)line;
+    return __mutex_trylock(env, mutex);
+#endif
+}
+
+static inline int mutex_try_readlock(ENV *env, db_mutex_t mutex, const char *file, int line)
+{
+    if (mutex == MUTEX_INVALID)
+        return 0;
+#ifdef DIAGNOSTIC
+    __db_lo_check(env, mutex, file, line);
+    return __db_lo_wrap_acq(env, mutex, __mutex_tryrdlock(env, mutex), file, line);
+#else
+    (void)file;
+    (void)line;
+    return __mutex_tryrdlock(env, mutex);
+#endif
+}
 #endif /* !_DB_MUTEX_H_ */

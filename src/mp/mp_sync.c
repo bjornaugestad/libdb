@@ -331,7 +331,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
      */
     use_aio = 0;
     if (dbmp->aio_ctx != NULL && __os_aio_ctx_available(dbmp->aio_ctx) &&
-        MUTEX_TRYLOCK(env, dbmp->aio_ctx->mtx_aio) == 0)
+        ((dbmp->aio_ctx->mtx_aio) == MUTEX_INVALID ? 0 : mutex_trylock(env, dbmp->aio_ctx->mtx_aio, __FILE__, __LINE__)) == 0)
         use_aio = 1;
 
     if (wrote_totalp != NULL)
@@ -571,7 +571,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
          * we would have deadlocked against can proceed, so the blocking
          * acquire below is safe: we hold no buffer hostage.
          */
-        if (nflight > 0 && (t_ret = MUTEX_TRY_READLOCK(env, bhp->mtx_buf)) != 0) {
+        if (nflight > 0 && (t_ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_try_readlock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0) {
             /*
              * Busy, or a failchk error.  EITHER WAY reap the window
              * first: we must not wait while holding pins, and no

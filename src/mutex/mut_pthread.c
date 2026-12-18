@@ -20,7 +20,7 @@ static int mutex_lock(DB_MUTEX *mutexp)
     return pthread_mutex_lock(&mutexp->u.m.mutex);
 }
 
-static int mutex_trylock(DB_MUTEX *mutexp)
+static int pthread_mutex_trylock_internal(DB_MUTEX *mutexp)
 {
 #ifndef HAVE_MUTEX_HYBRID
     if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
@@ -142,7 +142,7 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute
     dbenv = env->env_dbenv;
     if (f_isset(dbenv->flags, DB_ENV_FAILCHK)) {
         for (;;) {
-            ret = mutex_trylock(mutexp);
+            ret = pthread_mutex_trylock_internal(mutexp);
             if (ret != EBUSY)
                 break;
             if (dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {

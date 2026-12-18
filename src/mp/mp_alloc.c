@@ -489,7 +489,7 @@ this_buffer: /*
             goto next_hb;
 
         /* We cannot block as the caller is probably holding locks. */
-        if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0) {
+        if ((ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_trylock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0) {
             if (ret != DB_LOCK_NOTGRANTED)
                 return ret;
             goto next_hb;
@@ -842,7 +842,7 @@ retry_bucket:
             atomic_inc(&bhp->ref);
             MUTEX_UNLOCK(env, hp->mtx_hash);
 
-            if ((ret = MUTEX_TRYLOCK(env, bhp->mtx_buf)) != 0) {
+            if ((ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_trylock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0) {
                 atomic_dec(&bhp->ref);
                 if (ret != DB_LOCK_NOTGRANTED)
                     return ret;
