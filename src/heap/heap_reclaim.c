@@ -122,7 +122,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
         goto err;
 
     memset(pg, 0, dbp->pgsize);
-    P_INIT(pg, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, 0, P_IHEAP);
+    page_init(pg, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, 0, P_IHEAP);
     ret = __db_log_page(dbp, dbc->txn, &pg->lsn, pgno, (PAGE *)pg);
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, pg, dbp->priority)) != 0 && ret == 0)
         ret = t_ret;

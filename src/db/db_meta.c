@@ -208,7 +208,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
         __db_init_meta(dbp, h, h->pgno, type);
         break;
     default:
-        P_INIT(h, dbp->pgsize, h->pgno, PGNO_INVALID, PGNO_INVALID, 0, type);
+        page_init(h, dbp->pgsize, h->pgno, PGNO_INVALID, PGNO_INVALID, 0, type);
         break;
     }
 
@@ -451,7 +451,7 @@ logged:
             (ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             goto err1;
         LSN(h) = *lsnp;
-        P_INIT(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
+        page_init(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
         if ((ret = __memp_fput(mpf, dbc->thread_info, h, DB_PRIORITY_VERY_LOW)) != 0)
             goto err1;
         h = NULL;
@@ -481,7 +481,7 @@ logged:
         if ((ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             goto err1;
         LSN(h) = *lsnp;
-        P_INIT(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
+        page_init(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
 #ifdef DIAGNOSTIC
         memset((uint8_t *)h + p_overhead(dbp), CLEAR_BYTE, dbp->pgsize - p_overhead(dbp));
 #endif

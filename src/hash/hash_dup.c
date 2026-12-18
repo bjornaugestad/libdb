@@ -254,7 +254,7 @@ int __ham_dup_convert(DBC *dbc)
      */
     if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, NULL, &dp)) != 0)
         return ret;
-    P_INIT(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
+    page_init(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
 
     /*
      * Get the list of cursors that may need to be updated.

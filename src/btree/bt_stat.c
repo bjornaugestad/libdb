@@ -138,7 +138,7 @@ meta_only:
             if (ret != 0)
                 goto err;
 
-            sp->bt_nkeys = RE_NREC(h);
+            sp->bt_nkeys = re_nrec(h);
         } else
             sp->bt_nkeys = meta->dbmeta.key_count;
 

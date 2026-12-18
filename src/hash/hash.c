@@ -1249,7 +1249,7 @@ static int __ham_expand_table(DBC *dbc)
         mmeta->last_pgno = pgno;
         mmeta->lsn = lsn;
 
-        P_INIT(h, dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+        page_init(h, dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
     }
 
     /* Write out whatever page we ended up modifying. */

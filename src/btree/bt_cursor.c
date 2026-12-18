@@ -2707,7 +2707,7 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
                     break;
             }
         else
-            recno = RE_NREC(cp->page);
+            recno = re_nrec(cp->page);
     }
 
     *recnop = recno;

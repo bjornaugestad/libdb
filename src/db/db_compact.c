@@ -762,7 +762,7 @@ found: /* We have size range of pages.  Remove them. */
         if ((ret = __memp_fget(mpf, &list[j], dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &freepg)) != 0)
             goto err;
-        P_INIT(freepg, dbp->pgsize, list[j], PGNO_INVALID, PGNO_INVALID, 0, type);
+        page_init(freepg, dbp->pgsize, list[j], PGNO_INVALID, PGNO_INVALID, 0, type);
         LSN(freepg) = lsn;
         if ((ret = __memp_fput(mpf, dbc->thread_info, freepg, dbc->priority)) != 0)
             goto err;

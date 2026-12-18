@@ -31,7 +31,7 @@ int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
      * initialize the rest of the page and return.
      */
     if (h->type != P_HASHMETA && h->pgno == PGNO_INVALID) {
-        P_INIT(pp, (db_indx_t)pginfo->db_pagesize, pg, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+        page_init(pp, (db_indx_t)pginfo->db_pagesize, pg, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         return 0;
     }
 

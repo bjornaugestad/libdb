@@ -348,7 +348,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         /* Allocate the final hash bucket. */
         if ((ret = __memp_fget(mpf, &lpgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &page)) != 0)
             goto err;
-        P_INIT(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+        page_init(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         LSN_NOT_LOGGED(page->lsn);
         if ((ret = __db_log_page(dbp, txn, &page->lsn, lpgno, page)) != 0)
             goto err;
@@ -384,7 +384,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         memset(buf, 0, dbp->pgsize);
 #endif
         page = (PAGE *)buf;
-        P_INIT(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+        page_init(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         LSN_NOT_LOGGED(page->lsn);
         if ((ret = __db_pgout(env->env_dbenv, lpgno, buf, &pdbt)) != 0)
             goto err;
@@ -495,7 +495,7 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         goto err;
 
     mmeta->last_pgno = lpgno;
-    P_INIT(h, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+    page_init(h, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
     LSN(h) = LSN(mmeta);
     if ((ret = __memp_fput(mpf, ip, h, dbc->priority)) != 0)
         goto err;

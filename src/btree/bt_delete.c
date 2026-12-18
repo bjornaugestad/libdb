@@ -400,7 +400,7 @@ err:
             b.size = TYPE(parent) == P_IRECNO ? RINTERNAL_SIZE
                                               : binternal_size(((BINTERNAL *)b.data)->len);
             if ((ret = __bam_rsplit_log(dbp, dbc->txn, &child->lsn, 0, PGNO(child), &a,
-                                        PGNO(parent), RE_NREC(parent), &b, &parent->lsn)) != 0)
+                                        PGNO(parent), re_nrec(parent), &b, &parent->lsn)) != 0)
                 goto stop;
         } else
             LSN_NOT_LOGGED(child->lsn);
@@ -417,11 +417,11 @@ err:
          * onto the parent, the correct LSN is copied into place.
          */
         if (f_isset(cp->flags, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
-            rcnt = RE_NREC(parent);
+            rcnt = re_nrec(parent);
         memcpy(parent, child, dbp->pgsize);
         PGNO(parent) = root_pgno;
         if (f_isset(cp->flags, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
-            RE_NREC_SET(parent, rcnt);
+            re_nrec_set(parent, rcnt);
 
         /* Adjust the cursors. */
         if ((ret = __bam_ca_rsplit(dbc, PGNO(child), root_pgno)) != 0)

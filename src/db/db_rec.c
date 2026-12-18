@@ -423,7 +423,7 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
         (cmp_n == 0 && DB_UNDO(op) && opcode == DB_REM_BIG)) {
         /* We are either redo-ing an add, or undoing a delete. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, argp->prev_pgno, argp->next_pgno, 0,
+        page_init(pagep, file_dbp->pgsize, argp->pgno, argp->prev_pgno, argp->next_pgno, 0,
                P_OVERFLOW);
         OV_LEN(pagep) = argp->dbt.size;
         OV_REF(pagep) = 1;
@@ -578,7 +578,7 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         (cmp_n == 0 && DB_UNDO(op) && argp->opcode == DB_REM_BIG)) {
         /* We are either redo-ing an add, or undoing a delete. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, argp->prev_pgno, argp->next_pgno, 0,
+        page_init(pagep, file_dbp->pgsize, argp->pgno, argp->prev_pgno, argp->next_pgno, 0,
                P_OVERFLOW);
         OV_LEN(pagep) = argp->dbt.size;
         OV_REF(pagep) = 1;
@@ -992,7 +992,7 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             level = 0;
             break;
         }
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, level, argp->ptype);
+        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, level, argp->ptype);
 
         pagep->lsn = *lsnp;
     } else if (DB_UNDO(op) && (cmp_n == 0 || created)) {
@@ -1003,7 +1003,7 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
          * link its next pointer to the free list.
          */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
+        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
 
         pagep->lsn = argp->page_lsn;
     }
@@ -1168,12 +1168,12 @@ trunc:
         } else if (argp->last_pgno == argp->pgno) {
             /* The page was truncated at runtime, zero it out. */
             REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
-            P_INIT(pagep, 0, PGNO_INVALID, PGNO_INVALID, PGNO_INVALID, 0, P_INVALID);
+            page_init(pagep, 0, PGNO_INVALID, PGNO_INVALID, PGNO_INVALID, 0, P_INVALID);
             ZERO_LSN(pagep->lsn);
         } else
             if (cmp_p == 0 || IS_ZERO_LSN(LSN(pagep))) {
             REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
-            P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
+            page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
             pagep->lsn = *lsnp;
         }
     } else if (cmp_n == 0 && DB_UNDO(op)) {
@@ -1393,7 +1393,7 @@ int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         else
             type = file_dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE;
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, PGNO(pagep), PGNO_INVALID, PGNO_INVALID,
+        page_init(pagep, file_dbp->pgsize, PGNO(pagep), PGNO_INVALID, PGNO_INVALID,
                TYPE(pagep) == P_HASH ? 0 : 1, type);
         pagep->lsn = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
@@ -1503,7 +1503,7 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
                 goto out;
             if (IS_ZERO_LSN(LSN(pagep)) || LOG_COMPARE(&LSN(pagep), lsnp) == 0) {
                 REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-                P_INIT(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, lp->next_pgno, 0,
+                page_init(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, lp->next_pgno, 0,
                        P_INVALID);
                 LSN(pagep) = lp->lsn;
             }
@@ -1627,12 +1627,12 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
             goto out;
         if (DB_REDO(op) && LOG_COMPARE(&LSN(pagep), &lp->lsn) == 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-            P_INIT(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, PGNO_INVALID, 0, argp->ptype);
+            page_init(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, PGNO_INVALID, 0, argp->ptype);
             LSN(pagep) = *lsnp;
         } else if (DB_UNDO(op) &&
                    (IS_ZERO_LSN(LSN(pagep)) || LOG_COMPARE(&LSN(pagep), lsnp) == 0)) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-            P_INIT(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, lp->next_pgno, 0, P_INVALID);
+            page_init(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, lp->next_pgno, 0, P_INVALID);
             LSN(pagep) = lp->lsn;
         }
         if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
@@ -1770,7 +1770,7 @@ int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
                 else
                     pgno = lp[1].pgno;
 
-                P_INIT(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, pgno, 0, P_INVALID);
+                page_init(pagep, file_dbp->pgsize, lp->pgno, PGNO_INVALID, pgno, 0, P_INVALID);
                 LSN(pagep) = lp->lsn;
             }
             if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
@@ -1938,7 +1938,7 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             break;
         }
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, level, argp->ptype);
+        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, level, argp->ptype);
 
         pagep->lsn = *lsnp;
     } else if (DB_UNDO(op) && (cmp_n == 0 || created)) {
@@ -1949,7 +1949,7 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
          * link its next pointer to the free list.
          */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
+        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
 
         pagep->lsn = argp->page_lsn;
     }
@@ -2075,7 +2075,7 @@ check_meta:
         (cmp_p == 0 || (IS_ZERO_LSN(copy_lsn) && LOG_COMPARE(&LSN(pagep), &argp->meta_lsn) <= 0))) {
         /* Need to redo the deallocation. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
+        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next, 0, P_INVALID);
         pagep->lsn = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to reallocate the page. */
@@ -2486,7 +2486,7 @@ int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
                 pagep->pgno = argp->pgno;
                 goto do_lsn;
             }
-            P_INIT(pagep, file_dbp->pgsize, pagep->pgno, PREV_PGNO(argp->hdr.data),
+            page_init(pagep, file_dbp->pgsize, pagep->pgno, PREV_PGNO(argp->hdr.data),
                    NEXT_PGNO(argp->hdr.data), LEVEL(argp->hdr.data), TYPE(argp->hdr.data));
         }
         if (TYPE(pagep) == P_OVERFLOW) {
@@ -2561,7 +2561,7 @@ err:
 
         if (argp->pg_copy) {
             /* The page was empty when we started. */
-            P_INIT(pagep, file_dbp->pgsize, pagep->pgno, PGNO_INVALID, PGNO_INVALID, 0,
+            page_init(pagep, file_dbp->pgsize, pagep->pgno, PGNO_INVALID, PGNO_INVALID, 0,
                    TYPE(argp->hdr.data));
             goto setlsn;
         }

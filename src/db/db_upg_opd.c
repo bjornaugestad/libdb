@@ -110,7 +110,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
     for (level = LEAFLEVEL + 1; cur_cnt > 1; ++level) {
         for (indx = 0, i = next_cnt = 0; i < cur_cnt;) {
             if (indx == 0) {
-                P_INIT(ipage, dbp->pgsize, pgno_last, PGNO_INVALID, PGNO_INVALID, level,
+                page_init(ipage, dbp->pgsize, pgno_last, PGNO_INVALID, PGNO_INVALID, level,
                        sorted ? P_IBTREE : P_IRECNO);
                 ZERO_LSN(LSN(ipage));
 
@@ -147,7 +147,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
          * count if we've reached the top.
          */
         if (next_cnt == 1)
-            RE_NREC_SET(ipage, nrecs);
+            re_nrec_set(ipage, nrecs);
         PUT_PAGE(dbp, fhp, PGNO(ipage), ipage);
 
         /* Swap the current and next page number arrays. */

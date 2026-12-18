@@ -219,7 +219,7 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
     if (DB_REDO(op) && IS_ZERO_LSN(LSN(pagep))) {
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, 0, argp->ptype);
+        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, 0, argp->ptype);
         LSN(pagep) = *lsnp;
     } else if ((cmp_n == 0 || IS_ZERO_LSN(LSN(pagep))) && DB_UNDO(op)) {
         if (argp->pgno == file_dbp->mpf->mfp->last_pgno)

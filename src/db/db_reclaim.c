@@ -188,7 +188,7 @@ reinit:
             } else
                 LSN_NOT_LOGGED(LSN(p));
 
-            P_INIT(p, dbp->pgsize, PGNO(p), PGNO_INVALID, PGNO_INVALID, type == P_HASH ? 0 : 1,
+            page_init(p, dbp->pgsize, PGNO(p), PGNO_INVALID, PGNO_INVALID, type == P_HASH ? 0 : 1,
                    type);
         }
         break;

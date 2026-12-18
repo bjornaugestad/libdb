@@ -223,9 +223,9 @@ static int __bam_root(DBC *dbc, EPG *cp)
     if ((ret = __db_new(dbc, TYPE(cp->page), &llock, &lp)) != 0 ||
         (ret = __db_new(dbc, TYPE(cp->page), &rlock, &rp)) != 0)
         goto err;
-    P_INIT(lp, dbp->pgsize, lp->pgno, PGNO_INVALID, ISINTERNAL(cp->page) ? PGNO_INVALID : rp->pgno,
+    page_init(lp, dbp->pgsize, lp->pgno, PGNO_INVALID, ISINTERNAL(cp->page) ? PGNO_INVALID : rp->pgno,
            cp->page->level, TYPE(cp->page));
-    P_INIT(rp, dbp->pgsize, rp->pgno, ISINTERNAL(cp->page) ? PGNO_INVALID : lp->pgno, PGNO_INVALID,
+    page_init(rp, dbp->pgsize, rp->pgno, ISINTERNAL(cp->page) ? PGNO_INVALID : lp->pgno, PGNO_INVALID,
            cp->page->level, TYPE(cp->page));
 
 
@@ -360,12 +360,12 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     ret = lp == NULL ? ENOMEM : 0;
     if (ret != 0)
         goto err;
-    P_INIT(lp, dbp->pgsize, PGNO(cp->page),
+    page_init(lp, dbp->pgsize, PGNO(cp->page),
            ISINTERNAL(cp->page) ? PGNO_INVALID : PREV_PGNO(cp->page),
            ISINTERNAL(cp->page) ? PGNO_INVALID : 0, cp->page->level, TYPE(cp->page));
 
     rp = (PAGE *)((uint8_t *)lp + dbp->pgsize);
-    P_INIT(rp, dbp->pgsize, 0, ISINTERNAL(cp->page) ? PGNO_INVALID : PGNO(cp->page),
+    page_init(rp, dbp->pgsize, 0, ISINTERNAL(cp->page) ? PGNO_INVALID : PGNO(cp->page),
            ISINTERNAL(cp->page) ? PGNO_INVALID : NEXT_PGNO(cp->page), cp->page->level,
            TYPE(cp->page));
 
@@ -661,7 +661,7 @@ pgfmt:
      * a leaf page) to the new root page.
      */
     root_pgno = BAM_ROOT_PGNO(dbc);
-    P_INIT(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IBTREE);
+    page_init(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IBTREE);
 
     /*
      * The btree comparison code guarantees that the left-most key on any
@@ -673,9 +673,9 @@ pgfmt:
     bi0.pgno = lp->pgno;
     if (f_isset(cp->flags, C_RECNUM)) {
         bi0.nrecs = __bam_total(dbp, lp);
-        RE_NREC_SET(rootp, bi0.nrecs);
+        re_nrec_set(rootp, bi0.nrecs);
         bi.nrecs = __bam_total(dbp, rp);
-        RE_NREC_ADJ(rootp, bi.nrecs);
+        re_nrec_adj(rootp, bi.nrecs);
     }
     DB_SET_DBT(hdr0, &bi0, SSZA(BINTERNAL, data));
     if ((ret = __db_pitem_nolog(dbc, rootp, 0, binternal_size(0), &hdr0, NULL)) != 0)
@@ -703,7 +703,7 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
     root_pgno = BAM_ROOT_PGNO(dbc);
 
     /* Initialize the page. */
-    P_INIT(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IRECNO);
+    page_init(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IRECNO);
 
     /* Initialize the header. */
     DB_SET_DBT(hdr, &ri, RINTERNAL_SIZE);
@@ -713,12 +713,12 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
     ri.nrecs = __bam_total(dbp, lp);
     if ((ret = __db_pitem_nolog(dbc, rootp, 0, RINTERNAL_SIZE, &hdr, NULL)) != 0)
         return ret;
-    RE_NREC_SET(rootp, ri.nrecs);
+    re_nrec_set(rootp, ri.nrecs);
     ri.pgno = rp->pgno;
     ri.nrecs = __bam_total(dbp, rp);
     if ((ret = __db_pitem_nolog(dbc, rootp, 1, RINTERNAL_SIZE, &hdr, NULL)) != 0)
         return ret;
-    RE_NREC_ADJ(rootp, ri.nrecs);
+    re_nrec_adj(rootp, ri.nrecs);
     return 0;
 }
 

@@ -340,7 +340,7 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
      * in VRFY_PAGEINFO, too, but this seems gross, and space
      * is not at such a premium.
      */
-    pip->rec_cnt = RE_NREC(h);
+    pip->rec_cnt = re_nrec(h);
 
     /*
      * Verify inp[].

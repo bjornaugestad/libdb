@@ -436,7 +436,7 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         (cmp_n == 0 && DB_UNDO(op) && argp->opcode == DELOVFL)) {
         /* Redo a create new page or undo a delete new page. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->new_pgno, argp->prev_pgno, argp->next_pgno, 0,
+        page_init(pagep, file_dbp->pgsize, argp->new_pgno, argp->prev_pgno, argp->next_pgno, 0,
                P_HASH);
         change = 1;
     } else if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == DELOVFL) ||
@@ -836,7 +836,7 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             /* Put back the old image. */
             memcpy(pagep, argp->pageimage.data, argp->pageimage.size);
         } else
-            P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+            page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
         LSN(pagep) = argp->pagelsn;
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
@@ -896,7 +896,7 @@ int __ham_copypage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next_pgno, 0, P_HASH);
+        page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next_pgno, 0, P_HASH);
         LSN(pagep) = argp->pagelsn;
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
@@ -1068,7 +1068,7 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
 
             if (IS_ZERO_LSN(LSN(pagep))) {
                 REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-                P_INIT(pagep, file_dbp->pgsize, PGNO_INVALID, PGNO_INVALID, PGNO_INVALID, 0,
+                page_init(pagep, file_dbp->pgsize, PGNO_INVALID, PGNO_INVALID, PGNO_INVALID, 0,
                        P_HASH);
             }
             if ((ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority)) != 0)
@@ -1390,7 +1390,7 @@ static int __ham_alloc_pages(DBC *dbc, __ham_groupalloc_args *argp, DB_LSN *lsnp
 reinit_page:
     /* Initialize the newly allocated page. */
     REC_DIRTY(mpf, ip, dbc->priority, &pagep);
-    P_INIT(pagep, dbc->dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+    page_init(pagep, dbc->dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
     pagep->lsn = *lsnp;
 
 out:
@@ -1959,7 +1959,7 @@ static int __ham_alloc_pages_42(DBC *dbc, __ham_groupalloc_42_args *argp, DB_LSN
 
 reinit_page:
     /* Initialize the newly allocated page. */
-    P_INIT(pagep, dbc->dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+    page_init(pagep, dbc->dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
     pagep->lsn = *lsnp;
 
     if ((ret = __memp_fput(mpf, ip, pagep, dbc->priority)) != 0)

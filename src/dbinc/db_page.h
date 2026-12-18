@@ -502,30 +502,41 @@ typedef struct _qpage {
  * a second hot spot in trees being actively modified, or recalculate it from
  * the BINTERNAL fields on each access.)  Overload the PREV_PGNO field.
  */
-#define RE_NREC(p)                                                                                 \
-    ((TYPE(p) == P_IBTREE || TYPE(p) == P_IRECNO)                                                  \
-         ? PREV_PGNO(p)                                                                            \
-         : (db_pgno_t)(TYPE(p) == P_LBTREE ? NUM_ENT(p) / 2 : NUM_ENT(p)))
-#define RE_NREC_ADJ(p, adj) PREV_PGNO(p) += adj;
-#define RE_NREC_SET(p, num) PREV_PGNO(p) = (num);
+static inline db_recno_t re_nrec(const void *buf)
+{
+    const PAGE *pg = buf;
+    if (pg->type == P_IBTREE || pg->type == P_IRECNO)
+        return pg->prev_pgno;
+    return pg->type == P_LBTREE ? pg->entries / 2 : pg->entries;
+}
+static inline void re_nrec_adj(void *pg, db_recno_t adj)
+{
+    ((PAGE *)pg)->prev_pgno += adj;
+}
+static inline void re_nrec_set(void *pg, db_recno_t n)
+{
+    ((PAGE *)pg)->prev_pgno = n;
+}
 
 /*
  * Initialize a page.
  *
  * !!!
  * Don't modify the page's LSN, code depends on it being unchanged after a
- * P_INIT call.
+ * page_init call.
  */
-#define P_INIT(pg, pg_size, n, pg_prev, pg_next, btl, pg_type)                                     \
-    do {                                                                                           \
-        PGNO(pg) = (n);                                                                            \
-        PREV_PGNO(pg) = (pg_prev);                                                                 \
-        NEXT_PGNO(pg) = (pg_next);                                                                 \
-        NUM_ENT(pg) = (0);                                                                         \
-        HOFFSET(pg) = (db_indx_t)(pg_size);                                                        \
-        LEVEL(pg) = (btl);                                                                         \
-        TYPE(pg) = (pg_type);                                                                      \
-    } while (0)
+static inline void page_init(void *buf, uint32_t pg_size, db_pgno_t n, db_pgno_t pg_prev,
+    db_pgno_t pg_next, uint8_t btl, uint8_t pg_type)
+{
+    PAGE *pg = buf;
+    pg->pgno = n;
+    pg->prev_pgno = pg_prev;
+    pg->next_pgno = pg_next;
+    pg->entries = 0;
+    pg->hf_offset = (db_indx_t)pg_size;
+    pg->level = btl;
+    pg->type = pg_type;
+}
 
 /* First free byte. */
 static inline size_t loffset(const DB *dbp, const void *pg)

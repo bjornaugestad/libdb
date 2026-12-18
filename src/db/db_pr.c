@@ -598,7 +598,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     /* Record count. */
     if (TYPE(h) == P_IBTREE || TYPE(h) == P_IRECNO ||
         (dbp != NULL && TYPE(h) == P_LRECNO && h->pgno == ((BTREE *)dbp->bt_internal)->bt_root))
-        __db_msgadd(env, mbp, " records: %lu", (u_long)RE_NREC(h));
+        __db_msgadd(env, mbp, " records: %lu", (u_long)re_nrec(h));
     DB_MSGBUF_FLUSH(env, mbp);
 
     switch (TYPE(h)) {

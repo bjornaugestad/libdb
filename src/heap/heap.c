@@ -1983,7 +1983,7 @@ pg_err:
         }
 
         /* Now that we have the page we initialize it and we're done. */
-        P_INIT(cp->page, dbp->pgsize, cp->pgno, P_INVALID, P_INVALID, 0, P_HEAP);
+        page_init(cp->page, dbp->pgsize, cp->pgno, P_INVALID, P_INVALID, 0, P_HEAP);
         LSN(cp->page) = meta_lsn;
 
 meta_unlock:

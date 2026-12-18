@@ -114,7 +114,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
      * for the record immediately after the last record in the tree, so do
      * a fast check now.
      */
-    total = RE_NREC(h);
+    total = re_nrec(h);
     if (flags_isset(flags, SR_APPEND)) {
         *exactp = 0;
         *recnop = recno = total + 1;
@@ -393,7 +393,7 @@ int __bam_adjust(DBC *dbc, int32_t adjust)
                 get_rinternal(dbp, h, epg->indx)->nrecs += adjust;
 
             if (PGNO(h) == root_pgno)
-                RE_NREC_ADJ(h, adjust);
+                re_nrec_adj(h, adjust);
         }
     }
     return 0;
@@ -421,7 +421,7 @@ int __bam_nrecs(DBC *dbc, db_recno_t *rep)
         goto err;
     DB_ASSERT(dbp->env, h != NULL);
 
-    *rep = RE_NREC(h);
+    *rep = re_nrec(h);
 
     ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
 err:

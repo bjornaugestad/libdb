@@ -883,7 +883,7 @@ int __ham_sort_page(DBC *dbc, PAGE **tmp_buf, PAGE *page)
     memcpy(temp_pagep, page, dbp->pgsize);
 
     /* Re-initialize the page. */
-    P_INIT(page, dbp->pgsize, page->pgno, page->prev_pgno, page->next_pgno, 0, P_HASH);
+    page_init(page, dbp->pgsize, page->pgno, page->prev_pgno, page->next_pgno, 0, P_HASH);
 
     for (i = 0; i < NUM_ENT(temp_pagep); i += 2)
         if ((ret = __ham_copypair(dbc, temp_pagep, i, page, NULL, 0)) != 0)
@@ -1946,7 +1946,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
     if ((ret = __memp_fget(mpf, &npgno, dbc->thread_info, dbc->txn,
                            DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &new_pagep)) != 0)
         goto err;
-    P_INIT(new_pagep, dbp->pgsize, npgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+    page_init(new_pagep, dbp->pgsize, npgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
 
     temp_pagep = hcp->split_buf;
     memcpy(temp_pagep, old_pagep, dbp->pgsize);
@@ -1962,7 +1962,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
 
     LSN(old_pagep) = new_lsn; /* Structure assignment. */
 
-    P_INIT(old_pagep, dbp->pgsize, PGNO(old_pagep), PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+    page_init(old_pagep, dbp->pgsize, PGNO(old_pagep), PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
 
     big_len = 0;
     big_buf = NULL;
@@ -2145,7 +2145,7 @@ err:
         if (old_pagep != NULL)
             (void)__memp_fput(mpf, dbc->thread_info, old_pagep, dbc->priority);
         if (new_pagep != NULL) {
-            P_INIT(new_pagep, dbp->pgsize, npgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
+            page_init(new_pagep, dbp->pgsize, npgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
             (void)__memp_fput(mpf, dbc->thread_info, new_pagep, dbc->priority);
         }
         if (temp_pagep != NULL && PGNO(temp_pagep) != bucket_pgno)

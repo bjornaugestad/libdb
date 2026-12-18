@@ -250,14 +250,14 @@ redo:
         }
         ret = 0;
         if (rootsplit) {
-            P_INIT(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
+            page_init(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
-            P_INIT(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
+            page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
                    PGNO_INVALID, LEVEL(sp), TYPE(sp));
         } else {
-            P_INIT(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
+            page_init(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
-            P_INIT(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
+            page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
                    ISINTERNAL(sp) ? PGNO_INVALID : NEXT_PGNO(sp), LEVEL(sp), TYPE(sp));
         }
 
@@ -300,10 +300,10 @@ redo:
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pp);
 
             if (rootsplit) {
-                P_INIT(pp, file_dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, _lp->level + 1,
+                page_init(pp, file_dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, _lp->level + 1,
                        (opflags & SPL_RECNO) ? P_IRECNO : P_IBTREE);
                 if (opflags & SPL_NRECS) {
-                    RE_NREC_SET(pp, __bam_total(file_dbp, _lp) + __bam_total(file_dbp, _rp));
+                    re_nrec_set(pp, __bam_total(file_dbp, _lp) + __bam_total(file_dbp, _rp));
                 }
                 if ((ret = __db_pitem_nolog(rec.dbc, pp, argp->pindx, argp->pentry.size, &argp->pentry,
                                             NULL)) != 0)
@@ -562,14 +562,14 @@ redo:
         }
         ret = 0;
         if (rootsplit) {
-            P_INIT(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
+            page_init(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
-            P_INIT(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
+            page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
                    PGNO_INVALID, LEVEL(sp), TYPE(sp));
         } else {
-            P_INIT(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
+            page_init(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
-            P_INIT(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
+            page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
                    ISINTERNAL(sp) ? PGNO_INVALID : NEXT_PGNO(sp), LEVEL(sp), TYPE(sp));
         }
 
@@ -614,10 +614,10 @@ redo:
                 ptype = P_IBTREE;
 
             if (rootsplit) {
-                P_INIT(pp, file_dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, _lp->level + 1,
+                page_init(pp, file_dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, _lp->level + 1,
                        ptype);
                 if (argp->opflags & SPL_NRECS) {
-                    RE_NREC_SET(pp, __bam_total(file_dbp, _lp) + __bam_total(file_dbp, _rp));
+                    re_nrec_set(pp, __bam_total(file_dbp, _lp) + __bam_total(file_dbp, _rp));
                 }
                 if ((ret = __db_pitem_nolog(rec.dbc, pp, argp->pindx, argp->pentry.size, &argp->pentry,
                                             NULL)) != 0)
@@ -858,14 +858,14 @@ do_left:
         }
         ret = 0;
         if (rootsplit) {
-            P_INIT(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
+            page_init(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
-            P_INIT(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
+            page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
                    PGNO_INVALID, LEVEL(sp), TYPE(sp));
         } else {
-            P_INIT(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
+            page_init(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
                    ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
-            P_INIT(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
+            page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
                    ISINTERNAL(sp) ? PGNO_INVALID : NEXT_PGNO(sp), LEVEL(sp), TYPE(sp));
         }
 
@@ -908,9 +908,9 @@ do_left:
             }
 
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pp);
-            P_INIT(pp, file_dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, _lp->level + 1,
+            page_init(pp, file_dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, _lp->level + 1,
                    ptype);
-            RE_NREC_SET(pp, rc ? __bam_total(file_dbp, _lp) + __bam_total(file_dbp, _rp) : 0);
+            re_nrec_set(pp, rc ? __bam_total(file_dbp, _lp) + __bam_total(file_dbp, _rp) : 0);
 
             pp->lsn = *lsnp;
             if ((ret = __memp_fput(rec.mpf, ip, pp, file_dbp->priority)) != 0)
@@ -1093,16 +1093,16 @@ int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
          * otherwise.
          */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        rcnt = RE_NREC(pagep);
+        rcnt = re_nrec(pagep);
         memcpy(pagep, argp->pgdbt.data, argp->pgdbt.size);
         if (LEVEL(pagep) > LEAFLEVEL)
-            RE_NREC_SET(pagep, rcnt);
+            re_nrec_set(pagep, rcnt);
         pagep->pgno = root_pgno;
         pagep->lsn = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        P_INIT(pagep, file_dbp->pgsize, root_pgno, argp->nrec, PGNO_INVALID, pagep->level + 1,
+        page_init(pagep, file_dbp->pgsize, root_pgno, argp->nrec, PGNO_INVALID, pagep->level + 1,
                IS_BTREE_PAGE(pagep) ? P_IBTREE : P_IRECNO);
         if ((ret = __db_pitem(rec.dbc, pagep, 0, argp->rootent.size, &argp->rootent, NULL)) != 0)
             goto out;
@@ -1274,11 +1274,11 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         if (IS_BTREE_PAGE(pagep)) {
             get_binternal(file_dbp, pagep, argp->indx)->nrecs += argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
-                RE_NREC_ADJ(pagep, argp->adjust);
+                re_nrec_adj(pagep, argp->adjust);
         } else {
             get_rinternal(file_dbp, pagep, argp->indx)->nrecs += argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
-                RE_NREC_ADJ(pagep, argp->adjust);
+                re_nrec_adj(pagep, argp->adjust);
         }
 
         LSN(pagep) = *lsnp;
@@ -1288,11 +1288,11 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         if (IS_BTREE_PAGE(pagep)) {
             get_binternal(file_dbp, pagep, argp->indx)->nrecs -= argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
-                RE_NREC_ADJ(pagep, -(argp->adjust));
+                re_nrec_adj(pagep, -(argp->adjust));
         } else {
             get_rinternal(file_dbp, pagep, argp->indx)->nrecs -= argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
-                RE_NREC_ADJ(pagep, -(argp->adjust));
+                re_nrec_adj(pagep, -(argp->adjust));
         }
         LSN(pagep) = argp->lsn;
     }
@@ -1836,7 +1836,7 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         DB_ASSERT(env, argp->hdr.size == 0 || NUM_ENT(pagep) == 0);
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         if (argp->hdr.size != 0) {
-            P_INIT(pagep, file_dbp->pgsize, pagep->pgno, PREV_PGNO(argp->hdr.data),
+            page_init(pagep, file_dbp->pgsize, pagep->pgno, PREV_PGNO(argp->hdr.data),
                    NEXT_PGNO(argp->hdr.data), LEVEL(argp->hdr.data), TYPE(argp->hdr.data));
         }
         if (TYPE(pagep) == P_OVERFLOW) {

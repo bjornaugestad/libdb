@@ -465,7 +465,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         pgno = 1;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &root)) != 0)
             goto err;
-        P_INIT(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
+        page_init(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
                dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE);
         LSN_NOT_LOGGED(root->lsn);
         if ((ret = __db_log_page(dbp, txn, &root->lsn, pgno, root)) != 0)
@@ -503,7 +503,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         memset(buf, CLEAR_BYTE, dbp->pgsize);
 #endif
         root = (PAGE *)buf;
-        P_INIT(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
+        page_init(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
                dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE);
         LSN_NOT_LOGGED(root->lsn);
         if ((ret = __db_pgout(dbp->dbenv, root->pgno, root, &pdbt)) != 0)
