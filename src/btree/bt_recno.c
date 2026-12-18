@@ -952,7 +952,7 @@ static int __ram_source(DB *dbp)
      * when it comes time to write the database back to the source.
      */
     if ((t->re_fp = fopen(t->re_source, "rb")) == NULL) {
-        ret = __os_get_errno();
+        ret = errno;
         __db_err(env, ret, "%s", t->re_source);
         return ret;
     }
@@ -1033,14 +1033,14 @@ int __ram_writeback(DB *dbp)
      */
     if (t->re_fp != NULL) {
         if (fclose(t->re_fp) != 0) {
-            ret = __os_get_errno();
+            ret = errno;
             __db_err(env, ret, "%s", t->re_source);
             goto err;
         }
         t->re_fp = NULL;
     }
     if ((fp = fopen(t->re_source, "wb")) == NULL) {
-        ret = __os_get_errno();
+        ret = errno;
         __db_err(env, ret, "%s", t->re_source);
         goto err;
     }
@@ -1077,7 +1077,7 @@ int __ram_writeback(DB *dbp)
         }
         if (!f_isset(dbp->flags, DB_AM_FIXEDLEN) && fwrite(&delim, 1, 1, fp) != 1) {
 write_err:
-            ret = __os_get_errno();
+            ret = errno;
             __db_err(env, ret, DB_STR_A("1003", "%s: write failed to backing file", "%s"),
                      t->re_source);
             goto err;
@@ -1087,7 +1087,7 @@ write_err:
 err:
 done: /* Close the file descriptor. */
     if (fp != NULL && fclose(fp) != 0) {
-        t_ret = __os_get_errno();
+        t_ret = errno;
         __db_err(env, t_ret, "%s", t->re_source);
         if (ret == 0)
             ret = t_ret;

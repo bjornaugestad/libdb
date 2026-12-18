@@ -118,7 +118,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
              */
                 mode = IPC_CREAT | __shm_mode(env);
                 if ((id = shmget(segid, rp->max, mode)) == -1) {
-                    ret = __os_get_syserr();
+                    ret = errno;
                     __db_syserr(
                         env, ret,
                         DB_STR_A("0117",
@@ -134,7 +134,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 
             if ((infop->addr = shmat(id, NULL, 0)) == (void *)-1) {
                 infop->addr = NULL;
-                ret = __os_get_syserr();
+                ret = errno;
                 __db_syserr(
                     env, ret,
                     DB_STR_A("0118",
@@ -145,7 +145,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 
             /* Optionally lock the memory down. */
             if (env_isset_flags(env, ENV_LOCKDOWN)) {
-                ret = shmctl(id, SHM_LOCK, NULL) == 0 ? 0 : __os_get_syserr();
+                ret = shmctl(id, SHM_LOCK, NULL) == 0 ? 0 : errno;
                 if (ret != 0) {
                     __db_syserr(
                         env, ret,
@@ -236,12 +236,12 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
             rp->segid = INVALID_REGION_SEGID;
 
         if (shmdt(infop->addr) != 0) {
-            ret = __os_get_syserr();
+            ret = errno;
             __db_syserr(env, ret, DB_STR("0121", "shmdt"));
             return (ret);
         }
 
-        if (destroy && shmctl(segid, IPC_RMID, NULL) != 0 && (ret = __os_get_syserr()) != EINVAL) {
+        if (destroy && shmctl(segid, IPC_RMID, NULL) != 0 && (ret = errno) != EINVAL) {
             __db_syserr(env, ret,
                         DB_STR_A("0122",
                                  "shmctl: id %d: unable to delete system shared memory region",
@@ -263,7 +263,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
     }
 
     if (munmap(infop->addr, rp->max) != 0) {
-        ret = __os_get_syserr();
+        ret = errno;
         __db_syserr(env, ret, DB_STR("0123", "munmap"));
         return (ret);
     }
@@ -410,7 +410,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      */
 #ifdef VMS
     if (__os_fsync(env, fhp) == -1)
-        return (__os_get_syserr());
+        return (errno);
 #endif
 
     /* MAP_FAILED was not defined in early mmap implementations. */
@@ -418,7 +418,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
 #define MAP_FAILED -1
 #endif
     if ((p = mmap(NULL, len, prot, flags, fhp->fd, (off_t)0)) == (void *)MAP_FAILED) {
-        ret = __os_get_syserr();
+        ret = errno;
         __db_syserr(env, ret, DB_STR("0126", "mmap"));
         return (ret);
     }
@@ -433,7 +433,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      * the call isn't conditional.
      */
     if (env_isset_flags(env, ENV_LOCKDOWN)) {
-        ret = mlock(p, len) == 0 ? 0 : __os_get_syserr();
+        ret = mlock(p, len) == 0 ? 0 : errno;
         if (ret != 0) {
             __db_syserr(env, ret, DB_STR("0127", "mlock"));
             return (ret);

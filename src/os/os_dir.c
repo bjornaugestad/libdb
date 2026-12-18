@@ -37,7 +37,7 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
         return (DB_GLOBAL(gl_j_dirlist)(dir, namesp, cntp));
 
     if ((dirp = opendir(CHAR_STAR_CAST dir)) == NULL)
-        return (__os_get_errno());
+        return (errno);
     names = NULL;
     for (arraysz = cnt = 0; (dp = readdir(dirp)) != NULL;) {
         snprintf(buf, sizeof(buf), "%s/%s", dir, dp->d_name);

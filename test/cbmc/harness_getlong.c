@@ -91,7 +91,7 @@ typedef struct __db_env {
     void (*errx)(struct __db_env *, const char *, ...);
 } DB_ENV;
 #define __os_set_errno(e) (errno = (e))
-#define __os_get_errno() (errno)
+#define errno (errno)
 #define DB_STR_A(id, msg, fmt) (msg)
 
 /* Pull in the REAL parsers (empty db_config.h / db_int.h on the -I path). */

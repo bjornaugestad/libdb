@@ -829,7 +829,7 @@ u_int n;
 
     do {
         if (wait(&status) == -1)
-            return (__os_get_syserr());
+            return (errno);
 
         if (WIFEXITED(status) == 0 || WEXITSTATUS(status) != 0) {
             for (i = 0; i < n; i++)

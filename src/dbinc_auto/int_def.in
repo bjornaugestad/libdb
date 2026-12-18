@@ -1524,9 +1524,6 @@
 #define	__os_ctime __os_ctime@DB_VERSION_UNIQUE_NAME@
 #define	__os_dirlist __os_dirlist@DB_VERSION_UNIQUE_NAME@
 #define	__os_dirfree __os_dirfree@DB_VERSION_UNIQUE_NAME@
-#define	__os_get_errno __os_get_errno@DB_VERSION_UNIQUE_NAME@
-#define	__os_get_neterr __os_get_neterr@DB_VERSION_UNIQUE_NAME@
-#define	__os_get_syserr __os_get_syserr@DB_VERSION_UNIQUE_NAME@
 #define	__os_set_errno __os_set_errno@DB_VERSION_UNIQUE_NAME@
 #define	__os_strerror __os_strerror@DB_VERSION_UNIQUE_NAME@
 #define	__os_fileid __os_fileid@DB_VERSION_UNIQUE_NAME@
@@ -1560,7 +1557,6 @@
 #define	__os_yield __os_yield@DB_VERSION_UNIQUE_NAME@
 #define	__os_is_winnt __os_is_winnt@DB_VERSION_UNIQUE_NAME@
 #ifdef HAVE_REPLICATION_THREADS
-#define	__os_get_neterr __os_get_neterr@DB_VERSION_UNIQUE_NAME@
 #endif
 #define	__qam_position __qam_position@DB_VERSION_UNIQUE_NAME@
 #define	__qam_pitem __qam_pitem@DB_VERSION_UNIQUE_NAME@

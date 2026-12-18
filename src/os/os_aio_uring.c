@@ -64,7 +64,7 @@ DB_AIO_CONTEXT *ctx;
     if ((ret = __os_calloc(env, 1, sizeof(*st), &st)) != 0)
         return ret;
     if (io_uring_queue_init((unsigned)ctx->depth, &st->ring, 0) < 0) {
-        ret = __os_get_errno();
+        ret = errno;
         free(st);
         return ret;
     }

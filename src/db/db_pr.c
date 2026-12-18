@@ -70,7 +70,7 @@ int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, d
 
     if (name != NULL) {
         if ((fp = fopen(name, "w")) == NULL)
-            return (__os_get_errno());
+            return (errno);
 
         orig_fp = dbp->dbenv->db_msgfile;
         dbp->dbenv->db_msgfile = fp;

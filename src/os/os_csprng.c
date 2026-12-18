@@ -40,7 +40,7 @@ int __os_csprng(ENV *env __attribute__((unused)), void *buf, size_t len)
     while (need > 0) {
         n = getrandom(p, need, 0);
         if (n < 0) {
-            if (__os_get_syserr() == EINTR)
+            if (errno == EINTR)
                 continue;
             break; /* Fall through to /dev/urandom. */
         }

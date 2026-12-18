@@ -76,7 +76,7 @@ static void __os_sleep(
      * always OK for DB to sleep for less time than originally scheduled.
      */
     if (select(0, NULL, NULL, NULL, &t) == -1) {
-        ret = __os_get_syserr();
+        ret = errno;
         if (ret != EINTR)
             __db_syserr(env, ret, DB_STR("0167", "select"));
     }

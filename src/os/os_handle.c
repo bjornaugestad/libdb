@@ -42,7 +42,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     /* If the application specified an interface, use it. */
     if (DB_GLOBAL(gl_j_open) != NULL) {
         if ((fhp->fd = DB_GLOBAL(gl_j_open)(name, flags, mode)) == -1) {
-            ret = __os_get_syserr();
+            ret = errno;
             goto err;
         }
         goto done;
@@ -70,7 +70,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
             break;
         }
 
-        switch (ret = __os_get_syserr()) {
+        switch (ret = errno) {
         case EMFILE:
         case ENFILE:
         case ENOSPC:
@@ -102,7 +102,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
         /* Deny file descriptor access to any child process. */
         if ((fcntl_flags = fcntl(fhp->fd, F_GETFD)) == -1 ||
             fcntl(fhp->fd, F_SETFD, fcntl_flags | FD_CLOEXEC) == -1) {
-            ret = __os_get_syserr();
+            ret = errno;
             __db_syserr(env, ret, DB_STR("0162", "fcntl(F_SETFD)"));
             goto err;
         }

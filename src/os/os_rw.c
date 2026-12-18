@@ -169,7 +169,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
         *nrp = len;
         LAST_PANIC_CHECK_BEFORE_IO(env);
         if (DB_GLOBAL(gl_j_read)(fhp->fd, addr, len) != (ssize_t)len) {
-            ret = __os_get_syserr();
+            ret = errno;
             __db_syserr(env, ret, DB_STR_A("0133", "read: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(addr),
                         (u_long)len);
         }
@@ -241,7 +241,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
         *nwp = len;
         LAST_PANIC_CHECK_BEFORE_IO(env);
         if (DB_GLOBAL(gl_j_write)(fhp->fd, addr, len) != (ssize_t)len) {
-            ret = __os_get_syserr();
+            ret = errno;
             __db_syserr(env, ret, DB_STR_A("0136", "write: %#lx, %lu", "%#lx %lu"),
                         P_TO_ULONG(addr), (u_long)len);
 

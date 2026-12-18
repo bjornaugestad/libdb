@@ -33,7 +33,7 @@ static inline bool path_is_absolute(const char *path)
         for ((ret) = 0, __retries = DB_RETRY;;) {                                                  \
             if ((op) == 0)                                                                         \
                 break;                                                                             \
-            (ret) = __os_get_syserr();                                                             \
+            (ret) = errno;                                                             \
             if (((ret) == EAGAIN || (ret) == EBUSY ||                  \
                  (ret) == EINTR || (ret) == EIO) &&                                            \
                 --__retries > 0)                                                                   \
@@ -48,7 +48,7 @@ static inline bool path_is_absolute(const char *path)
         for ((ret) = 0, __retries = DB_RETRY;;) {                                                  \
             if ((op) == 0)                                                                         \
                 break;                                                                             \
-            (ret) = __os_get_syserr();                                                             \
+            (ret) = errno;                                                             \
             if (ret == EINTR && --__retries > 0)                                   \
                 continue;                                                                          \
             break;                                                                                 \

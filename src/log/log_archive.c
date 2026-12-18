@@ -115,7 +115,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
          */
         __os_set_errno(0);
         if (getcwd(path, sizeof(path)) == NULL) {
-            ret = __os_get_errno();
+            ret = errno;
             __db_err(env, ret, DB_STR("2570", "no absolute path for the current directory"));
             goto err;
         }

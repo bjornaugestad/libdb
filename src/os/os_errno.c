@@ -12,7 +12,7 @@
 
 /*
  * We've seen cases where system calls failed but errno was never set.  For
- * that reason, __os_get_errno() and __os_get_syserr set errno to EAGAIN if
+ * that reason, errno and __os_get_syserr set errno to EAGAIN if
  * it's not already set, to work around the problem.  For obvious reasons,
  * we can only call this function if we know an error has occurred, that
  * is, we can't test the return for a non-zero value after the get call.
@@ -24,7 +24,7 @@
 int __os_get_errno(void)
 {
     /* This routine must be able to return the same value repeatedly. */
-    return (__os_get_syserr());
+    return (errno);
 }
 
 #if 0
@@ -36,7 +36,7 @@ int
 __os_get_neterr()
 {
     /* This routine must be able to return the same value repeatedly. */
-    return (__os_get_syserr());
+    return (errno);
 }
 #endif
 
