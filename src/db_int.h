@@ -796,43 +796,51 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
 #endif
 
 /* Free the callback-allocated buffer, if necessary, hanging off of a DBT. */
-#define	FREE_IF_NEEDED(env, dbt)					\
-    if (f_isset(((dbt))->flags, DB_DBT_APPMALLOC)) {				\
-        free((dbt)->data);				\
-        f_clear(&((dbt))->flags, DB_DBT_APPMALLOC);				\
+static inline void dbt_free_if_needed(DBT *dbt)
+{
+    if (f_isset(dbt->flags, DB_DBT_APPMALLOC)) {
+        free(dbt->data);
+        f_clear(&dbt->flags, DB_DBT_APPMALLOC);
     }
+}
 
 /*
  * Use memory belonging to object "owner" to return the results of
  * any no-DBT-flag get ops on cursor "dbc".
  */
-#define	SET_RET_MEM(dbc, owner)				\
-    do {						\
-        (dbc)->rskey = &(owner)->my_rskey;	\
-        (dbc)->rkey = &(owner)->my_rkey;	\
-        (dbc)->rdata = &(owner)->my_rdata;	\
-    } while (0)
+static inline void set_ret_mem_db(DBC *dbc, DB *owner)
+{
+    dbc->rskey = &owner->my_rskey;
+    dbc->rkey = &owner->my_rkey;
+    dbc->rdata = &owner->my_rdata;
+}
+
+static inline void set_ret_mem_dbc(DBC *dbc, DBC *owner)
+{
+    dbc->rskey = &owner->my_rskey;
+    dbc->rkey = &owner->my_rkey;
+    dbc->rdata = &owner->my_rdata;
+}
 
 /* Use the return-data memory src is currently set to use in dest as well. */
-#define	COPY_RET_MEM(src, dest)				\
-    do {						\
-        (dest)->rskey = (src)->rskey;		\
-        (dest)->rkey = (src)->rkey;		\
-        (dest)->rdata = (src)->rdata;		\
-    } while (0)
+static inline void copy_ret_mem(const DBC *src, DBC *dest)
+{
+    dest->rskey = src->rskey;
+    dest->rkey = src->rkey;
+    dest->rdata = src->rdata;
+}
 
 /* Reset the returned-memory pointers to their defaults. */
-#define	RESET_RET_MEM(dbc)				\
-    do {						\
-        (dbc)->rskey = &(dbc)->my_rskey;	\
-        (dbc)->rkey = &(dbc)->my_rkey;		\
-        (dbc)->rdata = &(dbc)->my_rdata;	\
-    } while (0)
+static inline void reset_ret_mem(DBC *dbc)
+{
+    set_ret_mem_dbc(dbc, dbc);
+}
 
-#define	COMPACT_TRUNCATE(c_data) do {			\
-    if (c_data->compact_truncate > 1)		\
-        c_data->compact_truncate--;		\
-} while (0)
+static inline void compact_truncate(DB_COMPACT *c_data)
+{
+    if (c_data->compact_truncate > 1)
+        c_data->compact_truncate--;
+}
 
 /*******************************************************
  * Mpool.

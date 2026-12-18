@@ -313,7 +313,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
         if (records >= nument / 2) {
             c_data->compact_pages_examine++;
             c_data->compact_pages_free++;
-            COMPACT_TRUNCATE(c_data);
+            compact_truncate(c_data);
         }
         if (ncp->page != NULL &&
             (t_ret = __memp_fput(mpf, dbc->thread_info, ncp->page, dbc->priority)) != 0 && ret == 0)
@@ -452,7 +452,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
             } else if (pgno >= last_pgno) {
                 if ((ret = __db_free(dbc, oldpage, 0)) != 0)
                     goto err;
-                COMPACT_TRUNCATE(c_data);
+                compact_truncate(c_data);
                 oldpage = NULL;
             }
             if (oldpage != NULL &&

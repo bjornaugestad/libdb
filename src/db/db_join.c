@@ -839,7 +839,7 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
      * swap in their own DB_DBT_REALLOC'ed buffers, but just for form's
      * sake, we mirror what __db_get does.
      */
-    SET_RET_MEM(dbc, dbp);
+    set_ret_mem_db(dbc, dbp);
 
     ret = __dbc_get(dbc, key, data, DB_SET | rmw);
 

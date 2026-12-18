@@ -2021,7 +2021,7 @@ int __bamc_compress_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
          */
         f_set(&dbc_n->flags, DBC_TRANSIENT);
 
-        COPY_RET_MEM(dbc, dbc_n);
+        copy_ret_mem(dbc, dbc_n);
     }
 
     if ((ret = __bamc_compress_iget(dbc_n, key, data, flags)) != 0)
@@ -2381,7 +2381,7 @@ int __bamc_compress_del(DBC *dbc, uint32_t flags __attribute__((unused)))
          */
         f_set(&dbc_n->flags, DBC_TRANSIENT);
 
-        COPY_RET_MEM(dbc, dbc_n);
+        copy_ret_mem(dbc, dbc_n);
     }
 
     if ((ret = __bamc_compress_idel(dbc_n)) != 0)

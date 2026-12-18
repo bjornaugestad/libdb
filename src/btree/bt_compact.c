@@ -815,7 +815,7 @@ free_page:
         level = LEVEL(ncp->sp->page);
     } else
         level = 0;
-    COMPACT_TRUNCATE(c_data);
+    compact_truncate(c_data);
     if ((ret = __bam_dpages(ndbc, 0, ndbc->dbtype == DB_RECNO ? 0 : BTD_UPDATE)) != 0)
         goto err;
     npg = NULL;
@@ -837,7 +837,7 @@ free_page:
         if (level != 0) {
             c_data->compact_levels++;
             c_data->compact_pages_free++;
-            COMPACT_TRUNCATE(c_data);
+            compact_truncate(c_data);
             if (c_data->compact_pages != 0)
                 c_data->compact_pages--;
         }
@@ -1480,7 +1480,7 @@ fits:
         } else
             level = 0;
 
-        COMPACT_TRUNCATE(c_data);
+        compact_truncate(c_data);
         ret = __bam_dpages(ndbc, 0, ndbc->dbtype == DB_RECNO ? BTD_RELINK : BTD_UPDATE | BTD_RELINK);
         c_data->compact_pages_free++;
         if (ret == 0 && level != 0) {
@@ -1499,7 +1499,7 @@ fits:
             if (level != 0) {
                 c_data->compact_levels++;
                 c_data->compact_pages_free++;
-                COMPACT_TRUNCATE(c_data);
+                compact_truncate(c_data);
                 if (c_data->compact_pages != 0)
                     c_data->compact_pages--;
             }

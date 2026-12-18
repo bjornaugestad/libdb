@@ -706,7 +706,7 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
      * flags set and DB manages the returned-data memory, that memory
      * will belong to this handle, not to the underlying cursor.
      */
-    SET_RET_MEM(dbc, dbp);
+    set_ret_mem_db(dbc, dbp);
 
     if (flags_isset(flags, ~(DB_RMW | DB_MULTIPLE)) == 0)
         flags_set(&flags, DB_SET);
@@ -962,7 +962,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
         goto err;
     f_set(&dbc->flags, DBC_FROM_DB_GET);
-    SET_RET_MEM(dbc, dbp);
+    set_ret_mem_db(dbc, dbp);
 
     for (i = 0; i < nkeys; i++) {
         uint32_t kflags;
@@ -1515,7 +1515,7 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, mode)) != 0)
         return ret;
 
-    SET_RET_MEM(dbc, dbp);
+    set_ret_mem_db(dbc, dbp);
 
     DEBUG_LREAD(dbc, txn, "__db_pget", skey, NULL, flags);
 

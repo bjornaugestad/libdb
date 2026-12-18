@@ -256,7 +256,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
 
     /* Refresh the DBC structure. */
     dbc->dbtype = dbtype;
-    RESET_RET_MEM(dbc);
+    reset_ret_mem(dbc);
     dbc->set_priority = __dbc_set_priority;
     dbc->get_priority = __dbc_get_priority;
     dbc->priority = dbp->priority;
@@ -503,7 +503,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
 
     DEBUG_LWRITE(dbc, txn, "DB->put", key, data, flags);
 
-    SET_RET_MEM(dbc, dbp);
+    set_ret_mem_db(dbc, dbp);
 
     if (flags == DB_APPEND && !DB_IS_PRIMARY(dbp)) {
         /*
@@ -546,7 +546,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
          * The append callback, if one exists, may have allocated
          * a new tdata.data buffer.  If so, free it.
          */
-        FREE_IF_NEEDED(env, &tdata);
+        dbt_free_if_needed(&tdata);
 
         /* No need for a cursor put;  we're done. */
 #ifdef HAVE_COMPRESSION
@@ -970,10 +970,10 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
             for (; nskey > 0; nskey--, tskeyp++) {
                 if ((ret = __dbc_put(sdbc, tskeyp, &key, DB_UPDATE_SECONDARY)) != 0)
                     goto err;
-                FREE_IF_NEEDED(env, tskeyp);
+                dbt_free_if_needed(tskeyp);
             }
             SWAP_IF_NEEDED(sdbp, &key);
-            FREE_IF_NEEDED(env, &skey);
+            dbt_free_if_needed(&skey);
         }
         if (ret == DB_NOTFOUND)
             ret = 0;
@@ -989,8 +989,8 @@ err:
     dbp->associate_locker = NULL;
 
     for (; nskey > 0; nskey--, tskeyp++)
-        FREE_IF_NEEDED(env, tskeyp);
-    FREE_IF_NEEDED(env, &skey);
+        dbt_free_if_needed(tskeyp);
+    dbt_free_if_needed(&skey);
 
     return ret;
 }
