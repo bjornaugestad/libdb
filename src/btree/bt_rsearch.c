@@ -413,7 +413,7 @@ int __bam_nrecs(DBC *dbc, db_recno_t *rep)
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     pgno = PGNO_INVALID;
     BAM_GET_ROOT(dbc, pgno, h, 0, DB_LOCK_READ, lock, ret);

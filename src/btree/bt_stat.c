@@ -38,8 +38,8 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     meta = NULL;
     t = dbp->bt_internal;
     sp = NULL;
-    LOCK_INIT(metalock);
-    LOCK_INIT(lock);
+    lock_init(&metalock);
+    lock_init(&lock);
     mpf = dbp->mpf;
     h = NULL;
     ret = write_meta = 0;
@@ -505,7 +505,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     already_put = 0;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     BAM_GET_ROOT(dbc, root_pgno, h, 0, mode, lock, ret);
     if (ret != 0)

@@ -171,7 +171,7 @@ struct __db_foreign_info {
  */
 #define __LPUT(dbc, lock) __ENV_LPUT((dbc)->env, lock)
 
-#define __ENV_LPUT(env, lock) (LOCK_ISSET(lock) ? __lock_put(env, &(lock)) : 0)
+#define __ENV_LPUT(env, lock) (lock_isset(&lock) ? __lock_put(env, &(lock)) : 0)
 
 /*
  * __TLPUT -- transactional lock put
@@ -183,7 +183,7 @@ struct __db_foreign_info {
  *		downgrade it.
  *	Else do nothing.
  */
-#define __TLPUT(dbc, lock) (LOCK_ISSET(lock) ? __db_lput(dbc, &(lock)) : 0)
+#define __TLPUT(dbc, lock) (lock_isset(&lock) ? __db_lput(dbc, &(lock)) : 0)
 
 /*
  * Check whether a database is a primary (that is, has associated secondaries).

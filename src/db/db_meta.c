@@ -99,11 +99,11 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
     h = NULL;
     newnext = PGNO_INVALID;
     if (lockp != NULL)
-        LOCK_INIT(*lockp);
+        lock_init(&(*lockp));
 
     hash = 0;
     ret = 0;
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
 
 #ifdef HAVE_HASH
     if (dbp->type == DB_HASH) {
@@ -267,7 +267,7 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
     prev_pgno = PGNO_INVALID;
     meta = NULL;
     prev = NULL;
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
 
     /*
      * The page is being freed back to the file; if it was wired
@@ -999,7 +999,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
     if (CDB_LOCKING(env) || !LOCKING_ON(env) || f_isset(dbc->flags, DBC_DONTLOCK) ||
         (f_isset(dbc->flags, DBC_RECOVER) && (action != LCK_ROLLBACK || IS_REP_CLIENT(env))) ||
         (action != LCK_ALWAYS && f_isset(dbc->flags, DBC_OPD))) {
-        LOCK_INIT(*lockp);
+        lock_init(&(*lockp));
         return 0;
     }
 
@@ -1011,7 +1011,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
      */
     if (MULTIVERSION(dbp) && mode == DB_LOCK_READ && txn != NULL && f_isset(txn->flags, TXN_SNAPSHOT)) {
         if (!f_isset(txn->flags, TXN_SNAPSHOT_SAFE)) {
-            LOCK_INIT(*lockp);
+            lock_init(&(*lockp));
             return 0;
         }
         lkflags |= DB_LOCK_SNAPSHOT_SAFE;
@@ -1044,7 +1044,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
                 f_set(&dbc->flags, DBC_DONTLOCK);
                 if (!IS_REAL_TXN(txn))
                     dbc->mylock = *lockp;
-                LOCK_INIT(*lockp);
+                lock_init(&(*lockp));
                 return 0;
             }
         } else if (ret == DB_LOCK_NOTGRANTED && (lkflags & DB_LOCK_NOWAIT) == 0) {
@@ -1053,7 +1053,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
             f_clear(&(dbp->mpf->mfp)->flags, MP_DATABASE_LOCKING);
             if ((ret = __lock_put(env, lockp)) != 0)
                 return ret;
-            LOCK_INIT(*lockp);
+            lock_init(&(*lockp));
         } else if (ret != 0)
             return ret;
     }
@@ -1078,7 +1078,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
      * Downgrade write locks if we are supporting dirty readers and the
      * update did not have an error.
      */
-    if ((action != LCK_COUPLE && action != LCK_COUPLE_ALWAYS) || !LOCK_ISSET(*lockp))
+    if ((action != LCK_COUPLE && action != LCK_COUPLE_ALWAYS) || !lock_isset(&(*lockp)))
         action = 0;
     else if (dbc->txn == NULL || action == LCK_COUPLE_ALWAYS)
         action = LCK_COUPLE;

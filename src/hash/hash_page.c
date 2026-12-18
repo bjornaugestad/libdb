@@ -173,7 +173,7 @@ int __ham_item_init(DBC *dbc)
      */
     hcp->bucket = BUCKET_INVALID;
     hcp->lbucket = BUCKET_INVALID;
-    LOCK_INIT(hcp->lock);
+    lock_init(&hcp->lock);
     hcp->lock_mode = DB_LOCK_NG;
     hcp->dup_off = 0;
     hcp->dup_len = 0;
@@ -1593,8 +1593,8 @@ int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPA
     to_pagep = first_pagep = NULL;
     from_pagep = last_pagep = next_pagep = prev_pagep = NULL;
     from_pgno = PGNO_INVALID;
-    LOCK_INIT(tlock);
-    LOCK_INIT(firstlock);
+    lock_init(&tlock);
+    lock_init(&firstlock);
 
     check_trunc = c_data == NULL ? 0 : c_data->compact_truncate != PGNO_INVALID;
     to_pgno = BUCKET_TO_PAGE(hcp, tobucket);
@@ -1927,7 +1927,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
     hcp = (HASH_CURSOR *)dbc->internal;
     temp_pagep = old_pagep = new_pagep = NULL;
     npgno = PGNO_INVALID;
-    LOCK_INIT(block);
+    lock_init(&block);
 
     bucket_pgno = BUCKET_TO_PAGE(hcp, obucket);
     if ((ret = __db_lget(dbc, 0, bucket_pgno, DB_LOCK_WRITE, 0, &block)) != 0)
@@ -2524,12 +2524,12 @@ int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
      * 4. If there is a lock, but it's for a different bucket, then we need
      *    to release the existing lock and get a new lock.
      */
-    LOCK_INIT(tmp_lock);
+    lock_init(&tmp_lock);
     if (STD_LOCKING(dbc)) {
         if (hcp->lbucket != hcp->bucket) { /* Case 4 */
             if ((ret = __TLPUT(dbc, hcp->lock)) != 0)
                 return ret;
-            LOCK_INIT(hcp->lock);
+            lock_init(&hcp->lock);
             hcp->stream_start_pgno = PGNO_INVALID;
         }
 
@@ -2537,16 +2537,16 @@ int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
          * See if we have the right lock.  If we are doing
          * dirty reads we assume the write lock has been downgraded.
          */
-        if ((LOCK_ISSET(hcp->lock) &&
+        if ((lock_isset(&hcp->lock) &&
              ((hcp->lock_mode == DB_LOCK_READ || f_isset(dbp->flags, DB_AM_READ_UNCOMMITTED)) &&
               mode == DB_LOCK_WRITE))) {
             /* Case 3. */
             tmp_lock = hcp->lock;
-            LOCK_INIT(hcp->lock);
+            lock_init(&hcp->lock);
         }
 
         /* Acquire the lock. */
-        if (!LOCK_ISSET(hcp->lock))
+        if (!lock_isset(&hcp->lock))
             /* Cases 1, 3, and 4. */
             if ((ret = __ham_lock_bucket(dbc, mode)) != 0)
                 return ret;
@@ -2557,7 +2557,7 @@ int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
             /* Case 3: release the original lock. */
             if ((ret = __ENV_LPUT(dbp->env, tmp_lock)) != 0)
                 return ret;
-        } else if (LOCK_ISSET(tmp_lock))
+        } else if (lock_isset(&tmp_lock))
             hcp->lock = tmp_lock;
     }
 

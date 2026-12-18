@@ -42,7 +42,7 @@ static int __heapc_split(DBC *, DBT *, DBT *, int);
             pagep = NULL;                                                                          \
         }                                                                                          \
         if ((ret) == 0 && STD_LOCKING(dbc))                                                        \
-            ret = __db_lget(dbc, LOCK_ISSET(lock) ? LCK_COUPLE : 0, lpgno, mode, flags, &(lock));  \
+            ret = __db_lget(dbc, lock_isset(&lock) ? LCK_COUPLE : 0, lpgno, mode, flags, &(lock));  \
         if ((ret) == 0)                                                                            \
             ret = __memp_fget(__mpf, &(fpgno), (dbc)->thread_info, (dbc)->txn, mflags, &(pagep));  \
     } while (0)
@@ -286,7 +286,7 @@ static int __heapc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
 
     /* Release the page/lock held by the cursor. */
     DISCARD(dbc, cp->page, cp->lock, 1, ret);
-    if (ret == 0 && !LOCK_ISSET(cp->lock))
+    if (ret == 0 && !lock_isset(&cp->lock))
         cp->lock_mode = DB_LOCK_NG;
 
     return ret;
@@ -503,7 +503,7 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     cp = (HEAP_CURSOR *)dbc->internal;
-    LOCK_INIT(meta_lock);
+    lock_init(&meta_lock);
 
     if (f_isset(key->flags, DB_DBT_USERMEM) && key->ulen < DB_HEAP_RID_SZ) {
         key->size = DB_HEAP_RID_SZ;
@@ -882,9 +882,9 @@ err:
     } else {
         if (meta != NULL)
             (void)__memp_fput(mpf, dbc->thread_info, meta, dbc->priority);
-        if (LOCK_ISSET(meta_lock))
+        if (lock_isset(&meta_lock))
             (void)__LPUT(dbc, meta_lock);
-        if (LOCK_ISSET(cp->lock))
+        if (lock_isset(&cp->lock))
             (void)__LPUT(dbc, cp->lock);
     }
     DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
@@ -1668,7 +1668,7 @@ err:
     if (f_isset(data->flags, DB_DBT_PARTIAL))
         __os_free(new_data.data);
 
-    if (ret != 0 && LOCK_ISSET(cp->lock))
+    if (ret != 0 && lock_isset(&cp->lock))
         (void)__TLPUT(dbc, cp->lock);
 
     return ret;
@@ -1691,7 +1691,7 @@ static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
     db_pgno_t data_pgno, meta_pgno, region_pgno, start_region;
     int i, lk_mode, max, p, ret, space, start, t_ret;
 
-    LOCK_INIT(meta_lock);
+    lock_init(&meta_lock);
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     cp = (HEAP_CURSOR *)dbc->internal;
@@ -2401,7 +2401,7 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     uint8_t *p, *src;
     int putpage, ret, t_ret;
 
-    LOCK_INIT(data_lock);
+    lock_init(&data_lock);
     dbp = dbc->dbp;
     env = dbp->env;
     mpf = dbp->mpf;
@@ -2587,7 +2587,7 @@ int __heapc_refresh(DBC *dbc)
 
     cp = (HEAP_CURSOR *)dbc->internal;
 
-    LOCK_INIT(cp->lock);
+    lock_init(&cp->lock);
     cp->lock_mode = DB_LOCK_NG;
     cp->flags = 0;
 

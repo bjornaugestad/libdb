@@ -231,7 +231,7 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
              * read handle locks to the handle locker.
              */
             if (!(opcode == TXN_COMMIT && e->op == TXN_XTRADE) &&
-                (e->op != TXN_TRADE || IS_WRITELOCK(e->u.t.lock.mode)))
+                (e->op != TXN_TRADE || lock_is_write(e->u.t.lock.mode)))
                 continue;
             DO_TRADE;
             if (txn->parent != NULL) {

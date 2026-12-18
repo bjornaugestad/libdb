@@ -81,7 +81,7 @@ static int __bam_getlte(DBC *, DBT *, DBT *);
                 if ((ret) != 0)                                                                    \
                     break;                                                                         \
             }                                                                                      \
-            if (((ret) = __db_lget((dbc), LOCK_ISSET(__cp->lock) ? LCK_COUPLE : 0, __cp->pgno,     \
+            if (((ret) = __db_lget((dbc), lock_isset(&__cp->lock) ? LCK_COUPLE : 0, __cp->pgno,     \
                                    DB_LOCK_WRITE, 0, &__cp->lock)) != 0)                           \
                 break;                                                                             \
             __cp->lock_mode = DB_LOCK_WRITE;                                                       \
@@ -109,7 +109,7 @@ static int __bam_getlte(DBC *, DBT *, DBT *);
         __t_ret = __TLPUT((dbc), __cp->lock);                                                      \
         if (__t_ret != 0 && (ret) == 0)                                                            \
             ret = __t_ret;                                                                         \
-        if ((ret) == 0 && !LOCK_ISSET(__cp->lock))                                                 \
+        if ((ret) == 0 && !lock_isset(&__cp->lock))                                                 \
             __cp->lock_mode = DB_LOCK_NG;                                                          \
         __cp->stream_start_pgno = PGNO_INVALID;                                                    \
     } while (0)
@@ -788,8 +788,8 @@ static int __bamc_physdel(DBC *dbc)
     memset(&key, 0, sizeof(DBT));
     cp = (BTREE_CURSOR *)dbc->internal;
     delete_page = empty_page = ret = 0;
-    LOCK_INIT(next_lock);
-    LOCK_INIT(prev_lock);
+    lock_init(&next_lock);
+    lock_init(&prev_lock);
 
     /* If the page is going to be emptied, consider deleting it. */
     delete_page = empty_page = NUM_ENT(cp->page) == (TYPE(cp->page) == P_LBTREE ? 2 : 1);
@@ -2563,7 +2563,7 @@ int __bamc_refresh(DBC *dbc)
     if (cp->root == PGNO_INVALID && t->bt_meta == PGNO_BASE_MD)
         cp->root = t->bt_root;
 
-    LOCK_INIT(cp->lock);
+    lock_init(&cp->lock);
     cp->lock_mode = DB_LOCK_NG;
 
     if (cp->sp == NULL) {

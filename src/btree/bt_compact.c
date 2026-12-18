@@ -338,7 +338,7 @@ static int __bam_savekey(DBC *dbc, int next, DBT *start)
     uint8_t *data = bi->data;
     uint32_t len = bi->len;
     DB_LOCK lock;
-    LOCK_INIT(lock);
+    lock_init(&lock);
     db_pgno_t saved_pgno = PGNO_INVALID;
 
     /* If there is single record on the page it may have an empty key. */
@@ -424,7 +424,7 @@ int __bam_truncate_ipages(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *
 
     dbc = NULL;
     memset(&start, 0, sizeof(start));
-    LOCK_INIT(root_lock);
+    lock_init(&root_lock);
     txn_orig = txn;
 
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
@@ -435,7 +435,7 @@ int __bam_truncate_ipages(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *
 
     level = LEAFLEVEL + 1;
     sflag = CS_READ | CS_GETRECNO;
-    LOCK_INIT(meta_lock);
+    lock_init(&meta_lock);
     bt = dbp->bt_internal;
     meta = NULL;
     root = NULL;
@@ -503,7 +503,7 @@ new_txn:
             continue;
 
         /* Get the meta page lock before latching interior nodes. */
-        if (!LOCK_ISSET(meta_lock) &&
+        if (!lock_isset(&meta_lock) &&
             (ret = __db_lget(dbc, 0, PGNO_BASE_MD, DB_LOCK_WRITE, 0, &meta_lock)) != 0)
             goto err;
 
@@ -548,7 +548,7 @@ new_txn:
         if ((ret = __txn_commit(txn, DB_TXN_NOSYNC)) != 0)
             goto err;
         txn = NULL;
-        LOCK_INIT(meta_lock);
+        lock_init(&meta_lock);
     }
     if (pgno != bt->bt_root)
         goto new_txn;
@@ -651,8 +651,8 @@ again:
         if (local_txn) {
             ret = __txn_commit(txn, DB_TXN_NOSYNC);
             txn = NULL;
-            LOCK_INIT(meta_lock);
-            LOCK_INIT(root_lock);
+            lock_init(&meta_lock);
+            lock_init(&root_lock);
         }
     }
 
@@ -687,7 +687,7 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
     DB_LOCK root_lock;
     int ret;
 
-    LOCK_INIT(root_lock);
+    lock_init(&root_lock);
     DB *dbp = dbc->dbp;
     DB_MPOOLFILE *dbmp = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
@@ -766,7 +766,7 @@ free_page:
         goto err;
     /* Drop the duplicate reference to the sub tree root. */
     cp->sp->page = NULL;
-    LOCK_INIT(cp->sp->lock);
+    lock_init(&cp->sp->lock);
     int level;
     if (PGNO(ncp->sp->page) == BAM_ROOT_PGNO(ndbc) && NUM_ENT(ncp->sp->page) == 2) {
         if ((ret = __bam_stkrel(dbc, STK_CLRDBC | STK_PGONLY)) != 0)
@@ -1078,7 +1078,7 @@ no_check:
 done:
     if (cp->sp->page == ncp->sp->page) {
         cp->sp->page = NULL;
-        LOCK_INIT(cp->sp->lock);
+        lock_init(&cp->sp->lock);
     }
     ret = __bam_stkrel(ndbc, STK_CLRDBC);
 
@@ -1418,7 +1418,7 @@ fits:
         nsave_csp->page = NULL;
         if ((ret = __TLPUT(dbc, nsave_csp->lock)) != 0)
             goto err;
-        LOCK_INIT(nsave_csp->lock);
+        lock_init(&nsave_csp->lock);
         nsave_csp--;
     } while (nsave_csp != ncp->csp);
 
@@ -1431,7 +1431,7 @@ fits:
          */
         cp->csp = save_csp;
         cp->sp->page = NULL;
-        LOCK_INIT(cp->sp->lock);
+        lock_init(&cp->sp->lock);
         if (PGNO(ncp->sp->page) == BAM_ROOT_PGNO(ndbc) && NUM_ENT(ncp->sp->page) == 2) {
             if ((ret = __bam_stkrel(dbc, STK_CLRDBC)) != 0)
                 goto err;
@@ -1445,7 +1445,7 @@ fits:
         if (ret == 0 && level != 0) {
             db_pgno_t pgno = PGNO_INVALID;
             DB_LOCK root_lock;
-            LOCK_INIT(root_lock);
+            lock_init(&root_lock);
             BAM_GET_ROOT(ndbc, pgno, npg, 0, DB_LOCK_READ, root_lock, ret);
             if (ret != 0)
                 goto err;
@@ -1546,11 +1546,11 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
     clear_root = 0;
     metapgno = PGNO_BASE_MD;
     ppgno = PGNO_INVALID;
-    LOCK_INIT(next_lock);
-    LOCK_INIT(nnext_lock);
-    LOCK_INIT(saved_lock);
-    LOCK_INIT(metalock);
-    LOCK_INIT(prev_lock);
+    lock_init(&next_lock);
+    lock_init(&nnext_lock);
+    lock_init(&saved_lock);
+    lock_init(&metalock);
+    lock_init(&prev_lock);
     check_trunc = c_data->compact_truncate != PGNO_INVALID;
     check_dups = (!f_isset(dbc->flags, DBC_OPD) && f_isset((dbc->dbp)->flags, DB_AM_DUP)) || check_trunc;
 
@@ -1693,7 +1693,7 @@ next: /*
      * while holding interior nodes of the tree pinned.
      */
 
-    if (!LOCK_ISSET(metalock) && pgs_free == c_data->compact_pages_free &&
+    if (!lock_isset(&metalock) && pgs_free == c_data->compact_pages_free &&
         (ret = __db_lget(dbc, LCK_ALWAYS, metapgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
         goto err;
 
@@ -1730,7 +1730,7 @@ retry:
         ncp = (BTREE_CURSOR *)ndbc->internal;
         if (clear_root == 1) {
             ncp->sp->page = NULL;
-            LOCK_INIT(ncp->sp->lock);
+            lock_init(&ncp->sp->lock);
         }
         if ((ret = __bam_stkrel(ndbc, 0)) != 0)
             goto err;
@@ -1775,10 +1775,10 @@ retry:
                 c_data->compact_pages_free++;
                 if ((ret = __TLPUT(dbc, prev_lock)) != 0)
                     goto err;
-                LOCK_INIT(prev_lock);
+                lock_init(&prev_lock);
                 if ((ret = __TLPUT(dbc, next_lock)) != 0)
                     goto err;
-                LOCK_INIT(next_lock);
+                lock_init(&next_lock);
                 saved_pgno = PGNO_INVALID;
                 goto next_no_release;
             }
@@ -1882,7 +1882,7 @@ retry:
                 goto err1;
             if ((ret = __TLPUT(dbc, prev_lock)) != 0)
                 goto err1;
-            LOCK_INIT(prev_lock);
+            lock_init(&prev_lock);
             pg = cp->csp->page;
         }
         *spanp = 0;
@@ -1968,7 +1968,7 @@ retry:
 
         if ((ret = __TLPUT(dbc, nnext_lock)) != 0)
             goto err1;
-        LOCK_INIT(nnext_lock);
+        lock_init(&nnext_lock);
         nnext_pgno = PGNO_INVALID;
 
         /* If we did not bump to the next page something did not fit. */
@@ -2036,11 +2036,11 @@ retry:
                     goto err1;
                 if ((ret = __TLPUT(dbc, prev_lock)) != 0)
                     goto err1;
-                LOCK_INIT(prev_lock);
+                lock_init(&prev_lock);
                 prev_pgno = PGNO_INVALID;
                 if ((ret = __TLPUT(dbc, next_lock)) != 0)
                     goto err1;
-                LOCK_INIT(next_lock);
+                lock_init(&next_lock);
                 saved_pgno = PGNO_INVALID;
                 pg = cp->csp->page;
                 pgno = PGNO(pg);
@@ -2125,7 +2125,7 @@ retry:
         if ((ret = __LPUT(dbc, ncp->lock)) != 0)
             goto err1;
         ncp->lock = saved_lock;
-        LOCK_INIT(saved_lock);
+        lock_init(&saved_lock);
         saved_pgno = PGNO_INVALID;
 
         if ((ret = __memp_fget(dbmp, &npgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &npg)) !=
@@ -2145,7 +2145,7 @@ retry:
                 goto err1;
             if ((ret = __TLPUT(dbc, prev_lock)) != 0)
                 goto err1;
-            LOCK_INIT(prev_lock);
+            lock_init(&prev_lock);
             prev_pgno = PGNO_INVALID;
             pg = cp->csp->page;
             pgno = PGNO(pg);
@@ -2171,7 +2171,7 @@ retry:
         /* Put the page on the stack. */
         BT_STK_ENTER(env, ncp, npg, 0, ncp->lock, DB_LOCK_WRITE, ret);
 
-        LOCK_INIT(ncp->lock);
+        lock_init(&ncp->lock);
         npg = NULL;
 
         /*
@@ -2184,7 +2184,7 @@ retry:
 
         if ((ret = __TLPUT(dbc, nnext_lock)) != 0)
             goto err1;
-        LOCK_INIT(nnext_lock);
+        lock_init(&nnext_lock);
         nnext_pgno = PGNO_INVALID;
 
         /*
@@ -2208,7 +2208,7 @@ next_page:
         ncp = (BTREE_CURSOR *)ndbc->internal;
         if (ncp->sp->page == cp->sp->page) {
             ncp->sp->page = NULL;
-            LOCK_INIT(ncp->sp->lock);
+            lock_init(&ncp->sp->lock);
         }
         if ((ret = __bam_stkrel(ndbc, pgs_done == 0 ? STK_NOLOCK : 0)) != 0)
             goto err;
@@ -2254,7 +2254,7 @@ deleted:
         if ((ret = __memp_fget(dbmp, &npgno, dbc->thread_info, dbc->txn, 0, &pg)) != 0)
             goto err;
         cp->csp->lock = next_lock;
-        LOCK_INIT(next_lock);
+        lock_init(&next_lock);
         next_p = 1;
         do_commit = 0;
         /* If we did not do anything we can drop the metalock. */
@@ -2285,7 +2285,7 @@ err: /*
             npg = NULL;
         if (ncp->sp->page == cp->sp->page) {
             ncp->sp->page = NULL;
-            LOCK_INIT(ncp->sp->lock);
+            lock_init(&ncp->sp->lock);
         }
         if ((t_ret = __bam_stkrel(ndbc, sflag)) != 0 && ret == 0)
             ret = t_ret;

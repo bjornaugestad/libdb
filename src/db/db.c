@@ -1018,7 +1018,7 @@ never_opened:
         if ((t_ret = __lock_id_free(env, dbp->locker)) != 0 && ret == 0)
             ret = t_ret;
         dbp->locker = NULL;
-        LOCK_INIT(dbp->handle_lock);
+        lock_init(&dbp->handle_lock);
     }
 
     /*
@@ -1124,7 +1124,7 @@ never_opened:
      * try to close it.
      */
     if (txn != NULL)
-        LOCK_INIT(dbp->handle_lock);
+        lock_init(&dbp->handle_lock);
 
     /* Reset flags to whatever the user configured. */
     dbp->flags = dbp->orig_flags;

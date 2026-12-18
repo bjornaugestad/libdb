@@ -130,9 +130,9 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
         if ((ret = __lock_vec(env, locker, flags, reqs, 2, &ereq)) == 0) {
             dbp->handle_lock = reqs[1].lock;
             if (elockp != &dbp->handle_lock)
-                LOCK_INIT(*elockp);
+                lock_init(&(*elockp));
         } else if (ereq != reqs)
-            LOCK_INIT(*elockp);
+            lock_init(&(*elockp));
     }
 
     dbp->cur_locker = locker;
@@ -202,7 +202,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
 
     env = dbp->env;
     fhp = NULL;
-    LOCK_INIT(elock);
+    lock_init(&elock);
     stxn = NULL;
     created_locker = tmp_created = truncating = was_inval = 0;
     real_name = real_tmpname = tmpname = NULL;
@@ -231,7 +231,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
             goto err;
         created_locker = 1;
     }
-    LOCK_INIT(dbp->handle_lock);
+    lock_init(&dbp->handle_lock);
 
     if (txn != NULL && dbp->locker != NULL && f_isset(txn->flags, TXN_INFAMILY)) {
         if ((ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1)) != 0)
@@ -445,7 +445,7 @@ reopen:
                 MAKE_INMEM(dbp);
             }
             if ((ret = __ENV_LPUT(env, dbp->handle_lock)) != 0) {
-                LOCK_INIT(dbp->handle_lock);
+                lock_init(&dbp->handle_lock);
                 goto err;
             }
             goto retry;
@@ -504,7 +504,7 @@ reopen:
          */
         if (flags_isset(flags, DB_EXCL)) {
             ret = __ENV_LPUT(env, dbp->handle_lock);
-            LOCK_INIT(dbp->handle_lock);
+            lock_init(&dbp->handle_lock);
             if (ret == 0)
                 ret = EEXIST;
             goto err;
@@ -604,7 +604,7 @@ creat2:
      * this is an in-memory file, we may or may not hold the environment
      * lock depending on how we got here.
      */
-    if (!f_isset(dbp->flags, DB_AM_COMPENSATE) && !f_isset(dbp->flags, DB_AM_RECOVER) && !LOCK_ISSET(elock))
+    if (!f_isset(dbp->flags, DB_AM_COMPENSATE) && !f_isset(dbp->flags, DB_AM_RECOVER) && !lock_isset(&elock))
         GET_ENVLOCK(env, locker, &elock);
 
     if (f_isset(dbp->flags, DB_AM_IN_RENAME)) {
@@ -619,7 +619,7 @@ creat2:
          */
         (void)__fop_remove(env, NULL, dbp->fileid, tmpname, &dbp->dirname, aflags, dflags);
         (void)__ENV_LPUT(env, dbp->handle_lock);
-        LOCK_INIT(dbp->handle_lock);
+        lock_init(&dbp->handle_lock);
 
         if (stxn != NULL) {
             ret = __txn_abort(stxn);
@@ -883,7 +883,7 @@ err:
             ret == 0)
             ret = t_ret;
     }
-    LOCK_INIT(mdbp->handle_lock);
+    lock_init(&mdbp->handle_lock);
 
     /*
      * If the master was created, we need to sync so that the metadata
@@ -911,7 +911,7 @@ int __fop_remove_setup( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags)
 
     env = dbp->env;
 
-    LOCK_INIT(elock);
+    lock_init(&elock);
     fhp = NULL;
     ret = 0;
 
@@ -1172,7 +1172,7 @@ int __fop_dbrename(DB *dbp, const char *old, const char *new)
     env = dbp->env;
     real_new = NULL;
     real_old = NULL;
-    LOCK_INIT(elock);
+    lock_init(&elock);
 
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
         real_new = (char *)new;
@@ -1407,7 +1407,7 @@ static int __fop_ondisk_swap( DB *dbp, DB *tmpdbp, DB_TXN *txn, const char *old,
     DB_ASSERT(env, old != NULL);
 
     realold = realnew = NULL;
-    LOCK_INIT(elock);
+    lock_init(&elock);
     fhp = NULL;
     dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
@@ -1517,7 +1517,7 @@ retry:
      * We need to null out the tmp handle's lock so that it
      * doesn't create problems for us in the close path.
      */
-    LOCK_INIT(tmpdbp->handle_lock);
+    lock_init(&tmpdbp->handle_lock);
 
     /* Commit the child. */
     child_txnid = txn->txnid;
@@ -1582,7 +1582,7 @@ static int __fop_inmem_swap(DB *olddbp, DB *backdbp, DB_TXN *txn, const char *ol
     env = olddbp->env;
     parent = txn->parent;
 retry:
-    LOCK_INIT(elock);
+    lock_init(&elock);
     if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)
         return ret;
     MAKE_INMEM(tmpdbp);
@@ -1675,7 +1675,7 @@ retry:
      * We need to null out the tmp handle's lock so that it
      * doesn't create problems for us in the close path.
      */
-    LOCK_INIT(tmpdbp->handle_lock);
+    lock_init(&tmpdbp->handle_lock);
 
     DB_ASSERT(env, txn != NULL);
 

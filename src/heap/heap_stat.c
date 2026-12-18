@@ -33,7 +33,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
     env = dbp->env;
 
     meta = NULL;
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
     mpf = dbp->mpf;
     sp = NULL;
     ret = t_ret = write_meta = 0;
@@ -205,7 +205,7 @@ int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), voi
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
-    LOCK_INIT(lock);
+    lock_init(&lock);
     pgno = FIRST_HEAP_DPAGE;
 
     for (;;) {

@@ -386,7 +386,7 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
 
     dbc = NULL;
     meta = NULL;
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
     part = dbp->p_internal;
     mpf = dbp->mpf;
     env = dbp->env;

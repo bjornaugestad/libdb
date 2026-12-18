@@ -115,7 +115,7 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
 
     meta = NULL;
     h = dbp->heap_internal;
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
     mpf = dbp->mpf;
     ret = 0;
 
@@ -293,7 +293,7 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
     db_pgno_t meta_pgno;
     int ret, t_ret;
 
-    LOCK_INIT(meta_lock);
+    lock_init(&meta_lock);
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     region = NULL;

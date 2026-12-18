@@ -275,7 +275,7 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
 
     meta = NULL;
     t = dbp->bt_internal;
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
     mpf = dbp->mpf;
     ret = 0;
 

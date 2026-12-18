@@ -462,7 +462,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
             /* FALLTHROUGH */
         case DB_LOCK_GET:
             if (IS_RECOVERING(env)) {
-                LOCK_INIT(list[i].lock);
+                lock_init(&(list[i].lock));
                 break;
             }
             ret = __lock_get_internal(lt, sh_locker, flags, list[i].obj, list[i].mode,
@@ -522,7 +522,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                 nobj = 0;
                 if (writes != 1)
                     SH_LIST_FOREACH(lp, &sh_locker->heldby, locker_links, __db_lock)
-                if (IS_WRITELOCK(lp->mode))
+                if (lock_is_write(lp->mode))
                     nobj++;
                 objlist->size = nobj * sizeof(DBT);
                 if ((ret = __os_malloc(env, objlist->size, &objlist->data)) != 0)
@@ -556,7 +556,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                     if (lp->status == DB_LSTAT_HELD) {
                         DB_ASSERT(env, sh_locker->nlocks != 0);
                         sh_locker->nlocks--;
-                        if (IS_WRITELOCK(lp->mode))
+                        if (lock_is_write(lp->mode))
                             sh_locker->nwrites--;
                     }
                     ret = __lock_put_internal(lt, lp, sh_obj->indx, DB_LOCK_FREE | DB_LOCK_DOALL);
@@ -593,7 +593,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                  * __lock_sicommit, which is why they must be
                  * RETAINED (not released) on this path.
                  */
-                if (objlist != NULL && IS_WRITELOCK(lp->mode)) {
+                if (objlist != NULL && lock_is_write(lp->mode)) {
                     /*
                      * Runtime bounds check, not a
                      * DB_ASSERT: DB_ASSERT compiles out of
@@ -815,7 +815,7 @@ int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_l
     lt = env->env_lk_handle;
 
     if (IS_RECOVERING(env) && !flags_isset(flags, DB_LOCK_IGNORE_REC)) {
-        LOCK_INIT(*lock);
+        lock_init(&(*lock));
         return 0;
     }
 
@@ -1138,7 +1138,7 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
 
 again:
     if (obj == NULL) {
-        DB_ASSERT(env, LOCK_ISSET(*lock));
+        DB_ASSERT(env, lock_isset(&(*lock)));
         lp = R_ADDR(&lt->reginfo, lock->off);
         DB_ASSERT(env, lock->gen == lp->gen);
         sh_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
@@ -1156,7 +1156,7 @@ again:
             goto err;
         }
         if (flags_isset(flags, DB_LOCK_UPGRADE)) {
-            DB_ASSERT(env, LOCK_ISSET(*lock));
+            DB_ASSERT(env, lock_isset(&(*lock)));
             lp = R_ADDR(&lt->reginfo, lock->off);
             DB_ASSERT(env, lock->gen == lp->gen);
             DB_ASSERT(env, SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ) == sh_obj);
@@ -1263,7 +1263,7 @@ again:
                  * object, so a snapshot-read marker is
                  * redundant -- grant trivially.
                  */
-                LOCK_INIT(*lock);
+                lock_init(&(*lock));
                 goto done;
             } else {
                 ihold = 1;
@@ -1475,7 +1475,7 @@ again:
 upgrade:
         lp = R_ADDR(&lt->reginfo, lock->off);
         DB_ASSERT(env, lock->gen == lp->gen);
-        if (IS_WRITELOCK(lock_mode) && !IS_WRITELOCK(lp->mode))
+        if (lock_is_write(lock_mode) && !lock_is_write(lp->mode))
             sh_locker->nwrites++;
         lp->mode = lock_mode;
         /* If we are upgrading to a WAIT we must wait. */
@@ -1754,7 +1754,7 @@ out:
     lock->gen = newl->gen;
     lock->mode = newl->mode;
     sh_locker->nlocks++;
-    if (IS_WRITELOCK(newl->mode)) {
+    if (lock_is_write(newl->mode)) {
         sh_locker->nwrites++;
         if (newl->mode == DB_LOCK_WWRITE)
             f_set(&sh_locker->flags, DB_LOCKER_DIRTY);
@@ -1794,7 +1794,7 @@ out:
 
 err:
     if (!flags_isset(flags, DB_LOCK_UPGRADE | DB_LOCK_SWITCH))
-        LOCK_INIT(*lock);
+        lock_init(&(*lock));
 
 done:
     if (newl != NULL &&
@@ -1871,7 +1871,7 @@ static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
     DB_ASSERT(env, lock->gen == lockp->gen);
     if (lock->gen != lockp->gen) {
         __db_errx(env, __db_lock_invalid, "DB_LOCK->lock_put");
-        LOCK_INIT(*lock);
+        lock_init(&(*lock));
         return EINVAL;
     }
 
@@ -1879,7 +1879,7 @@ static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
     ret = __lock_put_internal(lt, lockp, lock->ndx, flags | DB_LOCK_UNLINK | DB_LOCK_FREE);
     OBJECT_UNLOCK(lt, region, lock->ndx);
 
-    LOCK_INIT(*lock);
+    lock_init(&(*lock));
 
     *runp = 0;
     if (ret == 0 && region->detect != DB_LOCK_NORUN &&
@@ -1925,7 +1925,7 @@ int __lock_downgrade(ENV *env, DB_LOCK *lock, db_lockmode_t new_mode, uint32_t f
 
     sh_locker = R_ADDR(&lt->reginfo, lockp->holder);
 
-    if (IS_WRITELOCK(lockp->mode) && !IS_WRITELOCK(new_mode))
+    if (lock_is_write(lockp->mode) && !lock_is_write(new_mode))
         sh_locker->nwrites--;
 
     lockp->mode = new_mode;
@@ -2079,7 +2079,7 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
         SH_LIST_REMOVE(lockp, locker_links, __db_lock);
         if (lockp->status == DB_LSTAT_HELD) {
             sh_locker->nlocks--;
-            if (IS_WRITELOCK(lockp->mode))
+            if (lock_is_write(lockp->mode))
                 sh_locker->nwrites--;
         }
     }
@@ -2433,7 +2433,7 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
             SH_LIST_INSERT_HEAD(&sh_parent->heldby, lp, locker_links, __db_lock);
             lp->holder = poff;
             sh_parent->nlocks++;
-            if (IS_WRITELOCK(lp->mode))
+            if (lock_is_write(lp->mode))
                 sh_parent->nwrites++;
         }
 
@@ -2624,7 +2624,7 @@ static int __lock_trade(ENV *env, DB_LOCK *lock, DB_LOCKER *new_locker)
     /* Add lock to its new locker. */
     SH_LIST_INSERT_HEAD(&new_locker->heldby, lp, locker_links, __db_lock);
     new_locker->nlocks++;
-    if (IS_WRITELOCK(lp->mode))
+    if (lock_is_write(lp->mode))
         new_locker->nwrites++;
     lp->holder = R_OFFSET(&lt->reginfo, new_locker);
 

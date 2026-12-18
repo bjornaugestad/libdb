@@ -84,7 +84,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
          * release all the transactional locks, including the handle
          * lock; mark the handle cleared explicitly.
          */
-        LOCK_INIT(dbp->handle_lock);
+        lock_init(&dbp->handle_lock);
         dbp->locker = NULL;
     } else if (IS_REAL_TXN(txn)) {
         /*

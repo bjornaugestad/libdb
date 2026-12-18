@@ -181,7 +181,7 @@ struct __epg {
     do {                                                                                           \
         (c)->csp = (c)->sp;                                                                        \
         (c)->csp->page = NULL;                                                                     \
-        LOCK_INIT((c)->csp->lock);                                                                 \
+        lock_init(&((c)->csp->lock));                                                                 \
     } while (0)
 
 #define BT_STK_ENTER(env, c, pagep, page_indx, l, mode, ret)                                       \
@@ -207,7 +207,7 @@ struct __epg {
             (c)->csp->page = NULL;                                                                 \
             (c)->csp->indx = (page_indx);                                                          \
             (c)->csp->entries = NUM_ENT(pagep);                                                    \
-            LOCK_INIT((c)->csp->lock);                                                             \
+            lock_init(&((c)->csp->lock));                                                             \
             (c)->csp->lock_mode = DB_LOCK_NG;                                                      \
         }                                                                                          \
     } while (0)
@@ -253,7 +253,7 @@ struct __epg {
                 BTREE_CURSOR *__cp;                                                                \
                 __cp = (BTREE_CURSOR *)(dbc)->internal;                                            \
                 __cp->sp->page = NULL;                                                             \
-                LOCK_INIT(__cp->sp->lock);                                                         \
+                lock_init(&__cp->sp->lock);                                                         \
                 if ((ret = __bam_stkrel(ndbc, 0)) != 0)                                            \
                     break;                                                                         \
             }                                                                                      \
@@ -277,7 +277,7 @@ struct __epg {
                 BTREE_CURSOR *__cp;                                                                \
                 __cp = (BTREE_CURSOR *)(dbc)->internal;                                            \
                 __cp->sp->page = NULL;                                                             \
-                LOCK_INIT(__cp->sp->lock);                                                         \
+                lock_init(&__cp->sp->lock);                                                         \
                 if ((ret = __bam_stkrel(ndbc, 0)) != 0)                                            \
                     break;                                                                         \
             }                                                                                      \

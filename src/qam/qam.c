@@ -343,7 +343,7 @@ int __qam_append(DBC *dbc, DBT *key, DBT *data)
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     cp = (QUEUE_CURSOR *)dbc->internal;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     /* Exclusive latch the meta page. */
     metapg = ((QUEUE *)dbp->q_internal)->q_meta;
@@ -416,7 +416,7 @@ again:
 
     cp->lock = lock;
     cp->lock_mode = DB_LOCK_WRITE;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     /* Put the item on the page and log it. */
     ret = __qam_pitem(dbc, page, QAM_RECNO_INDEX(dbp, pg, recno), recno, data);
@@ -588,7 +588,7 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     env = dbp->env;
     mpf = dbp->mpf;
     cp = (QUEUE_CURSOR *)dbc->internal;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
     meta_mode = 0;
@@ -830,7 +830,7 @@ dolock:
             if (QAM_BEFORE_FIRST(meta, cp->recno)) {
                 if (flags == DB_SET_RANGE || flags == DB_GET_BOTH_RANGE) {
                     cp->lock = lock;
-                    LOCK_INIT(lock);
+                    lock_init(&lock);
                     goto release_retry;
                 }
                 ret = DB_NOTFOUND;
@@ -856,7 +856,7 @@ dolock:
     pg = cp->page;
     cp->lock = lock;
     cp->lock_mode = lock_mode;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     if (!exact) {
 release_retry: /* Release locks and retry, if possible. */
@@ -1310,7 +1310,7 @@ static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     offp = endp;
     /* Save the lock on the current position of the cursor. */
     rlock = cp->lock;
-    LOCK_INIT(cp->lock);
+    lock_init(&cp->lock);
 
     if ((ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
         return ret;
@@ -1441,7 +1441,7 @@ static int __qamc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
     /* Discard any locks not acquired inside of a transaction. */
     ret = __TLPUT(dbc, cp->lock);
 
-    LOCK_INIT(cp->lock);
+    lock_init(&cp->lock);
     cp->page = NULL;
     cp->pgno = PGNO_INVALID;
     cp->indx = 0;

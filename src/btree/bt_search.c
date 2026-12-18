@@ -518,7 +518,7 @@ int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, in
     uint32_t get_mode;
     int ret, t_ret;
 
-    LOCK_INIT(lock);
+    lock_init(&lock);
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -547,7 +547,7 @@ try_again:
 retry:
     if (lock_mode == DB_LOCK_WRITE)
         get_mode = DB_MPOOL_DIRTY;
-    else if (LOCK_ISSET(lock) || !STD_LOCKING(dbc) || f_isset(dbc->flags, DBC_DOWNREV) ||
+    else if (lock_isset(&lock) || !STD_LOCKING(dbc) || f_isset(dbc->flags, DBC_DOWNREV) ||
              dbc->dbtype == DB_RECNO || f_isset(cp->flags, C_RECNUM))
         get_mode = 0;
     else
@@ -555,7 +555,7 @@ retry:
 
     BAM_GET_ROOT(dbc, root_pgno, h, get_mode, lock_mode, lock, ret);
     if (ret == DB_LOCK_NOTGRANTED && get_mode == DB_MPOOL_TRY) {
-        DB_ASSERT(dbp->env, !LOCK_ISSET(lock));
+        DB_ASSERT(dbp->env, !lock_isset(&lock));
         if ((ret = __db_lget(dbc, 0, root_pgno == PGNO_INVALID ? BAM_ROOT_PGNO(dbc) : root_pgno,
                              lock_mode, 0, &lock)) != 0)
             return ret;
@@ -620,7 +620,7 @@ retry:
             /* Drop the read lock if we got it above. */
             if ((ret = __LPUT(dbc, lock)) != 0)
                 return ret;
-        } else if (LOCK_ISSET(lock))
+        } else if (lock_isset(&lock))
             goto done;
         if (!STD_LOCKING(dbc)) {
             if (lock_mode != DB_LOCK_WRITE)
@@ -750,8 +750,8 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     t_ret = 0;
 
     BT_STK_CLR(cp);
-    LOCK_INIT(saved_lock);
-    LOCK_INIT(lock);
+    lock_init(&saved_lock);
+    lock_init(&lock);
     was_next = flags_isset(flags, SR_NEXT);
     wait = DB_LOCK_NOWAIT;
 
@@ -929,7 +929,7 @@ retry:
                 goto err;
             h = NULL;
             (void)__LPUT(dbc, lock);
-            LOCK_INIT(lock);
+            lock_init(&lock);
             from_opt = 0;
             start_pgno = PGNO_INVALID;
             opt_tries++;
@@ -953,7 +953,7 @@ retry:
                 goto err;
             h = NULL;
             (void)__LPUT(dbc, lock);
-            LOCK_INIT(lock);
+            lock_init(&lock);
             from_snap = 0;
             start_pgno = PGNO_INVALID;
             (void)__bam_rsnap_refresh(dbc);
@@ -1083,7 +1083,7 @@ get_next: /*
                     BT_STK_PUSH(env, cp, h, indx, lock, lock_mode, ret);
                     if (ret != 0)
                         goto err;
-                    LOCK_INIT(lock);
+                    lock_init(&lock);
                     h = cp->sp->page;
                     pg = GET_BINTERNAL(dbp, h, indx)->pgno;
                     level = LEVEL(h);
@@ -1097,7 +1097,7 @@ get_next: /*
                     h = cp->sp->page;
                     cp->sp->page = NULL;
                     lock = cp->sp->lock;
-                    LOCK_INIT(cp->sp->lock);
+                    lock_init(&cp->sp->lock);
                     if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
                         goto err;
                     goto next;
@@ -1180,7 +1180,7 @@ next:
             if (ret != 0)
                 goto err;
 
-            LOCK_INIT(lock);
+            lock_init(&lock);
             get_mode = DB_MPOOL_DIRTY;
             lock_mode = DB_LOCK_WRITE;
             getlock = 1;
@@ -1234,7 +1234,7 @@ next:
                 BT_STK_PUSH(env, cp, h, indx, lock, DB_LOCK_NG, ret);
                 if (ret != 0)
                     goto err;
-                LOCK_INIT(lock);
+                lock_init(&lock);
             } else {
                 /*
              * See if we want to save the tree so far.
@@ -1256,7 +1256,7 @@ do_del:
                 BT_STK_ENTER(env, cp, h, indx, lock, lock_mode, ret);
                 if (ret != 0)
                     goto err;
-                LOCK_INIT(lock);
+                lock_init(&lock);
             }
 
 lock_next:
@@ -1277,7 +1277,7 @@ lock_next:
                 if ((ret = __LPUT(dbc, lock)) != 0)
                     goto err;
                 lock = saved_lock;
-                LOCK_INIT(saved_lock);
+                lock_init(&saved_lock);
                 saved_level = MAXBTREELEVEL;
                 if (pg == saved_pg)
                     goto skip_lock;
@@ -1572,7 +1572,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
         if (epg->page != NULL) {
             if (flags_isset(flags, STK_CLRDBC) && cp->page == epg->page) {
                 cp->page = NULL;
-                LOCK_INIT(cp->lock);
+                lock_init(&cp->lock);
             }
             if ((t_ret = __memp_fput(mpf, dbc->thread_info, epg->page, dbc->priority)) != 0 &&
                 ret == 0)

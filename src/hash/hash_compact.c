@@ -387,7 +387,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
     pgs_done = 0;
     oldpage = NULL;
     dbc = NULL;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     if (local_txn && (ret = __txn_begin(dbp->env, ip, txn, &txn, 0)) != 0)
         return ret;

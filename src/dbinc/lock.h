@@ -66,15 +66,26 @@ extern "C" {
  * so we use an invalid region offset to indicate an invalid or unset lock.
  */
 #define LOCK_INVALID INVALID_ROFF
-#define LOCK_ISSET(lock) ((lock).off != LOCK_INVALID)
-#define LOCK_INIT(lock) ((lock).off = LOCK_INVALID)
+
+static inline int lock_isset(const DB_LOCK *lock)
+{
+    return lock->off != LOCK_INVALID;
+}
+
+static inline roff_t lock_init(DB_LOCK *lock)
+{
+    return lock->off = LOCK_INVALID;
+}
 
 /*
- * Macro to identify a write lock for the purpose of counting locks
+ * Identify a write lock for the purpose of counting locks
  * for the NUMWRITES option to deadlock detection.
  */
-#define IS_WRITELOCK(m)                                                                            \
-    ((m) == DB_LOCK_WRITE || (m) == DB_LOCK_WWRITE || (m) == DB_LOCK_IWRITE || (m) == DB_LOCK_IWR)
+static inline int lock_is_write(db_lockmode_t mode)
+{
+    return mode == DB_LOCK_WRITE || mode == DB_LOCK_WWRITE ||
+        mode == DB_LOCK_IWRITE || mode == DB_LOCK_IWR;
+}
 
 /*
  * Macros to lock/unlock the lock region as a whole. Mostly used for

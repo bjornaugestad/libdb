@@ -65,7 +65,7 @@ int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
         LOCK_CHECK_OFF(dbc->thread_info);
 
     cp = (BTREE_CURSOR *)dbc->internal;
-    LOCK_INIT(next_lock);
+    lock_init(&next_lock);
     next_pgno = PGNO_INVALID;
 
     /*
@@ -204,8 +204,8 @@ static int __bam_root(DBC *dbc, EPG *cp)
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     lp = rp = NULL;
-    LOCK_INIT(llock);
-    LOCK_INIT(rlock);
+    lock_init(&llock);
+    lock_init(&rlock);
 
     /* Yeah, right. */
     if (cp->page->level >= MAXBTREELEVEL) {
@@ -330,7 +330,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     alloc_rp = lp = rp = tp = NULL;
-    LOCK_INIT(rplock);
+    lock_init(&rplock);
     ret = -1;
 
     /*

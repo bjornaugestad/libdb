@@ -214,7 +214,7 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
 
     dbp->locker = NULL;
     dbp->alt_close = NULL;
-    LOCK_INIT(dbp->handle_lock);
+    lock_init(&dbp->handle_lock);
 
     {
         uint32_t cqi;

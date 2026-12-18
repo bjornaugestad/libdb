@@ -428,9 +428,9 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     dbc = NULL;
     meta = NULL;
     mmeta = NULL;
-    LOCK_INIT(lock);
-    LOCK_INIT(metalock);
-    LOCK_INIT(mmlock);
+    lock_init(&lock);
+    lock_init(&metalock);
+    lock_init(&mmlock);
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
         return ret;

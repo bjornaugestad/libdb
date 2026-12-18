@@ -352,8 +352,8 @@ err:
     for (done = 0; !done;) {
         /* Initialize. */
         parent = child = NULL;
-        LOCK_INIT(p_lock);
-        LOCK_INIT(c_lock);
+        lock_init(&p_lock);
+        lock_init(&c_lock);
 
         /* Get the root. */
         root_pgno = cp->root;

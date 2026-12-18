@@ -30,7 +30,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
     int i, ret, t_ret;
     uint32_t count, next_region, region_size;
 
-    LOCK_INIT(lock);
+    lock_init(&lock);
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     count = 0;

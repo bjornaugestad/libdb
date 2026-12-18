@@ -247,7 +247,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
      * files.
      */
     if (!f_isset(dbp->flags, DB_AM_RECOVER) && (fname != NULL || dname != NULL) &&
-        LOCK_ISSET(dbp->handle_lock)) {
+        lock_isset(&dbp->handle_lock)) {
         if (IS_REAL_TXN(txn))
             ret = __txn_lockevent(env, txn, dbp, &dbp->handle_lock, dbp->locker);
         else if (LOCKING_ON(env) && !f2_isset(dbp, DB2_AM_EXCL))
@@ -618,8 +618,8 @@ int __db_reopen(DBC *arg_dbc)
     old_page = new_page = NULL;
     mdbp = NULL;
 
-    LOCK_INIT(new_lock);
-    LOCK_INIT(old_lock);
+    lock_init(&new_lock);
+    lock_init(&old_lock);
 
     /*
      * This must be done in the context of a transaction.  If the
@@ -741,7 +741,7 @@ static int __db_handle_lock(DB *dbp)
 
     if ((ret = __lock_id(env, NULL, &dbp->locker)) != 0)
         goto err;
-    LOCK_INIT(dbp->handle_lock);
+    lock_init(&dbp->handle_lock);
     if ((ret = __fop_lock_handle(env, dbp, dbp->locker, DB_LOCK_WRITE, NULL, 0)) != 0)
         goto err;
 

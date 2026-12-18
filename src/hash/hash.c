@@ -1156,7 +1156,7 @@ static int __ham_expand_table(DBC *dbc)
     if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
         return ret;
 
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
     mmeta = (DBMETA *)hcp->hdr;
     mpgno = mmeta->pgno;
     h = NULL;
@@ -2062,7 +2062,7 @@ static int __hamc_writelock( DBC *dbc)
 
     hcp = (HASH_CURSOR *)dbc->internal;
     ret = 0;
-    if ((!LOCK_ISSET(hcp->lock) || hcp->lock_mode != DB_LOCK_WRITE)) {
+    if ((!lock_isset(&hcp->lock) || hcp->lock_mode != DB_LOCK_WRITE)) {
         tmp_lock = hcp->lock;
         if ((ret = __ham_lock_bucket(dbc, DB_LOCK_WRITE)) == 0 && tmp_lock.mode != DB_LOCK_WWRITE)
             ret = __LPUT(dbc, tmp_lock);

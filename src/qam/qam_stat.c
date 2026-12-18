@@ -36,7 +36,7 @@ int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
 
     dbp = dbc->dbp;
 
-    LOCK_INIT(lock);
+    lock_init(&lock);
     mpf = dbp->mpf;
     sp = NULL;
     t = dbp->q_internal;

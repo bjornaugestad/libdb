@@ -187,8 +187,8 @@ int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     t = dbp->bt_internal;
     stack = 0;
     save_npgno = save_ppgno = PGNO_INVALID;
-    LOCK_INIT(next_lock);
-    LOCK_INIT(prev_lock);
+    lock_init(&next_lock);
+    lock_init(&prev_lock);
 
     /*
      * The semantics of cursors during delete are as follows: in
@@ -289,7 +289,7 @@ retry:
              */
             stack = 0;
             cp->page = NULL;
-            LOCK_INIT(cp->lock);
+            lock_init(&cp->lock);
             cp->lock_mode = DB_LOCK_NG;
         }
     } else {

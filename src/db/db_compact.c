@@ -284,7 +284,7 @@ static int __db_free_freelist(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     DB_LOCK lock;
     int auto_commit, ret, t_ret;
 
-    LOCK_INIT(lock);
+    lock_init(&lock);
     auto_commit = ret = 0;
 
     /*
@@ -355,7 +355,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
 
     DB_ASSERT(NULL, dbc != NULL);
     dbp = dbc->dbp;
-    LOCK_INIT(lock);
+    lock_init(&lock);
 
     /*
      * We want to free a page that lives in the part of the file that
@@ -537,7 +537,7 @@ int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_d
 
     dbp = dbc->dbp;
     page = NULL;
-    LOCK_INIT(lock);
+    lock_init(&lock);
     have_lock = ppg == NULL;
 
     if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &page)) != 0)
@@ -660,7 +660,7 @@ int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_
 
     dbp = dbc->dbp;
     mpf = dbp->mpf;
-    LOCK_INIT(metalock);
+    lock_init(&metalock);
 
 #ifdef HAVE_HASH
     if (dbp->type == DB_HASH) {
@@ -804,8 +804,8 @@ int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
     PAGE *np = NULL, *pp = NULL;
     int ret = 0, t_ret;
 
-    LOCK_INIT(npl);
-    LOCK_INIT(ppl);
+    lock_init(&npl);
+    lock_init(&ppl);
     mpf = dbp->mpf;
 
     /*

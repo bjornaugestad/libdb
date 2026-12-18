@@ -130,7 +130,7 @@ int __dbc_close(DBC *dbc)
      * some cases, such as idup'ed read cursors and secondary update
      * cursors, a cursor in a CDB environment may not have a lock at all.
      */
-    if (LOCK_ISSET(dbc->mylock)) {
+    if (lock_isset(&dbc->mylock)) {
         if ((t_ret = __LPUT(dbc, dbc->mylock)) != 0 && ret == 0)
             ret = t_ret;
 
