@@ -238,14 +238,22 @@ retry:
     if (f_isset(cp->flags, C_RENUMBER)) {
         /* If we are going to drop the page, lock its neighbors. */
         if (STD_LOCKING(dbc) && NUM_ENT(cp->page) == 1 && PGNO(cp->page) != BAM_ROOT_PGNO(dbc)) {
-            if ((npgno = NEXT_PGNO(cp->page)) != PGNO_INVALID)
-                TRY_LOCK(dbc, npgno, save_npgno, next_lock, DB_LOCK_WRITE, retry);
-            if (ret != 0)
-                goto err;
-            if ((ppgno = PREV_PGNO(cp->page)) != PGNO_INVALID)
-                TRY_LOCK(dbc, ppgno, save_ppgno, prev_lock, DB_LOCK_WRITE, retry);
-            if (ret != 0)
-                goto err;
+            if ((npgno = NEXT_PGNO(cp->page)) != PGNO_INVALID) {
+                bool retry_lock;
+                ret = __bam_try_lock(dbc, NULL, npgno, &save_npgno, &next_lock, DB_LOCK_WRITE, &retry_lock);
+                if (ret != 0)
+                    goto err;
+                if (retry_lock)
+                    goto retry;
+            }
+            if ((ppgno = PREV_PGNO(cp->page)) != PGNO_INVALID) {
+                bool retry_lock;
+                ret = __bam_try_lock(dbc, NULL, ppgno, &save_ppgno, &prev_lock, DB_LOCK_WRITE, &retry_lock);
+                if (ret != 0)
+                    goto err;
+                if (retry_lock)
+                    goto retry;
+            }
         }
         /* Delete the item, adjust the counts, adjust the cursors. */
         if ((ret = __bam_ditem(dbc, cp->page, cp->indx)) != 0)

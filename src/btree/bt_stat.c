@@ -75,7 +75,7 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     }
 
     /* Get the root page. */
-    BAM_GET_ROOT(dbc, pgno, h, 0, DB_LOCK_READ, lock, ret);
+    ret = __bam_get_root_page(dbc, &pgno, &h, 0, DB_LOCK_READ, &lock);
     if (ret != 0)
         goto err;
     DB_ASSERT(env, h != NULL);
@@ -134,7 +134,7 @@ meta_only:
     }
     if (flags == DB_FAST_STAT) {
         if (dbp->type == DB_RECNO || (dbp->type == DB_BTREE && f_isset(dbp->flags, DB_AM_RECNUM))) {
-            BAM_GET_ROOT(dbc, pgno, h, 0, DB_LOCK_READ, lock, ret);
+            ret = __bam_get_root_page(dbc, &pgno, &h, 0, DB_LOCK_READ, &lock);
             if (ret != 0)
                 goto err;
 
@@ -507,7 +507,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     already_put = 0;
     lock_init(&lock);
 
-    BAM_GET_ROOT(dbc, root_pgno, h, 0, mode, lock, ret);
+    ret = __bam_get_root_page(dbc, &root_pgno, &h, 0, mode, &lock);
     if (ret != 0)
         goto err1;
 

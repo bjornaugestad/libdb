@@ -416,7 +416,7 @@ int __bam_nrecs(DBC *dbc, db_recno_t *rep)
     lock_init(&lock);
 
     pgno = PGNO_INVALID;
-    BAM_GET_ROOT(dbc, pgno, h, 0, DB_LOCK_READ, lock, ret);
+    ret = __bam_get_root_page(dbc, &pgno, &h, 0, DB_LOCK_READ, &lock);
     if (ret != 0)
         goto err;
     DB_ASSERT(dbp->env, h != NULL);

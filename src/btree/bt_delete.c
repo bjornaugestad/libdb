@@ -357,7 +357,8 @@ err:
 
         /* Get the root. */
         root_pgno = cp->root;
-        BAM_GET_ROOT(dbc, root_pgno, parent, DB_MPOOL_DIRTY, DB_LOCK_WRITE, p_lock, ret);
+        ret = __bam_get_root_page(dbc, &root_pgno, &parent, DB_MPOOL_DIRTY, DB_LOCK_WRITE,
+                                  &p_lock);
 
         DB_ASSERT(dbp->env, parent != NULL);
         if (ret != 0 || NUM_ENT(parent) != 1)

@@ -55,6 +55,76 @@ static int __bam_opt_child(DBC *, const DBT *, PAGE *, db_pgno_t *);
 static int __bam_opt_descend (DBC *, const DBT *, db_pgno_t, BH_SAMPLE *, db_pgno_t *);
 
 /*
+ * __bam_get_root_page --
+ * The root page of a subdatabase may move during DB->compact.
+ * The dbp->mpf->mfp->revision will be incremented every time
+ * a subdatabase root or meta page moves.  If this is the case then
+ * we must call __db_reopen to read the master database to find it.
+ * We leave the loop only by breaking out if we do not have a subdb
+ * or we are sure we have the right revision.
+ *
+ * It must be guaranteed that we cannot read an old root pgno and a current
+ * revision number.  The global revision number and DB handle information
+ * are only updated while holding the latches and locks of the master
+ * database pages.  If another thread is synchronizing the DB handle with
+ * the master database it will exclusively latch both the old and new pages
+ * so we will synchronize on that.
+ */
+int __bam_get_root_page(DBC *dbc, db_pgno_t *rootp, PAGE **pagep, uint32_t get_mode,
+                        db_lockmode_t lock_mode, DB_LOCK *lockp)
+{
+    for (;;) {
+        BTREE *t = dbc->dbp->bt_internal;
+        BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+        db_pgno_t root;
+        uint32_t revision = 0;
+        int ret;
+
+        if (*rootp == PGNO_INVALID) {
+            if (cp->root == PGNO_INVALID) {
+                root = t->bt_root;
+                revision = t->revision;
+            } else
+                root = *rootp = cp->root;
+        } else
+            root = *rootp;
+
+        if (STD_LOCKING(dbc) &&
+            (lock_mode == DB_LOCK_WRITE || f_isset(dbc->flags, DBC_DOWNREV) ||
+             dbc->dbtype == DB_RECNO || f_isset(cp->flags, C_RECNUM))) {
+            ret = __db_lget(dbc, 0, root, lock_mode, 0, lockp);
+            if (ret != 0)
+                return ret;
+        }
+
+        ret = __memp_fget(dbc->dbp->mpf, &root, dbc->thread_info, dbc->txn, get_mode, pagep);
+        if (ret == 0) {
+            if (root == *rootp)
+                return 0;
+            if (f_isset(dbc->flags, DBC_OPD) || !f_isset(dbc->dbp->flags, DB_AM_SUBDB) ||
+                (t->bt_root == root &&
+                 (LEVEL(*pagep) == LEAFLEVEL ||
+                  TYPE(*pagep) == (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO)) &&
+                 revision == dbc->dbp->mpf->mfp->revision)) {
+                *rootp = root;
+                return 0;
+            }
+            ret = __memp_fput(dbc->dbp->mpf, dbc->thread_info, *pagep, dbc->priority);
+            if (ret != 0)
+                return ret;
+        } else if (ret != DB_PAGE_NOTFOUND)
+            return ret;
+
+        ret = __LPUT(dbc, *lockp);
+        if (ret != 0)
+            return ret;
+        ret = __db_reopen(dbc);
+        if (ret != 0)
+            return ret;
+    }
+}
+
+/*
  *	The optimistic (pin-free) interior descent of RFC 0007 phase 1.
  *
  *	OFF BY DEFAULT.  Set DB_OPTREAD in the environment to enable it.
@@ -555,7 +625,7 @@ retry:
     else
         get_mode = DB_MPOOL_TRY;
 
-    BAM_GET_ROOT(dbc, root_pgno, h, get_mode, lock_mode, lock, ret);
+    ret = __bam_get_root_page(dbc, &root_pgno, &h, get_mode, lock_mode, &lock);
     if (ret == DB_LOCK_NOTGRANTED && get_mode == DB_MPOOL_TRY) {
         DB_ASSERT(dbp->env, !lock_isset(&lock));
         if ((ret = __db_lget(dbc, 0, root_pgno == PGNO_INVALID ? BAM_ROOT_PGNO(dbc) : root_pgno,

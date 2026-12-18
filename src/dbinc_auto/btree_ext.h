@@ -2,6 +2,8 @@
 #ifndef _btree_ext_h_
 #define _btree_ext_h_
 
+#include <stdbool.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -102,6 +104,8 @@ int __bam_adjust(DBC *, int32_t);
 int __bam_nrecs(DBC *, db_recno_t *);
 db_recno_t __bam_total(DB *, PAGE *);
 int __bam_get_root(DBC *, db_pgno_t, int, uint32_t, int *);
+int __bam_get_root_page(DBC *, db_pgno_t *, PAGE **, uint32_t, db_lockmode_t, DB_LOCK *);
+int __bam_try_lock(DBC *, DBC *, db_pgno_t, db_pgno_t *, DB_LOCK *, db_lockmode_t, bool *);
 int __bam_search(DBC *, db_pgno_t, const DBT *, uint32_t, int, db_recno_t *, int *);
 int __bam_stkrel(DBC *, uint32_t);
 int __bam_stkgrow(ENV *, BTREE_CURSOR *);

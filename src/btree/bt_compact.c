@@ -16,6 +16,42 @@
 #include "dbinc/txn.h"
 
 /*
+ * Avoid undetectable deadlocks by not blocking on a lock while holding
+ * latched pages. On contention, release the overlapping stacks
+ * (ndbc before dbc), acquire the lock and tell the caller to restart.
+ */
+int __bam_try_lock(DBC *dbc, DBC *ndbc, db_pgno_t pgno, db_pgno_t *saved_pgnop,
+                   DB_LOCK *lockp, db_lockmode_t lock_mode, bool *retryp)
+{
+    *retryp = false;
+    if (pgno == *saved_pgnop)
+        return 0;
+
+    int ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno, lock_mode, DB_LOCK_NOWAIT, lockp);
+    if (ret == 0) {
+        *saved_pgnop = pgno;
+        return 0;
+    }
+    if (ret != DB_LOCK_NOTGRANTED && ret != DB_LOCK_DEADLOCK)
+        return ret;
+
+    if (ndbc != NULL) {
+        BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+        cp->sp->page = NULL;
+        lock_init(&cp->sp->lock);
+        if ((ret = __bam_stkrel(ndbc, 0)) != 0)
+            return ret;
+    }
+    if ((ret = __bam_stkrel(dbc, 0)) != 0)
+        return ret;
+    if ((ret = __db_lget(dbc, LCK_COUPLE_ALWAYS, pgno, lock_mode, 0, lockp)) != 0)
+        return ret;
+    *saved_pgnop = pgno;
+    *retryp = true;
+    return 0;
+}
+
+/*
  * swap a page which is
  *    the root of an off page dup tree or the head of an overflow.
  * The page is reference by the pg/indx passed in.
@@ -358,9 +394,12 @@ static int __bam_savekey(DBC *dbc, int next, DBT *start)
         }
         pg = NULL;
         if (level - 1 == LEAFLEVEL) {
-            TRY_LOCK(dbc, pgno, saved_pgno, lock, DB_LOCK_READ, retry);
+            bool retry_lock;
+            ret = __bam_try_lock(dbc, NULL, pgno, &saved_pgno, &lock, DB_LOCK_READ, &retry_lock);
             if (ret != 0)
                 goto err;
+            if (retry_lock)
+                goto retry;
         }
         if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &pg)) != 0)
             goto err;
@@ -453,7 +492,7 @@ new_txn:
      * Searching an empty RECNO tree will return NOTFOUND below and loop.
      */
     pgno = PGNO_INVALID;
-    BAM_GET_ROOT(dbc, pgno, root, 0, DB_LOCK_READ, root_lock, ret);
+    ret = __bam_get_root_page(dbc, &pgno, &root, 0, DB_LOCK_READ, &root_lock);
     if (ret != 0)
         goto err;
 
@@ -784,7 +823,7 @@ free_page:
     c_data->compact_pages--;
     if (level != 0) {
         db_pgno_t pgno = PGNO_INVALID;
-        BAM_GET_ROOT(ndbc, pgno, npg, 0, DB_LOCK_READ, root_lock, ret);
+        ret = __bam_get_root_page(ndbc, &pgno, &npg, 0, DB_LOCK_READ, &root_lock);
         if (ret != 0)
             goto err;
         DB_ASSERT(dbp->env, npg != NULL);
@@ -1448,7 +1487,7 @@ fits:
             db_pgno_t pgno = PGNO_INVALID;
             DB_LOCK root_lock;
             lock_init(&root_lock);
-            BAM_GET_ROOT(ndbc, pgno, npg, 0, DB_LOCK_READ, root_lock, ret);
+            ret = __bam_get_root_page(ndbc, &pgno, &npg, 0, DB_LOCK_READ, &root_lock);
             if (ret != 0)
                 goto err;
             if (level == LEVEL(npg))
@@ -1763,14 +1802,20 @@ retry:
                 isdone = 1;
             else {
                 if (npgno != PGNO_INVALID) {
-                    TRY_LOCK(dbc, npgno, saved_pgno, next_lock, DB_LOCK_WRITE, retry);
+                    bool retry_lock;
+                    ret = __bam_try_lock(dbc, NULL, npgno, &saved_pgno, &next_lock, DB_LOCK_WRITE, &retry_lock);
                     if (ret != 0)
                         goto err;
+                    if (retry_lock)
+                        goto retry;
                 }
                 if (PREV_PGNO(pg) != PGNO_INVALID) {
-                    TRY_LOCK(dbc, PREV_PGNO(pg), prev_pgno, prev_lock, DB_LOCK_WRITE, retry);
+                    bool retry_lock;
+                    ret = __bam_try_lock(dbc, NULL, PREV_PGNO(pg), &prev_pgno, &prev_lock, DB_LOCK_WRITE, &retry_lock);
                     if (ret != 0)
                         goto err;
+                    if (retry_lock)
+                        goto retry;
                 }
                 if ((ret = __bam_dpages(dbc, 0, BTD_RELINK)) != 0)
                     goto err;
@@ -1874,9 +1919,12 @@ retry:
 
         if (check_trunc && PGNO(pg) > c_data->compact_truncate) {
             if (PREV_PGNO(pg) != PGNO_INVALID) {
-                TRY_LOCK2(dbc, ndbc, PREV_PGNO(pg), prev_pgno, prev_lock, DB_LOCK_WRITE, retry);
+                bool retry_lock;
+                ret = __bam_try_lock(dbc, ndbc, PREV_PGNO(pg), &prev_pgno, &prev_lock, DB_LOCK_WRITE, &retry_lock);
                 if (ret != 0)
                     goto err1;
+                if (retry_lock)
+                    goto retry;
             }
             /* Try to swap to a lower numbered page. */
             if ((ret = __db_exchange_page(dbc, &cp->csp->page, ncp->csp->page, PGNO_INVALID,
@@ -1953,9 +2001,14 @@ retry:
         /* If we remove the next page, then we need its next locked. */
         npgno = NEXT_PGNO(ncp->csp->page);
         if (npgno != PGNO_INVALID) {
-            TRY_LOCK2(dbc, ndbc, npgno, nnext_pgno, nnext_lock, DB_LOCK_WRITE, retry);
+            bool retry_lock = false;
+            /* Preserve an earlier merge error if the lock is already held. */
+            if (npgno != nnext_pgno)
+                ret = __bam_try_lock(dbc, ndbc, npgno, &nnext_pgno, &nnext_lock, DB_LOCK_WRITE, &retry_lock);
             if (ret != 0)
                 goto err1;
+            if (retry_lock)
+                goto retry;
         }
         /*lint -e{794} */
         if ((ret = __bam_merge(dbc, ndbc, factor, stop, c_data, &isdone, &pgs_done)) != 0)
@@ -2022,14 +2075,20 @@ retry:
         if (P_FREESPACE(dbp, pg) <= factor) {
             if (check_trunc && PGNO(pg) > c_data->compact_truncate) {
                 if (PREV_PGNO(pg) != PGNO_INVALID) {
-                    TRY_LOCK(dbc, PREV_PGNO(pg), prev_pgno, prev_lock, DB_LOCK_WRITE, retry);
+                    bool retry_lock;
+                    ret = __bam_try_lock(dbc, NULL, PREV_PGNO(pg), &prev_pgno, &prev_lock, DB_LOCK_WRITE, &retry_lock);
                     if (ret != 0)
                         goto err1;
+                    if (retry_lock)
+                        goto retry;
                 }
                 if (npgno != PGNO_INVALID) {
-                    TRY_LOCK(dbc, npgno, saved_pgno, next_lock, DB_LOCK_WRITE, retry);
+                    bool retry_lock;
+                    ret = __bam_try_lock(dbc, NULL, npgno, &saved_pgno, &next_lock, DB_LOCK_WRITE, &retry_lock);
                     if (ret != 0)
                         goto err1;
+                    if (retry_lock)
+                        goto retry;
                 }
                 /* Get a fresh low numbered page. */
                 pgno = PGNO(pg);
@@ -2121,9 +2180,12 @@ retry:
         }
 
         /* Lock and get the next page. */
-        TRY_LOCK(dbc, npgno, saved_pgno, saved_lock, DB_LOCK_WRITE, retry);
+        bool retry_lock;
+        ret = __bam_try_lock(dbc, NULL, npgno, &saved_pgno, &saved_lock, DB_LOCK_WRITE, &retry_lock);
         if (ret != 0)
             goto err1;
+        if (retry_lock)
+            goto retry;
         if ((ret = __LPUT(dbc, ncp->lock)) != 0)
             goto err1;
         ncp->lock = saved_lock;
@@ -2136,9 +2198,12 @@ retry:
 
         if (check_trunc && PGNO(pg) > c_data->compact_truncate) {
             if (PREV_PGNO(pg) != PGNO_INVALID) {
-                TRY_LOCK(dbc, PREV_PGNO(pg), prev_pgno, prev_lock, DB_LOCK_WRITE, retry);
+                bool retry_prev_lock;
+                ret = __bam_try_lock(dbc, NULL, PREV_PGNO(pg), &prev_pgno, &prev_lock, DB_LOCK_WRITE, &retry_prev_lock);
                 if (ret != 0)
                     goto err1;
+                if (retry_prev_lock)
+                    goto retry;
             }
             pgno = PGNO(pg);
             /* Get a fresh low numbered page. */
@@ -2160,9 +2225,12 @@ retry:
 
         npgno = NEXT_PGNO(npg);
         if (npgno != PGNO_INVALID) {
-            TRY_LOCK(dbc, npgno, nnext_pgno, nnext_lock, DB_LOCK_WRITE, retry);
+            bool retry_next_lock;
+            ret = __bam_try_lock(dbc, NULL, npgno, &nnext_pgno, &nnext_lock, DB_LOCK_WRITE, &retry_next_lock);
             if (ret != 0)
                 goto err1;
+            if (retry_next_lock)
+                goto retry;
         }
 
         /* copy the common parent to the stack. */

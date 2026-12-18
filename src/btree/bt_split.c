@@ -141,9 +141,12 @@ retry:
          * its PREV.
          */
         if (ISLEAF(cp->csp->page) && (pgno = NEXT_PGNO(cp->csp->page)) != PGNO_INVALID) {
-            TRY_LOCK(dbc, pgno, next_pgno, next_lock, DB_LOCK_WRITE, retry);
+            bool retry_lock;
+            ret = __bam_try_lock(dbc, NULL, pgno, &next_pgno, &next_lock, DB_LOCK_WRITE, &retry_lock);
             if (ret != 0)
                 goto err;
+            if (retry_lock)
+                goto retry;
         }
         ret = cp->csp[0].page->pgno == root_pgno ? __bam_root(dbc, &cp->csp[0])
                                                  : __bam_page(dbc, &cp->csp[-1], &cp->csp[0]);
