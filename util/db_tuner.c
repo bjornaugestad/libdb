@@ -749,7 +749,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         else if (in_key == INSERT_SLOT)
             needed += sizeof(db_indx_t);
         else if (in_key == INSERT_NORMAL)
-            needed += BKEYDATA_PSIZE(key_sz);
+            needed += bkeydata_psize(key_sz);
     }
 
     if (is_big_data) {
@@ -776,7 +776,7 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
         else if (in_data == INSERT_BDUPLICATE)
             needed += BOVERFLOW_PSIZE;
         else if (in_data == INSERT_NORMAL)
-            needed += BKEYDATA_PSIZE(data_sz);
+            needed += bkeydata_psize(data_sz);
     }
 
     if (needed == 0)
@@ -825,7 +825,7 @@ static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNE
             return ret;
         }
     } else
-        needed += BKEYDATA_PSIZE(data_sz);
+        needed += bkeydata_psize(data_sz);
 
     if (needed == 0)
         return EXIT_INSERT_ZERO_NEED;
@@ -998,8 +998,8 @@ static int sum_opd_page_data_entries(DB *dbp, PAGE *h)
 static int item_space(DB *dbp, PAGE *h, db_indx_t indx)
 {
     return (B_TYPE(get_bkeydata(dbp, h, indx)->type) == B_KEYDATA
-                ? BKEYDATA_PSIZE(get_bkeydata(dbp, h, indx)->len)
-                : BKEYDATA_PSIZE(get_boverflow(dbp, h, indx)->tlen));
+                ? bkeydata_psize(get_bkeydata(dbp, h, indx)->len)
+                : bkeydata_psize(get_boverflow(dbp, h, indx)->tlen));
 }
 
 /* The actual length of a item. */

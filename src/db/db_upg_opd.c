@@ -188,11 +188,11 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
     switch (TYPE(page)) {
     case P_IBTREE:
         child_bi = get_binternal(dbp, page, 0);
-        if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(child_bi->len)) {
+        if (p_freespace(dbp, ipage) < binternal_psize(child_bi->len)) {
             *nomemp = 1;
             return 0;
         }
-        inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(child_bi->len);
+        inp[indx] = HOFFSET(ipage) -= binternal_size(child_bi->len);
         p = p_entry(dbp, ipage, indx);
 
         bi.len = child_bi->len;
@@ -212,11 +212,11 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         child_bk = get_bkeydata(dbp, page, 0);
         switch (B_TYPE(child_bk->type)) {
         case B_KEYDATA:
-            if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(child_bk->len)) {
+            if (p_freespace(dbp, ipage) < binternal_psize(child_bk->len)) {
                 *nomemp = 1;
                 return 0;
             }
-            inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(child_bk->len);
+            inp[indx] = HOFFSET(ipage) -= binternal_size(child_bk->len);
             p = p_entry(dbp, ipage, indx);
 
             bi.len = child_bk->len;
@@ -228,11 +228,11 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
             memcpy(p, child_bk->data, child_bk->len);
             break;
         case B_OVERFLOW:
-            if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(BOVERFLOW_SIZE)) {
+            if (p_freespace(dbp, ipage) < binternal_psize(BOVERFLOW_SIZE)) {
                 *nomemp = 1;
                 return 0;
             }
-            inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(BOVERFLOW_SIZE);
+            inp[indx] = HOFFSET(ipage) -= binternal_size(BOVERFLOW_SIZE);
             p = p_entry(dbp, ipage, indx);
 
             bi.len = BOVERFLOW_SIZE;
@@ -267,7 +267,7 @@ static int __db_build_ri(DB *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *n
     db_indx_t *inp;
 
     inp = p_inp(dbp, ipage);
-    if (P_FREESPACE(dbp, ipage) < RINTERNAL_PSIZE) {
+    if (p_freespace(dbp, ipage) < RINTERNAL_PSIZE) {
         *nomemp = 1;
         return 0;
     }

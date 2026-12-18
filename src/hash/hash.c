@@ -1727,7 +1727,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
     while (hcp->pgno != PGNO_INVALID) {
         /* Are we looking for space to insert an item. */
         if (hcp->seek_size != 0 && hcp->seek_found_page == PGNO_INVALID &&
-            hcp->seek_size < P_FREESPACE(dbp, hcp->page)) {
+            hcp->seek_size < p_freespace(dbp, hcp->page)) {
             hcp->seek_found_page = hcp->pgno;
             hcp->seek_found_indx = NDX_INVALID;
         }

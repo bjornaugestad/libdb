@@ -263,7 +263,7 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
         if (off < hoff || (uint32_t)off + SSZA(BINTERNAL, data) > psize)                           \
             return DB_MPOOL_RETRY;                                                               \
         (bip) = (BINTERNAL *)((uint8_t *)(h) + off);                                              \
-        if ((uint32_t)off + BINTERNAL_SIZE((bip)->len) > psize)                                    \
+        if ((uint32_t)off + binternal_size((bip)->len) > psize)                                    \
             return DB_MPOOL_RETRY;                                                               \
     } while (0)
 

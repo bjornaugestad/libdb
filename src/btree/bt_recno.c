@@ -309,7 +309,7 @@ retry:
         bk.len = 0;
         DB_INIT_DBT(hdr, &bk, SSZA(BKEYDATA, data));
         DB_INIT_DBT(data, "", 0);
-        if ((ret = __db_pitem(dbc, cp->page, cp->indx, BKEYDATA_SIZE(0), &hdr, &data)) != 0)
+        if ((ret = __db_pitem(dbc, cp->page, cp->indx, bkeydata_size(0), &hdr, &data)) != 0)
             goto err;
     }
 

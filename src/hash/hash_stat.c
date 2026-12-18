@@ -212,10 +212,10 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
          * is a bucket.
          */
         if (PREV_PGNO(pagep) == PGNO_INVALID)
-            sp->hash_bfree += P_FREESPACE(dbp, pagep);
+            sp->hash_bfree += p_freespace(dbp, pagep);
         else {
             sp->hash_overflows++;
-            sp->hash_ovfl_free += P_FREESPACE(dbp, pagep);
+            sp->hash_ovfl_free += p_freespace(dbp, pagep);
         }
         top = NUM_ENT(pagep);
         /* Correct for on-page duplicates and deleted items. */
@@ -260,7 +260,7 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
         break;
     case P_OVERFLOW:
         sp->hash_bigpages++;
-        sp->hash_big_bfree += P_OVFLSPACE(dbp, dbp->pgsize, pagep);
+        sp->hash_big_bfree += p_ovflspace(dbp, dbp->pgsize, pagep);
         break;
     default:
         return (__db_pgfmt(dbp->env, PGNO(pagep)));

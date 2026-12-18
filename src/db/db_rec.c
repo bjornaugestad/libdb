@@ -2583,11 +2583,11 @@ err:
             case P_LRECNO:
             case P_LDUP:
                 bk = get_bkeydata(file_dbp, pagep, indx);
-                size = BITEM_SIZE(bk);
+                size = bitem_size(bk);
                 break;
 
             case P_IBTREE:
-                size = BINTERNAL_SIZE(get_binternal(file_dbp, pagep, indx)->len);
+                size = binternal_size(get_binternal(file_dbp, pagep, indx)->len);
                 break;
             case P_IRECNO:
                 size = RINTERNAL_SIZE;

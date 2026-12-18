@@ -90,7 +90,7 @@ int __ham_item(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 recheck:
     /* Check if we are looking for space in which to insert an item. */
     if (hcp->seek_size != 0 && hcp->seek_found_page == PGNO_INVALID &&
-        hcp->seek_size < P_FREESPACE(dbp, hcp->page)) {
+        hcp->seek_size < p_freespace(dbp, hcp->page)) {
         hcp->seek_found_page = hcp->pgno;
         hcp->seek_found_indx = NDX_INVALID;
     }
@@ -432,7 +432,7 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
     increase = ksize + dsize;
 
     DB_ASSERT(dbp->env, indxp != NULL && *indxp != NDX_INVALID);
-    DB_ASSERT(dbp->env, P_FREESPACE(dbp, p) >= dsize + ksize + 2 * sizeof(db_indx_t));
+    DB_ASSERT(dbp->env, p_freespace(dbp, p) >= dsize + ksize + 2 * sizeof(db_indx_t));
     indx = *indxp;
 
     /* Special case if the page is empty or inserting at end of page.*/
@@ -1288,7 +1288,7 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
 
     newlen = (is_plus ? len + change : len - change);
     if (is_big || beyond_eor || ISBIG(hcp, newlen) ||
-        (is_plus && change > P_FREESPACE(dbp, hcp->page))) {
+        (is_plus && change > p_freespace(dbp, hcp->page))) {
         /*
          * If we are in cases 4 or 5 then is_plus will be true.
          * If we don't have a transaction then we cannot roll back,
@@ -1324,7 +1324,7 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
              * be sure that the page has been read.
              */
             if (hcp->stream_start_pgno != off_pgno || hcp->stream_off > dbt->doff ||
-                dbt->doff > hcp->stream_off + P_MAXSPACE(dbp, dbp->pgsize)) {
+                dbt->doff > hcp->stream_off + p_maxspace(dbp, dbp->pgsize)) {
                 memset(&tdata, 0, sizeof(DBT));
                 tdata.doff = dbt->doff - 1;
                 /*
@@ -1643,7 +1643,7 @@ next_page:
          * to a page, so we may leave some space if there is a big
          * variation in record size.
          */
-        while (P_FREESPACE(dbp, to_pagep) < len) {
+        while (p_freespace(dbp, to_pagep) < len) {
             to_pgno = NEXT_PGNO(to_pagep);
             if (to_pgno == PGNO_INVALID) {
                 next_pagep = to_pagep;
@@ -1776,7 +1776,7 @@ next_page:
         if ((ret = __memp_fget(mpf, &from_pgno, dbc->thread_info, dbc->txn,
                                DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &from_pagep)) != 0)
             goto err;
-        if (P_FREESPACE(dbp, to_pagep) >
+        if (p_freespace(dbp, to_pagep) >
             (dbp->pgsize - HOFFSET(from_pagep)) + (NUM_ENT(from_pagep) * sizeof(db_indx_t)))
             break;
         if (check_trunc && from_pgno > c_data->compact_truncate)
@@ -1987,7 +1987,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
             len = LEN_HITEM(dbp, temp_pagep, dbp->pgsize, H_DATAINDEX(n)) +
                   LEN_HITEM(dbp, temp_pagep, dbp->pgsize, H_KEYINDEX(n)) + 2 * sizeof(db_indx_t);
 
-            if (P_FREESPACE(dbp, *pp) < len) {
+            if (p_freespace(dbp, *pp) < len) {
                 if (DBC_LOGGING(dbc)) {
                     page_dbt.size = dbp->pgsize;
                     page_dbt.data = *pp;
@@ -2208,7 +2208,7 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
          * anyway.  Check if it's a bigpair that fits or a regular
          * pair that fits.
          */
-        if (P_FREESPACE(dbp, hcp->page) >= pairsize)
+        if (p_freespace(dbp, hcp->page) >= pairsize)
             break;
         next_pgno = NEXT_PGNO(hcp->page);
         if ((ret = __ham_next_cpage(dbc, next_pgno)) != 0)
@@ -2218,7 +2218,7 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
     /*
      * Check if we need to allocate a new page.
      */
-    if (P_FREESPACE(dbp, hcp->page) < pairsize) {
+    if (p_freespace(dbp, hcp->page) < pairsize) {
         do_expand = 1;
         if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
             0)
@@ -2239,7 +2239,7 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
      * run out of file space before updating the key or data.
      */
     if (dbc->txn == NULL && dbp->mpf->mfp->maxpgno != 0 && (is_keybig || is_databig)) {
-        pagespace = P_MAXSPACE(dbp, dbp->pgsize);
+        pagespace = p_maxspace(dbp, dbp->pgsize);
         pages = 0;
         if (is_databig)
             pages = ((data_size - 1) / pagespace) + 1;

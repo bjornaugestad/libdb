@@ -189,7 +189,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
 
     /* Count the key once. */
     BKEYDATA *bk = get_bkeydata(dbp, h, indx);
-    sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
+    sz += B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
 
     /*
      * Sum up all the data items.
@@ -202,7 +202,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
     db_indx_t cnt = op == DB_CURRENT ? 0 : 1;
     for (db_indx_t first = indx; indx < NUM_ENT(h) && inp[first] == inp[indx]; ++cnt, indx += P_INDX) {
         bk = get_bkeydata(dbp, h, indx + O_INDX);
-        sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
+        sz += B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
     }
 
     /*
@@ -316,7 +316,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
          */
         bk = get_bkeydata(dbp, h, dindx + 1);
         hdr.data = bk;
-        hdr.size = B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_SIZE(bk->len) : BOVERFLOW_SIZE;
+        hdr.size = B_TYPE(bk->type) == B_KEYDATA ? bkeydata_size(bk->len) : BOVERFLOW_SIZE;
         if (dbp->dup_compare == NULL && B_DISSET(bk->type)) {
             /*
              * Unsorted dups, i.e. recno page, and we have
@@ -503,7 +503,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
              * to be sure that the page has been read.
              */
             if (cp->stream_start_pgno != ((BOVERFLOW *)bk)->pgno || cp->stream_off > data->doff ||
-                data->doff > cp->stream_off + P_MAXSPACE(dbp, dbp->pgsize)) {
+                data->doff > cp->stream_off + p_maxspace(dbp, dbp->pgsize)) {
                 memset(&tdbt, 0, sizeof(DBT));
                 tdbt.doff = data->doff - 1;
                 /*
@@ -577,11 +577,11 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         if (bigkey)
             needed += BOVERFLOW_PSIZE;
         else
-            needed += BKEYDATA_PSIZE(key->size);
+            needed += bkeydata_psize(key->size);
         if (bigdata)
             needed += BOVERFLOW_PSIZE;
         else
-            needed += BKEYDATA_PSIZE(data_size);
+            needed += bkeydata_psize(data_size);
         break;
     case DB_AFTER:
     case DB_BEFORE:
@@ -600,7 +600,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         if (op == DB_CURRENT) {
             bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
             if (B_TYPE(bk->type) == B_KEYDATA)
-                have_bytes = BKEYDATA_PSIZE(bk->len);
+                have_bytes = bkeydata_psize(bk->len);
             else
                 have_bytes = BOVERFLOW_PSIZE;
             need_bytes = 0;
@@ -611,7 +611,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         if (bigdata)
             need_bytes += BOVERFLOW_PSIZE;
         else
-            need_bytes += BKEYDATA_PSIZE(data_size);
+            need_bytes += bkeydata_psize(data_size);
 
         if (have_bytes < need_bytes)
             needed += need_bytes - have_bytes;
@@ -628,8 +628,8 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         if (revive) {
             bigkey = key->size > cp->ovflsize;
             bk = get_bkeydata(dbp, h, indx);
-            have_bytes = B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
-            need_bytes = bigkey ? BOVERFLOW_PSIZE : BKEYDATA_PSIZE(key->size);
+            have_bytes = B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
+            need_bytes = bigkey ? BOVERFLOW_PSIZE : bkeydata_psize(key->size);
             if (have_bytes < need_bytes)
                 needed += need_bytes - have_bytes;
         }
@@ -639,7 +639,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     }
 
     /* Split the page if there's not enough room. */
-    if (P_FREESPACE(dbp, h) < needed)
+    if (p_freespace(dbp, h) < needed)
         return DB_NEEDSPLIT;
 
 #ifdef HAVE_DST
@@ -661,7 +661,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * longer qualifies and the put completes (no split loop).
      */
     if ((TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO) && NUM_ENT(h) >= 4 &&
-        P_FREESPACE(dbp, h) < dbp->pgsize / 4 && DB_BUGGIFY(BUGGIFY_BT_SPLIT_EARLY))
+        p_freespace(dbp, h) < dbp->pgsize / 4 && DB_BUGGIFY(BUGGIFY_BT_SPLIT_EARLY))
         return DB_NEEDSPLIT;
 #endif
 
@@ -671,7 +671,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      */
     db_indx_t cnt;
     if (f_isset(dbp->flags, DB_AM_DUP) && TYPE(h) == P_LBTREE && op != DB_KEYFIRST &&
-        P_FREESPACE(dbp, h) - needed <= dbp->pgsize / 2 &&
+        p_freespace(dbp, h) - needed <= dbp->pgsize / 2 &&
         __bam_dup_check(dbc, op, h, indx, needed, &cnt)) {
         pages = 1;
         dupadjust = 1;
@@ -684,7 +684,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * taking action.
      */
     if (dbc->txn == NULL && mpf->mfp->maxpgno != 0) {
-        uint32_t pagespace = P_MAXSPACE(dbp, dbp->pgsize);
+        uint32_t pagespace = p_maxspace(dbp, dbp->pgsize);
         if (bigdata)
             pages += ((data_size - 1) / pagespace) + 1;
         if (bigkey)
@@ -719,7 +719,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         if (bigkey) {
             if ((ret = __bam_ovput(dbc, B_OVERFLOW, PGNO_INVALID, h, indx, key)) != 0)
                 return ret;
-        } else if ((ret = __db_pitem(dbc, h, indx, BKEYDATA_SIZE(key->size), NULL, key)) != 0)
+        } else if ((ret = __db_pitem(dbc, h, indx, bkeydata_size(key->size), NULL, key)) != 0)
             return ret;
 
         if ((ret = __bam_ca_di(dbc, PGNO(h), indx, 1)) != 0)
@@ -786,7 +786,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             if ((ret = __bam_ditem(dbc, h, indx)) != 0)
                 return ret;
             if ((ret = bigkey ? __db_pitem(dbc, h, indx, BOVERFLOW_SIZE, &bk_hdr, NULL)
-                              : __db_pitem(dbc, h, indx, BKEYDATA_SIZE(key->size), NULL, key)) != 0)
+                              : __db_pitem(dbc, h, indx, bkeydata_size(key->size), NULL, key)) != 0)
                 return ret;
         }
 
@@ -852,11 +852,11 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             bk_tmp.len = data->size;
             bk_hdr.data = &bk_tmp;
             bk_hdr.size = SSZA(BKEYDATA, data);
-            ret = __db_pitem(dbc, h, indx, BKEYDATA_SIZE(data->size), &bk_hdr, data);
+            ret = __db_pitem(dbc, h, indx, bkeydata_size(data->size), &bk_hdr, data);
         } else if (replace)
             ret = __bam_ritem(dbc, h, indx, data, 0);
         else
-            ret = __db_pitem(dbc, h, indx, BKEYDATA_SIZE(data->size), NULL, data);
+            ret = __db_pitem(dbc, h, indx, bkeydata_size(data->size), NULL, data);
     }
     if (ret != 0) {
         int t_ret;
@@ -977,19 +977,19 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
     if (TYPE(h) == P_IBTREE) {
         bi = get_binternal(dbp, h, indx);
         t = (uint8_t *)bi;
-        lo = (db_indx_t)BINTERNAL_SIZE(bi->len);
+        lo = (db_indx_t)binternal_size(bi->len);
         if (data == NULL) {
             DB_ASSERT(dbp->env, hdr != NULL);
             bi = (BINTERNAL *)hdr->data;
             P_16_COPY(&bi->len, &cnt);
-            ln = (db_indx_t)BINTERNAL_SIZE(cnt);
+            ln = (db_indx_t)binternal_size(cnt);
         } else
-            ln = (db_indx_t)BINTERNAL_SIZE(data->size);
+            ln = (db_indx_t)binternal_size(data->size);
     } else {
         bk = get_bkeydata(dbp, h, indx);
         t = (uint8_t *)bk;
-        lo = (db_indx_t)BKEYDATA_SIZE(bk->len);
-        ln = (db_indx_t)BKEYDATA_SIZE(data->size);
+        lo = (db_indx_t)bkeydata_size(bk->len);
+        ln = (db_indx_t)bkeydata_size(data->size);
     }
 
     /*
@@ -1056,7 +1056,7 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
 
     if (DBC_LOGGING(dbc)) {
         dbt.data = bi;
-        dbt.size = BINTERNAL_SIZE(bi->len);
+        dbt.size = binternal_size(bi->len);
         if ((ret = __bam_irep_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), (uint32_t)indx,
                                   TYPE(h), hdr, data, &dbt)) != 0)
             return ret;

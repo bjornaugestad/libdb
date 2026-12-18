@@ -751,7 +751,7 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
         DBT hdr, data;
         memset(&hdr, 0, sizeof(hdr));
         hdr.data = npg;
-        hdr.size = LOFFSET(dbp, npg);
+        hdr.size = loffset(dbp, npg);
         memset(&data, 0, sizeof(data));
         data.data = (uint8_t *)npg + HOFFSET(npg);
         data.size = len;
@@ -878,7 +878,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
      * pg is the page that is being filled, it is in the stack in cp.
      * npg is the next page, it is in the stack in ncp.
      */
-    uint32_t freespace = P_FREESPACE(dbp, pg);
+    uint32_t freespace = p_freespace(dbp, pg);
     db_indx_t adj = TYPE(npg) == P_LBTREE ? P_INDX : O_INDX;
     db_indx_t indx;
     /*
@@ -888,11 +888,11 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
         BKEYDATA *bk = get_bkeydata(dbp, npg, indx);
 
         /* Size of the key. */
-        uint32_t size = BITEM_PSIZE(bk);
+        uint32_t size = bitem_psize(bk);
 
         /* Size of the data. */
         if (TYPE(pg) == P_LBTREE)
-            size += BITEM_PSIZE(get_bkeydata(dbp, npg, indx + 1));
+            size += bitem_psize(get_bkeydata(dbp, npg, indx + 1));
         /*
          * If we are at a duplicate set, skip ahead to see and
          * get the total size for the group.
@@ -904,7 +904,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
                 size += sizeof(db_indx_t);
                 n_ok++;
                 /* Size of data item. */
-                size += BITEM_PSIZE(get_bkeydata(dbp, npg, indx + n_ok));
+                size += bitem_psize(get_bkeydata(dbp, npg, indx + n_ok));
                 n_ok++;
             } while (indx + n_ok < nent && ninp[indx] == ninp[indx + n_ok]);
         }
@@ -947,10 +947,10 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
      */
     uint32_t pfree = dbp->pgsize;
     for (EPG *epg = &ncp->csp[-1]; epg >= ncp->sp; epg--)
-        if ((freespace = P_FREESPACE(dbp, epg->page)) < pfree) {
+        if ((freespace = p_freespace(dbp, epg->page)) < pfree) {
             BINTERNAL *bi = get_binternal(dbp, epg->page, epg->indx);
             /* Add back in the key we will be deleting. */
-            freespace += BINTERNAL_PSIZE(bi->len);
+            freespace += binternal_psize(bi->len);
             if (freespace < pfree)
                 pfree = freespace;
             if (epg->indx != 0)
@@ -964,14 +964,14 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
      */
     if (indx == nent) {
         if (ncp->csp[-1].indx != 0 || ncp->csp[-1].entries == 1 ||
-            BINTERNAL_PSIZE(get_binternal(dbp, ncp->csp[-1].page, 1)->len) <= pfree)
+            binternal_psize(get_binternal(dbp, ncp->csp[-1].page, 1)->len) <= pfree)
             return __bam_merge_pages(dbc, ndbc, c_data);
         indx -= adj;
     }
     BKEYDATA *bk = get_bkeydata(dbp, npg, indx);
     uint32_t len = (B_TYPE(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
     size_t (*func)(DB *, const DBT *, const DBT *);
-    if (indx != 0 && BINTERNAL_SIZE(len) >= pfree) {
+    if (indx != 0 && binternal_size(len) >= pfree) {
         if (f_isset(dbc->flags, DBC_OPD)) {
             if (dbp->dup_compare == __bam_defcmp)
                 func = __bam_defpfx;
@@ -986,7 +986,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
     while (indx != 0 && ninp[indx] == ninp[indx - adj])
         indx -= adj;
 
-    while (indx != 0 && BINTERNAL_SIZE(len) >= pfree) {
+    while (indx != 0 && binternal_size(len) >= pfree) {
         if (B_TYPE(bk->type) != B_KEYDATA)
             goto noprefix;
         /*
@@ -1006,7 +1006,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
         b.size = bk->len;
         b.data = bk->data;
         uint32_t nksize = (uint32_t)func(dbp, &a, &b);
-        if (BINTERNAL_PSIZE(nksize) < pfree)
+        if (binternal_psize(nksize) < pfree)
             break;
 noprefix:
         /* Skip to the beginning of a duplicate set. */
@@ -1073,7 +1073,7 @@ no_check:
                 hdr.size = SSZA(BKEYDATA, data);
                 data.size = item->len;
                 data.data = item->data;
-                if ((ret = __db_pitem(dbc, pg, pind, BKEYDATA_SIZE(item->len), &hdr, &data)) != 0)
+                if ((ret = __db_pitem(dbc, pg, pind, bkeydata_size(item->len), &hdr, &data)) != 0)
                     goto err;
                 break;
             case B_OVERFLOW:
@@ -1094,7 +1094,7 @@ no_check:
             if ((ret = __bam_adjindx(ndbc, npg, 0, O_INDX, 0)) != 0)
                 goto err;
         } else {
-            if ((ret = __db_ditem(ndbc, npg, 0, BITEM_SIZE(item))) != 0)
+            if ((ret = __db_ditem(ndbc, npg, 0, bitem_size(item))) != 0)
                 goto err;
         }
         adjust++;
@@ -1163,7 +1163,7 @@ static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPA
      * index entry so we call merge_records to figure out key sizes.
      */
     if ((dbc->dbtype == DB_BTREE && ncp->csp[-1].indx == 0 && ncp->csp[-1].entries != 1) ||
-        (int)(P_FREESPACE(dbp, pg) - ((dbp->pgsize - p_overhead(dbp)) - P_FREESPACE(dbp, npg))) <
+        (int)(p_freespace(dbp, pg) - ((dbp->pgsize - p_overhead(dbp)) - p_freespace(dbp, npg))) <
             (int)factor) {
         ret = __bam_merge_records(dbc, ndbc, factor, c_data, pgs_donep);
     } else {
@@ -1272,7 +1272,7 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
          * better to use as little of the key that as necessary, though
          * the effort of determining that might not be worthwhile.
          */
-        uint32_t freespace = P_FREESPACE(dbp, pg);
+        uint32_t freespace = p_freespace(dbp, pg);
         /*
          * The leftmost key of an internal page is not accurate.
          * Go up the tree to find a non-leftmost parent.
@@ -1284,7 +1284,7 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
         epg = ncp->csp;
 
         for (indx = 0;;) {
-            u_int16_t size = BINTERNAL_PSIZE(bip->len);
+            u_int16_t size = binternal_psize(bip->len);
             if (size > freespace)
                 break;
             freespace -= size;
@@ -1299,10 +1299,10 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
 
         uint32_t pfree = dbp->pgsize;
         for (epg--; epg >= ncp->sp; epg--)
-            if ((freespace = P_FREESPACE(dbp, epg->page)) < pfree) {
+            if ((freespace = p_freespace(dbp, epg->page)) < pfree) {
                 bip = get_binternal(dbp, epg->page, epg->indx);
                 /* Add back in the key we will be deleting. */
-                freespace += BINTERNAL_PSIZE(bip->len);
+                freespace += binternal_psize(bip->len);
                 if (freespace < pfree)
                     pfree = freespace;
                 if (epg->indx != 0)
@@ -1319,7 +1319,7 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
             bip = get_binternal(dbp, npg, indx);
 
         /* Back up until we have a key that fits. */
-        while (indx != 0 && BINTERNAL_PSIZE(bip->len) > pfree) {
+        while (indx != 0 && binternal_psize(bip->len) > pfree) {
             indx--;
             bip = get_binternal(dbp, npg, indx);
         }
@@ -1347,8 +1347,8 @@ fits:
         u_int16_t size;
         if (dbc->dbtype == DB_BTREE) {
             bip = get_binternal(dbp, npg, 0);
-            size = fip == NULL ? BINTERNAL_SIZE(bip->len) : BINTERNAL_SIZE(fip->len);
-            if (P_FREESPACE(dbp, pg) < size + sizeof(db_indx_t))
+            size = fip == NULL ? binternal_size(bip->len) : binternal_size(fip->len);
+            if (p_freespace(dbp, pg) < size + sizeof(db_indx_t))
                 break;
 
             if (fip == NULL) {
@@ -1386,7 +1386,7 @@ fits:
         } else {
             RINTERNAL *rk = get_rinternal(dbp, npg, 0);
             size = RINTERNAL_SIZE;
-            if (P_FREESPACE(dbp, pg) < size + sizeof(db_indx_t))
+            if (p_freespace(dbp, pg) < size + sizeof(db_indx_t))
                 break;
 
             hdr.data = rk;
@@ -1422,7 +1422,7 @@ fits:
                 (ret = __db_doff(dbc, ((BOVERFLOW *)bip->data)->pgno)) != 0)
                 goto err;
             /* reset size to be for the record being deleted. */
-            size = BINTERNAL_SIZE(bip->len);
+            size = binternal_size(bip->len);
             fip = NULL;
         }
         if ((ret = __db_ditem(ndbc, npg, 0, size)) != 0)
@@ -1644,7 +1644,7 @@ next: /*
                 goto err;
         }
         next_recno += NUM_ENT(pg);
-        if (P_FREESPACE(dbp, pg) > factor || (check_trunc && PGNO(pg) > c_data->compact_truncate))
+        if (p_freespace(dbp, pg) > factor || (check_trunc && PGNO(pg) > c_data->compact_truncate))
             break;
         if (stop != NULL && stop->size > 0) {
             if ((ret = __bam_compact_isdone(dbc, stop, pg, &isdone)) != 0)
@@ -1960,7 +1960,7 @@ retry:
          * we are in a spanning situation.
          */
 
-        if (P_FREESPACE(dbp, pg) <= factor || cp->csp[-1].indx != NUM_ENT(cp->csp[-1].page) - 1)
+        if (p_freespace(dbp, pg) <= factor || cp->csp[-1].indx != NUM_ENT(cp->csp[-1].page) - 1)
             goto next_page;
 
         /*
@@ -2072,7 +2072,7 @@ retry:
         DB_ASSERT(env, cp->csp - cp->sp == 1);
 
         /* After re-locking check to see if we still need to fill. */
-        if (P_FREESPACE(dbp, pg) <= factor) {
+        if (p_freespace(dbp, pg) <= factor) {
             if (check_trunc && PGNO(pg) > c_data->compact_truncate) {
                 if (PREV_PGNO(pg) != PGNO_INVALID) {
                     bool retry_lock;
@@ -2135,7 +2135,7 @@ retry:
     pgno = PGNO(cp->csp->page);
     ppgno = PGNO(cp->csp[-1].page);
     /* Fetch pages until we fill this one. */
-    while (!isdone && npgno != PGNO_INVALID && P_FREESPACE(dbp, pg) > factor &&
+    while (!isdone && npgno != PGNO_INVALID && p_freespace(dbp, pg) > factor &&
            c_data->compact_pages != 0) {
         /*
          * merging may have to free the parent page, if it does,

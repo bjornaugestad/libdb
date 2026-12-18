@@ -73,10 +73,10 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
         switch (B_TYPE(bi->type)) {
         case B_DUPLICATE:
         case B_KEYDATA:
-            nbytes = BINTERNAL_SIZE(bi->len);
+            nbytes = binternal_size(bi->len);
             break;
         case B_OVERFLOW:
-            nbytes = BINTERNAL_SIZE(bi->len);
+            nbytes = binternal_size(bi->len);
             if ((ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
                 return ret;
             break;
@@ -128,7 +128,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
                 return ret;
             break;
         case B_KEYDATA:
-            nbytes = BKEYDATA_SIZE(bk->len);
+            nbytes = bkeydata_size(bk->len);
             break;
         default:
             return (__db_pgfmt(dbp->env, PGNO(h)));
@@ -398,7 +398,7 @@ err:
             memset(&b, 0, sizeof(b));
             b.data = p_entry(dbp, parent, 0);
             b.size = TYPE(parent) == P_IRECNO ? RINTERNAL_SIZE
-                                              : BINTERNAL_SIZE(((BINTERNAL *)b.data)->len);
+                                              : binternal_size(((BINTERNAL *)b.data)->len);
             if ((ret = __bam_rsplit_log(dbp, dbc->txn, &child->lsn, 0, PGNO(child), &a,
                                         PGNO(parent), RE_NREC(parent), &b, &parent->lsn)) != 0)
                 goto stop;

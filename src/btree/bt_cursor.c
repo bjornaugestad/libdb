@@ -2015,9 +2015,9 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
 
     bk = get_bkeydata(dbp, h, indx);
     bigkey = key->size > cp->ovflsize;
-    have = B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
-    need = bigkey ? BOVERFLOW_PSIZE : BKEYDATA_PSIZE(key->size);
-    if (need > have && P_FREESPACE(dbp, h) < need - have)
+    have = B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
+    need = bigkey ? BOVERFLOW_PSIZE : bkeydata_psize(key->size);
+    if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
     if ((ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
@@ -2047,7 +2047,7 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
     if ((ret = __bam_ditem(dbc, h, indx)) != 0)
         return ret;
     return (bigkey ? __db_pitem(dbc, h, indx, BOVERFLOW_SIZE, &bk_hdr, NULL)
-                   : __db_pitem(dbc, h, indx, BKEYDATA_SIZE(key->size), NULL, key));
+                   : __db_pitem(dbc, h, indx, bkeydata_size(key->size), NULL, key));
 }
 
 
@@ -2109,9 +2109,9 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
         return 0; /* Would become overflow: leave it (see above). */
 
     /* A growing key must fit; otherwise split and retry. */
-    have = BKEYDATA_PSIZE(bk->len);
-    need = BKEYDATA_PSIZE(key->size);
-    if (need > have && P_FREESPACE(dbp, h) < need - have)
+    have = bkeydata_psize(bk->len);
+    need = bkeydata_psize(key->size);
+    if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
     if ((ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=

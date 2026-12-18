@@ -327,14 +327,14 @@ struct __cursor {
  */
 #define B_MINKEY_TO_OVFLSIZE(dbp, minkey, pgsize)                                                  \
     ((u_int16_t)(((pgsize) - p_overhead(dbp)) / ((minkey) * P_INDX) -                              \
-                 (BKEYDATA_PSIZE(0) + DB_ALIGN(1, sizeof(int32_t)))))
+                 (bkeydata_psize(0) + DB_ALIGN(1, sizeof(int32_t)))))
 
 /*
  * The maximum space that a single item can ever take up on one page.
  * Used by __bam_split to determine whether a split is still necessary.
  */
 #define B_MAX(a, b) (((a) > (b)) ? (a) : (b))
-#define B_MAXSIZEONPAGE(ovflsize) (B_MAX(BOVERFLOW_PSIZE, BKEYDATA_PSIZE(ovflsize)))
+#define B_MAXSIZEONPAGE(ovflsize) (B_MAX(BOVERFLOW_PSIZE, bkeydata_psize(ovflsize)))
 
 /*
  * Return the root of this tree. If this is an off page duplicate tree

@@ -1202,7 +1202,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
         smallest_entry = 0;
         break;
     case P_IBTREE:
-        smallest_entry = BINTERNAL_PSIZE(0);
+        smallest_entry = binternal_psize(0);
         break;
     case P_IRECNO:
         smallest_entry = RINTERNAL_PSIZE;
@@ -1210,7 +1210,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     case P_LBTREE:
     case P_LDUP:
     case P_LRECNO:
-        smallest_entry = BKEYDATA_PSIZE(0);
+        smallest_entry = bkeydata_psize(0);
         break;
     default:
         smallest_entry = 0;

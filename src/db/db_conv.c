@@ -769,7 +769,7 @@ void __db_recordswap(uint32_t op, uint32_t size, void *hdr, void *data, uint32_t
         M_32_SWAP(bi->nrecs);
         if (B_TYPE(bi->type) == B_OVERFLOW) {
             if (data == NULL) {
-                DB_ASSERT(NULL, size == BINTERNAL_SIZE(BOVERFLOW_SIZE));
+                DB_ASSERT(NULL, size == binternal_size(BOVERFLOW_SIZE));
                 bo = (BOVERFLOW *)bi->data;
             } else
                 bo = (BOVERFLOW *)data;

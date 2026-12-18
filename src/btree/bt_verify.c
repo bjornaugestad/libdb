@@ -606,9 +606,9 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         case B_KEYDATA:
             if (TYPE(h) == P_IBTREE)
                 /* It's a BINTERNAL. */
-                endoff = offset + BINTERNAL_SIZE(bk->len) - 1;
+                endoff = offset + binternal_size(bk->len) - 1;
             else
-                endoff = offset + BKEYDATA_SIZE(bk->len) - 1;
+                endoff = offset + bkeydata_size(bk->len) - 1;
             break;
         case B_DUPLICATE:
             /*
@@ -624,14 +624,14 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
              * on leaf pages are stored as the entire entry.
              */
             endoff = offset +
-                     ((TYPE(h) == P_IBTREE) ? BINTERNAL_SIZE(BOVERFLOW_SIZE) : BOVERFLOW_SIZE) - 1;
+                     ((TYPE(h) == P_IBTREE) ? binternal_size(BOVERFLOW_SIZE) : BOVERFLOW_SIZE) - 1;
             break;
         default:
             /*
              * We'll complain later;  for now, just mark
              * a minimum.
              */
-            endoff = offset + BKEYDATA_SIZE(0) - 1;
+            endoff = offset + bkeydata_size(0) - 1;
             break;
         }
 

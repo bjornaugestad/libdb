@@ -114,7 +114,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
      * if there isn't enough room on this page to add the next item.
      */
     if (HPAGE_PTYPE(hk) != H_OFFDUP && (HPAGE_PTYPE(hk) == H_OFFPAGE || ISBIG(hcp, new_size) ||
-                                        add_bytes > P_FREESPACE(dbp, hcp->page))) {
+                                        add_bytes > p_freespace(dbp, hcp->page))) {
 
         if ((ret = __ham_dup_convert(dbc)) != 0)
             return ret;
@@ -271,7 +271,7 @@ int __ham_dup_convert(DBC *dbc)
         /* Simple case, one key on page; move it to dup page. */
         dbt.size = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
         dbt.data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx));
-        ret = __db_pitem(dbc, dp, 0, BKEYDATA_SIZE(dbt.size), NULL, &dbt);
+        ret = __db_pitem(dbc, dp, 0, bkeydata_size(dbt.size), NULL, &dbt);
         goto finish;
     case H_OFFPAGE:
         /* Simple case, one key on page; move it to dup page. */
@@ -315,7 +315,7 @@ finish:
             p += sizeof(db_indx_t);
             dbt.data = p;
             p += len + sizeof(db_indx_t);
-            if ((ret = __db_pitem(dbc, dp, i, BKEYDATA_SIZE(dbt.size), NULL, &dbt)) != 0)
+            if ((ret = __db_pitem(dbc, dp, i, bkeydata_size(dbt.size), NULL, &dbt)) != 0)
                 break;
 
             /* Update any other cursors */
@@ -445,10 +445,10 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
      * If neither of these is true, then we can return.
      */
     if (ISBIG(hcp, new_datalen) &&
-        (old_len > HOFFDUP_SIZE || HOFFDUP_SIZE - old_len <= P_FREESPACE(dbp, hcp->page)))
+        (old_len > HOFFDUP_SIZE || HOFFDUP_SIZE - old_len <= p_freespace(dbp, hcp->page)))
         return 0;
 
-    if (!ISBIG(hcp, new_datalen) && (new_datalen - old_len) <= P_FREESPACE(dbp, hcp->page))
+    if (!ISBIG(hcp, new_datalen) && (new_datalen - old_len) <= p_freespace(dbp, hcp->page))
         return 0;
 
     /*
@@ -473,7 +473,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
                                &next_pagep)) != 0)
             return ret;
 
-        if (P_FREESPACE(dbp, next_pagep) >= new_datalen) {
+        if (p_freespace(dbp, next_pagep) >= new_datalen) {
             found = 1;
             break;
         }

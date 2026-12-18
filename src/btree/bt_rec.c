@@ -393,7 +393,7 @@ check_next: /*
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pp);
                 if ((opflags & SPL_NRECS) == 0) {
-                    size = BINTERNAL_SIZE(get_binternal(file_dbp, pp, argp->pindx + 1)->len);
+                    size = binternal_size(get_binternal(file_dbp, pp, argp->pindx + 1)->len);
 
                     if ((ret = __db_ditem(rec.dbc, pp, argp->pindx + 1, size)) != 0)
                         goto out;
@@ -705,7 +705,7 @@ check_next: /*
                 if (argp->opflags & SPL_RECNO)
                     size = RINTERNAL_SIZE;
                 else
-                    size = BINTERNAL_SIZE(get_binternal(file_dbp, pp, argp->pindx + 1)->len);
+                    size = binternal_size(get_binternal(file_dbp, pp, argp->pindx + 1)->len);
 
                 if ((ret = __db_ditem(rec.dbc, pp, argp->pindx + 1, size)) != 0)
                     goto out;
@@ -1877,11 +1877,11 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
             case P_LRECNO:
             case P_LDUP:
                 bk = get_bkeydata(file_dbp, pagep, indx);
-                size = BITEM_SIZE(bk);
+                size = bitem_size(bk);
                 break;
 
             case P_IBTREE:
-                size = BINTERNAL_SIZE(get_binternal(file_dbp, pagep, indx)->len);
+                size = binternal_size(get_binternal(file_dbp, pagep, indx)->len);
                 break;
             case P_IRECNO:
                 size = RINTERNAL_SIZE;

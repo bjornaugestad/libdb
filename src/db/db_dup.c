@@ -101,8 +101,8 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
 
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
 
-    if (nbytes > P_FREESPACE(dbp, pagep)) {
-        DB_ASSERT(dbp->env, nbytes <= P_FREESPACE(dbp, pagep));
+    if (nbytes > p_freespace(dbp, pagep)) {
+        DB_ASSERT(dbp->env, nbytes <= p_freespace(dbp, pagep));
         return EINVAL;
     }
 

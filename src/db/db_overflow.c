@@ -142,7 +142,7 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
 skip_alloc:
     /* Set up a start page in the overflow chain if streaming. */
     if (cp->stream_start_pgno != PGNO_INVALID && pgno == cp->stream_start_pgno &&
-        start >= cp->stream_off && start < cp->stream_off + P_MAXSPACE(dbp, dbp->pgsize)) {
+        start >= cp->stream_off && start < cp->stream_off + p_maxspace(dbp, dbp->pgsize)) {
         pgno = cp->stream_curr_pgno;
         curoff = cp->stream_off;
     } else {
@@ -165,7 +165,7 @@ skip_alloc:
          * a non-overflow page or an OV_LEN that runs past the page's
          * data area would make the memcpy below read off the page.
          */
-        if (TYPE(h) != P_OVERFLOW || OV_LEN(h) > P_MAXSPACE(dbp, dbp->pgsize)) {
+        if (TYPE(h) != P_OVERFLOW || OV_LEN(h) > p_maxspace(dbp, dbp->pgsize)) {
             (void)__memp_fput(mpf, ip, h, dbp->priority);
             return DB_PAGE_NOTFOUND;
         }
@@ -231,7 +231,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
     dbp = dbc->dbp;
     lastp = NULL;
     mpf = dbp->mpf;
-    pagespace = P_MAXSPACE(dbp, dbp->pgsize);
+    pagespace = p_maxspace(dbp, dbp->pgsize);
     p = dbt->data;
     sz = dbt->size;
 
@@ -550,7 +550,7 @@ int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
     ip = dbc->thread_info;
     txn = dbc->txn;
     mpf = dbp->mpf;
-    page_space = P_MAXSPACE(dbp, dbp->pgsize);
+    page_space = p_maxspace(dbp, dbp->pgsize);
     *cmpp = 0;
     dbt_buf = match_buf = NULL;
 

@@ -291,7 +291,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
         for (i = 0; i < nument; i += 2) {
             len = LEN_HITEM(dbp, nextpage, dbp->pgsize, 0) +
                   LEN_HITEM(dbp, nextpage, dbp->pgsize, 1) + 2 * sizeof(db_indx_t);
-            if (P_FREESPACE(dbp, pg) < len)
+            if (p_freespace(dbp, pg) < len)
                 continue;
 
             if ((ret = __ham_copypair(dbc, nextpage, 0, pg, NULL, 1)) != 0)

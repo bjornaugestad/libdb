@@ -1594,7 +1594,7 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
         rp = NULL;
         if (i + 1 < part->nparts) {
             key = &part->keys[i + 1];
-            if ((ret = __os_malloc(env, BINTERNAL_SIZE(key->size), &rp)) != 0)
+            if ((ret = __os_malloc(env, binternal_size(key->size), &rp)) != 0)
                 goto err;
             rp->len = key->size;
             memcpy(rp->data, key->data, key->size);

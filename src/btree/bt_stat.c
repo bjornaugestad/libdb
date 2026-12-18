@@ -306,7 +306,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     case P_IBTREE:
     case P_IRECNO:
         ++sp->bt_int_pg;
-        sp->bt_int_pgfree += P_FREESPACE(dbp, h);
+        sp->bt_int_pgfree += p_freespace(dbp, h);
         break;
     case P_LBTREE:
         if (top == 0)
@@ -329,7 +329,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
         }
 
         ++sp->bt_leaf_pg;
-        sp->bt_leaf_pgfree += P_FREESPACE(dbp, h);
+        sp->bt_leaf_pgfree += p_freespace(dbp, h);
         break;
     case P_LRECNO:
         if (top == 0)
@@ -357,12 +357,12 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
                 }
 
             ++sp->bt_leaf_pg;
-            sp->bt_leaf_pgfree += P_FREESPACE(dbp, h);
+            sp->bt_leaf_pgfree += p_freespace(dbp, h);
         } else {
             sp->bt_ndata += top;
 
             ++sp->bt_dup_pg;
-            sp->bt_dup_pgfree += P_FREESPACE(dbp, h);
+            sp->bt_dup_pgfree += p_freespace(dbp, h);
         }
         break;
     case P_LDUP:
@@ -375,11 +375,11 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
                 ++sp->bt_ndata;
 
         ++sp->bt_dup_pg;
-        sp->bt_dup_pgfree += P_FREESPACE(dbp, h);
+        sp->bt_dup_pgfree += p_freespace(dbp, h);
         break;
     case P_OVERFLOW:
         ++sp->bt_over_pg;
-        sp->bt_over_pgfree += P_OVFLSPACE(dbp, dbp->pgsize, h);
+        sp->bt_over_pgfree += p_ovflspace(dbp, dbp->pgsize, h);
         break;
     default:
         return (__db_pgfmt(dbp->env, h->pgno));

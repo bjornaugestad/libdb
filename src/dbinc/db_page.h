@@ -528,10 +528,16 @@ typedef struct _qpage {
     } while (0)
 
 /* First free byte. */
-#define LOFFSET(dbp, pg) (p_overhead(dbp) + NUM_ENT(pg) * sizeof(db_indx_t))
+static inline size_t loffset(const DB *dbp, const void *pg)
+{
+    return p_overhead(dbp) + ((const PAGE *)pg)->entries *sizeof(db_indx_t);
+}
 
 /* Free space on a regular page. */
-#define P_FREESPACE(dbp, pg) (HOFFSET(pg) - LOFFSET(dbp, pg))
+static inline size_t p_freespace(const DB *dbp, const void *pg)
+{
+    return ((const PAGE *)pg)->hf_offset - loffset(dbp, pg);
+}
 
 /* Get a pointer to the bytes at a specific index. */
 static inline uint8_t *p_entry(const DB *dbp, void *pg, ptrdiff_t indx)
@@ -562,10 +568,16 @@ static inline uint8_t *p_entry(const DB *dbp, void *pg, ptrdiff_t indx)
 #define OV_REF(p) (((PAGE *)p)->entries)
 
 /* Maximum number of bytes that you can put on an overflow page. */
-#define P_MAXSPACE(dbp, psize) ((psize) - p_overhead(dbp))
+static inline uint32_t p_maxspace(const DB *dbp, uint32_t psize)
+{
+    return psize - p_overhead(dbp);
+}
 
 /* Free space on an overflow page. */
-#define P_OVFLSPACE(dbp, psize, pg) (P_MAXSPACE(dbp, psize) - HOFFSET(pg))
+static inline uint32_t p_ovflspace(const DB *dbp, uint32_t psize, const void *pg)
+{
+    return p_maxspace(dbp, psize) - ((const PAGE *)pg)->hf_offset;
+}
 
 /************************************************************************
  HASH PAGE LAYOUT
@@ -731,8 +743,14 @@ static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
  * don't get complaints when we assign the final result to an integral type
  * smaller than uintmax_t.
  */
-#define BKEYDATA_SIZE(len) (u_int16_t) DB_ALIGN((len) + SSZA(BKEYDATA, data), sizeof(uint32_t))
-#define BKEYDATA_PSIZE(len) (BKEYDATA_SIZE(len) + sizeof(db_indx_t))
+static inline uint16_t bkeydata_size(size_t len)
+{
+    return (uint16_t)DB_ALIGN(len + SSZA(BKEYDATA, data), sizeof(uint32_t));
+}
+static inline size_t bkeydata_psize(size_t len)
+{
+    return bkeydata_size(len) + sizeof(db_indx_t);
+}
 
 /*
  * The second and third types are B_DUPLICATE and B_OVERFLOW, represented
@@ -759,10 +777,15 @@ static inline BOVERFLOW *get_boverflow(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 #define BOVERFLOW_SIZE ((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
 #define BOVERFLOW_PSIZE (BOVERFLOW_SIZE + sizeof(db_indx_t))
 
-#define BITEM_SIZE(bk) (B_TYPE((bk)->type) != B_KEYDATA ? BOVERFLOW_SIZE : BKEYDATA_SIZE((bk)->len))
+static inline uint16_t bitem_size(const BKEYDATA *bk)
+{
+    return B_TYPE(bk->type) != B_KEYDATA ? BOVERFLOW_SIZE : bkeydata_size(bk->len);
+}
 
-#define BITEM_PSIZE(bk)                                                                            \
-    (B_TYPE((bk)->type) != B_KEYDATA ? BOVERFLOW_PSIZE : BKEYDATA_PSIZE((bk)->len))
+static inline size_t bitem_psize(const BKEYDATA *bk)
+{
+    return B_TYPE(bk->type) != B_KEYDATA ? BOVERFLOW_PSIZE : bkeydata_psize(bk->len);
+}
 
 /*
  * Btree leaf and hash page layouts group indices in sets of two, one for the
@@ -798,8 +821,14 @@ static inline BINTERNAL *get_binternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
  * Page space required to add a new BINTERNAL item to the page, with and
  * without the index value.
  */
-#define BINTERNAL_SIZE(len) (u_int16_t) DB_ALIGN((len) + SSZA(BINTERNAL, data), sizeof(uint32_t))
-#define BINTERNAL_PSIZE(len) (BINTERNAL_SIZE(len) + sizeof(db_indx_t))
+static inline uint16_t binternal_size(size_t len)
+{
+    return (uint16_t)DB_ALIGN(len + SSZA(BINTERNAL, data), sizeof(uint32_t));
+}
+static inline size_t binternal_psize(size_t len)
+{
+    return binternal_size(len) + sizeof(db_indx_t);
+}
 
 /************************************************************************
  RECNO INTERNAL PAGE LAYOUT
