@@ -42,7 +42,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     /* If the application specified an interface, use it. */
     if (DB_GLOBAL(gl_j_open) != NULL) {
         if ((fhp->fd = DB_GLOBAL(gl_j_open)(name, flags, mode)) == -1) {
-            ret = __os_posix_err(__os_get_syserr());
+            ret = __os_get_syserr();
             goto err;
         }
         goto done;
@@ -70,7 +70,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
             break;
         }
 
-        switch (ret = __os_posix_err(__os_get_syserr())) {
+        switch (ret = __os_get_syserr()) {
         case EMFILE:
         case ENFILE:
         case ENOSPC:
@@ -104,7 +104,6 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
             fcntl(fhp->fd, F_SETFD, fcntl_flags | FD_CLOEXEC) == -1) {
             ret = __os_get_syserr();
             __db_syserr(env, ret, DB_STR("0162", "fcntl(F_SETFD)"));
-            ret = __os_posix_err(ret);
             goto err;
         }
 
@@ -160,7 +159,6 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
             RETRY_CHK((close(fhp->fd)), ret);
         if (ret != 0) {
             __db_syserr(env, ret, DB_STR("0164", "close"));
-            ret = __os_posix_err(ret);
         }
     }
 

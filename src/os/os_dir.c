@@ -44,7 +44,6 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
 
         RETRY_CHK(stat(buf, &sb), ret);
         if (ret != 0) {
-            ret = __os_posix_err(ret);
             /* Ignore entries that no longer exist. */
             if (ret == ENOENT)
                 continue;

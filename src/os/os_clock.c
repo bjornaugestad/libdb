@@ -26,7 +26,7 @@ void __os_gettime(ENV *env, struct timespec *tp,
     RETRY_CHK(clock_gettime(CLOCK_REALTIME, tp), ret);
     if (ret != 0) {
         __db_syserr(env, ret, "%s", "clock_gettime");
-        (void)__env_panic(env, __os_posix_err(ret));
+        (void)__env_panic(env, ret);
         return;
     }
 

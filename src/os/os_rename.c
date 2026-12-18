@@ -35,7 +35,6 @@ int __os_rename(ENV *env, const char *oldname, const char *newname, uint32_t sil
     if (ret != 0) {
         if (!silent)
             __db_syserr(env, ret, DB_STR_A("0169", "rename %s %s", "%s %s"), oldname, newname);
-        ret = __os_posix_err(ret);
     }
     return ret;
 }

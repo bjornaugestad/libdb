@@ -37,7 +37,7 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
     RETRY_CHK((stat(CHAR_STAR_CAST fname, &sb)), ret);
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0158", "stat: %s", "%s"), fname);
-        return (__os_posix_err(ret));
+        return (ret);
     }
 
     /*

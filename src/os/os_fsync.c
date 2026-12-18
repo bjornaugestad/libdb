@@ -67,7 +67,6 @@ int __os_fsync(ENV *env, DB_FH *fhp)
 
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR("0151", "fsync"));
-        ret = __os_posix_err(ret);
     }
 #ifdef HAVE_DST
     /*

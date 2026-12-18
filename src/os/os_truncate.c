@@ -39,7 +39,6 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
 
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0142", "ftruncate: %lu", "%lu"), (u_long)offset);
-        ret = __os_posix_err(ret);
     }
 
     return ret;

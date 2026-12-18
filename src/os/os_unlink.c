@@ -15,7 +15,7 @@
  */
 int __os_unlink(ENV *env, const char *path, int overwrite_test)
 {
-    int ret, t_ret;
+    int ret;
 
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -50,10 +50,8 @@ int __os_unlink(ENV *env, const char *path, int overwrite_test)
      * is annoying.
      */
     if (ret != 0) {
-        t_ret = __os_posix_err(ret);
-        if (t_ret != ENOENT)
+        if (ret != ENOENT)
             __db_syserr(env, ret, DB_STR_A("0161", "unlink: %s", "%s"), path);
-        ret = t_ret;
     }
 
     return ret;

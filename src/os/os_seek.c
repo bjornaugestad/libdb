@@ -44,7 +44,6 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
     } else {
         __db_syserr(env, ret, DB_STR_A("0171", "seek: %lu: (%lu * %lu) + %lu", "%lu %lu %lu %lu"),
                     (u_long)offset, (u_long)pgno, (u_long)pgsize, (u_long)relative);
-        ret = __os_posix_err(ret);
     }
 
     return ret;

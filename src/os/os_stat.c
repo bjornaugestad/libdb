@@ -27,7 +27,7 @@ int __os_exists(ENV *env, const char *path, int *isdirp)
     struct stat sb;
     RETRY_CHK((stat(CHAR_STAR_CAST path, &sb)), ret);
     if (ret != 0)
-        return (__os_posix_err(ret));
+        return (ret);
 
     if (isdirp != NULL)
         *isdirp = S_ISDIR(sb.st_mode);
@@ -53,7 +53,7 @@ int __os_ioinfo(ENV *env, const char *path, DB_FH *fhp, uint32_t *mbytesp, uint3
     RETRY_CHK((fstat(fhp->fd, &sb)), ret);
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR("0166", "fstat"));
-        return (__os_posix_err(ret));
+        return (ret);
     }
 
     /* Return the size of the file. */

@@ -27,7 +27,6 @@ int __os_get_neterr(void);
 int __os_get_syserr(void);
 void __os_set_errno(int);
 char *__os_strerror(int, char *, size_t);
-int __os_posix_err(int);
 int __os_fileid(ENV *, const char *, int, uint8_t *);
 int __os_fdlock(ENV *, DB_FH *, off_t, int, int);
 int __os_fsync(ENV *, DB_FH *);

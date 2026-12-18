@@ -147,7 +147,7 @@ int wait;
 err:
     ret = __os_get_syserr();
     __db_syserr(env, ret, DB_STR("2019", "fcntl lock failed"));
-    return (__env_panic(env, __os_posix_err(ret)));
+    return (__env_panic(env, ret));
 }
 
 /*

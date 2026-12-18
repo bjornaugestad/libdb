@@ -125,7 +125,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
                                  "shmget: key: %ld: unable to create shared system memory region",
                                  "%ld"),
                         (long)segid);
-                    return (__os_posix_err(ret));
+                    return (ret);
                 }
                 rp->size = rp->max;
                 rp->segid = id;
@@ -140,7 +140,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
                     DB_STR_A("0118",
                              "shmat: id %d: unable to attach to shared system memory region", "%d"),
                     id);
-                return (__os_posix_err(ret));
+                return (ret);
             }
 
             /* Optionally lock the memory down. */
@@ -153,7 +153,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
                                  "shmctl/SHM_LOCK: id %d: unable to lock down shared memory region",
                                  "%d"),
                         id);
-                    return (__os_posix_err(ret));
+                    return (ret);
                 }
             }
 
@@ -238,7 +238,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
         if (shmdt(infop->addr) != 0) {
             ret = __os_get_syserr();
             __db_syserr(env, ret, DB_STR("0121", "shmdt"));
-            return (__os_posix_err(ret));
+            return (ret);
         }
 
         if (destroy && shmctl(segid, IPC_RMID, NULL) != 0 && (ret = __os_get_syserr()) != EINVAL) {
@@ -247,7 +247,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
                                  "shmctl: id %d: unable to delete system shared memory region",
                                  "%d"),
                         segid);
-            return (__os_posix_err(ret));
+            return (ret);
         }
 
         return 0;
@@ -265,7 +265,7 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
     if (munmap(infop->addr, rp->max) != 0) {
         ret = __os_get_syserr();
         __db_syserr(env, ret, DB_STR("0123", "munmap"));
-        return (__os_posix_err(ret));
+        return (ret);
     }
 
     if (destroy && (ret = __os_unlink(env, infop->name, 1)) != 0)
@@ -328,7 +328,6 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
          * The return value is ignored.
          */
     RETRY_CHK((munmap(addr, len)), ret);
-    ret = __os_posix_err(ret);
     return ret;
 }
 
@@ -411,7 +410,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      */
 #ifdef VMS
     if (__os_fsync(env, fhp) == -1)
-        return (__os_posix_err(__os_get_syserr()));
+        return (__os_get_syserr());
 #endif
 
     /* MAP_FAILED was not defined in early mmap implementations. */
@@ -421,7 +420,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
     if ((p = mmap(NULL, len, prot, flags, fhp->fd, (off_t)0)) == (void *)MAP_FAILED) {
         ret = __os_get_syserr();
         __db_syserr(env, ret, DB_STR("0126", "mmap"));
-        return (__os_posix_err(ret));
+        return (ret);
     }
 
     /*
@@ -437,7 +436,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
         ret = mlock(p, len) == 0 ? 0 : __os_get_syserr();
         if (ret != 0) {
             __db_syserr(env, ret, DB_STR("0127", "mlock"));
-            return (__os_posix_err(ret));
+            return (ret);
         }
     }
 

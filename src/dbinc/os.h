@@ -29,13 +29,13 @@ static inline bool path_is_absolute(const char *path)
 
 #define RETRY_CHK(op, ret)                                                                         \
     do {                                                                                           \
-        int __retries, __t_ret;                                                                    \
+        int __retries;                                                                    \
         for ((ret) = 0, __retries = DB_RETRY;;) {                                                  \
             if ((op) == 0)                                                                         \
                 break;                                                                             \
             (ret) = __os_get_syserr();                                                             \
-            if (((__t_ret = __os_posix_err(ret)) == EAGAIN || __t_ret == EBUSY ||                  \
-                 __t_ret == EINTR || __t_ret == EIO) &&                                            \
+            if (((ret) == EAGAIN || (ret) == EBUSY ||                  \
+                 (ret) == EINTR || (ret) == EIO) &&                                            \
                 --__retries > 0)                                                                   \
                 continue;                                                                          \
             break;                                                                                 \
@@ -49,7 +49,7 @@ static inline bool path_is_absolute(const char *path)
             if ((op) == 0)                                                                         \
                 break;                                                                             \
             (ret) = __os_get_syserr();                                                             \
-            if (__os_posix_err(ret) == EINTR && --__retries > 0)                                   \
+            if (ret == EINTR && --__retries > 0)                                   \
                 continue;                                                                          \
             break;                                                                                 \
         }                                                                                          \

@@ -172,7 +172,6 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
             ret = __os_get_syserr();
             __db_syserr(env, ret, DB_STR_A("0133", "read: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(addr),
                         (u_long)len);
-            ret = __os_posix_err(ret);
         }
         return ret;
     }
@@ -187,7 +186,6 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0134", "read: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(taddr),
                     (u_long)len - offset);
-        ret = __os_posix_err(ret);
     }
     return ret;
 }
@@ -246,7 +244,6 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
             ret = __os_get_syserr();
             __db_syserr(env, ret, DB_STR_A("0136", "write: %#lx, %lu", "%#lx %lu"),
                         P_TO_ULONG(addr), (u_long)len);
-            ret = __os_posix_err(ret);
 
             DB_EVENT(env, DB_EVENT_WRITE_FAILED, NULL);
         }
@@ -263,7 +260,6 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0137", "write: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(taddr),
                     (u_long)len - offset);
-        ret = __os_posix_err(ret);
 
         DB_EVENT(env, DB_EVENT_WRITE_FAILED, NULL);
     }

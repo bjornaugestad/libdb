@@ -16,7 +16,7 @@
 int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
 {
     struct flock fl;
-    int ret, t_ret;
+    int ret;
 
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -36,7 +36,7 @@ int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
     if (ret == 0)
         return 0;
 
-    if ((t_ret = __os_posix_err(ret)) != EACCES && t_ret != EAGAIN)
+    if (ret != EACCES && ret != EAGAIN)
         __db_syserr(env, ret, DB_STR("0139", "fcntl"));
-    return t_ret;
+    return ret;
 }

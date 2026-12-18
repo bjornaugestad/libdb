@@ -79,10 +79,3 @@ char *__os_strerror(int error, char *buf, size_t len)
     return buf;
 }
 
-/*
- *	Convert a system error to a POSIX error.
- */
-int __os_posix_err(int error)
-{
-    return error;
-}

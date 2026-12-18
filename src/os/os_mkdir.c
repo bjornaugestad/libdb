@@ -24,13 +24,11 @@ int __os_mkdir(ENV *env, const char *name, int mode)
     /* Make the directory, with paranoid permissions. */
     RETRY_CHK((mkdir(name, DB_MODE_700)), ret);
     if (ret != 0)
-        return (__os_posix_err(ret));
+        return (ret);
 
     /* Set the absolute permissions, if specified. */
     if (mode != 0) {
         RETRY_CHK((chmod(name, mode)), ret);
-        if (ret != 0)
-            ret = __os_posix_err(ret);
     }
     return ret;
 }
