@@ -85,15 +85,19 @@ int __os_strdup(ENV *env, const char *str, void *storep)
  */
 int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
 {
-    int ret;
+    *(void **)storep = NULL;
 
-    size *= num;
-    ret = __os_malloc(env, size, storep);
-    if (ret != 0)
+    if (num == 0 || size == 0)
+        num = size = 1;
+
+    void *p = calloc(num, size);
+    if (p == NULL) {
+        int ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", num, size);
         return ret;
+    }
 
-    memset(*(void **)storep, 0, size);
-
+    *(void **)storep = p;
     return 0;
 }
 
