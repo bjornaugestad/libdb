@@ -52,7 +52,7 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
         return EAGAIN;
     }
     if ((ret = __os_malloc(env, ctx_size, &aes_cipher->ipp_ctx)) != 0) {
-        __os_free(aes_cipher);
+        free(aes_cipher);
         return ret;
     }
 #endif
@@ -79,9 +79,9 @@ int __aes_close(ENV *env, void *data)
     (void)env;
 #ifdef HAVE_CRYPTO_IPP
     AES_CIPHER *aes_cipher = (AES_CIPHER *)data;
-    __os_free(aes_cipher->ipp_ctx);
+    free(aes_cipher->ipp_ctx);
 #endif
-    __os_free(data);
+    free(data);
     return 0;
 }
 

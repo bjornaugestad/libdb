@@ -272,7 +272,7 @@ int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
     int ret = __rep_send_bulk(env, bulkp, flags);
     if ((db_rep->region->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, db_rep->region->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
-    __os_free(bulkp->addr);
+    free(bulkp->addr);
     return ret;
 }
 
@@ -1940,7 +1940,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
         if (regular_msg)
             DB_MSGBUF_FLUSH(env, &mb);
         else {
-            __os_free(mb.buf);
+            free(mb.buf);
             DB_MSGBUF_INIT(&mb);
         }
     }

@@ -174,9 +174,9 @@ format_err:
         (void)fflush(stdout);
 
 #if DB_VERSION_MAJOR < 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR < 1
-        __os_free(NULL, argv, 0);
+        free(argv, 0);
 #else
-        __os_free(NULL, argv);
+        free(argv);
 #endif
         if (ret != 0)
             return ret;

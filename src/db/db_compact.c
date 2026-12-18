@@ -203,9 +203,9 @@ err:
     if (ret == 0 && end != NULL)
         ret = __db_retcopy(env, end, current.data, current.size, &end->data, &end->ulen);
     if (current.data != NULL)
-        __os_free(current.data);
+        free(current.data);
     if (save_start.data != NULL)
-        __os_free(save_start.data);
+        free(save_start.data);
 
     /*
      * Finish up truncation work.  If there are pages left in the free
@@ -243,7 +243,7 @@ done:
             ret = __bam_truncate_ipages(dbp, ip, txn_orig, c_data, &pgs_done);
 
         /* Clean up the free list. */
-        __os_free(list);
+        free(list);
 
         if ((t_ret = __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &meta)) == 0) {
             c_data->compact_pages_truncated = truncated + last_pgno - meta->last_pgno;
@@ -598,7 +598,7 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
         memset(&orig, 0, sizeof(orig));
         if ((ret = __db_goff(dbc, &orig, tlen, *pgnop, &orig.data, &orig.size)) == 0)
             ret = __db_poff(dbc, &orig, &newpgno);
-        __os_free(orig.data);
+        free(orig.data);
 
         if (ret != 0)
             goto err;
@@ -733,7 +733,7 @@ found: /* We have size range of pages.  Remove them. */
         if ((ret = __db_realloc_log(dbp, dbc->txn, &lsn, 0, page_get_pgno(page), page_lsn_ref(page), next_free, type,
                                     &listdbt)) != 0)
             goto err;
-        __os_free(pglist);
+        free(pglist);
         pglist = NULL;
     } else
         LSN_NOT_LOGGED(lsn);
@@ -772,7 +772,7 @@ err:
     if (page != NULL && page != (PAGE *)meta)
         (void)__memp_fput(mpf, dbc->thread_info, page, dbc->priority);
 
-    __os_free(pglist);
+    free(pglist);
     if (meta != NULL && hash == 0)
         (void)__memp_fput(mpf, dbc->thread_info, meta, dbc->priority);
     (void)__TLPUT(dbc, metalock);

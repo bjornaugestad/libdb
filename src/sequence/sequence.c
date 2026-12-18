@@ -333,7 +333,7 @@ err:
     if (txn_local && (t_ret = __db_txn_auto_resolve(env, txn, 0, ret)) && ret == 0)
         ret = t_ret;
     if (ret != 0) {
-        __os_free(seq->seq_key.data);
+        free(seq->seq_key.data);
         seq->seq_key.data = NULL;
     }
     /* Release replication block. */
@@ -767,13 +767,13 @@ static int __seq_close(DB_SEQUENCE *seq, uint32_t flags)
         ret = t_ret;
 
     if (seq->seq_key.data != NULL)
-        __os_free(seq->seq_key.data);
+        free(seq->seq_key.data);
     if (seq->seq_data.data != NULL && seq->seq_data.data != &seq->seq_record)
         free(seq->seq_data.data);
     seq->seq_key.data = NULL;
 
     memset(seq, CLEAR_BYTE, sizeof(*seq));
-    __os_free(seq);
+    free(seq);
 
     return ret;
 }

@@ -26,7 +26,7 @@ expression env, sz, p, ret;
 identifier lbl;
 @@
   ret = __os_malloc(env, sz, &p);
-  ... when != __os_free(env, p)
+  ... when != free(p)
       when != goto lbl;
 - return (ret);
 + return (ret); //@MALLOC_LEAK@

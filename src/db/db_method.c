@@ -197,7 +197,7 @@ err:
         (void)__qam_db_close(dbp, 0);
         if (dbp->mpf != NULL)
             (void)__memp_fclose(dbp->mpf, 0);
-        __os_free(dbp);
+        free(dbp);
     }
 
     if (dbp != NULL && env_isset_flags(env, ENV_DBLOCAL))

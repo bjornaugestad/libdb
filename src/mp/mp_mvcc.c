@@ -299,7 +299,7 @@ err:
         }
     }
     if (real_name != NULL)
-        __os_free(real_name);
+        free(real_name);
     if (ret != 0 && ret != EBUSY && ret != ENOMEM)
         __db_err(env, ret, "__memp_bh_freeze");
 
@@ -542,9 +542,9 @@ err:
             ret = EIO;
     }
     if (real_name != NULL)
-        __os_free(real_name);
+        free(real_name);
     if (freelist != NULL)
-        __os_free(freelist);
+        free(freelist);
     if (fhp != NULL && (t_ret = __os_closehandle(env, fhp)) != 0 && ret == 0)
         ret = t_ret;
     if (ret != 0)

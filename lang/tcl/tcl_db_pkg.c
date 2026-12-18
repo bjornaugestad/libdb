@@ -807,19 +807,19 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
              * through to set_lk_conflicts, which memcpy'd from the
              * freed buffer, and then freed it a second time.  ASan:
              * heap-use-after-free in __lock_set_lk_conflicts; a
-             * --enable-diagnostic build crashes later, in __os_free
+             * --enable-diagnostic build crashes later, in free
              * from __lock_env_destroy, reading a garbage size header.
              * Inherited from 5.3; lock002 reaches it.  Free once,
              * and leave the switch on error.
              */
             if (result != TCL_OK) {
-                __os_free(conflicts);
+                free(conflicts);
                 break;
             }
             _debug_check();
             ret = dbenv->set_lk_conflicts(dbenv,
                 (uint8_t *)conflicts, nmodes);
-            __os_free(NULL, conflicts);
+            free(conflicts);
             result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
                 "set_lk_conflicts");
             break;
@@ -2624,7 +2624,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
              */
             if (errip->i_errpfx != NULL) {
                 (*dbp)->set_errpfx(*dbp, NULL);
-                __os_free(errip->i_errpfx);
+                free(errip->i_errpfx);
             }
             if ((ret = __os_strdup((*dbp)->env,
                 arg, &errip->i_errpfx)) != 0) {
@@ -2855,17 +2855,17 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 
 error:
     if (keys != NULL)
-        __os_free(keys);
+        free(keys);
     if (subdb)
-        __os_free(subdb);
+        free(subdb);
     if (subdbr != NULL)
-        __os_free(subdbr);
+        free(subdbr);
     if (dbr)
-        __os_free(dbr);
+        free(dbr);
     if (result == TCL_ERROR) {
         if (set_pfx && errip && errip->i_errpfx != NULL) {
             (*dbp)->set_errpfx(*dbp, NULL);
-            __os_free(errip->i_errpfx);
+            free(errip->i_errpfx);
             errip->i_errpfx = NULL;
         }
         (void)(*dbp)->close(*dbp, 0);
@@ -3494,11 +3494,11 @@ bdb_DbRemove(interp, objc, objv)
     dbp = NULL;
 error:
     if (subdb)
-        __os_free(subdb);
+        free(subdb);
     if (dbr)
-        __os_free(dbr);
+        free(dbr);
     if (subdbr)
-        __os_free(subdbr);
+        free(subdbr);
     if (result == TCL_ERROR && dbp != NULL)
         (void)dbp->close(dbp, 0);
     return result;
@@ -3872,15 +3872,15 @@ bdb_DbRename(interp, objc, objv)
     dbp = NULL;
 error:
     if (subdb)
-        __os_free(subdb);
+        free(subdb);
     if (newname)
-        __os_free(newname);
+        free(newname);
     if (dbr)
-        __os_free(dbr);
+        free(dbr);
     if (subdbr)
-        __os_free(subdbr);
+        free(subdbr);
     if (newnamer)
-        __os_free(newnamer);
+        free(newnamer);
     if (result == TCL_ERROR && dbp != NULL)
         (void)dbp->close(dbp, 0);
     return result;
@@ -4123,7 +4123,7 @@ bdb_DbVerify(interp, objc, objv, ip)
              * If the user already set one, free it.
              */
             if (errpfx != NULL)
-                __os_free(errpfx);
+                free(errpfx);
             if ((ret = __os_strdup(NULL, arg, &errpfx)) != 0) {
                 result = _ReturnSetup(interp, ret,
                     DB_RETOK_STD(ret), "__os_strdup");
@@ -4251,9 +4251,9 @@ error:
     if (errf != NULL && errf != stdout && errf != stderr)
         (void)fclose(errf);
     if (errpfx != NULL)
-        __os_free(errpfx);
+        free(errpfx);
     if (subdb != NULL)
-        __os_free(subdb);
+        free(subdb);
     if (dbp)
         (void)dbp->close(dbp, 0);
     return result;
@@ -4494,7 +4494,7 @@ bdb_MsgType(interp, objc, objv)
     msgname = NewStringObj(msgnames[msgtype], strlen(msgnames[msgtype]));
     Tcl_SetObjResult(interp, msgname);
     if (rp != NULL && freerp)
-        __os_free(rp);
+        free(rp);
     return TCL_OK;
 }
 
@@ -5052,7 +5052,7 @@ tcl_set_partition_dirs(interp, dbp, obj)
     if ((ret = dbp->set_partition_dirs(dbp, (const char **)dirs)) != 0)
         return ret;
 
-    __os_free(dirs);
+    free(dirs);
 
     return 0;
 }

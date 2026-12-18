@@ -383,7 +383,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
 
 err:
     if (buf != NULL)
-        __os_free(buf);
+        free(buf);
     else {
         if (meta != NULL)
             (void)__memp_fput(mpf, ip, meta, dbp->priority);

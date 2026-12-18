@@ -560,7 +560,7 @@ create:
              * with the name.
              */
             if (!TXN_ON(env) && ret == EEXIST) {
-                __os_free(tmpname);
+                free(tmpname);
                 tmpname = NULL;
                 __os_yield(env, 1, 0);
                 goto retry;
@@ -679,11 +679,11 @@ done: /*
      * free twice.
      */
     if (!truncating && tmpname != NULL && tmpname != name)
-        __os_free(tmpname);
+        free(tmpname);
     if (real_name != name && real_name != NULL)
-        __os_free(real_name);
+        free(real_name);
     if (real_tmpname != NULL)
-        __os_free(real_tmpname);
+        free(real_tmpname);
     CLOSE_HANDLE(dbp, fhp);
 
     return ret;
@@ -1147,7 +1147,7 @@ err:
     if (tmpdbp != NULL && (t_ret = __db_close(tmpdbp, NULL, 0)) != 0 && ret == 0)
         ret = t_ret;
     if (back != NULL)
-        __os_free(back);
+        free(back);
     return ret;
 }
 
@@ -1199,9 +1199,9 @@ err:
     if ((t_ret = __ENV_LPUT(env, elock)) != 0 && ret == 0)
         ret = t_ret;
     if (!f_isset(dbp->flags, DB_AM_INMEM) && real_old != NULL)
-        __os_free(real_old);
+        free(real_old);
     if (!f_isset(dbp->flags, DB_AM_INMEM) && real_new != NULL)
-        __os_free(real_new);
+        free(real_new);
     return ret;
 }
 
@@ -1331,7 +1331,7 @@ static int __fop_ondisk_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *
 
 err:
     if (realname != NULL)
-        __os_free(realname);
+        free(realname);
 
     return ret;
 }
@@ -1549,9 +1549,9 @@ err:
         ret = t_ret;
 
     if (realnew != NULL)
-        __os_free(realnew);
+        free(realnew);
     if (realold != NULL)
-        __os_free(realold);
+        free(realold);
     return ret;
 }
 

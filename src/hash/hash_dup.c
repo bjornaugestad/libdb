@@ -344,7 +344,7 @@ err:
         hcp->dup_tlen = hcp->dup_off = hcp->dup_len = 0;
 
     if (hcs != NULL)
-        __os_free(hcs);
+        free(hcs);
 
     return ret;
 }

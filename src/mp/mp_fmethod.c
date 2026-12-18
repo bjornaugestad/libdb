@@ -323,7 +323,7 @@ int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
     if ((ret = __os_calloc(env, 1, sizeof(*cookie), &cookie)) != 0)
         return ret;
     if ((ret = __os_malloc(env, pgcookie->size, &cookie->data)) != 0) {
-        __os_free(cookie);
+        free(cookie);
         return ret;
     }
 

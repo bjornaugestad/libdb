@@ -832,9 +832,9 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
         Tcl_SetObjResult(interp, res);
 out:
     if (freectl)
-        __os_free(NULL, ctmp);
+        free(ctmp);
     if (freerec)
-        __os_free(NULL, rtmp);
+        free(rtmp);
 
     return result;
 }

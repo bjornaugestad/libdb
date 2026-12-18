@@ -2547,11 +2547,11 @@ env_DbRemove(interp, objc, objv, dbenv)
     }
 error:
     if (subdb)
-        __os_free(dbenv->env, subdb);
+        free(subdb);
     if (subdbr)
-        __os_free(dbenv->env, subdbr);
+        free(subdbr);
     if (dbr)
-        __os_free(dbenv->env, dbr);
+        free(dbr);
     return result;
 }
 
@@ -2758,15 +2758,15 @@ env_DbRename(interp, objc, objv, dbenv)
 
 error:
     if (subdb)
-        __os_free(dbenv->env, subdb);
+        free(subdb);
     if (newname)
-        __os_free(dbenv->env, newname);
+        free(newname);
     if (dbr)
-        __os_free(dbenv->env, dbr);
+        free(dbr);
     if (subdbr)
-        __os_free(dbenv->env, subdbr);
+        free(subdbr);
     if (newnamer)
-        __os_free(dbenv->env, newnamer);
+        free(newnamer);
     return result;
 }
 
@@ -3186,7 +3186,7 @@ int tcl_EnvSetErrpfx(Tcl_Interp *interp, DB_ENV *dbenv, DBTCL_INFO *ip,
      */
     if (ip->i_errpfx != NULL) {
         dbenv->set_errpfx(dbenv, NULL);
-        __os_free(dbenv->env, ip->i_errpfx);
+        free(ip->i_errpfx);
         ip->i_errpfx = NULL;
     }
     if ((ret = __os_strdup(dbenv->env, pfx, &ip->i_errpfx)) != 0) {

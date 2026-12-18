@@ -555,8 +555,8 @@ retry: /* Close any open file handle. */
 
     /* Free the allocated name and/or REGINFO structure. */
     if (infop->name != NULL)
-        __os_free(infop->name);
-    __os_free(infop);
+        free(infop->name);
+    free(infop);
 
     /* If we had a temporary error, wait awhile and try again. */
     if (ret == 0) {
@@ -784,10 +784,10 @@ int __env_detach(ENV *env, int destroy)
     if ((t_ret = __env_sys_detach(env, infop, destroy)) != 0 && ret == 0)
         ret = t_ret;
     if (infop->name != NULL)
-        __os_free(infop->name);
+        free(infop->name);
 
     /* Discard the ENV->env_reginfo field's memory. */
-    __os_free(infop);
+    free(infop);
 
     return ret;
 }
@@ -911,7 +911,7 @@ static void __env_remove_file(ENV *env)
 
     /* Restore the path, and free it. */
     *p = saved_char;
-    __os_free(path);
+    free(path);
 
     if (ret != 0)
         return;
@@ -959,14 +959,14 @@ static void __env_remove_file(ENV *env)
              * overwritten.
              */
             (void)__os_unlink(env, path, 1);
-            __os_free(path);
+            free(path);
         }
     }
 
     if (lastrm != -1)
         if (__db_appname(env, DB_APP_NONE, names[lastrm], NULL, &path) == 0) {
             (void)__os_unlink(env, path, 1);
-            __os_free(path);
+            free(path);
         }
     __os_dirfree(names, fcnt);
 }
@@ -1032,7 +1032,7 @@ err: /* Discard the underlying region. */
     if (infop->addr != NULL)
         (void)__env_sys_detach(env, infop, f_isset(infop->flags, REGION_CREATE));
     else if (infop->name != NULL) {
-        __os_free(infop->name);
+        free(infop->name);
         infop->name = NULL;
     }
     infop->rp = NULL;
@@ -1109,7 +1109,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
 
     /* Destroy the structure. */
     if (infop->name != NULL)
-        __os_free(infop->name);
+        free(infop->name);
 
     return ret;
 }
@@ -1198,7 +1198,7 @@ static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
 
     /* If a region is private, free the memory. */
     if (env_isset_flags(env, ENV_PRIVATE)) {
-        __os_free(infop->addr);
+        free(infop->addr);
         return 0;
     }
 

@@ -370,7 +370,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     return 0;
 
 err:
-    __os_free(txn);
+    free(txn);
     return ret;
 }
 
@@ -398,7 +398,7 @@ int __txn_recycle_id(ENV *env, int locked)
     region->cur_maxid = TXN_MAXIMUM;
     if (nids != 0)
         __db_idspace(ids, nids, &region->last_txnid, &region->cur_maxid);
-    __os_free(ids);
+    free(ids);
 
     /*
      * Check LOGGING_ON rather than DBENV_LOGGING as we want to emit this
@@ -952,7 +952,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
             }
 
             if (request.obj != NULL && request.obj->data != NULL)
-                __os_free(request.obj->data);
+                free(request.obj->data);
             if (ret != 0)
                 goto err;
         } else {
@@ -1327,7 +1327,7 @@ int __txn_discard_int(DB_TXN *txn)
     if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
         return DB_RUNRECOVERY;
     if (f_isset(txn->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED)
-        __os_free(txn);
+        free(txn);
 
     return 0;
 }
@@ -1407,7 +1407,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
             __db_err(env, ret, DB_STR("4528", "DB_TXN->prepare: log_write failed"));
 
         if (request.obj != NULL && request.obj->data != NULL)
-            __os_free(request.obj->data);
+            free(request.obj->data);
         if (ret != 0)
             goto err;
     }
@@ -1468,7 +1468,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
         TXN_SYSTEM_UNLOCK(env);
         __db_errx(env, DB_STR("4529", "Unable to allocate memory for transaction name"));
 
-        __os_free(txn->name);
+        free(txn->name);
         txn->name = NULL;
 
         ENV_LEAVE(env, ip);
@@ -1841,10 +1841,10 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     /* Free the space. */
     while ((lr = STAILQ_FIRST(&txn->logs)) != NULL) {
         STAILQ_REMOVE(&txn->logs, lr, __txn_logrec, links);
-        __os_free(lr);
+        free(lr);
     }
     if (txn->name != NULL) {
-        __os_free(txn->name);
+        free(txn->name);
         txn->name = NULL;
     }
 
@@ -1860,7 +1860,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
         if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
             return DB_RUNRECOVERY;
 
-        __os_free(txn);
+        free(txn);
     }
 
     if (do_closefiles) {

@@ -216,7 +216,7 @@ int __log_set_lg_dir(DB_ENV *dbenv, const char *dir)
     ENV *env = dbenv->env;
 
     if (dbenv->db_log_dir != NULL)
-        __os_free(dbenv->db_log_dir);
+        free(dbenv->db_log_dir);
     return (__os_strdup(env, dir, &dbenv->db_log_dir));
 }
 

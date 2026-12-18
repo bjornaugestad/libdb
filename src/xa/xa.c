@@ -198,7 +198,7 @@ static void __xa_put_txn(ENV *env, DB_TXN *txnp)
     TXN_DETAIL *td = txnp->td;
     DB_ASSERT(env, td->xa_ref > 0);
     td->xa_ref--;
-    __os_free(txnp);
+    free(txnp);
     ip->dbth_xa_status = TXN_XA_THREAD_UNASSOCIATED;
 }
 
@@ -592,7 +592,7 @@ static void corrupted_env(ENV *env, int rmid)
     if (__db_xa_open(home, rmid, 0) != XA_OK)
         goto err;
 
-    __os_free(home);
+    free(home);
     if (0) {
 err:
         exit(1);

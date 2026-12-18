@@ -696,7 +696,7 @@ int __qam_extent_names(ENV *env, char *name, char ***namelistp)
 
 done:
     if (filelist != NULL)
-        __os_free(filelist);
+        free(filelist);
     if ((t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -906,7 +906,7 @@ int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
         if ((ret = __db_lsn_reset(fp->mpf, ip)) != 0)
             break;
 
-    __os_free(filelist);
+    free(filelist);
     return ret;
 }
 
@@ -944,7 +944,7 @@ int __qam_backup_extents(DB *dbp, DB_THREAD_INFO *ip, const char *target, uint32
             break;
     }
 
-    __os_free(filelist);
+    free(filelist);
 
     return ret;
 }

@@ -120,7 +120,7 @@ int __lock_id(ENV *env, uint32_t *idp, DB_LOCKER **lkp)
         region->cur_maxid = DB_LOCK_MAXID;
         if (nids != 0)
             __db_idspace(ids, nids, &region->lock_id, &region->cur_maxid);
-        __os_free(ids);
+        free(ids);
         UNLOCK_LOCKERS_REST(env, region);
     }
     id = ++region->lock_id;

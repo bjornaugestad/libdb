@@ -756,7 +756,7 @@ done: /*
         ret = t_ret;
 
 err:
-    __os_free(bharray);
+    free(bharray);
     /*
      * Every exit path passes here, and no async write may outlive this
      * frame: aiow (the ops' cookie) and w->ctx (holding the pgout page
@@ -984,7 +984,7 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
             if ((t_ret = __os_closehandle(env, fhp)) != 0 && ret == 0)
                 ret = t_ret;
         }
-        __os_free(rpath);
+        free(rpath);
     }
 
     if (!locked)

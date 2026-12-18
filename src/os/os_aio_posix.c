@@ -79,7 +79,7 @@ int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
         return ret;
     st->depth = ctx->depth == 0 ? DB_AIO_DEFAULT_DEPTH : ctx->depth;
     if ((ret = __os_calloc(env, st->depth, sizeof(AIO_POSIX_OP), &st->ops)) != 0) {
-        __os_free(st);
+        free(st);
         return ret;
     }
     ctx->priv = st;
@@ -196,12 +196,12 @@ static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
             if (st->ops[i].active)
                 list[nlist++] = &st->ops[i].cb;
         if (nlist == 0) {
-            __os_free(list);
+            free(list);
             break;
         }
         while (aio_suspend(list, nlist, NULL) != 0 && errno == EINTR)
             ;
-        __os_free(list);
+        free(list);
     }
     return got;
 }
@@ -217,8 +217,8 @@ static int __aio_posix_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
         return 0;
     while (ctx->inflight != 0)
         (void)__aio_posix_reap(env, ctx, -1, 1);
-    __os_free(st->ops);
-    __os_free(st);
+    free(st->ops);
+    free(st);
     ctx->priv = NULL;
     return 0;
 }

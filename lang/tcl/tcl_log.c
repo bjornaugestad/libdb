@@ -145,7 +145,7 @@ tcl_LogFile(interp, objc, objv, dbenv)
     name = NULL;
     while (ret == ENOMEM) {
         if (name != NULL)
-            __os_free(dbenv->env, name);
+            free(name);
         ret = __os_malloc(dbenv->env, len, &name);
         if (ret != 0) {
             Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
@@ -162,7 +162,7 @@ tcl_LogFile(interp, objc, objv, dbenv)
     }
 
     if (name != NULL)
-        __os_free(dbenv->env, name);
+        free(name);
 
     return result;
 }
@@ -284,7 +284,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
     result = Tcl_ListObjAppendElement(interp, res, intobj);
     Tcl_SetObjResult(interp, res);
     if (freedata)
-        __os_free(NULL, dtmp);
+        free(dtmp);
     return result;
 }
 int

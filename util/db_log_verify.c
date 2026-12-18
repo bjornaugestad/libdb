@@ -202,7 +202,7 @@ err:
     __db_util_sigresend();
 
     if (passwd != NULL)
-        __os_free(NULL, passwd);
+        free(passwd);
 
     return exitval == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
@@ -292,7 +292,7 @@ db_recops op;
 
 err:
     if (buf != NULL)
-        __os_free(dbenv->env, buf);
+        free(buf);
     return ret;
 }
 

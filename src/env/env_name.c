@@ -60,7 +60,7 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
     DB_ADDSTR(dir);
     *p = '\0';
     if (check_dir && (__os_exists(env, str, &isdir) != 0 || !isdir)) {
-        __os_free(str);
+        free(str);
         return ENOENT;
     }
     DB_ADDSTR(file);
@@ -71,12 +71,12 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
      * trying.
      */
     if (check_file && __os_exists(env, str, NULL) != 0) {
-        __os_free(str);
+        free(str);
         return ENOENT;
     }
 
     if (namep == NULL)
-        __os_free(str);
+        free(str);
     else
         *namep = str;
     return 0;
@@ -248,6 +248,6 @@ int __db_tmp_open(ENV *env, uint32_t oflags, DB_FH **fhpp)
             *--trv = 'a' + ((i - 1) % 26);
     }
 done:
-    __os_free(path);
+    free(path);
     return ret;
 }

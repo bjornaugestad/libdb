@@ -56,7 +56,7 @@
  * including <errno.h> and friends ahead of it gives this file a different view
  * of libc than the library it links against.
  *
- * db_int.h for __os_free: lock_vec hands back memory allocated by
+ * db_int.h for free: lock_vec hands back memory allocated by
  * __os_malloc, which is not libc malloc (see the note at the free site
  * below).  test/c/test_log_verify.c includes it for the same reason.  It also
  * pulls in the C headers this file needs, so they are not repeated here.
@@ -401,7 +401,7 @@ static int list_shape(db_lockop_t op, const char *opname, int nwrite, int nsirea
         lm_fail("%s with nwrite=%d nsiread=%d nread=%d -> %s", opname, nwrite, nsiread, nread,
                 rc_name(rc));
     /*
-     * Free with __os_free, NOT free().
+     * Free with free, NOT free().
      *
      * lock_vec allocates objlist->data with __os_malloc (src/lock/lock.c,
      * the DB_LOCK_PUT_ALL / PUT_READ / UPGRADE_WRITE arm), and __os_malloc
@@ -415,13 +415,13 @@ static int list_shape(db_lockop_t op, const char *opname, int nwrite, int nsirea
      *     #1 list_shape test_lock_matrix.c:423
      *
      * Not freeing at all is equally wrong -- this tier runs under ASan with
-     * leak detection on, and LeakSanitizer fails the build.  __os_free is
+     * leak detection on, and LeakSanitizer fails the build.  free is
      * the matching deallocator and is reachable because this file includes
      * db_int.h, which is the same thing test/c/test_log_verify.c does for
      * the identical reason.
      */
     if (objlist.data != NULL)
-        __os_free(NULL, objlist.data);
+        free(objlist.data);
 
     memset(&req, 0, sizeof(req));
     req.op = DB_LOCK_PUT_ALL;

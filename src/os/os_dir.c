@@ -99,7 +99,7 @@ void __os_dirfree(char **names, int cnt)
         DB_GLOBAL(gl_j_dirfree)(names, cnt);
     else {
         while (cnt > 0)
-            __os_free(names[--cnt]);
-        __os_free(names);
+            free(names[--cnt]);
+        free(names);
     }
 }

@@ -372,7 +372,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
         /* Trash the memory chunk. */
         memset(p, CLEAR_BYTE, len);
 #endif
-        __os_free(p);
+        free(p);
         return;
     }
 

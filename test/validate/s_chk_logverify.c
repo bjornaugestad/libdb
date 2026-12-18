@@ -131,7 +131,7 @@ put_get_cmp_ckp(lvinfop, ckp, lsn)
     }
 err:
     if (ckppp)
-        __os_free(NULL, ckppp);
+        free(ckppp);
     if (ret)
         printf("\nError in put_get_cmp_ckp");
     return ret;
@@ -159,7 +159,7 @@ put_get_cmp_ts(lvinfop, ts, lsn)
     }
 err:
     if (tsp)
-        __os_free(NULL, tsp);
+        free(tsp);
     if (ret)
         printf("\nError in put_get_cmp_ts");
     return ret;

@@ -67,7 +67,7 @@ again:
                 ret == 0)
                 ret = t_ret;
         }
-        __os_free(array->mpfarray);
+        free(array->mpfarray);
     }
     if (t->array2.n_extent != 0) {
         array = &t->array2;
@@ -80,8 +80,8 @@ again:
         ret = t_ret;
 
     if (t->path != NULL)
-        __os_free(t->path);
-    __os_free(t);
+        free(t->path);
+    free(t);
     dbp->q_internal = NULL;
 
     return ret;

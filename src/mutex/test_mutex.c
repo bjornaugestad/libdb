@@ -799,7 +799,7 @@ void data_off(addr, fhp) uint8_t *addr;
 DB_FH *fhp;
 {
     if (nprocs == 1)
-        __os_free(env, addr);
+        free(addr);
     else {
         if (__os_unmapfile(env, addr, len) != 0)
             exit(EXIT_FAILURE);

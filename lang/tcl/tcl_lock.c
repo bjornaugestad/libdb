@@ -182,7 +182,7 @@ tcl_LockGet(interp, objc, objv, dbenv)
     }
 out:
     if (freeobj)
-        __os_free(dbenv->env, otmp);
+        free(otmp);
     return result;
 }
 
@@ -449,7 +449,7 @@ lock_Cmd(clientData, interp, objc, objv)
             "lock put");
         (void)Tcl_DeleteCommand(interp, lkip->i_name);
         _DeleteInfo(lkip);
-        __os_free(dbenv->env, lock);
+        free(lock);
         break;
     }
     return result;
@@ -587,7 +587,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
             thisop = NewStringObj(newname, strlen(newname));
             (void)Tcl_ListObjAppendElement(interp, res, thisop);
             if (freeobj && otmp != NULL) {
-                __os_free(dbenv->env, otmp);
+                free(otmp);
                 freeobj = 0;
             }
             continue;
@@ -658,7 +658,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
             result = _ReturnSetup(interp, ret,
                 DB_RETOK_STD(ret), "lock put");
         if (freeobj && otmp != NULL) {
-            __os_free(dbenv->env, otmp);
+            free(otmp);
             freeobj = 0;
         }
         /*
@@ -747,7 +747,7 @@ _LockPutInfo(interp, op, lock, lockid, objp)
             found = 1;
         if (found) {
             (void)Tcl_DeleteCommand(interp, p->i_name);
-            __os_free(NULL, p->i_lock);
+            free(p->i_lock);
             _DeleteInfo(p);
         }
     }
@@ -790,7 +790,7 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
     ret = dbenv->lock_get(dbenv, lockid, flag, objp, mode, lock);
     result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "lock get");
     if (result == TCL_ERROR) {
-        __os_free(dbenv->env, lock);
+        free(lock);
         _DeleteInfo(ip);
         return result;
     }
@@ -803,7 +803,7 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
         Tcl_SetResult(interp, "Could not duplicate obj",
             TCL_STATIC);
         (void)dbenv->lock_put(dbenv, lock);
-        __os_free(dbenv->env, lock);
+        free(lock);
         _DeleteInfo(ip);
         result = TCL_ERROR;
         goto error;

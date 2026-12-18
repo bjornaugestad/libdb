@@ -326,7 +326,7 @@ err:
     if (lock_held)
         LOG_SYSTEM_UNLOCK(env);
     if (need_free)
-        __os_free(dbt->data);
+        free(dbt->data);
 
     /*
      * If auto-remove is set and we switched files, remove unnecessary
@@ -561,7 +561,7 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
             (t_ret = __os_seek(env, dblp->lfhp, 0, 0, flush_lsn.offset)) != 0 ||
             (t_ret = __os_write(env, dblp->lfhp, buffer, nr, &nw)) != 0 || nw != nr)
             return (__env_panic(env, t_ret == 0 ? EIO : t_ret));
-        __os_free(buffer);
+        free(buffer);
     }
     /*
      * Try to flush the log again, if the disk just bounced then we
@@ -691,7 +691,7 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
 
 err:
     if (need_free)
-        __os_free(tpersist);
+        free(tpersist);
     return ret;
 }
 
@@ -1488,7 +1488,7 @@ static int __log_file(ENV *env, const DB_LSN *lsn, char *namep, size_t len)
         return EINVAL;
     }
     (void)strcpy(namep, name);
-    __os_free(name);
+    free(name);
 
     return 0;
 }
@@ -1617,7 +1617,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
      * name to the caller.
      */
     if ((ret = __os_open(env, oname, 0, flags, mode, fhpp)) == 0) {
-        __os_free(*namep);
+        free(*namep);
         *namep = oname;
         return 0;
     }
@@ -1631,7 +1631,7 @@ int __log_name(DB_LOG *dblp, uint32_t filenumber, char **namep, DB_FH **fhpp, ui
      * looking for any log file.  That's not a likely error.
      */
 err:
-    __os_free(oname);
+    free(oname);
     return ret;
 }
 
@@ -1684,7 +1684,7 @@ err:
     STAT(++lp->stat.st_record);
     LOG_SYSTEM_UNLOCK(env);
     if (need_free)
-        __os_free(t.data);
+        free(t.data);
     return ret;
 }
 
@@ -1834,7 +1834,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
             return ret;
 #ifdef DIAGNOSTIC
         if ((ret = __os_malloc(env, logrec.size, &logrec.data)) != 0) {
-            __os_free(lr);
+            free(lr);
             return ret;
         }
 #else
@@ -1959,7 +1959,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                 if (data->size != 0)
                     memcpy(bp, data->data, data->size);
                 if (f_isset(dbp->flags, DB_AM_SWAP) && f_isset(data->flags, DB_DBT_APPMALLOC))
-                    __os_free(data->data);
+                    free(data->data);
                 bp += data->size;
             }
             break;
@@ -2015,10 +2015,10 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
 #endif
 
 #ifdef DIAGNOSTIC
-    __os_free(logrec.data);
+    free(logrec.data);
 #else
     if (is_durable || txnp == NULL)
-        __os_free(logrec.data);
+        free(logrec.data);
 #endif
     return ret;
 }

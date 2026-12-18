@@ -45,7 +45,7 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
      * false durable frontier, so no async writeback is the safe answer.
      */
     if ((ret = __mutex_alloc(env, MTX_MPOOL_AIO, DB_MUTEX_PROCESS_ONLY, &ctx->mtx_aio)) != 0) {
-        __os_free(ctx);
+        free(ctx);
         return ret;
     }
 
@@ -117,7 +117,7 @@ int __os_aio_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
     if (ctx->backend != NULL && ctx->backend->destroy != NULL)
         ret = ctx->backend->destroy(env, ctx);
     (void)__mutex_free(env, &ctx->mtx_aio);
-    __os_free(ctx);
+    free(ctx);
     return ret;
 }
 

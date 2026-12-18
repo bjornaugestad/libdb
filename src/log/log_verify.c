@@ -304,9 +304,9 @@ err:
     if ((tret = __destroy_log_vrfy_info(logvrfy_hdl)) != 0 && ret == 0)
         ret = tret;
     if (dtab.int_dispatch)
-        __os_free(dtab.int_dispatch);
+        free(dtab.int_dispatch);
     if (dtab.ext_dispatch)
-        __os_free(dtab.ext_dispatch);
+        free(dtab.ext_dispatch);
 
     return ret;
 }

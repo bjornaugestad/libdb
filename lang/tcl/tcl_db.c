@@ -923,7 +923,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
     }
 
     if (dbip->i_cdata != NULL)
-        __os_free(dbip->i_cdata);
+        free(dbip->i_cdata);
     _DbInfoDelete(interp, dbip);
     _debug_check();
 
@@ -1502,9 +1502,9 @@ tcl_DbPut(interp, objc, objv, dbp)
 
 
 out:	if (freedata && data.data != NULL)
-        __os_free(data.data);
+        free(data.data);
     if (freekey && key.data != NULL)
-        __os_free(key.data);
+        free(key.data);
     return result;
 }
 
@@ -2104,11 +2104,11 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
             data.data != dtmp)
             free(dbp->env, data.data);
         else if (!f_isset((&data)->flags, DB_DBT_MALLOC))
-            __os_free(data.data);
+            free(data.data);
         if (ispget && ret == 0 && pkey.data != save.data)
             free(dbp->env, pkey.data);
         if (f_isset((&rdata)->flags, DB_DBT_USERMEM))
-             __os_free(rdata.data);
+             free(rdata.data);
         if (result == TCL_OK)
             Tcl_SetObjResult(interp, retlist);
         goto out;
@@ -2252,14 +2252,14 @@ out:
     /*
      * _GetGlobPrefix(), the function which allocates prefix, works
      * by copying and condensing another string.  Thus prefix may
-     * have multiple nuls at the end, so we free using __os_free().
+     * have multiple nuls at the end, so we free using free().
      */
     if (prefix != NULL)
-        __os_free(prefix);
+        free(prefix);
     if (dtmp != NULL && freedata)
-        __os_free(dtmp);
+        free(dtmp);
     if (ktmp != NULL && freekey)
-        __os_free(ktmp);
+        free(ktmp);
     return result;
 }
 
@@ -2776,9 +2776,9 @@ tcl_DbDelete(interp, objc, objv, dbp)
          */
 loopend:
         if (freekey)
-            __os_free(key.data);
+            free(key.data);
         if (freerkey)
-            __os_free(rkey.data);
+            free(rkey.data);
         if (ret != 0)
             break;
     }
@@ -2845,15 +2845,15 @@ loopend:
         /*
          * _GetGlobPrefix(), the function which allocates prefix, works
          * by copying and condensing another string.  Thus prefix may
-         * have multiple nuls at the end, so we free using __os_free().
+         * have multiple nuls at the end, so we free using free().
          */
-        __os_free(prefix);
+        free(prefix);
         (void)dbc->close(dbc);
         result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db del");
     }
 out:
     /* If we allocated memory for a heap delete, release it. */
-    __os_free(rdata.data);
+    free(rdata.data);
 
     return result;
 }
@@ -3453,7 +3453,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
     result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db join");
 
 out:
-    __os_free(listp);
+    free(listp);
     return result;
 }
 
@@ -3623,13 +3623,13 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
         Tcl_SetObjResult(interp, retlist);
 out:
     if (freekey)
-        __os_free(ktmp);
+        free(ktmp);
     while (j) {
         if (listp[j])
             (void)(listp[j])->close(listp[j]);
         j--;
     }
-    __os_free(listp);
+    free(listp);
     return result;
 }
 
@@ -3851,7 +3851,7 @@ out1:	res = Tcl_NewWideIntObj((Tcl_WideInt)count);
     Tcl_SetObjResult(interp, res);
 
 out:	if (freekey)
-        __os_free(ktmp);
+        free(ktmp);
     if (dbc != NULL)
         (void)dbc->close(dbc);
     return result;
@@ -3970,7 +3970,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
         Tcl_SetObjResult(interp, retlist);
 
 out:	if (ktmp != NULL && freekey)
-        __os_free(ktmp);
+        free(ktmp);
     return result;
 }
 #endif
@@ -4254,10 +4254,10 @@ err:		result = _ReturnSetup(interp,
     }
 out:
     if (start.data != NULL && start.data != &recno)
-        __os_free(start.data);
+        free(start.data);
     if (stop.data != NULL && stop.data != &srecno)
-        __os_free(stop.data);
-    __os_free(end.data);
+        free(stop.data);
+    free(end.data);
 
     return result;
 }

@@ -884,7 +884,7 @@ keydata:
                     if ((ret = __db_vrfy_prdbt(&dbt, 0, " ", handle, callback, 0, 0, vdp)) != 0)
                         err_ret = ret;
                 }
-                __os_free(key_buf);
+                free(key_buf);
                 break;
             default:
                 if (!flags_isset(flags, DB_AGGRESSIVE))
@@ -895,7 +895,7 @@ keydata:
         }
     }
 
-    __os_free(buf);
+    free(buf);
     if ((t_ret = __db_salvage_markdone(vdp, pgno)) != 0)
         return t_ret;
     return ((ret == 0 && err_ret != 0) ? err_ret : ret);

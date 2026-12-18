@@ -12,7 +12,6 @@ int __os_strdup(ENV *, const char *, void *);
 int __os_calloc(ENV *, size_t, size_t, void *);
 int __os_malloc(ENV *, size_t, void *);
 int __os_realloc(ENV *, size_t, void *);
-void __os_free(void *);
 void __os_gettime(ENV *, struct timespec *, clockid_t);
 int __os_fs_notzero(void);
 int __os_support_direct_io(void);

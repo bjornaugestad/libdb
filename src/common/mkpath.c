@@ -53,6 +53,6 @@ int __db_mkpath(ENV *env, const char *name)
                 *p = savech;
             }
 
-    __os_free(t);
+    free(t);
     return ret;
 }

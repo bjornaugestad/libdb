@@ -55,7 +55,7 @@ _NewInfo(interp, anyp, name, type)
 
     if ((ret = __os_strdup(NULL, name, &p->i_name)) != 0) {
         Tcl_SetResult(interp, db_strerror(ret), TCL_STATIC);
-        __os_free(NULL, p);
+        free(p);
         return NULL;
     }
     p->i_interp = interp;
@@ -123,7 +123,7 @@ _DeleteInfo(p)
         return;
     LIST_REMOVE(p, entries);
     if (p->i_lockobj.data != NULL)
-        __os_free(NULL, p->i_lockobj.data);
+        free(p->i_lockobj.data);
     if (p->i_err != NULL && p->i_err != stderr && p->i_err != stdout) {
         (void)fclose(p->i_err);
         p->i_err = NULL;
@@ -133,7 +133,7 @@ _DeleteInfo(p)
         p->i_msg = NULL;
     }
     if (p->i_errpfx != NULL)
-        __os_free(NULL, p->i_errpfx);
+        free(p->i_errpfx);
     if (p->i_compare != NULL) {
         Tcl_DecrRefCount(p->i_compare);
     }
@@ -157,11 +157,11 @@ _DeleteInfo(p)
     }
 
     if (p->i_type == I_ENV && p->i_event_info != NULL)
-        __os_free(NULL, p->i_event_info);
+        free(p->i_event_info);
     if (p->i_type == I_TXN && p->i_commit_token != NULL)
-        __os_free(NULL, p->i_commit_token);
-    __os_free(NULL, p->i_name);
-    __os_free(NULL, p);
+        free(p->i_commit_token);
+    free(p->i_name);
+    free(p);
 
     return;
 }
@@ -514,7 +514,7 @@ _ErrorFunc(dbenv, pfx, msg)
     snprintf(err, size, "%s: %s", pfx, msg);
     Tcl_AddErrorInfo(interp, err);
     Tcl_AppendResult(interp, err, "\n", NULL);
-    __os_free(NULL, err);
+    free(err);
     return;
 }
 

@@ -228,7 +228,7 @@ const char *label;
     else
         fails += bad;
 
-    __os_free(env, pages);
+    free(pages);
     (void)__os_closehandle(env, fhp);
     (void)__os_unlink(env, AIO_FILE, 0);
     return fails;
@@ -264,7 +264,7 @@ int (*initfn)(ENV *, DB_AIO_CONTEXT *);
                 "== backend %s not available (init=%d), "
                 "skipping ==\n",
                 label, r);
-        __os_free(env, ctx);
+        free(ctx);
         return;
     }
     (void)run_backend(env, ctx, label);

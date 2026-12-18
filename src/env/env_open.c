@@ -395,7 +395,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
          */
     }
     if (home != NULL) {
-        __os_free(env->env_db_home);
+        free(env->env_db_home);
         if ((ret = __os_strdup(env, home, &env->env_db_home)) != 0)
             return ret;
     }
@@ -622,25 +622,25 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
         ret = t_ret;
 
     /* Release any string-based configuration parameters we've copied. */
-    __os_free(dbenv->db_log_dir);
+    free(dbenv->db_log_dir);
     dbenv->db_log_dir = NULL;
-    __os_free(dbenv->db_tmp_dir);
+    free(dbenv->db_tmp_dir);
     dbenv->db_tmp_dir = NULL;
-    __os_free(dbenv->db_md_dir);
+    free(dbenv->db_md_dir);
     dbenv->db_md_dir = NULL;
     if (dbenv->db_data_dir != NULL) {
         for (p = dbenv->db_data_dir; *p != NULL; ++p)
-            __os_free(*p);
-        __os_free(dbenv->db_data_dir);
+            free(*p);
+        free(dbenv->db_data_dir);
         dbenv->db_data_dir = NULL;
         dbenv->data_next = 0;
     }
     
-    __os_free(dbenv->intermediate_dir_mode);
-    __os_free(env->env_db_home);
+    free(dbenv->intermediate_dir_mode);
+    free(env->env_db_home);
     env->env_db_home = NULL;
 
-    __os_free(env->env_backup_handle);
+    free(env->env_backup_handle);
     env->env_backup_handle = NULL;
 
     /* Discard the structure. */
@@ -725,7 +725,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     if ((t_ret = __mutex_free(env, &env->env_mtx_mt)) != 0 && ret == 0)
         ret = t_ret;
 
-    __os_free(env->env_mt);
+    free(env->env_mt);
     env->env_mt = NULL;
 
     if (MPOOL_ON(env)) {
@@ -835,12 +835,12 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     }
 
     if (env->env_recover_dtab.int_dispatch != NULL) {
-        __os_free(env->env_recover_dtab.int_dispatch);
+        free(env->env_recover_dtab.int_dispatch);
         env->env_recover_dtab.int_size = 0;
         env->env_recover_dtab.int_dispatch = NULL;
     }
     if (env->env_recover_dtab.ext_dispatch != NULL) {
-        __os_free(env->env_recover_dtab.ext_dispatch);
+        free(env->env_recover_dtab.ext_dispatch);
         env->env_recover_dtab.ext_size = 0;
         env->env_recover_dtab.ext_dispatch = NULL;
     }

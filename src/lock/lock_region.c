@@ -132,7 +132,7 @@ err:
     }
     env->env_lk_handle = NULL;
 
-    __os_free(lt);
+    free(lt);
     return ret;
 }
 
@@ -424,7 +424,7 @@ int __lock_env_refresh(ENV *env)
     int ret = __env_region_detach(env, reginfo, 0);
 
     /* Discard DB_LOCKTAB. */
-    __os_free(lt);
+    free(lt);
     env->env_lk_handle = NULL;
 
     return ret;

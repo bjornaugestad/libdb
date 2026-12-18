@@ -45,7 +45,7 @@ int __lock_env_create(DB_ENV *dbenv)
 void __lock_env_destroy(DB_ENV *dbenv)
 {
     if (dbenv->lk_conflicts != NULL) {
-        __os_free(dbenv->lk_conflicts);
+        free(dbenv->lk_conflicts);
         dbenv->lk_conflicts = NULL;
     }
 }
@@ -88,7 +88,7 @@ int __lock_set_lk_conflicts(DB_ENV *dbenv, uint8_t *lk_conflicts, int lk_modes)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_conflicts");
 
     if (dbenv->lk_conflicts != NULL) {
-        __os_free(dbenv->lk_conflicts);
+        free(dbenv->lk_conflicts);
         dbenv->lk_conflicts = NULL;
     }
     if ((ret = __os_malloc(env, (size_t)(lk_modes * lk_modes), &dbenv->lk_conflicts)) != 0)

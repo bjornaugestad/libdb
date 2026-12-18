@@ -329,11 +329,11 @@ dokill:
             __db_msg(env, DB_STR_A("2050", "Aborting locker %lx", "%lx"), (u_long)idmap[killid].id);
     }
 err:
-    __os_free(copymap);
-    __os_free(deadlist);
-    __os_free(tmpmap);
-    __os_free(bitmap);
-    __os_free(idmap);
+    free(copymap);
+    free(deadlist);
+    free(tmpmap);
+    free(bitmap);
+    free(idmap);
 
     return ret;
 }
@@ -457,15 +457,15 @@ skip:
     if ((ret = __os_calloc(env, sizeof(uint32_t), nentries, &tmpmap)) != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
-        __os_free(bitmap);
+        free(bitmap);
         return ret;
     }
 
     if ((ret = __os_calloc(env, (size_t)count, sizeof(locker_info), &id_array)) != 0) {
         UNLOCK_LOCKERS(env, region);
         LOCK_SYSTEM_UNLOCK(lt, region);
-        __os_free(bitmap);
-        __os_free(tmpmap);
+        free(bitmap);
+        free(tmpmap);
         return ret;
     }
 
@@ -733,7 +733,7 @@ get_lock:
     *idmap = id_array;
     *bmp = bitmap;
     *allocp = nentries;
-    __os_free(tmpmap);
+    free(tmpmap);
 done:
     if (timespecisset(&region->next_timeout))
         region->next_timeout = min_timeout;

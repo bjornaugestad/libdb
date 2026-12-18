@@ -62,7 +62,7 @@ int __rep_env_create(DB_ENV *dbenv)
 
 #ifdef HAVE_REPLICATION_THREADS
     if ((ret = __repmgr_env_create(env, db_rep)) != 0) {
-        __os_free(db_rep);
+        free(db_rep);
         return ret;
     }
 #endif
@@ -83,7 +83,7 @@ void __rep_env_destroy(DB_ENV *dbenv)
 #ifdef HAVE_REPLICATION_THREADS
         __repmgr_env_destroy(env, env->env_rep_handle);
 #endif
-        __os_free(env->env_rep_handle);
+        free(env->env_rep_handle);
         env->env_rep_handle = NULL;
     }
 }
@@ -1267,7 +1267,7 @@ static int __rep_restore_prepared(ENV *env)
 
         if ((ret = __txn_ckp_read(env, rec.data, &ckp_args)) == 0) {
             ckp_lsn = ckp_args->ckp_lsn;
-            __os_free(ckp_args);
+            free(ckp_args);
         }
         if (ret != 0) {
             __db_errx(env, DB_STR_A("3561", "Invalid checkpoint record at [%lu][%lu]", "%lu %lu"),
@@ -1362,7 +1362,7 @@ static int __rep_restore_prepared(ENV *env)
                 goto err;
             txnid = regop_args->txnp->txnid;
             txnop = regop_args->opcode;
-            __os_free(regop_args);
+            free(regop_args);
 
             ret = __db_txnlist_find(env, txninfo, txnid, &status);
             if (ret == DB_NOTFOUND)
@@ -1397,7 +1397,7 @@ static int __rep_restore_prepared(ENV *env)
                 }
             } else if (ret != 0)
                 goto err;
-            __os_free(prep_args);
+            free(prep_args);
             break;
         default:
             continue;

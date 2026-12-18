@@ -229,7 +229,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
                 goto err;
             }
             first_lsn = ckp_args->ckp_lsn;
-            __os_free(ckp_args);
+            free(ckp_args);
         }
 
         /*
@@ -544,7 +544,7 @@ done:
                 goto err;
             }
             first_lsn = ckp_args->ckp_lsn;
-            __os_free(ckp_args);
+            free(ckp_args);
         }
         if ((ret = __logc_get(logc, &first_lsn, &data, DB_SET)) != 0)
             goto err;
@@ -677,12 +677,12 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
             ret = DB_NOTFOUND;
             break;
         }
-        __os_free(ckp_args);
+        free(ckp_args);
         ckp_args = NULL;
     }
 
     if (ckp_args != NULL)
-        __os_free(ckp_args);
+        free(ckp_args);
     /*
      * If we walked back through all the checkpoints,
      * set the cursor on the first log record.
@@ -722,7 +722,7 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
             *lowlsn = ckpargs->ckp_lsn;
             *lowtime = ckpargs->timestamp;
 
-            __os_free(ckpargs);
+            free(ckpargs);
             if (cmp >= 0)
                 break;
         }

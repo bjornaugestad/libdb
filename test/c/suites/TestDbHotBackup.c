@@ -588,13 +588,13 @@ static int verify_db(ENV_CONF_T envconf)
         if (i < cnt1 && strncmp(names1[i], BACKUP_DB, strlen(BACKUP_DB)) != 0 &&
             (strlen(pfx) > 0 ? strncmp(names1[i], pfx, strlen(pfx)) != 0 : 1)) {
             t_cnt1--;
-            __os_free(names1[i]);
+            free(names1[i]);
             names1[i] = NULL;
         }
         if (i < cnt2 && strncmp(names2[i], BACKUP_DB, strlen(BACKUP_DB)) != 0 &&
             (strlen(pfx) > 0 ? strncmp(names2[i], pfx, strlen(pfx)) != 0 : 1)) {
             t_cnt2--;
-            __os_free(names2[i]);
+            free(names2[i]);
             names2[i] = NULL;
         }
     }
@@ -653,12 +653,12 @@ static int verify_log(ENV_CONF_T envconf)
     for (i = 0; i < m_cnt; i++) {
         if (i < cnt1 && strncmp(names1[i], pfx, strlen(pfx)) != 0) {
             t_cnt1--;
-            __os_free(names1[i]);
+            free(names1[i]);
             names1[i] = NULL;
         }
         if (i < cnt2 && strncmp(names2[i], pfx, strlen(pfx)) != 0) {
             t_cnt2--;
-            __os_free(names2[i]);
+            free(names2[i]);
             names2[i] = NULL;
         }
     }
@@ -721,9 +721,9 @@ static int verify_dbconfig(ENV_CONF_T envconf)
 
 err:
     if (path1 != NULL)
-        __os_free(path1);
+        free(path1);
     if (path2 != NULL)
-        __os_free(path2);
+        free(path2);
     return ret;
 }
 
@@ -851,9 +851,9 @@ static int cmp_files(const char *name1, const char *name2)
 
 err:
     if (buf1 != NULL)
-        __os_free(buf1);
+        free(buf1);
     if (buf2 != NULL)
-        __os_free(buf2);
+        free(buf2);
     if (fhp1 != NULL && (t_ret = __os_closehandle(NULL, fhp1)) != 0)
         ret = t_ret;
     if (fhp2 != NULL && (t_ret = __os_closehandle(NULL, fhp2)) != 0)

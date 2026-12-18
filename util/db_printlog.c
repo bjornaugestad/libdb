@@ -297,9 +297,9 @@ err:
     }
 
     if (dtab.int_dispatch != NULL)
-        __os_free(env, dtab.int_dispatch);
+        free(dtab.int_dispatch);
     if (dtab.ext_dispatch != NULL)
-        __os_free(env, dtab.ext_dispatch);
+        free(dtab.ext_dispatch);
     /*
      * Call __db_close to free the dummy DB handles that were used
      * by the print routines.
@@ -308,7 +308,7 @@ err:
         if (dblog.dbentry[i].dbp != NULL)
             (void)__db_close(dblog.dbentry[i].dbp, NULL, DB_NOSYNC);
     if (env != NULL && dblog.dbentry != NULL)
-        __os_free(env, dblog.dbentry);
+        free(dblog.dbentry);
     if (logc != NULL && (ret = logc->close(logc, 0)) != 0)
         exitval = 1;
 

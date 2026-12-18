@@ -224,9 +224,9 @@ pr_data:
                     return ret;
                 has_data = 0;
                 if (hdrtmp != hdrstart)
-                    __os_free(hdrtmp);
+                    free(hdrtmp);
                 if (datatmp != bp && datatmp != NULL)
-                    __os_free(datatmp);
+                    free(datatmp);
                 break;
             case LOGREC_PGLIST:
                 dbt.data = bp;
@@ -331,6 +331,6 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
     }
 done:
 err:
-    __os_free(argp);
+    free(argp);
     return ret;
 }

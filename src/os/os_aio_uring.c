@@ -65,7 +65,7 @@ DB_AIO_CONTEXT *ctx;
         return ret;
     if (io_uring_queue_init((unsigned)ctx->depth, &st->ring, 0) < 0) {
         ret = __os_get_errno();
-        __os_free(env, st);
+        free(st);
         return ret;
     }
     ctx->priv = st;
@@ -165,7 +165,7 @@ int max, wait;
                 ret = ((uint32_t)cqe->res == rec->len) ? 0 : EIO;
             if (rec->done != NULL)
                 rec->done(env, rec->cookie, ret);
-            __os_free(env, rec);
+            free(rec);
             if (ctx->inflight != 0)
                 ctx->inflight--;
             got++;
@@ -190,7 +190,7 @@ DB_AIO_CONTEXT *ctx;
         /* Drain any stragglers so their records are freed. */
         (void)__aio_uring_reap(env, ctx, -1, 0);
         io_uring_queue_exit(&st->ring);
-        __os_free(env, st);
+        free(st);
         ctx->priv = NULL;
     }
     return 0;
