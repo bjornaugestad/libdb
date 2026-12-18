@@ -9,6 +9,9 @@
 #ifndef _DB_REPMGR_H_
 #define _DB_REPMGR_H_
 
+#include <stdbool.h>
+#include <stdatomic.h>
+
 #include "dbinc_auto/repmgr_automsg.h"
 
 #if defined(__cplusplus)
@@ -153,7 +156,7 @@ struct __repmgr_runnable {
     ENV *env;
     thread_id_t thread_id;
     void *(*run)(void *);
-    int finished;       /* Boolean: thread is exiting, may be joined. */
+    _Atomic bool finished; /* Thread is exiting, may be joined. */
     int quit_requested; /* Boolean: thread has been asked to quit. */
     union {
 

@@ -43,7 +43,7 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
         th = db_rep->elect_threads[i];
         if (th == NULL)
             break;
-        if (th->finished) {
+        if (atomic_load_explicit(&th->finished, memory_order_acquire)) {
             if ((ret = __repmgr_thread_join(th)) != 0)
                 return ret;
             /* Reuse the space in a moment. */
@@ -93,7 +93,7 @@ static void *__repmgr_elect_thread(void *argsp)
     }
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "election thread is exiting"));
-    th->finished = TRUE;
+    atomic_store_explicit(&th->finished, true, memory_order_release);
     return NULL;
 }
 

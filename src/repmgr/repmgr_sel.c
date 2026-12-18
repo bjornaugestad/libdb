@@ -415,7 +415,7 @@ static int __repmgr_try_one(ENV *env, int eid)
         if ((ret = __os_malloc(env, sizeof(REPMGR_RUNNABLE), &th)) != 0)
             return ret;
         site->connector = th;
-    } else if (th->finished) {
+    } else if (atomic_load_explicit(&th->finished, memory_order_acquire)) {
         if ((ret = __repmgr_thread_join(th)) != 0)
             return ret;
     } else {
@@ -451,7 +451,7 @@ static void *__repmgr_connector_thread(void *argsp)
     }
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "connector thread is exiting"));
 
-    th->finished = TRUE;
+    atomic_store_explicit(&th->finished, true, memory_order_release);
     return NULL;
 }
 
@@ -959,7 +959,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
         DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(conn->eid));
         site = SITE_FROM_EID(eid);
         th = site->connector;
-        if (th != NULL && th->finished) {
+        if (th != NULL && atomic_load_explicit(&th->finished, memory_order_acquire)) {
             if ((ret = __repmgr_thread_join(th)) != 0)
                 return ret;
             free(th);

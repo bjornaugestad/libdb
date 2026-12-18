@@ -58,7 +58,7 @@ int __repmgr_thread_start(ENV *env, REPMGR_RUNNABLE *runnable)
     attrp = NULL;
 #endif
 
-    runnable->finished = FALSE;
+    atomic_init(&runnable->finished, false);
     runnable->quit_requested = FALSE;
     runnable->env = env;
 
