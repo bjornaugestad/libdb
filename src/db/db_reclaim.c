@@ -102,7 +102,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
     case P_LBTREE:
         /* Skip for off-page duplicates and deleted items. */
         for (indx = 0; indx < top; indx += P_INDX) {
-            type = GET_BKEYDATA(dbp, p, indx + O_INDX)->type;
+            type = get_bkeydata(dbp, p, indx + O_INDX)->type;
             if (!B_DISSET(type) && B_TYPE(type) != B_DUPLICATE)
                 ++*countp;
         }
@@ -128,7 +128,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
         break;
     case P_LRECNO:
         for (indx = 0; indx < top; indx += O_INDX) {
-            type = GET_BKEYDATA(dbp, p, indx)->type;
+            type = get_bkeydata(dbp, p, indx)->type;
             if (!B_DISSET(type))
                 ++*countp;
         }
@@ -141,7 +141,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
     case P_LDUP:
         /* Correct for deleted items. */
         for (indx = 0; indx < top; indx += O_INDX)
-            if (!B_DISSET(GET_BKEYDATA(dbp, p, indx)->type))
+            if (!B_DISSET(get_bkeydata(dbp, p, indx)->type))
                 ++*countp;
 
         break;

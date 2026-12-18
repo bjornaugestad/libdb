@@ -149,7 +149,6 @@ typedef struct _boverflow {
     db_pgno_t pgno;
     uint32_t tlen;
 } BOVERFLOW;
-#define GET_BKEYDATA(dbp, pg, indx) ((BKEYDATA *)P_ENTRY(dbp, pg, indx))
 #define BOVERFLOW_SIZE ((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
 
 typedef struct _hoffpage {
@@ -192,6 +191,11 @@ typedef struct __db {
     size_t pgsize;
     uint32_t flags;
 } DB;
+
+static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+{
+    return (BKEYDATA *)P_ENTRY(dbp, pg, indx);
+}
 
 /* --- BEGIN verbatim copy of __db_ret_okitem from src/db/db_ret.c --- */
 static int __db_ret_okitem(dbp, h, indx)
@@ -249,7 +253,7 @@ uint32_t indx;
     case P_LRECNO:
         if ((size_t)off + SSZA(BKEYDATA, data) > pgsize)
             return DB_PAGE_NOTFOUND;
-        bk = GET_BKEYDATA(dbp, h, indx);
+        bk = get_bkeydata(dbp, h, indx);
         if (B_TYPE(bk->type) == B_OVERFLOW || B_TYPE(bk->type) == B_DUPLICATE) {
             if ((size_t)off + BOVERFLOW_SIZE > pgsize)
                 return DB_PAGE_NOTFOUND;
@@ -363,7 +367,7 @@ void harness(void)
                                  "okitem-safe HASH: __db_ret data read on-page");
             }
         } else { /* P_LBTREE / P_LDUP / P_LRECNO */
-            BKEYDATA *bk = GET_BKEYDATA(&db, h, indx);
+            BKEYDATA *bk = get_bkeydata(&db, h, indx);
             if (B_TYPE(bk->type) == B_OVERFLOW || B_TYPE(bk->type) == B_DUPLICATE) {
                 __CPROVER_assert(__CPROVER_r_ok(bk, BOVERFLOW_SIZE),
                                  "okitem-safe BTREE: BOVERFLOW header on-page");

@@ -254,8 +254,8 @@ static int __bam_root(DBC *dbc, EPG *cp)
     /* Log the change. */
     if (DBC_LOGGING(dbc)) {
         memset(rootent, 0, sizeof(rootent));
-        rootent[0].data = GET_BINTERNAL(dbp, cp->page, 0);
-        rootent[1].data = GET_BINTERNAL(dbp, cp->page, 1);
+        rootent[0].data = get_binternal(dbp, cp->page, 0);
+        rootent[1].data = get_binternal(dbp, cp->page, 1);
         if (dbc->dbtype == DB_RECNO)
             rootent[0].size = rootent[1].size = RINTERNAL_SIZE;
         else {
@@ -432,7 +432,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
         log_dbt.data = cp->page;
         log_dbt.size = dbp->pgsize;
         memset(&rentry, 0, sizeof(rentry));
-        rentry.data = GET_BINTERNAL(dbp, pp->page, pp->indx + 1);
+        rentry.data = get_binternal(dbp, pp->page, pp->indx + 1);
         opflags = f_isset(bc->flags, C_RECNUM) ? SPL_NRECS : 0;
         if (dbc->dbtype == DB_RECNO) {
             opflags |= SPL_RECNO;
@@ -575,7 +575,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
     switch (TYPE(rootp)) {
     case P_IBTREE:
         /* Copy the first key of the child page onto the root page. */
-        child_bi = GET_BINTERNAL(dbp, rootp, split);
+        child_bi = get_binternal(dbp, rootp, split);
         switch (B_TYPE(child_bi->type)) {
         case B_KEYDATA:
             bi.len = child_bi->len;
@@ -610,7 +610,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
     case P_LDUP:
     case P_LBTREE:
         /* Copy the first key of the child page onto the root page. */
-        child_bk = GET_BKEYDATA(dbp, rootp, split);
+        child_bk = get_bkeydata(dbp, rootp, split);
         switch (B_TYPE(child_bk->type)) {
         case B_KEYDATA:
             bi.len = child_bk->len;
@@ -791,7 +791,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
     off = parent->indx + O_INDX;
     if (flags_isset(flags, BPI_REPLACE))
         oldsize = TYPE(ppage) == P_IRECNO ? RINTERNAL_PSIZE
-                                          : BINTERNAL_PSIZE(GET_BINTERNAL(dbp, ppage, off)->len);
+                                          : BINTERNAL_PSIZE(get_binternal(dbp, ppage, off)->len);
     else
         oldsize = 0;
 
@@ -809,7 +809,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
      */
     switch (TYPE(child->page)) {
     case P_IBTREE:
-        child_bi = GET_BINTERNAL(dbp, child->page, split);
+        child_bi = get_binternal(dbp, child->page, split);
         nbytes = BINTERNAL_PSIZE(child_bi->len);
 
         if (P_FREESPACE(dbp, ppage) + oldsize < nbytes)
@@ -865,7 +865,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
         break;
     case P_LDUP:
     case P_LBTREE:
-        child_bk = GET_BKEYDATA(dbp, child->page, split);
+        child_bk = get_bkeydata(dbp, child->page, split);
         switch (B_TYPE(child_bk->type)) {
         case B_KEYDATA:
             nbytes = BINTERNAL_PSIZE(child_bk->len);
@@ -902,7 +902,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
                 func = t->bt_prefix;
             if (func == NULL)
                 goto noprefix;
-            tmp_bk = GET_BKEYDATA(dbp, lchild,
+            tmp_bk = get_bkeydata(dbp, lchild,
                                   NUM_ENT(lchild) - (TYPE(lchild) == P_LDUP ? O_INDX : P_INDX));
             if (B_TYPE(tmp_bk->type) != B_KEYDATA)
                 goto noprefix;
@@ -1025,9 +1025,9 @@ pgfmt:
 
         /* Update the left page count. */
         if (dbc->dbtype == DB_RECNO)
-            GET_RINTERNAL(dbp, ppage, parent->indx)->nrecs -= nrecs;
+            get_rinternal(dbp, ppage, parent->indx)->nrecs -= nrecs;
         else
-            GET_BINTERNAL(dbp, ppage, parent->indx)->nrecs -= nrecs;
+            get_binternal(dbp, ppage, parent->indx)->nrecs -= nrecs;
     }
 
     return 0;
@@ -1115,14 +1115,14 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
     for (nbytes = 0, off = 0; off < top && nbytes < half; ++off)
         switch (TYPE(pp)) {
         case P_IBTREE:
-            if (B_TYPE(GET_BINTERNAL(dbp, pp, off)->type) == B_KEYDATA)
-                nbytes += BINTERNAL_SIZE(GET_BINTERNAL(dbp, pp, off)->len);
+            if (B_TYPE(get_binternal(dbp, pp, off)->type) == B_KEYDATA)
+                nbytes += BINTERNAL_SIZE(get_binternal(dbp, pp, off)->len);
             else
                 nbytes += BINTERNAL_SIZE(BOVERFLOW_SIZE);
             break;
         case P_LBTREE:
-            if (B_TYPE(GET_BKEYDATA(dbp, pp, off)->type) == B_KEYDATA)
-                nbytes += BKEYDATA_SIZE(GET_BKEYDATA(dbp, pp, off)->len);
+            if (B_TYPE(get_bkeydata(dbp, pp, off)->type) == B_KEYDATA)
+                nbytes += BKEYDATA_SIZE(get_bkeydata(dbp, pp, off)->len);
             else
                 nbytes += BOVERFLOW_SIZE;
 
@@ -1130,8 +1130,8 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
             /* FALLTHROUGH */
         case P_LDUP:
         case P_LRECNO:
-            if (B_TYPE(GET_BKEYDATA(dbp, pp, off)->type) == B_KEYDATA)
-                nbytes += BKEYDATA_SIZE(GET_BKEYDATA(dbp, pp, off)->len);
+            if (B_TYPE(get_bkeydata(dbp, pp, off)->type) == B_KEYDATA)
+                nbytes += BKEYDATA_SIZE(get_bkeydata(dbp, pp, off)->len);
             else
                 nbytes += BOVERFLOW_SIZE;
             break;
@@ -1153,12 +1153,12 @@ sort:
     switch (TYPE(pp)) {
     case P_IBTREE:
         iflag = 1;
-        isbigkey = B_TYPE(GET_BINTERNAL(dbp, pp, off)->type) != B_KEYDATA;
+        isbigkey = B_TYPE(get_binternal(dbp, pp, off)->type) != B_KEYDATA;
         break;
     case P_LBTREE:
     case P_LDUP:
         iflag = 0;
-        isbigkey = B_TYPE(GET_BKEYDATA(dbp, pp, off)->type) != B_KEYDATA;
+        isbigkey = B_TYPE(get_bkeydata(dbp, pp, off)->type) != B_KEYDATA;
         break;
     default:
         iflag = isbigkey = 0;
@@ -1167,16 +1167,16 @@ sort:
         for (cnt = 1; cnt <= 3; ++cnt) {
             off = splitp + cnt * adjust;
             if (off < (db_indx_t)NUM_ENT(pp) &&
-                ((iflag && B_TYPE(GET_BINTERNAL(dbp, pp, off)->type) == B_KEYDATA) ||
-                 B_TYPE(GET_BKEYDATA(dbp, pp, off)->type) == B_KEYDATA)) {
+                ((iflag && B_TYPE(get_binternal(dbp, pp, off)->type) == B_KEYDATA) ||
+                 B_TYPE(get_bkeydata(dbp, pp, off)->type) == B_KEYDATA)) {
                 splitp = off;
                 break;
             }
             if (splitp <= (db_indx_t)(cnt * adjust))
                 continue;
             off = splitp - cnt * adjust;
-            if (iflag ? B_TYPE(GET_BINTERNAL(dbp, pp, off)->type) == B_KEYDATA
-                      : B_TYPE(GET_BKEYDATA(dbp, pp, off)->type) == B_KEYDATA) {
+            if (iflag ? B_TYPE(get_binternal(dbp, pp, off)->type) == B_KEYDATA
+                      : B_TYPE(get_bkeydata(dbp, pp, off)->type) == B_KEYDATA) {
                 splitp = off;
                 break;
             }
@@ -1232,8 +1232,8 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
         case P_IBTREE:
             if (off == 0 && nxt != 0)
                 nbytes = BINTERNAL_SIZE(0);
-            else if (B_TYPE(GET_BINTERNAL(dbp, pp, nxt)->type) == B_KEYDATA)
-                nbytes = BINTERNAL_SIZE(GET_BINTERNAL(dbp, pp, nxt)->len);
+            else if (B_TYPE(get_binternal(dbp, pp, nxt)->type) == B_KEYDATA)
+                nbytes = BINTERNAL_SIZE(get_binternal(dbp, pp, nxt)->len);
             else
                 nbytes = BINTERNAL_SIZE(BOVERFLOW_SIZE);
             break;
@@ -1249,8 +1249,8 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
             /* FALLTHROUGH */
         case P_LDUP:
         case P_LRECNO:
-            if (B_TYPE(GET_BKEYDATA(dbp, pp, nxt)->type) == B_KEYDATA)
-                nbytes = BKEYDATA_SIZE(GET_BKEYDATA(dbp, pp, nxt)->len);
+            if (B_TYPE(get_bkeydata(dbp, pp, nxt)->type) == B_KEYDATA)
+                nbytes = BKEYDATA_SIZE(get_bkeydata(dbp, pp, nxt)->len);
             else
                 nbytes = BOVERFLOW_SIZE;
             break;
@@ -1262,7 +1262,7 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
         }
         cinp[off] = HOFFSET(cp) -= nbytes;
         /* Minimize the first key on an IBTREE page; it isn't valid. */
-        bi = GET_BINTERNAL(dbp, pp, nxt);
+        bi = get_binternal(dbp, pp, nxt);
         if (off == 0 && nxt != 0 && TYPE(pp) == P_IBTREE) {
             internal.len = 0;
             UMRW_SET(internal.unused);

@@ -2582,12 +2582,12 @@ err:
             case P_LBTREE:
             case P_LRECNO:
             case P_LDUP:
-                bk = GET_BKEYDATA(file_dbp, pagep, indx);
+                bk = get_bkeydata(file_dbp, pagep, indx);
                 size = BITEM_SIZE(bk);
                 break;
 
             case P_IBTREE:
-                size = BINTERNAL_SIZE(GET_BINTERNAL(file_dbp, pagep, indx)->len);
+                size = BINTERNAL_SIZE(get_binternal(file_dbp, pagep, indx)->len);
                 break;
             case P_IRECNO:
                 size = RINTERNAL_SIZE;
@@ -2751,7 +2751,7 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
              * and child pointer.  Fetch the page to see
              * which it is.
              */
-            bi = GET_BINTERNAL(file_dbp, pagep, argp->indx);
+            bi = get_binternal(file_dbp, pagep, argp->indx);
             if (B_TYPE(bi->type) == B_OVERFLOW) {
                 REC_FGET(rec.mpf, ip, argp->npgno, &npagep, out);
 
@@ -2766,13 +2766,13 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
             pgnop = &bi->pgno;
             break;
         case P_IRECNO:
-            pgnop = &GET_RINTERNAL(file_dbp, pagep, argp->indx)->pgno;
+            pgnop = &get_rinternal(file_dbp, pagep, argp->indx)->pgno;
             break;
         case P_HASH:
             pgnop = &pgno;
             break;
         default:
-            pgnop = &GET_BOVERFLOW(file_dbp, pagep, argp->indx)->pgno;
+            pgnop = &get_boverflow(file_dbp, pagep, argp->indx)->pgno;
             break;
         }
 

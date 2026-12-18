@@ -230,7 +230,7 @@ retry:
      * delete records they never created, the latter is an error because
      * if the record was "deleted", we could never have found it.
      */
-    if (B_DISSET(GET_BKEYDATA(dbp, cp->page, cp->indx)->type)) {
+    if (B_DISSET(get_bkeydata(dbp, cp->page, cp->indx)->type)) {
         ret = DB_KEYEMPTY;
         goto err;
     }
@@ -508,7 +508,7 @@ retry:
          * walking through off-page duplicates, and fail if they were
          * requested explicitly by the application.
          */
-        if (B_DISSET(GET_BKEYDATA(dbp, cp->page, cp->indx)->type))
+        if (B_DISSET(get_bkeydata(dbp, cp->page, cp->indx)->type))
             switch (flags) {
             case DB_NEXT:
             case DB_PREV:
@@ -1256,7 +1256,7 @@ retry: /* Find the slot for insertion. */
         goto err;
 
     if (exact && flags == DB_NOOVERWRITE && !CD_ISSET(cp) &&
-        !B_DISSET(GET_BKEYDATA(dbc->dbp, cp->page, cp->indx)->type)) {
+        !B_DISSET(get_bkeydata(dbc->dbp, cp->page, cp->indx)->type)) {
         ret = DB_KEYEXIST;
         goto err;
     }

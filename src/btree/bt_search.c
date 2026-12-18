@@ -570,7 +570,7 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
     }
     if (cmp != 0)
         indx = base > 0 ? base - O_INDX : base;
-    *childp = GET_BINTERNAL(dbp, cp, indx)->pgno;
+    *childp = get_binternal(dbp, cp, indx)->pgno;
     *snap_lsnp = snap->lsn;
     return 0;
 }
@@ -1157,7 +1157,7 @@ get_next: /*
                         goto err;
                     lock_init(&lock);
                     h = cp->sp->page;
-                    pg = GET_BINTERNAL(dbp, h, indx)->pgno;
+                    pg = get_binternal(dbp, h, indx)->pgno;
                     level = LEVEL(h);
                     h = NULL;
                     goto lock_next;
@@ -1207,9 +1207,9 @@ get_next: /*
 next:
         if (recnop != NULL)
             for (i = 0; i < indx; ++i)
-                recno += GET_BINTERNAL(dbp, h, i)->nrecs;
+                recno += get_binternal(dbp, h, i)->nrecs;
 
-        pg = GET_BINTERNAL(dbp, h, indx)->pgno;
+        pg = get_binternal(dbp, h, indx)->pgno;
         level = LEVEL(h);
 
         /* See if we are at the level to start stacking. */
@@ -1527,11 +1527,11 @@ found:
     if (flags_isset(flags, SR_DELNO)) {
         deloffset = TYPE(h) == P_LBTREE ? O_INDX : 0;
         if (flags_isset(flags, SR_DUPLAST))
-            while (B_DISSET(GET_BKEYDATA(dbp, h, indx + deloffset)->type) && indx > 0 &&
+            while (B_DISSET(get_bkeydata(dbp, h, indx + deloffset)->type) && indx > 0 &&
                    inp[indx] == inp[indx - adjust])
                 indx -= adjust;
         else
-            while (B_DISSET(GET_BKEYDATA(dbp, h, indx + deloffset)->type) &&
+            while (B_DISSET(get_bkeydata(dbp, h, indx + deloffset)->type) &&
                    indx < (db_indx_t)(NUM_ENT(h) - adjust) && inp[indx] == inp[indx + adjust])
                 indx += adjust;
 
@@ -1539,7 +1539,7 @@ found:
          * If we weren't able to find a non-deleted duplicate, return
          * DB_NOTFOUND.
          */
-        if (B_DISSET(GET_BKEYDATA(dbp, h, indx + deloffset)->type)) {
+        if (B_DISSET(get_bkeydata(dbp, h, indx + deloffset)->type)) {
             ret = DB_NOTFOUND;
             goto err;
         }
@@ -1554,7 +1554,7 @@ found:
             DB_ASSERT(env, TYPE(h) == P_LBTREE);
 
             for (i = 0; i < indx; i += P_INDX)
-                if (!B_DISSET(GET_BKEYDATA(dbp, h, i + O_INDX)->type))
+                if (!B_DISSET(get_bkeydata(dbp, h, i + O_INDX)->type))
                     ++recno;
 
             /* Correct the number for a 0-base. */

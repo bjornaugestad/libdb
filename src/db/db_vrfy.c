@@ -2107,7 +2107,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
         /*
          * Check that the item length remains on-page.
          */
-        bk = GET_BKEYDATA(dbp, h, i);
+        bk = get_bkeydata(dbp, h, i);
 
         /*
          * We need to verify the type of the item here;
@@ -2395,8 +2395,8 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
      * corresponding to that entry.
      */
     for (i = 0; i < NUM_ENT(master); i += P_INDX) {
-        bkkey = GET_BKEYDATA(dbp, master, i);
-        bkdata = GET_BKEYDATA(dbp, master, i + O_INDX);
+        bkkey = get_bkeydata(dbp, master, i);
+        bkdata = get_bkeydata(dbp, master, i + O_INDX);
 
         /* Get the subdatabase name. */
         if (B_TYPE(bkkey->type) == B_OVERFLOW) {

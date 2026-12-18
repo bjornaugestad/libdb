@@ -258,7 +258,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
      */
     re_len_guess = 0;
     for (i = 0; i < NUM_ENT(h); i++) {
-        bk = GET_BKEYDATA(dbp, h, i);
+        bk = get_bkeydata(dbp, h, i);
         /* KEYEMPTY.  Go on. */
         if (B_DISSET(bk->type))
             continue;
@@ -442,7 +442,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         nentries++;
 
         /* Make sure this RINTERNAL is not multiply referenced. */
-        ri = GET_RINTERNAL(dbp, h, i);
+        ri = get_rinternal(dbp, h, i);
         if (pagelayout[offset] == 0) {
             pagelayout[offset] = 1;
             child.pgno = ri->pgno;
@@ -566,7 +566,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          * Mark the beginning and end in pagelayout so we can make sure
          * items have no overlaps or gaps.
          */
-        bk = GET_BKEYDATA(dbp, h, i);
+        bk = get_bkeydata(dbp, h, i);
         if (pagelayout[offset] == VRFY_ITEM_NOTSET)
             pagelayout[offset] = VRFY_ITEM_BEGIN;
         else if (pagelayout[offset] == VRFY_ITEM_BEGIN) {
@@ -897,7 +897,7 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
                 mpf = dbp->mpf;
                 child = h;
                 while (TYPE(child) == P_IBTREE) {
-                    bi = GET_BINTERNAL(dbp, child, 0);
+                    bi = get_binternal(dbp, child, 0);
                     cpgno = bi->pgno;
                     if (child != h && (ret = __memp_fput(mpf, vdp->thread_info, child,
                                                          DB_PRIORITY_UNCHANGED)) != 0)
@@ -957,7 +957,7 @@ retry:
          */
         switch (TYPE(h)) {
         case P_IBTREE:
-            bi = GET_BINTERNAL(dbp, h, i);
+            bi = get_binternal(dbp, h, i);
             if (B_TYPE(bi->type) == B_OVERFLOW) {
                 bo = (BOVERFLOW *)(bi->data);
                 goto overflow;
@@ -987,7 +987,7 @@ retry:
             break;
         case P_LBTREE:
         case P_LDUP:
-            bk = GET_BKEYDATA(dbp, h, i);
+            bk = get_bkeydata(dbp, h, i);
             if (B_TYPE(bk->type) == B_OVERFLOW) {
                 bo = (BOVERFLOW *)bk;
                 goto overflow;
@@ -1707,8 +1707,8 @@ bad_prev:
     if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
         goto err;
     for (i = 0; i < pip->entries; i += O_INDX) {
-        li = GET_BINTERNAL(dbp, h, i);
-        ri = (i + O_INDX < pip->entries) ? GET_BINTERNAL(dbp, h, i + O_INDX) : r;
+        li = get_binternal(dbp, h, i);
+        ri = (i + O_INDX < pip->entries) ? get_binternal(dbp, h, i + O_INDX) : r;
 
         /*
          * The leftmost key is forcibly sorted less than all entries,
@@ -2135,7 +2135,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
          *
          * We only print deleted items if DB_AGGRESSIVE is set.
          */
-        bk = GET_BKEYDATA(dbp, h, i);
+        bk = get_bkeydata(dbp, h, i);
         if (!flags_isset(flags, DB_AGGRESSIVE) && B_DISSET(bk->type))
             continue;
 
@@ -2434,13 +2434,13 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
     for (i = 0; i < NUM_ENT(h); i++) {
         switch (TYPE(h)) {
         case P_IBTREE:
-            bi = GET_BINTERNAL(dbp, h, i);
+            bi = get_binternal(dbp, h, i);
             if ((t_ret = __db_salvage_duptree(dbp, vdp, bi->pgno, key, handle, callback, flags)) !=
                 0)
                 ret = t_ret;
             break;
         case P_IRECNO:
-            ri = GET_RINTERNAL(dbp, h, i);
+            ri = get_rinternal(dbp, h, i);
             if ((t_ret = __db_salvage_duptree(dbp, vdp, ri->pgno, key, handle, callback, flags)) !=
                 0)
                 ret = t_ret;
@@ -2501,10 +2501,10 @@ int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, 
                 goto err;
             }
             if (TYPE(h) == P_IBTREE) {
-                bi = GET_BINTERNAL(dbp, h, 0);
+                bi = get_binternal(dbp, h, 0);
                 current = bi->pgno;
             } else { /* P_IRECNO */
-                ri = GET_RINTERNAL(dbp, h, 0);
+                ri = get_rinternal(dbp, h, 0);
                 current = ri->pgno;
             }
             break;
@@ -2576,7 +2576,7 @@ static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, 
     memset(dbt, 0, sizeof(DBT));
     *freedbtp = 0;
 
-    bk = GET_BKEYDATA(dbp, h, i);
+    bk = get_bkeydata(dbp, h, i);
     if (B_TYPE(bk->type) == B_OVERFLOW) {
         if (!ovflok)
             return 0;

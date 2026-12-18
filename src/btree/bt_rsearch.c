@@ -187,7 +187,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
                         goto err;
                     }
                 }
-                if (!B_DISSET(GET_BKEYDATA(dbp, h, indx + deloffset)->type) && ++t_recno == recno)
+                if (!B_DISSET(get_bkeydata(dbp, h, indx + deloffset)->type) && ++t_recno == recno)
                     break;
             }
 
@@ -200,10 +200,10 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
         case P_IBTREE:
             if (flags_isset(flags, SR_MAX)) {
                 indx = NUM_ENT(h);
-                bi = GET_BINTERNAL(dbp, h, indx - 1);
+                bi = get_binternal(dbp, h, indx - 1);
             } else
                 for (indx = 0, top = NUM_ENT(h);;) {
-                    bi = GET_BINTERNAL(dbp, h, indx);
+                    bi = get_binternal(dbp, h, indx);
                     if (++indx == top || total + bi->nrecs >= recno)
                         break;
                     total += bi->nrecs;
@@ -233,11 +233,11 @@ get_prev:
                 indx = cp->sp->indx - 1;
                 h = cp->sp->page;
                 if (TYPE(h) == P_IRECNO) {
-                    ri = GET_RINTERNAL(dbp, h, indx);
+                    ri = get_rinternal(dbp, h, indx);
                     pg = ri->pgno;
                 } else {
                     DB_ASSERT(env, TYPE(h) == P_IBTREE);
-                    bi = GET_BINTERNAL(dbp, h, indx);
+                    bi = get_binternal(dbp, h, indx);
                     pg = bi->pgno;
                 }
                 flags_clear(&flags, SR_NEXT | SR_BOTH);
@@ -250,10 +250,10 @@ get_prev:
         case P_IRECNO:
             if (flags_isset(flags, SR_MAX)) {
                 indx = NUM_ENT(h);
-                ri = GET_RINTERNAL(dbp, h, indx - 1);
+                ri = get_rinternal(dbp, h, indx - 1);
             } else
                 for (indx = 0, top = NUM_ENT(h);;) {
-                    ri = GET_RINTERNAL(dbp, h, indx);
+                    ri = get_rinternal(dbp, h, indx);
                     if (++indx == top || total + ri->nrecs >= recno)
                         break;
                     total += ri->nrecs;
@@ -388,9 +388,9 @@ int __bam_adjust(DBC *dbc, int32_t adjust)
                 LSN_NOT_LOGGED(LSN(h));
 
             if (TYPE(h) == P_IBTREE)
-                GET_BINTERNAL(dbp, h, epg->indx)->nrecs += adjust;
+                get_binternal(dbp, h, epg->indx)->nrecs += adjust;
             else
-                GET_RINTERNAL(dbp, h, epg->indx)->nrecs += adjust;
+                get_rinternal(dbp, h, epg->indx)->nrecs += adjust;
 
             if (PGNO(h) == root_pgno)
                 RE_NREC_ADJ(h, adjust);
@@ -446,25 +446,25 @@ db_recno_t __bam_total(DB *dbp, PAGE *h)
     case P_LBTREE:
         /* Check for logically deleted records. */
         for (indx = 0; indx < top; indx += P_INDX)
-            if (!B_DISSET(GET_BKEYDATA(dbp, h, indx + O_INDX)->type))
+            if (!B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type))
                 ++nrecs;
         break;
     case P_LDUP:
         /* Check for logically deleted records. */
         for (indx = 0; indx < top; indx += O_INDX)
-            if (!B_DISSET(GET_BKEYDATA(dbp, h, indx)->type))
+            if (!B_DISSET(get_bkeydata(dbp, h, indx)->type))
                 ++nrecs;
         break;
     case P_IBTREE:
         for (indx = 0; indx < top; indx += O_INDX)
-            nrecs += GET_BINTERNAL(dbp, h, indx)->nrecs;
+            nrecs += get_binternal(dbp, h, indx)->nrecs;
         break;
     case P_LRECNO:
         nrecs = NUM_ENT(h);
         break;
     case P_IRECNO:
         for (indx = 0; indx < top; indx += O_INDX)
-            nrecs += GET_RINTERNAL(dbp, h, indx)->nrecs;
+            nrecs += get_rinternal(dbp, h, indx)->nrecs;
         break;
     }
 

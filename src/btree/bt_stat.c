@@ -314,7 +314,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 
         /* Correct for on-page duplicates and deleted items. */
         for (indx = 0; indx < top; indx += P_INDX) {
-            type = GET_BKEYDATA(dbp, h, indx + O_INDX)->type;
+            type = get_bkeydata(dbp, h, indx + O_INDX)->type;
             /* Ignore deleted items. */
             if (B_DISSET(type))
                 continue;
@@ -349,7 +349,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
                 sp->bt_ndata += top;
             } else
                 for (indx = 0; indx < top; indx += O_INDX) {
-                    type = GET_BKEYDATA(dbp, h, indx)->type;
+                    type = get_bkeydata(dbp, h, indx)->type;
                     if (!B_DISSET(type)) {
                         ++sp->bt_ndata;
                         ++sp->bt_nkeys;
@@ -371,7 +371,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 
         /* Correct for deleted items. */
         for (indx = 0; indx < top; indx += O_INDX)
-            if (!B_DISSET(GET_BKEYDATA(dbp, h, indx)->type))
+            if (!B_DISSET(get_bkeydata(dbp, h, indx)->type))
                 ++sp->bt_ndata;
 
         ++sp->bt_dup_pg;
@@ -514,7 +514,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     switch (TYPE(h)) {
     case P_IBTREE:
         for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
-            bi = GET_BINTERNAL(dbp, h, indx);
+            bi = get_binternal(dbp, h, indx);
             if (B_TYPE(bi->type) == B_OVERFLOW &&
                 (ret = __db_traverse_big(dbc, ((BOVERFLOW *)bi->data)->pgno, callback, cookie)) !=
                     0)
@@ -525,7 +525,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
         break;
     case P_IRECNO:
         for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
-            ri = GET_RINTERNAL(dbp, h, indx);
+            ri = get_rinternal(dbp, h, indx);
             if ((ret = __bam_traverse(dbc, mode, ri->pgno, callback, cookie)) != 0)
                 goto err;
         }
@@ -533,20 +533,20 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     case P_LBTREE:
         inp = P_INP(dbp, h);
         for (indx = 0; indx < NUM_ENT(h); indx += P_INDX) {
-            bk = GET_BKEYDATA(dbp, h, indx);
+            bk = get_bkeydata(dbp, h, indx);
             if (B_TYPE(bk->type) == B_OVERFLOW &&
                 (indx + P_INDX >= NUM_ENT(h) || inp[indx] != inp[indx + P_INDX])) {
-                if ((ret = __db_traverse_big(dbc, GET_BOVERFLOW(dbp, h, indx)->pgno, callback,
+                if ((ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,
                                              cookie)) != 0)
                     goto err;
             }
-            bk = GET_BKEYDATA(dbp, h, indx + O_INDX);
+            bk = get_bkeydata(dbp, h, indx + O_INDX);
             if (B_TYPE(bk->type) == B_DUPLICATE &&
-                (ret = __bam_traverse(dbc, mode, GET_BOVERFLOW(dbp, h, indx + O_INDX)->pgno,
+                (ret = __bam_traverse(dbc, mode, get_boverflow(dbp, h, indx + O_INDX)->pgno,
                                       callback, cookie)) != 0)
                 goto err;
             if (B_TYPE(bk->type) == B_OVERFLOW &&
-                (ret = __db_traverse_big(dbc, GET_BOVERFLOW(dbp, h, indx + O_INDX)->pgno, callback,
+                (ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx + O_INDX)->pgno, callback,
                                          cookie)) != 0)
                 goto err;
         }
@@ -554,9 +554,9 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     case P_LDUP:
     case P_LRECNO:
         for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
-            bk = GET_BKEYDATA(dbp, h, indx);
+            bk = get_bkeydata(dbp, h, indx);
             if (B_TYPE(bk->type) == B_OVERFLOW &&
-                (ret = __db_traverse_big(dbc, GET_BOVERFLOW(dbp, h, indx)->pgno, callback,
+                (ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,
                                          cookie)) != 0)
                 goto err;
         }

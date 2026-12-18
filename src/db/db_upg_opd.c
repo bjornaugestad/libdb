@@ -187,7 +187,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
     inp = P_INP(dbp, ipage);
     switch (TYPE(page)) {
     case P_IBTREE:
-        child_bi = GET_BINTERNAL(dbp, page, 0);
+        child_bi = get_binternal(dbp, page, 0);
         if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(child_bi->len)) {
             *nomemp = 1;
             return 0;
@@ -209,7 +209,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
                 return ret;
         break;
     case P_LDUP:
-        child_bk = GET_BKEYDATA(dbp, page, 0);
+        child_bk = get_bkeydata(dbp, page, 0);
         switch (B_TYPE(child_bk->type)) {
         case B_KEYDATA:
             if (P_FREESPACE(dbp, ipage) < BINTERNAL_PSIZE(child_bk->len)) {

@@ -102,7 +102,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
     BOVERFLOW *bo;
 
     if (indx < NUM_ENT(h)) {
-        bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+        bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
         bo = (BOVERFLOW *)bk;
     } else {
         bk = &tbk;
@@ -188,7 +188,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
         indx -= P_INDX;
 
     /* Count the key once. */
-    BKEYDATA *bk = GET_BKEYDATA(dbp, h, indx);
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
 
     /*
@@ -201,7 +201,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
      */
     db_indx_t cnt = op == DB_CURRENT ? 0 : 1;
     for (db_indx_t first = indx; indx < NUM_ENT(h) && inp[first] == inp[indx]; ++cnt, indx += P_INDX) {
-        bk = GET_BKEYDATA(dbp, h, indx + O_INDX);
+        bk = get_bkeydata(dbp, h, indx + O_INDX);
         sz += B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
     }
 
@@ -314,7 +314,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
          * deleted entries are discarded (if the deleted entry is
          * overflow, then free up those pages).
          */
-        bk = GET_BKEYDATA(dbp, h, dindx + 1);
+        bk = get_bkeydata(dbp, h, dindx + 1);
         hdr.data = bk;
         hdr.size = B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_SIZE(bk->len) : BOVERFLOW_SIZE;
         if (dbp->dup_compare == NULL && B_DISSET(bk->type)) {
@@ -324,7 +324,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
              * an overflow entry, we need to free those pages.
              */
             if (B_TYPE(bk->type) == B_OVERFLOW &&
-                (ret = __db_doff(dbc, (GET_BOVERFLOW(dbp, h, dindx + 1))->pgno)) != 0)
+                (ret = __db_doff(dbc, (get_boverflow(dbp, h, dindx + 1))->pgno)) != 0)
                 goto err;
         } else {
             if ((ret = __db_pitem(dbc, dp, cpindx, hdr.size, &hdr, NULL)) != 0)
@@ -375,7 +375,7 @@ static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_
      * Otherwise, it's the data provided plus any already existing data
      * that we're not replacing.
      */
-    BKEYDATA *bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
     uint32_t nbytes = B_TYPE(bk->type) == B_OVERFLOW ? ((BOVERFLOW *)bk)->tlen : bk->len;
 
     return (__db_partsize(nbytes, data));
@@ -401,7 +401,7 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
 
     DB *dbp = dbc->dbp;
     *revivep = 0;
-    if (TYPE(h) != P_LBTREE || key == NULL || !B_DISSET(GET_BKEYDATA(dbp, h, indx + O_INDX)->type))
+    if (TYPE(h) != P_LBTREE || key == NULL || !B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type))
         return 0;
 
     db_indx_t *inp = P_INP(dbp, h);
@@ -409,7 +409,7 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
         (indx + P_INDX < NUM_ENT(h) && inp[indx] == inp[indx + P_INDX]))
         return 0;
 
-    BKEYDATA *bk = GET_BKEYDATA(dbp, h, indx);
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     if (B_TYPE(bk->type) == B_KEYDATA) {
         /* A zero-length DBT may have NULL data: no memcmp then. */
         *revivep =
@@ -489,7 +489,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      */
     if (op == DB_CURRENT && dbp->dup_compare == NULL && f_isset(data->flags, DB_DBT_PARTIAL) &&
         !DB_IS_PRIMARY(dbp)) {
-        bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+        bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
         /*
          * If the item is an overflow type, and the input DBT is
          * partial, and begins at the length of the current item then
@@ -598,7 +598,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
          */
         bigkey = 0;
         if (op == DB_CURRENT) {
-            bk = GET_BKEYDATA(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+            bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
             if (B_TYPE(bk->type) == B_KEYDATA)
                 have_bytes = BKEYDATA_PSIZE(bk->len);
             else
@@ -627,7 +627,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             return ret;
         if (revive) {
             bigkey = key->size > cp->ovflsize;
-            bk = GET_BKEYDATA(dbp, h, indx);
+            bk = get_bkeydata(dbp, h, indx);
             have_bytes = B_TYPE(bk->type) == B_KEYDATA ? BKEYDATA_PSIZE(bk->len) : BOVERFLOW_PSIZE;
             need_bytes = bigkey ? BOVERFLOW_PSIZE : BKEYDATA_PSIZE(key->size);
             if (have_bytes < need_bytes)
@@ -792,7 +792,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 
         if (TYPE(h) == P_LBTREE)
             ++indx;
-        bk = GET_BKEYDATA(dbp, h, indx);
+        bk = get_bkeydata(dbp, h, indx);
 
         /*
          * In a Btree deleted records aren't counted (deleted records
@@ -913,7 +913,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
      * here is manage the page shuffling.
      */
     DB *dbp = dbc->dbp;
-    BKEYDATA *bk = GET_BKEYDATA(dbp, h, indx);
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     uint32_t len = bk->len;
     uint8_t *dp = bk->data;
     uint8_t type = bk->type;
@@ -975,7 +975,7 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
     inp = P_INP(dbp, h);
     p = (uint8_t *)h + HOFFSET(h);
     if (TYPE(h) == P_IBTREE) {
-        bi = GET_BINTERNAL(dbp, h, indx);
+        bi = get_binternal(dbp, h, indx);
         t = (uint8_t *)bi;
         lo = (db_indx_t)BINTERNAL_SIZE(bi->len);
         if (data == NULL) {
@@ -986,7 +986,7 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
         } else
             ln = (db_indx_t)BINTERNAL_SIZE(data->size);
     } else {
-        bk = GET_BKEYDATA(dbp, h, indx);
+        bk = get_bkeydata(dbp, h, indx);
         t = (uint8_t *)bk;
         lo = (db_indx_t)BKEYDATA_SIZE(bk->len);
         ln = (db_indx_t)BKEYDATA_SIZE(data->size);
@@ -1047,7 +1047,7 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
 
     dbp = dbc->dbp;
 
-    bi = GET_BINTERNAL(dbp, h, indx);
+    bi = get_binternal(dbp, h, indx);
     bn = (BINTERNAL *)hdr->data;
 
     if (B_TYPE(bi->type) == B_OVERFLOW &&

@@ -707,7 +707,10 @@ typedef struct _bkeydata {
 } BKEYDATA;
 
 /* Get a BKEYDATA item for a specific index. */
-#define GET_BKEYDATA(dbp, pg, indx) ((BKEYDATA *)P_ENTRY(dbp, pg, indx))
+static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+{
+    return (BKEYDATA *)P_ENTRY(dbp, pg, indx);
+}
 
 /*
  * Page space required to add a new BKEYDATA item to the page, with and
@@ -732,7 +735,10 @@ typedef struct _boverflow {
 } BOVERFLOW;
 
 /* Get a BOVERFLOW item for a specific index. */
-#define GET_BOVERFLOW(dbp, pg, indx) ((BOVERFLOW *)P_ENTRY(dbp, pg, indx))
+static inline BOVERFLOW *get_boverflow(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+{
+    return (BOVERFLOW *)P_ENTRY(dbp, pg, indx);
+}
 
 /*
  * Page space required to add a new BOVERFLOW item to the page, with and
@@ -771,7 +777,10 @@ typedef struct _binternal {
 } BINTERNAL;
 
 /* Get a BINTERNAL item for a specific index. */
-#define GET_BINTERNAL(dbp, pg, indx) ((BINTERNAL *)P_ENTRY(dbp, pg, indx))
+static inline BINTERNAL *get_binternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+{
+    return (BINTERNAL *)P_ENTRY(dbp, pg, indx);
+}
 
 /*
  * Page space required to add a new BINTERNAL item to the page, with and
@@ -793,7 +802,10 @@ typedef struct _rinternal {
 } RINTERNAL;
 
 /* Get a RINTERNAL item for a specific index. */
-#define GET_RINTERNAL(dbp, pg, indx) ((RINTERNAL *)P_ENTRY(dbp, pg, indx))
+static inline RINTERNAL *get_rinternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+{
+    return (RINTERNAL *)P_ENTRY(dbp, pg, indx);
+}
 
 /*
  * Page space required to add a new RINTERNAL item to the page, with and

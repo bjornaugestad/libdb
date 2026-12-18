@@ -555,7 +555,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
                 }
             }
 
-            bk = GET_BKEYDATA(dbp, h, i);
+            bk = get_bkeydata(dbp, h, i);
             if ((uint8_t *)bk >= pgend)
                 continue;
             switch (B_TYPE(bk->type)) {
@@ -581,7 +581,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
             if (pgin)
                 M_16_SWAP(inp[i]);
 
-            bi = GET_BINTERNAL(dbp, h, i);
+            bi = get_binternal(dbp, h, i);
             if ((uint8_t *)bi >= pgend)
                 continue;
 
@@ -611,7 +611,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
             if (pgin)
                 M_16_SWAP(inp[i]);
 
-            ri = GET_RINTERNAL(dbp, h, i);
+            ri = get_rinternal(dbp, h, i);
             if ((uint8_t *)ri >= pgend)
                 continue;
 

@@ -695,12 +695,12 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             break;
         case P_LBTREE:
             sp = PR_ENTRY(dbp, h, i, data);
-            deleted = i % 2 == 0 && B_DISSET(GET_BKEYDATA(dbp, h, i + O_INDX)->type);
+            deleted = i % 2 == 0 && B_DISSET(get_bkeydata(dbp, h, i + O_INDX)->type);
             break;
         case P_LDUP:
         case P_LRECNO:
             sp = PR_ENTRY(dbp, h, i, data);
-            deleted = B_DISSET(GET_BKEYDATA(dbp, h, i)->type);
+            deleted = B_DISSET(get_bkeydata(dbp, h, i)->type);
             break;
         default:
             goto type_err;

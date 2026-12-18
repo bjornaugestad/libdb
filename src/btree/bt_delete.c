@@ -69,7 +69,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
 
     switch (TYPE(h)) {
     case P_IBTREE:
-        bi = GET_BINTERNAL(dbp, h, indx);
+        bi = get_binternal(dbp, h, indx);
         switch (B_TYPE(bi->type)) {
         case B_DUPLICATE:
         case B_KEYDATA:
@@ -117,14 +117,14 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
         /* FALLTHROUGH */
     case P_LDUP:
     case P_LRECNO:
-        bk = GET_BKEYDATA(dbp, h, indx);
+        bk = get_bkeydata(dbp, h, indx);
         switch (B_TYPE(bk->type)) {
         case B_DUPLICATE:
             nbytes = BOVERFLOW_SIZE;
             break;
         case B_OVERFLOW:
             nbytes = BOVERFLOW_SIZE;
-            if ((ret = __db_doff(dbc, (GET_BOVERFLOW(dbp, h, indx))->pgno)) != 0)
+            if ((ret = __db_doff(dbc, (get_boverflow(dbp, h, indx))->pgno)) != 0)
                 return ret;
             break;
         case B_KEYDATA:
@@ -370,14 +370,14 @@ err:
              * If this is overflow, then try to delete it.
              * The child may or may not still point at it.
              */
-            bi = GET_BINTERNAL(dbp, parent, 0);
+            bi = get_binternal(dbp, parent, 0);
             if (B_TYPE(bi->type) == B_OVERFLOW)
                 if ((ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
                     goto stop;
             pgno = bi->pgno;
             break;
         case P_IRECNO:
-            pgno = GET_RINTERNAL(dbp, parent, 0)->pgno;
+            pgno = get_rinternal(dbp, parent, 0)->pgno;
             break;
         default:
             goto stop;

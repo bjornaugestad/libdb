@@ -393,7 +393,7 @@ check_next: /*
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pp);
                 if ((opflags & SPL_NRECS) == 0) {
-                    size = BINTERNAL_SIZE(GET_BINTERNAL(file_dbp, pp, argp->pindx + 1)->len);
+                    size = BINTERNAL_SIZE(get_binternal(file_dbp, pp, argp->pindx + 1)->len);
 
                     if ((ret = __db_ditem(rec.dbc, pp, argp->pindx + 1, size)) != 0)
                         goto out;
@@ -705,7 +705,7 @@ check_next: /*
                 if (argp->opflags & SPL_RECNO)
                     size = RINTERNAL_SIZE;
                 else
-                    size = BINTERNAL_SIZE(GET_BINTERNAL(file_dbp, pp, argp->pindx + 1)->len);
+                    size = BINTERNAL_SIZE(get_binternal(file_dbp, pp, argp->pindx + 1)->len);
 
                 if ((ret = __db_ditem(rec.dbc, pp, argp->pindx + 1, size)) != 0)
                     goto out;
@@ -1272,11 +1272,11 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         if (IS_BTREE_PAGE(pagep)) {
-            GET_BINTERNAL(file_dbp, pagep, argp->indx)->nrecs += argp->adjust;
+            get_binternal(file_dbp, pagep, argp->indx)->nrecs += argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
                 RE_NREC_ADJ(pagep, argp->adjust);
         } else {
-            GET_RINTERNAL(file_dbp, pagep, argp->indx)->nrecs += argp->adjust;
+            get_rinternal(file_dbp, pagep, argp->indx)->nrecs += argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
                 RE_NREC_ADJ(pagep, argp->adjust);
         }
@@ -1286,11 +1286,11 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         if (IS_BTREE_PAGE(pagep)) {
-            GET_BINTERNAL(file_dbp, pagep, argp->indx)->nrecs -= argp->adjust;
+            get_binternal(file_dbp, pagep, argp->indx)->nrecs -= argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
                 RE_NREC_ADJ(pagep, -(argp->adjust));
         } else {
-            GET_RINTERNAL(file_dbp, pagep, argp->indx)->nrecs -= argp->adjust;
+            get_rinternal(file_dbp, pagep, argp->indx)->nrecs -= argp->adjust;
             if (argp->opflags & CAD_UPDATEROOT)
                 RE_NREC_ADJ(pagep, -(argp->adjust));
         }
@@ -1354,14 +1354,14 @@ int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         indx = argp->indx + (TYPE(pagep) == P_LBTREE ? O_INDX : 0);
-        B_DSET(GET_BKEYDATA(file_dbp, pagep, indx)->type);
+        B_DSET(get_bkeydata(file_dbp, pagep, indx)->type);
 
         LSN(pagep) = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         indx = argp->indx + (TYPE(pagep) == P_LBTREE ? O_INDX : 0);
-        B_DCLR(GET_BKEYDATA(file_dbp, pagep, indx)->type);
+        B_DCLR(get_bkeydata(file_dbp, pagep, indx)->type);
 
         if ((ret = __bam_ca_delete(file_dbp, argp->pgno, argp->indx, 0, NULL)) != 0)
             goto out;
@@ -1434,7 +1434,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
          * Re-build the replacement item.
          */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        bk = GET_BKEYDATA(file_dbp, pagep, argp->indx);
+        bk = get_bkeydata(file_dbp, pagep, argp->indx);
         dp = bk->data;
         len = bk->len;
         memset(&dbt, 0, sizeof(dbt));
@@ -1463,7 +1463,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
          * Re-build the original item.
          */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        bk = GET_BKEYDATA(file_dbp, pagep, argp->indx);
+        bk = get_bkeydata(file_dbp, pagep, argp->indx);
         dp = bk->data;
         len = bk->len;
         memset(&dbt, 0, sizeof(dbt));
@@ -1486,7 +1486,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
 
         /* Reset the deleted flag, if necessary. */
         if (argp->isdeleted)
-            B_DSET(GET_BKEYDATA(file_dbp, pagep, argp->indx)->type);
+            B_DSET(get_bkeydata(file_dbp, pagep, argp->indx)->type);
 
         LSN(pagep) = argp->lsn;
     }
@@ -1876,12 +1876,12 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
             case P_LBTREE:
             case P_LRECNO:
             case P_LDUP:
-                bk = GET_BKEYDATA(file_dbp, pagep, indx);
+                bk = get_bkeydata(file_dbp, pagep, indx);
                 size = BITEM_SIZE(bk);
                 break;
 
             case P_IBTREE:
-                size = BINTERNAL_SIZE(GET_BINTERNAL(file_dbp, pagep, indx)->len);
+                size = BINTERNAL_SIZE(get_binternal(file_dbp, pagep, indx)->len);
                 break;
             case P_IRECNO:
                 size = RINTERNAL_SIZE;

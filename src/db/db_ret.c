@@ -107,7 +107,7 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
         /* The BKEYDATA/BOVERFLOW header (len,type) must be on-page. */
         if ((size_t)off + SSZA(BKEYDATA, data) > pgsize)
             return DB_PAGE_NOTFOUND;
-        bk = GET_BKEYDATA(dbp, h, indx);
+        bk = get_bkeydata(dbp, h, indx);
         if (B_TYPE(bk->type) == B_OVERFLOW || B_TYPE(bk->type) == B_DUPLICATE) {
             if ((size_t)off + BOVERFLOW_SIZE > pgsize)
                 return DB_PAGE_NOTFOUND;
@@ -173,7 +173,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
     case P_LBTREE:
     case P_LDUP:
     case P_LRECNO:
-        bk = GET_BKEYDATA(dbp, h, indx);
+        bk = get_bkeydata(dbp, h, indx);
         if (B_TYPE(bk->type) == B_OVERFLOW) {
             bo = (BOVERFLOW *)bk;
             return (__db_goff(dbc, dbt, bo->tlen, bo->pgno, memp, memsize));

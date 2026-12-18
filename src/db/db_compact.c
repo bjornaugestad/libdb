@@ -485,15 +485,15 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
 
     switch (TYPE(epg->page)) {
     case P_IBTREE:
-        pgnop = &GET_BINTERNAL(dbp, epg->page, epg->indx)->pgno;
+        pgnop = &get_binternal(dbp, epg->page, epg->indx)->pgno;
         break;
     case P_IRECNO:
-        pgnop = &GET_RINTERNAL(dbp, epg->page, epg->indx)->pgno;
+        pgnop = &get_rinternal(dbp, epg->page, epg->indx)->pgno;
         break;
     case P_LBTREE:
     case P_LRECNO:
     case P_LDUP:
-        pgnop = &GET_BOVERFLOW(dbp, epg->page, epg->indx)->pgno;
+        pgnop = &get_boverflow(dbp, epg->page, epg->indx)->pgno;
         break;
     default:
         return (__db_pgfmt(dbp->env, PGNO(epg->page)));
