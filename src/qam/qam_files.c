@@ -64,7 +64,8 @@ int __qam_fprobe(DBC *dbc, db_pgno_t pgno, void *addrp, qam_probe_mode mode,
      * The file cannot go away because we must have a record locked
      * in that file.
      */
-    MUTEX_LOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     extid = QAM_PAGE_EXTENT(dbp, pgno);
 
     /* Array1 will always be in use if array2 is in use. */
@@ -304,7 +305,7 @@ alloc:
         (void)__memp_set_flags(mpf, DB_MPOOL_UNLINK, 0);
 
 err:
-    MUTEX_UNLOCK(env, dbp->mutex);
+    do { if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0) return DB_RUNRECOVERY; } while (0);
 
     if (ret == 0) {
         pgno--;
@@ -325,7 +326,8 @@ err:
             return 0;
         }
 
-        MUTEX_LOCK(env, dbp->mutex);
+        if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         /* Recalculate because we dropped the lock. */
         offset = extid - array->low_extent;
         DB_ASSERT(env, array->mpfarray[offset].pinref > 0);
@@ -338,7 +340,8 @@ err:
                     ret = t_ret;
             }
         }
-        MUTEX_UNLOCK(env, dbp->mutex);
+        if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0)
+            return DB_RUNRECOVERY;
     }
     return ret;
 }
@@ -446,7 +449,8 @@ int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
     env = dbp->env;
     qp = (QUEUE *)dbp->q_internal;
 
-    MUTEX_LOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     extid = QAM_PAGE_EXTENT(dbp, pgnoaddr);
     array = &qp->array1;
@@ -465,7 +469,7 @@ int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
     ret = __memp_fclose(mpf, 0);
 
 done:
-    MUTEX_UNLOCK(env, dbp->mutex);
+    do { if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -489,7 +493,8 @@ int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
     env = dbp->env;
     ret = 0;
 
-    MUTEX_LOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     extid = QAM_PAGE_EXTENT(dbp, pgnoaddr);
     array = &qp->array1;
@@ -535,7 +540,7 @@ int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
     }
 
 err:
-    MUTEX_UNLOCK(env, dbp->mutex);
+    do { if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0) return DB_RUNRECOVERY; } while (0);
 
     return ret;
 }

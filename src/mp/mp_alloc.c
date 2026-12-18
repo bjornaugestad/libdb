@@ -278,7 +278,8 @@ search:
 
         /* Unlock the region and lock the hash bucket. */
         MPOOL_REGION_UNLOCK(env, infop);
-        MUTEX_READLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         h_locked = 1;
         b_lock = 0;
 
@@ -390,7 +391,8 @@ retry_search:
             if (LOG_COMPARE(&oldest_reader, &hp->old_reader) > 0) {
                 if (IS_MAX_LSN(oldest_reader) &&
                     (ret = __txn_oldest_reader(env, &oldest_reader)) != 0) {
-                    MUTEX_UNLOCK(env, hp->mtx_hash);
+                    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                        return DB_RUNRECOVERY;
                     if (bhp != NULL)
                         atomic_dec(&bhp->ref);
                     return ret;
@@ -458,12 +460,14 @@ retry_search:
          * the test is easy, we special case and test for it.
          */
         if (priority > priority_saved && hp != hp_saved) {
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                return DB_RUNRECOVERY;
             hp_tmp = hp_saved;
             hp_saved = hp;
             hp = hp_tmp;
             priority_saved = priority;
-            MUTEX_READLOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             h_locked = 1;
             DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
             atomic_dec(&bhp->ref);
@@ -481,7 +485,8 @@ this_buffer: /*
         hp_saved = NULL;
 
         /* Drop the hash mutex and lock the buffer exclusively. */
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
         h_locked = 0;
 
         /* Don't bother trying to latch a busy buffer. */
@@ -571,13 +576,15 @@ this_buffer: /*
                 atomic_dec(&bhp->ref);
                 DB_ASSERT(env, b_lock);
                 bh_clear_exclusive(bhp);
-                MUTEX_UNLOCK(env, bhp->mtx_buf);
+                if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                    return DB_RUNRECOVERY;
                 DB_ASSERT(env, !h_locked);
                 return ret;
             }
         }
 
-        MUTEX_LOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         h_locked = 1;
 
         /*
@@ -607,11 +614,13 @@ this_buffer: /*
                  */
                 if ((ret = __memp_bh_thaw(dbmp, infop, hp, bhp, NULL)) != 0)
                     return ret;
-                MUTEX_READLOCK(env, hp->mtx_hash);
+                if ((hp->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+                    return DB_RUNRECOVERY;
             } else {
                 need_free = (atomic_dec(&bhp->ref) == 0);
                 bh_clear_exclusive(bhp);
-                MUTEX_UNLOCK(env, bhp->mtx_buf);
+                if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                    return DB_RUNRECOVERY;
                 if (need_free) {
                     MPOOL_REGION_LOCK(env, infop);
                     SH_TAILQ_INSERT_TAIL(&c_mp->free_frozen, bhp, hq);
@@ -654,7 +663,8 @@ this_buffer: /*
             MPOOL_REGION_UNLOCK(env, infop);
 
             alloc_freeze = 0;
-            MUTEX_READLOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             h_locked = 1;
             goto retry_search;
         }
@@ -692,11 +702,12 @@ next_hb:
                 atomic_dec(&bhp->ref);
                 if (b_lock) {
                     bh_clear_exclusive(bhp);
-                    MUTEX_UNLOCK(env, bhp->mtx_buf);
+                    if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                        return DB_RUNRECOVERY;
                 }
             }
             if (h_locked)
-                MUTEX_UNLOCK(env, hp->mtx_hash);
+                do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
             h_locked = 0;
         }
         MPOOL_REGION_LOCK(env, infop);
@@ -792,7 +803,7 @@ int __memp_purge_obsolete(ENV *env)
                 continue;
 
 retry_bucket:
-            MUTEX_LOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 
             /*
              * Advance this bucket's cached oldest-reader LSN toward
@@ -828,7 +839,8 @@ retry_bucket:
             }
 
             if (bhp == NULL) {
-                MUTEX_UNLOCK(env, hp->mtx_hash);
+                if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                    return DB_RUNRECOVERY;
                 continue;
             }
 
@@ -840,7 +852,8 @@ retry_bucket:
              * oldest version before calling __memp_bhfree.
              */
             atomic_inc(&bhp->ref);
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                return DB_RUNRECOVERY;
 
             if ((ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_trylock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0) {
                 atomic_dec(&bhp->ref);
@@ -850,7 +863,8 @@ retry_bucket:
                 continue;
             }
             bh_set_exclusive(bhp);
-            MUTEX_LOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
 
             /*
              * Re-verify under both latches: another thread may have
@@ -864,8 +878,10 @@ retry_bucket:
                 !BH_OBSOLETE(bhp, hp->old_reader, vlsn)) {
                 atomic_dec(&bhp->ref);
                 bh_clear_exclusive(bhp);
-                MUTEX_UNLOCK(env, bhp->mtx_buf);
-                MUTEX_UNLOCK(env, hp->mtx_hash);
+                if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                    return DB_RUNRECOVERY;
+                if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                    return DB_RUNRECOVERY;
                 continue;
             }
 

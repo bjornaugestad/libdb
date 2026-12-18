@@ -214,16 +214,16 @@ typedef enum {
 } repdb_t;
 
 /* Macros to lock/unlock the replication region as a whole. */
-#define REP_SYSTEM_LOCK(env) MUTEX_LOCK(env, (env)->env_rep_handle->region->mtx_region)
-#define REP_SYSTEM_UNLOCK(env) MUTEX_UNLOCK(env, (env)->env_rep_handle->region->mtx_region)
+#define REP_SYSTEM_LOCK(env) do { if (((env)->env_rep_handle->region->mtx_region) != MUTEX_INVALID && mutex_lock(env, (env)->env_rep_handle->region->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define REP_SYSTEM_UNLOCK(env) do { if (((env)->env_rep_handle->region->mtx_region) != MUTEX_INVALID && mutex_unlock(env, (env)->env_rep_handle->region->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * Macros for manipulating the event synchronization.  We use a separate mutex
  * so that an application's call-back function can be invoked without locking
  * the whole region.
  */
-#define REP_EVENT_LOCK(env) MUTEX_LOCK(env, (env)->env_rep_handle->region->mtx_event)
-#define REP_EVENT_UNLOCK(env) MUTEX_UNLOCK(env, (env)->env_rep_handle->region->mtx_event)
+#define REP_EVENT_LOCK(env) do { if (((env)->env_rep_handle->region->mtx_event) != MUTEX_INVALID && mutex_lock(env, (env)->env_rep_handle->region->mtx_event, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define REP_EVENT_UNLOCK(env) do { if (((env)->env_rep_handle->region->mtx_event) != MUTEX_INVALID && mutex_unlock(env, (env)->env_rep_handle->region->mtx_event) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * Synchronization states

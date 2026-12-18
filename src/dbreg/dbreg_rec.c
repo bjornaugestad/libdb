@@ -175,7 +175,8 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
          * fact, not have the file open, and that's OK.
          */
         do_rem = 0;
-        MUTEX_LOCK(env, dblp->mtx_dbreg);
+        if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if (argp->fileid < dblp->dbentry_cnt) {
             /*
              * Typically, closes should match an open which means
@@ -196,7 +197,8 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             dbe = &dblp->dbentry[argp->fileid];
             if (dbe->dbp == NULL && !dbe->deleted) {
                 /* No valid entry here. Nothing to do. */
-                MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+                if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+                    return DB_RUNRECOVERY;
                 goto done;
             }
 
@@ -215,14 +217,16 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
                 do_rem = (f_isset(dbp->flags, DB_AM_RECOVER) || f2_isset(dbp, DB2_AM_EXCL))
                              ? op != DB_TXN_ABORT
                              : op == DB_TXN_ABORT;
-                MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+                if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+                    return DB_RUNRECOVERY;
             } else if (dbe->deleted) {
-                MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+                if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+                    return DB_RUNRECOVERY;
                 if ((ret = __dbreg_rem_dbentry(dblp, argp->fileid)) != 0)
                     goto out;
             }
         } else
-            MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+            do { if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0) return DB_RUNRECOVERY; } while (0);
 
         /*
          * During recovery, all files are closed.  On an abort, we only
@@ -291,7 +295,8 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
      * is what we expect.  If it's not, then we close the old file and
      * open the new one.
      */
-    MUTEX_LOCK(env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (argp->fileid != DB_LOGFILEID_INVALID && argp->fileid < dblp->dbentry_cnt)
         dbe = &dblp->dbentry[argp->fileid];
     else
@@ -299,7 +304,8 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
 
     if (dbe != NULL) {
         if (dbe->deleted) {
-            MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+            if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+                return DB_RUNRECOVERY;
             return ENOENT;
         }
 
@@ -322,7 +328,8 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
             if (opcode == DBREG_REOPEN || opcode == DBREG_XREOPEN ||
                 !f_isset(dbp->flags, DB_AM_OPEN_CALLED) || dbp->meta_pgno != argp->meta_pgno ||
                 argp->name.size == 0 || memcmp(dbp->fileid, argp->uid.data, DB_FILE_ID_LEN) != 0) {
-                MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+                if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+                    return DB_RUNRECOVERY;
                 (void)__dbreg_revoke_id(dbp, 0, DB_LOGFILEID_INVALID);
                 if (f_isset(dbp->flags, DB_AM_RECOVER))
                     (void)__db_close(dbp, NULL, DB_NOSYNC);
@@ -330,7 +337,8 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
             }
 
             DB_ASSERT(env, dbe->dbp == dbp);
-            MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+            if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+                return DB_RUNRECOVERY;
 
             /*
              * This is a successful open.  We need to record that
@@ -345,7 +353,8 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
         }
     }
 
-    MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+        return DB_RUNRECOVERY;
 
 reopen:
     /*

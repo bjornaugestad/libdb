@@ -31,7 +31,8 @@
     if (region->part_t_size == 1)
         goto alloc;
 retry:
-    MUTEX_UNLOCK(lt->env, orig_p->mtx_part);
+    if (orig_p->mtx_part != MUTEX_INVALID && mutex_unlock(lt->env, orig_p->mtx_part) != 0)
+        return DB_RUNRECOVERY;
     locked = 0;
     sh_thing = NULL;
     end_p = &lt->part_array[region->part_t_size];
@@ -44,13 +45,16 @@ retry:
     cur_p = orig_p + 1;
 again:
     for (; sh_thing == NULL && cur_p < end_p; cur_p++) {
-        MUTEX_LOCK(lt->env, cur_p->mtx_part);
+        if (cur_p->mtx_part != MUTEX_INVALID && mutex_lock(lt->env, cur_p->mtx_part, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if ((sh_thing = SH_TAILQ_FIRST(&cur_p->FREE_LIST_HEAD, STRUCT_NAME)) != NULL)
             SH_TAILQ_REMOVE(&cur_p->FREE_LIST_HEAD, sh_thing, links, STRUCT_NAME);
-        MUTEX_UNLOCK(lt->env, cur_p->mtx_part);
+        if (cur_p->mtx_part != MUTEX_INVALID && mutex_unlock(lt->env, cur_p->mtx_part) != 0)
+            return DB_RUNRECOVERY;
     }
     if (sh_thing != NULL) {
-        MUTEX_LOCK(lt->env, orig_p->mtx_part);
+        if (orig_p->mtx_part != MUTEX_INVALID && mutex_lock(lt->env, orig_p->mtx_part, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         SH_TAILQ_INSERT_HEAD(&orig_p->FREE_LIST_HEAD, sh_thing, links, STRUCT_NAME);
         STAT_INC_VERB(env, lock, STEAL_EVENT, orig_p->part_stat.STEAL_NAME, cur_p - lt->part_array,
                       part_id);
@@ -66,13 +70,15 @@ again:
 	 * Try to get some more space in the region.
 	 */
     LOCK_REGION_LOCK(lt->env);
-    MUTEX_LOCK(lt->env, orig_p->mtx_part);
+    if (orig_p->mtx_part != MUTEX_INVALID && mutex_lock(lt->env, orig_p->mtx_part, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     locked = 1;
     nobjs = 0;
     /* check to see if we raced with someone. */
     if ((region->stat.MAX_COUNT == 0 || region->stat.CURRENT_COUNT < region->stat.MAX_COUNT) &&
         SH_TAILQ_FIRST(&orig_p->FREE_LIST_HEAD, STRUCT_NAME) == NULL) {
-        MUTEX_UNLOCK(lt->env, orig_p->mtx_part);
+        if (orig_p->mtx_part != MUTEX_INVALID && mutex_unlock(lt->env, orig_p->mtx_part) != 0)
+            return DB_RUNRECOVERY;
 alloc:
         locked = 0;
         sh_thing = NULL;
@@ -105,15 +111,18 @@ alloc:
             memset(sh_thing, 0, sizeof(struct STRUCT_NAME));
             if (&cur_p->free_locks == (struct __flock *)&cur_p->FREE_LIST_HEAD)
                 ((struct __db_lock *)sh_thing)->status = DB_LSTAT_FREE;
-            MUTEX_LOCK(lt->env, cur_p->mtx_part);
+            if (cur_p->mtx_part != MUTEX_INVALID && mutex_lock(lt->env, cur_p->mtx_part, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             SH_TAILQ_INSERT_HEAD(&cur_p->FREE_LIST_HEAD, sh_thing, links, STRUCT_NAME);
-            MUTEX_UNLOCK(lt->env, cur_p->mtx_part);
+            if (cur_p->mtx_part != MUTEX_INVALID && mutex_unlock(lt->env, cur_p->mtx_part) != 0)
+                return DB_RUNRECOVERY;
             if (region->part_t_size != 1 && ++cur_p == end_p)
                 cur_p = lt->part_array;
             sh_thing++;
         }
-        if (region->part_t_size != 1)
-            MUTEX_LOCK(lt->env, orig_p->mtx_part);
+        if (region->part_t_size != 1 && orig_p->mtx_part != MUTEX_INVALID &&
+            mutex_lock(lt->env, orig_p->mtx_part, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         locked = 1;
     } else
         LOCK_REGION_UNLOCK(lt->env);
@@ -125,7 +134,8 @@ alloc:
         goto retry;
 
 err:
-    if (region->part_t_size != 1 && locked == 0)
-        MUTEX_LOCK(lt->env, orig_p->mtx_part);
+    if (region->part_t_size != 1 && locked == 0 && orig_p->mtx_part != MUTEX_INVALID &&
+        mutex_lock(lt->env, orig_p->mtx_part, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     return (__lock_nomem(lt->env, "lock entries"));
 }

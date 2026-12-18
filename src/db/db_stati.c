@@ -353,12 +353,14 @@ static int __db_print_cursor(DB *dbp)
             ret = t_ret;
         CQ_UNLOCK(dbp->env, cqp);
     }
-    MUTEX_LOCK(dbp->env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(dbp->env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     __db_msg(env, "Join queue:");
     TAILQ_FOREACH(dbc, &dbp->join_queue, links)
     if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    MUTEX_UNLOCK(dbp->env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(dbp->env, dbp->mutex) != 0)
+        return DB_RUNRECOVERY;
     __db_msg(env, "Free queue:");
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++) {
         struct __cq_part *cqp = &dbp->cq_parts[cq_i];

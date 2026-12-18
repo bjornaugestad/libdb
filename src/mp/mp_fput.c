@@ -207,7 +207,8 @@ unpin:
          */
         if (f16_isset((bhp)->flags, BH_EXCLUSIVE))
             bh_clear_exclusive(bhp);
-        MUTEX_UNLOCK(env, bhp->mtx_buf);
+        if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+            return DB_RUNRECOVERY;
         return 0;
     }
 
@@ -222,10 +223,11 @@ unpin:
 
     /* The buffer should not be accessed again. */
 #ifdef DIAG_MVCC
-    MUTEX_LOCK(env, hp->mtx_hash);
+    do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     if (BH_REFCOUNT(bhp) == 0)
         MVCC_MPROTECT(bhp->buf, mfp->pagesize, 0);
-    MUTEX_UNLOCK(env, hp->mtx_hash);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
 #endif
 
     /*
@@ -276,7 +278,8 @@ unpin:
      */
     if (f16_isset((bhp)->flags, BH_EXCLUSIVE))
         bh_clear_exclusive(bhp);
-    MUTEX_UNLOCK(env, bhp->mtx_buf);
+    if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }

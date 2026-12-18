@@ -78,9 +78,11 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
      * If *this* buffer is actively being transmitted, don't wait,
      * just return so that it can be sent as a singleton.
      */
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (fld_isset(*(bulk->flagsp), BULK_XMIT)) {
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
         return DB_REP_BULKOVF;
     }
 
@@ -99,7 +101,8 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
         /*
          * XXX __rep_send_message...
          */
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
         return DB_REP_BULKOVF;
     }
     /*
@@ -114,7 +117,8 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
                      (u_long)recsize, (u_long)recsize, (u_long)bulk->len, (u_long)bulk->len));
         STAT(rep->stat.st_bulk_fills++);
         if ((ret = __rep_send_bulk(env, bulk, flags)) != 0) {
-            MUTEX_UNLOCK(env, rep->mtx_clientdb);
+            if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+                return DB_RUNRECOVERY;
             return ret;
         }
     }
@@ -132,13 +136,15 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
         typemore = REP_PAGE_MORE;
     if (repth != NULL) {
         if ((ret = __rep_send_throttle(env, bulk->eid, repth, REP_THROTTLE_ONLY, flags)) != 0) {
-            MUTEX_UNLOCK(env, rep->mtx_clientdb);
+            if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+                return DB_RUNRECOVERY;
             return ret;
         }
         if (repth->type == typemore) {
             VPRINT(env, (env, DB_VERB_REP_MSGS, "bulk_msg: Record %lu (0x%lx) hit throttle limit.",
                          (u_long)recsize, (u_long)recsize));
-            MUTEX_UNLOCK(env, rep->mtx_clientdb);
+            if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+                return DB_RUNRECOVERY;
             return ret;
         }
     }
@@ -179,7 +185,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
         ret = __rep_send_bulk(env, bulk, flags);
     }
 err:
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    do { if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -209,7 +215,8 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
      */
     fld_set(&(*(bulkp->flagsp)), BULK_XMIT);
     DB_INIT_DBT(dbt, bulkp->addr, *(bulkp->offp));
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     VPRINT(env, (env, DB_VERB_REP_MSGS, "send_bulk: Send %d (0x%x) bulk buffer bytes", dbt.size,
                  dbt.size));
 
@@ -221,7 +228,8 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
         0)
         ret = DB_REP_UNAVAIL;
 
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     /*
      * Ready the buffer for further records.
      */
@@ -267,9 +275,11 @@ int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
 
     db_rep = env->env_rep_handle;
 
-    MUTEX_LOCK(env, db_rep->region->mtx_clientdb);
+    if ((db_rep->region->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, db_rep->region->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     ret = __rep_send_bulk(env, bulkp, flags);
-    MUTEX_UNLOCK(env, db_rep->region->mtx_clientdb);
+    if ((db_rep->region->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, db_rep->region->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     __os_free(bulkp->addr);
     return ret;
 }
@@ -587,7 +597,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
 
         REP_SYSTEM_UNLOCK(env);
 
-        MUTEX_LOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
         lp->wait_ts = rep->request_gap;
         ZERO_LSN(lp->verify_lsn);
@@ -599,7 +610,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * we'll do in a moment.
          */
         if (db_rep->rep_db == NULL && (ret = __rep_client_dbinit(env, 0, REP_DB)) != 0) {
-            MUTEX_UNLOCK(env, rep->mtx_clientdb);
+            if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+                return DB_RUNRECOVERY;
             goto err;
         }
 
@@ -622,7 +634,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
             f_clear(&rep->flags, REP_F_ABBREVIATED);
             CLR_RECOVERY_SETTINGS(rep);
         }
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
         if (ret != 0) {
             /* TODO: consider add'l error recovery steps. */
             goto errlck;
@@ -670,13 +683,15 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         __rep_elect_done(env, rep);
     REP_SYSTEM_UNLOCK(env);
 
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     lsn = lp->ready_lsn;
 
     if (!change) {
         ret = 0;
         do_req = __rep_check_doreq(env, rep);
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
         /*
          * If there wasn't a change, we might still have some
          * catching up or verification to do.
@@ -699,7 +714,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         }
         return ret;
     }
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * If the master changed, we need to start the process of
@@ -747,11 +763,13 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     /*
      * Finally, we have a record to ask for.
      */
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     lp->verify_lsn = lsn;
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     if (!f_isset(rep->flags, REP_F_DELAY))
         (void)__rep_send_message(env, eid, REP_VERIFY_REQ, &lsn, NULL, 0, DB_REP_ANYWHERE);
     goto newmaster_complete;
@@ -820,7 +838,8 @@ static int __rep_newmaster_empty(ENV *env, int eid)
     lp = env->env_lg_handle->reginfo.primary;
     msg = ret = 0;
 
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
     lp->wait_ts = rep->request_gap;
 
@@ -841,7 +860,8 @@ static int __rep_newmaster_empty(ENV *env, int eid)
         msg = 1;
     }
     REP_SYSTEM_UNLOCK(env);
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
 
     if (msg)
         (void)__rep_send_message(env, eid, REP_UPDATE_REQ, NULL, NULL, 0, 0);
@@ -961,9 +981,11 @@ static int __rep_show_progress(ENV *env, const char *which, int mins)
     if (lp == NULL)
         ZERO_LSN(ready_lsn);
     else {
-        MUTEX_LOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ready_lsn = lp->ready_lsn;
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
     }
     REP_SYSTEM_LOCK(env);
     switch (rep->sync_state) {
@@ -1955,7 +1977,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
         s = "REP_UNDEF";
     __os_id(env->env_dbenv, &pid, &tid);
     if (diag_msg)
-        MUTEX_LOCK(env, rep->mtx_diag);
+        do { if ((rep->mtx_diag) != MUTEX_INVALID && mutex_lock(env, rep->mtx_diag, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     __os_gettime(env, &ts, CLOCK_MONOTONIC);
     __db_msgadd(env, &mb, "[%lu:%lu][%s] %s: ", (u_long)ts.tv_sec, (u_long)ts.tv_nsec / NS_PER_US,
                 env->env_dbenv->thread_id_string(env->env_dbenv, pid, tid, buf), s);
@@ -1975,7 +1997,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     }
 
     if (diag_msg)
-        MUTEX_UNLOCK(env, rep->mtx_diag);
+        do { if ((rep->mtx_diag) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_diag) != 0) return DB_RUNRECOVERY; } while (0);
     return 0;
 }
 
@@ -2264,7 +2286,8 @@ int __rep_notify_threads(ENV *env, rep_waitreason_t wake_reason)
         }
 
         if (wake) {
-            MUTEX_UNLOCK(env, waiter->mtx_repwait);
+            if ((waiter->mtx_repwait) != MUTEX_INVALID && mutex_unlock(env, waiter->mtx_repwait) != 0)
+                return DB_RUNRECOVERY;
             SH_TAILQ_REMOVE(&rep->waiters, waiter, links, __rep_waiter);
             f_set(&waiter->flags, REP_F_WOKEN);
         }
@@ -2380,9 +2403,11 @@ int __rep_get_maxpermlsn(ENV *env, DB_LSN *max_perm_lsnp)
     lp = dblp->reginfo.primary;
 
     ENV_ENTER(env, ip);
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     *max_perm_lsnp = lp->max_perm_lsn;
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     ENV_LEAVE(env, ip);
     return 0;
 }

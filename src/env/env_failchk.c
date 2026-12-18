@@ -391,7 +391,8 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
         infop = env->env_reginfo;
         renv = infop->primary;
         thread = R_ADDR(infop, renv->thread_off);
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
 
         /*
          * If we are passed the specified max, try to reclaim one from
@@ -432,7 +433,8 @@ init:
             ip->dbth_state = state;
             SH_TAILQ_INIT(&ip->dbth_xatxn);
         }
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
     } else if (state == THREAD_ACTIVE && ip->dbth_state == THREAD_FAILCHK)
         /*
          * A nested ENV_ENTER by the failchk thread (e.g. the failchk

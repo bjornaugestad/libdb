@@ -732,7 +732,8 @@ int __repmgr_join(ENV *env, void *rep_)
     rep = rep_;
     ret = 0;
 
-    MUTEX_LOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Merge local and shared lists of remote sites.  Note that the
@@ -815,7 +816,7 @@ int __repmgr_join(ENV *env, void *rep_)
 
     db_rep->siteinfo_seq = rep->siteinfo_seq;
 unlock:
-    MUTEX_UNLOCK(env, rep->mtx_repmgr);
+    do { if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -877,7 +878,8 @@ int __repmgr_share_netaddrs(ENV *env, void *rep_, u_int start, u_int limit)
     ret = 0;
     touched = FALSE;
 
-    MUTEX_LOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     for (i = start; i < limit; i++) {
         if (rep->site_cnt >= rep->site_max) {
@@ -921,7 +923,8 @@ int __repmgr_share_netaddrs(ENV *env, void *rep_, u_int start, u_int limit)
 out:
     if (touched)
         db_rep->siteinfo_seq = ++rep->siteinfo_seq;
-    MUTEX_UNLOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+        return DB_RUNRECOVERY;
     return ret;
 }
 
@@ -1023,7 +1026,8 @@ int __repmgr_failchk(ENV *env)
     rep = db_rep->region;
 
     unused = 0;
-    MUTEX_LOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Check to see if the main (listener) replication process may have died
@@ -1033,7 +1037,8 @@ int __repmgr_failchk(ENV *env)
      */
     if (rep->listener != 0 && !dbenv->is_alive(dbenv, rep->listener, unused, DB_MUTEX_PROCESS_ONLY))
         rep->listener = 0;
-    MUTEX_UNLOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }
@@ -1535,9 +1540,11 @@ int __repmgr_find_site(ENV *env, const char *host, u_int port, int *eidp)
     ret = 0;
     if (REP_ON(env)) {
         rep = db_rep->region;
-        MUTEX_LOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ret = get_eid(env, host, port, &eid);
-        MUTEX_UNLOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+            return DB_RUNRECOVERY;
     } else {
         if ((site = __repmgr_lookup_site(env, host, port)) == NULL &&
             (ret = __repmgr_new_site(env, &site, host, port)) != 0)
@@ -1618,7 +1625,8 @@ int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t sta
 
     DB_ASSERT(env, REP_ON(env));
 
-    MUTEX_LOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if ((ret = get_eid(env, host, port, &eid)) == 0) {
         DB_ASSERT(env, IS_VALID_EID(eid));
         site = SITE_FROM_EID(eid);
@@ -1648,7 +1656,8 @@ int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t sta
         site->membership = status;
         sites[eid].status = status;
     }
-    MUTEX_UNLOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * If our notion of the site's membership changed, we may need to create

@@ -452,10 +452,12 @@ int __txn_dref_fname(ENV *env, DB_TXN *txn)
     if (ptd != NULL) {
         for (i = 0; i < td->nlog_dbs; i++, np++) {
             fname = R_ADDR(&dblp->reginfo, *np);
-            MUTEX_LOCK(env, fname->mutex);
+            if ((fname->mutex) != MUTEX_INVALID && mutex_lock(env, fname->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             ret = __txn_record_fname(env, txn->parent, fname);
             fname->txn_ref--;
-            MUTEX_UNLOCK(env, fname->mutex);
+            if ((fname->mutex) != MUTEX_INVALID && mutex_unlock(env, fname->mutex) != 0)
+                return DB_RUNRECOVERY;
             if (ret != 0)
                 break;
         }
@@ -463,14 +465,17 @@ int __txn_dref_fname(ENV *env, DB_TXN *txn)
         np += td->nlog_dbs - 1;
         for (i = 0; i < td->nlog_dbs; i++, np--) {
             fname = R_ADDR(&dblp->reginfo, *np);
-            MUTEX_LOCK(env, fname->mutex);
+            if ((fname->mutex) != MUTEX_INVALID && mutex_lock(env, fname->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             if (fname->txn_ref == 1) {
-                MUTEX_UNLOCK(env, fname->mutex);
+                if ((fname->mutex) != MUTEX_INVALID && mutex_unlock(env, fname->mutex) != 0)
+                    return DB_RUNRECOVERY;
                 DB_ASSERT(env, fname->txn_ref != 0);
                 ret = __dbreg_close_id_int(env, fname, DBREG_CLOSE, 0);
             } else {
                 fname->txn_ref--;
-                MUTEX_UNLOCK(env, fname->mutex);
+                if ((fname->mutex) != MUTEX_INVALID && mutex_unlock(env, fname->mutex) != 0)
+                    return DB_RUNRECOVERY;
             }
             if (ret != 0 && ret != EIO)
                 break;

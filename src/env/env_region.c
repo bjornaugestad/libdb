@@ -619,7 +619,8 @@ int __env_turn_off(ENV *env, uint32_t flags)
     infop = env->env_reginfo;
     renv = infop->primary;
 
-    MUTEX_LOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * If the environment is in use, we're done unless we're forcing the
@@ -642,7 +643,8 @@ int __env_turn_off(ENV *env, uint32_t flags)
      * Unlock the environment (nobody should need this lock because
      * we've poisoned the pool) and detach from the environment.
      */
-    MUTEX_UNLOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+        return DB_RUNRECOVERY;
 
     if ((t_ret = __env_detach(env, 0)) != 0 && ret == 0)
         ret = t_ret;
@@ -678,9 +680,11 @@ int __env_ref_increment(ENV *env)
         renv->refcnt = 1;
     } else {
         /* Lock the environment, increment the reference, unlock. */
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ++renv->refcnt;
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
     }
 
     env_set_flags(env, ENV_REF_COUNTED);
@@ -704,12 +708,14 @@ int __env_ref_decrement(ENV *env)
     /* Even if we have an environment, may not have reference counted it. */
     if (env_isset_flags(env, ENV_REF_COUNTED)) {
         /* Lock the environment, decrement the reference, unlock. */
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if (renv->refcnt == 0)
             __db_errx(env, DB_STR("1547", "environment reference count went negative"));
         else
             --renv->refcnt;
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
 
         env_clear_flags(env, ENV_REF_COUNTED);
     }

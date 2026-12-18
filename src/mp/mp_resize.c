@@ -66,13 +66,15 @@ int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp
             hp = R_ADDR(infop, c_mp->htab);
             hp = &hp[bucket - region * mp->htab_buckets];
 
-            MUTEX_READLOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
 
             /*
              * Check that we still have the correct region mapped.
              */
             if (regids[region] != infop->id) {
-                MUTEX_UNLOCK(env, hp->mtx_hash);
+                if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                    return DB_RUNRECOVERY;
                 continue;
             }
 
@@ -85,7 +87,8 @@ int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp
                 MP_BUCKET(mf_offset, pgno, new_nbuckets, new_bucket);
 
                 if (new_bucket != bucket) {
-                    MUTEX_UNLOCK(env, hp->mtx_hash);
+                    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                        return DB_RUNRECOVERY;
                     continue;
                 }
             }
@@ -138,7 +141,7 @@ static int __memp_merge_buckets(DB_MPOOL *dbmp, uint32_t new_nbuckets, uint32_t 
      * in the target hash bucket after a previous split.
      */
 free_old:
-    MUTEX_LOCK(env, new_hp->mtx_hash);
+    do { if ((new_hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, new_hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     SH_TAILQ_FOREACH(bhp, &new_hp->hash_bucket, hq, __bh)
     {
         MP_BUCKET(bhp->mf_offset, bhp->pgno, mp->nbuckets, bucket);
@@ -153,7 +156,8 @@ free_old:
             atomic_inc(&bhp->ref);
             mfp = R_ADDR(dbmp->reginfo, bhp->mf_offset);
             if ((ret = __memp_bhfree(dbmp, new_infop, mfp, new_hp, bhp, BH_FREE_FREEMEM)) != 0) {
-                MUTEX_UNLOCK(env, new_hp->mtx_hash);
+                if ((new_hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, new_hp->mtx_hash) != 0)
+                    return DB_RUNRECOVERY;
                 return ret;
             }
 
@@ -164,7 +168,8 @@ free_old:
             goto free_old;
         }
     }
-    MUTEX_UNLOCK(env, new_hp->mtx_hash);
+    if ((new_hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, new_hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Before we begin, make sure that all of the buffers we care about are
@@ -172,13 +177,14 @@ free_old:
      * hash bucket mutex once we start moving buffers around.
      */
 retry:
-    MUTEX_LOCK(env, old_hp->mtx_hash);
+    do { if ((old_hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, old_hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     SH_TAILQ_FOREACH(bhp, &old_hp->hash_bucket, hq, __bh)
     {
         MP_HASH_BUCKET(MP_HASH(bhp->mf_offset, bhp->pgno), new_nbuckets, high_mask, bucket);
 
         if (bucket == new_bucket && atomic_read(&bhp->ref) != 0) {
-            MUTEX_UNLOCK(env, old_hp->mtx_hash);
+            if ((old_hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, old_hp->mtx_hash) != 0)
+                return DB_RUNRECOVERY;
             __os_yield(env, 0, 0);
             goto retry;
         } else if (bucket == new_bucket && f16_isset((bhp)->flags, BH_FROZEN)) {
@@ -187,8 +193,10 @@ retry:
              * We need to drop the hash bucket mutex to avoid
              * self-blocking when we allocate a new buffer.
              */
-            MUTEX_UNLOCK(env, old_hp->mtx_hash);
-            MUTEX_LOCK(env, bhp->mtx_buf);
+            if ((old_hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, old_hp->mtx_hash) != 0)
+                return DB_RUNRECOVERY;
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_lock(env, bhp->mtx_buf, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             bh_set_exclusive(bhp);
             if (BH_OBSOLETE(bhp, old_hp->old_reader, vlsn))
                 alloc_bhp = NULL;
@@ -202,7 +210,8 @@ retry:
              * thawing the buffer.  The call to __memp_bh_thaw
              * will unlock the hash bucket mutex.
              */
-            MUTEX_LOCK(env, old_hp->mtx_hash);
+            if ((old_hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, old_hp->mtx_hash, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             if (f16_isset((bhp)->flags, BH_THAWED)) {
                 ret = __memp_bhfree(dbmp, old_infop, NULL, NULL, alloc_bhp,
                                     BH_FREE_FREEMEM | BH_FREE_UNLOCKED);
@@ -218,7 +227,8 @@ retry:
 err:
             atomic_dec(&bhp->ref);
             bh_clear_exclusive(bhp);
-            MUTEX_UNLOCK(env, bhp->mtx_buf);
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                return DB_RUNRECOVERY;
             if (ret != 0)
                 return ret;
             goto retry;
@@ -262,9 +272,11 @@ err:
              * per-MPOOLFILE and the transaction detail (for MVCC
              * buffers).
              */
-            MUTEX_LOCK(env, mfp->mutex);
+            if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             ++mfp->block_cnt;
-            MUTEX_UNLOCK(env, mfp->mutex);
+            if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+                return DB_RUNRECOVERY;
 
             if (alloc_bhp->td_off != INVALID_ROFF &&
                 (ret = __txn_add_buffer(env,
@@ -285,7 +297,8 @@ err:
         }
 
         DB_ASSERT(env, new_hp->mtx_hash != old_hp->mtx_hash);
-        MUTEX_LOCK(env, new_hp->mtx_hash);
+        if ((new_hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, new_hp->mtx_hash, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         SH_TAILQ_INSERT_TAIL(&new_hp->hash_bucket, new_bhp, hq);
         if (f16_isset((new_bhp)->flags, BH_DIRTY))
             atomic_inc(&new_hp->hash_page_dirty);
@@ -294,12 +307,14 @@ err:
             f16_clear(&(bhp)->flags, BH_DIRTY);
             atomic_dec(&old_hp->hash_page_dirty);
         }
-        MUTEX_UNLOCK(env, new_hp->mtx_hash);
+        if ((new_hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, new_hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
     }
 
     if (ret == 0)
         mp->nbuckets = new_nbuckets;
-    MUTEX_UNLOCK(env, old_hp->mtx_hash);
+    if ((old_hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, old_hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }
@@ -502,11 +517,13 @@ int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
     }
 
     ret = 0;
-    MUTEX_LOCK(env, mp->mtx_resize);
+    if ((mp->mtx_resize) != MUTEX_INVALID && mutex_lock(env, mp->mtx_resize, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     while (mp->nreg != ncache)
         if ((ret = (mp->nreg < ncache ? __memp_add_region(dbmp) : __memp_remove_region(dbmp))) != 0)
             break;
-    MUTEX_UNLOCK(env, mp->mtx_resize);
+    if ((mp->mtx_resize) != MUTEX_INVALID && mutex_unlock(env, mp->mtx_resize) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }

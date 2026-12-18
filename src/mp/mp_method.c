@@ -553,10 +553,11 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
         hp += FNBUCKET(fileid, DB_FILE_ID_LEN);
 
     if (nhp != NULL && nhp < hp)
-        MUTEX_LOCK(env, nhp->mtx_hash);
-    MUTEX_LOCK(env, hp->mtx_hash);
+        do { if ((nhp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, nhp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (nhp != NULL && nhp > hp)
-        MUTEX_LOCK(env, nhp->mtx_hash);
+        do { if ((nhp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, nhp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     locked = 1;
 
     if (!op_is_remove && inmem) {
@@ -596,7 +597,8 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     }
 
     if (op_is_remove) {
-        MUTEX_LOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         /*
          * In-memory dbs have an artificially incremented ref count so
          * they do not get reclaimed as long as they exist.  Since we
@@ -605,7 +607,8 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
         if (mfp->no_backing_file)
             mfp->mpf_cnt--;
         mfp->deadfile = 1;
-        MUTEX_UNLOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+            return DB_RUNRECOVERY;
     } else {
         /*
          * Else, it's a rename.  We've allocated memory for the new
@@ -660,9 +663,10 @@ err:
 
     /* If we have buckets locked, unlock them when done moving files. */
     if (locked == 1) {
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
         if (nhp != NULL && nhp != hp)
-            MUTEX_UNLOCK(env, nhp->mtx_hash);
+            do { if ((nhp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, nhp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
     }
     return ret;
 }
@@ -684,9 +688,11 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
     mfp = dbmfp->mfp;
     ret = 0;
 
-    MUTEX_LOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     last_pgno = mfp->last_pgno;
-    MUTEX_UNLOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     if (pgno > last_pgno) {
         if (flags_isset(flags, MP_TRUNC_RECOVER))
@@ -711,7 +717,8 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
      * whose log records are not yet flushed [#14031].  In addition if
      * we are out of disk space we can generate an error [#12743].
      */
-    MUTEX_LOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (!f_isset(mfp->flags, MP_TEMP) && !mfp->no_backing_file && pgno <= mfp->last_flushed_pgno)
         ret = __os_truncate(env, dbmfp->fhp, pgno, mfp->pagesize);
 
@@ -725,7 +732,8 @@ int __memp_ftruncate(DB_MPOOLFILE *dbmfp, DB_TXN *txn, DB_THREAD_INFO *ip, db_pg
         if (mfp->last_flushed_pgno > mfp->last_pgno)
             mfp->last_flushed_pgno = mfp->last_pgno;
     }
-    MUTEX_UNLOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }
@@ -876,10 +884,12 @@ int __memp_set_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t pgno)
     mfp = dbmfp->mfp;
 
     if (mfp->mpf_cnt == 1) {
-        MUTEX_LOCK(dbmfp->env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(dbmfp->env, mfp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if (mfp->mpf_cnt == 1)
             dbmfp->mfp->last_pgno = pgno;
-        MUTEX_UNLOCK(dbmfp->env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(dbmfp->env, mfp->mutex) != 0)
+            return DB_RUNRECOVERY;
     }
     return 0;
 }

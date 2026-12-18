@@ -27,7 +27,8 @@ int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, DB *dbp, int32_t ndx)
 
     ret = 0;
 
-    MUTEX_LOCK(env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Check if we need to grow the table.  Note, ndx is 0-based (the
@@ -52,7 +53,7 @@ int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, DB *dbp, int32_t ndx)
     dblp->dbentry[ndx].dbp = dbp;
 
 err:
-    MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+    do { if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -61,12 +62,14 @@ err:
  */
 int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
 {
-    MUTEX_LOCK(dblp->env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(dblp->env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (dblp->dbentry_cnt > ndx) {
         dblp->dbentry[ndx].dbp = NULL;
         dblp->dbentry[ndx].deleted = 0;
     }
-    MUTEX_UNLOCK(dblp->env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(dblp->env, dblp->mtx_dbreg) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }
@@ -89,7 +92,8 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
 
     ret = 0;
 
-    MUTEX_LOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     {
@@ -125,7 +129,8 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
             break;
     }
 
-    MUTEX_UNLOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }
@@ -161,7 +166,8 @@ int __dbreg_close_files(ENV *env, int do_restored)
     dblp = env->env_lg_handle;
     ret = 0;
 
-    MUTEX_LOCK(env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     for (i = 0; i < dblp->dbentry_cnt; i++) {
         /*
          * We only want to close dbps that recovery opened.  Any
@@ -189,20 +195,23 @@ int __dbreg_close_files(ENV *env, int do_restored)
              */
             if (do_restored && !f_isset((dbp->log_filename)->flags, DB_FNAME_RESTORED))
                 continue;
-            MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+            if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+                return DB_RUNRECOVERY;
             if (f_isset(dbp->flags, DB_AM_RECOVER))
                 t_ret = __db_close(dbp, NULL, dbp->mpf == NULL ? DB_NOSYNC : 0);
             else
                 t_ret = __dbreg_revoke_id(dbp, 0, DB_LOGFILEID_INVALID);
             if (ret == 0)
                 ret = t_ret;
-            MUTEX_LOCK(env, dblp->mtx_dbreg);
+            if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
         }
 
         dblp->dbentry[i].deleted = 0;
         dblp->dbentry[i].dbp = NULL;
     }
-    MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+        return DB_RUNRECOVERY;
     return ret;
 }
 
@@ -242,12 +251,14 @@ int __dbreg_mark_restored(ENV *env)
     dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
-    MUTEX_LOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     if (fnp->id != DB_LOGFILEID_INVALID)
         f_set(&fnp->flags, DB_FNAME_RESTORED);
 
-    MUTEX_UNLOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
+        return DB_RUNRECOVERY;
     return 0;
 }
 
@@ -271,7 +282,8 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
     lp = dblp->reginfo.primary;
 
     ret = 0;
-    MUTEX_LOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     {
         /*
@@ -291,7 +303,7 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
         }
     }
 err:
-    MUTEX_UNLOCK(env, lp->mtx_filelist);
+    do { if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -308,7 +320,8 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
     dblp = env->env_lg_handle;
     ret = 0;
 
-    MUTEX_LOCK(env, dblp->mtx_dbreg);
+    if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * We take a final parameter that indicates whether we should attempt
@@ -337,7 +350,8 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
          * no longer need it anyway--the dbentry table didn't have what
          * we needed.
          */
-        MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+        if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0)
+            return DB_RUNRECOVERY;
 
         if (__dbreg_id_to_fname(dblp, ndx, 0, &fname) != 0)
             /*
@@ -420,7 +434,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
             (*dbpp)->mpf->mfp->file_written = 1;
 
 err:
-    MUTEX_UNLOCK(env, dblp->mtx_dbreg);
+    do { if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_unlock(env, dblp->mtx_dbreg) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -441,7 +455,7 @@ int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
     ret = -1;
 
     if (!have_lock)
-        MUTEX_LOCK(env, lp->mtx_filelist);
+        do { if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     if (fnp->id == id) {
         *fnamep = fnp;
@@ -449,7 +463,7 @@ int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
         break;
     }
     if (!have_lock)
-        MUTEX_UNLOCK(env, lp->mtx_filelist);
+        do { if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0) return DB_RUNRECOVERY; } while (0);
 
     return ret;
 }
@@ -470,7 +484,7 @@ int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnam
     ret = -1;
 
     if (!have_lock)
-        MUTEX_LOCK(env, lp->mtx_filelist);
+        do { if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     if (memcmp(fnp->ufid, fid, DB_FILE_ID_LEN) == 0) {
         *fnamep = fnp;
@@ -478,7 +492,7 @@ int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnam
         break;
     }
     if (!have_lock)
-        MUTEX_UNLOCK(env, lp->mtx_filelist);
+        do { if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0) return DB_RUNRECOVERY; } while (0);
 
     return ret;
 }
@@ -746,9 +760,11 @@ int __dbreg_lazy_id(DB *dbp)
     fnp = dbp->log_filename;
 
     /* The mtx_filelist protects the FNAME list and id management. */
-    MUTEX_LOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (fnp->id != DB_LOGFILEID_INVALID) {
-        MUTEX_UNLOCK(env, lp->mtx_filelist);
+        if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
+            return DB_RUNRECOVERY;
         return 0;
     }
     id = DB_LOGFILEID_INVALID;
@@ -785,6 +801,7 @@ int __dbreg_lazy_id(DB *dbp)
 err:
     if (ret != 0 && id != DB_LOGFILEID_INVALID)
         (void)__dbreg_revoke_id(dbp, 1, id);
-    MUTEX_UNLOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
+        return DB_RUNRECOVERY;
     return ret;
 }

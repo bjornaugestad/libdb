@@ -123,7 +123,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         return 0;
     }
 slow:
-    MUTEX_LOCK(env, fhp->mtx_fh);
+    do { if ((fhp->mtx_fh) != MUTEX_INVALID && mutex_lock(env, fhp->mtx_fh, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 
     if ((ret = __os_seek(env, fhp, pgno, pgsize, relative)) != 0)
         goto err;
@@ -140,7 +140,7 @@ slow:
     }
 
 err:
-    MUTEX_UNLOCK(env, fhp->mtx_fh);
+    do { if ((fhp->mtx_fh) != MUTEX_INVALID && mutex_unlock(env, fhp->mtx_fh) != 0) return DB_RUNRECOVERY; } while (0);
 
     return ret;
 }

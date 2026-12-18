@@ -50,18 +50,22 @@ int __crypto_region_init(ENV *env)
          * information that contains the passwd.  After we copy the
          * passwd, we smash and free the one in the env.
          */
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if ((ret = __env_alloc(infop, sizeof(CIPHER), &cipher)) != 0) {
-            MUTEX_UNLOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                return DB_RUNRECOVERY;
             return ret;
         }
         memset(cipher, 0, sizeof(*cipher));
         if ((ret = __env_alloc(infop, dbenv->passwd_len, &sh_passwd)) != 0) {
             __env_alloc_free(infop, cipher);
-            MUTEX_UNLOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                return DB_RUNRECOVERY;
             return ret;
         }
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
         memset(sh_passwd, 0, dbenv->passwd_len);
         cipher->passwd = R_OFFSET(infop, sh_passwd);
         cipher->passwd_len = dbenv->passwd_len;
@@ -157,10 +161,12 @@ int __crypto_env_refresh(ENV *env)
         renv = infop->primary;
         if (renv->cipher_off != INVALID_ROFF) {
             cipher = R_ADDR(infop, renv->cipher_off);
-            MUTEX_LOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             __env_alloc_free(infop, R_ADDR(infop, cipher->passwd));
             __env_alloc_free(infop, cipher);
-            MUTEX_UNLOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                return DB_RUNRECOVERY;
         }
     }
     return 0;

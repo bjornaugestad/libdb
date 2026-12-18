@@ -521,7 +521,8 @@ static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
     __db_msg(env, "File #%d: %s", *countp + 1, __memp_fns(dbmp, mfp));
     __mutex_print_debug_single(env, "Mutex", mfp->mutex, flags);
 
-    MUTEX_LOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     STAT_ULONG("Revision count", mfp->revision);
     STAT_ULONG("Reference count", mfp->mpf_cnt);
     STAT_ULONG("Sync/read only open count", mfp->neutral_cnt);
@@ -550,7 +551,8 @@ static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
     if (*countp < FMAP_ENTRIES)
         fmap[*countp] = R_OFFSET(dbmp->reginfo, mfp);
     (*countp)++;
-    MUTEX_UNLOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+        return DB_RUNRECOVERY;
     return 0;
 }
 
@@ -579,7 +581,8 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
 
     for (hp = R_ADDR(reginfo, c_mp->htab), bucket = 0; bucket < c_mp->htab_buckets;
          ++hp, ++bucket) {
-        MUTEX_READLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if ((bhp = SH_TAILQ_FIRST(&hp->hash_bucket, __bh)) != NULL) {
             __db_msgadd(env, &mb, "bucket %lu: %lu (%lu dirty)", (u_long)bucket,
                         (u_long)hp->hash_io_wait,
@@ -599,7 +602,8 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
                 __memp_print_bh(env, dbmp, " next:\t", vbhp, fmap);
             }
         }
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
     }
 
     return 0;

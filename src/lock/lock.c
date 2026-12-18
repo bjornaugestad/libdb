@@ -1494,7 +1494,8 @@ upgrade:
         }
         if (lp->status != DB_LSTAT_WAITING) {
             /* We have already been granted. */
-            MUTEX_LOCK(env, lp->mtx_lock);
+            if ((lp->mtx_lock) != MUTEX_INVALID && mutex_lock(env, lp->mtx_lock, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             newl = lp;
             if (lp->status == DB_LSTAT_EXPIRED)
                 goto expired;
@@ -1662,7 +1663,8 @@ in_abort:
             goto err;
         }
 
-        MUTEX_LOCK(env, newl->mtx_lock);
+        if ((newl->mtx_lock) != MUTEX_INVALID && mutex_lock(env, newl->mtx_lock, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
 
         if (ip != NULL)
             ip->dbth_state = THREAD_ACTIVE;
@@ -2164,9 +2166,10 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
             if (__lock_refresh_lock_mutex()) {
                 if ((ret = __mutex_refresh(env, lockp->mtx_lock)) != 0)
                     return ret;
-                MUTEX_LOCK(env, lockp->mtx_lock);
+                if ((lockp->mtx_lock) != MUTEX_INVALID && mutex_lock(env, lockp->mtx_lock, __FILE__, __LINE__) != 0)
+                    return DB_RUNRECOVERY;
             } else if (!MUTEX_IS_OWNED(env, lockp->mtx_lock))
-                MUTEX_LOCK(env, lockp->mtx_lock);
+                do { if ((lockp->mtx_lock) != MUTEX_INVALID && mutex_lock(env, lockp->mtx_lock, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
         }
 
         lockp->status = DB_LSTAT_FREE;
@@ -2529,7 +2532,8 @@ int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_
         SH_TAILQ_INSERT_TAIL(&obj->holders, lp_w, links);
 
         /* Wake up waiter. */
-        MUTEX_UNLOCK(lt->env, lp_w->mtx_lock);
+        if ((lp_w->mtx_lock) != MUTEX_INVALID && mutex_unlock(lt->env, lp_w->mtx_lock) != 0)
+            return DB_RUNRECOVERY;
         state_changed = 1;
         if (flags_isset(flags, DB_LOCK_ONEWAITER))
             break;
@@ -2589,7 +2593,7 @@ static int __lock_remove_waiter(DB_LOCKTAB *lt, DB_LOCKOBJ *sh_obj, struct __db_
      * Wake whoever is waiting on this lock.
      */
     if (do_wakeup)
-        MUTEX_UNLOCK(lt->env, lockp->mtx_lock);
+        do { if ((lockp->mtx_lock) != MUTEX_INVALID && mutex_unlock(lt->env, lockp->mtx_lock) != 0) return DB_RUNRECOVERY; } while (0);
 
     return 0;
 }

@@ -46,13 +46,15 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      * Walk the process' DB_MPOOLFILE list and find a file descriptor for
      * the file.  We also check that the descriptor is open for writing.
      */
-    MUTEX_LOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
     if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
         ++dbmfp->ref;
         break;
     }
-    MUTEX_UNLOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     if (dbmfp != NULL) {
         /*
@@ -67,13 +69,15 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
                 return EPERM;
             }
 
-            MUTEX_LOCK(env, dbmp->mutex);
+            if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             if (dbmfp->fhp == NULL) {
                 ret = __db_tmp_open(env, f_isset((env->env_dbenv)->flags, DB_ENV_DIRECT_DB) ? DB_OSO_DIRECT : 0,
                                     &dbmfp->fhp);
             } else
                 ret = 0;
-            MUTEX_UNLOCK(env, dbmp->mutex);
+            if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+                return DB_RUNRECOVERY;
             if (ret != 0) {
                 __db_errx(env, DB_STR("3014", "unable to create temporary backing file"));
                 --dbmfp->ref;
@@ -123,11 +127,13 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      * file.  If not, there's nothing we can do.
      */
     if (mfp->ftype != 0 && mfp->ftype != DB_FTYPE_SET) {
-        MUTEX_LOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         LIST_FOREACH(mpreg, &dbmp->dbregq, q)
         if (mpreg->ftype == mfp->ftype)
             break;
-        MUTEX_UNLOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+            return DB_RUNRECOVERY;
         if (mpreg == NULL)
             return EPERM;
     }
@@ -172,7 +178,8 @@ pgwrite:
      * Discard our reference, and, if we're the last reference, make sure
      * the file eventually gets closed.
      */
-    MUTEX_LOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (!opened && dbmfp->ref == 1) {
         /*
          * If we are the last reference, then we need to mark
@@ -184,16 +191,19 @@ pgwrite:
          */
         if (!f_isset(dbmfp->flags, MP_FLUSH)) {
             f_set(&dbmfp->flags, MP_FLUSH);
-            MUTEX_LOCK(env, dbmfp->mfp->mutex);
+            if ((dbmfp->mfp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmfp->mfp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             if (!f_isset(dbmfp->flags, MP_FOR_FLUSH)) {
                 mfp->neutral_cnt++;
                 f_set(&dbmfp->flags, MP_FOR_FLUSH);
             }
-            MUTEX_UNLOCK(env, dbmfp->mfp->mutex);
+            if ((dbmfp->mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmfp->mfp->mutex) != 0)
+                return DB_RUNRECOVERY;
         }
     } else
         --dbmfp->ref;
-    MUTEX_UNLOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }
@@ -328,24 +338,29 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
         if (!lp->db_log_inmemory && LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) <= 0) {
-            MUTEX_LOCK(env, lp->mtx_flush);
+            if ((lp->mtx_flush) != MUTEX_INVALID && mutex_lock(env, lp->mtx_flush, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             DB_ASSERT(env, f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||
                                LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) > 0);
-            MUTEX_UNLOCK(env, lp->mtx_flush);
+            if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+                return DB_RUNRECOVERY;
         }
     }
 #endif
 
 #ifndef HAVE_ATOMICFILEREAD
     if (c->mfp->backup_in_progress != 0) {
-        MUTEX_READLOCK(env, c->mfp->mtx_write);
+        if ((c->mfp->mtx_write) != MUTEX_INVALID && mutex_readlock(env, c->mfp->mtx_write, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if (bhp->pgno >= c->mfp->low_pgno && bhp->pgno <= c->mfp->high_pgno) {
-            MUTEX_UNLOCK(env, c->mfp->mtx_write);
+            if ((c->mfp->mtx_write) != MUTEX_INVALID && mutex_unlock(env, c->mfp->mtx_write) != 0)
+                return DB_RUNRECOVERY;
             return EAGAIN;
         }
         atomic_inc(&c->mfp->writers);
         c->writers_inced = 1;
-        MUTEX_UNLOCK(env, c->mfp->mtx_write);
+        if ((c->mfp->mtx_write) != MUTEX_INVALID && mutex_unlock(env, c->mfp->mtx_write) != 0)
+            return DB_RUNRECOVERY;
     } else {
         atomic_inc(&c->mfp->writers);
         c->writers_inced = 1;
@@ -402,10 +417,12 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
         STAT_INC_VERB(env, mpool, page_out, c->mfp->stat.st_page_out, __memp_fn(c->dbmfp),
                       bhp->pgno);
         if (bhp->pgno > c->mfp->last_flushed_pgno) {
-            MUTEX_LOCK(env, c->mfp->mutex);
+            if ((c->mfp->mutex) != MUTEX_INVALID && mutex_lock(env, c->mfp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             if (bhp->pgno > c->mfp->last_flushed_pgno)
                 c->mfp->last_flushed_pgno = bhp->pgno;
-            MUTEX_UNLOCK(env, c->mfp->mutex);
+            if ((c->mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, c->mfp->mutex) != 0)
+                return DB_RUNRECOVERY;
         }
     }
 
@@ -418,7 +435,8 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
      * the only place the flags are updated holding only a shared latch.
      */
     if (f16_isset((bhp)->flags, BH_DIRTY | BH_TRASH)) {
-        MUTEX_LOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
         if (ret == 0 && f16_isset((bhp)->flags, BH_DIRTY)) {
             f16_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
@@ -431,7 +449,8 @@ static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
             ret = __memp_pg(c->dbmfp, bhp->pgno, bhp->buf, 1);
             f16_clear(&(bhp)->flags, BH_TRASH);
         }
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
     }
 
     return ret;
@@ -510,20 +529,24 @@ static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
 
     dbmfp = w->dbmfp;
     mfp = dbmfp->mfp;
-    MUTEX_LOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (!w->opened && dbmfp->ref == 1) {
         if (!f_isset(dbmfp->flags, MP_FLUSH)) {
             f_set(&dbmfp->flags, MP_FLUSH);
-            MUTEX_LOCK(env, mfp->mutex);
+            if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             if (!f_isset(dbmfp->flags, MP_FOR_FLUSH)) {
                 mfp->neutral_cnt++;
                 f_set(&dbmfp->flags, MP_FOR_FLUSH);
             }
-            MUTEX_UNLOCK(env, mfp->mutex);
+            if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+                return DB_RUNRECOVERY;
         }
     } else
         --dbmfp->ref;
-    MUTEX_UNLOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+        return DB_RUNRECOVERY;
     return ret;
 }
 
@@ -551,18 +574,22 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
     /* Only an already-open durable handle takes the async fast path. */
     if (mfp->deadfile)
         return (__memp_bhwrite(dbmp, hp, mfp, bhp, 1));
-    MUTEX_LOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
     if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
         ++dbmfp->ref;
         break;
     }
-    MUTEX_UNLOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+        return DB_RUNRECOVERY;
     if (dbmfp == NULL || dbmfp->fhp == NULL) {
         if (dbmfp != NULL) {
-            MUTEX_LOCK(env, dbmp->mutex);
+            if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             --dbmfp->ref;
-            MUTEX_UNLOCK(env, dbmp->mutex);
+            if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+                return DB_RUNRECOVERY;
         }
         return (__memp_bhwrite(dbmp, hp, mfp, bhp, 1));
     }
@@ -571,9 +598,11 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
     ret = __memp_pgwrite_prep(env, dbmfp, hp, bhp, &w->ctx, &do_io);
     if (ret != 0 || !do_io) {
         ret = __memp_pgwrite_finish(&w->ctx, 0, ret);
-        MUTEX_LOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         --dbmfp->ref;
-        MUTEX_UNLOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+            return DB_RUNRECOVERY;
         return ret;
     }
 
@@ -595,9 +624,11 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
         ret = __os_io(env, DB_IO_WRITE, dbmfp->fhp, bhp->pgno, op.pagesize, 0, op.pagesize,
                       w->ctx.buf, &nw);
         ret = __memp_pgwrite_finish(&w->ctx, 1, ret);
-        MUTEX_LOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         --dbmfp->ref;
-        MUTEX_UNLOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+            return DB_RUNRECOVERY;
         return ret;
     }
     *deferredp = 1;
@@ -660,7 +691,8 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
             *errp = t_ret;
         DB_ASSERT(env, atomic_read(&w[j].bhp->ref) > 0);
         atomic_dec(&w[j].bhp->ref);
-        MUTEX_UNLOCK(env, w[j].bhp->mtx_buf);
+        if ((w[j].bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, w[j].bhp->mtx_buf) != 0)
+            return DB_RUNRECOVERY;
     }
     return n;
 }
@@ -684,11 +716,13 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
     if ((ftype = mfp->ftype) == DB_FTYPE_SET)
         mpreg = dbmp->pg_inout;
     else {
-        MUTEX_LOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         LIST_FOREACH(mpreg, &dbmp->dbregq, q)
         if (ftype == mpreg->ftype)
             break;
-        MUTEX_UNLOCK(env, dbmp->mutex);
+        if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+            return DB_RUNRECOVERY;
     }
     if (mpreg == NULL)
         return 0;
@@ -799,7 +833,7 @@ no_hp:
      * we don't want to be holding it when acquiring other locks.
      */
     if (!flags_isset(flags, BH_FREE_UNLOCKED))
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
 
     /*
      * If we're only removing this header from the chain for reuse, we're
@@ -813,7 +847,7 @@ no_hp:
      * real.
      */
     if (!flags_isset(flags, BH_FREE_UNLOCKED))
-        MUTEX_UNLOCK(env, bhp->mtx_buf);
+        do { if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0) return DB_RUNRECOVERY; } while (0);
     if (flags_isset(flags, BH_FREE_FREEMEM)) {
         if ((ret = __mutex_free(env, &bhp->mtx_buf)) != 0)
             return ret;
@@ -834,12 +868,13 @@ no_hp:
      * Decrement the reference count of the underlying MPOOLFILE.
      * If this is its last reference, remove it.
      */
-    MUTEX_LOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (--mfp->block_cnt == 0 && mfp->mpf_cnt == 0) {
         if ((t_ret = __memp_mf_discard(dbmp, mfp, 0)) != 0 && ret == 0)
             ret = t_ret;
     } else
-        MUTEX_UNLOCK(env, mfp->mutex);
+        do { if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0) return DB_RUNRECOVERY; } while (0);
 
     return ret;
 }

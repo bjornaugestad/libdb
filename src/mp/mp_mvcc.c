@@ -91,7 +91,8 @@ int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
             skip = 1;
         break;
     }
-    MUTEX_UNLOCK(env, hp->mtx_hash);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
 
     return skip;
 }
@@ -171,7 +172,8 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
     if ((ret = __db_appname(env, DB_APP_NONE, filename, NULL, &real_name)) != 0)
         goto err;
 
-    MUTEX_LOCK(env, hp->mtx_hash);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     h_locked = 1;
     DB_ASSERT(env, f16_isset((bhp)->flags, BH_EXCLUSIVE) && !f16_isset((bhp)->flags, BH_FROZEN));
 
@@ -270,16 +272,19 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
         SH_TAILQ_INSERT_BEFORE(&hp->hash_bucket, bhp, frozen_bhp, hq, __bh);
         SH_TAILQ_REMOVE(&hp->hash_bucket, bhp, hq, __bh);
     }
-    MUTEX_UNLOCK(env, hp->mtx_hash);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
     h_locked = 0;
 
     /*
      * Increment the file's block count -- freeing the original buffer will
      * decrement it.
      */
-    MUTEX_LOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     ++mfp->block_cnt;
-    MUTEX_UNLOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     if (0) {
 err:
@@ -291,7 +296,7 @@ err:
                 ret = t_ret;
         }
         if (h_locked)
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
         if (ret == 0)
             ret = EIO;
         if (frozen_bhp != NULL) {
@@ -369,7 +374,8 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
         memcpy(alloc_bhp, frozen_bhp, SSZA(BH, buf));
 #endif
         alloc_bhp->mtx_buf = mutex;
-        MUTEX_LOCK(env, alloc_bhp->mtx_buf);
+        if ((alloc_bhp->mtx_buf) != MUTEX_INVALID && mutex_lock(env, alloc_bhp->mtx_buf, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         atomic_store_explicit(&alloc_bhp->ref, 1, memory_order_relaxed);
         f16_clear(&(alloc_bhp)->flags, BH_FROZEN);
     }
@@ -517,9 +523,10 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     needfree = (atomic_dec(&frozen_bhp->ref) == 0);
     if (!needfree)
         f16_set(&(frozen_bhp)->flags, BH_THAWED);
-    MUTEX_UNLOCK(env, hp->mtx_hash);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
     if (f16_isset((frozen_bhp)->flags, BH_EXCLUSIVE))
-        MUTEX_UNLOCK(env, frozen_bhp->mtx_buf);
+        do { if ((frozen_bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, frozen_bhp->mtx_buf) != 0) return DB_RUNRECOVERY; } while (0);
     h_locked = 0;
     if (needfree) {
         MPOOL_REGION_LOCK(env, infop);
@@ -538,7 +545,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     if (0) {
 err:
         if (h_locked)
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
         if (ret == 0)
             ret = EIO;
     }

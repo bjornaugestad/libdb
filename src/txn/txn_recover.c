@@ -157,7 +157,8 @@ int __txn_get_prepared(
      * Now link all the transactions into the transaction manager's list.
      */
     if (txns != NULL && *retp != 0) {
-        MUTEX_LOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         for (i = 0; i < *retp; i++) {
             if ((ret = __txn_continue(env, txns[i].txn, txns[i].txn->td, ip, 0)) != 0)
                 goto err;
@@ -170,7 +171,8 @@ int __txn_get_prepared(
                 f_set(&(txns[i].txn)->flags, TXN_SYNC);
             TAILQ_INSERT_TAIL(&mgr->txn_chain, txns[i].txn, links);
         }
-        MUTEX_UNLOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
+            return DB_RUNRECOVERY;
 
         /*
          * If we are restoring, update our count of outstanding

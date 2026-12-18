@@ -63,10 +63,12 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
 
     ret = 0;
     n = DB_IV_BYTES / sizeof(uint32_t);
-    MUTEX_LOCK(env, env->env_mtx_mt);
+    if ((env->env_mtx_mt) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_mt, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (env->env_mt == NULL) {
         if ((ret = __os_calloc(env, 1, N * sizeof(unsigned long), &env->env_mt)) != 0) {
-            MUTEX_UNLOCK(env, env->env_mtx_mt);
+            if ((env->env_mtx_mt) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_mt) != 0)
+                return DB_RUNRECOVERY;
             return ret;
         }
         /* mti==N+1 means mt[N] is not initialized */
@@ -81,7 +83,8 @@ int __db_generate_iv(ENV *env, uint32_t *iv)
         } while (iv[i] == 0);
     }
 
-    MUTEX_UNLOCK(env, env->env_mtx_mt);
+    if ((env->env_mtx_mt) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_mt) != 0)
+        return DB_RUNRECOVERY;
     return 0;
 }
 

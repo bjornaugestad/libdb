@@ -987,7 +987,8 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
                 __env_alloc_free(&dblp->reginfo, commit);
                 return ret;
             }
-            MUTEX_LOCK(env, commit->mtx_txnwait);
+            if ((commit->mtx_txnwait) != MUTEX_INVALID && mutex_lock(env, commit->mtx_txnwait, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
         } else
             SH_TAILQ_REMOVE(&lp->free_commits, commit, links, __db_commit);
 
@@ -1005,7 +1006,8 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
         DB_HOFF_WAIT_ENQUEUE(env, lp);
         LOG_SYSTEM_UNLOCK(env);
         /* Wait here for the in-progress flush to finish. */
-        MUTEX_LOCK(env, commit->mtx_txnwait);
+        if ((commit->mtx_txnwait) != MUTEX_INVALID && mutex_lock(env, commit->mtx_txnwait, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         DB_HOFF_WAIT_WOKEN(env);
         LOG_SYSTEM_LOCK(env);
         DB_HOFF_WAIT_DONE(env, lp);
@@ -1064,7 +1066,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
      * the region lock except during file switches.
      */
 flush:
-    MUTEX_LOCK(env, lp->mtx_flush);
+    do { if ((lp->mtx_flush) != MUTEX_INVALID && mutex_lock(env, lp->mtx_flush, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 
     /*
      * If the LSN is less than or equal to the last-sync'd LSN, we're done.
@@ -1074,7 +1076,8 @@ flush:
      */
     if (flush_lsn.file < lp->s_lsn.file ||
         (flush_lsn.file == lp->s_lsn.file && flush_lsn.offset < lp->s_lsn.offset)) {
-        MUTEX_UNLOCK(env, lp->mtx_flush);
+        if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+            return DB_RUNRECOVERY;
         goto done;
     }
 
@@ -1089,14 +1092,16 @@ flush:
      */
     if (lp->b_off != 0 && LOG_COMPARE(&flush_lsn, &lp->f_lsn) >= 0) {
         if ((ret = __log_write(dblp, dblp->bufp, (uint32_t)lp->b_off)) != 0) {
-            MUTEX_UNLOCK(env, lp->mtx_flush);
+            if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+                return DB_RUNRECOVERY;
             goto done;
         }
 
         lp->b_off = 0;
     } else if (dblp->lfhp == NULL || dblp->lfname != lp->lsn.file)
         if ((ret = __log_newfh(dblp, 0)) != 0) {
-            MUTEX_UNLOCK(env, lp->mtx_flush);
+            if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+                return DB_RUNRECOVERY;
             goto done;
         }
 
@@ -1128,7 +1133,8 @@ flush:
     ret = 0;
 #else
     if ((ret = __os_fsync(env, dblp->lfhp)) != 0) {
-        MUTEX_UNLOCK(env, lp->mtx_flush);
+        if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+            return DB_RUNRECOVERY;
         if (release)
             LOG_SYSTEM_LOCK(env);
         lp->in_flush--;
@@ -1137,7 +1143,8 @@ flush:
 #endif
 #else
     if ((ret = __os_fsync(env, dblp->lfhp)) != 0) {
-        MUTEX_UNLOCK(env, lp->mtx_flush);
+        if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+            return DB_RUNRECOVERY;
         if (release)
             LOG_SYSTEM_LOCK(env);
         lp->in_flush--;
@@ -1158,7 +1165,8 @@ flush:
     if (b_off == 0)
         lp->s_lsn.offset = w_off;
 
-    MUTEX_UNLOCK(env, lp->mtx_flush);
+    if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+        return DB_RUNRECOVERY;
     if (release)
         LOG_SYSTEM_LOCK(env);
 
@@ -1175,13 +1183,15 @@ done:
         first = 1;
         SH_TAILQ_FOREACH(commit, &lp->commits, links, __db_commit)
         if (LOG_COMPARE(&lp->s_lsn, &commit->lsn) > 0) {
-            MUTEX_UNLOCK(env, commit->mtx_txnwait);
+            if ((commit->mtx_txnwait) != MUTEX_INVALID && mutex_unlock(env, commit->mtx_txnwait) != 0)
+                return DB_RUNRECOVERY;
             SH_TAILQ_REMOVE(&lp->commits, commit, links, __db_commit);
             ncommit++;
             DB_HOFF_WOKE_ONE;
         } else if (first == 1) {
             f_set(&commit->flags, DB_COMMIT_FLUSH);
-            MUTEX_UNLOCK(env, commit->mtx_txnwait);
+            if ((commit->mtx_txnwait) != MUTEX_INVALID && mutex_unlock(env, commit->mtx_txnwait) != 0)
+                return DB_RUNRECOVERY;
             SH_TAILQ_REMOVE(&lp->commits, commit, links, __db_commit);
             /*
                  * This thread will wake and flush.

@@ -152,9 +152,11 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
     if ((ret = __db_init(dbp, flags)) != 0)
         goto err;
 
-    MUTEX_LOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     ++env->env_db_ref;
-    MUTEX_UNLOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_dblist) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Set the replication timestamp; it's 0 if we're not in a replicated

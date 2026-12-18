@@ -244,18 +244,6 @@ static inline int __db_lo_wrap_acq(ENV *env, db_mutex_t mutex, int ret, const ch
  * table is process-local and printed at exit (src/mutex/mut_stat.c).
  */
 int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
-#define MUTEX_LOCK(env, mutex)                                                                     \
-    do {                                                                                           \
-        if ((mutex) != MUTEX_INVALID &&                                                            \
-            __db_regenv_prof_lock(env, mutex, __FILE__, __LINE__) != 0)                            \
-            return DB_RUNRECOVERY;                                                               \
-    } while (0)
-#else
-#define MUTEX_LOCK(env, mutex)                                                                     \
-    do {                                                                                           \
-        if ((mutex) != MUTEX_INVALID && __mutex_lock_ck(env, mutex) != 0)                          \
-            return DB_RUNRECOVERY;                                                               \
-    } while (0)
 #endif
 
 /*
@@ -266,25 +254,8 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
 /*
  * Acquire a DB_MUTEX_SHARED "mutex" in shared mode.
  */
-#define MUTEX_READLOCK(env, mutex)                                                                 \
-    do {                                                                                           \
-        if ((mutex) != MUTEX_INVALID && __mutex_rdlock_ck(env, mutex) != 0)                        \
-            return DB_RUNRECOVERY;                                                               \
-    } while (0)
 
-#define MUTEX_UNLOCK(env, mutex)                                                                   \
-    do {                                                                                           \
-        if ((mutex) != MUTEX_INVALID && __mutex_unlock_ck(env, mutex) != 0)                        \
-            return DB_RUNRECOVERY;                                                               \
-    } while (0)
 
-#define MUTEX_WAIT(env, mutex, duration)                                                           \
-    do {                                                                                           \
-        int __ret;                                                                                 \
-        if ((mutex) != MUTEX_INVALID && (__ret = __mutex_timedlock(env, mutex, duration)) != 0 &&  \
-            __ret != DB_TIMEOUT)                                                                   \
-            return DB_RUNRECOVERY;                                                               \
-    } while (0)
 
 /*
  * Berkeley DB ports may require single-threading at places in the code.
@@ -305,6 +276,54 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
 #endif
 
 #include "dbinc_auto/mutex_ext.h"
+
+static inline int mutex_lock(ENV *env, db_mutex_t mutex, const char *file, int line)
+{
+    if (mutex == MUTEX_INVALID)
+        return 0;
+#ifdef DB_REGENV_PROF
+    return __db_regenv_prof_lock(env, mutex, file, line);
+#elif defined(DIAGNOSTIC)
+    __db_lo_check(env, mutex, file, line);
+    return __db_lo_wrap_acq(env, mutex, __mutex_lock(env, mutex), file, line);
+#else
+    (void)file;
+    (void)line;
+    return __mutex_lock(env, mutex);
+#endif
+}
+
+static inline int mutex_readlock(ENV *env, db_mutex_t mutex, const char *file, int line)
+{
+    if (mutex == MUTEX_INVALID)
+        return 0;
+#ifdef DIAGNOSTIC
+    __db_lo_check(env, mutex, file, line);
+    return __db_lo_wrap_acq(env, mutex, __mutex_rdlock(env, mutex), file, line);
+#else
+    (void)file;
+    (void)line;
+    return __mutex_rdlock(env, mutex);
+#endif
+}
+
+static inline int mutex_unlock(ENV *env, db_mutex_t mutex)
+{
+    if (mutex == MUTEX_INVALID)
+        return 0;
+#ifdef DIAGNOSTIC
+    __db_lo_release(env, mutex);
+#endif
+    return __mutex_unlock(env, mutex);
+}
+
+static inline int mutex_wait(ENV *env, db_mutex_t mutex, db_timeout_t duration)
+{
+    if (mutex == MUTEX_INVALID)
+        return 0;
+    int ret = __mutex_timedlock(env, mutex, duration);
+    return ret == DB_TIMEOUT ? 0 : ret;
+}
 
 static inline int mutex_trylock(ENV *env, db_mutex_t mutex, const char *file, int line)
 {

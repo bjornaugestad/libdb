@@ -404,7 +404,8 @@ skip:
                 if (lp->status == DB_LSTAT_WAITING) {
                     if (__clock_expired(env, &now, &lockerp->lk_expire)) {
                         lp->status = DB_LSTAT_EXPIRED;
-                        MUTEX_UNLOCK(env, lp->mtx_lock);
+                        if ((lp->mtx_lock) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_lock) != 0)
+                            return DB_RUNRECOVERY;
                         if (rejectp != NULL)
                             ++*rejectp;
                         continue;
@@ -590,7 +591,8 @@ again:
             if (lp->status == DB_LSTAT_WAITING) {
                 if (__clock_expired(env, &now, &lockerp->lk_expire)) {
                     lp->status = DB_LSTAT_EXPIRED;
-                    MUTEX_UNLOCK(env, lp->mtx_lock);
+                    if ((lp->mtx_lock) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_lock) != 0)
+                        return DB_RUNRECOVERY;
                     if (rejectp != NULL)
                         ++*rejectp;
                     continue;
@@ -866,7 +868,8 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
         UNLOCK_DD(env, region);
     } else
         ret = __lock_promote(lt, sh_obj, NULL, 0);
-    MUTEX_UNLOCK(env, lockp->mtx_lock);
+    if ((lockp->mtx_lock) != MUTEX_INVALID && mutex_unlock(env, lockp->mtx_lock) != 0)
+        return DB_RUNRECOVERY;
 
 done:
     OBJECT_UNLOCK(lt, region, info->last_ndx);

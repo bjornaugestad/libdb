@@ -127,7 +127,8 @@ tcl_LockMutex(dbenv, mutex)
      * HAVE_MUTEX_SUPPORT, checking for MUTEX_INVALID, etc., you've created
      * a maintenance burden, and it's just not worth it.
      */
-    MUTEX_LOCK(dbenv->env, mutex);
+    if ((mutex) != MUTEX_INVALID && mutex_lock(dbenv->env, mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     return 0;
 }
 
@@ -136,6 +137,7 @@ tcl_UnlockMutex(dbenv, mutex)
     DB_ENV *dbenv;
     db_mutex_t mutex;
 {
-    MUTEX_UNLOCK(dbenv->env, mutex);
+    if ((mutex) != MUTEX_INVALID && mutex_unlock(dbenv->env, mutex) != 0)
+        return DB_RUNRECOVERY;
     return 0;
 }

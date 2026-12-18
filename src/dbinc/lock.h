@@ -92,9 +92,9 @@ static inline int lock_is_write(db_lockmode_t mode)
  * initialization.
  */
 #define LOCK_REGION_LOCK(env)                                                                      \
-    MUTEX_LOCK(env, ((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region)
+    do { if ((((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_lock(env, ((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
 #define LOCK_REGION_UNLOCK(env)                                                                    \
-    MUTEX_UNLOCK(env, ((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region)
+    do { if ((((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_unlock(env, ((DB_LOCKREGION *)(env)->env_lk_handle->reginfo.primary)->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * Cache-line size assumed for PADDING ONLY.  64 bytes on x86-64 and arm64.
@@ -469,22 +469,22 @@ struct __db_lock { /* SHARED */
 #define LOCK_SYSTEM_LOCK(lt, reg)                                                                  \
     do {                                                                                           \
         if ((reg)->part_t_size == 1)                                                               \
-            MUTEX_LOCK((lt)->env, (reg)->mtx_region);                                              \
+            do { if (((reg)->mtx_region) != MUTEX_INVALID && mutex_lock((lt)->env, (reg)->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);                                              \
     } while (0)
 #define LOCK_SYSTEM_UNLOCK(lt, reg)                                                                \
     do {                                                                                           \
         if ((reg)->part_t_size == 1)                                                               \
-            MUTEX_UNLOCK((lt)->env, (reg)->mtx_region);                                            \
+            do { if (((reg)->mtx_region) != MUTEX_INVALID && mutex_unlock((lt)->env, (reg)->mtx_region) != 0) return DB_RUNRECOVERY; } while (0);                                            \
     } while (0)
 #define MUTEX_LOCK_PARTITION(lt, reg, p)                                                           \
     do {                                                                                           \
         if ((reg)->part_t_size != 1)                                                               \
-            MUTEX_LOCK((lt)->env, (lt)->part_array[p].mtx_part);                                   \
+            do { if (((lt)->part_array[p].mtx_part) != MUTEX_INVALID && mutex_lock((lt)->env, (lt)->part_array[p].mtx_part, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);                                   \
     } while (0)
 #define MUTEX_UNLOCK_PARTITION(lt, reg, p)                                                         \
     do {                                                                                           \
         if ((reg)->part_t_size != 1)                                                               \
-            MUTEX_UNLOCK((lt)->env, (lt)->part_array[p].mtx_part);                                 \
+            do { if (((lt)->part_array[p].mtx_part) != MUTEX_INVALID && mutex_unlock((lt)->env, (lt)->part_array[p].mtx_part) != 0) return DB_RUNRECOVERY; } while (0);                                 \
     } while (0)
 
 #define OBJECT_LOCK(lt, reg, obj, ndx)                                                             \
@@ -501,8 +501,8 @@ struct __db_lock { /* SHARED */
  * Protect the object deadlock detector queue and the locker allocation
  * and active queues
  */
-#define LOCK_DD(env, region) MUTEX_LOCK(env, (region)->mtx_dd)
-#define UNLOCK_DD(env, region) MUTEX_UNLOCK(env, (region)->mtx_dd)
+#define LOCK_DD(env, region) do { if (((region)->mtx_dd) != MUTEX_INVALID && mutex_lock(env, (region)->mtx_dd, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define UNLOCK_DD(env, region) do { if (((region)->mtx_dd) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_dd) != 0) return DB_RUNRECOVERY; } while (0)
 /*
  * The locker hash table is guarded by a set of striped shared latches
  * (mtx_locker_stripe[]).  Each stripe owns, outright:
@@ -579,9 +579,9 @@ struct __db_lock { /* SHARED */
     (&(region)->locker_stripe[LOCK_LOCKER_ALLOC_STRIPE(region, LOCK_LOCKER_ID_STRIPE(region, id))])
 
 #define RDLOCK_LOCKER(env, region, id)                                                             \
-    MUTEX_READLOCK(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)])
+    do { if (((region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]) != MUTEX_INVALID && mutex_readlock(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)], __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
 #define RDUNLOCK_LOCKER(env, region, id)                                                           \
-    MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)])
+    do { if (((region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * Stripe 0 on its own, for the region-wide locker ID COUNTERS (lock_id,
@@ -590,8 +590,8 @@ struct __db_lock { /* SHARED */
  * the free list, ulinks list and counters it used to cover are now per-stripe,
  * and the create path does not take this at all.
  */
-#define LOCK_LOCKER_ID_ALLOC(env, region) MUTEX_LOCK(env, (region)->mtx_locker_stripe[0])
-#define UNLOCK_LOCKER_ID_ALLOC(env, region) MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[0])
+#define LOCK_LOCKER_ID_ALLOC(env, region) do { if (((region)->mtx_locker_stripe[0]) != MUTEX_INVALID && mutex_lock(env, (region)->mtx_locker_stripe[0], __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define UNLOCK_LOCKER_ID_ALLOC(env, region) do { if (((region)->mtx_locker_stripe[0]) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_locker_stripe[0]) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * As above, but skipping the acquire when the bucket maps onto stripe 0, which
@@ -603,13 +603,13 @@ struct __db_lock { /* SHARED */
     do {                                                                                           \
         uint32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);                                         \
         if (__bs != 0)                                                                             \
-            MUTEX_LOCK(env, (region)->mtx_locker_stripe[__bs]);                                    \
+            do { if (((region)->mtx_locker_stripe[__bs]) != MUTEX_INVALID && mutex_lock(env, (region)->mtx_locker_stripe[__bs], __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);                                    \
     } while (0)
 #define UNLOCK_LOCKER_BUCKET(env, region, id)                                                      \
     do {                                                                                           \
         uint32_t __bs = LOCK_LOCKER_ID_STRIPE(region, id);                                         \
         if (__bs != 0)                                                                             \
-            MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[__bs]);                                  \
+            do { if (((region)->mtx_locker_stripe[__bs]) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_locker_stripe[__bs]) != 0) return DB_RUNRECOVERY; } while (0);                                  \
     } while (0)
 
 /*
@@ -625,19 +625,19 @@ struct __db_lock { /* SHARED */
 #define LOCK_LOCKER_WRITE(env, region, id)                                                         \
     do {                                                                                           \
         if ((region)->locker_shard)                                                                \
-            MUTEX_LOCK(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]);       \
+            do { if (((region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]) != MUTEX_INVALID && mutex_lock(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)], __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);       \
         else {                                                                                     \
-            MUTEX_LOCK(env, (region)->mtx_locker_stripe[0]);                                       \
+            do { if (((region)->mtx_locker_stripe[0]) != MUTEX_INVALID && mutex_lock(env, (region)->mtx_locker_stripe[0], __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);                                       \
             LOCK_LOCKER_BUCKET(env, region, id);                                                   \
         }                                                                                          \
     } while (0)
 #define UNLOCK_LOCKER_WRITE(env, region, id)                                                       \
     do {                                                                                           \
         if ((region)->locker_shard)                                                                \
-            MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]);     \
+            do { if (((region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_locker_stripe[LOCK_LOCKER_ID_STRIPE(region, id)]) != 0) return DB_RUNRECOVERY; } while (0);     \
         else {                                                                                     \
             UNLOCK_LOCKER_BUCKET(env, region, id);                                                 \
-            MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[0]);                                     \
+            do { if (((region)->mtx_locker_stripe[0]) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_locker_stripe[0]) != 0) return DB_RUNRECOVERY; } while (0);                                     \
         }                                                                                          \
     } while (0)
 
@@ -645,13 +645,13 @@ struct __db_lock { /* SHARED */
     do {                                                                                           \
         uint32_t __s;                                                                              \
         for (__s = 0; __s < LOCK_LOCKER_STRIPES; __s++)                                            \
-            MUTEX_LOCK(env, (region)->mtx_locker_stripe[__s]);                                     \
+            do { if (((region)->mtx_locker_stripe[__s]) != MUTEX_INVALID && mutex_lock(env, (region)->mtx_locker_stripe[__s], __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);                                     \
     } while (0)
 #define UNLOCK_LOCKERS(env, region)                                                                \
     do {                                                                                           \
         uint32_t __s;                                                                              \
         for (__s = LOCK_LOCKER_STRIPES; __s-- > 0;)                                                \
-            MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[__s]);                                   \
+            do { if (((region)->mtx_locker_stripe[__s]) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_locker_stripe[__s]) != 0) return DB_RUNRECOVERY; } while (0);                                   \
     } while (0)
 
 /*
@@ -665,13 +665,13 @@ struct __db_lock { /* SHARED */
     do {                                                                                           \
         uint32_t __s;                                                                              \
         for (__s = 1; __s < LOCK_LOCKER_STRIPES; __s++)                                            \
-            MUTEX_LOCK(env, (region)->mtx_locker_stripe[__s]);                                     \
+            do { if (((region)->mtx_locker_stripe[__s]) != MUTEX_INVALID && mutex_lock(env, (region)->mtx_locker_stripe[__s], __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);                                     \
     } while (0)
 #define UNLOCK_LOCKERS_REST(env, region)                                                           \
     do {                                                                                           \
         uint32_t __s;                                                                              \
         for (__s = LOCK_LOCKER_STRIPES; __s-- > 1;)                                                \
-            MUTEX_UNLOCK(env, (region)->mtx_locker_stripe[__s]);                                   \
+            do { if (((region)->mtx_locker_stripe[__s]) != MUTEX_INVALID && mutex_unlock(env, (region)->mtx_locker_stripe[__s]) != 0) return DB_RUNRECOVERY; } while (0);                                   \
     } while (0)
 
 /*

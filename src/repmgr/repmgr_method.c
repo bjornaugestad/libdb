@@ -212,7 +212,8 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         db_rep->repmgr_status = running;
 
         ENV_ENTER(env, ip);
-        MUTEX_LOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if (rep->listener == 0) {
             is_listener = TRUE;
             __os_id(dbenv, &rep->listener, NULL);
@@ -220,7 +221,8 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
             is_listener = FALSE;
             nthreads = 0;
         }
-        MUTEX_UNLOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+            return DB_RUNRECOVERY;
         ENV_LEAVE(env, ip);
     }
     UNLOCK_MUTEX(db_rep->mutex);
@@ -1037,7 +1039,8 @@ static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
-    MUTEX_LOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     if ((u_int)eid >= rep->site_cnt) {
         ret = DB_NOTFOUND;
@@ -1053,7 +1056,7 @@ static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
     ret = 0;
 
 err:
-    MUTEX_UNLOCK(env, rep->mtx_repmgr);
+    do { if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -2432,12 +2435,14 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
         infop = env->env_reginfo;
 
         ENV_ENTER(env, ip);
-        MUTEX_LOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         sites = R_ADDR(infop, rep->siteinfo_off);
 
         site->config = sites[dbsite->eid].config;
 
-        MUTEX_UNLOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+            return DB_RUNRECOVERY;
         ENV_LEAVE(env, ip);
     }
     *valuep = fld_isset(site->config, which) ? 1 : 0;
@@ -2498,7 +2503,8 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
 
         LOCK_MUTEX(db_rep->mutex);
         ENV_ENTER(env, ip);
-        MUTEX_LOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         sites = R_ADDR(infop, rep->siteinfo_off);
         site = SITE_FROM_EID(dbsite->eid);
 
@@ -2517,7 +2523,8 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
             sites[dbsite->eid].config = site->config;
             rep->siteinfo_seq++;
         }
-        MUTEX_UNLOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+            return DB_RUNRECOVERY;
         ENV_LEAVE(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);
     } else {
@@ -2548,7 +2555,8 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
         rep = db_rep->region;
         LOCK_MUTEX(db_rep->mutex);
         ENV_ENTER(env, ip);
-        MUTEX_LOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         locked = TRUE;
         /* Make sure we're in sync first. */
         if (IS_VALID_EID(rep->self_eid))
@@ -2576,7 +2584,8 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
         }
     }
     if (locked) {
-        MUTEX_UNLOCK(env, rep->mtx_repmgr);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+            return DB_RUNRECOVERY;
         ENV_LEAVE(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);
     }

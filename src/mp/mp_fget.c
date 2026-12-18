@@ -244,9 +244,10 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     switch (flags) {
     case DB_MPOOL_LAST:
         /* Get the last page number in the file. */
-        MUTEX_LOCK(env, mfp->mutex);
+        do { if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
         *pgnoaddr = mfp->last_pgno;
-        MUTEX_UNLOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+            return DB_RUNRECOVERY;
         break;
     case DB_MPOOL_NEW:
         /*
@@ -300,7 +301,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     if (0) {
         /* if we search again, get an exclusive lock. */
 retry:
-        MUTEX_LOCK(env, hp->mtx_hash);
+        do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     }
 
     /* Search the hash chain for the page. */
@@ -359,7 +360,8 @@ retry:
          * Lock the buffer. If the page is being read in or modified it
          * will be exclusively locked and we will block.
          */
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
         h_locked = 0;
         if (dirty || extending || makecopy || f16_isset((bhp)->flags, BH_FROZEN)) {
 xlatch:
@@ -367,20 +369,21 @@ xlatch:
                 if ((ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_trylock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0)
                     goto err;
             } else
-                MUTEX_LOCK(env, bhp->mtx_buf);
+                do { if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_lock(env, bhp->mtx_buf, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
             bh_set_exclusive(bhp);
         } else if (flags_isset(flags, DB_MPOOL_TRY)) {
             if ((ret = ((bhp->mtx_buf) == MUTEX_INVALID ? 0 : mutex_try_readlock(env, bhp->mtx_buf, __FILE__, __LINE__))) != 0)
                 goto err;
         } else
-            MUTEX_READLOCK(env, bhp->mtx_buf);
+            do { if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_readlock(env, bhp->mtx_buf, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 
         /*
          * If buffer is still in transit once we have a shared latch,
          * upgrade to an exclusive latch.
          */
         if (f16_isset((bhp)->flags, BH_FREED | BH_TRASH) && !f16_isset((bhp)->flags, BH_EXCLUSIVE)) {
-            MUTEX_UNLOCK(env, bhp->mtx_buf);
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                return DB_RUNRECOVERY;
             goto xlatch;
         }
         b_lock = 1;
@@ -395,7 +398,8 @@ xlatch:
 thawed:
             need_free = (atomic_dec(&bhp->ref) == 0);
             b_incr = 0;
-            MUTEX_UNLOCK(env, bhp->mtx_buf);
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                return DB_RUNRECOVERY;
             b_lock = 0;
             if (need_free) {
                 MPOOL_REGION_LOCK(env, infop);
@@ -421,7 +425,8 @@ thawed:
             DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) != 0);
             atomic_dec(&bhp->ref);
             b_incr = 0;
-            MUTEX_UNLOCK(env, bhp->mtx_buf);
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                return DB_RUNRECOVERY;
             b_lock = 0;
             bhp = NULL;
             goto retry;
@@ -485,7 +490,7 @@ thawed:
          */
         if (flags == DB_MPOOL_FREE) {
 freebuf:
-            MUTEX_LOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
             h_locked = 1;
             if (f16_isset((bhp)->flags, BH_DIRTY)) {
                 f16_clear(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
@@ -532,10 +537,12 @@ revive:
                 makecopy =
                     makecopy || (mvcc && !BH_OWNED_BY(env, bhp, txn)) || f16_isset((bhp)->flags, BH_FROZEN);
             if (flags == DB_MPOOL_CREATE) {
-                MUTEX_LOCK(env, mfp->mutex);
+                if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+                    return DB_RUNRECOVERY;
                 if (*pgnoaddr > mfp->last_pgno)
                     mfp->last_pgno = *pgnoaddr;
-                MUTEX_UNLOCK(env, mfp->mutex);
+                if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+                    return DB_RUNRECOVERY;
             }
             /* We can race with a thread trying to free this. */
             if (f16_isset((bhp)->flags, BH_TRASH) && *pgnoaddr <= mfp->last_pgno)
@@ -561,7 +568,8 @@ revive:
              */
 reuse:
             if ((makecopy || f16_isset((bhp)->flags, BH_FROZEN)) && !h_locked) {
-                MUTEX_LOCK(env, hp->mtx_hash);
+                if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
+                    return DB_RUNRECOVERY;
                 h_locked = 1;
             }
             if ((makecopy || f16_isset((bhp)->flags, BH_FROZEN)) && SH_CHAIN_HASPREV(bhp, vc)) {
@@ -610,7 +618,7 @@ reuse:
          * the page to the buffer pool.
          */
         if (h_locked)
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
         h_locked = 0;
 
         /*
@@ -628,7 +636,8 @@ newpg: /*
          * it's an error to try and get a page past the end of file.
          */
         DB_ASSERT(env, !h_locked);
-        MUTEX_LOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         switch (flags) {
         case DB_MPOOL_NEW:
             extending = 1;
@@ -651,7 +660,8 @@ newpg: /*
             ret = *pgnoaddr > mfp->last_pgno ? DB_PAGE_NOTFOUND : 0;
             break;
         }
-        MUTEX_UNLOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+            return DB_RUNRECOVERY;
         if (ret != 0)
             goto err;
 
@@ -664,7 +674,8 @@ newpg: /*
             MP_GET_BUCKET(env, mfp, *pgnoaddr, &infop, hp, bucket, ret);
             if (ret != 0)
                 goto err;
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                return DB_RUNRECOVERY;
             c_mp = infop->primary;
         }
 
@@ -696,7 +707,7 @@ alloc: /* Allocate a new buffer header and data space. */
          * again.
          */
         if (extending)
-            MUTEX_LOCK(env, mfp->mutex);
+            do { if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 
         /*
          * DB_MPOOL_NEW does not guarantee you a page unreferenced by
@@ -733,7 +744,8 @@ alloc: /* Allocate a new buffer header and data space. */
                  * flags == DB_MPOOL_NEW, so extending is set
                  * and we're holding the mfp locked.
                  */
-                MUTEX_UNLOCK(env, mfp->mutex);
+                if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+                    return DB_RUNRECOVERY;
                 hp = NULL;
                 goto newpg;
             }
@@ -749,7 +761,8 @@ alloc: /* Allocate a new buffer header and data space. */
                 mfp->last_pgno = *pgnoaddr;
             else
                 extending = 0;
-            MUTEX_UNLOCK(env, mfp->mutex);
+            if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+                return DB_RUNRECOVERY;
             if (ret != 0)
                 goto err;
         }
@@ -789,7 +802,8 @@ alloc: /* Allocate a new buffer header and data space. */
             b_incr = 0;
             if (f16_isset((bhp)->flags, BH_EXCLUSIVE))
                 bh_clear_exclusive(bhp);
-            MUTEX_UNLOCK(env, bhp->mtx_buf);
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                return DB_RUNRECOVERY;
             b_lock = 0;
             bhp = NULL;
             hp = NULL;
@@ -828,7 +842,8 @@ alloc: /* Allocate a new buffer header and data space. */
          * need to read the buffer or create it from scratch
          * and don't want anyone looking at it till we do.
          */
-        MUTEX_LOCK(env, bhp->mtx_buf);
+        if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_lock(env, bhp->mtx_buf, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         b_lock = 1;
         bh_set_exclusive(bhp);
         b_incr = 1;
@@ -841,7 +856,8 @@ alloc: /* Allocate a new buffer header and data space. */
 
         MUTEX_REQUIRED(env, hp->mtx_hash);
         SH_TAILQ_INSERT_HEAD(&hp->hash_bucket, bhp, hq, __bh);
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
         h_locked = 0;
 
         /*
@@ -885,9 +901,11 @@ alloc: /* Allocate a new buffer header and data space. */
         makecopy = mvcc && dirty && !extending;
 
         /* Increment buffer count referenced by MPOOLFILE. */
-        MUTEX_LOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ++mfp->block_cnt;
-        MUTEX_UNLOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+            return DB_RUNRECOVERY;
     }
 
     DB_ASSERT(env, bhp != NULL && BH_REFCOUNT(bhp) != 0 && b_lock);
@@ -903,7 +921,7 @@ alloc: /* Allocate a new buffer header and data space. */
          * and the call to __memp_bh_thaw will release it.
          */
         if (h_locked == 0)
-            MUTEX_LOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
         h_locked = 1;
 
         /*
@@ -911,7 +929,8 @@ alloc: /* Allocate a new buffer header and data space. */
          * overwrite it.
          */
         if (f16_isset((bhp)->flags, BH_THAWED)) {
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+                return DB_RUNRECOVERY;
             h_locked = 0;
             goto thawed;
         }
@@ -967,7 +986,8 @@ alloc: /* Allocate a new buffer header and data space. */
             MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ);
 
         atomic_store_explicit(&alloc_bhp->ref, 1, memory_order_relaxed);
-        MUTEX_LOCK(env, alloc_bhp->mtx_buf);
+        if ((alloc_bhp->mtx_buf) != MUTEX_INVALID && mutex_lock(env, alloc_bhp->mtx_buf, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         alloc_bhp->priority = bhp->priority;
         alloc_bhp->pgno = bhp->pgno;
         alloc_bhp->bucket = bhp->bucket;
@@ -997,7 +1017,7 @@ alloc: /* Allocate a new buffer header and data space. */
         MVCC_MPROTECT(alloc_bhp->buf, mfp->pagesize, 0);
 
         if (h_locked == 0)
-            MUTEX_LOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
         MUTEX_REQUIRED(env, hp->mtx_hash);
         h_locked = 1;
 
@@ -1011,7 +1031,8 @@ alloc: /* Allocate a new buffer header and data space. */
         SH_CHAIN_INSERT_AFTER(bhp, alloc_bhp, vc, __bh);
         SH_TAILQ_INSERT_BEFORE(&hp->hash_bucket, bhp, alloc_bhp, hq, __bh);
         SH_TAILQ_REMOVE(&hp->hash_bucket, bhp, hq, __bh);
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
         h_locked = 0;
         DB_ASSERT(env, b_incr && BH_REFCOUNT(bhp) > 0);
         if (atomic_dec(&bhp->ref) == 0) {
@@ -1019,7 +1040,8 @@ alloc: /* Allocate a new buffer header and data space. */
             MVCC_MPROTECT(bhp->buf, mfp->pagesize, 0);
         }
         bh_clear_exclusive(bhp);
-        MUTEX_UNLOCK(env, bhp->mtx_buf);
+        if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+            return DB_RUNRECOVERY;
 
         bhp = alloc_bhp;
         DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
@@ -1028,9 +1050,11 @@ alloc: /* Allocate a new buffer header and data space. */
         b_lock = 1;
 
         if (alloc_bhp != oldest_bhp) {
-            MUTEX_LOCK(env, mfp->mutex);
+            if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             ++mfp->block_cnt;
-            MUTEX_UNLOCK(env, mfp->mutex);
+            if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+                return DB_RUNRECOVERY;
         }
 
         alloc_bhp = NULL;
@@ -1068,19 +1092,21 @@ alloc: /* Allocate a new buffer header and data space. */
         }
         if (!f16_isset((bhp)->flags, BH_DIRTY)) {
 #ifdef DIAGNOSTIC
-            MUTEX_LOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
             DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
             atomic_inc(&hp->hash_page_dirty);
             f16_set(&(bhp)->flags, BH_DIRTY);
 #ifdef DIAGNOSTIC
-            MUTEX_UNLOCK(env, hp->mtx_hash);
+            do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
         }
     } else if (f16_isset((bhp)->flags, BH_EXCLUSIVE)) {
         bh_clear_exclusive(bhp);
-        MUTEX_UNLOCK(env, bhp->mtx_buf);
-        MUTEX_READLOCK(env, bhp->mtx_buf);
+        if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+            return DB_RUNRECOVERY;
+        if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_readlock(env, bhp->mtx_buf, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         /*
          * If another thread has dirtied the page while we
          * switched locks, we have to go through it all again.
@@ -1088,7 +1114,8 @@ alloc: /* Allocate a new buffer header and data space. */
         if (SH_CHAIN_HASNEXT(bhp, vc) && read_lsnp == NULL) {
             atomic_dec(&bhp->ref);
             b_incr = 0;
-            MUTEX_UNLOCK(env, bhp->mtx_buf);
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                return DB_RUNRECOVERY;
             b_lock = 0;
             bhp = NULL;
             goto retry;
@@ -1099,7 +1126,7 @@ alloc: /* Allocate a new buffer header and data space. */
                   PROT_READ | (dirty || extending || f16_isset((bhp)->flags, BH_DIRTY) ? PROT_WRITE : 0));
 
 #ifdef DIAGNOSTIC
-    MUTEX_LOCK(env, hp->mtx_hash);
+    do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     {
         BH *next_bhp = SH_CHAIN_NEXT(bhp, vc, __bh);
 
@@ -1113,7 +1140,8 @@ alloc: /* Allocate a new buffer header and data space. */
                                IS_ZERO_LSN(BH_OWNER(env, next_bhp)->last_lsn) ||
                                !BH_VISIBLE(env, next_bhp, read_lsnp, vlsn))))));
     }
-    MUTEX_UNLOCK(env, hp->mtx_hash);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
 #endif
 
     /*
@@ -1126,9 +1154,11 @@ alloc: /* Allocate a new buffer header and data space. */
         if (ip->dbth_pincount == ip->dbth_pinmax) {
             pinmax = ip->dbth_pinmax;
             renv = reginfo->primary;
-            MUTEX_LOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             if ((ret = __env_alloc(reginfo, 2 * pinmax * sizeof(PIN_LIST), &list)) != 0) {
-                MUTEX_UNLOCK(env, renv->mtx_regenv);
+                if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                    return DB_RUNRECOVERY;
                 goto err;
             }
 
@@ -1140,7 +1170,8 @@ alloc: /* Allocate a new buffer header and data space. */
             ip->dbth_pinlist = list_off;
             if (list != ip->dbth_pinarray)
                 __env_alloc_free(reginfo, list);
-            MUTEX_UNLOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                return DB_RUNRECOVERY;
         }
         list = R_ADDR(reginfo, ip->dbth_pinlist);
         for (lp = list; lp < &list[ip->dbth_pinmax]; lp++)
@@ -1201,12 +1232,13 @@ err: /*
             atomic_dec(&bhp->ref);
         if (b_lock) {
             bh_clear_exclusive(bhp);
-            MUTEX_UNLOCK(env, bhp->mtx_buf);
+            if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+                return DB_RUNRECOVERY;
         }
     }
 
     if (h_locked)
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
 
     /* If alloc_bhp is set, free the memory. */
     if (alloc_bhp != NULL)
@@ -1360,11 +1392,13 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
          * Anything added here later must answer the same question: which
          * cacheline does it dirty, and who else wants it?
          */
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+            return DB_RUNRECOVERY;
         return 0;
     }
 
-    MUTEX_UNLOCK(env, hp->mtx_hash);
+    if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
     if (bhp == NULL)
         __memp_opt_why[3]++;
     return DB_MPOOL_RETRY;

@@ -72,7 +72,8 @@ static int __dbreg_print_all(ENV *env, uint32_t flags)
     STAT_LONG("Fid max", lp->fid_max);
     STAT_LONG("Log buffer size", lp->buffer_size);
 
-    MUTEX_LOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     first = 1;
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     {
@@ -94,7 +95,8 @@ static int __dbreg_print_all(ENV *env, uint32_t flags)
             __db_msg(env, " (%d %lx %lx)", del, P_TO_ULONG(dbp),
                      (u_long)(dbp == NULL ? 0 : dbp->flags));
     }
-    MUTEX_UNLOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
+        return DB_RUNRECOVERY;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "LOG region list of free IDs.");

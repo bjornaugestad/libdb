@@ -475,7 +475,8 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      * routines, where we don't want to do a lot of ugly and
      * expensive memcmps.
      */
-    MUTEX_LOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     maxid = 0;
     TAILQ_FOREACH(ldbp, &env->env_dblist, dblistlinks)
     {
@@ -513,7 +514,8 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
         dbp->adj_fileid = ldbp->adj_fileid;
         TAILQ_INSERT_AFTER(&env->env_dblist, ldbp, dbp, dblistlinks);
     }
-    MUTEX_UNLOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_dblist) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }
@@ -700,9 +702,11 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
      * env, someone's already badly screwed up, so there's no reason
      * to bother engineering around this possibility.
      */
-    MUTEX_LOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     db_ref = --env->env_db_ref;
-    MUTEX_UNLOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_dblist) != 0)
+        return DB_RUNRECOVERY;
     if (env_isset_flags(env, ENV_DBLOCAL) && db_ref == 0 && (t_ret = __env_close(env->env_dbenv, 0)) != 0 &&
         ret == 0)
         ret = t_ret;
@@ -867,7 +871,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
     __txn_remove_fe_watermark(txn, dbp);
 
 never_opened:
-    MUTEX_LOCK(env, env->env_mtx_dblist);
+    do { if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     /*
      * At this point, we haven't done anything to render the DB handle
      * unusable, at least by a transaction abort.  Take the opportunity
@@ -894,7 +898,8 @@ never_opened:
                 ret = t_ret;
         } else {
             if ((t_ret = __dbreg_close_id(dbp, txn, DBREG_CLOSE)) != 0 && txn != NULL) {
-                MUTEX_UNLOCK(env, env->env_mtx_dblist);
+                if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_dblist) != 0)
+                    return DB_RUNRECOVERY;
                 /*
                  * We're in a txn and the attempt to log the
                  * close failed;  let the txn subsystem know
@@ -960,7 +965,8 @@ never_opened:
             ret = t_ret;
     }
 
-    MUTEX_UNLOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_dblist) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Call the access specific close function.
@@ -1258,7 +1264,8 @@ int __db_walk_cursors(DB *dbp, DBC *my_dbc,
      * takes exclusively, so it cannot be unlinked while any reader holds it
      * shared.  See the block comment above the exclusive acquisition there.
      */
-    MUTEX_READLOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_readlock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     FIND_FIRST_DB_MATCH(env, dbp, ldbp);
     for (*countp = 0; ldbp != NULL && ldbp->adj_fileid == dbp->adj_fileid;
          ldbp = TAILQ_NEXT(ldbp, dblistlinks)) {
@@ -1304,7 +1311,8 @@ loop:
         if (ret != 0)
             break;
     }
-    MUTEX_UNLOCK(env, env->env_mtx_dblist);
+    if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_dblist) != 0)
+        return DB_RUNRECOVERY;
     return ret;
 }
 

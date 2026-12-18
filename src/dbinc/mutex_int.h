@@ -95,9 +95,9 @@ struct __db_mutexmgr {
 
 /* Macros to lock/unlock the mutex region as a whole. */
 #define MUTEX_SYSTEM_LOCK(dbenv)                                                                   \
-    MUTEX_LOCK(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region)
+    do { if ((((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_lock(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
 #define MUTEX_SYSTEM_UNLOCK(dbenv)                                                                 \
-    MUTEX_UNLOCK(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region)
+    do { if ((((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_unlock(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * DB_MUTEXREGION --

@@ -520,12 +520,14 @@ static int __env_print_fh(ENV *env)
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "Environment file handle information");
 
-    MUTEX_LOCK(env, env->env_mtx_env);
+    if ((env->env_mtx_env) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_env, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     TAILQ_FOREACH(fhp, &env->env_fdlist, q)
     __db_print_fh(env, NULL, fhp, 0);
 
-    MUTEX_UNLOCK(env, env->env_mtx_env);
+    if ((env->env_mtx_env) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_env) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }

@@ -633,9 +633,11 @@ again:
              * Clearing bt_rootpage is sufficient: __bam_rsnap_child
              * bails when it is NULL, before touching bt_rsnap.
              */
-            MUTEX_LOCK(dbp->env, dbp->mutex);
+            if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(dbp->env, dbp->mutex, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             bt->bt_rootpage = NULL;
-            MUTEX_UNLOCK(dbp->env, dbp->mutex);
+            if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(dbp->env, dbp->mutex) != 0)
+                return DB_RUNRECOVERY;
             if ((ret = __memp_fput(dbp->mpf, ip, root, dbp->priority)) != 0)
                 goto err;
             root = NULL;

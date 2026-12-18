@@ -121,7 +121,8 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
 
     infop = env->env_reginfo;
     renv = infop->primary;
-    MUTEX_LOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     /*
      * If we have an old table from some other time, free it and
      * allocate ourselves a new one that is known to be for
@@ -132,7 +133,8 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
         rep->lease_off = INVALID_ROFF;
     }
     ret = __env_alloc(infop, (size_t)nsites * sizeof(REP_LEASE_ENTRY), &lease);
-    MUTEX_UNLOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+        return DB_RUNRECOVERY;
     if (ret != 0)
         return ret;
     else

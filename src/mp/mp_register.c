@@ -73,7 +73,8 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
      * The item may already have been registered.  If already registered,
      * just update the entry, although it's probably unchanged.
      */
-    MUTEX_LOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     LIST_FOREACH(mpreg, &dbmp->dbregq, q)
     if (mpreg->ftype == ftype) {
         mpreg->pgin = pgin;
@@ -83,7 +84,8 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
 
     if (mpreg == NULL) { /* New entry. */
         if ((ret = __os_malloc(env, sizeof(DB_MPREG), &mpreg)) != 0) {
-            MUTEX_UNLOCK(env, dbmp->mutex);
+            if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+                return DB_RUNRECOVERY;
             return ret;
         }
         mpreg->ftype = ftype;
@@ -92,7 +94,8 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
 
         LIST_INSERT_HEAD(&dbmp->dbregq, mpreg, q);
     }
-    MUTEX_UNLOCK(env, dbmp->mutex);
+    if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }

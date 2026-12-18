@@ -2182,14 +2182,16 @@ int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
      * cursors.
      */
     if (!failed && ret == 0) {
-        MUTEX_LOCK(dbp->env, dbp->mutex);
+        if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(dbp->env, dbp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if (opd != NULL)
             opd->internal->pdbc = dbc;
         if (internal->opd != NULL)
             internal->opd->internal->pdbc = dbc_n;
         dbc->internal = dbc_n->internal;
         dbc_n->internal = internal;
-        MUTEX_UNLOCK(dbp->env, dbp->mutex);
+        if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(dbp->env, dbp->mutex) != 0)
+            return DB_RUNRECOVERY;
     }
 
     /*
@@ -2991,13 +2993,15 @@ int __db_s_first(DB *pdbp, DB **sdbpp)
 {
     DB *sdbp;
 
-    MUTEX_LOCK(pdbp->env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(pdbp->env, pdbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     sdbp = LIST_FIRST(&pdbp->s_secondaries);
 
     /* See __db_s_next. */
     if (sdbp != NULL)
         sdbp->s_refcnt++;
-    MUTEX_UNLOCK(pdbp->env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_unlock(pdbp->env, pdbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     *sdbpp = sdbp;
 
@@ -3041,7 +3045,8 @@ int __db_s_next(DB **sdbpp, DB_TXN *txn)
     env = pdbp->env;
     closeme = NULL;
 
-    MUTEX_LOCK(env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     DB_ASSERT(env, sdbp->s_refcnt != 0);
     if (--sdbp->s_refcnt == 0) {
         LIST_REMOVE(sdbp, s_links);
@@ -3050,7 +3055,8 @@ int __db_s_next(DB **sdbpp, DB_TXN *txn)
     sdbp = LIST_NEXT(sdbp, s_links);
     if (sdbp != NULL)
         sdbp->s_refcnt++;
-    MUTEX_UNLOCK(env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_unlock(env, pdbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     *sdbpp = sdbp;
 
@@ -3079,13 +3085,15 @@ int __db_s_done(DB *sdbp, DB_TXN *txn)
     env = pdbp->env;
     doclose = 0;
 
-    MUTEX_LOCK(env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     DB_ASSERT(env, sdbp->s_refcnt != 0);
     if (--sdbp->s_refcnt == 0) {
         LIST_REMOVE(sdbp, s_links);
         doclose = 1;
     }
-    MUTEX_UNLOCK(env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_unlock(env, pdbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     if (doclose == 0)
         ret = 0;
@@ -3106,10 +3114,12 @@ static int __db_s_count(DB *pdbp)
     env = pdbp->env;
     count = 0;
 
-    MUTEX_LOCK(env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     for (sdbp = LIST_FIRST(&pdbp->s_secondaries); sdbp != NULL; sdbp = LIST_NEXT(sdbp, s_links))
         ++count;
-    MUTEX_UNLOCK(env, pdbp->mutex);
+    if ((pdbp->mutex) != MUTEX_INVALID && mutex_unlock(env, pdbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     return count;
 }

@@ -321,7 +321,8 @@ int __rep_preclose(ENV *env)
         db_rep->lsn_db = NULL;
     }
 
-    MUTEX_LOCK(env, db_rep->region->mtx_clientdb);
+    if ((db_rep->region->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, db_rep->region->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (db_rep->rep_db != NULL) {
         if ((t_ret = __db_close(db_rep->rep_db, NULL, DB_NOSYNC)) != 0 && ret == 0)
             ret = t_ret;
@@ -353,7 +354,7 @@ int __rep_preclose(ENV *env)
         (void)__rep_send_bulk(env, &bulk, 0);
     }
 out:
-    MUTEX_UNLOCK(env, db_rep->region->mtx_clientdb);
+    do { if ((db_rep->region->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, db_rep->region->mtx_clientdb) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 

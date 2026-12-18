@@ -49,8 +49,8 @@ extern "C" {
 
 #define DB_CURSOR_PART(dbc) (&(dbc)->dbp->cq_parts[(dbc)->part])
 
-#define CQ_LOCK(env, part) MUTEX_LOCK(env, (part)->mutex)
-#define CQ_UNLOCK(env, part) MUTEX_UNLOCK(env, (part)->mutex)
+#define CQ_LOCK(env, part) do { if (((part)->mutex) != MUTEX_INVALID && mutex_lock(env, (part)->mutex, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define CQ_UNLOCK(env, part) do { if (((part)->mutex) != MUTEX_INVALID && mutex_unlock(env, (part)->mutex) != 0) return DB_RUNRECOVERY; } while (0)
 
 struct __db_foreign_info;
 typedef struct __db_foreign_info DB_FOREIGN_INFO;

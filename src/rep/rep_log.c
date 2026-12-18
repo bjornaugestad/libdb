@@ -279,7 +279,8 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
          * ask to resume from what we need.  The upshot is we need the
          * max of lp->lsn and the lsn from the message.
          */
-        MUTEX_LOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         lsn = lp->ready_lsn;
         if (LOG_COMPARE(&rp->lsn, &lsn) > 0)
             lsn = rp->lsn;
@@ -296,7 +297,8 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
          */
         if (master == DB_EID_INVALID) {
             ret = 0;
-            MUTEX_UNLOCK(env, rep->mtx_clientdb);
+            if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+                return DB_RUNRECOVERY;
             goto out;
         }
         /*
@@ -315,7 +317,8 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
         if (master == eid)
             gapflags = gapflags | REP_GAP_REREQUEST;
         ret = __rep_loggap_req(env, rep, &lsn, gapflags);
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
     }
 out:
     return ret;
@@ -831,9 +834,11 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
     ZERO_LSN(rep->first_lsn);
 
     if (rep->originfo_off != INVALID_ROFF) {
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         __env_alloc_free(infop, R_ADDR(infop, rep->originfo_off));
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
         rep->originfo_off = INVALID_ROFF;
     }
 

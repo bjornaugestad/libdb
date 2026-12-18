@@ -428,7 +428,8 @@ static int __bam_rsnap_refresh(DBC *dbc)
         }
     }
 
-    MUTEX_LOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     /* Cache the wired live-root buffer; NULL if it could not be wired. */
     t->bt_rootpage = wired ? h : NULL;
     /* Retire the previously-current copy to the free list. */
@@ -438,7 +439,8 @@ static int __bam_rsnap_refresh(DBC *dbc)
     }
     t->bt_rsnap = snap; /* NULL if not wired or the root is a leaf */
     t->bt_rsnap_lsn = lsn;
-    MUTEX_UNLOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;

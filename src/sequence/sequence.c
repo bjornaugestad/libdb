@@ -516,7 +516,8 @@ static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32
      * they were.
      */
     if (txn_local == 0 && txn != NULL) {
-        MUTEX_UNLOCK(env, seq->mtx_seq);
+        if ((seq->mtx_seq) != MUTEX_INVALID && mutex_unlock(env, seq->mtx_seq) != 0)
+            return DB_RUNRECOVERY;
         need_mutex = 1;
         data = &ldata;
         data->data = NULL;
@@ -541,7 +542,8 @@ retry:
 
     /* We have an exclusive lock on the data, see if we raced. */
     if (need_mutex) {
-        MUTEX_LOCK(env, seq->mtx_seq);
+        if ((seq->mtx_seq) != MUTEX_INVALID && mutex_lock(env, seq->mtx_seq, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         need_mutex = 0;
         rp = seq->seq_rp;
         /*
@@ -634,7 +636,8 @@ err:
     if (need_mutex) {
         if (data->data != NULL)
             free(data->data);
-        MUTEX_LOCK(env, seq->mtx_seq);
+        if ((seq->mtx_seq) != MUTEX_INVALID && mutex_lock(env, seq->mtx_seq, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
     }
     return (txn_local ? __db_txn_auto_resolve(env, txn, flags_isset(flags, DB_TXN_NOSYNC), ret) : ret);
 }
@@ -672,7 +675,8 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
     if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0)
         return ret;
 
-    MUTEX_LOCK(env, seq->mtx_seq);
+    if ((seq->mtx_seq) != MUTEX_INVALID && mutex_lock(env, seq->mtx_seq, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     if (handle_check && IS_REP_CLIENT(env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE)) {
         ret = __db_rdonly(env, "DB_SEQUENCE->get");
@@ -708,7 +712,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
     }
 
 err:
-    MUTEX_UNLOCK(env, seq->mtx_seq);
+    do { if ((seq->mtx_seq) != MUTEX_INVALID && mutex_unlock(env, seq->mtx_seq) != 0) return DB_RUNRECOVERY; } while (0);
 
     /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)

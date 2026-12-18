@@ -258,10 +258,12 @@ static int __memp_get_maxsize(DB_MPOOLFILE *dbmfp, uint32_t *gbytesp, uint32_t *
         env = dbmfp->env;
         ENV_ENTER(env, ip);
 
-        MUTEX_LOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         *gbytesp = (uint32_t)(mfp->maxpgno / (GIGABYTE / mfp->pagesize));
         *bytesp = (uint32_t)((mfp->maxpgno % (GIGABYTE / mfp->pagesize)) * mfp->pagesize);
-        MUTEX_UNLOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+            return DB_RUNRECOVERY;
 
         ENV_LEAVE(env, ip);
     }
@@ -285,10 +287,12 @@ static int __memp_set_maxsize(DB_MPOOLFILE *dbmfp, uint32_t gbytes, uint32_t byt
         env = dbmfp->env;
         ENV_ENTER(env, ip);
 
-        MUTEX_LOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         mfp->maxpgno = (db_pgno_t)(gbytes * (GIGABYTE / mfp->pagesize));
         mfp->maxpgno += (db_pgno_t)((bytes + mfp->pagesize - 1) / mfp->pagesize);
-        MUTEX_UNLOCK(env, mfp->mutex);
+        if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+            return DB_RUNRECOVERY;
 
         ENV_LEAVE(env, ip);
     }
@@ -416,9 +420,11 @@ int __memp_get_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
     env = dbmfp->env;
     mfp = dbmfp->mfp;
 
-    MUTEX_LOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     *pgnoaddr = mfp->last_pgno;
-    MUTEX_UNLOCK(env, mfp->mutex);
+    if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }

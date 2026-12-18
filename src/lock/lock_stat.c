@@ -476,7 +476,8 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         fl_locked = 0;
         if ((dblp = env->env_lg_handle) != NULL) {
             lg = dblp->reginfo.primary;
-            MUTEX_LOCK(env, lg->mtx_filelist);
+            if ((lg->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lg->mtx_filelist, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             fl_locked = 1;
         }
         for (k = 0; k < lrp->object_t_size; k++) {
@@ -489,7 +490,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
             OBJECT_UNLOCK(lt, lrp, k);
         }
         if (fl_locked)
-            MUTEX_UNLOCK(env, lg->mtx_filelist);
+            do { if ((lg->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lg->mtx_filelist) != 0) return DB_RUNRECOVERY; } while (0);
     }
 
     return 0;

@@ -863,12 +863,14 @@ int __log_env_refresh(ENV *env)
      * return the error.  We cannot say the environment was closed
      * cleanly.
      */
-    MUTEX_LOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
     if (f_isset(fnp->flags, DB_FNAME_NOTLOGGED) &&
         (t_ret = __dbreg_close_id_int(env, fnp, DBREG_CLOSE, 1)) != 0)
         ret = t_ret;
-    MUTEX_UNLOCK(env, lp->mtx_filelist);
+    if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * If a private region, return the memory to the heap.  Not needed for
@@ -1102,10 +1104,12 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
      * If the synced lsn is greater than our new end of log, reset it
      * to our current end of log.
      */
-    MUTEX_LOCK(env, lp->mtx_flush);
+    if ((lp->mtx_flush) != MUTEX_INVALID && mutex_lock(env, lp->mtx_flush, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (LOG_COMPARE(&lp->s_lsn, lsn) > 0)
         lp->s_lsn = lp->lsn;
-    MUTEX_UNLOCK(env, lp->mtx_flush);
+    if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+        return DB_RUNRECOVERY;
 
     /* Initialize the in-region buffer to a pristine state. */
     ZERO_LSN(lp->f_lsn);

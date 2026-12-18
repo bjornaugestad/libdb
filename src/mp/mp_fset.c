@@ -103,20 +103,22 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
     hp = &hp[bhp->bucket];
 
     /* Drop the shared latch and get an exclusive. We have the buf ref'ed.*/
-    MUTEX_UNLOCK(env, bhp->mtx_buf);
-    MUTEX_LOCK(env, bhp->mtx_buf);
+    if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+        return DB_RUNRECOVERY;
+    if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_lock(env, bhp->mtx_buf, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     DB_ASSERT(env, !f16_isset((bhp)->flags, BH_EXCLUSIVE));
     bh_set_exclusive(bhp);
 
     /* Set/clear the page bits. */
     if (!f16_isset((bhp)->flags, BH_DIRTY)) {
 #ifdef DIAGNOSTIC
-        MUTEX_LOCK(env, hp->mtx_hash);
+        do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
         atomic_inc(&hp->hash_page_dirty);
         f16_set(&(bhp)->flags, BH_DIRTY);
 #ifdef DIAGNOSTIC
-        MUTEX_UNLOCK(env, hp->mtx_hash);
+        do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
     }
 
@@ -144,8 +146,10 @@ int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
         dbmfp->mfp->file_written = 1;
     DB_ASSERT(env, f16_isset((bhp)->flags, BH_EXCLUSIVE));
     bh_clear_exclusive(bhp);
-    MUTEX_UNLOCK(env, bhp->mtx_buf);
-    MUTEX_READLOCK(env, bhp->mtx_buf);
+    if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_unlock(env, bhp->mtx_buf) != 0)
+        return DB_RUNRECOVERY;
+    if ((bhp->mtx_buf) != MUTEX_INVALID && mutex_readlock(env, bhp->mtx_buf, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }

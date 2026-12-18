@@ -559,7 +559,8 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
                 return ret;
             }
         }
-        MUTEX_LOCK(env, mutex);
+        if ((mutex) != MUTEX_INVALID && mutex_lock(env, mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ++ls->nlockers;
 #ifdef HAVE_STATISTICS
         if (ls->nlockers > ls->maxnlockers)
@@ -774,7 +775,8 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
          */
         if (sh_locker->mtx_locker != MUTEX_INVALID) {
             if (__lock_locker_mutex_reuse() && !f_isset((env->env_dbenv)->flags, DB_ENV_FAILCHK)) {
-                MUTEX_UNLOCK(env, sh_locker->mtx_locker);
+                if ((sh_locker->mtx_locker) != MUTEX_INVALID && mutex_unlock(env, sh_locker->mtx_locker) != 0)
+                    return DB_RUNRECOVERY;
             } else if ((ret = __mutex_free(env, &sh_locker->mtx_locker)) != 0)
                 return ret;
         }

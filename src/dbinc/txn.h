@@ -221,9 +221,9 @@ struct __db_txnmgr {
 
 /* Macros to lock/unlock the transaction region as a whole. */
 #define TXN_SYSTEM_LOCK(env)                                                                       \
-    MUTEX_LOCK(env, ((DB_TXNREGION *)(env)->env_tx_handle->reginfo.primary)->mtx_region)
+    do { if ((((DB_TXNREGION *)(env)->env_tx_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_lock(env, ((DB_TXNREGION *)(env)->env_tx_handle->reginfo.primary)->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
 #define TXN_SYSTEM_UNLOCK(env)                                                                     \
-    MUTEX_UNLOCK(env, ((DB_TXNREGION *)(env)->env_tx_handle->reginfo.primary)->mtx_region)
+    do { if ((((DB_TXNREGION *)(env)->env_tx_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_unlock(env, ((DB_TXNREGION *)(env)->env_tx_handle->reginfo.primary)->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * DB_TXNREGION --

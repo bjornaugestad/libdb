@@ -605,7 +605,8 @@ int __repmgr_sync_siteaddr(ENV *env)
 
     ret = 0;
 
-    MUTEX_LOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     if (!IS_VALID_EID(db_rep->self_eid))
         db_rep->self_eid = rep->self_eid;
@@ -614,7 +615,8 @@ int __repmgr_sync_siteaddr(ENV *env)
     if ((ret = __repmgr_copy_in_added_sites(env)) == 0)
         ret = __repmgr_init_new_sites(env, (int)added, (int)db_rep->site_cnt);
 
-    MUTEX_UNLOCK(env, rep->mtx_repmgr);
+    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        return DB_RUNRECOVERY;
     return ret;
 }
 

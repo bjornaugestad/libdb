@@ -27,9 +27,11 @@ ENV *env;
 
     infop = env->reginfo;
     renv = infop->primary;
-    MUTEX_LOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     ret = !(renv->cipher_off == INVALID_ROFF);
-    MUTEX_UNLOCK(env, renv->mtx_regenv);
+    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+        return DB_RUNRECOVERY;
 
     if (ret == 0)
         return 0;

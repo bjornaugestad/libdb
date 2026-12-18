@@ -199,10 +199,14 @@ static int two_env(void)
                (unsigned long)mb);
         exit(4);
     }
-    MUTEX_LOCK(a->env, ma);
-    MUTEX_LOCK(b->env, mb);
-    MUTEX_UNLOCK(b->env, mb);
-    MUTEX_UNLOCK(a->env, ma);
+    if ((ma) != MUTEX_INVALID && mutex_lock(a->env, ma, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
+    if ((mb) != MUTEX_INVALID && mutex_lock(b->env, mb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
+    if ((mb) != MUTEX_INVALID && mutex_unlock(b->env, mb) != 0)
+        return DB_RUNRECOVERY;
+    if ((ma) != MUTEX_INVALID && mutex_unlock(a->env, ma) != 0)
+        return DB_RUNRECOVERY;
     CK(b->close(b, 0));
     CK(a->close(a, 0));
     return 0;

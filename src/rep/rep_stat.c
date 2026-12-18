@@ -260,13 +260,12 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         stats->st_status = DB_REP_CLIENT;
     else
         stats->st_status = 0;
-
     /*
      * Log-related replication info is stored in the log system and
      * protected by the log region lock.
      */
     if (dolock)
-        MUTEX_LOCK(env, rep->mtx_clientdb);
+        do { if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     if (f_isset(rep->flags, REP_F_CLIENT)) {
         stats->st_next_lsn = lp->ready_lsn;
         stats->st_waiting_lsn = lp->waiting_lsn;
@@ -286,8 +285,9 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         stats->st_max_lease_usec = 0;
     }
     stats->st_max_perm_lsn = lp->max_perm_lsn;
-    if (dolock)
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if (dolock && rep->mtx_clientdb != MUTEX_INVALID &&
+        mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
 
     *statp = stats;
     return 0;
@@ -576,7 +576,8 @@ static int __rep_print_all(ENV *env, uint32_t flags)
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "LOG replication information:");
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
     STAT_LSN("First log record after a gap", &lp->waiting_lsn);
@@ -588,7 +589,8 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     STAT_LSN("Next LSN expected", &lp->ready_lsn);
     STAT_LONG("Maximum lease timestamp seconds", lp->max_lease_ts.tv_sec);
     STAT_LONG("Maximum lease timestamp microseconds", lp->max_lease_ts.tv_nsec / NS_PER_US);
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     ENV_LEAVE(env, ip);
 
     return 0;

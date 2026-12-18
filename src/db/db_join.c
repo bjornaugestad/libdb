@@ -196,9 +196,11 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 
     *dbcp = dbc;
 
-    MUTEX_LOCK(env, primary->mutex);
+    if ((primary->mutex) != MUTEX_INVALID && mutex_lock(env, primary->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     TAILQ_INSERT_TAIL(&primary->join_queue, dbc, links);
-    MUTEX_UNLOCK(env, primary->mutex);
+    if ((primary->mutex) != MUTEX_INVALID && mutex_unlock(env, primary->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 
@@ -680,9 +682,11 @@ int __db_join_close(DBC *dbc)
      * must happen before any action that can fail and return, or else
      * __db_close may loop indefinitely.
      */
-    MUTEX_LOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     TAILQ_REMOVE(&dbp->join_queue, dbc, links);
-    MUTEX_UNLOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Close any open scratch cursors.  In each case, there may

@@ -31,9 +31,11 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     if ((ret = __os_strdup(env, name, &fhp->name)) != 0)
         goto err;
     if (env != NULL) {
-        MUTEX_LOCK(env, env->env_mtx_env);
+        if ((env->env_mtx_env) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_env, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         TAILQ_INSERT_TAIL(&env->env_fdlist, fhp, q);
-        MUTEX_UNLOCK(env, env->env_mtx_env);
+        if ((env->env_mtx_env) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_env) != 0)
+            return DB_RUNRECOVERY;
         fh_set_flags(fhp, DB_FH_ENVLINK);
     }
 
@@ -143,9 +145,11 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
              * Lock the ENV handle and remove this file
              * handle from the list.
              */
-            MUTEX_LOCK(env, env->env_mtx_env);
+            if ((env->env_mtx_env) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_env, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             TAILQ_REMOVE(&env->env_fdlist, fhp, q);
-            MUTEX_UNLOCK(env, env->env_mtx_env);
+            if ((env->env_mtx_env) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_env) != 0)
+                return DB_RUNRECOVERY;
         }
     }
 

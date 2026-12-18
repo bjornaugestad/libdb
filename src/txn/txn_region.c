@@ -511,12 +511,14 @@ int __txn_reap_si_details(ENV *env)
          * all __txn_end holds for that case too.
          */
         mvcc_mtx = td->mvcc_mtx;
-        MUTEX_LOCK(env, mvcc_mtx);
+        if ((mvcc_mtx) != MUTEX_INVALID && mutex_lock(env, mvcc_mtx, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         free_it =
             f_isset(td->flags, TXN_DTL_SNAPSHOT) && td->mvcc_ref == 0 && atomic_read(&td->si_ref) == 0;
         if (free_it)
             f_clear(&td->flags, TXN_DTL_SNAPSHOT);
-        MUTEX_UNLOCK(env, mvcc_mtx);
+        if ((mvcc_mtx) != MUTEX_INVALID && mutex_unlock(env, mvcc_mtx) != 0)
+            return DB_RUNRECOVERY;
         if (!free_it)
             continue;
 
@@ -590,10 +592,12 @@ int __txn_add_buffer(ENV *env, TXN_DETAIL *td)
 {
     DB_ASSERT(env, td != NULL);
 
-    MUTEX_LOCK(env, td->mvcc_mtx);
+    if ((td->mvcc_mtx) != MUTEX_INVALID && mutex_lock(env, td->mvcc_mtx, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     DB_ASSERT(env, td->mvcc_ref < UINT32_MAX);
     ++td->mvcc_ref;
-    MUTEX_UNLOCK(env, td->mvcc_mtx);
+    if ((td->mvcc_mtx) != MUTEX_INVALID && mutex_unlock(env, td->mvcc_mtx) != 0)
+        return DB_RUNRECOVERY;
 
     return 0;
 }
@@ -612,7 +616,8 @@ int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
     mgr = env->env_tx_handle;
     region = mgr->reginfo.primary;
 
-    MUTEX_LOCK(env, td->mvcc_mtx);
+    if ((td->mvcc_mtx) != MUTEX_INVALID && mutex_lock(env, td->mvcc_mtx, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     DB_ASSERT(env, td->mvcc_ref > 0);
 
     /*
@@ -631,10 +636,12 @@ int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
         (--td->mvcc_ref == 0) && f_isset(td->flags, TXN_DTL_SNAPSHOT) && atomic_read(&td->si_ref) == 0;
     if (need_free)
         f_clear(&td->flags, TXN_DTL_SNAPSHOT);
-    MUTEX_UNLOCK(env, td->mvcc_mtx);
+    if ((td->mvcc_mtx) != MUTEX_INVALID && mutex_unlock(env, td->mvcc_mtx) != 0)
+        return DB_RUNRECOVERY;
 
     if (need_free) {
-        MUTEX_UNLOCK(env, hash_mtx);
+        if ((hash_mtx) != MUTEX_INVALID && mutex_unlock(env, hash_mtx) != 0)
+            return DB_RUNRECOVERY;
 
         TXN_SYSTEM_LOCK(env);
         SH_TAILQ_REMOVE(&region->mvcc_txn, td, links, __txn_detail);
@@ -644,7 +651,8 @@ int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
         __env_alloc_free(&mgr->reginfo, td);
         TXN_SYSTEM_UNLOCK(env);
 
-        MUTEX_READLOCK(env, hash_mtx);
+        if ((hash_mtx) != MUTEX_INVALID && mutex_readlock(env, hash_mtx, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
     }
 
     return ret;

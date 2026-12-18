@@ -129,9 +129,11 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE) && !f_isset(dbp->flags, DB_AM_RECOVER) &&
         dbp->log_filename != NULL && !IS_REP_CLIENT(env) &&
         !(__db_fname_cache() && __txn_fname_recorded(env, txn, dbp->log_filename))) {
-        MUTEX_LOCK(env, dbp->mutex);
+        if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ret = __txn_record_fname(env, txn, dbp->log_filename);
-        MUTEX_UNLOCK(env, dbp->mutex);
+        if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0)
+            return DB_RUNRECOVERY;
         if (ret != 0)
             return ret;
     }
@@ -912,13 +914,15 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
      * so that we see any updates that occur while we're walking
      * the primary.
      */
-    MUTEX_LOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
 
     /* See __db_s_next for an explanation of secondary refcounting. */
     DB_ASSERT(env, sdbp->s_refcnt == 0);
     sdbp->s_refcnt = 1;
     LIST_INSERT_HEAD(&dbp->s_secondaries, sdbp, s_links);
-    MUTEX_UNLOCK(env, dbp->mutex);
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     if (build) {
         /*
@@ -1025,7 +1029,8 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
     primary = sdbp->s_primary;
     env = primary->env;
 
-    MUTEX_LOCK(env, primary->mutex);
+    if ((primary->mutex) != MUTEX_INVALID && mutex_lock(env, primary->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     /*
      * Check the refcount--if it was at 1 when we were called, no
      * thread is currently updating this secondary through the primary,
@@ -1041,7 +1046,8 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
         /* We don't want to call close while the mutex is held. */
         doclose = 1;
     }
-    MUTEX_UNLOCK(env, primary->mutex);
+    if ((primary->mutex) != MUTEX_INVALID && mutex_unlock(env, primary->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * sdbp->close is this function;  call the real one explicitly if
@@ -1085,9 +1091,11 @@ int __db_associate_foreign(DB *fdbp, DB *pdbp,
      * say, fdbp->f_primaries lists all databases for which fdbp is a
      * foreign constraint.
      */
-    MUTEX_LOCK(env, fdbp->mutex);
+    if ((fdbp->mutex) != MUTEX_INVALID && mutex_lock(env, fdbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     LIST_INSERT_HEAD(&fdbp->f_primaries, f_info, f_links);
-    MUTEX_UNLOCK(env, fdbp->mutex);
+    if ((fdbp->mutex) != MUTEX_INVALID && mutex_unlock(env, fdbp->mutex) != 0)
+        return DB_RUNRECOVERY;
 
     /*
     * Associate fdbp as pdbp's foreign db, for referential integrity

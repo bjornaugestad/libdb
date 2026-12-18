@@ -65,15 +65,18 @@ int __memp_backup_open(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, const ch
     /*
      * Need to register thread with fail check.
      */
-    MUTEX_LOCK(env, mfp->mtx_write);
+    if ((mfp->mtx_write) != MUTEX_INVALID && mutex_lock(env, mfp->mtx_write, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     if (mfp->backup_in_progress) {
         __db_err(env, ret, DB_STR_A("0712", "%s is already in a backup", "%s"), dbfile);
-        MUTEX_UNLOCK(env, mfp->mtx_write);
+        if ((mfp->mtx_write) != MUTEX_INVALID && mutex_unlock(env, mfp->mtx_write) != 0)
+            return DB_RUNRECOVERY;
         goto err;
     }
     mfp->backup_in_progress = 1;
     env->env_dbenv->thread_id(env->env_dbenv, &mfp->pid, &mfp->tid);
-    MUTEX_UNLOCK(env, mfp->mtx_write);
+    if ((mfp->mtx_write) != MUTEX_INVALID && mutex_unlock(env, mfp->mtx_write) != 0)
+        return DB_RUNRECOVERY;
 #else
 #endif
 err:
@@ -124,7 +127,8 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
 #ifndef HAVE_ATOMICFILEREAD
         if (ip != NULL)
             ip->dbth_state = THREAD_ACTIVE;
-        MUTEX_LOCK(env, mfp->mtx_write);
+        if ((mfp->mtx_write) != MUTEX_INVALID && mutex_lock(env, mfp->mtx_write, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
 
         /* Eventually the writers will drain and block on the mutex. */
         while (atomic_read(&mfp->writers) != 0) {
@@ -135,7 +139,8 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
 
         mfp->low_pgno = pgno;
         mfp->high_pgno = high_pgno;
-        MUTEX_UNLOCK(env, mfp->mtx_write);
+        if ((mfp->mtx_write) != MUTEX_INVALID && mutex_unlock(env, mfp->mtx_write) != 0)
+            return DB_RUNRECOVERY;
         if (ip != NULL)
             ip->dbth_state = THREAD_OUT;
 #endif
@@ -184,10 +189,12 @@ int __memp_backup_mpf(ENV *env, DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip, db_pgno_t
 #ifndef HAVE_ATOMICFILEREAD
     if (ip != NULL)
         ip->dbth_state = THREAD_ACTIVE;
-    MUTEX_LOCK(env, mfp->mtx_write);
+    if ((mfp->mtx_write) != MUTEX_INVALID && mutex_lock(env, mfp->mtx_write, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     mfp->low_pgno = PGNO_INVALID;
     mfp->high_pgno = PGNO_INVALID;
-    MUTEX_UNLOCK(env, mfp->mtx_write);
+    if ((mfp->mtx_write) != MUTEX_INVALID && mutex_unlock(env, mfp->mtx_write) != 0)
+        return DB_RUNRECOVERY;
 #else
 #endif
 
@@ -210,9 +217,11 @@ int __memp_backup_close(ENV *env, DB_MPOOLFILE *mpf, const char *dbfile, DB_FH *
 
 #ifndef HAVE_ATOMICFILEREAD
     mfp = mpf->mfp;
-    MUTEX_LOCK(env, mfp->mtx_write);
+    if ((mfp->mtx_write) != MUTEX_INVALID && mutex_lock(env, mfp->mtx_write, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     mfp->backup_in_progress = 0;
-    MUTEX_UNLOCK(env, mfp->mtx_write);
+    if ((mfp->mtx_write) != MUTEX_INVALID && mutex_unlock(env, mfp->mtx_write) != 0)
+        return DB_RUNRECOVERY;
 #else
 #endif
     if (fp != NULL)

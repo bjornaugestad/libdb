@@ -153,13 +153,13 @@ struct __db_mpreg {
 
 /* Macros to lock/unlock the mpool region as a whole. */
 #define MPOOL_SYSTEM_LOCK(env)                                                                     \
-    MUTEX_LOCK(env, ((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region)
+    do { if ((((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region) != MUTEX_INVALID && mutex_lock(env, ((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
 #define MPOOL_SYSTEM_UNLOCK(env)                                                                   \
-    MUTEX_UNLOCK(env, ((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region)
+    do { if ((((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region) != MUTEX_INVALID && mutex_unlock(env, ((MPOOL *)(env)->env_mp_handle->reginfo[0].primary)->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /* Macros to lock/unlock a specific mpool region. */
-#define MPOOL_REGION_LOCK(env, infop) MUTEX_LOCK(env, ((MPOOL *)(infop)->primary)->mtx_region)
-#define MPOOL_REGION_UNLOCK(env, infop) MUTEX_UNLOCK(env, ((MPOOL *)(infop)->primary)->mtx_region)
+#define MPOOL_REGION_LOCK(env, infop) do { if ((((MPOOL *)(infop)->primary)->mtx_region) != MUTEX_INVALID && mutex_lock(env, ((MPOOL *)(infop)->primary)->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define MPOOL_REGION_UNLOCK(env, infop) do { if ((((MPOOL *)(infop)->primary)->mtx_region) != MUTEX_INVALID && mutex_unlock(env, ((MPOOL *)(infop)->primary)->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * MPOOL --
@@ -371,7 +371,7 @@ struct __mpool { /* SHARED */
             MP_BUCKET(__t_mf_offset, (pgno), __t_mp->nbuckets, bucket);                            \
             (hp) = R_ADDR(*(infopp), __t_mp->htab);                                                \
             (hp) = &(hp)[bucket];                                                                  \
-            MUTEX_READLOCK(env, (hp)->mtx_hash);                                                   \
+            do { if (((hp)->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, (hp)->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);                                                   \
             ret = 0;                                                                               \
         } else                                                                                     \
             ret = __memp_get_bucket((env), (mfp), (pgno), (infopp), &(hp), &(bucket));             \

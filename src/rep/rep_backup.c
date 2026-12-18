@@ -814,9 +814,11 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     clientdb_locked = 0;
     ret = 0;
 
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     verify_lsn = lp->verify_lsn;
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
     if (rep->sync_state != SYNC_UPDATE || IN_ELECTION(rep)) {
         REP_SYSTEM_UNLOCK(env);
@@ -899,7 +901,8 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     (void)time(&renv->rep_timestamp);
 
     REP_SYSTEM_UNLOCK(env);
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
     ZERO_LSN(lp->ready_lsn);
@@ -910,7 +913,8 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     ZERO_LSN(lp->max_perm_lsn);
     if (db_rep->rep_db == NULL)
         ret = __rep_client_dbinit(env, 0, REP_DB);
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     if (ret != 0)
         goto err_nolock;
 
@@ -956,9 +960,11 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     if (rep->nfiles > 0) {
         rep->infoversion = rp->rep_version;
         rep->originfolen = rep->infolen = rec->size - __REP_UPDATE_SIZE;
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ret = __env_alloc(infop, (size_t)rep->infolen, &origbuf);
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
         if (ret != 0)
             goto err;
         else
@@ -998,7 +1004,8 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
 
     REP_SYSTEM_UNLOCK(env);
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     clientdb_locked = 1;
     REP_SYSTEM_LOCK(env);
     rep->curfile = 0;
@@ -1021,9 +1028,11 @@ err: /*
     fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
     if (ret != 0) {
         if (rep->originfo_off != INVALID_ROFF) {
-            MUTEX_LOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             __env_alloc_free(infop, R_ADDR(infop, rep->originfo_off));
-            MUTEX_UNLOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                return DB_RUNRECOVERY;
             rep->originfo_off = INVALID_ROFF;
         }
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Update_setup: Error: Clear PAGE, set UPDATE again. %s",
@@ -1033,7 +1042,7 @@ err: /*
     }
     REP_SYSTEM_UNLOCK(env);
     if (clientdb_locked)
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        do { if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0) return DB_RUNRECOVERY; } while (0);
     __os_free(rup);
     return ret;
 }
@@ -1495,7 +1504,8 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
             return ret;
         msgfree = msgfp;
     }
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
     /*
      * Check if the world changed.
@@ -1599,7 +1609,8 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
 
 err:
     REP_SYSTEM_UNLOCK(env);
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
 
     __os_free(msgfree);
     return ret;
@@ -1975,9 +1986,11 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
             ret = t_ret;
     }
     if (rep->curinfo_off != INVALID_ROFF) {
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         __env_alloc_free(infop, R_ADDR(infop, rep->curinfo_off));
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
         rep->curinfo_off = INVALID_ROFF;
     }
     if (IN_INTERNAL_INIT(rep) && force) {
@@ -1990,9 +2003,11 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
             ret = t_ret;
 
         if (rep->originfo_off != INVALID_ROFF) {
-            MUTEX_LOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             __env_alloc_free(infop, R_ADDR(infop, rep->originfo_off));
-            MUTEX_UNLOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                return DB_RUNRECOVERY;
             rep->originfo_off = INVALID_ROFF;
         }
     }
@@ -2222,11 +2237,13 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             rffree = rfp;
         }
         rep->infolen -= (uint32_t)(nextinfo - info_ptr);
-        MUTEX_LOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         ret = __env_alloc(
             infop, sizeof(__rep_fileinfo_args) + rfp->uid.size + rfp->info.size + rfp->dir.size,
             &curbuf);
-        MUTEX_UNLOCK(env, renv->mtx_regenv);
+        if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+            return DB_RUNRECOVERY;
         if (ret != 0) {
             __os_free(rffree);
             return ret;
@@ -2249,9 +2266,11 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         if (f_isset(rep->flags, REP_F_ABBREVIATED) && !fld_isset(curinfo->db_flags, DB_AM_INMEM)) {
             VPRINT(env, (env, DB_VERB_REP_SYNC, "Skipping file %d in abbreviated internal init",
                          curinfo->filenum));
-            MUTEX_LOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+                return DB_RUNRECOVERY;
             __env_alloc_free(infop, R_ADDR(infop, rep->curinfo_off));
-            MUTEX_UNLOCK(env, renv->mtx_regenv);
+            if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+                return DB_RUNRECOVERY;
             rep->curinfo_off = INVALID_ROFF;
             rep->curfile++;
             continue;
@@ -2377,7 +2396,8 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     if ((ret = __rep_dorecovery(env, lsnp, &trunclsn)) != 0)
         goto errlock;
 
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     lp->ready_lsn = trunclsn;
     ZERO_LSN(lp->waiting_lsn);
     ZERO_LSN(lp->max_wait_lsn);
@@ -2387,17 +2407,21 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     ZERO_LSN(lp->verify_lsn);
 
     if (db_rep->rep_db == NULL && (ret = __rep_client_dbinit(env, 0, REP_DB)) != 0) {
-        MUTEX_UNLOCK(env, rep->mtx_clientdb);
+        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
         goto errlock;
     }
 
     f_set(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
     ret = __db_truncate(db_rep->rep_db, ip, NULL, &unused);
-    MUTEX_LOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     f_clear(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
     STAT_SET(env, rep, log_queued, rep->stat.st_log_queued, 0, lsnp);
-    MUTEX_UNLOCK(env, rep->mtx_clientdb);
+    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        return DB_RUNRECOVERY;
 
 errlock:
     REP_SYSTEM_LOCK(env);

@@ -11,7 +11,7 @@
 #include "db_int.h"
 #include "dbinc/lock.h"
 
-static int mutex_lock(DB_MUTEX *mutexp)
+static int pthread_mutex_lock_internal(DB_MUTEX *mutexp)
 {
 #ifndef HAVE_MUTEX_HYBRID
     if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
@@ -160,13 +160,13 @@ inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute
                      * hadn't gone down the 'if
                      * DB_ENV_FAILCHK' path to start with.
                      */
-                    ret = mutex_lock(mutexp);
+                    ret = pthread_mutex_lock_internal(mutexp);
                     break;
                 }
             }
         }
     } else
-        ret = mutex_lock(mutexp);
+        ret = pthread_mutex_lock_internal(mutexp);
 
     return ret;
 }

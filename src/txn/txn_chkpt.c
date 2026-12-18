@@ -138,7 +138,8 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
     if (LOCKING_ON(env))
         (void)__lock_sicleanup(env);
 
-    MUTEX_LOCK(env, region->mtx_ckp);
+    if ((region->mtx_ckp) != MUTEX_INVALID && mutex_lock(env, region->mtx_ckp, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     /*
      * The checkpoint LSN is an LSN such that all transactions begun before
      * it are complete.  Our first guess (corrected below based on the list
@@ -357,7 +358,7 @@ do_ckp:
     }
 
 err:
-    MUTEX_UNLOCK(env, region->mtx_ckp);
+    do { if ((region->mtx_ckp) != MUTEX_INVALID && mutex_unlock(env, region->mtx_ckp) != 0) return DB_RUNRECOVERY; } while (0);
     if (ret == 0 && lp->db_log_autoremove)
         __log_autoremove(env);
     return ret;

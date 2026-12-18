@@ -628,9 +628,11 @@ static int __txn_begin_int(DB_TXN *txn)
     }
 
     if (f_isset(txn->flags, TXN_MALLOC)) {
-        MUTEX_LOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         TAILQ_INSERT_TAIL(&mgr->txn_chain, txn, links);
-        MUTEX_UNLOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
+            return DB_RUNRECOVERY;
     }
 
     return 0;
@@ -691,9 +693,11 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
 
     /* Put the transaction onto the transaction manager's list. */
     if (add_to_list) {
-        MUTEX_LOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         TAILQ_INSERT_TAIL(&mgr->txn_chain, txn, links);
-        MUTEX_UNLOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
+            return DB_RUNRECOVERY;
     }
 
     txn->token_buffer = 0;
@@ -1348,12 +1352,14 @@ int __txn_discard_int(DB_TXN *txn)
     DB_ASSERT(env, TAILQ_FIRST(&txn->kids) == NULL);
 
     /* Free the space. */
-    MUTEX_LOCK(env, mgr->mutex);
+    if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     mgr->n_discards++;
     if (f_isset(txn->flags, TXN_MALLOC)) {
         TAILQ_REMOVE(&mgr->txn_chain, txn, links);
     }
-    MUTEX_UNLOCK(env, mgr->mutex);
+    if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
+        return DB_RUNRECOVERY;
     if (f_isset(txn->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED)
         __os_free(txn);
 
@@ -1442,9 +1448,11 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
             goto err;
     }
 
-    MUTEX_LOCK(env, txn->mgrp->mutex);
+    if ((txn->mgrp->mutex) != MUTEX_INVALID && mutex_lock(env, txn->mgrp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
     td->status = TXN_PREPARED;
-    MUTEX_UNLOCK(env, txn->mgrp->mutex);
+    if ((txn->mgrp->mutex) != MUTEX_INVALID && mutex_unlock(env, txn->mgrp->mutex) != 0)
+        return DB_RUNRECOVERY;
 err:
     ENV_LEAVE(env, ip);
     return ret;
@@ -1776,7 +1784,8 @@ static int __txn_end(DB_TXN *txn, int is_commit)
         ptd = txn->parent->td;
         SH_TAILQ_REMOVE(&ptd->kids, td, klinks, __txn_detail);
     } else if ((mvcc_mtx = td->mvcc_mtx) != MUTEX_INVALID) {
-        MUTEX_LOCK(env, mvcc_mtx);
+        if ((mvcc_mtx) != MUTEX_INVALID && mutex_lock(env, mvcc_mtx, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         if (td->mvcc_ref != 0) {
             SH_TAILQ_INSERT_HEAD(&region->mvcc_txn, td, links, __txn_detail);
 
@@ -1794,7 +1803,8 @@ static int __txn_end(DB_TXN *txn, int is_commit)
 #endif
             td = NULL;
         }
-        MUTEX_UNLOCK(env, mvcc_mtx);
+        if ((mvcc_mtx) != MUTEX_INVALID && mutex_unlock(env, mvcc_mtx) != 0)
+            return DB_RUNRECOVERY;
         if (td != NULL) {
             /*
              * RFC 0015 S4: this committed writer kept no surviving
@@ -1893,9 +1903,11 @@ static int __txn_end(DB_TXN *txn, int is_commit)
      * wrapper routines.
      */
     if (f_isset(txn->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED) {
-        MUTEX_LOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
         TAILQ_REMOVE(&mgr->txn_chain, txn, links);
-        MUTEX_UNLOCK(env, mgr->mutex);
+        if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
+            return DB_RUNRECOVERY;
 
         __os_free(txn);
     }
