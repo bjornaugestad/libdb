@@ -331,9 +331,7 @@ int dbPutGet(CuTest *ct, DB *dbp)
     DBT key, data;
     char buf[1024];
     const char *str = "abcdefghijklmnopqrst";
-    int cnt, ret, len;
-
-    ret = 0;
+    int cnt, len;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));

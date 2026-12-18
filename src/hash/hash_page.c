@@ -1576,7 +1576,6 @@ int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPA
     DB_LOCK tlock, firstlock;
     DB_LSN from_lsn;
     DB_MPOOLFILE *mpf;
-    ENV *env;
     HASH_CURSOR *hcp, *cp;
     PAGE *to_pagep, *first_pagep, *from_pagep, *last_pagep, *next_pagep, *prev_pagep;
     db_pgno_t to_pgno, first_pgno, from_pgno;
@@ -1586,7 +1585,6 @@ int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPA
 
     dbp = dbc->dbp;
     carray = NULL;
-    env = dbp->env;
     mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
     hcp->pgno = PGNO_INVALID;
@@ -1911,7 +1909,6 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
     DB_LOCK block;
     DB_LSN new_lsn;
     DB_MPOOLFILE *mpf;
-    ENV *env;
     HASH_CURSOR *hcp, *cp;
     PAGE **pp, *old_pagep, *temp_pagep, *new_pagep, *next_pagep;
     db_indx_t n, dest_indx;
@@ -1922,7 +1919,6 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
 
     dbp = dbc->dbp;
     carray = NULL;
-    env = dbp->env;
     mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
     temp_pagep = old_pagep = new_pagep = NULL;

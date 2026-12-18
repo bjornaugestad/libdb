@@ -18,11 +18,6 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-#ifndef lint
-static const char copyright[] =
-    "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
-#endif
-
 static int __db_log_corrupt(ENV *, DB_LSN *);
 static int __env_init_rec_42(ENV *);
 static int __env_init_rec_43(ENV *);

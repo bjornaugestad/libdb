@@ -226,6 +226,9 @@ cursor_err:
 
 int assoc_callback(DB *pdbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 {
+    (void)pdbp;
+    (void)pkey;
+
     memset(skey, 0, sizeof(DBT));
     skey->data = pdata->data;
     skey->size = pdata->size;

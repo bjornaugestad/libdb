@@ -349,6 +349,9 @@ again:
                     ret = DB_NOTFOUND;
                     break;
                 }
+                /* Only the key is needed here; the iterator also returns data. */
+                (void)dd;
+                (void)ds;
                 if (keys != NULL && j != 0 && compare(dbc->dbp, ks[j - 1].key, kp) != 0) {
                     if (kp->data == NULL && f_isset(dbp->flags, DB_AM_RECOVER))
                         goto err;
@@ -688,10 +691,8 @@ static int __partc_del(DBC *dbc, uint32_t flags)
 static int __partc_destroy(DBC *dbc)
 {
     PART_CURSOR *cp;
-    ENV *env;
 
     cp = (PART_CURSOR *)dbc->internal;
-    env = dbc->env;
 
     /* Discard the structure. Don't recurse. */
     __os_free(cp);
@@ -987,14 +988,12 @@ int __partition_close( DB *dbp, DB_TXN *txn, uint32_t flags)
 {
     DB **pdbp;
     DB_PARTITION *part;
-    ENV *env;
     uint32_t i;
     int ret, t_ret;
 
     if ((part = dbp->p_internal) == NULL)
         return 0;
 
-    env = dbp->env;
     ret = 0;
 
     if ((pdbp = part->handles) != NULL) {
@@ -1048,13 +1047,11 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
 #endif
     DB_PARTITION *part;
     DBC *new_dbc;
-    ENV *env;
     uint32_t i;
     int ret;
 
     dbp = dbc->dbp;
     part = dbp->p_internal;
-    env = dbp->env;
     fsp = NULL;
 #ifdef HAVE_HASH
     hfsp = NULL;

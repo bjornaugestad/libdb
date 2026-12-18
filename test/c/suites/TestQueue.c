@@ -868,6 +868,8 @@ struct {
 
 int TestQueue(CuTest *ct)
 {
+    (void)ct;
+
     void *list;
     int fc, tc; /* tc is total count, fc is failed count */
     int eval, i, t, result;

@@ -1509,7 +1509,6 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     __ham_curadj_args *argp;
     db_ham_curadj mode, hamc_mode;
     DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     HASH_CURSOR *hcp;
     int ret;
@@ -1519,7 +1518,6 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     ret = rec_read_ham_curadj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1667,13 +1665,11 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
 int __ham_chgpg_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_chgpg_args *argp;
-    DB_THREAD_INFO *ip;
     DB *file_dbp;
     struct rec_state rec;
     int ret;
     uint32_t count;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__ham_chgpg_print);
     ret = rec_read_ham_chgpg(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,

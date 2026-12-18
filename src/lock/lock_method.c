@@ -44,8 +44,6 @@ int __lock_env_create(DB_ENV *dbenv)
  */
 void __lock_env_destroy(DB_ENV *dbenv)
 {
-    ENV *env = dbenv->env;
-
     if (dbenv->lk_conflicts != NULL) {
         __os_free(dbenv->lk_conflicts);
         dbenv->lk_conflicts = NULL;

@@ -52,11 +52,6 @@
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
-#ifndef lint
-static const char copyright[] =
-    "Copyright (c) 2011, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
-#endif
-
 /*
  * Fill factor distribution division,
  * e.g., [0.000 - 0.099], ..., [0.900 - 0.999], [1.000- 1.000]
@@ -600,7 +595,6 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
     DB_MPOOLFILE *mpf;
     PAGE *p;
     db_pgno_t next_pgno;
-    uint32_t pgsize;
     int ret;
 
     dbp = dbc->dbp;
@@ -608,7 +602,6 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
     mpf = dbp->mpf;
 
     p = h;
-    pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
     /*
      * __tuner_leaf_page has inserted one key for each opd already,

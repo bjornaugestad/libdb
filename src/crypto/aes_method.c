@@ -76,6 +76,7 @@ u_int __aes_adj_size(size_t len)
  */
 int __aes_close(ENV *env, void *data)
 {
+    (void)env;
 #ifdef HAVE_CRYPTO_IPP
     AES_CIPHER *aes_cipher = (AES_CIPHER *)data;
     __os_free(aes_cipher->ipp_ctx);

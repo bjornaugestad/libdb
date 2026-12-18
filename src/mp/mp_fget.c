@@ -1281,7 +1281,6 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
     DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
     ENV *env;
-    MPOOL *c_mp;
     MPOOLFILE *mfp;
     PIN_LIST *list, *lp;
     REGINFO *infop;
@@ -1312,7 +1311,6 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
     MP_GET_BUCKET(env, mfp, *pgnoaddr, &infop, hp, bucket, ret);
     if (ret != 0)
         return ret;
-    c_mp = infop->primary;
 
     SH_TAILQ_FOREACH(bhp, &hp->hash_bucket, hq, __bh)
     {
