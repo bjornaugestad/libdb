@@ -104,7 +104,7 @@ int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *
     ret = 0;
     for (indx = O_INDX; indx < NUM_ENT(h); indx += P_INDX) {
         bk = get_bkeydata(dbp, h, indx);
-        if (B_TYPE(bk->type) == B_DUPLICATE) {
+        if (b_type(bk->type) == B_DUPLICATE) {
             pgno = get_boverflow(dbp, h, indx)->pgno;
             if ((ret = __db_31_offdup(dbp, real_name, fhp, flags_isset(flags, DB_DUPSORT) ? 1 : 0, &pgno)) !=
                 0)

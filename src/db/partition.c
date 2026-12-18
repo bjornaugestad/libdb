@@ -1598,7 +1598,7 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
                 goto err;
             rp->len = key->size;
             memcpy(rp->data, key->data, key->size);
-            B_TSET(rp->type, B_KEYDATA);
+            b_tset(&(rp->type), B_KEYDATA);
         }
 vrfy:
         if ((t_ret = __db_verify(*pdbp, ip, (*pdbp)->fname, NULL, handle, callback, lp, rp,

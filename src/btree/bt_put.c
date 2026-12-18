@@ -106,10 +106,10 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
         bo = (BOVERFLOW *)bk;
     } else {
         bk = &tbk;
-        B_TSET(bk->type, B_KEYDATA);
+        b_tset(&(bk->type), B_KEYDATA);
         bk->len = 0;
     }
-    if (B_TYPE(bk->type) == B_OVERFLOW) {
+    if (b_type(bk->type) == B_OVERFLOW) {
         /*
          * In the case of an overflow record, we shift things around
          * in the current record rather than allocate a separate copy.
@@ -189,7 +189,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
 
     /* Count the key once. */
     BKEYDATA *bk = get_bkeydata(dbp, h, indx);
-    sz += B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
+    sz += b_type(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
 
     /*
      * Sum up all the data items.
@@ -202,7 +202,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
     db_indx_t cnt = op == DB_CURRENT ? 0 : 1;
     for (db_indx_t first = indx; indx < NUM_ENT(h) && inp[first] == inp[indx]; ++cnt, indx += P_INDX) {
         bk = get_bkeydata(dbp, h, indx + O_INDX);
-        sz += B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
+        sz += b_type(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
     }
 
     /*
@@ -238,7 +238,7 @@ static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_
     BOVERFLOW bo;
 
     UMRW_SET(bo.unused1);
-    B_TSET(bo.type, type);
+    b_tset(&(bo.type), type);
     UMRW_SET(bo.unused2);
 
     /*
@@ -316,14 +316,14 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
          */
         bk = get_bkeydata(dbp, h, dindx + 1);
         hdr.data = bk;
-        hdr.size = B_TYPE(bk->type) == B_KEYDATA ? bkeydata_size(bk->len) : BOVERFLOW_SIZE;
-        if (dbp->dup_compare == NULL && B_DISSET(bk->type)) {
+        hdr.size = b_type(bk->type) == B_KEYDATA ? bkeydata_size(bk->len) : BOVERFLOW_SIZE;
+        if (dbp->dup_compare == NULL && b_disset(bk->type)) {
             /*
              * Unsorted dups, i.e. recno page, and we have
              * a deleted entry, don't move it, but if it was
              * an overflow entry, we need to free those pages.
              */
-            if (B_TYPE(bk->type) == B_OVERFLOW &&
+            if (b_type(bk->type) == B_OVERFLOW &&
                 (ret = __db_doff(dbc, (get_boverflow(dbp, h, dindx + 1))->pgno)) != 0)
                 goto err;
         } else {
@@ -376,7 +376,7 @@ static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_
      * that we're not replacing.
      */
     BKEYDATA *bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
-    uint32_t nbytes = B_TYPE(bk->type) == B_OVERFLOW ? ((BOVERFLOW *)bk)->tlen : bk->len;
+    uint32_t nbytes = b_type(bk->type) == B_OVERFLOW ? ((BOVERFLOW *)bk)->tlen : bk->len;
 
     return (__db_partsize(nbytes, data));
 }
@@ -401,7 +401,7 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
 
     DB *dbp = dbc->dbp;
     *revivep = 0;
-    if (TYPE(h) != P_LBTREE || key == NULL || !B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type))
+    if (TYPE(h) != P_LBTREE || key == NULL || !b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type))
         return 0;
 
     db_indx_t *inp = p_inp(dbp, h);
@@ -410,7 +410,7 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
         return 0;
 
     BKEYDATA *bk = get_bkeydata(dbp, h, indx);
-    if (B_TYPE(bk->type) == B_KEYDATA) {
+    if (b_type(bk->type) == B_KEYDATA) {
         /* A zero-length DBT may have NULL data: no memcmp then. */
         *revivep =
             bk->len != key->size || (key->size != 0 && memcmp(bk->data, key->data, key->size) != 0);
@@ -496,7 +496,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
          * it is an append. Avoid deleting and re-creating the entire
          * offpage item.
          */
-        if (B_TYPE(bk->type) == B_OVERFLOW && data->doff == ((BOVERFLOW *)bk)->tlen) {
+        if (b_type(bk->type) == B_OVERFLOW && data->doff == ((BOVERFLOW *)bk)->tlen) {
             /*
              * If the cursor has not already cached the last page
              * in the offpage chain. We need to walk the chain
@@ -599,7 +599,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         bigkey = 0;
         if (op == DB_CURRENT) {
             bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
-            if (B_TYPE(bk->type) == B_KEYDATA)
+            if (b_type(bk->type) == B_KEYDATA)
                 have_bytes = bkeydata_psize(bk->len);
             else
                 have_bytes = BOVERFLOW_PSIZE;
@@ -628,7 +628,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         if (revive) {
             bigkey = key->size > cp->ovflsize;
             bk = get_bkeydata(dbp, h, indx);
-            have_bytes = B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
+            have_bytes = b_type(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
             need_bytes = bigkey ? BOVERFLOW_PSIZE : bkeydata_psize(key->size);
             if (have_bytes < need_bytes)
                 needed += need_bytes - have_bytes;
@@ -776,7 +776,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             memset(&bk_hdr, 0, sizeof(bk_hdr));
             if (bigkey) {
                 memset(&bo, 0, sizeof(bo));
-                B_TSET(bo.type, B_OVERFLOW);
+                b_tset(&(bo.type), B_OVERFLOW);
                 if ((ret = __db_poff(dbc, key, &bo.pgno)) != 0)
                     return ret;
                 bo.tlen = key->size;
@@ -802,7 +802,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
          * the record count.
          */
         if (TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP)
-            was_deleted = B_DISSET(bk->type);
+            was_deleted = b_disset(bk->type);
 
         /*
          * 4. Delete and re-add the data item.
@@ -813,7 +813,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
          * because we're going to immediately re-add the item into the
          * same slot.
          */
-        if (bigdata || B_TYPE(bk->type) != B_KEYDATA) {
+        if (bigdata || b_type(bk->type) != B_KEYDATA) {
             /*
              * If streaming, don't delete the overflow item,
              * just delete the item pointing to the overflow item.
@@ -848,7 +848,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         ret = __bam_ovput(dbc, B_OVERFLOW, PGNO_INVALID, h, indx, data);
     } else {
         if (flags_isset(flags, BI_DELETED)) {
-            B_TSET_DELETED(bk_tmp.type, B_KEYDATA);
+            b_tset_deleted(&(bk_tmp.type), B_KEYDATA);
             bk_tmp.len = data->size;
             bk_hdr.data = &bk_tmp;
             bk_hdr.size = SSZA(BKEYDATA, data);
@@ -917,7 +917,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
     uint32_t len = bk->len;
     uint8_t *dp = bk->data;
     uint8_t type = bk->type;
-    typeflag = B_DISSET(type);
+    typeflag = b_disset(type);
 
     /* Log the change. */
     if (DBC_LOGGING(dbc)) {
@@ -1027,7 +1027,7 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
     } else {
         bk = (BKEYDATA *)t;
         bk->len = data->size;
-        B_TSET(bk->type, type);
+        b_tset(&(bk->type), type);
         if (bk->len != 0)
             memcpy(bk->data, data->data, bk->len);
     }
@@ -1050,7 +1050,7 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
     bi = get_binternal(dbp, h, indx);
     bn = (BINTERNAL *)hdr->data;
 
-    if (B_TYPE(bi->type) == B_OVERFLOW &&
+    if (b_type(bi->type) == B_OVERFLOW &&
         (ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
         return ret;
 

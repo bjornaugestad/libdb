@@ -89,7 +89,10 @@ typedef uint16_t db_indx_t;
 #define B_DUPLICATE 2
 #define B_OVERFLOW 3
 #define B_DELETE 0x80
-#define B_TYPE(t) ((t) & ~B_DELETE)
+static inline int b_type(int t)
+{
+    return t & ~B_DELETE;
+}
 
 #define HEAP_RECSPLIT 0x01
 #define HEAP_RECFIRST 0x02
@@ -265,10 +268,10 @@ uint32_t indx;
         if ((size_t)off + SSZA(BKEYDATA, data) > pgsize)
             return DB_PAGE_NOTFOUND;
         bk = get_bkeydata(dbp, h, indx);
-        if (B_TYPE(bk->type) == B_OVERFLOW || B_TYPE(bk->type) == B_DUPLICATE) {
+        if (b_type(bk->type) == B_OVERFLOW || b_type(bk->type) == B_DUPLICATE) {
             if ((size_t)off + BOVERFLOW_SIZE > pgsize)
                 return DB_PAGE_NOTFOUND;
-        } else if (B_TYPE(bk->type) == B_KEYDATA) {
+        } else if (b_type(bk->type) == B_KEYDATA) {
             if ((size_t)off + SSZA(BKEYDATA, data) + bk->len > pgsize)
                 return DB_PAGE_NOTFOUND;
         } else
@@ -379,7 +382,7 @@ void harness(void)
             }
         } else { /* P_LBTREE / P_LDUP / P_LRECNO */
             BKEYDATA *bk = get_bkeydata(&db, h, indx);
-            if (B_TYPE(bk->type) == B_OVERFLOW || B_TYPE(bk->type) == B_DUPLICATE) {
+            if (b_type(bk->type) == B_OVERFLOW || b_type(bk->type) == B_DUPLICATE) {
                 __CPROVER_assert(__CPROVER_r_ok(bk, BOVERFLOW_SIZE),
                                  "okitem-safe BTREE: BOVERFLOW header on-page");
             } else { /* B_KEYDATA (okitem rejected any other type) */

@@ -277,7 +277,7 @@ int __ham_dup_convert(DBC *dbc)
         /* Simple case, one key on page; move it to dup page. */
         memcpy(&ho, p_entry(dbp, hcp->page, H_DATAINDEX(hcp->indx)), HOFFPAGE_SIZE);
         UMRW_SET(bo.unused1);
-        B_TSET(bo.type, ho.type);
+        b_tset(&(bo.type), ho.type);
         UMRW_SET(bo.unused2);
         bo.pgno = ho.pgno;
         bo.tlen = ho.tlen;

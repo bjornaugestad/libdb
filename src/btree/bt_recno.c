@@ -230,7 +230,7 @@ retry:
      * delete records they never created, the latter is an error because
      * if the record was "deleted", we could never have found it.
      */
-    if (B_DISSET(get_bkeydata(dbp, cp->page, cp->indx)->type)) {
+    if (b_disset(get_bkeydata(dbp, cp->page, cp->indx)->type)) {
         ret = DB_KEYEMPTY;
         goto err;
     }
@@ -305,7 +305,7 @@ retry:
         if ((ret = __bam_ditem(dbc, cp->page, cp->indx)) != 0)
             goto err;
 
-        B_TSET_DELETED(bk.type, B_KEYDATA);
+        b_tset_deleted(&(bk.type), B_KEYDATA);
         bk.len = 0;
         DB_INIT_DBT(hdr, &bk, SSZA(BKEYDATA, data));
         DB_INIT_DBT(data, "", 0);
@@ -508,7 +508,7 @@ retry:
          * walking through off-page duplicates, and fail if they were
          * requested explicitly by the application.
          */
-        if (B_DISSET(get_bkeydata(dbp, cp->page, cp->indx)->type))
+        if (b_disset(get_bkeydata(dbp, cp->page, cp->indx)->type))
             switch (flags) {
             case DB_NEXT:
             case DB_PREV:
@@ -1256,7 +1256,7 @@ retry: /* Find the slot for insertion. */
         goto err;
 
     if (exact && flags == DB_NOOVERWRITE && !CD_ISSET(cp) &&
-        !B_DISSET(get_bkeydata(dbc->dbp, cp->page, cp->indx)->type)) {
+        !b_disset(get_bkeydata(dbc->dbp, cp->page, cp->indx)->type)) {
         ret = DB_KEYEXIST;
         goto err;
     }

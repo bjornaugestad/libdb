@@ -79,7 +79,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
     case P_LDUP:
     case P_LRECNO:
         bk = get_bkeydata(dbp, h, indx);
-        if (B_TYPE(bk->type) == B_OVERFLOW)
+        if (b_type(bk->type) == B_OVERFLOW)
             bo = (BOVERFLOW *)bk;
         else {
             pg_dbt.app_data = NULL;
@@ -113,7 +113,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
         }
 
         bi = get_binternal(dbp, h, indx);
-        if (B_TYPE(bi->type) == B_OVERFLOW) {
+        if (b_type(bi->type) == B_OVERFLOW) {
             DB_ASSERT(dbp->env, bi->len == BOVERFLOW_SIZE);
             bo = (BOVERFLOW *)(bi->data);
         } else {

@@ -695,12 +695,12 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             break;
         case P_LBTREE:
             sp = PR_ENTRY(dbp, h, i, data);
-            deleted = i % 2 == 0 && B_DISSET(get_bkeydata(dbp, h, i + O_INDX)->type);
+            deleted = i % 2 == 0 && b_disset(get_bkeydata(dbp, h, i + O_INDX)->type);
             break;
         case P_LDUP:
         case P_LRECNO:
             sp = PR_ENTRY(dbp, h, i, data);
-            deleted = B_DISSET(get_bkeydata(dbp, h, i)->type);
+            deleted = b_disset(get_bkeydata(dbp, h, i)->type);
             break;
         default:
             goto type_err;
@@ -762,7 +762,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             if (f_isset(dbp->flags, DB_AM_RECNUM))
                 __db_msgadd(env, mbp, "count: %4lu ", (u_long)bi->nrecs);
             __db_msgadd(env, mbp, "pgno: %4lu type: %lu ", (u_long)bi->pgno, (u_long)bi->type);
-            switch (B_TYPE(bi->type)) {
+            switch (b_type(bi->type)) {
             case B_KEYDATA:
                 __db_prbytes(env, mbp, bi->data, bi->len);
                 break;
@@ -772,7 +772,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
                 break;
             default:
                 DB_MSGBUF_FLUSH(env, mbp);
-                __db_msg(env, "ILLEGAL BINTERNAL TYPE: %lu", (u_long)B_TYPE(bi->type));
+                __db_msg(env, "ILLEGAL BINTERNAL TYPE: %lu", (u_long)b_type(bi->type));
                 ret = EINVAL;
                 break;
             }
@@ -786,7 +786,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         case P_LDUP:
         case P_LRECNO:
             bk = sp;
-            switch (B_TYPE(bk->type)) {
+            switch (b_type(bk->type)) {
             case B_KEYDATA:
                 __db_prbytes(env, mbp, bk->data, bk->len);
                 break;
@@ -797,7 +797,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             default:
                 DB_MSGBUF_FLUSH(env, mbp);
                 __db_msg(env, "ILLEGAL DUPLICATE/LBTREE/LRECNO TYPE: %lu",
-                         (u_long)B_TYPE(bk->type));
+                         (u_long)b_type(bk->type));
                 ret = EINVAL;
                 break;
             }
@@ -884,7 +884,7 @@ static void __db_proff(ENV *env, DB_MSGBUF *mbp, void *vp)
     BOVERFLOW *bo;
 
     bo = vp;
-    switch (B_TYPE(bo->type)) {
+    switch (b_type(bo->type)) {
     case B_OVERFLOW:
         __db_msgadd(env, mbp, "overflow: total len: %4lu page: %4lu", (u_long)bo->tlen,
                     (u_long)bo->pgno);

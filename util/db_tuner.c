@@ -377,7 +377,7 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
         if ((indx + P_INDX) < top && inp[indx] == inp[indx + P_INDX]) {
 
             /* Ignore deleted items. */
-            if (B_DISSET(get_bkeydata(dbp, h, indx)->type))
+            if (b_disset(get_bkeydata(dbp, h, indx)->type))
                 continue;
 
             /*  Count the key once. */
@@ -385,7 +385,7 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
 
             for (findx = indx; indx < top && inp[findx] == inp[indx]; indx += P_INDX) {
                 /* Ignore deleted items. */
-                if (B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type))
+                if (b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type))
                     continue;
                 /* Count all the data items. */
                 onpd_sz += item_space(dbp, h, indx + O_INDX);
@@ -405,18 +405,18 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
         } else {
             in_data_type = INSERT_NORMAL;
             /* Ignore deleted items. */
-            if (B_DISSET(get_bkeydata(dbp, h, indx)->type))
+            if (b_disset(get_bkeydata(dbp, h, indx)->type))
                 continue;
 
             /* First consider key. */
             key_sz = item_size(dbp, h, indx);
 
             /* Ignore deleted items. */
-            if (B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type))
+            if (b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type))
                 continue;
 
             /* next consider data.*/
-            if (B_TYPE(get_bkeydata(dbp, h, indx + O_INDX)->type) == B_DUPLICATE) {
+            if (b_type(get_bkeydata(dbp, h, indx + O_INDX)->type) == B_DUPLICATE) {
                 /*
                  * Off-page duplicate set is not handled here
                  * but on the duplicate pages.
@@ -518,7 +518,7 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
          */
         if (indx == findx) {
             /* Ignore deleted items. */
-            if (B_DISSET(get_bkeydata(dbp, h, indx)->type))
+            if (b_disset(get_bkeydata(dbp, h, indx)->type))
                 continue;
 
             key_sz = item_size(dbp, h, indx);
@@ -537,7 +537,7 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
         }
 
         /* Ignore deleted items. */
-        if (B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type))
+        if (b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type))
             continue;
 
         data_sz = item_size(dbp, h, indx + O_INDX);
@@ -677,7 +677,7 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
 
     for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
         /* Ignore deleted items. */
-        if (B_DISSET(get_bkeydata(dbp, h, indx)->type))
+        if (b_disset(get_bkeydata(dbp, h, indx)->type))
             continue;
 
         data_sz = item_size(dbp, h, indx);
@@ -986,7 +986,7 @@ static int sum_opd_page_data_entries(DB *dbp, PAGE *h)
 
     for (i = 0; i < NUM_ENT(h); i += O_INDX) {
         /* Ignore deleted items. */
-        if (B_DISSET(get_bkeydata(dbp, h, i)->type))
+        if (b_disset(get_bkeydata(dbp, h, i)->type))
             continue;
         sz += item_space(dbp, h, i);
     }
@@ -997,7 +997,7 @@ static int sum_opd_page_data_entries(DB *dbp, PAGE *h)
 /* The space used by one item in a page. */
 static int item_space(DB *dbp, PAGE *h, db_indx_t indx)
 {
-    return (B_TYPE(get_bkeydata(dbp, h, indx)->type) == B_KEYDATA
+    return (b_type(get_bkeydata(dbp, h, indx)->type) == B_KEYDATA
                 ? bkeydata_psize(get_bkeydata(dbp, h, indx)->len)
                 : bkeydata_psize(get_boverflow(dbp, h, indx)->tlen));
 }
@@ -1005,7 +1005,7 @@ static int item_space(DB *dbp, PAGE *h, db_indx_t indx)
 /* The actual length of a item. */
 static int item_size(DB *dbp, PAGE *h, db_indx_t indx)
 {
-    return (B_TYPE(get_bkeydata(dbp, h, indx)->type) == B_KEYDATA
+    return (b_type(get_bkeydata(dbp, h, indx)->type) == B_KEYDATA
                 ? get_bkeydata(dbp, h, indx)->len
                 : get_boverflow(dbp, h, indx)->tlen);
 }

@@ -284,7 +284,7 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
                 return DB_MPOOL_RETRY;
             OPT_BI(indx, bi);
             /* An overflow key would need another page.  Bail. */
-            if (B_TYPE(bi->type) != B_KEYDATA)
+            if (b_type(bi->type) != B_KEYDATA)
                 return DB_MPOOL_RETRY;
             pg_dbt.app_data = NULL;
             pg_dbt.data = bi->data;
@@ -1527,11 +1527,11 @@ found:
     if (flags_isset(flags, SR_DELNO)) {
         deloffset = TYPE(h) == P_LBTREE ? O_INDX : 0;
         if (flags_isset(flags, SR_DUPLAST))
-            while (B_DISSET(get_bkeydata(dbp, h, indx + deloffset)->type) && indx > 0 &&
+            while (b_disset(get_bkeydata(dbp, h, indx + deloffset)->type) && indx > 0 &&
                    inp[indx] == inp[indx - adjust])
                 indx -= adjust;
         else
-            while (B_DISSET(get_bkeydata(dbp, h, indx + deloffset)->type) &&
+            while (b_disset(get_bkeydata(dbp, h, indx + deloffset)->type) &&
                    indx < (db_indx_t)(NUM_ENT(h) - adjust) && inp[indx] == inp[indx + adjust])
                 indx += adjust;
 
@@ -1539,7 +1539,7 @@ found:
          * If we weren't able to find a non-deleted duplicate, return
          * DB_NOTFOUND.
          */
-        if (B_DISSET(get_bkeydata(dbp, h, indx + deloffset)->type)) {
+        if (b_disset(get_bkeydata(dbp, h, indx + deloffset)->type)) {
             ret = DB_NOTFOUND;
             goto err;
         }
@@ -1554,7 +1554,7 @@ found:
             DB_ASSERT(env, TYPE(h) == P_LBTREE);
 
             for (i = 0; i < indx; i += P_INDX)
-                if (!B_DISSET(get_bkeydata(dbp, h, i + O_INDX)->type))
+                if (!b_disset(get_bkeydata(dbp, h, i + O_INDX)->type))
                     ++recno;
 
             /* Correct the number for a 0-base. */

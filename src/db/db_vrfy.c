@@ -2116,7 +2116,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
          * it can't be considered to have a verifiable
          * length, so it's not possible to certify it as safe.
          */
-        switch (B_TYPE(bk->type)) {
+        switch (b_type(bk->type)) {
         case B_KEYDATA:
             len = bk->len;
             break;
@@ -2399,7 +2399,7 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
         bkdata = get_bkeydata(dbp, master, i + O_INDX);
 
         /* Get the subdatabase name. */
-        if (B_TYPE(bkkey->type) == B_OVERFLOW) {
+        if (b_type(bkkey->type) == B_OVERFLOW) {
             /*
              * We can, in principle anyway, have a subdb
              * name so long it overflows.  Ick.
@@ -2418,7 +2418,7 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
                 ovfl_bufsz = key.size + 1;
             }
             subdbname[key.size] = '\0';
-        } else if (B_TYPE(bkkey->type) == B_KEYDATA) {
+        } else if (b_type(bkkey->type) == B_KEYDATA) {
             if (ovfl_bufsz < (uint32_t)bkkey->len + 1) {
                 if ((ret = __os_realloc(env, bkkey->len + 1, &subdbname)) != 0)
                     goto err;

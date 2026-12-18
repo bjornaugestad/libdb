@@ -107,7 +107,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
     }
 
     if (hdr == NULL) {
-        B_TSET(bk.type, B_KEYDATA);
+        b_tset(&(bk.type), B_KEYDATA);
         bk.len = data == NULL ? 0 : data->size;
 
         thdr.data = &bk;

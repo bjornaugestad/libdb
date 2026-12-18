@@ -260,7 +260,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     for (i = 0; i < NUM_ENT(h); i++) {
         bk = get_bkeydata(dbp, h, i);
         /* KEYEMPTY.  Go on. */
-        if (B_DISSET(bk->type))
+        if (b_disset(bk->type))
             continue;
         if (bk->type == B_OVERFLOW)
             len = ((BOVERFLOW *)bk)->tlen;
@@ -602,7 +602,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          * If the end already has a sign other than 0, do nothing--
          * it's an overlap that we'll catch later.
          */
-        switch (B_TYPE(bk->type)) {
+        switch (b_type(bk->type)) {
         case B_KEYDATA:
             if (TYPE(h) == P_IBTREE)
                 /* It's a BINTERNAL. */
@@ -651,7 +651,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          * There should be no deleted items in a quiescent tree,
          * except in recno.
          */
-        if (B_DISSET(bk->type) && TYPE(h) != P_LRECNO) {
+        if (b_disset(bk->type) && TYPE(h) != P_LRECNO) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1053", "Page %lu: item %lu marked deleted", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
@@ -661,7 +661,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          * Check the type and such of bk--make sure it's reasonable
          * for the pagetype.
          */
-        switch (B_TYPE(bk->type)) {
+        switch (b_type(bk->type)) {
         case B_KEYDATA:
             /*
              * This is a normal, non-overflow BKEYDATA or BINTERNAL.
@@ -693,7 +693,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         case B_OVERFLOW:
             bo = (TYPE(h) == P_IBTREE) ? (BOVERFLOW *)(((BINTERNAL *)bk)->data) : (BOVERFLOW *)bk;
 
-            if (B_TYPE(bk->type) == B_OVERFLOW) {
+            if (b_type(bk->type) == B_OVERFLOW) {
                 if (TYPE(h) == P_IBTREE && bk->len != BOVERFLOW_SIZE) {
                     EPRINT((env,
                             DB_STR_A("1173", "Page %lu: bad length %u in B_OVERFLOW item %lu",
@@ -724,7 +724,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             }
 
             child.pgno = bo->pgno;
-            child.type = (B_TYPE(bk->type) == B_OVERFLOW ? V_OVERFLOW : V_DUPLICATE);
+            child.type = (b_type(bk->type) == B_OVERFLOW ? V_OVERFLOW : V_DUPLICATE);
             child.tlen = bo->tlen;
             if ((ret = __db_vrfy_childput(vdp, pgno, &child)) != 0)
                 goto err;
@@ -732,7 +732,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         default:
             isbad = 1;
             EPRINT((env, DB_STR_A("1058", "Page %lu: item %lu of invalid type %lu", "%lu %lu %lu"),
-                    (u_long)pgno, (u_long)i, (u_long)B_TYPE(bk->type)));
+                    (u_long)pgno, (u_long)i, (u_long)b_type(bk->type)));
             break;
         }
     }
@@ -958,7 +958,7 @@ retry:
         switch (TYPE(h)) {
         case P_IBTREE:
             bi = get_binternal(dbp, h, i);
-            if (B_TYPE(bi->type) == B_OVERFLOW) {
+            if (b_type(bi->type) == B_OVERFLOW) {
                 bo = (BOVERFLOW *)(bi->data);
                 goto overflow;
             } else {
@@ -988,7 +988,7 @@ retry:
         case P_LBTREE:
         case P_LDUP:
             bk = get_bkeydata(dbp, h, i);
-            if (B_TYPE(bk->type) == B_OVERFLOW) {
+            if (b_type(bk->type) == B_OVERFLOW) {
                 bo = (BOVERFLOW *)bk;
                 goto overflow;
             } else {
@@ -2136,7 +2136,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
          * We only print deleted items if DB_AGGRESSIVE is set.
          */
         bk = get_bkeydata(dbp, h, i);
-        if (!flags_isset(flags, DB_AGGRESSIVE) && B_DISSET(bk->type))
+        if (!flags_isset(flags, DB_AGGRESSIVE) && b_disset(bk->type))
             continue;
 
         /*
@@ -2174,7 +2174,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
         }
 
         beg = end = inp[i];
-        switch (B_TYPE(bk->type)) {
+        switch (b_type(bk->type)) {
         case B_DUPLICATE:
             if (pgtype == P_IBTREE)
                 break;
@@ -2577,7 +2577,7 @@ static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, 
     *freedbtp = 0;
 
     bk = get_bkeydata(dbp, h, i);
-    if (B_TYPE(bk->type) == B_OVERFLOW) {
+    if (b_type(bk->type) == B_OVERFLOW) {
         if (!ovflok)
             return 0;
 

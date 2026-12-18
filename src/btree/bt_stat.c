@@ -316,7 +316,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
         for (indx = 0; indx < top; indx += P_INDX) {
             type = get_bkeydata(dbp, h, indx + O_INDX)->type;
             /* Ignore deleted items. */
-            if (B_DISSET(type))
+            if (b_disset(type))
                 continue;
 
             /* Ignore duplicate keys. */
@@ -324,7 +324,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
                 ++sp->bt_nkeys;
 
             /* Ignore off-page duplicates. */
-            if (B_TYPE(type) != B_DUPLICATE)
+            if (b_type(type) != B_DUPLICATE)
                 ++sp->bt_ndata;
         }
 
@@ -350,7 +350,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
             } else
                 for (indx = 0; indx < top; indx += O_INDX) {
                     type = get_bkeydata(dbp, h, indx)->type;
-                    if (!B_DISSET(type)) {
+                    if (!b_disset(type)) {
                         ++sp->bt_ndata;
                         ++sp->bt_nkeys;
                     }
@@ -371,7 +371,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 
         /* Correct for deleted items. */
         for (indx = 0; indx < top; indx += O_INDX)
-            if (!B_DISSET(get_bkeydata(dbp, h, indx)->type))
+            if (!b_disset(get_bkeydata(dbp, h, indx)->type))
                 ++sp->bt_ndata;
 
         ++sp->bt_dup_pg;
@@ -515,7 +515,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     case P_IBTREE:
         for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
             bi = get_binternal(dbp, h, indx);
-            if (B_TYPE(bi->type) == B_OVERFLOW &&
+            if (b_type(bi->type) == B_OVERFLOW &&
                 (ret = __db_traverse_big(dbc, ((BOVERFLOW *)bi->data)->pgno, callback, cookie)) !=
                     0)
                 goto err;
@@ -534,18 +534,18 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
         inp = p_inp(dbp, h);
         for (indx = 0; indx < NUM_ENT(h); indx += P_INDX) {
             bk = get_bkeydata(dbp, h, indx);
-            if (B_TYPE(bk->type) == B_OVERFLOW &&
+            if (b_type(bk->type) == B_OVERFLOW &&
                 (indx + P_INDX >= NUM_ENT(h) || inp[indx] != inp[indx + P_INDX])) {
                 if ((ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,
                                              cookie)) != 0)
                     goto err;
             }
             bk = get_bkeydata(dbp, h, indx + O_INDX);
-            if (B_TYPE(bk->type) == B_DUPLICATE &&
+            if (b_type(bk->type) == B_DUPLICATE &&
                 (ret = __bam_traverse(dbc, mode, get_boverflow(dbp, h, indx + O_INDX)->pgno,
                                       callback, cookie)) != 0)
                 goto err;
-            if (B_TYPE(bk->type) == B_OVERFLOW &&
+            if (b_type(bk->type) == B_OVERFLOW &&
                 (ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx + O_INDX)->pgno, callback,
                                          cookie)) != 0)
                 goto err;
@@ -555,7 +555,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     case P_LRECNO:
         for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
             bk = get_bkeydata(dbp, h, indx);
-            if (B_TYPE(bk->type) == B_OVERFLOW &&
+            if (b_type(bk->type) == B_OVERFLOW &&
                 (ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,
                                          cookie)) != 0)
                 goto err;

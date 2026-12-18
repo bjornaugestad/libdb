@@ -130,7 +130,7 @@ static int __bam_getlte(DBC *, DBT *, DBT *);
  */
 #undef IS_DELETED
 #define IS_DELETED(dbp, page, indx)                                                                \
-    B_DISSET(get_bkeydata(dbp, page, (indx) + (TYPE(page) == P_LBTREE ? O_INDX : 0))->type)
+    b_disset(get_bkeydata(dbp, page, (indx) + (TYPE(page) == P_LBTREE ? O_INDX : 0))->type)
 #undef IS_CUR_DELETED
 #define IS_CUR_DELETED(dbc)                                                                        \
     IS_DELETED((dbc)->dbp, ((BTREE_CURSOR *)(dbc)->internal)->page,                                \
@@ -230,7 +230,7 @@ static int __bam_isopd(DBC *dbc, db_pgno_t *pgnop)
         return 0;
 
     bo = get_boverflow(dbc->dbp, dbc->internal->page, dbc->internal->indx + O_INDX);
-    if (B_TYPE(bo->type) == B_DUPLICATE) {
+    if (b_type(bo->type) == B_DUPLICATE) {
         *pgnop = bo->pgno;
         return 1;
     }
@@ -427,7 +427,7 @@ next_pg:
          */
         if (is_key && pg_keyoff != inp[indx]) {
             bk = get_bkeydata(dbc->dbp, pg, indx);
-            if (B_TYPE(bk->type) == B_OVERFLOW) {
+            if (b_type(bk->type) == B_OVERFLOW) {
                 bo = (BOVERFLOW *)bk;
                 size = key_size = bo->tlen;
                 if (key_size > space)
@@ -498,7 +498,7 @@ get_key_space:
          * as will fit into the buffer.
          */
         bk = get_bkeydata(dbc->dbp, pg, indx + adj - 1);
-        if (B_TYPE(bk->type) == B_DUPLICATE) {
+        if (b_type(bk->type) == B_DUPLICATE) {
             bo = (BOVERFLOW *)bk;
             if (is_key) {
                 *offp-- = (int32_t)key_off;
@@ -524,7 +524,7 @@ get_key_space:
                 }
                 return ret;
             }
-        } else if (B_TYPE(bk->type) == B_OVERFLOW) {
+        } else if (b_type(bk->type) == B_OVERFLOW) {
             bo = (BOVERFLOW *)bk;
             size = bo->tlen;
             if (size > space)
@@ -740,9 +740,9 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 
     /* Set the intent-to-delete flag on the page. */
     if (TYPE(cp->page) == P_LBTREE)
-        B_DSET(get_bkeydata(dbp, cp->page, cp->indx + O_INDX)->type);
+        b_dset(&(get_bkeydata(dbp, cp->page, cp->indx + O_INDX)->type));
     else
-        B_DSET(get_bkeydata(dbp, cp->page, cp->indx)->type);
+        b_dset(&(get_bkeydata(dbp, cp->page, cp->indx)->type));
 
 err: /*
      * If we've been successful so far and the tree has record numbers,
@@ -1893,7 +1893,7 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
     }
     for (;;) {
         for (i = 0; i < NUM_ENT(h); i += O_INDX)
-            if (!B_DISSET(get_bkeydata(dbp, h, i)->type)) {
+            if (!b_disset(get_bkeydata(dbp, h, i)->type)) {
                 *allp = 0;
                 break;
             }
@@ -1944,7 +1944,7 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
      * overflow one.  A zero-length key may carry NULL data, so guard it.
      */
     bk = get_bkeydata(dbp, h, indx);
-    if (B_TYPE(bk->type) == B_KEYDATA) {
+    if (b_type(bk->type) == B_KEYDATA) {
         if (bk->len == key->size && (key->size == 0 || memcmp(bk->data, key->data, key->size) == 0))
             return 0;
     } else {
@@ -1962,7 +1962,7 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
      * tree root.  The tree holds data only; the key is this parent slot.
      */
     bo = get_boverflow(dbp, h, indx + O_INDX);
-    if (B_TYPE(bo->type) == B_DUPLICATE) {
+    if (b_type(bo->type) == B_DUPLICATE) {
         if ((ret = __bam_opd_alldel(dbc, bo->pgno, &all)) != 0)
             return ret;
         *gonep = all;
@@ -1978,7 +1978,7 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
     for (; indx > 0 && inp[indx - P_INDX] == inp[cp->indx]; indx -= P_INDX)
         ;
     for (all = 1; indx < NUM_ENT(h) && inp[indx] == inp[cp->indx]; indx += P_INDX)
-        if (!B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type)) {
+        if (!b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type)) {
             all = 0;
             break;
         }
@@ -2015,7 +2015,7 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
 
     bk = get_bkeydata(dbp, h, indx);
     bigkey = key->size > cp->ovflsize;
-    have = B_TYPE(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
+    have = b_type(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
     need = bigkey ? BOVERFLOW_PSIZE : bkeydata_psize(key->size);
     if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
@@ -2037,7 +2037,7 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
     memset(&bk_hdr, 0, sizeof(bk_hdr));
     if (bigkey) {
         memset(&bo, 0, sizeof(bo));
-        B_TSET(bo.type, B_OVERFLOW);
+        b_tset(&(bo.type), B_OVERFLOW);
         if ((ret = __db_poff(dbc, key, &bo.pgno)) != 0)
             return ret;
         bo.tlen = key->size;
@@ -2096,12 +2096,12 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
 
     /* Off-page: the B_DUPLICATE data slot flags a lone (unshared) key. */
     bop = get_boverflow(dbp, h, indx + O_INDX);
-    if (B_TYPE(bop->type) == B_DUPLICATE)
+    if (b_type(bop->type) == B_DUPLICATE)
         return (__bam_rekey_slot(dbc, key));
 
     /* On-page set: the members share the key item at inp[indx]. */
     bk = get_bkeydata(dbp, h, indx);
-    if (B_TYPE(bk->type) != B_KEYDATA)
+    if (b_type(bk->type) != B_KEYDATA)
         return 0; /* Overflow shared key: leave it (see above). */
 
     bigkey = key->size > cp->ovflsize;
@@ -2836,7 +2836,7 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
                 }
                 break;
             }
-            if (B_TYPE(bk->type) == B_OVERFLOW) {
+            if (b_type(bk->type) == B_OVERFLOW) {
                 bo = (BOVERFLOW *)bk;
                 size = bo->tlen;
                 if (size > space) {

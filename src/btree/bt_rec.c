@@ -1354,14 +1354,14 @@ int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         indx = argp->indx + (TYPE(pagep) == P_LBTREE ? O_INDX : 0);
-        B_DSET(get_bkeydata(file_dbp, pagep, indx)->type);
+        b_dset(&(get_bkeydata(file_dbp, pagep, indx)->type));
 
         LSN(pagep) = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         indx = argp->indx + (TYPE(pagep) == P_LBTREE ? O_INDX : 0);
-        B_DCLR(get_bkeydata(file_dbp, pagep, indx)->type);
+        b_dclr(&(get_bkeydata(file_dbp, pagep, indx)->type));
 
         if ((ret = __bam_ca_delete(file_dbp, argp->pgno, argp->indx, 0, NULL)) != 0)
             goto out;
@@ -1486,7 +1486,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
 
         /* Reset the deleted flag, if necessary. */
         if (argp->isdeleted)
-            B_DSET(get_bkeydata(file_dbp, pagep, argp->indx)->type);
+            b_dset(&(get_bkeydata(file_dbp, pagep, argp->indx)->type));
 
         LSN(pagep) = argp->lsn;
     }

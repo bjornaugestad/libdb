@@ -65,7 +65,7 @@ static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, int *pgs
     DB *dbp = dbc->dbp;
     if (TYPE(pg) == P_IBTREE) {
         BINTERNAL *bi = get_binternal(dbp, pg, indx);
-        if (B_TYPE(bi->type) == B_OVERFLOW) {
+        if (b_type(bi->type) == B_OVERFLOW) {
             bo = (BOVERFLOW *)(bi->data);
             pgnop = &bo->pgno;
             tlen = bo->tlen;
@@ -105,7 +105,7 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
     for (db_indx_t i = 0; i < NUM_ENT(*ppg); i++) {
         db_pgno_t pgno;
         BOVERFLOW *bo = get_boverflow(dbp, *ppg, i);
-        if (B_TYPE(bo->type) == B_KEYDATA)
+        if (b_type(bo->type) == B_KEYDATA)
             continue;
         c_data->compact_pages_examine++;
         if (bo->pgno > c_data->compact_truncate) {
@@ -133,7 +133,7 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
             bo = get_boverflow(dbp, *ppg, i);
         }
 
-        if (B_TYPE(bo->type) == B_OVERFLOW) {
+        if (b_type(bo->type) == B_OVERFLOW) {
             if ((ret = __db_truncate_overflow(dbc, bo->pgno, have_lock ? NULL : ppg, c_data, pgs_donep)) != 0)
                 goto err;
             continue;
@@ -425,7 +425,7 @@ no_key:
             len = bi->len;
         }
     }
-    if (B_TYPE(bi->type) == B_OVERFLOW) {
+    if (b_type(bi->type) == B_OVERFLOW) {
         BOVERFLOW *bo = (BOVERFLOW *)data;
         ret = __db_goff(dbc, start, bo->tlen, bo->pgno, &start->data, &start->ulen);
     } else
@@ -969,7 +969,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
         indx -= adj;
     }
     BKEYDATA *bk = get_bkeydata(dbp, npg, indx);
-    uint32_t len = (B_TYPE(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
+    uint32_t len = (b_type(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
     size_t (*func)(DB *, const DBT *, const DBT *);
     if (indx != 0 && binternal_size(len) >= pfree) {
         if (f_isset(dbc->flags, DBC_OPD)) {
@@ -987,7 +987,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
         indx -= adj;
 
     while (indx != 0 && binternal_size(len) >= pfree) {
-        if (B_TYPE(bk->type) != B_KEYDATA)
+        if (b_type(bk->type) != B_KEYDATA)
             goto noprefix;
         /*
          * Figure out if we can truncate this key.
@@ -996,7 +996,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
         if (func == NULL)
             goto noprefix;
         BKEYDATA *tmp_bk = get_bkeydata(dbp, npg, indx - adj);
-        if (B_TYPE(tmp_bk->type) != B_KEYDATA)
+        if (b_type(tmp_bk->type) != B_KEYDATA)
             goto noprefix;
         DBT a, b;
         memset(&a, 0, sizeof(a));
@@ -1015,7 +1015,7 @@ noprefix:
         } while (indx != 0 && ninp[indx] == ninp[indx - adj]);
 
         bk = get_bkeydata(dbp, npg, indx);
-        len = (B_TYPE(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
+        len = (b_type(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
     }
 
     /*
@@ -1067,7 +1067,7 @@ no_check:
             if (!next_dup)
                 is_dup = 0;
         } else
-            switch (B_TYPE(item->type)) {
+            switch (b_type(item->type)) {
             case B_KEYDATA:
                 hdr.data = item;
                 hdr.size = SSZA(BKEYDATA, data);
@@ -1189,7 +1189,7 @@ static int __bam_truncate_internal_overflow(DBC *dbc, PAGE *page, DB_COMPACT *c_
 
     for (db_indx_t indx = 0; indx < NUM_ENT(page); indx++) {
         BINTERNAL *bi = get_binternal(dbc->dbp, page, indx);
-        if (B_TYPE(bi->type) != B_OVERFLOW)
+        if (b_type(bi->type) != B_OVERFLOW)
             continue;
         BOVERFLOW *bo = (BOVERFLOW *)bi->data;
         if (bo->pgno > c_data->compact_truncate &&
@@ -1376,7 +1376,7 @@ fits:
              * Set bi.type according to the data's type, to ensure
              * that it is B_OVERLOW iff the data is BOVERFLOW.
              */
-            B_TSET(bi.type, fip == NULL ? bip->type : fip->type);
+            b_tset(&(bi.type), fip == NULL ? bip->type : fip->type);
             bi.pgno = bip->pgno;
             bi.nrecs = bip->nrecs;
             hdr.data = &bi;
@@ -1418,7 +1418,7 @@ fits:
             goto err;
         pind++;
         if (fip != NULL) {
-            if (B_TYPE(bip->type) == B_OVERFLOW &&
+            if (b_type(bip->type) == B_OVERFLOW &&
                 (ret = __db_doff(dbc, ((BOVERFLOW *)bip->data)->pgno)) != 0)
                 goto err;
             /* reset size to be for the record being deleted. */

@@ -558,7 +558,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
             bk = get_bkeydata(dbp, h, i);
             if ((uint8_t *)bk >= pgend)
                 continue;
-            switch (B_TYPE(bk->type)) {
+            switch (b_type(bk->type)) {
             case B_KEYDATA:
                 M_16_SWAP(bk->len);
                 break;
@@ -589,7 +589,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
             M_32_SWAP(bi->pgno);
             M_32_SWAP(bi->nrecs);
 
-            switch (B_TYPE(bi->type)) {
+            switch (b_type(bi->type)) {
             case B_KEYDATA:
                 break;
             case B_DUPLICATE:
@@ -748,7 +748,7 @@ void __db_recordswap(uint32_t op, uint32_t size, void *hdr, void *data, uint32_t
     case P_LBTREE:
     case P_LRECNO:
         bk = (BKEYDATA *)hdr;
-        switch (B_TYPE(bk->type)) {
+        switch (b_type(bk->type)) {
         case B_KEYDATA:
             M_16_SWAP(bk->len);
             break;
@@ -767,7 +767,7 @@ void __db_recordswap(uint32_t op, uint32_t size, void *hdr, void *data, uint32_t
         M_16_SWAP(bi->len);
         M_32_SWAP(bi->pgno);
         M_32_SWAP(bi->nrecs);
-        if (B_TYPE(bi->type) == B_OVERFLOW) {
+        if (b_type(bi->type) == B_OVERFLOW) {
             if (data == NULL) {
                 DB_ASSERT(NULL, size == binternal_size(BOVERFLOW_SIZE));
                 bo = (BOVERFLOW *)bi->data;

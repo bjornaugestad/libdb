@@ -2752,7 +2752,7 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
              * which it is.
              */
             bi = get_binternal(file_dbp, pagep, argp->indx);
-            if (B_TYPE(bi->type) == B_OVERFLOW) {
+            if (b_type(bi->type) == B_OVERFLOW) {
                 REC_FGET(rec.mpf, ip, argp->npgno, &npagep, out);
 
                 if (TYPE(npagep) == P_OVERFLOW)

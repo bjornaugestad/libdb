@@ -724,13 +724,31 @@ typedef struct _hoffdup {
  * delete flag is an overload of the top bit of the type byte.
  */
 #define B_DELETE (0x80)
-#define B_DCLR(t) (t) &= ~B_DELETE
-#define B_DSET(t) (t) |= B_DELETE
-#define B_DISSET(t) ((t) & B_DELETE)
+static inline uint8_t b_dclr(uint8_t *t)
+{
+    return *t &= (uint8_t)~B_DELETE;
+}
+static inline uint8_t b_dset(uint8_t *t)
+{
+    return *t |= B_DELETE;
+}
+static inline int b_disset(int t)
+{
+    return t & B_DELETE;
+}
 
-#define B_TYPE(t) ((t) & ~B_DELETE)
-#define B_TSET(t, type) ((t) = B_TYPE(type))
-#define B_TSET_DELETED(t, type) ((t) = (type) | B_DELETE)
+static inline int b_type(int t)
+{
+    return t & ~B_DELETE;
+}
+static inline uint8_t b_tset(uint8_t *t, int type)
+{
+    return *t = (uint8_t)b_type(type);
+}
+static inline uint8_t b_tset_deleted(uint8_t *t, int type)
+{
+    return *t = (uint8_t)(type | B_DELETE);
+}
 
 /*
  * The first type is B_KEYDATA, represented by the BKEYDATA structure:
@@ -790,12 +808,12 @@ static inline BOVERFLOW *get_boverflow(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 
 static inline uint16_t bitem_size(const BKEYDATA *bk)
 {
-    return B_TYPE(bk->type) != B_KEYDATA ? BOVERFLOW_SIZE : bkeydata_size(bk->len);
+    return b_type(bk->type) != B_KEYDATA ? BOVERFLOW_SIZE : bkeydata_size(bk->len);
 }
 
 static inline size_t bitem_psize(const BKEYDATA *bk)
 {
-    return B_TYPE(bk->type) != B_KEYDATA ? BOVERFLOW_PSIZE : bkeydata_psize(bk->len);
+    return b_type(bk->type) != B_KEYDATA ? BOVERFLOW_PSIZE : bkeydata_psize(bk->len);
 }
 
 /*

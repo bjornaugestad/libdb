@@ -70,7 +70,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
     switch (TYPE(h)) {
     case P_IBTREE:
         bi = get_binternal(dbp, h, indx);
-        switch (B_TYPE(bi->type)) {
+        switch (b_type(bi->type)) {
         case B_DUPLICATE:
         case B_KEYDATA:
             nbytes = binternal_size(bi->len);
@@ -118,7 +118,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
     case P_LDUP:
     case P_LRECNO:
         bk = get_bkeydata(dbp, h, indx);
-        switch (B_TYPE(bk->type)) {
+        switch (b_type(bk->type)) {
         case B_DUPLICATE:
             nbytes = BOVERFLOW_SIZE;
             break;
@@ -371,7 +371,7 @@ err:
              * The child may or may not still point at it.
              */
             bi = get_binternal(dbp, parent, 0);
-            if (B_TYPE(bi->type) == B_OVERFLOW)
+            if (b_type(bi->type) == B_OVERFLOW)
                 if ((ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
                     goto stop;
             pgno = bi->pgno;

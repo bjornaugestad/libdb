@@ -196,7 +196,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         p = p_entry(dbp, ipage, indx);
 
         bi.len = child_bi->len;
-        B_TSET(bi.type, child_bi->type);
+        b_tset(&(bi.type), child_bi->type);
         bi.pgno = PGNO(page);
         bi.nrecs = __bam_total(dbp, page);
         memcpy(p, &bi, SSZA(BINTERNAL, data));
@@ -204,13 +204,13 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
         memcpy(p, child_bi->data, child_bi->len);
 
         /* Increment the overflow ref count. */
-        if (B_TYPE(child_bi->type) == B_OVERFLOW)
+        if (b_type(child_bi->type) == B_OVERFLOW)
             if ((ret = __db_up_ovref(dbp, fhp, ((BOVERFLOW *)(child_bi->data))->pgno)) != 0)
                 return ret;
         break;
     case P_LDUP:
         child_bk = get_bkeydata(dbp, page, 0);
-        switch (B_TYPE(child_bk->type)) {
+        switch (b_type(child_bk->type)) {
         case B_KEYDATA:
             if (p_freespace(dbp, ipage) < binternal_psize(child_bk->len)) {
                 *nomemp = 1;
@@ -220,7 +220,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
             p = p_entry(dbp, ipage, indx);
 
             bi.len = child_bk->len;
-            B_TSET(bi.type, child_bk->type);
+            b_tset(&(bi.type), child_bk->type);
             bi.pgno = PGNO(page);
             bi.nrecs = __bam_total(dbp, page);
             memcpy(p, &bi, SSZA(BINTERNAL, data));
@@ -236,7 +236,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
             p = p_entry(dbp, ipage, indx);
 
             bi.len = BOVERFLOW_SIZE;
-            B_TSET(bi.type, child_bk->type);
+            b_tset(&(bi.type), child_bk->type);
             bi.pgno = PGNO(page);
             bi.nrecs = __bam_total(dbp, page);
             memcpy(p, &bi, SSZA(BINTERNAL, data));
