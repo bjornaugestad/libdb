@@ -806,34 +806,16 @@ err:
     return ret;
 }
 
-static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
+static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
 {
-    BINTERNAL *bi;
-    BKEYDATA *bk, *tmp_bk;
-    BTREE *t;
-    BTREE_CURSOR *cp, *ncp;
-    DB *dbp;
-    DBT a, b, data, hdr;
-    ENV *env;
-    EPG *epg;
-    PAGE *pg, *npg;
-    db_indx_t adj, indx, nent, *ninp, pind;
-    int32_t adjust;
-    uint32_t freespace, len, nksize, pfree, size;
-    int first_dup, is_dup, next_dup, n_ok, ret;
-    size_t (*func)(DB *, const DBT *, const DBT *);
-
-    dbp = dbc->dbp;
-    env = dbp->env;
-    t = dbp->bt_internal;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ncp = (BTREE_CURSOR *)ndbc->internal;
-    pg = cp->csp->page;
-    memset(&hdr, 0, sizeof(hdr));
-    pind = NUM_ENT(pg);
-    n_ok = 0;
-    adjust = 0;
-    ret = 0;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    BTREE *t = dbp->bt_internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
+    PAGE *pg = cp->csp->page;
+    db_indx_t pind = NUM_ENT(pg);
+    int ret = 0;
 
     /* See if we want to swap out this page. */
     if (c_data->compact_truncate != PGNO_INVALID &&
@@ -844,28 +826,28 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
             goto err;
     }
 
-    npg = ncp->csp->page;
-    nent = NUM_ENT(npg);
+    PAGE *npg = ncp->csp->page;
+    db_indx_t nent = NUM_ENT(npg);
 
     DB_ASSERT(env, nent != 0);
 
-    ninp = P_INP(dbp, npg);
+    db_indx_t *ninp = P_INP(dbp, npg);
 
     /*
      * pg is the page that is being filled, it is in the stack in cp.
      * npg is the next page, it is in the stack in ncp.
      */
-    freespace = P_FREESPACE(dbp, pg);
-
-    adj = TYPE(npg) == P_LBTREE ? P_INDX : O_INDX;
+    uint32_t freespace = P_FREESPACE(dbp, pg);
+    db_indx_t adj = TYPE(npg) == P_LBTREE ? P_INDX : O_INDX;
+    db_indx_t indx;
     /*
      * Loop through the records and find the stopping point.
      */
     for (indx = 0; indx < nent; indx += adj) {
-        bk = GET_BKEYDATA(dbp, npg, indx);
+        BKEYDATA *bk = GET_BKEYDATA(dbp, npg, indx);
 
         /* Size of the key. */
-        size = BITEM_PSIZE(bk);
+        uint32_t size = BITEM_PSIZE(bk);
 
         /* Size of the data. */
         if (TYPE(pg) == P_LBTREE)
@@ -874,7 +856,7 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
          * If we are at a duplicate set, skip ahead to see and
          * get the total size for the group.
          */
-        n_ok = adj;
+        int n_ok = adj;
         if (TYPE(pg) == P_LBTREE && indx < nent - adj && ninp[indx] == ninp[indx + adj]) {
             do {
                 /* Size of index for key reference. */
@@ -909,7 +891,7 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
     (*pgs_donep)++;
     if (TYPE(pg) != P_LBTREE && TYPE(pg) != P_LDUP) {
         if (indx == nent)
-            return (__bam_merge_pages(dbc, ndbc, c_data));
+            return __bam_merge_pages(dbc, ndbc, c_data);
         goto no_check;
     }
     /*
@@ -922,10 +904,10 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
      * need to propagate the next key to our grand parents, so we
      * see if that will fit.
      */
-    pfree = dbp->pgsize;
-    for (epg = &ncp->csp[-1]; epg >= ncp->sp; epg--)
+    uint32_t pfree = dbp->pgsize;
+    for (EPG *epg = &ncp->csp[-1]; epg >= ncp->sp; epg--)
         if ((freespace = P_FREESPACE(dbp, epg->page)) < pfree) {
-            bi = GET_BINTERNAL(dbp, epg->page, epg->indx);
+            BINTERNAL *bi = GET_BINTERNAL(dbp, epg->page, epg->indx);
             /* Add back in the key we will be deleting. */
             freespace += BINTERNAL_PSIZE(bi->len);
             if (freespace < pfree)
@@ -942,11 +924,12 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
     if (indx == nent) {
         if (ncp->csp[-1].indx != 0 || ncp->csp[-1].entries == 1 ||
             BINTERNAL_PSIZE(GET_BINTERNAL(dbp, ncp->csp[-1].page, 1)->len) <= pfree)
-            return (__bam_merge_pages(dbc, ndbc, c_data));
+            return __bam_merge_pages(dbc, ndbc, c_data);
         indx -= adj;
     }
-    bk = GET_BKEYDATA(dbp, npg, indx);
-    len = (B_TYPE(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
+    BKEYDATA *bk = GET_BKEYDATA(dbp, npg, indx);
+    uint32_t len = (B_TYPE(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
+    size_t (*func)(DB *, const DBT *, const DBT *);
     if (indx != 0 && BINTERNAL_SIZE(len) >= pfree) {
         if (f_isset(dbc->flags, DBC_OPD)) {
             if (dbp->dup_compare == __bam_defcmp)
@@ -971,16 +954,17 @@ static int __bam_merge_records( DBC *dbc,  DBC *ndbc, uint32_t factor, DB_COMPAC
          */
         if (func == NULL)
             goto noprefix;
-        tmp_bk = GET_BKEYDATA(dbp, npg, indx - adj);
+        BKEYDATA *tmp_bk = GET_BKEYDATA(dbp, npg, indx - adj);
         if (B_TYPE(tmp_bk->type) != B_KEYDATA)
             goto noprefix;
+        DBT a, b;
         memset(&a, 0, sizeof(a));
         a.size = tmp_bk->len;
         a.data = tmp_bk->data;
         memset(&b, 0, sizeof(b));
         b.size = bk->len;
         b.data = bk->data;
-        nksize = (uint32_t)func(dbp, &a, &b);
+        uint32_t nksize = (uint32_t)func(dbp, &a, &b);
         if (BINTERNAL_PSIZE(nksize) < pfree)
             break;
 noprefix:
@@ -1004,14 +988,19 @@ noprefix:
 
     /* Loop through the records and move them from npg to pg. */
 no_check:
-    is_dup = first_dup = next_dup = 0;
     pg = cp->csp->page;
     npg = ncp->csp->page;
     DB_ASSERT(env, IS_DIRTY(pg));
     DB_ASSERT(env, IS_DIRTY(npg));
     ninp = P_INP(dbp, npg);
+
+    int is_dup = 0, first_dup = 0, next_dup = 0;
+    int32_t adjust = 0;
+    DBT data, hdr;
+    memset(&hdr, 0, sizeof(hdr));
+
     do {
-        bk = GET_BKEYDATA(dbp, npg, 0);
+        BKEYDATA *item = GET_BKEYDATA(dbp, npg, 0);
         /* Figure out if we are in a duplicate group or not. */
         if ((NUM_ENT(npg) % 2) == 0) {
             if (NUM_ENT(npg) > 2 && ninp[0] == ninp[2]) {
@@ -1037,19 +1026,19 @@ no_check:
             if (!next_dup)
                 is_dup = 0;
         } else
-            switch (B_TYPE(bk->type)) {
+            switch (B_TYPE(item->type)) {
             case B_KEYDATA:
-                hdr.data = bk;
+                hdr.data = item;
                 hdr.size = SSZA(BKEYDATA, data);
-                data.size = bk->len;
-                data.data = bk->data;
-                if ((ret = __db_pitem(dbc, pg, pind, BKEYDATA_SIZE(bk->len), &hdr, &data)) != 0)
+                data.size = item->len;
+                data.data = item->data;
+                if ((ret = __db_pitem(dbc, pg, pind, BKEYDATA_SIZE(item->len), &hdr, &data)) != 0)
                     goto err;
                 break;
             case B_OVERFLOW:
             case B_DUPLICATE:
                 data.size = BOVERFLOW_SIZE;
-                data.data = bk;
+                data.data = item;
                 if ((ret = __db_pitem(dbc, pg, pind, BOVERFLOW_SIZE, &data, NULL)) != 0)
                     goto err;
                 break;
@@ -1064,7 +1053,7 @@ no_check:
             if ((ret = __bam_adjindx(ndbc, npg, 0, O_INDX, 0)) != 0)
                 goto err;
         } else {
-            if ((ret = __db_ditem(ndbc, npg, 0, BITEM_SIZE(bk))) != 0)
+            if ((ret = __db_ditem(ndbc, npg, 0, BITEM_SIZE(item))) != 0)
                 goto err;
         }
         adjust++;
@@ -1104,24 +1093,18 @@ err:
 static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPACT *c_data,
     int *isdonep, int *pgs_donep)
 {
-    BTREE_CURSOR *cp, *ncp;
-    DB *dbp;
-    PAGE *pg, *npg;
-    db_indx_t nent;
-    int ret;
-
     DB_ASSERT(NULL, dbc != NULL);
     DB_ASSERT(NULL, ndbc != NULL);
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ncp = (BTREE_CURSOR *)ndbc->internal;
-    pg = cp->csp->page;
-    npg = ncp->csp->page;
 
-    nent = NUM_ENT(npg);
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
+    PAGE *pg = cp->csp->page;
+    PAGE *npg = ncp->csp->page;
+    int ret;
 
     /* If the page is empty just throw it away. */
-    if (nent == 0)
+    if (NUM_ENT(npg) == 0)
         goto free_page;
 
     /* Find if the stopping point is on this page. */
@@ -1159,19 +1142,15 @@ free_page:
  * Note that if there are overflow keys in the internal
  * nodes they will get copied adding pages to the database.
  */
-static int __bam_truncate_internal_overflow( DBC *dbc, PAGE *page, DB_COMPACT *c_data, int *pgs_donep)
+static int __bam_truncate_internal_overflow(DBC *dbc, PAGE *page, DB_COMPACT *c_data, int *pgs_donep)
 {
-    BINTERNAL *bi;
-    BOVERFLOW *bo;
-    db_indx_t indx;
-    int ret;
+    int ret = 0;
 
-    ret = 0;
-    for (indx = 0; indx < NUM_ENT(page); indx++) {
-        bi = GET_BINTERNAL(dbc->dbp, page, indx);
+    for (db_indx_t indx = 0; indx < NUM_ENT(page); indx++) {
+        BINTERNAL *bi = GET_BINTERNAL(dbc->dbp, page, indx);
         if (B_TYPE(bi->type) != B_OVERFLOW)
             continue;
-        bo = (BOVERFLOW *)(bi->data);
+        BOVERFLOW *bo = (BOVERFLOW *)bi->data;
         if (bo->pgno > c_data->compact_truncate &&
             (ret = __bam_truncate_root_page(dbc, page, indx, pgs_donep)) != 0)
             break;
