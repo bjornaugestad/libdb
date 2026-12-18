@@ -1270,10 +1270,10 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(mmeta));
-    cmp_p = LOG_COMPARE(page_lsn_ref(mmeta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(mmeta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(mmeta), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(mmeta));
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(mmeta), lsnp);
 
     /*
      * Basically, we used mpool to allocate a chunk of pages.
@@ -1290,7 +1290,7 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             goto out;
         if (cmp_p == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
-            page_set_lsn(mmeta, *lsnp);
+            dbmeta_set_lsn(mmeta, *lsnp);
         }
     } else if (DB_UNDO(op)) {
         /*
@@ -1328,7 +1328,7 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         pgno = 0;
         if (cmp_n == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
-            page_set_lsn(mmeta, argp->meta_lsn);
+            dbmeta_set_lsn(mmeta, argp->meta_lsn);
         }
     }
 
@@ -1433,20 +1433,20 @@ int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     if ((ret = __ham_get_meta(rec.dbc)) != 0)
         goto out;
     meta = hcp->hdr;
-    cmp_n = log_compare(lsnp, page_lsn_ref(meta));
-    cmp_p = log_compare(page_lsn_ref(meta), &argp->meta_lsn);
+    cmp_n = log_compare(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    cmp_p = log_compare(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
 
     bucket = argp->slot == 0 ? 0 : 1 << (argp->slot - 1);
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
         meta = hcp->hdr;
         meta->spares[argp->slot] = argp->new - bucket;
-        page_set_lsn(meta, *lsnp);
+        dbmeta_set_lsn(&meta->dbmeta, *lsnp);
     } else if (cmp_n == 0 && !DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
         meta = hcp->hdr;
         meta->spares[argp->slot] = argp->old - bucket;
-        page_set_lsn(meta, argp->meta_lsn);
+        dbmeta_set_lsn(&meta->dbmeta, argp->meta_lsn);
     }
     *lsnp = argp->prev_lsn;
     ret = __ham_release_meta(rec.dbc);
@@ -1869,8 +1869,8 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
             goto done;
     }
 
-    cmp_p = LOG_COMPARE(page_lsn_ref(mmeta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(mmeta), &argp->meta_lsn);
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
 
     /*
      * Basically, we used mpool to allocate a chunk of pages.
@@ -1887,7 +1887,7 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
             goto out;
         if (cmp_p == 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
-            page_set_lsn(mmeta, *lsnp);
+            dbmeta_set_lsn(mmeta, *lsnp);
         }
     } else if (DB_UNDO(op)) {
         /*

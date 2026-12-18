@@ -170,14 +170,14 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             goto done;
         }
     }
-    cmp_n = log_compare(lsnp, page_lsn_ref(meta));
-    cmp_p = log_compare(page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(meta), lsnp);
+    cmp_n = log_compare(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    cmp_p = log_compare(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(&meta->dbmeta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
-        page_set_lsn(meta, *lsnp);
+        dbmeta_set_lsn(&meta->dbmeta, *lsnp);
         if (argp->pgno > meta->dbmeta.last_pgno)
             meta->dbmeta.last_pgno = argp->pgno;
         if (argp->ptype == P_IHEAP && HEAP_REGION_NUM(file_dbp, argp->pgno) > meta->nregions)
@@ -185,7 +185,7 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
-        page_set_lsn(meta, argp->meta_lsn);
+        dbmeta_set_lsn(&meta->dbmeta, argp->meta_lsn);
         if (meta->dbmeta.last_pgno != argp->last_pgno) {
             if (file_dbp->mpf->mfp->last_pgno == meta->dbmeta.last_pgno)
                 trunc = 1;
@@ -324,7 +324,7 @@ int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
         meta->dbmeta.record_count = argp->record_count;
         meta->curregion = argp->curregion;
         meta->nregions = argp->nregions;
-        page_set_lsn(meta, argp->pagelsn);
+        dbmeta_set_lsn(&meta->dbmeta, argp->pagelsn);
     } else if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         /* last_pgno to 1 to account for region page */
@@ -333,7 +333,7 @@ int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
         meta->dbmeta.record_count = 0;
         meta->curregion = FIRST_HEAP_RPAGE;
         meta->nregions = 1;
-        page_set_lsn(meta, *lsnp);
+        dbmeta_set_lsn(&meta->dbmeta, *lsnp);
         if ((ret = __memp_ftruncate(rec.mpf, rec.dbc->txn, ip, PGNO_BASE_MD + 1, MP_TRUNC_NOCACHE)) != 0)
             goto out;
     }

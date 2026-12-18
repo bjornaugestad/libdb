@@ -1609,10 +1609,10 @@ int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(meta), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(&meta->dbmeta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);

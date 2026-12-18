@@ -321,7 +321,7 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
         t->bt_meta = base_pgno;
         t->bt_root = meta->root;
         t->revision = dbp->mpf->mfp->revision;
-        if (page_get_pgno(meta) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER) &&
+        if (dbmeta_get_pgno(&meta->dbmeta) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER) &&
             (txn == NULL || !f_isset(txn->flags, TXN_SNAPSHOT)) &&
             (ret = __memp_set_last_pgno(mpf, meta->dbmeta.last_pgno)) != 0)
             goto err;

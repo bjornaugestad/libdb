@@ -905,13 +905,13 @@ int __db_move_metadata(DBC *dbc, DBMETA **metap, DB_COMPACT *c_data, int *pgs_do
                                   pgs_donep)) != 0)
         return ret;
 
-    if (page_get_pgno(*metap) == dbp->meta_pgno)
+    if (dbmeta_get_pgno(*metap) == dbp->meta_pgno)
         return 0;
 
     if ((ret = __db_master_open(dbp, dbc->thread_info, dbc->txn, dbp->fname, 0, 0, &mdbp)) != 0)
         return ret;
 
-    dbp->meta_pgno = page_get_pgno(*metap);
+    dbp->meta_pgno = dbmeta_get_pgno(*metap);
 
     if ((ret = __db_master_update(mdbp, dbp, dbc->thread_info, dbc->txn, dbp->dname, dbp->type,
                                   MU_MOVE, NULL, 0)) != 0)

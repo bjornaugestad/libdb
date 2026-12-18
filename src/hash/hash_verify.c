@@ -490,7 +490,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
     else
         hfunc = __ham_func5;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, page_get_pgno(m), &mip)) != 0)
+    if ((ret = __db_vrfy_getpageinfo(vdp, dbmeta_get_pgno(&m->dbmeta), &mip)) != 0)
         return ret;
 
     /* Calculate the first pgno for this bucket. */

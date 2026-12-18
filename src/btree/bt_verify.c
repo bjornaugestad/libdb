@@ -2484,7 +2484,7 @@ int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, 
     ret = err_ret = 0;
 
     for (current = btmeta->root;;) {
-        if (!IS_VALID_PGNO(current) || current == page_get_pgno(btmeta)) {
+        if (!IS_VALID_PGNO(current) || current == dbmeta_get_pgno(&btmeta->dbmeta)) {
             err_ret = DB_VERIFY_BAD;
             goto err;
         }

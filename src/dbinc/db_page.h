@@ -93,6 +93,31 @@ typedef struct _dbmeta33 {
     uint8_t uid[DB_FILE_ID_LEN];
 } DBMETA33, DBMETA;
 
+static inline db_pgno_t dbmeta_get_pgno(const DBMETA *meta)
+{
+    return meta->pgno;
+}
+
+static inline uint8_t dbmeta_get_type(const DBMETA *meta)
+{
+    return meta->type;
+}
+
+static inline DB_LSN dbmeta_get_lsn(const DBMETA *meta)
+{
+    return meta->lsn;
+}
+
+static inline DB_LSN dbmeta_set_lsn(DBMETA *meta, DB_LSN value)
+{
+    return meta->lsn = value;
+}
+
+static inline DB_LSN *dbmeta_lsn_ref(DBMETA *meta)
+{
+    return &meta->lsn;
+}
+
 /************************************************************************
  BTREE METADATA PAGE LAYOUT
  ************************************************************************/

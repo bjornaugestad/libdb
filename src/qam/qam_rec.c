@@ -171,14 +171,14 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
         /* if we are truncating, update the LSN */
-        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(page_lsn_ref(meta), &trunc_lsn) > 0) {
+        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &trunc_lsn) > 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
-            page_set_lsn(meta, trunc_lsn);
+            dbmeta_set_lsn(&meta->dbmeta, trunc_lsn);
         }
     } else {
-        if (LOG_COMPARE(page_lsn_ref(meta), lsnp) < 0) {
+        if (LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), lsnp) < 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
-            page_set_lsn(meta, *lsnp);
+            dbmeta_set_lsn(&meta->dbmeta, *lsnp);
         }
         if ((ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno + 1)) != 0)
             goto err;
@@ -249,8 +249,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->metalsn);
+    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &argp->metalsn);
 
     /*
      * Under normal circumstances, we never undo a movement of one of
@@ -267,13 +267,13 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
             meta->first_recno = argp->old_first;
             meta->cur_recno = argp->old_cur;
-            page_set_lsn(meta, argp->metalsn);
+            dbmeta_set_lsn(&meta->dbmeta, argp->metalsn);
         }
         /* If the page lsn is beyond the truncate point, move it back */
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
-        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(&trunc_lsn, page_lsn_ref(meta)) < 0) {
+        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(&trunc_lsn, dbmeta_lsn_ref(&meta->dbmeta)) < 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
-            page_set_lsn(meta, argp->metalsn);
+            dbmeta_set_lsn(&meta->dbmeta, argp->metalsn);
         }
     } else if (op == DB_TXN_APPLY || cmp_p == 0) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);

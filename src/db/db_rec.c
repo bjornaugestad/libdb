@@ -864,10 +864,10 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         } else
             goto done;
     }
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(meta), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(meta));
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(meta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
@@ -895,7 +895,7 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         page_set_lsn(meta, *lsnp);
 #endif
 #else
-        page_set_lsn(meta, *lsnp);
+        dbmeta_set_lsn(meta, *lsnp);
 #endif
         meta->free = argp->next;
         if (argp->pgno > meta->last_pgno)
@@ -903,7 +903,7 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
-        page_set_lsn(meta, argp->meta_lsn);
+        dbmeta_set_lsn(meta, argp->meta_lsn);
         /*
          * If the page has a zero LSN then its newly created and
          * will be truncated rather than go on the free list.
@@ -1073,10 +1073,10 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
     if (argp->meta_pgno != PGNO_BASE_MD)
         prevp = (PAGE *)meta;
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(meta), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(meta));
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(meta), lsnp);
 
     /*
      * Fix up the metadata page.  If we're redoing or undoing the operation
@@ -1095,7 +1095,7 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
             meta->free = argp->pgno;
         else
             page_set_next_pgno(prevp, argp->pgno);
-        page_set_lsn(meta, *lsnp);
+        dbmeta_set_lsn(meta, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo the deallocation. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
@@ -1105,7 +1105,7 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
             meta->free = argp->next;
         } else
             page_set_next_pgno(prevp, argp->next);
-        page_set_lsn(meta, argp->meta_lsn);
+        dbmeta_set_lsn(meta, argp->meta_lsn);
     }
 
 check_meta:
@@ -1866,13 +1866,13 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         } else
             goto done;
     }
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
+    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(meta));
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(meta), &argp->meta_lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
-        page_set_lsn(meta, *lsnp);
+        dbmeta_set_lsn(meta, *lsnp);
         meta->free = argp->next;
         if (argp->pgno > meta->last_pgno)
             meta->last_pgno = argp->pgno;
@@ -2012,9 +2012,9 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
     if (argp->meta_pgno != PGNO_BASE_MD)
         prevp = (PAGE *)meta;
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
+    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(meta));
+    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(meta), &argp->meta_lsn);
 
     /*
      * Fix up the metadata page.  If we're redoing or undoing the operation
@@ -2034,7 +2034,7 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
          */
         if (prevp == NULL && meta->last_pgno < meta->free)
             meta->last_pgno = meta->free;
-        page_set_lsn(meta, *lsnp);
+        dbmeta_set_lsn(meta, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo the deallocation. */
         REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
@@ -2042,7 +2042,7 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
             meta->free = argp->next;
         else
             page_set_next_pgno(prevp, argp->next);
-        page_set_lsn(meta, argp->meta_lsn);
+        dbmeta_set_lsn(meta, argp->meta_lsn);
         if (prevp == NULL && meta->last_pgno < argp->pgno)
             meta->last_pgno = argp->pgno;
     }

@@ -98,13 +98,13 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
         *countp = count;
 
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __heap_trunc_meta_log(dbp, dbc->txn, page_lsn_ref(meta), 0, meta->dbmeta.pgno,
+        if ((ret = __heap_trunc_meta_log(dbp, dbc->txn, dbmeta_lsn_ref(&meta->dbmeta), 0, meta->dbmeta.pgno,
                                          meta->dbmeta.last_pgno, meta->dbmeta.key_count,
                                          meta->dbmeta.record_count, meta->curregion, meta->nregions,
-                                         page_lsn_ref(meta))) != 0)
+                                         dbmeta_lsn_ref(&meta->dbmeta))) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(meta)));
+        LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
     meta->dbmeta.key_count = 0;
     meta->dbmeta.record_count = 0;
     meta->dbmeta.last_pgno = PGNO_BASE_MD + 1;

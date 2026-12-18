@@ -629,7 +629,7 @@ again:
                 goto err;
             goto again;
         }
-        if (page_get_pgno(meta) > c_data->compact_truncate) {
+        if (dbmeta_get_pgno(&meta->dbmeta) > c_data->compact_truncate) {
             dbmeta = (DBMETA *)meta;
             ret = __db_move_metadata(dbc, &dbmeta, c_data, pgs_donep);
             meta = (BTMETA *)dbmeta;
@@ -657,11 +657,11 @@ again:
             if (page_get_pgno(root) == bt->bt_root)
                 goto err;
             if (DBC_LOGGING(dbc)) {
-                if ((ret = __bam_root_log(dbp, txn, page_lsn_ref(meta), 0, page_get_pgno(meta), page_get_pgno(root),
-                                          page_lsn_ref(meta))) != 0)
+                if ((ret = __bam_root_log(dbp, txn, dbmeta_lsn_ref(&meta->dbmeta), 0, dbmeta_get_pgno(&meta->dbmeta), page_get_pgno(root),
+                                          dbmeta_lsn_ref(&meta->dbmeta))) != 0)
                     goto err;
             } else
-                LSN_NOT_LOGGED((*page_lsn_ref(meta)));
+                LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
             bt->bt_root = meta->root = page_get_pgno(root);
             bt->revision = dbp->mpf->mfp->revision;
             /*

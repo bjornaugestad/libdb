@@ -1949,10 +1949,10 @@ pg_err:
 
         /* Log the page creation.  Can't jump to err if it fails. */
         if (DBC_LOGGING(dbc))
-            ret = __heap_pg_alloc_log(dbp, dbc->txn, page_lsn_ref(meta), 0, page_lsn_ref(meta), meta_pgno,
+            ret = __heap_pg_alloc_log(dbp, dbc->txn, dbmeta_lsn_ref(meta), 0, dbmeta_lsn_ref(meta), meta_pgno,
                                       data_pgno, (uint32_t)P_HEAP, meta->last_pgno);
         else
-            LSN_NOT_LOGGED((*page_lsn_ref(meta)));
+            LSN_NOT_LOGGED((*dbmeta_lsn_ref(meta)));
 
         /*
          * We may have created a page earlier with a larger page number
@@ -1960,7 +1960,7 @@ pg_err:
          */
         if (ret == 0 && data_pgno > meta->last_pgno)
             meta->last_pgno = data_pgno;
-        meta_lsn = page_get_lsn(meta);
+        meta_lsn = dbmeta_get_lsn(meta);
 
         if ((t_ret = __memp_fput(mpf, dbc->thread_info, meta, dbc->priority)) != 0 && ret == 0)
             ret = t_ret;

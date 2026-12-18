@@ -422,11 +422,11 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
             continue;
         }
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __ham_changeslot_log(dbp, dbc->txn, page_lsn_ref(meta), 0, page_lsn_ref(meta), i, start_pgno,
+            if ((ret = __ham_changeslot_log(dbp, dbc->txn, dbmeta_lsn_ref(&meta->dbmeta), 0, dbmeta_lsn_ref(&meta->dbmeta), i, start_pgno,
                                             free_pgno)) != 0)
                 break;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(meta)));
+            LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
         last_pgno = free_pgno + bucket;
         /*
          * March through the list swapping pages.  If the page is
@@ -464,7 +464,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
         }
         meta->spares[i] = free_pgno - (size + bucket);
     }
-    if (ret == 0 && f_isset(dbp->flags, DB_AM_SUBDB) && page_get_pgno(hcp->hdr) > c_data->compact_truncate)
+    if (ret == 0 && f_isset(dbp->flags, DB_AM_SUBDB) && dbmeta_get_pgno(&hcp->hdr->dbmeta) > c_data->compact_truncate)
         ret = __db_move_metadata(dbc, (DBMETA **)&hcp->hdr, c_data, &pgs_done);
 
 err:

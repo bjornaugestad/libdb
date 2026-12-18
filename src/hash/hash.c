@@ -1103,11 +1103,11 @@ int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
     drop_segment = hdr->max_bucket == (hdr->low_mask + 1);
 
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __ham_contract_log(dbp, dbc->txn, page_lsn_ref(hdr), 0, page_get_pgno(hdr), page_lsn_ref(hdr),
+        if ((ret = __ham_contract_log(dbp, dbc->txn, dbmeta_lsn_ref(&hdr->dbmeta), 0, dbmeta_get_pgno(&hdr->dbmeta), dbmeta_lsn_ref(&hdr->dbmeta),
                                       hdr->max_bucket, maxpgno)) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(hdr)));
+        LSN_NOT_LOGGED((*dbmeta_lsn_ref(&hdr->dbmeta)));
 
     hdr->max_bucket--;
     /*
