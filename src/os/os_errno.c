@@ -11,15 +11,6 @@
 #include "db_int.h"
 
 /*
- *	Return the last system error, including an error of zero.
- */
-int __os_get_errno_ret_zero(void)
-{
-    /* This routine must be able to return the same value repeatedly. */
-    return errno;
-}
-
-/*
  * We've seen cases where system calls failed but errno was never set.  For
  * that reason, __os_get_errno() and __os_get_syserr set errno to EAGAIN if
  * it's not already set, to work around the problem.  For obvious reasons,

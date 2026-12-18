@@ -1524,7 +1524,6 @@
 #define	__os_ctime __os_ctime@DB_VERSION_UNIQUE_NAME@
 #define	__os_dirlist __os_dirlist@DB_VERSION_UNIQUE_NAME@
 #define	__os_dirfree __os_dirfree@DB_VERSION_UNIQUE_NAME@
-#define	__os_get_errno_ret_zero __os_get_errno_ret_zero@DB_VERSION_UNIQUE_NAME@
 #define	__os_get_errno __os_get_errno@DB_VERSION_UNIQUE_NAME@
 #define	__os_get_neterr __os_get_neterr@DB_VERSION_UNIQUE_NAME@
 #define	__os_get_syserr __os_get_syserr@DB_VERSION_UNIQUE_NAME@

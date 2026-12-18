@@ -52,10 +52,7 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
 
     *(void **)storep = realloc(ptr, size);
     if (*(void **)storep == NULL) {
-        if ((ret = __os_get_errno_ret_zero()) == 0) {
-            ret = ENOMEM;
-            __os_set_errno(ENOMEM);
-        }
+        ret = errno;
         __db_err(env, ret, DB_STR_A("0145", "realloc: %lu", "%lu"), (u_long)size);
         return ret;
     }
@@ -113,16 +110,7 @@ int __os_malloc(ENV *env, size_t size, void *storep)
 
     void *p = malloc(size);
     if (p == NULL) {
-        /*
-         * Some C libraries don't correctly set errno when malloc(3)
-         * fails.  We'd like to 0 out errno before calling malloc,
-         * but it turns out that setting errno is quite expensive on
-         * Windows/NT in an MT environment.
-         */
-        if ((ret = __os_get_errno_ret_zero()) == 0) {
-            ret = ENOMEM;
-            __os_set_errno(ENOMEM);
-        }
+        ret = errno;
         __db_err(env, ret, DB_STR_A("0147", "malloc: %lu", "%lu"), (u_long)size);
         return ret;
     }
@@ -155,16 +143,7 @@ int __os_realloc(ENV *env, size_t size, void *storep)
      */
     void *p = realloc(ptr, size);
     if (p == NULL) {
-        /*
-         * Some C libraries don't correctly set errno when malloc(3)
-         * fails.  We'd like to 0 out errno before calling malloc,
-         * but it turns out that setting errno is quite expensive on
-         * Windows/NT in an MT environment.
-         */
-        if ((ret = __os_get_errno_ret_zero()) == 0) {
-            ret = ENOMEM;
-            __os_set_errno(ENOMEM);
-        }
+        ret = errno;
         __db_err(env, ret, DB_STR_A("0148", "realloc: %lu", "%lu"), (u_long)size);
         return ret;
     }

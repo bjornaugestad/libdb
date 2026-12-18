@@ -22,7 +22,6 @@ int __os_csprng(ENV *, void *, size_t);
 char *__os_ctime(const time_t *, char *);
 int __os_dirlist(ENV *, const char *, int, char ***, int *);
 void __os_dirfree(char **, int);
-int __os_get_errno_ret_zero(void);
 int __os_get_errno(void);
 int __os_get_neterr(void);
 int __os_get_syserr(void);
