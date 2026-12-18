@@ -1615,13 +1615,19 @@ int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(&meta->dbmeta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+            goto out;
+        }
         meta->root = argp->root_pgno;
         meta->dbmeta.lsn = *lsnp;
         ((BTREE *)file_dbp->bt_internal)->bt_root = meta->root;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Nothing to undo except lsn. */
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+            goto out;
+        }
         meta->dbmeta.lsn = argp->meta_lsn;
     }
     if ((ret = __memp_fput(rec.mpf, ip, meta, file_dbp->priority)) != 0)

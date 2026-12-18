@@ -1087,7 +1087,10 @@ do_meta:
     CHECK_ABORT(env, op, cmp_n, &hcp->hdr->dbmeta.lsn, lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Redo the actual updating of bucket counts. */
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         ++hcp->hdr->max_bucket;
         if (groupgrow) {
             hcp->hdr->low_mask = hcp->hdr->high_mask;
@@ -1096,7 +1099,10 @@ do_meta:
         hcp->hdr->dbmeta.lsn = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Undo the actual updating of bucket counts. */
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         hcp->hdr->max_bucket = argp->bucket;
         if (groupgrow) {
             hcp->hdr->high_mask = argp->bucket;
@@ -1111,11 +1117,17 @@ do_meta:
      * indicated doubling.
      */
     if (cmp_p == 0 && did_alloc && !DB_UNDO(op)) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         hcp->hdr->spares[__db_log2(argp->bucket + 1) + 1] = (argp->pgno - argp->bucket) - 1;
     }
     if (cmp_n == 0 && groupgrow && DB_UNDO(op)) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         hcp->hdr->spares[__db_log2(argp->bucket + 1) + 1] = PGNO_INVALID;
     }
 
@@ -1133,15 +1145,24 @@ do_meta:
         cmp_n = LOG_COMPARE(lsnp, &mmeta->lsn);
         cmp_p = LOG_COMPARE(&mmeta->lsn, &argp->mmetalsn);
         if (cmp_p == 0 && DB_REDO(op)) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             mmeta->lsn = *lsnp;
         } else if (cmp_n == 0 && DB_UNDO(op)) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             mmeta->lsn = argp->mmetalsn;
         }
     } else {
         mmeta = (DBMETA *)hcp->hdr;
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+        if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+            goto out;
+        }
     }
 
     if (cmp_n == 0 && DB_UNDO(op))
@@ -1202,7 +1223,10 @@ int __ham_contract_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     cmp_p = LOG_COMPARE(&meta->dbmeta.lsn, &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, &meta->dbmeta.lsn, &argp->meta_lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         meta = hcp->hdr;
         meta->max_bucket = argp->bucket - 1;
         if (argp->bucket == meta->low_mask + 1) {
@@ -1212,7 +1236,10 @@ int __ham_contract_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         }
         meta->dbmeta.lsn = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         meta = hcp->hdr;
         meta->max_bucket = argp->bucket;
         if (argp->bucket == meta->high_mask + 1) {
@@ -1289,7 +1316,10 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         if ((ret = __ham_alloc_pages(rec.dbc, argp, lsnp)) != 0)
             goto out;
         if (cmp_p == 0) {
-            REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             dbmeta_set_lsn(mmeta, *lsnp);
         }
     } else if (DB_UNDO(op)) {
@@ -1322,12 +1352,18 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
          * sure it reflects the the correct last_pgno.
          */
         if (cmp_n == 0) {
-            REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             mmeta->last_pgno = argp->last_pgno;
         }
         pgno = 0;
         if (cmp_n == 0) {
-            REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             dbmeta_set_lsn(mmeta, argp->meta_lsn);
         }
     }
@@ -1336,7 +1372,10 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
      * Set the last page number to the current value.
      */
     if (pgno > mmeta->last_pgno) {
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
+        if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+            goto out;
+        }
         mmeta->last_pgno = pgno;
     }
 
@@ -1438,12 +1477,18 @@ int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 
     bucket = argp->slot == 0 ? 0 : 1 << (argp->slot - 1);
     if (cmp_p == 0 && DB_REDO(op)) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         meta = hcp->hdr;
         meta->spares[argp->slot] = argp->new - bucket;
         dbmeta_set_lsn(&meta->dbmeta, *lsnp);
     } else if (cmp_n == 0 && !DB_REDO(op)) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         meta = hcp->hdr;
         meta->spares[argp->slot] = argp->old - bucket;
         dbmeta_set_lsn(&meta->dbmeta, argp->meta_lsn);
@@ -1755,7 +1800,10 @@ do_meta:
     CHECK_LSN(env, op, cmp_p, &hcp->hdr->dbmeta.lsn, &argp->metalsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Redo the actual updating of bucket counts. */
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         ++hcp->hdr->max_bucket;
         if (groupgrow) {
             hcp->hdr->low_mask = hcp->hdr->high_mask;
@@ -1764,7 +1812,10 @@ do_meta:
         hcp->hdr->dbmeta.lsn = *lsnp;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Undo the actual updating of bucket counts. */
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         hcp->hdr->max_bucket = argp->bucket;
         if (groupgrow) {
             hcp->hdr->high_mask = argp->bucket;
@@ -1782,7 +1833,10 @@ do_meta:
      * the redo and undo cases.
      */
     if (did_alloc && hcp->hdr->spares[__db_log2(argp->bucket + 1) + 1] == PGNO_INVALID) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
+        if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
+            goto out;
+        }
         hcp->hdr->spares[__db_log2(argp->bucket + 1) + 1] = (argp->pgno - argp->bucket) - 1;
     }
 
@@ -1800,15 +1854,24 @@ do_meta:
         cmp_n = LOG_COMPARE(lsnp, &mmeta->lsn);
         cmp_p = LOG_COMPARE(&mmeta->lsn, &argp->mmetalsn);
         if (cmp_p == 0 && DB_REDO(op)) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             mmeta->lsn = *lsnp;
         } else if (cmp_n == 0 && DB_UNDO(op)) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             mmeta->lsn = argp->mmetalsn;
         }
     } else {
         mmeta = (DBMETA *)hcp->hdr;
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+        if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+            goto out;
+        }
     }
 
     if (mmeta->last_pgno < pgno)
@@ -1886,7 +1949,10 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
         if ((ret = __ham_alloc_pages_42(rec.dbc, argp, lsnp)) != 0)
             goto out;
         if (cmp_p == 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+            if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+                goto out;
+            }
             dbmeta_set_lsn(mmeta, *lsnp);
         }
     } else if (DB_UNDO(op)) {
@@ -1906,7 +1972,10 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
      * will only be valid on REDO.
      */
     if (pgno > mmeta->last_pgno) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
+        if ((ret = __memp_dirty(rec.mpf, &mmeta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(mmeta), ret);
+            goto out;
+        }
         mmeta->last_pgno = pgno;
     }
 

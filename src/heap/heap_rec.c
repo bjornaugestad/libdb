@@ -176,7 +176,10 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(&meta->dbmeta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+            goto out;
+        }
         dbmeta_set_lsn(&meta->dbmeta, *lsnp);
         if (argp->pgno > meta->dbmeta.last_pgno)
             meta->dbmeta.last_pgno = argp->pgno;
@@ -184,7 +187,10 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             meta->nregions = HEAP_REGION_NUM(file_dbp, argp->pgno);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+            goto out;
+        }
         dbmeta_set_lsn(&meta->dbmeta, argp->meta_lsn);
         if (meta->dbmeta.last_pgno != argp->last_pgno) {
             if (file_dbp->mpf->mfp->last_pgno == meta->dbmeta.last_pgno)
@@ -218,14 +224,20 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
 
     cmp_n = LOG_COMPARE(lsnp, heap_page_lsn_ref(pagep));
     if (DB_REDO(op) && IS_ZERO_LSN(heap_page_get_lsn(pagep))) {
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
+        if ((ret = __memp_dirty(rec.mpf, &pagep, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, pagep->pgno, ret);
+            goto out;
+        }
         heap_page_init(pagep, file_dbp->pgsize, argp->pgno, argp->ptype);
         heap_page_set_lsn(pagep, *lsnp);
     } else if ((cmp_n == 0 || IS_ZERO_LSN(heap_page_get_lsn(pagep))) && DB_UNDO(op)) {
         if (argp->pgno == file_dbp->mpf->mfp->last_pgno)
             trunc = 1;
         else if (!IS_ZERO_LSN(heap_page_get_lsn(pagep))) {
-            REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
+            if ((ret = __memp_dirty(rec.mpf, &pagep, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, pagep->pgno, ret);
+                goto out;
+            }
             memset(pagep, 0, file_dbp->pgsize);
         }
     }

@@ -58,7 +58,10 @@ static int __qam_adjust_first(DB *file_dbp, DBC *dbc, QMETA *meta, db_recno_t re
         if (cp->page != NULL && rec_ext != 0 && meta->first_recno % rec_ext == 0)
             if ((ret = __qam_fremove(file_dbp, cp->pgno)) != 0)
                 return ret;
-        REC_DIRTY(file_dbp->mpf, dbc->thread_info, dbc->priority, &meta);
+        if ((ret = __memp_dirty(file_dbp->mpf, &meta, dbc->thread_info, NULL, dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+            goto out;
+        }
         QAM_INC_RECNO(meta->first_recno);
     }
 out:
@@ -165,19 +168,28 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
      */
     if (DB_UNDO(op)) {
         if (QAM_BEFORE_FIRST(meta, argp->recno)) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             meta->first_recno = argp->recno;
         }
 
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
         /* if we are truncating, update the LSN */
         if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &trunc_lsn) > 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             dbmeta_set_lsn(&meta->dbmeta, trunc_lsn);
         }
     } else {
         if (LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), lsnp) < 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             dbmeta_set_lsn(&meta->dbmeta, *lsnp);
         }
         if ((ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno + 1)) != 0)
@@ -264,7 +276,10 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
      */
     if (DB_UNDO(op)) {
         if ((argp->opcode & QAM_TRUNCATE) && cmp_n <= 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             meta->first_recno = argp->old_first;
             meta->cur_recno = argp->old_cur;
             dbmeta_set_lsn(&meta->dbmeta, argp->metalsn);
@@ -272,11 +287,17 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         /* If the page lsn is beyond the truncate point, move it back */
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
         if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(&trunc_lsn, dbmeta_lsn_ref(&meta->dbmeta)) < 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             dbmeta_set_lsn(&meta->dbmeta, argp->metalsn);
         }
     } else if (op == DB_TXN_APPLY || cmp_p == 0) {
-        REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+            goto out;
+        }
         cp = (QUEUE_CURSOR *)rec.dbc->internal;
         if ((argp->opcode & QAM_SETFIRST) && meta->first_recno == argp->old_first) {
             if (argp->old_first > argp->new_first)
@@ -384,7 +405,10 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
             (QAM_BEFORE_FIRST(meta, argp->recno) &&
              (meta->first_recno <= meta->cur_recno ||
               meta->first_recno - argp->recno < argp->recno - meta->cur_recno))) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             meta->first_recno = argp->recno;
         }
 
@@ -615,11 +639,17 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         if ((ret = __memp_fget(rec.mpf, &metapg, ip, NULL, 0, &meta)) != 0)
             goto err;
         if (QAM_BEFORE_FIRST(meta, argp->recno)) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             meta->first_recno = argp->recno;
         }
         if (argp->recno == meta->cur_recno || QAM_AFTER_CURRENT(meta, argp->recno)) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
+                goto out;
+            }
             meta->cur_recno = argp->recno + 1;
         }
         if ((ret = __memp_fput(rec.mpf, ip, meta, rec.dbc->priority)) != 0)

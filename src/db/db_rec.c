@@ -870,7 +870,10 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(meta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(meta), ret);
+            goto out;
+        }
 #if defined(HAVE_DST)
 #if DB_DST_BUG(9)
         /*
@@ -902,7 +905,10 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             meta->last_pgno = argp->pgno;
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(meta), ret);
+            goto out;
+        }
         dbmeta_set_lsn(meta, argp->meta_lsn);
         /*
          * If the page has a zero LSN then its newly created and
@@ -1083,7 +1089,10 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
      * we get the page and update its LSN, last and free pointer.
      */
     if (cmp_p == 0 && DB_REDO(op)) {
-        REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
+            goto out;
+        }
         /*
          * If we are at the end of the file truncate, otherwise
          * put on the free list.
@@ -1098,7 +1107,10 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
         dbmeta_set_lsn(meta, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo the deallocation. */
-        REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
+            goto out;
+        }
         if (is_meta) {
             if (meta->last_pgno < argp->pgno)
                 meta->last_pgno = argp->pgno;
@@ -1480,7 +1492,10 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, 0, &meta)) != 0)
             goto out;
         if (LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn) == 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(meta), ret);
+                goto out;
+            }
             if (argp->last_free == PGNO_INVALID) {
                 if (nelem == 0)
                     meta->free = PGNO_INVALID;
@@ -1530,7 +1545,10 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, DB_MPOOL_EDIT, &meta)) != 0)
             goto out;
         if (LOG_COMPARE(dbmeta_lsn_ref(meta), lsnp) == 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(meta), ret);
+                goto out;
+            }
             /*
              * If we had to break up the list last_pgno
              * may only represent the end of the block.
@@ -1748,7 +1766,10 @@ int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, 0, &meta)) != 0)
             goto out;
         if (LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn) == 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(meta), ret);
+                goto out;
+            }
             if (argp->last_free == PGNO_INVALID) {
                 if (nelem == 0)
                     meta->free = PGNO_INVALID;
@@ -1791,7 +1812,10 @@ int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         if ((ret = __memp_fget(rec.mpf, &argp->meta, ip, NULL, DB_MPOOL_EDIT, &meta)) != 0)
             goto out;
         if (LOG_COMPARE(dbmeta_lsn_ref(meta), lsnp) == 0) {
-            REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
+            if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
+                ret = __db_pgerr(file_dbp, dbmeta_get_pgno(meta), ret);
+                goto out;
+            }
             meta->last_pgno = argp->last_pgno;
             if (argp->last_free == PGNO_INVALID)
                 meta->free = pglist->pgno;
@@ -1871,7 +1895,10 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(meta), &argp->meta_lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
-        REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, dbmeta_get_pgno(meta), ret);
+            goto out;
+        }
         dbmeta_set_lsn(meta, *lsnp);
         meta->free = argp->next;
         if (argp->pgno > meta->last_pgno)
@@ -2022,7 +2049,10 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
      */
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo the deallocation. */
-        REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
+            goto out;
+        }
         if (prevp == NULL)
             meta->free = argp->pgno;
         else
@@ -2037,7 +2067,10 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
         dbmeta_set_lsn(meta, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo the deallocation. */
-        REC_DIRTY(mpf, ip, file_dbp->priority, &meta);
+        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+            ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
+            goto out;
+        }
         if (prevp == NULL)
             meta->free = argp->next;
         else

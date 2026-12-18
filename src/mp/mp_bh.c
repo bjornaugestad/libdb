@@ -328,25 +328,24 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         memcpy(&lsn, bhp->buf + c->mfp->lsn_off, sizeof(DB_LSN));
         if (!IS_NOT_LOGGED_LSN(lsn) && (ret = __log_flush(env, &lsn)) != 0)
             return ret;
-    }
 
 #ifdef DIAGNOSTIC
-    if (LOGGING_ON(env) && !IS_NOT_LOGGED_LSN(page_get_lsn(bhp->buf)) && !IS_CLIENT_PGRECOVER(env)) {
-        DB_LOG *dblp;
-        LOG *lp;
+        if (!IS_NOT_LOGGED_LSN(lsn)) {
+            DB_LOG *dblp = env->env_lg_handle;
+            LOG *lp = dblp->reginfo.primary;
 
-        dblp = env->env_lg_handle;
-        lp = dblp->reginfo.primary;
-        if (!lp->db_log_inmemory && LOG_COMPARE(&lp->s_lsn, page_lsn_ref(bhp->buf)) <= 0) {
-            if ((lp->mtx_flush) != MUTEX_INVALID && mutex_lock(env, lp->mtx_flush, __FILE__, __LINE__) != 0)
-                return DB_RUNRECOVERY;
-            DB_ASSERT(env, f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||
-                               LOG_COMPARE(&lp->s_lsn, page_lsn_ref(bhp->buf)) > 0);
-            if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
-                return DB_RUNRECOVERY;
+            if (!lp->db_log_inmemory && LOG_COMPARE(&lp->s_lsn, &lsn) <= 0) {
+                if (lp->mtx_flush != MUTEX_INVALID &&
+                    mutex_lock(env, lp->mtx_flush, __FILE__, __LINE__) != 0)
+                    return DB_RUNRECOVERY;
+                DB_ASSERT(env, f_isset(env->env_dbenv->flags, DB_ENV_NOLOCKING) ||
+                    LOG_COMPARE(&lp->s_lsn, &lsn) > 0);
+                if (lp->mtx_flush != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
+                    return DB_RUNRECOVERY;
+            }
         }
-    }
 #endif
+    }
 
 #ifndef HAVE_ATOMICFILEREAD
     if (c->mfp->backup_in_progress != 0) {
