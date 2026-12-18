@@ -105,15 +105,6 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
      * absolute path to the database environment directory.
      */
     if (flags_isset(flags, DB_ARCH_ABS)) {
-        /*
-         * XXX
-         * Can't trust getcwd(3) to set a valid errno, so don't display
-         * one unless we know it's good.  It's likely a permissions
-         * problem: use something bland and useless in the default
-         * return value, so we don't send somebody off in the wrong
-         * direction.
-         */
-        __os_set_errno(0);
         if (getcwd(path, sizeof(path)) == NULL) {
             ret = errno;
             __db_err(env, ret, DB_STR("2570", "no absolute path for the current directory"));

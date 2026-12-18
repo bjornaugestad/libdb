@@ -1524,7 +1524,6 @@
 #define	__os_ctime __os_ctime@DB_VERSION_UNIQUE_NAME@
 #define	__os_dirlist __os_dirlist@DB_VERSION_UNIQUE_NAME@
 #define	__os_dirfree __os_dirfree@DB_VERSION_UNIQUE_NAME@
-#define	__os_set_errno __os_set_errno@DB_VERSION_UNIQUE_NAME@
 #define	__os_strerror __os_strerror@DB_VERSION_UNIQUE_NAME@
 #define	__os_fileid __os_fileid@DB_VERSION_UNIQUE_NAME@
 #define	__os_fdlock __os_fdlock@DB_VERSION_UNIQUE_NAME@
