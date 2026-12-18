@@ -624,7 +624,7 @@ int sh_t_verify(struct sh_tq *l, const char *items)
             return PREV_WALK_FAILED;
 
         if (ele != SH_TAILQ_FIRST(l, sh_te))
-            return -1;
+            return EXPECTED_HEAD_FAILED;
 
         /* c should be the last character in the array, walk backwards
         from here using FOREACH_REVERSE and check the values again */
@@ -656,47 +656,150 @@ int sh_t_verify_TAILQ_LAST(struct sh_tq *l, const char *items)
     if (c == items) {
         /* items is empty, so last should be NULL */
         if (SH_TAILQ_LAST(l, sh_tes, sh_te) != NULL)
-            return -1;
+            return LIST_END_NOT_MARKED_FAILURE;
     } else {
         c--;
         ele = SH_TAILQ_LAST(l, sh_tes, sh_te);
-        if (ele->content != c[0])
-            return -1;
+        if (ele == NULL || ele->content != c[0])
+            return LIST_END_NOT_MARKED_FAILURE;
     }
     return 0;
 }
 
-typedef void *qds_t;
-struct {
+/* Adapters keep the test dispatch signatures identical to the called functions. */
+static void *q_l_init(const char *items)
+{
+    return sh_l_init(items);
+}
+
+static void *q_l_remove_head(void *list)
+{
+    return sh_l_remove_head(list);
+}
+
+static void *q_l_remove_tail(void *list)
+{
+    return sh_l_remove_tail(list);
+}
+
+static void *q_l_remove_item(void *list, const char *item)
+{
+    return sh_l_remove_item(list, item);
+}
+
+static void *q_l_insert_head(void *list, const char *item)
+{
+    return sh_l_insert_head(list, item);
+}
+
+static void *q_l_insert_tail(void *list, const char *item)
+{
+    return sh_l_insert_tail(list, item);
+}
+
+static void *q_l_insert_before(void *list, const char *item, const char *before_item)
+{
+    return sh_l_insert_before(list, item, before_item);
+}
+
+static void *q_l_insert_after(void *list, const char *item, const char *after_item)
+{
+    return sh_l_insert_after(list, item, after_item);
+}
+
+static void q_l_discard(void *list)
+{
+    sh_l_discard(list);
+}
+
+static char *q_l_as_string(void *list)
+{
+    return sh_l_as_string(list);
+}
+
+static int q_l_verify(void *list, const char *items)
+{
+    return sh_l_verify(list, items);
+}
+
+static void *q_t_init(const char *items)
+{
+    return sh_t_init(items);
+}
+
+static void *q_t_remove_head(void *list)
+{
+    return sh_t_remove_head(list);
+}
+
+static void *q_t_remove_tail(void *list)
+{
+    return sh_t_remove_tail(list);
+}
+
+static void *q_t_remove_item(void *list, const char *item)
+{
+    return sh_t_remove_item(list, item);
+}
+
+static void *q_t_insert_head(void *list, const char *item)
+{
+    return sh_t_insert_head(list, item);
+}
+
+static void *q_t_insert_tail(void *list, const char *item)
+{
+    return sh_t_insert_tail(list, item);
+}
+
+static void *q_t_insert_before(void *list, const char *item, const char *before_item)
+{
+    return sh_t_insert_before(list, item, before_item);
+}
+
+static void *q_t_insert_after(void *list, const char *item, const char *after_item)
+{
+    return sh_t_insert_after(list, item, after_item);
+}
+
+static void q_t_discard(void *list)
+{
+    sh_t_discard(list);
+}
+
+static char *q_t_as_string(void *list)
+{
+    return sh_t_as_string(list);
+}
+
+static int q_t_verify(void *list, const char *items)
+{
+    int ret = sh_t_verify_TAILQ_LAST(list, items);
+    if (ret != 0)
+        return ret;
+    return sh_t_verify(list, items);
+}
+
+static const struct {
     const char *name;
-    qds_t *(*f_init)(const char *);
-    qds_t *(*f_remove_head)(qds_t *);
-    qds_t *(*f_remove_tail)(qds_t *);
-    qds_t *(*f_remove_item)(qds_t *, const char *);
-    qds_t *(*f_insert_head)(qds_t *, const char *);
-    qds_t *(*f_insert_tail)(qds_t *, const char *);
-    qds_t *(*f_insert_before)(qds_t *, const char *, const char *);
-    qds_t *(*f_insert_after)(qds_t *, const char *, const char *);
-    qds_t *(*f_discard)(qds_t *);
-    char *(*f_as_string)(qds_t *);
-    int (*f_verify)(qds_t *, const char *);
+    void *(*f_init)(const char *);
+    void *(*f_remove_head)(void *);
+    void *(*f_remove_tail)(void *);
+    void *(*f_remove_item)(void *, const char *);
+    void *(*f_insert_head)(void *, const char *);
+    void *(*f_insert_tail)(void *, const char *);
+    void *(*f_insert_before)(void *, const char *, const char *);
+    void *(*f_insert_after)(void *, const char *, const char *);
+    void (*f_discard)(void *);
+    char *(*f_as_string)(void *);
+    int (*f_verify)(void *, const char *);
 } qfns[] = {
-    {"sh_list", (qds_t * (*)(const char *)) sh_l_init, (qds_t * (*)(qds_t *)) sh_l_remove_head,
-     (qds_t * (*)(qds_t *)) sh_l_remove_tail, (qds_t * (*)(qds_t *, const char *)) sh_l_remove_item,
-     (qds_t * (*)(qds_t *, const char *)) sh_l_insert_head,
-     (qds_t * (*)(qds_t *, const char *)) sh_l_insert_tail,
-     (qds_t * (*)(qds_t *, const char *, const char *)) sh_l_insert_before,
-     (qds_t * (*)(qds_t *, const char *, const char *)) sh_l_insert_after,
-     (qds_t * (*)(qds_t *)) sh_l_discard, (char *(*)(qds_t *))sh_l_as_string,
-     (int (*)(qds_t *, const char *))sh_l_verify},
-    {"sh_tailq", (qds_t * (*)(const char *)) sh_t_init, (qds_t * (*)(qds_t *)) sh_t_remove_head,
-     (qds_t * (*)(qds_t *)) sh_t_remove_tail, (qds_t * (*)(qds_t *, const char *)) sh_t_remove_item,
-     (qds_t * (*)(qds_t *, const char *)) sh_t_insert_head,
-     (qds_t * (*)(qds_t *, const char *)) sh_t_insert_tail,
-     (qds_t * (*)(qds_t *, const char *, const char *)) sh_t_insert_before,
-     (qds_t * (*)(qds_t *, const char *, const char *)) sh_t_insert_after,
-     (qds_t * (*)(qds_t *)) sh_t_discard, (char *(*)(qds_t *))sh_t_as_string,
-     (int (*)(qds_t *, const char *))sh_t_verify}};
+    {"sh_list", q_l_init, q_l_remove_head, q_l_remove_tail, q_l_remove_item,
+     q_l_insert_head, q_l_insert_tail, q_l_insert_before, q_l_insert_after,
+     q_l_discard, q_l_as_string, q_l_verify},
+    {"sh_tailq", q_t_init, q_t_remove_head, q_t_remove_tail, q_t_remove_item,
+     q_t_insert_head, q_t_insert_tail, q_t_insert_before, q_t_insert_after,
+     q_t_discard, q_t_as_string, q_t_verify}};
 
 typedef enum {
     INSERT_BEFORE,
@@ -785,9 +888,6 @@ int TestQueue(CuTest *ct)
                 printf("\nVerify failed: %s\n", failure_reason_names[result]);
                 eval = 1;
             }
-            if (!strcmp("sh_tailq", qfns[t].name)) {
-                result = sh_t_verify_TAILQ_LAST(list, ops[i].init);
-            }
 #ifdef VERBOSE
             printf("\ncase %d %s in %s init: \"%s\" desired: \"%s\" elem: \"%s\" insert: \"%s\"\n",
                    i, op_names[ops[i].op], qfns[t].name, ops[i].init, ops[i].final, ops[i].elem,
@@ -818,11 +918,7 @@ int TestQueue(CuTest *ct)
                 qfns[t].f_insert_after(list, ops[i].insert, ops[i].elem);
                 break;
             }
-            if (!strcmp("sh_tailq", op_names[ops[i].op])) {
-                result = sh_t_verify_TAILQ_LAST(list, ops[i].final);
-            }
-            if (result == 0)
-                result = qfns[t].f_verify(list, ops[i].final);
+            result = qfns[t].f_verify(list, ops[i].final);
             if (result == 0) {
                 fc++;
                 putchar('.');

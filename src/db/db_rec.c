@@ -1067,47 +1067,49 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
     pagep = prevp = NULL;
 
     /*
-     * Get the "metapage".  This will either be the metapage
-     * or the previous page in the free list if we are doing
-     * sorted allocations.  If its a previous page then
-     * we will not be truncating.
+     * The log record refers either to the metadata page or to the
+     * preceding freelist page. Keep the two pointer types separate.
      */
     is_meta = argp->meta_pgno == PGNO_BASE_MD;
 
-    REC_FGET(mpf, ip, argp->meta_pgno, &meta, check_meta);
+    if (is_meta) {
+        REC_FGET(mpf, ip, argp->meta_pgno, &meta, check_meta);
+    } else {
+        REC_FGET(mpf, ip, argp->meta_pgno, &prevp, check_meta);
+    }
 
-    if (argp->meta_pgno != PGNO_BASE_MD)
-        prevp = (PAGE *)meta;
+    DB_LSN *meta_lsnp = is_meta ? dbmeta_lsn_ref(meta) : page_lsn_ref(prevp);
+    cmp_n = LOG_COMPARE(lsnp, meta_lsnp);
+    cmp_p = LOG_COMPARE(meta_lsnp, &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, meta_lsnp, &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, meta_lsnp, lsnp);
 
-    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(meta), lsnp);
-
-    /*
-     * Fix up the metadata page.  If we're redoing or undoing the operation
-     * we get the page and update its LSN, last and free pointer.
-     */
+    /* Modify the pinned page, using the pointer returned by memp_dirty. */
     if (cmp_p == 0 && DB_REDO(op)) {
-        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+        if (is_meta)
+            ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        else
+            ret = __memp_dirty(mpf, &prevp, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        if (ret != 0) {
             ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
             goto out;
         }
-        /*
-         * If we are at the end of the file truncate, otherwise
-         * put on the free list.
-         */
-        if (argp->pgno == argp->last_pgno)
-            meta->last_pgno = argp->pgno - 1;
-        else
-            if (is_meta)
-            meta->free = argp->pgno;
-        else
+        if (is_meta) {
+            if (argp->pgno == argp->last_pgno)
+                meta->last_pgno = argp->pgno - 1;
+            else
+                meta->free = argp->pgno;
+            dbmeta_set_lsn(meta, *lsnp);
+        } else {
             page_set_next_pgno(prevp, argp->pgno);
-        dbmeta_set_lsn(meta, *lsnp);
+            page_set_lsn(prevp, *lsnp);
+        }
     } else if (cmp_n == 0 && DB_UNDO(op)) {
-        /* Need to undo the deallocation. */
-        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+        if (is_meta)
+            ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        else
+            ret = __memp_dirty(mpf, &prevp, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        if (ret != 0) {
             ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
             goto out;
         }
@@ -1115,9 +1117,11 @@ static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freeda
             if (meta->last_pgno < argp->pgno)
                 meta->last_pgno = argp->pgno;
             meta->free = argp->next;
-        } else
+            dbmeta_set_lsn(meta, argp->meta_lsn);
+        } else {
             page_set_next_pgno(prevp, argp->next);
-        dbmeta_set_lsn(meta, argp->meta_lsn);
+            page_set_lsn(prevp, argp->meta_lsn);
+        }
     }
 
 check_meta:
@@ -1238,6 +1242,9 @@ done:
     if (meta != NULL && (ret = __memp_fput(mpf, ip, meta, file_dbp->priority)) != 0)
         goto out;
     meta = NULL;
+    if (prevp != NULL && (ret = __memp_fput(mpf, ip, prevp, file_dbp->priority)) != 0)
+        goto out;
+    prevp = NULL;
     ret = 0;
 
 out:
@@ -1245,6 +1252,9 @@ out:
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
     if (meta != NULL)
         (void)__memp_fput(mpf, ip, meta, file_dbp->priority);
+
+    if (prevp != NULL)
+        (void)__memp_fput(mpf, ip, prevp, file_dbp->priority);
 
     return ret;
 }
@@ -2027,57 +2037,60 @@ static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_fre
     prevp = NULL;
 
     /*
-     * Get the "metapage".  This will either be the metapage
-     * or the previous page in the free list if we are doing
-     * sorted allocations.  If its a previous page then
-     * we will not be truncating.
+     * The log record refers either to the metadata page or to the
+     * preceding freelist page. Keep the two pointer types separate.
      */
     is_meta = argp->meta_pgno == PGNO_BASE_MD;
 
-    REC_FGET(mpf, ip, argp->meta_pgno, &meta, check_meta);
+    if (is_meta) {
+        REC_FGET(mpf, ip, argp->meta_pgno, &meta, check_meta);
+    } else {
+        REC_FGET(mpf, ip, argp->meta_pgno, &prevp, check_meta);
+    }
 
-    if (argp->meta_pgno != PGNO_BASE_MD)
-        prevp = (PAGE *)meta;
+    DB_LSN *meta_lsnp = is_meta ? dbmeta_lsn_ref(meta) : page_lsn_ref(prevp);
+    cmp_n = LOG_COMPARE(lsnp, meta_lsnp);
+    cmp_p = LOG_COMPARE(meta_lsnp, &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, meta_lsnp, &argp->meta_lsn);
 
-    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(meta));
-    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(meta), &argp->meta_lsn);
-
-    /*
-     * Fix up the metadata page.  If we're redoing or undoing the operation
-     * we get the page and update its LSN, last and free pointer.
-     */
+    /* Modify the pinned page, using the pointer returned by memp_dirty. */
     if (cmp_p == 0 && DB_REDO(op)) {
-        /* Need to redo the deallocation. */
-        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+        if (is_meta)
+            ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        else
+            ret = __memp_dirty(mpf, &prevp, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        if (ret != 0) {
             ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
             goto out;
         }
-        if (prevp == NULL)
+        if (is_meta) {
             meta->free = argp->pgno;
-        else
+            /* A replica may not have executed the original allocation. */
+            if (meta->last_pgno < meta->free)
+                meta->last_pgno = meta->free;
+            dbmeta_set_lsn(meta, *lsnp);
+        } else {
             page_set_next_pgno(prevp, argp->pgno);
-        /*
-         * If this was a compensating transaction and
-         * we are a replica, then we never executed the
-         * original allocation which incremented meta->free.
-         */
-        if (prevp == NULL && meta->last_pgno < meta->free)
-            meta->last_pgno = meta->free;
-        dbmeta_set_lsn(meta, *lsnp);
+            page_set_lsn(prevp, *lsnp);
+        }
     } else if (cmp_n == 0 && DB_UNDO(op)) {
-        /* Need to undo the deallocation. */
-        if ((ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
+        if (is_meta)
+            ret = __memp_dirty(mpf, &meta, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        else
+            ret = __memp_dirty(mpf, &prevp, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT);
+        if (ret != 0) {
             ret = __db_pgerr(file_dbp, argp->meta_pgno, ret);
             goto out;
         }
-        if (prevp == NULL)
+        if (is_meta) {
             meta->free = argp->next;
-        else
+            dbmeta_set_lsn(meta, argp->meta_lsn);
+            if (meta->last_pgno < argp->pgno)
+                meta->last_pgno = argp->pgno;
+        } else {
             page_set_next_pgno(prevp, argp->next);
-        dbmeta_set_lsn(meta, argp->meta_lsn);
-        if (prevp == NULL && meta->last_pgno < argp->pgno)
-            meta->last_pgno = argp->pgno;
+            page_set_lsn(prevp, argp->meta_lsn);
+        }
     }
 
 check_meta:
@@ -2124,6 +2137,9 @@ check_meta:
     if (meta != NULL && (ret = __memp_fput(mpf, ip, meta, file_dbp->priority)) != 0)
         goto out;
     meta = NULL;
+    if (prevp != NULL && (ret = __memp_fput(mpf, ip, prevp, file_dbp->priority)) != 0)
+        goto out;
+    prevp = NULL;
 
     ret = 0;
 
@@ -2132,6 +2148,9 @@ out:
         (void)__memp_fput(mpf, ip, pagep, file_dbp->priority);
     if (meta != NULL)
         (void)__memp_fput(mpf, ip, meta, file_dbp->priority);
+
+    if (prevp != NULL)
+        (void)__memp_fput(mpf, ip, prevp, file_dbp->priority);
 
     return ret;
 }

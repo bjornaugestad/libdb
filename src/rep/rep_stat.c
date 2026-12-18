@@ -227,8 +227,15 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         return ret;
 
     /* Read the atomic counters without blocking message processing. */
-    dolock = IS_REP_RECOVERING(rep) ? 0 : 1;
     rep_statistics_snapshot(&rep->stat, stats, flags_isset(flags, DB_STAT_CLEAR) != 0);
+
+    /* Protect non-atomic region fields with the writer's mutex. */
+    if (rep->mtx_region != MUTEX_INVALID &&
+        mutex_lock(env, rep->mtx_region, __FILE__, __LINE__) != 0) {
+        free(stats);
+        return DB_RUNRECOVERY;
+    }
+    dolock = IS_REP_RECOVERING(rep) ? 0 : 1;
 
     /* Copy out election stats. */
     if (fld_isset(rep->elect_flags, REP_E_PHASE1))
@@ -260,13 +267,21 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         stats->st_status = DB_REP_CLIENT;
     else
         stats->st_status = 0;
+
+    /* The clientdb mutex must never be acquired under the region mutex. */
+    if (rep->mtx_region != MUTEX_INVALID &&
+        mutex_unlock(env, rep->mtx_region) != 0) {
+        free(stats);
+        return DB_RUNRECOVERY;
+    }
+
     /*
      * Log-related replication info is stored in the log system and
      * protected by the log region lock.
      */
     if (dolock)
         do { if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
-    if (f_isset(rep->flags, REP_F_CLIENT)) {
+    if (stats->st_status == DB_REP_CLIENT) {
         stats->st_next_lsn = lp->ready_lsn;
         stats->st_waiting_lsn = lp->waiting_lsn;
         stats->st_next_pg = rep->ready_pg;
@@ -274,7 +289,7 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
         stats->st_max_lease_sec = (uint32_t)lp->max_lease_ts.tv_sec;
         stats->st_max_lease_usec = (uint32_t)(lp->max_lease_ts.tv_nsec / NS_PER_US);
     } else {
-        if (f_isset(rep->flags, REP_F_MASTER)) {
+        if (stats->st_status == DB_REP_MASTER) {
             LOG_SYSTEM_LOCK(env);
             stats->st_next_lsn = lp->lsn;
             LOG_SYSTEM_UNLOCK(env);

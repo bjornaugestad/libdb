@@ -1526,7 +1526,9 @@ static int __qam_getno(DB *dbp, const DBT *key, db_recno_t *rep)
         return EINVAL;
     }
 
-    if ((*rep = *(db_recno_t *)key->data) == 0) {
+    db_recno_t recno;
+    memcpy(&recno, key->data, sizeof(recno));
+    if ((*rep = recno) == 0) {
         __db_errx(dbp->env, DB_STR("1144", "illegal record number of 0"));
         return EINVAL;
     }
