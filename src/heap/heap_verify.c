@@ -153,7 +153,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
             ret = DB_VERIFY_BAD;
             goto err;
         }
-        hdr = (HEAPHDR *)P_ENTRY(dbp, h, i);
+        hdr = (HEAPHDR *)p_entry(dbp, h, i);
         if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) && f8_isset((hdr)->flags, HEAP_RECFIRST | HEAP_RECLAST)) {
             EPRINT((dbp->env, DB_STR_A("1165", "Page %lu: record %lu has invalid flags", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
@@ -317,7 +317,7 @@ int __heap_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *han
     for (i = 0; i <= HEAP_HIGHINDX(h); i++) {
         if (offtbl[i] == 0)
             continue;
-        hdr = (HEAPHDR *)P_ENTRY(dbp, h, i);
+        hdr = (HEAPHDR *)p_entry(dbp, h, i);
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT)) {
             if (!f8_isset((hdr)->flags, HEAP_RECFIRST))
                 continue;
@@ -367,7 +367,7 @@ static int __heap_safe_gsplit(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, D
 
     gotpg = 0;
     for (;;) {
-        hdr = (HEAPSPLITHDR *)P_ENTRY(dbp, h, i);
+        hdr = (HEAPSPLITHDR *)p_entry(dbp, h, i);
         reclen = hdr->std_hdr.size;
         /* First copy the data from this page */
         if (dbt->size + reclen > bufsz) {

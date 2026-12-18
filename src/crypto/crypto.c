@@ -291,7 +291,7 @@ int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
          * that contains overhead information.  This is true of meta
          * and all other pages.
          */
-        pg_off = P_OVERHEAD(dbp);
+        pg_off = p_overhead(dbp);
 alg_retry:
         /*
          * If they asked for a specific algorithm, then

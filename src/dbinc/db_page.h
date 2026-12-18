@@ -288,23 +288,32 @@ typedef struct _db_page {
  * Page header length (offset to first index).
  * DB_AM_ENCRYPT always implies DB_AM_CHKSUM so that must come first.
  */
-#define P_OVERHEAD(dbp) \
-    ((uint16_t)(SIZEOF_PAGE + \
-        (f_isset((dbp)->flags, DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) : \
-         f_isset((dbp)->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0)))
+static inline uint16_t p_overhead(const DB *dbp)
+{
+    return (uint16_t)(SIZEOF_PAGE +
+        (f_isset(dbp->flags, DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) :
+         f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
+}
 
-#define P_INP(dbp, pg) \
-    ((db_indx_t *)((uint8_t *)(pg) + P_OVERHEAD(dbp)))
+static inline db_indx_t *p_inp(const DB *dbp, void *pg)
+{
+    return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
+}
 
-#define P_IV(dbp, pg)                                                                              \
-    (f_isset(((dbp))->flags, DB_AM_ENCRYPT) ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv)) : NULL)
+static inline uint8_t *p_iv(const DB *dbp, void *pg)
+{
+    return f_isset(dbp->flags, DB_AM_ENCRYPT) ?
+        (uint8_t *)pg + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv) : NULL;
+}
 
-#define P_CHKSUM(dbp, pg)                                                                          \
-    (f_isset(((dbp))->flags, DB_AM_ENCRYPT)                                                                 \
-         ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CRYPTO, chksum))                              \
-         : (f_isset(((dbp))->flags, DB_AM_CHKSUM)                                                           \
-                ? ((uint8_t *)(pg) + SIZEOF_PAGE + SSZA(PG_CHKSUM, chksum))                       \
-                : NULL))
+static inline uint8_t *p_chksum(const DB *dbp, void *pg)
+{
+    if (f_isset(dbp->flags, DB_AM_ENCRYPT))
+        return (uint8_t *)pg + SIZEOF_PAGE + SSZA(PG_CRYPTO, chksum);
+    if (f_isset(dbp->flags, DB_AM_CHKSUM))
+        return (uint8_t *)pg + SIZEOF_PAGE + SSZA(PG_CHKSUM, chksum);
+    return NULL;
+}
 
 /* PAGE element macros. */
 #define LSN(p) (((PAGE *)p)->lsn)
@@ -415,10 +424,10 @@ typedef struct __heaphdrsplt {
     } while (0)
 
 /* Return the bitmap describing free space on heap data pages. */
-#define HEAP_SPACEMAP(dbp, pg) ((uint8_t *)P_INP((dbp), (pg)))
+#define HEAP_SPACEMAP(dbp, pg) ((uint8_t *)p_inp((dbp), (pg)))
 
 /* Return the offset table for a heap data page. */
-#define HEAP_OFFSETTBL(dbp, pg) P_INP((dbp), (pg))
+#define HEAP_OFFSETTBL(dbp, pg) p_inp((dbp), (pg))
 
 /*
  * Calculate the % of a page a given size occupies and translate that to the
@@ -519,13 +528,16 @@ typedef struct _qpage {
     } while (0)
 
 /* First free byte. */
-#define LOFFSET(dbp, pg) (P_OVERHEAD(dbp) + NUM_ENT(pg) * sizeof(db_indx_t))
+#define LOFFSET(dbp, pg) (p_overhead(dbp) + NUM_ENT(pg) * sizeof(db_indx_t))
 
 /* Free space on a regular page. */
 #define P_FREESPACE(dbp, pg) (HOFFSET(pg) - LOFFSET(dbp, pg))
 
 /* Get a pointer to the bytes at a specific index. */
-#define P_ENTRY(dbp, pg, indx) ((uint8_t *)pg + P_INP(dbp, pg)[indx])
+static inline uint8_t *p_entry(const DB *dbp, void *pg, ptrdiff_t indx)
+{
+    return (uint8_t *)pg + p_inp(dbp, pg)[indx];
+}
 
 /************************************************************************
  OVERFLOW PAGE LAYOUT
@@ -550,7 +562,7 @@ typedef struct _qpage {
 #define OV_REF(p) (((PAGE *)p)->entries)
 
 /* Maximum number of bytes that you can put on an overflow page. */
-#define P_MAXSPACE(dbp, psize) ((psize) - P_OVERHEAD(dbp))
+#define P_MAXSPACE(dbp, psize) ((psize) - p_overhead(dbp))
 
 /* Free space on an overflow page. */
 #define P_OVFLSPACE(dbp, psize, pg) (P_MAXSPACE(dbp, psize) - HOFFSET(pg))
@@ -574,7 +586,7 @@ typedef struct _qpage {
  * structures, there's a pair of macros.
  */
 #define HPAGE_PTYPE(p) (*(uint8_t *)(p))
-#define HPAGE_TYPE(dbp, pg, indx) (*P_ENTRY(dbp, pg, indx))
+#define HPAGE_TYPE(dbp, pg, indx) (*p_entry(dbp, pg, indx))
 
 /*
  * The first and second types are H_KEYDATA and H_DUPLICATE, represented
@@ -605,7 +617,7 @@ typedef struct _hkeydata {
  * not a PAIR index.
  */
 #define LEN_HITEM(dbp, pg, pgsize, indx)                                                           \
-    (((indx) == 0 ? (pgsize) : (P_INP(dbp, pg)[(indx) - 1])) - (P_INP(dbp, pg)[indx]))
+    (((indx) == 0 ? (pgsize) : (p_inp(dbp, pg)[(indx) - 1])) - (p_inp(dbp, pg)[indx]))
 
 #define LEN_HKEYDATA(dbp, pg, psize, indx)                                                         \
     (db_indx_t)(LEN_HITEM(dbp, pg, psize, indx) - HKEYDATA_SIZE(0))
@@ -630,8 +642,8 @@ typedef struct _hkeydata {
 #define H_NUMPAIRS(pg) (NUM_ENT(pg) / 2)
 #define H_KEYINDEX(indx) (indx)
 #define H_DATAINDEX(indx) ((indx) + 1)
-#define H_PAIRKEY(dbp, pg, indx) P_ENTRY(dbp, pg, H_KEYINDEX(indx))
-#define H_PAIRDATA(dbp, pg, indx) P_ENTRY(dbp, pg, H_DATAINDEX(indx))
+#define H_PAIRKEY(dbp, pg, indx) p_entry(dbp, pg, H_KEYINDEX(indx))
+#define H_PAIRDATA(dbp, pg, indx) p_entry(dbp, pg, H_DATAINDEX(indx))
 #define H_PAIRSIZE(dbp, pg, psize, indx)                                                           \
     (LEN_HITEM(dbp, pg, psize, H_KEYINDEX(indx)) + LEN_HITEM(dbp, pg, psize, H_DATAINDEX(indx)))
 #define LEN_HDATA(dbp, p, psize, indx) LEN_HKEYDATA(dbp, p, psize, H_DATAINDEX(indx))
@@ -709,7 +721,7 @@ typedef struct _bkeydata {
 /* Get a BKEYDATA item for a specific index. */
 static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 {
-    return (BKEYDATA *)P_ENTRY(dbp, pg, indx);
+    return (BKEYDATA *)p_entry(dbp, pg, indx);
 }
 
 /*
@@ -737,7 +749,7 @@ typedef struct _boverflow {
 /* Get a BOVERFLOW item for a specific index. */
 static inline BOVERFLOW *get_boverflow(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 {
-    return (BOVERFLOW *)P_ENTRY(dbp, pg, indx);
+    return (BOVERFLOW *)p_entry(dbp, pg, indx);
 }
 
 /*
@@ -779,7 +791,7 @@ typedef struct _binternal {
 /* Get a BINTERNAL item for a specific index. */
 static inline BINTERNAL *get_binternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 {
-    return (BINTERNAL *)P_ENTRY(dbp, pg, indx);
+    return (BINTERNAL *)p_entry(dbp, pg, indx);
 }
 
 /*
@@ -804,7 +816,7 @@ typedef struct _rinternal {
 /* Get a RINTERNAL item for a specific index. */
 static inline RINTERNAL *get_rinternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 {
-    return (RINTERNAL *)P_ENTRY(dbp, pg, indx);
+    return (RINTERNAL *)p_entry(dbp, pg, indx);
 }
 
 /*

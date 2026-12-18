@@ -383,7 +383,7 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
              * case we have to count those pages).
              */
             for (i = 0; i < NUM_ENT(hcp->page); i++) {
-                hk = (HKEYDATA *)P_ENTRY(dbp, hcp->page, i);
+                hk = (HKEYDATA *)p_entry(dbp, hcp->page, i);
                 switch (HPAGE_PTYPE(hk)) {
                 case H_OFFDUP:
                     memcpy(&opgno, HOFFDUP_PGNO(hk), sizeof(db_pgno_t));

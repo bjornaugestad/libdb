@@ -275,7 +275,7 @@ int __ham_dup_convert(DBC *dbc)
         goto finish;
     case H_OFFPAGE:
         /* Simple case, one key on page; move it to dup page. */
-        memcpy(&ho, P_ENTRY(dbp, hcp->page, H_DATAINDEX(hcp->indx)), HOFFPAGE_SIZE);
+        memcpy(&ho, p_entry(dbp, hcp->page, H_DATAINDEX(hcp->indx)), HOFFPAGE_SIZE);
         UMRW_SET(bo.unused1);
         B_TSET(bo.type, ho.type);
         UMRW_SET(bo.unused2);
@@ -633,7 +633,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
         HKEYDATA *hk;
         new_dbt.data = &od;
         new_dbt.size = HOFFDUP_SIZE;
-        hk = (HKEYDATA *)P_ENTRY(dbp, pagep, ndx);
+        hk = (HKEYDATA *)p_entry(dbp, pagep, ndx);
         if (hk->type == H_KEYDATA || hk->type == H_DUPLICATE) {
             old_dbt.data = hk->data;
             old_dbt.size = LEN_HITEM(dbp, pagep, dbp->pgsize, ndx) - SSZA(HKEYDATA, data);
@@ -656,7 +656,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
     difflen = (int32_t)LEN_HITEM(dbp, pagep, dbp->pgsize, ndx) - (int32_t)HOFFDUP_SIZE;
     if (difflen != 0) {
         /* Copy data. */
-        inp = P_INP(dbp, pagep);
+        inp = p_inp(dbp, pagep);
         src = (uint8_t *)(pagep) + HOFFSET(pagep);
         memmove(src + difflen, src, inp[ndx] - HOFFSET(pagep));
         HOFFSET(pagep) += difflen;
@@ -667,7 +667,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
     }
 
     /* Now copy the offdup entry onto the page. */
-    memcpy(P_ENTRY(dbp, pagep, ndx), &od, HOFFDUP_SIZE);
+    memcpy(p_entry(dbp, pagep, ndx), &od, HOFFDUP_SIZE);
     return ret;
 }
 

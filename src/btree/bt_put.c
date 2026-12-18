@@ -178,7 +178,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
     db_indx_t *cntp)
 {
     DB *dbp = dbc->dbp;
-    db_indx_t *inp = P_INP(dbp, h);
+    db_indx_t *inp = p_inp(dbp, h);
 
     /*
      * Count the duplicate records and calculate how much room they're
@@ -274,7 +274,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
 
     DB *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
-    db_indx_t *inp = P_INP(dbp, h);
+    db_indx_t *inp = p_inp(dbp, h);
 
     /* Move to the beginning of the dup set. */
     while (indx > 0 && inp[indx] == inp[indx - P_INDX])
@@ -404,7 +404,7 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
     if (TYPE(h) != P_LBTREE || key == NULL || !B_DISSET(get_bkeydata(dbp, h, indx + O_INDX)->type))
         return 0;
 
-    db_indx_t *inp = P_INP(dbp, h);
+    db_indx_t *inp = p_inp(dbp, h);
     if ((indx > 0 && inp[indx] == inp[indx - P_INDX]) ||
         (indx + P_INDX < NUM_ENT(h) && inp[indx] == inp[indx + P_INDX]))
         return 0;
@@ -972,7 +972,7 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
      * Set references to the first in-use byte on the page and the
      * first byte of the item being replaced.
      */
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     p = (uint8_t *)h + HOFFSET(h);
     if (TYPE(h) == P_IBTREE) {
         bi = get_binternal(dbp, h, indx);

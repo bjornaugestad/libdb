@@ -627,7 +627,7 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     if (modified) {
         __ham_onpage_replace(file_dbp, pagep, argp->ndx, off, change, is_plus, &dbt);
         if (argp->oldtype != argp->newtype) {
-            hk = P_ENTRY(file_dbp, pagep, argp->ndx);
+            hk = p_entry(file_dbp, pagep, argp->ndx);
             if (DB_REDO(op))
                 HPAGE_PTYPE(hk) = OP_MODE_GET(argp->newtype);
             else
@@ -730,7 +730,7 @@ int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     if (modified) {
         __ham_onpage_replace(file_dbp, pagep, argp->ndx, argp->off, change, is_plus, &dbt);
         if (argp->makedup) {
-            hk = P_ENTRY(file_dbp, pagep, argp->ndx);
+            hk = p_entry(file_dbp, pagep, argp->ndx);
             if (DB_REDO(op))
                 HPAGE_PTYPE(hk) = H_DUPLICATE;
             else

@@ -124,7 +124,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
         }
         /* FALLTHROUGH */
     default:
-        chksum = P_CHKSUM(dbp, pagep);
+        chksum = p_chksum(dbp, pagep);
         sum_len = pginfo->db_pagesize;
         /*
          * If we are reading in a non-meta page, then if we have
@@ -311,7 +311,7 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
         DB_ASSERT(env, db_cipher != NULL);
         DB_ASSERT(env, f_isset(dbp->flags, DB_AM_CHKSUM));
 
-        pg_off = P_OVERHEAD(dbp);
+        pg_off = p_overhead(dbp);
         DB_ASSERT(env, db_cipher->adj_size(pg_off) == 0);
 
         switch (pagep->type) {
@@ -335,7 +335,7 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
             }
             /* FALLTHROUGH */
         default:
-            iv = P_IV(dbp, pagep);
+            iv = p_iv(dbp, pagep);
             pg_len = dbp->pgsize;
             break;
         }
@@ -363,7 +363,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
         DB_ASSERT(env, db_cipher != NULL);
         DB_ASSERT(env, f_isset(dbp->flags, DB_AM_CHKSUM));
 
-        pg_off = P_OVERHEAD(dbp);
+        pg_off = p_overhead(dbp);
         DB_ASSERT(env, db_cipher->adj_size(pg_off) == 0);
 
         key = db_cipher->mac_key;
@@ -383,7 +383,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
             pg_len = DBMETASIZE;
             break;
         default:
-            iv = P_IV(dbp, pagep);
+            iv = p_iv(dbp, pagep);
             pg_len = dbp->pgsize;
             break;
         }
@@ -407,7 +407,7 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
             sum_len = DBMETASIZE;
             break;
         default:
-            chksum = P_CHKSUM(dbp, pagep);
+            chksum = p_chksum(dbp, pagep);
             sum_len = dbp->pgsize;
             break;
         }
@@ -475,7 +475,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
 
     pgend = (uint8_t *)h + pagesize;
 
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     if ((uint8_t *)inp >= pgend)
         goto out;
 
@@ -486,7 +486,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
             if (pgin)
                 M_16_SWAP(inp[i]);
 
-            if (P_ENTRY(dbp, h, i) >= pgend)
+            if (p_entry(dbp, h, i) >= pgend)
                 continue;
 
             switch (HPAGE_TYPE(dbp, h, i)) {
@@ -494,7 +494,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
                 break;
             case H_DUPLICATE:
                 len = LEN_HKEYDATA(dbp, h, pagesize, i);
-                p = HKEYDATA_DATA(P_ENTRY(dbp, h, i));
+                p = HKEYDATA_DATA(p_entry(dbp, h, i));
                 for (end = p + len; p < end;) {
                     if (pgin) {
                         P_16_SWAP(p);
@@ -509,11 +509,11 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
                 }
                 break;
             case H_OFFDUP:
-                p = HOFFPAGE_PGNO(P_ENTRY(dbp, h, i));
+                p = HOFFPAGE_PGNO(p_entry(dbp, h, i));
                 SWAP32(p); /* pgno */
                 break;
             case H_OFFPAGE:
-                p = HOFFPAGE_PGNO(P_ENTRY(dbp, h, i));
+                p = HOFFPAGE_PGNO(p_entry(dbp, h, i));
                 SWAP32(p); /* pgno */
                 SWAP32(p); /* tlen */
                 break;

@@ -62,7 +62,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
     db_indx_t *inp;
 
     dbp = dbc->dbp;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     /* The page should already have been dirtied by our caller. */
     DB_ASSERT(dbp->env, IS_DIRTY(h));
@@ -155,7 +155,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
     int ret;
 
     dbp = dbc->dbp;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     /* Log the change. */
     if (DBC_LOGGING(dbc)) {
@@ -396,7 +396,7 @@ err:
             a.data = child;
             a.size = dbp->pgsize;
             memset(&b, 0, sizeof(b));
-            b.data = P_ENTRY(dbp, parent, 0);
+            b.data = p_entry(dbp, parent, 0);
             b.size = TYPE(parent) == P_IRECNO ? RINTERNAL_SIZE
                                               : BINTERNAL_SIZE(((BINTERNAL *)b.data)->len);
             if ((ret = __bam_rsplit_log(dbp, dbc->txn, &child->lsn, 0, PGNO(child), &a,

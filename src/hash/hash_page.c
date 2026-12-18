@@ -425,7 +425,7 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
 
     dbp = dbc->dbp;
     n = NUM_ENT(p);
-    inp = P_INP(dbp, p);
+    inp = p_inp(dbp, p);
     ksize = (key_type == H_OFFPAGE) ? key_dbt->size : HKEYDATA_SIZE(key_dbt->size);
     dsize = (data_type == H_OFFPAGE || data_type == H_OFFDUP) ? data_dbt->size
                                                               : HKEYDATA_SIZE(data_dbt->size);
@@ -484,7 +484,7 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
         if (indx == 0)
             distance = dbp->pgsize - HOFFSET(p);
         else
-            distance = (uint32_t)(P_ENTRY(dbp, p, indx - 1) - offset);
+            distance = (uint32_t)(p_entry(dbp, p, indx - 1) - offset);
         memmove(offset - increase, offset, distance);
 
         /* Shuffle the index array */
@@ -502,13 +502,13 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
     HOFFSET(p) -= increase;
     /* insert the new elements */
     if (key_type == H_OFFPAGE)
-        memcpy(P_ENTRY(dbp, p, indx), key_dbt->data, key_dbt->size);
+        memcpy(p_entry(dbp, p, indx), key_dbt->data, key_dbt->size);
     else
-        PUT_HKEYDATA(P_ENTRY(dbp, p, indx), key_dbt->data, key_dbt->size, key_type);
+        PUT_HKEYDATA(p_entry(dbp, p, indx), key_dbt->data, key_dbt->size, key_type);
     if (data_type == H_OFFPAGE || data_type == H_OFFDUP)
-        memcpy(P_ENTRY(dbp, p, indx + 1), data_dbt->data, data_dbt->size);
+        memcpy(p_entry(dbp, p, indx + 1), data_dbt->data, data_dbt->size);
     else
-        PUT_HKEYDATA(P_ENTRY(dbp, p, indx + 1), data_dbt->data, data_dbt->size, data_type);
+        PUT_HKEYDATA(p_entry(dbp, p, indx + 1), data_dbt->data, data_dbt->size, data_type);
     NUM_ENT(p) += 2;
 
     /*
@@ -649,7 +649,7 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
          *  3) On page key, off page match
          *  4) On page key, on page match
          */
-        entry = P_ENTRY(dbp, p, indx);
+        entry = p_entry(dbp, p, indx);
         if (*entry == H_OFFPAGE) {
             offp = entry;
             memcpy(&itemlen, HOFFPAGE_TLEN(offp), sizeof(itemlen));
@@ -802,7 +802,7 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
             __db_msg(env, "curroffset %lu\n", (u_long)i);
             __db_msg(env, "indexes: ");
             for (i = 0; i < n; i++) {
-                indxp = P_INP(dbp, p) + i;
+                indxp = p_inp(dbp, p) + i;
                 __db_msg(env, "%04X, ", *indxp);
             }
             __db_msg(env, "\n");
@@ -929,7 +929,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
      * entry referring to the big item.
      */
     if (!flags_isset(flags, HAM_DEL_IGNORE_OFFPAGE) && HPAGE_PTYPE(H_PAIRKEY(dbp, p, ndx)) == H_OFFPAGE) {
-        memcpy(&pgno, HOFFPAGE_PGNO(P_ENTRY(dbp, p, H_KEYINDEX(ndx))), sizeof(db_pgno_t));
+        memcpy(&pgno, HOFFPAGE_PGNO(p_entry(dbp, p, H_KEYINDEX(ndx))), sizeof(db_pgno_t));
         ret = __db_doff(dbc, pgno);
     } else
         ret = 0;
@@ -937,7 +937,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     if (!flags_isset(flags, HAM_DEL_IGNORE_OFFPAGE) && ret == 0)
         switch (HPAGE_PTYPE(H_PAIRDATA(dbp, p, ndx))) {
         case H_OFFPAGE:
-            memcpy(&pgno, HOFFPAGE_PGNO(P_ENTRY(dbp, p, H_DATAINDEX(ndx))), sizeof(db_pgno_t));
+            memcpy(&pgno, HOFFPAGE_PGNO(p_entry(dbp, p, H_DATAINDEX(ndx))), sizeof(db_pgno_t));
             ret = __db_doff(dbc, pgno);
             break;
         case H_OFFDUP:
@@ -1528,18 +1528,18 @@ void __ham_onpage_replace(DB *dbp, PAGE *pagep, uint32_t ndx, int32_t off, uint3
     int zero_me;
 
     pgsize = dbp->pgsize;
-    inp = P_INP(dbp, pagep);
+    inp = p_inp(dbp, pagep);
     if (change != 0) {
         zero_me = 0;
         src = (uint8_t *)(pagep) + HOFFSET(pagep);
         if (off < 0)
             len = inp[ndx] - HOFFSET(pagep);
         else if ((uint32_t)off >= LEN_HKEYDATA(dbp, pagep, pgsize, ndx)) {
-            len = (int32_t)(HKEYDATA_DATA(P_ENTRY(dbp, pagep, ndx)) +
+            len = (int32_t)(HKEYDATA_DATA(p_entry(dbp, pagep, ndx)) +
                             LEN_HKEYDATA(dbp, pagep, pgsize, ndx) - src);
             zero_me = 1;
         } else
-            len = (int32_t)((HKEYDATA_DATA(P_ENTRY(dbp, pagep, ndx)) + off) - src);
+            len = (int32_t)((HKEYDATA_DATA(p_entry(dbp, pagep, ndx)) + off) - src);
         if (is_plus)
             dest = src - change;
         else
@@ -1561,9 +1561,9 @@ void __ham_onpage_replace(DB *dbp, PAGE *pagep, uint32_t ndx, int32_t off, uint3
             HOFFSET(pagep) += change;
     }
     if (off >= 0)
-        memcpy(HKEYDATA_DATA(P_ENTRY(dbp, pagep, ndx)) + off, dbt->data, dbt->size);
+        memcpy(HKEYDATA_DATA(p_entry(dbp, pagep, ndx)) + off, dbt->data, dbt->size);
     else
-        memcpy(P_ENTRY(dbp, pagep, ndx), dbt->data, dbt->size);
+        memcpy(p_entry(dbp, pagep, ndx), dbt->data, dbt->size);
 }
 
 /*
@@ -2413,17 +2413,17 @@ int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
     kindx = H_KEYINDEX(src_ndx);
     dindx = H_DATAINDEX(src_ndx);
     if (ktype == H_OFFPAGE) {
-        tkey.data = P_ENTRY(dbp, src_page, kindx);
+        tkey.data = p_entry(dbp, src_page, kindx);
         tkey.size = LEN_HITEM(dbp, src_page, dbp->pgsize, kindx);
     } else {
-        tkey.data = HKEYDATA_DATA(P_ENTRY(dbp, src_page, kindx));
+        tkey.data = HKEYDATA_DATA(p_entry(dbp, src_page, kindx));
         tkey.size = LEN_HKEYDATA(dbp, src_page, dbp->pgsize, kindx);
     }
     if (dtype == H_OFFPAGE || dtype == H_OFFDUP) {
-        tdata.data = P_ENTRY(dbp, src_page, dindx);
+        tdata.data = p_entry(dbp, src_page, dindx);
         tdata.size = LEN_HITEM(dbp, src_page, dbp->pgsize, dindx);
     } else {
-        tdata.data = HKEYDATA_DATA(P_ENTRY(dbp, src_page, dindx));
+        tdata.data = HKEYDATA_DATA(p_entry(dbp, src_page, dindx));
         tdata.size = LEN_HKEYDATA(dbp, src_page, dbp->pgsize, dindx);
     }
     if (dest_indx != NULL)
@@ -2643,7 +2643,7 @@ void __ham_dpair(DB *dbp, PAGE *p, uint32_t indx)
     db_indx_t delta, n, *inp;
     uint8_t *dest, *src;
 
-    inp = P_INP(dbp, p);
+    inp = p_inp(dbp, p);
     /*
      * Compute "delta", the amount we have to shift all of the
      * offsets.  To find the delta, we just need to calculate

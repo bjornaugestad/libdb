@@ -765,8 +765,8 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
     memcpy(bp, (uint8_t *)npg + HOFFSET(npg), len);
 
     /* Copy index table offset by what was there already. */
-    db_indx_t *pinp = P_INP(dbp, pg) + NUM_ENT(pg);
-    db_indx_t *ninp = P_INP(dbp, npg);
+    db_indx_t *pinp = p_inp(dbp, pg) + NUM_ENT(pg);
+    db_indx_t *ninp = p_inp(dbp, npg);
     int i;
     for (i = 0; i < NUM_ENT(npg); i++)
         *pinp++ = *ninp++ - (dbp->pgsize - HOFFSET(pg));
@@ -872,7 +872,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
 
     DB_ASSERT(env, nent != 0);
 
-    db_indx_t *ninp = P_INP(dbp, npg);
+    db_indx_t *ninp = p_inp(dbp, npg);
 
     /*
      * pg is the page that is being filled, it is in the stack in cp.
@@ -1033,7 +1033,7 @@ no_check:
     npg = ncp->csp->page;
     DB_ASSERT(env, IS_DIRTY(pg));
     DB_ASSERT(env, IS_DIRTY(npg));
-    ninp = P_INP(dbp, npg);
+    ninp = p_inp(dbp, npg);
 
     int is_dup = 0, first_dup = 0, next_dup = 0;
     int32_t adjust = 0;
@@ -1163,7 +1163,7 @@ static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPA
      * index entry so we call merge_records to figure out key sizes.
      */
     if ((dbc->dbtype == DB_BTREE && ncp->csp[-1].indx == 0 && ncp->csp[-1].entries != 1) ||
-        (int)(P_FREESPACE(dbp, pg) - ((dbp->pgsize - P_OVERHEAD(dbp)) - P_FREESPACE(dbp, npg))) <
+        (int)(P_FREESPACE(dbp, pg) - ((dbp->pgsize - p_overhead(dbp)) - P_FREESPACE(dbp, npg))) <
             (int)factor) {
         ret = __bam_merge_records(dbc, ndbc, factor, c_data, pgs_donep);
     } else {

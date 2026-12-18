@@ -388,7 +388,7 @@ no_sort:
     if (DBC_LOGGING(dbc)) {
         memset(&ldbt, 0, sizeof(ldbt));
         ldbt.data = h;
-        ldbt.size = P_OVERHEAD(dbp);
+        ldbt.size = p_overhead(dbp);
         /*
          * If we are removing pages from the file, we need to make
          * sure the logging happens before the truncation.  If we
@@ -483,7 +483,7 @@ logged:
         LSN(h) = *lsnp;
         P_INIT(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
 #ifdef DIAGNOSTIC
-        memset((uint8_t *)h + P_OVERHEAD(dbp), CLEAR_BYTE, dbp->pgsize - P_OVERHEAD(dbp));
+        memset((uint8_t *)h + p_overhead(dbp), CLEAR_BYTE, dbp->pgsize - p_overhead(dbp));
 #endif
         if (prev_pgno == PGNO_INVALID)
             meta->free = h->pgno;

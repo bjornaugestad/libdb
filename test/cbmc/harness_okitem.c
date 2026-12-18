@@ -130,12 +130,6 @@ typedef struct __pg_crypto {
     uint8_t iv[16];
 } PG_CRYPTO;
 
-#define P_INP(dbp, pg)                                                                             \
-    ((db_indx_t *)((uint8_t *)(pg) + SIZEOF_PAGE +                                                \
-                   (f_isset(((dbp))->flags, DB_AM_ENCRYPT)                                                  \
-                        ? sizeof(PG_CRYPTO)                                                        \
-                        : (f_isset(((dbp))->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0))))
-#define P_ENTRY(dbp, pg, indx) ((uint8_t *)pg + P_INP(dbp, pg)[indx])
 
 typedef struct _bkeydata {
     db_indx_t len;
@@ -192,9 +186,26 @@ typedef struct __db {
     uint32_t flags;
 } DB;
 
+static inline uint16_t p_overhead(const DB *dbp)
+{
+    return (uint16_t)(SIZEOF_PAGE +
+        (f_isset(dbp->flags, DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) :
+         f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
+}
+
+static inline db_indx_t *p_inp(const DB *dbp, void *pg)
+{
+    return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
+}
+
+static inline uint8_t *p_entry(const DB *dbp, void *pg, ptrdiff_t indx)
+{
+    return (uint8_t *)pg + p_inp(dbp, pg)[indx];
+}
+
 static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 {
-    return (BKEYDATA *)P_ENTRY(dbp, pg, indx);
+    return (BKEYDATA *)p_entry(dbp, pg, indx);
 }
 
 /* --- BEGIN verbatim copy of __db_ret_okitem from src/db/db_ret.c --- */
@@ -209,7 +220,7 @@ uint32_t indx;
     size_t pgsize;
 
     pgsize = dbp->pgsize;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     if (TYPE(h) == P_HEAP) {
         if (indx > HEAP_HIGHINDX(h))
@@ -320,7 +331,7 @@ void harness(void)
      * The unconstrained heap over-read is reported separately in README.md
      * as an engine observation (same bug CLASS as #67).
      */
-    inp = P_INP(&db, h);
+    inp = p_inp(&db, h);
     __CPROVER_assume((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) <= PGSIZE);
 
     rc = __db_ret_okitem(&db, h, indx);

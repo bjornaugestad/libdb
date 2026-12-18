@@ -349,7 +349,7 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
 
     hcp = (HASH_CURSOR *)dbc->internal;
     dbp = dbc->dbp;
-    memcpy(&pgno, HOFFPAGE_PGNO(P_ENTRY(dbp, hcp->page, indx)), sizeof(db_pgno_t));
+    memcpy(&pgno, HOFFPAGE_PGNO(p_entry(dbp, hcp->page, indx)), sizeof(db_pgno_t));
     if (pgno > c_data->compact_truncate) {
         c_data->compact_pages_examine++;
         origpgno = pgno;
@@ -359,7 +359,7 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
         if ((ret = __db_truncate_root(dbc, hcp->page, indx, &pgno, 0, pgs_done)) != 0)
             return ret;
         if (pgno != origpgno) {
-            memcpy(HOFFPAGE_PGNO(P_ENTRY(dbp, hcp->page, indx)), &pgno, sizeof(db_pgno_t));
+            memcpy(HOFFPAGE_PGNO(p_entry(dbp, hcp->page, indx)), &pgno, sizeof(db_pgno_t));
             (*pgs_done)++;
             c_data->compact_pages--;
         }

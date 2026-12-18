@@ -1842,7 +1842,7 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + p_overhead(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
             /* Copy the data segment. */
@@ -1850,7 +1850,7 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table offset past the current entries. */
-            pinp = P_INP(file_dbp, pagep) + NUM_ENT(pagep);
+            pinp = p_inp(file_dbp, pagep) + NUM_ENT(pagep);
             ninp = argp->ind.data;
             for (i = 0; i < (int)(argp->ind.size / sizeof(*ninp)); i++)
                 *pinp++ = *ninp++ - (file_dbp->pgsize - HOFFSET(pagep));
@@ -1868,7 +1868,7 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         for (i = 0; i < (int)(argp->ind.size / sizeof(*ninp)); i++) {
             indx = NUM_ENT(pagep) - 1;
-            if (P_INP(file_dbp, pagep)[indx] == P_INP(file_dbp, pagep)[indx - P_INDX]) {
+            if (p_inp(file_dbp, pagep)[indx] == p_inp(file_dbp, pagep)[indx - P_INDX]) {
                 NUM_ENT(pagep)--;
                 continue;
             }
@@ -1927,14 +1927,14 @@ next:
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + p_overhead(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
             bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table. */
-            pinp = P_INP(file_dbp, pagep) + NUM_ENT(pagep);
+            pinp = p_inp(file_dbp, pagep) + NUM_ENT(pagep);
             ninp = argp->ind.data;
             for (i = 0; i < (int)(argp->ind.size / sizeof(*ninp)); i++)
                 *pinp++ = *ninp++;

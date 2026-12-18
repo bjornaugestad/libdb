@@ -401,12 +401,12 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     if (DBC_LOGGING(dbc)) {
         memset(&hdr, 0, sizeof(hdr));
         hdr.data = *pgp;
-        hdr.size = P_OVERHEAD(dbp);
+        hdr.size = p_overhead(dbp);
         memset(&data, 0, sizeof(data));
         dp = &data;
         switch (TYPE(*pgp)) {
         case P_OVERFLOW:
-            data.data = (uint8_t *)*pgp + P_OVERHEAD(dbp);
+            data.data = (uint8_t *)*pgp + p_overhead(dbp);
             data.size = OV_LEN(*pgp);
             break;
         case P_BTREEMETA:

@@ -184,7 +184,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
     int ret;
     db_indx_t *inp;
 
-    inp = P_INP(dbp, ipage);
+    inp = p_inp(dbp, ipage);
     switch (TYPE(page)) {
     case P_IBTREE:
         child_bi = get_binternal(dbp, page, 0);
@@ -193,7 +193,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
             return 0;
         }
         inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(child_bi->len);
-        p = P_ENTRY(dbp, ipage, indx);
+        p = p_entry(dbp, ipage, indx);
 
         bi.len = child_bi->len;
         B_TSET(bi.type, child_bi->type);
@@ -217,7 +217,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
                 return 0;
             }
             inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(child_bk->len);
-            p = P_ENTRY(dbp, ipage, indx);
+            p = p_entry(dbp, ipage, indx);
 
             bi.len = child_bk->len;
             B_TSET(bi.type, child_bk->type);
@@ -233,7 +233,7 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
                 return 0;
             }
             inp[indx] = HOFFSET(ipage) -= BINTERNAL_SIZE(BOVERFLOW_SIZE);
-            p = P_ENTRY(dbp, ipage, indx);
+            p = p_entry(dbp, ipage, indx);
 
             bi.len = BOVERFLOW_SIZE;
             B_TSET(bi.type, child_bk->type);
@@ -266,7 +266,7 @@ static int __db_build_ri(DB *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *n
     RINTERNAL ri;
     db_indx_t *inp;
 
-    inp = P_INP(dbp, ipage);
+    inp = p_inp(dbp, ipage);
     if (P_FREESPACE(dbp, ipage) < RINTERNAL_PSIZE) {
         *nomemp = 1;
         return 0;
@@ -275,7 +275,7 @@ static int __db_build_ri(DB *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *n
     ri.pgno = PGNO(page);
     ri.nrecs = __bam_total(dbp, page);
     inp[indx] = HOFFSET(ipage) -= RINTERNAL_SIZE;
-    memcpy(P_ENTRY(dbp, ipage, indx), &ri, RINTERNAL_SIZE);
+    memcpy(p_entry(dbp, ipage, indx), &ri, RINTERNAL_SIZE);
 
     return 0;
 }

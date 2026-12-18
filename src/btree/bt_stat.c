@@ -300,7 +300,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     sp = cookie;
     *putp = 0;
     top = NUM_ENT(h);
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     switch (TYPE(h)) {
     case P_IBTREE:
@@ -531,7 +531,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
         }
         break;
     case P_LBTREE:
-        inp = P_INP(dbp, h);
+        inp = p_inp(dbp, h);
         for (indx = 0; indx < NUM_ENT(h); indx += P_INDX) {
             bk = get_bkeydata(dbp, h, indx);
             if (B_TYPE(bk->type) == B_OVERFLOW &&

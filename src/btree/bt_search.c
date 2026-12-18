@@ -242,7 +242,7 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
     func = ((BTREE *)dbp->bt_internal)->bt_compare;
 
     /* The page must look like an internal Btree page above the leaves. */
-    if (psize <= P_OVERHEAD(dbp) || TYPE(h) != P_IBTREE || LEVEL(h) <= LEAFLEVEL)
+    if (psize <= p_overhead(dbp) || TYPE(h) != P_IBTREE || LEVEL(h) <= LEAFLEVEL)
         return DB_MPOOL_RETRY;
 
     /*
@@ -252,9 +252,9 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
      */
     nent = NUM_ENT(h);
     hoff = HOFFSET(h);
-    if (nent == 0 || hoff > psize || (uint32_t)P_OVERHEAD(dbp) + nent * sizeof(db_indx_t) > hoff)
+    if (nent == 0 || hoff > psize || (uint32_t)p_overhead(dbp) + nent * sizeof(db_indx_t) > hoff)
         return DB_MPOOL_RETRY;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
 #undef OPT_BI
 #define OPT_BI(i, bip)                                                                             \
@@ -1056,7 +1056,7 @@ retry:
             }
             adjust = O_INDX;
         }
-        inp = P_INP(dbp, h);
+        inp = p_inp(dbp, h);
         if (flags_isset(flags, SR_MIN | SR_MAX)) {
             if (flags_isset(flags, SR_MIN) || NUM_ENT(h) == 0)
                 indx = 0;

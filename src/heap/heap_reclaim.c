@@ -81,7 +81,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
                 for (i = 0; i <= HEAP_HIGHINDX(pg); i++) {
                     if (HEAP_OFFSETTBL(dbp, pg)[i] == 0)
                         continue;
-                    hdr = (HEAPHDR *)P_ENTRY(dbp, pg, i);
+                    hdr = (HEAPHDR *)p_entry(dbp, pg, i);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST))
                         count++;
                 }

@@ -413,7 +413,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     if (ret != 0)
         goto err;
     memset(pagelayout, 0, dbp->pgsize);
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     for (i = 0; i < NUM_ENT(h); i++) {
         if ((uint8_t *)inp + i >= (uint8_t *)h + himark) {
             EPRINT((env, DB_STR_A("1046", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
@@ -939,7 +939,7 @@ retry:
      * database, we start with item 1, since item 0 doesn't get looked
      * at by __bam_cmp.
      */
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     adj = (TYPE(h) == P_LBTREE) ? P_INDX : O_INDX;
     for (i = (TYPE(h) == P_IBTREE || dbp->p_internal != NULL) ? adj : 0; i < nentries; i += adj) {
         /*
@@ -2052,7 +2052,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 
     env = dbp->env;
     ovflbuf = pgmap = NULL;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     memset(&dbt, 0, sizeof(DBT));
     dbt.flags = DB_DBT_REALLOC;

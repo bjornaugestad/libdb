@@ -146,8 +146,8 @@ static int __bam_getlte(DBC *, DBT *, DBT *);
  */
 #undef IS_DUPLICATE
 #define IS_DUPLICATE(dbc, i1, i2)                                                                  \
-    (P_INP((dbc)->dbp, ((PAGE *)((BTREE_CURSOR *)(dbc)->internal)->page))[i1] ==                   \
-     P_INP((dbc)->dbp, ((PAGE *)((BTREE_CURSOR *)(dbc)->internal)->page))[i2])
+    (p_inp((dbc)->dbp, ((PAGE *)((BTREE_CURSOR *)(dbc)->internal)->page))[i1] ==                   \
+     p_inp((dbc)->dbp, ((PAGE *)((BTREE_CURSOR *)(dbc)->internal)->page))[i2])
 #undef IS_CUR_DUPLICATE
 #define IS_CUR_DUPLICATE(dbc, orig_pgno, orig_indx)                                                \
     (f_isset((dbc)->flags, DBC_OPD) ||                                                                      \
@@ -381,7 +381,7 @@ next_pg:
     indx = cp->indx;
     pg = cp->page;
 
-    inp = P_INP(dbc->dbp, pg);
+    inp = p_inp(dbc->dbp, pg);
     /* The current page is not yet in the buffer. */
     need_pg = 1;
 
@@ -1360,7 +1360,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     }
 
     h = cp->page;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     /*
      * It's okay if the page type isn't right or it's empty, it
@@ -1974,7 +1974,7 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
      * Walk the run of slots sharing inp[indx] in both directions; the set
      * is gone only if every member's data item is deleted.
      */
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     for (; indx > 0 && inp[indx - P_INDX] == inp[cp->indx]; indx -= P_INDX)
         ;
     for (all = 1; indx < NUM_ENT(h) && inp[indx] == inp[cp->indx]; indx += P_INDX)
@@ -2339,8 +2339,8 @@ split:
             }
 
             if (cp->indx + P_INDX >= NUM_ENT(cp->page) ||
-                P_INP(dbp, ((PAGE *)cp->page))[cp->indx] !=
-                    P_INP(dbp, ((PAGE *)cp->page))[cp->indx + P_INDX]) {
+                p_inp(dbp, ((PAGE *)cp->page))[cp->indx] !=
+                    p_inp(dbp, ((PAGE *)cp->page))[cp->indx + P_INDX]) {
                 iiop = DB_AFTER;
                 break;
             }
@@ -2811,7 +2811,7 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
             break;
         pg = cp->page;
         indx = cp->indx;
-        inp = P_INP(dbp, pg);
+        inp = p_inp(dbp, pg);
         /* We need to copy the page to the buffer. */
         need_pg = 1;
 

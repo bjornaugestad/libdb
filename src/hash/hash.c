@@ -630,7 +630,7 @@ next_pg:
     need_pg = 1;
     indx = cp->indx;
     pg = cp->page;
-    inp = P_INP(dbp, pg);
+    inp = p_inp(dbp, pg);
 
     do {
         if (is_key) {

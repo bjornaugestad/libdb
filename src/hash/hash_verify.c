@@ -199,7 +199,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
      * In any case, we return immediately if things are bad, as it would
      * be unsafe to proceed.
      */
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     for (ent = 0, himark = dbp->pgsize, inpend = (uint32_t)((uint8_t *)inp - (uint8_t *)h);
          ent < NUM_ENT(h); ent++)
         if (inp[ent] >= himark) {
@@ -275,7 +275,7 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
          * it's safe to use LEN_HKEYDATA (which looks at inp[i-1]).
          */
         len = LEN_HKEYDATA(dbp, h, dbp->pgsize, i);
-        databuf = HKEYDATA_DATA(P_ENTRY(dbp, h, i));
+        databuf = HKEYDATA_DATA(p_entry(dbp, h, i));
         for (offset = 0; offset < len; offset += DUP_SIZE(dlen)) {
             memcpy(&dlen, databuf + offset, sizeof(db_indx_t));
 
@@ -308,7 +308,7 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
         break;
     case H_OFFPAGE:
         /* Offpage item.  Make sure pgno is sane, save off. */
-        memcpy(&hop, P_ENTRY(dbp, h, i), HOFFPAGE_SIZE);
+        memcpy(&hop, p_entry(dbp, h, i), HOFFPAGE_SIZE);
         if (!IS_VALID_PGNO(hop.pgno) || hop.pgno == pip->pgno || hop.pgno == PGNO_INVALID) {
             EPRINT((dbp->env,
                     DB_STR_A("1107", "Page %lu: offpage item %lu has bad pgno %lu", "%lu %lu %lu"),
@@ -325,7 +325,7 @@ static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, u
         break;
     case H_OFFDUP:
         /* Offpage duplicate item.  Same drill. */
-        memcpy(&hod, P_ENTRY(dbp, h, i), HOFFDUP_SIZE);
+        memcpy(&hod, p_entry(dbp, h, i), HOFFDUP_SIZE);
         if (!IS_VALID_PGNO(hod.pgno) || hod.pgno == pip->pgno || hod.pgno == PGNO_INVALID) {
             EPRINT((dbp->env,
                     DB_STR_A("1108", "Page %lu: offpage item %lu has bad page number", "%lu %lu"),
@@ -771,7 +771,7 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
         } else if (ret == 0) {
             /* Set len to total entry length. */
             len = LEN_HITEM(dbp, h, dbp->pgsize, i);
-            hk = P_ENTRY(dbp, h, i);
+            hk = p_entry(dbp, h, i);
             if (len == 0 || len > dbp->pgsize ||
                 (uint32_t)(hk + len - (uint8_t *)h) > dbp->pgsize) {
                 /* Item is unsafely large; skip it. */

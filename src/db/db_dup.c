@@ -38,7 +38,7 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
         return 0;
     }
 
-    inp = P_INP(dbp, pagep);
+    inp = p_inp(dbp, pagep);
     /*
      * Pack the remaining key/data items at the end of the page.  Use
      * memmove(3), the regions may overlap.
@@ -74,7 +74,7 @@ int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     dbp = dbc->dbp;
 
     if (DBC_LOGGING(dbc)) {
-        ldbt.data = P_ENTRY(dbp, pagep, indx);
+        ldbt.data = p_entry(dbp, pagep, indx);
         ldbt.size = nbytes;
         if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_REM_DUP, pagep),
                                    PGNO(pagep), (uint32_t)indx, nbytes, &ldbt, NULL,
@@ -114,7 +114,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
         thdr.size = SSZA(BKEYDATA, data);
         hdr = &thdr;
     }
-    inp = P_INP(dbp, pagep);
+    inp = p_inp(dbp, pagep);
 
     /* Adjust the index table, then put the item on the page. */
     if (indx != NUM_ENT(pagep))
@@ -123,7 +123,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
     inp[indx] = HOFFSET(pagep);
     ++NUM_ENT(pagep);
 
-    p = P_ENTRY(dbp, pagep, indx);
+    p = p_entry(dbp, pagep, indx);
     memcpy(p, hdr->data, hdr->size);
     if (data != NULL && data->size != 0)
         memcpy(p + hdr->size, data->data, data->size);

@@ -326,7 +326,7 @@ struct __cursor {
  * padding, out of sheer paranoia.
  */
 #define B_MINKEY_TO_OVFLSIZE(dbp, minkey, pgsize)                                                  \
-    ((u_int16_t)(((pgsize) - P_OVERHEAD(dbp)) / ((minkey) * P_INDX) -                              \
+    ((u_int16_t)(((pgsize) - p_overhead(dbp)) / ((minkey) * P_INDX) -                              \
                  (BKEYDATA_PSIZE(0) + DB_ALIGN(1, sizeof(int32_t)))))
 
 /*

@@ -427,7 +427,7 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
                P_OVERFLOW);
         OV_LEN(pagep) = argp->dbt.size;
         OV_REF(pagep) = 1;
-        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp), argp->dbt.data, argp->dbt.size);
+        memcpy((uint8_t *)pagep + p_overhead(file_dbp), argp->dbt.data, argp->dbt.size);
         PREV_PGNO(pagep) = argp->prev_pgno;
         modified = 1;
     } else if ((cmp_n == 0 && DB_UNDO(op) && opcode == DB_ADD_BIG) ||
@@ -442,7 +442,7 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
     } else if (cmp_p == 0 && DB_REDO(op) && opcode == DB_APPEND_BIG) {
         /* We are redoing an append. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), argp->dbt.data,
+        memcpy((uint8_t *)pagep + p_overhead(file_dbp) + OV_LEN(pagep), argp->dbt.data,
                argp->dbt.size);
         OV_LEN(pagep) += argp->dbt.size;
         modified = 1;
@@ -450,7 +450,7 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
         /* We are undoing an append. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         OV_LEN(pagep) -= argp->dbt.size;
-        memset((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
+        memset((uint8_t *)pagep + p_overhead(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
         modified = 1;
     }
     if (modified)
@@ -582,7 +582,7 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
                P_OVERFLOW);
         OV_LEN(pagep) = argp->dbt.size;
         OV_REF(pagep) = 1;
-        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp), argp->dbt.data, argp->dbt.size);
+        memcpy((uint8_t *)pagep + p_overhead(file_dbp), argp->dbt.data, argp->dbt.size);
         PREV_PGNO(pagep) = argp->prev_pgno;
         modified = 1;
     } else if ((cmp_n == 0 && DB_UNDO(op) && argp->opcode == DB_ADD_BIG) ||
@@ -597,7 +597,7 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     } else if (cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_APPEND_BIG) {
         /* We are redoing an append. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        memcpy((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), argp->dbt.data,
+        memcpy((uint8_t *)pagep + p_overhead(file_dbp) + OV_LEN(pagep), argp->dbt.data,
                argp->dbt.size);
         OV_LEN(pagep) += argp->dbt.size;
         modified = 1;
@@ -605,7 +605,7 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         /* We are undoing an append. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         OV_LEN(pagep) -= argp->dbt.size;
-        memset((uint8_t *)pagep + P_OVERHEAD(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
+        memset((uint8_t *)pagep + p_overhead(file_dbp) + OV_LEN(pagep), 0, argp->dbt.size);
         modified = 1;
     }
     if (modified)
@@ -2492,7 +2492,7 @@ int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + p_overhead(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
             /* Copy the data segment. */
@@ -2500,8 +2500,8 @@ int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table offset past the current entries. */
-            pinp = P_INP(file_dbp, pagep) + NUM_ENT(pagep);
-            ninp = P_INP(file_dbp, argp->hdr.data);
+            pinp = p_inp(file_dbp, pagep) + NUM_ENT(pagep);
+            ninp = p_inp(file_dbp, argp->hdr.data);
             for (i = 0; i < NUM_ENT(argp->hdr.data); i++)
                 *pinp++ = *ninp++ - (file_dbp->pgsize - HOFFSET(pagep));
             HOFFSET(pagep) -= argp->data.size;
@@ -2574,7 +2574,7 @@ err:
         for (i = 0; i < NUM_ENT(argp->hdr.data); i++) {
             indx = NUM_ENT(pagep) - 1;
             if (TYPE(pagep) == P_LBTREE && indx != 0 &&
-                P_INP(file_dbp, pagep)[indx] == P_INP(file_dbp, pagep)[indx - P_INDX]) {
+                p_inp(file_dbp, pagep)[indx] == p_inp(file_dbp, pagep)[indx - P_INDX]) {
                 NUM_ENT(pagep)--;
                 continue;
             }
@@ -2634,7 +2634,7 @@ next:
         if (TYPE(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
-            bp = (uint8_t *)pagep + P_OVERHEAD(file_dbp);
+            bp = (uint8_t *)pagep + p_overhead(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
             bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
@@ -2644,8 +2644,8 @@ next:
                 memcpy(pagep, argp->hdr.data, argp->hdr.size);
             else {
                 /* Copy index table. */
-                pinp = P_INP(file_dbp, pagep) + NUM_ENT(pagep);
-                ninp = P_INP(file_dbp, argp->hdr.data);
+                pinp = p_inp(file_dbp, pagep) + NUM_ENT(pagep);
+                ninp = p_inp(file_dbp, argp->hdr.data);
                 for (i = 0; i < NUM_ENT(argp->hdr.data); i++)
                     *pinp++ = *ninp++;
                 HOFFSET(pagep) -= argp->data.size;
@@ -2787,7 +2787,7 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
             pagep->lsn = argp->lsn;
         }
         if (TYPE(pagep) == P_HASH)
-            memcpy(HOFFDUP_PGNO(P_ENTRY(file_dbp, pagep, argp->indx)), pgnop, sizeof(db_pgno_t));
+            memcpy(HOFFDUP_PGNO(p_entry(file_dbp, pagep, argp->indx)), pgnop, sizeof(db_pgno_t));
     }
 
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)

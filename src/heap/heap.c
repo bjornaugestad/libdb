@@ -180,7 +180,7 @@ next_pg:
     do {
         if (HEAP_OFFSETTBL(dbp, pg)[rid.indx] == 0)
             continue;
-        hdr = (HEAPHDR *)P_ENTRY(dbp, pg, rid.indx);
+        hdr = (HEAPHDR *)p_entry(dbp, pg, rid.indx);
         /*
          * If this is a split record and not the first piece of the
          * record, skip it.
@@ -336,7 +336,7 @@ start:
 
     HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), oldspacebits);
 
-    hdr = (HEAPHDR *)P_ENTRY(dbp, cp->page, cp->indx);
+    hdr = (HEAPHDR *)p_entry(dbp, cp->page, cp->indx);
     data_size = DB_ALIGN(hdr->size, sizeof(uint32_t));
     size = data_size + HEAP_HDRSIZE(hdr);
     if (size < sizeof(HEAPSPLITHDR))
@@ -540,7 +540,7 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
             goto err;
         }
         dpage = (HEAPPG *)cp->page;
-        hdr = (HEAPHDR *)P_ENTRY(dbp, dpage, cp->indx);
+        hdr = (HEAPHDR *)p_entry(dbp, dpage, cp->indx);
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT) && !f8_isset((hdr)->flags, HEAP_RECFIRST)) {
             ret = DB_NOTFOUND;
             goto err;
@@ -576,7 +576,7 @@ first:
                 for (indx = 0; indx <= HEAP_HIGHINDX(dpage); indx++) {
                     if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
                         continue;
-                    hdr = (HEAPHDR *)P_ENTRY(dbp, dpage, indx);
+                    hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                         found = TRUE;
                         cp->pgno = pgno;
@@ -635,7 +635,7 @@ last:
                 for (indx = HEAP_HIGHINDX(dpage); indx >= 0; indx--) {
                     if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
                         continue;
-                    hdr = (HEAPHDR *)P_ENTRY(dbp, dpage, indx);
+                    hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                         found = TRUE;
                         cp->pgno = pgno;
@@ -705,7 +705,7 @@ last:
             for (indx = cp->indx; indx <= HEAP_HIGHINDX(dpage); indx++) {
                 if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
                     continue;
-                hdr = (HEAPHDR *)P_ENTRY(dbp, dpage, indx);
+                hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
                 if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                     found = TRUE;
                     cp->indx = indx;
@@ -786,7 +786,7 @@ last:
             for (indx = cp->indx; indx >= 0; indx--) {
                 if (HEAP_OFFSETTBL(dbp, dpage)[indx] == 0)
                     continue;
-                hdr = (HEAPHDR *)P_ENTRY(dbp, dpage, indx);
+                hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
                 if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                     found = TRUE;
                     cp->indx = indx;
@@ -828,7 +828,7 @@ last:
             ret = DB_NOTFOUND;
             goto err;
         }
-        hdr = (HEAPHDR *)P_ENTRY(dbp, dpage, indx);
+        hdr = (HEAPHDR *)p_entry(dbp, dpage, indx);
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT) && !f8_isset((hdr)->flags, HEAP_RECFIRST)) {
             DISCARD(dbc, cp->page, cp->lock, 0, ret);
             ret = DB_NOTFOUND;
@@ -912,7 +912,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
 
     dbp = dbc->dbp;
     cp = (HEAP_CURSOR *)dbc->internal;
-    old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+    old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
     memset(&hdr_dbt, 0, sizeof(DBT));
     memset(&log_dbt, 0, sizeof(DBT));
     buf = NULL;
@@ -1090,7 +1090,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                 goto err;
 
             cp->indx = last_rid.indx;
-            old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
 
             if (DBC_LOGGING(dbc)) {
                 old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
@@ -1202,7 +1202,7 @@ next_pg:
             if (ret != 0)
                 goto err;
             cp->indx = next_rid.indx;
-            old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
             DB_ASSERT(dbp->env, HEAP_HIGHINDX(cp->page) <= cp->indx);
             DB_ASSERT(dbp->env, f8_isset((old_hdr)->flags, HEAP_RECSPLIT));
         } else {
@@ -1237,7 +1237,7 @@ next_pg:
             goto err;
 
         cp->indx = last_rid.indx;
-        old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+        old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
 
         if (DBC_LOGGING(dbc)) {
             old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
@@ -1290,7 +1290,7 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
 
     dbp = dbc->dbp;
     cp = (HEAP_CURSOR *)dbc->internal;
-    old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+    old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
     memset(&hdr_dbt, 0, sizeof(DBT));
     memset(&log_dbt, 0, sizeof(DBT));
 
@@ -1401,7 +1401,7 @@ next_pg:
             if (ret != 0)
                 goto err;
             cp->indx = next_rid.indx;
-            old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
         } else {
             /*
              * Remember the final piece's RID, we may need to update
@@ -1440,7 +1440,7 @@ next_pg:
             goto err;
 
         cp->indx = last_rid.indx;
-        old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+        old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
 
         if (DBC_LOGGING(dbc)) {
             old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
@@ -1535,7 +1535,7 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
      * hdr->size is the size of the stored data, it doesn't include any
      * padding.
      */
-    old_hdr = (HEAPHDR *)(P_ENTRY(dbp, cp->page, cp->indx));
+    old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
     /* Need data.size + header size, 4-byte aligned. */
     old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
     if (old_size < sizeof(HEAPSPLITHDR))
@@ -2325,7 +2325,7 @@ int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr
      * heap header, etc.
      */
     HEAP_OFFSETTBL(dbp, pagep)[indx] = HOFFSET(pagep) - nbytes;
-    buf = P_ENTRY(dbp, pagep, indx);
+    buf = p_entry(dbp, pagep, indx);
     DB_ASSERT(dbp->env, buf > (uint8_t *)&HEAP_OFFSETTBL(dbp, pagep)[indx]);
 
     if (hdr != NULL) {
@@ -2417,7 +2417,7 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     rid.pgno = cp->pgno;
     rid.indx = cp->indx;
     dpage = cp->page;
-    hdr = (HEAPSPLITHDR *)P_ENTRY(dbp, dpage, rid.indx);
+    hdr = (HEAPSPLITHDR *)p_entry(dbp, dpage, rid.indx);
     DB_ASSERT(env, hdr->tsize != 0);
     tlen = hdr->tsize;
 
@@ -2548,7 +2548,7 @@ skip_alloc:
                 goto err;
             if ((ret = __memp_fget(mpf, &rid.pgno, dbc->thread_info, dbc->txn, 0, &dpage)) != 0)
                 goto err;
-            hdr = (HEAPSPLITHDR *)P_ENTRY(dbp, dpage, rid.indx);
+            hdr = (HEAPSPLITHDR *)p_entry(dbp, dpage, rid.indx);
             putpage = TRUE;
 
             /*

@@ -328,11 +328,11 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
             break;
         }
 
-        src = (uint8_t *)h + P_OVERHEAD(dbp);
+        src = (uint8_t *)h + p_overhead(dbp);
         bytes = OV_LEN(h);
 
-        if (bytes + P_OVERHEAD(dbp) > dbp->pgsize)
-            bytes = dbp->pgsize - P_OVERHEAD(dbp);
+        if (bytes + p_overhead(dbp) > dbp->pgsize)
+            bytes = dbp->pgsize - p_overhead(dbp);
 
         /*
          * Realloc if buf is too small

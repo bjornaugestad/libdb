@@ -173,7 +173,7 @@ skip_alloc:
         /* Check if we need any bytes from this page. */
         if (curoff + OV_LEN(h) >= start) {
             bytes = OV_LEN(h);
-            src = (uint8_t *)h + P_OVERHEAD(dbp);
+            src = (uint8_t *)h + p_overhead(dbp);
             if (start > curoff) {
                 src += start - curoff;
                 bytes -= start - curoff;
@@ -268,7 +268,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
         } else
             LSN_NOT_LOGGED(LSN(lastp));
 
-        memcpy((uint8_t *)lastp + P_OVERHEAD(dbp) + OV_LEN(lastp), dbt->data, space);
+        memcpy((uint8_t *)lastp + p_overhead(dbp) + OV_LEN(lastp), dbt->data, space);
         OV_LEN(lastp) += space;
         sz -= space + dbt->doff;
         p += space;
@@ -311,7 +311,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
 
         OV_LEN(pagep) = pagespace;
         OV_REF(pagep) = 1;
-        memcpy((uint8_t *)pagep + P_OVERHEAD(dbp), p, pagespace);
+        memcpy((uint8_t *)pagep + p_overhead(dbp), p, pagespace);
 
         /*
          * If this is the first entry, update the user's info and
@@ -420,7 +420,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
         }
 
         if (DBC_LOGGING(dbc)) {
-            tmp_dbt.data = (uint8_t *)pagep + P_OVERHEAD(dbp);
+            tmp_dbt.data = (uint8_t *)pagep + p_overhead(dbp);
             tmp_dbt.size = OV_LEN(pagep);
             ZERO_LSN(null_lsn);
             if ((ret = __db_big_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_REM_BIG, pagep),
@@ -496,7 +496,7 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
         cmp_bytes = OV_LEN(pagep) < key_left ? OV_LEN(pagep) : key_left;
         tlen -= cmp_bytes;
         key_left -= cmp_bytes;
-        for (p2 = (uint8_t *)pagep + P_OVERHEAD(dbp); cmp_bytes-- > 0; ++p1, ++p2)
+        for (p2 = (uint8_t *)pagep + p_overhead(dbp); cmp_bytes-- > 0; ++p1, ++p2)
             if (*p1 != *p2) {
                 *cmpp = (long)*p1 - (long)*p2;
                 break;
@@ -601,8 +601,8 @@ err1:
         }
         DB_ASSERT(dbc->env, TYPE(match_pagep) == P_OVERFLOW);
         cmp_bytes = page_space < max_data ? page_space : max_data;
-        for (p1 = (uint8_t *)dbt_pagep + P_OVERHEAD(dbp),
-            p2 = (uint8_t *)match_pagep + P_OVERHEAD(dbp);
+        for (p1 = (uint8_t *)dbt_pagep + p_overhead(dbp),
+            p2 = (uint8_t *)match_pagep + p_overhead(dbp);
              cmp_bytes-- > 0; ++p1, ++p2)
             if (*p1 != *p2) {
                 *cmpp = (long)*p1 - (long)*p2;

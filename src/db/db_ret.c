@@ -34,7 +34,7 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
     size_t pgsize;
 
     pgsize = dbp->pgsize;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     /*
      * Heap pages use the inp[] array as an offset table with different
@@ -155,7 +155,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
     switch (TYPE(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
-        hk = P_ENTRY(dbp, h, indx);
+        hk = p_entry(dbp, h, indx);
         if (HPAGE_PTYPE(hk) == H_OFFPAGE) {
             memcpy(&ho, hk, sizeof(HOFFPAGE));
             return (__db_goff(dbc, dbt, ho.tlen, ho.pgno, memp, memsize));
@@ -164,7 +164,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
         data = HKEYDATA_DATA(hk);
         break;
     case P_HEAP:
-        hdr = (HEAPHDR *)P_ENTRY(dbp, h, indx);
+        hdr = (HEAPHDR *)p_entry(dbp, h, indx);
         if (f_isset(hdr->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)))
             return (__heapc_gsplit(dbc, dbt, memp, memsize));
         len = hdr->size;

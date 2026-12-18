@@ -179,7 +179,7 @@ reinit:
                 memset(&ldbt, 0, sizeof(ldbt));
                 memset(&ddbt, 0, sizeof(ddbt));
                 ldbt.data = p;
-                ldbt.size = P_OVERHEAD(dbp);
+                ldbt.size = p_overhead(dbp);
                 ldbt.size += p->entries * sizeof(db_indx_t);
                 ddbt.data = (uint8_t *)p + HOFFSET(p);
                 ddbt.size = dbp->pgsize - HOFFSET(p);

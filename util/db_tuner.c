@@ -364,7 +364,7 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
      * page. P_INP retrieves the offset to the start of page index array.
      * NUM_ENT retrieves the number of items on the page.
      */
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     top = NUM_ENT(h);
     ret = 0;
 

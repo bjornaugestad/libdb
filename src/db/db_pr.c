@@ -540,7 +540,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
  * separate from the header, if so then it starts at HOFFSET.
  */
 #define PR_ENTRY(dbp, h, i, data)                                                                  \
-    (data == NULL ? P_ENTRY(dbp, h, i) : (uint8_t *)data + P_INP(dbp, h)[i] - HOFFSET(h))
+    (data == NULL ? p_entry(dbp, h, i) : (uint8_t *)data + p_inp(dbp, h)[i] - HOFFSET(h))
 /*
  *	-- Print out a page.
  */
@@ -655,7 +655,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         if (dbp == NULL)
             __db_msgadd(env, mbp, " len: %4lu ", (u_long)OV_LEN(h));
         else
-            __db_prbytes(env, mbp, (uint8_t *)h + P_OVERHEAD(dbp), OV_LEN(h));
+            __db_prbytes(env, mbp, (uint8_t *)h + p_overhead(dbp), OV_LEN(h));
         return 0;
     }
     __db_msgadd(env, mbp, "%sentries: %4lu", s, (u_long)NUM_ENT(h));
@@ -671,13 +671,13 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         return 0;
 
     ret = 0;
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
     max = TYPE(h) == P_HEAP ? HEAP_HIGHINDX(h) + 1 : NUM_ENT(h);
     for (i = 0; i < max; i++) {
         if (TYPE(h) == P_HEAP && inp[i] == 0)
             continue;
-        if ((uintptr_t)(P_ENTRY(dbp, h, i) - (uint8_t *)h) < (uintptr_t)(P_OVERHEAD(dbp)) ||
-            (size_t)(P_ENTRY(dbp, h, i) - (uint8_t *)h) >= pagesize) {
+        if ((uintptr_t)(p_entry(dbp, h, i) - (uint8_t *)h) < (uintptr_t)(p_overhead(dbp)) ||
+            (size_t)(p_entry(dbp, h, i) - (uint8_t *)h) >= pagesize) {
             __db_msg(env, "ILLEGAL PAGE OFFSET: indx: %lu of %lu", (u_long)i, (u_long)inp[i]);
             ret = EINVAL;
             continue;
@@ -691,7 +691,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             sp = PR_ENTRY(dbp, h, i, data);
             break;
         case P_HEAP:
-            sp = P_ENTRY(dbp, h, i);
+            sp = p_entry(dbp, h, i);
             break;
         case P_LBTREE:
             sp = PR_ENTRY(dbp, h, i, data);

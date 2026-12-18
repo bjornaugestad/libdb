@@ -2039,7 +2039,7 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
  * Offset of the ith inp array entry, which we can compare to the offset
  * the entry stores.
  */
-#define INP_OFFSET(dbp, h, i) ((db_indx_t)((uint8_t *)((P_INP(dbp, (h))) + (i)) - (uint8_t *)(h)))
+#define INP_OFFSET(dbp, h, i) ((db_indx_t)((uint8_t *)((p_inp(dbp, (h))) + (i)) - (uint8_t *)(h)))
 
 /*
  *	Verify that a single entry in the inp array is sane, and update
@@ -2061,7 +2061,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
     env = dbp->env;
 
     DB_ASSERT(env, himarkp != NULL);
-    inp = P_INP(dbp, h);
+    inp = p_inp(dbp, h);
 
     /*
      * Check that the inp array, which grows from the beginning of the

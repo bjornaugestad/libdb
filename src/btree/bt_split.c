@@ -1045,7 +1045,7 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
 
     dbp = dbc->dbp;
     pp = cp->page;
-    inp = P_INP(dbp, pp);
+    inp = p_inp(dbp, pp);
     adjust = TYPE(pp) == P_LBTREE ? P_INDX : O_INDX;
 
     /*
@@ -1222,8 +1222,8 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
     BINTERNAL *bi, internal;
     db_indx_t *cinp, nbytes, off, *pinp;
 
-    cinp = P_INP(dbp, cp);
-    pinp = P_INP(dbp, pp);
+    cinp = p_inp(dbp, cp);
+    pinp = p_inp(dbp, pp);
     /*
      * Nxt is the offset of the next record to be placed on the target page.
      */
@@ -1269,9 +1269,9 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
             internal.type = B_KEYDATA;
             internal.pgno = bi->pgno;
             internal.nrecs = bi->nrecs;
-            memcpy(P_ENTRY(dbp, cp, off), &internal, nbytes);
+            memcpy(p_entry(dbp, cp, off), &internal, nbytes);
         } else
-            memcpy(P_ENTRY(dbp, cp, off), bi, nbytes);
+            memcpy(p_entry(dbp, cp, off), bi, nbytes);
     }
     return 0;
 }
