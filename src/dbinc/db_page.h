@@ -295,18 +295,18 @@ static inline uint16_t p_overhead(const DB *dbp)
          f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
 }
 
-static inline db_indx_t *p_inp(const DB *dbp, void *pg)
+static inline db_indx_t *p_inp(const DB *dbp, PAGE *pg)
 {
     return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
 }
 
-static inline uint8_t *p_iv(const DB *dbp, void *pg)
+static inline uint8_t *p_iv(const DB *dbp, PAGE *pg)
 {
     return f_isset(dbp->flags, DB_AM_ENCRYPT) ?
         (uint8_t *)pg + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv) : NULL;
 }
 
-static inline uint8_t *p_chksum(const DB *dbp, void *pg)
+static inline uint8_t *p_chksum(const DB *dbp, PAGE *pg)
 {
     if (f_isset(dbp->flags, DB_AM_ENCRYPT))
         return (uint8_t *)pg + SIZEOF_PAGE + SSZA(PG_CRYPTO, chksum);
@@ -316,149 +316,149 @@ static inline uint8_t *p_chksum(const DB *dbp, void *pg)
 }
 
 /* PAGE field accessors. */
-static inline DB_LSN page_get_lsn(const void *pg)
+static inline DB_LSN page_get_lsn(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->lsn;
+    return pg->lsn;
 }
 
-static inline DB_LSN page_set_lsn(void *pg, DB_LSN value)
+static inline DB_LSN page_set_lsn(PAGE *pg, DB_LSN value)
 {
-    return ((PAGE *)pg)->lsn = value;
+    return pg->lsn = value;
 }
 
-static inline DB_LSN *page_lsn_ref(void *pg)
+static inline DB_LSN *page_lsn_ref(PAGE *pg)
 {
-    return &((PAGE *)pg)->lsn;
+    return &pg->lsn;
 }
 
-static inline db_pgno_t page_get_pgno(const void *pg)
+static inline db_pgno_t page_get_pgno(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->pgno;
+    return pg->pgno;
 }
 
-static inline db_pgno_t page_set_pgno(void *pg, db_pgno_t value)
+static inline db_pgno_t page_set_pgno(PAGE *pg, db_pgno_t value)
 {
-    return ((PAGE *)pg)->pgno = value;
+    return pg->pgno = value;
 }
 
-static inline db_pgno_t *page_pgno_ref(void *pg)
+static inline db_pgno_t *page_pgno_ref(PAGE *pg)
 {
-    return &((PAGE *)pg)->pgno;
+    return &pg->pgno;
 }
 
-static inline db_pgno_t page_get_prev_pgno(const void *pg)
+static inline db_pgno_t page_get_prev_pgno(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->prev_pgno;
+    return pg->prev_pgno;
 }
 
-static inline db_pgno_t page_set_prev_pgno(void *pg, db_pgno_t value)
+static inline db_pgno_t page_set_prev_pgno(PAGE *pg, db_pgno_t value)
 {
-    return ((PAGE *)pg)->prev_pgno = value;
+    return pg->prev_pgno = value;
 }
 
-static inline db_pgno_t *page_prev_pgno_ref(void *pg)
+static inline db_pgno_t *page_prev_pgno_ref(PAGE *pg)
 {
-    return &((PAGE *)pg)->prev_pgno;
+    return &pg->prev_pgno;
 }
 
-static inline db_pgno_t page_get_next_pgno(const void *pg)
+static inline db_pgno_t page_get_next_pgno(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->next_pgno;
+    return pg->next_pgno;
 }
 
-static inline db_pgno_t page_set_next_pgno(void *pg, db_pgno_t value)
+static inline db_pgno_t page_set_next_pgno(PAGE *pg, db_pgno_t value)
 {
-    return ((PAGE *)pg)->next_pgno = value;
+    return pg->next_pgno = value;
 }
 
-static inline db_pgno_t *page_next_pgno_ref(void *pg)
+static inline db_pgno_t *page_next_pgno_ref(PAGE *pg)
 {
-    return &((PAGE *)pg)->next_pgno;
+    return &pg->next_pgno;
 }
 
-static inline db_indx_t page_get_entries(const void *pg)
+static inline db_indx_t page_get_entries(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->entries;
+    return pg->entries;
 }
 
-static inline db_indx_t page_set_entries(void *pg, db_indx_t value)
+static inline db_indx_t page_set_entries(PAGE *pg, db_indx_t value)
 {
-    return ((PAGE *)pg)->entries = value;
+    return pg->entries = value;
 }
 
-static inline db_indx_t page_add_entries(void *pg, db_indx_t value)
+static inline db_indx_t page_add_entries(PAGE *pg, db_indx_t value)
 {
-    return ((PAGE *)pg)->entries += value;
+    return pg->entries += value;
 }
 
-static inline db_indx_t page_inc_entries(void *pg)
+static inline db_indx_t page_inc_entries(PAGE *pg)
 {
-    return ++((PAGE *)pg)->entries;
+    return ++pg->entries;
 }
 
-static inline db_indx_t page_dec_entries(void *pg)
+static inline db_indx_t page_dec_entries(PAGE *pg)
 {
-    return --((PAGE *)pg)->entries;
+    return --pg->entries;
 }
 
-static inline db_indx_t page_postinc_entries(void *pg)
+static inline db_indx_t page_postinc_entries(PAGE *pg)
 {
-    return ((PAGE *)pg)->entries++;
+    return pg->entries++;
 }
 
-static inline db_indx_t page_postdec_entries(void *pg)
+static inline db_indx_t page_postdec_entries(PAGE *pg)
 {
-    return ((PAGE *)pg)->entries--;
+    return pg->entries--;
 }
 
-static inline db_indx_t *page_entries_ref(void *pg)
+static inline db_indx_t *page_entries_ref(PAGE *pg)
 {
-    return &((PAGE *)pg)->entries;
+    return &pg->entries;
 }
 
-static inline db_indx_t page_get_hf_offset(const void *pg)
+static inline db_indx_t page_get_hf_offset(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->hf_offset;
+    return pg->hf_offset;
 }
 
-static inline db_indx_t page_set_hf_offset(void *pg, db_indx_t value)
+static inline db_indx_t page_set_hf_offset(PAGE *pg, db_indx_t value)
 {
-    return ((PAGE *)pg)->hf_offset = value;
+    return pg->hf_offset = value;
 }
 
-static inline db_indx_t page_add_hf_offset(void *pg, db_indx_t value)
+static inline db_indx_t page_add_hf_offset(PAGE *pg, db_indx_t value)
 {
-    return ((PAGE *)pg)->hf_offset += value;
+    return pg->hf_offset += value;
 }
 
-static inline db_indx_t page_sub_hf_offset(void *pg, db_indx_t value)
+static inline db_indx_t page_sub_hf_offset(PAGE *pg, db_indx_t value)
 {
-    return ((PAGE *)pg)->hf_offset -= value;
+    return pg->hf_offset -= value;
 }
 
-static inline db_indx_t *page_hf_offset_ref(void *pg)
+static inline db_indx_t *page_hf_offset_ref(PAGE *pg)
 {
-    return &((PAGE *)pg)->hf_offset;
+    return &pg->hf_offset;
 }
 
-static inline uint8_t page_get_level(const void *pg)
+static inline uint8_t page_get_level(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->level;
+    return pg->level;
 }
 
-static inline uint8_t page_set_level(void *pg, uint8_t value)
+static inline uint8_t page_set_level(PAGE *pg, uint8_t value)
 {
-    return ((PAGE *)pg)->level = value;
+    return pg->level = value;
 }
 
-static inline uint8_t page_get_type(const void *pg)
+static inline uint8_t page_get_type(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->type;
+    return pg->type;
 }
 
-static inline uint8_t page_set_type(void *pg, uint8_t value)
+static inline uint8_t page_set_type(PAGE *pg, uint8_t value)
 {
-    return ((PAGE *)pg)->type = value;
+    return pg->type = value;
 }
 
 
@@ -639,20 +639,19 @@ typedef struct _qpage {
  * a second hot spot in trees being actively modified, or recalculate it from
  * the BINTERNAL fields on each access.)  Overload the PREV_PGNO field.
  */
-static inline db_recno_t re_nrec(const void *buf)
+static inline db_recno_t re_nrec(const PAGE *pg)
 {
-    const PAGE *pg = buf;
     if (pg->type == P_IBTREE || pg->type == P_IRECNO)
         return pg->prev_pgno;
     return pg->type == P_LBTREE ? pg->entries / 2 : pg->entries;
 }
-static inline void re_nrec_adj(void *pg, db_recno_t adj)
+static inline void re_nrec_adj(PAGE *pg, db_recno_t adj)
 {
-    ((PAGE *)pg)->prev_pgno += adj;
+    pg->prev_pgno += adj;
 }
-static inline void re_nrec_set(void *pg, db_recno_t n)
+static inline void re_nrec_set(PAGE *pg, db_recno_t n)
 {
-    ((PAGE *)pg)->prev_pgno = n;
+    pg->prev_pgno = n;
 }
 
 /*
@@ -662,10 +661,9 @@ static inline void re_nrec_set(void *pg, db_recno_t n)
  * Don't modify the page's LSN, code depends on it being unchanged after a
  * page_init call.
  */
-static inline void page_init(void *buf, uint32_t pg_size, db_pgno_t n, db_pgno_t pg_prev,
+static inline void page_init(PAGE *pg, uint32_t pg_size, db_pgno_t n, db_pgno_t pg_prev,
     db_pgno_t pg_next, uint8_t btl, uint8_t pg_type)
 {
-    PAGE *pg = buf;
     pg->pgno = n;
     pg->prev_pgno = pg_prev;
     pg->next_pgno = pg_next;
@@ -676,19 +674,19 @@ static inline void page_init(void *buf, uint32_t pg_size, db_pgno_t n, db_pgno_t
 }
 
 /* First free byte. */
-static inline size_t loffset(const DB *dbp, const void *pg)
+static inline size_t loffset(const DB *dbp, const PAGE *pg)
 {
-    return p_overhead(dbp) + ((const PAGE *)pg)->entries *sizeof(db_indx_t);
+    return p_overhead(dbp) + pg->entries *sizeof(db_indx_t);
 }
 
 /* Free space on a regular page. */
-static inline size_t p_freespace(const DB *dbp, const void *pg)
+static inline size_t p_freespace(const DB *dbp, const PAGE *pg)
 {
-    return ((const PAGE *)pg)->hf_offset - loffset(dbp, pg);
+    return pg->hf_offset - loffset(dbp, pg);
 }
 
 /* Get a pointer to the bytes at a specific index. */
-static inline uint8_t *p_entry(const DB *dbp, void *pg, ptrdiff_t indx)
+static inline uint8_t *p_entry(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (uint8_t *)pg + p_inp(dbp, pg)[indx];
 }
@@ -722,9 +720,9 @@ static inline uint32_t p_maxspace(const DB *dbp, uint32_t psize)
 }
 
 /* Free space on an overflow page. */
-static inline uint32_t p_ovflspace(const DB *dbp, uint32_t psize, const void *pg)
+static inline uint32_t p_ovflspace(const DB *dbp, uint32_t psize, const PAGE *pg)
 {
-    return p_maxspace(dbp, psize) - ((const PAGE *)pg)->hf_offset;
+    return p_maxspace(dbp, psize) - pg->hf_offset;
 }
 
 /************************************************************************

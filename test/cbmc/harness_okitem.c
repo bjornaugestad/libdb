@@ -120,14 +120,14 @@ typedef struct _db_page {
     uint8_t type;       /*    25 */
 } PAGE;
 #define SIZEOF_PAGE 26
-static inline db_indx_t page_get_entries(const void *pg)
+static inline db_indx_t page_get_entries(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->entries;
+    return pg->entries;
 }
 
-static inline uint8_t page_get_type(const void *pg)
+static inline uint8_t page_get_type(const PAGE *pg)
 {
-    return ((const PAGE *)pg)->type;
+    return pg->type;
 }
 
 
@@ -204,12 +204,12 @@ static inline uint16_t p_overhead(const DB *dbp)
          f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
 }
 
-static inline db_indx_t *p_inp(const DB *dbp, void *pg)
+static inline db_indx_t *p_inp(const DB *dbp, PAGE *pg)
 {
     return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
 }
 
-static inline uint8_t *p_entry(const DB *dbp, void *pg, ptrdiff_t indx)
+static inline uint8_t *p_entry(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (uint8_t *)pg + p_inp(dbp, pg)[indx];
 }
