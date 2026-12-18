@@ -41,13 +41,10 @@ static int __rep_wait(ENV *, db_timeout_t *, int, uint32_t, uint32_t);
  */
 int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32_t flags)
 {
-    DB_REP *db_rep;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
-    ret = 0;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
+    int ret = 0;
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_elect", DB_INIT_REP);
 
@@ -95,13 +92,9 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
  */
 int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags __attribute__((unused)))
 {
-    DB_LOG *dblp;
     DB_LOGC *logc;
     DB_LSN lsn;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    LOG *lp;
-    REP *rep;
     int done, elected, in_progress;
     int need_req, ret, send_vote, t_ret;
     uint32_t ack, ctlflags, data_gen, egen, nsites;
@@ -109,10 +102,10 @@ int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t f
     db_timeout_t timeout;
 
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
     elected = 0;
     egen = 0;
     ret = 0;
@@ -829,21 +822,15 @@ err:
  */
 int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
-    DB_LOG *dblp;
     DB_LSN lsn;
-    DB_REP *db_rep;
-    LOG *lp;
-    REP *rep;
     REP_OLD_VOTE_INFO *ovi;
     __rep_vote_info_args tmpvi, *vi;
-    uint32_t egen;
-    int ret;
 
-    ret = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    int ret = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "We received a vote%s",
                  f_isset(rep->flags, REP_F_MASTER) ? " (master)" : ""));
@@ -858,7 +845,7 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     }
 
     REP_SYSTEM_LOCK(env);
-    egen = rep->egen;
+    uint32_t egen = rep->egen;
 
     /*
      * We might be the last to the party and we haven't had
@@ -1132,14 +1119,11 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
 static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beginp,
     uint32_t *otally)
 {
-    DB_REP *db_rep;
-    REP *rep;
-    int ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
-    ret = 0;
+    int ret = 0;
 
     if (otally != NULL)
         *otally = fld_isset(rep->elect_flags, REP_E_TALLY);
@@ -1229,18 +1213,14 @@ static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)
 static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t egen,
     uint32_t flags)
 {
-    DB_REP *db_rep;
-    REP *rep;
-    int done;
-    uint32_t sleeptime, sleeptotal, timeout;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    done = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    int done = 0;
 
-    timeout = *timeoutp;
-    sleeptime = SLEEPTIME(timeout);
-    sleeptotal = 0;
+    uint32_t timeout = *timeoutp;
+    uint32_t sleeptime = SLEEPTIME(timeout);
+    uint32_t sleeptotal = 0;
     while (sleeptotal < timeout) {
         __os_yield(env, 0, sleeptime);
         sleeptotal += sleeptime;
@@ -1280,24 +1260,20 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
  */
 static int __rep_grow_sites(ENV *env, uint32_t nsites)
 {
-    REGENV *renv;
-    REGINFO *infop;
-    REP *rep;
     int ret, *tally;
-    uint32_t nalloc;
 
-    rep = env->env_rep_handle->region;
+    REP *rep = env->env_rep_handle->region;
 
     /*
      * Allocate either twice the current allocation or nsites,
      * whichever is more.
      */
-    nalloc = 2 * rep->asites;
+    uint32_t nalloc = 2 * rep->asites;
     if (nalloc < nsites)
         nalloc = nsites;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 

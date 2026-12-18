@@ -17,7 +17,6 @@ void __os_stack(ENV *env)
 {
     void *array[200];
     size_t i, size;
-    char **strings;
 
     /*
      * Solaris and the GNU C library support this interface.  Solaris
@@ -25,7 +24,7 @@ void __os_stack(ENV *env)
      * know if they offer any additional value or not.
      */
     size = backtrace(array, sizeof(array) / sizeof(array[0]));
-    strings = backtrace_symbols(array, size);
+    char **strings = backtrace_symbols(array, size);
 
     for (i = 0; i < size; ++i)
         __db_errx(env, "%s", strings[i]);

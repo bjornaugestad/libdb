@@ -79,15 +79,13 @@ int __os_aio_create(ENV *env, uint32_t depth, DB_AIO_CONTEXT **ctxp)
  */
 int __os_aio_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
-    int ret;
-    size_t nio;
 
     if (ctx->backend != NULL)
         return (ctx->backend->submit(env, ctx, aio));
 
     /* Synchronous fallback: do the I/O now, complete inline. */
-    nio = 0;
-    ret = __os_io(env, aio->op, aio->fhp, aio->pgno, aio->pagesize, 0, aio->pagesize,
+    size_t nio = 0;
+    int ret = __os_io(env, aio->op, aio->fhp, aio->pgno, aio->pagesize, 0, aio->pagesize,
                   (uint8_t *)aio->buf, &nio);
     if (aio->done != NULL)
         aio->done(env, aio->cookie, ret);
@@ -112,9 +110,8 @@ int __os_aio_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
  */
 int __os_aio_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     if (ctx == NULL)
         return 0;
     if (ctx->backend != NULL && ctx->backend->destroy != NULL)

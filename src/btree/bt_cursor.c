@@ -159,14 +159,12 @@ static int __bam_getlte(DBC *, DBT *, DBT *);
  */
 static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
 {
-    BTREE_CURSOR *cp;
     db_indx_t adjust;
     db_lockmode_t lock_mode;
     db_pgno_t pgno;
-    int ret;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    int ret = 0;
 
     /*
      * We're either moving through a page of duplicates or a btree leaf
@@ -224,12 +222,11 @@ static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
  */
 static int __bam_isopd(DBC *dbc, db_pgno_t *pgnop)
 {
-    BOVERFLOW *bo;
 
     if (page_get_type(dbc->internal->page) != P_LBTREE)
         return 0;
 
-    bo = get_boverflow(dbc->dbp, dbc->internal->page, dbc->internal->indx + O_INDX);
+    BOVERFLOW *bo = get_boverflow(dbc->dbp, dbc->internal->page, dbc->internal->indx + O_INDX);
     if (b_type(bo->type) == B_DUPLICATE) {
         *pgnop = bo->pgno;
         return 1;
@@ -242,14 +239,12 @@ static int __bam_isopd(DBC *dbc, db_pgno_t *pgnop)
  */
 static int __bamc_prev(DBC *dbc)
 {
-    BTREE_CURSOR *cp;
     db_indx_t adjust;
     db_lockmode_t lock_mode;
     db_pgno_t pgno;
-    int ret;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    int ret = 0;
 
     /*
      * We're either moving through a page of duplicates or a btree leaf
@@ -323,7 +318,6 @@ static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    BTREE_CURSOR *cp;
     PAGE *pg;
     db_indx_t *inp, indx, pg_keyoff;
     int32_t *endp, key_off, *offp, *saveoffp;
@@ -335,7 +329,7 @@ static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     key_off = 0;
     size = 0;
     pagesize = dbc->dbp->pgsize;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * dp tracks the beginning of the page in the buffer.
@@ -645,16 +639,13 @@ get_space:
  */
 static int __bamc_getstack(DBC *dbc)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT dbt;
-    DB_MPOOLFILE *mpf;
     PAGE *h;
     int exact, ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * Get the page with the current item on it.  The caller of this
@@ -684,15 +675,12 @@ static int __bamc_getstack(DBC *dbc)
  */
 static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
     int ret, t_ret;
     uint32_t count;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     ret = 0;
 
     /* If the item was already deleted, return failure. */
@@ -777,16 +765,14 @@ err: /*
  */
 static int __bamc_physdel(DBC *dbc)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT key;
     DB_LOCK next_lock, prev_lock;
     db_pgno_t pgno;
     int delete_page, empty_page, exact, ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     memset(&key, 0, sizeof(DBT));
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     delete_page = empty_page = ret = 0;
     lock_init(&next_lock);
     lock_init(&prev_lock);
@@ -917,17 +903,14 @@ err:
 static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
 {
     BTREE_CURSOR *cp, *cp_opd, *cp_c;
-    DB *dbp;
     DBC *dbc_opd, *dbc_c;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
     PAGE *h;
     int cdb_lock, ret;
     uint32_t count;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
     cp_opd = (dbc_opd = cp->opd) == NULL ? NULL : (BTREE_CURSOR *)dbc_opd->internal;
     cdb_lock = ret = 0;
@@ -1219,9 +1202,8 @@ done: /*
  */
 static int __bamc_destroy(DBC *dbc)
 {
-    BTREE_CURSOR *cp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /* Discard the structures. */
     if (cp->sp != cp->stack)
@@ -1249,9 +1231,6 @@ static int __bamc_destroy(DBC *dbc)
  */
 static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, int *exactp)
 {
-    BTREE *t;
-    BTREE_CURSOR *cp;
-    DB *dbp;
     PAGE *h;
     db_indx_t base, indx, *inp, lim;
     db_pgno_t bt_lpgno;
@@ -1259,9 +1238,9 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     uint32_t sflags;
     int bulk, cmp, ret, t_ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    t = dbp->bt_internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE *t = dbp->bt_internal;
     ret = 0;
     bulk = (f_isset(dbc->flags, DBC_BULK) && cp->pgno != PGNO_INVALID);
 
@@ -1492,13 +1471,11 @@ done: /* Initialize the cursor from the stack. */
  */
 static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
     db_indx_t base, lim, top;
     int cmp, ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     cmp = 0;
 
@@ -1590,14 +1567,11 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
  */
 static int __bam_getbothc(DBC *dbc, DBT *data)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
     int cmp, exact, ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * Acquire the current page.  We have at least a read-lock
@@ -1655,18 +1629,13 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
  */
 static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    db_pgno_t orig_pgno;
-    db_indx_t orig_indx;
     int exact, newopd, ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    orig_pgno = cp->pgno;
-    orig_indx = cp->indx;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    db_pgno_t orig_pgno = cp->pgno;
+    db_indx_t orig_indx = cp->indx;
 
     newopd = 0;
     switch (flags) {
@@ -1867,15 +1836,13 @@ err: /*
  */
 static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
     PAGE *h;
     db_indx_t i;
     db_pgno_t pgno;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     *allp = 1;
 
     /* Descend to the leftmost leaf, then follow the leaf chain. */
@@ -1920,17 +1887,13 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
  */
 static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
 {
-    BKEYDATA *bk;
     BOVERFLOW *bo;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    PAGE *h;
     db_indx_t indx, *inp;
     int all, cmp, ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    h = cp->page;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    PAGE *h = cp->page;
     indx = cp->indx;
     *gonep = 0;
 
@@ -1943,7 +1906,7 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
      * do.  memcmp a keydata item, __db_moff (NULL func = byte compare) an
      * overflow one.  A zero-length key may carry NULL data, so guard it.
      */
-    bk = get_bkeydata(dbp, h, indx);
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     if (b_type(bk->type) == B_KEYDATA) {
         if (bk->len == key->size && (key->size == 0 || memcmp(bk->data, key->data, key->size) == 0))
             return 0;
@@ -1998,25 +1961,19 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
  */
 static int __bam_rekey_slot(DBC *dbc, DBT *key)
 {
-    BKEYDATA *bk;
     BOVERFLOW bo;
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT bk_hdr;
-    PAGE *h;
-    db_indx_t indx;
-    uint32_t have, need;
     int bigkey, ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    h = cp->page;
-    indx = cp->indx;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    PAGE *h = cp->page;
+    db_indx_t indx = cp->indx;
 
-    bk = get_bkeydata(dbp, h, indx);
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     bigkey = key->size > cp->ovflsize;
-    have = b_type(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
-    need = bigkey ? BOVERFLOW_PSIZE : bkeydata_psize(key->size);
+    uint32_t have = b_type(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
+    uint32_t need = bigkey ? BOVERFLOW_PSIZE : bkeydata_psize(key->size);
     if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
@@ -2077,30 +2034,23 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
  */
 static int __bam_dup_rekey(DBC *dbc, DBT *key)
 {
-    BKEYDATA *bk;
-    BOVERFLOW *bop;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    PAGE *h;
-    db_indx_t indx;
-    uint32_t have, need;
     int bigkey, ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    h = cp->page;
-    indx = cp->indx;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    PAGE *h = cp->page;
+    db_indx_t indx = cp->indx;
 
     if (page_get_type(h) != P_LBTREE)
         return 0;
 
     /* Off-page: the B_DUPLICATE data slot flags a lone (unshared) key. */
-    bop = get_boverflow(dbp, h, indx + O_INDX);
+    BOVERFLOW *bop = get_boverflow(dbp, h, indx + O_INDX);
     if (b_type(bop->type) == B_DUPLICATE)
         return (__bam_rekey_slot(dbc, key));
 
     /* On-page set: the members share the key item at inp[indx]. */
-    bk = get_bkeydata(dbp, h, indx);
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     if (b_type(bk->type) != B_KEYDATA)
         return 0; /* Overflow shared key: leave it (see above). */
 
@@ -2109,8 +2059,8 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
         return 0; /* Would become overflow: leave it (see above). */
 
     /* A growing key must fit; otherwise split and retry. */
-    have = bkeydata_psize(bk->len);
-    need = bkeydata_psize(key->size);
+    uint32_t have = bkeydata_psize(bk->len);
+    uint32_t need = bkeydata_psize(key->size);
     if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
@@ -2136,19 +2086,15 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
 static int __bamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
     BTREE *t;
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT dbt;
-    DB_MPOOLFILE *mpf;
-    db_pgno_t root_pgno;
     int cmp, exact, gone, own, ret, stack;
     uint32_t iiop;
     void *arg;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    root_pgno = cp->root;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    db_pgno_t root_pgno = cp->root;
 
 split:
     ret = stack = 0;
@@ -2464,10 +2410,9 @@ done: /*
  */
 static int __bamc_writelock(DBC *dbc)
 {
-    BTREE_CURSOR *cp;
     int ret;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     if (cp->lock_mode == DB_LOCK_WRITE)
         return 0;
@@ -2547,13 +2492,10 @@ int __bamc_init(DBC *dbc, DBTYPE dbtype)
  */
 int __bamc_refresh(DBC *dbc)
 {
-    BTREE *t;
-    BTREE_CURSOR *cp;
-    DB *dbp;
 
-    dbp = dbc->dbp;
-    t = dbp->bt_internal;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE *t = dbp->bt_internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * If our caller set the root page number, it's because the root was
@@ -2624,12 +2566,10 @@ int __bamc_refresh(DBC *dbc)
  */
 int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
-    ENV *env;
-    BTREE_CURSOR *bcp, *obcp;
 
-    env = dbc->env;
-    bcp = (BTREE_CURSOR *)dbc->internal;
-    obcp = (BTREE_CURSOR *)other_dbc->internal;
+    ENV *env = dbc->env;
+    BTREE_CURSOR *bcp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *obcp = (BTREE_CURSOR *)other_dbc->internal;
 
     DB_ASSERT(env, bcp->pgno == obcp->pgno);
     DB_ASSERT(env, bcp->indx == obcp->indx);
@@ -2644,16 +2584,13 @@ int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
  */
 int __bamc_count(DBC *dbc, db_recno_t *recnop)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
     db_indx_t indx, top;
     db_recno_t recno;
     int ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * Called with the top-level cursor that may reference an off-page
@@ -2724,10 +2661,9 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
  */
 int __bamc_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 {
-    BTREE_CURSOR *orig, *new;
 
-    orig = (BTREE_CURSOR *)orig_dbc->internal;
-    new = (BTREE_CURSOR *)new_dbc->internal;
+    BTREE_CURSOR *orig = (BTREE_CURSOR *)orig_dbc->internal;
+    BTREE_CURSOR *new = (BTREE_CURSOR *)new_dbc->internal;
 
     new->ovflsize = orig->ovflsize;
     new->recno = orig->recno;
@@ -2766,22 +2702,18 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DBC *opd;
     DBT key, data;
     PAGE *pg;
     db_indx_t indx, *inp;
-    int32_t *offp;
     uint32_t pagesize, size, space;
     uint8_t *dp, *np;
     int first, need_pg, ret, t_ret;
 
     ret = 0;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    opd = cp->opd;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DBC *opd = cp->opd;
 
     if (opd == NULL) {
         if ((ret = __dbc_newopd(dbc, pgno, NULL, &opd)) != 0)
@@ -2795,7 +2727,7 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
     cp = (BTREE_CURSOR *)opd->internal;
     space = *spacep;
     /* Get current offset slot. */
-    offp = *offpp;
+    int32_t *offp = *offpp;
 
     /*
      * np is the next place to put data.
@@ -2945,11 +2877,10 @@ close_opd:
 static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
 {
     BTREE_CURSOR *cp, *ocp;
-    DB *dbp;
     db_pgno_t pgno;
     int exact, ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /* Begin by searching for the key */
@@ -3077,16 +3008,13 @@ find_last_dup:
  */
 int __bamc_rget(DBC *dbc, DBT *data)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT dbt;
-    DB_MPOOLFILE *mpf;
     db_recno_t recno;
     int exact, ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * Get the page with the current item on it.

@@ -22,10 +22,9 @@ static int __db_vrfy_pageinfo_create(ENV *, VRFY_PAGEINFO **);
 int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_DBINFO **vdpp)
 {
     DB *cdbp, *pgdbp, *pgset;
-    VRFY_DBINFO *vdp;
     int ret;
 
-    vdp = NULL;
+    VRFY_DBINFO *vdp = NULL;
     cdbp = pgdbp = pgset = NULL;
 
     if ((ret = __os_calloc(NULL, 1, sizeof(VRFY_DBINFO), &vdp)) != 0)
@@ -141,7 +140,6 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
 {
     DB *pgdbp;
     DBT key, data;
-    ENV *env;
     VRFY_PAGEINFO *pip;
     int ret;
 
@@ -170,7 +168,7 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
 
     /* Case 2. */
     pgdbp = vdp->pgdbp;
-    env = pgdbp->env;
+    ENV *env = pgdbp->env;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     f_set(&(&data)->flags, DB_DBT_MALLOC);
@@ -203,7 +201,6 @@ found:
  */
 int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
 {
-    DB *pgdbp;
     DBT key, data;
     VRFY_PAGEINFO *p;
     int ret;
@@ -211,7 +208,7 @@ int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
     if (--pip->pi_refcount > 0)
         return 0;
 
-    pgdbp = vdp->pgdbp;
+    DB *pgdbp = vdp->pgdbp;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
 
@@ -296,12 +293,11 @@ int __db_vrfy_pgset_inc(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno
 {
     DBT key, data;
     int ret;
-    int val;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
 
-    val = 0;
+    int val = 0;
 
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
@@ -353,11 +349,10 @@ int __db_vrfy_pgset_next(DBC *dbc, db_pgno_t *pgnop)
  */
 int __db_vrfy_childcursor(VRFY_DBINFO *vdp, DBC **dbcp)
 {
-    DB *cdbp;
     DBC *dbc;
     int ret;
 
-    cdbp = vdp->cdbp;
+    DB *cdbp = vdp->cdbp;
 
     if ((ret = __db_cursor(cdbp, vdp->thread_info, vdp->txn, &dbc, 0)) == 0)
         *dbcp = dbc;
@@ -370,13 +365,12 @@ int __db_vrfy_childcursor(VRFY_DBINFO *vdp, DBC **dbcp)
  */
 int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
 {
-    DB *cdbp;
     DBC *cc;
     DBT key, data;
     VRFY_CHILDINFO *oldcip;
     int ret;
 
-    cdbp = vdp->cdbp;
+    DB *cdbp = vdp->cdbp;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
 
@@ -568,12 +562,11 @@ int __db_salvage_destroy(VRFY_DBINFO *vdp)
 int __db_salvage_getnext(VRFY_DBINFO *vdp, DBC **dbcp, db_pgno_t *pgnop, uint32_t *pgtypep,
     int skip_overflow)
 {
-    DB *dbp;
     DBT key, data;
     int ret;
     uint32_t pgtype;
 
-    dbp = vdp->salvage_pages;
+    DB *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -612,17 +605,15 @@ int __db_salvage_getnext(VRFY_DBINFO *vdp, DBC **dbcp, db_pgno_t *pgnop, uint32_
  */
 int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
 {
-    DB *dbp;
     DBT key, data;
     int ret;
-    uint32_t currtype;
 
-    dbp = vdp->salvage_pages;
+    DB *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
 
-    currtype = SALVAGE_INVALID;
+    uint32_t currtype = SALVAGE_INVALID;
     data.data = &currtype;
     data.ulen = sizeof(uint32_t);
     data.flags = DB_DBT_USERMEM;
@@ -658,18 +649,16 @@ int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
  */
 int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
 {
-    DB *dbp;
     DBT key, data;
     int pgtype, ret;
-    uint32_t currtype;
 
     pgtype = SALVAGE_IGNORE;
-    dbp = vdp->salvage_pages;
+    DB *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
 
-    currtype = SALVAGE_INVALID;
+    uint32_t currtype = SALVAGE_INVALID;
     data.data = &currtype;
     data.ulen = sizeof(uint32_t);
     data.flags = DB_DBT_USERMEM;
@@ -705,11 +694,9 @@ int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
  */
 int __db_salvage_markneeded(VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype)
 {
-    DB *dbp;
     DBT key, data;
-    int ret;
 
-    dbp = vdp->salvage_pages;
+    DB *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -725,7 +712,7 @@ int __db_salvage_markneeded(VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype)
      * unless it's already there, in which case it's presumably
      * already been marked done.
      */
-    ret = __db_put(dbp, vdp->thread_info, vdp->txn, &key, &data, DB_NOOVERWRITE);
+    int ret = __db_put(dbp, vdp->thread_info, vdp->txn, &key, &data, DB_NOOVERWRITE);
     return ret == DB_KEYEXIST ? 0 : ret;
 }
 

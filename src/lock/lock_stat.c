@@ -28,10 +28,9 @@ static int __lock_stat(ENV *, DB_LOCK_STAT **, uint32_t);
 int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_stat", DB_INIT_LOCK);
 
@@ -49,8 +48,6 @@ int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
  */
 static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
 {
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     DB_LOCK_STAT *stats, tmp;
     DB_LOCK_HSTAT htmp;
     DB_LOCK_PSTAT ptmp;
@@ -59,7 +56,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
     uintmax_t tmp_wait, tmp_nowait;
 
     *statp = NULL;
-    lt = env->env_lk_handle;
+    DB_LOCKTAB *lt = env->env_lk_handle;
 
     if ((ret = __os_umalloc(env, sizeof(*stats), &stats)) != 0)
         return ret;
@@ -67,7 +64,7 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
     /* Copy out the global statistics. */
     LOCK_REGION_LOCK(env);
 
-    region = lt->reginfo.primary;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     memcpy(stats, &region->stat, sizeof(*stats));
     stats->st_locktimeout = region->lk_timeout;
     stats->st_txntimeout = region->tx_timeout;
@@ -195,10 +192,9 @@ static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
 int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_stat_print", DB_INIT_LOCK);
 
@@ -220,10 +216,9 @@ int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __lock_stat_print(ENV *env, uint32_t flags)
 {
-    uint32_t orig_flags;
     int ret;
 
-    orig_flags = flags;
+    uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __lock_print_stats(env, orig_flags);
@@ -398,16 +393,14 @@ static int __lock_print_all(ENV *env, uint32_t flags)
 {
     DB_LOCKER *lip;
     DB_LOCKOBJ *op;
-    DB_LOCKREGION *lrp;
-    DB_LOCKTAB *lt;
     DB_LOG *dblp;
     DB_MSGBUF mb;
     LOG *lg;
     int fl_locked, i, j;
     uint32_t k;
 
-    lt = env->env_lk_handle;
-    lrp = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *lrp = lt->reginfo.primary;
     DB_MSGBUF_INIT(&mb);
 
     LOCK_REGION_LOCK(env);

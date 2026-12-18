@@ -120,9 +120,8 @@ int __fop_create_42_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     DBMETA *meta;
     uint8_t mbuf[DBMETASIZE];
     int ret;
-    char *real_name;
 
-    real_name = NULL;
+    char *real_name = NULL;
     REC_PRINT(__fop_create_print);
     argp = NULL;
     if ((ret = __fop_create_read(env, dbtp->data, &argp)) != 0)
@@ -273,12 +272,11 @@ static int __fop_rename_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops
     DB_FH *fhp = NULL;
     DBMETA *meta;
     uint8_t *fileid, mbuf[DBMETASIZE];
-    int ret;
     char *real_new = NULL, *real_old = NULL, *src;
     const char *dirname;
 
     meta = (DBMETA *)&mbuf[0];
-    ret = 0;
+    int ret = 0;
 
     REC_PRINT(__fop_rename_print);
     if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)
@@ -384,11 +382,10 @@ static int __fop_rename_42_recover_int(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_rec
     DB_FH *fhp = NULL;
     DBMETA *meta;
     uint8_t *fileid, mbuf[DBMETASIZE];
-    int ret;
     char *real_new = NULL, *real_old = NULL, *src;
 
     meta = (DBMETA *)&mbuf[0];
-    ret = 0;
+    int ret = 0;
 
     REC_PRINT(__fop_rename_print);
     if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)

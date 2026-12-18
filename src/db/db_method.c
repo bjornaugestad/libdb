@@ -129,7 +129,6 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
 {
     DB *dbp;
     DB_ENV *dbenv;
-    DB_REP *db_rep;
     int ret;
 
     *dbpp = NULL;
@@ -169,7 +168,7 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
      * replication generations start at 1.  Don't acquire a lock to
      * read the value.  All we check later is value equality.
      */
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     dbp->fid_gen = REP_ON(env) ? ((REP *)db_rep->region)->gen : 0;
 
     /* Open a backing DB_MPOOLFILE handle in the memory pool. */
@@ -496,10 +495,9 @@ static int __db_set_cachesize(DB *dbp, uint32_t cache_gbytes, uint32_t cache_byt
 
 static int __db_set_create_dir(DB *dbp, const char *dir)
 {
-    DB_ENV *dbenv;
     int i;
 
-    dbenv = dbp->dbenv;
+    DB_ENV *dbenv = dbp->dbenv;
 
     for (i = 0; i < dbenv->data_next; i++)
         if (strcmp(dir, dbenv->db_data_dir[i]) == 0)
@@ -576,7 +574,6 @@ static int __db_get_encrypt_flags(DB *dbp, uint32_t *flagsp)
  */
 static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
 {
-    DB_CIPHER *db_cipher;
     int ret;
 
     DB_ILLEGAL_IN_ENV(dbp, "DB->set_encrypt");
@@ -589,7 +586,7 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
      * In a real env, this gets initialized with the region.  In a local
      * env, we must do it here.
      */
-    db_cipher = dbp->env->env_crypto_handle;
+    DB_CIPHER *db_cipher = dbp->env->env_crypto_handle;
     if (!f_isset(db_cipher->flags, CIPHER_ANY) && (ret = db_cipher->init(dbp->env, db_cipher)) != 0)
         return ret;
 
@@ -720,10 +717,9 @@ int __db_get_flags(DB *dbp, uint32_t *flagsp)
  */
 int __db_set_flags(DB *dbp, uint32_t flags)
 {
-    ENV *env;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     if (flags_isset(flags, DB_ENCRYPT) && !CRYPTO_ON(env)) {
         __db_errx(env, DB_STR("0508", "Database environment not configured for encryption"));

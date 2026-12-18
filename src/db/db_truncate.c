@@ -27,10 +27,9 @@ static int __db_cursor_check(DB *);
 int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret, txn_local;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     handle_check = txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
@@ -109,13 +108,11 @@ err:
 int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
 {
     DB *sdbp;
-    DBC *dbc;
-    ENV *env;
     uint32_t scount;
     int ret, t_ret;
 
-    env = dbp->env;
-    dbc = NULL;
+    ENV *env = dbp->env;
+    DBC *dbc = NULL;
     ret = 0;
 
     /*
@@ -193,9 +190,8 @@ static int __db_cursor_check_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
  */
 static int __db_cursor_check(DB *dbp)
 {
-    int ret;
     uint32_t found;
 
-    ret = __db_walk_cursors(dbp, NULL, __db_cursor_check_func, &found, 0, 0, NULL);
+    int ret = __db_walk_cursors(dbp, NULL, __db_cursor_check_func, &found, 0, 0, NULL);
     return ret == EEXIST ? EINVAL : ret;
 }

@@ -28,10 +28,9 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
 {
     DB_MPOOLFILE *dbmfp;
     DB_MPREG *mpreg;
-    ENV *env;
     int opened, ret;
 
-    env = dbmp->env;
+    ENV *env = dbmp->env;
     opened = 0;
 
     /*
@@ -213,15 +212,12 @@ pgwrite:
  */
 int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
 {
-    ENV *env;
-    MPOOLFILE *mfp;
     size_t len, nr;
-    uint32_t pagesize;
     int ret;
 
-    env = dbmfp->env;
-    mfp = dbmfp->mfp;
-    pagesize = mfp->pagesize;
+    ENV *env = dbmfp->env;
+    MPOOLFILE *mfp = dbmfp->mfp;
+    uint32_t pagesize = mfp->pagesize;
 
     /* We should never be called with a dirty or unlocked buffer. */
     DB_ASSERT(env, !f16_isset((bhp)->flags, BH_DIRTY_CREATE | BH_FROZEN));
@@ -300,7 +296,6 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
     MEMP_PGW *c, int *do_iop)
 {
     DB_LSN lsn;
-    int ret;
 
     memset(c, 0, sizeof(*c));
     c->env = env;
@@ -314,7 +309,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         return 0;
 
     c->mfp = dbmfp == NULL ? NULL : dbmfp->mfp;
-    ret = 0;
+    int ret = 0;
 
     /* We should never be called with a frozen or trashed buffer. */
     DB_ASSERT(env, !f16_isset((bhp)->flags, BH_FROZEN | BH_TRASH));
@@ -397,15 +392,11 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
  */
 static int __memp_pgwrite_finish(MEMP_PGW *c, int did_io, int io_ret)
 {
-    ENV *env;
-    BH *bhp;
-    DB_MPOOL_HASH *hp;
-    int ret;
 
-    env = c->env;
-    bhp = c->bhp;
-    hp = c->hp;
-    ret = io_ret;
+    ENV *env = c->env;
+    BH *bhp = c->bhp;
+    DB_MPOOL_HASH *hp = c->hp;
+    int ret = io_ret;
 
 #ifndef HAVE_ATOMICFILEREAD
     if (c->writers_inced)
@@ -504,9 +495,8 @@ static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *
  */
 static void __memp_aio_writeback_done(ENV *env __attribute__((unused)), void *cookie, int io_ret)
 {
-    MEMP_AIO_W *w;
 
-    w = cookie;
+    MEMP_AIO_W *w = cookie;
     w->io_ret = io_ret;
     w->done = 1;
 }
@@ -518,16 +508,12 @@ static void __memp_aio_writeback_done(ENV *env __attribute__((unused)), void *co
  */
 static int __memp_aio_writeback_finish(DB_MPOOL *dbmp, MEMP_AIO_W *w)
 {
-    DB_MPOOLFILE *dbmfp;
-    ENV *env;
-    MPOOLFILE *mfp;
-    int ret;
 
-    env = dbmp->env;
-    ret = __memp_pgwrite_finish(&w->ctx, 1, w->io_ret);
+    ENV *env = dbmp->env;
+    int ret = __memp_pgwrite_finish(&w->ctx, 1, w->io_ret);
 
-    dbmfp = w->dbmfp;
-    mfp = dbmfp->mfp;
+    DB_MPOOLFILE *dbmfp = w->dbmfp;
+    MPOOLFILE *mfp = dbmfp->mfp;
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     if (!w->opened && dbmfp->ref == 1) {
@@ -563,11 +549,10 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
 {
     DB_AIO_OP op;
     DB_MPOOLFILE *dbmfp;
-    ENV *env;
     size_t nw;
     int do_io, ret;
 
-    env = dbmp->env;
+    ENV *env = dbmp->env;
     *deferredp = 0;
 
     /* Only an already-open durable handle takes the async fast path. */
@@ -702,15 +687,12 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
 int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
 {
     DBT dbt, *dbtp;
-    DB_MPOOL *dbmp;
     DB_MPREG *mpreg;
-    ENV *env;
-    MPOOLFILE *mfp;
     int ftype, ret;
 
-    env = dbmfp->env;
-    dbmp = env->env_mp_handle;
-    mfp = dbmfp->mfp;
+    ENV *env = dbmfp->env;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    MPOOLFILE *mfp = dbmfp->mfp;
 
     if ((ftype = mfp->ftype) == DB_FTYPE_SET)
         mpreg = dbmp->pg_inout;

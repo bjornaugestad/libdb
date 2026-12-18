@@ -52,28 +52,21 @@
 int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *exactp)
 {
     BINTERNAL *bi;
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DB_LOCK lock;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    PAGE *h;
     RINTERNAL *ri;
     db_indx_t adjust, deloffset, indx, top;
-    db_lockmode_t lock_mode;
     db_pgno_t pg;
     db_recno_t recno, t_recno, total;
-    uint32_t get_mode;
     int ret, stack, t_ret;
 
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    h = NULL;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    PAGE *h = NULL;
     ret = 0;
 
     BT_STK_CLR(cp);
@@ -96,8 +89,8 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
 
     if ((ret = __bam_get_root(dbc, PGNO_INVALID, stop, flags, &stack)) != 0)
         goto done;
-    lock_mode = cp->csp->lock_mode;
-    get_mode = lock_mode == DB_LOCK_WRITE ? DB_MPOOL_DIRTY : 0;
+    db_lockmode_t lock_mode = cp->csp->lock_mode;
+    uint32_t get_mode = lock_mode == DB_LOCK_WRITE ? DB_MPOOL_DIRTY : 0;
     lock = cp->csp->lock;
     h = cp->csp->page;
 
@@ -358,18 +351,14 @@ done:
  */
 int __bam_adjust(DBC *dbc, int32_t adjust)
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
     EPG *epg;
     PAGE *h;
-    db_pgno_t root_pgno;
     int ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    root_pgno = BAM_ROOT_PGNO(dbc);
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    db_pgno_t root_pgno = BAM_ROOT_PGNO(dbc);
 
     /* Update the record counts for the tree. */
     for (epg = cp->sp; epg <= cp->csp; ++epg) {
@@ -404,18 +393,15 @@ int __bam_adjust(DBC *dbc, int32_t adjust)
  */
 int __bam_nrecs(DBC *dbc, db_recno_t *rep)
 {
-    DB *dbp;
     DB_LOCK lock;
-    DB_MPOOLFILE *mpf;
     PAGE *h;
-    db_pgno_t pgno;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     lock_init(&lock);
 
-    pgno = PGNO_INVALID;
+    db_pgno_t pgno = PGNO_INVALID;
     ret = __bam_get_root_page(dbc, &pgno, &h, 0, DB_LOCK_READ, &lock);
     if (ret != 0)
         goto err;
@@ -436,10 +422,9 @@ err:
  */
 db_recno_t __bam_total(DB *dbp, PAGE *h)
 {
-    db_recno_t nrecs;
     db_indx_t indx, top;
 
-    nrecs = 0;
+    db_recno_t nrecs = 0;
     top = page_get_entries(h);
 
     switch (page_get_type(h)) {

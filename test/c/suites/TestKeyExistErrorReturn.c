@@ -53,12 +53,11 @@ int TestKeyExistErrorReturn(CuTest *ct)
     const char *env_dir = "TESTDIR";
     int i;
     thread_t writer_threads[NUMWRITERS];
-    uint32_t db_flags, env_flags;
 
     pdbp = sdbp = NULL;
     dbenv = NULL;
-    db_flags = DB_CREATE | DB_AUTO_COMMIT | DB_READ_UNCOMMITTED;
-    env_flags = DB_CREATE | DB_RECOVER | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
+    uint32_t db_flags = DB_CREATE | DB_AUTO_COMMIT | DB_READ_UNCOMMITTED;
+    uint32_t env_flags = DB_CREATE | DB_RECOVER | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN |
                 DB_THREAD;
 
     TestEnvConfigTestSetup(ct);
@@ -183,14 +182,12 @@ retry:
 int count_records(DB *dbp, DB_TXN *txn)
 {
     DBT key, data;
-    DBC *cursorp;
-    int count, ret;
 
-    cursorp = NULL;
-    count = 0;
+    DBC *cursorp = NULL;
+    int count = 0;
 
     /* Get the cursor */
-    ret = dbp->cursor(dbp, txn, &cursorp, DB_READ_UNCOMMITTED);
+    int ret = dbp->cursor(dbp, txn, &cursorp, DB_READ_UNCOMMITTED);
     if (ret != 0) {
         dbp->err(dbp, ret, "count_records: cursor open failed.");
         goto cursor_err;

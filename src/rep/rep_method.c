@@ -32,10 +32,9 @@ static int __rep_save_lsn_hist(ENV *, DB_THREAD_INFO *, DB_LSN *);
 int __rep_env_create(DB_ENV *dbenv)
 {
     DB_REP *db_rep;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if ((ret = __os_calloc(env, 1, sizeof(DB_REP), &db_rep)) != 0)
         return ret;
@@ -77,9 +76,8 @@ int __rep_env_create(DB_ENV *dbenv)
  */
 void __rep_env_destroy(DB_ENV *dbenv)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (env->env_rep_handle != NULL) {
 #ifdef HAVE_REPLICATION_THREADS
@@ -96,11 +94,10 @@ void __rep_env_destroy(DB_ENV *dbenv)
 int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 {
     DB_REP *db_rep;
-    ENV *env;
     REP *rep;
     uint32_t mapped;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
 #undef OK_FLAGS
 #define OK_FLAGS                                                                                   \
@@ -137,17 +134,15 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
 {
     DB_LOG *dblp;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     LOG *lp;
     REP *rep;
     REP_BULK bulk;
     uint32_t mapped, orig;
     int ret, t_ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
 
 #undef OK_FLAGS
@@ -330,11 +325,9 @@ static void __rep_config_map(ENV *env, uint32_t *inflagsp, uint32_t *outflagsp)
  */
 int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
 {
-    DB_REP *db_rep;
-    ENV *env;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_start", DB_INIT_REP);
 
@@ -396,24 +389,18 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
 int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
 {
     DB *dbp;
-    DB_LOG *dblp;
     DB_LOGC *logc;
     DB_LSN lsn, perm_lsn;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
     DB_TXNREGION *region;
-    LOG *lp;
-    REGENV *renv;
-    REGINFO *infop;
-    REP *rep;
     db_timeout_t tmp;
     uint32_t new_gen, oldvers, pending_event, role;
     int interrupting, locked, ret, role_chg, start_th, t_ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     interrupting = locked = 0;
     pending_event = DB_EVENT_NO_SUCH_EVENT;
     role = flags_isset(flags, DB_REP_CLIENT | DB_REP_MASTER);
@@ -500,8 +487,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         locked = 1;
     }
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
     if (role == DB_REP_MASTER) {
         if (role_chg) {
             /*
@@ -985,20 +972,17 @@ err:
 int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbname, uint32_t flags,
     DB **dbpp)
 {
-    DB_REP *db_rep;
-    REP *rep;
     DB *dbp;
     char *fname;
-    uint32_t myflags;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     if ((ret = __db_create_internal(&dbp, env, 0)) != 0)
         return ret;
 
-    myflags = DB_INTERNAL_PERSISTENT_DB | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
+    uint32_t myflags = DB_INTERNAL_PERSISTENT_DB | (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
 
     /*
      * First, try opening it as a sub-database within a disk-resident
@@ -1066,15 +1050,12 @@ found:
 int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
 {
     DB *dbp, **rdbpp;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    REP *rep;
     int ret, t_ret;
-    uint32_t flags;
     const char *fname, *name, *subdb;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     dbp = NULL;
 
     if (which == REP_DB) {
@@ -1123,7 +1104,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
     if ((ret = __db_set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
 
-    flags = DB_NO_AUTO_COMMIT | DB_CREATE | DB_INTERNAL_TEMPORARY_DB |
+    uint32_t flags = DB_NO_AUTO_COMMIT | DB_CREATE | DB_INTERNAL_TEMPORARY_DB |
             (env_isset_flags(env, ENV_THREAD) ? DB_THREAD : 0);
 
     if ((ret = __db_open(dbp, ip, NULL, fname, subdb, (which == REP_DB ? DB_BTREE : DB_RECNO),
@@ -1184,22 +1165,18 @@ static int __rep_abort_prepared(ENV *env)
 #define PREPLISTSIZE 50
     DB_LOG *dblp;
     DB_PREPLIST prep[PREPLISTSIZE], *p;
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
-    LOG *lp;
     int ret;
     long count, i;
-    uint32_t op;
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
     dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    LOG *lp = dblp->reginfo.primary;
 
     if (region->stat.st_nrestores == 0)
         return 0;
 
-    op = DB_FIRST;
+    uint32_t op = DB_FIRST;
     do {
         if ((ret = __txn_recover(env, prep, PREPLISTSIZE, &count, op)) != 0)
             return ret;
@@ -1231,25 +1208,19 @@ static int __rep_restore_prepared(ENV *env)
     DBT rec;
     DB_LOGC *logc;
     DB_LSN ckp_lsn, lsn;
-    DB_REP *db_rep;
-    DB_TXNHEAD *txninfo;
-    REP *rep;
-    __txn_ckp_args *ckp_args;
-    __txn_regop_args *regop_args;
-    __txn_prepare_args *prep_args;
     int ret, t_ret;
     uint32_t hi_txn, low_txn, rectype, status, txnid, txnop;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     if (IS_ZERO_LSN(rep->max_prep_lsn)) {
         VPRINT(env, (env, DB_VERB_REP_MISC, "restore_prep: No prepares. Skip."));
         return 0;
     }
-    txninfo = NULL;
-    ckp_args = NULL;
-    prep_args = NULL;
-    regop_args = NULL;
+    DB_TXNHEAD *txninfo = NULL;
+    __txn_ckp_args *ckp_args = NULL;
+    __txn_prepare_args *prep_args = NULL;
+    __txn_regop_args *regop_args = NULL;
     ZERO_LSN(ckp_lsn);
     ZERO_LSN(lsn);
 
@@ -1454,13 +1425,11 @@ err:
  */
 int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_limit", DB_INIT_REP);
 
@@ -1490,13 +1459,11 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
  */
 int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_limit", DB_INIT_REP);
 
@@ -1523,13 +1490,11 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 
 int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_nsites", DB_INIT_REP);
     if (APP_IS_REPMGR(env)) {
@@ -1546,13 +1511,11 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
 
 int __rep_set_nsites_int(ENV *env, uint32_t n)
 {
-    DB_REP *db_rep;
     REP *rep;
-    int ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
-    ret = 0;
+    int ret = 0;
     if (REP_ON(env)) {
         rep = db_rep->region;
         rep->config_nsites = n;
@@ -1568,12 +1531,10 @@ int __rep_set_nsites_int(ENV *env, uint32_t n)
 
 int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
 {
-    DB_REP *db_rep;
-    ENV *env;
     REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_nsites", DB_INIT_REP);
 
@@ -1590,18 +1551,15 @@ int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
 
 int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
 {
-    DB_REP *db_rep;
-    ENV *env;
     REP *rep;
     uint32_t prev;
-    int ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_priority", DB_INIT_REP);
 
-    ret = 0;
+    int ret = 0;
     if (REP_ON(env)) {
         rep = db_rep->region;
         prev = rep->priority;
@@ -1616,12 +1574,10 @@ int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
 
 int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 {
-    DB_REP *db_rep;
-    ENV *env;
     REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_priority", DB_INIT_REP);
 
@@ -1635,17 +1591,13 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 
 int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
-    REP *rep;
-    int repmgr_timeout, ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    ret = 0;
-    repmgr_timeout = 0;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    int ret = 0;
+    int repmgr_timeout = 0;
 
     if (timeout == 0 && (which == DB_REP_CONNECTION_RETRY || which == DB_REP_ELECTION_TIMEOUT ||
                          which == DB_REP_LEASE_TIMEOUT || which == DB_REP_ELECTION_RETRY)) {
@@ -1747,13 +1699,10 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 
 int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 {
-    DB_REP *db_rep;
-    ENV *env;
-    REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_timeout", DB_INIT_REP);
 
@@ -1801,13 +1750,11 @@ int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
  */
 int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_request", DB_INIT_REP);
 
@@ -1841,14 +1788,12 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
 int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
 {
     DB_LOG *dblp;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     LOG *lp;
     REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_request", DB_INIT_REP);
 
@@ -1890,14 +1835,11 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
 int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
     int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
-    ret = 0;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
+    int ret = 0;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_transport", DB_INIT_REP);
 
@@ -1934,10 +1876,9 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
 int __rep_set_transport_int(ENV *env, int eid,
     int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
 {
-    DB_REP *db_rep;
     REP *rep;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     db_rep->send = f_send;
     if (REP_ON(env)) {
         rep = db_rep->region;
@@ -1949,13 +1890,11 @@ int __rep_set_transport_int(ENV *env, int eid,
 
 int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clockp)
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     REP *rep;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_clockskew", DB_INIT_REP);
 
@@ -1977,15 +1916,12 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
 
 int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
 {
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     REP *rep;
-    int ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
-    ret = 0;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
+    int ret = 0;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_clockskew", DB_INIT_REP);
 
@@ -2046,13 +1982,11 @@ int __rep_flush(DB_ENV *dbenv)
     DBT rec;
     DB_LOGC *logc;
     DB_LSN lsn;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret, t_ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_flush", DB_INIT_REP);
 
@@ -2092,18 +2026,12 @@ err:
  */
 int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
 {
-    DB_LOG *dblp;
-    DB_LSN lsn;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    ENV *env;
-    LOG *lp;
-    REP *rep;
     int master, ret;
     uint32_t repflags, type;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
 
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_sync", DB_INIT_REP);
@@ -2115,9 +2043,9 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
         return EINVAL;
     }
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
+    REP *rep = db_rep->region;
     ret = 0;
 
     ENV_ENTER(env, ip);
@@ -2128,7 +2056,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      */
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    lsn = lp->verify_lsn;
+    DB_LSN lsn = lp->verify_lsn;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
@@ -2189,7 +2117,6 @@ out:
 int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     db_timeout_t timeout)
 {
-    REP *rep;
     struct timespec limit, now, t;
     db_timeout_t duration;
     struct rep_waitgoal reason;
@@ -2200,7 +2127,7 @@ int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
         return EINVAL;
     }
 
-    rep = env->env_rep_handle->region;
+    REP *rep = env->env_rep_handle->region;
 
     VPRINT(env, (env, DB_VERB_REP_MISC, "checking txn_applied: gen %lu, envid %lu, LSN [%lu][%lu]",
                  (u_long)commit_info->gen, (u_long)commit_info->envid,
@@ -2313,15 +2240,12 @@ out:
  */
 static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_timeout_t duration)
 {
-    REGENV *renv;
-    REGINFO *infop;
-    REP *rep;
     struct __rep_waiter *waiter;
     int ret;
 
-    rep = env->env_rep_handle->region;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REP *rep = env->env_rep_handle->region;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
 
     /*
      * Acquire the first lock on the self-blocking mutex when we first
@@ -2373,24 +2297,17 @@ static int __rep_await_condition(ENV *env, struct rep_waitgoal *reasonp, db_time
 static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     struct rep_waitgoal *reasonp)
 {
-    DB_LOG *dblp;
-    DB_REP *db_rep;
-    LOG *lp;
-    REP *rep;
-    DB_TXN *txn;
-    DBC *dbc;
     __rep_lsn_hist_data_args hist, hist2;
     DB_LSN lsn;
-    uint32_t gen;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    gen = rep->gen;
-    txn = NULL;
-    dbc = NULL;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
+    uint32_t gen = rep->gen;
+    DB_TXN *txn = NULL;
+    DBC *dbc = NULL;
 
     if (f_isset(rep->flags, REP_F_MASTER)) {
         LOG_SYSTEM_LOCK(env);
@@ -2592,17 +2509,15 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
     uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
     uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
     DBT key_dbt, data_dbt;
-    uint32_t desired_gen;
-    int ret, tries;
 
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
-    ret = 0;
+    int ret = 0;
 
     DB_ASSERT(env, flags == DB_SET || flags == DB_NEXT);
 
     /* Simply return cached info, if we already have it. */
-    desired_gen = flags == DB_SET ? gen : gen + 1;
+    uint32_t desired_gen = flags == DB_SET ? gen : gen + 1;
     REP_SYSTEM_LOCK(env);
     if (rep->gen == desired_gen && !IS_ZERO_LSN(rep->gen_base_lsn)) {
         gen_infop->lsn = rep->gen_base_lsn;
@@ -2611,7 +2526,7 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
     }
     REP_SYSTEM_UNLOCK(env);
 
-    tries = 0;
+    int tries = 0;
 retry:
     if (*txn == NULL && (ret = __txn_begin(env, ip, NULL, txn, 0)) != 0)
         return ret;

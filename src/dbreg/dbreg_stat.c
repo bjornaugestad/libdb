@@ -56,15 +56,13 @@ void __dbreg_print_fname(ENV *env, FNAME *fnp)
 static int __dbreg_print_all(ENV *env, uint32_t flags)
 {
     DB *dbp;
-    DB_LOG *dblp;
     FNAME *fnp;
-    LOG *lp;
     int32_t *stack;
     int del, first;
     uint32_t i;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     __db_msg(env, "LOG FNAME list:");
     __mutex_print_debug_single(env, "File name mutex", lp->mtx_filelist, flags);

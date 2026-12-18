@@ -48,12 +48,10 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     DBTYPE type, uint32_t flags, int mode, db_pgno_t meta_pgno)
 {
     DB *tdbp;
-    ENV *env;
     int ret;
-    uint32_t id;
 
-    env = dbp->env;
-    id = TXN_INVALID;
+    ENV *env = dbp->env;
+    uint32_t id = TXN_INVALID;
 
     /*
      * We must flush any existing pages before truncating the file
@@ -473,10 +471,8 @@ lsn_retry:
 int __db_meta_setup(ENV *env, DB *dbp, const char *name, DBMETA *meta, uint32_t oflags,
     uint32_t flags)
 {
-    uint32_t magic;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
 
     /*
      * Figure out what access method we're dealing with, and then
@@ -487,7 +483,7 @@ int __db_meta_setup(ENV *env, DB *dbp, const char *name, DBMETA *meta, uint32_t 
      * an expected byte order and the found file doesn't match it.
      */
     f_clear(&dbp->flags, DB_AM_SWAP | DB_AM_IN_RENAME);
-    magic = meta->magic;
+    uint32_t magic = meta->magic;
 
 swap_retry:
     switch (magic) {
@@ -604,19 +600,17 @@ bad_format:
 int __db_reopen(DBC *arg_dbc)
 {
     BTREE *bt;
-    DBC *dbc;
     DB_TXN *txn;
     HASH *ht;
-    DB *dbp, *mdbp;
     DB_LOCK new_lock, old_lock;
     PAGE *new_page, *old_page;
     db_pgno_t newpgno, oldpgno;
     int ret, t_ret;
 
-    dbc = arg_dbc;
-    dbp = dbc->dbp;
+    DBC *dbc = arg_dbc;
+    DB *dbp = dbc->dbp;
     old_page = new_page = NULL;
-    mdbp = NULL;
+    DB *mdbp = NULL;
 
     lock_init(&new_lock);
     lock_init(&old_lock);
@@ -720,13 +714,10 @@ err:
 
 static int __db_handle_lock(DB *dbp)
 {
-    ENV *env;
-    int ret;
-    uint32_t old_flags;
 
-    env = dbp->env;
-    ret = 0;
-    old_flags = dbp->flags;
+    ENV *env = dbp->env;
+    int ret = 0;
+    uint32_t old_flags = dbp->flags;
 
     /*
      * Internal exclusive database handles need to get and hold

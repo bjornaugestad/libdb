@@ -18,15 +18,12 @@
  */
 int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
 {
-    BTMETA2X *oldmeta;
-    BTMETA30 *newmeta;
-    ENV *env;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
-    newmeta = (BTMETA30 *)buf;
-    oldmeta = (BTMETA2X *)buf;
+    BTMETA30 *newmeta = (BTMETA30 *)buf;
+    BTMETA2X *oldmeta = (BTMETA2X *)buf;
 
     /*
      * Move things from the end up, so we do not overwrite things.
@@ -58,11 +55,9 @@ int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
 int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
     uint32_t flags, DB_FH *fhp __attribute__((unused)), PAGE *h, int *dirtyp)
 {
-    BTMETA30 *oldmeta;
-    BTMETA31 *newmeta;
 
-    newmeta = (BTMETA31 *)h;
-    oldmeta = (BTMETA30 *)h;
+    BTMETA31 *newmeta = (BTMETA31 *)h;
+    BTMETA30 *oldmeta = (BTMETA30 *)h;
 
     /*
      * Copy the effected fields down the page.
@@ -99,9 +94,8 @@ int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *
     BKEYDATA *bk;
     db_pgno_t pgno;
     db_indx_t indx;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     for (indx = O_INDX; indx < page_get_entries(h); indx += P_INDX) {
         bk = get_bkeydata(dbp, h, indx);
         if (b_type(bk->type) == B_DUPLICATE) {

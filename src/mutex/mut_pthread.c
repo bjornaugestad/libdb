@@ -36,11 +36,9 @@ static int pthread_mutex_trylock_internal(DB_MUTEX *mutexp)
  */
 int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 {
-    DB_MUTEX *mutexp;
-    int ret;
 
-    mutexp = MUTEXP_SET(env, mutex);
-    ret = 0;
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    int ret = 0;
 
 #ifndef HAVE_MUTEX_HYBRID
     /* Can't have self-blocking shared latches.  */
@@ -135,11 +133,10 @@ err:
 inline static int __db_pthread_mutex_prep(ENV *env, db_mutex_t mutex __attribute__((unused)), DB_MUTEX *mutexp,
     int exclusive __attribute__((unused)))
 {
-    DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
     int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     if (f_isset(dbenv->flags, DB_ENV_FAILCHK)) {
         for (;;) {
             ret = pthread_mutex_trylock_internal(mutexp);
@@ -403,11 +400,10 @@ err:
  */
 int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *timespec, int exclusive)
 {
-    DB_MUTEX *mutexp;
     int ret, t_ret;
 
     t_ret = 0;
-    mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
 
     if (!exclusive)
         DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_SHARED));
@@ -541,14 +537,13 @@ err:
  */
 int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
 {
-    DB_MUTEX *mutexp;
     DB_THREAD_INFO *ip;
     int ret, t_ret, failchk_thread;
 
     if (!MUTEX_ON(env))
         return 0;
 
-    mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
 
     ret = 0;
     failchk_thread = FALSE;

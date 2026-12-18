@@ -32,19 +32,16 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
     db_recops op, void *info)
 {
     __crdel_metasub_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
     int cmp_p, ret, t_ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__crdel_metasub_print);
     ret = rec_read_crdel_metasub(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -128,14 +125,12 @@ out:
  */
 int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
-    __crdel_inmem_create_args *argp;
-    DB *dbp;
     int do_close, ret, t_ret;
 
-    dbp = NULL;
+    DB *dbp = NULL;
     do_close = 0;
     REC_PRINT(__crdel_inmem_create_print);
-    argp = NULL;
+    __crdel_inmem_create_args *argp = NULL;
     if ((ret = __crdel_inmem_create_read(env, dbtp->data, &argp)) != 0)
         return ret;
 
@@ -218,15 +213,13 @@ out:
  */
 int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
-    __crdel_inmem_rename_args *argp;
-    uint8_t *fileid;
     int ret;
 
     REC_PRINT(__crdel_inmem_rename_print);
-    argp = NULL;
+    __crdel_inmem_rename_args *argp = NULL;
     if ((ret = __crdel_inmem_rename_read(env, dbtp->data, &argp)) != 0)
         return ret;
-    fileid = argp->fid.data;
+    uint8_t *fileid = argp->fid.data;
 
     /* Void out errors because the files may or may not still exist. */
     if (DB_REDO(op))
@@ -249,11 +242,10 @@ int __crdel_inmem_rename_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
  */
 int __crdel_inmem_remove_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info __attribute__((unused)))
 {
-    __crdel_inmem_remove_args *argp;
     int ret;
 
     REC_PRINT(__crdel_inmem_remove_print);
-    argp = NULL;
+    __crdel_inmem_remove_args *argp = NULL;
     if ((ret = __crdel_inmem_remove_read(env, dbtp->data, &argp)) != 0)
         return ret;
 

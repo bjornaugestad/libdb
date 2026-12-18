@@ -87,12 +87,10 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
  */
 int __rep_islease_granted(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
     struct timespec mytime;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     /*
      * Get current time and compare against our granted lease.
      */
@@ -110,17 +108,14 @@ int __rep_islease_granted(ENV *env)
  */
 int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
 {
-    REGENV *renv;
-    REGINFO *infop;
-    REP *rep;
     REP_LEASE_ENTRY *le, *table;
     int *lease, ret;
     uint32_t i;
 
-    rep = env->env_rep_handle->region;
+    REP *rep = env->env_rep_handle->region;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     /*
@@ -156,19 +151,16 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
  */
 int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
 {
-    DB_REP *db_rep;
-    REP *rep;
     __rep_grant_info_args gi;
-    REP_LEASE_ENTRY *le;
     struct timespec msg_time;
     int ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     if ((ret = __rep_grant_info_unmarshal(env, &gi, rec->data, rec->size, NULL)) != 0)
         return ret;
     timespecset(&msg_time, gi.msg_sec, gi.msg_nsec);
-    le = NULL;
+    REP_LEASE_ENTRY *le = NULL;
 
     /*
      * Get current time, and add in the (skewed) lease duration
@@ -219,11 +211,10 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
  */
 static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
 {
-    REGINFO *infop;
     REP_LEASE_ENTRY *le, *table;
     uint32_t i;
 
-    infop = env->env_reginfo;
+    REGINFO *infop = env->env_reginfo;
     table = R_ADDR(infop, rep->lease_off);
 
     for (i = 0; i < rep->config_nsites; i++) {
@@ -249,25 +240,19 @@ static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
  */
 int __rep_lease_check(ENV *env, int refresh)
 {
-    DB_LOG *dblp;
-    DB_LSN lease_lsn;
-    DB_REP *db_rep;
-    LOG *lp;
-    REGINFO *infop;
-    REP *rep;
     REP_LEASE_ENTRY *le, *table;
     struct timespec curtime;
     int max_tries, ret, tries;
     uint32_t i, min_leases, valid_leases;
 
-    infop = env->env_reginfo;
+    REGINFO *infop = env->env_reginfo;
     tries = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
     LOG_SYSTEM_LOCK(env);
-    lease_lsn = lp->max_perm_lsn;
+    DB_LSN lease_lsn = lp->max_perm_lsn;
     LOG_SYSTEM_UNLOCK(env);
 #ifdef HAVE_STATISTICS
     rep->stat.st_lease_chk++;
@@ -406,17 +391,13 @@ err:
  */
 int __rep_lease_expire(ENV *env)
 {
-    DB_REP *db_rep;
-    REGINFO *infop;
-    REP *rep;
     REP_LEASE_ENTRY *le, *table;
-    int ret;
     uint32_t i;
 
-    ret = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    infop = env->env_reginfo;
+    int ret = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    REGINFO *infop = env->env_reginfo;
 
     if (rep->lease_off != INVALID_ROFF) {
         table = R_ADDR(infop, rep->lease_off);
@@ -440,15 +421,12 @@ int __rep_lease_expire(ENV *env)
  */
 db_timeout_t __rep_lease_waittime(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
     struct timespec exptime, mytime;
-    db_timeout_t to;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     exptime = rep->grant_expire;
-    to = 0;
+    db_timeout_t to = 0;
     /*
      * If the lease has never been granted, we must wait a full
      * lease timeout because we could be freshly rebooted after

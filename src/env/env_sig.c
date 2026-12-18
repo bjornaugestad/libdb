@@ -43,9 +43,8 @@
 uint32_t __env_struct_sig(void)
 {
     u_short t[__STRUCTURE_COUNT + 5];
-    u_int i;
 
-    i = 0;
+    u_int i = 0;
 #define __ADD(s) (t[i++] = sizeof(struct s))
 
     __ADD(__db_mutex_stat);

@@ -19,10 +19,8 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
     int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_register", DB_INIT_MPOOL);
 
@@ -34,7 +32,7 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
     }
 
     ENV_ENTER(env, ip);
-    ret = __memp_register(env, ftype, pgin, pgout);
+    int ret = __memp_register(env, ftype, pgin, pgout);
     ENV_LEAVE(env, ip);
     return ret;
 }
@@ -45,11 +43,10 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
 int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *),
     int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))
 {
-    DB_MPOOL *dbmp;
     DB_MPREG *mpreg;
     int ret;
 
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
 
     /*
      * We keep the DB pgin/pgout functions outside of the linked list

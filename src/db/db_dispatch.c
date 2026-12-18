@@ -66,14 +66,13 @@ int __db_dispatch(
     db_recops redo, /* Redo this op (or undo it). */
     void *params)
 {
-    DB_ENV *dbenv;
     DB_TXNHEAD *info; /* Transaction list. */
     DB_LOG_VRFY_INFO *lvh;
     DB_LSN prev_lsn;
     uint32_t rectype, status, txnid, urectype;
     int make_call, ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     make_call = ret = 0;
     lvh = NULL;
     info = NULL;
@@ -742,10 +741,9 @@ int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, DB_LSN
  */
 int __db_txnlist_lsninit(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
 {
-    DB_TXNLIST *elp;
     int ret;
 
-    elp = NULL;
+    DB_TXNLIST *elp = NULL;
 
     if ((ret = __os_malloc(env, sizeof(DB_TXNLIST), &elp)) != 0)
         goto err;

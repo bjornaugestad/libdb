@@ -23,11 +23,10 @@
 int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, void *, int *),
     void *cookie)
 {
-    DB_MPOOLFILE *mpf;
     PAGE *p;
     int did_put, ret;
 
-    mpf = dbc->dbp->mpf;
+    DB_MPOOLFILE *mpf = dbc->dbp->mpf;
 
     do {
         did_put = 0;
@@ -57,10 +56,9 @@ int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, v
  */
 int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {
-    DB *dbp;
     int ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     /*
      * We don't want to log the free of the root with the subdb.
@@ -84,18 +82,15 @@ int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
  */
 int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {
-    DB *dbp;
     DBT ddbt, ldbt;
-    DB_MPOOLFILE *mpf;
     db_indx_t indx, len, off, tlen, top;
     uint8_t *hk, type;
-    uint32_t *countp;
     int ret;
 
     top = page_get_entries(p);
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    countp = cookie;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    uint32_t *countp = cookie;
     *putp = 1;
 
     switch (page_get_type(p)) {

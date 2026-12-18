@@ -17,14 +17,12 @@
  */
 int __heap_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 {
-    DB_PGINFO *pginfo;
-    PAGE *h;
 
-    pginfo = (DB_PGINFO *)cookie->data;
+    DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
     if (!f_isset(pginfo->flags, DB_AM_SWAP))
         return 0;
 
-    h = pp;
+    PAGE *h = pp;
     return (page_get_type(h) == P_HEAPMETA ? __heap_mswap(pp)
                                   : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 1));
 }
@@ -35,14 +33,12 @@ int __heap_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
  */
 int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
 {
-    DB_PGINFO *pginfo;
-    PAGE *h;
 
-    pginfo = (DB_PGINFO *)cookie->data;
+    DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
     if (!f_isset(pginfo->flags, DB_AM_SWAP))
         return 0;
 
-    h = pp;
+    PAGE *h = pp;
     return (page_get_type(h) == P_HEAPMETA ? __heap_mswap(pp)
                                   : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 0));
 }
@@ -52,10 +48,9 @@ int __heap_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT * cookie)
  */
 int __heap_mswap(PAGE * pg)
 {
-    uint8_t *p;
 
     __db_metaswap(pg);
-    p = (uint8_t *)pg + sizeof(DBMETA);
+    uint8_t *p = (uint8_t *)pg + sizeof(DBMETA);
 
     SWAP32(p);                  /* curregion */
     SWAP32(p);                  /* nregions */

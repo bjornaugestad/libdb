@@ -22,22 +22,17 @@ static int __ham_stat_callback(DBC *, PAGE *, void *, int *);
  */
 int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
 {
-    DB *dbp;
-    DB_HASH_STAT *sp;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    HASH_CURSOR *hcp;
     PAGE *h;
     db_pgno_t pgno;
     int ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
-    mpf = dbp->mpf;
-    sp = NULL;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    DB_HASH_STAT *sp = NULL;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if ((ret = __ham_get_meta(dbc)) != 0)
         goto err;
@@ -122,14 +117,12 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
                             {DB_HASH_SUBDB, "multiple-databases"},
                             {DB_HASH_DUPSORT, "sorted duplicates"},
                             {0, NULL}};
-    DB *dbp;
-    ENV *env;
     DB_HASH_STAT *sp;
     int lorder, ret;
     const char *s;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     if ((ret = __ham_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)
         return ret;
@@ -185,16 +178,14 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
 
 static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
 {
-    DB *dbp;
     DB_BTREE_STAT bstat;
-    DB_HASH_STAT *sp;
     db_indx_t indx, len, off, tlen, top;
     uint8_t *hk;
     int ret;
 
     *putp = 0;
-    sp = cookie;
-    dbp = dbc->dbp;
+    DB_HASH_STAT *sp = cookie;
+    DB *dbp = dbc->dbp;
 
     switch (pagep->type) {
     case P_INVALID:
@@ -278,11 +269,9 @@ void __ham_print_cursor(DBC *dbc)
         {H_CONTINUE, "H_CONTINUE"}, {H_DELETED, "H_DELETED"}, {H_DUPONLY, "H_DUPONLY"},
         {H_EXPAND, "H_EXPAND"},     {H_ISDUP, "H_ISDUP"},     {H_NEXT_NODUP, "H_NEXT_NODUP"},
         {H_NOMORE, "H_NOMORE"},     {H_OK, "H_OK"},           {0, NULL}};
-    ENV *env;
-    HASH_CURSOR *cp;
 
-    env = dbc->env;
-    cp = (HASH_CURSOR *)dbc->internal;
+    ENV *env = dbc->env;
+    HASH_CURSOR *cp = (HASH_CURSOR *)dbc->internal;
 
     STAT_ULONG("Bucket traversing", cp->bucket);
     STAT_ULONG("Bucket locked", cp->lbucket);
@@ -313,19 +302,15 @@ uint32_t flags;
 int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, void *, int *),
     void *cookie, int look_past_max)
 {
-    DB *dbp;
-    DBC *opd;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     HKEYDATA *hk;
     db_pgno_t pgno, opgno;
     int did_put, i, ret, t_ret;
     uint32_t bucket, spares_entry;
 
-    dbp = dbc->dbp;
-    opd = NULL;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DBC *opd = NULL;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     ret = 0;
 
     /*

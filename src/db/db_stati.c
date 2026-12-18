@@ -32,10 +32,9 @@ static int __db_stat_arg(DB *, uint32_t);
 int __db_stat_pp(DB *dbp, DB_TXN *txn, void *spp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat");
 
@@ -68,10 +67,9 @@ err:
 static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32_t flags)
 {
     DBC *dbc;
-    ENV *env;
     int ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /* Acquire a cursor. */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
@@ -116,9 +114,8 @@ static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32
  */
 static int __db_stat_arg(DB *dbp, uint32_t flags)
 {
-    ENV *env;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /* Check for invalid function flags. */
     flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
@@ -139,10 +136,9 @@ static int __db_stat_arg(DB *dbp, uint32_t flags)
 int __db_stat_print_pp(DB *dbp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat_print");
 
@@ -200,10 +196,9 @@ int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
     DBC *dbc;
-    ENV *env;
     int ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /* Acquire a cursor. */
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
@@ -333,11 +328,10 @@ static int __db_print_all(DB *dbp, uint32_t flags)
 static int __db_print_cursor(DB *dbp)
 {
     DBC *dbc;
-    ENV *env;
     uint32_t cq_i;
     int ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB handle cursors:");
@@ -392,13 +386,10 @@ static int __db_print_citem(DBC *dbc)
                             {DBC_WRITECURSOR, "DBC_WRITECURSOR"},
                             {DBC_WRITER, "DBC_WRITER"},
                             {0, NULL}};
-    DB *dbp;
-    DBC_INTERNAL *cp;
-    ENV *env;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    cp = dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DBC_INTERNAL *cp = dbc->internal;
 
     STAT_POINTER("DBC", dbc);
     STAT_POINTER("Associated dbp", dbc->dbp);

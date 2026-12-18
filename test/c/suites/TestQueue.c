@@ -85,11 +85,10 @@ static void tq_pool_reset(void)
 /* Bump-allocate zeroed, aligned space from the pool. */
 static void *tq_alloc(size_t len)
 {
-    void *p;
 
     len = (len + sizeof(db_ssize_t) - 1) & ~(sizeof(db_ssize_t) - 1);
     assert(tq_pool_used + len <= sizeof(tq_pool));
-    p = (uint8_t *)tq_pool + tq_pool_used;
+    void *p = (uint8_t *)tq_pool + tq_pool_used;
     tq_pool_used += len;
     memset(p, 0, len);
     return p;
@@ -150,11 +149,10 @@ static struct sh_lq *sh_l_init(const char *items)
 {
     const char *c = items;
     struct sh_le *ele = NULL, *last_ele = (struct sh_le *)-1;
-    struct sh_lq *l;
 
     /* Each case starts from a fresh pool; the previous one is discarded. */
     tq_pool_reset();
-    l = tq_alloc(sizeof(struct sh_lq));
+    struct sh_lq *l = tq_alloc(sizeof(struct sh_lq));
 
     SH_LIST_INIT(l);
 
@@ -409,11 +407,10 @@ static struct sh_tq *sh_t_init(const char *items)
 {
     const char *c = items;
     struct sh_te *ele = NULL, *last_ele = (struct sh_te *)-1;
-    struct sh_tq *l;
 
     /* Each case starts from a fresh pool; see sh_l_init(). */
     tq_pool_reset();
-    l = tq_alloc(sizeof(struct sh_tq));
+    struct sh_tq *l = tq_alloc(sizeof(struct sh_tq));
 
     SH_TAILQ_INIT(l);
 

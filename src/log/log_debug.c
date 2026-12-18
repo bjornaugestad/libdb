@@ -21,10 +21,9 @@ int
 __log_printf_capi(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, ...)
 {
     va_list ap;
-    int ret;
 
     va_start(ap, fmt);
-    ret = __log_printf_pp(dbenv, txnid, fmt, ap);
+    int ret = __log_printf_pp(dbenv, txnid, fmt, ap);
     va_end(ap);
 
     return ret;
@@ -40,10 +39,9 @@ __log_printf_capi(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, ...)
 int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_printf", DB_INIT_LOG);
 
@@ -61,10 +59,9 @@ int
 __log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
 {
     va_list ap;
-    int ret;
 
     va_start(ap, fmt);
-    ret = __log_printf_int(env, txnid, fmt, ap);
+    int ret = __log_printf_int(env, txnid, fmt, ap);
     va_end(ap);
 
     return ret;

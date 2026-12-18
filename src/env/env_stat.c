@@ -33,10 +33,9 @@ static const char *__reg_type(reg_type_t);
 int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->stat_print");
 
@@ -226,11 +225,10 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
                              {DB_VERB_REPMGR_MISC, "DB_VERB_REPMGR_MISC"},
                              {DB_VERB_WAITSFOR, "DB_VERB_WAITSFOR"},
                              {0, NULL}};
-    DB_ENV *dbenv;
     DB_MSGBUF mb;
     char **p;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     DB_MSGBUF_INIT(&mb);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
@@ -652,16 +650,15 @@ void __db_dl(ENV *env, const char *msg, u_long value)
 const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
 {
     db_mutex_t regenv;
-    int lk, tx, lg;
 
     if (env->env_reginfo == NULL || mutex == MUTEX_INVALID ||
         (regenv = ((REGENV *)env->env_reginfo->primary)->mtx_regenv) != mutex)
         return NULL;
-    lk = env->env_lk_handle != NULL &&
+    int lk = env->env_lk_handle != NULL &&
          ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->mtx_region == regenv;
-    tx = env->env_tx_handle != NULL &&
+    int tx = env->env_tx_handle != NULL &&
          ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->mtx_region == regenv;
-    lg = env->env_lg_handle != NULL && ((LOG *)env->env_lg_handle->reginfo.primary)->mtx_region == regenv;
+    int lg = env->env_lg_handle != NULL && ((LOG *)env->env_lg_handle->reginfo.primary)->mtx_region == regenv;
     (void)snprintf(buf, len, "env latch mtx_regenv, shared by%s%s%s", lk ? " lock" : "",
                    tx ? " txn" : "", lg ? " log" : "");
     return buf;

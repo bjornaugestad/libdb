@@ -43,9 +43,8 @@ int __os_umalloc(ENV *env, size_t size, void *storep)
 int __os_urealloc(ENV *env, size_t size, void *storep)
 {
     int ret;
-    void *ptr;
 
-    ptr = *(void **)storep;
+    void *ptr = *(void **)storep;
     if (size == 0)
         ++size;
     if (ptr == NULL)
@@ -68,13 +67,12 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
  */
 int __os_strdup(ENV *env, const char *str, void *storep)
 {
-    size_t size;
     int ret;
     void *p;
 
     *(void **)storep = NULL;
 
-    size = strlen(str) + 1;
+    size_t size = strlen(str) + 1;
     if ((ret = __os_malloc(env, size, &p)) != 0)
         return ret;
 
@@ -106,7 +104,6 @@ int __os_calloc(ENV *env, size_t num, size_t size, void *storep)
 int __os_malloc(ENV *env, size_t size, void *storep)
 {
     int ret;
-    void *p;
 
     *(void **)storep = NULL;
 
@@ -114,7 +111,7 @@ int __os_malloc(ENV *env, size_t size, void *storep)
     if (size == 0)
         ++size;
 
-    p = malloc(size);
+    void *p = malloc(size);
     if (p == NULL) {
         /*
          * Some C libraries don't correctly set errno when malloc(3)
@@ -141,9 +138,8 @@ int __os_malloc(ENV *env, size_t size, void *storep)
 int __os_realloc(ENV *env, size_t size, void *storep)
 {
     int ret;
-    void *p, *ptr;
 
-    ptr = *(void **)storep;
+    void *ptr = *(void **)storep;
 
     /* Never allocate 0 bytes -- some C libraries don't like it. */
     if (size == 0)
@@ -157,7 +153,7 @@ int __os_realloc(ENV *env, size_t size, void *storep)
      * Don't overwrite the original pointer, there are places in DB we
      * try to continue after realloc fails.
      */
-    p = realloc(ptr, size);
+    void *p = realloc(ptr, size);
     if (p == NULL) {
         /*
          * Some C libraries don't correctly set errno when malloc(3)

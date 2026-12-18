@@ -56,10 +56,9 @@ static int __db_fname_cache(void)
  */
 uint32_t __db_cursor_part(DB *dbp)
 {
-    db_threadid_t tid;
     pid_t pid;
 
-    tid = 0;
+    db_threadid_t tid = 0;
     dbp->dbenv->thread_id(dbp->dbenv, &pid, &tid);
 
     /*
@@ -93,19 +92,16 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     DBC *dbc;
     DBC_INTERNAL *cp;
     DB_LOCKREQ req;
-    ENV *env;
-    struct __cq_part *cqp;
     db_threadid_t tid;
-    uint32_t part;
     int allocated, envlid, ret;
     pid_t pid;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     allocated = envlid = 0;
 
     /* Pick this thread's cursor-queue partition. */
-    part = DB_CURSOR_PART_PICK(dbp, ip);
-    cqp = &dbp->cq_parts[part];
+    uint32_t part = DB_CURSOR_PART_PICK(dbp, ip);
+    struct __cq_part *cqp = &dbp->cq_parts[part];
 
     /*
      * If dbcp is non-NULL it is assumed to point to an area to initialize
@@ -475,13 +471,11 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     DB_HEAP_RID rid;
     DBC *dbc;
     DBT tdata, tkey;
-    ENV *env;
     void *bulk_kptr, *bulk_ptr;
     db_recno_t recno;
-    uint32_t cursor_flags;
     int ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /*
      * See the comment in __db_get() regarding DB_CURSOR_TRANSIENT.
@@ -493,7 +487,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
      * an access method moved the cursor, since that's not
      * position-dependent.
      */
-    cursor_flags = DB_WRITELOCK;
+    uint32_t cursor_flags = DB_WRITELOCK;
     if (flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY))
         cursor_flags |= DB_CURSOR_BULK;
     else
@@ -743,8 +737,7 @@ bulk_next:
          * can't do that if deleting specific key/data pairs.
          */
         if (dbp->type == DB_HASH && !flags_isset(flags, DB_MULTIPLE_KEY)) {
-            DBC *sdbc;
-            sdbc = dbc;
+            DBC *sdbc = dbc;
 #ifdef HAVE_PARTITION
             if (f_isset(dbc->flags, DBC_PARTITIONED))
                 sdbc = ((PART_CURSOR *)dbc->internal)->sub_cursor;
@@ -841,16 +834,14 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
 {
     DBC *pdbc, *sdbc;
     DBT key, data, skey, *tskeyp;
-    ENV *env;
     int build, ret, t_ret;
-    uint32_t nskey;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     pdbc = sdbc = NULL;
     ret = 0;
 
     memset(&skey, 0, sizeof(DBT));
-    nskey = 0;
+    uint32_t nskey = 0;
     tskeyp = NULL;
 
     /*
@@ -1012,8 +1003,6 @@ static int __db_secondary_get(DB *sdbp, DB_TXN *txn, DBT *skey, DBT *data, uint3
  */
 int __db_secondary_close(DB *sdbp, uint32_t flags)
 {
-    DB *primary;
-    ENV *env;
     int doclose;
 
     /*
@@ -1026,8 +1015,8 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
         goto done;
     }
     doclose = 0;
-    primary = sdbp->s_primary;
-    env = primary->env;
+    DB *primary = sdbp->s_primary;
+    ENV *env = primary->env;
 
     if ((primary->mutex) != MUTEX_INVALID && mutex_lock(env, primary->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -1066,11 +1055,9 @@ int __db_associate_foreign(DB *fdbp, DB *pdbp,
     int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
 {
     DB_FOREIGN_INFO *f_info;
-    ENV *env;
-    int ret;
 
-    env = fdbp->env;
-    ret = 0;
+    ENV *env = fdbp->env;
+    int ret = 0;
 
     if ((ret = __os_malloc(env, sizeof(DB_FOREIGN_INFO), &f_info)) != 0) {
         return ret;

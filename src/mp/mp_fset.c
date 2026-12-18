@@ -28,19 +28,16 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
 #ifdef DIAG_MVCC
     MPOOLFILE *mfp;
 #endif
-    REGINFO *infop;
     int mvcc, ret;
-    db_pgno_t pgno;
-    void *pgaddr;
 
     env = dbmfp->env;
     dbmp = env->env_mp_handle;
     mvcc = atomic_read(&dbmfp->mfp->multiversion);
 
     /* Convert the page address to a buffer header. */
-    pgaddr = *(void **)addrp;
+    void *pgaddr = *(void **)addrp;
     bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
-    pgno = bhp->pgno;
+    db_pgno_t pgno = bhp->pgno;
 
     /* If we have it exclusively then its already dirty. */
     if (f16_isset((bhp)->flags, BH_EXCLUSIVE)) {
@@ -97,7 +94,7 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
         return 0;
     }
 
-    infop = &dbmp->reginfo[bhp->region];
+    REGINFO *infop = &dbmp->reginfo[bhp->region];
     c_mp = infop->primary;
     hp = R_ADDR(infop, c_mp->htab);
     hp = &hp[bhp->bucket];
@@ -135,12 +132,10 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
  */
 int __memp_shared(DB_MPOOLFILE *dbmfp, void *pgaddr)
 {
-    BH *bhp;
-    ENV *env;
 
-    env = dbmfp->env;
+    ENV *env = dbmfp->env;
     /* Convert the page address to a buffer header. */
-    bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
+    BH *bhp = (BH *)((uint8_t *)pgaddr - SSZA(BH, buf));
 
     if (f16_isset((bhp)->flags, BH_DIRTY))
         dbmfp->mfp->file_written = 1;

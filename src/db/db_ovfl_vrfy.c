@@ -92,15 +92,13 @@ err:
 int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t tlen,
     uint32_t flags)
 {
-    DB *pgset;
-    ENV *env;
     VRFY_PAGEINFO *pip;
     db_pgno_t next, prev;
     int isbad, ret, seen_cnt, t_ret;
     uint32_t refcount;
 
-    env = dbp->env;
-    pgset = vdp->pgset;
+    ENV *env = dbp->env;
+    DB *pgset = vdp->pgset;
     DB_ASSERT(env, pgset != NULL);
     isbad = 0;
 
@@ -272,14 +270,12 @@ err:
 int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *buf, uint32_t *bufsz,
     uint32_t flags)
 {
-    DB_MPOOLFILE *mpf;
-    PAGE *h;
     int ret, t_ret;
     uint32_t bytesgot, bytes;
     uint8_t *src, *dest;
 
-    mpf = dbp->mpf;
-    h = NULL;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    PAGE *h = NULL;
     ret = t_ret = 0;
     bytesgot = bytes = 0;
 

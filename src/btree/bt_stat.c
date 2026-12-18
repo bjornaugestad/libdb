@@ -21,27 +21,19 @@
  */
 int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
 {
-    BTMETA *meta;
-    BTREE *t;
-    DB *dbp;
-    DB_BTREE_STAT *sp;
     DB_LOCK lock, metalock;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    PAGE *h;
-    db_pgno_t pgno;
     int ret, t_ret, write_meta;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
-    meta = NULL;
-    t = dbp->bt_internal;
-    sp = NULL;
+    BTMETA *meta = NULL;
+    BTREE *t = dbp->bt_internal;
+    DB_BTREE_STAT *sp = NULL;
     lock_init(&metalock);
     lock_init(&lock);
-    mpf = dbp->mpf;
-    h = NULL;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    PAGE *h = NULL;
     ret = write_meta = 0;
 
     /* Allocate and clear the structure. */
@@ -52,7 +44,7 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     memset(sp, 0, sizeof(*sp));
 
     /* Get the metadata page for the entire database. */
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_READ, 0, &metalock)) != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
@@ -207,14 +199,12 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
                             {BTM_DUPSORT, "sorted duplicates"},
                             {BTM_COMPRESS, "compressed"},
                             {0, NULL}};
-    DB *dbp;
     DB_BTREE_STAT *sp;
-    ENV *env;
     int lorder, ret;
     const char *s;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp)) {
         if ((ret = __partition_stat(dbc, &sp, flags)) != 0)
@@ -291,13 +281,11 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
  */
 int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 {
-    DB *dbp;
-    DB_BTREE_STAT *sp;
     db_indx_t indx, *inp, top;
     uint8_t type;
 
-    dbp = dbc->dbp;
-    sp = cookie;
+    DB *dbp = dbc->dbp;
+    DB_BTREE_STAT *sp = cookie;
     *putp = 0;
     top = page_get_entries(h);
     inp = p_inp(dbp, h);
@@ -394,11 +382,9 @@ void __bam_print_cursor(DBC *dbc)
 {
     static const FN fn[] = {
         {C_DELETED, "C_DELETED"}, {C_RECNUM, "C_RECNUM"}, {C_RENUMBER, "C_RENUMBER"}, {0, NULL}};
-    ENV *env;
-    BTREE_CURSOR *cp;
 
-    env = dbc->env;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    ENV *env = dbc->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     STAT_ULONG("Overflow size", cp->ovflsize);
     if (dbc->dbtype == DB_RECNO)
@@ -431,18 +417,16 @@ uint32_t flags;
  */
 int __bam_key_range(DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags __attribute__((unused)))
 {
-    BTREE_CURSOR *cp;
     EPG *sp;
-    double factor;
     int exact, ret;
 
     if ((ret = __bam_search(dbc, PGNO_INVALID, dbt, SR_STK_ONLY, 1, NULL, &exact)) != 0)
         return ret;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     kp->less = kp->greater = 0.0;
 
-    factor = 1.0;
+    double factor = 1.0;
 
     /* Correct the leaf page. */
     cp->csp->entries /= 2;
@@ -494,16 +478,14 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
-    DB *dbp;
     DB_LOCK lock;
-    DB_MPOOLFILE *mpf;
     PAGE *h;
     RINTERNAL *ri;
     db_indx_t indx, *inp;
     int already_put, ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     already_put = 0;
     lock_init(&lock);
 

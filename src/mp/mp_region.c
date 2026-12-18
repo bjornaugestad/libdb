@@ -22,7 +22,6 @@ static void __memp_region_size(ENV *, roff_t *, uint32_t *);
  */
 int __memp_open(ENV *env, int create_ok)
 {
-    DB_ENV *dbenv;
     DB_MPOOL *dbmp;
     MPOOL *mp, *mp_i;
     REGINFO reginfo;
@@ -31,7 +30,7 @@ int __memp_open(ENV *env, int create_ok)
     uint32_t htab_buckets, *regids;
     int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     cache_size = 0;
 
     /* Calculate the region size and hash bucket count. */
@@ -198,18 +197,16 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_bucke
 {
     BH *frozen_bhp;
     BH_FROZEN_ALLOC *frozen;
-    DB_ENV *dbenv;
     DB_MPOOL_HASH *htab, *hp;
     MPOOL *mp, *main_mp;
-    REGINFO *infop;
     db_mutex_t mtx_base, mtx_discard, mtx_prev;
     uint32_t i;
     int ret;
     void *p;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
-    infop = &dbmp->reginfo[reginfo_off];
+    REGINFO *infop = &dbmp->reginfo[reginfo_off];
     if ((ret = __env_alloc(infop, sizeof(MPOOL), &infop->primary)) != 0)
         goto mem_err;
     infop->rp->primary = R_OFFSET(infop, infop->primary);
@@ -334,17 +331,15 @@ mem_err:
 
 uint32_t __memp_max_regions(ENV *env)
 {
-    DB_ENV *dbenv;
     roff_t reg_size, max_size;
-    size_t max_nreg;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (dbenv->mp_max_gbytes == 0 && dbenv->mp_max_bytes == 0)
         return dbenv->mp_ncache;
     __memp_region_size(env, &reg_size, NULL);
     max_size = (roff_t)dbenv->mp_max_gbytes * GIGABYTE + dbenv->mp_max_bytes;
-    max_nreg = (max_size + reg_size / 2) / reg_size;
+    size_t max_nreg = (max_size + reg_size / 2) / reg_size;
 
     /* Sanity check that the number of regions fits in 32 bits. */
     DB_ASSERT(env, max_nreg == (uint32_t)max_nreg);
@@ -359,18 +354,16 @@ uint32_t __memp_max_regions(ENV *env)
  */
 static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucketsp)
 {
-    DB_ENV *dbenv;
-    roff_t reg_size, cache_size;
     uint32_t pgsize;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * Figure out how big each cache region is.  Cast an operand to roff_t
      * so we do 64-bit arithmetic as appropriate.
      */
-    cache_size = (roff_t)dbenv->mp_gbytes * GIGABYTE + dbenv->mp_bytes;
-    reg_size = cache_size / dbenv->mp_ncache;
+    roff_t cache_size = (roff_t)dbenv->mp_gbytes * GIGABYTE + dbenv->mp_bytes;
+    roff_t reg_size = cache_size / dbenv->mp_ncache;
     if (reg_sizep != NULL)
         *reg_sizep = reg_size;
 
@@ -404,12 +397,11 @@ static void __memp_region_size(ENV *env, roff_t *reg_sizep, uint32_t *htab_bucke
  */
 uint32_t __memp_region_mutex_count(ENV *env)
 {
-    DB_ENV *dbenv;
     uint32_t htab_buckets;
     roff_t reg_size;
     uint32_t max_region, num_per_cache, pgsize;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     __memp_region_size(env, &reg_size, &htab_buckets);
     if (f_isset((env->env_dbenv)->flags, DB_ENV_MULTIVERSION))
@@ -438,9 +430,8 @@ uint32_t __memp_region_mutex_count(ENV *env)
  */
 static int __memp_init_config(ENV *env, MPOOL *mp)
 {
-    DB_ENV *dbenv;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     MPOOL_SYSTEM_LOCK(env);
     if (dbenv->mp_mmapsize != 0)
@@ -463,9 +454,7 @@ int __memp_env_refresh(ENV *env)
 {
     BH *bhp;
     BH_FROZEN_ALLOC *frozen_alloc;
-    DB_MPOOL *dbmp;
     DB_MPOOLFILE *dbmfp;
-    DB_MPOOL_HASH *hp;
     DB_MPREG *mpreg;
     MPOOL *mp, *c_mp;
     REGINFO *infop;
@@ -473,7 +462,7 @@ int __memp_env_refresh(ENV *env)
     int ret, t_ret;
 
     ret = 0;
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
 
     /* Tear down the per-process async-I/O writeback context, if any. */
@@ -482,7 +471,7 @@ int __memp_env_refresh(ENV *env)
         dbmp->aio_ctx = NULL;
     }
     nreg = mp->nreg;
-    hp = R_ADDR(&dbmp->reginfo[0], mp->htab);
+    DB_MPOOL_HASH *hp = R_ADDR(&dbmp->reginfo[0], mp->htab);
 
     /*
      * If a private region, return the memory to the heap.  Not needed for

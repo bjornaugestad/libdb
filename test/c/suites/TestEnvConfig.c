@@ -44,10 +44,9 @@ int TestEnvConfigTestTeardown(CuTest *ct __attribute__((unused)))
 
 int TestSetTxMax(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* tx_max: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_tx_max(dbenv, 37) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_TXN, 0666) == 0);
@@ -63,10 +62,9 @@ int TestSetTxMax(CuTest *ct)
 
 int TestSetLogMax(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lg_max: reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_lg_max(dbenv, 37 * 1024 * 1024) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOG, 0666) == 0);
@@ -82,10 +80,9 @@ int TestSetLogMax(CuTest *ct)
 
 int TestSetLogBufferSize(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lg_bsize: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_lg_bsize(dbenv, 37 * 1024) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOG, 0666) == 0);
@@ -101,10 +98,9 @@ int TestSetLogBufferSize(CuTest *ct)
 
 int TestSetLogRegionSize(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lg_regionmax: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_lg_regionmax(dbenv, 137 * 1024) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOG, 0666) == 0);
@@ -148,10 +144,9 @@ int TestGetLockConflicts(CuTest *ct)
 
 int TestSetLockDetect(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lk_detect: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_lk_detect(dbenv, DB_LOCK_MAXLOCKS) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOCK, 0666) == 0);
@@ -167,10 +162,9 @@ int TestSetLockDetect(CuTest *ct)
 
 int TestLockMaxLocks(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lk_max_locks: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_lk_max_locks(dbenv, 1037) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOCK, 0666) == 0);
@@ -186,10 +180,9 @@ int TestLockMaxLocks(CuTest *ct)
 
 int TestLockMaxLockers(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lk_max_lockers: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_lk_max_lockers(dbenv, 37) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOCK, 0666) == 0);
@@ -205,10 +198,9 @@ int TestLockMaxLockers(CuTest *ct)
 
 int TestSetLockMaxObjects(CuTest *ct)
 {
-    DB_ENV *dbenv;
     uint32_t v;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lk_max_objects: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_lk_max_objects(dbenv, 1037) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOCK, 0666) == 0);
@@ -224,10 +216,9 @@ int TestSetLockMaxObjects(CuTest *ct)
 
 int TestSetLockTimeout(CuTest *ct)
 {
-    DB_ENV *dbenv;
     db_timeout_t timeout;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* lock timeout: reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_timeout(dbenv, 37, DB_SET_LOCK_TIMEOUT) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOCK, 0666) == 0);
@@ -243,10 +234,9 @@ int TestSetLockTimeout(CuTest *ct)
 
 int TestSetTransactionTimeout(CuTest *ct)
 {
-    DB_ENV *dbenv;
     db_timeout_t timeout;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* txn timeout: reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_timeout(dbenv, 37, DB_SET_TXN_TIMEOUT) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_LOCK, 0666) == 0);
@@ -262,11 +252,10 @@ int TestSetTransactionTimeout(CuTest *ct)
 
 int TestSetCachesize(CuTest *ct)
 {
-    DB_ENV *dbenv;
     int ncache;
     uint32_t a, b;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
     /* cache size: NOT reset at run-time. */
     ENV CuAssertTrue(ct, dbenv->set_cachesize(dbenv, 1, 131072, 3) == 0);
     CuAssertTrue(ct, dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_MPOOL, 0666) == 0);

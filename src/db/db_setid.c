@@ -20,10 +20,9 @@
 int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->fileid_reset");
 

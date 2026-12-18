@@ -23,10 +23,9 @@ static int __env_lsn_reset(ENV *, DB_THREAD_INFO *, const char *, int);
 int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->lsn_reset");
 

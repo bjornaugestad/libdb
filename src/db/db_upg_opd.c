@@ -182,9 +182,8 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
     BKEYDATA *child_bk;
     uint8_t *p;
     int ret;
-    db_indx_t *inp;
 
-    inp = p_inp(dbp, ipage);
+    db_indx_t *inp = p_inp(dbp, ipage);
     switch (page_get_type(page)) {
     case P_IBTREE:
         child_bi = get_binternal(dbp, page, 0);
@@ -264,9 +263,8 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
 static int __db_build_ri(DB *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
 {
     RINTERNAL ri;
-    db_indx_t *inp;
 
-    inp = p_inp(dbp, ipage);
+    db_indx_t *inp = p_inp(dbp, ipage);
     if (p_freespace(dbp, ipage) < RINTERNAL_PSIZE) {
         *nomemp = 1;
         return 0;

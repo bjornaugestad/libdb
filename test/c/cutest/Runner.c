@@ -91,9 +91,8 @@ int main(int argc, char **argv)
 
 int append_case(char **cases, int *pnum_cases, const char *this_case)
 {
-    int num_cases;
 
-    num_cases = *pnum_cases;
+    int num_cases = *pnum_cases;
 
     if (num_cases >= MAX_CASES)
         return 1;

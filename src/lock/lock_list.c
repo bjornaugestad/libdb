@@ -103,7 +103,6 @@ static int __lock_sort_cmp(const void *, const void *);
 
 int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
 {
-    DBT *obj;
     DB_LOCK_ILOCK *lock, *plock;
     uint32_t i, j, nfid, npgno, size;
     uint8_t *data, *dp;
@@ -112,7 +111,7 @@ int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
     if ((size = list_dbt->size) == 0)
         return 0;
 
-    obj = (DBT *)list_dbt->data;
+    DBT *obj = (DBT *)list_dbt->data;
 
     /*
      * If necessary sort the list of locks so that locks on the same fileid
@@ -208,21 +207,18 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
     DBT obj_dbt;
     DB_LOCK ret_lock;
     DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     DB_LOCK_ILOCK *lock;
     db_pgno_t save_pgno;
     u_int16_t npgno, size;
     uint32_t i, nlocks;
-    int ret;
-    void *data, *dp;
 
     if (list->size == 0)
         return 0;
-    ret = 0;
-    data = NULL;
+    int ret = 0;
+    void *data = NULL;
 
-    lt = env->env_lk_handle;
-    dp = list->data;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    void *dp = list->data;
 
     /*
      * There is no assurance log records will be aligned.  If not, then
@@ -270,11 +266,9 @@ err:
 #define UINT32_CMP(A, B) ((A) == (B) ? 0 : ((A) > (B) ? 1 : -1))
 static int __lock_sort_cmp(const void *a, const void *b)
 {
-    const DBT *d1, *d2;
-    DB_LOCK_ILOCK *l1, *l2;
 
-    d1 = a;
-    d2 = b;
+    const DBT *d1 = a;
+    const DBT *d2 = b;
 
     /* Force all non-standard locks to sort at end. */
     if (d1->size != sizeof(DB_LOCK_ILOCK)) {
@@ -285,8 +279,8 @@ static int __lock_sort_cmp(const void *a, const void *b)
     } else if (d2->size != sizeof(DB_LOCK_ILOCK))
         return -1;
 
-    l1 = d1->data;
-    l2 = d2->data;
+    DB_LOCK_ILOCK *l1 = d1->data;
+    DB_LOCK_ILOCK *l2 = d2->data;
     if (l1->type != l2->type)
         return (UINT32_CMP(l1->type, l2->type));
     return (memcmp(l1->fileid, l2->fileid, DB_FILE_ID_LEN));
@@ -300,11 +294,10 @@ void __lock_list_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
     uint32_t i, nlocks;
     uint8_t *fidp;
     char *fname, *dname, *p, namebuf[26];
-    void *dp;
 
     if (list->size == 0)
         return;
-    dp = list->data;
+    void *dp = list->data;
 
     GET_COUNT(dp, nlocks);
 

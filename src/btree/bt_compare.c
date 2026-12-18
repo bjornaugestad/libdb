@@ -56,10 +56,9 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
     BINTERNAL *bi;
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    DB *dbp;
     DBT pg_dbt;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     /*
      * Returns:
@@ -139,7 +138,6 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
  */
 int __bam_defcmp(DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {
-    size_t len;
     uint8_t *p1, *p2;
 
     /*
@@ -154,7 +152,7 @@ int __bam_defcmp(DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
      * What we need is a signed integral type that's guaranteed to be at
      * least as large as a size_t, and there is no such thing.
      */
-    len = a->size > b->size ? b->size : a->size;
+    size_t len = a->size > b->size ? b->size : a->size;
     for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2)
         if (*p1 != *p2)
             return ((long)*p1 - (long)*p2);
@@ -166,11 +164,10 @@ int __bam_defcmp(DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
  */
 size_t __bam_defpfx( DB *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {
-    size_t cnt, len;
     uint8_t *p1, *p2;
 
-    cnt = 1;
-    len = a->size > b->size ? b->size : a->size;
+    size_t cnt = 1;
+    size_t len = a->size > b->size ? b->size : a->size;
     for (p1 = a->data, p2 = b->data; len--; ++p1, ++p2, ++cnt)
         if (*p1 != *p2)
             return cnt;

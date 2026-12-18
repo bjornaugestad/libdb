@@ -448,23 +448,18 @@ retry:
 int __bam_truncate_ipages(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data,
     int *pgs_donep)
 {
-    BTMETA *meta;
-    BTREE *bt;
     BTREE_CURSOR *cp;
-    DBC *dbc;
     DBMETA *dbmeta;
     DBT start;
     DB_LOCK meta_lock, root_lock;
-    DB_TXN *txn_orig;
     PAGE *pg, *root;
     db_pgno_t pgno;
-    uint32_t sflag;
     int level, local_txn, ret, rlevel, t_ret;
 
-    dbc = NULL;
+    DBC *dbc = NULL;
     memset(&start, 0, sizeof(start));
     lock_init(&root_lock);
-    txn_orig = txn;
+    DB_TXN *txn_orig = txn;
 
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         local_txn = 1;
@@ -473,10 +468,10 @@ int __bam_truncate_ipages(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *
         local_txn = 0;
 
     level = LEAFLEVEL + 1;
-    sflag = CS_READ | CS_GETRECNO;
+    uint32_t sflag = CS_READ | CS_GETRECNO;
     lock_init(&meta_lock);
-    bt = dbp->bt_internal;
-    meta = NULL;
+    BTREE *bt = dbp->bt_internal;
+    BTMETA *meta = NULL;
     root = NULL;
 
 new_txn:
@@ -1543,17 +1538,12 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
 {
     BTREE_CURSOR *cp, *ncp;
     DB *dbp;
-    DBC *ndbc;
     DB_LOCK metalock, next_lock, nnext_lock, prev_lock, saved_lock;
-    DB_MPOOLFILE *dbmp;
-    ENV *env;
     EPG *epg;
     PAGE *pg, *ppg, *npg;
     db_pgno_t metapgno, npgno, nnext_pgno;
     db_pgno_t pgno, prev_pgno, ppgno, saved_pgno;
-    db_recno_t next_recno;
     uint32_t nentry, sflag, pgs_free;
-    int check_dups, check_trunc, clear_root, do_commit, isdone;
     int merged, next_p, pgs_done, ret, t_ret, tdone;
 
 #ifdef DEBUG
@@ -1574,17 +1564,17 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
 #define PTRACE(dbc, location, p, start, f)
 #endif
 
-    ndbc = NULL;
+    DBC *ndbc = NULL;
     pg = NULL;
     npg = NULL;
 
-    isdone = 0;
+    int isdone = 0;
     tdone = 0;
     pgs_done = 0;
-    do_commit = 0;
-    next_recno = 0;
+    int do_commit = 0;
+    db_recno_t next_recno = 0;
     next_p = 0;
-    clear_root = 0;
+    int clear_root = 0;
     metapgno = PGNO_BASE_MD;
     ppgno = PGNO_INVALID;
     lock_init(&next_lock);
@@ -1592,12 +1582,12 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
     lock_init(&saved_lock);
     lock_init(&metalock);
     lock_init(&prev_lock);
-    check_trunc = c_data->compact_truncate != PGNO_INVALID;
-    check_dups = (!f_isset(dbc->flags, DBC_OPD) && f_isset((dbc->dbp)->flags, DB_AM_DUP)) || check_trunc;
+    int check_trunc = c_data->compact_truncate != PGNO_INVALID;
+    int check_dups = (!f_isset(dbc->flags, DBC_OPD) && f_isset((dbc->dbp)->flags, DB_AM_DUP)) || check_trunc;
 
     dbp = dbc->dbp;
-    env = dbp->env;
-    dbmp = dbp->mpf;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *dbmp = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
     pgs_free = c_data->compact_pages_free;
 
@@ -2393,19 +2383,16 @@ out:
  */
 int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
 {
-    BTREE_CURSOR *cp;
-    DBC *opd;
     DBT start;
-    DB_MPOOLFILE *dbmp;
     PAGE *dpg;
     int isdone, level, ret, span, t_ret;
     db_pgno_t pgno;
 
     LOCK_CHECK_OFF(dbc->thread_info);
 
-    opd = NULL;
-    dbmp = dbc->dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DBC *opd = NULL;
+    DB_MPOOLFILE *dbmp = dbc->dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * Take a peek at the root.  If it's a leaf then

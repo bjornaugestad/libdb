@@ -15,13 +15,12 @@
  */
 int __dbt_usercopy(ENV *env, DBT *dbt)
 {
-    void *buf;
     int ret;
 
     if (dbt == NULL || !f_isset(dbt->flags, DB_DBT_USERCOPY) || dbt->size == 0 || dbt->data != NULL)
         return 0;
 
-    buf = NULL;
+    void *buf = NULL;
     if ((ret = __os_umalloc(env, dbt->size, &buf)) != 0 ||
         (ret = env->dbt_usercopy(dbt, 0, buf, dbt->size, DB_USERCOPY_GETDATA)) != 0)
         goto err;

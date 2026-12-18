@@ -51,12 +51,9 @@ int __db_rmid_to_env(int rmid, ENV **envp)
  */
 int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
 {
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
-    uint8_t *gid;
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     /*
      * Search the internal active transaction table to find the
@@ -64,7 +61,7 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
      * can create a hash table, but I doubt it's worth it.
      */
     TXN_SYSTEM_LOCK(env);
-    gid = (uint8_t *)(xid->data);
+    uint8_t *gid = (uint8_t *)(xid->data);
     SH_TAILQ_FOREACH(*tdp, &region->active_txn, links, __txn_detail)
     if (memcmp(gid, (*tdp)->gid, sizeof((*tdp)->gid)) == 0)
         break;
@@ -109,9 +106,8 @@ int __db_unmap_rmid(int rmid)
 
 void __db_unmap_xid(ENV *env, XID *xid __attribute__((unused)), size_t off)
 {
-    TXN_DETAIL *td;
 
 
-    td = R_ADDR(&env->env_tx_handle->reginfo, off);
+    TXN_DETAIL *td = R_ADDR(&env->env_tx_handle->reginfo, off);
     memset(td->gid, 0, sizeof(td->gid));
 }

@@ -22,19 +22,16 @@ static int __memp_remove_region(DB_MPOOL *);
 int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp,
     DB_MPOOL_HASH **hpp, uint32_t *bucketp)
 {
-    DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
     MPOOL *c_mp, *mp;
     REGINFO *infop;
-    roff_t mf_offset;
     uint32_t bucket, nbuckets, new_bucket, new_nbuckets, region;
     uint32_t *regids;
-    int ret;
 
-    dbmp = env->env_mp_handle;
-    mf_offset = R_OFFSET(dbmp->reginfo, mfp);
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    roff_t mf_offset = R_OFFSET(dbmp->reginfo, mfp);
     mp = dbmp->reginfo[0].primary;
-    ret = 0;
+    int ret = 0;
 
     for (;;) {
         nbuckets = mp->nbuckets;
@@ -109,31 +106,26 @@ static int __memp_merge_buckets(DB_MPOOL *dbmp, uint32_t new_nbuckets, uint32_t 
 {
     BH *alloc_bhp, *bhp, *current_bhp, *new_bhp, *next_bhp;
     DB_LSN vlsn;
-    DB_MPOOL_HASH *new_hp, *old_hp;
-    ENV *env;
-    MPOOL *mp, *new_mp, *old_mp;
     MPOOLFILE *mfp;
-    REGINFO *new_infop, *old_infop;
     uint32_t bucket, high_mask, new_region, old_region;
-    int ret;
 
-    env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
+    ENV *env = dbmp->env;
+    MPOOL *mp = dbmp->reginfo[0].primary;
     new_bhp = NULL;
-    ret = 0;
+    int ret = 0;
 
     MP_MASK(new_nbuckets, high_mask);
 
     old_region = NREGION(mp, old_bucket);
-    old_infop = &dbmp->reginfo[old_region];
-    old_mp = old_infop->primary;
-    old_hp = R_ADDR(old_infop, old_mp->htab);
+    REGINFO *old_infop = &dbmp->reginfo[old_region];
+    MPOOL *old_mp = old_infop->primary;
+    DB_MPOOL_HASH *old_hp = R_ADDR(old_infop, old_mp->htab);
     old_hp = &old_hp[old_bucket - old_region * mp->htab_buckets];
 
     new_region = NREGION(mp, new_bucket);
-    new_infop = &dbmp->reginfo[new_region];
-    new_mp = new_infop->primary;
-    new_hp = R_ADDR(new_infop, new_mp->htab);
+    REGINFO *new_infop = &dbmp->reginfo[new_region];
+    MPOOL *new_mp = new_infop->primary;
+    DB_MPOOL_HASH *new_hp = R_ADDR(new_infop, new_mp->htab);
     new_hp = &new_hp[new_bucket - new_region * mp->htab_buckets];
 
     /*
@@ -321,12 +313,10 @@ err:
 
 static int __memp_add_bucket(DB_MPOOL *dbmp)
 {
-    ENV *env;
-    MPOOL *mp;
     uint32_t high_mask, new_bucket, old_bucket;
 
-    env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
+    ENV *env = dbmp->env;
+    MPOOL *mp = dbmp->reginfo[0].primary;
 
     new_bucket = mp->nbuckets;
     /* We should always be adding buckets to the last region. */
@@ -347,23 +337,17 @@ static int __memp_add_bucket(DB_MPOOL *dbmp)
 
 static int __memp_add_region(DB_MPOOL *dbmp)
 {
-    ENV *env;
-    MPOOL *mp;
-    REGINFO *infop;
-    int ret;
-    roff_t cache_size, reg_size;
     u_int i;
-    uint32_t *regids;
 
-    env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
-    cache_size = (roff_t)mp->gbytes * GIGABYTE + mp->bytes;
+    ENV *env = dbmp->env;
+    MPOOL *mp = dbmp->reginfo[0].primary;
+    roff_t cache_size = (roff_t)mp->gbytes * GIGABYTE + mp->bytes;
 
     /* All cache regions are the same size. */
-    reg_size = dbmp->reginfo[0].rp->size;
-    ret = 0;
+    roff_t reg_size = dbmp->reginfo[0].rp->size;
+    int ret = 0;
 
-    infop = &dbmp->reginfo[mp->nreg];
+    REGINFO *infop = &dbmp->reginfo[mp->nreg];
     infop->env = env;
     infop->type = REGION_TYPE_MPOOL;
     infop->id = INVALID_REGION_ID;
@@ -375,7 +359,7 @@ static int __memp_add_region(DB_MPOOL *dbmp)
     cache_size += reg_size;
     mp->gbytes = (uint32_t)(cache_size / GIGABYTE);
     mp->bytes = (uint32_t)(cache_size % GIGABYTE);
-    regids = R_ADDR(dbmp->reginfo, mp->regids);
+    uint32_t *regids = R_ADDR(dbmp->reginfo, mp->regids);
     regids[mp->nreg++] = infop->id;
 
     for (i = 0; i < mp->htab_buckets; i++)
@@ -387,12 +371,10 @@ static int __memp_add_region(DB_MPOOL *dbmp)
 
 static int __memp_remove_bucket(DB_MPOOL *dbmp)
 {
-    ENV *env;
-    MPOOL *mp;
     uint32_t high_mask, new_bucket, old_bucket;
 
-    env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
+    ENV *env = dbmp->env;
+    MPOOL *mp = dbmp->reginfo[0].primary;
 
     old_bucket = mp->nbuckets - 1;
 
@@ -407,18 +389,13 @@ static int __memp_remove_bucket(DB_MPOOL *dbmp)
 static int __memp_remove_region(DB_MPOOL *dbmp)
 {
     DB_MPOOL_HASH *hp;
-    ENV *env;
-    MPOOL *mp;
-    REGINFO *infop;
-    int ret;
-    roff_t cache_size, reg_size;
     u_int i;
 
-    env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
-    reg_size = dbmp->reginfo[0].rp->size;
-    cache_size = (roff_t)mp->gbytes * GIGABYTE + mp->bytes;
-    ret = 0;
+    ENV *env = dbmp->env;
+    MPOOL *mp = dbmp->reginfo[0].primary;
+    roff_t reg_size = dbmp->reginfo[0].rp->size;
+    roff_t cache_size = (roff_t)mp->gbytes * GIGABYTE + mp->bytes;
+    int ret = 0;
 
     if (mp->nreg == 1) {
         __db_errx(env, DB_STR("3019", "cannot remove the last cache"));
@@ -437,7 +414,7 @@ static int __memp_remove_region(DB_MPOOL *dbmp)
      * removal is the mirror and must index the last LIVE region, else it
      * detaches/munmaps a stale slot one past the end -> SIGSEGV.)
      */
-    infop = &dbmp->reginfo[mp->nreg - 1];
+    REGINFO *infop = &dbmp->reginfo[mp->nreg - 1];
     if (env_isset_flags(env, ENV_PRIVATE)) {
         hp = R_ADDR(infop, ((MPOOL *)infop->primary)->htab);
         for (i = 0; i < env->env_dbenv->mp_mtxcount; i++)
@@ -458,16 +435,12 @@ static int __memp_remove_region(DB_MPOOL *dbmp)
 
 static int __memp_map_regions(DB_MPOOL *dbmp)
 {
-    ENV *env;
-    MPOOL *mp;
-    int ret;
     u_int i;
-    uint32_t *regids;
 
-    env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
-    regids = R_ADDR(dbmp->reginfo, mp->regids);
-    ret = 0;
+    ENV *env = dbmp->env;
+    MPOOL *mp = dbmp->reginfo[0].primary;
+    uint32_t *regids = R_ADDR(dbmp->reginfo, mp->regids);
+    int ret = 0;
 
     for (i = 1; i < mp->nreg; ++i) {
         if (dbmp->reginfo[i].primary != NULL && dbmp->reginfo[i].id == regids[i])
@@ -495,17 +468,12 @@ static int __memp_map_regions(DB_MPOOL *dbmp)
 
 int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
 {
-    ENV *env;
-    MPOOL *mp;
-    int ret;
-    uint32_t ncache;
-    roff_t reg_size, total_size;
 
-    env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
-    reg_size = dbmp->reginfo[0].rp->size;
-    total_size = (roff_t)gbytes * GIGABYTE + bytes;
-    ncache = (uint32_t)((total_size + reg_size / 2) / reg_size);
+    ENV *env = dbmp->env;
+    MPOOL *mp = dbmp->reginfo[0].primary;
+    roff_t reg_size = dbmp->reginfo[0].rp->size;
+    roff_t total_size = (roff_t)gbytes * GIGABYTE + bytes;
+    uint32_t ncache = (uint32_t)((total_size + reg_size / 2) / reg_size);
 
     if (ncache < 1)
         ncache = 1;
@@ -516,7 +484,7 @@ int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
         return EINVAL;
     }
 
-    ret = 0;
+    int ret = 0;
     if ((mp->mtx_resize) != MUTEX_INVALID && mutex_lock(env, mp->mtx_resize, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     while (mp->nreg != ncache)
@@ -531,11 +499,10 @@ int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
 int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_bytesp)
 {
     DB_MPOOL *dbmp;
-    ENV *env;
     MPOOL *mp;
     roff_t reg_size, max_size;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_ncache", DB_INIT_MPOOL);
 
@@ -557,9 +524,8 @@ int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_byt
 
 int __memp_set_cache_max(DB_ENV *dbenv, uint32_t max_gbytes, uint32_t max_bytes)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_cache_max");
     dbenv->mp_max_gbytes = max_gbytes;

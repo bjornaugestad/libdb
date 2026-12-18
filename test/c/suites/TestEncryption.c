@@ -173,12 +173,11 @@ int encryptTestCase(CuTest *ct, int in_env, int is_env_encrypt, int is_db_encryp
     DB_ENV *dbenv;
     DB *dbp;
     char dbname[100], *home;
-    int ret;
 
     dbenv = NULL;
     dbp = NULL;
     home = "TESTDIR";
-    ret = 0;
+    int ret = 0;
 
     TestEnvConfigTestSetup(ct);
     initConfig(&crypt, in_env, is_env_encrypt, is_db_encrypt, is_db_flags_encrypt);
@@ -214,9 +213,8 @@ int encryptTestCase(CuTest *ct, int in_env, int is_env_encrypt, int is_db_encryp
 
 int openEnv(CuTest *ct, DB_ENV **dbenvp, char *home, int is_encrypt)
 {
-    DB_ENV *dbenv;
 
-    dbenv = NULL;
+    DB_ENV *dbenv = NULL;
 
     CuAssert(ct, "db_env_create", db_env_create(&dbenv, 0) == 0);
 
@@ -236,10 +234,9 @@ int openEnv(CuTest *ct, DB_ENV **dbenvp, char *home, int is_encrypt)
 
 int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *crypt)
 {
-    DB *dbp;
     int expected_value, ret;
 
-    dbp = NULL;
+    DB *dbp = NULL;
     ret = 0;
 
     CuAssert(ct, "openDb:db_create:%s", db_create(&dbp, dbenv, 0) == 0);
@@ -287,10 +284,9 @@ int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *cry
 /* Re-open the previous database and check the encryption. */
 int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
 {
-    DB *dbp;
     int expected_value, ret;
 
-    dbp = NULL;
+    DB *dbp = NULL;
     expected_value = ret = 0;
 
     CuAssert(ct, "reOpen: db_create fails", db_create(&dbp, NULL, 0) == 0);

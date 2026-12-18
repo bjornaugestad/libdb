@@ -24,14 +24,11 @@ static size_t __mutex_region_max(ENV *);
  */
 int __mutex_open(ENV *env, int create_ok)
 {
-    DB_ENV *dbenv;
     DB_MUTEXMGR *mtxmgr;
-    DB_MUTEXREGION *mtxregion;
-    size_t size;
     uint32_t cpu_count;
     int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     if (dbenv->mutex_max == 0 && dbenv->mutex_cnt == 0 && dbenv->mutex_inc == 0 &&
         env_isset_flags(env, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)
         return 0;
@@ -73,7 +70,7 @@ int __mutex_open(ENV *env, int create_ok)
     mtxmgr->reginfo.type = REGION_TYPE_MUTEX;
     mtxmgr->reginfo.id = INVALID_REGION_ID;
     mtxmgr->reginfo.flags = REGION_JOIN_OK;
-    size = __mutex_region_size(env);
+    size_t size = __mutex_region_size(env);
     if (create_ok)
         f_set(&(&mtxmgr->reginfo)->flags, REGION_CREATE_OK);
     if ((ret = __env_region_attach(env, &mtxmgr->reginfo, size, size + __mutex_region_max(env))) !=
@@ -86,7 +83,7 @@ int __mutex_open(ENV *env, int create_ok)
             goto err;
 
     /* Set the local addresses. */
-    mtxregion = mtxmgr->reginfo.primary = R_ADDR(&mtxmgr->reginfo, mtxmgr->reginfo.rp->primary);
+    DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary = R_ADDR(&mtxmgr->reginfo, mtxmgr->reginfo.rp->primary);
     mtxmgr->mutex_array = R_ADDR(&mtxmgr->reginfo, mtxregion->mutex_off);
     dbenv->mutex_align = mtxregion->stat.st_mutex_align;
 
@@ -109,14 +106,12 @@ err:
  */
 static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
 {
-    DB_ENV *dbenv;
     DB_MUTEX *mutexp;
-    DB_MUTEXREGION *mtxregion;
     db_mutex_t mutex;
     int ret;
     void *mutex_array;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
 
     if ((ret = __env_alloc(&mtxmgr->reginfo, sizeof(DB_MUTEXREGION), &mtxmgr->reginfo.primary)) !=
@@ -125,7 +120,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
         return ret;
     }
     mtxmgr->reginfo.rp->primary = R_OFFSET(&mtxmgr->reginfo, mtxmgr->reginfo.primary);
-    mtxregion = mtxmgr->reginfo.primary;
+    DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
     memset(mtxregion, 0, sizeof(*mtxregion));
 
     mtxregion->mutex_size = __mutex_align_size(env);
@@ -235,14 +230,10 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
  */
 int __mutex_env_refresh(ENV *env)
 {
-    DB_MUTEXMGR *mtxmgr;
-    DB_MUTEXREGION *mtxregion;
-    REGINFO *reginfo;
-    int ret;
 
-    mtxmgr = env->env_mutex_handle;
-    reginfo = &mtxmgr->reginfo;
-    mtxregion = mtxmgr->reginfo.primary;
+    DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
+    REGINFO *reginfo = &mtxmgr->reginfo;
+    DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
 
     /*
      * If a private region, return the memory to the heap.  Not needed for
@@ -257,7 +248,7 @@ int __mutex_env_refresh(ENV *env)
     }
 
     /* Detach from the region. */
-    ret = __env_region_detach(env, reginfo, 0);
+    int ret = __env_region_detach(env, reginfo, 0);
 
     __os_free(mtxmgr);
 
@@ -272,9 +263,8 @@ int __mutex_env_refresh(ENV *env)
  */
 static db_size_t __mutex_align_size(ENV *env)
 {
-    DB_ENV *dbenv;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     return ((db_size_t)DB_ALIGN(sizeof(DB_MUTEX), dbenv->mutex_align));
 }
@@ -284,12 +274,10 @@ static db_size_t __mutex_align_size(ENV *env)
  */
 static size_t __mutex_region_size(ENV *env)
 {
-    DB_ENV *dbenv;
-    size_t s;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
-    s = sizeof(DB_MUTEXMGR) + 1024;
+    size_t s = sizeof(DB_MUTEXMGR) + 1024;
 
     /* We discard one mutex for the OOB slot. */
     s += __env_alloc_size((dbenv->mutex_cnt + 1) * __mutex_align_size(env));
@@ -302,10 +290,9 @@ static size_t __mutex_region_size(ENV *env)
  */
 static size_t __mutex_region_max(ENV *env)
 {
-    DB_ENV *dbenv;
     uint32_t max;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if ((max = dbenv->mutex_max) == 0) {
         if (env_isset_flags(env, ENV_PRIVATE | ENV_THREAD) == ENV_PRIVATE)

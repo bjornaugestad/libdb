@@ -23,9 +23,8 @@ static int __dbreg_check_master(ENV *, uint8_t *, char *);
 int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, DB *dbp, int32_t ndx)
 {
     int32_t i;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
 
     if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -80,17 +79,14 @@ int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
 int __dbreg_log_files(ENV *env, uint32_t opcode)
 {
     DBT *dbtp, fid_dbt, t;
-    DB_LOG *dblp;
     DB_LSN r_unused;
     FNAME *fnp;
-    LOG *lp;
     uint32_t lopcode;
-    int ret;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
-    ret = 0;
+    int ret = 0;
 
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -137,11 +133,9 @@ int __dbreg_log_files(ENV *env, uint32_t opcode)
 
 int __dbreg_log_nofiles(ENV *env)
 {
-    DB_LOG *dblp;
-    LOG *lp;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     return (SH_TAILQ_EMPTY(&lp->fq));
 }
@@ -155,7 +149,6 @@ int __dbreg_log_nofiles(ENV *env)
 int __dbreg_close_files(ENV *env, int do_restored)
 {
     DB *dbp;
-    DB_LOG *dblp;
     int ret, t_ret;
     int32_t i;
 
@@ -163,7 +156,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
     if (!LOGGING_ON(env))
         return 0;
 
-    dblp = env->env_lg_handle;
+    DB_LOG *dblp = env->env_lg_handle;
     ret = 0;
 
     if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
@@ -220,12 +213,10 @@ int __dbreg_close_files(ENV *env, int do_restored)
  */
 int __dbreg_close_file(ENV *env, FNAME *fnp)
 {
-    DB *dbp;
-    DB_LOG *dblp;
 
-    dblp = env->env_lg_handle;
+    DB_LOG *dblp = env->env_lg_handle;
 
-    dbp = dblp->dbentry[fnp->id].dbp;
+    DB *dbp = dblp->dbentry[fnp->id].dbp;
     if (dbp == NULL)
         return 0;
     DB_ASSERT(env, dbp->log_filename == fnp);
@@ -240,16 +231,14 @@ int __dbreg_close_file(ENV *env, FNAME *fnp)
  */
 int __dbreg_mark_restored(ENV *env)
 {
-    DB_LOG *dblp;
     FNAME *fnp;
-    LOG *lp;
 
     /* If we haven't initialized logging, we have nothing to do. */
     if (!LOGGING_ON(env))
         return 0;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -269,19 +258,16 @@ int __dbreg_mark_restored(ENV *env)
  */
 int __dbreg_invalidate_files(ENV *env, int do_restored)
 {
-    DB_LOG *dblp;
     FNAME *fnp;
-    LOG *lp;
-    int ret;
 
     /* If we haven't initialized logging, we have nothing to do. */
     if (!LOGGING_ON(env))
         return 0;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
-    ret = 0;
+    int ret = 0;
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     SH_TAILQ_FOREACH(fnp, &lp->fq, q, __fname)
@@ -312,13 +298,11 @@ err:
  */
 int __dbreg_id_to_db(ENV *env, DB_TXN *txn, DB **dbpp, int32_t ndx, int tryopen)
 {
-    DB_LOG *dblp;
     FNAME *fname;
-    int ret;
     char *name;
 
-    dblp = env->env_lg_handle;
-    ret = 0;
+    DB_LOG *dblp = env->env_lg_handle;
+    int ret = 0;
 
     if ((dblp->mtx_dbreg) != MUTEX_INVALID && mutex_lock(env, dblp->mtx_dbreg, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -444,15 +428,12 @@ err:
  */
 int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
 {
-    ENV *env;
     FNAME *fnp;
-    LOG *lp;
-    int ret;
 
-    env = dblp->env;
-    lp = dblp->reginfo.primary;
+    ENV *env = dblp->env;
+    LOG *lp = dblp->reginfo.primary;
 
-    ret = -1;
+    int ret = -1;
 
     if (!have_lock)
         do { if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
@@ -473,15 +454,12 @@ int __dbreg_id_to_fname(DB_LOG *dblp, int32_t id, int have_lock, FNAME **fnamep)
  */
 int __dbreg_fid_to_fname(DB_LOG *dblp, uint8_t *fid, int have_lock, FNAME **fnamep)
 {
-    ENV *env;
     FNAME *fnp;
-    LOG *lp;
-    int ret;
 
-    env = dblp->env;
-    lp = dblp->reginfo.primary;
+    ENV *env = dblp->env;
+    LOG *lp = dblp->reginfo.primary;
 
-    ret = -1;
+    int ret = -1;
 
     if (!have_lock)
         do { if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
@@ -526,10 +504,9 @@ int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
  */
 int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep, int have_lock)
 {
-    DB_LOG *dblp;
     FNAME *fnp;
 
-    dblp = env->env_lg_handle;
+    DB_LOG *dblp = env->env_lg_handle;
 
     if (dblp != NULL && __dbreg_fid_to_fname(dblp, fid, have_lock, &fnp) == 0) {
         *fnamep = fnp->fname_off == INVALID_ROFF ? NULL : R_ADDR(&dblp->reginfo, fnp->fname_off);
@@ -551,11 +528,10 @@ int __dbreg_do_open(ENV *env, DB_TXN *txn, DB_LOG *lp, uint8_t *uid, char *name,
     DB *dbp;
     uint32_t cstat, ret_stat;
     int ret, t_ret, try_inmem;
-    char *dname, *fname;
 
     cstat = TXN_EXPECTED;
-    fname = name;
-    dname = NULL;
+    char *fname = name;
+    char *dname = NULL;
     try_inmem = 0;
 
 retry_inmem:
@@ -742,22 +718,18 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
  */
 int __dbreg_lazy_id(DB *dbp)
 {
-    DB_LOG *dblp;
     DB_TXN *txn;
-    ENV *env;
-    FNAME *fnp;
-    LOG *lp;
     int32_t id;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     DB_ASSERT(env, IS_REP_MASTER(env) || f_isset(dbp->flags, DB_AM_NOT_DURABLE));
 
     env = dbp->env;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    fnp = dbp->log_filename;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
+    FNAME *fnp = dbp->log_filename;
 
     /* The mtx_filelist protects the FNAME list and id management. */
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)

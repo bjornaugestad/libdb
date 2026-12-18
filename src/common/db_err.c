@@ -473,9 +473,8 @@ static void __db_msgcall(const DB_ENV *dbenv, const char *fmt, va_list ap)
  */
 static void __db_msgfile(const DB_ENV *dbenv, const char *fmt, va_list ap)
 {
-    FILE *fp;
 
-    fp = dbenv == NULL || dbenv->db_msgfile == NULL ? stdout : dbenv->db_msgfile;
+    FILE *fp = dbenv == NULL || dbenv->db_msgfile == NULL ? stdout : dbenv->db_msgfile;
     (void)vfprintf(fp, fmt, ap);
 
     (void)fprintf(fp, "\n");
@@ -530,10 +529,9 @@ int __db_unknown_path(ENV *env, char *routine)
  */
 int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
 {
-    ENV *env;
     int related, ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /*
      * If we are in recovery or aborting a transaction, then we
@@ -639,9 +637,8 @@ open_err:
  */
 int __db_txn_deadlock_err(ENV *env, DB_TXN *txn)
 {
-    const char *name;
 
-    name = NULL;
+    const char *name = NULL;
     (void)__txn_get_name(txn, &name);
 
     __db_errx(env,

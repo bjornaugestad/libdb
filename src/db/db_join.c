@@ -66,16 +66,12 @@ static int __db_join_put(DBC *, DBT *, DBT *, uint32_t);
  */
 int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 {
-    DBC *dbc;
-    ENV *env;
-    JOIN_CURSOR *jc;
-    size_t ncurs, nslots;
     uint32_t i;
     int ret;
 
-    env = primary->env;
-    dbc = NULL;
-    jc = NULL;
+    ENV *env = primary->env;
+    DBC *dbc = NULL;
+    JOIN_CURSOR *jc = NULL;
 
     if ((ret = __os_calloc(env, 1, sizeof(DBC), &dbc)) != 0)
         goto err;
@@ -98,8 +94,8 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
      * the number of cursors involved in the join, because the
      * list is NULL-terminated.
      */
-    ncurs = (size_t)(jc->j_curslist - curslist);
-    nslots = ncurs + 1;
+    size_t ncurs = (size_t)(jc->j_curslist - curslist);
+    size_t nslots = ncurs + 1;
 
     /*
      * !!! -- A note on the various lists hanging off jc.
@@ -234,13 +230,11 @@ err:
  */
 static int __db_join_close_pp(DBC *dbc)
 {
-    DB *dbp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     ENV_ENTER(env, ip);
 
@@ -278,14 +272,12 @@ static int __db_join_del(DBC *dbc __attribute__((unused)),
  */
 static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    DB *dbp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     uint32_t handle_check, save_flags;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     /* Save the original flags value. */
     save_flags = flags;
@@ -344,17 +336,14 @@ err:
 
 static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
 {
-    DB *dbp;
     DBC *cp;
     DBT *key_n, key_n_mem;
-    ENV *env;
-    JOIN_CURSOR *jc;
     int db_manage_data, ret;
     uint32_t i, j, operation, opmods;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    jc = (JOIN_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    JOIN_CURSOR *jc = (JOIN_CURSOR *)dbc->internal;
 
     operation = flags_isset(flags, DB_OPFLAGS_MASK);
 
@@ -666,15 +655,12 @@ samekey: /*
  */
 int __db_join_close(DBC *dbc)
 {
-    DB *dbp;
-    ENV *env;
-    JOIN_CURSOR *jc;
     int ret, t_ret;
     uint32_t i;
 
-    jc = (JOIN_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    env = dbp->env;
+    JOIN_CURSOR *jc = (JOIN_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
     ret = t_ret = 0;
 
     /*
@@ -790,11 +776,10 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
  */
 static int __db_join_cmp(const void *a, const void *b)
 {
-    DBC *dbca, *dbcb;
     db_recno_t counta, countb;
 
-    dbca = *((DBC *const *)a);
-    dbcb = *((DBC *const *)b);
+    DBC *dbca = *((DBC *const *)a);
+    DBC *dbcb = *((DBC *const *)b);
 
     if (__dbc_count(dbca, &counta) != 0 || __dbc_count(dbcb, &countb) != 0)
         return 0;
@@ -810,7 +795,6 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
     DBT *data, uint32_t flags)
 {
     DBC *dbc;
-    uint32_t rmw;
     int ret, t_ret;
 
     if ((ret = __db_cursor_int(dbp, ip, txn, dbp->type, PGNO_INVALID, 0, locker, &dbc)) != 0)
@@ -822,7 +806,7 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
      * op on the c_get call, the latter on the cursor call.  It's a DB bug
      * if we allow any other flags down in here.
      */
-    rmw = flags_isset(flags, DB_RMW);
+    uint32_t rmw = flags_isset(flags, DB_RMW);
     if (flags_isset(flags, DB_READ_UNCOMMITTED) || (txn != NULL && f_isset(txn->flags, TXN_READ_UNCOMMITTED)))
         f_set(&dbc->flags, DBC_READ_UNCOMMITTED);
 

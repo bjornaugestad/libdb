@@ -73,23 +73,17 @@ static int __hamc_chgpg_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
  */
 int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
 {
-    DB *dbp;
     DBT pval, tmp_val;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    HASH_CURSOR *hcp;
-    uint32_t add_bytes, new_size;
     int cmp, ret;
-    uint8_t *hk;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     DB_ASSERT(env, flags != DB_CURRENT);
 
-    add_bytes = nval->size + (f_isset(nval->flags, DB_DBT_PARTIAL) ? nval->doff : 0);
+    uint32_t add_bytes = nval->size + (f_isset(nval->flags, DB_DBT_PARTIAL) ? nval->doff : 0);
     add_bytes = DUP_SIZE(add_bytes);
 
     if ((ret = __ham_check_move(dbc, add_bytes)) != 0)
@@ -102,11 +96,11 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
      * hcp->dndx is the first free ndx or the index of the
      * current pointer into the duplicate set.
      */
-    hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
+    uint8_t *hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
     /* Add the len bytes to the current singleton. */
     if (HPAGE_PTYPE(hk) != H_DUPLICATE)
         add_bytes += DUP_SIZE(0);
-    new_size = LEN_HKEYDATA(dbp, hcp->page, dbp->pgsize, H_DATAINDEX(hcp->indx)) + add_bytes;
+    uint32_t new_size = LEN_HKEYDATA(dbp, hcp->page, dbp->pgsize, H_DATAINDEX(hcp->indx)) + add_bytes;
 
     /*
      * We convert to off-page duplicates if the item is a big item,
@@ -231,23 +225,19 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
 int __ham_dup_convert(DBC *dbc)
 {
     BOVERFLOW bo;
-    DB *dbp;
     DBC **hcs;
     DBT dbt;
     DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    HASH_CURSOR *hcp;
     HOFFPAGE ho;
     PAGE *dp;
     db_indx_t i, len, off;
     int c, ret, t_ret;
     uint8_t *p, *pend;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     /*
      * Create a new page for the duplicates.
@@ -366,15 +356,13 @@ err:
  */
 int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uint32_t *sizep)
 {
-    db_indx_t tsize, item_size;
     int ret;
-    uint8_t *p;
 
-    item_size = (db_indx_t)notdup->size;
+    db_indx_t item_size = (db_indx_t)notdup->size;
     if (f_isset(notdup->flags, DB_DBT_PARTIAL))
         item_size += notdup->doff;
 
-    tsize = DUP_SIZE(item_size);
+    db_indx_t tsize = DUP_SIZE(item_size);
     if ((ret = __ham_init_dbt(env, duplicate, tsize, bufp, sizep)) != 0)
         return ret;
 
@@ -382,7 +370,7 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
     duplicate->flags = notdup->flags;
     f_set(&duplicate->flags, DB_DBT_PARTIAL);
 
-    p = duplicate->data;
+    uint8_t *p = duplicate->data;
     memcpy(p, &item_size, sizeof(db_indx_t));
     p += sizeof(db_indx_t);
     if (f_isset(notdup->flags, DB_DBT_PARTIAL)) {
@@ -405,23 +393,18 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
  */
 static int __ham_check_move(DBC *dbc, uint32_t add_len)
 {
-    DB *dbp;
     DBT k, d;
     DB_LSN new_lsn;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
-    PAGE *new_pagep, *next_pagep;
     db_pgno_t next_pgno;
     uint32_t data_type, key_type, new_datalen, old_len;
     db_indx_t new_indx;
-    uint8_t *hk;
     int found, match, ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
-    hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
+    uint8_t *hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
     found = 0;
 
     /*
@@ -461,8 +444,8 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     new_datalen = ISBIG(hcp, new_datalen) ? HOFFDUP_SIZE : HKEYDATA_SIZE(new_datalen);
     new_datalen += LEN_HITEM(dbp, hcp->page, dbp->pgsize, H_KEYINDEX(hcp->indx));
 
-    new_pagep = NULL;
-    next_pagep = hcp->page;
+    PAGE *new_pagep = NULL;
+    PAGE *next_pagep = hcp->page;
     for (next_pgno = page_get_next_pgno(hcp->page); next_pgno != PGNO_INVALID;
          next_pgno = page_get_next_pgno(next_pagep)) {
         if (next_pagep != hcp->page &&
@@ -612,28 +595,25 @@ err:
  */
 static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgno)
 {
-    DB *dbp;
     DBT new_dbt;
     DBT old_dbt;
     HOFFDUP od;
     db_indx_t i, *inp;
     int32_t difflen;
     uint8_t *src;
-    int ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     od.type = H_OFFDUP;
     UMRW_SET(od.unused[0]);
     UMRW_SET(od.unused[1]);
     UMRW_SET(od.unused[2]);
     od.pgno = pgno;
-    ret = 0;
+    int ret = 0;
 
     if (DBC_LOGGING(dbc)) {
-        HKEYDATA *hk;
         new_dbt.data = &od;
         new_dbt.size = HOFFDUP_SIZE;
-        hk = (HKEYDATA *)p_entry(dbp, pagep, ndx);
+        HKEYDATA *hk = (HKEYDATA *)p_entry(dbp, pagep, ndx);
         if (hk->type == H_KEYDATA || hk->type == H_DUPLICATE) {
             old_dbt.data = hk->data;
             old_dbt.size = LEN_HITEM(dbp, pagep, dbp->pgsize, ndx) - SSZA(HKEYDATA, data);
@@ -683,14 +663,13 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
     HASH_CURSOR *hcp;
     db_indx_t i, len;
     int (*func)(DB *, const DBT *, const DBT *);
-    uint8_t *data;
 
     dbp = dbc->dbp;
     hcp = (HASH_CURSOR *)dbc->internal;
     func = dbp->dup_compare == NULL ? __bam_defcmp : dbp->dup_compare;
 
     i = f_isset(hcp->flags, H_CONTINUE) ? hcp->dup_off : 0;
-    data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx)) + i;
+    uint8_t *data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx)) + i;
     hcp->dup_tlen = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
     len = hcp->dup_len;
     while (i < hcp->dup_tlen) {
@@ -728,18 +707,15 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
  */
 static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
 {
-    BTREE_CURSOR *dcp;
-    DB *dbp;
-    HASH_CURSOR *hcp;
     int ret;
 
-    dbp = dbc->dbp;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if ((ret = __dbc_newopd(dbc, pgno, hcp->opd, &hcp->opd)) != 0)
         return ret;
 
-    dcp = (BTREE_CURSOR *)hcp->opd->internal;
+    BTREE_CURSOR *dcp = (BTREE_CURSOR *)hcp->opd->internal;
     dcp->pgno = pgno;
     dcp->indx = indx;
 
@@ -773,13 +749,11 @@ struct __hamc_chgpg_args {
 static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t old_pgno,
     uint32_t old_index, void *vargs)
 {
-    HASH_CURSOR *hcp;
-    struct __hamc_chgpg_args *args;
 
     if (cp == my_dbc || cp->dbtype != DB_HASH)
         return 0;
 
-    hcp = (HASH_CURSOR *)cp->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)cp->internal;
 
     /*
      * If a cursor is deleted, it doesn't refer to this
@@ -789,7 +763,7 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
     if (f_isset(hcp->flags, H_DELETED))
         return 0;
 
-    args = vargs;
+    struct __hamc_chgpg_args *args = vargs;
 
     if (hcp->pgno == old_pgno && hcp->indx == old_index && !MVCC_SKIP_CURADJ(cp, old_pgno)) {
         hcp->pgno = args->new_pgno;
@@ -811,13 +785,12 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
 static int __hamc_chgpg(DBC *dbc, db_pgno_t old_pgno, uint32_t old_index, db_pgno_t new_pgno,
     uint32_t new_index)
 {
-    DB *dbp;
     DB_LSN lsn;
     int ret;
     uint32_t found;
     struct __hamc_chgpg_args args;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     args.my_txn = IS_SUBTRANSACTION(dbc->txn) ? dbc->txn : NULL;
     args.new_pgno = new_pgno;

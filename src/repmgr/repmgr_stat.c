@@ -21,10 +21,9 @@ static int __repmgr_stat(ENV *, DB_REPMGR_STAT **, uint32_t);
  */
 int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
 {
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_stat", DB_INIT_REP);
 
@@ -39,19 +38,16 @@ int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
  */
 static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
 {
-    DB_REP *db_rep;
-    DB_REPMGR_STAT *copy, *stats;
     uintmax_t tmp;
-    int ret;
 
-    db_rep = env->env_rep_handle;
-    stats = &db_rep->region->mstat;
+    DB_REP *db_rep = env->env_rep_handle;
+    DB_REPMGR_STAT *stats = &db_rep->region->mstat;
 
     *statp = NULL;
 
     /* Allocate a stat struct to return to the user. */
-    copy = malloc(sizeof(DB_REPMGR_STAT));
-    ret = copy == NULL ? ENOMEM : 0;
+    DB_REPMGR_STAT *copy = malloc(sizeof(DB_REPMGR_STAT));
+    int ret = copy == NULL ? ENOMEM : 0;
     if (ret != 0)
         return ret;
 
@@ -71,10 +67,9 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
  */
 int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_stat_print", DB_INIT_REP);
 
@@ -87,10 +82,9 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
 int __repmgr_stat_print(ENV *env, uint32_t flags)
 {
-    uint32_t orig_flags;
     int ret;
 
-    orig_flags = flags;
+    uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         if ((ret = __repmgr_print_stats(env, orig_flags)) == 0)
@@ -188,19 +182,15 @@ uint32_t flags;
 
 int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
 {
-    DB_REP *db_rep;
     REP *rep;
-    DB_REPMGR_SITE *status;
-    ENV *env;
     DB_THREAD_INFO *ip;
     REPMGR_SITE *site;
     size_t array_size, total_size;
     int eid, locked, ret;
     u_int count, i;
-    char *name;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->repmgr_site_list", DB_INIT_REP);
@@ -244,7 +234,7 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
     array_size = sizeof(DB_REPMGR_SITE) * count;
     total_size += array_size;
 
-    status = malloc(total_size);
+    DB_REPMGR_SITE *status = malloc(total_size);
     ret = status == NULL ? ENOMEM : 0;
     if (ret != 0)
         goto err;
@@ -253,7 +243,7 @@ int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
      * Put the storage for the host names after the array of structs.  This
      * way, the caller can free the whole thing in one single operation.
      */
-    name = (char *)((uint8_t *)status + array_size);
+    char *name = (char *)((uint8_t *)status + array_size);
     for (eid = 0, i = 0; eid < (int)db_rep->site_cnt; eid++) {
         site = &db_rep->sites[eid];
         if (eid == db_rep->self_eid || site->membership == 0)

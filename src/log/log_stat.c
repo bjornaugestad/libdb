@@ -23,10 +23,9 @@ static int __log_stat(ENV *, DB_LOG_STAT **, uint32_t);
 int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_stat", DB_INIT_LOG);
 
@@ -44,15 +43,13 @@ int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
  */
 static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
 {
-    DB_LOG *dblp;
     DB_LOG_STAT *stats;
-    LOG *lp;
     int ret;
 
     *statp = NULL;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     if ((ret = __os_umalloc(env, sizeof(DB_LOG_STAT), &stats)) != 0)
         return ret;
@@ -91,10 +88,9 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
 int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_stat_print", DB_INIT_LOG);
 
@@ -113,10 +109,9 @@ int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __log_stat_print(ENV *env, uint32_t flags)
 {
-    uint32_t orig_flags;
     int ret;
 
-    orig_flags = flags;
+    uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __log_print_stats(env, orig_flags);
@@ -201,11 +196,9 @@ static int __log_print_all(ENV *env, uint32_t flags)
                             {DBLOG_RECOVER, "DBLOG_RECOVER"},
                             {DBLOG_ZERO, "DBLOG_ZERO"},
                             {0, NULL}};
-    DB_LOG *dblp;
-    LOG *lp;
 
-    dblp = env->env_lg_handle;
-    lp = (LOG *)dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = (LOG *)dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);
 

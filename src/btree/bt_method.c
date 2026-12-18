@@ -18,12 +18,11 @@
  */
 static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
 {
-    BTREE *t;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_minkey");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     if (bt_minkey < 2) {
         __db_errx(dbp->env, DB_STR("1031", "minimum bt_minkey value is 2"));
@@ -39,11 +38,10 @@ static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
  */
 static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
 {
-    BTREE *t;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     if (funcp != NULL)
         *funcp = t->bt_compare;
@@ -56,11 +54,10 @@ static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const 
  */
 static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, const DBT *))
 {
-    BTREE *t;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
     if (funcp != NULL)
         *funcp = t->bt_prefix;
     return 0;
@@ -71,12 +68,11 @@ static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, cons
  */
 static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const DBT *))
 {
-    BTREE *t;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_prefix");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     t->bt_prefix = func;
     return 0;
@@ -91,11 +87,10 @@ static int __bam_get_bt_compress(DB *dbp,
     int (**decompressp)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
 {
 #ifdef HAVE_COMPRESSION
-    BTREE *t;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     if (compressp != NULL)
         *compressp = t->bt_compress;
@@ -114,10 +109,9 @@ static int __bam_get_bt_compress(DB *dbp,
  */
 static int __ram_get_re_delim(DB *dbp, int *re_delimp)
 {
-    BTREE *t;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
     *re_delimp = t->re_delim;
     return 0;
 }
@@ -127,12 +121,11 @@ static int __ram_get_re_delim(DB *dbp, int *re_delimp)
  */
 static int __ram_set_re_delim(DB *dbp, int re_delim)
 {
-    BTREE *t;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_delim");
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     t->re_delim = re_delim;
     f_set(&dbp->flags, DB_AM_DELIMITER);
@@ -196,11 +189,10 @@ static int __ram_set_re_pad(DB *dbp, int re_pad)
  */
 static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
 {
-    BTREE *t;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
     *re_sourcep = t->re_source;
     return 0;
 }
@@ -210,12 +202,11 @@ static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
  */
 static int __ram_set_re_source(DB *dbp, const char *re_source)
 {
-    BTREE *t;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_source");
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     return (__os_strdup(dbp->env, re_source, &t->re_source));
 }
@@ -341,12 +332,10 @@ void __bam_map_flags( DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint3
  */
 int __bam_set_flags(DB *dbp, uint32_t *flagsp)
 {
-    BTREE *t;
-    uint32_t flags;
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
-    flags = *flagsp;
+    uint32_t flags = *flagsp;
     if (flags_isset(flags, DB_DUP | DB_DUPSORT | DB_RECNUM | DB_REVSPLITOFF))
         DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_flags");
 
@@ -410,12 +399,11 @@ incompat:
  */
 int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 {
-    BTREE *t;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_compare");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     /*
      * Can't default the prefix routine if the user supplies a comparison
@@ -436,12 +424,11 @@ int __bam_set_bt_compress(DB *dbp,
     int (*decompress)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
 {
 #ifdef HAVE_COMPRESSION
-    BTREE *t;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_compress");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     /* compression is incompatible with DB_RECNUM */
     if (f_isset(dbp->flags, DB_AM_RECNUM)) {
@@ -489,11 +476,10 @@ int __bam_set_bt_compress(DB *dbp,
  */
 int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
 {
-    BTREE *t;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
     *bt_minkeyp = t->bt_minkey;
     return 0;
 }
@@ -503,10 +489,9 @@ int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
  */
 void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)))
 {
-    BTREE *s, *d;
 
-    s = src->bt_internal;
-    d = dst->bt_internal;
+    BTREE *s = src->bt_internal;
+    BTREE *d = dst->bt_internal;
     d->bt_compare = s->bt_compare;
     d->bt_minkey = s->bt_minkey;
     d->bt_minkey = s->bt_minkey;
@@ -538,9 +523,8 @@ void __ram_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32
  */
 int __ram_set_flags(DB *dbp, uint32_t *flagsp)
 {
-    uint32_t flags;
 
-    flags = *flagsp;
+    uint32_t flags = *flagsp;
     if (flags_isset(flags, DB_RENUMBER | DB_SNAPSHOT)) {
         DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_flags");
         DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);

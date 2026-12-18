@@ -28,10 +28,9 @@ static void __txn_gid(ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
 int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_ENV->txn_stat", DB_INIT_TXN);
 
@@ -49,21 +48,18 @@ int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
  */
 static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
 {
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
     DB_TXN_STAT *stats;
     TXN_DETAIL *td;
-    size_t nbytes;
     uint32_t maxtxn, ndx;
     int ret;
 
     *statp = NULL;
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     TXN_SYSTEM_LOCK(env);
     maxtxn = region->curtxns;
-    nbytes = sizeof(DB_TXN_STAT) + sizeof(DB_TXN_ACTIVE) * maxtxn;
+    size_t nbytes = sizeof(DB_TXN_STAT) + sizeof(DB_TXN_ACTIVE) * maxtxn;
     if ((ret = __os_umalloc(env, nbytes, &stats)) != 0) {
         TXN_SYSTEM_UNLOCK(env);
         return ret;
@@ -127,10 +123,9 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
 int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_ENV->txn_stat_print", DB_INIT_TXN);
 
@@ -149,10 +144,9 @@ int __txn_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __txn_stat_print(ENV *env, uint32_t flags)
 {
-    uint32_t orig_flags;
     int ret;
 
-    orig_flags = flags;
+    uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __txn_print_stats(env, orig_flags);
@@ -368,10 +362,9 @@ static void __txn_gid(ENV *env, DB_MSGBUF *mbp, DB_TXN_ACTIVE *txn)
 
 static int __txn_compare(const void *a1, const void *b1)
 {
-    const DB_TXN_ACTIVE *a, *b;
 
-    a = a1;
-    b = b1;
+    const DB_TXN_ACTIVE *a = a1;
+    const DB_TXN_ACTIVE *b = b1;
 
     if (a->txnid > b->txnid)
         return 1;

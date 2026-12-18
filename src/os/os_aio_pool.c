@@ -193,12 +193,11 @@ static int __aio_pool_start_locked(void)
 
 static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
-    AIO_POOL_STATE *st;
     AIO_WORK *w;
     int ret;
 
     (void)pthread_once(&g_atfork_once, __aio_install_atfork);
-    st = ctx->priv;
+    AIO_POOL_STATE *st = ctx->priv;
     if ((ret = __os_calloc(env, 1, sizeof(*w), &w)) != 0)
         return ret;
     w->env = env;
@@ -222,12 +221,10 @@ static int __aio_pool_submit(ENV *env, DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 
 static int __aio_pool_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 {
-    AIO_POOL_STATE *st;
     AIO_WORK *w;
-    int got;
 
-    st = ctx->priv;
-    got = 0;
+    AIO_POOL_STATE *st = ctx->priv;
+    int got = 0;
 
     (void)pthread_mutex_lock(&g_lock);
     if (wait)

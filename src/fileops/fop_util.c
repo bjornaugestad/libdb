@@ -694,11 +694,10 @@ done: /*
  */
 static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
 {
-    ENV *env;
     uint32_t iopsize;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /*
      * Use the filesystem's optimum I/O size as the pagesize if a pagesize
@@ -743,16 +742,13 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
 int __fop_subdb_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *mname, const char *name,
     int mode, uint32_t flags)
 {
-    DB *mdbp;
-    ENV *env;
     db_lockmode_t lkmode;
-    uint32_t mflags;
     int ret, t_ret;
 
-    mdbp = NULL;
-    env = dbp->env;
+    DB *mdbp = NULL;
+    ENV *env = dbp->env;
 
-    mflags = flags | DB_RDONLY;
+    uint32_t mflags = flags | DB_RDONLY;
 retry:
     if ((ret = __db_master_open(dbp, ip, txn, mname, mflags, mode, &mdbp)) != 0)
         return ret;
@@ -907,13 +903,12 @@ int __fop_remove_setup( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags)
     DB_LOCK elock;
     ENV *env;
     uint8_t mbuf[DBMETASIZE];
-    int ret;
 
     env = dbp->env;
 
     lock_init(&elock);
     fhp = NULL;
-    ret = 0;
+    int ret = 0;
 
     /* Create locker if necessary. */
 retry:
@@ -1165,13 +1160,11 @@ err:
 int __fop_dbrename(DB *dbp, const char *old, const char *new)
 {
     DB_LOCK elock;
-    ENV *env;
-    char *real_new, *real_old;
     int ret, t_ret;
 
-    env = dbp->env;
-    real_new = NULL;
-    real_old = NULL;
+    ENV *env = dbp->env;
+    char *real_new = NULL;
+    char *real_old = NULL;
     lock_init(&elock);
 
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
@@ -1216,12 +1209,11 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
 {
     DBT fid_dbt, name_dbt;
     DB_LSN lsn;
-    ENV *env;
     int ret;
     int32_t lfid;
     uint32_t dflags, *p32;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
     MAKE_INMEM(dbp);
@@ -1291,7 +1283,6 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
 {
     DBMETA *metap;
     DB_THREAD_INFO *ip;
-    db_pgno_t pgno;
     int ret, t_ret;
 
     if (txn == NULL)
@@ -1299,7 +1290,7 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
     else
         ip = txn->thread_info;
 
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &metap)) != 0)
         return ret;
     if (fld_isset(chkflags, DB_CHK_ONLY)) {
@@ -1316,14 +1307,11 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
 
 static int __fop_ondisk_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
 {
-    ENV *env;
     int ret;
-    char *realname;
-    uint32_t dflags;
 
-    realname = NULL;
-    env = dbp->env;
-    dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
+    char *realname = NULL;
+    ENV *env = dbp->env;
+    uint32_t dflags = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0;
 
     if ((ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &realname)) != 0)
         goto err;
@@ -1352,7 +1340,6 @@ static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *m
 {
     DBMETA *metap;
     DB_THREAD_INFO *ip;
-    db_pgno_t pgno;
     int ret, t_ret;
 
     if ((ret = __fop_inmem_create(dbp, name, txn, DB_CREATE)) != 0)
@@ -1362,7 +1349,7 @@ static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *m
     else
         ip = txn->thread_info;
 
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(dbp->mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &metap)) !=
         0)
         return ret;
@@ -1575,12 +1562,10 @@ static int __fop_inmem_swap(DB *olddbp, DB *backdbp, DB_TXN *txn, const char *ol
     DBT fid_dbt, n1_dbt, n2_dbt;
     DB_LOCK elock;
     DB_LSN lsn;
-    DB_TXN *parent;
-    ENV *env;
     int ret, t_ret;
 
-    env = olddbp->env;
-    parent = txn->parent;
+    ENV *env = olddbp->env;
+    DB_TXN *parent = txn->parent;
 retry:
     lock_init(&elock);
     if ((ret = __db_create_internal(&tmpdbp, env, 0)) != 0)

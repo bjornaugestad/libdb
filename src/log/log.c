@@ -25,13 +25,11 @@ static int __log_recover(DB_LOG *);
  */
 int __log_open(ENV *env)
 {
-    DB_ENV *dbenv;
     DB_LOG *dblp;
-    LOG *lp;
     uint8_t *bulk;
     int region_locked, ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     region_locked = 0;
 
     /* Create/initialize the DB_LOG structure. */
@@ -49,7 +47,7 @@ int __log_open(ENV *env)
             goto err;
 
     /* Set the local addresses. */
-    lp = dblp->reginfo.primary =
+    LOG *lp = dblp->reginfo.primary =
         R_ADDR(&dblp->reginfo, ((REGENV *)env->env_reginfo->primary)->lg_primary);
     dblp->bufp = R_ADDR(&dblp->reginfo, lp->buffer_off);
 
@@ -178,12 +176,11 @@ err:
  */
 static int __log_init(ENV *env, DB_LOG *dblp)
 {
-    DB_ENV *dbenv;
     LOG *lp;
     int ret;
     void *p;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * This is the first point where we can validate the buffer size,
@@ -281,19 +278,15 @@ mem_err:
 static int __log_recover(DB_LOG *dblp)
 {
     DBT dbt;
-    DB_ENV *dbenv;
-    DB_LOGC *logc;
     DB_LSN lsn;
-    ENV *env;
-    LOG *lp;
     uint32_t cnt, rectype;
     int ret;
     logfile_validity status;
 
-    env = dblp->env;
-    dbenv = env->env_dbenv;
-    logc = NULL;
-    lp = dblp->reginfo.primary;
+    ENV *env = dblp->env;
+    DB_ENV *dbenv = env->env_dbenv;
+    DB_LOGC *logc = NULL;
+    LOG *lp = dblp->reginfo.primary;
 
     /*
      * Find a log file.  If none exist, we simply return, leaving
@@ -397,8 +390,6 @@ err:
  */
 int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *statusp)
 {
-    ENV *env;
-    LOG *lp;
     logfile_validity logval_status, status;
     struct __db_filestart *filestart;
     uint32_t clv, logval;
@@ -406,8 +397,8 @@ int __log_find(DB_LOG *dblp, int find_first, uint32_t *valp, logfile_validity *s
     const char *dir;
     char *c, **names, *p, *q;
 
-    env = dblp->env;
-    lp = dblp->reginfo.primary;
+    ENV *env = dblp->env;
+    LOG *lp = dblp->reginfo.primary;
     logval_status = status = DB_LV_NONEXISTENT;
 
     /* Return a value of 0 as the log file number on failure. */
@@ -564,25 +555,19 @@ err:
 int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, uint32_t flags,
     logfile_validity *statusp, uint32_t *versionp)
 {
-    DB_CIPHER *db_cipher;
-    DB_FH *fhp;
-    ENV *env;
     HDR *hdr;
     LOG *lp;
-    LOGP *persist;
-    logfile_validity status;
     size_t hdrsize, nr, recsize;
     int chksum_includes_hdr, is_hmac, ret;
     uint32_t logversion;
-    uint8_t *tmp;
     char *fname;
 
-    env = dblp->env;
-    db_cipher = env->env_crypto_handle;
-    fhp = NULL;
-    persist = NULL;
-    status = DB_LV_NORMAL;
-    tmp = NULL;
+    ENV *env = dblp->env;
+    DB_CIPHER *db_cipher = env->env_crypto_handle;
+    DB_FH *fhp = NULL;
+    LOGP *persist = NULL;
+    logfile_validity status = DB_LV_NORMAL;
+    uint8_t *tmp = NULL;
 #if defined(HAVE_LOG_CHECKSUM)
     /* Most log versions include the hdr in the checksum. */
     chksum_includes_hdr = 1;
@@ -833,17 +818,14 @@ err:
  */
 int __log_env_refresh(ENV *env)
 {
-    DB_LOG *dblp;
-    LOG *lp;
-    REGINFO *reginfo;
     struct __fname *fnp;
     struct __db_commit *commit;
     struct __db_filestart *filestart;
     int ret, t_ret;
 
-    dblp = env->env_lg_handle;
-    reginfo = &dblp->reginfo;
-    lp = reginfo->primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    REGINFO *reginfo = &dblp->reginfo;
+    LOG *lp = reginfo->primary;
     ret = 0;
 
     /*
@@ -941,11 +923,9 @@ int __log_env_refresh(ENV *env)
  */
 int __log_get_cached_ckp_lsn(ENV *env, DB_LSN *ckp_lsnp)
 {
-    DB_LOG *dblp;
-    LOG *lp;
 
-    dblp = env->env_lg_handle;
-    lp = (LOG *)dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = (LOG *)dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);
     *ckp_lsnp = lp->cached_ckp_lsn;
@@ -972,10 +952,9 @@ uint32_t __log_region_mutex_count(ENV *env)
  */
 uint32_t __log_region_mutex_max(ENV *env)
 {
-    DB_ENV *dbenv;
     uint32_t count;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if ((count = dbenv->tx_max) == 0)
         count = DEF_MAX_TXNS;
@@ -993,17 +972,15 @@ uint32_t __log_region_mutex_max(ENV *env)
  */
 size_t __log_region_size(ENV *env)
 {
-    DB_ENV *dbenv;
-    size_t s;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /* Set the default buffer size, if not otherwise configured. */
     if (dbenv->lg_bsize == 0)
         dbenv->lg_bsize =
             fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) ? LG_BSIZE_INMEM : LG_BSIZE_DEFAULT;
 
-    s = dbenv->lg_bsize;
+    size_t s = dbenv->lg_bsize;
     /* Allocate the initial fileid allocation, plus some path name space. */
     s += dbenv->lg_fileid_init * __env_alloc_size((sizeof(FNAME)) + 16);
 
@@ -1015,10 +992,9 @@ size_t __log_region_size(ENV *env)
 size_t __log_region_max(ENV *env)
 {
 
-    DB_ENV *dbenv;
     size_t s;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     if (dbenv->lg_fileid_init == 0) {
         if ((s = dbenv->lg_regionmax) == 0)
             s = LG_BASE_REGION_SIZE;
@@ -1041,9 +1017,7 @@ size_t __log_region_max(ENV *env)
 int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
 {
     DBT log_dbt;
-    DB_LOG *dblp;
     DB_LOGC *logc;
-    LOG *lp;
     uint32_t bytes, len;
     size_t offset;
     int ret, t_ret;
@@ -1060,8 +1034,8 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
         return ret;
 
     /* Now do the truncate. */
-    dblp = env->env_lg_handle;
-    lp = (LOG *)dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = (LOG *)dblp->reginfo.primary;
 
     LOG_SYSTEM_LOCK(env);
 
@@ -1133,14 +1107,12 @@ err:
  */
 int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
 {
-    DB_LOG *dblp;
     LOG *lp;
     char *name;
     int ret;
-    uint32_t cfile;
     struct __db_filestart *filestart;
 
-    dblp = env->env_lg_handle;
+    DB_LOG *dblp = env->env_lg_handle;
 
     /*
      * The log represented by env is compared to the file number passed
@@ -1173,7 +1145,7 @@ int __log_is_outdated(ENV *env, uint32_t fnum, int *outdatedp)
      */
     LOG_SYSTEM_LOCK(env);
     lp = (LOG *)dblp->reginfo.primary;
-    cfile = lp->lsn.file;
+    uint32_t cfile = lp->lsn.file;
     LOG_SYSTEM_UNLOCK(env);
 
     if (cfile > fnum)
@@ -1278,10 +1250,9 @@ err:
  */
 int __log_inmem_lsnoff(DB_LOG *dblp, DB_LSN *lsnp, size_t *offsetp)
 {
-    LOG *lp;
     struct __db_filestart *filestart;
 
-    lp = (LOG *)dblp->reginfo.primary;
+    LOG *lp = (LOG *)dblp->reginfo.primary;
 
     SH_TAILQ_FOREACH(filestart, &lp->logfiles, links, __db_filestart)
     if (filestart->file == lsnp->file) {
@@ -1364,14 +1335,11 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
 int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
 {
     DB_LSN active_lsn, old_active_lsn;
-    ENV *env;
-    LOG *lp;
-    struct __db_filestart *filestart;
     size_t offset;
     int ret;
 
-    env = dblp->env;
-    lp = dblp->reginfo.primary;
+    ENV *env = dblp->env;
+    LOG *lp = dblp->reginfo.primary;
 
     DB_ASSERT(env, lp->db_log_inmemory);
 
@@ -1425,7 +1393,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
      * Log records can't be bigger than a file, so we only need to
      * check the first file.
      */
-    filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);
+    struct __db_filestart *filestart = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);
     if (filestart != NULL && RINGBUF_LEN(lp, lp->b_off, filestart->b_off) <= len) {
         SH_TAILQ_REMOVE(&lp->logfiles, filestart, links, __db_filestart);
         SH_TAILQ_INSERT_HEAD(&lp->free_logfiles, filestart, links, __db_filestart);
@@ -1441,11 +1409,9 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
  */
 void __log_inmem_copyout(DB_LOG *dblp, size_t offset, void *buf, size_t size)
 {
-    LOG *lp;
-    size_t nbytes;
 
-    lp = (LOG *)dblp->reginfo.primary;
-    nbytes = (offset + size < lp->buffer_size) ? size : lp->buffer_size - offset;
+    LOG *lp = (LOG *)dblp->reginfo.primary;
+    size_t nbytes = (offset + size < lp->buffer_size) ? size : lp->buffer_size - offset;
     memcpy(buf, dblp->bufp + offset, nbytes);
     if (nbytes < size)
         memcpy((uint8_t *)buf + nbytes, dblp->bufp, size - nbytes);
@@ -1457,11 +1423,9 @@ void __log_inmem_copyout(DB_LOG *dblp, size_t offset, void *buf, size_t size)
  */
 void __log_inmem_copyin(DB_LOG *dblp, size_t offset, void *buf, size_t size)
 {
-    LOG *lp;
-    size_t nbytes;
 
-    lp = (LOG *)dblp->reginfo.primary;
-    nbytes = (offset + size < lp->buffer_size) ? size : lp->buffer_size - offset;
+    LOG *lp = (LOG *)dblp->reginfo.primary;
+    size_t nbytes = (offset + size < lp->buffer_size) ? size : lp->buffer_size - offset;
     memcpy(dblp->bufp + offset, buf, nbytes);
     if (nbytes < size)
         memcpy(dblp->bufp, (uint8_t *)buf + nbytes, size - nbytes);
@@ -1475,11 +1439,9 @@ void __log_inmem_copyin(DB_LOG *dblp, size_t offset, void *buf, size_t size)
  */
 void __log_set_version(ENV *env, uint32_t newver)
 {
-    DB_LOG *dblp;
-    LOG *lp;
 
-    dblp = env->env_lg_handle;
-    lp = (LOG *)dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = (LOG *)dblp->reginfo.primary;
     /*
      * We should be able to update this atomically without locking.
      */
@@ -1498,17 +1460,14 @@ void __log_set_version(ENV *env, uint32_t newver)
 int __log_get_oldversion(ENV *env, uint32_t *ver)
 {
     DBT rec;
-    DB_LOG *dblp;
-    DB_LOGC *logc;
     DB_LSN lsn;
-    LOG *lp;
     uint32_t firstfnum, fnum, lastver, oldver;
     int ret, t_ret;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
-    logc = NULL;
+    DB_LOGC *logc = NULL;
     ret = 0;
     oldver = DB_LOGVERSION;
     /*

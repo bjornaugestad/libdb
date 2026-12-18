@@ -231,11 +231,10 @@ too_few:
 int __repmgr_membership_key_marshal(ENV *env, __repmgr_membership_key_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REPMGR_MEMBERSHIP_KEY_SIZE + (size_t)argp->host.size)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->host.size);
     if (argp->host.size > 0) {
@@ -251,9 +250,8 @@ int __repmgr_membership_key_marshal(ENV *env, __repmgr_membership_key_args *argp
 int __repmgr_membership_key_unmarshal(ENV *env, __repmgr_membership_key_args *argp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
-    size_t needed;
 
-    needed = __REPMGR_MEMBERSHIP_KEY_SIZE;
+    size_t needed = __REPMGR_MEMBERSHIP_KEY_SIZE;
     if (max < needed)
         goto too_few;
     DB_NTOHL_COPYIN(env, argp->host.size, bp);
@@ -326,11 +324,10 @@ too_few:
 int __repmgr_gm_fwd_marshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REPMGR_GM_FWD_SIZE + (size_t)argp->host.size)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->host.size);
     if (argp->host.size > 0) {
@@ -347,9 +344,8 @@ int __repmgr_gm_fwd_marshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, s
 int __repmgr_gm_fwd_unmarshal(ENV *env, __repmgr_gm_fwd_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
-    size_t needed;
 
-    needed = __REPMGR_GM_FWD_SIZE;
+    size_t needed = __REPMGR_GM_FWD_SIZE;
     if (max < needed)
         goto too_few;
     DB_NTOHL_COPYIN(env, argp->host.size, bp);
@@ -399,11 +395,10 @@ too_few:
 int __repmgr_site_info_marshal(ENV *env, __repmgr_site_info_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REPMGR_SITE_INFO_SIZE + (size_t)argp->host.size)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->host.size);
     if (argp->host.size > 0) {
@@ -420,9 +415,8 @@ int __repmgr_site_info_marshal(ENV *env, __repmgr_site_info_args *argp, uint8_t 
 int __repmgr_site_info_unmarshal(ENV *env, __repmgr_site_info_args *argp, uint8_t *bp, size_t max,
     uint8_t **nextp)
 {
-    size_t needed;
 
-    needed = __REPMGR_SITE_INFO_SIZE;
+    size_t needed = __REPMGR_SITE_INFO_SIZE;
     if (max < needed)
         goto too_few;
     DB_NTOHL_COPYIN(env, argp->host.size, bp);

@@ -54,12 +54,11 @@
 
 uint32_t __ham_func2( DB *dbp __attribute__((unused)), const void *key, uint32_t len)
 {
-    const uint8_t *e, *k;
     uint32_t h;
     uint8_t c;
 
-    k = key;
-    e = k + len;
+    const uint8_t *k = key;
+    const uint8_t *e = k + len;
     for (h = 0; k != e;) {
         c = *k++;
         if (!c && k > e)
@@ -186,11 +185,10 @@ uint32_t __ham_func4( DB *dbp __attribute__((unused)), const void *key, uint32_t
  */
 uint32_t __ham_func5( DB *dbp __attribute__((unused)), const void *key, uint32_t len)
 {
-    const uint8_t *k, *e;
     uint32_t h;
 
-    k = key;
-    e = k + len;
+    const uint8_t *k = key;
+    const uint8_t *e = k + len;
     for (h = 0; k < e; ++k) {
         h *= 16777619;
         h ^= *k;

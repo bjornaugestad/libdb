@@ -61,9 +61,8 @@ static void __bam_init_meta(DB *, BTMETA *, db_pgno_t, DB_LSN *);
 int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
-    BTREE *t;
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     /*
      * We don't permit the user to specify a prefix routine if they didn't
@@ -96,17 +95,15 @@ int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attr
 
 int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
 {
-    ENV *env;
-    uint32_t vers;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /*
      * At this point, all we know is that the magic number is for a Btree.
      * Check the version, the database may be out of date.
      */
-    vers = btm->dbmeta.version;
+    uint32_t vers = btm->dbmeta.version;
     if (f_isset(dbp->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
@@ -266,17 +263,14 @@ wrong_type:
  */
 int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags __attribute__((unused)))
 {
-    BTMETA *meta;
-    BTREE *t;
     DBC *dbc;
     DB_LOCK metalock;
-    DB_MPOOLFILE *mpf;
     int ret, t_ret;
 
-    meta = NULL;
-    t = dbp->bt_internal;
+    BTMETA *meta = NULL;
+    BTREE *t = dbp->bt_internal;
     lock_init(&metalock);
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     ret = 0;
 
     /* Get a cursor.  */
@@ -361,9 +355,8 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 #ifdef HAVE_PARTITION
     DB_PARTITION *part;
 #endif
-    ENV *env;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     t = dbp->bt_internal;
 
     memset(meta, 0, sizeof(BTMETA));
@@ -428,22 +421,17 @@ static void __bam_init_meta(DB *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
  */
 int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
-    BTMETA *meta;
     DBT pdbt;
     DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
     DB_PGINFO pginfo;
-    ENV *env;
-    PAGE *root;
     db_pgno_t pgno;
     int ret, t_ret;
-    void *buf;
 
-    env = dbp->env;
-    mpf = dbp->mpf;
-    root = NULL;
-    meta = NULL;
-    buf = NULL;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    PAGE *root = NULL;
+    BTMETA *meta = NULL;
+    void *buf = NULL;
 
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
         /* Build the meta-data page. */
@@ -532,20 +520,14 @@ err:
  */
 int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
-    BTMETA *meta;
-    DBC *dbc;
     DB_LOCK metalock;
-    DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    PAGE *root;
     int ret, t_ret;
 
-    env = mdbp->env;
-    mpf = mdbp->mpf;
-    dbc = NULL;
-    meta = NULL;
-    root = NULL;
+    ENV *env = mdbp->env;
+    DB_MPOOLFILE *mpf = mdbp->mpf;
+    DBC *dbc = NULL;
+    BTMETA *meta = NULL;
+    PAGE *root = NULL;
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
         return ret;
@@ -558,7 +540,7 @@ int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         goto err;
 
     /* Build meta-data page. */
-    lsn = meta->dbmeta.lsn;
+    DB_LSN lsn = meta->dbmeta.lsn;
     __bam_init_meta(dbp, meta, dbp->meta_pgno, &lsn);
     if ((ret = __db_log_page(mdbp, txn, &meta->dbmeta.lsn, dbp->meta_pgno, (PAGE *)meta)) != 0)
         goto err;

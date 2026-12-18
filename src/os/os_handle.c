@@ -125,9 +125,8 @@ err:
 int __os_closehandle(ENV *env, DB_FH *fhp)
 {
     DB_ENV *dbenv;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
 
     /*
      * If we linked the DB_FH handle into the ENV, it needs to be

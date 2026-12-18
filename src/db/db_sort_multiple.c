@@ -19,12 +19,10 @@ static int __db_quicksort __P((DB *, DBT *, DBT *, uint32_t *, uint32_t *, uint3
  */
 int __db_compare_both(DB *db, const DBT *akey, const DBT *adata, const DBT *bkey, const DBT *bdata)
 {
-    BTREE *t;
-    int cmp;
 
-    t = (BTREE *)db->bt_internal;
+    BTREE *t = (BTREE *)db->bt_internal;
 
-    cmp = t->bt_compare(db, akey, bkey);
+    int cmp = t->bt_compare(db, akey, bkey);
     if (cmp != 0)
         return cmp;
     if (!f_isset(db->flags, DB_AM_DUPSORT))
@@ -95,7 +93,6 @@ static int __db_quicksort(DB *db, DBT *key, DBT *data, uint32_t *kstart, uint32_
         uint32_t *dstart;
         uint32_t *dend;
     } stackbuf[DB_SORT_STACKSIZE], *stack;
-    uint32_t soff, slen;
 
     ret = 0;
     env = db->env;
@@ -110,8 +107,8 @@ static int __db_quicksort(DB *db, DBT *key, DBT *data, uint32_t *kstart, uint32_
     /* NB end is smaller than start */
 
     stack = stackbuf;
-    soff = 0;
-    slen = DB_SORT_STACKSIZE;
+    uint32_t soff = 0;
+    uint32_t slen = DB_SORT_STACKSIZE;
 
 start:
     if (kend >= kstart)

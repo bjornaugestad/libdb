@@ -75,9 +75,8 @@ static int __bamc_start_decompress(DBC *);
 
 static int __bam_compress_set_dbt(DB *dbp, DBT *dbt, const void *data, uint32_t size)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     DB_ASSERT(dbp->env, f_isset(dbt->flags, DB_DBT_USERMEM));
 
     dbt->size = size;
@@ -233,10 +232,8 @@ static void __bam_cs_create_multiple_keyonly(BTREE_COMPRESS_STREAM *stream, DBT 
  */
 static int __bam_compress_marshal_data(DB *dbp, const DBT *data, DBT *destbuf)
 {
-    int ret;
-    uint8_t *ptr;
 
-    ret = 0;
+    int ret = 0;
     DB_ASSERT(dbp->env, f_isset(destbuf->flags, DB_DBT_USERMEM));
 
     destbuf->size = __db_compress_count_int(data->size);
@@ -244,7 +241,7 @@ static int __bam_compress_marshal_data(DB *dbp, const DBT *data, DBT *destbuf)
     if (CMP_RESIZE_DBT(ret, dbp->env, destbuf) != 0)
         return ret;
 
-    ptr = (uint8_t *)destbuf->data;
+    uint8_t *ptr = (uint8_t *)destbuf->data;
     ptr += __db_compress_int(ptr, data->size);
     memcpy(ptr, data->data, data->size);
 
@@ -294,17 +291,15 @@ int __bam_defcompress(DB *dbp __attribute__((unused)), const DBT *prevKey, const
     const DBT *key, const DBT *data, DBT *dest)
 {
     uint8_t *ptr;
-    const uint8_t *k, *p;
-    size_t len, prefix, suffix;
 
-    k = (const uint8_t *)key->data;
-    p = (const uint8_t *)prevKey->data;
-    len = key->size > prevKey->size ? prevKey->size : key->size;
+    const uint8_t *k = (const uint8_t *)key->data;
+    const uint8_t *p = (const uint8_t *)prevKey->data;
+    size_t len = key->size > prevKey->size ? prevKey->size : key->size;
     for (; len-- && *k == *p; ++k, ++p)
         continue;
 
-    prefix = (size_t)(k - (uint8_t *)key->data);
-    suffix = key->size - prefix;
+    size_t prefix = (size_t)(k - (uint8_t *)key->data);
+    size_t suffix = key->size - prefix;
 
     if (prefix == prevKey->size && suffix == 0) {
         /* It's a duplicate - do prefix compression on the value */
@@ -511,11 +506,9 @@ int __bam_defdecompress(DB *dbp __attribute__((unused)), const DBT *prevKey, con
  */
 static int __bamc_start_decompress(DBC *dbc)
 {
-    BTREE_CURSOR *cp;
-    int ret;
     uint32_t datasize;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     cp->prevKey = NULL;
     cp->prevData = NULL;
@@ -535,7 +528,7 @@ static int __bamc_start_decompress(DBC *dbc)
     cp->compcursor += __db_decompress_int32(cp->compcursor, &datasize);
     if (datasize > (uint32_t)(cp->compend - cp->compcursor))
         return EINVAL;
-    ret = __bam_compress_set_dbt(dbc->dbp, cp->currentData, cp->compcursor, datasize);
+    int ret = __bam_compress_set_dbt(dbc->dbp, cp->currentData, cp->compcursor, datasize);
 
     if (ret == 0)
         cp->compcursor += datasize;
@@ -546,13 +539,10 @@ static int __bamc_start_decompress(DBC *dbc)
 static int __bamc_next_decompress(DBC *dbc)
 {
     DBT compressed;
-    int ret;
-    BTREE_CURSOR *cp;
-    DB *db;
 
-    ret = 0;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    db = dbc->dbp;
+    int ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *db = dbc->dbp;
 
     if (cp->compcursor >= cp->compend)
         return DB_NOTFOUND;
@@ -642,11 +632,9 @@ static int __bamc_compress_seek(DBC *dbc, const DBT *seek_key, const DBT *seek_d
 {
     int ret;
     uint32_t method;
-    DB *dbp;
-    BTREE_CURSOR *cp;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     if ((ret = __bam_compress_set_dbt(dbp, &cp->key1, seek_key->data, seek_key->size)) != 0)
         return ret;
@@ -684,9 +672,8 @@ static int __bamc_compress_seek(DBC *dbc, const DBT *seek_key, const DBT *seek_d
 /* Reset the cursor to an uninitialized state */
 static void __bamc_compress_reset(DBC *dbc)
 {
-    BTREE_CURSOR *cp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     cp->prevKey = 0;
     cp->prevData = 0;
@@ -740,16 +727,15 @@ err:
 static int __bamc_compress_relocate(DBC *dbc)
 {
     int ret, t_ret;
-    BTREE_CURSOR *cp, *cp_n;
     DBC *dbc_n;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
         return ret;
     f_set(&dbc_n->flags, DBC_TRANSIENT);
 
-    cp_n = (BTREE_CURSOR *)dbc_n->internal;
+    BTREE_CURSOR *cp_n = (BTREE_CURSOR *)dbc_n->internal;
 
     if (f_isset(cp->flags, C_COMPRESS_DELETED)) {
         /* Find the position after the deleted entry again */
@@ -809,17 +795,11 @@ static int __bamc_compress_merge_insert(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
     uint32_t flags)
 {
     DBT ikey1, ikey2, idata1, idata2, nextk, nextc, nextd, destkey, destbuf;
-    DBT *ikey, *idata, *prevIkey, *prevIdata, *prevDestKey, *prevDestData;
     int ret, bulk_ret, cmp, nextExists, moreCompressed, iSmallEnough;
-    int moreStream;
-    uint32_t chunk_count;
-    ENV *env;
-    BTREE_CURSOR *cp;
-    DB *dbp;
 
-    env = dbc->env;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
+    ENV *env = dbc->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
     bulk_ret = 0;
 
     memset(&ikey1, 0, sizeof(DBT));
@@ -841,21 +821,21 @@ static int __bamc_compress_merge_insert(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
 
     if (countp != NULL)
         *countp = 0;
-    chunk_count = 0;
+    uint32_t chunk_count = 0;
 
     /* Get the first input key and data */
     ret = 0;
-    prevIkey = NULL;
-    prevIdata = NULL;
-    ikey = &ikey1;
-    idata = &idata1;
+    DBT *prevIkey = NULL;
+    DBT *prevIdata = NULL;
+    DBT *ikey = &ikey1;
+    DBT *idata = &idata1;
     if (stream->next(stream, ikey, idata) == 0)
         goto end;
 
-    prevDestKey = NULL;
-    prevDestData = NULL;
+    DBT *prevDestKey = NULL;
+    DBT *prevDestData = NULL;
 
-    moreStream = 1;
+    int moreStream = 1;
     while (moreStream != 0) {
         nextExists = 1;
         moreCompressed = 1;
@@ -1024,17 +1004,12 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
 #ifdef DIAGNOSTIC
     DBT pikey, pidata;
 #endif
-    DBT *prevDestKey, *prevDestData;
     int ret, bulk_ret, cmp, moreCompressed, moreStream, nextExists;
     int iSmallEnough;
-    uint32_t chunk_count;
-    ENV *env;
-    BTREE_CURSOR *cp;
-    DB *dbp;
 
-    env = dbc->env;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
+    ENV *env = dbc->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
     bulk_ret = 0;
 
     memset(&ikey, 0, sizeof(DBT));
@@ -1057,15 +1032,15 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
 
     if (countp != NULL)
         *countp = 0;
-    chunk_count = 0;
+    uint32_t chunk_count = 0;
 
     /* Get the first input key and data */
     ret = 0;
     if (stream->next(stream, &ikey, &idata) == 0)
         goto end;
 
-    prevDestKey = NULL;
-    prevDestData = NULL;
+    DBT *prevDestKey = NULL;
+    DBT *prevDestData = NULL;
 
     moreStream = 1;
     while (moreStream != 0) {
@@ -1203,17 +1178,11 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
 #ifdef DIAGNOSTIC
     DBT pikey;
 #endif
-    DBT *prevDestKey, *prevDestData;
     int ret, ret_n, bulk_ret, cmp, moreCompressed, moreStream, nextExists;
-    int iSmallEnough, ifound;
-    uint32_t chunk_count;
-    ENV *env;
-    BTREE_CURSOR *cp;
-    DB *dbp;
 
-    env = dbc->env;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
+    ENV *env = dbc->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
     bulk_ret = 0;
 
     memset(&ikey, 0, sizeof(DBT));
@@ -1236,19 +1205,19 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
 
     if (countp != NULL)
         *countp = 0;
-    chunk_count = 0;
+    uint32_t chunk_count = 0;
 
     /* Get the first input key and data */
     ret = 0;
     if (stream->next(stream, &ikey, NULL) == 0)
         goto end;
-    ifound = 0;
+    int ifound = 0;
 
-    prevDestKey = NULL;
-    prevDestData = NULL;
+    DBT *prevDestKey = NULL;
+    DBT *prevDestData = NULL;
 
     moreStream = 1;
-    iSmallEnough = 0;
+    int iSmallEnough = 0;
     nextExists = 0;
     while (moreStream != 0) {
         if (iSmallEnough != 0) {
@@ -1409,12 +1378,10 @@ end:
 /* Implements DB_PREV and DB_LAST for __bamc_compress_get() */
 static int __bamc_compress_get_prev(DBC *dbc, uint32_t flags)
 {
-    int ret;
     uint32_t tofind;
-    BTREE_CURSOR *cp;
 
-    ret = 0;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    int ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     f_clear(&cp->flags, C_COMPRESS_DELETED);
 
@@ -1469,15 +1436,11 @@ static int __bamc_compress_get_prev(DBC *dbc, uint32_t flags)
 /* Implements DB_PREV_DUP for __bamc_compress_get() */
 static int __bamc_compress_get_prev_dup(DBC *dbc, uint32_t flags)
 {
-    int ret;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    BTREE *t;
 
-    ret = 0;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    t = (BTREE *)dbp->bt_internal;
+    int ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE *t = (BTREE *)dbp->bt_internal;
 
     if (cp->currentKey == 0)
         return EINVAL;
@@ -1503,13 +1466,10 @@ static int __bamc_compress_get_prev_dup(DBC *dbc, uint32_t flags)
 static int __bamc_compress_get_prev_nodup(DBC *dbc, uint32_t flags)
 {
     int ret;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    BTREE *t;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    t = (BTREE *)dbp->bt_internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE *t = (BTREE *)dbp->bt_internal;
 
     if (cp->currentKey == 0)
         return (__bamc_compress_get_prev(dbc, flags));
@@ -1542,9 +1502,8 @@ static int __bamc_compress_get_prev_nodup(DBC *dbc, uint32_t flags)
 static int __bamc_compress_get_next(DBC *dbc, uint32_t flags)
 {
     int ret;
-    BTREE_CURSOR *cp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     if (f_isset(cp->flags, C_COMPRESS_DELETED)) {
         if (cp->currentKey == 0)
@@ -1580,14 +1539,10 @@ static int __bamc_compress_get_next(DBC *dbc, uint32_t flags)
 /* Implements DB_NEXT_DUP for __bamc_compress_get() */
 static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
 {
-    int ret;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    BTREE *t;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    t = (BTREE *)dbp->bt_internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE *t = (BTREE *)dbp->bt_internal;
 
     if (f_isset(cp->flags, C_COMPRESS_DELETED)) {
         /*
@@ -1602,7 +1557,7 @@ static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
         return EINVAL;
 
     /* Check that the next entry has the same key as the previous entry */
-    ret = __bamc_next_decompress(dbc);
+    int ret = __bamc_next_decompress(dbc);
     if (ret == 0 && t->bt_compare(dbp, cp->currentKey, cp->prevKey) != 0)
         return DB_NOTFOUND;
     if (ret != DB_NOTFOUND)
@@ -1642,13 +1597,10 @@ static int __bamc_compress_get_next_dup(DBC *dbc, DBT *key, uint32_t flags)
 static int __bamc_compress_get_next_nodup(DBC *dbc, uint32_t flags)
 {
     int ret;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    BTREE *t;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    t = (BTREE *)dbp->bt_internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE *t = (BTREE *)dbp->bt_internal;
 
     if (cp->currentKey == 0)
         return (__bamc_compress_get_next(dbc, flags));
@@ -1677,26 +1629,23 @@ static int __bamc_compress_get_next_nodup(DBC *dbc, uint32_t flags)
  */
 static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t method, uint32_t flags)
 {
-    int ret, cmp;
-    BTREE_CURSOR *cp;
-    DB *dbp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
 
     if (method == DB_SET || method == DB_SET_RANGE)
         data = NULL;
 
     f_clear(&cp->flags, C_COMPRESS_DELETED);
 
-    ret = __bamc_compress_seek(dbc, key, data, flags);
+    int ret = __bamc_compress_seek(dbc, key, data, flags);
     if (ret == DB_NOTFOUND)
         CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, DB_FIRST | flags);
     if (ret != 0)
         return ret;
 
     /* Decompress and perform a linear search for the key */
-    cmp = 0;
+    int cmp = 0;
     ret = __bamc_start_decompress(dbc);
     while (ret == 0 &&
            (cmp = __db_compare_both(dbp, cp->currentKey, cp->currentData, key, data)) < 0) {
@@ -1738,11 +1687,9 @@ static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t metho
 static int __bamc_compress_get_bothc(DBC *dbc, DBT *data, uint32_t flags)
 {
     int ret, cmp;
-    BTREE_CURSOR *cp;
-    DB *dbp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
 
     /* Check that the data we are looking for comes after the current
        position */
@@ -1772,13 +1719,11 @@ static int __bamc_compress_get_bothc(DBC *dbc, DBT *data, uint32_t flags)
 /* Implements DB_MULTIPLE_KEY for __bamc_compress_get() */
 static int __bamc_compress_get_multiple_key(DBC *dbc, DBT *data, uint32_t flags)
 {
-    int ret;
     uint8_t *writekey, *writedata;
     void *mptr;
-    BTREE_CURSOR *cp;
 
-    ret = 0;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    int ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     DB_MULTIPLE_WRITE_INIT(mptr, data);
     DB_MULTIPLE_KEY_RESERVE_NEXT(mptr, data, writekey, cp->currentKey->size, writedata,
@@ -1823,13 +1768,11 @@ static int __bamc_compress_get_multiple_key(DBC *dbc, DBT *data, uint32_t flags)
 /* Implements DB_MULTIPLE for __bamc_compress_get() */
 static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    int ret;
     uint8_t *writedata;
     void *mptr;
-    BTREE_CURSOR *cp;
 
-    ret = 0;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    int ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     data->size = 0;
 
@@ -1875,17 +1818,13 @@ static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t 
  */
 static int __bamc_compress_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    int ret;
-    uint32_t multiple, method;
-    BTREE_CURSOR *cp;
-    DB *dbp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    ret = 0;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    int ret = 0;
 
-    multiple = flags & (DB_MULTIPLE | DB_MULTIPLE_KEY);
-    method = flags & DB_OPFLAGS_MASK;
+    uint32_t multiple = flags & (DB_MULTIPLE | DB_MULTIPLE_KEY);
+    uint32_t method = flags & DB_OPFLAGS_MASK;
     flags = flags & ~(DB_OPFLAGS_MASK | DB_MULTIPLE | DB_MULTIPLE_KEY);
 
     switch (method) {
@@ -2152,21 +2091,17 @@ static int __bam_compress_check_sort_multiple_keyonly(DB *dbp, DBT *key)
 static int __bamc_compress_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     int ret;
-    uint32_t multi;
     DBT kcpy, pdata, empty;
     BTREE_COMPRESS_STREAM stream;
-    BTREE_CURSOR *cp;
-    DB *dbp;
-    ENV *env;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    env = dbc->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbc->env;
 
     memset(&pdata, 0, sizeof(DBT));
     memset(&empty, 0, sizeof(DBT));
 
-    multi = flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
+    uint32_t multi = flags_isset(flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
     flags_clear(&flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
     if (flags == 0)
         flags = DB_KEYLAST;
@@ -2320,11 +2255,9 @@ static int __bamc_compress_idel(DBC *dbc)
 {
     int ret;
     BTREE_COMPRESS_STREAM stream;
-    DB *dbp;
-    BTREE_CURSOR *cp;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     if (f_isset(cp->flags, C_COMPRESS_DELETED))
         return DB_KEYEMPTY;
@@ -2462,12 +2395,10 @@ err:
 int __bamc_compress_count(DBC *dbc, db_recno_t *countp)
 {
     int ret, t_ret;
-    db_recno_t count;
     DBT *key;
     DBC *dbc_n;
-    BTREE_CURSOR *cp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * If the current entry is deleted use del_key, otherwise use
@@ -2488,7 +2419,7 @@ int __bamc_compress_count(DBC *dbc, db_recno_t *countp)
     /* Find the first duplicate */
     if ((ret = __bamc_compress_get_set(dbc_n, key, 0, DB_SET, 0)) != 0)
         goto err;
-    count = 1;
+    db_recno_t count = 1;
 
     /* Count subsequent duplicates */
     while ((ret = __bamc_compress_get_next_dup(dbc_n, key, 0)) == 0)
@@ -2513,17 +2444,15 @@ err:
  */
 int __bamc_compress_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
-    DB *dbp;
-    BTREE_CURSOR *cp, *ocp;
 
     /*
      * At this point, we already know that the cursors point to the same
      * DB.
      */
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ocp = (BTREE_CURSOR *)other_dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *ocp = (BTREE_CURSOR *)other_dbc->internal;
 
     if (f_isset(cp->flags, C_COMPRESS_DELETED))
         if (f_isset(ocp->flags, C_COMPRESS_DELETED))
@@ -2573,13 +2502,11 @@ err:
 int __bamc_compress_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
 {
     int ret;
-    DB *dbp;
-    BTREE_CURSOR *orig, *new;
 
-    dbp = new_dbc->dbp;
+    DB *dbp = new_dbc->dbp;
 
-    orig = (BTREE_CURSOR *)orig_dbc->internal;
-    new = (BTREE_CURSOR *)new_dbc->internal;
+    BTREE_CURSOR *orig = (BTREE_CURSOR *)orig_dbc->internal;
+    BTREE_CURSOR *new = (BTREE_CURSOR *)new_dbc->internal;
 
     if (orig->currentKey != NULL && !flags_isset(flags, DB_SHALLOW_DUP)) {
         new->currentKey = &new->key1;
@@ -2641,13 +2568,10 @@ int __bam_compress_salvage(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), DBT *key, DBT *data)
 {
     DBT key1, key2, data1, data2, compressed;
-    DBT *currentKey, *currentData, *prevKey, *prevData;
-    ENV *env;
     int ret, t_ret;
-    uint8_t *compcursor, *compend;
     uint32_t datasize, size;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     memset(&key1, 0, sizeof(DBT));
     memset(&key2, 0, sizeof(DBT));
@@ -2661,12 +2585,12 @@ int __bam_compress_salvage(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     data2.flags = DB_DBT_USERMEM;
     compressed.flags = DB_DBT_USERMEM;
 
-    prevKey = NULL;
-    prevData = NULL;
-    currentKey = key;
-    currentData = &data2;
-    compcursor = (uint8_t *)data->data;
-    compend = compcursor + data->size;
+    DBT *prevKey = NULL;
+    DBT *prevData = NULL;
+    DBT *currentKey = key;
+    DBT *currentData = &data2;
+    uint8_t *compcursor = (uint8_t *)data->data;
+    uint8_t *compend = compcursor + data->size;
 
     if (data->size == 0) {
         ret = DB_VERIFY_FATAL;
@@ -2764,14 +2688,10 @@ err:
 int __bam_compress_count(DBC *dbc, uint32_t *nkeysp, uint32_t *ndatap)
 {
     int ret, t_ret;
-    uint32_t nkeys, ndata;
-    DB *dbp;
-    BTREE *t;
     DBC *dbc_n;
-    BTREE_CURSOR *cp_n;
 
-    dbp = dbc->dbp;
-    t = (BTREE *)dbp->bt_internal;
+    DB *dbp = dbc->dbp;
+    BTREE *t = (BTREE *)dbp->bt_internal;
 
     /* Duplicate the cursor */
     if ((ret = __dbc_dup(dbc, &dbc_n, 0)) != 0)
@@ -2780,10 +2700,10 @@ int __bam_compress_count(DBC *dbc, uint32_t *nkeysp, uint32_t *ndatap)
     /* We don't care about preserving the cursor's position on error */
     f_set(&dbc_n->flags, DBC_TRANSIENT);
 
-    cp_n = (BTREE_CURSOR *)dbc_n->internal;
+    BTREE_CURSOR *cp_n = (BTREE_CURSOR *)dbc_n->internal;
 
-    nkeys = 0;
-    ndata = 0;
+    uint32_t nkeys = 0;
+    uint32_t ndata = 0;
 
     CMP_IGET_RETRY(ret, dbc_n, &cp_n->key1, &cp_n->compressed, DB_FIRST);
     if (ret != 0)

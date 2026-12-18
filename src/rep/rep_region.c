@@ -181,10 +181,9 @@ err:
  */
 int __rep_close_diagfiles(ENV *env)
 {
-    DB_REP *db_rep;
     int i, ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     ret = t_ret = 0;
 
     for (i = 0; i < DBREP_DIAG_FILES; i++) {
@@ -201,17 +200,13 @@ int __rep_close_diagfiles(ENV *env)
  */
 int __rep_env_refresh(ENV *env)
 {
-    DB_REP *db_rep;
-    REGENV *renv;
-    REGINFO *infop;
-    REP *rep;
     struct __rep_waiter *waiter;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     ret = 0;
 
     /*
@@ -296,17 +291,14 @@ int __rep_env_close(ENV *env)
  */
 int __rep_preclose(ENV *env)
 {
-    DB_LOG *dblp;
-    DB_REP *db_rep;
-    LOG *lp;
     DB *dbp;
     REP_BULK bulk;
     int ret, t_ret;
 
     ret = 0;
 
-    db_rep = env->env_rep_handle;
-    dblp = env->env_lg_handle;
+    DB_REP *db_rep = env->env_rep_handle;
+    DB_LOG *dblp = env->env_lg_handle;
 
     /*
      * If we have a rep region, we can preclose.  Otherwise, return.
@@ -334,7 +326,7 @@ int __rep_preclose(ENV *env)
      */
     if (dblp == NULL)
         goto out;
-    lp = dblp->reginfo.primary;
+    LOG *lp = dblp->reginfo.primary;
     /*
      * If we have something in the bulk buffer, send anything in it
      * if we are able to.
@@ -366,14 +358,11 @@ out:
  */
 int __rep_closefiles(ENV *env)
 {
-    DB_LOG *dblp;
-    DB_REP *db_rep;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
 
-    db_rep = env->env_rep_handle;
-    dblp = env->env_lg_handle;
+    DB_REP *db_rep = env->env_rep_handle;
+    DB_LOG *dblp = env->env_lg_handle;
 
     if (db_rep == NULL || db_rep->region == NULL)
         return ret;

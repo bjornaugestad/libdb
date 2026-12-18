@@ -19,9 +19,8 @@ int __db_file_extend(ENV *env, DB_FH *fhp, size_t size)
     size_t nw;
     uint32_t relative;
     int ret;
-    char buf;
 
-    buf = '\0';
+    char buf = '\0';
     /*
      * Extend the file by writing the last page.  If the region is >4Gb,
      * increment may be larger than the maximum possible seek "relative"

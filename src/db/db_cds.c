@@ -46,10 +46,9 @@ static int __cdsgroup_commit( DB_TXN *txn, uint32_t flags __attribute__((unused)
 {
     DB_LOCKER *locker;
     DB_LOCKREQ lreq;
-    ENV *env;
     int ret, t_ret;
 
-    env = txn->mgrp->env;
+    ENV *env = txn->mgrp->env;
 
     /* Check for live cursors. */
     if (txn->cursors != 0) {
@@ -188,17 +187,15 @@ err:
 int __cdsgroup_begin_pp(DB_ENV *dbenv, DB_TXN **txnpp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "cdsgroup_begin");
     if (!CDB_LOCKING(env))
         return (__env_not_config(env, "cdsgroup_begin", DB_INIT_CDB));
 
     ENV_ENTER(env, ip);
-    ret = __cdsgroup_begin(env, txnpp);
+    int ret = __cdsgroup_begin(env, txnpp);
     ENV_LEAVE(env, ip);
     return ret;
 }

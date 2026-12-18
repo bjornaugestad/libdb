@@ -24,13 +24,11 @@ static void __heap_init_meta(DB *, HEAPMETA *, db_pgno_t, DB_LSN *);
 int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
-    HEAP *h;
     db_pgno_t npgs;
-    int ret;
 
-    h = (HEAP *)dbp->heap_internal;
+    HEAP *h = (HEAP *)dbp->heap_internal;
 
-    ret = __heap_read_meta(dbp, ip, txn, base_pgno, flags);
+    int ret = __heap_read_meta(dbp, ip, txn, base_pgno, flags);
 
     if (h->gbytes != 0 || h->bytes != 0) {
         /*
@@ -54,19 +52,16 @@ int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __att
 
 int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
 {
-    ENV *env;
-    HEAP *h;
     int ret;
-    uint32_t vers;
 
-    env = dbp->env;
-    h = (HEAP *)dbp->heap_internal;
+    ENV *env = dbp->env;
+    HEAP *h = (HEAP *)dbp->heap_internal;
 
     /*
      * At this point, all we know is that the magic number is for a Heap.
      * Check the version, the database may be out of date.
      */
-    vers = hm->dbmeta.version;
+    uint32_t vers = hm->dbmeta.version;
     if (f_isset(dbp->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
@@ -107,16 +102,13 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
 {
     DBC *dbc;
     DB_LOCK metalock;
-    DB_MPOOLFILE *mpf;
-    HEAPMETA *meta;
-    HEAP *h;
     int ret, t_ret;
 
 
-    meta = NULL;
-    h = dbp->heap_internal;
+    HEAPMETA *meta = NULL;
+    HEAP *h = dbp->heap_internal;
     lock_init(&metalock);
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     ret = 0;
 
     /* Get a cursor.  */
@@ -183,22 +175,17 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
 {
     DBT pdbt;
     DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
     DB_PGINFO pginfo;
-    ENV *env;
-    HEAP *h;
     HEAPMETA *meta;
     HEAPPG *region;
     db_pgno_t pgno;
     int ret, t_ret;
-    uint32_t max_size;
-    void *buf;
 
-    env = dbp->env;
-    mpf = dbp->mpf;
-    buf = NULL;
-    h = (HEAP *)dbp->heap_internal;
-    max_size = HEAP_REGION_COUNT(dbp, dbp->pgsize);
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    void *buf = NULL;
+    HEAP *h = (HEAP *)dbp->heap_internal;
+    uint32_t max_size = HEAP_REGION_COUNT(dbp, dbp->pgsize);
 
     if (h->region_size == 0)
         h->region_size =
@@ -285,21 +272,17 @@ err:
  */
 int __heap_create_region(DBC *dbc, db_pgno_t pgno)
 {
-    DB *dbp;
     DB_LOCK meta_lock;
-    DB_MPOOLFILE *mpf;
     HEAPMETA *meta;
-    HEAPPG *region;
-    db_pgno_t meta_pgno;
     int ret, t_ret;
 
     lock_init(&meta_lock);
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    region = NULL;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HEAPPG *region = NULL;
 
     /* We may need to update the last page number on the metadata page. */
-    meta_pgno = PGNO_BASE_MD;
+    db_pgno_t meta_pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, LCK_ALWAYS, meta_pgno, DB_LOCK_WRITE, 0, &meta_lock)) != 0)
         return ret;
     if ((ret = __memp_fget(mpf, &meta_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY, &meta)) != 0) {
@@ -352,11 +335,9 @@ done:
 
 static void __heap_init_meta(DB *dbp, HEAPMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 {
-    HEAP *h;
-    ENV *env;
 
-    env = dbp->env;
-    h = dbp->heap_internal;
+    ENV *env = dbp->env;
+    HEAP *h = dbp->heap_internal;
 
     memset(meta, 0, sizeof(HEAPMETA));
     meta->dbmeta.lsn = *lsnp;

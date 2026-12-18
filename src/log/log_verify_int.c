@@ -192,10 +192,9 @@ static int __log_vrfy_proc(
     int32_t fileid,
     int *step)
 {
-    int dovrfy, ret;
 
-    dovrfy = 1;
-    ret = 0;
+    int dovrfy = 1;
+    int ret = 0;
     /*
      * step is used to tell if go on with the rest of the caller, or
      * goto err/out.
@@ -330,9 +329,7 @@ err:
 static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, DB_LSN prevlsn, DB_LSN lsn)
 {
     int doput, ret, ret2, tret;
-    uint32_t putflag;
     struct __lv_txnrange tr, *ptr;
-    DBC *csr;
     DBT key, key2, data, data2;
 
     /* Ignore non-txnal log records. */
@@ -340,9 +337,9 @@ static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, DB_LS
         return 0;
 
     /* Not used for now, but may be used later. Pass lint checks. */
-    putflag = 0;
+    uint32_t putflag = 0;
     doput = ret = ret2 = 0;
-    csr = NULL;
+    DBC *csr = NULL;
     memset(&tr, 0, sizeof(tr));
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -404,14 +401,13 @@ err:
 static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *lvh, int32_t fileid, int *dovrfy)
 {
     uint8_t tmpuid[DB_FILE_ID_LEN];
-    VRFY_FILEREG_INFO *fregp;
     uint32_t i;
     int ret, tret;
     DBT tgtkey;
 
     ret = tret = 0;
     *dovrfy = 0;
-    fregp = NULL;
+    VRFY_FILEREG_INFO *fregp = NULL;
     memset(tmpuid, 0, sizeof(uint8_t) * DB_FILE_ID_LEN);
     memset(&tgtkey, 0, sizeof(tgtkey));
     tgtkey.data = lvh->target_dbid;
@@ -444,7 +440,6 @@ err:
 
 static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, DBTYPE dbtype, DBTYPE exp_dbtype)
 {
-    int ret;
 
     __db_errx(lvh->dbenv->env,
               DB_STR_A("2540",
@@ -454,7 +449,7 @@ static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, DBTYPE dbtype, D
                        "%lu %lu %s %s"),
               (u_long)lsn.file, (u_long)lsn.offset, __lv_dbtype_str(dbtype),
               __lv_dbtype_str(exp_dbtype));
-    ret = DB_LOG_VERIFY_BAD;
+    int ret = DB_LOG_VERIFY_BAD;
     ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
 err:
     return ret;
@@ -1034,9 +1029,8 @@ static int __lv_dbt_str(const DBT *dbt, char **str)
 {
     char *p, *q;
     uint32_t buflen, bufsz, i;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     p = q = NULL;
     buflen = bufsz = i = 0;
     bufsz = sizeof(char) * dbt->size * 2;
@@ -1774,14 +1768,13 @@ int __fop_rename_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 {
     __fop_rename_args *argp;
     DB_LOG_VRFY_INFO *lvh = lvhp;
-    char *buf;
     int ret;
     size_t buflen;
     VRFY_FILEREG_INFO freg, *fregp;
 
     memset(&freg, 0, sizeof(freg));
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
-    buf = NULL;
+    char *buf = NULL;
 
     if ((ret = __fop_rename_read(env, dbtp->data, &argp)) != 0)
         return ret;
@@ -2047,11 +2040,9 @@ int __ham_groupalloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 {
     __ham_groupalloc_args *argp;
     DB_LOG_VRFY_INFO *lvh = lvhp;
-    VRFY_FILELIFE *pflife;
-    int ret;
 
-    ret = 0;
-    pflife = NULL;
+    int ret = 0;
+    VRFY_FILELIFE *pflife = NULL;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
@@ -2569,7 +2560,6 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     struct __ckp_verify_params cvp;
     VRFY_TIMESTAMP_INFO tsinfo;
     char timebuf[CTIME_BUFLEN];
-    time_t ckp_time, lastckp_time;
 
     lastckp = NULL;
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
@@ -2598,7 +2588,7 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto out; /* We are done, exit. */
     }
     lvh->nckp++;
-    ckp_time = (time_t)argp->timestamp;
+    time_t ckp_time = (time_t)argp->timestamp;
     __db_msg(env,
              DB_STR_A("2549",
                       "[%lu][%lu] Checkpoint record, ckp_lsn: [%lu][%lu], "
@@ -2632,7 +2622,7 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
      * Checkpoint are generally not performed quite often, so we see this
      * as an error, but in txn commits we see it as a warning.
      */
-    lastckp_time = (time_t)lastckp->timestamp;
+    time_t lastckp_time = (time_t)lastckp->timestamp;
     if (argp->timestamp < lastckp->timestamp) {
         __db_errx(env,
                   DB_STR_A("2551",
@@ -2674,11 +2664,9 @@ err:
 
 static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninfop, void *param)
 {
-    struct __ckp_verify_params *cvp;
-    int ret;
 
-    ret = 0;
-    cvp = (struct __ckp_verify_params *)param;
+    int ret = 0;
+    struct __ckp_verify_params *cvp = (struct __ckp_verify_params *)param;
     /* ckp_lsn should be less than any active txn's first lsn. */
     if (txninfop->status == TXN_STAT_ACTIVE &&
         LOG_COMPARE(&(cvp->ckp_lsn), &(txninfop->first_lsn)) >= 0) {
@@ -2850,11 +2838,10 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 {
     __txn_prepare_args *argp;
     DB_LOG_VRFY_INFO *lvh = lvhp;
-    VRFY_TXN_INFO *ptvi;
     int ret, ret2, started;
 
     ret = ret2 = started = 0;
-    ptvi = NULL;
+    VRFY_TXN_INFO *ptvi = NULL;
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
 
     if ((ret = __txn_prepare_read(env, dbtp->data, &argp)) != 0)
@@ -2921,10 +2908,9 @@ int __txn_recycle_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
 {
     __txn_recycle_args *argp;
     DB_LOG_VRFY_INFO *lvh = lvhp;
-    int ret;
 
     lvh = (DB_LOG_VRFY_INFO *)lvhp;
-    ret = 0;
+    int ret = 0;
 
     if ((ret = __txn_recycle_read(env, dbtp->data, &argp)) != 0)
         return ret;
@@ -2946,11 +2932,9 @@ err:
 static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsn, int32_t timestamp,
     uint32_t logtype)
 {
-    VRFY_TIMESTAMP_INFO *ltsinfo;
-    int ret;
 
-    ltsinfo = NULL;
-    ret = 0;
+    VRFY_TIMESTAMP_INFO *ltsinfo = NULL;
+    int ret = 0;
     if ((ret = __get_latest_timestamp_info(lvh, *lsn, &ltsinfo)) == 0) {
         DB_ASSERT(lvh->dbenv->env, ltsinfo != NULL);
         if (ltsinfo->timestamp >= timestamp && f_isset(lvh->flags, DB_LOG_VERIFY_VERBOSE)) {
@@ -2981,16 +2965,13 @@ static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const D
     const DB_TXN *txnp, uint32_t type, int32_t dbregid)
 {
     DBT fid;
-    VRFY_TXN_INFO *pvti;
-    uint32_t txnid;
-    VRFY_FILEREG_INFO *fregp;
     int ret, ret2, started;
 
     ret = ret2 = started = 0;
-    pvti = NULL;
-    fregp = NULL;
+    VRFY_TXN_INFO *pvti = NULL;
+    VRFY_FILEREG_INFO *fregp = NULL;
     lvh->lrtypes[type]++; /* Increment per-type log record count. */
-    txnid = txnp->txnid;
+    uint32_t txnid = txnp->txnid;
     memset(&fid, 0, sizeof(fid));
 
     if (dbregid == INVAL_DBREGID)
@@ -3105,15 +3086,13 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
 {
     VRFY_TXN_INFO vti, *pvti, *vtip;
     int ret, tret;
-    uint32_t txnid;
-    ENV *env;
 
     ret = tret = 0;
-    txnid = txnp->txnid;
+    uint32_t txnid = txnp->txnid;
     pvti = NULL;
     memset(&vti, 0, sizeof(vti));
     vti.txnid = txnid;
-    env = lvh->dbenv->env;
+    ENV *env = lvh->dbenv->env;
     /* Log record type, may be used later. Pass lint checks. */
 
     /*
@@ -3193,9 +3172,8 @@ err:
 /* Called when we detect that a new log file is used. */
 static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     if (IS_ZERO_LSN(lvh->last_lsn) || lvh->last_lsn.file == lsnp->file) {
         lvh->last_lsn = *lsnp;
         return 0;
@@ -3256,15 +3234,12 @@ static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, uint
 static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
 {
     int ret, ret2, sres;
-    VRFY_TXN_INFO *ptvi;
-    uint32_t abtid;
-    DB_LSN lsn, slsn;
 
     ret = ret2 = sres = 0;
-    abtid = lvinfo->aborted_txnid;
-    lsn = lvinfo->aborted_txnlsn;
-    slsn = lvinfo->lv_config->start_lsn;
-    ptvi = NULL;
+    uint32_t abtid = lvinfo->aborted_txnid;
+    DB_LSN lsn = lvinfo->aborted_txnlsn;
+    DB_LSN slsn = lvinfo->lv_config->start_lsn;
+    VRFY_TXN_INFO *ptvi = NULL;
 
     if ((ret = __del_txn_pages(lvinfo, lvinfo->aborted_txnid)) != 0 && ret != DB_NOTFOUND)
         goto err; /* Some txns may have updated no pages. */

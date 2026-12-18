@@ -16,10 +16,9 @@
 int __mutex_alloc_pp(DB_ENV *dbenv, uint32_t flags, db_mutex_t *indxp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if ((ret = __db_fchk(env, "DB_ENV->mutex_alloc", flags,
                          DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SELF_BLOCK)) != 0)
@@ -38,10 +37,8 @@ int __mutex_alloc_pp(DB_ENV *dbenv, uint32_t flags, db_mutex_t *indxp)
 int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (indx == MUTEX_INVALID)
         return EINVAL;
@@ -53,7 +50,7 @@ int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
      * so we don't export that part of the API, either.
      */
     ENV_ENTER(env, ip);
-    ret = __mutex_free(env, &indx);
+    int ret = __mutex_free(env, &indx);
     ENV_LEAVE(env, ip);
 
     return ret;
@@ -65,16 +62,14 @@ int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
 int __mutex_lock_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (indx == MUTEX_INVALID)
         return EINVAL;
 
     ENV_ENTER(env, ip);
-    ret = __mutex_lock(env, indx);
+    int ret = __mutex_lock(env, indx);
     ENV_LEAVE(env, ip);
     return ret;
 }
@@ -85,16 +80,14 @@ int __mutex_lock_pp(DB_ENV *dbenv, db_mutex_t indx)
 int __mutex_unlock_pp(DB_ENV *dbenv, db_mutex_t indx)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (indx == MUTEX_INVALID)
         return EINVAL;
 
     ENV_ENTER(env, ip);
-    ret = __mutex_unlock(env, indx);
+    int ret = __mutex_unlock(env, indx);
     ENV_LEAVE(env, ip);
     return ret;
 }
@@ -104,9 +97,8 @@ int __mutex_unlock_pp(DB_ENV *dbenv, db_mutex_t indx)
  */
 int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -121,9 +113,8 @@ int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
  */
 int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_align");
 
@@ -158,9 +149,8 @@ int __mutex_get_increment(DB_ENV *dbenv, uint32_t *incrementp)
  */
 int __mutex_set_increment(DB_ENV *dbenv, uint32_t increment)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_increment");
 
@@ -174,9 +164,8 @@ int __mutex_set_increment(DB_ENV *dbenv, uint32_t increment)
  */
 int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -191,9 +180,8 @@ int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
  */
 int __mutex_set_init(DB_ENV *dbenv, uint32_t init)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_init");
 
@@ -207,9 +195,8 @@ int __mutex_set_init(DB_ENV *dbenv, uint32_t init)
  */
 int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -224,9 +211,8 @@ int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
  */
 int __mutex_set_max(DB_ENV *dbenv, uint32_t max)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_max");
 
@@ -240,9 +226,8 @@ int __mutex_set_max(DB_ENV *dbenv, uint32_t max)
  */
 int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (MUTEX_ON(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -258,9 +243,8 @@ int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
  */
 int __mutex_set_tas_spins(DB_ENV *dbenv, uint32_t tas_spins)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     /*
      * Bound the value -- less than 1 makes no sense, greater than 1M

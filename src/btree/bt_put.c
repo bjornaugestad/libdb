@@ -961,18 +961,16 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
 {
     BKEYDATA *bk;
     BINTERNAL *bi;
-    DB *dbp;
     db_indx_t cnt, off, lo, ln;
-    db_indx_t *inp;
     int32_t nbytes;
     uint8_t *p, *t;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     /*
      * Set references to the first in-use byte on the page and the
      * first byte of the item being replaced.
      */
-    inp = p_inp(dbp, h);
+    db_indx_t *inp = p_inp(dbp, h);
     p = (uint8_t *)h + page_get_hf_offset(h);
     if (page_get_type(h) == P_IBTREE) {
         bi = get_binternal(dbp, h, indx);
@@ -1040,15 +1038,13 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
  */
 int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
 {
-    BINTERNAL *bi, *bn;
-    DB *dbp;
     DBT dbt;
     int ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
-    bi = get_binternal(dbp, h, indx);
-    bn = (BINTERNAL *)hdr->data;
+    BINTERNAL *bi = get_binternal(dbp, h, indx);
+    BINTERNAL *bn = (BINTERNAL *)hdr->data;
 
     if (b_type(bi->type) == B_OVERFLOW &&
         (ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)

@@ -56,13 +56,11 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
-    DB *dbp;
     uint32_t nbytes;
     int ret;
-    db_indx_t *inp;
 
-    dbp = dbc->dbp;
-    inp = p_inp(dbp, h);
+    DB *dbp = dbc->dbp;
+    db_indx_t *inp = p_inp(dbp, h);
 
     /* The page should already have been dirtied by our caller. */
     DB_ASSERT(dbp->env, IS_DIRTY(h));
@@ -150,11 +148,10 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
  */
 int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_insert)
 {
-    DB *dbp;
     db_indx_t copy, *inp;
     int ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     inp = p_inp(dbp, h);
 
     /* Log the change. */
@@ -187,22 +184,18 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
 int __bam_dpages(DBC *dbc, int use_top, int flags)
 {
     BINTERNAL *bi;
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT a, b;
     DB_LOCK c_lock, p_lock;
-    DB_MPOOLFILE *mpf;
     EPG *epg, *save_sp, *stack_epg;
     PAGE *child, *parent;
-    db_indx_t nitems;
     db_pgno_t pgno, root_pgno;
     db_recno_t rcnt;
     int done, ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    nitems = 0;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    db_indx_t nitems = 0;
     pgno = PGNO_INVALID;
 
     /*
@@ -463,14 +456,11 @@ stop:
  */
 int __bam_pupdate(DBC *dbc, PAGE *lpg)
 {
-    BTREE_CURSOR *cp;
-    ENV *env;
     EPG *epg;
-    int ret;
 
-    env = dbc->env;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    ret = 0;
+    ENV *env = dbc->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    int ret = 0;
 
     /*
      * Update the parents up the tree.  __bam_pinsert only looks at the

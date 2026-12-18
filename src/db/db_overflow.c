@@ -62,24 +62,18 @@
  */
 int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uint32_t *bpsz)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    DB_TXN *txn;
-    DBC_INTERNAL *cp;
-    ENV *env;
     PAGE *h;
-    DB_THREAD_INFO *ip;
     db_indx_t bytes;
     uint32_t curoff, needed, start;
     uint8_t *p, *src;
     int ret;
 
-    dbp = dbc->dbp;
-    cp = dbc->internal;
-    env = dbp->env;
-    ip = dbc->thread_info;
-    mpf = dbp->mpf;
-    txn = dbc->txn;
+    DB *dbp = dbc->dbp;
+    DBC_INTERNAL *cp = dbc->internal;
+    ENV *env = dbp->env;
+    DB_THREAD_INFO *ip = dbc->thread_info;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    DB_TXN *txn = dbc->txn;
 
     /*
      * Check if the buffer is big enough; if it is not and we are
@@ -212,15 +206,11 @@ skip_alloc:
  */
 int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
 {
-    DB *dbp;
     DBT tmp_dbt;
     DB_LSN null_lsn;
-    DB_MPOOLFILE *mpf;
     PAGE *pagep, *lastp;
-    db_indx_t pagespace;
     db_pgno_t pgno;
     uint32_t space, sz, tlen;
-    uint8_t *p;
     int ret, t_ret;
 
     /*
@@ -228,11 +218,11 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
      * number of bytes we get for pages we fill completely with a single
      * item.
      */
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     lastp = NULL;
-    mpf = dbp->mpf;
-    pagespace = p_maxspace(dbp, dbp->pgsize);
-    p = dbt->data;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    db_indx_t pagespace = p_maxspace(dbp, dbp->pgsize);
+    uint8_t *p = dbt->data;
     sz = dbt->size;
 
     /*
@@ -351,13 +341,11 @@ err:
  */
 int __db_ovref(DBC *dbc, db_pgno_t pgno)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
     PAGE *h;
     int ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
     if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &h)) != 0)
         return ret;
@@ -389,15 +377,13 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
  */
 int __db_doff(DBC *dbc, db_pgno_t pgno)
 {
-    DB *dbp;
     DBT tmp_dbt;
     DB_LSN null_lsn;
-    DB_MPOOLFILE *mpf;
     PAGE *pagep;
     int ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
     do {
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &pagep)) != 0)
@@ -456,19 +442,16 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
 int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
     int (*cmpfunc)(DB *, const DBT *, const DBT *), int *cmpp)
 {
-    DB *dbp;
     DBT local_dbt;
-    DB_MPOOLFILE *mpf;
-    DB_THREAD_INFO *ip;
     PAGE *pagep;
     void *buf;
     uint32_t bufsize, cmp_bytes, key_left;
     uint8_t *p1, *p2;
     int ret;
 
-    dbp = dbc->dbp;
-    ip = dbc->thread_info;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_THREAD_INFO *ip = dbc->thread_info;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
     /*
      * If there is a user-specified comparison function, build a
@@ -533,10 +516,6 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
 int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
     int (*cmpfunc)(DB *, const DBT *, const DBT *), int *cmpp)
 {
-    DB *dbp;
-    DB_THREAD_INFO *ip;
-    DB_MPOOLFILE *mpf;
-    DB_TXN *txn;
     DBT local_key, local_match;
     PAGE *dbt_pagep, *match_pagep;
     db_pgno_t dbt_pgno, match_pgno;
@@ -546,10 +525,10 @@ int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
     int ret;
     void *dbt_buf, *match_buf;
 
-    dbp = dbc->dbp;
-    ip = dbc->thread_info;
-    txn = dbc->txn;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_THREAD_INFO *ip = dbc->thread_info;
+    DB_TXN *txn = dbc->txn;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     page_space = p_maxspace(dbp, dbp->pgsize);
     *cmpp = 0;
     dbt_buf = match_buf = NULL;

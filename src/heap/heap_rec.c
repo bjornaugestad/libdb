@@ -55,20 +55,17 @@ static inline int rec_read_heap_trunc_page(ENV *env, struct rec_state *s,
 int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_addrem_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
     PAGE *pagep, *regionp;
-    db_pgno_t region_pgno;
     int cmp_n, cmp_p, modified, oldspace, ret, space;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     pagep = NULL;
     REC_PRINT(__heap_addrem_print);
     ret = rec_read_heap_addrem(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -77,7 +74,7 @@ int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         goto out;
     if ((ret = rec_open_cursor(&rec, ip)) != 0)
         goto out;
-    region_pgno = HEAP_REGION_PGNO(file_dbp, argp->pgno);
+    db_pgno_t region_pgno = HEAP_REGION_PGNO(file_dbp, argp->pgno);
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
     modified = 0;
@@ -134,23 +131,17 @@ out:
 int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_pg_alloc_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    HEAPMETA *meta;
-    DB_THREAD_INFO *ip;
-    HEAPPG *pagep;
-    db_pgno_t pgno;
-    int cmp_n, cmp_p, ret, trunc;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    meta = NULL;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    HEAPMETA *meta = NULL;
+    HEAPPG *pagep = NULL;
 
     REC_PRINT(__heap_pg_alloc_print);
-    ret = rec_read_heap_pg_alloc(env, &rec,
+    int ret = rec_read_heap_pg_alloc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -158,8 +149,8 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     if (ret != 0)
         goto out;
 
-    trunc = 0;
-    pgno = PGNO_BASE_MD;
+    int trunc = 0;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(rec.mpf, &pgno, ip, NULL, 0, &meta)) != 0) {
         /* The metadata page must always exist on redo. */
         if (DB_REDO(op)) {
@@ -170,8 +161,8 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             goto done;
         }
     }
-    cmp_n = log_compare(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
-    cmp_p = log_compare(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
+    int cmp_n = log_compare(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    int cmp_p = log_compare(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
     CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(&meta->dbmeta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -301,20 +292,15 @@ out:
 int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_trunc_meta_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
-    HEAPMETA *meta;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__heap_trunc_meta_print);
-    ret = rec_read_heap_trunc_meta(env, &rec,
+    int ret = rec_read_heap_trunc_meta(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -325,9 +311,9 @@ int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
         goto out;
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
-    cmp_n = log_compare(lsnp, page_lsn_ref(pagep));
-    cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
-    meta = (HEAPMETA *)pagep;
+    int cmp_n = log_compare(lsnp, page_lsn_ref(pagep));
+    int cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
+    HEAPMETA *meta = (HEAPMETA *)pagep;
 
     if (cmp_n == 0 && DB_UNDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
@@ -366,19 +352,15 @@ out:
 int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __heap_trunc_page_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
-    PAGE *pagep;
-    int cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__heap_trunc_page_print);
-    ret = rec_read_heap_trunc_page(env, &rec,
+    int ret = rec_read_heap_trunc_page(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -396,7 +378,7 @@ int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
             goto out;
         }
     }
-    cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
 
     if (DB_UNDO(op) && IS_ZERO_LSN(page_get_lsn(pagep))) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);

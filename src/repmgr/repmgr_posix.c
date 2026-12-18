@@ -107,11 +107,10 @@ int __repmgr_wake_waiters(ENV *env __attribute__((unused)), waiter_t *waiter)
 int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeout,
     waiter_t *wait_condition)
 {
-    DB_REP *db_rep;
     struct timespec deadline;
     int ret, timed;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     if ((timed = (timeout > 0)))
         __repmgr_compute_wait_deadline(env, &deadline, timeout);
 
@@ -138,10 +137,9 @@ int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeou
  */
 int __repmgr_await_gmdbop(ENV *env)
 {
-    DB_REP *db_rep;
     int ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     while (db_rep->gmdb_busy)
         if ((ret = pthread_cond_wait(&db_rep->gmdb_idle, db_rep->mutex)) != 0)
             return ret;
@@ -193,15 +191,13 @@ void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeou
  */
 int __repmgr_await_drain(ENV *env, REPMGR_CONNECTION *conn, db_timeout_t timeout)
 {
-    DB_REP *db_rep;
     struct timespec deadline;
-    int ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     __repmgr_compute_wait_deadline(env, &deadline, timeout);
 
-    ret = 0;
+    int ret = 0;
     while (conn->out_queue_length >= OUT_QUEUE_LIMIT) {
         ret = pthread_cond_timedwait(&conn->drained, db_rep->mutex, &deadline);
         switch (ret) {
@@ -337,10 +333,9 @@ err:
 
 int __repmgr_deinit(ENV *env)
 {
-    DB_REP *db_rep;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     if (!(REPMGR_INITED(db_rep)))
         return 0;
@@ -405,10 +400,9 @@ int __repmgr_signal(cond_var_t *v)
  */
 int __repmgr_wake_msngers(ENV *env, u_int n __attribute__((unused)))
 {
-    DB_REP *db_rep;
 
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     return (__repmgr_signal(&db_rep->msg_avail));
 }
 
@@ -417,10 +411,9 @@ int __repmgr_wake_msngers(ENV *env, u_int n __attribute__((unused)))
  */
 int __repmgr_wake_main_thread(ENV *env)
 {
-    DB_REP *db_rep;
     uint8_t any_value = 0;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     /*
      * It doesn't matter what byte value we write.  Just the appearance of a
@@ -581,9 +574,8 @@ out:
  */
 static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
 {
-    struct io_info *info;
 
-    info = info_;
+    struct io_info *info = info_;
 
     if (conn->state == CONN_DEFUNCT)
         return (__repmgr_cleanup_defunct(env, conn));
@@ -611,13 +603,10 @@ static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
  */
 static int __repmgr_conn_work(ENV *env, REPMGR_CONNECTION *conn, void *info_)
 {
-    struct io_info *info;
-    int ret;
-    u_int fd;
 
-    ret = 0;
-    fd = (u_int)conn->fd;
-    info = info_;
+    int ret = 0;
+    u_int fd = (u_int)conn->fd;
+    struct io_info *info = info_;
 
     if (conn->state == CONN_DEFUNCT)
         return 0;

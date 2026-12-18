@@ -15,10 +15,9 @@
  */
 int __os_rename(ENV *env, const char *oldname, const char *newname, uint32_t silent)
 {
-    DB_ENV *dbenv;
     int ret;
 
-    dbenv = env == NULL ? NULL : env->env_dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0168", "fileops: rename %s to %s", "%s %s"), oldname, newname);
 

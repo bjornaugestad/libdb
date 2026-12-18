@@ -23,16 +23,14 @@ static int __seq_print_stats(DB_SEQUENCE *, uint32_t);
  */
 int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
 {
-    DB *dbp;
     DBT data;
     DB_SEQUENCE_STAT *sp;
     DB_SEQ_RECORD record;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    dbp = seq->seq_dbp;
-    env = dbp->env;
+    DB *dbp = seq->seq_dbp;
+    ENV *env = dbp->env;
 
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->stat");
 
@@ -107,13 +105,11 @@ err:
  */
 int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
 {
-    DB *dbp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    dbp = seq->seq_dbp;
-    env = dbp->env;
+    DB *dbp = seq->seq_dbp;
+    ENV *env = dbp->env;
 
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->stat_print");
 
@@ -161,10 +157,9 @@ const FN *__db_get_seq_flags_fn(void)
 static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
 {
     DB_SEQUENCE_STAT *sp;
-    ENV *env;
     int ret;
 
-    env = seq->seq_dbp->env;
+    ENV *env = seq->seq_dbp->env;
 
     if ((ret = __seq_stat(seq, &sp, flags)) != 0)
         return ret;

@@ -26,12 +26,11 @@ static int __ram_vrfy_inp (DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, 
  */
 int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
-    ENV *env;
     VRFY_PAGEINFO *pip;
     int isbad, t_ret, ret;
     db_indx_t ovflsize;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
@@ -209,13 +208,12 @@ err:
 int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     BKEYDATA *bk;
-    ENV *env;
     VRFY_PAGEINFO *pip;
     db_indx_t i;
     int ret, t_ret, isbad;
     uint32_t re_len_guess, len;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
@@ -301,11 +299,10 @@ err:
  */
 int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
-    ENV *env;
     VRFY_PAGEINFO *pip;
     int ret, t_ret, isbad;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
@@ -384,16 +381,14 @@ err:
 static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db_indx_t *nentriesp,
     uint32_t flags)
 {
-    ENV *env;
     RINTERNAL *ri;
     VRFY_CHILDINFO child;
     VRFY_PAGEINFO *pip;
     int ret, t_ret, isbad;
     uint32_t himark, i, offset, nentries;
-    db_indx_t *inp;
     uint8_t *pagelayout, *p;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     isbad = 0;
     memset(&child, 0, sizeof(VRFY_CHILDINFO));
     nentries = 0;
@@ -413,7 +408,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     if (ret != 0)
         goto err;
     memset(pagelayout, 0, dbp->pgsize);
-    inp = p_inp(dbp, h);
+    db_indx_t *inp = p_inp(dbp, h);
     for (i = 0; i < page_get_entries(h); i++) {
         if ((uint8_t *)inp + i >= (uint8_t *)h + himark) {
             EPRINT((env, DB_STR_A("1046", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
@@ -494,7 +489,6 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    ENV *env;
     VRFY_CHILDINFO child;
     VRFY_ITEM *pagelayout;
     VRFY_PAGEINFO *pip;
@@ -505,7 +499,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     uint32_t i, endoff, nentries;
     int isbad, initem, isdupitem, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     isbad = isdupitem = 0;
     nentries = 0;
     memset(&child, 0, sizeof(VRFY_CHILDINFO));
@@ -1186,16 +1180,14 @@ err:
 int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *lp, void *rp,
     uint32_t flags)
 {
-    DB *pgset;
-    ENV *env;
     VRFY_PAGEINFO *mip, *rip;
     db_pgno_t root, p;
     int t_ret, ret;
     uint32_t nrecs, level, relen, stflags;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     mip = rip = 0;
-    pgset = vdp->pgset;
+    DB *pgset = vdp->pgset;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &mip)) != 0)
         return ret;
@@ -1912,11 +1904,10 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
     BOVERFLOW *bo;
     DBC *dbc;
     DBT dbt;
-    ENV *env;
     db_indx_t last;
     int cmp, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     memset(&dbt, 0, sizeof(DBT));
     f_set(&(&dbt)->flags, DB_DBT_MALLOC);
     ret = 0;
@@ -2423,12 +2414,11 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
     int (*callback)(void *, const void *), uint32_t flags)
 {
     BINTERNAL *bi;
-    ENV *env;
     RINTERNAL *ri;
     int ret, t_ret;
     db_indx_t i;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     ret = 0;
 
     for (i = 0; i < page_get_entries(h); i++) {
@@ -2471,16 +2461,14 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
 int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, DB *pgset)
 {
     BINTERNAL *bi;
-    DB_MPOOLFILE *mpf;
-    PAGE *h;
     RINTERNAL *ri;
     db_pgno_t current, p;
     int err_ret, ret;
 
     DB_ASSERT(dbp->env, pgset != NULL);
 
-    mpf = dbp->mpf;
-    h = NULL;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    PAGE *h = NULL;
     ret = err_ret = 0;
 
     for (current = btmeta->root;;) {
@@ -2568,7 +2556,6 @@ err:
 static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, int ovflok,
     DBT *dbt, int *freedbtp)
 {
-    BKEYDATA *bk;
     BOVERFLOW *bo;
     DBC *dbc;
     int ret;
@@ -2576,7 +2563,7 @@ static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, 
     memset(dbt, 0, sizeof(DBT));
     *freedbtp = 0;
 
-    bk = get_bkeydata(dbp, h, i);
+    BKEYDATA *bk = get_bkeydata(dbp, h, i);
     if (b_type(bk->type) == B_OVERFLOW) {
         if (!ovflok)
             return 0;

@@ -113,8 +113,7 @@ void CuStringDelete(CuString *str)
 
 int CuStringResize(CuString *str, int newSize)
 {
-    char *newStr;
-    newStr = (char *)realloc(str->buffer, sizeof(char) * newSize);
+    char *newStr = (char *)realloc(str->buffer, sizeof(char) * newSize);
     if (newStr != 0) {
         str->size = newSize;
         str->buffer = newStr;
@@ -125,13 +124,12 @@ int CuStringResize(CuString *str, int newSize)
 
 int CuStringAppend(CuString *str, const char *text, int dump)
 {
-    int length;
 
     if (text == NULL) {
         text = "NULL";
     }
 
-    length = (int)strlen(text);
+    int length = (int)strlen(text);
     if ((str->length + length + 1 >= str->size) &&
         CuStringResize(str, str->length + length + 1 + STRING_INC) != 0) {
         if (dump) {

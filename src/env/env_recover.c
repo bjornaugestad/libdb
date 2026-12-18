@@ -648,11 +648,10 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
 {
     DBT data;
     DB_LSN lsn;
-    __txn_ckp_args *ckp_args;
     int ret;
 
     memset(&data, 0, sizeof(data));
-    ckp_args = NULL;
+    __txn_ckp_args *ckp_args = NULL;
 
     if ((ret = __txn_getckp(env, &lsn)) != 0)
         goto err;
@@ -747,19 +746,17 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
 int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *open_lsn,
     DB_LSN *last_lsn, double nfiles, int in_recovery)
 {
-    DB_ENV *dbenv;
     DB_LSN lsn, tlsn;
-    uint32_t log_size;
     int progress, ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * XXX
      * Get the log size.  No locking required because we're single-threaded
      * during recovery.
      */
-    log_size = ((LOG *)env->env_lg_handle->reginfo.primary)->log_size;
+    uint32_t log_size = ((LOG *)env->env_lg_handle->reginfo.primary)->log_size;
 
     lsn = *open_lsn;
     for (;;) {

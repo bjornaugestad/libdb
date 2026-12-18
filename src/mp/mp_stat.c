@@ -32,10 +32,9 @@ static int __memp_print_files __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint3
 int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_stat", DB_INIT_MPOOL);
 
@@ -53,7 +52,6 @@ int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, 
  */
 static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
 {
-    DB_MPOOL *dbmp;
     DB_MPOOL_FSTAT **tfsp;
     DB_MPOOL_STAT *sp;
     MPOOL *c_mp, *mp;
@@ -62,7 +60,7 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
     uint32_t i;
     uintmax_t tmp_wait, tmp_nowait;
 
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
 
     /* Global statistics. */
@@ -193,10 +191,9 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
 
 static int __memp_file_stats(ENV *env __attribute__((unused)), MPOOLFILE *mfp, void *argp, uint32_t *countp __attribute__((unused)), uint32_t flags)
 {
-    DB_MPOOL_STAT *sp;
 
 
-    sp = argp;
+    DB_MPOOL_STAT *sp = argp;
 
     sp->st_map += mfp->stat.st_map;
     sp->st_cache_hit += mfp->stat.st_cache_hit;
@@ -213,11 +210,9 @@ static int __memp_file_stats(ENV *env __attribute__((unused)), MPOOLFILE *mfp, v
 static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp,
     uint32_t flags __attribute__((unused)))
 {
-    DB_MPOOL *dbmp;
-    size_t len;
 
-    dbmp = env->env_mp_handle;
-    len = *(size_t *)argp;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    size_t len = *(size_t *)argp;
 
     (*countp)++;
     len += sizeof(DB_MPOOL_FSTAT *) + sizeof(DB_MPOOL_FSTAT) + strlen(__memp_fns(dbmp, mfp)) + 1;
@@ -237,15 +232,13 @@ static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
  */
 static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
 {
-    DB_MPOOL *dbmp;
     DB_MPOOL_FSTAT **tfsp, *tstruct;
     char *name, *tname;
-    size_t nlen;
 
     if (*countp == 0)
         return 0;
 
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
     tfsp = *(DB_MPOOL_FSTAT ***)argp;
 
     if (*tfsp == NULL) {
@@ -260,7 +253,7 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     }
 
     name = __memp_fns(dbmp, mfp);
-    nlen = strlen(name) + 1;
+    size_t nlen = strlen(name) + 1;
     memcpy(tname, name, nlen);
     memcpy(tstruct, &mfp->stat, sizeof(mfp->stat));
     tstruct->file_name = tname;
@@ -283,10 +276,9 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
 int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_stat_print", DB_INIT_MPOOL);
 
@@ -307,10 +299,9 @@ int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __memp_stat_print(ENV *env, uint32_t flags)
 {
-    uint32_t orig_flags;
     int ret;
 
-    orig_flags = flags;
+    uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __memp_print_stats(env, flags_isset(flags, DB_STAT_ALL) ? flags : orig_flags);
@@ -429,11 +420,10 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     MPOOL *mp;
     roff_t fmap[FMAP_ENTRIES + 1];
     uint32_t i, cnt;
-    int ret;
 
     dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
-    ret = 0;
+    int ret = 0;
 
     MPOOL_SYSTEM_LOCK(env);
 
@@ -565,10 +555,9 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
     BH *bhp, *vbhp;
     DB_MPOOL_HASH *hp;
     DB_MSGBUF mb;
-    MPOOL *c_mp;
     uint32_t bucket;
 
-    c_mp = reginfo->primary;
+    MPOOL *c_mp = reginfo->primary;
     DB_MSGBUF_INIT(&mb);
     STAT_ULONG("Hash table last-checked", c_mp->last_checked);
     STAT_ULONG("Wired buffers (non-evictable)", atomic_read_relaxed(&c_mp->wired_pages));
@@ -659,12 +648,11 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
 static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, DB_MPOOL_STAT *mstat,
     uint32_t flags)
 {
-    DB_MPOOL_HASH *hp;
     uint32_t i;
     uintmax_t tmp_nowait, tmp_wait;
 
     mstat->st_hash_max_wait = 0;
-    hp = R_ADDR(reginfo, mp->htab);
+    DB_MPOOL_HASH *hp = R_ADDR(reginfo, mp->htab);
     for (i = 0; i < mp->htab_buckets; i++, hp++) {
         __mutex_set_wait_info(env, hp->mtx_hash, &tmp_wait, &tmp_nowait);
         mstat->st_hash_nowait += tmp_nowait;
@@ -715,10 +703,9 @@ uint32_t flags;
  */
 void __memp_stat_hash(REGINFO *reginfo, MPOOL *mp, uint32_t *dirtyp)
 {
-    DB_MPOOL_HASH *hp;
     uint32_t dirty, i;
 
-    hp = R_ADDR(reginfo, mp->htab);
+    DB_MPOOL_HASH *hp = R_ADDR(reginfo, mp->htab);
     for (i = 0, dirty = 0; i < mp->htab_buckets; i++, hp++)
         dirty += (uint32_t)atomic_read_relaxed(&hp->hash_page_dirty);
     *dirtyp = dirty;

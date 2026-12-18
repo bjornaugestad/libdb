@@ -191,9 +191,8 @@ int __aes_encrypt(ENV *env, void *aes_data, void *iv, uint8_t *data, size_t data
  */
 int __aes_init(ENV *env, DB_CIPHER *db_cipher)
 {
-    DB_ENV *dbenv;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     return (__aes_derivekeys(env, db_cipher, (uint8_t *)dbenv->passwd, dbenv->passwd_len));
 }

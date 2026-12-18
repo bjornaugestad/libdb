@@ -58,7 +58,6 @@ int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
     BTREE_CURSOR *cp;
     DB_LOCK metalock, next_lock;
     enum { UP, DOWN } dir;
-    db_pgno_t pgno, next_pgno, root_pgno;
     int exact, level, ret;
 
     if (f_isset(dbc->flags, DBC_OPD))
@@ -66,17 +65,17 @@ int __bam_split(DBC *dbc, void *arg, db_pgno_t *root_pgnop)
 
     cp = (BTREE_CURSOR *)dbc->internal;
     lock_init(&next_lock);
-    next_pgno = PGNO_INVALID;
+    db_pgno_t next_pgno = PGNO_INVALID;
 
     /*
      * First get a lock on the metadata page, we will have to allocate
      * pages and cannot get a lock while we have the search tree pinned.
      */
 
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &metalock)) != 0)
         goto err;
-    root_pgno = BAM_ROOT_PGNO(dbc);
+    db_pgno_t root_pgno = BAM_ROOT_PGNO(dbc);
 
     /*
      * The locking protocol we use to avoid deadlock to acquire locks by
@@ -198,14 +197,13 @@ static int __bam_root(DBC *dbc, EPG *cp)
     DBT log_dbt, rootent[2];
     DB_LOCK llock, rlock;
     DB_LSN log_lsn;
-    DB_MPOOLFILE *mpf;
     PAGE *lp, *rp;
     db_indx_t split;
     uint32_t opflags;
     int ret, t_ret;
 
     dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     lp = rp = NULL;
     lock_init(&llock);
     lock_init(&rlock);
@@ -318,20 +316,16 @@ err:
  */
 static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
 {
-    BTREE_CURSOR *bc;
-    DB *dbp;
     DBT log_dbt, rentry;
     DB_LOCK rplock;
     DB_LSN log_lsn;
-    DB_LSN save_lsn;
-    DB_MPOOLFILE *mpf;
     PAGE *lp, *rp, *alloc_rp, *tp;
     db_indx_t split;
     uint32_t opflags;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     alloc_rp = lp = rp = tp = NULL;
     lock_init(&rplock);
     ret = -1;
@@ -419,7 +413,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     DB_ASSERT(dbp->env, IS_DIRTY(cp->page));
     DB_ASSERT(dbp->env, IS_DIRTY(pp->page));
 
-    bc = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *bc = (BTREE_CURSOR *)dbc->internal;
 
     /* Actually update the parent page. */
     if ((ret = __bam_pinsert(dbc, pp, split, lp, rp, f_isset(bc->flags, C_RECNUM) ? 0 : BPI_NOLOGGING)) !=
@@ -485,7 +479,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * real database page (not a malloc'd one) and reapply it after we
      * do the copy.
      */
-    save_lsn = alloc_rp->lsn;
+    DB_LSN save_lsn = alloc_rp->lsn;
     memcpy(alloc_rp, rp, loffset(dbp, rp));
     memcpy((uint8_t *)alloc_rp + page_get_hf_offset(rp), (uint8_t *)rp + page_get_hf_offset(rp),
            dbp->pgsize - page_get_hf_offset(rp));
@@ -560,14 +554,12 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
     BINTERNAL bi, bi0, *child_bi;
     BKEYDATA *child_bk;
     BOVERFLOW bo, *child_bo;
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT hdr, hdr0, data;
     db_pgno_t root_pgno;
     int ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     child_bo = NULL;
     data.data = NULL;
     memset(&bi, 0, sizeof(bi));
@@ -693,14 +685,12 @@ err:
  */
 int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
 {
-    DB *dbp;
     DBT hdr;
     RINTERNAL ri;
-    db_pgno_t root_pgno;
     int ret;
 
-    dbp = dbc->dbp;
-    root_pgno = BAM_ROOT_PGNO(dbc);
+    DB *dbp = dbc->dbp;
+    db_pgno_t root_pgno = BAM_ROOT_PGNO(dbc);
 
     /* Initialize the page. */
     page_init(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IRECNO);
@@ -1038,13 +1028,11 @@ pgfmt:
  */
 static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitret)
 {
-    DB *dbp;
-    PAGE *pp;
     db_indx_t half, *inp, nbytes, off, splitp, top;
     int adjust, cnt, iflag, isbigkey, ret;
 
-    dbp = dbc->dbp;
-    pp = cp->page;
+    DB *dbp = dbc->dbp;
+    PAGE *pp = cp->page;
     inp = p_inp(dbp, pp);
     adjust = page_get_type(pp) == P_LBTREE ? P_INDX : O_INDX;
 

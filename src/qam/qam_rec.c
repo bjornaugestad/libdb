@@ -35,7 +35,6 @@ static int __qam_adjust_first(DB *, DBC *, QMETA *, db_recno_t);
 
 static int __qam_adjust_first(DB *file_dbp, DBC *dbc, QMETA *meta, db_recno_t recno)
 {
-    QUEUE_CURSOR *cp;
     uint32_t rec_ext;
     int exact, ret;
 
@@ -44,7 +43,7 @@ static int __qam_adjust_first(DB *file_dbp, DBC *dbc, QMETA *meta, db_recno_t re
         rec_ext = 0;
     else
         rec_ext = meta->page_ext * meta->rec_page;
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     if (meta->first_recno == RECNO_OOB)
         meta->first_recno++;
     while (meta->first_recno != meta->cur_recno && !QAM_BEFORE_FIRST(meta, recno)) {
@@ -120,21 +119,17 @@ static inline int rec_read_qam_add(ENV *env, struct rec_state *s,
 int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_incfirst_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DB_LSN trunc_lsn;
     QMETA *meta;
-    db_pgno_t metapg;
-    int ret;
 
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__qam_incfirst_print);
-    ret = rec_read_qam_incfirst(env, &rec,
+    int ret = rec_read_qam_incfirst(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -142,7 +137,7 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     if (ret != 0)
         goto out;
 
-    metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
+    db_pgno_t metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
 
     /* Allocate our own cursor without DB_RECOVER as we need a locker. */
     if ((ret = __db_cursor_int(file_dbp, ip, NULL, DB_QUEUE, PGNO_INVALID, 0, NULL, &rec.dbc)) != 0)
@@ -219,21 +214,18 @@ out:
 int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_mvptr_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DB_LSN trunc_lsn;
     QMETA *meta;
     QUEUE_CURSOR *cp;
-    db_pgno_t metapg;
     int cmp_n, cmp_p, exact, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__qam_mvptr_print);
     ret = rec_read_qam_mvptr(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -246,7 +238,7 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         goto out;
     f_set(&(rec.dbc)->flags, DBC_RECOVER);
 
-    metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
+    db_pgno_t metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
 
     if ((ret = __memp_fget(rec.mpf, &metapg, ip, NULL, 0, &meta)) != 0) {
         if (DB_REDO(op)) {
@@ -353,24 +345,19 @@ out:
 int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_del_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     QAMDATA *qp;
-    QMETA *meta;
-    QPAGE *pagep;
-    db_pgno_t metapg;
     int cmp_n, ret, t_ret;
 
-    meta = NULL;
-    pagep = NULL;
+    QMETA *meta = NULL;
+    QPAGE *pagep = NULL;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__qam_del_print);
     ret = rec_read_qam_del(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -384,7 +371,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     f_set(&(rec.dbc)->flags, DBC_RECOVER);
 
     /* Get the meta page before latching the page. */
-    metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
+    db_pgno_t metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
     if ((ret = __memp_fget(rec.mpf, &metapg, ip, NULL, DB_MPOOL_EDIT, &meta)) != 0)
         goto err;
 
@@ -471,24 +458,19 @@ out:
 int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_delext_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     QAMDATA *qp;
-    QMETA *meta;
-    QPAGE *pagep;
-    db_pgno_t metapg;
     int cmp_n, ret, t_ret;
 
-    meta = NULL;
-    pagep = NULL;
+    QMETA *meta = NULL;
+    QPAGE *pagep = NULL;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__qam_delext_print);
     ret = rec_read_qam_delext(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -501,7 +483,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         goto out;
     f_set(&(rec.dbc)->flags, DBC_RECOVER);
 
-    metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
+    db_pgno_t metapg = ((QUEUE *)file_dbp->q_internal)->q_meta;
     if ((ret = __memp_fget(rec.mpf, &metapg, ip, NULL, DB_MPOOL_EDIT, &meta)) != 0)
         goto err;
 
@@ -590,22 +572,19 @@ out:
 int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __qam_add_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     QAMDATA *qp;
     QMETA *meta;
     QPAGE *pagep;
     db_pgno_t metapg;
-    int cmp_n, ret;
 
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__qam_add_print);
-    ret = rec_read_qam_add(env, &rec,
+    int ret = rec_read_qam_add(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -631,7 +610,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         pagep->type = P_QAMDATA;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, qpage_lsn_ref(pagep));
+    int cmp_n = LOG_COMPARE(lsnp, qpage_lsn_ref(pagep));
 
     if (DB_REDO(op)) {
         /* Fix meta-data page. */

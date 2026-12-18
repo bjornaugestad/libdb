@@ -25,10 +25,9 @@ static int __memp_get_last_pgno_pp(DB_MPOOLFILE *, db_pgno_t *);
 int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->memp_fcreate", flags, DB_VERIFY)) != 0)
@@ -145,9 +144,8 @@ int __memp_set_fileid(DB_MPOOLFILE *dbmfp, uint8_t *fileid)
  */
 int __memp_get_flags(DB_MPOOLFILE *dbmfp, uint32_t *flagsp)
 {
-    MPOOLFILE *mfp;
 
-    mfp = dbmfp->mfp;
+    MPOOLFILE *mfp = dbmfp->mfp;
 
     *flagsp = 0;
 
@@ -167,12 +165,10 @@ int __memp_get_flags(DB_MPOOLFILE *dbmfp, uint32_t *flagsp)
  */
 int __memp_set_flags(DB_MPOOLFILE *dbmfp, uint32_t flags, int onoff)
 {
-    ENV *env;
-    MPOOLFILE *mfp;
     int ret;
 
-    env = dbmfp->env;
-    mfp = dbmfp->mfp;
+    ENV *env = dbmfp->env;
+    MPOOLFILE *mfp = dbmfp->mfp;
 
     switch (flags) {
     case DB_MPOOL_NOFILE:
@@ -319,11 +315,10 @@ int __memp_get_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
 int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
 {
     DBT *cookie;
-    ENV *env;
     int ret;
 
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_pgcookie");
-    env = dbmfp->env;
+    ENV *env = dbmfp->env;
 
     if ((ret = __os_calloc(env, 1, sizeof(*cookie), &cookie)) != 0)
         return ret;
@@ -414,11 +409,9 @@ static int __memp_set_priority(DB_MPOOLFILE *dbmfp, DB_CACHE_PRIORITY priority)
  */
 int __memp_get_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
 {
-    ENV *env;
-    MPOOLFILE *mfp;
 
-    env = dbmfp->env;
-    mfp = dbmfp->mfp;
+    ENV *env = dbmfp->env;
+    MPOOLFILE *mfp = dbmfp->mfp;
 
     if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -435,9 +428,8 @@ int __memp_get_last_pgno(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
 static int __memp_get_last_pgno_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
 {
     DB_THREAD_INFO *ip;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     ENV_ENTER(dbmfp->env, ip);
 
     ret = __memp_get_last_pgno(dbmfp, pgnoaddr);

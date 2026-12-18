@@ -25,10 +25,9 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
     void *addrp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int rep_blocked, ret;
 
-    env = dbmfp->env;
+    ENV *env = dbmfp->env;
 
     MPF_ILLEGAL_BEFORE_OPEN(dbmfp, "DB_MPOOLFILE->get");
 
@@ -104,7 +103,6 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
 {
     TXN_DETAIL *rtd, *wtd;
     BH *newer;
-    int ret;
 
     if (txn == NULL || txn->td == NULL || !f_isset(txn->flags, TXN_SNAPSHOT_SAFE))
         return 0;
@@ -112,7 +110,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
         return 0;
 
     rtd = (TXN_DETAIL *)txn->td;
-    ret = 0;
+    int ret = 0;
     if (TXN_ON(env))
         TXN_SYSTEM_LOCK(env);
     for (newer = SH_CHAIN_NEXT(visible_bhp, vc, __bh); newer != NULL;
@@ -1278,22 +1276,18 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
     void *addrp)
 {
     BH *bhp;
-    DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
-    ENV *env;
-    MPOOLFILE *mfp;
     PIN_LIST *list, *lp;
     REGINFO *infop;
-    roff_t mf_offset;
     uint32_t bucket;
     uint8_t gen;
     int ret;
 
     *(void **)addrp = NULL;
     sample->bhp = NULL;
-    env = dbmfp->env;
-    dbmp = env->env_mp_handle;
-    mfp = dbmfp->mfp;
+    ENV *env = dbmfp->env;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    MPOOLFILE *mfp = dbmfp->mfp;
 
     /*
      * An optimistic reader has no pin to protect it, so it must not be
@@ -1307,7 +1301,7 @@ int __memp_fget_opt(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip
         return DB_MPOOL_RETRY;
     }
 
-    mf_offset = R_OFFSET(dbmp->reginfo, mfp);
+    roff_t mf_offset = R_OFFSET(dbmp->reginfo, mfp);
     MP_GET_BUCKET(env, mfp, *pgnoaddr, &infop, hp, bucket, ret);
     if (ret != 0)
         return ret;
@@ -1426,16 +1420,13 @@ int __memp_fget_opt_valid(BH_SAMPLE *sample)
  */
 void __memp_fget_opt_release(ENV *env, DB_THREAD_INFO *ip, BH_SAMPLE *sample)
 {
-    DB_MPOOL *dbmp;
     PIN_LIST *list, *lp;
-    roff_t b_ref;
-    int region;
 
     if (sample->bhp == NULL)
         return;
-    dbmp = env->env_mp_handle;
-    region = sample->bhp->region;
-    b_ref = R_OFFSET(&dbmp->reginfo[region], sample->bhp);
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    int region = sample->bhp->region;
+    roff_t b_ref = R_OFFSET(&dbmp->reginfo[region], sample->bhp);
     list = R_ADDR(env->env_reginfo, ip->dbth_pinlist);
     for (lp = list; lp < &list[ip->dbth_pinmax]; lp++)
         if (lp->b_ref == b_ref && lp->region == region) {

@@ -70,15 +70,13 @@ static uint32_t __db_tas_backoff_max(void)
  */
 int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 {
-    DB_ENV *dbenv;
-    DB_MUTEX *mutexp;
     int ret;
 
 #ifndef HAVE_MUTEX_HYBRID
 #endif
 
-    dbenv = env->env_dbenv;
-    mutexp = MUTEXP_SET(env, mutex);
+    DB_ENV *dbenv = env->env_dbenv;
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
 
     /* Check alignment. */
     if (((uintptr_t)mutexp & (dbenv->mutex_align - 1)) != 0) {

@@ -141,16 +141,13 @@ static inline int rec_read_bam_relink_43(ENV *env, struct rec_state *s,
 int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_split_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DB_LSN *plsnp;
     PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
-    db_pgno_t pgno, parent_pgno;
     uint32_t opflags, size;
     int cmp, l_update, p_update, r_update, ret, rootsplit, t_ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__bam_split_print);
 
     _lp = lp = np = pp = _rp = rp = NULL;
@@ -159,7 +156,7 @@ int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     ret = rec_read_bam_split(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -194,8 +191,8 @@ int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
-    pgno = page_get_pgno(sp);
-    parent_pgno = argp->ppgno;
+    db_pgno_t pgno = page_get_pgno(sp);
+    db_pgno_t parent_pgno = argp->ppgno;
     rootsplit = parent_pgno == pgno;
 
     /* Get the pages going down the tree. */
@@ -453,16 +450,13 @@ out: /* Free any pages that are left. */
 int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_split_48_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DB_LSN *plsnp;
     PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
-    db_pgno_t pgno, parent_pgno;
     uint32_t ptype, size;
     int cmp, l_update, p_update, r_update, ret, rootsplit, t_ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__bam_split_print);
 
     _lp = lp = np = pp = _rp = rp = NULL;
@@ -471,7 +465,7 @@ int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     ret = rec_read_bam_split_48(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -506,8 +500,8 @@ int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
-    pgno = page_get_pgno(sp);
-    parent_pgno = argp->ppgno;
+    db_pgno_t pgno = page_get_pgno(sp);
+    db_pgno_t parent_pgno = argp->ppgno;
     rootsplit = parent_pgno == pgno;
 
     /* Get the pages going down the tree. */
@@ -764,15 +758,12 @@ out: /* Free any pages that are left. */
 int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_split_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     PAGE *_lp, *lp, *np, *pp, *_rp, *rp, *sp;
-    db_pgno_t pgno, root_pgno;
     uint32_t ptype;
     int cmp, l_update, p_update, r_update, rc, ret, rootsplit, t_ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__bam_split_print);
 
     _lp = lp = np = pp = _rp = rp = NULL;
@@ -781,7 +772,7 @@ int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     ret = rec_read_bam_split_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -809,8 +800,8 @@ int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
-    pgno = page_get_pgno(sp);
-    root_pgno = argp->root_pgno;
+    db_pgno_t pgno = page_get_pgno(sp);
+    db_pgno_t root_pgno = argp->root_pgno;
     rootsplit = root_pgno != PGNO_INVALID;
     REC_FGET(rec.mpf, ip, argp->left, &lp, right);
 right:
@@ -1045,22 +1036,18 @@ out: /* Free any pages that weren't dirtied. */
 int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_rsplit_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DB_LSN copy_lsn;
-    PAGE *pagep;
     db_pgno_t pgno, root_pgno;
     db_recno_t rcnt;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__bam_rsplit_print);
-    ret = rec_read_bam_rsplit(env, &rec,
+    int ret = rec_read_bam_rsplit(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1080,8 +1067,8 @@ int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
             goto do_page;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->rootlsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->rootlsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->rootlsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -1168,19 +1155,15 @@ static inline int rec_read_bam_adj(ENV *env, struct rec_state *s,
 int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_adj_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__bam_adj_print);
-    ret = rec_read_bam_adj(env, &rec,
+    int ret = rec_read_bam_adj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED)
         goto done;
     if (ret != 0)
@@ -1197,8 +1180,8 @@ int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
@@ -1236,19 +1219,15 @@ out:
 int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_cadjust_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__bam_cadjust_print);
-    ret = rec_read_bam_cadjust(env, &rec,
+    int ret = rec_read_bam_cadjust(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1265,8 +1244,8 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
@@ -1316,20 +1295,16 @@ out:
 int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_cdel_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
     uint32_t indx;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__bam_cdel_print);
-    ret = rec_read_bam_cdel(env, &rec,
+    int ret = rec_read_bam_cdel(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1346,8 +1321,8 @@ int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -1388,23 +1363,19 @@ out:
 int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_repl_args *argp;
-    DB_THREAD_INFO *ip;
     BKEYDATA *bk;
-    DB *file_dbp;
     struct rec_state rec;
     DBT dbt;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
     uint32_t len;
     uint8_t *dp, *p;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__bam_repl_print);
-    ret = rec_read_bam_repl(env, &rec,
+    int ret = rec_read_bam_repl(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1423,8 +1394,8 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -1511,19 +1482,15 @@ int __bam_irep_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
 {
     __bam_irep_args *argp;
     BINTERNAL *bn;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__bam_irep_print);
-    ret = rec_read_bam_irep(env, &rec,
+    int ret = rec_read_bam_irep(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1542,8 +1509,8 @@ int __bam_irep_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -1581,19 +1548,15 @@ out:
 int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_root_args *argp;
-    DB_THREAD_INFO *ip;
-    BTMETA *meta;
-    DB *file_dbp;
     struct rec_state rec;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    meta = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    BTMETA *meta = NULL;
     REC_PRINT(__bam_root_print);
-    ret = rec_read_bam_root(env, &rec,
+    int ret = rec_read_bam_root(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1609,8 +1572,8 @@ int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
-    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
+    int cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    int cmp_p = LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
     CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(&meta->dbmeta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -1651,17 +1614,14 @@ out:
 int __bam_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_curadj_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__bam_curadj_print);
-    ret = rec_read_bam_curadj(env, &rec,
+    int ret = rec_read_bam_curadj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1711,20 +1671,16 @@ out:
 int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_rcuradj_args *argp;
-    DB_THREAD_INFO *ip;
-    BTREE_CURSOR *cp;
-    DB *file_dbp;
     struct rec_state rec;
-    DBC *rdbc;
     int ret, t_ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    rdbc = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    DBC *rdbc = NULL;
     REC_PRINT(__bam_rcuradj_print);
     ret = rec_read_bam_rcuradj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1753,7 +1709,7 @@ int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
                                &rdbc)) != 0)
         goto out;
 
-    cp = (BTREE_CURSOR *)rdbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)rdbc->internal;
     f_set(&cp->flags, C_RENUMBER);
     cp->recno = argp->recno;
 
@@ -1797,9 +1753,7 @@ out:
 int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_merge_44_args *argp;
-    DB_THREAD_INFO *ip;
     BKEYDATA *bk;
-    DB *file_dbp;
     struct rec_state rec;
     PAGE *pagep;
     db_indx_t indx, *ninp, *pinp;
@@ -1807,12 +1761,12 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     uint8_t *bp;
     int cmp_n, cmp_p, i, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__bam_merge_44_print);
     ret = rec_read_bam_merge_44(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1966,19 +1920,16 @@ out:
 int __bam_relink_43_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __bam_relink_43_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
     int cmp_n, cmp_p, modified, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__bam_relink_43_print);
     ret = rec_read_bam_relink_43(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;

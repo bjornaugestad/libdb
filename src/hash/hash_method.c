@@ -24,13 +24,12 @@ static int __ham_get_h_compare(DB *, int (**)(DB *, const DBT *, const DBT *));
  */
 int __ham_db_create(DB *dbp)
 {
-    HASH *hashp;
     int ret;
 
     if ((ret = __os_malloc(dbp->env, sizeof(HASH), &dbp->h_internal)) != 0)
         return ret;
 
-    hashp = dbp->h_internal;
+    HASH *hashp = dbp->h_internal;
 
     hashp->h_nelem = 0; /* Defaults. */
     hashp->h_ffactor = 0;
@@ -60,9 +59,8 @@ int __ham_db_close(DB *dbp)
 
 int __ham_get_h_ffactor(DB *dbp, uint32_t *h_ffactorp)
 {
-    HASH *hashp;
 
-    hashp = dbp->h_internal;
+    HASH *hashp = dbp->h_internal;
     *h_ffactorp = hashp->h_ffactor;
     return 0;
 }
@@ -72,12 +70,11 @@ int __ham_get_h_ffactor(DB *dbp, uint32_t *h_ffactorp)
  */
 static int __ham_set_h_ffactor(DB *dbp, uint32_t h_ffactor)
 {
-    HASH *hashp;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_ffactor");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
-    hashp = dbp->h_internal;
+    HASH *hashp = dbp->h_internal;
     hashp->h_ffactor = h_ffactor;
     return 0;
 }
@@ -87,11 +84,10 @@ static int __ham_set_h_ffactor(DB *dbp, uint32_t h_ffactor)
  */
 static int __ham_get_h_hash(DB *dbp, uint32_t (**funcp)(DB *, const void *, uint32_t))
 {
-    HASH *hashp;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
-    hashp = dbp->h_internal;
+    HASH *hashp = dbp->h_internal;
     if (funcp != NULL)
         *funcp = hashp->h_hash;
     return 0;
@@ -102,12 +98,11 @@ static int __ham_get_h_hash(DB *dbp, uint32_t (**funcp)(DB *, const void *, uint
  */
 static int __ham_set_h_hash(DB *dbp, uint32_t (*func)(DB *, const void *, uint32_t))
 {
-    HASH *hashp;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_hash");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
-    hashp = dbp->h_internal;
+    HASH *hashp = dbp->h_internal;
     hashp->h_hash = func;
     return 0;
 }
@@ -117,11 +112,10 @@ static int __ham_set_h_hash(DB *dbp, uint32_t (*func)(DB *, const void *, uint32
  */
 static int __ham_get_h_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
 {
-    HASH *t;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
-    t = dbp->h_internal;
+    HASH *t = dbp->h_internal;
     if (funcp != NULL)
         *funcp = t->h_compare;
 
@@ -133,12 +127,11 @@ static int __ham_get_h_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const D
  */
 int __ham_set_h_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 {
-    HASH *t;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_compare");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
-    t = dbp->h_internal;
+    HASH *t = dbp->h_internal;
 
     t->h_compare = func;
 
@@ -147,11 +140,10 @@ int __ham_set_h_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 
 int __ham_get_h_nelem(DB *dbp, uint32_t *h_nelemp)
 {
-    HASH *hashp;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
-    hashp = dbp->h_internal;
+    HASH *hashp = dbp->h_internal;
     *h_nelemp = hashp->h_nelem;
     return 0;
 }
@@ -161,12 +153,11 @@ int __ham_get_h_nelem(DB *dbp, uint32_t *h_nelemp)
  */
 static int __ham_set_h_nelem(DB *dbp, uint32_t h_nelem)
 {
-    HASH *hashp;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_nelem");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
-    hashp = dbp->h_internal;
+    HASH *hashp = dbp->h_internal;
     hashp->h_nelem = h_nelem;
     return 0;
 }
@@ -176,10 +167,9 @@ static int __ham_set_h_nelem(DB *dbp, uint32_t h_nelem)
  */
 void __ham_copy_config(DB *src, DB *dst, uint32_t nparts)
 {
-    HASH *s, *d;
 
-    s = src->h_internal;
-    d = dst->h_internal;
+    HASH *s = src->h_internal;
+    HASH *d = dst->h_internal;
 
     d->h_ffactor = s->h_ffactor;
     d->h_nelem = s->h_nelem / nparts;

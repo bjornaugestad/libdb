@@ -63,10 +63,9 @@ char *db_full_version(int *familyp, int *releasep, int *majverp, int *minverp, i
  */
 int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 {
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->open");
 
 #undef OKFLAGS
@@ -94,13 +93,10 @@ int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
  */
 int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
 {
-    DB_THREAD_INFO *ip;
-    ENV *env;
-    uint32_t orig_flags;
     int register_recovery, ret, t_ret;
 
-    ip = NULL;
-    env = dbenv->env;
+    DB_THREAD_INFO *ip = NULL;
+    ENV *env = dbenv->env;
     register_recovery = 0;
 
     /* Initial configuration. */
@@ -114,7 +110,7 @@ int __env_open(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
      * environment or to remove an environment we created after failure,
      * we'll restore the DB_ENV flags to these values.
      */
-    orig_flags = dbenv->flags;
+    uint32_t orig_flags = dbenv->flags;
 
     /* Check open flags. */
     if ((ret = __env_open_arg(dbenv, flags)) != 0)
@@ -227,11 +223,9 @@ err:
  */
 static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
 {
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
-    ret = 0;
+    ENV *env = dbenv->env;
+    int ret = 0;
 
     if (flags_isset(flags, DB_REGISTER)) {
         if (!__os_support_db_register()) {
@@ -340,10 +334,9 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
  */
 int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
 {
-    ENV *env;
     int ret, t_ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
 #undef OKFLAGS
 #define OKFLAGS (DB_FORCE | DB_USE_ENVIRON | DB_USE_ENVIRON_ROOT)
@@ -440,11 +433,10 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
 int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int rep_check, ret, t_ret;
     uint32_t close_flags, flags_orig;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     ret = 0;
     close_flags = flags_orig = 0;
 
@@ -556,14 +548,12 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
 int __env_close(DB_ENV *dbenv, uint32_t flags)
 {
     DB *dbp;
-    ENV *env;
     int ret, rep_check, t_ret;
     char **p;
-    uint32_t close_flags;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     ret = 0;
-    close_flags = flags_isset(flags, DBENV_FORCESYNC) ? 0 : DB_NOSYNC;
+    uint32_t close_flags = flags_isset(flags, DBENV_FORCESYNC) ? 0 : DB_NOSYNC;
     rep_check = flags_isset(flags, DBENV_CLOSE_REPCHECK);
 
     /*
@@ -666,10 +656,9 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
 {
     DB *ldbp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret, t_ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     ret = 0;
 
     /*
@@ -885,9 +874,8 @@ static int __file_handle_cleanup(ENV *env)
  */
 int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_open_flags");
 
@@ -899,14 +887,10 @@ int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
  */
 int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int retry_ok)
 {
-    DB_THREAD_INFO *ip;
-    ENV *env;
-    REGINFO *infop;
-    uint32_t init_flags;
     int create_ok, rep_check, ret;
 
-    ip = NULL;
-    env = dbenv->env;
+    DB_THREAD_INFO *ip = NULL;
+    ENV *env = dbenv->env;
     rep_check = 0;
 
     /* Convert the DB_ENV->open flags to internal flags. */
@@ -928,7 +912,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * not the ones to create the environment, our flags will be updated
      * to match the existing environment.
      */
-    init_flags = 0;
+    uint32_t init_flags = 0;
     if (flags_isset(flags, DB_INIT_CDB))
         fld_set(&(init_flags), DB_INITENV_CDB);
     if (f_isset(dbenv->flags, DB_ENV_CDB_ALLDB))
@@ -992,7 +976,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      */
     env_set_flags(env, ENV_OPEN_CALLED);
 
-    infop = env->env_reginfo;
+    REGINFO *infop = env->env_reginfo;
 
     /*
      * Initialize the mutex regions first before ENV_ENTER().

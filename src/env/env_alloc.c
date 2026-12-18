@@ -113,12 +113,9 @@ static void __env_size_insert(ALLOC_LAYOUT *, ALLOC_ELEMENT *);
  */
 void __env_alloc_init(REGINFO *infop, size_t size)
 {
-    ALLOC_ELEMENT *elp;
-    ALLOC_LAYOUT *head;
-    ENV *env;
     u_int i;
 
-    env = infop->env;
+    ENV *env = infop->env;
 
     /* No initialization needed for heap memory regions. */
     if (env_isset_flags(env, ENV_PRIVATE))
@@ -127,7 +124,7 @@ void __env_alloc_init(REGINFO *infop, size_t size)
     /*
      * The first chunk of memory is the ALLOC_LAYOUT structure.
      */
-    head = infop->head;
+    ALLOC_LAYOUT *head = infop->head;
     memset(head, 0, sizeof(*head));
     SH_TAILQ_INIT(&head->addrq);
     for (i = 0; i < DB_SIZE_Q_COUNT; ++i)
@@ -136,7 +133,7 @@ void __env_alloc_init(REGINFO *infop, size_t size)
     /*
      * The rest of the memory is the first available chunk.
      */
-    elp = (ALLOC_ELEMENT *)((uint8_t *)head + sizeof(ALLOC_LAYOUT));
+    ALLOC_ELEMENT *elp = (ALLOC_ELEMENT *)((uint8_t *)head + sizeof(ALLOC_LAYOUT));
     elp->len = size - sizeof(ALLOC_LAYOUT);
     elp->ulen = 0;
 
@@ -352,12 +349,11 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
 {
     ALLOC_ELEMENT *elp, *elp_tmp;
     ALLOC_LAYOUT *head;
-    ENV *env;
     SIZEQ_HEAD *q;
     size_t len;
     uint8_t i, *p;
 
-    env = infop->env;
+    ENV *env = infop->env;
 
     /* In a private region, we call free. */
     if (env_isset_flags(env, ENV_PRIVATE)) {
@@ -442,20 +438,18 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
 int __env_alloc_extend(REGINFO *infop, void *ptr, size_t *lenp)
 {
     ALLOC_ELEMENT *elp, *elp_tmp;
-    ALLOC_LAYOUT *head;
-    ENV *env;
     SIZEQ_HEAD *q;
     size_t len, tlen;
     uint8_t i, *p;
     int ret;
 
-    env = infop->env;
+    ENV *env = infop->env;
 
     DB_ASSERT(env, !env_isset_flags(env, ENV_PRIVATE));
 
     MUTEX_REQUIRED(env, infop->mtx_alloc);
 
-    head = infop->head;
+    ALLOC_LAYOUT *head = infop->head;
 
     p = ptr;
     len = *lenp;
@@ -552,17 +546,14 @@ static void __env_size_insert(ALLOC_LAYOUT *head, ALLOC_ELEMENT *elp)
  */
 int __env_region_extend(ENV *env, REGINFO *infop)
 {
-    ALLOC_ELEMENT *elp;
-    REGION *rp;
-    int ret;
 
     DB_ASSERT(env, !env_isset_flags(env, ENV_PRIVATE));
 
-    ret = 0;
-    rp = infop->rp;
+    int ret = 0;
+    REGION *rp = infop->rp;
     if (rp->size >= rp->max)
         return ENOMEM;
-    elp = (ALLOC_ELEMENT *)((uint8_t *)infop->addr + rp->size);
+    ALLOC_ELEMENT *elp = (ALLOC_ELEMENT *)((uint8_t *)infop->addr + rp->size);
     if (rp->size + rp->alloc > rp->max)
         rp->alloc = rp->max - rp->size;
     rp->size += rp->alloc;
@@ -631,12 +622,10 @@ void *__env_get_chunk(REGINFO *infop, void **nextp, uintmax_t *sizep)
 void __env_alloc_print(REGINFO *infop, uint32_t flags)
 {
     ALLOC_ELEMENT *elp;
-    ALLOC_LAYOUT *head;
-    ENV *env;
     u_int i;
 
-    env = infop->env;
-    head = infop->head;
+    ENV *env = infop->env;
+    ALLOC_LAYOUT *head = infop->head;
 
     if (env_isset_flags(env, ENV_PRIVATE))
         return;

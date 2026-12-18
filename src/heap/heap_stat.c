@@ -20,22 +20,16 @@
  */
 int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
 {
-    DB *dbp;
-    DB_HEAP_STAT *sp;
     DB_LOCK metalock;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    HEAPMETA *meta;
-    db_pgno_t metapgno;
     int ret, t_ret, write_meta;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
-    meta = NULL;
+    HEAPMETA *meta = NULL;
     lock_init(&metalock);
-    mpf = dbp->mpf;
-    sp = NULL;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    DB_HEAP_STAT *sp = NULL;
     ret = t_ret = write_meta = 0;
 
     /* Allocate and clear the structure. */
@@ -44,7 +38,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
     memset(sp, 0, sizeof(*sp));
 
     /* Get the metadata page for the entire database. */
-    metapgno = PGNO_BASE_MD;
+    db_pgno_t metapgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, 0, metapgno, DB_LOCK_READ, 0, &metalock)) != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &metapgno, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
@@ -107,13 +101,11 @@ err: /* Discard metadata page. */
  */
 int __heap_stat_print(DBC *dbc, uint32_t flags)
 {
-    DB *dbp;
     DB_HEAP_STAT *sp;
-    ENV *env;
     int ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     if ((ret = __heap_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)
         return ret;
@@ -149,13 +141,11 @@ void __heap_print_cursor(DBC *dbc __attribute__((unused)))
  */
 int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 {
-    DB *dbp;
-    DB_HEAP_STAT *sp;
     HEAPHDR *hdr;
     int i;
 
-    dbp = dbc->dbp;
-    sp = cookie;
+    DB *dbp = dbc->dbp;
+    DB_HEAP_STAT *sp = cookie;
     *putp = 0;
 
     switch (page_get_type(h)) {
@@ -196,17 +186,14 @@ uint32_t flags;
  */
 int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), void *cookie)
 {
-    DB *dbp;
     DB_LOCK lock;
-    DB_MPOOLFILE *mpf;
     PAGE *h;
-    db_pgno_t pgno;
     int already_put, ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     lock_init(&lock);
-    pgno = FIRST_HEAP_DPAGE;
+    db_pgno_t pgno = FIRST_HEAP_DPAGE;
 
     for (;;) {
         already_put = 0;

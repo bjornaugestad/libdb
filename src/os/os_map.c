@@ -23,7 +23,6 @@ static int __shm_mode(ENV *);
  */
 int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
 {
-    DB_ENV *dbenv;
     int create_ok, ret;
 
     /*
@@ -31,7 +30,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
      * so there must be a valid handle.
      */
     DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (DB_GLOBAL(gl_j_region_map) != NULL) {
         /*
@@ -211,8 +210,6 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
  */
 int __os_detach(ENV *env, REGINFO *infop, int destroy)
 {
-    DB_ENV *dbenv;
-    REGION *rp;
     int ret;
 
     /*
@@ -220,22 +217,21 @@ int __os_detach(ENV *env, REGINFO *infop, int destroy)
      * so there must be a valid handle.
      */
     DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
-    rp = infop->rp;
+    REGION *rp = infop->rp;
 
     /* If the user replaced the unmap call, call through their interface. */
     if (DB_GLOBAL(gl_j_region_unmap) != NULL)
         return (DB_GLOBAL(gl_j_region_unmap)(dbenv, infop->addr));
 
     if (env_isset_flags(env, ENV_SYSTEM_MEM)) {
-        int segid;
 
         /*
          * We may be about to remove the memory referenced by rp,
          * save the segment ID, and (optionally) wipe the original.
          */
-        segid = rp->segid;
+        int segid = rp->segid;
         if (destroy)
             rp->segid = INVALID_REGION_SEGID;
 
@@ -309,7 +305,6 @@ int __os_mapfile(ENV *env, char *path, DB_FH *fhp, size_t len, int is_rdonly, vo
  */
 int __os_unmapfile(ENV *env, void *addr, size_t len)
 {
-    DB_ENV *dbenv;
     int ret;
 
     /*
@@ -317,7 +312,7 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
      * so there must be a valid handle.
      */
     DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR("0124", "fileops: munmap"));
@@ -343,7 +338,6 @@ int __os_unmapfile(ENV *env, void *addr, size_t len)
 static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region __attribute__((unused)), int is_rdonly,
     void **addrp)
 {
-    DB_ENV *dbenv;
     int flags, prot, ret;
     void *p;
 
@@ -352,7 +346,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      * so there must be a valid handle.
      */
     DB_ASSERT(env, env != NULL && env->env_dbenv != NULL);
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0125", "fileops: mmap %s", "%s"), path);
@@ -464,13 +458,12 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
  */
 static int __shm_mode(ENV *env)
 {
-    int mode;
 
     /* Default to r/w owner, r/w group. */
     if (env->env_db_mode == 0)
         return SHM_R | SHM_W | SHM_R >> 3 | SHM_W >> 3;
 
-    mode = 0;
+    int mode = 0;
     if (env->env_db_mode & S_IRUSR)
         mode |= SHM_R;
     if (env->env_db_mode & S_IWUSR)

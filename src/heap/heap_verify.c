@@ -23,7 +23,6 @@ static int __heap_verify_offset_cmp(const void *, const void *);
  */
 int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
-    HEAP *h;
     VRFY_PAGEINFO *pip;
     db_pgno_t last_pgno, max_pgno, npgs;
     int isbad, ret;
@@ -56,7 +55,7 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
      * Check that nregions is correct.  The last page in the database must
      * belong to the nregion-th page.
      */
-    h = (HEAP *)dbp->heap_internal;
+    HEAP *h = (HEAP *)dbp->heap_internal;
     h->region_size = meta->region_size;
     last_pgno = meta->dbmeta.last_pgno;
     /*
@@ -353,14 +352,12 @@ err:
  */
 static int __heap_safe_gsplit(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, DBT *dbt)
 {
-    DB_MPOOLFILE *mpf;
     HEAPSPLITHDR *hdr;
     int gotpg, ret, t_ret;
     uint32_t bufsz, reclen;
-    uint8_t *buf;
 
-    mpf = dbp->mpf;
-    buf = dbt->data;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    uint8_t *buf = dbt->data;
     bufsz = dbt->size;
     dbt->size = 0;
     ret = 0;
@@ -407,11 +404,10 @@ err:
 int __heap_meta2pgset(VRFY_DBINFO *vdp, HEAPMETA *heapmeta, DB *pgset)
 {
     db_pgno_t pgno, last;
-    int ret;
 
 
     last = heapmeta->dbmeta.last_pgno;
-    ret = 0;
+    int ret = 0;
 
     for (pgno = 1; pgno <= last; pgno++)
         if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0)

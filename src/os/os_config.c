@@ -24,9 +24,8 @@ int __os_fs_notzero(void)
  */
 int __os_support_direct_io(void)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
 
 #ifdef HAVE_O_DIRECT
     ret = 1;

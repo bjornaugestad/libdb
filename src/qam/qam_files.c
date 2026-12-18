@@ -367,15 +367,12 @@ err:
  */
 int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
 {
-    ENV *env;
-    QUEUE *qp;
-    size_t len;
     u_long extid, maxextid;
     int cnt, i, found, ret;
     char *buf, *dirbuf, **names;
 
-    env = dbp->env;
-    qp = (QUEUE *)dbp->q_internal;
+    ENV *env = dbp->env;
+    QUEUE *qp = (QUEUE *)dbp->q_internal;
     buf = dirbuf = NULL;
     names = NULL;
     cnt = 0;
@@ -393,7 +390,7 @@ int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
         goto err;
 
     /* Build the "__dbq.<name>." prefix that this queue's extents share. */
-    len = strlen(QUEUE_EXTENT_HEAD) + strlen(qp->name) + 1;
+    size_t len = strlen(QUEUE_EXTENT_HEAD) + strlen(qp->name) + 1;
     if ((ret = __os_malloc(env, len, &buf)) != 0)
         goto err;
     len = (size_t)snprintf(buf, len, QUEUE_EXTENT_HEAD, qp->name);
@@ -438,25 +435,19 @@ err:
  */
 int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
 {
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    MPFARRAY *array;
-    QUEUE *qp;
-    uint32_t extid, offset;
-    int ret;
 
-    ret = 0;
-    env = dbp->env;
-    qp = (QUEUE *)dbp->q_internal;
+    int ret = 0;
+    ENV *env = dbp->env;
+    QUEUE *qp = (QUEUE *)dbp->q_internal;
 
     if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
-    extid = QAM_PAGE_EXTENT(dbp, pgnoaddr);
-    array = &qp->array1;
+    uint32_t extid = QAM_PAGE_EXTENT(dbp, pgnoaddr);
+    MPFARRAY *array = &qp->array1;
     if (array->low_extent > extid || array->hi_extent < extid)
         array = &qp->array2;
-    offset = extid - array->low_extent;
+    uint32_t offset = extid - array->low_extent;
 
     DB_ASSERT(env, extid >= array->low_extent && offset < array->n_extent);
 
@@ -464,7 +455,7 @@ int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
     if (array->mpfarray[offset].pinref != 0)
         goto done;
 
-    mpf = array->mpfarray[offset].mpf;
+    DB_MPOOLFILE *mpf = array->mpfarray[offset].mpf;
     array->mpfarray[offset].mpf = NULL;
     ret = __memp_fclose(mpf, 0);
 
@@ -482,29 +473,23 @@ done:
  */
 int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
 {
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    MPFARRAY *array;
-    QUEUE *qp;
-    uint32_t extid, offset;
-    int ret;
 
-    qp = (QUEUE *)dbp->q_internal;
-    env = dbp->env;
-    ret = 0;
+    QUEUE *qp = (QUEUE *)dbp->q_internal;
+    ENV *env = dbp->env;
+    int ret = 0;
 
     if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
-    extid = QAM_PAGE_EXTENT(dbp, pgnoaddr);
-    array = &qp->array1;
+    uint32_t extid = QAM_PAGE_EXTENT(dbp, pgnoaddr);
+    MPFARRAY *array = &qp->array1;
     if (array->low_extent > extid || array->hi_extent < extid)
         array = &qp->array2;
-    offset = extid - array->low_extent;
+    uint32_t offset = extid - array->low_extent;
 
     DB_ASSERT(env, extid >= array->low_extent && offset < array->n_extent);
 
-    mpf = array->mpfarray[offset].mpf;
+    DB_MPOOLFILE *mpf = array->mpfarray[offset].mpf;
     /* This extent my already be marked for delete and closed. */
     if (mpf == NULL)
         goto err;
@@ -570,18 +555,14 @@ int __qam_sync(DB *dbp)
 int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
 {
     DBC *dbc;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
     QMETA *meta;
-    QUEUE *qp;
     size_t extent_cnt;
     db_recno_t i, current, first, stop, rec_extent;
-    QUEUE_FILELIST *fp;
     int ret;
 
-    env = dbp->env;
-    mpf = dbp->mpf;
-    qp = (QUEUE *)dbp->q_internal;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    QUEUE *qp = (QUEUE *)dbp->q_internal;
     *filelistp = NULL;
 
     if (qp->page_ext == 0)
@@ -621,7 +602,7 @@ int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
         return 0;
     if ((ret = __os_calloc(env, extent_cnt, sizeof(QUEUE_FILELIST), filelistp)) != 0)
         return ret;
-    fp = *filelistp;
+    QUEUE_FILELIST *fp = *filelistp;
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         return ret;
 
@@ -908,11 +889,10 @@ err:
  */
 int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
 {
-    QUEUE *qp;
     QUEUE_FILELIST *filelist, *fp;
     int ret;
 
-    qp = dbp->q_internal;
+    QUEUE *qp = dbp->q_internal;
     if (qp->page_ext == 0)
         return 0;
 

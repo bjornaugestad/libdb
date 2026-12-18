@@ -25,10 +25,9 @@ static int __mutex_stat(ENV *, DB_MUTEX_STAT **, uint32_t);
 int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_mutex_handle, "DB_ENV->mutex_stat", DB_INIT_MUTEX);
 
@@ -46,14 +45,12 @@ int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
  */
 static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
 {
-    DB_MUTEXMGR *mtxmgr;
-    DB_MUTEXREGION *mtxregion;
     DB_MUTEX_STAT *stats;
     int ret;
 
     *statp = NULL;
-    mtxmgr = env->env_mutex_handle;
-    mtxregion = mtxmgr->reginfo.primary;
+    DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
+    DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
 
     if ((ret = __os_umalloc(env, sizeof(DB_MUTEX_STAT), &stats)) != 0)
         return ret;
@@ -84,10 +81,9 @@ static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
 int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_mutex_handle, "DB_ENV->mutex_stat_print", DB_INIT_MUTEX);
 
@@ -106,10 +102,9 @@ int __mutex_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __mutex_stat_print(ENV *env, uint32_t flags)
 {
-    uint32_t orig_flags;
     int ret;
 
-    orig_flags = flags;
+    uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags == 0 || flags_isset(flags, DB_STAT_ALL)) {
         ret = __mutex_print_stats(env, orig_flags);
@@ -132,13 +127,12 @@ static void __mutex_print_summary(ENV *env)
     void *chunk;
     db_mutex_t i;
     uint32_t counts[MTX_MAX_ENTRY + 2];
-    uintmax_t size;
     int alloc_id;
 
     mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
     memset(counts, 0, sizeof(counts));
-    size = 0;
+    uintmax_t size = 0;
 
     if (env_isset_flags(env, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
@@ -229,17 +223,14 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         {DB_MUTEX_SELF_BLOCK, "self-block"}, {0, NULL}};
     DB_MSGBUF mb, *mbp;
     DB_MUTEX *mutexp;
-    DB_MUTEXMGR *mtxmgr;
-    DB_MUTEXREGION *mtxregion;
     db_mutex_t i;
-    uintmax_t size;
     void *chunk;
 
     DB_MSGBUF_INIT(&mb);
     mbp = &mb;
 
-    mtxmgr = env->env_mutex_handle;
-    mtxregion = mtxmgr->reginfo.primary;
+    DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
+    DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
 
     __db_print_reginfo(env, &mtxmgr->reginfo, "Mutex", flags);
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
@@ -258,7 +249,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
      */
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "mutex\twait/nowait, pct wait, holder, flags");
-    size = 0;
+    uintmax_t size = 0;
     if (env_isset_flags(env, ENV_PRIVATE)) {
         mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
         chunk = NULL;
@@ -478,14 +469,13 @@ static const char *__mutex_print_id(int alloc_id)
  */
 void __mutex_set_wait_info(ENV *env, db_mutex_t mutex, uintmax_t *waitp, uintmax_t *nowaitp)
 {
-    DB_MUTEX *mutexp;
 
     if (mutex == MUTEX_INVALID) {
         *waitp = 0;
         *nowaitp = 0;
         return;
     }
-    mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
 
     *waitp = mutexp->mutex_set_wait;
     *nowaitp = mutexp->mutex_set_nowait;
@@ -496,12 +486,11 @@ void __mutex_set_wait_info(ENV *env, db_mutex_t mutex, uintmax_t *waitp, uintmax
  */
 void __mutex_clear(ENV *env, db_mutex_t mutex)
 {
-    DB_MUTEX *mutexp;
 
     if (!MUTEX_ON(env))
         return;
 
-    mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
 
     mutexp->mutex_set_wait = mutexp->mutex_set_nowait = 0;
     mutexp->mutex_set_rd_wait = mutexp->mutex_set_rd_nowait = 0;

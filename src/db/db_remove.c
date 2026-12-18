@@ -27,13 +27,11 @@ static int __db_subdb_remove __P((DB *, DB_THREAD_INFO *, DB_TXN *, const char *
 int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
 {
-    DB *dbp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret, txn_local;
 
-    dbp = NULL;
-    env = dbenv->env;
+    DB *dbp = NULL;
+    ENV *env = dbenv->env;
     txn_local = 0;
     handle_check = 0;
 
@@ -134,10 +132,9 @@ err:
 int __db_remove_pp(DB *dbp, const char *name, const char *subdb, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /*
      * Validate arguments, continuing to destroy the handle on failure.
@@ -201,11 +198,10 @@ int __db_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, cons
 int __db_remove_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
 {
-    ENV *env;
     int ret;
     char *real_name, *tmpname;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     real_name = tmpname = NULL;
 
     if (name == NULL && subdb == NULL) {
@@ -273,13 +269,11 @@ err:
 int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
 {
     DBT fid_dbt, name_dbt;
-    DB_LOCKER *locker;
     DB_LSN lsn;
-    ENV *env;
     int ret;
 
-    env = dbp->env;
-    locker = NULL;
+    ENV *env = dbp->env;
+    DB_LOCKER *locker = NULL;
 
     DB_ASSERT(env, name != NULL);
 
@@ -400,12 +394,10 @@ err:
 static int __db_dbtxn_remove(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     const char *subdb)
 {
-    ENV *env;
     int ret;
-    char *tmpname;
 
-    env = dbp->env;
-    tmpname = NULL;
+    ENV *env = dbp->env;
+    char *tmpname = NULL;
 
     /*
      * This is a transactional remove, so we have to keep the name

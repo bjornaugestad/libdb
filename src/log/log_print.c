@@ -271,8 +271,6 @@ pr_data:
 static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
 {
     __dbreg_register_args *argp;
-    DB *dbp;
-    DB_ENTRY *dbe;
     int ret;
 
     if ((ret = __dbreg_register_read(env, recbuf->data, &argp)) != 0)
@@ -281,8 +279,8 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
     if (dblp->dbentry_cnt <= argp->fileid &&
         (ret = __dbreg_add_dbentry(env, dblp, NULL, argp->fileid)) != 0)
         goto err;
-    dbe = &dblp->dbentry[argp->fileid];
-    dbp = dbe->dbp;
+    DB_ENTRY *dbe = &dblp->dbentry[argp->fileid];
+    DB *dbp = dbe->dbp;
 
     switch (fld_isset(argp->opcode, DBREG_OP_MASK)) {
     case DBREG_CHKPNT:

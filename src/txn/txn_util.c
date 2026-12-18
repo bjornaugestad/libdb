@@ -54,9 +54,8 @@ static void __clear_fe_watermark(DB_TXN *, DB *);
 int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
 {
     int ret;
-    TXN_EVENT *e;
 
-    e = NULL;
+    TXN_EVENT *e = NULL;
     if ((ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e)) != 0)
         return ret;
 
@@ -74,9 +73,8 @@ int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
 int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int inmem)
 {
     int ret;
-    TXN_EVENT *e;
 
-    e = NULL;
+    TXN_EVENT *e = NULL;
     if ((ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e)) != 0)
         return ret;
 
@@ -132,12 +130,11 @@ void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
 int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *locker)
 {
     int ret;
-    TXN_EVENT *e;
 
     if (!LOCKING_ON(env))
         return 0;
 
-    e = NULL;
+    TXN_EVENT *e = NULL;
     if ((ret = __os_calloc(env, 1, sizeof(TXN_EVENT), &e)) != 0)
         return ret;
 
@@ -352,16 +349,14 @@ dofree:
  */
 int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
 {
-    DB_LOG *dblp;
-    DB_TXNMGR *mgr;
     TXN_DETAIL *td;
     roff_t fname_off, *np, *ldbs;
     uint32_t i;
 
     if ((td = txn->td) == NULL)
         return 0;
-    mgr = env->env_tx_handle;
-    dblp = env->env_lg_handle;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_LOG *dblp = env->env_lg_handle;
     fname_off = R_OFFSET(&dblp->reginfo, fname);
     ldbs = R_ADDR(&mgr->reginfo, td->log_dbs);
     for (i = 0, np = ldbs; i < td->nlog_dbs; i++, np++)
@@ -372,19 +367,16 @@ int __txn_fname_recorded(ENV *env, DB_TXN *txn, FNAME *fname)
 
 int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
 {
-    DB_LOG *dblp;
-    DB_TXNMGR *mgr;
     TXN_DETAIL *td;
-    roff_t fname_off;
     roff_t *np, *ldbs;
     uint32_t i;
     int ret;
 
     if ((td = txn->td) == NULL)
         return 0;
-    mgr = env->env_tx_handle;
-    dblp = env->env_lg_handle;
-    fname_off = R_OFFSET(&dblp->reginfo, fname);
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_LOG *dblp = env->env_lg_handle;
+    roff_t fname_off = R_OFFSET(&dblp->reginfo, fname);
 
     /* See if we already have a ref to this DB handle. */
     ldbs = R_ADDR(&mgr->reginfo, td->log_dbs);
@@ -422,26 +414,21 @@ int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
  */
 int __txn_dref_fname(ENV *env, DB_TXN *txn)
 {
-    DB_LOG *dblp;
-    DB_TXNMGR *mgr;
     FNAME *fname;
-    roff_t *np;
-    TXN_DETAIL *ptd, *td;
     uint32_t i;
-    int ret;
 
-    td = txn->td;
+    TXN_DETAIL *td = txn->td;
 
     if (td->nlog_dbs == 0)
         return 0;
 
-    mgr = env->env_tx_handle;
-    dblp = env->env_lg_handle;
-    ret = 0;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_LOG *dblp = env->env_lg_handle;
+    int ret = 0;
 
-    ptd = txn->parent != NULL ? txn->parent->td : NULL;
+    TXN_DETAIL *ptd = txn->parent != NULL ? txn->parent->td : NULL;
 
-    np = R_ADDR(&mgr->reginfo, td->log_dbs);
+    roff_t *np = R_ADDR(&mgr->reginfo, td->log_dbs);
     /*
      * The order in which FNAMEs are cleaned up matters.  Cleaning up
      * in the wrong order can result in database handles leaking.  If
@@ -491,9 +478,8 @@ int __txn_dref_fname(ENV *env, DB_TXN *txn)
  */
 static void __clear_fe_watermark(DB_TXN *txn, DB *db)
 {
-    MPOOLFILE *mpf;
 
-    mpf = db->mpf->mfp;
+    MPOOLFILE *mpf = db->mpf->mfp;
     mpf->fe_watermark = PGNO_INVALID;
     mpf->fe_txnid = 0U;
     mpf->fe_nlws = 0U;
@@ -542,12 +528,11 @@ void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
  */
 void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
 {
-    MPOOLFILE *mfp;
 
     if (txn == NULL || !f_isset(txn->flags, TXN_BULK))
         return;
 
-    mfp = db->mpf->mfp;
+    MPOOLFILE *mfp = db->mpf->mfp;
     /* If the watermark is already set, there's nothing to do. */
     if (mfp->fe_watermark != PGNO_INVALID) {
 #ifdef DIAGNOSTIC
@@ -570,10 +555,9 @@ void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
 int __txn_flush_fe_files(DB_TXN *txn)
 {
     DB *db;
-    ENV *env;
     int ret;
 
-    env = txn->mgrp->env;
+    ENV *env = txn->mgrp->env;
 
     DB_ASSERT(env, txn->mgrp != NULL);
     DB_ASSERT(env, env != NULL);
@@ -601,15 +585,13 @@ int __txn_flush_fe_files(DB_TXN *txn)
  */
 int __txn_pg_above_fe_watermark(DB_TXN *txn, MPOOLFILE *mpf, db_pgno_t pgno)
 {
-    ENV *env;
-    int skip;
 
     if (txn == NULL || (!f_isset(txn->flags, TXN_BULK)) || mpf->fe_watermark == PGNO_INVALID)
         return 0;
 
-    env = txn->mgrp->env;
+    ENV *env = txn->mgrp->env;
 
-    skip = 0;
+    int skip = 0;
     TXN_SYSTEM_LOCK(env);
     if (((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_hotbackup > 0)
         skip = 1;

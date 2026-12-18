@@ -21,18 +21,13 @@
 int __crypto_region_init(ENV *env)
 {
     CIPHER *cipher;
-    DB_CIPHER *db_cipher;
-    DB_ENV *dbenv;
-    REGENV *renv;
-    REGINFO *infop;
     char *sh_passwd;
-    int ret;
 
-    dbenv = env->env_dbenv;
-    infop = env->env_reginfo;
-    renv = infop->primary;
-    db_cipher = env->env_crypto_handle;
-    ret = 0;
+    DB_ENV *dbenv = env->env_dbenv;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
+    DB_CIPHER *db_cipher = env->env_crypto_handle;
+    int ret = 0;
 
     if (renv->cipher_off == INVALID_ROFF) {
         if (!CRYPTO_ON(env))
@@ -117,11 +112,8 @@ int __crypto_region_init(ENV *env)
  */
 int __crypto_env_close(ENV *env)
 {
-    DB_CIPHER *db_cipher;
-    DB_ENV *dbenv;
-    int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (dbenv->passwd != NULL) {
         memset(dbenv->passwd, 0xff, dbenv->passwd_len - 1);
@@ -132,8 +124,8 @@ int __crypto_env_close(ENV *env)
     if (!CRYPTO_ON(env))
         return 0;
 
-    ret = 0;
-    db_cipher = env->env_crypto_handle;
+    int ret = 0;
+    DB_CIPHER *db_cipher = env->env_crypto_handle;
     if (!f_isset(db_cipher->flags, CIPHER_ANY))
         ret = db_cipher->close(env, db_cipher->data);
     __os_free(db_cipher);
@@ -178,9 +170,8 @@ int __crypto_env_refresh(ENV *env)
  */
 int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     if (!CRYPTO_ON(env)) {
         __db_errx(env, DB_STR("0177", "No cipher structure given"));
         return EINVAL;
@@ -206,10 +197,8 @@ int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
 int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
 {
     DB dummydb;
-    DBMETA *meta;
     DB_CIPHER *db_cipher;
     size_t pg_off;
-    int ret;
     uint8_t *iv;
 
     /*
@@ -223,8 +212,8 @@ int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
         dbp = &dummydb;
     }
 
-    ret = 0;
-    meta = (DBMETA *)mbuf;
+    int ret = 0;
+    DBMETA *meta = (DBMETA *)mbuf;
 
     /*
      * !!!
@@ -352,17 +341,13 @@ alg_retry:
  */
 int __crypto_set_passwd(ENV *env_src, ENV *env_dest)
 {
-    CIPHER *cipher;
-    REGENV *renv;
-    REGINFO *infop;
-    char *sh_passwd;
 
-    infop = env_src->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env_src->env_reginfo;
+    REGENV *renv = infop->primary;
 
     DB_ASSERT(env_src, CRYPTO_ON(env_src));
 
-    cipher = R_ADDR(infop, renv->cipher_off);
-    sh_passwd = R_ADDR(infop, cipher->passwd);
+    CIPHER *cipher = R_ADDR(infop, renv->cipher_off);
+    char *sh_passwd = R_ADDR(infop, cipher->passwd);
     return (__env_set_encrypt(env_dest->env_dbenv, sh_passwd, DB_ENCRYPT_AES));
 }

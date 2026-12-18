@@ -70,8 +70,6 @@ static int __ham_get_clist_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, v
  */
 int __ham_quick_delete(DBC *dbc)
 {
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     int ret, t_ret;
 
     /*
@@ -98,8 +96,8 @@ int __ham_quick_delete(DBC *dbc)
     DB_ASSERT(dbc->env, !f_isset((dbc->dbp)->flags, DB_AM_SECONDARY));
     DB_ASSERT(dbc->env, !DB_IS_PRIMARY(dbc->dbp));
 
-    hcp = (HASH_CURSOR *)dbc->internal;
-    mpf = dbc->dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    DB_MPOOLFILE *mpf = dbc->dbp->mpf;
     if ((ret = __ham_get_meta(dbc)) != 0)
         return ret;
 
@@ -130,11 +128,10 @@ int __ham_quick_delete(DBC *dbc)
  */
 int __hamc_init(DBC *dbc)
 {
-    ENV *env;
     HASH_CURSOR *new_curs;
     int ret;
 
-    env = dbc->env;
+    ENV *env = dbc->env;
     if ((ret = __os_calloc(env, 1, sizeof(struct cursor_t), &new_curs)) != 0)
         return ret;
     if ((ret = __os_malloc(env, dbc->dbp->pgsize, &new_curs->split_buf)) != 0) {
@@ -168,15 +165,13 @@ int __hamc_init(DBC *dbc)
 static int __hamc_close(DBC *dbc, db_pgno_t root_pgno,
     int *rmroot __attribute__((unused)))
 {
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     HKEYDATA *dp;
     db_lockmode_t lock_mode;
     int doroot, gotmeta, ret, t_ret;
 
-    mpf = dbc->dbp->mpf;
+    DB_MPOOLFILE *mpf = dbc->dbp->mpf;
     doroot = gotmeta = ret = 0;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     /* Check for off page dups. */
     if (dbc->internal->opd != NULL) {
@@ -231,9 +226,8 @@ done:
  */
 static int __hamc_destroy(DBC *dbc)
 {
-    HASH_CURSOR *hcp;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if (hcp->split_buf != NULL)
         __os_free(hcp->split_buf);
     __os_free(hcp);
@@ -246,19 +240,15 @@ static int __hamc_destroy(DBC *dbc)
  */
 int __hamc_count( DBC *dbc, db_recno_t *recnop)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     db_indx_t len;
-    db_recno_t recno;
     int ret, t_ret;
     uint8_t *p, *pend;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
-    recno = 0;
+    db_recno_t recno = 0;
 
     if ((ret = __ham_get_cpage(dbc, DB_LOCK_READ)) != 0)
         return ret;
@@ -306,12 +296,10 @@ err:
  */
 int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
 {
-    ENV *env;
-    HASH_CURSOR *hcp, *ohcp;
 
-    env = dbc->env;
-    hcp = (HASH_CURSOR *)dbc->internal;
-    ohcp = (HASH_CURSOR *)other_dbc->internal;
+    ENV *env = dbc->env;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *ohcp = (HASH_CURSOR *)other_dbc->internal;
 
     DB_ASSERT(env, hcp->pgno == ohcp->pgno);
     DB_ASSERT(env, hcp->indx == ohcp->indx);
@@ -327,15 +315,12 @@ int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
 
 static int __hamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
-    DB *dbp;
     DBT repldbt;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if (f_isset(hcp->flags, H_DELETED))
         return DB_NOTFOUND;
@@ -394,10 +379,9 @@ out:
  */
 int __hamc_dup(DBC *orig_dbc, DBC *new_dbc)
 {
-    HASH_CURSOR *orig, *new;
 
-    orig = (HASH_CURSOR *)orig_dbc->internal;
-    new = (HASH_CURSOR *)new_dbc->internal;
+    HASH_CURSOR *orig = (HASH_CURSOR *)orig_dbc->internal;
+    HASH_CURSOR *new = (HASH_CURSOR *)new_dbc->internal;
 
     new->bucket = orig->bucket;
     new->lbucket = orig->lbucket;
@@ -415,17 +399,13 @@ int __hamc_dup(DBC *orig_dbc, DBC *new_dbc)
 
 static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    HASH_CURSOR *hcp;
     db_lockmode_t lock_type;
     int ret, t_ret;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
     /* Clear OR'd in additional bits so we can check for flag equality. */
     if (f_isset(dbc->flags, DBC_RMW))
@@ -587,12 +567,8 @@ err:
  */
 static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *cp;
     PAGE *pg;
     db_indx_t dup_len, dup_off, dup_tlen, indx, *inp;
-    db_lockmode_t lock_mode;
     db_pgno_t pgno;
     int32_t *endp, *offp, *saveoff;
     uint32_t key_off, key_size, pagesize, size, space;
@@ -604,10 +580,10 @@ static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
     key_off = 0;
     dup_len = dup_off = dup_tlen = 0;
     size = 0;
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     pagesize = dbp->pgsize;
-    mpf = dbp->mpf;
-    cp = (HASH_CURSOR *)dbc->internal;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *cp = (HASH_CURSOR *)dbc->internal;
     is_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
     next_key = is_key && flags_isset(flags, DB_OPFLAGS_MASK) != DB_NEXT_DUP;
     no_dup = flags_isset(flags, DB_OPFLAGS_MASK) == DB_NEXT_NODUP;
@@ -624,7 +600,7 @@ static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
     offp = endp;
 
     key_size = 0;
-    lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+    db_lockmode_t lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
 
 next_pg:
     need_pg = 1;
@@ -952,16 +928,13 @@ get_space:
 
 static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    DB *dbp;
     DBT tmp_val, *myval;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     uint32_t nbytes;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if (f_isset(hcp->flags, H_DELETED) && flags != DB_KEYFIRST && flags != DB_KEYLAST &&
         flags != DB_OVERWRITE_DUP)
@@ -1080,21 +1053,16 @@ err1:
  */
 int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
-    HMETA *hdr;
-    PAGE *h;
     db_pgno_t maxpgno, stoppgno;
     int drop_segment, ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    h = NULL;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    PAGE *h = NULL;
     if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
         return ret;
-    hcp = (HASH_CURSOR *)dbc->internal;
-    hdr = hcp->hdr;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    HMETA *hdr = hcp->hdr;
 
     if ((ret = __ham_merge_pages(dbc, hdr->max_bucket & hdr->low_mask, hdr->max_bucket, c_data)) != 0)
         return ret;
@@ -1137,30 +1105,24 @@ err:
 
 static int __ham_expand_table(DBC *dbc)
 {
-    DB *dbp;
-    DBMETA *mmeta;
     DB_LOCK metalock;
     DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
-    PAGE *h;
     db_pgno_t pgno, mpgno;
-    uint32_t logn, newalloc, new_bucket, old_bucket;
     int got_meta, new_double, ret, t_ret;
 
     LOCK_CHECK_OFF(dbc->thread_info);
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if ((ret = __ham_dirty_meta(dbc, 0)) != 0)
         return ret;
 
     lock_init(&metalock);
-    mmeta = (DBMETA *)hcp->hdr;
+    DBMETA *mmeta = (DBMETA *)hcp->hdr;
     mpgno = mmeta->pgno;
-    h = NULL;
-    newalloc = 0;
+    PAGE *h = NULL;
+    uint32_t newalloc = 0;
     got_meta = 0;
 
     /*
@@ -1181,11 +1143,11 @@ static int __ham_expand_table(DBC *dbc)
      * been allocated, then we know it's LSN (0,0).
      */
 
-    new_bucket = hcp->hdr->max_bucket + 1;
-    old_bucket = new_bucket & hcp->hdr->low_mask;
+    uint32_t new_bucket = hcp->hdr->max_bucket + 1;
+    uint32_t old_bucket = new_bucket & hcp->hdr->low_mask;
 
     new_double = hcp->hdr->max_bucket == hcp->hdr->high_mask;
-    logn = __db_log2(new_bucket);
+    uint32_t logn = __db_log2(new_bucket);
 
     if (!new_double || hcp->hdr->spares[logn + 1] != PGNO_INVALID) {
         /* Page exists; get it so we can get its LSN */
@@ -1287,18 +1249,14 @@ err:
 
 uint32_t __ham_call_hash(DBC *dbc, uint8_t *k, uint32_t len)
 {
-    DB *dbp;
-    HASH *hashp;
-    HASH_CURSOR *hcp;
-    uint32_t n, bucket;
 
-    dbp = dbc->dbp;
-    hcp = (HASH_CURSOR *)dbc->internal;
-    hashp = dbp->h_internal;
+    DB *dbp = dbc->dbp;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    HASH *hashp = dbp->h_internal;
 
-    n = (uint32_t)(hashp->h_hash(dbp, k, len));
+    uint32_t n = (uint32_t)(hashp->h_hash(dbp, k, len));
 
-    bucket = n & hcp->hdr->high_mask;
+    uint32_t bucket = n & hcp->hdr->high_mask;
     if (bucket > hcp->hdr->max_bucket)
         bucket = bucket & hcp->hdr->low_mask;
     return bucket;
@@ -1310,11 +1268,7 @@ uint32_t __ham_call_hash(DBC *dbc, uint8_t *k, uint32_t len)
  */
 static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
 {
-    DB *dbp;
     DBT *myval, tmp_val;
-    HASH_CURSOR *hcp;
-    PAGE *pp;
-    db_indx_t ndx;
     db_pgno_t pgno;
     uint32_t off, tlen;
     uint8_t *hk, type;
@@ -1322,11 +1276,11 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
     db_indx_t len;
 
     /* Check for duplicate and return the first one. */
-    dbp = dbc->dbp;
-    hcp = (HASH_CURSOR *)dbc->internal;
-    ndx = H_DATAINDEX(hcp->indx);
+    DB *dbp = dbc->dbp;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    db_indx_t ndx = H_DATAINDEX(hcp->indx);
     type = HPAGE_TYPE(dbp, hcp->page, ndx);
-    pp = hcp->page;
+    PAGE *pp = hcp->page;
     myval = val;
 
     /*
@@ -1493,19 +1447,16 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
  */
 int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
 {
-    DB *dbp;
     DBT *myval, tmp_val, tmp_val2;
-    ENV *env;
-    HASH_CURSOR *hcp;
     void *newrec;
     uint8_t *hk, *p;
     uint32_t len, nondup_size;
     db_indx_t newsize;
     int ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if (f_isset(hcp->flags, H_ISDUP)) {
         /*
          * This is an overwrite of a duplicate. We should never
@@ -1696,14 +1647,12 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
  */
 int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode, db_pgno_t *pgnop)
 {
-    DB *dbp;
-    HASH_CURSOR *hcp;
     db_pgno_t next_pgno;
     int match, ret;
     uint8_t *dk;
 
-    dbp = dbc->dbp;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     /*
      * Set up cursor so that we're looking for space to add an item
@@ -1799,12 +1748,11 @@ static int __hamc_update_getorder(DBC *cp, DBC *dbc, uint32_t *orderp,
     db_pgno_t pgno __attribute__((unused)), uint32_t is_dup,
     void *args __attribute__((unused)))
 {
-    HASH_CURSOR *hcp, *lcp;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if (cp == dbc || cp->dbtype != DB_HASH)
         return 0;
-    lcp = (HASH_CURSOR *)cp->internal;
+    HASH_CURSOR *lcp = (HASH_CURSOR *)cp->internal;
     if (f_isset(lcp->flags, H_DELETED) && hcp->pgno == lcp->pgno && hcp->indx == lcp->indx &&
         *orderp < lcp->order && (!is_dup || hcp->dup_off == lcp->dup_off) &&
         !MVCC_SKIP_CURADJ(cp, lcp->pgno))
@@ -1820,19 +1768,17 @@ struct __hamc_update_setorder_args {
 static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
     db_pgno_t pgno __attribute__((unused)), uint32_t is_dup, void *vargs)
 {
-    HASH_CURSOR *hcp, *lcp;
-    struct __hamc_update_setorder_args *args;
 
     if (cp == dbc || cp->dbtype != DB_HASH)
         return 0;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
-    lcp = (HASH_CURSOR *)cp->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *lcp = (HASH_CURSOR *)cp->internal;
 
     if (lcp->pgno != hcp->pgno || lcp->indx == NDX_INVALID || MVCC_SKIP_CURADJ(cp, lcp->pgno))
         return 0;
 
-    args = vargs;
+    struct __hamc_update_setorder_args *args = vargs;
     /*
      * We're about to move things out from under this
      * cursor.  Clear any cached streaming information.
@@ -1920,15 +1866,13 @@ static int __hamc_update_setorder(DBC *cp, DBC *dbc, uint32_t *foundp,
 
 int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
 {
-    DB *dbp;
     DB_LSN lsn;
-    HASH_CURSOR *hcp;
     int ret;
     uint32_t found;
     struct __hamc_update_setorder_args args;
 
-    dbp = dbc->dbp;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     /*
      * Adjustment will only be logged if this is a subtransaction.
@@ -1996,9 +1940,8 @@ static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     void *vargs)
 {
     int ret;
-    struct __ham_get_clist_args *args;
 
-    args = vargs;
+    struct __ham_get_clist_args *args = vargs;
     /*
      * We match if dbc->pgno matches the specified
      * pgno, and if either the dbc->indx matches
@@ -2024,12 +1967,11 @@ static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
  */
 int __ham_get_clist(DB *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
 {
-    ENV *env;
     int ret;
     uint32_t count;
     struct __ham_get_clist_args args;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     args.listp = NULL;
     args.nalloc = args.nused = 0;
 
@@ -2050,8 +1992,6 @@ int __ham_get_clist(DB *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
 static int __hamc_writelock( DBC *dbc)
 {
     DB_LOCK tmp_lock;
-    HASH_CURSOR *hcp;
-    int ret;
 
     /*
      * All we need do is acquire the lock and let the off-page
@@ -2060,8 +2000,8 @@ static int __hamc_writelock( DBC *dbc)
     if (!STD_LOCKING(dbc))
         return 0;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
-    ret = 0;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    int ret = 0;
     if ((!lock_isset(&hcp->lock) || hcp->lock_mode != DB_LOCK_WRITE)) {
         tmp_lock = hcp->lock;
         if ((ret = __ham_lock_bucket(dbc, DB_LOCK_WRITE)) == 0 && tmp_lock.mode != DB_LOCK_WWRITE)

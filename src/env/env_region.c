@@ -577,11 +577,9 @@ retry: /* Close any open file handle. */
  */
 int __env_turn_on(ENV *env)
 {
-    REGENV *renv;
-    REGINFO *infop;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
 
     /* If we didn't create the region, there's no need for further work. */
     if (!f_isset(infop->flags, REGION_CREATE))
@@ -601,8 +599,6 @@ int __env_turn_on(ENV *env)
  */
 int __env_turn_off(ENV *env, uint32_t flags)
 {
-    REGENV *renv;
-    REGINFO *infop;
     int ret, t_ret;
 
     ret = 0;
@@ -616,8 +612,8 @@ int __env_turn_off(ENV *env, uint32_t flags)
     if (__env_attach(env, NULL, 0, 1) != 0)
         return 0;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
 
     if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -666,12 +662,10 @@ void __env_panic_set(ENV *env, int on)
  */
 int __env_ref_increment(ENV *env)
 {
-    REGENV *renv;
-    REGINFO *infop;
     int ret;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
 
     /* If we're creating the primary region, allocate a mutex. */
     if (f_isset(infop->flags, REGION_CREATE)) {
@@ -696,14 +690,13 @@ int __env_ref_increment(ENV *env)
  */
 int __env_ref_decrement(ENV *env)
 {
-    REGENV *renv;
     REGINFO *infop;
 
     /* Be cautious -- we may not have an environment. */
     if ((infop = env->env_reginfo) == NULL)
         return 0;
 
-    renv = infop->primary;
+    REGENV *renv = infop->primary;
 
     /* Even if we have an environment, may not have reference counted it. */
     if (env_isset_flags(env, ENV_REF_COUNTED)) {
@@ -731,13 +724,10 @@ int __env_ref_decrement(ENV *env)
  */
 int __env_ref_get(DB_ENV *dbenv, uint32_t *countp)
 {
-    ENV *env;
-    REGENV *renv;
-    REGINFO *infop;
 
-    env = dbenv->env;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    ENV *env = dbenv->env;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     *countp = renv->refcnt;
     return 0;
 }
@@ -747,13 +737,11 @@ int __env_ref_get(DB_ENV *dbenv, uint32_t *countp)
  */
 int __env_detach(ENV *env, int destroy)
 {
-    REGENV *renv;
-    REGINFO *infop;
     REGION rp;
     int ret, t_ret;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     ret = 0;
 
     /* Close the locking file handle. */
@@ -809,13 +797,11 @@ int __env_detach(ENV *env, int destroy)
  */
 int __env_remove_env(ENV *env)
 {
-    DB_ENV *dbenv;
-    REGENV *renv;
     REGINFO *infop, reginfo;
     REGION *rp;
     uint32_t flags_orig, i;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * We do not want to hang on a mutex request, nor do we care about
@@ -837,7 +823,7 @@ int __env_remove_env(ENV *env)
         goto remfiles;
 
     infop = env->env_reginfo;
-    renv = infop->primary;
+    REGENV *renv = infop->primary;
 
     /*
      * Kill the environment, if it's not already dead.
@@ -1066,11 +1052,9 @@ err: /* Discard the underlying region. */
  */
 int __env_region_share(ENV *env, REGINFO *infop)
 {
-    REGINFO *envinfo;
-    REGION *rp;
 
-    envinfo = env->env_reginfo;
-    rp = envinfo->rp;
+    REGINFO *envinfo = env->env_reginfo;
+    REGION *rp = envinfo->rp;
     f_set(&infop->flags, f_isset(envinfo->flags, REGION_CREATE) | REGION_SHARED);
     infop->addr = envinfo->addr;
     infop->head = envinfo->head;
@@ -1090,16 +1074,14 @@ int __env_region_share(ENV *env, REGINFO *infop)
  */
 int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
 {
-    REGION *rp;
     REGION_MEM *mem, *next;
-    int ret;
 
     if (env_isset_flags(env, ENV_PRIVATE))
         destroy = 1;
     else if (f_isset(infop->flags, REGION_SHARED))
         return 0;
 
-    rp = infop->rp;
+    REGION *rp = infop->rp;
 
     /*
      * When discarding the regions as we shut down a database environment,
@@ -1119,7 +1101,7 @@ int __env_region_detach(ENV *env, REGINFO *infop, int destroy)
         return 0;
 
     /* Detach from the underlying OS region. */
-    ret = __env_sys_detach(env, infop, destroy);
+    int ret = __env_sys_detach(env, infop, destroy);
 
     /* If we destroyed the region, discard the REGION structure. */
     if (destroy)
@@ -1229,12 +1211,11 @@ static int __env_sys_detach(ENV *env, REGINFO *infop, int destroy)
  */
 static int __env_des_get(ENV *env, REGINFO *env_infop, REGINFO *infop, REGION **rpp)
 {
-    REGENV *renv;
     REGION *rp, *empty_slot, *first_type;
     uint32_t i, maxid;
 
     *rpp = NULL;
-    renv = env_infop->primary;
+    REGENV *renv = env_infop->primary;
 
     /*
      * If the caller wants to join a region, walk through the existing
@@ -1326,7 +1307,6 @@ static void __env_des_destroy(REGION *rp)
  */
 static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
 {
-    int ret;
     uint8_t *p, *t;
 
     /* Ignore heap regions. */
@@ -1348,7 +1328,7 @@ static int __env_faultmem( ENV *env, void *addr, size_t size, int created)
      * Touch every page (assuming pages are 512B, the smallest VM page
      * size used in any general purpose processor).
      */
-    ret = 0;
+    int ret = 0;
     if (f_isset((env->env_dbenv)->flags, DB_ENV_REGION_INIT)) {
         if (created)
             for (p = addr, t = (uint8_t *)addr + size; p < t; p += 512)

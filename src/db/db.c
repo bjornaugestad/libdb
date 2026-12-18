@@ -139,12 +139,11 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
 {
     DBC *dbc, *ndbc;
     DBT key, data, ndata;
-    ENV *env;
     PAGE *p, *r;
     db_pgno_t t_pgno;
     int modify, ret, t_ret;
 
-    env = mdbp->env;
+    ENV *env = mdbp->env;
     dbc = ndbc = NULL;
     p = NULL;
 
@@ -367,10 +366,9 @@ done: /*
 
 int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id)
 {
-    ENV *env;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     if (dbp->log_filename == NULL
 #if !defined(DEBUG_ROP) && !defined(DEBUG_WOP) && !defined(DIAGNOSTIC)
         && (txn != NULL || f_isset(dbp->flags, DB_AM_RECOVER))
@@ -402,13 +400,10 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     uint32_t flags)
 {
     DB *ldbp;
-    DB_ENV *dbenv;
-    ENV *env;
-    uint32_t maxid;
     int ret;
 
-    env = dbp->env;
-    dbenv = env->env_dbenv;
+    ENV *env = dbp->env;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * When verifying an in-memory db, we need to pass dname to
@@ -477,7 +472,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      */
     if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    maxid = 0;
+    uint32_t maxid = 0;
     TAILQ_FOREACH(ldbp, &env->env_dblist, dblistlinks)
     {
         /*
@@ -674,10 +669,9 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
  */
 int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
 {
-    ENV *env;
     int db_ref, deferred_close, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     deferred_close = 0;
 
 
@@ -732,16 +726,14 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
     DB_FOREIGN_INFO *f_info, *tmp;
     DB_LOCKER *locker;
     DB_LOCKREQ lreq;
-    ENV *env;
     REGENV *renv;
-    REGINFO *infop;
     uint32_t cq_i, save_flags;
     int resync, ret, t_ret;
 
     ret = 0;
 
-    env = dbp->env;
-    infop = env->env_reginfo;
+    ENV *env = dbp->env;
+    REGINFO *infop = env->env_reginfo;
     if (infop != NULL)
         renv = infop->primary;
     else
@@ -1180,7 +1172,6 @@ static int __db_disassociate(DB *sdbp)
  */
 static int __db_disassociate_foreign(DB *sdbp)
 {
-    DB *fdbp;
     DB_FOREIGN_INFO *f_info, *tmp;
     int ret;
 
@@ -1189,7 +1180,7 @@ static int __db_disassociate_foreign(DB *sdbp)
     if ((ret = __os_malloc(sdbp->env, sizeof(DB_FOREIGN_INFO), &tmp)) != 0)
         return ret;
 
-    fdbp = sdbp->s_foreign;
+    DB *fdbp = sdbp->s_foreign;
     ret = 0;
     f_info = LIST_FIRST(&fdbp->f_primaries);
     while (f_info != NULL) {
@@ -1211,7 +1202,6 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
 {
     DBT page_dbt;
     DB_LSN new_lsn;
-    int ret;
 
     if (!LOGGING_ON(dbp->env) || txn == NULL)
         return 0;
@@ -1220,7 +1210,7 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
     page_dbt.size = dbp->pgsize;
     page_dbt.data = page;
 
-    ret = __crdel_metasub_log(dbp, txn, &new_lsn,
+    int ret = __crdel_metasub_log(dbp, txn, &new_lsn,
                               f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0, pgno,
                               &page_dbt, lsn);
 
@@ -1236,13 +1226,11 @@ int __db_walk_cursors(DB *dbp, DBC *my_dbc,
     int (*func)(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *), uint32_t *countp,
     db_pgno_t pgno, uint32_t indx, void *args)
 {
-    ENV *env;
     DB *ldbp;
     DBC *dbc;
-    int ret;
 
-    env = dbp->env;
-    ret = 0;
+    ENV *env = dbp->env;
+    int ret = 0;
 
     /*
      * SHARED, not exclusive.  mtx_dblist guards the shape of env->env_dblist --
@@ -1328,7 +1316,6 @@ loop:
 int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
 {
     uint32_t id;
-    size_t len;
     int ret;
     char *p, *retp;
 
@@ -1339,7 +1326,7 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
      * we allocate enough space for it, even in the case where we don't
      * use the entire filename for the backup name.
      */
-    len = strlen(name) + strlen(BACKUP_PREFIX) + 2 * MAX_INT_TO_HEX + 1;
+    size_t len = strlen(name) + strlen(BACKUP_PREFIX) + 2 * MAX_INT_TO_HEX + 1;
     if ((ret = __os_malloc(env, len, &retp)) != 0)
         return ret;
 

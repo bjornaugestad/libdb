@@ -24,13 +24,12 @@
 int __ham_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DBC *dbc;
-    HASH_CURSOR *hcp;
     int ret;
 
     /* Open up a cursor that we'll use for traversing. */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
         return ret;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if ((ret = __ham_get_meta(dbc)) != 0)
         goto err;
@@ -63,13 +62,12 @@ err:
  */
 int __ham_truncate(DBC *dbc, uint32_t *countp)
 {
-    uint32_t count;
     int ret, t_ret;
 
     if ((ret = __ham_get_meta(dbc)) != 0)
         return ret;
 
-    count = 0;
+    uint32_t count = 0;
 
     ret = __ham_traverse(dbc, DB_LOCK_WRITE, __db_truncate_callback, &count, 1);
 

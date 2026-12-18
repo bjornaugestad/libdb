@@ -80,10 +80,9 @@ static const char *__rep_syncstate_to_string(repsync_t);
 int __rep_stat_pp(DB_ENV *dbenv, DB_REP_STAT **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_stat", DB_INIT_REP);
 
@@ -116,7 +115,6 @@ static inline uint32_t rep_counter32_read(_Atomic uint32_t *p, bool clear)
 static void rep_statistics_snapshot(struct rep_statistics *s,
     DB_REP_STAT *stats, bool clear)
 {
-    uintmax_t queued;
 
     /* The destination is private, non-atomic storage. */
     memset(stats, 0, sizeof(*stats));
@@ -124,7 +122,7 @@ static void rep_statistics_snapshot(struct rep_statistics *s,
     /* These fields are live state, not resettable counters. */
     stats->st_startup_complete = atomic_load_explicit(
         &s->st_startup_complete, memory_order_acquire);
-    queued = atomic_load_explicit(&s->st_log_queued, memory_order_relaxed);
+    uintmax_t queued = atomic_load_explicit(&s->st_log_queued, memory_order_relaxed);
     stats->st_log_queued = queued;
 
     stats->st_dupmasters = rep_counter32_read(
@@ -208,17 +206,13 @@ static void rep_statistics_snapshot(struct rep_statistics *s,
  */
 static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
 {
-    DB_LOG *dblp;
-    DB_REP *db_rep;
     DB_REP_STAT *stats;
-    LOG *lp;
-    REP *rep;
     int dolock, ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     *statp = NULL;
 
@@ -314,10 +308,9 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
 int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_stat_print", DB_INIT_REP);
 
@@ -337,10 +330,9 @@ int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __rep_stat_print(ENV *env, uint32_t flags)
 {
-    uint32_t orig_flags;
     int ret;
 
-    orig_flags = flags;
+    uint32_t orig_flags = flags;
     flags_clear(&flags, DB_STAT_CLEAR | DB_STAT_SUBSYSTEM);
     if (flags_isset(flags, DB_STAT_SUMMARY))
         return (__rep_stat_summary_print(env));
@@ -635,13 +627,11 @@ static const char *__rep_syncstate_to_string(repsync_t state)
  */
 static int __rep_stat_summary_print(ENV *env)
 {
-    DB_REP *db_rep;
     DB_REP_STAT *sp;
-    REP *rep;
     int is_client, ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     ret = 0;
     if ((ret = __rep_stat(env, &sp, 0)) == 0) {
         PRINT_STATUS(sp, is_client);

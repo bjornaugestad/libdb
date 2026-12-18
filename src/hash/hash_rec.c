@@ -191,20 +191,16 @@ static inline int rec_read_ham_groupalloc_42(ENV *env, struct rec_state *s,
 int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_insdel_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
     db_indx_t dindx;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__ham_insdel_print);
-    ret = rec_read_ham_insdel(env, &rec,
+    int ret = rec_read_ham_insdel(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -237,8 +233,8 @@ int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     /*
@@ -288,21 +284,17 @@ out:
 int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_insdel_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
     db_indx_t dindx;
     uint32_t dtype, ktype, opcode;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__ham_insdel_print);
-    ret = rec_read_ham_insdel_42(env, &rec,
+    int ret = rec_read_ham_insdel_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -335,8 +327,8 @@ int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     /*
@@ -398,19 +390,15 @@ out:
 int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_newpage_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int change, cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__ham_newpage_print);
-    ret = rec_read_ham_newpage(env, &rec,
+    int ret = rec_read_ham_newpage(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -419,7 +407,7 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         goto out;
 
     REC_FGET(rec.mpf, ip, argp->new_pgno, &pagep, ppage);
-    change = 0;
+    int change = 0;
 
     /*
      * There are potentially three pages we need to check: the one
@@ -427,8 +415,8 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
      * it.
      */
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
@@ -539,22 +527,19 @@ out:
 int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_replace_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DBT dbt;
-    PAGE *pagep;
     uint32_t change;
     int cmp_n, cmp_p, is_plus, modified, off, ret;
     uint8_t *hk;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__ham_replace_print);
     ret = rec_read_ham_replace(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -657,22 +642,19 @@ out:
 int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_replace_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DBT dbt;
-    PAGE *pagep;
     uint32_t change;
     int cmp_n, cmp_p, is_plus, modified, ret;
     uint8_t *hk;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__ham_replace_print);
     ret = rec_read_ham_replace_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -755,19 +737,15 @@ out:
 int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_splitdata_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__ham_splitdata_print);
-    ret = rec_read_ham_splitdata(env, &rec,
+    int ret = rec_read_ham_splitdata(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -800,8 +778,8 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
@@ -859,19 +837,15 @@ out:
 int __ham_copypage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_copypage_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__ham_copypage_print);
-    ret = rec_read_ham_copypage(env, &rec,
+    int ret = rec_read_ham_copypage(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -882,8 +856,8 @@ int __ham_copypage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     /* This is the bucket page. */
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, donext);
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -966,23 +940,18 @@ out:
 int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_metagroup_args *argp;
-    DB_THREAD_INFO *ip;
     HASH_CURSOR *hcp;
-    DB *file_dbp;
-    DBMETA *mmeta;
     struct rec_state rec;
-    PAGE *pagep;
     db_pgno_t pgno;
-    int cmp_n, cmp_p, did_alloc, groupgrow, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    mmeta = NULL;
-    did_alloc = 0;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    DBMETA *mmeta = NULL;
+    int did_alloc = 0;
     REC_PRINT(__ham_metagroup_print);
-    ret = rec_read_ham_metagroup(env, &rec,
+    int ret = rec_read_ham_metagroup(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1002,12 +971,12 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
      * If it is, then we are allocating an entire doubling of pages,
      * otherwise, we are simply allocated one new page.
      */
-    groupgrow = (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
+    int groupgrow = (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
     pgno = argp->pgno;
     if (argp->newalloc)
         pgno += argp->bucket;
 
-    pagep = NULL;
+    PAGE *pagep = NULL;
     ret = __memp_fget(rec.mpf, &pgno, ip, NULL, 0, &pagep);
 
     /* If we are undoing, then we don't want to create the page. */
@@ -1029,8 +998,8 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
      */
     did_alloc = groupgrow;
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -1193,19 +1162,15 @@ out:
 int __ham_contract_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_contract_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    HASH_CURSOR *hcp;
-    HMETA *meta;
     int cmp_n, cmp_p, ret, t_ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__ham_contract_print);
     ret = rec_read_ham_contract(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1215,10 +1180,10 @@ int __ham_contract_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     if ((ret = rec_open_cursor(&rec, ip)) != 0)
         goto out;
 
-    hcp = (HASH_CURSOR *)rec.dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)rec.dbc->internal;
     if ((ret = __ham_get_meta(rec.dbc)) != 0)
         goto done;
-    meta = hcp->hdr;
+    HMETA *meta = hcp->hdr;
     cmp_n = LOG_COMPARE(lsnp, &meta->dbmeta.lsn);
     cmp_p = LOG_COMPARE(&meta->dbmeta.lsn, &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, &meta->dbmeta.lsn, &argp->meta_lsn);
@@ -1264,21 +1229,16 @@ done:
 int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_groupalloc_args *argp;
-    DB_THREAD_INFO *ip;
-    DBMETA *mmeta;
-    DB *file_dbp;
     struct rec_state rec;
     PAGE *pagep;
-    db_pgno_t pgno;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    mmeta = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    DBMETA *mmeta = NULL;
     REC_PRINT(__ham_groupalloc_print);
-    ret = rec_read_ham_groupalloc(env, &rec,
+    int ret = rec_read_ham_groupalloc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1288,7 +1248,7 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     if ((ret = rec_open_cursor(&rec, ip)) != 0)
         goto out;
 
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(rec.mpf, &pgno, ip, NULL, 0, &mmeta)) != 0) {
         if (DB_REDO(op)) {
             ret = __db_pgerr(file_dbp, pgno, ret);
@@ -1297,8 +1257,8 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(mmeta));
-    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
+    int cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(mmeta));
+    int cmp_p = LOG_COMPARE(dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
     CHECK_ABORT(env, op, cmp_n, dbmeta_lsn_ref(mmeta), lsnp);
 
@@ -1401,19 +1361,15 @@ out:
  */
 static int __ham_alloc_pages(DBC *dbc, __ham_groupalloc_args *argp, DB_LSN *lsnp)
 {
-    DB *file_dbp;
-    DB_MPOOLFILE *mpf;
-    DB_THREAD_INFO *ip;
     PAGE *pagep;
-    db_pgno_t pgno;
     int ret;
 
-    file_dbp = dbc->dbp;
-    mpf = file_dbp->mpf;
-    ip = dbc->thread_info;
+    DB *file_dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = file_dbp->mpf;
+    DB_THREAD_INFO *ip = dbc->thread_info;
 
     /* Read the last page of the allocation. */
-    pgno = argp->start_pgno + argp->num - 1;
+    db_pgno_t pgno = argp->start_pgno + argp->num - 1;
 
     /* If the page exists, and it has been initialized, then we're done. */
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &pagep)) == 0) {
@@ -1444,21 +1400,15 @@ out:
 int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_changeslot_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
-    HASH_CURSOR *hcp;
-    HMETA *meta;
-    uint32_t bucket;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
 
     REC_PRINT(__ham_changeslot_print);
-    ret = rec_read_ham_changeslot(env, &rec,
+    int ret = rec_read_ham_changeslot(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1468,14 +1418,14 @@ int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     if ((ret = rec_open_cursor(&rec, ip)) != 0)
         goto out;
 
-    hcp = (HASH_CURSOR *)rec.dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)rec.dbc->internal;
     if ((ret = __ham_get_meta(rec.dbc)) != 0)
         goto out;
-    meta = hcp->hdr;
-    cmp_n = log_compare(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
-    cmp_p = log_compare(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
+    HMETA *meta = hcp->hdr;
+    int cmp_n = log_compare(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    int cmp_p = log_compare(dbmeta_lsn_ref(&meta->dbmeta), &argp->meta_lsn);
 
-    bucket = argp->slot == 0 ? 0 : 1 << (argp->slot - 1);
+    uint32_t bucket = argp->slot == 0 ? 0 : 1 << (argp->slot - 1);
     if (cmp_p == 0 && DB_REDO(op)) {
         if ((ret = __memp_dirty(rec.mpf, &hcp->hdr, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
             ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&hcp->hdr->dbmeta), ret);
@@ -1508,14 +1458,12 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
 {
     __ham_curadj_args *argp;
     db_ham_curadj mode, hamc_mode;
-    DB_THREAD_INFO *ip;
     struct rec_state rec;
     HASH_CURSOR *hcp;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__ham_curadj_print);
-    ret = rec_read_ham_curadj(env, &rec,
+    int ret = rec_read_ham_curadj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
     if (ret == DB_DELETED) {
@@ -1580,17 +1528,14 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
     uint32_t indx, void *vargs)
 {
     BTREE_CURSOR *opdcp;
-    HASH_CURSOR *lcp;
-    uint32_t order;
     int ret;
-    __ham_chgpg_args *argp;
     struct __cq_part *cqp;
 
-    lcp = (HASH_CURSOR *)cp->internal;
-    argp = vargs;
+    HASH_CURSOR *lcp = (HASH_CURSOR *)cp->internal;
+    __ham_chgpg_args *argp = vargs;
 
     /* Overloaded field for DB_HAM_DEL*PG */
-    order = argp->new_indx;
+    uint32_t order = argp->new_indx;
 
     switch (argp->mode) {
     case DB_HAM_DELFIRSTPG:
@@ -1665,16 +1610,14 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
 int __ham_chgpg_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_chgpg_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    int ret;
     uint32_t count;
 
     REC_PRINT(__ham_chgpg_print);
-    ret = rec_read_ham_chgpg(env, &rec,
+    int ret = rec_read_ham_chgpg(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1700,24 +1643,18 @@ out:
 int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_metagroup_42_args *argp;
-    DB_THREAD_INFO *ip;
     HASH_CURSOR *hcp;
-    DB *file_dbp;
-    DBMETA *mmeta;
     struct rec_state rec;
-    PAGE *pagep;
     db_pgno_t pgno;
-    uint32_t flags;
-    int cmp_n, cmp_p, did_alloc, groupgrow, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    mmeta = NULL;
-    did_alloc = 0;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    DBMETA *mmeta = NULL;
+    int did_alloc = 0;
     REC_PRINT(__ham_metagroup_42_print);
-    ret = rec_read_ham_metagroup_42(env, &rec,
+    int ret = rec_read_ham_metagroup_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1744,13 +1681,13 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
      * If it is, then we are allocating an entire doubling of pages,
      * otherwise, we are simply allocated one new page.
      */
-    groupgrow = (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
+    int groupgrow = (uint32_t)(1 << __db_log2(argp->bucket + 1)) == argp->bucket + 1;
     pgno = argp->pgno;
     if (argp->newalloc)
         pgno += argp->bucket;
 
-    flags = 0;
-    pagep = NULL;
+    uint32_t flags = 0;
+    PAGE *pagep = NULL;
     flags_set(&flags, DB_MPOOL_CREATE);
     ret = __memp_fget(rec.mpf, &pgno, ip, NULL, flags, &pagep);
 
@@ -1768,8 +1705,8 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
      */
     did_alloc = groupgrow;
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -1896,20 +1833,15 @@ out:
 int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __ham_groupalloc_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DBMETA *mmeta;
-    DB *file_dbp;
     struct rec_state rec;
-    db_pgno_t pgno;
-    int cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    mmeta = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    DBMETA *mmeta = NULL;
     REC_PRINT(__ham_groupalloc_42_print);
-    ret = rec_read_ham_groupalloc_42(env, &rec,
+    int ret = rec_read_ham_groupalloc_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1919,7 +1851,7 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
     if ((ret = rec_open_cursor(&rec, ip)) != 0)
         goto out;
 
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(rec.mpf, &pgno, ip, NULL, 0, &mmeta)) != 0) {
         if (DB_REDO(op)) {
             ret = __db_pgerr(file_dbp, pgno, ret);
@@ -1928,7 +1860,7 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
             goto done;
     }
 
-    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
+    int cmp_p = LOG_COMPARE(dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
     CHECK_LSN(env, op, cmp_p, dbmeta_lsn_ref(mmeta), &argp->meta_lsn);
 
     /*
@@ -1997,17 +1929,14 @@ out:
  */
 static int __ham_alloc_pages_42(DBC *dbc, __ham_groupalloc_42_args *argp, DB_LSN *lsnp)
 {
-    DB_MPOOLFILE *mpf;
-    DB_THREAD_INFO *ip;
     PAGE *pagep;
-    db_pgno_t pgno;
     int ret;
 
-    mpf = dbc->dbp->mpf;
-    ip = dbc->thread_info;
+    DB_MPOOLFILE *mpf = dbc->dbp->mpf;
+    DB_THREAD_INFO *ip = dbc->thread_info;
 
     /* Read the last page of the allocation. */
-    pgno = argp->start_pgno + argp->num - 1;
+    db_pgno_t pgno = argp->start_pgno + argp->num - 1;
 
     /* If the page exists, and it has been initialized, then we're done. */
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &pagep)) == 0) {

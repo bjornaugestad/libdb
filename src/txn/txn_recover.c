@@ -22,10 +22,9 @@
 int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_recover", DB_INIT_TXN);
 
@@ -74,19 +73,15 @@ int __txn_get_prepared(
     uint32_t flags)
 {
     DB_LSN min;
-    DB_PREPLIST *prepp;
     DB_THREAD_INFO *ip;
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
     TXN_DETAIL *td;
-    XID *xidp;
     long i;
     int restored, ret;
 
     *retp = 0;
     MAX_LSN(min);
-    prepp = txns;
-    xidp = xids;
+    DB_PREPLIST *prepp = txns;
+    XID *xidp = xids;
     restored = ret = 0;
 
     /*
@@ -97,8 +92,8 @@ int __txn_get_prepared(
      * next time with a continue.
      */
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     /*
      * During this pass we need to figure out if we are going to need
@@ -202,7 +197,6 @@ err:
 int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
 {
     DBT data;
-    DB_LOGC *logc;
     DB_LSN open_lsn;
     DB_TXNHEAD *txninfo;
     __txn_ckp_args *ckp_args;
@@ -212,7 +206,7 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
      * Figure out the last checkpoint before the smallest
      * start_lsn in the region.
      */
-    logc = NULL;
+    DB_LOGC *logc = NULL;
     if ((ret = __log_cursor(env, &logc)) != 0)
         goto err;
 

@@ -93,12 +93,10 @@ int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
  */
 static int __aio_posix_submit(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *ctx, DB_AIO_OP *aio)
 {
-    AIO_POSIX_STATE *st;
     AIO_POSIX_OP *slot;
     uint32_t i;
-    int r;
 
-    st = ctx->priv;
+    AIO_POSIX_STATE *st = ctx->priv;
     for (slot = NULL, i = 0; i < st->depth; i++)
         if (!st->ops[i].active) {
             slot = &st->ops[i];
@@ -118,7 +116,7 @@ static int __aio_posix_submit(ENV *env __attribute__((unused)), DB_AIO_CONTEXT *
     slot->len = aio->pagesize;
     slot->op = aio->op;
 
-    r = aio->op == DB_IO_WRITE ? aio_write(&slot->cb) : aio_read(&slot->cb);
+    int r = aio->op == DB_IO_WRITE ? aio_write(&slot->cb) : aio_read(&slot->cb);
     if (r != 0)
         return DB_OPNOTSUP; /* submit refused: caller does it. */
 
@@ -160,12 +158,11 @@ static void __aio_posix_finish_slot(ENV *env, DB_AIO_CONTEXT *ctx, AIO_POSIX_OP 
  */
 static int __aio_posix_reap(ENV *env, DB_AIO_CONTEXT *ctx, int max, int wait)
 {
-    AIO_POSIX_STATE *st;
     const struct aiocb **list;
     uint32_t i;
     int err, got, nlist;
 
-    st = ctx->priv;
+    AIO_POSIX_STATE *st = ctx->priv;
     got = 0;
 
     for (;;) {

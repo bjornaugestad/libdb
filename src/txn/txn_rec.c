@@ -348,16 +348,14 @@ out:
  */
 int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
 {
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
     TXN_DETAIL *td;
     int ret;
 
     if (argp->gid.size == 0)
         return 0;
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
     TXN_SYSTEM_LOCK(env);
 
     /* Allocate a new transaction detail structure. */

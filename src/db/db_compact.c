@@ -221,12 +221,10 @@ err:
 done:
     if (flags_isset(flags, DB_FREE_SPACE)) {
         DBMETA *meta;
-        db_pgno_t pgno;
-        int pgs_done;
 
-        pgno = PGNO_BASE_MD;
+        db_pgno_t pgno = PGNO_BASE_MD;
         isdone = 1;
-        pgs_done = 0;
+        int pgs_done = 0;
         if (ret == 0 && !flags_isset(flags, DB_FREELIST_ONLY) &&
             __memp_fget(dbp->mpf, &pgno, ip, txn, 0, &meta) == 0) {
             isdone = meta->free == PGNO_INVALID;
@@ -263,11 +261,10 @@ done:
 
 static int __db_setup_freelist(DB *dbp, db_pglist_t *list, uint32_t nelems)
 {
-    DB_MPOOLFILE *mpf;
     db_pgno_t *plist;
     int ret;
 
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
     if ((ret = __memp_alloc_freelist(mpf, nelems, &plist)) != 0)
         return ret;
@@ -280,7 +277,6 @@ static int __db_setup_freelist(DB *dbp, db_pglist_t *list, uint32_t nelems)
 
 static int __db_free_freelist(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
-    DBC *dbc;
     DB_LOCK lock;
     int auto_commit, ret, t_ret;
 
@@ -293,7 +289,7 @@ static int __db_free_freelist(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
      * have the lock.
      */
 
-    dbc = NULL;
+    DBC *dbc = NULL;
     if (IS_DB_AUTO_COMMIT(dbp, txn)) {
         /*
          * We must not timeout the lock or we will not free the list.
@@ -344,7 +340,6 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     int *pgs_donep)
 {
     BTREE_CURSOR *cp;
-    DB *dbp;
     DBT data, *dp, hdr;
     DB_LSN lsn;
     DB_LOCK lock;
@@ -354,7 +349,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     int ret;
 
     DB_ASSERT(NULL, dbc != NULL);
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     lock_init(&lock);
 
     /*
@@ -529,14 +524,12 @@ err:
  */
 int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_data, int *pgs_donep)
 {
-    DB *dbp;
     DB_LOCK lock;
-    PAGE *page;
     db_pgno_t ppgno;
     int have_lock, ret, t_ret;
 
-    dbp = dbc->dbp;
-    page = NULL;
+    DB *dbp = dbc->dbp;
+    PAGE *page = NULL;
     lock_init(&lock);
     have_lock = ppg == NULL;
 
@@ -583,13 +576,12 @@ err:
 int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uint32_t tlen,
     int *pgs_donep)
 {
-    DB *dbp;
     DBT orig;
     PAGE *page;
     int ret, t_ret;
     db_pgno_t newpgno;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     DB_ASSERT(dbc->dbp->env, IS_DIRTY(ppg));
     if ((ret = __memp_fget(dbp->mpf, pgnop, dbc->thread_info, dbc->txn, 0, &page)) != 0)
@@ -646,20 +638,18 @@ err:
  */
 int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_pgno_t *freep)
 {
-    DB *dbp;
     DBMETA *meta = NULL;
     DBT listdbt;
     DB_LOCK metalock;
     DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
     PAGE *page = NULL, *freepg;
     uint32_t i, j, start, nelems = 0;
     db_pgno_t *list, next_free, pgno;
     db_pglist_t *lp, *pglist = NULL;
     int hash = 0, ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     lock_init(&metalock);
 
 #ifdef HAVE_HASH

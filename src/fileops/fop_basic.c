@@ -54,13 +54,11 @@ int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const ch
     APPNAME appname, int mode, uint32_t flags)
 {
     DBT data, dirdata;
-    DB_FH *fhp;
     DB_LSN lsn;
     int ret;
-    char *real_name;
 
-    real_name = NULL;
-    fhp = NULL;
+    char *real_name = NULL;
+    DB_FH *fhp = NULL;
 
     if ((ret = __db_appname(env, appname, name, dirp, &real_name)) != 0)
         return ret;
@@ -106,10 +104,9 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
 {
     DBT fdbt, ndbt;
     DB_LSN lsn;
-    char *real_name;
     int ret;
 
-    real_name = NULL;
+    char *real_name = NULL;
 
     if ((ret = __db_appname(env, appname, name, dirp, &real_name)) != 0)
         goto err;
@@ -159,12 +156,11 @@ int __fop_write(ENV *env, DB_TXN *txn, const char *name, const char *dirname, AP
     DB_LSN lsn;
     size_t nbytes;
     int local_open, ret, t_ret;
-    char *real_name;
 
     DB_ASSERT(env, istmp != 0);
 
     ret = local_open = 0;
-    real_name = NULL;
+    char *real_name = NULL;
 
     if (DBENV_LOGGING(env)
 #if !defined(DEBUG_WOP)

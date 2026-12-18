@@ -25,10 +25,9 @@ static int __usermem(ENV *, char ***);
 int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_archive", DB_INIT_LOG);
 
@@ -245,11 +244,10 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
 {
     DBT rec;
     DB_LOGC *logc;
-    LOG *lp;
     __txn_ckp_args *ckp_args;
     int ret, t_ret;
 
-    lp = env->env_lg_handle->reginfo.primary;
+    LOG *lp = env->env_lg_handle->reginfo.primary;
 
     ret = 0;
     memset(&rec, 0, sizeof(rec));
@@ -504,13 +502,12 @@ err1:
  */
 static int __absname(ENV *env, char *pref, char *name, char **newnamep)
 {
-    size_t l_pref, l_name;
     int isabspath, ret;
     char *newname;
 
-    l_name = strlen(name);
+    size_t l_name = strlen(name);
     isabspath = __os_abspath(name);
-    l_pref = isabspath ? 0 : strlen(pref);
+    size_t l_pref = isabspath ? 0 : strlen(pref);
 
     /* Malloc space for concatenating the two. */
     if ((ret = __os_malloc(env, l_pref + l_name + 2, &newname)) != 0)

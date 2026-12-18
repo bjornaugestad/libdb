@@ -54,11 +54,10 @@ int __heap_db_close(DB *dbp)
  */
 int __heap_get_heapsize(DB *dbp, uint32_t *gbytes, uint32_t *bytes)
 {
-    HEAP *h;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-    h = dbp->heap_internal;
+    HEAP *h = dbp->heap_internal;
     *gbytes = h->gbytes;
     *bytes = h->bytes;
 
@@ -70,11 +69,10 @@ int __heap_get_heapsize(DB *dbp, uint32_t *gbytes, uint32_t *bytes)
  */
 int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
 {
-    HEAP *h;
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-    h = dbp->heap_internal;
+    HEAP *h = dbp->heap_internal;
     *npages = h->region_size;
 
     return 0;
@@ -85,12 +83,11 @@ int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
  */
 int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags __attribute__((unused)))
 {
-    HEAP *h;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heapsize");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
-    h = dbp->heap_internal;
+    HEAP *h = dbp->heap_internal;
     h->gbytes = gbytes;
     h->bytes = bytes;
 
@@ -102,7 +99,6 @@ int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags
  */
 int __heap_set_heap_regionsize(DB *dbp, uint32_t npages)
 {
-    HEAP *h;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heap_regionsize");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
@@ -112,7 +108,7 @@ int __heap_set_heap_regionsize(DB *dbp, uint32_t npages)
         return EINVAL;
     }
 
-    h = dbp->heap_internal;
+    HEAP *h = dbp->heap_internal;
     h->region_size = npages;
 
     return 0;

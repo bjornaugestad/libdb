@@ -116,11 +116,10 @@ int __partition_init( DB *dbp, uint32_t flags)
 int __partition_set(DB *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(DB *, DBT *key))
 {
     DB_PARTITION *part;
-    ENV *env;
     int ret;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_partition");
-    env = dbp->dbenv->env;
+    ENV *env = dbp->dbenv->env;
 
     if (parts < 2) {
         __db_errx(env, DB_STR("0646", "Must specify at least 2 partitions."));
@@ -157,20 +156,17 @@ bad:
  */
 int __partition_set_dirs(DB *dbp, const char **dirp)
 {
-    DB_ENV *dbenv;
     DB_PARTITION *part;
-    ENV *env;
-    uint32_t ndirs, slen;
     int i, ret;
     const char **dir;
     char *cp, **part_dirs, **pd;
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_partition_dirs");
-    dbenv = dbp->dbenv;
-    env = dbp->env;
+    DB_ENV *dbenv = dbp->dbenv;
+    ENV *env = dbp->env;
 
-    ndirs = 1;
-    slen = 0;
+    uint32_t ndirs = 1;
+    uint32_t slen = 0;
     for (dir = dirp; *dir != NULL; dir++) {
         if (env_isset_flags(env, ENV_DBLOCAL))
             slen += (uint32_t)strlen(*dir) + 1;
@@ -216,10 +212,9 @@ int __partition_set_dirs(DB *dbp, const char **dirp)
 
 static int __part_key_cmp(const void *a, const void *b)
 {
-    const struct key_sort *ka, *kb;
 
-    ka = a;
-    kb = b;
+    const struct key_sort *ka = a;
+    const struct key_sort *kb = b;
     return (ka->compare(ka->dbp, ka->key, kb->key));
 }
 
@@ -378,21 +373,15 @@ err:
  */
 static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
-    DBMETA *meta;
-    DB_PARTITION *part;
-    DBC *dbc;
     DB_LOCK metalock;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    db_pgno_t base_pgno;
     int ret, t_ret;
 
-    dbc = NULL;
-    meta = NULL;
+    DBC *dbc = NULL;
+    DBMETA *meta = NULL;
     lock_init(&metalock);
-    part = dbp->p_internal;
-    mpf = dbp->mpf;
-    env = dbp->env;
+    DB_PARTITION *part = dbp->p_internal;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    ENV *env = dbp->env;
     ret = 0;
 
     /* Get a cursor on the main db.  */
@@ -401,7 +390,7 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
         goto err;
 
     /* Get the metadata page. */
-    base_pgno = PGNO_BASE_MD;
+    db_pgno_t base_pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, 0, base_pgno, DB_LOCK_READ, 0, &metalock)) != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &base_pgno, ip, dbc->txn, 0, &meta)) != 0)
@@ -484,17 +473,13 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
     uint32_t flags, int mode, int do_open)
 {
     DB *part_db;
-    DB_PARTITION *part;
     DBC *dbc;
-    ENV *env;
     uint32_t cq_i, part_id;
     int ret;
-    char *name, *sp;
-    const char **dirp, *np;
 
-    part = dbp->p_internal;
-    env = dbp->dbenv->env;
-    name = NULL;
+    DB_PARTITION *part = dbp->p_internal;
+    ENV *env = dbp->dbenv->env;
+    char *name = NULL;
 
     if ((ret = __partition_chk_meta(dbp, ip, txn, flags)) != 0 && do_open)
         goto err;
@@ -510,8 +495,8 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
         goto err;
     }
 
-    sp = name;
-    np = __db_rpath(fname);
+    char *sp = name;
+    const char *np = __db_rpath(fname);
     if (np == NULL)
         np = fname;
     else {
@@ -522,7 +507,7 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
 
     if (f_isset(dbp->flags, DB_AM_RECOVER))
         goto done;
-    dirp = part->dirs;
+    const char **dirp = part->dirs;
     for (part_id = 0; part_id < part->nparts; part_id++) {
         if ((ret = __db_create_internal(&part->handles[part_id], dbp->env, 0)) != 0)
             goto err;
@@ -584,9 +569,8 @@ err:
  */
 int __partition_get_callback(DB *dbp, uint32_t *parts, uint32_t (**callback)(DB *, DBT *key))
 {
-    DB_PARTITION *part;
 
-    part = dbp->p_internal;
+    DB_PARTITION *part = dbp->p_internal;
     /* Only return populated results if partitioned using callbacks. */
     if (part != NULL && !f_isset(part->flags, PART_CALLBACK))
         part = NULL;
@@ -603,9 +587,8 @@ int __partition_get_callback(DB *dbp, uint32_t *parts, uint32_t (**callback)(DB 
  */
 int __partition_get_keys(DB *dbp, uint32_t *parts, DBT **keys)
 {
-    DB_PARTITION *part;
 
-    part = dbp->p_internal;
+    DB_PARTITION *part = dbp->p_internal;
     /* Only return populated results if partitioned using ranges. */
     if (part != NULL && !f_isset(part->flags, PART_RANGE))
         part = NULL;
@@ -623,11 +606,10 @@ int __partition_get_keys(DB *dbp, uint32_t *parts, DBT **keys)
 int __partition_get_dirs( DB *dbp, const char ***dirpp)
 {
     DB_PARTITION *part;
-    ENV *env;
     uint32_t i;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     if ((part = dbp->p_internal) == NULL) {
         *dirpp = NULL;
         return 0;
@@ -660,14 +642,12 @@ int __partition_get_dirs( DB *dbp, const char ***dirpp)
 static int __partc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
     int *rmroot __attribute__((unused)))
 {
-    PART_CURSOR *cp;
-    int ret;
 
-    cp = (PART_CURSOR *)dbc->internal;
+    PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
 
     if (cp->sub_cursor == NULL)
         return 0;
-    ret = __dbc_close(cp->sub_cursor);
+    int ret = __dbc_close(cp->sub_cursor);
     cp->sub_cursor = NULL;
     return ret;
 }
@@ -677,8 +657,7 @@ static int __partc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
  */
 static int __partc_del(DBC *dbc, uint32_t flags)
 {
-    PART_CURSOR *cp;
-    cp = (PART_CURSOR *)dbc->internal;
+    PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
 
     if (f_isset(dbc->flags, DBC_WRITER | DBC_WRITECURSOR))
         f_set(&(cp->sub_cursor)->flags, DBC_WRITER);
@@ -690,9 +669,8 @@ static int __partc_del(DBC *dbc, uint32_t flags)
  */
 static int __partc_destroy(DBC *dbc)
 {
-    PART_CURSOR *cp;
 
-    cp = (PART_CURSOR *)dbc->internal;
+    PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
 
     /* Discard the structure. Don't recurse. */
     __os_free(cp);
@@ -705,13 +683,11 @@ static int __partc_destroy(DBC *dbc)
  */
 static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    DB *dbp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ignore_lease, ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
@@ -740,17 +716,13 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
  */
 static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    DB *dbp;
-    DB_PARTITION *part;
     DBC *new_dbc;
-    PART_CURSOR *cp;
-    uint32_t part_id;
     int ret;
 
-    dbp = dbc->dbp;
-    cp = (PART_CURSOR *)dbc->internal;
-    part_id = cp->part_id;
-    part = dbp->p_internal;
+    DB *dbp = dbc->dbp;
+    PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
+    uint32_t part_id = cp->part_id;
+    DB_PARTITION *part = dbp->p_internal;
     *pgnop = PGNO_INVALID;
 
     switch (flags) {
@@ -804,8 +776,7 @@ err:
  */
 static int __partc_writelock(DBC *dbc)
 {
-    PART_CURSOR *cp;
-    cp = (PART_CURSOR *)dbc->internal;
+    PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
 
     return (cp->sub_cursor->am_writelock(cp->sub_cursor));
 }
@@ -815,10 +786,9 @@ static int __partc_writelock(DBC *dbc)
  */
 int __partc_init( DBC *dbc)
 {
-    ENV *env;
     int ret;
 
-    env = dbc->env;
+    ENV *env = dbc->env;
 
     /* Allocate/initialize the internal structure. */
     if (dbc->internal == NULL &&
@@ -852,22 +822,17 @@ int __partc_init( DBC *dbc)
  */
 int __partc_get( DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    DB *dbp;
-    DBC *orig_dbc, *new_dbc;
-    DB_PARTITION *part;
-    PART_CURSOR *cp;
-    uint32_t multi, part_id;
     int ret, retry, search;
 
-    dbp = dbc->dbp;
-    cp = (PART_CURSOR *)dbc->internal;
-    orig_dbc = cp->sub_cursor;
-    part = dbp->p_internal;
+    DB *dbp = dbc->dbp;
+    PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
+    DBC *orig_dbc = cp->sub_cursor;
+    DB_PARTITION *part = dbp->p_internal;
 
-    new_dbc = NULL;
+    DBC *new_dbc = NULL;
     retry = search = 0;
-    part_id = cp->part_id;
-    multi = flags & ~DB_OPFLAGS_MASK;
+    uint32_t part_id = cp->part_id;
+    uint32_t multi = flags & ~DB_OPFLAGS_MASK;
 
     switch (flags & DB_OPFLAGS_MASK) {
     case DB_CURRENT:
@@ -1016,12 +981,11 @@ int __partition_close( DB *dbp, DB_TXN *txn, uint32_t flags)
 int __partition_sync(DB *dbp)
 {
     DB **pdbp;
-    DB_PARTITION *part;
     uint32_t i;
     int ret, t_ret;
 
     ret = 0;
-    part = dbp->p_internal;
+    DB_PARTITION *part = dbp->p_internal;
 
     if ((pdbp = part->handles) != NULL) {
         for (i = 0; i < part->nparts; i++, pdbp++)
@@ -1045,13 +1009,12 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
 #ifdef HAVE_HASH
     DB_HASH_STAT *hfsp, *hsp;
 #endif
-    DB_PARTITION *part;
     DBC *new_dbc;
     uint32_t i;
     int ret;
 
     dbp = dbc->dbp;
-    part = dbp->p_internal;
+    DB_PARTITION *part = dbp->p_internal;
     fsp = NULL;
 #ifdef HAVE_HASH
     hfsp = NULL;
@@ -1132,15 +1095,13 @@ err:
  */
 int __part_truncate( DBC *dbc, uint32_t *countp)
 {
-    DB *dbp, **pdbp;
-    DB_PARTITION *part;
     DBC *new_dbc;
     uint32_t count, i;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    part = dbp->p_internal;
-    pdbp = part->handles;
+    DB *dbp = dbc->dbp;
+    DB_PARTITION *part = dbp->p_internal;
+    DB **pdbp = part->handles;
     ret = 0;
 
     if (countp != NULL)
@@ -1180,14 +1141,11 @@ int __part_truncate( DBC *dbc, uint32_t *countp)
  */
 int __part_compact( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags, DBT *end)
 {
-    DB **pdbp;
-    DB_PARTITION *part;
     uint32_t i;
-    int ret;
 
-    part = dbp->p_internal;
-    pdbp = part->handles;
-    ret = 0;
+    DB_PARTITION *part = dbp->p_internal;
+    DB **pdbp = part->handles;
+    int ret = 0;
 
     for (i = 0; ret == 0 && i < part->nparts; i++, pdbp++) {
         switch (dbp->type) {
@@ -1210,14 +1168,11 @@ int __part_compact( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *s
  */
 int __part_lsn_reset( DB *dbp, DB_THREAD_INFO *ip)
 {
-    DB **pdbp;
-    DB_PARTITION *part;
     uint32_t i;
-    int ret;
 
-    part = dbp->p_internal;
-    pdbp = part->handles;
-    ret = 0;
+    DB_PARTITION *part = dbp->p_internal;
+    DB **pdbp = part->handles;
+    int ret = 0;
 
     for (i = 0; ret == 0 && i < part->nparts; i++, pdbp++)
         ret = __db_lsn_reset((*pdbp)->mpf, ip);
@@ -1233,7 +1188,6 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
     int ret;
     uint32_t part_id;
     char *name, *sp;
-    const char *np;
 
     if ((ret = __os_malloc(env, strlen(fname) + PART_LEN + 1, &name)) != 0) {
         __db_errx(env, Alloc_err, strlen(fname) + PART_LEN + 1);
@@ -1241,7 +1195,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
     }
 
     sp = name;
-    np = __db_rpath(fname);
+    const char *np = __db_rpath(fname);
     if (np == NULL)
         np = fname;
     else {
@@ -1264,18 +1218,15 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
  */
 int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
 {
-    BTREE_CURSOR *cp;
     DBC *new_dbc;
-    DB_PARTITION *part;
     PAGE *h;
     uint32_t id, part_id;
     uint32_t elems, empty, less_elems, my_elems, greater_elems;
     uint32_t levels, max_levels, my_levels;
-    db_pgno_t root_pgno;
     int ret;
     double total_elems;
 
-    part = dbc->dbp->p_internal;
+    DB_PARTITION *part = dbc->dbp->p_internal;
 
     /*
      * First we find the key range for the partition that contains the
@@ -1290,9 +1241,9 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
     if ((ret = __bam_key_range(new_dbc, dbt, kp, flags)) != 0)
         goto err;
 
-    cp = (BTREE_CURSOR *)new_dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)new_dbc->internal;
 
-    root_pgno = BAM_ROOT_PGNO(new_dbc);
+    db_pgno_t root_pgno = BAM_ROOT_PGNO(new_dbc);
     if ((ret = __memp_fget(new_dbc->dbp->mpf, &root_pgno, new_dbc->thread_info, new_dbc->txn, 0,
                            &h)) != 0)
         goto c_err;
@@ -1422,13 +1373,11 @@ err:
 static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname, uint32_t flags)
 {
     DB **pdbp, *ptmpdbp, *tmpdbp;
-    DB_PARTITION *part;
-    ENV *env;
     uint32_t i;
     int ret, t_ret;
     char *np;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     ret = 0;
 
     if (subdb != NULL && name != NULL) {
@@ -1454,7 +1403,7 @@ static int __part_rr( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
                          PGNO_BASE_MD)) != 0)
         goto err;
 
-    part = tmpdbp->p_internal;
+    DB_PARTITION *part = tmpdbp->p_internal;
     pdbp = part->handles;
     if (newname != NULL && (ret = __os_malloc(env, strlen(newname) + PART_LEN + 1, &np)) != 0) {
         __db_errx(env, Alloc_err, strlen(newname) + PART_LEN + 1);
@@ -1522,17 +1471,14 @@ int __part_verify( DB *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, i
     BINTERNAL *lp, *rp;
     DB **pdbp;
     DB_PARTITION *part;
-    DBC *dbc;
     DBT *key;
-    ENV *env;
-    DB_THREAD_INFO *ip;
     uint32_t i;
     int ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     lp = rp = NULL;
-    dbc = NULL;
-    ip = vdp->thread_info;
+    DBC *dbc = NULL;
+    DB_THREAD_INFO *ip = vdp->thread_info;
 
     if (dbp->type == DB_BTREE || dbp->type == DB_RECNO) {
         if ((ret = __bam_open(dbp, ip, NULL, fname, PGNO_BASE_MD, flags)) != 0)

@@ -18,17 +18,14 @@
  */
 int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
 {
-    ENV *env;
-    HASHHDR *oldmeta;
     HMETA30 newmeta;
-    uint32_t *o_spares, *n_spares;
     uint32_t fillf, i, maxb, max_entry, nelem;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     memset(&newmeta, 0, sizeof(newmeta));
 
-    oldmeta = (HASHHDR *)obuf;
+    HASHHDR *oldmeta = (HASHHDR *)obuf;
 
     /*
      * The first 32 bytes are similar.  The only change is the version
@@ -76,8 +73,8 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
      * contains the page number of the first bucket in the next doubling
      * MINUS the bucket number of that bucket.
      */
-    o_spares = oldmeta->spares;
-    n_spares = newmeta.spares;
+    uint32_t *o_spares = oldmeta->spares;
+    uint32_t *n_spares = newmeta.spares;
     max_entry = __db_log2(maxb + 1); /* highest spares entry in use */
     n_spares[0] = 1;
     for (i = 1; i < NCACHED && i <= max_entry; i++)
@@ -100,18 +97,15 @@ int __ham_30_hashmeta(DB *dbp, char *real_name, uint8_t * obuf)
 int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 {
     uint8_t buf[DB_MAX_PGSIZE];
-    ENV *env;
-    HMETA30 *meta;
     db_pgno_t last_actual, last_desired;
     int ret;
     size_t nw;
-    uint32_t pagesize;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     memset(buf, 0, DB_MAX_PGSIZE);
 
-    meta = (HMETA30 *)metabuf;
-    pagesize = meta->dbmeta.pagesize;
+    HMETA30 *meta = (HMETA30 *)metabuf;
+    uint32_t pagesize = meta->dbmeta.pagesize;
 
     /*
      * Get the last page number.  To do this, we'll need dbp->pgsize
@@ -147,11 +141,9 @@ int __ham_30_sizefix(DB *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 int __ham_31_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
     uint32_t flags, DB_FH * fhp __attribute__((unused)), PAGE * h, int *dirtyp)
 {
-    HMETA30 *oldmeta;
-    HMETA31 *newmeta;
 
-    newmeta = (HMETA31 *)h;
-    oldmeta = (HMETA30 *)h;
+    HMETA31 *newmeta = (HMETA31 *)h;
+    HMETA30 *oldmeta = (HMETA30 *)h;
 
     /*
      * Copy the fields down the page.
@@ -189,9 +181,8 @@ int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * 
     HKEYDATA *hk;
     db_pgno_t pgno, tpgno;
     db_indx_t indx;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     for (indx = 0; indx < page_get_entries(h); indx += 2) {
         hk = (HKEYDATA *)H_PAIRDATA(dbp, h, indx);
         if (HPAGE_PTYPE(hk) == H_OFFDUP) {
@@ -217,10 +208,9 @@ int __ham_46_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribu
     uint32_t flags __attribute__((unused)), DB_FH * fhp __attribute__((unused)), PAGE * h,
     int *dirtyp)
 {
-    HMETA33 *newmeta;
 
 
-    newmeta = (HMETA33 *)h;
+    HMETA33 *newmeta = (HMETA33 *)h;
     /* Update the version. */
     newmeta->dbmeta.version = 9;
     *dirtyp = 1;

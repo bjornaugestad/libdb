@@ -15,14 +15,12 @@
  */
 void __os_unique_id(ENV *env, uint32_t *idp)
 {
-    DB_ENV *dbenv;
     struct timespec v;
     pid_t pid;
-    uint32_t id;
 
     *idp = 0;
 
-    dbenv = env == NULL ? NULL : env->env_dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * Our randomized value is comprised of our process ID, the current
@@ -31,7 +29,7 @@ void __os_unique_id(ENV *env, uint32_t *idp)
     __os_id(dbenv, &pid, NULL);
     __os_gettime(env, &v, CLOCK_MONOTONIC);
 
-    id = (uint32_t)pid ^ (uint32_t)v.tv_sec ^ (uint32_t)v.tv_nsec ^ P_TO_UINT32(&pid);
+    uint32_t id = (uint32_t)pid ^ (uint32_t)v.tv_sec ^ (uint32_t)v.tv_nsec ^ P_TO_UINT32(&pid);
 
     /*
      * We could try and find a reasonable random-number generator, but

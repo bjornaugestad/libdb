@@ -15,9 +15,8 @@
  */
 uint32_t __db_openflags(int oflags)
 {
-    uint32_t dbflags;
 
-    dbflags = 0;
+    uint32_t dbflags = 0;
 
     if (oflags & O_CREAT)
         dbflags |= DB_CREATE;

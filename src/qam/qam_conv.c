@@ -19,11 +19,10 @@
  */
 int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
 {
-    uint8_t *p;
 
 
     __db_metaswap(pg);
-    p = (uint8_t *)pg + sizeof(DBMETA);
+    uint8_t *p = (uint8_t *)pg + sizeof(DBMETA);
 
     SWAP32(p);                  /* first_recno */
     SWAP32(p);                  /* cur_recno */
@@ -44,14 +43,12 @@ int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
  */
 int __qam_pgin_out(ENV *env, db_pgno_t pg __attribute__((unused)), void *pp, DBT *cookie)
 {
-    DB_PGINFO *pginfo;
-    QPAGE *h;
 
-    pginfo = (DB_PGINFO *)cookie->data;
+    DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
     if (!f_isset(pginfo->flags, DB_AM_SWAP))
         return 0;
 
-    h = pp;
+    QPAGE *h = pp;
     if (h->type == P_QAMMETA)
         return (__qam_mswap(env, pp));
 

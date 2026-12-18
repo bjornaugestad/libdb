@@ -41,7 +41,6 @@ static int __db_fullpath(ENV *, const char *, const char *, int, int, char **);
 static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_file, int check_dir,
     char **namep)
 {
-    size_t len;
     const char *home;
     char *p, *str;
     int isdir, ret, slash;
@@ -49,7 +48,7 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
     /* All paths are relative to the environment home. */
     home = (env == NULL) ? NULL : env->env_db_home;
 
-    len = (home == NULL ? 0 : strlen(home) + 1) + (dir == NULL ? 0 : strlen(dir) + 1) +
+    size_t len = (home == NULL ? 0 : strlen(home) + 1) + (dir == NULL ? 0 : strlen(dir) + 1) +
           (file == NULL ? 0 : strlen(file) + 1);
 
     if ((ret = __os_malloc(env, len, &str)) != 0)
@@ -101,13 +100,11 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
  */
 int __db_appname(ENV *env, APPNAME appname, const char *file, const char **dirp, char **namep)
 {
-    DB_ENV *dbenv;
     char **ddp;
-    const char *dir;
     int ret;
 
-    dbenv = env->env_dbenv;
-    dir = NULL;
+    DB_ENV *dbenv = env->env_dbenv;
+    const char *dir = NULL;
 
     if (namep != NULL)
         *namep = NULL;

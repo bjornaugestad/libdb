@@ -58,9 +58,8 @@ uint32_t __lock_ohash(const DBT *dbt)
 
 uint32_t __lock_lhash(DB_LOCKOBJ *lock_obj)
 {
-    void *obj_data;
 
-    obj_data = SH_DBT_PTR(&lock_obj->lockobj);
+    void *obj_data = SH_DBT_PTR(&lock_obj->lockobj);
 
     if (lock_obj->lockobj.size == sizeof(DB_LOCK_ILOCK))
         FAST_HASH(obj_data);

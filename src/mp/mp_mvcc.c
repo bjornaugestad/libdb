@@ -20,11 +20,9 @@ static int __pgno_cmp(const void *, const void *);
  */
 int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
 {
-    ENV *env;
-    TXN_DETAIL *td;
 
-    env = dbmp->env;
-    td = (TXN_DETAIL *)vtd;
+    ENV *env = dbmp->env;
+    TXN_DETAIL *td = (TXN_DETAIL *)vtd;
 
     if (td == NULL) {
         __db_errx(env,
@@ -49,22 +47,17 @@ int __memp_bh_settxn(DB_MPOOL *dbmp, MPOOLFILE *mfp, BH *bhp, void *vtd)
 int __memp_skip_curadj(DBC *dbc, db_pgno_t pgno)
 {
     BH *bhp;
-    DB_MPOOL *dbmp;
-    DB_MPOOLFILE *dbmfp;
     DB_MPOOL_HASH *hp;
     DB_TXN *txn;
-    ENV *env;
-    MPOOLFILE *mfp;
     REGINFO *infop;
-    roff_t mf_offset;
     int ret, skip;
     uint32_t bucket;
 
-    env = dbc->env;
-    dbmp = env->env_mp_handle;
-    dbmfp = dbc->dbp->mpf;
-    mfp = dbmfp->mfp;
-    mf_offset = R_OFFSET(dbmp->reginfo, mfp);
+    ENV *env = dbc->env;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    DB_MPOOLFILE *dbmfp = dbc->dbp->mpf;
+    MPOOLFILE *mfp = dbmfp->mfp;
+    roff_t mf_offset = R_OFFSET(dbmp->reginfo, mfp);
     skip = 0;
 
     for (txn = dbc->txn; txn->parent != NULL; txn = txn->parent)
@@ -315,10 +308,9 @@ err:
 
 static int __pgno_cmp(const void *a, const void *b)
 {
-    db_pgno_t *ap, *bp;
 
-    ap = (db_pgno_t *)a;
-    bp = (db_pgno_t *)b;
+    db_pgno_t *ap = (db_pgno_t *)a;
+    db_pgno_t *bp = (db_pgno_t *)b;
 
     return (int)(*ap - *bp);
 }

@@ -25,13 +25,12 @@ static int send_membership(ENV *);
  */
 int __repmgr_init_election(ENV *env, uint32_t flags)
 {
-    DB_REP *db_rep;
     REPMGR_RUNNABLE *th;
     int ret;
     u_int i, new_size;
 
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     if (db_rep->repmgr_status == stopped) {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                      "ignoring elect thread request %#lx; repmgr is stopped", (u_long)flags));
@@ -78,12 +77,10 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
 
 static void *__repmgr_elect_thread(void *argsp)
 {
-    REPMGR_RUNNABLE *th;
-    ENV *env;
     int ret;
 
-    th = argsp;
-    env = th->env;
+    REPMGR_RUNNABLE *th = argsp;
+    ENV *env = th->env;
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "starting election thread"));
 
@@ -324,12 +321,9 @@ out:
 
 static db_timeout_t __repmgr_compute_response_time(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
-    db_timeout_t ato, eto;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     /*
      * Avoid crowding operations too close together.  If we've just recently
@@ -344,8 +338,8 @@ static db_timeout_t __repmgr_compute_response_time(ENV *env)
      * timeout or the election timeout, whichever is smaller.  However, only
      * consider the ack timeout if all signs point to it being in use.
      */
-    ato = rep->ack_timeout;
-    eto = rep->elect_timeout;
+    db_timeout_t ato = rep->ack_timeout;
+    db_timeout_t eto = rep->elect_timeout;
     if (ato > 0 && rep->perm_policy != DB_REPMGR_ACKS_NONE && rep->priority > 0 && ato < eto)
         return ato;
 
@@ -354,12 +348,11 @@ static db_timeout_t __repmgr_compute_response_time(ENV *env)
 
 static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
 {
-    DB_REP *db_rep;
     REP *rep;
     uint32_t invitation, nsites, nvotes;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     nsites = db_rep->region->config_nsites;
     DB_ASSERT(env, nsites > 0);
 
@@ -443,13 +436,11 @@ static int __repmgr_elect(ENV *env, uint32_t flags, struct timespec *failtimep)
  */
 static int send_membership(ENV *env)
 {
-    DB_REP *db_rep;
-    uint8_t *buf;
     size_t len;
     int ret;
 
-    db_rep = env->env_rep_handle;
-    buf = NULL;
+    DB_REP *db_rep = env->env_rep_handle;
+    uint8_t *buf = NULL;
     LOCK_MUTEX(db_rep->mutex);
     if ((ret = __repmgr_marshal_member_list(env, &buf, &len)) != 0)
         goto out;
@@ -485,13 +476,10 @@ int __repmgr_claim_victory(ENV *env)
  */
 int __repmgr_turn_on_elections(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
-    int ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    ret = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    int ret = 0;
 
     DB_ASSERT(env, REP_ON(env));
     LOCK_MUTEX(db_rep->mutex);

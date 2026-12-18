@@ -24,10 +24,8 @@ static void __env_clear_state(ENV *);
 int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
-    int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->failchk");
 
@@ -45,7 +43,7 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV_ENTER(env, ip);
     FAILCHK_THREAD(env, ip); /* mark as failchk thread */
-    ret = __env_failchk_int(dbenv);
+    int ret = __env_failchk_int(dbenv);
     /*
      * Clear the failchk marker so ENV_LEAVE retires the slot normally.
      * ENV_ENTER/ENV_LEAVE preserve THREAD_FAILCHK across the nested
@@ -63,10 +61,9 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __env_failchk_int(DB_ENV *dbenv)
 {
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     f_set(&dbenv->flags, DB_ENV_FAILCHK);
 
     /*
@@ -142,10 +139,9 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
  */
 size_t __env_thread_max(ENV *env)
 {
-    DB_ENV *dbenv;
     size_t size;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * Allocate space for thread info blocks.  Max is only advisory,
@@ -168,16 +164,13 @@ size_t __env_thread_max(ENV *env)
  */
 int __env_thread_init(ENV *env, int during_creation)
 {
-    DB_ENV *dbenv;
     DB_HASHTAB *htab;
-    REGENV *renv;
-    REGINFO *infop;
     THREAD_INFO *thread;
     int ret;
 
-    dbenv = env->env_dbenv;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    DB_ENV *dbenv = env->env_dbenv;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
 
     if (renv->thread_off == INVALID_ROFF) {
         if (dbenv->thr_max == 0) {
@@ -230,17 +223,14 @@ void __env_thread_destroy(ENV *env)
 {
     DB_HASHTAB *htab;
     DB_THREAD_INFO *ip, *np;
-    REGENV *renv;
-    REGINFO *infop;
-    THREAD_INFO *thread;
     uint32_t i;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     if (renv->thread_off == INVALID_ROFF)
         return;
 
-    thread = R_ADDR(infop, renv->thread_off);
+    THREAD_INFO *thread = R_ADDR(infop, renv->thread_off);
     if ((htab = env->env_thr_hashtab) != NULL) {
         for (i = 0; i < env->env_thr_nbucket; i++) {
             ip = SH_TAILQ_FIRST(&htab[i], __db_thread_info);
@@ -263,22 +253,18 @@ void __env_thread_destroy(ENV *env)
  */
 static int __env_in_api(ENV *env)
 {
-    DB_ENV *dbenv;
     DB_HASHTAB *htab;
     DB_THREAD_INFO *ip;
-    REGENV *renv;
-    REGINFO *infop;
-    THREAD_INFO *thread;
     uint32_t i;
     int unpin, ret;
 
     if ((htab = env->env_thr_hashtab) == NULL)
         return EINVAL;
 
-    dbenv = env->env_dbenv;
-    infop = env->env_reginfo;
-    renv = infop->primary;
-    thread = R_ADDR(infop, renv->thread_off);
+    DB_ENV *dbenv = env->env_dbenv;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
+    THREAD_INFO *thread = R_ADDR(infop, renv->thread_off);
     unpin = 0;
 
     for (i = 0; i < env->env_thr_nbucket; i++)
@@ -318,11 +304,10 @@ static int __env_in_api(ENV *env)
  */
 static void __env_clear_state(ENV *env)
 {
-    DB_HASHTAB *htab;
     DB_THREAD_INFO *ip;
     uint32_t i;
 
-    htab = env->env_thr_hashtab;
+    DB_HASHTAB *htab = env->env_thr_hashtab;
     for (i = 0; i < env->env_thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)
     if (ip->dbth_state == THREAD_BLOCKED_DEAD)
@@ -337,17 +322,13 @@ struct __db_threadid {
 int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
 {
     struct __db_threadid id;
-    DB_ENV *dbenv;
-    DB_HASHTAB *htab;
     DB_THREAD_INFO *ip;
     REGENV *renv;
     REGINFO *infop;
     THREAD_INFO *thread;
-    uint32_t indx;
-    int ret;
 
-    dbenv = env->env_dbenv;
-    htab = env->env_thr_hashtab;
+    DB_ENV *dbenv = env->env_dbenv;
+    DB_HASHTAB *htab = env->env_thr_hashtab;
 
     if (f_isset(dbenv->flags, DB_ENV_NOLOCKING)) {
         *ipp = NULL;
@@ -363,7 +344,7 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
      * A thread ID may be a pointer, so explicitly cast to a pointer of
      * the appropriate size before doing the bitwise XOR.
      */
-    indx = (uint32_t)((uintptr_t)id.pid ^ (uintptr_t)id.tid);
+    uint32_t indx = (uint32_t)((uintptr_t)id.pid ^ (uintptr_t)id.tid);
     indx %= env->env_thr_nbucket;
     SH_TAILQ_FOREACH(ip, &htab[indx], dbth_links, __db_thread_info)
     {
@@ -386,7 +367,7 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
     }
 
     *ipp = NULL;
-    ret = 0;
+    int ret = 0;
     if (ip == NULL) {
         infop = env->env_reginfo;
         renv = infop->primary;

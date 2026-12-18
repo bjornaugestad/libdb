@@ -136,7 +136,6 @@ void __db_env_destroy(DB_ENV *dbenv)
  */
 static int __db_env_init(DB_ENV *dbenv)
 {
-    ENV *env;
     /*
      * !!!
      * Our caller has not yet had the opportunity to reset the panic
@@ -356,7 +355,7 @@ static int __db_env_init(DB_ENV *dbenv)
     dbenv->thread_id = __os_id;
     dbenv->thread_id_string = __env_thread_id_string;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     __os_id(NULL, &env->env_pid_cache, NULL);
 
     env->env_db_ref = 0;
@@ -393,9 +392,8 @@ __env_errx(const DB_ENV *dbenv, const char *fmt, ...)
 
 static int __env_get_home(DB_ENV *dbenv, const char **homep)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_home");
     *homep = env->env_db_home;
@@ -408,9 +406,8 @@ static int __env_get_home(DB_ENV *dbenv, const char **homep)
  */
 int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     switch (type) {
     case DB_MEM_LOCK:
@@ -464,9 +461,8 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
  */
 int __env_set_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t count)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_memory_init");
     switch (type) {
@@ -497,8 +493,7 @@ int __env_set_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t count)
  */
 int __env_get_memory_max(DB_ENV *dbenv, uint32_t *gbytes, uint32_t *bytes)
 {
-    ENV *env;
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (env_isset_flags(env, ENV_OPEN_CALLED)) {
         *gbytes = (uint32_t)(env->env_reginfo->rp->max / GIGABYTE);
@@ -515,9 +510,8 @@ int __env_get_memory_max(DB_ENV *dbenv, uint32_t *gbytes, uint32_t *bytes)
  */
 int __env_set_memory_max(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_memory_max");
 
@@ -559,9 +553,8 @@ static int __env_get_app_dispatch(DB_ENV *dbenv,
 static int __env_set_app_dispatch(DB_ENV *dbenv,
     int (*app_dispatch)(DB_ENV *, DBT *, DB_LSN *, db_recops))
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_app_dispatch");
 
@@ -577,9 +570,8 @@ int __env_get_encrypt_flags(DB_ENV *dbenv, uint32_t *flagsp)
 #ifdef HAVE_CRYPTO
     DB_CIPHER *db_cipher;
 #endif
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
 #ifdef HAVE_CRYPTO
     db_cipher = env->env_crypto_handle;
@@ -602,10 +594,9 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
 #ifdef HAVE_CRYPTO
     DB_THREAD_INFO *ip;
     DB_CIPHER *db_cipher;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_encrypt");
 #define OK_CRYPTO_FLAGS (DB_ENCRYPT_AES)
@@ -726,12 +717,11 @@ void __env_fetch_flags(const FLAG_MAP *flagmap, u_int mapsize, uint32_t *inflags
 
 static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
-    ENV *env;
     DB_THREAD_INFO *ip;
 
     __env_fetch_flags(EnvMap, sizeof(EnvMap), &dbenv->flags, flagsp);
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     /* Some flags are persisted in the regions. */
     if (env->env_reginfo != NULL && ((REGENV *)env->env_reginfo->primary)->panic != 0)
         fld_set(&(*flagsp), DB_PANIC_ENVIRONMENT);
@@ -754,12 +744,11 @@ static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
  */
 int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
 {
-    ENV *env;
     DB_THREAD_INFO *ip;
     uint32_t mapped_flags;
     int mem_on, ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
 #define OK_FLAGS                                                                                   \
     (DB_AUTO_COMMIT | DB_CDB_ALLDB | DB_DATABASE_LOCKING | DB_DIRECT_DB | DB_DSYNC_DB |            \
@@ -843,10 +832,9 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
 
 int __env_set_backup(ENV *env, int on)
 {
-    DB_TXNREGION *tenv;
     int needs_checkpoint, ret;
 
-    tenv = (DB_TXNREGION *)env->env_tx_handle->reginfo.primary;
+    DB_TXNREGION *tenv = (DB_TXNREGION *)env->env_tx_handle->reginfo.primary;
     needs_checkpoint = 0;
 
     TXN_SYSTEM_LOCK(env);
@@ -899,10 +887,9 @@ int __env_set_data_dir(DB_ENV *dbenv, const char *dir)
  */
 int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
 {
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->add_data_dir");
 
     /*
@@ -935,10 +922,9 @@ int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
  */
 int __env_set_create_dir(DB_ENV *dbenv, const char *dir)
 {
-    ENV *env;
     int i;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     for (i = 0; i < dbenv->data_next; i++)
         if (strcmp(dir, dbenv->db_data_dir[i]) == 0)
@@ -970,10 +956,9 @@ static int __env_get_intermediate_dir_mode(DB_ENV *dbenv, const char **modep)
  */
 int __env_set_metadata_dir(DB_ENV *dbenv, const char *dir)
 {
-    ENV *env;
     int i, ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_metadata_dir");
 
@@ -1018,11 +1003,10 @@ static int __env_get_data_len(DB_ENV *dbenv, uint32_t *data_lenp)
  */
 int __env_set_intermediate_dir_mode(DB_ENV *dbenv, const char *mode)
 {
-    ENV *env;
     u_int t;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_intermediate_dir_mode");
 
@@ -1077,9 +1061,8 @@ void __env_get_errcall(DB_ENV *dbenv, void (**errcallp)(const DB_ENV *, const ch
  */
 void __env_set_errcall(DB_ENV *dbenv, void (*errcall)(const DB_ENV *, const char *, const char *))
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     env_clear_flags(env, ENV_NO_OUTPUT_SET);
     dbenv->db_errcall = errcall;
@@ -1098,9 +1081,8 @@ void __env_get_errfile(DB_ENV *dbenv, FILE **errfilep)
  */
 void __env_set_errfile(DB_ENV *dbenv, FILE *errfile)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     env_clear_flags(env, ENV_NO_OUTPUT_SET);
     dbenv->db_errfile = errfile;
@@ -1183,9 +1165,8 @@ static int __env_set_thread_id_string(DB_ENV *dbenv,
 static int __env_get_isalive(DB_ENV *dbenv,
     int (**is_alivep)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
         __db_errx(env, DB_STR("1562", "is_alive method specified but no thread region allocated"));
@@ -1202,9 +1183,8 @@ static int __env_get_isalive(DB_ENV *dbenv,
 static int __env_set_isalive(DB_ENV *dbenv,
     int (*is_alive)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
         __db_errx(env, DB_STR("1563", "is_alive method specified but no thread region allocated"));
@@ -1228,9 +1208,8 @@ static int __env_get_thread_count(DB_ENV *dbenv, uint32_t *countp)
  */
 int __env_set_thread_count(DB_ENV *dbenv, uint32_t count)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_thread_count");
     dbenv->thr_max = count;
@@ -1300,9 +1279,8 @@ static int __env_get_shm_key(DB_ENV *dbenv, long *shm_keyp /* !!!: really a key_
  */
 int __env_set_shm_key(DB_ENV *dbenv, long shm_key /* !!!: really a key_t. */)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_shm_key");
 
@@ -1321,9 +1299,8 @@ static int __env_get_tmp_dir(DB_ENV *dbenv, const char **dirp)
  */
 int __env_set_tmp_dir(DB_ENV *dbenv, const char *dir)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (dbenv->db_tmp_dir != NULL)
         __os_free(dbenv->db_tmp_dir);
@@ -1418,9 +1395,8 @@ int __db_mi_open(ENV *env, const char *name, int after)
 int __env_not_config(ENV *env, char *i, uint32_t flags)
 {
     char *sub;
-    int is_sub;
 
-    is_sub = 1;
+    int is_sub = 1;
 
     switch (flags) {
     case DB_INIT_CDB:
@@ -1471,9 +1447,8 @@ int __env_not_config(ENV *env, char *i, uint32_t flags)
  */
 static int __env_get_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flags)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     if (flags == DB_SET_REG_TIMEOUT) {
         *timeoutp = dbenv->envreg_timeout;
     } else
@@ -1486,9 +1461,8 @@ static int __env_get_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t fla
  */
 int __env_set_timeout(DB_ENV *dbenv, db_timeout_t timeout, uint32_t flags)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     if (flags == DB_SET_REG_TIMEOUT)
         dbenv->envreg_timeout = timeout;
     else

@@ -56,9 +56,8 @@ int __bam_truncate(DBC *dbc, uint32_t *countp)
     int ret;
 
 #ifdef HAVE_COMPRESSION
-    uint32_t comp_count;
 
-    comp_count = 0;
+    uint32_t comp_count = 0;
     if (DB_IS_COMPRESSED(dbc->dbp) && (ret = __bam_compress_count(dbc, NULL, &comp_count)) != 0)
         return ret;
 #endif

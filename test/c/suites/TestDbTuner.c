@@ -173,12 +173,10 @@ out:
 
 int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsize, int duptype)
 {
-    DB *dbp;
-    DB_ENV *dbenv;
     int ret;
 
-    dbp = NULL;
-    dbenv = NULL;
+    DB *dbp = NULL;
+    DB_ENV *dbenv = NULL;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
         fprintf(stderr, "db_env_create: %s\n", db_strerror(ret));

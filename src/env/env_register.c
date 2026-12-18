@@ -448,11 +448,10 @@ add:
  */
 int __envreg_unregister(ENV *env, int recovery_failed)
 {
-    DB_ENV *dbenv;
     size_t nw;
     int ret, t_ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     ret = 0;
 
     /*
@@ -501,11 +500,10 @@ err:
  */
 int __envreg_xunlock(ENV *env)
 {
-    DB_ENV *dbenv;
     pid_t pid;
     int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     dbenv->thread_id(dbenv, &pid, NULL);
 
     if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
@@ -563,15 +561,13 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
 {
     DB_ENV *dbenv;
     char buf[PID_LEN + 10];
-    int ret;
-    off_t pos;
     pid_t pid, *tmparray;
     size_t tmpsize, nr;
     u_int lcnt;
 
     dbenv = env->env_dbenv;
-    pos = 0;
-    ret = 0;
+    off_t pos = 0;
+    int ret = 0;
 
     /*
      * Walk through DB_REGISTER file, we grab pid entries that are locked

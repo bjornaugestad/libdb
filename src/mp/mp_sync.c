@@ -35,15 +35,13 @@ int __memp_walk_files(ENV *env, MPOOL *mp,
     int (*func)(ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t), void *arg, uint32_t *countp,
     uint32_t flags)
 {
-    DB_MPOOL *dbmp;
-    DB_MPOOL_HASH *hp;
     MPOOLFILE *mfp;
     int i, ret, t_ret;
 
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
     ret = 0;
 
-    hp = R_ADDR(dbmp->reginfo, mp->ftab);
+    DB_MPOOL_HASH *hp = R_ADDR(dbmp->reginfo, mp->ftab);
     for (i = 0; i < MPOOL_FILE_BUCKETS; i++, hp++) {
         if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
@@ -68,15 +66,12 @@ int __memp_walk_files(ENV *env, MPOOL *mp,
  */
 int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
 {
-    DB_MPOOL *dbmp;
-    DB_MPOOL_HASH *hp;
-    MPOOLFILE *mfp;
     int i, ret, t_ret;
 
     ret = t_ret = 0;
-    mfp = NULL;
-    hp = NULL;
-    dbmp = env->env_mp_handle;
+    MPOOLFILE *mfp = NULL;
+    DB_MPOOL_HASH *hp = NULL;
+    DB_MPOOL *dbmp = env->env_mp_handle;
 
     hp = R_ADDR(dbmp->reginfo, mp->ftab);
     for (i = 0; i < MPOOL_FILE_BUCKETS; i++, hp++) {
@@ -100,10 +95,9 @@ int __memp_discard_all_mpfs(ENV *env, MPOOL *mp)
 int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "memp_sync", DB_INIT_MPOOL);
 
@@ -125,12 +119,10 @@ int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
  */
 int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
 {
-    DB_MPOOL *dbmp;
-    MPOOL *mp;
     int interrupted, ret;
 
-    dbmp = env->env_mp_handle;
-    mp = dbmp->reginfo[0].primary;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    MPOOL *mp = dbmp->reginfo[0].primary;
 
     /* If we've flushed to the requested LSN, return that information. */
     if (lsnp != NULL) {
@@ -163,10 +155,9 @@ int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
 int __memp_fsync_pp(DB_MPOOLFILE *dbmfp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbmfp->env;
+    ENV *env = dbmfp->env;
 
     MPF_ILLEGAL_BEFORE_OPEN(dbmfp, "DB_MPOOLFILE->sync");
 
@@ -181,9 +172,8 @@ int __memp_fsync_pp(DB_MPOOLFILE *dbmfp)
  */
 int __memp_fsync(DB_MPOOLFILE *dbmfp)
 {
-    MPOOLFILE *mfp;
 
-    mfp = dbmfp->mfp;
+    MPOOLFILE *mfp = dbmfp->mfp;
 
     /*
      * If this handle doesn't have a file descriptor that's open for
@@ -786,7 +776,6 @@ err:
 
 static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
-    DB_MPOOL *dbmp;
     DB_MPOOLFILE *dbmfp;
     int ret, t_ret;
 
@@ -829,7 +818,7 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
      * Look for an already open, writable handle (fsync doesn't
      * work on read-only Windows handles).
      */
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
@@ -917,14 +906,11 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
  */
 static int __memp_sync_files(ENV *env)
 {
-    DB_MPOOL *dbmp;
-    DB_MPOOL_HASH *hp;
-    MPOOL *mp;
     MPOOLFILE *mfp, *next_mfp;
     int i, need_discard_pass, ret;
 
-    dbmp = env->env_mp_handle;
-    mp = dbmp->reginfo[0].primary;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    MPOOL *mp = dbmp->reginfo[0].primary;
     need_discard_pass = ret = 0;
 
     ret = __memp_walk_files(env, mp, __memp_sync_file, &need_discard_pass, 0, DB_STAT_MEMP_NOERROR);
@@ -936,7 +922,7 @@ static int __memp_sync_files(ENV *env)
     if (!need_discard_pass)
         return ret;
 
-    hp = R_ADDR(dbmp->reginfo, mp->ftab);
+    DB_MPOOL_HASH *hp = R_ADDR(dbmp->reginfo, mp->ftab);
     for (i = 0; i < MPOOL_FILE_BUCKETS; i++, hp++) {
 retry:
         do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
@@ -973,12 +959,11 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
 {
     DB_FH *fhp;
     DB_MPOOL_HASH *hp;
-    ENV *env;
     MPOOL *mp;
     int ret, t_ret;
     char *rpath;
 
-    env = dbmp->env;
+    ENV *env = dbmp->env;
 
     /*
      * We need to be holding the hash lock: we're using the path name
@@ -1013,12 +998,11 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
  */
 static int __memp_close_flush_files(ENV *env, int dosync)
 {
-    DB_MPOOL *dbmp;
     DB_MPOOLFILE *dbmfp;
     MPOOLFILE *mfp;
     int ret;
 
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
 
     /*
      * The routine exists because we must close files opened by sync to
@@ -1072,10 +1056,9 @@ retry:
 
 static int __bhcmp(const void *p1, const void *p2)
 {
-    BH_TRACK *bhp1, *bhp2;
 
-    bhp1 = (BH_TRACK *)p1;
-    bhp2 = (BH_TRACK *)p2;
+    BH_TRACK *bhp1 = (BH_TRACK *)p1;
+    BH_TRACK *bhp2 = (BH_TRACK *)p2;
 
     /* Sort by file (shared memory pool offset). */
     if (bhp1->track_off < bhp2->track_off)

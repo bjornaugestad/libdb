@@ -125,9 +125,6 @@ const char *progname = "db_tuner";
 
 int main(int argc, char *argv[])
 {
-    DB *dbp;
-    DB_ENV *dbenv;
-    DBTYPE dbtype;
     char *dbname, *home, *subdb;
     int ch, is_set_dbfile, ret;
     uint32_t cachesize, verbose;
@@ -135,12 +132,12 @@ int main(int argc, char *argv[])
     if ((ret = version_check()) != 0)
         return ret;
 
-    dbenv = NULL;
-    dbp = NULL;
+    DB_ENV *dbenv = NULL;
+    DB *dbp = NULL;
     cachesize = 0;
     dbname = home = subdb = NULL;
     is_set_dbfile = verbose = 0;
-    dbtype = DB_UNKNOWN;
+    DBTYPE dbtype = DB_UNKNOWN;
 
     while ((ch = getopt(argc, argv, "c:d:h:vs:")) != EOF)
         switch (ch) {
@@ -304,10 +301,9 @@ err:
  */
 static int __tuner_ff_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
 {
-    DB_ENV *dbenv;
     int ret;
 
-    dbenv = dbc->dbenv;
+    DB_ENV *dbenv = dbc->dbenv;
     *putp = 0;
 
     switch (page_get_type(h)) {
@@ -345,14 +341,12 @@ static int __tuner_ff_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
  */
 static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
 {
-    DB *dbp;
-    DB_ENV *dbenv;
     db_indx_t findx, lindx, indx, *inp, top;
     uint32_t data_sz, key_sz, onpd_sz;
     int i, ret, in_data_type;
 
-    dbp = dbc->dbp;
-    dbenv = dbp->dbenv;
+    DB *dbp = dbc->dbp;
+    DB_ENV *dbenv = dbp->dbenv;
     /*
      * Use some macros from db_page.h to retrieve information from the
      * page. P_INP retrieves the offset to the start of page index array.
@@ -454,11 +448,10 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
 static int __tuner_leaf_dupdata(DBC *dbc, PAGE *h, int findx, int lindx, uint32_t dup_sz,
     TUNER_FF_STAT *cookie)
 {
-    DB_ENV *dbenv;
     int i, is_opd, ret;
     uint32_t pgsize;
 
-    dbenv = dbc->dbenv;
+    DB_ENV *dbenv = dbc->dbenv;
 
     for (i = 0; i < NUM_PGSIZES; ++i) {
         pgsize = (1 << i) * DB_MIN_PGSIZE;
@@ -493,14 +486,12 @@ static int __tuner_leaf_dupdata(DBC *dbc, PAGE *h, int findx, int lindx, uint32_
 static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx, int indx_pgsz,
     int is_opd, TUNER_FF_STAT *cookie)
 {
-    DB *dbp;
-    DB_ENV *dbenv;
     db_indx_t indx;
     uint32_t data_sz, key_sz;
     int ret, in_key_type;
 
-    dbp = dbc->dbp;
-    dbenv = dbp->dbenv;
+    DB *dbp = dbc->dbp;
+    DB_ENV *dbenv = dbp->dbenv;
 
     for (indx = findx; indx < lindx; indx += P_INDX) {
 
@@ -558,11 +549,10 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
 /* Tuner the off-page duplicate pages from existing database. */
 static int __tuner_opd_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
 {
-    DB_ENV *dbenv;
     uint32_t opd_sz, pgsize;
     int i, is_opd, ret;
 
-    dbenv = dbc->dbenv;
+    DB_ENV *dbenv = dbc->dbenv;
     ret = opd_sz = 0;
 
     /* 1st calculate the total size of the duplicate set. */
@@ -590,18 +580,14 @@ static int __tuner_opd_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
 /* "Move" all the off-page duplicate data into simulated on-page or off-page.*/
 static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_FF_STAT *cookie)
 {
-    DB *dbp;
-    DB_ENV *dbenv;
-    DB_MPOOLFILE *mpf;
-    PAGE *p;
     db_pgno_t next_pgno;
     int ret;
 
-    dbp = dbc->dbp;
-    dbenv = dbp->dbenv;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_ENV *dbenv = dbp->dbenv;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
-    p = h;
+    PAGE *p = h;
 
     /*
      * __tuner_leaf_page has inserted one key for each opd already,
@@ -658,14 +644,12 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
 static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd,
     TUNER_FF_STAT *cookie)
 {
-    DB *dbp;
-    DB_ENV *dbenv;
     db_indx_t indx;
     uint32_t data_sz;
     int ret;
 
-    dbp = dbc->dbp;
-    dbenv = dbp->dbenv;
+    DB *dbp = dbc->dbp;
+    DB_ENV *dbenv = dbp->dbenv;
 
     for (indx = 0; indx < page_get_entries(h); indx += O_INDX) {
         /* Ignore deleted items. */
@@ -706,14 +690,12 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
 static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int indx_pgsz,
     int in_key, int in_data, TUNER_FF_STAT *stats)
 {
-    DB_ENV *dbenv;
     int is_big_data, is_big_key, ret;
-    uint32_t needed, pgsize;
 
-    dbenv = dbp->dbenv;
+    DB_ENV *dbenv = dbp->dbenv;
     is_big_data = is_big_key = 0;
-    needed = 0;
-    pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
+    uint32_t needed = 0;
+    uint32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
     if (key_sz > B_MINKEY_TO_OVFLSIZE(dbp, 2, pgsize))
         is_big_key = 1;
@@ -796,14 +778,12 @@ static int __tuner_insert_kvpair(DB *dbp, uint32_t key_sz, uint32_t data_sz, int
 /* Try to insert a duplicate data into simulated off duplicate pages. */
 static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNER_FF_STAT *stats)
 {
-    DB_ENV *dbenv;
     int is_big_data, ret;
-    uint32_t needed, pgsize;
 
-    dbenv = dbp->dbenv;
+    DB_ENV *dbenv = dbp->dbenv;
     is_big_data = 0;
-    needed = 0;
-    pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
+    uint32_t needed = 0;
+    uint32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
     if (data_sz > B_MINKEY_TO_OVFLSIZE(dbp, 2, pgsize))
         is_big_data = 1;
@@ -845,13 +825,12 @@ static int __tuner_insert_dupdata(DB *dbp, uint32_t data_sz, int indx_pgsz, TUNE
 static int __tuner_record_ovfl_pg(uint32_t size, int indx_pgsz, TUNER_FF_STAT *stats)
 {
     uint32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
-    int dist;
 
     /* Update OVFLPAGE list: 1. Add to "full" ovfl pages.*/
     stats->pgsize_ovfl_dist[indx_pgsz][DIST_DIVISION - 1] += (size / (pgsize - SIZEOF_PAGE));
     /* Update OVFLPAGE list: 2. Add the remainder.*/
     size = size % (pgsize - SIZEOF_PAGE);
-    dist = (int)(((double)(size + SIZEOF_PAGE) * (DIST_DIVISION - 1)) / pgsize);
+    int dist = (int)(((double)(size + SIZEOF_PAGE) * (DIST_DIVISION - 1)) / pgsize);
 
     /* assert(dist < DIST_DIVISION); */
     if (dist >= DIST_DIVISION)
@@ -865,13 +844,11 @@ static int __tuner_record_ovfl_pg(uint32_t size, int indx_pgsz, TUNER_FF_STAT *s
 /* Record simulated leaf page if it has no space to contain new record. */
 static int __tuner_record_leaf_pg(int indx_pgsz, TUNER_FF_STAT *stats)
 {
-    int dist;
-    uint32_t pgsize;
 
-    pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
+    uint32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
     /* First calculate its fill factor. */
-    dist = (int)(((double)stats->pg_leaf_offset[indx_pgsz] * (DIST_DIVISION - 1)) / pgsize);
+    int dist = (int)(((double)stats->pg_leaf_offset[indx_pgsz] * (DIST_DIVISION - 1)) / pgsize);
 
     /* assert(dist < DIST_DIVISION); */
     if (dist >= DIST_DIVISION)
@@ -886,13 +863,11 @@ static int __tuner_record_leaf_pg(int indx_pgsz, TUNER_FF_STAT *stats)
 /* Record simulated duplicate page if it has no enough space for new record. */
 static int __tuner_record_dup_pg(int indx_pgsz, TUNER_FF_STAT *stats)
 {
-    int dist;
-    uint32_t pgsize;
 
-    pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
+    uint32_t pgsize = (1 << indx_pgsz) * DB_MIN_PGSIZE;
 
     /* First calculate its fill factor. */
-    dist = (int)(((double)stats->pg_dup_offset[indx_pgsz] * (DIST_DIVISION - 1)) / pgsize);
+    int dist = (int)(((double)stats->pg_dup_offset[indx_pgsz] * (DIST_DIVISION - 1)) / pgsize);
 
     /* assert(dist < DIST_DIVISION); */
     if (dist >= DIST_DIVISION)
@@ -931,20 +906,14 @@ static int __tuner_record_last_opd(int indx_pgsz, TUNER_FF_STAT *stats)
  */
 static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
 {
-    DB *dbp;
-    DB_ENV *dbenv;
-    DB_MPOOLFILE *mpf;
-    PAGE *p;
     db_pgno_t next_pgno;
-    int ret;
-    uint32_t dup_sz;
 
-    dbp = dbc->dbp;
-    dbenv = dbp->dbenv;
-    mpf = dbp->mpf;
-    dup_sz = 0;
-    ret = 0;
-    p = h;
+    DB *dbp = dbc->dbp;
+    DB_ENV *dbenv = dbp->dbenv;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    uint32_t dup_sz = 0;
+    int ret = 0;
+    PAGE *p = h;
 
     while (1) {
         dup_sz += sum_opd_page_data_entries(dbp, p);
@@ -973,8 +942,7 @@ static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
 static int sum_opd_page_data_entries(DB *dbp, PAGE *h)
 {
     db_indx_t i;
-    uint32_t sz;
-    sz = 0;
+    uint32_t sz = 0;
 
     for (i = 0; i < page_get_entries(h); i += O_INDX) {
         /* Ignore deleted items. */

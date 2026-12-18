@@ -26,13 +26,11 @@ int log_compare(const DB_LSN *lsn0, const DB_LSN *lsn1)
  */
 int __log_check_page_lsn(ENV *env, DB *dbp, DB_LSN *lsnp)
 {
-    LOG *lp;
-    int ret;
 
-    lp = env->env_lg_handle->reginfo.primary;
+    LOG *lp = env->env_lg_handle->reginfo.primary;
     LOG_SYSTEM_LOCK(env);
 
-    ret = LOG_COMPARE(lsnp, &lp->lsn);
+    int ret = LOG_COMPARE(lsnp, &lp->lsn);
 
     LOG_SYSTEM_UNLOCK(env);
 

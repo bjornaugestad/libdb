@@ -58,15 +58,10 @@ static db_pgno_t __ham_init_meta(DB *, HMETA *, db_pgno_t, DB_LSN *);
 int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
     uint32_t flags)
 {
-    DBC *dbc;
-    DBMETA *dbmeta;
-    ENV *env;
-    HASH *hashp;
-    HASH_CURSOR *hcp;
     int ret, t_ret;
 
-    env = dbp->env;
-    dbc = NULL;
+    ENV *env = dbp->env;
+    DBC *dbc = NULL;
 
     /*
      * Get a cursor.  If DB_CREATE is specified, we may be creating
@@ -79,15 +74,15 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
                                (f_isset(dbp->flags, DB_AM_RECOVER) ? DB_RECOVER : 0))) != 0)
         return ret;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
-    hashp = dbp->h_internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    HASH *hashp = dbp->h_internal;
     hashp->meta_pgno = base_pgno;
     hashp->revision = dbp->mpf->mfp->revision;
     if ((ret = __ham_get_meta(dbc)) != 0)
         goto err;
 
     /* Initialize the hdr structure.  */
-    dbmeta = &hcp->hdr->dbmeta;
+    DBMETA *dbmeta = &hcp->hdr->dbmeta;
     if (dbmeta->magic == DB_HASHMAGIC) {
         /* File exists, verify the data in the header. */
         if (hashp->h_hash == NULL)
@@ -121,17 +116,15 @@ err:
 
 int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
 {
-    ENV *env;
-    uint32_t vers;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /*
      * At this point, all we know is that the magic number is for a Hash.
      * Check the version, the database may be out of date.
      */
-    vers = hashm->dbmeta.version;
+    uint32_t vers = hashm->dbmeta.version;
     if (f_isset(dbp->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
@@ -221,13 +214,11 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
 #ifdef HAVE_PARTITION
     DB_PARTITION *part;
 #endif
-    ENV *env;
-    HASH *hashp;
     db_pgno_t nbuckets;
     u_int i, l2;
 
-    env = dbp->env;
-    hashp = dbp->h_internal;
+    ENV *env = dbp->env;
+    HASH *hashp = dbp->h_internal;
 
     if (hashp->h_hash == NULL)
         hashp->h_hash = DB_HASHVERSION < 5 ? __ham_func4 : __ham_func5;
@@ -315,20 +306,15 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
 {
     DBT pdbt;
     DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
     DB_PGINFO pginfo;
-    ENV *env;
-    HMETA *meta;
-    PAGE *page;
     int ret;
     db_pgno_t lpgno;
-    void *buf;
 
-    env = dbp->env;
-    mpf = dbp->mpf;
-    meta = NULL;
-    page = NULL;
-    buf = NULL;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HMETA *meta = NULL;
+    PAGE *page = NULL;
+    void *buf = NULL;
 
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
         /* Build meta-data page. */
@@ -412,22 +398,15 @@ err:
  */
 int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
-    DBC *dbc;
-    DBMETA *mmeta;
     DB_LOCK lock, metalock, mmlock;
-    DB_LSN lsn;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    HMETA *meta;
     PAGE *h;
     int i, ret, t_ret;
-    db_pgno_t lpgno, mpgno;
 
-    env = mdbp->env;
-    mpf = mdbp->mpf;
-    dbc = NULL;
-    meta = NULL;
-    mmeta = NULL;
+    ENV *env = mdbp->env;
+    DB_MPOOLFILE *mpf = mdbp->mpf;
+    DBC *dbc = NULL;
+    HMETA *meta = NULL;
+    DBMETA *mmeta = NULL;
     lock_init(&lock);
     lock_init(&metalock);
     lock_init(&mmlock);
@@ -443,8 +422,8 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         goto err;
 
     /* Initialize the new meta-data page. */
-    lsn = meta->dbmeta.lsn;
-    lpgno = __ham_init_meta(dbp, meta, dbp->meta_pgno, &lsn);
+    DB_LSN lsn = meta->dbmeta.lsn;
+    db_pgno_t lpgno = __ham_init_meta(dbp, meta, dbp->meta_pgno, &lsn);
 
     /*
      * We are about to allocate a set of contiguous buckets (lpgno
@@ -452,7 +431,7 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
      * out where these pages are and to allocate them.  So, lock and
      * get the master meta data page.
      */
-    mpgno = PGNO_BASE_MD;
+    db_pgno_t mpgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, 0, mpgno, DB_LOCK_WRITE, 0, &mmlock)) != 0)
         goto err;
     if ((ret = __memp_fget(mpf, &mpgno, ip, dbc->txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &mmeta)) !=

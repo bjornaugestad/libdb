@@ -37,9 +37,8 @@ void __log_env_destroy(DB_ENV *dbenv __attribute__((unused)))
 
 int __log_get_lg_bsize(DB_ENV *dbenv, uint32_t *lg_bsizep)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_bsize", DB_INIT_LOG);
 
@@ -56,9 +55,8 @@ int __log_get_lg_bsize(DB_ENV *dbenv, uint32_t *lg_bsizep)
  */
 int __log_set_lg_bsize(DB_ENV *dbenv, uint32_t lg_bsize)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lg_bsize");
 
@@ -70,9 +68,8 @@ int __log_get_lg_filemode(DB_ENV *dbenv, int *lg_modep)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_filemode", DB_INIT_LOG);
 
@@ -96,10 +93,9 @@ int __log_set_lg_filemode(DB_ENV *dbenv, int lg_mode)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     LOG *lp;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->set_lg_filemode", DB_INIT_LOG);
 
@@ -121,9 +117,8 @@ int __log_get_lg_max(DB_ENV *dbenv, uint32_t *lg_maxp)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_max", DB_INIT_LOG);
 
@@ -147,12 +142,10 @@ int __log_set_lg_max(DB_ENV *dbenv, uint32_t lg_max)
 {
     DB_LOG *dblp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     LOG *lp;
-    int ret;
 
-    env = dbenv->env;
-    ret = 0;
+    ENV *env = dbenv->env;
+    int ret = 0;
 
     ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->set_lg_max", DB_INIT_LOG);
 
@@ -174,9 +167,8 @@ int __log_set_lg_max(DB_ENV *dbenv, uint32_t lg_max)
 
 int __log_get_lg_regionmax(DB_ENV *dbenv, uint32_t *lg_regionmaxp)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_regionmax", DB_INIT_LOG);
 
@@ -193,9 +185,8 @@ int __log_get_lg_regionmax(DB_ENV *dbenv, uint32_t *lg_regionmaxp)
  */
 int __log_set_lg_regionmax(DB_ENV *dbenv, uint32_t lg_regionmax)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lg_regionmax");
 
@@ -221,9 +212,8 @@ int __log_get_lg_dir(DB_ENV *dbenv, const char **dirp)
  */
 int __log_set_lg_dir(DB_ENV *dbenv, const char *dir)
 {
-    ENV *env;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if (dbenv->db_log_dir != NULL)
         __os_free(dbenv->db_log_dir);
@@ -236,18 +226,15 @@ int __log_set_lg_dir(DB_ENV *dbenv, const char *dir)
 void __log_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
     DB_LOG *dblp;
-    ENV *env;
-    LOG *lp;
-    uint32_t flags;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     if ((dblp = env->env_lg_handle) == NULL)
         return;
 
-    lp = dblp->reginfo.primary;
+    LOG *lp = dblp->reginfo.primary;
 
-    flags = *flagsp;
+    uint32_t flags = *flagsp;
     if (lp->db_log_autoremove)
         flags_set(&flags, DB_LOG_AUTO_REMOVE);
     else
@@ -265,12 +252,11 @@ void __log_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 void __log_set_flags(ENV *env, uint32_t flags, int on)
 {
     DB_LOG *dblp;
-    LOG *lp;
 
     if ((dblp = env->env_lg_handle) == NULL)
         return;
 
-    lp = dblp->reginfo.primary;
+    LOG *lp = dblp->reginfo.primary;
 
     if (flags_isset(flags, DB_LOG_AUTO_REMOVE))
         lp->db_log_autoremove = on ? 1 : 0;
@@ -295,14 +281,12 @@ static const FLAG_MAP LogMap[] = {{DB_LOG_AUTO_REMOVE, DBLOG_AUTOREMOVE},
  */
 int __log_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 {
-    ENV *env;
-    DB_LOG *dblp;
     uint32_t flags;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     if (fld_isset(which, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->log_get_config", 0));
-    dblp = env->env_lg_handle;
+    DB_LOG *dblp = env->env_lg_handle;
     ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_get_config", DB_INIT_LOG);
 
     if (LOGGING_ON(env)) {
@@ -331,12 +315,10 @@ int __log_set_config(DB_ENV *dbenv, uint32_t flags, int on)
  */
 int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
 {
-    ENV *env;
-    DB_LOG *dblp;
     uint32_t mapped_flags;
 
-    env = dbenv->env;
-    dblp = env->env_lg_handle;
+    ENV *env = dbenv->env;
+    DB_LOG *dblp = env->env_lg_handle;
     if (fld_isset(flags, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->log_set_config", 0));
     ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_set_config", DB_INIT_LOG);
@@ -379,11 +361,10 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
  */
 int __log_check_sizes(ENV *env, uint32_t lg_max, uint32_t lg_bsize)
 {
-    DB_ENV *dbenv;
     LOG *lp;
     int inmem;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if (LOGGING_ON(env)) {
         lp = env->env_lg_handle->reginfo.primary;

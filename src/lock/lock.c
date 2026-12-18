@@ -72,10 +72,9 @@ int __lock_vec_pp(DB_ENV *dbenv, uint32_t lid, uint32_t flags, DB_LOCKREQ *list,
     DB_LOCKREQ **elistp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_vec", DB_INIT_LOCK);
 
@@ -157,13 +156,11 @@ static int __lock_vec_api(ENV *env, uint32_t lid, uint32_t flags, DB_LOCKREQ *li
  */
 static int __lock_si_coalescible(ENV *env, struct __db_lock *lp)
 {
-    DB_LOCKER *sh_locker;
-    TXN_DETAIL *td;
 
-    sh_locker = LOCK_HOLDER(env, lp);
+    DB_LOCKER *sh_locker = LOCK_HOLDER(env, lp);
     if (sh_locker->td_off == INVALID_ROFF)
         return 0;
-    td = LOCKER_TD(env, sh_locker);
+    TXN_DETAIL *td = LOCKER_TD(env, sh_locker);
     return (td->status == TXN_COMMITTED && IS_MAX_LSN(td->visible_lsn) &&
             !f_isset(td->flags, TXN_DTL_WCONF));
 }
@@ -177,13 +174,11 @@ static int __lock_si_coalescible(ENV *env, struct __db_lock *lp)
  */
 static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
 {
-    DB_LOCKTAB *lt;
     DB_LOCKER *sh_locker;
     struct __db_lock *keep, *lp, *next_lock;
-    int ret;
 
-    lt = env->env_lk_handle;
-    ret = 0;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    int ret = 0;
 
     /*
      * Pass 1: elect the survivor among the interchangeable markers (see
@@ -304,8 +299,6 @@ reclaim:
  */
 int __lock_sicleanup(ENV *env)
 {
-    DB_LOCKTAB *lt;
-    DB_LOCKREGION *region;
     DB_LOCKOBJ *obj, *next_obj;
     DB_LSN old_lsn;
     uint32_t i;
@@ -314,8 +307,8 @@ int __lock_sicleanup(ENV *env)
     if (!LOCKING_ON(env))
         return 0;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     if ((ret = __txn_oldest_reader(env, &old_lsn)) != 0)
         return ret;
@@ -364,8 +357,6 @@ int __lock_sicleanup(ENV *env)
  */
 int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
 {
-    DB_LOCKTAB *lt;
-    DB_LOCKREGION *region;
     DB_LOCKOBJ *obj;
     struct __db_lock *lp, *next_lock;
     int detached, ret;
@@ -373,8 +364,8 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
     if (!LOCKING_ON(env) || sh_locker == NULL)
         return 0;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     detached = ret = 0;
 
     /*
@@ -440,8 +431,6 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
     struct __db_lock *lp, *next_lock;
     DB_LOCK lock;
     DB_LOCKOBJ *sh_obj;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     DBT *objlist, *np;
     uint32_t ndx, nobj;
     int did_abort, i, ret, run_dd, upgrade, writes;
@@ -450,8 +439,8 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
     if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     run_dd = 0;
     LOCK_SYSTEM_LOCK(lt, region);
@@ -761,10 +750,9 @@ int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_l
     DB_LOCK *lock)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_get", DB_INIT_LOCK);
 
@@ -787,14 +775,12 @@ static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const DBT *
     db_lockmode_t lock_mode, DB_LOCK *lock)
 {
     DB_LOCKER *sh_locker;
-    DB_LOCKREGION *region;
-    int ret;
 
 
-    region = env->env_lk_handle->reginfo.primary;
+    DB_LOCKREGION *region = env->env_lk_handle->reginfo.primary;
 
     RDLOCK_LOCKER(env, region, locker);
-    ret = __lock_getlocker_int(env->env_lk_handle, locker, 0, &sh_locker);
+    int ret = __lock_getlocker_int(env->env_lk_handle, locker, 0, &sh_locker);
     RDUNLOCK_LOCKER(env, region, locker);
     LOCK_SYSTEM_LOCK(env->env_lk_handle, region);
     if (ret == 0)
@@ -809,10 +795,8 @@ static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const DBT *
 int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_lockmode_t lock_mode,
     DB_LOCK *lock)
 {
-    DB_LOCKTAB *lt;
-    int ret;
 
-    lt = env->env_lk_handle;
+    DB_LOCKTAB *lt = env->env_lk_handle;
 
     if (IS_RECOVERING(env) && !flags_isset(flags, DB_LOCK_IGNORE_REC)) {
         lock_init(&(*lock));
@@ -820,7 +804,7 @@ int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_l
     }
 
     LOCK_SYSTEM_LOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
-    ret = __lock_get_internal(lt, locker, flags, obj, lock_mode, 0, lock);
+    int ret = __lock_get_internal(lt, locker, flags, obj, lock_mode, 0, lock);
     LOCK_SYSTEM_UNLOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
     return ret;
 }
@@ -868,9 +852,8 @@ static int __lock_si_wconflict(ENV *env, DB_LOCKTAB *lt __attribute__((unused)),
     roff_t sh_off, int si_txn_lock, int *rwconfp)
 {
     struct __db_lock *sireadlp, *next_lock;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     for (sireadlp = SH_TAILQ_FIRST(&sh_obj->sireaders, __db_lock); sireadlp != NULL;
          sireadlp = next_lock) {
         next_lock = SH_TAILQ_NEXT(sireadlp, links, __db_lock);
@@ -970,9 +953,8 @@ static int __lock_si_rconflict(ENV *env, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_ob
 {
     struct __db_lock *lp, *next_lock;
     TXN_DETAIL *rtd, *wtd;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     for (lp = SH_TAILQ_FIRST(&sh_obj->holders, __db_lock); lp != NULL; lp = next_lock) {
         next_lock = SH_TAILQ_NEXT(lp, links, __db_lock);
         if (lp->mode != DB_LOCK_WRITE || lp->holder == sh_off)
@@ -1814,10 +1796,9 @@ done:
 int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_LOCK->lock_put", DB_INIT_LOCK);
 
@@ -1832,13 +1813,12 @@ int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
  */
 int __lock_put(ENV *env, DB_LOCK *lock)
 {
-    DB_LOCKTAB *lt;
     int ret, run_dd;
 
     if (IS_RECOVERING(env))
         return 0;
 
-    lt = env->env_lk_handle;
+    DB_LOCKTAB *lt = env->env_lk_handle;
 
     LOCK_SYSTEM_LOCK(lt, (DB_LOCKREGION *)lt->reginfo.primary);
     ret = __lock_put_nolock(env, lock, &run_dd, 0);
@@ -1857,19 +1837,15 @@ int __lock_put(ENV *env, DB_LOCK *lock)
 
 static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
 {
-    struct __db_lock *lockp;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
-    int ret;
 
     /* Check if locks have been globally turned off. */
     if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
-    lockp = R_ADDR(&lt->reginfo, lock->off);
+    struct __db_lock *lockp = R_ADDR(&lt->reginfo, lock->off);
     DB_ASSERT(env, lock->gen == lockp->gen);
     if (lock->gen != lockp->gen) {
         __db_errx(env, __db_lock_invalid, "DB_LOCK->lock_put");
@@ -1878,7 +1854,7 @@ static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
     }
 
     OBJECT_LOCK_NDX(lt, region, lock->ndx);
-    ret = __lock_put_internal(lt, lockp, lock->ndx, flags | DB_LOCK_UNLINK | DB_LOCK_FREE);
+    int ret = __lock_put_internal(lt, lockp, lock->ndx, flags | DB_LOCK_UNLINK | DB_LOCK_FREE);
     OBJECT_UNLOCK(lt, region, lock->ndx);
 
     lock_init(&(*lock));
@@ -1900,32 +1876,26 @@ static int __lock_put_nolock(ENV *env, DB_LOCK *lock, int *runp, uint32_t flags)
  */
 int __lock_downgrade(ENV *env, DB_LOCK *lock, db_lockmode_t new_mode, uint32_t flags)
 {
-    struct __db_lock *lockp;
-    DB_LOCKER *sh_locker;
-    DB_LOCKOBJ *obj;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
 
     /* Check if locks have been globally turned off. */
     if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     LOCK_SYSTEM_LOCK(lt, region);
 
-    lockp = R_ADDR(&lt->reginfo, lock->off);
+    struct __db_lock *lockp = R_ADDR(&lt->reginfo, lock->off);
     if (lock->gen != lockp->gen) {
         __db_errx(env, __db_lock_invalid, "lock_downgrade");
         ret = EINVAL;
         goto out;
     }
 
-    sh_locker = R_ADDR(&lt->reginfo, lockp->holder);
+    DB_LOCKER *sh_locker = R_ADDR(&lt->reginfo, lockp->holder);
 
     if (lock_is_write(lockp->mode) && !lock_is_write(new_mode))
         sh_locker->nwrites--;
@@ -1934,7 +1904,7 @@ int __lock_downgrade(ENV *env, DB_LOCK *lock, db_lockmode_t new_mode, uint32_t f
     lock->mode = new_mode;
 
     /* Get the object associated with this lock. */
-    obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
+    DB_LOCKOBJ *obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
     OBJECT_LOCK_NDX(lt, region, obj->indx);
     STAT(lt->obj_stat[obj->indx].st_ndowngrade++);
     ret = __lock_promote(lt, obj, NULL, flags);
@@ -1953,13 +1923,11 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
     uint32_t flags)
 {
     DB_LOCKOBJ *sh_obj;
-    DB_LOCKREGION *region;
-    ENV *env;
     uint32_t part_id;
     int ret, state_changed;
 
-    env = lt->env;
-    region = lt->reginfo.primary;
+    ENV *env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     ret = state_changed = 0;
 
     if (!OBJ_LINKS_VALID(lockp)) {
@@ -2069,13 +2037,11 @@ static int __lock_put_internal(DB_LOCKTAB *lt, struct __db_lock *lockp, uint32_t
 static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *sh_locker,
     uint32_t flags)
 {
-    DB_LOCKREGION *region;
-    ENV *env;
     uint32_t part_id;
     int ret;
 
-    env = lt->env;
-    region = lt->reginfo.primary;
+    ENV *env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     if (flags_isset(flags, DB_LOCK_UNLINK)) {
         SH_LIST_REMOVE(lockp, locker_links, __db_lock);
@@ -2219,14 +2185,12 @@ static int __lock_getobj(DB_LOCKTAB *lt, const DBT *obj, uint32_t ndx, int creat
     DB_LOCKOBJ **retp)
 {
     DB_LOCKOBJ *sh_obj;
-    DB_LOCKREGION *region;
-    ENV *env;
     int ret;
     void *p;
     uint32_t len, part_id;
 
-    env = lt->env;
-    region = lt->reginfo.primary;
+    ENV *env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     len = 0;
 
     /* Look up the object in the hash table. */
@@ -2350,9 +2314,8 @@ static int __lock_same_family(DB_LOCKTAB *lt, DB_LOCKER *sh_locker1, DB_LOCKER *
  */
 int __lock_locker_same_family(ENV *env, DB_LOCKER *locker1, DB_LOCKER *locker2, int *retp)
 {
-    DB_LOCKTAB *lt;
 
-    lt = env->env_lk_handle;
+    DB_LOCKTAB *lt = env->env_lk_handle;
 
     /*
      * The locker may not exist for this transaction, if not then it has
@@ -2370,16 +2333,12 @@ int __lock_locker_same_family(ENV *env, DB_LOCKER *locker1, DB_LOCKER *locker2, 
  */
 static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags)
 {
-    DB_LOCKER *sh_parent;
     DB_LOCKOBJ *obj;
-    DB_LOCKREGION *region;
-    ENV *env;
     int ret;
     struct __db_lock *hlp, *lp;
-    roff_t poff;
 
-    env = lt->env;
-    region = lt->reginfo.primary;
+    ENV *env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     /*
      * Get the committing locker and mark it as deleted.
@@ -2399,7 +2358,7 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
         __db_errx(env, DB_STR("2039", "Not a child transaction"));
         return EINVAL;
     }
-    sh_parent = R_ADDR(&lt->reginfo, sh_locker->parent_locker);
+    DB_LOCKER *sh_parent = R_ADDR(&lt->reginfo, sh_locker->parent_locker);
 
     /*
      * In order to make it possible for a parent to have
@@ -2407,7 +2366,7 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
      * not require an inordinate number of locks, we try
      * to merge the child's locks with its parent's.
      */
-    poff = R_OFFSET(&lt->reginfo, sh_parent);
+    roff_t poff = R_OFFSET(&lt->reginfo, sh_parent);
     for (lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock); lp != NULL;
          lp = SH_LIST_FIRST(&sh_locker->heldby, __db_lock)) {
         /*
@@ -2460,8 +2419,6 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
 int __lock_wakeup(ENV *env, const DBT *obj)
 {
     DB_LOCKOBJ *sh_obj;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     uint32_t ndx;
     int ret;
 
@@ -2469,8 +2426,8 @@ int __lock_wakeup(ENV *env, const DBT *obj)
     if (f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     OBJECT_LOCK(lt, region, obj, ndx);
     if ((ret = __lock_getobj(lt, obj, ndx, 0, &sh_obj)) == 0 && sh_obj != NULL)
@@ -2487,10 +2444,9 @@ int __lock_wakeup(ENV *env, const DBT *obj)
 int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_t flags)
 {
     struct __db_lock *lp_w, *lp_h, *next_waiter;
-    DB_LOCKREGION *region;
     int had_waiters, state_changed;
 
-    region = lt->reginfo.primary;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     had_waiters = 0;
 
     /*
@@ -2572,12 +2528,10 @@ int __lock_promote(DB_LOCKTAB *lt, DB_LOCKOBJ *obj, int *state_changedp, uint32_
 static int __lock_remove_waiter(DB_LOCKTAB *lt, DB_LOCKOBJ *sh_obj, struct __db_lock *lockp,
     db_status_t status)
 {
-    DB_LOCKREGION *region;
-    int do_wakeup;
 
-    region = lt->reginfo.primary;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
-    do_wakeup = lockp->status == DB_LSTAT_WAITING;
+    int do_wakeup = lockp->status == DB_LSTAT_WAITING;
 
     SH_TAILQ_REMOVE(&sh_obj->waiters, lockp, links, __db_lock);
     lockp->links.stqe_prev = -1;
@@ -2605,12 +2559,10 @@ static int __lock_remove_waiter(DB_LOCKTAB *lt, DB_LOCKOBJ *sh_obj, struct __db_
  */
 static int __lock_trade(ENV *env, DB_LOCK *lock, DB_LOCKER *new_locker)
 {
-    struct __db_lock *lp;
-    DB_LOCKTAB *lt;
     int ret;
 
-    lt = env->env_lk_handle;
-    lp = R_ADDR(&lt->reginfo, lock->off);
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    struct __db_lock *lp = R_ADDR(&lt->reginfo, lock->off);
 
     /* If the lock is already released, simply return. */
     if (lp->gen != lock->gen)
@@ -2642,28 +2594,22 @@ static int __lock_trade(ENV *env, DB_LOCK *lock, DB_LOCKER *new_locker)
  */
 int __lock_change(ENV *env, DB_LOCK *old_lock, DB_LOCK *new_lock)
 {
-    struct __db_lock *lp, *old_lp;
-    DB_LOCKOBJ *old_obj, *new_obj;
-    DB_LOCKTAB *lt;
-    DB_LOCKREGION *region;
-    uint32_t old_part, new_part;
-    int ret;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
-    old_lp = R_ADDR(&lt->reginfo, old_lock->off);
+    struct __db_lock *old_lp = R_ADDR(&lt->reginfo, old_lock->off);
     DB_ASSERT(env, old_lp->gen == old_lock->gen);
-    old_obj = SH_OFF_TO_PTR(old_lp, old_lp->obj, DB_LOCKOBJ);
+    DB_LOCKOBJ *old_obj = SH_OFF_TO_PTR(old_lp, old_lp->obj, DB_LOCKOBJ);
 
-    lp = R_ADDR(&lt->reginfo, new_lock->off);
+    struct __db_lock *lp = R_ADDR(&lt->reginfo, new_lock->off);
     DB_ASSERT(env, lp->gen == new_lock->gen);
-    new_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
+    DB_LOCKOBJ *new_obj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
 
     /* Don't deadlock on partition mutexes, order the latches. */
     LOCK_SYSTEM_LOCK(lt, region);
-    old_part = LOCK_PART(region, old_obj->indx);
-    new_part = LOCK_PART(region, new_obj->indx);
+    uint32_t old_part = LOCK_PART(region, old_obj->indx);
+    uint32_t new_part = LOCK_PART(region, new_obj->indx);
 
     if (old_part == new_part)
         MUTEX_LOCK_PARTITION(lt, region, old_part);
@@ -2695,7 +2641,7 @@ int __lock_change(ENV *env, DB_LOCK *old_lock, DB_LOCK *new_lock)
 
     /* Put the lock back in and call put so the object goes away too. */
     SH_TAILQ_INSERT_TAIL(&old_obj->holders, old_lp, links);
-    ret = __lock_put_internal(lt, old_lp, old_obj->indx,
+    int ret = __lock_put_internal(lt, old_lp, old_obj->indx,
                               DB_LOCK_UNLINK | DB_LOCK_FREE | DB_LOCK_NOPROMOTE);
 
     MUTEX_UNLOCK_PARTITION(lt, region, new_part);

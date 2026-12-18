@@ -70,17 +70,13 @@ static inline int __dbc_put_secondaries __P((DBC *, DBT *, DBT *, DBT *, int, DB
  */
 int __dbc_close(DBC *dbc)
 {
-    DB *dbp;
-    DBC *opd;
-    DBC_INTERNAL *cp;
     DB_TXN *txn;
-    ENV *env;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    cp = dbc->internal;
-    opd = cp->opd;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DBC_INTERNAL *cp = dbc->internal;
+    DBC *opd = cp->opd;
     ret = 0;
 
     /*
@@ -182,12 +178,10 @@ int __dbc_close(DBC *dbc)
  */
 int __dbc_destroy(DBC *dbc)
 {
-    DB *dbp;
-    ENV *env;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     /* Remove the cursor from its partition's free queue. */
     {
@@ -229,11 +223,9 @@ int __dbc_cmp(DBC *dbc, DBC *other_dbc, int *result)
 {
     DBC *curr_dbc, *curr_odbc;
     DBC_INTERNAL *dbc_int, *odbc_int;
-    ENV *env;
-    int ret;
 
-    env = dbc->env;
-    ret = 0;
+    ENV *env = dbc->env;
+    int ret = 0;
 
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbc->dbp)) {
@@ -329,10 +321,9 @@ int __dbc_cmp(DBC *dbc, DBC *other_dbc, int *result)
  */
 int __dbc_count(DBC *dbc, db_recno_t *recnop)
 {
-    ENV *env;
     int ret;
 
-    env = dbc->env;
+    ENV *env = dbc->env;
 
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbc->dbp))
@@ -378,12 +369,10 @@ int __dbc_count(DBC *dbc, db_recno_t *recnop)
  */
 int __dbc_del(DBC *dbc, uint32_t flags)
 {
-    DB *dbp;
-    ENV *env;
     int ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     CDB_LOCKING_INIT(env, dbc);
     f_clear(&dbc->flags, DBC_ERROR);
@@ -436,11 +425,9 @@ done:
  */
 int __dbc_idel(DBC *dbc, uint32_t flags)
 {
-    DB *dbp;
-    DBC *opd;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     /*
      * Cursor Cleanup Note:
@@ -456,7 +443,7 @@ int __dbc_idel(DBC *dbc, uint32_t flags)
      * off-page dup tree.  If the del operation is done in an off-page
      * duplicate tree, call the primary cursor's upgrade routine first.
      */
-    opd = dbc->internal->opd;
+    DBC *opd = dbc->internal->opd;
     if (opd == NULL)
         ret = dbc->am_del(dbc, flags);
     else if ((ret = dbc->am_writelock(dbc)) == 0)
@@ -490,10 +477,9 @@ int __dbc_idel(DBC *dbc, uint32_t flags)
  */
 int __dbc_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
 {
-    ENV *env;
     int ret;
 
-    env = dbc->env;
+    ENV *env = dbc->env;
 
     DB_ASSERT(env, DB_IS_COMPRESSED(dbc->dbp));
 
@@ -549,15 +535,12 @@ err:
  */
 int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
 {
-    DB *dbp;
-    DBC *dbc_n;
     DBC_INTERNAL *int_n, *int_orig;
-    ENV *env;
     int ret;
 
-    dbp = dbc_orig->dbp;
-    dbc_n = *dbcp;
-    env = dbp->env;
+    DB *dbp = dbc_orig->dbp;
+    DBC *dbc_n = *dbcp;
+    ENV *env = dbp->env;
 
     if ((ret = __db_cursor_int(dbp, dbc_orig->thread_info, dbc_orig->txn, dbc_orig->dbtype,
                                dbc_orig->internal->root, f_isset(dbc_orig->flags, DBC_OPD) | DBC_DUPLICATE,
@@ -640,13 +623,11 @@ err:
  */
 int __dbc_newopd(DBC *dbc_parent, db_pgno_t root, DBC *oldopd, DBC **dbcp)
 {
-    DB *dbp;
     DBC *opd;
-    DBTYPE dbtype;
     int ret;
 
-    dbp = dbc_parent->dbp;
-    dbtype = (dbp->dup_compare == NULL) ? DB_RECNO : DB_BTREE;
+    DB *dbp = dbc_parent->dbp;
+    DBTYPE dbtype = (dbp->dup_compare == NULL) ? DB_RECNO : DB_BTREE;
 
     /*
      * On failure, we want to default to returning the old off-page dup
@@ -707,11 +688,8 @@ int __dbc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
  */
 int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    DB *dbp;
     DBC *ddbc, *dbc_n, *opd;
     DBC_INTERNAL *cp, *cp_n;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
     db_pgno_t pgno;
     db_indx_t indx_off;
     uint32_t multi, orig_ulen, tmp_flags, tmp_read_locking, tmp_rmw;
@@ -729,9 +707,9 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * the cursor references do not need to be resolved by the underlying
      * functions.
      */
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     dbc_n = NULL;
     opd = NULL;
 
@@ -1088,12 +1066,10 @@ err: /* Don't pass DB_DBT_ISSET back to application level, error or no. */
 static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uint32_t *put_statep,
     uint32_t flags)
 {
-    DB *dbp;
-    ENV *env;
     int ret, rmw;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
     DB_ASSERT(env, flags == DB_CURRENT);
@@ -1125,16 +1101,12 @@ static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uin
 static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_statep,
     uint32_t flags)
 {
-    DB *dbp;
-    ENV *env;
-    DBC *dbc_n;
-    DBT tdata;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
     ret = 0;
-    dbc_n = NULL;
+    DBC *dbc_n = NULL;
 
     DB_ASSERT(env, flags == DB_APPEND);
 
@@ -1147,7 +1119,7 @@ static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_
      * be replaced and then freed.  To avoid passing a freed pointer back
      * to the user, just operate on a copy of the data DBT.
      */
-    tdata = *data;
+    DBT tdata = *data;
 
     /*
      * If this cursor is going to be closed immediately, we don't
@@ -1214,13 +1186,11 @@ err:
 static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_data, DBT *out_data,
     uint32_t *put_statep, uint32_t flags)
 {
-    DB *dbp;
     DBC *pdbc;
-    ENV *env;
     int ret, rmw, t_ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
     ret = t_ret = 0;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
@@ -1268,13 +1238,11 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
  */
 static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
 {
-    DB *dbp;
-    ENV *env;
     int re_pad, ret;
     uint32_t re_len, size;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
     ret = 0;
 
     /*
@@ -1332,17 +1300,15 @@ static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
 static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_data, int s_count,
     DBT *s_keys_buf, uint32_t *put_statep)
 {
-    DB *dbp, *sdbp;
     DBC *fdbc, *sdbc;
     DBT fdata, oldpkey, *skeyp, temppkey, tempskey, *tskeyp;
-    ENV *env;
     int cmp, ret, rmw, t_ret;
     uint32_t nskey;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
     fdbc = sdbc = NULL;
-    sdbp = NULL;
+    DB *sdbp = NULL;
     t_ret = 0;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
@@ -1582,19 +1548,17 @@ err:
 
 static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    DB *dbp, *sdbp;
     DBC *dbc_n, *pdbc;
     DBT oldkey, olddata, newdata;
     DBT *all_skeys, *skeyp, *tskeyp;
-    ENV *env;
     int ret, t_ret, s_count;
     uint32_t nskey, put_state, rmw;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
     t_ret = 0;
     put_state = 0;
-    sdbp = NULL;
+    DB *sdbp = NULL;
     pdbc = dbc_n = NULL;
     all_skeys = NULL;
     memset(&newdata, 0, sizeof(DBT));
@@ -1828,11 +1792,9 @@ err:
  */
 int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    DB *dbp;
-    int ret;
 
-    dbp = dbc->dbp;
-    ret = 0;
+    DB *dbp = dbc->dbp;
+    int ret = 0;
     f_clear(&dbc->flags, DBC_ERROR);
 
     /*
@@ -1884,7 +1846,6 @@ int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     DBC *dbc_n, *oldopd, *opd;
-    db_pgno_t pgno;
     int ret, t_ret;
     uint32_t tmp_flags;
 
@@ -1951,7 +1912,7 @@ int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     else if ((ret = __dbc_idup(dbc, &dbc_n, tmp_flags)) != 0)
         goto err;
 
-    pgno = PGNO_INVALID;
+    db_pgno_t pgno = PGNO_INVALID;
     if ((ret = dbc_n->am_put(dbc_n, key, data, flags, &pgno)) != 0)
         goto err;
 
@@ -1990,17 +1951,14 @@ err: /* Cleanup and cursor resolution. */
  */
 static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *olddata)
 {
-    DB *dbp;
-    DBC *sdbc;
     DBT *toldskeyp, *tskeyp;
     DBT oldskey, temppkey, tempskey;
-    ENV *env;
     int ret, t_ret;
     uint32_t i, noldskey, nsame, nskey, rmw;
 
-    sdbc = NULL;
-    dbp = sdbp->s_primary;
-    env = dbp->env;
+    DBC *sdbc = NULL;
+    DB *dbp = sdbp->s_primary;
+    ENV *env = dbp->env;
     nsame = 0;
     rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
@@ -2115,18 +2073,14 @@ int __db_duperr(DB *dbp, uint32_t flags)
  */
 int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
 {
-    DB *dbp;
-    DBC *opd;
-    DBC_INTERNAL *internal;
-    DB_MPOOLFILE *mpf;
     int ret, t_ret;
 
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    internal = dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    DBC_INTERNAL *internal = dbc->internal;
     ret = 0;
 
     /* Discard any pages we're holding. */
@@ -2136,7 +2090,7 @@ int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
             ret = t_ret;
         internal->page = NULL;
     }
-    opd = internal->opd;
+    DBC *opd = internal->opd;
     if (opd != NULL && opd->internal->page != NULL) {
         if ((t_ret = __memp_fput(mpf, dbc->thread_info, opd->internal->page, dbc->priority)) != 0 &&
             ret == 0)
@@ -2245,14 +2199,13 @@ int __dbc_secondary_get_pp(DBC *dbc, DBT *skey, DBT *data, uint32_t flags)
  */
 int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
 {
-    DB *pdbp, *sdbp;
     DBC *dbc_n, *pdbc;
     DBT nullpkey, *save_data;
     uint32_t save_pkey_flags, tmp_flags, tmp_read_locking, tmp_rmw;
     int pkeymalloc, ret, t_ret;
 
-    sdbp = dbc->dbp;
-    pdbp = sdbp->s_primary;
+    DB *sdbp = dbc->dbp;
+    DB *pdbp = sdbp->s_primary;
     dbc_n = NULL;
     save_data = NULL;
     pkeymalloc = t_ret = 0;
@@ -2519,26 +2472,21 @@ err: /* Cleanup and cursor resolution. */
  */
 static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
 {
-    DB *pdbp, *sdbp;
-    DBC *pdbc;
     DBT discardme, primary_key;
-    ENV *env;
-    db_recno_t oob;
-    uint32_t rmw;
     int ret, t_ret;
 
-    sdbp = sdbc->dbp;
-    pdbp = sdbp->s_primary;
-    env = sdbp->env;
-    pdbc = NULL;
+    DB *sdbp = sdbc->dbp;
+    DB *pdbp = sdbp->s_primary;
+    ENV *env = sdbp->env;
+    DBC *pdbc = NULL;
     ret = t_ret = 0;
 
-    rmw = flags_isset(flags, DB_RMW);
+    uint32_t rmw = flags_isset(flags, DB_RMW);
 
     memset(&discardme, 0, sizeof(DBT));
     f_set(&(&discardme)->flags, DB_DBT_USERMEM | DB_DBT_PARTIAL);
 
-    oob = RECNO_OOB;
+    db_recno_t oob = RECNO_OOB;
 
     /*
      * If the primary is an rbtree, we want its record number, whether
@@ -2616,16 +2564,13 @@ static int __db_wrlock_err(ENV *env)
  */
 static int __dbc_del_secondary(DBC *dbc)
 {
-    DB *pdbp;
     DBC *pdbc;
     DBT skey, pkey;
-    ENV *env;
     int ret, t_ret;
-    uint32_t rmw;
 
-    pdbp = dbc->dbp->s_primary;
-    env = pdbp->env;
-    rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
+    DB *pdbp = dbc->dbp->s_primary;
+    ENV *env = pdbp->env;
+    uint32_t rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
     /*
      * Get the current item that we're pointing at.
@@ -2694,17 +2639,15 @@ static int __dbc_del_secondary(DBC *dbc)
  */
 int __dbc_del_primary(DBC *dbc)
 {
-    DB *dbp, *sdbp;
     DBC *sdbc;
     DBT *tskeyp;
     DBT data, pkey, skey, temppkey, tempskey;
-    ENV *env;
     uint32_t nskey, rmw;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    sdbp = NULL;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB *sdbp = NULL;
     rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
     /*
@@ -2826,12 +2769,11 @@ static int __dbc_del_foreign(DBC *dbc)
     DB *dbp, *pdbp, *sdbp;
     DBC *pdbc, *sdbc;
     DBT data, fkey, pkey;
-    ENV *env;
     uint32_t flags, rmw;
     int changed, ret, t_ret;
 
     dbp = dbc->dbp;
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     memset(&fkey, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -2991,11 +2933,10 @@ static int __dbc_del_foreign(DBC *dbc)
  */
 int __db_s_first(DB *pdbp, DB **sdbpp)
 {
-    DB *sdbp;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(pdbp->env, pdbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    sdbp = LIST_FIRST(&pdbp->s_secondaries);
+    DB *sdbp = LIST_FIRST(&pdbp->s_secondaries);
 
     /* See __db_s_next. */
     if (sdbp != NULL)
@@ -3013,8 +2954,6 @@ int __db_s_first(DB *pdbp, DB **sdbpp)
  */
 int __db_s_next(DB **sdbpp, DB_TXN *txn)
 {
-    DB *sdbp, *pdbp, *closeme;
-    ENV *env;
     int ret;
 
     /*
@@ -3040,10 +2979,10 @@ int __db_s_next(DB **sdbpp, DB_TXN *txn)
      * to it, it won't really be closed--the refcount will simply drop,
      * and we'll be responsible for closing it here.
      */
-    sdbp = *sdbpp;
-    pdbp = sdbp->s_primary;
-    env = pdbp->env;
-    closeme = NULL;
+    DB *sdbp = *sdbpp;
+    DB *pdbp = sdbp->s_primary;
+    ENV *env = pdbp->env;
+    DB *closeme = NULL;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -3077,12 +3016,10 @@ int __db_s_next(DB **sdbpp, DB_TXN *txn)
  */
 int __db_s_done(DB *sdbp, DB_TXN *txn)
 {
-    DB *pdbp;
-    ENV *env;
     int doclose, ret;
 
-    pdbp = sdbp->s_primary;
-    env = pdbp->env;
+    DB *pdbp = sdbp->s_primary;
+    ENV *env = pdbp->env;
     doclose = 0;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
@@ -3108,11 +3045,9 @@ int __db_s_done(DB *sdbp, DB_TXN *txn)
 static int __db_s_count(DB *pdbp)
 {
     DB *sdbp;
-    ENV *env;
-    int count;
 
-    env = pdbp->env;
-    count = 0;
+    ENV *env = pdbp->env;
+    int count = 0;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -3134,18 +3069,16 @@ static int __db_s_count(DB *pdbp)
  */
 int __db_buildpartial(DB *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
 {
-    ENV *env;
-    uint32_t len, nbytes;
     uint8_t *buf;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     DB_ASSERT(env, f_isset(partial->flags, DB_DBT_PARTIAL));
 
     memset(newrec, 0, sizeof(DBT));
 
-    nbytes = __db_partsize(oldrec->size, partial);
+    uint32_t nbytes = __db_partsize(oldrec->size, partial);
     newrec->size = nbytes;
 
     if ((ret = __os_malloc(env, nbytes, &buf)) != 0)
@@ -3162,7 +3095,7 @@ int __db_buildpartial(DB *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
     memcpy(buf + partial->doff, partial->data, partial->size);
 
     /* Copy any trailing data from the original record. */
-    len = partial->doff + partial->dlen;
+    uint32_t len = partial->doff + partial->dlen;
     if (oldrec->size > len)
         memcpy(buf + partial->doff + partial->size, (uint8_t *)oldrec->data + len,
                oldrec->size - len);

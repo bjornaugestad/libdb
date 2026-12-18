@@ -20,11 +20,9 @@
  */
 int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
-    DB *dbp;
     db_indx_t cnt, *inp, offset;
-    uint8_t *from;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
     DB_ASSERT(dbp->env, indx < page_get_entries(pagep));
 
@@ -43,7 +41,7 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
      * Pack the remaining key/data items at the end of the page.  Use
      * memmove(3), the regions may overlap.
      */
-    from = (uint8_t *)pagep + page_get_hf_offset(pagep);
+    uint8_t *from = (uint8_t *)pagep + page_get_hf_offset(pagep);
     DB_ASSERT(dbp->env, inp[indx] >= page_get_hf_offset(pagep));
     memmove(from + nbytes, from, inp[indx] - page_get_hf_offset(pagep));
     page_add_hf_offset(pagep, nbytes);
@@ -67,11 +65,10 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
  */
 int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
-    DB *dbp;
     DBT ldbt;
     int ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     if (DBC_LOGGING(dbc)) {
         ldbt.data = p_entry(dbp, pagep, indx);
@@ -92,12 +89,9 @@ int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
     BKEYDATA bk;
-    DB *dbp;
     DBT thdr;
-    db_indx_t *inp;
-    uint8_t *p;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
 
@@ -114,7 +108,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
         thdr.size = SSZA(BKEYDATA, data);
         hdr = &thdr;
     }
-    inp = p_inp(dbp, pagep);
+    db_indx_t *inp = p_inp(dbp, pagep);
 
     /* Adjust the index table, then put the item on the page. */
     if (indx != page_get_entries(pagep))
@@ -123,7 +117,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
     inp[indx] = page_get_hf_offset(pagep);
     page_inc_entries(pagep);
 
-    p = p_entry(dbp, pagep, indx);
+    uint8_t *p = p_entry(dbp, pagep, indx);
     memcpy(p, hdr->data, hdr->size);
     if (data != NULL && data->size != 0)
         memcpy(p + hdr->size, data->data, data->size);
@@ -136,12 +130,10 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
  */
 int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
-    DB *dbp;
-    MPOOLFILE *mpf;
     int ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf->mfp;
+    DB *dbp = dbc->dbp;
+    MPOOLFILE *mpf = dbp->mpf->mfp;
     /*
      * Put a single item onto a page.  The logic figuring out where to
      * insert and whether it fits is handled in the caller.  All we do

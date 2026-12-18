@@ -85,15 +85,12 @@ int TestDbHotBackupTestSetup(CuTest *ct)
 
 int TestDbHotBackupTestTeardown(CuTest *ct)
 {
-    struct handlers *info;
-    DB_ENV *dbenv;
-    DB *dbp;
 
     if (ct->context == NULL)
         return EINVAL;
-    info = ct->context;
-    dbenv = info->dbenvp;
-    dbp = info->dbp;
+    struct handlers *info = ct->context;
+    DB_ENV *dbenv = info->dbenvp;
+    DB *dbp = info->dbp;
     /* Close all handles and clean the directories. */
     CuAssert(ct, "cleanup_test", cleanup_test(dbenv, dbp) == 0);
     free(info);
@@ -105,16 +102,13 @@ int TestDbHotBackupSimpleEnv(CuTest *ct)
 {
     DB_ENV *dbenv;
     DB *dbp;
-    ENV_CONF_T envconf;
-    struct handlers *info;
     char **names;
     int cnt, has_callback;
-    uint32_t flag;
 
-    envconf = SIMPLE_ENV;
-    info = ct->context;
+    ENV_CONF_T envconf = SIMPLE_ENV;
+    struct handlers *info = ct->context;
     has_callback = 0;
-    flag = DB_EXCL;
+    uint32_t flag = DB_EXCL;
 
     /* Step 1: set up test by making relative directories. */
     CuAssert(ct, "setup_test", setup_test(envconf) == 0);
@@ -147,15 +141,11 @@ int TestDbHotBackupPartitionDB(CuTest *ct)
 {
     DB_ENV *dbenv;
     DB *dbp;
-    ENV_CONF_T envconf;
-    struct handlers *info;
-    int has_callback;
-    uint32_t flag;
 
-    envconf = PARTITION_DB;
-    info = ct->context;
-    has_callback = 0;
-    flag = DB_BACKUP_CLEAN | DB_CREATE | DB_BACKUP_SINGLE_DIR;
+    ENV_CONF_T envconf = PARTITION_DB;
+    struct handlers *info = ct->context;
+    int has_callback = 0;
+    uint32_t flag = DB_BACKUP_CLEAN | DB_CREATE | DB_BACKUP_SINGLE_DIR;
 
     /* Step 1: set up test by making relative directories. */
     CuAssert(ct, "setup_test", setup_test(envconf) == 0);
@@ -192,15 +182,11 @@ int TestDbHotBackupMultiDataDir(CuTest *ct)
 {
     DB_ENV *dbenv;
     DB *dbp;
-    ENV_CONF_T envconf;
-    struct handlers *info;
-    int has_callback;
-    uint32_t flag;
 
-    envconf = MULTI_DATA_DIR;
-    info = ct->context;
-    has_callback = 0;
-    flag = DB_BACKUP_CLEAN | DB_CREATE | DB_BACKUP_FILES;
+    ENV_CONF_T envconf = MULTI_DATA_DIR;
+    struct handlers *info = ct->context;
+    int has_callback = 0;
+    uint32_t flag = DB_BACKUP_CLEAN | DB_CREATE | DB_BACKUP_FILES;
 
     /* Step 1: set up test by making relative directories. */
     CuAssert(ct, "setup_test", setup_test(envconf) == 0);
@@ -238,15 +224,12 @@ int TestDbHotBackupSetLogDir(CuTest *ct)
 {
     DB_ENV *dbenv;
     DB *dbp;
-    ENV_CONF_T envconf;
-    struct handlers *info;
     int has_callback = 1;
-    uint32_t flag;
 
-    envconf = SET_LOG_DIR;
-    info = ct->context;
+    ENV_CONF_T envconf = SET_LOG_DIR;
+    struct handlers *info = ct->context;
     has_callback = 1;
-    flag = DB_BACKUP_CLEAN | DB_CREATE | DB_BACKUP_FILES;
+    uint32_t flag = DB_BACKUP_CLEAN | DB_CREATE | DB_BACKUP_FILES;
 
     /* Step 1: set up test by making relative directories. */
     CuAssert(ct, "setup_test", setup_test(envconf) == 0);
@@ -280,15 +263,11 @@ int TestDbHotBackupQueueDB(CuTest *ct)
 {
     DB_ENV *dbenv;
     DB *dbp;
-    ENV_CONF_T envconf;
-    struct handlers *info;
-    int has_callback;
-    uint32_t flag;
 
-    envconf = QUEUE_DB;
-    info = ct->context;
-    has_callback = 0;
-    flag = DB_BACKUP_CLEAN | DB_CREATE;
+    ENV_CONF_T envconf = QUEUE_DB;
+    struct handlers *info = ct->context;
+    int has_callback = 0;
+    uint32_t flag = DB_BACKUP_CLEAN | DB_CREATE;
 
     /* Step 1: set up test by making relative directories. */
     CuAssert(ct, "setup_test", setup_test(envconf) == 0);
@@ -362,12 +341,11 @@ static int open_dbp(DB_ENV **dbenvp, DB **dbpp, ENV_CONF_T envconf)
     DB_ENV *dbenv;
     DB *dbp;
     DBT key1, key2, keys[2];
-    DBTYPE dtype;
     int i, ret, value1, value2;
 
     dbenv = NULL;
     dbp = NULL;
-    dtype = DB_BTREE;
+    DBTYPE dtype = DB_BTREE;
     ret = 0;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
@@ -488,12 +466,10 @@ static int store_records(DB *dbp, ENV_CONF_T envconf)
 {
     DBT key, data;
     int i, ret;
-    size_t num;
-    uint32_t flag;
 
     char *buf = "abcdefghijefghijklmnopqrstuvwxyz";
-    num = strlen(buf);
-    flag = envconf == QUEUE_DB ? DB_APPEND : 0;
+    size_t num = strlen(buf);
+    uint32_t flag = envconf == QUEUE_DB ? DB_APPEND : 0;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -710,10 +686,9 @@ out:
 static int verify_dbconfig(ENV_CONF_T envconf)
 {
     char *path1, *path2;
-    int ret;
 
     path1 = path2 = NULL;
-    ret = 0;
+    int ret = 0;
 
     if ((ret = __os_calloc(NULL, 1024, 1, &path1)) != 0)
         goto err;
@@ -757,12 +732,10 @@ int backup_open(DB_ENV *dbenv __attribute__((unused)), const char *dbname, const
     DB_FH *fp;
     const char *t_target;
     char str[1024];
-    uint32_t flags;
-    int ret;
 
     fp = NULL;
-    flags = DB_OSO_CREATE;
-    ret = 0;
+    uint32_t flags = DB_OSO_CREATE;
+    int ret = 0;
 
     if (target == NULL)
         t_target = BACKUP_DIR;
@@ -781,12 +754,10 @@ int backup_open(DB_ENV *dbenv __attribute__((unused)), const char *dbname, const
 int backup_write(DB_ENV *dbenv __attribute__((unused)), uint32_t gigs __attribute__((unused)), uint32_t offset __attribute__((unused)), uint32_t size, uint8_t *buf,
     void *handle)
 {
-    DB_FH *fp;
     size_t nw;
-    int ret;
 
-    ret = 0;
-    fp = (DB_FH *)handle;
+    int ret = 0;
+    DB_FH *fp = (DB_FH *)handle;
 
     if (size <= 0)
         return EINVAL;
@@ -801,11 +772,9 @@ int backup_write(DB_ENV *dbenv __attribute__((unused)), uint32_t gigs __attribut
 
 int backup_close(DB_ENV *dbenv __attribute__((unused)), const char *dbname __attribute__((unused)), void *handle)
 {
-    DB_FH *fp;
-    int ret;
 
-    fp = (DB_FH *)handle;
-    ret = 0;
+    DB_FH *fp = (DB_FH *)handle;
+    int ret = 0;
 
     ret = __os_closehandle(NULL, fp);
 

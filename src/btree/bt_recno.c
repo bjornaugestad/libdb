@@ -99,11 +99,10 @@ static int __ram_ca_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void
 int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
-    BTREE *t;
     DBC *dbc;
     int ret, t_ret;
 
-    t = dbp->bt_internal;
+    BTREE *t = dbp->bt_internal;
 
     /* Start up the tree. */
     if ((ret = __bam_read_root(dbp, ip, txn, base_pgno, flags)) != 0)
@@ -143,17 +142,15 @@ int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attr
  */
 int __ram_append(DBC *dbc, DBT *key, DBT *data)
 {
-    BTREE_CURSOR *cp;
-    int ret;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * Make sure we've read in all of the backing source file.  If
      * we found the record or it simply didn't exist, add the
      * user's record.
      */
-    ret = __ram_update(dbc, DB_MAX_RECORDS, 0);
+    int ret = __ram_update(dbc, DB_MAX_RECORDS, 0);
     if (ret == 0 || ret == DB_NOTFOUND)
         ret = __ram_add(dbc, &cp->recno, data, DB_APPEND, 0);
 
@@ -173,18 +170,15 @@ int __ram_append(DBC *dbc, DBT *key, DBT *data)
 int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     BKEYDATA bk;
-    BTREE *t;
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DBT hdr, data;
     DB_LOCK next_lock, prev_lock;
     DB_LSN lsn;
     db_pgno_t npgno, ppgno, save_npgno, save_ppgno;
     int exact, nc, ret, stack, t_ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    t = dbp->bt_internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE *t = dbp->bt_internal;
     stack = 0;
     save_npgno = save_ppgno = PGNO_INVALID;
     lock_init(&next_lock);
@@ -334,12 +328,10 @@ err:
 int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
     int cmp, exact, ret;
 
-    dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     flags_clear(&flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
 retry:
@@ -568,17 +560,14 @@ err:
 int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
 {
-    BTREE_CURSOR *cp;
-    DB *dbp;
     DB_LSN lsn;
-    ENV *env;
     uint32_t iiflags;
     int exact, nc, ret, t_ret;
     void *arg;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     /*
      * DB_KEYFIRST and DB_KEYLAST mean different things if they're
@@ -728,9 +717,8 @@ static int __ram_ca_getorder(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     uint32_t *orderp, db_pgno_t root_pgno, uint32_t recno,
     void *args __attribute__((unused)))
 {
-    BTREE_CURSOR *cp;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     if (root_pgno == BAM_ROOT_PGNO(dbc) && recno == cp->recno && CD_ISSET(cp) &&
         *orderp <= cp->order && !MVCC_SKIP_CURADJ(dbc, BAM_ROOT_PGNO(dbc)))
         *orderp = cp->order;
@@ -740,20 +728,16 @@ static int __ram_ca_getorder(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
     db_pgno_t pgno __attribute__((unused)), uint32_t order, void *args)
 {
-    BTREE_CURSOR *cp, *cp_arg;
-    int adjusted;
-    ca_recno_arg op;
-    db_recno_t recno;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-    cp_arg = (BTREE_CURSOR *)my_dbc->internal;
-    op = *(ca_recno_arg *)args;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp_arg = (BTREE_CURSOR *)my_dbc->internal;
+    ca_recno_arg op = *(ca_recno_arg *)args;
 
     if (cp_arg->root != cp->root || MVCC_SKIP_CURADJ(dbc, BAM_ROOT_PGNO(dbc)))
         return 0;
     ++(*foundp);
-    adjusted = 0;
-    recno = cp_arg->recno;
+    int adjusted = 0;
+    db_recno_t recno = cp_arg->recno;
     switch (op) {
     case CA_DELETE:
         if (recno < cp->recno) {
@@ -828,17 +812,13 @@ iafter:
  */
 int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
 {
-    BTREE_CURSOR *cp_arg;
-    DB *dbp;
-    ENV *env;
-    db_recno_t recno;
     uint32_t found, order;
     int ret;
 
-    dbp = dbc_arg->dbp;
-    env = dbp->env;
-    cp_arg = (BTREE_CURSOR *)dbc_arg->internal;
-    recno = cp_arg->recno;
+    DB *dbp = dbc_arg->dbp;
+    ENV *env = dbp->env;
+    BTREE_CURSOR *cp_arg = (BTREE_CURSOR *)dbc_arg->internal;
+    db_recno_t recno = cp_arg->recno;
 
     /*
      * It only makes sense to adjust cursors if we're a renumbering
@@ -875,10 +855,9 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
  */
 int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
 {
-    DB *dbp;
     db_recno_t recno;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     /* If passed an empty DBT from Java, key->data may be NULL */
     if (key->size != sizeof(db_recno_t)) {
@@ -906,14 +885,11 @@ int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
  */
 static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
 {
-    BTREE *t;
-    DB *dbp;
-    DBT *rdata;
     db_recno_t nrecs;
     int ret;
 
-    dbp = dbc->dbp;
-    t = dbp->bt_internal;
+    DB *dbp = dbc->dbp;
+    BTREE *t = dbp->bt_internal;
 
     /*
      * If we can't create records and we've read the entire backing input
@@ -942,7 +918,7 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
     if (!can_create || recno <= nrecs + 1)
         return 0;
 
-    rdata = &dbc->my_rdata;
+    DBT *rdata = &dbc->my_rdata;
     rdata->flags = 0;
     rdata->size = 0;
 
@@ -957,13 +933,11 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
  */
 static int __ram_source(DB *dbp)
 {
-    BTREE *t;
-    ENV *env;
     char *source;
     int ret;
 
-    env = dbp->env;
-    t = dbp->bt_internal;
+    ENV *env = dbp->env;
+    BTREE *t = dbp->bt_internal;
 
     /* Find the real name, and swap out the one we had before. */
     if ((ret = __db_appname(env, DB_APP_DATA, t->re_source, NULL, &source)) != 0)
@@ -992,20 +966,16 @@ static int __ram_source(DB *dbp)
  */
 int __ram_writeback(DB *dbp)
 {
-    BTREE *t;
     DBC *dbc;
     DBT key, data;
     DB_THREAD_INFO *ip;
-    ENV *env;
-    FILE *fp;
     db_recno_t keyno;
     int ret, t_ret;
-    uint8_t delim, *pad;
 
-    t = dbp->bt_internal;
-    env = dbp->env;
-    fp = NULL;
-    pad = NULL;
+    BTREE *t = dbp->bt_internal;
+    ENV *env = dbp->env;
+    FILE *fp = NULL;
+    uint8_t *pad = NULL;
 
     /* If the file wasn't modified, we're done. */
     if (!t->re_modified)
@@ -1079,7 +1049,7 @@ int __ram_writeback(DB *dbp)
      * We'll need the delimiter if we're doing variable-length records,
      * and the pad character if we're doing fixed-length records.
      */
-    delim = t->re_delim;
+    uint8_t delim = t->re_delim;
     for (keyno = 1;; ++keyno) {
         switch (ret = __db_get(dbp, ip, NULL, &key, &data, 0)) {
         case 0:
@@ -1144,14 +1114,12 @@ done: /* Close the file descriptor. */
  */
 static int __ram_sread(DBC *dbc, db_recno_t top)
 {
-    BTREE *t;
     DB *dbp;
     DBT data, *rdata;
     db_recno_t recno;
-    size_t len;
     int ch, ret, was_modified;
 
-    t = dbc->dbp->bt_internal;
+    BTREE *t = dbc->dbp->bt_internal;
     dbp = dbc->dbp;
     was_modified = t->re_modified;
 
@@ -1163,7 +1131,7 @@ static int __ram_sread(DBC *dbc, db_recno_t top)
      * The record data return memory is used by __bam_iitem, which
      * we'll indirectly call, so use the key so as not to collide.
      */
-    len = f_isset(dbp->flags, DB_AM_FIXEDLEN) ? t->re_len : 256;
+    size_t len = f_isset(dbp->flags, DB_AM_FIXEDLEN) ? t->re_len : 256;
     rdata = &dbc->my_rkey;
     if (rdata->ulen < len) {
         if ((ret = __os_realloc(dbp->env, len, &rdata->data)) != 0) {
@@ -1239,10 +1207,9 @@ err:
  */
 static int __ram_add(DBC *dbc, db_recno_t *recnop, DBT *data, uint32_t flags, uint32_t bi_flags)
 {
-    BTREE_CURSOR *cp;
     int exact, ret, stack, t_ret;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
 retry: /* Find the slot for insertion. */
     if ((ret = __bam_rsearch(dbc, recnop, SR_INSERT | (flags == DB_APPEND ? SR_APPEND : 0), 1,

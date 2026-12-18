@@ -22,10 +22,9 @@ int __db_upgrade_pp(DB *dbp, const char *fname, uint32_t flags)
 {
 #ifdef HAVE_UPGRADE_SUPPORT
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /*
      * !!!
@@ -93,13 +92,12 @@ static int __db_set_lastpgno(DB *, char *, DB_FH *);
 static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
     int (*const fl[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *fhp)
 {
-    ENV *env;
     PAGE *page;
     db_pgno_t i, pgno_last;
     size_t n;
     int dirty, ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     /* Determine the last page of the file. */
     if ((ret = __db_lastpgno(dbp, real_name, fhp, &pgno_last)) != 0)
@@ -409,12 +407,10 @@ err:
  */
 int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
 {
-    ENV *env;
-    db_pgno_t pgno_last;
     uint32_t mbytes, bytes;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     if ((ret = __os_ioinfo(env, real_name, fhp, &mbytes, &bytes, NULL)) != 0) {
         __db_err(env, ret, "%s", real_name);
@@ -427,7 +423,7 @@ int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
                   real_name);
         return EINVAL;
     }
-    pgno_last = mbytes * (MEGABYTE / dbp->pgsize);
+    db_pgno_t pgno_last = mbytes * (MEGABYTE / dbp->pgsize);
     pgno_last += bytes / dbp->pgsize;
 
     *pgno_lastp = pgno_last;
@@ -442,12 +438,11 @@ int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
 static int __db_set_lastpgno(DB *dbp, char *real_name, DB_FH *fhp)
 {
     DBMETA meta;
-    ENV *env;
     db_pgno_t last_pgno;
     int ret;
     size_t n;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0)
         return ret;
     if ((ret = __os_read(env, fhp, &meta, sizeof(meta), &n)) != 0)

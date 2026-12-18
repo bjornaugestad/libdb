@@ -31,9 +31,8 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
     BKEYDATA *bk;
     HEAPHDR *hdr;
     db_indx_t *inp, off, prev;
-    size_t pgsize;
 
-    pgsize = dbp->pgsize;
+    size_t pgsize = dbp->pgsize;
     inp = p_inp(dbp, h);
 
     /*
@@ -131,7 +130,6 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    DB *dbp;
     HEAPHDR *hdr;
     HOFFPAGE ho;
     uint32_t len;
@@ -140,7 +138,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
 
     if (f_isset(dbt->flags, DB_DBT_READONLY))
         return 0;
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     /*
      * Validate the on-page item against the (possibly corrupt) page
@@ -193,11 +191,10 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
  */
 int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint32_t *memsize)
 {
-    int ret;
 
     if (f_isset(dbt->flags, DB_DBT_READONLY))
         return 0;
-    ret = 0;
+    int ret = 0;
 
     /* If returning a partial record, reset the length. */
     if (f_isset(dbt->flags, DB_DBT_PARTIAL)) {

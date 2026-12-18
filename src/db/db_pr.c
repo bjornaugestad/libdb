@@ -48,12 +48,11 @@ void __db_loadme(void)
  */
 int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, db_pgno_t last)
 {
-    ENV *env;
     FILE *fp, *orig_fp;
     uint32_t flags;
     int ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     for (flags = 0; *op != '\0'; ++op)
         switch (*op) {
@@ -138,12 +137,11 @@ static void __db_prdb(DB *dbp, uint32_t flags)
 {
     BTREE *bt;
     DB_MSGBUF mb;
-    ENV *env;
     HASH *h;
     QUEUE *q;
     HEAP *hp;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     DB_MSGBUF_INIT(&mb);
     __db_msg(env, "In-memory DB structure:");
@@ -209,12 +207,11 @@ static void __db_prdb(DB *dbp, uint32_t flags)
  */
 static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db_pgno_t last)
 {
-    DB_MPOOLFILE *mpf;
     PAGE *h;
     db_pgno_t i;
     int ret;
 
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
     if (dbp->type == DB_QUEUE)
         return (__db_prqueue(dbp, flags));
@@ -241,11 +238,10 @@ static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db
  */
 int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
 {
-    DB_MPOOLFILE *mpf;
     PAGE *h;
     int ret, t_ret;
 
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
 
     if ((ret = __memp_fget(mpf, &pgno, NULL, txn, 0, &h)) != 0)
         return ret;
@@ -264,14 +260,13 @@ int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
 int __db_prpage(DB *dbp, PAGE *h, uint32_t flags)
 {
     DB_MSGBUF mb;
-    uint32_t pagesize;
     /*
      * !!!
      * Find out the page size.  We don't want to do it the "right" way,
      * by reading the value from the meta-data page, that's going to be
      * slow.  Reach down into the mpool region.
      */
-    pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
+    uint32_t pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
     DB_MSGBUF_INIT(&mb);
     return (__db_prpage_int(dbp->env, &mb, dbp, "", h, pagesize, NULL, flags));
 }
@@ -502,12 +497,11 @@ static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
 static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused)))
 {
     DB_MSGBUF mb;
-    ENV *env;
     int count, printed;
     uint32_t i, max;
     uint8_t avail;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     DB_MSGBUF_INIT(&mb);
     count = printed = 0;
 
@@ -881,9 +875,8 @@ void __db_prbytes(ENV *env, DB_MSGBUF *mbp, uint8_t *bytes, uint32_t len)
  */
 static void __db_proff(ENV *env, DB_MSGBUF *mbp, void *vp)
 {
-    BOVERFLOW *bo;
 
-    bo = vp;
+    BOVERFLOW *bo = vp;
     switch (b_type(bo->type)) {
     case B_OVERFLOW:
         __db_msgadd(env, mbp, "overflow: total len: %4lu page: %4lu", (u_long)bo->tlen,
@@ -908,7 +901,6 @@ void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const 
     DB_MSGBUF mb;
     const FN *fnp;
     int found, standalone;
-    const char *sep;
 
     if (fn == NULL)
         return;
@@ -925,7 +917,7 @@ void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const 
     } else
         standalone = 0;
 
-    sep = prefix == NULL ? "" : prefix;
+    const char *sep = prefix == NULL ? "" : prefix;
     for (found = 0, fnp = fn; fnp->mask != 0; ++fnp)
         if (flags_isset(flags, fnp->mask)) {
             __db_msgadd(env, mbp, "%s%s", sep, fnp->name);
@@ -960,9 +952,8 @@ int __db_name_to_val(FN const *strtable, char *s)
  */
 const char *__db_pagetype_to_string(uint32_t type)
 {
-    char *s;
 
-    s = NULL;
+    char *s = NULL;
     switch (type) {
     case P_BTREEMETA:
         s = "btree metadata";
@@ -1026,10 +1017,9 @@ int __db_dump_pp(DB *dbp, const char *subname, int (*callback)(void *, const voi
     int pflag, int keyflag)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->dump");
 
@@ -1063,12 +1053,11 @@ int __db_dump(DB *dbp, const char *subname, int (*callback)(void *, const void *
     DBT key, data;
     DBT keyret, dataret;
     DB_HEAP_RID rid;
-    ENV *env;
     db_recno_t recno;
     int is_recno, is_heap, ret, t_ret;
     void *pointer;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     is_heap = 0;
 
     if ((ret = __db_prheader(dbp, subname, pflag, keyflag, handle, callback, NULL, 0)) != 0)
@@ -1628,11 +1617,9 @@ int __db_prfooter(void *handle, int (*callback)(void *, const void *))
  */
 int __db_pr_callback(void *handle, const void *str_arg)
 {
-    char *str;
-    FILE *f;
 
-    str = (char *)str_arg;
-    f = (FILE *)handle;
+    char *str = (char *)str_arg;
+    FILE *f = (FILE *)handle;
 
     if (fprintf(f, "%s", str) != (int)strlen(str))
         return EIO;

@@ -15,10 +15,9 @@
  */
 char *__db_rpath(const char *path)
 {
-    const char *s, *last;
 
-    s = path;
-    last = NULL;
+    const char *s = path;
+    const char *last = NULL;
     if (PATH_SEPARATOR[1] != '\0') {
         for (; s[0] != '\0'; ++s)
             if (strchr(PATH_SEPARATOR, s[0]) != NULL)

@@ -24,17 +24,13 @@ int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
     int mode, uint32_t flags)
 {
     DBC *dbc;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    QMETA *qmeta;
-    QUEUE *t;
     int ret, t_ret;
 
-    env = dbp->env;
-    mpf = dbp->mpf;
-    t = dbp->q_internal;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    QUEUE *t = dbp->q_internal;
     ret = 0;
-    qmeta = NULL;
+    QMETA *qmeta = NULL;
 
     if (name == NULL && t->page_ext != 0) {
         __db_errx(env,
@@ -121,10 +117,9 @@ err:
  */
 int __qam_set_ext_data(DB *dbp, const char *name)
 {
-    QUEUE *t;
     int ret;
 
-    t = dbp->q_internal;
+    QUEUE *t = dbp->q_internal;
     t->pginfo.db_pagesize = dbp->pgsize;
     t->pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
     t->pginfo.type = dbp->type;
@@ -145,18 +140,15 @@ int __qam_set_ext_data(DB *dbp, const char *name)
 
 int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
 {
-    ENV *env;
-    uint32_t vers;
-    int ret;
 
-    env = dbp->env;
-    ret = 0;
+    ENV *env = dbp->env;
+    int ret = 0;
 
     /*
      * At this point, all we know is that the magic number is for a Queue.
      * Check the version, the database may be out of date.
      */
-    vers = qmeta->dbmeta.version;
+    uint32_t vers = qmeta->dbmeta.version;
     if (f_isset(dbp->flags, DB_AM_SWAP))
         M_32_SWAP(vers);
     switch (vers) {
@@ -203,11 +195,9 @@ int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
  */
 static int __qam_init_meta(DB *dbp, QMETA *meta)
 {
-    ENV *env;
-    QUEUE *t;
 
-    env = dbp->env;
-    t = dbp->q_internal;
+    ENV *env = dbp->env;
+    QUEUE *t = dbp->q_internal;
 
     memset(meta, 0, sizeof(QMETA));
     LSN_NOT_LOGGED(meta->dbmeta.lsn);

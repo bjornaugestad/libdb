@@ -24,16 +24,13 @@ static int __ham_truncate_overflow(DBC *, uint32_t, DB_COMPACT *, int *);
 int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPACT *c_data,
     int *donep, uint32_t flags)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     db_pgno_t origpgno, pgno;
     int check_trunc, pgs_done, ret, t_ret;
     uint32_t empty_buckets, i, stop_bucket;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     pgs_done = 0;
     empty_buckets = 0;
     check_trunc = c_data->compact_truncate != PGNO_INVALID;
@@ -192,21 +189,16 @@ err:
  */
 int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
-    PAGE *pg;
-    db_pgno_t pgno;
     int check_trunc, ret, t_ret;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    pg = hcp->page;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    PAGE *pg = hcp->page;
     check_trunc = c_data->compact_truncate != PGNO_INVALID;
     ret = 0;
 
-    pgno = hcp->pgno;
+    db_pgno_t pgno = hcp->pgno;
     do {
         if (pg == NULL &&
             (ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &pg)) != 0)
@@ -247,24 +239,20 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
  */
 static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_donep)
 {
-    DB *dbp;
     DBC *newdbc;
     DBT data, key;
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp, *ncp;
     PAGE *nextpage;
-    db_pgno_t origpgno;
     int i, nument, records, ret, t_ret;
     uint32_t len;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     records = 0;
 
     if ((ret = __dbc_dup(dbc, &newdbc, 0)) != 0)
         return ret;
-    ncp = (HASH_CURSOR *)newdbc->internal;
+    HASH_CURSOR *ncp = (HASH_CURSOR *)newdbc->internal;
     ncp->hdr = hcp->hdr;
 
     /*
@@ -273,7 +261,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
      * If the next page was not removed then it still has data
      * on it.
      */
-    origpgno = PGNO_INVALID;
+    db_pgno_t origpgno = PGNO_INVALID;
     while (origpgno != page_get_next_pgno(pg) && (origpgno = page_get_next_pgno(pg)) != PGNO_INVALID) {
 
         if ((ret = __memp_fget(mpf, page_next_pgno_ref(pg), dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
@@ -342,13 +330,11 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
  */
 static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, int *pgs_done)
 {
-    DB *dbp;
-    HASH_CURSOR *hcp;
     db_pgno_t origpgno, pgno;
     int ret;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
     memcpy(&pgno, HOFFPAGE_PGNO(p_entry(dbp, hcp->page, indx)), sizeof(db_pgno_t));
     if (pgno > c_data->compact_truncate) {
         c_data->compact_pages_examine++;
@@ -374,19 +360,15 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
  */
 int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data)
 {
-    DBC *dbc;
     DB_LOCK lock;
-    HASH_CURSOR *hcp;
-    HMETA *meta;
-    PAGE *oldpage;
     db_pgno_t free_pgno, last_pgno, pgno, start_pgno;
     int flags, local_txn, pgs_done, ret, t_ret;
     uint32_t bucket, i, size;
 
     local_txn = IS_DB_AUTO_COMMIT(dbp, txn);
     pgs_done = 0;
-    oldpage = NULL;
-    dbc = NULL;
+    PAGE *oldpage = NULL;
+    DBC *dbc = NULL;
     lock_init(&lock);
 
     if (local_txn && (ret = __txn_begin(dbp->env, ip, txn, &txn, 0)) != 0)
@@ -394,12 +376,12 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
 
     if ((ret = __db_cursor(dbp, ip, txn, &dbc, 0)) != 0)
         goto err1;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if ((ret = __ham_get_meta(dbc)) != 0 || (ret = __ham_dirty_meta(dbc, 0)) != 0)
         goto err1;
 
-    meta = hcp->hdr;
+    HMETA *meta = hcp->hdr;
 
     LOCK_CHECK_OFF(ip);
 

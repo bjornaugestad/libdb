@@ -19,11 +19,9 @@
  */
 int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
-    DB_PGINFO *pginfo;
-    PAGE *h;
 
-    h = pp;
-    pginfo = (DB_PGINFO *)cookie->data;
+    PAGE *h = pp;
+    DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
 
     /*
      * The hash access method does blind reads of pages, causing them
@@ -48,14 +46,12 @@ int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
  */
 int __ham_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
-    DB_PGINFO *pginfo;
-    PAGE *h;
 
-    pginfo = (DB_PGINFO *)cookie->data;
+    DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
     if (!f_isset(pginfo->flags, DB_AM_SWAP))
         return 0;
 
-    h = pp;
+    PAGE *h = pp;
     return (h->type == P_HASHMETA ? __ham_mswap(dbp->env, pp)
                                   : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 0));
 }
@@ -65,11 +61,10 @@ int __ham_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
  */
 int __ham_mswap( ENV *env __attribute__((unused)), void *pg)
 {
-    uint8_t *p;
     int i;
 
     __db_metaswap(pg);
-    p = (uint8_t *)pg + sizeof(DBMETA);
+    uint8_t *p = (uint8_t *)pg + sizeof(DBMETA);
 
     SWAP32(p); /* max_bucket */
     SWAP32(p); /* high_mask */

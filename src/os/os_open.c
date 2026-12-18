@@ -16,12 +16,11 @@
 int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unused)), uint32_t flags, int mode,
     DB_FH **fhpp)
 {
-    DB_ENV *dbenv;
     DB_FH *fhp;
     int oflags, ret;
 
 
-    dbenv = env == NULL ? NULL : env->env_dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
     *fhpp = NULL;
     oflags = 0;
 

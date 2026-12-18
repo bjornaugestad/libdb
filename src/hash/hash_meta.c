@@ -19,17 +19,13 @@
  */
 int __ham_get_meta(DBC *dbc)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    HASH *hashp;
-    HASH_CURSOR *hcp;
     uint32_t revision;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    hashp = dbp->h_internal;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    HASH *hashp = dbp->h_internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
 again:
     revision = hashp->revision;
@@ -65,12 +61,10 @@ again:
  */
 int __ham_release_meta(DBC *dbc)
 {
-    DB_MPOOLFILE *mpf;
-    HASH_CURSOR *hcp;
     int ret;
 
-    mpf = dbc->dbp->mpf;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    DB_MPOOLFILE *mpf = dbc->dbp->mpf;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if (hcp->hdr != NULL) {
         if ((ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority)) != 0)
@@ -88,19 +82,16 @@ int __ham_release_meta(DBC *dbc)
  */
 int __ham_dirty_meta(DBC *dbc, uint32_t flags)
 {
-    DB_MPOOLFILE *mpf;
-    HASH *hashp;
-    HASH_CURSOR *hcp;
     int ret;
 
     if (f_isset(dbc->flags, DBC_OPD))
         dbc = dbc->internal->pdbc;
-    hashp = dbc->dbp->h_internal;
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH *hashp = dbc->dbp->h_internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if (hcp->hlock.mode == DB_LOCK_WRITE)
         return 0;
 
-    mpf = dbc->dbp->mpf;
+    DB_MPOOLFILE *mpf = dbc->dbp->mpf;
 
     if ((ret = __db_lget(dbc, LCK_COUPLE, hashp->meta_pgno, DB_LOCK_WRITE, DB_LOCK_NOWAIT,
                          &hcp->hlock)) != 0) {
@@ -125,14 +116,13 @@ int __ham_dirty_meta(DBC *dbc, uint32_t flags)
  */
 int __ham_return_meta(DBC *dbc, uint32_t flags, DBMETA **metap)
 {
-    HASH_CURSOR *hcp;
     int ret;
 
     *metap = NULL;
     if (f_isset(dbc->flags, DBC_OPD))
         dbc = dbc->internal->pdbc;
 
-    hcp = (HASH_CURSOR *)dbc->internal;
+    HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if (hcp->hdr == NULL || dbmeta_get_pgno(&hcp->hdr->dbmeta) != PGNO_BASE_MD)
         return 0;
 

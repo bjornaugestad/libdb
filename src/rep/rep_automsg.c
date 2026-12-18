@@ -10,11 +10,10 @@
 
 int __rep_bulk_marshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_BULK_SIZE + (size_t)argp->bulkdata.size)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->len);
     DB_HTONL_COPYOUT(env, bp, argp->lsn.file);
@@ -31,9 +30,8 @@ int __rep_bulk_marshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max,
 
 int __rep_bulk_unmarshal(ENV *env, __rep_bulk_args *argp, uint8_t *bp, size_t max, uint8_t **nextp)
 {
-    size_t needed;
 
-    needed = __REP_BULK_SIZE;
+    size_t needed = __REP_BULK_SIZE;
     if (max < needed)
         goto too_few;
     DB_NTOHL_COPYIN(env, argp->len, bp);
@@ -60,11 +58,10 @@ too_few:
 
 int __rep_control_marshal(ENV *env, __rep_control_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_CONTROL_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->rep_version);
     DB_HTONL_COPYOUT(env, bp, argp->log_version);
@@ -106,11 +103,10 @@ too_few:
 
 int __rep_egen_marshal(ENV *env, __rep_egen_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_EGEN_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->egen);
 
@@ -136,15 +132,13 @@ too_few:
 int __rep_fileinfo_marshal(ENV *env, uint32_t version, __rep_fileinfo_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
-    int copy_only;
-    uint8_t *start;
 
     if (max < __REP_FILEINFO_SIZE + (size_t)argp->uid.size + (size_t)argp->info.size +
                   (size_t)argp->dir.size)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
-    copy_only = 0;
+    int copy_only = 0;
     if (version < DB_REPVERSION_47)
         copy_only = 1;
     if (copy_only) {
@@ -217,18 +211,16 @@ int __rep_fileinfo_marshal(ENV *env, uint32_t version, __rep_fileinfo_args *argp
 int __rep_fileinfo_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_args **argpp, uint8_t *bp,
     size_t max, uint8_t **nextp)
 {
-    size_t needed;
     __rep_fileinfo_args *argp;
     int ret;
-    int copy_only;
 
-    needed = __REP_FILEINFO_SIZE;
+    size_t needed = __REP_FILEINFO_SIZE;
     if (max < needed)
         goto too_few;
     if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
         return ret;
 
-    copy_only = 0;
+    int copy_only = 0;
     if (version < DB_REPVERSION_47)
         copy_only = 1;
     if (copy_only) {
@@ -319,14 +311,12 @@ too_few:
 int __rep_fileinfo_v6_marshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
-    int copy_only;
-    uint8_t *start;
 
     if (max < __REP_FILEINFO_V6_SIZE + (size_t)argp->uid.size + (size_t)argp->info.size)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
-    copy_only = 0;
+    int copy_only = 0;
     if (version < DB_REPVERSION_47)
         copy_only = 1;
     if (copy_only) {
@@ -390,18 +380,16 @@ int __rep_fileinfo_v6_marshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args
 int __rep_fileinfo_v6_unmarshal(ENV *env, uint32_t version, __rep_fileinfo_v6_args **argpp,
     uint8_t *bp, size_t max, uint8_t **nextp)
 {
-    size_t needed;
     __rep_fileinfo_v6_args *argp;
     int ret;
-    int copy_only;
 
-    needed = __REP_FILEINFO_V6_SIZE;
+    size_t needed = __REP_FILEINFO_V6_SIZE;
     if (max < needed)
         goto too_few;
     if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
         return ret;
 
-    copy_only = 0;
+    int copy_only = 0;
     if (version < DB_REPVERSION_47)
         copy_only = 1;
     if (copy_only) {
@@ -479,11 +467,10 @@ too_few:
 int __rep_grant_info_marshal(ENV *env, __rep_grant_info_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_GRANT_INFO_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->msg_sec);
     DB_HTONL_COPYOUT(env, bp, argp->msg_nsec);
@@ -511,11 +498,10 @@ too_few:
 
 int __rep_logreq_marshal(ENV *env, __rep_logreq_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_LOGREQ_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->endlsn.file);
     DB_HTONL_COPYOUT(env, bp, argp->endlsn.offset);
@@ -543,11 +529,10 @@ too_few:
 
 int __rep_newfile_marshal(ENV *env, __rep_newfile_args *argp, uint8_t *bp, size_t max, size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_NEWFILE_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->version);
 
@@ -574,14 +559,12 @@ too_few:
 int __rep_update_marshal(ENV *env, uint32_t version, __rep_update_args *argp, uint8_t *bp,
     size_t max, size_t *lenp)
 {
-    int copy_only;
-    uint8_t *start;
 
     if (max < __REP_UPDATE_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
-    copy_only = 0;
+    int copy_only = 0;
     if (version < DB_REPVERSION_47)
         copy_only = 1;
     if (copy_only) {
@@ -613,14 +596,13 @@ int __rep_update_unmarshal(ENV *env, uint32_t version, __rep_update_args **argpp
 {
     __rep_update_args *argp;
     int ret;
-    int copy_only;
 
     if (max < __REP_UPDATE_SIZE)
         goto too_few;
     if ((ret = __os_malloc(env, sizeof(*argp), &argp)) != 0)
         return ret;
 
-    copy_only = 0;
+    int copy_only = 0;
     if (version < DB_REPVERSION_47)
         copy_only = 1;
     if (copy_only) {
@@ -656,11 +638,10 @@ too_few:
 int __rep_vote_info_marshal(ENV *env, __rep_vote_info_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_VOTE_INFO_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->egen);
     DB_HTONL_COPYOUT(env, bp, argp->nsites);
@@ -699,11 +680,10 @@ too_few:
 int __rep_vote_info_v5_marshal(ENV *env, __rep_vote_info_v5_args *argp, uint8_t *bp, size_t max,
     size_t *lenp)
 {
-    uint8_t *start;
 
     if (max < __REP_VOTE_INFO_V5_SIZE)
         return ENOMEM;
-    start = bp;
+    uint8_t *start = bp;
 
     DB_HTONL_COPYOUT(env, bp, argp->egen);
     DB_HTONL_COPYOUT(env, bp, argp->nsites);

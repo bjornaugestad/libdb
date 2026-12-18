@@ -35,8 +35,6 @@ int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, rof
     BH_FROZEN_PAGE *frozen_bhp;
     DB_LSN oldest_reader, vlsn;
     DB_MPOOL_HASH *dbht, *hp, *hp_end, *hp_saved, *hp_tmp;
-    ENV *env;
-    MPOOL *c_mp;
     MPOOLFILE *bh_mfp;
     size_t freed_space;
     uint32_t buckets, bucket_priority, buffers;
@@ -47,8 +45,8 @@ int __memp_alloc(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, size_t len, rof
     uint8_t *endp;
     void *p;
 
-    env = dbmp->env;
-    c_mp = infop->primary;
+    ENV *env = dbmp->env;
+    MPOOL *c_mp = infop->primary;
     dbht = R_ADDR(infop, c_mp->htab);
     hp_end = &dbht[c_mp->htab_buckets];
     hp_saved = NULL;
@@ -318,12 +316,11 @@ retry_search:
              * we have found so far in this bucket.
              */
             if (SH_CHAIN_SINGLETON(current_bhp, vc)) {
-                uint32_t warmth;
 
                 if (BH_REFCOUNT(current_bhp) != 0 || current_bhp->wired)
                     continue;
                 buffers++;
-                warmth = current_bhp->priority;
+                uint32_t warmth = current_bhp->priority;
                 /*
                  * COOL-first, scan-resistant selection.  In the
                  * normal (non-aggressive) sweep we only touch the
@@ -766,21 +763,19 @@ int __memp_purge_obsolete(ENV *env)
 {
     BH *bhp, *current_bhp, *oldest_bhp;
     DB_LSN oldest_reader, vlsn;
-    DB_MPOOL *dbmp;
     DB_MPOOL_HASH *hp;
     MPOOL *c_mp, *mp;
     MPOOLFILE *bh_mfp;
     REGINFO *infop;
     uint32_t bucket;
     u_int i;
-    int ret;
 
     if (!MPOOL_ON(env) || !TXN_ON(env))
         return 0;
 
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
-    ret = 0;
+    int ret = 0;
     ZERO_LSN(vlsn);
 
     /*
@@ -926,21 +921,17 @@ retry_bucket:
  */
 int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
 {
-    DB_ENV *dbenv;
     DB_HASHTAB *htab;
-    DB_MPOOL *dbmp;
     DB_THREAD_INFO *ip;
     PIN_LIST *list, *lp;
-    roff_t b_ref;
     uint32_t i;
-    int region;
 
     if ((htab = env->env_thr_hashtab) == NULL)
         return 0;
-    dbenv = env->env_dbenv;
-    dbmp = env->env_mp_handle;
-    b_ref = R_OFFSET(infop, bhp);
-    region = (int)(infop - dbmp->reginfo);
+    DB_ENV *dbenv = env->env_dbenv;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    roff_t b_ref = R_OFFSET(infop, bhp);
+    int region = (int)(infop - dbmp->reginfo);
 
     for (i = 0; i < env->env_thr_nbucket; i++)
         SH_TAILQ_FOREACH(ip, &htab[i], dbth_links, __db_thread_info)

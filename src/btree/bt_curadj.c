@@ -30,12 +30,10 @@
 static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     uint32_t *countp, db_pgno_t pgno, uint32_t indx, void *args)
 {
-    BTREE_CURSOR *cp;
-    uint32_t del;
 
-    del = *(uint32_t *)args;
+    uint32_t del = *(uint32_t *)args;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     if (cp->pgno == pgno && cp->indx == indx && !MVCC_SKIP_CURADJ(dbc, pgno)) {
         /*
          * [#8032] This assert is checking for possible race
@@ -143,14 +141,12 @@ struct __bam_ca_di_args {
 static int __bam_ca_di_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t pgno, uint32_t indx,
     void *vargs)
 {
-    DBC_INTERNAL *cp;
-    struct __bam_ca_di_args *args;
 
     if (dbc->dbtype == DB_RECNO)
         return 0;
 
-    cp = dbc->internal;
-    args = vargs;
+    DBC_INTERNAL *cp = dbc->internal;
+    struct __bam_ca_di_args *args = vargs;
     if (cp->pgno == pgno && cp->indx >= indx && (dbc == my_dbc || !MVCC_SKIP_CURADJ(dbc, pgno))) {
         /* Cursor indices should never be negative. */
         DB_ASSERT(dbc->dbp->env, cp->indx != 0 || args->adjust > 0);
@@ -169,13 +165,12 @@ static int __bam_ca_di_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp, db_pgno_t p
  */
 int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
 {
-    DB *dbp;
     DB_LSN lsn;
     int ret;
     uint32_t found;
     struct __bam_ca_di_args args;
 
-    dbp = my_dbc->dbp;
+    DB *dbp = my_dbc->dbp;
     args.adjust = adjust;
     args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
 
@@ -199,12 +194,10 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
  */
 static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, uint32_t ti)
 {
-    BTREE_CURSOR *cp, *orig_cp;
-    DBC *dbc_nopd;
     int ret;
 
-    orig_cp = (BTREE_CURSOR *)dbc->internal;
-    dbc_nopd = NULL;
+    BTREE_CURSOR *orig_cp = (BTREE_CURSOR *)dbc->internal;
+    DBC *dbc_nopd = NULL;
 
     /*
      * Allocate a new cursor and create the stack.  If duplicates
@@ -219,7 +212,7 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
     if ((ret = __dbc_newopd(dbc, tpgno, orig_cp->opd, &dbc_nopd)) != 0)
         return ret;
 
-    cp = (BTREE_CURSOR *)dbc_nopd->internal;
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc_nopd->internal;
     cp->pgno = tpgno;
     cp->indx = ti;
 
@@ -256,17 +249,13 @@ struct __bam_ca_dup_args {
 static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     uint32_t *foundp, db_pgno_t fpgno, uint32_t fi, void *vargs)
 {
-    BTREE_CURSOR *orig_cp;
-    DB *dbp;
     int ret;
-    struct __bam_ca_dup_args *args;
-    struct __cq_part *cqp;
 
     /*
      * Since we rescan the list see if this is already
      * converted.
      */
-    orig_cp = (BTREE_CURSOR *)dbc->internal;
+    BTREE_CURSOR *orig_cp = (BTREE_CURSOR *)dbc->internal;
     if (orig_cp->opd != NULL)
         return 0;
 
@@ -274,8 +263,8 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     if (orig_cp->pgno != fpgno || orig_cp->indx != fi || MVCC_SKIP_CURADJ(dbc, fpgno))
         return 0;
 
-    dbp = dbc->dbp;
-    args = vargs;
+    DB *dbp = dbc->dbp;
+    struct __bam_ca_dup_args *args = vargs;
 
     /*
      * __bam_opd_cursor -> __db_cursor_int takes the cursor-queue partition
@@ -284,7 +273,7 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
      * which is the one being walked.  Returning DB_LOCK_NOTGRANTED tells the
      * caller we released it and it must rescan without unlocking again.
      */
-    cqp = DB_CURSOR_PART(dbc);
+    struct __cq_part *cqp = DB_CURSOR_PART(dbc);
     CQ_UNLOCK(dbp->env, cqp);
 
     if ((ret = __bam_opd_cursor(dbp, dbc, args->first, args->tpgno, args->ti)) != 0) {
@@ -304,13 +293,12 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_pgno_t tpgno,
     uint32_t ti)
 {
-    DB *dbp;
     DB_LSN lsn;
     int ret, t_ret;
     uint32_t found;
     struct __bam_ca_dup_args args;
 
-    dbp = my_dbc->dbp;
+    DB *dbp = my_dbc->dbp;
 
     args.first = first;
     args.tpgno = tpgno;
@@ -333,15 +321,11 @@ int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_p
 static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     uint32_t *countp __attribute__((unused)), db_pgno_t fpgno, uint32_t fi, void *vargs)
 {
-    BTREE_CURSOR *orig_cp;
-    DB *dbp;
     int ret;
-    struct __bam_ca_dup_args *args;
-    struct __cq_part *cqp;
 
-    orig_cp = (BTREE_CURSOR *)dbc->internal;
-    dbp = dbc->dbp;
-    args = vargs;
+    BTREE_CURSOR *orig_cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    struct __bam_ca_dup_args *args = vargs;
     /*
      * A note on the orig_cp->opd != NULL requirement here:
      * it's possible that there's a cursor that refers to
@@ -356,7 +340,7 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
      * __dbc_close takes this handle's cursor-queue partition mutexes, so
      * drop the partition mutex the walk holds -- see __bam_ca_dup_func.
      */
-    cqp = DB_CURSOR_PART(dbc);
+    struct __cq_part *cqp = DB_CURSOR_PART(dbc);
     CQ_UNLOCK(dbp->env, cqp);
     if ((ret = __dbc_close(orig_cp->opd)) != 0) {
         CQ_LOCK(dbp->env, cqp);
@@ -389,12 +373,11 @@ int __bam_ca_undodup(DB *dbp, uint32_t first, db_pgno_t fpgno, uint32_t fi, uint
 static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
     db_pgno_t fpgno, uint32_t indx __attribute__((unused)), void *args)
 {
-    db_pgno_t tpgno;
 
     if (dbc->dbtype == DB_RECNO)
         return 0;
 
-    tpgno = *(db_pgno_t *)args;
+    db_pgno_t tpgno = *(db_pgno_t *)args;
     if (dbc->internal->pgno == fpgno && !MVCC_SKIP_CURADJ(dbc, fpgno)) {
         dbc->internal->pgno = tpgno;
         /* [#8032]
@@ -412,12 +395,11 @@ static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
  */
 int __bam_ca_rsplit(DBC *my_dbc, db_pgno_t fpgno, db_pgno_t tpgno)
 {
-    DB *dbp;
     DB_LSN lsn;
     int ret;
     uint32_t found;
 
-    dbp = my_dbc->dbp;
+    DB *dbp = my_dbc->dbp;
 
     if ((ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_rsplit_func, &found, fpgno, 0, &tpgno)) != 0)
         return ret;
@@ -439,13 +421,11 @@ struct __bam_ca_split_args {
 static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     uint32_t *foundp, db_pgno_t ppgno, uint32_t split_indx, void *vargs)
 {
-    DBC_INTERNAL *cp;
-    struct __bam_ca_split_args *args;
 
     if (dbc->dbtype == DB_RECNO)
         return 0;
-    cp = dbc->internal;
-    args = vargs;
+    DBC_INTERNAL *cp = dbc->internal;
+    struct __bam_ca_split_args *args = vargs;
     if (cp->pgno == ppgno && !MVCC_SKIP_CURADJ(dbc, ppgno)) {
         /* [#8032]
         DB_ASSERT(env, !STD_LOCKING(dbc) ||
@@ -470,13 +450,12 @@ static int __bam_ca_split_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgno,
     uint32_t split_indx, int cleft)
 {
-    DB *dbp;
     DB_LSN lsn;
     int ret;
     uint32_t found;
     struct __bam_ca_split_args args;
 
-    dbp = my_dbc->dbp;
+    DB *dbp = my_dbc->dbp;
 
     /*
      * If splitting the page that a cursor was on, the cursor has to be
@@ -507,13 +486,11 @@ static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc __attribute__((unused))
     uint32_t *foundp __attribute__((unused)), db_pgno_t frompgno, uint32_t split_indx,
     void *vargs)
 {
-    DBC_INTERNAL *cp;
-    struct __bam_ca_split_args *args;
 
     if (dbc->dbtype == DB_RECNO)
         return 0;
-    cp = dbc->internal;
-    args = vargs;
+    DBC_INTERNAL *cp = dbc->internal;
+    struct __bam_ca_split_args *args = vargs;
     if (cp->pgno == args->rpgno && !MVCC_SKIP_CURADJ(dbc, args->rpgno)) {
         cp->pgno = frompgno;
         cp->indx += split_indx;

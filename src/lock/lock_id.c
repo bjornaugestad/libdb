@@ -45,10 +45,9 @@ static int __lock_locker_mutex_reuse(void)
 int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_id", DB_INIT_LOCK);
 
@@ -63,15 +62,12 @@ int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
  */
 int __lock_id(ENV *env, uint32_t *idp, DB_LOCKER **lkp)
 {
-    DB_LOCKER *lk;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     uint32_t id, *ids, s;
     int nids, ret;
 
-    lk = NULL;
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKER *lk = NULL;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     id = DB_LOCK_INVALIDID;
     ret = 0;
 
@@ -171,9 +167,8 @@ err:
  */
 void __lock_set_thread_id(void *lref_arg, pid_t pid, db_threadid_t tid)
 {
-    DB_LOCKER *lref;
 
-    lref = lref_arg;
+    DB_LOCKER *lref = lref_arg;
     lref->pid = pid;
     lref->tid = tid;
 }
@@ -184,13 +179,10 @@ void __lock_set_thread_id(void *lref_arg, pid_t pid, db_threadid_t tid)
 int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
 {
     DB_LOCKER *sh_locker;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_id_free", DB_INIT_LOCK);
 
@@ -203,8 +195,8 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
         goto err;
     }
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     LOCK_LOCKERS(env, region);
     if ((ret = __lock_getlocker_int(env->env_lk_handle, id, 0, &sh_locker)) == 0) {
@@ -230,13 +222,10 @@ err:
  */
 int __lock_id_free(ENV *env, DB_LOCKER *sh_locker)
 {
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
-    int ret;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
-    ret = 0;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
+    int ret = 0;
 
     if (sh_locker->nlocks != 0) {
         __db_errx(env, DB_STR("2046", "Locker still has locks"));
@@ -258,13 +247,11 @@ err:
  */
 int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
 {
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "lock_id_set", DB_INIT_LOCK);
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     region->lock_id = cur_id;
     region->cur_maxid = max_id;
 
@@ -280,12 +267,10 @@ int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
  */
 int __lock_getlocker(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **retp)
 {
-    DB_LOCKREGION *region;
-    ENV *env;
     int ret;
 
-    env = lt->env;
-    region = lt->reginfo.primary;
+    ENV *env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     /*
      * A create may have to refill this stripe's locker free list, which
@@ -379,16 +364,13 @@ uint32_t __lock_maxnlockers(DB_LOCKREGION *region)
 int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER **retp)
 {
     DB_LOCKER *sh_locker;
-    DB_LOCKERSTRIPE *ls;
-    DB_LOCKREGION *region;
     DB_THREAD_INFO *ip;
-    ENV *env;
     db_mutex_t mutex;
     uint32_t i, indx, nlockers, s;
     int ret;
 
-    env = lt->env;
-    region = lt->reginfo.primary;
+    ENV *env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
 
     LOCKER_HASH(lt, region, locker, indx);
     /*
@@ -398,7 +380,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
      * what LOCK_LOCKER_ID_STRIPE does, so the caller's latch and this
      * pointer always agree.
      */
-    ls = &region->locker_stripe[LOCK_LOCKER_ALLOC_STRIPE(region, LOCK_LOCKER_STRIPE(indx))];
+    DB_LOCKERSTRIPE *ls = &region->locker_stripe[LOCK_LOCKER_ALLOC_STRIPE(region, LOCK_LOCKER_STRIPE(indx))];
 
     /*
      * If we find the locker, then we can just return it.  If we don't find
@@ -602,12 +584,10 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
 int __lock_addfamilylocker(ENV *env, uint32_t pid, uint32_t id, uint32_t is_family)
 {
     DB_LOCKER *lockerp, *mlockerp;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     int ret;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     LOCK_LOCKERS(env, region);
 
     /* get/create the  parent locker info */
@@ -664,11 +644,10 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
     int reallyfree)
 {
     DB_LOCKERSTRIPE *ls;
-    ENV *env;
     uint32_t indx;
     int ret;
 
-    env = lt->env;
+    ENV *env = lt->env;
 
     if (SH_LIST_FIRST(&sh_locker->heldby, __db_lock) != NULL) {
         __db_errx(env, DB_STR("2047", "Freeing locker with locks"));
@@ -805,16 +784,13 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
 int __lock_sireap_lockers(ENV *env)
 {
     DB_LOCKER *sh_locker, *next_locker;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     uint32_t s;
-    int ret;
 
     if (!LOCKING_ON(env))
         return 0;
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
-    ret = 0;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
+    int ret = 0;
 
     /*
      * The in-use lists are per stripe (P12), so sweep every one of them.
@@ -853,12 +829,10 @@ int __lock_sireap_lockers(ENV *env)
  */
 int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 {
-    DB_LOCKREGION *region;
-    ENV *env;
     int ret;
 
-    region = lt->reginfo.primary;
-    env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
+    ENV *env = lt->env;
 
     if (sh_locker == NULL)
         return 0;
@@ -906,15 +880,12 @@ int __lock_freelocker(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
  */
 int __lock_familyremove(DB_LOCKTAB *lt, DB_LOCKER *sh_locker)
 {
-    DB_LOCKREGION *region;
-    ENV *env;
-    int ret;
 
-    region = lt->reginfo.primary;
-    env = lt->env;
+    DB_LOCKREGION *region = lt->reginfo.primary;
+    ENV *env = lt->env;
 
     LOCK_LOCKERS(env, region);
-    ret = __lock_freelocker_int(lt, region, sh_locker, 0);
+    int ret = __lock_freelocker_int(lt, region, sh_locker, 0);
     UNLOCK_LOCKERS(env, region);
 
     return ret;

@@ -65,10 +65,9 @@ static void __dd_debug(ENV *, locker_info *, uint32_t *, uint32_t, uint32_t);
 int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_detect", DB_INIT_LOCK);
 
@@ -362,8 +361,6 @@ static int __dd_build(ENV *env, uint32_t atype, uint32_t **bmp, uint32_t *nlocke
     struct __db_lock *lp;
     DB_LOCKER *lip, *lockerp, *child;
     DB_LOCKOBJ *op, *lo, *np;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
     locker_info *id_array;
     struct timespec now, min_timeout;
     uint32_t *bitmap, count, dd;
@@ -371,8 +368,8 @@ static int __dd_build(ENV *env, uint32_t atype, uint32_t **bmp, uint32_t *nlocke
     uint8_t *pptr;
     int is_first, ret;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
     timespecclear(&now);
     timespecclear(&min_timeout);
 
@@ -806,16 +803,12 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
 {
     struct __db_lock *lockp;
     DB_LOCKER *lockerp;
-    DB_LOCKOBJ *sh_obj;
-    DB_LOCKREGION *region;
-    DB_LOCKTAB *lt;
-    int ret;
 
     *statusp = 0;
 
-    lt = env->env_lk_handle;
-    region = lt->reginfo.primary;
-    ret = 0;
+    DB_LOCKTAB *lt = env->env_lk_handle;
+    DB_LOCKREGION *region = lt->reginfo.primary;
+    int ret = 0;
 
     /* We must lock so this locker cannot go away while we abort it. */
     LOCK_SYSTEM_LOCK(lt, region);
@@ -850,7 +843,7 @@ static int __dd_abort(ENV *env, locker_info *info, int *statusp)
         goto done;
     }
 
-    sh_obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
+    DB_LOCKOBJ *sh_obj = SH_OFF_TO_PTR(lockp, lockp->obj, DB_LOCKOBJ);
 
     STAT_INC_VERB(env, lock, deadlock, region->stat.st_ndeadlocks, lockerp->id, &sh_obj->lockobj);
     /* Abort lock, take it off list, and wake up this lock. */
@@ -920,7 +913,6 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
 {
     uint32_t *tmap;
     uint32_t j;
-    int count;
 
     memset(tmpmap, 0, sizeof(uint32_t) * nalloc);
 
@@ -933,7 +925,7 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
      * not participate.  If the deadlock does not persist
      * then "which" does participate.
      */
-    count = 0;
+    int count = 0;
     for (j = 0; j < nlockers; j++) {
         if (!ISSET_MAP(deadmap, j) || j == which)
             continue;
@@ -976,7 +968,6 @@ static int __dd_verify(locker_info *idmap, uint32_t *deadmap, uint32_t *tmpmap, 
  */
 static int __dd_isolder(uint32_t a, uint32_t b, uint32_t lock_max, uint32_t txn_max)
 {
-    uint32_t max;
 
     /* Check for comparing lock-id and txnid. */
     if (a <= DB_LOCK_MAXID && b > DB_LOCK_MAXID)
@@ -985,7 +976,7 @@ static int __dd_isolder(uint32_t a, uint32_t b, uint32_t lock_max, uint32_t txn_
         return 0;
 
     /* In the same space; figure out which one. */
-    max = txn_max;
+    uint32_t max = txn_max;
     if (a <= DB_LOCK_MAXID)
         max = lock_max;
 

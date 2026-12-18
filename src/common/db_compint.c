@@ -272,15 +272,11 @@ uint32_t __db_decompress_count_int(const uint8_t *buf)
  */
 int __db_decompress_int(const uint8_t *buf, u_int64_t *i)
 {
-    int len;
-    u_int64_t tmp;
-    uint8_t *p;
-    uint8_t c;
 
-    tmp = 0;
-    p = (uint8_t *)&tmp;
-    c = buf[0];
-    len = __db_marshaled_int_size[c];
+    u_int64_t tmp = 0;
+    uint8_t *p = (uint8_t *)&tmp;
+    uint8_t c = buf[0];
+    int len = __db_marshaled_int_size[c];
 
     switch (len) {
     case 1:
@@ -428,15 +424,11 @@ int __db_decompress_int(const uint8_t *buf, u_int64_t *i)
  */
 int __db_decompress_int32(const uint8_t *buf, uint32_t *i)
 {
-    int len;
-    uint32_t tmp;
-    uint8_t *p;
-    uint8_t c;
 
-    tmp = 0;
-    p = (uint8_t *)&tmp;
-    c = buf[0];
-    len = __db_marshaled_int_size[c];
+    uint32_t tmp = 0;
+    uint8_t *p = (uint8_t *)&tmp;
+    uint8_t c = buf[0];
+    int len = __db_marshaled_int_size[c];
 
     switch (len) {
     case 1:

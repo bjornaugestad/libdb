@@ -26,10 +26,9 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
     size_t pagesize)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbmfp->env;
+    ENV *env = dbmfp->env;
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_MPOOLFILE->open", flags,
@@ -81,31 +80,24 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
 int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const char **dirp,
     uint32_t flags, int mode, size_t pgsize)
 {
-    DB_ENV *dbenv;
-    DB_MPOOL *dbmp;
     DB_MPOOLFILE *tmp_dbmfp;
-    DB_MPOOL_HASH *hp;
-    ENV *env;
-    MPOOL *mp;
-    MPOOLFILE *alloc_mfp;
     size_t maxmap;
     db_pgno_t last_pgno;
     uint32_t bucket, mbytes, bytes, oflags, pagesize;
     int refinc, ret, isdir;
-    char *rpath;
 
     /* If this handle is already open, return. */
     if (f_isset(dbmfp->flags, MP_OPEN_CALLED))
         return 0;
 
-    env = dbmfp->env;
-    dbmp = env->env_mp_handle;
-    dbenv = env->env_dbenv;
-    mp = dbmp->reginfo[0].primary;
-    alloc_mfp = NULL;
+    ENV *env = dbmfp->env;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    DB_ENV *dbenv = env->env_dbenv;
+    MPOOL *mp = dbmp->reginfo[0].primary;
+    MPOOLFILE *alloc_mfp = NULL;
     mbytes = bytes = 0;
     refinc = ret = isdir = 0;
-    rpath = NULL;
+    char *rpath = NULL;
 
     /*
      * We're keeping the page size as a size_t in the public API, but
@@ -124,7 +116,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
     DB_ASSERT(env, mfp == NULL || path == NULL);
 
     bucket = 0;
-    hp = R_ADDR(dbmp->reginfo, mp->ftab);
+    DB_MPOOL_HASH *hp = R_ADDR(dbmp->reginfo, mp->ftab);
     if (mfp == NULL) {
         if (path == NULL)
             goto alloc;
@@ -639,10 +631,9 @@ err:
 static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, const char *path,
     uint32_t flags, MPOOLFILE **mfpp)
 {
-    DB_MPOOL *dbmp;
     MPOOLFILE *mfp;
 
-    dbmp = env->env_mp_handle;
+    DB_MPOOL *dbmp = env->env_mp_handle;
 
     SH_TAILQ_FOREACH(mfp, &hp->hash_bucket, q, __mpoolfile)
     {
@@ -734,13 +725,11 @@ static int __memp_mpf_find(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, con
 static int __memp_mpf_alloc(DB_MPOOL *dbmp, DB_MPOOLFILE *dbmfp, const char *path,
     uint32_t pagesize, uint32_t flags, MPOOLFILE **retmfp)
 {
-    ENV *env;
     MPOOLFILE *mfp;
-    int ret;
     void *p;
 
-    env = dbmp->env;
-    ret = 0;
+    ENV *env = dbmp->env;
+    int ret = 0;
     /* Allocate and initialize a new MPOOLFILE. */
     if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, sizeof(MPOOLFILE), NULL, &mfp)) != 0)
         goto err;
@@ -835,10 +824,9 @@ err:
 int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbmfp->env;
+    ENV *env = dbmfp->env;
 
     /*
      * Validate arguments, but as a handle destructor, we can't fail.
@@ -857,15 +845,12 @@ int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
  */
 int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
 {
-    DB_MPOOL *dbmp;
-    ENV *env;
-    MPOOLFILE *mfp;
     char *rpath;
     uint32_t ref;
     int deleted, ret, t_ret;
 
-    env = dbmfp->env;
-    dbmp = env->env_mp_handle;
+    ENV *env = dbmfp->env;
+    DB_MPOOL *dbmp = env->env_mp_handle;
     ret = 0;
 
     /*
@@ -931,7 +916,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
      * file never happened or wasn't successful, in which case, mpf will
      * be NULL and MP_OPEN_CALLED will not be set.
      */
-    mfp = dbmfp->mfp;
+    MPOOLFILE *mfp = dbmfp->mfp;
     DB_ASSERT(env, (f_isset(dbmfp->flags, MP_OPEN_CALLED) && mfp != NULL) ||
                        (!f_isset(dbmfp->flags, MP_OPEN_CALLED) && mfp == NULL));
     if (!f_isset(dbmfp->flags, MP_OPEN_CALLED))
@@ -1008,11 +993,10 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
 #ifdef HAVE_STATISTICS
     DB_MPOOL_STAT *sp;
 #endif
-    MPOOL *mp;
     int need_sync, ret, t_ret;
 
     env = dbmp->env;
-    mp = dbmp->reginfo[0].primary;
+    MPOOL *mp = dbmp->reginfo[0].primary;
     hp = R_ADDR(dbmp->reginfo, mp->ftab);
     hp += mfp->bucket;
     ret = 0;
@@ -1101,17 +1085,13 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
  */
 int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
 {
-    DB_MPOOL *dbmp;
-    DB_MPOOL_HASH *hp;
-    MPOOL *mp;
     MPOOLFILE *mfp;
     int arraysz, cnt, i, ret;
-    char **names;
 
-    names = NULL;
-    dbmp = env->env_mp_handle;
-    mp = dbmp->reginfo[0].primary;
-    hp = R_ADDR(dbmp->reginfo, mp->ftab);
+    char **names = NULL;
+    DB_MPOOL *dbmp = env->env_mp_handle;
+    MPOOL *mp = dbmp->reginfo[0].primary;
+    DB_MPOOL_HASH *hp = R_ADDR(dbmp->reginfo, mp->ftab);
 
     arraysz = cnt = 0;
     for (i = 0; i < MPOOL_FILE_BUCKETS; i++, hp++) {

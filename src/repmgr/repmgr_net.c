@@ -170,15 +170,10 @@ static int __repmgr_finish_connect(ENV *env, socket_t s, REPMGR_CONNECTION **con
 
 static int __repmgr_propose_version(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
     __repmgr_version_proposal_args versions;
-    repmgr_netaddr_t *my_addr;
-    size_t hostname_len, rec_length;
-    uint8_t *buf, *p;
-    int ret;
 
-    db_rep = env->env_rep_handle;
-    my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
+    DB_REP *db_rep = env->env_rep_handle;
+    repmgr_netaddr_t *my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
     /*
      * In repmgr wire protocol version 1, a handshake message had a rec part
@@ -201,13 +196,13 @@ static int __repmgr_propose_version(ENV *env, REPMGR_CONNECTION *conn)
      * The "extra info" contains the version parameters, in marshaled form.
      */
 
-    hostname_len = strlen(my_addr->host);
-    rec_length = hostname_len + 1 + __REPMGR_VERSION_PROPOSAL_SIZE + 1;
-    buf = malloc(rec_length);
-    ret = buf == NULL ? ENOMEM : 0;
+    size_t hostname_len = strlen(my_addr->host);
+    size_t rec_length = hostname_len + 1 + __REPMGR_VERSION_PROPOSAL_SIZE + 1;
+    uint8_t *buf = malloc(rec_length);
+    int ret = buf == NULL ? ENOMEM : 0;
     if (ret != 0)
         goto out;
-    p = buf;
+    uint8_t *p = buf;
     (void)strcpy((char *)p, my_addr->host);
 
     p += hostname_len + 1;
@@ -227,9 +222,6 @@ out:
 int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LSN *lsnp, int eid,
     uint32_t flags)
 {
-    DB_REP *db_rep;
-    REP *rep;
-    ENV *env;
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site;
     struct repmgr_permanence perm;
@@ -237,9 +229,9 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
     uint32_t available, nclients, needed, npeers_sent, nsites_sent, quorum;
     int missed_peer, policy, ret, t_ret;
 
-    env = dbenv->env;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    ENV *env = dbenv->env;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     ret = 0;
 
     LOCK_MUTEX(db_rep->mutex);
@@ -578,12 +570,10 @@ out:
 
 static REPMGR_SITE *connected_site(ENV *env, int eid)
 {
-    DB_REP *db_rep;
-    REPMGR_SITE *site;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     DB_ASSERT(env, IS_VALID_EID(eid));
-    site = SITE_FROM_EID(eid);
+    REPMGR_SITE *site = SITE_FROM_EID(eid);
     if (site->state == SITE_CONNECTED)
         return site;
     return NULL;
@@ -595,15 +585,11 @@ static REPMGR_SITE *connected_site(ENV *env, int eid)
  */
 int __repmgr_sync_siteaddr(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
-    u_int added;
-    int ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
-    ret = 0;
+    int ret = 0;
 
     if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -611,7 +597,7 @@ int __repmgr_sync_siteaddr(ENV *env)
     if (!IS_VALID_EID(db_rep->self_eid))
         db_rep->self_eid = rep->self_eid;
 
-    added = db_rep->site_cnt;
+    u_int added = db_rep->site_cnt;
     if ((ret = __repmgr_copy_in_added_sites(env)) == 0)
         ret = __repmgr_init_new_sites(env, (int)added, (int)db_rep->site_cnt);
 
@@ -854,12 +840,11 @@ int __repmgr_send_own_msg(ENV *env, REPMGR_CONNECTION *conn, uint32_t type, uint
 static int __repmgr_send_internal(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *msg,
     db_timeout_t maxblock)
 {
-    DB_REP *db_rep;
     SITE_STRING_BUFFER buffer;
     int ret;
     size_t total_written;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     DB_ASSERT(env, conn->state != CONN_DEFUNCT);
     if (!STAILQ_EMPTY(&conn->outbound_queue)) {
@@ -990,14 +975,12 @@ int __repmgr_write_iovecs(ENV *env __attribute__((unused)), REPMGR_CONNECTION *c
  */
 static int got_acks(ENV *env, void *context)
 {
-    DB_REP *db_rep;
     REPMGR_SITE *site;
-    struct repmgr_permanence *perm;
     u_int sites_acked, peers_acked;
     int done, eid, has_unacked_peer, is_perm, policy;
 
-    db_rep = env->env_rep_handle;
-    perm = context;
+    DB_REP *db_rep = env->env_rep_handle;
+    struct repmgr_permanence *perm = context;
     policy = perm->policy;
 
     sites_acked = peers_acked = 0;
@@ -1071,14 +1054,12 @@ static int got_acks(ENV *env, void *context)
  */
 int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
-    REP *rep;
     REPMGR_SITE *site;
     uint32_t flags;
     int ret, eid;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     if (conn->state == CONN_DEFUNCT)
         return 0;
@@ -1200,13 +1181,12 @@ out:
  */
 int __repmgr_disable_connection(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
     REPMGR_SITE *site;
     REPMGR_RESPONSE *resp;
     uint32_t i;
     int eid, ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
 
     conn->state = CONN_DEFUNCT;
@@ -1244,10 +1224,9 @@ int __repmgr_disable_connection(ENV *env, REPMGR_CONNECTION *conn)
  */
 int __repmgr_cleanup_defunct(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ret = __repmgr_close_connection(env, conn);
 
@@ -1259,9 +1238,8 @@ int __repmgr_cleanup_defunct(ENV *env, REPMGR_CONNECTION *conn)
 
 int __repmgr_close_connection(ENV *env, REPMGR_CONNECTION *conn)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     if (conn->fd != INVALID_SOCKET && closesocket(conn->fd) == SOCKET_ERROR) {
         ret = net_errno;
         __db_err(env, ret, DB_STR("3582", "closing socket"));
@@ -1374,12 +1352,11 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
 
 static int enqueue_msg(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *msg, size_t offset)
 {
-    QUEUED_OUTPUT *q_element;
     int ret;
 
     if (msg->fmsg == NULL && ((ret = flatten(env, msg)) != 0))
         return ret;
-    q_element = malloc(sizeof(QUEUED_OUTPUT));
+    QUEUED_OUTPUT *q_element = malloc(sizeof(QUEUED_OUTPUT));
     ret = q_element == NULL ? ENOMEM : 0;
     if (ret != 0)
         return ret;
@@ -1429,20 +1406,18 @@ static void setup_sending_msg(ENV *env, struct sending_msg *msg, uint8_t *hdr_bu
  */
 static int flatten(ENV *env, struct sending_msg *msg)
 {
-    uint8_t *p;
-    size_t msg_size;
     int i, ret;
 
     DB_ASSERT(env, msg->fmsg == NULL);
 
-    msg_size = msg->iovecs->total_bytes;
+    size_t msg_size = msg->iovecs->total_bytes;
     msg->fmsg = malloc(sizeof(*msg->fmsg) + msg_size);
     ret = msg->fmsg == NULL ? ENOMEM : 0;
     if (ret != 0)
         return ret;
     msg->fmsg->length = msg_size;
     msg->fmsg->ref_count = 0;
-    p = &msg->fmsg->data[0];
+    uint8_t *p = &msg->fmsg->data[0];
 
     for (i = 0; i < msg->iovecs->count; i++) {
         memcpy(p, msg->iovecs->vectors[i].iov_base, msg->iovecs->vectors[i].iov_len);
@@ -1459,14 +1434,12 @@ static int flatten(ENV *env, struct sending_msg *msg)
  */
 static REPMGR_SITE *__repmgr_find_available_peer(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site;
     u_int i;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     FOR_EACH_REMOTE_SITE_INDEX(i)
     {
         site = &db_rep->sites[i];
@@ -1537,18 +1510,15 @@ int __repmgr_getaddr(
 int __repmgr_listen(ENV *env)
 {
     ADDRINFO *ai;
-    DB_REP *db_rep;
-    repmgr_netaddr_t *addrp;
     char *why;
     int sockopt, ret;
-    socket_t s;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     /* Use OOB value as sentinel to show no socket open. */
-    s = INVALID_SOCKET;
+    socket_t s = INVALID_SOCKET;
 
-    addrp = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
+    repmgr_netaddr_t *addrp = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
     if ((ret = __repmgr_getaddr(env, addrp->host, addrp->port, AI_PASSIVE, &ai)) != 0)
         return ret;
 
@@ -1611,14 +1581,12 @@ out:
 
 int __repmgr_net_close(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
     REPMGR_SITE *site;
     u_int eid;
     int ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     if ((ret = __repmgr_each_connection(env, final_cleanup, NULL, FALSE)) == 0) {
         FOR_EACH_REMOTE_SITE_INDEX(eid)
@@ -1641,11 +1609,10 @@ int __repmgr_net_close(ENV *env)
 /* Called only from env->close(), so we know we're single threaded. */
 static int final_cleanup(ENV *env, REPMGR_CONNECTION *conn, void *unused __attribute__((unused)))
 {
-    DB_REP *db_rep;
     REPMGR_SITE *site;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ret = __repmgr_close_connection(env, conn);
     /* Remove the connection from whatever list it's on, if any. */

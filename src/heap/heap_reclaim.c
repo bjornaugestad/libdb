@@ -19,26 +19,22 @@
  */
 int __heap_truncate(DBC *dbc, uint32_t *countp)
 {
-    DB *dbp;
     DB_LOCK lock, meta_lock;
-    DB_MPOOLFILE *mpf;
     DBT log_dbt;
     HEAPHDR *hdr;
     HEAPMETA *meta;
     HEAPPG *pg;
-    db_pgno_t pgno;
     int i, ret, t_ret;
-    uint32_t count, next_region, region_size;
 
     lock_init(&lock);
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    count = 0;
-    next_region = FIRST_HEAP_RPAGE;
-    region_size = HEAP_REGION_SIZE(dbp);
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    uint32_t count = 0;
+    uint32_t next_region = FIRST_HEAP_RPAGE;
+    uint32_t region_size = HEAP_REGION_SIZE(dbp);
 
     /* Traverse the entire database, starting with the metadata pg. */
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __db_lget(dbc, LCK_ALWAYS, pgno, DB_LOCK_WRITE, 0, &meta_lock)) != 0)
         return ret;
     if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &meta)) != 0) {

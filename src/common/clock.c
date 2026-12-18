@@ -14,7 +14,6 @@
  */
 void __clock_set_expires(ENV *env, struct timespec *timespecp, db_timeout_t timeout)
 {
-    struct timespec v;
 
     /*
      * If timespecp is set then it contains "now".  This avoids repeated
@@ -24,7 +23,7 @@ void __clock_set_expires(ENV *env, struct timespec *timespecp, db_timeout_t time
         __os_gettime(env, timespecp, CLOCK_MONOTONIC);
 
     /* Convert the microsecond timeout argument to a timespec. */
-    v = timeout_to_timespec(timeout);
+    struct timespec v = timeout_to_timespec(timeout);
 
     /* Add the timeout to "now". */
     timespecadd(timespecp, &v);

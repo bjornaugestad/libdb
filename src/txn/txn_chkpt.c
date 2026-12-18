@@ -56,10 +56,9 @@
 int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_checkpoint", DB_INIT_TXN);
 
@@ -93,16 +92,10 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
     DB_LSN bad_ckp;
 #endif
 #endif
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
-    LOG *lp;
-    REGENV *renv;
-    REGINFO *infop;
     time_t last_ckp_time, now;
     uint32_t bytes, id, logflags, mbytes, op;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
 
     /*
      * A client will only call through here during recovery,
@@ -120,11 +113,11 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
     }
 
     dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    LOG *lp = dblp->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     /*
      * No mutex is needed as envid is read-only once it is set.
      */
@@ -377,12 +370,10 @@ err:
  */
 int __txn_getactive(ENV *env, DB_LSN *lsnp)
 {
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
     TXN_DETAIL *td;
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     /*
      * M1 (RFC 0015): begin_lsn is written inside __log_put under
@@ -417,15 +408,12 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
  */
 int __txn_getckp(ENV *env, DB_LSN *lsnp)
 {
-    DB_LSN lsn;
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     TXN_SYSTEM_LOCK(env);
-    lsn = region->last_ckp;
+    DB_LSN lsn = region->last_ckp;
     TXN_SYSTEM_UNLOCK(env);
 
     if (IS_ZERO_LSN(lsn))
@@ -442,11 +430,9 @@ int __txn_getckp(ENV *env, DB_LSN *lsnp)
  */
 int __txn_updateckp(ENV *env, DB_LSN *lsnp)
 {
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     /*
      * We want to make sure last_ckp only moves forward;  since we drop

@@ -142,12 +142,10 @@ int TestChannelTestSetup(CuTest *test)
 
 int TestChannelTestTeardown(CuTest *test)
 {
-    struct channel_test_globals *g;
-    int ret;
 
-    g = test->context;
+    struct channel_test_globals *g = test->context;
     assert(g != NULL);
-    ret = mutex_destroy(&g->mtx);
+    int ret = mutex_destroy(&g->mtx);
     free(g);
     test->context = NULL;
     return ret;
@@ -192,9 +190,7 @@ static int setup(DB_ENV **envp1, DB_ENV **envp2, DB_ENV **envp3, struct channel_
 {
     DB_ENV *dbenv1, *dbenv2, *dbenv3;
     DB_SITE *dbsite;
-    uint32_t flags;
     int ret;
-    u_int *ports;
 
 #define CHECK(call)                                                                                \
     do {                                                                                           \
@@ -204,14 +200,14 @@ static int setup(DB_ENV **envp1, DB_ENV **envp2, DB_ENV **envp3, struct channel_
         }                                                                                          \
     } while (0);
 
-    ports = g->ports;
+    u_int *ports = g->ports;
 
     dbenv1 = dbenv2 = dbenv3 = NULL;
     CHECK(db_env_create(&dbenv1, 0));
     CHECK(fortify(dbenv1, g));
     dbenv1->set_errpfx(dbenv1, "ENV1");
     dbenv1->set_errcall(dbenv1, myerrcall);
-    flags = DB_INIT_REP | DB_INIT_LOG | DB_INIT_LOCK | DB_INIT_MPOOL | DB_INIT_TXN | DB_RECOVER |
+    uint32_t flags = DB_INIT_REP | DB_INIT_LOG | DB_INIT_LOCK | DB_INIT_MPOOL | DB_INIT_TXN | DB_RECOVER |
             DB_THREAD | DB_CREATE;
     setup_envdir("DIR1", 1);
     CHECK(dbenv1->open(dbenv1, "DIR1", flags, 0));
@@ -290,12 +286,11 @@ err:
 
 static void td(DB_ENV *dbenv)
 {
-    struct env_info *info;
 
     dbenv->set_errcall(dbenv, NULL);
     dbenv->set_event_notify(dbenv, NULL);
 
-    info = dbenv->app_private;
+    struct env_info *info = dbenv->app_private;
     dbenv->close(dbenv, 0);
     if (info != NULL) {
         clear_rpt_int(info->rpt);
@@ -321,11 +316,9 @@ static void clear_rpt_int(struct report *rpt)
 
 static void clear_rpt(DB_ENV *dbenv)
 {
-    struct env_info *info;
-    struct report *rpt;
 
-    info = dbenv->app_private;
-    rpt = info->rpt;
+    struct env_info *info = dbenv->app_private;
+    struct report *rpt = info->rpt;
     clear_rpt_int(rpt);
 }
 
@@ -774,14 +767,13 @@ static int is_started(void *ctx)
 {
     DB_ENV *dbenv = ctx;
     DB_REP_STAT *st;
-    uint32_t ans;
     int ret;
 
     if ((ret = dbenv->rep_stat(dbenv, &st, 0)) != 0) {
         dbenv->err(dbenv, ret, "rep_stat");
         return 0;
     }
-    ans = st->st_startup_complete;
+    uint32_t ans = st->st_startup_complete;
     free(st);
     return ans;
 }
@@ -789,9 +781,8 @@ static int is_started(void *ctx)
 static int await_condition(PRED pred, void *ctx, long limit)
 {
     struct timeval t;
-    time_t tim;
 
-    tim = time(NULL) + limit;
+    time_t tim = time(NULL) + limit;
     while (time(NULL) < tim) {
         if ((*pred)(ctx))
             return 1;
@@ -830,7 +821,6 @@ static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg,
     char *p;
     size_t sz;
     uint32_t i;
-    int ret;
 
     ct = ((struct env_info *)dbenv->app_private)->g->test;
     CuAssertTrue(ct, nseg < MAX_SEGS);
@@ -843,7 +833,7 @@ static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg,
         rpt->dbt_count++;
     }
 
-    ret = 0;
+    int ret = 0;
     if (flags & DB_REPMGR_NEED_RESPONSE) {
         if (nseg == 2) {
             /* Try a multi-segment response. */
@@ -931,15 +921,12 @@ static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
 /* Test async replies to (async) messages. */
 static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
 {
-    CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
     DBT answer;
-    char *p;
     size_t sz;
     uint32_t i;
-    int ret;
 
-    ct = ((struct env_info *)dbenv->app_private)->g->test;
+    CuTest *ct = ((struct env_info *)dbenv->app_private)->g->test;
     CuAssertTrue(ct, nseg < MAX_SEGS);
     for (i = 0; i < nseg; i++) {
         if ((sz = (rpt->dbt[rpt->dbt_count].size = request[i].size)) > 0) {
@@ -950,13 +937,13 @@ static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
         rpt->dbt_count++;
     }
 
-    ret = 0;
+    int ret = 0;
 
     // TODO: test that multiple calls to send_msg are not allowed on a request.
     CuAssertTrue(ct, !(flags & DB_REPMGR_NEED_RESPONSE));
 
     memset(&answer, 0, sizeof(answer));
-    p = "roses may be pink";
+    char *p = "roses may be pink";
     answer.data = p;
     answer.size = (uint32_t)strlen(p) + 1;
     ret = ch->send_msg(ch, &answer, 1, 0);
@@ -972,15 +959,13 @@ static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
 }
 static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), DBT *request, uint32_t nseg, uint32_t flags)
 {
-    CuTest *ct;
     struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
-    struct report *rpt;
     size_t sz;
     uint32_t i;
 
-    ct = ((struct env_info *)dbenv->app_private)->g->test;
+    CuTest *ct = ((struct env_info *)dbenv->app_private)->g->test;
     LOCK_MUTEX(&rpts->m);
-    rpt = &rpts->rpt[rpts->count++];
+    struct report *rpt = &rpts->rpt[rpts->count++];
     UNLOCK_MUTEX(&rpts->m);
 
     CuAssertTrue(ct, !(flags & DB_REPMGR_NEED_RESPONSE));
@@ -1002,7 +987,6 @@ static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
     struct report *rpt = get_rpt(dbenv);
     DBT answer;
     uint8_t buf[100];
-    char *p;
     int ret;
 
     memset(&answer, 0, sizeof(answer));
@@ -1015,7 +999,7 @@ static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
         rpt->ret = ch->send_request(ch, request, nseg, &answer, 0, 0);
 
     memset(&answer, 0, sizeof(answer));
-    p = "roses may be pink";
+    char *p = "roses may be pink";
     answer.data = p;
     answer.size = (uint32_t)strlen(p) + 1;
     ret = ch->send_msg(ch, &answer, 1, 0);

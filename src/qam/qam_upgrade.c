@@ -18,12 +18,10 @@
  */
 int __qam_31_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {
-    QMETA30 *oldmeta;
-    QMETA31 *newmeta;
 
 
-    newmeta = (QMETA31 *)buf;
-    oldmeta = (QMETA30 *)buf;
+    QMETA31 *newmeta = (QMETA31 *)buf;
+    QMETA30 *oldmeta = (QMETA30 *)buf;
 
     /*
      * Copy the fields to their new locations.
@@ -52,12 +50,10 @@ int __qam_31_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribut
  */
 int __qam_32_qammeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {
-    QMETA31 *oldmeta;
-    QMETA32 *newmeta;
 
 
-    newmeta = (QMETA32 *)buf;
-    oldmeta = (QMETA31 *)buf;
+    QMETA32 *newmeta = (QMETA32 *)buf;
+    QMETA31 *oldmeta = (QMETA31 *)buf;
 
     /*
      * Copy the fields to their new locations.

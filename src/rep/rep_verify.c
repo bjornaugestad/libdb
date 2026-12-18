@@ -21,21 +21,17 @@ static int __rep_internal_init(ENV *, uint32_t);
 int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t savetime)
 {
     DBT mylog;
-    DB_LOG *dblp;
     DB_LOGC *logc;
     DB_LSN lsn, prev_ckp;
-    DB_REP *db_rep;
-    LOG *lp;
-    REP *rep;
     __txn_ckp_args *ckp_args;
     uint32_t logflag, rectype;
     int master, match, ret, t_ret;
 
     ret = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     /* Do nothing if VERIFY is not set. */
     if (rep->sync_state != SYNC_VERIFY)
@@ -191,10 +187,9 @@ out:
 
 static int __rep_internal_init(ENV *env, uint32_t abbrev)
 {
-    REP *rep;
     int master, ret;
 
-    rep = env->env_rep_handle->region;
+    REP *rep = env->env_rep_handle->region;
     REP_SYSTEM_LOCK(env);
 #ifdef HAVE_STATISTICS
     if (!abbrev)
@@ -232,18 +227,14 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
  */
 int __rep_verify_fail(ENV *env, __rep_control_args *rp)
 {
-    DB_LOG *dblp;
-    DB_REP *db_rep;
-    LOG *lp;
-    REP *rep;
     int clnt_lock_held, lockout, master, ret;
 
     clnt_lock_held = lockout = 0;
     ret = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     /*
      * If we are already in the middle of updating (PAGE or UPDATE state),
@@ -364,16 +355,13 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
 {
     DBT *d, data_dbt;
     DB_LOGC *logc;
-    DB_REP *db_rep;
-    REP *rep;
-    uint32_t type;
     int old, ret;
 
     ret = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
-    type = REP_VERIFY;
+    uint32_t type = REP_VERIFY;
     if ((ret = __log_cursor(env, &logc)) != 0)
         return ret;
     d = &data_dbt;
@@ -413,16 +401,14 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
     DBT mylog;
     DB_LOGC *logc;
     DB_LSN last_ckp, lsn;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    REP *rep;
     int ret, rollback, skip_rec, t_ret, update;
     uint32_t rectype, opcode;
     __txn_regop_args *txnrec;
     __txn_regop_42_args *txn42rec;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     ENV_GET_THREAD_INFO(env, ip);
 
     /* Figure out if we are backing out any committed transactions. */
@@ -547,25 +533,19 @@ err:
  */
 int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
 {
-    DB_LOG *dblp;
     DB_LSN trunclsn;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    LOG *lp;
-    REGENV *renv;
-    REGINFO *infop;
-    REP *rep;
     int done, event, master, ret;
     uint32_t unused;
 
-    dblp = env->env_lg_handle;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    lp = dblp->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    LOG *lp = dblp->reginfo.primary;
     ret = 0;
     event = 0;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     ENV_GET_THREAD_INFO(env, ip);
 
     /*

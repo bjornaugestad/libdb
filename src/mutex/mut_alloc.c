@@ -51,19 +51,15 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
  */
 int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mutex_t *indxp)
 {
-    DB_ENV *dbenv;
     DB_MUTEX *mutexp;
-    DB_MUTEXMGR *mtxmgr;
-    DB_MUTEXREGION *mtxregion;
     db_mutex_t i;
     size_t len;
     uint32_t cnt;
-    int ret;
 
-    dbenv = env->env_dbenv;
-    mtxmgr = env->env_mutex_handle;
-    mtxregion = mtxmgr->reginfo.primary;
-    ret = 0;
+    DB_ENV *dbenv = env->env_dbenv;
+    DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
+    DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
+    int ret = 0;
 
     /*
      * If we're not initializing the mutex region, then lock the region to
@@ -224,23 +220,18 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
  */
 int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
 {
-    DB_MUTEX *mutexp;
-    DB_MUTEXMGR *mtxmgr;
-    DB_MUTEXREGION *mtxregion;
-    db_mutex_t mutex;
-    int ret;
 
-    mutex = *indxp;
+    db_mutex_t mutex = *indxp;
     *indxp = MUTEX_INVALID;
 
-    mtxmgr = env->env_mutex_handle;
-    mtxregion = mtxmgr->reginfo.primary;
-    mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
+    DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
 
     DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_ALLOCATED));
     mutex_clear_flags(mutexp, DB_MUTEX_ALLOCATED);
 
-    ret = __mutex_destroy(env, mutex);
+    int ret = __mutex_destroy(env, mutex);
 
     if (locksys)
         MUTEX_SYSTEM_LOCK(env);
@@ -262,12 +253,10 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
  */
 int __mutex_refresh(ENV *env, db_mutex_t mutex)
 {
-    DB_MUTEX *mutexp;
-    uint32_t flags;
     int ret;
 
-    mutexp = MUTEXP_SET(env, mutex);
-    flags = mutex_get_flags(mutexp);
+    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    uint32_t flags = mutex_get_flags(mutexp);
     if ((ret = __mutex_destroy(env, mutex)) == 0) {
         memset(mutexp, 0, offsetof(DB_MUTEX, flags));
         mutex_reset_flags(mutexp, memory_order_relaxed);

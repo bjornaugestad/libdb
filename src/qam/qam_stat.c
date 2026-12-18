@@ -21,25 +21,20 @@
  */
 int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
 {
-    DB *dbp;
     DB_LOCK lock;
-    DB_MPOOLFILE *mpf;
-    DB_QUEUE_STAT *sp;
     PAGE *h;
     QAMDATA *qp, *ep;
     QMETA *meta;
-    QUEUE *t;
     db_indx_t indx;
     db_pgno_t first, last, pgno, pg_ext, stop;
-    uint32_t re_len;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     lock_init(&lock);
-    mpf = dbp->mpf;
-    sp = NULL;
-    t = dbp->q_internal;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    DB_QUEUE_STAT *sp = NULL;
+    QUEUE *t = dbp->q_internal;
 
     if (spp == NULL)
         return 0;
@@ -49,7 +44,7 @@ int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
         goto err;
     memset(sp, 0, sizeof(*sp));
 
-    re_len = ((QUEUE *)dbp->q_internal)->re_len;
+    uint32_t re_len = ((QUEUE *)dbp->q_internal)->re_len;
 
     /* Determine the last page of the database. */
     if ((ret = __db_lget(dbc, 0, t->q_meta, DB_LOCK_READ, 0, &lock)) != 0)
@@ -180,13 +175,11 @@ err:
  */
 int __qam_stat_print(DBC *dbc, uint32_t flags)
 {
-    DB *dbp;
     DB_QUEUE_STAT *sp;
-    ENV *env;
     int ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
 
     if ((ret = __qam_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)
         return ret;

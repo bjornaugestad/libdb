@@ -43,12 +43,10 @@ static int send_version_response(ENV *, REPMGR_CONNECTION *);
 
 void *__repmgr_select_thread(void *argsp)
 {
-    REPMGR_RUNNABLE *args;
-    ENV *env;
     int ret;
 
-    args = argsp;
-    env = args->env;
+    REPMGR_RUNNABLE *args = argsp;
+    ENV *env = args->env;
 
     if ((ret = __repmgr_select_loop(env)) != 0) {
         __db_err(env, ret, DB_STR("3614", "select loop failed"));
@@ -59,12 +57,10 @@ void *__repmgr_select_thread(void *argsp)
 
 int __repmgr_bow_out(ENV *env)
 {
-    DB_REP *db_rep;
-    int ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     LOCK_MUTEX(db_rep->mutex);
-    ret = __repmgr_stop_threads(env);
+    int ret = __repmgr_stop_threads(env);
     UNLOCK_MUTEX(db_rep->mutex);
     DB_EVENT(env, DB_EVENT_REP_LOCAL_SITE_REMOVED, NULL);
     return ret;
@@ -72,15 +68,13 @@ int __repmgr_bow_out(ENV *env)
 
 int __repmgr_accept(ENV *env)
 {
-    DB_REP *db_rep;
     REPMGR_CONNECTION *conn;
     ACCEPT_ADDR siaddr;
-    socklen_t addrlen;
     socket_t s;
     int ret;
 
-    db_rep = env->env_rep_handle;
-    addrlen = sizeof(siaddr);
+    DB_REP *db_rep = env->env_rep_handle;
+    socklen_t addrlen = sizeof(siaddr);
     if ((s = accept(db_rep->listen_fd, (struct sockaddr *)&siaddr, &addrlen)) == -1) {
         /*
          * Some errors are innocuous and so should be ignored.  MSDN
@@ -149,18 +143,16 @@ int __repmgr_accept(ENV *env)
  */
 int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
 {
-    DB_REP *db_rep;
     REPMGR_RETRY *retry;
     struct timespec now, t;
-    int have_timeout;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     /*
      * There are two factors to consider: are heartbeats in use?  and, do we
      * have any sites with broken connections that we ought to retry?
      */
-    have_timeout = __repmgr_next_timeout(env, &t, NULL);
+    int have_timeout = __repmgr_next_timeout(env, &t, NULL);
 
     /* List items are in order, so we only have to examine the first one. */
     if (!TAILQ_EMPTY(&db_rep->retries)) {
@@ -195,16 +187,14 @@ int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
  */
 static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_ACTION *action)
 {
-    DB_REP *db_rep;
-    REP *rep;
     HEARTBEAT_ACTION my_action;
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *master;
     struct timespec t;
     uint32_t version;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     if (rep->master_id == db_rep->self_eid && rep->heartbeat_frequency > 0) {
         t = db_rep->last_bcast;
@@ -275,16 +265,13 @@ static int __repmgr_send_heartbeat(ENV *env)
 
 REPMGR_SITE *__repmgr_connected_master(ENV *env)
 {
-    DB_REP *db_rep;
-    REPMGR_SITE *master;
-    int master_id;
 
-    db_rep = env->env_rep_handle;
-    master_id = db_rep->region->master_id;
+    DB_REP *db_rep = env->env_rep_handle;
+    int master_id = db_rep->region->master_id;
 
     if (!IS_KNOWN_REMOTE_SITE(master_id))
         return NULL;
-    master = SITE_FROM_EID(master_id);
+    REPMGR_SITE *master = SITE_FROM_EID(master_id);
     if (master->state == SITE_CONNECTED)
         return master;
     return NULL;
@@ -293,10 +280,9 @@ REPMGR_SITE *__repmgr_connected_master(ENV *env)
 static int __repmgr_call_election(ENV *env)
 {
     REPMGR_CONNECTION *conn;
-    REPMGR_SITE *master;
     int ret;
 
-    master = __repmgr_connected_master(env);
+    REPMGR_SITE *master = __repmgr_connected_master(env);
     if (master == NULL)
         return 0;
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "heartbeat monitor timeout expired"));
@@ -337,13 +323,12 @@ int __repmgr_check_timeouts(ENV *env)
  */
 static int __repmgr_retry_connections(ENV *env)
 {
-    DB_REP *db_rep;
     REPMGR_SITE *site;
     REPMGR_RETRY *retry;
     struct timespec now;
     int eid, ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     __os_gettime(env, &now, CLOCK_MONOTONIC);
 
     while (!TAILQ_EMPTY(&db_rep->retries)) {
@@ -374,11 +359,10 @@ static int __repmgr_retry_connections(ENV *env)
  */
 int __repmgr_first_try_connections(ENV *env)
 {
-    DB_REP *db_rep;
     REPMGR_SITE *site;
     int eid, ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     FOR_EACH_REMOTE_SITE_INDEX(eid)
     {
         site = SITE_FROM_EID(eid);
@@ -402,15 +386,12 @@ int __repmgr_first_try_connections(ENV *env)
  */
 static int __repmgr_try_one(ENV *env, int eid)
 {
-    DB_REP *db_rep;
-    REPMGR_SITE *site;
-    REPMGR_RUNNABLE *th;
     int ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     DB_ASSERT(env, IS_VALID_EID(eid));
-    site = SITE_FROM_EID(eid);
-    th = site->connector;
+    REPMGR_SITE *site = SITE_FROM_EID(eid);
+    REPMGR_RUNNABLE *th = site->connector;
     if (th == NULL) {
         if ((ret = __os_malloc(env, sizeof(REPMGR_RUNNABLE), &th)) != 0)
             return ret;
@@ -437,12 +418,10 @@ static int __repmgr_try_one(ENV *env, int eid)
 
 static void *__repmgr_connector_thread(void *argsp)
 {
-    REPMGR_RUNNABLE *th;
-    ENV *env;
     int ret;
 
-    th = argsp;
-    env = th->env;
+    REPMGR_RUNNABLE *th = argsp;
+    ENV *env = th->env;
 
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "starting connector thread, eid %u", th->args.eid));
     if ((ret = __repmgr_connector_main(env, th)) != 0) {
@@ -457,20 +436,17 @@ static void *__repmgr_connector_thread(void *argsp)
 
 static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
 {
-    DB_REP *db_rep;
-    REPMGR_SITE *site;
     REPMGR_CONNECTION *conn;
     DB_REPMGR_CONN_ERR info;
-    repmgr_netaddr_t netaddr;
     SITE_STRING_BUFFER site_string;
     int err, ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
 
     LOCK_MUTEX(db_rep->mutex);
     DB_ASSERT(env, IS_VALID_EID(th->args.eid));
-    site = SITE_FROM_EID(th->args.eid);
+    REPMGR_SITE *site = SITE_FROM_EID(th->args.eid);
     if (site->state != SITE_CONNECTING && db_rep->repmgr_status == stopped)
         goto unlock;
 
@@ -484,7 +460,7 @@ static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
      * reacquire the mutex, and quit if the state of the world changed while
      * we were away.
      */
-    netaddr = site->net_addr;
+    repmgr_netaddr_t netaddr = site->net_addr;
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "connecting to %s",
                  __repmgr_format_site_loc(site, site_string)));
     UNLOCK_MUTEX(db_rep->mutex);
@@ -538,15 +514,12 @@ out:
 
 int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, size_t len)
 {
-    DB_REP *db_rep;
-    REP *rep;
-    repmgr_netaddr_t *my_addr;
     DB_REPMGR_V1_HANDSHAKE buffer;
     DBT cntrl, rec;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    repmgr_netaddr_t *my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
     /*
      * We're about to send from a structure that has padding holes in it.
@@ -579,11 +552,10 @@ int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, siz
  */
 int __repmgr_read_from_site(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
     REPMGR_SITE *site;
     int ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     /*
      * Loop, just in case we get EINTR and need to restart the I/O.  (All
@@ -676,7 +648,6 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
     uint32_t control_size, rec_size, size;
     size_t memsize, control_offset, rec_offset;
     void *membase;
-    int ret, skip;
 
     DB_ASSERT(env, conn->reading_phase == SIZES_PHASE);
 
@@ -684,11 +655,11 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
      * We can only get here after having read the full 9 bytes that we
      * expect, so this can't fail.
      */
-    ret = __repmgr_msg_hdr_unmarshal(env, &msg_hdr, conn->msg_hdr_buf, __REPMGR_MSG_HDR_SIZE, NULL);
+    int ret = __repmgr_msg_hdr_unmarshal(env, &msg_hdr, conn->msg_hdr_buf, __REPMGR_MSG_HDR_SIZE, NULL);
     DB_ASSERT(env, ret == 0);
 
     __repmgr_iovec_init(&conn->iovecs);
-    skip = FALSE;
+    int skip = FALSE;
 
     switch ((conn->msg_type = msg_hdr.type)) {
     case REPMGR_HEARTBEAT:
@@ -895,14 +866,12 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
 
 int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_msg_hdr_args *msg_hdr)
 {
-    DBT *dbt;
-    uint32_t control_size, rec_size;
     int ret;
 
-    control_size = REP_MSG_CONTROL_SIZE(*msg_hdr);
-    rec_size = REP_MSG_REC_SIZE(*msg_hdr);
+    uint32_t control_size = REP_MSG_CONTROL_SIZE(*msg_hdr);
+    uint32_t rec_size = REP_MSG_REC_SIZE(*msg_hdr);
 
-    dbt = &conn->input.repmgr_msg.cntrl;
+    DBT *dbt = &conn->input.repmgr_msg.cntrl;
     if ((dbt->size = control_size) > 0) {
         if ((ret = __os_malloc(env, dbt->size, &dbt->data)) != 0)
             return ret;
@@ -929,7 +898,6 @@ int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_ms
  */
 static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
     REPMGR_SITE *site;
     REPMGR_RUNNABLE *th;
     REPMGR_RESPONSE *resp;
@@ -938,7 +906,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
     int eid, ret;
 
     DB_ASSERT(env, conn->reading_phase == DATA_PHASE);
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     switch (conn->state) {
     case CONN_CONNECTED:
@@ -1135,9 +1103,8 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
     REPMGR_MESSAGE *msg;
     __repmgr_connect_reject_args reject;
     __repmgr_parm_refresh_args parms;
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     /*
      * Set "msg" to point to the message struct.  If we do all necessary
      * processing here now, leave it set so that it can be freed.  On the
@@ -1282,22 +1249,19 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
 int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t optlen,
     uint32_t flags)
 {
-    DB_REP *db_rep;
-    REP *rep;
     DBT cntrl, rec;
     __repmgr_handshake_args hs;
     __repmgr_v2handshake_args v2hs;
     __repmgr_v3handshake_args v3hs;
-    repmgr_netaddr_t *my_addr;
     size_t hostname_len, rec_len;
     void *buf;
     uint8_t *p;
     uint32_t cntrl_len;
     int ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    repmgr_netaddr_t *my_addr = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
 
     /*
      * The cntrl part has various parameters (varies by version).  The rec
@@ -1375,18 +1339,16 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
 
 static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
     __repmgr_version_confirmation_args conf;
     DBT vi;
-    char *hostname;
     uint32_t flags;
     int ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     if ((ret = __repmgr_find_version_info(env, conn, &vi)) != 0)
         return ret;
-    hostname = conn->input.repmgr_msg.rec.data;
+    char *hostname = conn->input.repmgr_msg.rec.data;
     if (vi.size == 0) {
         if ((ret = accept_v1_handshake(env, conn, hostname)) != 0)
             return ret;
@@ -1424,18 +1386,15 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
  */
 int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, DBT *vi)
 {
-    DBT *dbt;
-    char *hostname;
-    uint32_t hostname_len;
 
-    dbt = &conn->input.repmgr_msg.rec;
+    DBT *dbt = &conn->input.repmgr_msg.rec;
     if (dbt->size == 0) {
         __db_errx(env, DB_STR("3624", "handshake is missing rec part"));
         return DB_REP_UNAVAIL;
     }
-    hostname = dbt->data;
+    char *hostname = dbt->data;
     hostname[dbt->size - 1] = '\0';
-    hostname_len = (uint32_t)strlen(hostname);
+    uint32_t hostname_len = (uint32_t)strlen(hostname);
     if (hostname_len + 1 == dbt->size) {
         /*
          * The rec DBT held only the host name.  This is a simple legacy
@@ -1503,19 +1462,16 @@ static int accept_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
 
 static int accept_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
 {
-    DB_REPMGR_V1_HANDSHAKE *handshake;
-    uint32_t prio;
-    int electable;
 
-    handshake = conn->input.repmgr_msg.cntrl.data;
+    DB_REPMGR_V1_HANDSHAKE *handshake = conn->input.repmgr_msg.cntrl.data;
     if (conn->input.repmgr_msg.cntrl.size != sizeof(*handshake) || handshake->version != 1) {
         __db_errx(env, DB_STR("3625", "malformed V1 handshake"));
         return DB_REP_UNAVAIL;
     }
 
     conn->version = 1;
-    prio = ntohl(handshake->priority);
-    electable = prio > 0;
+    uint32_t prio = ntohl(handshake->priority);
+    int electable = prio > 0;
     return (process_parameters(env, conn, hostname, handshake->port, 0, electable, 0));
 }
 
@@ -1694,22 +1650,18 @@ static int resolve_collision(ENV *env, REPMGR_SITE *site, REPMGR_CONNECTION *con
 
 static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
 {
-    DB_REP *db_rep;
-    REPMGR_SITE *site;
     __repmgr_permlsn_args *ackp, ack;
     SITE_STRING_BUFFER location;
-    uint32_t gen;
     int ret;
-    u_int do_log_check;
 
-    db_rep = env->env_rep_handle;
-    do_log_check = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+    u_int do_log_check = 0;
 
     if (conn->version == 0 || !IS_READY_STATE(conn->state) || !IS_VALID_EID(conn->eid)) {
         __db_errx(env, DB_STR("3682", "unexpected connection info in record_permlsn"));
         return DB_REP_UNAVAIL;
     }
-    site = SITE_FROM_EID(conn->eid);
+    REPMGR_SITE *site = SITE_FROM_EID(conn->eid);
 
     /*
      * Extract the LSN.  Save it only if it is an improvement over what the
@@ -1730,7 +1682,7 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
     }
 
     /* Ignore stale acks. */
-    gen = db_rep->region->gen;
+    uint32_t gen = db_rep->region->gen;
     if (ackp->generation < gen) {
         VPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "ignoring stale ack (%lu<%lu), from %s",
@@ -1765,16 +1717,13 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
  */
 static void check_min_log_file(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site;
-    uint32_t min_log;
     int eid;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    min_log = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    uint32_t min_log = 0;
 
     /*
      * Record the lowest log file number from all connected sites.  If this

@@ -46,13 +46,11 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 {
     __dbreg_register_args *argp;
     DB_ENTRY *dbe;
-    DB_LOG *dblp;
-    DB *dbp;
     uint32_t opcode, status;
     int do_close, do_open, do_rem, ret, t_ret;
 
-    dblp = env->env_lg_handle;
-    dbp = NULL;
+    DB_LOG *dblp = env->env_lg_handle;
+    DB *dbp = NULL;
 
 #ifdef DEBUG_RECOVER
     REC_PRINT(__dbreg_register_print);
@@ -283,11 +281,10 @@ static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp,
 {
     DB *dbp;
     DB_ENTRY *dbe;
-    DB_LOG *dblp;
     uint32_t id, opcode, status;
     int ret;
 
-    dblp = env->env_lg_handle;
+    DB_LOG *dblp = env->env_lg_handle;
     opcode = fld_isset(argp->opcode, DBREG_OP_MASK);
 
     /*

@@ -15,17 +15,15 @@
  */
 int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
 {
-    DB_ENV *dbenv;
-    off_t offset;
     int ret;
 
-    dbenv = env == NULL ? NULL : env->env_dbenv;
+    DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
      * Truncate a file so that "pgno" is discarded from the end of the
      * file.
      */
-    offset = (off_t)pgsize * pgno;
+    off_t offset = (off_t)pgsize * pgno;
 
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0141", "fileops: truncate %s to %lu", "%s %lu"), fhp->name,

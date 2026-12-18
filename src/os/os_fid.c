@@ -17,7 +17,6 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
 {
     pid_t pid;
     size_t i;
-    uint32_t tmp;
     uint8_t *p;
 
     struct stat sb;
@@ -67,7 +66,7 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
      * reproducible for a given file, such as the timestamp or serial
      * number.
      */
-    tmp = (uint32_t)sb.st_ino;
+    uint32_t tmp = (uint32_t)sb.st_ino;
     for (p = (uint8_t *)&tmp, i = sizeof(uint32_t); i > 0; --i)
         *fidp++ = *p++;
 

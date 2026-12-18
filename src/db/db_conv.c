@@ -56,14 +56,9 @@
 int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB dummydb, *dbp;
-    DB_CIPHER *db_cipher;
     DB_LSN not_used;
-    DB_PGINFO *pginfo;
-    ENV *env;
-    PAGE *pagep;
     size_t sum_len;
     int is_hmac, ret;
-    uint8_t *chksum;
 
     /*
      * The pgin/pgout cookie carries the DB_PGINFO the swap needs.  If a
@@ -75,19 +70,19 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
      */
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
         return EINVAL;
-    pginfo = (DB_PGINFO *)cookie->data;
-    env = dbenv->env;
-    pagep = (PAGE *)pp;
+    DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
+    ENV *env = dbenv->env;
+    PAGE *pagep = (PAGE *)pp;
 
     ret = is_hmac = 0;
-    chksum = NULL;
+    uint8_t *chksum = NULL;
     memset(&dummydb, 0, sizeof(DB));
     dbp = &dummydb;
     dbp->dbenv = dbenv;
     dbp->env = env;
     dbp->flags = pginfo->flags;
     dbp->pgsize = pginfo->db_pagesize;
-    db_cipher = env->env_crypto_handle;
+    DB_CIPHER *db_cipher = env->env_crypto_handle;
     switch (pagep->type) {
     case P_HASHMETA:
     case P_HEAPMETA:
@@ -212,17 +207,13 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
     DB dummydb, *dbp;
-    DB_PGINFO *pginfo;
-    ENV *env;
-    PAGE *pagep;
-    int ret;
 
     /* See __db_pgin: a page swap needs a valid DB_PGINFO cookie. */
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
         return EINVAL;
-    pginfo = (DB_PGINFO *)cookie->data;
-    env = dbenv->env;
-    pagep = (PAGE *)pp;
+    DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
+    ENV *env = dbenv->env;
+    PAGE *pagep = (PAGE *)pp;
 
     memset(&dummydb, 0, sizeof(DB));
     dbp = &dummydb;
@@ -230,7 +221,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
     dbp->env = env;
     dbp->flags = pginfo->flags;
     dbp->pgsize = pginfo->db_pagesize;
-    ret = 0;
+    int ret = 0;
     switch (pagep->type) {
     case P_INVALID:
         switch (pginfo->type) {
@@ -299,14 +290,11 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
  */
 int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
 {
-    DB_CIPHER *db_cipher;
     size_t pg_len, pg_off;
-    uint8_t *iv;
-    int ret;
 
-    db_cipher = env->env_crypto_handle;
-    ret = 0;
-    iv = NULL;
+    DB_CIPHER *db_cipher = env->env_crypto_handle;
+    int ret = 0;
+    uint8_t *iv = NULL;
     if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         DB_ASSERT(env, db_cipher != NULL);
         DB_ASSERT(env, f_isset(dbp->flags, DB_AM_CHKSUM));
@@ -351,13 +339,12 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
  */
 int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
 {
-    DB_CIPHER *db_cipher;
     int ret;
     size_t pg_off, pg_len, sum_len;
     uint8_t *chksum, *iv, *key;
 
     chksum = iv = key = NULL;
-    db_cipher = env->env_crypto_handle;
+    DB_CIPHER *db_cipher = env->env_crypto_handle;
 
     if (f_isset(dbp->flags, DB_AM_ENCRYPT)) {
         DB_ASSERT(env, db_cipher != NULL);
@@ -423,9 +410,8 @@ int __db_encrypt_and_checksum_pg(ENV *env, DB *dbp, PAGE *pagep)
  */
 void __db_metaswap(PAGE *pg)
 {
-    uint8_t *p;
 
-    p = (uint8_t *)pg;
+    uint8_t *p = (uint8_t *)pg;
 
     /* Swap the meta-data information. */
     SWAP32(p); /* lsn.file */
@@ -448,7 +434,6 @@ void __db_metaswap(PAGE *pg)
  */
 int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
 {
-    ENV *env;
     BINTERNAL *bi;
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -471,7 +456,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
 
     if (dbp == NULL)
         return 0;
-    env = dbp->env;
+    ENV *env = dbp->env;
 
     pgend = (uint8_t *)h + pagesize;
 

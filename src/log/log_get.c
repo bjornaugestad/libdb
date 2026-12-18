@@ -36,10 +36,9 @@ static int __logc_version_pp(DB_LOGC *, uint32_t *, uint32_t);
 int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
 
     ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_cursor", DB_INIT_LOG);
 
@@ -92,10 +91,9 @@ int __log_cursor(ENV *env, DB_LOGC **logcp)
 static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = logc->env;
+    ENV *env = logc->env;
 
     if ((ret = __db_fchk(env, "DB_LOGC->close", flags, 0)) != 0)
         return ret;
@@ -111,9 +109,8 @@ static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
  */
 int __logc_close(DB_LOGC *logc)
 {
-    ENV *env;
 
-    env = logc->env;
+    ENV *env = logc->env;
 
     if (logc->fhp != NULL) {
         (void)__os_closehandle(env, logc->fhp);
@@ -135,10 +132,9 @@ int __logc_close(DB_LOGC *logc)
 static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = logc->env;
+    ENV *env = logc->env;
 
     if ((ret = __db_fchk(env, "DB_LOGC->version", flags, 0)) != 0)
         return ret;
@@ -157,11 +153,10 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
     DBT hdrdbt;
     DB_LOGC *plogc;
     DB_LSN plsn;
-    ENV *env;
     LOGP *persist;
     int ret, t_ret;
 
-    env = logc->env;
+    ENV *env = logc->env;
     if (IS_ZERO_LSN(logc->lsn)) {
         __db_errx(env, DB_STR("2574", "DB_LOGC->get: unset cursor"));
         return EINVAL;
@@ -206,10 +201,9 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int ret;
 
-    env = logc->env;
+    ENV *env = logc->env;
 
     /* Validate arguments. */
     switch (flags) {
@@ -241,12 +235,10 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
  */
 int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
 {
-    DB_LSN saved_lsn;
-    ENV *env;
     LOGP *persist;
     int ret;
 
-    env = logc->env;
+    ENV *env = logc->env;
 
     /*
      * On error, we take care not to overwrite the caller's LSN.  This
@@ -262,7 +254,7 @@ int __logc_get(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
      * and we want to make sure we never overwrite whatever the application
      * put in there.
      */
-    saved_lsn = *alsn;
+    DB_LSN saved_lsn = *alsn;
     /*
      * If we get one of the log's header records as a result of doing a
      * DB_FIRST, DB_NEXT, DB_LAST or DB_PREV, repeat the operation, log
@@ -725,11 +717,9 @@ err:
  */
 static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
 {
-    ENV *env;
-    uint8_t *p;
     int eof;
 
-    env = logc->env;
+    ENV *env = logc->env;
     *pp = NULL;
 
     /*
@@ -759,7 +749,7 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
      * If the header check fails for any reason, it must be because the
      * LSN is bogus.  Fail hard.
      */
-    p = logc->bp + (lsn->offset - logc->bp_lsn.offset);
+    uint8_t *p = logc->bp + (lsn->offset - logc->bp_lsn.offset);
     memcpy(hdr, p, hdr->size);
     if (LOG_SWAPPED(env))
         __log_hdrswap(hdr, CRYPTO_ON(env));
@@ -779,17 +769,13 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
 static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *last_lsn, HDR *hdr,
     uint8_t **pp, int *need_cksump)
 {
-    DB_LOG *dblp;
-    ENV *env;
-    LOG *lp;
     size_t b_region, len, nr;
-    uint32_t b_disk;
     int eof, ret;
     uint8_t *p;
 
-    env = logc->env;
-    dblp = env->env_lg_handle;
-    lp = env->env_lg_handle->reginfo.primary;
+    ENV *env = logc->env;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = env->env_lg_handle->reginfo.primary;
 
     ret = 0;
     b_region = 0;
@@ -912,7 +898,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
      * bytes up to the record we find.  The bytes we'll need to allocate
      * to hold the log record are the bytes between the two offsets.
      */
-    b_disk = lp->w_off - lsn->offset;
+    uint32_t b_disk = lp->w_off - lsn->offset;
     if (lp->b_off <= lp->len)
         b_region = (uint32_t)lp->b_off;
     else
@@ -1005,12 +991,11 @@ void __log_persistswap(LOGP *persist)
 static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t flags, HDR *hdr,
     uint8_t **pp, int *eofp)
 {
-    ENV *env;
     size_t len, nr;
     uint32_t offset;
     int ret;
 
-    env = logc->env;
+    ENV *env = logc->env;
     *eofp = 0;
 
     nr = hdr->size;
@@ -1124,10 +1109,9 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
  */
 static int __logc_hdrchk(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, int *eofp)
 {
-    ENV *env;
     int ret;
 
-    env = logc->env;
+    ENV *env = logc->env;
 
     /*
      * Check EOF before we do any other processing.
@@ -1180,15 +1164,12 @@ err:
  */
 static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, size_t *nrp, int *eofp)
 {
-    DB_LOG *dblp;
-    ENV *env;
-    LOG *lp;
     int ret;
     char *np;
 
-    env = logc->env;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    ENV *env = logc->env;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     /*
      * If we've switched files, discard the current file handle and acquire
@@ -1255,14 +1236,11 @@ static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
  */
 static int __logc_set_maxrec(DB_LOGC *logc, char *np)
 {
-    DB_LOG *dblp;
-    ENV *env;
-    LOG *lp;
     uint32_t mbytes, bytes;
     int ret;
 
-    env = logc->env;
-    dblp = env->env_lg_handle;
+    ENV *env = logc->env;
+    DB_LOG *dblp = env->env_lg_handle;
 
     /*
      * We don't want to try and allocate huge chunks of memory because
@@ -1292,7 +1270,7 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
      * The log buffer size is set when the environment is opened and never
      * changed, we don't need a lock on it.
      */
-    lp = dblp->reginfo.primary;
+    LOG *lp = dblp->reginfo.primary;
     if (logc->bp_maxrec < lp->buffer_size)
         logc->bp_maxrec = lp->buffer_size;
 
@@ -1326,27 +1304,24 @@ int __log_read_record(ENV *env, DB **dbpp, void *td, void *recbuf, DB_LOG_RECSPE
     uint32_t size, void **argpp)
 {
     DB_LOG_RECSPEC *sp, *np;
-    DB_TXN *txnp;
-    LOG *lp;
     PAGE *hdrstart;
     uint32_t hdrsize, op, uinttmp;
-    uint8_t *ap, *bp;
     int has_data, ret, downrev;
 
-    ap = *argpp;
+    uint8_t *ap = *argpp;
     /*
      * Allocate space for the arg structure and a transaction
      * structure which will imediately follow it.
      */
     if (ap == NULL && (ret = __os_malloc(env, size + sizeof(DB_TXN), &ap)) != 0)
         return ret;
-    txnp = (DB_TXN *)(ap + size);
+    DB_TXN *txnp = (DB_TXN *)(ap + size);
     memset(txnp, 0, sizeof(DB_TXN));
     txnp->td = td;
-    lp = env->env_lg_handle->reginfo.primary;
+    LOG *lp = env->env_lg_handle->reginfo.primary;
     downrev = lp->persist.version < DB_LOGVERSION_50;
 
-    bp = recbuf;
+    uint8_t *bp = recbuf;
 
     /*
      * The first three fields are always the same in every arg

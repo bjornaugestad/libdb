@@ -17,12 +17,11 @@ static REPMGR_MESSAGE *available_work(ENV *);
  */
 int __repmgr_queue_destroy(ENV *env)
 {
-    DB_REP *db_rep;
     REPMGR_MESSAGE *m;
     REPMGR_CONNECTION *conn;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     ret = 0;
     while (!STAILQ_EMPTY(&db_rep->input_queue.header)) {
@@ -47,12 +46,10 @@ int __repmgr_queue_destroy(ENV *env)
  */
 int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
 {
-    DB_REP *db_rep;
     REPMGR_MESSAGE *m;
-    int ret;
 
-    ret = 0;
-    db_rep = env->env_rep_handle;
+    int ret = 0;
+    DB_REP *db_rep = env->env_rep_handle;
 
     while ((m = available_work(env)) == NULL && db_rep->repmgr_status == running &&
            !th->quit_requested) {
@@ -81,10 +78,9 @@ err:
  */
 static REPMGR_MESSAGE *available_work(ENV *env)
 {
-    DB_REP *db_rep;
     REPMGR_MESSAGE *m;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     if (STAILQ_EMPTY(&db_rep->input_queue.header))
         return NULL;
     /*
@@ -109,9 +105,8 @@ static REPMGR_MESSAGE *available_work(ENV *env)
  */
 int __repmgr_queue_put(ENV *env, REPMGR_MESSAGE *msg)
 {
-    DB_REP *db_rep;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
 
     STAILQ_INSERT_TAIL(&db_rep->input_queue.header, msg, entries);
     db_rep->input_queue.size++;

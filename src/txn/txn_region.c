@@ -65,12 +65,11 @@ err:
  */
 static int __txn_init(ENV *env, DB_TXNMGR *mgr)
 {
-    DB_ENV *dbenv;
     DB_LSN last_ckp;
     DB_TXNREGION *region;
     int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * Find the last checkpoint in the log.
@@ -116,9 +115,8 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
     region->free_mvcc_mtx = INVALID_ROFF;
     {
         db_mutex_t *mv;
-        uint32_t cap;
 
-        cap = dbenv->tx_max != 0 ? dbenv->tx_max : DEF_MAX_TXNS;
+        uint32_t cap = dbenv->tx_max != 0 ? dbenv->tx_max : DEF_MAX_TXNS;
         if (cap != 0 && __env_alloc(&mgr->reginfo, cap * sizeof(db_mutex_t), &mv) == 0) {
             region->free_mvcc_mtx = R_OFFSET(&mgr->reginfo, mv);
             region->free_mvcc_max = cap;
@@ -245,14 +243,12 @@ err:
 int __txn_env_refresh(ENV *env)
 {
     DB_TXN *txn;
-    DB_TXNMGR *mgr;
-    REGINFO *reginfo;
     uint32_t txnid;
     int aborted, ret, t_ret;
 
     ret = 0;
-    mgr = env->env_tx_handle;
-    reginfo = &mgr->reginfo;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    REGINFO *reginfo = &mgr->reginfo;
 
     /*
      * This function can only be called once per process (i.e., not
@@ -316,11 +312,10 @@ int __txn_env_refresh(ENV *env)
          * __env_alloc_free's MUTEX_REQUIRED check is a no-op.
          */
         {
-            DB_TXNREGION *fregion;
             db_mutex_t *mv;
             uint32_t i;
 
-            fregion = reginfo->primary;
+            DB_TXNREGION *fregion = reginfo->primary;
             if (fregion->free_mvcc_mtx != INVALID_ROFF) {
                 mv = R_ADDR(reginfo, fregion->free_mvcc_mtx);
                 for (i = 0; i < fregion->free_mvcc_n; i++)
@@ -356,10 +351,9 @@ uint32_t __txn_region_mutex_count(ENV *env __attribute__((unused)))
  */
 uint32_t __txn_region_mutex_max(ENV *env)
 {
-    DB_ENV *dbenv;
     uint32_t count;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if ((count = dbenv->tx_max) == 0)
         count = DEF_MAX_TXNS;
@@ -372,10 +366,8 @@ uint32_t __txn_region_mutex_max(ENV *env)
  */
 size_t __txn_region_size(ENV *env)
 {
-    DB_ENV *dbenv;
-    size_t s;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * Make the region large enough to hold the primary transaction region
@@ -384,7 +376,7 @@ size_t __txn_region_size(ENV *env)
      * chunk of memory, txn_max transaction names, at an average of 20
      * bytes each, and 10KB for safety.
      */
-    s = sizeof(DB_TXNREGION) + dbenv->tx_init * (sizeof(TXN_DETAIL) + __env_alloc_overhead() + 20) +
+    size_t s = sizeof(DB_TXNREGION) + dbenv->tx_init * (sizeof(TXN_DETAIL) + __env_alloc_overhead() + 20) +
         10 * 1024;
     return s;
 }
@@ -394,17 +386,15 @@ size_t __txn_region_size(ENV *env)
  */
 size_t __txn_region_max(ENV *env)
 {
-    DB_ENV *dbenv;
-    size_t s;
     uint32_t count;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if ((count = dbenv->tx_max) == 0)
         count = DEF_MAX_TXNS;
     if (count <= dbenv->tx_init)
         return 0;
-    s = (count - dbenv->tx_init) * (sizeof(TXN_DETAIL) + __env_alloc_overhead() + 20);
+    size_t s = (count - dbenv->tx_init) * (sizeof(TXN_DETAIL) + __env_alloc_overhead() + 20);
     return s;
 }
 
@@ -414,18 +404,15 @@ size_t __txn_region_max(ENV *env)
  */
 int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
 {
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
-    int ret;
 
     ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_id_set", DB_INIT_TXN);
 
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
     region->last_txnid = cur_txnid;
     region->cur_maxid = max_txnid;
 
-    ret = 0;
+    int ret = 0;
     if (cur_txnid < TXN_MINIMUM) {
         __db_errx(env, DB_STR_A("4512", "Current ID value %lu below minimum", "%lu"),
                   (u_long)cur_txnid);
@@ -447,13 +434,12 @@ int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
 {
     DB_LSN old_lsn;
     DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
     TXN_DETAIL *td;
     int ret;
 
     if ((mgr = env->env_tx_handle) == NULL)
         return 0;
-    region = mgr->reginfo.primary;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     if ((ret = __log_current_lsn_int(env, &old_lsn, NULL, NULL)) != 0)
         return ret;
@@ -487,14 +473,13 @@ int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
 int __txn_reap_si_details(ENV *env)
 {
     DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
     TXN_DETAIL *td, *next_td;
     db_mutex_t mvcc_mtx;
     int free_it, ret, t_ret;
 
     if ((mgr = env->env_tx_handle) == NULL)
         return 0;
-    region = mgr->reginfo.primary;
+    DB_TXNREGION *region = mgr->reginfo.primary;
     ret = 0;
 
     TXN_SYSTEM_LOCK(env);
@@ -564,7 +549,6 @@ int __txn_reap_si_details(ENV *env)
  */
 int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
 {
-    DB_TXNMGR *mgr;
     db_mutex_t *mv;
     static int reuse = -1;
 
@@ -574,7 +558,7 @@ int __txn_mvcc_mtx_free(ENV *env, DB_TXNREGION *region, db_mutex_t *mtxp)
     if (reuse == -1)
         reuse = getenv("DB_NO_MVCC_MTX_REUSE") != NULL ? 0 : 1;
 
-    mgr = env->env_tx_handle;
+    DB_TXNMGR *mgr = env->env_tx_handle;
     if (reuse && !f_isset((env->env_dbenv)->flags, DB_ENV_FAILCHK) && region->free_mvcc_mtx != INVALID_ROFF &&
         region->free_mvcc_n < region->free_mvcc_max) {
         mv = R_ADDR(&mgr->reginfo, region->free_mvcc_mtx);
@@ -607,14 +591,11 @@ int __txn_add_buffer(ENV *env, TXN_DETAIL *td)
  */
 int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
 {
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
-    int need_free, ret;
 
     DB_ASSERT(env, td != NULL);
-    ret = 0;
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    int ret = 0;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     if ((td->mvcc_mtx) != MUTEX_INVALID && mutex_lock(env, td->mvcc_mtx, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -632,7 +613,7 @@ int __txn_remove_buffer(ENV *env, TXN_DETAIL *td, db_mutex_t hash_mtx)
      * yet -- hash_mtx must be dropped first) would leave a window in which
      * the reaper frees td and we then touch freed region memory.
      */
-    need_free =
+    int need_free =
         (--td->mvcc_ref == 0) && f_isset(td->flags, TXN_DTL_SNAPSHOT) && atomic_read(&td->si_ref) == 0;
     if (need_free)
         f_clear(&td->flags, TXN_DTL_SNAPSHOT);

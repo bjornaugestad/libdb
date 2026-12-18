@@ -76,11 +76,10 @@ const struct xa_switch_t db_xa_switch = {
  */
 static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_long flags, int ending)
 {
-    DB_ENV *dbenv;
     DB_THREAD_INFO *ip;
     int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
     ENV_ENTER_RET(env, ip, ret);
     if (ret != 0)
         return XAER_RMFAIL;
@@ -191,14 +190,12 @@ out:
  */
 static void __xa_put_txn(ENV *env, DB_TXN *txnp)
 {
-    DB_THREAD_INFO *ip;
-    TXN_DETAIL *td;
 
-    ip = txnp->thread_info;
+    DB_THREAD_INFO *ip = txnp->thread_info;
     DB_ASSERT(env, ip != NULL);
     SH_TAILQ_REMOVE(&ip->dbth_xatxn, txnp, xa_links, __db_txn);
     TAILQ_REMOVE(&txnp->mgrp->txn_chain, txnp, links);
-    td = txnp->td;
+    TXN_DETAIL *td = txnp->td;
     DB_ASSERT(env, td->xa_ref > 0);
     td->xa_ref--;
     __os_free(txnp);
@@ -233,10 +230,9 @@ static int __xa_txn_get_prepared(
     long *retp,
     uint32_t flags)
 {
-    DB_THREAD_INFO *ip;
     int ret;
 
-    ip = NULL;
+    DB_THREAD_INFO *ip = NULL;
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__txn_get_prepared(env, xids, txns, count, retp, flags)), 0, ret);
     ENV_LEAVE(env, ip);
@@ -264,9 +260,8 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     DB_THREAD_INFO *ip;
     ENV *env;
     int inmem, ret;
-    u_long flags;
 
-    flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
     ret = 0;
 
     if ((flags & TMASYNC))
@@ -352,11 +347,10 @@ static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long a
     DB_THREAD_INFO *ip;
     ENV *env;
     int ret, t_ret;
-    u_long flags;
 
     ret = 0;
 
-    flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
 
     if ((flags & TMASYNC))
         return XAER_ASYNC;
@@ -430,11 +424,9 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
     DB_TXN *txnp;
     ENV *env;
     TXN_DETAIL *td;
-    int ret;
-    u_long flags;
 
-    flags = (u_long)arg_flags; /* Conversion for bit operations. */
-    ret = 0;
+    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    int ret = 0;
 
 #define OK_FLAGS (TMJOIN | TMRESUME | TMNOWAIT | TMASYNC | TMNOFLAGS)
     if ((flags & ~OK_FLAGS))
@@ -486,20 +478,18 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
  */
 static int __db_xa_end(XID *xid, int rmid, long arg_flags)
 {
-    DB_ENV *dbenv;
     DB_TXN *txn;
     ENV *env;
     TXN_DETAIL *td;
     int ret;
-    u_long flags;
 
-    flags = (u_long)arg_flags; /* Convert for bit manipulation. */
+    u_long flags = (u_long)arg_flags; /* Convert for bit manipulation. */
     if (flags != TMNOFLAGS && !(flags & (TMSUSPEND | TMSUCCESS | TMFAIL)))
         return XAER_INVAL;
 
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if ((ret = __db_xid_to_txn(env, xid, &td)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4551", "xa_end: failure mapping xid"));
@@ -569,15 +559,12 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
  */
 static void corrupted_env(ENV *env, int rmid)
 {
-    DB_ENV *dbenv;
-    const char *path;
     char *home;
-    int ret;
     ENV *env2;
 
-    ret = 0;
-    dbenv = env->env_dbenv;
-    path = NULL;
+    int ret = 0;
+    DB_ENV *dbenv = env->env_dbenv;
+    const char *path = NULL;
     if (dbenv->get_home(dbenv, &path) != 0)
         goto err;
     if (path != NULL && (__os_strdup(NULL, path, &home) != 0))
@@ -617,15 +604,12 @@ err:
  */
 static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
 {
-    DB_ENV *dbenv;
     DB_TXN *txnp;
     ENV *env;
     TXN_DETAIL *td;
-    int ret;
-    u_long flags;
 
-    flags = (u_long)arg_flags; /* Conversion for bit operations. */
-    ret = 0;
+    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    int ret = 0;
 
     if ((flags & TMASYNC))
         return XAER_ASYNC;
@@ -640,7 +624,7 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
      */
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * If the environment is corrupted, reopen it or die if that
@@ -698,11 +682,9 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
     DB_TXN *txnp;
     ENV *env;
     TXN_DETAIL *td;
-    int ret;
-    u_long flags;
 
-    flags = (u_long)arg_flags; /* Conversion for bit operations. */
-    ret = 0;
+    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    int ret = 0;
 
     if ((flags & TMASYNC))
         return XAER_ASYNC;
@@ -788,7 +770,6 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
     ENV *env;
     int ret;
     uint32_t newflags;
-    long rval;
 
     /* If the environment is closed, then we're done. */
     if (__db_rmid_to_env(rmid, &env) != 0)
@@ -801,7 +782,7 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
     else
         newflags = DB_NEXT;
 
-    rval = 0;
+    long rval = 0;
     if ((ret = __xa_txn_get_prepared(env, xids, NULL, count, &rval, newflags)) != 0) {
         env->env_dbenv->err(env->env_dbenv, ret, DB_STR("4564", "xa_recover: txn_get_prepared failed"));
         return XAER_RMERR;
@@ -815,15 +796,12 @@ static int __db_xa_recover(XID *xids, long count, int rmid, long flags)
  */
 static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
 {
-    DB_ENV *dbenv;
     DB_TXN *txnp;
     ENV *env;
     TXN_DETAIL *td;
-    int ret;
-    u_long flags;
 
-    flags = (u_long)arg_flags; /* Conversion for bit operations. */
-    ret = 0;
+    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    int ret = 0;
 
     if ((flags & TMASYNC))
         return XAER_ASYNC;
@@ -832,7 +810,7 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
 
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * If the environment is corrupted, reopen it or die if that
@@ -894,14 +872,12 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
  */
 static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 {
-    DB_ENV *dbenv;
     DB_TXN *txnp;
     ENV *env;
     TXN_DETAIL *td;
     int ret;
-    u_long flags;
 
-    flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
 
     if ((flags & TMASYNC))
         return XAER_ASYNC;
@@ -910,7 +886,7 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
 
     if (__db_rmid_to_env(rmid, &env) != 0)
         return XAER_PROTO;
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     /*
      * If mapping is gone, then we're done.

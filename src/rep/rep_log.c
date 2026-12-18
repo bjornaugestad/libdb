@@ -221,19 +221,15 @@ err:
 int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, int eid,
     time_t savetime, DB_LSN *ret_lsnp)
 {
-    DB_LOG *dblp;
     DB_LSN last_lsn, lsn;
-    DB_REP *db_rep;
-    LOG *lp;
-    REP *rep;
     int is_dup, master, ret;
     uint32_t gapflags;
 
     is_dup = ret = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
 
     ret = __rep_apply(env, ip, rp, rec, ret_lsnp, &is_dup, &last_lsn);
     switch (ret) {
@@ -331,14 +327,11 @@ int __rep_bulk_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *re
     DB_LSN *ret_lsnp)
 {
     DB_LSN last_lsn;
-    DB_REP *db_rep;
-    REP *rep;
-    int ret;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
-    ret = __rep_log_split(env, ip, rp, rec, ret_lsnp, &last_lsn);
+    int ret = __rep_log_split(env, ip, rp, rec, ret_lsnp, &last_lsn);
     switch (ret) {
     /*
      * We're in an internal backup and we've gotten
@@ -370,7 +363,6 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
     __rep_control_args tmprp;
     __rep_bulk_args b_args;
     int is_dup, ret, save_ret;
-    uint32_t save_flags;
     uint8_t *p, *ep;
 
     memset(&logrec, 0, sizeof(logrec));
@@ -390,7 +382,7 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
      * set REPCTL_LOG_END on this message.  We want the end of the
      * bulk buffer to be marked as the end.
      */
-    save_flags = f_isset(rp->flags, REPCTL_LOG_END | REPCTL_PERM);
+    uint32_t save_flags = f_isset(rp->flags, REPCTL_LOG_END | REPCTL_PERM);
     f_clear(&(&tmprp)->flags, REPCTL_LOG_END | REPCTL_PERM);
     is_dup = ret = save_ret = 0;
     for (ep = (uint8_t *)rec->data + rec->size, p = (uint8_t *)rec->data; p < ep;) {
@@ -819,12 +811,10 @@ err:
  */
 int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
 {
-    REGENV *renv;
-    REGINFO *infop;
     int ret;
 
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     if ((ret = __log_flush(env, NULL)) != 0)
         goto err;
     if ((ret = __rep_verify_match(env, last_lsnp, savetime)) != 0)

@@ -46,7 +46,6 @@ int __qam_db_create(DB *dbp)
 int __qam_db_close(DB *dbp, uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
-    MPFARRAY *array;
     QUEUE *t;
     struct __qmpf *mpfp;
     uint32_t i;
@@ -56,7 +55,7 @@ int __qam_db_close(DB *dbp, uint32_t flags)
     if ((t = dbp->q_internal) == NULL)
         return 0;
 
-    array = &t->array1;
+    MPFARRAY *array = &t->array1;
 again:
     mpfp = array->mpfarray;
     if (mpfp != NULL) {
@@ -118,13 +117,12 @@ static int __qam_set_extentsize(DB *dbp, uint32_t extentsize)
 int __queue_pageinfo(DB *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, int prpage,
     uint32_t flags)
 {
-    DB_MPOOLFILE *mpf;
     DB_THREAD_INFO *ip;
     QMETA *meta;
     db_pgno_t first, i, last;
     int empty, ret, t_ret;
 
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     ENV_GET_THREAD_INFO(dbp->env, ip);
 
     /* Find out the page number of the last page in the database. */
@@ -242,11 +240,9 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
     const char *newname, qam_name_op op)
 {
     DB *tmpdbp;
-    ENV *env;
-    QUEUE *qp;
     int ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     ret = 0;
 
     if (subdb != NULL && name != NULL) {
@@ -274,7 +270,7 @@ static int __qam_rr(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, 
             goto err;
     }
 
-    qp = (QUEUE *)tmpdbp->q_internal;
+    QUEUE *qp = (QUEUE *)tmpdbp->q_internal;
     if (qp->page_ext != 0)
         ret = __qam_nameop(tmpdbp, txn, newname, op);
 

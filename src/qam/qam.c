@@ -37,14 +37,11 @@ int __qam_position(
     uint32_t get_mode, /* flags to __memp_fget */
     int *exactp) /* indicate if it was found */
 {
-    DB *dbp;
-    QAMDATA *qp;
-    QUEUE_CURSOR *cp;
     db_pgno_t pg;
     int ret;
 
-    dbp = dbc->dbp;
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
     /* Fetch the page for this recno. */
     cp->pgno = pg = QAM_RECNO_PAGE(dbp, *recnop);
@@ -73,7 +70,7 @@ int __qam_position(
         page_set_type(cp->page, P_QAMDATA);
     }
 
-    qp = QAM_GET_RECORD(dbp, cp->page, cp->indx);
+    QAMDATA *qp = QAM_GET_RECORD(dbp, cp->page, cp->indx);
     *exactp = f8_isset((qp)->flags, QAM_VALID) ? 1 : 0;
 
     return ret;
@@ -88,22 +85,18 @@ int __qam_position(
  */
 int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *data)
 {
-    DB *dbp;
     DBT olddata, pdata, *datap;
-    ENV *env;
-    QAMDATA *qp;
-    QUEUE *t;
     uint8_t *dest, *p;
     int allocated, ret;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    t = (QUEUE *)dbp->q_internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    QUEUE *t = (QUEUE *)dbp->q_internal;
     allocated = ret = 0;
 
     if (data->size > t->re_len)
         return (__db_rec_toobig(env, data->size, t->re_len));
-    qp = QAM_GET_RECORD(dbp, pagep, indx);
+    QAMDATA *qp = QAM_GET_RECORD(dbp, pagep, indx);
 
     p = qp->data;
     datap = data;
@@ -195,23 +188,19 @@ err:
  */
 static int __qamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
     QMETA *meta;
-    QUEUE_CURSOR *cp;
     db_pgno_t metapg;
     db_recno_t new_cur, new_first;
     uint32_t opcode;
     int exact, ret, t_ret, writelock;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     if (pgnop != NULL)
         *pgnop = PGNO_INVALID;
 
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
     switch (flags) {
     case DB_KEYFIRST:
@@ -329,20 +318,17 @@ done:
  */
 int __qam_append(DBC *dbc, DBT *key, DBT *data)
 {
-    DB *dbp;
     DB_LOCK lock;
-    DB_MPOOLFILE *mpf;
     QMETA *meta;
     QPAGE *page;
     QUEUE *qp;
-    QUEUE_CURSOR *cp;
     db_pgno_t pg, metapg;
     db_recno_t recno;
     int ret, t_ret, waited;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     lock_init(&lock);
 
     /* Exclusive latch the meta page. */
@@ -459,22 +445,15 @@ err: /* Release the meta page. */
  */
 static int __qamc_del(DBC *dbc, uint32_t flags)
 {
-    DB *dbp;
     DBT data;
-    DB_MPOOLFILE *mpf;
-    PAGE *pagep;
-    QAMDATA *qp;
     QMETA *meta;
-    QUEUE_CURSOR *cp;
-    db_pgno_t metapg;
-    db_recno_t first;
     int exact, ret, t_ret;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
-    metapg = ((QUEUE *)dbp->q_internal)->q_meta;
+    db_pgno_t metapg = ((QUEUE *)dbp->q_internal)->q_meta;
 
     /* Read latch the meta page. */
     if ((ret = __memp_fget(mpf, &metapg, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
@@ -484,7 +463,7 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
         ret = DB_NOTFOUND;
         goto err;
     }
-    first = meta->first_recno;
+    db_recno_t first = meta->first_recno;
 
     /* Don't hold the meta page long term. */
     if ((ret = __memp_fput(mpf, dbc->thread_info, meta, dbc->priority)) != 0)
@@ -506,8 +485,8 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
         goto err;
     }
 
-    pagep = cp->page;
-    qp = QAM_GET_RECORD(dbp, pagep, cp->indx);
+    PAGE *pagep = cp->page;
+    QAMDATA *qp = QAM_GET_RECORD(dbp, pagep, cp->indx);
 
     if (DBC_LOGGING(dbc)) {
         if (((QUEUE *)dbp->q_internal)->page_ext == 0 || ((QUEUE *)dbp->q_internal)->re_len == 0) {
@@ -566,36 +545,24 @@ err:
  */
 static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    DB *dbp;
     DBC *dbcdup;
     DBT tmp;
     DB_LOCK lock, metalock;
-    DB_MPOOLFILE *mpf;
-    ENV *env;
-    PAGE *pg;
     QAMDATA *qp;
-    QMETA *meta;
-    QUEUE *t;
-    QUEUE_CURSOR *cp;
-    db_lockmode_t lock_mode;
-    db_pgno_t metapno;
-    db_recno_t first;
     int exact, inorder, is_first, ret, t_ret, wait, with_delete;
-    int retrying;
-    uint32_t skip, meta_mode;
 
-    dbp = dbc->dbp;
-    env = dbp->env;
-    mpf = dbp->mpf;
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     lock_init(&lock);
 
-    lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
-    meta_mode = 0;
-    meta = NULL;
+    db_lockmode_t lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+    uint32_t meta_mode = 0;
+    QMETA *meta = NULL;
     *pgnop = 0;
-    pg = NULL;
-    retrying = t_ret = wait = with_delete = 0;
+    PAGE *pg = NULL;
+    int retrying = t_ret = wait = with_delete = 0;
 
     if (flags == DB_CONSUME_WAIT) {
         wait = 1;
@@ -614,10 +581,10 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
 
     /* Make lint and friends happy. */
     is_first = 0;
-    first = 0;
+    db_recno_t first = 0;
 
-    t = (QUEUE *)dbp->q_internal;
-    metapno = t->q_meta;
+    QUEUE *t = (QUEUE *)dbp->q_internal;
+    db_pgno_t metapno = t->q_meta;
 
     /*
      * Get the meta page first
@@ -629,7 +596,7 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     if ((ret = __TLPUT(dbc, cp->lock)) != 0)
         goto err;
 
-    skip = 0;
+    uint32_t skip = 0;
 retry: /* Update the record number. */
     switch (flags) {
     case DB_CURRENT:
@@ -1108,26 +1075,19 @@ err:
  */
 static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
 {
-    DB *dbp;
     DB_LOCK lock, save_lock;
-    DB_MPOOLFILE *mpf;
-    QUEUE_CURSOR *cp;
-    db_indx_t save_indx;
-    db_pgno_t save_page;
-    db_recno_t current, save_first, save_recno;
-    uint32_t rec_extent;
     int exact, ret, t_ret, wrapped;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     ret = 0;
 
-    save_page = cp->pgno;
-    save_indx = cp->indx;
-    save_recno = cp->recno;
+    db_pgno_t save_page = cp->pgno;
+    db_indx_t save_indx = cp->indx;
+    db_recno_t save_recno = cp->recno;
     save_lock = cp->lock;
-    save_first = first;
+    db_recno_t save_first = first;
 
     /*
      * We call this routine for two reasons:
@@ -1170,11 +1130,11 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
             goto done;
     }
 
-    current = meta->cur_recno;
+    db_recno_t current = meta->cur_recno;
     wrapped = 0;
     if (first > current)
         wrapped = 1;
-    rec_extent = meta->page_ext * meta->rec_page;
+    uint32_t rec_extent = meta->page_ext * meta->rec_page;
 
     /* Loop until we find a record or hit current */
     for (;;) {
@@ -1267,32 +1227,25 @@ err:
 
 static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
 {
-    DB *dbp;
-    DB_LOCK rlock;
-    DB_MPOOLFILE *mpf;
     PAGE *pg;
     QAMDATA *qp;
     QMETA *meta;
-    QUEUE_CURSOR *cp;
     db_indx_t indx;
-    db_lockmode_t lkmode;
-    db_pgno_t metapno;
     uint32_t *endp, *offp;
-    uint32_t pagesize, re_len, recs;
     uint8_t *dbuf, *dp, *np;
     int exact, ret, t_ret, valid;
     int is_key, need_pg, size, space;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
-    lkmode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
+    db_lockmode_t lkmode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
 
-    pagesize = dbp->pgsize;
-    re_len = ((QUEUE *)dbp->q_internal)->re_len;
-    recs = ((QUEUE *)dbp->q_internal)->rec_page;
-    metapno = ((QUEUE *)dbp->q_internal)->q_meta;
+    uint32_t pagesize = dbp->pgsize;
+    uint32_t re_len = ((QUEUE *)dbp->q_internal)->re_len;
+    uint32_t recs = ((QUEUE *)dbp->q_internal)->rec_page;
+    db_pgno_t metapno = ((QUEUE *)dbp->q_internal)->q_meta;
 
     is_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
     size = 0;
@@ -1309,7 +1262,7 @@ static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     endp--;
     offp = endp;
     /* Save the lock on the current position of the cursor. */
-    rlock = cp->lock;
+    DB_LOCK rlock = cp->lock;
     lock_init(&cp->lock);
 
     if ((ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, 0, &meta)) != 0)
@@ -1432,14 +1385,12 @@ done: /* Release the meta page. */
 static int __qamc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
     int *rmroot __attribute__((unused)))
 {
-    QUEUE_CURSOR *cp;
-    int ret;
 
 
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
     /* Discard any locks not acquired inside of a transaction. */
-    ret = __TLPUT(dbc, cp->lock);
+    int ret = __TLPUT(dbc, cp->lock);
 
     lock_init(&cp->lock);
     cp->page = NULL;
@@ -1458,10 +1409,9 @@ static int __qamc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
  */
 int __qamc_dup(DBC *orig_dbc, DBC *new_dbc)
 {
-    QUEUE_CURSOR *orig, *new;
 
-    orig = (QUEUE_CURSOR *)orig_dbc->internal;
-    new = (QUEUE_CURSOR *)new_dbc->internal;
+    QUEUE_CURSOR *orig = (QUEUE_CURSOR *)orig_dbc->internal;
+    QUEUE_CURSOR *new = (QUEUE_CURSOR *)new_dbc->internal;
 
     new->recno = orig->recno;
 
@@ -1470,14 +1420,12 @@ int __qamc_dup(DBC *orig_dbc, DBC *new_dbc)
 
 int __qamc_init(DBC *dbc)
 {
-    DB *dbp;
-    QUEUE_CURSOR *cp;
     int ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     /* Allocate the internal structure. */
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     if (cp == NULL) {
         if ((ret = __os_calloc(dbp->env, 1, sizeof(QUEUE_CURSOR), &cp)) != 0)
             return ret;
@@ -1540,14 +1488,12 @@ static int __qam_getno(DB *dbp, const DBT *key, db_recno_t *rep)
  */
 int __qam_truncate(DBC *dbc, uint32_t *countp)
 {
-    DB *dbp;
-    DB_MPOOLFILE *mpf;
     QMETA *meta;
     db_pgno_t metapno;
     uint32_t count;
     int ret, t_ret;
 
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     /* Walk the queue, counting rows. */
     for (count = 0; (ret = __qamc_get(dbc, NULL, NULL, DB_CONSUME, &metapno)) == 0;)
@@ -1555,7 +1501,7 @@ int __qam_truncate(DBC *dbc, uint32_t *countp)
     if (ret != DB_NOTFOUND)
         return ret;
 
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     /* Update the meta page. */
     metapno = ((QUEUE *)dbp->q_internal)->q_meta;
     if ((ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &meta)) != 0)
@@ -1591,10 +1537,9 @@ err:
  */
 int __qam_delete(DBC *dbc, DBT *key, uint32_t flags)
 {
-    QUEUE_CURSOR *cp;
     int ret;
 
-    cp = (QUEUE_CURSOR *)dbc->internal;
+    QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     if ((ret = __qam_getno(dbc->dbp, key, &cp->recno)) != 0)
         goto err;
 

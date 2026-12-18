@@ -80,11 +80,7 @@ static int __rep_write_page __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_
 int __rep_update_req(ENV *env, __rep_control_args *rp)
 {
     DBT updbt, vdbt;
-    DB_LOG *dblp;
-    DB_LOGC *logc;
     DB_LSN lsn;
-    DB_REP *db_rep;
-    REP *rep;
     __rep_update_args u_args;
     FILE_LIST_CTX context;
     size_t updlen;
@@ -102,8 +98,8 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
      *	__rep_fileinfo_args
      *	...
      */
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
     if (f_isset(rep->flags, REP_F_INUPDREQ)) {
@@ -113,8 +109,8 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     f_set(&rep->flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
 
-    dblp = env->env_lg_handle;
-    logc = NULL;
+    DB_LOG *dblp = env->env_lg_handle;
+    DB_LOGC *logc = NULL;
     if ((ret = __os_calloc(env, 1, MEGABYTE, &context.buf)) != 0)
         goto err_noalloc;
     context.size = MEGABYTE;
@@ -210,12 +206,10 @@ err_noalloc:
  */
 static int __rep_find_dbs(ENV *env, FILE_LIST_CTX *context)
 {
-    DB_ENV *dbenv;
-    int ret;
     char **ddir, *real_dir;
 
-    dbenv = env->env_dbenv;
-    ret = 0;
+    DB_ENV *dbenv = env->env_dbenv;
+    int ret = 0;
     real_dir = NULL;
 
     /*
@@ -423,9 +417,8 @@ static int __rep_is_replicated_db(const char *name, const char *dir)
  */
 static int __rep_check_uid(ENV *env, __rep_fileinfo_args *rfp, void *uid)
 {
-    int ret;
 
-    ret = 0;
+    int ret = 0;
     if (memcmp(rfp->uid.data, uid, DB_FILE_ID_LEN) == 0) {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "Check_uid: Found matching file."));
         ret = DB_KEYEXIST;
@@ -436,16 +429,12 @@ static int __rep_check_uid(ENV *env, __rep_fileinfo_args *rfp, void *uid)
 static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
     __rep_fileinfo_args *rfp, uint8_t *uid)
 {
-    DB *dbp;
-    DBC *dbc;
-    DBMETA *dbmeta;
     DB_THREAD_INFO *ip;
-    PAGE *pagep;
     int lorder, ret, t_ret;
 
-    dbp = NULL;
-    dbc = NULL;
-    pagep = NULL;
+    DB *dbp = NULL;
+    DBC *dbc = NULL;
+    PAGE *pagep = NULL;
 
     ENV_GET_THREAD_INFO(env, ip);
 
@@ -468,7 +457,7 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
     /*
      * We have the meta page.  Set up our information.
      */
-    dbmeta = (DBMETA *)pagep;
+    DBMETA *dbmeta = (DBMETA *)pagep;
     rfp->pgno = 0;
     /*
      * Queue is a special-case.  We need to set max_pgno to 0 so that
@@ -517,14 +506,12 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
     __rep_fileinfo_args *msgfp, msgf;
     __rep_fileinfo_v6_args *msgfpv6;
     DB_MPOOLFILE *mpf;
-    DB_REP *db_rep;
-    REP *rep;
     int ret, t_ret;
     uint8_t *next;
     void *msgfree;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     if (rp->rep_version < DB_REPVERSION_53) {
         /*
@@ -579,14 +566,9 @@ err:
 static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp,
     __rep_fileinfo_args *msgfp, DB_MPOOLFILE *mpf, DB *dbp)
 {
-    DB *qdbp;
-    DBC *qdbc;
     DBT msgdbt;
-    DB_LOG *dblp;
     DB_LSN lsn;
-    DB_REP *db_rep;
     PAGE *pagep;
-    REP *rep;
     REP_BULK bulk;
     REP_THROTTLE repth;
     db_pgno_t p;
@@ -594,16 +576,15 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
     size_t len, msgsz;
     uint32_t bulkflags, use_bulk;
     int opened, ret, t_ret;
-    uint8_t *buf;
 
-    dblp = env->env_lg_handle;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
     opened = 0;
     t_ret = 0;
-    qdbp = NULL;
-    qdbc = NULL;
-    buf = NULL;
+    DB *qdbp = NULL;
+    DBC *qdbc = NULL;
+    uint8_t *buf = NULL;
     bulk.addr = NULL;
     use_bulk = fld_isset(rep->config, REP_C_BULK);
     if (msgfp->type == (uint32_t)DB_QUEUE) {
@@ -792,31 +773,24 @@ err:
 int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time_t savetime,
     DB_LSN *lsn)
 {
-    DB_LOG *dblp;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    LOG *lp;
-    REGENV *renv;
-    REGINFO *infop;
-    REP *rep;
     __rep_update_args *rup;
-    DB_LSN verify_lsn;
     int clientdb_locked, *origbuf, ret;
     uint32_t count, size;
     uint8_t *end, *next;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     clientdb_locked = 0;
     ret = 0;
 
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    verify_lsn = lp->verify_lsn;
+    DB_LSN verify_lsn = lp->verify_lsn;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
@@ -1114,9 +1088,8 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
     size_t cnt, updlen;
     uint32_t bufsz, fvers, mvers, zero;
     int ret, t_ret;
-    char *fname;
 
-    fname = NULL;
+    char *fname = NULL;
     fhp = NULL;
 #ifdef HAVE_REPLICATION_THREADS
     dbt.data = NULL;
@@ -1261,16 +1234,13 @@ out:
  */
 static int __rep_remove_logs(ENV *env)
 {
-    DB_LOG *dblp;
     DB_LSN lsn;
-    LOG *lp;
     uint32_t fnum, lastfile;
-    int ret;
     char *name;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    ret = 0;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
+    int ret = 0;
 
     /*
      * Call memp_sync to flush any pages that might be in the log buffers
@@ -1315,11 +1285,10 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
 #ifdef HAVE_QUEUE
     DB_THREAD_INFO *ip;
 #endif
-    char *name;
     int ret, t_ret;
 
     dbp = NULL;
-    name = rfp->info.data;
+    char *name = rfp->info.data;
 
     /*
      * Calling __fop_remove will both purge any matching
@@ -1396,7 +1365,6 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
 {
     __rep_control_args tmprp;
     __rep_bulk_args b_args;
-    int ret;
     uint8_t *p, *ep;
 
     /*
@@ -1408,7 +1376,7 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
      */
     memcpy(&tmprp, rp, sizeof(tmprp));
     tmprp.rectype = REP_PAGE;
-    ret = 0;
+    int ret = 0;
     for (ep = (uint8_t *)rec->data + rec->size, p = (uint8_t *)rec->data; p < ep;) {
         /*
          * First thing in the buffer is the length.  Then the LSN
@@ -1447,19 +1415,15 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
 int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DBT *rec)
 {
 
-    DB_REP *db_rep;
     DBT key, data;
-    REP *rep;
     __rep_fileinfo_args *msgfp, msgf;
     __rep_fileinfo_v6_args *msgfpv6;
-    db_recno_t recno;
-    int ret;
     char *msg;
     void *msgfree;
 
-    ret = 0;
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    int ret = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     if (rep->sync_state != SYNC_PAGE)
         return DB_REP_PAGEDONE;
@@ -1547,7 +1511,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
 
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
-    recno = (db_recno_t)(msgfp->pgno + 1);
+    db_recno_t recno = (db_recno_t)(msgfp->pgno + 1);
     key.data = &recno;
     key.ulen = key.size = sizeof(db_recno_t);
     key.flags = DB_DBT_USERMEM;
@@ -1626,15 +1590,12 @@ static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_filein
     DBT pgcookie;
     DB_MPOOLFILE *mpf;
     DB_PGINFO *pginfo;
-    DB_REP *db_rep;
-    REGINFO *infop;
-    __rep_fileinfo_args *rfp;
     int ret;
     void *dst;
 
-    db_rep = env->env_rep_handle;
-    infop = env->env_reginfo;
-    rfp = NULL;
+    DB_REP *db_rep = env->env_rep_handle;
+    REGINFO *infop = env->env_reginfo;
+    __rep_fileinfo_args *rfp = NULL;
 
     /*
      * If this is the first page we're putting in this database, we need
@@ -1758,23 +1719,18 @@ err:
  */
 static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32_t type)
 {
-    DBC *dbc;
     DBT data, key;
-    DB_LOG *dblp;
-    DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    LOG *lp;
-    REGINFO *infop;
     __rep_fileinfo_args *rfp;
     db_recno_t recno;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    infop = env->env_reginfo;
+    DB_REP *db_rep = env->env_rep_handle;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
+    REGINFO *infop = env->env_reginfo;
     ret = 0;
-    dbc = NULL;
+    DBC *dbc = NULL;
 
     /*
      * We've successfully put this page into our file.
@@ -1951,14 +1907,11 @@ err:
 int __rep_init_cleanup(ENV *env, REP *rep, int force)
 {
     DB *queue_dbp;
-    DB_REP *db_rep;
-    REGENV *renv;
-    REGINFO *infop;
     int ret, t_ret;
 
-    db_rep = env->env_rep_handle;
-    infop = env->env_reginfo;
-    renv = infop->primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REGINFO *infop = env->env_reginfo;
+    REGENV *renv = infop->primary;
     ret = 0;
     /*
      * 1.  Close up the file data pointer we used.
@@ -2023,13 +1976,12 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
 static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp,
     void *unused __attribute__((unused)))
 {
-    DB *dbp;
     char *namep;
     int ret, t_ret;
 
 
     ret = 0;
-    dbp = NULL;
+    DB *dbp = NULL;
 
     if (fld_isset(rfp->db_flags, DB_AM_INMEM)) {
         namep = rfp->info.data;
@@ -2060,14 +2012,12 @@ out:
  */
 static int __rep_clean_interrupted(ENV *env)
 {
-    REP *rep;
     DB_LOG *dblp;
     LOG *lp;
-    REGINFO *infop;
     int ret, t_ret;
 
-    rep = env->env_rep_handle->region;
-    infop = env->env_reginfo;
+    REP *rep = env->env_rep_handle->region;
+    REGINFO *infop = env->env_reginfo;
 
     /*
      * 1. logs
@@ -2127,15 +2077,13 @@ static int __rep_clean_interrupted(ENV *env)
 static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     __rep_fileinfo_args *msgfp, uint32_t type)
 {
-    REGINFO *infop;
     __rep_fileinfo_args *rfp;
-    int ret;
 
     /*
      * We've put our page, now we need to do any gap processing
      * that might be needed to re-request pages.
      */
-    ret = __rep_page_gap(env, rep, msgfp, type);
+    int ret = __rep_page_gap(env, rep, msgfp, type);
     /*
      * The world changed while we were doing gap processing.
      * We're done here.
@@ -2143,7 +2091,7 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     if (ret == DB_REP_PAGEDONE)
         return 0;
 
-    infop = env->env_reginfo;
+    REGINFO *infop = env->env_reginfo;
     GET_CURINFO(rep, infop, rfp);
     /*
      * max_pgno is 0-based and npages is 1-based, so we don't have
@@ -2373,19 +2321,15 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
  */
 static int __rep_rollback(ENV *env, DB_LSN *lsnp)
 {
-    DB_LOG *dblp;
-    DB_REP *db_rep;
-    LOG *lp;
-    REP *rep;
     DB_THREAD_INFO *ip;
     DB_LSN trunclsn;
     int ret;
     uint32_t unused;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
     ENV_GET_THREAD_INFO(env, ip);
 
     DB_ASSERT(env,
@@ -2484,14 +2428,12 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
 int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gapflags)
 {
     DBT max_pg_dbt;
-    REGINFO *infop;
     __rep_fileinfo_args *curinfo, *tmpfp, t;
     size_t len, msgsz;
-    uint32_t flags;
     int alloc, master, ret;
     uint8_t *buf;
 
-    infop = env->env_reginfo;
+    REGINFO *infop = env->env_reginfo;
     ret = 0;
     alloc = 0;
     /*
@@ -2520,7 +2462,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
      * page we have.  If we have requested this page
      * then only request this record, not the entire gap.
      */
-    flags = 0;
+    uint32_t flags = 0;
     memset(&max_pg_dbt, 0, sizeof(max_pg_dbt));
     /*
      * If this is a PAGE_MORE and we're forcing then we want to
@@ -2615,14 +2557,12 @@ err:
 int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args **rfpp)
 {
     __rep_fileinfo_args *rfp;
-    size_t size;
     int ret;
-    void *dirp, *infop, *uidp;
 
     /*
      * Allocate enough for the structure and the DBT data areas.
      */
-    size = sizeof(__rep_fileinfo_args) + rfpsrc->uid.size + rfpsrc->info.size + rfpsrc->dir.size;
+    size_t size = sizeof(__rep_fileinfo_args) + rfpsrc->uid.size + rfpsrc->info.size + rfpsrc->dir.size;
     if ((ret = __os_malloc(env, size, &rfp)) != 0)
         return ret;
 
@@ -2631,15 +2571,15 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
      * to their space and copy the data itself as well.
      */
     memcpy(rfp, rfpsrc, sizeof(__rep_fileinfo_args));
-    uidp = (uint8_t *)rfp + sizeof(__rep_fileinfo_args);
+    void *uidp = (uint8_t *)rfp + sizeof(__rep_fileinfo_args);
     rfp->uid.data = uidp;
     memcpy(uidp, rfpsrc->uid.data, rfpsrc->uid.size);
 
-    infop = (uint8_t *)uidp + rfpsrc->uid.size;
+    void *infop = (uint8_t *)uidp + rfpsrc->uid.size;
     rfp->info.data = infop;
     memcpy(infop, rfpsrc->info.data, rfpsrc->info.size);
 
-    dirp = (uint8_t *)infop + rfpsrc->info.size;
+    void *dirp = (uint8_t *)infop + rfpsrc->info.size;
     if (rfpsrc->dir.size > 0) {
         rfp->dir.data = dirp;
         memcpy(dirp, rfpsrc->dir.data, rfpsrc->dir.size);
@@ -2656,17 +2596,13 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
  */
 static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, DB_LSN *lsnp)
 {
-    DB_LOG *dblp;
     DB_LSN lsn;
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
-    LOG *lp;
     int ret;
 
-    dblp = env->env_lg_handle;
-    lp = dblp->reginfo.primary;
-    mgr = env->env_tx_handle;
-    region = mgr->reginfo.primary;
+    DB_LOG *dblp = env->env_lg_handle;
+    LOG *lp = dblp->reginfo.primary;
+    DB_TXNMGR *mgr = env->env_tx_handle;
+    DB_TXNREGION *region = mgr->reginfo.primary;
 
     /*
      * Set up the log starting at the file number of the first LSN we
@@ -2715,15 +2651,13 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
 #ifndef HAVE_QUEUE
     return (__db_no_queue_am(env));
 #else
-    DB *queue_dbp;
-    DB_REP *db_rep;
     db_pgno_t first, last;
     uint32_t flags;
     int empty, ret, t_ret;
 
-    db_rep = env->env_rep_handle;
+    DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
-    queue_dbp = NULL;
+    DB *queue_dbp = NULL;
     if (db_rep->queue_dbc == NULL) {
         /*
          * We need to do a sync here so that the open
@@ -2820,13 +2754,11 @@ out:
 
 int __rep_remove_init_file(ENV *env)
 {
-    DB_REP *db_rep;
-    REP *rep;
     int ret;
     char *name;
 
-    db_rep = env->env_rep_handle;
-    rep = db_rep->region;
+    DB_REP *db_rep = env->env_rep_handle;
+    REP *rep = db_rep->region;
 
     /*
      * If running in-memory replication, return without any file
@@ -2862,7 +2794,6 @@ int __rep_remove_init_file(ENV *env)
 int __rep_reset_init(ENV *env)
 {
     DB_FH *fhp;
-    __rep_update_args *rup;
     DBT dbt;
     char *allocated_dir, *dir, *init_name;
     size_t cnt;
@@ -2871,7 +2802,7 @@ int __rep_reset_init(ENV *env)
     int ret, t_ret;
 
     allocated_dir = NULL;
-    rup = NULL;
+    __rep_update_args *rup = NULL;
     dbt.data = NULL;
 
     if ((ret = __db_appname(env, DB_APP_META, REP_INITNAME, NULL, &init_name)) != 0)
@@ -2990,14 +2921,13 @@ static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *d
 #ifdef HAVE_REPLICATION_THREADS
     DBT mgrdbt;
 #endif
-    uint32_t length, mvers;
     size_t cnt;
     int i, ret;
 
     /* At most 2 file lists: old and new. */
     dbt->data = NULL;
-    mvers = DB_REPVERSION_46;
-    length = 0;
+    uint32_t mvers = DB_REPVERSION_46;
+    uint32_t length = 0;
 #ifdef HAVE_REPLICATION_THREADS
     mgrdbt.data = NULL;
 #endif
@@ -3109,11 +3039,10 @@ out:
 static int __rep_unlink_by_list(ENV *env, uint32_t version, uint8_t *files, uint32_t size,
     uint32_t count)
 {
-    DB_ENV *dbenv;
     char **ddir, *dir;
     int ret;
 
-    dbenv = env->env_dbenv;
+    DB_ENV *dbenv = env->env_dbenv;
 
     if ((ret = __rep_walk_filelist(env, version, files, size, count, __rep_unlink_file, NULL)) != 0)
         goto out;
@@ -3174,15 +3103,12 @@ static int __rep_walk_filelist(ENV *env, uint32_t version, uint8_t *files, uint3
     uint32_t count, FILE_WALK_FN *fn, void *arg)
 {
     __rep_fileinfo_args *rfp, rf;
-    __rep_fileinfo_v6_args *rfpv6;
     uint8_t *next;
-    int ret;
-    void *rffree;
 
-    ret = 0;
+    int ret = 0;
     rfp = NULL;
-    rfpv6 = NULL;
-    rffree = NULL;
+    __rep_fileinfo_v6_args *rfpv6 = NULL;
+    void *rffree = NULL;
     while (count-- > 0) {
         if (version < DB_REPVERSION_53) {
             /*

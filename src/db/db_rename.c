@@ -27,13 +27,11 @@ static int __db_subdb_rename __P((DB *, DB_THREAD_INFO *, DB_TXN *, const char *
 int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *subdb,
     const char *newname, uint32_t flags)
 {
-    DB *dbp;
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret, txn_local;
 
-    env = dbenv->env;
-    dbp = NULL;
+    ENV *env = dbenv->env;
+    DB *dbp = NULL;
     txn_local = 0;
     handle_check = 0;
 
@@ -127,10 +125,9 @@ int __db_rename_pp(DB *dbp, const char *name, const char *subdb, const char *new
     uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int handle_check, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     handle_check = 0;
 
     /*
@@ -195,11 +192,10 @@ static int __db_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *nam
 int __db_rename_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     const char *newname, uint32_t flags)
 {
-    ENV *env;
     int ret;
     char *old, *real_name;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     real_name = NULL;
 
     DB_TEST_RECOVERY(dbp, DB_TEST_PREDESTROY, ret, name);
@@ -277,14 +273,11 @@ err:
 static int __db_subdb_rename(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     const char *subdb, const char *newname, uint32_t flags)
 {
-    DB *mdbp;
-    ENV *env;
-    PAGE *meta;
     int ret, t_ret;
 
-    mdbp = NULL;
-    meta = NULL;
-    env = dbp->env;
+    DB *mdbp = NULL;
+    PAGE *meta = NULL;
+    ENV *env = dbp->env;
 
     /*
      * We have not opened this dbp so it isn't marked as a subdb,

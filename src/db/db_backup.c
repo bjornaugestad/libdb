@@ -47,12 +47,11 @@ int __db_dbbackup_pp(DB_ENV *dbenv, const char *dbfile, const char *target, uint
 int __db_dbbackup(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *dbfile, const char *target,
     uint32_t flags)
 {
-    DB *dbp;
     DB_FH *fp;
     void *handle;
     int ret, retry_count, t_ret;
 
-    dbp = NULL;
+    DB *dbp = NULL;
     retry_count = 0;
 
 retry:
@@ -576,10 +575,9 @@ err:
 int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
-    ENV *env;
     int remove_max, ret;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     remove_max = 0;
 
 #undef OKFLAGS
@@ -624,11 +622,10 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
 static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, int remove_max,
     uint32_t flags)
 {
-    ENV *env;
     int copy_min, ret;
     char **dir;
 
-    env = dbenv->env;
+    ENV *env = dbenv->env;
     copy_min = 0;
 
     /*

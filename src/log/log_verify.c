@@ -26,10 +26,9 @@ int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
 {
     int lsnrg, ret, timerg;
     DB_THREAD_INFO *ip;
-    const char *phome;
 
     lsnrg = ret = timerg = 0;
-    phome = NULL;
+    const char *phome = NULL;
 
     if (!IS_ZERO_LSN(lvconfig->start_lsn) || !IS_ZERO_LSN(lvconfig->end_lsn))
         lsnrg = 1;
@@ -64,23 +63,19 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
 {
 
     uint32_t logcflag, max_fileno;
-    DB_LOGC *logc;
-    ENV *env;
     DBT data;
     DB_DISTAB dtab;
     DB_LSN key, start, start2, stop, stop2, verslsn;
     uint32_t newversion, version;
     int cmp, fwdscroll, goprev, ret, tret;
-    time_t starttime, endtime;
-    const char *okmsg;
     DB_LOG_VRFY_INFO *logvrfy_hdl;
 
-    okmsg = NULL;
+    const char *okmsg = NULL;
     fwdscroll = 1;
     max_fileno = (uint32_t)-1;
     goprev = 0;
-    env = dbenv->env;
-    logc = NULL;
+    ENV *env = dbenv->env;
+    DB_LOGC *logc = NULL;
     memset(&dtab, 0, sizeof(dtab));
     memset(&data, 0, sizeof(data));
     version = newversion = 0;
@@ -94,8 +89,8 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
 
     start = lvconfig->start_lsn;
     stop = lvconfig->end_lsn;
-    starttime = lvconfig->start_time;
-    endtime = lvconfig->end_time;
+    time_t starttime = lvconfig->start_time;
+    time_t endtime = lvconfig->end_time;
 
     if ((ret = __create_log_vrfy_info(lvconfig, &logvrfy_hdl, ip)) != 0)
         goto err;

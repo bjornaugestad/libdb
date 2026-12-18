@@ -213,20 +213,15 @@ static inline int rec_read_db_pgno(ENV *env, struct rec_state *s,
 int __db_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_addrem_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, modified, ret;
-    uint32_t opcode;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_addrem_print);
-    ret = rec_read_db_addrem(env, &rec,
+    int ret = rec_read_db_addrem(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -237,11 +232,11 @@ int __db_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         goto out;
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
-    modified = 0;
+    int modified = 0;
 
-    opcode = OP_MODE_GET(argp->opcode);
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    uint32_t opcode = OP_MODE_GET(argp->opcode);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if ((cmp_p == 0 && DB_REDO(op) && opcode == DB_ADD_DUP) ||
@@ -312,19 +307,15 @@ out:
 int __db_addrem_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_addrem_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, modified, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_addrem_print);
-    ret = rec_read_db_addrem_42(env, &rec,
+    int ret = rec_read_db_addrem_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -335,10 +326,10 @@ int __db_addrem_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         goto out;
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
-    modified = 0;
+    int modified = 0;
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_ADD_DUP) ||
@@ -384,20 +375,15 @@ out:
 int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_big_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, modified, ret;
-    uint32_t opcode;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_big_print);
-    ret = rec_read_db_big(env, &rec,
+    int ret = rec_read_db_big(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -405,9 +391,9 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
     if (ret != 0)
         goto out;
 
-    opcode = OP_MODE_GET(argp->opcode);
+    uint32_t opcode = OP_MODE_GET(argp->opcode);
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, ppage);
-    modified = 0;
+    int modified = 0;
 
     /*
      * There are three pages we need to check.  The one on which we are
@@ -415,8 +401,8 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
      * been updated, and the next one whose prev_pointer may have
      * been updated.
      */
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if ((cmp_p == 0 && DB_REDO(op) && opcode == DB_ADD_BIG) ||
@@ -541,19 +527,15 @@ out:
 int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_big_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, modified, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_big_print);
-    ret = rec_read_db_big_42(env, &rec,
+    int ret = rec_read_db_big_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -562,7 +544,7 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         goto out;
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, ppage);
-    modified = 0;
+    int modified = 0;
 
     /*
      * There are three pages we need to check.  The one on which we are
@@ -570,8 +552,8 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
      * been updated, and the next one whose prev_pointer may have
      * been updated.
      */
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_ADD_BIG) ||
@@ -698,19 +680,15 @@ out:
 int __db_ovref_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_ovref_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_ovref_print);
-    ret = rec_read_db_ovref(env, &rec,
+    int ret = rec_read_db_ovref(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -720,7 +698,7 @@ int __db_ovref_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
 
-    cmp = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    int cmp = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(env, op, cmp, page_lsn_ref(pagep), &argp->lsn);
     if (cmp == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
@@ -754,11 +732,10 @@ out:
  */
 int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribute__((unused)), void *info __attribute__((unused)))
 {
-    __db_debug_args *argp;
     int ret;
 
     REC_PRINT(__db_debug_print);
-    argp = NULL;
+    __db_debug_args *argp = NULL;
     if ((ret = __db_debug_read(env, dbtp->data, &argp)) != 0)
         return ret;
 
@@ -775,19 +752,15 @@ int __db_debug_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op __attribu
 int __db_noop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_noop_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_noop_print);
-    ret = rec_read_db_noop(env, &rec,
+    int ret = rec_read_db_noop(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -797,8 +770,8 @@ int __db_noop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->prevlsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->prevlsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->prevlsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -825,23 +798,18 @@ out:
 int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    DBMETA *meta;
-    PAGE *pagep;
-    db_pgno_t pgno;
     int cmp_n, cmp_p, created, level, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    meta = NULL;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    DBMETA *meta = NULL;
+    PAGE *pagep = NULL;
     created = 0;
     REC_PRINT(__db_pg_alloc_print);
     ret = rec_read_db_pg_alloc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -855,7 +823,7 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
      * If we're undoing the operation and the page was ever created, we put
      * it on the freelist.
      */
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(rec.mpf, &pgno, ip, NULL, 0, &meta)) != 0) {
         /* The metadata page must always exist on redo. */
         if (DB_REDO(op)) {
@@ -1058,12 +1026,11 @@ out:
 static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
     DB *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
-    DBMETA *meta;
     DB_LSN copy_lsn;
     PAGE *pagep, *prevp;
     int cmp_n, cmp_p, is_meta, ret;
 
-    meta = NULL;
+    DBMETA *meta = NULL;
     pagep = prevp = NULL;
 
     /*
@@ -1265,17 +1232,14 @@ out:
 int __db_pg_free_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_free_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pg_free_print);
-    ret = rec_read_db_pg_free(env, &rec,
+    int ret = rec_read_db_pg_free(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1299,17 +1263,14 @@ out:
 int __db_pg_freedata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pg_freedata_print);
-    ret = rec_read_db_pg_freedata(env, &rec,
+    int ret = rec_read_db_pg_freedata(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1360,19 +1321,17 @@ int __db_cksum_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp __attribute__((unused))
 int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_init_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DB_LSN copy_lsn;
     PAGE *pagep;
     int cmp_n, cmp_p, ret, type;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pg_init_print);
     ret = rec_read_db_pg_init(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1440,22 +1399,19 @@ out:
 int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_trunc_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DBMETA *meta;
     PAGE *pagep;
     db_pglist_t *pglist, *lp;
     db_pgno_t last_pgno, *list;
     uint32_t felem, nelem, pos;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pg_trunc_print);
-    ret = rec_read_db_pg_trunc(env, &rec,
+    int ret = rec_read_db_pg_trunc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1617,23 +1573,19 @@ out:
 int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_realloc_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
     PAGE *pagep;
     db_pglist_t *pglist, *lp;
     db_pgno_t *list;
     uint32_t felem, pos;
-    uint32_t nelem;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
 
     REC_PRINT(__db_realloc_print);
-    ret = rec_read_db_realloc(env, &rec,
+    int ret = rec_read_db_realloc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1649,7 +1601,7 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
      * their prior or new states (according to the op).
      */
     pglist = (db_pglist_t *)argp->list.data;
-    nelem = argp->list.size / sizeof(db_pglist_t);
+    uint32_t nelem = argp->list.size / sizeof(db_pglist_t);
     for (lp = pglist; lp < &pglist[nelem]; lp++) {
         if ((ret = __memp_fget(rec.mpf, &lp->pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0)
             goto out;
@@ -1671,8 +1623,8 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     if ((ret = __memp_fget(rec.mpf, &argp->prev_pgno, ip, NULL, 0, &pagep)) != 0)
         goto out;
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->page_lsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->page_lsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->page_lsn);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
@@ -1726,22 +1678,19 @@ out:
 int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_sort_44_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     DBMETA *meta;
     PAGE *pagep;
     db_pglist_t *pglist, *lp;
     db_pgno_t pgno, *list;
     uint32_t felem, nelem;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pg_sort_44_print);
-    ret = rec_read_db_pg_sort_44(env, &rec,
+    int ret = rec_read_db_pg_sort_44(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1861,23 +1810,18 @@ out:
 int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_alloc_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    DBMETA *meta;
-    PAGE *pagep;
-    db_pgno_t pgno;
     int cmp_n, cmp_p, created, level, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    meta = NULL;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    DBMETA *meta = NULL;
+    PAGE *pagep = NULL;
     created = 0;
     REC_PRINT(__db_pg_alloc_42_print);
     ret = rec_read_db_pg_alloc_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1891,7 +1835,7 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
      * If we're undoing the operation and the page was ever created, we put
      * it on the freelist.
      */
-    pgno = PGNO_BASE_MD;
+    db_pgno_t pgno = PGNO_BASE_MD;
     if ((ret = __memp_fget(rec.mpf, &pgno, ip, NULL, 0, &meta)) != 0) {
         /* The metadata page must always exist on redo. */
         if (DB_REDO(op)) {
@@ -2027,14 +1971,12 @@ out:
 static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
     DB *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
-    DBMETA *meta;
     DB_LSN copy_lsn;
-    PAGE *pagep, *prevp;
     int cmp_n, cmp_p, is_meta, ret;
 
-    meta = NULL;
-    pagep = NULL;
-    prevp = NULL;
+    DBMETA *meta = NULL;
+    PAGE *pagep = NULL;
+    PAGE *prevp = NULL;
 
     /*
      * The log record refers either to the metadata page or to the
@@ -2161,17 +2103,14 @@ out:
 int __db_pg_free_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_free_42_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pg_free_42_print);
-    ret = rec_read_db_pg_free_42(env, &rec,
+    int ret = rec_read_db_pg_free_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2194,17 +2133,14 @@ out:
 int __db_pg_freedata_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_pg_freedata_42_args *argp;
-    DB *file_dbp;
     struct rec_state rec;
-    DB_THREAD_INFO *ip;
-    int ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pg_freedata_42_print);
-    ret = rec_read_db_pg_freedata_42(env, &rec,
+    int ret = rec_read_db_pg_freedata_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2226,19 +2162,16 @@ out:
 int __db_relink_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_relink_42_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
     int cmp_n, cmp_p, modified, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_relink_42_print);
     ret = rec_read_db_relink_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2365,19 +2298,15 @@ out:
 int __db_relink_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info)
 {
     __db_relink_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
-    PAGE *pagep;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
-    pagep = NULL;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
+    PAGE *pagep = NULL;
     REC_PRINT(__db_relink_print);
-    ret = rec_read_db_relink(env, &rec,
+    int ret = rec_read_db_relink(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2401,8 +2330,8 @@ int __db_relink_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             goto prev;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn_next);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn_next);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn_next);
     CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
@@ -2478,9 +2407,7 @@ int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
 {
     __db_merge_args *argp;
     BTREE *bt;
-    DB_THREAD_INFO *ip;
     BKEYDATA *bk;
-    DB *file_dbp;
     struct rec_state rec;
     DB_LOCK handle_lock;
     DB_LOCKREQ request;
@@ -2491,12 +2418,12 @@ int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     uint8_t *bp;
     int cmp_n, cmp_p, i, ret, t_ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_merge_print);
     ret = rec_read_db_merge(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2768,19 +2695,16 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 {
     BINTERNAL *bi;
     __db_pgno_args *argp;
-    DB_THREAD_INFO *ip;
-    DB *file_dbp;
     struct rec_state rec;
     PAGE *pagep, *npagep;
     db_pgno_t pgno, *pgnop;
-    int cmp_n, cmp_p, ret;
 
-    ip = ((DB_TXNHEAD *)info)->thread_info;
+    DB_THREAD_INFO *ip = ((DB_TXNHEAD *)info)->thread_info;
     REC_PRINT(__db_pgno_print);
-    ret = rec_read_db_pgno(env, &rec,
+    int ret = rec_read_db_pgno(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    file_dbp = rec.dbp;
+    DB *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2790,8 +2714,8 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
 
-    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    int cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    int cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(file_dbp->env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     CHECK_ABORT(file_dbp->env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
@@ -2858,12 +2782,10 @@ out:
  */
 void __db_pglist_swap(uint32_t size, void *list)
 {
-    db_pglist_t *lp;
-    uint32_t nelem;
 
-    nelem = size / sizeof(db_pglist_t);
+    uint32_t nelem = size / sizeof(db_pglist_t);
 
-    lp = (db_pglist_t *)list;
+    db_pglist_t *lp = (db_pglist_t *)list;
     while (nelem-- > 0) {
         P_32_SWAP(&lp->pgno);
         P_32_SWAP(&lp->lsn.file);
@@ -2877,11 +2799,9 @@ void __db_pglist_swap(uint32_t size, void *list)
  */
 void __db_pglist_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
 {
-    db_pglist_t *lp;
-    uint32_t nelem;
 
-    nelem = list->size / sizeof(db_pglist_t);
-    lp = (db_pglist_t *)list->data;
+    uint32_t nelem = list->size / sizeof(db_pglist_t);
+    db_pglist_t *lp = (db_pglist_t *)list->data;
     __db_msgadd(env, mbp, "\t");
     while (nelem-- > 0) {
         __db_msgadd(env, mbp, "%lu [%lu][%lu]", (u_long)lp->pgno, (u_long)lp->lsn.file,

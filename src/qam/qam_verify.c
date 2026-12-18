@@ -19,22 +19,19 @@
  */
 int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
-    ENV *env;
-    QUEUE *qp;
     VRFY_PAGEINFO *pip;
     db_pgno_t *extents, extid, first, last;
     size_t len;
     int count, i, isbad, nextents, ret, t_ret;
-    char *buf, **names;
 
 
-    env = dbp->env;
-    qp = (QUEUE *)dbp->q_internal;
+    ENV *env = dbp->env;
+    QUEUE *qp = (QUEUE *)dbp->q_internal;
     extents = NULL;
     first = last = 0;
     isbad = 0;
-    buf = NULL;
-    names = NULL;
+    char *buf = NULL;
+    char **names = NULL;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
@@ -193,13 +190,12 @@ err:
 int __qam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, DB *pgset)
 {
     DBC *dbc;
-    PAGE *h;
     db_pgno_t first, last, pgno, pg_ext, stop;
     int ret, t_ret;
     uint32_t i;
 
     ret = 0;
-    h = NULL;
+    PAGE *h = NULL;
     if (vdp->last_recno <= vdp->first_recno)
         return 0;
 
@@ -385,20 +381,16 @@ int __qam_vrfy_walkqueue(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     DBC *dbc;
-    ENV *env;
-    PAGE *h;
-    QUEUE *qp;
-    VRFY_PAGEINFO *pip;
     db_pgno_t first, i, last, maxpage, pg_ext, stop;
     int isbad, nextents, ret, t_ret;
 
 
-    env = dbp->env;
-    qp = dbp->q_internal;
-    pip = NULL;
+    ENV *env = dbp->env;
+    QUEUE *qp = dbp->q_internal;
+    VRFY_PAGEINFO *pip = NULL;
     pg_ext = qp->page_ext;
     isbad = ret = t_ret = 0;
-    h = NULL;
+    PAGE *h = NULL;
 
     /* If this database has no extents, we've seen all the pages already. */
     if (pg_ext == 0)
@@ -590,21 +582,19 @@ int __qam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     QAMDATA *qp, *qep;
     db_recno_t recno;
     int ret, err_ret, t_ret;
-    uint32_t pagesize, qlen;
-    uint32_t i;
 
     memset(&dbt, 0, sizeof(DBT));
     memset(&key, 0, sizeof(DBT));
 
     err_ret = ret = 0;
 
-    pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
-    qlen = ((QUEUE *)dbp->q_internal)->re_len;
+    uint32_t pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
+    uint32_t qlen = ((QUEUE *)dbp->q_internal)->re_len;
     dbt.size = qlen;
     key.data = &recno;
     key.size = sizeof(recno);
     recno = (pgno - 1) * QAM_RECNO_PER_PAGE(dbp) + 1;
-    i = 0;
+    uint32_t i = 0;
     qep = (QAMDATA *)((uint8_t *)h + pagesize - qlen);
     for (qp = QAM_GET_RECORD(dbp, h, i); qp < qep; recno++, i++, qp = QAM_GET_RECORD(dbp, h, i)) {
         if (f_isset(qp->flags, ~(QAM_VALID | QAM_SET)))

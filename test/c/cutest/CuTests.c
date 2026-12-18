@@ -14,14 +14,13 @@
 static int RunChannelTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestChannel", TestChannelSuiteSetup, TestChannelSuiteTeardown);
-    int count;
 
     SUITE_ADD_TEST(suite, TestChannelFeature, TestChannelTestSetup, TestChannelTestTeardown);
 
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -30,7 +29,6 @@ static int RunDbHotBackupTests(CuString *output)
 {
     CuSuite *suite =
         CuSuiteNew("TestDbHotBackup", TestDbHotBackupSuiteSetup, TestDbHotBackupSuiteTeardown);
-    int count;
 
     SUITE_ADD_TEST(suite, TestDbHotBackupSimpleEnv, TestDbHotBackupTestSetup,
                    TestDbHotBackupTestTeardown);
@@ -46,7 +44,7 @@ static int RunDbHotBackupTests(CuString *output)
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -54,14 +52,13 @@ static int RunDbHotBackupTests(CuString *output)
 static int RunDbTunerTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestDbTuner", NULL, NULL);
-    int count;
 
     SUITE_ADD_TEST(suite, TestDbTuner, NULL, NULL);
 
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -69,7 +66,6 @@ static int RunDbTunerTests(CuString *output)
 static int RunEncryptionTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestEncryption", NULL, NULL);
-    int count;
 
     SUITE_ADD_TEST(suite, TestNoEncryptedDb, NULL, NULL);
     SUITE_ADD_TEST(suite, TestEncryptedDbFlag, NULL, NULL);
@@ -87,7 +83,7 @@ static int RunEncryptionTests(CuString *output)
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -96,7 +92,6 @@ static int RunEnvConfigTests(CuString *output)
 {
     CuSuite *suite =
         CuSuiteNew("TestEnvConfig", TestEnvConfigSuiteSetup, TestEnvConfigSuiteTeardown);
-    int count;
 
     SUITE_ADD_TEST(suite, TestSetTxMax, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
     SUITE_ADD_TEST(suite, TestSetLogMax, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
@@ -115,7 +110,7 @@ static int RunEnvConfigTests(CuString *output)
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -123,14 +118,13 @@ static int RunEnvConfigTests(CuString *output)
 static int RunEnvMethodTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestEnvMethod", NULL, NULL);
-    int count;
 
     SUITE_ADD_TEST(suite, TestSetThreadCount, NULL, NULL); /* SKIP */
 
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -138,14 +132,13 @@ static int RunEnvMethodTests(CuString *output)
 static int RunKeyExistErrorReturnTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestKeyExistErrorReturn", NULL, NULL);
-    int count;
 
     SUITE_ADD_TEST(suite, TestKeyExistErrorReturn, NULL, NULL);
 
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -153,7 +146,6 @@ static int RunKeyExistErrorReturnTests(CuString *output)
 static int RunPartialTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestPartial", TestPartialSuiteSetup, TestPartialSuiteTeardown);
-    int count;
 
     SUITE_ADD_TEST(suite, TestDbPartialGet, TestPartialTestSetup, TestPartialTestTeardown);
     SUITE_ADD_TEST(suite, TestDbPartialPGet, TestPartialTestSetup, TestPartialTestTeardown);
@@ -163,7 +155,7 @@ static int RunPartialTests(CuString *output)
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }
@@ -171,14 +163,13 @@ static int RunPartialTests(CuString *output)
 static int RunQueueTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestQueue", NULL, NULL);
-    int count;
 
     SUITE_ADD_TEST(suite, TestQueue, NULL, NULL);
 
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);
     CuSuiteDetails(suite, output);
-    count = suite->failCount;
+    int count = suite->failCount;
     CuSuiteDelete(suite);
     return count;
 }

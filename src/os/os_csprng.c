@@ -26,12 +26,10 @@
  */
 int __os_csprng(ENV *env __attribute__((unused)), void *buf, size_t len)
 {
-    uint8_t *p;
-    size_t need;
     ssize_t n;
 
-    p = buf;
-    need = len;
+    uint8_t *p = buf;
+    size_t need = len;
 
     /*
      * Linux (glibc 2.25+) / others: getrandom(2).  It can return a short

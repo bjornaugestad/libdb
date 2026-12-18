@@ -166,13 +166,12 @@ err:
 int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     DBC *dbc;
-    ENV *env;
     VRFY_PAGEINFO *pip;
     uint32_t ent, himark, inpend;
     db_indx_t *inp;
     int isbad, ret, t_ret;
 
-    env = dbp->env;
+    ENV *env = dbp->env;
     isbad = 0;
 
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
@@ -358,18 +357,15 @@ err:
  */
 int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_t flags)
 {
-    DB *pgset;
-    DB_MPOOLFILE *mpf;
     HMETA *m;
-    PAGE *h;
     VRFY_PAGEINFO *pip;
     int isbad, p, ret, t_ret;
     db_pgno_t pgno;
     uint32_t bucket, spares_entry;
 
-    mpf = dbp->mpf;
-    pgset = vdp->pgset;
-    h = NULL;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    DB *pgset = vdp->pgset;
+    PAGE *h = NULL;
     ret = isbad = 0;
 
     if ((ret = __db_vrfy_pgset_get(pgset, vdp->thread_info, vdp->txn, meta_pgno, &p)) != 0)
@@ -666,17 +662,15 @@ err:
 int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucket, db_pgno_t pgno,
     uint32_t flags, uint32_t (*hfunc)(DB *, const void *, uint32_t))
 {
-    DB *dbp;
     DBT dbt;
-    DB_MPOOLFILE *mpf;
     DB_THREAD_INFO *ip;
     PAGE *h;
     db_indx_t i;
     int ret, t_ret, isbad;
     uint32_t hval, bucket;
 
-    dbp = dbc->dbp;
-    mpf = dbp->mpf;
+    DB *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     ret = isbad = 0;
 
     memset(&dbt, 0, sizeof(DBT));
@@ -913,18 +907,16 @@ keydata:
  */
 int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, DB *pgset)
 {
-    DB_MPOOLFILE *mpf;
-    DB_THREAD_INFO *ip;
     PAGE *h;
     db_pgno_t pgno;
     uint32_t bucket, totpgs;
     int ret, val;
 
-    ip = vdp->thread_info;
+    DB_THREAD_INFO *ip = vdp->thread_info;
 
     DB_ASSERT(dbp->env, pgset != NULL);
 
-    mpf = dbp->mpf;
+    DB_MPOOLFILE *mpf = dbp->mpf;
     totpgs = 0;
 
     /*

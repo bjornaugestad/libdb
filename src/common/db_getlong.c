@@ -15,11 +15,10 @@
  */
 int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long max, long *storep)
 {
-    long val;
     char *end;
 
     __os_set_errno(0);
-    val = strtol(p, &end, 10);
+    long val = strtol(p, &end, 10);
     if ((val == LONG_MIN || val == LONG_MAX) && __os_get_errno() == ERANGE) {
         if (dbenv == NULL)
             fprintf(stderr, "%s: %s: %s\n", progname, p, strerror(ERANGE));
@@ -65,11 +64,10 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
 int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_long max,
     u_long *storep)
 {
-    u_long val;
     char *end;
 
     __os_set_errno(0);
-    val = strtoul(p, &end, 10);
+    u_long val = strtoul(p, &end, 10);
     if (val == ULONG_MAX && __os_get_errno() == ERANGE) {
         if (dbenv == NULL)
             fprintf(stderr, "%s: %s: %s\n", progname, p, strerror(ERANGE));
