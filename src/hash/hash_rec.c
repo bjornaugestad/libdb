@@ -237,9 +237,9 @@ int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     /*
      * Two possible things going on:
@@ -261,13 +261,13 @@ int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         if ((ret = __ham_insertpair(rec.dbc, pagep, &dindx, &argp->key, &argp->data,
                                     OP_MODE_GET(argp->keytype), OP_MODE_GET(argp->datatype))) != 0)
             goto out;
-        LSN(pagep) = DB_REDO(op) ? *lsnp : argp->pagelsn;
+        page_set_lsn(pagep, DB_REDO(op) ? *lsnp : argp->pagelsn);
     } else if ((argp->opcode == DELPAIR && cmp_p == 0 && DB_REDO(op)) ||
                (argp->opcode == PUTPAIR && cmp_n == 0 && DB_UNDO(op))) {
         /* Need to undo a put or redo a delete. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         __ham_dpair(file_dbp, pagep, argp->ndx);
-        LSN(pagep) = DB_REDO(op) ? *lsnp : argp->pagelsn;
+        page_set_lsn(pagep, DB_REDO(op) ? *lsnp : argp->pagelsn);
     }
 
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
@@ -335,9 +335,9 @@ int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     /*
      * Two possible things going on:
@@ -367,13 +367,13 @@ int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         if ((ret = __ham_insertpair(rec.dbc, pagep, &dindx, &argp->key, &argp->data, ktype, dtype)) !=
             0)
             goto out;
-        LSN(pagep) = DB_REDO(op) ? *lsnp : argp->pagelsn;
+        page_set_lsn(pagep, DB_REDO(op) ? *lsnp : argp->pagelsn);
     } else if ((opcode == DELPAIR && cmp_p == 0 && DB_REDO(op)) ||
                (opcode == PUTPAIR && cmp_n == 0 && DB_UNDO(op))) {
         /* Need to undo a put or redo a delete. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         __ham_dpair(file_dbp, pagep, argp->ndx);
-        LSN(pagep) = DB_REDO(op) ? *lsnp : argp->pagelsn;
+        page_set_lsn(pagep, DB_REDO(op) ? *lsnp : argp->pagelsn);
     }
 
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
@@ -427,10 +427,10 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
      * it.
      */
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
     if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == PUTOVFL) ||
         (cmp_n == 0 && DB_UNDO(op) && argp->opcode == DELOVFL)) {
@@ -450,7 +450,7 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     }
 
     if (change)
-        LSN(pagep) = DB_REDO(op) ? *lsnp : argp->pagelsn;
+        page_set_lsn(pagep, DB_REDO(op) ? *lsnp : argp->pagelsn);
 
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -461,10 +461,10 @@ ppage:
     if (argp->prev_pgno != PGNO_INVALID) {
         REC_FGET(rec.mpf, ip, argp->prev_pgno, &pagep, npage);
 
-        cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-        cmp_p = LOG_COMPARE(&LSN(pagep), &argp->prevlsn);
-        CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->prevlsn);
-        CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+        cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+        cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->prevlsn);
+        CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->prevlsn);
+        CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
         change = 0;
 
         if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == PUTOVFL) ||
@@ -482,7 +482,7 @@ ppage:
         }
 
         if (change)
-            LSN(pagep) = DB_REDO(op) ? *lsnp : argp->prevlsn;
+            page_set_lsn(pagep, DB_REDO(op) ? *lsnp : argp->prevlsn);
 
         if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
             goto out;
@@ -494,10 +494,10 @@ npage:
     if (argp->next_pgno != PGNO_INVALID) {
         REC_FGET(rec.mpf, ip, argp->next_pgno, &pagep, done);
 
-        cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-        cmp_p = LOG_COMPARE(&LSN(pagep), &argp->nextlsn);
-        CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->nextlsn);
-        CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+        cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+        cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->nextlsn);
+        CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->nextlsn);
+        CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
         change = 0;
 
         if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == PUTOVFL) ||
@@ -515,7 +515,7 @@ npage:
         }
 
         if (change)
-            LSN(pagep) = DB_REDO(op) ? *lsnp : argp->nextlsn;
+            page_set_lsn(pagep, DB_REDO(op) ? *lsnp : argp->nextlsn);
 
         if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
             goto out;
@@ -564,10 +564,10 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
     memset(&dbt, 0, sizeof(dbt));
     modified = 0;
@@ -604,7 +604,7 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         dbt.data = argp->newitem.data;
         dbt.size = argp->newitem.size;
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
         /*
          * The is_plus flag is set properly to reflect
          * newitem.size - olditem.size.
@@ -620,7 +620,7 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
          */
         is_plus = !is_plus;
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        LSN(pagep) = argp->pagelsn;
+        page_set_lsn(pagep, argp->pagelsn);
         modified = 1;
     }
 
@@ -682,10 +682,10 @@ int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
     memset(&dbt, 0, sizeof(dbt));
     modified = 0;
@@ -707,7 +707,7 @@ int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         dbt.data = argp->newitem.data;
         dbt.size = argp->newitem.size;
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
         /*
          * The is_plus flag is set properly to reflect
          * newitem.size - olditem.size.
@@ -723,7 +723,7 @@ int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
          */
         is_plus = !is_plus;
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        LSN(pagep) = argp->pagelsn;
+        page_set_lsn(pagep, argp->pagelsn);
         modified = 1;
     }
 
@@ -800,10 +800,10 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
     /*
      * There are three types of log messages here. Two are related
@@ -829,7 +829,7 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             if ((ret = __ham_sort_page(rec.dbc, NULL, pagep)) != 0)
                 goto out;
         }
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         if (argp->opcode == SPLITOLD || argp->opcode == SORTPAGE) {
@@ -837,7 +837,7 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             memcpy(pagep, argp->pageimage.data, argp->pageimage.size);
         } else
             page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
-        LSN(pagep) = argp->pagelsn;
+        page_set_lsn(pagep, argp->pagelsn);
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -882,22 +882,22 @@ int __ham_copypage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     /* This is the bucket page. */
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, donext);
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         memcpy(pagep, argp->page.data, argp->page.size);
-        PGNO(pagep) = argp->pgno;
-        PREV_PGNO(pagep) = PGNO_INVALID;
-        LSN(pagep) = *lsnp;
+        page_set_pgno(pagep, argp->pgno);
+        page_set_prev_pgno(pagep, PGNO_INVALID);
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, argp->next_pgno, 0, P_HASH);
-        LSN(pagep) = argp->pagelsn;
+        page_set_lsn(pagep, argp->pagelsn);
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -907,13 +907,13 @@ donext: /* Now fix up the "next" page. */
     REC_FGET(rec.mpf, ip, argp->next_pgno, &pagep, do_nn);
 
     /* For REDO just update the LSN. For UNDO copy page back. */
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->nextlsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->nextlsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->nextlsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->nextlsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
@@ -930,21 +930,21 @@ do_nn:
 
     REC_FGET(rec.mpf, ip, argp->nnext_pgno, &pagep, done);
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->nnextlsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->nnextlsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->nnextlsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->nnextlsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
 
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        PREV_PGNO(pagep) = argp->pgno;
-        LSN(pagep) = *lsnp;
+        page_set_prev_pgno(pagep, argp->pgno);
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        PREV_PGNO(pagep) = argp->next_pgno;
-        LSN(pagep) = argp->nnextlsn;
+        page_set_prev_pgno(pagep, argp->next_pgno);
+        page_set_lsn(pagep, argp->nnextlsn);
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -1029,9 +1029,9 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
      */
     did_alloc = groupgrow;
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
@@ -1066,7 +1066,7 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             if ((ret = __memp_fget(rec.mpf, &pgno, ip, NULL, DB_MPOOL_CREATE, &pagep)) != 0)
                 goto out;
 
-            if (IS_ZERO_LSN(LSN(pagep))) {
+            if (IS_ZERO_LSN(page_get_lsn(pagep))) {
                 REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
                 page_init(pagep, file_dbp->pgsize, PGNO_INVALID, PGNO_INVALID, PGNO_INVALID, 0,
                        P_HASH);
@@ -1270,10 +1270,10 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(mmeta));
-    cmp_p = LOG_COMPARE(&LSN(mmeta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(mmeta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(mmeta), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(mmeta));
+    cmp_p = LOG_COMPARE(page_lsn_ref(mmeta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(mmeta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(mmeta), lsnp);
 
     /*
      * Basically, we used mpool to allocate a chunk of pages.
@@ -1290,7 +1290,7 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
             goto out;
         if (cmp_p == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
-            LSN(mmeta) = *lsnp;
+            page_set_lsn(mmeta, *lsnp);
         }
     } else if (DB_UNDO(op)) {
         /*
@@ -1328,7 +1328,7 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
         pgno = 0;
         if (cmp_n == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &mmeta);
-            LSN(mmeta) = argp->meta_lsn;
+            page_set_lsn(mmeta, argp->meta_lsn);
         }
     }
 
@@ -1378,7 +1378,7 @@ static int __ham_alloc_pages(DBC *dbc, __ham_groupalloc_args *argp, DB_LSN *lsnp
 
     /* If the page exists, and it has been initialized, then we're done. */
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &pagep)) == 0) {
-        if (NUM_ENT(pagep) == 0 && IS_ZERO_LSN(pagep->lsn))
+        if (page_get_entries(pagep) == 0 && IS_ZERO_LSN(pagep->lsn))
             goto reinit_page;
         return (__memp_fput(mpf, ip, pagep, dbc->priority));
     }
@@ -1433,20 +1433,20 @@ int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     if ((ret = __ham_get_meta(rec.dbc)) != 0)
         goto out;
     meta = hcp->hdr;
-    cmp_n = log_compare(lsnp, &LSN(meta));
-    cmp_p = log_compare(&LSN(meta), &argp->meta_lsn);
+    cmp_n = log_compare(lsnp, page_lsn_ref(meta));
+    cmp_p = log_compare(page_lsn_ref(meta), &argp->meta_lsn);
 
     bucket = argp->slot == 0 ? 0 : 1 << (argp->slot - 1);
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
         meta = hcp->hdr;
         meta->spares[argp->slot] = argp->new - bucket;
-        LSN(meta) = *lsnp;
+        page_set_lsn(meta, *lsnp);
     } else if (cmp_n == 0 && !DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &hcp->hdr);
         meta = hcp->hdr;
         meta->spares[argp->slot] = argp->old - bucket;
-        LSN(meta) = argp->meta_lsn;
+        page_set_lsn(meta, argp->meta_lsn);
     }
     *lsnp = argp->prev_lsn;
     ret = __ham_release_meta(rec.dbc);
@@ -1727,9 +1727,9 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
      */
     did_alloc = groupgrow;
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->pagelsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->pagelsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->pagelsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->pagelsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
@@ -1869,8 +1869,8 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
             goto done;
     }
 
-    cmp_p = LOG_COMPARE(&LSN(mmeta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(mmeta), &argp->meta_lsn);
+    cmp_p = LOG_COMPARE(page_lsn_ref(mmeta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(mmeta), &argp->meta_lsn);
 
     /*
      * Basically, we used mpool to allocate a chunk of pages.
@@ -1887,7 +1887,7 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
             goto out;
         if (cmp_p == 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &mmeta);
-            LSN(mmeta) = *lsnp;
+            page_set_lsn(mmeta, *lsnp);
         }
     } else if (DB_UNDO(op)) {
         /*
@@ -1946,7 +1946,7 @@ static int __ham_alloc_pages_42(DBC *dbc, __ham_groupalloc_42_args *argp, DB_LSN
 
     /* If the page exists, and it has been initialized, then we're done. */
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &pagep)) == 0) {
-        if (NUM_ENT(pagep) == 0 && IS_ZERO_LSN(pagep->lsn))
+        if (page_get_entries(pagep) == 0 && IS_ZERO_LSN(pagep->lsn))
             goto reinit_page;
         if ((ret = __memp_fput(mpf, ip, pagep, dbc->priority)) != 0)
             return ret;

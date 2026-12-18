@@ -125,13 +125,13 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
     if ((ret = __db_vrfy_datapage(dbp, vdp, h, pgno, flags)) != 0)
         goto err;
 
-    if (TYPE(h) == P_IHEAP)
+    if (page_get_type(h) == P_IHEAP)
         /* Nothing to verify on a region page. */
         return 0;
 
     offtbl = HEAP_OFFSETTBL(dbp, h);
 
-    if ((ret = __os_malloc(dbp->env, NUM_ENT(h) * sizeof(db_indx_t), &offsets)) != 0)
+    if ((ret = __os_malloc(dbp->env, page_get_entries(h) * sizeof(db_indx_t), &offsets)) != 0)
         goto err;
 
     /*
@@ -144,7 +144,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
         if (offtbl[i] == 0)
             /* Unused index. */
             continue;
-        if (cnt >= NUM_ENT(h)) {
+        if (cnt >= page_get_entries(h)) {
             /* Unexpected entry in the offset table. */
             EPRINT((dbp->env,
                     DB_STR_A("1159", "Page %lu: incorrect number of entries in page's offset table",

@@ -103,8 +103,8 @@ int __bam_get_root_page(DBC *dbc, db_pgno_t *rootp, PAGE **pagep, uint32_t get_m
                 return 0;
             if (f_isset(dbc->flags, DBC_OPD) || !f_isset(dbc->dbp->flags, DB_AM_SUBDB) ||
                 (t->bt_root == root &&
-                 (LEVEL(*pagep) == LEAFLEVEL ||
-                  TYPE(*pagep) == (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO)) &&
+                 (page_get_level(*pagep) == LEAFLEVEL ||
+                  page_get_type(*pagep) == (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO)) &&
                  revision == dbc->dbp->mpf->mfp->revision)) {
                 *rootp = root;
                 return 0;
@@ -242,7 +242,7 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
     func = ((BTREE *)dbp->bt_internal)->bt_compare;
 
     /* The page must look like an internal Btree page above the leaves. */
-    if (psize <= p_overhead(dbp) || TYPE(h) != P_IBTREE || LEVEL(h) <= LEAFLEVEL)
+    if (psize <= p_overhead(dbp) || page_get_type(h) != P_IBTREE || page_get_level(h) <= LEAFLEVEL)
         return DB_MPOOL_RETRY;
 
     /*
@@ -250,8 +250,8 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
      * data (HOFFSET), and HOFFSET must be inside the page.  These two bounds
      * are what make every inp[] access below safe.
      */
-    nent = NUM_ENT(h);
-    hoff = HOFFSET(h);
+    nent = page_get_entries(h);
+    hoff = page_get_hf_offset(h);
     if (nent == 0 || hoff > psize || (uint32_t)p_overhead(dbp) + nent * sizeof(db_indx_t) > hoff)
         return DB_MPOOL_RETRY;
     inp = p_inp(dbp, h);
@@ -412,7 +412,7 @@ static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *
          * not an internal page above the leaves.  Stop when the child we
          * just selected is the leaf.
          */
-        if (LEVEL(h) == LEAFLEVEL + 1)
+        if (page_get_level(h) == LEAFLEVEL + 1)
             break;
     }
 
@@ -482,10 +482,10 @@ static int __bam_rsnap_refresh(DBC *dbc)
      */
     wired = 0;
     (void)__memp_wire(mpf, h, &wired);
-    lsn = LSN(h);
+    lsn = page_get_lsn(h);
     psize = dbp->pgsize;
     snap = NULL;
-    if (wired && TYPE(h) == P_IBTREE && psize != 0) {
+    if (wired && page_get_type(h) == P_IBTREE && psize != 0) {
         snap = malloc(sizeof(BAM_RSNAP) + psize);
         if (snap == NULL)
             ret = ENOMEM;
@@ -542,12 +542,12 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
         return DB_NOTFOUND;
 
     /* Racy read of the live root LSN; a torn read just forces a refresh. */
-    live = LSN((PAGE *)t->bt_rootpage);
+    live = page_get_lsn((PAGE *)t->bt_rootpage);
     if (live.file != snap->lsn.file || live.offset != snap->lsn.offset)
         return DB_NOTFOUND;
 
     cp = BAM_RSNAP_PAGE(snap);
-    if (TYPE(cp) != P_IBTREE)
+    if (page_get_type(cp) != P_IBTREE)
         return DB_NOTFOUND;
 
     /*
@@ -558,7 +558,7 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
     func = t->bt_compare;
     indx = 0;
     cmp = 1;
-    DB_BINARY_SEARCH_FOR(base, lim, NUM_ENT(cp), O_INDX)
+    DB_BINARY_SEARCH_FOR(base, lim, (*page_entries_ref(cp)), O_INDX)
     {
         DB_BINARY_SEARCH_INCR(indx, base, lim, O_INDX);
         if ((ret = __bam_cmp(dbc, key, cp, indx, func, &cmp)) != 0)
@@ -647,14 +647,14 @@ retry:
      * normal (non-snapshot) descent the root type is invariant, so keep the
      * assertion.
      */
-    if (flags_isset(flags, SR_SNAPSHOT) && TYPE(h) != P_IBTREE && TYPE(h) != P_IRECNO &&
-        TYPE(h) != P_LBTREE && TYPE(h) != P_LRECNO && TYPE(h) != P_LDUP) {
+    if (flags_isset(flags, SR_SNAPSHOT) && page_get_type(h) != P_IBTREE && page_get_type(h) != P_IRECNO &&
+        page_get_type(h) != P_LBTREE && page_get_type(h) != P_LRECNO && page_get_type(h) != P_LDUP) {
         (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
         (void)__LPUT(dbc, lock);
         return DB_NOTFOUND;
     }
-    DB_ASSERT(dbp->env, TYPE(h) == P_IBTREE || TYPE(h) == P_IRECNO || TYPE(h) == P_LBTREE ||
-                            TYPE(h) == P_LRECNO || TYPE(h) == P_LDUP);
+    DB_ASSERT(dbp->env, page_get_type(h) == P_IBTREE || page_get_type(h) == P_IRECNO || page_get_type(h) == P_LBTREE ||
+                            page_get_type(h) == P_LRECNO || page_get_type(h) == P_LDUP);
 
     /*
      * Wire the one common tree root so it stays resident: it is fetched by
@@ -671,8 +671,8 @@ retry:
      * Decide if we need to dirty and/or lock this page.
      * We must not hold the latch while we get the lock.
      */
-    if (!*stack && ((flags_isset(flags, SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
-                    LEVEL(h) == LEAFLEVEL || (flags_isset(flags, SR_START) && slevel == LEVEL(h)))) {
+    if (!*stack && ((flags_isset(flags, SR_PARENT) && (uint8_t)(slevel + 1) >= page_get_level(h)) ||
+                    page_get_level(h) == LEAFLEVEL || (flags_isset(flags, SR_START) && slevel == page_get_level(h)))) {
         *stack = 1;
         /* If we already have the write lock, we are done. */
         if (dbc->dbtype == DB_RECNO || f_isset(cp->flags, C_RECNUM)) {
@@ -687,7 +687,7 @@ retry:
          * write lock?  If not or we got the lock before latching
          * we are done.
          */
-        if (LEVEL(h) != LEAFLEVEL || flags_isset(flags, SR_WRITE)) {
+        if (page_get_level(h) != LEAFLEVEL || flags_isset(flags, SR_WRITE)) {
             lock_mode = DB_LOCK_WRITE;
             /* Drop the read lock if we got it above. */
             if ((ret = __LPUT(dbc, lock)) != 0)
@@ -746,8 +746,8 @@ retry:
          * While getting dirty or locked we need to drop the mutex
          * so someone else could get in and split the root.
          */
-        if (!((flags_isset(flags, SR_PARENT) && (uint8_t)(slevel + 1) >= LEVEL(h)) ||
-              LEVEL(h) == LEAFLEVEL || (flags_isset(flags, SR_START) && slevel == LEVEL(h)))) {
+        if (!((flags_isset(flags, SR_PARENT) && (uint8_t)(slevel + 1) >= page_get_level(h)) ||
+              page_get_level(h) == LEAFLEVEL || (flags_isset(flags, SR_START) && slevel == page_get_level(h)))) {
             /* Someone else split the root, start over. */
             ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             h = NULL;
@@ -944,7 +944,7 @@ retry:
     lock_mode = cp->csp->lock_mode;
     get_mode = lock_mode == DB_LOCK_WRITE ? DB_MPOOL_DIRTY : 0;
     h = cp->csp->page;
-    root_pgno = pg = PGNO(h);
+    root_pgno = pg = page_get_pgno(h);
     lock = cp->csp->lock;
     set_stack = stack;
     /*
@@ -966,7 +966,7 @@ retry:
      * just return the root.  This can happen if the tree
      * collapses while we are trying to lock the root.
      */
-    if (!flags_isset(flags, SR_START) && LEVEL(h) < slevel)
+    if (!flags_isset(flags, SR_START) && page_get_level(h) < slevel)
         goto done;
 
     BT_STK_CLR(cp);
@@ -992,8 +992,8 @@ retry:
     if (from_opt) {
         int valid;
 
-        valid = __memp_fget_opt_valid(&opt_parent) && LEVEL(h) == LEAFLEVEL &&
-                (TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP);
+        valid = __memp_fget_opt_valid(&opt_parent) && page_get_level(h) == LEAFLEVEL &&
+                (page_get_type(h) == P_LBTREE || page_get_type(h) == P_LDUP);
         __memp_fget_opt_release(env, dbc->thread_info, &opt_parent);
         if (!valid) {
             __bam_opt_invalid++;
@@ -1019,7 +1019,7 @@ retry:
     if (from_snap) {
         DB_LSN now;
 
-        now = LSN((PAGE *)t->bt_rootpage);
+        now = page_get_lsn((PAGE *)t->bt_rootpage);
         if (now.file != snap_lsn.file || now.offset != snap_lsn.offset) {
             if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
                 goto err;
@@ -1038,7 +1038,7 @@ retry:
                                  : t->bt_compare;
 
     for (;;) {
-        if (TYPE(h) == P_LBTREE)
+        if (page_get_type(h) == P_LBTREE)
             adjust = P_INDX;
         else {
             /*
@@ -1047,9 +1047,9 @@ retry:
              * but we must be sure we get to one.  If the page
              * is not populated enough lock it.
              */
-            if (TYPE(h) != P_LDUP && NUM_ENT(h) == 0) {
+            if (page_get_type(h) != P_LDUP && page_get_entries(h) == 0) {
                 getlock = 1;
-                level = LEVEL(h) + 1;
+                level = page_get_level(h) + 1;
                 if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
                     goto err;
                 goto lock_next;
@@ -1058,14 +1058,14 @@ retry:
         }
         inp = p_inp(dbp, h);
         if (flags_isset(flags, SR_MIN | SR_MAX)) {
-            if (flags_isset(flags, SR_MIN) || NUM_ENT(h) == 0)
+            if (flags_isset(flags, SR_MIN) || page_get_entries(h) == 0)
                 indx = 0;
-            else if (TYPE(h) == P_LBTREE)
-                indx = NUM_ENT(h) - 2;
+            else if (page_get_type(h) == P_LBTREE)
+                indx = page_get_entries(h) - 2;
             else
-                indx = NUM_ENT(h) - 1;
+                indx = page_get_entries(h) - 1;
 
-            if (LEVEL(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && LEVEL(h) == slevel)) {
+            if (page_get_level(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && page_get_level(h) == slevel)) {
                 if (flags_isset(flags, SR_NEXT))
                     goto get_next;
                 goto found;
@@ -1079,13 +1079,13 @@ retry:
          * page, they're an index per page item.  If we find an exact
          * match on a leaf page, we're done.
          */
-        DB_BINARY_SEARCH_FOR(base, lim, NUM_ENT(h), adjust)
+        DB_BINARY_SEARCH_FOR(base, lim, (*page_entries_ref(h)), adjust)
         {
             DB_BINARY_SEARCH_INCR(indx, base, lim, adjust);
             if ((ret = __bam_cmp(dbc, key, h, indx, func, &cmp)) != 0)
                 goto err;
             if (cmp == 0) {
-                if (LEVEL(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && LEVEL(h) == slevel)) {
+                if (page_get_level(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && page_get_level(h) == slevel)) {
                     if (flags_isset(flags, SR_NEXT))
                         goto get_next;
                     goto found;
@@ -1104,7 +1104,7 @@ retry:
          * return base as the "found" value.
          * Delete only deletes exact matches.
          */
-        if (LEVEL(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && LEVEL(h) == slevel)) {
+        if (page_get_level(h) == LEAFLEVEL || (!flags_isset(flags, SR_START) && page_get_level(h) == slevel)) {
             *exactp = 0;
 
             if (flags_isset(flags, SR_EXACT)) {
@@ -1128,13 +1128,13 @@ get_next: /*
                  * The caller could have asked for a NEXT
                  * at the root if the tree recently collapsed.
                  */
-                if (PGNO(h) == root_pgno) {
+                if (page_get_pgno(h) == root_pgno) {
                     ret = DB_NOTFOUND;
                     goto err;
                 }
 
                 indx = cp->sp->indx + 1;
-                if (indx == NUM_ENT(cp->sp->page)) {
+                if (indx == page_get_entries(cp->sp->page)) {
                     ret = DB_NOTFOUND;
                     cp->csp++;
                     goto err;
@@ -1158,7 +1158,7 @@ get_next: /*
                     lock_init(&lock);
                     h = cp->sp->page;
                     pg = get_binternal(dbp, h, indx)->pgno;
-                    level = LEVEL(h);
+                    level = page_get_level(h);
                     h = NULL;
                     goto lock_next;
                 } else {
@@ -1210,14 +1210,14 @@ next:
                 recno += get_binternal(dbp, h, i)->nrecs;
 
         pg = get_binternal(dbp, h, indx)->pgno;
-        level = LEVEL(h);
+        level = page_get_level(h);
 
         /* See if we are at the level to start stacking. */
         if (flags_isset(flags, SR_START) && slevel == level)
             set_stack = stack = 1;
 
         if (flags_isset(flags, SR_STK_ONLY)) {
-            if (slevel == LEVEL(h)) {
+            if (slevel == page_get_level(h)) {
                 BT_STK_NUM(env, cp, h, indx, ret);
                 if ((t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 && ret == 0)
                     ret = t_ret;
@@ -1237,7 +1237,7 @@ next:
                     goto err;
                 goto done;
             }
-            if (flags_isset(flags, SR_DEL) && NUM_ENT(h) > 1) {
+            if (flags_isset(flags, SR_DEL) && page_get_entries(h) > 1) {
                 /*
                  * There was a page with a singleton pointer
                  * to a non-empty subtree.
@@ -1292,7 +1292,7 @@ next:
              * edge, then drop the subtree.
              */
 
-            if ((flags_isset(flags, SR_DEL) && NUM_ENT(h) == 1)) {
+            if ((flags_isset(flags, SR_DEL) && page_get_entries(h) == 1)) {
                 /*
                  * We are pushing the things on the stack,
                  * set the stack variable now to indicate this
@@ -1319,7 +1319,7 @@ next:
              */
 do_del:
                 if (cp->csp->page != NULL) {
-                    if (flags_isset(flags, SR_NEXT) && indx == NUM_ENT(h) - 1)
+                    if (flags_isset(flags, SR_NEXT) && indx == page_get_entries(h) - 1)
                         cp->csp++;
                     else if ((ret = __bam_stkrel(dbc, STK_NOLOCK)) != 0)
                         goto err;
@@ -1434,10 +1434,10 @@ lock_next:
                 /*
                  * Check for right level and page type.
                  */
-                if (ret != 0 || LEVEL(h) != level - 1 ||
-                    (LEVEL(h) == LEAFLEVEL
-                         ? TYPE(h) != (dbc->dbtype == DB_BTREE ? P_LBTREE : P_LRECNO)
-                         : TYPE(h) != (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO))) {
+                if (ret != 0 || page_get_level(h) != level - 1 ||
+                    (page_get_level(h) == LEAFLEVEL
+                         ? page_get_type(h) != (dbc->dbtype == DB_BTREE ? P_LBTREE : P_LRECNO)
+                         : page_get_type(h) != (dbc->dbtype == DB_BTREE ? P_IBTREE : P_IRECNO))) {
 drop_lock:
                     ret = __LPUT(dbc, saved_lock);
                     if (ret != 0)
@@ -1481,7 +1481,7 @@ skip_lock:
          * (The lock-retry path above already enforces LEVEL(h)==level-1;
          * this guards the common latch-coupling fast path.)
          */
-        if (LEVEL(h) >= level) {
+        if (page_get_level(h) >= level) {
             (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             h = NULL;
             ret = DB_PAGE_NOTFOUND;
@@ -1508,9 +1508,9 @@ found:
      * all duplicate sets that are not on overflow pages exist on a
      * single leaf page.
      */
-    if (TYPE(h) == P_LBTREE && NUM_ENT(h) > P_INDX) {
+    if (page_get_type(h) == P_LBTREE && page_get_entries(h) > P_INDX) {
         if (flags_isset(flags, SR_DUPLAST))
-            while (indx < (db_indx_t)(NUM_ENT(h) - P_INDX) && inp[indx] == inp[indx + P_INDX])
+            while (indx < (db_indx_t)(page_get_entries(h) - P_INDX) && inp[indx] == inp[indx + P_INDX])
                 indx += P_INDX;
         else if (flags_isset(flags, SR_DUPFIRST))
             while (indx > 0 && inp[indx] == inp[indx - P_INDX])
@@ -1525,14 +1525,14 @@ found:
      */
     DB_ASSERT(env, recnop == NULL || flags_isset(flags, SR_DELNO));
     if (flags_isset(flags, SR_DELNO)) {
-        deloffset = TYPE(h) == P_LBTREE ? O_INDX : 0;
+        deloffset = page_get_type(h) == P_LBTREE ? O_INDX : 0;
         if (flags_isset(flags, SR_DUPLAST))
             while (b_disset(get_bkeydata(dbp, h, indx + deloffset)->type) && indx > 0 &&
                    inp[indx] == inp[indx - adjust])
                 indx -= adjust;
         else
             while (b_disset(get_bkeydata(dbp, h, indx + deloffset)->type) &&
-                   indx < (db_indx_t)(NUM_ENT(h) - adjust) && inp[indx] == inp[indx + adjust])
+                   indx < (db_indx_t)(page_get_entries(h) - adjust) && inp[indx] == inp[indx + adjust])
                 indx += adjust;
 
         /*
@@ -1551,7 +1551,7 @@ found:
          * duplicates and record numbers in the same tree.
          */
         if (recnop != NULL) {
-            DB_ASSERT(env, TYPE(h) == P_LBTREE);
+            DB_ASSERT(env, page_get_type(h) == P_LBTREE);
 
             for (i = 0; i < indx; i += P_INDX)
                 if (!b_disset(get_bkeydata(dbp, h, i + O_INDX)->type))

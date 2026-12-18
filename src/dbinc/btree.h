@@ -78,8 +78,8 @@ typedef struct __epg EPG;
  */
 #define INVALID_ORDER 0
 
-#define ISINTERNAL(p) (TYPE(p) == P_IBTREE || TYPE(p) == P_IRECNO)
-#define ISLEAF(p) (TYPE(p) == P_LBTREE || TYPE(p) == P_LRECNO || TYPE(p) == P_LDUP)
+#define ISINTERNAL(p) (page_get_type(p) == P_IBTREE || page_get_type(p) == P_IRECNO)
+#define ISLEAF(p) (page_get_type(p) == P_LBTREE || page_get_type(p) == P_LRECNO || page_get_type(p) == P_LDUP)
 
 /* Flags for __bam_cadjust_log(). */
 #define CAD_UPDATEROOT 0x01 /* Root page count was updated. */
@@ -189,7 +189,7 @@ struct __epg {
         if ((ret = ((c)->csp == (c)->esp ? __bam_stkgrow(env, c) : 0)) == 0) {                     \
             (c)->csp->page = pagep;                                                                \
             (c)->csp->indx = (page_indx);                                                          \
-            (c)->csp->entries = NUM_ENT(pagep);                                                    \
+            (c)->csp->entries = page_get_entries(pagep);                                                    \
             (c)->csp->lock = l;                                                                    \
             (c)->csp->lock_mode = mode;                                                            \
         }                                                                                          \
@@ -206,7 +206,7 @@ struct __epg {
         if ((ret = ((c)->csp == (c)->esp ? __bam_stkgrow(env, c) : 0)) == 0) {                     \
             (c)->csp->page = NULL;                                                                 \
             (c)->csp->indx = (page_indx);                                                          \
-            (c)->csp->entries = NUM_ENT(pagep);                                                    \
+            (c)->csp->entries = page_get_entries(pagep);                                                    \
             lock_init(&((c)->csp->lock));                                                             \
             (c)->csp->lock_mode = DB_LOCK_NG;                                                      \
         }                                                                                          \

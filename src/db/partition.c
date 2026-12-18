@@ -1300,8 +1300,8 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
                            &h)) != 0)
         goto c_err;
 
-    my_elems = NUM_ENT(h);
-    my_levels = LEVEL(h);
+    my_elems = page_get_entries(h);
+    my_levels = page_get_level(h);
     max_levels = my_levels;
 
     if ((ret = __memp_fput(new_dbc->dbp->mpf, new_dbc->thread_info, h, new_dbc->priority)) != 0)
@@ -1327,8 +1327,8 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
                                &h)) != 0)
             goto c_err;
 
-        elems = NUM_ENT(h);
-        levels = LEVEL(h);
+        elems = page_get_entries(h);
+        levels = page_get_level(h);
         if (levels == 1)
             elems /= 2;
 

@@ -192,7 +192,7 @@ int __ham_31_hash(DB *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * 
     int ret;
 
     ret = 0;
-    for (indx = 0; indx < NUM_ENT(h); indx += 2) {
+    for (indx = 0; indx < page_get_entries(h); indx += 2) {
         hk = (HKEYDATA *)H_PAIRDATA(dbp, h, indx);
         if (HPAGE_PTYPE(hk) == H_OFFDUP) {
             memcpy(&pgno, HOFFDUP_PGNO(hk), sizeof(db_pgno_t));

@@ -99,7 +99,7 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
             f_set(&dbp->flags, DB_AM_DUPSORT);
         if (f_isset(dbmeta->flags, DB_HASH_SUBDB))
             f_set(&dbp->flags, DB_AM_SUBDB);
-        if (PGNO(hcp->hdr) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER) &&
+        if (page_get_pgno(hcp->hdr) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER) &&
             (txn == NULL || !f_isset(txn->flags, TXN_SNAPSHOT)) &&
             (ret = __memp_set_last_pgno(dbp->mpf, dbmeta->last_pgno)) != 0)
             goto err;
@@ -477,7 +477,7 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
         && txn != NULL
 #endif
     )
-        if ((ret = __ham_groupalloc_log(mdbp, txn, &LSN(mmeta), 0, &LSN(mmeta), meta->spares[0],
+        if ((ret = __ham_groupalloc_log(mdbp, txn, page_lsn_ref(mmeta), 0, page_lsn_ref(mmeta), meta->spares[0],
                                         meta->max_bucket + 1, 0, mmeta->last_pgno)) != 0)
             goto err;
 
@@ -496,7 +496,7 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 
     mmeta->last_pgno = lpgno;
     page_init(h, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
-    LSN(h) = LSN(mmeta);
+    page_set_lsn(h, page_get_lsn(mmeta));
     if ((ret = __memp_fput(mpf, ip, h, dbc->priority)) != 0)
         goto err;
 

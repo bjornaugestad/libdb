@@ -213,7 +213,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
             goto err;
 
         /* Free the root on the master db if it was created. */
-        if (TYPE(p) == P_BTREEMETA && ((BTMETA *)p)->root != PGNO_INVALID) {
+        if (page_get_type(p) == P_BTREEMETA && ((BTMETA *)p)->root != PGNO_INVALID) {
             if ((ret = __memp_fget(mdbp->mpf, &((BTMETA *)p)->root, ip, dbc->txn, DB_MPOOL_DIRTY,
                                    &r)) != 0)
                 goto err;
@@ -313,7 +313,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
         }
         if ((ret = __db_new(dbc, type == DB_HASH ? P_HASHMETA : P_BTREEMETA, NULL, &p)) != 0)
             goto err;
-        sdbp->meta_pgno = PGNO(p);
+        sdbp->meta_pgno = page_get_pgno(p);
 
         /*
          * XXX
@@ -321,7 +321,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
          * hasn't been converted to/from opposite endian architectures.
          * Do it explicitly, now.
          */
-        t_pgno = PGNO(p);
+        t_pgno = page_get_pgno(p);
         DB_HTONL_SWAP(env, &t_pgno);
         memset(&ndata, 0, sizeof(ndata));
         ndata.data = &t_pgno;

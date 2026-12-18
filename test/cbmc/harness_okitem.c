@@ -120,8 +120,16 @@ typedef struct _db_page {
     uint8_t type;       /*    25 */
 } PAGE;
 #define SIZEOF_PAGE 26
-#define NUM_ENT(p) (((PAGE *)p)->entries)
-#define TYPE(p) (((PAGE *)p)->type)
+static inline db_indx_t page_get_entries(const void *pg)
+{
+    return ((const PAGE *)pg)->entries;
+}
+
+static inline uint8_t page_get_type(const void *pg)
+{
+    return ((const PAGE *)pg)->type;
+}
+
 
 typedef struct __pg_chksum {
     uint8_t unused[2];
@@ -225,7 +233,7 @@ uint32_t indx;
     pgsize = dbp->pgsize;
     inp = p_inp(dbp, h);
 
-    if (TYPE(h) == P_HEAP) {
+    if (page_get_type(h) == P_HEAP) {
         if (indx > HEAP_HIGHINDX(h))
             return DB_PAGE_NOTFOUND;
         off = inp[indx];
@@ -238,17 +246,17 @@ uint32_t indx;
         return 0;
     }
 
-    if (indx >= NUM_ENT(h))
+    if (indx >= page_get_entries(h))
         return DB_PAGE_NOTFOUND;
 
     off = inp[indx];
     if ((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) > pgsize)
         return DB_PAGE_NOTFOUND;
-    if ((size_t)off < (size_t)((uint8_t *)(inp + NUM_ENT(h)) - (uint8_t *)h) ||
+    if ((size_t)off < (size_t)((uint8_t *)(inp + page_get_entries(h)) - (uint8_t *)h) ||
         (size_t)off >= pgsize)
         return DB_PAGE_NOTFOUND;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
         if ((size_t)off + 1 > pgsize)
@@ -309,14 +317,14 @@ void harness(void)
 
     /* Constrain the page type to one of the leaf types okitem handles
      * (the __db_ret caller only invokes okitem for these). */
-    __CPROVER_assume(TYPE(h) == P_HASH_UNSORTED || TYPE(h) == P_HASH || TYPE(h) == P_HEAP ||
-                     TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO);
+    __CPROVER_assume(page_get_type(h) == P_HASH_UNSORTED || page_get_type(h) == P_HASH || page_get_type(h) == P_HEAP ||
+                     page_get_type(h) == P_LBTREE || page_get_type(h) == P_LDUP || page_get_type(h) == P_LRECNO);
 
     /* A real page never claims more entries than could fit; bound NUM_ENT so
      * okitem's end-pointer arithmetic (inp + NUM_ENT(h)) stays within the
      * page object (avoids CBMC flagging out-of-object POINTER FORMATION,
      * which is a modelling artifact, not the OOB-read safety property). */
-    __CPROVER_assume(NUM_ENT(h) <= PGSIZE);
+    __CPROVER_assume(page_get_entries(h) <= PGSIZE);
 
     /* Index is bounded; the caller passes a page index. */
     __CPROVER_assume(indx < PGSIZE);
@@ -353,7 +361,7 @@ void harness(void)
         size_t len;
         off = inp[indx];
 
-        if (TYPE(h) == P_HEAP) {
+        if (page_get_type(h) == P_HEAP) {
             HEAPHDR *hdr = (HEAPHDR *)((uint8_t *)h + off);
             /* Split records are copied out elsewhere; okitem skips
              * their size check, so we do too. */
@@ -363,7 +371,7 @@ void harness(void)
             data = (uint8_t *)hdr + sizeof(HEAPHDR);
             __CPROVER_assert(__CPROVER_r_ok(data, len),
                              "okitem-safe HEAP: __db_ret data read on-page");
-        } else if (TYPE(h) == P_HASH || TYPE(h) == P_HASH_UNSORTED) {
+        } else if (page_get_type(h) == P_HASH || page_get_type(h) == P_HASH_UNSORTED) {
             uint8_t *hk = (uint8_t *)h + off;
             if (HPAGE_PTYPE(hk) == H_OFFPAGE) {
                 /* __db_ret copies out sizeof(HOFFPAGE) then

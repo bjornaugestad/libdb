@@ -45,7 +45,7 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
      * assume btree/hash inp[] layout and would wrongly reject legal heap
      * indexes and offsets.
      */
-    if (TYPE(h) == P_HEAP) {
+    if (page_get_type(h) == P_HEAP) {
         if (indx > HEAP_HIGHINDX(h))
             return DB_PAGE_NOTFOUND;
         off = inp[indx];
@@ -65,7 +65,7 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
     }
 
     /* The index must be one of the entries the page claims to hold. */
-    if (indx >= NUM_ENT(h))
+    if (indx >= page_get_entries(h))
         return DB_PAGE_NOTFOUND;
 
     /*
@@ -75,11 +75,11 @@ static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
     off = inp[indx];
     if ((size_t)((uint8_t *)(inp + indx + 1) - (uint8_t *)h) > pgsize)
         return DB_PAGE_NOTFOUND;
-    if ((size_t)off < (size_t)((uint8_t *)(inp + NUM_ENT(h)) - (uint8_t *)h) ||
+    if ((size_t)off < (size_t)((uint8_t *)(inp + page_get_entries(h)) - (uint8_t *)h) ||
         (size_t)off >= pgsize)
         return DB_PAGE_NOTFOUND;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
         /*
@@ -147,12 +147,12 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
      * before trusting any of its length/offset fields.  Only the leaf
      * item types that __db_ret reads below are checked.
      */
-    if ((TYPE(h) == P_HASH_UNSORTED || TYPE(h) == P_HASH || TYPE(h) == P_HEAP ||
-         TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO) &&
+    if ((page_get_type(h) == P_HASH_UNSORTED || page_get_type(h) == P_HASH || page_get_type(h) == P_HEAP ||
+         page_get_type(h) == P_LBTREE || page_get_type(h) == P_LDUP || page_get_type(h) == P_LRECNO) &&
         __db_ret_okitem(dbp, h, indx) != 0)
         return DB_PAGE_NOTFOUND;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
         hk = p_entry(dbp, h, indx);

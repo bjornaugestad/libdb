@@ -152,12 +152,12 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
         newnext = h->next_pgno;
         lsn = h->lsn;
         extend = 0;
-        DB_ASSERT(env, TYPE(h) == P_INVALID);
+        DB_ASSERT(env, page_get_type(h) == P_INVALID);
 
-        if (TYPE(h) != P_INVALID) {
+        if (page_get_type(h) != P_INVALID) {
             __db_errx(env,
                       DB_STR_A("0689", "%s page %lu is on free list with type %lu", "%s %lu %lu"),
-                      dbp->fname, (u_long)PGNO(h), (u_long)TYPE(h));
+                      dbp->fname, (u_long)page_get_pgno(h), (u_long)page_get_type(h));
             return (__env_panic(env, EINVAL));
         }
     }
@@ -170,11 +170,11 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
      * mpool to extend the file.
      */
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __db_pg_alloc_log(dbp, dbc->txn, &LSN(meta), 0, &LSN(meta), PGNO_BASE_MD, &lsn,
+        if ((ret = __db_pg_alloc_log(dbp, dbc->txn, page_lsn_ref(meta), 0, page_lsn_ref(meta), PGNO_BASE_MD, &lsn,
                                      pgno, (uint32_t)type, newnext, meta->last_pgno)) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(LSN(meta));
+        LSN_NOT_LOGGED((*page_lsn_ref(meta)));
 
     meta->free = newnext;
 
@@ -195,7 +195,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
          */
         __txn_add_fe_watermark(dbc->txn, dbp, h->pgno);
     }
-    LSN(h) = LSN(meta);
+    page_set_lsn(h, page_get_lsn(meta));
 
     if (hash == 0 && (ret = __memp_fput(mpf, dbc->thread_info, meta, dbc->priority)) != 0)
         goto err;
@@ -318,7 +318,7 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
      * Assign lsnp here so it always initialized when
      * HAVE_FTRUNCATE is not defined.
      */
-    lsnp = &LSN(meta);
+    lsnp = page_lsn_ref(meta);
 
     DB_ASSERT(dbp->env, h->pgno != next_pgno);
 
@@ -371,13 +371,13 @@ no_sort:
 #endif
             if ((ret = __memp_dirty(mpf, &meta, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             goto err1;
-        lsnp = &LSN(meta);
+        lsnp = page_lsn_ref(meta);
     } else {
         pgno = prev_pgno;
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &prev)) != 0)
             goto err1;
-        next_pgno = NEXT_PGNO(prev);
-        lsnp = &LSN(prev);
+        next_pgno = page_get_next_pgno(prev);
+        lsnp = page_lsn_ref(prev);
     }
 
     /*
@@ -408,8 +408,8 @@ no_sort:
         case P_LDUP:
             if (h->entries > 0 && (h->pgno == last_pgno || !flags_isset(flags, DB_LOG_NO_DATA))) {
                 ldbt.size += h->entries * sizeof(db_indx_t);
-                ddbt.data = (uint8_t *)h + HOFFSET(h);
-                ddbt.size = dbp->pgsize - HOFFSET(h);
+                ddbt.data = (uint8_t *)h + page_get_hf_offset(h);
+                ddbt.size = dbp->pgsize - page_get_hf_offset(h);
                 if ((ret = __db_pg_freedata_log(dbp, dbc->txn, lsnp, lflag, h->pgno, lsnp, pgno,
                                                 &ldbt, next_pgno, last_pgno, &ddbt)) != 0)
                     goto err1;
@@ -450,7 +450,7 @@ logged:
         if (atomic_read(&mpf->mfp->multiversion) &&
             (ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             goto err1;
-        LSN(h) = *lsnp;
+        page_set_lsn(h, *lsnp);
         page_init(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
         if ((ret = __memp_fput(mpf, dbc->thread_info, h, DB_PRIORITY_VERY_LOW)) != 0)
             goto err1;
@@ -480,7 +480,7 @@ logged:
          */
         if ((ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             goto err1;
-        LSN(h) = *lsnp;
+        page_set_lsn(h, *lsnp);
         page_init(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
 #ifdef DIAGNOSTIC
         memset((uint8_t *)h + p_overhead(dbp), CLEAR_BYTE, dbp->pgsize - p_overhead(dbp));
@@ -488,7 +488,7 @@ logged:
         if (prev_pgno == PGNO_INVALID)
             meta->free = h->pgno;
         else
-            NEXT_PGNO(prev) = h->pgno;
+            page_set_next_pgno(prev, h->pgno);
     }
 
     /* Discard the metadata or previous page. */
@@ -637,12 +637,12 @@ again:
 
         ZERO_LSN(null_lsn);
         if ((ret = __db_pg_trunc_log(dbp, dbc->txn, lsnp, last == 1 ? DB_FLUSH : 0, PGNO_BASE_MD,
-                                     lsnp, h != NULL ? PGNO(h) : PGNO_INVALID,
-                                     h != NULL ? &LSN(h) : &null_lsn, free_pgno, lpgno, &ddbt)) !=
+                                     lsnp, h != NULL ? page_get_pgno(h) : PGNO_INVALID,
+                                     h != NULL ? page_lsn_ref(h) : &null_lsn, free_pgno, lpgno, &ddbt)) !=
             0)
             goto err;
         if (h != NULL) {
-            LSN(h) = *lsnp;
+            page_set_lsn(h, *lsnp);
             if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
                 goto err;
         }
@@ -661,7 +661,7 @@ again:
             goto err;
         }
         if (in_recovery) {
-            if (LOG_COMPARE(&LSN(h), &lp->lsn) == 0) {
+            if (LOG_COMPARE(page_lsn_ref(h), &lp->lsn) == 0) {
                 if ((ret = __memp_dirty(mpf, &h, dbc->thread_info, txn, dbp->priority, 0)) != 0) {
                     (void)__memp_fput(mpf, dbc->thread_info, h, dbp->priority);
                     goto err;
@@ -671,12 +671,12 @@ again:
         }
 
         if (lp == &list[tpoint - 1])
-            NEXT_PGNO(h) = PGNO_INVALID;
+            page_set_next_pgno(h, PGNO_INVALID);
         else
-            NEXT_PGNO(h) = lp[1].pgno;
-        DB_ASSERT(mpf->env, NEXT_PGNO(h) < *last_pgno);
+            page_set_next_pgno(h, lp[1].pgno);
+        DB_ASSERT(mpf->env, page_get_next_pgno(h) < *last_pgno);
 
-        LSN(h) = *lsnp;
+        page_set_lsn(h, *lsnp);
 skip:
         if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbp->priority)) != 0)
             goto err;
@@ -776,9 +776,9 @@ int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags 
             goto err;
 
         lp->pgno = pgno;
-        lp->next_pgno = NEXT_PGNO(h);
-        lp->lsn = LSN(h);
-        pgno = NEXT_PGNO(h);
+        lp->next_pgno = page_get_next_pgno(h);
+        lp->lsn = page_get_lsn(h);
+        pgno = page_get_next_pgno(h);
         if ((ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0)
             goto err;
         lp++;
@@ -792,7 +792,7 @@ int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags 
     __db_freelist_sort(list, nelems);
 
     if ((ret = __db_pg_truncate(dbc, txn, list, c_data, &nelems, meta->free, &meta->last_pgno,
-                                &LSN(meta), 0)) != 0)
+                                page_lsn_ref(meta), 0)) != 0)
         goto err;
 
     if (nelems == 0)
@@ -870,8 +870,8 @@ static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *li
             pp->pgno = *lp;
             if ((ret = __memp_fget(mpf, lp, dbc->thread_info, dbc->txn, 0, &pg)) != 0)
                 goto err;
-            pp->lsn = LSN(pg);
-            pp->next_pgno = NEXT_PGNO(pg);
+            pp->lsn = page_get_lsn(pg);
+            pp->next_pgno = page_get_next_pgno(pg);
             if ((ret = __memp_fput(mpf, dbc->thread_info, pg, DB_PRIORITY_VERY_LOW)) != 0)
                 goto err;
             pg = NULL;
@@ -905,13 +905,13 @@ again:
                                     &pg)) != 0)
             goto err;
 
-        if ((ret = __db_pg_trunc_log(dbp, dbc->txn, &LSN(meta), last == 1 ? DB_FLUSH : 0,
-                                     PGNO(meta), &LSN(meta), pg != NULL ? PGNO(pg) : PGNO_INVALID,
-                                     pg != NULL ? &LSN(pg) : &null_lsn, free_pgno, lpgno, &ddbt)) !=
+        if ((ret = __db_pg_trunc_log(dbp, dbc->txn, page_lsn_ref(meta), last == 1 ? DB_FLUSH : 0,
+                                     page_get_pgno(meta), page_lsn_ref(meta), pg != NULL ? page_get_pgno(pg) : PGNO_INVALID,
+                                     pg != NULL ? page_lsn_ref(pg) : &null_lsn, free_pgno, lpgno, &ddbt)) !=
             0)
             goto err;
         if (pg != NULL) {
-            LSN(pg) = LSN(meta);
+            page_set_lsn(pg, page_get_lsn(meta));
             if (pg != last_free &&
                 (ret = __memp_fput(mpf, dbc->thread_info, pg, DB_PRIORITY_VERY_LOW)) != 0)
                 goto err;
@@ -920,7 +920,7 @@ again:
         if (last == 0)
             goto again;
     } else
-        LSN_NOT_LOGGED(LSN(meta));
+        LSN_NOT_LOGGED((*page_lsn_ref(meta)));
 
     if ((ret = __memp_fput(mpf, dbc->thread_info, h, DB_PRIORITY_VERY_LOW)) != 0)
         goto err;
@@ -932,7 +932,7 @@ again:
     if (start == 0)
         meta->free = PGNO_INVALID;
     else {
-        NEXT_PGNO(last_free) = PGNO_INVALID;
+        page_set_next_pgno(last_free, PGNO_INVALID);
         if ((ret = __memp_fput(mpf, dbc->thread_info, last_free, dbc->priority)) != 0)
             goto err;
         last_free = NULL;
@@ -1176,7 +1176,7 @@ int __db_has_pagelock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, PAGE *pa
     case P_IHEAP:
         return 0;
     case P_HASH:
-        if (PREV_PGNO(pagep) != PGNO_INVALID)
+        if (page_get_prev_pgno(pagep) != PGNO_INVALID)
             return 0;
         break;
     default:

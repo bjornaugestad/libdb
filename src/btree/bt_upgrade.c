@@ -102,7 +102,7 @@ int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *
     int ret;
 
     ret = 0;
-    for (indx = O_INDX; indx < NUM_ENT(h); indx += P_INDX) {
+    for (indx = O_INDX; indx < page_get_entries(h); indx += P_INDX) {
         bk = get_bkeydata(dbp, h, indx);
         if (b_type(bk->type) == B_DUPLICATE) {
             pgno = get_boverflow(dbp, h, indx)->pgno;

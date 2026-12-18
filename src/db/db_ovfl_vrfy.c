@@ -77,7 +77,7 @@ int __db_vrfy_overflow(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     }
 
     /* Just store for now. */
-    pip->olen = HOFFSET(h);
+    pip->olen = page_get_hf_offset(h);
 
 err:
     if ((t_ret = __db_vrfy_putpageinfo(dbp->env, vdp, pip)) != 0)
@@ -295,10 +295,10 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
         if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             return ret;
 
-        if (PREV_PGNO(h) == PGNO_INVALID || !IS_VALID_PGNO(PREV_PGNO(h)))
+        if (page_get_prev_pgno(h) == PGNO_INVALID || !IS_VALID_PGNO((*page_prev_pgno_ref(h))))
             break;
 
-        pgno = PREV_PGNO(h);
+        pgno = page_get_prev_pgno(h);
 
         if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
             return ret;
@@ -323,7 +323,7 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
          * Make sure it's really an overflow page, unless we're
          * being aggressive, in which case we pretend it is.
          */
-        if (!flags_isset(flags, DB_AGGRESSIVE) && TYPE(h) != P_OVERFLOW) {
+        if (!flags_isset(flags, DB_AGGRESSIVE) && page_get_type(h) != P_OVERFLOW) {
             ret = DB_VERIFY_BAD;
             break;
         }
@@ -348,7 +348,7 @@ int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *bu
 
         memcpy(dest, src, bytes);
 
-        pgno = NEXT_PGNO(h);
+        pgno = page_get_next_pgno(h);
 
         if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
             break;

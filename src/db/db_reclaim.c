@@ -37,7 +37,7 @@ int __db_traverse_big(DBC *dbc, db_pgno_t pgno, int (*callback)(DBC *, PAGE *, v
          * If we are freeing pages only process the overflow
          * chain if the head of the chain has a refcount of 1.
          */
-        pgno = NEXT_PGNO(p);
+        pgno = page_get_next_pgno(p);
         if (callback == __db_truncate_callback && OV_REF(p) != 1)
             pgno = PGNO_INVALID;
         if ((ret = callback(dbc, p, cookie, &did_put)) == 0 && !did_put)
@@ -68,7 +68,7 @@ int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
      * the free.
      */
     if ((dbp->type == DB_BTREE || dbp->type == DB_RECNO) &&
-        PGNO(p) == ((BTREE *)dbp->bt_internal)->bt_root)
+        page_get_pgno(p) == ((BTREE *)dbp->bt_internal)->bt_root)
         return 0;
     if ((ret = __db_free(dbc, p, *(uint32_t *)cookie)) != 0)
         return ret;
@@ -92,13 +92,13 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
     uint32_t *countp;
     int ret;
 
-    top = NUM_ENT(p);
+    top = page_get_entries(p);
     dbp = dbc->dbp;
     mpf = dbp->mpf;
     countp = cookie;
     *putp = 1;
 
-    switch (TYPE(p)) {
+    switch (page_get_type(p)) {
     case P_LBTREE:
         /* Skip for off-page duplicates and deleted items. */
         for (indx = 0; indx < top; indx += P_INDX) {
@@ -110,7 +110,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
     case P_IBTREE:
     case P_IRECNO:
     case P_INVALID:
-        if (dbp->type != DB_HASH && ((BTREE *)dbp->bt_internal)->bt_root == PGNO(p)) {
+        if (dbp->type != DB_HASH && ((BTREE *)dbp->bt_internal)->bt_root == page_get_pgno(p)) {
             type = dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE;
             goto reinit;
         }
@@ -119,10 +119,10 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
         if ((ret = __memp_dirty(mpf, &p, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
             return ret;
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __db_ovref_log(dbp, dbc->txn, &LSN(p), 0, p->pgno, -1, &LSN(p))) != 0)
+            if ((ret = __db_ovref_log(dbp, dbc->txn, page_lsn_ref(p), 0, p->pgno, -1, page_lsn_ref(p))) != 0)
                 return ret;
         } else
-            LSN_NOT_LOGGED(LSN(p));
+            LSN_NOT_LOGGED((*page_lsn_ref(p)));
         if (--OV_REF(p) != 0)
             *putp = 0;
         break;
@@ -133,7 +133,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
                 ++*countp;
         }
 
-        if (((BTREE *)dbp->bt_internal)->bt_root == PGNO(p)) {
+        if (((BTREE *)dbp->bt_internal)->bt_root == page_get_pgno(p)) {
             type = P_LRECNO;
             goto reinit;
         }
@@ -168,7 +168,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
             }
         }
         /* Don't free the head of the bucket. */
-        if (PREV_PGNO(p) == PGNO_INVALID) {
+        if (page_get_prev_pgno(p) == PGNO_INVALID) {
             type = P_HASH;
 
 reinit:
@@ -181,14 +181,14 @@ reinit:
                 ldbt.data = p;
                 ldbt.size = p_overhead(dbp);
                 ldbt.size += p->entries * sizeof(db_indx_t);
-                ddbt.data = (uint8_t *)p + HOFFSET(p);
-                ddbt.size = dbp->pgsize - HOFFSET(p);
-                if ((ret = __db_pg_init_log(dbp, dbc->txn, &LSN(p), 0, p->pgno, &ldbt, &ddbt)) != 0)
+                ddbt.data = (uint8_t *)p + page_get_hf_offset(p);
+                ddbt.size = dbp->pgsize - page_get_hf_offset(p);
+                if ((ret = __db_pg_init_log(dbp, dbc->txn, page_lsn_ref(p), 0, p->pgno, &ldbt, &ddbt)) != 0)
                     return ret;
             } else
-                LSN_NOT_LOGGED(LSN(p));
+                LSN_NOT_LOGGED((*page_lsn_ref(p)));
 
-            page_init(p, dbp->pgsize, PGNO(p), PGNO_INVALID, PGNO_INVALID, type == P_HASH ? 0 : 1,
+            page_init(p, dbp->pgsize, page_get_pgno(p), PGNO_INVALID, PGNO_INVALID, type == P_HASH ? 0 : 1,
                    type);
         }
         break;

@@ -69,17 +69,17 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
         pgno_cur[cur_cnt++] = pgno;
 
         GET_PAGE(dbp, fhp, pgno, page);
-        nrecs += NUM_ENT(page);
-        LEVEL(page) = LEAFLEVEL;
-        TYPE(page) = sorted ? P_LDUP : P_LRECNO;
+        nrecs += page_get_entries(page);
+        page_set_level(page, LEAFLEVEL);
+        page_set_type(page, sorted ? P_LDUP : P_LRECNO);
         /*
          * !!!
          * DB didn't zero the LSNs on off-page duplicates pages.
          */
-        ZERO_LSN(LSN(page));
+        ZERO_LSN((*page_lsn_ref(page)));
         PUT_PAGE(dbp, fhp, pgno, page);
 
-        pgno = NEXT_PGNO(page);
+        pgno = page_get_next_pgno(page);
     }
 
     /* If we only have a single page, it's easy. */
@@ -101,7 +101,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
     /* Allocate room for an internal page. */
     if ((ret = __os_malloc(dbp->env, dbp->pgsize, &ipage)) != 0)
         goto err;
-    PGNO(ipage) = PGNO_INVALID;
+    page_set_pgno(ipage, PGNO_INVALID);
 
     /*
      * Repeatedly walk the list of pages, building internal pages, until
@@ -112,7 +112,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
             if (indx == 0) {
                 page_init(ipage, dbp->pgsize, pgno_last, PGNO_INVALID, PGNO_INVALID, level,
                        sorted ? P_IBTREE : P_IRECNO);
-                ZERO_LSN(LSN(ipage));
+                ZERO_LSN((*page_lsn_ref(ipage)));
 
                 pgno_next[next_cnt++] = pgno_last++;
             }
@@ -134,10 +134,10 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
                 goto err;
             if (nomem) {
                 indx = 0;
-                PUT_PAGE(dbp, fhp, PGNO(ipage), ipage);
+                PUT_PAGE(dbp, fhp, (*page_pgno_ref(ipage)), ipage);
             } else {
                 ++indx;
-                ++NUM_ENT(ipage);
+                page_inc_entries(ipage);
                 ++i;
             }
         }
@@ -148,7 +148,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
          */
         if (next_cnt == 1)
             re_nrec_set(ipage, nrecs);
-        PUT_PAGE(dbp, fhp, PGNO(ipage), ipage);
+        PUT_PAGE(dbp, fhp, (*page_pgno_ref(ipage)), ipage);
 
         /* Swap the current and next page number arrays. */
         cur_cnt = next_cnt;
@@ -185,19 +185,19 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
     db_indx_t *inp;
 
     inp = p_inp(dbp, ipage);
-    switch (TYPE(page)) {
+    switch (page_get_type(page)) {
     case P_IBTREE:
         child_bi = get_binternal(dbp, page, 0);
         if (p_freespace(dbp, ipage) < binternal_psize(child_bi->len)) {
             *nomemp = 1;
             return 0;
         }
-        inp[indx] = HOFFSET(ipage) -= binternal_size(child_bi->len);
+        inp[indx] = page_sub_hf_offset(ipage, binternal_size(child_bi->len));
         p = p_entry(dbp, ipage, indx);
 
         bi.len = child_bi->len;
         b_tset(&(bi.type), child_bi->type);
-        bi.pgno = PGNO(page);
+        bi.pgno = page_get_pgno(page);
         bi.nrecs = __bam_total(dbp, page);
         memcpy(p, &bi, SSZA(BINTERNAL, data));
         p += SSZA(BINTERNAL, data);
@@ -216,12 +216,12 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
                 *nomemp = 1;
                 return 0;
             }
-            inp[indx] = HOFFSET(ipage) -= binternal_size(child_bk->len);
+            inp[indx] = page_sub_hf_offset(ipage, binternal_size(child_bk->len));
             p = p_entry(dbp, ipage, indx);
 
             bi.len = child_bk->len;
             b_tset(&(bi.type), child_bk->type);
-            bi.pgno = PGNO(page);
+            bi.pgno = page_get_pgno(page);
             bi.nrecs = __bam_total(dbp, page);
             memcpy(p, &bi, SSZA(BINTERNAL, data));
             p += SSZA(BINTERNAL, data);
@@ -232,12 +232,12 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
                 *nomemp = 1;
                 return 0;
             }
-            inp[indx] = HOFFSET(ipage) -= binternal_size(BOVERFLOW_SIZE);
+            inp[indx] = page_sub_hf_offset(ipage, binternal_size(BOVERFLOW_SIZE));
             p = p_entry(dbp, ipage, indx);
 
             bi.len = BOVERFLOW_SIZE;
             b_tset(&(bi.type), child_bk->type);
-            bi.pgno = PGNO(page);
+            bi.pgno = page_get_pgno(page);
             bi.nrecs = __bam_total(dbp, page);
             memcpy(p, &bi, SSZA(BINTERNAL, data));
             p += SSZA(BINTERNAL, data);
@@ -248,11 +248,11 @@ static int __db_build_bi(DB *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t 
                 return ret;
             break;
         default:
-            return (__db_pgfmt(dbp->env, PGNO(page)));
+            return (__db_pgfmt(dbp->env, page_get_pgno(page)));
         }
         break;
     default:
-        return (__db_pgfmt(dbp->env, PGNO(page)));
+        return (__db_pgfmt(dbp->env, page_get_pgno(page)));
     }
 
     return 0;
@@ -272,9 +272,9 @@ static int __db_build_ri(DB *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *n
         return 0;
     }
 
-    ri.pgno = PGNO(page);
+    ri.pgno = page_get_pgno(page);
     ri.nrecs = __bam_total(dbp, page);
-    inp[indx] = HOFFSET(ipage) -= RINTERNAL_SIZE;
+    inp[indx] = page_sub_hf_offset(ipage, RINTERNAL_SIZE);
     memcpy(p_entry(dbp, ipage, indx), &ri, RINTERNAL_SIZE);
 
     return 0;

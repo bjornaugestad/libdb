@@ -159,7 +159,7 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
         h->bytes = meta->bytes;
         h->region_size = meta->region_size;
 
-        if (PGNO(meta) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER))
+        if (page_get_pgno(meta) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER))
             __memp_set_last_pgno(mpf, meta->dbmeta.last_pgno);
     } else {
         DB_ASSERT(dbp->env, IS_RECOVERING(dbp->env) || f_isset(dbp->flags, DB_AM_RECOVER));
@@ -319,15 +319,15 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
 
     /* Log the page creation. */
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __heap_pg_alloc_log(dbp, dbc->txn, &LSN(meta), 0, &LSN(meta), meta_pgno, pgno,
+        if ((ret = __heap_pg_alloc_log(dbp, dbc->txn, page_lsn_ref(meta), 0, page_lsn_ref(meta), meta_pgno, pgno,
                                        (uint32_t)P_IHEAP, meta->dbmeta.last_pgno)) != 0)
             goto done;
     } else
-        LSN_NOT_LOGGED(LSN(&meta->dbmeta));
+        LSN_NOT_LOGGED((*page_lsn_ref(&meta->dbmeta)));
 
     memset((void *)region, 0, dbp->pgsize);
     page_init(region, dbp->pgsize, pgno, PGNO_INVALID, PGNO_INVALID, 0, P_IHEAP);
-    LSN(region) = LSN(&meta->dbmeta);
+    page_set_lsn(region, page_get_lsn(&meta->dbmeta));
 
     /*
      * We may have created a page earlier with a larger page number

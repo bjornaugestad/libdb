@@ -118,7 +118,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
          * a zero LSN, zero page number and P_INVALID.  Otherwise
          * we have an invalid page that might contain real data.
          */
-        if (IS_ZERO_LSN(LSN(pagep)) && pagep->pgno == PGNO_INVALID) {
+        if (IS_ZERO_LSN(page_get_lsn(pagep)) && pagep->pgno == PGNO_INVALID) {
             sum_len = 0;
             break;
         }
@@ -329,7 +329,7 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
             pg_len = DBMETASIZE;
             break;
         case P_INVALID:
-            if (IS_ZERO_LSN(LSN(pagep)) && pagep->pgno == PGNO_INVALID) {
+            if (IS_ZERO_LSN(page_get_lsn(pagep)) && pagep->pgno == PGNO_INVALID) {
                 pg_len = 0;
                 break;
             }
@@ -479,10 +479,10 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
     if ((uint8_t *)inp >= pgend)
         goto out;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
-        for (i = 0; i < NUM_ENT(h); i++) {
+        for (i = 0; i < page_get_entries(h); i++) {
             if (pgin)
                 M_16_SWAP(inp[i]);
 
@@ -529,13 +529,13 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
          * entries.
          */
         if (!pgin)
-            for (i = 0; i < NUM_ENT(h); i++)
+            for (i = 0; i < page_get_entries(h); i++)
                 M_16_SWAP(inp[i]);
         break;
     case P_LBTREE:
     case P_LDUP:
     case P_LRECNO:
-        for (i = 0; i < NUM_ENT(h); i++) {
+        for (i = 0; i < page_get_entries(h); i++) {
             if (pgin)
                 M_16_SWAP(inp[i]);
 
@@ -577,7 +577,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
         }
         break;
     case P_IBTREE:
-        for (i = 0; i < NUM_ENT(h); i++) {
+        for (i = 0; i < page_get_entries(h); i++) {
             if (pgin)
                 M_16_SWAP(inp[i]);
 
@@ -607,7 +607,7 @@ int __db_byteswap(DB *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
         }
         break;
     case P_IRECNO:
-        for (i = 0; i < NUM_ENT(h); i++) {
+        for (i = 0; i < page_get_entries(h); i++) {
             if (pgin)
                 M_16_SWAP(inp[i]);
 
@@ -662,7 +662,7 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
     int ret;
     u_int16_t hoffset;
 
-    switch (TYPE(pp)) {
+    switch (page_get_type(pp)) {
     case P_BTREEMETA:
         return (__bam_mswap(env, pp));
 
@@ -689,11 +689,11 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
     }
 
     if (pgin) {
-        P_32_COPYSWAP(&PGNO(pp), &pg);
-        P_16_COPYSWAP(&HOFFSET(pp), &hoffset);
+        P_32_COPYSWAP(page_pgno_ref(pp), &pg);
+        P_16_COPYSWAP(page_hf_offset_ref(pp), &hoffset);
     } else {
-        pg = PGNO(pp);
-        hoffset = HOFFSET(pp);
+        pg = page_get_pgno(pp);
+        hoffset = page_get_hf_offset(pp);
     }
 
     if (pdata == NULL)

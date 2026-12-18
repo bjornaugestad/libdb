@@ -657,7 +657,7 @@ int __db_reopen(DBC *arg_dbc)
         goto err;
 
     /* If the page is free we must not hold its lock. */
-    if (ret == DB_PAGE_NOTFOUND || TYPE(old_page) == P_INVALID) {
+    if (ret == DB_PAGE_NOTFOUND || page_get_type(old_page) == P_INVALID) {
         if ((ret = __LPUT(dbc, old_lock)) != 0)
             goto err;
         /* Drop the latch too. */

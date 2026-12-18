@@ -316,7 +316,7 @@ static int __tuner_ff_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     dbenv = dbc->dbenv;
     *putp = 0;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_LBTREE:
         if ((ret = __tuner_leaf_page(dbc, h, cookie)) != 0) {
             dbenv->err(dbenv, ret, "__tuner_leaf_page");
@@ -365,7 +365,7 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
      * NUM_ENT retrieves the number of items on the page.
      */
     inp = p_inp(dbp, h);
-    top = NUM_ENT(h);
+    top = page_get_entries(h);
     ret = 0;
 
     for (indx = 0; indx < top;) {
@@ -675,7 +675,7 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
     dbp = dbc->dbp;
     dbenv = dbp->dbenv;
 
-    for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
+    for (indx = 0; indx < page_get_entries(h); indx += O_INDX) {
         /* Ignore deleted items. */
         if (b_disset(get_bkeydata(dbp, h, indx)->type))
             continue;
@@ -984,7 +984,7 @@ static int sum_opd_page_data_entries(DB *dbp, PAGE *h)
     uint32_t sz;
     sz = 0;
 
-    for (i = 0; i < NUM_ENT(h); i += O_INDX) {
+    for (i = 0; i < page_get_entries(h); i += O_INDX) {
         /* Ignore deleted items. */
         if (b_disset(get_bkeydata(dbp, h, i)->type))
             continue;

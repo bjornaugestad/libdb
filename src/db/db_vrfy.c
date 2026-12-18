@@ -734,7 +734,7 @@ err1:
                     goto err;
             }
 
-            switch (TYPE(h)) {
+            switch (page_get_type(h)) {
             case P_INVALID:
                 ret = __db_vrfy_invalid(dbp, vdp, h, i, flags);
                 break;
@@ -780,7 +780,7 @@ err1:
                 break;
             default:
                 EPRINT((env, DB_STR_A("0532", "Page %lu: unknown page type %lu", "%lu %lu"),
-                        (u_long)i, (u_long)TYPE(h)));
+                        (u_long)i, (u_long)page_get_type(h)));
                 isbad = 1;
                 break;
             }
@@ -1051,7 +1051,7 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
      *
      * Queue will create sparse files if sparse record numbers are used.
      */
-    if (pgno != 0 && PGNO(h) == 0) {
+    if (pgno != 0 && page_get_pgno(h) == 0) {
         f_set(&pip->flags, VRFY_IS_ALLZEROES);
         for (p = (uint8_t *)h; p < (uint8_t *)h + dbp->pgsize; p++)
             if (*p != 0) {
@@ -1070,7 +1070,7 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
         goto err; /* well, not really an err. */
     }
 
-    if (PGNO(h) != pgno) {
+    if (page_get_pgno(h) != pgno) {
         EPRINT((env, DB_STR_A("0536", "Page %lu: bad page number %lu", "%lu %lu"), (u_long)pgno,
                 (u_long)h->pgno));
         ret = DB_VERIFY_BAD;
@@ -1124,12 +1124,12 @@ static int __db_vrfy_invalid(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno,
         return ret;
     pip->next_pgno = pip->prev_pgno = 0;
 
-    if (!IS_VALID_PGNO(NEXT_PGNO(h))) {
+    if (!IS_VALID_PGNO((*page_next_pgno_ref(h)))) {
         EPRINT((env, DB_STR_A("0538", "Page %lu: invalid next_pgno %lu", "%lu %lu"), (u_long)pgno,
-                (u_long)NEXT_PGNO(h)));
+                (u_long)page_get_next_pgno(h)));
         ret = DB_VERIFY_BAD;
     } else
-        pip->next_pgno = NEXT_PGNO(h);
+        pip->next_pgno = page_get_next_pgno(h);
 
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
         ret = t_ret;
@@ -1166,19 +1166,19 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
      * Internal btree pages, as well as heap pages, do not maintain these
      * fields (indeed, they overload them).  Skip.
      */
-    if (TYPE(h) != P_IBTREE && TYPE(h) != P_IRECNO && TYPE(h) != P_HEAP && TYPE(h) != P_IHEAP) {
-        if (!IS_VALID_PGNO(PREV_PGNO(h)) || PREV_PGNO(h) == pip->pgno) {
+    if (page_get_type(h) != P_IBTREE && page_get_type(h) != P_IRECNO && page_get_type(h) != P_HEAP && page_get_type(h) != P_IHEAP) {
+        if (!IS_VALID_PGNO((*page_prev_pgno_ref(h))) || page_get_prev_pgno(h) == pip->pgno) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0539", "Page %lu: invalid prev_pgno %lu", "%lu %lu"),
-                    (u_long)pip->pgno, (u_long)PREV_PGNO(h)));
+                    (u_long)pip->pgno, (u_long)page_get_prev_pgno(h)));
         }
-        if (!IS_VALID_PGNO(NEXT_PGNO(h)) || NEXT_PGNO(h) == pip->pgno) {
+        if (!IS_VALID_PGNO((*page_next_pgno_ref(h))) || page_get_next_pgno(h) == pip->pgno) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0540", "Page %lu: invalid next_pgno %lu", "%lu %lu"),
-                    (u_long)pip->pgno, (u_long)NEXT_PGNO(h)));
+                    (u_long)pip->pgno, (u_long)page_get_next_pgno(h)));
         }
-        pip->prev_pgno = PREV_PGNO(h);
-        pip->next_pgno = NEXT_PGNO(h);
+        pip->prev_pgno = page_get_prev_pgno(h);
+        pip->next_pgno = page_get_next_pgno(h);
     }
 
     /*
@@ -1188,7 +1188,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
      * sure there are at least this many valid elements in inp[], and
      * hope the test catches most cases.
      */
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
         smallest_entry = HKEYDATA_PSIZE(0);
@@ -1198,7 +1198,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
         break;
     case P_IHEAP:
         /* Really high_pgno. */
-        pip->prev_pgno = PREV_PGNO(h);
+        pip->prev_pgno = page_get_prev_pgno(h);
         smallest_entry = 0;
         break;
     case P_IBTREE:
@@ -1216,48 +1216,48 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
         smallest_entry = 0;
         break;
     }
-    if (smallest_entry * NUM_ENT(h) / 2 > dbp->pgsize) {
+    if (smallest_entry * page_get_entries(h) / 2 > dbp->pgsize) {
         isbad = 1;
         EPRINT((env, DB_STR_A("0541", "Page %lu: too many entries: %lu", "%lu %lu"), (u_long)pgno,
-                (u_long)NUM_ENT(h)));
+                (u_long)page_get_entries(h)));
     }
 
-    if (TYPE(h) != P_OVERFLOW)
-        pip->entries = NUM_ENT(h);
+    if (page_get_type(h) != P_OVERFLOW)
+        pip->entries = page_get_entries(h);
 
     /*
      * btree level.  Should be zero unless we're a btree;
      * if we are a btree, should be between LEAFLEVEL and MAXBTREELEVEL,
      * and we need to save it off.
      */
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
     case P_IRECNO:
-        if (LEVEL(h) < LEAFLEVEL + 1) {
+        if (page_get_level(h) < LEAFLEVEL + 1) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0542", "Page %lu: bad btree level %lu", "%lu %lu"), (u_long)pgno,
-                    (u_long)LEVEL(h)));
+                    (u_long)page_get_level(h)));
         }
-        pip->bt_level = LEVEL(h);
+        pip->bt_level = page_get_level(h);
         break;
     case P_LBTREE:
     case P_LDUP:
     case P_LRECNO:
-        if (LEVEL(h) != LEAFLEVEL) {
+        if (page_get_level(h) != LEAFLEVEL) {
             isbad = 1;
             EPRINT(
                 (env,
                  DB_STR_A("0543", "Page %lu: btree leaf page has incorrect level %lu", "%lu %lu"),
-                 (u_long)pgno, (u_long)LEVEL(h)));
+                 (u_long)pgno, (u_long)page_get_level(h)));
         }
         break;
     default:
-        if (LEVEL(h) != 0) {
+        if (page_get_level(h) != 0) {
             isbad = 1;
             EPRINT(
                 (env,
                  DB_STR_A("0544", "Page %lu: nonzero level %lu in non-btree database", "%lu %lu"),
-                 (u_long)pgno, (u_long)LEVEL(h)));
+                 (u_long)pgno, (u_long)page_get_level(h)));
         }
         break;
     }
@@ -1648,7 +1648,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
     if ((ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset)) != 0)
         goto err;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_BTREEMETA:
         btmeta = (BTMETA *)h;
         if (f_isset((&btmeta->dbmeta)->flags, BTM_RECNO)) {
@@ -1664,7 +1664,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
         while ((ret = __db_vrfy_pgset_next(pgsc, &p)) == 0) {
             if ((ret = __memp_fget(mpf, &p, vdp->thread_info, NULL, 0, &currpg)) != 0)
                 goto err;
-            if ((ret = __bam_vrfy_itemorder(dbp, NULL, vdp->thread_info, currpg, p, NUM_ENT(currpg),
+            if ((ret = __bam_vrfy_itemorder(dbp, NULL, vdp->thread_info, currpg, p, page_get_entries(currpg),
                                             1, f_isset((&btmeta->dbmeta)->flags, BTM_DUP), flags)) != 0)
                 goto err;
             if ((ret = __memp_fput(mpf, vdp->thread_info, currpg, dbp->priority)) != 0)
@@ -1713,10 +1713,10 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
             while (pgno != PGNO_INVALID) {
                 if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &currpg)) != 0)
                     goto err;
-                if ((ret = __ham_vrfy_hashing(pgsc, NUM_ENT(currpg), hmeta, bucket, pgno, flags,
+                if ((ret = __ham_vrfy_hashing(pgsc, page_get_entries(currpg), hmeta, bucket, pgno, flags,
                                               h_internal->h_hash)) != 0)
                     goto err;
-                pgno = NEXT_PGNO(currpg);
+                pgno = page_get_next_pgno(currpg);
                 if ((ret = __memp_fput(mpf, vdp->thread_info, currpg, dbp->priority)) != 0)
                     goto err;
                 currpg = NULL;
@@ -1725,7 +1725,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
         break;
     default:
         EPRINT((env, DB_STR_A("0562", "Page %lu: database metapage of bad type %lu", "%lu %lu"),
-                (u_long)meta_pgno, (u_long)TYPE(h)));
+                (u_long)meta_pgno, (u_long)page_get_type(h)));
         ret = DB_VERIFY_BAD;
         break;
     }
@@ -1771,7 +1771,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
     if (__db_salvage_isdone(vdp, pgno))
         return 0;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_BTREEMETA:
         ret = __bam_vrfy_meta(dbp, vdp, (BTMETA *)h, pgno, flags);
         break;
@@ -1883,7 +1883,7 @@ int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *
     if (__db_salvage_isdone(vdp, pgno))
         return 0;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_HASH_UNSORTED:
     case P_HASH:
         return (__ham_salvage(dbp, vdp, pgno, h, handle, callback, flags));
@@ -1891,7 +1891,7 @@ int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *
         return (__heap_salvage(dbp, vdp, pgno, h, handle, callback, flags));
     case P_LBTREE:
     case P_LRECNO:
-        return (__bam_salvage(dbp, vdp, pgno, TYPE(h), h, handle, callback, NULL, flags));
+        return (__bam_salvage(dbp, vdp, pgno, page_get_type(h), h, handle, callback, NULL, flags));
     case P_QAMDATA:
         return (__qam_salvage(dbp, vdp, pgno, h, handle, callback, flags));
     default:
@@ -2239,7 +2239,7 @@ int __db_salvage_duptree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, vo
     if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
         return ret;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
     case P_IRECNO:
         if ((ret = __db_vrfy_common(dbp, vdp, h, pgno, flags)) != 0)
@@ -2255,7 +2255,7 @@ int __db_salvage_duptree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, vo
         break;
     case P_LRECNO:
     case P_LDUP:
-        if ((ret = __bam_salvage(dbp, vdp, pgno, TYPE(h), h, handle, callback, key, flags)) != 0)
+        if ((ret = __bam_salvage(dbp, vdp, pgno, page_get_type(h), h, handle, callback, key, flags)) != 0)
             goto err;
         break;
     default:
@@ -2394,7 +2394,7 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
      * For each entry, get and salvage the set of pages
      * corresponding to that entry.
      */
-    for (i = 0; i < NUM_ENT(master); i += P_INDX) {
+    for (i = 0; i < page_get_entries(master); i += P_INDX) {
         bkkey = get_bkeydata(dbp, master, i);
         bkdata = get_bkeydata(dbp, master, i + O_INDX);
 
@@ -2462,7 +2462,7 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
             (void)__memp_fput(mpf, vdp->thread_info, subpg, dbp->priority);
             continue;
         }
-        switch (TYPE(subpg)) {
+        switch (page_get_type(subpg)) {
         case P_BTREEMETA:
             if ((ret = __bam_vrfy_meta(dbp, vdp, (BTMETA *)subpg, meta_pgno, flags)) != 0) {
                 err_ret = ret;
@@ -2511,7 +2511,7 @@ err:
     if (pgset != NULL && (t_ret = __db_close(pgset, NULL, 0)) != 0)
         ret = t_ret;
 
-    if ((t_ret = __db_salvage_markdone(vdp, PGNO(master))) != 0)
+    if ((t_ret = __db_salvage_markdone(vdp, page_get_pgno(master))) != 0)
         return t_ret;
 
     return ((err_ret != 0) ? err_ret : ret);
@@ -2620,7 +2620,7 @@ static int __db_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t f
     if ((ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
         return ret;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_BTREEMETA:
         ret = __bam_meta2pgset(dbp, vdp, (BTMETA *)h, flags, pgset);
         break;

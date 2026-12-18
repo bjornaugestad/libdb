@@ -26,15 +26,15 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 
     dbp = dbc->dbp;
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
-    DB_ASSERT(dbp->env, indx < NUM_ENT(pagep));
+    DB_ASSERT(dbp->env, indx < page_get_entries(pagep));
 
     /*
      * If there's only a single item on the page, we don't have to
      * work hard.
      */
-    if (NUM_ENT(pagep) == 1) {
-        NUM_ENT(pagep) = 0;
-        HOFFSET(pagep) = dbp->pgsize;
+    if (page_get_entries(pagep) == 1) {
+        page_set_entries(pagep, 0);
+        page_set_hf_offset(pagep, dbp->pgsize);
         return 0;
     }
 
@@ -43,21 +43,21 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
      * Pack the remaining key/data items at the end of the page.  Use
      * memmove(3), the regions may overlap.
      */
-    from = (uint8_t *)pagep + HOFFSET(pagep);
-    DB_ASSERT(dbp->env, inp[indx] >= HOFFSET(pagep));
-    memmove(from + nbytes, from, inp[indx] - HOFFSET(pagep));
-    HOFFSET(pagep) += nbytes;
+    from = (uint8_t *)pagep + page_get_hf_offset(pagep);
+    DB_ASSERT(dbp->env, inp[indx] >= page_get_hf_offset(pagep));
+    memmove(from + nbytes, from, inp[indx] - page_get_hf_offset(pagep));
+    page_add_hf_offset(pagep, nbytes);
 
     /* Adjust the indices' offsets. */
     offset = inp[indx];
-    for (cnt = 0; cnt < NUM_ENT(pagep); ++cnt)
+    for (cnt = 0; cnt < page_get_entries(pagep); ++cnt)
         if (inp[cnt] < offset)
             inp[cnt] += nbytes;
 
     /* Shift the indices down. */
-    --NUM_ENT(pagep);
-    if (indx != NUM_ENT(pagep))
-        memmove(&inp[indx], &inp[indx + 1], sizeof(db_indx_t) * (NUM_ENT(pagep) - indx));
+    page_dec_entries(pagep);
+    if (indx != page_get_entries(pagep))
+        memmove(&inp[indx], &inp[indx + 1], sizeof(db_indx_t) * (page_get_entries(pagep) - indx));
 
     return 0;
 }
@@ -76,12 +76,12 @@ int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     if (DBC_LOGGING(dbc)) {
         ldbt.data = p_entry(dbp, pagep, indx);
         ldbt.size = nbytes;
-        if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_REM_DUP, pagep),
-                                   PGNO(pagep), (uint32_t)indx, nbytes, &ldbt, NULL,
-                                   &LSN(pagep))) != 0)
+        if ((ret = __db_addrem_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, OP_SET(DB_REM_DUP, pagep),
+                                   page_get_pgno(pagep), (uint32_t)indx, nbytes, &ldbt, NULL,
+                                   page_lsn_ref(pagep))) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(LSN(pagep));
+        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
 
     return (__db_ditem_nolog(dbc, pagep, indx, nbytes));
 }
@@ -117,11 +117,11 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
     inp = p_inp(dbp, pagep);
 
     /* Adjust the index table, then put the item on the page. */
-    if (indx != NUM_ENT(pagep))
-        memmove(&inp[indx + 1], &inp[indx], sizeof(db_indx_t) * (NUM_ENT(pagep) - indx));
-    HOFFSET(pagep) -= nbytes;
-    inp[indx] = HOFFSET(pagep);
-    ++NUM_ENT(pagep);
+    if (indx != page_get_entries(pagep))
+        memmove(&inp[indx + 1], &inp[indx], sizeof(db_indx_t) * (page_get_entries(pagep) - indx));
+    page_sub_hf_offset(pagep, nbytes);
+    inp[indx] = page_get_hf_offset(pagep);
+    page_inc_entries(pagep);
 
     p = p_entry(dbp, pagep, indx);
     memcpy(p, hdr->data, hdr->size);
@@ -164,15 +164,15 @@ int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, 
      * placeholder for the trailing variable-length data field.
      */
     if (DBC_LOGGING(dbc)) {
-        if (__txn_pg_above_fe_watermark(dbc->txn, mpf, PGNO(pagep))) {
+        if (__txn_pg_above_fe_watermark(dbc->txn, mpf, page_get_pgno(pagep))) {
             mpf->fe_nlws++; /* Note that logging was skipped. */
-        } else if ((ret = __db_addrem_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_ADD_DUP, pagep),
-                                          PGNO(pagep), (uint32_t)indx, nbytes, hdr, data,
-                                          &LSN(pagep)))) {
+        } else if ((ret = __db_addrem_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, OP_SET(DB_ADD_DUP, pagep),
+                                          page_get_pgno(pagep), (uint32_t)indx, nbytes, hdr, data,
+                                          page_lsn_ref(pagep)))) {
             return ret;
         }
     } else
-        LSN_NOT_LOGGED(LSN(pagep));
+        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
 
     return (__db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data));
 }

@@ -315,15 +315,152 @@ static inline uint8_t *p_chksum(const DB *dbp, void *pg)
     return NULL;
 }
 
-/* PAGE element macros. */
-#define LSN(p) (((PAGE *)p)->lsn)
-#define PGNO(p) (((PAGE *)p)->pgno)
-#define PREV_PGNO(p) (((PAGE *)p)->prev_pgno)
-#define NEXT_PGNO(p) (((PAGE *)p)->next_pgno)
-#define NUM_ENT(p) (((PAGE *)p)->entries)
-#define HOFFSET(p) (((PAGE *)p)->hf_offset)
-#define LEVEL(p) (((PAGE *)p)->level)
-#define TYPE(p) (((PAGE *)p)->type)
+/* PAGE field accessors. */
+static inline DB_LSN page_get_lsn(const void *pg)
+{
+    return ((const PAGE *)pg)->lsn;
+}
+
+static inline DB_LSN page_set_lsn(void *pg, DB_LSN value)
+{
+    return ((PAGE *)pg)->lsn = value;
+}
+
+static inline DB_LSN *page_lsn_ref(void *pg)
+{
+    return &((PAGE *)pg)->lsn;
+}
+
+static inline db_pgno_t page_get_pgno(const void *pg)
+{
+    return ((const PAGE *)pg)->pgno;
+}
+
+static inline db_pgno_t page_set_pgno(void *pg, db_pgno_t value)
+{
+    return ((PAGE *)pg)->pgno = value;
+}
+
+static inline db_pgno_t *page_pgno_ref(void *pg)
+{
+    return &((PAGE *)pg)->pgno;
+}
+
+static inline db_pgno_t page_get_prev_pgno(const void *pg)
+{
+    return ((const PAGE *)pg)->prev_pgno;
+}
+
+static inline db_pgno_t page_set_prev_pgno(void *pg, db_pgno_t value)
+{
+    return ((PAGE *)pg)->prev_pgno = value;
+}
+
+static inline db_pgno_t *page_prev_pgno_ref(void *pg)
+{
+    return &((PAGE *)pg)->prev_pgno;
+}
+
+static inline db_pgno_t page_get_next_pgno(const void *pg)
+{
+    return ((const PAGE *)pg)->next_pgno;
+}
+
+static inline db_pgno_t page_set_next_pgno(void *pg, db_pgno_t value)
+{
+    return ((PAGE *)pg)->next_pgno = value;
+}
+
+static inline db_pgno_t *page_next_pgno_ref(void *pg)
+{
+    return &((PAGE *)pg)->next_pgno;
+}
+
+static inline db_indx_t page_get_entries(const void *pg)
+{
+    return ((const PAGE *)pg)->entries;
+}
+
+static inline db_indx_t page_set_entries(void *pg, db_indx_t value)
+{
+    return ((PAGE *)pg)->entries = value;
+}
+
+static inline db_indx_t page_add_entries(void *pg, db_indx_t value)
+{
+    return ((PAGE *)pg)->entries += value;
+}
+
+static inline db_indx_t page_inc_entries(void *pg)
+{
+    return ++((PAGE *)pg)->entries;
+}
+
+static inline db_indx_t page_dec_entries(void *pg)
+{
+    return --((PAGE *)pg)->entries;
+}
+
+static inline db_indx_t page_postinc_entries(void *pg)
+{
+    return ((PAGE *)pg)->entries++;
+}
+
+static inline db_indx_t page_postdec_entries(void *pg)
+{
+    return ((PAGE *)pg)->entries--;
+}
+
+static inline db_indx_t *page_entries_ref(void *pg)
+{
+    return &((PAGE *)pg)->entries;
+}
+
+static inline db_indx_t page_get_hf_offset(const void *pg)
+{
+    return ((const PAGE *)pg)->hf_offset;
+}
+
+static inline db_indx_t page_set_hf_offset(void *pg, db_indx_t value)
+{
+    return ((PAGE *)pg)->hf_offset = value;
+}
+
+static inline db_indx_t page_add_hf_offset(void *pg, db_indx_t value)
+{
+    return ((PAGE *)pg)->hf_offset += value;
+}
+
+static inline db_indx_t page_sub_hf_offset(void *pg, db_indx_t value)
+{
+    return ((PAGE *)pg)->hf_offset -= value;
+}
+
+static inline db_indx_t *page_hf_offset_ref(void *pg)
+{
+    return &((PAGE *)pg)->hf_offset;
+}
+
+static inline uint8_t page_get_level(const void *pg)
+{
+    return ((const PAGE *)pg)->level;
+}
+
+static inline uint8_t page_set_level(void *pg, uint8_t value)
+{
+    return ((PAGE *)pg)->level = value;
+}
+
+static inline uint8_t page_get_type(const void *pg)
+{
+    return ((const PAGE *)pg)->type;
+}
+
+static inline uint8_t page_set_type(void *pg, uint8_t value)
+{
+    return ((PAGE *)pg)->type = value;
+}
+
 
 /************************************************************************
  HEAP PAGE LAYOUT
@@ -448,8 +585,8 @@ typedef struct __heaphdrsplt {
 
 /* Return the amount of free space on a heap data page. */
 #define HEAP_FREESPACE(dbp, p)                                                                     \
-    (HOFFSET(p) - HEAPPG_SZ(dbp) -                                                                 \
-     (NUM_ENT(p) == 0 ? 0 : ((HEAP_HIGHINDX(p) + 1) * sizeof(db_indx_t))))
+    (page_get_hf_offset(p) - HEAPPG_SZ(dbp) -                                                                 \
+     (page_get_entries(p) == 0 ? 0 : ((HEAP_HIGHINDX(p) + 1) * sizeof(db_indx_t))))
 
 /* The maximum amount of data that can fit on an empty heap data page. */
 #define HEAP_MAXDATASIZE(dbp) ((dbp)->pgsize - HEAPPG_SZ(dbp) - sizeof(db_indx_t))
@@ -458,7 +595,7 @@ typedef struct __heaphdrsplt {
 #define HEAP_HIGHINDX(p) (((HEAPPG *)p)->high_indx)
 
 /* True if we have a page that deals with heap */
-#define HEAPTYPE(h) (TYPE(h) == P_HEAPMETA || TYPE(h) == P_HEAP || TYPE(h) == P_IHEAP)
+#define HEAPTYPE(h) (page_get_type(h) == P_HEAPMETA || page_get_type(h) == P_HEAP || page_get_type(h) == P_IHEAP)
 
 /************************************************************************
  QUEUE MAIN PAGE LAYOUT
@@ -662,7 +799,7 @@ typedef struct _hkeydata {
 /*
  * Macros the describe the page layout in terms of key-data pairs.
  */
-#define H_NUMPAIRS(pg) (NUM_ENT(pg) / 2)
+#define H_NUMPAIRS(pg) (page_get_entries(pg) / 2)
 #define H_KEYINDEX(indx) (indx)
 #define H_DATAINDEX(indx) ((indx) + 1)
 #define H_PAIRKEY(dbp, pg, indx) p_entry(dbp, pg, H_KEYINDEX(indx))

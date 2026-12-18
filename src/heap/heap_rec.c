@@ -81,8 +81,8 @@ int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
     modified = 0;
-    cmp_n = log_compare(lsnp, &LSN(pagep));
-    cmp_p = log_compare(&LSN(pagep), &argp->pagelsn);
+    cmp_n = log_compare(lsnp, page_lsn_ref(pagep));
+    cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
 
     if ((cmp_p == 0 && DB_REDO(op) && argp->opcode == DB_ADD_HEAP) ||
         (cmp_n == 0 && DB_UNDO(op) && argp->opcode == DB_REM_HEAP)) {
@@ -103,9 +103,9 @@ int __heap_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     if (modified) {
         REC_FGET(rec.mpf, ip, region_pgno, &regionp, done);
         if (DB_REDO(op))
-            LSN(pagep) = *lsnp;
+            page_set_lsn(pagep, *lsnp);
         else
-            LSN(pagep) = argp->pagelsn;
+            page_set_lsn(pagep, argp->pagelsn);
 
         /* Update the available space bitmap, if necessary. */
         HEAP_CALCSPACEBITS(file_dbp, HEAP_FREESPACE(file_dbp, pagep), space);
@@ -170,14 +170,14 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             goto done;
         }
     }
-    cmp_n = log_compare(lsnp, &LSN(meta));
-    cmp_p = log_compare(&LSN(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(meta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(meta), lsnp);
+    cmp_n = log_compare(lsnp, page_lsn_ref(meta));
+    cmp_p = log_compare(page_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(meta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
-        LSN(meta) = *lsnp;
+        page_set_lsn(meta, *lsnp);
         if (argp->pgno > meta->dbmeta.last_pgno)
             meta->dbmeta.last_pgno = argp->pgno;
         if (argp->ptype == P_IHEAP && HEAP_REGION_NUM(file_dbp, argp->pgno) > meta->nregions)
@@ -185,7 +185,7 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
-        LSN(meta) = argp->meta_lsn;
+        page_set_lsn(meta, argp->meta_lsn);
         if (meta->dbmeta.last_pgno != argp->last_pgno) {
             if (file_dbp->mpf->mfp->last_pgno == meta->dbmeta.last_pgno)
                 trunc = 1;
@@ -216,21 +216,21 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    if (DB_REDO(op) && IS_ZERO_LSN(LSN(pagep))) {
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    if (DB_REDO(op) && IS_ZERO_LSN(page_get_lsn(pagep))) {
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         page_init(pagep, file_dbp->pgsize, argp->pgno, PGNO_INVALID, PGNO_INVALID, 0, argp->ptype);
-        LSN(pagep) = *lsnp;
-    } else if ((cmp_n == 0 || IS_ZERO_LSN(LSN(pagep))) && DB_UNDO(op)) {
+        page_set_lsn(pagep, *lsnp);
+    } else if ((cmp_n == 0 || IS_ZERO_LSN(page_get_lsn(pagep))) && DB_UNDO(op)) {
         if (argp->pgno == file_dbp->mpf->mfp->last_pgno)
             trunc = 1;
-        else if (!IS_ZERO_LSN(LSN(pagep))) {
+        else if (!IS_ZERO_LSN(page_get_lsn(pagep))) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
             memset(pagep, 0, file_dbp->pgsize);
         }
     }
     /* If the page is newly allocated and aborted, give it back. */
-    if (pagep != NULL && (trunc == 1 || (IS_ZERO_LSN(LSN(pagep)) && TYPE(pagep) != P_IHEAP))) {
+    if (pagep != NULL && (trunc == 1 || (IS_ZERO_LSN(page_get_lsn(pagep)) && page_get_type(pagep) != P_IHEAP))) {
         if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
             goto out;
         pagep = NULL;
@@ -313,8 +313,8 @@ int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
         goto out;
 
     REC_FGET(rec.mpf, ip, argp->pgno, &pagep, done);
-    cmp_n = log_compare(lsnp, &LSN(pagep));
-    cmp_p = log_compare(&LSN(pagep), &argp->pagelsn);
+    cmp_n = log_compare(lsnp, page_lsn_ref(pagep));
+    cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
     meta = (HEAPMETA *)pagep;
 
     if (cmp_n == 0 && DB_UNDO(op)) {
@@ -324,7 +324,7 @@ int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
         meta->dbmeta.record_count = argp->record_count;
         meta->curregion = argp->curregion;
         meta->nregions = argp->nregions;
-        LSN(meta) = argp->pagelsn;
+        page_set_lsn(meta, argp->pagelsn);
     } else if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         /* last_pgno to 1 to account for region page */
@@ -333,7 +333,7 @@ int __heap_trunc_meta_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
         meta->dbmeta.record_count = 0;
         meta->curregion = FIRST_HEAP_RPAGE;
         meta->nregions = 1;
-        LSN(meta) = *lsnp;
+        page_set_lsn(meta, *lsnp);
         if ((ret = __memp_ftruncate(rec.mpf, rec.dbc->txn, ip, PGNO_BASE_MD + 1, MP_TRUNC_NOCACHE)) != 0)
             goto out;
     }
@@ -384,12 +384,12 @@ int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
             goto out;
         }
     }
-    cmp_p = log_compare(&LSN(pagep), &argp->pagelsn);
+    cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
 
-    if (DB_UNDO(op) && IS_ZERO_LSN(LSN(pagep))) {
+    if (DB_UNDO(op) && IS_ZERO_LSN(page_get_lsn(pagep))) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         memcpy(pagep, argp->old_data.data, argp->old_data.size);
-        LSN(pagep) = argp->pagelsn;
+        page_set_lsn(pagep, argp->pagelsn);
     } else if (cmp_p == 0 && DB_REDO(op)) {
         if ((ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority)) != 0)
             goto out;

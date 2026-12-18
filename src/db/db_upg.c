@@ -121,8 +121,8 @@ static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
         /* Always decrypt the page. */
         if ((ret = __db_decrypt_pg(env, dbp, page)) != 0)
             break;
-        if (fl[TYPE(page)] != NULL &&
-            (ret = fl[TYPE(page)](dbp, real_name, flags, fhp, page, &dirty)) != 0)
+        if (fl[page_get_type(page)] != NULL &&
+            (ret = fl[page_get_type(page)](dbp, real_name, flags, fhp, page, &dirty)) != 0)
             break;
         if (dirty) {
             if ((ret = __db_encrypt_and_checksum_pg(env, dbp, page)) != 0)

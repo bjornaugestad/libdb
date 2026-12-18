@@ -331,17 +331,17 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
     }
 
 #ifdef DIAGNOSTIC
-    if (LOGGING_ON(env) && !IS_NOT_LOGGED_LSN(LSN(bhp->buf)) && !IS_CLIENT_PGRECOVER(env)) {
+    if (LOGGING_ON(env) && !IS_NOT_LOGGED_LSN(page_get_lsn(bhp->buf)) && !IS_CLIENT_PGRECOVER(env)) {
         DB_LOG *dblp;
         LOG *lp;
 
         dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
-        if (!lp->db_log_inmemory && LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) <= 0) {
+        if (!lp->db_log_inmemory && LOG_COMPARE(&lp->s_lsn, page_lsn_ref(bhp->buf)) <= 0) {
             if ((lp->mtx_flush) != MUTEX_INVALID && mutex_lock(env, lp->mtx_flush, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
             DB_ASSERT(env, f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||
-                               LOG_COMPARE(&lp->s_lsn, &LSN(bhp->buf)) > 0);
+                               LOG_COMPARE(&lp->s_lsn, page_lsn_ref(bhp->buf)) > 0);
             if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
                 return DB_RUNRECOVERY;
         }

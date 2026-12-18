@@ -58,7 +58,7 @@ int __qam_position(
     }
     cp->indx = QAM_RECNO_INDEX(dbp, pg, *recnop);
 
-    if (PGNO(cp->page) == 0) {
+    if (page_get_pgno(cp->page) == 0) {
         /*
          * We have read an uninitialized page: set the page number if
          * we're creating the page.  Otherwise, we know that the record
@@ -69,8 +69,8 @@ int __qam_position(
             return 0;
         }
         DB_ASSERT(dbp->env, fld_isset(get_mode, DB_MPOOL_CREATE));
-        PGNO(cp->page) = pg;
-        TYPE(cp->page) = P_QAMDATA;
+        page_set_pgno(cp->page, pg);
+        page_set_type(cp->page, P_QAMDATA);
     }
 
     qp = QAM_GET_RECORD(dbp, cp->page, cp->indx);
@@ -171,12 +171,12 @@ no_partial:
             olddata.data = qp->data;
             olddata.size = t->re_len;
         }
-        if ((ret = __qam_add_log(dbp, dbc->txn, &LSN(pagep), 0, &LSN(pagep), pagep->pgno, indx,
+        if ((ret = __qam_add_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, page_lsn_ref(pagep), pagep->pgno, indx,
                                  recno, datap, qp->flags, olddata.size == 0 ? NULL : &olddata)) !=
             0)
             goto err;
     } else if (!f_isset(dbc->flags, DBC_RECOVER))
-        LSN_NOT_LOGGED(LSN(pagep));
+        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
 
     f8_set(&(qp)->flags, QAM_VALID | QAM_SET);
     memcpy(p, datap->data, datap->size);
@@ -511,18 +511,18 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
 
     if (DBC_LOGGING(dbc)) {
         if (((QUEUE *)dbp->q_internal)->page_ext == 0 || ((QUEUE *)dbp->q_internal)->re_len == 0) {
-            if ((ret = __qam_del_log(dbp, dbc->txn, &LSN(pagep), 0, &LSN(pagep), pagep->pgno,
+            if ((ret = __qam_del_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, page_lsn_ref(pagep), pagep->pgno,
                                      cp->indx, cp->recno)) != 0)
                 goto err;
         } else {
             data.size = ((QUEUE *)dbp->q_internal)->re_len;
             data.data = qp->data;
-            if ((ret = __qam_delext_log(dbp, dbc->txn, &LSN(pagep), 0, &LSN(pagep), pagep->pgno,
+            if ((ret = __qam_delext_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, page_lsn_ref(pagep), pagep->pgno,
                                         cp->indx, cp->recno, &data)) != 0)
                 goto err;
         }
     } else
-        LSN_NOT_LOGGED(LSN(pagep));
+        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
 
     f8_clear(&(qp)->flags, QAM_VALID);
     if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
@@ -1035,18 +1035,18 @@ release_retry: /* Release locks and retry, if possible. */
 
         if (DBC_LOGGING(dbc)) {
             if (t->page_ext == 0 || t->re_len == 0) {
-                if ((ret = __qam_del_log(dbp, dbc->txn, &LSN(pg), 0, &LSN(pg), pg->pgno, cp->indx,
+                if ((ret = __qam_del_log(dbp, dbc->txn, page_lsn_ref(pg), 0, page_lsn_ref(pg), pg->pgno, cp->indx,
                                          cp->recno)) != 0)
                     goto err1;
             } else {
                 tmp.data = qp->data;
                 tmp.size = t->re_len;
-                if ((ret = __qam_delext_log(dbp, dbc->txn, &LSN(pg), 0, &LSN(pg), pg->pgno,
+                if ((ret = __qam_delext_log(dbp, dbc->txn, page_lsn_ref(pg), 0, page_lsn_ref(pg), pg->pgno,
                                             cp->indx, cp->recno, &tmp)) != 0)
                     goto err1;
             }
         } else
-            LSN_NOT_LOGGED(LSN(pg));
+            LSN_NOT_LOGGED((*page_lsn_ref(pg)));
 
         f8_clear(&(qp)->flags, QAM_VALID);
         if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)

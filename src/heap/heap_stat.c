@@ -158,13 +158,13 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     sp = cookie;
     *putp = 0;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_HEAP:
         /*
          * We can't just use NUM_ENT, otherwise we'd mis-count split
          * records.
          */
-        for (i = 0; i < NUM_ENT(h); i++) {
+        for (i = 0; i < page_get_entries(h); i++) {
             hdr = (HEAPHDR *)p_entry(dbp, h, i);
             if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST))
                 sp->heap_nrecs++;

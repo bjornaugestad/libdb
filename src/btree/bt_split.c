@@ -140,7 +140,7 @@ retry:
          * We need to try to lock the next page so we can update
          * its PREV.
          */
-        if (ISLEAF(cp->csp->page) && (pgno = NEXT_PGNO(cp->csp->page)) != PGNO_INVALID) {
+        if (ISLEAF(cp->csp->page) && (pgno = page_get_next_pgno(cp->csp->page)) != PGNO_INVALID) {
             bool retry_lock;
             ret = __bam_try_lock(dbc, NULL, pgno, &next_pgno, &next_lock, DB_LOCK_WRITE, &retry_lock);
             if (ret != 0)
@@ -220,13 +220,13 @@ static int __bam_root(DBC *dbc, EPG *cp)
         goto err;
 
     /* Create new left and right pages for the split. */
-    if ((ret = __db_new(dbc, TYPE(cp->page), &llock, &lp)) != 0 ||
-        (ret = __db_new(dbc, TYPE(cp->page), &rlock, &rp)) != 0)
+    if ((ret = __db_new(dbc, page_get_type(cp->page), &llock, &lp)) != 0 ||
+        (ret = __db_new(dbc, page_get_type(cp->page), &rlock, &rp)) != 0)
         goto err;
     page_init(lp, dbp->pgsize, lp->pgno, PGNO_INVALID, ISINTERNAL(cp->page) ? PGNO_INVALID : rp->pgno,
-           cp->page->level, TYPE(cp->page));
+           cp->page->level, page_get_type(cp->page));
     page_init(rp, dbp->pgsize, rp->pgno, ISINTERNAL(cp->page) ? PGNO_INVALID : lp->pgno, PGNO_INVALID,
-           cp->page->level, TYPE(cp->page));
+           cp->page->level, page_get_type(cp->page));
 
 
     /* Split the page. */
@@ -266,9 +266,9 @@ static int __bam_root(DBC *dbc, EPG *cp)
         opflags = f_isset(((BTREE_CURSOR *)dbc->internal)->flags, C_RECNUM) ? SPL_NRECS : 0;
         if (dbc->dbtype == DB_RECNO)
             opflags |= SPL_RECNO;
-        ret = __bam_split_log(dbp, dbc->txn, &LSN(cp->page), 0, OP_SET(opflags, cp->page), PGNO(lp),
-                              &LSN(lp), PGNO(rp), &LSN(rp), (uint32_t)NUM_ENT(lp), PGNO_INVALID,
-                              &log_lsn, PGNO(cp->page), &LSN(cp->page), 0, &log_dbt, &rootent[0],
+        ret = __bam_split_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, OP_SET(opflags, cp->page), page_get_pgno(lp),
+                              page_lsn_ref(lp), page_get_pgno(rp), page_lsn_ref(rp), (uint32_t)page_get_entries(lp), PGNO_INVALID,
+                              &log_lsn, page_get_pgno(cp->page), page_lsn_ref(cp->page), 0, &log_dbt, &rootent[0],
                               &rootent[1]);
 
         /* On failure, restore the page. */
@@ -279,9 +279,9 @@ static int __bam_root(DBC *dbc, EPG *cp)
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(LSN(cp->page));
-    LSN(lp) = LSN(cp->page);
-    LSN(rp) = LSN(cp->page);
+        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+    page_set_lsn(lp, page_get_lsn(cp->page));
+    page_set_lsn(rp, page_get_lsn(cp->page));
 
     /* Adjust any cursors. */
     ret = __bam_ca_split(dbc, cp->page->pgno, lp->pgno, rp->pgno, split, 1);
@@ -360,14 +360,14 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     ret = lp == NULL ? ENOMEM : 0;
     if (ret != 0)
         goto err;
-    page_init(lp, dbp->pgsize, PGNO(cp->page),
-           ISINTERNAL(cp->page) ? PGNO_INVALID : PREV_PGNO(cp->page),
-           ISINTERNAL(cp->page) ? PGNO_INVALID : 0, cp->page->level, TYPE(cp->page));
+    page_init(lp, dbp->pgsize, page_get_pgno(cp->page),
+           ISINTERNAL(cp->page) ? PGNO_INVALID : page_get_prev_pgno(cp->page),
+           ISINTERNAL(cp->page) ? PGNO_INVALID : 0, cp->page->level, page_get_type(cp->page));
 
     rp = (PAGE *)((uint8_t *)lp + dbp->pgsize);
-    page_init(rp, dbp->pgsize, 0, ISINTERNAL(cp->page) ? PGNO_INVALID : PGNO(cp->page),
-           ISINTERNAL(cp->page) ? PGNO_INVALID : NEXT_PGNO(cp->page), cp->page->level,
-           TYPE(cp->page));
+    page_init(rp, dbp->pgsize, 0, ISINTERNAL(cp->page) ? PGNO_INVALID : page_get_pgno(cp->page),
+           ISINTERNAL(cp->page) ? PGNO_INVALID : page_get_next_pgno(cp->page), cp->page->level,
+           page_get_type(cp->page));
 
     /*
      * Split right.
@@ -395,7 +395,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * We've got everything locked down we need, and we know the split
      * is going to succeed.  Go and get the additional page we'll need.
      */
-    if ((ret = __db_new(dbc, TYPE(cp->page), &rplock, &alloc_rp)) != 0)
+    if ((ret = __db_new(dbc, page_get_type(cp->page), &rplock, &alloc_rp)) != 0)
         goto err;
 
     /*
@@ -403,8 +403,8 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * the split page.  Our caller has already write locked the page so
      * we can get it without deadlocking on the parent latch.
      */
-    if (ISLEAF(cp->page) && NEXT_PGNO(cp->page) != PGNO_INVALID &&
-        (ret = __memp_fget(mpf, &NEXT_PGNO(cp->page), dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
+    if (ISLEAF(cp->page) && page_get_next_pgno(cp->page) != PGNO_INVALID &&
+        (ret = __memp_fget(mpf, page_next_pgno_ref(cp->page), dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                            &tp)) != 0)
         goto err;
 
@@ -414,7 +414,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * before calling __bam_pinsert because it may copy a page number onto
      * the parent page and it takes the page number from its page argument.
      */
-    PGNO(rp) = NEXT_PGNO(lp) = PGNO(alloc_rp);
+    page_set_pgno(rp, page_set_next_pgno(lp, page_get_pgno(alloc_rp)));
 
     DB_ASSERT(dbp->env, IS_DIRTY(cp->page));
     DB_ASSERT(dbp->env, IS_DIRTY(pp->page));
@@ -441,10 +441,10 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
             rentry.size = binternal_size(((BINTERNAL *)rentry.data)->len);
         if (tp == NULL)
             ZERO_LSN(log_lsn);
-        if ((ret = __bam_split_log(dbp, dbc->txn, &LSN(cp->page), 0, OP_SET(opflags, pp->page),
-                                   PGNO(cp->page), &LSN(cp->page), PGNO(alloc_rp), &LSN(alloc_rp),
-                                   (uint32_t)NUM_ENT(lp), tp == NULL ? 0 : PGNO(tp),
-                                   tp == NULL ? &log_lsn : &LSN(tp), PGNO(pp->page), &LSN(pp->page),
+        if ((ret = __bam_split_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, OP_SET(opflags, pp->page),
+                                   page_get_pgno(cp->page), page_lsn_ref(cp->page), page_get_pgno(alloc_rp), page_lsn_ref(alloc_rp),
+                                   (uint32_t)page_get_entries(lp), tp == NULL ? 0 : page_get_pgno(tp),
+                                   tp == NULL ? &log_lsn : page_lsn_ref(tp), page_get_pgno(pp->page), page_lsn_ref(pp->page),
                                    pp->indx, &log_dbt, NULL, &rentry)) != 0) {
             /*
              * If this is not RECNO then undo the update
@@ -462,17 +462,17 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
         }
 
     } else
-        LSN_NOT_LOGGED(LSN(cp->page));
+        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
 
     /* Update the LSNs for all involved pages. */
-    LSN(alloc_rp) = LSN(cp->page);
-    LSN(lp) = LSN(cp->page);
-    LSN(rp) = LSN(cp->page);
-    LSN(pp->page) = LSN(cp->page);
+    page_set_lsn(alloc_rp, page_get_lsn(cp->page));
+    page_set_lsn(lp, page_get_lsn(cp->page));
+    page_set_lsn(rp, page_get_lsn(cp->page));
+    page_set_lsn(pp->page, page_get_lsn(cp->page));
     if (tp != NULL) {
         /* Log record has been written; so safe to update next page. */
-        PREV_PGNO(tp) = PGNO(rp);
-        LSN(tp) = LSN(cp->page);
+        page_set_prev_pgno(tp, page_get_pgno(rp));
+        page_set_lsn(tp, page_get_lsn(cp->page));
     }
 
     /*
@@ -487,18 +487,18 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      */
     save_lsn = alloc_rp->lsn;
     memcpy(alloc_rp, rp, loffset(dbp, rp));
-    memcpy((uint8_t *)alloc_rp + HOFFSET(rp), (uint8_t *)rp + HOFFSET(rp),
-           dbp->pgsize - HOFFSET(rp));
+    memcpy((uint8_t *)alloc_rp + page_get_hf_offset(rp), (uint8_t *)rp + page_get_hf_offset(rp),
+           dbp->pgsize - page_get_hf_offset(rp));
     alloc_rp->lsn = save_lsn;
 
     save_lsn = cp->page->lsn;
     memcpy(cp->page, lp, loffset(dbp, lp));
-    memcpy((uint8_t *)cp->page + HOFFSET(lp), (uint8_t *)lp + HOFFSET(lp),
-           dbp->pgsize - HOFFSET(lp));
+    memcpy((uint8_t *)cp->page + page_get_hf_offset(lp), (uint8_t *)lp + page_get_hf_offset(lp),
+           dbp->pgsize - page_get_hf_offset(lp));
     cp->page->lsn = save_lsn;
 
     /* Adjust any cursors. */
-    if ((ret = __bam_ca_split(dbc, PGNO(cp->page), PGNO(cp->page), PGNO(rp), split, 0)) != 0)
+    if ((ret = __bam_ca_split(dbc, page_get_pgno(cp->page), page_get_pgno(cp->page), page_get_pgno(rp), split, 0)) != 0)
         goto err;
 
     free(lp);
@@ -572,7 +572,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
     data.data = NULL;
     memset(&bi, 0, sizeof(bi));
 
-    switch (TYPE(rootp)) {
+    switch (page_get_type(rootp)) {
     case P_IBTREE:
         /* Copy the first key of the child page onto the root page. */
         child_bi = get_binternal(dbp, rootp, split);
@@ -790,7 +790,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
      */
     off = parent->indx + O_INDX;
     if (flags_isset(flags, BPI_REPLACE))
-        oldsize = TYPE(ppage) == P_IRECNO ? RINTERNAL_PSIZE
+        oldsize = page_get_type(ppage) == P_IRECNO ? RINTERNAL_PSIZE
                                           : binternal_psize(get_binternal(dbp, ppage, off)->len);
     else
         oldsize = 0;
@@ -807,7 +807,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
      * pages that have leaf pages as children.  Further reduction of the
      * key between pairs of internal pages loses too much information.
      */
-    switch (TYPE(child->page)) {
+    switch (page_get_type(child->page)) {
     case P_IBTREE:
         child_bi = get_binternal(dbp, child->page, split);
         nbytes = binternal_psize(child_bi->len);
@@ -903,7 +903,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
             if (func == NULL)
                 goto noprefix;
             tmp_bk = get_bkeydata(dbp, lchild,
-                                  NUM_ENT(lchild) - (TYPE(lchild) == P_LDUP ? O_INDX : P_INDX));
+                                  page_get_entries(lchild) - (page_get_type(lchild) == P_LDUP ? O_INDX : P_INDX));
             if (b_type(tmp_bk->type) != B_KEYDATA)
                 goto noprefix;
             DB_INIT_DBT(a, tmp_bk->data, tmp_bk->len);
@@ -993,7 +993,7 @@ noprefix:
         break;
     default:
 pgfmt:
-        return (__db_pgfmt(dbp->env, PGNO(child->page)));
+        return (__db_pgfmt(dbp->env, page_get_pgno(child->page)));
     }
 
     if (flags_isset(flags, BPI_REPLACE)) {
@@ -1017,11 +1017,11 @@ pgfmt:
     if (f_isset(cp->flags, C_RECNUM) && !flags_isset(flags, BPI_NORECNUM)) {
         /* Log the change. */
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __bam_cadjust_log(dbp, dbc->txn, &LSN(ppage), 0, PGNO(ppage), &LSN(ppage),
+            if ((ret = __bam_cadjust_log(dbp, dbc->txn, page_lsn_ref(ppage), 0, page_get_pgno(ppage), page_lsn_ref(ppage),
                                          parent->indx, -(int32_t)nrecs, 0)) != 0)
                 return ret;
         } else
-            LSN_NOT_LOGGED(LSN(ppage));
+            LSN_NOT_LOGGED((*page_lsn_ref(ppage)));
 
         /* Update the left page count. */
         if (dbc->dbtype == DB_RECNO)
@@ -1046,7 +1046,7 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
     dbp = dbc->dbp;
     pp = cp->page;
     inp = p_inp(dbp, pp);
-    adjust = TYPE(pp) == P_LBTREE ? P_INDX : O_INDX;
+    adjust = page_get_type(pp) == P_LBTREE ? P_INDX : O_INDX;
 
     /*
      * If we're splitting the first (last) page on a level because we're
@@ -1082,9 +1082,9 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
      * wrong, we'll do the split the right way next time.
      */
     off = 0;
-    if (NEXT_PGNO(pp) == PGNO_INVALID && cp->indx >= NUM_ENT(pp) - adjust)
-        off = NUM_ENT(pp) - adjust;
-    else if (PREV_PGNO(pp) == PGNO_INVALID && cp->indx == 0)
+    if (page_get_next_pgno(pp) == PGNO_INVALID && cp->indx >= page_get_entries(pp) - adjust)
+        off = page_get_entries(pp) - adjust;
+    else if (page_get_prev_pgno(pp) == PGNO_INVALID && cp->indx == 0)
         off = adjust;
     if (off != 0)
         goto sort;
@@ -1110,10 +1110,10 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
      * data into the same place in the database, we're probably going to
      * need more space soon anyway.
      */
-    top = NUM_ENT(pp) - adjust;
-    half = (dbp->pgsize - HOFFSET(pp)) / 2;
+    top = page_get_entries(pp) - adjust;
+    half = (dbp->pgsize - page_get_hf_offset(pp)) / 2;
     for (nbytes = 0, off = 0; off < top && nbytes < half; ++off)
-        switch (TYPE(pp)) {
+        switch (page_get_type(pp)) {
         case P_IBTREE:
             if (b_type(get_binternal(dbp, pp, off)->type) == B_KEYDATA)
                 nbytes += binternal_size(get_binternal(dbp, pp, off)->len);
@@ -1150,7 +1150,7 @@ sort:
      * page, and our current choice is an overflow key, look for something
      * close by that's smaller.
      */
-    switch (TYPE(pp)) {
+    switch (page_get_type(pp)) {
     case P_IBTREE:
         iflag = 1;
         isbigkey = b_type(get_binternal(dbp, pp, off)->type) != B_KEYDATA;
@@ -1166,7 +1166,7 @@ sort:
     if (isbigkey)
         for (cnt = 1; cnt <= 3; ++cnt) {
             off = splitp + cnt * adjust;
-            if (off < (db_indx_t)NUM_ENT(pp) &&
+            if (off < (db_indx_t)page_get_entries(pp) &&
                 ((iflag && b_type(get_binternal(dbp, pp, off)->type) == B_KEYDATA) ||
                  b_type(get_bkeydata(dbp, pp, off)->type) == B_KEYDATA)) {
                 splitp = off;
@@ -1188,10 +1188,10 @@ sort:
      * because that's the point where we push it off onto a duplicate
      * page set.  So, this loop can't be unbounded.
      */
-    if (TYPE(pp) == P_LBTREE && inp[splitp] == inp[splitp - adjust])
+    if (page_get_type(pp) == P_LBTREE && inp[splitp] == inp[splitp - adjust])
         for (cnt = 1;; ++cnt) {
             off = splitp + cnt * adjust;
-            if (off < NUM_ENT(pp) && inp[splitp] != inp[off]) {
+            if (off < page_get_entries(pp) && inp[splitp] != inp[off]) {
                 splitp = off;
                 break;
             }
@@ -1207,7 +1207,7 @@ sort:
     /* We're going to split at splitp. */
     if ((ret = __bam_copy(dbp, pp, lp, 0, splitp)) != 0)
         return ret;
-    if ((ret = __bam_copy(dbp, pp, rp, splitp, NUM_ENT(pp))) != 0)
+    if ((ret = __bam_copy(dbp, pp, rp, splitp, page_get_entries(pp))) != 0)
         return ret;
 
     *splitret = splitp;
@@ -1227,8 +1227,8 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
     /*
      * Nxt is the offset of the next record to be placed on the target page.
      */
-    for (off = 0; nxt < stop; ++nxt, ++NUM_ENT(cp), ++off) {
-        switch (TYPE(pp)) {
+    for (off = 0; nxt < stop; ++nxt, page_inc_entries(cp), ++off) {
+        switch (page_get_type(pp)) {
         case P_IBTREE:
             if (off == 0 && nxt != 0)
                 nbytes = binternal_size(0);
@@ -1260,10 +1260,10 @@ int __bam_copy(DB *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
         default:
             return (__db_pgfmt(dbp->env, pp->pgno));
         }
-        cinp[off] = HOFFSET(cp) -= nbytes;
+        cinp[off] = page_sub_hf_offset(cp, nbytes);
         /* Minimize the first key on an IBTREE page; it isn't valid. */
         bi = get_binternal(dbp, pp, nxt);
-        if (off == 0 && nxt != 0 && TYPE(pp) == P_IBTREE) {
+        if (off == 0 && nxt != 0 && page_get_type(pp) == P_IBTREE) {
             internal.len = 0;
             UMRW_SET(internal.unused);
             internal.type = B_KEYDATA;

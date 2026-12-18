@@ -27,7 +27,7 @@ int __bam_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
         return 0;
 
     h = pp;
-    return (TYPE(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
+    return (page_get_type(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
                                    : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 1));
 }
 
@@ -45,7 +45,7 @@ int __bam_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
         return 0;
 
     h = pp;
-    return (TYPE(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
+    return (page_get_type(h) == P_BTREEMETA ? __bam_mswap(dbp->env, pp)
                                    : __db_byteswap(dbp, pg, pp, pginfo->db_pagesize, 0));
 }
 

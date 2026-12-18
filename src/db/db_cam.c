@@ -1035,7 +1035,7 @@ done: /*
             (ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, ddbc->txn, 0, &cp->page)) != 0)
             goto err;
 
-        type = TYPE(cp->page);
+        type = page_get_type(cp->page);
         indx_off = ((type == P_LBTREE || type == P_HASH || type == P_HASH_UNSORTED) ? O_INDX : 0);
         ret = __db_ret(ddbc, cp->page, cp->indx + indx_off, data, &dbc->rdata->data,
                        &dbc->rdata->ulen);

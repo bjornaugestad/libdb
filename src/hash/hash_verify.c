@@ -178,7 +178,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
 
-    if (TYPE(h) != P_HASH && TYPE(h) != P_HASH_UNSORTED) {
+    if (page_get_type(h) != P_HASH && page_get_type(h) != P_HASH_UNSORTED) {
         ret = __db_unknown_path(env, "__ham_vrfy");
         goto err;
     }
@@ -201,7 +201,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
      */
     inp = p_inp(dbp, h);
     for (ent = 0, himark = dbp->pgsize, inpend = (uint32_t)((uint8_t *)inp - (uint8_t *)h);
-         ent < NUM_ENT(h); ent++)
+         ent < page_get_entries(h); ent++)
         if (inp[ent] >= himark) {
             EPRINT(
                 (env,
@@ -225,7 +225,7 @@ int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     if ((ret = __db_cursor_int(dbp, vdp->thread_info, NULL, DB_HASH, PGNO_INVALID, 0,
                                DB_LOCK_INVALIDID, &dbc)) != 0)
         return ret;
-    if (!flags_isset(flags, DB_NOORDERCHK) && TYPE(h) == P_HASH &&
+    if (!flags_isset(flags, DB_NOORDERCHK) && page_get_type(h) == P_HASH &&
         (ret = __ham_verify_sorted_page(dbc, h)) != 0)
         isbad = 1;
 
@@ -490,7 +490,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
     else
         hfunc = __ham_func5;
 
-    if ((ret = __db_vrfy_getpageinfo(vdp, PGNO(m), &mip)) != 0)
+    if ((ret = __db_vrfy_getpageinfo(vdp, page_get_pgno(m), &mip)) != 0)
         return ret;
 
     /* Calculate the first pgno for this bucket. */
@@ -752,7 +752,7 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     himark = dbp->pgsize;
     for (i = 0;; i++) {
         /* If we're not aggressive, break when we hit NUM_ENT(h). */
-        if (!flags_isset(flags, DB_AGGRESSIVE) && i >= NUM_ENT(h))
+        if (!flags_isset(flags, DB_AGGRESSIVE) && i >= page_get_entries(h))
             break;
 
         /*
@@ -762,10 +762,10 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
         ret = __db_vrfy_inpitem(dbp, h, pgno, i, 0, flags, &himark, NULL);
         /* If this returned a fatality, it's time to break. */
         if (ret == DB_VERIFY_FATAL) {
-            if (i >= NUM_ENT(h))
+            if (i >= page_get_entries(h))
                 ret = 0;
             break;
-        } else if (ret != 0 && i >= NUM_ENT(h)) {
+        } else if (ret != 0 && i >= page_get_entries(h)) {
             /* Not a reportable error, but don't salvage item. */
             ret = 0;
         } else if (ret == 0) {
@@ -943,7 +943,7 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, DB *pgset)
         for (;;) {
             if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &h)) != 0)
                 return ret;
-            if (TYPE(h) == P_HASH || TYPE(h) == P_HASH_UNSORTED) {
+            if (page_get_type(h) == P_HASH || page_get_type(h) == P_HASH_UNSORTED) {
 
                 /*
                  * Make sure we don't go past the end of
@@ -958,7 +958,7 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, DB *pgset)
                     return ret;
                 }
 
-                pgno = NEXT_PGNO(h);
+                pgno = page_get_next_pgno(h);
             } else
                 pgno = PGNO_INVALID;
 

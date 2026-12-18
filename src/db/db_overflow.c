@@ -158,14 +158,14 @@ skip_alloc:
     for (p = dbt->data; pgno != PGNO_INVALID && needed > 0;) {
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, 0, &h)) != 0)
             return ret;
-        DB_ASSERT(env, TYPE(h) == P_OVERFLOW);
+        DB_ASSERT(env, page_get_type(h) == P_OVERFLOW);
 
         /*
          * The page and its data length come from an untrusted file:
          * a non-overflow page or an OV_LEN that runs past the page's
          * data area would make the memcpy below read off the page.
          */
-        if (TYPE(h) != P_OVERFLOW || OV_LEN(h) > p_maxspace(dbp, dbp->pgsize)) {
+        if (page_get_type(h) != P_OVERFLOW || OV_LEN(h) > p_maxspace(dbp, dbp->pgsize)) {
             (void)__memp_fput(mpf, ip, h, dbp->priority);
             return DB_PAGE_NOTFOUND;
         }
@@ -261,12 +261,12 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
             tmp_dbt.data = dbt->data;
             tmp_dbt.size = space;
             ZERO_LSN(null_lsn);
-            if ((ret = __db_big_log(dbp, dbc->txn, &LSN(lastp), 0, OP_SET(DB_APPEND_BIG, lastp),
-                                    pgno, PGNO_INVALID, PGNO_INVALID, &tmp_dbt, &LSN(lastp),
+            if ((ret = __db_big_log(dbp, dbc->txn, page_lsn_ref(lastp), 0, OP_SET(DB_APPEND_BIG, lastp),
+                                    pgno, PGNO_INVALID, PGNO_INVALID, &tmp_dbt, page_lsn_ref(lastp),
                                     &null_lsn, &null_lsn)) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED(LSN(lastp));
+            LSN_NOT_LOGGED((*page_lsn_ref(lastp)));
 
         memcpy((uint8_t *)lastp + p_overhead(dbp) + OV_LEN(lastp), dbt->data, space);
         OV_LEN(lastp) += space;
@@ -295,19 +295,19 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
             tmp_dbt.data = p;
             tmp_dbt.size = pagespace;
             ZERO_LSN(null_lsn);
-            if ((ret = __db_big_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_ADD_BIG, pagep),
-                                    PGNO(pagep), lastp ? PGNO(lastp) : PGNO_INVALID, PGNO_INVALID,
-                                    &tmp_dbt, &LSN(pagep), lastp == NULL ? &null_lsn : &LSN(lastp),
+            if ((ret = __db_big_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, OP_SET(DB_ADD_BIG, pagep),
+                                    page_get_pgno(pagep), lastp ? page_get_pgno(lastp) : PGNO_INVALID, PGNO_INVALID,
+                                    &tmp_dbt, page_lsn_ref(pagep), lastp == NULL ? &null_lsn : page_lsn_ref(lastp),
                                     &null_lsn)) != 0) {
                 (void)__memp_fput(mpf, dbc->thread_info, pagep, dbc->priority);
                 goto err;
             }
         } else
-            LSN_NOT_LOGGED(LSN(pagep));
+            LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
 
         /* Move LSN onto page. */
         if (lastp != NULL)
-            LSN(lastp) = LSN(pagep);
+            page_set_lsn(lastp, page_get_lsn(pagep));
 
         OV_LEN(pagep) = pagespace;
         OV_REF(pagep) = 1;
@@ -320,12 +320,12 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
          * filled in and release that page.
          */
         if (lastp == NULL) {
-            *pgnop = PGNO(pagep);
+            *pgnop = page_get_pgno(pagep);
             dbc->internal->stream_start_pgno = dbc->internal->stream_curr_pgno = *pgnop;
             dbc->internal->stream_off = 0;
         } else {
-            lastp->next_pgno = PGNO(pagep);
-            pagep->prev_pgno = PGNO(lastp);
+            lastp->next_pgno = page_get_pgno(pagep);
+            pagep->prev_pgno = page_get_pgno(lastp);
             if ((ret = __memp_fput(mpf, dbc->thread_info, lastp, dbc->priority)) != 0) {
                 lastp = NULL;
                 goto err;
@@ -336,7 +336,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
 err:
     if (lastp != NULL) {
         if (ret == 0) {
-            dbc->internal->stream_curr_pgno = PGNO(lastp);
+            dbc->internal->stream_curr_pgno = page_get_pgno(lastp);
             dbc->internal->stream_off = dbt->size - OV_LEN(lastp);
         }
 
@@ -363,12 +363,12 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
         return ret;
 
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __db_ovref_log(dbp, dbc->txn, &LSN(h), 0, h->pgno, -1, &LSN(h))) != 0) {
+        if ((ret = __db_ovref_log(dbp, dbc->txn, page_lsn_ref(h), 0, h->pgno, -1, page_lsn_ref(h))) != 0) {
             (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
             return ret;
         }
     } else
-        LSN_NOT_LOGGED(LSN(h));
+        LSN_NOT_LOGGED((*page_lsn_ref(h)));
 
     /*
      * In BDB releases before 4.5, the overflow reference counts were
@@ -403,7 +403,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
         if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, 0, &pagep)) != 0)
             return ret;
 
-        DB_ASSERT(dbp->env, TYPE(pagep) == P_OVERFLOW);
+        DB_ASSERT(dbp->env, page_get_type(pagep) == P_OVERFLOW);
         /*
          * If it's referenced by more than one key/data item,
          * decrement the reference count and return.
@@ -423,14 +423,14 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
             tmp_dbt.data = (uint8_t *)pagep + p_overhead(dbp);
             tmp_dbt.size = OV_LEN(pagep);
             ZERO_LSN(null_lsn);
-            if ((ret = __db_big_log(dbp, dbc->txn, &LSN(pagep), 0, OP_SET(DB_REM_BIG, pagep),
-                                    PGNO(pagep), PREV_PGNO(pagep), NEXT_PGNO(pagep), &tmp_dbt,
-                                    &LSN(pagep), &null_lsn, &null_lsn)) != 0) {
+            if ((ret = __db_big_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, OP_SET(DB_REM_BIG, pagep),
+                                    page_get_pgno(pagep), page_get_prev_pgno(pagep), page_get_next_pgno(pagep), &tmp_dbt,
+                                    page_lsn_ref(pagep), &null_lsn, &null_lsn)) != 0) {
                 (void)__memp_fput(mpf, dbc->thread_info, pagep, dbc->priority);
                 return ret;
             }
         } else
-            LSN_NOT_LOGGED(LSN(pagep));
+            LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
         pgno = pagep->next_pgno;
         OV_LEN(pagep) = 0;
         if ((ret = __db_free(dbc, pagep, 0)) != 0)
@@ -492,7 +492,7 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
         if ((ret = __memp_fget(mpf, &pgno, ip, dbc->txn, 0, &pagep)) != 0)
             return ret;
 
-        DB_ASSERT(dbc->env, TYPE(pagep) == P_OVERFLOW);
+        DB_ASSERT(dbc->env, page_get_type(pagep) == P_OVERFLOW);
         cmp_bytes = OV_LEN(pagep) < key_left ? OV_LEN(pagep) : key_left;
         tlen -= cmp_bytes;
         key_left -= cmp_bytes;
@@ -501,7 +501,7 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
                 *cmpp = (long)*p1 - (long)*p2;
                 break;
             }
-        pgno = NEXT_PGNO(pagep);
+        pgno = page_get_next_pgno(pagep);
         if ((ret = __memp_fput(mpf, ip, pagep, dbp->priority)) != 0)
             return ret;
         if (*cmpp != 0)
@@ -594,12 +594,12 @@ err1:
     while (dbt_pgno != PGNO_INVALID && match_pgno != PGNO_INVALID) {
         if ((ret = __memp_fget(mpf, &dbt_pgno, ip, txn, 0, &dbt_pagep)) != 0)
             return ret;
-        DB_ASSERT(dbc->env, TYPE(dbt_pagep) == P_OVERFLOW);
+        DB_ASSERT(dbc->env, page_get_type(dbt_pagep) == P_OVERFLOW);
         if ((ret = __memp_fget(mpf, &match_pgno, ip, txn, 0, &match_pagep)) != 0) {
             (void)__memp_fput(mpf, ip, dbt_pagep, DB_PRIORITY_UNCHANGED);
             return ret;
         }
-        DB_ASSERT(dbc->env, TYPE(match_pagep) == P_OVERFLOW);
+        DB_ASSERT(dbc->env, page_get_type(match_pagep) == P_OVERFLOW);
         cmp_bytes = page_space < max_data ? page_space : max_data;
         for (p1 = (uint8_t *)dbt_pagep + p_overhead(dbp),
             p2 = (uint8_t *)match_pagep + p_overhead(dbp);
@@ -609,8 +609,8 @@ err1:
                 break;
             }
 
-        dbt_pgno = NEXT_PGNO(dbt_pagep);
-        match_pgno = NEXT_PGNO(match_pagep);
+        dbt_pgno = page_get_next_pgno(dbt_pagep);
+        match_pgno = page_get_next_pgno(match_pagep);
         max_data -= page_space;
         if ((ret = __memp_fput(mpf, ip, dbt_pagep, DB_PRIORITY_UNCHANGED)) != 0) {
             (void)__memp_fput(mpf, ip, match_pagep, DB_PRIORITY_UNCHANGED);

@@ -262,7 +262,7 @@ int __hamc_count( DBC *dbc, db_recno_t *recnop)
 
     if ((ret = __ham_get_cpage(dbc, DB_LOCK_READ)) != 0)
         return ret;
-    if (hcp->indx >= NUM_ENT(hcp->page)) {
+    if (hcp->indx >= page_get_entries(hcp->page)) {
         *recnop = 0;
         goto err;
     }
@@ -649,7 +649,7 @@ next_pg:
             } else {
                 if (need_pg) {
                     dp = np;
-                    size = pagesize - HOFFSET(pg);
+                    size = pagesize - page_get_hf_offset(pg);
                     if (space < size) {
 get_key_space:
                         if (offp == endp) {
@@ -658,14 +658,14 @@ get_key_space:
                         }
                         goto back_up;
                     }
-                    memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
+                    memcpy(dp, (uint8_t *)pg + page_get_hf_offset(pg), size);
                     need_pg = 0;
                     space -= size;
                     np += size;
                 }
                 key_size = LEN_HKEY(dbp, pg, pagesize, indx);
                 key_off =
-                    ((inp[indx] - HOFFSET(pg)) + (uint32_t)(dp - dbuf)) + SSZA(HKEYDATA, data);
+                    ((inp[indx] - page_get_hf_offset(pg)) + (uint32_t)(dp - dbuf)) + SSZA(HKEYDATA, data);
             }
         }
 
@@ -675,7 +675,7 @@ get_key_space:
         case H_KEYDATA:
             if (need_pg) {
                 dp = np;
-                size = pagesize - HOFFSET(pg);
+                size = pagesize - page_get_hf_offset(pg);
                 if (space < size) {
 back_up:
                     if (indx != 0) {
@@ -759,7 +759,7 @@ get_space:
                     next_key = 0;
                     break;
                 }
-                memcpy(dp, (uint8_t *)pg + HOFFSET(pg), size);
+                memcpy(dp, (uint8_t *)pg + page_get_hf_offset(pg), size);
                 need_pg = 0;
                 space -= size;
                 np += size;
@@ -825,13 +825,13 @@ get_space:
                     *offp-- = (int32_t)key_size;
                 }
                 if (is_dup) {
-                    *offp-- = (int32_t)(((inp[indx + 1] - HOFFSET(pg)) + dp - dbuf) +
+                    *offp-- = (int32_t)(((inp[indx + 1] - page_get_hf_offset(pg)) + dp - dbuf) +
                                         SSZA(HKEYDATA, data) + dup_off + sizeof(db_indx_t));
                     memcpy(&dup_len, HKEYDATA_DATA(hk) + dup_off, sizeof(db_indx_t));
                     dup_off += DUP_SIZE(dup_len);
                     *offp-- = dup_len;
                 } else {
-                    *offp-- = (int32_t)(((inp[indx + 1] - HOFFSET(pg)) + dp - dbuf) +
+                    *offp-- = (int32_t)(((inp[indx + 1] - page_get_hf_offset(pg)) + dp - dbuf) +
                                         SSZA(HKEYDATA, data));
                     *offp-- = LEN_HDATA(dbp, pg, pagesize, indx);
                 }
@@ -894,7 +894,7 @@ get_space:
             /* Do nothing. */
             break;
         }
-    } while (next_key && (indx += 2) < NUM_ENT(pg));
+    } while (next_key && (indx += 2) < page_get_entries(pg));
 
     cp->indx = indx;
     cp->dup_len = dup_len;
@@ -902,7 +902,7 @@ get_space:
     cp->dup_tlen = dup_tlen;
 
     /* If we are off the page then try to the next page. */
-    if (ret == 0 && next_key && indx >= NUM_ENT(pg)) {
+    if (ret == 0 && next_key && indx >= page_get_entries(pg)) {
         if ((ret = __ham_item_next(dbc, lock_mode, &pgno)) == 0)
             goto next_pg;
         if (ret != DB_NOTFOUND)
@@ -1103,11 +1103,11 @@ int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
     drop_segment = hdr->max_bucket == (hdr->low_mask + 1);
 
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __ham_contract_log(dbp, dbc->txn, &LSN(hdr), 0, PGNO(hdr), &LSN(hdr),
+        if ((ret = __ham_contract_log(dbp, dbc->txn, page_lsn_ref(hdr), 0, page_get_pgno(hdr), page_lsn_ref(hdr),
                                       hdr->max_bucket, maxpgno)) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(LSN(hdr));
+        LSN_NOT_LOGGED((*page_lsn_ref(hdr)));
 
     hdr->max_bucket--;
     /*
@@ -1752,9 +1752,9 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
         }
 
         /* move the cursor to the next page. */
-        if (NEXT_PGNO(hcp->page) == PGNO_INVALID)
+        if (page_get_next_pgno(hcp->page) == PGNO_INVALID)
             break;
-        next_pgno = NEXT_PGNO(hcp->page);
+        next_pgno = page_get_next_pgno(hcp->page);
         hcp->indx = 0;
         if ((ret = __ham_next_cpage(dbc, next_pgno)) != 0)
             return ret;

@@ -540,7 +540,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
  * separate from the header, if so then it starts at HOFFSET.
  */
 #define PR_ENTRY(dbp, h, i, data)                                                                  \
-    (data == NULL ? p_entry(dbp, h, i) : (uint8_t *)data + p_inp(dbp, h)[i] - HOFFSET(h))
+    (data == NULL ? p_entry(dbp, h, i) : (uint8_t *)data + p_inp(dbp, h)[i] - page_get_hf_offset(h))
 /*
  *	-- Print out a page.
  */
@@ -567,12 +567,12 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
      * If we're doing recovery testing and this page is P_INVALID,
      * assume it's a page that's on the free list, and don't display it.
      */
-    if (flags_isset(flags, DB_PR_RECOVERYTEST) && TYPE(h) == P_INVALID)
+    if (flags_isset(flags, DB_PR_RECOVERYTEST) && page_get_type(h) == P_INVALID)
         return 0;
 
-    if ((s = __db_pagetype_to_string(TYPE(h))) == NULL) {
+    if ((s = __db_pagetype_to_string(page_get_type(h))) == NULL) {
         __db_msg(env, "%sILLEGAL PAGE TYPE: page: %lu type: %lu", lead, (u_long)h->pgno,
-                 (u_long)TYPE(h));
+                 (u_long)page_get_type(h));
         return EINVAL;
     }
 
@@ -584,9 +584,9 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
      * abort, in some cases.  Don't display them if we're testing recovery.
      */
     if (!flags_isset(flags, DB_PR_RECOVERYTEST) ||
-        (TYPE(h) != P_BTREEMETA && TYPE(h) != P_HASHMETA && TYPE(h) != P_QAMMETA &&
-         TYPE(h) != P_QAMDATA && TYPE(h) != P_HEAPMETA))
-        __db_msgadd(env, mbp, " LSN [%lu][%lu]:", (u_long)LSN(h).file, (u_long)LSN(h).offset);
+        (page_get_type(h) != P_BTREEMETA && page_get_type(h) != P_HASHMETA && page_get_type(h) != P_QAMMETA &&
+         page_get_type(h) != P_QAMDATA && page_get_type(h) != P_HEAPMETA))
+        __db_msgadd(env, mbp, " LSN [%lu][%lu]:", (u_long)page_get_lsn(h).file, (u_long)page_get_lsn(h).offset);
 
     /*
      * Page level (only applicable for Btree/Recno, but we always display
@@ -596,12 +596,12 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         __db_msgadd(env, mbp, " level %lu", (u_long)h->level);
 
     /* Record count. */
-    if (TYPE(h) == P_IBTREE || TYPE(h) == P_IRECNO ||
-        (dbp != NULL && TYPE(h) == P_LRECNO && h->pgno == ((BTREE *)dbp->bt_internal)->bt_root))
+    if (page_get_type(h) == P_IBTREE || page_get_type(h) == P_IRECNO ||
+        (dbp != NULL && page_get_type(h) == P_LRECNO && h->pgno == ((BTREE *)dbp->bt_internal)->bt_root))
         __db_msgadd(env, mbp, " records: %lu", (u_long)re_nrec(h));
     DB_MSGBUF_FLUSH(env, mbp);
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_BTREEMETA:
         return (__db_bmeta(env, dbp, (BTMETA *)h, flags));
     case P_HASHMETA:
@@ -638,9 +638,9 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     }
 
     s = "\t";
-    if (!HEAPTYPE(h) && TYPE(h) != P_IBTREE && TYPE(h) != P_IRECNO) {
-        __db_msgadd(env, mbp, "%sprev: %4lu next: %4lu", s, (u_long)PREV_PGNO(h),
-                    (u_long)NEXT_PGNO(h));
+    if (!HEAPTYPE(h) && page_get_type(h) != P_IBTREE && page_get_type(h) != P_IRECNO) {
+        __db_msgadd(env, mbp, "%sprev: %4lu next: %4lu", s, (u_long)page_get_prev_pgno(h),
+                    (u_long)page_get_next_pgno(h));
         s = " ";
     }
 
@@ -650,7 +650,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         s = " ";
     }
 
-    if (TYPE(h) == P_OVERFLOW) {
+    if (page_get_type(h) == P_OVERFLOW) {
         __db_msgadd(env, mbp, "%sref cnt: %4lu ", s, (u_long)OV_REF(h));
         if (dbp == NULL)
             __db_msgadd(env, mbp, " len: %4lu ", (u_long)OV_LEN(h));
@@ -658,23 +658,23 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             __db_prbytes(env, mbp, (uint8_t *)h + p_overhead(dbp), OV_LEN(h));
         return 0;
     }
-    __db_msgadd(env, mbp, "%sentries: %4lu", s, (u_long)NUM_ENT(h));
-    __db_msgadd(env, mbp, " offset: %4lu", (u_long)HOFFSET(h));
+    __db_msgadd(env, mbp, "%sentries: %4lu", s, (u_long)page_get_entries(h));
+    __db_msgadd(env, mbp, " offset: %4lu", (u_long)page_get_hf_offset(h));
     DB_MSGBUF_FLUSH(env, mbp);
 
-    if (dbp == NULL || TYPE(h) == P_INVALID || !flags_isset(flags, DB_PR_PAGE))
+    if (dbp == NULL || page_get_type(h) == P_INVALID || !flags_isset(flags, DB_PR_PAGE))
         return 0;
 
     if (data != NULL)
-        pagesize += HOFFSET(h);
-    else if (pagesize < HOFFSET(h))
+        pagesize += page_get_hf_offset(h);
+    else if (pagesize < page_get_hf_offset(h))
         return 0;
 
     ret = 0;
     inp = p_inp(dbp, h);
-    max = TYPE(h) == P_HEAP ? HEAP_HIGHINDX(h) + 1 : NUM_ENT(h);
+    max = page_get_type(h) == P_HEAP ? HEAP_HIGHINDX(h) + 1 : page_get_entries(h);
     for (i = 0; i < max; i++) {
-        if (TYPE(h) == P_HEAP && inp[i] == 0)
+        if (page_get_type(h) == P_HEAP && inp[i] == 0)
             continue;
         if ((uintptr_t)(p_entry(dbp, h, i) - (uint8_t *)h) < (uintptr_t)(p_overhead(dbp)) ||
             (size_t)(p_entry(dbp, h, i) - (uint8_t *)h) >= pagesize) {
@@ -683,7 +683,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             continue;
         }
         deleted = 0;
-        switch (TYPE(h)) {
+        switch (page_get_type(h)) {
         case P_HASH_UNSORTED:
         case P_HASH:
         case P_IBTREE:
@@ -707,7 +707,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         }
         __db_msgadd(env, mbp, "%s", deleted ? "       D" : "\t");
         __db_msgadd(env, mbp, "[%03lu] %4lu ", (u_long)i, (u_long)inp[i]);
-        switch (TYPE(h)) {
+        switch (page_get_type(h)) {
         case P_HASH_UNSORTED:
         case P_HASH:
             hk = sp;
@@ -818,7 +818,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         default:
 type_err:
             DB_MSGBUF_FLUSH(env, mbp);
-            __db_msg(env, "ILLEGAL PAGE TYPE: %lu", (u_long)TYPE(h));
+            __db_msg(env, "ILLEGAL PAGE TYPE: %lu", (u_long)page_get_type(h));
             ret = EINVAL;
             continue;
         }

@@ -171,14 +171,14 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
         /* if we are truncating, update the LSN */
-        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(&LSN(meta), &trunc_lsn) > 0) {
+        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(page_lsn_ref(meta), &trunc_lsn) > 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
-            LSN(meta) = trunc_lsn;
+            page_set_lsn(meta, trunc_lsn);
         }
     } else {
-        if (LOG_COMPARE(&LSN(meta), lsnp) < 0) {
+        if (LOG_COMPARE(page_lsn_ref(meta), lsnp) < 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
-            LSN(meta) = *lsnp;
+            page_set_lsn(meta, *lsnp);
         }
         if ((ret = __qam_adjust_first(file_dbp, rec.dbc, meta, argp->recno + 1)) != 0)
             goto err;
@@ -249,8 +249,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(meta));
-    cmp_p = LOG_COMPARE(&LSN(meta), &argp->metalsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
+    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->metalsn);
 
     /*
      * Under normal circumstances, we never undo a movement of one of
@@ -267,13 +267,13 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
             meta->first_recno = argp->old_first;
             meta->cur_recno = argp->old_cur;
-            LSN(meta) = argp->metalsn;
+            page_set_lsn(meta, argp->metalsn);
         }
         /* If the page lsn is beyond the truncate point, move it back */
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
-        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(&trunc_lsn, &LSN(meta)) < 0) {
+        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(&trunc_lsn, page_lsn_ref(meta)) < 0) {
             REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
-            LSN(meta) = argp->metalsn;
+            page_set_lsn(meta, argp->metalsn);
         }
     } else if (op == DB_TXN_APPLY || cmp_p == 0) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &meta);
@@ -376,7 +376,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         pagep->type = P_QAMDATA;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
 
     if (DB_UNDO(op)) {
         /* make sure first is behind us */
@@ -401,7 +401,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
          * what we need to roll forward during recovery.  [#2588]
          */
         if (cmp_n <= 0 && op == DB_TXN_BACKWARD_ROLL)
-            LSN(pagep) = argp->lsn;
+            page_set_lsn(pagep, argp->lsn);
 
         if (op == DB_TXN_ABORT)
             QAM_WAKEUP(rec.dbc, ret);
@@ -419,7 +419,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
          * a hot backup.  [#13823]
          */
         if (op == DB_TXN_APPLY)
-            LSN(pagep) = *lsnp;
+            page_set_lsn(pagep, *lsnp);
         if ((ret = __qam_fput(rec.dbc, argp->pgno, pagep, rec.dbc->priority)) != 0)
             goto err;
         pagep = NULL;
@@ -497,7 +497,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         pagep->type = P_QAMDATA;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
 
     if (DB_UNDO(op)) {
         /* make sure first is behind us */
@@ -520,7 +520,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
          * what we need to roll forward during recovery.  [#2588]
          */
         if (cmp_n <= 0 && op == DB_TXN_BACKWARD_ROLL)
-            LSN(pagep) = argp->lsn;
+            page_set_lsn(pagep, argp->lsn);
 
         if (op == DB_TXN_ABORT)
             QAM_WAKEUP(rec.dbc, ret);
@@ -537,7 +537,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
          * a hot backup.  [#13823]
          */
         if (op == DB_TXN_APPLY)
-            LSN(pagep) = *lsnp;
+            page_set_lsn(pagep, *lsnp);
         if ((ret = __qam_fput(rec.dbc, argp->pgno, pagep, rec.dbc->priority)) != 0)
             goto err;
         pagep = NULL;
@@ -607,7 +607,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         pagep->type = P_QAMDATA;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
 
     if (DB_REDO(op)) {
         /* Fix meta-data page. */
@@ -638,7 +638,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
              * a hot backup.  [#13823]
              */
             if (op == DB_TXN_APPLY) {
-                LSN(pagep) = *lsnp;
+                page_set_lsn(pagep, *lsnp);
                 QAM_WAKEUP(rec.dbc, ret);
             }
         }
@@ -671,7 +671,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
          * what we need to roll forward during recovery.  [#2588]
          */
         if (cmp_n <= 0 && op == DB_TXN_BACKWARD_ROLL)
-            LSN(pagep) = argp->lsn;
+            page_set_lsn(pagep, argp->lsn);
     }
 
     if ((ret = __qam_fput(rec.dbc, argp->pgno, pagep, rec.dbc->priority)) != 0)

@@ -114,7 +114,7 @@ struct __db_foreign_info {
 #define OP_MODE_SHIFT 8
 #define OP_PAGE_MASK 0xff
 
-#define OP_SET(mode, page) (((mode) << OP_MODE_SHIFT) | (TYPE(page)))
+#define OP_SET(mode, page) (((mode) << OP_MODE_SHIFT) | (page_get_type(page)))
 #define OP_MODE_GET(mode) ((mode) >> OP_MODE_SHIFT)
 #define OP_PAGE_GET(mode) ((mode) & OP_PAGE_MASK)
 
@@ -141,7 +141,7 @@ struct __db_foreign_info {
     }
 #define REC_DIRTY(mpf, ip, priority, pagep)                                                        \
     if ((ret = __memp_dirty(mpf, pagep, ip, NULL, priority, DB_MPOOL_EDIT)) != 0) {                \
-        ret = __db_pgerr(file_dbp, PGNO(*(pagep)), ret);                                           \
+        ret = __db_pgerr(file_dbp, page_get_pgno(*(pagep)), ret);                                           \
         goto out;                                                                                  \
     }
 

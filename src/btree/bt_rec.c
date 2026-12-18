@@ -133,7 +133,7 @@ static inline int rec_read_bam_relink_43(ENV *env, struct rec_state *s,
 
 
 #define IS_BTREE_PAGE(pagep)                                                                       \
-    (TYPE(pagep) == P_IBTREE || TYPE(pagep) == P_LBTREE || TYPE(pagep) == P_LDUP)
+    (page_get_type(pagep) == P_IBTREE || page_get_type(pagep) == P_LBTREE || page_get_type(pagep) == P_LDUP)
 
 /*
  *	Recovery function for split.
@@ -194,7 +194,7 @@ int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
-    pgno = PGNO(sp);
+    pgno = page_get_pgno(sp);
     parent_pgno = argp->ppgno;
     rootsplit = parent_pgno == pgno;
 
@@ -216,25 +216,25 @@ redo:
          */
         if (pp != NULL) {
             if (rootsplit)
-                plsnp = &LSN(argp->pg.data);
+                plsnp = page_lsn_ref(argp->pg.data);
             else
                 plsnp = &argp->plsn;
-            cmp = LOG_COMPARE(&LSN(pp), plsnp);
-            CHECK_LSN(env, op, cmp, &LSN(pp), plsnp);
+            cmp = LOG_COMPARE(page_lsn_ref(pp), plsnp);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(pp), plsnp);
             if (cmp == 0)
                 p_update = 1;
         }
 
         if (lp != NULL) {
-            cmp = LOG_COMPARE(&LSN(lp), &argp->llsn);
-            CHECK_LSN(env, op, cmp, &LSN(lp), &argp->llsn);
+            cmp = LOG_COMPARE(page_lsn_ref(lp), &argp->llsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(lp), &argp->llsn);
             if (cmp == 0)
                 l_update = 1;
         }
 
         if (rp != NULL) {
-            cmp = LOG_COMPARE(&LSN(rp), &argp->rlsn);
-            CHECK_LSN(env, op, cmp, &LSN(rp), &argp->rlsn);
+            cmp = LOG_COMPARE(page_lsn_ref(rp), &argp->rlsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(rp), &argp->rlsn);
             if (cmp == 0)
                 r_update = 1;
         }
@@ -251,19 +251,19 @@ redo:
         ret = 0;
         if (rootsplit) {
             page_init(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
-                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
+                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, page_get_level(sp), page_get_type(sp));
             page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
-                   PGNO_INVALID, LEVEL(sp), TYPE(sp));
+                   PGNO_INVALID, page_get_level(sp), page_get_type(sp));
         } else {
-            page_init(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
-                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
+            page_init(_lp, file_dbp->pgsize, page_get_pgno(sp), ISINTERNAL(sp) ? PGNO_INVALID : page_get_prev_pgno(sp),
+                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, page_get_level(sp), page_get_type(sp));
             page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
-                   ISINTERNAL(sp) ? PGNO_INVALID : NEXT_PGNO(sp), LEVEL(sp), TYPE(sp));
+                   ISINTERNAL(sp) ? PGNO_INVALID : page_get_next_pgno(sp), page_get_level(sp), page_get_type(sp));
         }
 
         /* Split the page. */
         if ((ret = __bam_copy(file_dbp, sp, _lp, 0, argp->indx)) != 0 ||
-            (ret = __bam_copy(file_dbp, sp, _rp, argp->indx, NUM_ENT(sp))) != 0)
+            (ret = __bam_copy(file_dbp, sp, _rp, argp->indx, page_get_entries(sp))) != 0)
             goto out;
 
         if (l_update) {
@@ -327,11 +327,11 @@ check_next: /*
          */
         if (!rootsplit && argp->npgno != PGNO_INVALID) {
             REC_FGET(rec.mpf, ip, argp->npgno, &np, done);
-            cmp = LOG_COMPARE(&LSN(np), &argp->nlsn);
-            CHECK_LSN(env, op, cmp, &LSN(np), &argp->nlsn);
+            cmp = LOG_COMPARE(page_lsn_ref(np), &argp->nlsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(np), &argp->nlsn);
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &np);
-                PREV_PGNO(np) = argp->right;
+                page_set_prev_pgno(np, argp->right);
                 np->lsn = *lsnp;
             }
         }
@@ -343,11 +343,11 @@ check_next: /*
          * The undo of the page allocation(s) will restore them to the
          * free list.
          */
-        if (rootsplit && lp != NULL && LOG_COMPARE(lsnp, &LSN(lp)) == 0) {
+        if (rootsplit && lp != NULL && LOG_COMPARE(lsnp, page_lsn_ref(lp)) == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &lp);
             lp->lsn = argp->llsn;
         }
-        if (rp != NULL && LOG_COMPARE(lsnp, &LSN(rp)) == 0) {
+        if (rp != NULL && LOG_COMPARE(lsnp, page_lsn_ref(rp)) == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &rp);
             rp->lsn = argp->rlsn;
         }
@@ -371,8 +371,8 @@ check_next: /*
             pp = NULL;
         }
         if (lp != NULL) {
-            cmp = LOG_COMPARE(lsnp, &LSN(lp));
-            CHECK_ABORT(env, op, cmp, &LSN(lp), lsnp);
+            cmp = LOG_COMPARE(lsnp, page_lsn_ref(lp));
+            CHECK_ABORT(env, op, cmp, page_lsn_ref(lp), lsnp);
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &lp);
                 memcpy(lp, argp->pg.data, argp->pg.size);
@@ -388,8 +388,8 @@ check_next: /*
          */
         if (pp != NULL) {
             DB_ASSERT(env, !rootsplit);
-            cmp = LOG_COMPARE(lsnp, &LSN(pp));
-            CHECK_ABORT(env, op, cmp, &LSN(pp), lsnp);
+            cmp = LOG_COMPARE(lsnp, page_lsn_ref(pp));
+            CHECK_ABORT(env, op, cmp, page_lsn_ref(pp), lsnp);
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pp);
                 if ((opflags & SPL_NRECS) == 0) {
@@ -415,9 +415,9 @@ check_next: /*
                 np = NULL;
                 goto done;
             }
-            if (LOG_COMPARE(lsnp, &LSN(np)) == 0) {
+            if (LOG_COMPARE(lsnp, page_lsn_ref(np)) == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &np);
-                PREV_PGNO(np) = argp->left;
+                page_set_prev_pgno(np, argp->left);
                 np->lsn = argp->nlsn;
             }
         }
@@ -506,7 +506,7 @@ int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
-    pgno = PGNO(sp);
+    pgno = page_get_pgno(sp);
     parent_pgno = argp->ppgno;
     rootsplit = parent_pgno == pgno;
 
@@ -528,25 +528,25 @@ redo:
          */
         if (pp != NULL) {
             if (rootsplit)
-                plsnp = &LSN(argp->pg.data);
+                plsnp = page_lsn_ref(argp->pg.data);
             else
                 plsnp = &argp->plsn;
-            cmp = LOG_COMPARE(&LSN(pp), plsnp);
-            CHECK_LSN(env, op, cmp, &LSN(pp), plsnp);
+            cmp = LOG_COMPARE(page_lsn_ref(pp), plsnp);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(pp), plsnp);
             if (cmp == 0)
                 p_update = 1;
         }
 
         if (lp != NULL) {
-            cmp = LOG_COMPARE(&LSN(lp), &argp->llsn);
-            CHECK_LSN(env, op, cmp, &LSN(lp), &argp->llsn);
+            cmp = LOG_COMPARE(page_lsn_ref(lp), &argp->llsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(lp), &argp->llsn);
             if (cmp == 0)
                 l_update = 1;
         }
 
         if (rp != NULL) {
-            cmp = LOG_COMPARE(&LSN(rp), &argp->rlsn);
-            CHECK_LSN(env, op, cmp, &LSN(rp), &argp->rlsn);
+            cmp = LOG_COMPARE(page_lsn_ref(rp), &argp->rlsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(rp), &argp->rlsn);
             if (cmp == 0)
                 r_update = 1;
         }
@@ -563,19 +563,19 @@ redo:
         ret = 0;
         if (rootsplit) {
             page_init(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
-                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
+                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, page_get_level(sp), page_get_type(sp));
             page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
-                   PGNO_INVALID, LEVEL(sp), TYPE(sp));
+                   PGNO_INVALID, page_get_level(sp), page_get_type(sp));
         } else {
-            page_init(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
-                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
+            page_init(_lp, file_dbp->pgsize, page_get_pgno(sp), ISINTERNAL(sp) ? PGNO_INVALID : page_get_prev_pgno(sp),
+                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, page_get_level(sp), page_get_type(sp));
             page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
-                   ISINTERNAL(sp) ? PGNO_INVALID : NEXT_PGNO(sp), LEVEL(sp), TYPE(sp));
+                   ISINTERNAL(sp) ? PGNO_INVALID : page_get_next_pgno(sp), page_get_level(sp), page_get_type(sp));
         }
 
         /* Split the page. */
         if ((ret = __bam_copy(file_dbp, sp, _lp, 0, argp->indx)) != 0 ||
-            (ret = __bam_copy(file_dbp, sp, _rp, argp->indx, NUM_ENT(sp))) != 0)
+            (ret = __bam_copy(file_dbp, sp, _rp, argp->indx, page_get_entries(sp))) != 0)
             goto out;
 
         if (l_update) {
@@ -638,11 +638,11 @@ check_next: /*
          */
         if (!rootsplit && argp->npgno != PGNO_INVALID) {
             REC_FGET(rec.mpf, ip, argp->npgno, &np, done);
-            cmp = LOG_COMPARE(&LSN(np), &argp->nlsn);
-            CHECK_LSN(env, op, cmp, &LSN(np), &argp->nlsn);
+            cmp = LOG_COMPARE(page_lsn_ref(np), &argp->nlsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(np), &argp->nlsn);
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &np);
-                PREV_PGNO(np) = argp->right;
+                page_set_prev_pgno(np, argp->right);
                 np->lsn = *lsnp;
             }
         }
@@ -654,11 +654,11 @@ check_next: /*
          * The undo of the page allocation(s) will restore them to the
          * free list.
          */
-        if (rootsplit && lp != NULL && LOG_COMPARE(lsnp, &LSN(lp)) == 0) {
+        if (rootsplit && lp != NULL && LOG_COMPARE(lsnp, page_lsn_ref(lp)) == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &lp);
             lp->lsn = argp->llsn;
         }
-        if (rp != NULL && LOG_COMPARE(lsnp, &LSN(rp)) == 0) {
+        if (rp != NULL && LOG_COMPARE(lsnp, page_lsn_ref(rp)) == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &rp);
             rp->lsn = argp->rlsn;
         }
@@ -682,8 +682,8 @@ check_next: /*
             pp = NULL;
         }
         if (lp != NULL) {
-            cmp = LOG_COMPARE(lsnp, &LSN(lp));
-            CHECK_ABORT(env, op, cmp, &LSN(lp), lsnp);
+            cmp = LOG_COMPARE(lsnp, page_lsn_ref(lp));
+            CHECK_ABORT(env, op, cmp, page_lsn_ref(lp), lsnp);
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &lp);
                 memcpy(lp, argp->pg.data, argp->pg.size);
@@ -698,8 +698,8 @@ check_next: /*
          */
         if (pp != NULL) {
             DB_ASSERT(env, !rootsplit);
-            cmp = LOG_COMPARE(lsnp, &LSN(pp));
-            CHECK_ABORT(env, op, cmp, &LSN(pp), lsnp);
+            cmp = LOG_COMPARE(lsnp, page_lsn_ref(pp));
+            CHECK_ABORT(env, op, cmp, page_lsn_ref(pp), lsnp);
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pp);
                 if (argp->opflags & SPL_RECNO)
@@ -726,9 +726,9 @@ check_next: /*
                 np = NULL;
                 goto done;
             }
-            if (LOG_COMPARE(lsnp, &LSN(np)) == 0) {
+            if (LOG_COMPARE(lsnp, page_lsn_ref(np)) == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &np);
-                PREV_PGNO(np) = argp->left;
+                page_set_prev_pgno(np, argp->left);
                 np->lsn = argp->nlsn;
             }
         }
@@ -809,7 +809,7 @@ int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
         goto out;
     memcpy(sp, argp->pg.data, argp->pg.size);
 
-    pgno = PGNO(sp);
+    pgno = page_get_pgno(sp);
     root_pgno = argp->root_pgno;
     rootsplit = root_pgno != PGNO_INVALID;
     REC_FGET(rec.mpf, ip, argp->left, &lp, right);
@@ -827,22 +827,22 @@ redo:
          */
         if (rootsplit) {
             REC_FGET(rec.mpf, ip, root_pgno, &pp, do_left);
-            cmp = LOG_COMPARE(&LSN(pp), &LSN(argp->pg.data));
-            CHECK_LSN(env, op, cmp, &LSN(pp), &LSN(argp->pg.data));
+            cmp = LOG_COMPARE(page_lsn_ref(pp), page_lsn_ref(argp->pg.data));
+            CHECK_LSN(env, op, cmp, page_lsn_ref(pp), page_lsn_ref(argp->pg.data));
             p_update = cmp == 0;
         }
 
 do_left:
         if (lp != NULL) {
-            cmp = LOG_COMPARE(&LSN(lp), &argp->llsn);
-            CHECK_LSN(env, op, cmp, &LSN(lp), &argp->llsn);
+            cmp = LOG_COMPARE(page_lsn_ref(lp), &argp->llsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(lp), &argp->llsn);
             if (cmp == 0)
                 l_update = 1;
         }
 
         if (rp != NULL) {
-            cmp = LOG_COMPARE(&LSN(rp), &argp->rlsn);
-            CHECK_LSN(env, op, cmp, &LSN(rp), &argp->rlsn);
+            cmp = LOG_COMPARE(page_lsn_ref(rp), &argp->rlsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(rp), &argp->rlsn);
             if (cmp == 0)
                 r_update = 1;
         }
@@ -859,19 +859,19 @@ do_left:
         ret = 0;
         if (rootsplit) {
             page_init(_lp, file_dbp->pgsize, argp->left, PGNO_INVALID,
-                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
+                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, page_get_level(sp), page_get_type(sp));
             page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : argp->left,
-                   PGNO_INVALID, LEVEL(sp), TYPE(sp));
+                   PGNO_INVALID, page_get_level(sp), page_get_type(sp));
         } else {
-            page_init(_lp, file_dbp->pgsize, PGNO(sp), ISINTERNAL(sp) ? PGNO_INVALID : PREV_PGNO(sp),
-                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, LEVEL(sp), TYPE(sp));
+            page_init(_lp, file_dbp->pgsize, page_get_pgno(sp), ISINTERNAL(sp) ? PGNO_INVALID : page_get_prev_pgno(sp),
+                   ISINTERNAL(sp) ? PGNO_INVALID : argp->right, page_get_level(sp), page_get_type(sp));
             page_init(_rp, file_dbp->pgsize, argp->right, ISINTERNAL(sp) ? PGNO_INVALID : sp->pgno,
-                   ISINTERNAL(sp) ? PGNO_INVALID : NEXT_PGNO(sp), LEVEL(sp), TYPE(sp));
+                   ISINTERNAL(sp) ? PGNO_INVALID : page_get_next_pgno(sp), page_get_level(sp), page_get_type(sp));
         }
 
         /* Split the page. */
         if ((ret = __bam_copy(file_dbp, sp, _lp, 0, argp->indx)) != 0 ||
-            (ret = __bam_copy(file_dbp, sp, _rp, argp->indx, NUM_ENT(sp))) != 0)
+            (ret = __bam_copy(file_dbp, sp, _rp, argp->indx, page_get_entries(sp))) != 0)
             goto out;
 
         if (l_update) {
@@ -933,11 +933,11 @@ check_next: /*
                 } else
                     goto done;
             }
-            cmp = LOG_COMPARE(&LSN(np), &argp->nlsn);
-            CHECK_LSN(env, op, cmp, &LSN(np), &argp->nlsn);
+            cmp = LOG_COMPARE(page_lsn_ref(np), &argp->nlsn);
+            CHECK_LSN(env, op, cmp, page_lsn_ref(np), &argp->nlsn);
             if (cmp == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &np);
-                PREV_PGNO(np) = argp->right;
+                page_set_prev_pgno(np, argp->right);
                 np->lsn = *lsnp;
                 if ((ret = __memp_fput(rec.mpf, ip, np, file_dbp->priority)) != 0)
                     goto out;
@@ -956,7 +956,7 @@ check_next: /*
             pp = NULL;
             goto lrundo;
         }
-        if (LOG_COMPARE(lsnp, &LSN(pp)) == 0) {
+        if (LOG_COMPARE(lsnp, page_lsn_ref(pp)) == 0) {
             REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pp);
             memcpy(pp, argp->pg.data, argp->pg.size);
             if ((ret = __memp_fput(rec.mpf, ip, pp, file_dbp->priority)) != 0)
@@ -974,14 +974,14 @@ check_next: /*
          */
 lrundo:
         if ((rootsplit && lp != NULL) || rp != NULL) {
-            if (rootsplit && lp != NULL && LOG_COMPARE(lsnp, &LSN(lp)) == 0) {
+            if (rootsplit && lp != NULL && LOG_COMPARE(lsnp, page_lsn_ref(lp)) == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &lp);
                 lp->lsn = argp->llsn;
                 if ((ret = __memp_fput(rec.mpf, ip, lp, file_dbp->priority)) != 0)
                     goto out;
                 lp = NULL;
             }
-            if (rp != NULL && LOG_COMPARE(lsnp, &LSN(rp)) == 0) {
+            if (rp != NULL && LOG_COMPARE(lsnp, page_lsn_ref(rp)) == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &rp);
                 rp->lsn = argp->rlsn;
                 if ((ret = __memp_fput(rec.mpf, ip, rp, file_dbp->priority)) != 0)
@@ -1003,9 +1003,9 @@ lrundo:
                 np = NULL;
                 goto done;
             }
-            if (LOG_COMPARE(lsnp, &LSN(np)) == 0) {
+            if (LOG_COMPARE(lsnp, page_lsn_ref(np)) == 0) {
                 REC_DIRTY(rec.mpf, ip, file_dbp->priority, &np);
-                PREV_PGNO(np) = argp->left;
+                page_set_prev_pgno(np, argp->left);
                 np->lsn = argp->nlsn;
                 if (__memp_fput(rec.mpf, ip, np, file_dbp->priority))
                     goto out;
@@ -1080,10 +1080,10 @@ int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
             goto do_page;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->rootlsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->rootlsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->rootlsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->rootlsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /*
          * Copy the new data to the root page.  If it is not now a
@@ -1095,7 +1095,7 @@ int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         rcnt = re_nrec(pagep);
         memcpy(pagep, argp->pgdbt.data, argp->pgdbt.size);
-        if (LEVEL(pagep) > LEAFLEVEL)
+        if (page_get_level(pagep) > LEAFLEVEL)
             re_nrec_set(pagep, rcnt);
         pagep->pgno = root_pgno;
         pagep->lsn = *lsnp;
@@ -1126,10 +1126,10 @@ do_page:
             goto done;
     }
     memcpy(&copy_lsn, argp->pgdbt.data, sizeof(copy_lsn));
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &copy_lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &copy_lsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &copy_lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &copy_lsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
@@ -1197,23 +1197,23 @@ int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         if ((ret = __bam_adjindx(rec.dbc, pagep, argp->indx, argp->indx_copy, argp->is_insert)) != 0)
             goto out;
 
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         if ((ret = __bam_adjindx(rec.dbc, pagep, argp->indx, argp->indx_copy, !argp->is_insert)) != 0)
             goto out;
 
-        LSN(pagep) = argp->lsn;
+        page_set_lsn(pagep, argp->lsn);
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority)) != 0)
         goto out;
@@ -1265,9 +1265,9 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
@@ -1281,7 +1281,7 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
                 re_nrec_adj(pagep, argp->adjust);
         }
 
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
@@ -1294,7 +1294,7 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
             if (argp->opflags & CAD_UPDATEROOT)
                 re_nrec_adj(pagep, -(argp->adjust));
         }
-        LSN(pagep) = argp->lsn;
+        page_set_lsn(pagep, argp->lsn);
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -1346,27 +1346,27 @@ int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        indx = argp->indx + (TYPE(pagep) == P_LBTREE ? O_INDX : 0);
+        indx = argp->indx + (page_get_type(pagep) == P_LBTREE ? O_INDX : 0);
         b_dset(&(get_bkeydata(file_dbp, pagep, indx)->type));
 
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /* Need to undo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        indx = argp->indx + (TYPE(pagep) == P_LBTREE ? O_INDX : 0);
+        indx = argp->indx + (page_get_type(pagep) == P_LBTREE ? O_INDX : 0);
         b_dclr(&(get_bkeydata(file_dbp, pagep, indx)->type));
 
         if ((ret = __bam_ca_delete(file_dbp, argp->pgno, argp->indx, 0, NULL)) != 0)
             goto out;
 
-        LSN(pagep) = argp->lsn;
+        page_set_lsn(pagep, argp->lsn);
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority)) != 0)
         goto out;
@@ -1423,10 +1423,10 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /*
          * Need to redo update described.
@@ -1455,7 +1455,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         if (ret != 0)
             goto out;
 
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         /*
          * Need to undo update described.
@@ -1488,7 +1488,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
         if (argp->isdeleted)
             b_dset(&(get_bkeydata(file_dbp, pagep, argp->indx)->type));
 
-        LSN(pagep) = argp->lsn;
+        page_set_lsn(pagep, argp->lsn);
     }
     if ((ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority)) != 0)
         goto out;
@@ -1542,23 +1542,23 @@ int __bam_irep_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(pagep), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(pagep), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         bn = (BINTERNAL *)argp->hdr.data;
         if ((ret = __bam_ritem_nolog(rec.dbc, pagep, argp->indx, &argp->hdr, &argp->data, bn->type)) !=
             0)
             goto out;
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
     } else if (cmp_n == 0 && DB_UNDO(op)) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         bn = (BINTERNAL *)argp->old.data;
         if ((ret = __bam_ritem_nolog(rec.dbc, pagep, argp->indx, &argp->old, NULL, bn->type)) != 0)
             goto out;
-        LSN(pagep) = argp->lsn;
+        page_set_lsn(pagep, argp->lsn);
     }
 
     if ((ret = __memp_fput(rec.mpf, ip, pagep, rec.dbc->priority)) != 0)
@@ -1609,10 +1609,10 @@ int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(meta));
-    cmp_p = LOG_COMPARE(&LSN(meta), &argp->meta_lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(meta), &argp->meta_lsn);
-    CHECK_ABORT(env, op, cmp_n, &LSN(meta), lsnp);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(meta));
+    cmp_p = LOG_COMPARE(page_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(meta), &argp->meta_lsn);
+    CHECK_ABORT(env, op, cmp_n, page_lsn_ref(meta), lsnp);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to redo update described. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &meta);
@@ -1824,38 +1824,38 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
             goto next;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(file_dbp->env, op, cmp_p, &LSN(pagep), &argp->lsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(file_dbp->env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
         /*
          * If the header is provided the page is empty, copy the
          * needed data.
          */
-        DB_ASSERT(env, argp->hdr.size == 0 || NUM_ENT(pagep) == 0);
+        DB_ASSERT(env, argp->hdr.size == 0 || page_get_entries(pagep) == 0);
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         if (argp->hdr.size != 0) {
-            page_init(pagep, file_dbp->pgsize, pagep->pgno, PREV_PGNO(argp->hdr.data),
-                   NEXT_PGNO(argp->hdr.data), LEVEL(argp->hdr.data), TYPE(argp->hdr.data));
+            page_init(pagep, file_dbp->pgsize, pagep->pgno, page_get_prev_pgno(argp->hdr.data),
+                   page_get_next_pgno(argp->hdr.data), page_get_level(argp->hdr.data), page_get_type(argp->hdr.data));
         }
-        if (TYPE(pagep) == P_OVERFLOW) {
+        if (page_get_type(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
             bp = (uint8_t *)pagep + p_overhead(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
             /* Copy the data segment. */
-            bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
+            bp = (uint8_t *)pagep + (db_indx_t)(page_get_hf_offset(pagep) - argp->data.size);
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table offset past the current entries. */
-            pinp = p_inp(file_dbp, pagep) + NUM_ENT(pagep);
+            pinp = p_inp(file_dbp, pagep) + page_get_entries(pagep);
             ninp = argp->ind.data;
             for (i = 0; i < (int)(argp->ind.size / sizeof(*ninp)); i++)
-                *pinp++ = *ninp++ - (file_dbp->pgsize - HOFFSET(pagep));
-            HOFFSET(pagep) -= argp->data.size;
-            NUM_ENT(pagep) += i;
+                *pinp++ = *ninp++ - (file_dbp->pgsize - page_get_hf_offset(pagep));
+            page_sub_hf_offset(pagep, argp->data.size);
+            page_add_entries(pagep, i);
         }
         pagep->lsn = *lsnp;
     } else if (cmp_n == 0 && !DB_REDO(op)) {
@@ -1867,12 +1867,12 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
          */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         for (i = 0; i < (int)(argp->ind.size / sizeof(*ninp)); i++) {
-            indx = NUM_ENT(pagep) - 1;
+            indx = page_get_entries(pagep) - 1;
             if (p_inp(file_dbp, pagep)[indx] == p_inp(file_dbp, pagep)[indx - P_INDX]) {
-                NUM_ENT(pagep)--;
+                page_postdec_entries(pagep);
                 continue;
             }
-            switch (TYPE(pagep)) {
+            switch (page_get_type(pagep)) {
             case P_LBTREE:
             case P_LRECNO:
             case P_LDUP:
@@ -1888,14 +1888,14 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
                 break;
 
             default:
-                ret = __db_pgfmt(env, PGNO(pagep));
+                ret = __db_pgfmt(env, page_get_pgno(pagep));
                 goto out;
             }
             if ((ret = __db_ditem(rec.dbc, pagep, indx, size)) != 0)
                 goto out;
         }
         if (argp->ind.size == 0)
-            HOFFSET(pagep) = file_dbp->pgsize;
+            page_set_hf_offset(pagep, file_dbp->pgsize);
         pagep->lsn = argp->lsn;
     }
 
@@ -1911,35 +1911,35 @@ next:
             goto done;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->nlsn);
-    CHECK_LSN(file_dbp->env, op, cmp_p, &LSN(pagep), &argp->nlsn);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->nlsn);
+    CHECK_LSN(file_dbp->env, op, cmp_p, page_lsn_ref(pagep), &argp->nlsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Need to truncate the page. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        HOFFSET(pagep) = file_dbp->pgsize;
-        NUM_ENT(pagep) = 0;
+        page_set_hf_offset(pagep, file_dbp->pgsize);
+        page_set_entries(pagep, 0);
         pagep->lsn = *lsnp;
     } else if (cmp_n == 0 && !DB_REDO(op)) {
         /* Need to put the data back on the page. */
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
-        if (TYPE(pagep) == P_OVERFLOW) {
+        if (page_get_type(pagep) == P_OVERFLOW) {
             OV_REF(pagep) = OV_REF(argp->hdr.data);
             OV_LEN(pagep) = OV_LEN(argp->hdr.data);
             bp = (uint8_t *)pagep + p_overhead(file_dbp);
             memcpy(bp, argp->data.data, argp->data.size);
         } else {
-            bp = (uint8_t *)pagep + (db_indx_t)(HOFFSET(pagep) - argp->data.size);
+            bp = (uint8_t *)pagep + (db_indx_t)(page_get_hf_offset(pagep) - argp->data.size);
             memcpy(bp, argp->data.data, argp->data.size);
 
             /* Copy index table. */
-            pinp = p_inp(file_dbp, pagep) + NUM_ENT(pagep);
+            pinp = p_inp(file_dbp, pagep) + page_get_entries(pagep);
             ninp = argp->ind.data;
             for (i = 0; i < (int)(argp->ind.size / sizeof(*ninp)); i++)
                 *pinp++ = *ninp++;
-            HOFFSET(pagep) -= argp->data.size;
-            NUM_ENT(pagep) = i;
+            page_sub_hf_offset(pagep, argp->data.size);
+            page_set_entries(pagep, i);
         }
         pagep->lsn = argp->nlsn;
     }
@@ -1994,13 +1994,13 @@ int __bam_relink_43_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
             goto next2;
     }
 
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Redo the relink. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         pagep->lsn = *lsnp;
-    } else if (LOG_COMPARE(lsnp, &LSN(pagep)) == 0 && DB_UNDO(op)) {
+    } else if (LOG_COMPARE(lsnp, page_lsn_ref(pagep)) == 0 && DB_UNDO(op)) {
         /* Undo the relink. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         pagep->next_pgno = argp->next;
@@ -2021,9 +2021,9 @@ next2:
     }
 
     modified = 0;
-    cmp_n = LOG_COMPARE(lsnp, &LSN(pagep));
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn_next);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn_next);
+    cmp_n = LOG_COMPARE(lsnp, page_lsn_ref(pagep));
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn_next);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn_next);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Redo the remove or undo the add. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
@@ -2055,14 +2055,14 @@ prev:
     }
 
     modified = 0;
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn_prev);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn_prev);
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn_prev);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn_prev);
     if (cmp_p == 0 && DB_REDO(op)) {
         /* Redo the relink. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         pagep->next_pgno = argp->next;
         modified = 1;
-    } else if (LOG_COMPARE(lsnp, &LSN(pagep)) == 0 && DB_UNDO(op)) {
+    } else if (LOG_COMPARE(lsnp, page_lsn_ref(pagep)) == 0 && DB_UNDO(op)) {
         /* Undo the relink. */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         pagep->next_pgno = argp->pgno;

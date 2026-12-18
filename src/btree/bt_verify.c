@@ -221,7 +221,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
 
-    if (TYPE(h) != P_LRECNO) {
+    if (page_get_type(h) != P_LRECNO) {
         ret = __db_unknown_path(env, "__ram_vrfy_leaf");
         goto err;
     }
@@ -257,7 +257,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
      * far.
      */
     re_len_guess = 0;
-    for (i = 0; i < NUM_ENT(h); i++) {
+    for (i = 0; i < page_get_entries(h); i++) {
         bk = get_bkeydata(dbp, h, i);
         /* KEYEMPTY.  Go on. */
         if (b_disset(bk->type))
@@ -288,7 +288,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
     pip->re_len = re_len_guess;
 
     /* Save off record count. */
-    pip->rec_cnt = NUM_ENT(h);
+    pip->rec_cnt = page_get_entries(h);
 
 err:
     if ((t_ret = __db_vrfy_putpageinfo(env, vdp, pip)) != 0 && ret == 0)
@@ -311,7 +311,7 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
     case P_IRECNO:
     case P_LBTREE:
@@ -345,7 +345,7 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
     /*
      * Verify inp[].
      */
-    if (TYPE(h) == P_IRECNO) {
+    if (page_get_type(h) == P_IRECNO) {
         if ((ret = __ram_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0)
             goto err;
     } else if ((ret = __bam_vrfy_inp(dbp, vdp, h, pgno, &pip->entries, flags)) != 0) {
@@ -402,7 +402,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
 
-    if (TYPE(h) != P_IRECNO) {
+    if (page_get_type(h) != P_IRECNO) {
         ret = __db_unknown_path(env, "__ram_vrfy_inp");
         goto err;
     }
@@ -414,7 +414,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         goto err;
     memset(pagelayout, 0, dbp->pgsize);
     inp = p_inp(dbp, h);
-    for (i = 0; i < NUM_ENT(h); i++) {
+    for (i = 0; i < page_get_entries(h); i++) {
         if ((uint8_t *)inp + i >= (uint8_t *)h + himark) {
             EPRINT((env, DB_STR_A("1046", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
@@ -466,10 +466,10 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             isbad = 1;
         }
 
-    if ((db_indx_t)himark != HOFFSET(h)) {
+    if ((db_indx_t)himark != page_get_hf_offset(h)) {
         EPRINT((env,
                 DB_STR_A("1050", "Page %lu: bad HOFFSET %lu, appears to be %lu", "%lu %lu %lu"),
-                (u_long)pgno, (u_long)(HOFFSET(h)), (u_long)himark));
+                (u_long)pgno, (u_long)(page_get_hf_offset(h)), (u_long)himark));
         isbad = 1;
     }
 
@@ -512,7 +512,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     if ((ret = __db_vrfy_getpageinfo(vdp, pgno, &pip)) != 0)
         return ret;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
     case P_LBTREE:
     case P_LDUP:
@@ -544,7 +544,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     himark = dbp->pgsize;
     if ((ret = __os_calloc(env, dbp->pgsize, sizeof(pagelayout[0]), &pagelayout)) != 0)
         goto err;
-    for (i = 0; i < NUM_ENT(h); i++) {
+    for (i = 0; i < page_get_entries(h); i++) {
         switch (ret = __db_vrfy_inpitem(dbp, h, pgno, i, 1, flags, &himark, &offset)) {
         case 0:
             break;
@@ -576,7 +576,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
              * a btree leaf and they're onpage duplicate keys--
              * that is, if (i % P_INDX) == 0.
              */
-            if ((i % P_INDX == 0) && (TYPE(h) == P_LBTREE)) {
+            if ((i % P_INDX == 0) && (page_get_type(h) == P_LBTREE)) {
                 /* Flag for later. */
                 f_set(&pip->flags, VRFY_HAS_DUPS);
 
@@ -604,7 +604,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          */
         switch (b_type(bk->type)) {
         case B_KEYDATA:
-            if (TYPE(h) == P_IBTREE)
+            if (page_get_type(h) == P_IBTREE)
                 /* It's a BINTERNAL. */
                 endoff = offset + binternal_size(bk->len) - 1;
             else
@@ -624,7 +624,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
              * on leaf pages are stored as the entire entry.
              */
             endoff = offset +
-                     ((TYPE(h) == P_IBTREE) ? binternal_size(BOVERFLOW_SIZE) : BOVERFLOW_SIZE) - 1;
+                     ((page_get_type(h) == P_IBTREE) ? binternal_size(BOVERFLOW_SIZE) : BOVERFLOW_SIZE) - 1;
             break;
         default:
             /*
@@ -651,7 +651,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          * There should be no deleted items in a quiescent tree,
          * except in recno.
          */
-        if (b_disset(bk->type) && TYPE(h) != P_LRECNO) {
+        if (b_disset(bk->type) && page_get_type(h) != P_LRECNO) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1053", "Page %lu: item %lu marked deleted", "%lu %lu"),
                     (u_long)pgno, (u_long)i));
@@ -670,7 +670,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
              */
             break;
         case B_DUPLICATE:
-            if (TYPE(h) == P_IBTREE) {
+            if (page_get_type(h) == P_IBTREE) {
                 isbad = 1;
                 EPRINT(
                     (env,
@@ -680,7 +680,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                          "%lu %lu"),
                      (u_long)pgno, (u_long)i));
                 break;
-            } else if (TYPE(h) == P_LRECNO) {
+            } else if (page_get_type(h) == P_LRECNO) {
                 isbad = 1;
                 EPRINT((env,
                         DB_STR_A("1055",
@@ -691,10 +691,10 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             }
             /* FALLTHROUGH */
         case B_OVERFLOW:
-            bo = (TYPE(h) == P_IBTREE) ? (BOVERFLOW *)(((BINTERNAL *)bk)->data) : (BOVERFLOW *)bk;
+            bo = (page_get_type(h) == P_IBTREE) ? (BOVERFLOW *)(((BINTERNAL *)bk)->data) : (BOVERFLOW *)bk;
 
             if (b_type(bk->type) == B_OVERFLOW) {
-                if (TYPE(h) == P_IBTREE && bk->len != BOVERFLOW_SIZE) {
+                if (page_get_type(h) == P_IBTREE && bk->len != BOVERFLOW_SIZE) {
                     EPRINT((env,
                             DB_STR_A("1173", "Page %lu: bad length %u in B_OVERFLOW item %lu",
                                      "%lu %u %lu"),
@@ -804,10 +804,10 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     free(pagelayout);
 
     /* Verify HOFFSET. */
-    if ((db_indx_t)himark != HOFFSET(h)) {
+    if ((db_indx_t)himark != page_get_hf_offset(h)) {
         EPRINT((env,
                 DB_STR_A("1063", "Page %lu: bad HOFFSET %lu, appears to be %lu", "%lu %lu %lu"),
-                (u_long)pgno, (u_long)HOFFSET(h), (u_long)himark));
+                (u_long)pgno, (u_long)page_get_hf_offset(h), (u_long)himark));
         isbad = 1;
     }
 
@@ -880,13 +880,13 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
     DB_ASSERT(env, !flags_isset(flags, DB_NOORDERCHK));
 
     dupfunc = (dbp->dup_compare == NULL) ? __bam_defcmp : dbp->dup_compare;
-    if (TYPE(h) == P_LDUP)
+    if (page_get_type(h) == P_LDUP)
         func = dupfunc;
     else {
         func = __bam_defcmp;
         if (dbp->bt_internal != NULL) {
             bt = (BTREE *)dbp->bt_internal;
-            if (TYPE(h) == P_IBTREE && (bt->bt_compare != NULL || dupfunc != __bam_defcmp)) {
+            if (page_get_type(h) == P_IBTREE && (bt->bt_compare != NULL || dupfunc != __bam_defcmp)) {
                 /*
                  * The problem here is that we cannot
                  * tell the difference between an off
@@ -896,7 +896,7 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
                  */
                 mpf = dbp->mpf;
                 child = h;
-                while (TYPE(child) == P_IBTREE) {
+                while (page_get_type(child) == P_IBTREE) {
                     bi = get_binternal(dbp, child, 0);
                     cpgno = bi->pgno;
                     if (child != h && (ret = __memp_fput(mpf, vdp->thread_info, child,
@@ -905,7 +905,7 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
                     if ((ret = __memp_fget(mpf, &cpgno, vdp->thread_info, NULL, 0, &child)) != 0)
                         goto err;
                 }
-                if (TYPE(child) == P_LDUP)
+                if (page_get_type(child) == P_LDUP)
                     func = dupfunc;
                 else if (bt->bt_compare != NULL)
                     func = bt->bt_compare;
@@ -940,8 +940,8 @@ retry:
      * at by __bam_cmp.
      */
     inp = p_inp(dbp, h);
-    adj = (TYPE(h) == P_LBTREE) ? P_INDX : O_INDX;
-    for (i = (TYPE(h) == P_IBTREE || dbp->p_internal != NULL) ? adj : 0; i < nentries; i += adj) {
+    adj = (page_get_type(h) == P_LBTREE) ? P_INDX : O_INDX;
+    for (i = (page_get_type(h) == P_IBTREE || dbp->p_internal != NULL) ? adj : 0; i < nentries; i += adj) {
         /*
          * Put key i-1, now in p2, into p1, by swapping DBTs and bufs.
          */
@@ -955,7 +955,7 @@ retry:
         /*
          * Get key i into p2.
          */
-        switch (TYPE(h)) {
+        switch (page_get_type(h)) {
         case P_IBTREE:
             bi = get_binternal(dbp, h, i);
             if (b_type(bi->type) == B_OVERFLOW) {
@@ -1060,7 +1060,7 @@ overflow:
                  * If the main comparator fails, retry with
                  * the duplicate comparator.
                  */
-                if (TYPE(h) == P_IBTREE && func != dupfunc) {
+                if (page_get_type(h) == P_IBTREE && func != dupfunc) {
                     func = dupfunc;
                     goto retry;
                 }
@@ -1072,7 +1072,7 @@ overflow:
             } else if (cmp == 0) {
                 if (inp[i] != inp[i - adj]) {
                     /* See above. */
-                    if (TYPE(h) == P_IBTREE && func != dupfunc) {
+                    if (page_get_type(h) == P_IBTREE && func != dupfunc) {
                         func = dupfunc;
                         goto retry;
                     }
@@ -1091,7 +1091,7 @@ overflow:
                     f_set(&pip->flags, VRFY_HAS_DUPS);
                 else if (hasdups == 0) {
                     /* See above. */
-                    if (TYPE(h) == P_IBTREE && func != dupfunc) {
+                    if (page_get_type(h) == P_IBTREE && func != dupfunc) {
                         func = dupfunc;
                         goto retry;
                     }
@@ -1115,7 +1115,7 @@ overflow:
                  * Compare the datum before it (same key)
                  * to the datum after it, i.e. i-1 to i+1.
                  */
-                if (TYPE(h) == P_LBTREE) {
+                if (page_get_type(h) == P_LBTREE) {
                     /*
                      * Unsafe;  continue and we'll pick
                      * up the bogus nentries later.
@@ -1800,7 +1800,7 @@ done:
         if (h == NULL && (ret = __memp_fget(mpf, &pgno, vdp->thread_info, NULL, 0, &h)) != 0)
             goto err;
 
-        if (NUM_ENT(h) == 0 && ISINTERNAL(h)) {
+        if (page_get_entries(h) == 0 && ISINTERNAL(h)) {
             isbad = 1;
             EPRINT((env,
                     DB_STR_A("1088", "Page %lu: internal page is empty and should not be", "%lu"),
@@ -1926,16 +1926,16 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
      * to see whether they ought to be empty elsewhere;  leaf
      * pages legally may be.
      */
-    if (NUM_ENT(h) == 0)
+    if (page_get_entries(h) == 0)
         return 0;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
     case P_LDUP:
-        last = NUM_ENT(h) - O_INDX;
+        last = page_get_entries(h) - O_INDX;
         break;
     case P_LBTREE:
-        last = NUM_ENT(h) - P_INDX;
+        last = page_get_entries(h) - P_INDX;
         break;
     default:
         return (__db_unknown_path(env, "__bam_vrfy_treeorder"));
@@ -1957,7 +1957,7 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
      * our page and item 0 as to __bam_cmp, we'll sort before our
      * parent and falsely report a failure.)
      */
-    if (lp != NULL && TYPE(h) != P_IBTREE) {
+    if (lp != NULL && page_get_type(h) != P_IBTREE) {
         if (lp->type == B_KEYDATA) {
             dbt.data = lp->data;
             dbt.size = lp->len;
@@ -1976,13 +1976,13 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
                         DB_STR_A("1092",
                                  "Page %lu: first item on page sorted greater than parent entry",
                                  "%lu"),
-                        (u_long)PGNO(h)));
+                        (u_long)page_get_pgno(h)));
                 ret = DB_VERIFY_BAD;
             }
         } else
             EPRINT((env,
                     DB_STR_A("1093", "Page %lu: first item on page had comparison error", "%lu"),
-                    (u_long)PGNO(h)));
+                    (u_long)page_get_pgno(h)));
 
         if (dbt.data != lp->data)
             free(dbt.data);
@@ -2009,13 +2009,13 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
                         DB_STR_A("1094",
                                  "Page %lu: last item on page sorted greater than parent entry",
                                  "%lu"),
-                        (u_long)PGNO(h)));
+                        (u_long)page_get_pgno(h)));
                 ret = DB_VERIFY_BAD;
             }
         } else
             EPRINT((env,
                     DB_STR_A("1095", "Page %lu: last item on page had comparison error", "%lu"),
-                    (u_long)PGNO(h)));
+                    (u_long)page_get_pgno(h)));
 
         if (dbt.data != rp->data)
             free(dbt.data);
@@ -2095,7 +2095,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
          * If we're not aggressive, or if we're on an internal page,
          * break when we hit NUM_ENT(h).
          */
-        if ((!flags_isset(flags, DB_AGGRESSIVE) || pgtype == P_IBTREE) && i >= NUM_ENT(h))
+        if ((!flags_isset(flags, DB_AGGRESSIVE) || pgtype == P_IBTREE) && i >= page_get_entries(h))
             break;
 
         /* Verify the current item. */
@@ -2122,7 +2122,7 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
              * run into it after NUM_ENT(h).
              */
             if (t_ret == DB_VERIFY_FATAL) {
-                if (i < NUM_ENT(h) && ret == 0)
+                if (i < page_get_entries(h) && ret == 0)
                     ret = DB_VERIFY_BAD;
                 break;
             }
@@ -2431,8 +2431,8 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
     env = dbp->env;
     ret = 0;
 
-    for (i = 0; i < NUM_ENT(h); i++) {
-        switch (TYPE(h)) {
+    for (i = 0; i < page_get_entries(h); i++) {
+        switch (page_get_type(h)) {
         case P_IBTREE:
             bi = get_binternal(dbp, h, i);
             if ((t_ret = __db_salvage_duptree(dbp, vdp, bi->pgno, key, handle, callback, flags)) !=
@@ -2484,7 +2484,7 @@ int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, 
     ret = err_ret = 0;
 
     for (current = btmeta->root;;) {
-        if (!IS_VALID_PGNO(current) || current == PGNO(btmeta)) {
+        if (!IS_VALID_PGNO(current) || current == page_get_pgno(btmeta)) {
             err_ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -2493,14 +2493,14 @@ int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, 
             goto err;
         }
 
-        switch (TYPE(h)) {
+        switch (page_get_type(h)) {
         case P_IBTREE:
         case P_IRECNO:
             if ((ret = __bam_vrfy(dbp, vdp, h, current, flags | DB_NOORDERCHK)) != 0) {
                 err_ret = ret;
                 goto err;
             }
-            if (TYPE(h) == P_IBTREE) {
+            if (page_get_type(h) == P_IBTREE) {
                 bi = get_binternal(dbp, h, 0);
                 current = bi->pgno;
             } else { /* P_IRECNO */
@@ -2546,7 +2546,7 @@ traverse:
         if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, current)) != 0)
             goto err;
 
-        current = NEXT_PGNO(h);
+        current = page_get_next_pgno(h);
         if ((ret = __memp_fput(mpf, vdp->thread_info, h, DB_PRIORITY_UNCHANGED)) != 0)
             err_ret = ret;
         h = NULL;

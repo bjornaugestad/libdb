@@ -43,7 +43,7 @@ again:
     }
 
     if (f_isset(dbp->flags, DB_AM_SUBDB) && (revision != dbp->mpf->mfp->revision ||
-                                      (TYPE(hcp->hdr) != P_HASHMETA && !IS_RECOVERING(dbp->env) &&
+                                      (page_get_type(hcp->hdr) != P_HASHMETA && !IS_RECOVERING(dbp->env) &&
                                        !f_isset(dbp->flags, DB_AM_RECOVER)))) {
         ret = __LPUT(dbc, hcp->hlock);
         t_ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority);
@@ -133,7 +133,7 @@ int __ham_return_meta(DBC *dbc, uint32_t flags, DBMETA **metap)
         dbc = dbc->internal->pdbc;
 
     hcp = (HASH_CURSOR *)dbc->internal;
-    if (hcp->hdr == NULL || PGNO(hcp->hdr) != PGNO_BASE_MD)
+    if (hcp->hdr == NULL || page_get_pgno(hcp->hdr) != PGNO_BASE_MD)
         return 0;
 
     if (flags_isset(flags, DB_MPOOL_DIRTY) && (ret = __ham_dirty_meta(dbc, flags)) != 0)

@@ -211,13 +211,13 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
          * as well.  We need to figure out if this page
          * is a bucket.
          */
-        if (PREV_PGNO(pagep) == PGNO_INVALID)
+        if (page_get_prev_pgno(pagep) == PGNO_INVALID)
             sp->hash_bfree += p_freespace(dbp, pagep);
         else {
             sp->hash_overflows++;
             sp->hash_ovfl_free += p_freespace(dbp, pagep);
         }
-        top = NUM_ENT(pagep);
+        top = page_get_entries(pagep);
         /* Correct for on-page duplicates and deleted items. */
         for (indx = 0; indx < top; indx += P_INDX) {
             switch (*H_PAIRDATA(dbp, pagep, indx)) {
@@ -236,7 +236,7 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
                 }
                 break;
             default:
-                return (__db_pgfmt(dbp->env, PGNO(pagep)));
+                return (__db_pgfmt(dbp->env, page_get_pgno(pagep)));
             }
         }
         sp->hash_nkeys += H_NUMPAIRS(pagep);
@@ -263,7 +263,7 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
         sp->hash_big_bfree += p_ovflspace(dbp, dbp->pgsize, pagep);
         break;
     default:
-        return (__db_pgfmt(dbp->env, PGNO(pagep)));
+        return (__db_pgfmt(dbp->env, page_get_pgno(pagep)));
     }
 
     return 0;
@@ -372,9 +372,9 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
              * fact, we really ought to just skip anybody who is
              * not a valid page.
              */
-            if (TYPE(hcp->page) == P_INVALID)
+            if (page_get_type(hcp->page) == P_INVALID)
                 break;
-            pgno = NEXT_PGNO(hcp->page);
+            pgno = page_get_next_pgno(hcp->page);
 
             /*
              * Go through each item on the page checking for
@@ -382,7 +382,7 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
              * duplicate pages) or big key/data items (in which
              * case we have to count those pages).
              */
-            for (i = 0; i < NUM_ENT(hcp->page); i++) {
+            for (i = 0; i < page_get_entries(hcp->page); i++) {
                 hk = (HKEYDATA *)p_entry(dbp, hcp->page, i);
                 switch (HPAGE_PTYPE(hk)) {
                 case H_OFFDUP:

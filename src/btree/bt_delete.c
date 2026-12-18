@@ -67,7 +67,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
     /* The page should already have been dirtied by our caller. */
     DB_ASSERT(dbp->env, IS_DIRTY(h));
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
         bi = get_binternal(dbp, h, indx);
         switch (b_type(bi->type)) {
@@ -81,7 +81,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
                 return ret;
             break;
         default:
-            return (__db_pgfmt(dbp->env, PGNO(h)));
+            return (__db_pgfmt(dbp->env, page_get_pgno(h)));
         }
         break;
     case P_IRECNO:
@@ -104,7 +104,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
              * data item, otherwise the "indx + P_INDX" calculation
              * won't work!
              */
-            if (indx + P_INDX < (uint32_t)NUM_ENT(h) && inp[indx] == inp[indx + P_INDX])
+            if (indx + P_INDX < (uint32_t)page_get_entries(h) && inp[indx] == inp[indx + P_INDX])
                 return (__bam_adjindx(dbc, h, indx, indx + O_INDX, 0));
             /*
              * Check for a duplicate before us on the page.  It
@@ -131,11 +131,11 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
             nbytes = bkeydata_size(bk->len);
             break;
         default:
-            return (__db_pgfmt(dbp->env, PGNO(h)));
+            return (__db_pgfmt(dbp->env, page_get_pgno(h)));
         }
         break;
     default:
-        return (__db_pgfmt(dbp->env, PGNO(h)));
+        return (__db_pgfmt(dbp->env, page_get_pgno(h)));
     }
 
     /* Delete the item and mark the page dirty. */
@@ -159,23 +159,23 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
 
     /* Log the change. */
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __bam_adj_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), indx, indx_copy,
+        if ((ret = __bam_adj_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), indx, indx_copy,
                                  (uint32_t)is_insert)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(LSN(h));
+        LSN_NOT_LOGGED((*page_lsn_ref(h)));
 
     /* Shuffle the indices and mark the page dirty. */
     if (is_insert) {
         copy = inp[indx_copy];
-        if (indx != NUM_ENT(h))
-            memmove(&inp[indx + O_INDX], &inp[indx], sizeof(db_indx_t) * (NUM_ENT(h) - indx));
+        if (indx != page_get_entries(h))
+            memmove(&inp[indx + O_INDX], &inp[indx], sizeof(db_indx_t) * (page_get_entries(h) - indx));
         inp[indx] = copy;
-        ++NUM_ENT(h);
+        page_inc_entries(h);
     } else {
-        --NUM_ENT(h);
-        if (indx != NUM_ENT(h))
-            memmove(&inp[indx], &inp[indx + O_INDX], sizeof(db_indx_t) * (NUM_ENT(h) - indx));
+        page_dec_entries(h);
+        if (indx != page_get_entries(h))
+            memmove(&inp[indx], &inp[indx + O_INDX], sizeof(db_indx_t) * (page_get_entries(h) - indx));
     }
 
     return 0;
@@ -220,7 +220,7 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
         stack_epg = cp->sp;
     else
         for (stack_epg = cp->csp; stack_epg > cp->sp; --stack_epg)
-            if (NUM_ENT(stack_epg->page) > 1)
+            if (page_get_entries(stack_epg->page) > 1)
                 break;
     epg = stack_epg;
     /*
@@ -232,7 +232,7 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
      * It will deadlock here.  Before we unlink the subtree, we relink the
      * leaf page chain.
      */
-    if (flags_isset(flags, BTD_RELINK) && LEVEL(cp->csp->page) == 1 &&
+    if (flags_isset(flags, BTD_RELINK) && page_get_level(cp->csp->page) == 1 &&
         (ret = __db_relink(dbc, cp->csp->page, NULL, PGNO_INVALID)) != 0)
         goto discard;
 
@@ -248,7 +248,7 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
         goto discard;
     if ((ret = __bam_ditem(dbc, epg->page, epg->indx)) != 0)
         goto discard;
-    if ((ret = __bam_ca_di(dbc, PGNO(epg->page), epg->indx, -1)) != 0)
+    if ((ret = __bam_ca_di(dbc, page_get_pgno(epg->page), epg->indx, -1)) != 0)
         goto discard;
 
     if (flags_isset(flags, BTD_UPDATE) && epg->indx == 0) {
@@ -260,8 +260,8 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
             goto discard;
     }
 
-    pgno = PGNO(epg->page);
-    nitems = NUM_ENT(epg->page);
+    pgno = page_get_pgno(epg->page);
+    nitems = page_get_entries(epg->page);
 
     ret = __memp_fput(mpf, dbc->thread_info, epg->page, dbc->priority);
     epg->page = NULL;
@@ -293,8 +293,8 @@ discard:
          * the pages are being emptied by definition and so cannot
          * be referenced by a cursor.
          */
-        if (NUM_ENT(epg->page) != 0) {
-            DB_ASSERT(dbp->env, LEVEL(epg->page) != 1);
+        if (page_get_entries(epg->page) != 0) {
+            DB_ASSERT(dbp->env, page_get_level(epg->page) != 1);
 
             if ((ret = __bam_ditem(dbc, epg->page, epg->indx)) != 0)
                 goto err;
@@ -305,7 +305,7 @@ discard:
              * the delete.  Shouldn't be possible, but we check
              * regardless.
              */
-            if (NUM_ENT(epg->page) != 0)
+            if (page_get_entries(epg->page) != 0)
                 goto err;
         }
 
@@ -361,10 +361,10 @@ err:
                                   &p_lock);
 
         DB_ASSERT(dbp->env, parent != NULL);
-        if (ret != 0 || NUM_ENT(parent) != 1)
+        if (ret != 0 || page_get_entries(parent) != 1)
             goto stop;
 
-        switch (TYPE(parent)) {
+        switch (page_get_type(parent)) {
         case P_IBTREE:
             /*
              * If this is overflow, then try to delete it.
@@ -397,10 +397,10 @@ err:
             a.size = dbp->pgsize;
             memset(&b, 0, sizeof(b));
             b.data = p_entry(dbp, parent, 0);
-            b.size = TYPE(parent) == P_IRECNO ? RINTERNAL_SIZE
+            b.size = page_get_type(parent) == P_IRECNO ? RINTERNAL_SIZE
                                               : binternal_size(((BINTERNAL *)b.data)->len);
-            if ((ret = __bam_rsplit_log(dbp, dbc->txn, &child->lsn, 0, PGNO(child), &a,
-                                        PGNO(parent), re_nrec(parent), &b, &parent->lsn)) != 0)
+            if ((ret = __bam_rsplit_log(dbp, dbc->txn, &child->lsn, 0, page_get_pgno(child), &a,
+                                        page_get_pgno(parent), re_nrec(parent), &b, &parent->lsn)) != 0)
                 goto stop;
         } else
             LSN_NOT_LOGGED(child->lsn);
@@ -416,15 +416,15 @@ err:
          * stores its LSN on the child page.  When the child is copied
          * onto the parent, the correct LSN is copied into place.
          */
-        if (f_isset(cp->flags, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
+        if (f_isset(cp->flags, C_RECNUM) && page_get_level(child) > LEAFLEVEL)
             rcnt = re_nrec(parent);
         memcpy(parent, child, dbp->pgsize);
-        PGNO(parent) = root_pgno;
-        if (f_isset(cp->flags, C_RECNUM) && LEVEL(child) > LEAFLEVEL)
+        page_set_pgno(parent, root_pgno);
+        if (f_isset(cp->flags, C_RECNUM) && page_get_level(child) > LEAFLEVEL)
             re_nrec_set(parent, rcnt);
 
         /* Adjust the cursors. */
-        if ((ret = __bam_ca_rsplit(dbc, PGNO(child), root_pgno)) != 0)
+        if ((ret = __bam_ca_rsplit(dbc, page_get_pgno(child), root_pgno)) != 0)
             goto stop;
 
         /*
@@ -488,7 +488,7 @@ int __bam_pupdate(DBC *dbc, PAGE *lpg)
                 /* This should not happen. */
                 __db_errx(env,
                           DB_STR_A("1020", "Not enough room in parent: %s: page %lu", "%s %lu"),
-                          dbc->dbp->fname, (u_long)PGNO(epg->page));
+                          dbc->dbp->fname, (u_long)page_get_pgno(epg->page));
                 ret = __env_panic(env, EINVAL);
             }
             epg->indx++;

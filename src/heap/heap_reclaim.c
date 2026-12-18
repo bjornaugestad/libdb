@@ -59,14 +59,14 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
             memset(&log_dbt, 0, sizeof(DBT));
             log_dbt.data = pg;
             log_dbt.size = dbp->pgsize;
-            if ((ret = __heap_trunc_page_log(dbp, dbc->txn, &LSN(pg), 0, pgno, &log_dbt,
-                                             (pgno == next_region), &LSN(pg))) != 0)
+            if ((ret = __heap_trunc_page_log(dbp, dbc->txn, page_lsn_ref(pg), 0, pgno, &log_dbt,
+                                             (pgno == next_region), page_lsn_ref(pg))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED(LSN(pg));
+            LSN_NOT_LOGGED((*page_lsn_ref(pg)));
 
         if (pgno == next_region) {
-            DB_ASSERT(dbp->env, TYPE(pg) == P_IHEAP);
+            DB_ASSERT(dbp->env, page_get_type(pg) == P_IHEAP);
             next_region += region_size + 1;
         } else {
             /*
@@ -77,7 +77,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
              * records. But if the page is empty, there's no work to
              * do.
              */
-            if (NUM_ENT(pg) != 0)
+            if (page_get_entries(pg) != 0)
                 for (i = 0; i <= HEAP_HIGHINDX(pg); i++) {
                     if (HEAP_OFFSETTBL(dbp, pg)[i] == 0)
                         continue;
@@ -98,13 +98,13 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
         *countp = count;
 
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __heap_trunc_meta_log(dbp, dbc->txn, &LSN(meta), 0, meta->dbmeta.pgno,
+        if ((ret = __heap_trunc_meta_log(dbp, dbc->txn, page_lsn_ref(meta), 0, meta->dbmeta.pgno,
                                          meta->dbmeta.last_pgno, meta->dbmeta.key_count,
                                          meta->dbmeta.record_count, meta->curregion, meta->nregions,
-                                         &LSN(meta))) != 0)
+                                         page_lsn_ref(meta))) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(LSN(meta));
+        LSN_NOT_LOGGED((*page_lsn_ref(meta)));
     meta->dbmeta.key_count = 0;
     meta->dbmeta.record_count = 0;
     meta->dbmeta.last_pgno = PGNO_BASE_MD + 1;

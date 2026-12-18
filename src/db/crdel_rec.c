@@ -70,7 +70,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
             (ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE | DB_MPOOL_DIRTY,
                                &pagep)) == 0) {
             if (f_isset(file_dbp->flags, DB_AM_INMEM))
-                LSN_NOT_LOGGED(LSN(pagep));
+                LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
         } else {
             *lsnp = argp->prev_lsn;
             ret = 0;
@@ -78,13 +78,13 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
         }
     }
 
-    cmp_p = LOG_COMPARE(&LSN(pagep), &argp->lsn);
-    CHECK_LSN(env, op, cmp_p, &LSN(pagep), &argp->lsn);
+    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
         memcpy(pagep, argp->page.data, argp->page.size);
-        LSN(pagep) = *lsnp;
+        page_set_lsn(pagep, *lsnp);
 
         /*
          * If this was an in-memory database and we are re-creating
@@ -109,7 +109,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
          * page, but not the lsn.
          */
         REC_DIRTY(rec.mpf, ip, file_dbp->priority, &pagep);
-        LSN(pagep) = argp->lsn;
+        page_set_lsn(pagep, argp->lsn);
     }
 
 done:

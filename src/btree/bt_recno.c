@@ -237,8 +237,8 @@ retry:
 
     if (f_isset(cp->flags, C_RENUMBER)) {
         /* If we are going to drop the page, lock its neighbors. */
-        if (STD_LOCKING(dbc) && NUM_ENT(cp->page) == 1 && PGNO(cp->page) != BAM_ROOT_PGNO(dbc)) {
-            if ((npgno = NEXT_PGNO(cp->page)) != PGNO_INVALID) {
+        if (STD_LOCKING(dbc) && page_get_entries(cp->page) == 1 && page_get_pgno(cp->page) != BAM_ROOT_PGNO(dbc)) {
+            if ((npgno = page_get_next_pgno(cp->page)) != PGNO_INVALID) {
                 bool retry_lock;
                 ret = __bam_try_lock(dbc, NULL, npgno, &save_npgno, &next_lock, DB_LOCK_WRITE, &retry_lock);
                 if (ret != 0)
@@ -246,7 +246,7 @@ retry:
                 if (retry_lock)
                     goto retry;
             }
-            if ((ppgno = PREV_PGNO(cp->page)) != PGNO_INVALID) {
+            if ((ppgno = page_get_prev_pgno(cp->page)) != PGNO_INVALID) {
                 bool retry_lock;
                 ret = __bam_try_lock(dbc, NULL, ppgno, &save_ppgno, &prev_lock, DB_LOCK_WRITE, &retry_lock);
                 if (ret != 0)
@@ -280,7 +280,7 @@ retry:
          * around until the last cursor referencing the empty tree is
          * are closed, and then clean it up.
          */
-        if (NUM_ENT(cp->page) == 0 && PGNO(cp->page) != BAM_ROOT_PGNO(dbc)) {
+        if (page_get_entries(cp->page) == 0 && page_get_pgno(cp->page) != BAM_ROOT_PGNO(dbc)) {
             /*
              * We want to delete a single item out of the last page
              * that we're not deleting.

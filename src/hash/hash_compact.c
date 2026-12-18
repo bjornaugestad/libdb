@@ -70,13 +70,13 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
             empty_buckets++;
             c_data->compact_pages_examine++;
             DB_ASSERT(dbp->env,
-                      PREV_PGNO(hcp->page) == PGNO_INVALID && NEXT_PGNO(hcp->page) == PGNO_INVALID);
+                      page_get_prev_pgno(hcp->page) == PGNO_INVALID && page_get_next_pgno(hcp->page) == PGNO_INVALID);
             goto err;
         } else if (ret != 0)
             break;
         c_data->compact_pages_examine++;
 
-        if (NEXT_PGNO(hcp->page) != PGNO_INVALID) {
+        if (page_get_next_pgno(hcp->page) != PGNO_INVALID) {
             if ((ret = __ham_compact_bucket(dbc, c_data, &pgs_done)) != 0)
                 goto err;
             pgno = PGNO_INVALID;
@@ -212,25 +212,25 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
             (ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &pg)) != 0)
             break;
         /* Sort any unsorted pages before adding to the page. */
-        if (TYPE(pg) == P_HASH_UNSORTED) {
+        if (page_get_type(pg) == P_HASH_UNSORTED) {
             if ((ret = __ham_sort_page_cursor(dbc, pg)) != 0)
                 break;
             (*pgs_donep)++;
         }
 
         /* If this is not the head try to move it to a lower page. */
-        if (check_trunc && PREV_PGNO(pg) != PGNO_INVALID && PGNO(pg) > c_data->compact_truncate &&
+        if (check_trunc && page_get_prev_pgno(pg) != PGNO_INVALID && page_get_pgno(pg) > c_data->compact_truncate &&
             (ret = __db_exchange_page(dbc, &pg, hcp->page, PGNO_INVALID, DB_EXCH_FREE,
                                       pgs_donep)) != 0)
             break;
-        if (pgno != PGNO(pg))
+        if (pgno != page_get_pgno(pg))
             (*pgs_donep)++;
 
-        if (NEXT_PGNO(pg) == PGNO_INVALID)
+        if (page_get_next_pgno(pg) == PGNO_INVALID)
             break;
         if ((ret = __ham_copy_data(dbc, pg, c_data, pgs_donep)) != 0)
             break;
-        pgno = NEXT_PGNO(pg);
+        pgno = page_get_next_pgno(pg);
         if (pg != hcp->page && (ret = __memp_fput(mpf, dbc->thread_info, pg, dbc->priority)) != 0)
             break;
         pg = NULL;
@@ -274,19 +274,19 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
      * on it.
      */
     origpgno = PGNO_INVALID;
-    while (origpgno != NEXT_PGNO(pg) && (origpgno = NEXT_PGNO(pg)) != PGNO_INVALID) {
+    while (origpgno != page_get_next_pgno(pg) && (origpgno = page_get_next_pgno(pg)) != PGNO_INVALID) {
 
-        if ((ret = __memp_fget(mpf, &NEXT_PGNO(pg), dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
+        if ((ret = __memp_fget(mpf, page_next_pgno_ref(pg), dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &nextpage)) != 0)
             break;
 
         c_data->compact_pages_examine++;
         ncp->page = nextpage;
-        ncp->pgno = PGNO(nextpage);
+        ncp->pgno = page_get_pgno(nextpage);
         ncp->indx = 0;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
-        nument = NUM_ENT(nextpage);
+        nument = page_get_entries(nextpage);
         DB_ASSERT(dbp->env, nument != 0);
         for (i = 0; i < nument; i += 2) {
             len = LEN_HITEM(dbp, nextpage, dbp->pgsize, 0) +
@@ -422,11 +422,11 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
             continue;
         }
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __ham_changeslot_log(dbp, dbc->txn, &LSN(meta), 0, &LSN(meta), i, start_pgno,
+            if ((ret = __ham_changeslot_log(dbp, dbc->txn, page_lsn_ref(meta), 0, page_lsn_ref(meta), i, start_pgno,
                                             free_pgno)) != 0)
                 break;
         } else
-            LSN_NOT_LOGGED(LSN(meta));
+            LSN_NOT_LOGGED((*page_lsn_ref(meta)));
         last_pgno = free_pgno + bucket;
         /*
          * March through the list swapping pages.  If the page is
@@ -441,7 +441,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
             if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn,
                                    DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &oldpage)) != 0)
                 goto err;
-            if (NUM_ENT(oldpage) != 0) {
+            if (page_get_entries(oldpage) != 0) {
                 if (pgno < last_pgno)
                     flags = 0;
                 else
@@ -464,7 +464,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
         }
         meta->spares[i] = free_pgno - (size + bucket);
     }
-    if (ret == 0 && f_isset(dbp->flags, DB_AM_SUBDB) && PGNO(hcp->hdr) > c_data->compact_truncate)
+    if (ret == 0 && f_isset(dbp->flags, DB_AM_SUBDB) && page_get_pgno(hcp->hdr) > c_data->compact_truncate)
         ret = __db_move_metadata(dbc, (DBMETA **)&hcp->hdr, c_data, &pgs_done);
 
 err:

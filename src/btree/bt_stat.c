@@ -299,10 +299,10 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     dbp = dbc->dbp;
     sp = cookie;
     *putp = 0;
-    top = NUM_ENT(h);
+    top = page_get_entries(h);
     inp = p_inp(dbp, h);
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
     case P_IRECNO:
         ++sp->bt_int_pg;
@@ -511,9 +511,9 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     if (ret != 0)
         goto err1;
 
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_IBTREE:
-        for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
+        for (indx = 0; indx < page_get_entries(h); indx += O_INDX) {
             bi = get_binternal(dbp, h, indx);
             if (b_type(bi->type) == B_OVERFLOW &&
                 (ret = __db_traverse_big(dbc, ((BOVERFLOW *)bi->data)->pgno, callback, cookie)) !=
@@ -524,7 +524,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
         }
         break;
     case P_IRECNO:
-        for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
+        for (indx = 0; indx < page_get_entries(h); indx += O_INDX) {
             ri = get_rinternal(dbp, h, indx);
             if ((ret = __bam_traverse(dbc, mode, ri->pgno, callback, cookie)) != 0)
                 goto err;
@@ -532,10 +532,10 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
         break;
     case P_LBTREE:
         inp = p_inp(dbp, h);
-        for (indx = 0; indx < NUM_ENT(h); indx += P_INDX) {
+        for (indx = 0; indx < page_get_entries(h); indx += P_INDX) {
             bk = get_bkeydata(dbp, h, indx);
             if (b_type(bk->type) == B_OVERFLOW &&
-                (indx + P_INDX >= NUM_ENT(h) || inp[indx] != inp[indx + P_INDX])) {
+                (indx + P_INDX >= page_get_entries(h) || inp[indx] != inp[indx + P_INDX])) {
                 if ((ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,
                                              cookie)) != 0)
                     goto err;
@@ -553,7 +553,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
         break;
     case P_LDUP:
     case P_LRECNO:
-        for (indx = 0; indx < NUM_ENT(h); indx += O_INDX) {
+        for (indx = 0; indx < page_get_entries(h); indx += O_INDX) {
             bk = get_bkeydata(dbp, h, indx);
             if (b_type(bk->type) == B_OVERFLOW &&
                 (ret = __db_traverse_big(dbc, get_boverflow(dbp, h, indx)->pgno, callback,

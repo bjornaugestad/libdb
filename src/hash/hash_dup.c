@@ -254,12 +254,12 @@ int __ham_dup_convert(DBC *dbc)
      */
     if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, NULL, &dp)) != 0)
         return ret;
-    page_init(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
+    page_init(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, page_get_type(dp));
 
     /*
      * Get the list of cursors that may need to be updated.
      */
-    if ((ret = __ham_get_clist(dbp, PGNO(hcp->page), (uint32_t)hcp->indx, &hcs)) != 0)
+    if ((ret = __ham_get_clist(dbp, page_get_pgno(hcp->page), (uint32_t)hcp->indx, &hcs)) != 0)
         goto err;
 
     /*
@@ -289,12 +289,12 @@ finish:
         if (ret == 0) {
             /* Update any other cursors. */
             if (hcs != NULL && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
-                if ((ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, PGNO(hcp->page),
-                                           PGNO(dp), hcp->indx, 0)) != 0)
+                if ((ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->page),
+                                           page_get_pgno(dp), hcp->indx, 0)) != 0)
                     break;
             }
             for (c = 0; hcs != NULL && hcs[c] != NULL; c++)
-                if ((ret = __ham_dcursor(hcs[c], PGNO(dp), 0)) != 0)
+                if ((ret = __ham_dcursor(hcs[c], page_get_pgno(dp), 0)) != 0)
                     break;
         }
         break;
@@ -320,13 +320,13 @@ finish:
 
             /* Update any other cursors */
             if (hcs != NULL && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
-                if ((ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, PGNO(hcp->page),
-                                           PGNO(dp), hcp->indx, i)) != 0)
+                if ((ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->page),
+                                           page_get_pgno(dp), hcp->indx, i)) != 0)
                     break;
             }
             for (c = 0; hcs != NULL && hcs[c] != NULL; c++)
                 if (((HASH_CURSOR *)(hcs[c]->internal))->dup_off == off &&
-                    (ret = __ham_dcursor(hcs[c], PGNO(dp), i)) != 0)
+                    (ret = __ham_dcursor(hcs[c], page_get_pgno(dp), i)) != 0)
                     goto err;
             off += len + 2 * sizeof(db_indx_t);
         }
@@ -344,7 +344,7 @@ finish:
         ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
 
     if (ret == 0)
-        ret = __ham_move_offpage(dbc, hcp->page, (uint32_t)H_DATAINDEX(hcp->indx), PGNO(dp));
+        ret = __ham_move_offpage(dbc, hcp->page, (uint32_t)H_DATAINDEX(hcp->indx), page_get_pgno(dp));
 
 err:
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, dp, dbc->priority)) != 0 && ret == 0)
@@ -463,8 +463,8 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
 
     new_pagep = NULL;
     next_pagep = hcp->page;
-    for (next_pgno = NEXT_PGNO(hcp->page); next_pgno != PGNO_INVALID;
-         next_pgno = NEXT_PGNO(next_pagep)) {
+    for (next_pgno = page_get_next_pgno(hcp->page); next_pgno != PGNO_INVALID;
+         next_pgno = page_get_next_pgno(next_pagep)) {
         if (next_pagep != hcp->page &&
             (ret = __memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority)) != 0)
             return ret;
@@ -539,8 +539,8 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
         }
 
         if ((ret =
-                 __ham_insdel_log(dbp, dbc->txn, &new_lsn, 0, PUTPAIR, PGNO(new_pagep),
-                                  (uint32_t)new_indx, &LSN(new_pagep), OP_SET(key_type, new_pagep),
+                 __ham_insdel_log(dbp, dbc->txn, &new_lsn, 0, PUTPAIR, page_get_pgno(new_pagep),
+                                  (uint32_t)new_indx, page_lsn_ref(new_pagep), OP_SET(key_type, new_pagep),
                                   &k, OP_SET(data_type, new_pagep), &d)) != 0) {
             (void)__memp_fput(mpf, dbc->thread_info, new_pagep, dbc->priority);
             return ret;
@@ -558,13 +558,13 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     }
 
     /* Move lsn onto page. */
-    LSN(new_pagep) = new_lsn; /* Structure assignment. */
+    page_set_lsn(new_pagep, new_lsn); /* Structure assignment. */
 
     if ((ret = __ham_copypair(dbc, hcp->page, H_KEYINDEX(hcp->indx), new_pagep, &new_indx, 0)) != 0)
         goto err;
 
     /* Update all cursors that used to point to this item. */
-    if ((ret = __hamc_chgpg(dbc, PGNO(hcp->page), H_KEYINDEX(hcp->indx), PGNO(new_pagep),
+    if ((ret = __hamc_chgpg(dbc, page_get_pgno(hcp->page), H_KEYINDEX(hcp->indx), page_get_pgno(new_pagep),
                             new_indx)) != 0)
         goto err;
 
@@ -587,7 +587,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
 
     ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority);
     hcp->page = new_pagep;
-    hcp->pgno = PGNO(hcp->page);
+    hcp->pgno = page_get_pgno(hcp->page);
     hcp->indx = new_indx;
     f_set(&hcp->flags, H_EXPAND);
     f_clear(&hcp->flags, H_DELETED);
@@ -641,12 +641,12 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
             old_dbt.data = hk;
             old_dbt.size = LEN_HITEM(dbp, pagep, dbp->pgsize, ndx);
         }
-        if ((ret = __ham_replace_log(dbp, dbc->txn, &LSN(pagep), 0, PGNO(pagep), (uint32_t)ndx,
-                                     &LSN(pagep), -1, OP_SET(hk->type, pagep), &old_dbt,
+        if ((ret = __ham_replace_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, page_get_pgno(pagep), (uint32_t)ndx,
+                                     page_lsn_ref(pagep), -1, OP_SET(hk->type, pagep), &old_dbt,
                                      OP_SET(H_OFFDUP, pagep), &new_dbt)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(LSN(pagep));
+        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
 
     /*
      * difflen is the difference in the lengths, and so may be negative.
@@ -657,12 +657,12 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
     if (difflen != 0) {
         /* Copy data. */
         inp = p_inp(dbp, pagep);
-        src = (uint8_t *)(pagep) + HOFFSET(pagep);
-        memmove(src + difflen, src, inp[ndx] - HOFFSET(pagep));
-        HOFFSET(pagep) += difflen;
+        src = (uint8_t *)(pagep) + page_get_hf_offset(pagep);
+        memmove(src + difflen, src, inp[ndx] - page_get_hf_offset(pagep));
+        page_add_hf_offset(pagep, difflen);
 
         /* Update index table. */
-        for (i = ndx; i < NUM_ENT(pagep); i++)
+        for (i = ndx; i < page_get_entries(pagep); i++)
             inp[i] += difflen;
     }
 

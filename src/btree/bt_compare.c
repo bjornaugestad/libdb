@@ -74,7 +74,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
      * and app_data.  We don't clear it because we go through this path a
      * lot and it's expensive.
      */
-    switch (TYPE(h)) {
+    switch (page_get_type(h)) {
     case P_LBTREE:
     case P_LDUP:
     case P_LRECNO:
@@ -125,7 +125,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
         }
         break;
     default:
-        return (__db_pgfmt(dbp->env, PGNO(h)));
+        return (__db_pgfmt(dbp->env, page_get_pgno(h)));
     }
 
     /*

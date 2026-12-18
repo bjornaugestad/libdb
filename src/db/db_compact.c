@@ -371,8 +371,8 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
         if ((ret = __memp_fget(dbp->mpf, &newpgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &newpage)) != 0)
             return ret;
-    } else if ((ret = __db_new(dbc, P_DONTEXTEND | TYPE(*pgp),
-                               STD_LOCKING(dbc) && TYPE(*pgp) != P_OVERFLOW ? &lock : NULL,
+    } else if ((ret = __db_new(dbc, P_DONTEXTEND | page_get_type(*pgp),
+                               STD_LOCKING(dbc) && page_get_type(*pgp) != P_OVERFLOW ? &lock : NULL,
                                &newpage)) != 0)
         return ret;
 
@@ -388,9 +388,9 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
      * It is possible that a higher page is allocated if other threads
      * are allocating at the same time, if so, just put it back.
      */
-    if (PGNO(newpage) > PGNO(*pgp)) {
+    if (page_get_pgno(newpage) > page_get_pgno(*pgp)) {
         /* It is unfortunate but you can't just free a new overflow. */
-        if (TYPE(newpage) == P_OVERFLOW)
+        if (page_get_type(newpage) == P_OVERFLOW)
             OV_LEN(newpage) = 0;
         if ((ret = __LPUT(dbc, lock)) != 0)
             return ret;
@@ -404,7 +404,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
         hdr.size = p_overhead(dbp);
         memset(&data, 0, sizeof(data));
         dp = &data;
-        switch (TYPE(*pgp)) {
+        switch (page_get_type(*pgp)) {
         case P_OVERFLOW:
             data.data = (uint8_t *)*pgp + p_overhead(dbp);
             data.size = OV_LEN(*pgp);
@@ -418,44 +418,44 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
             dp = NULL;
             break;
         default:
-            data.data = (uint8_t *)*pgp + HOFFSET(*pgp);
-            data.size = dbp->pgsize - HOFFSET(*pgp);
-            hdr.size += NUM_ENT(*pgp) * sizeof(db_indx_t);
+            data.data = (uint8_t *)*pgp + page_get_hf_offset(*pgp);
+            data.size = dbp->pgsize - page_get_hf_offset(*pgp);
+            hdr.size += page_get_entries(*pgp) * sizeof(db_indx_t);
         }
-        if ((ret = __db_merge_log(dbp, dbc->txn, &LSN(newpage), 0, PGNO(newpage), &LSN(newpage),
-                                  PGNO(*pgp), &LSN(*pgp), &hdr, dp, 1)) != 0)
+        if ((ret = __db_merge_log(dbp, dbc->txn, page_lsn_ref(newpage), 0, page_get_pgno(newpage), page_lsn_ref(newpage),
+                                  page_get_pgno(*pgp), page_lsn_ref(*pgp), &hdr, dp, 1)) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(LSN(newpage));
+        LSN_NOT_LOGGED((*page_lsn_ref(newpage)));
 
-    oldpgno = PGNO(*pgp);
-    newpgno = PGNO(newpage);
-    lsn = LSN(newpage);
+    oldpgno = page_get_pgno(*pgp);
+    newpgno = page_get_pgno(newpage);
+    lsn = page_get_lsn(newpage);
     memcpy(newpage, *pgp, dbp->pgsize);
-    PGNO(newpage) = newpgno;
-    LSN(newpage) = lsn;
+    page_set_pgno(newpage, newpgno);
+    page_set_lsn(newpage, lsn);
 
     /* Empty the old page. */
     if ((ret = __memp_dirty(dbp->mpf, pgp, dbc->thread_info, dbc->txn, dbc->priority, 0)) != 0)
         goto err;
-    if (TYPE(*pgp) == P_OVERFLOW)
+    if (page_get_type(*pgp) == P_OVERFLOW)
         OV_LEN(*pgp) = 0;
     else {
-        HOFFSET(*pgp) = dbp->pgsize;
-        NUM_ENT(*pgp) = 0;
+        page_set_hf_offset(*pgp, dbp->pgsize);
+        page_set_entries(*pgp, 0);
     }
-    LSN(*pgp) = lsn;
+    page_set_lsn(*pgp, lsn);
 
     /* Update siblings. */
-    switch (TYPE(newpage)) {
+    switch (page_get_type(newpage)) {
     case P_OVERFLOW:
     case P_LBTREE:
     case P_LRECNO:
     case P_LDUP:
     case P_HASH:
-        if (NEXT_PGNO(newpage) == PGNO_INVALID && PREV_PGNO(newpage) == PGNO_INVALID)
+        if (page_get_next_pgno(newpage) == PGNO_INVALID && page_get_prev_pgno(newpage) == PGNO_INVALID)
             break;
-        if ((ret = __db_relink(dbc, *pgp, opg, PGNO(newpage))) != 0)
+        if ((ret = __db_relink(dbc, *pgp, opg, page_get_pgno(newpage))) != 0)
             goto err;
         break;
     default:
@@ -467,7 +467,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
      * page.  Otherwise we free the old page.
      */
     if (!flags_isset(flags, DB_EXCH_FREE)) {
-        NEXT_PGNO(*pgp) = PREV_PGNO(*pgp) = PGNO_INVALID;
+        page_set_next_pgno(*pgp, page_set_prev_pgno(*pgp, PGNO_INVALID));
         ret = __memp_fput(dbp->mpf, dbc->thread_info, *pgp, dbc->priority);
     } else
         ret = __db_free(dbc, *pgp, 0);
@@ -483,7 +483,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     cp = (BTREE_CURSOR *)dbc->internal;
     epg = &cp->csp[-1];
 
-    switch (TYPE(epg->page)) {
+    switch (page_get_type(epg->page)) {
     case P_IBTREE:
         pgnop = &get_binternal(dbp, epg->page, epg->indx)->pgno;
         break;
@@ -496,17 +496,17 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
         pgnop = &get_boverflow(dbp, epg->page, epg->indx)->pgno;
         break;
     default:
-        return (__db_pgfmt(dbp->env, PGNO(epg->page)));
+        return (__db_pgfmt(dbp->env, page_get_pgno(epg->page)));
     }
     DB_ASSERT(dbp->env, oldpgno == *pgnop);
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __db_pgno_log(dbp, dbc->txn, &LSN(epg->page), 0, PGNO(epg->page),
-                                 &LSN(epg->page), (uint32_t)epg->indx, *pgnop, PGNO(newpage))) != 0)
+        if ((ret = __db_pgno_log(dbp, dbc->txn, page_lsn_ref(epg->page), 0, page_get_pgno(epg->page),
+                                 page_lsn_ref(epg->page), (uint32_t)epg->indx, *pgnop, page_get_pgno(newpage))) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(LSN(epg->page));
+        LSN_NOT_LOGGED((*page_lsn_ref(epg->page)));
 
-    *pgnop = PGNO(newpage);
+    *pgnop = page_get_pgno(newpage);
     cp->csp->page = newpage;
     if ((ret = __TLPUT(dbc, lock)) != 0)
         return ret;
@@ -543,7 +543,7 @@ int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_d
     if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &page)) != 0)
         return ret;
 
-    while ((pgno = NEXT_PGNO(page)) != PGNO_INVALID) {
+    while ((pgno = page_get_next_pgno(page)) != PGNO_INVALID) {
         if ((ret = __memp_fput(dbp->mpf, dbc->thread_info, page, dbc->priority)) != 0)
             return ret;
         if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &page)) != 0)
@@ -552,7 +552,7 @@ int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_d
             continue;
         if (!have_lock) {
             DB_ASSERT(dbp->env, ppg != NULL);
-            ppgno = PGNO(*ppg);
+            ppgno = page_get_pgno(*ppg);
             if ((ret = __memp_fput(dbp->mpf, dbc->thread_info, *ppg, dbc->priority)) != 0)
                 goto err;
             *ppg = NULL;
@@ -600,7 +600,7 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
      * copy it and decrement the reference count.  This is part of a
      * fix to get rid of multiple references.
      */
-    if (TYPE(page) == P_OVERFLOW && OV_REF(page) > 1) {
+    if (page_get_type(page) == P_OVERFLOW && OV_REF(page) > 1) {
         if ((ret = __db_ovref(dbc, *pgnop)) != 0)
             goto err;
         memset(&orig, 0, sizeof(orig));
@@ -616,7 +616,7 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
         LOCK_CHECK_ON(dbc->thread_info);
         if (ret != 0)
             goto err;
-        newpgno = PGNO(page);
+        newpgno = page_get_pgno(page);
         /* If we could not allocate from the free list, give up.*/
         if (newpgno == *pgnop)
             goto err;
@@ -624,11 +624,11 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
 
     /* Update the reference. */
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __db_pgno_log(dbp, dbc->txn, &LSN(ppg), 0, PGNO(ppg), &LSN(ppg), (uint32_t)indx,
+        if ((ret = __db_pgno_log(dbp, dbc->txn, page_lsn_ref(ppg), 0, page_get_pgno(ppg), page_lsn_ref(ppg), (uint32_t)indx,
                                  *pgnop, newpgno)) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(LSN(ppg));
+        LSN_NOT_LOGGED((*page_lsn_ref(ppg)));
 
     *pgnop = newpgno;
 
@@ -732,15 +732,15 @@ found: /* We have size range of pages.  Remove them. */
         for (j = start; j < start + size; j++, lp++) {
             if ((ret = __memp_fget(mpf, &list[j], dbc->thread_info, dbc->txn, 0, &freepg)) != 0)
                 goto err;
-            lp->pgno = PGNO(freepg);
-            lp->next_pgno = NEXT_PGNO(freepg);
-            lp->lsn = LSN(freepg);
+            lp->pgno = page_get_pgno(freepg);
+            lp->next_pgno = page_get_next_pgno(freepg);
+            lp->lsn = page_get_lsn(freepg);
             if ((ret = __memp_fput(mpf, dbc->thread_info, freepg, dbc->priority)) != 0)
                 goto err;
         }
         listdbt.size = size * sizeof(*pglist);
         listdbt.data = pglist;
-        if ((ret = __db_realloc_log(dbp, dbc->txn, &lsn, 0, PGNO(page), &LSN(page), next_free, type,
+        if ((ret = __db_realloc_log(dbp, dbc->txn, &lsn, 0, page_get_pgno(page), page_lsn_ref(page), next_free, type,
                                     &listdbt)) != 0)
             goto err;
         __os_free(pglist);
@@ -748,11 +748,11 @@ found: /* We have size range of pages.  Remove them. */
     } else
         LSN_NOT_LOGGED(lsn);
 
-    LSN(page) = lsn;
+    page_set_lsn(page, lsn);
     if (start == 0)
         meta->free = next_free;
     else
-        NEXT_PGNO(page) = next_free;
+        page_set_next_pgno(page, next_free);
 
     if (page != (PAGE *)meta &&
         (ret = __memp_fput(mpf, dbc->thread_info, page, dbc->priority)) != 0)
@@ -763,7 +763,7 @@ found: /* We have size range of pages.  Remove them. */
                                &freepg)) != 0)
             goto err;
         page_init(freepg, dbp->pgsize, list[j], PGNO_INVALID, PGNO_INVALID, 0, type);
-        LSN(freepg) = lsn;
+        page_set_lsn(freepg, lsn);
         if ((ret = __memp_fput(mpf, dbc->thread_info, freepg, dbc->priority)) != 0)
             goto err;
     }
@@ -815,7 +815,7 @@ int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
      * because, the split took care of the prev.
      */
     if (pagep->next_pgno != PGNO_INVALID) {
-        if (((np = otherp) == NULL || PGNO(otherp) != pagep->next_pgno) &&
+        if (((np = otherp) == NULL || page_get_pgno(otherp) != pagep->next_pgno) &&
             (ret = __memp_fget(mpf, &pagep->next_pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &np)) != 0) {
             ret = __db_pgerr(dbp, pagep->next_pgno, ret);
@@ -824,7 +824,7 @@ int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
         nlsnp = &np->lsn;
     }
     if (pagep->prev_pgno != PGNO_INVALID) {
-        if (((pp = otherp) == NULL || PGNO(otherp) != pagep->prev_pgno) &&
+        if (((pp = otherp) == NULL || page_get_pgno(otherp) != pagep->prev_pgno) &&
             (ret = __memp_fget(mpf, &pagep->prev_pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
                                &pp)) != 0) {
             ret = __db_pgerr(dbp, pagep->prev_pgno, ret);
@@ -905,13 +905,13 @@ int __db_move_metadata(DBC *dbc, DBMETA **metap, DB_COMPACT *c_data, int *pgs_do
                                   pgs_donep)) != 0)
         return ret;
 
-    if (PGNO(*metap) == dbp->meta_pgno)
+    if (page_get_pgno(*metap) == dbp->meta_pgno)
         return 0;
 
     if ((ret = __db_master_open(dbp, dbc->thread_info, dbc->txn, dbp->fname, 0, 0, &mdbp)) != 0)
         return ret;
 
-    dbp->meta_pgno = PGNO(*metap);
+    dbp->meta_pgno = page_get_pgno(*metap);
 
     if ((ret = __db_master_update(mdbp, dbp, dbc->thread_info, dbc->txn, dbp->dname, dbp->type,
                                   MU_MOVE, NULL, 0)) != 0)

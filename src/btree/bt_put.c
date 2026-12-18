@@ -101,8 +101,8 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
     BKEYDATA *bk, tbk;
     BOVERFLOW *bo;
 
-    if (indx < NUM_ENT(h)) {
-        bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+    if (indx < page_get_entries(h)) {
+        bk = get_bkeydata(dbp, h, indx + (page_get_type(h) == P_LBTREE ? O_INDX : 0));
         bo = (BOVERFLOW *)bk;
     } else {
         bk = &tbk;
@@ -200,7 +200,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
      * first record.
      */
     db_indx_t cnt = op == DB_CURRENT ? 0 : 1;
-    for (db_indx_t first = indx; indx < NUM_ENT(h) && inp[first] == inp[indx]; ++cnt, indx += P_INDX) {
+    for (db_indx_t first = indx; indx < page_get_entries(h) && inp[first] == inp[indx]; ++cnt, indx += P_INDX) {
         bk = get_bkeydata(dbp, h, indx + O_INDX);
         sz += b_type(bk->type) == B_KEYDATA ? bkeydata_psize(bk->len) : BOVERFLOW_PSIZE;
     }
@@ -286,7 +286,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
     if ((ret = __db_new(dbc, dbp->dup_compare == NULL ? P_LRECNO : P_LDUP, &lock, &dp)) != 0)
         return ret;
 
-    page_init(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, TYPE(dp));
+    page_init(dp, dbp->pgsize, dp->pgno, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL, page_get_type(dp));
 
     /*
      * Move this set of duplicates off the page.  First points to the first
@@ -302,7 +302,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
 
     do {
         /* Move cursors referencing the old entry to the new entry. */
-        if ((ret = __bam_ca_dup(dbc, first, PGNO(h), indx, PGNO(dp), cpindx)) != 0)
+        if ((ret = __bam_ca_dup(dbc, first, page_get_pgno(h), indx, page_get_pgno(dp), cpindx)) != 0)
             goto err;
 
         /*
@@ -349,7 +349,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
         goto err;
 
     /* Adjust cursors for all the above movements. */
-    ret = __bam_ca_di(dbc, PGNO(h), first + P_INDX, (int)(first + P_INDX - indx));
+    ret = __bam_ca_di(dbc, page_get_pgno(h), first + P_INDX, (int)(first + P_INDX - indx));
 
 err:
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, dp, dbc->priority)) != 0 && ret == 0)
@@ -375,7 +375,7 @@ static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_
      * Otherwise, it's the data provided plus any already existing data
      * that we're not replacing.
      */
-    BKEYDATA *bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+    BKEYDATA *bk = get_bkeydata(dbp, h, indx + (page_get_type(h) == P_LBTREE ? O_INDX : 0));
     uint32_t nbytes = b_type(bk->type) == B_OVERFLOW ? ((BOVERFLOW *)bk)->tlen : bk->len;
 
     return (__db_partsize(nbytes, data));
@@ -401,12 +401,12 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
 
     DB *dbp = dbc->dbp;
     *revivep = 0;
-    if (TYPE(h) != P_LBTREE || key == NULL || !b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type))
+    if (page_get_type(h) != P_LBTREE || key == NULL || !b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type))
         return 0;
 
     db_indx_t *inp = p_inp(dbp, h);
     if ((indx > 0 && inp[indx] == inp[indx - P_INDX]) ||
-        (indx + P_INDX < NUM_ENT(h) && inp[indx] == inp[indx + P_INDX]))
+        (indx + P_INDX < page_get_entries(h) && inp[indx] == inp[indx + P_INDX]))
         return 0;
 
     BKEYDATA *bk = get_bkeydata(dbp, h, indx);
@@ -489,7 +489,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      */
     if (op == DB_CURRENT && dbp->dup_compare == NULL && f_isset(data->flags, DB_DBT_PARTIAL) &&
         !DB_IS_PRIMARY(dbp)) {
-        bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+        bk = get_bkeydata(dbp, h, indx + (page_get_type(h) == P_LBTREE ? O_INDX : 0));
         /*
          * If the item is an overflow type, and the input DBT is
          * partial, and begins at the length of the current item then
@@ -555,7 +555,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * we build the real record so that we're comparing the real items.
      */
     if (op == DB_CURRENT && dbp->dup_compare != NULL) {
-        if ((ret = __bam_cmp(dbc, data, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0),
+        if ((ret = __bam_cmp(dbc, data, h, indx + (page_get_type(h) == P_LBTREE ? O_INDX : 0),
                              dbp->dup_compare, &cmp)) != 0)
             return ret;
         if (cmp != 0) {
@@ -598,7 +598,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
          */
         bigkey = 0;
         if (op == DB_CURRENT) {
-            bk = get_bkeydata(dbp, h, indx + (TYPE(h) == P_LBTREE ? O_INDX : 0));
+            bk = get_bkeydata(dbp, h, indx + (page_get_type(h) == P_LBTREE ? O_INDX : 0));
             if (b_type(bk->type) == B_KEYDATA)
                 have_bytes = bkeydata_psize(bk->len);
             else
@@ -660,7 +660,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * >3/4-full page each half is well under half full, so the retry no
      * longer qualifies and the put completes (no split loop).
      */
-    if ((TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP || TYPE(h) == P_LRECNO) && NUM_ENT(h) >= 4 &&
+    if ((page_get_type(h) == P_LBTREE || page_get_type(h) == P_LDUP || page_get_type(h) == P_LRECNO) && page_get_entries(h) >= 4 &&
         p_freespace(dbp, h) < dbp->pgsize / 4 && DB_BUGGIFY(BUGGIFY_BT_SPLIT_EARLY))
         return DB_NEEDSPLIT;
 #endif
@@ -670,7 +670,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * so, we'll need a page.
      */
     db_indx_t cnt;
-    if (f_isset(dbp->flags, DB_AM_DUP) && TYPE(h) == P_LBTREE && op != DB_KEYFIRST &&
+    if (f_isset(dbp->flags, DB_AM_DUP) && page_get_type(h) == P_LBTREE && op != DB_KEYFIRST &&
         p_freespace(dbp, h) - needed <= dbp->pgsize / 2 &&
         __bam_dup_check(dbc, op, h, indx, needed, &cnt)) {
         pages = 1;
@@ -722,16 +722,16 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         } else if ((ret = __db_pitem(dbc, h, indx, bkeydata_size(key->size), NULL, key)) != 0)
             return ret;
 
-        if ((ret = __bam_ca_di(dbc, PGNO(h), indx, 1)) != 0)
+        if ((ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1)) != 0)
             return ret;
         ++indx;
         break;
     case DB_AFTER: /* 2. Append a new data item. */
-        if (TYPE(h) == P_LBTREE) {
+        if (page_get_type(h) == P_LBTREE) {
             /* Copy the key for the duplicate and adjust cursors. */
             if ((ret = __bam_adjindx(dbc, h, indx + P_INDX, indx, 1)) != 0)
                 return ret;
-            if ((ret = __bam_ca_di(dbc, PGNO(h), indx + P_INDX, 1)) != 0)
+            if ((ret = __bam_ca_di(dbc, page_get_pgno(h), indx + P_INDX, 1)) != 0)
                 return ret;
 
             indx += 3;
@@ -743,11 +743,11 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         }
         break;
     case DB_BEFORE: /* 3. Insert a new data item. */
-        if (TYPE(h) == P_LBTREE) {
+        if (page_get_type(h) == P_LBTREE) {
             /* Copy the key for the duplicate and adjust cursors. */
             if ((ret = __bam_adjindx(dbc, h, indx, indx, 1)) != 0)
                 return ret;
-            if ((ret = __bam_ca_di(dbc, PGNO(h), indx, 1)) != 0)
+            if ((ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1)) != 0)
                 return ret;
 
             ++indx;
@@ -761,7 +761,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
           * will try and remove the item because the cursor's delete
           * flag is set.
           */
-        if ((ret = __bam_ca_delete(dbp, PGNO(h), indx, 0, NULL)) != 0)
+        if ((ret = __bam_ca_delete(dbp, page_get_pgno(h), indx, 0, NULL)) != 0)
             return ret;
 
         /*
@@ -790,7 +790,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
                 return ret;
         }
 
-        if (TYPE(h) == P_LBTREE)
+        if (page_get_type(h) == P_LBTREE)
             ++indx;
         bk = get_bkeydata(dbp, h, indx);
 
@@ -801,7 +801,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
          * operation overwriting a previously deleted record, increment
          * the record count.
          */
-        if (TYPE(h) == P_LBTREE || TYPE(h) == P_LDUP)
+        if (page_get_type(h) == P_LBTREE || page_get_type(h) == P_LDUP)
             was_deleted = b_disset(bk->type);
 
         /*
@@ -860,7 +860,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     }
     if (ret != 0) {
         int t_ret;
-        if (del == 1 && (t_ret = __bam_ca_di(dbc, PGNO(h), indx + 1, -1)) != 0) {
+        if (del == 1 && (t_ret = __bam_ca_di(dbc, page_get_pgno(h), indx + 1, -1)) != 0) {
             __db_err(env, t_ret, DB_STR("1005", "cursor adjustment after delete failed"));
             return (__env_panic(env, t_ret));
         }
@@ -872,9 +872,9 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
      * to point to the new item.
      */
     if (op != DB_CURRENT) {
-        if ((ret = __bam_ca_di(dbc, PGNO(h), indx, 1)) != 0)
+        if ((ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1)) != 0)
             return ret;
-        cp->indx = TYPE(h) == P_LBTREE ? indx - O_INDX : indx;
+        cp->indx = page_get_type(h) == P_LBTREE ? indx - O_INDX : indx;
     }
 
     /*
@@ -945,11 +945,11 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
         repl.data = (uint8_t *)data->data + prefix;
         repl.size = data->size - (prefix + suffix);
         int ret;
-        if ((ret = __bam_repl_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), (uint32_t)indx,
+        if ((ret = __bam_repl_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), (uint32_t)indx,
                                   typeflag, &orig, &repl, (uint32_t)prefix, (uint32_t)suffix)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(LSN(h));
+        LSN_NOT_LOGGED((*page_lsn_ref(h)));
 
     return (__bam_ritem_nolog(dbc, h, indx, NULL, data, type));
 }
@@ -973,8 +973,8 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
      * first byte of the item being replaced.
      */
     inp = p_inp(dbp, h);
-    p = (uint8_t *)h + HOFFSET(h);
-    if (TYPE(h) == P_IBTREE) {
+    p = (uint8_t *)h + page_get_hf_offset(h);
+    if (page_get_type(h) == P_IBTREE) {
         bi = get_binternal(dbp, h, indx);
         t = (uint8_t *)bi;
         lo = (db_indx_t)binternal_size(bi->len);
@@ -1007,18 +1007,18 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
 
             /* Adjust the indices' offsets. */
             off = (uint32_t)inp[indx];
-            for (cnt = 0; cnt < NUM_ENT(h); ++cnt)
+            for (cnt = 0; cnt < page_get_entries(h); ++cnt)
                 if (inp[cnt] <= off)
                     inp[cnt] += (uint32_t)nbytes;
         }
 
         /* Clean up the page and adjust the item's reference. */
-        HOFFSET(h) += (uint32_t)nbytes;
+        page_add_hf_offset(h, (uint32_t)nbytes);
         t += nbytes;
     }
 
     /* Copy the new item onto the page. */
-    if (TYPE(h) == P_IBTREE) {
+    if (page_get_type(h) == P_IBTREE) {
         DB_ASSERT(dbp->env, hdr != NULL);
         memcpy(t, hdr->data, hdr->size);
         bi = (BINTERNAL *)t;
@@ -1057,11 +1057,11 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
     if (DBC_LOGGING(dbc)) {
         dbt.data = bi;
         dbt.size = binternal_size(bi->len);
-        if ((ret = __bam_irep_log(dbp, dbc->txn, &LSN(h), 0, PGNO(h), &LSN(h), (uint32_t)indx,
-                                  TYPE(h), hdr, data, &dbt)) != 0)
+        if ((ret = __bam_irep_log(dbp, dbc->txn, page_lsn_ref(h), 0, page_get_pgno(h), page_lsn_ref(h), (uint32_t)indx,
+                                  page_get_type(h), hdr, data, &dbt)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(LSN(h));
+        LSN_NOT_LOGGED((*page_lsn_ref(h)));
 
     return (__bam_ritem_nolog(dbc, h, indx, hdr, data, bn->type));
 }
