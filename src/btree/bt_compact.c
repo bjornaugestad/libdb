@@ -124,14 +124,13 @@ err:
 #define CS_NEXT_BOTH 6   /* Get this page and the next, write lock. */
 #define CS_GETRECNO 0x80 /* Extract record number from start. */
 
-static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
+static int __bam_csearch(DBC *dbc, DBT *start, uint32_t sflag, int level)
 {
-    BTREE_CURSOR *cp;
     int not_used, ret;
 
-    cp = (BTREE_CURSOR *)dbc->internal;
-
     if (dbc->dbtype == DB_RECNO) {
+        BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+
         /* If GETRECNO is not set the cp->recno is what we want. */
         if (fld_isset(sflag, CS_GETRECNO)) {
             if (start == NULL || start->size == 0)
@@ -161,7 +160,7 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
             sflag = SR_PARENT | SR_WRITE;
             break;
         default:
-            return (__env_panic(dbc->env, EINVAL));
+            return __env_panic(dbc->env, EINVAL);
         }
         if ((ret = __bam_rsearch(dbc, &cp->recno, sflag, level, &not_used)) != 0)
             return ret;
@@ -192,7 +191,7 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
             sflag = SR_PARENT | SR_WRITE;
             break;
         default:
-            return (__env_panic(dbc->env, EINVAL));
+            return __env_panic(dbc->env, EINVAL);
         }
         if (start == NULL || start->size == 0)
             fld_set(&(sflag), SR_MIN);
@@ -208,22 +207,22 @@ static int __bam_csearch(DBC *dbc, DBT * start, uint32_t sflag, int level)
  * Check to see if the stop key specified by the caller is on the
  * current page, in which case we are done compacting.
  */
-static int __bam_compact_isdone( DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
+static int __bam_compact_isdone(DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
 {
-    db_recno_t recno;
-    BTREE *t;
-    BTREE_CURSOR *cp;
-    int cmp, ret;
-
     *isdone = 0;
-    cp = (BTREE_CURSOR *)dbc->internal;
-    t = dbc->dbp->bt_internal;
 
     if (dbc->dbtype == DB_RECNO) {
+        BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+        db_recno_t recno;
+        int ret;
+
         if ((ret = __ram_getno(dbc, stop, &recno, 0)) != 0)
             return ret;
         *isdone = cp->recno > recno;
     } else {
+        BTREE *t = dbc->dbp->bt_internal;
+        int cmp, ret;
+
         DB_ASSERT(dbc->dbp->env, TYPE(pg) == P_LBTREE);
         if ((ret = __bam_cmp(dbc, stop, pg, 0, t->bt_compare, &cmp)) != 0)
             return ret;
@@ -236,33 +235,35 @@ static int __bam_compact_isdone( DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
 /*
  * Lock the subtree from the current node.
  */
-static int __bam_lock_subtree( DBC *dbc, PAGE *page, uint32_t indx, uint32_t stop)
+static int __bam_lock_subtree(DBC *dbc, PAGE *page, uint32_t indx, uint32_t stop)
 {
-    DB *dbp;
-    DB_LOCK lock;
-    PAGE *cpage;
-    db_pgno_t pgno;
-    int ret, t_ret;
-
-    dbp = dbc->dbp;
+    DB *dbp = dbc->dbp;
 
     for (; indx < stop; indx++) {
+        db_pgno_t pgno;
+
         if (dbc->dbtype == DB_RECNO)
             pgno = GET_RINTERNAL(dbc->dbp, page, indx)->pgno;
         else
             pgno = GET_BINTERNAL(dbc->dbp, page, indx)->pgno;
         if (LEVEL(page) - 1 == LEAFLEVEL) {
+            DB_LOCK lock;
+            int ret;
+
             if ((ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, DB_LOCK_NOWAIT, &lock)) != 0) {
                 if (ret == DB_LOCK_DEADLOCK)
                     return DB_LOCK_NOTGRANTED;
                 return ret;
             }
         } else {
+            PAGE *cpage;
+            int ret;
+
             if ((ret = __memp_fget(dbp->mpf, &pgno, dbc->thread_info, dbc->txn, 0, &cpage)) != 0)
                 return ret;
             ret = __bam_lock_subtree(dbc, cpage, 0, NUM_ENT(cpage));
-            if ((t_ret = __memp_fput(dbp->mpf, dbc->thread_info, cpage, dbc->priority)) != 0 &&
-                ret == 0)
+            int t_ret = __memp_fput(dbp->mpf, dbc->thread_info, cpage, dbc->priority);
+            if (t_ret != 0 && ret == 0)
                 ret = t_ret;
             if (ret != 0)
                 return ret;
@@ -276,9 +277,8 @@ static int __bam_lock_subtree( DBC *dbc, PAGE *page, uint32_t indx, uint32_t sto
  *	The 0'th child may be in the stack and locked otherwise iterate
  * through the records by calling __bam_lock_subtree.
  */
-static int __bam_lock_tree( DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_t stop)
+static int __bam_lock_tree(DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_t stop)
 {
-    PAGE *cpage;
     db_pgno_t pgno;
     int ret;
 
@@ -286,7 +286,8 @@ static int __bam_lock_tree( DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_
         pgno = GET_RINTERNAL(dbc->dbp, sp->page, 0)->pgno;
     else
         pgno = GET_BINTERNAL(dbc->dbp, sp->page, 0)->pgno;
-    cpage = (sp + 1)->page;
+    PAGE *cpage = (sp + 1)->page;
+
     /*
      * First recurse down the left most sub tree if it is in the cursor
      * stack.  We already have these pages latched and locked if its a
@@ -306,7 +307,7 @@ static int __bam_lock_tree( DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_
 
     if (start == stop)
         return 0;
-    return (__bam_lock_subtree(dbc, sp->page, start, stop));
+    return __bam_lock_subtree(dbc, sp->page, start, stop);
 }
 
 /*
