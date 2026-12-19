@@ -867,11 +867,11 @@ static int __file_handle_cleanup(ENV *env)
 {
     DB_FH *fhp;
 
-    if (TAILQ_FIRST(&env->env_fdlist) == NULL)
+    if (fdlist_first(&env->env_fdlist) == NULL)
         return 0;
 
     __db_errx(env, DB_STR("1581", "File handles still open at environment close"));
-    while ((fhp = TAILQ_FIRST(&env->env_fdlist)) != NULL) {
+    while ((fhp = fdlist_first(&env->env_fdlist)) != NULL) {
         __db_errx(env, DB_STR_A("1582", "Open file handle: %s", "%s"), fhp->name);
         (void)__os_closehandle(env, fhp);
     }

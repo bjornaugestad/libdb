@@ -591,7 +591,7 @@ static int __db_env_init(DB_ENV *dbenv)
     env->env_db_ref = 0;
     env->log_verify_wrap = __log_verify_wrap;
     env->env_data_len = ENV_DEF_DATA_LEN;
-    TAILQ_INIT(&env->env_fdlist);
+    fdlist_init(&env->env_fdlist);
 
     if (!__db_isbigendian())
         env_set_flags(env, ENV_LITTLEENDIAN);

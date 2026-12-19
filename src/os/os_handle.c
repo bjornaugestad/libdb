@@ -10,6 +10,23 @@
 
 #include "db_int.h"
 
+static void fdlist_insert_tail(struct __fdlist *head, DB_FH *fhp)
+{
+    fhp->q.tqe_next = NULL;
+    fhp->q.tqe_prev = head->tqh_last;
+    *head->tqh_last = fhp;
+    head->tqh_last = &fhp->q.tqe_next;
+}
+
+static void fdlist_remove(struct __fdlist *head, DB_FH *fhp)
+{
+    if (fhp->q.tqe_next != NULL)
+        fhp->q.tqe_next->q.tqe_prev = fhp->q.tqe_prev;
+    else
+        head->tqh_last = fhp->q.tqe_prev;
+    *fhp->q.tqe_prev = fhp->q.tqe_next;
+}
+
 /*
  *	Open a file, using POSIX 1003.1 open flags.
  */
@@ -39,7 +56,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
     if (env != NULL) {
         if ((env->env_mtx_env) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_env, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        TAILQ_INSERT_TAIL(&env->env_fdlist, fhp, q);
+        fdlist_insert_tail(&env->env_fdlist, fhp);
         if ((env->env_mtx_env) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_env) != 0)
             return DB_RUNRECOVERY;
         fh_set_flags(fhp, DB_FH_ENVLINK);
@@ -151,7 +168,7 @@ int __os_closehandle(ENV *env, DB_FH *fhp)
              */
             if ((env->env_mtx_env) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_env, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
-            TAILQ_REMOVE(&env->env_fdlist, fhp, q);
+            fdlist_remove(&env->env_fdlist, fhp);
             if ((env->env_mtx_env) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_env) != 0)
                 return DB_RUNRECOVERY;
         }

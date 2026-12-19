@@ -522,7 +522,7 @@ static int __env_print_fh(ENV *env)
 {
     DB_FH *fhp;
 
-    if (TAILQ_FIRST(&env->env_fdlist) == NULL)
+    if (fdlist_first(&env->env_fdlist) == NULL)
         return 0;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
@@ -531,8 +531,9 @@ static int __env_print_fh(ENV *env)
     if ((env->env_mtx_env) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_env, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
-    TAILQ_FOREACH(fhp, &env->env_fdlist, q)
-    __db_print_fh(env, NULL, fhp, 0);
+    for (fhp = fdlist_first(&env->env_fdlist); fhp != NULL;
+         fhp = fdlist_next(fhp))
+        __db_print_fh(env, NULL, fhp, 0);
 
     if ((env->env_mtx_env) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_env) != 0)
         return DB_RUNRECOVERY;

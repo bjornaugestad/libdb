@@ -171,6 +171,11 @@ static inline void fh_set_flags(DB_FH *fh, uint8_t mask)
     fh->flags |= mask;
 }
 
+static inline DB_FH *fdlist_next(const DB_FH *fhp)
+{
+    return fhp->q.tqe_next;
+}
+
 /* Standard buffer size for ctime/ctime_r function calls. */
 #define CTIME_BUFLEN 26
 

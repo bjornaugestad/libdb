@@ -191,4 +191,15 @@ static inline void env_clear_flags(ENV *env, uint32_t mask)
     env->flags &= ~mask;
 }
 
+static inline void fdlist_init(struct __fdlist *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DB_FH *fdlist_first(const struct __fdlist *head)
+{
+    return head->tqh_first;
+}
+
 #endif /* _DB_ENV_H_ */
