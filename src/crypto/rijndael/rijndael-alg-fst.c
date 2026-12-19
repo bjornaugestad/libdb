@@ -44,7 +44,7 @@ Td3[x] = Si[x].[09, 0d, 0b, 0e];
 Td4[x] = Si[x].[01, 01, 01, 01];
 */
 
-static const u32 Te0[256] = {
+static const uint32_t Te0[256] = {
     (unsigned int)0xc66363a5, (unsigned int)0xf87c7c84, (unsigned int)0xee777799, (unsigned int)0xf67b7b8d, (unsigned int)0xfff2f20d,
     (unsigned int)0xd66b6bbd, (unsigned int)0xde6f6fb1, (unsigned int)0x91c5c554, (unsigned int)0x60303050, (unsigned int)0x02010103,
     (unsigned int)0xce6767a9, (unsigned int)0x562b2b7d, (unsigned int)0xe7fefe19, (unsigned int)0xb5d7d762, (unsigned int)0x4dababe6,
@@ -98,7 +98,7 @@ static const u32 Te0[256] = {
     (unsigned int)0x5a2d2d77, (unsigned int)0x1e0f0f11, (unsigned int)0x7bb0b0cb, (unsigned int)0xa85454fc, (unsigned int)0x6dbbbbd6,
     (unsigned int)0x2c16163a,
 };
-static const u32 Te1[256] = {
+static const uint32_t Te1[256] = {
     (unsigned int)0xa5c66363, (unsigned int)0x84f87c7c, (unsigned int)0x99ee7777, (unsigned int)0x8df67b7b, (unsigned int)0x0dfff2f2,
     (unsigned int)0xbdd66b6b, (unsigned int)0xb1de6f6f, (unsigned int)0x5491c5c5, (unsigned int)0x50603030, (unsigned int)0x03020101,
     (unsigned int)0xa9ce6767, (unsigned int)0x7d562b2b, (unsigned int)0x19e7fefe, (unsigned int)0x62b5d7d7, (unsigned int)0xe64dabab,
@@ -152,7 +152,7 @@ static const u32 Te1[256] = {
     (unsigned int)0x775a2d2d, (unsigned int)0x111e0f0f, (unsigned int)0xcb7bb0b0, (unsigned int)0xfca85454, (unsigned int)0xd66dbbbb,
     (unsigned int)0x3a2c1616,
 };
-static const u32 Te2[256] = {
+static const uint32_t Te2[256] = {
     (unsigned int)0x63a5c663, (unsigned int)0x7c84f87c, (unsigned int)0x7799ee77, (unsigned int)0x7b8df67b, (unsigned int)0xf20dfff2,
     (unsigned int)0x6bbdd66b, (unsigned int)0x6fb1de6f, (unsigned int)0xc55491c5, (unsigned int)0x30506030, (unsigned int)0x01030201,
     (unsigned int)0x67a9ce67, (unsigned int)0x2b7d562b, (unsigned int)0xfe19e7fe, (unsigned int)0xd762b5d7, (unsigned int)0xabe64dab,
@@ -206,7 +206,7 @@ static const u32 Te2[256] = {
     (unsigned int)0x2d775a2d, (unsigned int)0x0f111e0f, (unsigned int)0xb0cb7bb0, (unsigned int)0x54fca854, (unsigned int)0xbbd66dbb,
     (unsigned int)0x163a2c16,
 };
-static const u32 Te3[256] = {
+static const uint32_t Te3[256] = {
 
     (unsigned int)0x6363a5c6, (unsigned int)0x7c7c84f8, (unsigned int)0x777799ee, (unsigned int)0x7b7b8df6, (unsigned int)0xf2f20dff,
     (unsigned int)0x6b6bbdd6, (unsigned int)0x6f6fb1de, (unsigned int)0xc5c55491, (unsigned int)0x30305060, (unsigned int)0x01010302,
@@ -261,7 +261,7 @@ static const u32 Te3[256] = {
     (unsigned int)0x2d2d775a, (unsigned int)0x0f0f111e, (unsigned int)0xb0b0cb7b, (unsigned int)0x5454fca8, (unsigned int)0xbbbbd66d,
     (unsigned int)0x16163a2c,
 };
-static const u32 Te4[256] = {
+static const uint32_t Te4[256] = {
     (unsigned int)0x63636363, (unsigned int)0x7c7c7c7c, (unsigned int)0x77777777, (unsigned int)0x7b7b7b7b, (unsigned int)0xf2f2f2f2,
     (unsigned int)0x6b6b6b6b, (unsigned int)0x6f6f6f6f, (unsigned int)0xc5c5c5c5, (unsigned int)0x30303030, (unsigned int)0x01010101,
     (unsigned int)0x67676767, (unsigned int)0x2b2b2b2b, (unsigned int)0xfefefefe, (unsigned int)0xd7d7d7d7, (unsigned int)0xabababab,
@@ -315,7 +315,7 @@ static const u32 Te4[256] = {
     (unsigned int)0x2d2d2d2d, (unsigned int)0x0f0f0f0f, (unsigned int)0xb0b0b0b0, (unsigned int)0x54545454, (unsigned int)0xbbbbbbbb,
     (unsigned int)0x16161616,
 };
-static const u32 Td0[256] = {
+static const uint32_t Td0[256] = {
     (unsigned int)0x51f4a750, (unsigned int)0x7e416553, (unsigned int)0x1a17a4c3, (unsigned int)0x3a275e96, (unsigned int)0x3bab6bcb,
     (unsigned int)0x1f9d45f1, (unsigned int)0xacfa58ab, (unsigned int)0x4be30393, (unsigned int)0x2030fa55, (unsigned int)0xad766df6,
     (unsigned int)0x88cc7691, (unsigned int)0xf5024c25, (unsigned int)0x4fe5d7fc, (unsigned int)0xc52acbd7, (unsigned int)0x26354480,
@@ -369,7 +369,7 @@ static const u32 Td0[256] = {
     (unsigned int)0xd8b4e49c, (unsigned int)0x6456c190, (unsigned int)0x7bcb8461, (unsigned int)0xd532b670, (unsigned int)0x486c5c74,
     (unsigned int)0xd0b85742,
 };
-static const u32 Td1[256] = {
+static const uint32_t Td1[256] = {
     (unsigned int)0x5051f4a7, (unsigned int)0x537e4165, (unsigned int)0xc31a17a4, (unsigned int)0x963a275e, (unsigned int)0xcb3bab6b,
     (unsigned int)0xf11f9d45, (unsigned int)0xabacfa58, (unsigned int)0x934be303, (unsigned int)0x552030fa, (unsigned int)0xf6ad766d,
     (unsigned int)0x9188cc76, (unsigned int)0x25f5024c, (unsigned int)0xfc4fe5d7, (unsigned int)0xd7c52acb, (unsigned int)0x80263544,
@@ -423,7 +423,7 @@ static const u32 Td1[256] = {
     (unsigned int)0x9cd8b4e4, (unsigned int)0x906456c1, (unsigned int)0x617bcb84, (unsigned int)0x70d532b6, (unsigned int)0x74486c5c,
     (unsigned int)0x42d0b857,
 };
-static const u32 Td2[256] = {
+static const uint32_t Td2[256] = {
     (unsigned int)0xa75051f4, (unsigned int)0x65537e41, (unsigned int)0xa4c31a17, (unsigned int)0x5e963a27, (unsigned int)0x6bcb3bab,
     (unsigned int)0x45f11f9d, (unsigned int)0x58abacfa, (unsigned int)0x03934be3, (unsigned int)0xfa552030, (unsigned int)0x6df6ad76,
     (unsigned int)0x769188cc, (unsigned int)0x4c25f502, (unsigned int)0xd7fc4fe5, (unsigned int)0xcbd7c52a, (unsigned int)0x44802635,
@@ -478,7 +478,7 @@ static const u32 Td2[256] = {
     (unsigned int)0xe49cd8b4, (unsigned int)0xc1906456, (unsigned int)0x84617bcb, (unsigned int)0xb670d532, (unsigned int)0x5c74486c,
     (unsigned int)0x5742d0b8,
 };
-static const u32 Td3[256] = {
+static const uint32_t Td3[256] = {
     (unsigned int)0xf4a75051, (unsigned int)0x4165537e, (unsigned int)0x17a4c31a, (unsigned int)0x275e963a, (unsigned int)0xab6bcb3b,
     (unsigned int)0x9d45f11f, (unsigned int)0xfa58abac, (unsigned int)0xe303934b, (unsigned int)0x30fa5520, (unsigned int)0x766df6ad,
     (unsigned int)0xcc769188, (unsigned int)0x024c25f5, (unsigned int)0xe5d7fc4f, (unsigned int)0x2acbd7c5, (unsigned int)0x35448026,
@@ -532,7 +532,7 @@ static const u32 Td3[256] = {
     (unsigned int)0xb4e49cd8, (unsigned int)0x56c19064, (unsigned int)0xcb84617b, (unsigned int)0x32b670d5, (unsigned int)0x6c5c7448,
     (unsigned int)0xb85742d0,
 };
-static const u32 Td4[256] = {
+static const uint32_t Td4[256] = {
     (unsigned int)0x52525252, (unsigned int)0x09090909, (unsigned int)0x6a6a6a6a, (unsigned int)0xd5d5d5d5, (unsigned int)0x30303030,
     (unsigned int)0x36363636, (unsigned int)0xa5a5a5a5, (unsigned int)0x38383838, (unsigned int)0xbfbfbfbf, (unsigned int)0x40404040,
     (unsigned int)0xa3a3a3a3, (unsigned int)0x9e9e9e9e, (unsigned int)0x81818181, (unsigned int)0xf3f3f3f3, (unsigned int)0xd7d7d7d7,
@@ -586,7 +586,7 @@ static const u32 Td4[256] = {
     (unsigned int)0x14141414, (unsigned int)0x63636363, (unsigned int)0x55555555, (unsigned int)0x21212121, (unsigned int)0x0c0c0c0c,
     (unsigned int)0x7d7d7d7d,
 };
-static const u32 rcon[] = {
+static const uint32_t rcon[] = {
     0x01000000, 0x02000000, 0x04000000, 0x08000000, 0x10000000, 0x20000000,
     0x40000000, 0x80000000, 0x1B000000, 0x36000000, /* for 128-bit blocks, Rijndael never uses more than 10 rcon values */
 };
@@ -594,13 +594,13 @@ static const u32 rcon[] = {
 #define SWAP(x) (_lrotl(x, 8) & 0x00ff00ff | _lrotr(x, 8) & 0xff00ff00)
 
 #define GETU32(pt)                                                                                 \
-    (((u32)(pt)[0] << 24) ^ ((u32)(pt)[1] << 16) ^ ((u32)(pt)[2] << 8) ^ ((u32)(pt)[3]))
+    (((uint32_t)(pt)[0] << 24) ^ ((uint32_t)(pt)[1] << 16) ^ ((uint32_t)(pt)[2] << 8) ^ ((uint32_t)(pt)[3]))
 #define PUTU32(ct, st)                                                                             \
     {                                                                                              \
-        (ct)[0] = (u8)((st) >> 24);                                                                \
-        (ct)[1] = (u8)((st) >> 16);                                                                \
-        (ct)[2] = (u8)((st) >> 8);                                                                 \
-        (ct)[3] = (u8)(st);                                                                        \
+        (ct)[0] = (uint8_t)((st) >> 24);                                                                \
+        (ct)[1] = (uint8_t)((st) >> 16);                                                                \
+        (ct)[2] = (uint8_t)((st) >> 8);                                                                 \
+        (ct)[3] = (uint8_t)(st);                                                                        \
     }
 
 /**
@@ -609,12 +609,12 @@ static const u32 rcon[] = {
  * @return	the number of rounds for the given cipher key size.
  */
 int __db_rijndaelKeySetupEnc(
-    u32 *rk, /* rk[4*(Nr + 1)] */
-    const u8 *cipherKey,
+    uint32_t *rk, /* rk[4*(Nr + 1)] */
+    const uint8_t *cipherKey,
     int keyBits)
 {
     int i = 0;
-    u32 temp;
+    uint32_t temp;
 
     rk[0] = GETU32(cipherKey);
     rk[1] = GETU32(cipherKey + 4);
@@ -688,12 +688,12 @@ int __db_rijndaelKeySetupEnc(
  * @return	the number of rounds for the given cipher key size.
  */
 int __db_rijndaelKeySetupDec(
-    u32 *rk, /* rk[4*(Nr + 1)] */
-    const u8 *cipherKey,
+    uint32_t *rk, /* rk[4*(Nr + 1)] */
+    const uint8_t *cipherKey,
     int keyBits)
 {
     int Nr, i, j;
-    u32 temp;
+    uint32_t temp;
 
     /* expand the cipher key: */
     Nr = __db_rijndaelKeySetupEnc(rk, cipherKey, keyBits);
@@ -728,12 +728,12 @@ int __db_rijndaelKeySetupDec(
 }
 
 void __db_rijndaelEncrypt(
-    u32 *rk, /* rk[4*(Nr + 1)] */
+    uint32_t *rk, /* rk[4*(Nr + 1)] */
     int Nr,
-    const u8 *pt,
-    u8 *ct)
+    const uint8_t *pt,
+    uint8_t *ct)
 {
-    u32 s0, s1, s2, s3, t0, t1, t2, t3;
+    uint32_t s0, s1, s2, s3, t0, t1, t2, t3;
 #ifndef FULL_UNROLL
     int r;
 #endif /* ?FULL_UNROLL */
@@ -882,12 +882,12 @@ void __db_rijndaelEncrypt(
 }
 
 void __db_rijndaelDecrypt(
-    u32 *rk, /* rk[4*(Nr + 1)] */
+    uint32_t *rk, /* rk[4*(Nr + 1)] */
     int Nr,
-    const u8 *ct,
-    u8 *pt)
+    const uint8_t *ct,
+    uint8_t *pt)
 {
-    u32 s0, s1, s2, s3, t0, t1, t2, t3;
+    uint32_t s0, s1, s2, s3, t0, t1, t2, t3;
 #ifndef FULL_UNROLL
     int r;
 #endif /* ?FULL_UNROLL */
@@ -1037,13 +1037,13 @@ void __db_rijndaelDecrypt(
 
 #ifdef INTERMEDIATE_VALUE_KAT
 
-void __db_rijndaelEncryptRound(rk, Nr, pt, ct) const u32 *rk; /* rk[4*(Nr + 1)] */
+void __db_rijndaelEncryptRound(rk, Nr, pt, ct) const uint32_t *rk; /* rk[4*(Nr + 1)] */
 int Nr;
-u8 *block;
+uint8_t *block;
 int rounds;
 {
     int r;
-    u32 s0, s1, s2, s3, t0, t1, t2, t3;
+    uint32_t s0, s1, s2, s3, t0, t1, t2, t3;
 
     /*
      * map byte array block to cipher state
@@ -1101,13 +1101,13 @@ int rounds;
     PUTU32(block + 12, s3);
 }
 
-void __db_rijndaelDecryptRound(rk, Nr, pt, ct) const u32 *rk; /* rk[4*(Nr + 1)] */
+void __db_rijndaelDecryptRound(rk, Nr, pt, ct) const uint32_t *rk; /* rk[4*(Nr + 1)] */
 int Nr;
-u8 *block;
+uint8_t *block;
 int rounds;
 {
     int r;
-    u32 s0, s1, s2, s3, t0, t1, t2, t3;
+    uint32_t s0, s1, s2, s3, t0, t1, t2, t3;
 
     /*
      * map byte array block to cipher state

@@ -44,7 +44,7 @@
 
 int __db_makeKey(keyInstance *key, int direction, int keyLen, char *keyMaterial)
 {
-    u8 cipherKey[MAXKB];
+    uint8_t cipherKey[MAXKB];
 
     if (key == NULL) {
         return BAD_KEY_INSTANCE;
@@ -92,8 +92,8 @@ int __db_blockEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
     uint8_t *outBuffer)
 {
     int i, k, t, numBlocks;
-    u8 block[16], *iv;
-    u32 tmpiv[4];
+    uint8_t block[16], *iv;
+    uint32_t tmpiv[4];
 
     if (cipher == NULL || key == NULL || key->direction == DIR_DECRYPT) {
         return BAD_CIPHER_STATE;
@@ -117,10 +117,10 @@ int __db_blockEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
         iv = cipher->IV;
         for (i = numBlocks; i > 0; i--) {
             memcpy(tmpiv, iv, MAX_IV_SIZE);
-            ((u32 *)block)[0] = ((u32 *)input)[0] ^ tmpiv[0];
-            ((u32 *)block)[1] = ((u32 *)input)[1] ^ tmpiv[1];
-            ((u32 *)block)[2] = ((u32 *)input)[2] ^ tmpiv[2];
-            ((u32 *)block)[3] = ((u32 *)input)[3] ^ tmpiv[3];
+            ((uint32_t *)block)[0] = ((uint32_t *)input)[0] ^ tmpiv[0];
+            ((uint32_t *)block)[1] = ((uint32_t *)input)[1] ^ tmpiv[1];
+            ((uint32_t *)block)[2] = ((uint32_t *)input)[2] ^ tmpiv[2];
+            ((uint32_t *)block)[3] = ((uint32_t *)input)[3] ^ tmpiv[3];
             __db_rijndaelEncrypt(key->rk, key->Nr, block, outBuffer);
             iv = outBuffer;
             input += 16;
@@ -165,8 +165,8 @@ int __db_padEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, in
     uint8_t *outBuffer)
 {
     int i, numBlocks, padLen;
-    u8 block[16], *iv;
-    u32 tmpiv[4];
+    uint8_t block[16], *iv;
+    uint32_t tmpiv[4];
 
     if (cipher == NULL || key == NULL || key->direction == DIR_DECRYPT) {
         return BAD_CIPHER_STATE;
@@ -195,10 +195,10 @@ int __db_padEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, in
         iv = cipher->IV;
         for (i = numBlocks; i > 0; i--) {
             memcpy(tmpiv, iv, MAX_IV_SIZE);
-            ((u32 *)block)[0] = ((u32 *)input)[0] ^ tmpiv[0];
-            ((u32 *)block)[1] = ((u32 *)input)[1] ^ tmpiv[1];
-            ((u32 *)block)[2] = ((u32 *)input)[2] ^ tmpiv[2];
-            ((u32 *)block)[3] = ((u32 *)input)[3] ^ tmpiv[3];
+            ((uint32_t *)block)[0] = ((uint32_t *)input)[0] ^ tmpiv[0];
+            ((uint32_t *)block)[1] = ((uint32_t *)input)[1] ^ tmpiv[1];
+            ((uint32_t *)block)[2] = ((uint32_t *)input)[2] ^ tmpiv[2];
+            ((uint32_t *)block)[3] = ((uint32_t *)input)[3] ^ tmpiv[3];
             __db_rijndaelEncrypt(key->rk, key->Nr, block, outBuffer);
             iv = outBuffer;
             input += 16;
@@ -226,8 +226,8 @@ int __db_blockDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
     uint8_t *outBuffer)
 {
     int i, k, t, numBlocks;
-    u8 block[16], *iv;
-    u32 tmpiv[4];
+    uint8_t block[16], *iv;
+    uint32_t tmpiv[4];
 
     if (cipher == NULL || key == NULL ||
         (cipher->mode != MODE_CFB1 && key->direction == DIR_ENCRYPT)) {
@@ -252,10 +252,10 @@ int __db_blockDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
         memcpy(tmpiv, cipher->IV, MAX_IV_SIZE);
         for (i = numBlocks; i > 0; i--) {
             __db_rijndaelDecrypt(key->rk, key->Nr, input, block);
-            ((u32 *)block)[0] ^= tmpiv[0];
-            ((u32 *)block)[1] ^= tmpiv[1];
-            ((u32 *)block)[2] ^= tmpiv[2];
-            ((u32 *)block)[3] ^= tmpiv[3];
+            ((uint32_t *)block)[0] ^= tmpiv[0];
+            ((uint32_t *)block)[1] ^= tmpiv[1];
+            ((uint32_t *)block)[2] ^= tmpiv[2];
+            ((uint32_t *)block)[3] ^= tmpiv[3];
             memcpy(tmpiv, input, 16);
             memcpy(outBuffer, block, 16);
             input += 16;
@@ -291,8 +291,8 @@ int __db_padDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, in
     uint8_t *outBuffer)
 {
     int i, numBlocks, padLen;
-    u8 block[16];
-    u32 tmpiv[4];
+    uint8_t block[16];
+    uint32_t tmpiv[4];
 
     if (cipher == NULL || key == NULL || key->direction == DIR_ENCRYPT) {
         return BAD_CIPHER_STATE;
@@ -333,10 +333,10 @@ int __db_padDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, in
         memcpy(tmpiv, cipher->IV, MAX_IV_SIZE);
         for (i = numBlocks - 1; i > 0; i--) {
             __db_rijndaelDecrypt(key->rk, key->Nr, input, block);
-            ((u32 *)block)[0] ^= tmpiv[0];
-            ((u32 *)block)[1] ^= tmpiv[1];
-            ((u32 *)block)[2] ^= tmpiv[2];
-            ((u32 *)block)[3] ^= tmpiv[3];
+            ((uint32_t *)block)[0] ^= tmpiv[0];
+            ((uint32_t *)block)[1] ^= tmpiv[1];
+            ((uint32_t *)block)[2] ^= tmpiv[2];
+            ((uint32_t *)block)[3] ^= tmpiv[3];
             memcpy(tmpiv, input, 16);
             memcpy(outBuffer, block, 16);
             input += 16;
@@ -344,10 +344,10 @@ int __db_padDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, in
         }
         /* last block */
         __db_rijndaelDecrypt(key->rk, key->Nr, input, block);
-        ((u32 *)block)[0] ^= tmpiv[0];
-        ((u32 *)block)[1] ^= tmpiv[1];
-        ((u32 *)block)[2] ^= tmpiv[2];
-        ((u32 *)block)[3] ^= tmpiv[3];
+        ((uint32_t *)block)[0] ^= tmpiv[0];
+        ((uint32_t *)block)[1] ^= tmpiv[1];
+        ((uint32_t *)block)[2] ^= tmpiv[2];
+        ((uint32_t *)block)[3] ^= tmpiv[3];
         padLen = block[15];
         if (padLen <= 0 || padLen > 16) {
             return BAD_DATA;
@@ -386,7 +386,7 @@ size_t inputLen;
 uint8_t *outBuffer;
 int rounds;
 {
-    u8 block[16];
+    uint8_t block[16];
 
     if (cipher == NULL || key == NULL) {
         return BAD_CIPHER_STATE;
