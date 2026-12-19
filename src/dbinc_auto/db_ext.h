@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */
 #ifndef _db_ext_h_
 #define _db_ext_h_

@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include <stdint.h>
 /* Do not edit: automatically built by gen_rec.awk. */
 
 #ifndef	ex_apprec_AUTO_H

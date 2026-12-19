@@ -1,3 +1,6 @@
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
 /* Do not edit: automatically built by gen_rec.awk. */
 
 #ifndef __ham_AUTO_H

@@ -1,3 +1,4 @@
+#include <stdint.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */
 #ifndef _qam_ext_h_
 #define _qam_ext_h_

@@ -1,3 +1,5 @@
+#include <stdint.h>
+#include <time.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */
 #ifndef _mutex_ext_h_
 #define _mutex_ext_h_

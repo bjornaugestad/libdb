@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include <stdint.h>
 /* Do not edit: automatically built by gen_rec.awk. */
 
 #ifndef __heap_AUTO_H

@@ -1,3 +1,6 @@
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

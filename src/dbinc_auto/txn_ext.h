@@ -1,3 +1,6 @@
+#include <stddef.h>
+#include <stdint.h>
+#include <time.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */
 #ifndef _txn_ext_h_
 #define _txn_ext_h_

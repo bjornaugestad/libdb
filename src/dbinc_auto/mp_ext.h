@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include <stdint.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */
 #ifndef _mp_ext_h_
 #define _mp_ext_h_

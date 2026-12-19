@@ -1,3 +1,4 @@
+#include <stdint.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

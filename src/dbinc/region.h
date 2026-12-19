@@ -1,3 +1,7 @@
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+#include <time.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

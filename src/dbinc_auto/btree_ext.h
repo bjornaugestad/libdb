@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include <stdint.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */
 #ifndef _btree_ext_h_
 #define _btree_ext_h_

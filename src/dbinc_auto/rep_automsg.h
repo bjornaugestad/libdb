@@ -1,3 +1,4 @@
+#include <stdint.h>
 /* Do not edit: automatically built by gen_msg.awk. */
 
 #ifndef __rep_AUTOMSG_H
