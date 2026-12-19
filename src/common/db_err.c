@@ -21,6 +21,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
+#include "dbinc/db_msgbuf.h"
 
 /*
  *	General flags checking routine.

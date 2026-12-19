@@ -1656,3 +1656,8 @@ void dblist_remove(struct __dblist *head, DB *elem)
     *elem->dblistlinks.tqe_prev = elem->dblistlinks.tqe_next;
 }
 
+void dblist_init(struct __dblist *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}

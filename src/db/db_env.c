@@ -49,9 +49,4 @@ DB_FH *fdlist_first(const struct __fdlist *head)
     return head->tqh_first;
 }
 
-void dblist_init(struct __dblist *head)
-{
-    head->tqh_first = NULL;
-    head->tqh_last = &head->tqh_first;
-}
 

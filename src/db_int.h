@@ -39,6 +39,7 @@
 
 #include "dbinc/queue.h"
 #include "dbinc/shqueue.h"
+#include "dbinc/db_msgbuf.h"
 
 #if defined(__cplusplus)
 extern "C" {

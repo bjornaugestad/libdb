@@ -16,6 +16,7 @@
 
 #include "db_int.h"
 #include "dbinc/db_page.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 #include "dbinc/db_am.h"

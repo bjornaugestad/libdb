@@ -22,6 +22,7 @@
 #include "dbinc/btree.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_join.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_verify.h"
 #include "dbinc/hash.h"
 #include "dbinc/heap.h"

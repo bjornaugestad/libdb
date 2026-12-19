@@ -18,6 +18,7 @@
 
 #include "db_int.h"
 #include "dbinc/db_page.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
 #include "dbinc/heap.h"
