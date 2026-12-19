@@ -189,7 +189,7 @@ loop: /* Attempt to acquire the resource for N spins. */
         }
 
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {
             char buf[DB_THREADID_STRLEN];
             __db_errx(
@@ -202,7 +202,7 @@ loop: /* Attempt to acquire the resource for N spins. */
         mutex_set_flags(mutexp, DB_MUTEX_LOCKED);
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         /*
          * We want to switch threads as often as possible.  Yield
          * every time we get a mutex to ensure contention.
@@ -455,7 +455,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     waiters = atomic_load_explicit(&mutexp->wait, memory_order_relaxed);
 #endif
 
-#if defined(DIAGNOSTIC)
+#if !defined(NDEBUG)
     if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED)) {
         if (atomic_read(&mutexp->sharecount) == 0) {
             __db_errx(env, DB_STR_A("2031", "shared unlock %ld already unlocked", "%ld"),
@@ -489,7 +489,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     }
 
 #ifdef HAVE_MUTEX_HYBRID
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     if (f_isset(dbenv->flags, DB_ENV_YIELDCPU))
         __os_yield(env, 0, 0);
 #endif

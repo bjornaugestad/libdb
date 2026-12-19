@@ -25,7 +25,7 @@
 #endif
 
 int machtab_add (machtab_t *, int, uint32_t, int, int *);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 void machtab_print (machtab_t *);
 #endif
 ssize_t readn (int, void *, size_t);
@@ -174,7 +174,7 @@ machtab_add(machtab, fd, hostaddr, port, idp)
         free(member);
         ret = EEXIST;
     }
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     printf("Exiting machtab_add\n");
     machtab_print(machtab);
 #endif
@@ -254,7 +254,7 @@ machtab_rem(machtab, eid, lock)
     if (lock && (ret = mutex_unlock(&machtab->mtmutex)) != 0)
         fprintf(stderr, "can't unlock mutex\n");
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     printf("Exiting machtab_rem\n");
     machtab_print(machtab);
 #endif
@@ -274,7 +274,7 @@ machtab_parm(machtab, nump, timeoutp)
     *timeoutp = machtab->timeout_time;
 }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 void
 machtab_print(machtab)
     machtab_t *machtab;

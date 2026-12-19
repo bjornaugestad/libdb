@@ -1315,7 +1315,7 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
     LOG *lp;
     struct __db_filestart *filestart;
     int ret;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     struct __db_filestart *first, *last;
 #endif
 
@@ -1355,7 +1355,7 @@ int __log_inmem_newfile(DB_LOG *dblp, uint32_t file)
     filestart->file = file;
     filestart->b_off = lp->b_off;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     first = SH_TAILQ_FIRST(&lp->logfiles, __db_filestart);
     last = SH_TAILQ_LAST(&(lp)->logfiles, links, __db_filestart);
 

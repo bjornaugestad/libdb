@@ -198,7 +198,7 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
  */
 #include "dbinc/lock_order.h"
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define DB_LO_LOCK(fn, env, mutex)                                                                 \
     (__db_lo_check(env, mutex, __FILE__, __LINE__),                                                \
      __db_lo_wrap_acq(env, mutex, fn(env, mutex), __FILE__, __LINE__))
@@ -286,7 +286,7 @@ static inline int mutex_lock(ENV *env, db_mutex_t mutex, const char *file, int l
         return 0;
 #ifdef DB_REGENV_PROF
     return __db_regenv_prof_lock(env, mutex, file, line);
-#elif defined(DIAGNOSTIC)
+#elif !defined(NDEBUG)
     __db_lo_check(env, mutex, file, line);
     return __db_lo_wrap_acq(env, mutex, __mutex_lock(env, mutex), file, line);
 #else
@@ -300,7 +300,7 @@ static inline int mutex_readlock(ENV *env, db_mutex_t mutex, const char *file, i
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     __db_lo_check(env, mutex, file, line);
     return __db_lo_wrap_acq(env, mutex, __mutex_rdlock(env, mutex), file, line);
 #else
@@ -314,7 +314,7 @@ static inline int mutex_unlock(ENV *env, db_mutex_t mutex)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     __db_lo_release(env, mutex);
 #endif
     return __mutex_unlock(env, mutex);
@@ -332,7 +332,7 @@ static inline int mutex_trylock(ENV *env, db_mutex_t mutex, const char *file, in
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     __db_lo_check(env, mutex, file, line);
     return __db_lo_wrap_acq(env, mutex, __mutex_trylock(env, mutex), file, line);
 #else
@@ -346,7 +346,7 @@ static inline int mutex_try_readlock(ENV *env, db_mutex_t mutex, const char *fil
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     __db_lo_check(env, mutex, file, line);
     return __db_lo_wrap_acq(env, mutex, __mutex_tryrdlock(env, mutex), file, line);
 #else

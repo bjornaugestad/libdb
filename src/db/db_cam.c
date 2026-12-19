@@ -1378,7 +1378,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          * will overwrite the flag values.
          */
         if (f_isset(skeyp->flags, DB_DBT_MULTIPLE)) {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
             __db_check_skeyset(sdbp, skeyp);
 #endif
             for (tskeyp = (DBT *)skeyp->data, nskey = skeyp->size; nskey > 0; nskey--, tskeyp++) {
@@ -2011,7 +2011,7 @@ static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DB
     }
 
     if (f_isset((&oldskey)->flags, DB_DBT_MULTIPLE)) {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         __db_check_skeyset(sdbp, &oldskey);
 #endif
         toldskeyp = (DBT *)oldskey.data;
@@ -2717,7 +2717,7 @@ int __dbc_del_primary(DBC *dbc)
                 goto err;
         }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (f_isset((&skey)->flags, DB_DBT_MULTIPLE))
             __db_check_skeyset(sdbp, &skey);
 #endif
@@ -3177,7 +3177,7 @@ uint32_t __db_partsize(uint32_t nbytes, DBT *data)
     return nbytes + data->size - data->dlen; /* Case 2 */
 }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 /*
  *	Diagnostic check that the application's callback returns a set of
  *	secondary keys without repeats.

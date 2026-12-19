@@ -1144,7 +1144,7 @@ again:
         ndx = lock->ndx;
         if ((ret = __lock_getobj(lt, obj, lock->ndx, !flags_isset(flags, DB_LOCK_CHECK), &sh_obj)) != 0)
             goto err;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (sh_obj == NULL) {
             ret = ENOENT;
             goto err;
@@ -1218,7 +1218,7 @@ again:
                 if (flags_isset(flags, DB_LOCK_UPGRADE))
                     goto upgrade;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                 if (flags_isset(flags, DB_LOCK_CHECK))
                     goto done;
 #endif
@@ -1327,7 +1327,7 @@ again:
          */
     }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     if (flags_isset(flags, DB_LOCK_CHECK)) {
         ret = ENOENT;
         goto err;

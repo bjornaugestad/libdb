@@ -432,7 +432,7 @@ typedef enum {
 
 #define	ENV_GET_THREAD_INFO(env, ip) ENV_ENTER(env, ip)
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	ENV_LEAVE(env, ip) do {						\
     if ((ip) != NULL) {						\
         DB_ASSERT(env, ((ip)->dbth_state == THREAD_ACTIVE  ||	\
@@ -447,7 +447,7 @@ typedef enum {
         (ip)->dbth_state = THREAD_OUT;				\
 } while (0)
 #endif
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	CHECK_THREAD(env) do {						\
     if ((env)->env_thr_hashtab != NULL)					\
         (void)__env_set_state(env, NULL, THREAD_VERIFY);	\
@@ -502,12 +502,12 @@ struct __db_thread_info { /* SHARED */
     uint16_t	dbth_pinmax;	/* Number of slots allocated. */
     roff_t		dbth_pinlist;	/* List of pins. */
     PIN_LIST	dbth_pinarray[PINMAX];	/* Initial array of slots. */
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     roff_t		dbth_locker;	/* Current locker for this thread. */
     uint32_t	dbth_check_off;	/* Count of number of LOCK_OFF calls. */
 #endif
 };
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define LOCK_CHECK_OFF(ip) if ((ip) != NULL)				\
     (ip)->dbth_check_off++
 
@@ -743,7 +743,7 @@ static inline bool txn_is_subtransaction(const DB_TXN *txn)
 
 /*
  * Test if we need to log a change.  By default, we don't log operations without
- * associated transactions, unless DIAGNOSTIC, DEBUG_ROP or DEBUG_WOP are on.
+ * associated transactions, unless NDEBUG is absent or DEBUG_ROP or DEBUG_WOP are on.
  * This is because we want to get log records for read/write operations, and, if
  * we are trying to debug something, more information is always better.
  *
@@ -758,7 +758,7 @@ static inline bool txn_is_subtransaction(const DB_TXN *txn)
  * operation, and a master's only path through here is a transactional
  * operation.  Detect if either is not the case.
  */
-#if defined(DIAGNOSTIC) || defined(DEBUG_ROP)  || defined(DEBUG_WOP)
+#if !defined(NDEBUG) || defined(DEBUG_ROP)  || defined(DEBUG_WOP)
 #define	DBC_LOGGING(dbc)	__dbc_logging(dbc)
 #else
 #define	DBC_LOGGING(dbc)						\

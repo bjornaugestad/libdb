@@ -114,7 +114,7 @@
 #define	__db_s_done __db_s_done@DB_VERSION_UNIQUE_NAME@
 #define	__db_buildpartial __db_buildpartial@DB_VERSION_UNIQUE_NAME@
 #define	__db_partsize __db_partsize@DB_VERSION_UNIQUE_NAME@
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_check_skeyset __db_check_skeyset@DB_VERSION_UNIQUE_NAME@
 #endif
 #define	__cdsgroup_begin __cdsgroup_begin@DB_VERSION_UNIQUE_NAME@
@@ -194,10 +194,10 @@
 #define	__db_free_truncate __db_free_truncate@DB_VERSION_UNIQUE_NAME@
 #define	__db_lprint __db_lprint@DB_VERSION_UNIQUE_NAME@
 #define	__db_lget __db_lget@DB_VERSION_UNIQUE_NAME@
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_haslock __db_haslock@DB_VERSION_UNIQUE_NAME@
 #endif
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_has_pagelock __db_has_pagelock@DB_VERSION_UNIQUE_NAME@
 #endif
 #define	__db_lput __db_lput@DB_VERSION_UNIQUE_NAME@
@@ -585,7 +585,7 @@
 #define	__db_fnl __db_fnl@DB_VERSION_UNIQUE_NAME@
 #define	__db_pgerr __db_pgerr@DB_VERSION_UNIQUE_NAME@
 #define	__db_pgfmt __db_pgfmt@DB_VERSION_UNIQUE_NAME@
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_assert __db_assert@DB_VERSION_UNIQUE_NAME@
 #endif
 #define	__env_panic_msg __env_panic_msg@DB_VERSION_UNIQUE_NAME@
@@ -1459,16 +1459,16 @@
 #define	__mutex_set_max __mutex_set_max@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_get_tas_spins __mutex_get_tas_spins@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_set_tas_spins __mutex_set_tas_spins@DB_VERSION_UNIQUE_NAME@
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_lo_rank __db_lo_rank@DB_VERSION_UNIQUE_NAME@
 #endif
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_lo_check __db_lo_check@DB_VERSION_UNIQUE_NAME@
 #endif
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_lo_acquire __db_lo_acquire@DB_VERSION_UNIQUE_NAME@
 #endif
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define	__db_lo_release __db_lo_release@DB_VERSION_UNIQUE_NAME@
 #endif
 #define	__db_pthread_mutex_init __db_pthread_mutex_init@DB_VERSION_UNIQUE_NAME@

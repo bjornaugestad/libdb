@@ -509,7 +509,7 @@ int __bam_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, 
         meta = NULL;
 
         /* Build the root page. */
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         memset(buf, CLEAR_BYTE, dbp->pgsize);
 #endif
         root = (PAGE *)buf;

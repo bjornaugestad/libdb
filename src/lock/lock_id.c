@@ -578,7 +578,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
         SH_TAILQ_INSERT_HEAD(&lt->locker_tab[indx], sh_locker, links, __db_locker);
         SH_TAILQ_INSERT_HEAD(&ls->lockers, sh_locker, ulinks, __db_locker);
         ENV_GET_THREAD_INFO(env, ip);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (ip != NULL)
             ip->dbth_locker = R_OFFSET(&lt->reginfo, sh_locker);
 #endif

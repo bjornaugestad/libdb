@@ -468,7 +468,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
      */
     if (f_isset(rp->flags, REPCTL_GROUP_ESTD)) {
         REP_SYSTEM_LOCK(env);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (!f_isset(rep->flags, REP_F_GROUP_ESTD))
             RPRINT(env, (env, DB_VERB_REP_MSGS, "I am now part of an established group"));
 #endif

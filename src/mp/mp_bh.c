@@ -271,7 +271,7 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
         len = mfp->clear_len == DB_CLEARLEN_NOTSET ? pagesize : mfp->clear_len;
         memset(bhp->buf, 0, len);
 
-#if defined(DIAGNOSTIC) || defined(UMRW)
+#if !defined(NDEBUG) || defined(UMRW)
         /*
          * If we're running in diagnostic mode, corrupt any bytes on
          * the page that are unknown quantities for the caller.
@@ -335,7 +335,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         if (!lsn_is_not_logged(lsn) && (ret = __log_flush(env, &lsn)) != 0)
             return ret;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (!lsn_is_not_logged(lsn)) {
             DB_LOG *dblp = env->env_lg_handle;
             LOG *lp = dblp->reginfo.primary;
@@ -752,7 +752,7 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
     uint32_t flags)
 {
     ENV *env;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     DB_LSN vlsn;
 #endif
     BH *prev_bhp;

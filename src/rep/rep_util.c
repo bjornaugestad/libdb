@@ -1373,7 +1373,7 @@ static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t fiel
          */
         PANIC_CHECK(env);
         __os_yield(env, 1, 0);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (wait_cnt == 5) {
             RPRINT(env, (env, DB_VERB_REP_MISC, "Waiting for %s (%lu) to complete lockout to %lu",
                          msg, (unsigned long)*fieldp, (unsigned long)field_val));

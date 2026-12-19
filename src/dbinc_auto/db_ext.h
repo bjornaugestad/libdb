@@ -100,7 +100,7 @@ int __db_s_next(struct db **, DB_TXN *);
 int __db_s_done(struct db *, DB_TXN *);
 int __db_buildpartial(struct db *, DBT *, DBT *, DBT *);
 uint32_t __db_partsize(uint32_t, DBT *);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 void __db_check_skeyset(struct db *, DBT *);
 #endif
 int __cdsgroup_begin(ENV *, DB_TXN **);
@@ -186,10 +186,10 @@ int __db_free_truncate(struct db *, DB_THREAD_INFO *, DB_TXN *, uint32_t, DB_COM
                        uint32_t *, db_pgno_t *);
 int __db_lprint(DBC *);
 int __db_lget(DBC *, int, db_pgno_t, db_lockmode_t, uint32_t, DB_LOCK *);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 int __db_haslock(ENV *, DB_LOCKER *, DB_MPOOLFILE *, db_pgno_t, db_lockmode_t, uint32_t);
 #endif
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 int __db_has_pagelock(ENV *, DB_LOCKER *, DB_MPOOLFILE *, PAGE *, db_lockmode_t);
 #endif
 int __db_lput(DBC *, DB_LOCK *);

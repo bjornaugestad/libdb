@@ -52,8 +52,8 @@
 #                     both levels; under plain SI the skew MUST appear, which
 #                     is what proves the serializable run is not vacuous.
 #                 test_ssi_crash_pivot  -- a pivot must not survive a crash
-#                     inside its commit window.  Needs a DIAGNOSTIC build
-#                     (the crash hook is #ifdef DIAGNOSTIC); skipped with a
+#                     inside its commit window.  Needs a debug-check build
+#                     (the crash hook is #ifndef NDEBUG); skipped with a
 #                     notice otherwise.
 #
 # Run from test/isolation/ inside a `nix develop` shell.
@@ -103,15 +103,23 @@ done
 
 cd "$OUT"
 
-# Does the library have the DIAGNOSTIC-only crash hook?  test_ssi_crash_pivot
+# Does the library have the debug-only crash hook?  test_ssi_crash_pivot
 # needs it to reach the in-commit kill points; without it the sweep would run
 # but never actually crash, which the driver itself reports as a failure.  So
 # check up front and skip with a notice instead.
 have_diagnostic=0
-if grep -q '^#define[[:space:]]*DIAGNOSTIC' "$LIBDB_BUILD/db_config.h" \
-    2>/dev/null; then
+# NDEBUG is a compiler flag, not necessarily present in db_config.h.
+# __db_assert is defined by the library only in builds without NDEBUG.
+if ! library_symbols=$(nm -g "$LIBDBA"); then
+	echo "error: cannot inspect $LIBDBA" >&2
+	exit 2
+fi
+if printf '%s\n' "$library_symbols" |
+    awk '$NF == "__db_assert" && $(NF - 1) == "T" { found = 1 }
+         END { exit !found }'; then
 	have_diagnostic=1
 fi
+unset library_symbols
 
 # run_ssi_gates LEVEL -- the two SSI mechanism gates.  Returns non-zero if
 # either failed.  The GC gate runs at the caller's level; the crash gate is
@@ -147,7 +155,7 @@ run_ssi_gates() {
 			fi
 		else
 			echo "    SKIP: library was not built with"\
-			    "--enable-diagnostic, so the in-commit crash"\
+			    "debug checks, so the in-commit crash"\
 			    "points are unreachable"
 			# Record the SKIP as a verdict.  "Not built for it" and
 			# "nobody invoked it" must not look the same to the gate.

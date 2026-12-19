@@ -448,7 +448,7 @@ int __heap_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     uint8_t *dest = src + nbytes;
     span = off - first;
     memmove(dest, src, span);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     memset(src, CLEAR_BYTE, nbytes);
 #endif
 

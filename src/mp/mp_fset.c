@@ -114,12 +114,12 @@ int __memp_dirty(DB_MPOOLFILE *dbmfp, void *addrp, DB_THREAD_INFO *ip, DB_TXN *t
 
     /* Set/clear the page bits. */
     if (!f16_isset((bhp)->flags, BH_DIRTY)) {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
         atomic_inc(&hp->hash_page_dirty);
         f16_set(&(bhp)->flags, BH_DIRTY);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
     }

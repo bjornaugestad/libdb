@@ -62,7 +62,7 @@
 #include "sim_inject.h" /* DST planted-bug harness. */
 #endif
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 /*
  *	DIAGNOSTIC-ONLY crash hook for the SSI commit-window durability test
  *	(test/isolation/test_ssi_crash_pivot.c).  Cahill's SSI has no crash
@@ -959,7 +959,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
                 SSI_CRASH_POINT(txn, 4);
                 if (ret == 0)
                     token_lsn = td->last_lsn = td->visible_lsn;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                 if (ret == 0) {
                     DB_LSN s_lsn;
 
@@ -1110,7 +1110,7 @@ static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
 
     txn->token_buffer = tokenp;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * Applications may rely on the contents of the token buffer becoming
      * valid only after a successful commit().  So it is not strictly
@@ -1506,7 +1506,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
     td->name = R_OFFSET(&mgr->reginfo, p);
     memcpy(p, name, len);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * If DIAGNOSTIC is set, map the name into the log so users can track
      * operations through the log.

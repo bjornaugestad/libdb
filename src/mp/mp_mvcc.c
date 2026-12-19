@@ -329,7 +329,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
 {
     DB_FH *fhp;
     ENV *env;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     DB_LSN vlsn;
 #endif
     MPOOL *c_mp;

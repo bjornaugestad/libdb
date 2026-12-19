@@ -380,7 +380,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
              * only need write buffers that were dirty before
              * we started.
              */
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
             if (SH_TAILQ_FIRST(&hp->hash_bucket, __bh) == NULL)
 #else
             if (atomic_read_relaxed(&hp->hash_page_dirty) == 0)

@@ -1902,7 +1902,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, DB_LSN *
         ret = __os_malloc(env, logrec.size + sizeof(DB_TXNLOGREC), &lr);
         if (ret != 0)
             return ret;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if ((ret = __os_malloc(env, logrec.size, &logrec.data)) != 0) {
             free(lr);
             return ret;
@@ -2062,7 +2062,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, DB_LSN *
         }
     } else {
         ret = 0;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         /*
          * Set the debug bit if we are going to log non-durable
          * transactions so they will be ignored by recovery.
@@ -2084,7 +2084,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, DB_LSN *
         (void)__db_addrem_print(env, (DBT *)&logrec, ret_lsnp, DB_TXN_PRINT, NULL);
 #endif
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     free(logrec.data);
 #else
     if (is_durable || txnp == NULL)

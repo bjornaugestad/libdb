@@ -139,7 +139,7 @@ int wait;
             break;
     }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
@@ -193,7 +193,7 @@ db_mutex_t mutex;
 
     mutexp = MUTEXP_SET(env, mutex);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     if (!mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {
         __db_errx(env, DB_STR("2020", "fcntl unlock failed: lock already unlocked"));
         return (__env_panic(env, EACCES));

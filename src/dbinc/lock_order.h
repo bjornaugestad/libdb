@@ -24,7 +24,7 @@
 extern "C" {
 #endif
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 
 /*
  * WHY THIS EXISTS
@@ -201,7 +201,7 @@ void __db_lo_release(ENV *, db_mutex_t);
 #define DB_LO_ACQUIRED(env, mutex, file, line) __db_lo_acquire(env, mutex, file, line)
 #define DB_LO_RELEASED(env, mutex) __db_lo_release(env, mutex)
 
-#else /* !DIAGNOSTIC */
+#else /* NDEBUG */
 
 /*
  * Production: nothing.  NOP_STATEMENT keeps if-then-else blocks correct, the
@@ -210,7 +210,7 @@ void __db_lo_release(ENV *, db_mutex_t);
 #define DB_LO_ACQUIRED(env, mutex, file, line) NOP_STATEMENT
 #define DB_LO_RELEASED(env, mutex) NOP_STATEMENT
 
-#endif /* DIAGNOSTIC */
+#endif /* !NDEBUG */
 
 #if defined(__cplusplus)
 }

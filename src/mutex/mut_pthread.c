@@ -307,7 +307,7 @@ out:
         if (ret != 0)
             goto err;
     } else {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {
             char buf[DB_THREADID_STRLEN];
             (void)dbenv->thread_id_string(dbenv, mutexp->pid, mutexp->tid, buf);
@@ -323,7 +323,7 @@ out:
         dbenv->thread_id(dbenv, &mutexp->pid, &mutexp->tid);
     }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
@@ -380,7 +380,7 @@ db_mutex_t mutex;
     if (ret != 0)
         goto err;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
@@ -448,7 +448,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *times
         goto err;
 
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * We want to switch threads as often as possible.  Yield every time
      * we get a mutex to ensure contention.
@@ -486,7 +486,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
     waiters = atomic_load_explicit(&mutexp->wait, memory_order_relaxed);
 #endif
 
-#if !defined(HAVE_MUTEX_HYBRID) && defined(DIAGNOSTIC)
+#if !defined(HAVE_MUTEX_HYBRID) && !defined(NDEBUG)
     if (!mutex_isset_flags(mutexp, DB_MUTEX_LOCKED | DB_MUTEX_SHARED)) {
         __db_errx(env, DB_STR("2025", "pthread unlock failed: lock already unlocked"));
         return (__env_panic(env, EACCES));

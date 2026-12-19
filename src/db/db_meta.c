@@ -486,7 +486,7 @@ logged:
             goto err1;
         page_set_lsn(h, *lsnp);
         page_init(h, dbp->pgsize, h->pgno, PGNO_INVALID, next_pgno, 0, P_INVALID);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         memset((uint8_t *)h + p_overhead(dbp), CLEAR_BYTE, dbp->pgsize - p_overhead(dbp));
 #endif
         if (prev_pgno == PGNO_INVALID)
@@ -1140,7 +1140,7 @@ do_couple:
                 : ret);
 }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 /*
  *	Determine if this locker holds a particular lock.
  *	Returns 0 if lock is held, non-zero otherwise.

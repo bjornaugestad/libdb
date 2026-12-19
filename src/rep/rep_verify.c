@@ -43,7 +43,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
     if (rep->sync_state != SYNC_VERIFY)
         return ret;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * We should not ever be in internal init with a lease granted.
      */

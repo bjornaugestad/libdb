@@ -1267,7 +1267,7 @@ static int __fop_inmem_create( struct db *dbp, const char *name, DB_TXN *txn, ui
         dbp->preserve_fid = 1;
 
         if (DBENV_LOGGING(env) &&
-#if !defined(DEBUG_WOP) && !defined(DIAGNOSTIC)
+#if !defined(DEBUG_WOP) && defined(NDEBUG)
             txn != NULL &&
 #endif
             dbp->log_filename != NULL)

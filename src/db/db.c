@@ -387,7 +387,7 @@ int __env_dbreg_setup(struct db *dbp, DB_TXN *txn, const char *fname, const char
 
     ENV *env = dbp->env;
     if (dbp->log_filename == NULL
-#if !defined(DEBUG_ROP) && !defined(DEBUG_WOP) && !defined(DIAGNOSTIC)
+#if !defined(DEBUG_ROP) && !defined(DEBUG_WOP) && defined(NDEBUG)
         && (txn != NULL || f_isset(dbp->flags, DB_AM_RECOVER))
 #endif
 #if !defined(DEBUG_ROP)

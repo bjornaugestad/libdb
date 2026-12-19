@@ -63,7 +63,7 @@ static int __dd_isolder(uint32_t, uint32_t, uint32_t, uint32_t);
 static int __dd_verify __P((locker_info *, uint32_t *, uint32_t *, uint32_t *, uint32_t, uint32_t,
                             uint32_t));
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 static void __dd_debug(ENV *, locker_info *, uint32_t *, uint32_t, uint32_t);
 #endif
 
@@ -156,7 +156,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
     if (nlockers == 0)
         return 0;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     if (fld_isset(env->env_dbenv->verbose, DB_VERB_WAITSFOR))
         __dd_debug(env, idmap, bitmap, nlockers, nalloc);
 #endif
@@ -946,7 +946,7 @@ err:
     return ret;
 }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 static void __dd_debug(ENV *env, locker_info *idmap, uint32_t *bitmap, uint32_t nlockers,
     uint32_t nalloc)
 {

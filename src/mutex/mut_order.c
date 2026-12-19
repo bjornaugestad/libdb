@@ -25,7 +25,7 @@
 #include "db_int.h"
 #include "dbinc/db_env.h"
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 
 /*
  * Per-thread state.  File-scope thread-local, NOT a field in any struct:
@@ -607,4 +607,4 @@ db_mutex_t mutex;
 
 #endif /* DB_LO_TLS */
 
-#endif /* DIAGNOSTIC */
+#endif /* !NDEBUG */

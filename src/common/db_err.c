@@ -89,9 +89,9 @@ int __db_pgfmt(ENV *env, db_pgno_t pgno)
     return (__env_panic(env, EINVAL));
 }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 /*
- *	Error when an assertion fails.  Only checked if #DIAGNOSTIC defined.
+ *	Error when an assertion fails.  Only checked if NDEBUG is not defined.
  */
 void __db_assert(ENV *env, const char *e, const char *file, int line)
 {
@@ -158,7 +158,7 @@ int __env_panic(ENV *env, int errval)
             DB_EVENT(env, DB_EVENT_PANIC, &errval);
     }
 
-#if defined(DIAGNOSTIC) && !defined(CONFIG_TEST)
+#if !defined(NDEBUG) && !defined(CONFIG_TEST)
     /*
      * We want a stack trace of how this could possibly happen.
      *
@@ -508,7 +508,7 @@ int __db_unknown_flag(ENV *env, char *routine, uint32_t flag)
 {
     __db_errx(env, DB_STR_A("0093", "%s: Unknown flag: %#x", "%s %#x"), routine, (unsigned int)flag);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     abort();
     /* NOTREACHED */
 #endif
@@ -523,7 +523,7 @@ int __db_unknown_type(ENV *env, char *routine, DBTYPE type)
     __db_errx(env, DB_STR_A("0094", "%s: Unexpected database type: %s", "%s %s"), routine,
               __db_dbtype_to_string(type));
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     abort();
     /* NOTREACHED */
 #endif
@@ -537,7 +537,7 @@ int __db_unknown_path(ENV *env, char *routine)
 {
     __db_errx(env, DB_STR_A("0095", "%s: Unexpected code path error", "%s"), routine);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     abort();
     /* NOTREACHED */
 #endif
@@ -703,7 +703,7 @@ int __db_rec_repl(ENV *env, uint32_t data_size, uint32_t data_dlen)
     return EINVAL;
 }
 
-#if defined(DIAGNOSTIC) || defined(DEBUG_ROP) || defined(DEBUG_WOP)
+#if !defined(NDEBUG) || defined(DEBUG_ROP) || defined(DEBUG_WOP)
 /*
  *	In DIAGNOSTIC mode, check for bad replication combinations.
  */

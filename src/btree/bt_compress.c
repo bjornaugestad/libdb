@@ -1000,7 +1000,7 @@ store_current:
                         break;
                     }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                     /* Check that the stream is sorted */
                     DB_ASSERT(env, __db_compare_both(dbp, ikey, idata, prevIkey, prevIdata) >= 0);
 #endif
@@ -1057,7 +1057,7 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
 {
     DBT ikey, idata, nextk, nextc, nextd, destkey, destbuf, pdestkey;
     DBT pdestdata;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     DBT pikey, pidata;
 #endif
     int ret, bulk_ret, cmp, moreCompressed, moreStream, nextExists;
@@ -1165,7 +1165,7 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
                 } else
                     ++chunk_count;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                 pikey = ikey;
                 pidata = idata;
 #endif
@@ -1176,7 +1176,7 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
                     iSmallEnough = 0;
                 }
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                 /* Check that the stream is sorted */
                 DB_ASSERT(env, moreStream == 0 ||
                                    __db_compare_both(dbp, &ikey, &idata, &pikey, &pidata) >= 0);
@@ -1235,7 +1235,7 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
 {
     DBC *dbc_n;
     DBT ikey, nextk, noread, destkey, destbuf, pdestkey, pdestdata;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     DBT pikey;
 #endif
     int ret, ret_n, bulk_ret, cmp, moreCompressed, moreStream, nextExists;
@@ -1364,7 +1364,7 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
                 } else
                     ++chunk_count;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                 pikey = ikey;
 #endif
 
@@ -1375,7 +1375,7 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
                 }
                 ifound = 0;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                 /* Check that the stream is sorted */
                 DB_ASSERT(env, moreStream == 0 ||
                                    __db_compare_both(dbp, &ikey, NULL, &pikey, NULL) >= 0);
@@ -1990,7 +1990,7 @@ err:
  */
 static int __bam_compress_check_sort_multiple_key(struct db *dbp, DBT *key)
 {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     void *kptr;
     DBT key1, data1, key2, data2;
 
@@ -2027,7 +2027,7 @@ static int __bam_compress_check_sort_multiple_key(struct db *dbp, DBT *key)
  */
 static int __bam_compress_check_sort_multiple(struct db *dbp, DBT *key, DBT *data)
 {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     void *kptr, *dptr;
     DBT key1, data1, key2, data2;
 
@@ -2068,7 +2068,7 @@ static int __bam_compress_check_sort_multiple(struct db *dbp, DBT *key, DBT *dat
  */
 static int __bam_compress_check_sort_multiple_keyonly(struct db *dbp, DBT *key)
 {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     void *kptr;
     DBT key1, key2;
 

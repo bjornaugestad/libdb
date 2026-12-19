@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 /*
- * When running with #DIAGNOSTIC defined, we smash memory and do memory
+ * When running without NDEBUG, we smash memory and do memory
  * guarding with a special byte value.
  */
 #define CLEAR_BYTE 0xdb
@@ -31,7 +31,7 @@ extern "C" {
  *
  * Use __STDC__ rather than STDC_HEADERS, the #e construct is ANSI C specific.
  */
-#if defined(DIAGNOSTIC) && defined(__STDC__)
+#if !defined(NDEBUG) && defined(__STDC__)
 #define DB_ASSERT(env, e) ((e) ? (void)0 : __db_assert(env, #e, __FILE__, __LINE__))
 #else
 #define DB_ASSERT(env, e) NOP_STATEMENT

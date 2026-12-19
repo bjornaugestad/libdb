@@ -232,7 +232,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
         __db_msg(env, DB_STR_A("0135", "fileops: write %s: %lu bytes", "%s %lu"), fhp->name,
                  (unsigned long)len);
 
-#if defined(HAVE_FILESYSTEM_NOTZERO) && defined(DIAGNOSTIC)
+#if defined(HAVE_FILESYSTEM_NOTZERO) && !defined(NDEBUG)
     if (__os_fs_notzero()) {
         struct stat sb;
         off_t cur_off;

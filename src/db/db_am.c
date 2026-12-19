@@ -458,7 +458,7 @@ int __db_cursor_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbty
         ++txn->cursors;
     if (ip != NULL) {
         dbc->thread_info = ip;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (dbc->locker != NULL)
             ip->dbth_locker = R_OFFSET(&(env->env_lk_handle->reginfo), dbc->locker);
         else
@@ -975,7 +975,7 @@ int __db_associate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db *s
                 goto err;
             }
             if (f_isset((&skey)->flags, DB_DBT_MULTIPLE)) {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
                 __db_check_skeyset(sdbp, &skey);
 #endif
                 nskey = skey.size;

@@ -18,7 +18,7 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -192,7 +192,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
     uint32_t bucket, pinmax, st_hsearch;
     int b_incr, b_lock, h_locked, dirty, extending;
     int makecopy, mvcc, need_free, ret;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     DB_LOCKTAB *lt;
     DB_LOCKER *locker;
 #endif
@@ -693,7 +693,7 @@ alloc: /* Allocate a new buffer header and data space. */
         alloc_bhp->flags = 0;
         alloc_bhp->wired = 0;
         atomic_store_explicit(&alloc_bhp->ref, 1, memory_order_relaxed);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if ((uintptr_t)alloc_bhp->buf & (sizeof(size_t) - 1)) {
             __db_errx(env, DB_STR("3025", "DB_MPOOLFILE->get: buffer data is NOT size_t aligned"));
             ret = __env_panic(env, EINVAL);
@@ -888,7 +888,7 @@ alloc: /* Allocate a new buffer header and data space. */
             MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ | PROT_WRITE);
             memset(bhp->buf, 0,
                    (mfp->clear_len == DB_CLEARLEN_NOTSET) ? mfp->pagesize : mfp->clear_len);
-#if defined(DIAGNOSTIC) || defined(UMRW)
+#if !defined(NDEBUG) || defined(UMRW)
             if (mfp->clear_len != DB_CLEARLEN_NOTSET)
                 memset(bhp->buf + mfp->clear_len, CLEAR_BYTE, mfp->pagesize - mfp->clear_len);
 #endif
@@ -1011,7 +1011,7 @@ alloc: /* Allocate a new buffer header and data space. */
         if (extending || f16_isset((bhp)->flags, BH_FREED) || flags == DB_MPOOL_FREE) {
             memset(alloc_bhp->buf, 0,
                    (mfp->clear_len == DB_CLEARLEN_NOTSET) ? mfp->pagesize : mfp->clear_len);
-#if defined(DIAGNOSTIC) || defined(UMRW)
+#if !defined(NDEBUG) || defined(UMRW)
             if (mfp->clear_len != DB_CLEARLEN_NOTSET)
                 memset(alloc_bhp->buf + mfp->clear_len, CLEAR_BYTE, mfp->pagesize - mfp->clear_len);
 #endif
@@ -1097,13 +1097,13 @@ alloc: /* Allocate a new buffer header and data space. */
                 goto err;
         }
         if (!f16_isset((bhp)->flags, BH_DIRTY)) {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
             do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
             DB_ASSERT(env, !SH_CHAIN_HASNEXT(bhp, vc));
             atomic_inc(&hp->hash_page_dirty);
             f16_set(&(bhp)->flags, BH_DIRTY);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
             do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
 #endif
         }
@@ -1131,7 +1131,7 @@ alloc: /* Allocate a new buffer header and data space. */
     MVCC_MPROTECT(bhp->buf, mfp->pagesize,
                   PROT_READ | (dirty || extending || f16_isset((bhp)->flags, BH_DIRTY) ? PROT_WRITE : 0));
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     {
         BH *next_bhp = SH_CHAIN_NEXT(bhp, vc, __bh);
@@ -1188,7 +1188,7 @@ alloc: /* Allocate a new buffer header and data space. */
         ip->dbth_pincount++;
         lp->b_ref = R_OFFSET(infop, bhp);
         lp->region = (int)(infop - dbmp->reginfo);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (dirty && ip->dbth_locker != INVALID_ROFF && ip->dbth_check_off == 0) {
             lt = env->env_lk_handle;
             locker = (DB_LOCKER *)(R_ADDR(&lt->reginfo, ip->dbth_locker));
@@ -1205,7 +1205,7 @@ alloc: /* Allocate a new buffer header and data space. */
     DB_ASSERT(env,
               env_is_recovering(env) || bhp->pgno <= mfp->last_pgno || !SH_CHAIN_SINGLETON(bhp, vc));
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /* Update the file's pinned reference count. */
     MPOOL_SYSTEM_LOCK(env);
     ++dbmfp->pinref;

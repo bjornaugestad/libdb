@@ -118,7 +118,7 @@ int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_
 
     DB_ASSERT(env, env_is_recovering(env) || bhp->pgno <= mfp->last_pgno || f16_isset((bhp)->flags, BH_FREED) ||
                        !SH_CHAIN_SINGLETON(bhp, vc));
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /*
      * Decrement the per-file pinned buffer count (mapped pages aren't
      * counted).

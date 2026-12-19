@@ -100,7 +100,7 @@ COMMON_CFLAGS := -std=gnu17 -pthread -Isrc \
 ifeq ($(BUILD),release)
 MODE_CFLAGS := -O3 -DNDEBUG
 else
-MODE_CPPFLAGS := -DDEBUG=1 -DDIAGNOSTIC=1
+MODE_CPPFLAGS := -DDEBUG=1
 ifeq ($(BUILD),debug)
 MODE_CFLAGS := -O0 -g
 else

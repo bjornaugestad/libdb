@@ -387,7 +387,7 @@ int __ham_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, 
         meta = NULL;
 
         /* Allocate the final hash bucket. */
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         memset(buf, 0, dbp->pgsize);
 #endif
         page = (PAGE *)buf;

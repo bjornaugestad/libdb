@@ -4391,7 +4391,7 @@ bdb_GetConfig(interp, objc, objv)
 #ifdef DEBUG_WOP
     ADD_CONFIG_NAME("debug_wop");
 #endif
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     ADD_CONFIG_NAME("diagnostic");
 #endif
 #ifdef HAVE_PARTITION

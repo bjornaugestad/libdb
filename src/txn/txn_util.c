@@ -629,7 +629,7 @@ void __txn_add_fe_watermark(DB_TXN *txn, struct db *db, db_pgno_t pgno)
     MPOOLFILE *mfp = db->mpf->mfp;
     /* If the watermark is already set, there's nothing to do. */
     if (mfp->fe_watermark != PGNO_INVALID) {
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         DB_ASSERT(txn->mgrp->env, mfp->fe_txnid == txn->txnid);
 #endif
         return;
@@ -656,7 +656,7 @@ int __txn_flush_fe_files(DB_TXN *txn)
     DB_ASSERT(env, txn->mgrp != NULL);
     DB_ASSERT(env, env != NULL);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     DB_ASSERT(env, txn->parent == NULL);
 #endif
 

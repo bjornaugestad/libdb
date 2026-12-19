@@ -150,7 +150,7 @@ void __env_alloc_init(REGINFO *infop, size_t size)
  * The length, the ALLOC_ELEMENT structure and an optional guard byte,
  * rounded up to standard alignment.
  */
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
 #define DB_ALLOC_SIZE(len) (size_t)DB_ALIGN((len) + sizeof(ALLOC_ELEMENT) + 1, sizeof(uintmax_t))
 #else
 #define DB_ALLOC_SIZE(len) (size_t)DB_ALIGN((len) + sizeof(ALLOC_ELEMENT), sizeof(uintmax_t))
@@ -219,7 +219,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
         if (f_isset(infop->flags, REGION_TRACKED))
             len += sizeof(REGION_MEM);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         /* Plus one byte for the guard byte. */
         ++len;
 #endif
@@ -236,7 +236,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
             envinfop->allocated += len;
 
         *(uintmax_t *)p = len;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         p[len - 1] = GUARD_BYTE;
 #endif
         if (f_isset(infop->flags, REGION_TRACKED)) {
@@ -340,7 +340,7 @@ retry:
 
     p = (uint8_t *)elp + sizeof(ALLOC_ELEMENT);
     elp->ulen = len;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     p[len] = GUARD_BYTE;
 #endif
     *(void **)retp = p;
@@ -371,7 +371,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
         if (f_isset(infop->flags, REGION_SHARED))
             env->env_reginfo->allocated -= len;
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         /* Check the guard byte. */
         DB_ASSERT(env, p[len - 1] == GUARD_BYTE);
 
@@ -391,7 +391,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
 
     STAT_INC_VERB(env, mpool, free, head->freed, elp->ulen, infop->id);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /* Check the guard byte. */
     DB_ASSERT(env, p[elp->ulen] == GUARD_BYTE);
 
@@ -460,7 +460,7 @@ int __env_alloc_extend(REGINFO *infop, void *ptr, size_t *lenp)
     p = ptr;
     len = *lenp;
     elp = (ALLOC_ELEMENT *)(p - sizeof(ALLOC_ELEMENT));
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     /* Check the guard byte. */
     DB_ASSERT(env, p[elp->ulen] == GUARD_BYTE);
 #endif
@@ -514,7 +514,7 @@ again:
 
 done:
     elp->ulen = elp->len - sizeof(ALLOC_ELEMENT);
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     elp->ulen -= sizeof(uintmax_t);
     /* There was room for the guard byte in the chunk that came in. */
     p[elp->ulen] = GUARD_BYTE;
@@ -571,7 +571,7 @@ int __env_region_extend(ENV *env, REGINFO *infop)
         return ret;
     elp->len = rp->alloc;
     elp->ulen = 0;
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
     *(uint8_t *)(elp + 1) = GUARD_BYTE;
 #endif
 

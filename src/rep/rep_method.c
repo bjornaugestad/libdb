@@ -648,7 +648,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         rep->master_id = rep->eid;
         STAT_INC(env, rep, master_change, rep->stat.st_master_changes, rep->eid);
 
-#ifdef DIAGNOSTIC
+#ifndef NDEBUG
         if (!f_isset(rep->flags, REP_F_GROUP_ESTD))
             RPRINT(env, (env, DB_VERB_REP_MISC, "Establishing group as master."));
 #endif

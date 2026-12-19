@@ -235,10 +235,9 @@ int main(int argc, char **argv)
     fails = 0;
 
     /*
-     * Is the checker present?  DIAGNOSTIC is a build-internal macro that is
-     * NOT exported through db.h, so a test that keyed off #ifdef DIAGNOSTIC
-     * would silently self-skip even in a diagnostic build -- which it did,
-     * and which is exactly the vacuous green this tree keeps producing.
+     * Is the checker present? NDEBUG is a build-local macro: its value
+     * when compiling this test does not tell us whether the linked library
+     * contains the checker.
      *
      * Detect it by BEHAVIOUR instead: run the subject arm and classify how
      * it ends.  SIGABRT means the checker caught it.  A clean exit means
