@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
@@ -160,24 +161,24 @@ static int __env_print_stats(ENV *env, uint32_t flags)
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Default database environment information:");
     }
-    STAT_HEX("Magic number", renv->magic);
-    STAT_LONG("Panic value", renv->panic);
+    stat_print_hex(env, "Magic number", (unsigned long)renv->magic);
+    stat_print_long(env, "Panic value", (long)renv->panic);
     __db_msg(env, "%d.%d.%d\tEnvironment version", renv->majver, renv->minver, renv->patchver);
-    STAT_LONG("Btree version", DB_BTREEVERSION);
-    STAT_LONG("Hash version", DB_HASHVERSION);
-    STAT_LONG("Lock version", DB_LOCKVERSION);
-    STAT_LONG("Log version", DB_LOGVERSION);
-    STAT_LONG("Queue version", DB_QAMVERSION);
-    STAT_LONG("Sequence version", DB_SEQUENCE_VERSION);
-    STAT_LONG("Txn version", DB_TXNVERSION);
+    stat_print_long(env, "Btree version", (long)DB_BTREEVERSION);
+    stat_print_long(env, "Hash version", (long)DB_HASHVERSION);
+    stat_print_long(env, "Lock version", (long)DB_LOCKVERSION);
+    stat_print_long(env, "Log version", (long)DB_LOGVERSION);
+    stat_print_long(env, "Queue version", (long)DB_QAMVERSION);
+    stat_print_long(env, "Sequence version", (long)DB_SEQUENCE_VERSION);
+    stat_print_long(env, "Txn version", (long)DB_TXNVERSION);
     __db_msg(env, "%.24s\tCreation time", __os_ctime(&renv->timestamp, time_buf));
-    STAT_HEX("Environment ID", renv->envid);
+    stat_print_hex(env, "Environment ID", (unsigned long)renv->envid);
     /* RFC 0015 S7: say which subsystem latches alias this mutex. */
     (void)snprintf(
         tagbuf, sizeof(tagbuf), "Primary region allocation and reference count mutex (%s)",
         __env_regenv_tag(env, renv->mtx_regenv, lbuf, sizeof(lbuf)) == NULL ? "not shared" : lbuf);
     __mutex_print_debug_single(env, tagbuf, renv->mtx_regenv, flags);
-    STAT_LONG("References", renv->refcnt);
+    stat_print_long(env, "References", (long)renv->refcnt);
     __db_dlbytes(env, "Current region size", (unsigned long)0, (unsigned long)0, (unsigned long)infop->rp->size);
     __db_dlbytes(env, "Maximum region size", (unsigned long)0, (unsigned long)0, (unsigned long)infop->rp->max);
 
@@ -248,88 +249,88 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     db_msgbuf_init(&mb);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    STAT_POINTER("ENV", dbenv->env);
+    stat_print_pointer(env, "ENV", dbenv->env);
     __mutex_print_debug_single(env, "DB_ENV handle mutex", dbenv->mtx_db_env, flags);
-    STAT_ISSET("Errcall", dbenv->db_errcall);
-    STAT_ISSET("Errfile", dbenv->db_errfile);
-    STAT_STRING("Errpfx", dbenv->db_errpfx);
-    STAT_ISSET("Msgfile", dbenv->db_msgfile);
-    STAT_ISSET("Msgcall", dbenv->db_msgcall);
+    stat_print_isset(env, "Errcall", dbenv->db_errcall != NULL);
+    stat_print_isset(env, "Errfile", dbenv->db_errfile != NULL);
+    stat_print_string(env, "Errpfx", dbenv->db_errpfx);
+    stat_print_isset(env, "Msgfile", dbenv->db_msgfile != NULL);
+    stat_print_isset(env, "Msgcall", dbenv->db_msgcall != NULL);
 
-    STAT_ISSET("AppDispatch", dbenv->app_dispatch);
-    STAT_ISSET("Event", dbenv->db_event_func);
-    STAT_ISSET("Feedback", dbenv->db_feedback);
-    STAT_ISSET("Panic", dbenv->db_paniccall);
-    STAT_ISSET("IsAlive", dbenv->is_alive);
-    STAT_ISSET("ThreadId", dbenv->thread_id);
-    STAT_ISSET("ThreadIdString", dbenv->thread_id_string);
+    stat_print_isset(env, "AppDispatch", dbenv->app_dispatch != NULL);
+    stat_print_isset(env, "Event", dbenv->db_event_func != NULL);
+    stat_print_isset(env, "Feedback", dbenv->db_feedback != NULL);
+    stat_print_isset(env, "Panic", dbenv->db_paniccall != NULL);
+    stat_print_isset(env, "IsAlive", dbenv->is_alive != NULL);
+    stat_print_isset(env, "ThreadId", dbenv->thread_id != NULL);
+    stat_print_isset(env, "ThreadIdString", dbenv->thread_id_string != NULL);
 
-    STAT_STRING("Log dir", dbenv->db_log_dir);
-    STAT_STRING("Metadata dir", dbenv->db_md_dir);
-    STAT_STRING("Tmp dir", dbenv->db_tmp_dir);
+    stat_print_string(env, "Log dir", dbenv->db_log_dir);
+    stat_print_string(env, "Metadata dir", dbenv->db_md_dir);
+    stat_print_string(env, "Tmp dir", dbenv->db_tmp_dir);
     if (dbenv->db_data_dir == NULL)
-        STAT_ISSET("Data dir", dbenv->db_data_dir);
+        stat_print_isset(env, "Data dir", dbenv->db_data_dir != NULL);
     else {
         for (p = dbenv->db_data_dir; *p != NULL; ++p)
             __db_msgadd(env, &mb, "%s\tData dir", *p);
         db_msgbuf_flush(env, &mb);
     }
 
-    STAT_STRING("Intermediate directory mode", dbenv->intermediate_dir_mode);
+    stat_print_string(env, "Intermediate directory mode", dbenv->intermediate_dir_mode);
 
-    STAT_LONG("Shared memory key", dbenv->shm_key);
+    stat_print_long(env, "Shared memory key", (long)dbenv->shm_key);
 
-    STAT_ISSET("Password", dbenv->passwd);
+    stat_print_isset(env, "Password", dbenv->passwd != NULL);
 
-    STAT_ISSET("App private", dbenv->app_private);
-    STAT_ISSET("Api1 internal", dbenv->api1_internal);
-    STAT_ISSET("Api2 internal", dbenv->api2_internal);
+    stat_print_isset(env, "App private", dbenv->app_private != NULL);
+    stat_print_isset(env, "Api1 internal", dbenv->api1_internal != NULL);
+    stat_print_isset(env, "Api2 internal", dbenv->api2_internal != NULL);
 
     __db_prflags(env, NULL, dbenv->verbose, vfn, NULL, "\tVerbose flags");
 
-    STAT_ULONG("Mutex align", dbenv->mutex_align);
-    STAT_ULONG("Mutex cnt", dbenv->mutex_cnt);
-    STAT_ULONG("Mutex inc", dbenv->mutex_inc);
-    STAT_ULONG("Mutex tas spins", dbenv->mutex_tas_spins);
+    stat_print_ulong(env, "Mutex align", (unsigned long)dbenv->mutex_align);
+    stat_print_ulong(env, "Mutex cnt", (unsigned long)dbenv->mutex_cnt);
+    stat_print_ulong(env, "Mutex inc", (unsigned long)dbenv->mutex_inc);
+    stat_print_ulong(env, "Mutex tas spins", (unsigned long)dbenv->mutex_tas_spins);
 
-    STAT_ISSET("Lock conflicts", dbenv->lk_conflicts);
-    STAT_LONG("Lock modes", dbenv->lk_modes);
-    STAT_ULONG("Lock detect", dbenv->lk_detect);
-    STAT_ULONG("Lock init", dbenv->lk_init);
-    STAT_ULONG("Lock init lockers", dbenv->lk_init_lockers);
-    STAT_ULONG("Lock init objects", dbenv->lk_init_objects);
-    STAT_ULONG("Lock max", dbenv->lk_max);
-    STAT_ULONG("Lock max lockers", dbenv->lk_max_lockers);
-    STAT_ULONG("Lock max objects", dbenv->lk_max_objects);
-    STAT_ULONG("Lock partitions", dbenv->lk_partitions);
-    STAT_ULONG("Lock object hash table size", dbenv->object_t_size);
-    STAT_ULONG("Lock timeout", dbenv->lk_timeout);
+    stat_print_isset(env, "Lock conflicts", dbenv->lk_conflicts != NULL);
+    stat_print_long(env, "Lock modes", (long)dbenv->lk_modes);
+    stat_print_ulong(env, "Lock detect", (unsigned long)dbenv->lk_detect);
+    stat_print_ulong(env, "Lock init", (unsigned long)dbenv->lk_init);
+    stat_print_ulong(env, "Lock init lockers", (unsigned long)dbenv->lk_init_lockers);
+    stat_print_ulong(env, "Lock init objects", (unsigned long)dbenv->lk_init_objects);
+    stat_print_ulong(env, "Lock max", (unsigned long)dbenv->lk_max);
+    stat_print_ulong(env, "Lock max lockers", (unsigned long)dbenv->lk_max_lockers);
+    stat_print_ulong(env, "Lock max objects", (unsigned long)dbenv->lk_max_objects);
+    stat_print_ulong(env, "Lock partitions", (unsigned long)dbenv->lk_partitions);
+    stat_print_ulong(env, "Lock object hash table size", (unsigned long)dbenv->object_t_size);
+    stat_print_ulong(env, "Lock timeout", (unsigned long)dbenv->lk_timeout);
 
-    STAT_ULONG("Log bsize", dbenv->lg_bsize);
-    STAT_FMT("Log file mode", "%#o", int, dbenv->lg_filemode);
-    STAT_ULONG("Log region max", dbenv->lg_regionmax);
-    STAT_ULONG("Log size", dbenv->lg_size);
+    stat_print_ulong(env, "Log bsize", (unsigned long)dbenv->lg_bsize);
+    stat_print_octal(env, "Log file mode", (unsigned int)dbenv->lg_filemode);
+    stat_print_ulong(env, "Log region max", (unsigned long)dbenv->lg_regionmax);
+    stat_print_ulong(env, "Log size", (unsigned long)dbenv->lg_size);
 
-    STAT_ULONG("Cache GB", dbenv->mp_gbytes);
-    STAT_ULONG("Cache B", dbenv->mp_bytes);
-    STAT_ULONG("Cache max GB", dbenv->mp_max_gbytes);
-    STAT_ULONG("Cache max B", dbenv->mp_max_bytes);
-    STAT_ULONG("Cache mmap size", dbenv->mp_mmapsize);
-    STAT_ULONG("Cache max open fd", dbenv->mp_maxopenfd);
-    STAT_ULONG("Cache max write", dbenv->mp_maxwrite);
-    STAT_ULONG("Cache number", dbenv->mp_ncache);
-    STAT_ULONG("Cache max write sleep", dbenv->mp_maxwrite_sleep);
+    stat_print_ulong(env, "Cache GB", (unsigned long)dbenv->mp_gbytes);
+    stat_print_ulong(env, "Cache B", (unsigned long)dbenv->mp_bytes);
+    stat_print_ulong(env, "Cache max GB", (unsigned long)dbenv->mp_max_gbytes);
+    stat_print_ulong(env, "Cache max B", (unsigned long)dbenv->mp_max_bytes);
+    stat_print_ulong(env, "Cache mmap size", (unsigned long)dbenv->mp_mmapsize);
+    stat_print_ulong(env, "Cache max open fd", (unsigned long)dbenv->mp_maxopenfd);
+    stat_print_ulong(env, "Cache max write", (unsigned long)dbenv->mp_maxwrite);
+    stat_print_ulong(env, "Cache number", (unsigned long)dbenv->mp_ncache);
+    stat_print_ulong(env, "Cache max write sleep", (unsigned long)dbenv->mp_maxwrite_sleep);
 
-    STAT_ULONG("Txn init", dbenv->tx_init);
-    STAT_ULONG("Txn max", dbenv->tx_max);
-    STAT_ULONG("Txn timestamp", dbenv->tx_timestamp);
-    STAT_ULONG("Txn timeout", dbenv->tx_timeout);
+    stat_print_ulong(env, "Txn init", (unsigned long)dbenv->tx_init);
+    stat_print_ulong(env, "Txn max", (unsigned long)dbenv->tx_max);
+    stat_print_ulong(env, "Txn timestamp", (unsigned long)dbenv->tx_timestamp);
+    stat_print_ulong(env, "Txn timeout", (unsigned long)dbenv->tx_timeout);
 
-    STAT_ULONG("Thread count", dbenv->thr_max);
+    stat_print_ulong(env, "Thread count", (unsigned long)dbenv->thr_max);
 
-    STAT_ISSET("Registry", dbenv->registry);
-    STAT_ULONG("Registry offset", dbenv->registry_off);
-    STAT_ULONG("Registry timeout", dbenv->envreg_timeout);
+    stat_print_isset(env, "Registry", dbenv->registry != NULL);
+    stat_print_ulong(env, "Registry offset", (unsigned long)dbenv->registry_off);
+    stat_print_ulong(env, "Registry timeout", (unsigned long)dbenv->envreg_timeout);
 
     __db_prflags(env, NULL, env_get_flags(env), db_env_fn, NULL, "\tPublic environment flags");
 
@@ -384,45 +385,45 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     renv = infop->primary;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    STAT_POINTER("DB_ENV", env->env_dbenv);
+    stat_print_pointer(env, "DB_ENV", env->env_dbenv);
     __mutex_print_debug_single(env, "ENV handle mutex", env->env_mtx_env, flags);
 
-    STAT_STRING("Home", env->env_db_home);
+    stat_print_string(env, "Home", env->env_db_home);
     __db_prflags(env, NULL, env->env_open_flags, ofn, NULL, "\tOpen flags");
-    STAT_FMT("Mode", "%#o", int, env->env_db_mode);
+    stat_print_octal(env, "Mode", (unsigned int)env->env_db_mode);
 
-    STAT_ULONG("Pid cache", env->env_pid_cache);
+    stat_print_ulong(env, "Pid cache", (unsigned long)env->env_pid_cache);
 
-    STAT_ISSET("Lockfhp", env->env_lockfhp);
+    stat_print_isset(env, "Lockfhp", env->env_lockfhp != NULL);
 
-    STAT_ISSET("Locker", env->env_lref);
+    stat_print_isset(env, "Locker", env->env_lref != NULL);
 
-    STAT_ISSET("Internal recovery table", env->env_recover_dtab.int_dispatch);
-    STAT_ULONG("Number of recovery table slots", env->env_recover_dtab.int_size);
-    STAT_ISSET("External recovery table", env->env_recover_dtab.ext_dispatch);
-    STAT_ULONG("Number of recovery table slots", env->env_recover_dtab.ext_size);
+    stat_print_isset(env, "Internal recovery table", env->env_recover_dtab.int_dispatch != NULL);
+    stat_print_ulong(env, "Number of recovery table slots", (unsigned long)env->env_recover_dtab.int_size);
+    stat_print_isset(env, "External recovery table", env->env_recover_dtab.ext_dispatch != NULL);
+    stat_print_ulong(env, "Number of recovery table slots", (unsigned long)env->env_recover_dtab.ext_size);
 
-    STAT_ULONG("Thread hash buckets", env->env_thr_nbucket);
-    STAT_ISSET("Thread hash table", env->env_thr_hashtab);
+    stat_print_ulong(env, "Thread hash buckets", (unsigned long)env->env_thr_nbucket);
+    stat_print_isset(env, "Thread hash table", env->env_thr_hashtab != NULL);
 
     __mutex_print_debug_single(env, "ENV list of struct db handles mutex", env->env_mtx_dblist, flags);
-    STAT_LONG("struct db reference count", env->env_db_ref);
+    stat_print_long(env, "struct db reference count", (long)env->env_db_ref);
 
     __mutex_print_debug_single(env, "MT mutex", env->env_mtx_mt, flags);
 
-    STAT_ISSET("Crypto handle", env->env_crypto_handle);
-    STAT_ISSET("Lock handle", env->env_lk_handle);
-    STAT_ISSET("Log handle", env->env_lg_handle);
-    STAT_ISSET("Cache handle", env->env_mp_handle);
-    STAT_ISSET("Mutex handle", env->env_mutex_handle);
-    STAT_ISSET("Replication handle", env->env_rep_handle);
-    STAT_ISSET("Txn handle", env->env_tx_handle);
+    stat_print_isset(env, "Crypto handle", env->env_crypto_handle != NULL);
+    stat_print_isset(env, "Lock handle", env->env_lk_handle != NULL);
+    stat_print_isset(env, "Log handle", env->env_lg_handle != NULL);
+    stat_print_isset(env, "Cache handle", env->env_mp_handle != NULL);
+    stat_print_isset(env, "Mutex handle", env->env_mutex_handle != NULL);
+    stat_print_isset(env, "Replication handle", env->env_rep_handle != NULL);
+    stat_print_isset(env, "Txn handle", env->env_tx_handle != NULL);
 
-    STAT_ISSET("User copy", env->dbt_usercopy);
+    stat_print_isset(env, "User copy", env->dbt_usercopy != NULL);
 
-    STAT_LONG("Test abort", env->test_abort);
-    STAT_LONG("Test check", env->test_check);
-    STAT_LONG("Test copy", env->test_copy);
+    stat_print_long(env, "Test abort", (long)env->test_abort);
+    stat_print_long(env, "Test check", (long)env->test_check);
+    stat_print_long(env, "Test copy", (long)env->test_copy);
 
     __db_prflags(env, NULL, env_get_flags(env), env_fn, NULL, "\tPrivate environment flags");
 
@@ -433,12 +434,12 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
         if (rp->id == INVALID_REGION_ID)
             continue;
         __db_msg(env, "%s Region:", __reg_type(rp->type));
-        STAT_LONG("Region ID", rp->id);
-        STAT_LONG("Segment ID", rp->segid);
+        stat_print_long(env, "Region ID", (long)rp->id);
+        stat_print_long(env, "Segment ID", (long)rp->segid);
         __db_dlbytes(env, "Size", (unsigned long)0, (unsigned long)0, (unsigned long)rp->size);
     }
     __db_prflags(env, NULL, renv->init_flags, ofn, NULL, "\tInitialization flags");
-    STAT_ULONG("Region slots", renv->region_cnt);
+    stat_print_ulong(env, "Region slots", (unsigned long)renv->region_cnt);
     __db_prflags(env, NULL, env_get_flags(env), regenvfn, NULL, "\tReplication flags");
     __db_msg(env, "%.24s\tOperation timestamp",
              renv->op_timestamp == 0 ? "!Set" : __os_ctime(&renv->op_timestamp, time_buf));
@@ -496,9 +497,9 @@ static int __env_print_thread(ENV *env)
     infop = env->env_reginfo;
     renv = infop->primary;
     thread = R_ADDR(infop, renv->thread_off);
-    STAT_ULONG("Thread blocks allocated", thread->thr_count);
-    STAT_ULONG("Thread allocation threshold", thread->thr_max);
-    STAT_ULONG("Thread hash buckets", thread->thr_nbucket);
+    stat_print_ulong(env, "Thread blocks allocated", (unsigned long)thread->thr_count);
+    stat_print_ulong(env, "Thread allocation threshold", (unsigned long)thread->thr_max);
+    stat_print_ulong(env, "Thread hash buckets", (unsigned long)thread->thr_nbucket);
 
     /* Dump out the info we have on active threads. */
     __db_msg(env, "Thread status blocks:");
@@ -558,24 +559,24 @@ void __db_print_fh(ENV *env, const char *tag, DB_FH *fh, uint32_t flags)
                             {0, NULL}};
 
     if (fh == NULL) {
-        STAT_ISSET(tag, fh);
+        stat_print_isset(env, tag, fh != NULL);
         return;
     }
 
-    STAT_STRING("file-handle.file name", fh->name);
+    stat_print_string(env, "file-handle.file name", fh->name);
 
     __mutex_print_debug_single(env, "file-handle.mutex", fh->mtx_fh, flags);
 
-    STAT_LONG("file-handle.reference count", fh->ref);
-    STAT_LONG("file-handle.file descriptor", fh->fd);
+    stat_print_long(env, "file-handle.reference count", (long)fh->ref);
+    stat_print_long(env, "file-handle.file descriptor", (long)fh->fd);
 
-    STAT_ULONG("file-handle.page number", fh->pgno);
-    STAT_ULONG("file-handle.page size", fh->pgsize);
-    STAT_ULONG("file-handle.page offset", fh->offset);
+    stat_print_ulong(env, "file-handle.page number", (unsigned long)fh->pgno);
+    stat_print_ulong(env, "file-handle.page size", (unsigned long)fh->pgsize);
+    stat_print_ulong(env, "file-handle.page offset", (unsigned long)fh->offset);
 
-    STAT_ULONG("file-handle.seek count", fh->seek_count);
-    STAT_ULONG("file-handle.read count", fh->read_count);
-    STAT_ULONG("file-handle.write count", fh->write_count);
+    stat_print_ulong(env, "file-handle.seek count", (unsigned long)fh->seek_count);
+    stat_print_ulong(env, "file-handle.read count", (unsigned long)fh->read_count);
+    stat_print_ulong(env, "file-handle.write count", (unsigned long)fh->write_count);
 
     __db_prflags(env, NULL, fh->flags, fn, NULL, "\tfile-handle.flags");
 }
@@ -589,7 +590,7 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
     int i;
 
     if (id == NULL) {
-        STAT_ISSET("ID", id);
+        stat_print_isset(env, "ID", id != NULL);
         return;
     }
 
@@ -765,14 +766,14 @@ void __db_print_reginfo(ENV *env, REGINFO *infop, const char *s, uint32_t flags)
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "%s REGINFO information:", s);
-    STAT_STRING("Region type", __reg_type(infop->type));
-    STAT_ULONG("Region ID", infop->id);
-    STAT_STRING("Region name", infop->name);
-    STAT_POINTER("Region address", infop->addr);
-    STAT_POINTER("Region allocation head", infop->head);
-    STAT_POINTER("Region primary address", infop->primary);
-    STAT_ULONG("Region maximum allocation", infop->max_alloc);
-    STAT_ULONG("Region allocated", infop->allocated);
+    stat_print_string(env, "Region type", __reg_type(infop->type));
+    stat_print_ulong(env, "Region ID", (unsigned long)infop->id);
+    stat_print_string(env, "Region name", infop->name);
+    stat_print_pointer(env, "Region address", infop->addr);
+    stat_print_pointer(env, "Region allocation head", infop->head);
+    stat_print_pointer(env, "Region primary address", infop->primary);
+    stat_print_ulong(env, "Region maximum allocation", (unsigned long)infop->max_alloc);
+    stat_print_ulong(env, "Region allocated", (unsigned long)infop->allocated);
     __env_alloc_print(infop, flags);
 
     __db_prflags(env, NULL, infop->flags, fn, NULL, "\tRegion flags");

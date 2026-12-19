@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
@@ -44,11 +45,11 @@ void __dbreg_print_fname(ENV *env, FNAME *fnp)
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "struct db handle FNAME contents:");
-    STAT_LONG("log ID", fnp->id);
-    STAT_ULONG("Meta pgno", fnp->meta_pgno);
+    stat_print_long(env, "log ID", (long)fnp->id);
+    stat_print_ulong(env, "Meta pgno", (unsigned long)fnp->meta_pgno);
     __db_print_fileid(env, fnp->ufid, "\tFile ID");
-    STAT_ULONG("create txn", fnp->create_txnid);
-    STAT_ULONG("refcount", fnp->txn_ref);
+    stat_print_ulong(env, "create txn", (unsigned long)fnp->create_txnid);
+    stat_print_ulong(env, "refcount", (unsigned long)fnp->txn_ref);
     __db_prflags(env, NULL, fnp->flags, fn, NULL, "\tFlags");
 }
 
@@ -69,8 +70,8 @@ static int __dbreg_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "LOG FNAME list:");
     __mutex_print_debug_single(env, "File name mutex", lp->mtx_filelist, flags);
 
-    STAT_LONG("Fid max", lp->fid_max);
-    STAT_LONG("Log buffer size", lp->buffer_size);
+    stat_print_long(env, "Fid max", (long)lp->fid_max);
+    stat_print_long(env, "Log buffer size", (long)lp->buffer_size);
 
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -103,11 +104,11 @@ static int __dbreg_print_all(ENV *env, uint32_t flags)
     if (lp->free_fid_stack == INVALID_ROFF)
         __db_msg(env, "Free id stack is empty.");
     else {
-        STAT_ULONG("Free id array size", lp->free_fids_alloced);
-        STAT_ULONG("Number of ids on the free stack", lp->free_fids);
+        stat_print_ulong(env, "Free id array size", (unsigned long)lp->free_fids_alloced);
+        stat_print_ulong(env, "Number of ids on the free stack", (unsigned long)lp->free_fids);
         stack = R_ADDR(&dblp->reginfo, lp->free_fid_stack);
         for (i = 0; i < lp->free_fids; i++)
-            STAT_LONG("fid", stack[i]);
+            stat_print_long(env, "fid", (long)(stack[i]));
     }
 
     return 0;

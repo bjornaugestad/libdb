@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -398,10 +399,10 @@ void __bam_print_cursor(DBC *dbc)
     ENV *env = dbc->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
-    STAT_ULONG("Overflow size", cp->ovflsize);
+    stat_print_ulong(env, "Overflow size", (unsigned long)cp->ovflsize);
     if (dbc->dbtype == DB_RECNO)
-        STAT_ULONG("Recno", cp->recno);
-    STAT_ULONG("Order", cp->order);
+        stat_print_ulong(env, "Recno", (unsigned long)cp->recno);
+    stat_print_ulong(env, "Order", (unsigned long)cp->order);
     __db_prflags(env, NULL, cp->flags, fn, NULL, "\tInternal Flags");
 }
 

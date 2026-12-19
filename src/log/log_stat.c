@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
@@ -145,8 +146,8 @@ static int __log_print_stats(ENV *env, uint32_t flags)
 
     if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default logging region information:");
-    STAT_HEX("Log magic number", sp->st_magic);
-    STAT_ULONG("Log version number", sp->st_version);
+    stat_print_hex(env, "Log magic number", (unsigned long)sp->st_magic);
+    stat_print_ulong(env, "Log version number", (unsigned long)sp->st_version);
     __db_dlbytes(env, "Log record cache size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_lg_bsize);
     __db_msg(env, "%#o\tLog file mode", sp->st_mode);
     if (sp->st_lg_size % MEGABYTE == 0)
@@ -167,10 +168,10 @@ static int __log_print_stats(ENV *env, uint32_t flags)
     __db_dl(env, "Total log file I/O writes due to overflow", (unsigned long)sp->st_wcount_fill);
     __db_dl(env, "Total log file flushes", (unsigned long)sp->st_scount);
     __db_dl(env, "Total log file I/O reads", (unsigned long)sp->st_rcount);
-    STAT_ULONG("Current log file number", sp->st_cur_file);
-    STAT_ULONG("Current log file offset", sp->st_cur_offset);
-    STAT_ULONG("On-disk log file number", sp->st_disk_file);
-    STAT_ULONG("On-disk log file offset", sp->st_disk_offset);
+    stat_print_ulong(env, "Current log file number", (unsigned long)sp->st_cur_file);
+    stat_print_ulong(env, "Current log file offset", (unsigned long)sp->st_cur_offset);
+    stat_print_ulong(env, "On-disk log file number", (unsigned long)sp->st_disk_file);
+    stat_print_ulong(env, "On-disk log file offset", (unsigned long)sp->st_disk_offset);
 
     __db_dl(env, "Maximum commits in a log flush", (unsigned long)sp->st_maxcommitperflush);
     __db_dl(env, "Minimum commits in a log flush", (unsigned long)sp->st_mincommitperflush);
@@ -213,7 +214,7 @@ static int __log_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_LOG handle information:");
     __mutex_print_debug_single(env, "DB_LOG handle mutex", dblp->mtx_dbreg, flags);
-    STAT_ULONG("Log file name", dblp->lfname);
+    stat_print_ulong(env, "Log file name", (unsigned long)dblp->lfname);
     __db_print_fh(env, "Log file handle", dblp->lfhp, flags);
     __db_prflags(env, NULL, dblp->flags, fn, NULL, "\tFlags");
 
@@ -222,33 +223,33 @@ static int __log_print_all(ENV *env, uint32_t flags)
     __mutex_print_debug_single(env, "LOG region mutex", lp->mtx_region, flags);
     __mutex_print_debug_single(env, "File name list mutex", lp->mtx_filelist, flags);
 
-    STAT_HEX("persist.magic", lp->persist.magic);
-    STAT_ULONG("persist.version", lp->persist.version);
+    stat_print_hex(env, "persist.magic", (unsigned long)lp->persist.magic);
+    stat_print_ulong(env, "persist.version", (unsigned long)lp->persist.version);
     __db_dlbytes(env, "persist.log_size", (unsigned long)0, (unsigned long)0, lp->persist.log_size);
-    STAT_FMT("log file permissions mode", "%#lo", unsigned long, lp->filemode);
-    STAT_LSN("current file offset LSN", &lp->lsn);
-    STAT_LSN("first buffer byte LSN", &lp->lsn);
-    STAT_ULONG("current buffer offset", lp->b_off);
-    STAT_ULONG("current file write offset", lp->w_off);
-    STAT_ULONG("length of last record", lp->len);
-    STAT_LONG("log flush in progress", lp->in_flush);
+    stat_print_octal(env, "log file permissions mode", (unsigned long)lp->filemode);
+    stat_print_lsn(env, "current file offset LSN", &lp->lsn);
+    stat_print_lsn(env, "first buffer byte LSN", &lp->lsn);
+    stat_print_ulong(env, "current buffer offset", (unsigned long)lp->b_off);
+    stat_print_ulong(env, "current file write offset", (unsigned long)lp->w_off);
+    stat_print_ulong(env, "length of last record", (unsigned long)lp->len);
+    stat_print_long(env, "log flush in progress", (long)lp->in_flush);
     __mutex_print_debug_single(env, "Log flush mutex", lp->mtx_flush, flags);
 
-    STAT_LSN("last sync LSN", &lp->s_lsn);
+    stat_print_lsn(env, "last sync LSN", &lp->s_lsn);
 
     /*
      * Don't display the replication fields here, they're displayed as part
      * of the replication statistics.
      */
 
-    STAT_LSN("cached checkpoint LSN", &lp->cached_ckp_lsn);
+    stat_print_lsn(env, "cached checkpoint LSN", &lp->cached_ckp_lsn);
 
     __db_dlbytes(env, "log buffer size", (unsigned long)0, (unsigned long)0, lp->buffer_size);
     __db_dlbytes(env, "log file size", (unsigned long)0, (unsigned long)0, lp->log_size);
     __db_dlbytes(env, "next log file size", (unsigned long)0, (unsigned long)0, lp->log_nsize);
 
-    STAT_ULONG("transactions waiting to commit", lp->ncommit);
-    STAT_LSN("LSN of first commit", &lp->t_lsn);
+    stat_print_ulong(env, "transactions waiting to commit", (unsigned long)lp->ncommit);
+    stat_print_lsn(env, "LSN of first commit", &lp->t_lsn);
 
     LOG_SYSTEM_UNLOCK(env);
 

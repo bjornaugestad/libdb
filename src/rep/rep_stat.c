@@ -15,6 +15,7 @@
 #include <stdbool.h>
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -540,7 +541,7 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "DB_REP handle information:");
 
     if (db_rep->rep_db == NULL)
-        STAT_ISSET("Bookkeeping database", db_rep->rep_db);
+        stat_print_isset(env, "Bookkeeping database", db_rep->rep_db != NULL);
     else
         (void)__db_stat_print(db_rep->rep_db, ip, flags);
 
@@ -551,38 +552,38 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     __mutex_print_debug_single(env, "Replication region mutex", rep->mtx_region, flags);
     __mutex_print_debug_single(env, "Bookkeeping database mutex", rep->mtx_clientdb, flags);
 
-    STAT_LONG("Environment ID", rep->eid);
-    STAT_LONG("Master environment ID", rep->master_id);
-    STAT_ULONG("Election generation", rep->egen);
-    STAT_ULONG("Last active egen", rep->spent_egen);
-    STAT_ULONG("Master generation", rep->gen);
-    STAT_LONG("Space allocated for sites", rep->asites);
-    STAT_LONG("Sites in group", rep->nsites);
-    STAT_LONG("Votes needed for election", rep->nvotes);
-    STAT_LONG("Priority in election", rep->priority);
+    stat_print_long(env, "Environment ID", (long)rep->eid);
+    stat_print_long(env, "Master environment ID", (long)rep->master_id);
+    stat_print_ulong(env, "Election generation", (unsigned long)rep->egen);
+    stat_print_ulong(env, "Last active egen", (unsigned long)rep->spent_egen);
+    stat_print_ulong(env, "Master generation", (unsigned long)rep->gen);
+    stat_print_long(env, "Space allocated for sites", (long)rep->asites);
+    stat_print_long(env, "Sites in group", (long)rep->nsites);
+    stat_print_long(env, "Votes needed for election", (long)rep->nvotes);
+    stat_print_long(env, "Priority in election", (long)rep->priority);
     __db_dlbytes(env, "Limit on data sent in a single call", rep->gbytes, (unsigned long)0, rep->bytes);
-    STAT_LONG("Request gap seconds", rep->request_gap.tv_sec);
-    STAT_LONG("Request gap microseconds", rep->request_gap.tv_nsec / NS_PER_US);
-    STAT_LONG("Maximum gap seconds", rep->max_gap.tv_sec);
-    STAT_LONG("Maximum gap microseconds", rep->max_gap.tv_nsec / NS_PER_US);
+    stat_print_long(env, "Request gap seconds", (long)rep->request_gap.tv_sec);
+    stat_print_long(env, "Request gap microseconds", (long)(rep->request_gap.tv_nsec / NS_PER_US));
+    stat_print_long(env, "Maximum gap seconds", (long)rep->max_gap.tv_sec);
+    stat_print_long(env, "Maximum gap microseconds", (long)(rep->max_gap.tv_nsec / NS_PER_US));
 
-    STAT_ULONG("Callers in rep_proc_msg", rep->msg_th);
-    STAT_ULONG("Callers in rep_elect", rep->elect_th);
-    STAT_ULONG("Library handle count", rep->handle_cnt);
-    STAT_ULONG("Multi-step operation count", rep->op_cnt);
+    stat_print_ulong(env, "Callers in rep_proc_msg", (unsigned long)rep->msg_th);
+    stat_print_ulong(env, "Callers in rep_elect", (unsigned long)rep->elect_th);
+    stat_print_ulong(env, "Library handle count", (unsigned long)rep->handle_cnt);
+    stat_print_ulong(env, "Multi-step operation count", (unsigned long)rep->op_cnt);
     __db_msg(env, "%.24s\tRecovery timestamp",
              renv->rep_timestamp == 0 ? "0" : __os_ctime(&renv->rep_timestamp, time_buf));
 
-    STAT_LONG("Sites heard from", rep->sites);
-    STAT_LONG("Current winner", rep->winner);
-    STAT_LONG("Winner priority", rep->w_priority);
-    STAT_ULONG("Winner generation", rep->w_gen);
-    STAT_ULONG("Winner data generation", rep->w_datagen);
-    STAT_LSN("Winner LSN", &rep->w_lsn);
-    STAT_LONG("Winner tiebreaker", rep->w_tiebreaker);
-    STAT_LONG("Votes for this site", rep->votes);
+    stat_print_long(env, "Sites heard from", (long)rep->sites);
+    stat_print_long(env, "Current winner", (long)rep->winner);
+    stat_print_long(env, "Winner priority", (long)rep->w_priority);
+    stat_print_ulong(env, "Winner generation", (unsigned long)rep->w_gen);
+    stat_print_ulong(env, "Winner data generation", (unsigned long)rep->w_datagen);
+    stat_print_lsn(env, "Winner LSN", &rep->w_lsn);
+    stat_print_long(env, "Winner tiebreaker", (long)rep->w_tiebreaker);
+    stat_print_long(env, "Votes for this site", (long)rep->votes);
 
-    STAT_STRING("Synchronization State", __rep_syncstate_to_string(rep->sync_state));
+    stat_print_string(env, "Synchronization State", __rep_syncstate_to_string(rep->sync_state));
     __db_prflags(env, NULL, rep->config, rep_cfn, NULL, "\tConfig Flags");
     __db_prflags(env, NULL, rep->elect_flags, rep_efn, NULL, "\tElect Flags");
     __db_prflags(env, NULL, rep->lockout_flags, rep_lfn, NULL, "\tLockout Flags");
@@ -594,15 +595,15 @@ static int __rep_print_all(ENV *env, uint32_t flags)
         return DB_RUNRECOVERY;
     dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
-    STAT_LSN("First log record after a gap", &lp->waiting_lsn);
-    STAT_LSN("Maximum permanent LSN processed", &lp->max_perm_lsn);
-    STAT_LSN("LSN waiting to verify", &lp->verify_lsn);
-    STAT_LSN("Maximum LSN requested", &lp->max_wait_lsn);
-    STAT_LONG("Time to wait before requesting seconds", lp->wait_ts.tv_sec);
-    STAT_LONG("Time to wait before requesting microseconds", lp->wait_ts.tv_nsec / NS_PER_US);
-    STAT_LSN("Next LSN expected", &lp->ready_lsn);
-    STAT_LONG("Maximum lease timestamp seconds", lp->max_lease_ts.tv_sec);
-    STAT_LONG("Maximum lease timestamp microseconds", lp->max_lease_ts.tv_nsec / NS_PER_US);
+    stat_print_lsn(env, "First log record after a gap", &lp->waiting_lsn);
+    stat_print_lsn(env, "Maximum permanent LSN processed", &lp->max_perm_lsn);
+    stat_print_lsn(env, "LSN waiting to verify", &lp->verify_lsn);
+    stat_print_lsn(env, "Maximum LSN requested", &lp->max_wait_lsn);
+    stat_print_long(env, "Time to wait before requesting seconds", (long)lp->wait_ts.tv_sec);
+    stat_print_long(env, "Time to wait before requesting microseconds", (long)(lp->wait_ts.tv_nsec / NS_PER_US));
+    stat_print_lsn(env, "Next LSN expected", &lp->ready_lsn);
+    stat_print_long(env, "Maximum lease timestamp seconds", (long)lp->max_lease_ts.tv_sec);
+    stat_print_long(env, "Maximum lease timestamp microseconds", (long)(lp->max_lease_ts.tv_nsec / NS_PER_US));
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     ENV_LEAVE(env, ip);

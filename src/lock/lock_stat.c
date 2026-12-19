@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/lock.h"
@@ -419,11 +420,11 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Lock region parameters:");
         __mutex_print_debug_single(env, "Lock region region mutex", lrp->mtx_region, flags);
-        STAT_ULONG("locker table size", lrp->locker_t_size);
-        STAT_ULONG("object table size", lrp->object_t_size);
-        STAT_ULONG("obj_off", lrp->obj_off);
-        STAT_ULONG("locker_off", lrp->locker_off);
-        STAT_ULONG("need_dd", lrp->need_dd);
+        stat_print_ulong(env, "locker table size", (unsigned long)lrp->locker_t_size);
+        stat_print_ulong(env, "object table size", (unsigned long)lrp->object_t_size);
+        stat_print_ulong(env, "obj_off", (unsigned long)lrp->obj_off);
+        stat_print_ulong(env, "locker_off", (unsigned long)lrp->locker_off);
+        stat_print_ulong(env, "need_dd", (unsigned long)lrp->need_dd);
         if (timespecisset(&lrp->next_timeout)) {
             time_t t = (time_t)lrp->next_timeout.tv_sec;
             char tbuf[64];

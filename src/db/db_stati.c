@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -192,20 +193,20 @@ static int __db_print_citem(DBC *dbc)
     ENV *env = dbp->env;
     DBC_INTERNAL *cp = dbc->internal;
 
-    STAT_POINTER("DBC", dbc);
-    STAT_POINTER("Associated dbp", dbc->dbp);
-    STAT_POINTER("Associated txn", dbc->txn);
-    STAT_POINTER("Internal", cp);
-    STAT_HEX("Default locker ID", dbc->lref == NULL ? 0 : dbc->lref->id);
-    STAT_HEX("Locker", dbc->locker == NULL ? 0 : dbc->locker->id);
-    STAT_STRING("Type", __db_dbtype_to_string(dbc->dbtype));
+    stat_print_pointer(env, "DBC", dbc);
+    stat_print_pointer(env, "Associated dbp", dbc->dbp);
+    stat_print_pointer(env, "Associated txn", dbc->txn);
+    stat_print_pointer(env, "Internal", cp);
+    stat_print_hex(env, "Default locker ID", (unsigned long)(dbc->lref == NULL ? 0 : dbc->lref->id));
+    stat_print_hex(env, "Locker", (unsigned long)(dbc->locker == NULL ? 0 : dbc->locker->id));
+    stat_print_string(env, "Type", __db_dbtype_to_string(dbc->dbtype));
 
-    STAT_POINTER("Off-page duplicate cursor", cp->opd);
-    STAT_POINTER("Referenced page", cp->page);
-    STAT_ULONG("Root", cp->root);
-    STAT_ULONG("Page number", cp->pgno);
-    STAT_ULONG("Page index", cp->indx);
-    STAT_STRING("Lock mode", __db_lockmode_to_string(cp->lock_mode));
+    stat_print_pointer(env, "Off-page duplicate cursor", cp->opd);
+    stat_print_pointer(env, "Referenced page", cp->page);
+    stat_print_ulong(env, "Root", (unsigned long)cp->root);
+    stat_print_ulong(env, "Page number", (unsigned long)cp->pgno);
+    stat_print_ulong(env, "Page index", (unsigned long)cp->indx);
+    stat_print_string(env, "Lock mode", __db_lockmode_to_string(cp->lock_mode));
     __db_prflags(env, NULL, dbc->flags, fn, NULL, "\tFlags");
 
     switch (dbc->dbtype) {
@@ -326,46 +327,46 @@ static int __db_print_all(struct db *dbp, uint32_t flags)
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "struct db handle information:");
-    STAT_ULONG("Page size", dbp->pgsize);
-    STAT_ISSET("Append recno", dbp->db_append_recno);
-    STAT_ISSET("Feedback", dbp->db_feedback);
-    STAT_ISSET("Dup compare", dbp->dup_compare);
-    STAT_ISSET("App private", dbp->app_private);
-    STAT_ISSET("DbEnv", dbp->env);
-    STAT_STRING("Type", __db_dbtype_to_string(dbp->type));
+    stat_print_ulong(env, "Page size", (unsigned long)dbp->pgsize);
+    stat_print_isset(env, "Append recno", dbp->db_append_recno != NULL);
+    stat_print_isset(env, "Feedback", dbp->db_feedback != NULL);
+    stat_print_isset(env, "Dup compare", dbp->dup_compare != NULL);
+    stat_print_isset(env, "App private", dbp->app_private != NULL);
+    stat_print_isset(env, "DbEnv", dbp->env != NULL);
+    stat_print_string(env, "Type", __db_dbtype_to_string(dbp->type));
 
     __mutex_print_debug_single(env, "Thread mutex", dbp->mutex, flags);
 
-    STAT_STRING("File", dbp->fname);
-    STAT_STRING("Database", dbp->dname);
-    STAT_HEX("Open flags", dbp->open_flags);
+    stat_print_string(env, "File", dbp->fname);
+    stat_print_string(env, "Database", dbp->dname);
+    stat_print_hex(env, "Open flags", (unsigned long)dbp->open_flags);
 
     __db_print_fileid(env, dbp->fileid, "\tFile ID");
 
-    STAT_ULONG("Cursor adjust ID", dbp->adj_fileid);
-    STAT_ULONG("Meta pgno", dbp->meta_pgno);
+    stat_print_ulong(env, "Cursor adjust ID", (unsigned long)dbp->adj_fileid);
+    stat_print_ulong(env, "Meta pgno", (unsigned long)dbp->meta_pgno);
     if (dbp->locker != NULL)
-        STAT_ULONG("Locker ID", dbp->locker->id);
+        stat_print_ulong(env, "Locker ID", (unsigned long)dbp->locker->id);
     if (dbp->cur_locker != NULL)
-        STAT_ULONG("Handle lock", dbp->cur_locker->id);
+        stat_print_ulong(env, "Handle lock", (unsigned long)dbp->cur_locker->id);
     if (dbp->associate_locker != NULL)
-        STAT_ULONG("Associate lock", dbp->associate_locker->id);
+        stat_print_ulong(env, "Associate lock", (unsigned long)dbp->associate_locker->id);
 
     __db_msg(env, "%.24s\tReplication handle timestamp",
              dbp->timestamp == 0 ? "0" : __os_ctime(&dbp->timestamp, time_buf));
 
-    STAT_ISSET("Secondary callback", dbp->s_callback);
-    STAT_ISSET("Primary handle", dbp->s_primary);
+    stat_print_isset(env, "Secondary callback", dbp->s_callback != NULL);
+    stat_print_isset(env, "Primary handle", dbp->s_primary != NULL);
 
-    STAT_ISSET("api internal", dbp->api_internal);
-    STAT_ISSET("Btree/Recno internal", dbp->bt_internal);
-    STAT_ISSET("Hash internal", dbp->h_internal);
-    STAT_ISSET("Queue internal", dbp->q_internal);
+    stat_print_isset(env, "api internal", dbp->api_internal != NULL);
+    stat_print_isset(env, "Btree/Recno internal", dbp->bt_internal != NULL);
+    stat_print_isset(env, "Hash internal", dbp->h_internal != NULL);
+    stat_print_isset(env, "Queue internal", dbp->q_internal != NULL);
 
     __db_prflags(env, NULL, dbp->flags, fn, NULL, "\tFlags");
 
     if (dbp->log_filename == NULL)
-        STAT_ISSET("File naming information", dbp->log_filename);
+        stat_print_isset(env, "File naming information", dbp->log_filename != NULL);
     else
         __dbreg_print_fname(env, dbp->log_filename);
 

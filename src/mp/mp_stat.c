@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -346,9 +347,9 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
     __db_dlbytes(env, "Pool individual cache max", (unsigned long)0, (unsigned long)0, (unsigned long)gsp->st_regmax);
     __db_dlbytes(env, "Maximum memory-mapped file size", (unsigned long)0, (unsigned long)0,
                  (unsigned long)gsp->st_mmapsize);
-    STAT_LONG("Maximum open file descriptors", gsp->st_maxopenfd);
-    STAT_LONG("Maximum sequential buffer writes", gsp->st_maxwrite);
-    STAT_LONG("Sleep after writing maximum sequential buffers", gsp->st_maxwrite_sleep);
+    stat_print_long(env, "Maximum open file descriptors", (long)gsp->st_maxopenfd);
+    stat_print_long(env, "Maximum sequential buffer writes", (long)gsp->st_maxwrite);
+    stat_print_long(env, "Sleep after writing maximum sequential buffers", (long)gsp->st_maxwrite_sleep);
     __db_dl(env, "Requested pages mapped into the process' address space", (unsigned long)gsp->st_map);
     __db_dl_pct(env, "Requested pages found in the cache", (unsigned long)gsp->st_cache_hit,
                 DB_PCT(gsp->st_cache_hit, gsp->st_cache_hit + gsp->st_cache_miss), NULL);
@@ -442,14 +443,14 @@ static int __memp_print_all(ENV *env, uint32_t flags)
 
     __db_msg(env, "MPOOL structure:");
     __mutex_print_debug_single(env, "MPOOL region mutex", mp->mtx_region, flags);
-    STAT_LSN("Maximum checkpoint LSN", &mp->lsn);
-    STAT_ULONG("Hash table entries", mp->htab_buckets);
-    STAT_ULONG("Hash table mutexes", mp->htab_mutexes);
+    stat_print_lsn(env, "Maximum checkpoint LSN", &mp->lsn);
+    stat_print_ulong(env, "Hash table entries", (unsigned long)mp->htab_buckets);
+    stat_print_ulong(env, "Hash table mutexes", (unsigned long)mp->htab_mutexes);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_MPOOL handle information:");
     __mutex_print_debug_single(env, "DB_MPOOL handle mutex", dbmp->mutex, flags);
-    STAT_ULONG("Underlying cache regions", mp->nreg);
+    stat_print_ulong(env, "Underlying cache regions", (unsigned long)mp->nreg);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_MPOOLFILE structures:");
@@ -457,17 +458,17 @@ static int __memp_print_all(ENV *env, uint32_t flags)
          dbmfp = dbmfq_next(dbmfp), ++cnt) {
         __db_msg(env, "File #%lu: %s: per-process, %s", (unsigned long)cnt + 1, __memp_fn(dbmfp),
                  f_isset(dbmfp->flags, MP_READONLY) ? "readonly" : "read/write");
-        STAT_ULONG("Reference count", dbmfp->ref);
-        STAT_ULONG("Pinned block reference count", dbmfp->ref);
-        STAT_ULONG("Clear length", dbmfp->clear_len);
+        stat_print_ulong(env, "Reference count", (unsigned long)dbmfp->ref);
+        stat_print_ulong(env, "Pinned block reference count", (unsigned long)dbmfp->ref);
+        stat_print_ulong(env, "Clear length", (unsigned long)dbmfp->clear_len);
         __db_print_fileid(env, dbmfp->fileid, "\tID");
-        STAT_ULONG("File type", dbmfp->ftype);
-        STAT_ULONG("LSN offset", dbmfp->lsn_offset);
-        STAT_ULONG("Max gbytes", dbmfp->gbytes);
-        STAT_ULONG("Max bytes", dbmfp->bytes);
-        STAT_ULONG("Cache priority", dbmfp->priority);
-        STAT_POINTER("mmap address", dbmfp->addr);
-        STAT_ULONG("mmap length", dbmfp->len);
+        stat_print_ulong(env, "File type", (unsigned long)dbmfp->ftype);
+        stat_print_ulong(env, "LSN offset", (unsigned long)dbmfp->lsn_offset);
+        stat_print_ulong(env, "Max gbytes", (unsigned long)dbmfp->gbytes);
+        stat_print_ulong(env, "Max bytes", (unsigned long)dbmfp->bytes);
+        stat_print_ulong(env, "Cache priority", (unsigned long)dbmfp->priority);
+        stat_print_pointer(env, "mmap address", dbmfp->addr);
+        stat_print_ulong(env, "mmap length", (unsigned long)dbmfp->len);
         __db_prflags(env, NULL, dbmfp->flags, cfn, NULL, "\tFlags");
         __db_print_fh(env, "File handle", dbmfp->fhp, flags);
     }
@@ -524,17 +525,17 @@ static int __memp_print_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
 
     if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    STAT_ULONG("Revision count", mfp->revision);
-    STAT_ULONG("Reference count", mfp->mpf_cnt);
-    STAT_ULONG("Sync/read only open count", mfp->neutral_cnt);
-    STAT_ULONG("Block count", mfp->block_cnt);
-    STAT_ULONG("Last page number", mfp->last_pgno);
-    STAT_ULONG("Original last page number", mfp->orig_last_pgno);
-    STAT_ULONG("Maximum page number", mfp->maxpgno);
-    STAT_LONG("Type", mfp->ftype);
-    STAT_LONG("Priority", mfp->priority);
-    STAT_LONG("Page's LSN offset", mfp->lsn_off);
-    STAT_LONG("Page's clear length", mfp->clear_len);
+    stat_print_ulong(env, "Revision count", (unsigned long)mfp->revision);
+    stat_print_ulong(env, "Reference count", (unsigned long)mfp->mpf_cnt);
+    stat_print_ulong(env, "Sync/read only open count", (unsigned long)mfp->neutral_cnt);
+    stat_print_ulong(env, "Block count", (unsigned long)mfp->block_cnt);
+    stat_print_ulong(env, "Last page number", (unsigned long)mfp->last_pgno);
+    stat_print_ulong(env, "Original last page number", (unsigned long)mfp->orig_last_pgno);
+    stat_print_ulong(env, "Maximum page number", (unsigned long)mfp->maxpgno);
+    stat_print_long(env, "Type", (long)mfp->ftype);
+    stat_print_long(env, "Priority", (long)mfp->priority);
+    stat_print_long(env, "Page's LSN offset", (long)mfp->lsn_off);
+    stat_print_long(env, "Page's clear length", (long)mfp->clear_len);
 
     __db_print_fileid(env, R_ADDR(dbmp->reginfo, mfp->fileid_off), "\tID");
 
@@ -570,9 +571,9 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
 
     MPOOL *c_mp = reginfo->primary;
     db_msgbuf_init(&mb);
-    STAT_ULONG("Hash table last-checked", c_mp->last_checked);
-    STAT_ULONG("Wired buffers (non-evictable)", atomic_read_relaxed(&c_mp->wired_pages));
-    STAT_ULONG("Put counter", c_mp->put_counter);
+    stat_print_ulong(env, "Hash table last-checked", (unsigned long)c_mp->last_checked);
+    stat_print_ulong(env, "Wired buffers (non-evictable)", (unsigned long)(atomic_read_relaxed(&c_mp->wired_pages)));
+    stat_print_ulong(env, "Put counter", (unsigned long)c_mp->put_counter);
 
     /* Display the hash table list of BH's. */
     __db_msg(env, "BH hash table (%lu hash slots)", (unsigned long)c_mp->htab_buckets);

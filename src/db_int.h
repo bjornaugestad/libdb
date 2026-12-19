@@ -322,30 +322,6 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
 #define	STAT_SET(env, cat, subcat, val, newval, id)		NOP_STATEMENT
 #endif
 
-
-
-
-#define	STAT_FMT(msg, fmt, type, v) do {		\
-    DB_MSGBUF __mb;							    \
-    db_msgbuf_init(&__mb);						\
-    __db_msgadd(env, &__mb, fmt, (type)(v));	\
-    __db_msgadd(env, &__mb, "\t%s", msg);		\
-    db_msgbuf_flush(env, &__mb);				\
-} while (0)
-
-#define	STAT_HEX(msg, v) __db_msg(env, "%#lx\t%s", (unsigned long)(v), msg)
-#define	STAT_ISSET(msg, p) __db_msg(env, "%sSet\t%s", (p) == NULL ? "!" : " ", msg)
-#define	STAT_LONG(msg, v) __db_msg(env, "%ld\t%s", (long)(v), msg)
-#define	STAT_LSN(msg, lsnp) __db_msg(env, "%lu/%lu\t%s", (unsigned long)(lsnp)->file, (unsigned long)(lsnp)->offset, msg)
-#define	STAT_POINTER(msg, v) __db_msg(env, "%#lx\t%s", P_TO_ULONG(v), msg)
-
-#define	STAT_STRING(msg, p) do {					\
-    const char *__p = p;	/* p may be a function call. */		\
-    __db_msg(env, "%s\t%s", __p == NULL ? "!Set" : __p, msg);	\
-} while (0)
-
-#define	STAT_ULONG(msg, v) __db_msg(env, "%lu\t%s", (unsigned long)(v), msg)
-
 /*
  * The following macros are used to control how error and message strings are
  * output by Berkeley struct db. There are essentially three different controls

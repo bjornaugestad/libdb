@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
@@ -193,14 +194,14 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
     __db_dlbytes(env, "Mutex region max size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_regmax);
     __db_dl_pct(env, "The number of region locks that required waiting", (unsigned long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait), NULL);
-    STAT_ULONG("Mutex alignment", sp->st_mutex_align);
-    STAT_ULONG("Mutex test-and-set spins", sp->st_mutex_tas_spins);
-    STAT_ULONG("Mutex initial count", sp->st_mutex_init);
-    STAT_ULONG("Mutex total count", sp->st_mutex_cnt);
-    STAT_ULONG("Mutex max count", sp->st_mutex_max);
-    STAT_ULONG("Mutex free count", sp->st_mutex_free);
-    STAT_ULONG("Mutex in-use count", sp->st_mutex_inuse);
-    STAT_ULONG("Mutex maximum in-use count", sp->st_mutex_inuse_max);
+    stat_print_ulong(env, "Mutex alignment", (unsigned long)sp->st_mutex_align);
+    stat_print_ulong(env, "Mutex test-and-set spins", (unsigned long)sp->st_mutex_tas_spins);
+    stat_print_ulong(env, "Mutex initial count", (unsigned long)sp->st_mutex_init);
+    stat_print_ulong(env, "Mutex total count", (unsigned long)sp->st_mutex_cnt);
+    stat_print_ulong(env, "Mutex max count", (unsigned long)sp->st_mutex_max);
+    stat_print_ulong(env, "Mutex free count", (unsigned long)sp->st_mutex_free);
+    stat_print_ulong(env, "Mutex in-use count", (unsigned long)sp->st_mutex_inuse);
+    stat_print_ulong(env, "Mutex maximum in-use count", (unsigned long)sp->st_mutex_inuse_max);
 
     /*
      * Deployment health: mutex slots are the resource both #137 and #138
@@ -245,8 +246,8 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
 
     __db_msg(env, "DB_MUTEXREGION structure:");
     __mutex_print_debug_single(env, "DB_MUTEXREGION region mutex", mtxregion->mtx_region, flags);
-    STAT_ULONG("Size of the aligned mutex", mtxregion->mutex_size);
-    STAT_ULONG("Next free mutex", mtxregion->mutex_next);
+    stat_print_ulong(env, "Size of the aligned mutex", (unsigned long)mtxregion->mutex_size);
+    stat_print_ulong(env, "Next free mutex", (unsigned long)mtxregion->mutex_next);
 
     /*
      * The OOB mutex (MUTEX_INVALID) is 0, skip it.

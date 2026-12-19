@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
@@ -294,12 +295,12 @@ static int __txn_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_TXNREGION handle information:");
     __mutex_print_debug_single(env, "DB_TXNREGION region mutex", region->mtx_region, flags);
-    STAT_ULONG("Maximum number of active txns", region->maxtxns);
-    STAT_HEX("Last transaction ID allocated", region->last_txnid);
-    STAT_HEX("Current maximum unused ID", region->cur_maxid);
+    stat_print_ulong(env, "Maximum number of active txns", (unsigned long)region->maxtxns);
+    stat_print_hex(env, "Last transaction ID allocated", (unsigned long)region->last_txnid);
+    stat_print_hex(env, "Current maximum unused ID", (unsigned long)region->cur_maxid);
 
     __mutex_print_debug_single(env, "checkpoint mutex", region->mtx_ckp, flags);
-    STAT_LSN("Last checkpoint LSN", &region->last_ckp);
+    stat_print_lsn(env, "Last checkpoint LSN", &region->last_ckp);
     __db_msg(env, "%.24s\tLast checkpoint timestamp",
              region->time_ckp == 0 ? "0" : __os_ctime(&region->time_ckp, time_buf));
 

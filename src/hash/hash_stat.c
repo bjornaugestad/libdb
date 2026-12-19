@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -283,14 +284,14 @@ void __ham_print_cursor(DBC *dbc)
     ENV *env = dbc->env;
     HASH_CURSOR *cp = (HASH_CURSOR *)dbc->internal;
 
-    STAT_ULONG("Bucket traversing", cp->bucket);
-    STAT_ULONG("Bucket locked", cp->lbucket);
-    STAT_ULONG("Duplicate set offset", cp->dup_off);
-    STAT_ULONG("Current duplicate length", cp->dup_len);
-    STAT_ULONG("Total duplicate set length", cp->dup_tlen);
-    STAT_ULONG("Bytes needed for add", cp->seek_size);
-    STAT_ULONG("Page on which we can insert", cp->seek_found_page);
-    STAT_ULONG("Order", cp->order);
+    stat_print_ulong(env, "Bucket traversing", (unsigned long)cp->bucket);
+    stat_print_ulong(env, "Bucket locked", (unsigned long)cp->lbucket);
+    stat_print_ulong(env, "Duplicate set offset", (unsigned long)cp->dup_off);
+    stat_print_ulong(env, "Current duplicate length", (unsigned long)cp->dup_len);
+    stat_print_ulong(env, "Total duplicate set length", (unsigned long)cp->dup_tlen);
+    stat_print_ulong(env, "Bytes needed for add", (unsigned long)cp->seek_size);
+    stat_print_ulong(env, "Page on which we can insert", (unsigned long)cp->seek_found_page);
+    stat_print_ulong(env, "Order", (unsigned long)cp->order);
     __db_prflags(env, NULL, cp->flags, fn, NULL, "\tInternal Flags");
 }
 

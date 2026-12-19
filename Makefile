@@ -162,6 +162,7 @@ OBJ = \
 	src/common/db_idspace.o \
 	src/common/db_log2.o \
 	src/common/db_shash.o \
+	src/common/db_stat_print.o \
 	src/common/dbt.o \
 	src/common/mkpath.o \
 	src/common/openflags.o \
