@@ -15,9 +15,6 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static void __db_msgcall(const DB_ENV *, const char *, va_list);
-static void __db_msgfile(const DB_ENV *, const char *, va_list);
-
 /*
  *	General flags checking routine.
  */
@@ -319,23 +316,6 @@ void db_real_err(const DB_ENV *dbenv, int error, db_error_set_t error_set,
     va_end(copy);
 }
 
-void db_real_msg(const DB_ENV *dbenv, const char *fmt, va_list ap)
-{
-    va_list copy;
-
-    if (dbenv != NULL && dbenv->db_msgcall != NULL) {
-        va_copy(copy, ap);
-        __db_msgcall(dbenv, fmt, copy);
-        va_end(copy);
-    }
-
-    if (dbenv == NULL || dbenv->db_msgfile != NULL || dbenv->db_msgcall == NULL) {
-        va_copy(copy, ap);
-        __db_msgfile(dbenv, fmt, copy);
-        va_end(copy);
-    }
-}
-
 /*
  *	Standard error routine.
  */
@@ -484,6 +464,48 @@ void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
 }
 
 /*
+ *	Do the message work for callback functions.
+ */
+static void __db_msgcall(const DB_ENV *dbenv, const char *fmt, va_list ap)
+{
+    char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
+
+    (void)vsnprintf(buf, sizeof(buf), fmt, ap);
+
+    dbenv->db_msgcall(dbenv, buf);
+}
+
+/*
+ *	Do the message work for FILE *s.
+ */
+static void __db_msgfile(const DB_ENV *dbenv, const char *fmt, va_list ap)
+{
+
+    FILE *fp = dbenv == NULL || dbenv->db_msgfile == NULL ? stdout : dbenv->db_msgfile;
+    (void)vfprintf(fp, fmt, ap);
+
+    (void)fprintf(fp, "\n");
+    (void)fflush(fp);
+}
+
+void db_real_msg(const DB_ENV *dbenv, const char *fmt, va_list ap)
+{
+    va_list copy;
+
+    if (dbenv != NULL && dbenv->db_msgcall != NULL) {
+        va_copy(copy, ap);
+        __db_msgcall(dbenv, fmt, copy);
+        va_end(copy);
+    }
+
+    if (dbenv == NULL || dbenv->db_msgfile != NULL || dbenv->db_msgcall == NULL) {
+        va_copy(copy, ap);
+        __db_msgfile(dbenv, fmt, copy);
+        va_end(copy);
+    }
+}
+
+/*
  *	Standard DB stat message routine.
  */
 void __db_msg(const ENV *env, const char *fmt, ...)
@@ -510,30 +532,6 @@ __db_repmsg(const ENV *env, const char *fmt, ...)
     va_end(ap);
 }
 
-/*
- *	Do the message work for callback functions.
- */
-static void __db_msgcall(const DB_ENV *dbenv, const char *fmt, va_list ap)
-{
-    char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
-
-    (void)vsnprintf(buf, sizeof(buf), fmt, ap);
-
-    dbenv->db_msgcall(dbenv, buf);
-}
-
-/*
- *	Do the message work for FILE *s.
- */
-static void __db_msgfile(const DB_ENV *dbenv, const char *fmt, va_list ap)
-{
-
-    FILE *fp = dbenv == NULL || dbenv->db_msgfile == NULL ? stdout : dbenv->db_msgfile;
-    (void)vfprintf(fp, fmt, ap);
-
-    (void)fprintf(fp, "\n");
-    (void)fflush(fp);
-}
 
 /*
  * report internal error
