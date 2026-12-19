@@ -1,5 +1,7 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <unistd.h>
+
 /*-
  * See the file LICENSE for redistribution information.
  *

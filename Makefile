@@ -178,6 +178,7 @@ OBJ = \
 	src/db/crdel_auto.o \
 	src/db/crdel_autop.o \
 	src/db/crdel_rec.o \
+	src/db/db.o\
 	src/db/db_am.o \
 	src/db/db_auto.o \
 	src/db/db_autop.o \

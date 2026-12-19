@@ -1,4 +1,11 @@
+<<<<<<< HEAD
 #include "dbinc/db_env.h"
+=======
+#include <stdint.h>
+
+#include "dbinc/db_env.h"
+#include "dbinc/db_forwards.h"
+>>>>>>> 8f2cd4d89 (Slashing the monster)
 
 uint32_t backup_isset_flags(const DB_BACKUP *backup, uint32_t mask)
 {
@@ -93,4 +100,3 @@ void dblist_remove(struct __dblist *head, DB *elem)
         head->tqh_last = elem->dblistlinks.tqe_prev;
     *elem->dblistlinks.tqe_prev = elem->dblistlinks.tqe_next;
 }
-

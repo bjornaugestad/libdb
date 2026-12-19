@@ -191,6 +191,5 @@ void dblist_insert_head(struct __dblist *head, DB *elem);
 
 void dblist_insert_after(struct __dblist *head, DB *after, DB *elem);
 
-void dblist_remove(struct __dblist *head, DB *elem);
 
 #endif /* _DB_ENV_H_ */
