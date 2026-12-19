@@ -10,8 +10,6 @@
 
 #include "db_int.h"
 
-static REPMGR_MESSAGE *available_work(ENV *);
-
 /*
  * Deallocates memory used by all messages on the queue.
  */
@@ -34,38 +32,6 @@ int __repmgr_queue_destroy(ENV *env)
         }
         free(m);
     }
-    return ret;
-}
-
-/*
- * Get the first input message from the queue and return it to the caller.  The
- * caller hereby takes responsibility for the entire message buffer, and should
- * free it when done.
- *
- * Caller must hold mutex.
- */
-int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
-{
-    REPMGR_MESSAGE *m;
-
-    int ret = 0;
-    DB_REP *db_rep = env->env_rep_handle;
-
-    while ((m = available_work(env)) == NULL && db_rep->repmgr_status == running &&
-           !th->quit_requested) {
-        ret = pthread_cond_wait(&db_rep->msg_avail, db_rep->mutex);
-        if (ret != 0)
-            goto err;
-    }
-    if (db_rep->repmgr_status == stopped || th->quit_requested)
-        ret = DB_REP_UNAVAIL;
-    else {
-        STAILQ_REMOVE(&db_rep->input_queue.header, m, __repmgr_message, entries);
-        db_rep->input_queue.size--;
-        *msgp = m;
-    }
-
-err:
     return ret;
 }
 
@@ -98,6 +64,38 @@ static REPMGR_MESSAGE *available_work(ENV *env)
             return m;
     }
     return NULL;
+}
+
+/*
+ * Get the first input message from the queue and return it to the caller.  The
+ * caller hereby takes responsibility for the entire message buffer, and should
+ * free it when done.
+ *
+ * Caller must hold mutex.
+ */
+int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
+{
+    REPMGR_MESSAGE *m;
+
+    int ret = 0;
+    DB_REP *db_rep = env->env_rep_handle;
+
+    while ((m = available_work(env)) == NULL && db_rep->repmgr_status == running &&
+           !th->quit_requested) {
+        ret = pthread_cond_wait(&db_rep->msg_avail, db_rep->mutex);
+        if (ret != 0)
+            goto err;
+    }
+    if (db_rep->repmgr_status == stopped || th->quit_requested)
+        ret = DB_REP_UNAVAIL;
+    else {
+        STAILQ_REMOVE(&db_rep->input_queue.header, m, __repmgr_message, entries);
+        db_rep->input_queue.size--;
+        *msgp = m;
+    }
+
+err:
+    return ret;
 }
 
 /*
