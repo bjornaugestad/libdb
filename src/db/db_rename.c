@@ -42,7 +42,8 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     txn_local = 0;
     handle_check = 0;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->dbrename");
+    if (!env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->dbrename", 0);
 
     /*
      * The actual argument checking is simple, do it inline, outside of

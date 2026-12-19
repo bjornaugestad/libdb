@@ -40,6 +40,11 @@ void env_clear_flags(ENV *env, uint32_t mask)
     env->flags &= ~mask;
 }
 
+bool env_open_called(const ENV *env)
+{
+    return env_isset_flags(env, ENV_OPEN_CALLED) != 0;
+}
+
 bool env_alive_on(const ENV *env)
 {
     return env->env_dbenv->is_alive != NULL;

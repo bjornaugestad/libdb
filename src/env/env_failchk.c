@@ -32,7 +32,8 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->failchk");
+    if (!env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->failchk", 0);
 
     /*
      * ENV->failchk requires self and is-alive functions.  We

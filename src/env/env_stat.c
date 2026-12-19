@@ -43,7 +43,8 @@ int __env_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->stat_print");
+    if (!env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->stat_print", 0);
 
     if ((ret = __db_fchk(env, "DB_ENV->stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR | DB_STAT_SUBSYSTEM)) != 0)

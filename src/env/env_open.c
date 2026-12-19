@@ -71,7 +71,8 @@ int __env_open_pp(DB_ENV *dbenv, const char *db_home, uint32_t flags, int mode)
     int ret;
 
     ENV *env = dbenv->env;
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->open");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->open", 1);
 
 #undef OKFLAGS
 #define OKFLAGS                                                                                    \
@@ -355,7 +356,8 @@ int __env_remove(DB_ENV *dbenv, const char *db_home, uint32_t flags)
     if ((ret = __db_fchk(env, "DB_ENV->remove", flags, OKFLAGS)) != 0)
         return ret;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->remove");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->remove", 1);
 
     ret = __env_config(dbenv, db_home, &flags, 0);
     if (ret != 0)
@@ -893,7 +895,8 @@ int __env_get_open_flags(DB_ENV *dbenv, uint32_t *flagsp)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_open_flags");
+    if (!env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->get_open_flags", 0);
 
     *flagsp = env->env_open_flags;
     return 0;

@@ -192,7 +192,8 @@ int __cdsgroup_begin_pp(DB_ENV *dbenv, DB_TXN **txnpp)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "cdsgroup_begin");
+    if (!env_open_called(env))
+        return __db_mi_open(env, "cdsgroup_begin", 0);
     if (!env_cdb_locking(env))
         return (__env_not_config(env, "cdsgroup_begin", DB_INIT_CDB));
 

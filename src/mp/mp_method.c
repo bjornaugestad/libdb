@@ -400,7 +400,8 @@ int __memp_set_mp_pagesize(DB_ENV *dbenv, uint32_t mp_pagesize)
     ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_pagesize");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_mp_pagesize", 1);
 
     dbenv->mp_pagesize = mp_pagesize;
     return 0;
@@ -433,7 +434,8 @@ int __memp_set_mp_tablesize(DB_ENV *dbenv, uint32_t mp_tablesize)
     ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_tablesize");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_mp_tablesize", 1);
 
     dbenv->mp_tablesize = mp_tablesize;
     return 0;
@@ -466,7 +468,8 @@ int __memp_set_mp_mtxcount(DB_ENV *dbenv, uint32_t mp_mtxcount)
     ENV *env = dbenv->env;
 
     ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_mmapsize", DB_INIT_MPOOL);
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mp_mtxcount");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_mp_mtxcount", 1);
 
     dbenv->mp_mtxcount = mp_mtxcount;
     return 0;

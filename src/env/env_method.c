@@ -67,7 +67,8 @@ static int __env_get_home(DB_ENV *dbenv, const char **homep)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_home");
+    if (!env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->get_home", 0);
     *homep = env->env_db_home;
 
     return 0;
@@ -239,7 +240,8 @@ static int __env_set_app_dispatch(DB_ENV *dbenv,
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_app_dispatch");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_app_dispatch", 1);
 
     dbenv->app_dispatch = app_dispatch;
     return 0;
@@ -729,7 +731,8 @@ int __env_set_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t count)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_memory_init");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_memory_init", 1);
     switch (type) {
     case DB_MEM_LOCK:
         dbenv->lk_init = count;
@@ -778,7 +781,8 @@ int __env_set_memory_max(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_memory_max");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_memory_max", 1);
 
     /*
      * If they are asking for 4GB exactly on a 32 bit platform, they
@@ -836,7 +840,8 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_encrypt");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_encrypt", 1);
 #define OK_CRYPTO_FLAGS (DB_ENCRYPT_AES)
 
     if (flags != 0 && flags_isset(flags, ~OK_CRYPTO_FLAGS))
@@ -968,18 +973,19 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
         }
     }
 
-    if (flags_isset(flags, DB_CDB_ALLDB))
-        ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_flags: DB_CDB_ALLDB");
+    if (flags_isset(flags, DB_CDB_ALLDB) && env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_flags: DB_CDB_ALLDB", 1);
     if (flags_isset(flags, DB_PANIC_ENVIRONMENT)) {
-        ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->set_flags: DB_PANIC_ENVIRONMENT");
+        if (!env_open_called(env))
+            return __db_mi_open(env, "DB_ENV->set_flags: DB_PANIC_ENVIRONMENT", 0);
         if (on) {
             __db_errx(env, DB_STR("1558", "Environment panic set"));
             (void)__env_panic(env, DB_RUNRECOVERY);
         } else
             __env_panic_set(env, 0);
     }
-    if (flags_isset(flags, DB_REGION_INIT))
-        ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_flags: DB_REGION_INIT");
+    if (flags_isset(flags, DB_REGION_INIT) && env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_flags: DB_REGION_INIT", 1);
 
     /*
      * DB_LOG_IN_MEMORY, DB_TXN_NOSYNC and DB_TXN_WRITE_NOSYNC are
@@ -1084,7 +1090,8 @@ int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
     int ret;
 
     ENV *env = dbenv->env;
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->add_data_dir");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->add_data_dir", 1);
 
     /*
      * The array is NULL-terminated so it can be returned by get_data_dirs
@@ -1148,7 +1155,8 @@ int __env_set_metadata_dir(DB_ENV *dbenv, const char *dir)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_metadata_dir");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_metadata_dir", 1);
 
     /* If metadata_dir is not already on data_dir list, add it. */
     for (i = 0; i < dbenv->data_next; i++)
@@ -1184,7 +1192,8 @@ int __env_set_intermediate_dir_mode(DB_ENV *dbenv, const char *mode)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_intermediate_dir_mode");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_intermediate_dir_mode", 1);
 
 #define __SETMODE(offset, valid_ch, mask)                                                          \
     {                                                                                              \
@@ -1289,7 +1298,8 @@ int __env_set_thread_count(DB_ENV *dbenv, uint32_t count)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_thread_count");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_thread_count", 1);
     dbenv->thr_max = count;
 
     return 0;
@@ -1345,7 +1355,8 @@ int __env_set_shm_key(DB_ENV *dbenv, long shm_key /* !!!: really a key_t. */)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_shm_key");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_shm_key", 1);
 
     dbenv->shm_key = shm_key;
     return 0;

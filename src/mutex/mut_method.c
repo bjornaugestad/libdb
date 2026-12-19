@@ -119,7 +119,8 @@ int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_align");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_mutex_align", 1);
 
     if (align < _Alignof(DB_MUTEX) || !is_power_of_two_or_zero(align)) {
         __db_errx(
@@ -155,7 +156,8 @@ int __mutex_set_increment(DB_ENV *dbenv, uint32_t increment)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_increment");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_mutex_increment", 1);
 
     dbenv->mutex_cnt = 0;
     dbenv->mutex_inc = increment;
@@ -186,7 +188,8 @@ int __mutex_set_init(DB_ENV *dbenv, uint32_t init)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_init");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_mutex_init", 1);
 
     dbenv->mutex_cnt = init;
     dbenv->mutex_inc = 0;
@@ -217,7 +220,8 @@ int __mutex_set_max(DB_ENV *dbenv, uint32_t max)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_max");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_mutex_max", 1);
 
     dbenv->mutex_max = max;
     dbenv->mutex_inc = 0;

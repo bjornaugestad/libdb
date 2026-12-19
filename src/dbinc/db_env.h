@@ -178,11 +178,12 @@ void env_set_flags(ENV *env, uint32_t mask);
 
 void env_clear_flags(ENV *env, uint32_t mask);
 
-/* Predicates for configured environment subsystems. */
+/* Predicates for environment state and configured subsystems. */
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
+bool env_open_called(const ENV *env);
 bool env_alive_on(const ENV *env);
 uint32_t env_cdb_locking(const ENV *env);
 bool env_crypto_on(const ENV *env);

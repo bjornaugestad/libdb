@@ -30,7 +30,8 @@ int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->lsn_reset");
+    if (!env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->lsn_reset", 0);
 
     /*
      * !!!

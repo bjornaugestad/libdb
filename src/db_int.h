@@ -406,15 +406,6 @@ typedef enum {
     (!f_isset((dbc)->flags, DBC_OPD) &&					\
         !env_cdb_locking((dbc)->env) && env_locking_on((dbc)->env))
 
-/* Initialization methods are often illegal before/after open is called. */
-#define	ENV_ILLEGAL_AFTER_OPEN(env, name)				\
-    if (env_isset_flags((env), ENV_OPEN_CALLED))				\
-        return (__db_mi_open(env, name, 1));
-
-#define	ENV_ILLEGAL_BEFORE_OPEN(env, name)				\
-    if (!env_isset_flags((env), ENV_OPEN_CALLED))				\
-        return (__db_mi_open(env, name, 0));
-
 /* We're not actually user hostile, honest. */
 #define	ENV_REQUIRES_CONFIG(env, handle, i, flags)			\
     if (handle == NULL)						\

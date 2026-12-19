@@ -567,7 +567,7 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
 /*
  *	The same getters after DB_ENV->open: each now reads the shared region
  *	instead of the handle, which is the other half of the branch.  Plus the
- *	post-open-illegal setters (ENV_ILLEGAL_AFTER_OPEN), which is a branch
+ *	setters that reject calls after open, which is a branch
  *	present in nearly every setter and never exercised by a Tcl test
  *	(a Tcl test sets everything before open, as an application should).
  */
@@ -646,7 +646,7 @@ static void env_getters_post_open(dbenv) DB_ENV *dbenv;
     }
 
     /*
-     * --- ENV_ILLEGAL_AFTER_OPEN: these setters must refuse now.  This is
+     * --- These setters must refuse calls after open.  This is
      * the branch every setter has and no Tcl test reaches.
      *
      * NOTE: not every setter is guarded.  set_cachesize and set_data_len

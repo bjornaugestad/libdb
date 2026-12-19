@@ -91,7 +91,8 @@ int __lock_set_lk_conflicts(DB_ENV *dbenv, uint8_t *lk_conflicts, int lk_modes)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_conflicts");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lk_conflicts", 1);
 
     if (dbenv->lk_conflicts != NULL) {
         free(dbenv->lk_conflicts);
@@ -212,7 +213,8 @@ int __lock_set_lk_max_locks(DB_ENV *dbenv, uint32_t lk_max)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_max_locks");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lk_max_locks", 1);
 
     dbenv->lk_max = lk_max;
     return 0;
@@ -241,7 +243,8 @@ int __lock_set_lk_max_lockers(DB_ENV *dbenv, uint32_t lk_max)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_max_lockers");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lk_max_lockers", 1);
 
     dbenv->lk_max_lockers = lk_max;
     return 0;
@@ -270,7 +273,8 @@ int __lock_set_lk_max_objects(DB_ENV *dbenv, uint32_t lk_max)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_max_objects");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lk_max_objects", 1);
 
     dbenv->lk_max_objects = lk_max;
     return 0;
@@ -298,7 +302,8 @@ int __lock_set_lk_partitions(DB_ENV *dbenv, uint32_t lk_partitions)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_partitions");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lk_partitions", 1);
 
     dbenv->lk_partitions = lk_partitions;
     return 0;
@@ -326,7 +331,8 @@ int __lock_set_lk_tablesize(DB_ENV *dbenv, uint32_t lk_tablesize)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lk_tablesize");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lk_tablesize", 1);
 
     dbenv->object_t_size = lk_tablesize;
     return 0;

@@ -531,7 +531,8 @@ int __memp_set_cache_max(DB_ENV *dbenv, uint32_t max_gbytes, uint32_t max_bytes)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_cache_max");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_cache_max", 1);
     dbenv->mp_max_gbytes = max_gbytes;
     dbenv->mp_max_bytes = max_bytes;
 

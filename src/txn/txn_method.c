@@ -60,7 +60,8 @@ int __txn_set_tx_max(DB_ENV *dbenv, uint32_t tx_max)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_tx_max");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_tx_max", 1);
 
     dbenv->tx_max = tx_max;
     return 0;
@@ -80,7 +81,8 @@ int __txn_set_tx_timestamp(DB_ENV *dbenv, time_t *timestamp)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_tx_timestamp");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_tx_timestamp", 1);
 
     dbenv->tx_timestamp = *timestamp;
     return 0;

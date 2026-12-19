@@ -70,7 +70,8 @@ int __log_set_lg_bsize(DB_ENV *dbenv, uint32_t lg_bsize)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lg_bsize");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lg_bsize", 1);
 
     dbenv->lg_bsize = lg_bsize;
     return 0;
@@ -201,7 +202,8 @@ int __log_set_lg_regionmax(DB_ENV *dbenv, uint32_t lg_regionmax)
 
     ENV *env = dbenv->env;
 
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_lg_regionmax");
+    if (env_open_called(env))
+        return __db_mi_open(env, "DB_ENV->set_lg_regionmax", 1);
 
     /* Let's not be silly. */
     if (lg_regionmax != 0 && lg_regionmax < LG_BASE_REGION_SIZE) {
@@ -342,8 +344,9 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
 
     if (env_logging_on(env)) {
         if (!in_open && flags_isset(flags, DB_LOG_IN_MEMORY) &&
-            ((LOG *)dblp->reginfo.primary)->db_log_inmemory == 0)
-            ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->log_set_config: DB_LOG_IN_MEMORY");
+            ((LOG *)dblp->reginfo.primary)->db_log_inmemory == 0 &&
+            env_open_called(env))
+            return __db_mi_open(env, "DB_ENV->log_set_config: DB_LOG_IN_MEMORY", 1);
         __log_set_flags(env, flags, on);
         mapped_flags = 0;
         __env_map_flags(LogMap, sizeof(LogMap), &flags, &mapped_flags);
