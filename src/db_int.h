@@ -28,6 +28,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -70,14 +71,20 @@ extern "C" {
  */
 #define	NOP_STATEMENT	do { } while (0)
 
-/* Test for a power-of-two (tests true for zero, which doesn't matter here). */
-#define	POWER_OF_TWO(x)	(((x) & ((x) - 1)) == 0)
+/* Zero is accepted for existing in-memory mpool files. */
+static inline bool is_power_of_two_or_zero(uintmax_t value)
+{
+    return (value & (value - 1)) == 0;
+}
 
 /* Test for valid page sizes. */
 #define	DB_MIN_PGSIZE	0x000200	/* Minimum page size (512). */
 #define	DB_MAX_PGSIZE	0x010000	/* Maximum page size (65536). */
-#define	IS_VALID_PAGESIZE(x)						\
-    (POWER_OF_TWO(x) && (x) >= DB_MIN_PGSIZE && ((x) <= DB_MAX_PGSIZE))
+static inline bool is_valid_pagesize(uintmax_t value)
+{
+    return value >= DB_MIN_PGSIZE && value <= DB_MAX_PGSIZE &&
+        is_power_of_two_or_zero(value);
+}
 
 /* Minimum number of pages cached, by default. */
 #define	DB_MINPAGECACHE	16
@@ -708,13 +715,30 @@ typedef struct __dbpginfo {
 /*******************************************************
  * Txn.
  *******************************************************/
-#define	DB_NONBLOCK(C)	((C)->txn != NULL && f_isset(((C)->txn)->flags, TXN_NOWAIT))
-#define	NOWAIT_FLAG(txn) \
-    ((txn) != NULL && f_isset(((txn))->flags, TXN_NOWAIT) ? DB_LOCK_NOWAIT : 0)
-#define	IS_REAL_TXN(txn)						\
-    ((txn) != NULL && !f_isset((txn)->flags, TXN_FAMILY))
-#define	IS_SUBTRANSACTION(txn)						\
-    ((txn) != NULL && (txn)->parent != NULL)
+static inline bool txn_is_nowait(const DB_TXN *txn)
+{
+    return txn != NULL && (txn->flags & TXN_NOWAIT) != 0;
+}
+
+static inline bool dbc_is_nonblocking(const DBC *dbc)
+{
+    return txn_is_nowait(dbc->txn);
+}
+
+static inline uint32_t txn_nowait_flag(const DB_TXN *txn)
+{
+    return txn_is_nowait(txn) ? DB_LOCK_NOWAIT : 0;
+}
+
+static inline bool txn_is_real(const DB_TXN *txn)
+{
+    return txn != NULL && (txn->flags & TXN_FAMILY) == 0;
+}
+
+static inline bool txn_is_subtransaction(const DB_TXN *txn)
+{
+    return txn != NULL && txn->parent != NULL;
+}
 
 /* Checks for existence of an XA transaction in access method interfaces. */
 #define	XA_CHECK_TXN(ip, txn) 						\

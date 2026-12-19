@@ -64,7 +64,7 @@ int __db_truncate_pp(struct db *dbp, DB_TXN *txn, uint32_t *countp, uint32_t fla
 #endif
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }

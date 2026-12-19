@@ -287,7 +287,7 @@ int __ham_dup_convert(DBC *dbc)
 finish:
         if (ret == 0) {
             /* Update any other cursors. */
-            if (hcs != NULL && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
+            if (hcs != NULL && DBC_LOGGING(dbc) && txn_is_subtransaction(dbc->txn)) {
                 ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->common.page),
                                            page_get_pgno(dp), hcp->common.indx, 0);
                 if (ret != 0)
@@ -319,7 +319,7 @@ finish:
                 break;
 
             /* Update any other cursors */
-            if (hcs != NULL && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
+            if (hcs != NULL && DBC_LOGGING(dbc) && txn_is_subtransaction(dbc->txn)) {
                 ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->common.page),
                                            page_get_pgno(dp), hcp->common.indx, i);
                 if (ret != 0)
@@ -812,7 +812,7 @@ static int __hamc_chgpg(DBC *dbc, db_pgno_t old_pgno, uint32_t old_index, db_pgn
 
     struct db *dbp = dbc->dbp;
 
-    args.my_txn = IS_SUBTRANSACTION(dbc->txn) ? dbc->txn : NULL;
+    args.my_txn = txn_is_subtransaction(dbc->txn) ? dbc->txn : NULL;
     args.new_pgno = new_pgno;
     args.new_index = new_index;
 

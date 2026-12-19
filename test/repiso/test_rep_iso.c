@@ -546,7 +546,7 @@ static int run_master(const char *home, int port)
  *	Retry struct db->open until apply has created the file.
  *
  *	The open happens INSIDE a transaction on purpose.  __db_open sets
- *	DB_AM_TXN only when IS_REAL_TXN(txn) (src/db/db_open.c), and without
+ *	DB_AM_TXN only when txn_is_real(txn) (src/db/db_open.c), and without
  *	DB_AM_TXN every later txn-scoped get is rejected with "Transaction
  *	specified for a non-transactional database" -- which would silently
  *	turn the reader into a non-transactional one holding no lock at all,

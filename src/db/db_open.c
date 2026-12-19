@@ -96,7 +96,7 @@ int __db_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
     if (flags_isset(flags, DB_READ_UNCOMMITTED))
         f_set(&dbp->flags, DB_AM_READ_UNCOMMITTED);
 
-    if (IS_REAL_TXN(txn))
+    if (txn_is_real(txn))
         f_set(&dbp->flags, DB_AM_TXN);
 
     /* Fill in the type. */
@@ -256,7 +256,7 @@ int __db_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
      */
     if (!f_isset(dbp->flags, DB_AM_RECOVER) && (fname != NULL || dname != NULL) &&
         lock_isset(&dbp->handle_lock)) {
-        if (IS_REAL_TXN(txn))
+        if (txn_is_real(txn))
             ret = __txn_lockevent(env, txn, dbp, &dbp->handle_lock, dbp->locker);
         else if (env_locking_on(env) && !f2_isset(dbp, DB2_AM_EXCL))
             /*

@@ -648,7 +648,7 @@ creat2:
 
     if (name != NULL &&
         (ret = __fop_lock_handle(env, dbp, locker, DB_LOCK_WRITE, NULL,
-                                 NOWAIT_FLAG(txn) |
+                                 txn_nowait_flag(txn) |
                                      (f2_isset(dbp, DB2_AM_NOWAIT) ? DB_LOCK_NOWAIT : 0))) != 0)
         goto err;
     if (tmpname != NULL && tmpname != name &&
@@ -736,7 +736,7 @@ static int __fop_set_pgsize(struct db *dbp, DB_FH *fhp, const char *name)
      * we want a multiple of the sector size as well.  If the value
      * we got out of __os_ioinfo looks bad, use a default instead.
      */
-    if (!IS_VALID_PAGESIZE(iopsize))
+    if (!is_valid_pagesize(iopsize))
         iopsize = DB_DEF_IOSIZE;
 
     dbp->pgsize = iopsize;
@@ -825,7 +825,7 @@ retry:
                  ? DB_LOCK_WRITE
                  : DB_LOCK_READ;
     if ((ret = __fop_lock_handle(env, dbp, txn == NULL ? dbp->locker : txn->locker, lkmode, NULL,
-                                 NOWAIT_FLAG(txn) |
+                                 txn_nowait_flag(txn) |
                                      (f2_isset(dbp, DB2_AM_NOWAIT) ? DB_LOCK_NOWAIT : 0))) != 0)
         goto err;
 
@@ -887,7 +887,7 @@ err:
      * before we register this event, we'd better remove any
      * events that we've already registered for the master.
      */
-    if (!f_isset(dbp->flags, DB_AM_RECOVER) && IS_REAL_TXN(txn)) {
+    if (!f_isset(dbp->flags, DB_AM_RECOVER) && txn_is_real(txn)) {
         /* Unregister old master events. */
         __txn_remlock(env, txn, &mdbp->handle_lock, DB_LOCK_INVALIDID);
 
@@ -931,7 +931,7 @@ int __fop_remove_setup( struct db *dbp, DB_TXN *txn, const char *name, uint32_t 
     /* Create locker if necessary. */
 retry:
     if (env_locking_on(env)) {
-        if (IS_REAL_TXN(txn))
+        if (txn_is_real(txn))
             dbp->locker = txn->locker;
         else if (dbp->locker == DB_LOCK_INVALIDID) {
             if ((ret = __lock_id(env, NULL, &dbp->locker)) != 0)
@@ -1531,7 +1531,7 @@ retry:
                             dflags);
     if (ret != 0)
         goto err;
-    if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, NOWAIT_FLAG(txn))) !=
+    if ((ret = __fop_lock_handle(env, tmpdbp, locker, DB_LOCK_WRITE, &elock, txn_nowait_flag(txn))) !=
         0)
         goto err;
 

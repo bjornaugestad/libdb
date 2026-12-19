@@ -131,7 +131,7 @@ int __db_cursor_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbty
      * page duplicate cursor.  If we knew this cursor will not be used in
      * an update, we could avoid this, but we don't have that information.
      */
-    if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE) && !f_isset(dbp->flags, DB_AM_RECOVER) &&
+    if (txn_is_real(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE) && !f_isset(dbp->flags, DB_AM_RECOVER) &&
         dbp->log_filename != NULL && !IS_REP_CLIENT(env) &&
         !(__db_fname_cache() && __txn_fname_recorded(env, txn, dbp->log_filename))) {
         if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
@@ -375,7 +375,7 @@ int __db_cursor_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbty
     */
     if (f2_isset(dbp, DB2_AM_EXCL)) {
         f_set(&dbc->flags, DBC_DONTLOCK);
-        if (IS_REAL_TXN(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE)) {
+        if (txn_is_real(txn) && !flags_isset(flags, DBC_OPD | DBC_DUPLICATE)) {
             /*
              * Exclusive databases can only have one active
              * transaction at a time since there are no internal

@@ -305,7 +305,7 @@ static int __db_join_close_pp(DBC *dbc)
     ENV_ENTER(env, ip);
 
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(dbc->txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(dbc->txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -381,7 +381,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     ENV_ENTER(env, ip);
 
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(dbc->txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(dbc->txn))) != 0) {
         handle_check = 0;
         goto err;
     }

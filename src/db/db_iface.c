@@ -85,7 +85,7 @@ int __db_associate_pp(struct db *dbp, DB_TXN *txn, struct db *sdbp,
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -266,7 +266,7 @@ int __db_cursor_pp(struct db *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
     /* Check for replication block. */
     rep_blocked = 0;
     if (IS_ENV_REPLICATED(env)) {
-        if (!IS_REAL_TXN(txn)) {
+        if (!txn_is_real(txn)) {
             ret = __op_rep_enter(env, 0, 1);
             if (ret != 0)
                 goto err;
@@ -440,7 +440,7 @@ int __db_del_pp(struct db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -621,7 +621,7 @@ int __db_get_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -938,7 +938,7 @@ int db_get_multiple(struct db *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *ret
 
     /* Check for replication block -- once for the whole batch. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -1031,7 +1031,7 @@ int __db_join_pp(struct db *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(primary, 1, 0, IS_REAL_TXN(curslist[0]->txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(primary, 1, 0, txn_is_real(curslist[0]->txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -1109,7 +1109,7 @@ int __db_key_range_pp(struct db *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, u
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -1192,7 +1192,7 @@ int __db_open_pp(struct db *dbp, DB_TXN *txn, const char *fname, const char *dna
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -1267,7 +1267,7 @@ int __db_open_pp(struct db *dbp, DB_TXN *txn, const char *fname, const char *dna
      * cleans up.
      */
 txnerr:
-    if (ret != 0 && !IS_REAL_TXN(txn)) {
+    if (ret != 0 && !txn_is_real(txn)) {
         remove_me = (f_isset(dbp->flags, DB_AM_CREATED) && (fname != NULL || dname != NULL)) ? 1 : 0;
         if (f_isset(dbp->flags, DB_AM_CREATED_MSTR) || (dname == NULL && remove_me))
             /* Remove file. */
@@ -1396,7 +1396,7 @@ static int __db_open_arg(struct db *dbp, DB_TXN *txn, const char *fname, const c
     }
 
     /* DB_MULTIVERSION requires a database configured for transactions. */
-    if (flags_isset(flags, DB_MULTIVERSION) && !IS_REAL_TXN(txn)) {
+    if (flags_isset(flags, DB_MULTIVERSION) && !txn_is_real(txn)) {
         __db_errx(env, DB_STR("0597", "DB_MULTIVERSION illegal without a transaction specified"));
         return EINVAL;
     }
@@ -1472,7 +1472,7 @@ int __db_pget_pp(struct db *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, u
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -1634,7 +1634,7 @@ int __db_put_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -1827,7 +1827,7 @@ int __db_compact_pp(struct db *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPA
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -2020,7 +2020,7 @@ int __dbc_close_pp(DBC *dbc)
     ENV_ENTER(env, ip);
 
     /* Check for replication block. */
-    handle_check = !IS_REAL_TXN(dbc->txn) && IS_ENV_REPLICATED(env);
+    handle_check = !txn_is_real(dbc->txn) && IS_ENV_REPLICATED(env);
 
     /* Unregister the cursor from its transaction, regardless of ret. */
     if (txn != NULL) {

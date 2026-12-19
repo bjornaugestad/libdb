@@ -121,7 +121,7 @@ int __mutex_set_align(DB_ENV *dbenv, uint32_t align)
 
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_mutex_align");
 
-    if (align < _Alignof(DB_MUTEX) || !POWER_OF_TWO(align)) {
+    if (align < _Alignof(DB_MUTEX) || !is_power_of_two_or_zero(align)) {
         __db_errx(
             env,
             DB_STR("2018",

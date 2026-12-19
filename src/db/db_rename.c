@@ -92,7 +92,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
          */
         lock_init(&dbp->handle_lock);
         dbp->locker = NULL;
-    } else if (IS_REAL_TXN(txn)) {
+    } else if (txn_is_real(txn)) {
         /*
          * We created this handle locally so we need to close it and
          * clean it up.  Unfortunately, it's holding transactional
@@ -253,7 +253,7 @@ int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
      * create a temporary object as a placeholder.  This is all
      * taken care of in the fop layer.
      */
-    if (IS_REAL_TXN(txn)) {
+    if (txn_is_real(txn)) {
         ret = __fop_dummy(dbp, txn, old, newname);
         if (ret != 0)
             goto err;
@@ -316,7 +316,7 @@ static int __db_subdb_rename(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, co
     memcpy(dbp->fileid, ((DBMETA *)meta)->uid, DB_FILE_ID_LEN);
     if ((ret = __fop_lock_handle(env, dbp,
                                  (mdbp->cur_locker != NULL) ? mdbp->cur_locker : mdbp->locker,
-                                 DB_LOCK_WRITE, NULL, NOWAIT_FLAG(txn))) != 0)
+                                 DB_LOCK_WRITE, NULL, txn_nowait_flag(txn))) != 0)
         goto err;
 
     ret = __memp_fput(mdbp->mpf, ip, meta, dbp->priority);

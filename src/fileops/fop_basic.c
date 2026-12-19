@@ -118,7 +118,7 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
     if (ret != 0)
         goto err;
 
-    if (!IS_REAL_TXN(txn)) {
+    if (!txn_is_real(txn)) {
         if (fileid != NULL && (ret = __memp_nameop(env, fileid, NULL, real_name, NULL, 0)) != 0)
             goto err;
     } else {

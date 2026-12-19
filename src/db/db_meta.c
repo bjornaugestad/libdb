@@ -1024,7 +1024,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
      * If the transaction enclosing this cursor has DB_LOCK_NOWAIT set,
      * pass that along to the lock call.
      */
-    if (DB_NONBLOCK(dbc))
+    if (dbc_is_nonblocking(dbc))
         lkflags |= DB_LOCK_NOWAIT;
 
     /*
@@ -1043,7 +1043,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
             0) {
             if (f_isset((dbp->mpf->mfp)->flags, MP_DATABASE_LOCKING)) {
                 f_set(&dbc->flags, DBC_DONTLOCK);
-                if (!IS_REAL_TXN(txn))
+                if (!txn_is_real(txn))
                     dbc->mylock = *lockp;
                 lock_init(&(*lockp));
                 return 0;

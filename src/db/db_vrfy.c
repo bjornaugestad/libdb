@@ -552,7 +552,7 @@ static int __db_vrfy_pagezero(struct db *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, cons
      */
     if (swapped)
         M_32_SWAP(meta->pagesize);
-    if (IS_VALID_PAGESIZE(meta->pagesize))
+    if (is_valid_pagesize(meta->pagesize))
         dbp->pgsize = meta->pagesize;
     else {
         isbad = 1;
@@ -564,7 +564,7 @@ static int __db_vrfy_pagezero(struct db *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, cons
          * If the user-supplied one is reasonable,
          * use it;  else, guess.
          */
-        if (!IS_VALID_PAGESIZE(dbp->pgsize))
+        if (!is_valid_pagesize(dbp->pgsize))
             dbp->pgsize = __db_guesspgsize(env, fhp);
     }
 

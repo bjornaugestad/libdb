@@ -100,7 +100,7 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
          */
         lock_init(&dbp->handle_lock);
         dbp->locker = NULL;
-    } else if (IS_REAL_TXN(txn)) {
+    } else if (txn_is_real(txn)) {
         /*
          * We created this handle locally so we need to close it
          * and clean it up.  Unfortunately, it's holding transactional
@@ -228,7 +228,7 @@ int __db_remove_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
     }
 
     /* Handle transactional file removes separately. */
-    if (IS_REAL_TXN(txn)) {
+    if (txn_is_real(txn)) {
         ret = __db_dbtxn_remove(dbp, ip, txn, name, subdb);
         goto err;
     }
@@ -317,7 +317,7 @@ int __db_inmem_remove(struct db *dbp, DB_TXN *txn, const char *name)
     if ((ret = __fop_lock_handle(env, dbp, locker, DB_LOCK_WRITE, NULL, 0)) != 0)
         return ret;
 
-    if (!IS_REAL_TXN(txn))
+    if (!txn_is_real(txn))
         ret = __memp_nameop(env, dbp->fileid, NULL, name, NULL, 1);
     else if (env_logging_on(env)) {
         if (txn != NULL && (ret = __txn_remevent(env, txn, name, dbp->fileid, 1)) != 0)

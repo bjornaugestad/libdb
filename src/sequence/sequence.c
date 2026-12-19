@@ -157,7 +157,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }
@@ -675,7 +675,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0)
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0)
         return ret;
 
     if ((seq->mtx_seq) != MUTEX_INVALID && mutex_lock(env, seq->mtx_seq, __FILE__, __LINE__) != 0)
@@ -818,7 +818,7 @@ static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(txn))) != 0) {
         handle_check = 0;
         goto err;
     }

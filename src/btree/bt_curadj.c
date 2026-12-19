@@ -175,7 +175,7 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
 
     struct db *dbp = my_dbc->dbp;
     args.adjust = adjust;
-    args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
+    args.my_txn = txn_is_subtransaction(my_dbc->txn) ? my_dbc->txn : NULL;
 
     /*
      * Adjust the cursors.  See the comment in __bam_ca_delete().
@@ -310,7 +310,7 @@ int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_p
     args.first = first;
     args.tpgno = tpgno;
     args.ti = ti;
-    args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
+    args.my_txn = txn_is_subtransaction(my_dbc->txn) ? my_dbc->txn : NULL;
 
     ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_dup_func, &found, fpgno, fi, &args);
     if (ret != 0)
@@ -393,7 +393,7 @@ static int __bam_ca_rsplit_func(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
         DB_ASSERT(env, !STD_LOCKING(dbc) ||
             dbc->internal->lock_mode != DB_LOCK_NG);
         */
-        if (IS_SUBTRANSACTION(my_dbc->txn) && dbc->txn != my_dbc->txn)
+        if (txn_is_subtransaction(my_dbc->txn) && dbc->txn != my_dbc->txn)
             *foundp = 1;
     }
     return 0;
@@ -479,7 +479,7 @@ int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgn
     args.lpgno = lpgno;
     args.rpgno = rpgno;
     args.cleft = cleft;
-    args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
+    args.my_txn = txn_is_subtransaction(my_dbc->txn) ? my_dbc->txn : NULL;
     ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_split_func, &found, ppgno, split_indx,
                                  &args);
     if (ret != 0)

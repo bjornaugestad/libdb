@@ -866,7 +866,7 @@ int __db_set_pagesize(struct db *dbp, uint32_t db_pagesize)
      * We don't want anything that's not a power-of-2, as we rely on that
      * for alignment of various types on the pages.
      */
-    if (!POWER_OF_TWO(db_pagesize)) {
+    if (!is_power_of_two_or_zero(db_pagesize)) {
         __db_errx(dbp->env, DB_STR("0511", "page sizes must be a power-of-2"));
         return EINVAL;
     }

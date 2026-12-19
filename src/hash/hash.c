@@ -1935,7 +1935,7 @@ int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
      * transactions cursors.
      */
 
-    args.my_txn = IS_SUBTRANSACTION(dbc->txn) ? dbc->txn : NULL;
+    args.my_txn = txn_is_subtransaction(dbc->txn) ? dbc->txn : NULL;
     args.len = len;
 
     switch (operation) {

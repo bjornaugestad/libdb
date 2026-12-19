@@ -66,7 +66,7 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
      * non-zero page size is only allowed if opening an existing, in-memory
      * db.
      */
-    if (!POWER_OF_TWO(pagesize) ||
+    if (!is_power_of_two_or_zero(pagesize) ||
         (pagesize == 0 &&
          (flags_isset(flags, DB_CREATE) || !fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE)))) {
         __db_errx(env, DB_STR("3033", "DB_MPOOLFILE->open: page sizes must be a power-of-2"));

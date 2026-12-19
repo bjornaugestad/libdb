@@ -1446,7 +1446,7 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
                  * code iterates through all open cursors and
                  * applies the change to all matching cursors.
                  */
-                if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
+                if (found && DBC_LOGGING(dbc) && txn_is_subtransaction(dbc->txn)) {
                     ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_CHGPG, orig_pgno,
                                                hcp->common.pgno, orig_indx, hcp->common.indx);
                     if (ret != 0)
@@ -1690,7 +1690,7 @@ next_page:
              * code iterates through all open cursors and
              * applies the change to all matching cursors.
              */
-            if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
+            if (found && DBC_LOGGING(dbc) && txn_is_subtransaction(dbc->txn)) {
                 ret = __ham_chgpg_log(dbp, dbc->txn, &from_lsn, 0, DB_HAM_SPLIT, from_pgno,
                                            page_get_pgno(to_pagep), n, dest_indx);
                 if (ret != 0)
@@ -2066,7 +2066,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                  * code iterates through all open cursors and
                  * applies the change to all matching cursors.
                  */
-                if (found && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
+                if (found && DBC_LOGGING(dbc) && txn_is_subtransaction(dbc->txn)) {
                     ret = __ham_chgpg_log(dbp, dbc->txn, &new_lsn, 0, DB_HAM_SPLIT,
                                                page_get_pgno(temp_pagep), page_get_pgno(*pp), n, dest_indx);
                     if (ret != 0)
@@ -2797,7 +2797,7 @@ static int __hamc_delpg(DBC *dbc, db_pgno_t old_pgno, db_pgno_t new_pgno, uint32
         return ret;
     args.order++;
 
-    args.my_txn = IS_SUBTRANSACTION(dbc->txn) ? dbc->txn : NULL;
+    args.my_txn = txn_is_subtransaction(dbc->txn) ? dbc->txn : NULL;
     args.op = op;
     args.new_pgno = new_pgno;
     ret = __db_walk_cursors(dbp, dbc, __hamc_delpg_setorder, &found, old_pgno, indx, &args);

@@ -1023,7 +1023,7 @@ never_opened:
         /* We may have pending trade operations on this dbp. */
         if (txn == NULL)
             txn = dbp->cur_txn;
-        if (IS_REAL_TXN(txn))
+        if (txn_is_real(txn))
             __txn_remlock(env, txn, &dbp->handle_lock, dbp->locker);
 
         /* We may be holding the handle lock; release it. */
@@ -1389,7 +1389,7 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
      *	4. multi-component path + transaction
      */
     p = __db_rpath(name);
-    if (IS_REAL_TXN(txn)) {
+    if (txn_is_real(txn)) {
         __os_unique_id(env, &id);
         if (p == NULL) /* Case 2. */
             snprintf(retp, len, "%s%x.%x", BACKUP_PREFIX, txn->txnid, id);

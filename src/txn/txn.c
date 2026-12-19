@@ -154,7 +154,7 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
     if (parent != NULL && flags_isset(flags, DB_TXN_FAMILY)) {
         __db_errx(env, DB_STR("4521", "Family transactions cannot have parents"));
         return EINVAL;
-    } else if (IS_REAL_TXN(parent) &&
+    } else if (txn_is_real(parent) &&
                ((!f_isset(parent->flags, TXN_SNAPSHOT) && flags_isset(flags, DB_TXN_SNAPSHOT)) ||
                 (!f_isset(parent->flags, TXN_SNAPSHOT_SAFE) && flags_isset(flags, DB_TXN_SERIALIZABLE)))) {
         __db_errx(env, DB_STR("4522", "Child transaction snapshot setting must match parent"));
@@ -164,7 +164,7 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
     ENV_ENTER(env, ip);
 
     /* Replication accounts for top-level transactions. */
-    rep_check = IS_ENV_REPLICATED(env) && !IS_REAL_TXN(parent) && !flags_isset(flags, DB_TXN_FAMILY);
+    rep_check = IS_ENV_REPLICATED(env) && !txn_is_real(parent) && !flags_isset(flags, DB_TXN_FAMILY);
 
     if (rep_check && (ret = __op_rep_enter(env, 0, 1)) != 0)
         goto err;
@@ -755,7 +755,7 @@ static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
     int rep_check, ret, t_ret;
 
     ENV *env = txn->mgrp->env;
-    rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && IS_REAL_TXN(txn);
+    rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
     ENV_ENTER(env, ip);
     ret = __txn_commit(txn, flags);
@@ -1152,7 +1152,7 @@ static int __txn_abort_pp(DB_TXN *txn)
     int rep_check, ret, t_ret;
 
     ENV *env = txn->mgrp->env;
-    rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && IS_REAL_TXN(txn);
+    rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
     ENV_ENTER(env, ip);
     ret = __txn_abort(txn);
@@ -1306,7 +1306,7 @@ static int __txn_discard(DB_TXN *txn, uint32_t flags __attribute__((unused)))
     int rep_check, ret, t_ret;
 
     ENV *env = txn->mgrp->env;
-    rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && IS_REAL_TXN(txn);
+    rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
     ENV_ENTER(env, ip);
     ret = __txn_discard_int(txn);
