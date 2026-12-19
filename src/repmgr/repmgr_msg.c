@@ -197,7 +197,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
      * the message header).  Convert this information into the DBT array
      * that we will pass to the user's function.
      *
-     * (See the definition of DB_MULTIPLE_INIT for a reminder of the format
+     * (See the definition of db_multiple_init for a reminder of the format
      * of a bulk buffer.)
      */
     dbt = &msg->v.appmsg.buf;

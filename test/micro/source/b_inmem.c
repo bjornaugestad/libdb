@@ -140,9 +140,9 @@ static void op_ds_bulk(unsigned int ops, unsigned int *totalp)
     TIMER_START;
     for (total = 0; ops > 0; --ops) {
         DB_BENCH_ASSERT(dbc->c_get(dbc, &key, &data, DB_FIRST | DB_MULTIPLE_KEY) == 0);
-        DB_MULTIPLE_INIT(pointer, &data);
+        pointer = db_multiple_init(&data);
         while (pointer != NULL) {
-            DB_MULTIPLE_KEY_NEXT(pointer, &data, kp, klen, dp, len);
+            db_multiple_key_next(&pointer, &data, &kp, &klen, &dp, &len);
             if (kp != NULL)
                 ++total;
         }

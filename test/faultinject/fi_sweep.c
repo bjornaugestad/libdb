@@ -320,11 +320,11 @@ int *heldp;
     key.data = bulk;
     key.ulen = 64 * 1024;
     key.flags = DB_DBT_USERMEM | DB_DBT_BULK;
-    DB_MULTIPLE_WRITE_INIT(ptr, &key);
+    ptr = db_multiple_write_init(&key);
     for (i = 0; i < NBULK; i++) {
         (void)snprintf(kbuf, sizeof(kbuf), "mkey-%06d", i);
         (void)snprintf(vbuf, sizeof(vbuf), "mval-%06d", i);
-        DB_MULTIPLE_KEY_WRITE_NEXT(ptr, &key, kbuf, strlen(kbuf) + 1, vbuf, strlen(vbuf) + 1);
+        db_multiple_key_write_next(&ptr, &key, kbuf, strlen(kbuf) + 1, vbuf, strlen(vbuf) + 1);
         if (ptr == NULL)
             break;
     }
@@ -342,9 +342,9 @@ int *heldp;
     while ((ret = dbc->get(dbc, &key, &data, DB_NEXT | DB_MULTIPLE_KEY)) == 0) {
         void *bp, *kp, *dp;
         uint32_t klen, dlen;
-        DB_MULTIPLE_INIT(bp, &data);
+        bp = db_multiple_init(&data);
         for (;;) {
-            DB_MULTIPLE_KEY_NEXT(bp, &data, kp, klen, dp, dlen);
+            db_multiple_key_next(&bp, &data, &kp, &klen, &dp, &dlen);
             if (kp == NULL)
                 break;
         }

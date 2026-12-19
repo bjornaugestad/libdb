@@ -344,8 +344,97 @@ static struct report *get_rpt(const DB_ENV *dbenv)
     return info->rpt;
 }
 
+static void test_bulk_buffers(CuTest *ct)
+{
+    /* Intentionally misalign the bulk metadata as well as the data. */
+    _Alignas(uint32_t) uint8_t buffer[65];
+    DBT bulk = {0};
+    bulk.data = buffer + 1;
+    bulk.ulen = sizeof(buffer) - 1;
+
+    void *pointer, *saved, *key, *data;
+    uint32_t keylen, len, words[3];
+    db_recno_t recno;
+
+    pointer = db_multiple_write_init(&bulk);
+    CuAssertTrue(ct, pointer != NULL && (bulk.flags & DB_DBT_BULK) != 0);
+    db_multiple_write_next(&pointer, &bulk, "ab", 3);
+    CuAssertTrue(ct, pointer != NULL);
+    memcpy(words, pointer, sizeof(words));
+    CuAssertTrue(ct, words[0] == UINT32_MAX && words[1] == 3 && words[2] == 0);
+    db_multiple_reserve_next(&pointer, &bulk, &data, 2);
+    CuAssertTrue(ct, data != NULL);
+    memcpy(data, "c", 2);
+    db_multiple_write_next(&pointer, &bulk, NULL, 0);
+    CuAssertTrue(ct, pointer != NULL);
+    saved = pointer;
+    db_multiple_reserve_next(&pointer, &bulk, &data, bulk.ulen);
+    CuAssertTrue(ct, data == NULL && pointer == saved);
+    db_multiple_write_next(&pointer, &bulk, buffer, bulk.ulen);
+    CuAssertTrue(ct, pointer == NULL);
+
+    pointer = db_multiple_init(&bulk);
+    db_multiple_next(&pointer, &bulk, &data, &len);
+    CuAssertTrue(ct, data != NULL && len == 3 && memcmp(data, "ab", len) == 0);
+    db_multiple_next(&pointer, &bulk, &data, &len);
+    CuAssertTrue(ct, data != NULL && len == 2 && memcmp(data, "c", len) == 0);
+    db_multiple_next(&pointer, &bulk, &data, &len);
+    CuAssertTrue(ct, pointer != NULL && len == 0);
+    db_multiple_next(&pointer, &bulk, &data, &len);
+    CuAssertTrue(ct, pointer == NULL && data == NULL && len == 0);
+
+    pointer = db_multiple_write_init(&bulk);
+    db_multiple_key_write_next(&pointer, &bulk, "k", 2, "v", 2);
+    CuAssertTrue(ct, pointer != NULL);
+    db_multiple_key_reserve_next(&pointer, &bulk, &key, 2, &data, 0);
+    CuAssertTrue(ct, key != NULL && data != NULL);
+    memcpy(key, "z", 2);
+    saved = pointer;
+    db_multiple_key_reserve_next(&pointer, &bulk, &key, bulk.ulen, &data, 0);
+    CuAssertTrue(ct, key == NULL && data == NULL && pointer == saved);
+
+    pointer = db_multiple_init(&bulk);
+    db_multiple_key_next(&pointer, &bulk, &key, &keylen, &data, &len);
+    CuAssertTrue(ct, key != NULL && keylen == 2 && memcmp(key, "k", keylen) == 0);
+    CuAssertTrue(ct, data != NULL && len == 2 && memcmp(data, "v", len) == 0);
+    db_multiple_key_next(&pointer, &bulk, &key, &keylen, &data, &len);
+    CuAssertTrue(ct, key != NULL && keylen == 2 && memcmp(key, "z", keylen) == 0);
+    CuAssertTrue(ct, data != NULL && len == 0);
+    db_multiple_key_next(&pointer, &bulk, &key, &keylen, &data, &len);
+    CuAssertTrue(ct, pointer == NULL && key == NULL && data == NULL);
+    CuAssertTrue(ct, keylen == 0 && len == 0);
+
+    pointer = db_multiple_recno_write_init(&bulk);
+    db_multiple_recno_write_next(&pointer, &bulk, 7, "r", 2);
+    CuAssertTrue(ct, pointer != NULL);
+    db_multiple_recno_reserve_next(&pointer, &bulk, 9, &data, 0);
+    CuAssertTrue(ct, data != NULL);
+    saved = pointer;
+    db_multiple_recno_reserve_next(&pointer, &bulk, 10, &data, bulk.ulen);
+    CuAssertTrue(ct, data == NULL && pointer == saved);
+
+    pointer = db_multiple_init(&bulk);
+    db_multiple_recno_next(&pointer, &bulk, &recno, &data, &len);
+    CuAssertTrue(ct, recno == 7 && data != NULL && len == 2);
+    CuAssertTrue(ct, memcmp(data, "r", len) == 0);
+    db_multiple_recno_next(&pointer, &bulk, &recno, &data, &len);
+    CuAssertTrue(ct, recno == 9 && data != NULL && len == 0);
+    db_multiple_recno_next(&pointer, &bulk, &recno, &data, &len);
+    CuAssertTrue(ct, pointer == NULL && recno == 0 && data == NULL && len == 0);
+
+    /* Exact fit: one terminator and two metadata words. */
+    pointer = db_multiple_write_init(&bulk);
+    db_multiple_reserve_next(&pointer, &bulk, &data,
+        bulk.ulen - 3 * sizeof(uint32_t));
+    CuAssertTrue(ct, pointer != NULL && data == bulk.data);
+    memset(data, 0xab, bulk.ulen - 3 * sizeof(uint32_t));
+    db_multiple_reserve_next(&pointer, &bulk, &data, 0);
+    CuAssertTrue(ct, data == NULL && pointer != NULL);
+}
+
 int TestChannelFeature(CuTest *ct)
 {
+    test_bulk_buffers(ct);
 /* Run this test only when replication is supported. */
 #ifdef HAVE_REPLICATION
     DB_ENV *dbenv1, *dbenv2, *dbenv3;
@@ -359,7 +448,7 @@ int TestChannelFeature(CuTest *ct)
     char *p;
     void *pointer, *vp, *buffer;
     uint8_t short_buf[4];
-    size_t sz;
+    uint32_t sz;
     int eid, ret;
     unsigned int ports[3];
 
@@ -492,15 +581,17 @@ int TestChannelFeature(CuTest *ct)
     printf("9. send USERMEM request with DB_MULTIPLE\n");
     clear_rpt(dbenv2);
     CuAssertTrue(ct, (ret = ch->send_request(ch, rdbts, 2, &resp, 0, DB_MULTIPLE)) == 0);
-    DB_MULTIPLE_INIT(pointer, &resp);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    pointer = db_multiple_init(&resp);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, rpt->ret == 0);
+    CuAssertTrue(ct, vp != NULL);
     CuAssertTrue(ct, strcmp((char *)vp, "roses are red") == 0);
     CuAssertTrue(ct, sz == strlen((char *)vp) + 1);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
+    CuAssertTrue(ct, vp != NULL);
     CuAssertTrue(ct, strcmp((char *)vp, "violets are blue") == 0);
     CuAssertTrue(ct, sz == strlen((char *)vp) + 1);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, pointer == NULL);
 
     ch->close(ch, 0);
@@ -596,15 +687,17 @@ int TestChannelFeature(CuTest *ct)
     printf("13. send-to-self request\n");
     clear_rpt(dbenv2);
     CuAssertTrue(ct, (ret = ch->send_request(ch, rdbts, 2, &resp, 0, DB_MULTIPLE)) == 0);
-    DB_MULTIPLE_INIT(pointer, &resp);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    pointer = db_multiple_init(&resp);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, rpt->ret == 0);
+    CuAssertTrue(ct, vp != NULL);
     CuAssertTrue(ct, strcmp((char *)vp, "roses are red") == 0);
     CuAssertTrue(ct, sz == strlen((char *)vp) + 1);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
+    CuAssertTrue(ct, vp != NULL);
     CuAssertTrue(ct, strcmp((char *)vp, "violets are blue") == 0);
     CuAssertTrue(ct, sz == strlen((char *)vp) + 1);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, pointer == NULL);
 
     /*
@@ -998,7 +1091,7 @@ static void test_zeroes(
     DBT rdbts[6];
     struct report *rpt;
     void *pointer, *vp;
-    size_t sz;
+    uint32_t sz;
     int i, ret;
 
     memset(&resp, 0, sizeof(resp));
@@ -1081,8 +1174,8 @@ static void test_zeroes(
     await_done(dest);
     CuAssertTrue(ct, rpt->msg_count == 0);
     CuAssertTrue(ct, rpt->ret == 0);
-    DB_MULTIPLE_INIT(pointer, &resp);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    pointer = db_multiple_init(&resp);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, pointer == NULL);
     if (resp.data)
         free(resp.data);
@@ -1093,10 +1186,10 @@ static void test_zeroes(
     await_done(dest);
     CuAssertTrue(ct, rpt->msg_count == 0);
     CuAssertTrue(ct, rpt->ret == 0);
-    DB_MULTIPLE_INIT(pointer, &resp);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    pointer = db_multiple_init(&resp);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, sz == 0);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, pointer == NULL);
     if (resp.data)
         free(resp.data);
@@ -1107,17 +1200,19 @@ static void test_zeroes(
     await_done(dest);
     CuAssertTrue(ct, rpt->msg_count == 0);
     CuAssertTrue(ct, rpt->ret == 0);
-    DB_MULTIPLE_INIT(pointer, &resp);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    pointer = db_multiple_init(&resp);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, rpt->ret == 0);
+    CuAssertTrue(ct, vp != NULL);
     CuAssertTrue(ct, strcmp((char *)vp, "roses are red") == 0);
     CuAssertTrue(ct, sz == strlen((char *)vp) + 1);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, sz == 0);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
+    CuAssertTrue(ct, vp != NULL);
     CuAssertTrue(ct, strcmp((char *)vp, "violets are blue") == 0);
     CuAssertTrue(ct, sz == strlen((char *)vp) + 1);
-    DB_MULTIPLE_NEXT(pointer, &resp, vp, sz);
+    db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, pointer == NULL);
     if (resp.data)
         free(resp.data);

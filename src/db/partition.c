@@ -245,7 +245,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
     BTREE *t;
     DBT data = { 0 }, key = { 0 }, *keys, *kp;
     uint32_t ds, j;
-    uint8_t *dd;
+    void *dd;
     struct key_sort *ks = NULL;
     int have_keys, ret;
     int (*compare)(struct db *, const DBT *, const DBT *);
@@ -357,11 +357,11 @@ again:
 
                 qsort(ks, (size_t)part->nparts - 1, sizeof(struct key_sort), __part_key_cmp);
             }
-            DB_MULTIPLE_INIT(dp, &data);
+            dp = db_multiple_init(&data);
             part->keys = (DBT *)((uint8_t *)part->data + data.size);
             j = 0;
             for (kp = part->keys; kp < &part->keys[part->nparts]; kp++, j++) {
-                DB_MULTIPLE_KEY_NEXT(dp, &data, kp->data, kp->size, dd, ds);
+                db_multiple_key_next(&dp, &data, &kp->data, &kp->size, &dd, &ds);
                 if (dp == NULL) {
                     ret = DB_NOTFOUND;
                     break;

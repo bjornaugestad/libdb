@@ -142,7 +142,7 @@ static void __bam_cs_create_single_keyonly(BTREE_COMPRESS_STREAM *stream, DBT *k
  */
 static int __bam_cs_multiple_key_next(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
-    DB_MULTIPLE_KEY_NEXT(stream->kptr, stream->key, key->data, key->size, data->data, data->size);
+    db_multiple_key_next(&stream->kptr, stream->key, &key->data, &key->size, &data->data, &data->size);
     if (key->data == NULL) {
         stream->next = __bam_cs_next_done;
         return 0;
@@ -158,14 +158,14 @@ static void __bam_cs_create_multiple_key(BTREE_COMPRESS_STREAM *stream, DBT *mul
 {
     stream->next = __bam_cs_multiple_key_next;
     stream->key = multiple;
-    DB_MULTIPLE_INIT(stream->kptr, stream->key);
+    stream->kptr = db_multiple_init(stream->key);
 }
 
 /* BTREE_COMPRESS_STREAM->next() for two buffers in the DB_MULTIPLE format. */
 static int __bam_cs_multiple_next(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
-    DB_MULTIPLE_NEXT(stream->kptr, stream->key, key->data, key->size);
-    DB_MULTIPLE_NEXT(stream->dptr, stream->data, data->data, data->size);
+    db_multiple_next(&stream->kptr, stream->key, &key->data, &key->size);
+    db_multiple_next(&stream->dptr, stream->data, &data->data, &data->size);
     if (key->data == NULL || data->data == NULL) {
         stream->next = __bam_cs_next_done;
         return 0;
@@ -179,8 +179,8 @@ static void __bam_cs_create_multiple(BTREE_COMPRESS_STREAM *stream, DBT *key, DB
     stream->next = __bam_cs_multiple_next;
     stream->key = key;
     stream->data = data;
-    DB_MULTIPLE_INIT(stream->kptr, stream->key);
-    DB_MULTIPLE_INIT(stream->dptr, stream->data);
+    stream->kptr = db_multiple_init(stream->key);
+    stream->dptr = db_multiple_init(stream->data);
 }
 
 /*
@@ -189,7 +189,7 @@ static void __bam_cs_create_multiple(BTREE_COMPRESS_STREAM *stream, DBT *key, DB
  */
 static int __bam_cs_multiple_keyonly_next(BTREE_COMPRESS_STREAM *stream, DBT *key, DBT *data)
 {
-    DB_MULTIPLE_NEXT(stream->kptr, stream->key, key->data, key->size);
+    db_multiple_next(&stream->kptr, stream->key, &key->data, &key->size);
     if (key->data == NULL) {
         stream->next = __bam_cs_next_done;
         return 0;
@@ -209,7 +209,7 @@ static void __bam_cs_create_multiple_keyonly(BTREE_COMPRESS_STREAM *stream, DBT 
 {
     stream->next = __bam_cs_multiple_keyonly_next;
     stream->key = key;
-    DB_MULTIPLE_INIT(stream->kptr, stream->key);
+    stream->kptr = db_multiple_init(stream->key);
 }
 
 /******************************************************************************/
@@ -1726,14 +1726,14 @@ static int __bamc_compress_get_bothc(DBC *dbc, DBT *data, uint32_t flags)
 /* Implements DB_MULTIPLE_KEY for __bamc_compress_get() */
 static int __bamc_compress_get_multiple_key(DBC *dbc, DBT *data, uint32_t flags)
 {
-    uint8_t *writekey, *writedata;
+    void *writekey, *writedata;
     void *mptr;
 
     int ret = 0;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
-    DB_MULTIPLE_WRITE_INIT(mptr, data);
-    DB_MULTIPLE_KEY_RESERVE_NEXT(mptr, data, writekey, cp->currentKey->size, writedata,
+    mptr = db_multiple_write_init(data);
+    db_multiple_key_reserve_next(&mptr, data, &writekey, cp->currentKey->size, &writedata,
                                  cp->currentData->size);
     if (writekey == NULL) {
         data->size = cp->currentKey->size + cp->currentData->size + 4 * sizeof(uint32_t);
@@ -1745,7 +1745,7 @@ static int __bamc_compress_get_multiple_key(DBC *dbc, DBT *data, uint32_t flags)
     memcpy(writedata, cp->currentData->data, cp->currentData->size);
 
     while ((ret = __bamc_compress_get_next(dbc, flags)) == 0) {
-        DB_MULTIPLE_KEY_RESERVE_NEXT(mptr, data, writekey, cp->currentKey->size, writedata,
+        db_multiple_key_reserve_next(&mptr, data, &writekey, cp->currentKey->size, &writedata,
                                      cp->currentData->size);
         if (writekey == NULL)
             break;
@@ -1775,7 +1775,7 @@ static int __bamc_compress_get_multiple_key(DBC *dbc, DBT *data, uint32_t flags)
 /* Implements DB_MULTIPLE for __bamc_compress_get() */
 static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
-    uint8_t *writedata;
+    void *writedata;
     void *mptr;
 
     int ret = 0;
@@ -1783,8 +1783,8 @@ static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t 
 
     data->size = 0;
 
-    DB_MULTIPLE_WRITE_INIT(mptr, data);
-    DB_MULTIPLE_RESERVE_NEXT(mptr, data, writedata, cp->currentData->size);
+    mptr = db_multiple_write_init(data);
+    db_multiple_reserve_next(&mptr, data, &writedata, cp->currentData->size);
     data->size += cp->currentData->size + 2 * sizeof(uint32_t);
     if (writedata == NULL)
         return DB_BUFFER_SMALL;
@@ -1792,7 +1792,7 @@ static int __bamc_compress_get_multiple(DBC *dbc, DBT *key, DBT *data, uint32_t 
     memcpy(writedata, cp->currentData->data, cp->currentData->size);
 
     while ((ret = __bamc_compress_get_next_dup(dbc, key, flags)) == 0) {
-        DB_MULTIPLE_RESERVE_NEXT(mptr, data, writedata, cp->currentData->size);
+        db_multiple_reserve_next(&mptr, data, &writedata, cp->currentData->size);
         data->size += cp->currentData->size + 2 * sizeof(uint32_t);
         if (writedata == NULL) {
             /* DBC_FROM_DB_GET indicates we need to fit all the
@@ -1996,14 +1996,14 @@ static int __bam_compress_check_sort_multiple_key(struct db *dbp, DBT *key)
     memset(&key2, 0, sizeof(DBT));
     memset(&data2, 0, sizeof(DBT));
 
-    DB_MULTIPLE_INIT(kptr, key);
-    DB_MULTIPLE_KEY_NEXT(kptr, key, key2.data, key2.size, data2.data, data2.size);
+    kptr = db_multiple_init(key);
+    db_multiple_key_next(&kptr, key, &key2.data, &key2.size, &data2.data, &data2.size);
     /* No key/data pair in the bulk buffer */
     if (kptr == NULL)
         return 0;
 
     for (;;) {
-        DB_MULTIPLE_KEY_NEXT(kptr, key, key1.data, key1.size, data1.data, data1.size);
+        db_multiple_key_next(&kptr, key, &key1.data, &key1.size, &data1.data, &data1.size);
         if (kptr == NULL)
             break;
         if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
@@ -2033,17 +2033,17 @@ static int __bam_compress_check_sort_multiple(struct db *dbp, DBT *key, DBT *dat
     memset(&key2, 0, sizeof(DBT));
     memset(&data2, 0, sizeof(DBT));
 
-    DB_MULTIPLE_INIT(kptr, key);
-    DB_MULTIPLE_INIT(dptr, data);
-    DB_MULTIPLE_NEXT(kptr, key, key2.data, key2.size);
-    DB_MULTIPLE_NEXT(dptr, data, data2.data, data2.size);
+    kptr = db_multiple_init(key);
+    dptr = db_multiple_init(data);
+    db_multiple_next(&kptr, key, &key2.data, &key2.size);
+    db_multiple_next(&dptr, data, &data2.data, &data2.size);
     /* No key/data pair in the bulk buffer */
     if (kptr == NULL || dptr == NULL)
         return 0;
 
     for (;;) {
-        DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
-        DB_MULTIPLE_NEXT(dptr, data, data1.data, data1.size);
+        db_multiple_next(&kptr, key, &key1.data, &key1.size);
+        db_multiple_next(&dptr, data, &data1.data, &data1.size);
         if (kptr == NULL || dptr == NULL)
             break;
         if (__db_compare_both(dbp, &key1, &data1, &key2, &data2) < 0) {
@@ -2072,14 +2072,14 @@ static int __bam_compress_check_sort_multiple_keyonly(struct db *dbp, DBT *key)
     memset(&key1, 0, sizeof(DBT));
     memset(&key2, 0, sizeof(DBT));
 
-    DB_MULTIPLE_INIT(kptr, key);
-    DB_MULTIPLE_NEXT(kptr, key, key2.data, key2.size);
+    kptr = db_multiple_init(key);
+    db_multiple_next(&kptr, key, &key2.data, &key2.size);
     /* No DBT item in the bulk buffer */
     if (kptr == NULL)
         return 0;
 
     for (;;) {
-        DB_MULTIPLE_NEXT(kptr, key, key1.data, key1.size);
+        db_multiple_next(&kptr, key, &key1.data, &key1.size);
         if (kptr == NULL)
             break;
         if (__db_compare_both(dbp, &key1, NULL, &key2, NULL) < 0) {

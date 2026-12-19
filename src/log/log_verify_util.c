@@ -601,8 +601,8 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
     void *param)
 {
     int ret, tret;
-    size_t retkl, retdl;
-    uint8_t *retk, *retd;
+    uint32_t retkl, retdl;
+    void *retk, *retd;
     DBT key, data, data2;
     void *p;
 
@@ -667,9 +667,9 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
          * store the updated objects and store them to db when we get
          * out of this loop.
          */
-        DB_MULTIPLE_INIT(p, &data);
+        p = db_multiple_init(&data);
         while (1) {
-            DB_MULTIPLE_KEY_NEXT(p, &data, retk, retkl, retd, retdl);
+            db_multiple_key_next(&p, &data, &retk, &retkl, &retd, &retdl);
             if (p == NULL)
                 break;
             DB_ASSERT(env, retkl == sizeof(txnid) && retk != NULL);
@@ -680,7 +680,7 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
              */
             if ((min != 0 && txnid >= min && max != 0 && txnid <= max) || (min == 0 && max == 0)) {
                 data2.data = retd;
-                data2.size = (uint32_t)retdl;
+                data2.size = retdl;
 
                 ret = __lv_unpack_txn_vrfy_info(&txninfop, &data2);
                 if (ret != 0)

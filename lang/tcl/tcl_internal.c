@@ -377,7 +377,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
         txn = (dbc != NULL) ? dbc->txn : NULL;
     }
 
-    DB_MULTIPLE_INIT(pointer, data);
+    pointer = db_multiple_init(data);
     result = TCL_OK;
 
     if (type == DB_RECNO || type == DB_QUEUE)
@@ -388,13 +388,13 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
     do {
         if (flag & DB_MULTIPLE_KEY) {
             if (type == DB_RECNO || type == DB_QUEUE)
-                DB_MULTIPLE_RECNO_NEXT(pointer,
-                    data, recno, dp, dlen);
+                db_multiple_recno_next(&pointer,
+                    data, &recno, &dp, &dlen);
             else
-                DB_MULTIPLE_KEY_NEXT(pointer,
-                    data, kp, klen, dp, dlen);
+                db_multiple_key_next(&pointer,
+                    data, &kp, &klen, &dp, &dlen);
         } else
-            DB_MULTIPLE_NEXT(pointer, data, dp, dlen);
+            db_multiple_next(&pointer, data, &dp, &dlen);
 
         if (pointer == NULL)
             break;

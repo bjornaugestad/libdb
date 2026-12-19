@@ -580,15 +580,15 @@ int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *dat
             tkey.size = sizeof(recno);
         }
         memset(&tdata, 0, sizeof(tdata));
-        DB_MULTIPLE_INIT(bulk_kptr, key);
-        DB_MULTIPLE_INIT(bulk_ptr, data);
+        bulk_kptr = db_multiple_init(key);
+        bulk_ptr = db_multiple_init(data);
         key->doff = 0;
         while (ret == 0) {
             if (dbp->type == DB_QUEUE || dbp->type == DB_RECNO)
-                DB_MULTIPLE_RECNO_NEXT(bulk_kptr, key, recno, tdata.data, tdata.size);
+                db_multiple_recno_next(&bulk_kptr, key, &recno, &tdata.data, &tdata.size);
             else
-                DB_MULTIPLE_NEXT(bulk_kptr, key, tkey.data, tkey.size);
-            DB_MULTIPLE_NEXT(bulk_ptr, data, tdata.data, tdata.size);
+                db_multiple_next(&bulk_kptr, key, &tkey.data, &tkey.size);
+            db_multiple_next(&bulk_ptr, data, &tdata.data, &tdata.size);
             if (bulk_kptr == NULL || bulk_ptr == NULL)
                 break;
             if (dbp->type == DB_HEAP) {
@@ -607,12 +607,12 @@ int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *dat
             tkey.size = sizeof(recno);
         }
         memset(&tdata, 0, sizeof(tdata));
-        DB_MULTIPLE_INIT(bulk_ptr, key);
+        bulk_ptr = db_multiple_init(key);
         while (ret == 0) {
             if (dbp->type == DB_QUEUE || dbp->type == DB_RECNO)
-                DB_MULTIPLE_RECNO_NEXT(bulk_ptr, key, recno, tdata.data, tdata.size);
+                db_multiple_recno_next(&bulk_ptr, key, &recno, &tdata.data, &tdata.size);
             else
-                DB_MULTIPLE_KEY_NEXT(bulk_ptr, key, tkey.data, tkey.size, tdata.data, tdata.size);
+                db_multiple_key_next(&bulk_ptr, key, &tkey.data, &tkey.size, &tdata.data, &tdata.size);
             if (bulk_ptr == NULL)
                 break;
             if (dbp->type == DB_HEAP) {
@@ -696,16 +696,16 @@ int __db_del( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_
             tkey.data = &recno;
             tkey.size = sizeof(recno);
         }
-        DB_MULTIPLE_INIT(bulk_ptr, key);
+        bulk_ptr = db_multiple_init(key);
         /* We return the number of keys deleted in doff. */
         key->doff = 0;
 bulk_next:
         if (dbp->type == DB_QUEUE || dbp->type == DB_RECNO)
-            DB_MULTIPLE_RECNO_NEXT(bulk_ptr, key, recno, data.data, data.size);
+            db_multiple_recno_next(&bulk_ptr, key, &recno, &data.data, &data.size);
         else if (flags_isset(flags, DB_MULTIPLE))
-            DB_MULTIPLE_NEXT(bulk_ptr, key, tkey.data, tkey.size);
+            db_multiple_next(&bulk_ptr, key, &tkey.data, &tkey.size);
         else
-            DB_MULTIPLE_KEY_NEXT(bulk_ptr, key, tkey.data, tkey.size, data.data, data.size);
+            db_multiple_key_next(&bulk_ptr, key, &tkey.data, &tkey.size, &data.data, &data.size);
         if (bulk_ptr == NULL)
             goto err;
         if (dbp->type == DB_HEAP) {

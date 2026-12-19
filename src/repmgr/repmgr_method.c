@@ -1668,7 +1668,7 @@ static void adjust_bulk_response(ENV *env, DBT *response)
 
     /*
      * Convert bulk-buffer segment info to host byte-order, and count
-     * segments.  See the definition of DB_MULTIPLE_INIT for a reminder of
+     * segments.  See the definition of db_multiple_init for a reminder of
      * the structure of a bulk buffer.  Each segment has both an offset and
      * a length, so "n" ends up as the number of uint32_t words we (might)
      * need to shuffle, below.
@@ -1934,7 +1934,7 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
 
         /*
          * Format of bulk pointers is similar to the usage of
-         * DB_MULTIPLE_NEXT, but note that the lengths we pass are of
+         * db_multiple_next, but note that the lengths we pass are of
          * course for the actual data itself, not including any
          * padding.
          */

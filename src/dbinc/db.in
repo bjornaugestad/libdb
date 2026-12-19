@@ -1837,11 +1837,16 @@ struct __db {
 };
 
 /*
- * Macros for bulk operations.  These are only intended for the C API.
+ * Functions for bulk operations.  These are available through the C API.
  * For C++, use DbMultiple*Iterator or DbMultiple*Builder.
  *
  * Bulk operations store multiple entries into a single DBT structure. The
- * following macros assist with creating and reading these Multiple DBTs.
+ * following functions assist with creating and reading these Multiple DBTs.
+ *
+ * Initializers return the cursor. Pass its address to the other functions.
+ * Readers clear the cursor and outputs at end of iteration. Reserve calls
+ * return NULL destination(s) and preserve the cursor on insufficient space;
+ * write calls clear the cursor on insufficient space.
  *
  * The basic layout for single data items is:
  *
@@ -1849,10 +1854,10 @@ struct __db {
  * | data1 | ... | dataN | ..... |-1 | dNLen | dNOff | ... | d1Len | d1Off |
  * -------------------------------------------------------------------------
  *
- * For the DB_MULTIPLE_KEY* macros, the items are in key/data pairs, so data1
+ * For the db_multiple_key_* functions, the items are in key/data pairs, so data1
  * would be a key, and data2 its corresponding value (N is always even).
  *
- * For the DB_MULTIPLE_RECNO* macros, the record number is stored along with
+ * For the db_multiple_recno_* functions, the record number is stored along with
  * the len/off pair in the "header" section, and the list is zero terminated
  * (since -1 is a valid record number):
  *
@@ -1860,165 +1865,24 @@ struct __db {
  * | d1 |..| dN |..| 0 | dNLen | dNOff | recnoN |..| d1Len | d1Off | recno1 |
  * --------------------------------------------------------------------------
  */
-#define	DB_MULTIPLE_INIT(pointer, dbt)					\
-	(pointer = (uint8_t *)(dbt)->data +				\
-	    (dbt)->ulen - sizeof(uint32_t))
-
-#define	DB_MULTIPLE_NEXT(pointer, dbt, retdata, retdlen)		\
-	do {								\
-		uint32_t *__p = (uint32_t *)(pointer);		\
-		if (*__p == (uint32_t)-1) {				\
-			retdata = NULL;					\
-			pointer = NULL;					\
-			break;						\
-		}							\
-		retdata = (uint8_t *)(dbt)->data + *__p--;		\
-		retdlen = *__p--;					\
-		pointer = __p;						\
-		if (retdlen == 0 && retdata == (uint8_t *)(dbt)->data)	\
-			retdata = NULL;					\
-	} while (0)
-
-#define	DB_MULTIPLE_KEY_NEXT(pointer, dbt, retkey, retklen, retdata, retdlen) \
-	do {								\
-		uint32_t *__p = (uint32_t *)(pointer);		\
-		if (*__p == (uint32_t)-1) {				\
-			retdata = NULL;					\
-			retkey = NULL;					\
-			pointer = NULL;					\
-			break;						\
-		}							\
-		retkey = (uint8_t *)(dbt)->data + *__p--;		\
-		retklen = *__p--;					\
-		retdata = (uint8_t *)(dbt)->data + *__p--;		\
-		retdlen = *__p--;					\
-		pointer = __p;						\
-	} while (0)
-
-#define	DB_MULTIPLE_RECNO_NEXT(pointer, dbt, recno, retdata, retdlen)   \
-	do {								\
-		uint32_t *__p = (uint32_t *)(pointer);		\
-		if (*__p == (uint32_t)0) {				\
-			recno = 0;					\
-			retdata = NULL;					\
-			pointer = NULL;					\
-			break;						\
-		}							\
-		recno = *__p--;						\
-		retdata = (uint8_t *)(dbt)->data + *__p--;		\
-		retdlen = *__p--;					\
-		pointer = __p;						\
-	} while (0)
-
-#define DB_MULTIPLE_WRITE_INIT(pointer, dbt)				\
-	do {								\
-		(dbt)->flags |= DB_DBT_BULK;				\
-		pointer = (uint8_t *)(dbt)->data +			\
-		    (dbt)->ulen - sizeof(uint32_t);			\
-		*(uint32_t *)(pointer) = (uint32_t)-1;		\
-	} while (0)
-
-#define DB_MULTIPLE_RESERVE_NEXT(pointer, dbt, writedata, writedlen)	\
-	do {								\
-		uint32_t *__p = (uint32_t *)(pointer);		\
-		uint32_t __off = ((pointer) ==	(uint8_t *)(dbt)->data +\
-		    (dbt)->ulen - sizeof(uint32_t)) ?  0 : __p[1] + __p[2];\
-		if ((uint8_t *)(dbt)->data + __off + (writedlen) >	\
-		    (uint8_t *)(__p - 2))				\
-			writedata = NULL;				\
-		else {							\
-			writedata = (uint8_t *)(dbt)->data + __off;	\
-			__p[0] = __off;					\
-			__p[-1] = (uint32_t)(writedlen);		\
-			__p[-2] = (uint32_t)-1;			\
-			pointer = __p - 2;				\
-		}							\
-	} while (0)
-
-#define DB_MULTIPLE_WRITE_NEXT(pointer, dbt, writedata, writedlen)	\
-	do {								\
-		void *__destd;						\
-		DB_MULTIPLE_RESERVE_NEXT((pointer), (dbt),		\
-		    __destd, (writedlen));				\
-		if (__destd == NULL)					\
-			pointer = NULL;					\
-		else							\
-			memcpy(__destd, (writedata), (writedlen));	\
-	} while (0)
-
-#define DB_MULTIPLE_KEY_RESERVE_NEXT(pointer, dbt, writekey, writeklen, writedata, writedlen) \
-	do {								\
-		uint32_t *__p = (uint32_t *)(pointer);		\
-		uint32_t __off = ((pointer) == (uint8_t *)(dbt)->data +\
-		    (dbt)->ulen - sizeof(uint32_t)) ?  0 : __p[1] + __p[2];\
-		if ((uint8_t *)(dbt)->data + __off + (writeklen) +	\
-		    (writedlen) > (uint8_t *)(__p - 4)) {		\
-			writekey = NULL;				\
-			writedata = NULL;				\
-		} else {						\
-			writekey = (uint8_t *)(dbt)->data + __off;	\
-			__p[0] = __off;					\
-			__p[-1] = (uint32_t)(writeklen);		\
-			__p -= 2;					\
-			__off += (uint32_t)(writeklen);		\
-			writedata = (uint8_t *)(dbt)->data + __off;	\
-			__p[0] = __off;					\
-			__p[-1] = (uint32_t)(writedlen);		\
-			__p[-2] = (uint32_t)-1;			\
-			pointer = __p - 2;				\
-		}							\
-	} while (0)
-
-#define DB_MULTIPLE_KEY_WRITE_NEXT(pointer, dbt, writekey, writeklen, writedata, writedlen) \
-	do {								\
-		void *__destk, *__destd;				\
-		DB_MULTIPLE_KEY_RESERVE_NEXT((pointer), (dbt),		\
-		    __destk, (writeklen), __destd, (writedlen));	\
-		if (__destk == NULL)					\
-			pointer = NULL;					\
-		else {							\
-			memcpy(__destk, (writekey), (writeklen));	\
-			if (__destd != NULL)				\
-				memcpy(__destd, (writedata), (writedlen));\
-		}							\
-	} while (0)
-
-#define DB_MULTIPLE_RECNO_WRITE_INIT(pointer, dbt)			\
-	do {								\
-		(dbt)->flags |= DB_DBT_BULK;				\
-		pointer = (uint8_t *)(dbt)->data +			\
-		    (dbt)->ulen - sizeof(uint32_t);			\
-		*(uint32_t *)(pointer) = 0;				\
-	} while (0)
-
-#define DB_MULTIPLE_RECNO_RESERVE_NEXT(pointer, dbt, recno, writedata, writedlen) \
-	do {								\
-		uint32_t *__p = (uint32_t *)(pointer);		\
-		uint32_t __off = ((pointer) == (uint8_t *)(dbt)->data +\
-		    (dbt)->ulen - sizeof(uint32_t)) ? 0 : __p[1] + __p[2]; \
-		if (((uint8_t *)(dbt)->data + __off) + (writedlen) >	\
-		    (uint8_t *)(__p - 3))				\
-			writedata = NULL;				\
-		else {							\
-			writedata = (uint8_t *)(dbt)->data + __off;	\
-			__p[0] = (uint32_t)(recno);			\
-			__p[-1] = __off;				\
-			__p[-2] = (uint32_t)(writedlen);		\
-			__p[-3] = 0;					\
-			pointer = __p - 3;				\
-		}							\
-	} while (0)
-
-#define DB_MULTIPLE_RECNO_WRITE_NEXT(pointer, dbt, recno, writedata, writedlen)\
-	do {								\
-		void *__destd;						\
-		DB_MULTIPLE_RECNO_RESERVE_NEXT((pointer), (dbt),	\
-		    (recno), __destd, (writedlen));			\
-		if (__destd == NULL)					\
-			pointer = NULL;					\
-		else if ((writedlen) != 0)				\
-			memcpy(__destd, (writedata), (writedlen));	\
-	} while (0)
+void *db_multiple_init(const DBT *dbt);
+void db_multiple_next(void **pointer, const DBT *dbt, void **data, uint32_t *len);
+void db_multiple_key_next(void **pointer, const DBT *dbt, void **key,
+    uint32_t *keylen, void **data, uint32_t *datalen);
+void db_multiple_recno_next(void **pointer, const DBT *dbt, db_recno_t *recno,
+    void **data, uint32_t *len);
+void *db_multiple_write_init(DBT *dbt);
+void *db_multiple_recno_write_init(DBT *dbt);
+void db_multiple_reserve_next(void **pointer, DBT *dbt, void **data, size_t len);
+void db_multiple_write_next(void **pointer, DBT *dbt, const void *data, size_t len);
+void db_multiple_key_reserve_next(void **pointer, DBT *dbt, void **key,
+    size_t keylen, void **data, size_t datalen);
+void db_multiple_key_write_next(void **pointer, DBT *dbt, const void *key,
+    size_t keylen, const void *data, size_t datalen);
+void db_multiple_recno_reserve_next(void **pointer, DBT *dbt, db_recno_t recno,
+    void **data, size_t len);
+void db_multiple_recno_write_next(void **pointer, DBT *dbt, db_recno_t recno,
+    const void *data, size_t len);
 
 struct __db_heap_rid {
 	db_pgno_t pgno;			/* Page number. */

@@ -332,15 +332,15 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 
     /*
      * If DB_MULTIPLE, delete all records with a specified set of keys
-     * in a DBT. The DBT is constructed by DB_MULTIPLE_WRITE_NEXT. If
+     * in a DBT. The DBT is constructed by db_multiple_write_next. If
      * DB_MULTIPLE_KEY, delete a specific set of key/data pairs in the
-     * DBT constructed by DB_MULTIPLE_KEY_WRITE_NEXT. Here, delete
+     * DBT constructed by db_multiple_key_write_next. Here, delete
      * keys before the random key, if there are duplicate records,
      * delete duplicate pairs with DB_MULTIPLE_KEY, unless, delete keys
      * with DB_MULTIPLE.
      */
     flag |= (dups) ? DB_MULTIPLE : DB_MULTIPLE_KEY;
-    DB_MULTIPLE_WRITE_INIT(ptrk, &key);
+    ptrk = db_multiple_write_init(&key);
     for (i = 0; i < j; i++) {
         if (i % UPDATES_PER_BULK_PUT == 0) {
             if (txnp != NULL) {
@@ -354,7 +354,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
         }
 
         if (dups) {
-            DB_MULTIPLE_WRITE_NEXT(ptrk, &key, &i, sizeof(i));
+            db_multiple_write_next(&ptrk, &key, &i, sizeof(i));
             assert(ptrk != NULL);
             count++;
             if (verbose)
@@ -363,7 +363,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
             data_val->id = 0;
             do {
                 get_string(tstring, data_val->str, i);
-                DB_MULTIPLE_KEY_WRITE_NEXT(ptrk, &key, &i,
+                db_multiple_key_write_next(&ptrk, &key, &i,
                     sizeof(i), data_val, DATALEN);
                 assert(ptrk != NULL);
                 count++;
@@ -378,7 +378,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
             switch (ret = dbp->del(dbp, txnp, &key, flag)) {
             case 0:
                 iter++;
-                DB_MULTIPLE_WRITE_INIT(ptrk, &key);
+                ptrk = db_multiple_write_init(&key);
                 break;
             default:
                 dbp->err(dbp, ret, "Bulk struct db->del");
@@ -453,7 +453,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
      * specified keys and delete key/data pairs.
      */
     flag |= (pair) ? DB_MULTIPLE_KEY : DB_MULTIPLE;
-    DB_MULTIPLE_WRITE_INIT(ptrk, &key);
+    ptrk = db_multiple_write_init(&key);
     for (i = 0; i <= rc; i++) {
         if (i % UPDATES_PER_BULK_PUT == 0) {
             if (txnp != NULL) {
@@ -468,7 +468,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 
         ch = tstring[i];
         if (!pair) {
-            DB_MULTIPLE_WRITE_NEXT(ptrk, &key, &ch, sizeof(ch));
+            db_multiple_write_next(&ptrk, &key, &ch, sizeof(ch));
             assert(ptrk != NULL);
             count++;
             if (verbose)
@@ -477,7 +477,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
             j = 0;
             do {
                 k = j * (STRLEN - 1) + i;
-                DB_MULTIPLE_KEY_WRITE_NEXT(ptrk, &key, &ch,
+                db_multiple_key_write_next(&ptrk, &key, &ch,
                     sizeof(ch), &k, sizeof(k));
                 assert(ptrk != NULL);
                 count++;
@@ -492,7 +492,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
             switch (ret = dbp->del(dbp, txnp, &key, flag)) {
             case 0:
                 iter++;
-                DB_MULTIPLE_WRITE_INIT(ptrk, &key);
+                ptrk = db_multiple_write_init(&key);
                 break;
             default:
                 dbp->err(dbp, ret, "Bulk struct db->del");
@@ -580,9 +580,9 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
      * duplicate records.
      */
     flag |= (dups) ? DB_MULTIPLE : DB_MULTIPLE_KEY;
-    DB_MULTIPLE_WRITE_INIT(ptrk, &key);
+    ptrk = db_multiple_write_init(&key);
     if (dups)
-        DB_MULTIPLE_WRITE_INIT(ptrd, &data);
+        ptrd = db_multiple_write_init(&data);
     for (i = 0; i < num; i++) {
         if (i % UPDATES_PER_BULK_PUT == 0) {
             if (txnp != NULL) {
@@ -598,14 +598,14 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
         do {
             get_string(tstring, data_val->str, i);
             if (dups) {
-                DB_MULTIPLE_WRITE_NEXT(ptrk, &key,
+                db_multiple_write_next(&ptrk, &key,
                     &i, sizeof(i));
                 assert(ptrk != NULL);
-                DB_MULTIPLE_WRITE_NEXT(ptrd, &data,
+                db_multiple_write_next(&ptrd, &data,
                     data_val, DATALEN);
                 assert(ptrd != NULL);
             } else {
-                DB_MULTIPLE_KEY_WRITE_NEXT(ptrk,
+                db_multiple_key_write_next(&ptrk,
                     &key, &i, sizeof(i), data_val, DATALEN);
                 assert(ptrk != NULL);
             }
@@ -619,9 +619,9 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
             switch (ret = dbp->put(dbp, txnp, &key, &data, flag)) {
             case 0:
                 iter++;
-                DB_MULTIPLE_WRITE_INIT(ptrk, &key);
+                ptrk = db_multiple_write_init(&key);
                 if (dups)
-                    DB_MULTIPLE_WRITE_INIT(ptrd, &data);
+                    ptrd = db_multiple_write_init(&data);
                 break;
             default:
                 dbp->err(dbp, ret, "Bulk struct db->put");
@@ -698,19 +698,19 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
             goto err;
 
         /*
-         * Bulk retrieve from a random key. Use DB_MULTIPLE_INIT to
+         * Bulk retrieve from a random key. Use db_multiple_init to
          * initialize variables for bulk retrieval. If there are
-         * duplicate records, use DB_MULTIPLE_NEXT to iterate them
-         * in the buffer. Unless, use DB_MULTIPLE_KEY_NEXT to iterate
+         * duplicate records, use db_multiple_next to iterate them
+         * in the buffer. Unless, use db_multiple_key_next to iterate
          * records after the random key.
          */
         j = rand() % num;
         if ((ret = dbcp->get(dbcp, &key, &data, flags)) != 0)
             goto err;
-        DB_MULTIPLE_INIT(pointer, &data);
+        pointer = db_multiple_init(&data);
         if (dups)
             while (pointer) {
-                DB_MULTIPLE_NEXT(pointer, &data, dp, len);
+                db_multiple_next(&pointer, &data, &dp, &len);
                 if (dp) {
                     count++;
                     if (verbose)
@@ -722,8 +722,8 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
             }
         else
             while (pointer) {
-                DB_MULTIPLE_KEY_NEXT(pointer,
-                    &data, kp, klen, dp, len);
+                db_multiple_key_next(&pointer,
+                    &data, &kp, &klen, &dp, &len);
                 if (kp) {
                     count++;
                     if (verbose)

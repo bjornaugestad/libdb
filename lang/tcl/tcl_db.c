@@ -1205,10 +1205,10 @@ tcl_DbPut(interp, objc, objv, dbp)
         freedata = 1;
 
         if (type == DB_QUEUE || type == DB_RECNO) {
-            DB_MULTIPLE_RECNO_WRITE_INIT(ptr, &key);
+            ptr = db_multiple_recno_write_init(&key);
             for (i = 0; i < elemc; i++) {
                 result = _GetUInt32(interp, elemv[i], &recno);
-                DB_MULTIPLE_RECNO_WRITE_NEXT(ptr, &key, recno,
+                db_multiple_recno_write_next(&ptr, &key, recno,
                     dtmp, 0);
                 DB_ASSERT(dbp->env, ptr != NULL);
             }
@@ -1238,12 +1238,12 @@ tcl_DbPut(interp, objc, objv, dbp)
             /* The records must exist, don't need the recno put. */
             skiprecno = 1;
 
-            DB_MULTIPLE_WRITE_INIT(ptr, &key);
+            ptr = db_multiple_write_init(&key);
             for (i = 0; i < elemc; i++) {
                 result = _GetUInt32(interp, elemv[i], &recno);
                 ret = recdbp->get(recdbp, txn, &rkey, &hkey, 0);
                 if (ret == 0)
-                    DB_MULTIPLE_WRITE_NEXT(ptr,
+                    db_multiple_write_next(&ptr,
                         &key, hkey.data, hkey.size);
                 else {
                     result = _ReturnSetup(interp, ret,
@@ -1253,18 +1253,18 @@ tcl_DbPut(interp, objc, objv, dbp)
                 }
             }
         } else {
-            DB_MULTIPLE_WRITE_INIT(ptr, &key);
+            ptr = db_multiple_write_init(&key);
             for (i = 0; i < elemc; i++) {
                 ktmp = Tcl_GetByteArrayFromObj(elemv[i], &klen);
-                DB_MULTIPLE_WRITE_NEXT(ptr,
+                db_multiple_write_next(&ptr,
                     &key, ktmp, (uint32_t)klen);
                 DB_ASSERT(dbp->env, ptr != NULL);
             }
         }
-        DB_MULTIPLE_WRITE_INIT(ptr, &data);
+        ptr = db_multiple_write_init(&data);
         for (i = 0; i < elemc; i++) {
             dtmp = Tcl_GetByteArrayFromObj(delemv[i], &dlen);
-            DB_MULTIPLE_WRITE_NEXT(ptr,
+            db_multiple_write_next(&ptr,
                 &data, dtmp, (uint32_t)dlen);
             DB_ASSERT(dbp->env, ptr != NULL);
         }
@@ -1304,12 +1304,12 @@ tcl_DbPut(interp, objc, objv, dbp)
         freekey = 1;
 
         if (type == DB_QUEUE || type == DB_RECNO) {
-            DB_MULTIPLE_RECNO_WRITE_INIT(ptr, &key);
+            ptr = db_multiple_recno_write_init(&key);
             for (i = 0; i + 1 < elemc; i += 2) {
                 result = _GetUInt32(interp, elemv[i], &recno);
                 dtmp = Tcl_GetByteArrayFromObj(elemv[i + 1],
                     &dlen);
-                DB_MULTIPLE_RECNO_WRITE_NEXT(ptr, &key,
+                db_multiple_recno_write_next(&ptr, &key,
                     recno, dtmp, (uint32_t)dlen);
                 DB_ASSERT(dbp->env, ptr != NULL);
             }
@@ -1339,14 +1339,14 @@ tcl_DbPut(interp, objc, objv, dbp)
             /* The records must exist, don't need the recno put. */
             skiprecno = 1;
 
-            DB_MULTIPLE_WRITE_INIT(ptr, &key);
+            ptr = db_multiple_write_init(&key);
             for (i = 0; i + 1 < elemc; i += 2) {
                 result = _GetUInt32(interp, elemv[i], &recno);
                 dtmp = Tcl_GetByteArrayFromObj(elemv[i + 1],
                     &dlen);
                 ret = recdbp->get(recdbp, txn, &rkey, &hkey, 0);
                 if (ret == 0) {
-                    DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
+                    db_multiple_key_write_next(&ptr,
                         &key, hkey.data, hkey.size,
                         dtmp, (uint32_t)dlen);
                     DB_ASSERT(dbp->env, ptr != NULL);
@@ -1358,12 +1358,12 @@ tcl_DbPut(interp, objc, objv, dbp)
                 }
             }
         } else {
-            DB_MULTIPLE_WRITE_INIT(ptr, &key);
+            ptr = db_multiple_write_init(&key);
             for (i = 0; i + 1 < elemc; i += 2) {
                 ktmp = Tcl_GetByteArrayFromObj(elemv[i], &klen);
                 dtmp = Tcl_GetByteArrayFromObj(elemv[i + 1],
                     &dlen);
-                DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
+                db_multiple_key_write_next(&ptr,
                     &key, ktmp, (uint32_t)klen,
                     dtmp, (uint32_t)dlen);
                 DB_ASSERT(dbp->env, ptr != NULL);
@@ -2497,14 +2497,14 @@ tcl_DbDelete(interp, objc, objv, dbp)
             freekey = 1;
 
             if (type == DB_RECNO || type == DB_QUEUE) {
-                DB_MULTIPLE_RECNO_WRITE_INIT(ptr, &key);
+                ptr = db_multiple_recno_write_init(&key);
                 for (j = 0; j < elemc; j++) {
                     result =
                         _GetUInt32(interp,
                         elemv[j], &recno);
                     if (result != TCL_OK)
                         return result;
-                    DB_MULTIPLE_RECNO_WRITE_NEXT(ptr,
+                    db_multiple_recno_write_next(&ptr,
                         &key, recno, dtmp, 0);
                     DB_ASSERT(dbp->env, ptr != NULL);
                 }
@@ -2533,8 +2533,8 @@ tcl_DbDelete(interp, objc, objv, dbp)
                 recdbp =
                     ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
-                DB_MULTIPLE_WRITE_INIT(ptr, &key);
-                DB_MULTIPLE_RECNO_WRITE_INIT(rptr, &rkey);
+                ptr = db_multiple_write_init(&key);
+                rptr = db_multiple_recno_write_init(&rkey);
                 for (j = 0; j < elemc; j++) {
                     result =
                         _GetUInt32(interp,
@@ -2549,19 +2549,19 @@ tcl_DbDelete(interp, objc, objv, dbp)
                             "db del heap bulk");
                         goto out;
                     }
-                    DB_MULTIPLE_WRITE_NEXT(ptr,
+                    db_multiple_write_next(&ptr,
                         &key, hkey.data, hkey.size);
                     DB_ASSERT(dbp->env, ptr != NULL);
-                    DB_MULTIPLE_RECNO_WRITE_NEXT(rptr,
+                    db_multiple_recno_write_next(&rptr,
                         &rkey, recno, dtmp, 0);
                     DB_ASSERT(dbp->env, rptr != NULL);
                 }
             } else {
-                DB_MULTIPLE_WRITE_INIT(ptr, &key);
+                ptr = db_multiple_write_init(&key);
                 for (j = 0; j < elemc; j++) {
                     ktmp = Tcl_GetByteArrayFromObj(elemv[j],
                         &klen);
-                    DB_MULTIPLE_WRITE_NEXT(ptr,
+                    db_multiple_write_next(&ptr,
                         &key, ktmp, (uint32_t)klen);
                     DB_ASSERT(dbp->env, ptr != NULL);
                 }
@@ -2611,7 +2611,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
             freekey = 1;
 
             if (type == DB_RECNO || type == DB_QUEUE) {
-                DB_MULTIPLE_RECNO_WRITE_INIT(ptr, &key);
+                ptr = db_multiple_recno_write_init(&key);
                 for (j = 0; j + 1 < elemc; j += 2) {
                     result =
                         _GetUInt32(interp,
@@ -2620,7 +2620,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
                         return result;
                     dtmp = Tcl_GetByteArrayFromObj(
                         elemv[j + 1], &dlen);
-                    DB_MULTIPLE_RECNO_WRITE_NEXT(ptr,
+                    db_multiple_recno_write_next(&ptr,
                         &key, recno, dtmp, (uint32_t)dlen);
                     DB_ASSERT(dbp->env, ptr != NULL);
                 }
@@ -2649,8 +2649,8 @@ tcl_DbDelete(interp, objc, objv, dbp)
                 recdbp =
                     ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
-                DB_MULTIPLE_WRITE_INIT(ptr, &key);
-                DB_MULTIPLE_RECNO_WRITE_INIT(rptr, &rkey);
+                ptr = db_multiple_write_init(&key);
+                rptr = db_multiple_recno_write_init(&rkey);
                 for (j = 0; j + 1 < elemc; j += 2) {
                     result =
                         _GetUInt32(interp,
@@ -2667,22 +2667,22 @@ tcl_DbDelete(interp, objc, objv, dbp)
                             "db del heap bulk");
                         goto out;
                     }
-                    DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
+                    db_multiple_key_write_next(&ptr,
                         &key, hkey.data, hkey.size,
                         dtmp, (uint32_t)dlen);
                     DB_ASSERT(dbp->env, ptr != NULL);
-                    DB_MULTIPLE_RECNO_WRITE_NEXT(rptr,
+                    db_multiple_recno_write_next(&rptr,
                         &rkey, recno, dtmp, 0);
                     DB_ASSERT(dbp->env, rptr != NULL);
                 }
             } else {
-                DB_MULTIPLE_WRITE_INIT(ptr, &key);
+                ptr = db_multiple_write_init(&key);
                 for (j = 0; j + 1 < elemc; j += 2) {
                     ktmp = Tcl_GetByteArrayFromObj(
                         elemv[j], &klen);
                     dtmp = Tcl_GetByteArrayFromObj(
                         elemv[j + 1], &dlen);
-                    DB_MULTIPLE_KEY_WRITE_NEXT(ptr,
+                    db_multiple_key_write_next(&ptr,
                         &key, ktmp, (uint32_t)klen,
                         dtmp, (uint32_t)dlen);
                     DB_ASSERT(dbp->env, ptr != NULL);

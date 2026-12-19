@@ -683,16 +683,16 @@ process_reply(dbenv, cmd, resp)
     else
         cmdstr = "struct db->put";
 
-    DB_MULTIPLE_INIT(p, resp);
+    p = db_multiple_init(resp);
     /*
      * First part of all replies is the header.
      * If it is an error reply, there is only 1 more expected data DBT,
      * which is the error value.  If it is success, then what we do
      * depends on the command operations.
      */
-    DB_MULTIPLE_NEXT(p, resp, hdr, hlen);
+    db_multiple_next(&p, resp, &hdr, &hlen);
     if (*(int *)hdr == REPREPLY_ERROR) {
-        DB_MULTIPLE_NEXT(p, resp, dp, dlen);
+        db_multiple_next(&p, resp, &dp, &dlen);
         ret = *(int *)dp;
         dbenv->err(dbenv, *(int *)dp, cmdstr);
         if (cmd == REPCMD_GET && ret == DB_NOTFOUND)
@@ -704,7 +704,7 @@ process_reply(dbenv, cmd, resp)
              * the token.  Get it and wait for it to be applied
              * locally.
              */
-            DB_MULTIPLE_NEXT(p, resp, dp, dlen);
+            db_multiple_next(&p, resp, &dp, &dlen);
             ret = dbenv->txn_applied(dbenv,
                 (DB_TXN_TOKEN *)dp, REPLY_TOKEN_TIMEOUT, 0);
             if (ret == DB_NOTFOUND)
@@ -723,13 +723,13 @@ process_reply(dbenv, cmd, resp)
              */
             first = 1;
             do {
-                DB_MULTIPLE_NEXT(p, resp, kp, klen);
+                db_multiple_next(&p, resp, &kp, &klen);
                 /*
                  * If p is NULL here, we processed our last
                  * set of key/data pairs.
                  */
                 if (p != NULL) {
-                    DB_MULTIPLE_NEXT(p, resp, dp, dlen);
+                    db_multiple_next(&p, resp, &dp, &dlen);
                     /*
                      * If p is NULL here, we got a key
                      * but no data.  That is an error.

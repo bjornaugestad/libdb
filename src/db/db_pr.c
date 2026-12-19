@@ -1107,13 +1107,13 @@ retry:
                 goto err;
             continue;
         }
-        DB_MULTIPLE_INIT(pointer, &data);
+        pointer = db_multiple_init(&data);
         for (;;) {
             if (is_recno)
-                DB_MULTIPLE_RECNO_NEXT(pointer, &data, recno, dataret.data, dataret.size);
+                db_multiple_recno_next(&pointer, &data, &recno, &dataret.data, &dataret.size);
             else
-                DB_MULTIPLE_KEY_NEXT(pointer, &data, keyret.data, keyret.size, dataret.data,
-                                     dataret.size);
+                db_multiple_key_next(&pointer, &data, &keyret.data, &keyret.size, &dataret.data,
+                                     &dataret.size);
 
             if (dataret.data == NULL)
                 break;
