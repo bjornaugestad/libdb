@@ -287,7 +287,7 @@ typedef enum { APP_CONNECTION, REP_CONNECTION, UNKNOWN_CONN_TYPE } conn_type_t;
 struct __repmgr_connection {
     TAILQ_ENTRY(__repmgr_connection) entries;
 
-    socket_t fd;
+    int fd;
 
     /*
      * Number of other structures referring to this conn struct.  This

@@ -165,7 +165,7 @@ typedef struct __db_lockerstripe {         /* SHARED */
      * The pad is COMPUTED from the fields, not hand-written. A first
      * version wrote pad[24] on the stated assumption that the fields are
      * "40 bytes on every supported platform". They are not: SH_TAILQ_HEAD
-     * is two db_ssize_t, which is 4 bytes on ILP32, so the fields are 24
+     * is two ssize_t, which is 4 bytes on ILP32, so the fields are 24
      * bytes there, the struct was 48, and the size check below broke the
      * 32-bit build (CI "ubuntu 32-bit", which is continue-on-error and so
      * did not fail the workflow). The assertion did its job; the pad was

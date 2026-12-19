@@ -1082,10 +1082,10 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
 
     offset = lp->b_off;
     if (lp->db_log_inmemory && (ret = __log_inmem_lsnoff(dblp, &lp->lsn, &offset)) != 0) {
-        lp->b_off = (db_size_t)offset;
+        lp->b_off = (size_t)offset;
         goto err;
     }
-    lp->b_off = (db_size_t)offset;
+    lp->b_off = (size_t)offset;
 
     /*
      * I am going to assume that the number of bytes written since
@@ -1419,7 +1419,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
             lp->active_lsn = active_lsn;
             offset = lp->a_off;
             (void)__log_inmem_lsnoff(dblp, &active_lsn, &offset);
-            lp->a_off = (db_size_t)offset;
+            lp->a_off = (size_t)offset;
         }
     }
 

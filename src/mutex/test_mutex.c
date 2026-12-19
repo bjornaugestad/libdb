@@ -39,7 +39,7 @@ typedef pthread_t os_thread_t;
 #define os_thread_self() pthread_self()
 #endif /* HAVE_PTHREAD_YIELD */
 
-#define OS_BAD_PID ((os_pid_t) - 1)
+#define OS_BAD_PID ((pid_t) - 1)
 
 #define TESTDIR "TESTDIR" /* Working area */
 #define MT_FILE "TESTDIR/mutex.file"
@@ -88,11 +88,11 @@ void data_off(uint8_t *, DB_FH *);
 void data_on(uint8_t **, uint8_t **, uint8_t **, DB_FH **, int);
 int locker_start(unsigned long);
 int locker_wait(void);
-os_pid_t os_spawn(const char *, char *const[]);
-int os_wait(os_pid_t *, unsigned int);
+pid_t os_spawn(const char *, char *const[]);
+int os_wait(pid_t *, unsigned int);
 void *run_lthread(void *);
 void *run_wthread(void *);
-os_pid_t spawn_proc(unsigned long, char *, char *);
+pid_t spawn_proc(unsigned long, char *, char *);
 void tm_env_close(void);
 int tm_env_init(void);
 void tm_mutex_destroy(void);
@@ -109,7 +109,7 @@ char *argv[];
     enum { LOCKER, WAKEUP, PARENT } rtype;
     extern int optind;
     extern char *optarg;
-    os_pid_t wakeup_pid, *pids;
+    pid_t wakeup_pid, *pids;
     unsigned long id;
     unsigned int i;
     DB_FH *fhp, *map_fhp;
@@ -235,7 +235,7 @@ char *argv[];
 
     if (nprocs > 1) { /* Run the multi-process test. */
         /* Allocate array of locker process IDs. */
-        if ((pids = calloc(nprocs, sizeof(os_pid_t))) == NULL) {
+        if ((pids = calloc(nprocs, sizeof(pid_t))) == NULL) {
             fprintf(stderr, "%s: %s\n", progname, strerror(errno));
             goto fail;
         }
@@ -831,7 +831,7 @@ int usage()
  *	Wait for an array of N procs.
  */
 int os_wait(procs, n)
-os_pid_t *procs;
+pid_t *procs;
 unsigned int n;
 {
     unsigned int i;
@@ -853,7 +853,7 @@ unsigned int n;
     return 0;
 }
 
-os_pid_t spawn_proc(id, tmpath, typearg)
+pid_t spawn_proc(id, tmpath, typearg)
 unsigned long id;
 char *tmpath, *typearg;
 {
@@ -882,10 +882,10 @@ char *tmpath, *typearg;
     return (os_spawn(tmpath, args));
 }
 
-os_pid_t os_spawn(path, argv) const char *path;
+pid_t os_spawn(path, argv) const char *path;
 char *const argv[];
 {
-    os_pid_t pid;
+    pid_t pid;
     int status;
 
 

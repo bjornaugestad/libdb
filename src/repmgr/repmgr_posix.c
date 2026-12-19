@@ -75,7 +75,7 @@ int __repmgr_set_nonblock_conn(REPMGR_CONNECTION *conn)
     return (__repmgr_set_nonblocking(conn->fd));
 }
 
-int __repmgr_set_nonblocking(socket_t fd)
+int __repmgr_set_nonblocking(int fd)
 {
     int flags;
 
@@ -427,7 +427,7 @@ int __repmgr_wake_main_thread(ENV *env)
     return 0;
 }
 
-int __repmgr_writev(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_count_p)
+int __repmgr_writev(int fd, db_iovec_t *iovec, int buf_count, size_t *byte_count_p)
 {
     int nw, result;
 
@@ -442,7 +442,7 @@ int __repmgr_writev(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_
     return 0;
 }
 
-int __repmgr_readv(socket_t fd, db_iovec_t *iovec, int buf_count, size_t *byte_count_p)
+int __repmgr_readv(int fd, db_iovec_t *iovec, int buf_count, size_t *byte_count_p)
 {
     int result;
     ssize_t nw;

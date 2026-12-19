@@ -70,9 +70,9 @@ static unsigned int fake_port(ENV *, unsigned int);
 static int final_cleanup(ENV *, REPMGR_CONNECTION *, void *);
 static int flatten(ENV *, struct sending_msg *);
 static int got_acks(ENV *, void *);
-static int __repmgr_finish_connect(ENV *, socket_t s, REPMGR_CONNECTION **);
+static int __repmgr_finish_connect(ENV *, int s, REPMGR_CONNECTION **);
 static int __repmgr_propose_version(ENV *, REPMGR_CONNECTION *);
-static int __repmgr_start_connect(ENV *, socket_t *, ADDRINFO *, int *);
+static int __repmgr_start_connect(ENV *, int *, ADDRINFO *, int *);
 static void setup_sending_msg __P((ENV *, struct sending_msg *, uint8_t *, unsigned int, const DBT *,
                                    const DBT *));
 static int __repmgr_send_internal(ENV *, REPMGR_CONNECTION *, struct sending_msg *, db_timeout_t);
@@ -89,7 +89,7 @@ int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **co
 {
     REPMGR_CONNECTION *conn;
     ADDRINFO *ai0, *ai;
-    socket_t sock;
+    int sock;
     int err, ret;
     unsigned int port;
 
@@ -131,9 +131,9 @@ out:
     return ret;
 }
 
-static int __repmgr_start_connect(ENV *env, socket_t *socket_result, ADDRINFO *ai, int *err)
+static int __repmgr_start_connect(ENV *env, int *socket_result, ADDRINFO *ai, int *err)
 {
-    socket_t s;
+    int s;
     int ret;
 
     if ((s = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol)) == SOCKET_ERROR) {
@@ -153,7 +153,7 @@ static int __repmgr_start_connect(ENV *env, socket_t *socket_result, ADDRINFO *a
     return 0;
 }
 
-static int __repmgr_finish_connect(ENV *env, socket_t s, REPMGR_CONNECTION **connp)
+static int __repmgr_finish_connect(ENV *env, int s, REPMGR_CONNECTION **connp)
 {
     REPMGR_CONNECTION *conn;
     int ret;
@@ -1529,7 +1529,7 @@ int __repmgr_listen(ENV *env)
     DB_REP *db_rep = env->env_rep_handle;
 
     /* Use OOB value as sentinel to show no socket open. */
-    socket_t s = INVALID_SOCKET;
+    int s = INVALID_SOCKET;
 
     repmgr_netaddr_t *addrp = &SITE_FROM_EID(db_rep->self_eid)->net_addr;
     if ((ret = __repmgr_getaddr(env, addrp->host, addrp->port, AI_PASSIVE, &ai)) != 0)
@@ -1688,7 +1688,7 @@ unsigned int port;
     ADDRINFO *ai0, *ai;
     db_iovec_t iovec;
     char *arbiter, buf[100], *end, *p;
-    socket_t s;
+    int s;
     long result;
     size_t count;
     int ret;

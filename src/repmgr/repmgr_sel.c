@@ -71,7 +71,7 @@ int __repmgr_accept(ENV *env)
 {
     REPMGR_CONNECTION *conn;
     ACCEPT_ADDR siaddr;
-    socket_t s;
+    int s;
     int ret;
 
     DB_REP *db_rep = env->env_rep_handle;

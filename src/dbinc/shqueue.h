@@ -34,17 +34,17 @@
 extern "C" {
 #endif
 
-#define SH_PTR_TO_OFF(src, dest) ((db_ssize_t)(((uint8_t *)(dest)) - ((uint8_t *)(src))))
+#define SH_PTR_TO_OFF(src, dest) ((ssize_t)(((uint8_t *)(dest)) - ((uint8_t *)(src))))
 
-#define SH_OFF_TO_PTR(base, off, type) ((type *)(((uint8_t *)(base)) + (db_ssize_t)(off)))
+#define SH_OFF_TO_PTR(base, off, type) ((type *)(((uint8_t *)(base)) + (ssize_t)(off)))
 
 /*
  * Shared memory chain definitions.
  */
 #define SH_CHAIN_ENTRY                                                                             \
     struct {                                                                                       \
-        db_ssize_t sce_next; /* relative offset to next element */                                 \
-        db_ssize_t sce_prev; /* relative offset of prev element */                                 \
+        ssize_t sce_next; /* relative offset to next element */                                 \
+        ssize_t sce_prev; /* relative offset of prev element */                                 \
     }
 
 #define SH_CHAIN_INIT(elm, field) (elm)->field.sce_next = (elm)->field.sce_prev = -1
@@ -104,15 +104,15 @@ extern "C" {
  */
 #define SH_LIST_HEAD(name)                                                                         \
     struct name {                                                                                  \
-        db_ssize_t slh_first; /* first element */                                                  \
+        ssize_t slh_first; /* first element */                                                  \
     }
 
 #define SH_LIST_HEAD_INITIALIZER(head) {-1}
 
 #define SH_LIST_ENTRY                                                                              \
     struct {                                                                                       \
-        db_ssize_t sle_next; /* relative offset to next element */                                 \
-        db_ssize_t sle_prev; /* relative offset of prev element */                                 \
+        ssize_t sle_next; /* relative offset to next element */                                 \
+        ssize_t sle_prev; /* relative offset of prev element */                                 \
     }
 
 /*
@@ -137,10 +137,10 @@ extern "C" {
    * the elm->field.sle_next member of a SH_LIST structure.  All offsets
    * between elements are relative to that point in SH_LIST structures.
    */
-#define __SH_LIST_PREV_OFF(elm, field) ((db_ssize_t *)(((uint8_t *)(elm)) + (elm)->field.sle_prev))
+#define __SH_LIST_PREV_OFF(elm, field) ((ssize_t *)(((uint8_t *)(elm)) + (elm)->field.sle_prev))
 
 #define SH_LIST_PREV(elm, field, type)                                                             \
-    (struct type *)((db_ssize_t)(elm) - (*__SH_LIST_PREV_OFF(elm, field)))
+    (struct type *)((ssize_t)(elm) - (*__SH_LIST_PREV_OFF(elm, field)))
 
 #define SH_LIST_FOREACH(var, head, field, type)                                                    \
     for ((var) = SH_LIST_FIRST((head), type); (var) != NULL;                                       \
@@ -224,16 +224,16 @@ extern "C" {
  */
 #define SH_TAILQ_HEAD(name)                                                                        \
     struct name {                                                                                  \
-        db_ssize_t stqh_first; /* relative offset of first element */                              \
-        db_ssize_t stqh_last;  /* relative offset of last's next */                                \
+        ssize_t stqh_first; /* relative offset of first element */                              \
+        ssize_t stqh_last;  /* relative offset of last's next */                                \
     }
 
 #define SH_TAILQ_HEAD_INITIALIZER(head) {-1, 0}
 
 #define SH_TAILQ_ENTRY                                                                             \
     struct {                                                                                       \
-        db_ssize_t stqe_next; /* relative offset of next element */                                \
-        db_ssize_t stqe_prev; /* relative offset of prev's next */                                 \
+        ssize_t stqe_next; /* relative offset of next element */                                \
+        ssize_t stqe_prev; /* relative offset of prev's next */                                 \
     }
 
 /*
@@ -260,15 +260,15 @@ extern "C" {
    * structures.
    */
 #define __SH_TAILQ_PREV_OFF(elm, field)                                                            \
-    ((db_ssize_t *)(((uint8_t *)(elm)) + (elm)->field.stqe_prev))
+    ((ssize_t *)(((uint8_t *)(elm)) + (elm)->field.stqe_prev))
 
 #define SH_TAILQ_PREVP(elm, field, type)                                                           \
-    (struct type *)((db_ssize_t)elm - (*__SH_TAILQ_PREV_OFF(elm, field)))
+    (struct type *)((ssize_t)elm - (*__SH_TAILQ_PREV_OFF(elm, field)))
 
 #define SH_TAILQ_PREV(head, elm, field, type)                                                      \
     (((elm) == SH_TAILQ_FIRST(head, type))                                                         \
          ? NULL                                                                                    \
-         : (struct type *)((db_ssize_t)elm - (*__SH_TAILQ_PREV_OFF(elm, field))))
+         : (struct type *)((ssize_t)elm - (*__SH_TAILQ_PREV_OFF(elm, field))))
 
 /*
    * __SH_TAILQ_LAST_OFF is private API.  It calculates the address of
@@ -276,12 +276,12 @@ extern "C" {
    * of this list.  All offsets between elements are relative to that
    * point in SH_TAILQ structures.
    */
-#define __SH_TAILQ_LAST_OFF(head) ((db_ssize_t *)(((uint8_t *)(head)) + (head)->stqh_last))
+#define __SH_TAILQ_LAST_OFF(head) ((ssize_t *)(((uint8_t *)(head)) + (head)->stqh_last))
 
 #define SH_TAILQ_LASTP(head, field, type)                                                          \
-    ((struct type *)((db_ssize_t)(head) +                                                          \
-                     ((db_ssize_t)((head)->stqh_last) -                                            \
-                      ((db_ssize_t)SH_PTR_TO_OFF(                                                  \
+    ((struct type *)((ssize_t)(head) +                                                          \
+                     ((ssize_t)((head)->stqh_last) -                                            \
+                      ((ssize_t)SH_PTR_TO_OFF(                                                  \
                           SH_TAILQ_FIRST(head, type),                                              \
                           &(SH_TAILQ_FIRSTP(head, type)->field.stqe_next))))))
 

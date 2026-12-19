@@ -1173,7 +1173,7 @@ static int get_avail_ports(unsigned int *ports, int count)
     unsigned int base, port, upper, curport;
     int ret, incr, i;
     char buf[20], *rbuf, *str;
-    socket_t s;
+    int s;
     ADDRINFO *orig_ai, *ai;
     base = 30100;
     upper = 65535;

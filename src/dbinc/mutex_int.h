@@ -107,7 +107,7 @@ typedef struct __db_mutexregion { /* SHARED */
     /* These fields are initialized at create time and never modified. */
     roff_t mutex_off_alloc; /* Offset of mutex array */
     roff_t mutex_off;       /* Adjusted offset of mutex array */
-    db_size_t mutex_size;   /* Size of the aligned mutex */
+    size_t mutex_size;   /* Size of the aligned mutex */
     roff_t thread_off;      /* Offset of the thread area. */
 
     db_mutex_t mtx_region; /* Region mutex. */

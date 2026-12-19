@@ -249,12 +249,12 @@ struct __log {             /* SHARED */
      * the first byte of the buffer.
      */
     DB_LSN f_lsn;    /* LSN of first byte in the buffer. */
-    db_size_t b_off; /* Current offset in the buffer. */
+    size_t b_off; /* Current offset in the buffer. */
     uint32_t w_off;  /* Current write offset in the file. */
     uint32_t len;    /* Length of the last record. */
 
     DB_LSN active_lsn; /* Oldest active LSN in the buffer. */
-    db_size_t a_off;   /* Offset in the buffer of first active
+    size_t a_off;   /* Offset in the buffer of first active
                        file. */
 
     /*

@@ -67,10 +67,10 @@ const char *failure_reason_names[] = {
  * written.  Allocating from one static pool restores the single-object
  * property the macros require, and models a shared region accurately.
  *
- * Declared as an array of db_ssize_t so the pool is naturally aligned for the
- * db_ssize_t link fields inside every SH_LIST_ENTRY/SH_TAILQ_ENTRY.
+ * Declared as an array of ssize_t so the pool is naturally aligned for the
+ * ssize_t link fields inside every SH_LIST_ENTRY/SH_TAILQ_ENTRY.
  */
-static db_ssize_t tq_pool[1024];
+static ssize_t tq_pool[1024];
 static size_t tq_pool_used;
 
 /*
@@ -86,7 +86,7 @@ static void tq_pool_reset(void)
 static void *tq_alloc(size_t len)
 {
 
-    len = (len + sizeof(db_ssize_t) - 1) & ~(sizeof(db_ssize_t) - 1);
+    len = (len + sizeof(ssize_t) - 1) & ~(sizeof(ssize_t) - 1);
     assert(tq_pool_used + len <= sizeof(tq_pool));
     void *p = (uint8_t *)tq_pool + tq_pool_used;
     tq_pool_used += len;

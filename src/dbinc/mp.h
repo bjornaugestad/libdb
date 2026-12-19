@@ -192,7 +192,7 @@ struct __mpool { /* SHARED */
     uint32_t gbytes;                /* Number of gigabytes in cache. */
     uint32_t bytes;                 /* Number of bytes in cache. */
     uint32_t pagesize;              /* Default page size. */
-    db_size_t mp_mmapsize;          /* Maximum file size for mmap. */
+    size_t mp_mmapsize;          /* Maximum file size for mmap. */
     int32_t mp_maxopenfd;           /* Maximum open file descriptors. */
     int32_t mp_maxwrite;            /* Maximum buffers to write. */
     db_timeout_t mp_maxwrite_sleep; /* Sleep after writing max buffers. */
@@ -519,7 +519,7 @@ struct __mpoolfile {  /* SHARED */
      */
     uint32_t free_ref;   /* Refcount to freelist. */
     uint32_t free_cnt;   /* Count of free pages. */
-    db_size_t free_size; /* Allocated size of free list. */
+    size_t free_size; /* Allocated size of free list. */
     roff_t free_list;    /* Offset to free list. */
 
     /*

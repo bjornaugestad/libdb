@@ -754,7 +754,7 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
         hdr = h;
 
     /* Save our position in case we fail. */
-    db_size_t b_off = lp->b_off;
+    size_t b_off = lp->b_off;
     uint32_t w_off = lp->w_off;
     DB_LSN f_lsn = lp->f_lsn;
 

@@ -354,16 +354,16 @@ int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
         ENV_ENTER(env, ip);
         MPOOL_SYSTEM_LOCK(env);
         /*
-         * We need to cast here because size_t and db_size_t can be
+         * We need to cast here because size_t and size_t can be
          * different on a 64 bit build, when building in 32 bit
          * compatibility mode. The cast is safe, because we check for
          * overflow when the fields are assigned.
          */
-        mp->mp_mmapsize = (db_size_t)mp_mmapsize;
+        mp->mp_mmapsize = (size_t)mp_mmapsize;
         MPOOL_SYSTEM_UNLOCK(env);
         ENV_LEAVE(env, ip);
     } else
-        dbenv->mp_mmapsize = (db_size_t)mp_mmapsize;
+        dbenv->mp_mmapsize = (size_t)mp_mmapsize;
     return 0;
 }
 
@@ -825,7 +825,7 @@ int __memp_extend_freelist(DB_MPOOLFILE *dbmfp, uint32_t count, db_pgno_t **list
         *listp = R_ADDR(dbmp->reginfo, mfp->free_list);
         if ((ret = __memp_alloc(dbmp, dbmp->reginfo, NULL, size, &mfp->free_list, &retp)) != 0)
             return ret;
-        mfp->free_size = (db_size_t)size;
+        mfp->free_size = (size_t)size;
 
         memcpy(retp, *listp, mfp->free_cnt * sizeof(db_pgno_t));
 

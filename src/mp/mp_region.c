@@ -474,7 +474,7 @@ static int __memp_init_config(ENV *env, MPOOL *mp)
 
     MPOOL_SYSTEM_LOCK(env);
     if (dbenv->mp_mmapsize != 0)
-        mp->mp_mmapsize = (db_size_t)dbenv->mp_mmapsize;
+        mp->mp_mmapsize = (size_t)dbenv->mp_mmapsize;
     if (dbenv->mp_maxopenfd != 0)
         mp->mp_maxopenfd = dbenv->mp_maxopenfd;
     if (dbenv->mp_maxwrite != 0)

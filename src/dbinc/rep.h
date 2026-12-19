@@ -872,7 +872,7 @@ struct __db_rep {
         STAILQ_HEAD(__repmgr_q_header, __repmgr_message) header;
     } input_queue;
 
-    socket_t listen_fd;
+    int listen_fd;
     struct timespec last_bcast; /* Time of last broadcast msg. */
 
     /*

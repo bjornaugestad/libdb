@@ -14,7 +14,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static db_size_t __mutex_align_size(ENV *);
+static size_t __mutex_align_size(ENV *);
 static int __mutex_region_init(ENV *, DB_MUTEXMGR *);
 static size_t __mutex_region_size(ENV *);
 static size_t __mutex_region_max(ENV *);
@@ -269,12 +269,12 @@ int __mutex_env_refresh(ENV *env)
  *	Return how much memory each mutex will take up if an array of them
  *	are to be properly aligned, individually, within the array.
  */
-static db_size_t __mutex_align_size(ENV *env)
+static size_t __mutex_align_size(ENV *env)
 {
 
     DB_ENV *dbenv = env->env_dbenv;
 
-    return ((db_size_t)DB_ALIGN(sizeof(DB_MUTEX), dbenv->mutex_align));
+    return ((size_t)DB_ALIGN(sizeof(DB_MUTEX), dbenv->mutex_align));
 }
 
 /*

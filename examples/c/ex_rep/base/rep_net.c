@@ -23,11 +23,11 @@
 #include "dbinc/queue.h"		/* !!!: for the LIST_XXX macros. */
 #endif
 
-int machtab_add (machtab_t *, socket_t, uint32_t, int, int *);
+int machtab_add (machtab_t *, int, uint32_t, int, int *);
 #ifdef DIAGNOSTIC
 void machtab_print (machtab_t *);
 #endif
-ssize_t readn (socket_t, void *, size_t);
+ssize_t readn (int, void *, size_t);
 
 /*
  * This file defines the communication infrastructure for the ex_repquote
@@ -77,13 +77,13 @@ struct __member {
     uint32_t hostaddr;	/* Host IP address. */
     int port;		/* Port number. */
     int eid;		/* Application-specific machine id. */
-    socket_t fd;		/* File descriptor for the socket. */
+    int fd;		/* File descriptor for the socket. */
     LIST_ENTRY(__member) links;
                 /* For linked list of all members we know of. */
 };
 
 static int quote_send_broadcast (machtab_t *, const DBT *, const DBT *, uint32_t);
-static int quote_send_one (const DBT *, const DBT *, socket_t, uint32_t);
+static int quote_send_one (const DBT *, const DBT *, int, uint32_t);
 
 /*
  *	Initialize the machine ID table.
@@ -125,7 +125,7 @@ machtab_init(machtabp, nsites)
 int
 machtab_add(machtab, fd, hostaddr, port, idp)
     machtab_t *machtab;
-    socket_t fd;
+    int fd;
     uint32_t hostaddr;
     int port, *idp;
 {
@@ -303,12 +303,12 @@ machtab_print(machtab)
  *	a file descriptor for the socket, ready for an accept() call
  *	in a thread that we're happy to let block.
  */
-socket_t
+int
 listen_socket_init(progname, port)
     const char *progname;
     int port;
 {
-    socket_t s;
+    int s;
     int sockopt;
     struct sockaddr_in si;
 
@@ -351,17 +351,17 @@ err:	closesocket(s);
  *	Accept a connection on a socket.  This is essentially just a wrapper
  *	for accept(3).
  */
-socket_t
+int
 listen_socket_accept(machtab, progname, s, eidp)
     machtab_t *machtab;
     const char *progname;
-    socket_t s;
+    int s;
     int *eidp;
 {
     struct sockaddr_in si;
     socklen_t si_len;
     int host, ret;
-    socket_t ns;
+    int ns;
     uint16_t port;
 
 accept_wait:
@@ -403,14 +403,14 @@ err:	closesocket(ns);
  *	open to this machine, then don't create another one, return the eid
  *	of the connection (in *eidp) and set is_open to 1.  Return 0.
  */
-socket_t
+int
 get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
     machtab_t *machtab;
     const char *progname, *remotehost;
     int port, *is_open, *eidp;
 {
     int ret;
-    socket_t s;
+    int s;
     struct hostent *hp;
     struct sockaddr_in si;
     uint32_t addr;
@@ -470,7 +470,7 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
  */
 int
 get_next_message(fd, rec, control)
-    socket_t fd;
+    int fd;
     DBT *rec, *control;
 {
     size_t nr;
@@ -537,7 +537,7 @@ get_next_message(fd, rec, control)
  */
 ssize_t
 readn(fd, vptr, n)
-    socket_t fd;
+    int fd;
     void *vptr;
     size_t n;
 {
@@ -581,7 +581,7 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
     uint32_t flags;
 {
     int n, ret, t_ret;
-    socket_t fd;
+    int fd;
     machtab_t *machtab;
     member_t *m;
 
@@ -680,7 +680,7 @@ quote_send_broadcast(machtab, rec, control, flags)
 static int
 quote_send_one(rec, control, fd, flags)
     const DBT *rec, *control;
-    socket_t fd;
+    int fd;
     uint32_t flags;
 
 {

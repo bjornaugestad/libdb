@@ -28,7 +28,7 @@ typedef struct {
     DB_ENV *dbenv;
     const char *progname;
     const char *home;
-    socket_t fd;
+    int fd;
     uint32_t eid;
     machtab_t *tab;
 } hm_loop_args;
@@ -55,7 +55,7 @@ hm_loop(args)
     uint32_t timeout;
     int eid, n, nsites, nsites_allocd;
     int already_open, r, ret, t_ret;
-    socket_t fd;
+    int fd;
     void *status;
 
     ea = NULL;
@@ -247,7 +247,7 @@ connect_thread(args)
     thread_t hm_thrs[MAX_THREADS];
     void *status;
     int i, eid, port, ret;
-    socket_t fd, ns;
+    int fd, ns;
 
     ha = NULL;
     cargs = (connect_args *)args;
@@ -393,7 +393,7 @@ connect_site(dbenv, machtab, progname, site, is_open, hm_thrp)
     thread_t *hm_thrp;
 {
     int eid, ret;
-    socket_t s;
+    int s;
     hm_loop_args *ha;
 
     if ((s = get_connected_socket(machtab, progname,

@@ -77,13 +77,13 @@ void *connect_all (void *);
 void *connect_thread (void *);
 int   doclient (DB_ENV *, const char *, machtab_t *);
 int   domaster (DB_ENV *, const char *);
-socket_t   get_accepted_socket (const char *, int);
-socket_t   get_connected_socket
+int   get_accepted_socket (const char *, int);
+int   get_connected_socket
     (machtab_t *, const char *, const char *, int, int *, int *);
-int   get_next_message (socket_t, DBT *, DBT *);
-socket_t   listen_socket_init (const char *, int);
-socket_t   listen_socket_accept
-    (machtab_t *, const char *, socket_t, int *);
+int   get_next_message (int, DBT *, DBT *);
+int   listen_socket_init (const char *, int);
+int   listen_socket_accept
+    (machtab_t *, const char *, int, int *);
 int   machtab_getinfo (machtab_t *, int, uint32_t *, int *);
 int   machtab_init (machtab_t **, int);
 void  machtab_parm (machtab_t *, int *, uint32_t *);

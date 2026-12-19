@@ -112,7 +112,7 @@ typedef uint32_t	db_timeout_t;	/* Type of a timeout. */
  * will return, so region offsets have to be able to hold differences between
  * arbitrary pointers.
  */
-typedef	db_size_t	roff_t;
+typedef	size_t	roff_t;
 
 /*
  * Forward structure declarations, so we can declare pointers and
@@ -690,7 +690,7 @@ struct __db_mpool_stat { /* SHARED */
     uint32_t st_bytes;		/* Total cache size: B. */
     uint32_t st_ncache;		/* Number of cache regions. */
     uint32_t st_max_ncache;	/* Maximum number of regions. */
-    db_size_t st_mmapsize;		/* Maximum file size for mmap. */
+    size_t st_mmapsize;		/* Maximum file size for mmap. */
     int32_t st_maxopenfd;		/* Maximum number of open fd's. */
     int32_t st_maxwrite;		/* Maximum buffers to write. */
     db_timeout_t st_maxwrite_sleep;	/* Sleep after writing max buffers. */
@@ -809,8 +809,8 @@ struct __db_txn {
      * the same thread of control.
      */
     struct {
-        db_ssize_t stqe_next;
-        db_ssize_t stqe_prev;
+        ssize_t stqe_next;
+        ssize_t stqe_prev;
     } xa_links;			/* Links XA transactions. */
 
     /*
@@ -1096,7 +1096,7 @@ struct __db_rep_stat { /* SHARED */
 
     uint32_t st_dupmasters;	/* # of times a duplicate master
                        condition was detected.+ */
-    db_ssize_t st_env_id;		/* Current environment ID. */
+    ssize_t st_env_id;		/* Current environment ID. */
     uint32_t st_env_priority;	/* Current environment priority. */
     uintmax_t st_bulk_fills;	/* Bulk buffer fills. */
     uintmax_t st_bulk_overflows;	/* Bulk buffer overflows. */
@@ -1119,7 +1119,7 @@ struct __db_rep_stat { /* SHARED */
     uintmax_t st_log_queued_total;	/* Total # of log recs. ever queued.+ */
     uintmax_t st_log_records;	/* Log records received and put.+ */
     uintmax_t st_log_requested;	/* Log recs. missed and requested.+ */
-    db_ssize_t st_master;		/* Env. ID of the current master. */
+    ssize_t st_master;		/* Env. ID of the current master. */
     uintmax_t st_master_changes;	/* # of times we've switched masters. */
     uintmax_t st_msgs_badgen;	/* Messages with a bad generation #.+ */
     uintmax_t st_msgs_processed;	/* Messages received and processed.+ */
@@ -1144,7 +1144,7 @@ struct __db_rep_stat { /* SHARED */
     uintmax_t st_elections_won;	/* # of elections won by this site.+ */
 
     /* Statistics about an in-progress election. */
-    db_ssize_t st_election_cur_winner;	/* Current front-runner. */
+    ssize_t st_election_cur_winner;	/* Current front-runner. */
     uint32_t st_election_gen;	/* Election generation number. */
     uint32_t st_election_datagen;	/* Election data generation number. */
     DB_LSN st_election_lsn;		/* Max. LSN of current winner. */

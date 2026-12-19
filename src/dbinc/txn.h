@@ -209,7 +209,7 @@ struct __db_txnmgr {
  *     inside sizeof declares a NEW struct tag instead of referring to the
  *     member's type, silently yielding a different size.
  *   - A literal byte count cannot be portable either, because db_mutex_t is
- *     db_size_t or uintptr_t depending on mutex support (db.h), so the size
+ *     size_t or uintptr_t depending on mutex support (db.h), so the size
  *     legitimately differs between platforms with the same word size.
  *
  * The signature is instead verified where it can be checked meaningfully: the

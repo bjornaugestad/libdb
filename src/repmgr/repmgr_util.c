@@ -127,7 +127,7 @@ void __repmgr_reset_for_reading(REPMGR_CONNECTION *con)
 /*
  * Constructs a DB_REPMGR_CONNECTION structure.
  */
-int __repmgr_new_connection(ENV *env, REPMGR_CONNECTION **connp, socket_t s, int state)
+int __repmgr_new_connection(ENV *env, REPMGR_CONNECTION **connp, int s, int state)
 {
     REPMGR_CONNECTION *c;
     int ret;

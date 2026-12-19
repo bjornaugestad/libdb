@@ -47,31 +47,31 @@
 
 #define SH_TAILQ_HEAD(name)						\
 struct name {								\
-    db_ssize_t stqh_first;						\
-    db_ssize_t stqh_last;						\
+    ssize_t stqh_first;						\
+    ssize_t stqh_last;						\
 }
 
 #define SH_TAILQ_ENTRY							\
 struct {								\
-    db_ssize_t stqe_next;						\
-    db_ssize_t stqe_prev;						\
+    ssize_t stqe_next;						\
+    ssize_t stqe_prev;						\
 }
 
 #define SH_LIST_HEAD(name)						\
 struct name {								\
-    db_ssize_t slh_first;						\
+    ssize_t slh_first;						\
 }
 
 #define SH_LIST_ENTRY							\
 struct {								\
-    db_ssize_t sle_next;						\
-    db_ssize_t sle_prev;						\
+    ssize_t sle_next;						\
+    ssize_t sle_prev;						\
 }
 
 #define SH_CHAIN_ENTRY							\
 struct {								\
-    db_ssize_t sce_next;						\
-    db_ssize_t sce_prev;						\
+    ssize_t sce_next;						\
+    ssize_t sce_prev;						\
 }
 
 /* --- BSD sys/queue.h declarators (src/dbinc/queue.h) ---------------------- */
