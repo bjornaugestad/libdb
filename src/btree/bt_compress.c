@@ -12,7 +12,6 @@
 
 #ifdef HAVE_COMPRESSION
 
-static int __bamc_compress_get_set (DBC *, DBT *, DBT *, uint32_t, uint32_t);
 
 /*
  * Call __dbc_iget(), resizing DBTs if DB_BUFFER_SMALL is returned.
@@ -704,6 +703,67 @@ err:
 
     return ret;
 }
+
+/*
+ * Implements DB_SET, DB_SET_RANGE, DB_GET_BOTH, and DB_GET_BOTH_RANGE
+ * for __bamc_compress_get()
+ */
+static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t method, uint32_t flags)
+{
+
+    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
+    DB *dbp = dbc->dbp;
+
+    if (method == DB_SET || method == DB_SET_RANGE)
+        data = NULL;
+
+    f_clear(&cp->flags, C_COMPRESS_DELETED);
+
+    int ret = __bamc_compress_seek(dbc, key, data, flags);
+    if (ret == DB_NOTFOUND)
+        CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, DB_FIRST | flags);
+    if (ret != 0)
+        return ret;
+
+    /* Decompress and perform a linear search for the key */
+    int cmp = 0;
+    ret = __bamc_start_decompress(dbc);
+    while (ret == 0 &&
+           (cmp = __db_compare_both(dbp, cp->currentKey, cp->currentData, key, data)) < 0) {
+        ret = __bamc_next_decompress(dbc);
+        if (ret == DB_NOTFOUND) {
+            CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, DB_NEXT | flags);
+            if (ret == 0)
+                ret = __bamc_start_decompress(dbc);
+        }
+    }
+
+    switch (method) {
+    case DB_SET:
+    case DB_GET_BOTH_RANGE:
+        /*
+         * We need to exactly match the key, and if cmp != 0 we
+         * might not have - so check again here.
+         */
+        if (ret == 0 && __db_compare_both(dbp, cp->currentKey, 0, key, 0) != 0) {
+            /* We didn't find the key */
+            ret = DB_NOTFOUND;
+        }
+        break;
+    case DB_GET_BOTH:
+        if (ret == 0 && (cmp != 0 || (!f_isset(dbp->flags, DB_AM_DUPSORT) &&
+                                      __bam_defcmp(dbp, cp->currentData, data) != 0))) {
+            /* We didn't find the key/data pair */
+            ret = DB_NOTFOUND;
+        }
+        break;
+    default:
+        DB_ASSERT(dbp->env, method == 0 || method == DB_SET_RANGE);
+    }
+
+    return ret;
+}
+
 
 /*
  * Duplicate the cursor, re-locate the position that this cursor pointed to
@@ -1622,66 +1682,6 @@ static int __bamc_compress_get_next_nodup(DBC *dbc, uint32_t flags)
         if ((ret = __bamc_compress_get_next(dbc, flags)) != 0)
             return ret;
     while (t->bt_compare(dbp, cp->currentKey, &cp->del_key) == 0);
-
-    return ret;
-}
-
-/*
- * Implements DB_SET, DB_SET_RANGE, DB_GET_BOTH, and DB_GET_BOTH_RANGE
- * for __bamc_compress_get()
- */
-static int __bamc_compress_get_set(DBC *dbc, DBT *key, DBT *data, uint32_t method, uint32_t flags)
-{
-
-    BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    DB *dbp = dbc->dbp;
-
-    if (method == DB_SET || method == DB_SET_RANGE)
-        data = NULL;
-
-    f_clear(&cp->flags, C_COMPRESS_DELETED);
-
-    int ret = __bamc_compress_seek(dbc, key, data, flags);
-    if (ret == DB_NOTFOUND)
-        CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, DB_FIRST | flags);
-    if (ret != 0)
-        return ret;
-
-    /* Decompress and perform a linear search for the key */
-    int cmp = 0;
-    ret = __bamc_start_decompress(dbc);
-    while (ret == 0 &&
-           (cmp = __db_compare_both(dbp, cp->currentKey, cp->currentData, key, data)) < 0) {
-        ret = __bamc_next_decompress(dbc);
-        if (ret == DB_NOTFOUND) {
-            CMP_IGET_RETRY(ret, dbc, &cp->key1, &cp->compressed, DB_NEXT | flags);
-            if (ret == 0)
-                ret = __bamc_start_decompress(dbc);
-        }
-    }
-
-    switch (method) {
-    case DB_SET:
-    case DB_GET_BOTH_RANGE:
-        /*
-         * We need to exactly match the key, and if cmp != 0 we
-         * might not have - so check again here.
-         */
-        if (ret == 0 && __db_compare_both(dbp, cp->currentKey, 0, key, 0) != 0) {
-            /* We didn't find the key */
-            ret = DB_NOTFOUND;
-        }
-        break;
-    case DB_GET_BOTH:
-        if (ret == 0 && (cmp != 0 || (!f_isset(dbp->flags, DB_AM_DUPSORT) &&
-                                      __bam_defcmp(dbp, cp->currentData, data) != 0))) {
-            /* We didn't find the key/data pair */
-            ret = DB_NOTFOUND;
-        }
-        break;
-    default:
-        DB_ASSERT(dbp->env, method == 0 || method == DB_SET_RANGE);
-    }
 
     return ret;
 }
