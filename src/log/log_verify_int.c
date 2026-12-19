@@ -3173,7 +3173,6 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
     pvti = NULL;
     memset(&vti, 0, sizeof(vti));
     vti.txnid = txnid;
-    ENV *env = lvh->dbenv->env;
     /* Log record type, may be used later. Pass lint checks. */
 
     /*
@@ -3198,7 +3197,7 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
          */
         if (vtip->num_recycle > 0 &&
             log_compare(&(vtip->recycle_lsns[vtip->num_recycle - 1]), lsnp) < 0) {
-            DB_ASSERT(env, vtip->status != TXN_STAT_ACTIVE);
+            DB_ASSERT(lvh->dbenv->env, vtip->status != TXN_STAT_ACTIVE);
             ret = __rem_last_recycle_lsn(vtip);
             if (ret != 0)
                 goto err;

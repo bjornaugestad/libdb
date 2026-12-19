@@ -832,7 +832,6 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
     int ret;
 
     struct db *dbp = dbc_arg->dbp;
-    ENV *env = dbp->env;
     BTREE_CURSOR *cp_arg = (BTREE_CURSOR *)dbc_arg->internal;
     db_recno_t recno = cp_arg->recno;
 
@@ -840,7 +839,7 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
      * It only makes sense to adjust cursors if we're a renumbering
      * recno;  we should only be called if this is one.
      */
-    DB_ASSERT(env, f_isset(cp_arg->flags, C_RENUMBER));
+    DB_ASSERT(dbp->env, f_isset(cp_arg->flags, C_RENUMBER));
 
     /*
      * Adjust the cursors.  See the comment in __bam_ca_delete().

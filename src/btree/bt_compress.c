@@ -853,7 +853,6 @@ static int __bamc_compress_merge_insert(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
     DBT ikey1, ikey2, idata1, idata2, nextk, nextc, nextd, destkey, destbuf;
     int ret, bulk_ret, cmp, nextExists, moreCompressed, iSmallEnough;
 
-    ENV *env = dbc->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     struct db *dbp = dbc->dbp;
     bulk_ret = 0;
@@ -1002,7 +1001,7 @@ store_current:
 
 #ifndef NDEBUG
                     /* Check that the stream is sorted */
-                    DB_ASSERT(env, __db_compare_both(dbp, ikey, idata, prevIkey, prevIdata) >= 0);
+                    DB_ASSERT(dbc->env, __db_compare_both(dbp, ikey, idata, prevIkey, prevIdata) >= 0);
 #endif
 
                     /* Check for duplicates in the stream */
@@ -1042,10 +1041,10 @@ store_current:
     }
 
 end:
-    CMP_FREE_DBT(env, &destkey);
-    CMP_FREE_DBT(env, &destbuf);
-    CMP_FREE_DBT(env, &nextk);
-    CMP_FREE_DBT(env, &nextc);
+    CMP_FREE_DBT(dbc->env, &destkey);
+    CMP_FREE_DBT(dbc->env, &destbuf);
+    CMP_FREE_DBT(dbc->env, &nextk);
+    CMP_FREE_DBT(dbc->env, &nextc);
 
     return ret != 0 ? ret : bulk_ret;
 }
@@ -1063,7 +1062,6 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
     int ret, bulk_ret, cmp, moreCompressed, moreStream, nextExists;
     int iSmallEnough;
 
-    ENV *env = dbc->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     struct db *dbp = dbc->dbp;
     bulk_ret = 0;
@@ -1178,7 +1176,7 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
 
 #ifndef NDEBUG
                 /* Check that the stream is sorted */
-                DB_ASSERT(env, moreStream == 0 ||
+                DB_ASSERT(dbc->env, moreStream == 0 ||
                                    __db_compare_both(dbp, &ikey, &idata, &pikey, &pidata) >= 0);
 #endif
 
@@ -1216,12 +1214,12 @@ static int __bamc_compress_merge_delete(DBC *dbc, BTREE_COMPRESS_STREAM *stream,
     }
 
 end:
-    CMP_FREE_DBT(env, &destkey);
-    CMP_FREE_DBT(env, &destbuf);
-    CMP_FREE_DBT(env, &pdestkey);
-    CMP_FREE_DBT(env, &pdestdata);
-    CMP_FREE_DBT(env, &nextk);
-    CMP_FREE_DBT(env, &nextc);
+    CMP_FREE_DBT(dbc->env, &destkey);
+    CMP_FREE_DBT(dbc->env, &destbuf);
+    CMP_FREE_DBT(dbc->env, &pdestkey);
+    CMP_FREE_DBT(dbc->env, &pdestdata);
+    CMP_FREE_DBT(dbc->env, &nextk);
+    CMP_FREE_DBT(dbc->env, &nextc);
 
     return ret != 0 ? ret : bulk_ret;
 }
@@ -1240,7 +1238,6 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
 #endif
     int ret, ret_n, bulk_ret, cmp, moreCompressed, moreStream, nextExists;
 
-    ENV *env = dbc->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     struct db *dbp = dbc->dbp;
     bulk_ret = 0;
@@ -1377,7 +1374,7 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
 
 #ifndef NDEBUG
                 /* Check that the stream is sorted */
-                DB_ASSERT(env, moreStream == 0 ||
+                DB_ASSERT(dbc->env, moreStream == 0 ||
                                    __db_compare_both(dbp, &ikey, NULL, &pikey, NULL) >= 0);
 #endif
 
@@ -1429,11 +1426,11 @@ static int __bamc_compress_merge_delete_dups(DBC *dbc, BTREE_COMPRESS_STREAM *st
     }
 
 end:
-    CMP_FREE_DBT(env, &destkey);
-    CMP_FREE_DBT(env, &destbuf);
-    CMP_FREE_DBT(env, &pdestkey);
-    CMP_FREE_DBT(env, &pdestdata);
-    CMP_FREE_DBT(env, &nextk);
+    CMP_FREE_DBT(dbc->env, &destkey);
+    CMP_FREE_DBT(dbc->env, &destbuf);
+    CMP_FREE_DBT(dbc->env, &pdestkey);
+    CMP_FREE_DBT(dbc->env, &pdestdata);
+    CMP_FREE_DBT(dbc->env, &nextk);
 
     return ret != 0 ? ret : bulk_ret;
 }

@@ -1078,11 +1078,9 @@ static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uin
 {
     int ret, rmw;
 
-    struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
-    DB_ASSERT(env, flags == DB_CURRENT);
+    DB_ASSERT(dbc->dbp->env, flags == DB_CURRENT);
 
     /*
      * This is safe to do on the cursor we already have;
@@ -1201,7 +1199,6 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
     int ret, rmw, t_ret;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
     ret = t_ret = 0;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
@@ -1219,7 +1216,7 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
          * When doing a put with DB_CURRENT, partial data items have
          * already been resolved.
          */
-        DB_ASSERT(env, flags != DB_CURRENT);
+        DB_ASSERT(dbp->env, flags != DB_CURRENT);
 
         f_set(&pkey->flags, DB_DBT_ISSET);
         ret = __dbc_get(pdbc, pkey, orig_data, rmw | DB_SET);

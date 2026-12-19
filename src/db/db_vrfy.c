@@ -1893,8 +1893,7 @@ int __db_salvage_leaf(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h,
     int (*callback)(void *, const void *), uint32_t flags)
 {
 
-    ENV *env = dbp->env;
-    DB_ASSERT(env, flags_isset(flags, DB_SALVAGE));
+    DB_ASSERT(dbp->env, flags_isset(flags, DB_SALVAGE));
 
     /* If we got this page in the subdb pass, we can safely skip it. */
     if (__db_salvage_isdone(vdp, pgno))

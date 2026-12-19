@@ -316,12 +316,11 @@ static int __memp_add_bucket(DB_MPOOL *dbmp)
 {
     uint32_t high_mask, new_bucket, old_bucket;
 
-    ENV *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
 
     new_bucket = mp->nbuckets;
     /* We should always be adding buckets to the last region. */
-    DB_ASSERT(env, NREGION(mp, new_bucket) == mp->nreg - 1);
+    DB_ASSERT(dbmp->env, NREGION(mp, new_bucket) == mp->nreg - 1);
     MP_MASK(mp->nbuckets, high_mask);
     old_bucket = new_bucket & (high_mask >> 1);
 
@@ -331,7 +330,7 @@ static int __memp_add_bucket(DB_MPOOL *dbmp)
      * we implement variable region sizes, it's possible that we will be
      * splitting a hash bucket in the new region.  Catch that here.
      */
-    DB_ASSERT(env, NREGION(mp, old_bucket) != NREGION(mp, new_bucket));
+    DB_ASSERT(dbmp->env, NREGION(mp, old_bucket) != NREGION(mp, new_bucket));
 
     return (__memp_merge_buckets(dbmp, mp->nbuckets + 1, old_bucket, new_bucket));
 }
@@ -376,13 +375,12 @@ static int __memp_remove_bucket(DB_MPOOL *dbmp)
 {
     uint32_t high_mask, new_bucket, old_bucket;
 
-    ENV *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
 
     old_bucket = mp->nbuckets - 1;
 
     /* We should always be removing buckets from the last region. */
-    DB_ASSERT(env, NREGION(mp, old_bucket) == mp->nreg - 1);
+    DB_ASSERT(dbmp->env, NREGION(mp, old_bucket) == mp->nreg - 1);
     MP_MASK(mp->nbuckets - 1, high_mask);
     new_bucket = old_bucket & (high_mask >> 1);
 

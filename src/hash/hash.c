@@ -313,12 +313,11 @@ err:
 int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
 {
 
-    ENV *env = dbc->env;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     HASH_CURSOR *ohcp = (HASH_CURSOR *)other_dbc->internal;
 
-    DB_ASSERT(env, hcp->common.pgno == ohcp->common.pgno);
-    DB_ASSERT(env, hcp->common.indx == ohcp->common.indx);
+    DB_ASSERT(dbc->env, hcp->common.pgno == ohcp->common.pgno);
+    DB_ASSERT(dbc->env, hcp->common.indx == ohcp->common.indx);
 
     /* Only compare the duplicate offsets if this is a duplicate item. */
     if ((f_isset(hcp->flags, H_ISDUP) && hcp->dup_off != ohcp->dup_off) ||

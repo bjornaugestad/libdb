@@ -31,7 +31,6 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     int ret, t_ret, write_meta;
 
     struct db *dbp = dbc->dbp;
-    ENV *env = dbp->env;
 
     BTMETA *meta = NULL;
     BTREE *t = dbp->bt_internal;
@@ -80,7 +79,7 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     ret = __bam_get_root_page(dbc, &pgno, &h, 0, DB_LOCK_READ, &lock);
     if (ret != 0)
         goto err;
-    DB_ASSERT(env, h != NULL);
+    DB_ASSERT(dbp->env, h != NULL);
 
     /* Get the levels from the root page. */
     sp->bt_levels = h->level;
