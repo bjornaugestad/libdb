@@ -95,7 +95,7 @@ int __mutex_open(ENV *env, int create_ok)
 
     /* Set the local addresses. */
     DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary = R_ADDR(&mtxmgr->reginfo, mtxmgr->reginfo.rp->primary);
-    mtxmgr->mutex_array = R_ADDR(&mtxmgr->reginfo, mtxregion->mutex_off);
+    mtxmgr->mm_mutex_array = R_ADDR(&mtxmgr->reginfo, mtxregion->mutex_off);
     dbenv->mutex_align = mtxregion->stat.st_mutex_align;
 
     env->env_mutex_handle = mtxmgr;
@@ -171,7 +171,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
     mtxregion->mutex_off_alloc = R_OFFSET(&mtxmgr->reginfo, mutex_array);
     mutex_array = ALIGNP_INC(mutex_array, mtxregion->stat.st_mutex_align);
     mtxregion->mutex_off = R_OFFSET(&mtxmgr->reginfo, mutex_array);
-    mtxmgr->mutex_array = mutex_array;
+    mtxmgr->mm_mutex_array = mutex_array;
 
     /*
      * Put the mutexes on a free list and clear the allocated flag.

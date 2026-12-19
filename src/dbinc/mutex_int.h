@@ -49,7 +49,7 @@ struct __db_mutexmgr {
     DB_ENV *dbenv;   /* Environment */
     REGINFO reginfo; /* Region information */
 
-    void *mutex_array; /* Base of the mutex array */
+    void *mm_mutex_array; /* Base of the mutex array */
 };
 
 /*
@@ -158,7 +158,7 @@ static inline DB_MUTEX *mutex_get(const ENV *env, db_mutex_t mutex)
     const DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
     const DB_MUTEXREGION *region = mtxmgr->reginfo.primary;
 
-    return (DB_MUTEX *)((uint8_t *)mtxmgr->mutex_array + mutex * region->mutex_size);
+    return (DB_MUTEX *)((uint8_t *)mtxmgr->mm_mutex_array + mutex * region->mutex_size);
 }
 
 static inline bool mutex_is_busy(const DB_MUTEX *mutexp)

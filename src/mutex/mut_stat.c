@@ -152,7 +152,7 @@ static void __mutex_print_summary(ENV *env)
     uintmax_t size = 0;
 
     if (env_isset_flags(env, ENV_PRIVATE)) {
-        mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
+        mutexp = (DB_MUTEX *)mtxmgr->mm_mutex_array + 1;
         chunk = NULL;
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
         size -= sizeof(*mutexp);
@@ -268,7 +268,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "mutex\twait/nowait, pct wait, holder, flags");
     uintmax_t size = 0;
     if (env_isset_flags(env, ENV_PRIVATE)) {
-        mutexp = (DB_MUTEX *)mtxmgr->mutex_array + 1;
+        mutexp = (DB_MUTEX *)mtxmgr->mm_mutex_array + 1;
         chunk = NULL;
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
         size -= sizeof(*mutexp);
