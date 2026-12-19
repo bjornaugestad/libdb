@@ -105,7 +105,7 @@ int use_mvcc;
 
         dbs[i]->set_errfile(dbs[i], stderr);
         if ((ret = dbs[i]->open(dbs[i], NULL, db_names[i], NULL, DB_BTREE, flags, 0664)) != 0) {
-            fprintf(stderr, "struct __db open: %s: %s\n", db_names[i], db_strerror(ret));
+            fprintf(stderr, "struct db open: %s: %s\n", db_names[i], db_strerror(ret));
             goto err;
         }
     }
@@ -156,7 +156,7 @@ DB_ENV *dbenv2;
 const char *name2;
 const char *progname;
 {
-    struct __db *dbp1, *dbp2;
+    struct db *dbp1, *dbp2;
     DBC *dbc1, *dbc2;
     DBT key1, data1, key2, data2;
     int ret, ret1, ret2;
@@ -186,7 +186,7 @@ const char *progname;
     /* Open cursors. */
     if ((ret = dbp1->cursor(dbp1, NULL, &dbc1, 0)) != 0 ||
         (ret = dbp2->cursor(dbp2, NULL, &dbc2, 0)) != 0) {
-        fprintf(stderr, "%s: struct __db->cursor: %s\n", progname, db_strerror(ret));
+        fprintf(stderr, "%s: struct db->cursor: %s\n", progname, db_strerror(ret));
         goto err;
     }
     if (verbose)

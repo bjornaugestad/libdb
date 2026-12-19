@@ -41,7 +41,7 @@
  *	fewer log syncs (st_scount) with           for DB_LOG_WRNOSYNC
  *	  DB_TXN_WRITE_NOSYNC than without,
  *	  while st_wcount still rises
- *	fewer fsync(2) calls                       for DB_NOSYNC on struct __db->close
+ *	fewer fsync(2) calls                       for DB_NOSYNC on struct db->close
  *	  (counted by strace in the runner)
  *
  * and the "control" mode asserts the probe reports those bits ABSENT on a
@@ -251,7 +251,7 @@ static void fillval(char *buf, int key)
  *	back.  This is what makes the fd probe meaningful: the descriptor must
  *	have carried real I/O under the flag, not merely have been opened.
  */
-static int workload(DB_ENV *dbenv, struct __db *dbp, int do_sync)
+static int workload(DB_ENV *dbenv, struct db *dbp, int do_sync)
 {
     DBT key, data;
     char vbuf[VALBYTES], got[VALBYTES];
@@ -266,10 +266,10 @@ static int workload(DB_ENV *dbenv, struct __db *dbp, int do_sync)
         data.data = vbuf;
         data.size = VALBYTES;
         if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0)
-            return (die("struct __db->put", ret));
+            return (die("struct db->put", ret));
     }
     if (do_sync && (ret = dbp->sync(dbp, 0)) != 0)
-        return (die("struct __db->sync", ret));
+        return (die("struct db->sync", ret));
     if (do_sync && (ret = dbenv->memp_sync(dbenv, NULL)) != 0)
         return (die("DB_ENV->memp_sync", ret));
 
@@ -279,7 +279,7 @@ static int workload(DB_ENV *dbenv, struct __db *dbp, int do_sync)
         key.data = &i;
         key.size = sizeof(i);
         if ((ret = dbp->get(dbp, NULL, &key, &data, 0)) != 0)
-            return (die("struct __db->get", ret));
+            return (die("struct db->get", ret));
         fillval(vbuf, i);
         if (data.size != VALBYTES) {
             fprintf(stderr, "ERROR read-back size %u != %d\n", data.size, VALBYTES);
@@ -356,9 +356,9 @@ static int open_env(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag, uint32_
     return 0;
 }
 
-static int open_db_named(DB_ENV *dbenv, struct __db **dbpp, const char *fname, uint32_t dbflags)
+static int open_db_named(DB_ENV *dbenv, struct db **dbpp, const char *fname, uint32_t dbflags)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0)
@@ -374,7 +374,7 @@ static int open_db_named(DB_ENV *dbenv, struct __db **dbpp, const char *fname, u
     return 0;
 }
 
-static int open_db(DB_ENV *dbenv, struct __db **dbpp, uint32_t dbflags)
+static int open_db(DB_ENV *dbenv, struct db **dbpp, uint32_t dbflags)
 {
     return (open_db_named(dbenv, dbpp, DBFILE, dbflags));
 }
@@ -429,7 +429,7 @@ static void probe_file(const char *name, const char *match, long want)
 static int m_datafile(const char *name, uint32_t env_flag, long want)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int ret, unsupp;
 
     dbenv = NULL;
@@ -453,13 +453,13 @@ static int m_datafile(const char *name, uint32_t env_flag, long want)
          */
         if ((env_flag & DB_DIRECT_DB) != 0 && ret == EINVAL) {
             verdict(name, "XFAIL",
-                    "struct __db->open under DB_DIRECT_DB failed EINVAL -- "
+                    "struct db->open under DB_DIRECT_DB failed EINVAL -- "
                     "defect P2 (__fop_read_meta unaligned buffer), "
                     "see rfc/0011-test-coverage-gaps.md");
             (void)dbenv->close(dbenv, 0);
             return 0;
         }
-        verdict(name, "FAIL", "struct __db->open: %s (%d)", db_strerror(ret), ret);
+        verdict(name, "FAIL", "struct db->open: %s (%d)", db_strerror(ret), ret);
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -471,7 +471,7 @@ static int m_datafile(const char *name, uint32_t env_flag, long want)
     }
     probe_file(name, "/" DBFILE, want);
     if ((ret = dbp->close(dbp, 0)) != 0)
-        (void)die("struct __db->close", ret);
+        (void)die("struct db->close", ret);
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         (void)die("DB_ENV->close", ret);
     return fails != 0;
@@ -486,7 +486,7 @@ static int m_datafile(const char *name, uint32_t env_flag, long want)
 static int m_logfile(const char *name, uint32_t log_flag, long want)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     char vbuf[VALBYTES];
     int i, ret, unsupp, lo;
@@ -513,7 +513,7 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
          * allowance is GONE and a failed open here is a hard FAIL -- a
          * regression, not a recorded expectation.
          */
-        verdict(name, "FAIL", "struct __db->open: %s (%d)", db_strerror(ret), ret);
+        verdict(name, "FAIL", "struct db->open: %s (%d)", db_strerror(ret), ret);
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -543,7 +543,7 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
                         "EINVAL (unaligned buffer) -- P2 family");
                 goto out;
             }
-            verdict(name, "FAIL", "struct __db->put: %s", db_strerror(ret));
+            verdict(name, "FAIL", "struct db->put: %s", db_strerror(ret));
             goto out;
         }
     }
@@ -657,7 +657,7 @@ static int m_direct_mpf(const char *name)
 static int m_syncs(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *txn;
     DB_LOG_STAT *ls;
     DBT key, data;
@@ -680,7 +680,7 @@ static int m_syncs(const char *name, const char *arm)
         return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -697,7 +697,7 @@ static int m_syncs(const char *name, const char *arm)
         data.data = vbuf;
         data.size = VALBYTES;
         if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0) {
-            verdict(name, "FAIL", "struct __db->put: %s", db_strerror(ret));
+            verdict(name, "FAIL", "struct db->put: %s", db_strerror(ret));
             (void)txn->abort(txn);
             goto out;
         }
@@ -733,7 +733,7 @@ out:
 }
 
 /*
- *	DB_NOSYNC on struct __db->close.  The flag's whole meaning is "do not flush this
+ *	DB_NOSYNC on struct db->close.  The flag's whole meaning is "do not flush this
  *	handle's dirty pages on close", which is only observable as the ABSENCE
  *	of the I/O -- so the assertion is made by the runner, which counts
  *	fsync/fdatasync syscalls with strace across the two arms.
@@ -747,7 +747,7 @@ out:
 static int m_closesync(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
-    struct __db *dbs[CLOSE_DBS];
+    struct db *dbs[CLOSE_DBS];
     char fname[64];
     uint32_t cflags;
     int i, ret, unsupp;
@@ -759,7 +759,7 @@ static int m_closesync(const char *name, const char *arm)
     for (i = 0; i < CLOSE_DBS; i++) {
         (void)snprintf(fname, sizeof(fname), "closesync%d.db", i);
         if ((ret = open_db_named(dbenv, &dbs[i], fname, 0)) != 0) {
-            verdict(name, "FAIL", "struct __db->open %s: %s", fname, db_strerror(ret));
+            verdict(name, "FAIL", "struct db->open %s: %s", fname, db_strerror(ret));
             (void)dbenv->close(dbenv, 0);
             return 1;
         }
@@ -774,7 +774,7 @@ static int m_closesync(const char *name, const char *arm)
     (void)fflush(stdout);
     for (i = 0; i < CLOSE_DBS; i++)
         if ((ret = dbs[i]->close(dbs[i], cflags)) != 0) {
-            verdict(name, "FAIL", "struct __db->close(0x%lx): %s", (unsigned long)cflags, db_strerror(ret));
+            verdict(name, "FAIL", "struct db->close(0x%lx): %s", (unsigned long)cflags, db_strerror(ret));
             (void)dbenv->close(dbenv, 0);
             return 1;
         }

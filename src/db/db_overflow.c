@@ -73,7 +73,7 @@ int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uin
     uint8_t *p, *src;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DBC_INTERNAL *cp = dbc->internal;
     ENV *env = dbp->env;
     DB_THREAD_INFO *ip = dbc->thread_info;
@@ -227,7 +227,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
      * number of bytes we get for pages we fill completely with a single
      * item.
      */
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     lastp = NULL;
     DB_MPOOLFILE *mpf = dbp->mpf;
     db_indx_t pagespace = p_maxspace(dbp, dbp->pgsize);
@@ -354,7 +354,7 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
     PAGE *h;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
     if ((ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &h)) != 0)
@@ -393,7 +393,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
     PAGE *pagep;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
     do {
@@ -454,7 +454,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
  * item. __db_coff compares two offpage items for lexicographic sort order.
  */
 int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
-    int (*cmpfunc)(struct __db *, const DBT *, const DBT *), int *cmpp)
+    int (*cmpfunc)(struct db *, const DBT *, const DBT *), int *cmpp)
 {
     DBT local_dbt;
     PAGE *pagep;
@@ -463,7 +463,7 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
     uint8_t *p1, *p2;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_THREAD_INFO *ip = dbc->thread_info;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
@@ -531,7 +531,7 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
  * DBT type.
  */
 int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
-    int (*cmpfunc)(struct __db *, const DBT *, const DBT *), int *cmpp)
+    int (*cmpfunc)(struct db *, const DBT *, const DBT *), int *cmpp)
 {
     DBT local_key, local_match;
     PAGE *dbt_pagep, *match_pagep;
@@ -542,7 +542,7 @@ int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
     int ret;
     void *dbt_buf, *match_buf;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_THREAD_INFO *ip = dbc->thread_info;
     DB_TXN *txn = dbc->txn;
     DB_MPOOLFILE *mpf = dbp->mpf;

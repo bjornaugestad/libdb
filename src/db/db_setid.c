@@ -51,7 +51,7 @@ int __env_fileid_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
  */
 int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbcp;
     DBMETA *meta;
     DBT key, data;
@@ -103,7 +103,7 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
     }
 
     /*
-     * Create the struct __db object.
+     * Create the struct db object.
      */
     ret = __db_create_internal(&dbp, env, 0);
     if (ret != 0)
@@ -158,7 +158,7 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
         goto err;
 
     /*
-     * Open the struct __db file.
+     * Open the struct db file.
      *
      * !!!
      * Note DB_RDWRMASTER flag, we need to open the master database file

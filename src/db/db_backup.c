@@ -52,7 +52,7 @@ int __db_dbbackup(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *dbfile, const c
     void *handle;
     int ret, retry_count, t_ret;
 
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
     retry_count = 0;
 
 retry:
@@ -355,7 +355,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
     }
     for (cnt = (size_t)fcnt; cnt-- > 0;) {
         /*
-         * Skip files in struct __db's name space, except replication dbs.
+         * Skip files in struct db's name space, except replication dbs.
          */
         if (IS_LOG_FILE(names[cnt]))
             continue;

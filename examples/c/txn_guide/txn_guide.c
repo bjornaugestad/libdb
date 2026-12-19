@@ -40,8 +40,8 @@ int global_thread_num;
 mutex_t thread_num_lock;
 
 /* Forward declarations */
-int count_records(struct __db *, DB_TXN *);
-int open_db(struct __db **, const char *, const char *, DB_ENV *, uint32_t);
+int count_records(struct db *, DB_TXN *);
+int open_db(struct db **, const char *, const char *, DB_ENV *, uint32_t);
 int usage(void);
 void *writer_thread(void *);
 
@@ -57,7 +57,7 @@ int
 main(int argc, char *argv[])
 {
     /* Initialize our handles */
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
     DB_ENV *envp = NULL;
 
     thread_t writer_threads[NUMWRITERS];
@@ -173,7 +173,7 @@ err:
 
 /*
  * A function that performs a series of writes to a
- * Berkeley struct __db database. The information written
+ * Berkeley struct db database. The information written
  * to the database is largely nonsensical, but the
  * mechanism of transactional commit/abort and
  * deadlock detection is illustrated here.
@@ -185,14 +185,14 @@ writer_thread(void *args)
     "key 1", "key 2", "key 3", "key 4", "key 5",
     "key 6", "key 7", "key 8", "key 9", "key 10"
     };
-    struct __db *dbp;
+    struct db *dbp;
     DB_ENV *envp;
     DBT key, value;
     DB_TXN *txn;
     int i, j, payload, ret, thread_num;
     int retry_count, max_retries = 20;   /* Max retry on a deadlock */
 
-    dbp = (struct __db *)args;
+    dbp = (struct db *)args;
     envp = dbp->get_env(dbp);
 
     /* Get the thread number */
@@ -341,11 +341,11 @@ retry:
  *
  * Note that this function exists only for illustrative purposes.
  * A more straight-forward way to count the number of records in
- * a database is to use struct __db->stat() or struct __db->stat_print().
+ * a database is to use struct db->stat() or struct db->stat_print().
  */
 
 int
-count_records(struct __db *dbp, DB_TXN *txn)
+count_records(struct db *dbp, DB_TXN *txn)
 {
 
     DBT key, value;
@@ -394,16 +394,16 @@ cursor_err:
     return count;
 }
 
-/* Open a Berkeley struct __db database */
+/* Open a Berkeley struct db database */
 int
-open_db(struct __db **dbpp, const char *progname, const char *file_name,
+open_db(struct db **dbpp, const char *progname, const char *file_name,
   DB_ENV *envp, uint32_t extra_flags)
 {
     int ret;
     uint32_t open_flags;
-    struct __db *dbp;
+    struct db *dbp;
 
-    /* Initialize the struct __db handle */
+    /* Initialize the struct db handle */
     ret = db_create(&dbp, envp, 0);
     if (ret != 0) {
     fprintf(stderr, "%s: %s\n", progname,

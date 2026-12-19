@@ -37,7 +37,7 @@ char *argv[];
     extern char *optarg;
     extern int optind;
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     test_t ttype;
     uint32_t cache, flags;
     int ch, exitval;
@@ -285,7 +285,7 @@ retry:
 
     switch (ttype) {
     case T_DB:
-        /* Create the struct __db object and open the file. */
+        /* Create the struct db object and open the file. */
         if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
             dbenv->err(dbenv, ret, "db_create");
             goto err;
@@ -304,7 +304,7 @@ retry:
         ret = dbp->open(dbp, NULL, db, subdb, DB_UNKNOWN, 0, 0);
         dbenv->set_errfile(dbenv, stderr);
         if (ret != 0) {
-            /* Handles cannot be reused after a failed struct __db->open. */
+            /* Handles cannot be reused after a failed struct db->open. */
             (void)dbp->close(dbp, 0);
             if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
                 dbenv->err(dbenv, ret, "db_create");
@@ -312,12 +312,12 @@ retry:
             }
 
             if ((ret = dbp->open(dbp, NULL, db, subdb, DB_UNKNOWN, DB_RDONLY, 0)) != 0) {
-                dbenv->err(dbenv, ret, "struct __db->open: %s", db);
+                dbenv->err(dbenv, ret, "struct db->open: %s", db);
                 goto err;
             }
         }
 
-        /* Check if cache is too small for this struct __db's pagesize. */
+        /* Check if cache is too small for this struct db's pagesize. */
         if (private) {
             if ((ret = __db_util_cache(dbp, &cache, &resize)) != 0)
                 goto err;
@@ -469,7 +469,7 @@ int version_check()
 {
     int v_major, v_minor, v_patch;
 
-    /* Make sure we're loaded with the right version of the struct __db library. */
+    /* Make sure we're loaded with the right version of the struct db library. */
     (void)db_version(&v_major, &v_minor, &v_patch);
     if (v_major != DB_VERSION_MAJOR || v_minor != DB_VERSION_MINOR) {
         fprintf(stderr,

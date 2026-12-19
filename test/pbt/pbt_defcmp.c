@@ -10,7 +10,7 @@
 
 /*-
  * test/pbt/pbt_defcmp.c
- *	Property-based tests for __bam_defcmp() -- Berkeley struct __db's default
+ *	Property-based tests for __bam_defcmp() -- Berkeley struct db's default
  *	B-tree/duplicate key comparison routine (src/btree/bt_compare.c,
  *	the comparator used whenever the application sets none).
  *
@@ -33,7 +33,7 @@
 #include "pbt_common.h"
 
 /* Exported by libdb; prototype from src/btree/bt_compare.c. */
-extern int __bam_defcmp(struct __db *dbp, const DBT *a, const DBT *b);
+extern int __bam_defcmp(struct db *dbp, const DBT *a, const DBT *b);
 
 #if defined(PBT_HAVE_HEGEL)
 

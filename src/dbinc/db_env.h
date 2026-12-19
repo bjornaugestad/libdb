@@ -89,8 +89,8 @@ struct __env {
     db_mutex_t env_mtx_dblist;
     int	   env_db_ref;		/* DB handle reference count */
     struct __dblist {
-        struct __db *tqh_first;
-        struct __db **tqh_last;
+        struct db *tqh_first;
+        struct db **tqh_last;
     } env_dblist;
 
     /*

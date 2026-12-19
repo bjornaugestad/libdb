@@ -23,9 +23,9 @@
 static int __dbreg_check_master(ENV *, uint8_t *, char *);
 
 /*
- *	Adds a struct __db entry to the dbreg struct __db entry table.
+ *	Adds a struct db entry to the dbreg struct db entry table.
  */
-int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, struct __db *dbp, int32_t ndx)
+int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, struct db *dbp, int32_t ndx)
 {
     int32_t i;
 
@@ -36,7 +36,7 @@ int __dbreg_add_dbentry(ENV *env, DB_LOG *dblp, struct __db *dbp, int32_t ndx)
 
     /*
      * Check if we need to grow the table.  Note, ndx is 0-based (the
-     * index into the struct __db entry table) an dbentry_cnt is 1-based, the
+     * index into the struct db entry table) an dbentry_cnt is 1-based, the
      * number of available slots.
      */
     if (dblp->dbentry_cnt <= ndx) {
@@ -62,7 +62,7 @@ err:
 }
 
 /*
- *	Remove an entry from the struct __db entry table.
+ *	Remove an entry from the struct db entry table.
  */
 int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
 {
@@ -153,7 +153,7 @@ int __dbreg_log_nofiles(ENV *env)
  */
 int __dbreg_close_files(ENV *env, int do_restored)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret, t_ret;
     int32_t i;
 
@@ -177,7 +177,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
          */
         if ((dbp = dblp->dbentry[i].dbp) != NULL) {
             /*
-             * It's unsafe to call struct __db->close or revoke_id
+             * It's unsafe to call struct db->close or revoke_id
              * while holding the thread lock, because
              * we'll call __dbreg_rem_dbentry and grab it again.
              *
@@ -221,7 +221,7 @@ int __dbreg_close_file(ENV *env, FNAME *fnp)
 
     DB_LOG *dblp = env->env_lg_handle;
 
-    struct __db *dbp = dblp->dbentry[fnp->id].dbp;
+    struct db *dbp = dblp->dbentry[fnp->id].dbp;
     if (dbp == NULL)
         return 0;
     DB_ASSERT(env, dbp->log_filename == fnp);
@@ -299,9 +299,9 @@ err:
 }
 
 /*
- *	Return the struct __db corresponding to the specified dbreg id.
+ *	Return the struct db corresponding to the specified dbreg id.
  */
-int __dbreg_id_to_db(ENV *env, DB_TXN *txn, struct __db **dbpp, int32_t ndx, int tryopen)
+int __dbreg_id_to_db(ENV *env, DB_TXN *txn, struct db **dbpp, int32_t ndx, int tryopen)
 {
     FNAME *fname;
     char *name;
@@ -321,7 +321,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, struct __db **dbpp, int32_t ndx, int
      * then we also get called from __dbreg_assign_id and it's OK if
      * there is no mapping.
      *
-     * Under failchk, a process different than the one issuing struct __db
+     * Under failchk, a process different than the one issuing struct db
      * operations may abort a transaction.  In this case, the "recovery"
      * routines are run by a process that does not necessarily have the
      * file open, so we we must open the file explicitly.
@@ -402,7 +402,7 @@ int __dbreg_id_to_db(ENV *env, DB_TXN *txn, struct __db **dbpp, int32_t ndx, int
         goto err;
     }
 
-    /* It's an error if we don't have a corresponding writable struct __db. */
+    /* It's an error if we don't have a corresponding writable struct db. */
     if ((*dbpp = dblp->dbentry[ndx].dbp) == NULL)
         ret = ENOENT;
     else if (!f_isset((*dbpp)->flags, DB_AM_OPEN_CALLED)) {
@@ -530,7 +530,7 @@ int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep
 int __dbreg_do_open(ENV *env, DB_TXN *txn, DB_LOG *lp, uint8_t *uid, char *name, DBTYPE ftype,
     int32_t ndx, db_pgno_t meta_pgno, void *info, uint32_t id, uint32_t opcode)
 {
-    struct __db *dbp;
+    struct db *dbp;
     uint32_t cstat, ret_stat;
     int ret, t_ret, try_inmem;
 
@@ -624,7 +624,7 @@ err:
     } else if (ret == ENOENT || ret == EINVAL) {
         /*
          * ENOENT: the file is missing.  EINVAL: the file exists but is
-         * no longer a usable Berkeley struct __db file (empty, truncated, or
+         * no longer a usable Berkeley struct db file (empty, truncated, or
          * replaced by a foreign file -- __fop_read_meta reports
          * "unexpected file type or format").  Recovery cannot restore
          * logged state into either, and must not fail the whole
@@ -692,7 +692,7 @@ not_right:
 
 static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret;
 
     ret = __db_create_internal(&dbp, env, 0);
@@ -723,7 +723,7 @@ static int __dbreg_check_master(ENV *env, uint8_t *uid, char *name)
  * if a master becomes a client and then becomes a master again and
  * there are other processes with valid open handles to this env.
  */
-int __dbreg_lazy_id(struct __db *dbp)
+int __dbreg_lazy_id(struct db *dbp)
 {
     DB_TXN *txn;
     int32_t id;
@@ -768,7 +768,7 @@ int __dbreg_lazy_id(struct __db *dbp)
         goto err;
 
     /*
-     * All struct __db related logging routines check the id value *without*
+     * All struct db related logging routines check the id value *without*
      * holding the mtx_filelist to know whether we need to call
      * dbreg_lazy_id to begin with.  We must set the ID after a
      * *successful* commit so that there is no possibility of a second

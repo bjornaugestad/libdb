@@ -36,11 +36,11 @@
  * Two controls separate "the log is the ceiling" from "the per-transaction path
  * is the ceiling":
  *
- *   mode=nolog    no transaction and no logging (struct __db->put with a NULL txn on a
+ *   mode=nolog    no transaction and no logging (struct db->put with a NULL txn on a
  *                 non-transactional environment).  Only valid to t=8 --
- *                 concurrent struct __db->put without DB_INIT_LOCK returns EINVAL above
+ *                 concurrent struct db->put without DB_INIT_LOCK returns EINVAL above
  *                 that, so it cannot answer the high-thread question.
- *   mode=notdur   DB_TXN_NOT_DURABLE on the struct __db handle: full transactions, full
+ *   mode=notdur   DB_TXN_NOT_DURABLE on the struct db handle: full transactions, full
  *                 locking, the same commit path, but __log_put_record_int takes
  *                 the is_durable == 0 branch and queues the record on the txn
  *                 instead of appending it (src/log/log_put.c:2278-2302), so the
@@ -67,7 +67,7 @@
 #include "db.h"
 
 static DB_ENV *env;
-static struct __db *dbp;
+static struct db *dbp;
 static int nthreads, secs, valsz, batch, nolog, notdur;
 static volatile int stop;
 static unsigned long long total_ops;

@@ -25,30 +25,30 @@
 /*
  * Prototypes for procedures defined later in this file:
  */
-static int	tcl_DbAssociate (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbAssociateForeign (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbClose (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *, DBTCL_INFO *);
-static int	tcl_DbDelete (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbGet (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *, int);
+static int	tcl_DbAssociate (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbAssociateForeign (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbClose (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *, DBTCL_INFO *);
+static int	tcl_DbDelete (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbGet (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *, int);
 #ifdef CONFIG_TEST
-static int	tcl_DbKeyRange (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
+static int	tcl_DbKeyRange (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
 #endif
-static int	tcl_DbPut (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbStat (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbTruncate (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
+static int	tcl_DbPut (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbStat (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbTruncate (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
 #ifdef CONFIG_TEST
-static int	tcl_DbCompact (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbCompactStat (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
+static int	tcl_DbCompact (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbCompactStat (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
 #endif
-static int	tcl_DbCursor (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *, DBC **);
-static int	tcl_DbJoin (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *, DBC **);
-static int	tcl_DbGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbGetOpenFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbGetjoin (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_DbCount (Tcl_Interp *, int, Tcl_Obj * CONST*, struct __db *);
-static int	tcl_second_call (struct __db *, const DBT *, const DBT *, DBT *);
-static int	tcl_foreign_call (struct __db *, const DBT *, DBT *, const DBT *, int *);
+static int	tcl_DbCursor (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *, DBC **);
+static int	tcl_DbJoin (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *, DBC **);
+static int	tcl_DbGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbGetOpenFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbGetjoin (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_DbCount (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
+static int	tcl_second_call (struct db *, const DBT *, const DBT *, DBT *);
+static int	tcl_foreign_call (struct db *, const DBT *, DBT *, const DBT *, int *);
 void
 _DbInfoDelete(interp, dbip)
     Tcl_Interp *interp;
@@ -63,7 +63,7 @@ _DbInfoDelete(interp, dbip)
         nextp = LIST_NEXT(p, entries);
         /*
          * Check if this is a cursor info structure and if
-         * it is, if it belongs to this struct __db.  If so, remove
+         * it is, if it belongs to this struct db.  If so, remove
          * its commands and info structure.
          */
         if (p->i_parent == dbip && p->i_type == I_DBC) {
@@ -80,7 +80,7 @@ _DbInfoDelete(interp, dbip)
  */
 int
 db_Cmd(clientData, interp, objc, objv)
-    ClientData clientData;		/* struct __db handle */
+    ClientData clientData;		/* struct db handle */
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
@@ -174,7 +174,7 @@ db_Cmd(clientData, interp, objc, objv)
         DBSYNC,
         DBTRUNCATE
     };
-    struct __db *dbp, *hrdbp, *hsdbp;
+    struct db *dbp, *hrdbp, *hsdbp;
     DB_ENV *dbenv;
     DBC *dbc;
     DBTCL_INFO *dbip, *ip;
@@ -186,7 +186,7 @@ db_Cmd(clientData, interp, objc, objv)
     const char *strval, *filename, *dbname, *envid;
 
     Tcl_ResetResult(interp);
-    dbp = (struct __db *)clientData;
+    dbp = (struct db *)clientData;
     dbip = _PtrToInfo((void *)dbp);
     memset(newname, 0, MSG_SIZE);
     result = TCL_OK;
@@ -587,7 +587,7 @@ tcl_DbStat(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbstatopts[] = {
 #ifdef CONFIG_TEST
@@ -792,7 +792,7 @@ tcl_DbStatPrint(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbstatprtopts[] = {
         "-fast",
@@ -846,7 +846,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
     DBTCL_INFO *dbip;		/* Info pointer */
 {
     static const char *dbclose[] = {
@@ -857,7 +857,7 @@ tcl_DbClose(interp, objc, objv, dbp, dbip)
         TCL_DBCLOSE_NOSYNC,
         TCL_DBCLOSE_ENDARG
     };
-    struct __db *recdbp, *secdbp;
+    struct db *recdbp, *secdbp;
     DBTCL_INFO *rdbip, *sdbip;
     uint32_t flag;
     int endarg, handle_only, i, optindex, result, ret;
@@ -961,7 +961,7 @@ tcl_DbPut(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbputopts[] = {
 #ifdef CONFIG_TEST
@@ -998,7 +998,7 @@ tcl_DbPut(interp, objc, objv, dbp)
     enum dbputapp { DBPUT_APPEND0, DBPUT_MULTIPLE_KEY0 };
     DBT data, hkey, key, rkey;
     DBTYPE type;
-    struct __db *recdbp;
+    struct db *recdbp;
     DB_HEAP_RID rid;
     DB_TXN *txn;
     Tcl_Obj **delemv, **elemv, *res;
@@ -1232,7 +1232,7 @@ tcl_DbPut(interp, objc, objv, dbp)
             rkey.ulen = rkey.size = sizeof(db_recno_t);
             rkey.flags = DB_DBT_USERMEM;
 
-            /* Set up the struct __db ptr for the recno db */
+            /* Set up the struct db ptr for the recno db */
             recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
             /* The records must exist, don't need the recno put. */
@@ -1333,7 +1333,7 @@ tcl_DbPut(interp, objc, objv, dbp)
             rkey.ulen = rkey.size = sizeof(db_recno_t);
             rkey.flags = DB_DBT_USERMEM;
 
-            /* Set up the struct __db ptr for the recno db */
+            /* Set up the struct db ptr for the recno db */
             recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
             /* The records must exist, don't need the recno put. */
@@ -1410,7 +1410,7 @@ tcl_DbPut(interp, objc, objv, dbp)
         key.ulen = key.size = sizeof(db_recno_t);
         key.flags = DB_DBT_USERMEM;
 
-        /* Set up the struct __db ptr for the recno db */
+        /* Set up the struct db ptr for the recno db */
         recdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
         /*
@@ -1524,7 +1524,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
     int ispget;			/* 1 for pget, 0 for get */
 {
     static const char *dbgetopts[] = {
@@ -1564,7 +1564,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
         DBGET_TXN,
         DBGET_ENDARG
     };
-    struct __db *heapdbp, *recdbp;
+    struct db *heapdbp, *recdbp;
     DBC *dbc;
     DBT key, hkey, pkey, data, rdata, save;
     DBTYPE ptype, type;
@@ -1859,7 +1859,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
 
     /*
      * If the database doesn't support duplicates or we're performing
-     * ops that don't require returning multiple items, use struct __db->get
+     * ops that don't require returning multiple items, use struct db->get
      * instead of a cursor operation.
      */
     /* MJB: need to verify - do we have a case where heap could have
@@ -2100,7 +2100,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
          * Free space from DBT.
          *
          * If we set DB_DBT_MALLOC, we need to free the space if and
-         * only if we succeeded and if struct __db allocated anything (the
+         * only if we succeeded and if struct db allocated anything (the
          * pointer has changed from what we passed in).  If
          * DB_DBT_MALLOC is not set, this is a bulk get buffer, and
          * needs to be freed no matter what.
@@ -2177,7 +2177,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
         key.size = (uint32_t)strlen(prefix);
         /*
          * If they give us an empty pattern string
-         * (i.e. -glob *), go through entire struct __db.
+         * (i.e. -glob *), go through entire struct db.
          */
         if (strlen(prefix) == 0)
             cflag = DB_FIRST;
@@ -2279,7 +2279,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbdelopts[] = {
         "-consume",
@@ -2298,7 +2298,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
         DBDEL_SORT_MULTIPLE,
         DBDEL_TXN
     };
-    struct __db *recdbp;
+    struct db *recdbp;
     DBC *dbc;
     DBT key, data, hkey, rdata, rkey;
     DBTYPE type;
@@ -2451,7 +2451,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
 
     /*
      * If we have remaining args, they are all exact keys.  Call
-     * struct __db->del on each of those keys.
+     * struct db->del on each of those keys.
      *
      * If it is a RECNO database, the key is a record number and must be
      * setup up to contain a db_recno_t.  Otherwise the key is a "string".
@@ -2529,7 +2529,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
                 data.ulen = data.size = sizeof(db_recno_t);
                 data.flags = DB_DBT_USERMEM;
 
-                /* Set up the struct __db ptr for the recno db */
+                /* Set up the struct db ptr for the recno db */
                 recdbp =
                     ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
@@ -2645,7 +2645,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
                 data.ulen = data.size = sizeof(db_recno_t);
                 data.flags = DB_DBT_USERMEM;
 
-                /* Set up the struct __db ptr for the recno db */
+                /* Set up the struct db ptr for the recno db */
                 recdbp =
                     ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
 
@@ -2874,7 +2874,7 @@ tcl_DbCursor(interp, objc, objv, dbp, dbcp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
     DBC **dbcp;			/* Return cursor pointer */
 {
     static const char *dbcuropts[] = {
@@ -2958,14 +2958,14 @@ out:
 }
 
 /*
- *	Call struct __db->associate().
+ *	Call struct db->associate().
  */
 static int
 tcl_DbAssociate(interp, objc, objv, dbp)
     Tcl_Interp *interp;
     int objc;
     Tcl_Obj *CONST objv[];
-    struct __db *dbp;
+    struct db *dbp;
 {
     static const char *dbaopts[] = {
         "-create",
@@ -2978,7 +2978,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
         DBA_IMMUTABLE_KEY,
         DBA_TXN
     };
-    struct __db *sdbp;
+    struct db *sdbp;
     DB_TXN *txn;
     DBTCL_INFO *sdbip;
     int i, optindex, result, ret;
@@ -3037,7 +3037,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
      * handle.  If 2 args then objc-2 is the callback proc, else
      * we have a NULL callback.
      */
-    /* Get the secondary struct __db handle. */
+    /* Get the secondary struct db handle. */
     arg = Tcl_GetStringFromObj(objv[objc - 1], NULL);
     sdbp = NAME_TO_DB(arg);
     if (sdbp == NULL) {
@@ -3051,7 +3051,7 @@ tcl_DbAssociate(interp, objc, objv, dbp)
      * The callback is simply a Tcl object containing the name
      * of the callback proc, which is the second-to-last argument.
      *
-     * Note that the callback needs to go in the *secondary* struct __db handle's
+     * Note that the callback needs to go in the *secondary* struct db handle's
      * info struct;  we may have multiple secondaries with different
      * callbacks.
      */
@@ -3086,14 +3086,14 @@ tcl_DbAssociate(interp, objc, objv, dbp)
 }
 
 /*
- *	Call struct __db->associate_foreign().
+ *	Call struct db->associate_foreign().
  */
 static int
 tcl_DbAssociateForeign(interp, objc, objv, dbp)
     Tcl_Interp *interp;
     int objc;
     Tcl_Obj *CONST objv[];
-    struct __db *dbp;
+    struct db *dbp;
 {
     static const char *dbafopts[] = {
         "-abort",
@@ -3106,12 +3106,12 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
         DBAF_CASCADE,
         DBAF_NULLIFY
     };
-    struct __db *sdbp;
+    struct db *sdbp;
     DBTCL_INFO *sdbip;
     int i, optindex, result, ret;
     char *arg, msg[MSG_SIZE];
     uint32_t flag;
-    int (*callback)(struct __db *, const DBT *, DBT *, const DBT*, int*);
+    int (*callback)(struct db *, const DBT *, DBT *, const DBT*, int*);
 
     result = TCL_OK;
     flag = 0;
@@ -3159,7 +3159,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
      * handle.  If 2 args then objc-2 is the callback proc, else
      * we have a NULL callback.
      */
-    /* Get the secondary struct __db handle. */
+    /* Get the secondary struct db handle. */
     arg = Tcl_GetStringFromObj(objv[objc - 1], NULL);
     sdbp = NAME_TO_DB(arg);
     if (sdbp == NULL) {
@@ -3173,7 +3173,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
      * The callback is simply a Tcl object containing the name
      * of the callback proc, which is the second-to-last argument.
      *
-     * Note that the callback needs to go in the *secondary* struct __db handle's
+     * Note that the callback needs to go in the *secondary* struct db handle's
      * info struct;  we may have multiple secondaries with different
      * callbacks.
      */
@@ -3209,7 +3209,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
  */
 static int
 tcl_second_call(dbp, pkey, data, skey)
-    struct __db *dbp;
+    struct db *dbp;
     const DBT *pkey, *data;
     DBT *skey;
 {
@@ -3293,8 +3293,8 @@ tcl_second_call(dbp, pkey, data, skey)
         /*
          * retbuf is owned by Tcl; copy it into malloc'ed memory.
          * We need to use __os_umalloc rather than ufree because this
-         * will be freed by struct __db using free--the DB_DBT_APPMALLOC
-         * flag tells struct __db to free application-allocated memory.
+         * will be freed by struct db using free--the DB_DBT_APPMALLOC
+         * flag tells struct db to free application-allocated memory.
          */
         if ((ret = __os_umalloc(dbp->env, len, &databuf)) != 0)
             return ret;
@@ -3314,7 +3314,7 @@ tcl_second_call(dbp, pkey, data, skey)
  *	out of ip->i_foreign_call and call it.
  */
 static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
-    struct __db *sdbp;
+    struct db *sdbp;
     const DBT *pkey, *fkey;
     DBT *data;
     int *changed;
@@ -3391,7 +3391,7 @@ tcl_DbJoin(interp, objc, objv, dbp, dbcp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
     DBC **dbcp;			/* Cursor pointer */
 {
     static const char *dbjopts[] = {
@@ -3473,7 +3473,7 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbgetjopts[] = {
 #ifdef CONFIG_TEST
@@ -3489,7 +3489,7 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
         DBGETJ_TXN
     };
     DB_TXN *txn;
-    struct __db *elemdbp;
+    struct db *elemdbp;
     DBC **listp;
     DBC *dbc;
     DBT key, data;
@@ -3646,7 +3646,7 @@ tcl_DbGetFlags(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     int i, ret, result;
     uint32_t flags;
@@ -3701,7 +3701,7 @@ tcl_DbGetOpenFlags(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     int i, ret, result;
     uint32_t flags;
@@ -3755,9 +3755,9 @@ tcl_DbCount(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
-    struct __db *recdbp;
+    struct db *recdbp;
     DBC *dbc;
     DBT key, data, hkey;
     Tcl_Obj *res;
@@ -3780,7 +3780,7 @@ tcl_DbCount(interp, objc, objv, dbp)
 
     /*
      * Get the count for our key.
-     * We do this by getting a cursor for this struct __db.  Moving the cursor
+     * We do this by getting a cursor for this struct db.  Moving the cursor
      * to the set location, and getting a count on that cursor.
      */
     memset(&key, 0, sizeof(key));
@@ -3871,7 +3871,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbkeyropts[] = {
         "-txn",
@@ -3988,7 +3988,7 @@ tcl_DbTruncate(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbcuropts[] = {
         "-txn",
@@ -3997,7 +3997,7 @@ tcl_DbTruncate(interp, objc, objv, dbp)
     enum dbcuropts {
         DBTRUNC_TXN
     };
-    struct __db *recdbp;
+    struct db *recdbp;
     DB_TXN *txn;
     Tcl_Obj *res;
     uint32_t count;
@@ -4062,7 +4062,7 @@ tcl_DbCompact(interp, objc, objv, dbp)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    struct __db *dbp;			/* Database pointer */
+    struct db *dbp;			/* Database pointer */
 {
     static const char *dbcuropts[] = {
         "-fillpercent",
@@ -4280,7 +4280,7 @@ static int tcl_DbCompactStat(
     Tcl_Interp *interp,		/* Interpreter */
     int objc,			/* How many arguments? */
     Tcl_Obj *CONST objv[],		/* The argument objects */
-    struct __db *dbp)			/* Database pointer */
+    struct db *dbp)			/* Database pointer */
 {
     DBTCL_INFO *ip;
 

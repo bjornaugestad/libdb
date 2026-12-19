@@ -28,7 +28,7 @@ main(argc, argv)
     char *argv[];
 {
     extern int optind;
-    struct __db *dbp;
+    struct db *dbp;
     DB_SEQUENCE *seq;
     DBT key;
     int ch, i, ret, rflag;
@@ -105,7 +105,7 @@ main(argc, argv)
     }
     if ((ret = dbp->close(dbp, 0)) != 0) {
         fprintf(stderr,
-            "%s: struct __db->close: %s\n", progname, db_strerror(ret));
+            "%s: struct db->close: %s\n", progname, db_strerror(ret));
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;

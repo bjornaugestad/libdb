@@ -42,8 +42,8 @@
 #include "pbt_common.h"
 
 /* Exported by libdb (PUBLIC: prototypes in src/btree/bt_compress.c). */
-extern int __bam_defcompress(struct __db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *);
-extern int __bam_defdecompress(struct __db *, const DBT *, const DBT *, DBT *, DBT *, DBT *);
+extern int __bam_defcompress(struct db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *);
+extern int __bam_defdecompress(struct db *, const DBT *, const DBT *, DBT *, DBT *, DBT *);
 
 #if defined(PBT_HAVE_HEGEL)
 

@@ -23,7 +23,7 @@
  * need to go to a model where we maintain the free list with chunks of
  * contiguous pages as well.
  */
-int __ham_reclaim(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
+int __ham_reclaim(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DBC *dbc;
     int ret;

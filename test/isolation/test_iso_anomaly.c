@@ -110,8 +110,8 @@ typedef int (*iso_run_fn)(struct iso_scenario *, iso_state *, iso_txn *);
 typedef struct iso_scenario {
     const char *name;
     const char *shape;
-    int ndbkeys; /* Slots [0,ndbkeys) are struct __db records. */
-    int nslots;  /* Total slots (struct __db + observation). */
+    int ndbkeys; /* Slots [0,ndbkeys) are struct db records. */
+    int nslots;  /* Total slots (struct db + observation). */
     int ntxn;
     int expect_fail;   /* Known-broken on master. */
     int si_anomaly;    /*
@@ -144,7 +144,7 @@ typedef struct iso_scenario {
  * keep the thread bodies short.
  */
 static DB_ENV *env;
-static struct __db *dbs[ISO_MAX_DB];
+static struct db *dbs[ISO_MAX_DB];
 static int ndbs;
 static char iso_home[512];
 static int verbose;
@@ -275,7 +275,7 @@ static void iso_env_open(uint32_t create, int n, const char *const *names, uint3
             iso_die("set_pagesize", rc);
         if ((rc = dbs[i]->open(dbs[i], NULL, names[i], NULL, DB_BTREE,
                                create | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)
-            iso_die("struct __db->open", rc);
+            iso_die("struct db->open", rc);
     }
 }
 
@@ -285,7 +285,7 @@ static void iso_env_close(void)
 
     for (i = 0; i < ndbs; i++)
         if ((rc = dbs[i]->close(dbs[i], 0)) != 0)
-            iso_die("struct __db->close", rc);
+            iso_die("struct db->close", rc);
     ndbs = 0;
     if ((rc = env->close(env, 0)) != 0)
         iso_die("DB_ENV->close", rc);
@@ -299,7 +299,7 @@ static void iso_env_close(void)
 #define ISO_PAD_MAX 512
 static uint32_t iso_pad;
 
-static int iso_get(struct __db *db, DB_TXN *txn, const char *key, int *out)
+static int iso_get(struct db *db, DB_TXN *txn, const char *key, int *out)
 {
     DBT k, d;
     uint8_t buf[sizeof(int) + ISO_PAD_MAX];
@@ -320,7 +320,7 @@ static int iso_get(struct __db *db, DB_TXN *txn, const char *key, int *out)
     return 0;
 }
 
-static int iso_put(struct __db *db, DB_TXN *txn, const char *key, int val)
+static int iso_put(struct db *db, DB_TXN *txn, const char *key, int val)
 {
     DBT k, d;
     uint8_t buf[sizeof(int) + ISO_PAD_MAX];
@@ -484,7 +484,7 @@ static pthread_barrier_t sk_barrier;
 static atomic_int sk_t1_in_commit, sk_t1_commit_done;
 static enum sk_mode sk_mode;
 static iso_txn *sk_txns;
-static struct __db *sk_alice_db, *sk_bob_db;
+static struct db *sk_alice_db, *sk_bob_db;
 static const char *sk_alice_key = "on_call", *sk_bob_key = "on_call";
 
 static void sk_sync(void)
@@ -585,7 +585,7 @@ static int sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t, int o
                 iso_die("filler put", rc);
         }
         if ((rc = dbs[0]->stat(dbs[0], NULL, &bst, 0)) != 0)
-            iso_die("struct __db->stat", rc);
+            iso_die("struct db->stat", rc);
         f = (int)bst->bt_leaf_pg;
         free(bst);
         if (verbose)
@@ -686,7 +686,7 @@ static int sk_late(iso_scenario *sc, iso_state *st, iso_txn *t)
  * DIFFERENT PAGES of ONE B-tree are said to detect no conflict at all, even
  * in the control where T2 commits before T1 calls commit.
  *
- * OBSERVED on master (c4811dc87), with the shape verified by struct __db->stat: the
+ * OBSERVED on master (c4811dc87), with the shape verified by struct db->stat: the
  * CONTROL timing DOES return DB_SNAPSHOT_CONFLICT here, exactly like the
  * two-one-page-databases control.  Only the TRIGGER timing commits both.  So
  * on this construction the different-pages case has the SAME root cause as
@@ -728,7 +728,7 @@ static void g2_model(iso_state *s)
         s->v[0] = s->v[0] + 1;
 }
 
-static int g2_count_markers(struct __db *db, DB_TXN *txn, int *out)
+static int g2_count_markers(struct db *db, DB_TXN *txn, int *out)
 {
     DBC *dbc;
     DBT k, d;
@@ -859,7 +859,7 @@ static void ph_model(iso_state *s)
  * test here silently counted 0 markers in every state, which made the scenario
  * report a phantom that was really a broken predicate.
  */
-static int ph_count_markers(struct __db *db, DB_TXN *txn, int *out)
+static int ph_count_markers(struct db *db, DB_TXN *txn, int *out)
 {
     DBC *dbc;
     DBT k, d;
@@ -910,7 +910,7 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
             iso_die("filler put", rc);
     }
     if ((rc = dbs[0]->stat(dbs[0], NULL, &bst, 0)) != 0)
-        iso_die("struct __db->stat", rc);
+        iso_die("struct db->stat", rc);
     leaves = (int)bst->bt_leaf_pg;
     free(bst);
     if (verbose)

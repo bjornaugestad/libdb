@@ -23,7 +23,7 @@
  *	panic, or silently corrupt the tree.
  *
  *	Invariant: after a crash with a possibly-torn log, DB_RECOVER
- *	succeeds (or fails with a clean error), the struct __db verifies clean, and
+ *	succeeds (or fails with a clean error), the struct db verifies clean, and
  *	every txn that committed BEFORE the torn point is present.  We do
  *	not assert anything about the record straddling the tear -- that is
  *	the legitimate crash gray zone -- only that recovery is SAFE.
@@ -49,10 +49,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-struct __db **dbp;
+struct db **dbp;
 int create;
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -68,7 +68,7 @@ int create;
 
 static int one(env, db, i, sync)
 DB_ENV *env;
-struct __db *db;
+struct db *db;
 int i, sync;
 {
     DB_TXN *txn;
@@ -96,7 +96,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     int i, ret;
 
     __db_sim_activate(seed);
@@ -133,7 +133,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x70A;
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0;

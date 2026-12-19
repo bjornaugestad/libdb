@@ -9,8 +9,8 @@
 /*
  * handle_sizes.c -- pin the size of every public handle struct.
  *
- * Defect A1: sizeof(struct __db) grew 1456 -> 1744 bytes (+288) under an UNCHANGED
- * soname.  Commit f9937fab5 (cursor-shard) replaced struct __db's two cursor
+ * Defect A1: sizeof(struct db) grew 1456 -> 1744 bytes (+288) under an UNCHANGED
+ * soname.  Commit f9937fab5 (cursor-shard) replaced struct db's two cursor
  * queue heads with cq_parts[8] of {db_mutex_t + 2 heads}, and struct __dbc
  * gained a uint32_t before links.  Nothing caught it, because the abidiff job
  * compares a PR head against the PREVIOUS RELEASE TAG -- a struct that grows
@@ -19,7 +19,7 @@
  *
  * The decision taken (A1 option (b)) is that handle structs are INTERNAL: they
  * are allocated inside the library (db_create does
- * calloc(1, sizeof(*dbp))) and db.in has zero by-value struct __db/DBC members
+ * calloc(1, sizeof(*dbp))) and db.in has zero by-value struct db/DBC members
  * in any public struct, so no application allocates or embeds one and the soname
  * tracks only the exported-function ABI.  That decision is only safe if a size
  * change is DELIBERATE, which is what this asserts: the numbers below are the
@@ -45,7 +45,7 @@ struct rec {
 int main(int argc, char **argv)
 {
     struct rec r[] = {
-        {"struct __db", sizeof(struct __db), 1744},         {"DBC", sizeof(DBC), 552},
+        {"struct db", sizeof(struct db), 1744},         {"DBC", sizeof(DBC), 552},
         {"DB_ENV", sizeof(DB_ENV), 2088}, {"DB_TXN", sizeof(DB_TXN), 336},
         {"DBT", sizeof(DBT), 40},         {"DB_LSN", sizeof(DB_LSN), 8},
     };

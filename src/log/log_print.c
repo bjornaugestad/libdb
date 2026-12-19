@@ -24,7 +24,7 @@ static int __log_print_dbregister(ENV *, DBT *, DB_LOG *);
 int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_RECSPEC *spec,
     void *info)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT dbt;
     DB_LOG_RECSPEC *sp, *np;
     DB_LOG *dblp;
@@ -269,7 +269,7 @@ pr_data:
 
 /*
  *	So that we can properly swap and print information from databases
- * we generate dummy struct __db handles here.  These are real handles that are never
+ * we generate dummy struct db handles here.  These are real handles that are never
  * opened but their fileid, meta_pgno and some flags are set properly.
  * This code uses parallel structures to those in the dbregister code.
  * The DB_LOG handle passed in must NOT be the real environment handle
@@ -289,7 +289,7 @@ static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
         (ret = __dbreg_add_dbentry(env, dblp, NULL, argp->fileid)) != 0)
         goto err;
     DB_ENTRY *dbe = &dblp->dbentry[argp->fileid];
-    struct __db *dbp = dbe->dbp;
+    struct db *dbp = dbe->dbp;
 
     switch (fld_isset(argp->opcode, DBREG_OP_MASK)) {
     case DBREG_CHKPNT:

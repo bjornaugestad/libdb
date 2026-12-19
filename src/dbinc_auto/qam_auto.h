@@ -17,7 +17,7 @@ typedef struct ___qam_incfirst_args {
 } __qam_incfirst_args;
 
 extern DB_LOG_RECSPEC __qam_incfirst_desc[];
-static inline int __qam_incfirst_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __qam_incfirst_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                      db_recno_t recno, db_pgno_t meta_pgno)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___qam_incfirst, 0,
@@ -26,7 +26,7 @@ static inline int __qam_incfirst_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret
                              __qam_incfirst_desc, recno, meta_pgno));
 }
 
-static inline int __qam_incfirst_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __qam_incfirst_read(ENV *env, struct db **dbpp, void *td, void *data,
                                       __qam_incfirst_args **arg)
 {
     *arg = NULL;
@@ -49,7 +49,7 @@ typedef struct ___qam_mvptr_args {
 } __qam_mvptr_args;
 
 extern DB_LOG_RECSPEC __qam_mvptr_desc[];
-static inline int __qam_mvptr_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __qam_mvptr_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   uint32_t opcode, db_recno_t old_first, db_recno_t new_first,
                                   db_recno_t old_cur, db_recno_t new_cur, DB_LSN *metalsn,
                                   db_pgno_t meta_pgno)
@@ -62,7 +62,7 @@ static inline int __qam_mvptr_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_ls
         __qam_mvptr_desc, opcode, old_first, new_first, old_cur, new_cur, metalsn, meta_pgno));
 }
 
-static inline int __qam_mvptr_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __qam_mvptr_read(ENV *env, struct db **dbpp, void *td, void *data,
                                    __qam_mvptr_args **arg)
 {
     *arg = NULL;
@@ -82,7 +82,7 @@ typedef struct ___qam_del_args {
 } __qam_del_args;
 
 extern DB_LOG_RECSPEC __qam_del_desc[];
-static inline int __qam_del_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __qam_del_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 DB_LSN *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___qam_del, 0,
@@ -92,7 +92,7 @@ static inline int __qam_del_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp
                              __qam_del_desc, lsn, pgno, indx, recno));
 }
 
-static inline int __qam_del_read(ENV *env, struct __db **dbpp, void *td, void *data, __qam_del_args **arg)
+static inline int __qam_del_read(ENV *env, struct db **dbpp, void *td, void *data, __qam_del_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __qam_del_desc, sizeof(__qam_del_args),
@@ -114,7 +114,7 @@ typedef struct ___qam_add_args {
 } __qam_add_args;
 
 extern DB_LOG_RECSPEC __qam_add_desc[];
-static inline int __qam_add_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __qam_add_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 DB_LSN *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno,
                                 const DBT *data, uint32_t vflag, const DBT *olddata)
 {
@@ -126,7 +126,7 @@ static inline int __qam_add_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp
                              __qam_add_desc, lsn, pgno, indx, recno, data, vflag, olddata));
 }
 
-static inline int __qam_add_read(ENV *env, struct __db **dbpp, void *td, void *data, __qam_add_args **arg)
+static inline int __qam_add_read(ENV *env, struct db **dbpp, void *td, void *data, __qam_add_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __qam_add_desc, sizeof(__qam_add_args),
@@ -146,7 +146,7 @@ typedef struct ___qam_delext_args {
 } __qam_delext_args;
 
 extern DB_LOG_RECSPEC __qam_delext_desc[];
-static inline int __qam_delext_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __qam_delext_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    DB_LSN *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno,
                                    const DBT *data)
 {
@@ -157,7 +157,7 @@ static inline int __qam_delext_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_l
                              __qam_delext_desc, lsn, pgno, indx, recno, data));
 }
 
-static inline int __qam_delext_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __qam_delext_read(ENV *env, struct db **dbpp, void *td, void *data,
                                     __qam_delext_args **arg)
 {
     *arg = NULL;

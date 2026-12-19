@@ -9,7 +9,7 @@
  */
 
 /*
- * ex_bulk - Demonstrate usage of all bulk APIs available in Berkeley struct __db.
+ * ex_bulk - Demonstrate usage of all bulk APIs available in Berkeley struct db.
  * NOTE: Though this example code generates timing information, it's important
  * to note that it is written as code to demonstrate functionality, and is not
  * optimized as a benchmark.
@@ -33,13 +33,13 @@
 
 #include <db.h>
 
-int	bulk_delete(DB_ENV *, struct __db *, int, int, int *, int *, int);
-int	bulk_delete_sec(DB_ENV *, struct __db *, int, int, int *, int *, int);
-int	bulk_fill(DB_ENV *, struct __db *, int, int, int *, int *, int);
-int	bulk_get(DB_ENV *, struct __db *, int, int, int, int *, int);
-int	compare_int(struct __db *, const DBT *, const DBT *);
+int	bulk_delete(DB_ENV *, struct db *, int, int, int *, int *, int);
+int	bulk_delete_sec(DB_ENV *, struct db *, int, int, int *, int *, int);
+int	bulk_fill(DB_ENV *, struct db *, int, int, int *, int *, int);
+int	bulk_get(DB_ENV *, struct db *, int, int, int, int *, int);
+int	compare_int(struct db *, const DBT *, const DBT *);
 DB_ENV	*db_init(char *, char *, unsigned int);
-int	get_first_str(struct __db *, const DBT *, const DBT *, DBT *);
+int	get_first_str(struct db *, const DBT *, const DBT *, DBT *);
 int	get_string(const char *, char *, int);
 int	main(int, char *[]);
 void	usage(void);
@@ -59,7 +59,7 @@ main(argc, argv)
 {
     extern char *optarg;
     extern int optind;
-    struct __db *dbp, *sdbp;
+    struct db *dbp, *sdbp;
     DB_ENV *dbenv;
     DB_TXN *txnp;
     struct timeval start_time, end_time;
@@ -271,14 +271,14 @@ main(argc, argv)
     /* Close everything down. */
     if (sflag)
         if ((ret = sdbp->close(sdbp, rflag ? DB_NOSYNC : 0)) != 0) {
-            fprintf(stderr, "%s: struct __db->close: %s\n",
+            fprintf(stderr, "%s: struct db->close: %s\n",
                 progname, db_strerror(ret));
             return 1;
         }
 
     if ((ret = dbp->close(dbp, rflag ? DB_NOSYNC : 0)) != 0) {
         fprintf(stderr,
-            "%s: struct __db->close: %s\n", progname, db_strerror(ret));
+            "%s: struct db->close: %s\n", progname, db_strerror(ret));
         return 1;
     }
     return ret;
@@ -299,7 +299,7 @@ err:
 int
 bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int num, dups, verbose;
     int *countp, *iterp;
 {
@@ -381,7 +381,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
                 DB_MULTIPLE_WRITE_INIT(ptrk, &key);
                 break;
             default:
-                dbp->err(dbp, ret, "Bulk struct __db->del");
+                dbp->err(dbp, ret, "Bulk struct db->del");
                 goto err;
             }
         }
@@ -392,7 +392,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
             iter++;
             break;
         default:
-            dbp->err(dbp, ret, "Bulk struct __db->del");
+            dbp->err(dbp, ret, "Bulk struct db->del");
             goto err;
         }
     }
@@ -418,7 +418,7 @@ err:	if (txnp != NULL)
 int
 bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int num, verbose, pair;
     int *countp, *iterp;
 {
@@ -495,7 +495,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
                 DB_MULTIPLE_WRITE_INIT(ptrk, &key);
                 break;
             default:
-                dbp->err(dbp, ret, "Bulk struct __db->del");
+                dbp->err(dbp, ret, "Bulk struct db->del");
                 goto err;
             }
         }
@@ -506,7 +506,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
             iter++;
             break;
         default:
-            dbp->err(dbp, ret, "Bulk struct __db->del");
+            dbp->err(dbp, ret, "Bulk struct db->del");
             goto err;
         }
     }
@@ -534,7 +534,7 @@ err:	if (txnp != NULL)
 int
 bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int num, dups, verbose;
     int *countp, *iterp;
 {
@@ -624,7 +624,7 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
                     DB_MULTIPLE_WRITE_INIT(ptrd, &data);
                 break;
             default:
-                dbp->err(dbp, ret, "Bulk struct __db->put");
+                dbp->err(dbp, ret, "Bulk struct db->put");
                 goto err;
             }
         }
@@ -635,7 +635,7 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
                 iter++;
                 break;
             default:
-                dbp->err(dbp, ret, "Bulk struct __db->put");
+                dbp->err(dbp, ret, "Bulk struct db->put");
                 goto err;
         }
     }
@@ -663,7 +663,7 @@ err:
 int
 bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int num, dups, iter, *countp, verbose;
 {
     DBC *dbcp;
@@ -751,7 +751,7 @@ err:
 
 int
 compare_int(dbp, a, b)
-    struct __db *dbp;
+    struct db *dbp;
     const DBT *a, *b;
 {
     int ai, bi;
@@ -800,7 +800,7 @@ db_init(home, prefix, cachesize)
 
 int
 get_first_str(sdbp, key, data, skey)
-    struct __db *sdbp;
+    struct db *sdbp;
     const DBT *key;
     const DBT *data;
     DBT *skey;

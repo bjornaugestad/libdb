@@ -14,7 +14,7 @@
 #include "csv_local.h"
 #include "csv_extern.h"
 
-static int compare_uint32(struct __db *, const DBT *, const DBT *);
+static int compare_uint32(struct db *, const DBT *, const DBT *);
 
 /*
  * csv_env_init --
@@ -36,14 +36,14 @@ csv_env_open(const char *home, int is_rdonly)
     }
 
     /*
-     * Configure Berkeley struct __db error reporting to stderr, with our program
+     * Configure Berkeley struct db error reporting to stderr, with our program
      * name as the prefix.
      */
     dbenv->set_errfile(dbenv, stderr);
     dbenv->set_errpfx(dbenv, progname);
 
     /*
-     * The default Berkeley struct __db cache size is fairly small; configure a
+     * The default Berkeley struct db cache size is fairly small; configure a
      * 1MB cache for now.  This value will require tuning in the future.
      */
     if ((ret = dbenv->set_cachesize(dbenv, 0, 1048576, 1)) != 0) {
@@ -74,25 +74,25 @@ csv_env_open(const char *home, int is_rdonly)
      * Records may be relatively large -- use a large page size.
      */
     if ((ret = db->set_pagesize(db, 32 * 1024)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->set_pagesize");
+        dbenv->err(dbenv, ret, "struct db->set_pagesize");
         return 1;
     }
 
     /*
      * The primary database uses an integer as its key; on little-endian
-     * machines, integers sort badly using the default Berkeley struct __db sort
+     * machines, integers sort badly using the default Berkeley struct db sort
      * function (which is lexicographic).  Specify a comparison function
      * for the database.
      */
     if ((ret = db->set_bt_compare(db, compare_uint32)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->set_bt_compare");
+        dbenv->err(dbenv, ret, "struct db->set_bt_compare");
         return 1;
     }
 
     /* Open the primary database. */
     if ((ret = db->open(db, NULL,
         "primary", NULL, DB_BTREE, is_rdonly ? 0 : DB_CREATE, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->open: primary");
+        dbenv->err(dbenv, ret, "struct db->open: primary");
         return 1;
     }
 
@@ -118,7 +118,7 @@ csv_env_close()
 
     /* Close the primary handle. */
     if (db != NULL && (t_ret = db->close(db, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->close");
+        dbenv->err(dbenv, ret, "struct db->close");
         if (ret == 0)
             ret = t_ret;
     }
@@ -138,9 +138,9 @@ csv_env_close()
 int
 csv_secondary_open()
 {
-    struct __db *sdb;
+    struct db *sdb;
     DbField *f;
-    int ret, (*fcmp)(struct __db *, const DBT *, const DBT *);
+    int ret, (*fcmp)(struct db *, const DBT *, const DBT *);
 
     /*
      * Create secondary database handles.
@@ -157,13 +157,13 @@ csv_secondary_open()
 
         /* Keys are small, use a relatively small page size. */
         if ((ret = sdb->set_pagesize(sdb, 8 * 1024)) != 0) {
-            dbenv->err(dbenv, ret, "struct __db->set_pagesize");
+            dbenv->err(dbenv, ret, "struct db->set_pagesize");
             return 1;
         }
 
         /*
          * Sort the database based on the underlying type.  Skip
-         * strings, Berkeley struct __db defaults to lexicographic sort.
+         * strings, Berkeley struct db defaults to lexicographic sort.
          */
         switch (f->type) {
         case DOUBLE:
@@ -180,28 +180,28 @@ csv_secondary_open()
         }
         if (fcmp != NULL &&
             (ret = sdb->set_bt_compare(sdb, fcmp)) != 0) {
-            dbenv->err(dbenv, ret, "struct __db->set_bt_compare");
+            dbenv->err(dbenv, ret, "struct db->set_bt_compare");
             return 1;
         }
 
         /* Always configure secondaries for sorted duplicates. */
         if ((ret = sdb->set_flags(sdb, DB_DUPSORT)) != 0) {
-            dbenv->err(dbenv, ret, "struct __db->set_flags");
+            dbenv->err(dbenv, ret, "struct db->set_flags");
             return 1;
         }
         if ((ret = sdb->set_dup_compare(sdb, compare_ulong)) != 0) {
-            dbenv->err(dbenv, ret, "struct __db->set_dup_compare");
+            dbenv->err(dbenv, ret, "struct db->set_dup_compare");
             return 1;
         }
 
         if ((ret = sdb->open(
             sdb, NULL, f->name, NULL, DB_BTREE, DB_CREATE, 0)) != 0) {
-            dbenv->err(dbenv, ret, "struct __db->open: %s", f->name);
+            dbenv->err(dbenv, ret, "struct db->open: %s", f->name);
             return 1;
         }
         if ((ret = sdb->associate(
             db, NULL, sdb, secondary_callback, DB_CREATE)) != 0) {
-            dbenv->err(dbenv, ret, "struct __db->set_associate");
+            dbenv->err(dbenv, ret, "struct db->set_associate");
             return 1;
         }
         f->secondary = sdb;
@@ -232,7 +232,7 @@ csv_secondary_close()
  *	Compare two keys.
  */
 static int
-compare_uint32(struct __db *db_arg, const DBT *a_arg, const DBT *b_arg)
+compare_uint32(struct db *db_arg, const DBT *a_arg, const DBT *b_arg)
 {
     uint32_t a, b;
 

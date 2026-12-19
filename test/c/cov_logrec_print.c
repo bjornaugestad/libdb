@@ -126,7 +126,7 @@ int n;
  */
 static void btree_workload(dbenv) DB_ENV *dbenv;
 {
-    struct __db *dbp, *sub1, *sub2;
+    struct db *dbp, *sub1, *sub2;
     DBC *dbc, *dbc2;
     DB_TXN *txn, *child;
     DBT key, data;
@@ -265,7 +265,7 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
 
     /*
      * --- sub-databases inside one file: __bam_root + __crdel_metasub
-     * (a named struct __db inside a container sets the tree root on the file meta
+     * (a named struct db inside a container sets the tree root on the file meta
      * page).  Two subdbs so the second exercises the reuse arm.
      */
     CHK_OK(dbenv->txn_begin(dbenv, NULL, &txn, 0));
@@ -337,7 +337,7 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
  */
 static void hash_workload(dbenv) DB_ENV *dbenv;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc;
     DB_TXN *txn, *child;
     DBT key, data;
@@ -460,7 +460,7 @@ static void hash_workload(dbenv) DB_ENV *dbenv;
  */
 static void queue_heap_workload(dbenv) DB_ENV *dbenv;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *txn;
     DBT key, data;
     DB_HEAP_RID rid;
@@ -579,7 +579,7 @@ static void queue_heap_workload(dbenv) DB_ENV *dbenv;
  */
 static void fileops_workload(dbenv) DB_ENV *dbenv;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *txn;
     DBT key, data;
     int i;
@@ -642,7 +642,7 @@ static void fileops_workload(dbenv) DB_ENV *dbenv;
  */
 static void diagnostic_and_prepare(dbenv) DB_ENV *dbenv;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *txn;
     DBT key, data, rec;
     DB_LSN lsn;
@@ -861,7 +861,7 @@ char *argv[];
      * single transactions (bulk inserts, a mass delete, compaction) to
      * force splits/merges/truncation, so the default lock and transaction
      * region sizing is not enough -- an under-sized lock region shows up
-     * as ENOMEM from struct __db->open or struct __db->put partway through, which is a
+     * as ENOMEM from struct db->open or struct db->put partway through, which is a
      * harness sizing problem, not an engine one.  Size the regions for the
      * workload.
      */

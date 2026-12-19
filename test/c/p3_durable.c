@@ -124,9 +124,9 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra, int want_direct, int *unsup
     return 0;
 }
 
-static int open_db(DB_ENV *dbenv, struct __db **dbpp, uint32_t flags)
+static int open_db(DB_ENV *dbenv, struct db **dbpp, uint32_t flags)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0)
@@ -148,7 +148,7 @@ static int open_db(DB_ENV *dbenv, struct __db **dbpp, uint32_t flags)
 static int m_writer(const char *name, int n)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *txn;
     DBT key, data;
     char vbuf[VALBYTES];
@@ -167,7 +167,7 @@ static int m_writer(const char *name, int n)
         return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
-        verdict(name, "FAIL", "struct __db->open under DB_LOG_DIRECT: %s (%d)", db_strerror(ret), ret);
+        verdict(name, "FAIL", "struct db->open under DB_LOG_DIRECT: %s (%d)", db_strerror(ret), ret);
         return 1;
     }
 
@@ -217,7 +217,7 @@ static int m_writer(const char *name, int n)
 static int m_verify(const char *name, int n)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     char vbuf[VALBYTES], got[VALBYTES];
     int i, missing, ret, unsupp, wrong;
@@ -237,7 +237,7 @@ static int m_verify(const char *name, int n)
         return 1;
     }
     if ((ret = open_db(dbenv, &dbp, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open after recovery: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open after recovery: %s", db_strerror(ret));
         return 1;
     }
 
@@ -276,7 +276,7 @@ static int m_verify(const char *name, int n)
                 n);
 
     if ((ret = dbp->close(dbp, 0)) != 0)
-        verdict(name, "FAIL", "struct __db->close: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->close: %s", db_strerror(ret));
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         verdict(name, "FAIL", "DB_ENV->close: %s", db_strerror(ret));
     return fails != 0;
@@ -287,7 +287,7 @@ static int m_verify(const char *name, int n)
 
 struct warg {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int base;
     int ret;
 };
@@ -332,7 +332,7 @@ err:
 static int m_group(const char *name, int want_direct)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_LOG_STAT *sp;
     pthread_t th[NTHREADS];
     struct warg wa[NTHREADS];
@@ -349,7 +349,7 @@ static int m_group(const char *name, int want_direct)
         return 1;
     }
     if ((ret = open_db(dbenv, &dbp, DB_AUTO_COMMIT)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s (%d)", db_strerror(ret), ret);
+        verdict(name, "FAIL", "struct db->open: %s (%d)", db_strerror(ret), ret);
         return 1;
     }
 
@@ -410,7 +410,7 @@ static int m_group(const char *name, int want_direct)
 
     free(sp);
     if ((ret = dbp->close(dbp, 0)) != 0)
-        verdict(name, "FAIL", "struct __db->close: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->close: %s", db_strerror(ret));
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         verdict(name, "FAIL", "DB_ENV->close: %s", db_strerror(ret));
     return fails != 0;

@@ -87,7 +87,7 @@
  *  stat_summary	DB_STAT_SUMMARY   rep_stat_print's summary section is
  *			present with the flag and absent without it.
  *  verify_flags	DB_AGGRESSIVE / DB_PRINTABLE / DB_ORDERCHKONLY /
- *			DB_SALVAGE / DB_UNREF  drive struct __db->verify and are graded
+ *			DB_SALVAGE / DB_UNREF  drive struct db->verify and are graded
  *			on the SALVAGE OUTPUT: DB_SALVAGE must emit the stored
  *			records, DB_PRINTABLE must emit them in printable form
  *			(no \xNN escapes for ASCII data), and DB_AGGRESSIVE
@@ -240,16 +240,16 @@ static int env_open(DB_ENV **dbenvp, uint32_t oflags, uint32_t env_flag)
     return 0;
 }
 
-static int db_open_t(DB_ENV *dbenv, struct __db **dbpp, const char *fname, DBTYPE type, uint32_t dbflags,
+static int db_open_t(DB_ENV *dbenv, struct db **dbpp, const char *fname, DBTYPE type, uint32_t dbflags,
                      uint32_t setflags)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0)
         return (die("db_create", ret));
     if (setflags != 0 && (ret = dbp->set_flags(dbp, setflags)) != 0)
-        return (die("struct __db->set_flags", ret));
+        return (die("struct db->set_flags", ret));
     if (type == DB_QUEUE && (ret = dbp->set_re_len(dbp, VALBYTES)) != 0)
         return (die("set_re_len", ret));
     if ((ret = dbp->open(dbp, NULL, fname, NULL, type, DB_CREATE | dbflags, 0600)) != 0) {
@@ -266,7 +266,7 @@ static int db_open_t(DB_ENV *dbenv, struct __db **dbpp, const char *fname, DBTYP
  *	A sequence on KEY in DBP, with SFLAGS set through set_flags and the
  *	given initial value / optional range.
  */
-static int seq_open(struct __db *dbp, DB_SEQUENCE **seqp, const char *keystr, uint32_t sflags,
+static int seq_open(struct db *dbp, DB_SEQUENCE **seqp, const char *keystr, uint32_t sflags,
                     db_seq_t initial, int set_range, db_seq_t lo, db_seq_t hi)
 {
     DB_SEQUENCE *seq;
@@ -304,7 +304,7 @@ static int seq_open(struct __db *dbp, DB_SEQUENCE **seqp, const char *keystr, ui
 static int m_seq_dir(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_SEQUENCE *seq;
     db_seq_t v[4];
     uint32_t sflags;
@@ -315,7 +315,7 @@ static int m_seq_dir(const char *name, const char *arm)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -366,7 +366,7 @@ out:
 static int m_seq_wrap(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_SEQUENCE *seq;
     db_seq_t v, first, wrapped;
     int i, ret, nowrap_err, wrap_ok;
@@ -374,7 +374,7 @@ static int m_seq_wrap(const char *name)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -453,7 +453,7 @@ out:
 static int m_seq_range(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_SEQUENCE *seq;
     db_seq_t v;
     int i, ret, bounded, unbounded;
@@ -461,7 +461,7 @@ static int m_seq_range(const char *name)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -528,7 +528,7 @@ out:
 static int m_txn_family(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *fam, *c1, *c2, *t1, *t2;
     DBT key, data;
     char vbuf[VALBYTES];
@@ -540,7 +540,7 @@ static int m_txn_family(const char *name)
     if ((ret = dbenv->set_timeout(dbenv, 1000000, DB_SET_LOCK_TIMEOUT)) != 0)
         (void)die("set_timeout", ret);
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -669,7 +669,7 @@ static void *detect_thread(void *a)
 static int m_txn_wait(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *t1, *t2;
     DBT key, data;
     struct detect_arg da;
@@ -690,7 +690,7 @@ static int m_txn_wait(const char *name, const char *arm)
     if ((ret = env_open(&dbenv, ENVFLAGS, DB_TXN_NOWAIT)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -774,7 +774,7 @@ out:
 static int m_cursor_bulk(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp, *qdb;
+    struct db *dbp, *qdb;
     DBC *dbc;
     DB_TXN *txn;
     DBT key, data;
@@ -784,7 +784,7 @@ static int m_cursor_bulk(const char *name)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -793,7 +793,7 @@ static int m_cursor_bulk(const char *name)
         goto out;
     }
     if ((ret = dbp->cursor(dbp, txn, &dbc, DB_CURSOR_BULK)) != 0) {
-        verdict(name, "FAIL", "struct __db->cursor(DB_CURSOR_BULK): %s (%d)", db_strerror(ret), ret);
+        verdict(name, "FAIL", "struct db->cursor(DB_CURSOR_BULK): %s (%d)", db_strerror(ret), ret);
         (void)txn->abort(txn);
         goto out;
     }
@@ -895,7 +895,7 @@ out:
  *	change.  The XFAIL is produced by a WATCHDOG INSIDE THE DRIVER rather
  *	than by the runner's timeout, for two reasons:
  *
- *	  - the hang is inside one struct __db->get call that never returns, so the
+ *	  - the hang is inside one struct db->get call that never returns, so the
  *	    drain loop's iteration cap cannot see it;
  *	  - a runner timeout kills the process, which yields NO verdict line,
  *	    and "no verdict" is graded FAIL -- correct in general, but it would
@@ -908,7 +908,7 @@ out:
 static int m_inorder(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     db_recno_t recno, prev;
     char vbuf[VALBYTES];
@@ -920,7 +920,7 @@ static int m_inorder(const char *name, const char *arm)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, "inorder.db", DB_QUEUE, DB_AUTO_COMMIT, sflags)) != 0) {
-        verdict(name, "FAIL", "struct __db->open(queue, 0x%lx): %s", (unsigned long)sflags,
+        verdict(name, "FAIL", "struct db->open(queue, 0x%lx): %s", (unsigned long)sflags,
                 db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
@@ -935,7 +935,7 @@ static int m_inorder(const char *name, const char *arm)
         data.data = vbuf;
         data.size = VALBYTES;
         if ((ret = dbp->put(dbp, NULL, &key, &data, DB_APPEND)) != 0) {
-            verdict(name, "FAIL", "struct __db->put(DB_APPEND): %s", db_strerror(ret));
+            verdict(name, "FAIL", "struct db->put(DB_APPEND): %s", db_strerror(ret));
             goto out;
         }
     }
@@ -945,7 +945,7 @@ static int m_inorder(const char *name, const char *arm)
     key.data = &recno;
     key.size = sizeof(recno);
     if ((ret = dbp->del(dbp, NULL, &key, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->del(record 10): %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->del(record 10): %s", db_strerror(ret));
         goto out;
     }
 
@@ -1013,7 +1013,7 @@ out:
 static int m_freelist_only(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_COMPACT c;
     DBT key, data;
     struct stat sb;
@@ -1024,7 +1024,7 @@ static int m_freelist_only(const char *name)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -1054,23 +1054,23 @@ static int m_freelist_only(const char *name)
     /* A plain compaction first, so the freed pages reach the free list. */
     memset(&c, 0, sizeof(c));
     if ((ret = dbp->compact(dbp, NULL, NULL, NULL, &c, 0, NULL)) != 0) {
-        verdict(name, "FAIL", "plain struct __db->compact: %s", db_strerror(ret));
+        verdict(name, "FAIL", "plain struct db->compact: %s", db_strerror(ret));
         goto out;
     }
     if ((ret = dbp->sync(dbp, 0)) != 0)
-        (void)die("struct __db->sync", ret);
+        (void)die("struct db->sync", ret);
     (void)snprintf(path, sizeof(path), "%s/%s", HOME, DBFILE);
     before = stat(path, &sb) == 0 ? sb.st_size : 0;
 
     memset(&c, 0, sizeof(c));
     if ((ret = dbp->compact(dbp, NULL, NULL, NULL, &c, DB_FREE_SPACE | DB_FREELIST_ONLY, NULL)) !=
         0) {
-        verdict(name, "FAIL", "struct __db->compact(DB_FREE_SPACE|DB_FREELIST_ONLY): %s (%d)",
+        verdict(name, "FAIL", "struct db->compact(DB_FREE_SPACE|DB_FREELIST_ONLY): %s (%d)",
                 db_strerror(ret), ret);
         goto out;
     }
     if ((ret = dbp->sync(dbp, 0)) != 0)
-        (void)die("struct __db->sync", ret);
+        (void)die("struct db->sync", ret);
     after = stat(path, &sb) == 0 ? sb.st_size : 0;
     printf("FREELIST size_before=%lld size_after=%lld truncated=%lu\n", (long long)before,
            (long long)after, (unsigned long)c.compact_pages_truncated);
@@ -1127,7 +1127,7 @@ out:
 static int m_nolocking(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_LOCK_STAT *ls;
     DBT key, data;
     char vbuf[VALBYTES], want[VALBYTES];
@@ -1142,7 +1142,7 @@ static int m_nolocking(const char *name, const char *arm)
      * rises for the control arm, which is the whole measurement), but the
      * TRANSACTIONAL handle lock is not.  That matters: under DB_NOLOCKING
      * an auto-commit open cannot release its handle lock, every operation
-     * then fails "Transaction that opened the struct __db handle is still active",
+     * then fails "Transaction that opened the struct db handle is still active",
      * and the arm reports zero lock requests because it did no work --
      * indistinguishable from the flag working.  Measured: 400 of 400
      * records missing.  That was this test using the wrong environment for
@@ -1152,7 +1152,7 @@ static int m_nolocking(const char *name, const char *arm)
     if ((ret = env_open(&dbenv, DB_CREATE | DB_INIT_MPOOL | DB_INIT_LOCK, eflag)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, 0, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -1213,7 +1213,7 @@ out:
 
 /*
  * m_overwrite --
- *	DB_OVERWRITE -- "Overwrite files ... before deleting them.  Berkeley struct __db
+ *	DB_OVERWRITE -- "Overwrite files ... before deleting them.  Berkeley struct db
  *	overwrites files using alternating 0xff, 0x00 and 0xff byte patterns"
  *	(docs_src/api/c/envset_flags.md).
  *
@@ -1280,7 +1280,7 @@ static int ovw_all(int byte)
 static int m_overwrite(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     char vbuf[VALBYTES];
     uint32_t eflag;
@@ -1304,7 +1304,7 @@ static int m_overwrite(const char *name, const char *arm)
     if ((ret = env_open(&dbenv, ENVFLAGS, eflag)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, "victim.db", DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -1324,7 +1324,7 @@ static int m_overwrite(const char *name, const char *arm)
         }
     }
     if ((ret = dbp->close(dbp, 0)) != 0)
-        (void)die("struct __db->close", ret);
+        (void)die("struct db->close", ret);
     if ((ret = dbenv->close(dbenv, 0)) != 0)
         (void)die("DB_ENV->close", ret);
 
@@ -1416,7 +1416,7 @@ static int m_overwrite(const char *name, const char *arm)
 static int m_hotbackup(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DB_TXN *txn;
     DBT key, data;
     uint32_t got;
@@ -1428,7 +1428,7 @@ static int m_hotbackup(const char *name)
     if ((ret = dbenv->set_lg_max(dbenv, 64 * 1024)) != 0)
         (void)die("set_lg_max", ret);
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -1553,7 +1553,7 @@ static long file_size(const char *path)
 static int m_stat_sections(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc;
     DB_TXN *txn;
     DBT key, data;
@@ -1566,7 +1566,7 @@ static int m_stat_sections(const char *name)
     if ((ret = env_open(&dbenv, ENVFLAGS, 0)) != 0)
         return 1;
     if ((ret = db_open_t(dbenv, &dbp, DBFILE, DB_BTREE, DB_AUTO_COMMIT, 0)) != 0) {
-        verdict(name, "FAIL", "struct __db->open: %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open: %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -1732,7 +1732,7 @@ static int m_stat_summary(const char *name)
     return fails != 0;
 }
 
-/* ------------------------------------------------------- struct __db->verify flags */
+/* ------------------------------------------------------- struct db->verify flags */
 
 /*
  *	DB_SALVAGE, DB_PRINTABLE, DB_AGGRESSIVE, DB_ORDERCHKONLY.
@@ -1760,7 +1760,7 @@ static int m_stat_summary(const char *name)
 static int m_verify_flags(const char *name)
 {
     DB_ENV *dbenv;
-    struct __db *dbp, *vdb;
+    struct db *dbp, *vdb;
     DBT key, data;
     FILE *fp;
     char vbuf[VALBYTES], path[1024];
@@ -1781,7 +1781,7 @@ static int m_verify_flags(const char *name)
     }
     if ((ret = dbp->open(dbp, NULL, DBFILE, "sub1", DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600)) !=
         0) {
-        verdict(name, "FAIL", "struct __db->open(subdb): %s", db_strerror(ret));
+        verdict(name, "FAIL", "struct db->open(subdb): %s", db_strerror(ret));
         (void)dbenv->close(dbenv, 0);
         return 1;
     }
@@ -1800,13 +1800,13 @@ static int m_verify_flags(const char *name)
         }
     }
     if ((ret = dbp->close(dbp, 0)) != 0)
-        (void)die("struct __db->close", ret);
+        (void)die("struct db->close", ret);
     dbp = NULL;
     (void)snprintf(path, sizeof(path), "%s/%s", HOME, DBFILE);
 
 /*
- * struct __db->verify closes the handle whatever it returns, so each arm needs its own
- * freshly-created struct __db handle.  A handle reused after verify is a use-after-free.
+ * struct db->verify closes the handle whatever it returns, so each arm needs its own
+ * freshly-created struct db handle.  A handle reused after verify is a use-after-free.
  */
 #define VERIFY_ARM(outfile, sub, vflags, rvar)                                                     \
     do {                                                                                           \
@@ -1824,19 +1824,19 @@ static int m_verify_flags(const char *name)
 
     VERIFY_ARM("salv.txt", NULL, DB_SALVAGE, ret);
     if (ret != 0) {
-        verdict(name, "FAIL", "struct __db->verify(DB_SALVAGE): %s (%d)", db_strerror(ret), ret);
+        verdict(name, "FAIL", "struct db->verify(DB_SALVAGE): %s (%d)", db_strerror(ret), ret);
         goto out;
     }
     VERIFY_ARM("print.txt", NULL, DB_SALVAGE | DB_PRINTABLE, ret);
     if (ret != 0) {
-        verdict(name, "FAIL", "struct __db->verify(DB_SALVAGE|DB_PRINTABLE): %s (%d)", db_strerror(ret),
+        verdict(name, "FAIL", "struct db->verify(DB_SALVAGE|DB_PRINTABLE): %s (%d)", db_strerror(ret),
                 ret);
         goto out;
     }
     VERIFY_ARM("aggr.txt", NULL, DB_SALVAGE | DB_AGGRESSIVE | DB_PRINTABLE, ret);
     if (ret != 0) {
         verdict(name, "FAIL",
-                "struct __db->verify(DB_SALVAGE|DB_AGGRESSIVE|DB_PRINTABLE): "
+                "struct db->verify(DB_SALVAGE|DB_AGGRESSIVE|DB_PRINTABLE): "
                 "%s (%d)",
                 db_strerror(ret), ret);
         goto out;
@@ -1917,7 +1917,7 @@ out:
  *		   reached from __env_attach (env_region.c:425).  The region
  *		   file __db.001 is left ZERO BYTES long.
  *	  set_flags(DB_NOFLUSH) then DB_ENV->open WITH DB_PRIVATE
- *		-> the env opens, but the first struct __db->open fails
+ *		-> the env opens, but the first struct db->open fails
  *		   DB_PAGE_NOTFOUND.
  *
  *	Root cause, and it is not subtle: DB_NOFLUSH sets DB_ENV_NOFLUSH, and
@@ -1957,7 +1957,7 @@ out:
 static int noflush_child(int noflush, int priv)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     char vbuf[VALBYTES];
     uint32_t oflags;
@@ -2083,7 +2083,7 @@ static int m_noflush(const char *name, const char *arm)
         verdict(name, "FAIL",
                 "DB_NOFLUSH breaks environment creation again: shared arm "
                 "rc=%d sig=%d (SIGBUS=%d: the region file is left "
-                "zero-length), private arm rc=%d (5 = struct __db->open failed). "
+                "zero-length), private arm rc=%d (5 = struct db->open failed). "
                 "That is defect P8 reintroduced -- check that "
                 "LAST_PANIC_CHECK_BEFORE_IO still tests DB_ENV_NOIO and not "
                 "DB_ENV_NOFLUSH",

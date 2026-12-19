@@ -36,7 +36,7 @@ typedef uint32_t uint32_t;
 
 /* Extract just __ham_func4 (the surrounding file pulls in db_int.h). */
 
-uint32_t __ham_func4( struct __db *dbp, const void *key, uint32_t len)
+uint32_t __ham_func4( struct db *dbp, const void *key, uint32_t len)
 {
     const uint8_t *k;
     uint32_t h, loop;

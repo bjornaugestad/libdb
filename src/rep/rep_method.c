@@ -35,7 +35,7 @@ bool env_rep_on(const ENV *env)
 
 static int __rep_abort_prepared(ENV *);
 static int __rep_await_condition __P((ENV *, struct rep_waitgoal *, db_timeout_t));
-static int __rep_bt_cmp(struct __db *, const DBT *, const DBT *);
+static int __rep_bt_cmp(struct db *, const DBT *, const DBT *);
 static int __rep_check_applied __P((ENV *, DB_THREAD_INFO *, DB_COMMIT_INFO *,
                                     struct rep_waitgoal *));
 static void __rep_config_map(ENV *, uint32_t *, uint32_t *);
@@ -394,7 +394,7 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
  * to send those log records elsewhere.
  *
  * We must protect rep_start_int, which may change the world, with the rest
- * of the struct __db library.  Each API interface will count itself as it enters
+ * of the struct db library.  Each API interface will count itself as it enters
  * the library.  Rep_start_int checks the following:
  *
  * rep->msg_th - this is the count of threads currently in rep_process_message
@@ -414,7 +414,7 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
  */
 int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DB_LOGC *logc;
     DB_LSN lsn, perm_lsn;
     DB_THREAD_INFO *ip;
@@ -940,7 +940,7 @@ static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
     REP *rep;
     REGENV *renv;
     DB_TXN *txn;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key_dbt, data_dbt;
     __rep_lsn_hist_key_args key;
     __rep_lsn_hist_data_args data;
@@ -1007,9 +1007,9 @@ err:
  * recommend against that.
  */
 int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbname, uint32_t flags,
-    struct __db **dbpp)
+    struct db **dbpp)
 {
-    struct __db *dbp;
+    struct db *dbp;
     char *fname;
     int ret, t_ret;
 
@@ -1088,7 +1088,7 @@ found:
  */
 int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
 {
-    struct __db *dbp, **rdbpp;
+    struct db *dbp, **rdbpp;
     DB_THREAD_INFO *ip;
     int ret, t_ret;
     const char *fname, *name, *subdb;
@@ -1170,7 +1170,7 @@ err:
  * other fields in the control with the data field), but really only
  * care about the LSNs.
  */
-static int __rep_bt_cmp(struct __db *dbp __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
+static int __rep_bt_cmp(struct db *dbp __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     DB_LSN lsn1, lsn2;
     const uint8_t *p1 = dbt1->data;
@@ -2553,7 +2553,7 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
 {
     DB_REP *db_rep;
     REP *rep;
-    struct __db *dbp;
+    struct db *dbp;
     __rep_lsn_hist_key_args key;
     uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
     uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];

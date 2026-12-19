@@ -62,7 +62,7 @@ int main(int argc, char *argv[])
     printf("VERDICT s3_mpool_counters SKIP built without statistics\n");
     return 0;
 #else
-    struct __db *dbp;
+    struct db *dbp;
     DB_ENV *dbenv;
     DB_MPOOL_STAT *gsp;
     DBT key, data;

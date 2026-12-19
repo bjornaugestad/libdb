@@ -22,9 +22,9 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __db_rename __P((struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *,
+static int __db_rename __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *,
                             const char *, uint32_t));
-static int __db_subdb_rename __P((struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *,
+static int __db_subdb_rename __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *,
                                   const char *, uint32_t));
 
 /*
@@ -37,7 +37,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     int handle_check, ret, t_ret, txn_local;
 
     ENV *env = dbenv->env;
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
     txn_local = 0;
     handle_check = 0;
 
@@ -47,7 +47,7 @@ int __env_dbrename_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
      * The actual argument checking is simple, do it inline, outside of
      * the replication block.
      */
-    if ((ret = __db_fchk(env, "struct __db->rename", flags, DB_AUTO_COMMIT | DB_NOSYNC)) != 0)
+    if ((ret = __db_fchk(env, "struct db->rename", flags, DB_AUTO_COMMIT | DB_NOSYNC)) != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -113,8 +113,8 @@ err:
      *
      * !!!
      * Note we're reversing the order of operations: we started the txn and
-     * then opened the struct __db handle; we're resolving the txn and then closing
-     * closing the struct __db handle -- it's safer.
+     * then opened the struct db handle; we're resolving the txn and then closing
+     * closing the struct db handle -- it's safer.
      */
     if (dbp != NULL && (t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
         ret = t_ret;
@@ -127,9 +127,9 @@ err:
 }
 
 /*
- *	struct __db->rename pre/post processing.
+ *	struct db->rename pre/post processing.
  */
-int __db_rename_pp(struct __db *dbp, const char *name, const char *subdb, const char *newname,
+int __db_rename_pp(struct db *dbp, const char *name, const char *subdb, const char *newname,
     uint32_t flags)
 {
     DB_THREAD_INFO *ip;
@@ -149,10 +149,10 @@ int __db_rename_pp(struct __db *dbp, const char *name, const char *subdb, const 
      * ever be able to close the database.
      */
     if (f_isset(dbp->flags, DB_AM_OPEN_CALLED))
-        return (__db_mi_open(env, "struct __db->rename", 1));
+        return (__db_mi_open(env, "struct db->rename", 1));
 
     /* Validate arguments. */
-    if ((ret = __db_fchk(env, "struct __db->rename", flags, DB_NOSYNC)) != 0)
+    if ((ret = __db_fchk(env, "struct db->rename", flags, DB_NOSYNC)) != 0)
         return ret;
 
     /* Check for consistent transaction usage. */
@@ -178,9 +178,9 @@ err:
 }
 
 /*
- *	struct __db->rename method.
+ *	struct db->rename method.
  */
-static int __db_rename(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+static int __db_rename(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     const char *subdb, const char *newname, uint32_t flags)
 {
     int ret, t_ret;
@@ -194,10 +194,10 @@ static int __db_rename(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const 
 }
 
 /*
- *	Worker function for struct __db->rename method; the close of the dbp is
+ *	Worker function for struct db->rename method; the close of the dbp is
  * left in the wrapper routine.
  */
-int __db_rename_int(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     const char *newname, uint32_t flags)
 {
     int ret;
@@ -282,12 +282,12 @@ err:
 /*
  *	Rename a subdatabase.
  */
-static int __db_subdb_rename(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+static int __db_subdb_rename(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     const char *subdb, const char *newname, uint32_t flags)
 {
     int ret, t_ret;
 
-    struct __db *mdbp = NULL;
+    struct db *mdbp = NULL;
     PAGE *meta = NULL;
     ENV *env = dbp->env;
 

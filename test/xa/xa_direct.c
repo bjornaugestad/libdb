@@ -5,7 +5,7 @@
  * Copyright (c) 2024 Oracle and/or its affiliates.  All rights reserved.
  *
  * xa_direct.c --
- *	A Tuxedo-free driver for Berkeley struct __db's X/Open XA resource-manager
+ *	A Tuxedo-free driver for Berkeley struct db's X/Open XA resource-manager
  *	switch (db_xa_switch, src/xa/xa.c + xa_map.c).
  *
  *	The full test/xa harness (chk.xa + src1..src5) requires an Oracle
@@ -13,7 +13,7 @@
  *	is not available in this build.  This program instead acts as its own
  *	minimal transaction manager: it calls the db_xa_switch entry points
  *	directly, exactly as a real TM would, and performs data-plane work
- *	through struct __db handles opened with DB_XA_CREATE.
+ *	through struct db handles opened with DB_XA_CREATE.
  *
  *	Everything runs in a SINGLE process (no cross-process recovery, which
  *	requires an external orchestrator and can deadlock the in-doubt scan)
@@ -73,7 +73,7 @@ static void on_alarm(int sig)
 static void mkxid(XID *xid, int n)
 {
     memset(xid, 0, sizeof(*xid));
-    xid->formatID = 0x4244; /* "struct __db" */
+    xid->formatID = 0x4244; /* "struct db" */
     xid->gtrid_length = 8;
     xid->bqual_length = 4;
     memcpy(&xid->data[0], "GTRID000", 8);
@@ -87,9 +87,9 @@ static void mkxid(XID *xid, int n)
  *	OUTSIDE any global XA transaction (XA_NO_TXN); a real Tuxedo server
  *	opens its handles once in tpsvrinit, before any xa_start.
  */
-static struct __db *xa_db_open(void)
+static struct db *xa_db_open(void)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, NULL, DB_XA_CREATE)) != 0) {
@@ -99,14 +99,14 @@ static struct __db *xa_db_open(void)
     dbp->set_errfile(dbp, stderr);
     if ((ret = dbp->open(dbp, NULL, TABLE, NULL, DB_BTREE, DB_AUTO_COMMIT | DB_CREATE | DB_THREAD,
                          0664)) != 0) {
-        fprintf(stderr, "struct __db->open: %s\n", db_strerror(ret));
+        fprintf(stderr, "struct db->open: %s\n", db_strerror(ret));
         (void)dbp->close(dbp, 0);
         return NULL;
     }
     return dbp;
 }
 
-static int xa_put(struct __db *dbp, const char *k, const char *v)
+static int xa_put(struct db *dbp, const char *k, const char *v)
 {
     DBT key, data;
 
@@ -120,7 +120,7 @@ static int xa_put(struct __db *dbp, const char *k, const char *v)
 }
 
 /* Count records via the XA-owned handle (no autocommit txn: read-only). */
-static int count_records(struct __db *dbp)
+static int count_records(struct db *dbp)
 {
     DBC *dbc;
     DBT key, data;
@@ -142,7 +142,7 @@ int main(int argc, char *argv[])
 {
     const struct xa_switch_t *xa = &db_xa_switch;
     XID xid_c, xid_a, xid_1p, xid_prep, bogus, list[10];
-    struct __db *dbp;
+    struct db *dbp;
     int found, i, n;
 
     (void)argc;
@@ -159,9 +159,9 @@ int main(int argc, char *argv[])
     /* xa_open again with same rmid: bumps ref count -> XA_OK. */
     CHK(xa->xa_open_entry((char *)HOME, RMID, TMNOFLAGS), XA_OK);
 
-    /* Open the struct __db handle before any xa_start (see xa_db_open). */
+    /* Open the struct db handle before any xa_start (see xa_db_open). */
     if ((dbp = xa_db_open()) == NULL) {
-        fprintf(stderr, "XA DIRECT TEST: cannot open struct __db\n");
+        fprintf(stderr, "XA DIRECT TEST: cannot open struct db\n");
         return 1;
     }
 

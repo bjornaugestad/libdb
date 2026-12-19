@@ -20,23 +20,23 @@
  */
 struct __db_log_verify_info {
     DB_ENV *dbenv; /* The database environment. */
-    struct __db *txninfo;   /* (txnid, __txn_verify_info) map. */
-    struct __db *ckps;      /* (ckp lrid, __ckpinfo) map. */
-    struct __db *fileregs;  /* (file-uid, __file_reg_info) map. */
-    struct __db *fnameuid;  /* (fname, fuid), secondary db of fileregs. */
+    struct db *txninfo;   /* (txnid, __txn_verify_info) map. */
+    struct db *ckps;      /* (ckp lrid, __ckpinfo) map. */
+    struct db *fileregs;  /* (file-uid, __file_reg_info) map. */
+    struct db *fnameuid;  /* (fname, fuid), secondary db of fileregs. */
     /* (dbreg-id, __file_reg_info) map, NOT the sec db for fileregs. */
-    struct __db *dbregids;
-    struct __db *pgtxn; /* (fileid-pageno, txnid) map. */
-    struct __db *txnpg; /* (txnid, fileid-pageno), sec db of pgtxn. */
+    struct db *dbregids;
+    struct db *pgtxn; /* (fileid-pageno, txnid) map. */
+    struct db *txnpg; /* (txnid, fileid-pageno), sec db of pgtxn. */
     /* lsn, (time-stamp, logtype(txn_regop or txn_ckp)) map. */
-    struct __db *lsntime;
+    struct db *lsntime;
     /* Secondary db of lsntime, use timestamp as secindex. */
-    struct __db *timelsn;
+    struct db *timelsn;
 
     /* Time range database, (uint32_t, __lv_txnrange) db. */
-    struct __db *txnrngs;
+    struct db *txnrngs;
     /* Store abort txn (lsn, txnid) map. */
-    struct __db *txnaborts;
+    struct db *txnaborts;
     DB_LSN last_lsn; /* Lsn of last log record we verified. */
     /* The number of active, abort, commit and prepared txns. */
     uint32_t ntxn_active, ntxn_abort, ntxn_commit, ntxn_prep;

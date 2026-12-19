@@ -1312,7 +1312,7 @@ static int __logc_set_maxrec(DB_LOGC *logc, char *np)
     return 0;
 }
 
-int __log_read_record_pp(DB_ENV *dbenv, struct __db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
+int __log_read_record_pp(DB_ENV *dbenv, struct db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
     uint32_t size, void **argpp)
 {
     DB_THREAD_INFO *ip;
@@ -1336,7 +1336,7 @@ done:
     return ret;
 }
 
-int __log_read_record(ENV *env, struct __db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
+int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
     uint32_t size, void **argpp)
 {
     DB_LOG_RECSPEC *sp, *np;

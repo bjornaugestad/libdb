@@ -15,10 +15,10 @@
 static int usage(void);
 
 uint32_t part_callback(dbp, dbt)
-struct __db *dbp;
+struct db *dbp;
 DBT *dbt;
 {
-    extern uint32_t __ham_func2(struct __db *, const void *, uint32_t);
+    extern uint32_t __ham_func2(struct db *, const void *, uint32_t);
     return (__ham_func2(dbp, dbt->data, dbt->size));
 }
 
@@ -26,7 +26,7 @@ int b_get(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
-    struct __db *dbp;
+    struct db *dbp;
     DBTYPE type;
     DBT key, data;
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)

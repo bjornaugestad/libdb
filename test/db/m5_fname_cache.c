@@ -45,7 +45,7 @@ int main(int argc, char *argv[])
     printf("VERDICT m5_fname_cache SKIP built without statistics\n");
     return 0;
 #else
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc[NCURSOR];
     DB_ENV *dbenv;
     DB_TXN *txn;

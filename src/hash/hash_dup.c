@@ -81,7 +81,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
     DBT pval, tmp_val;
     int cmp, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
@@ -242,7 +242,7 @@ int __ham_dup_convert(DBC *dbc)
     int c, ret, t_ret;
     uint8_t *p, *pend;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
@@ -412,7 +412,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     db_indx_t new_indx;
     int found, match, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -621,7 +621,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
     int32_t difflen;
     uint8_t *src;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     od.type = H_OFFDUP;
     UMRW_SET(od.unused[0]);
     UMRW_SET(od.unused[1]);
@@ -677,11 +677,11 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
  */
 void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT cur;
     HASH_CURSOR *hcp;
     db_indx_t i, len;
-    int (*func)(struct __db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const DBT *, const DBT *);
 
     dbp = dbc->dbp;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -728,7 +728,7 @@ static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
 {
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     ret = __dbc_newopd(dbc, pgno, hcp->common.opd, &hcp->common.opd);
@@ -810,7 +810,7 @@ static int __hamc_chgpg(DBC *dbc, db_pgno_t old_pgno, uint32_t old_index, db_pgn
     uint32_t found;
     struct __hamc_chgpg_args args;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     args.my_txn = IS_SUBTRANSACTION(dbc->txn) ? dbc->txn : NULL;
     args.new_pgno = new_pgno;

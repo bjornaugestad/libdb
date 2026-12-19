@@ -32,7 +32,7 @@ int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    struct __db *dbp = seq->seq_dbp;
+    struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
 
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->stat");
@@ -113,7 +113,7 @@ int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    struct __db *dbp = seq->seq_dbp;
+    struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
 
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->stat_print");

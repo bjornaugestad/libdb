@@ -24,8 +24,8 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __db_dbtxn_remove __P((struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *));
-static int __db_subdb_remove __P((struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *,
+static int __db_dbtxn_remove __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *));
+static int __db_subdb_remove __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *,
                                   uint32_t));
 
 /*
@@ -37,7 +37,7 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
 
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
     ENV *env = dbenv->env;
     txn_local = 0;
     handle_check = 0;
@@ -48,7 +48,7 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
      * The actual argument checking is simple, do it inline, outside of
      * the replication block.
      */
-    if ((ret = __db_fchk(env, "struct __db->remove", flags,
+    if ((ret = __db_fchk(env, "struct db->remove", flags,
                          DB_AUTO_COMMIT | DB_LOG_NO_DATA | DB_NOSYNC | DB_TXN_NOT_DURABLE)) != 0)
         return ret;
 
@@ -121,8 +121,8 @@ err:
      *
      * !!!
      * Note we're reversing the order of operations: we started the txn and
-     * then opened the struct __db handle; we're resolving the txn and then closing
-     * closing the struct __db handle -- a struct __db handle cannot be closed before
+     * then opened the struct db handle; we're resolving the txn and then closing
+     * closing the struct db handle -- a struct db handle cannot be closed before
      * resolving the txn.
      */
     if (dbp != NULL && (t_ret = __db_close(dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
@@ -136,9 +136,9 @@ err:
 }
 
 /*
- *	struct __db->remove pre/post processing.
+ *	struct db->remove pre/post processing.
  */
-int __db_remove_pp(struct __db *dbp, const char *name, const char *subdb, uint32_t flags)
+int __db_remove_pp(struct db *dbp, const char *name, const char *subdb, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
@@ -156,10 +156,10 @@ int __db_remove_pp(struct __db *dbp, const char *name, const char *subdb, uint32
      * ever be able to close the database.
      */
     if (f_isset(dbp->flags, DB_AM_OPEN_CALLED))
-        return (__db_mi_open(env, "struct __db->remove", 1));
+        return (__db_mi_open(env, "struct db->remove", 1));
 
     /* Validate arguments. */
-    if ((ret = __db_fchk(env, "struct __db->remove", flags, DB_NOSYNC)) != 0)
+    if ((ret = __db_fchk(env, "struct db->remove", flags, DB_NOSYNC)) != 0)
         return ret;
 
     /* Check for consistent transaction usage. */
@@ -186,9 +186,9 @@ err:
 }
 
 /*
- *	struct __db->remove method.
+ *	struct db->remove method.
  */
-int __db_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+int __db_remove(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
 {
     int ret, t_ret;
@@ -202,9 +202,9 @@ int __db_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *n
 }
 
 /*
- *	Worker function for the struct __db->remove method.
+ *	Worker function for the struct db->remove method.
  */
-int __db_remove_int(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+int __db_remove_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags)
 {
     int ret;
@@ -275,7 +275,7 @@ err:
 /*
  *	Removal of a named in-memory database.
  */
-int __db_inmem_remove(struct __db *dbp, DB_TXN *txn, const char *name)
+int __db_inmem_remove(struct db *dbp, DB_TXN *txn, const char *name)
 {
     DBT fid_dbt, name_dbt;
     DB_LSN lsn;
@@ -334,10 +334,10 @@ int __db_inmem_remove(struct __db *dbp, DB_TXN *txn, const char *name)
 /*
  *	Remove a subdatabase.
  */
-static int __db_subdb_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+static int __db_subdb_remove(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     const char *subdb, uint32_t flags)
 {
-    struct __db *mdbp, *sdbp;
+    struct db *mdbp, *sdbp;
     int ret, t_ret;
 
     mdbp = sdbp = NULL;
@@ -404,7 +404,7 @@ err:
     return ret;
 }
 
-static int __db_dbtxn_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+static int __db_dbtxn_remove(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
     const char *subdb)
 {
     int ret;

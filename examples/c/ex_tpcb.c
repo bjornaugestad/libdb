@@ -24,13 +24,13 @@
 typedef enum { ACCOUNT, BRANCH, TELLER } FTYPE;
 
 DB_ENV	 *db_init (const char *, const char *, int, uint32_t);
-int	  hpopulate (struct __db *, int, int, int, int);
-int	  populate (struct __db *, uint32_t, uint32_t, int, const char *);
+int	  hpopulate (struct db *, int, int, int, int);
+int	  populate (struct db *, uint32_t, uint32_t, int, const char *);
 uint32_t random_id (FTYPE, int, int, int);
 uint32_t random_int (uint32_t, uint32_t);
 int	  tp_populate (DB_ENV *, int, int, int, int, int);
 int	  tp_run (DB_ENV *, int, int, int, int, int);
-int	  tp_txn (DB_ENV *, struct __db *, struct __db *, struct __db *, struct __db *, int, int, int, int);
+int	  tp_txn (DB_ENV *, struct db *, struct db *, struct db *, struct db *, int, int, int, int);
 
 int	  invarg (const char *, int, const char *);
 int	  main (int, char *[]);
@@ -137,7 +137,7 @@ main(argc, argv)
         case 'f':			/* Fast mode: no txn sync. */
             txn_no_sync = 1;
             break;
-        case 'h':			/* struct __db  home. */
+        case 'h':			/* struct db  home. */
             home = optarg;
             break;
         case 'i':			/* Initialize the test. */
@@ -278,7 +278,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
     DB_ENV *env;
     int accounts, branches, history, tellers, verbose;
 {
-    struct __db *dbp;
+    struct db *dbp;
     uint32_t balance, idnum, oflags;
     uint32_t end_anum, end_bnum, end_tnum;
     uint32_t start_anum, start_bnum, start_tnum;
@@ -296,7 +296,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 
     if ((ret = dbp->open(dbp, NULL, "account", NULL,
         DB_HASH, oflags, 0644)) != 0) {
-        env->err(env, ret, "struct __db->open: account");
+        env->err(env, ret, "struct db->open: account");
         return 1;
     }
 
@@ -305,7 +305,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
     idnum += accounts;
     end_anum = idnum - 1;
     if ((ret = dbp->close(dbp, 0)) != 0) {
-        env->err(env, ret, "struct __db->close: account");
+        env->err(env, ret, "struct db->close: account");
         return 1;
     }
     if (verbose)
@@ -326,7 +326,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
     (void)dbp->set_pagesize(dbp, 512);
     if ((ret = dbp->open(dbp, NULL, "branch", NULL,
         DB_HASH, oflags, 0644)) != 0) {
-        env->err(env, ret, "struct __db->open: branch");
+        env->err(env, ret, "struct db->open: branch");
         return 1;
     }
     start_bnum = idnum;
@@ -334,7 +334,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
     idnum += branches;
     end_bnum = idnum - 1;
     if ((ret = dbp->close(dbp, 0)) != 0) {
-        env->err(env, ret, "struct __db->close: branch");
+        env->err(env, ret, "struct db->close: branch");
         return 1;
     }
     if (verbose)
@@ -354,7 +354,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
     (void)dbp->set_pagesize(dbp, 512);
     if ((ret = dbp->open(dbp, NULL, "teller", NULL,
         DB_HASH, oflags, 0644)) != 0) {
-        env->err(env, ret, "struct __db->open: teller");
+        env->err(env, ret, "struct db->open: teller");
         return 1;
     }
 
@@ -363,7 +363,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
     idnum += tellers;
     end_tnum = idnum - 1;
     if ((ret = dbp->close(dbp, 0)) != 0) {
-        env->err(env, ret, "struct __db->close: teller");
+        env->err(env, ret, "struct db->close: teller");
         return 1;
     }
     if (verbose)
@@ -377,13 +377,13 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
     (void)dbp->set_re_len(dbp, HISTORY_LEN);
     if ((ret = dbp->open(dbp, NULL, "history", NULL,
         DB_RECNO, oflags, 0644)) != 0) {
-        env->err(env, ret, "struct __db->open: history");
+        env->err(env, ret, "struct db->open: history");
         return 1;
     }
 
     hpopulate(dbp, history, accounts, branches, tellers);
     if ((ret = dbp->close(dbp, 0)) != 0) {
-        env->err(env, ret, "struct __db->close: history");
+        env->err(env, ret, "struct db->close: history");
         return 1;
     }
     return 0;
@@ -391,7 +391,7 @@ tp_populate(env, accounts, branches, history, tellers, verbose)
 
 int
 populate(dbp, start_id, balance, nrecs, msg)
-    struct __db *dbp;
+    struct db *dbp;
     uint32_t start_id, balance;
     int nrecs;
     const char *msg;
@@ -423,7 +423,7 @@ populate(dbp, start_id, balance, nrecs, msg)
 
 int
 hpopulate(dbp, history, accounts, branches, tellers)
-    struct __db *dbp;
+    struct db *dbp;
     int history, accounts, branches, tellers;
 {
     DBT kdbt, ddbt;
@@ -499,7 +499,7 @@ tp_run(dbenv, n, accounts, branches, tellers, verbose)
     DB_ENV *dbenv;
     int n, accounts, branches, tellers, verbose;
 {
-    struct __db *adb, *bdb, *hdb, *tdb;
+    struct db *adb, *bdb, *hdb, *tdb;
     int failed, ret, txns;
     struct timeval start_tv, end_tv;
     double start_time, end_time;
@@ -515,7 +515,7 @@ tp_run(dbenv, n, accounts, branches, tellers, verbose)
     }
     if ((ret = adb->open(adb, NULL, "account", NULL, DB_UNKNOWN,
         DB_AUTO_COMMIT, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->open: account");
+        dbenv->err(dbenv, ret, "struct db->open: account");
         goto err;
     }
     if ((ret = db_create(&bdb, dbenv, 0)) != 0) {
@@ -524,7 +524,7 @@ tp_run(dbenv, n, accounts, branches, tellers, verbose)
     }
     if ((ret = bdb->open(bdb, NULL, "branch", NULL, DB_UNKNOWN,
         DB_AUTO_COMMIT, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->open: branch");
+        dbenv->err(dbenv, ret, "struct db->open: branch");
         goto err;
     }
     if ((ret = db_create(&hdb, dbenv, 0)) != 0) {
@@ -533,7 +533,7 @@ tp_run(dbenv, n, accounts, branches, tellers, verbose)
     }
     if ((ret = hdb->open(hdb, NULL, "history", NULL, DB_UNKNOWN,
         DB_AUTO_COMMIT, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->open: history");
+        dbenv->err(dbenv, ret, "struct db->open: history");
         goto err;
     }
     if ((ret = db_create(&tdb, dbenv, 0)) != 0) {
@@ -542,7 +542,7 @@ tp_run(dbenv, n, accounts, branches, tellers, verbose)
     }
     if ((ret = tdb->open(tdb, NULL, "teller", NULL, DB_UNKNOWN,
         DB_AUTO_COMMIT, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->open: teller");
+        dbenv->err(dbenv, ret, "struct db->open: teller");
         goto err;
     }
 
@@ -581,7 +581,7 @@ err:	if (adb != NULL)
 int
 tp_txn(dbenv, adb, bdb, tdb, hdb, accounts, branches, tellers, verbose)
     DB_ENV *dbenv;
-    struct __db *adb, *bdb, *tdb, *hdb;
+    struct db *adb, *bdb, *tdb, *hdb;
     int accounts, branches, tellers, verbose;
 {
     DBC *acurs, *bcurs, *tcurs;

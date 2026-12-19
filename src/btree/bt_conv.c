@@ -18,7 +18,7 @@
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
  */
-int __bam_pgin(struct __db *dbp, db_pgno_t pg, void *pp, DBT *cookie)
+int __bam_pgin(struct db *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
 
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
@@ -34,7 +34,7 @@ int __bam_pgin(struct __db *dbp, db_pgno_t pg, void *pp, DBT *cookie)
  *	Convert host-specific page layout to the host-independent format
  *	stored on disk.
  */
-int __bam_pgout(struct __db *dbp, db_pgno_t pg, void *pp, DBT *cookie)
+int __bam_pgout(struct db *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
 
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;

@@ -22,7 +22,7 @@
  * MVCC is built for: long readers that must see a consistent snapshot without
  * blocking (or being blocked by) the writers.
  *
- * Schema (one struct __db per table, integer keys):
+ * Schema (one struct db per table, integer keys):
  *   lineitem  key=l_id            -> { orderkey, partkey, suppkey,
  *                                      quantity, price, shipdate }   (the fact)
  *   part      key=p_id            -> { retailprice, size }
@@ -47,7 +47,7 @@
 
 static DB_ENV *g_env;
 static bb_config g_cfg;
-static struct __db *g_line, *g_part, *g_supp;
+static struct db *g_line, *g_part, *g_supp;
 static int g_lineitems; /* scale * base */
 static volatile int g_stop;
 
@@ -78,9 +78,9 @@ typedef struct {
     uint8_t pad[52];
 } supp_rec;
 
-static int open_db(struct __db **dbp, const char *name)
+static int open_db(struct db **dbp, const char *name)
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, g_env, 0)) != 0)
@@ -93,7 +93,7 @@ static int open_db(struct __db **dbp, const char *name)
     return 0;
 }
 
-static int put_u32(struct __db *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
+static int put_u32(struct db *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
 {
     DBT k, d;
 
@@ -106,7 +106,7 @@ static int put_u32(struct __db *db, DB_TXN *txn, uint32_t key, void *rec, size_t
     return db->put(db, txn, &k, &d, 0);
 }
 
-static int get_u32(struct __db *db, DB_TXN *txn, uint32_t key, void *out, size_t outsz)
+static int get_u32(struct db *db, DB_TXN *txn, uint32_t key, void *out, size_t outsz)
 {
     DBT k, d;
 

@@ -51,7 +51,7 @@ int __os_fileid(ENV *env, const char *fname, int unique_okay, uint8_t *fidp)
      *
      * We don't worry about byte sexing or the actual variable sizes.
      *
-     * When this routine is called from the struct __db access methods, it's only
+     * When this routine is called from the struct db access methods, it's only
      * called once -- whatever ID is generated when a database is created
      * is stored in the database file's metadata, and that is what is
      * saved in the mpool region's information to uniquely identify the

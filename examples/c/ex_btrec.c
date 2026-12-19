@@ -32,7 +32,7 @@ main()
 int
 ex_btrec()
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbcp;
     DBT key, data;
     DB_BTREE_STAT *statp;
@@ -97,7 +97,7 @@ ex_btrec()
 
         if ((ret =
             dbp->put(dbp, NULL, &key, &data, DB_NOOVERWRITE)) != 0) {
-            dbp->err(dbp, ret, "struct __db->put");
+            dbp->err(dbp, ret, "struct db->put");
             if (ret != DB_KEYEXIST)
                 goto err1;
         }
@@ -108,7 +108,7 @@ ex_btrec()
 
     /* Print out the number of records in the database. */
     if ((ret = dbp->stat(dbp, NULL, &statp, 0)) != 0) {
-        dbp->err(dbp, ret, "struct __db->stat");
+        dbp->err(dbp, ret, "struct db->stat");
         goto err1;
     }
     printf("%s: database contains %lu records\n",
@@ -117,7 +117,7 @@ ex_btrec()
 
     /* Acquire a cursor for the database. */
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
-        dbp->err(dbp, ret, "struct __db->cursor");
+        dbp->err(dbp, ret, "struct db->cursor");
         goto err1;
     }
 
@@ -177,7 +177,7 @@ get_err:		dbp->err(dbp, ret, "DBcursor->get");
     }
     if ((ret = dbp->close(dbp, 0)) != 0) {
         fprintf(stderr,
-            "%s: struct __db->close: %s\n", progname, db_strerror(ret));
+            "%s: struct db->close: %s\n", progname, db_strerror(ret));
         return 1;
     }
 

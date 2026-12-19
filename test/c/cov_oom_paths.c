@@ -96,7 +96,7 @@ static void clean_home()
  * A secondary-index key extractor: makes the associate path real.
  */
 static int skey(sdbp, pkey, pdata, skeyp)
-struct __db *sdbp;
+struct db *sdbp;
 const DBT *pkey, *pdata;
 DBT *skeyp;
 {
@@ -121,7 +121,7 @@ DBT *skeyp;
 static int workload()
 {
     DB_ENV *dbenv;
-    struct __db *dbp, *sdbp, *db2;
+    struct db *dbp, *sdbp, *db2;
     DBC *dbc, *jc, *carray[2];
     DB_TXN *txn, *child;
     DBT key, data, skeydbt;
@@ -220,17 +220,17 @@ static int workload()
             (void)dbc->close(dbc);
         }
 
-        /* ---- struct __db->stat + stat_print: the stat struct allocs. */
+        /* ---- struct db->stat + stat_print: the stat struct allocs. */
         bstat = NULL;
         if (dbp->stat(dbp, NULL, &bstat, 0) == 0 && bstat != NULL)
             free(dbenv->env, bstat);
         (void)dbp->stat_print(dbp, 0);
 
-        /* ---- struct __db->compact: the compaction working-set allocs. */
+        /* ---- struct db->compact: the compaction working-set allocs. */
         memset(&cdata, 0, sizeof(cdata));
         (void)dbp->compact(dbp, NULL, NULL, NULL, &cdata, DB_FREE_SPACE, NULL);
 
-        /* ---- struct __db->verify needs its own handle (verify closes it). */
+        /* ---- struct db->verify needs its own handle (verify closes it). */
         (void)dbp->close(dbp, 0);
         dbp = NULL;
     }
@@ -281,7 +281,7 @@ static int workload()
     if (dbp != NULL)
         (void)dbp->close(dbp, 0);
 
-    /* ---- a hash struct __db (different access-method open + page code). */
+    /* ---- a hash struct db (different access-method open + page code). */
     dbp = NULL;
     if (db_create(&dbp, dbenv, 0) == 0) {
         (void)dbp->set_pagesize(dbp, 512);
@@ -350,7 +350,7 @@ static int workload()
         (void)dbp->close(dbp, 0);
     }
 
-    /* ---- an in-memory struct __db (NULL filename): the no-file open path. */
+    /* ---- an in-memory struct db (NULL filename): the no-file open path. */
     dbp = NULL;
     if (db_create(&dbp, dbenv, 0) == 0) {
         if (dbp->open(dbp, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600) == 0) {

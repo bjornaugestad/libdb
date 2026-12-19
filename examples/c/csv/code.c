@@ -277,7 +277,7 @@ code_header()
     fprintf(hfp, "\t/*\n");
     fprintf(hfp, "\t * Management fields\n");
     fprintf(hfp, "\t */\n");
-    fprintf(hfp, "\tvoid\t\t*raw;\t\t/* Memory returned by struct __db */\n");
+    fprintf(hfp, "\tvoid\t\t*raw;\t\t/* Memory returned by struct db */\n");
     fprintf(hfp, "\tu_char\t\t*record;\t/* Raw record */\n");
     fprintf(hfp, "\tsize_t\t\t record_len;\t/* Raw record length */\n\n");
     fprintf(hfp, "\tu_int32_t\t field_count;\t/* Field count */\n");
@@ -336,7 +336,7 @@ code_source()
     fprintf(cfp, "\n");
     fprintf(cfp, "DbRecord DbRecord_base = {\n");
     fprintf(cfp, "\t0,\t\t/* Record number */\n");
-    fprintf(cfp, "\tNULL,\t\t/* Memory returned by struct __db */\n");
+    fprintf(cfp, "\tNULL,\t\t/* Memory returned by struct db */\n");
     fprintf(cfp, "\tNULL,\t\t/* Raw record */\n");
     fprintf(cfp, "\t0,\t\t/* Raw record length */\n");
     fprintf(cfp, "\t%d,\t\t/* Field count */\n", field_cnt);

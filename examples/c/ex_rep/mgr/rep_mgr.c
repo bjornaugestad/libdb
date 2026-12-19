@@ -116,7 +116,7 @@ main(argc, argv)
 
     /*
      * The following repmgr features may also be useful to your
-     * application.  See Berkeley struct __db documentation for more details.
+     * application.  See Berkeley struct db documentation for more details.
      *  - Two-site strict majority rule - In a two-site replication
      *    group, require both sites to be available to elect a new
      *    master.

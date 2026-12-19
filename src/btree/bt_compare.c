@@ -53,14 +53,14 @@
  *	Compare a key to a given record.
  */
 int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
-    int (*func)(struct __db *, const DBT *, const DBT *), int *cmpp)
+    int (*func)(struct db *, const DBT *, const DBT *), int *cmpp)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
     BOVERFLOW *bo;
     DBT pg_dbt;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     /*
      * Returns:
@@ -138,7 +138,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
 /*
  *	Default comparison routine.
  */
-int __bam_defcmp(struct __db *dbp __attribute__((unused)), const DBT *a, const DBT *b)
+int __bam_defcmp(struct db *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {
     uint8_t *p1, *p2;
 
@@ -164,7 +164,7 @@ int __bam_defcmp(struct __db *dbp __attribute__((unused)), const DBT *a, const D
 /*
  *	Default prefix routine.
  */
-size_t __bam_defpfx( struct __db *dbp __attribute__((unused)), const DBT *a, const DBT *b)
+size_t __bam_defpfx( struct db *dbp __attribute__((unused)), const DBT *a, const DBT *b)
 {
     uint8_t *p1, *p2;
 

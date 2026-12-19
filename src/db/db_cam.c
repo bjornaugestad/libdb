@@ -28,10 +28,10 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __db_s_count(struct __db *);
+static int __db_s_count(struct db *);
 static int __db_wrlock_err(ENV *);
 static int __dbc_del_foreign(DBC *);
-static int __dbc_del_oldskey(struct __db *, DBC *, DBT *, DBT *, DBT *);
+static int __dbc_del_oldskey(struct db *, DBC *, DBT *, DBT *, DBT *);
 static int __dbc_del_secondary(DBC *);
 static int __dbc_pget_recno(DBC *, DBT *, DBT *, uint32_t);
 
@@ -76,7 +76,7 @@ int __dbc_close(DBC *dbc)
     DB_TXN *txn;
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DBC_INTERNAL *cp = dbc->internal;
     DBC *opd = cp->opd;
@@ -183,7 +183,7 @@ int __dbc_destroy(DBC *dbc)
 {
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     /* Remove the cursor from its partition's free queue. */
@@ -376,7 +376,7 @@ int __dbc_del(DBC *dbc, uint32_t flags)
 {
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     CDB_LOCKING_INIT(env, dbc);
@@ -432,7 +432,7 @@ int __dbc_idel(DBC *dbc, uint32_t flags)
 {
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     /*
      * Cursor Cleanup Note:
@@ -545,7 +545,7 @@ int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
     DBC_INTERNAL *int_n, *int_orig;
     int ret;
 
-    struct __db *dbp = dbc_orig->dbp;
+    struct db *dbp = dbc_orig->dbp;
     DBC *dbc_n = *dbcp;
     ENV *env = dbp->env;
 
@@ -633,7 +633,7 @@ int __dbc_newopd(DBC *dbc_parent, db_pgno_t root, DBC *oldopd, DBC **dbcp)
     DBC *opd;
     int ret;
 
-    struct __db *dbp = dbc_parent->dbp;
+    struct db *dbp = dbc_parent->dbp;
     DBTYPE dbtype = (dbp->dup_compare == NULL) ? DB_RECNO : DB_BTREE;
 
     /*
@@ -714,7 +714,7 @@ int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * the cursor references do not need to be resolved by the underlying
      * functions.
      */
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     dbc_n = NULL;
@@ -1078,7 +1078,7 @@ static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uin
 {
     int ret, rmw;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
@@ -1113,7 +1113,7 @@ static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_
 {
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     ret = 0;
     DBC *dbc_n = NULL;
@@ -1200,7 +1200,7 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
     DBC *pdbc;
     int ret, rmw, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     ret = t_ret = 0;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
@@ -1254,7 +1254,7 @@ static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
     int re_pad, ret;
     uint32_t re_len, size;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     ret = 0;
 
@@ -1320,10 +1320,10 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
     int cmp, ret, rmw, t_ret;
     uint32_t nskey;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     fdbc = sdbc = NULL;
-    struct __db *sdbp = NULL;
+    struct db *sdbp = NULL;
     t_ret = 0;
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
 
@@ -1570,11 +1570,11 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     int ret, t_ret, s_count;
     uint32_t nskey, put_state, rmw;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     t_ret = 0;
     put_state = 0;
-    struct __db *sdbp = NULL;
+    struct db *sdbp = NULL;
     pdbc = dbc_n = NULL;
     all_skeys = NULL;
     memset(&newdata, 0, sizeof(DBT));
@@ -1699,7 +1699,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * to secondaries. Try to work within the locking constraints outlined
      * above.
      *
-     * This is struct __db->put (DB_NOOVERWRITE). DBC->put(DB_NODUPDATA) is not
+     * This is struct db->put (DB_NOOVERWRITE). DBC->put(DB_NODUPDATA) is not
      * relevant since it is only valid on DBs that support duplicates,
      * which primaries with secondaries can't have.
      */
@@ -1827,7 +1827,7 @@ err:
 int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     int ret = 0;
     f_clear(&dbc->flags, DBC_ERROR);
 
@@ -1985,7 +1985,7 @@ err: /* Cleanup and cursor resolution. */
  *	Delete an old secondary key, if necessary.
  *	Returns DB_KEYEXIST if the new and old keys match..
  */
-static int __dbc_del_oldskey(struct __db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *olddata)
+static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *olddata)
 {
     DBT *toldskeyp, *tskeyp;
     DBT oldskey, temppkey, tempskey;
@@ -1993,7 +1993,7 @@ static int __dbc_del_oldskey(struct __db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, 
     uint32_t i, noldskey, nsame, nskey, rmw;
 
     DBC *sdbc = NULL;
-    struct __db *dbp = sdbp->s_primary;
+    struct db *dbp = sdbp->s_primary;
     ENV *env = dbp->env;
     nsame = 0;
     rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
@@ -2085,7 +2085,7 @@ err:
  * __db_duperr()
  *	Error message: we don't currently support sorted duplicate duplicates.
  */
-int __db_duperr(struct __db *dbp, uint32_t flags)
+int __db_duperr(struct db *dbp, uint32_t flags)
 {
     /*
      * If we run into this error while updating a secondary index,
@@ -2115,7 +2115,7 @@ int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     DBC_INTERNAL *internal = dbc->internal;
     ret = 0;
@@ -2140,7 +2140,7 @@ int __dbc_cleanup(DBC *dbc, DBC *dbc_n, int failed)
      * and no dbc_n to close--we probably did the entire operation on an
      * offpage duplicate cursor.  Just return.
      *
-     * If dbc and dbc_n are the same, we're either inside a struct __db->{put/get}
+     * If dbc and dbc_n are the same, we're either inside a struct db->{put/get}
      * operation, and as an optimization we performed the operation on
      * the main cursor rather than on a duplicated one, or we're in a
      * bulk get that can't have moved the cursor (DB_MULTIPLE with the
@@ -2241,8 +2241,8 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     uint32_t save_pkey_flags, tmp_flags, tmp_read_locking, tmp_rmw;
     int pkeymalloc, ret, t_ret;
 
-    struct __db *sdbp = dbc->dbp;
-    struct __db *pdbp = sdbp->s_primary;
+    struct db *sdbp = dbc->dbp;
+    struct db *pdbp = sdbp->s_primary;
     dbc_n = NULL;
     save_data = NULL;
     pkeymalloc = t_ret = 0;
@@ -2295,9 +2295,9 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
      * There are two tricky aspects to this:  first, we need to pass
      * skey and pkey *in* to the initial c_get on the secondary key,
      * since either or both may be looked at by it (depending on the
-     * get flag).  Second, we must not use a normal struct __db->get call
+     * get flag).  Second, we must not use a normal struct db->get call
      * on the secondary, even though that's what we want to accomplish,
-     * because the struct __db handle may be free-threaded.  Instead,
+     * because the struct db handle may be free-threaded.  Instead,
      * we open a cursor, then take steps to ensure that we actually use
      * the rkey/rdata from the *secondary* cursor.
      *
@@ -2311,7 +2311,7 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
      *
      * Note that in step 2, we copy the flags field in case we need to
      * pass down a DB_DBT_PARTIAL or other flag that is compatible with
-     * letting struct __db do the memory management.
+     * letting struct db do the memory management.
      */
 
     /*
@@ -2387,14 +2387,14 @@ retry: /* Step 1. */
 
     /*
      * Now we're ready for "step 2".  If either or both of pkey and data do
-     * not have memory management flags set--that is, if struct __db is managing
+     * not have memory management flags set--that is, if struct db is managing
      * their memory--we need to swap around the rkey/rdata structures so
      * that we don't wind up trying to use memory managed by the primary
      * database cursor, which we'll close before we return.
      *
      * !!!
      * If you're carefully following the bouncing ball, you'll note that in
-     * the struct __db-managed case, the buffer hanging off of pkey is the same as
+     * the struct db-managed case, the buffer hanging off of pkey is the same as
      * dbc->rkey->data.  This is just fine;  we may well realloc and stomp
      * on it when we return, if we're doing a DB_GET_BOTH and need to
      * return a different partial or key (depending on the comparison
@@ -2514,8 +2514,8 @@ static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
     DBT discardme, primary_key;
     int ret, t_ret;
 
-    struct __db *sdbp = sdbc->dbp;
-    struct __db *pdbp = sdbp->s_primary;
+    struct db *sdbp = sdbc->dbp;
+    struct db *pdbp = sdbp->s_primary;
     ENV *env = sdbp->env;
     DBC *pdbc = NULL;
     ret = t_ret = 0;
@@ -2607,7 +2607,7 @@ static int __dbc_del_secondary(DBC *dbc)
     DBT skey, pkey;
     int ret, t_ret;
 
-    struct __db *pdbp = dbc->dbp->s_primary;
+    struct db *pdbp = dbc->dbp->s_primary;
     ENV *env = pdbp->env;
     uint32_t rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
@@ -2631,7 +2631,7 @@ static int __dbc_del_secondary(DBC *dbc)
      *
      * We create a cursor explicitly because there's no
      * way to specify the same locker ID if we're using
-     * locking but not transactions if we use the struct __db->del
+     * locking but not transactions if we use the struct db->del
      * interface.  This shouldn't be any less efficient
      * anyway.
      */
@@ -2684,9 +2684,9 @@ int __dbc_del_primary(DBC *dbc)
     uint32_t nskey, rmw;
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
-    struct __db *sdbp = NULL;
+    struct db *sdbp = NULL;
     rmw = STD_LOCKING(dbc) ? DB_RMW : 0;
 
     /*
@@ -2806,7 +2806,7 @@ err:
 static int __dbc_del_foreign(DBC *dbc)
 {
     DB_FOREIGN_INFO *f_info;
-    struct __db *dbp, *pdbp, *sdbp;
+    struct db *dbp, *pdbp, *sdbp;
     DBC *pdbc, *sdbc;
     DBT data, fkey, pkey;
     uint32_t flags, rmw;
@@ -2915,7 +2915,7 @@ static int __dbc_del_foreign(DBC *dbc)
         }
 
         /*
-         * There were matching items in the primary struct __db, and the action
+         * There were matching items in the primary struct db, and the action
          * is either DB_FOREIGN_CASCADE or DB_FOREIGN_NULLIFY.
          */
         while (ret == 0) {
@@ -2974,12 +2974,12 @@ static int __dbc_del_foreign(DBC *dbc)
 /*
  *	Get the first secondary, if any are present, from the primary.
  */
-int __db_s_first(struct __db *pdbp, struct __db **sdbpp)
+int __db_s_first(struct db *pdbp, struct db **sdbpp)
 {
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(pdbp->env, pdbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    struct __db *sdbp = LIST_FIRST(&pdbp->s_secondaries);
+    struct db *sdbp = LIST_FIRST(&pdbp->s_secondaries);
 
     /* See __db_s_next. */
     if (sdbp != NULL)
@@ -2995,13 +2995,13 @@ int __db_s_first(struct __db *pdbp, struct __db **sdbpp)
 /*
  *	Get the next secondary in the list.
  */
-int __db_s_next(struct __db **sdbpp, DB_TXN *txn)
+int __db_s_next(struct db **sdbpp, DB_TXN *txn)
 {
     int ret;
 
     /*
      * Secondary indices are kept in a linked list, s_secondaries,
-     * off each primary struct __db handle.  If a primary is free-threaded,
+     * off each primary struct db handle.  If a primary is free-threaded,
      * this list may only be traversed or modified while the primary's
      * thread mutex is held.
      *
@@ -3022,10 +3022,10 @@ int __db_s_next(struct __db **sdbpp, DB_TXN *txn)
      * to it, it won't really be closed--the refcount will simply drop,
      * and we'll be responsible for closing it here.
      */
-    struct __db *sdbp = *sdbpp;
-    struct __db *pdbp = sdbp->s_primary;
+    struct db *sdbp = *sdbpp;
+    struct db *pdbp = sdbp->s_primary;
     ENV *env = pdbp->env;
-    struct __db *closeme = NULL;
+    struct db *closeme = NULL;
 
     if ((pdbp->mutex) != MUTEX_INVALID && mutex_lock(env, pdbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -3057,11 +3057,11 @@ int __db_s_next(struct __db **sdbpp, DB_TXN *txn)
  *	Properly decrement the refcount on a secondary database handle we're
  *	using, without calling __db_s_next.
  */
-int __db_s_done(struct __db *sdbp, DB_TXN *txn)
+int __db_s_done(struct db *sdbp, DB_TXN *txn)
 {
     int doclose, ret;
 
-    struct __db *pdbp = sdbp->s_primary;
+    struct db *pdbp = sdbp->s_primary;
     ENV *env = pdbp->env;
     doclose = 0;
 
@@ -3085,9 +3085,9 @@ int __db_s_done(struct __db *sdbp, DB_TXN *txn)
 /*
  *	Count the number of secondaries associated with a given primary.
  */
-static int __db_s_count(struct __db *pdbp)
+static int __db_s_count(struct db *pdbp)
 {
-    struct __db *sdbp;
+    struct db *sdbp;
 
     ENV *env = pdbp->env;
     int count = 0;
@@ -3110,7 +3110,7 @@ static int __db_s_count(struct __db *pdbp)
  *	a little trickery if we plan to keep the overflow-record optimization
  *	in that function.
  */
-int __db_buildpartial(struct __db *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
+int __db_buildpartial(struct db *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
 {
     uint8_t *buf;
     int ret;
@@ -3182,7 +3182,7 @@ uint32_t __db_partsize(uint32_t nbytes, DBT *data)
  *	Diagnostic check that the application's callback returns a set of
  *	secondary keys without repeats.
  */
-void __db_check_skeyset(struct __db *sdbp, DBT *skeyp)
+void __db_check_skeyset(struct db *sdbp, DBT *skeyp)
 {
     DBT *first_key, *last_key, *key1, *key2;
     ENV *env;

@@ -13,7 +13,7 @@
  *
  *	It builds a transactional environment, fills a btree with enough data
  *	to span many pages, deletes a large contiguous range to leave sparse
- *	and empty pages, then runs struct __db->compact(DB_FREE_SPACE) inside a
+ *	and empty pages, then runs struct db->compact(DB_FREE_SPACE) inside a
  *	transaction.  Compaction logs __db_merge (merge adjacent pages),
  *	__db_pgno (renumber a page's references) and __db_pg_trunc (truncate
  *	trailing free pages back to the OS) records.
@@ -79,7 +79,7 @@ static int open_env(DB_ENV **dbenvp, uint32_t extra)
 int main(void)
 {
     DB_ENV *dbenv;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DB_COMPACT c;
     DBT key, data;

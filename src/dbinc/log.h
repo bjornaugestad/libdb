@@ -23,16 +23,16 @@ extern "C" {
 
 /*******************************************************
  * DBREG:
- *	The struct __db file register code keeps track of open files.  It's stored
+ *	The struct db file register code keeps track of open files.  It's stored
  *	in the log subsystem's shared region, and so appears in the log.h
  *	header file, but is logically separate.
  *	The dbp may not be open if we are recovering the abort of a create.
  *******************************************************/
 /*
- * The per-process table that maps log file-id's to struct __db structures.
+ * The per-process table that maps log file-id's to struct db structures.
  */
 typedef struct __db_entry {
-    struct __db *dbp;     /* Open dbp for this file id. */
+    struct db *dbp;     /* Open dbp for this file id. */
     int deleted; /* File was not found during open. */
 } DB_ENTRY;
 
@@ -46,7 +46,7 @@ struct __fname {
     pid_t pid;      /* Process that owns this. */
     int32_t id;     /* Logging file id. */
     int32_t old_id; /* Saved logging file id. */
-    DBTYPE s_type;  /* Saved struct __db type. */
+    DBTYPE s_type;  /* Saved struct db type. */
 
     roff_t fname_off;              /* File name offset. */
     roff_t dname_off;              /* Database name offset. */
@@ -54,7 +54,7 @@ struct __fname {
     uint8_t ufid[DB_FILE_ID_LEN]; /* Unique file id. */
 
     uint32_t create_txnid; /*
-                     * Txn ID of the struct __db create, stored so
+                     * Txn ID of the struct db create, stored so
                      * we can log it at register time.
                      */
     db_mutex_t mutex;      /* mutex from db handle. */
@@ -150,7 +150,7 @@ struct __db_log {
 #define DBLOG_DIRECT 0x02     /* Do direct I/O on the log. */
 #define DBLOG_DSYNC 0x04      /* Set OS_DSYNC on the log. */
 #define DBLOG_FORCE_OPEN                                                                           \
-    0x08                      /* Force the struct __db open even if it appears
+    0x08                      /* Force the struct db open even if it appears
                      * to be deleted. */
 #define DBLOG_INMEMORY 0x10   /* Logging is in memory. */
 #define DBLOG_OPENFILES 0x20  /* Prepared files need to be open. */

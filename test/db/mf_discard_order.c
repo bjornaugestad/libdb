@@ -33,7 +33,7 @@
 int main(int argc, char *argv[])
 {
     DB_ENV *env;
-    struct __db *dbp;
+    struct db *dbp;
     DBC *c;
     DBT k, v;
     int i, n, ret;

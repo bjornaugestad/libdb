@@ -39,7 +39,7 @@
  *   recovery: after each txn-env case the database file is removed and the
  *	environment reopened with DB_RECOVER_FATAL (what db_recover -c does),
  *	so the file is rebuilt from the log alone: the key must still be the
- *	new one, which proves the key change is logged.  struct __db->verify must pass
+ *	new one, which proves the key change is logged.  struct db->verify must pass
  *	on the file both before and after.
  */
 #include <sys/types.h>
@@ -73,7 +73,7 @@ static size_t trimlen(const DBT *d)
     return n;
 }
 
-static int ci(struct __db *d, const DBT *a, const DBT *b)
+static int ci(struct db *d, const DBT *a, const DBT *b)
 {
     size_t na, nb;
     int r;
@@ -121,7 +121,7 @@ static void desc(char *out, const DBT *k)
  * Walk the database: it must hold nrec records, and the one equal to "abc"
  * under ci must have key want/wlen and data wdata.  Print the outcome.
  */
-static int readback(struct __db *d, DB_TXN *t, const char *label, const char *want, size_t wlen,
+static int readback(struct db *d, DB_TXN *t, const char *label, const char *want, size_t wlen,
                     const char *wdata, int nrec)
 {
     DBC *c;
@@ -181,7 +181,7 @@ static int cursor_sees(DBC *c, const char *label, size_t wlen)
 
 static void verify_file(const char *home, const char *what)
 {
-    struct __db *v;
+    struct db *v;
     char path[512];
     int ret;
 
@@ -189,7 +189,7 @@ static void verify_file(const char *home, const char *what)
     chk(db_create(&v, NULL, 0), "db_create (verify)");
     chk(v->set_bt_compare(v, ci), "set_bt_compare (verify)");
     if ((ret = v->verify(v, path, NULL, NULL, 0)) != 0) {
-        printf("  struct __db->verify %s: %s\n", what, db_strerror(ret));
+        printf("  struct db->verify %s: %s\n", what, db_strerror(ret));
         nfail++;
     }
 }
@@ -211,7 +211,7 @@ static void run(const char *base, int id, int pin, int txn_env, size_t oldlen, s
 {
     DB_BTREE_STAT *st;
     DB_ENV *e;
-    struct __db *d;
+    struct db *d;
     DB_TXN *t;
     DBC *other, *a, *b;
     DBT k, v;
@@ -366,7 +366,7 @@ static void run(const char *base, int id, int pin, int txn_env, size_t oldlen, s
 /* Controls over a LIVE equal key: neither may change. */
 static void controls(void)
 {
-    struct __db *d;
+    struct db *d;
     DBT k, v;
     int ret;
 

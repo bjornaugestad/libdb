@@ -65,7 +65,7 @@ static int __rep_mpf_open __P((ENV *, DB_MPOOLFILE **, __rep_fileinfo_args *, ui
 static int __rep_nextfile(ENV *, int, REP *);
 static int __rep_page_gap __P((ENV *, REP *, __rep_fileinfo_args *, uint32_t));
 static int __rep_page_sendpages __P((ENV *, DB_THREAD_INFO *, int, __rep_control_args *,
-                                     __rep_fileinfo_args *, DB_MPOOLFILE *, struct __db *));
+                                     __rep_fileinfo_args *, DB_MPOOLFILE *, struct db *));
 static int __rep_queue_filedone __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
 static int __rep_remove_all(ENV *, uint32_t, DBT *);
 static FILE_WALK_FN __rep_remove_by_list;
@@ -455,7 +455,7 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
     DB_THREAD_INFO *ip;
     int lorder, ret, t_ret;
 
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
     DBC *dbc = NULL;
     PAGE *pagep = NULL;
 
@@ -592,7 +592,7 @@ err:
 }
 
 static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp,
-    __rep_fileinfo_args *msgfp, DB_MPOOLFILE *mpf, struct __db *dbp)
+    __rep_fileinfo_args *msgfp, DB_MPOOLFILE *mpf, struct db *dbp)
 {
     DBT msgdbt;
     DB_LSN lsn;
@@ -610,7 +610,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
     REP *rep = db_rep->region;
     opened = 0;
     t_ret = 0;
-    struct __db *qdbp = NULL;
+    struct db *qdbp = NULL;
     DBC *qdbc = NULL;
     uint8_t *buf = NULL;
     bulk.addr = NULL;
@@ -1342,7 +1342,7 @@ static int __rep_remove_logs(ENV *env)
 static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
     void *unused __attribute__((unused)))
 {
-    struct __db *dbp;
+    struct db *dbp;
 #ifdef HAVE_QUEUE
     DB_THREAD_INFO *ip;
 #endif
@@ -1652,7 +1652,7 @@ err:
  */
 static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fileinfo_args *msgfp)
 {
-    struct __db db;
+    struct db db;
     DBT pgcookie;
     DB_MPOOLFILE *mpf;
     DB_PGINFO *pginfo;
@@ -1973,7 +1973,7 @@ err:
  */
 int __rep_init_cleanup(ENV *env, REP *rep, int force)
 {
-    struct __db *queue_dbp;
+    struct db *queue_dbp;
     int ret, t_ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -2048,7 +2048,7 @@ static int __rep_cleanup_nimdbs(ENV *env, __rep_fileinfo_args *rfp,
 
 
     ret = 0;
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
 
     if (fld_isset(rfp->db_flags, DB_AM_INMEM)) {
         namep = rfp->info.data;
@@ -2282,7 +2282,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             memcpy(curinfo->dir.data, rfp->dir.data, rfp->dir.size);
         free(rffree);
 
-        /* Skip over regular struct __db's in "abbreviated" internal inits. */
+        /* Skip over regular struct db's in "abbreviated" internal inits. */
         if (f_isset(rep->flags, REP_F_ABBREVIATED) && !fld_isset(curinfo->db_flags, DB_AM_INMEM)) {
             VPRINT(env, (env, DB_VERB_REP_SYNC, "Skipping file %d in abbreviated internal init",
                          curinfo->filenum));
@@ -2465,7 +2465,7 @@ errlock:
  */
 static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rfp, uint32_t flags)
 {
-    struct __db db;
+    struct db db;
     int ret;
 
     ret = __memp_fcreate(env, mpfp);
@@ -2758,7 +2758,7 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
 
     DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
-    struct __db *queue_dbp = NULL;
+    struct db *queue_dbp = NULL;
     if (db_rep->queue_dbc == NULL) {
         /*
          * We need to do a sync here so that the open

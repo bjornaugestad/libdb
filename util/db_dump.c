@@ -24,9 +24,9 @@ static const char copyright[] =
 #endif
 
 int db_init(DB_ENV *, char *, int, uint32_t, int *);
-int dump_sub(DB_ENV *, struct __db *, char *, int, int);
+int dump_sub(DB_ENV *, struct db *, char *, int, int);
 int main(int, char *[]);
-int show_subs(struct __db *);
+int show_subs(struct db *);
 int usage(void);
 int version_check(void);
 
@@ -39,7 +39,7 @@ char *argv[];
     extern char *optarg;
     extern int optind;
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     db_pgno_t first, last;
     uint32_t cache;
     int ch;
@@ -221,7 +221,7 @@ retry:
     if (db_init(dbenv, home, rflag, cache, &private) != 0)
         goto err;
 
-    /* Create the struct __db object and open the file. */
+    /* Create the struct db object and open the file. */
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         dbenv->err(dbenv, ret, "db_create");
         goto err;
@@ -231,7 +231,7 @@ retry:
     Set application-specific btree compression functions here. For example:
     if ((ret = dbp->set_bt_compress(
         dbp, local_compress_func, local_decompress_func)) != 0) {
-        dbp->err(dbp, ret, "struct __db->set_bt_compress");
+        dbp->err(dbp, ret, "struct db->set_bt_compress");
         goto err;
     }
 #endif
@@ -373,15 +373,15 @@ err:
 }
 
 /*
- *	Dump out the records for a struct __db containing subdatabases.
+ *	Dump out the records for a struct db containing subdatabases.
  */
 int dump_sub(dbenv, parent_dbp, parent_name, pflag, keyflag)
 DB_ENV *dbenv;
-struct __db *parent_dbp;
+struct db *parent_dbp;
 char *parent_name;
 int pflag, keyflag;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbcp;
     DBT key, data;
     int ret;
@@ -392,7 +392,7 @@ int pflag, keyflag;
      * subdatabase.
      */
     if ((ret = parent_dbp->cursor(parent_dbp, NULL, &dbcp, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->cursor");
+        dbenv->err(dbenv, ret, "struct db->cursor");
         return 1;
     }
 
@@ -407,7 +407,7 @@ int pflag, keyflag;
         memcpy(subdb, key.data, key.size);
         subdb[key.size] = '\0';
 
-        /* Create the struct __db object and open the file. */
+        /* Create the struct db object and open the file. */
         if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
             dbenv->err(dbenv, ret, "db_create");
             free(subdb);
@@ -420,13 +420,13 @@ int pflag, keyflag;
 
         if ((ret = dbp->set_bt_compress(
             dbp, local_compress_func, local_decompress_func)) != 0) {
-            dbp->err(dbp, ret, "struct __db->set_bt_compress");
+            dbp->err(dbp, ret, "struct db->set_bt_compress");
             goto err;
         }
 #endif
 
         if ((ret = dbp->open(dbp, NULL, parent_name, subdb, DB_UNKNOWN, DB_RDONLY, 0)) != 0)
-            dbp->err(dbp, ret, "struct __db->open: %s:%s", parent_name, subdb);
+            dbp->err(dbp, ret, "struct db->open: %s:%s", parent_name, subdb);
         if (ret == 0 && dbp->dump(dbp, subdb, __db_pr_callback, stdout, pflag, keyflag))
             ret = 1;
         (void)dbp->close(dbp, 0);
@@ -451,7 +451,7 @@ int pflag, keyflag;
  *	Display the subdatabases for a database.
  */
 int show_subs(dbp)
-struct __db *dbp;
+struct db *dbp;
 {
     DBC *dbcp;
     DBT key, data;
@@ -462,7 +462,7 @@ struct __db *dbp;
      * of each key/data pair.
      */
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
-        dbp->err(dbp, ret, "struct __db->cursor");
+        dbp->err(dbp, ret, "struct db->cursor");
         return 1;
     }
 
@@ -502,7 +502,7 @@ int version_check()
 {
     int v_major, v_minor, v_patch;
 
-    /* Make sure we're loaded with the right version of the struct __db library. */
+    /* Make sure we're loaded with the right version of the struct db library. */
     (void)db_version(&v_major, &v_minor, &v_patch);
     if (v_major != DB_VERSION_MAJOR || v_minor != DB_VERSION_MINOR) {
         fprintf(stderr,

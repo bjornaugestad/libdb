@@ -47,7 +47,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
 #endif
 
     /*
-     * struct __db requires the POSIX 1003.1 semantic that two files opened at the
+     * struct db requires the POSIX 1003.1 semantic that two files opened at the
      * same time with DB_OSO_CREATE/O_CREAT and DB_OSO_EXCL/O_EXCL flags
      * set return an EEXIST failure in at least one.
      */
@@ -90,7 +90,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
     if (flags_isset(flags, DB_OSO_REGION))
         fh_set_flags(fhp, DB_FH_REGION);
     /*
-     * If the code using Berkeley struct __db is a library, that code may not be able
+     * If the code using Berkeley struct db is a library, that code may not be able
      * to control the application's umask value.  Allow applications to set
      * absolute file modes.  We can't fix the race between file creation and
      * the fchmod call -- we can't modify the process' umask here since the
@@ -124,7 +124,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
      *
      * !!!
      * There's a race here, where we've created a file and we crash before
-     * we can unlink it.  Temporary files aren't common in struct __db, regardless,
+     * we can unlink it.  Temporary files aren't common in struct db, regardless,
      * it's not a security problem because the file is empty.  There's no
      * reasonable way to avoid the race (playing signal games isn't worth
      * the portability nightmare), so we just live with it.

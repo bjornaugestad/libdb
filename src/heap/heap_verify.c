@@ -19,13 +19,13 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __heap_safe_gsplit __P((struct __db *, VRFY_DBINFO *, PAGE *, db_indx_t, DBT *));
+static int __heap_safe_gsplit __P((struct db *, VRFY_DBINFO *, PAGE *, db_indx_t, DBT *));
 static int __heap_verify_offset_cmp(const void *, const void *);
 
 /*
  *	Verify the heap-specific part of a metadata page.
  */
-int __heap_vrfy_meta(struct __db *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, uint32_t flags)
+int __heap_vrfy_meta(struct db *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     db_pgno_t last_pgno, max_pgno, npgs;
@@ -112,7 +112,7 @@ err:
 /*
  *	Verify a heap data or internal page.
  */
-int __heap_vrfy(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+int __heap_vrfy(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     HEAPHDR *hdr;
     int cnt, i, j, ret;
@@ -230,7 +230,7 @@ static int __heap_verify_offset_cmp(const void *off1, const void *off2)
 /*
  *	Verify the structure of a heap database.
  */
-int __heap_vrfy_structure(struct __db *dbp, VRFY_DBINFO *vdp, uint32_t flags)
+int __heap_vrfy_structure(struct db *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     db_pgno_t i, next_region, high_pgno;
@@ -305,7 +305,7 @@ err:
  *	Safely dump out anything that looks like a record on an alleged heap
  *	data page.
  */
-int __heap_salvage(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+int __heap_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags __attribute__((unused)))
 {
     DBT dbt;
@@ -361,7 +361,7 @@ err:
 /*
  *	Given a page and offset, retrieve a split record.
  */
-static int __heap_safe_gsplit(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, DBT *dbt)
+static int __heap_safe_gsplit(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, DBT *dbt)
 {
     HEAPSPLITHDR *hdr;
     int gotpg, ret, t_ret;
@@ -413,7 +413,7 @@ err:
  *	corresponding to the pages in the heap.  This is just all pages in the
  *	database.
  */
-int __heap_meta2pgset(VRFY_DBINFO *vdp, HEAPMETA *heapmeta, struct __db *pgset)
+int __heap_meta2pgset(VRFY_DBINFO *vdp, HEAPMETA *heapmeta, struct db *pgset)
 {
     db_pgno_t pgno, last;
 

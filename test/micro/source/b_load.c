@@ -18,7 +18,7 @@ int b_load(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
-    struct __db *dbp;
+    struct db *dbp;
     DBTYPE type;
     DBT key, data;
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
@@ -111,7 +111,7 @@ int b_load(int argc, char *argv[])
 
 #if DB_VERSION_MAJOR < 3 || DB_VERSION_MAJOR == 3 && DB_VERSION_MINOR < 1
     /*
-     * struct __db versions prior to 3.1.17 didn't have off-page duplicates, so
+     * struct db versions prior to 3.1.17 didn't have off-page duplicates, so
      * this test can run forever.
      */
     if (duplicate)

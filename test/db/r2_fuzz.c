@@ -19,7 +19,7 @@
  * and checks invariants.
  *
  * Invariants checked AFTER every op:
- *   - struct __db->verify passes (the first R2 fix produced a DB_VERIFY_BAD tree, two
+ *   - struct db->verify passes (the first R2 fix produced a DB_VERIFY_BAD tree, two
  *     equal-comparing keys as two non-dup key items);
  *   - a full forward scan sees exactly the modelled number of live records
  *     for each case-folded key (the first fix miscounted);
@@ -27,7 +27,7 @@
  *     key -- they share a single key item, i.e. one duplicate set.
  *
  * Takes a seed and an op count.  601 seeds x 500 ops passed on the fix and
- * caught the first fix (20 of 301 seeds failed struct __db->verify); the runner drives
+ * caught the first fix (20 of 301 seeds failed struct db->verify); the runner drives
  * ~60 seeds x 300 ops (~30 s).  Exit nonzero on the first violation.
  */
 #include <db.h>
@@ -36,7 +36,7 @@
 #include <string.h>
 #include <strings.h>
 
-static int ci(struct __db *d, const DBT *a, const DBT *b)
+static int ci(struct db *d, const DBT *a, const DBT *b)
 {
     size_t n = a->size < b->size ? a->size : b->size;
     int r = strncasecmp(a->data, b->data, n);
@@ -49,7 +49,7 @@ static const char *spell[NK][2] = {{"abc", "ABC"}, {"dog", "DOG"}, {"emu", "Emu"
 
 static int verify(const char *path, uint32_t fl)
 {
-    struct __db *d;
+    struct db *d;
     int r;
 
     db_create(&d, NULL, 0);
@@ -68,7 +68,7 @@ int main(int argc, char **argv)
     uint32_t fl = (seed & 1) ? DB_DUPSORT : DB_DUP;
     char path[256];
     int i, live[NK], bad = 0, op;
-    struct __db *d;
+    struct db *d;
     DBC *pins[4] = {0};
     DBT k, v;
     char vb[16];

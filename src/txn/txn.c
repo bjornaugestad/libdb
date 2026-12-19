@@ -259,7 +259,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      *                          only, TXN_SNAPSHOT).  May exhibit the
      *                          classic SI anomalies (write skew, the
      *                          read-only-transaction anomaly), exactly as
-     *                          legacy Berkeley struct __db behaved.
+     *                          legacy Berkeley struct db behaved.
      *
      *   DB_TXN_SERIALIZABLE => serializable snapshot isolation (SSI): the
      *                          snapshot substrate PLUS Cahill rw-conflict
@@ -455,7 +455,7 @@ static int __txn_mvcc_mtx_reuse(void)
 }
 
 /*
- *	Normal struct __db version of txn_begin.
+ *	Normal struct db version of txn_begin.
  */
 static int __txn_begin_int(DB_TXN *txn)
 {
@@ -781,7 +781,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
 
     DB_ASSERT(env, txn->xa_thr_status == TXN_XA_THREAD_NOTA || td->xa_ref == 1);
     /*
-     * A common mistake in Berkeley struct __db programs is to mis-handle deadlock
+     * A common mistake in Berkeley struct db programs is to mis-handle deadlock
      * return.  If the transaction deadlocked, they want abort, not commit.
      */
     if (f_isset(txn->flags, TXN_DEADLOCK)) {

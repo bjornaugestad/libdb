@@ -10,8 +10,8 @@
  * rdl_bench.c -- read-descent lock-manager cost, two key regimes x five
  * isolation levels, WITHOUT the app-level confounder.
  *
- * Why not scale_bench: it shares ONE struct __db handle across all threads, so every
- * struct __db->get allocates a transient cursor on that handle under dbp->mutex.  At
+ * Why not scale_bench: it shares ONE struct db handle across all threads, so every
+ * struct db->get allocates a transient cursor on that handle under dbp->mutex.  At
  * t=96 that single mutex is ~85% of self time in BOTH key regimes, which
  * swamps the lock-manager signal this task is about (measured: LOCKMGR 0.65%
  * uniform / 1.32% hot with the handle mutex dominating both).  Following
@@ -25,7 +25,7 @@
  *            partition mutex regardless of lk_partitions.
  *
  * Isolation levels, matching the design question:
- *   none    struct __db->get(txn=NULL)               auto per-op page read lock
+ *   none    struct db->get(txn=NULL)               auto per-op page read lock
  *   plain   per-op txn, no flags            read lock held to commit
  *   rc      per-op txn, DB_READ_COMMITTED   lock coupled
  *   uncom   DB_READ_UNCOMMITTED             degree-1
@@ -64,7 +64,7 @@ typedef struct {
     uint64_t errs;
     unsigned seed;
     int tid;
-    struct __db *db;
+    struct db *db;
     DB_TXN *rtxn; /* long-lived read txn for si/ssi */
     char pad[24];
 } targ_t __attribute__((aligned(64)));
@@ -149,7 +149,7 @@ static void *worker(void *a)
     return NULL;
 }
 
-static int open_handle(uint32_t extra, struct __db **dbp)
+static int open_handle(uint32_t extra, struct db **dbp)
 {
     int ret;
 
@@ -259,7 +259,7 @@ static void run(int nthreads, double secs)
 
 int main(int argc, char **argv)
 {
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     DB_TXN *txn;
     DB_BTREE_STAT *bs;

@@ -34,7 +34,7 @@
 #include "db.h"
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static volatile int stop;
 static int nthreads, abort_pct, batch = 1;
 static unsigned keyrange = 1000000;

@@ -152,7 +152,7 @@ int __memp_fopen(DB_MPOOLFILE *dbmfp, MPOOLFILE *mfp, const char *path, const ch
          * because we want to use the fileid to check if we have
          * opened the mpoolfile as early as possible.
          *
-         * Note: struct __db layer always calls __memp_fopen with fileid set,
+         * Note: struct db layer always calls __memp_fopen with fileid set,
          * so this is only for using mpool api to open a file.
          */
 
@@ -307,7 +307,7 @@ mvcc_err:
      * but there's nothing to read from disk.
      */
     if (!fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
-        /* Convert MP open flags to struct __db OS-layer open flags. */
+        /* Convert MP open flags to struct db OS-layer open flags. */
         oflags = 0;
         if (flags_isset(flags, DB_CREATE))
             oflags |= DB_OSO_CREATE;

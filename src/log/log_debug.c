@@ -21,7 +21,7 @@
 static int __log_printf_int(ENV *, DB_TXN *, const char *, va_list);
 
 /*
- *	Write a printf-style format string into the struct __db log.
+ *	Write a printf-style format string into the struct db log.
  */
 int
 __log_printf_capi(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, ...)
@@ -59,7 +59,7 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
 }
 
 /*
- *	Write a printf-style format string into the struct __db log.
+ *	Write a printf-style format string into the struct db log.
  */
 int
 __log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
@@ -74,7 +74,7 @@ __log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
 }
 
 /*
- *	Write a printf-style format string into the struct __db log (internal).
+ *	Write a printf-style format string into the struct db log (internal).
  */
 static int __log_printf_int(ENV *env, DB_TXN *txnid, const char *fmt, va_list ap)
 {

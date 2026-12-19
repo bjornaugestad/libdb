@@ -9,7 +9,7 @@
 
 /*
  * truncate_subdb.c --
- *	Regression test: struct __db->open with DB_TRUNCATE and a subdatabase name.
+ *	Regression test: struct db->open with DB_TRUNCATE and a subdatabase name.
  *
  *	DB_TRUNCATE truncates a file, so it cannot be applied to one
  *	subdatabase.  The open used to accept the combination: __db_open's
@@ -42,7 +42,7 @@ static int nfail;
 
 static int put1(DB_ENV *env, const char *file, const char *sub, const char *key)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT k, v;
     int ret;
 
@@ -64,7 +64,7 @@ static int put1(DB_ENV *env, const char *file, const char *sub, const char *key)
 /* Row count, or -errno if the open fails. */
 static int count(DB_ENV *env, const char *file, const char *sub)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBC *c;
     DBT k, v;
     int n, ret;
@@ -87,9 +87,9 @@ static int count(DB_ENV *env, const char *file, const char *sub)
     return n;
 }
 
-static int topen(DB_ENV *env, const char *file, const char *sub, struct __db **dbpp)
+static int topen(DB_ENV *env, const char *file, const char *sub, struct db **dbpp)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret;
 
     *dbpp = NULL;
@@ -106,7 +106,7 @@ static int topen(DB_ENV *env, const char *file, const char *sub, struct __db **d
 int main(int argc, char *argv[])
 {
     DB_ENV *env;
-    struct __db *dbp;
+    struct db *dbp;
     DBT k, v;
     int ret;
 

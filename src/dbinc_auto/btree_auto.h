@@ -28,7 +28,7 @@ typedef struct ___bam_split_args {
 } __bam_split_args;
 
 extern DB_LOG_RECSPEC __bam_split_desc[];
-static inline int __bam_split_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_split_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                   uint32_t opflags, db_pgno_t left, DB_LSN *llsn, db_pgno_t right,
                                   DB_LSN *rlsn, uint32_t indx, db_pgno_t npgno, DB_LSN *nlsn,
                                   db_pgno_t ppgno, DB_LSN *plsn, uint32_t pindx, const DBT *pg,
@@ -44,7 +44,7 @@ static inline int __bam_split_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_ls
         pg, pentry, rentry));
 }
 
-static inline int __bam_split_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_split_read(ENV *env, struct db **dbpp, void *td, void *data,
                                    __bam_split_args **arg)
 {
     *arg = NULL;
@@ -74,7 +74,7 @@ typedef struct ___bam_split_48_args {
 } __bam_split_48_args;
 
 extern DB_LOG_RECSPEC __bam_split_48_desc[];
-static inline int __bam_split_48_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_split_48_read(ENV *env, struct db **dbpp, void *td, void *data,
                                       __bam_split_48_args **arg)
 {
     *arg = NULL;
@@ -100,7 +100,7 @@ typedef struct ___bam_split_42_args {
 } __bam_split_42_args;
 
 extern DB_LOG_RECSPEC __bam_split_42_desc[];
-static inline int __bam_split_42_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_split_42_read(ENV *env, struct db **dbpp, void *td, void *data,
                                       __bam_split_42_args **arg)
 {
     *arg = NULL;
@@ -122,7 +122,7 @@ typedef struct ___bam_rsplit_args {
 } __bam_rsplit_args;
 
 extern DB_LOG_RECSPEC __bam_rsplit_desc[];
-static inline int __bam_rsplit_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_rsplit_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    db_pgno_t pgno, const DBT *pgdbt, db_pgno_t root_pgno,
                                    db_pgno_t nrec, const DBT *rootent, DB_LSN *rootlsn)
 {
@@ -134,7 +134,7 @@ static inline int __bam_rsplit_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_l
                              __bam_rsplit_desc, pgno, pgdbt, root_pgno, nrec, rootent, rootlsn));
 }
 
-static inline int __bam_rsplit_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_rsplit_read(ENV *env, struct db **dbpp, void *td, void *data,
                                     __bam_rsplit_args **arg)
 {
     *arg = NULL;
@@ -155,7 +155,7 @@ typedef struct ___bam_adj_args {
 } __bam_adj_args;
 
 extern DB_LOG_RECSPEC __bam_adj_desc[];
-static inline int __bam_adj_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_adj_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t indx_copy,
                                 uint32_t is_insert)
 {
@@ -166,7 +166,7 @@ static inline int __bam_adj_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp
                              __bam_adj_desc, pgno, lsn, indx, indx_copy, is_insert));
 }
 
-static inline int __bam_adj_read(ENV *env, struct __db **dbpp, void *td, void *data, __bam_adj_args **arg)
+static inline int __bam_adj_read(ENV *env, struct db **dbpp, void *td, void *data, __bam_adj_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __bam_adj_desc, sizeof(__bam_adj_args),
@@ -186,7 +186,7 @@ typedef struct ___bam_cadjust_args {
 } __bam_cadjust_args;
 
 extern DB_LOG_RECSPEC __bam_cadjust_desc[];
-static inline int __bam_cadjust_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_cadjust_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, int32_t adjust,
                                     uint32_t opflags)
 {
@@ -197,7 +197,7 @@ static inline int __bam_cadjust_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_
                              __bam_cadjust_desc, pgno, lsn, indx, adjust, opflags));
 }
 
-static inline int __bam_cadjust_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_cadjust_read(ENV *env, struct db **dbpp, void *td, void *data,
                                      __bam_cadjust_args **arg)
 {
     *arg = NULL;
@@ -216,7 +216,7 @@ typedef struct ___bam_cdel_args {
 } __bam_cdel_args;
 
 extern DB_LOG_RECSPEC __bam_cdel_desc[];
-static inline int __bam_cdel_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_cdel_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, DB_LSN *lsn, uint32_t indx)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_cdel, 0,
@@ -226,7 +226,7 @@ static inline int __bam_cdel_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                              __bam_cdel_desc, pgno, lsn, indx));
 }
 
-static inline int __bam_cdel_read(ENV *env, struct __db **dbpp, void *td, void *data, __bam_cdel_args **arg)
+static inline int __bam_cdel_read(ENV *env, struct db **dbpp, void *td, void *data, __bam_cdel_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __bam_cdel_desc, sizeof(__bam_cdel_args),
@@ -249,7 +249,7 @@ typedef struct ___bam_repl_args {
 } __bam_repl_args;
 
 extern DB_LOG_RECSPEC __bam_repl_desc[];
-static inline int __bam_repl_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_repl_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t isdeleted,
                                  const DBT *orig, const DBT *repl, uint32_t prefix, uint32_t suffix)
 {
@@ -261,7 +261,7 @@ static inline int __bam_repl_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
         __bam_repl_desc, pgno, lsn, indx, isdeleted, orig, repl, prefix, suffix));
 }
 
-static inline int __bam_repl_read(ENV *env, struct __db **dbpp, void *td, void *data, __bam_repl_args **arg)
+static inline int __bam_repl_read(ENV *env, struct db **dbpp, void *td, void *data, __bam_repl_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __bam_repl_desc, sizeof(__bam_repl_args),
@@ -283,7 +283,7 @@ typedef struct ___bam_irep_args {
 } __bam_irep_args;
 
 extern DB_LOG_RECSPEC __bam_irep_desc[];
-static inline int __bam_irep_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_irep_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, DB_LSN *lsn, uint32_t indx, uint32_t ptype,
                                  const DBT *hdr, const DBT *data, const DBT *old)
 {
@@ -295,7 +295,7 @@ static inline int __bam_irep_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                              __bam_irep_desc, pgno, lsn, indx, ptype, hdr, data, old));
 }
 
-static inline int __bam_irep_read(ENV *env, struct __db **dbpp, void *td, void *data, __bam_irep_args **arg)
+static inline int __bam_irep_read(ENV *env, struct db **dbpp, void *td, void *data, __bam_irep_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __bam_irep_desc, sizeof(__bam_irep_args),
@@ -313,7 +313,7 @@ typedef struct ___bam_root_args {
 } __bam_root_args;
 
 extern DB_LOG_RECSPEC __bam_root_desc[];
-static inline int __bam_root_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_root_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                  db_pgno_t meta_pgno, db_pgno_t root_pgno, DB_LSN *meta_lsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_root, 0,
@@ -323,7 +323,7 @@ static inline int __bam_root_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
                              __bam_root_desc, meta_pgno, root_pgno, meta_lsn));
 }
 
-static inline int __bam_root_read(ENV *env, struct __db **dbpp, void *td, void *data, __bam_root_args **arg)
+static inline int __bam_root_read(ENV *env, struct db **dbpp, void *td, void *data, __bam_root_args **arg)
 {
     *arg = NULL;
     return (__log_read_record(env, dbpp, td, data, __bam_root_desc, sizeof(__bam_root_args),
@@ -345,7 +345,7 @@ typedef struct ___bam_curadj_args {
 } __bam_curadj_args;
 
 extern DB_LOG_RECSPEC __bam_curadj_desc[];
-static inline int __bam_curadj_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_curadj_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                    db_ca_mode mode, db_pgno_t from_pgno, db_pgno_t to_pgno,
                                    db_pgno_t left_pgno, uint32_t first_indx, uint32_t from_indx,
                                    uint32_t to_indx)
@@ -358,7 +358,7 @@ static inline int __bam_curadj_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_l
         __bam_curadj_desc, mode, from_pgno, to_pgno, left_pgno, first_indx, from_indx, to_indx));
 }
 
-static inline int __bam_curadj_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_curadj_read(ENV *env, struct db **dbpp, void *td, void *data,
                                     __bam_curadj_args **arg)
 {
     *arg = NULL;
@@ -378,7 +378,7 @@ typedef struct ___bam_rcuradj_args {
 } __bam_rcuradj_args;
 
 extern DB_LOG_RECSPEC __bam_rcuradj_desc[];
-static inline int __bam_rcuradj_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __bam_rcuradj_log(struct db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                     ca_recno_arg mode, db_pgno_t root, db_recno_t recno,
                                     uint32_t order)
 {
@@ -389,7 +389,7 @@ static inline int __bam_rcuradj_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_
                              __bam_rcuradj_desc, mode, root, recno, order));
 }
 
-static inline int __bam_rcuradj_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_rcuradj_read(ENV *env, struct db **dbpp, void *td, void *data,
                                      __bam_rcuradj_args **arg)
 {
     *arg = NULL;
@@ -411,7 +411,7 @@ typedef struct ___bam_relink_43_args {
 } __bam_relink_43_args;
 
 extern DB_LOG_RECSPEC __bam_relink_43_desc[];
-static inline int __bam_relink_43_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_relink_43_read(ENV *env, struct db **dbpp, void *td, void *data,
                                        __bam_relink_43_args **arg)
 {
     *arg = NULL;
@@ -434,7 +434,7 @@ typedef struct ___bam_merge_44_args {
 } __bam_merge_44_args;
 
 extern DB_LOG_RECSPEC __bam_merge_44_desc[];
-static inline int __bam_merge_44_read(ENV *env, struct __db **dbpp, void *td, void *data,
+static inline int __bam_merge_44_read(ENV *env, struct db **dbpp, void *td, void *data,
                                       __bam_merge_44_args **arg)
 {
     *arg = NULL;

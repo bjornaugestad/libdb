@@ -48,10 +48,10 @@ static int should_commit(void)
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-struct __db **dbp;
+struct db **dbp;
 int create;
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -69,7 +69,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -120,7 +120,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0xAB07;
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, resurrected = 0, ncommit = 0, nabort = 0;

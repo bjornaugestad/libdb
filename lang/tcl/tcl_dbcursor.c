@@ -142,7 +142,7 @@ tcl_DbcHeapDel(interp, dbc)
     Tcl_Interp *interp;
     DBC *dbc;
 {
-    struct __db *dbp, *hrdbp, *hsdbp;
+    struct db *dbp, *hrdbp, *hsdbp;
     DBT hkey, key, tmpdata;
     DB_HEAP_RID rid;
     db_recno_t recno;
@@ -214,7 +214,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
         DBCPUT_OVERWRITE_DUP,
         DBCPUT_PART
     };
-    struct __db *thisdbp, *hrdbp, *hsdbp;
+    struct db *thisdbp, *hrdbp, *hsdbp;
     DBT data, hkey, key, tmpdata;
     DBTCL_INFO *dbcip, *dbip;
     DBTYPE type;
@@ -537,7 +537,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         DBCGET_SETRANGE,
         DBCGET_SETRECNO
     };
-    struct __db *hrdbp, *hsdbp, *pdbp, *phrdbp, *phsdbp, *thisdbp;
+    struct db *hrdbp, *hsdbp, *pdbp, *phrdbp, *phsdbp, *thisdbp;
     DB_HEAP_RID rid;
     DBT hkey, key, data, pdata, rkey, rdata, tmpdata;
     DBTCL_INFO *dbcip, *dbip;
@@ -1053,7 +1053,7 @@ out1:
     if (result == TCL_OK)
         Tcl_SetObjResult(interp, retlist);
     /*
-     * If DB_DBT_MALLOC is set we need to free if struct __db allocated anything.
+     * If DB_DBT_MALLOC is set we need to free if struct db allocated anything.
      * If DB_DBT_USERMEM is set we need to free it because
      * we allocated it (for data_buf_size/key_buf_size).  That
      * allocation does not apply to the pdata DBT.  For heap, we do not

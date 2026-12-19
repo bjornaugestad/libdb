@@ -47,7 +47,7 @@
 #include "db.h"
 
 static DB_ENV *env;
-static struct __db *dbp;
+static struct db *dbp;
 static int nthreads, rows_per_txn, valsz, secs, empty_data;
 static volatile int stop;
 static unsigned long long total_txn, total_row;

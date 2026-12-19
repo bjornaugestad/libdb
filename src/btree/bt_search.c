@@ -60,7 +60,7 @@ static int __bam_opt_descend (DBC *, const DBT *, db_pgno_t, BH_SAMPLE *, db_pgn
 
 /*
  * __bam_get_root_page --
- * The root page of a subdatabase may move during struct __db->compact.
+ * The root page of a subdatabase may move during struct db->compact.
  * The dbp->mpf->mfp->revision will be incremented every time
  * a subdatabase root or meta page moves.  If this is the case then
  * we must call __db_reopen to read the master database to find it.
@@ -68,9 +68,9 @@ static int __bam_opt_descend (DBC *, const DBT *, db_pgno_t, BH_SAMPLE *, db_pgn
  * or we are sure we have the right revision.
  *
  * It must be guaranteed that we cannot read an old root pgno and a current
- * revision number.  The global revision number and struct __db handle information
+ * revision number.  The global revision number and struct db handle information
  * are only updated while holding the latches and locks of the master
- * database pages.  If another thread is synchronizing the struct __db handle with
+ * database pages.  If another thread is synchronizing the struct db handle with
  * the master database it will exclusively latch both the old and new pages
  * so we will synchronize on that.
  */
@@ -234,11 +234,11 @@ uint32_t __bam_opt_why[4];
 static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
 {
     BINTERNAL *bi;
-    struct __db *dbp;
+    struct db *dbp;
     DBT pg_dbt;
     db_indx_t base, indx, lim, nent, off, *inp;
     uint32_t hoff, psize;
-    int (*func)(struct __db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const DBT *, const DBT *);
     int cmp;
 
     dbp = dbc->dbp;
@@ -350,7 +350,7 @@ static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *
     db_pgno_t next;
     int levels, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     DB_THREAD_INFO *ip = dbc->thread_info;
@@ -455,7 +455,7 @@ static int __bam_rsnap_refresh(DBC *dbc)
     PAGE *h;
     int ret, t_ret, wired;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE *t = dbp->bt_internal;
@@ -522,11 +522,11 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, DB_LSN
 {
     BTREE *t;
     BAM_RSNAP *snap;
-    struct __db *dbp;
+    struct db *dbp;
     DB_LSN live;
     PAGE *cp;
     db_indx_t base, indx, lim;
-    int (*func)(struct __db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const DBT *, const DBT *);
     int cmp, ret;
 
     dbp = dbc->dbp;
@@ -583,7 +583,7 @@ int __bam_get_root(DBC *dbc, db_pgno_t root_pgno, int slevel, uint32_t flags, in
     int ret, t_ret;
 
     lock_init(&lock);
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     /*
@@ -782,7 +782,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
 {
     BTREE *t;
     BTREE_CURSOR *cp;
-    struct __db *dbp;
+    struct db *dbp;
     DB_LOCK lock, saved_lock;
     DB_MPOOLFILE *mpf;
     ENV *env;
@@ -793,7 +793,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     db_recno_t recno;
     int adjust, cmp, deloffset, ret, set_stack, stack, t_ret;
     int getlock, was_next;
-    int (*func)(struct __db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const DBT *, const DBT *);
     uint32_t get_mode, wait;
     uint8_t level, saved_level;
     db_pgno_t snap_child;
@@ -1624,7 +1624,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
     int ret, t_ret;
 
     DB_ASSERT(NULL, dbc != NULL);
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 

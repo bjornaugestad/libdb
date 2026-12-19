@@ -20,14 +20,14 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __qam_rr __P((struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *,
+static int __qam_rr __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *,
                          qam_name_op));
-static int __qam_set_extentsize(struct __db *, uint32_t);
+static int __qam_set_extentsize(struct db *, uint32_t);
 
 /*
- *	Queue specific initialization of the struct __db structure.
+ *	Queue specific initialization of the struct db structure.
  */
-int __qam_db_create(struct __db *dbp)
+int __qam_db_create(struct db *dbp)
 {
     QUEUE *t;
     int ret;
@@ -50,9 +50,9 @@ int __qam_db_create(struct __db *dbp)
 }
 
 /*
- *	Queue specific discard of the struct __db structure.
+ *	Queue specific discard of the struct db structure.
  */
-int __qam_db_close(struct __db *dbp, uint32_t flags)
+int __qam_db_close(struct db *dbp, uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
     QUEUE *t;
@@ -97,17 +97,17 @@ again:
 }
 
 /*
- *	The struct __db->q_get_extentsize method.
+ *	The struct db->q_get_extentsize method.
  */
-int __qam_get_extentsize(struct __db *dbp, uint32_t *q_extentsizep)
+int __qam_get_extentsize(struct db *dbp, uint32_t *q_extentsizep)
 {
     *q_extentsizep = ((QUEUE *)dbp->q_internal)->page_ext;
     return 0;
 }
 
-static int __qam_set_extentsize(struct __db *dbp, uint32_t extentsize)
+static int __qam_set_extentsize(struct db *dbp, uint32_t extentsize)
 {
-    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_extentsize");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_extentsize");
 
     if (extentsize < 1) {
         __db_errx(dbp->env, DB_STR("1140", "Extent size must be at least 1"));
@@ -123,7 +123,7 @@ static int __qam_set_extentsize(struct __db *dbp, uint32_t extentsize)
  * __queue_pageinfo -
  *	Given a dbp, get first/last page information about a queue.
  */
-int __queue_pageinfo(struct __db *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, int prpage,
+int __queue_pageinfo(struct db *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *emptyp, int prpage,
     uint32_t flags)
 {
     DB_THREAD_INFO *ip;
@@ -165,7 +165,7 @@ int __queue_pageinfo(struct __db *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int 
 /*
  *	Print out a queue
  */
-int __db_prqueue(struct __db *dbp, uint32_t flags)
+int __db_prqueue(struct db *dbp, uint32_t flags)
 {
     DBC *dbc;
     DB_THREAD_INFO *ip;
@@ -228,7 +228,7 @@ err:
 /*
  *	Remove method for a Queue.
  */
-int __qam_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+int __qam_remove(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     uint32_t flags __attribute__((unused)))
 {
     return (__qam_rr(dbp, ip, txn, name, subdb, NULL, QAM_NAME_REMOVE));
@@ -237,7 +237,7 @@ int __qam_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *
 /*
  *	Rename method for a Queue.
  */
-int __qam_rename(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+int __qam_rename(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     const char *newname)
 {
     return (__qam_rr(dbp, ip, txn, name, subdb, newname, QAM_NAME_RENAME));
@@ -246,10 +246,10 @@ int __qam_rename(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *
 /*
  *	Remove/Rename method for a Queue.
  */
-static int __qam_rr(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
+static int __qam_rr(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb,
     const char *newname, qam_name_op op)
 {
-    struct __db *tmpdbp;
+    struct db *tmpdbp;
     int ret, t_ret;
 
     ENV *env = dbp->env;
@@ -305,7 +305,7 @@ err: /*
 /*
  *	Map queue-specific flags from public to the internal values.
  */
-void __qam_map_flags(struct __db *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
+void __qam_map_flags(struct db *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (fld_isset(*inflagsp, DB_INORDER)) {
@@ -317,7 +317,7 @@ void __qam_map_flags(struct __db *dbp __attribute__((unused)), uint32_t *inflags
 /*
  *	Set queue-specific flags.
  */
-int __qam_set_flags(struct __db *dbp, uint32_t *flagsp)
+int __qam_set_flags(struct db *dbp, uint32_t *flagsp)
 {
 
     __qam_map_flags(dbp, flagsp, &dbp->flags);

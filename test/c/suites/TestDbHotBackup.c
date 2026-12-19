@@ -30,7 +30,7 @@
 
 struct handlers {
     DB_ENV *dbenvp;
-    struct __db *dbp;
+    struct db *dbp;
 };
 
 typedef enum {
@@ -42,9 +42,9 @@ typedef enum {
 } ENV_CONF_T;
 
 static int setup_test(ENV_CONF_T);
-static int open_dbp(DB_ENV **, struct __db **, ENV_CONF_T);
-static int store_records(struct __db *, ENV_CONF_T);
-static int cleanup_test(DB_ENV *, struct __db *);
+static int open_dbp(DB_ENV **, struct db **, ENV_CONF_T);
+static int store_records(struct db *, ENV_CONF_T);
+static int cleanup_test(DB_ENV *, struct db *);
 static int backup_db(CuTest *, DB_ENV *, const char *, uint32_t, int);
 static int backup_env(CuTest *, DB_ENV *, uint32_t, int);
 static int make_dbconfig(ENV_CONF_T);
@@ -93,7 +93,7 @@ int TestDbHotBackupTestTeardown(CuTest *ct)
         return EINVAL;
     struct handlers *info = ct->context;
     DB_ENV *dbenv = info->dbenvp;
-    struct __db *dbp = info->dbp;
+    struct db *dbp = info->dbp;
     /* Close all handles and clean the directories. */
     CuAssert(ct, "cleanup_test", cleanup_test(dbenv, dbp) == 0);
     free(info);
@@ -104,7 +104,7 @@ int TestDbHotBackupTestTeardown(CuTest *ct)
 int TestDbHotBackupSimpleEnv(CuTest *ct)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     char **names;
     int cnt, has_callback;
 
@@ -123,7 +123,7 @@ int TestDbHotBackupSimpleEnv(CuTest *ct)
 
     /* Step 3: store records into db. */
     CuAssert(ct, "store_records", store_records(dbp, envconf) == 0);
-    CuAssert(ct, "struct __db->sync", dbp->sync(dbp, 0) == 0);
+    CuAssert(ct, "struct db->sync", dbp->sync(dbp, 0) == 0);
 
     /* Step 4: backup only the db file without callbacks. */
     CuAssert(ct, "backup_env", backup_db(ct, dbenv, BACKUP_DB, flag, has_callback) == 0);
@@ -143,7 +143,7 @@ int TestDbHotBackupSimpleEnv(CuTest *ct)
 int TestDbHotBackupPartitionDB(CuTest *ct)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
 
     ENV_CONF_T envconf = PARTITION_DB;
     struct handlers *info = ct->context;
@@ -160,7 +160,7 @@ int TestDbHotBackupPartitionDB(CuTest *ct)
 
     /* Step 3: store records into db. */
     CuAssert(ct, "store_records", store_records(dbp, envconf) == 0);
-    CuAssert(ct, "struct __db->sync", dbp->sync(dbp, 0) == 0);
+    CuAssert(ct, "struct db->sync", dbp->sync(dbp, 0) == 0);
 
     /* Step 4: backup the whole environment into a single directory. */
     CuAssert(ct, "backup_env", backup_env(ct, dbenv, flag, has_callback) == 0);
@@ -184,7 +184,7 @@ int TestDbHotBackupPartitionDB(CuTest *ct)
 int TestDbHotBackupMultiDataDir(CuTest *ct)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
 
     ENV_CONF_T envconf = MULTI_DATA_DIR;
     struct handlers *info = ct->context;
@@ -201,7 +201,7 @@ int TestDbHotBackupMultiDataDir(CuTest *ct)
 
     /* Step 3: store records into db. */
     CuAssert(ct, "store_records", store_records(dbp, envconf) == 0);
-    CuAssert(ct, "struct __db->sync", dbp->sync(dbp, 0) == 0);
+    CuAssert(ct, "struct db->sync", dbp->sync(dbp, 0) == 0);
 
     /* Step 4: backup the whole environment without callbacks. */
     CuAssert(ct, "backup_env", backup_env(ct, dbenv, flag, has_callback) == 0);
@@ -226,7 +226,7 @@ int TestDbHotBackupMultiDataDir(CuTest *ct)
 int TestDbHotBackupSetLogDir(CuTest *ct)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int has_callback = 1;
 
     ENV_CONF_T envconf = SET_LOG_DIR;
@@ -244,7 +244,7 @@ int TestDbHotBackupSetLogDir(CuTest *ct)
 
     /* Step 3: store records into db. */
     CuAssert(ct, "store_records", store_records(dbp, envconf) == 0);
-    CuAssert(ct, "struct __db->sync", dbp->sync(dbp, 0) == 0);
+    CuAssert(ct, "struct db->sync", dbp->sync(dbp, 0) == 0);
 
     /* Step 4: backup a whole environment with callbacks. */
     CuAssert(ct, "backup_env", backup_env(ct, dbenv, flag, has_callback) == 0);
@@ -265,7 +265,7 @@ int TestDbHotBackupSetLogDir(CuTest *ct)
 int TestDbHotBackupQueueDB(CuTest *ct)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
 
     ENV_CONF_T envconf = QUEUE_DB;
     struct handlers *info = ct->context;
@@ -282,7 +282,7 @@ int TestDbHotBackupQueueDB(CuTest *ct)
 
     /* Step 3: store records into db. */
     CuAssert(ct, "store_records", store_records(dbp, envconf) == 0);
-    CuAssert(ct, "struct __db->sync", dbp->sync(dbp, 0) == 0);
+    CuAssert(ct, "struct db->sync", dbp->sync(dbp, 0) == 0);
 
     /* Step 4: backup the whole environment without callbacks. */
     CuAssert(ct, "backup_env", backup_env(ct, dbenv, flag, has_callback) == 0);
@@ -342,10 +342,10 @@ static int setup_test(ENV_CONF_T envconf)
     return 0;
 }
 
-static int open_dbp(DB_ENV **dbenvp, struct __db **dbpp, ENV_CONF_T envconf)
+static int open_dbp(DB_ENV **dbenvp, struct db **dbpp, ENV_CONF_T envconf)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key1, key2, keys[2];
     int i, ret, value1, value2;
 
@@ -432,7 +432,7 @@ static int open_dbp(DB_ENV **dbenvp, struct __db **dbpp, ENV_CONF_T envconf)
         keys[0] = key1;
         keys[1] = key2;
         if ((ret = dbp->set_partition(dbp, NPARTS, keys, NULL)) != 0) {
-            dbp->err(dbp, ret, "struct __db->set_partition");
+            dbp->err(dbp, ret, "struct db->set_partition");
             return ret;
         }
     }
@@ -441,39 +441,39 @@ static int open_dbp(DB_ENV **dbenvp, struct __db **dbpp, ENV_CONF_T envconf)
     if (envconf == QUEUE_DB) {
         ret = dbp->set_re_len(dbp, 50);
         if (ret != 0) {
-            dbp->err(dbp, ret, "struct __db->set_re_len");
+            dbp->err(dbp, ret, "struct db->set_re_len");
             return ret;
         }
         ret = dbp->set_q_extentsize(dbp, 1);
         if (ret != 0) {
-            dbp->err(dbp, ret, "struct __db->set_q_extentsize");
+            dbp->err(dbp, ret, "struct db->set_q_extentsize");
             return ret;
         }
     }
     /* Set flag for Btree. */
     else {
         if ((ret = dbp->set_flags(dbp, DB_DUPSORT)) != 0) {
-            dbp->err(dbp, ret, "struct __db->set_flags");
+            dbp->err(dbp, ret, "struct db->set_flags");
             return ret;
         }
     }
 
     ret = dbp->set_pagesize(dbp, 512);
     if (ret != 0) {
-        dbp->err(dbp, ret, "struct __db->set_pagesize");
+        dbp->err(dbp, ret, "struct db->set_pagesize");
         return ret;
     }
 
     /*Open the db handle. */
     if ((ret = dbp->open(dbp, NULL, BACKUP_DB, NULL, dtype, DB_CREATE, 0644)) != 0) {
-        dbp->err(dbp, ret, "%s: struct __db->open", BACKUP_DB);
+        dbp->err(dbp, ret, "%s: struct db->open", BACKUP_DB);
         return ret;
     }
 
     return 0;
 }
 
-static int store_records(struct __db *dbp, ENV_CONF_T envconf)
+static int store_records(struct db *dbp, ENV_CONF_T envconf)
 {
     DBT key, data;
     int i, ret;
@@ -493,21 +493,21 @@ static int store_records(struct __db *dbp, ENV_CONF_T envconf)
         data.size = sizeof(char);
 
         if ((ret = dbp->put(dbp, NULL, &key, &data, flag)) != 0) {
-            dbp->err(dbp, ret, "struct __db->put");
+            dbp->err(dbp, ret, "struct db->put");
             return ret;
         }
     }
     return ret;
 }
 
-static int cleanup_test(DB_ENV *dbenv, struct __db *dbp)
+static int cleanup_test(DB_ENV *dbenv, struct db *dbp)
 {
     int ret, t_ret;
 
     ret = 0;
     ;
     if (dbp != NULL && (ret = dbp->close(dbp, 0)) != 0)
-        fprintf(stderr, "struct __db->close: %s\n", db_strerror(ret));
+        fprintf(stderr, "struct db->close: %s\n", db_strerror(ret));
 
     if (dbenv != NULL && (t_ret = dbenv->close(dbenv, 0)) != 0) {
         fprintf(stderr, "DB_ENV->close: %s\n", db_strerror(t_ret));

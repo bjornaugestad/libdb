@@ -224,7 +224,7 @@ int __db_addrem_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     int ret = rec_read_db_addrem(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -321,7 +321,7 @@ int __db_addrem_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     int ret = rec_read_db_addrem_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -392,7 +392,7 @@ int __db_big_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *info
     int ret = rec_read_db_big(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -544,7 +544,7 @@ int __db_big_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     int ret = rec_read_db_big_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -697,7 +697,7 @@ int __db_ovref_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     int ret = rec_read_db_ovref(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -770,7 +770,7 @@ int __db_noop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     int ret = rec_read_db_noop(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -819,7 +819,7 @@ int __db_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     ret = rec_read_db_pg_alloc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1037,7 +1037,7 @@ out:
 }
 
 static int __db_pg_free_recover_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_args *argp,
-    struct __db *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
+    struct db *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
     DB_LSN copy_lsn;
     PAGE *pagep, *prevp;
@@ -1255,7 +1255,7 @@ int __db_pg_free_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     int ret = rec_read_db_pg_free(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1287,7 +1287,7 @@ int __db_pg_freedata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     int ret = rec_read_db_pg_freedata(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1350,7 +1350,7 @@ int __db_pg_init_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     ret = rec_read_db_pg_init(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1431,7 +1431,7 @@ int __db_pg_trunc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     int ret = rec_read_db_pg_trunc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1612,7 +1612,7 @@ int __db_realloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     int ret = rec_read_db_realloc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1722,7 +1722,7 @@ int __db_pg_sort_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     int ret = rec_read_db_pg_sort_44(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1860,7 +1860,7 @@ int __db_pg_alloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     ret = rec_read_db_pg_alloc_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2009,7 +2009,7 @@ out:
 }
 
 static int __db_pg_free_recover_42_int(ENV *env, DB_THREAD_INFO *ip, __db_pg_freedata_42_args *argp,
-    struct __db *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
+    struct db *file_dbp, DB_LSN *lsnp, DB_MPOOLFILE *mpf, db_recops op, int data)
 {
     DB_LSN copy_lsn;
     int cmp_n, cmp_p, is_meta, ret;
@@ -2150,7 +2150,7 @@ int __db_pg_free_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     int ret = rec_read_db_pg_free_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2180,7 +2180,7 @@ int __db_pg_freedata_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
     int ret = rec_read_db_pg_freedata_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2211,7 +2211,7 @@ int __db_relink_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     ret = rec_read_db_relink_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2348,7 +2348,7 @@ int __db_relink_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     int ret = rec_read_db_relink(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2467,7 +2467,7 @@ int __db_merge_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     ret = rec_read_db_merge(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -2752,7 +2752,7 @@ int __db_pgno_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     int ret = rec_read_db_pgno(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;

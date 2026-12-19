@@ -32,7 +32,7 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
     int check_trunc, pgs_done, ret, t_ret;
     uint32_t empty_buckets, i, stop_bucket;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     pgs_done = 0;
@@ -200,7 +200,7 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
     int check_trunc, ret, t_ret;
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *pg = hcp->common.page;
     check_trunc = c_data->compact_truncate != PGNO_INVALID;
@@ -255,7 +255,7 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
     int i, nument, records, ret, t_ret;
     uint32_t len;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     records = 0;
@@ -346,7 +346,7 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
     int ret;
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     memcpy(&pgno, HOFFPAGE_PGNO(p_entry(dbp, hcp->common.page, indx)), sizeof(db_pgno_t));
     if (pgno > c_data->compact_truncate) {
         c_data->compact_pages_examine++;
@@ -372,7 +372,7 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
 /*
  * compact the hash table.
  */
-int __ham_compact_hash(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data)
+int __ham_compact_hash(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data)
 {
     DB_LOCK lock;
     db_pgno_t free_pgno, last_pgno, pgno, start_pgno;

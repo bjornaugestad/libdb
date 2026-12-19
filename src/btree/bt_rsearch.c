@@ -65,7 +65,7 @@ int __bam_rsearch(DBC *dbc, db_recno_t *recnop, uint32_t flags, int stop, int *e
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
@@ -361,7 +361,7 @@ int __bam_adjust(DBC *dbc, int32_t adjust)
     PAGE *h;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     db_pgno_t root_pgno = BAM_ROOT_PGNO(dbc);
@@ -403,7 +403,7 @@ int __bam_nrecs(DBC *dbc, db_recno_t *rep)
     PAGE *h;
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     lock_init(&lock);
 
@@ -426,7 +426,7 @@ err:
 /*
  *	Return the number of records below a page.
  */
-db_recno_t __bam_total(struct __db *dbp, PAGE *h)
+db_recno_t __bam_total(struct db *dbp, PAGE *h)
 {
     db_indx_t indx, top;
 

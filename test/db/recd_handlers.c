@@ -12,7 +12,7 @@
  *	need scenarios no bounded recd test hits").  This driver produces those
  *	scenarios and then replays the log under recovery:
  *
- *	  __db_ovref_recover  (src/db/db_rec.c) -- struct __db->truncate() of a btree
+ *	  __db_ovref_recover  (src/db/db_rec.c) -- struct db->truncate() of a btree
  *	    that contains overflow items logs a __db_ovref (-1 refcount) record
  *	    per overflow page (src/db/db_reclaim.c __db_truncate_callback).
  *	    Commit + DB_RECOVER_FATAL replays the REDO branch; a separate run
@@ -27,7 +27,7 @@
  *	    __bam_pupdate -> __bam_pinsert(BPI_REPLACE) -> __bam_irep, and
  *	    BPI_UPDATE / __bam_pupdate is only ever driven by COMPACTION (plain
  *	    delete uses BTD_RELINK, never BTD_UPDATE).  Build a deep multi-level
- *	    btree, delete the front of the keyspace, then struct __db->compact(): merging
+ *	    btree, delete the front of the keyspace, then struct db->compact(): merging
  *	    pages replaces parent separator records.  Commit + recover replays
  *	    REDO.
  *
@@ -141,7 +141,7 @@ static void recover(uint32_t mode)
 }
 
 /*
- *	__db_ovref_recover: put a big (overflow) data item, then struct __db->truncate()
+ *	__db_ovref_recover: put a big (overflow) data item, then struct db->truncate()
  *	the db under a txn.  Truncate logs one __db_ovref(-1) record per
  *	overflow page.  Run once committing the truncate (REDO on replay) and
  *	once aborting it (UNDO on replay + at abort time).
@@ -149,7 +149,7 @@ static void recover(uint32_t mode)
 static void scenario_ovref(int do_abort)
 {
     DB_ENV *dbenv;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     uint32_t count, i;
@@ -190,7 +190,7 @@ static void scenario_ovref(int do_abort)
     free(big);
 
     /*
-     * struct __db->truncate must run under the txn we control so we can abort it.
+     * struct db->truncate must run under the txn we control so we can abort it.
      * truncate needs the db handle with no other refs; close+reopen with
      * the txn is the simplest.  Re-open the db inside the txn.
      */
@@ -232,7 +232,7 @@ static void scenario_ovref(int do_abort)
 static void scenario_root(int do_abort)
 {
     DB_ENV *dbenv;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     int ret;
@@ -281,14 +281,14 @@ static void scenario_root(int do_abort)
  *	delete uses BTD_RELINK, never BTD_UPDATE -- see bt_delete.c:284 and
  *	bt_compact.c:1504/1849).  So: build a deep multi-level btree, delete
  *	the FRONT of the keyspace (so the smallest surviving key on the
- *	leftmost pages moves up), then struct __db->compact() -- compaction merges
+ *	leftmost pages moves up), then struct db->compact() -- compaction merges
  *	pages and __bam_pupdate replaces the parent separator record.  Commit
  *	+ fatal recover replays the __bam_irep REDO branch.
  */
 static void scenario_irep(void)
 {
     DB_ENV *dbenv;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DB_COMPACT c;
     DBT key, data;
@@ -381,7 +381,7 @@ static void scenario_irep(void)
 static void scenario_rcuradj(void)
 {
     DB_ENV *dbenv;
-    struct __db *db;
+    struct db *db;
     DB_TXN *ptxn, *ctxn;
     DBC *c1, *c2;
     DBT key, data;
@@ -454,7 +454,7 @@ static void scenario_rcuradj(void)
 
     CHK(db->close(db, 0));
 
-    /* Verify the struct __db is still consistent: 10 records, none renumbered. */
+    /* Verify the struct db is still consistent: 10 records, none renumbered. */
     CHK(db_create(&db, dbenv, 0));
     CHK(db->open(db, NULL, "rcuradj.db", NULL, DB_RECNO, 0, 0644));
     memset(&key, 0, sizeof(key));

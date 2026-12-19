@@ -293,7 +293,7 @@ static int __env_in_api(ENV *env)
                 ip->dbth_state = THREAD_SLOT_NOT_IN_USE;
                 continue;
             }
-            return (__db_failed(env, DB_STR("1507", "Thread died in Berkeley struct __db library"),
+            return (__db_failed(env, DB_STR("1507", "Thread died in Berkeley struct db library"),
                                 ip->dbth_pid, ip->dbth_tid));
         }
 

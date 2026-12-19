@@ -304,7 +304,7 @@ int __rep_env_close(ENV *env)
  */
 int __rep_preclose(ENV *env)
 {
-    struct __db *dbp;
+    struct db *dbp;
     REP_BULK bulk;
     int ret, t_ret;
 

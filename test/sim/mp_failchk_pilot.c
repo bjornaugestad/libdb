@@ -14,7 +14,7 @@
  *	while holding a WRITE LOCK in a real, shared (NOT DB_PRIVATE) region,
  *	and a survivor process runs DB_ENV->failchk to detect + recover it.
  *	Proves the dead txn is aborted, its write lock released, committed
- *	data intact, and the struct __db verifies clean -- without a full environment
+ *	data intact, and the struct db verifies clean -- without a full environment
  *	restart.
  *
  *	This exercises the multi-process crash-recovery path with ZERO prior
@@ -111,10 +111,10 @@ int create;
 static int open_db(env, txn, dbp, create)
 DB_ENV *env;
 DB_TXN *txn;
-struct __db **dbp;
+struct db **dbp;
 int create;
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -144,7 +144,7 @@ static int role_setup(home, seed) const char *home;
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -192,7 +192,7 @@ uint64_t seed;
 const char *sentinel;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     uint64_t killpt;
@@ -252,7 +252,7 @@ const char *sentinel;
  * Attach the SAME shared env (the victim is now dead), run failchk, then
  * prove: (1) the victim's write lock is released -- we can now acquire it;
  * (2) the victim's uncommitted put is gone; (3) the committed set is intact;
- * (4) the struct __db verifies clean.  If failchk returns DB_RUNRECOVERY, run
+ * (4) the struct db verifies clean.  If failchk returns DB_RUNRECOVERY, run
  * DB_RECOVER and re-verify (the documented failchk->recovery escalation).
  */
 static int survivor_verify(env, seed, saw_uncommitted, missing, mismatch)
@@ -260,7 +260,7 @@ DB_ENV *env;
 uint64_t seed;
 int *saw_uncommitted, *missing, *mismatch;
 {
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -327,7 +327,7 @@ static int role_survivor(home, seed) const char *home;
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     int ret, fcret, saw_uncommitted, missing, mismatch, recovered = 0;
 
     if ((ret = open_shared_env(home, &env, 0)) != 0)
@@ -379,7 +379,7 @@ uint64_t seed;
         return ret;
     }
 
-    /* (4): struct __db verifies clean. */
+    /* (4): struct db verifies clean. */
     if ((ret = db_create(&db, env, 0)) != 0) {
         (void)env->close(env, 0);
         return ret;

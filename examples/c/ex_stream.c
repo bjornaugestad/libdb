@@ -31,7 +31,7 @@ main(argc, argv)
 {
     extern char *optarg;
     extern int optind;
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbcp;
     DBT key, data;
     DBTYPE db_type;
@@ -136,7 +136,7 @@ main(argc, argv)
         buf[i] = (char)('a' + i % ('z' - 'a'));
 
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
-        dbp->err(dbp, ret, "struct __db->cursor");
+        dbp->err(dbp, ret, "struct db->cursor");
         goto err1;
     }
     for (chunk_off = 0; chunk_off < data_sz; chunk_off += chunk_sz) {
@@ -156,7 +156,7 @@ main(argc, argv)
     memset(data.data, 0, data.ulen);
     /* Retrieve the data item in chunks. */
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
-        dbp->err(dbp, ret, "struct __db->cursor");
+        dbp->err(dbp, ret, "struct db->cursor");
         goto err1;
     }
     data.doff = 0;
@@ -182,7 +182,7 @@ main(argc, argv)
     }
     if ((ret = dbp->close(dbp, 0)) != 0) {
         fprintf(stderr,
-            "%s: struct __db->close: %s\n", progname, db_strerror(ret));
+            "%s: struct db->close: %s\n", progname, db_strerror(ret));
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;

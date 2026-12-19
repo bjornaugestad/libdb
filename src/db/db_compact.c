@@ -22,8 +22,8 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 #include "dbinc/fop.h"
-static int __db_free_freelist(struct __db *, DB_THREAD_INFO *, DB_TXN *);
-static int __db_setup_freelist(struct __db *, db_pglist_t *, uint32_t);
+static int __db_free_freelist(struct db *, DB_THREAD_INFO *, DB_TXN *);
+static int __db_setup_freelist(struct db *, db_pglist_t *, uint32_t);
 
 #define SAVE_START                                                                                 \
     do {                                                                                           \
@@ -50,7 +50,7 @@ static int __db_setup_freelist(struct __db *, db_pglist_t *, uint32_t);
 /*
  * compact a database.
  */
-int __db_compact_int(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop,
+int __db_compact_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop,
     DB_COMPACT *c_data, uint32_t flags, DBT *end)
 {
     DBC *dbc = NULL;
@@ -270,7 +270,7 @@ done:
     return ret;
 }
 
-static int __db_setup_freelist(struct __db *dbp, db_pglist_t *list, uint32_t nelems)
+static int __db_setup_freelist(struct db *dbp, db_pglist_t *list, uint32_t nelems)
 {
     db_pgno_t *plist;
     int ret;
@@ -287,7 +287,7 @@ static int __db_setup_freelist(struct __db *dbp, db_pglist_t *list, uint32_t nel
     return 0;
 }
 
-static int __db_free_freelist(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
+static int __db_free_freelist(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DB_LOCK lock;
     int auto_commit, ret, t_ret;
@@ -362,7 +362,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     int ret;
 
     DB_ASSERT(NULL, dbc != NULL);
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     lock_init(&lock);
 
     /*
@@ -545,7 +545,7 @@ int __db_truncate_overflow(DBC *dbc, db_pgno_t pgno, PAGE **ppg, DB_COMPACT *c_d
     db_pgno_t ppgno;
     int have_lock, ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     PAGE *page = NULL;
     lock_init(&lock);
     have_lock = ppg == NULL;
@@ -603,7 +603,7 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
     int ret, t_ret;
     db_pgno_t newpgno;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     DB_ASSERT(dbc->dbp->env, IS_DIRTY(ppg));
     ret = __memp_fget(dbp->mpf, pgnop, dbc->thread_info, dbc->txn, 0, &page);
@@ -674,7 +674,7 @@ int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_
     db_pglist_t *lp, *pglist = NULL;
     int hash = 0, ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     lock_init(&metalock);
 
@@ -820,7 +820,7 @@ err:
  */
 int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
 {
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_LOCK npl, ppl;
     DB_LSN *nlsnp = NULL, *plsnp = NULL, ret_lsn;
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -914,7 +914,7 @@ err:
 int __db_move_metadata(DBC *dbc, DBMETA **metap, DB_COMPACT *c_data, int *pgs_donep)
 {
     BTREE *bt;
-    struct __db *dbp, *mdbp;
+    struct db *dbp, *mdbp;
     DB_LOCK handle_lock;
     DB_LOCKER *lock_locker;
     DB_TXN *lock_txn;

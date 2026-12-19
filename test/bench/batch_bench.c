@@ -8,7 +8,7 @@
 
 /*-
  * batch_bench: A/B driver for db_get_multiple() (one API crossing, one cursor
- * for N keys) versus N individual struct __db->get() calls.  The SAME binary does both
+ * for N keys) versus N individual struct db->get() calls.  The SAME binary does both
  * arms; the arm is argv[1].
  *
  * usage: batch_bench <indiv|batch> <nkeys> <batchsz> <secs> <t1> [t2 ...]
@@ -36,7 +36,7 @@
 #define NBUCK 64
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static volatile int stop, go;
 static int g_batch_mode, g_batchsz;
 static uint32_t g_nkeys;
@@ -117,7 +117,7 @@ static void *worker(void *a)
                     continue;
                 }
                 if (ret != 0) {
-                    env->err(env, ret, "struct __db->get");
+                    env->err(env, ret, "struct db->get");
                     t->ret = ret;
                     return NULL;
                 }

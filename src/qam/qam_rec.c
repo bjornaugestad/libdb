@@ -35,7 +35,7 @@
         goto out;                                                                                  \
     }
 
-static int __qam_adjust_first(struct __db *file_dbp, DBC *dbc, QMETA *meta, db_recno_t recno)
+static int __qam_adjust_first(struct db *file_dbp, DBC *dbc, QMETA *meta, db_recno_t recno)
 {
     uint32_t rec_ext;
     int exact, ret;
@@ -132,7 +132,7 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     int ret = rec_read_qam_incfirst(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -229,7 +229,7 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     ret = rec_read_qam_mvptr(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -364,7 +364,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     ret = rec_read_qam_del(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -478,7 +478,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     ret = rec_read_qam_delext(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -594,7 +594,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     int ret = rec_read_qam_add(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    struct __db *file_dbp = rec.dbp;
+    struct db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;

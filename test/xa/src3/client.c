@@ -255,7 +255,7 @@ int main(int argc, char *argv[])
 
     /* If the kill thread was not used, check the data in the two tables.*/
     if (num_threads < NUM_SERVERS) {
-        /* Join the struct __db environment. */
+        /* Join the struct db environment. */
         if ((ret = db_env_create(&dbenv, 0)) != 0 ||
             (ret = dbenv->open(dbenv, HOME, flags, 0)) != 0) {
             fprintf(stderr, "%s: %s: %s\n", progname, HOME, db_strerror(ret));

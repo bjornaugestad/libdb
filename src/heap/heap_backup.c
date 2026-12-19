@@ -17,7 +17,7 @@
 /*
  *	Copy a heap database file coordinated with mpool.
  */
-int __heap_backup(DB_ENV *dbenv, struct __db * dbp, DB_THREAD_INFO * ip, DB_FH * fp, void *handle, uint32_t flags)
+int __heap_backup(DB_ENV *dbenv, struct db * dbp, DB_THREAD_INFO * ip, DB_FH * fp, void *handle, uint32_t flags)
 {
     HEAPPG *p;
     db_pgno_t chunk_pgno, high_pgno, max_pgno;

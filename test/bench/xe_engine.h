@@ -143,7 +143,7 @@ struct xe_table {
     xe_env *env;
     enum xe_am am;
     char name[64];
-    struct __db *db;
+    struct db *db;
 #ifdef XE_HAVE_WIREDTIGER
     char uri[96];
 #endif
@@ -427,7 +427,7 @@ static int xe_libdb_open(xe_env *env)
      *
      *   BDB0134 read: 0x7f7ff9a148f0, 8192: Invalid argument
      *
-     * and struct __db->open returns an error, so no database can be opened at all.
+     * and struct db->open returns an error, so no database can be opened at all.
      * The address in that message is not 512-byte aligned, which is exactly
      * what O_DIRECT rejects: __fop_read_meta reads the meta page through
      * __os_read into an ordinary (unaligned) buffer, with no alignment
@@ -636,7 +636,7 @@ static const char *xe_arm_name(const struct xe_config *c)
  * can reach, at the start of every run.
  *
  * This is not decoration.  A hardcoded -ldb-5.3 once resolved to Debian's 2013
- * Berkeley struct __db behind a benchmark's back and every published number described
+ * Berkeley struct db behind a benchmark's back and every published number described
  * Oracle's code instead of this fork.  The rule that came out of it: a run
  * that does not print the version of the library it is measuring is not a
  * measurement.  So this prints db_version() (the RUNTIME value, from the .so
@@ -836,7 +836,7 @@ static int xe_table_open(xe_env *env, xe_table **tblp, const char *name, enum xe
         (void)s->close(s, NULL);
 #endif
     } else {
-        struct __db *db;
+        struct db *db;
         uint32_t f = DB_CREATE | DB_THREAD | DB_AUTO_COMMIT;
 
         if ((ret = db_create(&db, env->dbenv, 0)) != 0) {
@@ -847,7 +847,7 @@ static int xe_table_open(xe_env *env, xe_table **tblp, const char *name, enum xe
         if (env->cfg.use_mvcc)
             f |= DB_MULTIVERSION;
         /*
-         * For HASH, presize the table.  A hash struct __db that grows from
+         * For HASH, presize the table.  A hash struct db that grows from
          * nothing spends the load doing incremental splits; h_nelem
          * lets it pick its initial bucket count once.  This is the
          * hash-specific tuning equivalent of nothing on the btree
@@ -1008,7 +1008,7 @@ static int xe_get(xe_table *t, xe_txn *txn, const xe_key *key, void *val, size_t
 }
 
 /*
- *	The read worker.  dbflags is passed to struct __db->get and is 0 for a plain read
+ *	The read worker.  dbflags is passed to struct db->get and is 0 for a plain read
  *	or DB_RMW when the caller will write this record in the same txn.  It is
  *	ignored by the WT arm, which has no equivalent (see xe_get_rmw).
  */

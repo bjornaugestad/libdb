@@ -19,7 +19,7 @@
 /*
  *	Upgrade the database from version 1 to version 2.
  */
-int __qam_31_qammeta(struct __db *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
+int __qam_31_qammeta(struct db *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {
 
 
@@ -51,7 +51,7 @@ int __qam_31_qammeta(struct __db *dbp __attribute__((unused)), char *real_name _
 /*
  *	Upgrade the database from version 2 to version 3.
  */
-int __qam_32_qammeta(struct __db *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
+int __qam_32_qammeta(struct db *dbp __attribute__((unused)), char *real_name __attribute__((unused)), uint8_t *buf)
 {
 
 

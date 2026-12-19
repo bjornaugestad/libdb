@@ -42,7 +42,7 @@ int usage(void);
 
 int main(int argc, char *argv[])
 {
-    struct __db *dbp2;
+    struct db *dbp2;
     DBT key, data;
     FBFR *buf, *replyBuf;
     HDbRec rec;
@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
     if (verbose)
         printf("%s: tpalloc(\"TPINIT\") OK\n", progname);
 
-    /* Create the struct __db environment. */
+    /* Create the struct db environment. */
     if ((ret = db_env_create(&dbenv2, 0)) != 0 ||
         (ret = dbenv2->open(dbenv2, home, flags, 0)) != 0) {
         fprintf(stderr, "%s: %s: %s\n", progname, home, db_strerror(ret));
@@ -186,7 +186,7 @@ int main(int argc, char *argv[])
             data.data = &seqNo;
             data.size = sizeof(seqNo);
             if ((ret = dbp2->put(dbp2, NULL, &key, &data, 0)) != 0) {
-                fprintf(stderr, "%s: struct __db->put: %s %s\n", progname, TABLE2, db_strerror(ret));
+                fprintf(stderr, "%s: struct db->put: %s %s\n", progname, TABLE2, db_strerror(ret));
                 goto err;
             }
         } else {

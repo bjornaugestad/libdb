@@ -32,8 +32,8 @@
 #include "db.h"
 
 static DB_ENV *env;
-static struct __db *db;
-static struct __db *g_dbs[256]; /* per-thread DBs for the sepdb workload */
+static struct db *db;
+static struct db *g_dbs[256]; /* per-thread DBs for the sepdb workload */
 static int g_maxthreads;
 static volatile int stop;
 static volatile int go; /* portable start gate (pthread_barrier is optional in POSIX) */
@@ -66,7 +66,7 @@ typedef struct {
 static void *worker(void *a)
 {
     targ_t *t = a;
-    struct __db *mydb = (g_workload == W_SEPDB) ? g_dbs[t->tid] : db;
+    struct db *mydb = (g_workload == W_SEPDB) ? g_dbs[t->tid] : db;
     DB_TXN *txn = NULL;
     DBT key, data;
     uint32_t kb, vbuf[32];

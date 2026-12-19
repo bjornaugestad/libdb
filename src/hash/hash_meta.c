@@ -25,7 +25,7 @@ int __ham_get_meta(DBC *dbc)
     uint32_t revision;
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH *hashp = dbp->h_internal;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;

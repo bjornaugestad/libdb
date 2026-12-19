@@ -34,7 +34,7 @@ int argc;
 char *argv[];
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[1024];

@@ -18,7 +18,7 @@
 #include "CuTest.h"
 
 /*-------------------------------------------------------------------------*
- * Functions added by Berkeley struct __db, that allow more control over which tests
+ * Functions added by Berkeley struct db, that allow more control over which tests
  * are run. They assume a populated TestSuite array called g_suites
  * is available globally.
  *-------------------------------------------------------------------------*/
@@ -247,14 +247,14 @@ static void CuFailInternal(CuTest *tc, const char *file, int line, CuString *str
          * Output the message now, it's come from overriding
          * __db_assert.
          * TODO: It'd be nice to somehow map this onto a CuTest, so the
-         *       assert can be effectively trapped. Since Berkeley struct __db
+         *       assert can be effectively trapped. Since Berkeley struct db
          *       doesn't necessarily return error after an assert, so
          *       a test case can "pass" even after a __db_assert.
          *       Could trap this output, and map it back to the test
          *       case, but I want to be careful about allowing multi-
          *       threaded use at some stage.
          */
-        fprintf(stderr, "struct __db internal assert: %s\n", string->buffer);
+        fprintf(stderr, "struct db internal assert: %s\n", string->buffer);
     } else {
         tc->failed = 1;
         tc->message = string->buffer;

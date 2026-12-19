@@ -29,7 +29,7 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
     DB_LOCK lock, metalock;
     int ret, t_ret, write_meta;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     BTMETA *meta = NULL;
@@ -214,7 +214,7 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
     int lorder, ret;
     const char *s;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp)) {
@@ -296,7 +296,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     db_indx_t indx, *inp, top;
     uint8_t type;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_BTREE_STAT *sp = cookie;
     *putp = 0;
     top = page_get_entries(h);
@@ -497,7 +497,7 @@ int __bam_traverse(DBC *dbc, db_lockmode_t mode, db_pgno_t root_pgno,
     db_indx_t indx, *inp;
     int already_put, ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     already_put = 0;
     lock_init(&lock);

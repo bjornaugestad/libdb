@@ -86,7 +86,7 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
  *	Update the cursors when items are deleted and when already deleted
  *	items are overwritten.  Return the number of relevant cursors found.
  */
-int __bam_ca_delete(struct __db *dbp, db_pgno_t pgno, uint32_t indx, int del, uint32_t *countp)
+int __bam_ca_delete(struct db *dbp, db_pgno_t pgno, uint32_t indx, int del, uint32_t *countp)
 {
     int ret;
     uint32_t count;
@@ -95,12 +95,12 @@ int __bam_ca_delete(struct __db *dbp, db_pgno_t pgno, uint32_t indx, int del, ui
      * Adjust the cursors.  We have the page write locked, so the
      * only other cursors that can be pointing at a page are
      * those in the same thread of control.  Unfortunately, we don't
-     * know that they're using the same struct __db handle, so traverse
-     * all matching struct __db handles in the same ENV, then all cursors
-     * on each matching struct __db handle.
+     * know that they're using the same struct db handle, so traverse
+     * all matching struct db handles in the same ENV, then all cursors
+     * on each matching struct db handle.
      *
      * Each cursor is single-threaded, so we only need to lock the
-     * list of DBs and then the list of cursors in each struct __db.
+     * list of DBs and then the list of cursors in each struct db.
      */
     if ((ret = __db_walk_cursors(dbp, NULL, __bam_ca_delete_func, &count, pgno, indx, &del)) != 0)
         return ret;
@@ -124,7 +124,7 @@ static int __ram_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 /*
  *	Return if any relevant cursors found.
  */
-int __ram_ca_delete(struct __db *dbp, db_pgno_t root_pgno, uint32_t *foundp)
+int __ram_ca_delete(struct db *dbp, db_pgno_t root_pgno, uint32_t *foundp)
 {
     int ret;
 
@@ -173,7 +173,7 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
     uint32_t found;
     struct __bam_ca_di_args args;
 
-    struct __db *dbp = my_dbc->dbp;
+    struct db *dbp = my_dbc->dbp;
     args.adjust = adjust;
     args.my_txn = IS_SUBTRANSACTION(my_dbc->txn) ? my_dbc->txn : NULL;
 
@@ -197,7 +197,7 @@ int __bam_ca_di(DBC *my_dbc, db_pgno_t pgno, uint32_t indx, int adjust)
 /*
  * create a new opd cursor.
  */
-static int __bam_opd_cursor(struct __db *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, uint32_t ti)
+static int __bam_opd_cursor(struct db *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, uint32_t ti)
 {
     int ret;
 
@@ -269,7 +269,7 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     if (orig_cp->common.pgno != fpgno || orig_cp->common.indx != fi || MVCC_SKIP_CURADJ(dbc, fpgno))
         return 0;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     struct __bam_ca_dup_args *args = vargs;
 
     /*
@@ -305,7 +305,7 @@ int __bam_ca_dup(DBC *my_dbc, uint32_t first, db_pgno_t fpgno, uint32_t fi, db_p
     uint32_t found;
     struct __bam_ca_dup_args args;
 
-    struct __db *dbp = my_dbc->dbp;
+    struct db *dbp = my_dbc->dbp;
 
     args.first = first;
     args.tpgno = tpgno;
@@ -332,7 +332,7 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     int ret;
 
     BTREE_CURSOR *orig_cp = (BTREE_CURSOR *)dbc->internal;
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     struct __bam_ca_dup_args *args = vargs;
     /*
      * A note on the orig_cp->opd != NULL requirement here:
@@ -369,7 +369,7 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
  *	from a duplicate page.
  *	Called only during undo processing.
  */
-int __bam_ca_undodup(struct __db *dbp, uint32_t first, db_pgno_t fpgno, uint32_t fi, uint32_t ti)
+int __bam_ca_undodup(struct db *dbp, uint32_t first, db_pgno_t fpgno, uint32_t fi, uint32_t ti)
 {
     uint32_t count;
     struct __bam_ca_dup_args args;
@@ -408,7 +408,7 @@ int __bam_ca_rsplit(DBC *my_dbc, db_pgno_t fpgno, db_pgno_t tpgno)
     int ret;
     uint32_t found;
 
-    struct __db *dbp = my_dbc->dbp;
+    struct db *dbp = my_dbc->dbp;
 
     ret = __db_walk_cursors(dbp, my_dbc, __bam_ca_rsplit_func, &found, fpgno, 0, &tpgno);
     if (ret != 0)
@@ -466,7 +466,7 @@ int __bam_ca_split(DBC *my_dbc, db_pgno_t ppgno, db_pgno_t lpgno, db_pgno_t rpgn
     uint32_t found;
     struct __bam_ca_split_args args;
 
-    struct __db *dbp = my_dbc->dbp;
+    struct db *dbp = my_dbc->dbp;
 
     /*
      * If splitting the page that a cursor was on, the cursor has to be
@@ -518,7 +518,7 @@ static int __bam_ca_undosplit_func(DBC *dbc, DBC *my_dbc __attribute__((unused))
  *	left and the right pages.
  *	Called only during undo processing.
  */
-int __bam_ca_undosplit(struct __db *dbp, db_pgno_t frompgno, db_pgno_t topgno, db_pgno_t lpgno,
+int __bam_ca_undosplit(struct db *dbp, db_pgno_t frompgno, db_pgno_t topgno, db_pgno_t lpgno,
     uint32_t split_indx)
 {
     uint32_t count;

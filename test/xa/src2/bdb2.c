@@ -23,7 +23,7 @@
 static char *progname;
 
 /* Write the given data into the given database. */
-static int writedb(struct __db *dbp, void *buf, uint32_t size)
+static int writedb(struct db *dbp, void *buf, uint32_t size)
 {
     DBT key, data;
     size_t len;

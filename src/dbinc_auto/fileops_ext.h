@@ -34,13 +34,13 @@ int __fop_rename_noundo_recover(ENV *, DBT *, DB_LSN *, db_recops, void *);
 int __fop_rename_42_recover(ENV *, DBT *, DB_LSN *, db_recops, void *);
 int __fop_rename_noundo_46_recover(ENV *, DBT *, DB_LSN *, db_recops, void *);
 int __fop_file_remove_recover(ENV *, DBT *, DB_LSN *, db_recops, void *);
-int __fop_lock_handle(ENV *, struct __db *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, uint32_t);
-int __fop_file_setup(struct __db *, DB_THREAD_INFO *ip, DB_TXN *, const char *, int, uint32_t, uint32_t *);
-int __fop_subdb_setup(struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, int, uint32_t);
-int __fop_remove_setup(struct __db *, DB_TXN *, const char *, uint32_t);
+int __fop_lock_handle(ENV *, struct db *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, uint32_t);
+int __fop_file_setup(struct db *, DB_THREAD_INFO *ip, DB_TXN *, const char *, int, uint32_t, uint32_t *);
+int __fop_subdb_setup(struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, int, uint32_t);
+int __fop_remove_setup(struct db *, DB_TXN *, const char *, uint32_t);
 int __fop_read_meta(ENV *, const char *, uint8_t *, size_t, DB_FH *, int, size_t *);
-int __fop_dummy(struct __db *, DB_TXN *, const char *, const char *);
-int __fop_dbrename(struct __db *, const char *, const char *);
+int __fop_dummy(struct db *, DB_TXN *, const char *, const char *);
+int __fop_dbrename(struct db *, const char *, const char *);
 
 #if defined(__cplusplus)
 }

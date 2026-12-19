@@ -82,9 +82,9 @@
 
 /* Legacy package metadata. Retain until its consumers are removed. */
 #define LT_OBJDIR ".libs/"
-#define PACKAGE_BUGREPORT "Oracle Technology Network Berkeley struct __db forum"
-#define PACKAGE_NAME "Berkeley struct __db"
-#define PACKAGE_STRING "Berkeley struct __db 2026.0.9"
+#define PACKAGE_BUGREPORT "Oracle Technology Network Berkeley struct db forum"
+#define PACKAGE_NAME "Berkeley struct db"
+#define PACKAGE_STRING "Berkeley struct db 2026.0.9"
 #define PACKAGE_TARNAME "db-2026.0.9"
 #define PACKAGE_URL ""
 #define PACKAGE_VERSION "2026.0.9"

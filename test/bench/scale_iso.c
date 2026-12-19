@@ -9,15 +9,15 @@
 /*-
  * libdb isolation-scaling probe.
  *
- * The original scale_bench shares ONE struct __db handle across all threads, so every
- * struct __db->get allocates+frees a transient cursor on that handle's active-cursor
+ * The original scale_bench shares ONE struct db handle across all threads, so every
+ * struct db->get allocates+frees a transient cursor on that handle's active-cursor
  * queue under dbp->mutex -- a single mutex that serializes every read and
  * caps scaling at ~8 cores (measured).  This probe removes that app-level
  * bottleneck the supported way -- each thread opens its OWN handle on the
  * SAME database file -- and measures how far BDB then scales under several
  * isolation levels, WITHOUT resorting to uncommitted reads:
  *
- *   none    struct __db->get(txn=NULL)            per-op auto page read lock
+ *   none    struct db->get(txn=NULL)            per-op auto page read lock
  *   rc      per-op txn + DB_READ_COMMITTED
  *   snap    long-lived per-thread DB_TXN_SNAPSHOT (MVCC, no read locks)
  *   uncom   DB_READ_UNCOMMITTED          (baseline; isolation sacrificed)
@@ -50,7 +50,7 @@ typedef struct {
     uint64_t ops;
     unsigned seed;
     int tid;
-    struct __db *db;       /* this thread's own handle on the shared file */
+    struct db *db;       /* this thread's own handle on the shared file */
     DB_TXN *rtxn; /* long-lived read txn (snap), else NULL */
     char pad[32]; /* pad to one 64-byte cache line */
 } targ_t __attribute__((aligned(64)));
@@ -118,7 +118,7 @@ static void *worker(void *a)
     return NULL;
 }
 
-static int open_handle(const char *file, uint32_t flags, struct __db **dbp)
+static int open_handle(const char *file, uint32_t flags, struct db **dbp)
 {
     int ret;
     if ((ret = db_create(dbp, env, 0)) != 0)
@@ -177,7 +177,7 @@ static void run(int nthreads, double secs)
 
 int main(int argc, char **argv)
 {
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     uint32_t kb, i;
     char vbuf[100];

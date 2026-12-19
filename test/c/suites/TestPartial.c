@@ -9,7 +9,7 @@
  * $Id$
  */
 /*
- * Test combination of DB_DBT_PARTIAL and flags in struct __db->get, struct __db->pget,
+ * Test combination of DB_DBT_PARTIAL and flags in struct db->get, struct db->pget,
  * DBcursor->get, DBcursor->pget.
  *
  * TestPartial.c
@@ -28,12 +28,12 @@ const char *sdbName = "TestPartialSec.db";
 int expected = EINVAL;
 
 /* Test utilities declaration */
-static void CheckDbPartial(CuTest *, struct __db *, int, uint32_t, int);
-static void CheckCursorPartial(CuTest *, struct __db *, int, uint32_t, int);
-static int CloseDb(struct __db *);
-static int Getkeystring(struct __db *, const DBT *, const DBT *, DBT *);
-static void OpenDb(CuTest *, struct __db *, struct __db **, const char *, DBTYPE, uint32_t);
-static void PopulateDb(CuTest *, struct __db *, uint32_t, uint32_t);
+static void CheckDbPartial(CuTest *, struct db *, int, uint32_t, int);
+static void CheckCursorPartial(CuTest *, struct db *, int, uint32_t, int);
+static int CloseDb(struct db *);
+static int Getkeystring(struct db *, const DBT *, const DBT *, DBT *);
+static void OpenDb(CuTest *, struct db *, struct db **, const char *, DBTYPE, uint32_t);
+static void PopulateDb(CuTest *, struct db *, uint32_t, uint32_t);
 
 int TestPartialSuiteSetup(CuSuite *ct __attribute__((unused)))
 {
@@ -64,26 +64,26 @@ int TestDbPartialGet(CuTest *ct)
 {
 /* Run this test only when queue is supported. */
 #ifdef HAVE_QUEUE
-    struct __db *pdb;
+    struct db *pdb;
 
     OpenDb(ct, NULL, &pdb, dbName, DB_BTREE, 0);
     PopulateDb(ct, pdb, 100, 1);
     CheckDbPartial(ct, pdb, 0, 0, expected);
     CheckDbPartial(ct, pdb, 0, DB_GET_BOTH, expected);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
 
     OpenDb(ct, NULL, &pdb, dbName, DB_BTREE, DB_RECNUM);
     PopulateDb(ct, pdb, 100, 1);
     CheckDbPartial(ct, pdb, 0, DB_SET_RECNO, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
 
     OpenDb(ct, NULL, &pdb, dbName, DB_QUEUE, 0);
     PopulateDb(ct, pdb, 100, 1);
     CheckDbPartial(ct, pdb, 0, DB_CONSUME, 0);
     CheckDbPartial(ct, pdb, 0, DB_CONSUME_WAIT, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
 #else
     printf("TestDbPartialGet is not supported by the build.\n");
@@ -94,15 +94,15 @@ int TestDbPartialGet(CuTest *ct)
 
 int TestDbPartialPGet(CuTest *ct)
 {
-    struct __db *pdb, *sdb;
+    struct db *pdb, *sdb;
 
     OpenDb(ct, NULL, &pdb, dbName, DB_BTREE, 0);
     OpenDb(ct, pdb, &sdb, sdbName, DB_BTREE, 0);
     PopulateDb(ct, pdb, 100, 1);
     CheckDbPartial(ct, sdb, 1, 0, expected);
     CheckDbPartial(ct, sdb, 1, DB_GET_BOTH, expected);
-    CuAssert(ct, "struct __db->close", CloseDb(sdb) == 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(sdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
     CuAssert(ct, "remove()", remove(sdbName) == 0);
 
@@ -110,8 +110,8 @@ int TestDbPartialPGet(CuTest *ct)
     OpenDb(ct, pdb, &sdb, sdbName, DB_BTREE, DB_RECNUM);
     PopulateDb(ct, pdb, 100, 1);
     CheckDbPartial(ct, sdb, 1, DB_SET_RECNO, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(sdb) == 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(sdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
     CuAssert(ct, "remove()", remove(sdbName) == 0);
 
@@ -122,7 +122,7 @@ int TestDbPartialPGet(CuTest *ct)
 
 int TestCursorPartialGet(CuTest *ct)
 {
-    struct __db *pdb;
+    struct db *pdb;
 
     OpenDb(ct, NULL, &pdb, dbName, DB_BTREE, 0);
     PopulateDb(ct, pdb, 100, 1);
@@ -130,14 +130,14 @@ int TestCursorPartialGet(CuTest *ct)
     CheckCursorPartial(ct, pdb, 0, DB_GET_BOTH_RANGE, expected);
     CheckCursorPartial(ct, pdb, 0, DB_SET, expected);
     CheckCursorPartial(ct, pdb, 0, DB_SET_RANGE, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
 
     OpenDb(ct, NULL, &pdb, dbName, DB_BTREE, DB_RECNUM);
     PopulateDb(ct, pdb, 100, 1);
     CheckCursorPartial(ct, pdb, 0, DB_GET_RECNO, 0);
     CheckCursorPartial(ct, pdb, 0, DB_SET_RECNO, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
 
     OpenDb(ct, NULL, &pdb, dbName, DB_BTREE, DB_DUP);
@@ -151,7 +151,7 @@ int TestCursorPartialGet(CuTest *ct)
     CheckCursorPartial(ct, pdb, 0, DB_PREV, 0);
     CheckCursorPartial(ct, pdb, 0, DB_PREV_DUP, 0);
     CheckCursorPartial(ct, pdb, 0, DB_PREV_NODUP, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
 
     return 0;
@@ -159,7 +159,7 @@ int TestCursorPartialGet(CuTest *ct)
 
 int TestCursorPartialPGet(CuTest *ct)
 {
-    struct __db *pdb, *sdb;
+    struct db *pdb, *sdb;
 
     OpenDb(ct, NULL, &pdb, dbName, DB_BTREE, 0);
     OpenDb(ct, pdb, &sdb, sdbName, DB_BTREE, 0);
@@ -168,8 +168,8 @@ int TestCursorPartialPGet(CuTest *ct)
     CheckCursorPartial(ct, sdb, 1, DB_GET_BOTH_RANGE, expected);
     CheckCursorPartial(ct, sdb, 1, DB_SET, expected);
     CheckCursorPartial(ct, sdb, 1, DB_SET_RANGE, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(sdb) == 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(sdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
     CuAssert(ct, "remove()", remove(sdbName) == 0);
 
@@ -177,8 +177,8 @@ int TestCursorPartialPGet(CuTest *ct)
     OpenDb(ct, pdb, &sdb, sdbName, DB_BTREE, DB_RECNUM);
     PopulateDb(ct, pdb, 100, 1);
     CheckCursorPartial(ct, sdb, 1, DB_SET_RECNO, 0);
-    CuAssert(ct, "struct __db->close", CloseDb(sdb) == 0);
-    CuAssert(ct, "struct __db->close", CloseDb(pdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(sdb) == 0);
+    CuAssert(ct, "struct db->close", CloseDb(pdb) == 0);
     CuAssert(ct, "remove()", remove(dbName) == 0);
     CuAssert(ct, "remove()", remove(sdbName) == 0);
 
@@ -186,7 +186,7 @@ int TestCursorPartialPGet(CuTest *ct)
 }
 
 /* Test utilities */
-static void CheckDbPartial(CuTest *ct, struct __db *dbp, int isSec, uint32_t flags, int value)
+static void CheckDbPartial(CuTest *ct, struct db *dbp, int isSec, uint32_t flags, int value)
 {
     DBT key, data, pkey;
     char kstr[10], dstr[14];
@@ -229,11 +229,11 @@ static void CheckDbPartial(CuTest *ct, struct __db *dbp, int isSec, uint32_t fla
     }
 
     if (isSec == 0) {
-        CuAssert(ct, "struct __db->get", dbp->get(dbp, NULL, &key, &data, flags) == value);
+        CuAssert(ct, "struct db->get", dbp->get(dbp, NULL, &key, &data, flags) == value);
         if (value == 0)
             CuAssert(ct, "Partial DBT size", key.size == key.dlen);
     } else {
-        CuAssert(ct, "struct __db->pget", dbp->pget(dbp, NULL, &key, &pkey, &data, flags) == value);
+        CuAssert(ct, "struct db->pget", dbp->pget(dbp, NULL, &key, &pkey, &data, flags) == value);
         if (value == 0)
             CuAssert(ct, "Partial DBT size", key.size == key.dlen);
 
@@ -241,11 +241,11 @@ static void CheckDbPartial(CuTest *ct, struct __db *dbp, int isSec, uint32_t fla
         pkey.doff = 1;
         pkey.dlen = 2;
         pkey.flags = DB_DBT_PARTIAL;
-        CuAssert(ct, "struct __db->pget", dbp->pget(dbp, NULL, &key, &pkey, &data, flags) == expected);
+        CuAssert(ct, "struct db->pget", dbp->pget(dbp, NULL, &key, &pkey, &data, flags) == expected);
     }
 }
 
-static void CheckCursorPartial(CuTest *ct, struct __db *dbp, int isSec, uint32_t flags, int value)
+static void CheckCursorPartial(CuTest *ct, struct db *dbp, int isSec, uint32_t flags, int value)
 {
     DBT key, data, pkey;
     DBC *cursor = NULL;
@@ -263,7 +263,7 @@ static void CheckCursorPartial(CuTest *ct, struct __db *dbp, int isSec, uint32_t
     memcpy(dstr, kstr, 9);
     memcpy(dstr + 9, &dupindx, sizeof(uint32_t));
 
-    CuAssert(ct, "struct __db->cursor", dbp->cursor(dbp, NULL, &cursor, 0) == 0);
+    CuAssert(ct, "struct db->cursor", dbp->cursor(dbp, NULL, &cursor, 0) == 0);
 
     key.doff = 2;
     key.dlen = 1;
@@ -315,28 +315,28 @@ static void CheckCursorPartial(CuTest *ct, struct __db *dbp, int isSec, uint32_t
     cursor->close(cursor);
 }
 
-static int CloseDb(struct __db *dbp)
+static int CloseDb(struct db *dbp)
 {
     return dbp->close(dbp, 0);
 }
 
-static void OpenDb(CuTest *ct, struct __db *ldbp, struct __db **dbpp, const char *dbName, DBTYPE type,
+static void OpenDb(CuTest *ct, struct db *ldbp, struct db **dbpp, const char *dbName, DBTYPE type,
                    uint32_t openFlags)
 {
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
 
     CuAssert(ct, "db_create", db_create(&dbp, NULL, 0) == 0);
     dbp->set_errcall(dbp, NULL);
-    CuAssert(ct, "struct __db->set_flags", dbp->set_flags(dbp, openFlags) == 0);
+    CuAssert(ct, "struct db->set_flags", dbp->set_flags(dbp, openFlags) == 0);
     if (type == DB_QUEUE)
-        CuAssert(ct, "struct __db->set_re_len", dbp->set_re_len(dbp, ldbp == NULL ? 14 : 10) == 0);
-    CuAssert(ct, "struct __db->open", dbp->open(dbp, NULL, dbName, NULL, type, DB_CREATE, 0) == 0);
+        CuAssert(ct, "struct db->set_re_len", dbp->set_re_len(dbp, ldbp == NULL ? 14 : 10) == 0);
+    CuAssert(ct, "struct db->open", dbp->open(dbp, NULL, dbName, NULL, type, DB_CREATE, 0) == 0);
     if (ldbp != NULL)
-        CuAssert(ct, "struct __db->associate", ldbp->associate(ldbp, NULL, dbp, Getkeystring, 0) == 0);
+        CuAssert(ct, "struct db->associate", ldbp->associate(ldbp, NULL, dbp, Getkeystring, 0) == 0);
     *dbpp = dbp;
 }
 
-static int Getkeystring(struct __db *secondary __attribute__((unused)), const DBT *pkey, const DBT *pdata, DBT *skey)
+static int Getkeystring(struct db *secondary __attribute__((unused)), const DBT *pkey, const DBT *pdata, DBT *skey)
 {
     memset(skey, 0, sizeof(DBT));
     skey->data = pdata->data;
@@ -344,7 +344,7 @@ static int Getkeystring(struct __db *secondary __attribute__((unused)), const DB
     return 0;
 }
 
-static void PopulateDb(CuTest *ct, struct __db *db, uint32_t nkeys, uint32_t ndups)
+static void PopulateDb(CuTest *ct, struct db *db, uint32_t nkeys, uint32_t ndups)
 {
     DBT key, data;
     char kstr[10], dstr[14];
@@ -357,7 +357,7 @@ static void PopulateDb(CuTest *ct, struct __db *db, uint32_t nkeys, uint32_t ndu
     memcpy(kstr + 4, "hello", 5);
     memset(dstr, 0, 14);
 
-    CuAssert(ct, "struct __db->get_type", db->get_type(db, &type) == 0);
+    CuAssert(ct, "struct db->get_type", db->get_type(db, &type) == 0);
 
     for (i = 1; i <= nkeys; i++) {
         key.data = kstr;
@@ -374,7 +374,7 @@ static void PopulateDb(CuTest *ct, struct __db *db, uint32_t nkeys, uint32_t ndu
             data.data = dstr;
             data.size = 14;
 
-            CuAssert(ct, "struct __db->put", db->put(db, NULL, &key, &data, 0) == 0);
+            CuAssert(ct, "struct db->put", db->put(db, NULL, &key, &data, 0) == 0);
         }
     }
 }

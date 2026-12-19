@@ -35,7 +35,7 @@
 #define VALSZ 64
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static volatile int stop, go;
 static unsigned g_nkeys;
 static unsigned long long n_reads, n_writes, n_mismatch, n_err, n_notfound;

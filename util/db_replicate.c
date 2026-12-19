@@ -366,7 +366,7 @@ static int version_check()
 {
     int v_major, v_minor, v_patch;
 
-    /* Make sure we're loaded with the right version of the struct __db library. */
+    /* Make sure we're loaded with the right version of the struct db library. */
     (void)db_version(&v_major, &v_minor, &v_patch);
     if (v_major != DB_VERSION_MAJOR || v_minor != DB_VERSION_MINOR) {
         fprintf(stderr,

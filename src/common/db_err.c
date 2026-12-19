@@ -68,7 +68,7 @@ int __db_fnl(const ENV *env, const char *name)
 /*
  *	Error when unable to retrieve a specified page.
  */
-int __db_pgerr(struct __db *dbp, db_pgno_t pgno, int errval)
+int __db_pgerr(struct db *dbp, db_pgno_t pgno, int errval)
 {
     /*
      * Three things are certain:
@@ -179,7 +179,7 @@ int __env_panic(ENV *env, int errval)
 }
 
 /*
- *	ANSI C strerror(3) for struct __db.
+ *	ANSI C strerror(3) for struct db.
  *
  * EXTERN: char *db_strerror (int);
  */
@@ -333,7 +333,7 @@ __db_syserr(const ENV *env, int error, const char *fmt, ...)
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
-     * The same as struct __db->err, except we don't default to writing to stderr
+     * The same as struct db->err, except we don't default to writing to stderr
      * after any output channel has been configured, and we use a system-
      * specific function to translate errors to strings.
      */
@@ -352,7 +352,7 @@ __db_err(const ENV *env, int error, const char *fmt, ...)
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
-     * The same as struct __db->err, except we don't default to writing to stderr
+     * The same as struct db->err, except we don't default to writing to stderr
      * once an output channel has been configured.
      */
     va_list ap;
@@ -370,7 +370,7 @@ __db_errx(const ENV *env, const char *fmt, ...)
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
     /*
-     * The same as struct __db->errx, except we don't default to writing to stderr
+     * The same as struct db->errx, except we don't default to writing to stderr
      * once an output channel has been configured.
      */
     va_list ap;
@@ -474,7 +474,7 @@ void db_real_msg(const DB_ENV *dbenv, const char *fmt, va_list ap)
 }
 
 /*
- *	Standard struct __db stat message routine.
+ *	Standard struct db stat message routine.
  */
 void __db_msg(const ENV *env, const char *fmt, ...)
 {
@@ -547,7 +547,7 @@ int __db_unknown_path(ENV *env, char *routine)
 /*
  *	Check for common transaction errors.
  */
-int __db_check_txn(struct __db *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
+int __db_check_txn(struct db *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
 {
     int related, ret;
 
@@ -613,7 +613,7 @@ int __db_check_txn(struct __db *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int r
 
     /*
      * If dbp->associate_locker is not NULL, that means we're in
-     * the middle of a struct __db->associate with DB_CREATE (i.e., a secondary index
+     * the middle of a struct db->associate with DB_CREATE (i.e., a secondary index
      * creation).
      *
      * In addition to the usual transaction rules, we need to lock out
@@ -649,7 +649,7 @@ open_err:
             DB_STR("0209",
                    "Exclusive database handles can only have one active transaction at a time."));
     else
-        __db_errx(env, DB_STR("0101", "Transaction that opened the struct __db handle is still active"));
+        __db_errx(env, DB_STR("0101", "Transaction that opened the struct db handle is still active"));
     return EINVAL;
 }
 
@@ -670,11 +670,11 @@ int __db_txn_deadlock_err(ENV *env, DB_TXN *txn)
 }
 
 /*
- *	struct __db handle must be in an environment that supports transactions.
+ *	struct db handle must be in an environment that supports transactions.
  */
 int __db_not_txn_env(ENV *env)
 {
-    __db_errx(env, DB_STR("0103", "struct __db environment not configured for transactions"));
+    __db_errx(env, DB_STR("0103", "struct db environment not configured for transactions"));
     return EINVAL;
 }
 
@@ -794,7 +794,7 @@ int __db_rdonly(const ENV *env, const char *name)
 /*
  *	Common out of space message.
  */
-int __db_space_err(const struct __db *dbp)
+int __db_space_err(const struct db *dbp)
 {
     __db_errx(dbp->env, DB_STR_A("0112", "%s: file limited to %lu pages", "%s %lu"), dbp->fname,
               (unsigned long)dbp->mpf->mfp->maxpgno);

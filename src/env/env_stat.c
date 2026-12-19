@@ -405,8 +405,8 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
     STAT_ULONG("Thread hash buckets", env->env_thr_nbucket);
     STAT_ISSET("Thread hash table", env->env_thr_hashtab);
 
-    __mutex_print_debug_single(env, "ENV list of struct __db handles mutex", env->env_mtx_dblist, flags);
-    STAT_LONG("struct __db reference count", env->env_db_ref);
+    __mutex_print_debug_single(env, "ENV list of struct db handles mutex", env->env_mtx_dblist, flags);
+    STAT_LONG("struct db reference count", env->env_db_ref);
 
     __mutex_print_debug_single(env, "MT mutex", env->env_mtx_mt, flags);
 

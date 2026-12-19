@@ -34,10 +34,10 @@ static void __os_sleep(
 
     /*
      * We don't catch interrupts and restart the system call here, unlike
-     * other Berkeley struct __db system calls.  This may be a user attempting to
-     * interrupt a sleeping struct __db utility (for example, db_checkpoint), and
+     * other Berkeley struct db system calls.  This may be a user attempting to
+     * interrupt a sleeping struct db utility (for example, db_checkpoint), and
      * we want the utility to see the signal and quit.  This assumes it's
-     * always OK for struct __db to sleep for less time than originally scheduled.
+     * always OK for struct db to sleep for less time than originally scheduled.
      */
     if (select(0, NULL, NULL, NULL, &t) == -1) {
         ret = errno;

@@ -202,9 +202,9 @@ int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
 /*
  *	Perform decryption on a metapage if needed.
  */
-int __crypto_decrypt_meta(ENV *env, struct __db *dbp, uint8_t *mbuf, int do_metachk)
+int __crypto_decrypt_meta(ENV *env, struct db *dbp, uint8_t *mbuf, int do_metachk)
 {
-    struct __db dummydb;
+    struct db dummydb;
     DB_CIPHER *db_cipher;
     size_t pg_off;
     uint8_t *iv;
@@ -216,7 +216,7 @@ int __crypto_decrypt_meta(ENV *env, struct __db *dbp, uint8_t *mbuf, int do_meta
      * P_OVERHEAD below works.
      */
     if (dbp == NULL) {
-        memset(&dummydb, 0, sizeof(struct __db));
+        memset(&dummydb, 0, sizeof(struct db));
         dbp = &dummydb;
     }
 
@@ -227,7 +227,7 @@ int __crypto_decrypt_meta(ENV *env, struct __db *dbp, uint8_t *mbuf, int do_meta
      * !!!
      * We used an "unused" field in the meta-data page to flag whether or
      * not the database is encrypted.  Unfortunately, that unused field
-     * was used in Berkeley struct __db releases before 3.0 (for example, 2.7.7).
+     * was used in Berkeley struct db releases before 3.0 (for example, 2.7.7).
      * It would have been OK, except encryption doesn't follow the usual
      * rules of "upgrade before doing anything else", we check encryption
      * before checking for old versions of the database.

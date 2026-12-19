@@ -39,7 +39,7 @@ const char *progname = "ex_rep_gsg_repmgr";
 int create_env(const char *, DB_ENV **);
 int env_init(DB_ENV *, const char *);
 int doloop (DB_ENV *);
-int print_stocks(struct __db *);
+int print_stocks(struct db *);
 static void event_callback(DB_ENV *, uint32_t, void *);
 
 /* Usage function */
@@ -262,7 +262,7 @@ event_callback(DB_ENV *dbenv, uint32_t which, void *info)
 int
 doloop(DB_ENV *dbenv)
 {
-    struct __db *dbp;
+    struct db *dbp;
     APP_DATA *app_data;
     DBT key, data;
     char buf[BUFSIZE], *rbuf;
@@ -289,14 +289,14 @@ doloop(DB_ENV *dbenv)
             printf(
               "No stock database yet available.\n");
             if ((ret = dbp->close(dbp, 0)) != 0) {
-            dbenv->err(dbenv, ret, "struct __db->close");
+            dbenv->err(dbenv, ret, "struct db->close");
             goto err;
             }
             dbp = NULL;
             sleep(SLEEPTIME);
             continue;
         }
-        dbenv->err(dbenv, ret, "struct __db->open");
+        dbenv->err(dbenv, ret, "struct db->open");
         goto err;
         }
     }
@@ -343,7 +343,7 @@ doloop(DB_ENV *dbenv)
 
     if ((ret = dbp->put(dbp,
         NULL, &key, &data, 0)) != 0) {
-        dbp->err(dbp, ret, "struct __db->put");
+        dbp->err(dbp, ret, "struct db->put");
         goto err;
     }
     }
@@ -356,7 +356,7 @@ err: if (dbp != NULL)
 
 /* Display all the stock quote information in the database. */
 int
-print_stocks(struct __db *dbp)
+print_stocks(struct db *dbp)
 {
     DBC *dbc;
     DBT key, data;

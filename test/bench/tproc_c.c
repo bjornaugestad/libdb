@@ -30,7 +30,7 @@
  * they never block the read-write transactions.  All five run with or without
  * transactions, locking, and logging via the bdb_bench.h toggle framework.
  *
- * Schema (one struct __db per table, integer keys, fixed-size records):
+ * Schema (one struct db per table, integer keys, fixed-size records):
  *   warehouse   key=w_id                          -> w_ytd
  *   district    key=(w_id,d_id)                    -> d_ytd, d_next_o_id
  *   customer    key=(w_id,d_id,c_id)               -> c_balance, c_ytd, c_last_o
@@ -57,7 +57,7 @@ typedef struct {
 
 static DB_ENV *g_env;
 static bb_config g_cfg;
-static struct __db *g_wh, *g_dist, *g_cust, *g_stock, *g_ord, *g_neword, *g_item;
+static struct db *g_wh, *g_dist, *g_cust, *g_stock, *g_ord, *g_neword, *g_item;
 
 static volatile int g_stop; /* set when the timer expires */
 
@@ -115,9 +115,9 @@ typedef struct {
 /* ---------------------------------------------------------------- */
 /* Population                                                        */
 /* ---------------------------------------------------------------- */
-static int open_db(struct __db **dbp, const char *name)
+static int open_db(struct db **dbp, const char *name)
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, g_env, 0)) != 0)
@@ -278,7 +278,7 @@ err:
         }                                                                                          \
     } while (0)
 
-static int get_rec(struct __db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c, void *out, size_t outsz)
+static int get_rec(struct db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c, void *out, size_t outsz)
 {
     DBT k, d;
     key3 kk;
@@ -291,7 +291,7 @@ static int get_rec(struct __db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_
     return db->get(db, txn, &k, &d, 0);
 }
 
-static int put_rec(struct __db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c, void *in, size_t insz)
+static int put_rec(struct db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c, void *in, size_t insz)
 {
     DBT k, d;
     key3 kk;

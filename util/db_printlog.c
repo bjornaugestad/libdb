@@ -40,7 +40,7 @@ int env_init_print_47(ENV *, DB_DISTAB *);
 int env_init_print_48(ENV *, DB_DISTAB *);
 int lsn_arg(char *, DB_LSN *);
 int main(int, char *[]);
-int open_rep_db(DB_ENV *, struct __db **, DBC **);
+int open_rep_db(DB_ENV *, struct db **, DBC **);
 int usage(void);
 int version_check(void);
 
@@ -52,7 +52,7 @@ char *argv[];
 {
     extern char *optarg;
     extern int optind;
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc;
     DBT data, keydbt;
     DB_DISTAB dtab;
@@ -309,7 +309,7 @@ err:
     if (dtab.ext_dispatch != NULL)
         free(dtab.ext_dispatch);
     /*
-     * Call __db_close to free the dummy struct __db handles that were used
+     * Call __db_close to free the dummy struct db handles that were used
      * by the print routines.
      */
     for (i = 0; i < dblog.dbentry_cnt; i++)
@@ -531,7 +531,7 @@ int version_check()
 {
     int v_major, v_minor, v_patch;
 
-    /* Make sure we're loaded with the right version of the struct __db library. */
+    /* Make sure we're loaded with the right version of the struct db library. */
     (void)db_version(&v_major, &v_minor, &v_patch);
     if (v_major != DB_VERSION_MAJOR || v_minor != DB_VERSION_MINOR) {
         fprintf(stderr,
@@ -581,12 +581,12 @@ db_recops op;
 
 int open_rep_db(dbenv, dbpp, dbcp)
 DB_ENV *dbenv;
-struct __db **dbpp;
+struct db **dbpp;
 DBC **dbcp;
 {
     int ret;
 
-    struct __db *dbp;
+    struct db *dbp;
     *dbpp = NULL;
     *dbcp = NULL;
 
@@ -597,12 +597,12 @@ DBC **dbcp;
 
     dbp = *dbpp;
     if ((ret = dbp->open(dbp, NULL, REPDBNAME, NULL, DB_BTREE, DB_RDONLY, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->open");
+        dbenv->err(dbenv, ret, "struct db->open");
         goto err;
     }
 
     if ((ret = dbp->cursor(dbp, NULL, dbcp, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->cursor");
+        dbenv->err(dbenv, ret, "struct db->cursor");
         goto err;
     }
 

@@ -77,7 +77,7 @@ int __ham_item(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     db_pgno_t next_pgno;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if (f_isset(hcp->flags, H_DELETED)) {
@@ -139,7 +139,7 @@ int __ham_item_reset(DBC *dbc)
 {
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -234,7 +234,7 @@ int __ham_item_prev(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
     int ret;
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     /*
      * There are 5 cases for backing up in a hash file.
@@ -420,7 +420,7 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
     uint8_t *offset;
     int i;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     uint16_t n = page_get_entries(p);
     db_indx_t *inp = p_inp(dbp, p);
     ksize = (key_type == H_OFFPAGE) ? key_dbt->size : HKEYDATA_SIZE(key_dbt->size);
@@ -557,7 +557,7 @@ static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match
     uint32_t tlen;
     uint8_t *hk;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     n = page_get_entries(p);
     HASH *t = dbp->h_internal;
     res = 1;
@@ -624,7 +624,7 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
     int res, ret;
     void *data;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ASSERT(dbp->env, p->type == P_HASH);
 
     HASH *t = dbp->h_internal;
@@ -742,7 +742,7 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
 
     /* Validate that next, prev pointers are OK */
     n = page_get_entries(p);
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ASSERT(dbp->env, n % 2 == 0);
 
     env = dbp->env;
@@ -827,7 +827,7 @@ int __ham_sort_page_cursor(DBC *dbc, PAGE *page)
     DB_LSN new_lsn;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     if (DBC_LOGGING(dbc)) {
@@ -865,7 +865,7 @@ int __ham_sort_page(DBC *dbc, PAGE **tmp_buf, PAGE *page)
     PAGE *temp_pagep;
     db_indx_t i;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ASSERT(dbp->env, page->type == P_HASH_UNSORTED);
 
     int ret = 0;
@@ -900,7 +900,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
     int ret, t_ret;
     uint8_t *hk;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     n_pagep = p_pagep = nn_pagep = NULL;
@@ -1222,7 +1222,7 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
      * update the HOFFPAGE item on the current page to have the new size
      * via a delete/add.
      */
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     hcp = (HASH_CURSOR *)dbc->internal;
     DBC **carray = NULL;
@@ -1514,7 +1514,7 @@ err:
  * change: the number of bytes (+ or -) that the element is growing/shrinking.
  * dbt: the new data that gets written at beg.
  */
-void __ham_onpage_replace(struct __db *dbp, PAGE *pagep, uint32_t ndx, int32_t off, uint32_t change,
+void __ham_onpage_replace(struct db *dbp, PAGE *pagep, uint32_t ndx, int32_t off, uint32_t change,
     int is_plus, DBT *dbt)
 {
     db_indx_t i, *inp;
@@ -1575,7 +1575,7 @@ int __ham_merge_pages(DBC *dbc, uint32_t tobucket, uint32_t frombucket, DB_COMPA
     db_indx_t dest_indx, n, num_ent;
     int check_trunc, found, i, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DBC **carray = NULL;
     DB_MPOOLFILE *mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -1759,7 +1759,7 @@ next_page:
      * them into existing pages.  This is quick and dirty: if it
      * looks like the data will fit on the current "to" page then
      * merge it, otherwise just do the linking.
-     * If this was called from struct __db->compact it will be better to copy
+     * If this was called from struct db->compact it will be better to copy
      * the data to lower numbered pages.
      */
     if (check_trunc && from_pgno > c_data->compact_truncate)
@@ -1918,7 +1918,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
     uint32_t big_len, len;
     int found, i, ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     carray = NULL;
     DB_MPOOLFILE *mpf = dbp->mpf;
     hcp = (HASH_CURSOR *)dbc->internal;
@@ -2180,7 +2180,7 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
     uint32_t pages, pagespace, pairsize;
     int do_expand, is_keybig, is_databig, match, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     do_expand = 0;
@@ -2412,7 +2412,7 @@ int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
     db_indx_t kindx, dindx, dest;
     int match, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ret = 0;
     memset(&tkey, 0, sizeof(tkey));
     memset(&tdata, 0, sizeof(tdata));
@@ -2480,7 +2480,7 @@ int __ham_add_ovflpage(DBC *dbc, PAGE **pp)
     PAGE *new_pagep, *pagep;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     pagep = *pp;
     *pp = NULL;
@@ -2513,7 +2513,7 @@ int __ham_get_cpage(DBC *dbc, db_lockmode_t mode)
 {
     DB_LOCK tmp_lock;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     int ret = 0;
@@ -2587,7 +2587,7 @@ int __ham_next_cpage(DBC *dbc, db_pgno_t pgno)
     PAGE *p;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -2638,7 +2638,7 @@ int __ham_lock_bucket(DBC *dbc, db_lockmode_t mode)
  *	Recovery assumes that this may be called without the metadata
  *	page pinned.
  */
-void __ham_dpair(struct __db *dbp, PAGE *p, uint32_t indx)
+void __ham_dpair(struct db *dbp, PAGE *p, uint32_t indx)
 {
     db_indx_t delta, n, *inp;
     uint8_t *dest, *src;
@@ -2786,7 +2786,7 @@ static int __hamc_delpg(DBC *dbc, db_pgno_t old_pgno, db_pgno_t new_pgno, uint32
     /* Which is the worrisome index? */
     db_indx_t indx = (op == DB_HAM_DELLASTPG) ? num_ent : 0;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     /*
      * Find the highest order of any cursor our movement

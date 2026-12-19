@@ -23,7 +23,7 @@
 /*
  *	Verify the queue-specific part of a metadata page.
  */
-int __qam_vrfy_meta(struct __db *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint32_t flags)
+int __qam_vrfy_meta(struct db *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     db_pgno_t *extents, extid, first, last;
@@ -197,7 +197,7 @@ err:
  * adding its pages to the pgset.  If there are no extents, just loop from
  * first_recno to last_recno.
  */
-int __qam_meta2pgset(struct __db *dbp, VRFY_DBINFO *vdp, struct __db *pgset)
+int __qam_meta2pgset(struct db *dbp, VRFY_DBINFO *vdp, struct db *pgset)
 {
     DBC *dbc;
     db_pgno_t first, last, pgno, pg_ext, stop;
@@ -293,9 +293,9 @@ err:
 /*
  *	Verify a queue data page.
  */
-int __qam_vrfy_data(struct __db *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_t flags)
+int __qam_vrfy_data(struct db *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_t flags)
 {
-    struct __db fakedb;
+    struct db fakedb;
     struct __queue fakeq;
     QAMDATA *qp;
     db_recno_t i;
@@ -336,7 +336,7 @@ int __qam_vrfy_data(struct __db *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno
 /*
  *	Verify a queue database structure, such as it is.
  */
-int __qam_vrfy_structure(struct __db *dbp, VRFY_DBINFO *vdp, uint32_t flags)
+int __qam_vrfy_structure(struct db *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     db_pgno_t i;
@@ -388,7 +388,7 @@ err:
  *    Do a "walkpages" per-page verification pass over the set of Queue
  * extent pages.
  */
-int __qam_vrfy_walkqueue(struct __db *dbp, VRFY_DBINFO *vdp, void *handle,
+int __qam_vrfy_walkqueue(struct db *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     DBC *dbc;
@@ -590,7 +590,7 @@ err1:
 /*
  *	Safely dump out all recnos and data on a queue page.
  */
-int __qam_salvage(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+int __qam_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     DBT dbt, key;

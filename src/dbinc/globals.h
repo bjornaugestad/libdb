@@ -28,7 +28,7 @@ typedef struct __db_globals {
         struct __env **tqh_last;
     } envq;
 
-    char *gl_db_line; /* struct __db display string. */
+    char *gl_db_line; /* struct db display string. */
 
     char gl_error_buf[40]; /* Error string buffer. */
 

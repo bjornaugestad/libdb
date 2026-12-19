@@ -57,10 +57,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-struct __db **dbp;
+struct db **dbp;
 int create;
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -78,7 +78,7 @@ int create;
 
 static int one(env, db, i, sync)
 DB_ENV *env;
-struct __db *db;
+struct db *db;
 int i, sync;
 {
     DB_TXN *txn;
@@ -106,7 +106,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     int i, ret;
 
     __db_sim_activate(seed);
@@ -150,7 +150,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0xC0FA017;
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, silent_bad = 0;

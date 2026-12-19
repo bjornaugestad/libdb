@@ -208,7 +208,7 @@ static int dump_lockers(ENV *env, const char *tag)
 
 int main(int argc, char *argv[])
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     DB_ENV *dbenv;
     DB_TXN *txn;
@@ -259,7 +259,7 @@ int main(int argc, char *argv[])
      */
     (void)fflush(NULL);
     if ((kid = fork()) == 0) {
-        struct __db *cdbp;
+        struct db *cdbp;
         DB_ENV *cenv;
 
         if (db_env_create(&cenv, 0) != 0)

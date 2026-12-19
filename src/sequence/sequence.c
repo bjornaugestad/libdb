@@ -61,7 +61,7 @@ static int __seq_close(DB_SEQUENCE *, uint32_t);
 static int __seq_close_pp(DB_SEQUENCE *, uint32_t);
 static int __seq_get(DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
 static int __seq_get_cachesize(DB_SEQUENCE *, int32_t *);
-static int __seq_get_db(DB_SEQUENCE *, struct __db **);
+static int __seq_get_db(DB_SEQUENCE *, struct db **);
 static int __seq_get_flags(DB_SEQUENCE *, uint32_t *);
 static int __seq_get_key(DB_SEQUENCE *, DBT *);
 static int __seq_get_range(DB_SEQUENCE *, db_seq_t *, db_seq_t *);
@@ -75,9 +75,9 @@ static int __seq_set_range(DB_SEQUENCE *, db_seq_t, db_seq_t);
 /*
  *	DB_SEQUENCE constructor.
  *
- * EXTERN: int db_sequence_create (DB_SEQUENCE **, struct __db *, uint32_t);
+ * EXTERN: int db_sequence_create (DB_SEQUENCE **, struct db *, uint32_t);
  */
-int db_sequence_create(DB_SEQUENCE **seqp, struct __db *dbp, uint32_t flags)
+int db_sequence_create(DB_SEQUENCE **seqp, struct db *dbp, uint32_t flags)
 {
     DB_SEQUENCE *seq;
     ENV *env;
@@ -138,7 +138,7 @@ int db_sequence_create(DB_SEQUENCE **seqp, struct __db *dbp, uint32_t flags)
  */
 static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flags)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DB_SEQ_RECORD *rp;
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -495,7 +495,7 @@ static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32
     int32_t adjust;
     int ret, txn_local, need_mutex;
 
-    struct __db *dbp = seq->seq_dbp;
+    struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
     need_mutex = 0;
     data = &seq->seq_data;
@@ -653,7 +653,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    struct __db *dbp = seq->seq_dbp;
+    struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
     DB_SEQ_RECORD *rp = seq->seq_rp;
     ret = 0;
@@ -728,7 +728,7 @@ err:
 /*
  *	Accessor for dbp passed into db_sequence_create call
  */
-static int __seq_get_db(DB_SEQUENCE *seq, struct __db **dbpp)
+static int __seq_get_db(DB_SEQUENCE *seq, struct db **dbpp)
 {
     *dbpp = seq->seq_dbp;
     return 0;
@@ -801,7 +801,7 @@ static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
 
-    struct __db *dbp = seq->seq_dbp;
+    struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
     txn_local = 0;
 

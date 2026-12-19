@@ -13,14 +13,14 @@
 #include "bench.h"
 
 static int usage(void);
-static int b_put_secondary(struct __db *, const DBT *, const DBT *, DBT *);
+static int b_put_secondary(struct db *, const DBT *, const DBT *, DBT *);
 
 int b_put(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
     DB_ENV *dbenv;
-    struct __db *dbp, **second;
+    struct db *dbp, **second;
     DBTYPE type;
     DBT key, data;
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
@@ -105,7 +105,7 @@ int b_put(int argc, char *argv[])
 
 #if DB_VERSION_MAJOR < 3 || DB_VERSION_MAJOR == 3 && DB_VERSION_MINOR < 3
     /*
-     * Secondaries were added after struct __db 3.2.9.
+     * Secondaries were added after struct db 3.2.9.
      */
     if (secondaries)
         return 0;
@@ -137,7 +137,7 @@ int b_put(int argc, char *argv[])
 
     /* Optionally create the secondaries. */
     if (secondaries != 0) {
-        DB_BENCH_ASSERT((second = calloc(sizeof(struct __db *), (size_t)secondaries)) != NULL);
+        DB_BENCH_ASSERT((second = calloc(sizeof(struct db *), (size_t)secondaries)) != NULL);
         for (i = 0; i < secondaries; ++i) {
             DB_BENCH_ASSERT(db_create(&second[i], dbenv, 0) == 0);
             (void)snprintf(buf, sizeof(buf), "%d.db", i);
@@ -223,7 +223,7 @@ int b_put(int argc, char *argv[])
 }
 
 static int b_put_secondary(dbp, pkey, pdata, skey)
-struct __db *dbp;
+struct db *dbp;
 const DBT *pkey, *pdata;
 DBT *skey;
 {

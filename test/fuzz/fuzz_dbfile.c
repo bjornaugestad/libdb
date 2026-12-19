@@ -8,10 +8,10 @@
 
 /*-
  * test/fuzz/fuzz_dbfile.c --
- *	Feed fuzz bytes as a Berkeley struct __db .db file and run the page parser.
+ *	Feed fuzz bytes as a Berkeley struct db .db file and run the page parser.
  *
  *	The bytes are written verbatim to a temp .db file, then that file is
- *	opened via struct __db->verify (the __db_verify page-walker) inside a private,
+ *	opened via struct db->verify (the __db_verify page-walker) inside a private,
  *	transient DB_ENV, and separately opened read-only and cursor-scanned.
  *	Both paths parse untrusted on-disk page structures, which is the
  *	highest-bug-yield surface for a malformed-file fuzzer (SQLite's
@@ -48,7 +48,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
 {
     char dir[256], dbpath[512];
     DB_ENV *env = NULL;
-    struct __db *db = NULL;
+    struct db *db = NULL;
     int ret;
 
     /* Cap input: a real page file is small; huge inputs just slow us. */
@@ -64,8 +64,8 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
     (void)snprintf(dbpath, sizeof(dbpath), "%s/%s", dir, DBNAME);
 
     /*
-     * Path 1: struct __db->verify.  A verify handle must not be part of an env
-     * that has the struct __db open, so use a standalone private env (or none).
+     * Path 1: struct db->verify.  A verify handle must not be part of an env
+     * that has the struct db open, so use a standalone private env (or none).
      * verify() consumes/closes the handle itself, so we create a fresh
      * one for it.
      */

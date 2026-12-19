@@ -18,7 +18,7 @@
  * os_aio writeback is driven from __memp_sync_int, which is reached
  * concurrently by several unrelated callers in one process: txn_checkpoint
  * (DB_SYNC_CHECKPOINT), memp_trickle (DB_SYNC_TRICKLE), memp_sync /
- * struct __db->sync (DB_SYNC_CACHE / DB_SYNC_FILE), and the buffer allocator when it
+ * struct db->sync (DB_SYNC_CACHE / DB_SYNC_FILE), and the buffer allocator when it
  * gets desperate (DB_SYNC_ALLOC, from __memp_alloc).  There is ONE per-process
  * DB_AIO_CONTEXT.  Each caller keeps its in-flight window (MEMP_AIO_W aiow[])
  * on its OWN STACK and drains BY COUNT: "reap until I have seen n
@@ -112,7 +112,7 @@
 #define MAXTRACK 200000 /* committed keys we remember for the audit */
 
 static DB_ENV *dbenv;
-static struct __db *dbp;
+static struct db *dbp;
 static volatile int stop_flag;
 static int failures;
 
@@ -293,7 +293,7 @@ static void *sync_thread(void *arg)
     return NULL;
 }
 
-/* struct __db->sync caller: DB_SYNC_FILE through __memp_sync_int. */
+/* struct db->sync caller: DB_SYNC_FILE through __memp_sync_int. */
 static void *dbsync_thread(void *arg)
 {
     int ret;
@@ -307,7 +307,7 @@ static void *dbsync_thread(void *arg)
             stats.dbsync_err++;
         (void)pthread_mutex_unlock(&stats_lk);
         if (ret != 0)
-            fail("struct __db->sync", ret);
+            fail("struct db->sync", ret);
         usleep(4000);
     }
     return NULL;
@@ -508,14 +508,14 @@ int main(int argc, char *argv[])
     (void)audit();
 
     /*
-     * struct __db->verify is not permitted on an opened handle, so close the audit
+     * struct db->verify is not permitted on an opened handle, so close the audit
      * handle and verify through a fresh one (verify closes it itself).
      */
     if ((ret = dbp->close(dbp, 0)) != 0)
         fail("audit db close", ret);
     dbp = NULL;
     {
-        struct __db *vdbp;
+        struct db *vdbp;
 
         if ((ret = db_create(&vdbp, dbenv, 0)) != 0)
             fail("verify db_create", ret);

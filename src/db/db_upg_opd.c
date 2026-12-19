@@ -17,9 +17,9 @@
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
-static int __db_build_bi(struct __db *, DB_FH *, PAGE *, PAGE *, uint32_t, int *);
-static int __db_build_ri(struct __db *, PAGE *, PAGE *, uint32_t, int *);
-static int __db_up_ovref(struct __db *, DB_FH *, db_pgno_t);
+static int __db_build_bi(struct db *, DB_FH *, PAGE *, PAGE *, uint32_t, int *);
+static int __db_build_ri(struct db *, PAGE *, PAGE *, uint32_t, int *);
+static int __db_up_ovref(struct db *, DB_FH *, db_pgno_t);
 
 #define GET_PAGE(dbp, fhp, pgno, page)                                                             \
     {                                                                                              \
@@ -42,7 +42,7 @@ static int __db_up_ovref(struct __db *, DB_FH *, db_pgno_t);
  *	This code and its descendants should be removed when support for
  *	upgrading from a 3.0 database format is removed.
  */
-int __db_31_offdup(struct __db *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *pgnop)
+int __db_31_offdup(struct db *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *pgnop)
 {
     PAGE *ipage, *page;
     db_indx_t indx;
@@ -81,7 +81,7 @@ int __db_31_offdup(struct __db *dbp, char *real_name, DB_FH *fhp, int sorted, db
         page_set_type(page, sorted ? P_LDUP : P_LRECNO);
         /*
          * !!!
-         * struct __db didn't zero the LSNs on off-page duplicates pages.
+         * struct db didn't zero the LSNs on off-page duplicates pages.
          */
         lsn_set_zero(page_lsn_ref(page));
         PUT_PAGE(dbp, fhp, pgno, page);
@@ -187,7 +187,7 @@ err:
 /*
  *	Build a BINTERNAL entry for a parent page.
  */
-static int __db_build_bi(struct __db *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
+static int __db_build_bi(struct db *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
 {
     BINTERNAL bi, *child_bi;
     BKEYDATA *child_bk;
@@ -272,7 +272,7 @@ static int __db_build_bi(struct __db *dbp, DB_FH *fhp, PAGE *ipage, PAGE *page, 
 /*
  *	Build a RINTERNAL entry for an internal parent page.
  */
-static int __db_build_ri(struct __db *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
+static int __db_build_ri(struct db *dbp, PAGE *ipage, PAGE *page, uint32_t indx, int *nomemp)
 {
     RINTERNAL ri;
 
@@ -293,7 +293,7 @@ static int __db_build_ri(struct __db *dbp, PAGE *ipage, PAGE *page, uint32_t ind
 /*
  *	Increment the reference count on an overflow page.
  */
-static int __db_up_ovref(struct __db *dbp, DB_FH *fhp, db_pgno_t pgno)
+static int __db_up_ovref(struct db *dbp, DB_FH *fhp, db_pgno_t pgno)
 {
     PAGE *page;
     size_t n;

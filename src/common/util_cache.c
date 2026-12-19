@@ -14,7 +14,7 @@
 /*
  *	Compute if we have enough cache.
  */
-int __db_util_cache(struct __db *dbp, uint32_t *cachep, int *resizep)
+int __db_util_cache(struct db *dbp, uint32_t *cachep, int *resizep)
 {
     uint32_t pgsize;
     int ret;

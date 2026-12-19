@@ -31,7 +31,7 @@
 /*
  * The two keys of the trigger shape.  They must land on DIFFERENT B-tree leaf
  * pages, which RISO_FILL filler keys sorting between them arranges (they sort
- * as WKEY < f#### < RKEY).  The driver verifies the split with struct __db->stat's
+ * as WKEY < f#### < RKEY).  The driver verifies the split with struct db->stat's
  * bt_leaf_pg rather than assuming it.
  */
 #define RISO_WKEY "aaa_write"

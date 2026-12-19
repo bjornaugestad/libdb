@@ -14,7 +14,7 @@
  *
  * db_get_multiple() amortizes per-CALL overhead (one ENV_ENTER, one cursor
  * allocate/free pair) across N scattered keys.  That is only legitimate if the
- * batch returns EXACTLY what N individual struct __db->get() calls return -- same
+ * batch returns EXACTLY what N individual struct db->get() calls return -- same
  * values, same not-founds, same per-key error codes -- and, under
  * DB_TXN_SERIALIZABLE, records the SAME read set, so the same rw-antidependency
  * pivots are detected and the same transactions abort.  An amortization that
@@ -31,7 +31,7 @@
  *      size) and the "stop at first hard error" rule.
  *
  *   2. read-set equivalence under DB_TXN_SERIALIZABLE, measured, not asserted
- *      by inspection: run the identical read set as (a) N struct __db->get calls and
+ *      by inspection: run the identical read set as (a) N struct db->get calls and
  *      (b) one db_get_multiple, inside an SSI transaction, and compare the
  *      lock-region SIREAD marker population attributable to each.  A batch
  *      that skipped markers would leave fewer.
@@ -69,7 +69,7 @@
 #define MAXBATCH 512
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static int failures;
 static int phase_verdicts;
 
@@ -150,7 +150,7 @@ static void phase1_values(uint32_t nkeys)
         rets_i[i] = rets_b[i] = 12345; /* poison */
     }
 
-    /* Arm A: N individual struct __db->get calls. */
+    /* Arm A: N individual struct db->get calls. */
     for (i = 0; i < n; i++)
         rets_i[i] = db->get(db, NULL, &keys_i[i], &datas_i[i], 0);
 
@@ -336,7 +336,7 @@ static void phase2_readset(uint32_t nkeys)
  * an SSI abort rather than a lock conflict:
  *
  *   T1 reads A            (via the arm under test)
- *   T2 reads B            (always via struct __db->get -- only T1's read is the variable)
+ *   T2 reads B            (always via struct db->get -- only T1's read is the variable)
  *   T1 writes B
  *   T2 writes A
  *

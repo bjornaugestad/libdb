@@ -18,7 +18,7 @@ int b_del(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc;
     DBT key, data;
     DBTYPE type;

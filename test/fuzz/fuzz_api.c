@@ -9,7 +9,7 @@
 /*-
  * test/fuzz/fuzz_api.c --
  *	Stateful public-API fuzzer: interpret the fuzz bytes as a bytecode
- *	program of struct __db operations and run it against a fresh private env.
+ *	program of struct db operations and run it against a fresh private env.
  *
  *	This is the libdb analogue of a stateful/model fuzzer (TigerBeetle's
  *	VOPR drives operation sequences; SQLite fuzzes SQL programs).  It
@@ -95,7 +95,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
 {
     char dir[256];
     DB_ENV *env = NULL;
-    struct __db *db = NULL;
+    struct db *db = NULL;
     DBC *dbc = NULL;    /* at most one live cursor */
     DB_TXN *txn = NULL; /* at most one live txn */
     struct rd r;

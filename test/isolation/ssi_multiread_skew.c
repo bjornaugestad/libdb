@@ -51,7 +51,7 @@
 #include "iso_knobs.h"
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static char home[512];
 static int smr_extra = 4, smr_pagesize = 512, smr_filler = 400;
 static int smr_sequential = 0; /* T1 fully commits before T2 writes */

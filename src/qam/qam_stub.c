@@ -21,7 +21,7 @@
  */
 
 /*
- *	Error when a Berkeley struct __db build doesn't include the access method.
+ *	Error when a Berkeley struct db build doesn't include the access method.
  */
 int __db_no_queue_am(env)
 ENV *env;
@@ -32,14 +32,14 @@ ENV *env;
 }
 
 int __db_prqueue(dbp, flags)
-struct __db *dbp;
+struct db *dbp;
 uint32_t flags;
 {
     return (__db_no_queue_am(dbp->env));
 }
 
 int __qam_31_qammeta(dbp, real_name, buf)
-struct __db *dbp;
+struct db *dbp;
 char *real_name;
 uint8_t *buf;
 {
@@ -47,7 +47,7 @@ uint8_t *buf;
 }
 
 int __qam_32_qammeta(dbp, real_name, buf)
-struct __db *dbp;
+struct db *dbp;
 char *real_name;
 uint8_t *buf;
 {
@@ -74,14 +74,14 @@ DBC *dbc;
 }
 
 int __qam_db_close(dbp, flags)
-struct __db *dbp;
+struct db *dbp;
 uint32_t flags;
 {
     return 0;
 }
 
 int __qam_db_create(dbp)
-struct __db *dbp;
+struct db *dbp;
 {
     return 0;
 }
@@ -95,7 +95,7 @@ char ***namelistp;
 }
 
 int __qam_gen_filelist(dbp, ip, filelistp)
-struct __db *dbp;
+struct db *dbp;
 DB_THREAD_INFO *ip;
 QUEUE_FILELIST **filelistp;
 {
@@ -117,7 +117,7 @@ DB_DISTAB *dtabp;
 }
 
 int __qam_metachk(dbp, name, qmeta)
-struct __db *dbp;
+struct db *dbp;
 const char *name;
 QMETA *qmeta;
 {
@@ -132,7 +132,7 @@ PAGE *pg;
 }
 
 int __qam_new_file(dbp, ip, txn, fhp, name)
-struct __db *dbp;
+struct db *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 DB_FH *fhp;
@@ -142,7 +142,7 @@ const char *name;
 }
 
 int __qam_open(dbp, ip, txn, name, base_pgno, mode, flags)
-struct __db *dbp;
+struct db *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 const char *name;
@@ -163,7 +163,7 @@ DBT *cookie;
 }
 
 int __qam_salvage(dbp, vdp, pgno, h, handle, callback, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 db_pgno_t pgno;
 PAGE *h;
@@ -175,7 +175,7 @@ uint32_t flags;
 }
 
 int __qam_set_ext_data(dbp, name)
-struct __db *dbp;
+struct db *dbp;
 const char *name;
 {
     return (__db_no_queue_am(dbp->env));
@@ -197,7 +197,7 @@ uint32_t flags;
 }
 
 int __qam_sync(dbp)
-struct __db *dbp;
+struct db *dbp;
 {
     return (__db_no_queue_am(dbp->env));
 }
@@ -210,7 +210,7 @@ uint32_t *countp;
 }
 
 int __qam_vrfy_data(dbp, vdp, h, pgno, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 QPAGE *h;
 db_pgno_t pgno;
@@ -220,7 +220,7 @@ uint32_t flags;
 }
 
 int __qam_vrfy_meta(dbp, vdp, meta, pgno, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 QMETA *meta;
 db_pgno_t pgno;
@@ -230,7 +230,7 @@ uint32_t flags;
 }
 
 int __qam_vrfy_structure(dbp, vdp, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 uint32_t flags;
 {
@@ -238,7 +238,7 @@ uint32_t flags;
 }
 
 int __qam_vrfy_walkqueue(dbp, vdp, handle, callback, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 void *handle;
 int (*callback)(void *, const void *);

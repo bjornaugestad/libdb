@@ -403,7 +403,7 @@ err:
 
 /*
  * Return 0 from dovrfy if verifying logs for a specified db file, and fileid
- * is not the one we want; Otherwise return 1 from dovrfy. If struct __db operations
+ * is not the one we want; Otherwise return 1 from dovrfy. If struct db operations
  * failed, the error is returned.
  */
 static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *lvh, int32_t fileid, int *dovrfy)
@@ -1224,7 +1224,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto err;
     ret = ret2;
     if (ret != 0 && ret != 1 && ret != 2 && ret != -1)
-        goto err; /* struct __db operation error. */
+        goto err; /* struct db operation error. */
     if (ret != 0) {
         /* Newly seen dbregid does not need to check life. */
         if (ret == 1)

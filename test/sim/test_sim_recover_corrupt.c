@@ -24,7 +24,7 @@
  *	must never silently accept corrupt data.  Either it succeeds and
  *	every committed txn is correct (the corrupt read either missed the
  *	live pages this seed, or the checksum caught + the page was re-read),
- *	or recovery/verify fails CLEANLY.  A recovered struct __db that hands back a
+ *	or recovery/verify fails CLEANLY.  A recovered struct db that hands back a
  *	committed value not matching what was stored, with no error, is
  *	SILENT-BAD and fails.  A crash/hang during recovery also fails.
  *
@@ -57,10 +57,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-struct __db **dbp;
+struct db **dbp;
 int create;
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -78,7 +78,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -115,7 +115,7 @@ uint64_t seed;
     /*
      * Crash abruptly WITHOUT the write-back truncation: this scenario
      * isolates corrupt reads DURING recovery, so the on-disk files must
-     * be whole (a torn struct __db page would be a different fault -- that is
+     * be whole (a torn struct db page would be a different fault -- that is
      * test_sim_split_torn/test_sim_torn_log).  The committed txns are
      * durable in the fsync'd log; recovery replays them, and we inject
      * corrupt reads into THAT replay.
@@ -132,7 +132,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0xEC0;
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, silent_bad = 0, rec_failed = 0;
@@ -167,7 +167,7 @@ char *argv[];
         /* A clean open failure after a corrupt recovery is acceptable
          * too -- what matters is no silent bad data. */
         (void)env->close(env, 0);
-        printf("test_sim_recover_corrupt: struct __db open cleanly refused "
+        printf("test_sim_recover_corrupt: struct db open cleanly refused "
                "after corrupt recovery (seed 0x%llx)\n",
                (unsigned long long)seed);
         return EXIT_SUCCESS;

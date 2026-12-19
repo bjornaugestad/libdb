@@ -21,7 +21,7 @@
  */
 
 /*
- *	Error when a Berkeley struct __db build doesn't include the access method.
+ *	Error when a Berkeley struct db build doesn't include the access method.
  */
 int __db_no_hash_am(env)
 ENV *env;
@@ -32,7 +32,7 @@ ENV *env;
 }
 
 int __ham_30_hashmeta(dbp, real_name, obuf)
-struct __db *dbp;
+struct db *dbp;
 char *real_name;
 uint8_t *obuf;
 {
@@ -40,7 +40,7 @@ uint8_t *obuf;
 }
 
 int __ham_30_sizefix(dbp, fhp, realname, metabuf)
-struct __db *dbp;
+struct db *dbp;
 DB_FH *fhp;
 char *realname;
 uint8_t *metabuf;
@@ -49,7 +49,7 @@ uint8_t *metabuf;
 }
 
 int __ham_31_hash(dbp, real_name, flags, fhp, h, dirtyp)
-struct __db *dbp;
+struct db *dbp;
 char *real_name;
 uint32_t flags;
 DB_FH *fhp;
@@ -60,7 +60,7 @@ int *dirtyp;
 }
 
 int __ham_31_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
-struct __db *dbp;
+struct db *dbp;
 char *real_name;
 uint32_t flags;
 DB_FH *fhp;
@@ -71,7 +71,7 @@ int *dirtyp;
 }
 
 int __ham_46_hash(dbp, real_name, flags, fhp, h, dirtyp)
-struct __db *dbp;
+struct db *dbp;
 char *real_name;
 uint32_t flags;
 DB_FH *fhp;
@@ -82,7 +82,7 @@ int *dirtyp;
 }
 
 int __ham_46_hashmeta(dbp, real_name, flags, fhp, h, dirtyp)
-struct __db *dbp;
+struct db *dbp;
 char *real_name;
 uint32_t flags;
 DB_FH *fhp;
@@ -119,13 +119,13 @@ DBC *dbc;
 }
 
 int __ham_db_close(dbp)
-struct __db *dbp;
+struct db *dbp;
 {
     return 0;
 }
 
 int __ham_db_create(dbp)
-struct __db *dbp;
+struct db *dbp;
 {
     return 0;
 }
@@ -145,16 +145,16 @@ DB_DISTAB *dtabp;
 }
 
 int __ham_meta2pgset(dbp, vdp, hmeta, pgset)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 HMETA *hmeta;
-struct __db *pgset;
+struct db *pgset;
 {
     return (__db_no_hash_am(dbp->env));
 }
 
 int __ham_metachk(dbp, name, hashm)
-struct __db *dbp;
+struct db *dbp;
 const char *name;
 HMETA *hashm;
 {
@@ -189,7 +189,7 @@ void *info;
 }
 
 int __ham_new_file(dbp, ip, txn, fhp, name)
-struct __db *dbp;
+struct db *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 DB_FH *fhp;
@@ -199,7 +199,7 @@ const char *name;
 }
 
 int __ham_new_subdb(mdbp, dbp, ip, txn)
-struct __db *mdbp, *dbp;
+struct db *mdbp, *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 {
@@ -207,7 +207,7 @@ DB_TXN *txn;
 }
 
 int __ham_open(dbp, ip, txn, name, base_pgno, flags)
-struct __db *dbp;
+struct db *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 const char *name;
@@ -218,7 +218,7 @@ uint32_t flags;
 }
 
 int __ham_pgin(dbp, pg, pp, cookie)
-struct __db *dbp;
+struct db *dbp;
 db_pgno_t pg;
 void *pp;
 DBT *cookie;
@@ -227,7 +227,7 @@ DBT *cookie;
 }
 
 int __ham_pgout(dbp, pg, pp, cookie)
-struct __db *dbp;
+struct db *dbp;
 db_pgno_t pg;
 void *pp;
 DBT *cookie;
@@ -247,7 +247,7 @@ DBC *dbc;
 }
 
 int __ham_reclaim(dbp, ip, txn, flags)
-struct __db *dbp;
+struct db *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 uint32_t flags;
@@ -256,7 +256,7 @@ uint32_t flags;
 }
 
 int __ham_salvage(dbp, vdp, pgno, h, handle, callback, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 db_pgno_t pgno;
 PAGE *h;
@@ -290,7 +290,7 @@ uint32_t *countp;
 }
 
 int __ham_vrfy(dbp, vdp, h, pgno, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 PAGE *h;
 db_pgno_t pgno;
@@ -306,13 +306,13 @@ HMETA *m;
 uint32_t thisbucket;
 db_pgno_t pgno;
 uint32_t flags;
-uint32_t (*hfunc)(struct __db *, const void *, uint32_t);
+uint32_t (*hfunc)(struct db *, const void *, uint32_t);
 {
     return (__db_no_hash_am(dbc->dbp->env));
 }
 
 int __ham_vrfy_meta(dbp, vdp, m, pgno, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 HMETA *m;
 db_pgno_t pgno;
@@ -322,7 +322,7 @@ uint32_t flags;
 }
 
 int __ham_vrfy_structure(dbp, vdp, meta_pgno, flags)
-struct __db *dbp;
+struct db *dbp;
 VRFY_DBINFO *vdp;
 db_pgno_t meta_pgno;
 uint32_t flags;

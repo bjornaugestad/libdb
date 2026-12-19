@@ -64,7 +64,7 @@ typedef struct {
     datatype  type;				/* Data type */
 
     int	  indx;				/* Indexed */
-    struct __db	 *secondary;			/* Secondary index handle */
+    struct db	 *secondary;			/* Secondary index handle */
 
 #define	FIELD_OFFSET(field)	((size_t)(&(((DbRecord *)0)->field)))
     size_t	  offset;			/* DbRecord field offset */
@@ -73,7 +73,7 @@ typedef struct {
 /*
  * Globals
  */
-extern struct __db	 *db;				/* Primary database */
+extern struct db	 *db;				/* Primary database */
 extern DbField	  fieldlist[];			/* Field list */
 extern DB_ENV	 *dbenv;			/* Database environment */
 extern char	 *progname;			/* Program name */

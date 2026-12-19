@@ -21,7 +21,7 @@
 /*
  *	Upgrade the database from version 4/5 to version 6.
  */
-int __ham_30_hashmeta(struct __db *dbp, char *real_name, uint8_t * obuf)
+int __ham_30_hashmeta(struct db *dbp, char *real_name, uint8_t * obuf)
 {
     HMETA30 newmeta;
     uint32_t fillf, i, maxb, max_entry, nelem;
@@ -100,7 +100,7 @@ int __ham_30_hashmeta(struct __db *dbp, char *real_name, uint8_t * obuf)
  *	Make sure that all hash pages belonging to the current
  *	hash doubling are within the bounds of the file.
  */
-int __ham_30_sizefix(struct __db *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
+int __ham_30_sizefix(struct db *dbp, DB_FH * fhp, char *realname, uint8_t * metabuf)
 {
     uint8_t buf[DB_MAX_PGSIZE];
     db_pgno_t last_actual, last_desired;
@@ -147,7 +147,7 @@ int __ham_30_sizefix(struct __db *dbp, DB_FH * fhp, char *realname, uint8_t * me
 /*
  *	Upgrade the database from version 6 to version 7.
  */
-int __ham_31_hashmeta(struct __db *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
+int __ham_31_hashmeta(struct db *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
     uint32_t flags, DB_FH * fhp __attribute__((unused)), PAGE * h, int *dirtyp)
 {
 
@@ -185,7 +185,7 @@ int __ham_31_hashmeta(struct __db *dbp __attribute__((unused)), char *real_name 
 /*
  *	Upgrade the database hash leaf pages.
  */
-int __ham_31_hash(struct __db *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
+int __ham_31_hash(struct db *dbp, char *real_name, uint32_t flags, DB_FH * fhp, PAGE * h, int *dirtyp)
 {
     HKEYDATA *hk;
     db_pgno_t pgno, tpgno;
@@ -213,7 +213,7 @@ int __ham_31_hash(struct __db *dbp, char *real_name, uint32_t flags, DB_FH * fhp
 /*
  *	Upgrade the database from version 8 to version 9.
  */
-int __ham_46_hashmeta(struct __db *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
+int __ham_46_hashmeta(struct db *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
     uint32_t flags __attribute__((unused)), DB_FH * fhp __attribute__((unused)), PAGE * h,
     int *dirtyp)
 {
@@ -232,7 +232,7 @@ int __ham_46_hashmeta(struct __db *dbp __attribute__((unused)), char *real_name 
  *	From version 8 databases to version 9.
  *	Involves sorting leaf pages, no format change.
  */
-int __ham_46_hash(struct __db *dbp, char *real_name __attribute__((unused)),
+int __ham_46_hash(struct db *dbp, char *real_name __attribute__((unused)),
     uint32_t flags __attribute__((unused)), DB_FH * fhp __attribute__((unused)), PAGE * h,
     int *dirtyp)
 {

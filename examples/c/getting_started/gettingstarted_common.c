@@ -11,7 +11,7 @@
 
 #include "gettingstarted_common.h"
 
-int get_item_name(struct __db *, const DBT *, const DBT *, DBT *);
+int get_item_name(struct db *, const DBT *, const DBT *, DBT *);
 
 /*
  * Used to extract an inventory item's name from an
@@ -19,7 +19,7 @@ int get_item_name(struct __db *, const DBT *, const DBT *, DBT *);
  * keys for secondary database records.
  */
 int
-get_item_name(struct __db *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
+get_item_name(struct db *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 {
     unsigned int offset;
 
@@ -54,15 +54,15 @@ get_item_name(struct __db *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 
 /* Opens a database */
 int
-open_database(struct __db **dbpp, const char *file_name,
+open_database(struct db **dbpp, const char *file_name,
   const char *program_name, FILE *error_file_pointer,
   int is_secondary)
 {
-    struct __db *dbp;    /* For convenience */
+    struct db *dbp;    /* For convenience */
     uint32_t open_flags;
     int ret;
 
-    /* Initialize the struct __db handle */
+    /* Initialize the struct db handle */
     ret = db_create(&dbp, NULL, 0);
     if (ret != 0) {
     fprintf(error_file_pointer, "%s: %s\n", program_name,
@@ -189,19 +189,19 @@ set_db_filenames(STOCK_DBS *my_stock)
 {
     size_t size;
 
-    /* Create the Inventory struct __db file name */
+    /* Create the Inventory struct db file name */
     size = strlen(my_stock->db_home_dir) + strlen(INVENTORYDB) + 1;
     my_stock->inventory_db_name = malloc(size);
     snprintf(my_stock->inventory_db_name, size, "%s%s",
       my_stock->db_home_dir, INVENTORYDB);
 
-    /* Create the Vendor struct __db file name */
+    /* Create the Vendor struct db file name */
     size = strlen(my_stock->db_home_dir) + strlen(VENDORDB) + 1;
     my_stock->vendor_db_name = malloc(size);
     snprintf(my_stock->vendor_db_name, size, "%s%s",
       my_stock->db_home_dir, VENDORDB);
 
-    /* Create the itemname struct __db file name */
+    /* Create the itemname struct db file name */
     size = strlen(my_stock->db_home_dir) + strlen(ITEMNAMEDB) + 1;
     my_stock->itemname_db_name = malloc(size);
     snprintf(my_stock->itemname_db_name, size, "%s%s",

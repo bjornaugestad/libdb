@@ -62,7 +62,7 @@
  */
 int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
-    struct __db dummydb, *dbp;
+    struct db dummydb, *dbp;
     DB_LSN not_used;
     size_t sum_len;
     int is_hmac, ret;
@@ -83,7 +83,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 
     ret = is_hmac = 0;
     uint8_t *chksum = NULL;
-    memset(&dummydb, 0, sizeof(struct __db));
+    memset(&dummydb, 0, sizeof(struct db));
     dbp = &dummydb;
     dbp->dbenv = dbenv;
     dbp->env = env;
@@ -214,7 +214,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
  */
 int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 {
-    struct __db dummydb, *dbp;
+    struct db dummydb, *dbp;
 
     /* See __db_pgin: a page swap needs a valid DB_PGINFO cookie. */
     if (cookie == NULL || cookie->data == NULL || cookie->size < sizeof(DB_PGINFO))
@@ -223,7 +223,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
     ENV *env = dbenv->env;
     PAGE *pagep = (PAGE *)pp;
 
-    memset(&dummydb, 0, sizeof(struct __db));
+    memset(&dummydb, 0, sizeof(struct db));
     dbp = &dummydb;
     dbp->dbenv = dbenv;
     dbp->env = env;
@@ -296,7 +296,7 @@ int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 /*
  *      Utility function to decrypt a db page.
  */
-int __db_decrypt_pg(ENV *env, struct __db *dbp, PAGE *pagep)
+int __db_decrypt_pg(ENV *env, struct db *dbp, PAGE *pagep)
 {
     size_t pg_len, pg_off;
 
@@ -345,7 +345,7 @@ int __db_decrypt_pg(ENV *env, struct __db *dbp, PAGE *pagep)
 /*
  *	Utility function to encrypt and checksum a db page.
  */
-int __db_encrypt_and_checksum_pg(ENV *env, struct __db *dbp, PAGE *pagep)
+int __db_encrypt_and_checksum_pg(ENV *env, struct db *dbp, PAGE *pagep)
 {
     int ret;
     size_t pg_off, pg_len, sum_len;
@@ -441,7 +441,7 @@ void __db_metaswap(PAGE *pg)
 /*
  *	Byteswap an ordinary database page.
  */
-int __db_byteswap(struct __db *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
+int __db_byteswap(struct db *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pgin)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
@@ -648,7 +648,7 @@ out:
  *	where the page may be split into separate header and data parts.  In
  *	that case, pdata is not NULL we reconsitute
  */
-int __db_pageswap(ENV *env, struct __db *dbp, void *pp, size_t len, DBT *pdata, int pgin)
+int __db_pageswap(ENV *env, struct db *dbp, void *pp, size_t len, DBT *pdata, int pgin)
 {
     db_pgno_t pg;
     size_t pgsize;

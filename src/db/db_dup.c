@@ -27,7 +27,7 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
     db_indx_t cnt, *inp, offset;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
     DB_ASSERT(dbp->env, indx < page_get_entries(pagep));
 
@@ -73,7 +73,7 @@ int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
     DBT ldbt;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     if (DBC_LOGGING(dbc)) {
         ldbt.data = p_entry(dbp, pagep, indx);
@@ -96,7 +96,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
     BKEYDATA bk;
     DBT thdr;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
 
@@ -137,7 +137,7 @@ int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, 
 {
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     MPOOLFILE *mpf = dbp->mpf->mfp;
     /*
      * Put a single item onto a page.  The logic figuring out where to

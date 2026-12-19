@@ -17,7 +17,7 @@ int b_open(int argc, char *argv[])
     extern char *optarg;
     extern int optind;
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBTYPE type;
     int ch, i, count;
     char *fname, *dbname, *ts;

@@ -132,7 +132,7 @@ doloop(dbenv, global)
     DB_ENV *dbenv;
     GLOBAL *global;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT cmdargs[REPCMD_MAX_DBT];
     char buf[BUFSIZE];
     int cmd, ndbt, ret;
@@ -470,7 +470,7 @@ get_op(dbenv, chan, global, reqdbts, ndbt)
     DBT *reqdbts;
     uint32_t ndbt;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT *key, reply[REPCMD_MAX_DBT];
     DB_TXN *txn;
     uint32_t i, resp_ndbt;
@@ -550,7 +550,7 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
     DBT *reqdbts;
     uint32_t ndbt;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT *data, *key;
     DBT reply[REPCMD_MAX_DBT];
     DB_TXN *txn;
@@ -679,9 +679,9 @@ process_reply(dbenv, cmd, resp)
     ret = 0;
 
     if (cmd == REPCMD_GET)
-        cmdstr = "struct __db->get";
+        cmdstr = "struct db->get";
     else
-        cmdstr = "struct __db->put";
+        cmdstr = "struct db->put";
 
     DB_MULTIPLE_INIT(p, resp);
     /*

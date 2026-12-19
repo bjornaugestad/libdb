@@ -16,9 +16,9 @@
  *
  * test_sim_hash_crash.c --
  *	Access-method crash/recover scenario for DB_HASH: commit N durable
- *	txns into a hash struct __db, crash mid-uncommitted-txn (dropping every
+ *	txns into a hash struct db, crash mid-uncommitted-txn (dropping every
  *	un-fsync'd byte via the write-back model), recover, and assert every
- *	committed record survived, the uncommitted one did not, and the struct __db
+ *	committed record survived, the uncommitted one did not, and the struct db
  *	verifies clean.
  *
  *	Build/run (from build_unix, after configure --enable-dst):
@@ -41,10 +41,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-struct __db **dbp;
+struct db **dbp;
 int create;
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -62,7 +62,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -118,7 +118,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x4A54;
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, mismatch = 0, saw_uncommitted = 0;

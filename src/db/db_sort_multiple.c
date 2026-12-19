@@ -19,7 +19,7 @@
  *	Use the comparison functions from db to compare akey and bkey, and if
  *	DB_DUPSORT adata and bdata.
  */
-int __db_compare_both(struct __db *db, const DBT *akey, const DBT *adata, const DBT *bkey, const DBT *bdata)
+int __db_compare_both(struct db *db, const DBT *akey, const DBT *adata, const DBT *bkey, const DBT *bdata)
 {
 
     BTREE *t = (BTREE *)db->bt_internal;
@@ -80,7 +80,7 @@ int __db_compare_both(struct __db *db, const DBT *akey, const DBT *adata, const 
  *	The quicksort implementation for __db_sort_multiple() and
  *	__db_sort_multiple_key().
  */
-static int __db_quicksort(struct __db *db, DBT *key, DBT *data, uint32_t *kstart, uint32_t *kend,
+static int __db_quicksort(struct db *db, DBT *key, DBT *data, uint32_t *kstart, uint32_t *kend,
     uint32_t *dstart, uint32_t *dend, uint32_t size)
 {
     int ret, cmp;
@@ -272,7 +272,7 @@ error:
  *	Uses an in-place quicksort algorithm, with median of three for the pivot
  *	point.
  */
-int __db_sort_multiple(struct __db *db, DBT *key, DBT *data, uint32_t flags)
+int __db_sort_multiple(struct db *db, DBT *key, DBT *data, uint32_t flags)
 {
     uint32_t *kstart, *kend, *dstart, *dend;
 
@@ -301,6 +301,6 @@ int __db_sort_multiple(struct __db *db, DBT *key, DBT *data, uint32_t flags)
 
         return (__db_quicksort(db, key, key, kstart, kend, kstart - 2, kend - 2, 4));
     default:
-        return (__db_ferr(db->env, "struct __db->sort_multiple", 0));
+        return (__db_ferr(db->env, "struct db->sort_multiple", 0));
     }
 }

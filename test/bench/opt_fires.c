@@ -56,7 +56,7 @@ extern uint32_t __bam_opt_invalid;
 extern uint32_t __bam_opt_bailouts;
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static volatile int stop, go;
 static unsigned g_nkeys;
 static unsigned long long g_reads, g_hits, g_mismatch, g_readerr;

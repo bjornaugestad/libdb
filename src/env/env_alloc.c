@@ -42,7 +42,7 @@ typedef struct __alloc_layout {
     SH_TAILQ_HEAD(__addrq) addrq; /* Sorted by address */
 
     /*
-     * A perfect Berkeley struct __db application does little allocation because
+     * A perfect Berkeley struct db application does little allocation because
      * most things are allocated on startup and never free'd.  This is
      * true even for the cache, because we don't free and re-allocate
      * the memory associated with a cache buffer when swapping a page

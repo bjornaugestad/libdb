@@ -18,7 +18,7 @@
  *	Access-method crash/recover scenario for DB_QUEUE (fixed-length
  *	records): enqueue N records in durable txns, crash mid-uncommitted
  *	enqueue (dropping every un-fsync'd byte), recover, and assert every
- *	committed record survived, the uncommitted one did not, and the struct __db
+ *	committed record survived, the uncommitted one did not, and the struct db
  *	verifies clean.
  *
  *	Build/run (from build_unix, after configure --enable-dst):
@@ -44,10 +44,10 @@ char *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-struct __db **dbp;
+struct db **dbp;
 int create;
 {
-    struct __db *db;
+    struct db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -66,7 +66,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     db_recno_t recno;
@@ -122,7 +122,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x9EE;
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     db_recno_t recno;
     char vbuf[RECLEN];

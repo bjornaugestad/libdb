@@ -15,7 +15,7 @@
 
 #if DB_VERSION_MAJOR > 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR > 0
 /*
- * The in-memory tests don't run on early releases of Berkeley struct __db.
+ * The in-memory tests don't run on early releases of Berkeley struct db.
  */
 #undef MEGABYTE
 #define MEGABYTE (1024 * 1024)
@@ -39,7 +39,7 @@ static void op_ds(unsigned int ops, int update)
 {
     DB_ENV *dbenv;
     char *letters = "abcdefghijklmnopqrstuvwxuz";
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     char *keybuf, *databuf;
     DB_MPOOL_STAT *gsp;
@@ -90,7 +90,7 @@ static void op_ds(unsigned int ops, int update)
 static void op_ds_bulk(unsigned int ops, unsigned int *totalp)
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc;
     DBT key, data;
     uint32_t len, klen;
@@ -165,7 +165,7 @@ static void op_ds_bulk(unsigned int ops, unsigned int *totalp)
 
 static void op_tds(unsigned int ops, int update, uint32_t env_flags, uint32_t log_flags)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     DB_ENV *dbenv;
     DB_MPOOL_STAT *gsp;

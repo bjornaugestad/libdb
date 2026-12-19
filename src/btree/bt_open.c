@@ -64,7 +64,7 @@
 /*
  *	Open a btree.
  */
-int __bam_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
+int __bam_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
 
@@ -99,7 +99,7 @@ int __bam_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
     return (__bam_read_root(dbp, ip, txn, base_pgno, flags));
 }
 
-int __bam_metachk(struct __db *dbp, const char *name, BTMETA *btm)
+int __bam_metachk(struct db *dbp, const char *name, BTMETA *btm)
 {
     int ret;
 
@@ -136,7 +136,7 @@ int __bam_metachk(struct __db *dbp, const char *name, BTMETA *btm)
      * Check application info against metadata info, and set info, flags,
      * and type based on metadata info.
      */
-    if ((ret = __db_fchk(env, "struct __db->open", btm->dbmeta.flags, BTM_MASK)) != 0)
+    if ((ret = __db_fchk(env, "struct db->open", btm->dbmeta.flags, BTM_MASK)) != 0)
         return ret;
 
     if (f_isset((&btm->dbmeta)->flags, BTM_RECNO)) {
@@ -166,7 +166,7 @@ int __bam_metachk(struct __db *dbp, const char *name, BTMETA *btm)
             goto wrong_type;
         f_set(&dbp->flags, DB_AM_RECNUM);
 
-        if ((ret = __db_fcchk(env, "struct __db->open", dbp->flags, DB_AM_DUP, DB_AM_RECNUM)) != 0)
+        if ((ret = __db_fcchk(env, "struct db->open", dbp->flags, DB_AM_DUP, DB_AM_RECNUM)) != 0)
             return ret;
     } else if (f_isset(dbp->flags, DB_AM_RECNUM)) {
         __db_errx(env,
@@ -267,7 +267,7 @@ wrong_type:
 /*
  *	Read the root page and check a tree.
  */
-int __bam_read_root(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags __attribute__((unused)))
+int __bam_read_root(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgno, uint32_t flags __attribute__((unused)))
 {
     DBC *dbc;
     DB_LOCK metalock;
@@ -294,7 +294,7 @@ int __bam_read_root(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t
     /*
      * If the magic number is set, the tree has been created.  Correct
      * any fields that may not be right.  Note, all of the local flags
-     * were set by struct __db->open.
+     * were set by struct db->open.
      *
      * Otherwise, we'd better be in recovery or abort, in which case the
      * metadata page will be created/initialized elsewhere.
@@ -357,7 +357,7 @@ err: /* Put the metadata page back. */
  * Initialize a btree meta-data page.  The following fields may need
  * to be updated later: last_pgno, root.
  */
-static void __bam_init_meta(struct __db *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
+static void __bam_init_meta(struct db *dbp, BTMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 {
     BTREE *t;
 #ifdef HAVE_PARTITION
@@ -427,7 +427,7 @@ static void __bam_init_meta(struct __db *dbp, BTMETA *meta, db_pgno_t pgno, DB_L
  * memory or calls __memp_fget), 2) the initialization, and 3) the "put page"
  * chunk which either does a fop write or an __memp_fput.
  */
-int __bam_new_file(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
+int __bam_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
     DB_LSN lsn;
@@ -541,7 +541,7 @@ err:
 /*
  *	Create a metadata page and a root page for a new btree.
  */
-int __bam_new_subdb(struct __db *mdbp, struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
+int __bam_new_subdb(struct db *mdbp, struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DB_LOCK metalock;
     int ret, t_ret;

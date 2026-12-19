@@ -10,7 +10,7 @@
  * Deterministic Simulation Testing (DST) for libdb.
  *
  * test_sim_stale_meta.c --
- *	Stale-read of a real struct __db METADATA page after it was overwritten,
+ *	Stale-read of a real struct db METADATA page after it was overwritten,
  *	driven through the actual libdb OS seam.  A DB_CHKSUM btree is grown
  *	through enough page allocations that its meta page (page 0: root
  *	pgno, free list, last-pgno, LSN) is rewritten several times, each
@@ -76,7 +76,7 @@ uint64_t seed;
 int *out_reopen_ok;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
@@ -127,7 +127,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x57A1E4E7Aull;
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, ok, correct = 0, detected = 0, silent_bad = 0;

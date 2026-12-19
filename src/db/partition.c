@@ -36,9 +36,9 @@ static char *Alloc_err = DB_STR_A("0644", "Partition open failed to allocate %d 
  * we use this structure to pass the DBP and compare function.
  */
 struct key_sort {
-    struct __db *dbp;
+    struct db *dbp;
     DBT *key;
-    int (*compare)(struct __db *, const DBT *, const DBT *);
+    int (*compare)(struct db *, const DBT *, const DBT *);
 };
 
 /*
@@ -47,11 +47,11 @@ struct key_sort {
  *	DBC_PARTITIONED -- the subcursors are not.
  *	DBC_OWN_LID -- the arg dbc owns the lock id.
  *	DBC_WRITECURSOR DBC_WRITER -- CDS locking happens on
- *				the whole struct __db, not the partition.
+ *				the whole struct db, not the partition.
  */
 #define GET_PART_CURSOR(dbc, new_dbc, part_id)                                                     \
     do {                                                                                           \
-        struct __db *__part_dbp;                                                                            \
+        struct db *__part_dbp;                                                                            \
         __part_dbp = part->handles[part_id];                                                       \
         if ((ret = __db_cursor_int(__part_dbp, (dbc)->thread_info, (dbc)->txn, __part_dbp->type,   \
                                    PGNO_INVALID, 0, (dbc)->locker, &new_dbc)) != 0)                \
@@ -63,11 +63,11 @@ struct key_sort {
 /*
  * Search for the correct partition.
  */
-static inline void __part_search( struct __db *dbp, DB_PARTITION *part, DBT *key, uint32_t *part_idp)
+static inline void __part_search( struct db *dbp, DB_PARTITION *part, DBT *key, uint32_t *part_idp)
 {
     db_indx_t base, indx, limit;
     int cmp;
-    int (*func)(struct __db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const DBT *, const DBT *);
 
     DB_ASSERT(dbp->env, part->nparts != 0);
 
@@ -92,7 +92,7 @@ static inline void __part_search( struct __db *dbp, DB_PARTITION *part, DBT *key
  * Called when the meta data page is read in during database open or
  * when partition keys or a callback are set.
  */
-int __partition_init( struct __db *dbp, uint32_t flags)
+int __partition_init( struct db *dbp, uint32_t flags)
 {
     DB_PARTITION *part;
     int ret;
@@ -129,12 +129,12 @@ int __partition_init( struct __db *dbp, uint32_t flags)
  * This routine must be called prior to creating the database.
  */
 
-int __partition_set(struct __db *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(struct __db *, DBT *key))
+int __partition_set(struct db *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(struct db *, DBT *key))
 {
     DB_PARTITION *part;
     int ret;
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_partition");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_partition");
     ENV *env = dbp->dbenv->env;
 
     if (parts < 2) {
@@ -170,14 +170,14 @@ bad:
  *	Set the directories for creating the partition databases.
  * They must be in the environment.
  */
-int __partition_set_dirs(struct __db *dbp, const char **dirp)
+int __partition_set_dirs(struct db *dbp, const char **dirp)
 {
     DB_PARTITION *part;
     int i, ret;
     const char **dir;
     char *cp, **part_dirs, **pd;
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_partition_dirs");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_partition_dirs");
     DB_ENV *dbenv = dbp->dbenv;
     ENV *env = dbp->env;
 
@@ -248,10 +248,10 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
     uint8_t *dd;
     struct key_sort *ks = NULL;
     int have_keys, ret;
-    int (*compare)(struct __db *, const DBT *, const DBT *);
+    int (*compare)(struct db *, const DBT *, const DBT *);
     void *dp;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     /* Need to just read the main database. */
@@ -393,7 +393,7 @@ err:
  * Check for a consistent meta data page and parameters when opening a
  * partitioned database.
  */
-static int __partition_chk_meta(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
+static int __partition_chk_meta(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DB_LOCK metalock;
     int ret, t_ret;
@@ -494,10 +494,10 @@ err: /* Put the metadata page back. */
 /*
  *	Open/create a partitioned database.
  */
-int __partition_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, DBTYPE type,
+int __partition_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, DBTYPE type,
     uint32_t flags, int mode, int do_open)
 {
-    struct __db *part_db;
+    struct db *part_db;
     DBC *dbc;
     uint32_t cq_i, part_id;
     int ret;
@@ -605,7 +605,7 @@ err:
 /*
  *	Get the partition callback function.
  */
-int __partition_get_callback(struct __db *dbp, uint32_t *parts, uint32_t (**callback)(struct __db *, DBT *key))
+int __partition_get_callback(struct db *dbp, uint32_t *parts, uint32_t (**callback)(struct db *, DBT *key))
 {
 
     DB_PARTITION *part = dbp->p_internal;
@@ -623,7 +623,7 @@ int __partition_get_callback(struct __db *dbp, uint32_t *parts, uint32_t (**call
 /*
  *	Get partition keys.
  */
-int __partition_get_keys(struct __db *dbp, uint32_t *parts, DBT **keys)
+int __partition_get_keys(struct db *dbp, uint32_t *parts, DBT **keys)
 {
 
     DB_PARTITION *part = dbp->p_internal;
@@ -641,7 +641,7 @@ int __partition_get_keys(struct __db *dbp, uint32_t *parts, DBT **keys)
 /*
  *	Get partition dirs.
  */
-int __partition_get_dirs( struct __db *dbp, const char ***dirpp)
+int __partition_get_dirs( struct db *dbp, const char ***dirpp)
 {
     DB_PARTITION *part;
     uint32_t i;
@@ -736,7 +736,7 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ignore_lease, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
@@ -770,7 +770,7 @@ static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     DBC *new_dbc;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
     uint32_t part_id = cp->part_id;
     DB_PARTITION *part = dbp->p_internal;
@@ -884,7 +884,7 @@ int __partc_get( DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     int ret, retry, search;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     PART_CURSOR *cp = (PART_CURSOR *)dbc->internal;
     DBC *orig_dbc = cp->sub_cursor;
     DB_PARTITION *part = dbp->p_internal;
@@ -1010,9 +1010,9 @@ err:
 /*
  *	Close a partitioned database.
  */
-int __partition_close( struct __db *dbp, DB_TXN *txn, uint32_t flags)
+int __partition_close( struct db *dbp, DB_TXN *txn, uint32_t flags)
 {
-    struct __db **pdbp;
+    struct db **pdbp;
     DB_PARTITION *part;
     uint32_t i;
     int ret, t_ret;
@@ -1039,9 +1039,9 @@ int __partition_close( struct __db *dbp, DB_TXN *txn, uint32_t flags)
 /*
  *	Sync a partitioned database.
  */
-int __partition_sync(struct __db *dbp)
+int __partition_sync(struct db *dbp)
 {
-    struct __db **pdbp;
+    struct db **pdbp;
     uint32_t i;
     int ret, t_ret;
 
@@ -1065,7 +1065,7 @@ int __partition_sync(struct __db *dbp)
  */
 int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
 {
-    struct __db *dbp, **pdbp;
+    struct db *dbp, **pdbp;
     DB_BTREE_STAT *fsp, *bsp;
 #ifdef HAVE_HASH
     DB_HASH_STAT *hfsp, *hsp;
@@ -1161,9 +1161,9 @@ int __part_truncate( DBC *dbc, uint32_t *countp)
     uint32_t count, i;
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_PARTITION *part = dbp->p_internal;
-    struct __db **pdbp = part->handles;
+    struct db **pdbp = part->handles;
     ret = 0;
 
     if (countp != NULL)
@@ -1185,7 +1185,7 @@ int __part_truncate( DBC *dbc, uint32_t *countp)
         case DB_QUEUE:
         case DB_UNKNOWN:
         default:
-            ret = __db_unknown_type(dbp->env, "struct __db->truncate", dbp->type);
+            ret = __db_unknown_type(dbp->env, "struct db->truncate", dbp->type);
             count = 0;
             break;
         }
@@ -1201,12 +1201,12 @@ int __part_truncate( DBC *dbc, uint32_t *countp)
 /*
  * compact a partitioned database.
  */
-int __part_compact( struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags, DBT *end)
+int __part_compact( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags, DBT *end)
 {
     uint32_t i;
 
     DB_PARTITION *part = dbp->p_internal;
-    struct __db **pdbp = part->handles;
+    struct db **pdbp = part->handles;
     int ret = 0;
 
     for (i = 0; ret == 0 && i < part->nparts; i++, pdbp++) {
@@ -1228,12 +1228,12 @@ int __part_compact( struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *star
 /*
  *	reset the lsns on each partition.
  */
-int __part_lsn_reset( struct __db *dbp, DB_THREAD_INFO *ip)
+int __part_lsn_reset( struct db *dbp, DB_THREAD_INFO *ip)
 {
     uint32_t i;
 
     DB_PARTITION *part = dbp->p_internal;
-    struct __db **pdbp = part->handles;
+    struct db **pdbp = part->handles;
     int ret = 0;
 
     for (i = 0; ret == 0 && i < part->nparts; i++, pdbp++)
@@ -1439,9 +1439,9 @@ err:
 /*
  *	Remove/Rename method for a partitioned database.
  */
-static int __part_rr( struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname, uint32_t flags)
+static int __part_rr( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname, uint32_t flags)
 {
-    struct __db **pdbp, *ptmpdbp, *tmpdbp;
+    struct db **pdbp, *ptmpdbp, *tmpdbp;
     uint32_t i;
     int ret, t_ret;
     char *np;
@@ -1519,7 +1519,7 @@ err: /*
 /*
  *	Remove method for a partitioned database.
  */
-int __part_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
+int __part_remove(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
                   const char *subdb, uint32_t flags)
 {
     return (__part_rr(dbp, ip, txn, name, subdb, NULL, flags));
@@ -1528,7 +1528,7 @@ int __part_remove(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
 /*
  *	Rename method for a partitioned database.
  */
-int __part_rename( struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname)
+int __part_rename( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, const char *subdb, const char *newname)
 {
     return (__part_rr(dbp, ip, txn, name, subdb, newname, 0));
 }
@@ -1537,10 +1537,10 @@ int __part_rename( struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char
 /*
  *	Verify a partitioned database.
  */
-int __part_verify( struct __db *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, int (*callback)(void *, const void *), uint32_t flags)
+int __part_verify( struct db *dbp, VRFY_DBINFO *vdp, const char *fname, void *handle, int (*callback)(void *, const void *), uint32_t flags)
 {
     BINTERNAL *lp, *rp;
-    struct __db **pdbp;
+    struct db **pdbp;
     DB_PARTITION *part;
     DBT *key;
     uint32_t i;
@@ -1633,9 +1633,9 @@ err:
 /*
  * copy all partitions for testing purposes.
  */
-int __part_testdocopy(struct __db *dbp, const char *name)
+int __part_testdocopy(struct db *dbp, const char *name)
 {
-    struct __db **pdbp;
+    struct db **pdbp;
     DB_PARTITION *part;
     uint32_t i;
     int ret;
@@ -1654,7 +1654,7 @@ int __part_testdocopy(struct __db *dbp, const char *name)
 #endif
 #else
 /*
- *	Error when a Berkeley struct __db build doesn't include partitioning.
+ *	Error when a Berkeley struct db build doesn't include partitioning.
  */
 int __db_no_partition(ENV *env)
 {
@@ -1668,7 +1668,7 @@ int __db_no_partition(ENV *env)
  * This routine must be called prior to creating the database.
  */
 
-int __partition_set( struct __db *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(struct __db *, DBT *key))
+int __partition_set( struct db *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(struct db *, DBT *key))
 {
     return (__db_no_partition(dbp->env));
 }
@@ -1677,7 +1677,7 @@ int __partition_set( struct __db *dbp, uint32_t parts, DBT *keys, uint32_t (*cal
  *	Set the partition callback function.  This routine must be called
  * prior to opening a partition database that requires a function.
  */
-int __partition_get_callback(struct __db *dbp, uint32_t *parts, uint32_t (**callback)(struct __db *, DBT *key))
+int __partition_get_callback(struct db *dbp, uint32_t *parts, uint32_t (**callback)(struct db *, DBT *key))
 {
     return (__db_no_partition(dbp->env));
 }
@@ -1685,7 +1685,7 @@ int __partition_get_callback(struct __db *dbp, uint32_t *parts, uint32_t (**call
 /*
  *	Get partition dirs.
  */
-int __partition_get_dirs(struct __db *dbp, const char ***dirpp)
+int __partition_get_dirs(struct db *dbp, const char ***dirpp)
 {
     return (__db_no_partition(dbp->env));
 }
@@ -1693,7 +1693,7 @@ int __partition_get_dirs(struct __db *dbp, const char ***dirpp)
 /*
  *	Get partition keys.
  */
-int __partition_get_keys( struct __db *dbp, uint32_t *parts, DBT **keys)
+int __partition_get_keys( struct db *dbp, uint32_t *parts, DBT **keys)
 {
     return (__db_no_partition(dbp->env));
 }
@@ -1702,7 +1702,7 @@ int __partition_get_keys( struct __db *dbp, uint32_t *parts, DBT **keys)
  * Called when the meta data page is read in during database open or
  * when partition keys or a callback are set.
  */
-int __partition_init( struct __db *dbp, uint32_t flags)
+int __partition_init( struct db *dbp, uint32_t flags)
 {
     return (__db_no_partition(dbp->env));
 }
@@ -1719,7 +1719,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
  *	Set the directories for creating the partition databases.
  * They must be in the environment.
  */
-int __partition_set_dirs(struct __db *dbp, const char **dirp)
+int __partition_set_dirs(struct db *dbp, const char **dirp)
 {
     return (__db_no_partition(dbp->env));
 }

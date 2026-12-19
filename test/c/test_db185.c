@@ -17,11 +17,11 @@
 
 void err(char *);
 int mycmp(const DBT *, const DBT *);
-void ops(struct __db *, int);
+void ops(struct db *, int);
 
 int main()
 {
-    struct __db *dbp;
+    struct db *dbp;
     HASHINFO h_info;
     BTREEINFO b_info;
     RECNOINFO r_info;
@@ -76,7 +76,7 @@ int mycmp(a, b) const DBT *a, *b;
     return ((long)a->size - (long)b->size);
 }
 
-void ops(dbp, type) struct __db *dbp;
+void ops(dbp, type) struct db *dbp;
 int type;
 {
     FILE *outfp;
@@ -88,7 +88,7 @@ int type;
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
 
-    for (i = 1; i < 100; ++i) { /* Test struct __db->put. */
+    for (i = 1; i < 100; ++i) { /* Test struct db->put. */
         sprintf(buf, "abc_%d_efg", i);
         if (type == DB_RECNO) {
             recno = i;
@@ -102,10 +102,10 @@ int type;
         data.data = buf;
         data.size = strlen(buf);
         if (dbp->put(dbp, &key, &data, 0))
-            err("struct __db->put");
+            err("struct db->put");
     }
 
-    if (type == DB_RECNO) { /* Test struct __db->get. */
+    if (type == DB_RECNO) { /* Test struct db->get. */
         recno = 97;
         key.data = &recno;
         key.size = sizeof(recno);
@@ -115,11 +115,11 @@ int type;
     }
     sprintf(buf, "abc_%d_efg", 97);
     if (dbp->get(dbp, &key, &data, 0) != 0)
-        err("struct __db->get");
+        err("struct db->get");
     if (memcmp(data.data, buf, strlen(buf)))
-        err("struct __db->get: wrong data returned");
+        err("struct db->get: wrong data returned");
 
-    if (type == DB_RECNO) { /* Test struct __db->put no-overwrite. */
+    if (type == DB_RECNO) { /* Test struct db->put no-overwrite. */
         recno = 42;
         key.data = &recno;
         key.size = sizeof(recno);
@@ -129,9 +129,9 @@ int type;
     }
     sprintf(buf, "abc_%d_efg", 42);
     if (dbp->put(dbp, &key, &data, R_NOOVERWRITE) == 0)
-        err("struct __db->put: no-overwrite succeeded");
+        err("struct db->put: no-overwrite succeeded");
 
-    if (type == DB_RECNO) { /* Test struct __db->del. */
+    if (type == DB_RECNO) { /* Test struct db->del. */
         recno = 35;
         key.data = &recno;
         key.size = sizeof(recno);
@@ -141,9 +141,9 @@ int type;
         key.size = strlen(buf);
     }
     if (dbp->del(dbp, &key, 0))
-        err("struct __db->del");
+        err("struct db->del");
 
-    /* Test struct __db->seq. */
+    /* Test struct db->seq. */
     if ((outfp = fopen("output", "w")) == NULL)
         err("fopen: output");
     while ((ret = dbp->seq(dbp, &key, &data, R_NEXT)) == 0) {
@@ -154,7 +154,7 @@ int type;
         fprintf(outfp, "%.*s\n", (int)data.size, (char *)data.data);
     }
     if (ret != 1)
-        err("struct __db->seq");
+        err("struct db->seq");
     fclose(outfp);
     switch (type) {
     case DB_BTREE:
@@ -170,11 +170,11 @@ int type;
     if (ret != 0)
         err("output comparison failed");
 
-    if (dbp->sync(dbp, 0)) /* Test struct __db->sync. */
-        err("struct __db->sync");
+    if (dbp->sync(dbp, 0)) /* Test struct db->sync. */
+        err("struct db->sync");
 
-    if (dbp->close(dbp)) /* Test struct __db->close. */
-        err("struct __db->close");
+    if (dbp->close(dbp)) /* Test struct db->close. */
+        err("struct db->close");
 }
 
 void err(s) char *s;

@@ -23,7 +23,7 @@ static int __fop_rename_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
 static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
 
 /*
- * The transactional guarantees Berkeley struct __db provides for file
+ * The transactional guarantees Berkeley struct db provides for file
  * system level operations (database physical file create, delete,
  * rename) are based on our understanding of current file system
  * semantics; a system that does not provide these semantics and
@@ -35,13 +35,13 @@ static int __fop_rename_42_recover_int(ENV *, DBT *, DB_LSN *, db_recops, int);
  *
  * Second, it must not be possible for the log file to be removed
  * without previous file system level operations being flushed to
- * stable storage.  Berkeley struct __db applications write log records
+ * stable storage.  Berkeley struct db applications write log records
  * describing file system operations into the log, then perform the
  * file system operation, then commit the enclosing transaction
  * (which flushes the log file to stable storage).  Subsequently,
  * a database environment checkpoint may make it possible for the
  * application to remove the log file containing the record of the
- * file system operation.  struct __db's transactional guarantees for file
+ * file system operation.  struct db's transactional guarantees for file
  * system operations require the log file removal not succeed until
  * all previous filesystem operations have been flushed to stable
  * storage.  In other words, the flush of the log file, or the

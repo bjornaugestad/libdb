@@ -16,7 +16,7 @@
 #include <stdlib.h>
 #include <string.h>
 static DB_ENV *e;
-static struct __db *db;
+static struct db *db;
 static int nthr = 16, iters = 4000;
 static void *w(void *a)
 {

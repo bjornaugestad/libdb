@@ -31,7 +31,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
     int i, ret, t_ret;
 
     lock_init(&lock);
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     uint32_t count = 0;
     uint32_t next_region = FIRST_HEAP_RPAGE;

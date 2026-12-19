@@ -30,7 +30,7 @@ usage()
 
 /*
  * Loads the contents of vendors.txt and inventory.txt into
- * Berkeley struct __db databases. Also causes the itemname secondary
+ * Berkeley struct db databases. Also causes the itemname secondary
  * database to be created and loaded.
  */
 int

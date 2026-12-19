@@ -41,7 +41,7 @@ typedef struct {          /* XXX: Globals. */
 
 int badend(DB_ENV *);
 void badnum(DB_ENV *);
-int configure(DB_ENV *, struct __db *, char **, char **, int *);
+int configure(DB_ENV *, struct db *, char **, char **, int *);
 int convprintable(DB_ENV *, char *, char **);
 int db_init(DB_ENV *, char *, uint32_t, int *);
 int dbt_rdump(DB_ENV *, DBT *);
@@ -52,7 +52,7 @@ int env_create(DB_ENV **, LDG *);
 void free_keys(DBT *part_keys);
 int load(DB_ENV *, char *, DBTYPE, char **, unsigned int, LDG *, int *);
 int main(int, char *[]);
-int rheader(DB_ENV *, struct __db *, DBTYPE *, char **, int *, int *, DBT **);
+int rheader(DB_ENV *, struct db *, DBTYPE *, char **, int *, int *, DBT **);
 int usage(void);
 int version_check(void);
 
@@ -294,7 +294,7 @@ unsigned int flags;
 LDG *ldg;
 int *existedp;
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc;
     DBT key, rkey, data, *part_keys, *readp, *writep;
     DBTYPE dbtype;
@@ -322,7 +322,7 @@ retry_db:
     hexkeys = -1;
     keyflag = -1;
 
-    /* Create the struct __db object. */
+    /* Create the struct db object. */
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
         dbenv->err(dbenv, ret, "db_create");
         goto err;
@@ -397,7 +397,7 @@ retry_db:
 
     /*
      * Recno keys have only been printed in hexadecimal starting
-     * with db_dump format version 3 (struct __db 3.2).
+     * with db_dump format version 3 (struct db 3.2).
      *
      * !!!
      * Note that version is set in rheader(), which must be called before
@@ -412,7 +412,7 @@ retry_db:
 
     /* If configured with a password, encrypt databases we create. */
     if (flags_isset(flags, LDF_PASSWORD) && (ret = dbp->set_flags(dbp, DB_ENCRYPT)) != 0) {
-        dbp->err(dbp, ret, "struct __db->set_flags: DB_ENCRYPT");
+        dbp->err(dbp, ret, "struct db->set_flags: DB_ENCRYPT");
         goto err;
     }
 
@@ -421,25 +421,25 @@ retry_db:
     functions here. For example:
 
     if ((ret = dbp->set_bt_compare(dbp, local_comparison_func)) != 0) {
-        dbp->err(dbp, ret, "struct __db->set_bt_compare");
+        dbp->err(dbp, ret, "struct db->set_bt_compare");
         goto err;
     }
     if ((ret = dbp->set_bt_compress(dbp, local_compress_func,
         local_decompress_func)) != 0) {
-        dbp->err(dbp, ret, "struct __db->set_bt_compress");
+        dbp->err(dbp, ret, "struct db->set_bt_compress");
         goto err;
     }
     if ((ret = dbp->set_h_hash(dbp, local_hash_func)) != 0) {
-        dbp->err(dbp, ret, "struct __db->set_h_hash");
+        dbp->err(dbp, ret, "struct db->set_h_hash");
         goto err;
     }
 #endif
 
-    /* Open the struct __db file. */
+    /* Open the struct db file. */
     if ((ret = dbp->open(dbp, NULL, name, subdb, dbtype,
                          DB_CREATE | (env_txn_on(dbenv->env) ? DB_AUTO_COMMIT : 0), DB_MODE_666)) !=
         0) {
-        dbp->err(dbp, ret, "struct __db->open: %s", name);
+        dbp->err(dbp, ret, "struct db->open: %s", name);
         goto err;
     }
     if (ldg->private != 0) {
@@ -590,7 +590,7 @@ err:
 
     /* Close the database. */
     if (dbp != NULL && (ret = dbp->close(dbp, 0)) != 0) {
-        dbenv->err(dbenv, ret, "struct __db->close");
+        dbenv->err(dbenv, ret, "struct db->close");
         rval = 1;
     }
 
@@ -757,7 +757,7 @@ err:
  */
 int configure(dbenv, dbp, clp, subdbp, keysp)
 DB_ENV *dbenv;
-struct __db *dbp;
+struct db *dbp;
 char **clp, **subdbp;
 int *keysp;
 {
@@ -836,7 +836,7 @@ err:
  */
 int rheader(dbenv, dbp, dbtypep, subdbp, checkprintp, keysp, part_keyp)
 DB_ENV *dbenv;
-struct __db *dbp;
+struct db *dbp;
 DBTYPE *dbtypep;
 char **subdbp;
 int *checkprintp, *keysp;
@@ -929,7 +929,7 @@ DBT **part_keyp;
 
         /*
          * The only values that may be zero-length are database names.
-         * In the original Berkeley struct __db code it was possible to create
+         * In the original Berkeley struct db code it was possible to create
          * zero-length database names, and the db_load code was then
          * changed to allow such databases to be be dumped and loaded.
          * [#8204]
@@ -1466,7 +1466,7 @@ int version_check()
 {
     int v_major, v_minor, v_patch;
 
-    /* Make sure we're loaded with the right version of the struct __db library. */
+    /* Make sure we're loaded with the right version of the struct db library. */
     (void)db_version(&v_major, &v_minor, &v_patch);
     if (v_major != DB_VERSION_MAJOR || v_minor != DB_VERSION_MINOR) {
         fprintf(stderr,

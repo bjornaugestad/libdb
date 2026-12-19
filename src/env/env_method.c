@@ -801,7 +801,7 @@ int __env_set_memory_max(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 }
 
 /*
- *	{DB_ENV,struct __db}->get_encrypt_flags.
+ *	{DB_ENV,struct db}->get_encrypt_flags.
  */
 int __env_get_encrypt_flags(DB_ENV *dbenv, uint32_t *flagsp)
 {
@@ -1226,7 +1226,7 @@ format_err:
 }
 
 /*
- *	{DB_ENV,struct __db}->get_errcall.
+ *	{DB_ENV,struct db}->get_errcall.
  */
 void __env_get_errcall(DB_ENV *dbenv, void (**errcallp)(const DB_ENV *, const char *, const char *))
 {
@@ -1234,7 +1234,7 @@ void __env_get_errcall(DB_ENV *dbenv, void (**errcallp)(const DB_ENV *, const ch
 }
 
 /*
- *	{DB_ENV,struct __db}->set_errcall.
+ *	{DB_ENV,struct db}->set_errcall.
  */
 void __env_set_errcall(DB_ENV *dbenv, void (*errcall)(const DB_ENV *, const char *, const char *))
 {
@@ -1246,7 +1246,7 @@ void __env_set_errcall(DB_ENV *dbenv, void (*errcall)(const DB_ENV *, const char
 }
 
 /*
- *	{DB_ENV,struct __db}->get_errfile.
+ *	{DB_ENV,struct db}->get_errfile.
  */
 void __env_get_errfile(DB_ENV *dbenv, FILE **errfilep)
 {
@@ -1254,7 +1254,7 @@ void __env_get_errfile(DB_ENV *dbenv, FILE **errfilep)
 }
 
 /*
- *	{DB_ENV,struct __db}->set_errfile.
+ *	{DB_ENV,struct db}->set_errfile.
  */
 void __env_set_errfile(DB_ENV *dbenv, FILE *errfile)
 {
@@ -1266,7 +1266,7 @@ void __env_set_errfile(DB_ENV *dbenv, FILE *errfile)
 }
 
 /*
- *	{DB_ENV,struct __db}->get_errpfx.
+ *	{DB_ENV,struct db}->get_errpfx.
  */
 void __env_get_errpfx(DB_ENV *dbenv, const char **errpfxp)
 {
@@ -1274,7 +1274,7 @@ void __env_get_errpfx(DB_ENV *dbenv, const char **errpfxp)
 }
 
 /*
- *	{DB_ENV,struct __db}->set_errpfx.
+ *	{DB_ENV,struct db}->set_errpfx.
  */
 void __env_set_errpfx(DB_ENV *dbenv, const char *errpfx)
 {
@@ -1296,7 +1296,7 @@ int __env_set_thread_count(DB_ENV *dbenv, uint32_t count)
 }
 
 /*
- *	{DB_ENV,struct __db}->get_msgcall.
+ *	{DB_ENV,struct db}->get_msgcall.
  */
 void __env_get_msgcall(DB_ENV *dbenv, void (**msgcallp)(const DB_ENV *, const char *))
 {
@@ -1305,7 +1305,7 @@ void __env_get_msgcall(DB_ENV *dbenv, void (**msgcallp)(const DB_ENV *, const ch
 }
 
 /*
- *	{DB_ENV,struct __db}->set_msgcall.
+ *	{DB_ENV,struct db}->set_msgcall.
  */
 void __env_set_msgcall(DB_ENV *dbenv, void (*msgcall)(const DB_ENV *, const char *))
 {
@@ -1313,7 +1313,7 @@ void __env_set_msgcall(DB_ENV *dbenv, void (*msgcall)(const DB_ENV *, const char
 }
 
 /*
- *	{DB_ENV,struct __db}->get_msgfile.
+ *	{DB_ENV,struct db}->get_msgfile.
  */
 void __env_get_msgfile(DB_ENV *dbenv, FILE **msgfilep)
 {
@@ -1321,7 +1321,7 @@ void __env_get_msgfile(DB_ENV *dbenv, FILE **msgfilep)
 }
 
 /*
- *	{DB_ENV,struct __db}->set_msgfile.
+ *	{DB_ENV,struct db}->set_msgfile.
  */
 void __env_set_msgfile(DB_ENV *dbenv, FILE *msgfile)
 {
@@ -1329,7 +1329,7 @@ void __env_set_msgfile(DB_ENV *dbenv, FILE *msgfile)
 }
 
 /*
- *	{DB_ENV,struct __db}->set_paniccall.
+ *	{DB_ENV,struct db}->set_paniccall.
  */
 int __env_set_paniccall(DB_ENV *dbenv, void (*paniccall)(DB_ENV *, int))
 {

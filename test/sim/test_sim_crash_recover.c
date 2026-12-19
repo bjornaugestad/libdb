@@ -14,7 +14,7 @@
  *	durable txns, then a "crash" drops every byte the write-back model
  *	says was written but never fsync'd (a real power loss), the parent
  *	runs recovery, and asserts EVERY committed txn survived, the
- *	uncommitted one did not, and the struct __db verifies clean.
+ *	uncommitted one did not, and the struct db verifies clean.
  *
  *	The write-back durable-frontier model is what makes this HONEST:
  *	the sim writes to a real file, so bytes reach the file on pwrite
@@ -78,7 +78,7 @@ static int run_child(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -157,7 +157,7 @@ uint64_t seed;
 int *saw_uncommitted, *missing_out;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, mismatch = 0;
@@ -300,7 +300,7 @@ char *argv[];
     }
     if (ret == 0) {
         printf("test_sim_crash_recover: PASS -- %d committed txns "
-               "survived, uncommitted did not, struct __db verifies clean "
+               "survived, uncommitted did not, struct db verifies clean "
                "(seed 0x%llx)\n",
                NCOMMIT, (unsigned long long)seed);
         return EXIT_SUCCESS;

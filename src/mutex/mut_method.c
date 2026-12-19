@@ -47,7 +47,7 @@ int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
         return EINVAL;
 
     /*
-     * Internally Berkeley struct __db passes around the db_mutex_t address on
+     * Internally Berkeley struct db passes around the db_mutex_t address on
      * free, because we want to make absolutely sure the slot gets
      * overwritten with MUTEX_INVALID.  We don't export MUTEX_INVALID,
      * so we don't export that part of the API, either.

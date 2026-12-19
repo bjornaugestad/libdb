@@ -104,7 +104,7 @@
 #define UTIL_ALARM_PCT 80
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 
 /* One sample of every resource the health signal covers. */
 struct sample {
@@ -232,7 +232,7 @@ int main(int argc, char *argv[])
     if (strcmp(mode, "control") != 0)
         dbflags |= DB_MULTIVERSION;
     if ((ret = db->open(db, NULL, "data.db", NULL, DB_BTREE, dbflags, 0600)) != 0)
-        fail("struct __db->open", ret);
+        fail("struct db->open", ret);
 
     /* Seed the keyspace. */
     memset(databuf, 'v', sizeof(databuf));
@@ -245,7 +245,7 @@ int main(int argc, char *argv[])
         data.data = databuf;
         data.size = sizeof(databuf);
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
-            fail("struct __db->put(seed)", ret);
+            fail("struct db->put(seed)", ret);
     }
 
     take(&base);
@@ -289,7 +289,7 @@ int main(int argc, char *argv[])
             data.flags = DB_DBT_USERMEM;
             /* Touch a page so the snapshot is materialized. */
             if ((ret = db->get(db, reader, &key, &data, 0)) != 0)
-                fail("struct __db->get(reader)", ret);
+                fail("struct db->get(reader)", ret);
         }
         if ((ret = env->txn_begin(env, NULL, &txn, txn_flags)) != 0) {
             if (ret == ENOMEM) {
@@ -333,7 +333,7 @@ int main(int argc, char *argv[])
             /* A conflict is legitimate; it just is not a sample. */
             if (ret == DB_LOCK_DEADLOCK || ret == DB_SNAPSHOT_CONFLICT || ret == DB_SNAPSHOT_UNSAFE)
                 continue;
-            fail(do_write ? "struct __db->put" : "struct __db->get", ret);
+            fail(do_write ? "struct db->put" : "struct db->get", ret);
         }
         if ((ret = txn->commit(txn, 0)) != 0) {
             if (ret == ENOMEM) {
@@ -433,7 +433,7 @@ int main(int argc, char *argv[])
         fail("DB_ENV->mutex_stat_print", ret);
 
     if ((ret = db->close(db, 0)) != 0)
-        fail("struct __db->close", ret);
+        fail("struct db->close", ret);
     if ((ret = env->close(env, 0)) != 0)
         fail("DB_ENV->close", ret);
 

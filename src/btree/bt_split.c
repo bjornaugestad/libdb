@@ -202,7 +202,7 @@ done:
  */
 static int __bam_root(DBC *dbc, EPG *cp)
 {
-    struct __db *dbp;
+    struct db *dbp;
     DBT log_dbt, rootent[2];
     DB_LOCK llock, rlock;
     DB_LSN log_lsn;
@@ -335,7 +335,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
     uint32_t opflags;
     int ret, t_ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     alloc_rp = lp = rp = tp = NULL;
     lock_init(&rplock);
@@ -572,7 +572,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
     db_pgno_t root_pgno;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     child_bo = NULL;
     data.data = NULL;
@@ -704,7 +704,7 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
     RINTERNAL ri;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     db_pgno_t root_pgno = BAM_ROOT_PGNO(dbc);
 
     /* Initialize the page. */
@@ -759,14 +759,14 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
     BOVERFLOW bo, *child_bo;
     BTREE *t;
     BTREE_CURSOR *cp;
-    struct __db *dbp;
+    struct db *dbp;
     DBT a, b, hdr, data;
     EPG *child;
     PAGE *ppage;
     RINTERNAL ri;
     db_indx_t off;
     db_recno_t nrecs;
-    size_t (*func)(struct __db *, const DBT *, const DBT *);
+    size_t (*func)(struct db *, const DBT *, const DBT *);
     int (*pitem)(DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
     uint32_t n, nbytes, nksize, oldsize, size;
     int ret;
@@ -1051,7 +1051,7 @@ static int __bam_psplit(DBC *dbc, EPG *cp, PAGE *lp, PAGE *rp, db_indx_t *splitr
     db_indx_t half, *inp, nbytes, off, splitp, top;
     int adjust, cnt, iflag, isbigkey, ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     PAGE *pp = cp->page;
     inp = p_inp(dbp, pp);
     adjust = page_get_type(pp) == P_LBTREE ? P_INDX : O_INDX;
@@ -1227,7 +1227,7 @@ sort:
 /*
  *	Copy a set of records from one page to another.
  */
-int __bam_copy(struct __db *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
+int __bam_copy(struct db *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
 {
     BINTERNAL *bi, internal;
     db_indx_t *cinp, nbytes, off, *pinp;

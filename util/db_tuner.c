@@ -100,11 +100,11 @@ typedef struct __tuner_ff_stat {
     uint32_t pg_dup_offset[NUM_PGSIZES];
 } TUNER_FF_STAT;
 
-static int __tuner_analyze_btree(DB_ENV *, struct __db *, uint32_t);
+static int __tuner_analyze_btree(DB_ENV *, struct db *, uint32_t);
 static int __tuner_ff_stat_callback(DBC *, PAGE *, void *, int *);
-static int __tuner_generate_fillfactor_stats __P((DB_ENV *, struct __db *, TUNER_FF_STAT *));
-static int __tuner_insert_dupdata(struct __db *, uint32_t, int, TUNER_FF_STAT *);
-static int __tuner_insert_kvpair __P((struct __db *, uint32_t, uint32_t, int, int, int, TUNER_FF_STAT *));
+static int __tuner_generate_fillfactor_stats __P((DB_ENV *, struct db *, TUNER_FF_STAT *));
+static int __tuner_insert_dupdata(struct db *, uint32_t, int, TUNER_FF_STAT *);
+static int __tuner_insert_kvpair __P((struct db *, uint32_t, uint32_t, int, int, int, TUNER_FF_STAT *));
 static int __tuner_leaf_page(DBC *, PAGE *, TUNER_FF_STAT *);
 static int __tuner_leaf_dupdata __P((DBC *, PAGE *, int, int, uint32_t, TUNER_FF_STAT *));
 static int __tuner_leaf_dupdata_entries __P((DBC *, PAGE *, int, int, int, int, TUNER_FF_STAT *));
@@ -118,11 +118,11 @@ static int __tuner_record_leaf_pg(int, TUNER_FF_STAT *);
 static int __tuner_record_ovfl_pg(uint32_t, int, TUNER_FF_STAT *);
 
 static int get_opd_size(DBC *, PAGE *, uint32_t *);
-static int item_size(struct __db *, PAGE *, db_indx_t);
-static int item_space(struct __db *, PAGE *, db_indx_t);
+static int item_size(struct db *, PAGE *, db_indx_t);
+static int item_space(struct db *, PAGE *, db_indx_t);
 int main(int, char *[]);
-static int open_db(struct __db **, DB_ENV *, char *, char *);
-static int sum_opd_page_data_entries(struct __db *, PAGE *);
+static int open_db(struct db **, DB_ENV *, char *, char *);
+static int sum_opd_page_data_entries(struct db *, PAGE *);
 static int usage(void);
 static int version_check(void);
 
@@ -139,7 +139,7 @@ int main(int argc, char *argv[])
         return ret;
 
     DB_ENV *dbenv = NULL;
-    struct __db *dbp = NULL;
+    struct db *dbp = NULL;
     cachesize = 0;
     dbname = home = subdb = NULL;
     is_set_dbfile = verbose = 0;
@@ -206,7 +206,7 @@ int main(int argc, char *argv[])
 
     ret = dbp->get_type(dbp, &dbtype);
     if (ret != 0) {
-        dbenv->err(dbenv, ret, "struct __db->get_type:");
+        dbenv->err(dbenv, ret, "struct db->get_type:");
         goto err;
     }
 
@@ -221,7 +221,7 @@ int main(int argc, char *argv[])
 
 err:
     if (dbp != NULL && (ret = dbp->close(dbp, 0)) != 0)
-        dbenv->err(dbenv, ret, "struct __db->close: %s", dbname);
+        dbenv->err(dbenv, ret, "struct db->close: %s", dbname);
 
     if (dbenv != NULL && (ret = dbenv->close(dbenv, 0)) != 0)
         fprintf(stderr, "%s: dbenv->close: %s", progname, db_strerror(ret));
@@ -237,7 +237,7 @@ err:
  * then print out this information if verbose enabled, finally make our
  * recommendation of our best pagesize based on our simulated results.
  */
-static int __tuner_analyze_btree(DB_ENV *dbenv, struct __db *dbp, uint32_t verbose)
+static int __tuner_analyze_btree(DB_ENV *dbenv, struct db *dbp, uint32_t verbose)
 {
     TUNER_FF_STAT stats;
     int ret;
@@ -256,7 +256,7 @@ static int __tuner_analyze_btree(DB_ENV *dbenv, struct __db *dbp, uint32_t verbo
 }
 
 /* Traverse the database to gather simulated statistics for each pagesize.*/
-static int __tuner_generate_fillfactor_stats(DB_ENV *dbenv, struct __db *dbp, TUNER_FF_STAT *stats)
+static int __tuner_generate_fillfactor_stats(DB_ENV *dbenv, struct db *dbp, TUNER_FF_STAT *stats)
 {
     DBC *dbc;
     int i, ret, t_ret;
@@ -269,7 +269,7 @@ static int __tuner_generate_fillfactor_stats(DB_ENV *dbenv, struct __db *dbp, TU
     }
 
     /*
-     * Call the internal Berkeley struct __db function, that triggers a callback
+     * Call the internal Berkeley struct db function, that triggers a callback
      * for each page in a btree database.
      */
     if ((ret = __bam_traverse(dbc, DB_LOCK_READ, PGNO_INVALID, __tuner_ff_stat_callback,
@@ -354,7 +354,7 @@ static int __tuner_leaf_page(DBC *dbc, PAGE *h, TUNER_FF_STAT *cookie)
     uint32_t data_sz, key_sz, onpd_sz;
     int i, ret, in_data_type;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ENV *dbenv = dbp->dbenv;
     /*
      * Use some macros from db_page.h to retrieve information from the
@@ -501,7 +501,7 @@ static int __tuner_leaf_dupdata_entries(DBC *dbc, PAGE *h, int findx, int lindx,
     uint32_t data_sz, key_sz;
     int ret, in_key_type;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ENV *dbenv = dbp->dbenv;
 
     for (indx = findx; indx < lindx; indx += P_INDX) {
@@ -596,7 +596,7 @@ static int __tuner_opd_data(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd, TUNER_
     db_pgno_t next_pgno;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ENV *dbenv = dbp->dbenv;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
@@ -662,7 +662,7 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
     uint32_t data_sz;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ENV *dbenv = dbp->dbenv;
 
     for (indx = 0; indx < page_get_entries(h); indx += O_INDX) {
@@ -701,7 +701,7 @@ static int __tuner_opd_data_entries(DBC *dbc, PAGE *h, int indx_pgsz, int is_opd
  * Try to insert a key and data pair into simulated leaf pages.
  * Key and data pairs are always stored (or referenced) on the same leaf page.
  */
-static int __tuner_insert_kvpair(struct __db *dbp, uint32_t key_sz, uint32_t data_sz, int indx_pgsz,
+static int __tuner_insert_kvpair(struct db *dbp, uint32_t key_sz, uint32_t data_sz, int indx_pgsz,
     int in_key, int in_data, TUNER_FF_STAT *stats)
 {
     int is_big_data, is_big_key, ret;
@@ -793,7 +793,7 @@ static int __tuner_insert_kvpair(struct __db *dbp, uint32_t key_sz, uint32_t dat
 }
 
 /* Try to insert a duplicate data into simulated off duplicate pages. */
-static int __tuner_insert_dupdata(struct __db *dbp, uint32_t data_sz, int indx_pgsz, TUNER_FF_STAT *stats)
+static int __tuner_insert_dupdata(struct db *dbp, uint32_t data_sz, int indx_pgsz, TUNER_FF_STAT *stats)
 {
     int is_big_data, ret;
 
@@ -927,7 +927,7 @@ static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
 {
     db_pgno_t next_pgno;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DB_ENV *dbenv = dbp->dbenv;
     DB_MPOOLFILE *mpf = dbp->mpf;
     uint32_t dup_sz = 0;
@@ -959,7 +959,7 @@ static int get_opd_size(DBC *dbc, PAGE *h, uint32_t *opd_sz)
 }
 
 /* Sum up the space used to contain all the data in a specific page.*/
-static int sum_opd_page_data_entries(struct __db *dbp, PAGE *h)
+static int sum_opd_page_data_entries(struct db *dbp, PAGE *h)
 {
     db_indx_t i;
     uint32_t sz = 0;
@@ -975,7 +975,7 @@ static int sum_opd_page_data_entries(struct __db *dbp, PAGE *h)
 }
 
 /* The space used by one item in a page. */
-static int item_space(struct __db *dbp, PAGE *h, db_indx_t indx)
+static int item_space(struct db *dbp, PAGE *h, db_indx_t indx)
 {
     return (b_type(get_bkeydata(dbp, h, indx)->type) == B_KEYDATA
                 ? bkeydata_psize(get_bkeydata(dbp, h, indx)->len)
@@ -983,7 +983,7 @@ static int item_space(struct __db *dbp, PAGE *h, db_indx_t indx)
 }
 
 /* The actual length of a item. */
-static int item_size(struct __db *dbp, PAGE *h, db_indx_t indx)
+static int item_size(struct db *dbp, PAGE *h, db_indx_t indx)
 {
     return (b_type(get_bkeydata(dbp, h, indx)->type) == B_KEYDATA
                 ? get_bkeydata(dbp, h, indx)->len
@@ -1122,9 +1122,9 @@ static int __tuner_print_btree_fillfactor(uint32_t verbose, TUNER_FF_STAT *stats
 }
 
 /* Open the specific existing database. */
-static int open_db(struct __db **dbpp, DB_ENV *dbenv, char *dbname, char *subdb)
+static int open_db(struct db **dbpp, DB_ENV *dbenv, char *dbname, char *subdb)
 {
-    struct __db *dbp;
+    struct db *dbp;
     int ret = 0;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
@@ -1136,7 +1136,7 @@ static int open_db(struct __db **dbpp, DB_ENV *dbenv, char *dbname, char *subdb)
 
     /* Open a database for read-only.*/
     if ((ret = dbp->open(dbp, NULL, dbname, subdb, DB_UNKNOWN, DB_RDONLY, 0)) != 0)
-        dbenv->err(dbenv, ret, "struct __db->open");
+        dbenv->err(dbenv, ret, "struct db->open");
 
     return ret;
 }
@@ -1149,12 +1149,12 @@ static int usage(void)
     exit(EXIT_FAILURE);
 }
 
-/*Check the verion of Berkeley struct __db libaray, make sure it is the right version.*/
+/*Check the verion of Berkeley struct db libaray, make sure it is the right version.*/
 static int version_check(void)
 {
     int v_major, v_minor, v_patch;
 
-    /* Make sure we're loaded with the right version of the struct __db library. */
+    /* Make sure we're loaded with the right version of the struct db library. */
     (void)db_version(&v_major, &v_minor, &v_patch);
     if (v_major != DB_VERSION_MAJOR || v_minor != DB_VERSION_MINOR) {
         fprintf(stderr,

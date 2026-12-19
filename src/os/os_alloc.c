@@ -17,7 +17,7 @@
 /*
  * !!!
  * Correct for systems that return NULL when you allocate 0 bytes of memory.
- * There are several places in struct __db where we allocate the number of bytes held
+ * There are several places in struct db where we allocate the number of bytes held
  * by the key/data item, and it can be 0.  Correct here so that malloc never
  * returns a NULL for that reason (which behavior is permitted by ANSI).  We
  * could make these calls macros on non-Alpha architectures (that's where we
@@ -64,7 +64,7 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
 }
 
 /*
- *	The strdup(3) function for struct __db.
+ *	The strdup(3) function for struct db.
  */
 int __os_strdup(ENV *env, const char *str, void *storep)
 {
@@ -85,7 +85,7 @@ int __os_strdup(ENV *env, const char *str, void *storep)
 }
 
 /*
- *	The malloc(3) function for struct __db.
+ *	The malloc(3) function for struct db.
  */
 int __os_malloc(ENV *env, size_t size, void *storep)
 {
@@ -110,7 +110,7 @@ int __os_malloc(ENV *env, size_t size, void *storep)
 }
 
 /*
- *	The realloc(3) function for struct __db.
+ *	The realloc(3) function for struct db.
  */
 int __os_realloc(ENV *env, size_t size, void *storep)
 {
@@ -127,7 +127,7 @@ int __os_realloc(ENV *env, size_t size, void *storep)
         return (__os_malloc(env, size, storep));
 
     /*
-     * Don't overwrite the original pointer, there are places in struct __db we
+     * Don't overwrite the original pointer, there are places in struct db we
      * try to continue after realloc fails.
      */
     void *p = realloc(ptr, size);

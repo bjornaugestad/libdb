@@ -47,7 +47,7 @@ void __memp_env_destroy(DB_ENV *dbenv __attribute__((unused)))
 }
 
 /*
- *	{DB_ENV,struct __db}->get_cachesize.
+ *	{DB_ENV,struct db}->get_cachesize.
  */
 int __memp_get_cachesize(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp, int *ncachep)
 {
@@ -80,7 +80,7 @@ int __memp_get_cachesize(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp, int
 }
 
 /*
- *	{DB_ENV,struct __db}->set_cachesize.
+ *	{DB_ENV,struct db}->set_cachesize.
  */
 int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg_ncache)
 {
@@ -477,7 +477,7 @@ int __memp_set_mp_mtxcount(DB_ENV *dbenv, uint32_t mp_mtxcount)
  *
  *
  * XXX
- * Undocumented interface: struct __db private.
+ * Undocumented interface: struct db private.
  */
 int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fullold,
     const char *fullnew, int inmem)

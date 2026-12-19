@@ -27,7 +27,7 @@
 #include "dbinc/fop.h"
 
 
-int __qam_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+int __qam_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
     int mode, uint32_t flags)
 {
     DBC *dbc;
@@ -50,7 +50,7 @@ int __qam_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *na
         return EINVAL;
     }
 
-    /* Initialize the remaining fields/methods of the struct __db. */
+    /* Initialize the remaining fields/methods of the struct db. */
     dbp->db_am_remove = __qam_remove;
     dbp->db_am_rename = __qam_rename;
 
@@ -123,7 +123,7 @@ err:
 /*
  *	Setup DBP data for opening queue extents.
  */
-int __qam_set_ext_data(struct __db *dbp, const char *name)
+int __qam_set_ext_data(struct db *dbp, const char *name)
 {
     int ret;
 
@@ -147,7 +147,7 @@ int __qam_set_ext_data(struct __db *dbp, const char *name)
     return 0;
 }
 
-int __qam_metachk(struct __db *dbp, const char *name, QMETA *qmeta)
+int __qam_metachk(struct db *dbp, const char *name, QMETA *qmeta)
 {
 
     ENV *env = dbp->env;
@@ -202,7 +202,7 @@ int __qam_metachk(struct __db *dbp, const char *name, QMETA *qmeta)
 /*
  *	Initialize the meta-data for a Queue database.
  */
-static int __qam_init_meta(struct __db *dbp, QMETA *meta)
+static int __qam_init_meta(struct db *dbp, QMETA *meta)
 {
 
     ENV *env = dbp->env;
@@ -246,7 +246,7 @@ static int __qam_init_meta(struct __db *dbp, QMETA *meta)
 /*
  * Create the necessary pages to begin a new queue database file.
  */
-int __qam_new_file(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
+int __qam_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
     DB_MPOOLFILE *mpf;

@@ -38,7 +38,7 @@
 #define VALSZ 208
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static atomic_int stop;
 static atomic_long n_commit, n_abort;
 static uint32_t level;

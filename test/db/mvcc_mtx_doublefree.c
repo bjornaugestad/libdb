@@ -98,7 +98,7 @@ uint32_t extra;
 
 int main(int argc, char *argv[])
 {
-    struct __db *dbp;
+    struct db *dbp;
     DB_ENV *dbenv;
     DB_TXN *txn;
     DBT key, data;
@@ -133,7 +133,7 @@ int main(int argc, char *argv[])
     (void)fflush(NULL);
     if ((kid = fork()) == 0) {
         DB_ENV *cenv;
-        struct __db *cdbp;
+        struct db *cdbp;
 
         if (open_env(&cenv, 0) != 0)
             _exit(2);

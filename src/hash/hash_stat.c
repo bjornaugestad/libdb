@@ -30,7 +30,7 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
     db_pgno_t pgno;
     int ret;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -90,7 +90,7 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
 
     if (!f_isset(dbp->flags, DB_AM_RDONLY)) {
         /*
-         * A transaction is not required for struct __db->stat, so this update
+         * A transaction is not required for struct db->stat, so this update
          * can't safely make a copy of the meta page.  We have to
          * update in place.
          */
@@ -130,7 +130,7 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
     int lorder, ret;
     const char *s;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     if ((ret = __ham_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)
@@ -194,7 +194,7 @@ static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
 
     *putp = 0;
     DB_HASH_STAT *sp = cookie;
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
 
     switch (pagep->type) {
     case P_INVALID:
@@ -317,7 +317,7 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
     int did_put, i, ret, t_ret;
     uint32_t bucket, spares_entry;
 
-    struct __db *dbp = dbc->dbp;
+    struct db *dbp = dbc->dbp;
     DBC *opd = NULL;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;

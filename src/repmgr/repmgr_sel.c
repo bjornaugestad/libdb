@@ -855,7 +855,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
             f_set(&resp->flags, RESP_COMPLETE);
 
             /*
-             * struct __db errors are always negative, but we only send
+             * struct db errors are always negative, but we only send
              * unsigned values on the wire.
              */
             resp->ret = -((int)RESP_ERROR_CODE(msg_hdr));

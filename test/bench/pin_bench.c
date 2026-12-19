@@ -21,7 +21,7 @@
  *   4. A hard non-vacuity check: zero throughput, or any worker error, is
  *      reported as FAIL with a non-zero exit.  rc=0 alone never means pass.
  *
- * The API path under test is argv[1]: "indiv" = N x struct __db->get(), "batch" = one
+ * The API path under test is argv[1]: "indiv" = N x struct db->get(), "batch" = one
  * db_get_multiple().  Both arms fetch the same BATCHSZ scattered random keys
  * per iteration and report KEYS/sec, so they are directly comparable.
  *
@@ -54,7 +54,7 @@ extern uint32_t __bam_opt_pages;
 extern uint32_t __bam_opt_invalid;
 
 static DB_ENV *env;
-static struct __db *db;
+static struct db *db;
 static volatile int stop, go;
 static int g_batch_mode, g_batchsz;
 static uint32_t g_nkeys;
@@ -174,7 +174,7 @@ static void *worker(void *a)
                     continue;
                 }
                 if (ret != 0) {
-                    env->err(env, ret, "struct __db->get");
+                    env->err(env, ret, "struct db->get");
                     t->ret = ret;
                     return NULL;
                 }

@@ -19,7 +19,7 @@ extern "C" {
  * Cursor-queue partition selection.
  *
  * Choose a partition for a cursor from the allocating thread so that threads
- * sharing a struct __db handle spread their cursor alloc/free across the per-handle
+ * sharing a struct db handle spread their cursor alloc/free across the per-handle
  * partitions instead of serializing on one mutex.
  *
  * The partition must be derived from the THREAD identity, not the process
@@ -149,12 +149,12 @@ typedef struct __db_foreign_info DB_FOREIGN_INFO;
 
 /*
  * Keep track of information for foreign keys.  Used to maintain a linked list
- * of 'primary' DBs which reference this 'foreign' struct __db.
+ * of 'primary' DBs which reference this 'foreign' struct db.
  */
 struct __db_foreign_info {
-    struct __db *dbp;
+    struct db *dbp;
     uint32_t flags;
-    int (*callback)(struct __db *, const DBT *, DBT *, const DBT *, int *);
+    int (*callback)(struct db *, const DBT *, DBT *, const DBT *, int *);
 
     /*
      * List entries for foreign key.
@@ -187,12 +187,12 @@ struct __db_foreign_info {
 
 /*
  * STRIP_AUTO_COMMIT --
- *	Releases after 4.3 no longer requires struct __db operations to specify the
+ *	Releases after 4.3 no longer requires struct db operations to specify the
  *	AUTO_COMMIT flag, but the API continues to allow it to be specified.
  */
 #define STRIP_AUTO_COMMIT(f) fld_clear(&((f)), DB_AUTO_COMMIT)
 
-/* struct __db recovery operation codes. */
+/* struct db recovery operation codes. */
 #define DB_ADD_DUP 1
 #define DB_REM_DUP 2
 #define DB_ADD_BIG 3
@@ -392,7 +392,7 @@ struct __db_foreign_info {
 #include "dbinc_auto/db_ext.h"
 
 struct rec_state {
-    struct __db *dbp;
+    struct db *dbp;
     DBC *dbc;
     DB_MPOOLFILE *mpf;
     void *args;

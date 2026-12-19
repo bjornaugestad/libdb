@@ -22,10 +22,10 @@
  * takes a DBT (used for hashing a parameter passed from the user) and the
  * other (__lock_lhash) takes a DB_LOCKOBJ (used for hashing something that is
  * already in the lock manager).  In both cases, we have a special check to
- * fast path the case where we think we are doing a hash on a struct __db page/fileid
+ * fast path the case where we think we are doing a hash on a struct db page/fileid
  * pair.  If the size is right, then we do the fast hash.
  *
- * We know that struct __db uses DB_LOCK_ILOCK types for its lock objects.  The first
+ * We know that struct db uses DB_LOCK_ILOCK types for its lock objects.  The first
  * four bytes are the 4-byte page number and the next DB_FILE_ID_LEN bytes
  * are a unique file id, where the first 4 bytes on UNIX systems are the file
  * inode number, and the first 4 bytes on Windows systems are the FileIndexLow

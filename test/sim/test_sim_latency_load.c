@@ -64,7 +64,7 @@ uint64_t *out_hash;
 int *out_committed;
 {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32], cmd[256];

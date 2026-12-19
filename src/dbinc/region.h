@@ -14,7 +14,7 @@
 #define _DB_REGION_H_
 
 /*
- * The struct __db environment consists of some number of "regions", which are described
+ * The struct db environment consists of some number of "regions", which are described
  * by the following four structures:
  *
  *	REGENV	   -- shared information about the environment
@@ -100,12 +100,12 @@
  * the information it contains to redirect to the real "__db.001" file/memory.
  * This currently only happens when the REGENV file is in shared system memory.
  *
- * Although struct __db does not currently grow regions when they run out of memory, it
+ * Although struct db does not currently grow regions when they run out of memory, it
  * would be possible to do so.  To grow a region, allocate a new region of the
  * appropriate size, then copy the old region over it and insert the additional
  * memory into the already existing shalloc arena.  Region users must reset
  * their base addresses and any local pointers into the memory, of course.
- * This failed in historic versions of struct __db because the region mutexes lived in
+ * This failed in historic versions of struct db because the region mutexes lived in
  * the mapped memory, and when it was unmapped and remapped (or copied),
  * threads could lose track of it.  Also, some systems didn't support mutex
  * copying, e.g., from OSF1 V4.0:
@@ -122,7 +122,7 @@
 extern "C" {
 #endif
 
-#define DB_REGION_PREFIX "__db"   /* struct __db file name prefix. */
+#define DB_REGION_PREFIX "__db"   /* struct db file name prefix. */
 #define DB_REGION_FMT "__db.%03d" /* Region file name format. */
 #define DB_REGION_ENV "__db.001"  /* Primary environment name. */
 #define IS_DB_FILE(name) (strncmp(name, DB_REGION_PREFIX, sizeof(DB_REGION_PREFIX) - 1) == 0)
@@ -176,13 +176,13 @@ typedef struct __db_reg_env { /* SHARED */
     uint32_t magic; /* Valid region magic number. */
     uint32_t panic; /* Environment is dead. */
 
-    uint32_t majver;   /* Major struct __db version number. */
-    uint32_t minver;   /* Minor struct __db version number. */
-    uint32_t patchver; /* Patch struct __db version number. */
+    uint32_t majver;   /* Major struct db version number. */
+    uint32_t minver;   /* Minor struct db version number. */
+    uint32_t patchver; /* Patch struct db version number. */
 
     uint32_t envid; /* Unique environment ID. */
 
-    uint32_t signature; /* Structure signatures. */
+    uint32_t xxsignature; /* Structure signatures. */
 
     time_t timestamp; /* Creation time. */
 
@@ -309,7 +309,7 @@ struct __db_reginfo_t { /* __env_region_attach IN parameters. */
 
 /*
  * PANIC_ISSET, PANIC_CHECK:
- *	Check to see if the struct __db environment is dead.
+ *	Check to see if the struct db environment is dead.
  */
 #define PANIC_ISSET(env)                                                                           \
     ((env) != NULL && (env)->env_reginfo != NULL && ((REGENV *)(env)->env_reginfo->primary)->panic != 0 && \

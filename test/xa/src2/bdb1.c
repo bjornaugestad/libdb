@@ -64,7 +64,7 @@ TPSVCINFO *rqst;
     size_t len;
     int ch;
     char *p, *t, buf[1024];
-    struct __db *dbp = dbs[0];
+    struct db *dbp = dbs[0];
 
     tpbegin(10, 0);
 
@@ -150,7 +150,7 @@ TPSVCINFO *rqst;
     int ret, count;
     DBT key, value;
     DBC *cursorp;
-    struct __db *dbp = dbs[0];
+    struct db *dbp = dbs[0];
 
     tpbegin(60 * 10, 0);
 

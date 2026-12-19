@@ -23,7 +23,7 @@ static int usage (void);
 const char *progname = "ex_env";		/* Program name. */
 
 /*
- * An example of a program creating/configuring a Berkeley struct __db environment.
+ * An example of a program creating/configuring a Berkeley struct db environment.
  */
 int
 main(argc, argv)
@@ -76,7 +76,7 @@ db_setup(home, data_dir, errfp, progname)
     FILE *errfp;
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     int ret;
 
     /*

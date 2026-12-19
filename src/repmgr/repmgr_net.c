@@ -360,7 +360,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
         nclients = db_rep->region->config_nsites - 1;
 
         /*
-         * When doing membership struct __db changes, avoid some impossible
+         * When doing membership struct db changes, avoid some impossible
          * situations.
          */
         policy = rep->perm_policy;
@@ -534,7 +534,7 @@ out:
                 break;
             case gmdb_primary:
                 /*
-                 * Since this is a membership struct __db operation,
+                 * Since this is a membership struct db operation,
                  * refrain from bothering the application about
                  * it (with an event that it wouldn't be
                  * expecting), and make a note of the failure so
@@ -551,7 +551,7 @@ out:
             }
         } else if (db_rep->limbo_resolution_needed) {
             /*
-             * A previous membership struct __db operation failed, leaving us
+             * A previous membership struct db operation failed, leaving us
              * "in limbo", but now some perm operation has completed
              * successfully.  Since the ack of any txn implies ack
              * of all txns that occur before it (in LSN order), we

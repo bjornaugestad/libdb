@@ -448,7 +448,7 @@ static void exercise_os_methods()
 static void exercise_mpool_aio()
 {
     DB_ENV *dbenv;
-    struct __db *dbp;
+    struct db *dbp;
     DBT key, data;
     char kbuf[16], vbuf[512];
     int i, ret;

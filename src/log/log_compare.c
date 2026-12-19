@@ -31,7 +31,7 @@ int log_compare(const DB_LSN *lsn0, const DB_LSN *lsn1)
 /*
  *	Panic if the page's lsn in past the end of the current log.
  */
-int __log_check_page_lsn(ENV *env, struct __db *dbp, DB_LSN *lsnp)
+int __log_check_page_lsn(ENV *env, struct db *dbp, DB_LSN *lsnp)
 {
 
     LOG *lp = env->env_lg_handle->reginfo.primary;

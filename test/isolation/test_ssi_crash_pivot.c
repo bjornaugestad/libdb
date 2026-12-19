@@ -192,7 +192,7 @@ static int is_abort_rc(int rc)
             rc == DB_SNAPSHOT_UNSAFE);
 }
 
-static int get_int(struct __db *db, DB_TXN *txn, const char *key, int *out)
+static int get_int(struct db *db, DB_TXN *txn, const char *key, int *out)
 {
     DBT k, d;
     int val, rc;
@@ -210,7 +210,7 @@ static int get_int(struct __db *db, DB_TXN *txn, const char *key, int *out)
     return 0;
 }
 
-static int put_int(struct __db *db, DB_TXN *txn, const char *key, int val)
+static int put_int(struct db *db, DB_TXN *txn, const char *key, int val)
 {
     DBT k, d;
 
@@ -237,7 +237,7 @@ static void rmtree(const char *dir)
  *	record written and flushed", so the log must really be flushed on
  *	commit for that point to mean what it says.
  */
-static void env_open(DB_ENV **envp, struct __db **ap, struct __db **bp, uint32_t extra)
+static void env_open(DB_ENV **envp, struct db **ap, struct db **bp, uint32_t extra)
 {
     DB_ENV *env;
     int rc;
@@ -265,11 +265,11 @@ static void env_open(DB_ENV **envp, struct __db **ap, struct __db **bp, uint32_t
         if ((rc = db_create(ap, env, 0)) != 0)
             die("db_create A", rc);
         if ((rc = (*ap)->open(*ap, NULL, "alice.db", NULL, DB_BTREE, oflags, 0600)) != 0)
-            die("struct __db->open A", rc);
+            die("struct db->open A", rc);
         if ((rc = db_create(bp, env, 0)) != 0)
             die("db_create B", rc);
         if ((rc = (*bp)->open(*bp, NULL, "bob.db", NULL, DB_BTREE, oflags, 0600)) != 0)
-            die("struct __db->open B", rc);
+            die("struct db->open B", rc);
     }
 }
 
@@ -283,7 +283,7 @@ static void env_open(DB_ENV **envp, struct __db **ap, struct __db **bp, uint32_t
 static int child_run(int point, unsigned int seed)
 {
     DB_ENV *env;
-    struct __db *dba, *dbb;
+    struct db *dba, *dbb;
     DB_TXN *t1, *t2;
     int a, b, rc, t1_rc, t2_rc;
 
@@ -367,7 +367,7 @@ static int child_run(int point, unsigned int seed)
      * control and the parent's recovery must find the same answer.
      */
     if ((rc = dbb->close(dbb, 0)) != 0 || (rc = dba->close(dba, 0)) != 0)
-        die("child struct __db->close", rc);
+        die("child struct db->close", rc);
     if ((rc = env->close(env, 0)) != 0)
         die("child DB_ENV->close", rc);
 
@@ -377,18 +377,18 @@ static int child_run(int point, unsigned int seed)
 }
 
 /*
- *	struct __db->verify needs a FRESH, never-opened handle (and it closes the handle
+ *	struct db->verify needs a FRESH, never-opened handle (and it closes the handle
  *	itself), so this cannot reuse the read-back handles.
  */
 static void verify_db(DB_ENV *env, const char *name)
 {
-    struct __db *db;
+    struct db *db;
     int rc;
 
     if ((rc = db_create(&db, env, 0)) != 0)
         die("db_create for verify", rc);
     if ((rc = db->verify(db, name, NULL, NULL, DB_NOORDERCHK)) != 0)
-        die("struct __db->verify after recovery", rc);
+        die("struct db->verify after recovery", rc);
 }
 
 /*
@@ -399,7 +399,7 @@ static void verify_db(DB_ENV *env, const char *name)
 static int parent_verify(int *state)
 {
     DB_ENV *env;
-    struct __db *dba, *dbb;
+    struct db *dba, *dbb;
     int a, b, rc, bad;
 
     env_open(&env, &dba, &dbb, DB_RECOVER | DB_CREATE);
@@ -410,7 +410,7 @@ static int parent_verify(int *state)
 
     /* Recovery must also leave a verifiable tree. */
     if ((rc = dbb->close(dbb, 0)) != 0 || (rc = dba->close(dba, 0)) != 0)
-        die("parent struct __db->close", rc);
+        die("parent struct db->close", rc);
     verify_db(env, "alice.db");
     verify_db(env, "bob.db");
     if ((rc = env->close(env, 0)) != 0)

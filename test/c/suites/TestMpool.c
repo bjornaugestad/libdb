@@ -25,7 +25,7 @@ enum {
 
 struct mpool_test {
     DB_ENV *env;
-    struct __db *db;
+    struct db *db;
     DBC *cursor;
     DB_MPOOLFILE *file;
     void *page;

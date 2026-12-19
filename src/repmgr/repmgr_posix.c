@@ -135,7 +135,7 @@ int __repmgr_await_cond(ENV *env, PREDICATE pred, void *ctx, db_timeout_t timeou
 }
 
 /*
- * Waits for an in-progress membership struct __db operation (if any) to complete.
+ * Waits for an in-progress membership struct db operation (if any) to complete.
  *
  *
  * Caller holds mutex; we drop it while waiting.
@@ -163,7 +163,7 @@ void __repmgr_compute_wait_deadline(ENV *env, struct timespec *result, db_timeou
      * Start with "now"; then add the "wait" offset.
      *
      * A struct timespec is the same as a "struct timespec" so we can pass
-     * result directly to the underlying Berkeley struct __db OS routine.
+     * result directly to the underlying Berkeley struct db OS routine.
      *
      * !!!
      * We use the system clock for the pthread_cond_timedwait call, but

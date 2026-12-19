@@ -10,7 +10,7 @@
 #include "htimestampxa.h"
 
 /*
- * struct __db record
+ * struct db record
  */
 typedef struct __HDbRec {
     long SeqNo;

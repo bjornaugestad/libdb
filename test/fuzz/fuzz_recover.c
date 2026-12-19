@@ -51,7 +51,7 @@ static void quiet_errcall(const DB_ENV *env, const char *pfx, const char *msg)
 static int seed_env(const char *dir)
 {
     DB_ENV *env = NULL;
-    struct __db *db = NULL;
+    struct db *db = NULL;
     DBT key, val;
     int ret;
 

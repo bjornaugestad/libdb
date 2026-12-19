@@ -40,7 +40,7 @@ int __env_attach(ENV *env, uint32_t *init_flagsp, int create_ok, int retry_ok)
     REGION *rp, tregion;
     size_t max, nrw, size;
     long segid;
-    uint32_t bytes, i, mbytes, nregions, signature;
+    uint32_t bytes, i, mbytes, nregions;
     unsigned int retry_cnt;
     int majver, minver, patchver, ret;
     char buf[sizeof(DB_REGION_FMT) + 20];
@@ -48,7 +48,6 @@ int __env_attach(ENV *env, uint32_t *init_flagsp, int create_ok, int retry_ok)
     /* Initialization */
     dbenv = env->env_dbenv;
     retry_cnt = 0;
-    signature = __env_struct_sig();
 
     /* Repeated initialization. */
 loop:
@@ -264,11 +263,6 @@ user_map_functions:
             ret = EINVAL;
         goto err;
     }
-    if (renv->signature != signature) {
-        __db_errx(env, DB_STR("1539", "Build signature doesn't match environment"));
-        ret = DB_VERSION_MISMATCH;
-        goto err;
-    }
 
     /*
      * Check if the environment has had a catastrophic failure.
@@ -440,7 +434,6 @@ creation:
     renv->majver = (uint32_t)majver;
     renv->minver = (uint32_t)minver;
     renv->patchver = (uint32_t)patchver;
-    renv->signature = signature;
 
     (void)time(&renv->timestamp);
     __os_unique_id(env, &renv->envid);
@@ -885,7 +878,7 @@ int __env_remove_env(ENV *env)
 remfiles:
     /*
      * Walk the list of files in the directory, unlinking files in the
-     * Berkeley struct __db name space.
+     * Berkeley struct db name space.
      */
     __env_remove_file(env);
 
