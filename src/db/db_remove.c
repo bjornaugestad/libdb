@@ -23,6 +23,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
+#include "dbinc_auto/xa_ext.h"
 
 static int __db_dbtxn_remove __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *));
 static int __db_subdb_remove __P((struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *,
@@ -53,7 +54,7 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
         return ret;
 
     ENV_ENTER(env, ip);
-    XA_NO_TXN(ip, ret);
+    ret = xa_require_no_txn(ip);
     if (ret != 0)
         goto err;
 

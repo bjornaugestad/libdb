@@ -20,6 +20,35 @@
 
 
 
+/*
+ * Use the XA transaction associated with the current thread if the caller
+ * did not supply a transaction.
+ */
+DB_TXN *xa_resolve_txn(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
+{
+    (void)env; /* DB_ASSERT may be disabled. */
+
+    if (ip != NULL && txn == NULL) {
+        txn = SH_TAILQ_FIRST(&ip->dbth_xatxn, __db_txn);
+        DB_ASSERT(env, txn == NULL ||
+            txn->xa_thr_status == TXN_XA_THREAD_ASSOCIATED);
+    }
+    return txn;
+}
+
+/* Ensure that there is no active XA transaction. */
+int xa_require_no_txn(DB_THREAD_INFO *ip)
+{
+    if (ip == NULL)
+        return 0;
+
+    DB_TXN *txn = SH_TAILQ_FIRST(&ip->dbth_xatxn, __db_txn);
+    if (txn != NULL && txn->xa_thr_status == TXN_XA_THREAD_ASSOCIATED)
+        return EINVAL;
+
+    return 0;
+}
+
 static int __db_xa_close(char *, int, long);
 static int __db_xa_commit(XID *, int, long);
 static int __db_xa_complete(int *, int *, int, long);
@@ -239,10 +268,6 @@ static int __xa_txn_get_prepared(
     return ret;
 }
 
-#define XA_FLAGS                                                                                   \
-    (DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG | DB_INIT_MPOOL | DB_INIT_TXN | DB_THREAD |            \
-     DB_REGISTER | DB_RECOVER)
-
 /*
  *	The open call in the XA protocol.  The rmid field is an id number
  * that the TM assigned us and will pass us on every xa call.  We need to
@@ -293,7 +318,9 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
         goto err;
     }
     env = dbenv->env;
-    if ((ret = dbenv->open(dbenv, xa_info, XA_FLAGS, 0)) != 0) {
+    const uint32_t open_flags = DB_CREATE | DB_INIT_LOCK | DB_INIT_LOG |
+        DB_INIT_MPOOL | DB_INIT_TXN | DB_THREAD | DB_REGISTER | DB_RECOVER;
+    if ((ret = dbenv->open(dbenv, xa_info, open_flags, 0)) != 0) {
         dbenv->err(dbenv, ret, DB_STR("4547", "xa_open: Failure opening environment"));
         goto err;
     }

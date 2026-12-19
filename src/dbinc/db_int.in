@@ -862,26 +862,6 @@ static inline bool txn_is_subtransaction(const DB_TXN *txn)
     return txn != NULL && txn->parent != NULL;
 }
 
-/* Checks for existence of an XA transaction in access method interfaces. */
-#define	XA_CHECK_TXN(ip, txn) 						\
-	if ((ip) != NULL && (txn) == NULL) {				\
-		(txn) = SH_TAILQ_FIRST(&(ip)->dbth_xatxn, __db_txn);	\
-		DB_ASSERT(env, txn == NULL ||				\
-		    txn->xa_thr_status == TXN_XA_THREAD_ASSOCIATED);	\
-	}
-
-/* Ensure that there is no XA transaction active. */
-#define	XA_NO_TXN(ip, retval) {						\
-	DB_TXN *__txn;							\
-	retval = 0;							\
-	if ((ip) != NULL) {						\
-		__txn = SH_TAILQ_FIRST(&(ip)->dbth_xatxn, __db_txn);	\
-		if (__txn != NULL &&					\
-		    __txn->xa_thr_status == TXN_XA_THREAD_ASSOCIATED)	\
-		    	retval = EINVAL;				\
-	}								\
-}
-
 /*******************************************************
  * Crypto.
  *******************************************************/

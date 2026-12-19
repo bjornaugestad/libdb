@@ -24,6 +24,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/partition.h"
 #include "dbinc/txn.h"
+#include "dbinc_auto/xa_ext.h"
 #include "dbinc/db_am.h"
 
 static int __db_associate_arg __P((struct db *, struct db *, int (*)(struct db *, const DBT *, const DBT *, DBT *),
@@ -81,7 +82,7 @@ int __db_associate_pp(struct db *dbp, DB_TXN *txn, struct db *sdbp,
     STRIP_AUTO_COMMIT(flags);
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -261,7 +262,7 @@ int __db_cursor_pp(struct db *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->cursor");
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     rep_blocked = 0;
@@ -436,7 +437,7 @@ int __db_del_pp(struct db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
         DB_TEST_WAIT(env, env->test_check);
 #endif
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -617,7 +618,7 @@ int __db_get_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags
     }
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -934,7 +935,7 @@ int db_get_multiple(struct db *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *ret
     }
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block -- once for the whole batch. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1105,7 +1106,7 @@ int __db_key_range_pp(struct db *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, u
         return (__db_ferr(env, "struct db->key_range", 0));
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1468,7 +1469,7 @@ int __db_pget_pp(struct db *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, u
     }
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1630,7 +1631,7 @@ int __db_put_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags
         return ret;
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1823,7 +1824,7 @@ int __db_compact_pp(struct db *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPA
     }
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);

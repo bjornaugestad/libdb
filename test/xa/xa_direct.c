@@ -84,7 +84,7 @@ static void mkxid(XID *xid, int n)
 
 /*
  *	Open a DB_XA_CREATE handle bound to the current XA env.  Must be done
- *	OUTSIDE any global XA transaction (XA_NO_TXN); a real Tuxedo server
+ *	OUTSIDE any global XA transaction; a real Tuxedo server
  *	opens its handles once in tpsvrinit, before any xa_start.
  */
 static struct db *xa_db_open(void)

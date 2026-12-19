@@ -26,6 +26,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
+#include "dbinc_auto/xa_ext.h"
 #include "dbinc/db_am.h"
 
 static int __db_get_byteswapped(struct db *, int *);
@@ -117,7 +118,7 @@ int db_create(struct db **dbpp, DB_ENV *dbenv, uint32_t flags)
      * transaction running.
      */
     if (flags_isset(flags, DB_XA_CREATE)) {
-        XA_NO_TXN(ip, ret);
+        ret = xa_require_no_txn(ip);
         if (ret != 0)
             goto err;
     }

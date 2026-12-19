@@ -20,6 +20,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/partition.h"
 #include "dbinc/txn.h"
+#include "dbinc_auto/xa_ext.h"
 
 static int __db_cursor_check(struct db *);
 
@@ -46,7 +47,7 @@ int __db_truncate_pp(struct db *dbp, DB_TXN *txn, uint32_t *countp, uint32_t fla
         return ret;
 
     ENV_ENTER(env, ip);
-    XA_CHECK_TXN(ip, txn);
+    txn = xa_resolve_txn(env, ip, txn);
 
     /*
      * Make sure there are no active cursors on this db.  Since we drop
