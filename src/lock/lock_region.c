@@ -405,8 +405,6 @@ int __lock_env_refresh(ENV *env)
         /* Discard the locker hash table. */
         __env_alloc_free(reginfo, R_ADDR(reginfo, lr->locker_off));
 
-        /* Discard the object hash stat table. */
-        __env_alloc_free(reginfo, R_ADDR(reginfo, lr->stat_off));
         for (j = 0; j < lr->part_t_size; j++) {
             SH_TAILQ_INIT(&FREE_OBJS(lt, j));
             SH_TAILQ_INIT(&FREE_LOCKS(lt, j));

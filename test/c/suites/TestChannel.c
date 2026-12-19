@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <db.h>
 #include <assert.h>
+#include <stdatomic.h>
+#include <stdbool.h>
 #include <string.h>
 #include <time.h>
 #include <stdlib.h>
@@ -30,16 +32,9 @@ typedef pthread_mutex_t mutex_t;
 #define mutex_init(m) pthread_mutex_init((m), NULL)
 #define mutex_lock(m) pthread_mutex_lock(m)
 #define mutex_unlock(m) pthread_mutex_unlock(m)
-#define mutex_destroy(m) pthread_mutex_destroy(m)
-typedef pthread_cond_t cond_t;
-#define cond_init(c) pthread_cond_init((c), NULL)
-#define cond_wait(c, m) pthread_cond_wait((c), (m))
-#define cond_wake(c) pthread_cond_broadcast(c)
 
 struct channel_test_globals {
     CuTest *test;
-    mutex_t mtx;
-    cond_t cond;
     unsigned int *ports;
     int ports_cnt;
 };
@@ -64,7 +59,8 @@ struct env_info {
     struct report *rpt;
     struct reports *rpts;
     struct channel_test_globals *g;
-    int startupdone;
+    atomic_bool startupdone;
+    atomic_bool is_master;
 };
 
 struct msginfo {
@@ -123,20 +119,10 @@ int TestChannelSuiteTeardown(CuSuite *suite __attribute__((unused)))
 int TestChannelTestSetup(CuTest *test)
 {
     struct channel_test_globals *g;
-    int ret;
 
     g = calloc(1, sizeof(*g));
     if (g == NULL)
         return ENOMEM;
-    if ((ret = mutex_init(&g->mtx)) != 0) {
-        free(g);
-        return ret;
-    }
-    if ((ret = cond_init(&g->cond)) != 0) {
-        mutex_destroy(&g->mtx);
-        free(g);
-        return ret;
-    }
     g->test = test;
     test->context = g;
     return 0;
@@ -147,10 +133,9 @@ int TestChannelTestTeardown(CuTest *test)
 
     struct channel_test_globals *g = test->context;
     assert(g != NULL);
-    int ret = mutex_destroy(&g->mtx);
     free(g);
     test->context = NULL;
-    return ret;
+    return 0;
 }
 
 static void myerrcall(const DB_ENV *dbenv, const char *errpfx,
@@ -185,7 +170,8 @@ static int fortify(DB_ENV *dbenv, struct channel_test_globals *g)
     info->rpt = rpt;
     info->rpts = NULL;
     info->g = g;
-    info->startupdone = 0;
+    atomic_init(&info->startupdone, false);
+    atomic_init(&info->is_master, false);
     dbenv->app_private = info;
     return 0;
 }
@@ -364,7 +350,6 @@ int TestChannelFeature(CuTest *ct)
 #ifdef HAVE_REPLICATION
     DB_ENV *dbenv1, *dbenv2, *dbenv3;
     DB_CHANNEL *ch;
-    struct db_rep_stat *stats;
     DB_SITE *dbsite;
     DBT dbt, rdbts[10], resp;
     struct channel_test_globals *g;
@@ -375,7 +360,7 @@ int TestChannelFeature(CuTest *ct)
     void *pointer, *vp, *buffer;
     uint8_t short_buf[4];
     size_t sz;
-    int done, eid, ret;
+    int eid, ret;
     unsigned int ports[3];
 
     printf("this is a test for repmgr channels feature\n");
@@ -544,10 +529,13 @@ int TestChannelFeature(CuTest *ct)
     check_dbt_string(&rpt->dbt[0], "I wish I were a fish");
 
     printf("switch master and wait for our client to see the change\n");
-    ((struct env_info *)dbenv2->app_private)->startupdone = 0;
+    struct env_info *env2_info = dbenv2->app_private;
+    struct env_info *env3_info = dbenv3->app_private;
+    atomic_store(&env2_info->startupdone, false);
     CuAssertTrue(ct, (ret = dbenv1->repmgr_start(dbenv1, 0, DB_REP_CLIENT)) == 0);
     sleep(1); /* workaround for 19329 */
-    for (done = 0;;) {
+    time_t deadline = time(NULL) + 60;
+    for (;;) {
         /*
          * Become master, and then make sure it really happened.
          * Occasionally a race develops, where we're still holding on to
@@ -556,13 +544,11 @@ int TestChannelFeature(CuTest *ct)
          * simply dropped on the floor.
          */
         CuAssertTrue(ct, (ret = dbenv3->repmgr_start(dbenv3, 0, DB_REP_MASTER)) == 0);
-        CuAssertTrue(ct, (ret = dbenv3->rep_stat(dbenv3, &stats, 0)) == 0);
-        done = stats->st_status == DB_REP_MASTER;
-        free(stats);
-        if (done)
+        if (atomic_load(&env3_info->is_master))
             break;
+        CuAssertTrue(ct, time(NULL) < deadline);
         sleep(1);
-    };
+    }
 
     /*
      * !!!
@@ -572,12 +558,7 @@ int TestChannelFeature(CuTest *ct)
      * VERIFY match record, core rep ignores the rep_start() (even though it
      * returns 0).
      */
-    LOCK_MUTEX(&g->mtx);
-    while (!((struct env_info *)dbenv2->app_private)->startupdone) {
-        cond_wait(&g->cond, &g->mtx);
-    }
-// TODO: fix these macros so that this ridiculous hack isn't necessary
-    UNLOCK_MUTEX(&g->mtx);
+    CuAssertTrue(ct, await_condition(is_started, dbenv2, 60));
 
     printf("11. send request which should go to new master (only)\n");
     clear_rpt(dbenv1);
@@ -770,17 +751,8 @@ static int check_dbt_string(DBT *dbt, const char *s)
 static int is_started(void *ctx)
 {
     DB_ENV *dbenv = ctx;
-    struct db_rep_stat *st;
-    int ret;
-
-    ret = dbenv->rep_stat(dbenv, &st, 0);
-    if (ret != 0) {
-        dbenv->err(dbenv, ret, "rep_stat");
-        return 0;
-    }
-    uint32_t ans = st->st_startup_complete;
-    free(st);
-    return ans;
+    struct env_info *info = dbenv->app_private;
+    return atomic_load(&info->startupdone);
 }
 
 static int await_condition(PRED pred, void *ctx, long limit)
@@ -802,19 +774,17 @@ static int await_condition(PRED pred, void *ctx, long limit)
 
 static void notify(DB_ENV *dbenv, uint32_t event, void *unused __attribute__((unused)))
 {
-    struct channel_test_globals *g;
-    struct env_info *info;
+    struct env_info *info = dbenv->app_private;
 
     if (event == DB_EVENT_PANIC) {
         fprintf(stderr, "BDB panic");
         abort();
     } else if (event == DB_EVENT_REP_STARTUPDONE) {
-        info = dbenv->app_private;
-        g = info->g;
-        LOCK_MUTEX(&g->mtx);
-        info->startupdone = 1;
-        cond_wake(&g->cond);
-        UNLOCK_MUTEX(&g->mtx);
+        atomic_store(&info->startupdone, true);
+    } else if (event == DB_EVENT_REP_MASTER) {
+        atomic_store(&info->is_master, true);
+    } else if (event == DB_EVENT_REP_CLIENT) {
+        atomic_store(&info->is_master, false);
     }
 }
 
