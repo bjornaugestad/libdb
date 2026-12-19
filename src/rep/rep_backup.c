@@ -114,7 +114,7 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
         REP_SYSTEM_UNLOCK(env);
         return 0;
     }
-    f_set(&rep->rep_flags, REP_F_INUPDREQ);
+    f_atomic_set(&rep->rep_flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -208,7 +208,7 @@ err_noalloc:
     if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
     REP_SYSTEM_LOCK(env);
-    f_clear(&rep->rep_flags, REP_F_INUPDREQ);
+    f_atomic_clear(&rep->rep_flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
     return ret;
 }
@@ -872,9 +872,9 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
              * sync point.
              */
             RPRINT(env, (env, DB_VERB_REP_SYNC, "UPDATE msg reveals no NIMDBs"));
-            f_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
+            f_atomic_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
             rep->rep_sync_state = SYNC_VERIFY;
-            f_clear(&rep->rep_flags, REP_F_ABBREVIATED);
+            f_atomic_clear(&rep->rep_flags, REP_F_ABBREVIATED);
             ret = __rep_notify_threads(env, AWAIT_NIMDB);
 
             REP_SYSTEM_UNLOCK(env);
@@ -1246,7 +1246,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
     ret = __rep_closefiles(env);
     if (ret != 0)
         goto out;
-    f_clear(&rep->rep_flags, REP_F_NIMDBS_LOADED);
+    f_atomic_clear(&rep->rep_flags, REP_F_NIMDBS_LOADED);
     if ((ret = __rep_walk_filelist(env, context.version, FIRST_FILE_PTR(context.buf), context.size,
                                    context.count, __rep_remove_file, NULL)) != 0)
         goto out;

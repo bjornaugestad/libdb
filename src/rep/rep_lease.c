@@ -62,7 +62,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
     }
     if (timespec_cmp(&mytime, &rep->rep_grant_expire) > 0)
         rep->rep_grant_expire = mytime;
-    f_clear(&rep->rep_flags, REP_F_LEASE_EXPIRED);
+    f_atomic_clear(&rep->rep_flags, REP_F_LEASE_EXPIRED);
     REP_SYSTEM_UNLOCK(env);
 
     /*

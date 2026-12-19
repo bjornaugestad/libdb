@@ -232,7 +232,7 @@ master:
                          repflags, egen, rep->rep_egen, __rep_islease_granted(env)));
             goto unlck_lv;
         }
-        f_set(&rep->rep_flags, REP_F_LEASE_EXPIRED);
+        f_atomic_set(&rep->rep_flags, REP_F_LEASE_EXPIRED);
     }
 
     /*
@@ -575,7 +575,7 @@ out:
     if (rep->rep_elect_th == 0) {
         need_req = f_isset(rep->rep_flags, REP_F_SKIPPED_APPLY) && !I_HAVE_WON(rep, rep->rep_winner);
         fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_APPLY);
-        f_clear(&rep->rep_flags, REP_F_SKIPPED_APPLY);
+        f_atomic_clear(&rep->rep_flags, REP_F_SKIPPED_APPLY);
     }
     /*
      * Only clear archiving lockout if the election failed.  If
@@ -1193,7 +1193,7 @@ static void __rep_elect_master(ENV *env, REP *rep)
         return;
     }
 
-    f_set(&rep->rep_flags, REP_F_MASTERELECT);
+    f_atomic_set(&rep->rep_flags, REP_F_MASTERELECT);
     STAT_INC(env, rep, election_won, rep->stat.st_elections_won, rep->egen);
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Got enough votes to win; election done; (prev) gen %lu",

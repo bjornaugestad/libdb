@@ -562,8 +562,16 @@ typedef struct __rep {       /* SHARED */
 #define REP_F_SKIPPED_APPLY 0x00001000 /* Skipped applying a record. */
 #define REP_F_START_CALLED 0x00002000  /* Rep_start called. */
 #define REP_F_SYS_DB_OP 0x00004000     /* Operation in progress. */
-    uint32_t rep_flags;
+    /* Read both with and without the replication region mutex. */
+    _Atomic uint32_t rep_flags;
 } REP;
+
+_Static_assert(ATOMIC_INT_LOCK_FREE == 2,
+    "Replication flags require lock-free integer atomics");
+_Static_assert(sizeof(_Atomic uint32_t) == sizeof(uint32_t),
+    "Replication flags size mismatch");
+_Static_assert(_Alignof(_Atomic uint32_t) == _Alignof(uint32_t),
+    "Replication flags alignment mismatch");
 
 /* Information about a thread waiting in txn_applied(). */
 typedef enum {

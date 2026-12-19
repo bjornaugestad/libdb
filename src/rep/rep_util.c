@@ -577,7 +577,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
             REP_SYSTEM_UNLOCK(env);
             __os_yield(env, 0, (unsigned long)lease_to);
             REP_SYSTEM_LOCK(env);
-            f_set(&rep->rep_flags, REP_F_LEASE_EXPIRED);
+            f_atomic_set(&rep->rep_flags, REP_F_LEASE_EXPIRED);
         }
 
         vers = lp->persist.version;
@@ -634,7 +634,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
              * environment for a moment (until the master responds
              * to our ALL_REQ).
              */
-            f_clear(&rep->rep_flags, REP_F_ABBREVIATED);
+            f_atomic_clear(&rep->rep_flags, REP_F_ABBREVIATED);
             CLR_RECOVERY_SETTINGS(rep);
         }
         if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
@@ -678,7 +678,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * actively delaying.
          */
         if (fld_isset(rep->rep_config, REP_C_DELAYCLIENT))
-            f_set(&rep->rep_flags, REP_F_DELAY);
+            f_atomic_set(&rep->rep_flags, REP_F_DELAY);
         ret = __rep_lockout_archive(env, rep);
         if (ret != 0)
             goto errlck;
@@ -794,7 +794,7 @@ errlck:
         fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_MSG);
         (void)__memp_set_config(env->env_dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
     }
-    f_clear(&rep->rep_flags, REP_F_DELAY);
+    f_atomic_clear(&rep->rep_flags, REP_F_DELAY);
     CLR_RECOVERY_SETTINGS(rep);
 lckout:
     REP_SYSTEM_UNLOCK(env);

@@ -46,7 +46,7 @@ static int rep_set_app_type(ENV *env, bool repmgr)
 
         REP_SYSTEM_LOCK(env);
         if (!f_isset(db_rep->region->rep_flags, repmgr ? REP_F_APP_BASEAPI : REP_F_APP_REPMGR))
-            f_set(&db_rep->region->rep_flags, repmgr ? REP_F_APP_REPMGR : REP_F_APP_BASEAPI);
+            f_atomic_set(&db_rep->region->rep_flags, repmgr ? REP_F_APP_REPMGR : REP_F_APP_BASEAPI);
         REP_SYSTEM_UNLOCK(env);
 
         env_leave(env, ip);
@@ -615,7 +615,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             }
             if (f_isset(rep->rep_flags, REP_F_MASTERELECT)) {
                 __rep_elect_done(env, rep);
-                f_clear(&rep->rep_flags, REP_F_MASTERELECT);
+                f_atomic_clear(&rep->rep_flags, REP_F_MASTERELECT);
             } else if (fld_isset(rep->rep_config, REP_C_INMEM))
                 /*
                  * Help detect if application has ignored our
@@ -711,7 +711,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   NEWFILE: Used to delay client apply during newfile
          *       operation, not applicable to master.
          */
-        f_clear(&rep->rep_flags, REP_F_CLIENT | REP_F_ABBREVIATED | REP_F_MASTERELECT | REP_F_SKIPPED_APPLY |
+        f_atomic_clear(&rep->rep_flags, REP_F_CLIENT | REP_F_ABBREVIATED | REP_F_MASTERELECT | REP_F_SKIPPED_APPLY |
                        REP_F_DELAY | REP_F_LEASE_EXPIRED | REP_F_NEWFILE);
         /*
          * When becoming a master, set the following flags:
@@ -720,7 +720,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *       group exists.
          *   NIMDBS_LOADED: Inmem dbs are always present on a master.
          */
-        f_set(&rep->rep_flags, REP_F_MASTER | REP_F_GROUP_ESTD | REP_F_NIMDBS_LOADED);
+        f_atomic_set(&rep->rep_flags, REP_F_MASTER | REP_F_GROUP_ESTD | REP_F_NIMDBS_LOADED);
         /* Master cannot be in internal init. */
         rep->rep_sync_state = SYNC_OFF;
 
@@ -782,7 +782,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             }
 
             REP_SYSTEM_LOCK(env);
-            f_set(&rep->rep_flags, REP_F_SYS_DB_OP);
+            f_atomic_set(&rep->rep_flags, REP_F_SYS_DB_OP);
             REP_SYSTEM_UNLOCK(env);
             if ((t_ret = __txn_recycle_id(env, 0)) != 0 && ret == 0)
                 ret = t_ret;
@@ -798,7 +798,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             REP_SYSTEM_LOCK(env);
             rep->rep_gen_base_lsn = lsn;
             rep->rep_master_envid = renv->envid;
-            f_clear(&rep->rep_flags, REP_F_SYS_DB_OP);
+            f_atomic_clear(&rep->rep_flags, REP_F_SYS_DB_OP);
             CLR_LOCKOUT_BDB(rep);
             locked = 0;
             REP_SYSTEM_UNLOCK(env);
@@ -844,8 +844,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   MASTERELECT: Indicates that a master is elected
          *       rather than appointed, not applicable on client.
          */
-        f_clear(&rep->rep_flags, REP_F_MASTER | REP_F_MASTERELECT);
-        f_set(&rep->rep_flags, REP_F_CLIENT);
+        f_atomic_clear(&rep->rep_flags, REP_F_MASTER | REP_F_MASTERELECT);
+        f_atomic_set(&rep->rep_flags, REP_F_CLIENT);
 
         /*
          * On a client, compute the lease duration on the
@@ -962,7 +962,7 @@ errunlock:
 out:
     if (ret == 0) {
         REP_SYSTEM_LOCK(env);
-        f_set(&rep->rep_flags, REP_F_START_CALLED);
+        f_atomic_set(&rep->rep_flags, REP_F_START_CALLED);
         REP_SYSTEM_UNLOCK(env);
     }
     if (pending_event != DB_EVENT_NO_SUCH_EVENT)
@@ -2204,7 +2204,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * synchronization.  From this point forward, we will
      * synchronize until the next time the master changes.
      */
-    f_clear(&rep->rep_flags, REP_F_DELAY);
+    f_atomic_clear(&rep->rep_flags, REP_F_DELAY);
     if (lsn_is_zero(lsn) && !fld_isset(rep->rep_config, REP_C_AUTOINIT)) {
         fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_ARCHIVE);
         CLR_RECOVERY_SETTINGS(rep);

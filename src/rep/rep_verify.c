@@ -169,7 +169,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
          */
         if (rep->rep_version == DB_REPVERSION_44) {
             REP_SYSTEM_LOCK(env);
-            f_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
+            f_atomic_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
             REP_SYSTEM_UNLOCK(env);
         }
         if (f_isset(rep->rep_flags, REP_F_NIMDBS_LOADED))
@@ -217,9 +217,9 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
         if (abbrev) {
             RPRINT(env,
                    (env, DB_VERB_REP_SYNC, "send UPDATE_REQ, merely to check for NIMDB refresh"));
-            f_set(&rep->rep_flags, REP_F_ABBREVIATED);
+            f_atomic_set(&rep->rep_flags, REP_F_ABBREVIATED);
         } else
-            f_clear(&rep->rep_flags, REP_F_ABBREVIATED);
+            f_atomic_clear(&rep->rep_flags, REP_F_ABBREVIATED);
         lsn_set_zero(&rep->rep_first_lsn);
         lsn_set_zero(&rep->rep_ckp_lsn);
         ret = 0;

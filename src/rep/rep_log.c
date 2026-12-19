@@ -848,7 +848,7 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
     }
 
     rep->rep_sync_state = SYNC_OFF;
-    f_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
+    f_atomic_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
     ret = __rep_notify_threads(env, AWAIT_NIMDB);
     REP_SYSTEM_UNLOCK(env);
     if (ret != 0)

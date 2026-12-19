@@ -474,7 +474,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         if (!f_isset(rep->rep_flags, REP_F_GROUP_ESTD))
             RPRINT(env, (env, DB_VERB_REP_MSGS, "I am now part of an established group"));
 #endif
-        f_set(&rep->rep_flags, REP_F_GROUP_ESTD);
+        f_atomic_set(&rep->rep_flags, REP_F_GROUP_ESTD);
         REP_SYSTEM_UNLOCK(env);
     }
 
@@ -618,7 +618,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                 STAT(rep->stat.st_filefail_cleanups++);
 #endif
                 ret = __rep_init_cleanup(env, rep, DB_FORCE);
-                f_clear(&rep->rep_flags, REP_F_ABBREVIATED);
+                f_atomic_clear(&rep->rep_flags, REP_F_ABBREVIATED);
                 CLR_RECOVERY_SETTINGS(rep);
             }
             if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
@@ -745,7 +745,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                     RPRINT(env, (env, DB_VERB_REP_MSGS,
                                  "NEWCLIENT is cleaning up old internal init for invalid master"));
                     t_ret = __rep_init_cleanup(env, rep, DB_FORCE);
-                    f_clear(&rep->rep_flags, REP_F_ABBREVIATED);
+                    f_atomic_clear(&rep->rep_flags, REP_F_ABBREVIATED);
                     CLR_RECOVERY_SETTINGS(rep);
                 }
                 if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
@@ -1065,7 +1065,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
      * election so that the election can rerequest proactively.
      */
     if (fld_isset(rep->rep_lockout_flags, REP_LOCKOUT_APPLY) && cmp >= 0)
-        f_set(&rep->rep_flags, REP_F_SKIPPED_APPLY);
+        f_atomic_set(&rep->rep_flags, REP_F_SKIPPED_APPLY);
 
     /*
      * If we're in the middle of processing a NEWFILE, we've dropped
@@ -1702,7 +1702,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
          * NEWFILE message by setting an in-progress flag.
          */
         REP_SYSTEM_LOCK(env);
-        f_set(&rep->rep_flags, REP_F_NEWFILE);
+        f_atomic_set(&rep->rep_flags, REP_F_NEWFILE);
         REP_SYSTEM_UNLOCK(env);
         if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
@@ -1712,7 +1712,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
         if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         REP_SYSTEM_LOCK(env);
-        f_clear(&rep->rep_flags, REP_F_NEWFILE);
+        f_atomic_clear(&rep->rep_flags, REP_F_NEWFILE);
         REP_SYSTEM_UNLOCK(env);
         if (ret == 0)
             lp->ready_lsn = tmplsn;

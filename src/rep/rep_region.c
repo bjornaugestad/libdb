@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -47,6 +48,7 @@ int __rep_open(ENV *env)
         if (ret != 0)
             return ret;
         memset(rep, 0, sizeof(*rep));
+        atomic_init(&rep->rep_flags, 0);
         rep_statistics_init(&rep->rep_stat);
 
         /*
@@ -129,9 +131,9 @@ int __rep_open(ENV *env)
 
         /* Copy application type flags if set before env open. */
         if (f_isset(db_rep->flags, DBREP_APP_REPMGR))
-            f_set(&rep->rep_flags, REP_F_APP_REPMGR);
+            f_atomic_set(&rep->rep_flags, REP_F_APP_REPMGR);
         if (f_isset(db_rep->flags, DBREP_APP_BASEAPI))
-            f_set(&rep->rep_flags, REP_F_APP_BASEAPI);
+            f_atomic_set(&rep->rep_flags, REP_F_APP_BASEAPI);
 
         /* Initialize encapsulating region. */
         renv->rep_off = R_OFFSET(infop, rep);
@@ -228,8 +230,8 @@ int __rep_env_refresh(ENV *env)
      * rep_start had already been called.
      */
     if (renv->refcnt == 1) {
-        f_clear(&rep->rep_flags, REP_F_GROUP_ESTD);
-        f_clear(&rep->rep_flags, REP_F_START_CALLED);
+        f_atomic_clear(&rep->rep_flags, REP_F_GROUP_ESTD);
+        f_atomic_clear(&rep->rep_flags, REP_F_START_CALLED);
     }
 
 #ifdef HAVE_REPLICATION_THREADS
