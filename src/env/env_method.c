@@ -17,93 +17,6 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __db_env_init(DB_ENV *);
-static void __env_err(const DB_ENV *, int, const char *, ...);
-static void __env_errx(const DB_ENV *, const char *, ...);
-static int __env_get_create_dir(DB_ENV *, const char **);
-static int __env_get_data_dirs(DB_ENV *, const char ***);
-static int __env_get_data_len(DB_ENV *, uint32_t *);
-static int __env_get_flags(DB_ENV *, uint32_t *);
-static int __env_get_home(DB_ENV *, const char **);
-static int __env_get_intermediate_dir_mode(DB_ENV *, const char **);
-static int __env_get_metadata_dir(DB_ENV *, const char **);
-static int __env_get_shm_key(DB_ENV *, long *);
-static int __env_get_thread_count(DB_ENV *, uint32_t *);
-static int __env_get_thread_id_fn(DB_ENV *, void (**)(DB_ENV *, pid_t *, db_threadid_t *));
-static int __env_get_thread_id_string_fn(DB_ENV *,
-                                              char *(**)(DB_ENV *, pid_t, db_threadid_t, char *));
-static int __env_get_timeout(DB_ENV *, db_timeout_t *, uint32_t);
-static int __env_get_tmp_dir(DB_ENV *, const char **);
-static int __env_get_verbose(DB_ENV *, uint32_t, int *);
-static int __env_get_app_dispatch(DB_ENV *, int (**)(DB_ENV *, DBT *, DB_LSN *, db_recops));
-static int __env_set_app_dispatch(DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
-static int __env_set_event_notify(DB_ENV *, void (*)(DB_ENV *, uint32_t, void *));
-static int __env_get_feedback(DB_ENV *, void (**)(DB_ENV *, int, int));
-static int __env_set_feedback(DB_ENV *, void (*)(DB_ENV *, int, int));
-static int __env_get_isalive(DB_ENV *, int (**)(DB_ENV *, pid_t, db_threadid_t, uint32_t));
-static int __env_set_isalive(DB_ENV *, int (*)(DB_ENV *, pid_t, db_threadid_t, uint32_t));
-static int __env_set_thread_id(DB_ENV *, void (*)(DB_ENV *, pid_t *, db_threadid_t *));
-static int __env_set_thread_id_string(DB_ENV *,
-                                           char *(*)(DB_ENV *, pid_t, db_threadid_t, char *));
-
-/*
- *	DB_ENV constructor.
- *
- * EXTERN: int db_env_create (DB_ENV **, uint32_t);
- */
-int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
-{
-    DB_ENV *dbenv;
-    ENV *env;
-    int ret;
-
-    /*
-     * !!!
-     * Our caller has not yet had the opportunity to reset the panic
-     * state or turn off mutex locking, and so we can neither check
-     * the panic state or acquire a mutex in the DB_ENV create path.
-     *
-     * !!!
-     * We can't call the flags-checking routines, we don't have an
-     * environment yet.
-     */
-    if (flags != 0)
-        return EINVAL;
-
-    /* Allocate the DB_ENV and ENV structures -- we always have both. */
-    dbenv = calloc(1, sizeof(DB_ENV));
-    ret = 0;
-    if (dbenv == NULL) {
-        ret = errno;
-        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_ENV)));
-        return ret;
-    }
-    env = calloc(1, sizeof(ENV));
-    ret = 0;
-    if (env == NULL) {
-        ret = errno;
-        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(ENV)));
-        goto err;
-    }
-    dbenv->env = env;
-    env->env_dbenv = dbenv;
-
-    if ((ret = __db_env_init(dbenv)) != 0 || (ret = __lock_env_create(dbenv)) != 0 ||
-        (ret = __log_env_create(dbenv)) != 0 || (ret = __memp_env_create(dbenv)) != 0 ||
-#ifdef HAVE_REPLICATION
-        (ret = __rep_env_create(dbenv)) != 0 ||
-#endif
-        (ret = __txn_env_create(dbenv)))
-        goto err;
-
-    *dbenvpp = dbenv;
-    return 0;
-
-err:
-    __db_env_destroy(dbenv);
-    return ret;
-}
-
 /*
  *	DB_ENV destructor.
  */
@@ -140,6 +53,313 @@ void __db_env_destroy(DB_ENV *dbenv)
     memset(dbenv, CLEAR_BYTE, sizeof(DB_ENV));
     free(dbenv);
 }
+
+static int __env_get_home(DB_ENV *dbenv, const char **homep)
+{
+
+    ENV *env = dbenv->env;
+
+    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_home");
+    *homep = env->env_db_home;
+
+    return 0;
+}
+
+/*
+ *	DbEnv.err method.
+ */
+static void
+__env_err(const DB_ENV *dbenv, int error, const char *fmt, ...)
+{
+    /* Message with error string, to stderr by default. */
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbenv, error, DB_ERROR_SET, 1, fmt, ap);
+    va_end(ap);
+}
+
+/*
+ *	DbEnv.errx method.
+ */
+static void
+__env_errx(const DB_ENV *dbenv, const char *fmt, ...)
+{
+    /* Message without error string, to stderr by default. */
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbenv, 0, DB_ERROR_NOT_SET, 1, fmt, ap);
+    va_end(ap);
+}
+
+static int __env_get_create_dir(DB_ENV *dbenv, const char **dirp)
+{
+    *dirp = dbenv->db_create_dir;
+    return 0;
+}
+
+static int __env_get_data_dirs(DB_ENV *dbenv, const char ***dirpp)
+{
+    *dirpp = (const char **)dbenv->db_data_dir;
+    return 0;
+}
+
+static int __env_get_data_len(DB_ENV *dbenv, uint32_t *data_lenp)
+{
+    *data_lenp = dbenv->env->env_data_len;
+    return 0;
+}
+
+static int __env_get_metadata_dir(DB_ENV *dbenv, const char **dirp)
+{
+    *dirp = dbenv->db_md_dir;
+    return 0;
+}
+
+
+static
+    const FLAG_MAP EnvMap[] = {{DB_AUTO_COMMIT, DB_ENV_AUTO_COMMIT},
+                               {DB_CDB_ALLDB, DB_ENV_CDB_ALLDB},
+                               {DB_DATABASE_LOCKING, DB_ENV_DATABASE_LOCKING},
+                               {DB_DIRECT_DB, DB_ENV_DIRECT_DB},
+                               {DB_DSYNC_DB, DB_ENV_DSYNC_DB},
+                               {DB_HOTBACKUP_IN_PROGRESS, DB_ENV_HOTBACKUP},
+                               {DB_MPOOL_AIO, DB_ENV_MPOOL_AIO},
+                               {DB_MULTIVERSION, DB_ENV_MULTIVERSION},
+                               {DB_NOFLUSH, DB_ENV_NOFLUSH},
+                               {DB_NOLOCKING, DB_ENV_NOLOCKING},
+                               {DB_NOMMAP, DB_ENV_NOMMAP},
+                               {DB_NOPANIC, DB_ENV_NOPANIC},
+                               {DB_OVERWRITE, DB_ENV_OVERWRITE},
+                               {DB_REGION_INIT, DB_ENV_REGION_INIT},
+                               {DB_TIME_NOTGRANTED, DB_ENV_TIME_NOTGRANTED},
+                               {DB_TXN_NOSYNC, DB_ENV_TXN_NOSYNC},
+                               {DB_TXN_NOWAIT, DB_ENV_TXN_NOWAIT},
+                               {DB_TXN_SERIALIZABLE, DB_ENV_TXN_SERIALIZABLE},
+                               {DB_TXN_SNAPSHOT, DB_ENV_TXN_SNAPSHOT},
+                               {DB_TXN_WRITE_NOSYNC, DB_ENV_TXN_WRITE_NOSYNC},
+                               {DB_YIELDCPU, DB_ENV_YIELDCPU}};
+
+static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
+{
+    DB_THREAD_INFO *ip;
+
+    __env_fetch_flags(EnvMap, sizeof(EnvMap), &dbenv->flags, flagsp);
+
+    ENV *env = dbenv->env;
+    /* Some flags are persisted in the regions. */
+    if (env->env_reginfo != NULL && ((REGENV *)env->env_reginfo->primary)->panic != 0)
+        fld_set(&(*flagsp), DB_PANIC_ENVIRONMENT);
+
+    /* If the hotbackup counter is positive, set the flag indicating so. */
+    if (TXN_ON(env)) {
+        ENV_ENTER(env, ip);
+        TXN_SYSTEM_LOCK(env);
+        if (((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_hotbackup > 0)
+            fld_set(&(*flagsp), DB_HOTBACKUP_IN_PROGRESS);
+        TXN_SYSTEM_UNLOCK(env);
+        ENV_LEAVE(env, ip);
+    }
+
+    return 0;
+}
+
+static int __env_get_intermediate_dir_mode(DB_ENV *dbenv, const char **modep)
+{
+    *modep = dbenv->intermediate_dir_mode;
+    return 0;
+}
+
+static int __env_get_shm_key(DB_ENV *dbenv, long *shm_keyp /* !!!: really a key_t *. */)
+{
+    *shm_keyp = dbenv->shm_key;
+    return 0;
+}
+
+static int __env_get_tmp_dir(DB_ENV *dbenv, const char **dirp)
+{
+    *dirp = dbenv->db_tmp_dir;
+    return 0;
+}
+
+static int __env_get_verbose(DB_ENV *dbenv, uint32_t which, int *onoffp)
+{
+    switch (which) {
+    case DB_VERB_BACKUP:
+    case DB_VERB_DEADLOCK:
+    case DB_VERB_FILEOPS:
+    case DB_VERB_FILEOPS_ALL:
+    case DB_VERB_RECOVERY:
+    case DB_VERB_REGISTER:
+    case DB_VERB_REPLICATION:
+    case DB_VERB_REP_ELECT:
+    case DB_VERB_REP_LEASE:
+    case DB_VERB_REP_MISC:
+    case DB_VERB_REP_MSGS:
+    case DB_VERB_REP_SYNC:
+    case DB_VERB_REP_SYSTEM:
+    case DB_VERB_REP_TEST:
+    case DB_VERB_REPMGR_CONNFAIL:
+    case DB_VERB_REPMGR_MISC:
+    case DB_VERB_WAITSFOR:
+        *onoffp = fld_isset(dbenv->verbose, which) ? 1 : 0;
+        break;
+    default:
+        return EINVAL;
+    }
+    return 0;
+}
+
+
+/*
+ *	Get the transaction abort recover function.
+ */
+static int __env_get_app_dispatch(DB_ENV *dbenv,
+    int (**app_dispatchp)(DB_ENV *, DBT *, DB_LSN *, db_recops))
+{
+
+    if (app_dispatchp != NULL)
+        *app_dispatchp = dbenv->app_dispatch;
+    return 0;
+}
+
+/*
+ *	Set the transaction abort recover function.
+ */
+static int __env_set_app_dispatch(DB_ENV *dbenv,
+    int (*app_dispatch)(DB_ENV *, DBT *, DB_LSN *, db_recops))
+{
+
+    ENV *env = dbenv->env;
+
+    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_app_dispatch");
+
+    dbenv->app_dispatch = app_dispatch;
+    return 0;
+}
+
+static int __env_get_feedback(DB_ENV *dbenv, void (**feedbackp)(DB_ENV *, int, int))
+{
+    if (feedbackp != NULL)
+        *feedbackp = dbenv->db_feedback;
+    return 0;
+}
+
+static int __env_set_feedback(DB_ENV *dbenv, void (*feedback)(DB_ENV *, int, int))
+{
+    dbenv->db_feedback = feedback;
+    return 0;
+}
+
+/*
+ *	DB_ENV->get_thread_id_fn
+ */
+static int __env_get_thread_id_fn(DB_ENV *dbenv, void (**idp)(DB_ENV *, pid_t *, db_threadid_t *))
+{
+    if (idp != NULL)
+        *idp = dbenv->thread_id;
+    return 0;
+}
+
+/*
+ *	DB_ENV->set_thread_id
+ */
+static int __env_set_thread_id(DB_ENV *dbenv, void (*id)(DB_ENV *, pid_t *, db_threadid_t *))
+{
+    dbenv->thread_id = id;
+    return 0;
+}
+
+/*
+ * __env_get_threadid_string_fn --
+ *	DB_ENV->get_threadid_string_fn
+ */
+static int __env_get_thread_id_string_fn(DB_ENV *dbenv,
+    char *(**thread_id_stringp)(DB_ENV *, pid_t, db_threadid_t, char *))
+{
+    if (thread_id_stringp != NULL)
+        *thread_id_stringp = dbenv->thread_id_string;
+    return 0;
+}
+
+/*
+ * __env_set_threadid_string --
+ *	DB_ENV->set_threadid_string
+ */
+static int __env_set_thread_id_string(DB_ENV *dbenv,
+    char *(*thread_id_string)(DB_ENV *, pid_t, db_threadid_t, char *))
+{
+    dbenv->thread_id_string = thread_id_string;
+    return 0;
+}
+
+/*
+ *	DB_ENV->get_isalive
+ */
+static int __env_get_isalive(DB_ENV *dbenv,
+    int (**is_alivep)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
+{
+
+    ENV *env = dbenv->env;
+
+    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
+        __db_errx(env, DB_STR("1562", "is_alive method specified but no thread region allocated"));
+        return EINVAL;
+    }
+    if (is_alivep != NULL)
+        *is_alivep = dbenv->is_alive;
+    return 0;
+}
+
+/*
+ *	DB_ENV->set_isalive
+ */
+static int __env_set_isalive(DB_ENV *dbenv,
+    int (*is_alive)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
+{
+
+    ENV *env = dbenv->env;
+
+    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
+        __db_errx(env, DB_STR("1563", "is_alive method specified but no thread region allocated"));
+        return EINVAL;
+    }
+    dbenv->is_alive = is_alive;
+    return 0;
+}
+
+/*
+ *	DB_ENV->set_event_notify.
+ */
+static int __env_set_event_notify(DB_ENV *dbenv, void (*event_func)(DB_ENV *, uint32_t, void *))
+{
+    dbenv->db_event_func = event_func;
+    return 0;
+}
+
+
+/*
+ *	DB_ENV->get_thread_count
+ */
+static int __env_get_thread_count(DB_ENV *dbenv, uint32_t *countp)
+{
+    *countp = dbenv->thr_max;
+    return 0;
+}
+
+/*
+ *	DB_ENV->get_timeout
+ */
+static int __env_get_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flags)
+{
+
+    int ret = 0;
+    if (flags == DB_SET_REG_TIMEOUT) {
+        *timeoutp = dbenv->envreg_timeout;
+    } else
+        ret = __lock_get_env_timeout(dbenv, timeoutp, flags);
+    return ret;
+}
+
 
 /*
  *	Initialize a DB_ENV structure.
@@ -381,40 +601,61 @@ static int __db_env_init(DB_ENV *dbenv)
 }
 
 /*
- *	DbEnv.err method.
+ *	DB_ENV constructor.
+ *
+ * EXTERN: int db_env_create (DB_ENV **, uint32_t);
  */
-static void
-__env_err(const DB_ENV *dbenv, int error, const char *fmt, ...)
+int db_env_create(DB_ENV **dbenvpp, uint32_t flags)
 {
-    /* Message with error string, to stderr by default. */
-    va_list ap;
-    va_start(ap, fmt);
-    db_real_err(dbenv, error, DB_ERROR_SET, 1, fmt, ap);
-    va_end(ap);
-}
+    DB_ENV *dbenv;
+    ENV *env;
+    int ret;
 
-/*
- *	DbEnv.errx method.
- */
-static void
-__env_errx(const DB_ENV *dbenv, const char *fmt, ...)
-{
-    /* Message without error string, to stderr by default. */
-    va_list ap;
-    va_start(ap, fmt);
-    db_real_err(dbenv, 0, DB_ERROR_NOT_SET, 1, fmt, ap);
-    va_end(ap);
-}
+    /*
+     * !!!
+     * Our caller has not yet had the opportunity to reset the panic
+     * state or turn off mutex locking, and so we can neither check
+     * the panic state or acquire a mutex in the DB_ENV create path.
+     *
+     * !!!
+     * We can't call the flags-checking routines, we don't have an
+     * environment yet.
+     */
+    if (flags != 0)
+        return EINVAL;
 
-static int __env_get_home(DB_ENV *dbenv, const char **homep)
-{
+    /* Allocate the DB_ENV and ENV structures -- we always have both. */
+    dbenv = calloc(1, sizeof(DB_ENV));
+    ret = 0;
+    if (dbenv == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_ENV)));
+        return ret;
+    }
+    env = calloc(1, sizeof(ENV));
+    ret = 0;
+    if (env == NULL) {
+        ret = errno;
+        __db_err(NULL, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(ENV)));
+        goto err;
+    }
+    dbenv->env = env;
+    env->env_dbenv = dbenv;
 
-    ENV *env = dbenv->env;
+    if ((ret = __db_env_init(dbenv)) != 0 || (ret = __lock_env_create(dbenv)) != 0 ||
+        (ret = __log_env_create(dbenv)) != 0 || (ret = __memp_env_create(dbenv)) != 0 ||
+#ifdef HAVE_REPLICATION
+        (ret = __rep_env_create(dbenv)) != 0 ||
+#endif
+        (ret = __txn_env_create(dbenv)))
+        goto err;
 
-    ENV_ILLEGAL_BEFORE_OPEN(env, "DB_ENV->get_home");
-    *homep = env->env_db_home;
-
+    *dbenvpp = dbenv;
     return 0;
+
+err:
+    __db_env_destroy(dbenv);
+    return ret;
 }
 
 /*
@@ -552,33 +793,6 @@ int __env_set_memory_max(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 }
 
 /*
- *	Get the transaction abort recover function.
- */
-static int __env_get_app_dispatch(DB_ENV *dbenv,
-    int (**app_dispatchp)(DB_ENV *, DBT *, DB_LSN *, db_recops))
-{
-
-    if (app_dispatchp != NULL)
-        *app_dispatchp = dbenv->app_dispatch;
-    return 0;
-}
-
-/*
- *	Set the transaction abort recover function.
- */
-static int __env_set_app_dispatch(DB_ENV *dbenv,
-    int (*app_dispatch)(DB_ENV *, DBT *, DB_LSN *, db_recops))
-{
-
-    ENV *env = dbenv->env;
-
-    ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_app_dispatch");
-
-    dbenv->app_dispatch = app_dispatch;
-    return 0;
-}
-
-/*
  *	{DB_ENV,DB}->get_encrypt_flags.
  */
 int __env_get_encrypt_flags(DB_ENV *dbenv, uint32_t *flagsp)
@@ -680,28 +894,7 @@ err:
     return DB_OPNOTSUP;
 #endif
 }
-static
-    const FLAG_MAP EnvMap[] = {{DB_AUTO_COMMIT, DB_ENV_AUTO_COMMIT},
-                               {DB_CDB_ALLDB, DB_ENV_CDB_ALLDB},
-                               {DB_DATABASE_LOCKING, DB_ENV_DATABASE_LOCKING},
-                               {DB_DIRECT_DB, DB_ENV_DIRECT_DB},
-                               {DB_DSYNC_DB, DB_ENV_DSYNC_DB},
-                               {DB_HOTBACKUP_IN_PROGRESS, DB_ENV_HOTBACKUP},
-                               {DB_MPOOL_AIO, DB_ENV_MPOOL_AIO},
-                               {DB_MULTIVERSION, DB_ENV_MULTIVERSION},
-                               {DB_NOFLUSH, DB_ENV_NOFLUSH},
-                               {DB_NOLOCKING, DB_ENV_NOLOCKING},
-                               {DB_NOMMAP, DB_ENV_NOMMAP},
-                               {DB_NOPANIC, DB_ENV_NOPANIC},
-                               {DB_OVERWRITE, DB_ENV_OVERWRITE},
-                               {DB_REGION_INIT, DB_ENV_REGION_INIT},
-                               {DB_TIME_NOTGRANTED, DB_ENV_TIME_NOTGRANTED},
-                               {DB_TXN_NOSYNC, DB_ENV_TXN_NOSYNC},
-                               {DB_TXN_NOWAIT, DB_ENV_TXN_NOWAIT},
-                               {DB_TXN_SERIALIZABLE, DB_ENV_TXN_SERIALIZABLE},
-                               {DB_TXN_SNAPSHOT, DB_ENV_TXN_SNAPSHOT},
-                               {DB_TXN_WRITE_NOSYNC, DB_ENV_TXN_WRITE_NOSYNC},
-                               {DB_YIELDCPU, DB_ENV_YIELDCPU}};
+
 
 /*
  * map from external to internal flags.
@@ -735,30 +928,6 @@ void __env_fetch_flags(const FLAG_MAP *flagmap, u_int mapsize, uint32_t *inflags
     for (i = 0, fmp = flagmap; i < mapsize / sizeof(flagmap[0]); ++i, ++fmp)
         if (fld_isset(*inflagsp, fmp->outflag))
             fld_set(&(*outflagsp), fmp->inflag);
-}
-
-static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
-{
-    DB_THREAD_INFO *ip;
-
-    __env_fetch_flags(EnvMap, sizeof(EnvMap), &dbenv->flags, flagsp);
-
-    ENV *env = dbenv->env;
-    /* Some flags are persisted in the regions. */
-    if (env->env_reginfo != NULL && ((REGENV *)env->env_reginfo->primary)->panic != 0)
-        fld_set(&(*flagsp), DB_PANIC_ENVIRONMENT);
-
-    /* If the hotbackup counter is positive, set the flag indicating so. */
-    if (TXN_ON(env)) {
-        ENV_ENTER(env, ip);
-        TXN_SYSTEM_LOCK(env);
-        if (((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_hotbackup > 0)
-            fld_set(&(*flagsp), DB_HOTBACKUP_IN_PROGRESS);
-        TXN_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
-    }
-
-    return 0;
 }
 
 /*
@@ -882,12 +1051,6 @@ int __env_set_backup(ENV *env, int on)
     return 0;
 }
 
-static int __env_get_data_dirs(DB_ENV *dbenv, const char ***dirpp)
-{
-    *dirpp = (const char **)dbenv->db_data_dir;
-    return 0;
-}
-
 /*
  *	DB_ENV->set_data_dir.
  */
@@ -968,18 +1131,6 @@ int __env_set_create_dir(DB_ENV *dbenv, const char *dir)
     return 0;
 }
 
-static int __env_get_create_dir(DB_ENV *dbenv, const char **dirp)
-{
-    *dirp = dbenv->db_create_dir;
-    return 0;
-}
-
-static int __env_get_intermediate_dir_mode(DB_ENV *dbenv, const char **modep)
-{
-    *modep = dbenv->intermediate_dir_mode;
-    return 0;
-}
-
 /*
  *	DB_ENV->set_metadata_dir.
  */
@@ -1005,12 +1156,6 @@ int __env_set_metadata_dir(DB_ENV *dbenv, const char *dir)
     return (__os_strdup(env, dir, &dbenv->db_md_dir));
 }
 
-static int __env_get_metadata_dir(DB_ENV *dbenv, const char **dirp)
-{
-    *dirp = dbenv->db_md_dir;
-    return 0;
-}
-
 /*
  *	DB_ENV->set_data_len.
  */
@@ -1018,12 +1163,6 @@ int __env_set_data_len(DB_ENV *dbenv, uint32_t data_len)
 {
 
     dbenv->env->env_data_len = data_len;
-    return 0;
-}
-
-static int __env_get_data_len(DB_ENV *dbenv, uint32_t *data_lenp)
-{
-    *data_lenp = dbenv->env->env_data_len;
     return 0;
 }
 
@@ -1134,105 +1273,6 @@ void __env_set_errpfx(DB_ENV *dbenv, const char *errpfx)
     dbenv->db_errpfx = errpfx;
 }
 
-static int __env_get_feedback(DB_ENV *dbenv, void (**feedbackp)(DB_ENV *, int, int))
-{
-    if (feedbackp != NULL)
-        *feedbackp = dbenv->db_feedback;
-    return 0;
-}
-
-static int __env_set_feedback(DB_ENV *dbenv, void (*feedback)(DB_ENV *, int, int))
-{
-    dbenv->db_feedback = feedback;
-    return 0;
-}
-
-/*
- *	DB_ENV->get_thread_id_fn
- */
-static int __env_get_thread_id_fn(DB_ENV *dbenv, void (**idp)(DB_ENV *, pid_t *, db_threadid_t *))
-{
-    if (idp != NULL)
-        *idp = dbenv->thread_id;
-    return 0;
-}
-
-/*
- *	DB_ENV->set_thread_id
- */
-static int __env_set_thread_id(DB_ENV *dbenv, void (*id)(DB_ENV *, pid_t *, db_threadid_t *))
-{
-    dbenv->thread_id = id;
-    return 0;
-}
-
-/*
- * __env_get_threadid_string_fn --
- *	DB_ENV->get_threadid_string_fn
- */
-static int __env_get_thread_id_string_fn(DB_ENV *dbenv,
-    char *(**thread_id_stringp)(DB_ENV *, pid_t, db_threadid_t, char *))
-{
-    if (thread_id_stringp != NULL)
-        *thread_id_stringp = dbenv->thread_id_string;
-    return 0;
-}
-
-/*
- * __env_set_threadid_string --
- *	DB_ENV->set_threadid_string
- */
-static int __env_set_thread_id_string(DB_ENV *dbenv,
-    char *(*thread_id_string)(DB_ENV *, pid_t, db_threadid_t, char *))
-{
-    dbenv->thread_id_string = thread_id_string;
-    return 0;
-}
-
-/*
- *	DB_ENV->get_isalive
- */
-static int __env_get_isalive(DB_ENV *dbenv,
-    int (**is_alivep)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
-{
-
-    ENV *env = dbenv->env;
-
-    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
-        __db_errx(env, DB_STR("1562", "is_alive method specified but no thread region allocated"));
-        return EINVAL;
-    }
-    if (is_alivep != NULL)
-        *is_alivep = dbenv->is_alive;
-    return 0;
-}
-
-/*
- *	DB_ENV->set_isalive
- */
-static int __env_set_isalive(DB_ENV *dbenv,
-    int (*is_alive)(DB_ENV *, pid_t, db_threadid_t, uint32_t))
-{
-
-    ENV *env = dbenv->env;
-
-    if (env_isset_flags(env, ENV_OPEN_CALLED) && env->env_thr_nbucket == 0) {
-        __db_errx(env, DB_STR("1563", "is_alive method specified but no thread region allocated"));
-        return EINVAL;
-    }
-    dbenv->is_alive = is_alive;
-    return 0;
-}
-
-/*
- *	DB_ENV->get_thread_count
- */
-static int __env_get_thread_count(DB_ENV *dbenv, uint32_t *countp)
-{
-    *countp = dbenv->thr_max;
-    return 0;
-}
-
 /*
  *	DB_ENV->set_thread_count
  */
@@ -1290,21 +1330,6 @@ int __env_set_paniccall(DB_ENV *dbenv, void (*paniccall)(DB_ENV *, int))
 }
 
 /*
- *	DB_ENV->set_event_notify.
- */
-static int __env_set_event_notify(DB_ENV *dbenv, void (*event_func)(DB_ENV *, uint32_t, void *))
-{
-    dbenv->db_event_func = event_func;
-    return 0;
-}
-
-static int __env_get_shm_key(DB_ENV *dbenv, long *shm_keyp /* !!!: really a key_t *. */)
-{
-    *shm_keyp = dbenv->shm_key;
-    return 0;
-}
-
-/*
  *	DB_ENV->set_shm_key.
  */
 int __env_set_shm_key(DB_ENV *dbenv, long shm_key /* !!!: really a key_t. */)
@@ -1315,12 +1340,6 @@ int __env_set_shm_key(DB_ENV *dbenv, long shm_key /* !!!: really a key_t. */)
     ENV_ILLEGAL_AFTER_OPEN(env, "DB_ENV->set_shm_key");
 
     dbenv->shm_key = shm_key;
-    return 0;
-}
-
-static int __env_get_tmp_dir(DB_ENV *dbenv, const char **dirp)
-{
-    *dirp = dbenv->db_tmp_dir;
     return 0;
 }
 
@@ -1335,34 +1354,6 @@ int __env_set_tmp_dir(DB_ENV *dbenv, const char *dir)
     if (dbenv->db_tmp_dir != NULL)
         free(dbenv->db_tmp_dir);
     return (__os_strdup(env, dir, &dbenv->db_tmp_dir));
-}
-
-static int __env_get_verbose(DB_ENV *dbenv, uint32_t which, int *onoffp)
-{
-    switch (which) {
-    case DB_VERB_BACKUP:
-    case DB_VERB_DEADLOCK:
-    case DB_VERB_FILEOPS:
-    case DB_VERB_FILEOPS_ALL:
-    case DB_VERB_RECOVERY:
-    case DB_VERB_REGISTER:
-    case DB_VERB_REPLICATION:
-    case DB_VERB_REP_ELECT:
-    case DB_VERB_REP_LEASE:
-    case DB_VERB_REP_MISC:
-    case DB_VERB_REP_MSGS:
-    case DB_VERB_REP_SYNC:
-    case DB_VERB_REP_SYSTEM:
-    case DB_VERB_REP_TEST:
-    case DB_VERB_REPMGR_CONNFAIL:
-    case DB_VERB_REPMGR_MISC:
-    case DB_VERB_WAITSFOR:
-        *onoffp = fld_isset(dbenv->verbose, which) ? 1 : 0;
-        break;
-    default:
-        return EINVAL;
-    }
-    return 0;
 }
 
 /*
@@ -1470,20 +1461,6 @@ int __env_not_config(ENV *env, char *i, uint32_t flags)
     }
 
     return EINVAL;
-}
-
-/*
- *	DB_ENV->get_timeout
- */
-static int __env_get_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flags)
-{
-
-    int ret = 0;
-    if (flags == DB_SET_REG_TIMEOUT) {
-        *timeoutp = dbenv->envreg_timeout;
-    } else
-        ret = __lock_get_env_timeout(dbenv, timeoutp, flags);
-    return ret;
 }
 
 /*

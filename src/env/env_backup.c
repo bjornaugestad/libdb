@@ -10,8 +10,6 @@
 
 #include "db_int.h"
 
-static int __env_backup_alloc(DB_ENV *);
-
 static int __env_backup_alloc(DB_ENV *dbenv)
 {
 

@@ -16,8 +16,6 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __qam_adjust_first(DB *, DBC *, QMETA *, db_recno_t);
-
 /*
  * LSNs in queue data pages are advisory.  They do not have to be accurate
  * as all operations are idempotent on records.  They should not be rolled

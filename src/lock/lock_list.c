@@ -12,7 +12,28 @@
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 
-static int __lock_sort_cmp(const void *, const void *);
+#define UINT32_CMP(A, B) ((A) == (B) ? 0 : ((A) > (B) ? 1 : -1))
+static int __lock_sort_cmp(const void *a, const void *b)
+{
+
+    const DBT *d1 = a;
+    const DBT *d2 = b;
+
+    /* Force all non-standard locks to sort at end. */
+    if (d1->size != sizeof(DB_LOCK_ILOCK)) {
+        if (d2->size != sizeof(DB_LOCK_ILOCK))
+            return (UINT32_CMP(d1->size, d2->size));
+        else
+            return 1;
+    } else if (d2->size != sizeof(DB_LOCK_ILOCK))
+        return -1;
+
+    DB_LOCK_ILOCK *l1 = d1->data;
+    DB_LOCK_ILOCK *l2 = d2->data;
+    if (l1->type != l2->type)
+        return (UINT32_CMP(l1->type, l2->type));
+    return (memcmp(l1->fileid, l2->fileid, DB_FILE_ID_LEN));
+}
 
 /*
  * Lock list routines.
@@ -265,29 +286,6 @@ err:
     if (data != NULL)
         free(data);
     return ret;
-}
-
-#define UINT32_CMP(A, B) ((A) == (B) ? 0 : ((A) > (B) ? 1 : -1))
-static int __lock_sort_cmp(const void *a, const void *b)
-{
-
-    const DBT *d1 = a;
-    const DBT *d2 = b;
-
-    /* Force all non-standard locks to sort at end. */
-    if (d1->size != sizeof(DB_LOCK_ILOCK)) {
-        if (d2->size != sizeof(DB_LOCK_ILOCK))
-            return (UINT32_CMP(d1->size, d2->size));
-        else
-            return 1;
-    } else if (d2->size != sizeof(DB_LOCK_ILOCK))
-        return -1;
-
-    DB_LOCK_ILOCK *l1 = d1->data;
-    DB_LOCK_ILOCK *l2 = d2->data;
-    if (l1->type != l2->type)
-        return (UINT32_CMP(l1->type, l2->type));
-    return (memcmp(l1->fileid, l2->fileid, DB_FILE_ID_LEN));
 }
 
 void __lock_list_print(ENV *env, DB_MSGBUF *mbp, DBT *list)

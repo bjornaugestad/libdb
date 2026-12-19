@@ -10,8 +10,6 @@
 
 #include "db_int.h"
 
-static int __db_idcmp(const void *, const void *);
-
 static int __db_idcmp(const void *a, const void *b)
 {
 

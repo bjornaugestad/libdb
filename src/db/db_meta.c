@@ -52,8 +52,6 @@
 #include "dbinc/db_am.h"
 #include "dbinc/hash.h"
 
-static void __db_init_meta(DB *, void *, db_pgno_t, uint32_t);
-static int __db_pglistcmp(const void *, const void *);
 static int __db_truncate_freelist __P((DBC *, DBMETA *, PAGE *, db_pgno_t *, uint32_t, uint32_t));
 
 /*

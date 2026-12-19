@@ -14,20 +14,6 @@
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
 
-static int __cdsgroup_abort(DB_TXN *txn);
-static int __cdsgroup_commit(DB_TXN *txn, uint32_t flags);
-static int __cdsgroup_discard(DB_TXN *txn, uint32_t flags);
-static uint32_t __cdsgroup_id(DB_TXN *txn);
-static int __cdsgroup_notsup(ENV *env, const char *meth);
-static int __cdsgroup_prepare(DB_TXN *txn, uint8_t *gid);
-static int __cdsgroup_get_name(DB_TXN *txn, const char **namep);
-static int __cdsgroup_set_name(DB_TXN *txn, const char *name);
-static int __cdsgroup_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t flags);
-static int __cdsgroup_get_priority(DB_TXN *txn, uint32_t *priorityp);
-static int __cdsgroup_set_priority(DB_TXN *txn, uint32_t priority);
-static int __cdsgroup_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp);
-static void __cdsgroup_set_txn_lsnp(DB_TXN *txn, DB_LSN **rlsnp, DB_LSN **lsnp);
-
 /*
  *	Error when CDS groups don't support a method.
  */

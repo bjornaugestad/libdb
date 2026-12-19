@@ -12,60 +12,6 @@
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
 
-static int __txn_init(ENV *, DB_TXNMGR *);
-
-/*
- *	Open a transaction region.
- */
-int __txn_open(ENV *env)
-{
-    DB_TXNMGR *mgr;
-    DB_TXNREGION *region;
-    int ret;
-
-    /* Create/initialize the transaction manager structure. */
-    mgr = calloc(1, sizeof(DB_TXNMGR));
-    ret = 0;
-    if (mgr == NULL) {
-        ret = errno;
-        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXNMGR)));
-        return ret;
-    }
-    TAILQ_INIT(&mgr->txn_chain);
-    mgr->env = env;
-
-    /* Join/create the txn region. */
-    ret = __env_region_share(env, &mgr->reginfo);
-    if (ret != 0)
-        goto err;
-
-    /* If we created the region, initialize it. */
-    if (f_isset((&mgr->reginfo)->flags, REGION_CREATE))
-        if ((ret = __txn_init(env, mgr)) != 0)
-            goto err;
-
-    /* Set the local addresses. */
-    region = mgr->reginfo.primary =
-        R_ADDR(&mgr->reginfo, ((REGENV *)env->env_reginfo->primary)->tx_primary);
-
-    /* If threaded, acquire a mutex to protect the active TXN list. */
-    if ((ret = __mutex_alloc(env, MTX_TXN_ACTIVE, DB_MUTEX_PROCESS_ONLY, &mgr->mutex)) != 0)
-        goto err;
-
-    mgr->reginfo.mtx_alloc = region->mtx_region;
-    env->env_tx_handle = mgr;
-    return 0;
-
-err:
-    env->env_tx_handle = NULL;
-    if (mgr->reginfo.addr != NULL)
-        (void)__env_region_detach(env, &mgr->reginfo, 0);
-
-    (void)__mutex_free(env, &mgr->mutex);
-    free(mgr);
-    return ret;
-}
-
 /*
  *	Initialize a transaction region in shared memory.
  */
@@ -185,6 +131,58 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
     SH_TAILQ_INIT(&region->active_txn);
     SH_TAILQ_INIT(&region->mvcc_txn);
     SH_TAILQ_INIT(&region->free_txn);
+    return ret;
+}
+
+/*
+ *	Open a transaction region.
+ */
+int __txn_open(ENV *env)
+{
+    DB_TXNMGR *mgr;
+    DB_TXNREGION *region;
+    int ret;
+
+    /* Create/initialize the transaction manager structure. */
+    mgr = calloc(1, sizeof(DB_TXNMGR));
+    ret = 0;
+    if (mgr == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXNMGR)));
+        return ret;
+    }
+    TAILQ_INIT(&mgr->txn_chain);
+    mgr->env = env;
+
+    /* Join/create the txn region. */
+    ret = __env_region_share(env, &mgr->reginfo);
+    if (ret != 0)
+        goto err;
+
+    /* If we created the region, initialize it. */
+    if (f_isset((&mgr->reginfo)->flags, REGION_CREATE))
+        if ((ret = __txn_init(env, mgr)) != 0)
+            goto err;
+
+    /* Set the local addresses. */
+    region = mgr->reginfo.primary =
+        R_ADDR(&mgr->reginfo, ((REGENV *)env->env_reginfo->primary)->tx_primary);
+
+    /* If threaded, acquire a mutex to protect the active TXN list. */
+    if ((ret = __mutex_alloc(env, MTX_TXN_ACTIVE, DB_MUTEX_PROCESS_ONLY, &mgr->mutex)) != 0)
+        goto err;
+
+    mgr->reginfo.mtx_alloc = region->mtx_region;
+    env->env_tx_handle = mgr;
+    return 0;
+
+err:
+    env->env_tx_handle = NULL;
+    if (mgr->reginfo.addr != NULL)
+        (void)__env_region_detach(env, &mgr->reginfo, 0);
+
+    (void)__mutex_free(env, &mgr->mutex);
+    free(mgr);
     return ret;
 }
 

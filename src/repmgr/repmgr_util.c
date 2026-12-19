@@ -15,8 +15,6 @@
 
 #define INITIAL_SITES_ALLOCATION 3 /* Arbitrary guess. */
 
-static int get_eid(ENV *, const char *, u_int, int *);
-static int read_gmdb(ENV *, DB_THREAD_INFO *, uint8_t **, size_t *);
 
 /*
  * Schedules a future attempt to re-establish a connection with the given site.
@@ -1505,38 +1503,6 @@ REPMGR_SITE *__repmgr_lookup_site(ENV *env, const char *host, u_int port)
 }
 
 /*
- * Look up a site, or add it if it doesn't already exist.
- *
- * Caller must hold db_rep mutex and be within ENV_ENTER context, unless this is
- * a pre-open call.
- */
-int __repmgr_find_site(ENV *env, const char *host, u_int port, int *eidp)
-{
-    REP *rep;
-    REPMGR_SITE *site;
-    int eid, ret;
-
-    DB_REP *db_rep = env->env_rep_handle;
-    ret = 0;
-    if (REP_ON(env)) {
-        rep = db_rep->region;
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
-            return DB_RUNRECOVERY;
-        ret = get_eid(env, host, port, &eid);
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
-            return DB_RUNRECOVERY;
-    } else {
-        if ((site = __repmgr_lookup_site(env, host, port)) == NULL &&
-            (ret = __repmgr_new_site(env, &site, host, port)) != 0)
-            return ret;
-        eid = EID_FROM_SITE(site);
-    }
-    if (ret == 0)
-        *eidp = eid;
-    return ret;
-}
-
-/*
  * Get the EID of the named remote site, even if it means creating a new entry
  * in our table if it doesn't already exist.
  *
@@ -1578,6 +1544,38 @@ static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
         }
     } else
         eid = EID_FROM_SITE(site);
+    if (ret == 0)
+        *eidp = eid;
+    return ret;
+}
+
+/*
+ * Look up a site, or add it if it doesn't already exist.
+ *
+ * Caller must hold db_rep mutex and be within ENV_ENTER context, unless this is
+ * a pre-open call.
+ */
+int __repmgr_find_site(ENV *env, const char *host, u_int port, int *eidp)
+{
+    REP *rep;
+    REPMGR_SITE *site;
+    int eid, ret;
+
+    DB_REP *db_rep = env->env_rep_handle;
+    ret = 0;
+    if (REP_ON(env)) {
+        rep = db_rep->region;
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+            return DB_RUNRECOVERY;
+        ret = get_eid(env, host, port, &eid);
+        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+            return DB_RUNRECOVERY;
+    } else {
+        if ((site = __repmgr_lookup_site(env, host, port)) == NULL &&
+            (ret = __repmgr_new_site(env, &site, host, port)) != 0)
+            return ret;
+        eid = EID_FROM_SITE(site);
+    }
     if (ret == 0)
         *eidp = eid;
     return ret;

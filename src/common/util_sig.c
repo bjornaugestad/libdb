@@ -13,8 +13,6 @@
 #include "db_int.h"
 
 static int interrupt;
-static void set_signal(int, int);
-static void signal_handler(int);
 
 /*
  *	Interrupt signal handler.
