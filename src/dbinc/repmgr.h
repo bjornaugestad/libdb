@@ -147,9 +147,17 @@ typedef char SITE_STRING_BUFFER[MAX_SITE_LOC_STRING + 1];
 #define DB_REPMGR_DEFAULT_ELECTION_RETRY (10 * US_PER_SEC)
 #define DB_REPMGR_DEFAULT_CHANNEL_TIMEOUT (5 * US_PER_SEC)
 
-typedef TAILQ_HEAD(__repmgr_conn_list, __repmgr_connection) CONNECTION_LIST;
+typedef struct __repmgr_conn_list {
+    struct __repmgr_connection *tqh_first;
+    struct __repmgr_connection **tqh_last;
+    TRACEBUF
+} CONNECTION_LIST;
 typedef STAILQ_HEAD(__repmgr_out_q_head, __queued_output) OUT_Q_HEADER;
-typedef TAILQ_HEAD(__repmgr_retry_q, __repmgr_retry) RETRY_Q_HEADER;
+typedef struct __repmgr_retry_q {
+    struct __repmgr_retry *tqh_first;
+    struct __repmgr_retry **tqh_last;
+    TRACEBUF
+} RETRY_Q_HEADER;
 
 /* Information about threads managed by Replication Framework. */
 struct __repmgr_runnable {
@@ -196,7 +204,11 @@ struct __repmgr_runnable {
  * deadline time.
  */
 struct __repmgr_retry {
-    TAILQ_ENTRY(__repmgr_retry) entries;
+    struct {
+        struct __repmgr_retry *tqe_next;
+        struct __repmgr_retry **tqe_prev;
+        TRACEBUF
+    } entries;
     int eid;
     struct timespec time;
 };
@@ -285,7 +297,11 @@ typedef enum { SIZES_PHASE, DATA_PHASE } phase_t;
 typedef enum { APP_CONNECTION, REP_CONNECTION, UNKNOWN_CONN_TYPE } conn_type_t;
 
 struct __repmgr_connection {
-    TAILQ_ENTRY(__repmgr_connection) entries;
+    struct {
+        struct __repmgr_connection *tqe_next;
+        struct __repmgr_connection **tqe_prev;
+        TRACEBUF
+    } entries;
 
     int fd;
 

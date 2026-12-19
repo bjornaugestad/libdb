@@ -472,23 +472,12 @@ struct qm_trace {
     } while (0)
 
 /*
- * Tail queue declarations.
+ * Tail queue initializer.
+ * The head stores the address of the last next pointer, or its own
+ * first pointer when empty. Each entry stores the address of the
+ * previous next pointer, or the head first pointer for the first entry.
  */
-#define TAILQ_HEAD(name, type)                                                                     \
-    struct name {                                                                                  \
-        struct type *tqh_first; /* first element */                                                \
-        struct type **tqh_last; /* addr of last next element */                                    \
-        TRACEBUF                                                                                   \
-    }
-
 #define TAILQ_HEAD_INITIALIZER(head) {NULL, &(head).tqh_first}
-
-#define TAILQ_ENTRY(type)                                                                          \
-    struct {                                                                                       \
-        struct type *tqe_next;  /* next element */                                                 \
-        struct type **tqe_prev; /* address of previous next element */                             \
-        TRACEBUF                                                                                   \
-    }
 
 /*
  * Tail queue functions.

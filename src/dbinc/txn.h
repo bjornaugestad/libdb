@@ -174,7 +174,11 @@ struct __db_txnmgr {
      */
     db_mutex_t mutex;
     /* List of active transactions. */
-    TAILQ_HEAD(_chain, __db_txn) txn_chain;
+    struct _chain {
+        struct __db_txn *tqh_first;
+        struct __db_txn **tqh_last;
+        TRACEBUF
+    } txn_chain;
 
     uint32_t n_discards; /* Number of txns discarded. */
 

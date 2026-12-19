@@ -18,7 +18,11 @@
 typedef struct __txn_event TXN_EVENT;
 struct __txn_event {
     TXN_EVENT_T op;
-    TAILQ_ENTRY(__txn_event) links;
+    struct {
+        struct __txn_event *tqe_next;
+        struct __txn_event **tqe_prev;
+        TRACEBUF
+    } links;
     union {
         struct {
             /* Delayed close. */

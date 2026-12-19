@@ -89,13 +89,21 @@ struct __env {
      */
     db_mutex_t env_mtx_dblist;
     int	   env_db_ref;		/* DB handle reference count */
-    TAILQ_HEAD(__dblist, __db) env_dblist;
+    struct __dblist {
+        struct __db *tqh_first;
+        struct __db **tqh_last;
+        TRACEBUF
+    } env_dblist;
 
     /*
      * List of open file handles for this ENV.  Must be protected
      * for multi-threaded support.
      */
-    TAILQ_HEAD(__fdlist, __fh_t) env_fdlist;
+    struct __fdlist {
+        struct __fh_t *tqh_first;
+        struct __fh_t **tqh_last;
+        TRACEBUF
+    } env_fdlist;
 
     db_mutex_t	 env_mtx_mt;	/* Mersenne Twister mutex */
     int		 env_mti;		/* Mersenne Twister index */
@@ -117,7 +125,11 @@ struct __env {
     int		 env_xa_rmid;	/* XA Resource Manager ID */
     int		 env_xa_ref;	/* XA Reference count */
     // note boa@20261216: Macro requires name 'links'
-    TAILQ_ENTRY(__env) links;	/* XA environments */
+    struct {
+        struct __env *tqe_next;
+        struct __env **tqe_prev;
+        TRACEBUF
+    } links;	/* XA environments */
 
     /* Application callback to copy data to/from a custom data source */
 #define	DB_USERCOPY_GETDATA	0x0001

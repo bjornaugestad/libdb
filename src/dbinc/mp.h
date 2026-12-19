@@ -73,7 +73,11 @@ struct __db_mpool {
     LIST_HEAD(__db_mpregh, __db_mpreg) dbregq;
 
     /* List of DB_MPOOLFILE's. */
-    TAILQ_HEAD(__db_mpoolfileh, __db_mpoolfile) dbmfq;
+    struct __db_mpoolfileh {
+        struct __db_mpoolfile *tqh_first;
+        struct __db_mpoolfile **tqh_last;
+        TRACEBUF
+    } dbmfq;
 
     /*
      * The env and reginfo fields are not thread protected, as they are

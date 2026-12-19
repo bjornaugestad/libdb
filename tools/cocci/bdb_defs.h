@@ -93,20 +93,6 @@ struct {								\
     struct type **le_prev;						\
 }
 
-#define TAILQ_HEAD(name, type)						\
-struct name {								\
-    struct type *tqh_first;						\
-    struct type **tqh_last;						\
-    TRACEBUF							\
-}
-
-#define TAILQ_ENTRY(type)						\
-struct {								\
-    struct type *tqe_next;						\
-    struct type **tqe_prev;						\
-    TRACEBUF							\
-}
-
 #define CIRCLEQ_HEAD(name, type)					\
 struct name {								\
     struct type *cqh_first;						\

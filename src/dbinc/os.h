@@ -121,7 +121,11 @@ struct __fh_t {
      * Linked list of DB_FH's, linked from the DB_ENV, used to keep track
      * of all open file handles for resource cleanup.
      */
-    TAILQ_ENTRY(__fh_t) q;
+    struct {
+        struct __fh_t *tqe_next;
+        struct __fh_t **tqe_prev;
+        TRACEBUF
+    } q;
 
     /*
      * The file-handle mutex is only used to protect the handle/fd
