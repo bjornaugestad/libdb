@@ -69,10 +69,10 @@ int main(int argc, char *argv[])
 #else
     DB_ENV *dbenv;
     DB_LOCKREGION *region;
-    DB_LOCK_STAT *lsp;
-    DB_LOG_STAT *gsp;
+    struct db_lock_stat *lsp;
+    struct db_log_stat *gsp;
     DB_TXN *txn;
-    DB_TXN_STAT *tsp;
+    struct db_txn_stat *tsp;
     ENV *env;
     FILE *fp;
     uintmax_t w, nw, sw, snw, s0w, s0nw;

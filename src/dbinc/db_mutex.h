@@ -11,7 +11,7 @@
  */
 typedef uintptr_t	db_mutex_t;
 
-struct __db_mutex_stat { /* SHARED */
+struct db_mutex_stat { /* SHARED */
     /* The following fields are maintained in the region's copy. */
     uint32_t st_mutex_align;	/* Mutex alignment */
     uint32_t st_mutex_tas_spins;	/* Mutex test-and-set spins */

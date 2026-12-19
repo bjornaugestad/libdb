@@ -110,9 +110,9 @@ static void run(int nthreads, double secs)
 {
     pthread_t th[256];
     targ_t ta[256];
-    DB_MPOOL_STAT *mp;
-    DB_LOCK_STAT *lk;
-    DB_MUTEX_STAT *mx;
+    struct db_mpool_stat *mp;
+    struct db_lock_stat *lk;
+    struct db_mutex_stat *mx;
     double t0, dur;
     uint64_t total = 0;
     int i;

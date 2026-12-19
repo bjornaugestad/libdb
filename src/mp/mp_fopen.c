@@ -1023,7 +1023,7 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
     DB_MPOOL_HASH *hp;
     ENV *env;
 #ifdef HAVE_STATISTICS
-    DB_MPOOL_STAT *sp;
+    struct db_mpool_stat *sp;
 #endif
     int need_sync, ret, t_ret;
 

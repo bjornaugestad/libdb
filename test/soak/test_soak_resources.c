@@ -223,10 +223,10 @@ static void soak_env_close(void)
  */
 static void soak_sample_now(soak_sample *s, long txns)
 {
-    DB_MUTEX_STAT *mst;
-    DB_LOCK_STAT *lst;
-    DB_TXN_STAT *tst;
-    DB_MPOOL_STAT *gst;
+    struct db_mutex_stat *mst;
+    struct db_lock_stat *lst;
+    struct db_txn_stat *tst;
+    struct db_mpool_stat *gst;
     int rc;
 
     memset(s, 0, sizeof(*s));

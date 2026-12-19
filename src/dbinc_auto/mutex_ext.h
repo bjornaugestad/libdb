@@ -45,7 +45,7 @@ int __db_pthread_mutex_unlock(ENV *, db_mutex_t);
 int __db_pthread_mutex_destroy(ENV *, db_mutex_t);
 int __mutex_open(ENV *, int);
 int __mutex_env_refresh(ENV *);
-int __mutex_stat_pp(DB_ENV *, DB_MUTEX_STAT **, uint32_t);
+int __mutex_stat_pp(DB_ENV *, struct db_mutex_stat **, uint32_t);
 int __mutex_stat_print_pp(DB_ENV *, uint32_t);
 int __mutex_stat_print(ENV *, uint32_t);
 void __mutex_print_debug_single(ENV *, const char *, db_mutex_t, uint32_t);

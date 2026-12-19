@@ -857,7 +857,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;
 {
-    DB_REP_STAT *sp;
+    struct db_rep_stat *sp;
     Tcl_Obj *myobjv[2], *res, *thislist, *lsnlist;
     uint32_t flag;
     int myobjc, result, ret;
@@ -1415,7 +1415,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;
 {
-    DB_REPMGR_STAT *sp;
+    struct db_repmgr_stat *sp;
     Tcl_Obj *res;
     uint32_t flag;
     int result, ret;

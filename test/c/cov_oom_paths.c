@@ -470,19 +470,19 @@ static int workload()
 
     /* ---- env-level stat allocs across every subsystem. */
     statp = NULL;
-    if (dbenv->log_stat(dbenv, (DB_LOG_STAT **)&statp, 0) == 0 && statp != NULL)
+    if (dbenv->log_stat(dbenv, (struct db_log_stat **)&statp, 0) == 0 && statp != NULL)
         free(dbenv->env, statp);
     statp = NULL;
-    if (dbenv->lock_stat(dbenv, (DB_LOCK_STAT **)&statp, 0) == 0 && statp != NULL)
+    if (dbenv->lock_stat(dbenv, (struct db_lock_stat **)&statp, 0) == 0 && statp != NULL)
         free(dbenv->env, statp);
     statp = NULL;
-    if (dbenv->txn_stat(dbenv, (DB_TXN_STAT **)&statp, 0) == 0 && statp != NULL)
+    if (dbenv->txn_stat(dbenv, (struct db_txn_stat **)&statp, 0) == 0 && statp != NULL)
         free(dbenv->env, statp);
     statp = NULL;
-    if (dbenv->memp_stat(dbenv, (DB_MPOOL_STAT **)&statp, NULL, 0) == 0 && statp != NULL)
+    if (dbenv->memp_stat(dbenv, (struct db_mpool_stat **)&statp, NULL, 0) == 0 && statp != NULL)
         free(dbenv->env, statp);
     statp = NULL;
-    if (dbenv->mutex_stat(dbenv, (DB_MUTEX_STAT **)&statp, 0) == 0 && statp != NULL)
+    if (dbenv->mutex_stat(dbenv, (struct db_mutex_stat **)&statp, 0) == 0 && statp != NULL)
         free(dbenv->env, statp);
     (void)dbenv->stat_print(dbenv, DB_STAT_ALL);
 

@@ -118,7 +118,7 @@ next:;
 
 int main(int argc, char **argv)
 {
-    DB_LOG_STAT *ls;
+    struct db_log_stat *ls;
     pthread_t *th;
     const char *home;
     double t0, el;

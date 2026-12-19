@@ -272,7 +272,7 @@ typedef struct __db_lockregion { /* SHARED */
                        partition mutexes.  Not required to be
                        exact. */
     int32_t nmodes;         /* Number of modes in conflict table. */
-    DB_LOCK_STAT stat;      /* stats about locking. */
+    struct db_lock_stat stat;      /* stats about locking. */
 } DB_LOCKREGION;
 
 /*
@@ -366,7 +366,7 @@ typedef struct __db_lockpart { /* SHARED */
     roff_t lock_mem_off;    /* block memory for locks */
     roff_t lockobj_mem_off; /* block memory for lockobjs */
 #ifdef HAVE_STATISTICS
-    DB_LOCK_PSTAT part_stat; /* Partition stats. */
+    struct db_lock_pstat part_stat; /* Partition stats. */
 #endif
 } DB_LOCKPART;
 
@@ -384,7 +384,7 @@ struct __db_locktab {
     uint8_t *conflicts;     /* Pointer to conflict matrix. */
     DB_LOCKPART *part_array; /* Beginning of partition array. */
 #ifdef HAVE_STATISTICS
-    DB_LOCK_HSTAT *obj_stat; /* Object hash stats array. */
+    struct db_lock_hstat *obj_stat; /* Object hash stats array. */
 #endif
     DB_HASHTAB *obj_tab;    /* Beginning of object hash table. */
     DB_HASHTAB *locker_tab; /* Beginning of locker hash table. */

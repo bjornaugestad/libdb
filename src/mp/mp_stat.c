@@ -24,8 +24,8 @@ static void __memp_print_bh __P((ENV *, DB_MPOOL *, const char *, BH *, roff_t *
 static int __memp_print_all(ENV *, uint32_t);
 static int __memp_print_stats(ENV *, uint32_t);
 static int __memp_print_hash __P((ENV *, DB_MPOOL *, REGINFO *, roff_t *, uint32_t));
-static int __memp_stat __P((ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t));
-static void __memp_stat_wait(ENV *, REGINFO *, MPOOL *, DB_MPOOL_STAT *, uint32_t);
+static int __memp_stat __P((ENV *, struct db_mpool_stat **, struct db_mpool_fstat ***, uint32_t));
+static void __memp_stat_wait(ENV *, REGINFO *, MPOOL *, struct db_mpool_stat *, uint32_t);
 static int __memp_file_stats __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t));
 static int __memp_count_files __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t));
 static int __memp_get_files __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t));
@@ -34,7 +34,7 @@ static int __memp_print_files __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint3
 /*
  *	DB_ENV->memp_stat pre/post processing.
  */
-int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
+int __memp_stat_pp(DB_ENV *dbenv, struct db_mpool_stat **gspp, struct db_mpool_fstat ***fspp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -55,10 +55,10 @@ int __memp_stat_pp(DB_ENV *dbenv, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, 
 /*
  *	ENV->memp_stat
  */
-static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, uint32_t flags)
+static int __memp_stat(ENV *env, struct db_mpool_stat **gspp, struct db_mpool_fstat ***fspp, uint32_t flags)
 {
-    DB_MPOOL_FSTAT **tfsp;
-    DB_MPOOL_STAT *sp;
+    struct db_mpool_fstat **tfsp;
+    struct db_mpool_stat *sp;
     MPOOL *c_mp, *mp;
     size_t len;
     int ret;
@@ -174,7 +174,7 @@ static int __memp_stat(ENV *env, DB_MPOOL_STAT **gspp, DB_MPOOL_FSTAT ***fspp, u
 
         if (i == 0)
             return 0;
-        len += sizeof(DB_MPOOL_FSTAT *); /* Trailing NULL */
+        len += sizeof(struct db_mpool_fstat *); /* Trailing NULL */
 
         /* Allocate space */
         ret = __os_umalloc(env, len, fspp);
@@ -202,7 +202,7 @@ static int __memp_file_stats(ENV *env __attribute__((unused)), MPOOLFILE *mfp, v
 {
 
 
-    DB_MPOOL_STAT *sp = argp;
+    struct db_mpool_stat *sp = argp;
 
     sp->st_map += mfp->stat.st_map;
     sp->st_cache_hit += mfp->stat.st_cache_hit;
@@ -224,7 +224,7 @@ static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
     size_t len = *(size_t *)argp;
 
     (*countp)++;
-    len += sizeof(DB_MPOOL_FSTAT *) + sizeof(DB_MPOOL_FSTAT) + strlen(__memp_fns(dbmp, mfp)) + 1;
+    len += sizeof(struct db_mpool_fstat *) + sizeof(struct db_mpool_fstat) + strlen(__memp_fns(dbmp, mfp)) + 1;
 
     *(size_t *)argp = len;
     return 0;
@@ -241,18 +241,18 @@ static int __memp_count_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *co
  */
 static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *countp, uint32_t flags)
 {
-    DB_MPOOL_FSTAT **tfsp, *tstruct;
+    struct db_mpool_fstat **tfsp, *tstruct;
     char *name, *tname;
 
     if (*countp == 0)
         return 0;
 
     DB_MPOOL *dbmp = env->env_mp_handle;
-    tfsp = *(DB_MPOOL_FSTAT ***)argp;
+    tfsp = *(struct db_mpool_fstat ***)argp;
 
     if (*tfsp == NULL) {
         /* Add 1 to count because we need to skip over the NULL. */
-        tstruct = (DB_MPOOL_FSTAT *)(tfsp + *countp + 1);
+        tstruct = (struct db_mpool_fstat *)(tfsp + *countp + 1);
         tname = (char *)(tstruct + *countp);
         *tfsp = tstruct;
     } else {
@@ -270,7 +270,7 @@ static int __memp_get_files(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     /* Grab the pagesize from the mfp. */
     tstruct->st_pagesize = mfp->pagesize;
 
-    *(DB_MPOOL_FSTAT ***)argp = tfsp;
+    *(struct db_mpool_fstat ***)argp = tfsp;
     (*countp)--;
 
     if (flags_isset(flags, DB_STAT_CLEAR))
@@ -329,8 +329,8 @@ int __memp_stat_print(ENV *env, uint32_t flags)
  */
 static int __memp_print_stats(ENV *env, uint32_t flags)
 {
-    DB_MPOOL_FSTAT **fsp, **tfsp;
-    DB_MPOOL_STAT *gsp;
+    struct db_mpool_fstat **fsp, **tfsp;
+    struct db_mpool_stat *gsp;
     int ret;
 
     ret = __memp_stat(env, &gsp, &fsp, flags);
@@ -656,7 +656,7 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
 /*
  *	Total hash bucket wait stats into the region.
  */
-static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, DB_MPOOL_STAT *mstat,
+static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, struct db_mpool_stat *mstat,
     uint32_t flags)
 {
     uint32_t i;
@@ -692,8 +692,8 @@ static void __memp_stat_wait(ENV *env, REGINFO *reginfo, MPOOL *mp, DB_MPOOL_STA
 
 int __memp_stat_pp(dbenv, gspp, fspp, flags)
 DB_ENV *dbenv;
-DB_MPOOL_STAT **gspp;
-DB_MPOOL_FSTAT ***fspp;
+struct db_mpool_stat **gspp;
+struct db_mpool_fstat ***fspp;
 uint32_t flags;
 {
 

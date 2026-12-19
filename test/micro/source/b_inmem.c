@@ -42,7 +42,7 @@ static void op_ds(unsigned int ops, int update)
     struct db *dbp;
     DBT key, data;
     char *keybuf, *databuf;
-    DB_MPOOL_STAT *gsp;
+    struct db_mpool_stat *gsp;
 
     DB_BENCH_ASSERT((keybuf = malloc(keysize)) != NULL);
     DB_BENCH_ASSERT((databuf = malloc(datasize)) != NULL);
@@ -97,7 +97,7 @@ static void op_ds_bulk(unsigned int ops, unsigned int *totalp)
     unsigned int i, total;
     char *keybuf, *databuf;
     void *pointer, *dp, *kp;
-    DB_MPOOL_STAT *gsp;
+    struct db_mpool_stat *gsp;
 
     DB_BENCH_ASSERT((keybuf = malloc(keysize)) != NULL);
     DB_BENCH_ASSERT((databuf = malloc(bulkbufsize)) != NULL);
@@ -168,7 +168,7 @@ static void op_tds(unsigned int ops, int update, uint32_t env_flags, uint32_t lo
     struct db *dbp;
     DBT key, data;
     DB_ENV *dbenv;
-    DB_MPOOL_STAT *gsp;
+    struct db_mpool_stat *gsp;
     DB_TXN *txn;
     char *keybuf, *databuf;
 

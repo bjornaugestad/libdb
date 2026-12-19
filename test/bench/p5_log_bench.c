@@ -148,7 +148,7 @@ int main(int argc, char **argv)
 {
     pthread_t *th;
     DB_TXN *txn;
-    DB_LOG_STAT *ls;
+    struct db_log_stat *ls;
     const char *home, *mode;
     double t0, el;
     uint32_t bsize, spins;

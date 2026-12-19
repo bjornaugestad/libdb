@@ -112,7 +112,7 @@ int __rep_preclose(ENV *);
 int __rep_closefiles(ENV *);
 int __rep_write_egen(ENV *, REP *, uint32_t);
 int __rep_write_gen(ENV *, REP *, uint32_t);
-int __rep_stat_pp(DB_ENV *, DB_REP_STAT **, uint32_t);
+int __rep_stat_pp(DB_ENV *, struct db_rep_stat **, uint32_t);
 int __rep_stat_print_pp(DB_ENV *, uint32_t);
 int __rep_stat_print(ENV *, uint32_t);
 int __rep_bulk_message(ENV *, REP_BULK *, REP_THROTTLE *, DB_LSN *, const DBT *, uint32_t);

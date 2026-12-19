@@ -19,12 +19,12 @@
 #ifdef HAVE_STATISTICS
 static int __log_print_all(ENV *, uint32_t);
 static int __log_print_stats(ENV *, uint32_t);
-static int __log_stat(ENV *, DB_LOG_STAT **, uint32_t);
+static int __log_stat(ENV *, struct db_log_stat **, uint32_t);
 
 /*
  *	DB_ENV->log_stat pre/post processing.
  */
-int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
+int __log_stat_pp(DB_ENV *dbenv, struct db_log_stat **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -45,9 +45,9 @@ int __log_stat_pp(DB_ENV *dbenv, DB_LOG_STAT **statp, uint32_t flags)
 /*
  *	DB_ENV->log_stat.
  */
-static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
+static int __log_stat(ENV *env, struct db_log_stat **statp, uint32_t flags)
 {
-    DB_LOG_STAT *stats;
+    struct db_log_stat *stats;
     int ret;
 
     *statp = NULL;
@@ -55,7 +55,7 @@ static int __log_stat(ENV *env, DB_LOG_STAT **statp, uint32_t flags)
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
 
-    ret = __os_umalloc(env, sizeof(DB_LOG_STAT), &stats);
+    ret = __os_umalloc(env, sizeof(struct db_log_stat), &stats);
     if (ret != 0)
         return ret;
 
@@ -135,7 +135,7 @@ int __log_stat_print(ENV *env, uint32_t flags)
  */
 static int __log_print_stats(ENV *env, uint32_t flags)
 {
-    DB_LOG_STAT *sp;
+    struct db_log_stat *sp;
     int ret;
     char tagbuf[80];
 
@@ -259,7 +259,7 @@ static int __log_print_all(ENV *env, uint32_t flags)
 
 int __log_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_LOG_STAT **statp;
+struct db_log_stat **statp;
 uint32_t flags;
 {
 

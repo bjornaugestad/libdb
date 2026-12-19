@@ -268,7 +268,7 @@ int TestMpoolMemp004(CuTest *ct)
     }
 
 #if defined(HAVE_MMAP) && defined(HAVE_STATISTICS)
-    DB_MPOOL_STAT *stat = NULL;
+    struct db_mpool_stat *stat = NULL;
     CuAssertIntEquals(ct, 0, t->env->memp_stat(t->env, &stat, NULL, 0));
     CuAssertPtrNotNull(ct, stat);
     uint32_t mapped = stat->st_map;
@@ -287,7 +287,7 @@ static void check_mpool_pagesize(CuTest *ct, DB_ENV *env, uint32_t expected)
     CuAssertIntEquals(ct, 0, env->get_mp_pagesize(env, &actual));
     CuAssertTrue(ct, actual == expected);
 #ifdef HAVE_STATISTICS
-    DB_MPOOL_STAT *stat = NULL;
+    struct db_mpool_stat *stat = NULL;
     CuAssertIntEquals(ct, 0, env->memp_stat(env, &stat, NULL, 0));
     CuAssertPtrNotNull(ct, stat);
     actual = stat->st_pagesize;
@@ -420,7 +420,7 @@ static int run_memp001(CuTest *ct, uint32_t flags, int ncache)
     open_env(ct, t, flags);
 
 #ifdef HAVE_STATISTICS
-    DB_MPOOL_STAT *stat = NULL;
+    struct db_mpool_stat *stat = NULL;
     CuAssertIntEquals(ct, 0, t->env->memp_stat(t->env, &stat, NULL, 0));
     CuAssertPtrNotNull(ct, stat);
     uint32_t actual_ncache = stat->st_ncache;

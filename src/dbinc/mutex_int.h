@@ -120,7 +120,7 @@ typedef struct __db_mutexregion { /* SHARED */
     db_mutex_t mutex_next; /* Next free mutex */
 
 
-    DB_MUTEX_STAT stat; /* Mutex statistics */
+    struct db_mutex_stat stat; /* Mutex statistics */
 } DB_MUTEXREGION;
 
 _Static_assert(sizeof(_Atomic uint32_t) == sizeof(uint32_t),

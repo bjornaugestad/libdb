@@ -99,7 +99,7 @@ int __memp_get_bucket(ENV *, MPOOLFILE *, db_pgno_t, REGINFO **, DB_MPOOL_HASH *
 int __memp_resize(DB_MPOOL *, uint32_t, uint32_t);
 int __memp_get_cache_max(DB_ENV *, uint32_t *, uint32_t *);
 int __memp_set_cache_max(DB_ENV *, uint32_t, uint32_t);
-int __memp_stat_pp(DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t);
+int __memp_stat_pp(DB_ENV *, struct db_mpool_stat **, struct db_mpool_fstat ***, uint32_t);
 int __memp_stat_print_pp(DB_ENV *, uint32_t);
 int __memp_stat_print(ENV *, uint32_t);
 void __memp_stat_hash(REGINFO *, MPOOL *, uint32_t *);

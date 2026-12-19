@@ -12,9 +12,9 @@
  *
  * Builds a btree deep enough to have interior levels, then does N point reads
  * under each isolation level and reports, per read:
- *	locks	= DB_LOCK_STAT.st_nrequests delta / N	(lock_get calls)
- *	pages	= DB_MPOOL_STAT cache_hit+miss delta / N	(memp_fget calls)
- *	sireads = DB_LOCK_STAT.st_nlocks (live) after the pass
+ *	locks	= struct db_lock_stat.st_nrequests delta / N	(lock_get calls)
+ *	pages	= struct db_mpool_stat cache_hit+miss delta / N	(memp_fget calls)
+ *	sireads = struct db_lock_stat.st_nlocks (live) after the pass
  *
  * The point: if locks/read < levels, the per-level DB_LOCK_READ claim is false.
  *
@@ -53,8 +53,8 @@ static void mkkey(char *buf, int i)
 static void pass(DB_ENV *dbenv, struct db *dbp, const char *label, int notxn, uint32_t txnflags,
                  uint32_t getflags, int levels)
 {
-    DB_LOCK_STAT *ls0, *ls1;
-    DB_MPOOL_STAT *ms0, *ms1;
+    struct db_lock_stat *ls0, *ls1;
+    struct db_mpool_stat *ms0, *ms1;
     DB_TXN *txn;
     DBT key, data;
     char kb[32];

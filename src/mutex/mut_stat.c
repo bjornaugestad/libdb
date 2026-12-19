@@ -24,12 +24,12 @@ static int __mutex_print_all(ENV *, uint32_t);
 static const char *__mutex_print_id(int);
 static int __mutex_print_stats(ENV *, uint32_t);
 static void __mutex_print_summary(ENV *);
-static int __mutex_stat(ENV *, DB_MUTEX_STAT **, uint32_t);
+static int __mutex_stat(ENV *, struct db_mutex_stat **, uint32_t);
 
 /*
  *	ENV->mutex_stat pre/post processing.
  */
-int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
+int __mutex_stat_pp(DB_ENV *dbenv, struct db_mutex_stat **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -50,16 +50,16 @@ int __mutex_stat_pp(DB_ENV *dbenv, DB_MUTEX_STAT **statp, uint32_t flags)
 /*
  *	ENV->mutex_stat.
  */
-static int __mutex_stat(ENV *env, DB_MUTEX_STAT **statp, uint32_t flags)
+static int __mutex_stat(ENV *env, struct db_mutex_stat **statp, uint32_t flags)
 {
-    DB_MUTEX_STAT *stats;
+    struct db_mutex_stat *stats;
     int ret;
 
     *statp = NULL;
     DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
     DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
 
-    ret = __os_umalloc(env, sizeof(DB_MUTEX_STAT), &stats);
+    ret = __os_umalloc(env, sizeof(struct db_mutex_stat), &stats);
     if (ret != 0)
         return ret;
 
@@ -180,7 +180,7 @@ static void __mutex_print_summary(ENV *env)
  */
 static int __mutex_print_stats(ENV *env, uint32_t flags)
 {
-    DB_MUTEX_STAT *sp;
+    struct db_mutex_stat *sp;
     int ret;
 
     if ((ret = __mutex_stat(env, &sp, flags_isset(flags, DB_STAT_CLEAR))) != 0)
@@ -511,7 +511,7 @@ void __mutex_clear(ENV *env, db_mutex_t mutex)
 
 int __mutex_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_MUTEX_STAT **statp;
+struct db_mutex_stat **statp;
 uint32_t flags;
 {
 

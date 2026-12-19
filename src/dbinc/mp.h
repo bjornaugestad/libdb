@@ -256,7 +256,7 @@ struct __mpool { /* SHARED */
     /*
      * The stat fields are not thread protected, and cannot be trusted.
      */
-    DB_MPOOL_STAT stat; /* Per-cache mpool statistics. */
+    struct db_mpool_stat stat; /* Per-cache mpool statistics. */
 
     /*
      * We track page puts so that we can decide when allocation is never
@@ -405,7 +405,7 @@ struct __db_mpool_hash {
 
 /*
  * Mpool file statistics structure for use in shared memory.
- * This structure must contain the same fields as the __db_mpool_fstat struct
+ * This structure must contain the same fields as the db_mpool_fstat struct
  * except for any pointer fields that are filled in only when the struct is
  * being populated for output through the API.
  */

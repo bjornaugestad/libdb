@@ -74,7 +74,7 @@ static void *worker(void *arg)
 
 int main(int argc, char *argv[])
 {
-    DB_MUTEX_STAT *sp;
+    struct db_mutex_stat *sp;
     pthread_t tid[256];
     unsigned long total;
     int i, nthreads, secs, spins, ret;

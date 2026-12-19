@@ -364,7 +364,7 @@ int TestChannelFeature(CuTest *ct)
 #ifdef HAVE_REPLICATION
     DB_ENV *dbenv1, *dbenv2, *dbenv3;
     DB_CHANNEL *ch;
-    DB_REP_STAT *stats;
+    struct db_rep_stat *stats;
     DB_SITE *dbsite;
     DBT dbt, rdbts[10], resp;
     struct channel_test_globals *g;
@@ -770,7 +770,7 @@ static int check_dbt_string(DBT *dbt, const char *s)
 static int is_started(void *ctx)
 {
     DB_ENV *dbenv = ctx;
-    DB_REP_STAT *st;
+    struct db_rep_stat *st;
     int ret;
 
     ret = dbenv->rep_stat(dbenv, &st, 0);

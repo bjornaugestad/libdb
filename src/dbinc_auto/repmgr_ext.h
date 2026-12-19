@@ -164,7 +164,7 @@ int __repmgr_prepare_simple_input(ENV *, REPMGR_CONNECTION *, __repmgr_msg_hdr_a
 int __repmgr_send_handshake(ENV *, REPMGR_CONNECTION *, void *, size_t, uint32_t);
 int __repmgr_find_version_info(ENV *, REPMGR_CONNECTION *, DBT *);
 int __repmgr_write_some(ENV *, REPMGR_CONNECTION *);
-int __repmgr_stat_pp(DB_ENV *, DB_REPMGR_STAT **, uint32_t);
+int __repmgr_stat_pp(DB_ENV *, struct db_repmgr_stat **, uint32_t);
 int __repmgr_stat_print_pp(DB_ENV *, uint32_t);
 int __repmgr_stat_print(ENV *, uint32_t);
 int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
@@ -193,7 +193,7 @@ int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
 int __repmgr_start(DB_ENV *, int, uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_stat_pp(DB_ENV *, DB_REPMGR_STAT **, uint32_t);
+int __repmgr_stat_pp(DB_ENV *, struct db_repmgr_stat **, uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_stat_print_pp(DB_ENV *, uint32_t);

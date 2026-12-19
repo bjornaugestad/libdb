@@ -92,7 +92,7 @@ static void message(const DB_ENV *unused, const char *text)
 
 static uint32_t in_use(void)
 {
-    DB_MUTEX_STAT *sp;
+    struct db_mutex_stat *sp;
     uint32_t n;
     int ret;
 

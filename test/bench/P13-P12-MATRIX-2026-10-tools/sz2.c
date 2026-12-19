@@ -23,6 +23,6 @@ int main(void)
            sizeof(DB_LOCKREGION) - sizeof(DB_LOCKERSTRIPE) * LOCK_LOCKER_STRIPES +
                40 * (size_t)LOCK_LOCKER_STRIPES);
 #endif
-    printf("sizeof(DB_LOCK_STAT)=%zu\n", sizeof(DB_LOCK_STAT));
+    printf("sizeof(struct db_lock_stat)=%zu\n", sizeof(struct db_lock_stat));
     return 0;
 }

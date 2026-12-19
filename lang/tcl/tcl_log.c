@@ -300,7 +300,7 @@ tcl_LogStat(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Environment pointer */
 {
-    DB_LOG_STAT *sp;
+    struct db_log_stat *sp;
     Tcl_Obj *res;
     int result, ret;
 

@@ -425,7 +425,7 @@ static void repmgr_before_start(dbenv) DB_ENV *dbenv;
 {
     DB_CHANNEL *chan;
     DB_REPMGR_SITE *list;
-    DB_REPMGR_STAT *rstat;
+    struct db_repmgr_stat *rstat;
     unsigned int count;
 
     /*
@@ -555,7 +555,7 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
  */
 static void rep_stat_and_flush(dbenv) DB_ENV *dbenv;
 {
-    DB_REP_STAT *sp;
+    struct db_rep_stat *sp;
 
     /* stat_print writes to the msgfile; keep the run's output quiet. */
     dbenv->set_msgfile(dbenv, NULL);

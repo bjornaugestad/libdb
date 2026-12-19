@@ -21,12 +21,12 @@
 static int __repmgr_print_all(ENV *, uint32_t);
 static int __repmgr_print_sites(ENV *);
 static int __repmgr_print_stats(ENV *, uint32_t);
-static int __repmgr_stat(ENV *, DB_REPMGR_STAT **, uint32_t);
+static int __repmgr_stat(ENV *, struct db_repmgr_stat **, uint32_t);
 
 /*
  *	DB_ENV->repmgr_stat pre/post processing.
  */
-int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
+int __repmgr_stat_pp(DB_ENV *dbenv, struct db_repmgr_stat **statp, uint32_t flags)
 {
     int ret;
 
@@ -43,17 +43,17 @@ int __repmgr_stat_pp(DB_ENV *dbenv, DB_REPMGR_STAT **statp, uint32_t flags)
 /*
  *	ENV->repmgr_stat.
  */
-static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
+static int __repmgr_stat(ENV *env, struct db_repmgr_stat **statp, uint32_t flags)
 {
     uintmax_t tmp;
 
     DB_REP *db_rep = env->env_rep_handle;
-    DB_REPMGR_STAT *stats = &db_rep->region->mstat;
+    struct db_repmgr_stat *stats = &db_rep->region->mstat;
 
     *statp = NULL;
 
     /* Allocate a stat struct to return to the user. */
-    DB_REPMGR_STAT *copy = malloc(sizeof(DB_REPMGR_STAT));
+    struct db_repmgr_stat *copy = malloc(sizeof(struct db_repmgr_stat));
     int ret = copy == NULL ? ENOMEM : 0;
     if (ret != 0)
         return ret;
@@ -61,7 +61,7 @@ static int __repmgr_stat(ENV *env, DB_REPMGR_STAT **statp, uint32_t flags)
     memcpy(copy, stats, sizeof(*stats));
     if (flags_isset(flags, DB_STAT_CLEAR)) {
         tmp = stats->st_max_elect_threads;
-        memset(stats, 0, sizeof(DB_REPMGR_STAT));
+        memset(stats, 0, sizeof(struct db_repmgr_stat));
         stats->st_max_elect_threads = tmp;
     }
 
@@ -109,7 +109,7 @@ int __repmgr_stat_print(ENV *env, uint32_t flags)
 
 static int __repmgr_print_stats(ENV *env, uint32_t flags)
 {
-    DB_REPMGR_STAT *sp;
+    struct db_repmgr_stat *sp;
     int ret;
 
     ret = __repmgr_stat(env, &sp, flags);
@@ -174,7 +174,7 @@ static int __repmgr_print_all(ENV *env __attribute__((unused)), uint32_t flags _
 
 int __repmgr_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_REPMGR_STAT **statp;
+struct db_repmgr_stat **statp;
 uint32_t flags;
 {
 

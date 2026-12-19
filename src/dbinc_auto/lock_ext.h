@@ -69,7 +69,7 @@ uint32_t __lock_region_mutex_count(ENV *);
 uint32_t __lock_region_mutex_max(ENV *);
 size_t __lock_region_max(ENV *);
 size_t __lock_region_size(ENV *, size_t);
-int __lock_stat_pp(DB_ENV *, DB_LOCK_STAT **, uint32_t);
+int __lock_stat_pp(DB_ENV *, struct db_lock_stat **, uint32_t);
 int __lock_stat_print_pp(DB_ENV *, uint32_t);
 int __lock_stat_print(ENV *, uint32_t);
 void __lock_printlock(DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int);

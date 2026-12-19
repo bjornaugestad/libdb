@@ -47,7 +47,7 @@ int main(int c, char **v)
 {
     pthread_t th[256];
     long i;
-    DB_LOCK_STAT *s;
+    struct db_lock_stat *s;
     char *dir = v[1];
     if (db_env_create(&e, 0))
         return 2;

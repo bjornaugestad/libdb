@@ -253,7 +253,7 @@ int main(void)
      * back toward zero.  Read it through the public txn_stat API.
      */
     {
-        DB_TXN_STAT *tsp;
+        struct db_txn_stat *tsp;
         uint32_t before, after;
         int pass2;
 

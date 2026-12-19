@@ -181,9 +181,6 @@ typedef struct __db_reg_env { /* SHARED */
     uint32_t patchver; /* Patch struct db version number. */
 
     uint32_t envid; /* Unique environment ID. */
-
-    uint32_t xxsignature; /* Structure signatures. */
-
     time_t timestamp; /* Creation time. */
 
     /*

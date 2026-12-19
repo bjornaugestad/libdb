@@ -259,7 +259,7 @@ static void phase(const char *tag, size_t off, unsigned long nall)
 
 int main(int argc, char **argv)
 {
-    DB_LOG_STAT *lsp;
+    struct db_log_stat *lsp;
     unsigned long total, *all, nall, ninserts, ndl, i, j;
     double t0, elapsed;
     const char *mode;

@@ -51,7 +51,7 @@ int main(int argc, char *argv[])
 #else
     struct db *dbp;
     DB_ENV *dbenv;
-    DB_MUTEX_STAT *msp;
+    struct db_mutex_stat *msp;
     DB_TXN *txn;
     DB_TXNREGION *region;
     DBT key, data;
@@ -159,7 +159,7 @@ int main(int argc, char *argv[])
     cache_n = region->free_mvcc_n;
 
     {
-        DB_TXN_STAT *tsp;
+        struct db_txn_stat *tsp;
         if (dbenv->txn_stat(dbenv, &tsp, 0) == 0) {
             printf("  %s: nsnapshot=%lu maxnsnapshot=%lu\n", tag, (unsigned long)tsp->st_nsnapshot,
                    (unsigned long)tsp->st_maxnsnapshot);

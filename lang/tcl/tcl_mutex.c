@@ -222,7 +222,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Environment */
 {
-    DB_MUTEX_STAT *sp;
+    struct db_mutex_stat *sp;
     Tcl_Obj *res;
     uint32_t flag;
     int result, ret;

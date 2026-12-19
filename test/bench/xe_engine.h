@@ -1431,7 +1431,7 @@ static void xe_stats_get(xe_env *env, struct xe_stats *st)
         (void)s->close(s, NULL);
 #endif
     } else {
-        DB_MPOOL_STAT *mp;
+        struct db_mpool_stat *mp;
 
         if (env->dbenv->memp_stat(env->dbenv, &mp, NULL, 0) != 0)
             return;

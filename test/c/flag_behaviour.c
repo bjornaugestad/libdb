@@ -659,7 +659,7 @@ static int m_syncs(const char *name, const char *arm)
     DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn;
-    DB_LOG_STAT *ls;
+    struct db_log_stat *ls;
     DBT key, data;
     char vbuf[VALBYTES];
     int i, ret, unsupp, wrnosync;

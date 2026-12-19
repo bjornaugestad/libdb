@@ -272,7 +272,7 @@ struct __log {             /* SHARED */
     int32_t in_flush;     /* Log flush in progress. */
     DB_LSN s_lsn;         /* LSN of the last sync. */
 
-    DB_LOG_STAT stat; /* Log statistics. */
+    struct db_log_stat stat; /* Log statistics. */
 
     /*
      * This timestamp is updated anytime someone unlinks log

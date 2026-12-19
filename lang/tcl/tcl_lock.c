@@ -198,7 +198,7 @@ tcl_LockStat(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Environment pointer */
 {
-    DB_LOCK_STAT *sp;
+    struct db_lock_stat *sp;
     Tcl_Obj *res;
     int result, ret;
 

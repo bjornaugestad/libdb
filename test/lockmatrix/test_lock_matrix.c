@@ -273,7 +273,7 @@ static int conflict_probe(int held, int wanted, db_pgno_t pgno, int *rc_out)
 
 static void section_conflicts(void)
 {
-    DB_LOCK_STAT *lst;
+    struct db_lock_stat *lst;
     int blocks[NMODES][NMODES];
     int h, rc, w;
     db_pgno_t pgno;

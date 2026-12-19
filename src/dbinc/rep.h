@@ -267,7 +267,7 @@ typedef struct {
     uint32_t data_gen;
 } VOTE1_CONTENT;
 
-/* Internal shared statistics; DB_REP_STAT is a public snapshot. */
+/* Internal shared statistics; struct db_rep_stat is a public snapshot. */
 struct rep_statistics {
     _Atomic uint32_t st_startup_complete;
     _Atomic uintmax_t st_log_queued;
@@ -506,7 +506,7 @@ typedef struct __rep {       /* SHARED */
     /* Statistics. */
     struct rep_statistics stat;
 #if defined(HAVE_REPLICATION_THREADS) && defined(HAVE_STATISTICS)
-    DB_REPMGR_STAT mstat;
+    struct db_repmgr_stat mstat;
 #endif
 
     /*

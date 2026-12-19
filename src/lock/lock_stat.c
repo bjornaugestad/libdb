@@ -27,12 +27,12 @@ static int __lock_dump_object(DB_LOCKTAB *, DB_MSGBUF *, DB_LOCKOBJ *, int);
 static int __lock_print_all(ENV *, uint32_t);
 static int __lock_print_stats(ENV *, uint32_t);
 static void __lock_print_header(ENV *);
-static int __lock_stat(ENV *, DB_LOCK_STAT **, uint32_t);
+static int __lock_stat(ENV *, struct db_lock_stat **, uint32_t);
 
 /*
  *	ENV->lock_stat pre/post processing.
  */
-int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
+int __lock_stat_pp(DB_ENV *dbenv, struct db_lock_stat **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -53,11 +53,11 @@ int __lock_stat_pp(DB_ENV *dbenv, DB_LOCK_STAT **statp, uint32_t flags)
 /*
  *	ENV->lock_stat.
  */
-static int __lock_stat(ENV *env, DB_LOCK_STAT **statp, uint32_t flags)
+static int __lock_stat(ENV *env, struct db_lock_stat **statp, uint32_t flags)
 {
-    DB_LOCK_STAT *stats, tmp;
-    DB_LOCK_HSTAT htmp;
-    DB_LOCK_PSTAT ptmp;
+    struct db_lock_stat *stats, tmp;
+    struct db_lock_hstat htmp;
+    struct db_lock_pstat ptmp;
     int ret;
     uint32_t i;
     uintmax_t tmp_wait, tmp_nowait;
@@ -247,7 +247,7 @@ int __lock_stat_print(ENV *env, uint32_t flags)
  */
 static int __lock_print_stats(ENV *env, uint32_t flags)
 {
-    DB_LOCK_STAT *sp;
+    struct db_lock_stat *sp;
     int ret;
     char tagbuf[80];
 
@@ -371,7 +371,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     /*
      * Live SIREAD markers held by COMMITTED SSI readers: the leading
      * indicator for #137.  Read straight from the region rather than from a
-     * new DB_LOCK_STAT field, because growing that struct would change
+     * new struct db_lock_stat field, because growing that struct would change
      * __env_struct_sig() and stop existing deployments attaching to their
      * own regions.  region->nsireaders is a _Atomic int read exactly as the
      * lock-get hot path reads it (relaxed, no region lock), and it is a
@@ -381,7 +381,7 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
      * that ceiling: near or over 100% means the sweep is not keeping up,
      * which is the actual #137 signature.  Programmatic equivalents for
      * this signal are st_nlockers (committed readers retain their locker
-     * until their last marker is reclaimed) and DB_TXN_STAT.st_nsnapshot
+     * until their last marker is reclaimed) and struct db_txn_stat.st_nsnapshot
      * (the details those markers pin).
      */
     __db_util_pct(
@@ -726,7 +726,7 @@ void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, i
 
 int __lock_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_LOCK_STAT **statp;
+struct db_lock_stat **statp;
 uint32_t flags;
 {
 

@@ -85,7 +85,7 @@ static void fail(const char *op, int ret)
 /* Read st_nlockers and, on request, st_objects (the region size). */
 static uint32_t lockers(uint32_t *nobjp)
 {
-    DB_LOCK_STAT *sp;
+    struct db_lock_stat *sp;
     uint32_t n;
     int ret;
 
@@ -100,7 +100,7 @@ static uint32_t lockers(uint32_t *nobjp)
 
 static uint32_t mutexes(void)
 {
-    DB_MUTEX_STAT *sp;
+    struct db_mutex_stat *sp;
     uint32_t n;
     int ret;
 

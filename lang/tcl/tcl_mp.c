@@ -284,8 +284,8 @@ tcl_MpStat(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Environment pointer */
 {
-    DB_MPOOL_FSTAT **fsp, **savefsp;
-    DB_MPOOL_STAT *sp;
+    struct db_mpool_fstat **fsp, **savefsp;
+    struct db_mpool_stat *sp;
     char *arg;
     int result;
     int ret;

@@ -452,7 +452,7 @@ static void t_stat(DB_ENV *dbenv)
 /* the log write counter must rise across transactions. */
 static void t_log(DB_ENV *dbenv)
 {
-    DB_LOG_STAT *a, *b;
+    struct db_log_stat *a, *b;
     struct db *dbp;
     DB_TXN *txn;
     DBT key, data;
@@ -573,7 +573,7 @@ static void t_compact(DB_ENV *dbenv)
 /* memp_stat must report cache activity after all that I/O. */
 static void t_mpool(DB_ENV *dbenv)
 {
-    DB_MPOOL_STAT *gsp;
+    struct db_mpool_stat *gsp;
     int ret;
 
     if ((ret = dbenv->memp_stat(dbenv, &gsp, NULL, 0)) != 0) {

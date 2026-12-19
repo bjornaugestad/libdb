@@ -239,11 +239,11 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
 
 #ifdef HAVE_STATISTICS
     /* Allocate room for the object hash stats table and initialize it. */
-    ret = __env_alloc(&lt->reginfo, region->object_t_size * sizeof(DB_LOCK_HSTAT), &addr);
+    ret = __env_alloc(&lt->reginfo, region->object_t_size * sizeof(struct db_lock_hstat), &addr);
     if (ret !=
         0)
         goto mem_err;
-    memset(addr, 0, region->object_t_size * sizeof(DB_LOCK_HSTAT));
+    memset(addr, 0, region->object_t_size * sizeof(struct db_lock_hstat));
     region->stat_off = R_OFFSET(&lt->reginfo, addr);
 #endif
 
@@ -579,7 +579,7 @@ size_t __lock_region_size(ENV *env, size_t other_alloc)
         dbenv->object_t_size = __db_tablesize(count);
     retval += __env_alloc_size(__db_tablesize(dbenv->object_t_size) * (sizeof(DB_HASHTAB)));
 #ifdef HAVE_STATISTICS
-    retval += __env_alloc_size(__db_tablesize(dbenv->object_t_size) * (sizeof(DB_LOCK_HSTAT)));
+    retval += __env_alloc_size(__db_tablesize(dbenv->object_t_size) * (sizeof(struct db_lock_hstat)));
 #endif
     retval += __env_alloc_size(dbenv->lk_partitions * (sizeof(DB_LOCKPART)));
     retval += __env_alloc_size(sizeof(DB_LOCKOBJ) * dbenv->lk_init_objects);

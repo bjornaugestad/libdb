@@ -634,7 +634,7 @@ public:
 	virtual int lock_id(uint32_t *idp);
 	virtual int lock_id_free(uint32_t id);
 	virtual int lock_put(DbLock *lock);
-	virtual int lock_stat(DB_LOCK_STAT **statp, uint32_t flags);
+	virtual int lock_stat(struct db_lock_stat **statp, uint32_t flags);
 	virtual int lock_stat_print(uint32_t flags);
 	virtual int lock_vec(uint32_t locker, uint32_t flags,
 		     DB_LOCKREQ list[], int nlist, DB_LOCKREQ **elistp);
@@ -650,7 +650,7 @@ public:
 	virtual int log_put(DbLsn *lsn, const Dbt *data, uint32_t flags);
 	virtual int log_printf(DbTxn *, const char *, ...);
 	virtual int log_set_config(uint32_t, int);
-	virtual int log_stat(DB_LOG_STAT **spp, uint32_t flags);
+	virtual int log_stat(struct db_log_stat **spp, uint32_t flags);
 	virtual int log_stat_print(uint32_t flags);
 	virtual int log_verify(DB_LOG_VERIFY_CONFIG *);
 
@@ -660,8 +660,8 @@ public:
 	virtual int memp_register(int ftype,
 			  pgin_fcn_type pgin_fcn,
 			  pgout_fcn_type pgout_fcn);
-	virtual int memp_stat(DB_MPOOL_STAT
-		      **gsp, DB_MPOOL_FSTAT ***fsp, uint32_t flags);
+	virtual int memp_stat(struct db_mpool_stat
+		      **gsp, struct db_mpool_fstat ***fsp, uint32_t flags);
 	virtual int memp_stat_print(uint32_t flags);
 	virtual int memp_sync(DbLsn *lsn);
 	virtual int memp_trickle(int pct, int *nwrotep);
@@ -681,7 +681,7 @@ public:
 	virtual int mutex_set_init(uint32_t);
 	virtual int mutex_set_max(uint32_t);
 	virtual int mutex_set_tas_spins(uint32_t);
-	virtual int mutex_stat(DB_MUTEX_STAT **, uint32_t);
+	virtual int mutex_stat(struct db_mutex_stat **, uint32_t);
 	virtual int mutex_stat_print(uint32_t);
 	virtual int mutex_unlock(db_mutex_t);
 
@@ -692,7 +692,7 @@ public:
 			uint32_t flags);
 	virtual int txn_recover(DbPreplist *preplist, long count,
 			long *retp, uint32_t flags);
-	virtual int txn_stat(DB_TXN_STAT **statp, uint32_t flags);
+	virtual int txn_stat(struct db_txn_stat **statp, uint32_t flags);
 	virtual int txn_stat_print(uint32_t flags);
 
 	// Replication functions
@@ -701,7 +701,7 @@ public:
 	virtual int rep_flush();
 	virtual int rep_process_message(Dbt *, Dbt *, int, DbLsn *);
 	virtual int rep_start(Dbt *, uint32_t);
-	virtual int rep_stat(DB_REP_STAT **statp, uint32_t flags);
+	virtual int rep_stat(struct db_rep_stat **statp, uint32_t flags);
 	virtual int rep_stat_print(uint32_t flags);
 	virtual int rep_get_clockskew(uint32_t *, uint32_t *);
 	virtual int rep_set_clockskew(uint32_t, uint32_t);
@@ -744,7 +744,7 @@ public:
 	virtual int repmgr_site_by_eid(int eid, DbSite **site);
 	virtual int repmgr_site_list(u_int *countp, DB_REPMGR_SITE **listp);
 	virtual int repmgr_start(int nthreads, uint32_t flags);
-	virtual int repmgr_stat(DB_REPMGR_STAT **statp, uint32_t flags);
+	virtual int repmgr_stat(struct db_repmgr_stat **statp, uint32_t flags);
 	virtual int repmgr_stat_print(uint32_t flags);
 
 	// Conversion functions

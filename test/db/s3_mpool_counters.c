@@ -64,7 +64,7 @@ int main(int argc, char *argv[])
 #else
     struct db *dbp;
     DB_ENV *dbenv;
-    DB_MPOOL_STAT *gsp;
+    struct db_mpool_stat *gsp;
     DBT key, data;
     ENV *env;
     uint32_t i, k, pc;

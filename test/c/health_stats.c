@@ -130,9 +130,9 @@ static void fail(const char *op, int ret)
  */
 static void take(struct sample *s)
 {
-    DB_LOCK_STAT *lp;
-    DB_MUTEX_STAT *mp;
-    DB_TXN_STAT *tp;
+    struct db_lock_stat *lp;
+    struct db_mutex_stat *mp;
+    struct db_txn_stat *tp;
     int ret;
 
     if ((ret = env->lock_stat(env, &lp, 0)) != 0)

@@ -24,7 +24,7 @@
 static int __txn_compare(const void *, const void *);
 static int __txn_print_all(ENV *, uint32_t);
 static int __txn_print_stats(ENV *, uint32_t);
-static int __txn_stat(ENV *, DB_TXN_STAT **, uint32_t);
+static int __txn_stat(ENV *, struct db_txn_stat **, uint32_t);
 static char *__txn_status(DB_TXN_ACTIVE *);
 static char *__txn_xa_status(DB_TXN_ACTIVE *);
 static void __txn_gid(ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
@@ -32,7 +32,7 @@ static void __txn_gid(ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
 /*
  *	DB_ENV->txn_stat pre/post processing.
  */
-int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
+int __txn_stat_pp(DB_ENV *dbenv, struct db_txn_stat **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -53,9 +53,9 @@ int __txn_stat_pp(DB_ENV *dbenv, DB_TXN_STAT **statp, uint32_t flags)
 /*
  *	ENV->txn_stat.
  */
-static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
+static int __txn_stat(ENV *env, struct db_txn_stat **statp, uint32_t flags)
 {
-    DB_TXN_STAT *stats;
+    struct db_txn_stat *stats;
     TXN_DETAIL *td;
     uint32_t maxtxn, ndx;
     int ret;
@@ -66,7 +66,7 @@ static int __txn_stat(ENV *env, DB_TXN_STAT **statp, uint32_t flags)
 
     TXN_SYSTEM_LOCK(env);
     maxtxn = region->curtxns;
-    size_t nbytes = sizeof(DB_TXN_STAT) + sizeof(DB_TXN_ACTIVE) * maxtxn;
+    size_t nbytes = sizeof(struct db_txn_stat) + sizeof(DB_TXN_ACTIVE) * maxtxn;
     ret = __os_umalloc(env, nbytes, &stats);
     if (ret != 0) {
         TXN_SYSTEM_UNLOCK(env);
@@ -176,7 +176,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
     DB_ENV *dbenv;
     DB_MSGBUF mb;
     DB_TXN_ACTIVE *txn;
-    DB_TXN_STAT *sp;
+    struct db_txn_stat *sp;
     uint32_t i;
     int ret;
     char buf[DB_THREADID_STRLEN], tagbuf[80], time_buf[CTIME_BUFLEN];
@@ -386,7 +386,7 @@ static int __txn_compare(const void *a1, const void *b1)
 
 int __txn_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_TXN_STAT **statp;
+struct db_txn_stat **statp;
 uint32_t flags;
 {
 

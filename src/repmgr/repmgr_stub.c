@@ -91,7 +91,7 @@ uint32_t flags;
 
 int __repmgr_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_REPMGR_STAT **statp;
+struct db_repmgr_stat **statp;
 uint32_t flags;
 {
     return (__db_norepmgr(dbenv));

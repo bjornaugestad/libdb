@@ -50,7 +50,7 @@ typedef struct __txn_logrec DB_TXNLOGREC;
 #define TXN_PRIORITY_DEFAULT DB_LOCK_DEFPRIORITY
 
 /*
- * This structure must contain the same fields as the __db_txn_stat struct
+ * This structure must contain the same fields as the db_txn_stat struct
  * except for any pointer fields that are filled in only when the struct is
  * being populated for output through the API.
  */

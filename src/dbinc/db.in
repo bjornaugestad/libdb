@@ -160,32 +160,32 @@ struct db_hash_stat;
 struct __db_heap_rid;	typedef struct __db_heap_rid DB_HEAP_RID;
 struct db_heap_stat;
 struct __db_ilock;	typedef struct __db_ilock DB_LOCK_ILOCK;
-struct __db_lock_hstat;	typedef struct __db_lock_hstat DB_LOCK_HSTAT;
-struct __db_lock_pstat;	typedef struct __db_lock_pstat DB_LOCK_PSTAT;
-struct __db_lock_stat;	typedef struct __db_lock_stat DB_LOCK_STAT;
+struct db_lock_hstat;
+struct db_lock_pstat;
+struct db_lock_stat;
 struct __db_lock_u;	typedef struct __db_lock_u DB_LOCK;
 struct __db_locker;	typedef struct __db_locker DB_LOCKER;
 struct __db_lockreq;	typedef struct __db_lockreq DB_LOCKREQ;
 struct __db_locktab;	typedef struct __db_locktab DB_LOCKTAB;
 struct __db_log;	typedef struct __db_log DB_LOG;
 struct __db_log_cursor;	typedef struct __db_log_cursor DB_LOGC;
-struct __db_log_stat;	typedef struct __db_log_stat DB_LOG_STAT;
+struct db_log_stat;
 struct __db_lsn;	typedef struct __db_lsn DB_LSN;
 struct __db_mpool;	typedef struct __db_mpool DB_MPOOL;
-struct __db_mpool_fstat;typedef struct __db_mpool_fstat DB_MPOOL_FSTAT;
-struct __db_mpool_stat;	typedef struct __db_mpool_stat DB_MPOOL_STAT;
+struct db_mpool_fstat;
+struct db_mpool_stat;
 struct __db_mpoolfile;	typedef struct __db_mpoolfile DB_MPOOLFILE;
-struct __db_mutex_stat;	typedef struct __db_mutex_stat DB_MUTEX_STAT;
+struct db_mutex_stat;
 struct __db_mutex_t;	typedef struct __db_mutex_t DB_MUTEX;
 struct __db_mutexmgr;	typedef struct __db_mutexmgr DB_MUTEXMGR;
 struct __db_preplist;	typedef struct __db_preplist DB_PREPLIST;
 struct db_queue_stat;
 struct __db_rep;	typedef struct __db_rep DB_REP;
-struct __db_rep_stat;	typedef struct __db_rep_stat DB_REP_STAT;
+struct db_rep_stat;
 struct __db_repmgr_conn_err;
 	typedef struct __db_repmgr_conn_err DB_REPMGR_CONN_ERR;
 struct __db_repmgr_site;typedef struct __db_repmgr_site DB_REPMGR_SITE;
-struct __db_repmgr_stat;typedef struct __db_repmgr_stat DB_REPMGR_STAT;
+struct db_repmgr_stat;
 struct __db_seq_record; typedef struct __db_seq_record DB_SEQ_RECORD;
 struct db_sequence_stat;
 struct __db_site;	typedef struct __db_site DB_SITE;
@@ -193,7 +193,7 @@ struct __db_sequence;	typedef struct __db_sequence DB_SEQUENCE;
 struct __db_thread_info;typedef struct __db_thread_info DB_THREAD_INFO;
 struct __db_txn;	typedef struct __db_txn DB_TXN;
 struct __db_txn_active;	typedef struct __db_txn_active DB_TXN_ACTIVE;
-struct __db_txn_stat;	typedef struct __db_txn_stat DB_TXN_STAT;
+struct db_txn_stat;
 struct __db_txn_token;	typedef struct __db_txn_token DB_TXN_TOKEN;
 struct __db_txnmgr;	typedef struct __db_txnmgr DB_TXNMGR;
 struct __dbc;		typedef struct __dbc DBC;
@@ -249,7 +249,7 @@ struct __db_dbt {
  */
 typedef uintptr_t	db_mutex_t;
 
-struct __db_mutex_stat { /* SHARED */
+struct db_mutex_stat { /* SHARED */
 	/* The following fields are maintained in the region's copy. */
 	uint32_t st_mutex_align;	/* Mutex alignment */
 	uint32_t st_mutex_tas_spins;	/* Mutex test-and-set spins */
@@ -347,7 +347,7 @@ typedef enum  {
 }db_status_t;
 
 /* Lock statistics structure. */
-struct __db_lock_stat { /* SHARED */
+struct db_lock_stat { /* SHARED */
 	uint32_t st_id;		/* Last allocated locker ID. */
 	uint32_t st_cur_maxid;		/* Current maximum unused ID. */
 	uint32_t st_initlocks;		/* Initial number of locks in table. */
@@ -401,7 +401,7 @@ struct __db_lock_stat { /* SHARED */
 #endif
 };
 
-struct __db_lock_hstat { /* SHARED */
+struct db_lock_hstat { /* SHARED */
 	uintmax_t st_nrequests;		/* Number of lock gets. */
 	uintmax_t st_nreleases;		/* Number of lock puts. */
 	uintmax_t st_nupgrade;		/* Number of lock upgrades. */
@@ -417,7 +417,7 @@ struct __db_lock_hstat { /* SHARED */
 	uint32_t st_hash_len;		/* Max length of bucket. */
 };
 
-struct __db_lock_pstat { /* SHARED */
+struct db_lock_pstat { /* SHARED */
 	uint32_t st_nlocks;		/* Current number of locks. */
 	uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
 	uint32_t st_nobjects;		/* Current number of objects. */
@@ -533,7 +533,7 @@ struct __db_log_cursor {
 };
 
 /* Log statistics structure. */
-struct __db_log_stat { /* SHARED */
+struct db_log_stat { /* SHARED */
 	uint32_t st_magic;		/* Log file magic number. */
 	uint32_t st_version;		/* Log file version number. */
 	int32_t   st_mode;		/* Log file permissions mode. */
@@ -714,7 +714,7 @@ struct __db_mpoolfile {
 };
 
 /* Mpool statistics structure. */
-struct __db_mpool_stat { /* SHARED */
+struct db_mpool_stat { /* SHARED */
 	uint32_t st_gbytes;		/* Total cache size: GB. */
 	uint32_t st_bytes;		/* Total cache size: B. */
 	uint32_t st_ncache;		/* Number of cache regions. */
@@ -768,7 +768,7 @@ struct __db_mpool_stat { /* SHARED */
  * The first fields in this structure must mirror the __db_mpool_fstat_int
  * structure, since content is mem copied between the two.
  */
-struct __db_mpool_fstat {
+struct db_mpool_fstat {
 	uint32_t st_pagesize;		/* Page size. */
 #ifndef __TEST_DB_NO_STATISTICS
 	uint32_t st_map;		/* Pages from mapped files. */
@@ -1002,7 +1002,7 @@ struct __db_txn_active {
 	char	  name[51];		/* 50 bytes of name, nul termination */
 };
 
-struct __db_txn_stat {
+struct db_txn_stat {
 	uint32_t st_nrestores;		/* number of restored transactions
 					   after recovery. */
 #ifndef __TEST_DB_NO_STATISTICS
@@ -1103,7 +1103,7 @@ struct __db_repmgr_site {
 };
 
 /* Replication statistics. */
-struct __db_rep_stat { /* SHARED */
+struct db_rep_stat { /* SHARED */
 	/* !!!
 	 * Many replication statistics fields cannot be protected by a mutex
 	 * without an unacceptable performance penalty, since most message
@@ -1196,7 +1196,7 @@ struct __db_rep_stat { /* SHARED */
 };
 
 /* Replication Manager statistics. */
-struct __db_repmgr_stat { /* SHARED */
+struct db_repmgr_stat { /* SHARED */
 	uintmax_t st_perm_failed;	/* # of insufficiently ack'ed msgs. */
 	uintmax_t st_msgs_queued;	/* # msgs queued for network delay. */
 	uintmax_t st_msgs_dropped;	/* # msgs discarded due to excessive
@@ -2539,7 +2539,7 @@ struct __db_env {
 	int  (*lock_id) __P((DB_ENV *, uint32_t *));
 	int  (*lock_id_free) __P((DB_ENV *, uint32_t));
 	int  (*lock_put) __P((DB_ENV *, DB_LOCK *));
-	int  (*lock_stat) __P((DB_ENV *, DB_LOCK_STAT **, uint32_t));
+	int  (*lock_stat) __P((DB_ENV *, struct db_lock_stat **, uint32_t));
 	int  (*lock_stat_print) __P((DB_ENV *, uint32_t));
 	int  (*lock_vec) __P((DB_ENV *,
 		uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
@@ -2556,7 +2556,7 @@ struct __db_env {
 	int  (*log_read_record) __P((DB_ENV *, DB **,
 		void *, void *, DB_LOG_RECSPEC *, uint32_t, void **));
 	int  (*log_set_config) __P((DB_ENV *, uint32_t, int));
-	int  (*log_stat) __P((DB_ENV *, DB_LOG_STAT **, uint32_t));
+	int  (*log_stat) __P((DB_ENV *, struct db_log_stat **, uint32_t));
 	int  (*log_stat_print) __P((DB_ENV *, uint32_t));
 	int  (*log_verify) __P((DB_ENV *, const DB_LOG_VERIFY_CONFIG *));
 	int  (*lsn_reset) __P((DB_ENV *, const char *, uint32_t));
@@ -2564,7 +2564,7 @@ struct __db_env {
 	int  (*memp_register) __P((DB_ENV *, int, int (*)(DB_ENV *, db_pgno_t,
 		void *, DBT *), int (*)(DB_ENV *, db_pgno_t, void *, DBT *)));
 	int  (*memp_stat) __P((DB_ENV *,
-		DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t));
+		struct db_mpool_stat **, struct db_mpool_fstat ***, uint32_t));
 	int  (*memp_stat_print) __P((DB_ENV *, uint32_t));
 	int  (*memp_sync) __P((DB_ENV *, DB_LSN *));
 	int  (*memp_trickle) __P((DB_ENV *, int, int *));
@@ -2581,7 +2581,7 @@ struct __db_env {
 	int  (*mutex_set_init) __P((DB_ENV *, uint32_t));
 	int  (*mutex_set_max) __P((DB_ENV *, uint32_t));
 	int  (*mutex_set_tas_spins) __P((DB_ENV *, uint32_t));
-	int  (*mutex_stat) __P((DB_ENV *, DB_MUTEX_STAT **, uint32_t));
+	int  (*mutex_stat) __P((DB_ENV *, struct db_mutex_stat **, uint32_t));
 	int  (*mutex_stat_print) __P((DB_ENV *, uint32_t));
 	int  (*mutex_unlock) __P((DB_ENV *, db_mutex_t));
 	int  (*open) __P((DB_ENV *, const char *, uint32_t, int));
@@ -2607,7 +2607,7 @@ struct __db_env {
 	int  (*rep_set_transport) __P((DB_ENV *, int, int (*)(DB_ENV *,
 		const DBT *, const DBT *, const DB_LSN *, int, uint32_t)));
 	int  (*rep_start) __P((DB_ENV *, DBT *, uint32_t));
-	int  (*rep_stat) __P((DB_ENV *, DB_REP_STAT **, uint32_t));
+	int  (*rep_stat) __P((DB_ENV *, struct db_rep_stat **, uint32_t));
 	int  (*rep_stat_print) __P((DB_ENV *, uint32_t));
 	int  (*rep_sync) __P((DB_ENV *, uint32_t));
 	int  (*repmgr_channel) __P((DB_ENV *, int, DB_CHANNEL **, uint32_t));
@@ -2622,7 +2622,7 @@ struct __db_env {
 	int  (*repmgr_site_by_eid) __P((DB_ENV *, int, DB_SITE**));
 	int  (*repmgr_site_list) __P((DB_ENV *, u_int *, DB_REPMGR_SITE **));
 	int  (*repmgr_start) __P((DB_ENV *, int, uint32_t));
-	int  (*repmgr_stat) __P((DB_ENV *, DB_REPMGR_STAT **, uint32_t));
+	int  (*repmgr_stat) __P((DB_ENV *, struct db_repmgr_stat **, uint32_t));
 	int  (*repmgr_stat_print) __P((DB_ENV *, uint32_t));
 	int  (*set_alloc) __P((DB_ENV *, void *(*)(size_t),
 		void *(*)(void *, size_t), void (*)(void *)));
@@ -2695,7 +2695,7 @@ struct __db_env {
 	int  (*txn_checkpoint) __P((DB_ENV *, uint32_t, uint32_t, uint32_t));
 	int  (*txn_recover) __P((DB_ENV *,
 		DB_PREPLIST *, long, long *, uint32_t));
-	int  (*txn_stat) __P((DB_ENV *, DB_TXN_STAT **, uint32_t));
+	int  (*txn_stat) __P((DB_ENV *, struct db_txn_stat **, uint32_t));
 	int  (*txn_stat_print) __P((DB_ENV *, uint32_t));
 	/* DB_ENV PUBLIC HANDLE LIST END */
 

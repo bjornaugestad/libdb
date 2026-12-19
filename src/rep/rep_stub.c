@@ -276,7 +276,7 @@ uint32_t flags;
 
 int __rep_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_REP_STAT **statp;
+struct db_rep_stat **statp;
 uint32_t flags;
 {
     return (__db_norep(dbenv->env));

@@ -386,7 +386,7 @@ tcl_TxnStat(interp, objc, objv, dbenv)
 {
     DBTCL_INFO *ip;
     DB_TXN_ACTIVE *p;
-    DB_TXN_STAT *sp;
+    struct db_txn_stat *sp;
     Tcl_Obj *myobjv[2], *res, *thislist, *lsnlist;
     uint32_t i;
     int myobjc, result, ret;

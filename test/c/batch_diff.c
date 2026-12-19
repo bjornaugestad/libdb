@@ -223,7 +223,7 @@ static void phase1_values(uint32_t nkeys)
  */
 static int readset_delta(int use_batch, uint32_t n, uint32_t spread, uint32_t base)
 {
-    DB_LOCK_STAT *lk;
+    struct db_lock_stat *lk;
     DB_TXN *txn;
     DBT keys[MAXBATCH], datas[MAXBATCH];
     uint32_t kb[MAXBATCH];

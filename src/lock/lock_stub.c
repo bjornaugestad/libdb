@@ -180,7 +180,7 @@ DB_LOCK *lock;
 
 int __lock_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_LOCK_STAT **statp;
+struct db_lock_stat **statp;
 uint32_t flags;
 {
     return (__db_nolocking(dbenv->env));

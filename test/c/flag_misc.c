@@ -1120,7 +1120,7 @@ out:
 
 /*
  *	DB_NOLOCKING: lock requests must stop being made.  Asserted on
- *	DB_LOCK_STAT.st_nrequests across two arms running the SAME workload,
+ *	struct db_lock_stat.st_nrequests across two arms running the SAME workload,
  *	plus the requirement that the workload still completes and reads back
  *	-- a mode that just failed everything would also request no locks.
  */
@@ -1128,7 +1128,7 @@ static int m_nolocking(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DB_LOCK_STAT *ls;
+    struct db_lock_stat *ls;
     DBT key, data;
     char vbuf[VALBYTES], want[VALBYTES];
     uint32_t eflag;

@@ -172,8 +172,8 @@ static void run(int nthreads, double secs)
 {
     pthread_t th[256];
     static targ_t ta[256];
-    DB_LOCK_STAT *lk;
-    DB_MPOOL_STAT *mp;
+    struct db_lock_stat *lk;
+    struct db_mpool_stat *mp;
     double t0, dur;
     uint64_t total = 0, errs = 0;
     struct timespec sl;

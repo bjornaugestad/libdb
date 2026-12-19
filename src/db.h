@@ -221,7 +221,7 @@ typedef enum  {
 }db_status_t;
 
 /* Lock statistics structure. */
-struct __db_lock_stat { /* SHARED */
+struct db_lock_stat { /* SHARED */
     uint32_t st_id;		/* Last allocated locker ID. */
     uint32_t st_cur_maxid;		/* Current maximum unused ID. */
     uint32_t st_initlocks;		/* Initial number of locks in table. */
@@ -275,7 +275,7 @@ struct __db_lock_stat { /* SHARED */
 #endif
 };
 
-struct __db_lock_hstat { /* SHARED */
+struct db_lock_hstat { /* SHARED */
     uintmax_t st_nrequests;		/* Number of lock gets. */
     uintmax_t st_nreleases;		/* Number of lock puts. */
     uintmax_t st_nupgrade;		/* Number of lock upgrades. */
@@ -291,7 +291,7 @@ struct __db_lock_hstat { /* SHARED */
     uint32_t st_hash_len;		/* Max length of bucket. */
 };
 
-struct __db_lock_pstat { /* SHARED */
+struct db_lock_pstat { /* SHARED */
     uint32_t st_nlocks;		/* Current number of locks. */
     uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
     uint32_t st_nobjects;		/* Current number of objects. */
@@ -407,7 +407,7 @@ struct __db_log_cursor {
 };
 
 /* Log statistics structure. */
-struct __db_log_stat { /* SHARED */
+struct db_log_stat { /* SHARED */
     uint32_t st_magic;		/* Log file magic number. */
     uint32_t st_version;		/* Log file version number. */
     int32_t   st_mode;		/* Log file permissions mode. */
@@ -588,7 +588,7 @@ struct __db_mpoolfile {
 };
 
 /* Mpool statistics structure. */
-struct __db_mpool_stat { /* SHARED */
+struct db_mpool_stat { /* SHARED */
     uint32_t st_gbytes;		/* Total cache size: GB. */
     uint32_t st_bytes;		/* Total cache size: B. */
     uint32_t st_ncache;		/* Number of cache regions. */
@@ -642,7 +642,7 @@ struct __db_mpool_stat { /* SHARED */
  * The first fields in this structure must mirror the __db_mpool_fstat_int
  * structure, since content is mem copied between the two.
  */
-struct __db_mpool_fstat {
+struct db_mpool_fstat {
     uint32_t st_pagesize;		/* Page size. */
 #ifndef __TEST_DB_NO_STATISTICS
     uint32_t st_map;		/* Pages from mapped files. */
@@ -865,7 +865,7 @@ struct __db_txn_active {
     char	  name[51];		/* 50 bytes of name, nul termination */
 };
 
-struct __db_txn_stat {
+struct db_txn_stat {
     uint32_t st_nrestores;		/* number of restored transactions
                        after recovery. */
 #ifndef __TEST_DB_NO_STATISTICS
@@ -966,7 +966,7 @@ struct __db_repmgr_site {
 };
 
 /* Replication statistics. */
-struct __db_rep_stat { /* SHARED */
+struct db_rep_stat { /* SHARED */
     /* !!!
      * Many replication statistics fields cannot be protected by a mutex
      * without an unacceptable performance penalty, since most message
@@ -1059,7 +1059,7 @@ struct __db_rep_stat { /* SHARED */
 };
 
 /* Replication Manager statistics. */
-struct __db_repmgr_stat { /* SHARED */
+struct db_repmgr_stat { /* SHARED */
     uintmax_t st_perm_failed;	/* # of insufficiently ack'ed msgs. */
     uintmax_t st_msgs_queued;	/* # msgs queued for network delay. */
     uintmax_t st_msgs_dropped;	/* # msgs discarded due to excessive
@@ -2364,7 +2364,7 @@ struct __db_env {
     int  (*lock_id) (DB_ENV *, uint32_t *);
     int  (*lock_id_free) (DB_ENV *, uint32_t);
     int  (*lock_put) (DB_ENV *, DB_LOCK *);
-    int  (*lock_stat) (DB_ENV *, DB_LOCK_STAT **, uint32_t);
+    int  (*lock_stat) (DB_ENV *, struct db_lock_stat **, uint32_t);
     int  (*lock_stat_print) (DB_ENV *, uint32_t);
     int  (*lock_vec) (DB_ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **);
     int  (*log_archive) (DB_ENV *, char **[], uint32_t);
@@ -2377,14 +2377,14 @@ struct __db_env {
     int  (*log_put_record) (DB_ENV *, struct db *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
     int  (*log_read_record) (DB_ENV *, struct db **, void *, void *, DB_LOG_RECSPEC *, uint32_t, void **);
     int  (*log_set_config) (DB_ENV *, uint32_t, int);
-    int  (*log_stat) (DB_ENV *, DB_LOG_STAT **, uint32_t);
+    int  (*log_stat) (DB_ENV *, struct db_log_stat **, uint32_t);
     int  (*log_stat_print) (DB_ENV *, uint32_t);
     int  (*log_verify) (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
     int  (*lsn_reset) (DB_ENV *, const char *, uint32_t);
     int  (*memp_fcreate) (DB_ENV *, DB_MPOOLFILE **, uint32_t);
     int  (*memp_register) (DB_ENV *, int, int (*)(DB_ENV *, db_pgno_t, void *, DBT *),
         int (*)(DB_ENV *, db_pgno_t, void *, DBT *));
-    int  (*memp_stat) (DB_ENV *, DB_MPOOL_STAT **, DB_MPOOL_FSTAT ***, uint32_t);
+    int  (*memp_stat) (DB_ENV *, struct db_mpool_stat **, struct db_mpool_fstat ***, uint32_t);
     int  (*memp_stat_print) (DB_ENV *, uint32_t);
     int  (*memp_sync) (DB_ENV *, DB_LSN *);
     int  (*memp_trickle) (DB_ENV *, int, int *);
@@ -2401,7 +2401,7 @@ struct __db_env {
     int  (*mutex_set_init) (DB_ENV *, uint32_t);
     int  (*mutex_set_max) (DB_ENV *, uint32_t);
     int  (*mutex_set_tas_spins) (DB_ENV *, uint32_t);
-    int  (*mutex_stat) (DB_ENV *, DB_MUTEX_STAT **, uint32_t);
+    int  (*mutex_stat) (DB_ENV *, struct db_mutex_stat **, uint32_t);
     int  (*mutex_stat_print) (DB_ENV *, uint32_t);
     int  (*mutex_unlock) (DB_ENV *, db_mutex_t);
     int  (*open) (DB_ENV *, const char *, uint32_t, int);
@@ -2426,7 +2426,7 @@ struct __db_env {
     int  (*rep_set_transport) (DB_ENV *, int, int (*)(DB_ENV *,
         const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
     int  (*rep_start) (DB_ENV *, DBT *, uint32_t);
-    int  (*rep_stat) (DB_ENV *, DB_REP_STAT **, uint32_t);
+    int  (*rep_stat) (DB_ENV *, struct db_rep_stat **, uint32_t);
     int  (*rep_stat_print) (DB_ENV *, uint32_t);
     int  (*rep_sync) (DB_ENV *, uint32_t);
     int  (*repmgr_channel) (DB_ENV *, int, DB_CHANNEL **, uint32_t);
@@ -2438,7 +2438,7 @@ struct __db_env {
     int  (*repmgr_site_by_eid) (DB_ENV *, int, DB_SITE**);
     int  (*repmgr_site_list) (DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
     int  (*repmgr_start) (DB_ENV *, int, uint32_t);
-    int  (*repmgr_stat) (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
+    int  (*repmgr_stat) (DB_ENV *, struct db_repmgr_stat **, uint32_t);
     int  (*repmgr_stat_print) (DB_ENV *, uint32_t);
     int  (*set_app_dispatch) (DB_ENV *, int (*)(DB_ENV *, DBT *, DB_LSN *, db_recops));
     int  (*set_cache_max) (DB_ENV *, uint32_t, uint32_t);
@@ -2496,7 +2496,7 @@ struct __db_env {
     int  (*txn_begin) (DB_ENV *, DB_TXN *, DB_TXN **, uint32_t);
     int  (*txn_checkpoint) (DB_ENV *, uint32_t, uint32_t, uint32_t);
     int  (*txn_recover) (DB_ENV *, DB_PREPLIST *, long, long *, uint32_t);
-    int  (*txn_stat) (DB_ENV *, DB_TXN_STAT **, uint32_t);
+    int  (*txn_stat) (DB_ENV *, struct db_txn_stat **, uint32_t);
     int  (*txn_stat_print) (DB_ENV *, uint32_t);
     /* DB_ENV PUBLIC HANDLE LIST END */
 

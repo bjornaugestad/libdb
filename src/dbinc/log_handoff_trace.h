@@ -17,7 +17,7 @@
  * A latency spread that large with correct batching is a statement about the
  * HANDOFF -- who is woken, in what order, and how many flush rounds a given
  * committer sits through -- not about the batching.  None of those quantities
- * is observable from outside: DB_LOG_STAT counts flushes and commits, so it
+ * is observable from outside: struct db_log_stat counts flushes and commits, so it
  * can prove coalescing happens, but it cannot distinguish "every waiter waits
  * one round" from "most wait one round and a few wait ninety".  Those two have
  * identical flush/commit ratios and radically different tails.

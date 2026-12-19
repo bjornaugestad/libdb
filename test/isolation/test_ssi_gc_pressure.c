@@ -329,7 +329,7 @@ static void filler_reads(int n, unsigned int *cursor)
  */
 static void sample_locks(void)
 {
-    DB_LOCK_STAT *ls;
+    struct db_lock_stat *ls;
     int rc;
 
     if ((rc = env->lock_stat(env, &ls, 0)) != 0)
@@ -450,7 +450,7 @@ static int run_iteration(int iter, unsigned int *cursor, int nfiller, int *t1_ok
 
 int main(int argc, char *argv[])
 {
-    DB_LOCK_STAT *lstat;
+    struct db_lock_stat *lstat;
     const char *level;
     unsigned int cursor;
     uint32_t gc_threshold;

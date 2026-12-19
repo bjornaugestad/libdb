@@ -333,7 +333,7 @@ static int m_group(const char *name, int want_direct)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DB_LOG_STAT *sp;
+    struct db_log_stat *sp;
     pthread_t th[NTHREADS];
     struct warg wa[NTHREADS];
     int i, ncommit, ret, unsupp;

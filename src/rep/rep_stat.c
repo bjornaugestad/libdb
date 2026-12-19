@@ -22,7 +22,7 @@
 #ifdef HAVE_STATISTICS
 static int __rep_print_all(ENV *, uint32_t);
 static int __rep_print_stats(ENV *, uint32_t);
-static int __rep_stat(ENV *, DB_REP_STAT **, uint32_t);
+static int __rep_stat(ENV *, struct db_rep_stat **, uint32_t);
 static int __rep_stat_summary_print(ENV *);
 static const char *__rep_syncstate_to_string(repsync_t);
 
@@ -82,7 +82,7 @@ static const char *__rep_syncstate_to_string(repsync_t);
 /*
  *	ENV->rep_stat pre/post processing.
  */
-int __rep_stat_pp(DB_ENV *dbenv, DB_REP_STAT **statp, uint32_t flags)
+int __rep_stat_pp(DB_ENV *dbenv, struct db_rep_stat **statp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -118,7 +118,7 @@ static inline uint32_t rep_counter32_read(_Atomic uint32_t *p, bool clear)
 }
 
 static void rep_statistics_snapshot(struct rep_statistics *s,
-    DB_REP_STAT *stats, bool clear)
+    struct db_rep_stat *stats, bool clear)
 {
 
     /* The destination is private, non-atomic storage. */
@@ -209,9 +209,9 @@ static void rep_statistics_snapshot(struct rep_statistics *s,
 /*
  *	ENV->rep_stat.
  */
-static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
+static int __rep_stat(ENV *env, struct db_rep_stat **statp, uint32_t flags)
 {
-    DB_REP_STAT *stats;
+    struct db_rep_stat *stats;
     int dolock, ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -222,7 +222,7 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
     *statp = NULL;
 
     /* Allocate a stat struct to return to the user. */
-    ret = __os_umalloc(env, sizeof(DB_REP_STAT), &stats);
+    ret = __os_umalloc(env, sizeof(struct db_rep_stat), &stats);
     if (ret != 0)
         return ret;
 
@@ -360,7 +360,7 @@ int __rep_stat_print(ENV *env, uint32_t flags)
  */
 static int __rep_print_stats(ENV *env, uint32_t flags)
 {
-    DB_REP_STAT *sp;
+    struct db_rep_stat *sp;
     int is_client, ret;
     char *p;
 
@@ -634,7 +634,7 @@ static const char *__rep_syncstate_to_string(repsync_t state)
  */
 static int __rep_stat_summary_print(ENV *env)
 {
-    DB_REP_STAT *sp;
+    struct db_rep_stat *sp;
     int is_client, ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -664,7 +664,7 @@ static int __rep_stat_summary_print(ENV *env)
 
 int __rep_stat_pp(dbenv, statp, flags)
 DB_ENV *dbenv;
-DB_REP_STAT **statp;
+struct db_rep_stat **statp;
 uint32_t flags;
 {
 

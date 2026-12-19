@@ -75,7 +75,7 @@ int __txn_reap_si_details(ENV *);
 int __txn_mvcc_mtx_free(ENV *, DB_TXNREGION *, db_mutex_t *);
 int __txn_add_buffer(ENV *, TXN_DETAIL *);
 int __txn_remove_buffer(ENV *, TXN_DETAIL *, db_mutex_t);
-int __txn_stat_pp(DB_ENV *, DB_TXN_STAT **, uint32_t);
+int __txn_stat_pp(DB_ENV *, struct db_txn_stat **, uint32_t);
 int __txn_stat_print_pp(DB_ENV *, uint32_t);
 int __txn_stat_print(ENV *, uint32_t);
 int __txn_closeevent(ENV *, DB_TXN *, struct db *);

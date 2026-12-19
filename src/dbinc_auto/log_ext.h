@@ -78,7 +78,7 @@ int __log_name (DB_LOG *, uint32_t, char **, DB_FH **, uint32_t);
 int __log_rep_put (ENV *, DB_LSN *, const DBT *, uint32_t);
 int __log_put_record_pp (DB_ENV *, struct db *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
 int __log_put_record (ENV *, struct db *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
-int __log_stat_pp (DB_ENV *, DB_LOG_STAT **, uint32_t);
+int __log_stat_pp (DB_ENV *, struct db_log_stat **, uint32_t);
 int __log_stat_print_pp (DB_ENV *, uint32_t);
 int __log_stat_print (ENV *, uint32_t);
 int __log_verify_pp (DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
