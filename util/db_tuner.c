@@ -994,7 +994,7 @@ static int __tuner_print_btree_fillfactor(uint32_t verbose, TUNER_FF_STAT *stats
     double shift_point;
     int best_indx, i, j;
     uint32_t pgsize;
-    u_int64_t minispace, ttpgcnt[NUM_PGSIZES], ttspace[NUM_PGSIZES];
+    uint64_t minispace, ttpgcnt[NUM_PGSIZES], ttspace[NUM_PGSIZES];
     uintmax_t dup_cnt[NUM_PGSIZES], leaf_cnt[NUM_PGSIZES], ovfl_cnt[NUM_PGSIZES];
 
     shift_point = 0.099;

@@ -860,7 +860,7 @@ static int __seq_chk_cachesize(ENV *env, int32_t cachesize, db_seq_t max, db_seq
      * the difference will fit in an unsigned variable of the same type.
      * Assume a 2's complement machine, and simply subtract.
      */
-    if ((uint32_t)cachesize > (u_int64_t)max - (u_int64_t)min) {
+    if ((uint32_t)cachesize > (uint64_t)max - (uint64_t)min) {
         __db_errx(env,
                   DB_STR("4014", "Number of items to be cached is larger than the sequence range"));
         return EINVAL;

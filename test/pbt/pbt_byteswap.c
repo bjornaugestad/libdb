@@ -31,7 +31,7 @@
 
 #include <string.h>
 
-#include "db.h" /* uint8_t / u_int16_t / uint32_t / u_int64_t */
+#include "db.h" /* uint8_t / uint16_t / uint32_t / uint64_t */
 
 #include "dbinc/db_swap.h"
 
@@ -42,9 +42,9 @@
 /* P1: M_16_SWAP is an involution. */
 static void prop_swap16_involution(hegel_test_case *tc, void *u)
 {
-    u_int16_t v, orig;
+    uint16_t v, orig;
     (void)u;
-    v = orig = (u_int16_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFF));
+    v = orig = (uint16_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFF));
     M_16_SWAP(v);
     M_16_SWAP(v);
     PBT_CHECK(v == orig, "M_16_SWAP is not an involution");
@@ -64,9 +64,9 @@ static void prop_swap32_involution(hegel_test_case *tc, void *u)
 /* P3: M_64_SWAP is an involution over the full 64-bit range. */
 static void prop_swap64_involution(hegel_test_case *tc, void *u)
 {
-    u_int64_t v, orig;
+    uint64_t v, orig;
     (void)u;
-    v = orig = (u_int64_t)hegel_draw_int(tc, hegel_integers(INT64_MIN, INT64_MAX));
+    v = orig = (uint64_t)hegel_draw_int(tc, hegel_integers(INT64_MIN, INT64_MAX));
     M_64_SWAP(v);
     M_64_SWAP(v);
     PBT_CHECK(v == orig, "M_64_SWAP is not an involution");

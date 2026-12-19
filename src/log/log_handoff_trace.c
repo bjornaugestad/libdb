@@ -149,7 +149,7 @@ void __db_hoff_dump(path) const char *path;
 {
     FILE *out;
     uint32_t i, nb, nw;
-    u_int64_t sum_hold, sum_fsync;
+    uint64_t sum_hold, sum_fsync;
     uint32_t hist[12];
 
     out = (path == NULL || strcmp(path, "-") == 0) ? stderr : fopen(path, "w");

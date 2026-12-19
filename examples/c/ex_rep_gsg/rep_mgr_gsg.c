@@ -69,7 +69,7 @@ main(int argc, char *argv[])
     const char *home;
     char ch, *host, *portstr;
     int local_is_set, ret, is_group_creator;
-    u_int16_t port;
+    uint16_t port;
     /* Used to track whether this is a replica or a master. */
     APP_DATA my_app_data;
 

@@ -414,7 +414,7 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
     int i;
 
     DB *dbp = dbc->dbp;
-    u_int16_t n = page_get_entries(p);
+    uint16_t n = page_get_entries(p);
     db_indx_t *inp = p_inp(dbp, p);
     ksize = (key_type == H_OFFPAGE) ? key_dbt->size : HKEYDATA_SIZE(key_dbt->size);
     dsize = (data_type == H_OFFPAGE || data_type == H_OFFDUP) ? data_dbt->size
@@ -423,7 +423,7 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
 
     DB_ASSERT(dbp->env, indxp != NULL && *indxp != NDX_INVALID);
     DB_ASSERT(dbp->env, p_freespace(dbp, p) >= dsize + ksize + 2 * sizeof(db_indx_t));
-    u_int16_t indx = *indxp;
+    uint16_t indx = *indxp;
 
     /* Special case if the page is empty or inserting at end of page.*/
     if (n == 0 || indx == n) {
@@ -728,7 +728,7 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
     ENV *env;
     db_pgno_t tpgno;
     uint32_t curr_len, prev_len, tlen;
-    u_int16_t *indxp;
+    uint16_t *indxp;
     db_indx_t i, n;
     int res, ret;
     char *prev, *curr;

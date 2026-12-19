@@ -151,7 +151,7 @@ struct __vrfy_pageinfo {
     db_pgno_t free; /* Free list head. */
 
     db_indx_t entries; /* Actual number of entries. */
-    u_int16_t unused;
+    uint16_t unused;
     db_recno_t rec_cnt; /* Record count. */
     uint32_t re_pad;    /* Record pad character. */
     uint32_t re_len;    /* Record length. */

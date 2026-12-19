@@ -68,7 +68,7 @@
 /* Internal entry point (btree_ext.h); declared here so a public-header test
  * can call it.  Signature copied from src/dbinc_auto/btree_ext.h. */
 int __bam_defdecompress __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
-int __db_compress_int(uint8_t *, u_int64_t);
+int __db_compress_int(uint8_t *, uint64_t);
 
 /*
  * Run __bam_defdecompress against a compressed item of EXACTLY csize bytes,

@@ -362,7 +362,7 @@ listen_socket_accept(machtab, progname, s, eidp)
     socklen_t si_len;
     int host, ret;
     socket_t ns;
-    u_int16_t port;
+    uint16_t port;
 
 accept_wait:
     memset(&si, 0, sizeof(si));
@@ -414,7 +414,7 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
     struct hostent *hp;
     struct sockaddr_in si;
     uint32_t addr;
-    u_int16_t nport;
+    uint16_t nport;
 
     *is_open = 0;
 

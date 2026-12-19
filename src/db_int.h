@@ -146,13 +146,13 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
 /*
  * Convert a pointer to an integral value.
  *
- * The (u_int16_t)(uintptr_t) cast avoids warnings: the (uintptr_t) cast
- * converts the value to an integral type, and the (u_int16_t) cast converts
+ * The (uint16_t)(uintptr_t) cast avoids warnings: the (uintptr_t) cast
+ * converts the value to an integral type, and the (uint16_t) cast converts
  * it to a small integral type so we don't get complaints when we assign the
  * final result to an integral type smaller than uintptr_t.
  */
-#define	P_TO_UINT32(p)	((u_int32_t)(uintptr_t)(p))
-#define	P_TO_UINT16(p)	((u_int16_t)(uintptr_t)(p))
+#define	P_TO_UINT32(p)	((uint32_t)(uintptr_t)(p))
+#define	P_TO_UINT16(p)	((uint16_t)(uintptr_t)(p))
 #define	P_TO_ROFF(p)	((roff_t)(uintptr_t)(p))
 
 /* The converse of P_TO_ROFF() above. */
@@ -179,7 +179,7 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
 
 /* Structure used to print flag values. */
 typedef struct __fn {
-    u_int32_t mask;			/* Flag value. */
+    uint32_t mask;			/* Flag value. */
     const char *name;		/* Flag name. */
 } FN;
 
@@ -442,7 +442,7 @@ typedef struct __db_msgbuf {
  */
 #define	DB_SET_DBT(dbt, d, s)  do {					\
     (dbt).data = (void *)(d);					\
-    (dbt).size = (u_int32_t)(s);					\
+    (dbt).size = (uint32_t)(s);					\
 } while (0)
 #define	DB_INIT_DBT(dbt, d, s)  do {					\
     memset(&(dbt), 0, sizeof(dbt));					\
@@ -674,18 +674,18 @@ struct __db_thread_info { /* SHARED */
      * transaction currently associated with this thread of control.
      */
     SH_TAILQ_HEAD(__dbth_xatxn) dbth_xatxn;
-    u_int32_t	dbth_xa_status;
+    uint32_t	dbth_xa_status;
     /*
      * The following fields track which buffers this thread of
      * control has pinned in the mpool buffer cache.
      */
-    u_int16_t	dbth_pincount;	/* Number of pins for this thread. */
-    u_int16_t	dbth_pinmax;	/* Number of slots allocated. */
+    uint16_t	dbth_pincount;	/* Number of pins for this thread. */
+    uint16_t	dbth_pinmax;	/* Number of slots allocated. */
     roff_t		dbth_pinlist;	/* List of pins. */
     PIN_LIST	dbth_pinarray[PINMAX];	/* Initial array of slots. */
 #ifdef DIAGNOSTIC
     roff_t		dbth_locker;	/* Current locker for this thread. */
-    u_int32_t	dbth_check_off;	/* Count of number of LOCK_OFF calls. */
+    uint32_t	dbth_check_off;	/* Count of number of LOCK_OFF calls. */
 #endif
 };
 #ifdef DIAGNOSTIC
@@ -706,10 +706,10 @@ struct __db_thread_info { /* SHARED */
 #endif
 
 typedef struct __env_thread_info {
-    u_int32_t	thr_count;
-    u_int32_t	thr_init;
-    u_int32_t	thr_max;
-    u_int32_t	thr_nbucket;
+    uint32_t	thr_count;
+    uint32_t	thr_init;
+    uint32_t	thr_max;
+    uint32_t	thr_nbucket;
     roff_t		thr_hashoff;
 } THREAD_INFO;
 
@@ -720,7 +720,7 @@ typedef struct __env_thread_info {
 } while (0)
 
 typedef struct __flag_map {
-    u_int32_t inflag, outflag;
+    uint32_t inflag, outflag;
 } FLAG_MAP;
 
 #include "dbinc/env.h"
@@ -761,14 +761,14 @@ typedef struct __flag_map {
     DBC	 *pdbc;			/* Pointer to parent cursor. */ \
                                     \
     void	 *page;			/* Referenced page. */		\
-    u_int32_t part;			/* Partition number. */		\
+    uint32_t part;			/* Partition number. */		\
     db_pgno_t root;			/* Tree root. */		\
     db_pgno_t pgno;			/* Referenced page number. */	\
     db_indx_t indx;			/* Referenced key item index. */\
                                     \
     /* Streaming -- cache last position. */				\
     db_pgno_t stream_start_pgno;	/* Last start pgno. */		\
-    u_int32_t stream_off;		/* Current offset. */		\
+    uint32_t stream_off;		/* Current offset. */		\
     db_pgno_t stream_curr_pgno;	/* Current overflow page. */	\
                                     \
     DB_LOCK		lock;		/* Cursor lock. */		\
@@ -855,8 +855,8 @@ static inline void compact_truncate(DB_COMPACT *c_data)
 
 /* Structure used as the DB pgin/pgout pgcookie. */
 typedef struct __dbpginfo {
-    u_int32_t db_pagesize;		/* Underlying page size. */
-    u_int32_t flags;		/* Some DB_AM flags needed. */
+    uint32_t db_pagesize;		/* Underlying page size. */
+    uint32_t flags;		/* Some DB_AM flags needed. */
     DBTYPE  type;			/* DB type */
 } DB_PGINFO;
 

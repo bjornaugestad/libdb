@@ -233,7 +233,7 @@ int riso_listen(int port)
     memset(&si, 0, sizeof(si));
     si.sin_family = AF_INET;
     si.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    si.sin_port = htons((u_int16_t)port);
+    si.sin_port = htons((uint16_t)port);
     if (bind(ls, (struct sockaddr *)&si, sizeof(si)) != 0) {
         perror("bind");
         (void)close(ls);
@@ -279,7 +279,7 @@ int riso_connect(const char *host, int port, int timeout_secs)
         memset(&si, 0, sizeof(si));
         si.sin_family = AF_INET;
         memcpy(&si.sin_addr, hp->h_addr, (size_t)hp->h_length);
-        si.sin_port = htons((u_int16_t)port);
+        si.sin_port = htons((uint16_t)port);
         if (connect(fd, (struct sockaddr *)&si, sizeof(si)) == 0) {
             peer_fd = fd;
             on = 1;

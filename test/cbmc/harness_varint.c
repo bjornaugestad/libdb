@@ -64,14 +64,14 @@ int __db_isbigendian(void)
 #include "../../src/common/db_compint.c"
 
 int nondet_int(void);
-u_int64_t nondet_u64(void);
+uint64_t nondet_u64(void);
 uint32_t nondet_u32(void);
 
 void harness(void)
 {
-    u_int64_t x;
+    uint64_t x;
     uint8_t enc[9];
-    u_int64_t dec;
+    uint64_t dec;
     uint32_t count;
     int wrote, read_bytes;
 
@@ -94,7 +94,7 @@ void harness(void)
      * The encoding is designed to sort in lexicographic byte order.
      * Check the length table is monotone: larger value => >= bytes. */
     {
-        u_int64_t y = nondet_u64();
+        uint64_t y = nondet_u64();
         uint8_t enc2[9];
         uint32_t cx, cy;
         cx = __db_compress_count_int(x);
@@ -110,15 +110,15 @@ void harness(void)
         uint32_t v = nondet_u32();
         uint8_t e[9];
         uint32_t d32;
-        u_int64_t d64;
+        uint64_t d64;
         int w, r32, r64;
-        w = __db_compress_int(e, (u_int64_t)v);
+        w = __db_compress_int(e, (uint64_t)v);
         __CPROVER_assume(w <= 5); /* 32-bit path only handles len 1..5 */
         r32 = __db_decompress_int32(e, &d32);
         r64 = __db_decompress_int(e, &d64);
         __CPROVER_assert(d32 == v, "decompress_int32 round-trip for 32-bit values");
         __CPROVER_assert(r32 == w && r64 == w,
                          "decompress_int32/int64 read length agree with compress");
-        __CPROVER_assert((u_int64_t)d32 == d64, "decompress_int32 agrees with decompress_int");
+        __CPROVER_assert((uint64_t)d32 == d64, "decompress_int32 agrees with decompress_int");
     }
 }

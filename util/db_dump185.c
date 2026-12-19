@@ -69,7 +69,7 @@ typedef struct hashhdr186 {  /* Disk resident portion */
 #define NCACHED 32           /* number of bit maps and spare points */
     int32_t spares[NCACHED]; /* spare pages for overflow */
                              /* address of overflow page bitmaps */
-    u_int16_t bitmaps[NCACHED];
+    uint16_t bitmaps[NCACHED];
 } HASHHDR186;
 typedef struct htab186 { /* Memory resident data structure */
     void *unused[2];
@@ -78,12 +78,12 @@ typedef struct htab186 { /* Memory resident data structure */
 
 typedef struct _epgno {
     uint32_t pgno;   /* the page number */
-    u_int16_t index; /* the index on the page */
+    uint16_t index; /* the index on the page */
 } EPGNO;
 
 typedef struct _epg {
     void *page;      /* the (pinned) page */
-    u_int16_t index; /* the index on the page */
+    uint16_t index; /* the index on the page */
 } EPG;
 
 typedef struct _cursor {
@@ -119,7 +119,7 @@ typedef struct _btree {
 
     uint32_t bt_free;      /* next free page */
     uint32_t bt_psize;     /* page size */
-    u_int16_t bt_ovflsize; /* cut-off for key/data overflow */
+    uint16_t bt_ovflsize; /* cut-off for key/data overflow */
     int bt_lorder;         /* byte order */
     /* sorted order */
     enum { NOT, BACK, FORWARD } bt_order;

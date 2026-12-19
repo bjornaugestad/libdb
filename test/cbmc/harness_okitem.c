@@ -29,7 +29,7 @@
  *
  * What is modelled (mirrors the real headers, byte-for-byte layout):
  *   - PAGE header (SIZEOF_PAGE == 26, entries/type fields at the real
- *     offsets), db_indx_t = u_int16_t, inp[] via P_INP.
+ *     offsets), db_indx_t = uint16_t, inp[] via P_INP.
  *   - BKEYDATA / BOVERFLOW / HEAPHDR / HOFFPAGE structs and their SIZE macros.
  *   - The DB struct with only pgsize + flags (chksum/encrypt off => P_INP has
  *     no chksum/crypto prefix, the common no-crypto case).
@@ -101,7 +101,7 @@ static inline uint32_t f_isset(uint32_t flags, uint32_t mask)
 {
     return flags & mask;
 }
-#define P_TO_UINT16(p) ((u_int16_t)(uintptr_t)(p))
+#define P_TO_UINT16(p) ((uint16_t)(uintptr_t)(p))
 #define SSZA(name, field) P_TO_UINT16(&(((name *)0)->field[0]))
 #define DB_ALIGN(v, bound) (((v) + (bound) - 1) & ~(((uintmax_t)(bound)) - 1))
 
@@ -154,7 +154,7 @@ typedef struct _boverflow {
     db_pgno_t pgno;
     uint32_t tlen;
 } BOVERFLOW;
-#define BOVERFLOW_SIZE ((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
+#define BOVERFLOW_SIZE ((uint16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
 
 typedef struct _hoffpage {
     uint8_t type;
@@ -177,7 +177,7 @@ typedef struct _hkeydata {
 typedef struct __heaphdr {
     uint8_t flags;
     uint8_t unused;
-    u_int16_t size;
+    uint16_t size;
 } HEAPHDR;
 typedef struct __heappg {
     DB_LSN lsn;

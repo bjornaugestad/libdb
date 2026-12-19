@@ -60,7 +60,7 @@ static void pass(DB_ENV *dbenv, DB *dbp, const char *label, int notxn, uint32_t 
     int i, ret;
     double lpr, ppr;
     uint32_t nreq0, nrel0, nreq1, nrel1, nlk1, nsi1;
-    u_int64_t pg0, pg1;
+    uint64_t pg0, pg1;
 
     /*
      * DB_STAT_CLEAR returns the accumulated values AND THEN zeroes them, so
@@ -100,7 +100,7 @@ static void pass(DB_ENV *dbenv, DB *dbp, const char *label, int notxn, uint32_t 
     nrel1 = ls1->st_nreleases;
     nlk1 = ls1->st_nlocks;
     nsi1 = ls1->st_nlockers;
-    pg1 = (u_int64_t)ms1->st_cache_hit + ms1->st_cache_miss;
+    pg1 = (uint64_t)ms1->st_cache_hit + ms1->st_cache_miss;
     free(ls1);
     free(ms1);
 

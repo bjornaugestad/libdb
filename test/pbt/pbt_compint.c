@@ -32,7 +32,7 @@
  *
  * Contracts exercised (all grounded in the source, not restated from it):
  *   roundtrip        -- __db_decompress_int(__db_compress_int(i)) == i for
- *                       every u_int64_t i (the codec is a bijection).
+ *                       every uint64_t i (the codec is a bijection).
  *   count_agrees     -- __db_compress_count_int(i) equals the byte count
  *                       __db_compress_int actually writes, AND equals
  *                       __db_decompress_count_int over the produced bytes,
@@ -53,10 +53,10 @@
 #include "pbt_common.h"
 
 /* Exported by libdb (PUBLIC: prototypes in src/common/db_compint.c). */
-extern uint32_t __db_compress_count_int(u_int64_t);
-extern int __db_compress_int(uint8_t *, u_int64_t);
+extern uint32_t __db_compress_count_int(uint64_t);
+extern int __db_compress_int(uint8_t *, uint64_t);
 extern uint32_t __db_decompress_count_int(const uint8_t *);
-extern int __db_decompress_int(const uint8_t *, u_int64_t *);
+extern int __db_decompress_int(const uint8_t *, uint64_t *);
 extern int __db_decompress_int32(const uint8_t *, uint32_t *);
 
 #if defined(PBT_HAVE_HEGEL)
@@ -67,20 +67,20 @@ extern int __db_decompress_int32(const uint8_t *, uint32_t *);
 #define CMP_MAXLEN 9
 
 /*
- * Draw a u_int64_t.  hegel_integers works over int64_t, so we draw a
+ * Draw a uint64_t.  hegel_integers works over int64_t, so we draw a
  * signed value and reinterpret its bits -- this reaches the full unsigned
  * range including values above INT64_MAX (the 9-byte encodings).
  */
-static u_int64_t draw_u64(hegel_test_case *tc)
+static uint64_t draw_u64(hegel_test_case *tc)
 {
-    return ((u_int64_t)hegel_draw_int(tc, hegel_integers(INT64_MIN, INT64_MAX)));
+    return ((uint64_t)hegel_draw_int(tc, hegel_integers(INT64_MIN, INT64_MAX)));
 }
 
 /* P1: encode then decode is the identity over the full 64-bit range. */
 static void prop_roundtrip(hegel_test_case *tc, void *u)
 {
     uint8_t buf[CMP_MAXLEN];
-    u_int64_t v, out;
+    uint64_t v, out;
     int n;
     (void)u;
 
@@ -99,7 +99,7 @@ static void prop_roundtrip(hegel_test_case *tc, void *u)
 static void prop_count_agrees(hegel_test_case *tc, void *u)
 {
     uint8_t buf[CMP_MAXLEN];
-    u_int64_t v, out;
+    uint64_t v, out;
     uint32_t predicted, back;
     int written, read_len;
     (void)u;
@@ -127,7 +127,7 @@ static void prop_count_agrees(hegel_test_case *tc, void *u)
 static void prop_order_preserving(hegel_test_case *tc, void *u)
 {
     uint8_t ba[CMP_MAXLEN], bb[CMP_MAXLEN];
-    u_int64_t a, b;
+    uint64_t a, b;
     int la, lb, mn, cmp;
     (void)u;
 
@@ -156,17 +156,17 @@ static void prop_order_preserving(hegel_test_case *tc, void *u)
 static void prop_int32_matches(hegel_test_case *tc, void *u)
 {
     uint8_t buf[CMP_MAXLEN];
-    u_int64_t v, out64;
+    uint64_t v, out64;
     uint32_t out32;
     int n32, n64;
     (void)u;
 
-    v = (u_int64_t)(uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
+    v = (uint64_t)(uint32_t)hegel_draw_int(tc, hegel_integers(0, 0xFFFFFFFFLL));
     (void)__db_compress_int(buf, v);
     n32 = __db_decompress_int32(buf, &out32);
     n64 = __db_decompress_int(buf, &out64);
 
-    PBT_CHECK((u_int64_t)out32 == out64, "int32 decoder value disagrees with 64-bit decoder");
+    PBT_CHECK((uint64_t)out32 == out64, "int32 decoder value disagrees with 64-bit decoder");
     PBT_CHECK(out32 == (uint32_t)v, "int32 decoder value != original");
     PBT_CHECK(n32 == n64, "int32 decoder byte count disagrees with 64-bit decoder");
 }

@@ -1313,7 +1313,7 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
         epg = ncp->csp;
 
         for (indx = 0;;) {
-            u_int16_t size = binternal_psize(bip->len);
+            uint16_t size = binternal_psize(bip->len);
             if (size > freespace)
                 break;
             freespace -= size;
@@ -1373,7 +1373,7 @@ fits:
     db_indx_t first = 0;
     int32_t nrecs = 0;
     do {
-        u_int16_t size;
+        uint16_t size;
         if (dbc->dbtype == DB_BTREE) {
             bip = get_binternal(dbp, npg, 0);
             size = fip == NULL ? binternal_size(bip->len) : binternal_size(fip->len);

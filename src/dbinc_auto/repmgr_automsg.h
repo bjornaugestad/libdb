@@ -10,22 +10,22 @@
  */
 #define __REPMGR_HANDSHAKE_SIZE 12
 typedef struct ___repmgr_handshake_args {
-    u_int16_t port;
-    u_int16_t alignment;
+    uint16_t port;
+    uint16_t alignment;
     uint32_t ack_policy;
     uint32_t flags;
 } __repmgr_handshake_args;
 
 #define __REPMGR_V3HANDSHAKE_SIZE 10
 typedef struct ___repmgr_v3handshake_args {
-    u_int16_t port;
+    uint16_t port;
     uint32_t priority;
     uint32_t flags;
 } __repmgr_v3handshake_args;
 
 #define __REPMGR_V2HANDSHAKE_SIZE 6
 typedef struct ___repmgr_v2handshake_args {
-    u_int16_t port;
+    uint16_t port;
     uint32_t priority;
 } __repmgr_v2handshake_args;
 
@@ -69,7 +69,7 @@ typedef struct ___repmgr_msg_metadata_args {
 #define __REPMGR_MEMBERSHIP_KEY_SIZE 6
 typedef struct ___repmgr_membership_key_args {
     DBT host;
-    u_int16_t port;
+    uint16_t port;
 } __repmgr_membership_key_args;
 
 #define __REPMGR_MEMBERSHIP_DATA_SIZE 4
@@ -86,7 +86,7 @@ typedef struct ___repmgr_member_metadata_args {
 #define __REPMGR_GM_FWD_SIZE 10
 typedef struct ___repmgr_gm_fwd_args {
     DBT host;
-    u_int16_t port;
+    uint16_t port;
     uint32_t gen;
 } __repmgr_gm_fwd_args;
 
@@ -99,7 +99,7 @@ typedef struct ___repmgr_membr_vers_args {
 #define __REPMGR_SITE_INFO_SIZE 10
 typedef struct ___repmgr_site_info_args {
     DBT host;
-    u_int16_t port;
+    uint16_t port;
     uint32_t flags;
 } __repmgr_site_info_args;
 

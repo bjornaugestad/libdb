@@ -1473,7 +1473,7 @@ int __repmgr_pack_netaddr(ENV *env, const char *host, unsigned int port, repmgr_
     ret = __os_strdup(env, host, &addr->host);
     if (ret != 0)
         return ret;
-    addr->port = (u_int16_t)port;
+    addr->port = (uint16_t)port;
     return 0;
 }
 

@@ -678,7 +678,7 @@ _GetRid(interp, obj, rid)
         return result;
     rid->pgno = tmp;
     result = _GetUInt32(interp, myobjv[1], &tmp);
-    rid->indx = (u_int16_t)tmp;
+    rid->indx = (uint16_t)tmp;
     return result;
 }
 

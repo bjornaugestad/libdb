@@ -11,11 +11,11 @@
 
 typedef struct __db_backup_handle {
     int	(*dbb_open) (DB_ENV *, const char *, const char *, void **);
-    int	(*dbb_write) (DB_ENV *, u_int32_t, u_int32_t, u_int32_t, u_int8_t *, void *);
+    int	(*dbb_write) (DB_ENV *, uint32_t, uint32_t, uint32_t, uint8_t *, void *);
     int	(*dbb_close) (DB_ENV *, const char *, void *);
-    u_int32_t	dbb_size;
-    u_int32_t	dbb_read_count;
-    u_int32_t	dbb_read_sleep;
+    uint32_t	dbb_size;
+    uint32_t	dbb_read_count;
+    uint32_t	dbb_read_sleep;
 #define	BACKUP_WRITE_DIRECT	0x0001
     uint32_t dbb_flags;
 } DB_BACKUP;
@@ -63,7 +63,7 @@ struct __env {
      * Arguments to DB_ENV->open.
      */
     char	 *env_db_home;		/* Database home */
-    u_int32_t env_open_flags;		/* Flags */
+    uint32_t env_open_flags;		/* Flags */
     int	  env_db_mode;		/* Default open permissions */
 
     pid_t	env_pid_cache;		/* Cached process ID */
@@ -77,10 +77,10 @@ struct __env {
     int env_dir_mode;			/* Intermediate directory perms. */
 
 #define ENV_DEF_DATA_LEN		100
-    u_int32_t env_data_len;		/* Data length in __db_prbytes. */
+    uint32_t env_data_len;		/* Data length in __db_prbytes. */
 
     /* Thread tracking */
-    u_int32_t	 env_thr_nbucket;	/* Number of hash buckets */
+    uint32_t	 env_thr_nbucket;	/* Number of hash buckets */
     DB_HASHTAB	*env_thr_hashtab;	/* Hash table of DB_THREAD_INFO */
 
     /*
@@ -123,11 +123,11 @@ struct __env {
 #define	DB_USERCOPY_GETDATA	0x0001
 #define	DB_USERCOPY_SETDATA	0x0002
     int (*dbt_usercopy)
-        __P((DBT *, u_int32_t, void *, u_int32_t, u_int32_t));
+        __P((DBT *, uint32_t, void *, uint32_t, uint32_t));
 
-    int (*log_verify_wrap) __P((ENV *, const char *, u_int32_t,
-        const char *, const char *, time_t, time_t, u_int32_t,  u_int32_t,
-        u_int32_t, u_int32_t, int, int));
+    int (*log_verify_wrap) __P((ENV *, const char *, uint32_t,
+        const char *, const char *, time_t, time_t, uint32_t,  uint32_t,
+        uint32_t, uint32_t, int, int));
 
     REGINFO	*env_reginfo;		/* REGINFO structure reference */
 
@@ -159,7 +159,7 @@ struct __env {
 #define	ENV_SYSTEM_MEM		0x00000200 /* DB_SYSTEM_MEM set */
 #define	ENV_THREAD		0x00000400 /* DB_THREAD set */
 #define ENV_FORCE_TXN_BULK	0x00000800 /* Txns use bulk mode-for testing */
-    u_int32_t flags;
+    uint32_t flags;
 };
 
 static inline uint32_t env_get_flags(const ENV *env)

@@ -647,7 +647,7 @@ int __db_pageswap(ENV *env, DB *dbp, void *pp, size_t len, DBT *pdata, int pgin)
     size_t pgsize;
     void *pgcopy;
     int ret;
-    u_int16_t hoffset;
+    uint16_t hoffset;
 
     switch (page_get_type(pp)) {
     case P_BTREEMETA:

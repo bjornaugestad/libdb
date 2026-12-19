@@ -523,7 +523,7 @@ typedef struct _heappg {
     DB_LSN lsn;                  /* 00-07: Log sequence number. */
     db_pgno_t pgno;              /* 08-11: Current page number. */
     uint32_t high_pgno;          /* 12-15: Highest page in region. */
-    u_int16_t high_indx;         /* 16-17: Highest index in the offset table. */
+    uint16_t high_indx;         /* 16-17: Highest index in the offset table. */
     db_indx_t free_indx;         /* 18-19: First available index. */
     db_indx_t entries;           /* 20-21: Number of items on the page. */
     db_indx_t hf_offset;         /* 22-23: High free byte page offset. */
@@ -614,7 +614,7 @@ typedef struct __heaphdr {
 #define HEAP_RECLAST 0x04  /* Last piece of a split record */
     uint8_t flags;        /* 00: Flags describing record. */
     uint8_t unused;       /* 01: Padding. */
-    u_int16_t size;        /* 02-03: The size of the stored data piece. */
+    uint16_t size;        /* 02-03: The size of the stored data piece. */
 } HEAPHDR;
 
 typedef struct __heaphdrsplt {
@@ -622,7 +622,7 @@ typedef struct __heaphdrsplt {
     uint32_t tsize;     /* 04-07: Total record size, 1st piece only */
     db_pgno_t nextpg;   /* 08-11: RID.pgno of the next record piece */
     db_indx_t nextindx; /* 12-13: RID.indx of the next record piece */
-    u_int16_t unused;   /* 14-15: Padding. */
+    uint16_t unused;   /* 14-15: Padding. */
 } HEAPSPLITHDR;
 
 #define HEAP_HDRSIZE(hdr) (f8_isset(((hdr))->flags, HEAP_RECSPLIT) ? sizeof(HEAPSPLITHDR) : sizeof(HEAPHDR))
@@ -1008,7 +1008,7 @@ static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 
 /*
  * Page space required to add a new BKEYDATA item to the page, with and
- * without the index value.  The (u_int16_t) cast avoids warnings: DB_ALIGN
+ * without the index value.  The (uint16_t) cast avoids warnings: DB_ALIGN
  * casts to uintmax_t, the cast converts it to a small integral type so we
  * don't get complaints when we assign the final result to an integral type
  * smaller than uintmax_t.
@@ -1044,7 +1044,7 @@ static inline BOVERFLOW *get_boverflow(const DB *dbp, PAGE *pg, ptrdiff_t indx)
  * Page space required to add a new BOVERFLOW item to the page, with and
  * without the index value.
  */
-#define BOVERFLOW_SIZE ((u_int16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
+#define BOVERFLOW_SIZE ((uint16_t)DB_ALIGN(sizeof(BOVERFLOW), sizeof(uint32_t)))
 #define BOVERFLOW_PSIZE (BOVERFLOW_SIZE + sizeof(db_indx_t))
 
 static inline uint16_t bitem_size(const BKEYDATA *bk)
@@ -1122,7 +1122,7 @@ static inline RINTERNAL *get_rinternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
  * Page space required to add a new RINTERNAL item to the page, with and
  * without the index value.
  */
-#define RINTERNAL_SIZE (u_int16_t) DB_ALIGN(sizeof(RINTERNAL), sizeof(uint32_t))
+#define RINTERNAL_SIZE (uint16_t) DB_ALIGN(sizeof(RINTERNAL), sizeof(uint32_t))
 #define RINTERNAL_PSIZE (RINTERNAL_SIZE + sizeof(db_indx_t))
 
 typedef struct __pglist {

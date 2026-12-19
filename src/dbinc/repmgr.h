@@ -408,7 +408,7 @@ typedef struct sockaddr_storage ACCEPT_ADDR;
  */
 typedef struct {
     roff_t host;    /* Separately allocated copy of string. */
-    u_int16_t port; /* Stored in plain old host-byte-order. */
+    uint16_t port; /* Stored in plain old host-byte-order. */
 } SITEADDR;
 
 /*
@@ -425,7 +425,7 @@ typedef struct {
  */
 typedef struct {
     char *host;     /* Separately allocated copy of string. */
-    u_int16_t port; /* Stored in plain old host-byte-order. */
+    uint16_t port; /* Stored in plain old host-byte-order. */
 } repmgr_netaddr_t;
 
 /*
@@ -460,7 +460,7 @@ struct __repmgr_site {
      */
     DB_LSN max_ack;      /* Best ack we've heard from this site. */
     int ack_policy;      /* Or 0 if unknown. */
-    u_int16_t alignment; /* Requirements for app channel msgs. */
+    uint16_t alignment; /* Requirements for app channel msgs. */
     struct timespec last_rcvd_timestamp;
 
     /* Contents depends on state. */
@@ -662,7 +662,7 @@ struct __channel {
  */
 typedef struct {
     uint32_t version;
-    u_int16_t port;
+    uint16_t port;
     uint32_t priority;
 } DB_REPMGR_V1_HANDSHAKE;
 

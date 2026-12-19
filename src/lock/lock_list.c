@@ -70,7 +70,7 @@ static int __lock_sort_cmp(const void *a, const void *b)
  * cast does not return an lvalue, so constructs like *(uint32_t*)dp = count;
  * generate warnings.
  */
-#define RET_SIZE(size, count) ((size) + sizeof(uint32_t) + (count) * 2 * sizeof(u_int16_t))
+#define RET_SIZE(size, count) ((size) + sizeof(uint32_t) + (count) * 2 * sizeof(uint16_t))
 
 #define PUT_COUNT(dp, count)                                                                       \
     do {                                                                                           \
@@ -80,15 +80,15 @@ static int __lock_sort_cmp(const void *a, const void *b)
     } while (0)
 #define PUT_PCOUNT(dp, count)                                                                      \
     do {                                                                                           \
-        u_int16_t __c = (count);                                                                   \
+        uint16_t __c = (count);                                                                   \
         LOGCOPY_16(env, dp, &__c);                                                                 \
-        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(uint16_t);                                                   \
     } while (0)
 #define PUT_SIZE(dp, size)                                                                         \
     do {                                                                                           \
-        u_int16_t __s = (size);                                                                    \
+        uint16_t __s = (size);                                                                    \
         LOGCOPY_16(env, dp, &__s);                                                                 \
-        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(uint16_t);                                                   \
     } while (0)
 #define PUT_PGNO(dp, pgno)                                                                         \
     do {                                                                                           \
@@ -109,12 +109,12 @@ static int __lock_sort_cmp(const void *a, const void *b)
 #define GET_PCOUNT(dp, count)                                                                      \
     do {                                                                                           \
         LOGCOPY_16(env, &count, dp);                                                               \
-        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(uint16_t);                                                   \
     } while (0)
 #define GET_SIZE(dp, size)                                                                         \
     do {                                                                                           \
         LOGCOPY_16(env, &size, dp);                                                                \
-        dp = (uint8_t *)dp + sizeof(u_int16_t);                                                   \
+        dp = (uint8_t *)dp + sizeof(uint16_t);                                                   \
     } while (0)
 #define GET_PGNO(dp, pgno)                                                                         \
     do {                                                                                           \
@@ -232,7 +232,7 @@ int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t l
     DB_LOCKREGION *region;
     DB_LOCK_ILOCK *lock;
     db_pgno_t save_pgno;
-    u_int16_t npgno, size;
+    uint16_t npgno, size;
     uint32_t i, nlocks;
 
     if (list->size == 0)
@@ -292,7 +292,7 @@ void __lock_list_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
 {
     DB_LOCK_ILOCK *lock;
     db_pgno_t pgno;
-    u_int16_t npgno, size;
+    uint16_t npgno, size;
     uint32_t i, nlocks;
     uint8_t *fidp;
     char *fname, *dname, *p, namebuf[26];

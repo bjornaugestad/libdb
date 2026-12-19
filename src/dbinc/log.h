@@ -370,7 +370,7 @@ struct __log {             /* SHARED */
      * deliberately changes this region's env_sig signature so an
      * instrumented library cannot be mixed with a stock one.
      */
-    u_int64_t hoff_round;
+    uint64_t hoff_round;
 #endif
 
     /*

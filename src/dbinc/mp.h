@@ -636,7 +636,7 @@ struct __bh {           /* SHARED */
 #define BH_FROZEN 0x040       /* Frozen buffer: allocate & re-read. */
 #define BH_TRASH 0x080        /* Page is garbage. */
 #define BH_THAWED 0x100       /* Page was thawed. */
-    u_int16_t flags;
+    uint16_t flags;
 
     /*
      * Stage 1: "wired" buffers are exempt from eviction (set for B-tree
@@ -690,7 +690,7 @@ struct __bh {           /* SHARED */
     roff_t td_off;     /* MVCC: creating TXN_DETAIL offset. */
     SH_CHAIN_ENTRY vc; /* MVCC: version chain. */
 #ifdef DIAG_MVCC
-    u_int16_t align_off; /* Alignment offset for diagnostics.*/
+    uint16_t align_off; /* Alignment offset for diagnostics.*/
 #endif
 
     /*
@@ -858,7 +858,7 @@ typedef struct __bh_sample {
         DB_ASSERT(env, ((uintptr_t)__bhp->buf & (VM_PAGESIZE - 1)) == 0);                          \
         DB_ASSERT(env, (uint8_t *)__bhp >= (uint8_t *)__orig);                                   \
         DB_ASSERT(env, (uint8_t *)p + mfp->pagesize < (uint8_t *)__orig + len);                  \
-        __bhp->align_off = (u_int16_t)((uint8_t *)__bhp - (uint8_t *)__orig);                    \
+        __bhp->align_off = (uint16_t)((uint8_t *)__bhp - (uint8_t *)__orig);                    \
         p = __bhp;                                                                                 \
     } while (0)
 

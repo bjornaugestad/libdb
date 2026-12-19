@@ -296,7 +296,7 @@ static int __heapc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     HEAPHDR *hdr;
     db_pgno_t region_pgno;
     int oldspacebits, ret, spacebits, t_ret;
-    u_int16_t data_size, size;
+    uint16_t data_size, size;
 
     DB *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -1131,7 +1131,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
          * We try to fill the page, but cannot write more than
          * t_data.size bytes, that's all we have in-memory.
          */
-        new_hdr.std_hdr.size = (u_int16_t)(size - sizeof(HEAPSPLITHDR));
+        new_hdr.std_hdr.size = (uint16_t)(size - sizeof(HEAPSPLITHDR));
         if (new_hdr.std_hdr.size > data_size)
             new_hdr.std_hdr.size = data_size;
         if (new_hdr.std_hdr.size >= left) {
@@ -1346,7 +1346,7 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
         /* Round down to a multiple of 4. */
         size = DB_ALIGN(size - sizeof(uint32_t) + 1, sizeof(uint32_t));
         DB_ASSERT(dbp->env, size >= sizeof(HEAPSPLITHDR));
-        new_hdr.std_hdr.size = (u_int16_t)(size - sizeof(HEAPSPLITHDR));
+        new_hdr.std_hdr.size = (uint16_t)(size - sizeof(HEAPSPLITHDR));
         if (new_hdr.std_hdr.size >= left) {
             new_hdr.std_hdr.size = left;
             new_hdr.std_hdr.flags |= HEAP_RECLAST;
@@ -2175,7 +2175,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
             /* Round down to a multiple of 4. */
             size = DB_ALIGN(size - sizeof(uint32_t) + 1, sizeof(uint32_t));
             DB_ASSERT(dbp->env, size >= sizeof(HEAPSPLITHDR));
-            hdrs.std_hdr.size = (u_int16_t)(size - sizeof(HEAPSPLITHDR));
+            hdrs.std_hdr.size = (uint16_t)(size - sizeof(HEAPSPLITHDR));
         }
 
         /*

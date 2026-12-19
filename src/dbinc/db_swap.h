@@ -50,8 +50,8 @@ extern "C" {
 #undef M_64_SWAP
 #define M_64_SWAP(a)                                                                               \
     {                                                                                              \
-        u_int64_t _tmp;                                                                            \
-        _tmp = (u_int64_t)a;                                                                       \
+        uint64_t _tmp;                                                                            \
+        _tmp = (uint64_t)a;                                                                       \
         ((uint8_t *)&a)[0] = ((uint8_t *)&_tmp)[7];                                              \
         ((uint8_t *)&a)[1] = ((uint8_t *)&_tmp)[6];                                              \
         ((uint8_t *)&a)[2] = ((uint8_t *)&_tmp)[5];                                              \
@@ -76,7 +76,7 @@ extern "C" {
 #undef P_64_SWAP
 #define P_64_SWAP(a)                                                                               \
     {                                                                                              \
-        u_int64_t _tmp;                                                                            \
+        uint64_t _tmp;                                                                            \
         P_64_COPY(a, &_tmp);                                                                       \
         ((uint8_t *)a)[0] = ((uint8_t *)&_tmp)[7];                                               \
         ((uint8_t *)a)[1] = ((uint8_t *)&_tmp)[6];                                               \
@@ -143,7 +143,7 @@ extern "C" {
 #undef P_16_SWAP
 #define P_16_SWAP(a)                                                                               \
     do {                                                                                           \
-        u_int16_t _tmp;                                                                            \
+        uint16_t _tmp;                                                                            \
         P_16_COPY(a, &_tmp);                                                                       \
         P_16_COPYSWAP(&_tmp, a);                                                                   \
     } while (0)
@@ -160,7 +160,7 @@ extern "C" {
 #define SWAP16(p)                                                                                  \
     {                                                                                              \
         P_16_SWAP(p);                                                                              \
-        (p) += sizeof(u_int16_t);                                                                  \
+        (p) += sizeof(uint16_t);                                                                  \
     }
 
 /*
@@ -206,8 +206,8 @@ extern "C" {
             tmp[1] = *p++;                                                                         \
             tmp[0] = *p++;                                                                         \
         } else {                                                                                   \
-            memcpy(&i, p, sizeof(u_int16_t));                                                      \
-            p = (uint8_t *)p + sizeof(u_int16_t);                                                 \
+            memcpy(&i, p, sizeof(uint16_t));                                                      \
+            p = (uint8_t *)p + sizeof(uint16_t);                                                 \
         }                                                                                          \
     } while (0)
 
@@ -235,8 +235,8 @@ extern "C" {
             *tmp++ = ((uint8_t *)&(i))[1];                                                        \
             *tmp++ = ((uint8_t *)&(i))[0];                                                        \
         } else                                                                                     \
-            memcpy(p, &i, sizeof(u_int16_t));                                                      \
-        p = (uint8_t *)p + sizeof(u_int16_t);                                                     \
+            memcpy(p, &i, sizeof(uint16_t));                                                      \
+        p = (uint8_t *)p + sizeof(uint16_t);                                                     \
     } while (0)
 
 /*
@@ -259,7 +259,7 @@ extern "C" {
         if (LOG_SWAPPED(env))                                                                      \
             P_16_COPYSWAP((p), (x));                                                               \
         else                                                                                       \
-            memcpy((x), (p), sizeof(u_int16_t));                                                   \
+            memcpy((x), (p), sizeof(uint16_t));                                                   \
     } while (0)
 
 #define LOGCOPY_TOLSN(env, lsnp, p)                                                                \

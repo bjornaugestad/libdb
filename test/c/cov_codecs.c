@@ -74,12 +74,12 @@ static long checks = 0;
  *	Encode v, check the three properties, and hand back the encoding so
  *	the caller can check ordering against the previous value.
  */
-static void one_value(v, enc, lenp) u_int64_t v;
+static void one_value(v, enc, lenp) uint64_t v;
 uint8_t *enc; /* MAXLEN bytes */
 size_t *lenp;
 {
     uint8_t buf[MAXLEN * 2];
-    u_int64_t back64;
+    uint64_t back64;
     uint32_t back32;
     size_t wrote, predicted, readlen;
 
@@ -141,7 +141,7 @@ size_t *lenp;
             FAILF("decompress_int32 of enc(%llu) consumed 0 bytes", (unsigned long long)v);
         else {
             checks++;
-            if ((u_int64_t)back32 != v)
+            if ((uint64_t)back32 != v)
                 FAILF("32-bit round trip: %llu -> %lu", (unsigned long long)v,
                       (unsigned long)back32);
         }
@@ -189,7 +189,7 @@ size_t alen, blen;
 static void compint_boundaries()
 {
     uint8_t enc[MAXLEN], prev[MAXLEN];
-    u_int64_t v, first[MAXLEN + 1], last[MAXLEN + 1];
+    uint64_t v, first[MAXLEN + 1], last[MAXLEN + 1];
     size_t len, prevlen, l;
     int bit, seen[MAXLEN + 1];
 
@@ -203,7 +203,7 @@ static void compint_boundaries()
      * boundary.  64 probes, no private constants needed.
      */
     for (bit = 0; bit < 64; bit++) {
-        v = (u_int64_t)1 << bit;
+        v = (uint64_t)1 << bit;
         l = __db_compress_count_int(v);
         if (l >= 1 && l <= MAXLEN && !seen[l]) {
             seen[l] = 1;
@@ -217,7 +217,7 @@ static void compint_boundaries()
      * L bytes" finds both ends.
      */
     for (l = 1; l <= MAXLEN; l++) {
-        u_int64_t lo, hi, mid;
+        uint64_t lo, hi, mid;
 
         if (!seen[l])
             continue;
@@ -234,7 +234,7 @@ static void compint_boundaries()
         first[l] = lo;
         /* last: largest v with count(v) == l. */
         lo = first[l];
-        hi = ~(u_int64_t)0;
+        hi = ~(uint64_t)0;
         while (lo < hi) {
             mid = lo + (hi - lo) / 2 + 1;
             if (__db_compress_count_int(mid) <= l)
@@ -259,7 +259,7 @@ static void compint_boundaries()
      */
     prevlen = 0;
     for (l = 1; l <= MAXLEN; l++) {
-        u_int64_t probes[6];
+        uint64_t probes[6];
         int np, i;
 
         if (!seen[l])
@@ -272,7 +272,7 @@ static void compint_boundaries()
             probes[np++] = first[l] + 1;
         if (last[l] > first[l])
             probes[np++] = last[l]; /* class maximum */
-        if (last[l] < ~(u_int64_t)0)
+        if (last[l] < ~(uint64_t)0)
             probes[np++] = last[l] + 1; /* above boundary */
 
         for (i = 0; i < np; i++) {
@@ -299,7 +299,7 @@ static void compint_boundaries()
     /* --- the extremes, explicitly. */
     one_value(0, enc, &len);
     one_value(1, enc, &len);
-    one_value(~(u_int64_t)0, enc, &len);
+    one_value(~(uint64_t)0, enc, &len);
     one_value(0x7fffffffffffffffULL, enc, &len);
     one_value(0xffffffffULL, enc, &len);  /* 32-bit max */
     one_value(0x100000000ULL, enc, &len); /* first > 32 bits */
@@ -313,10 +313,10 @@ static void compint_boundaries()
 
     /* --- every power of two and its neighbours across the whole range. */
     for (bit = 0; bit < 64; bit++) {
-        v = (u_int64_t)1 << bit;
+        v = (uint64_t)1 << bit;
         one_value(v, enc, &len);
         one_value(v - 1, enc, &len);
-        if (v != ~(u_int64_t)0)
+        if (v != ~(uint64_t)0)
             one_value(v + 1, enc, &len);
     }
 
@@ -326,7 +326,7 @@ static void compint_boundaries()
      * that are not near a boundary or a power of two.
      */
     {
-        u_int64_t x = 0x243f6a8885a308d3ULL; /* fixed seed */
+        uint64_t x = 0x243f6a8885a308d3ULL; /* fixed seed */
         int i;
 
         for (i = 0; i < 20000; i++) {

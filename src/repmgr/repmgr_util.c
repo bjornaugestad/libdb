@@ -231,7 +231,7 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, unsigned 
     site = &db_rep->sites[db_rep->site_cnt++];
 
     site->net_addr.host = p;
-    site->net_addr.port = (u_int16_t)port;
+    site->net_addr.port = (uint16_t)port;
 
     ZERO_LSN(site->max_ack);
     site->ack_policy = 0;
@@ -385,7 +385,7 @@ int __repmgr_prepare_my_addr(ENV *env, DBT *dbt)
      * The cdata message consists of the 2-byte port number, in network byte
      * order, followed by the null-terminated host name string.
      */
-    u_int16_t port_buffer = htons(addr.port);
+    uint16_t port_buffer = htons(addr.port);
     size = sizeof(port_buffer) + (hlen = strlen(addr.host) + 1);
     uint8_t *ptr = malloc(size);
     int ret = ptr == NULL ? ENOMEM : 0;
@@ -1276,7 +1276,7 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
     __repmgr_site_info_args site_info;
     char *host;
     uint8_t *p;
-    u_int16_t port;
+    uint16_t port;
     uint32_t i, n;
     int eid, ret;
 

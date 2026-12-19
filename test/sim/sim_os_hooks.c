@@ -76,7 +76,7 @@ uint32_t end_off;
  *	page write path in __os_io computes (pgno*pgsize + io_len)).
  */
 void __db_sim_io_write_off_hook(fhp, end_off) DB_FH *fhp;
-u_int64_t end_off;
+uint64_t end_off;
 {
     uint64_t key;
 
@@ -151,7 +151,7 @@ void __db_sim_io_sync_hook(fhp) DB_FH *fhp;
  *	no-op unless a sim armed the corrupt knob.
  */
 void __db_sim_io_read_hook(fhp, off, buf, len) DB_FH *fhp;
-u_int64_t off;
+uint64_t off;
 void *buf;
 size_t len;
 {
@@ -178,7 +178,7 @@ size_t len;
  *	never perturbs a non-stale run.
  */
 void __db_sim_io_presnapshot_hook(fhp, off, len) DB_FH *fhp;
-u_int64_t off;
+uint64_t off;
 uint32_t len;
 {
     unsigned char snap[512];

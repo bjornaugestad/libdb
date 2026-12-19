@@ -53,7 +53,7 @@
  * histograms; that is sufficient because commit_bench is multi-THREADED, and
  * putting them in the region would change its layout and its signature.
  *
- * Round numbering is a plain u_int64_t bumped under the region lock by the
+ * Round numbering is a plain uint64_t bumped under the region lock by the
  * thread that completes a flush, so "rounds waited" is a difference of two
  * values both read under that lock.  It is not a timestamp and cannot be
  * skewed by clock behaviour.
@@ -106,7 +106,7 @@ void __db_hoff_dump(const char *);
 
 #define DB_HOFF_DECL_WAIT                                                                          \
     struct timespec __hoff_t0, __hoff_t1, __hoff_t2;                                                   \
-    u_int64_t __hoff_round0 = 0;                                                                   \
+    uint64_t __hoff_round0 = 0;                                                                   \
     int __hoff_waited = 0
 
 #define DB_HOFF_DECL_ROUND                                                                         \

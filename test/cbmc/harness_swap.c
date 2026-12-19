@@ -36,15 +36,15 @@ typedef uint64_t u_int64_t;
  * block by defining out the extern "C" C++ guard is irrelevant in C. */
 #include "../../src/dbinc/db_swap.h"
 
-u_int16_t nondet_u16(void);
+uint16_t nondet_u16(void);
 uint32_t nondet_u32(void);
-u_int64_t nondet_u64(void);
+uint64_t nondet_u64(void);
 
 void harness(void)
 {
     /* --- involution: P_16_SWAP --- */
     {
-        u_int16_t a = nondet_u16(), a0 = a;
+        uint16_t a = nondet_u16(), a0 = a;
         P_16_SWAP(&a);
         P_16_SWAP(&a);
         __CPROVER_assert(a == a0, "P_16_SWAP is an involution");
@@ -58,14 +58,14 @@ void harness(void)
     }
     /* --- involution: P_64_SWAP --- */
     {
-        u_int64_t a = nondet_u64(), a0 = a;
+        uint64_t a = nondet_u64(), a0 = a;
         P_64_SWAP(&a);
         P_64_SWAP(&a);
         __CPROVER_assert(a == a0, "P_64_SWAP is an involution");
     }
     /* --- involution: M_16/32_SWAP (operate on the location) --- */
     {
-        u_int16_t a = nondet_u16(), a0 = a;
+        uint16_t a = nondet_u16(), a0 = a;
         M_16_SWAP(a);
         M_16_SWAP(a);
         __CPROVER_assert(a == a0, "M_16_SWAP is an involution");
@@ -77,7 +77,7 @@ void harness(void)
         __CPROVER_assert(a == a0, "M_32_SWAP is an involution");
     }
     {
-        u_int64_t a = nondet_u64(), a0 = a;
+        uint64_t a = nondet_u64(), a0 = a;
         M_64_SWAP(a);
         M_64_SWAP(a);
         __CPROVER_assert(a == a0, "M_64_SWAP is an involution");

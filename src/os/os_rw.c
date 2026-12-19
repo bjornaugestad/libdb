@@ -83,7 +83,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
              * bytes at this (file,offset) BEFORE we overwrite, so
              * a later seeded stale read can hand back this prior
              * version.  A no-op (no read) unless stale is armed. */
-            __db_sim_io_presnapshot_hook(fhp, (u_int64_t)offset, io_len);
+            __db_sim_io_presnapshot_hook(fhp, (uint64_t)offset, io_len);
             if (persist < 0) {
                 *niop = 0;
                 return persist == -1 ? ENOSPC : EIO;
@@ -112,12 +112,12 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         /* DST write-back model: record the written high-water for the
          * page-write fast path.  A no-op unless a sim armed it. */
         if (op == DB_IO_WRITE)
-            __db_sim_io_write_off_hook(fhp, (u_int64_t)offset + io_len);
+            __db_sim_io_write_off_hook(fhp, (uint64_t)offset + io_len);
         /* DST corrupt/stale-read: silently flip a byte the checksum
          * must catch, or return a prior version.  A no-op unless a sim
          * armed the corrupt/stale knob. */
         else if (op == DB_IO_READ)
-            __db_sim_io_read_hook(fhp, (u_int64_t)offset, buf, io_len);
+            __db_sim_io_read_hook(fhp, (uint64_t)offset, buf, io_len);
 #endif
         return 0;
     }
