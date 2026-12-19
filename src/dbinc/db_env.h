@@ -1,16 +1,20 @@
+#ifndef _DB_ENV_H_
+#define _DB_ENV_H_
+
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
+
+#include "dbinc/db_mutex.h"
+#include "dbinc/db_forwards.h"
+#include "dbinc/db_distab.h"
+#include "dbinc/db_typedefs.h"
+
 /*-
  * See the file LICENSE for redistribution information.
  *
  * Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.
  */
-
-#ifndef _DB_ENV_H_
-#define _DB_ENV_H_
-
-/* Internal environment definitions; included by db_int.h. */
 
 typedef struct __db_backup_handle {
     int	(*dbb_open) (DB_ENV *, const char *, const char *, void **);
@@ -23,20 +27,11 @@ typedef struct __db_backup_handle {
     uint32_t dbb_flags;
 } DB_BACKUP;
 
-static inline uint32_t backup_isset_flags(const DB_BACKUP *backup, uint32_t mask)
-{
-    return backup->dbb_flags & mask;
-}
+uint32_t backup_isset_flags(const DB_BACKUP *backup, uint32_t mask);
 
-static inline void backup_set_flags(DB_BACKUP *backup, uint32_t mask)
-{
-    backup->dbb_flags |= mask;
-}
+void backup_set_flags(DB_BACKUP *backup, uint32_t mask);
 
-static inline void backup_clear_flags(DB_BACKUP *backup, uint32_t mask)
-{
-    backup->dbb_flags &= ~mask;
-}
+void backup_clear_flags(DB_BACKUP *backup, uint32_t mask);
 
 /*
  * Internal database environment structure.
@@ -174,83 +169,28 @@ struct __env {
     uint32_t flags;
 };
 
-static inline uint32_t env_get_flags(const ENV *env)
-{
-    return env->flags;
-}
+uint32_t env_get_flags(const ENV *env);
 
-static inline uint32_t env_isset_flags(const ENV *env, uint32_t mask)
-{
-    return env->flags & mask;
-}
+uint32_t env_isset_flags(const ENV *env, uint32_t mask);
 
-static inline void env_set_flags(ENV *env, uint32_t mask)
-{
-    env->flags |= mask;
-}
+void env_set_flags(ENV *env, uint32_t mask);
 
-static inline void env_clear_flags(ENV *env, uint32_t mask)
-{
-    env->flags &= ~mask;
-}
+void env_clear_flags(ENV *env, uint32_t mask);
 
-static inline void fdlist_init(struct __fdlist *head)
-{
-    head->tqh_first = NULL;
-    head->tqh_last = &head->tqh_first;
-}
+void fdlist_init(struct __fdlist *head);
 
-static inline DB_FH *fdlist_first(const struct __fdlist *head)
-{
-    return head->tqh_first;
-}
+DB_FH *fdlist_first(const struct __fdlist *head);
 
-static inline void dblist_init(struct __dblist *head)
-{
-    head->tqh_first = NULL;
-    head->tqh_last = &head->tqh_first;
-}
+void dblist_init(struct __dblist *head);
 
-static inline DB *dblist_first(const struct __dblist *head)
-{
-    return head->tqh_first;
-}
+DB *dblist_first(const struct __dblist *head);
 
-static inline DB *dblist_next(const DB *elem)
-{
-    return elem->dblistlinks.tqe_next;
-}
+DB *dblist_next(const DB *elem);
 
-static inline void dblist_insert_head(struct __dblist *head, DB *elem)
-{
-    elem->dblistlinks.tqe_next = head->tqh_first;
-    if (elem->dblistlinks.tqe_next != NULL)
-        head->tqh_first->dblistlinks.tqe_prev = &elem->dblistlinks.tqe_next;
-    else
-        head->tqh_last = &elem->dblistlinks.tqe_next;
-    head->tqh_first = elem;
-    elem->dblistlinks.tqe_prev = &head->tqh_first;
-}
+void dblist_insert_head(struct __dblist *head, DB *elem);
 
-static inline void dblist_insert_after(struct __dblist *head, DB *after,
-    DB *elem)
-{
-    elem->dblistlinks.tqe_next = after->dblistlinks.tqe_next;
-    if (elem->dblistlinks.tqe_next != NULL)
-        elem->dblistlinks.tqe_next->dblistlinks.tqe_prev = &elem->dblistlinks.tqe_next;
-    else
-        head->tqh_last = &elem->dblistlinks.tqe_next;
-    after->dblistlinks.tqe_next = elem;
-    elem->dblistlinks.tqe_prev = &after->dblistlinks.tqe_next;
-}
+void dblist_insert_after(struct __dblist *head, DB *after, DB *elem);
 
-static inline void dblist_remove(struct __dblist *head, DB *elem)
-{
-    if (elem->dblistlinks.tqe_next != NULL)
-        elem->dblistlinks.tqe_next->dblistlinks.tqe_prev = elem->dblistlinks.tqe_prev;
-    else
-        head->tqh_last = elem->dblistlinks.tqe_prev;
-    *elem->dblistlinks.tqe_prev = elem->dblistlinks.tqe_next;
-}
+void dblist_remove(struct __dblist *head, DB *elem);
 
 #endif /* _DB_ENV_H_ */

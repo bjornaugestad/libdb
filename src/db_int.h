@@ -43,38 +43,6 @@
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-/*******************************************************
- * Forward structure declarations.
- *******************************************************/
-struct __db_commit_info; typedef struct __db_commit_info DB_COMMIT_INFO;
-struct __db_reginfo_t;	typedef struct __db_reginfo_t REGINFO;
-struct __db_txnhead;	typedef struct __db_txnhead DB_TXNHEAD;
-struct __db_txnlist;	typedef struct __db_txnlist DB_TXNLIST;
-struct __vrfy_childinfo;typedef struct __vrfy_childinfo VRFY_CHILDINFO;
-struct __vrfy_dbinfo;   typedef struct __vrfy_dbinfo VRFY_DBINFO;
-struct __vrfy_pageinfo; typedef struct __vrfy_pageinfo VRFY_PAGEINFO;
-
-struct __db_log_verify_info;
-struct __txn_verify_info;
-struct __lv_filereg_info;
-struct __lv_ckp_info;
-struct __lv_timestamp_info;
-typedef struct __db_log_verify_info DB_LOG_VRFY_INFO;
-typedef struct __txn_verify_info VRFY_TXN_INFO;
-typedef struct __lv_filereg_info VRFY_FILEREG_INFO;
-typedef struct __lv_filelife VRFY_FILELIFE;
-typedef struct __lv_ckp_info VRFY_CKP_INFO;
-typedef struct __lv_timestamp_info VRFY_TIMESTAMP_INFO;
-
-/*
- * TXNINFO_HANDLER --
- *	Callback function pointer type for __iterate_txninfo.
- */
-typedef int (*TXNINFO_HANDLER) __P((DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *));
-
-typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
-
 /*******************************************************
  * General purpose constants and macros.
  *******************************************************/
@@ -723,7 +691,7 @@ typedef struct __flag_map {
     uint32_t inflag, outflag;
 } FLAG_MAP;
 
-#include "dbinc/env.h"
+#include "dbinc/db_env.h"
 
 /*******************************************************
  * Database Access Methods.

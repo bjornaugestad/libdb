@@ -30,6 +30,8 @@
 #include <unistd.h>
 #include <pthread.h>
 
+#include "dbinc/db_env.h"
+#include "dbinc/db_forwards.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -105,79 +107,7 @@ typedef	uint16_t	db_indx_t;	/* Page offset type. */
 typedef	uint32_t	db_recno_t;	/* Record number type. */
 #define	DB_MAX_RECORDS	0xffffffff	/* >= # of records in a tree */
 
-typedef uint32_t	db_timeout_t;	/* Type of a timeout. */
 
-/*
- * Region offsets are the difference between a pointer in a region and the
- * region's base address.  With private environments, both addresses are the
- * result of calling malloc, and we can't assume anything about what malloc
- * will return, so region offsets have to be able to hold differences between
- * arbitrary pointers.
- */
-typedef	size_t	roff_t;
-
-/*
- * Forward structure declarations, so we can declare pointers and
- * applications can get type checking.
- */
-struct __channel;	typedef struct __channel CHANNEL;
-struct __db;		typedef struct __db DB;
-struct __db_bt_stat;	typedef struct __db_bt_stat DB_BTREE_STAT;
-struct __db_channel;	typedef struct __db_channel DB_CHANNEL;
-struct __db_cipher;	typedef struct __db_cipher DB_CIPHER;
-struct __db_compact;	typedef struct __db_compact DB_COMPACT;
-struct __db_dbt;	typedef struct __db_dbt DBT;
-struct __db_distab;	typedef struct __db_distab DB_DISTAB;
-struct __db_env;	typedef struct __db_env DB_ENV;
-struct __db_h_stat;	typedef struct __db_h_stat DB_HASH_STAT;
-struct __db_heap_rid;	typedef struct __db_heap_rid DB_HEAP_RID;
-struct __db_heap_stat;	typedef struct __db_heap_stat DB_HEAP_STAT;
-struct __db_ilock;	typedef struct __db_ilock DB_LOCK_ILOCK;
-struct __db_lock_hstat;	typedef struct __db_lock_hstat DB_LOCK_HSTAT;
-struct __db_lock_pstat;	typedef struct __db_lock_pstat DB_LOCK_PSTAT;
-struct __db_lock_stat;	typedef struct __db_lock_stat DB_LOCK_STAT;
-struct __db_lock_u;	typedef struct __db_lock_u DB_LOCK;
-struct __db_locker;	typedef struct __db_locker DB_LOCKER;
-struct __db_lockreq;	typedef struct __db_lockreq DB_LOCKREQ;
-struct __db_locktab;	typedef struct __db_locktab DB_LOCKTAB;
-struct __db_log;	typedef struct __db_log DB_LOG;
-struct __db_log_cursor;	typedef struct __db_log_cursor DB_LOGC;
-struct __db_log_stat;	typedef struct __db_log_stat DB_LOG_STAT;
-struct __db_lsn;	typedef struct __db_lsn DB_LSN;
-struct __db_mpool;	typedef struct __db_mpool DB_MPOOL;
-struct __db_mpool_fstat;typedef struct __db_mpool_fstat DB_MPOOL_FSTAT;
-struct __db_mpool_stat;	typedef struct __db_mpool_stat DB_MPOOL_STAT;
-struct __db_mpoolfile;	typedef struct __db_mpoolfile DB_MPOOLFILE;
-struct __db_mutex_stat;	typedef struct __db_mutex_stat DB_MUTEX_STAT;
-struct __db_mutex_t;	typedef struct __db_mutex_t DB_MUTEX;
-struct __db_mutexmgr;	typedef struct __db_mutexmgr DB_MUTEXMGR;
-struct __db_preplist;	typedef struct __db_preplist DB_PREPLIST;
-struct __db_qam_stat;	typedef struct __db_qam_stat DB_QUEUE_STAT;
-struct __db_rep;	typedef struct __db_rep DB_REP;
-struct __db_rep_stat;	typedef struct __db_rep_stat DB_REP_STAT;
-struct __db_repmgr_conn_err;
-    typedef struct __db_repmgr_conn_err DB_REPMGR_CONN_ERR;
-struct __db_repmgr_site;typedef struct __db_repmgr_site DB_REPMGR_SITE;
-struct __db_repmgr_stat;typedef struct __db_repmgr_stat DB_REPMGR_STAT;
-struct __db_seq_record; typedef struct __db_seq_record DB_SEQ_RECORD;
-struct __db_seq_stat;	typedef struct __db_seq_stat DB_SEQUENCE_STAT;
-struct __db_site;	typedef struct __db_site DB_SITE;
-struct __db_sequence;	typedef struct __db_sequence DB_SEQUENCE;
-struct __db_thread_info;typedef struct __db_thread_info DB_THREAD_INFO;
-struct __db_txn;	typedef struct __db_txn DB_TXN;
-struct __db_txn_active;	typedef struct __db_txn_active DB_TXN_ACTIVE;
-struct __db_txn_stat;	typedef struct __db_txn_stat DB_TXN_STAT;
-struct __db_txn_token;	typedef struct __db_txn_token DB_TXN_TOKEN;
-struct __db_txnmgr;	typedef struct __db_txnmgr DB_TXNMGR;
-struct __dbc;		typedef struct __dbc DBC;
-struct __dbc_internal;	typedef struct __dbc_internal DBC_INTERNAL;
-struct __env;		typedef struct __env ENV;
-struct __fh_t;		typedef struct __fh_t DB_FH;
-struct __fname;		typedef struct __fname FNAME;
-struct __key_range;	typedef struct __key_range DB_KEY_RANGE;
-struct __mpoolfile;	typedef struct __mpoolfile MPOOLFILE;
-struct __db_logvrfy_config;
-typedef struct __db_logvrfy_config DB_LOG_VERIFY_CONFIG;
 
 /*
  * The Berkeley DB API flags are automatically-generated -- the following flag
@@ -211,35 +141,6 @@ struct __db_dbt {
 #define	DB_DBT_USERCOPY		0x400	/* Use the user-supplied callback. */
 #define	DB_DBT_USERMEM		0x800	/* Return in user's memory. */
     uint32_t flags;
-};
-
-/*******************************************************
- * Mutexes.
- *******************************************************/
-/*
- * When mixed size addressing is supported mutexes need to be the same size
- * independent of the process address size is.
- */
-typedef uintptr_t	db_mutex_t;
-
-struct __db_mutex_stat { /* SHARED */
-    /* The following fields are maintained in the region's copy. */
-    uint32_t st_mutex_align;	/* Mutex alignment */
-    uint32_t st_mutex_tas_spins;	/* Mutex test-and-set spins */
-    uint32_t st_mutex_init;	/* Initial mutex count */
-    uint32_t st_mutex_cnt;		/* Mutex count */
-    uint32_t st_mutex_max;		/* Mutex max */
-    uint32_t st_mutex_free;	/* Available mutexes */
-    uint32_t st_mutex_inuse;	/* Mutexes in use */
-    uint32_t st_mutex_inuse_max;	/* Maximum mutexes ever in use */
-
-    /* The following fields are filled-in from other places. */
-#ifndef __TEST_DB_NO_STATISTICS
-    uintmax_t st_region_wait;	/* Region lock granted after wait. */
-    uintmax_t st_region_nowait;	/* Region lock granted without wait. */
-    roff_t	  st_regsize;		/* Region size. */
-    roff_t	  st_regmax;		/* Region max. */
-#endif
 };
 
 /* This is the length of the buffer passed to DB_ENV->thread_id_string() */
@@ -759,17 +660,6 @@ struct __db_mpool_fstat {
  * Transactions and recovery.
  *******************************************************/
 #define	DB_TXNVERSION	1
-
-typedef enum {
-    DB_TXN_ABORT=0,			/* Public. */
-    DB_TXN_APPLY=1,			/* Public. */
-    DB_TXN_BACKWARD_ROLL=3,		/* Public. */
-    DB_TXN_FORWARD_ROLL=4,		/* Public. */
-    DB_TXN_OPENFILES=5,		/* Internal. */
-    DB_TXN_POPENFILES=6,		/* Internal. */
-    DB_TXN_PRINT=7,			/* Public. */
-    DB_TXN_LOG_VERIFY=8		/* Internal. */
-} db_recops;
 
 /*
  * BACKWARD_ALLOC is used during the forward pass to pick up any aborted
@@ -2613,18 +2503,6 @@ struct __db_env {
     /* DB_ENV PRIVATE HANDLE LIST BEGIN */
     int  (*prdbt) (DBT *, int, const char *, void *, int (*)(void *, const void *), int, int);
     /* DB_ENV PRIVATE HANDLE LIST END */
-};
-
-/*
- * Dispatch structure for recovery, log verification and print routines. Since
- * internal and external routines take different arguments (ENV versus DB_ENV),
- * we need something more elaborate than a single pointer and size.
- */
-struct __db_distab {
-    int   (**int_dispatch) (ENV *, DBT *, DB_LSN *, db_recops, void *);
-    size_t	int_size;
-    int   (**ext_dispatch) (DB_ENV *, DBT *, DB_LSN *, db_recops);
-    size_t	ext_size;
 };
 
 /*

@@ -189,6 +189,7 @@ OBJ = \
 	src/db/db_copy.o \
 	src/db/db_dispatch.o \
 	src/db/db_dup.o \
+	src/db/db_env.o \
 	src/db/db_iface.o \
 	src/db/db_join.o \
 	src/db/db_meta.o \
