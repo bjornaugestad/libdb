@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_verify.h"
 #include "dbinc/db_am.h"
@@ -52,7 +53,7 @@ int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_
         goto err;
 
     /* If transactional, make sure we don't log. */
-    if (TXN_ON(env) && (ret = __db_set_flags(cdbp, DB_TXN_NOT_DURABLE)) != 0)
+    if (env_txn_on(env) && (ret = __db_set_flags(cdbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
     if ((ret = __db_open(cdbp, ip, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600, PGNO_BASE_MD)) != 0)
         goto err;
@@ -66,7 +67,7 @@ int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_
         goto err;
 
     /* If transactional, make sure we don't log. */
-    if (TXN_ON(env) && (ret = __db_set_flags(pgdbp, DB_TXN_NOT_DURABLE)) != 0)
+    if (env_txn_on(env) && (ret = __db_set_flags(pgdbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
 
     if ((ret = __db_open(pgdbp, ip, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600, PGNO_BASE_MD)) !=
@@ -77,7 +78,7 @@ int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_
     if (ret != 0)
         goto err;
 
-    if (CDB_LOCKING(env) && (ret = __cdsgroup_begin(env, &vdp->txn)) != 0)
+    if (env_cdb_locking(env) && (ret = __cdsgroup_begin(env, &vdp->txn)) != 0)
         goto err;
 
     LIST_INIT(&vdp->subdbs);
@@ -266,7 +267,7 @@ int __db_vrfy_pgset(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, DB **dbpp)
         goto err;
 
     /* If transactional, make sure we don't log. */
-    if (TXN_ON(env) && (ret = __db_set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0)
+    if (env_txn_on(env) && (ret = __db_set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0)
         goto err;
     if ((ret = __db_open(dbp, ip, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600, PGNO_BASE_MD)) == 0)
         *dbpp = dbp;

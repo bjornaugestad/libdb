@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -15,10 +16,20 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/mp.h"
+#include "dbinc/rep.h"
 #include "dbinc/txn.h"
+
+/*
+ * Replication is configured only after its shared region exists.
+ */
+bool env_rep_on(const ENV *env)
+{
+    return env->env_rep_handle != NULL && env->env_rep_handle->region != NULL;
+}
 
 static int __rep_abort_prepared(ENV *);
 static int __rep_await_condition __P((ENV *, struct rep_waitgoal *, db_timeout_t));
@@ -125,7 +136,7 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
 
     mapped = 0;
     __rep_config_map(env, &which, &mapped);
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         if (fld_isset(rep->config, mapped))
             *onp = 1;
@@ -181,7 +192,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
         return EINVAL;
     }
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
 #ifdef HAVE_REPLICATION_THREADS
         ret = __repmgr_valid_config(env, mapped);
         if (ret != 0)
@@ -1465,7 +1476,7 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_limit", DB_INIT_REP);
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         ENV_ENTER(env, ip);
         REP_SYSTEM_LOCK(env);
@@ -1504,7 +1515,7 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
         bytes = bytes % GIGABYTE;
     }
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         ENV_ENTER(env, ip);
         REP_SYSTEM_LOCK(env);
@@ -1549,7 +1560,7 @@ int __rep_set_nsites_int(ENV *env, uint32_t n)
     DB_REP *db_rep = env->env_rep_handle;
 
     int ret = 0;
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         rep->config_nsites = n;
         if (IS_USING_LEASES(env) && IS_REP_MASTER(env) && IS_REP_STARTED(env)) {
@@ -1573,7 +1584,7 @@ int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
 
     if (APP_IS_REPMGR(env))
         return (__repmgr_get_nsites(env, n));
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         *n = rep->config_nsites;
     } else
@@ -1593,7 +1604,7 @@ int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_priority", DB_INIT_REP);
 
     int ret = 0;
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         prev = rep->priority;
         rep->priority = priority;
@@ -1614,7 +1625,7 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_priority", DB_INIT_REP);
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         *priority = rep->priority;
     } else
@@ -1664,56 +1675,56 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 
     switch (which) {
     case DB_REP_CHECKPOINT_DELAY:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->chkpt_delay = timeout;
         else
             db_rep->chkpt_delay = timeout;
         break;
     case DB_REP_ELECTION_TIMEOUT:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->elect_timeout = timeout;
         else
             db_rep->elect_timeout = timeout;
         break;
     case DB_REP_FULL_ELECTION_TIMEOUT:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->full_elect_timeout = timeout;
         else
             db_rep->full_elect_timeout = timeout;
         break;
     case DB_REP_LEASE_TIMEOUT:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->lease_timeout = timeout;
         else
             db_rep->lease_timeout = timeout;
         break;
 #ifdef HAVE_REPLICATION_THREADS
     case DB_REP_ACK_TIMEOUT:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->ack_timeout = timeout;
         else
             db_rep->ack_timeout = timeout;
         break;
     case DB_REP_CONNECTION_RETRY:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->connection_retry_wait = timeout;
         else
             db_rep->connection_retry_wait = timeout;
         break;
     case DB_REP_ELECTION_RETRY:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->election_retry_wait = timeout;
         else
             db_rep->election_retry_wait = timeout;
         break;
     case DB_REP_HEARTBEAT_MONITOR:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->heartbeat_monitor_timeout = timeout;
         else
             db_rep->heartbeat_monitor_timeout = timeout;
         break;
     case DB_REP_HEARTBEAT_SEND:
-        if (REP_ON(env))
+        if (env_rep_on(env))
             rep->heartbeat_frequency = timeout;
         else
             db_rep->heartbeat_frequency = timeout;
@@ -1741,32 +1752,32 @@ int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 
     switch (which) {
     case DB_REP_CHECKPOINT_DELAY:
-        *timeout = REP_ON(env) ? rep->chkpt_delay : db_rep->chkpt_delay;
+        *timeout = env_rep_on(env) ? rep->chkpt_delay : db_rep->chkpt_delay;
         break;
     case DB_REP_ELECTION_TIMEOUT:
-        *timeout = REP_ON(env) ? rep->elect_timeout : db_rep->elect_timeout;
+        *timeout = env_rep_on(env) ? rep->elect_timeout : db_rep->elect_timeout;
         break;
     case DB_REP_FULL_ELECTION_TIMEOUT:
-        *timeout = REP_ON(env) ? rep->full_elect_timeout : db_rep->full_elect_timeout;
+        *timeout = env_rep_on(env) ? rep->full_elect_timeout : db_rep->full_elect_timeout;
         break;
     case DB_REP_LEASE_TIMEOUT:
-        *timeout = REP_ON(env) ? rep->lease_timeout : db_rep->lease_timeout;
+        *timeout = env_rep_on(env) ? rep->lease_timeout : db_rep->lease_timeout;
         break;
 #ifdef HAVE_REPLICATION_THREADS
     case DB_REP_ACK_TIMEOUT:
-        *timeout = REP_ON(env) ? rep->ack_timeout : db_rep->ack_timeout;
+        *timeout = env_rep_on(env) ? rep->ack_timeout : db_rep->ack_timeout;
         break;
     case DB_REP_CONNECTION_RETRY:
-        *timeout = REP_ON(env) ? rep->connection_retry_wait : db_rep->connection_retry_wait;
+        *timeout = env_rep_on(env) ? rep->connection_retry_wait : db_rep->connection_retry_wait;
         break;
     case DB_REP_ELECTION_RETRY:
-        *timeout = REP_ON(env) ? rep->election_retry_wait : db_rep->election_retry_wait;
+        *timeout = env_rep_on(env) ? rep->election_retry_wait : db_rep->election_retry_wait;
         break;
     case DB_REP_HEARTBEAT_MONITOR:
-        *timeout = REP_ON(env) ? rep->heartbeat_monitor_timeout : db_rep->heartbeat_monitor_timeout;
+        *timeout = env_rep_on(env) ? rep->heartbeat_monitor_timeout : db_rep->heartbeat_monitor_timeout;
         break;
     case DB_REP_HEARTBEAT_SEND:
-        *timeout = REP_ON(env) ? rep->heartbeat_frequency : db_rep->heartbeat_frequency;
+        *timeout = env_rep_on(env) ? rep->heartbeat_frequency : db_rep->heartbeat_frequency;
         break;
 #endif
     default:
@@ -1791,7 +1802,7 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_request", DB_INIT_REP);
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         ENV_ENTER(env, ip);
         /*
@@ -1834,7 +1845,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
         __db_errx(env, DB_STR("3571", "DB_ENV->rep_set_request: Invalid min or max values"));
         return EINVAL;
     }
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         ENV_ENTER(env, ip);
         /*
@@ -1914,7 +1925,7 @@ int __rep_set_transport_int(ENV *env, int eid,
 
     DB_REP *db_rep = env->env_rep_handle;
     db_rep->send = f_send;
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         rep->eid = eid;
     } else
@@ -1932,7 +1943,7 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_clockskew", DB_INIT_REP);
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         ENV_ENTER(env, ip);
         REP_SYSTEM_LOCK(env);
@@ -1986,7 +1997,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
                                       "larger than fast_clock_value"));
         return EINVAL;
     }
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         if (IS_REP_STARTED(env)) {
             __db_errx(env,

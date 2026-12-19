@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -39,7 +40,7 @@ static int __dbc_pget_recno(DBC *, DBT *, DBT *, uint32_t);
      * that means we have an IWRITE lock and we need to upgrade	\
      * it to a write lock.						\
      */                                                                                    \
-    if (CDB_LOCKING(env)) {                                                                        \
+    if (env_cdb_locking(env)) {                                                                        \
         if (!f_isset((dbc)->flags, DBC_WRITECURSOR | DBC_WRITER))                                           \
             return (__db_wrlock_err(env));                                                         \
                                                                                                    \
@@ -203,7 +204,7 @@ int __dbc_destroy(DBC *dbc)
     /*
      * Release the lock id for this cursor.
      */
-    if (LOCKING_ON(env) && f_isset(dbc->flags, DBC_OWN_LID) &&
+    if (env_locking_on(env) && f_isset(dbc->flags, DBC_OWN_LID) &&
         (t_ret = __lock_id_free(env, dbc->lref)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -606,7 +607,7 @@ int __dbc_idup(DBC *dbc_orig, DBC **dbcp, uint32_t flags)
      * If we're in CDB and this isn't an offpage dup cursor, then
      * we need to get a lock for the duplicated cursor.
      */
-    if (CDB_LOCKING(env) && !f_isset(dbc_n->flags, DBC_OPD) &&
+    if (env_cdb_locking(env) && !f_isset(dbc_n->flags, DBC_OPD) &&
         (ret = __lock_get(env, dbc_n->locker, 0, &dbc_n->lock_dbt,
                           f_isset(dbc_orig->flags, DBC_WRITECURSOR) ? DB_LOCK_IWRITE : DB_LOCK_READ,
                           &dbc_n->mylock)) != 0)
@@ -1445,7 +1446,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
          * routine won't try to put anything because we don't
          * really have a lock.
          */
-        if (CDB_LOCKING(env)) {
+        if (env_cdb_locking(env)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
             f_set(&sdbc->flags, DBC_WRITER);
         }
@@ -2046,7 +2047,7 @@ static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *oldd
             if ((ret = __db_cursor_int(sdbp, dbc->thread_info, dbc->txn, sdbp->type, PGNO_INVALID,
                                        0, dbc->locker, &sdbc)) != 0)
                 goto err;
-            if (CDB_LOCKING(env)) {
+            if (env_cdb_locking(env)) {
                 DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
                 f_set(&sdbc->flags, DBC_WRITER);
             }
@@ -2642,7 +2643,7 @@ static int __dbc_del_secondary(DBC *dbc)
      * the cursor as a WRITER so we don't run into errors
      * when we try to delete.
      */
-    if (CDB_LOCKING(env)) {
+    if (env_cdb_locking(env)) {
         DB_ASSERT(env, pdbc->mylock.off == LOCK_INVALID);
         f_set(&pdbc->flags, DBC_WRITER);
     }
@@ -2734,7 +2735,7 @@ int __dbc_del_primary(DBC *dbc)
                                    dbc->locker, &sdbc)) != 0)
             goto err;
         /* See comment above and in __dbc_put. */
-        if (CDB_LOCKING(env)) {
+        if (env_cdb_locking(env)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
             f_set(&sdbc->flags, DBC_WRITER);
         }
@@ -2844,7 +2845,7 @@ static int __dbc_del_foreign(DBC *dbc)
          * primary via __db_cursor_int to avoid deadlocking.
          */
         sdbc = pdbc = NULL;
-        if (!flags_isset(flags, DB_FOREIGN_ABORT) && CDB_LOCKING(env) &&
+        if (!flags_isset(flags, DB_FOREIGN_ABORT) && env_cdb_locking(env) &&
             !f_isset((env->env_dbenv)->flags, DB_ENV_CDB_ALLDB)) {
             ret = __db_cursor(sdbp, dbc->thread_info, dbc->txn, &sdbc, DB_WRITECURSOR);
             if (flags_isset(flags, DB_FOREIGN_NULLIFY) && ret == 0) {
@@ -2864,7 +2865,7 @@ static int __dbc_del_foreign(DBC *dbc)
                 (void)__dbc_close(sdbc);
             return ret;
         }
-        if (CDB_LOCKING(env) && f_isset((env->env_dbenv)->flags, DB_ENV_CDB_ALLDB)) {
+        if (env_cdb_locking(env) && f_isset((env->env_dbenv)->flags, DB_ENV_CDB_ALLDB)) {
             DB_ASSERT(env, sdbc->mylock.off == LOCK_INVALID);
             f_set(&sdbc->flags, DBC_WRITER);
             if (flags_isset(flags, DB_FOREIGN_NULLIFY) && pdbc != NULL) {

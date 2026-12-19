@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -1217,7 +1218,7 @@ int __archive_rep_enter(ENV *env)
     REGENV *renv = infop->primary;
 
     /*
-     * This is tested before REP_ON below because we always need
+     * This is tested before env_rep_on below because we always need
      * to obey if any replication process has disabled archiving.
      * Everything is in the environment region that we need here.
      */
@@ -1232,7 +1233,7 @@ int __archive_rep_enter(ENV *env)
             return DB_REP_LOCKOUT;
     }
 
-    if (!REP_ON(env))
+    if (!env_rep_on(env))
         return 0;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -1252,7 +1253,7 @@ int __archive_rep_enter(ENV *env)
 int __archive_rep_exit(ENV *env)
 {
 
-    if (!REP_ON(env))
+    if (!env_rep_on(env))
         return 0;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -1908,7 +1909,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     db_msgbuf_init(&mb);
 
     diag_msg = 0;
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = env->env_rep_handle->region;
         /*
          * If system diag messages are configured and this message's

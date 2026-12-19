@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -494,7 +495,7 @@ void __mutex_set_wait_info(ENV *env, db_mutex_t mutex, uintmax_t *waitp, uintmax
 void __mutex_clear(ENV *env, db_mutex_t mutex)
 {
 
-    if (!MUTEX_ON(env))
+    if (!env_mutex_on(env))
         return;
 
     DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);

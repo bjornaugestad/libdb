@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
@@ -162,7 +163,7 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
         if (dbmeta_get_pgno(&meta->dbmeta) == PGNO_BASE_MD && !f_isset(dbp->flags, DB_AM_RECOVER))
             __memp_set_last_pgno(mpf, meta->dbmeta.last_pgno);
     } else {
-        DB_ASSERT(dbp->env, IS_RECOVERING(dbp->env) || f_isset(dbp->flags, DB_AM_RECOVER));
+        DB_ASSERT(dbp->env, env_is_recovering(dbp->env) || f_isset(dbp->flags, DB_AM_RECOVER));
     }
 
 err: /* Put the metadata page back. */

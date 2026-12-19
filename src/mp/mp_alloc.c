@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
@@ -775,7 +776,7 @@ int __memp_purge_obsolete(ENV *env)
     uint32_t bucket;
     unsigned int i;
 
-    if (!MPOOL_ON(env) || !TXN_ON(env))
+    if (!env_mpool_on(env) || !env_txn_on(env))
         return 0;
 
     DB_MPOOL *dbmp = env->env_mp_handle;
@@ -956,7 +957,7 @@ int __memp_bh_pinned(ENV *env, REGINFO *infop, BH *bhp)
              * Dead owner: its pins are garbage that failchk will
              * reclaim.  Do not let them block eviction.
              */
-            if (ALIVE_ON(env) && !dbenv->is_alive(dbenv, ip->dbth_pid, ip->dbth_tid, 0))
+            if (env_alive_on(env) && !dbenv->is_alive(dbenv, ip->dbth_pid, ip->dbth_tid, 0))
                 continue;
 
             list = R_ADDR(env->env_reginfo, ip->dbth_pinlist);

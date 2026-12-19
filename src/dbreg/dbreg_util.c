@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/fop.h"
@@ -157,7 +158,7 @@ int __dbreg_close_files(ENV *env, int do_restored)
     int32_t i;
 
     /* If we haven't initialized logging, we have nothing to do. */
-    if (!LOGGING_ON(env))
+    if (!env_logging_on(env))
         return 0;
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -238,7 +239,7 @@ int __dbreg_mark_restored(ENV *env)
     FNAME *fnp;
 
     /* If we haven't initialized logging, we have nothing to do. */
-    if (!LOGGING_ON(env))
+    if (!env_logging_on(env))
         return 0;
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -265,7 +266,7 @@ int __dbreg_invalidate_files(ENV *env, int do_restored)
     FNAME *fnp;
 
     /* If we haven't initialized logging, we have nothing to do. */
-    if (!LOGGING_ON(env))
+    if (!env_logging_on(env))
         return 0;
 
     DB_LOG *dblp = env->env_lg_handle;

@@ -34,6 +34,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/fop.h"
@@ -3285,7 +3286,7 @@ static uint32_t __lv_first_offset(ENV *env)
 {
     uint32_t sz;
 
-    if (CRYPTO_ON(env))
+    if (env_crypto_on(env))
         sz = HDR_CRYPTO_SZ;
     else
         sz = HDR_NORMAL_SZ;

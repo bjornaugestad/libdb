@@ -519,7 +519,7 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
     }
 
     /*
-     * Roll the log.  set_lg_max works after the env open (the LOGGING_ON
+     * Roll the log.  set_lg_max works after the env open (the env_logging_on
      * branch of __log_set_lg_max writes lp->log_nsize), so shrink the log
      * file and then write past it.  Only log files opened AFTER
      * log_set_config can carry the flag, which open_log_min() checks below.

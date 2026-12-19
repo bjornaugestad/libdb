@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 
 
 /*
@@ -47,7 +48,7 @@ int wait;
 
     dbenv = env->dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
@@ -187,7 +188,7 @@ db_mutex_t mutex;
 
     dbenv = env->dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mutexp = MUTEXP_SET(env, mutex);

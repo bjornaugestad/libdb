@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -873,7 +874,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
 opt_retry:
     from_snap = 0;
     from_opt = 0;
-    if (opt_ok && LOGGING_ON(env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE) && __bam_rsnap_enabled()) {
+    if (opt_ok && env_logging_on(env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE) && __bam_rsnap_enabled()) {
         if (__bam_rsnap_child(dbc, key, &snap_child, &snap_lsn) == 0) {
             start_pgno = snap_child;
             from_snap = 1;

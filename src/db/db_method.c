@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -175,14 +176,14 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
      * environment.  Don't acquire a lock to read the value, even though
      * it's opaque: all we check later is value equality, nothing else.
      */
-    dbp->timestamp = REP_ON(env) ? ((REGENV *)env->env_reginfo->primary)->rep_timestamp : 0;
+    dbp->timestamp = env_rep_on(env) ? ((REGENV *)env->env_reginfo->primary)->rep_timestamp : 0;
     /*
      * Set the replication generation number for fid management; valid
      * replication generations start at 1.  Don't acquire a lock to
      * read the value.  All we check later is value equality.
      */
     DB_REP *db_rep = env->env_rep_handle;
-    dbp->fid_gen = REP_ON(env) ? ((REP *)db_rep->region)->gen : 0;
+    dbp->fid_gen = env_rep_on(env) ? ((REP *)db_rep->region)->gen : 0;
 
     /* Open a backing DB_MPOOLFILE handle in the memory pool. */
     ret = __memp_fcreate(env, &dbp->mpf);
@@ -746,7 +747,7 @@ int __db_set_flags(DB *dbp, uint32_t flags)
 
     ENV *env = dbp->env;
 
-    if (flags_isset(flags, DB_ENCRYPT) && !CRYPTO_ON(env)) {
+    if (flags_isset(flags, DB_ENCRYPT) && !env_crypto_on(env)) {
         __db_errx(env, DB_STR("0508", "Database environment not configured for encryption"));
         return EINVAL;
     }

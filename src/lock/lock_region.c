@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 
 static int __lock_region_init(ENV *, DB_LOCKTAB *);
@@ -178,7 +179,7 @@ static int __lock_region_init(ENV *env, DB_LOCKTAB *lt)
 
     /* Select a conflict matrix if none specified. */
     if (dbenv->lk_modes == 0)
-        if (CDB_LOCKING(env)) {
+        if (env_cdb_locking(env)) {
             lk_modes = DB_LOCK_CDB_N;
             lk_conflicts = db_cdb_conflicts;
         } else {

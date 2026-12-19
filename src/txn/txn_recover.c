@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/txn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_dispatch.h"
@@ -183,7 +184,7 @@ int __txn_get_prepared(
          * If we are restoring, update our count of outstanding
          * transactions.
          */
-        if (REP_ON(env)) {
+        if (env_rep_on(env)) {
             REP_SYSTEM_LOCK(env);
             env->env_rep_handle->region->op_cnt += (unsigned long)*retp;
             REP_SYSTEM_UNLOCK(env);

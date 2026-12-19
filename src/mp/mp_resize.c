@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
@@ -509,7 +510,7 @@ int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_byt
 
     ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_ncache", DB_INIT_MPOOL);
 
-    if (MPOOL_ON(env)) {
+    if (env_mpool_on(env)) {
         /* Cannot be set after open, no lock required to read. */
         dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;

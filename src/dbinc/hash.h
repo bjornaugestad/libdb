@@ -45,6 +45,8 @@
 #ifndef _DB_HASH_H_
 #define _DB_HASH_H_
 
+#include <stdint.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

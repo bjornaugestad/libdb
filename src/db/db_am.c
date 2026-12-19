@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -169,7 +170,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         dbc->env = dbp->env;
 
         /* Set up locking information. */
-        if (LOCKING_ON(env)) {
+        if (env_locking_on(env)) {
             /*
              * If we are not threaded, we share a locker ID among
              * all cursors opened in the environment handle,
@@ -202,12 +203,12 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
              * close, all cursors in the secondary when we
              * associate.
              */
-            if (CDB_LOCKING(env) && f_isset(dbp->flags, DB_AM_SECONDARY))
+            if (env_cdb_locking(env) && f_isset(dbp->flags, DB_AM_SECONDARY))
                 memcpy(dbc->lock.fileid, dbp->s_primary->fileid, DB_FILE_ID_LEN);
             else
                 memcpy(dbc->lock.fileid, dbp->fileid, DB_FILE_ID_LEN);
 
-            if (CDB_LOCKING(env)) {
+            if (env_cdb_locking(env)) {
                 if (f_isset((env->env_dbenv)->flags, DB_ENV_CDB_ALLDB)) {
                     /*
                      * If we are doing a single lock per
@@ -279,9 +280,9 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * as well.  This doesn't apply to CDS group transactions, where the
      * cursor can simply use the transaction's locker directly.
      */
-    if (!CDB_LOCKING(env) && txn != NULL && f_isset(txn->flags, TXN_FAMILY) &&
+    if (!env_cdb_locking(env) && txn != NULL && f_isset(txn->flags, TXN_FAMILY) &&
         (f_isset(dbc->flags, DBC_OWN_LID) || dbc->lref == NULL || envlid)) {
-        if (LOCKING_ON(env)) {
+        if (env_locking_on(env)) {
             if (dbc->lref == NULL) {
                 if ((ret = __lock_id(env, NULL, &dbc->lref)) != 0)
                     goto err;
@@ -297,7 +298,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
 
     if ((dbc->txn = txn) != NULL)
         dbc->locker = txn->locker;
-    else if (LOCKING_ON(env)) {
+    else if (env_locking_on(env)) {
         /*
          * There are certain cases in which we want to create a
          * new cursor with a particular locker ID that is known
@@ -407,7 +408,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
      * If we are replicating from a down rev version then we must
      * use old locking protocols.
      */
-    if (LOGGING_ON(env) &&
+    if (env_logging_on(env) &&
         ((LOG *)env->env_lg_handle->reginfo.primary)->persist.version < DB_LOGVERSION_LATCHING)
         f_set(&dbc->flags, DBC_DOWNREV);
 #endif
@@ -953,7 +954,7 @@ int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
          * be harmless even if we're not using CDB.
          */
         if ((ret = __db_cursor(sdbp, ip, txn, &sdbc,
-                               CDB_LOCKING(sdbp->env) ? DB_WRITECURSOR : 0)) != 0)
+                               env_cdb_locking(sdbp->env) ? DB_WRITECURSOR : 0)) != 0)
             goto err;
         if ((ret = __db_cursor_int(dbp, ip, txn, dbp->type, PGNO_INVALID, 0, sdbc->locker,
                                    &pdbc)) != 0)

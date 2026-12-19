@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
 #include "dbinc/db_page.h"
@@ -158,7 +159,7 @@ static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
         fld_set(&(*flagsp), DB_PANIC_ENVIRONMENT);
 
     /* If the hotbackup counter is positive, set the flag indicating so. */
-    if (TXN_ON(env)) {
+    if (env_txn_on(env)) {
         ENV_ENTER(env, ip);
         TXN_SYSTEM_LOCK(env);
         if (((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_hotbackup > 0)
@@ -676,21 +677,21 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
     switch (type) {
     case DB_MEM_LOCK:
         ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
-        if (LOCKING_ON(env))
+        if (env_locking_on(env))
             *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initlocks;
         else
             *countp = dbenv->lk_init;
         break;
     case DB_MEM_LOCKOBJECT:
         ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
-        if (LOCKING_ON(env))
+        if (env_locking_on(env))
             *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initobjects;
         else
             *countp = dbenv->lk_init_objects;
         break;
     case DB_MEM_LOCKER:
         ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
-        if (LOCKING_ON(env))
+        if (env_locking_on(env))
             *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initlockers;
         else
             *countp = dbenv->lk_init_lockers;
@@ -698,7 +699,7 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
     case DB_MEM_LOGID:
         ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_memory_init", DB_INIT_LOG);
 
-        if (LOGGING_ON(env))
+        if (env_logging_on(env))
             *countp = ((LOG *)env->env_lg_handle->reginfo.primary)->stat.st_fileid_init;
         else
             *countp = dbenv->lg_fileid_init;
@@ -706,7 +707,7 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
     case DB_MEM_TRANSACTION:
         ENV_NOT_CONFIGURED(env, env->env_tx_handle, "DB_ENV->memory_init", DB_INIT_TXN);
 
-        if (TXN_ON(env))
+        if (env_txn_on(env))
             *countp = ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->inittxns;
         else
             *countp = dbenv->tx_init;
@@ -846,7 +847,7 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
         return EINVAL;
     }
     ENV_ENTER(env, ip);
-    if (!CRYPTO_ON(env)) {
+    if (!env_crypto_on(env)) {
         db_cipher = calloc(1, sizeof(DB_CIPHER));
         ret = 0;
         if (db_cipher == NULL) {
@@ -991,7 +992,7 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
         if (!env_isset_flags(env, ENV_OPEN_CALLED)) {
             if ((ret = __log_set_config(dbenv, DB_LOG_IN_MEMORY, 0)) != 0)
                 return ret;
-        } else if (LOGGING_ON(env)) {
+        } else if (env_logging_on(env)) {
             if ((ret = __log_get_config(dbenv, DB_LOG_IN_MEMORY, &mem_on)) != 0)
                 return ret;
             if (mem_on == 1) {

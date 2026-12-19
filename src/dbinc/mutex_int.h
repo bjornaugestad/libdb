@@ -11,6 +11,8 @@
 #ifndef _DB_MUTEX_INT_H_
 #define _DB_MUTEX_INT_H_
 
+#include "dbinc/db_env.h"
+
 #include "dbinc/atomic.h"
 
 #if defined(__cplusplus)
@@ -214,7 +216,7 @@ static inline void mutex_reset_flags(DB_MUTEX *mutexp, memory_order order)
  * necessarily the current thread.
  */
 #define MUTEX_IS_OWNED(env, mutex)                                                                 \
-    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||          \
+    (mutex == MUTEX_INVALID || !env_mutex_on(env) || f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||          \
      mutex_isset_flags(MUTEXP_SET(env, mutex), DB_MUTEX_LOCKED))
 
 #ifdef HAVE_MUTEX_HYBRID
@@ -230,7 +232,7 @@ static inline void mutex_reset_flags(DB_MUTEX *mutexp, memory_order order)
 #endif
 
 #define MUTEX_IS_BUSY(env, mutex)                                                                  \
-    (mutex == MUTEX_INVALID || !MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||          \
+    (mutex == MUTEX_INVALID || !env_mutex_on(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||          \
      MUTEXP_IS_BUSY(MUTEXP_SET(env, mutex)))
 
 #define MUTEX_REQUIRED(env, mutex) DB_ASSERT(env, MUTEX_IS_OWNED(env, mutex))

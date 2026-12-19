@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
@@ -436,7 +437,7 @@ retry_db:
 
     /* Open the DB file. */
     if ((ret = dbp->open(dbp, NULL, name, subdb, dbtype,
-                         DB_CREATE | (TXN_ON(dbenv->env) ? DB_AUTO_COMMIT : 0), DB_MODE_666)) !=
+                         DB_CREATE | (env_txn_on(dbenv->env) ? DB_AUTO_COMMIT : 0), DB_MODE_666)) !=
         0) {
         dbp->err(dbp, ret, "DB->open: %s", name);
         goto err;
@@ -482,7 +483,7 @@ key_data:
         goto err;
     }
 
-    if (TXN_ON(dbenv->env) && (ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0)
+    if (env_txn_on(dbenv->env) && (ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0)
         goto err;
 
     if (put_flags == 0 && (ret = dbp->cursor(dbp, txn, &dbc, DB_CURSOR_BULK)) != 0)

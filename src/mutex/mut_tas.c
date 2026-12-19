@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 
 
@@ -122,7 +123,7 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
 
     dbenv = env->env_dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mtxmgr = env->env_mutex_handle;
@@ -307,7 +308,7 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
 #endif
     dbenv = env->env_dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mtxmgr = env->env_mutex_handle;
@@ -446,7 +447,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     int sharecount;
     dbenv = env->env_dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
@@ -517,7 +518,7 @@ int __db_tas_mutex_destroy(ENV *env, db_mutex_t mutex)
     int ret;
 #endif
 
-    if (!MUTEX_ON(env))
+    if (!env_mutex_on(env))
         return 0;
 
 

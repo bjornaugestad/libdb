@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/txn.h"
@@ -1570,7 +1571,7 @@ int __repmgr_find_site(ENV *env, const char *host, unsigned int port, int *eidp)
 
     DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
@@ -1607,7 +1608,7 @@ int __repmgr_set_membership(ENV *env, const char *host, unsigned int port, uint3
     REP *rep = db_rep->region;
     REGINFO *infop = env->env_reginfo;
 
-    DB_ASSERT(env, REP_ON(env));
+    DB_ASSERT(env, env_rep_on(env));
 
     if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
@@ -1691,7 +1692,7 @@ int __repmgr_bcast_parm_refresh(ENV *env)
     __repmgr_parm_refresh_args parms;
     uint8_t buf[__REPMGR_PARM_REFRESH_SIZE];
 
-    DB_ASSERT(env, REP_ON(env));
+    DB_ASSERT(env, env_rep_on(env));
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
     LOCK_MUTEX(db_rep->mutex);

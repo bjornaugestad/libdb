@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
@@ -218,7 +219,7 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *lo
 {
     int ret;
 
-    if (!LOCKING_ON(env))
+    if (!env_locking_on(env))
         return 0;
 
     TXN_EVENT *e = NULL;

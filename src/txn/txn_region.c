@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
 
@@ -33,7 +34,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
      * Find the last checkpoint in the log.
      */
     ZERO_LSN(last_ckp);
-    if (LOGGING_ON(env)) {
+    if (env_logging_on(env)) {
         /*
          * The log system has already walked through the last
          * file.  Get the LSN of a checkpoint it may have found.

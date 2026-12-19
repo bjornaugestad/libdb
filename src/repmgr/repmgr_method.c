@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/txn.h"
@@ -402,7 +403,7 @@ int __repmgr_valid_config(ENV *env, uint32_t flags)
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
-    DB_ASSERT(env, REP_ON(env));
+    DB_ASSERT(env, env_rep_on(env));
     LOCK_MUTEX(db_rep->mutex);
 
     /* (Can't check IS_SUBORDINATE if select thread isn't running yet.) */
@@ -474,7 +475,7 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
 
     ret = 0;
     DB_REP *db_rep = env->env_rep_handle;
-    DB_ASSERT(env, REP_ON(env));
+    DB_ASSERT(env, env_rep_on(env));
     REP *rep = db_rep->region;
 
     uint32_t cur_repflags = f_isset(rep->flags, REP_F_MASTER | REP_F_CLIENT);
@@ -582,7 +583,7 @@ int __repmgr_autostart(ENV *env)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    DB_ASSERT(env, REP_ON(env));
+    DB_ASSERT(env, env_rep_on(env));
     LOCK_MUTEX(db_rep->mutex);
 
     if (REPMGR_INITED(db_rep))
@@ -741,7 +742,7 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
     case DB_REPMGR_ACKS_ONE:
     case DB_REPMGR_ACKS_ONE_PEER:
     case DB_REPMGR_ACKS_QUORUM:
-        if (REP_ON(env)) {
+        if (env_rep_on(env)) {
             if (rep->perm_policy != policy) {
                 rep->perm_policy = policy;
                 ret = __repmgr_bcast_parm_refresh(env);
@@ -769,7 +770,7 @@ int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    *policy = REP_ON(env) ? rep->perm_policy : db_rep->perm_policy;
+    *policy = env_rep_on(env) ? rep->perm_policy : db_rep->perm_policy;
     return 0;
 }
 
@@ -2351,7 +2352,7 @@ static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE *
     if (ret != 0)
         return ret;
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         LOCK_MUTEX(db_rep->mutex);
         ENV_ENTER(env, ip);
         locked = TRUE;
@@ -2419,7 +2420,7 @@ static int init_dbsite(ENV *env, int eid, const char *host, unsigned int port, D
     dbsite->eid = eid;
     dbsite->host = host;
     dbsite->port = port;
-    dbsite->flags = (REP_ON(env) ? 0 : DB_SITE_PREOPEN);
+    dbsite->flags = (env_rep_on(env) ? 0 : DB_SITE_PREOPEN);
 
     dbsite->get_address = __repmgr_get_site_address;
     dbsite->get_config = __repmgr_get_config;
@@ -2474,7 +2475,7 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
     LOCK_MUTEX(db_rep->mutex);
     DB_ASSERT(env, IS_VALID_EID(dbsite->eid));
     REPMGR_SITE *site = SITE_FROM_EID(dbsite->eid);
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         infop = env->env_reginfo;
 
@@ -2540,7 +2541,7 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
     }
 
     DB_ASSERT(env, IS_VALID_EID(dbsite->eid));
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         infop = env->env_reginfo;
 
@@ -2591,7 +2592,7 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
     int ret = 0;
 
     int locked = FALSE;
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         LOCK_MUTEX(db_rep->mutex);
         ENV_ENTER(env, ip);
@@ -2643,7 +2644,7 @@ static int refresh_site(DB_SITE *dbsite)
 
     ENV *env = dbsite->env;
     PANIC_CHECK(env);
-    if (f_isset(dbsite->flags, DB_SITE_PREOPEN) && REP_ON(env)) {
+    if (f_isset(dbsite->flags, DB_SITE_PREOPEN) && env_rep_on(env)) {
         db_rep = env->env_rep_handle;
         LOCK_MUTEX(db_rep->mutex);
         site = __repmgr_lookup_site(env, dbsite->host, dbsite->port);

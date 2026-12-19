@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 
 #ifndef lint
 static const char copyright[] =
@@ -183,7 +184,7 @@ retry:
             goto err;
         }
 
-        if (TXN_ON(dbenv->env) && (ret = dbp->set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0) {
+        if (env_txn_on(dbenv->env) && (ret = dbp->set_flags(dbp, DB_TXN_NOT_DURABLE)) != 0) {
             dbenv->err(dbenv, ret, "%s: db_set_flags", progname);
             goto err;
         }
@@ -202,7 +203,7 @@ retry:
                 goto err;
             }
 
-            if (TXN_ON(dbenv->env) && (ret = dbp1->set_flags(dbp1, DB_TXN_NOT_DURABLE)) != 0) {
+            if (env_txn_on(dbenv->env) && (ret = dbp1->set_flags(dbp1, DB_TXN_NOT_DURABLE)) != 0) {
                 dbenv->err(dbenv, ret, "%s: db_set_flags", progname);
                 goto err;
             }

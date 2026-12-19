@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -1064,7 +1065,7 @@ lock:
      * we returned from that call, and so may not be holding a write lock
      * at the moment.
      */
-    if (CDB_LOCKING(env)) {
+    if (env_cdb_locking(env)) {
         if (f_isset(dbc->flags, DBC_WRITECURSOR)) {
             if ((ret = __lock_get(env, dbc->locker, DB_LOCK_UPGRADE, &dbc->lock_dbt, DB_LOCK_WRITE,
                                   &dbc->mylock)) != 0)
@@ -2554,7 +2555,7 @@ done: /*
     if (ret == 0 && page_get_type(cp->page) == P_LBTREE && (flags == DB_KEYFIRST || flags == DB_KEYLAST) &&
         !f_isset(cp->flags, C_RECNUM) &&
         (!f_isset(dbp->flags, DB_AM_SUBDB) ||
-         (LOGGING_ON(dbp->env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE))) &&
+         (env_logging_on(dbp->env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE))) &&
         ((page_get_next_pgno(cp->page) == PGNO_INVALID && cp->indx >= page_get_entries(cp->page) - P_INDX) ||
          (page_get_prev_pgno(cp->page) == PGNO_INVALID && cp->indx == 0))) {
         t->bt_lpgno = cp->pgno;

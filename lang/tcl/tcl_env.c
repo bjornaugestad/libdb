@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include <tcl.h>
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
@@ -1834,43 +1835,43 @@ tcl_EnvAttr(interp, objc, objv, dbenv)
     if ((result = Tcl_ListObjAppendElement(interp,
         retlist, myobj)) != TCL_OK)
         goto err;
-    if (CDB_LOCKING(env)) {
+    if (env_cdb_locking(env)) {
         myobj = NewStringObj("-cdb", strlen("-cdb"));
         if ((result = Tcl_ListObjAppendElement(interp,
             retlist, myobj)) != TCL_OK)
             goto err;
     }
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         myobj = NewStringObj("-crypto", strlen("-crypto"));
         if ((result = Tcl_ListObjAppendElement(interp,
             retlist, myobj)) != TCL_OK)
             goto err;
     }
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         myobj = NewStringObj("-lock", strlen("-lock"));
         if ((result = Tcl_ListObjAppendElement(interp,
             retlist, myobj)) != TCL_OK)
             goto err;
     }
-    if (LOGGING_ON(env)) {
+    if (env_logging_on(env)) {
         myobj = NewStringObj("-log", strlen("-log"));
         if ((result = Tcl_ListObjAppendElement(interp,
             retlist, myobj)) != TCL_OK)
             goto err;
     }
-    if (MPOOL_ON(env)) {
+    if (env_mpool_on(env)) {
         myobj = NewStringObj("-mpool", strlen("-mpool"));
         if ((result = Tcl_ListObjAppendElement(interp,
             retlist, myobj)) != TCL_OK)
             goto err;
     }
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         myobj = NewStringObj("-rep", strlen("-rep"));
         if ((result = Tcl_ListObjAppendElement(interp,
             retlist, myobj)) != TCL_OK)
             goto err;
     }
-    if (TXN_ON(env)) {
+    if (env_txn_on(env)) {
         myobj = NewStringObj("-txn", strlen("-txn"));
         if ((result = Tcl_ListObjAppendElement(interp,
             retlist, myobj)) != TCL_OK)

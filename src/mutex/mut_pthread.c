@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 
 static int pthread_mutex_lock_internal(DB_MUTEX *mutexp)
@@ -253,7 +254,7 @@ db_timeout_t timeout;
 
     dbenv = env->dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     t_ret = 0;
@@ -352,7 +353,7 @@ db_mutex_t mutex;
 
     dbenv = env->dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
@@ -477,7 +478,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
 
     dbenv = env->env_dbenv;
 
-    if (!MUTEX_ON(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
     mutexp = MUTEXP_SET(env, mutex);
@@ -546,7 +547,7 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
     DB_THREAD_INFO *ip;
     int ret, t_ret, failchk_thread;
 
-    if (!MUTEX_ON(env))
+    if (!env_mutex_on(env))
         return 0;
 
     DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);

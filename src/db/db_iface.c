@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -351,7 +352,7 @@ int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t f
      * If this is CDB, do all the locking in the interface, which is
      * right here.
      */
-    if (CDB_LOCKING(env)) {
+    if (env_cdb_locking(env)) {
         mode = (flags_isset(flags, DB_WRITELOCK))
                    ? DB_LOCK_WRITE
                    : ((flags_isset(flags, DB_WRITECURSOR) || txn != NULL) ? DB_LOCK_IWRITE : DB_LOCK_READ);
@@ -390,7 +391,7 @@ static int __db_cursor_arg(DB *dbp, uint32_t flags)
      * DB_READ_COMMITTED and DB_READ_UNCOMMITTED require locking.
      */
     if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED)) {
-        if (!LOCKING_ON(env))
+        if (!env_locking_on(env))
             return (__db_fnl(env, "DB->cursor"));
     }
 
@@ -401,7 +402,7 @@ static int __db_cursor_arg(DB *dbp, uint32_t flags)
     if (flags_isset(flags, DB_WRITECURSOR)) {
         if (DB_IS_READONLY(dbp))
             return (__db_rdonly(env, "DB->cursor"));
-        if (!CDB_LOCKING(env))
+        if (!env_cdb_locking(env))
             return (__db_ferr(env, "DB->cursor", 0));
         flags_clear(&flags, DB_WRITECURSOR);
     } else if (flags_isset(flags, DB_WRITELOCK)) {
@@ -737,13 +738,13 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
      * Check for read-modify-write validity.  DB_RMW doesn't make sense
      * with CDB cursors since if you're going to write the cursor, you
      * had to create it with DB_WRITECURSOR.  Regardless, we check for
-     * LOCKING_ON and not STD_LOCKING, as we don't want to disallow it.
+     * env_locking_on and not STD_LOCKING, as we don't want to disallow it.
      * If this changes, confirm that DB does not itself set the DB_RMW
      * flag in a path where CDB may have been configured.
      */
     dirty = 0;
     if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
-        if (!LOCKING_ON(env))
+        if (!env_locking_on(env))
             return (__db_fnl(env, "DB->get"));
         if ((ret = __db_fcchk(env, "DB->get", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) != 0)
             return ret;
@@ -901,7 +902,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
      */
     if (flags_isset(flags, ~(DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW | DB_GET_BOTH)) != 0)
         return (__db_ferr(env, "db_get_multiple", 0));
-    if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW) && !LOCKING_ON(env))
+    if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW) && !env_locking_on(env))
         return (__db_fnl(env, "db_get_multiple"));
     if ((ret = __db_fcchk(env, "db_get_multiple", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) !=
         0)
@@ -1216,7 +1217,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
         if (ret != 0)
             goto err;
         txn_local = 1;
-    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset(txn->flags, TXN_FAMILY))) {
+    } else if (txn != NULL && !env_txn_on(env) && (!env_cdb_locking(env) || !f_isset(txn->flags, TXN_FAMILY))) {
         ret = __db_not_txn_env(env);
         goto err;
     }
@@ -1242,7 +1243,7 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
      * rename and remove so we can be sure they're fully sync'ed, so
      * we provide an override flag for the purpose.
      */
-    if (dname == NULL && !IS_RECOVERING(env) && !flags_isset(flags, DB_RDONLY) && !flags_isset(flags, DB_RDWRMASTER) &&
+    if (dname == NULL && !env_is_recovering(env) && !flags_isset(flags, DB_RDONLY) && !flags_isset(flags, DB_RDWRMASTER) &&
         f_isset(dbp->flags, DB_AM_SUBDB)) {
         __db_errx(env, DB_STR("0590",
                               "files containing multiple databases may only be opened read-only"));
@@ -1359,7 +1360,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
      * mpool, and DB would create a private one behind the scenes.  This
      * no longer works.
      */
-    if (!env_isset_flags(env, ENV_DBLOCAL) && !MPOOL_ON(env)) {
+    if (!env_isset_flags(env, ENV_DBLOCAL) && !env_mpool_on(env)) {
         __db_errx(env, DB_STR("0595", "environment did not include a memory pool"));
         return EINVAL;
     }
@@ -1380,7 +1381,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     }
 
     /* Exclusive database handles require transactional environments. */
-    if (f2_isset(dbp, DB2_AM_EXCL) && !TXN_ON(env)) {
+    if (f2_isset(dbp, DB2_AM_EXCL) && !env_txn_on(env)) {
         __db_errx(env,
                   DB_STR("0745", "Exclusive database handles require transactional environments."));
         return EINVAL;
@@ -1406,9 +1407,9 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     }
 
     /* DB_TRUNCATE is neither transaction recoverable nor lockable. */
-    if (flags_isset(flags, DB_TRUNCATE) && (LOCKING_ON(env) || txn != NULL)) {
+    if (flags_isset(flags, DB_TRUNCATE) && (env_locking_on(env) || txn != NULL)) {
         __db_errx(env, DB_STR_A("0599", "DB_TRUNCATE illegal with %s specified", "%s"),
-                  LOCKING_ON(env) ? "locking" : "transactions");
+                  env_locking_on(env) ? "locking" : "transactions");
         return EINVAL;
     }
 
@@ -2267,13 +2268,13 @@ int __dbc_get_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * Check for read-modify-write validity.  DB_RMW doesn't make sense
      * with CDB cursors since if you're going to write the cursor, you
      * had to create it with DB_WRITECURSOR.  Regardless, we check for
-     * LOCKING_ON and not STD_LOCKING, as we don't want to disallow it.
+     * env_locking_on and not STD_LOCKING, as we don't want to disallow it.
      * If this changes, confirm that DB does not itself set the DB_RMW
      * flag in a path where CDB may have been configured.
      */
     dirty = 0;
     if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
-        if (!LOCKING_ON(env))
+        if (!env_locking_on(env))
             return (__db_fnl(env, "DBcursor->get"));
         if (flags_isset(flags, DB_READ_UNCOMMITTED))
             dirty = 1;
@@ -2775,7 +2776,7 @@ int __db_txn_auto_init(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnidp)
         return EINVAL;
     }
 
-    if (!TXN_ON(env)) {
+    if (!env_txn_on(env)) {
         __db_errx(
             env,
             DB_STR("0633", "DB_AUTO_COMMIT may not be specified in non-transactional environment"));

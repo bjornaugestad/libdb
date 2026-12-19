@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
@@ -58,7 +59,7 @@ int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
      * lock instead.
      */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
-                           flags_isset(flags, DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
+                           flags_isset(flags, DB_CREATE) && env_cdb_locking(env) ? DB_WRITECURSOR : 0)) != 0)
         return ret;
 
     /*

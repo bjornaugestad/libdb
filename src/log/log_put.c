@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
 #include "dbinc/log.h"
@@ -137,7 +138,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
      * to clients.
      */
     if (!flags_isset(flags, DB_LOG_NOCOPY) || IS_REP_MASTER(env)) {
-        if (CRYPTO_ON(env))
+        if (env_crypto_on(env))
             t.size += db_cipher->adj_size(udbt->size);
         {
             size_t alloc_num = 1;
@@ -159,7 +160,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     ret = __log_encrypt_record(env, dbt, &hdr, udbt->size);
     if (ret != 0)
         goto err;
-    if (CRYPTO_ON(env))
+    if (env_crypto_on(env))
         key = db_cipher->mac_key;
     else
         key = NULL;
@@ -576,7 +577,7 @@ static int __log_flush_commit(ENV *env, const DB_LSN *lsnp, uint32_t flags)
             nr != HDR_NORMAL_SZ)
             return (__env_panic(env, t_ret == 0 ? EIO : t_ret));
         if (LOG_SWAPPED(env))
-            __log_hdrswap(&hdr, CRYPTO_ON(env));
+            __log_hdrswap(&hdr, env_crypto_on(env));
         if ((t_ret = __os_malloc(env, hdr.len, &buffer)) != 0 ||
             (t_ret = __os_seek(env, dblp->lfhp, 0, 0, flush_lsn.offset)) != 0 ||
             (t_ret = __os_read(env, dblp->lfhp, buffer, hdr.len, &nr)) != 0 || nr != hdr.len ||
@@ -683,7 +684,7 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
     need_free = 0;
     size_t tsize = sizeof(LOGP);
     DB_CIPHER *db_cipher = env->env_crypto_handle;
-    if (CRYPTO_ON(env))
+    if (env_crypto_on(env))
         tsize += db_cipher->adj_size(tsize);
     {
         size_t alloc_num = 1;
@@ -753,7 +754,7 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
     if (h == NULL) {
         hdr = &tmp;
         memset(hdr, 0, sizeof(HDR));
-        if (CRYPTO_ON(env))
+        if (env_crypto_on(env))
             hdr->size = HDR_CRYPTO_SZ;
         else
             hdr->size = HDR_NORMAL_SZ;
@@ -784,17 +785,17 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
      */
     if (hdr->chksum[0] == 0) {
         if (lp->persist.version < DB_LOGCHKSUM)
-            __db_chksum(NULL, dbt->data, dbt->size, (CRYPTO_ON(env)) ? db_cipher->mac_key : NULL,
+            __db_chksum(NULL, dbt->data, dbt->size, (env_crypto_on(env)) ? db_cipher->mac_key : NULL,
                         hdr->chksum);
         else
-            __db_chksum(hdr, dbt->data, dbt->size, (CRYPTO_ON(env)) ? db_cipher->mac_key : NULL,
+            __db_chksum(hdr, dbt->data, dbt->size, (env_crypto_on(env)) ? db_cipher->mac_key : NULL,
                         hdr->chksum);
     } else if (lp->persist.version >= DB_LOGCHKSUM)
         /*
          * We need to include hdr->prev and len here, since they were
          * still zero at the time of the caller's __db_chksum() call.
          */
-        LOG_HDR_SUM(CRYPTO_ON(env), hdr, hdr->chksum);
+        LOG_HDR_SUM(env_crypto_on(env), hdr, hdr->chksum);
 #endif
 
     if (lp->db_log_inmemory &&
@@ -809,13 +810,13 @@ static int __log_putr(DB_LOG *dblp, DB_LSN *lsn, const DBT *dbt, uint32_t prev, 
 
     nr = hdr->size;
     if (LOG_SWAPPED(env))
-        __log_hdrswap(hdr, CRYPTO_ON(env));
+        __log_hdrswap(hdr, env_crypto_on(env));
 
     /* nr can't overflow a 32 bit value - header size is internal. */
     ret = __log_fill(dblp, lsn, hdr, (uint32_t)nr);
 
     if (LOG_SWAPPED(env))
-        __log_hdrswap(hdr, CRYPTO_ON(env));
+        __log_hdrswap(hdr, env_crypto_on(env));
 
     if (ret != 0)
         goto err;
@@ -1706,7 +1707,7 @@ int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
     DBT *dbt = &t;
     need_free = 0;
     DB_CIPHER *db_cipher = env->env_crypto_handle;
-    if (CRYPTO_ON(env))
+    if (env_crypto_on(env))
         t.size += db_cipher->adj_size(rec->size);
     {
         size_t alloc_num = 1;
@@ -1753,7 +1754,7 @@ static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
     DB_CIPHER *db_cipher;
     int ret;
 
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         db_cipher = env->env_crypto_handle;
         hdr->size = HDR_CRYPTO_SZ;
         hdr->orig_size = orig;
@@ -1882,7 +1883,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
 
     logrec.size = size;
 
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         npad = env->env_crypto_handle->adj_size(logrec.size);
         logrec.size += npad;
     }

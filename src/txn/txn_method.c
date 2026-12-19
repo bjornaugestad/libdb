@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/txn.h"
 
 /*
@@ -43,7 +44,7 @@ int __txn_get_tx_max(DB_ENV *dbenv, uint32_t *tx_maxp)
 
     ENV_NOT_CONFIGURED(env, env->env_tx_handle, "DB_ENV->get_tx_max", DB_INIT_TXN);
 
-    if (TXN_ON(env)) {
+    if (env_txn_on(env)) {
         /* Cannot be set after open, no lock required to read. */
         *tx_maxp = ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->maxtxns;
     } else

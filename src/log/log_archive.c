@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/log.h"
 #include "dbinc/qam.h"
@@ -253,7 +254,7 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
 
     ret = 0;
     memset(&rec, 0, sizeof(rec));
-    if (!TXN_ON(env)) {
+    if (!env_txn_on(env)) {
         ret = __log_get_cached_ckp_lsn(env, stable_lsn);
         if (ret != 0)
             goto err;
@@ -299,7 +300,7 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
     /*
      * If we have RepMgr, get the minimum group-aware LSN.
      */
-    if (group_wide && ret == 0 && REP_ON(env) && APP_IS_REPMGR(env) &&
+    if (group_wide && ret == 0 && env_rep_on(env) && APP_IS_REPMGR(env) &&
         (t_ret = __repmgr_stable_lsn(env, stable_lsn)) != 0)
         ret = t_ret;
 #else

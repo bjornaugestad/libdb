@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 
 #ifdef HAVE_STATISTICS
@@ -204,7 +205,7 @@ int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, DB_REPMGR_SITE **lis
 
     ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->repmgr_site_list", DB_INIT_REP);
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         rep = db_rep->region;
         LOCK_MUTEX(db_rep->mutex);
         locked = TRUE;

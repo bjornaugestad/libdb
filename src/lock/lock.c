@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
@@ -307,7 +308,7 @@ int __lock_sicleanup(ENV *env)
     uint32_t i;
     int ret;
 
-    if (!LOCKING_ON(env))
+    if (!env_locking_on(env))
         return 0;
 
     DB_LOCKTAB *lt = env->env_lk_handle;
@@ -366,7 +367,7 @@ int __lock_sicommit(ENV *env, DB_LOCKER *sh_locker, int is_commit)
     struct __db_lock *lp, *next_lock;
     int detached, ret;
 
-    if (!LOCKING_ON(env) || sh_locker == NULL)
+    if (!env_locking_on(env) || sh_locker == NULL)
         return 0;
 
     DB_LOCKTAB *lt = env->env_lk_handle;
@@ -455,7 +456,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
             flags_set(&flags, DB_LOCK_SET_TIMEOUT);
             /* FALLTHROUGH */
         case DB_LOCK_GET:
-            if (IS_RECOVERING(env)) {
+            if (env_is_recovering(env)) {
                 lock_init(&(list[i].lock));
                 break;
             }
@@ -806,7 +807,7 @@ int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_l
 
     DB_LOCKTAB *lt = env->env_lk_handle;
 
-    if (IS_RECOVERING(env) && !flags_isset(flags, DB_LOCK_IGNORE_REC)) {
+    if (env_is_recovering(env) && !flags_isset(flags, DB_LOCK_IGNORE_REC)) {
         lock_init(&(*lock));
         return 0;
     }
@@ -1103,10 +1104,10 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
      * branch must take it itself -- nested inside LOCK_SYSTEM_LOCK, which is
      * the consistent lock order (lock outer, txn inner).
      */
-    txn_split = TXN_ON(env) &&
+    txn_split = env_txn_on(env) &&
                 f_isset(((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->flags, TXN_REGION_LATCHSPLIT);
-    si_txn_lock = TXN_ON(env) && (region->part_t_size != 1 || txn_split);
-    if (safe_si && TXN_ON(env) && region->part_t_size == 1 && !txn_split) {
+    si_txn_lock = env_txn_on(env) && (region->part_t_size != 1 || txn_split);
+    if (safe_si && env_txn_on(env) && region->part_t_size == 1 && !txn_split) {
         /*
          * Teeth for the reasoning above, in DIAGNOSTIC builds only: the
          * two latches really are one mutex, and it really is held here.
@@ -1825,7 +1826,7 @@ int __lock_put(ENV *env, DB_LOCK *lock)
 {
     int ret, run_dd;
 
-    if (IS_RECOVERING(env))
+    if (env_is_recovering(env))
         return 0;
 
     DB_LOCKTAB *lt = env->env_lk_handle;

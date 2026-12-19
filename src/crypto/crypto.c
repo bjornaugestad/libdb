@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/crypto.h"
 
@@ -35,7 +36,7 @@ int __crypto_region_init(ENV *env)
     int ret = 0;
 
     if (renv->cipher_off == INVALID_ROFF) {
-        if (!CRYPTO_ON(env))
+        if (!env_crypto_on(env))
             return 0;
         if (!f_isset(infop->flags, REGION_CREATE)) {
             __db_errx(env, DB_STR("0172", "Joining non-encrypted environment with encryption key"));
@@ -75,7 +76,7 @@ int __crypto_region_init(ENV *env)
         memcpy(sh_passwd, dbenv->passwd, cipher->passwd_len);
         renv->cipher_off = R_OFFSET(infop, cipher);
     } else {
-        if (!CRYPTO_ON(env)) {
+        if (!env_crypto_on(env)) {
             __db_errx(env, DB_STR("0174", "Encrypted environment: no encryption key supplied"));
             return EINVAL;
         }
@@ -128,7 +129,7 @@ int __crypto_env_close(ENV *env)
         dbenv->passwd = NULL;
     }
 
-    if (!CRYPTO_ON(env))
+    if (!env_crypto_on(env))
         return 0;
 
     int ret = 0;
@@ -179,7 +180,7 @@ int __crypto_algsetup(ENV *env, DB_CIPHER *db_cipher, uint32_t alg, int do_init)
 {
 
     int ret = 0;
-    if (!CRYPTO_ON(env)) {
+    if (!env_crypto_on(env)) {
         __db_errx(env, DB_STR("0177", "No cipher structure given"));
         return EINVAL;
     }
@@ -259,7 +260,7 @@ int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
     if (meta->encrypt_alg != 0) {
         db_cipher = env->env_crypto_handle;
         if (!f_isset(dbp->flags, DB_AM_ENCRYPT)) {
-            if (!CRYPTO_ON(env)) {
+            if (!env_crypto_on(env)) {
                 __db_errx(env, DB_STR("0178", "Encrypted database: no encryption flag specified"));
                 return EINVAL;
             }
@@ -275,7 +276,7 @@ int __crypto_decrypt_meta(ENV *env, DB *dbp, uint8_t *mbuf, int do_metachk)
          * This was checked in set_flags when DB_AM_ENCRYPT was set.
          * So it better still be true here.
          */
-        DB_ASSERT(env, CRYPTO_ON(env));
+        DB_ASSERT(env, env_crypto_on(env));
         if (!f_isset(db_cipher->flags, CIPHER_ANY) && meta->encrypt_alg != db_cipher->alg) {
             __db_errx(env, DB_STR("0179", "Database encrypted using a different algorithm"));
             return EINVAL;
@@ -352,7 +353,7 @@ int __crypto_set_passwd(ENV *env_src, ENV *env_dest)
     REGINFO *infop = env_src->env_reginfo;
     REGENV *renv = infop->primary;
 
-    DB_ASSERT(env_src, CRYPTO_ON(env_src));
+    DB_ASSERT(env_src, env_crypto_on(env_src));
 
     CIPHER *cipher = R_ADDR(infop, renv->cipher_off);
     char *sh_passwd = R_ADDR(infop, cipher->passwd);

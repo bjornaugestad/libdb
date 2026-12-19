@@ -42,6 +42,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
 #include "dbinc/txn.h"
@@ -201,7 +202,7 @@ txn_err:
             if ((ret = __db_txnlist_add(env, info, argp->txnp->txnid, TXN_COMMIT, lsnp)) == 0) {
                 /* Re-acquire the locks for this transaction. */
                 lock_dbt = &argp->locks;
-                if (LOCKING_ON(env)) {
+                if (env_locking_on(env)) {
                     lt = env->env_lk_handle;
                     ret = __lock_getlocker(lt, argp->txnp->txnid, 1, &argp->txnp->locker);
                     if (ret !=

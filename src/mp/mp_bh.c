@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h" /* Required for diagnostic code. */
 #include "dbinc/mp.h"
 #include "dbinc/os_aio.h"
@@ -327,7 +328,7 @@ static int __memp_pgwrite_prep(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp,
         return 0;
 
     /* Ensure the page's log records are on disk (WAL). */
-    if (LOGGING_ON(env) && c->mfp->lsn_off != DB_LSN_OFF_NOTSET && !IS_CLIENT_PGRECOVER(env)) {
+    if (env_logging_on(env) && c->mfp->lsn_off != DB_LSN_OFF_NOTSET && !IS_CLIENT_PGRECOVER(env)) {
         memcpy(&lsn, bhp->buf + c->mfp->lsn_off, sizeof(DB_LSN));
         if (!IS_NOT_LOGGED_LSN(lsn) && (ret = __log_flush(env, &lsn)) != 0)
             return ret;

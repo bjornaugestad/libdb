@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_verify.h"
 #include "dbinc/btree.h"
@@ -440,7 +441,7 @@ static int __partition_chk_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32
     }
 
     if (fld_isset(meta->metaflags, DBMETA_PART_CALLBACK) && part->callback == NULL &&
-        !IS_RECOVERING(env) && !f_isset(dbp->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
+        !env_is_recovering(env) && !f_isset(dbp->flags, DB_AM_RECOVER) && !flags_isset(flags, DB_RDWRMASTER)) {
         __db_errx(env, DB_STR("0653", "Partition callback not specified."));
         ret = EINVAL;
         goto err;

@@ -152,8 +152,8 @@ static void clean_home(home) const char *home;
 /*
  *	Every DB_REP_CONF_* / DB_REPMGR_CONF_* flag through set_config then
  *	get_config, before AND after env open.  __rep_get_config is never
- *	called by the Tcl suite at all; __rep_set_config's !REP_ON(env)
- *	(pre-open) half and its REP_ON(env) half are different code paths and
+ *	called by the Tcl suite at all; __rep_set_config's !env_rep_on(env)
+ *	(pre-open) half and its env_rep_on(env) half are different code paths and
  *	both matter.
  */
 static void rep_config_roundtrip(dbenv, opened) DB_ENV *dbenv;
@@ -635,7 +635,7 @@ static void unconfigured_env_rejects()
 
 /*
  *	Every rep knob set + read back on a handle that has NOT been opened.
- *	Each setter has a distinct !REP_ON(env) arm that stores into the
+ *	Each setter has a distinct !env_rep_on(env) arm that stores into the
  *	DB_REP handle instead of the shared region -- half of every setter.
  */
 static void pre_open_knobs()
@@ -755,7 +755,7 @@ char *argv[];
 
     printf("cov_rep_api: replication + repmgr config/query surface\n");
 
-    /* --- 1. Knobs on an unopened handle (the !REP_ON half of each). */
+    /* --- 1. Knobs on an unopened handle (the !env_rep_on half of each). */
     printf("1. pre-open rep/repmgr knobs\n");
     pre_open_knobs();
 
@@ -782,7 +782,7 @@ char *argv[];
         (void)dbenv->close(dbenv, 0);
         return 2;
     }
-    /* Post-open: the REP_ON(env) half of every setter/getter. */
+    /* Post-open: the env_rep_on(env) half of every setter/getter. */
     rep_config_roundtrip(dbenv, 1);
     rep_scalar_knobs(dbenv);
     /* A base-API app must be refused the repmgr entry points. */

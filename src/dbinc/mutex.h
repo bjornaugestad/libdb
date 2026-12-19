@@ -10,6 +10,8 @@
 #ifndef _DB_MUTEX_H_
 #define _DB_MUTEX_H_
 
+#include "dbinc/db_env.h"
+
 /* The inlined trylock calls need access to the details of mutexes. */
 #include "dbinc/mutex_int.h"
 
@@ -109,7 +111,7 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
 {
     int ret;
     DB_MUTEX *mutexp;
-    if (!MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
     mutexp = MUTEXP_SET(env, mutex);
     if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
@@ -131,7 +133,7 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
 {
     int ret;
     DB_MUTEX *mutexp;
-    if (!MUTEX_ON(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
+    if (!env_mutex_on(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
     mutexp = MUTEXP_SET(env, mutex);
     if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))

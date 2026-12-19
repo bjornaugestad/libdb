@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
 #include "dbinc/btree.h"
@@ -309,7 +310,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
                 f_set(&dbp->flags, DB_AM_CHKSUM);
             memcpy(&tmpflags, &meta->encrypt_alg, sizeof(uint8_t));
             if (tmpflags != 0) {
-                if (!CRYPTO_ON(dbp->env)) {
+                if (!env_crypto_on(dbp->env)) {
                     __db_errx(env, DB_STR("0667", "Attempt to upgrade an encrypted database "
                                                   "without providing a password."));
                     ret = EINVAL;

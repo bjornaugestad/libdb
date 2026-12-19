@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 #include "dbinc/db_page.h"
@@ -82,7 +83,7 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
         return EINVAL;
     }
 
-    if (flags_isset(flags, DB_MULTIVERSION) && !TXN_ON(env)) {
+    if (flags_isset(flags, DB_MULTIVERSION) && !env_txn_on(env)) {
         __db_errx(env, DB_STR("3036", "DB_MPOOLFILE->open: DB_MULTIVERSION requires transactions"));
         return EINVAL;
     }

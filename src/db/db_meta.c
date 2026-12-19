@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
@@ -969,7 +970,7 @@ int __db_lprint(DBC *dbc)
     dbp = dbc->dbp;
     env = dbp->env;
 
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         req.op = DB_LOCK_DUMP;
         (void)__lock_vec(env, dbc->locker, 0, &req, 1, NULL);
     }
@@ -995,7 +996,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
      * We do not always check if we're configured for locking before
      * calling __db_lget to acquire the lock.
      */
-    if (CDB_LOCKING(env) || !LOCKING_ON(env) || f_isset(dbc->flags, DBC_DONTLOCK) ||
+    if (env_cdb_locking(env) || !env_locking_on(env) || f_isset(dbc->flags, DBC_DONTLOCK) ||
         (f_isset(dbc->flags, DBC_RECOVER) && (action != LCK_ROLLBACK || IS_REP_CLIENT(env))) ||
         (action != LCK_ALWAYS && f_isset(dbc->flags, DBC_OPD))) {
         lock_init(&(*lockp));

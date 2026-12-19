@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
 #include "dbinc/btree.h"
@@ -156,7 +157,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
              * -- we can get it from there as necessary,
              * and it saves having two copies.
             */
-            if (LOCKING_ON(env) && (ret = __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
+            if (env_locking_on(env) && (ret = __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
                 return ret;
         } else
             MAKE_INMEM(dbp);
@@ -256,7 +257,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
         lock_isset(&dbp->handle_lock)) {
         if (IS_REAL_TXN(txn))
             ret = __txn_lockevent(env, txn, dbp, &dbp->handle_lock, dbp->locker);
-        else if (LOCKING_ON(env) && !f2_isset(dbp, DB2_AM_EXCL))
+        else if (env_locking_on(env) && !f2_isset(dbp, DB2_AM_EXCL))
             /*
              * Trade write handle lock for read handle lock,
              * unless this is an exclusive database handle.
@@ -438,7 +439,7 @@ chk_retry:
 #endif
 
         /* Now that we're decrypted, we can check LSN. */
-        if (LOGGING_ON(env) && !flags_isset(flags, DB_CHK_NOLSN)) {
+        if (env_logging_on(env) && !flags_isset(flags, DB_CHK_NOLSN)) {
             /*
          * This gets called both before and after swapping, so we
          * need to check ourselves.  If we already swapped it above,
@@ -510,7 +511,7 @@ swap_retry:
          * not yet initialized.
          */
         if (f_isset(dbp->flags, DB_AM_SUBDB) &&
-            ((IS_RECOVERING(env) && f_isset((env->env_lg_handle)->flags, DBLOG_FORCE_OPEN)) ||
+            ((env_is_recovering(env) && f_isset((env->env_lg_handle)->flags, DBLOG_FORCE_OPEN)) ||
              meta->pgno != PGNO_INVALID))
             return ENOENT;
 
@@ -629,7 +630,7 @@ int __db_reopen(DBC *arg_dbc)
      * requester does not have a transaction, create one.
      */
 
-    if (TXN_ON(dbp->env) && (txn = dbc->txn) == NULL) {
+    if (env_txn_on(dbp->env) && (txn = dbc->txn) == NULL) {
         if ((ret = __txn_begin(dbp->env, dbc->thread_info, NULL, &txn, 0)) != 0)
             return ret;
         ret = __db_cursor(dbp, dbc->thread_info, txn, &dbc, 0);

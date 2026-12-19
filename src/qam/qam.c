@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -642,7 +643,7 @@ retry: /* Update the record number. */
                 }
                 flags = DB_FIRST;
 
-                if (CDB_LOCKING(env)) {
+                if (env_cdb_locking(env)) {
                     /* Drop the metapage before we wait. */
                     ret = __memp_fput(mpf, dbc->thread_info, meta, dbc->priority);
                     meta = NULL;

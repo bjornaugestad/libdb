@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
@@ -448,8 +449,8 @@ int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
      * should not be reused
      */
     DB_REP *db_rep = env->env_rep_handle;
-    int push = (!f_isset(dbp->flags, DB_AM_RECOVER) || IS_RECOVERING(env)) &&
-           (!REP_ON(env) || ((REP *)db_rep->region)->gen == dbp->fid_gen);
+    int push = (!f_isset(dbp->flags, DB_AM_RECOVER) || env_is_recovering(env)) &&
+           (!env_rep_on(env) || ((REP *)db_rep->region)->gen == dbp->fid_gen);
 
     return (__dbreg_revoke_id_int(dbp->env, dbp->log_filename, have_lock, push, force_id));
 }

@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
 #include "dbinc/log.h"
@@ -610,7 +611,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     hdrsize = HDR_NORMAL_SZ;
     is_hmac = 0;
     recsize = sizeof(LOGP);
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         hdrsize = HDR_CRYPTO_SZ;
         recsize += db_cipher->adj_size(recsize);
         is_hmac = 1;
@@ -652,7 +653,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     }
 
     if (LOG_SWAPPED(env))
-        __log_hdrswap(hdr, CRYPTO_ON(env));
+        __log_hdrswap(hdr, env_crypto_on(env));
 
     /*
      * Now we have to validate the persistent record.  We have
@@ -677,7 +678,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
      *	- They're reading a current, encrypted log file
      *	  .  We'll fail the magic number check (it is encrypted).
      */
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         /*
          * If we are trying to decrypt an unencrypted log
          * we can only detect that by having an unreasonable
@@ -777,7 +778,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
      * location.
      */
 #ifdef HAVE_LOG_CHECKSUM
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         /*
          * We might have to declare a checksum failure here, if:
          * - the checksum verified only by ignoring the header, and
@@ -1396,7 +1397,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
      * don't even bother checking: in that case we can always overwrite old
      * log records, because we're never going to abort.
      */
-    while (TXN_ON(env) && RINGBUF_LEN(lp, lp->b_off, lp->a_off) <= len) {
+    while (env_txn_on(env) && RINGBUF_LEN(lp, lp->b_off, lp->a_off) <= len) {
         old_active_lsn = lp->active_lsn;
         active_lsn = lp->lsn;
 

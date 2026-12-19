@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
@@ -115,7 +116,7 @@ int __memp_fput(DB_MPOOLFILE *dbmfp, DB_THREAD_INFO *ip, void *pgaddr, DB_CACHE_
         (uint8_t *)pgaddr <= (uint8_t *)dbmfp->addr + dbmfp->len)
         return 0;
 
-    DB_ASSERT(env, IS_RECOVERING(env) || bhp->pgno <= mfp->last_pgno || f16_isset((bhp)->flags, BH_FREED) ||
+    DB_ASSERT(env, env_is_recovering(env) || bhp->pgno <= mfp->last_pgno || f16_isset((bhp)->flags, BH_FREED) ||
                        !SH_CHAIN_SINGLETON(bhp, vc));
 #ifdef DIAGNOSTIC
     /*

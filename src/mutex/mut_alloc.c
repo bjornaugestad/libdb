@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include <stddef.h>
 
 /*
@@ -42,7 +43,7 @@ int __mutex_alloc(ENV *env, int alloc_id, uint32_t flags, db_mutex_t *indxp)
      * If we have a region in which to allocate the mutexes, lock it and
      * do the allocation.
      */
-    if (!MUTEX_ON(env)) {
+    if (!env_mutex_on(env)) {
         __db_errx(env, DB_STR("2033", "Mutex allocated before mutex region."));
         return (__env_panic(env, EINVAL));
     }
@@ -179,7 +180,7 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
      *
      * If the mutex has never been configured, we're done.
      */
-    if (!MUTEX_ON(env) || *indxp == MUTEX_INVALID)
+    if (!env_mutex_on(env) || *indxp == MUTEX_INVALID)
         return 0;
 
     /*

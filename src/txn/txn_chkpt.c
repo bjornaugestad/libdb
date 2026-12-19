@@ -43,6 +43,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
@@ -108,7 +109,7 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
      * truncation due to syncup.
      */
     if (IS_REP_CLIENT(env)) {
-        if (MPOOL_ON(env) && (ret = __memp_sync(env, DB_SYNC_CHECKPOINT, NULL)) != 0) {
+        if (env_mpool_on(env) && (ret = __memp_sync(env, DB_SYNC_CHECKPOINT, NULL)) != 0) {
             __db_err(env, ret, DB_STR("4518", "txn_checkpoint: failed to flush the buffer cache"));
             return ret;
         }
@@ -131,7 +132,7 @@ int __txn_checkpoint(ENV *env, uint32_t kbytes, uint32_t minutes, uint32_t flags
      * reclaim SIREAD markers left by committed snapshot-safe readers whose
      * snapshots are no longer visible to any active reader.  Best effort.
      */
-    if (LOCKING_ON(env))
+    if (env_locking_on(env))
         (void)__lock_sicleanup(env);
 
     if ((region->mtx_ckp) != MUTEX_INVALID && mutex_lock(env, region->mtx_ckp, __FILE__, __LINE__) != 0)
@@ -228,7 +229,7 @@ do_ckp:
      * clients can start flushing their cache in preparation for the
      * arrival of the checkpoint record.
      */
-    if (LOGGING_ON(env) && IS_REP_MASTER(env)) {
+    if (env_logging_on(env) && IS_REP_MASTER(env)) {
 #ifdef HAVE_REPLICATION_THREADS
         /*
          * If repmgr is configured in the shared environment, but no
@@ -251,7 +252,7 @@ do_ckp:
     }
 
     /* Flush the cache. */
-    if (MPOOL_ON(env) &&
+    if (env_mpool_on(env) &&
         (ret = __memp_sync_int(env, NULL, 0, DB_SYNC_CHECKPOINT, NULL, NULL)) != 0) {
         __db_err(env, ret, DB_STR("4519", "txn_checkpoint: failed to flush the buffer cache"));
         goto err;
@@ -269,7 +270,7 @@ do_ckp:
      * same __txn_remove_buffer free path -- so it can never free a version
      * any live reader's snapshot can still see.  Best effort.
      */
-    if (MPOOL_ON(env))
+    if (env_mpool_on(env))
         (void)__memp_purge_obsolete(env);
 
     /*
@@ -286,7 +287,7 @@ do_ckp:
      * take a long time to run.
      */
 #ifndef CONFIG_TEST
-    if (LOGGING_ON(env) && IS_REP_MASTER(env) && env->env_rep_handle->send != NULL &&
+    if (env_logging_on(env) && IS_REP_MASTER(env) && env->env_rep_handle->send != NULL &&
         !flags_isset(flags, DB_CKP_INTERNAL) && env->env_rep_handle->region->chkpt_delay != 0)
         __os_yield(env, 0, env->env_rep_handle->region->chkpt_delay);
 #endif
@@ -294,9 +295,9 @@ do_ckp:
     /*
      * Because we can't be a replication client here, and because
      * recovery (somewhat unusually) calls txn_checkpoint and expects
-     * it to write a log message, LOGGING_ON is the correct macro here.
+     * it to write a log message, env_logging_on is the correct macro here.
      */
-    if (LOGGING_ON(env)) {
+    if (env_logging_on(env)) {
         TXN_SYSTEM_LOCK(env);
         last_ckp = region->last_ckp;
         TXN_SYSTEM_UNLOCK(env);
@@ -316,7 +317,7 @@ do_ckp:
          * stay as DBREG_CHKPNT.
          */
         op = DBREG_CHKPNT;
-        if (!IS_RECOVERING(env))
+        if (!env_is_recovering(env))
             logflags |= DB_FLUSH;
         else if (region->stat.st_nrestores == 0)
             op = DBREG_RCLOSE;
@@ -395,13 +396,13 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
      * 64-bit atomic, which would touch DB_LSN handling everywhere.
      */
     TXN_SYSTEM_LOCK(env);
-    if (f_isset(region->flags, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
+    if (f_isset(region->flags, TXN_REGION_LATCHSPLIT) && env_logging_on(env))
         LOG_SYSTEM_LOCK(env);
     SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
     if (td->begin_lsn.file != 0 && td->begin_lsn.offset != 0 &&
         LOG_COMPARE(&td->begin_lsn, lsnp) < 0)
         *lsnp = td->begin_lsn;
-    if (f_isset(region->flags, TXN_REGION_LATCHSPLIT) && LOGGING_ON(env))
+    if (f_isset(region->flags, TXN_REGION_LATCHSPLIT) && env_logging_on(env))
         LOG_SYSTEM_UNLOCK(env);
     TXN_SYSTEM_UNLOCK(env);
 

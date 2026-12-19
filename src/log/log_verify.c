@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/fop.h"
@@ -24,7 +25,7 @@
 
 #include "dbinc/log_verify.h"
 
-#define FIRST_OFFSET(env) (sizeof(LOGP) + (CRYPTO_ON(env) ? HDR_CRYPTO_SZ : HDR_NORMAL_SZ))
+#define FIRST_OFFSET(env) (sizeof(LOGP) + (env_crypto_on(env) ? HDR_CRYPTO_SZ : HDR_NORMAL_SZ))
 
 static int __env_init_verify(ENV *, uint32_t, DB_DISTAB *);
 

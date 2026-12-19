@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
@@ -794,7 +795,7 @@ int __lock_sireap_lockers(ENV *env)
     DB_LOCKER *sh_locker, *next_locker;
     uint32_t s;
 
-    if (!LOCKING_ON(env))
+    if (!env_locking_on(env))
         return 0;
     DB_LOCKTAB *lt = env->env_lk_handle;
     DB_LOCKREGION *region = lt->reginfo.primary;

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
@@ -116,7 +117,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
 
     rtd = (TXN_DETAIL *)txn->td;
     int ret = 0;
-    if (TXN_ON(env))
+    if (env_txn_on(env))
         TXN_SYSTEM_LOCK(env);
     for (newer = SH_CHAIN_NEXT(visible_bhp, vc, __bh); newer != NULL;
          newer = SH_CHAIN_NEXT(newer, vc, __bh)) {
@@ -163,7 +164,7 @@ static int __memp_si_rwconflict(ENV *env, DB_TXN *txn, BH *visible_bhp)
         f_set(&wtd->flags, TXN_DTL_WCONF);
         f_set(&rtd->flags, TXN_DTL_RCONF);
     }
-    if (TXN_ON(env))
+    if (env_txn_on(env))
         TXN_SYSTEM_UNLOCK(env);
     return ret;
 }
@@ -1201,7 +1202,7 @@ alloc: /* Allocate a new buffer header and data space. */
      * that is ok as well.
      */
     DB_ASSERT(env,
-              IS_RECOVERING(env) || bhp->pgno <= mfp->last_pgno || !SH_CHAIN_SINGLETON(bhp, vc));
+              env_is_recovering(env) || bhp->pgno <= mfp->last_pgno || !SH_CHAIN_SINGLETON(bhp, vc));
 
 #ifdef DIAGNOSTIC
     /* Update the file's pinned reference count. */

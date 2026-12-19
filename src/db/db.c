@@ -48,6 +48,7 @@
 #include <stddef.h>
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
 #include "dbinc/btree.h"
@@ -165,7 +166,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
     modify = (!f_isset(mdbp->flags, DB_AM_RDONLY) && (action != MU_OPEN || flags_isset(flags, DB_CREATE))) ? 1 : 0;
 
     if ((ret = __db_cursor(mdbp, ip, txn, &dbc,
-                           (CDB_LOCKING(env) && modify) ? DB_WRITECURSOR : 0)) != 0)
+                           (env_cdb_locking(env) && modify) ? DB_WRITECURSOR : 0)) != 0)
         return ret;
 
     /*
@@ -254,7 +255,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
          * for the existence of newname;  it shouldn't appear under
          * us since we hold the metadata lock.
          */
-        if ((ret = __db_cursor(mdbp, ip, txn, &ndbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
+        if ((ret = __db_cursor(mdbp, ip, txn, &ndbc, env_cdb_locking(env) ? DB_WRITECURSOR : 0)) != 0)
             goto err;
         DB_SET_DBT(key, newname, strlen(newname));
 
@@ -470,9 +471,9 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      * Set up a bookkeeping entry for this database in the log region,
      * if such a region exists.  Note that even if we're in recovery
      * or a replication client, where we won't log registries, we'll
-     * still need an FNAME struct, so LOGGING_ON is the correct macro.
+     * still need an FNAME struct, so env_logging_on is the correct macro.
      */
-    if (LOGGING_ON(env) && (!f_isset(dbp->flags, DB_AM_INMEM) || dname == NULL) &&
+    if (env_logging_on(env) && (!f_isset(dbp->flags, DB_AM_INMEM) || dname == NULL) &&
         (ret = __env_dbreg_setup(dbp, txn, fname, dname, id)) != 0)
         return ret;
 
@@ -568,12 +569,12 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
         ftype = f_isset(dbp->flags, DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM) ? DB_FTYPE_SET
                                                                         : DB_FTYPE_NOTSET;
         clear_len =
-            CRYPTO_ON(env) ? (dbp->pgsize != 0 ? dbp->pgsize : DB_CLEARLEN_NOTSET) : DB_PAGE_DB_LEN;
+            env_crypto_on(env) ? (dbp->pgsize != 0 ? dbp->pgsize : DB_CLEARLEN_NOTSET) : DB_PAGE_DB_LEN;
         break;
     case DB_HASH:
         ftype = DB_FTYPE_SET;
         clear_len =
-            CRYPTO_ON(env) ? (dbp->pgsize != 0 ? dbp->pgsize : DB_CLEARLEN_NOTSET) : DB_PAGE_DB_LEN;
+            env_crypto_on(env) ? (dbp->pgsize != 0 ? dbp->pgsize : DB_CLEARLEN_NOTSET) : DB_PAGE_DB_LEN;
         break;
     case DB_QUEUE:
         ftype = f_isset(dbp->flags, DB_AM_SWAP | DB_AM_ENCRYPT | DB_AM_CHKSUM) ? DB_FTYPE_SET
@@ -891,7 +892,7 @@ never_opened:
      * record that represents the close.  In this case, we put off
      * actually closing the dbp until we've performed the abort.
      */
-    if (!reuse && LOGGING_ON(dbp->env) && dbp->log_filename != NULL) {
+    if (!reuse && env_logging_on(dbp->env) && dbp->log_filename != NULL) {
         /*
          * Discard the log file id, if any.  We want to log the close
          * if and only if this is not a recovery dbp or a client dbp,
@@ -1040,7 +1041,7 @@ never_opened:
      * If this is a temporary file (un-named in-memory file), then
      * discard the locker ID allocated as the fileid.
      */
-    if (LOCKING_ON(env) && f_isset(dbp->flags, DB_AM_INMEM) && !dbp->preserve_fid &&
+    if (env_locking_on(env) && f_isset(dbp->flags, DB_AM_INMEM) && !dbp->preserve_fid &&
         *(uint32_t *)dbp->fileid != DB_LOCK_INVALIDID) {
         t_ret = __lock_getlocker(env->env_lk_handle, *(uint32_t *)dbp->fileid, 0, &locker);
         if (t_ret == 0)
@@ -1226,7 +1227,7 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
     DBT page_dbt;
     DB_LSN new_lsn;
 
-    if (!LOGGING_ON(dbp->env) || txn == NULL)
+    if (!env_logging_on(dbp->env) || txn == NULL)
         return 0;
 
     memset(&page_dbt, 0, sizeof(page_dbt));

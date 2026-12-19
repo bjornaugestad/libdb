@@ -13,6 +13,8 @@
 #ifndef _DB_REP_H_
 #define _DB_REP_H_
 
+#include "dbinc/db_env.h"
+
 #include <stdatomic.h>
 #include "dbinc_auto/rep_automsg.h"
 
@@ -624,15 +626,15 @@ struct __rep_waiter {
 
 #define IN_INTERNAL_INIT(R) ((R)->sync_state == SYNC_LOG || (R)->sync_state == SYNC_PAGE)
 
-#define IS_REP_MASTER(env) (REP_ON(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_MASTER))
+#define IS_REP_MASTER(env) (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_MASTER))
 
-#define IS_REP_CLIENT(env) (REP_ON(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_CLIENT))
+#define IS_REP_CLIENT(env) (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_CLIENT))
 
 #define IS_REP_STARTED(env)                                                                        \
-    (REP_ON(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_START_CALLED))
+    (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_START_CALLED))
 
 #define IS_USING_LEASES(env)                                                                       \
-    (REP_ON(env) && fld_isset(((env)->env_rep_handle->region)->config, REP_C_LEASE))
+    (env_rep_on(env) && fld_isset(((env)->env_rep_handle->region)->config, REP_C_LEASE))
 
 #define IS_CLIENT_PGRECOVER(env)                                                                   \
     (IS_REP_CLIENT(env) && (((env)->env_rep_handle->region)->sync_state == SYNC_PAGE))
@@ -647,7 +649,7 @@ struct __rep_waiter {
     ((env)->env_rep_handle->region->flags != 0 || (env)->env_rep_handle->region->elect_flags != 0 ||       \
      (env)->env_rep_handle->region->lockout_flags != 0)
 
-#define IS_ENV_REPLICATED(env) (REP_ON(env) && REP_FLAGS_SET(env))
+#define IS_ENV_REPLICATED(env) (env_rep_on(env) && REP_FLAGS_SET(env))
 
 /*
  * Update the temporary log archive block timer.
@@ -959,7 +961,7 @@ static inline void inputq_init(struct __repmgr_q_header *head)
  *   5. A timeout value is configured for one of the repmgr timeouts.
  */
 #define APP_IS_REPMGR(env)                                                                         \
-    (REP_ON(env) ? f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_REPMGR)                            \
+    (env_rep_on(env) ? f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_REPMGR)                            \
                  : f_isset(((env)->env_rep_handle)->flags, DBREP_APP_REPMGR))
 
 /*
@@ -968,7 +970,7 @@ static inline void inputq_init(struct __repmgr_q_header *head)
  *      function.
  */
 #define APP_IS_BASEAPI(env)                                                                        \
-    (REP_ON(env) ? f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_BASEAPI)                           \
+    (env_rep_on(env) ? f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_BASEAPI)                           \
                  : f_isset(((env)->env_rep_handle)->flags, DBREP_APP_BASEAPI))
 
 /*
@@ -977,7 +979,7 @@ static inline void inputq_init(struct __repmgr_q_header *head)
  */
 #define APP_SET_REPMGR(env)                                                                        \
     do {                                                                                           \
-        if (REP_ON(env)) {                                                                         \
+        if (env_rep_on(env)) {                                                                         \
             ENV_ENTER(env, ip);                                                                    \
             REP_SYSTEM_LOCK(env);                                                                  \
             if (!f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_BASEAPI))                            \
@@ -989,7 +991,7 @@ static inline void inputq_init(struct __repmgr_q_header *head)
     } while (0)
 #define APP_SET_BASEAPI(env)                                                                       \
     do {                                                                                           \
-        if (REP_ON(env)) {                                                                         \
+        if (env_rep_on(env)) {                                                                         \
             ENV_ENTER(env, ip);                                                                    \
             REP_SYSTEM_LOCK(env);                                                                  \
             if (!f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_REPMGR))                             \

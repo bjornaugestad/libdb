@@ -467,47 +467,13 @@ typedef enum {
 } APPNAME;
 
 /*
- * A set of macros to check if various functionality has been configured.
- *
- * ALIVE_ON	The is_alive function is configured.
- * CDB_LOCKING	CDB product locking.
- * CRYPTO_ON	Security has been configured.
- * LOCKING_ON	Locking has been configured.
- * LOGGING_ON	Logging has been configured.
- * MUTEX_ON	Mutexes have been configured.
- * MPOOL_ON	Memory pool has been configured.
- * REP_ON	Replication has been configured.
- * TXN_ON	Transactions have been configured.
- *
- * REP_ON is more complex than most: if the BDB library was compiled without
- * replication support, ENV->rep_handle will be NULL; if the BDB library has
- * replication support, but it was not configured, the region reference will
- * be NULL.
- */
-#define	ALIVE_ON(env)		((env)->env_dbenv->is_alive != NULL)
-#define	CDB_LOCKING(env)	env_isset_flags((env), ENV_CDB)
-#define	CRYPTO_ON(env)		((env)->env_crypto_handle != NULL)
-#define	LOCKING_ON(env)		((env)->env_lk_handle != NULL)
-#define	LOGGING_ON(env)		((env)->env_lg_handle != NULL)
-#define	MPOOL_ON(env)		((env)->env_mp_handle != NULL)
-#define	MUTEX_ON(env)		((env)->env_mutex_handle != NULL)
-#define	REP_ON(env)							\
-    ((env)->env_rep_handle != NULL && (env)->env_rep_handle->region != NULL)
-#define	TXN_ON(env)		((env)->env_tx_handle != NULL)
-
-/*
  * STD_LOCKING	Standard locking, that is, locking was configured and CDB
  *		was not.  We do not do locking in off-page duplicate trees,
  *		so we check for that in the cursor first.
  */
 #define	STD_LOCKING(dbc)						\
     (!f_isset((dbc)->flags, DBC_OPD) &&					\
-        !CDB_LOCKING((dbc)->env) && LOCKING_ON((dbc)->env))
-
-/*
- * IS_RECOVERING: The system is running recovery.
- */
-#define	IS_RECOVERING(env) (LOGGING_ON(env) && f_isset(((env)->env_lg_handle)->flags, DBLOG_RECOVER))
+        !env_cdb_locking((dbc)->env) && env_locking_on((dbc)->env))
 
 /* Initialization methods are often illegal before/after open is called. */
 #define	ENV_ILLEGAL_AFTER_OPEN(env, name)				\
@@ -921,7 +887,7 @@ typedef struct __dbpginfo {
  * already in the log, even though we have a fully functional log system.
  */
 #define	DBENV_LOGGING(env)						\
-    (LOGGING_ON(env) && !IS_REP_CLIENT(env) && (!IS_RECOVERING(env)))
+    (env_logging_on(env) && !IS_REP_CLIENT(env) && (!env_is_recovering(env)))
 
 /*
  * Test if we need to log a change.  By default, we don't log operations without
@@ -933,9 +899,7 @@ typedef struct __dbpginfo {
  * thus DBC_LOGGING may be false for a particular dbc even when DBENV_LOGGING
  * is true.
  *
- * We explicitly use LOGGING_ON/IS_REP_CLIENT here because we don't want to pull
- * in the log headers, which IS_RECOVERING (and thus DBENV_LOGGING) rely on, and
- * because DBC_RECOVER should be set anytime IS_RECOVERING would be true.
+ * DBC_RECOVER should be set anytime env_is_recovering() is true.
  *
  * If we're not in recovery (master - doing an abort or a client applying
  * a txn), then a client's only path through here is on an internal
@@ -946,7 +910,7 @@ typedef struct __dbpginfo {
 #define	DBC_LOGGING(dbc)	__dbc_logging(dbc)
 #else
 #define	DBC_LOGGING(dbc)						\
-    ((dbc)->txn != NULL && LOGGING_ON((dbc)->env) &&		\
+    ((dbc)->txn != NULL && env_logging_on((dbc)->env) &&		\
         !f_isset(((dbc))->flags, DBC_RECOVER) && !IS_REP_CLIENT((dbc)->env))
 #endif
 

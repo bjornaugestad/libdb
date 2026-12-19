@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
@@ -37,7 +38,7 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
      * ENV->failchk requires self and is-alive functions.  We
      * have a default self function, but no is-alive function.
      */
-    if (!ALIVE_ON(env)) {
+    if (!env_alive_on(env)) {
         __db_errx(env, DB_STR("1503", "DB_ENV->failchk requires DB_ENV->is_alive be configured"));
         return EINVAL;
     }
@@ -78,10 +79,10 @@ int __env_failchk_int(DB_ENV *dbenv)
     if (ret != 0)
         goto err;
 
-    if (LOCKING_ON(env) && (ret = __lock_failchk(env)) != 0)
+    if (env_locking_on(env) && (ret = __lock_failchk(env)) != 0)
         goto err;
 
-    if (TXN_ON(env) && ((ret = __txn_failchk(env)) != 0 || (ret = __dbreg_failchk(env)) != 0))
+    if (env_txn_on(env) && ((ret = __txn_failchk(env)) != 0 || (ret = __dbreg_failchk(env)) != 0))
         goto err;
 
     ret = __memp_failchk(env);
@@ -89,7 +90,7 @@ int __env_failchk_int(DB_ENV *dbenv)
         goto err;
 
 #ifdef HAVE_REPLICATION_THREADS
-    if (REP_ON(env) && (ret = __repmgr_failchk(env)) != 0)
+    if (env_rep_on(env) && (ret = __repmgr_failchk(env)) != 0)
         goto err;
 #endif
 
@@ -116,7 +117,7 @@ size_t __env_thread_size(ENV *env, size_t other_alloc)
         size = dbenv->thr_init * __env_alloc_size(sizeof(DB_THREAD_INFO));
         if (max < dbenv->thr_init)
             max = dbenv->thr_init;
-    } else if (max == 0 && ALIVE_ON(env)) {
+    } else if (max == 0 && env_alive_on(env)) {
         if ((max = dbenv->tx_init) == 0) {
             /*
              * They want thread tracking, but don't say how much.
@@ -181,7 +182,7 @@ int __env_thread_init(ENV *env, int during_creation)
     if (renv->thread_off == INVALID_ROFF) {
         if (dbenv->thr_max == 0) {
             env->env_thr_hashtab = NULL;
-            if (ALIVE_ON(env)) {
+            if (env_alive_on(env)) {
                 __db_errx(env, DB_STR("1504",
                                       "is_alive method specified but no thread region allocated"));
                 return EINVAL;
@@ -392,7 +393,7 @@ int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
         if (thread->thr_count >= thread->thr_max) {
             SH_TAILQ_FOREACH(ip, &htab[indx], dbth_links, __db_thread_info)
             if (ip->dbth_state == THREAD_SLOT_NOT_IN_USE ||
-                (ip->dbth_state == THREAD_OUT && ALIVE_ON(env) &&
+                (ip->dbth_state == THREAD_OUT && env_alive_on(env) &&
                  !dbenv->is_alive(dbenv, ip->dbth_pid, ip->dbth_tid, 0)))
                 break;
 

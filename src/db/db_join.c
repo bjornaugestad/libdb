@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_join.h"
 #include "dbinc/btree.h"
@@ -348,7 +349,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     save_flags = flags;
 
     if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
-        if (!LOCKING_ON(env))
+        if (!env_locking_on(env))
             return (__db_fnl(env, "DBC->get"));
         flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW);
     }

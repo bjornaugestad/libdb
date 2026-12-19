@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -83,7 +84,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
     if (!flags_isset(flags, DB_STAT_SUBSYSTEM))
         return 0;
 
-    if (LOGGING_ON(env)) {
+    if (env_logging_on(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         ret = __log_stat_print(env, flags);
         if (ret != 0)
@@ -95,21 +96,21 @@ static int __env_stat_print(ENV *env, uint32_t flags)
             return ret;
     }
 
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         ret = __lock_stat_print(env, flags);
         if (ret != 0)
             return ret;
     }
 
-    if (MPOOL_ON(env)) {
+    if (env_mpool_on(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         ret = __memp_stat_print(env, flags);
         if (ret != 0)
             return ret;
     }
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         ret = __rep_stat_print(env, flags);
         if (ret != 0)
@@ -121,7 +122,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
 #endif
     }
 
-    if (TXN_ON(env)) {
+    if (env_txn_on(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         ret = __txn_stat_print(env, flags);
         if (ret != 0)
@@ -133,7 +134,7 @@ static int __env_stat_print(ENV *env, uint32_t flags)
      * clear out the mutex counters and we want to see them in
      * the context of the other subsystems first.
      */
-    if (MUTEX_ON(env)) {
+    if (env_mutex_on(env)) {
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         ret = __mutex_stat_print(env, flags);
         if (ret != 0)

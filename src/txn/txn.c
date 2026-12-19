@@ -48,6 +48,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
 #include "dbinc/db_page.h"
@@ -303,7 +304,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
          * begin (and allocate more).  No region lock is held here, so
          * __lock_sicleanup's txn-system-lock-first ordering is respected.
          */
-        if (parent == NULL && LOCKING_ON(env)) {
+        if (parent == NULL && env_locking_on(env)) {
             DB_LOCKREGION *lkreg = env->env_lk_handle->reginfo.primary;
             /*
              * The sweep fires when live SIREAD markers pass
@@ -340,7 +341,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
      *
      * Also, ignore requests for DB_TXN_BULK if replication is enabled.
      */
-    if (flags_isset(flags, DB_TXN_BULK) && parent == NULL && !REP_ON(txn->mgrp->env))
+    if (flags_isset(flags, DB_TXN_BULK) && parent == NULL && !env_rep_on(txn->mgrp->env))
         f_set(&txn->flags, TXN_BULK);
 
     ret = __txn_begin_int(txn);
@@ -354,7 +355,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
         SH_TAILQ_INSERT_HEAD(&ptd->kids, td, klinks, __txn_detail);
     }
 
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         region = env->env_lk_handle->reginfo.primary;
         if (parent != NULL) {
             ret = __lock_inherit_timeout(env, parent->locker, txn->locker);
@@ -413,10 +414,10 @@ int __txn_recycle_id(ENV *env, int locked)
     free(ids);
 
     /*
-     * Check LOGGING_ON rather than DBENV_LOGGING as we want to emit this
+     * Check env_logging_on rather than DBENV_LOGGING as we want to emit this
      * record at the end of recovery.
      */
-    if (LOGGING_ON(env)) {
+    if (env_logging_on(env)) {
         if (locked)
             TXN_SYSTEM_UNLOCK(env);
         ret = __txn_recycle_log(env, NULL, &null_lsn, 0, region->last_txnid + 1, region->cur_maxid);
@@ -582,7 +583,7 @@ static int __txn_begin_int(DB_TXN *txn)
     txn->td = td;
 
     /* Allocate a locker for this txn. */
-    if (LOCKING_ON(env) && (ret = __lock_getlocker(env->env_lk_handle, id, 1, &txn->locker)) != 0)
+    if (env_locking_on(env) && (ret = __lock_getlocker(env->env_lk_handle, id, 1, &txn->locker)) != 0)
         goto err;
 
     /* SSI: link the locker to its transaction detail. */
@@ -603,7 +604,7 @@ static int __txn_begin_int(DB_TXN *txn)
     txn->set_timeout = __txn_set_timeout;
 
     /* We can't call __txn_set_priority until txn->td is set. */
-    if (LOCKING_ON(env) &&
+    if (env_locking_on(env) &&
         (ret = __txn_set_priority(txn, txn->parent == NULL ? TXN_PRIORITY_DEFAULT
                                                            : txn->parent->locker->priority)) != 0)
         goto err;
@@ -615,7 +616,7 @@ static int __txn_begin_int(DB_TXN *txn)
      * maximal grandparent in the lock table for deadlock detection.
      */
     if (txn->parent != NULL) {
-        if (LOCKING_ON(env) &&
+        if (env_locking_on(env) &&
             (ret = __lock_addfamilylocker(env, txn->parent->txnid, txn->txnid,
                                           f_isset((txn->parent)->flags, TXN_FAMILY))) != 0)
             goto err;
@@ -732,7 +733,7 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
     else if ((ret = __lock_getlocker(env->env_lk_handle, txn->txnid, 0, &txn->locker)) == 0)
         ret = __txn_set_priority(txn, td->priority);
 
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         region = env->env_lk_handle->reginfo.primary;
         if (region->tx_timeout != 0 &&
             (ret = __lock_set_timeout(env, txn->locker, region->tx_timeout, DB_SET_TXN_TIMEOUT)) !=
@@ -815,14 +816,14 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * published for the ordinary path.
      */
     if (f_isset(txn->flags, TXN_SNAPSHOT_SAFE)) {
-        if (TXN_ON(env))
+        if (env_txn_on(env))
             TXN_SYSTEM_LOCK(env);
         int is_pivot = f_isset(td->flags, TXN_DTL_WCONF) && f_isset(td->flags, TXN_DTL_RCONF);
         /* Crash point 1: pivot decided, SICHECKED not yet published. */
         SSI_CRASH_POINT(txn, 1);
         if (!is_pivot)
             f_set(&td->flags, TXN_DTL_SICHECKED);
-        if (TXN_ON(env))
+        if (env_txn_on(env))
             TXN_SYSTEM_UNLOCK(env);
         /* Crash point 2: check done, SICHECKED published. */
         SSI_CRASH_POINT(txn, 2);
@@ -927,7 +928,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
                 goto err;
 
             memset(&request, 0, sizeof(request));
-            if (LOCKING_ON(env)) {
+            if (env_locking_on(env)) {
                 request.op = DB_LOCK_PUT_READ;
                 if (IS_REP_MASTER(env) && !IS_ZERO_LSN(td->last_lsn)) {
                     memset(&list_dbt, 0, sizeof(list_dbt));
@@ -1133,7 +1134,7 @@ static void __txn_build_token(DB_TXN *txn, DB_LSN *lsnp)
 
     /* Marshal the information into external form. */
     uint32_t version = REP_COMMIT_TOKEN_FMT_VERSION;
-    uint32_t gen = REP_ON(env) ? env->env_rep_handle->region->gen : 0;
+    uint32_t gen = env_rep_on(env) ? env->env_rep_handle->region->gen : 0;
     DB_HTONL_COPYOUT(env, bp, version);
     DB_HTONL_COPYOUT(env, bp, gen);
     DB_HTONL_COPYOUT(env, bp, renv->envid);
@@ -1231,7 +1232,7 @@ int __txn_abort(DB_TXN *txn)
             goto undo;
     }
 
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         /* Allocate a locker for this restored txn if necessary. */
         if (txn->locker == NULL &&
             (ret = __lock_getlocker(env->env_lk_handle, txn->txnid, 1, &txn->locker)) != 0)
@@ -1410,7 +1411,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     if ((ret = __txn_doevents(env, txn, TXN_PREPARE, 1)) != 0)
         goto err;
     memset(&request, 0, sizeof(request));
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         request.op = DB_LOCK_PUT_READ;
         if (!IS_ZERO_LSN(td->last_lsn)) {
             memset(&list_dbt, 0, sizeof(list_dbt));
@@ -1708,7 +1709,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
      * deadlock here because we're not acquiring any new locks,
      * so DB_LOCK_DEADLOCK is just as fatal as any other error.
      */
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         /* Allocate a locker for this restored txn if necessary. */
         if (txn->locker == NULL &&
             (ret = __lock_getlocker(env->env_lk_handle, txn->txnid, 1, &txn->locker)) != 0)
@@ -1736,7 +1737,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
      * its own lock domain (LOCK_LOCKERS), independent of TXN_SYSTEM_LOCK, so
      * releasing it here does not change lock ordering.
      */
-    if (LOCKING_ON(env) && (ret = __lock_freelocker(env->env_lk_handle, txn->locker)) != 0)
+    if (env_locking_on(env) && (ret = __lock_freelocker(env->env_lk_handle, txn->locker)) != 0)
         return (__env_panic(env, ret));
 
     TXN_SYSTEM_LOCK(env);
@@ -1939,7 +1940,7 @@ static int __txn_undo(DB_TXN *txn)
     DB_TXNHEAD *txnlist = NULL;
     ret = 0;
 
-    if (!LOGGING_ON(env))
+    if (!env_logging_on(env))
         return 0;
 
     /*
@@ -2052,17 +2053,17 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
      * record in the log buffer and overwrite the commit with an abort
      * and recalculate the checksum.
      */
-    size_t hdrsize = CRYPTO_ON(env) ? HDR_CRYPTO_SZ : HDR_NORMAL_SZ;
+    size_t hdrsize = env_crypto_on(env) ? HDR_CRYPTO_SZ : HDR_NORMAL_SZ;
 
     hdrp = (HDR *)buffer;
     memcpy(&hdr.prev, buffer + SSZ(HDR, prev), sizeof(hdr.prev));
     memcpy(&hdr.len, buffer + SSZ(HDR, len), sizeof(hdr.len));
     if (LOG_SWAPPED(env))
-        __log_hdrswap(&hdr, CRYPTO_ON(env));
+        __log_hdrswap(&hdr, env_crypto_on(env));
     size_t rec_len = hdr.len - hdrsize;
 
     offset = sizeof(uint32_t) + sizeof(uint32_t) + sizeof(DB_LSN);
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         key = db_cipher->mac_key;
         sum_len = DB_MAC_KEY;
         ret = db_cipher->decrypt(env, db_cipher->data, &hdrp->iv[0], buffer + hdrsize,
@@ -2077,14 +2078,14 @@ int __txn_force_abort(ENV *env, uint8_t *buffer)
     opcode = TXN_ABORT;
     LOGCOPY_32(env, bp, &opcode);
 
-    if (CRYPTO_ON(env) && (ret = db_cipher->encrypt(env, db_cipher->data, &hdrp->iv[0],
+    if (env_crypto_on(env) && (ret = db_cipher->encrypt(env, db_cipher->data, &hdrp->iv[0],
                                                     buffer + hdrsize, rec_len)) != 0)
         return (__env_panic(env, ret));
 
 #ifdef HAVE_LOG_CHECKSUM
     __db_chksum(&hdr, buffer + hdrsize, rec_len, key, NULL);
     if (LOG_SWAPPED(env))
-        __log_hdrswap(&hdr, CRYPTO_ON(env));
+        __log_hdrswap(&hdr, env_crypto_on(env));
     memcpy(buffer + SSZA(HDR, chksum), hdr.chksum, sum_len);
 #endif
 
@@ -2134,7 +2135,7 @@ int __txn_reset(ENV *env)
     DB_TXNREGION *region = env->env_tx_handle->reginfo.primary;
     region->last_txnid = TXN_MINIMUM;
 
-    DB_ASSERT(env, LOGGING_ON(env));
+    DB_ASSERT(env, env_logging_on(env));
     return (__txn_recycle_log(env, NULL, &scrap, 0, TXN_MINIMUM, TXN_MAXIMUM));
 }
 
@@ -2204,7 +2205,7 @@ static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_in
      * needed here since the rest of this function only runs in a
      * non-replication env.
      */
-    if (REP_ON(env))
+    if (env_rep_on(env))
         return (__rep_txn_applied(env, ip, commit_info, timeout));
 
     if (commit_info->gen != 0) {

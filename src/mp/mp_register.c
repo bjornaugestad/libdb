@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
@@ -26,7 +27,7 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
 
     ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_register", DB_INIT_MPOOL);
 
-    if (REP_ON(env)) {
+    if (env_rep_on(env)) {
         __db_errx(env,
                   DB_STR_A("3001", "%smethod not permitted when replication is configured", "%s"),
                   "DB_ENV->memp_register: ");

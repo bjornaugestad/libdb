@@ -23,6 +23,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 
 #ifdef DIAGNOSTIC
 
@@ -255,7 +256,7 @@ static int lo_alloc_id(ENV *env, db_mutex_t mutex)
 #ifdef HAVE_STATISTICS
     DB_MUTEX *mutexp;
 
-    if (!MUTEX_ON(env))
+    if (!env_mutex_on(env))
         return 0;
     mutexp = MUTEXP_SET(env, mutex);
     return mutexp->alloc_id;

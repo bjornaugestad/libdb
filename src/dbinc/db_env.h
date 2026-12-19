@@ -1,6 +1,7 @@
 #ifndef _DB_ENV_H_
 #define _DB_ENV_H_
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <time.h>
@@ -176,6 +177,26 @@ uint32_t env_isset_flags(const ENV *env, uint32_t mask);
 void env_set_flags(ENV *env, uint32_t mask);
 
 void env_clear_flags(ENV *env, uint32_t mask);
+
+/* Predicates for configured environment subsystems. */
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
+bool env_alive_on(const ENV *env);
+uint32_t env_cdb_locking(const ENV *env);
+bool env_crypto_on(const ENV *env);
+bool env_locking_on(const ENV *env);
+bool env_logging_on(const ENV *env);
+bool env_mpool_on(const ENV *env);
+bool env_mutex_on(const ENV *env);
+bool env_rep_on(const ENV *env);
+bool env_txn_on(const ENV *env);
+bool env_is_recovering(const ENV *env);
+
+#if defined(__cplusplus)
+}
+#endif
 
 void fdlist_init(struct __fdlist *head);
 

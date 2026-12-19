@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
@@ -326,7 +327,7 @@ int __bam_read_root(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t base_pgn
             (ret = __memp_set_last_pgno(mpf, meta->dbmeta.last_pgno)) != 0)
             goto err;
     } else {
-        DB_ASSERT(dbp->env, IS_RECOVERING(dbp->env) || f_isset(dbp->flags, DB_AM_RECOVER));
+        DB_ASSERT(dbp->env, env_is_recovering(dbp->env) || f_isset(dbp->flags, DB_AM_RECOVER));
     }
 
     /*
@@ -550,7 +551,7 @@ int __bam_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     BTMETA *meta = NULL;
     PAGE *root = NULL;
 
-    if ((ret = __db_cursor(mdbp, ip, txn, &dbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
+    if ((ret = __db_cursor(mdbp, ip, txn, &dbc, env_cdb_locking(env) ? DB_WRITECURSOR : 0)) != 0)
         return ret;
 
     /* Get, and optionally create the metadata page. */

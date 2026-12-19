@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/fop.h"
@@ -508,7 +509,7 @@ int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
      * The log must be flushed before the file is deleted.  We depend on
      * the log record of the last delete to recreate the file if we crash.
      */
-    if (LOGGING_ON(env) && (ret = __log_flush(env, NULL)) != 0)
+    if (env_logging_on(env) && (ret = __log_flush(env, NULL)) != 0)
         goto err;
 
     (void)__memp_set_flags(mpf, DB_MPOOL_UNLINK, 1);

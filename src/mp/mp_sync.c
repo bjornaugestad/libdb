@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 #include "dbinc/os_aio.h"
@@ -495,7 +496,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
      * flushed the log), but in general this will at least avoid any I/O
      * on the log's part.
      */
-    if (LOGGING_ON(env) && (ret = __log_flush(env, NULL)) != 0)
+    if (env_logging_on(env) && (ret = __log_flush(env, NULL)) != 0)
         goto err;
 
     /*

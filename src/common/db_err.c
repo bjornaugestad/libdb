@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -560,7 +561,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
      * an abort may be transactional, but we undo operations
      * outside a transaction since we're aborting.
      */
-    if (IS_RECOVERING(env) || f_isset(dbp->flags, DB_AM_RECOVER))
+    if (env_is_recovering(env) || f_isset(dbp->flags, DB_AM_RECOVER))
         return 0;
 
     /*
@@ -588,7 +589,7 @@ int __db_check_txn(DB *dbp, DB_TXN *txn, DB_LOCKER *assoc_locker, int read_op)
          */
         return 0;
     } else {
-        if (!TXN_ON(env))
+        if (!env_txn_on(env))
             return (__db_not_txn_env(env));
 
         if (!f_isset(dbp->flags, DB_AM_TXN)) {
@@ -715,7 +716,7 @@ int __dbc_logging(DBC *dbc)
     env = dbc->env;
     db_rep = env->env_rep_handle;
 
-    ret = LOGGING_ON(env) && !f_isset(dbc->flags, DBC_RECOVER) && !IS_REP_CLIENT(env);
+    ret = env_logging_on(env) && !f_isset(dbc->flags, DBC_RECOVER) && !IS_REP_CLIENT(env);
 
     /*
      * If we're not using replication or running recovery, return.

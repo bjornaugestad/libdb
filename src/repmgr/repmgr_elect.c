@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 
 static db_timeout_t __repmgr_compute_response_time(ENV *);
 static int __repmgr_elect(ENV *, uint32_t, struct timespec *);
@@ -493,7 +494,7 @@ int __repmgr_turn_on_elections(ENV *env)
     REP *rep = db_rep->region;
     int ret = 0;
 
-    DB_ASSERT(env, REP_ON(env));
+    DB_ASSERT(env, env_rep_on(env));
     LOCK_MUTEX(db_rep->mutex);
     if (db_rep->selector == NULL || !fld_isset(rep->config, REP_C_ELECTIONS) ||
         __repmgr_master_is_known(env))

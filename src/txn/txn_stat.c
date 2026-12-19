@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -253,7 +254,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
                         (unsigned long)txn->read_lsn.offset);
         if (txn->mvcc_ref != 0)
             __db_msgadd(env, &mb, "; mvcc refcount: %lu", (unsigned long)txn->mvcc_ref);
-        if (LOCKING_ON(env))
+        if (env_locking_on(env))
             __db_msgadd(env, &mb, "; priority: %lu", (unsigned long)txn->priority);
         if (txn->name[0] != '\0')
             __db_msgadd(env, &mb, "; \"%s\"", txn->name);

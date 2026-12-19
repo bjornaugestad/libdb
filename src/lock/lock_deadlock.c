@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
@@ -216,7 +217,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
      * __atomic_load_n because this file is also built by MSVC
      * (build_windows); it is the same single aligned 32-bit load.
      */
-    if (TXN_ON(env))
+    if (env_txn_on(env))
         txn_max =
             *(volatile uint32_t *)&((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->cur_maxid;
     else

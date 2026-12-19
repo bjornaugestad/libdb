@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/fop.h"
 #include "dbinc/btree.h"
@@ -71,7 +72,7 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
         if (ret != 0)
             goto err;
         txn_local = 1;
-    } else if (txn != NULL && !TXN_ON(env) && (!CDB_LOCKING(env) || !f_isset(txn->flags, TXN_FAMILY))) {
+    } else if (txn != NULL && !env_txn_on(env) && (!env_cdb_locking(env) || !f_isset(txn->flags, TXN_FAMILY))) {
         ret = __db_not_txn_env(env);
         goto err;
     } else if (txn != NULL && flags_isset(flags, DB_LOG_NO_DATA)) {
@@ -293,10 +294,10 @@ int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
         return ret;
     dbp->preserve_fid = 1;
 
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         if (dbp->locker == NULL && (ret = __lock_id(env, NULL, &dbp->locker)) != 0)
             return ret;
-        if (!CDB_LOCKING(env) && txn != NULL && f_isset(txn->flags, TXN_INFAMILY)) {
+        if (!env_cdb_locking(env) && txn != NULL && f_isset(txn->flags, TXN_INFAMILY)) {
             ret = __lock_addfamilylocker(env, txn->txnid, dbp->locker->id, 1);
             if (ret != 0)
                 return ret;
@@ -317,7 +318,7 @@ int __db_inmem_remove(DB *dbp, DB_TXN *txn, const char *name)
 
     if (!IS_REAL_TXN(txn))
         ret = __memp_nameop(env, dbp->fileid, NULL, name, NULL, 1);
-    else if (LOGGING_ON(env)) {
+    else if (env_logging_on(env)) {
         if (txn != NULL && (ret = __txn_remevent(env, txn, name, dbp->fileid, 1)) != 0)
             return ret;
 

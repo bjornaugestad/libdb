@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 #include "dbinc/lock.h"
@@ -42,7 +43,7 @@ again:
     }
 
     if (f_isset(dbp->flags, DB_AM_SUBDB) && (revision != dbp->mpf->mfp->revision ||
-                                      (dbmeta_get_type(&hcp->hdr->dbmeta) != P_HASHMETA && !IS_RECOVERING(dbp->env) &&
+                                      (dbmeta_get_type(&hcp->hdr->dbmeta) != P_HASHMETA && !env_is_recovering(dbp->env) &&
                                        !f_isset(dbp->flags, DB_AM_RECOVER)))) {
         ret = __LPUT(dbc, hcp->hlock);
         t_ret = __memp_fput(mpf, dbc->thread_info, hcp->hdr, dbc->priority);

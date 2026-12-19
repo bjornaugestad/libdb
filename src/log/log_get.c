@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hmac.h"
@@ -469,7 +470,7 @@ next_file:
      * the requested record.
      */
 
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         hdr.size = HDR_CRYPTO_SZ;
         is_hmac = 1;
     } else {
@@ -707,7 +708,7 @@ from_memory:
     if (ret != 0)
         goto err;
 
-    if (CRYPTO_ON(env)) {
+    if (env_crypto_on(env)) {
         ret = db_cipher->decrypt(env, db_cipher->data, hdr.iv, dbt->data,
                                       hdr.len - hdr.size);
         if (ret != 0) {
@@ -777,7 +778,7 @@ static int __logc_incursor(DB_LOGC *logc, DB_LSN *lsn, HDR *hdr, uint8_t **pp)
     uint8_t *p = logc->bp + (lsn->offset - logc->bp_lsn.offset);
     memcpy(hdr, p, hdr->size);
     if (LOG_SWAPPED(env))
-        __log_hdrswap(hdr, CRYPTO_ON(env));
+        __log_hdrswap(hdr, env_crypto_on(env));
     if (__logc_hdrchk(logc, lsn, hdr, &eof))
         return DB_NOTFOUND;
     if (eof || logc->bp_lsn.offset + logc->bp_rlen < lsn->offset + hdr->len)
@@ -886,7 +887,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
             b_region = lsn->offset - lp->w_off;
         __log_inmem_copyout(dblp, b_region, hdr, hdr->size);
         if (LOG_SWAPPED(env))
-            __log_hdrswap(hdr, CRYPTO_ON(env));
+            __log_hdrswap(hdr, env_crypto_on(env));
         if (__logc_hdrchk(logc, lsn, hdr, &eof) != 0)
             return DB_NOTFOUND;
         if (eof)
@@ -932,7 +933,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
         for (p = dblp->bufp + (lp->b_off - lp->len);;) {
             memcpy(hdr, p, hdr->size);
             if (LOG_SWAPPED(env))
-                __log_hdrswap(hdr, CRYPTO_ON(env));
+                __log_hdrswap(hdr, env_crypto_on(env));
             if (hdr->prev == lsn->offset) {
                 b_region = (uint32_t)(p - dblp->bufp);
                 break;
@@ -984,7 +985,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
     /* Copy the header information into the caller's structure. */
     memcpy(hdr, p, hdr->size);
     if (LOG_SWAPPED(env))
-        __log_hdrswap(hdr, CRYPTO_ON(env));
+        __log_hdrswap(hdr, env_crypto_on(env));
 
     *pp = p;
     return 0;
@@ -1034,7 +1035,7 @@ static int __logc_ondisk(DB_LOGC *logc, DB_LSN *lsn, DB_LSN *last_lsn, uint32_t 
         return 0;
 
     if (LOG_SWAPPED(env))
-        __log_hdrswap(hdr, CRYPTO_ON(env));
+        __log_hdrswap(hdr, env_crypto_on(env));
 
     /*
      * If the read was successful, but we can't read a full header, assume

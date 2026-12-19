@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/fop.h"
 #include "dbinc/btree.h"
@@ -80,7 +81,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     /*
      * If we need to, update the env handle timestamp.
      */
-    if (update && REP_ON(env)) {
+    if (update && env_rep_on(env)) {
         infop = env->env_reginfo;
         renv = infop->primary;
         (void)time(&renv->rep_timestamp);

@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
@@ -39,7 +40,7 @@ int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
         return ret;
 
     /* We look the other way on mpool operations if we're verifying. */
-    if (REP_ON(env) && !flags_isset(flags, DB_VERIFY)) {
+    if (env_rep_on(env) && !flags_isset(flags, DB_VERIFY)) {
         __db_errx(
             env,
             DB_STR("3029",

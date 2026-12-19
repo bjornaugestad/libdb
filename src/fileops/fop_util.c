@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/hash.h"
@@ -50,7 +51,7 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char
         DBT __dbt;                                                                                 \
         uint32_t __lockval;                                                                        \
                                                                                                    \
-        if (LOCKING_ON((ENV))) {                                                                   \
+        if (env_locking_on((ENV))) {                                                                   \
             __lockval = 1;                                                                         \
             __dbt.data = &__lockval;                                                               \
             __dbt.size = sizeof(__lockval);                                                        \
@@ -101,7 +102,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
     DB_LOCK_ILOCK lock_desc;
     int ret;
 
-    if (!LOCKING_ON(env) || f_isset(dbp->flags, DB_AM_COMPENSATE | DB_AM_RECOVER))
+    if (!env_locking_on(env) || f_isset(dbp->flags, DB_AM_COMPENSATE | DB_AM_RECOVER))
         return 0;
 
     /*
@@ -110,7 +111,7 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
      * is if we are opening an exclusive database on a client
      * syncing with the master.
      */
-    if (IS_RECOVERING(env) && !f2_isset(dbp, DB2_AM_INTEXCL))
+    if (env_is_recovering(env) && !f2_isset(dbp, DB2_AM_INTEXCL))
         return (elockp == NULL ? 0 : __ENV_LPUT(env, *elockp));
 
     memcpy(lock_desc.fileid, dbp->fileid, DB_FILE_ID_LEN);
@@ -231,7 +232,7 @@ int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name,
      * rename and remove where this dbp already has a locker, so make
      * sure we don't clobber it and conflict.
      */
-    if (LOCKING_ON(env) && !f_isset(dbp->flags, DB_AM_COMPENSATE) && !f_isset(dbp->flags, DB_AM_RECOVER) &&
+    if (env_locking_on(env) && !f_isset(dbp->flags, DB_AM_COMPENSATE) && !f_isset(dbp->flags, DB_AM_RECOVER) &&
         dbp->locker == DB_LOCK_INVALIDID) {
         if ((ret = __lock_id(env, NULL, &dbp->locker)) != 0)
             goto err;
@@ -345,7 +346,7 @@ reopen:
 
         /* Cases 1,3-5: we need to read the meta-data page. */
         if (f_isset(dbp->flags, DB_AM_INMEM)) {
-            if (LOGGING_ON(env) &&
+            if (env_logging_on(env) &&
                 (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
                 return ret;
             ret = __fop_inmem_read_meta(dbp, txn, name, flags, DB_CHK_META | DB_CHK_ONLY);
@@ -551,7 +552,7 @@ create:
     }
 
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
-        if (LOGGING_ON(env) && (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
+        if (env_logging_on(env) && (ret = __env_dbreg_setup(dbp, txn, NULL, name, TXN_INVALID)) != 0)
             return ret;
         ret = __fop_inmem_create(dbp, name, txn, flags);
         if (ret != 0)
@@ -560,7 +561,7 @@ create:
         ret = __db_backup_name(env, name, txn, &tmpname);
         if (ret != 0)
             goto err;
-        if (TXN_ON(env) && txn != NULL && (ret = __txn_begin(env, NULL, txn, &stxn, 0)) != 0)
+        if (env_txn_on(env) && txn != NULL && (ret = __txn_begin(env, NULL, txn, &stxn, 0)) != 0)
             goto err;
         ret = __fop_create(env, stxn, &fhp, tmpname, &dbp->dirname, aflags, mode, dflags);
         if (ret !=
@@ -571,7 +572,7 @@ create:
              * all processes.  Wait for the other process to finish
              * with the name.
              */
-            if (!TXN_ON(env) && ret == EEXIST) {
+            if (!env_txn_on(env) && ret == EEXIST) {
                 free(tmpname);
                 tmpname = NULL;
                 __os_yield(env, 1, 0);
@@ -928,7 +929,7 @@ int __fop_remove_setup( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags)
 
     /* Create locker if necessary. */
 retry:
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         if (IS_REAL_TXN(txn))
             dbp->locker = txn->locker;
         else if (dbp->locker == DB_LOCK_INVALIDID) {
@@ -1133,7 +1134,7 @@ int __fop_dummy( DB *dbp, DB_TXN *txn, const char *old, const char *new)
      * expect the inmem_swap calls to complete the sub-transaction,
      * aborting on error and committing on success.
      */
-    if (TXN_ON(env) && (ret = __txn_begin(env, NULL, txn, &stxn, 0)) != 0)
+    if (env_txn_on(env) && (ret = __txn_begin(env, NULL, txn, &stxn, 0)) != 0)
         goto err;
 
     /* We need to create a dummy file as a place holder. */
@@ -1255,7 +1256,7 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
      * original name.
      */
     if (name == NULL) {
-        if (LOCKING_ON(env) && (ret = __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
+        if (env_locking_on(env) && (ret = __lock_id(env, (uint32_t *)dbp->fileid, NULL)) != 0)
             goto err;
     } else {
         p32 = (uint32_t *)(&dbp->fileid[0]);
@@ -1654,7 +1655,7 @@ retry:
     }
 
     /* Log the renames. */
-    if (LOGGING_ON(env)
+    if (env_logging_on(env)
 #ifndef DEBUG_WOP
         && txn != NULL
 #endif

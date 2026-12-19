@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
@@ -74,7 +75,7 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
      * lock instead.
      */
     if ((ret = __db_cursor(dbp, ip, txn, &dbc,
-                           (flags_isset(flags, DB_CREATE) && CDB_LOCKING(env) ? DB_WRITECURSOR : 0) |
+                           (flags_isset(flags, DB_CREATE) && env_cdb_locking(env) ? DB_WRITECURSOR : 0) |
                                (f_isset(dbp->flags, DB_AM_RECOVER) ? DB_RECOVER : 0))) != 0)
         return ret;
 
@@ -103,7 +104,7 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
             (txn == NULL || !f_isset(txn->flags, TXN_SNAPSHOT)) &&
             (ret = __memp_set_last_pgno(dbp->mpf, dbmeta->last_pgno)) != 0)
             goto err;
-    } else if (!IS_RECOVERING(env) && !f_isset(dbp->flags, DB_AM_RECOVER)) {
+    } else if (!env_is_recovering(env) && !f_isset(dbp->flags, DB_AM_RECOVER)) {
         __db_errx(env, DB_STR_A("1124", "%s: Invalid hash meta page %lu", "%s %lu"), name,
                   (unsigned long)base_pgno);
         ret = EINVAL;
@@ -431,7 +432,7 @@ int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
     lock_init(&metalock);
     lock_init(&mmlock);
 
-    if ((ret = __db_cursor(mdbp, ip, txn, &dbc, CDB_LOCKING(env) ? DB_WRITECURSOR : 0)) != 0)
+    if ((ret = __db_cursor(mdbp, ip, txn, &dbc, env_cdb_locking(env) ? DB_WRITECURSOR : 0)) != 0)
         return ret;
 
     /* Get and lock the new meta data page. */

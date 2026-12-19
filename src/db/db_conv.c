@@ -46,6 +46,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
 #include "dbinc/db_page.h"
@@ -130,7 +131,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
          * If we are reading in a non-meta page, then if we have
          * a db_cipher then we are using hmac.
          */
-        is_hmac = CRYPTO_ON(env) ? 1 : 0;
+        is_hmac = env_crypto_on(env) ? 1 : 0;
         break;
     }
 

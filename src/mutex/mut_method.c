@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 
 /*
  *	Allocate a mutex, application method.
@@ -102,7 +103,7 @@ int __mutex_get_align(DB_ENV *dbenv, uint32_t *alignp)
 
     ENV *env = dbenv->env;
 
-    if (MUTEX_ON(env)) {
+    if (env_mutex_on(env)) {
         /* Cannot be set after open, no lock required to read. */
         *alignp = ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_align;
     } else
@@ -169,7 +170,7 @@ int __mutex_get_init(DB_ENV *dbenv, uint32_t *initp)
 
     ENV *env = dbenv->env;
 
-    if (MUTEX_ON(env)) {
+    if (env_mutex_on(env)) {
         /* Cannot be set after open, no lock required to read. */
         *initp = ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_init;
     } else
@@ -200,7 +201,7 @@ int __mutex_get_max(DB_ENV *dbenv, uint32_t *maxp)
 
     ENV *env = dbenv->env;
 
-    if (MUTEX_ON(env)) {
+    if (env_mutex_on(env)) {
         /* Cannot be set after open, no lock required to read. */
         *maxp = ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_max;
     } else
@@ -231,7 +232,7 @@ int __mutex_get_tas_spins(DB_ENV *dbenv, uint32_t *tas_spinsp)
 
     ENV *env = dbenv->env;
 
-    if (MUTEX_ON(env)) {
+    if (env_mutex_on(env)) {
         /* Cannot be set after open, no lock required to read. */
         *tas_spinsp =
             ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins;
@@ -263,7 +264,7 @@ int __mutex_set_tas_spins(DB_ENV *dbenv, uint32_t tas_spins)
      * reads out a bad spin count and spins until it gets the lock, but
      * that's awfully unlikely.
      */
-    if (MUTEX_ON(env))
+    if (env_mutex_on(env))
         ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->stat.st_mutex_tas_spins = tas_spins;
     else
         dbenv->mutex_tas_spins = tas_spins;

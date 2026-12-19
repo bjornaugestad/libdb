@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/mp.h"
 #include "dbinc/os_aio.h"
 
@@ -285,7 +286,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, unsigned int reginfo_off, uint32_t hta
          * the cache is resized.
          */
         mtx_base = mtx_prev = MUTEX_INVALID;
-        if (!MUTEX_ON(env) || env_isset_flags(env, ENV_PRIVATE))
+        if (!env_mutex_on(env) || env_isset_flags(env, ENV_PRIVATE))
             goto no_prealloc;
         for (i = 0; i < mp->max_nreg * dbenv->mp_mtxcount; i++) {
             if ((ret = __mutex_alloc(env, MTX_MPOOL_HASH_BUCKET, DB_MUTEX_SHARED, &mtx_discard)) !=
@@ -309,7 +310,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, unsigned int reginfo_off, uint32_t hta
      * has the same number of buckets
      */
 no_prealloc:
-    if (MUTEX_ON(env))
+    if (env_mutex_on(env))
         mtx_base += reginfo_off * dbenv->mp_mtxcount;
 
     /* Allocate hash table space and initialize it. */
@@ -319,7 +320,7 @@ no_prealloc:
     mp->htab = R_OFFSET(infop, htab);
     for (i = 0; i < htab_buckets; i++) {
         hp = &htab[i];
-        if (!MUTEX_ON(env) || dbenv->mp_mtxcount == 0)
+        if (!env_mutex_on(env) || dbenv->mp_mtxcount == 0)
             hp->mtx_hash = MUTEX_INVALID;
         else if (env_isset_flags(env, ENV_PRIVATE)) {
             if (i >= dbenv->mp_mtxcount)

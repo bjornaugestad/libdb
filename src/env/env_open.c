@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -286,7 +287,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
         }
     }
     if (flags_isset(flags, DB_FAILCHK)) {
-        if (!ALIVE_ON(env)) {
+        if (!env_alive_on(env)) {
             __db_errx(env, DB_STR("1575", "DB_FAILCHK requires DB_ENV->is_alive be configured"));
             return EINVAL;
         }
@@ -573,7 +574,7 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
      * Check to see if we were in the middle of restoring transactions and
      * need to close the open files.
      */
-    if (TXN_ON(env) && (t_ret = __txn_preclose(env)) != 0 && ret == 0)
+    if (env_txn_on(env) && (t_ret = __txn_preclose(env)) != 0 && ret == 0)
         ret = t_ret;
 
 #ifdef HAVE_REPLICATION
@@ -688,17 +689,17 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
      * db_env_create or by a configuration function should go in
      * __env_close.
      */
-    if (TXN_ON(env) && (t_ret = __txn_env_refresh(env)) != 0 && ret == 0)
+    if (env_txn_on(env) && (t_ret = __txn_env_refresh(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    if (LOGGING_ON(env) && (t_ret = __log_env_refresh(env)) != 0 && ret == 0)
+    if (env_logging_on(env) && (t_ret = __log_env_refresh(env)) != 0 && ret == 0)
         ret = t_ret;
 
     /*
      * Locking should come after logging, because closing log results
      * in files closing which may require locks being released.
      */
-    if (LOCKING_ON(env)) {
+    if (env_locking_on(env)) {
         if (!env_isset_flags(env, ENV_THREAD) && env->env_lref != NULL &&
             (t_ret = __lock_id_free(env, env->env_lref)) != 0 && ret == 0)
             ret = t_ret;
@@ -743,7 +744,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     free(env->env_mt);
     env->env_mt = NULL;
 
-    if (MPOOL_ON(env)) {
+    if (env_mpool_on(env)) {
         /*
          * If it's a private environment, flush the contents to disk.
          * Recovery would have put everything back together, but it's
@@ -781,7 +782,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
      *
      * Must come after we call __env_db_rep_exit above.
      */
-    if (REP_ON(env) && (t_ret = __rep_env_refresh(env)) != 0 && ret == 0)
+    if (env_rep_on(env) && (t_ret = __rep_env_refresh(env)) != 0 && ret == 0)
         ret = t_ret;
 
 #ifdef HAVE_CRYPTO
@@ -829,7 +830,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
     if ((t_ret = __env_ref_decrement(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    if (MUTEX_ON(env) && (t_ret = __mutex_env_refresh(env)) != 0 && ret == 0)
+    if (env_mutex_on(env) && (t_ret = __mutex_env_refresh(env)) != 0 && ret == 0)
         ret = t_ret;
     /* Free memory for thread tracking. */
     if (env->env_reginfo != NULL) {
@@ -1136,7 +1137,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
      * transaction ID and logs the reset if that's appropriate, so we
      * don't need to do anything here in the recover case.
      */
-    if (TXN_ON(env) && !fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) &&
+    if (env_txn_on(env) && !fld_isset(dbenv->lg_flags, DB_LOG_IN_MEMORY) &&
         f_isset(infop->flags, REGION_CREATE) && !flags_isset(flags, DB_RECOVER | DB_RECOVER_FATAL) &&
         (ret = __txn_reset(env)) != 0)
         goto err;

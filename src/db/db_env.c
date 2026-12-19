@@ -1,5 +1,7 @@
+#include <stdbool.h>
 #include <stdint.h>
 
+#include "db.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
 
@@ -36,6 +38,46 @@ void env_set_flags(ENV *env, uint32_t mask)
 void env_clear_flags(ENV *env, uint32_t mask)
 {
     env->flags &= ~mask;
+}
+
+bool env_alive_on(const ENV *env)
+{
+    return env->env_dbenv->is_alive != NULL;
+}
+
+uint32_t env_cdb_locking(const ENV *env)
+{
+    return env_isset_flags(env, ENV_CDB);
+}
+
+bool env_crypto_on(const ENV *env)
+{
+    return env->env_crypto_handle != NULL;
+}
+
+bool env_locking_on(const ENV *env)
+{
+    return env->env_lk_handle != NULL;
+}
+
+bool env_logging_on(const ENV *env)
+{
+    return env->env_lg_handle != NULL;
+}
+
+bool env_mpool_on(const ENV *env)
+{
+    return env->env_mp_handle != NULL;
+}
+
+bool env_mutex_on(const ENV *env)
+{
+    return env->env_mutex_handle != NULL;
+}
+
+bool env_txn_on(const ENV *env)
+{
+    return env->env_tx_handle != NULL;
 }
 
 void fdlist_init(struct __fdlist *head)
