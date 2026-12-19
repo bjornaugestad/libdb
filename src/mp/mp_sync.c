@@ -114,9 +114,11 @@ int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
     if (lsnp != NULL && !env_logging_on(env))
         return __env_not_config(env, "memp_sync", DB_INIT_LOG);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__memp_sync(env, DB_SYNC_CACHE, lsnp)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -167,9 +169,11 @@ int __memp_fsync_pp(DB_MPOOLFILE *dbmfp)
 
     MPF_ILLEGAL_BEFORE_OPEN(dbmfp, "DB_MPOOLFILE->sync");
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__memp_fsync(dbmfp)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

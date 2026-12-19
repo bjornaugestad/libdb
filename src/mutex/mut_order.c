@@ -38,7 +38,7 @@
  * checker degrades to doing nothing, which is the right failure mode for a
  * diagnostic: it must never turn a working build into a broken one.  We do not
  * key off DB_THREAD_INFO (ip) instead, because ip is NULL on real paths --
- * ENV_ENTER leaves it NULL when env->thr_hashtab is NULL, e.g. DB_PRIVATE
+ * env_enter leaves it NULL when env->thr_hashtab is NULL, e.g. DB_PRIVATE
  * without set_thread_count -- and a checker that silently skips the
  * single-process case would miss the very configuration most tests run in.
  */

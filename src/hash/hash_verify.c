@@ -702,7 +702,9 @@ int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucke
 
     memset(&dbt, 0, sizeof(DBT));
     f_set(&(&dbt)->flags, DB_DBT_REALLOC);
-    ENV_GET_THREAD_INFO(dbp->env, ip);
+    int enter_ret = env_enter(dbp->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     if ((ret = __memp_fget(mpf, &pgno, ip, NULL, 0, &h)) != 0)
         return ret;

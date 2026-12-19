@@ -57,9 +57,11 @@ int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
     if (!env_locking_on(env))
         return __env_not_config(env, "DB_ENV->lock_id", DB_INIT_LOCK);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__lock_id(env, idp, NULL)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -194,7 +196,9 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
     if (!env_locking_on(env))
         return __env_not_config(env, "DB_ENV->lock_id_free", DB_INIT_LOCK);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -222,7 +226,7 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -577,7 +581,9 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
 
         SH_TAILQ_INSERT_HEAD(&lt->locker_tab[indx], sh_locker, links, __db_locker);
         SH_TAILQ_INSERT_HEAD(&ls->lockers, sh_locker, ulinks, __db_locker);
-        ENV_GET_THREAD_INFO(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
 #ifndef NDEBUG
         if (ip != NULL)
             ip->dbth_locker = R_OFFSET(&lt->reginfo, sh_locker);

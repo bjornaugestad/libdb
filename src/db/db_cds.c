@@ -197,8 +197,10 @@ int __cdsgroup_begin_pp(DB_ENV *dbenv, DB_TXN **txnpp)
     if (!env_cdb_locking(env))
         return (__env_not_config(env, "cdsgroup_begin", DB_INIT_CDB));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __cdsgroup_begin(env, txnpp);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }

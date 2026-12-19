@@ -1311,8 +1311,11 @@ static int __fop_inmem_read_meta( struct db *dbp, DB_TXN *txn, const char *name,
     DB_THREAD_INFO *ip;
     int ret, t_ret;
 
-    if (txn == NULL)
-        ENV_GET_THREAD_INFO(dbp->env, ip);
+    if (txn == NULL) {
+        int enter_ret = env_enter(dbp->env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
+    }
     else
         ip = txn->thread_info;
 
@@ -1374,8 +1377,11 @@ static int __fop_inmem_dummy( struct db *dbp, DB_TXN *txn, const char *name, uin
 
     if ((ret = __fop_inmem_create(dbp, name, txn, DB_CREATE)) != 0)
         return ret;
-    if (txn == NULL)
-        ENV_GET_THREAD_INFO(dbp->env, ip);
+    if (txn == NULL) {
+        int enter_ret = env_enter(dbp->env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
+    }
     else
         ip = txn->thread_info;
 

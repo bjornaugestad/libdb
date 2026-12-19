@@ -88,9 +88,11 @@ int __memp_fopen_pp(DB_MPOOLFILE *dbmfp, const char *path, uint32_t flags, int m
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__memp_fopen(dbmfp, NULL, path, NULL, flags, mode, pagesize)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -865,9 +867,11 @@ int __memp_fclose_pp(DB_MPOOLFILE *dbmfp, uint32_t flags)
     if (flags != 0)
         (void)__db_ferr(env, "DB_MPOOLFILE->close", 0);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__memp_fclose(dbmfp, 0)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

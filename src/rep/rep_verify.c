@@ -420,7 +420,9 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Figure out if we are backing out any committed transactions. */
     ret = __log_cursor(env, &logc);
@@ -561,7 +563,9 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     event = 0;
     REGINFO *infop = env->env_reginfo;
     REGENV *renv = infop->primary;
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /*
      * Check if the savetime is different than our current time stamp.

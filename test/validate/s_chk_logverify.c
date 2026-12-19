@@ -64,7 +64,9 @@ main(argc, argv)
     db_env_create(&dbenv, 0);
     dbenv->open(dbenv, NULL, DB_CREATE | DB_INIT_MPOOL, 0644);
 
-    ENV_ENTER(dbenv->env, ip);
+    int enter_ret = env_enter(dbenv->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if (__create_log_vrfy_info(&cfg, &lvinfop, ip))
         return -1;
 
@@ -110,7 +112,7 @@ main(argc, argv)
 
 err:
     __destroy_log_vrfy_info(lvinfop);
-    ENV_LEAVE(dbenv->env, ip);
+    env_leave(dbenv->env, ip);
     dbenv->close(dbenv, 0);
     return ret;
 }

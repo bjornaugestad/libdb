@@ -87,9 +87,11 @@ int __lock_vec_pp(DB_ENV *dbenv, uint32_t lid, uint32_t flags, DB_LOCKREQ *list,
     if ((ret = __db_fchk(env, "DB_ENV->lock_vec", flags, DB_LOCK_NOWAIT)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__lock_vec_api(env, lid, flags, list, nlist, elistp)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -776,9 +778,11 @@ int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_l
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__lock_get_api(env, locker, flags, obj, lock_mode, lock)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(obj, NULL, NULL);
     return ret;
 }
@@ -1817,9 +1821,11 @@ int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
     if (!env_locking_on(env))
         return __env_not_config(env, "DB_LOCK->lock_put", DB_INIT_LOCK);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__lock_put(env, lock)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

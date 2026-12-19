@@ -161,12 +161,14 @@ static int __env_get_flags(DB_ENV *dbenv, uint32_t *flagsp)
 
     /* If the hotbackup counter is positive, set the flag indicating so. */
     if (env_txn_on(env)) {
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         TXN_SYSTEM_LOCK(env);
         if (((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->n_hotbackup > 0)
             fld_set(&(*flagsp), DB_HOTBACKUP_IN_PROGRESS);
         TXN_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     }
 
     return 0;
@@ -856,7 +858,9 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
         __db_errx(env, DB_STR("1556", "Empty password specified to set_encrypt"));
         return EINVAL;
     }
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if (!env_crypto_on(env)) {
         db_cipher = calloc(1, sizeof(DB_CIPHER));
         ret = 0;
@@ -897,7 +901,7 @@ int __env_set_encrypt(DB_ENV *dbenv, const char *passwd, uint32_t flags)
     default: /* Impossible. */
         break;
     }
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return 0;
 
 err1:
@@ -905,7 +909,7 @@ err1:
     free(db_cipher);
     env->env_crypto_handle = NULL;
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 #else
     __db_errx(dbenv->env, DB_STR("1557", "library build did not include support for cryptography"));
@@ -1023,9 +1027,11 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
         if (!env_txn_on(env))
             return __env_not_config(env, "DB_ENV->set_flags: DB_HOTBACKUP_IN_PROGRESS", DB_INIT_TXN);
 
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         ret = __env_set_backup(env, on);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         if (ret != 0)
             return ret;
     }

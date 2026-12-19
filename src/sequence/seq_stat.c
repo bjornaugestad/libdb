@@ -47,7 +47,9 @@ int __seq_stat(DB_SEQUENCE *seq, struct db_sequence_stat **spp, uint32_t flags)
         return (__db_ferr(env, "DB_SEQUENCE->stat", 0));
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -102,7 +104,7 @@ retry:
 err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -119,7 +121,9 @@ int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
 
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->stat_print");
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -140,7 +144,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

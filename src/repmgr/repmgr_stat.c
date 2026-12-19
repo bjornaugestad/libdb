@@ -213,10 +213,12 @@ int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, DB_REPMGR_SITE **lis
         LOCK_MUTEX(db_rep->mutex);
         locked = TRUE;
 
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         if (rep->siteinfo_seq > db_rep->siteinfo_seq)
             ret = __repmgr_sync_siteaddr(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         if (ret != 0)
             goto err;
     } else {

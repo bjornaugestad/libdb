@@ -459,7 +459,9 @@ static int __rep_get_fileinfo(ENV *env, const char *file, const char *subdb,
     DBC *dbc = NULL;
     PAGE *pagep = NULL;
 
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     ret = __db_create_internal(&dbp, env, 0);
     if (ret != 0)
@@ -940,7 +942,9 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
      * We need to empty out any old log records that might be in the
      * temp database.
      */
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if ((ret = __db_truncate(db_rep->rep_db, ip, NULL, &count)) != 0)
         goto err_nolock;
     STAT_SET(env, rep, log_queued, rep->stat.st_log_queued, 0, &lp->ready_lsn);
@@ -1380,7 +1384,9 @@ static int __rep_remove_file(ENV *env, __rep_fileinfo_args *rfp,
         if ((ret = __lock_id(env, NULL, &dbp->locker)) != 0)
             goto out;
 
-        ENV_GET_THREAD_INFO(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         VPRINT(env, (env, DB_VERB_REP_SYNC, "QAM: Unlink %s via __qam_remove", name));
         if ((ret = __qam_remove(dbp, ip, NULL, name, NULL, 0)) != 0) {
             RPRINT(env, (env, DB_VERB_REP_SYNC, "qam_remove returned %d", ret));
@@ -1880,7 +1886,9 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
              */
             memset(&key, 0, sizeof(key));
             memset(&data, 0, sizeof(data));
-            ENV_GET_THREAD_INFO(env, ip);
+            int enter_ret = env_enter(env, &ip);
+            if (enter_ret != 0)
+                return enter_ret;
             if ((ret = __db_cursor(db_rep->file_dbp, ip, NULL, &dbc, 0)) != 0)
                 goto err;
             /*
@@ -2414,7 +2422,9 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     REP *rep = db_rep->region;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     DB_ASSERT(env,
               fld_isset(rep->lockout_flags, REP_LOCKOUT_API | REP_LOCKOUT_MSG | REP_LOCKOUT_OP));

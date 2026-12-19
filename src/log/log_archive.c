@@ -51,9 +51,11 @@ int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
             return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__log_archive(env, listp, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

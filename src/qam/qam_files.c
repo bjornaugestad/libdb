@@ -684,7 +684,9 @@ int __qam_extent_names(ENV *env, char *name, char ***namelistp)
 
     *namelistp = NULL;
     filelist = NULL;
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __db_create_internal(&dbp, env, 0);
     if (ret != 0)
         return ret;

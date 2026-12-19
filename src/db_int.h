@@ -406,47 +406,11 @@ typedef enum {
     (!f_isset((dbc)->flags, DBC_OPD) &&					\
         !env_cdb_locking((dbc)->env) && env_locking_on((dbc)->env))
 
-#define	ENV_ENTER_RET(env, ip, ret) do {				\
-    ret = 0;							\
-    PANIC_CHECK_RET(env, ret);					\
-     if (ret == 0) {							\
-        if ((env)->env_thr_hashtab == NULL)				\
-            ip = NULL;					\
-        else 							\
-            ret = __env_set_state(env, &(ip), THREAD_ACTIVE);\
-    }								\
-} while (0)
-
-#define	ENV_ENTER(env, ip) do {						\
-    int __ret;							\
-    ip = NULL;							\
-    ENV_ENTER_RET(env, ip, __ret);					\
-    if (__ret != 0)							\
-        return __ret;						\
-} while (0)
-
 #define	FAILCHK_THREAD(env, ip) do {					\
     if ((ip) != NULL)						\
         (ip)->dbth_state = THREAD_FAILCHK;			\
 } while (0)
 
-#define	ENV_GET_THREAD_INFO(env, ip) ENV_ENTER(env, ip)
-
-#ifndef NDEBUG
-#define	ENV_LEAVE(env, ip) do {						\
-    if ((ip) != NULL) {						\
-        DB_ASSERT(env, ((ip)->dbth_state == THREAD_ACTIVE  ||	\
-            (ip)->dbth_state == THREAD_FAILCHK));		\
-        if ((ip)->dbth_state != THREAD_FAILCHK)			\
-            (ip)->dbth_state = THREAD_OUT;			\
-    }								\
-} while (0)
-#else
-#define	ENV_LEAVE(env, ip) do {						\
-    if ((ip) != NULL && (ip)->dbth_state != THREAD_FAILCHK)		\
-        (ip)->dbth_state = THREAD_OUT;				\
-} while (0)
-#endif
 #ifndef NDEBUG
 #define	CHECK_THREAD(env) do {						\
     if ((env)->env_thr_hashtab != NULL)					\

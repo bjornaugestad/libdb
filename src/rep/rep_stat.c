@@ -96,9 +96,11 @@ int __rep_stat_pp(DB_ENV *dbenv, struct db_rep_stat **statp, uint32_t flags)
     if ((ret = __db_fchk(env, "DB_ENV->rep_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __rep_stat(env, statp, flags);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     return ret;
 }
@@ -327,9 +329,11 @@ int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
                          DB_STAT_ALL | DB_STAT_CLEAR | DB_STAT_SUMMARY)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __rep_stat_print(env, flags);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     return ret;
 }
@@ -537,7 +541,9 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     rep = db_rep->region;
     infop = env->env_reginfo;
     renv = infop->primary;
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_REP handle information:");
@@ -608,7 +614,7 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     stat_print_long(env, "Maximum lease timestamp microseconds", (long)(lp->max_lease_ts.tv_nsec / NS_PER_US));
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     return 0;
 }

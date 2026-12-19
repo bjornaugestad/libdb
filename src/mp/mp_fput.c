@@ -62,13 +62,15 @@ int __memp_fput_pp(DB_MPOOLFILE *dbmfp, void *pgaddr, DB_CACHE_PRIORITY priority
 
     MPF_ILLEGAL_BEFORE_OPEN(dbmfp, "DB_MPOOLFILE->put");
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     ret = __memp_fput(dbmfp, ip, pgaddr, priority);
     if (IS_ENV_REPLICATED(env) && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

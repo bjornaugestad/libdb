@@ -110,8 +110,11 @@ int db_create(struct db **dbpp, DB_ENV *dbenv, uint32_t flags)
         return (__db_ferr(env, "db_create", 0));
     }
 
-    if (env != NULL)
-        ENV_ENTER(env, ip);
+    if (env != NULL) {
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
+    }
 
     /*
      * If we are opening an XA database, make sure we don't have a global XA
@@ -126,7 +129,7 @@ int db_create(struct db **dbpp, DB_ENV *dbenv, uint32_t flags)
     ret = __db_create_internal(dbpp, env, flags);
 err:
     if (env != NULL)
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
 
     return ret;
 }

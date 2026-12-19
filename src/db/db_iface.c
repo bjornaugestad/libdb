@@ -81,7 +81,9 @@ int __db_associate_pp(struct db *dbp, DB_TXN *txn, struct db *sdbp,
 
     STRIP_AUTO_COMMIT(flags);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -136,7 +138,7 @@ err:
     /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -226,7 +228,9 @@ int __db_close_pp(struct db *dbp, uint32_t flags)
     if (flags != 0 && flags != DB_NOSYNC)
         ret = __db_ferr(env, "struct db->close", 0);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -243,7 +247,7 @@ int __db_close_pp(struct db *dbp, uint32_t flags)
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -261,7 +265,9 @@ int __db_cursor_pp(struct db *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->cursor");
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -311,7 +317,7 @@ err: /* Release replication block on error. */
     if (ret != 0 && rep_blocked)
         (void)__op_rep_exit(env);
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -436,7 +442,9 @@ int __db_del_pp(struct db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
     if (IS_REP_MASTER(env))
         DB_TEST_WAIT(env, env->test_check);
 #endif
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -470,7 +478,7 @@ err:
     /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(key, NULL, NULL);
     return ret;
 }
@@ -557,7 +565,9 @@ int __db_fd_pp(struct db *dbp, int *fdp)
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->fd");
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -589,7 +599,7 @@ int __db_fd_pp(struct db *dbp, int *fdp)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -617,7 +627,9 @@ int __db_get_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags
         return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -659,7 +671,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(key, NULL, data);
     return ret;
 }
@@ -848,7 +860,7 @@ err:
  *	looked up by its own B-tree descent, with its own page read lock (or
  *	SIREAD marker under DB_TXN_SERIALIZABLE), and per-key results land in
  *	data[i]/ret[i] exactly as the individual call would return them.  What
- *	is amortized is only the PER-CALL overhead: one ENV_ENTER/ENV_LEAVE,
+ *	is amortized is only the PER-CALL overhead: one env_enter/env_leave,
  *	one replication-block check, one transaction-consistency check, and
  *	above all ONE cursor allocate/free pair (cursor-queue partition mutex
  *	acquisitions) instead of N.
@@ -924,7 +936,7 @@ int db_get_multiple(struct db *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *ret
     /*
      * Realize any DB_DBT_USERCOPY key/data up front, as struct db->get's argument
      * checking does, and free them all on exit.  Doing this before
-     * ENV_ENTER matches struct db->get, whose __db_get_arg runs outside the
+     * env_enter matches struct db->get, whose __db_get_arg runs outside the
      * environment.
      */
     for (i = 0; i < nkeys; i++) {
@@ -934,7 +946,9 @@ int db_get_multiple(struct db *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *ret
             goto ufree;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block -- once for the whole batch. */
@@ -1011,7 +1025,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 ufree:
     for (i = 0; i < nkeys; i++)
         __dbt_userfree(&keys[i], NULL, &datas[i]);
@@ -1028,7 +1042,9 @@ int __db_join_pp(struct db *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 
     ENV *env = primary->env;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1046,7 +1062,7 @@ int __db_join_pp(struct db *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1105,7 +1121,9 @@ int __db_key_range_pp(struct db *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, u
     if (flags != 0)
         return (__db_ferr(env, "struct db->key_range", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -1162,7 +1180,7 @@ err: /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1179,7 +1197,9 @@ int __db_open_pp(struct db *dbp, DB_TXN *txn, const char *fname, const char *dna
     nosync = 1;
     handle_check = remove_me = txn_local = 0;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /*
      * Save the flags.  We do this here because we don't pass all of the
@@ -1285,7 +1305,7 @@ err: /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1468,7 +1488,9 @@ int __db_pget_pp(struct db *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, u
         return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -1489,7 +1511,7 @@ err: /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(skey, pkey, data);
     return ret;
 }
@@ -1630,7 +1652,9 @@ int __db_put_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -1661,7 +1685,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(key, NULL, data);
     return ret;
 }
@@ -1823,7 +1847,9 @@ int __db_compact_pp(struct db *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPA
         return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /* Check for replication block. */
@@ -1875,7 +1901,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(start, stop, NULL);
     return ret;
 }
@@ -1895,7 +1921,9 @@ int __db_associate_foreign_pp(struct db *fdbp, struct db *dbp,
     PANIC_CHECK(env);
     STRIP_AUTO_COMMIT(flags);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1913,7 +1941,7 @@ int __db_associate_foreign_pp(struct db *fdbp, struct db *dbp,
 err: /* Release replication block. */
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1976,7 +2004,9 @@ int __db_sync_pp(struct db *dbp, uint32_t flags)
     if (flags != 0)
         return (__db_ferr(env, "struct db->sync", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1992,7 +2022,7 @@ int __db_sync_pp(struct db *dbp, uint32_t flags)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2018,7 +2048,9 @@ int __dbc_close_pp(DBC *dbc)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = !txn_is_real(dbc->txn) && IS_ENV_REPLICATED(env);
@@ -2038,7 +2070,7 @@ int __dbc_close_pp(DBC *dbc)
     if (handle_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2067,9 +2099,11 @@ int __dbc_cmp_pp(DBC *dbc, DBC *other_cursor, int *result, uint32_t flags)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __dbc_cmp(dbc, other_cursor, result);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2096,9 +2130,11 @@ int __dbc_count_pp(DBC *dbc, db_recno_t *recnop, uint32_t flags)
     if (!IS_INITIALIZED(dbc))
         return (__db_curinval(env));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __dbc_count(dbc, recnop);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2117,7 +2153,9 @@ int __dbc_del_pp(DBC *dbc, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for consistent transaction usage. */
     ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0);
@@ -2128,7 +2166,7 @@ int __dbc_del_pp(DBC *dbc, uint32_t flags)
     ret = __dbc_del(dbc, flags);
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2189,7 +2227,9 @@ int __dbc_dup_pp(DBC *dbc, DBC **dbcp, uint32_t flags)
     if (flags != 0 && flags != DB_POSITION)
         return (__db_ferr(env, "DBcursor->dup", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     rep_blocked = 0;
     if (dbc->txn == NULL && IS_ENV_REPLICATED(env)) {
         ret = __op_rep_enter(env, 1, 1);
@@ -2207,7 +2247,7 @@ err:
     if (ret != 0 && rep_blocked)
         (void)__op_rep_exit(env);
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     return ret;
 }
@@ -2231,7 +2271,9 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     DEBUG_LREAD(dbc, dbc->txn, "DBcursor->get",
                 flags == DB_SET || flags == DB_SET_RANGE ? key : NULL, NULL, flags);
@@ -2243,7 +2285,7 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(key, NULL, data);
     return ret;
 }
@@ -2429,7 +2471,9 @@ int __db_secondary_close_pp(struct db *dbp, uint32_t flags)
     if (flags != 0 && flags != DB_NOSYNC)
         ret = __db_ferr(env, "struct db->close", 0);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -2446,7 +2490,7 @@ int __db_secondary_close_pp(struct db *dbp, uint32_t flags)
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2469,7 +2513,9 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
         return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     DEBUG_LREAD(dbc, dbc->txn, "DBcursor->pget",
                 flags == DB_SET || flags == DB_SET_RANGE ? skey : NULL, NULL, flags);
     ret = __dbc_pget(dbc, skey, pkey, data, flags);
@@ -2479,7 +2525,7 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     __dbt_userfree(skey, pkey, data);
     return ret;
@@ -2568,7 +2614,9 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for consistent transaction usage. */
     ret = __db_check_txn(dbp, dbc->txn, dbc->locker, 0);
@@ -2584,7 +2632,7 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     ret = __dbc_put(dbc, key, data, flags);
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(key, NULL, data);
     return ret;
 }

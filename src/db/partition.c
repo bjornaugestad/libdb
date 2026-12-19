@@ -745,7 +745,9 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     DEBUG_LREAD(dbc, dbc->txn, "DBcursor->get",
                 flags == DB_SET || flags == DB_SET_RANGE ? key : NULL, NULL, flags);
@@ -757,7 +759,7 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     if (ret == 0 && IS_REP_MASTER(env) && IS_USING_LEASES(env) && !ignore_lease)
         ret = __rep_lease_check(env, 1);
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(key, NULL, data);
     return ret;
 }
@@ -1454,7 +1456,9 @@ static int __part_rr( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
                   DB_STR("0663", "A partitioned database can not be in a multiple databases file"));
         return EINVAL;
     }
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /*
      * Since rename no longer opens the database, we have

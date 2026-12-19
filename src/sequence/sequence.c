@@ -153,7 +153,9 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
     STRIP_AUTO_COMMIT(flags);
     SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->open");
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -355,7 +357,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(keyp, NULL, NULL);
     return ret;
 }
@@ -671,7 +673,9 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -721,7 +725,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -757,10 +761,13 @@ static int __seq_get_key(DB_SEQUENCE *seq, DBT *key)
 static int __seq_close_pp(DB_SEQUENCE *seq, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
+    ENV *env = seq->seq_dbp->env;
 
-    ENV_ENTER(seq->seq_dbp->env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __seq_close(seq, flags);
-    ENV_LEAVE(seq->seq_dbp->env, ip);
+    env_leave(env, ip);
 
     return ret;
 }
@@ -814,7 +821,9 @@ static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
     if (flags != 0 && (flags != DB_TXN_NOSYNC || !IS_DB_AUTO_COMMIT(dbp, txn)))
         return (__db_ferr(env, "DB_SEQUENCE->remove illegal flag", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -850,7 +859,7 @@ err:
     if (txn_local && (t_ret = __db_txn_auto_resolve(env, txn, 0, ret)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

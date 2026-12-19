@@ -36,9 +36,11 @@ int __db_dbbackup_pp(DB_ENV *dbenv, const char *dbfile, const char *target, uint
 
     if ((ret = __db_fchk(dbenv->env, "DB_ENV->dbbackup", flags, DB_EXCL)) != 0)
         return ret;
-    ENV_ENTER(dbenv->env, ip);
+    int enter_ret = env_enter(dbenv->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(dbenv->env, (__db_dbbackup(dbenv, ip, dbfile, target, flags)), 0, ret);
-    ENV_LEAVE(dbenv->env, ip);
+    env_leave(dbenv->env, ip);
     return ret;
 }
 
@@ -715,8 +717,10 @@ int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
             return ret;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__db_backup(dbenv, target, ip, remove_max, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }

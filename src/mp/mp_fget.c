@@ -67,7 +67,9 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
         }
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     rep_blocked = 0;
     if (txnp == NULL && IS_ENV_REPLICATED(env)) {
@@ -88,7 +90,7 @@ int __memp_fget_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_TXN *txnp, uint3
     /* Similarly if an app has a page pinned it is ACTIVE. */
 err:
     if (ret != 0)
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
 
     return ret;
 }

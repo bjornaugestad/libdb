@@ -30,7 +30,7 @@ extern "C" {
  *     hashes alike -- the sharding would degenerate to a single partition,
  *     which is exactly the mutex this code exists to relieve.
  *   - ip is NULL entirely unless the application called set_thread_count()
- *     (ENV_ENTER yields NULL when env->thr_hashtab == NULL), so ip cannot be
+ *     (env_enter yields NULL when env->thr_hashtab == NULL), so ip cannot be
  *     the source of the identity either.
  *
  * So call dbenv->thread_id for the thread id directly.  DB_CURSOR_NPART is a

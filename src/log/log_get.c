@@ -56,9 +56,11 @@ int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__log_cursor(env, logcp)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -115,9 +117,11 @@ static int __logc_close_pp(DB_LOGC *logc, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__logc_close(logc)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -157,9 +161,11 @@ static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__logc_version(logc, versionp)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -243,9 +249,11 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
         return (__db_ferr(env, "DB_LOGC->get", 1));
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__logc_get(logc, alsn, dbt, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1323,7 +1331,9 @@ int __log_read_record_pp(DB_ENV *dbenv, struct db **dbpp, void *td, void *recbuf
         return __env_not_config(dbenv->env, "DB_ENV->log_read_record", DB_INIT_LOG);
 
     *argpp = NULL;
-    ENV_ENTER(dbenv->env, ip);
+    int enter_ret = env_enter(dbenv->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __os_umalloc(dbenv->env, size + sizeof(DB_TXN), argpp);
     if (ret != 0)
         goto done;
@@ -1334,7 +1344,7 @@ int __log_read_record_pp(DB_ENV *dbenv, struct db **dbpp, void *td, void *recbuf
         *argpp = NULL;
     }
 done:
-    ENV_LEAVE(dbenv->env, ip);
+    env_leave(dbenv->env, ip);
     return ret;
 }
 

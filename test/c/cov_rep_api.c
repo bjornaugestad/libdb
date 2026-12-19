@@ -653,7 +653,7 @@ static void pre_open_knobs()
 
     /*
      * ORDERING MATTERS in this function.  Several rep knobs silently make
-     * the handle a REPMGR application (APP_SET_REPMGR): rep_set_config
+     * the handle a REPMGR application (rep_set_app_repmgr): rep_set_config
      * with a DB_REPMGR_CONF_* flag, repmgr_set_ack_policy, and
      * rep_set_timeout with any repmgr timeout kind (DB_REP_ACK_TIMEOUT,
      * CONNECTION_RETRY, ELECTION_RETRY, HEARTBEAT_*).  Once that happens,

@@ -162,7 +162,9 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Replication accounts for top-level transactions. */
     rep_check = IS_ENV_REPLICATED(env) && !txn_is_real(parent) && !flags_isset(flags, DB_TXN_FAMILY);
@@ -181,7 +183,7 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
         (void)__op_rep_exit(env);
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -758,11 +760,13 @@ static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
     ENV *env = txn->mgrp->env;
     rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __txn_commit(txn, flags);
     if (rep_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1156,11 +1160,13 @@ static int __txn_abort_pp(DB_TXN *txn)
     ENV *env = txn->mgrp->env;
     rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __txn_abort(txn);
     if (rep_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1310,11 +1316,13 @@ static int __txn_discard(DB_TXN *txn, uint32_t flags __attribute__((unused)))
     ENV *env = txn->mgrp->env;
     rep_check = IS_ENV_REPLICATED(env) && txn->parent == NULL && txn_is_real(txn);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __txn_discard_int(txn);
     if (rep_check && (t_ret = __op_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1371,7 +1379,9 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     ENV *env = txn->mgrp->env;
     TXN_DETAIL *td = txn->td;
     DB_ASSERT(env, txn->xa_thr_status == TXN_XA_THREAD_NOTA || td->xa_ref == 1);
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Close registered cursors. */
     ret = __txn_close_cursors(txn);
@@ -1444,7 +1454,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     if ((txn->mgrp->mutex) != MUTEX_INVALID && mutex_unlock(env, txn->mgrp->mutex) != 0)
         return DB_RUNRECOVERY;
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1485,7 +1495,9 @@ int __txn_set_name(DB_TXN *txn, const char *name)
         return ret;
     memcpy(txn->name, name, len);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     TXN_SYSTEM_LOCK(env);
     if (td->name != INVALID_ROFF) {
         __env_alloc_free(&mgr->reginfo, R_ADDR(&mgr->reginfo, td->name));
@@ -1499,7 +1511,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
         free(txn->name);
         txn->name = NULL;
 
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         return ret;
     }
     TXN_SYSTEM_UNLOCK(env);
@@ -1515,7 +1527,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
         (void)__log_printf(env, txn, "transaction %#lx named %s", (unsigned long)txn->txnid, name);
 #endif
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return 0;
 }
 
@@ -1557,9 +1569,11 @@ int __txn_set_timeout(DB_TXN *txn, db_timeout_t timeout, uint32_t op)
     if (op != DB_SET_TXN_TIMEOUT && op != DB_SET_LOCK_TIMEOUT)
         return (__db_ferr(env, "DB_TXN->set_timeout", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __lock_set_timeout(env, txn->locker, timeout, op);
-    ENV_LEAVE(txn->mgrp->env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2193,9 +2207,11 @@ int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, u
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->txn_applied", DB_INIT_LOG);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __txn_applied(env, ip, &commit_info, timeout);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

@@ -132,7 +132,9 @@ int __queue_pageinfo(struct db *dbp, db_pgno_t *firstp, db_pgno_t *lastp, int *e
     int empty, ret, t_ret;
 
     DB_MPOOLFILE *mpf = dbp->mpf;
-    ENV_GET_THREAD_INFO(dbp->env, ip);
+    int enter_ret = env_enter(dbp->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Find out the page number of the last page in the database. */
     i = PGNO_BASE_MD;
@@ -180,7 +182,9 @@ int __db_prqueue(struct db *dbp, uint32_t flags)
     if (empty || ret != 0)
         return ret;
 
-    ENV_GET_THREAD_INFO(dbp->env, ip);
+    int enter_ret = env_enter(dbp->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         return ret;
     i = first;

@@ -1027,7 +1027,9 @@ int __db_dump_pp(struct db *dbp, const char *subname, int (*callback)(void *, co
 
     DB_ILLEGAL_BEFORE_OPEN(dbp, "struct db->dump");
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -1043,7 +1045,7 @@ int __db_dump_pp(struct db *dbp, const char *subname, int (*callback)(void *, co
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

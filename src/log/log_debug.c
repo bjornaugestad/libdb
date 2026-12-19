@@ -52,10 +52,12 @@ int __log_printf_pp(DB_ENV *dbenv, DB_TXN *txnid, const char *fmt, va_list ap)
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_printf", DB_INIT_LOG);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__log_printf_int(env, txnid, fmt, ap)), 0, ret);
     va_end(ap);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

@@ -33,6 +33,42 @@ bool env_rep_on(const ENV *env)
     return env->env_rep_handle != NULL && env->env_rep_handle->region != NULL;
 }
 
+/* Guarantee that only one application type is ever set. */
+static int rep_set_app_type(ENV *env, bool repmgr)
+{
+#ifdef HAVE_REPLICATION_THREADS
+    DB_REP *db_rep = env->env_rep_handle;
+    if (env_rep_on(env)) {
+        DB_THREAD_INFO *ip;
+        int ret = env_enter(env, &ip);
+        if (ret != 0)
+            return ret;
+
+        REP_SYSTEM_LOCK(env);
+        if (!f_isset(db_rep->region->flags, repmgr ? REP_F_APP_BASEAPI : REP_F_APP_REPMGR))
+            f_set(&db_rep->region->flags, repmgr ? REP_F_APP_REPMGR : REP_F_APP_BASEAPI);
+        REP_SYSTEM_UNLOCK(env);
+
+        env_leave(env, ip);
+    } else if (!f_isset(db_rep->flags, repmgr ? DBREP_APP_BASEAPI : DBREP_APP_REPMGR))
+        f_set(&db_rep->flags, repmgr ? DBREP_APP_REPMGR : DBREP_APP_BASEAPI);
+#else
+    (void)env;
+    (void)repmgr;
+#endif
+    return 0;
+}
+
+int rep_set_app_repmgr(ENV *env)
+{
+    return rep_set_app_type(env, true);
+}
+
+int rep_set_app_baseapi(ENV *env)
+{
+    return rep_set_app_type(env, false);
+}
+
 static int __rep_abort_prepared(ENV *);
 static int __rep_await_condition __P((ENV *, struct rep_waitgoal *, db_timeout_t));
 static int __rep_bt_cmp(struct db *, const DBT *, const DBT *);
@@ -203,7 +239,9 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
             return ret;
 #endif
 
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
 
         rep = db_rep->region;
         /*
@@ -218,7 +256,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
                                "%s in-memory replication must be configured before DB_ENV->open",
                                "%s"),
                       "DB_ENV->rep_set_config:");
-            ENV_LEAVE(env, ip);
+            env_leave(env, ip);
             return EINVAL;
         }
         /*
@@ -237,7 +275,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
                 ret = EINVAL;
             }
             if (ret != 0) {
-                ENV_LEAVE(env, ip);
+                env_leave(env, ip);
                 return ret;
             }
         }
@@ -281,7 +319,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
 
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
 
 #ifdef HAVE_REPLICATION_THREADS
         /*
@@ -300,7 +338,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
     }
     /* Configuring 2SITE_STRICT, etc. makes this a repmgr application */
     if (ret == 0 && fld_isset(mapped, REPMGR_FLAGS))
-        APP_SET_REPMGR(env);
+        ret = rep_set_app_repmgr(env);
     return ret;
 }
 
@@ -446,7 +484,9 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Serialize rep_start() calls. */
     if ((rep->mtx_repstart) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repstart, __FILE__, __LINE__) != 0)
@@ -930,7 +970,7 @@ out:
     if (start_th)
         do { if ((rep->mtx_repstart) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repstart) != 0) return DB_RUNRECOVERY; } while (0);
     __dbt_userfree(dbt, NULL, NULL);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1111,7 +1151,9 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
     if (*rdbpp != NULL)
         return 0;
 
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Set up arguments for __db_remove and __db_open calls. */
     fname = name;
@@ -1484,14 +1526,16 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         REP_SYSTEM_LOCK(env);
         if (gbytesp != NULL)
             *gbytesp = rep->gbytes;
         if (bytesp != NULL)
             *bytesp = rep->bytes;
         REP_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         if (gbytesp != NULL)
             *gbytesp = db_rep->gbytes;
@@ -1524,12 +1568,14 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         REP_SYSTEM_LOCK(env);
         rep->gbytes = gbytes;
         rep->bytes = bytes;
         REP_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         db_rep->gbytes = gbytes;
         db_rep->bytes = bytes;
@@ -1540,7 +1586,6 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
 
 int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
 {
-    DB_THREAD_INFO *ip;
     int ret;
 
     ENV *env = dbenv->env;
@@ -1557,7 +1602,7 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
     }
     ret = __rep_set_nsites_int(env, n);
     if (ret == 0)
-        APP_SET_BASEAPI(env);
+        ret = rep_set_app_baseapi(env);
     return ret;
 }
 
@@ -1646,7 +1691,6 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 
 int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 {
-    DB_THREAD_INFO *ip;
 
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
@@ -1749,7 +1793,7 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
 
     /* Setting a repmgr timeout makes this a repmgr application */
     if (ret == 0 && repmgr_timeout)
-        APP_SET_REPMGR(env);
+        ret = rep_set_app_repmgr(env);
     return ret;
 }
 
@@ -1818,7 +1862,9 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         /*
          * We acquire the mtx_region or mtx_clientdb mutexes as needed.
          */
@@ -1828,7 +1874,7 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
         if (maxp != NULL)
             (*maxp) = timespec_to_timeout(&rep->max_gap, 0);
         REP_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         if (minp != NULL)
             (*minp) = timespec_to_timeout(&db_rep->request_gap, 0);
@@ -1862,7 +1908,9 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
     }
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         /*
          * We acquire the mtx_region or mtx_clientdb mutexes as needed.
          */
@@ -1879,7 +1927,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
         }
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         db_rep->request_gap = timeout_to_timespec(min);
         db_rep->max_gap = timeout_to_timespec(max);
@@ -1894,7 +1942,6 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
 int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
     int (*f_send)(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t))
 {
-    DB_THREAD_INFO *ip;
 
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
@@ -1926,7 +1973,7 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
          * Setting a non-repmgr send function makes this a base API
          * application.
          */
-        APP_SET_BASEAPI(env);
+        ret = rep_set_app_baseapi(env);
 
     return ret;
 }
@@ -1962,12 +2009,14 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         REP_SYSTEM_LOCK(env);
         *fast_clockp = rep->clock_skew;
         *slow_clockp = rep->clock_base;
         REP_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         *fast_clockp = db_rep->clock_skew;
         *slow_clockp = db_rep->clock_base;
@@ -2023,12 +2072,14 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
                              "DB_ENV->rep_set_clockskew: must be called before DB_ENV->rep_start"));
             return EINVAL;
         }
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         REP_SYSTEM_LOCK(env);
         rep->clock_skew = fast_clock;
         rep->clock_base = slow_clock;
         REP_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         db_rep->clock_skew = fast_clock;
         db_rep->clock_base = slow_clock;
@@ -2064,7 +2115,9 @@ int __rep_flush(DB_ENV *dbenv)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     ret = __log_cursor(env, &logc);
     if (ret != 0)
@@ -2081,7 +2134,7 @@ int __rep_flush(DB_ENV *dbenv)
 err:
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -2114,7 +2167,9 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
     REP *rep = db_rep->region;
     ret = 0;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /*
      * Simple cases.  If we're not in the DELAY state we have nothing
@@ -2176,7 +2231,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
     (void)__rep_send_message(env, master, type, &lsn, NULL, 0, repflags);
 
 out:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

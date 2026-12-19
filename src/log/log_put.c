@@ -72,9 +72,11 @@ int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__log_put(env, lsnp, udbt, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -413,9 +415,11 @@ int __log_current_lsn(ENV *env, DB_LSN *lsnp, uint32_t *mbytesp, uint32_t *bytes
     DB_THREAD_INFO *ip;
 
     int ret = 0;
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __log_current_lsn_int(env, lsnp, mbytesp, bytesp);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     return ret;
 }
@@ -869,9 +873,11 @@ int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
     if (!env_logging_on(env))
         return __env_not_config(env, "DB_ENV->log_flush", DB_INIT_LOG);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__log_flush(env, lsn)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1512,9 +1518,11 @@ int __log_file_pp(DB_ENV *dbenv, const DB_LSN *lsn, char *namep, size_t len)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__log_file(env, lsn, namep, len)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1803,14 +1811,16 @@ int __log_put_record_pp(DB_ENV *dbenv, struct db *dbp, DB_TXN *txnp, DB_LSN *ret
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     va_start(argp, spec);
     REPLICATION_WRAP(env,
                      (__log_put_record_int(env, dbp, txnp, ret_lsnp, flags, rectype, has_data, size,
                                            spec, argp)),
                      0, ret);
     va_end(argp);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

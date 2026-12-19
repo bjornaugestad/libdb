@@ -120,11 +120,11 @@ static int dump_lockers(ENV *env, const char *tag)
     nstuck = nseen = 0;
 
     /*
-     * ENV_ENTER is REQUIRED, not hygiene.  This function takes
+     * env_enter is REQUIRED, not hygiene.  This function takes
      * LOCK_LOCKERS, and the dead child still holds that mutex, so the
      * acquisition goes down __db_pthread_mutex_lock's failchk arm
      * (mut_pthread.c:386), which calls __env_set_state(THREAD_VERIFY).
-     * That asserts `ip != NULL' -- and without ENV_ENTER this thread has no
+     * That asserts `ip != NULL' -- and without env_enter this thread has no
      * entry in the thread table, so it aborts:
      *
      *   BDB0059 assert failure: env_failchk.c/458:
@@ -136,7 +136,9 @@ static int dump_lockers(ENV *env, const char *tag)
      * pristine --enable-diagnostic build is what caught it.  Any test that
      * reaches into a region directly needs this.
      */
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     LOCK_LOCKERS(env, lrp);
     for (i = 0; i < lrp->locker_t_size; i++)
         SH_TAILQ_FOREACH(lip, &lt->locker_tab[i], links, __db_locker)
@@ -199,7 +201,7 @@ static int dump_lockers(ENV *env, const char *tag)
             (void)fflush(stdout);
         }
     UNLOCK_LOCKERS(env, lrp);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     printf("  [%s] %d dead locker(s) examined, %d in the non-progress "
            "shape\n",
            tag, nseen, nstuck);

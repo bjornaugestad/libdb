@@ -774,8 +774,8 @@ struct __rep_waiter {
  * machine instruction.  A single 32-bit integer value is safe without a
  * mutex, but most other types of value should use a mutex.
  *
- * Any use of a mutex must be inside a matched pair of ENV_ENTER() and
- * ENV_LEAVE() macros.  This ensures that if a thread dies while holding
+ * Any use of a mutex must be inside a matched pair of env_enter() and
+ * env_leave() calls.  This ensures that if a thread dies while holding
  * a lock (i.e. a mutex), recovery can clean it up so that it does not
  * indefinitely block other threads.
  */
@@ -975,52 +975,14 @@ static inline void inputq_init(struct __repmgr_q_header *head)
     (env_rep_on(env) ? f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_BASEAPI)                           \
                  : f_isset(((env)->env_rep_handle)->flags, DBREP_APP_BASEAPI))
 
-/*
- * Set application type.  These macros do extra checking to guarantee that
- * only one application type is ever set.
- */
-#define APP_SET_REPMGR(env)                                                                        \
-    do {                                                                                           \
-        if (env_rep_on(env)) {                                                                         \
-            ENV_ENTER(env, ip);                                                                    \
-            REP_SYSTEM_LOCK(env);                                                                  \
-            if (!f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_BASEAPI))                            \
-                f_set(&((env)->env_rep_handle->region)->flags, REP_F_APP_REPMGR);                                \
-            REP_SYSTEM_UNLOCK(env);                                                                \
-            ENV_LEAVE(env, ip);                                                                    \
-        } else if (!f_isset(((env)->env_rep_handle)->flags, DBREP_APP_BASEAPI))                                 \
-            f_set(&((env)->env_rep_handle)->flags, DBREP_APP_REPMGR);                                            \
-    } while (0)
-#define APP_SET_BASEAPI(env)                                                                       \
-    do {                                                                                           \
-        if (env_rep_on(env)) {                                                                         \
-            ENV_ENTER(env, ip);                                                                    \
-            REP_SYSTEM_LOCK(env);                                                                  \
-            if (!f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_REPMGR))                             \
-                f_set(&((env)->env_rep_handle->region)->flags, REP_F_APP_BASEAPI);                               \
-            REP_SYSTEM_UNLOCK(env);                                                                \
-            ENV_LEAVE(env, ip);                                                                    \
-        } else if (!f_isset(((env)->env_rep_handle)->flags, DBREP_APP_REPMGR))                                  \
-            f_set(&((env)->env_rep_handle)->flags, DBREP_APP_BASEAPI);                                           \
-    } while (0)
-
 #else
-/*
- * We did not configure repmgr, application must be base replication API.
- * The APP_SET_* macros are noops in this case, but they must be defined
- * with a null body to avoid compiler warnings on some platforms.
- */
+/* Without repmgr, the application must use the base replication API. */
 #define APP_IS_REPMGR(env) 0
-#define APP_SET_REPMGR(env)                                                                        \
-    do {                                                                                           \
-        ;                                                                                          \
-    } while (0)
 #define APP_IS_BASEAPI(env) 1
-#define APP_SET_BASEAPI(env)                                                                       \
-    do {                                                                                           \
-        ;                                                                                          \
-    } while (0)
 #endif /* HAVE_REPLICATION_THREADS */
+
+int rep_set_app_repmgr(ENV *env);
+int rep_set_app_baseapi(ENV *env);
 
 /*
  * Control structure flags for replication communication infrastructure.

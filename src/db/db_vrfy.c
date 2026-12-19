@@ -68,7 +68,7 @@ int __db_verify_pp(struct db *dbp, const char *file, const char *database, FILE 
     /*
      * __db_verify_pp is a wrapper to __db_verify_internal, which lets
      * us pass appropriate equivalents to FILE * in from the non-C APIs.
-     * That's why the usual ENV_ENTER macros are in __db_verify_internal,
+     * That's why the usual env_enter() calls are in __db_verify_internal,
      * not here.
      */
     return (__db_verify_internal(dbp, file, database, outfile, __db_pr_callback, flags));
@@ -87,7 +87,9 @@ int __db_verify_internal(struct db *dbp, const char *fname, const char *dname, v
     if (!flags_isset(flags, DB_SALVAGE))
         flags_set(&flags, DB_UNREF);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     ret = __db_verify_arg(dbp, dname, handle, flags);
     if (ret == 0)
@@ -97,7 +99,7 @@ int __db_verify_internal(struct db *dbp, const char *fname, const char *dname, v
     if ((t_ret = __db_close(dbp, NULL, 0)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

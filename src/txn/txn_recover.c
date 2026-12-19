@@ -44,9 +44,11 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
     if (flags != DB_FIRST && flags != DB_NEXT)
         return (__db_ferr(env, "DB_ENV->txn_recover", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__txn_recover(env, preplist, count, retp, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -111,7 +113,9 @@ int __txn_get_prepared(
      * restored, then we never crashed; just the main server did).
      */
     TXN_SYSTEM_LOCK(env);
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Now begin collecting active transactions. */
     for (td = SH_TAILQ_FIRST(&region->active_txn, __txn_detail); td != NULL && *retp < count;

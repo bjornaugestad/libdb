@@ -144,9 +144,11 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
     }
 
     if (env_isset_flags(env, ENV_OPEN_CALLED)) {
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         ret = __memp_resize(env->env_mp_handle, gbytes, bytes);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         return ret;
     }
 
@@ -231,11 +233,13 @@ int __memp_get_mp_max_openfd(DB_ENV *dbenv, int *maxopenfdp)
     if (env_mpool_on(env)) {
         dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         MPOOL_SYSTEM_LOCK(env);
         *maxopenfdp = mp->mp_maxopenfd;
         MPOOL_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         *maxopenfdp = dbenv->mp_maxopenfd;
     return 0;
@@ -258,11 +262,13 @@ int __memp_set_mp_max_openfd(DB_ENV *dbenv, int maxopenfd)
     if (env_mpool_on(env)) {
         dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         MPOOL_SYSTEM_LOCK(env);
         mp->mp_maxopenfd = maxopenfd;
         MPOOL_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         dbenv->mp_maxopenfd = maxopenfd;
     return 0;
@@ -282,12 +288,14 @@ int __memp_get_mp_max_write(DB_ENV *dbenv, int *maxwritep, db_timeout_t *maxwrit
     if (env_mpool_on(env)) {
         dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         MPOOL_SYSTEM_LOCK(env);
         *maxwritep = mp->mp_maxwrite;
         *maxwrite_sleepp = mp->mp_maxwrite_sleep;
         MPOOL_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         *maxwritep = dbenv->mp_maxwrite;
         *maxwrite_sleepp = dbenv->mp_maxwrite_sleep;
@@ -312,12 +320,14 @@ int __memp_set_mp_max_write(DB_ENV *dbenv, int maxwrite, db_timeout_t maxwrite_s
     if (env_mpool_on(env)) {
         dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         MPOOL_SYSTEM_LOCK(env);
         mp->mp_maxwrite = maxwrite;
         mp->mp_maxwrite_sleep = maxwrite_sleep;
         MPOOL_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else {
         dbenv->mp_maxwrite = maxwrite;
         dbenv->mp_maxwrite_sleep = maxwrite_sleep;
@@ -339,11 +349,13 @@ int __memp_get_mp_mmapsize(DB_ENV *dbenv, size_t *mp_mmapsizep)
     if (env_mpool_on(env)) {
         dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         MPOOL_SYSTEM_LOCK(env);
         *mp_mmapsizep = mp->mp_mmapsize;
         MPOOL_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         *mp_mmapsizep = dbenv->mp_mmapsize;
     return 0;
@@ -366,7 +378,9 @@ int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
     if (env_mpool_on(env)) {
         dbmp = env->env_mp_handle;
         mp = dbmp->reginfo[0].primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         MPOOL_SYSTEM_LOCK(env);
         /*
          * We need to cast here because size_t and size_t can be
@@ -376,7 +390,7 @@ int __memp_set_mp_mmapsize(DB_ENV *dbenv, size_t mp_mmapsize)
          */
         mp->mp_mmapsize = (size_t)mp_mmapsize;
         MPOOL_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         dbenv->mp_mmapsize = (size_t)mp_mmapsize;
     return 0;

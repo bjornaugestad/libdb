@@ -46,7 +46,9 @@ int __db_truncate_pp(struct db *dbp, DB_TXN *txn, uint32_t *countp, uint32_t fla
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     txn = xa_resolve_txn(env, ip, txn);
 
     /*
@@ -103,7 +105,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

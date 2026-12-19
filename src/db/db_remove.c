@@ -54,7 +54,9 @@ int __env_dbremove_pp(DB_ENV *dbenv, DB_TXN *txn, const char *name, const char *
                          DB_AUTO_COMMIT | DB_LOG_NO_DATA | DB_NOSYNC | DB_TXN_NOT_DURABLE)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = xa_require_no_txn(ip);
     if (ret != 0)
         goto err;
@@ -133,7 +135,7 @@ err:
     if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
         ret = t_ret;
 
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -168,7 +170,9 @@ int __db_remove_pp(struct db *dbp, const char *name, const char *subdb, uint32_t
     if ((ret = __db_check_txn(dbp, NULL, DB_LOCK_INVALIDID, 0)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     handle_check = IS_ENV_REPLICATED(env);
     if (handle_check && (ret = __db_rep_enter(dbp, 1, 1, 0)) != 0) {
@@ -183,7 +187,7 @@ int __db_remove_pp(struct db *dbp, const char *name, const char *subdb, uint32_t
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

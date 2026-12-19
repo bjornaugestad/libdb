@@ -109,7 +109,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, unsig
     int ret;
 
     DB_ENV *dbenv = env->env_dbenv;
-    ENV_ENTER_RET(env, ip, ret);
+    ret = env_enter(env, &ip);
     if (ret != 0)
         return XAER_RMFAIL;
     else
@@ -210,7 +210,7 @@ static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, unsig
         }
     }
 out:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -236,7 +236,7 @@ static int __xa_thread_enter(ENV *env, DB_THREAD_INFO **ipp)
     int ret;
     DB_THREAD_INFO *ip;
 
-    ENV_ENTER_RET(env, ip, ret);
+    ret = env_enter(env, &ip);
     if (ret == 0)
         ip->dbth_xa_status = TXN_XA_THREAD_UNASSOCIATED;
     *ipp = ip;
@@ -262,9 +262,11 @@ static int __xa_txn_get_prepared(
     int ret;
 
     DB_THREAD_INFO *ip = NULL;
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__txn_get_prepared(env, xids, txns, count, retp, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -301,7 +303,7 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
         ret = __xa_thread_enter(env, &ip);
         if (ret == 0) {
             DB_ASSERT(env, ip != NULL);
-            ENV_LEAVE(env, ip);
+            env_leave(env, ip);
             return XA_OK;
         } else
             return XAER_RMERR;
@@ -346,7 +348,7 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     /* Indicate that this thread is in an XA environment. */
     ret = __xa_thread_enter(env, &ip);
     if (ret == 0) {
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         return XA_OK;
     } else
         return XAER_RMERR;
@@ -392,7 +394,7 @@ static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long a
         return XA_OK;
 
     /* Check if there are any pending transactions. */
-    ENV_ENTER_RET(env, ip, ret);
+    ret = env_enter(env, &ip);
     /*
      * If the environment is corrupt, then we need to get all threads
      * and processes out of it and run recovery.  There is no particularly
@@ -440,7 +442,7 @@ static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long a
     }
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 out:
     return ret == 0 ? XA_OK : ret;
 }

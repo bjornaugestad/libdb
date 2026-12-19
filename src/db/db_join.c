@@ -302,7 +302,9 @@ static int __db_join_close_pp(DBC *dbc)
     struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     handle_check = IS_ENV_REPLICATED(env);
     if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(dbc->txn))) != 0) {
@@ -316,7 +318,7 @@ static int __db_join_close_pp(DBC *dbc)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -378,7 +380,9 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     handle_check = IS_ENV_REPLICATED(env);
     if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, txn_is_real(dbc->txn))) != 0) {
@@ -395,7 +399,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     __dbt_userfree(key, NULL, NULL);
     return ret;
 }

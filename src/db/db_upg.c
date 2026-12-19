@@ -39,9 +39,11 @@ int __db_upgrade_pp(struct db *dbp, const char *fname, uint32_t flags)
     if ((ret = __db_fchk(env, "struct db->upgrade", flags, DB_DUPSORT)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __db_upgrade(dbp, fname, flags);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 #else
     __db_errx(dbp->env, DB_STR("0665", "upgrade not supported"));

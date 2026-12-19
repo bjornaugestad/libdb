@@ -466,8 +466,11 @@ int __db_cursor_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbty
 #endif
     } else if (txn != NULL)
         dbc->thread_info = txn->thread_info;
-    else
-        ENV_GET_THREAD_INFO(env, dbc->thread_info);
+    else {
+        int enter_ret = env_enter(env, &dbc->thread_info);
+        if (enter_ret != 0)
+            return enter_ret;
+    }
 
     CQ_LOCK(env, cqp);
     cq_active_insert_tail(&cqp->active_queue, dbc);

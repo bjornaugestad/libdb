@@ -110,7 +110,9 @@ int __db_stat_pp(struct db *dbp, DB_TXN *txn, void *spp, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -126,7 +128,7 @@ int __db_stat_pp(struct db *dbp, DB_TXN *txn, void *spp, uint32_t flags)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -151,7 +153,9 @@ int __db_stat_print_pp(struct db *dbp, uint32_t flags)
     if ((ret = __db_fchk(env, "struct db->stat_print", flags, DB_FAST_STAT | DB_STAT_ALL)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /* Check for replication block. */
     handle_check = IS_ENV_REPLICATED(env);
@@ -167,7 +171,7 @@ int __db_stat_print_pp(struct db *dbp, uint32_t flags)
         ret = t_ret;
 
 err:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

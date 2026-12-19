@@ -182,7 +182,7 @@ char **argv;
     /*
      * Calling mpool internals directly requires being registered as a
      * thread of control (env_failchk.c asserts on it), which the public API
-     * does via ENV_ENTER.  Register once here and stay registered: the pin
+     * does via env_enter.  Register once here and stay registered: the pin
      * list we manipulate below IS this registration's state.
      */
     if ((ret = __env_set_state(env, &ip, THREAD_ACTIVE)) != 0) {

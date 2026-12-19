@@ -90,11 +90,13 @@ int __log_get_lg_filemode(DB_ENV *dbenv, int *lg_modep)
 
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         LOG_SYSTEM_LOCK(env);
         *lg_modep = ((LOG *)dblp->reginfo.primary)->filemode;
         LOG_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         *lg_modep = dbenv->lg_filemode;
 
@@ -118,11 +120,13 @@ int __log_set_lg_filemode(DB_ENV *dbenv, int lg_mode)
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         LOG_SYSTEM_LOCK(env);
         lp->filemode = lg_mode;
         LOG_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         dbenv->lg_filemode = lg_mode;
 
@@ -141,11 +145,13 @@ int __log_get_lg_max(DB_ENV *dbenv, uint32_t *lg_maxp)
 
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         LOG_SYSTEM_LOCK(env);
         *lg_maxp = ((LOG *)dblp->reginfo.primary)->log_nsize;
         LOG_SYSTEM_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         *lg_maxp = dbenv->lg_size;
 
@@ -170,14 +176,16 @@ int __log_set_lg_max(DB_ENV *dbenv, uint32_t lg_max)
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         ret = __log_check_sizes(env, lg_max, 0);
         if (ret == 0) {
             LOG_SYSTEM_LOCK(env);
             lp->log_nsize = lg_max;
             LOG_SYSTEM_UNLOCK(env);
         }
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         dbenv->lg_size = lg_max;
 

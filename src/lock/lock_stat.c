@@ -46,9 +46,11 @@ int __lock_stat_pp(DB_ENV *dbenv, struct db_lock_stat **statp, uint32_t flags)
     if ((ret = __db_fchk(env, "DB_ENV->lock_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__lock_stat(env, statp, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -216,9 +218,11 @@ int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
                          DB_STAT_CLEAR | DB_STAT_LOCK_FLAGS)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__lock_stat_print(env, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

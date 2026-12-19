@@ -1450,8 +1450,10 @@ const char *name;
     if ((ret = __db_testdocopy(dbp->env, name)) != 0)
         return ret;
 
-    /* Call ENV_GET_THREAD_INFO to get a valid DB_THREAD_INFO */
-    ENV_GET_THREAD_INFO(dbp->env, ip);
+    /* Call env_enter() to get a valid DB_THREAD_INFO */
+    int enter_ret = env_enter(dbp->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if (dbp->mpf != NULL && (ret = __qam_gen_filelist(dbp, ip, &filelist)) != 0)
         goto done;
 

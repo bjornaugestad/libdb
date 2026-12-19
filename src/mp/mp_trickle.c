@@ -30,9 +30,11 @@ int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
     if (!env_mpool_on(env))
         return __env_not_config(env, "memp_trickle", DB_INIT_MPOOL);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__memp_trickle(env, pct, nwrotep)), 0, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

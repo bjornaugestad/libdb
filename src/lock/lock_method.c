@@ -120,11 +120,13 @@ int __lock_get_lk_detect(DB_ENV *dbenv, uint32_t *lk_detectp)
 
     if (env_locking_on(env)) {
         lt = env->env_lk_handle;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         LOCK_REGION_LOCK(env);
         *lk_detectp = ((DB_LOCKREGION *)lt->reginfo.primary)->detect;
         LOCK_REGION_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         *lk_detectp = dbenv->lk_detect;
     return 0;
@@ -164,7 +166,9 @@ int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
 
     ret = 0;
     if (env_locking_on(env)) {
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
 
         lt = env->env_lk_handle;
         region = lt->reginfo.primary;
@@ -186,7 +190,7 @@ int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
         } else if (region->detect == DB_LOCK_NORUN)
             region->detect = lk_detect;
         LOCK_REGION_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         dbenv->lk_detect = lk_detect;
 
@@ -413,7 +417,9 @@ int __lock_get_env_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flag)
     if (env_locking_on(env)) {
         lt = env->env_lk_handle;
         region = lt->reginfo.primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         LOCK_REGION_LOCK(env);
         switch (flag) {
         case DB_SET_LOCK_TIMEOUT:
@@ -427,7 +433,7 @@ int __lock_get_env_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flag)
             break;
         }
         LOCK_REGION_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         switch (flag) {
         case DB_SET_LOCK_TIMEOUT:
@@ -465,7 +471,9 @@ int __lock_set_env_timeout(DB_ENV *dbenv, db_timeout_t timeout, uint32_t flags)
     if (env_locking_on(env)) {
         lt = env->env_lk_handle;
         region = lt->reginfo.primary;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         LOCK_REGION_LOCK(env);
         switch (flags) {
         case DB_SET_LOCK_TIMEOUT:
@@ -479,7 +487,7 @@ int __lock_set_env_timeout(DB_ENV *dbenv, db_timeout_t timeout, uint32_t flags)
             break;
         }
         LOCK_REGION_UNLOCK(env);
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     } else
         switch (flags) {
         case DB_SET_LOCK_TIMEOUT:

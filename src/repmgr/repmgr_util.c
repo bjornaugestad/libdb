@@ -561,7 +561,9 @@ int __repmgr_become_master(ENV *env)
         return 0;
 
     /* There isn't a gmdb.  Create one from the in-memory site list. */
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if ((ret = __repmgr_hold_master_role(env, NULL)) != 0)
         goto leave;
 retry:
@@ -611,7 +613,7 @@ err:
     if ((t_ret = __repmgr_rlse_master_role(env)) != 0 && ret == 0)
         ret = t_ret;
 leave:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1359,14 +1361,16 @@ int __repmgr_reload_gmdb(ENV *env)
     size_t len;
     int ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = read_gmdb(env, ip, &buf, &len);
     if (ret == 0) {
         env->env_rep_handle->have_gmdb = TRUE;
         ret = __repmgr_refresh_membership(env, buf, len);
         free(buf);
     }
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1562,7 +1566,7 @@ static int get_eid(ENV *env, const char *host, unsigned int port, int *eidp)
 /*
  * Look up a site, or add it if it doesn't already exist.
  *
- * Caller must hold db_rep mutex and be within ENV_ENTER context, unless this is
+ * Caller must hold db_rep mutex and be within env_enter context, unless this is
  * a pre-open call.
  */
 int __repmgr_find_site(ENV *env, const char *host, unsigned int port, int *eidp)
@@ -1597,7 +1601,7 @@ int __repmgr_find_site(ENV *env, const char *host, unsigned int port, int *eidp)
  * accordingly.
  *
  *
- * Caller must host db_rep mutex, and be in ENV_ENTER context.
+ * Caller must host db_rep mutex, and be in env_enter context.
  */
 int __repmgr_set_membership(ENV *env, const char *host, unsigned int port, uint32_t status)
 {

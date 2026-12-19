@@ -60,9 +60,11 @@ int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
         goto err;
     }
 
-    ENV_ENTER(dbenv->env, ip);
+    int enter_ret = env_enter(dbenv->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __log_verify(dbenv, lvconfig, ip);
-    ENV_LEAVE(dbenv->env, ip);
+    env_leave(dbenv->env, ip);
 err:
     return ret;
 }

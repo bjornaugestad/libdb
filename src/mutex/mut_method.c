@@ -27,9 +27,11 @@ int __mutex_alloc_pp(DB_ENV *dbenv, uint32_t flags, db_mutex_t *indxp)
                          DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SELF_BLOCK)) != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __mutex_alloc(env, MTX_APPLICATION, flags, indxp);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     return ret;
 }
@@ -52,9 +54,11 @@ int __mutex_free_pp(DB_ENV *dbenv, db_mutex_t indx)
      * overwritten with MUTEX_INVALID.  We don't export MUTEX_INVALID,
      * so we don't export that part of the API, either.
      */
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __mutex_free(env, &indx);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
 
     return ret;
 }
@@ -71,9 +75,11 @@ int __mutex_lock_pp(DB_ENV *dbenv, db_mutex_t indx)
     if (indx == MUTEX_INVALID)
         return EINVAL;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __mutex_lock(env, indx);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -89,9 +95,11 @@ int __mutex_unlock_pp(DB_ENV *dbenv, db_mutex_t indx)
     if (indx == MUTEX_INVALID)
         return EINVAL;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __mutex_unlock(env, indx);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

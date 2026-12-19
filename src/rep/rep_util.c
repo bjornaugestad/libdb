@@ -643,7 +643,9 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
             /* TODO: consider add'l error recovery steps. */
             goto errlck;
         }
-        ENV_GET_THREAD_INFO(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         if ((ret = __db_truncate(db_rep->rep_db, ip, NULL, &unused)) != 0)
             goto errlck;
         STAT(rep->stat.st_log_queued = 0);
@@ -2359,13 +2361,15 @@ int __rep_get_maxpermlsn(ENV *env, DB_LSN *max_perm_lsnp)
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     *max_perm_lsnp = lp->max_perm_lsn;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return 0;
 }
 

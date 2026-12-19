@@ -47,19 +47,21 @@ int __env_failchk_pp(DB_ENV *dbenv, uint32_t flags)
     if (flags != 0)
         return (__db_ferr(env, "DB_ENV->failchk", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     FAILCHK_THREAD(env, ip); /* mark as failchk thread */
     int ret = __env_failchk_int(dbenv);
     /*
-     * Clear the failchk marker so ENV_LEAVE retires the slot normally.
-     * ENV_ENTER/ENV_LEAVE preserve THREAD_FAILCHK across the nested
+     * Clear the failchk marker so env_leave retires the slot normally.
+     * env_enter/env_leave preserve THREAD_FAILCHK across the nested
      * enters that the cleanup path (e.g. __dbreg_log_close -> __log_put)
      * performs, so this thread is still marked THREAD_FAILCHK here; undo
      * it explicitly since this is the frame that owns the marker.
      */
     if (ip != NULL && ip->dbth_state == THREAD_FAILCHK)
         ip->dbth_state = THREAD_ACTIVE;
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 /*
@@ -329,6 +331,35 @@ struct __db_threadid {
     db_threadid_t tid;
 };
 
+/*
+ * Enter the environment and register the current thread when tracking is
+ * enabled. The caller must handle the error before continuing.
+ */
+int env_enter(ENV *env, DB_THREAD_INFO **ipp)
+{
+    *ipp = NULL;
+
+    if (PANIC_ISSET(env))
+        return __env_panic_msg(env);
+    if (env->env_thr_hashtab == NULL)
+        return 0;
+
+    return __env_set_state(env, ipp, THREAD_ACTIVE);
+}
+
+void env_leave(ENV *env, DB_THREAD_INFO *ip)
+{
+    (void)env; /* DB_ASSERT may be disabled. */
+
+    if (ip == NULL)
+        return;
+
+    DB_ASSERT(env, ip->dbth_state == THREAD_ACTIVE ||
+        ip->dbth_state == THREAD_FAILCHK);
+    if (ip->dbth_state != THREAD_FAILCHK)
+        ip->dbth_state = THREAD_OUT;
+}
+
 int __env_set_state(ENV *env, DB_THREAD_INFO **ipp, DB_THREAD_STATE state)
 {
     struct __db_threadid id;
@@ -429,7 +460,7 @@ init:
             return DB_RUNRECOVERY;
     } else if (state == THREAD_ACTIVE && ip->dbth_state == THREAD_FAILCHK)
         /*
-         * A nested ENV_ENTER by the failchk thread (e.g. the failchk
+         * A nested env_enter by the failchk thread (e.g. the failchk
          * cleanup path logging through __log_put) must not downgrade
          * the THREAD_FAILCHK marker to THREAD_ACTIVE: the mutex-destroy
          * code relies on it to recover a dead process's mutex in place

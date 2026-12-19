@@ -188,11 +188,13 @@ retry:
      * flag.
      */
     if (flags_isset(flags, DB_FAILCHK) && !register_recovery) {
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         ret = __env_failchk_int(dbenv);
         if (ret != 0)
             goto err;
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     }
 
 err:
@@ -512,7 +514,7 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
          *
          * To reach the teardown we suppress the panic for the duration of
          * the close: both this explicit check and the PANIC_CHECK inside
-         * ENV_ENTER below would otherwise bail out.  We also suppress the
+         * env_enter below would otherwise bail out.  We also suppress the
          * cache flush (__env_refresh's __memp_sync_int) -- the pages may
          * be corrupt and there is nothing durable to preserve for a
          * private, panicked env; we only want to reclaim memory.
@@ -525,7 +527,9 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
         f_set(&dbenv->flags, DB_ENV_NOPANIC | DB_ENV_NOIO);
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     rep_check = IS_ENV_REPLICATED(env) ? 1 : 0;
     if (rep_check) {
@@ -554,7 +558,7 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
      * dbenv by now, so touching its flags here is a use-after-free.
      */
 
-    /* Don't ENV_LEAVE as we have already detached from the region. */
+    /* Don't env_leave as we have already detached from the region. */
     return ret;
 }
 
@@ -999,7 +1003,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     REGINFO *infop = env->env_reginfo;
 
     /*
-     * Initialize the mutex regions first before ENV_ENTER().
+     * Initialize the mutex regions first before env_enter().
      * Mutexes need to be 'on' when attaching to an existing env
      * in order to safely allocate the thread tracking info.
      */
@@ -1014,7 +1018,9 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     if ((ret = __env_thread_init(env, f_isset(infop->flags, REGION_CREATE) ? 1 : 0)) != 0)
         goto err;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     /*
      * Initialize the subsystems.
@@ -1159,7 +1165,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
 
 err:
     if (ret == 0)
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     else {
         /*
          * If we fail after creating regions, panic and remove them.

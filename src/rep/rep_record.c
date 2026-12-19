@@ -267,7 +267,9 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
     if (ret_lsnp != NULL)
         lsn_set_zero(ret_lsnp);
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     REP_PRINT_MESSAGE(env, eid, rp, "rep_process_message", 0);
     /*
@@ -1005,7 +1007,7 @@ out:
         ret = DB_REP_NOTPERM;
     }
     __dbt_userfree(control, rec, NULL);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1442,7 +1444,9 @@ int __rep_process_txn(ENV *env, DBT *rec)
     __txn_prepare_args *prep_args = NULL;
     DB_TXNHEAD *txninfo = NULL;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     memset(&data_dbt, 0, sizeof(data_dbt));
     if (env_isset_flags(env, ENV_THREAD))
         f_set(&(&data_dbt)->flags, DB_DBT_REALLOC);
@@ -2234,7 +2238,9 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
     REGINFO *infop = env->env_reginfo;
     has_log_gap = has_page_gap = ret = 0;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
@@ -2314,7 +2320,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
     REP_SYSTEM_UNLOCK(env);
 
 out:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

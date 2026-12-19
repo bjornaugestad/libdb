@@ -1019,7 +1019,9 @@ int __ram_writeback(struct db *dbp)
     f_set(&(&data)->flags, DB_DBT_REALLOC);
 
     /* Allocate a cursor. */
-    ENV_GET_THREAD_INFO(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         return ret;
 

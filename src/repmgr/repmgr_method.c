@@ -136,7 +136,9 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
                  */
                 ret = __repmgr_join_group(env);
         } else if (ret == ENOENT) {
-            ENV_ENTER(env, ip);
+            int enter_ret = env_enter(env, &ip);
+            if (enter_ret != 0)
+                return enter_ret;
             if (fld_isset(me->config, DB_GROUP_CREATOR))
                 start_master = TRUE;
             /*
@@ -174,7 +176,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
                 UNLOCK_MUTEX(db_rep->mutex);
             } else
                 ret = __repmgr_join_group(env);
-            ENV_LEAVE(env, ip);
+            env_leave(env, ip);
         } else if (ret == DB_DELETED)
             ret = DB_REP_UNAVAIL;
     }
@@ -217,7 +219,9 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         first = TRUE;
         db_rep->repmgr_status = running;
 
-        ENV_ENTER(env, ip);
+        int enter_ret2 = env_enter(env, &ip);
+        if (enter_ret2 != 0)
+            return enter_ret2;
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         if (rep->listener == 0) {
@@ -229,7 +233,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         }
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     }
     UNLOCK_MUTEX(db_rep->mutex);
     locked = FALSE;
@@ -576,7 +580,7 @@ out:
 }
 
 /*
- * Preconditions: rep_start() has been called; we're within an ENV_ENTER.
+ * Preconditions: rep_start() has been called; we're within an env_enter.
  */
 int __repmgr_autostart(ENV *env)
 {
@@ -724,7 +728,6 @@ int __repmgr_stop(ENV *env)
 
 int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
 {
-    DB_THREAD_INFO *ip;
     int ret;
 
     ENV *env = dbenv->env;
@@ -758,8 +761,7 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
          * Setting an ack policy makes this a replication manager
          * application.
          */
-        APP_SET_REPMGR(env);
-        return 0;
+        return rep_set_app_repmgr(env);
     default:
         __db_errx(env, DB_STR("3646", "unknown ack_policy in DB_ENV->repmgr_set_ack_policy"));
         return EINVAL;
@@ -986,7 +988,9 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     dbchannel = calloc(1, sizeof(DB_CHANNEL));
     ret = 0;
     if (dbchannel == NULL) {
@@ -1076,7 +1080,7 @@ err:
         if (dbchannel != NULL)
             free(dbchannel);
     }
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1226,7 +1230,6 @@ out:
 int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
     void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t), uint32_t flags)
 {
-    DB_THREAD_INFO *ip;
     int ret;
 
     ENV *env = dbenv->env;
@@ -1238,8 +1241,7 @@ int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
 
     DB_REP *db_rep = env->env_rep_handle;
     db_rep->msg_dispatch = dispatch;
-    APP_SET_REPMGR(env);
-    return 0;
+    return rep_set_app_repmgr(env);
 }
 
 /*
@@ -1258,11 +1260,13 @@ int __repmgr_send_msg(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t 
     if (ret != 0)
         return ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = get_channel_connection(channel, &conn);
     if (ret == 0)
         ret = send_msg_conn(env, conn, msg, nmsg);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1470,9 +1474,11 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = get_channel_connection(channel, &conn);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     if (ret != 0)
         return ret;
 
@@ -2358,7 +2364,9 @@ static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE *
 
     if (env_rep_on(env)) {
         LOCK_MUTEX(db_rep->mutex);
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         locked = TRUE;
     } else
         locked = FALSE;
@@ -2371,7 +2379,7 @@ static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE *
      */
     host = site->net_addr.host;
     if (locked) {
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);
     }
     if (ret != 0)
@@ -2382,7 +2390,9 @@ static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE *
         return ret;
 
     /* Manipulating a site makes this a replication manager application. */
-    APP_SET_REPMGR(env);
+    ret = rep_set_app_repmgr(env);
+    if (ret != 0)
+        return ret;
     *sitep = dbsite;
     return 0;
 }
@@ -2483,7 +2493,9 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
         rep = db_rep->region;
         infop = env->env_reginfo;
 
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         sites = R_ADDR(infop, rep->siteinfo_off);
@@ -2492,7 +2504,7 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
 
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     }
     *valuep = fld_isset(site->config, which) ? 1 : 0;
     UNLOCK_MUTEX(db_rep->mutex);
@@ -2550,7 +2562,9 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
         infop = env->env_reginfo;
 
         LOCK_MUTEX(db_rep->mutex);
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         sites = R_ADDR(infop, rep->siteinfo_off);
@@ -2573,7 +2587,7 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
         }
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);
     } else {
         site = SITE_FROM_EID(dbsite->eid);
@@ -2599,7 +2613,9 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
     if (env_rep_on(env)) {
         rep = db_rep->region;
         LOCK_MUTEX(db_rep->mutex);
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         locked = TRUE;
@@ -2631,7 +2647,7 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
     if (locked) {
         if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);
     }
     return ret;

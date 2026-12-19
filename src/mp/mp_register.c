@@ -35,9 +35,11 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     int ret = __memp_register(env, ftype, pgin, pgout);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

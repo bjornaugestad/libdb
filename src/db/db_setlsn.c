@@ -41,9 +41,11 @@ int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
     if (flags != 0 && flags != DB_ENCRYPT)
         return (__db_ferr(env, "DB_ENV->lsn_reset", 0));
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     REPLICATION_WRAP(env, (__env_lsn_reset(env, ip, name, flags_isset(flags, DB_ENCRYPT) ? 1 : 0)), 1, ret);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

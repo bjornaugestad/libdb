@@ -48,9 +48,11 @@ int __memp_fcreate_pp(DB_ENV *dbenv, DB_MPOOLFILE **retp, uint32_t flags)
         return EINVAL;
     }
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     ret = __memp_fcreate(env, retp);
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -263,7 +265,9 @@ static int __memp_get_maxsize(DB_MPOOLFILE *dbmfp, uint32_t *gbytesp, uint32_t *
         *bytesp = dbmfp->bytes;
     } else {
         env = dbmfp->env;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
 
         if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
@@ -272,7 +276,7 @@ static int __memp_get_maxsize(DB_MPOOLFILE *dbmfp, uint32_t *gbytesp, uint32_t *
         if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
             return DB_RUNRECOVERY;
 
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     }
 
     return 0;
@@ -292,7 +296,9 @@ static int __memp_set_maxsize(DB_MPOOLFILE *dbmfp, uint32_t gbytes, uint32_t byt
         dbmfp->bytes = bytes;
     } else {
         env = dbmfp->env;
-        ENV_ENTER(env, ip);
+        int enter_ret = env_enter(env, &ip);
+        if (enter_ret != 0)
+            return enter_ret;
 
         if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
@@ -301,7 +307,7 @@ static int __memp_set_maxsize(DB_MPOOLFILE *dbmfp, uint32_t gbytes, uint32_t byt
         if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
             return DB_RUNRECOVERY;
 
-        ENV_LEAVE(env, ip);
+        env_leave(env, ip);
     }
 
     return 0;
@@ -447,11 +453,13 @@ static int __memp_get_last_pgno_pp(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr)
     DB_THREAD_INFO *ip;
 
     int ret = 0;
-    ENV_ENTER(dbmfp->env, ip);
+    int enter_ret = env_enter(dbmfp->env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     ret = __memp_get_last_pgno(dbmfp, pgnoaddr);
 
-    ENV_LEAVE(dbmfp->env, ip);
+    env_leave(dbmfp->env, ip);
     return ret;
 }
 

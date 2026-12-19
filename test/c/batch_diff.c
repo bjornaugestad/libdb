@@ -12,7 +12,7 @@
  *
  * batch_diff.c -- differential equivalence test for db_get_multiple().
  *
- * db_get_multiple() amortizes per-CALL overhead (one ENV_ENTER, one cursor
+ * db_get_multiple() amortizes per-CALL overhead (one env_enter, one cursor
  * allocate/free pair) across N scattered keys.  That is only legitimate if the
  * batch returns EXACTLY what N individual struct db->get() calls return -- same
  * values, same not-founds, same per-key error codes -- and, under

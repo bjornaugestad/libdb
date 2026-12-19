@@ -166,7 +166,9 @@ int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t f
      * real, configured priority, as retrieved from REP region.
      */
     ctlflags = realpri != 0 ? REPCTL_ELECTABLE : 0;
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
 
     orig_tally = 0;
     /* If we are already master, simply broadcast that fact and return. */
@@ -612,7 +614,7 @@ unlck_lv:
         REP_SYSTEM_UNLOCK(env);
     }
 envleave:
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 

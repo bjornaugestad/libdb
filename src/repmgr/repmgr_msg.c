@@ -554,7 +554,9 @@ static int serve_repmgr_request(ENV *env, REPMGR_MESSAGE *msg)
     REPMGR_CONNECTION *conn;
     int ret, t_ret;
 
-    ENV_ENTER(env, ip);
+    int enter_ret = env_enter(env, &ip);
+    if (enter_ret != 0)
+        return enter_ret;
     switch (REPMGR_OWN_MSG_TYPE(msg->msg_hdr)) {
     case REPMGR_JOIN_REQUEST:
         ret = serve_join_request(env, ip, msg);
@@ -584,7 +586,7 @@ static int serve_repmgr_request(ENV *env, REPMGR_MESSAGE *msg)
         if ((t_ret = __repmgr_decr_conn_ref(env, conn)) != 0 && ret == 0)
             ret = t_ret;
     }
-    ENV_LEAVE(env, ip);
+    env_leave(env, ip);
     return ret;
 }
 
@@ -1282,7 +1284,7 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
     }
     /*
      * In the successful case, a later call to cleanup_gmdb_op will
-     * ENV_LEAVE.
+     * env_leave.
      */
     return 0;
 
