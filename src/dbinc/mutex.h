@@ -1,4 +1,5 @@
 #include <errno.h>
+#include <stdbool.h>
 /*
  * See the file LICENSE for redistribution information.
  *
@@ -27,11 +28,20 @@ extern "C" {
 #define MUTEX_SPINS_PER_PROCESSOR 50
 
 /*
- * Mutexes are represented by unsigned, 32-bit integral values.  As the
- * OOB value is 0, mutexes can be initialized by zero-ing out the memory
- * in which they reside.
+ * Zero represents an unallocated mutex.
  */
 #define MUTEX_INVALID 0
+
+/*
+ * True if no mutex is needed or it is marked exclusively locked.
+ * This does not determine which thread holds the mutex.
+ */
+static inline bool mutex_lock_satisfied(ENV *env, db_mutex_t mutex)
+{
+    return mutex == MUTEX_INVALID || !env_mutex_on(env) ||
+        f_isset(env->env_dbenv->flags, DB_ENV_NOLOCKING) ||
+        mutex_isset_flags(mutex_get(env, mutex), DB_MUTEX_LOCKED);
+}
 
 /*
  * We track mutex allocations by ID.
@@ -113,7 +123,7 @@ static inline int __db_pthread_mutex_trylock(ENV *env, db_mutex_t mutex)
     DB_MUTEX *mutexp;
     if (!env_mutex_on(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
     if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
         ret = pthread_rwlock_trywrlock(&mutexp->u.rwlock);
     else
@@ -135,7 +145,7 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
     DB_MUTEX *mutexp;
     if (!env_mutex_on(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING))
         return 0;
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
     if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
         ret = pthread_rwlock_tryrdlock(&mutexp->u.rwlock);
     else
@@ -222,6 +232,20 @@ static inline int mutex_unlock(ENV *env, db_mutex_t mutex)
     if (mutex == MUTEX_INVALID)
         return 0;
     return __mutex_unlock(env, mutex);
+}
+
+static inline int mutex_region_lock(ENV *env)
+{
+    const DB_MUTEXREGION *region = env->env_mutex_handle->reginfo.primary;
+
+    return mutex_lock(env, region->mtx_region, __FILE__, __LINE__);
+}
+
+static inline int mutex_region_unlock(ENV *env)
+{
+    const DB_MUTEXREGION *region = env->env_mutex_handle->reginfo.primary;
+
+    return mutex_unlock(env, region->mtx_region);
 }
 
 static inline int mutex_wait(ENV *env, db_mutex_t mutex, db_timeout_t duration)

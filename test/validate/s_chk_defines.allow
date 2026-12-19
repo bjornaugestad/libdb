@@ -57,8 +57,6 @@ DB_ATOMIC_SEQ_CST
 # Diagnostic / instrumentation hooks.  Compiled out in a production build, so
 # they may read as unused in the default configuration.
 # ---------------------------------------------------------------------------
-MUTEX_REQUIRED_READ
-MUTEX_IS_BUSY
 DB_HOFF_US			# log-handoff trace timing unit
 DB_BEGIN_SINGLE_THREAD
 DB_END_SINGLE_THREAD

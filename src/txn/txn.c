@@ -437,7 +437,7 @@ int __txn_recycle_id(ENV *env, int locked)
  *	RFC 0015 S4: may a committed MVCC-writer txn's td->mvcc_mtx be retained
  *	in the region cache for the next writer, instead of __mutex_free'd (and
  *	__mutex_alloc'd on the next first dirty fget)?  Each of those takes the
- *	single global MUTEX_SYSTEM_LOCK, twice per MVCC writer txn -- the P13
+ *	single global mutex region latch, twice per MVCC writer txn -- the P13
  *	shape, and on FreeBSD each __mutex_free also pays libthr's O(N)
  *	pshared_gc (the F4 mechanism).
  *
@@ -1805,7 +1805,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
              * Retain it in the region cache for the next writer
              * instead of __mutex_free (which, with the matching
              * __mutex_alloc on the next first dirty fget, takes the
-             * global MUTEX_SYSTEM_LOCK twice per writer txn -- plus
+             * global mutex region latch twice per writer txn -- plus
              * FreeBSD pshared_gc on the destroy).  We hold
              * TXN_SYSTEM_LOCK, as __txn_mvcc_mtx_free requires.
              */

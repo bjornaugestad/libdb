@@ -192,7 +192,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
 #endif
     env = infop->env;
     *(void **)retp = NULL;
-    MUTEX_REQUIRED(env, infop->mtx_alloc);
+    DB_ASSERT(env, mutex_lock_satisfied(env, infop->mtx_alloc));
 
     /*
      * In a heap-backed environment, we call malloc for additional space.
@@ -382,7 +382,7 @@ void __env_alloc_free(REGINFO *infop, void *ptr)
         return;
     }
 
-    MUTEX_REQUIRED(env, infop->mtx_alloc);
+    DB_ASSERT(env, mutex_lock_satisfied(env, infop->mtx_alloc));
 
     head = infop->head;
 
@@ -453,7 +453,7 @@ int __env_alloc_extend(REGINFO *infop, void *ptr, size_t *lenp)
 
     DB_ASSERT(env, !env_isset_flags(env, ENV_PRIVATE));
 
-    MUTEX_REQUIRED(env, infop->mtx_alloc);
+    DB_ASSERT(env, mutex_lock_satisfied(env, infop->mtx_alloc));
 
     ALLOC_LAYOUT *head = infop->head;
 

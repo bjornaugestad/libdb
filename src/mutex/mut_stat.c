@@ -67,7 +67,8 @@ static int __mutex_stat(ENV *env, struct db_mutex_stat **statp, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    MUTEX_SYSTEM_LOCK(env);
+    if (mutex_region_lock(env) != 0)
+        return DB_RUNRECOVERY;
 
     /*
      * Most fields are maintained in the underlying region structure.
@@ -81,7 +82,8 @@ static int __mutex_stat(ENV *env, struct db_mutex_stat **statp, uint32_t flags)
     if (flags_isset(flags, DB_STAT_CLEAR))
         __mutex_clear(env, mtxregion->mtx_region);
 
-    MUTEX_SYSTEM_UNLOCK(env);
+    if (mutex_region_unlock(env) != 0)
+        return DB_RUNRECOVERY;
 
     *statp = stats;
     return 0;
@@ -155,7 +157,7 @@ static void __mutex_print_summary(ENV *env)
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
         size -= sizeof(*mutexp);
     } else
-        mutexp = MUTEXP_SET(env, 1);
+        mutexp = mutex_get(env, 1);
     for (i = 1; i <= mtxregion->stat.st_mutex_cnt; ++i) {
         if (!mutex_isset_flags(mutexp, DB_MUTEX_ALLOCATED))
             counts[0]++;
@@ -271,7 +273,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         size = __env_elem_size(env, ROFF_TO_P(mtxregion->mutex_off_alloc));
         size -= sizeof(*mutexp);
     } else
-        mutexp = MUTEXP_SET(env, 1);
+        mutexp = mutex_get(env, 1);
     for (i = 1; i <= mtxregion->stat.st_mutex_cnt; ++i) {
         if (mutex_isset_flags(mutexp, DB_MUTEX_ALLOCATED)) {
             __db_msgadd(env, mbp, "%5lu\t", (unsigned long)i);
@@ -335,7 +337,7 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
     }
 
     dbenv = env->env_dbenv;
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 
     __db_msgadd(env, mbp, "[");
     if ((value = mutexp->mutex_set_wait) < 10000000)
@@ -490,7 +492,7 @@ void __mutex_set_wait_info(ENV *env, db_mutex_t mutex, uintmax_t *waitp, uintmax
         *nowaitp = 0;
         return;
     }
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
 
     *waitp = mutexp->mutex_set_wait;
     *nowaitp = mutexp->mutex_set_nowait;
@@ -505,7 +507,7 @@ void __mutex_clear(ENV *env, db_mutex_t mutex)
     if (!env_mutex_on(env))
         return;
 
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
 
     mutexp->mutex_set_wait = mutexp->mutex_set_nowait = 0;
     mutexp->mutex_set_rd_wait = mutexp->mutex_set_rd_nowait = 0;

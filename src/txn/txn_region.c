@@ -65,7 +65,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
      * RFC 0015 S4: allocate the retained-MVCC-mutex cache while the region
      * allocator latch (mgr->reginfo.mtx_alloc) is still MUTEX_INVALID --
      * i.e. before we point it at mtx_regenv just below -- so __env_alloc's
-     * MUTEX_REQUIRED check is satisfied exactly as it is for the primary
+     * lock assertion is satisfied exactly as it is for the primary
      * region allocation above.  Size it to the same transaction bound
      * __txn_region_size uses (tx_max, or DEF_MAX_TXNS when unset), which
      * bounds the live details and hence the live mvcc mutexes.
@@ -326,7 +326,7 @@ int __txn_env_refresh(ENV *env)
          * process, so its cached mutexes stay for the next attacher and
          * freeing them here would corrupt a live region.  Done after
          * clearing mtx_alloc, as __lock_env_refresh does, so
-         * __env_alloc_free's MUTEX_REQUIRED check is a no-op.
+         * __env_alloc_free's lock assertion is a no-op.
          */
         {
             db_mutex_t *mv;
@@ -550,7 +550,7 @@ int __txn_reap_si_details(ENV *env)
  *	Release an MVCC-writer detail's mvcc_mtx: RFC 0015 S4 retains it in the
  *	bounded region cache for the next writer instead of __mutex_free'ing it
  *	(and __mutex_alloc'ing a fresh one on the next first dirty fget), each
- *	of which takes the single global MUTEX_SYSTEM_LOCK.  This is the one
+ *	of which takes the single global mutex region latch.  This is the one
  *	release routine for all three detail-free paths (__txn_end,
  *	__txn_remove_buffer, __txn_reap_si_details); every caller already holds
  *	TXN_SYSTEM_LOCK, which is also what serialises __txn_begin_int's pop, so

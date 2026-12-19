@@ -189,7 +189,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
         mtxregion->mutex_next = (db_mutex_t)mutexp;
     } else {
         mtxregion->mutex_next = 1;
-        mutexp = MUTEXP_SET(env, 1);
+        mutexp = mutex_get(env, 1);
     }
     for (mutex = 1; mutex < mtxregion->stat.st_mutex_cnt; ++mutex) {
         mutex_reset_flags(mutexp, memory_order_seq_cst);

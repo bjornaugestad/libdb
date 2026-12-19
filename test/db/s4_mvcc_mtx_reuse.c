@@ -17,10 +17,10 @@
  *
  * Each MVCC-writer txn's first dirty fget allocates an MTX_TXN_MVCC mutex
  * (mp_fget.c:268) and __txn_end frees it (txn.c:1966), each taking the single
- * global MUTEX_SYSTEM_LOCK.  S4 retains the freed mutex in a bounded region
+ * global mutex region latch.  S4 retains the freed mutex in a bounded region
  * cache for the next writer -- the P13 shape for the MVCC mutex.
  *
- * The observable is MUTEX_SYSTEM_LOCK acquisitions: that latch is reported as
+ * The observable is mutex region latch acquisitions: that latch is reported as
  * the mutex region's st_region_wait + st_region_nowait (db_stat -x).  It is
  * taken on every __mutex_alloc and __mutex_free.  Running N serial MVCC
  * writers:

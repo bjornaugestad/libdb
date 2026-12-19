@@ -33,9 +33,10 @@ int __mut_failchk(ENV *env)
     mtxregion = mtxmgr->reginfo.primary;
     ret = 0;
 
-    MUTEX_SYSTEM_LOCK(env);
+    if (mutex_region_lock(env) != 0)
+        return DB_RUNRECOVERY;
     for (i = 1; i <= mtxregion->stat.st_mutex_cnt; ++i, ++mutexp) {
-        mutexp = MUTEXP_SET(env, i);
+        mutexp = mutex_get(env, i);
 
         /*
          * We're looking for per-process mutexes where the process
@@ -62,7 +63,8 @@ int __mut_failchk(ENV *env)
         if (ret != 0)
             break;
     }
-    MUTEX_SYSTEM_UNLOCK(env);
+    if (mutex_region_unlock(env) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }

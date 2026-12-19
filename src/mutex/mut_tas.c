@@ -19,10 +19,29 @@
 #include "dbinc/lock.h"
 
 
+static inline void mutex_pause(void)
+{
+#if defined(HAVE_MUTEX_ARM64_GCC_ASSEMBLY)
+    __asm__ volatile("isb" : : : "memory");
+#elif defined(HAVE_MUTEX_X86_64_GCC_ASSEMBLY)
+    __asm__ volatile("pause" : :);
+#else
+    (void)0;
+#endif
+}
+
+/* Acquire the latch exclusively. */
+static inline bool mutex_acquire(DB_MUTEX *mutexp)
+{
+    if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
+        return atomic_compare_exchange(&mutexp->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE);
+    return atomic_exchange_explicit(&mutexp->tas, 1, memory_order_acquire) == 0;
+}
+
 /*
  * Optional bounded exponential backoff between polls of a busy mutex.
  *
- * The spin loop polls the mutex after every MUTEX_PAUSE.  With N spinners on
+ * The spin loop polls the mutex after every mutex_pause().  With N spinners on
  * one latch, a release is seen by all N at once and all N try the
  * interlocked acquire together: N read-for-ownership requests on the line the
  * new owner must then write.  With DB_MUTEX_BACKOFF=<cap>, each failed poll
@@ -60,7 +79,7 @@ static uint32_t __db_tas_backoff_max(void)
     do {                                                                                           \
         uint32_t __i;                                                                              \
         for (__i = backoff; __i > 0; --__i)                                                        \
-            MUTEX_PAUSE                                                                            \
+            mutex_pause();                                                                         \
         if (nspins > backoff)                                                                      \
             nspins -= backoff - 1;                                                                 \
         else                                                                                       \
@@ -80,7 +99,7 @@ int __db_tas_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 #endif
 
     DB_ENV *dbenv = env->env_dbenv;
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
 
     /* Check alignment. */
     if (((uintptr_t)mutexp & (dbenv->mutex_align - 1)) != 0) {
@@ -128,7 +147,7 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
 
     mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 
     CHECK_MTX_THREAD(env, mutexp);
 
@@ -170,7 +189,7 @@ loop: /* Attempt to acquire the resource for N spins. */
          * Avoid interlocked instructions until they're likely to
          * succeed by first checking whether it is held
          */
-        if (MUTEXP_IS_BUSY(mutexp) || !MUTEXP_ACQUIRE(mutexp)) {
+        if (mutex_is_busy(mutexp) || !mutex_acquire(mutexp)) {
             if (f_isset(dbenv->flags, DB_ENV_FAILCHK) && ip == NULL &&
                 dbenv->is_alive(dbenv, mutexp->pid, mutexp->tid, 0) == 0) {
                 ret = __env_set_state(env, &ip, THREAD_VERIFY);
@@ -182,7 +201,7 @@ loop: /* Attempt to acquire the resource for N spins. */
             /*
              * Some systems (notably those with newer Intel CPUs)
              * need a small pause here. [#6975]  With the default
-             * backoff_max of 1 this is exactly one MUTEX_PAUSE.
+             * backoff_max of 1 this is exactly one mutex_pause().
              */
             TAS_BACKOFF();
             continue;
@@ -246,7 +265,7 @@ loop: /* Attempt to acquire the resource for N spins. */
     __os_yield(env, 0, micros);
 
 #if defined(HAVE_MUTEX_HYBRID)
-    if (!MUTEXP_IS_BUSY(mutexp))
+    if (!mutex_is_busy(mutexp))
         goto loop;
     /* Wait until the mutex can be obtained exclusively or it times out. */
     if ((ret = __db_hybrid_mutex_suspend(env, mutex, timeout == 0 ? NULL : &timespec, TRUE)) != 0)
@@ -313,7 +332,7 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
 
     mtxmgr = env->env_mutex_handle;
     mtxregion = mtxmgr->reginfo.primary;
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 
     CHECK_MTX_THREAD(env, mutexp);
 
@@ -450,7 +469,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
     if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 #if defined(HAVE_MUTEX_HYBRID) && defined(MUTEX_DIAG)
     waiters = atomic_load_explicit(&mutexp->wait, memory_order_relaxed);
 #endif
@@ -502,7 +521,7 @@ int __db_tas_mutex_unlock(ENV *env, db_mutex_t mutex)
 #ifdef MUTEX_DIAG
     if (atomic_load_explicit(&mutexp->wait, memory_order_relaxed))
         printf("tas_unlock %ld %x waiters! busy %x waiters %d/%d\n", mutex, pthread_self(),
-               MUTEXP_BUSY_FIELD(mutexp), waiters, atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
+               mutex_busy_field(mutexp), waiters, atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
 #endif
 #endif
 

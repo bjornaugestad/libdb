@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 /*
@@ -20,47 +21,10 @@ extern "C" {
 #endif
 
 /*
- * Mutexes and Shared Latches
- *
- * Mutexes may be test-and-set (spinning & yielding when busy),
- * native versions (pthreads, WaitForSingleObject)
- * or a hybrid which has the lower no-contention overhead of test-and-set
- * mutexes, using operating system calls only to block and wakeup.
- *
- * Hybrid exclusive-only mutexes include a 'tas' field.
- * Hybrid DB_MUTEX_SHARED latches also include a 'shared' field.
+ * Hybrid mutexes spin using atomics and use a pthread mutex and
+ * condition variable to sleep and wake. Native shared latches use
+ * the pthread read/write lock. Shared latches cannot self-block.
  */
-
-/*********************************************************************
- * POSIX.1 pthreads interface.
- *********************************************************************/
-/*
- * Pthreads-based mutexes (exclusive-only) and latches (possibly shared)
- * have the same MUTEX_FIELDS union. Different parts of the union are used
- * depending on:
- *    -	whether HAVE_SHARED_LATCHES is defined, and
- *    - if HAVE_SHARED_LATCHES, whether this particular instance of a mutex
- *	is a shared mutexDB_MUTEX_SHARED.
- *
- * The rwlock part of the union is used *only* for non-hybrid shared latches;
- * in all other cases the mutex and cond fields are the only ones used.
- *
- *  configuration &	Who uses the field
- *  mutex
- *			mutex	cond	rwlock	tas
- * Native mutex		y	y
- * Hybrid mutexes	y	y		y
- * Native sharedlatches			y
- * Hybrid sharedlatches	y	y		y
- *
- * They all have a condition variable which is used only for
- * DB_MUTEX_SELF_BLOCK waits.
- *
- * There can be no self-blocking shared latches: the pthread_cond_wait() would
- * require getting a pthread_mutex_t, also it would not make sense.
- */
-
-
 
 /*
  * The TAS lock byte is 0 when free and 1 when held.
@@ -76,15 +40,6 @@ _Static_assert(sizeof(_Atomic unsigned char) == sizeof(unsigned char),
 _Static_assert(_Alignof(_Atomic unsigned char) == _Alignof(unsigned char),
     "Atomic char alignment mismatch");
 
-#if defined(HAVE_MUTEX_ARM64_GCC_ASSEMBLY)
-#define MUTEX_PAUSE __asm__ volatile("isb" : : : "memory");
-#elif defined(HAVE_MUTEX_X86_64_GCC_ASSEMBLY)
-#define MUTEX_PAUSE __asm__ volatile("pause" : :);
-#else
-#define MUTEX_PAUSE (void)0;
-#endif
-
-
 /*
  * DB_MUTEXMGR --
  *	The mutex manager encapsulates the mutex system.
@@ -96,12 +51,6 @@ struct __db_mutexmgr {
 
     void *mutex_array; /* Base of the mutex array */
 };
-
-/* Macros to lock/unlock the mutex region as a whole. */
-#define MUTEX_SYSTEM_LOCK(dbenv)                                                                   \
-    do { if ((((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_lock(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
-#define MUTEX_SYSTEM_UNLOCK(dbenv)                                                                 \
-    do { if ((((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region) != MUTEX_INVALID && mutex_unlock(dbenv, ((DB_MUTEXREGION *)(dbenv)->env_mutex_handle->reginfo.primary)->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * DB_MUTEXREGION --
@@ -137,14 +86,11 @@ struct __db_mutex_t { /* SHARED */ /* Mutex. */
         pthread_rwlock_t rwlock;
     } u;
 #ifdef HAVE_MUTEX_HYBRID
-        /*
-     * For hybrid and test-and-set shared latches it is a counter:
-     * 0 means it is free,
-     * -1 is exclusively locked,
-     * > 0 is the number of shared readers.
-     * Pthreads shared latches use pthread_rwlock instead.
+    _Atomic unsigned char tas;
+    /*
+     * 0: free; MUTEX_SHARE_ISEXCLUSIVE: exclusively locked;
+     * positive: number of shared readers.
      */
-        _Atomic unsigned char tas;
     _Atomic int sharecount;
 #endif
 #ifdef HAVE_MUTEX_HYBRID
@@ -203,64 +149,41 @@ static inline void mutex_reset_flags(DB_MUTEX *mutexp, memory_order order)
     atomic_store_explicit(&mutexp->flags, 0, order);
 }
 
-/* Macro to get a reference to a specific mutex. */
-#define MUTEXP_SET(env, indx)                                                                      \
-    (env_isset_flags((env), ENV_PRIVATE)                                                                     \
-         ? (DB_MUTEX *)indx                                                                        \
-         : (DB_MUTEX *)((uint8_t *)env->env_mutex_handle->mutex_array +                               \
-                        (indx) *                                                                   \
-                            ((DB_MUTEXREGION *)env->env_mutex_handle->reginfo.primary)->mutex_size))
+/* Private environments store pointers; shared environments store indices. */
+static inline DB_MUTEX *mutex_get(const ENV *env, db_mutex_t mutex)
+{
+    if (env_isset_flags(env, ENV_PRIVATE))
+        return (DB_MUTEX *)mutex;
 
-/*
- * Check that a particular mutex is exclusively held at least by someone, not
- * necessarily the current thread.
- */
-#define MUTEX_IS_OWNED(env, mutex)                                                                 \
-    (mutex == MUTEX_INVALID || !env_mutex_on(env) || f_isset((env->env_dbenv)->flags, DB_ENV_NOLOCKING) ||          \
-     mutex_isset_flags(MUTEXP_SET(env, mutex), DB_MUTEX_LOCKED))
+    const DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
+    const DB_MUTEXREGION *region = mtxmgr->reginfo.primary;
 
+    return (DB_MUTEX *)((uint8_t *)mtxmgr->mutex_array + mutex * region->mutex_size);
+}
+
+static inline bool mutex_is_busy(const DB_MUTEX *mutexp)
+{
 #ifdef HAVE_MUTEX_HYBRID
-#define MUTEXP_IS_BUSY(mutexp)                                                                     \
-    (mutex_isset_flags((mutexp), DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount) != 0)                  \
-                                      : mutex_isset_flags((mutexp), DB_MUTEX_LOCKED))
-#define MUTEXP_BUSY_FIELD(mutexp)                                                                  \
-    (mutex_isset_flags((mutexp), DB_MUTEX_SHARED) ? (atomic_read(&(mutexp)->sharecount)) : mutex_get_flags((mutexp)))
-#else
-/* Pthread_rwlocks don't have an low-cost 'is it being shared?' predicate. */
-#define MUTEXP_IS_BUSY(mutexp) (mutex_isset_flags((mutexp), DB_MUTEX_LOCKED))
-#define MUTEXP_BUSY_FIELD(mutexp) (mutex_get_flags((mutexp)))
+    if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
+        return atomic_read(&mutexp->sharecount) != 0;
+#endif
+    /* Native rwlocks expose only exclusive ownership here. */
+    return mutex_isset_flags(mutexp, DB_MUTEX_LOCKED) != 0;
+}
+
+#ifdef MUTEX_DIAG
+static inline uint32_t mutex_busy_field(const DB_MUTEX *mutexp)
+{
+#ifdef HAVE_MUTEX_HYBRID
+    if (mutex_isset_flags(mutexp, DB_MUTEX_SHARED))
+        return (uint32_t)atomic_read(&mutexp->sharecount);
+#endif
+    return mutex_get_flags(mutexp);
+}
 #endif
 
-#define MUTEX_IS_BUSY(env, mutex)                                                                  \
-    (mutex == MUTEX_INVALID || !env_mutex_on(env) || f_isset((env->dbenv)->flags, DB_ENV_NOLOCKING) ||          \
-     MUTEXP_IS_BUSY(MUTEXP_SET(env, mutex)))
-
-#define MUTEX_REQUIRED(env, mutex) DB_ASSERT(env, MUTEX_IS_OWNED(env, mutex))
-
-#define MUTEX_REQUIRED_READ(env, mutex)                                                            \
-    DB_ASSERT(env, MUTEX_IS_OWNED(env, mutex) || MUTEX_IS_BUSY(env, mutex))
-
-/*
- * Test and set (and thus hybrid) shared latches use compare & exchange
- * to acquire; the others the mutex-setting primitive defined above.
- */
-
-/* This is the value of the 'sharecount' of an exclusively held tas latch.
- * The particular value is not special; it is just unlikely to be caused
- * by releasing or acquiring a shared latch too many times.
- */
+/* Negative sentinel for exclusive ownership, distinct from reader counts. */
 #define MUTEX_SHARE_ISEXCLUSIVE (-1024)
-
-/*
- * Get an exclusive lock on a possibly sharable latch. We use the native
- * atomic exchange operation for non-sharable latches; it usually is faster.
- */
-#define MUTEXP_ACQUIRE(mutexp)                                                                     \
-    (mutex_isset_flags((mutexp), DB_MUTEX_SHARED)                                                              \
-         ? atomic_compare_exchange(&(mutexp)->sharecount, 0, MUTEX_SHARE_ISEXCLUSIVE)         \
-         : atomic_exchange_explicit(&(mutexp)->tas, 1, memory_order_acquire) == 0)
-
-
 
 #if defined(__cplusplus)
 }

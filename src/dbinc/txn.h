@@ -271,7 +271,7 @@ struct __db_txnregion {    /* SHARED */
     /*
      * RFC 0015 S4: a bounded LIFO cache of initialised MTX_TXN_MVCC
      * mutexes retained from committed MVCC-writer details, so the next
-     * writer reuses one instead of taking MUTEX_SYSTEM_LOCK for an
+     * writer reuses one instead of taking the mutex region latch for an
      * alloc + a free per writer txn (the P13 shape for the MVCC mutex).
      * free_mvcc_mtx points at an array of region->maxtxns db_mutex_t;
      * free_mvcc_n is how many are currently stashed.  A pure cache: a

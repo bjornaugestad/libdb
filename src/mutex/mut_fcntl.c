@@ -51,7 +51,7 @@ int wait;
     if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 
     CHECK_MTX_THREAD(env, mutexp);
 
@@ -191,7 +191,7 @@ db_mutex_t mutex;
     if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 
 #ifndef NDEBUG
     if (!mutex_isset_flags(mutexp, DB_MUTEX_LOCKED)) {

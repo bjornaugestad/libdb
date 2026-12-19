@@ -7,7 +7,7 @@
  *
  * spin_hint_cost -- nanoseconds per spin-wait hint instruction.
  *
- * Basis for the MUTEX_PAUSE choice in src/dbinc/mutex_int.h.  On AArch64 it
+ * Basis for the mutex_pause() choice in src/mutex/mut_tas.c.  On AArch64 it
  * times nop, yield and isb; on x86 nop and pause.  Best of 5 x 20M iterations.
  *     cc -O2 spin_hint_cost.c -o spin_hint_cost && ./spin_hint_cost
  */

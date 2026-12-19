@@ -70,8 +70,8 @@ int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mu
      * allocate new mutexes.  Drop the lock before initializing the mutex,
      * mutex initialization may require a system call.
      */
-    if (locksys)
-        MUTEX_SYSTEM_LOCK(env);
+    if (locksys && mutex_region_lock(env) != 0)
+        return DB_RUNRECOVERY;
 
     if (mtxregion->mutex_next == MUTEX_INVALID) {
         if (mtxregion->stat.st_mutex_max != 0 &&
@@ -79,8 +79,8 @@ int __mutex_alloc_int(ENV *env, int locksys, int alloc_id, uint32_t flags, db_mu
 nomem:
             __db_errx(env,
                       DB_STR("2034", "unable to allocate memory for mutex; resize mutex region"));
-            if (locksys)
-                MUTEX_SYSTEM_UNLOCK(env);
+            if (locksys && mutex_region_unlock(env) != 0)
+                return DB_RUNRECOVERY;
             return ret == 0 ? ENOMEM : ret;
         }
         cnt = mtxregion->stat.st_mutex_cnt / 2;
@@ -109,7 +109,7 @@ nomem:
         }
         if (cnt == 0)
             goto nomem;
-        mutexp = MUTEXP_SET(env, i);
+        mutexp = mutex_get(env, i);
         mtxregion->stat.st_mutex_free = cnt;
         mtxregion->mutex_next = i;
         mtxregion->stat.st_mutex_cnt += cnt;
@@ -126,7 +126,7 @@ nomem:
     }
 
     *indxp = mtxregion->mutex_next;
-    mutexp = MUTEXP_SET(env, *indxp);
+    mutexp = mutex_get(env, *indxp);
     DB_ASSERT(env, ((uintptr_t)mutexp & (dbenv->mutex_align - 1)) == 0);
     mtxregion->mutex_next = mutexp->mutex_next_link;
 
@@ -156,8 +156,8 @@ nomem:
 
     if ((ret = __mutex_init(env, *indxp, flags)) != 0)
         (void)__mutex_free_int(env, 0, indxp);
-    if (locksys)
-        MUTEX_SYSTEM_UNLOCK(env);
+    if (locksys && mutex_region_unlock(env) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }
@@ -206,12 +206,12 @@ int __mutex_free(ENV *env, db_mutex_t *indxp)
      * Treating an already-free slot as "nothing to do" is the same contract
      * this function already applies to MUTEX_INVALID above.  The ALLOCATED
      * flag is the authoritative record of whether the slot is live, and it
-     * is read under MUTEX_SYSTEM_LOCK by __mutex_free_int in the ordinary
+     * is read under the mutex region latch by __mutex_free_int in the ordinary
      * case; here the race is with failchk, which holds that same latch
      * across its whole walk, so a slot that reads free has already been
      * fully returned to the free list rather than being mid-free.
      */
-    if (!mutex_isset_flags(MUTEXP_SET(env, *indxp), DB_MUTEX_ALLOCATED)) {
+    if (!mutex_isset_flags(mutex_get(env, *indxp), DB_MUTEX_ALLOCATED)) {
         *indxp = MUTEX_INVALID;
         return 0;
     }
@@ -230,15 +230,15 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
 
     DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
     DB_MUTEXREGION *mtxregion = mtxmgr->reginfo.primary;
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
 
     DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_ALLOCATED));
     mutex_clear_flags(mutexp, DB_MUTEX_ALLOCATED);
 
     int ret = __mutex_destroy(env, mutex);
 
-    if (locksys)
-        MUTEX_SYSTEM_LOCK(env);
+    if (locksys && mutex_region_lock(env) != 0)
+        return DB_RUNRECOVERY;
 
     /* Link the mutex on the head of the free list. */
     mutexp->mutex_next_link = mtxregion->mutex_next;
@@ -246,8 +246,8 @@ int __mutex_free_int(ENV *env, int locksys, db_mutex_t *indxp)
     ++mtxregion->stat.st_mutex_free;
     --mtxregion->stat.st_mutex_inuse;
 
-    if (locksys)
-        MUTEX_SYSTEM_UNLOCK(env);
+    if (locksys && mutex_region_unlock(env) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }
@@ -259,7 +259,7 @@ int __mutex_refresh(ENV *env, db_mutex_t mutex)
 {
     int ret;
 
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
     uint32_t flags = mutex_get_flags(mutexp);
     if ((ret = __mutex_destroy(env, mutex)) == 0) {
         memset(mutexp, 0, offsetof(DB_MUTEX, flags));

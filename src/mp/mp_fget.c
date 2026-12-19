@@ -862,7 +862,7 @@ alloc: /* Allocate a new buffer header and data space. */
             f16_set(&(bhp)->flags, BH_DIRTY | BH_DIRTY_CREATE);
         }
 
-        MUTEX_REQUIRED(env, hp->mtx_hash);
+        DB_ASSERT(env, mutex_lock_satisfied(env, hp->mtx_hash));
         SH_TAILQ_INSERT_HEAD(&hp->hash_bucket, bhp, hq, __bh);
         if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
             return DB_RUNRECOVERY;
@@ -950,7 +950,7 @@ alloc: /* Allocate a new buffer header and data space. */
             goto err;
         bhp = alloc_bhp;
         alloc_bhp = NULL;
-        MUTEX_REQUIRED(env, bhp->mtx_buf);
+        DB_ASSERT(env, mutex_lock_satisfied(env, bhp->mtx_buf));
         b_incr = b_lock = 1;
     }
 
@@ -988,7 +988,7 @@ alloc: /* Allocate a new buffer header and data space. */
         DB_ASSERT(env, txn != NULL || (f16_isset((bhp)->flags, BH_FROZEN) && f16_isset((bhp)->flags, BH_FREED)));
         DB_ASSERT(env, (extending || flags == DB_MPOOL_FREE || f16_isset((bhp)->flags, BH_FREED)) ||
                            !f16_isset((bhp)->flags, BH_FROZEN | BH_TRASH));
-        MUTEX_REQUIRED(env, bhp->mtx_buf);
+        DB_ASSERT(env, mutex_lock_satisfied(env, bhp->mtx_buf));
 
         if (BH_REFCOUNT(bhp) == 1)
             MVCC_MPROTECT(bhp->buf, mfp->pagesize, PROT_READ);
@@ -1026,7 +1026,7 @@ alloc: /* Allocate a new buffer header and data space. */
 
         if (h_locked == 0)
             do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
-        MUTEX_REQUIRED(env, hp->mtx_hash);
+        DB_ASSERT(env, mutex_lock_satisfied(env, hp->mtx_hash));
         h_locked = 1;
 
         alloc_bhp->flags =
@@ -1054,7 +1054,7 @@ alloc: /* Allocate a new buffer header and data space. */
         bhp = alloc_bhp;
         DB_ASSERT(env, BH_REFCOUNT(bhp) > 0);
         b_incr = 1;
-        MUTEX_REQUIRED(env, bhp->mtx_buf);
+        DB_ASSERT(env, mutex_lock_satisfied(env, bhp->mtx_buf));
         b_lock = 1;
 
         if (alloc_bhp != oldest_bhp) {
@@ -1089,7 +1089,7 @@ alloc: /* Allocate a new buffer header and data space. */
 
     if (dirty || extending ||
         (f16_isset((bhp)->flags, BH_FREED) && (flags == DB_MPOOL_CREATE || flags == DB_MPOOL_NEW))) {
-        MUTEX_REQUIRED(env, bhp->mtx_buf);
+        DB_ASSERT(env, mutex_lock_satisfied(env, bhp->mtx_buf));
         if (f16_isset((bhp)->flags, BH_FREED)) {
             DB_ASSERT(env, bhp->pgno <= mfp->last_pgno);
             memset(bhp->buf, 0,

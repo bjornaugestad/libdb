@@ -26,7 +26,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *, DB_LOCKREGION *, DB_LOCKER *, int
  *
  *	On by default.  DB_NO_LOCKER_MUTEX_REUSE restores the pre-P13 behaviour
  *	(one __mutex_alloc + one __mutex_free per locker, each taking the single
- *	global MUTEX_SYSTEM_LOCK) so the A/B can be run on ONE binary with only a
+ *	global mutex region latch) so the A/B can be run on ONE binary with only a
  *	runtime switch varying -- the form test/bench/run_bench.sh's DB_PRIVATE
  *	warning requires.  Cached in a process-local static, like the
  *	DB_NO_OPTREAD and DB_NO_GROUP_COMMIT switches; this is a pure
@@ -414,7 +414,7 @@ int __lock_getlocker_int(DB_LOCKTAB *lt, uint32_t locker, int create, DB_LOCKER 
          * __lock_freelocker_int deliberately keeps it rather than
          * calling __mutex_free.  Reusing it means the hot path reaches
          * neither __mutex_alloc nor __mutex_free, and so never takes
-         * MUTEX_SYSTEM_LOCK, a single global latch that was otherwise
+         * the mutex region latch that was otherwise
          * paid twice per transaction.  Only a locker that has never
          * been used -- off the region's initial free list, or a fresh
          * refill batch, both of which set MUTEX_INVALID explicitly --
@@ -710,7 +710,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
         /*
          * P13: KEEP sh_locker->mtx_locker across recycling instead of
          * calling __mutex_free here.  That call, paired with the
-         * __mutex_alloc on the create path, took MUTEX_SYSTEM_LOCK --
+         * __mutex_alloc on the create path, took the mutex region latch --
          * ONE global latch, twice per transaction, since a locker is
          * created and freed by every txn_begin/txn_end pair.  P12
          * measured that latch becoming ~11x more contended once the
@@ -732,7 +732,7 @@ static int __lock_freelocker_int(DB_LOCKTAB *lt, DB_LOCKREGION *region, DB_LOCKE
          *
          * The mutex lives in the MUTEX region, not in this locker and
          * not in any process's heap: mtx_locker is a db_mutex_t, which
-         * is an INDEX into the shared mutex array (MUTEXP_SET,
+         * is an INDEX into the shared mutex array (mutex_get,
          * mutex_int.h), and it is allocated with neither
          * DB_MUTEX_PROCESS_ONLY nor ENV_PRIVATE semantics on a shared
          * env.  So a mutex retained by process A and inherited by a

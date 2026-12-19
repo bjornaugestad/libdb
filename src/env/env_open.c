@@ -1010,7 +1010,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
     ret = __mutex_open(env, create_ok);
     if (ret != 0)
         goto err;
-    /* The MUTEX_REQUIRED() in __env_alloc() expects this to be set. */
+    /* The lock assertion in __env_alloc() expects this to be set. */
     infop->mtx_alloc = ((REGENV *)infop->primary)->mtx_regenv;
     /*
      * Initialize thread tracking and enter the API.

@@ -1124,7 +1124,7 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
          */
         DB_ASSERT(env, region->mtx_region ==
                            ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->mtx_region);
-        MUTEX_REQUIRED(env, region->mtx_region);
+        DB_ASSERT(env, mutex_lock_satisfied(env, region->mtx_region));
     }
 
     /* Check that the lock mode is valid.  */
@@ -2135,8 +2135,8 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
          * t=2).  Linux is flat, but the round trip is wasted there too.
          *
          * So assert the postcondition instead of manufacturing it: lock
-         * the mutex only if it is not already held.  MUTEX_IS_OWNED
-         * (mutex_int.h) tests DB_MUTEX_LOCKED, which both backends set on
+         * the mutex only if it is not already held.  mutex_lock_satisfied()
+         * (mutex.h) tests DB_MUTEX_LOCKED, which both backends set on
          * acquire and clear on release (mut_pthread.c:426/:446/:671,
          * mut_tas.c:203/:551).  It does not say WHO holds it -- but per the
          * enumeration above the only possible holder on this path is this
@@ -2157,7 +2157,7 @@ static int __lock_freelock(DB_LOCKTAB *lt, struct __db_lock *lockp, DB_LOCKER *s
                     return ret;
                 if ((lockp->mtx_lock) != MUTEX_INVALID && mutex_lock(env, lockp->mtx_lock, __FILE__, __LINE__) != 0)
                     return DB_RUNRECOVERY;
-            } else if (!MUTEX_IS_OWNED(env, lockp->mtx_lock))
+            } else if (!mutex_lock_satisfied(env, lockp->mtx_lock))
                 do { if ((lockp->mtx_lock) != MUTEX_INVALID && mutex_lock(env, lockp->mtx_lock, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
         }
 

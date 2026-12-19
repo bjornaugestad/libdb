@@ -783,7 +783,7 @@ int __memp_bhfree(DB_MPOOL *dbmp, REGINFO *infop, MPOOLFILE *mfp, DB_MPOOL_HASH 
         (void)atomic_dec(&((MPOOL *)infop->primary)->wired_pages);
     }
 
-    DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || (hp != NULL && MUTEX_IS_OWNED(env, hp->mtx_hash)));
+    DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || (hp != NULL && mutex_lock_satisfied(env, hp->mtx_hash)));
     DB_ASSERT(env, BH_REFCOUNT(bhp) == 1 && !f16_isset((bhp)->flags, BH_DIRTY | BH_FROZEN));
     DB_ASSERT(env, flags_isset(flags, BH_FREE_UNLOCKED) || SH_CHAIN_SINGLETON(bhp, vc) ||
                        (SH_CHAIN_HASNEXT(bhp, vc) &&

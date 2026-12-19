@@ -351,7 +351,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
     ret = 0;
     real_name = NULL;
 
-    MUTEX_REQUIRED(env, hp->mtx_hash);
+    DB_ASSERT(env, mutex_lock_satisfied(env, hp->mtx_hash));
     DB_ASSERT(env, f16_isset((frozen_bhp)->flags, BH_EXCLUSIVE) || alloc_bhp == NULL);
     h_locked = 1;
 
@@ -492,7 +492,7 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
      * we're about to free frozen_bhp, and without it we would need to do
      * another cache lookup to find out where the new page should live.
      */
-    MUTEX_REQUIRED(env, hp->mtx_hash);
+    DB_ASSERT(env, mutex_lock_satisfied(env, hp->mtx_hash));
     if (alloc_bhp != NULL) {
         alloc_bhp->priority = MPOOL_CLOCK_DEFAULT;
 

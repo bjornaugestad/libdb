@@ -43,7 +43,7 @@ static int pthread_mutex_trylock_internal(DB_MUTEX *mutexp)
 int __db_pthread_mutex_init(ENV *env, db_mutex_t mutex, uint32_t flags)
 {
 
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
     int ret = 0;
 
 #ifndef HAVE_MUTEX_HYBRID
@@ -194,7 +194,7 @@ inline static int __db_pthread_mutex_condwait(ENV *env __attribute__((unused)), 
 
 #ifdef MUTEX_DIAG
     printf("condwait %ld %x wait busy %x count %d\n", mutex, pthread_self(),
-           MUTEXP_BUSY_FIELD(mutexp), atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
+           mutex_busy_field(mutexp), atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
 #endif
 
     if (timespec != NULL) {
@@ -208,7 +208,7 @@ inline static int __db_pthread_mutex_condwait(ENV *env __attribute__((unused)), 
         ret = pthread_cond_wait(&mutexp->u.m.cond, &mutexp->u.m.mutex);
 #ifdef MUTEX_DIAG
     printf("condwait %ld %x wait returns %d busy %x\n", mutex, pthread_self(), ret,
-           MUTEXP_BUSY_FIELD(mutexp));
+           mutex_busy_field(mutexp));
 #endif
     /*
      * !!!
@@ -258,7 +258,7 @@ db_timeout_t timeout;
         return 0;
 
     t_ret = 0;
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 
     CHECK_MTX_THREAD(env, mutexp);
 
@@ -283,7 +283,7 @@ db_timeout_t timeout;
     if (mutex_isset_flags(mutexp, DB_MUTEX_SELF_BLOCK)) {
         if (timeout != 0)
             timespecclear(&timespec);
-        while (MUTEXP_IS_BUSY(mutexp)) {
+        while (mutex_is_busy(mutexp)) {
             /* Set expiration timer upon first need. */
             if (timeout != 0 && !timespecisset(&timespec)) {
                 timespecclear(&timespec);
@@ -356,7 +356,7 @@ db_mutex_t mutex;
     if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
     DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_SHARED));
 
     CHECK_MTX_THREAD(env, mutexp);
@@ -409,7 +409,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *times
     int ret, t_ret;
 
     t_ret = 0;
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
 
     if (!exclusive)
         DB_ASSERT(env, mutex_isset_flags(mutexp, DB_MUTEX_SHARED));
@@ -428,7 +428,7 @@ int __db_hybrid_mutex_suspend(ENV *env, db_mutex_t mutex, struct timespec *times
      */
     atomic_fetch_add_explicit(&mutexp->wait, 1, memory_order_relaxed);
     atomic_thread_fence(memory_order_seq_cst);
-    while (exclusive ? MUTEXP_IS_BUSY(mutexp)
+    while (exclusive ? mutex_is_busy(mutexp)
                      : atomic_read(&mutexp->sharecount) == MUTEX_SHARE_ISEXCLUSIVE) {
         t_ret = __db_pthread_mutex_condwait(env, mutex, mutexp, timespec);
         if (t_ret != 0) {
@@ -481,7 +481,7 @@ int __db_pthread_mutex_unlock(ENV *env, db_mutex_t mutex)
     if (!env_mutex_on(env) || f_isset(dbenv->flags, DB_ENV_NOLOCKING))
         return 0;
 
-    mutexp = MUTEXP_SET(env, mutex);
+    mutexp = mutex_get(env, mutex);
 #if defined(MUTEX_DIAG) && defined(HAVE_MUTEX_HYBRID)
     waiters = atomic_load_explicit(&mutexp->wait, memory_order_relaxed);
 #endif
@@ -529,9 +529,9 @@ err:
         return (__env_panic(env, ret));
     }
 #if defined(MUTEX_DIAG) && defined(HAVE_MUTEX_HYBRID)
-    if (!MUTEXP_IS_BUSY(mutexp) && atomic_load_explicit(&mutexp->wait, memory_order_relaxed) != 0)
+    if (!mutex_is_busy(mutexp) && atomic_load_explicit(&mutexp->wait, memory_order_relaxed) != 0)
         printf("unlock %ld %x busy %x waiters %d/%d\n", mutex, pthread_self(), ret,
-               MUTEXP_BUSY_FIELD(mutexp), waiters, atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
+               mutex_busy_field(mutexp), waiters, atomic_load_explicit(&mutexp->wait, memory_order_relaxed));
 #endif
     return ret;
 }
@@ -550,7 +550,7 @@ int __db_pthread_mutex_destroy(ENV *env, db_mutex_t mutex)
     if (!env_mutex_on(env))
         return 0;
 
-    DB_MUTEX *mutexp = MUTEXP_SET(env, mutex);
+    DB_MUTEX *mutexp = mutex_get(env, mutex);
 
     ret = 0;
     failchk_thread = FALSE;
