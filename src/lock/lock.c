@@ -80,7 +80,8 @@ int __lock_vec_pp(DB_ENV *dbenv, uint32_t lid, uint32_t flags, DB_LOCKREQ *list,
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_vec", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->lock_vec", DB_INIT_LOCK);
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->lock_vec", flags, DB_LOCK_NOWAIT)) != 0)
@@ -763,7 +764,8 @@ int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_l
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_get", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->lock_get", DB_INIT_LOCK);
 
     /* Validate arguments. */
     if ((ret = __db_fchk(env, "DB_ENV->lock_get", flags,
@@ -1812,7 +1814,8 @@ int __lock_put_pp(DB_ENV *dbenv, DB_LOCK *lock)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_LOCK->lock_put", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_LOCK->lock_put", DB_INIT_LOCK);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_put(env, lock)), 0, ret);

@@ -42,7 +42,8 @@ int __memp_stat_pp(DB_ENV *dbenv, struct db_mpool_stat **gspp, struct db_mpool_f
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_stat", DB_INIT_MPOOL);
+    if (!env_mpool_on(env))
+        return __env_not_config(env, "DB_ENV->memp_stat", DB_INIT_MPOOL);
 
     if ((ret = __db_fchk(env, "DB_ENV->memp_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -290,7 +291,8 @@ int __memp_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_stat_print", DB_INIT_MPOOL);
+    if (!env_mpool_on(env))
+        return __env_not_config(env, "DB_ENV->memp_stat_print", DB_INIT_MPOOL);
 
 #define DB_STAT_MEMP_FLAGS (DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR | DB_STAT_MEMP_HASH)
     if ((ret = __db_fchk(env, "DB_ENV->memp_stat_print", flags, DB_STAT_MEMP_FLAGS)) != 0)

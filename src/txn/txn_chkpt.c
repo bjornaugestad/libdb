@@ -65,7 +65,8 @@ int __txn_checkpoint_pp(DB_ENV *dbenv, uint32_t kbytes, uint32_t minutes, uint32
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_checkpoint", DB_INIT_TXN);
+    if (!env_txn_on(env))
+        return __env_not_config(env, "txn_checkpoint", DB_INIT_TXN);
 
     /*
      * On a replication client, all transactions are read-only; therefore,

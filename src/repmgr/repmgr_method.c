@@ -77,7 +77,8 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         return EINVAL;
     }
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_start", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->repmgr_start", DB_INIT_REP);
     if (!env_isset_flags(env, ENV_THREAD)) {
         __db_errx(env, DB_STR("3636", "Replication Manager needs an environment with DB_THREAD"));
         return EINVAL;
@@ -730,7 +731,8 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->repmgr_set_ack_policy", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->repmgr_set_ack_policy", DB_INIT_REP);
 
     if (APP_IS_BASEAPI(env))
         return (repmgr_only(env, "repmgr_set_ack_policy"));
@@ -2346,7 +2348,8 @@ static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE *
 
     PANIC_CHECK(env);
     DB_REP *db_rep = env->env_rep_handle;
-    ENV_NOT_CONFIGURED(env, db_rep->region, "repmgr_site", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "repmgr_site", DB_INIT_REP);
     if (APP_IS_BASEAPI(env))
         return (repmgr_only(env, "repmgr_site"));
     ret = addr_chk(env, host, port);

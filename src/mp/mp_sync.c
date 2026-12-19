@@ -104,14 +104,15 @@ int __memp_sync_pp(DB_ENV *dbenv, DB_LSN *lsnp)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "memp_sync", DB_INIT_MPOOL);
+    if (!env_mpool_on(env))
+        return __env_not_config(env, "memp_sync", DB_INIT_MPOOL);
 
     /*
      * If no LSN is provided, flush the entire cache (reasonable usage
      * even if there's no log subsystem configured).
      */
-    if (lsnp != NULL)
-        ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "memp_sync", DB_INIT_LOG);
+    if (lsnp != NULL && !env_logging_on(env))
+        return __env_not_config(env, "memp_sync", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_sync(env, DB_SYNC_CACHE, lsnp)), 0, ret);

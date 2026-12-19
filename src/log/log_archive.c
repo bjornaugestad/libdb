@@ -36,7 +36,8 @@ int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_archive", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_archive", DB_INIT_LOG);
 
 #undef OKFLAGS
 #define OKFLAGS (DB_ARCH_ABS | DB_ARCH_DATA | DB_ARCH_LOG | DB_ARCH_REMOVE)

@@ -32,7 +32,8 @@ int __log_stat_pp(DB_ENV *dbenv, struct db_log_stat **statp, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_stat", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_stat", DB_INIT_LOG);
 
     if ((ret = __db_fchk(env, "DB_ENV->log_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -98,7 +99,8 @@ int __log_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_stat_print", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_stat_print", DB_INIT_LOG);
 
     if ((ret = __db_fchk(env, "DB_ENV->log_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR)) != 0)

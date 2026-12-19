@@ -90,7 +90,8 @@ int __rep_stat_pp(DB_ENV *dbenv, struct db_rep_stat **statp, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_stat", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->rep_stat", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->rep_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -319,7 +320,8 @@ int __rep_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_stat_print", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->rep_stat_print", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->rep_stat_print", flags,
                          DB_STAT_ALL | DB_STAT_CLEAR | DB_STAT_SUMMARY)) != 0)

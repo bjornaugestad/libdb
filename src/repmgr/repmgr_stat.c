@@ -32,7 +32,8 @@ int __repmgr_stat_pp(DB_ENV *dbenv, struct db_repmgr_stat **statp, uint32_t flag
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_stat", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->repmgr_stat", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->repmgr_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -78,7 +79,8 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->repmgr_stat_print", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->repmgr_stat_print", DB_INIT_REP);
 
     if ((ret = __db_fchk(env, "DB_ENV->repmgr_stat_print", flags, DB_STAT_ALL | DB_STAT_CLEAR)) !=
         0)
@@ -203,7 +205,8 @@ int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, DB_REPMGR_SITE **lis
     DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->repmgr_site_list", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->repmgr_site_list", DB_INIT_REP);
 
     if (env_rep_on(env)) {
         rep = db_rep->region;

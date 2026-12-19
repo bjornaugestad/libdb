@@ -134,7 +134,8 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
         return (__db_ferr(env, "DB_ENV->rep_get_config", 0));
 
     db_rep = env->env_rep_handle;
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_config", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_get_config", DB_INIT_REP);
 
     mapped = 0;
     __rep_config_map(env, &which, &mapped);
@@ -177,7 +178,8 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
      DB_REPMGR_CONF_2SITE_STRICT | DB_REPMGR_CONF_ELECTIONS)
 #define REPMGR_FLAGS (REP_C_2SITE_STRICT | REP_C_ELECTIONS)
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_config", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_config", DB_INIT_REP);
 
     if (fld_isset(which, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->rep_set_config", 0));
@@ -355,7 +357,8 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_start", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->rep_start", DB_INIT_REP);
 
     if (APP_IS_REPMGR(env)) {
         __db_errx(
@@ -1476,7 +1479,8 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_limit", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_get_limit", DB_INIT_REP);
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
@@ -1510,7 +1514,8 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_limit", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_limit", DB_INIT_REP);
 
     if (bytes > GIGABYTE) {
         gbytes += bytes / GIGABYTE;
@@ -1541,7 +1546,8 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_nsites", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_nsites", DB_INIT_REP);
     if (APP_IS_REPMGR(env)) {
         __db_errx(
             env,
@@ -1582,7 +1588,8 @@ int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_nsites", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_get_nsites", DB_INIT_REP);
 
     if (APP_IS_REPMGR(env))
         return (__repmgr_get_nsites(env, n));
@@ -1603,7 +1610,8 @@ int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_priority", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_priority", DB_INIT_REP);
 
     int ret = 0;
     if (env_rep_on(env)) {
@@ -1625,7 +1633,8 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_priority", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_get_priority", DB_INIT_REP);
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
@@ -1656,7 +1665,8 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
         which == DB_REP_HEARTBEAT_SEND)
         repmgr_timeout = 1;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_timeout", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_timeout", DB_INIT_REP);
 
     if (APP_IS_BASEAPI(env) && repmgr_timeout) {
         __db_errx(
@@ -1750,7 +1760,8 @@ int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_timeout", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_get_timeout", DB_INIT_REP);
 
     switch (which) {
     case DB_REP_CHECKPOINT_DELAY:
@@ -1802,7 +1813,8 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_request", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_get_request", DB_INIT_REP);
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
@@ -1841,7 +1853,8 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_request", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_request", DB_INIT_REP);
 
     if (min == 0 || max < min) {
         __db_errx(env, DB_STR("3571", "DB_ENV->rep_set_request: Invalid min or max values"));
@@ -1887,7 +1900,8 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_transport", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_transport", DB_INIT_REP);
 
     if (APP_IS_REPMGR(env)) {
         __db_errx(env, DB_STR("3572", "DB_ENV->rep_set_transport: cannot call from "
@@ -1943,7 +1957,8 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_get_clockskew", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_get_clockskew", DB_INIT_REP);
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
@@ -1970,7 +1985,8 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
-    ENV_NOT_CONFIGURED(env, db_rep->region, "DB_ENV->rep_set_clockskew", DB_INIT_REP);
+    if (env_open_called(env) && db_rep->region == NULL)
+        return __env_not_config(env, "DB_ENV->rep_set_clockskew", DB_INIT_REP);
 
     /*
      * Check for valid values.  The fast clock should be a larger
@@ -2035,7 +2051,8 @@ int __rep_flush(DB_ENV *dbenv)
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_flush", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->rep_flush", DB_INIT_REP);
 
     if (IS_REP_CLIENT(env))
         return 0;
@@ -2082,7 +2099,8 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
     DB_REP *db_rep = env->env_rep_handle;
 
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_sync", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->rep_sync", DB_INIT_REP);
 
     /* We need a transport function because we send messages. */
     if (db_rep->send == NULL) {

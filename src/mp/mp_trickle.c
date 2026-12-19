@@ -27,7 +27,8 @@ int __memp_trickle_pp(DB_ENV *dbenv, int pct, int *nwrotep)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "memp_trickle", DB_INIT_MPOOL);
+    if (!env_mpool_on(env))
+        return __env_not_config(env, "memp_trickle", DB_INIT_MPOOL);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__memp_trickle(env, pct, nwrotep)), 0, ret);

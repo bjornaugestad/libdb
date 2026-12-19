@@ -54,7 +54,8 @@ int __lock_id_pp(DB_ENV *dbenv, uint32_t *idp)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_id", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->lock_id", DB_INIT_LOCK);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__lock_id(env, idp, NULL)), 0, ret);
@@ -190,7 +191,8 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_id_free", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->lock_id_free", DB_INIT_LOCK);
 
     ENV_ENTER(env, ip);
 
@@ -255,7 +257,8 @@ err:
 int __lock_id_set(ENV *env, uint32_t cur_id, uint32_t max_id)
 {
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "lock_id_set", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "lock_id_set", DB_INIT_LOCK);
 
     DB_LOCKTAB *lt = env->env_lk_handle;
     DB_LOCKREGION *region = lt->reginfo.primary;

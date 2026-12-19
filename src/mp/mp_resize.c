@@ -508,7 +508,8 @@ int __memp_get_cache_max(DB_ENV *dbenv, uint32_t *max_gbytesp, uint32_t *max_byt
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->get_mp_max_ncache", DB_INIT_MPOOL);
+    if (env_open_called(env) && !env_mpool_on(env))
+        return __env_not_config(env, "DB_ENV->get_mp_max_ncache", DB_INIT_MPOOL);
 
     if (env_mpool_on(env)) {
         /* Cannot be set after open, no lock required to read. */

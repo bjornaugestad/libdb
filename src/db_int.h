@@ -406,19 +406,6 @@ typedef enum {
     (!f_isset((dbc)->flags, DBC_OPD) &&					\
         !env_cdb_locking((dbc)->env) && env_locking_on((dbc)->env))
 
-/* We're not actually user hostile, honest. */
-#define	ENV_REQUIRES_CONFIG(env, handle, i, flags)			\
-    if (handle == NULL)						\
-        return (__env_not_config(env, i, flags));
-
-#define	ENV_REQUIRES_CONFIG_XX(env, handle, i, flags)			\
-    if ((env)->handle->region == NULL)				\
-        return (__env_not_config(env, i, flags));
-
-#define	ENV_NOT_CONFIGURED(env, handle, i, mask)			\
-    if (env_isset_flags((env), ENV_OPEN_CALLED))				\
-        ENV_REQUIRES_CONFIG(env, handle, i, mask)
-
 #define	ENV_ENTER_RET(env, ip, ret) do {				\
     ret = 0;							\
     PANIC_CHECK_RET(env, ret);					\

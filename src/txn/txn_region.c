@@ -422,7 +422,8 @@ size_t __txn_region_max(ENV *env)
 int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
 {
 
-    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_id_set", DB_INIT_TXN);
+    if (!env_txn_on(env))
+        return __env_not_config(env, "txn_id_set", DB_INIT_TXN);
 
     DB_TXNMGR *mgr = env->env_tx_handle;
     DB_TXNREGION *region = mgr->reginfo.primary;

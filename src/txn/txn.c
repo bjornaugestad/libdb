@@ -139,7 +139,8 @@ int __txn_begin_pp(DB_ENV *dbenv, DB_TXN *parent, DB_TXN **txnpp, uint32_t flags
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "txn_begin", DB_INIT_TXN);
+    if (!env_txn_on(env))
+        return __env_not_config(env, "txn_begin", DB_INIT_TXN);
 
     if ((ret = __db_fchk(env, "txn_begin", flags,
                          DB_IGNORE_LEASE | DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_TXN_FAMILY |
@@ -1096,7 +1097,8 @@ static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
 {
 
     ENV *env = txn->mgrp->env;
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_TXN->set_commit_token", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_TXN->set_commit_token", DB_INIT_LOG);
     if (txn->parent != NULL) {
         __db_errx(env, DB_STR("4526", "commit token unavailable for nested txn"));
         return EINVAL;
@@ -2188,7 +2190,8 @@ int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, u
     if (lsn_is_zero(commit_info.lsn))
         return DB_KEYEMPTY;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->txn_applied", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->txn_applied", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     int ret = __txn_applied(env, ip, &commit_info, timeout);

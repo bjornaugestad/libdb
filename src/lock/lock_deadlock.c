@@ -77,7 +77,8 @@ int __lock_detect_pp(DB_ENV *dbenv, uint32_t flags, uint32_t atype, int *rejectp
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_detect", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->lock_detect", DB_INIT_LOCK);
 
     /* Validate arguments. */
     ret = __db_fchk(env, "DB_ENV->lock_detect", flags, 0);

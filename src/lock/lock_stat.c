@@ -40,7 +40,8 @@ int __lock_stat_pp(DB_ENV *dbenv, struct db_lock_stat **statp, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_stat", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->lock_stat", DB_INIT_LOCK);
 
     if ((ret = __db_fchk(env, "DB_ENV->lock_stat", flags, DB_STAT_CLEAR)) != 0)
         return ret;
@@ -205,7 +206,8 @@ int __lock_stat_print_pp(DB_ENV *dbenv, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lk_handle, "DB_ENV->lock_stat_print", DB_INIT_LOCK);
+    if (!env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->lock_stat_print", DB_INIT_LOCK);
 
 #define DB_STAT_LOCK_FLAGS                                                                         \
     (DB_STAT_ALL | DB_STAT_ALLOC | DB_STAT_CLEAR | DB_STAT_LOCK_CONF | DB_STAT_LOCK_LOCKERS |      \

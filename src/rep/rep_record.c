@@ -149,7 +149,8 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, DB_
     ENV *env = dbenv->env;
     int ret = 0;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_process_message", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->rep_process_message", DB_INIT_REP);
 
     if (APP_IS_REPMGR(env)) {
         __db_errx(env,

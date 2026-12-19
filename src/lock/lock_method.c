@@ -65,7 +65,8 @@ int __lock_get_lk_conflicts(DB_ENV *dbenv, const uint8_t **lk_conflictsp, int *l
     ENV *env = dbenv->env;
     DB_LOCKTAB *lt = env->env_lk_handle;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_lk_conflicts", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_lk_conflicts", DB_INIT_LOCK);
 
     if (env_locking_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -114,7 +115,8 @@ int __lock_get_lk_detect(DB_ENV *dbenv, uint32_t *lk_detectp)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_lk_detect", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_lk_detect", DB_INIT_LOCK);
 
     if (env_locking_on(env)) {
         lt = env->env_lk_handle;
@@ -140,7 +142,8 @@ int __lock_set_lk_detect(DB_ENV *dbenv, uint32_t lk_detect)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->set_lk_detect", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->set_lk_detect", DB_INIT_LOCK);
 
     switch (lk_detect) {
     case DB_LOCK_DEFAULT:
@@ -195,7 +198,8 @@ int __lock_get_lk_max_locks(DB_ENV *dbenv, uint32_t *lk_maxp)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_lk_maxlocks", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_lk_maxlocks", DB_INIT_LOCK);
 
     if (env_locking_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -225,7 +229,8 @@ int __lock_get_lk_max_lockers(DB_ENV *dbenv, uint32_t *lk_maxp)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_lk_max_lockers", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_lk_max_lockers", DB_INIT_LOCK);
 
     if (env_locking_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -255,7 +260,8 @@ int __lock_get_lk_max_objects(DB_ENV *dbenv, uint32_t *lk_maxp)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_lk_max_objects", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_lk_max_objects", DB_INIT_LOCK);
 
     if (env_locking_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -284,7 +290,8 @@ int __lock_get_lk_partitions(DB_ENV *dbenv, uint32_t *lk_partitionp)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_lk_partitions", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_lk_partitions", DB_INIT_LOCK);
 
     if (env_locking_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -313,7 +320,8 @@ int __lock_get_lk_tablesize(DB_ENV *dbenv, uint32_t *lk_tablesizep)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_lk_tablesize", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_lk_tablesize", DB_INIT_LOCK);
 
     if (env_locking_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -398,7 +406,8 @@ int __lock_get_env_timeout(DB_ENV *dbenv, db_timeout_t *timeoutp, uint32_t flag)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_env_timeout", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->get_env_timeout", DB_INIT_LOCK);
 
     int ret = 0;
     if (env_locking_on(env)) {
@@ -449,7 +458,8 @@ int __lock_set_env_timeout(DB_ENV *dbenv, db_timeout_t timeout, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->set_env_timeout", DB_INIT_LOCK);
+    if (env_open_called(env) && !env_locking_on(env))
+        return __env_not_config(env, "DB_ENV->set_env_timeout", DB_INIT_LOCK);
 
     int ret = 0;
     if (env_locking_on(env)) {

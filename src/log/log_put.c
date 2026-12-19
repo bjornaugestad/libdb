@@ -53,7 +53,8 @@ int __log_put_pp(DB_ENV *dbenv, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_put", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_put", DB_INIT_LOG);
 
     /* Validate arguments: check for allowed flags. */
     if ((ret = __db_fchk(env, "DB_ENV->log_put", flags,
@@ -865,7 +866,8 @@ int __log_flush_pp(DB_ENV *dbenv, const DB_LSN *lsn)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_flush", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_flush", DB_INIT_LOG);
 
     ENV_ENTER(env, ip);
     REPLICATION_WRAP(env, (__log_flush(env, lsn)), 0, ret);
@@ -1500,7 +1502,8 @@ int __log_file_pp(DB_ENV *dbenv, const DB_LSN *lsn, char *namep, size_t len)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_file", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_file", DB_INIT_LOG);
 
     if ((ret = __log_get_config(dbenv, DB_LOG_IN_MEMORY, &set)) != 0)
         return ret;
@@ -1781,7 +1784,8 @@ int __log_put_record_pp(DB_ENV *dbenv, struct db *dbp, DB_TXN *txnp, DB_LSN *ret
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_put_record", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_put_record", DB_INIT_LOG);
 
     /* Validate arguments: check for allowed flags. */
     if ((ret = __db_fchk(env, "DB_ENV->log_put_record", flags,

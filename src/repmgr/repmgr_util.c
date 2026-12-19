@@ -426,7 +426,7 @@ int __repmgr_get_nsites(ENV *env, uint32_t *nsitesp)
 
     /*
      * db_rep->region is only attached once the environment is opened, but
-     * ENV_NOT_CONFIGURED() (the caller's guard) only tests anything after
+     * the caller's configuration guard only checks the region after
      * ENV_OPEN_CALLED is set, so a pre-open call reached this dereference
      * and crashed.  Report the same error as an unstarted repmgr instead.
      */

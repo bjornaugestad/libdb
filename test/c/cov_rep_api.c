@@ -580,7 +580,7 @@ static void rep_stat_and_flush(dbenv) DB_ENV *dbenv;
 
 /*
  *	Every rep_* / repmgr_* method on an env opened WITHOUT DB_INIT_REP must
- *	take the ENV_NOT_CONFIGURED branch.  That branch exists in essentially
+ *	take the not-configured error branch. That branch exists in essentially
  *	every function in rep_method.c and repmgr_method.c and is never
  *	exercised, because every Tcl rep test naturally has DB_INIT_REP.
  */
@@ -661,9 +661,9 @@ static void pre_open_knobs()
      * __rep_get_nsites then delegates to __repmgr_get_nsites
      * (src/repmgr/repmgr_util.c:520), which dereferences
      * `db_rep->region->config_nsites` with no guard while db_rep->region
-     * is still NULL pre-open, i.e. it SIGSEGVs.  ENV_NOT_CONFIGURED does
-     * not catch it because src/dbinc/db_int.in:604 makes that macro a
-     * no-op unless ENV_OPEN_CALLED is set.
+     * is still NULL pre-open, i.e. it SIGSEGVs.  The configuration guard does
+     * not catch it because it only checks the region after
+     * ENV_OPEN_CALLED is set.
      *
      * So: base-API nsites FIRST, repmgr-flavoured knobs LAST.  The crash
      * is a real defect, reported in

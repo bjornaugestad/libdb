@@ -678,28 +678,32 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
 
     switch (type) {
     case DB_MEM_LOCK:
-        ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
+        if (env_open_called(env) && !env_locking_on(env))
+            return __env_not_config(env, "DB_ENV->get_memory_init", DB_INIT_LOCK);
         if (env_locking_on(env))
             *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initlocks;
         else
             *countp = dbenv->lk_init;
         break;
     case DB_MEM_LOCKOBJECT:
-        ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
+        if (env_open_called(env) && !env_locking_on(env))
+            return __env_not_config(env, "DB_ENV->get_memory_init", DB_INIT_LOCK);
         if (env_locking_on(env))
             *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initobjects;
         else
             *countp = dbenv->lk_init_objects;
         break;
     case DB_MEM_LOCKER:
-        ENV_NOT_CONFIGURED(env, env->env_lk_handle, "DB_ENV->get_memory_init", DB_INIT_LOCK);
+        if (env_open_called(env) && !env_locking_on(env))
+            return __env_not_config(env, "DB_ENV->get_memory_init", DB_INIT_LOCK);
         if (env_locking_on(env))
             *countp = ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->stat.st_initlockers;
         else
             *countp = dbenv->lk_init_lockers;
         break;
     case DB_MEM_LOGID:
-        ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_memory_init", DB_INIT_LOG);
+        if (env_open_called(env) && !env_logging_on(env))
+            return __env_not_config(env, "DB_ENV->get_memory_init", DB_INIT_LOG);
 
         if (env_logging_on(env))
             *countp = ((LOG *)env->env_lg_handle->reginfo.primary)->stat.st_fileid_init;
@@ -707,7 +711,8 @@ int __env_get_memory_init(DB_ENV *dbenv, DB_MEM_CONFIG type, uint32_t *countp)
             *countp = dbenv->lg_fileid_init;
         break;
     case DB_MEM_TRANSACTION:
-        ENV_NOT_CONFIGURED(env, env->env_tx_handle, "DB_ENV->memory_init", DB_INIT_TXN);
+        if (env_open_called(env) && !env_txn_on(env))
+            return __env_not_config(env, "DB_ENV->memory_init", DB_INIT_TXN);
 
         if (env_txn_on(env))
             *countp = ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->inittxns;
@@ -1015,8 +1020,8 @@ int __env_set_flags(DB_ENV *dbenv, uint32_t flags, int on)
      */
     if (flags_isset(flags, DB_HOTBACKUP_IN_PROGRESS)) {
         /* You can't take a hot backup without transactions. */
-        ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_ENV->set_flags: DB_HOTBACKUP_IN_PROGRESS",
-                            DB_INIT_TXN);
+        if (!env_txn_on(env))
+            return __env_not_config(env, "DB_ENV->set_flags: DB_HOTBACKUP_IN_PROGRESS", DB_INIT_TXN);
 
         ENV_ENTER(env, ip);
         ret = __env_set_backup(env, on);

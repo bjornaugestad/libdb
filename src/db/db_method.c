@@ -752,8 +752,8 @@ int __db_set_flags(struct db *dbp, uint32_t flags)
         __db_errx(env, DB_STR("0508", "Database environment not configured for encryption"));
         return EINVAL;
     }
-    if (flags_isset(flags, DB_TXN_NOT_DURABLE))
-        ENV_REQUIRES_CONFIG(env, env->env_tx_handle, "DB_NOT_DURABLE", DB_INIT_TXN);
+    if (flags_isset(flags, DB_TXN_NOT_DURABLE) && !env_txn_on(env))
+        return __env_not_config(env, "DB_NOT_DURABLE", DB_INIT_TXN);
 
     __db_map_flags(&flags, &dbp->flags);
 

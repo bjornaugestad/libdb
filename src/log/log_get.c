@@ -48,7 +48,8 @@ int __log_cursor_pp(DB_ENV *dbenv, DB_LOGC **logcp, uint32_t flags)
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->log_cursor", DB_INIT_LOG);
+    if (!env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->log_cursor", DB_INIT_LOG);
 
     /* Validate arguments. */
     ret = __db_fchk(env, "DB_ENV->log_cursor", flags, 0);
@@ -1318,7 +1319,8 @@ int __log_read_record_pp(DB_ENV *dbenv, struct db **dbpp, void *td, void *recbuf
     DB_THREAD_INFO *ip;
     int ret;
 
-    ENV_REQUIRES_CONFIG(dbenv->env, dbenv->env->env_lg_handle, "DB_ENV->log_read_record", DB_INIT_LOG);
+    if (!env_logging_on(dbenv->env))
+        return __env_not_config(dbenv->env, "DB_ENV->log_read_record", DB_INIT_LOG);
 
     *argpp = NULL;
     ENV_ENTER(dbenv->env, ip);

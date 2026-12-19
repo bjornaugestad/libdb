@@ -12,7 +12,7 @@
  *
  * 1. DB_ENV->rep_get_nsites() on a repmgr-configured but UNOPENED environment.
  *    __repmgr_get_nsites() dereferenced db_rep->region, which is only attached
- *    at env open.  The caller's ENV_NOT_CONFIGURED() guard does nothing before
+ *    at env open.  The caller's configuration guard does nothing before
  *    ENV_OPEN_CALLED is set, so the call reached the dereference and crashed.
  *
  * 2. __cdsgroup_begin() installed only 8 of DB_TXN's 12 methods, leaving

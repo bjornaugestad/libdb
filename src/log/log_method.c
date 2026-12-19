@@ -52,7 +52,8 @@ int __log_get_lg_bsize(DB_ENV *dbenv, uint32_t *lg_bsizep)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_bsize", DB_INIT_LOG);
+    if (env_open_called(env) && !env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->get_lg_bsize", DB_INIT_LOG);
 
     if (env_logging_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -84,7 +85,8 @@ int __log_get_lg_filemode(DB_ENV *dbenv, int *lg_modep)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_filemode", DB_INIT_LOG);
+    if (env_open_called(env) && !env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->get_lg_filemode", DB_INIT_LOG);
 
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
@@ -110,7 +112,8 @@ int __log_set_lg_filemode(DB_ENV *dbenv, int lg_mode)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->set_lg_filemode", DB_INIT_LOG);
+    if (env_open_called(env) && !env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->set_lg_filemode", DB_INIT_LOG);
 
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
@@ -133,7 +136,8 @@ int __log_get_lg_max(DB_ENV *dbenv, uint32_t *lg_maxp)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_max", DB_INIT_LOG);
+    if (env_open_called(env) && !env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->get_lg_max", DB_INIT_LOG);
 
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
@@ -160,7 +164,8 @@ int __log_set_lg_max(DB_ENV *dbenv, uint32_t lg_max)
     ENV *env = dbenv->env;
     int ret = 0;
 
-    ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->set_lg_max", DB_INIT_LOG);
+    if (env_open_called(env) && !env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->set_lg_max", DB_INIT_LOG);
 
     if (env_logging_on(env)) {
         dblp = env->env_lg_handle;
@@ -184,7 +189,8 @@ int __log_get_lg_regionmax(DB_ENV *dbenv, uint32_t *lg_regionmaxp)
 
     ENV *env = dbenv->env;
 
-    ENV_NOT_CONFIGURED(env, env->env_lg_handle, "DB_ENV->get_lg_regionmax", DB_INIT_LOG);
+    if (env_open_called(env) && !env_logging_on(env))
+        return __env_not_config(env, "DB_ENV->get_lg_regionmax", DB_INIT_LOG);
 
     if (env_logging_on(env)) {
         /* Cannot be set after open, no lock required to read. */
@@ -302,7 +308,8 @@ int __log_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     if (fld_isset(which, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->log_get_config", 0));
     DB_LOG *dblp = env->env_lg_handle;
-    ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_get_config", DB_INIT_LOG);
+    if (env_open_called(env) && dblp == NULL)
+        return __env_not_config(env, "DB_ENV->log_get_config", DB_INIT_LOG);
 
     if (env_logging_on(env)) {
         __env_fetch_flags(LogMap, sizeof(LogMap), &dblp->flags, &flags);
@@ -336,7 +343,8 @@ int __log_set_config_int(DB_ENV *dbenv, uint32_t flags, int on, int in_open)
     DB_LOG *dblp = env->env_lg_handle;
     if (fld_isset(flags, ~OK_FLAGS))
         return (__db_ferr(env, "DB_ENV->log_set_config", 0));
-    ENV_NOT_CONFIGURED(env, dblp, "DB_ENV->log_set_config", DB_INIT_LOG);
+    if (env_open_called(env) && dblp == NULL)
+        return __env_not_config(env, "DB_ENV->log_set_config", DB_INIT_LOG);
     if (flags_isset(flags, DB_LOG_DIRECT) && __os_support_direct_io() == 0) {
         __db_errx(env, "DB_ENV->log_set_config: direct I/O either not configured or not supported");
         return EINVAL;

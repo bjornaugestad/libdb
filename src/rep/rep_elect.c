@@ -52,7 +52,8 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
 
-    ENV_REQUIRES_CONFIG_XX(env, env_rep_handle, "DB_ENV->rep_elect", DB_INIT_REP);
+    if (!env_rep_on(env))
+        return __env_not_config(env, "DB_ENV->rep_elect", DB_INIT_REP);
 
     if (APP_IS_REPMGR(env)) {
         __db_errx(

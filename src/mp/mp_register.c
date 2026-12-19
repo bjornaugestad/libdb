@@ -25,7 +25,8 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
 
     ENV *env = dbenv->env;
 
-    ENV_REQUIRES_CONFIG(env, env->env_mp_handle, "DB_ENV->memp_register", DB_INIT_MPOOL);
+    if (!env_mpool_on(env))
+        return __env_not_config(env, "DB_ENV->memp_register", DB_INIT_MPOOL);
 
     if (env_rep_on(env)) {
         __db_errx(env,
