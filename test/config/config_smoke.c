@@ -413,7 +413,7 @@ static void t_verify(DB_ENV *dbenv)
 static void t_stat(DB_ENV *dbenv)
 {
     struct db *dbp;
-    DB_BTREE_STAT *sp;
+    struct db_btree_stat *sp;
     int ret;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0 ||

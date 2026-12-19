@@ -1066,9 +1066,9 @@ int __partition_sync(struct db *dbp)
 int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
 {
     struct db *dbp, **pdbp;
-    DB_BTREE_STAT *fsp, *bsp;
+    struct db_btree_stat *fsp, *bsp;
 #ifdef HAVE_HASH
-    DB_HASH_STAT *hfsp, *hsp;
+    struct db_hash_stat *hfsp, *hsp;
 #endif
     DBC *new_dbc;
     uint32_t i;
@@ -1092,7 +1092,7 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
                 goto err;
             if (fsp == NULL) {
                 fsp = bsp;
-                *(DB_BTREE_STAT **)spp = fsp;
+                *(struct db_btree_stat **)spp = fsp;
             } else {
                 fsp->bt_nkeys += bsp->bt_nkeys;
                 fsp->bt_ndata += bsp->bt_ndata;
@@ -1117,7 +1117,7 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
                 goto err;
             if (hfsp == NULL) {
                 hfsp = hsp;
-                *(DB_HASH_STAT **)spp = hfsp;
+                *(struct db_hash_stat **)spp = hfsp;
             } else {
                 hfsp->hash_nkeys += hsp->hash_nkeys;
                 hfsp->hash_ndata += hsp->hash_ndata;
@@ -1148,7 +1148,7 @@ int __partition_stat( DBC *dbc, void *spp, uint32_t flags)
 err:
     if (fsp != NULL)
         free(fsp);
-    *(DB_BTREE_STAT **)spp = NULL;
+    *(struct db_btree_stat **)spp = NULL;
     return ret;
 }
 

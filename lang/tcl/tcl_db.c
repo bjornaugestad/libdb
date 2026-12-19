@@ -607,10 +607,10 @@ tcl_DbStat(interp, objc, objv, dbp)
         DBCUR_TXN
     };
     DBTYPE type;
-    DB_BTREE_STAT *bsp;
-    DB_HASH_STAT *hsp;
-    DB_HEAP_STAT *hpsp;
-    DB_QUEUE_STAT *qsp;
+    struct db_btree_stat *bsp;
+    struct db_hash_stat *hsp;
+    struct db_heap_stat *hpsp;
+    struct db_queue_stat *qsp;
     DB_TXN *txn;
     Tcl_Obj *res, *flaglist, *myobjv[2];
     uint32_t flag;
@@ -681,7 +681,7 @@ tcl_DbStat(interp, objc, objv, dbp)
      * MAKE_STAT_LIST assumes 'res' and 'error' label.
      */
     if (type == DB_HASH) {
-        hsp = (DB_HASH_STAT *)sp;
+        hsp = (struct db_hash_stat *)sp;
         MAKE_STAT_LIST("Magic", hsp->hash_magic);
         MAKE_STAT_LIST("Version", hsp->hash_version);
         MAKE_STAT_LIST("Page size", hsp->hash_pagesize);
@@ -705,7 +705,7 @@ tcl_DbStat(interp, objc, objv, dbp)
                 hsp->hash_dup_free);
         }
     } else if (type == DB_HEAP) {
-        hpsp = (DB_HEAP_STAT *)sp;
+        hpsp = (struct db_heap_stat *)sp;
         MAKE_STAT_LIST("Magic", hpsp->heap_magic);
         MAKE_STAT_LIST("Version", hpsp->heap_version);
         MAKE_STAT_LIST("Page size", hpsp->heap_pagesize);
@@ -715,7 +715,7 @@ tcl_DbStat(interp, objc, objv, dbp)
         MAKE_STAT_LIST("Number of pages in a region",
             hpsp->heap_regionsize);
     } else if (type == DB_QUEUE) {
-        qsp = (DB_QUEUE_STAT *)sp;
+        qsp = (struct db_queue_stat *)sp;
         MAKE_STAT_LIST("Magic", qsp->qs_magic);
         MAKE_STAT_LIST("Version", qsp->qs_version);
         MAKE_STAT_LIST("Page size", qsp->qs_pagesize);
@@ -731,7 +731,7 @@ tcl_DbStat(interp, objc, objv, dbp)
             MAKE_WSTAT_LIST("Bytes free", qsp->qs_pgfree);
         }
     } else {	/* BTREE and RECNO are same stats */
-        bsp = (DB_BTREE_STAT *)sp;
+        bsp = (struct db_btree_stat *)sp;
         MAKE_STAT_LIST("Magic", bsp->bt_magic);
         MAKE_STAT_LIST("Version", bsp->bt_version);
         MAKE_STAT_LIST("Number of keys", bsp->bt_nkeys);

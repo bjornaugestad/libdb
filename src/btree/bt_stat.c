@@ -34,7 +34,7 @@ int __bam_stat(DBC *dbc, void *spp, uint32_t flags)
 
     BTMETA *meta = NULL;
     BTREE *t = dbp->bt_internal;
-    DB_BTREE_STAT *sp = NULL;
+    struct db_btree_stat *sp = NULL;
     lock_init(&metalock);
     lock_init(&lock);
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -172,7 +172,7 @@ meta_only:
         meta->dbmeta.record_count = sp->bt_ndata;
     }
 
-    *(DB_BTREE_STAT **)spp = sp;
+    *(struct db_btree_stat **)spp = sp;
 
 err: /* Discard the second page. */
     if (h != NULL && (t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 &&
@@ -190,7 +190,7 @@ err: /* Discard the second page. */
 
     if (ret != 0 && sp != NULL) {
         free(sp);
-        *(DB_BTREE_STAT **)spp = NULL;
+        *(struct db_btree_stat **)spp = NULL;
     }
 
     return ret;
@@ -210,7 +210,7 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
                             {BTM_DUPSORT, "sorted duplicates"},
                             {BTM_COMPRESS, "compressed"},
                             {0, NULL}};
-    DB_BTREE_STAT *sp;
+    struct db_btree_stat *sp;
     int lorder, ret;
     const char *s;
 
@@ -297,7 +297,7 @@ int __bam_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     uint8_t type;
 
     struct db *dbp = dbc->dbp;
-    DB_BTREE_STAT *sp = cookie;
+    struct db_btree_stat *sp = cookie;
     *putp = 0;
     top = page_get_entries(h);
     inp = p_inp(dbp, h);

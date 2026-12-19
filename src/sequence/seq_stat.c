@@ -24,10 +24,10 @@ static int __seq_print_stats(DB_SEQUENCE *, uint32_t);
 /*
  *	Get statistics from the sequence.
  */
-int __seq_stat(DB_SEQUENCE *seq, DB_SEQUENCE_STAT **spp, uint32_t flags)
+int __seq_stat(DB_SEQUENCE *seq, struct db_sequence_stat **spp, uint32_t flags)
 {
     DBT data;
-    DB_SEQUENCE_STAT *sp;
+    struct db_sequence_stat *sp;
     DB_SEQ_RECORD record;
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
@@ -162,7 +162,7 @@ const FN *__db_get_seq_flags_fn(void)
  */
 static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
 {
-    DB_SEQUENCE_STAT *sp;
+    struct db_sequence_stat *sp;
     int ret;
 
     ENV *env = seq->seq_dbp->env;
@@ -196,7 +196,7 @@ static int __seq_print_all(DB_SEQUENCE *seq __attribute__((unused)), uint32_t fl
 
 int __seq_stat(seq, statp, flags)
 DB_SEQUENCE *seq;
-DB_SEQUENCE_STAT **statp;
+struct db_sequence_stat **statp;
 uint32_t flags;
 {
 

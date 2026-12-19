@@ -353,7 +353,7 @@ static int run_master(const char *home, int port)
     DB_ENV *env;
     struct db *db, *sdb;
     DB_TXN *txn;
-    DB_BTREE_STAT *bst;
+    struct db_btree_stat *bst;
     char fill[16];
     int f, leafpg, rc, v;
 

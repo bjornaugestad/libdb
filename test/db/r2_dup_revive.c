@@ -280,7 +280,7 @@ static int count_check(struct db *d, DB_TXN *t, const char *newkeybytes, size_t 
 static void run(const char *base, int id, uint32_t dflags, int ndup, int delall, int pin,
                 int txn_env, size_t keylen, int nfill)
 {
-    DB_BTREE_STAT *st;
+    struct db_btree_stat *st;
     DB_ENV *e;
     struct db *d;
     DB_TXN *t;

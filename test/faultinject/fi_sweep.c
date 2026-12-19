@@ -136,7 +136,7 @@ int *heldp;
     uint8_t gid[DB_GID_SIZE];
     int i, ret, t_ret;
     char kbuf[32], vbuf[64];
-    DB_BTREE_STAT *bstat = NULL;
+    struct db_btree_stat *bstat = NULL;
 
     *heldp = 0;
 

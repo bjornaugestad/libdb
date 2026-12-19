@@ -1121,12 +1121,12 @@ struct __db_sequence {
     int		(*set_cachesize) (DB_SEQUENCE *, int32_t);
     int		(*set_flags) (DB_SEQUENCE *, uint32_t);
     int		(*set_range) (DB_SEQUENCE *, db_seq_t, db_seq_t);
-    int		(*stat) (DB_SEQUENCE *, DB_SEQUENCE_STAT **, uint32_t);
+    int		(*stat) (DB_SEQUENCE *, struct db_sequence_stat **, uint32_t);
     int		(*stat_print) (DB_SEQUENCE *, uint32_t);
     /* DB_SEQUENCE PUBLIC HANDLE LIST END */
 };
 
-struct __db_seq_stat { /* SHARED */
+struct db_sequence_stat { /* SHARED */
     uintmax_t st_wait;		/* Sequence lock granted w/o wait. */
     uintmax_t st_nowait;		/* Sequence lock granted after wait. */
     db_seq_t  st_current;		/* Current value in db. */
@@ -2009,7 +2009,7 @@ struct __key_range {
 };
 
 /* Btree/Recno statistics structure. */
-struct __db_bt_stat { /* SHARED */
+struct db_btree_stat { /* SHARED */
     uint32_t bt_magic;		/* Magic number. */
     uint32_t bt_version;		/* Version number. */
     uint32_t bt_metaflags;		/* Metadata flags. */
@@ -2050,7 +2050,7 @@ struct __db_compact {
 };
 
 /* Hash statistics structure. */
-struct __db_h_stat { /* SHARED */
+struct db_hash_stat { /* SHARED */
     uint32_t hash_magic;		/* Magic number. */
     uint32_t hash_version;		/* Version number. */
     uint32_t hash_metaflags;	/* Metadata flags. */
@@ -2071,7 +2071,7 @@ struct __db_h_stat { /* SHARED */
 };
 
 /* Heap statistics structure. */
-struct __db_heap_stat { /* SHARED */
+struct db_heap_stat { /* SHARED */
     uint32_t heap_magic;		/* Magic number. */
     uint32_t heap_version;		/* Version number. */
     uint32_t heap_metaflags;	/* Metadata flags. */
@@ -2083,7 +2083,7 @@ struct __db_heap_stat { /* SHARED */
 };
 
 /* Queue statistics structure. */
-struct __db_qam_stat { /* SHARED */
+struct db_queue_stat { /* SHARED */
     uint32_t qs_magic;		/* Magic number. */
     uint32_t qs_version;		/* Version number. */
     uint32_t qs_metaflags;		/* Metadata flags. */

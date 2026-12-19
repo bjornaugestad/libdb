@@ -33,7 +33,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
     HEAPMETA *meta = NULL;
     lock_init(&metalock);
     DB_MPOOLFILE *mpf = dbp->mpf;
-    DB_HEAP_STAT *sp = NULL;
+    struct db_heap_stat *sp = NULL;
     ret = t_ret = write_meta = 0;
 
     /* Allocate and clear the structure. */
@@ -88,7 +88,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
         }
     }
 
-    *(DB_HEAP_STAT **)spp = sp;
+    *(struct db_heap_stat **)spp = sp;
 
 err: /* Discard metadata page. */
     if ((t_ret = __LPUT(dbc, metalock)) != 0 && ret == 0)
@@ -99,7 +99,7 @@ err: /* Discard metadata page. */
 
     if (ret != 0 && sp != NULL) {
         free(sp);
-        *(DB_BTREE_STAT **)spp = NULL;
+        *(struct db_btree_stat **)spp = NULL;
     }
 
     return ret;
@@ -110,7 +110,7 @@ err: /* Discard metadata page. */
  */
 int __heap_stat_print(DBC *dbc, uint32_t flags)
 {
-    DB_HEAP_STAT *sp;
+    struct db_heap_stat *sp;
     int ret;
 
     struct db *dbp = dbc->dbp;
@@ -154,7 +154,7 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     int i;
 
     struct db *dbp = dbc->dbp;
-    DB_HEAP_STAT *sp = cookie;
+    struct db_heap_stat *sp = cookie;
     *putp = 0;
 
     switch (page_get_type(h)) {

@@ -262,7 +262,7 @@ int main(int argc, char **argv)
     struct db *db;
     DBT key, data;
     DB_TXN *txn;
-    DB_BTREE_STAT *bs;
+    struct db_btree_stat *bs;
     uint32_t kb, i;
     char vbuf[100];
     int ai, ret;

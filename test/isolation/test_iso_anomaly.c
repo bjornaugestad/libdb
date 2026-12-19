@@ -575,7 +575,7 @@ static int sk_run_common(iso_scenario *sc, iso_state *initial, iso_txn *t, int o
          * threshold (pagesize/4) or records move off-page and the leaf
          * never splits.
          */
-        DB_BTREE_STAT *bst;
+        struct db_btree_stat *bst;
         char fill[16];
         int f;
 
@@ -882,7 +882,7 @@ static int ph_count_markers(struct db *db, DB_TXN *txn, int *out)
 static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
 {
     static const char *names[] = {"phantom.db"};
-    DB_BTREE_STAT *bst;
+    struct db_btree_stat *bst;
     DB_TXN *txn1, *txn2;
     char fill[16];
     int f, leaves, n1, n2, rc, rc1, rc2;

@@ -209,7 +209,7 @@ static void mkhome(char *h, size_t n, const char *base, int id)
 static void run(const char *base, int id, int pin, int txn_env, size_t oldlen, size_t newlen,
                 int nfill)
 {
-    DB_BTREE_STAT *st;
+    struct db_btree_stat *st;
     DB_ENV *e;
     struct db *d;
     DB_TXN *t;

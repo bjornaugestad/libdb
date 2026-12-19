@@ -35,7 +35,7 @@ ex_btrec()
     struct db *dbp;
     DBC *dbcp;
     DBT key, data;
-    DB_BTREE_STAT *statp;
+    struct db_btree_stat *statp;
     FILE *fp;
     db_recno_t recno;
     size_t len;

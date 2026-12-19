@@ -398,8 +398,8 @@ CONFIG *config;
  * Windows, but that substitutes _stat for the db call as well.
  */
     struct stat fstat;
-    DB_HASH_STAT *hstat;
-    DB_BTREE_STAT *bstat;
+    struct db_hash_stat *hstat;
+    struct db_btree_stat *bstat;
     double free_prop;
     char path[1024];
 

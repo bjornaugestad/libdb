@@ -840,7 +840,7 @@ static void cyc_load(void)
      */
     if (cyc_am == DB_BTREE) {
         static int reported = 0;
-        DB_BTREE_STAT *bst;
+        struct db_btree_stat *bst;
         if (!reported && db->stat(db, NULL, &bst, 0) == 0) {
             reported = 1;
             printf("    layout: %lu leaf pages, %lu levels, %lu ndata"

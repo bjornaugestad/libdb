@@ -149,16 +149,16 @@ typedef	db_size_t	roff_t;
  */
 struct __channel;	typedef struct __channel CHANNEL;
 struct __db;		typedef struct __db DB;
-struct __db_bt_stat;	typedef struct __db_bt_stat DB_BTREE_STAT;
+struct db_btree_stat;
 struct __db_channel;	typedef struct __db_channel DB_CHANNEL;
 struct __db_cipher;	typedef struct __db_cipher DB_CIPHER;
 struct __db_compact;	typedef struct __db_compact DB_COMPACT;
 struct __db_dbt;	typedef struct __db_dbt DBT;
 struct __db_distab;	typedef struct __db_distab DB_DISTAB;
 struct __db_env;	typedef struct __db_env DB_ENV;
-struct __db_h_stat;	typedef struct __db_h_stat DB_HASH_STAT;
+struct db_hash_stat;
 struct __db_heap_rid;	typedef struct __db_heap_rid DB_HEAP_RID;
-struct __db_heap_stat;	typedef struct __db_heap_stat DB_HEAP_STAT;
+struct db_heap_stat;
 struct __db_ilock;	typedef struct __db_ilock DB_LOCK_ILOCK;
 struct __db_lock_hstat;	typedef struct __db_lock_hstat DB_LOCK_HSTAT;
 struct __db_lock_pstat;	typedef struct __db_lock_pstat DB_LOCK_PSTAT;
@@ -179,7 +179,7 @@ struct __db_mutex_stat;	typedef struct __db_mutex_stat DB_MUTEX_STAT;
 struct __db_mutex_t;	typedef struct __db_mutex_t DB_MUTEX;
 struct __db_mutexmgr;	typedef struct __db_mutexmgr DB_MUTEXMGR;
 struct __db_preplist;	typedef struct __db_preplist DB_PREPLIST;
-struct __db_qam_stat;	typedef struct __db_qam_stat DB_QUEUE_STAT;
+struct db_queue_stat;
 struct __db_rep;	typedef struct __db_rep DB_REP;
 struct __db_rep_stat;	typedef struct __db_rep_stat DB_REP_STAT;
 struct __db_repmgr_conn_err;
@@ -187,7 +187,7 @@ struct __db_repmgr_conn_err;
 struct __db_repmgr_site;typedef struct __db_repmgr_site DB_REPMGR_SITE;
 struct __db_repmgr_stat;typedef struct __db_repmgr_stat DB_REPMGR_STAT;
 struct __db_seq_record; typedef struct __db_seq_record DB_SEQ_RECORD;
-struct __db_seq_stat;	typedef struct __db_seq_stat DB_SEQUENCE_STAT;
+struct db_sequence_stat;
 struct __db_site;	typedef struct __db_site DB_SITE;
 struct __db_sequence;	typedef struct __db_sequence DB_SEQUENCE;
 struct __db_thread_info;typedef struct __db_thread_info DB_THREAD_INFO;
@@ -1262,12 +1262,12 @@ struct __db_sequence {
 	int		(*set_flags) __P((DB_SEQUENCE *, uint32_t));
 	int		(*set_range) __P((DB_SEQUENCE *, db_seq_t, db_seq_t));
 	int		(*stat) __P((DB_SEQUENCE *,
-			    DB_SEQUENCE_STAT **, uint32_t));
+			    struct db_sequence_stat **, uint32_t));
 	int		(*stat_print) __P((DB_SEQUENCE *, uint32_t));
 	/* DB_SEQUENCE PUBLIC HANDLE LIST END */
 };
 
-struct __db_seq_stat { /* SHARED */
+struct db_sequence_stat { /* SHARED */
 	uintmax_t st_wait;		/* Sequence lock granted w/o wait. */
 	uintmax_t st_nowait;		/* Sequence lock granted after wait. */
 	db_seq_t  st_current;		/* Current value in db. */
@@ -2170,7 +2170,7 @@ struct __key_range {
 };
 
 /* Btree/Recno statistics structure. */
-struct __db_bt_stat { /* SHARED */
+struct db_btree_stat { /* SHARED */
 	uint32_t bt_magic;		/* Magic number. */
 	uint32_t bt_version;		/* Version number. */
 	uint32_t bt_metaflags;		/* Metadata flags. */
@@ -2211,7 +2211,7 @@ struct __db_compact {
 };
 
 /* Hash statistics structure. */
-struct __db_h_stat { /* SHARED */
+struct db_hash_stat { /* SHARED */
 	uint32_t hash_magic;		/* Magic number. */
 	uint32_t hash_version;		/* Version number. */
 	uint32_t hash_metaflags;	/* Metadata flags. */
@@ -2232,7 +2232,7 @@ struct __db_h_stat { /* SHARED */
 };
 
 /* Heap statistics structure. */
-struct __db_heap_stat { /* SHARED */
+struct db_heap_stat { /* SHARED */
 	uint32_t heap_magic;		/* Magic number. */
 	uint32_t heap_version;		/* Version number. */
 	uint32_t heap_metaflags;	/* Metadata flags. */
@@ -2244,7 +2244,7 @@ struct __db_heap_stat { /* SHARED */
 };
 
 /* Queue statistics structure. */
-struct __db_qam_stat { /* SHARED */
+struct db_queue_stat { /* SHARED */
 	uint32_t qs_magic;		/* Magic number. */
 	uint32_t qs_version;		/* Version number. */
 	uint32_t qs_metaflags;		/* Metadata flags. */

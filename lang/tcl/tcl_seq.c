@@ -186,7 +186,7 @@ tcl_SeqStat(interp, objc, objv, seq)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_SEQUENCE *seq;		/* Database pointer */
 {
-    DB_SEQUENCE_STAT *sp;
+    struct db_sequence_stat *sp;
     uint32_t flag;
     Tcl_Obj *res, *flaglist, *myobjv[2];
     int result, ret;

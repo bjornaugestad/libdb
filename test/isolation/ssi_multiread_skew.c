@@ -202,7 +202,7 @@ static int one_attempt(void)
     {
         static int reported = 0;
         if (!reported) {
-            DB_BTREE_STAT *bst;
+            struct db_btree_stat *bst;
             reported = 1;
             if (db->stat(db, NULL, &bst, 0) == 0) {
                 printf("  tree: %lu leaf pages, %lu levels, "

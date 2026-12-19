@@ -1025,7 +1025,7 @@ public:
 	int initial_value(db_seq_t value);
 	int close(uint32_t flags);
 	int remove(DbTxn *txnid, uint32_t flags);
-	int stat(DB_SEQUENCE_STAT **sp, uint32_t flags);
+	int stat(struct db_sequence_stat **sp, uint32_t flags);
 	int stat_print(uint32_t flags);
 
 	int get(DbTxn *txnid, int32_t delta, db_seq_t *retp, uint32_t flags);

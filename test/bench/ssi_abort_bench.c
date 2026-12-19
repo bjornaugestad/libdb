@@ -759,7 +759,7 @@ static int parse_knobs(void)
  */
 static void measure_fill(void)
 {
-    DB_BTREE_STAT *sp = NULL;
+    struct db_btree_stat *sp = NULL;
 
     /*
      * A FULL stat (flags 0), not DB_FAST_STAT: bt_ndata and bt_leaf_pg are

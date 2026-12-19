@@ -34,7 +34,7 @@ int __ham_stat(DBC *dbc, void *spp, uint32_t flags)
     ENV *env = dbp->env;
 
     DB_MPOOLFILE *mpf = dbp->mpf;
-    DB_HASH_STAT *sp = NULL;
+    struct db_hash_stat *sp = NULL;
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -104,7 +104,7 @@ done:
     if ((ret = __ham_release_meta(dbc)) != 0)
         goto err;
 
-    *(DB_HASH_STAT **)spp = sp;
+    *(struct db_hash_stat **)spp = sp;
     return 0;
 
 err:
@@ -126,7 +126,7 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
                             {DB_HASH_SUBDB, "multiple-databases"},
                             {DB_HASH_DUPSORT, "sorted duplicates"},
                             {0, NULL}};
-    DB_HASH_STAT *sp;
+    struct db_hash_stat *sp;
     int lorder, ret;
     const char *s;
 
@@ -187,13 +187,13 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
 
 static int __ham_stat_callback(DBC *dbc, PAGE *pagep, void *cookie, int *putp)
 {
-    DB_BTREE_STAT bstat;
+    struct db_btree_stat bstat;
     db_indx_t indx, len, off, tlen, top;
     uint8_t *hk;
     int ret;
 
     *putp = 0;
-    DB_HASH_STAT *sp = cookie;
+    struct db_hash_stat *sp = cookie;
     struct db *dbp = dbc->dbp;
 
     switch (pagep->type) {

@@ -55,7 +55,7 @@ int main(int argc, char *argv[])
     DB_ENV *dbenv;
     DB_TXN *txn;
     DBT key, data;
-    DB_BTREE_STAT *bs;
+    struct db_btree_stat *bs;
     char *home = NULL;
     char kb[32], vb[64];
     uint32_t dbflags, txnflags;

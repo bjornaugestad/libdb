@@ -340,8 +340,8 @@ file_size(dbp, dbtype, fsize)
         return ret;
     }
 
-    pgcnt = (dbtype == DB_HEAP ? ((DB_HEAP_STAT *)statp)->heap_pagecnt :
-        ((DB_BTREE_STAT *)statp)->bt_pagecnt);
+    pgcnt = (dbtype == DB_HEAP ? ((struct db_heap_stat *)statp)->heap_pagecnt :
+        ((struct db_btree_stat *)statp)->bt_pagecnt);
 
     size = pgcnt * pgsize;
     *fsize = size;

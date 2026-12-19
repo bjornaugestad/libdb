@@ -129,7 +129,7 @@ static int workload()
     DB_LOGC *logc;
     DB_LSN lsn;
     DB_MPOOLFILE *mpf;
-    DB_BTREE_STAT *bstat;
+    struct db_btree_stat *bstat;
     void *statp;
     uint8_t gid[DB_GID_SIZE];
     char kbuf[32];

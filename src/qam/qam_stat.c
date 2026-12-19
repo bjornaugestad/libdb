@@ -38,7 +38,7 @@ int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
 
     lock_init(&lock);
     DB_MPOOLFILE *mpf = dbp->mpf;
-    DB_QUEUE_STAT *sp = NULL;
+    struct db_queue_stat *sp = NULL;
     QUEUE *t = dbp->q_internal;
 
     if (spp == NULL)
@@ -165,7 +165,7 @@ meta_only:
     if (ret != 0)
         goto err;
 
-    *(DB_QUEUE_STAT **)spp = sp;
+    *(struct db_queue_stat **)spp = sp;
 
     if (0) {
 err:
@@ -184,7 +184,7 @@ err:
  */
 int __qam_stat_print(DBC *dbc, uint32_t flags)
 {
-    DB_QUEUE_STAT *sp;
+    struct db_queue_stat *sp;
     int ret;
 
     struct db *dbp = dbc->dbp;

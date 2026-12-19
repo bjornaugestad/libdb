@@ -317,7 +317,7 @@ int TestMpoolMemp005(CuTest *ct)
     CuAssertIntEquals(ct, 0, t->db->get_pagesize(t->db, &actual));
     CuAssertTrue(ct, actual == 2048);
 #ifdef HAVE_STATISTICS
-    DB_BTREE_STAT *stat = NULL;
+    struct db_btree_stat *stat = NULL;
     CuAssertIntEquals(ct, 0, t->db->stat(t->db, NULL, &stat, 0));
     CuAssertPtrNotNull(ct, stat);
     actual = stat->bt_pagesize;
