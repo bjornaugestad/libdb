@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
 
@@ -105,7 +106,7 @@ dbc_Cmd(clientData, interp, objc, objv)
         }
         _debug_check();
         ret = dbc->close(dbc);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "dbc close");
         if (result == TCL_OK) {
             (void)Tcl_DeleteCommand(interp, dbip->i_name);
@@ -177,7 +178,7 @@ tcl_DbcHeapDel(interp, dbc)
         ret = t_ret;
 
 err:	result = _ReturnSetup(
-        interp, ret, DB_RETOK_DBCDEL(ret), "dbc delete");
+        interp, ret, db_retok_key_op(ret), "dbc delete");
     return result;
 }
 
@@ -384,7 +385,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
                 &key.size, &freekey);
             if (ret != 0) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_DBCPUT(ret), "dbc put");
+                    db_retok_dbcput(ret), "dbc put");
                 return result;
             }
             key.data = ktmp;
@@ -395,13 +396,13 @@ tcl_DbcPut(interp, objc, objv, dbc)
     data.data = dtmp;
     if (ret != 0) {
         result = _ReturnSetup(interp, ret,
-            DB_RETOK_DBCPUT(ret), "dbc put");
+            db_retok_dbcput(ret), "dbc put");
         goto out;
     }
     _debug_check();
     if (type != DB_HEAP) {
         ret = dbc->put(dbc, &key, &data, flag);
-        result = _ReturnSetup(interp, ret, DB_RETOK_DBCPUT(ret),
+        result = _ReturnSetup(interp, ret, db_retok_dbcput(ret),
                 "dbc put");
     } else {
         hkey.data = &rid;
@@ -412,7 +413,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
             /* Given a recno, need to find the associated RID. */
             ret = hrdbp->get(hrdbp, dbc->txn, &key, &hkey, 0);
             result = _ReturnSetup(interp,
-                ret, DB_RETOK_DBGET(ret), "db get recno");
+                ret, db_retok_key_op(ret), "db get recno");
         } else {
             /* We have neither RID nor recno, but need both. */
             memset(&tmpdata, 0, sizeof(DBT));
@@ -420,7 +421,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
             tmpdata.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
             ret = dbc->get(dbc, &hkey, &tmpdata, DB_CURRENT);
             result = _ReturnSetup(interp,
-                ret, DB_RETOK_DBGET(ret), "dbc get");
+                ret, db_retok_key_op(ret), "dbc get");
 
             hsdbp = ((DBTCL_INFO *)thisdbp->api_internal)->hsdbp;
             key.data = &recno;
@@ -429,21 +430,21 @@ tcl_DbcPut(interp, objc, objv, dbc)
             ret = hsdbp->pget(hsdbp,
                 dbc->txn, &hkey, &key, &tmpdata, 0);
             result = _ReturnSetup(interp,
-                ret, DB_RETOK_DBGET(ret), "db pget rid");
+                ret, db_retok_key_op(ret), "db pget rid");
         }
 
         /* Do the put in the heap db first */
         ret = dbc->put(dbc, &hkey, &data, flag);
         if (ret) {
             result = _ReturnSetup(interp,
-                ret, DB_RETOK_DBCPUT(ret), "dbc put");
+                ret, db_retok_dbcput(ret), "dbc put");
             goto out;
         }
 
         hkey.flags = DB_DBT_USERMEM;
         ret = hrdbp->put(hrdbp, dbc->txn, &key, &hkey, 0);
         result = _ReturnSetup(interp,
-            ret, DB_RETOK_DBCPUT(ret), "dbc put recno");
+            ret, db_retok_dbcput(ret), "dbc put recno");
 
         /*
          * To keep the consistency, if the put in recno db fails,
@@ -819,7 +820,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
                     &ktmp, &key.size, &freekey);
                 if (ret != 0) {
                     result = _ReturnSetup(interp, ret,
-                        DB_RETOK_DBCGET(ret), "dbc get");
+                        db_retok_key_op(ret), "dbc get");
                     return result;
                 }
                 key.data = ktmp;
@@ -838,7 +839,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
                     &dtmp, &data.size, &freedata);
                 if (ret != 0) {
                     result = _ReturnSetup(interp, ret,
-                        DB_RETOK_DBCGET(ret), "dbc get");
+                        db_retok_key_op(ret), "dbc get");
                     goto out;
                 }
                 data.data = dtmp;
@@ -877,7 +878,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
                 &ktmp, &key.size, &freekey);
             if (ret != 0) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_DBCGET(ret), "dbc get");
+                    db_retok_key_op(ret), "dbc get");
                 return result;
             }
             key.data = ktmp;
@@ -936,7 +937,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         ret = hrdbp->get(hrdbp, dbc->txn, &rkey, &key, heapflag);
         if (ret != 0) {
             result = _ReturnSetup(
-                interp, ret, DB_RETOK_DBGET(ret), "db get");
+                interp, ret, db_retok_key_op(ret), "db get");
             retlist = Tcl_NewListObj(0, NULL);
             goto out1;
         }
@@ -964,7 +965,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         ret = phrdbp->get(phrdbp, dbc->txn, &rkey, &data, heapflag);
         if (ret != 0) {
             result = _ReturnSetup(
-                interp, ret, DB_RETOK_DBGET(ret), "db get");
+                interp, ret, db_retok_key_op(ret), "db get");
             retlist = Tcl_NewListObj(0, NULL);
             goto out1;
         }
@@ -985,7 +986,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
 
     } else
         ret = dbc->get(dbc, &key, &data, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_DBCGET(ret), "dbc get");
+    result = _ReturnSetup(interp, ret, db_retok_key_op(ret), "dbc get");
     if (result == TCL_ERROR)
         goto out;
 
@@ -1027,7 +1028,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
                 ret = hsdbp->pget(hsdbp, dbc->txn, &key,
                     &rkey, &rdata, heapflag);
                 result = _ReturnSetup(
-                    interp, ret, DB_RETOK_DBGET(ret), "db get");
+                    interp, ret, db_retok_key_op(ret), "db get");
                 if (result == TCL_ERROR)
                     goto out;
                 retlist = Tcl_NewListObj(0, NULL);
@@ -1132,7 +1133,7 @@ tcl_DbcCompare(interp, objc, objv, dbc)
     ret = dbc->cmp(dbc, odbc, &cmp_res, 0);
     if (ret != 0) {
         result = _ReturnSetup(interp, ret,
-            DB_RETOK_STD(ret), "dbc cmp");
+            ret == 0, "dbc cmp");
         return result;
     }
     res = Tcl_NewIntObj(cmp_res);
@@ -1242,7 +1243,7 @@ tcl_DbcDup(interp, objc, objv, dbc)
             _SetInfoData(newdbcip, newdbc);
             Tcl_SetObjResult(interp, res);
         } else {
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "db dup");
             _DeleteInfo(newdbcip);
         }
@@ -1311,7 +1312,7 @@ tcl_DbcDel(interp, objc, objv, dbc)
         _debug_check();
         ret = dbc->del(dbc, flag);
         result = _ReturnSetup(
-            interp, ret, DB_RETOK_DBCDEL(ret), "dbc delete");
+            interp, ret, db_retok_key_op(ret), "dbc delete");
     }
 out:
     return result;

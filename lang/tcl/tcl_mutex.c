@@ -71,7 +71,7 @@ tcl_Mutex(interp, objc, objv, dbenv)
     res = NULL;
     ret = dbenv->mutex_alloc(dbenv, flags, &indx);
     if (ret != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "mutex_alloc");
         Tcl_SetResult(interp, "allocation failed", TCL_STATIC);
     } else {
@@ -103,7 +103,7 @@ tcl_MutFree(interp, objc, objv, dbenv)
         return result;
     indx = (db_mutex_t)tmp;
     ret = dbenv->mutex_free(dbenv, indx);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env mutex_free"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env mutex_free"));
 }
 
 /*
@@ -142,7 +142,7 @@ tcl_MutGet(interp, dbenv, op)
     default:
         return TCL_ERROR;
     }
-    if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    if ((result = _ReturnSetup(interp, ret, ret == 0,
         "mutex_get")) == TCL_OK) {
         res = Tcl_NewLongObj((long)val);
         Tcl_SetObjResult(interp, res);
@@ -172,7 +172,7 @@ tcl_MutLock(interp, objc, objv, dbenv)
         return result;
     indx = (db_mutex_t)tmp;
     ret = dbenv->mutex_lock(dbenv, indx);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env mutex_lock"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env mutex_lock"));
 }
 
 /*
@@ -209,7 +209,7 @@ tcl_MutSet(interp, obj, dbenv, op)
     default:
         return TCL_ERROR;
     }
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env mutex_set"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env mutex_set"));
 }
 
 /*
@@ -249,7 +249,7 @@ tcl_MutStat(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->mutex_stat(dbenv, &sp, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "mutex stat");
+    result = _ReturnSetup(interp, ret, ret == 0, "mutex stat");
     if (result == TCL_ERROR)
         return result;
 
@@ -327,7 +327,7 @@ tcl_MutStatPrint(interp, objc, objv, dbenv)
     _debug_check();
     ret = dbenv->mutex_stat_print(dbenv, flag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "dbenv mutex_stat_print");
+        ret, ret == 0, "dbenv mutex_stat_print");
 error:
     return result;
 }
@@ -354,7 +354,7 @@ tcl_MutUnlock(interp, objc, objv, dbenv)
         return result;
     indx = (db_mutex_t)tmp;
     ret = dbenv->mutex_unlock(dbenv, indx);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    return (_ReturnSetup(interp, ret, ret == 0,
         "env mutex_unlock"));
 }
 #endif

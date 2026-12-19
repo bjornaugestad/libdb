@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/log.h"
 #include "dbinc/tcl_db.h"
@@ -70,7 +71,7 @@ tcl_LogArchive(interp, objc, objv, dbenv)
     _debug_check();
     list = NULL;
     ret = dbenv->log_archive(dbenv, &list, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log archive");
+    result = _ReturnSetup(interp, ret, ret == 0, "log archive");
     if (result == TCL_OK) {
         res = Tcl_NewListObj(0, NULL);
         for (file = list; file != NULL && *file != NULL; file++) {
@@ -160,7 +161,7 @@ tcl_LogFile(interp, objc, objv, dbenv)
         ret = dbenv->log_file(dbenv, &lsn, name, len);
         len *= 2;
     }
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log_file");
+    result = _ReturnSetup(interp, ret, ret == 0, "log_file");
     if (ret == 0) {
         res = NewStringObj(name, strlen(name));
         Tcl_SetObjResult(interp, res);
@@ -201,7 +202,7 @@ tcl_LogFlush(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->log_flush(dbenv, lsnp);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log_flush");
+    result = _ReturnSetup(interp, ret, ret == 0, "log_flush");
     return result;
 }
 
@@ -253,7 +254,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
         &data.size, &freedata);
     if (ret != 0) {
         result = _ReturnSetup(interp, ret,
-            DB_RETOK_STD(ret), "log put");
+            ret == 0, "log put");
         return result;
     }
     data.data = dtmp;
@@ -279,7 +280,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->log_put(dbenv, &lsn, &data, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log_put");
+    result = _ReturnSetup(interp, ret, ret == 0, "log_put");
     if (result == TCL_ERROR)
         return result;
     res = Tcl_NewListObj(0, NULL);
@@ -313,7 +314,7 @@ tcl_LogStat(interp, objc, objv, dbenv)
     }
     _debug_check();
     ret = dbenv->log_stat(dbenv, &sp, 0);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "log stat");
+    result = _ReturnSetup(interp, ret, ret == 0, "log stat");
     if (result == TCL_ERROR)
         return result;
 
@@ -407,7 +408,7 @@ tcl_LogStatPrint(interp, objc, objv, dbenv)
     _debug_check();
     ret = dbenv->log_stat_print(dbenv, flag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "dbenv log_stat_print");
+        ret, ret == 0, "dbenv log_stat_print");
 error:
     return result;
 
@@ -476,7 +477,7 @@ logc_Cmd(clientData, interp, objc, objv)
         }
         _debug_check();
         ret = logc->close(logc, 0);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "logc close");
         if (result == TCL_OK) {
             (void)Tcl_DeleteCommand(interp, logcip->i_name);
@@ -496,7 +497,7 @@ logc_Cmd(clientData, interp, objc, objv)
         }
         _debug_check();
         ret = logc->version(logc, &version, 0);
-        if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        if ((result = _ReturnSetup(interp, ret, ret == 0,
             "logc version")) == TCL_OK) {
             res = Tcl_NewIntObj((int)version);
             Tcl_SetObjResult(interp, res);
@@ -621,7 +622,7 @@ tcl_LogcGet(interp, objc, objv, logc)
         }
         result = Tcl_ListObjAppendElement(interp, res, dataobj);
     } else
-        result = _ReturnSetup(interp, ret, DB_RETOK_LGGET(ret),
+        result = _ReturnSetup(interp, ret, db_retok_notfound(ret),
             "DB_LOGC->get");
 
     Tcl_SetObjResult(interp, res);
@@ -711,7 +712,7 @@ tcl_LogConfig(interp, dbenv, which, onoff)
         return TCL_ERROR;
     }
     ret = dbenv->log_set_config(dbenv, wh, on);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    return (_ReturnSetup(interp, ret, ret == 0,
         "env rep_config"));
 }
 
@@ -753,7 +754,7 @@ tcl_LogGetConfig(interp, dbenv, which)
         return TCL_ERROR;
     }
     ret = dbenv->log_get_config(dbenv, wh, &on);
-    if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    if ((result = _ReturnSetup(interp, ret, ret == 0,
         "env log_config")) == TCL_OK) {
         res = Tcl_NewIntObj(on);
         Tcl_SetObjResult(interp, res);

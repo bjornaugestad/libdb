@@ -76,7 +76,7 @@ bdb_HCommand(
             _debug_check();
             ret = hcreate((size_t)nelem) == 0 ? 1: 0;
             (void)_ReturnSetup(
-                interp, ret, DB_RETOK_STD(ret), "hcreate");
+                interp, ret, ret == 0, "hcreate");
         }
         break;
     case HHSEARCH:
@@ -258,7 +258,7 @@ bdb_NdbmOpen(
     _debug_check();
     if ((*dbpp = dbm_open(db, open_flags, mode)) == NULL) {
         ret = Tcl_GetErrno();
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "db open");
         goto error;
     }
@@ -342,7 +342,7 @@ bdb_DbmCommand(
                 "Bad interface flag for command", TCL_STATIC);
             return TCL_ERROR;
         }
-        (void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "dbmclose");
+        (void)_ReturnSetup(interp, ret, ret == 0, "dbmclose");
         break;
     case DBMINIT:
         /*
@@ -360,7 +360,7 @@ bdb_DbmCommand(
                 TCL_STATIC);
             return TCL_ERROR;
         }
-        (void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "dbminit");
+        (void)_ReturnSetup(interp, ret, ret == 0, "dbminit");
         break;
     case DBMFETCH:
         /*
@@ -373,7 +373,7 @@ bdb_DbmCommand(
         if ((ret = _CopyObjBytes(
             interp, objv[2], &ktmp, &size, &freekey)) != 0) {
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "dbm fetch");
+                ret == 0, "dbm fetch");
             goto out;
         }
         key.dsize = (int)size;
@@ -414,7 +414,7 @@ bdb_DbmCommand(
         if ((ret = _CopyObjBytes(
             interp, objv[2], &ktmp, &size, &freekey)) != 0) {
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "dbm fetch");
+                ret == 0, "dbm fetch");
             goto out;
         }
         key.dsize = (int)size;
@@ -422,7 +422,7 @@ bdb_DbmCommand(
         if ((ret = _CopyObjBytes(
             interp, objv[3], &dtmp, &size, &freedata)) != 0) {
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "dbm fetch");
+                ret == 0, "dbm fetch");
             goto out;
         }
         data.dsize = (int)size;
@@ -448,7 +448,7 @@ bdb_DbmCommand(
                 "Bad interface flag for command", TCL_STATIC);
             return TCL_ERROR;
         }
-        (void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "store");
+        (void)_ReturnSetup(interp, ret, ret == 0, "store");
         break;
     case DBMDELETE:
         /*
@@ -461,7 +461,7 @@ bdb_DbmCommand(
         if ((ret = _CopyObjBytes(
             interp, objv[2], &ktmp, &size, &freekey)) != 0) {
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "dbm fetch");
+                ret == 0, "dbm fetch");
             goto out;
         }
         key.dsize = (int)size;
@@ -476,7 +476,7 @@ bdb_DbmCommand(
                 "Bad interface flag for command", TCL_STATIC);
             return TCL_ERROR;
         }
-        (void)_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "delete");
+        (void)_ReturnSetup(interp, ret, ret == 0, "delete");
         break;
     case DBMFIRST:
         /*
@@ -519,7 +519,7 @@ bdb_DbmCommand(
             if ((ret = _CopyObjBytes(
                 interp, objv[2], &ktmp, &size, &freekey)) != 0) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "dbm fetch");
+                    ret == 0, "dbm fetch");
                 goto out;
             }
             key.dsize = (int)size;
@@ -651,7 +651,7 @@ ndbm_Cmd(
         ret = dbm_clearerr(dbp);
         if (ret)
             (void)_ReturnSetup(
-                interp, ret, DB_RETOK_STD(ret), "clearerr");
+                interp, ret, ret == 0, "clearerr");
         else
             res = Tcl_NewIntObj(ret);
         break;
@@ -705,7 +705,7 @@ ndbm_Cmd(
         ret = dbm_rdonly(dbp);
         if (ret)
             (void)_ReturnSetup(
-                interp, ret, DB_RETOK_STD(ret), "rdonly");
+                interp, ret, ret == 0, "rdonly");
         else
             res = Tcl_NewIntObj(ret);
         break;

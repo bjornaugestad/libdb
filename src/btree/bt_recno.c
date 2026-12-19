@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -166,7 +167,7 @@ int __ram_append(DBC *dbc, DBT *key, DBT *data)
         ret = __db_retcopy(dbc->env, key, &cp->recno, sizeof(cp->recno), &dbc->rkey->data,
                            &dbc->rkey->ulen);
 
-    if (!DB_RETOK_DBCPUT(ret))
+    if (!db_retok_dbcput(ret))
         f_set(&dbc->flags, DBC_ERROR);
     return ret;
 }
@@ -322,7 +323,7 @@ retry:
     t->re_modified = 1;
 
 err:
-    if (!DB_RETOK_DBCDEL(ret))
+    if (!db_retok_key_op(ret))
         f_set(&dbc->flags, DBC_ERROR);
     if (stack && (t_ret = __bam_stkrel(dbc, STK_CLRDBC)) != 0 && ret == 0)
         ret = t_ret;
@@ -723,7 +724,7 @@ split:
 err:
     CD_CLR(cp);
 
-    if (!DB_RETOK_DBCDEL(ret))
+    if (!db_retok_key_op(ret))
         f_set(&dbc->flags, DBC_ERROR);
     return ret;
 }

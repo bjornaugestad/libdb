@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
 #include "dbinc_auto/sequence_ext.h"
@@ -102,7 +103,7 @@ seq_Cmd(
     switch ((enum seqcmds)cmdindex) {
     case SEQGETRANGE:
         ret = seq->get_range(seq, &min, &max);
-        if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        if ((result = _ReturnSetup(interp, ret, ret == 0,
             "sequence get_range")) == TCL_OK) {
             myobjv[0] = Tcl_NewWideIntObj(min);
             myobjv[1] = Tcl_NewWideIntObj(max);
@@ -131,7 +132,7 @@ seq_Cmd(
         }
         ret = seq->get_cachesize(seq, &ncache);
         if ((result = _ReturnSetup(interp, ret,
-            DB_RETOK_STD(ret), "sequence get_cachesize")) == TCL_OK)
+            ret == 0, "sequence get_cachesize")) == TCL_OK)
             res = Tcl_NewIntObj(ncache);
         break;
     case SEQGETDB:
@@ -147,7 +148,7 @@ seq_Cmd(
         }
 
         if ((result = _ReturnSetup(interp, ret,
-            DB_RETOK_STD(ret), "sequence get_db")) == TCL_OK)
+            ret == 0, "sequence get_db")) == TCL_OK)
             res = NewStringObj(dbip->i_name, strlen(dbip->i_name));
         break;
     case SEQGETKEY:
@@ -157,7 +158,7 @@ seq_Cmd(
         }
         ret = seq->get_key(seq, &key);
         if ((result = _ReturnSetup(interp, ret,
-            DB_RETOK_STD(ret), "sequence get_key")) == TCL_OK)
+            ret == 0, "sequence get_key")) == TCL_OK)
             res = Tcl_NewByteArrayObj(
                 (unsigned char *)key.data, (int)key.size);
         break;
@@ -212,7 +213,7 @@ tcl_SeqStat(interp, objc, objv, seq)
 
     _debug_check();
     ret = seq->stat(seq, &sp, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db stat");
+    result = _ReturnSetup(interp, ret, ret == 0, "db stat");
     if (result == TCL_ERROR)
         return result;
 
@@ -289,7 +290,7 @@ tcl_SeqStatPrint(interp, objc, objv, seq)
     _debug_check();
     ret = seq->stat_print(seq, flag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "seq stat_print");
+        ret, ret == 0, "seq stat_print");
 error:
     return result;
 
@@ -318,7 +319,7 @@ tcl_SeqClose(interp, objc, objv, seq, ip)
     _debug_check();
 
     ret = seq->close(seq, 0);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "sequence close");
+    result = _ReturnSetup(interp, ret, ret == 0, "sequence close");
     return result;
 }
 
@@ -409,7 +410,7 @@ tcl_SeqGet(interp, objc, objv, seq)
         goto out;
 
     ret = seq->get(seq, txn, (int32_t)delta, &value, aflag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_DBGET(ret), "sequence get");
+    result = _ReturnSetup(interp, ret, db_retok_key_op(ret), "sequence get");
     if (ret == 0) {
         res = Tcl_NewWideIntObj((Tcl_WideInt)value);
         Tcl_SetObjResult(interp, res);
@@ -498,7 +499,7 @@ tcl_SeqRemove(interp, objc, objv, seq, ip)
 
     ret = seq->remove(seq, txn, aflag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_DBGET(ret), "sequence remove");
+        ret, db_retok_key_op(ret), "sequence remove");
 out:
     return result;
 }
@@ -531,7 +532,7 @@ tcl_SeqGetFlags(interp, objc, objv, seq)
     }
 
     ret = seq->get_flags(seq, &flags);
-    if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    if ((result = _ReturnSetup(interp, ret, ret == 0,
         "db get_flags")) == TCL_OK) {
         buf[0] = '\0';
 

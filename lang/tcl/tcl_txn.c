@@ -107,7 +107,7 @@ tcl_TxnCheckpoint(interp, objc, objv, dbenv)
     _debug_check();
     ret = dbenv->txn_checkpoint(dbenv, (uint32_t)kb, (uint32_t)min,
         flags);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "txn checkpoint");
     return result;
 }
@@ -319,7 +319,7 @@ get_timeout:		if (i >= objc) {
     return TCL_OK;
 
 err:
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), call);
+    result = _ReturnSetup(interp, ret, ret == 0, call);
     if (txn != NULL)
         (void)txn->abort(txn);
     _DeleteInfo(ip);
@@ -358,7 +358,7 @@ tcl_CDSGroup(interp, objc, objv, dbenv, envip)
     }
     _debug_check();
     ret = dbenv->cdsgroup_begin(dbenv, &txn);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "cdsgroup");
+    result = _ReturnSetup(interp, ret, ret == 0, "cdsgroup");
     if (result == TCL_ERROR)
         _DeleteInfo(ip);
     else {
@@ -401,7 +401,7 @@ tcl_TxnStat(interp, objc, objv, dbenv)
     }
     _debug_check();
     ret = dbenv->txn_stat(dbenv, &sp, 0);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "txn stat");
     if (result == TCL_ERROR)
         return result;
@@ -500,7 +500,7 @@ tcl_TxnStatPrint(interp, objc, objv, dbenv)
     _debug_check();
     ret = dbenv->txn_stat_print(dbenv, flag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "dbenv txn_stat_print");
+        ret, ret == 0, "dbenv txn_stat_print");
 error:
     return result;
 
@@ -528,7 +528,7 @@ tcl_TxnTimeout(interp, objc, objv, dbenv)
         return result;
     _debug_check();
     ret = dbenv->set_timeout(dbenv, (uint32_t)timeout, DB_SET_TXN_TIMEOUT);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "lock timeout");
     return result;
 }
@@ -610,7 +610,7 @@ txn_Cmd(clientData, interp, objc, objv)
         }
         _debug_check();
         ret = txnp->discard(txnp, 0);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "txn discard");
         _TxnInfoDelete(interp, txnip);
         (void)Tcl_DeleteCommand(interp, txnip->i_name);
@@ -641,7 +641,7 @@ txn_Cmd(clientData, interp, objc, objv)
          * we do not call _DeleteInfo on ourselves.
          */
         _TxnInfoDelete(interp, txnip);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "txn prepare");
         break;
     case TXNGETNAME:
@@ -653,7 +653,7 @@ txn_Cmd(clientData, interp, objc, objv)
         name = NULL;
         ret = txnp->get_name(txnp, &name);
         if ((result = _ReturnSetup(
-            interp, ret, DB_RETOK_STD(ret), "txn getname")) == TCL_OK) {
+            interp, ret, ret == 0, "txn getname")) == TCL_OK) {
             if (name != NULL) {
                 res = NewStringObj(name, strlen(name));
             } else {
@@ -669,7 +669,7 @@ txn_Cmd(clientData, interp, objc, objv)
         _debug_check();
         ret = txnp->set_name(txnp, Tcl_GetStringFromObj(objv[2], NULL));
         result =
-            _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "setname");
+            _ReturnSetup(interp, ret, ret == 0, "setname");
         break;
     case TXNSETTIMEOUT:
         if (objc != 3) {
@@ -684,7 +684,7 @@ txn_Cmd(clientData, interp, objc, objv)
         ret = txnp->set_timeout(txnp, (db_timeout_t)timeout,
             DB_SET_TXN_TIMEOUT);
         result =
-            _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "set_timeout");
+            _ReturnSetup(interp, ret, ret == 0, "set_timeout");
         break;
 #endif
     case TXNABORT:
@@ -694,7 +694,7 @@ txn_Cmd(clientData, interp, objc, objv)
         }
         _debug_check();
         ret = txnp->abort(txnp);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "txn abort");
         _TxnInfoDelete(interp, txnip);
         (void)Tcl_DeleteCommand(interp, txnip->i_name);
@@ -765,7 +765,7 @@ tcl_TxnCommit(interp, objc, objv, txnp, txnip)
 
     _debug_check();
     ret = txnp->commit(txnp, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "txn commit");
 #ifdef CONFIG_TEST
     if (result == TCL_OK && txnip->i_commit_token != NULL) {
@@ -825,7 +825,7 @@ for (i = 0; i < count; i++) {						\
     }
     _debug_check();
     ret = dbenv->txn_recover(dbenv, prep, DBTCL_PREP, &count, DB_FIRST);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "txn recover");
     if (result == TCL_ERROR)
         return result;
@@ -839,7 +839,7 @@ for (i = 0; i < count; i++) {						\
     while (count == DBTCL_PREP) {
         ret = dbenv->txn_recover(
             dbenv, prep, DBTCL_PREP, &count, DB_NEXT);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "txn recover");
         if (result == TCL_ERROR)
             return result;

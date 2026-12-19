@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
 #include "dbinc/db_page.h"
@@ -406,7 +407,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
                     ret = hsdbp->pget(hsdbp, txn,
                         &hkey, &rkey, &rdata, 0);
                     result = _ReturnSetup(interp,
-                        ret, DB_RETOK_DBGET(ret), "db get");
+                        ret, db_retok_key_op(ret), "db get");
                     if (result == TCL_ERROR)
                         return result;
                 } else

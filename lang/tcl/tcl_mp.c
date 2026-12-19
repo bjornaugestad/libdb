@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
 
@@ -80,7 +81,7 @@ tcl_MpSync(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->memp_sync(dbenv, lsnp);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "memp sync"));
+    return (_ReturnSetup(interp, ret, ret == 0, "memp sync"));
 }
 
 int
@@ -109,7 +110,7 @@ tcl_MpTrickle(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->memp_trickle(dbenv, percent, &pages);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "memp trickle");
+    result = _ReturnSetup(interp, ret, ret == 0, "memp trickle");
     if (result == TCL_ERROR)
         return result;
 
@@ -242,7 +243,7 @@ tcl_Mp(interp, objc, objv, dbenv, envip)
 
     _debug_check();
     if ((ret = dbenv->memp_fcreate(dbenv, &mpf, 0)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "mpool");
+        result = _ReturnSetup(interp, ret, ret == 0, "mpool");
         _DeleteInfo(ip);
         goto error;
     }
@@ -252,7 +253,7 @@ tcl_Mp(interp, objc, objv, dbenv, envip)
      * Interface doesn't currently support DB_MPOOLFILE configuration.
      */
     if ((ret = mpf->open(mpf, file, flag, mode, (size_t)pgsize)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "mpool");
+        result = _ReturnSetup(interp, ret, ret == 0, "mpool");
         _DeleteInfo(ip);
 
         (void)mpf->close(mpf, 0);
@@ -316,7 +317,7 @@ tcl_MpStat(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->memp_stat(dbenv, &sp, &fsp, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "memp stat");
+    result = _ReturnSetup(interp, ret, ret == 0, "memp stat");
     if (result == TCL_ERROR)
         return result;
 
@@ -467,7 +468,7 @@ tcl_MpStatPrint(interp, objc, objv, dbenv)
     _debug_check();
     ret = dbenv->memp_stat_print(dbenv, flag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "dbenv memp_stat_print");
+        ret, ret == 0, "dbenv memp_stat_print");
 error:
     return result;
 
@@ -546,7 +547,7 @@ mp_Cmd(clientData, interp, objc, objv)
         }
         _debug_check();
         ret = mp->close(mp, 0);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "mp close");
         _MpInfoDelete(interp, mpip);
         (void)Tcl_DeleteCommand(interp, mpip->i_name);
@@ -570,7 +571,7 @@ mp_Cmd(clientData, interp, objc, objv)
             return TCL_ERROR;
         }
         ret = mp->get_clear_len(mp, &value);
-        if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        if ((result = _ReturnSetup(interp, ret, ret == 0,
             "mp get_clear_len")) == TCL_OK)
             res = Tcl_NewIntObj((int)value);
         break;
@@ -580,7 +581,7 @@ mp_Cmd(clientData, interp, objc, objv)
             return TCL_ERROR;
         }
         ret = mp->get_fileid(mp, fileid);
-        if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        if ((result = _ReturnSetup(interp, ret, ret == 0,
             "mp get_fileid")) == TCL_OK)
             res = NewStringObj((char *)fileid, DB_FILE_ID_LEN);
         break;
@@ -590,7 +591,7 @@ mp_Cmd(clientData, interp, objc, objv)
             return TCL_ERROR;
         }
         ret = mp->get_ftype(mp, &ftype);
-        if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        if ((result = _ReturnSetup(interp, ret, ret == 0,
             "mp get_ftype")) == TCL_OK)
             res = Tcl_NewIntObj(ftype);
         break;
@@ -600,7 +601,7 @@ mp_Cmd(clientData, interp, objc, objv)
             return TCL_ERROR;
         }
         ret = mp->get_lsn_offset(mp, &intval);
-        if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        if ((result = _ReturnSetup(interp, ret, ret == 0,
             "mp get_lsn_offset")) == TCL_OK)
             res = Tcl_NewIntObj(intval);
         break;
@@ -611,7 +612,7 @@ mp_Cmd(clientData, interp, objc, objv)
         }
         memset(&cookie, 0, sizeof(DBT));
         ret = mp->get_pgcookie(mp, &cookie);
-        if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        if ((result = _ReturnSetup(interp, ret, ret == 0,
             "mp get_pgcookie")) == TCL_OK)
             res = Tcl_NewByteArrayObj((unsigned char *)cookie.data,
                 (int)cookie.size);
@@ -736,7 +737,7 @@ tcl_MpGet(interp, objc, objv, mp, mpip)
     _debug_check();
     pgno = (db_pgno_t)ipgno;
     ret = mp->get(mp, &pgno, NULL, flag, &page);
-    result = _ReturnSetup(interp, ret, DB_RETOK_MPGET(ret), "mpool get");
+    result = _ReturnSetup(interp, ret, db_retok_mpget(ret), "mpool get");
     if (result == TCL_ERROR)
         _DeleteInfo(ip);
     else {
@@ -883,7 +884,7 @@ tcl_Pg(interp, objc, objv, page, mp, pgip)
     _debug_check();
     ret = mp->put(mp, page, DB_PRIORITY_UNCHANGED, flag);
 
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "page");
+    result = _ReturnSetup(interp, ret, ret == 0, "page");
 
     (void)Tcl_DeleteCommand(interp, pgip->i_name);
     _DeleteInfo(pgip);

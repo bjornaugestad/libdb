@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -419,7 +420,7 @@ int __dbc_del(DBC *dbc, uint32_t flags)
 done:
     CDB_LOCKING_DONE(env, dbc);
 
-    if (!DB_RETOK_DBCDEL(ret))
+    if (!db_retok_key_op(ret))
         f_set(&dbc->flags, DBC_ERROR);
     return ret;
 }
@@ -1973,7 +1974,7 @@ int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 
 done:
 err: /* Cleanup and cursor resolution. */
-    if (dbc_n != NULL && !DB_RETOK_DBCPUT(ret))
+    if (dbc_n != NULL && !db_retok_dbcput(ret))
         f_set(&dbc_n->flags, DBC_ERROR);
     if ((t_ret = __dbc_cleanup(dbc, dbc_n, ret)) != 0 && ret == 0)
         ret = t_ret;

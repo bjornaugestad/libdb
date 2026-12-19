@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
 
@@ -109,7 +110,7 @@ tcl_RepConfig(interp, dbenv, list)
         return TCL_ERROR;
     }
     ret = dbenv->rep_set_config(dbenv, wh, on);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    return (_ReturnSetup(interp, ret, ret == 0,
         "env rep_config"));
 }
 
@@ -141,7 +142,7 @@ tcl_RepGetTwo(interp, dbenv, op)
     default:
         return TCL_ERROR;
     }
-    if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    if ((result = _ReturnSetup(interp, ret, ret == 0,
         "env rep_get")) == TCL_OK) {
         myobjc = 2;
         myobjv[0] = Tcl_NewLongObj((long)val1);
@@ -169,7 +170,7 @@ tcl_RepGetConfig(interp, dbenv, which)
     wh = rep_config_types[optindex].value;
 
     ret = dbenv->rep_get_config(dbenv, wh, &on);
-    if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    if ((result = _ReturnSetup(interp, ret, ret == 0,
         "env rep_config")) == TCL_OK) {
         res = Tcl_NewIntObj(on);
         Tcl_SetObjResult(interp, res);
@@ -196,7 +197,7 @@ tcl_RepGetTimeout(interp, dbenv, which)
         return (IS_HELP(which));
     wh = (int)rep_timeout_types[optindex].value;
     ret = dbenv->rep_get_timeout(dbenv, wh, &to);
-    if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    if ((result = _ReturnSetup(interp, ret, ret == 0,
         "env rep_get_timeout")) == TCL_OK) {
         res = Tcl_NewLongObj((long)to);
         Tcl_SetObjResult(interp, res);
@@ -225,7 +226,7 @@ tcl_RepGetAckPolicy(interp, objc, objv, dbenv)
     if ((ret = dbenv->repmgr_get_ack_policy(dbenv, &policy)) != 0 ||
         (ret = tcl_RepNumberToName(rep_ack_policies,
         (uint32_t)policy, &name)) != 0)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
             "env repmgr_get_ack_policy"));
 
     Tcl_SetObjResult(interp, NewStringObj(name, strlen(name)));
@@ -264,7 +265,7 @@ tcl_RepGetLocalSite(interp, objc, objv, dbenv)
     }
     return (ret == 0 ? TCL_OK :
         _ReturnSetup(interp, ret,
-        DB_RETOK_REPMGR_LOCALSITE(ret), "env repmgr_local_site"));
+        db_retok_notfound(ret), "env repmgr_local_site"));
 }
 
 
@@ -325,20 +326,20 @@ tcl_RepElect(interp, objc, objv, dbenv)
     _debug_check();
 
     if ((ret = dbenv->rep_set_priority(dbenv, pri)) != 0)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
                 "env rep_elect (rep_set_priority)"));
     if ((ret = dbenv->rep_set_timeout(dbenv, DB_REP_ELECTION_TIMEOUT,
         timeout)) != 0)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
                 "env rep_elect (rep_set_timeout)"));
 
     if (full_timeout != 0 && (ret = dbenv->rep_set_timeout(dbenv,
         DB_REP_FULL_ELECTION_TIMEOUT, full_timeout)) != 0)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
                 "env rep_elect (rep_set_timeout)"));
 
     ret = dbenv->rep_elect(dbenv, nsites, nvotes, 0);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env rep_elect"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env rep_elect"));
 }
 #endif
 
@@ -362,7 +363,7 @@ tcl_RepFlush(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->rep_flush(dbenv);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env rep_flush"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env rep_flush"));
 }
 #endif
 
@@ -386,7 +387,7 @@ tcl_RepSync(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->rep_sync(dbenv, 0);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env rep_sync"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env rep_sync"));
 }
 #endif
 
@@ -421,16 +422,16 @@ tcl_RepLease(interp, objc, objv, dbenv)
     }
     ret = dbenv->rep_set_timeout(dbenv, DB_REP_LEASE_TIMEOUT,
         (db_timeout_t)timeout);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "rep_set_timeout");
     ret = dbenv->rep_set_config(dbenv, DB_REP_CONF_LEASE, 1);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "rep_set_config");
     if (result != TCL_OK)
         return result;
     if (objc == 3)
         ret = dbenv->rep_set_clockskew(dbenv, clock_fast, clock_slow);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    return (_ReturnSetup(interp, ret, ret == 0,
         "env rep_set_lease"));
 }
 #endif
@@ -448,7 +449,7 @@ tcl_RepInmemFiles(interp, dbenv)
     int ret;
 
     ret = dbenv->rep_set_config(dbenv, DB_REP_CONF_INMEM, 1);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    return (_ReturnSetup(interp, ret, ret == 0,
         "rep_set_config"));
 }
 #endif
@@ -479,11 +480,11 @@ tcl_RepLimit(interp, objc, objv, dbenv)
 
     _debug_check();
     if ((ret = dbenv->rep_set_limit(dbenv, gbytes, bytes)) != 0)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
             "env set_rep_limit"));
 
     return (_ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "env set_rep_limit"));
+        ret, ret == 0, "env set_rep_limit"));
 }
 #endif
 
@@ -511,7 +512,7 @@ tcl_RepNSites(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->rep_set_nsites(dbenv, nsites);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env rep_nsites"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env rep_nsites"));
 }
 #endif
 
@@ -542,11 +543,11 @@ tcl_RepRequest(interp, objc, objv, dbenv)
     _debug_check();
     if ((ret = dbenv->rep_set_request(dbenv, (db_timeout_t)min,
         (db_timeout_t)max)) != 0)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
             "env rep_request"));
 
     return (_ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "env rep_request"));
+        ret, ret == 0, "env rep_request"));
 }
 #endif
 
@@ -574,7 +575,7 @@ tcl_RepNoarchiveTimeout(interp, dbenv)
     REP_SYSTEM_UNLOCK(env);
 
     return (_ReturnSetup(interp,
-        0, DB_RETOK_STD(0), "env test force noarchive_timeout"));
+        0, 1, "env test force noarchive_timeout"));
 }
 #endif
 
@@ -637,7 +638,7 @@ tcl_RepTransport(interp, objc, objv, dbenv, ip)
     Tcl_IncrRefCount(ip->i_rep_send);
     _debug_check();
     ret = dbenv->rep_set_transport(dbenv, intarg, tcl_rep_send);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    return (_ReturnSetup(interp, ret, ret == 0,
         "env rep_transport"));
 }
 #endif
@@ -702,7 +703,7 @@ tcl_RepStart(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->rep_start(dbenv, NULL, flag);
-    return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret), "env rep_start"));
+    return (_ReturnSetup(interp, ret, ret == 0, "env rep_start"));
 }
 #endif
 
@@ -741,7 +742,7 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
         &control.size, &freectl);
     if (ret != 0) {
         result = _ReturnSetup(interp, ret,
-            DB_RETOK_REPPMSG(ret), "rep_proc_msg");
+            db_retok_reppmsg(ret), "rep_proc_msg");
         return result;
     }
     control.data = ctmp;
@@ -749,7 +750,7 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
         &rec.size, &freerec);
     if (ret != 0) {
         result = _ReturnSetup(interp, ret,
-            DB_RETOK_REPPMSG(ret), "rep_proc_msg");
+            db_retok_reppmsg(ret), "rep_proc_msg");
         goto out;
     }
     rec.data = rtmp;
@@ -761,7 +762,7 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
      * is OK to get DUPMASTER and HOLDELECTION for testing purposes.
      */
     result = _ReturnSetup(interp, ret,
-        DB_RETOK_REPPMSG(ret) || ret == DB_REP_DUPMASTER ||
+        db_retok_reppmsg(ret) || ret == DB_REP_DUPMASTER ||
         ret == DB_REP_HOLDELECTION,
         "env rep_process_message");
 
@@ -882,7 +883,7 @@ tcl_RepStat(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->rep_stat(dbenv, &sp, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "rep stat");
     if (result == TCL_ERROR)
         return result;
@@ -1024,7 +1025,7 @@ tcl_RepStatPrint(interp, objc, objv, dbenv)
     _debug_check();
     ret = dbenv->rep_stat_print(dbenv, flag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "dbenv rep_stat_print");
+        ret, ret == 0, "dbenv rep_stat_print");
 error:
     return result;
 
@@ -1111,7 +1112,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
 
             _debug_check();
             ret = dbenv->repmgr_set_ack_policy(dbenv, ack);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "ack");
             break;
         case RMGR_LOCAL:
@@ -1161,7 +1162,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
                     ret == 0)
                     ret = t_ret;
             }
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "repmgr_site");
             break;
         case RMGR_MSGTH:
@@ -1186,7 +1187,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
                 ret = dbenv->
                     rep_set_priority(dbenv, uintarg);
             }
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "rep_set_priority");
             break;
         case RMGR_REMOTE:
@@ -1241,7 +1242,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
                     ret == 0)
                     ret = t_ret;
             }
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "repmgr_site");
             break;
         case RMGR_REMOVE:
@@ -1265,7 +1266,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
             if ((ret = dbenv->repmgr_site(dbenv,
                 arg, uintarg, &dbsite, 0)) == 0)
                 ret = dbsite->remove(dbsite);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "repmgr_site->remove");
             break;
         case RMGR_START:
@@ -1320,7 +1321,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
             _debug_check();
             ret = dbenv->rep_set_timeout(dbenv, totype,
                 (db_timeout_t)to);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "rep_set_timeout");
             break;
         }
@@ -1339,7 +1340,7 @@ tcl_RepMgr(interp, objc, objv, dbenv)
         _debug_check();
         ret = dbenv->repmgr_start(dbenv, (int)msgth, start_flag);
         result = _ReturnSetup(
-            interp, ret, DB_RETOK_REPMGR_START(ret), "repmgr_start");
+            interp, ret, db_retok_repmgr_start(ret), "repmgr_start");
     }
 error:
     return result;
@@ -1370,7 +1371,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->repmgr_site_list(dbenv, &count, &sp);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "repmgr sitelist");
     if (result == TCL_ERROR)
         return result;
@@ -1440,7 +1441,7 @@ tcl_RepMgrStat(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->repmgr_stat(dbenv, &sp, flag);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+    result = _ReturnSetup(interp, ret, ret == 0,
         "repmgr stat");
     if (result == TCL_ERROR)
         return result;
@@ -1516,7 +1517,7 @@ tcl_RepMgrStatPrint(interp, objc, objv, dbenv)
     _debug_check();
     ret = dbenv->repmgr_stat_print(dbenv, flag);
     result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "dbenv repmgr_stat_print");
+        ret, ret == 0, "dbenv repmgr_stat_print");
 error:
     return result;
 
@@ -1580,7 +1581,7 @@ tcl_RepApplied(interp, objc, objv, dbenv)
 
     _debug_check();
     ret = dbenv->txn_applied(dbenv, (DB_TXN_TOKEN*)arg, timeout, 0);
-    result = _ReturnSetup(interp, ret , DB_RETOK_TXNAPPLIED(ret),
+    result = _ReturnSetup(interp, ret , db_retok_txnapplied(ret),
         "txn_applied");
     return result;
 }

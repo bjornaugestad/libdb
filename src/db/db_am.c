@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_retok.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -623,7 +624,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
         ret = __dbc_put(dbc, key, data, flags);
 
 err: /* Close the cursor. */
-    if (!DB_RETOK_DBPUT(ret))
+    if (!db_retok_dbput(ret))
         f_set(&dbc->flags, DBC_ERROR);
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
@@ -807,7 +808,7 @@ next:
         goto bulk_next;
     }
 err: /* Discard the cursor. */
-    if (!DB_RETOK_DBDEL(ret))
+    if (!db_retok_key_op(ret))
         f_set(&dbc->flags, DBC_ERROR);
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;

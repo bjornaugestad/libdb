@@ -207,6 +207,7 @@ OBJ = \
 	src/db/db_remove.o \
 	src/db/db_rename.o \
 	src/db/db_ret.o \
+	src/db/db_retok.o \
 	src/db/db_setid.o \
 	src/db/db_setlsn.o \
 	src/db/db_sort_multiple.o \

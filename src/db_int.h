@@ -378,41 +378,6 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
 
 #define DB_STR_P(msg)		_(msg)
 
-/*******************************************************
- * API return values
- *******************************************************/
-/*
- * Return values that are OK for each different call.  Most calls have a
- * standard 'return of 0 is only OK value', but some, like db->get have
- * DB_NOTFOUND as a return value, but it really isn't an error.
- */
-#define	DB_RETOK_STD(ret)	((ret) == 0)
-#define	DB_RETOK_DBCDEL(ret)	((ret) == 0 || (ret) == DB_KEYEMPTY || \
-                    (ret) == DB_NOTFOUND)
-#define	DB_RETOK_DBCGET(ret)	((ret) == 0 || (ret) == DB_KEYEMPTY || \
-                    (ret) == DB_NOTFOUND)
-#define	DB_RETOK_DBCPUT(ret)	((ret) == 0 || (ret) == DB_KEYEXIST || \
-                    (ret) == DB_NOTFOUND)
-#define	DB_RETOK_DBDEL(ret)	DB_RETOK_DBCDEL(ret)
-#define	DB_RETOK_DBGET(ret)	DB_RETOK_DBCGET(ret)
-#define	DB_RETOK_DBPUT(ret)	((ret) == 0 || (ret) == DB_KEYEXIST)
-#define	DB_RETOK_EXISTS(ret)	DB_RETOK_DBCGET(ret)
-#define	DB_RETOK_LGGET(ret)	((ret) == 0 || (ret) == DB_NOTFOUND)
-#define	DB_RETOK_MPGET(ret)	((ret) == 0 || (ret) == DB_PAGE_NOTFOUND)
-#define	DB_RETOK_REPPMSG(ret)	((ret) == 0 || \
-                    (ret) == DB_REP_IGNORE || \
-                    (ret) == DB_REP_ISPERM || \
-                    (ret) == DB_REP_NEWMASTER || \
-                    (ret) == DB_REP_NEWSITE || \
-                    (ret) == DB_REP_NOTPERM || \
-                    (ret) == DB_REP_WOULDROLLBACK)
-#define	DB_RETOK_REPMGR_LOCALSITE(ret)	((ret) == 0 || (ret) == DB_NOTFOUND)
-#define	DB_RETOK_REPMGR_START(ret) ((ret) == 0 || (ret) == DB_REP_IGNORE)
-#define	DB_RETOK_TXNAPPLIED(ret) ((ret) == 0 || \
-                    (ret) == DB_NOTFOUND ||		\
-                    (ret) == DB_TIMEOUT ||		\
-                    (ret) == DB_KEYEMPTY)
-
 /* Find a reasonable operation-not-supported error. */
 #ifdef	EOPNOTSUPP
 #define	DB_OPNOTSUP	EOPNOTSUPP

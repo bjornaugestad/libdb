@@ -680,7 +680,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
     if (result != TCL_OK)
         return TCL_ERROR;
     if ((ret = db_env_create(&dbenv, cr_flags)) != 0)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
             "db_env_create"));
     *dbenvp = dbenv;
 
@@ -739,7 +739,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_event_notify(dbenv,
                     _EventFunc);
             }
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_event_notify");
             break;
         case TCL_ENV_FAILCHK:
@@ -762,7 +762,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_thread_count(dbenv, 5);
             if (ret == 0)
                 ret = dbenv->set_isalive(dbenv, tcl_isalive);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_isalive");
             break;
         case TCL_ENV_LOCK:
@@ -832,7 +832,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             ret = dbenv->set_lk_conflicts(dbenv,
                 (uint8_t *)conflicts, nmodes);
             free(conflicts);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_lk_conflicts");
             break;
         case TCL_ENV_DETECT:
@@ -869,7 +869,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             }
             _debug_check();
             ret = dbenv->set_lk_detect(dbenv, detect);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "lock_detect");
             break;
         case TCL_ENV_LOCK_LOCKS:
@@ -926,7 +926,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                     break;
                 }
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "lock_max");
+                    ret == 0, "lock_max");
             }
             break;
         case TCL_ENV_MUTSETALIGN:
@@ -999,7 +999,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                     (db_timeout_t)timestamp, time_flag);
             }
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "txn_timestamp");
+                ret == 0, "txn_timestamp");
             break;
         case TCL_ENV_LOG:
             fld_set(&(open_flags), DB_INIT_LOG | DB_INIT_MPOOL);
@@ -1016,14 +1016,14 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->set_lg_bsize(dbenv, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "log_bsize");
+                    ret == 0, "log_bsize");
                 logbufset = 1;
                 if (logmaxset) {
                     _debug_check();
                     ret = dbenv->set_lg_max(dbenv,
                         logmaxset);
                     result = _ReturnSetup(interp, ret,
-                        DB_RETOK_STD(ret), "log_max");
+                        ret == 0, "log_max");
                     logmaxset = 0;
                     logbufset = 0;
                 }
@@ -1042,14 +1042,14 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_lg_filemode(dbenv,
                     (int)uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "log_filemode");
+                    ret == 0, "log_filemode");
             }
             break;
         case TCL_ENV_LOG_INMEMORY:
             ret =
                 dbenv->log_set_config(dbenv, DB_LOG_IN_MEMORY, 1);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "log_inmemory");
+                ret == 0, "log_inmemory");
             break;
         case TCL_ENV_LOG_MAX:
             if (i >= objc) {
@@ -1063,7 +1063,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->set_lg_max(dbenv, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "log_max");
+                    ret == 0, "log_max");
                 logbufset = 0;
             } else
                 logmaxset = uintarg;
@@ -1080,7 +1080,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->set_lg_regionmax(dbenv, uintarg);
                 result =
-                    _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+                    _ReturnSetup(interp, ret, ret == 0,
                     "log_regionmax");
             }
             break;
@@ -1088,7 +1088,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             ret =
                 dbenv->log_set_config(dbenv, DB_LOG_AUTO_REMOVE, 1);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "log_remove");
+                ret == 0, "log_remove");
             break;
         case TCL_ENV_MEMORY_MAX:
             result = Tcl_ListObjGetElements(interp, objv[i],
@@ -1111,7 +1111,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 break;
             _debug_check();
             ret = dbenv->set_memory_max(dbenv, gbytes, bytes);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "memory_max");
             break;
         case TCL_ENV_MPOOL_MAX_OPENFD:
@@ -1126,7 +1126,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->set_mp_max_openfd(dbenv, intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "mpool_max_openfd");
+                    ret == 0, "mpool_max_openfd");
             }
             break;
         case TCL_ENV_MPOOL_MAX_WRITE:
@@ -1151,7 +1151,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             _debug_check();
             ret = dbenv->set_mp_max_write(
                 dbenv, intarg, (db_timeout_t)intarg2);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_mp_max_write");
             break;
         case TCL_ENV_MPOOL_MMAP_SIZE:
@@ -1167,7 +1167,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_mp_mmapsize(dbenv,
                     (size_t)intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "mpool_mmap_size");
+                    ret == 0, "mpool_mmap_size");
             }
             break;
         case TCL_ENV_MPOOL_NOMMAP:
@@ -1192,7 +1192,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_mp_mtxcount(dbenv,
                     (uint32_t)intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "mutex count");
+                    ret == 0, "mutex count");
             }
             break;
         case TCL_ENV_PAGESIZE:
@@ -1208,7 +1208,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_mp_pagesize(dbenv,
                     (uint32_t)intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "pagesize");
+                    ret == 0, "pagesize");
             }
             break;
         case TCL_ENV_TABLESIZE:
@@ -1224,7 +1224,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_mp_tablesize(dbenv,
                     (uint32_t)intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "tablesize");
+                    ret == 0, "tablesize");
             }
             break;
         case TCL_ENV_REGISTER:
@@ -1233,7 +1233,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
         case TCL_ENV_REGION_INIT:
             _debug_check();
             ret = dbenv->set_flags(dbenv, DB_REGION_INIT, 1);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "region_init");
             break;
         case TCL_ENV_SET_INTERMEDIATE_DIR:
@@ -1247,7 +1247,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             _debug_check();
             ret = dbenv->set_intermediate_dir_mode(dbenv, arg);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "set_intermediate_dir_mode");
+                ret == 0, "set_intermediate_dir_mode");
             break;
         case TCL_ENV_REP:
             fld_set(&(open_flags), DB_INIT_REP);
@@ -1272,7 +1272,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->rep_set_nsites(dbenv, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "rep_set_nsites");
+                    ret == 0, "rep_set_nsites");
             }
             if (result == TCL_OK)
                 fld_set(&(open_flags), DB_INIT_REP);
@@ -1336,7 +1336,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->set_thread_count(dbenv, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_thread_count");
+                    ret == 0, "set_thread_count");
             }
             break;
         case TCL_ENV_TIME_NOTGRANTED:
@@ -1365,7 +1365,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             if ((ret =
                 dbenv->log_set_config(dbenv, DB_LOG_ZERO, 1)) != 0)
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_log_config");
+                    ret == 0, "set_log_config");
             break;
 #endif
         case TCL_ENV_TXN:
@@ -1401,7 +1401,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             passwd = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = dbenv->set_encrypt(dbenv, passwd, DB_ENCRYPT_AES);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_encrypt");
             break;
         case TCL_ENV_ENCRYPT_ANY:
@@ -1415,7 +1415,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             passwd = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = dbenv->set_encrypt(dbenv, passwd, 0);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_encrypt");
             break;
         case TCL_ENV_HOME:
@@ -1486,7 +1486,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             _debug_check();
             ret = dbenv->set_cachesize(dbenv, gbytes, bytes,
                 ncaches);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_cachesize");
             break;
         case TCL_ENV_CACHE_MAX:
@@ -1510,7 +1510,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 break;
             _debug_check();
             ret = dbenv->set_cache_max(dbenv, gbytes, bytes);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_cache_max");
             break;
         case TCL_ENV_SHM_KEY:
@@ -1525,7 +1525,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->set_shm_key(dbenv, shm);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "shm_key");
+                    ret == 0, "shm_key");
             }
             break;
         case TCL_ENV_TXN_INIT:
@@ -1541,7 +1541,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 ret = dbenv->set_memory_init(dbenv,
                     DB_MEM_TRANSACTION, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "txn_init");
+                    ret == 0, "txn_init");
             }
             break;
         case TCL_ENV_TXN_MAX:
@@ -1556,7 +1556,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
                 _debug_check();
                 ret = dbenv->set_tx_max(dbenv, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "txn_max");
+                    ret == 0, "txn_max");
             }
             break;
         case TCL_ENV_ERRFILE:
@@ -1614,7 +1614,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             default:
                 break;
             }
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "xxx_dir");
             break;
         case TCL_ENV_LOG_DIR:
@@ -1627,7 +1627,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             arg = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = dbenv->set_lg_dir(dbenv, arg);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_lg_dir");
             break;
         case TCL_ENV_METADATA_DIR:
@@ -1640,7 +1640,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             arg = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = dbenv->set_metadata_dir(dbenv, arg);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_metadata_dir");
             break;
         case TCL_ENV_TMP_DIR:
@@ -1653,7 +1653,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
             arg = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = dbenv->set_tmp_dir(dbenv, arg);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_tmp_dir");
             break;
         }
@@ -1676,7 +1676,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
     if (logmaxset) {
         _debug_check();
         ret = dbenv->set_lg_max(dbenv, (uint32_t)logmaxset);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "log_max");
     }
 
@@ -1685,7 +1685,7 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
 
     if (set_flags) {
         ret = dbenv->set_flags(dbenv, set_flags, 1);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_flags");
         if (result == TCL_ERROR)
             goto error;
@@ -1704,21 +1704,21 @@ bdb_EnvOpen(interp, objc, objv, ip, dbenvp)
      */
     _debug_check();
     ret = dbenv->open(dbenv, home, open_flags, mode);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "dbenv open");
+    result = _ReturnSetup(interp, ret, ret == 0, "dbenv open");
 
     if (ip->i_event_info != NULL && result == TCL_OK) {
         _debug_check();
         ret = __mutex_alloc(dbenv->env, MTX_TCL_EVENTS,
             DB_MUTEX_PROCESS_ONLY, &ip->i_mutex);
         result = _ReturnSetup(interp,
-            ret, DB_RETOK_STD(ret), "__mutex_alloc");
+            ret, ret == 0, "__mutex_alloc");
     }
 
     if (rep_flags != 0 && result == TCL_OK) {
         _debug_check();
         ret = dbenv->rep_start(dbenv, NULL, rep_flags);
         result = _ReturnSetup(interp,
-            ret, DB_RETOK_STD(ret), "rep_start");
+            ret, ret == 0, "rep_start");
     }
 
 error:	if (result == TCL_ERROR) {
@@ -1970,7 +1970,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
      */
     ret = db_create(dbp, dbenv, 0);
     if (ret)
-        return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        return (_ReturnSetup(interp, ret, ret == 0,
             "db_create"));
 
     /* Hang our info pointer on the DB handle, so we can do callbacks. */
@@ -2040,7 +2040,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             Tcl_IncrRefCount(ip->i_compare);
             _debug_check();
             ret = (*dbp)->set_bt_compare(*dbp, tcl_bt_compare);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_bt_compare");
             break;
         case TCL_DB_DUPCOMPARE:
@@ -2059,7 +2059,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             Tcl_IncrRefCount(ip->i_dupcompare);
             _debug_check();
             ret = (*dbp)->set_dup_compare(*dbp, tcl_dup_compare);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_dup_compare");
             break;
         case TCL_DB_HASHCOMPARE:
@@ -2081,7 +2081,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             Tcl_IncrRefCount(ip->i_compare);
             _debug_check();
             ret = (*dbp)->set_h_compare(*dbp, tcl_bt_compare);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_h_compare");
             break;
         case TCL_DB_HASHPROC:
@@ -2100,7 +2100,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             Tcl_IncrRefCount(ip->i_hashproc);
             _debug_check();
             ret = (*dbp)->set_h_hash(*dbp, tcl_h_hash);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_h_hash");
             break;
         case TCL_DB_LORDER:
@@ -2115,7 +2115,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_lorder(*dbp, intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_lorder");
+                    ret == 0, "set_lorder");
             }
             break;
         case TCL_DB_MINKEY:
@@ -2130,7 +2130,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_bt_minkey(*dbp, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_bt_minkey");
+                    ret == 0, "set_bt_minkey");
             }
             break;
         case TCL_DB_NOMMAP:
@@ -2159,7 +2159,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             _debug_check();
             ret = (*dbp)->set_partition(
                  *dbp, uintarg, NULL, tcl_part_callback);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_partition_callback");
             break;
         case TCL_DB_PART_DIRS:
@@ -2171,7 +2171,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             }
             ret = tcl_set_partition_dirs(interp, *dbp, objv[i++]);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "set_partition_dirs");
+                ret == 0, "set_partition_dirs");
             break;
         case TCL_DB_PARTITION:
             if (i >= objc) {
@@ -2184,7 +2184,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             ret = tcl_set_partition_keys(interp,
                 *dbp, objv[i++], &keys);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "set_partition_keys");
+                ret == 0, "set_partition_keys");
             break;
         case TCL_DB_READ_UNCOMMITTED:
             open_flags |= DB_READ_UNCOMMITTED;
@@ -2195,7 +2195,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         case TCL_DB_TEST:
             ret = (*dbp)->set_h_hash(*dbp, __ham_test);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "set_h_hash");
+                ret == 0, "set_h_hash");
             break;
         case TCL_DB_THREAD:
             /* Enable DB_THREAD when specified in testing. */
@@ -2214,7 +2214,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_heap_regionsize(*dbp, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_heap_regionsize");
+                    ret == 0, "set_heap_regionsize");
             }
             break;
         case TCL_DB_AUTO_COMMIT:
@@ -2308,7 +2308,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             _debug_check();
             ret = (*dbp)->set_create_dir(*dbp, arg);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "set_create_dir");
+                ret == 0, "set_create_dir");
             break;
         case TCL_DB_EXCL:
             open_flags |= DB_EXCL;
@@ -2369,7 +2369,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             passwd = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = (*dbp)->set_encrypt(*dbp, passwd, DB_ENCRYPT_AES);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_encrypt");
             encenble = 1;
             break;
@@ -2384,13 +2384,13 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             passwd = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = (*dbp)->set_encrypt(*dbp, passwd, 0);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_encrypt");
             encenble = 2;
             break;
         case TCL_DB_COMPRESS:
             ret = (*dbp)->set_bt_compress(*dbp, 0, 0);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_bt_compress");
             break;
         case TCL_DB_FFACTOR:
@@ -2405,7 +2405,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_h_ffactor(*dbp, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_h_ffactor");
+                    ret == 0, "set_h_ffactor");
             }
             break;
         case TCL_DB_MULTIVERSION:
@@ -2423,7 +2423,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_h_nelem(*dbp, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_h_nelem");
+                    ret == 0, "set_h_nelem");
             }
             break;
         case TCL_DB_DELIM:
@@ -2438,7 +2438,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_re_delim(*dbp, intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_re_delim");
+                    ret == 0, "set_re_delim");
             }
             break;
         case TCL_DB_LEN:
@@ -2453,7 +2453,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_re_len(*dbp, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_re_len");
+                    ret == 0, "set_re_len");
             }
             break;
         case TCL_DB_LK_EXCLUSIVE:
@@ -2467,7 +2467,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_lk_exclusive(*dbp, intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_lk_exclusive");
+                    ret == 0, "set_lk_exclusive");
             }
             break;
         case TCL_DB_MAXSIZE:
@@ -2483,7 +2483,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 ret = (*dbp)->mpf->set_maxsize(
                     (*dbp)->mpf, 0, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_maxsize");
+                    ret == 0, "set_maxsize");
             }
             break;
         case TCL_DB_PAD:
@@ -2498,7 +2498,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_re_pad(*dbp, intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_re_pad");
+                    ret == 0, "set_re_pad");
             }
             break;
         case TCL_DB_SOURCE:
@@ -2511,7 +2511,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             arg = Tcl_GetStringFromObj(objv[i++], NULL);
             _debug_check();
             ret = (*dbp)->set_re_source(*dbp, arg);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_re_source");
             break;
         case TCL_DB_EXTENT:
@@ -2526,7 +2526,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 _debug_check();
                 ret = (*dbp)->set_q_extentsize(*dbp, uintarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_q_extentsize");
+                    ret == 0, "set_q_extentsize");
             }
             break;
         case TCL_DB_CACHESIZE:
@@ -2553,7 +2553,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             ret = (*dbp)->set_cachesize(*dbp, gbytes, bytes,
                 ncaches);
             result = _ReturnSetup(interp, ret,
-                DB_RETOK_STD(ret), "set_cachesize");
+                ret == 0, "set_cachesize");
             break;
         case TCL_DB_PAGESIZE:
             if (i >= objc) {
@@ -2568,7 +2568,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
                 ret = (*dbp)->set_pagesize(*dbp,
                     (size_t)intarg);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set pagesize");
+                    ret == 0, "set pagesize");
             }
             break;
         case TCL_DB_ERRFILE:
@@ -2641,7 +2641,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
             if ((ret = __os_strdup((*dbp)->env,
                 arg, &errip->i_errpfx)) != 0) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "__os_strdup");
+                    ret == 0, "__os_strdup");
                 break;
             }
             if (errip->i_errpfx != NULL) {
@@ -2696,7 +2696,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
     }
     if (set_flags) {
         ret = (*dbp)->set_flags(*dbp, set_flags);
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_flags");
         if (result == TCL_ERROR)
             goto error;
@@ -2716,7 +2716,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 
     /* Open the database. */
     ret = (*dbp)->open(*dbp, txn, db, subdb, type, open_flags, mode);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db open");
+    result = _ReturnSetup(interp, ret, ret == 0, "db open");
     /*
      * We may have been cleanly opened with DB_UNKNOWN, and we need to know
      * if we opened a heap.
@@ -2735,7 +2735,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         /* Setup recno db mapping recno to RID. */
         ret = db_create(&hrdbp, dbenv, 0);
         if (ret)
-            return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            return (_ReturnSetup(interp, ret, ret == 0,
                 "db_create heap recno db"));
         /* Set up file name by appending a 1 and open db */
         if (db != NULL) {
@@ -2770,7 +2770,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
          */
         if (set_flags) {
             ret = hrdbp->set_flags(hrdbp, set_flags);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                     "set_flags");
             if (result == TCL_ERROR)
                 goto error;
@@ -2794,7 +2794,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         ret = hrdbp->open(hrdbp,
             txn, dbr, subdbr, DB_RECNO, open_flags, mode);
         if (ret) {
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                    "db open");
             goto error;
         }
@@ -2807,7 +2807,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         /* Set up secondary db mapping RID to recno. */
         ret = db_create(&hsdbp, dbenv, 0);
         if (ret)
-            return (_ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            return (_ReturnSetup(interp, ret, ret == 0,
                 "db_create heap secondary db"));
         /* Set up file name by appending a 2 and open db */
         if (dbr != NULL)
@@ -2824,7 +2824,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
          */
         if (set_flags) {
             ret = hsdbp->set_flags(hsdbp, set_flags);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                     "set_flags");
             if (result == TCL_ERROR)
                 goto error;
@@ -2847,7 +2847,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         ret = hsdbp->open(hsdbp,
             txn, dbr, subdbr, DB_BTREE, open_flags, mode);
         if (ret) {
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                    "db open");
             goto error;
         }
@@ -2855,7 +2855,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         ret = hrdbp->associate(hrdbp, txn, hsdbp, heap_callback, 0);
         if (ret) {
             result = _ReturnSetup(
-                interp, ret, DB_RETOK_STD(ret), "db associate");
+                interp, ret, ret == 0, "db associate");
             goto error;
         }
 
@@ -3116,36 +3116,36 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
     }
     ret = db_sequence_create(seqp, dbp, 0);
     if ((result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "sequence create")) != TCL_OK) {
+        ret, ret == 0, "sequence create")) != TCL_OK) {
         *seqp = NULL;
         return result;
     }
 
     ret = (*seqp)->set_flags(*seqp, flags);
     if ((result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "sequence set_flags")) != TCL_OK)
+        ret, ret == 0, "sequence set_flags")) != TCL_OK)
         goto error;
     if (setrange) {
         ret = (*seqp)->set_range(*seqp, min, max);
         if ((result = _ReturnSetup(interp,
-            ret, DB_RETOK_STD(ret), "sequence set_range")) != TCL_OK)
+            ret, ret == 0, "sequence set_range")) != TCL_OK)
             goto error;
     }
     if (cache) {
         ret = (*seqp)->set_cachesize(*seqp, cache);
         if ((result = _ReturnSetup(interp,
-            ret, DB_RETOK_STD(ret), "sequence cachesize")) != TCL_OK)
+            ret, ret == 0, "sequence cachesize")) != TCL_OK)
             goto error;
     }
     if (setvalue) {
         ret = (*seqp)->initial_value(*seqp, value);
         if ((result = _ReturnSetup(interp,
-            ret, DB_RETOK_STD(ret), "sequence init")) != TCL_OK)
+            ret, ret == 0, "sequence init")) != TCL_OK)
             goto error;
     }
     ret = (*seqp)->open(*seqp, txn, &key, oflags);
     if ((result = _ReturnSetup(interp,
-        ret, DB_RETOK_STD(ret), "sequence open")) != TCL_OK)
+        ret, ret == 0, "sequence open")) != TCL_OK)
         goto error;
 
     if (0) {
@@ -3338,7 +3338,7 @@ bdb_DbRemove(interp, objc, objv)
         if (dbenv == NULL) {
         ret = db_create(&dbp, dbenv, 0);
         if (ret) {
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                     "db_create");
             goto error;
         }
@@ -3356,12 +3356,12 @@ bdb_DbRemove(interp, objc, objv)
 
         if (passwd != NULL) {
             ret = dbp->set_encrypt(dbp, passwd, enc_flag);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_encrypt");
         }
         if (set_flags != 0) {
             ret = dbp->set_flags(dbp, set_flags);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_flags");
         }
     }
@@ -3375,7 +3375,7 @@ bdb_DbRemove(interp, objc, objv)
     else
         ret = dbp->remove(dbp, db, subdb, 0);
 
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db remove");
+    result = _ReturnSetup(interp, ret, ret == 0, "db remove");
 
     /*
      * If the heap auxiliary databases exist, remove them too. If we have an
@@ -3420,7 +3420,7 @@ bdb_DbRemove(interp, objc, objv)
             ret = db_create(&dbp, dbenv, 0);
             if (ret) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "db_create");
+                    ret == 0, "db_create");
                 goto error;
             }
 
@@ -3439,12 +3439,12 @@ bdb_DbRemove(interp, objc, objv)
             if (passwd != NULL) {
                 ret = dbp->set_encrypt(dbp, passwd, enc_flag);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_encrypt");
+                    ret == 0, "set_encrypt");
             }
             if (set_flags != 0) {
                 ret = dbp->set_flags(dbp, set_flags);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_flags");
+                    ret == 0, "set_flags");
             }
 
             ret = dbp->remove(dbp, dbr, subdbr, 0);
@@ -3452,7 +3452,7 @@ bdb_DbRemove(interp, objc, objv)
             if (ret == ENOENT)
                 ret = 0;
 
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "db remove associated recno");
         }
 
@@ -3469,7 +3469,7 @@ bdb_DbRemove(interp, objc, objv)
             ret = db_create(&dbp, dbenv, 0);
             if (ret) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "db_create");
+                    ret == 0, "db_create");
                 goto error;
             }
 
@@ -3488,12 +3488,12 @@ bdb_DbRemove(interp, objc, objv)
             if (passwd != NULL) {
                 ret = dbp->set_encrypt(dbp, passwd, enc_flag);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_encrypt");
+                    ret == 0, "set_encrypt");
             }
             if (set_flags != 0) {
                 ret = dbp->set_flags(dbp, set_flags);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_flags");
+                    ret == 0, "set_flags");
             }
 
             ret = dbp->remove(dbp, dbr, subdbr, 0);
@@ -3501,7 +3501,7 @@ bdb_DbRemove(interp, objc, objv)
             if (ret == ENOENT)
                 ret = 0;
 
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "db remove associated btree");
         }
     }
@@ -3707,7 +3707,7 @@ bdb_DbRename(interp, objc, objv)
     if (dbenv == NULL) {
         ret = db_create(&dbp, dbenv, 0);
         if (ret) {
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "db_create");
             goto error;
         }
@@ -3724,12 +3724,12 @@ bdb_DbRename(interp, objc, objv)
 
         if (passwd != NULL) {
             ret = dbp->set_encrypt(dbp, passwd, enc_flag);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_encrypt");
         }
         if (set_flags != 0) {
             ret = dbp->set_flags(dbp, set_flags);
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "set_flags");
         }
     }
@@ -3742,7 +3742,7 @@ bdb_DbRename(interp, objc, objv)
         ret = dbenv->dbrename(dbenv, txn, db, subdb, newname, iflags);
     else
         ret = dbp->rename(dbp, db, subdb, newname, 0);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db rename");
+    result = _ReturnSetup(interp, ret, ret == 0, "db rename");
     /*
      * If the heap auxiliary databases exist, rename them too. If we have an
      * environment, just try the dbrename and ignore ENOENT, instead of
@@ -3796,7 +3796,7 @@ bdb_DbRename(interp, objc, objv)
             ret = db_create(&dbp, dbenv, 0);
             if (ret) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "db_create");
+                    ret == 0, "db_create");
                 goto error;
             }
 
@@ -3815,12 +3815,12 @@ bdb_DbRename(interp, objc, objv)
             if (passwd != NULL) {
                 ret = dbp->set_encrypt(dbp, passwd, enc_flag);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_encrypt");
+                    ret == 0, "set_encrypt");
             }
             if (set_flags != 0) {
                 ret = dbp->set_flags(dbp, set_flags);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_flags");
+                    ret == 0, "set_flags");
             }
 
             ret = dbp->rename(dbp, dbr, subdbr, newnamer, 0);
@@ -3828,7 +3828,7 @@ bdb_DbRename(interp, objc, objv)
             if (ret == ENOENT)
                 ret = 0;
 
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "db rename associated recno");
         }
 
@@ -3847,7 +3847,7 @@ bdb_DbRename(interp, objc, objv)
             ret = db_create(&dbp, dbenv, 0);
             if (ret) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "db_create");
+                    ret == 0, "db_create");
                 goto error;
             }
 
@@ -3866,12 +3866,12 @@ bdb_DbRename(interp, objc, objv)
             if (passwd != NULL) {
                 ret = dbp->set_encrypt(dbp, passwd, enc_flag);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_encrypt");
+                    ret == 0, "set_encrypt");
             }
             if (set_flags != 0) {
                 ret = dbp->set_flags(dbp, set_flags);
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "set_flags");
+                    ret == 0, "set_flags");
             }
 
             ret = dbp->rename(dbp, dbr, subdbr, newnamer, 0);
@@ -3879,7 +3879,7 @@ bdb_DbRename(interp, objc, objv)
             if (ret == ENOENT)
                 ret = 0;
 
-            result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+            result = _ReturnSetup(interp, ret, ret == 0,
                 "db rename associated btree");
         }
     }
@@ -4140,7 +4140,7 @@ bdb_DbVerify(interp, objc, objv, ip)
                 free(errpfx);
             if ((ret = __os_strdup(NULL, arg, &errpfx)) != 0) {
                 result = _ReturnSetup(interp, ret,
-                    DB_RETOK_STD(ret), "__os_strdup");
+                    ret == 0, "__os_strdup");
                 break;
             }
             break;
@@ -4204,7 +4204,7 @@ bdb_DbVerify(interp, objc, objv, ip)
 
     ret = db_create(&dbp, dbenv, 0);
     if (ret) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "db_create");
         goto error;
     }
@@ -4219,38 +4219,38 @@ bdb_DbVerify(interp, objc, objv, ip)
 
     if (passwd != NULL &&
         (ret = dbp->set_encrypt(dbp, passwd, enc_flag)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_encrypt");
         goto error;
     }
 
     if (set_flags != 0 &&
         (ret = dbp->set_flags(dbp, set_flags)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_flags");
         goto error;
     }
     if (bt_compare != NULL &&
         (ret = dbp->set_bt_compare(dbp, bt_compare)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_bt_compare");
         goto error;
     }
     if (dup_compare != NULL &&
         (ret = dbp->set_dup_compare(dbp, dup_compare)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_dup_compare");
         goto error;
     }
     if (h_compare != NULL &&
         (ret = dbp->set_h_compare(dbp, h_compare)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_h_compare");
         goto error;
     }
     if (h_hash != NULL &&
         (ret = dbp->set_h_hash(dbp, h_hash)) != 0) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "set_h_hash");
         goto error;
     }
@@ -4259,7 +4259,7 @@ bdb_DbVerify(interp, objc, objv, ip)
      * The verify method is a destructor, NULL out the dbp.
      */
     ret = dbp->verify(dbp, db, subdb, NULL, flags);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db verify");
+    result = _ReturnSetup(interp, ret, ret == 0, "db verify");
     dbp = NULL;
 error:
     if (errf != NULL && errf != stdout && errf != stderr)
@@ -4600,7 +4600,7 @@ bdb_DbUpgrade(interp, objc, objv)
     }
     ret = db_create(&dbp, dbenv, 0);
     if (ret) {
-        result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
+        result = _ReturnSetup(interp, ret, ret == 0,
             "db_create");
         goto error;
     }
@@ -4618,7 +4618,7 @@ bdb_DbUpgrade(interp, objc, objv)
         dbp->set_errcall(dbp, _ErrorFunc);
     }
     ret = dbp->upgrade(dbp, db, flags);
-    result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret), "db upgrade");
+    result = _ReturnSetup(interp, ret, ret == 0, "db upgrade");
 error:
     if (dbp)
         (void)dbp->close(dbp, 0);
