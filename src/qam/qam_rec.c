@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -174,7 +175,7 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
         /* if we are truncating, update the LSN */
-        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &trunc_lsn) > 0) {
+        if (!lsn_is_zero(trunc_lsn) && log_compare(dbmeta_lsn_ref(&meta->dbmeta), &trunc_lsn) > 0) {
             if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
                 ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
                 goto out;
@@ -182,7 +183,7 @@ int __qam_incfirst_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
             dbmeta_set_lsn(&meta->dbmeta, trunc_lsn);
         }
     } else {
-        if (LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), lsnp) < 0) {
+        if (log_compare(dbmeta_lsn_ref(&meta->dbmeta), lsnp) < 0) {
             if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
                 ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
                 goto out;
@@ -256,8 +257,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
-    cmp_p = LOG_COMPARE(dbmeta_lsn_ref(&meta->dbmeta), &argp->metalsn);
+    cmp_n = log_compare(lsnp, dbmeta_lsn_ref(&meta->dbmeta));
+    cmp_p = log_compare(dbmeta_lsn_ref(&meta->dbmeta), &argp->metalsn);
 
     /*
      * Under normal circumstances, we never undo a movement of one of
@@ -281,7 +282,7 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
         }
         /* If the page lsn is beyond the truncate point, move it back */
         trunc_lsn = ((DB_TXNHEAD *)info)->trunc_lsn;
-        if (!IS_ZERO_LSN(trunc_lsn) && LOG_COMPARE(&trunc_lsn, dbmeta_lsn_ref(&meta->dbmeta)) < 0) {
+        if (!lsn_is_zero(trunc_lsn) && log_compare(&trunc_lsn, dbmeta_lsn_ref(&meta->dbmeta)) < 0) {
             if ((ret = __memp_dirty(rec.mpf, &meta, ip, NULL, rec.dbc->priority, DB_MPOOL_EDIT)) != 0) {
                 ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
                 goto out;
@@ -390,7 +391,7 @@ int __qam_del_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         pagep->type = P_QAMDATA;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, qpage_lsn_ref(pagep));
+    cmp_n = log_compare(lsnp, qpage_lsn_ref(pagep));
 
     if (DB_UNDO(op)) {
         /* make sure first is behind us */
@@ -510,7 +511,7 @@ int __qam_delext_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
         pagep->type = P_QAMDATA;
     }
 
-    cmp_n = LOG_COMPARE(lsnp, qpage_lsn_ref(pagep));
+    cmp_n = log_compare(lsnp, qpage_lsn_ref(pagep));
 
     if (DB_UNDO(op)) {
         /* make sure first is behind us */
@@ -620,7 +621,7 @@ int __qam_add_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
         pagep->type = P_QAMDATA;
     }
 
-    int cmp_n = LOG_COMPARE(lsnp, qpage_lsn_ref(pagep));
+    int cmp_n = log_compare(lsnp, qpage_lsn_ref(pagep));
 
     if (DB_REDO(op)) {
         /* Fix meta-data page. */

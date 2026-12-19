@@ -48,6 +48,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -168,7 +169,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
         if (ret != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(h)));
+        lsn_set_not_logged(page_lsn_ref(h));
 
     /* Shuffle the indices and mark the page dirty. */
     if (is_insert) {
@@ -411,7 +412,7 @@ err:
             if (ret != 0)
                 goto stop;
         } else
-            LSN_NOT_LOGGED(child->lsn);
+            lsn_set_not_logged(&child->lsn);
 
         /*
          * Make the switch.

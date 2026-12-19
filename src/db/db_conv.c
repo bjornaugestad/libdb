@@ -46,6 +46,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
@@ -119,7 +120,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
          * a zero LSN, zero page number and P_INVALID.  Otherwise
          * we have an invalid page that might contain real data.
          */
-        if (IS_ZERO_LSN(page_get_lsn(pagep)) && pagep->pgno == PGNO_INVALID) {
+        if (lsn_is_zero(page_get_lsn(pagep)) && pagep->pgno == PGNO_INVALID) {
             sum_len = 0;
             break;
         }
@@ -324,7 +325,7 @@ int __db_decrypt_pg(ENV *env, DB *dbp, PAGE *pagep)
             pg_len = DBMETASIZE;
             break;
         case P_INVALID:
-            if (IS_ZERO_LSN(page_get_lsn(pagep)) && pagep->pgno == PGNO_INVALID) {
+            if (lsn_is_zero(page_get_lsn(pagep)) && pagep->pgno == PGNO_INVALID) {
                 pg_len = 0;
                 break;
             }

@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -735,7 +736,7 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+        lsn_set_not_logged(page_lsn_ref(cp->page));
 
     /* Set the intent-to-delete flag on the page. */
     if (page_get_type(cp->page) == P_LBTREE)
@@ -1370,7 +1371,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         goto fast_miss;
 
     /* Verify that this page cannot have moved to another db. */
-    if (f_isset(dbp->flags, DB_AM_SUBDB) && LOG_COMPARE(&t->bt_llsn, page_lsn_ref(h)) != 0)
+    if (f_isset(dbp->flags, DB_AM_SUBDB) && log_compare(&t->bt_llsn, page_lsn_ref(h)) != 0)
         goto fast_miss;
 
     /*

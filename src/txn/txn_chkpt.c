@@ -43,6 +43,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
@@ -400,7 +401,7 @@ int __txn_getactive(ENV *env, DB_LSN *lsnp)
         LOG_SYSTEM_LOCK(env);
     SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
     if (td->begin_lsn.file != 0 && td->begin_lsn.offset != 0 &&
-        LOG_COMPARE(&td->begin_lsn, lsnp) < 0)
+        log_compare(&td->begin_lsn, lsnp) < 0)
         *lsnp = td->begin_lsn;
     if (f_isset(region->flags, TXN_REGION_LATCHSPLIT) && env_logging_on(env))
         LOG_SYSTEM_UNLOCK(env);
@@ -422,7 +423,7 @@ int __txn_getckp(ENV *env, DB_LSN *lsnp)
     DB_LSN lsn = region->last_ckp;
     TXN_SYSTEM_UNLOCK(env);
 
-    if (IS_ZERO_LSN(lsn))
+    if (lsn_is_zero(lsn))
         return DB_NOTFOUND;
 
     *lsnp = lsn;
@@ -447,7 +448,7 @@ int __txn_updateckp(ENV *env, DB_LSN *lsnp)
      * called.
      */
     TXN_SYSTEM_LOCK(env);
-    if (LOG_COMPARE(&region->last_ckp, lsnp) < 0) {
+    if (log_compare(&region->last_ckp, lsnp) < 0) {
         region->last_ckp = *lsnp;
         (void)time(&region->time_ckp);
     }

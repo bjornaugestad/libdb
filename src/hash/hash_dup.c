@@ -51,6 +51,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 #include "dbinc/btree.h"
@@ -546,7 +547,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
             return ret;
         }
     } else {
-        LSN_NOT_LOGGED(new_lsn);
+        lsn_set_not_logged(&new_lsn);
         /*
          * Ensure that an invalid index is passed to __ham_copypair, so
          * it knows to resolve the index. Resolving the insert index
@@ -643,7 +644,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
                                      OP_SET(H_OFFDUP, pagep), &new_dbt)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+        lsn_set_not_logged(page_lsn_ref(pagep));
 
     /*
      * difflen is the difference in the lengths, and so may be negative.

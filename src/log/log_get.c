@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
@@ -173,7 +174,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
     int ret, t_ret;
 
     ENV *env = logc->env;
-    if (IS_ZERO_LSN(logc->lsn)) {
+    if (lsn_is_zero(logc->lsn)) {
         __db_errx(env, DB_STR("2574", "DB_LOGC->get: unset cursor"));
         return EINVAL;
     }
@@ -231,7 +232,7 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
     case DB_PREV:
         break;
     case DB_SET:
-        if (IS_ZERO_LSN(*alsn)) {
+        if (lsn_is_zero(*alsn)) {
             __db_errx(env, DB_STR_A("2575", "DB_LOGC->get: invalid LSN: %lu/%lu", "%lu %lu"),
                       (unsigned long)alsn->file, (unsigned long)alsn->offset);
             return EINVAL;
@@ -373,7 +374,7 @@ nextrec:
     nlsn = logc->lsn;
     switch (flags) {
     case DB_NEXT: /* Next log record. */
-        if (!IS_ZERO_LSN(nlsn)) {
+        if (!lsn_is_zero(nlsn)) {
             /* Increment the cursor by the cursor record size. */
             nlsn.offset += logc->len;
             break;
@@ -423,7 +424,7 @@ nextrec:
     case DB_CURRENT: /* Current log record. */
         break;
     case DB_PREV: /* Previous log record. */
-        if (!IS_ZERO_LSN(nlsn)) {
+        if (!lsn_is_zero(nlsn)) {
             /* If at start-of-file, move to the previous file. */
             if (nlsn.offset == 0) {
                 if (nlsn.file == 1) {
@@ -503,8 +504,8 @@ next_file:
      * __logc_ondisk, that's OK, it just means the logical end of the log
      * isn't an issue for this request.
      */
-    ZERO_LSN(last_lsn);
-    if (!f_isset(logc->flags, DB_LOG_DISK) || LOG_COMPARE(&nlsn, &logc->lsn) > 0) {
+    lsn_set_zero(&last_lsn);
+    if (!f_isset(logc->flags, DB_LOG_DISK) || log_compare(&nlsn, &logc->lsn) > 0) {
         f_clear(&logc->flags, DB_LOG_DISK);
 
         ret = __logc_inregion(logc, &nlsn, &rlock, &last_lsn, &hdr, &rp, &need_cksum);
@@ -850,15 +851,15 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
      * The record must be in the same file as the region's buffer and must
      * start at a byte offset equal to or greater than the region's buffer.
      */
-    if (IS_ZERO_LSN(lp->lsn))
+    if (lsn_is_zero(lp->lsn))
         return 0;
-    if (LOG_COMPARE(lsn, &lp->lsn) >= 0)
+    if (log_compare(lsn, &lp->lsn) >= 0)
         return DB_NOTFOUND;
     else if (lp->db_log_inmemory) {
         ret = __log_inmem_lsnoff(dblp, lsn, &b_region);
         if (ret != 0)
             return ret;
-    } else if (lp->b_off == 0 || LOG_COMPARE(lsn, &lp->f_lsn) < 0)
+    } else if (lp->b_off == 0 || log_compare(lsn, &lp->f_lsn) < 0)
         return 0;
 
     /*
@@ -882,7 +883,7 @@ static int __logc_inregion(DB_LOGC *logc, DB_LSN *lsn, RLOCK *rlockp, DB_LSN *la
      * header.  In that case, it's safe to return zero, here: it will be
      * caught in our caller.  Otherwise, the LSN is bogus.  Fail hard.
      */
-    if (lp->db_log_inmemory || LOG_COMPARE(lsn, &lp->f_lsn) > 0) {
+    if (lp->db_log_inmemory || log_compare(lsn, &lp->f_lsn) > 0) {
         if (!lp->db_log_inmemory)
             b_region = lsn->offset - lp->w_off;
         __log_inmem_copyout(dblp, b_region, hdr, hdr->size);

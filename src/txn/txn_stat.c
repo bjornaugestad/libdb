@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
@@ -249,7 +250,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
                     (unsigned long)txn->lsn.offset);
         if (txn->parentid != 0)
             __db_msgadd(env, &mb, "; parent: %lx", (unsigned long)txn->parentid);
-        if (!IS_MAX_LSN(txn->read_lsn))
+        if (!lsn_is_max(txn->read_lsn))
             __db_msgadd(env, &mb, "; read LSN: %lu/%lu", (unsigned long)txn->read_lsn.file,
                         (unsigned long)txn->read_lsn.offset);
         if (txn->mvcc_ref != 0)

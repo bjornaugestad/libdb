@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -1111,7 +1112,7 @@ int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*dbmeta_lsn_ref(&hdr->dbmeta)));
+        lsn_set_not_logged(dbmeta_lsn_ref(&hdr->dbmeta));
 
     hdr->max_bucket--;
     /*
@@ -1207,7 +1208,7 @@ static int __ham_expand_table(DBC *dbc)
             got_meta = 1;
         }
         pgno = mmeta->last_pgno + 1;
-        ZERO_LSN(lsn);
+        lsn_set_zero(&lsn);
         newalloc = 1;
     }
 
@@ -1226,7 +1227,7 @@ static int __ham_expand_table(DBC *dbc)
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
 
     hcp->hdr->dbmeta.lsn = lsn;
 

@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/mp.h"
 
 /*
@@ -1011,7 +1012,7 @@ static int got_acks(ENV *env, void *context)
             continue;
         }
 
-        if (LOG_COMPARE(&site->max_ack, &perm->lsn) >= 0) {
+        if (log_compare(&site->max_ack, &perm->lsn) >= 0) {
             sites_acked++;
             if (f_isset(site->flags, SITE_ELECTABLE))
                 peers_acked++;

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/mp.h"
 #include "dbinc/log.h"
@@ -82,7 +83,7 @@ int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
                                    page_lsn_ref(pagep))) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+        lsn_set_not_logged(page_lsn_ref(pagep));
 
     return (__db_ditem_nolog(dbc, pagep, indx, nbytes));
 }
@@ -152,7 +153,7 @@ int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, 
      *
      * If transactional bulk loading is enabled in this
      * transaction, and the page is above the file's extension
-     * watermark, skip logging, but do not invoke LSN_NOT_LOGGED.
+     * watermark, skip logging, but do not invoke lsn_set_not_logged.
      *
      * !!!
      * There's a tremendous potential for off-by-one errors here, since
@@ -168,7 +169,7 @@ int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, 
             return ret;
         }
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+        lsn_set_not_logged(page_lsn_ref(pagep));
 
     return (__db_pitem_nolog(dbc, pagep, indx, nbytes, hdr, data));
 }

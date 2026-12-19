@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -683,7 +684,7 @@ again:
                 if (ret != 0)
                     goto err;
             } else
-                LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
+                lsn_set_not_logged(dbmeta_lsn_ref(&meta->dbmeta));
             bt->bt_root = meta->root = page_get_pgno(root);
             bt->revision = dbp->mpf->mfp->revision;
             /*
@@ -785,7 +786,7 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(pg)));
+        lsn_set_not_logged(page_lsn_ref(pg));
     page_set_lsn(npg, page_get_lsn(pg));
     uint8_t *bp = (uint8_t *)pg + page_get_hf_offset(pg) - len;
     memcpy(bp, (uint8_t *)npg + page_get_hf_offset(npg), len);

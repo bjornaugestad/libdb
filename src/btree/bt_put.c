@@ -48,6 +48,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -967,7 +968,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
         if (ret != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(h)));
+        lsn_set_not_logged(page_lsn_ref(h));
 
     return (__bam_ritem_nolog(dbc, h, indx, NULL, data, type));
 }
@@ -1076,7 +1077,7 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
         if (ret != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(h)));
+        lsn_set_not_logged(page_lsn_ref(h));
 
     return (__bam_ritem_nolog(dbc, h, indx, hdr, data, bn->type));
 }

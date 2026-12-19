@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/txn.h"
@@ -434,7 +435,7 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
      * and that master's ack policy requires it.
      */
     bcast = FALSE;
-    if (LOG_COMPARE(lsn, &db_rep->perm_lsn) > 0) {
+    if (log_compare(lsn, &db_rep->perm_lsn) > 0) {
         if (lsn->file > db_rep->perm_lsn.file) {
             bcast = TRUE;
             VPRINT(env, (env, DB_VERB_REPMGR_MISC, "send_permlsn: broadcast [%lu][%lu]",
@@ -813,7 +814,7 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     if (orig_status == SITE_PRESENT || orig_status == 0)
         goto out;
 
-    if (IS_ZERO_LSN(db_rep->limbo_failure))
+    if (lsn_is_zero(db_rep->limbo_failure))
         goto out;
 
     /*
@@ -822,7 +823,7 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
      * We might only have to do the finishing-off, if some arbitrary random
      * txn triggered a limbo resolution request on a msg processing thread.
      */
-    if (LOG_COMPARE(&db_rep->durable_lsn, &db_rep->limbo_failure) > 0) {
+    if (log_compare(&db_rep->durable_lsn, &db_rep->limbo_failure) > 0) {
         /*
          * Nice!  Limbo has been resolved by an arbitrary other txn
          * succeeding subsequently.  So we don't have to do the
@@ -858,7 +859,7 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
          */
         LOCK_MUTEX(db_rep->mutex);
         locked = TRUE;
-        if (LOG_COMPARE(&db_rep->limbo_failure, &orig_lsn) > 0) {
+        if (log_compare(&db_rep->limbo_failure, &orig_lsn) > 0) {
             db_rep->limbo_resolution_needed = TRUE;
             ret = DB_REP_UNAVAIL;
             goto out;
@@ -1010,7 +1011,7 @@ retry:
      * change has occurred in this database.  It has nothing to do with
      * local recovery.
      */
-    ZERO_LSN(lsn);
+    lsn_set_zero(&lsn);
     ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, orig_status,
                                    pstatus, &logrec.host, logrec.port);
     if (ret != 0)
@@ -1023,7 +1024,7 @@ retry:
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
 
-    if (LOG_COMPARE(&db_rep->limbo_failure, &orig_lsn) > 0) {
+    if (log_compare(&db_rep->limbo_failure, &orig_lsn) > 0) {
         /*
          * Failure LSN advanced, meaning this update wasn't acked by
          * enough clients.
@@ -1195,7 +1196,7 @@ static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32
     if (ret != 0)
         goto err;
 
-    ZERO_LSN(lsn);
+    lsn_set_zero(&lsn);
     ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, prev_status,
                                    status, &logrec->host, logrec->port);
     if (ret != 0)

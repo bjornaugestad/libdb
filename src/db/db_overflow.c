@@ -48,6 +48,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/mp.h"
@@ -258,13 +259,13 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
         if (DBC_LOGGING(dbc)) {
             tmp_dbt.data = dbt->data;
             tmp_dbt.size = space;
-            ZERO_LSN(null_lsn);
+            lsn_set_zero(&null_lsn);
             if ((ret = __db_big_log(dbp, dbc->txn, page_lsn_ref(lastp), 0, OP_SET(DB_APPEND_BIG, lastp),
                                     pgno, PGNO_INVALID, PGNO_INVALID, &tmp_dbt, page_lsn_ref(lastp),
                                     &null_lsn, &null_lsn)) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(lastp)));
+            lsn_set_not_logged(page_lsn_ref(lastp));
 
         memcpy((uint8_t *)lastp + p_overhead(dbp) + OV_LEN(lastp), dbt->data, space);
         OV_LEN(lastp) += space;
@@ -292,7 +293,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
         if (DBC_LOGGING(dbc)) {
             tmp_dbt.data = p;
             tmp_dbt.size = pagespace;
-            ZERO_LSN(null_lsn);
+            lsn_set_zero(&null_lsn);
             if ((ret = __db_big_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, OP_SET(DB_ADD_BIG, pagep),
                                     page_get_pgno(pagep), lastp ? page_get_pgno(lastp) : PGNO_INVALID, PGNO_INVALID,
                                     &tmp_dbt, page_lsn_ref(pagep), lastp == NULL ? &null_lsn : page_lsn_ref(lastp),
@@ -301,7 +302,7 @@ int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
                 goto err;
             }
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+            lsn_set_not_logged(page_lsn_ref(pagep));
 
         /* Move LSN onto page. */
         if (lastp != NULL)
@@ -366,7 +367,7 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
             return ret;
         }
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(h)));
+        lsn_set_not_logged(page_lsn_ref(h));
 
     /*
      * In BDB releases before 4.5, the overflow reference counts were
@@ -420,7 +421,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
         if (DBC_LOGGING(dbc)) {
             tmp_dbt.data = (uint8_t *)pagep + p_overhead(dbp);
             tmp_dbt.size = OV_LEN(pagep);
-            ZERO_LSN(null_lsn);
+            lsn_set_zero(&null_lsn);
             if ((ret = __db_big_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, OP_SET(DB_REM_BIG, pagep),
                                     page_get_pgno(pagep), page_get_prev_pgno(pagep), page_get_next_pgno(pagep), &tmp_dbt,
                                     page_lsn_ref(pagep), &null_lsn, &null_lsn)) != 0) {
@@ -428,7 +429,7 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
                 return ret;
             }
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+            lsn_set_not_logged(page_lsn_ref(pagep));
         pgno = pagep->next_pgno;
         OV_LEN(pagep) = 0;
         ret = __db_free(dbc, pagep, 0);

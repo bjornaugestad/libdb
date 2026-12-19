@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
 
 static int __rep_chk_newfile __P((ENV *, DB_LOGC *, REP *, __rep_control_args *, int));
@@ -90,7 +91,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
         goto err;
     }
 
-    flags = IS_ZERO_LSN(rp->lsn) || IS_INIT_LSN(rp->lsn) ? DB_FIRST : DB_SET;
+    flags = lsn_is_zero(rp->lsn) || lsn_is_init(rp->lsn) ? DB_FIRST : DB_SET;
     /*
      * We get the first item so that a client servicing requests
      * can distinguish between not having the records and reaching
@@ -170,7 +171,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
          * certainly authoritative.  If we're another client, only if we
          * ourselves have reached STARTUPDONE.
          */
-        end_flag = (LOG_COMPARE(&repth.lsn, &log_end) >= 0 &&
+        end_flag = (log_compare(&repth.lsn, &log_end) >= 0 &&
                     (f_isset(rep->flags, REP_F_MASTER) || rep->stat.st_startup_complete))
                        ? REPCTL_LOG_END
                        : 0;
@@ -286,7 +287,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         lsn = lp->ready_lsn;
-        if (LOG_COMPARE(&rp->lsn, &lsn) > 0)
+        if (log_compare(&rp->lsn, &lsn) > 0)
             lsn = rp->lsn;
 
         /*
@@ -310,7 +311,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
          * high so that we avoid re-requesting too soon and
          * end up with multiple data streams.
          */
-        if (IS_ZERO_LSN(lp->waiting_lsn))
+        if (lsn_is_zero(lp->waiting_lsn))
             lp->wait_ts = rep->max_gap;
         /*
          * If preceding log records were from the master, send the
@@ -374,9 +375,9 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
     uint8_t *p, *ep;
 
     memset(&logrec, 0, sizeof(logrec));
-    ZERO_LSN(next_new_lsn);
-    ZERO_LSN(save_lsn);
-    ZERO_LSN(tmp_lsn);
+    lsn_set_zero(&next_new_lsn);
+    lsn_set_zero(&save_lsn);
+    lsn_set_zero(&tmp_lsn);
     /*
      * We're going to be modifying the rp LSN contents so make
      * our own private copy to play with.
@@ -427,7 +428,7 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
          * record is a dup and the next_new_lsn we are waiting for.
          * Skip log records until we catch up with next_new_lsn.
          */
-        if (is_dup && LOG_COMPARE(&tmprp.lsn, &next_new_lsn) < 0) {
+        if (is_dup && log_compare(&tmprp.lsn, &next_new_lsn) < 0) {
             VPRINT(env, (env, DB_VERB_REP_MISC, "log_split: Skip dup LSN [%lu][%lu]",
                          (unsigned long)tmprp.lsn.file, (unsigned long)tmprp.lsn.offset));
             continue;
@@ -504,7 +505,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
-    ZERO_LSN(lr_args.endlsn);
+    lsn_set_zero(&lr_args.endlsn);
 
     if (rec != NULL && rec->size != 0) {
         if (rp->rep_version < DB_REPVERSION_47)
@@ -578,7 +579,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
                 ret = 0;
             goto err;
         }
-        if (LOG_COMPARE(&firstlsn, &rp->lsn) > 0) {
+        if (log_compare(&firstlsn, &rp->lsn) > 0) {
             /* Case 3 */
             if (f_isset(rep->flags, REP_F_CLIENT)) {
                 ret = DB_NOTFOUND;
@@ -644,7 +645,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
                 ret = 0;
             break;
         }
-        if (LOG_COMPARE(&repth.lsn, &lr_args.endlsn) >= 0)
+        if (log_compare(&repth.lsn, &lr_args.endlsn) >= 0)
             break;
         if (repth.lsn.file != oldfilelsn.file) {
             ret = __logc_version(logc, &nf_args.version);
@@ -744,7 +745,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
      * Check if we need to ask for the gap.
      * We ask for the gap if:
      *	We are forced to with gapflags.
-     *	If max_wait_lsn is ZERO_LSN - we've never asked for
+     *	If max_wait_lsn is lsn_set_zero - we've never asked for
      *	  records before.
      *	If we asked for a single record and received it.
      *
@@ -752,14 +753,14 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
      * send an ALL_REQ.  This is primarily used by REP_REREQUEST when
      * an ALL_REQ was not able to be fulfilled by another client.
      */
-    if (fld_isset(gapflags, (REP_GAP_FORCE | REP_GAP_REREQUEST)) || IS_ZERO_LSN(lp->max_wait_lsn) ||
-        (lsnp != NULL && LOG_COMPARE(lsnp, &lp->max_wait_lsn) == 0)) {
+    if (fld_isset(gapflags, (REP_GAP_FORCE | REP_GAP_REREQUEST)) || lsn_is_zero(lp->max_wait_lsn) ||
+        (lsnp != NULL && log_compare(lsnp, &lp->max_wait_lsn) == 0)) {
         lp->max_wait_lsn = lp->waiting_lsn;
         /*
          * In SYNC_LOG, make sure max_wait_lsn is set to avoid sending
          * an ALL_REQ that could create an unnecessary dual data stream.
          */
-        if (rep->sync_state == SYNC_LOG && IS_ZERO_LSN(lp->max_wait_lsn))
+        if (rep->sync_state == SYNC_LOG && lsn_is_zero(lp->max_wait_lsn))
             lp->max_wait_lsn = rep->last_lsn;
         /*
          * If we are forcing a gap, we need to send a max_wait_lsn
@@ -769,15 +770,15 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
          * internal init, it should be our ending LSN.
          */
         if (fld_isset(gapflags, REP_GAP_FORCE)) {
-            if (LOG_COMPARE(&lp->max_wait_lsn, lsnp) <= 0) {
+            if (log_compare(&lp->max_wait_lsn, lsnp) <= 0) {
                 if (rep->sync_state == SYNC_LOG) {
-                    DB_ASSERT(env, LOG_COMPARE(lsnp, &rep->last_lsn) <= 0);
+                    DB_ASSERT(env, log_compare(lsnp, &rep->last_lsn) <= 0);
                     lp->max_wait_lsn = rep->last_lsn;
                 } else
-                    ZERO_LSN(lp->max_wait_lsn);
+                    lsn_set_zero(&lp->max_wait_lsn);
             }
         }
-        if (IS_ZERO_LSN(lp->max_wait_lsn))
+        if (lsn_is_zero(lp->max_wait_lsn))
             type = REP_ALL_REQ;
         memset(&max_lsn_dbt, 0, sizeof(max_lsn_dbt));
         lr_args.endlsn = lp->max_wait_lsn;
@@ -834,7 +835,7 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
         goto err;
 
     REP_SYSTEM_LOCK(env);
-    ZERO_LSN(rep->first_lsn);
+    lsn_set_zero(&rep->first_lsn);
 
     if (rep->originfo_off != INVALID_ROFF) {
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)

@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/fop.h"
@@ -77,8 +78,8 @@ char *argv[];
     dbenv = NULL;
     env = NULL;
     logc = NULL;
-    ZERO_LSN(start);
-    ZERO_LSN(stop);
+    lsn_set_zero(&start);
+    lsn_set_zero(&stop);
     exitval = nflag = rflag = repflag = 0;
     data_len = home = passwd = NULL;
 
@@ -217,7 +218,7 @@ char *argv[];
         goto err;
     }
 
-    if (IS_ZERO_LSN(start)) {
+    if (lsn_is_zero(start)) {
         memset(&keydbt, 0, sizeof(keydbt));
         logcflag = rflag ? DB_PREV : DB_NEXT;
     } else {
@@ -236,7 +237,7 @@ char *argv[];
         version = DB_LOGVERSION;
     else
         version = 0;
-    ZERO_LSN(verslsn);
+    lsn_set_zero(&verslsn);
 
     /* Initialize print callbacks if repflag. */
     if (repflag && (ret = env_init_print(env, version, &dtab)) != 0) {
@@ -260,8 +261,8 @@ char *argv[];
         /*
          * We may have reached the end of the range we're displaying.
          */
-        if (!IS_ZERO_LSN(stop)) {
-            cmp = LOG_COMPARE(&key, &stop);
+        if (!lsn_is_zero(stop)) {
+            cmp = log_compare(&key, &stop);
             if ((rflag && cmp < 0) || (!rflag && cmp > 0))
                 break;
         }

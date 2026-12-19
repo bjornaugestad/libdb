@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -626,7 +627,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             if (ret == 0)
                 lp->max_perm_lsn = perm_lsn;
             else if (ret == DB_NOTFOUND)
-                INIT_LSN(lp->max_perm_lsn);
+                lsn_set_init(&lp->max_perm_lsn);
             else
                 goto errunlock;
 
@@ -1253,7 +1254,7 @@ static int __rep_restore_prepared(ENV *env)
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
-    if (IS_ZERO_LSN(rep->max_prep_lsn)) {
+    if (lsn_is_zero(rep->max_prep_lsn)) {
         VPRINT(env, (env, DB_VERB_REP_MISC, "restore_prep: No prepares. Skip."));
         return 0;
     }
@@ -1261,8 +1262,8 @@ static int __rep_restore_prepared(ENV *env)
     __txn_ckp_args *ckp_args = NULL;
     __txn_prepare_args *prep_args = NULL;
     __txn_regop_args *regop_args = NULL;
-    ZERO_LSN(ckp_lsn);
-    ZERO_LSN(lsn);
+    lsn_set_zero(&ckp_lsn);
+    lsn_set_zero(&lsn);
 
     ret = __log_cursor(env, &logc);
     if (ret != 0)
@@ -1284,7 +1285,7 @@ static int __rep_restore_prepared(ENV *env)
      */
     if (rep->max_prep_lsn.file < lsn.file) {
         VPRINT(env, (env, DB_VERB_REP_MISC, "restore_prep: Prepare resolved. Skip"));
-        ZERO_LSN(rep->max_prep_lsn);
+        lsn_set_zero(&rep->max_prep_lsn);
         goto done;
     }
     /*
@@ -1391,7 +1392,7 @@ static int __rep_restore_prepared(ENV *env)
      * were isolated, this should be safe.
      */
     f_set(&(env->env_lg_handle)->flags, DBLOG_RECOVER);
-    for (ret = __logc_get(logc, &lsn, &rec, DB_LAST); ret == 0 && LOG_COMPARE(&lsn, &ckp_lsn) > 0;
+    for (ret = __logc_get(logc, &lsn, &rec, DB_LAST); ret == 0 && log_compare(&lsn, &ckp_lsn) > 0;
          ret = __logc_get(logc, &lsn, &rec, DB_PREV)) {
         LOGCOPY_32(env, &rectype, rec.data);
         switch (rectype) {
@@ -2130,7 +2131,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * synchronize until the next time the master changes.
      */
     f_clear(&rep->flags, REP_F_DELAY);
-    if (IS_ZERO_LSN(lsn) && !fld_isset(rep->config, REP_C_AUTOINIT)) {
+    if (lsn_is_zero(lsn) && !fld_isset(rep->config, REP_C_AUTOINIT)) {
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
         CLR_RECOVERY_SETTINGS(rep);
         ret = DB_REP_JOIN_FAILURE;
@@ -2144,7 +2145,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * internal init.  So, send the type of message now that
      * __rep_new_master delayed sending.
      */
-    if (IS_ZERO_LSN(lsn)) {
+    if (lsn_is_zero(lsn)) {
         DB_ASSERT(env, rep->sync_state == SYNC_UPDATE);
         type = REP_UPDATE_REQ;
         repflags = 0;
@@ -2406,7 +2407,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
             goto out;
         }
 
-        if (LOG_COMPARE(&commit_info->lsn, &lsn) > 0) {
+        if (log_compare(&commit_info->lsn, &lsn) > 0) {
             /*
              * We haven't yet gotten the LSN of interest, but we can
              * expect it soon; so wait for it.
@@ -2417,7 +2418,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
             goto out;
         }
 
-        if (LOG_COMPARE(&commit_info->lsn, &hist.lsn) >= 0) {
+        if (log_compare(&commit_info->lsn, &hist.lsn) >= 0) {
             /*
              * The LSN of interest is in the past, but within the
              * range claimed for this gen.  Success!  (We have read
@@ -2514,8 +2515,8 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
          * the subsequent gen.  All we have to do is see if the LSN is
          * in range.
          */
-        if (LOG_COMPARE(&commit_info->lsn, &hist.lsn) >= 0 &&
-            LOG_COMPARE(&commit_info->lsn, &hist2.lsn) < 0)
+        if (log_compare(&commit_info->lsn, &hist.lsn) >= 0 &&
+            log_compare(&commit_info->lsn, &hist2.lsn) < 0)
             ret = 0;
         else
             ret = DB_NOTFOUND;
@@ -2526,7 +2527,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
          * up yet, so we can wait for it.  Otherwise, it must have been
          * part of a generation that got lost in a roll-back.
          */
-        if (f_isset(rep->flags, REP_F_CLIENT) && LOG_COMPARE(&commit_info->lsn, &lsn) > 0) {
+        if (f_isset(rep->flags, REP_F_CLIENT) && log_compare(&commit_info->lsn, &lsn) > 0) {
             reasonp->why = AWAIT_GEN;
             reasonp->u.gen = commit_info->gen;
             return DB_TIMEOUT;
@@ -2566,7 +2567,7 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
     /* Simply return cached info, if we already have it. */
     uint32_t desired_gen = flags == DB_SET ? gen : gen + 1;
     REP_SYSTEM_LOCK(env);
-    if (rep->gen == desired_gen && !IS_ZERO_LSN(rep->gen_base_lsn)) {
+    if (rep->gen == desired_gen && !lsn_is_zero(rep->gen_base_lsn)) {
         gen_infop->lsn = rep->gen_base_lsn;
         gen_infop->envid = rep->master_envid;
         goto unlock;

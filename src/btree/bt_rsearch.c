@@ -43,6 +43,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -379,7 +380,7 @@ int __bam_adjust(DBC *dbc, int32_t adjust)
                                              page_get_pgno(h) == root_pgno ? CAD_UPDATEROOT : 0)) != 0)
                     return ret;
             } else
-                LSN_NOT_LOGGED((*page_lsn_ref(h)));
+                lsn_set_not_logged(page_lsn_ref(h));
 
             if (page_get_type(h) == P_IBTREE)
                 get_binternal(dbp, h, epg->indx)->nrecs += adjust;

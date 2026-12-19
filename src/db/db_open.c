@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
@@ -467,7 +468,7 @@ lsn_retry:
                 swapped = 1;
                 goto lsn_retry;
             }
-            if (!IS_REP_CLIENT(env) && !IS_NOT_LOGGED_LSN(swap_lsn) && !IS_ZERO_LSN(swap_lsn))
+            if (!IS_REP_CLIENT(env) && !lsn_is_not_logged(swap_lsn) && !lsn_is_zero(swap_lsn))
                 /* Need to do check. */
                 ret = __log_check_page_lsn(env, dbp, &swap_lsn);
         }

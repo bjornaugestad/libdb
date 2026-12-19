@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 #include "dbinc/db_upgrade.h"
@@ -168,7 +169,7 @@ int __ham_31_hashmeta(DB *dbp __attribute__((unused)), char *real_name __attribu
     newmeta->dbmeta.flags = oldmeta->dbmeta.flags;
     newmeta->dbmeta.record_count = 0;
     newmeta->dbmeta.key_count = 0;
-    ZERO_LSN(newmeta->dbmeta.unused3);
+    lsn_set_zero(&newmeta->dbmeta.unused3);
 
     /* Update the version. */
     newmeta->dbmeta.version = 7;

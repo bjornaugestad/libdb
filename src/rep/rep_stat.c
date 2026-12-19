@@ -15,6 +15,7 @@
 #include <stdbool.h>
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
@@ -293,8 +294,8 @@ static int __rep_stat(ENV *env, DB_REP_STAT **statp, uint32_t flags)
             stats->st_next_lsn = lp->lsn;
             LOG_SYSTEM_UNLOCK(env);
         } else
-            ZERO_LSN(stats->st_next_lsn);
-        ZERO_LSN(stats->st_waiting_lsn);
+            lsn_set_zero(&stats->st_next_lsn);
+        lsn_set_zero(&stats->st_waiting_lsn);
         stats->st_max_lease_sec = 0;
         stats->st_max_lease_usec = 0;
     }

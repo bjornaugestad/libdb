@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
@@ -445,7 +446,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         pgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
             return ret;
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
         __bam_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->root = 1;
         meta->dbmeta.last_pgno = 1;
@@ -463,7 +464,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
             goto err;
         page_init(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
                dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE);
-        LSN_NOT_LOGGED(root->lsn);
+        lsn_set_not_logged(&root->lsn);
         ret = __db_log_page(dbp, txn, &root->lsn, pgno, root);
         if (ret != 0)
             goto err;
@@ -495,7 +496,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         if (ret != 0)
             return ret;
         meta = (BTMETA *)buf;
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
         __bam_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->root = 1;
         meta->dbmeta.last_pgno = 1;
@@ -514,7 +515,7 @@ int __bam_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         root = (PAGE *)buf;
         page_init(root, dbp->pgsize, 1, PGNO_INVALID, PGNO_INVALID, LEAFLEVEL,
                dbp->type == DB_RECNO ? P_LRECNO : P_LBTREE);
-        LSN_NOT_LOGGED(root->lsn);
+        lsn_set_not_logged(&root->lsn);
         ret = __db_pgout(dbp->dbenv, root->pgno, root, &pdbt);
         if (ret != 0)
             goto err;

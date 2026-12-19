@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/txn.h"
@@ -33,7 +34,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
     /*
      * Find the last checkpoint in the log.
      */
-    ZERO_LSN(last_ckp);
+    lsn_set_zero(&last_ckp);
     if (env_logging_on(env)) {
         /*
          * The log system has already walked through the last
@@ -47,7 +48,7 @@ static int __txn_init(ENV *env, DB_TXNMGR *mgr)
          * If that didn't work, look backwards from the beginning of
          * the last log file until we find the last checkpoint.
          */
-        if (IS_ZERO_LSN(last_ckp) && (ret = __txn_findlastckp(env, &last_ckp, NULL)) != 0)
+        if (lsn_is_zero(last_ckp) && (ret = __txn_findlastckp(env, &last_ckp, NULL)) != 0)
             return ret;
     }
 
@@ -206,7 +207,7 @@ int __txn_findlastckp(ENV *env, DB_LSN *lsnp, DB_LSN *max_lsn)
     int ret, t_ret;
     uint32_t rectype;
 
-    ZERO_LSN(*lsnp);
+    lsn_set_zero(lsnp);
 
     ret = __log_cursor(env, &logc);
     if (ret != 0)
@@ -462,7 +463,7 @@ int __txn_oldest_reader(ENV *env, DB_LSN *lsnp)
 
     TXN_SYSTEM_LOCK(env);
     SH_TAILQ_FOREACH(td, &region->active_txn, links, __txn_detail)
-    if (LOG_COMPARE(&td->read_lsn, &old_lsn) < 0)
+    if (log_compare(&td->read_lsn, &old_lsn) < 0)
         old_lsn = td->read_lsn;
 
     *lsnp = old_lsn;

@@ -17,6 +17,7 @@
  */
 #include "db_config.h"
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
@@ -365,7 +366,7 @@ static int __lv_lsn_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
     memcpy(&lsn1, dbt1->data, sizeof(DB_LSN));
     memcpy(&lsn2, dbt2->data, sizeof(DB_LSN));
 
-    return (LOG_COMPARE(&lsn1, &lsn2));
+    return (log_compare(&lsn1, &lsn2));
 }
 
 /*
@@ -1355,7 +1356,7 @@ static int __lv_txnrgns_lsn_cmp(DB *db, const DBT *d1, const DBT *d2)
     memcpy(&r1, d1->data, d1->size);
     memcpy(&r2, d2->data, d2->size);
 
-    return (LOG_COMPARE(&(r1.end), &(r2.end)));
+    return (log_compare(&(r1.end), &(r2.end)));
 }
 
 /*
@@ -1466,7 +1467,7 @@ int __add_txnrange(
          */
         BDBOP(__dbc_get(csr, &key, &data, DB_SET));
         ptr = (struct __lv_txnrange *)data.data;
-        DB_ASSERT(lvinfo->dbenv->env, IS_ZERO_LSN(ptr->begin));
+        DB_ASSERT(lvinfo->dbenv->env, lsn_is_zero(ptr->begin));
         ptr->begin = lsn;
         BDBOP(__dbc_put(csr, &key, &data, DB_CURRENT));
     }
@@ -1534,7 +1535,7 @@ int __txn_started(DB_LOG_VRFY_INFO *lvinfo, DB_LSN lsn, uint32_t txnid, int *res
     BDBOP(__dbc_get(csr, &key, &data, DB_SET));
     for (; ret == 0; ret = __dbc_get(csr, &key, &data, DB_NEXT_DUP)) {
         ptr = (struct __lv_txnrange *)data.data;
-        if (LOG_COMPARE(&lsn, &(ptr->begin)) > 0 && LOG_COMPARE(&lsn, &(ptr->end)) <= 0) {
+        if (log_compare(&lsn, &(ptr->begin)) > 0 && log_compare(&lsn, &(ptr->end)) <= 0) {
             *res = 1;
             break;
         }
@@ -1687,8 +1688,8 @@ int __is_ancestor_txn(DB_LOG_VRFY_INFO *lvinfo, uint32_t ptxnid, uint32_t txnid,
         for (; ret == 0; ret = __dbc_get(csr, &key, &data, DB_NEXT_DUP)) {
             DB_ASSERT(pdb->env, sizeof(tr) == data.size);
             memcpy(&tr, data.data, data.size);
-            if (tr.ptxnid > 0 && LOG_COMPARE(&lsn, &(tr.begin)) >= 0 &&
-                LOG_COMPARE(&lsn, &(tr.end)) <= 0)
+            if (tr.ptxnid > 0 && log_compare(&lsn, &(tr.begin)) >= 0 &&
+                log_compare(&lsn, &(tr.end)) <= 0)
                 break;
         }
 

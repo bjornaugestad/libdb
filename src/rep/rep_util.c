@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
@@ -327,7 +328,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     memset(&ocntrl, 0, sizeof(ocntrl));
     memset(&cntrl46, 0, sizeof(cntrl46));
     if (lsnp == NULL)
-        ZERO_LSN(cntrl.lsn);
+        lsn_set_zero(&cntrl.lsn);
     else
         cntrl.lsn = *lsnp;
     /*
@@ -414,7 +415,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     /*
      * If DB_REP_PERMANENT is set, the LSN better be non-zero.
      */
-    DB_ASSERT(env, !fld_isset(myflags, DB_REP_PERMANENT) || !IS_ZERO_LSN(cntrl.lsn));
+    DB_ASSERT(env, !fld_isset(myflags, DB_REP_PERMANENT) || !lsn_is_zero(cntrl.lsn));
 
     /*
      * If we're talking to an old version, send an old control structure.
@@ -602,10 +603,10 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
             return DB_RUNRECOVERY;
         __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
         lp->wait_ts = rep->request_gap;
-        ZERO_LSN(lp->verify_lsn);
-        ZERO_LSN(lp->prev_ckp);
-        ZERO_LSN(lp->waiting_lsn);
-        ZERO_LSN(lp->max_wait_lsn);
+        lsn_set_zero(&lp->verify_lsn);
+        lsn_set_zero(&lp->prev_ckp);
+        lsn_set_zero(&lp->waiting_lsn);
+        lsn_set_zero(&lp->max_wait_lsn);
         /*
          * Open if we need to, in preparation for the truncate
          * we'll do in a moment.
@@ -699,7 +700,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * If there wasn't a change, we might still have some
          * catching up or verification to do.
          */
-        if (do_req && (rep->sync_state != SYNC_OFF || LOG_COMPARE(&lsn, &cntrl->lsn) < 0)) {
+        if (do_req && (rep->sync_state != SYNC_OFF || log_compare(&lsn, &cntrl->lsn) < 0)) {
             ret = __rep_resend_req(env, 0);
             if (ret != 0)
                 RPRINT(env, (env, DB_VERB_REP_MISC, "resend_req ret is %lu", (unsigned long)ret));
@@ -728,7 +729,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
      * the master is not, then we just need to request all the log
      * records from the master.
      */
-    if (IS_INIT_LSN(lsn) || IS_ZERO_LSN(lsn)) {
+    if (lsn_is_init(lsn) || lsn_is_zero(lsn)) {
         ret = __rep_newmaster_empty(env, eid);
         if (ret != 0)
             goto err;
@@ -807,10 +808,10 @@ notfound:
      */
     RPRINT(env, (env, DB_VERB_REP_MISC, "No commit or ckp found.  Truncate log."));
     if (lp->db_log_inmemory) {
-        ZERO_LSN(lsn);
+        lsn_set_zero(&lsn);
         ret = __log_zero(env, &lsn);
     } else {
-        INIT_LSN(lsn);
+        lsn_set_init(&lsn);
         ret = __log_vtruncate(env, &lsn, &lsn, NULL);
     }
     if (ret != 0 && ret != DB_NOTFOUND)
@@ -975,7 +976,7 @@ static int __rep_show_progress(ENV *env, const char *which, int mins)
     RPRINT(env, (env, DB_VERB_REP_SYNC, WAITING_ARGS));
 
     if (lp == NULL)
-        ZERO_LSN(ready_lsn);
+        lsn_set_zero(&ready_lsn);
     else {
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
@@ -2292,7 +2293,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
     switch (goal->why) {
     case AWAIT_LSN:
         /* Have we reached our goal LSN? */
-        if (LOG_COMPARE(&lp->max_perm_lsn, &goal->u.lsn) >= 0)
+        if (log_compare(&lp->max_perm_lsn, &goal->u.lsn) >= 0)
             ret = 0;
         break;
     case AWAIT_HISTORY:
@@ -2306,7 +2307,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
          * of transactions we have to plow through should almost never
          * be more than 1.
          */
-        if (LOG_COMPARE(&lp->max_perm_lsn, &goal->u.lsn) > 0)
+        if (log_compare(&lp->max_perm_lsn, &goal->u.lsn) > 0)
             ret = 0;
         break;
     case AWAIT_GEN:

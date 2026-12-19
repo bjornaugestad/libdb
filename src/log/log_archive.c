@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/log.h"
@@ -131,7 +132,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
         if (ret != 0)
             goto err;
 #ifdef UMRW
-        ZERO_LSN(stable_lsn);
+        lsn_set_zero(&stable_lsn);
 #endif
         ret = __logc_get(logc, &stable_lsn, &rec, DB_LAST);
         if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
@@ -264,13 +265,13 @@ int __log_get_stable_lsn(ENV *env, DB_LSN *stable_lsn, int group_wide)
          * is found.  Instead of checking the return value, we
          * check to see if the return LSN has been filled in.
          */
-        if (IS_ZERO_LSN(*stable_lsn) && (ret = __txn_findlastckp(env, stable_lsn, NULL)) != 0)
+        if (lsn_is_zero(*stable_lsn) && (ret = __txn_findlastckp(env, stable_lsn, NULL)) != 0)
             goto err;
         /*
          * If the LSN has not been filled in return DB_NOTFOUND
          * so that the caller knows it may be done.
          */
-        if (IS_ZERO_LSN(*stable_lsn)) {
+        if (lsn_is_zero(*stable_lsn)) {
             ret = DB_NOTFOUND;
             goto err;
         }

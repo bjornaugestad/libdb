@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -37,13 +38,13 @@ int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
     lsnrg = ret = timerg = 0;
     const char *phome = NULL;
 
-    if (!IS_ZERO_LSN(lvconfig->start_lsn) || !IS_ZERO_LSN(lvconfig->end_lsn))
+    if (!lsn_is_zero(lvconfig->start_lsn) || !lsn_is_zero(lvconfig->end_lsn))
         lsnrg = 1;
     if (lvconfig->start_time != 0 || lvconfig->end_time != 0)
         timerg = 1;
 
-    if ((!IS_ZERO_LSN(lvconfig->start_lsn) && lvconfig->start_time != 0) ||
-        (!IS_ZERO_LSN(lvconfig->end_lsn) && lvconfig->end_time != 0) || (lsnrg && timerg)) {
+    if ((!lsn_is_zero(lvconfig->start_lsn) && lvconfig->start_time != 0) ||
+        (!lsn_is_zero(lvconfig->end_lsn) && lvconfig->end_time != 0) || (lsnrg && timerg)) {
         __db_errx(dbenv->env,
                   DB_STR("2501", "Set either an lsn range or a time range to verify logs "
                                  "in the range, don't mix time and lsn."));
@@ -86,7 +87,7 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
     memset(&dtab, 0, sizeof(dtab));
     memset(&data, 0, sizeof(data));
     version = newversion = 0;
-    ZERO_LSN(verslsn);
+    lsn_set_zero(&verslsn);
     memset(&start, 0, sizeof(DB_LSN));
     memset(&start2, 0, sizeof(DB_LSN));
     memset(&stop, 0, sizeof(DB_LSN));
@@ -119,7 +120,7 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
 
     /* Only scan the range that we want to verify. */
     if (fwdscroll) {
-        if (IS_ZERO_LSN(stop)) {
+        if (lsn_is_zero(stop)) {
             logcflag = DB_LAST;
             key.file = key.offset = 0;
         } else {
@@ -137,7 +138,7 @@ vrfyscroll:
      * correct version right away.
      */
     version = 0;
-    ZERO_LSN(verslsn);
+    lsn_set_zero(&verslsn);
 
     /*
      * In the log verification config struct, start_lsn and end_lsn have
@@ -152,7 +153,7 @@ vrfyscroll:
         ((DB_LOG_VERIFY_CONFIG *)lvconfig)->end_lsn = stop = stop2;
     }
 
-    if (IS_ZERO_LSN(start)) {
+    if (lsn_is_zero(start)) {
         logcflag = DB_FIRST;
         key.file = key.offset = 0;
     } else {
@@ -183,13 +184,13 @@ startscroll:
         /*
          * We may have reached beyond the range we're verifying.
          */
-        if (!fwdscroll && !IS_ZERO_LSN(stop)) {
-            cmp = LOG_COMPARE(&key, &stop);
+        if (!fwdscroll && !lsn_is_zero(stop)) {
+            cmp = log_compare(&key, &stop);
             if (cmp > 0)
                 break;
         }
-        if (fwdscroll && !IS_ZERO_LSN(start)) {
-            cmp = LOG_COMPARE(&key, &start);
+        if (fwdscroll && !lsn_is_zero(start)) {
+            cmp = log_compare(&key, &start);
             if (cmp < 0)
                 break;
         }

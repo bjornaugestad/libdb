@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/heap.h"
@@ -357,7 +358,7 @@ start:
                                      page_lsn_ref(cp->page))) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+        lsn_set_not_logged(page_lsn_ref(cp->page));
 
     ret = __heap_ditem(dbc, cp->page, cp->indx, size);
     if (ret != 0)
@@ -1056,7 +1057,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
         ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
         if (ret != 0)
             goto err;
@@ -1091,7 +1092,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                                              &log_dbt, page_lsn_ref(cp->page))) != 0)
                     goto err;
             } else
-                LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+                lsn_set_not_logged(page_lsn_ref(cp->page));
 
             ((HEAPSPLITHDR *)old_hdr)->nextpg = next_rid.pgno;
             ((HEAPSPLITHDR *)old_hdr)->nextindx = next_rid.indx;
@@ -1102,7 +1103,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                                              &log_dbt, page_lsn_ref(cp->page))) != 0)
                     goto err;
             } else
-                LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+                lsn_set_not_logged(page_lsn_ref(cp->page));
 
             DISCARD(dbc, cp->page, cp->lock, 1, ret);
 
@@ -1161,7 +1162,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
         ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data);
         if (ret != 0)
             goto err;
@@ -1240,7 +1241,7 @@ next_pg:
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
 
         ((HEAPSPLITHDR *)old_hdr)->nextpg = next_rid.pgno;
         ((HEAPSPLITHDR *)old_hdr)->nextindx = next_rid.indx;
@@ -1251,7 +1252,7 @@ next_pg:
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
 
         DISCARD(dbc, cp->page, cp->lock, 1, ret);
     }
@@ -1321,7 +1322,7 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
         ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
         if (ret != 0)
             goto err;
@@ -1375,7 +1376,7 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
         ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data);
         if (ret != 0)
             goto err;
@@ -1443,7 +1444,7 @@ next_pg:
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
 
         ((HEAPSPLITHDR *)old_hdr)->nextpg = next_rid.pgno;
         ((HEAPSPLITHDR *)old_hdr)->nextindx = next_rid.indx;
@@ -1454,7 +1455,7 @@ next_pg:
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
 
         DISCARD(dbc, cp->page, cp->lock, 1, ret);
     }
@@ -1625,7 +1626,7 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
                                      page_lsn_ref(cp->page))) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+        lsn_set_not_logged(page_lsn_ref(cp->page));
 
     ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
     if (ret != 0)
@@ -1940,7 +1941,7 @@ pg_err:
             ret = __heap_pg_alloc_log(dbp, dbc->txn, dbmeta_lsn_ref(meta), 0, dbmeta_lsn_ref(meta), meta_pgno,
                                       data_pgno, (uint32_t)P_HEAP, meta->last_pgno);
         else
-            LSN_NOT_LOGGED((*dbmeta_lsn_ref(meta)));
+            lsn_set_not_logged(dbmeta_lsn_ref(meta));
 
         /*
          * We may have created a page earlier with a larger page number
@@ -2061,7 +2062,7 @@ int __heap_append(DBC *dbc, DBT *key, DBT *data)
             0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+        lsn_set_not_logged(page_lsn_ref(cp->page));
 
     ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, data_size, &tmp_dbt, data);
     if (ret != 0)
@@ -2229,7 +2230,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
                                          page_lsn_ref(cp->page))) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+            lsn_set_not_logged(page_lsn_ref(cp->page));
 
         ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, size, &hdr_dbt, &t_data);
         if (ret != 0)

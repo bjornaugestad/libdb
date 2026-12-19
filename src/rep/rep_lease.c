@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
 
 static void __rep_find_entry(ENV *, REP *, int, REP_LEASE_ENTRY **);
@@ -144,7 +145,7 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
         le->eid = DB_EID_INVALID;
         timespecclear(&le->start_time);
         timespecclear(&le->end_time);
-        ZERO_LSN(le->lease_lsn);
+        lsn_set_zero(&le->lease_lsn);
     }
     return 0;
 }
@@ -201,7 +202,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * sometimes possible when a failed lease check resends
      * the last permanent record.
      */
-    if (LOG_COMPARE(&rp->lsn, &le->lease_lsn) > 0) {
+    if (log_compare(&rp->lsn, &le->lease_lsn) > 0) {
         le->lease_lsn = rp->lsn;
         VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_grant: eid %d, lease_lsn [%lu][%lu]", le->eid,
                      (unsigned long)le->lease_lsn.file, (unsigned long)le->lease_lsn.offset));
@@ -296,7 +297,7 @@ retry:
                          (unsigned long)le->end_time.tv_sec, (unsigned long)le->end_time.tv_nsec));
         }
         if (le->eid != DB_EID_INVALID && timespec_cmp(&le->end_time, &curtime) >= 0 &&
-            LOG_COMPARE(&le->lease_lsn, &lease_lsn) >= 0)
+            log_compare(&le->lease_lsn, &lease_lsn) >= 0)
             valid_leases++;
     }
     REP_SYSTEM_UNLOCK(env);

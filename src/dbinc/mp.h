@@ -11,6 +11,8 @@
 #ifndef _DB_MP_H_
 #define _DB_MP_H_
 
+#include "dbinc/db_lsn.h"
+
 #include "dbinc/atomic.h"
 
 #if defined(__cplusplus)
@@ -822,7 +824,7 @@ typedef struct __bh_sample {
 
 /*
  * Make a copy of the buffer's visible LSN, one field at a time.  We rely on the
- * 32-bit operations being atomic.  The visible_lsn starts at MAX_LSN and is
+ * 32-bit operations being atomic.  The visible_lsn starts at lsn_set_max and is
  * set during commit or abort to the current LSN.
  *
  * If we race with a commit / abort, we may see either the file or the offset
@@ -833,7 +835,7 @@ typedef struct __bh_sample {
 #define BH_VISIBLE(env, bhp, read_lsnp, vlsn)                                                      \
     (bhp->td_off == INVALID_ROFF ||                                                                \
      ((vlsn).file = VISIBLE_LSN(env, bhp)->file, (vlsn).offset = VISIBLE_LSN(env, bhp)->offset,    \
-      LOG_COMPARE((read_lsnp), &(vlsn)) >= 0))
+      log_compare((read_lsnp), &(vlsn)) >= 0))
 
 #define BH_OBSOLETE(bhp, old_lsn, vlsn)                                                            \
     (SH_CHAIN_HASNEXT(bhp, vc) ? BH_VISIBLE(env, SH_CHAIN_NEXTP(bhp, vc, __bh), &(old_lsn), vlsn)  \

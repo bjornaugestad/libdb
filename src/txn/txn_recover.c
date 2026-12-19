@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/txn.h"
 #include "dbinc/db_page.h"
@@ -85,7 +86,7 @@ int __txn_get_prepared(
     int restored, ret;
 
     *retp = 0;
-    MAX_LSN(min);
+    lsn_set_max(&min);
     DB_PREPLIST *prepp = txns;
     XID *xidp = xids;
     restored = ret = 0;
@@ -147,7 +148,7 @@ int __txn_get_prepared(
             prepp++;
         }
 
-        if (!IS_ZERO_LSN(td->begin_lsn) && LOG_COMPARE(&td->begin_lsn, &min) < 0)
+        if (!lsn_is_zero(td->begin_lsn) && log_compare(&td->begin_lsn, &min) < 0)
             min = td->begin_lsn;
 
         (*retp)++;
@@ -225,8 +226,8 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
     memset(&data, 0, sizeof(data));
     ret = __txn_getckp(env, &open_lsn);
     if (ret == 0)
-        while (!IS_ZERO_LSN(open_lsn) && (ret = __logc_get(logc, &open_lsn, &data, DB_SET)) == 0 &&
-               (force || (min != NULL && LOG_COMPARE(min, &open_lsn) < 0))) {
+        while (!lsn_is_zero(open_lsn) && (ret = __logc_get(logc, &open_lsn, &data, DB_SET)) == 0 &&
+               (force || (min != NULL && log_compare(min, &open_lsn) < 0))) {
             /* Format the log record. */
             ret = __txn_ckp_read(env, data.data, &ckp_args);
             if (ret != 0) {
@@ -258,7 +259,7 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
      *	need to start at the beginning of the log.
      * - We are forcing an openfiles and we have our ckp_lsn.
      */
-    if ((ret == DB_NOTFOUND || IS_ZERO_LSN(open_lsn)) &&
+    if ((ret == DB_NOTFOUND || lsn_is_zero(open_lsn)) &&
         (ret = __logc_get(logc, &open_lsn, &data, DB_FIRST)) != 0) {
         __db_errx(env, DB_STR("4507", "No log records"));
         goto err;

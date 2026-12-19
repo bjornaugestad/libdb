@@ -13,6 +13,8 @@
 #ifndef _DB_REP_H_
 #define _DB_REP_H_
 
+#include "dbinc/db_lsn.h"
+
 #include "dbinc/db_env.h"
 
 #include <stdatomic.h>
@@ -673,7 +675,7 @@ struct __rep_waiter {
 #define SET_GEN(g)                                                                                 \
     do {                                                                                           \
         rep->gen = (g);                                                                            \
-        ZERO_LSN(rep->gen_base_lsn);                                                               \
+        lsn_set_zero(&rep->gen_base_lsn);                                                               \
     } while (0)
 
 /*

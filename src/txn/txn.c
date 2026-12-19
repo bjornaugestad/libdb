@@ -48,6 +48,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
@@ -512,16 +513,16 @@ static int __txn_begin_int(DB_TXN *txn)
     td->txnid = id;
     dbenv->thread_id(dbenv, &td->pid, &td->tid);
 
-    ZERO_LSN(td->last_lsn);
-    ZERO_LSN(td->begin_lsn);
+    lsn_set_zero(&td->last_lsn);
+    lsn_set_zero(&td->begin_lsn);
     SH_TAILQ_INIT(&td->kids);
     if (txn->parent != NULL && !f_isset((txn->parent)->flags, TXN_FAMILY))
         td->parent = R_OFFSET(&mgr->reginfo, txn->parent->td);
     else
         td->parent = INVALID_ROFF;
     td->name = INVALID_ROFF;
-    MAX_LSN(td->read_lsn);
-    MAX_LSN(td->visible_lsn);
+    lsn_set_max(&td->read_lsn);
+    lsn_set_max(&td->visible_lsn);
     td->mvcc_ref = 0;
     td->mvcc_mtx = MUTEX_INVALID;
     /*
@@ -853,7 +854,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * (i.e. td->last_lsn).
      */
     if (txn->parent == NULL && IS_REP_MASTER(env) && IS_USING_LEASES(env) &&
-        !f_isset(txn->flags, TXN_IGNORE_LEASE) && !IS_ZERO_LSN(td->last_lsn) &&
+        !f_isset(txn->flags, TXN_IGNORE_LEASE) && !lsn_is_zero(td->last_lsn) &&
         (ret = __rep_lease_check(env, 1)) != 0) {
         DB_ASSERT(env, ret != DB_NOTFOUND);
         goto err;
@@ -913,8 +914,8 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * abort (if its parent aborts), and otherwise its parent or ultimate
      * ancestor will write synchronously.
      */
-    ZERO_LSN(token_lsn);
-    if (DBENV_LOGGING(env) && (!IS_ZERO_LSN(td->last_lsn) || txn_logs_first(txn) != NULL)) {
+    lsn_set_zero(&token_lsn);
+    if (DBENV_LOGGING(env) && (!lsn_is_zero(td->last_lsn) || txn_logs_first(txn) != NULL)) {
         if (txn->parent == NULL) {
             /*
              * We are about to free all the read locks for this
@@ -930,14 +931,14 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
             memset(&request, 0, sizeof(request));
             if (env_locking_on(env)) {
                 request.op = DB_LOCK_PUT_READ;
-                if (IS_REP_MASTER(env) && !IS_ZERO_LSN(td->last_lsn)) {
+                if (IS_REP_MASTER(env) && !lsn_is_zero(td->last_lsn)) {
                     memset(&list_dbt, 0, sizeof(list_dbt));
                     request.obj = &list_dbt;
                 }
                 ret = __lock_vec(env, txn->locker, 0, &request, 1, NULL);
             }
 
-            if (ret == 0 && !IS_ZERO_LSN(td->last_lsn)) {
+            if (ret == 0 && !lsn_is_zero(td->last_lsn)) {
                 ret = __txn_flush_fe_files(txn);
                 /*
                  * Crash point 3: read locks released, commit
@@ -962,7 +963,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
                     DB_LSN s_lsn;
 
                     DB_ASSERT(env, __log_current_lsn_int(env, &s_lsn, NULL, NULL) == 0);
-                    DB_ASSERT(env, LOG_COMPARE(&td->visible_lsn, &s_lsn) <= 0);
+                    DB_ASSERT(env, log_compare(&td->visible_lsn, &s_lsn) <= 0);
                 }
 #endif
             }
@@ -973,7 +974,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
                 goto err;
         } else {
             /* Log the commit in the parent! */
-            if (!IS_ZERO_LSN(td->last_lsn) &&
+            if (!lsn_is_zero(td->last_lsn) &&
                 (ret = __txn_child_log(env, txn->parent, &((TXN_DETAIL *)txn->parent->td)->last_lsn,
                                        0, txn->txnid, &td->last_lsn)) != 0) {
                 goto err;
@@ -1012,7 +1013,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * (i.e. td->last_lsn).
      */
     if (txn->parent == NULL && IS_REP_MASTER(env) && IS_USING_LEASES(env) &&
-        !f_isset(txn->flags, TXN_IGNORE_LEASE) && !IS_ZERO_LSN(td->last_lsn) &&
+        !f_isset(txn->flags, TXN_IGNORE_LEASE) && !lsn_is_zero(td->last_lsn) &&
         (ret = __rep_lease_check(env, 1)) != 0)
         return (__env_panic(env, ret));
 
@@ -1225,7 +1226,7 @@ int __txn_abort(DB_TXN *txn)
      * We still call txn_undo to cleanup the txn_list from our
      * children.
      */
-    if (IS_ZERO_LSN(td->last_lsn) && txn_logs_first(txn) == NULL) {
+    if (lsn_is_zero(td->last_lsn) && txn_logs_first(txn) == NULL) {
         if (txn->txn_list == NULL)
             goto done;
         else
@@ -1413,7 +1414,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     memset(&request, 0, sizeof(request));
     if (env_locking_on(env)) {
         request.op = DB_LOCK_PUT_READ;
-        if (!IS_ZERO_LSN(td->last_lsn)) {
+        if (!lsn_is_zero(td->last_lsn)) {
             memset(&list_dbt, 0, sizeof(list_dbt));
             request.obj = &list_dbt;
         }
@@ -1684,7 +1685,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     if (td->nlog_dbs != 0 && (ret = __txn_dref_fname(env, txn)) != 0 && ret != EIO)
         return (__env_panic(env, ret));
 
-    if (td->mvcc_ref != 0 && IS_MAX_LSN(td->visible_lsn)) {
+    if (td->mvcc_ref != 0 && lsn_is_max(td->visible_lsn)) {
         /*
          * Some pages were dirtied but nothing was logged.  This can
          * happen easily if we are aborting, but there are also cases
@@ -1917,7 +1918,7 @@ static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, DB_LSN *key_lsn
         f_set(&txn->flags, TXN_CHILDCOMMIT);
         ret = 0;
     }
-    if (ret == 0 && f_isset(txn->flags, TXN_CHILDCOMMIT) && IS_ZERO_LSN(*key_lsn))
+    if (ret == 0 && f_isset(txn->flags, TXN_CHILDCOMMIT) && lsn_is_zero(*key_lsn))
         ret = __db_txnlist_lsnget(env, txnlist, key_lsn, 0);
 
     return ret;
@@ -1976,7 +1977,7 @@ static int __txn_undo(DB_TXN *txn)
          lr = txn_logs_next(lr)) {
         rdbt.data = lr->data;
         rdbt.size = 0;
-        LSN_NOT_LOGGED(key_lsn);
+        lsn_set_not_logged(&key_lsn);
         ret = __txn_dispatch_undo(env, txn, &rdbt, &key_lsn, txnlist);
         if (ret != 0) {
             __db_err(env, ret, DB_STR("4536", "DB_TXN->abort: in-memory log undo failed"));
@@ -1986,10 +1987,10 @@ static int __txn_undo(DB_TXN *txn)
 
     key_lsn = ((TXN_DETAIL *)txn->td)->last_lsn;
 
-    if (!IS_ZERO_LSN(key_lsn) && (ret = __log_cursor(env, &logc)) != 0)
+    if (!lsn_is_zero(key_lsn) && (ret = __log_cursor(env, &logc)) != 0)
         goto err;
 
-    while (!IS_ZERO_LSN(key_lsn)) {
+    while (!lsn_is_zero(key_lsn)) {
         /*
          * The dispatch routine returns the lsn of the record
          * before the current one in the key_lsn argument.
@@ -2154,7 +2155,7 @@ static void __txn_set_txn_lsnp(DB_TXN *txn, DB_LSN **blsnp, DB_LSN **llsnp)
         txn = txn->parent;
 
     td = txn->td;
-    if (IS_ZERO_LSN(td->begin_lsn))
+    if (lsn_is_zero(td->begin_lsn))
         *blsnp = &td->begin_lsn;
 }
 
@@ -2184,7 +2185,7 @@ int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, u
      * transaction.  But in some cases it might be difficult for them to
      * keep track, so we don't really forbid it.
      */
-    if (IS_ZERO_LSN(commit_info.lsn))
+    if (lsn_is_zero(commit_info.lsn))
         return DB_KEYEMPTY;
 
     ENV_REQUIRES_CONFIG(env, env->env_lg_handle, "DB_ENV->txn_applied", DB_INIT_LOG);
@@ -2220,7 +2221,7 @@ static int __txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_in
 
     REGENV *renv = env->env_reginfo->primary;
 
-    if (renv->envid == commit_info->envid && LOG_COMPARE(&commit_info->lsn, &lsn) <= 0)
+    if (renv->envid == commit_info->envid && log_compare(&commit_info->lsn, &lsn) <= 0)
         return 0;
     return DB_NOTFOUND;
 }

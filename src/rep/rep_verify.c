@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
@@ -60,7 +61,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
     /* If verify_lsn of ZERO is passed in, get last log. */
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    logflag = IS_ZERO_LSN(lp->verify_lsn) ? DB_LAST : DB_SET;
+    logflag = lsn_is_zero(lp->verify_lsn) ? DB_LAST : DB_SET;
     prev_ckp = lp->prev_ckp;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
@@ -95,7 +96,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
             lp->prev_ckp = lsn;
             if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
                 return DB_RUNRECOVERY;
-            if (IS_ZERO_LSN(lsn)) {
+            if (lsn_is_zero(lsn)) {
                 /*
                  * No previous checkpoints?  The only way this
                  * is OK is if we have the entire log, all the
@@ -139,7 +140,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
          * special cases.
          */
 
-        if (!lp->db_log_inmemory && !IS_ZERO_LSN(prev_ckp)) {
+        if (!lp->db_log_inmemory && !lsn_is_zero(prev_ckp)) {
             /*
              * We previously saw a checkpoint, which means we may
              * now be about to roll back over it and lose it.  Make
@@ -219,8 +220,8 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
             f_set(&rep->flags, REP_F_ABBREVIATED);
         } else
             f_clear(&rep->flags, REP_F_ABBREVIATED);
-        ZERO_LSN(rep->first_lsn);
-        ZERO_LSN(rep->ckp_lsn);
+        lsn_set_zero(&rep->first_lsn);
+        lsn_set_zero(&rep->ckp_lsn);
         ret = 0;
     }
     master = rep->master_id;
@@ -261,8 +262,8 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
      * REP_C_AUTOINIT is configured and
      * we are recovering LOG and this LSN is in the range we need.
      */
-    if (rep->sync_state == SYNC_LOG && LOG_COMPARE(&rep->first_lsn, &rp->lsn) <= 0 &&
-        LOG_COMPARE(&rep->last_lsn, &rp->lsn) >= 0) {
+    if (rep->sync_state == SYNC_LOG && log_compare(&rep->first_lsn, &rp->lsn) <= 0 &&
+        log_compare(&rep->last_lsn, &rp->lsn) >= 0) {
         /*
          * Already locking out messages, give up.
          */
@@ -311,10 +312,10 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
      * We don't want an old or delayed VERIFY_FAIL message to throw us
      * into internal initialization when we shouldn't be.
      */
-    if ((rep->sync_state == SYNC_VERIFY && LOG_COMPARE(&rp->lsn, &lp->verify_lsn) == 0) ||
-        (rep->sync_state == SYNC_LOG && LOG_COMPARE(&rep->first_lsn, &rp->lsn) <= 0 &&
-         LOG_COMPARE(&rep->last_lsn, &rp->lsn) >= 0) ||
-        (rep->sync_state == SYNC_OFF && LOG_COMPARE(&rp->lsn, &lp->ready_lsn) >= 0)) {
+    if ((rep->sync_state == SYNC_VERIFY && log_compare(&rp->lsn, &lp->verify_lsn) == 0) ||
+        (rep->sync_state == SYNC_LOG && log_compare(&rep->first_lsn, &rp->lsn) <= 0 &&
+         log_compare(&rep->last_lsn, &rp->lsn) >= 0) ||
+        (rep->sync_state == SYNC_OFF && log_compare(&rp->lsn, &lp->ready_lsn) >= 0)) {
         /*
          * Update stats.
          */
@@ -333,8 +334,8 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
          * Do the internal init.
          */
         rep->sync_state = SYNC_UPDATE;
-        ZERO_LSN(rep->first_lsn);
-        ZERO_LSN(rep->ckp_lsn);
+        lsn_set_zero(&rep->first_lsn);
+        lsn_set_zero(&rep->ckp_lsn);
         lp->wait_ts = rep->request_gap;
         master = rep->master_id;
         REP_SYSTEM_UNLOCK(env);
@@ -441,7 +442,7 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
     }
     rollback = 0;
     while (update == 0 && (ret = __logc_get(logc, &lsn, &mylog, DB_PREV)) == 0 &&
-           LOG_COMPARE(&lsn, lsnp) > 0) {
+           log_compare(&lsn, lsnp) > 0) {
         LOGCOPY_32(env, &rectype, mylog.data);
         /*
          * Find out if we can skip recovery completely.  If we
@@ -502,7 +503,7 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
         if (ret != 0) {
             if (ret != DB_NOTFOUND)
                 goto err;
-            ZERO_LSN(last_ckp);
+            lsn_set_zero(&last_ckp);
         }
         RPRINT(env,
                (env, DB_VERB_REP_SYNC,
@@ -575,7 +576,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
             return DB_RUNRECOVERY;
         return 0;
     }
-    ZERO_LSN(lp->verify_lsn);
+    lsn_set_zero(&lp->verify_lsn);
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
 
@@ -626,13 +627,13 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     lp->ready_lsn = trunclsn;
-    ZERO_LSN(lp->waiting_lsn);
-    ZERO_LSN(lp->max_wait_lsn);
+    lsn_set_zero(&lp->waiting_lsn);
+    lsn_set_zero(&lp->max_wait_lsn);
     lp->max_perm_lsn = *reclsnp;
     lp->wait_ts = rep->request_gap;
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
-    ZERO_LSN(lp->verify_lsn);
-    ZERO_LSN(lp->prev_ckp);
+    lsn_set_zero(&lp->verify_lsn);
+    lsn_set_zero(&lp->prev_ckp);
 
     /*
      * Discard any log records we have queued;  we're about to re-request

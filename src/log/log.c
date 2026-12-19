@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
@@ -108,7 +109,7 @@ int __log_open(ENV *env)
          * If we haven't written any log files, write the first one
          * so that checkpoint gets a valid ckp_lsn value.
          */
-        if (IS_INIT_LSN(lp->lsn) && (ret = __log_newfile(dblp, NULL, 0, 0)) != 0)
+        if (lsn_is_init(lp->lsn) && (ret = __log_newfile(dblp, NULL, 0, 0)) != 0)
             goto err;
 
         /*
@@ -224,22 +225,22 @@ static int __log_init(ENV *env, DB_LOG *dblp)
     lp->free_fids = lp->free_fids_alloced = 0;
 
     /* Initialize LOG LSNs. */
-    INIT_LSN(lp->lsn);
-    INIT_LSN(lp->t_lsn);
+    lsn_set_init(&lp->lsn);
+    lsn_set_init(&lp->t_lsn);
 
     /*
      * It's possible to be waiting for an LSN of [1][0], if a replication
      * client gets the first log record out of order.  An LSN of [0][0]
      * signifies that we're not waiting.
      */
-    ZERO_LSN(lp->waiting_lsn);
+    lsn_set_zero(&lp->waiting_lsn);
 
     /*
      * Log makes note of the fact that it ran into a checkpoint on
      * startup if it did so, as a recovery optimization.  A zero
      * LSN signifies that it hasn't found one [yet].
      */
-    ZERO_LSN(lp->cached_ckp_lsn);
+    lsn_set_zero(&lp->cached_ckp_lsn);
 
     if ((ret = __mutex_alloc(env, MTX_LOG_FILENAME, 0, &lp->mtx_filelist)) != 0)
         return ret;
@@ -1117,13 +1118,13 @@ int __log_vtruncate(ENV *env, DB_LSN *lsn, DB_LSN *ckplsn, DB_LSN *trunclsn)
      */
     if ((lp->mtx_flush) != MUTEX_INVALID && mutex_lock(env, lp->mtx_flush, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    if (LOG_COMPARE(&lp->s_lsn, lsn) > 0)
+    if (log_compare(&lp->s_lsn, lsn) > 0)
         lp->s_lsn = lp->lsn;
     if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
         return DB_RUNRECOVERY;
 
     /* Initialize the in-region buffer to a pristine state. */
-    ZERO_LSN(lp->f_lsn);
+    lsn_set_zero(&lp->f_lsn);
     lp->w_off = lp->lsn.offset;
 
     if (trunclsn != NULL)
@@ -1210,8 +1211,8 @@ int __log_zero(ENV *env, DB_LSN *from_lsn)
 
     dblp = env->env_lg_handle;
     lp = (LOG *)dblp->reginfo.primary;
-    DB_ASSERT(env, LOG_COMPARE(from_lsn, &lp->lsn) <= 0);
-    if (LOG_COMPARE(from_lsn, &lp->lsn) > 0) {
+    DB_ASSERT(env, log_compare(from_lsn, &lp->lsn) <= 0);
+    if (log_compare(from_lsn, &lp->lsn) > 0) {
         __db_errx(env, DB_STR("2534", "Warning: truncating to point beyond end of log"));
         return 0;
     }
@@ -1413,7 +1414,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
         active_lsn.offset = 0;
 
         /* If we didn't make any progress, give up. */
-        if (LOG_COMPARE(&active_lsn, &old_active_lsn) == 0) {
+        if (log_compare(&active_lsn, &old_active_lsn) == 0) {
             __db_errx(
                 env,
                 DB_STR("2535",
@@ -1422,7 +1423,7 @@ int __log_inmem_chkspace(DB_LOG *dblp, size_t len)
         }
 
         /* Make sure we're moving the region LSN forwards. */
-        if (LOG_COMPARE(&active_lsn, &lp->active_lsn) > 0) {
+        if (log_compare(&active_lsn, &lp->active_lsn) > 0) {
             lp->active_lsn = active_lsn;
             offset = lp->a_off;
             (void)__log_inmem_lsnoff(dblp, &active_lsn, &offset);

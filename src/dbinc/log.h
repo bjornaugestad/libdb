@@ -13,6 +13,8 @@
 #ifndef _DB_LOG_H_
 #define _DB_LOG_H_
 
+#include "dbinc/db_lsn.h"
+
 #include "dbinc/db_swap.h"
 
 #if defined(__cplusplus)
@@ -415,13 +417,13 @@ struct __db_commit {
 
 #define CHECK_LSN(e, redo, cmp, lsn, prev)                                                         \
     if (DB_REDO(redo) && (cmp) < 0 &&                                                              \
-        ((!IS_NOT_LOGGED_LSN(*(lsn)) && !IS_ZERO_LSN(*(lsn))) || IS_REP_CLIENT(e))) {              \
+        ((!lsn_is_not_logged(*(lsn)) && !lsn_is_zero(*(lsn))) || IS_REP_CLIENT(e))) {              \
         ret = __db_check_lsn(e, lsn, prev);                                                        \
         goto out;                                                                                  \
     }
 #define CHECK_ABORT(e, redo, cmp, lsn, prev)                                                       \
     if (redo == DB_TXN_ABORT && (cmp) != 0 &&                                                      \
-        ((!IS_NOT_LOGGED_LSN(*(lsn)) && !IS_ZERO_LSN(*(lsn))) || IS_REP_CLIENT(e))) {              \
+        ((!lsn_is_not_logged(*(lsn)) && !lsn_is_zero(*(lsn))) || IS_REP_CLIENT(e))) {              \
         ret = __db_check_lsn(e, lsn, prev);                                                        \
         goto out;                                                                                  \
     }
@@ -455,7 +457,7 @@ struct __db_filestart {
         while (__td->parent != INVALID_ROFF)                                                       \
             __td = R_ADDR(&(txn)->mgrp->reginfo, __td->parent);                                    \
         __lsnp = &__td->begin_lsn;                                                                 \
-        if (IS_ZERO_LSN(*__lsnp))                                                                  \
+        if (lsn_is_zero(*__lsnp))                                                                  \
             *(blsnp) = __lsnp;                                                                     \
     } while (0)
 

@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/heap.h"
 #include "dbinc/lock.h"
@@ -63,7 +64,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
             if (ret != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*heap_page_lsn_ref(pg)));
+            lsn_set_not_logged(heap_page_lsn_ref(pg));
 
         if (pgno == next_region) {
             DB_ASSERT(dbp->env, heap_page_get_type(pg) == P_IHEAP);
@@ -106,7 +107,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
+        lsn_set_not_logged(dbmeta_lsn_ref(&meta->dbmeta));
     meta->dbmeta.key_count = 0;
     meta->dbmeta.record_count = 0;
     meta->dbmeta.last_pgno = PGNO_BASE_MD + 1;

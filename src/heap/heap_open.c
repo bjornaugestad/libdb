@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
@@ -210,7 +211,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         pgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &pgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
             return ret;
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
         __heap_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         ret = __db_log_page(dbp, txn, &lsn, pgno, (PAGE *)meta);
         if ((t_ret = __memp_fput(mpf, ip, meta, dbp->priority)) != 0 && ret == 0)
@@ -227,7 +228,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         memset(region, 0, dbp->pgsize);
 
         heap_page_init(region, dbp->pgsize, 1, P_IHEAP);
-        LSN_NOT_LOGGED(region->lsn);
+        lsn_set_not_logged(&region->lsn);
         ret = __db_log_page(dbp, txn, &region->lsn, pgno, (PAGE *)region);
         if ((t_ret = __memp_fput(mpf, ip, region, dbp->priority)) != 0 && ret == 0)
             ret = t_ret;
@@ -258,7 +259,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         if (ret != 0)
             return ret;
         meta = (HEAPMETA *)buf;
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
         __heap_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         if ((ret = __db_pgout(dbp->dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
             goto err;
@@ -272,7 +273,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
         memset(buf, 0, dbp->pgsize);
         region = (HEAPPG *)buf;
         heap_page_init(region, dbp->pgsize, 1, P_IHEAP);
-        LSN_NOT_LOGGED(region->lsn);
+        lsn_set_not_logged(&region->lsn);
         ret = __db_pgout(dbp->dbenv, region->pgno, region, &pdbt);
         if (ret != 0)
             goto err;
@@ -328,7 +329,7 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
                                        (uint32_t)P_IHEAP, meta->dbmeta.last_pgno)) != 0)
             goto done;
     } else
-        LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
+        lsn_set_not_logged(dbmeta_lsn_ref(&meta->dbmeta));
 
     memset((void *)region, 0, dbp->pgsize);
     heap_page_init(region, dbp->pgsize, pgno, P_IHEAP);

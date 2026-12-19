@@ -12,6 +12,8 @@
 #ifndef _DB_TXN_H_
 #define _DB_TXN_H_
 
+#include "dbinc/db_lsn.h"
+
 #include "dbinc/xa.h"
 
 #if defined(__cplusplus)
@@ -305,7 +307,7 @@ struct __db_txnregion {    /* SHARED */
  *	__lock_si_rconflict, so no edge depends on the equality case.  The
  *	caller handles R still RUNNING separately.
  */
-#define TXN_SI_CONCURRENT(rtd, wtd) (LOG_COMPARE(&(rtd)->visible_lsn, &(wtd)->read_lsn) > 0)
+#define TXN_SI_CONCURRENT(rtd, wtd) (log_compare(&(rtd)->visible_lsn, &(wtd)->read_lsn) > 0)
 
 /*
  * DB_COMMIT_INFO --

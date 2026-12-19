@@ -47,6 +47,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
@@ -269,7 +270,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
             rootent[0].size = binternal_size(((BINTERNAL *)rootent[0].data)->len);
             rootent[1].size = binternal_size(((BINTERNAL *)rootent[1].data)->len);
         }
-        ZERO_LSN(log_lsn);
+        lsn_set_zero(&log_lsn);
         opflags = f_isset(((BTREE_CURSOR *)dbc->internal)->flags, C_RECNUM) ? SPL_NRECS : 0;
         if (dbc->dbtype == DB_RECNO)
             opflags |= SPL_RECNO;
@@ -286,7 +287,7 @@ static int __bam_root(DBC *dbc, EPG *cp)
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+        lsn_set_not_logged(page_lsn_ref(cp->page));
     page_set_lsn(lp, page_get_lsn(cp->page));
     page_set_lsn(rp, page_get_lsn(cp->page));
 
@@ -445,7 +446,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
         } else
             rentry.size = binternal_size(((BINTERNAL *)rentry.data)->len);
         if (tp == NULL)
-            ZERO_LSN(log_lsn);
+            lsn_set_zero(&log_lsn);
         if ((ret = __bam_split_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, OP_SET(opflags, pp->page),
                                    page_get_pgno(cp->page), page_lsn_ref(cp->page), page_get_pgno(alloc_rp), page_lsn_ref(alloc_rp),
                                    (uint32_t)page_get_entries(lp), tp == NULL ? 0 : page_get_pgno(tp),
@@ -467,7 +468,7 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
         }
 
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(cp->page)));
+        lsn_set_not_logged(page_lsn_ref(cp->page));
 
     /* Update the LSNs for all involved pages. */
     page_set_lsn(alloc_rp, page_get_lsn(cp->page));
@@ -1029,7 +1030,7 @@ pgfmt:
             if (ret != 0)
                 return ret;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(ppage)));
+            lsn_set_not_logged(page_lsn_ref(ppage));
 
         /* Update the left page count. */
         if (dbc->dbtype == DB_RECNO)

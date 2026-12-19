@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -241,7 +242,7 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, unsigned 
     site->net_addr.host = p;
     site->net_addr.port = (uint16_t)port;
 
-    ZERO_LSN(site->max_ack);
+    lsn_set_zero(&site->max_ack);
     site->ack_policy = 0;
     site->alignment = 0;
     site->flags = 0;
@@ -523,8 +524,8 @@ int __repmgr_become_master(ENV *env)
 
     /* Examine membership list to see if we have a victim in limbo. */
     LOCK_MUTEX(db_rep->mutex);
-    ZERO_LSN(db_rep->limbo_failure);
-    ZERO_LSN(db_rep->durable_lsn);
+    lsn_set_zero(&db_rep->limbo_failure);
+    lsn_set_zero(&db_rep->durable_lsn);
     db_rep->limbo_victim = DB_EID_INVALID;
     db_rep->limbo_resolution_needed = FALSE;
     FOR_EACH_REMOTE_SITE_INDEX(i)

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
@@ -346,7 +347,7 @@ master:
      * then that is okay, we can be elected (i.e. we are not
      * in an inconsistent state).
      */
-    INIT_LSN(lsn);
+    lsn_set_init(&lsn);
     if (ISSET_LOCKOUT_BDB(rep) || IN_INTERNAL_INIT(rep) || rep->sync_state == SYNC_UPDATE) {
         RPRINT(env, (env, DB_VERB_REP_ELECT,
                      "Setting priority 0, unelectable, due to internal init/recovery"));
@@ -362,10 +363,10 @@ master:
             goto err_locked;
         /*
          * If we've walked back and there are no commit records,
-         * then reset LSN to INIT_LSN.
+         * then reset LSN to lsn_set_init.
          */
         if ((ret = __rep_log_backup(env, logc, &lsn, REP_REC_COMMIT)) == DB_NOTFOUND) {
-            INIT_LSN(lsn);
+            lsn_set_init(&lsn);
             ret = 0;
         }
         if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
@@ -1010,7 +1011,7 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
 {
     int better, cmp, electable;
 
-    cmp = LOG_COMPARE(lsnp, &rep->w_lsn);
+    cmp = log_compare(lsnp, &rep->w_lsn);
 
     /*
      * Choose the election winner by a single TOTAL ORDER, so that every
@@ -1075,7 +1076,7 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
             rep->w_priority = 0;
             rep->w_gen = 0;
             rep->w_datagen = 0;
-            ZERO_LSN(rep->w_lsn);
+            lsn_set_zero(&rep->w_lsn);
             rep->w_tiebreaker = 0;
         }
         return;

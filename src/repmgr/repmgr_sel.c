@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 
 typedef int (*HEARTBEAT_ACTION)(ENV *);
 
@@ -1737,7 +1738,7 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
                  (unsigned long)ackp->lsn.file, (unsigned long)ackp->lsn.offset, (unsigned long)ackp->generation,
                  __repmgr_format_site_loc(site, location)));
 
-    if (ackp->generation == gen && LOG_COMPARE(&ackp->lsn, &site->max_ack) == 1) {
+    if (ackp->generation == gen && log_compare(&ackp->lsn, &site->max_ack) == 1) {
         /*
          * If file number for this site changed, check lowest log
          * file needed after recording new permlsn for this site.
@@ -1785,7 +1786,7 @@ static void check_min_log_file(ENV *env)
         if (site->state == SITE_CONNECTED &&
             (((conn = site->ref.conn.in) != NULL && conn->state == CONN_READY) ||
              ((conn = site->ref.conn.out) != NULL && conn->state == CONN_READY)) &&
-            !IS_ZERO_LSN(site->max_ack) && (min_log == 0 || site->max_ack.file < min_log))
+            !lsn_is_zero(site->max_ack) && (min_log == 0 || site->max_ack.file < min_log))
             min_log = site->max_ack.file;
     }
     /*

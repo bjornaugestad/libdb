@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
@@ -207,7 +208,7 @@ static int __qam_init_meta(DB *dbp, QMETA *meta)
     QUEUE *t = dbp->q_internal;
 
     memset(meta, 0, sizeof(QMETA));
-    LSN_NOT_LOGGED(meta->dbmeta.lsn);
+    lsn_set_not_logged(&meta->dbmeta.lsn);
     meta->dbmeta.pgno = PGNO_BASE_MD;
     meta->dbmeta.last_pgno = 0;
     meta->dbmeta.magic = DB_QAMMAGIC;

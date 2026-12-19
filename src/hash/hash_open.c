@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/db_page.h"
@@ -327,7 +328,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         lpgno = PGNO_BASE_MD;
         if ((ret = __memp_fget(mpf, &lpgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &meta)) != 0)
             return ret;
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
         lpgno = __ham_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->dbmeta.last_pgno = lpgno;
         ret = __db_log_page(dbp, txn, &lsn, meta->dbmeta.pgno, (PAGE *)meta);
@@ -342,7 +343,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         if ((ret = __memp_fget(mpf, &lpgno, ip, txn, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &page)) != 0)
             goto err;
         page_init(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
-        LSN_NOT_LOGGED(page->lsn);
+        lsn_set_not_logged(&page->lsn);
         ret = __db_log_page(dbp, txn, &page->lsn, lpgno, page);
         if (ret != 0)
             goto err;
@@ -374,7 +375,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
         if (ret != 0)
             return ret;
         meta = (HMETA *)buf;
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
         lpgno = __ham_init_meta(dbp, meta, PGNO_BASE_MD, &lsn);
         meta->dbmeta.last_pgno = lpgno;
         if ((ret = __db_pgout(env->env_dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
@@ -391,7 +392,7 @@ int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const c
 #endif
         page = (PAGE *)buf;
         page_init(page, dbp->pgsize, lpgno, PGNO_INVALID, PGNO_INVALID, 0, P_HASH);
-        LSN_NOT_LOGGED(page->lsn);
+        lsn_set_not_logged(&page->lsn);
         ret = __db_pgout(env->env_dbenv, lpgno, buf, &pdbt);
         if (ret != 0)
             goto err;

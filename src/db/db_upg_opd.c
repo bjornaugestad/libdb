@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
@@ -82,7 +83,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
          * !!!
          * DB didn't zero the LSNs on off-page duplicates pages.
          */
-        ZERO_LSN((*page_lsn_ref(page)));
+        lsn_set_zero(page_lsn_ref(page));
         PUT_PAGE(dbp, fhp, pgno, page);
 
         pgno = page_get_next_pgno(page);
@@ -121,7 +122,7 @@ int __db_31_offdup(DB *dbp, char *real_name, DB_FH *fhp, int sorted, db_pgno_t *
             if (indx == 0) {
                 page_init(ipage, dbp->pgsize, pgno_last, PGNO_INVALID, PGNO_INVALID, level,
                        sorted ? P_IBTREE : P_IRECNO);
-                ZERO_LSN((*page_lsn_ref(ipage)));
+                lsn_set_zero(page_lsn_ref(ipage));
 
                 pgno_next[next_cnt++] = pgno_last++;
             }

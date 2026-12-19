@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/lock.h"
 #include "dbinc/log.h"
@@ -119,10 +120,10 @@ static int __lock_vec_api(ENV *env, uint32_t lid, uint32_t flags, DB_LOCKREQ *li
  *	     on the reader's future ("defer the edge to the reader's own pivot
  *	     check").  TXN_ABORTED is deliberately NOT accepted: an aborted
  *	     reader is not past-check, so it drives a different path.
- *	  2. visible_lsn == MAX_LSN, i.e. the reader never wrote and so has no
+ *	  2. visible_lsn == lsn_set_max, i.e. the reader never wrote and so has no
  *	     serialization point of its own.  The branch's guard
- *	     LOG_COMPARE(COMMITLSN, acquirer->read_lsn) > 0 is then true for
- *	     EVERY acquirer, because MAX_LSN exceeds every read_lsn -- the edge
+ *	     log_compare(COMMITLSN, acquirer->read_lsn) > 0 is then true for
+ *	     EVERY acquirer, because lsn_set_max exceeds every read_lsn -- the edge
  *	     is always recorded and never skipped.  A committed reader that DID
  *	     write has a real COMMITLSN, its guard IS acquirer-dependent, and it
  *	     is therefore never coalesced.
@@ -165,7 +166,7 @@ static int __lock_si_coalescible(ENV *env, struct __db_lock *lp)
     if (sh_locker->td_off == INVALID_ROFF)
         return 0;
     TXN_DETAIL *td = LOCKER_TD(env, sh_locker);
-    return (td->status == TXN_COMMITTED && IS_MAX_LSN(td->visible_lsn) &&
+    return (td->status == TXN_COMMITTED && lsn_is_max(td->visible_lsn) &&
             !f_isset(td->flags, TXN_DTL_WCONF));
 }
 
@@ -194,7 +195,7 @@ static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
     keep = NULL;
     SH_TAILQ_FOREACH(lp, &obj->sireaders, links, __db_lock)
     if (__lock_si_coalescible(env, lp) &&
-        (keep == NULL || LOG_COMPARE(&LOCK_READLSN(env, lp), &LOCK_READLSN(env, keep)) > 0))
+        (keep == NULL || log_compare(&LOCK_READLSN(env, lp), &LOCK_READLSN(env, keep)) > 0))
         keep = lp;
 
     for (lp = SH_TAILQ_FIRST(&obj->sireaders, __db_lock); lp != NULL; lp = next_lock) {
@@ -222,7 +223,7 @@ static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
          * snapshot is no newer than this reader's.  A committed reader
          * that made writes advertises its serialization point in
          * visible_lsn (COMMITLSN); a read-only reader never sets
-         * visible_lsn (it stays MAX_LSN), so fall back to its read_lsn
+         * visible_lsn (it stays lsn_set_max), so fall back to its read_lsn
          * (READLSN).  In both cases the marker is obsolete once the
          * oldest active read LSN has advanced past that point.
          *
@@ -236,7 +237,7 @@ static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
          * of page-granularity edges (measured: SSI false-abort went to
          * ~100%).  So reclaim at equality -- the marker has done its job.
          */
-        if (IS_MAX_LSN(LOCK_COMMITLSN(env, lp))) {
+        if (lsn_is_max(LOCK_COMMITLSN(env, lp))) {
             /*
              * Read-only committed reader (never sets visible_lsn):
              * order by its read_lsn.  Keep only while its snapshot is
@@ -245,9 +246,9 @@ static int __lock_siclean_obj(ENV *env, DB_LOCKOBJ *obj, DB_LSN *old_lsnp)
              * committed reader's snapshot, no new concurrent writer can
              * form a dangerous edge through it.
              */
-            if (LOG_COMPARE(&LOCK_READLSN(env, lp), old_lsnp) > 0)
+            if (log_compare(&LOCK_READLSN(env, lp), old_lsnp) > 0)
                 continue;
-        } else if (LOG_COMPARE(&LOCK_COMMITLSN(env, lp), old_lsnp) > 0)
+        } else if (log_compare(&LOCK_COMMITLSN(env, lp), old_lsnp) > 0)
             continue;
 
 reclaim:

@@ -46,6 +46,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 #include "dbinc/fop.h"
@@ -432,10 +433,10 @@ int __db_txnlist_init(ENV *env, DB_THREAD_INFO *ip, uint32_t low_txn, uint32_t h
         headp->trunc_lsn = *trunc_lsn;
         headp->maxlsn = *trunc_lsn;
     } else {
-        ZERO_LSN(headp->trunc_lsn);
-        ZERO_LSN(headp->maxlsn);
+        lsn_set_zero(&headp->trunc_lsn);
+        lsn_set_zero(&headp->maxlsn);
     }
-    ZERO_LSN(headp->ckplsn);
+    lsn_set_zero(&headp->ckplsn);
 
     *retp = headp;
     return 0;
@@ -477,10 +478,10 @@ int __db_txnlist_add(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t status, 
     elp->u.t.status = status;
     if (txnid > hp->maxid)
         hp->maxid = txnid;
-    if (lsn != NULL && IS_ZERO_LSN(hp->maxlsn) && status == TXN_COMMIT)
+    if (lsn != NULL && lsn_is_zero(hp->maxlsn) && status == TXN_COMMIT)
         hp->maxlsn = *lsn;
 
-    DB_ASSERT(env, lsn == NULL || status != TXN_COMMIT || LOG_COMPARE(&hp->maxlsn, lsn) >= 0);
+    DB_ASSERT(env, lsn == NULL || status != TXN_COMMIT || log_compare(&hp->maxlsn, lsn) >= 0);
 
     return 0;
 }
@@ -505,8 +506,8 @@ int __db_txnlist_remove(ENV *env, DB_TXNHEAD *hp, uint32_t txnid)
  */
 void __db_txnlist_ckp(DB_TXNHEAD *hp, DB_LSN *ckp_lsn)
 {
-    if (IS_ZERO_LSN(hp->ckplsn) && !IS_ZERO_LSN(hp->maxlsn) &&
-        LOG_COMPARE(&hp->maxlsn, ckp_lsn) >= 0)
+    if (lsn_is_zero(hp->ckplsn) && !lsn_is_zero(hp->maxlsn) &&
+        log_compare(&hp->maxlsn, ckp_lsn) >= 0)
         hp->ckplsn = *ckp_lsn;
 }
 
@@ -586,7 +587,7 @@ int __db_txnlist_update(ENV *env, DB_TXNHEAD *hp, uint32_t txnid, uint32_t statu
 
     elp->u.t.status = status;
 
-    if (lsn != NULL && IS_ZERO_LSN(hp->maxlsn) && status == TXN_COMMIT)
+    if (lsn != NULL && lsn_is_zero(hp->maxlsn) && status == TXN_COMMIT)
         hp->maxlsn = *lsn;
 
     return ret;
@@ -701,7 +702,7 @@ int __db_txnlist_lsnadd(ENV *env, DB_TXNHEAD *hp, DB_LSN *lsnp)
     DB_TXNLIST *elp;
     int ret;
 
-    if (IS_ZERO_LSN(*lsnp))
+    if (lsn_is_zero(*lsnp))
         return 0;
 
     LIST_FOREACH(elp, &hp->head[0], links)
@@ -741,7 +742,7 @@ int __db_txnlist_lsnget(ENV *env __attribute__((unused)), DB_TXNHEAD *hp, DB_LSN
         break;
 
     if (elp == NULL || elp->u.l.stack_indx == 0) {
-        ZERO_LSN(*lsnp);
+        lsn_set_zero(lsnp);
         return 0;
     }
 

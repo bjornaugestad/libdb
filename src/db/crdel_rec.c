@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/fop.h"
 #include "dbinc/hash.h"
@@ -72,7 +73,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
             (ret = __memp_fget(rec.mpf, &argp->pgno, ip, NULL, DB_MPOOL_CREATE | DB_MPOOL_DIRTY,
                                &pagep)) == 0) {
             if (f_isset(file_dbp->flags, DB_AM_INMEM))
-                LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+                lsn_set_not_logged(page_lsn_ref(pagep));
         } else {
             *lsnp = argp->prev_lsn;
             ret = 0;
@@ -80,7 +81,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
         }
     }
 
-    cmp_p = LOG_COMPARE(page_lsn_ref(pagep), &argp->lsn);
+    cmp_p = log_compare(page_lsn_ref(pagep), &argp->lsn);
     CHECK_LSN(env, op, cmp_p, page_lsn_ref(pagep), &argp->lsn);
 
     if (cmp_p == 0 && DB_REDO(op)) {

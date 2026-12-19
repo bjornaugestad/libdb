@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_upgrade.h"
 #include "dbinc/btree.h"
@@ -77,7 +78,7 @@ int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attrib
     newmeta->dbmeta.flags = oldmeta->dbmeta.flags;
     newmeta->dbmeta.record_count = 0;
     newmeta->dbmeta.key_count = 0;
-    ZERO_LSN(newmeta->dbmeta.unused3);
+    lsn_set_zero(&newmeta->dbmeta.unused3);
 
     /* Set the version number. */
     newmeta->dbmeta.version = 8;

@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
@@ -125,7 +126,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
             goto err;
         }
         last = pgno = meta->last_pgno + 1;
-        ZERO_LSN(lsn);
+        lsn_set_zero(&lsn);
         extend = 1;
     } else {
         pgno = meta->free;
@@ -171,7 +172,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
                                      pgno, (uint32_t)type, newnext, meta->last_pgno)) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*dbmeta_lsn_ref(meta)));
+        lsn_set_not_logged(dbmeta_lsn_ref(meta));
 
     meta->free = newnext;
 
@@ -182,7 +183,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
             goto err;
         DB_ASSERT(env, last == pgno);
         meta->last_pgno = pgno;
-        ZERO_LSN(h->lsn);
+        lsn_set_zero(&h->lsn);
         h->pgno = pgno;
 
         /*
@@ -432,7 +433,7 @@ no_sort:
         if (ret != 0)
             goto err1;
     } else
-        LSN_NOT_LOGGED(*lsnp);
+        lsn_set_not_logged(lsnp);
 
 logged:
     if (do_truncate) {
@@ -633,7 +634,7 @@ again:
 
         slp = &lp[elems];
 
-        ZERO_LSN(null_lsn);
+        lsn_set_zero(&null_lsn);
         if ((ret = __db_pg_trunc_log(dbp, dbc->txn, lsnp, last == 1 ? DB_FLUSH : 0, PGNO_BASE_MD,
                                      lsnp, h != NULL ? page_get_pgno(h) : PGNO_INVALID,
                                      h != NULL ? page_lsn_ref(h) : &null_lsn, free_pgno, lpgno, &ddbt)) !=
@@ -647,7 +648,7 @@ again:
         }
         h = NULL;
     } else if (!in_recovery)
-        LSN_NOT_LOGGED(*lsnp);
+        lsn_set_not_logged(lsnp);
 
     for (; lp < slp && lp < &list[tpoint]; lp++) {
         if ((ret = __memp_fget(mpf, &lp->pgno, dbc->thread_info, txn,
@@ -660,7 +661,7 @@ again:
             goto err;
         }
         if (in_recovery) {
-            if (LOG_COMPARE(page_lsn_ref(h), &lp->lsn) == 0) {
+            if (log_compare(page_lsn_ref(h), &lp->lsn) == 0) {
                 ret = __memp_dirty(mpf, &h, dbc->thread_info, txn, dbp->priority, 0);
                 if (ret != 0) {
                     (void)__memp_fput(mpf, dbc->thread_info, h, dbp->priority);
@@ -876,7 +877,7 @@ static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *li
             pg = NULL;
             pp++;
         }
-        ZERO_LSN(null_lsn);
+        lsn_set_zero(&null_lsn);
         pp = plist;
         elem = nelem - start;
         log_size = ((LOG *)dbc->env->env_lg_handle->reginfo.primary)->log_size;
@@ -919,7 +920,7 @@ again:
         if (last == 0)
             goto again;
     } else
-        LSN_NOT_LOGGED((*dbmeta_lsn_ref(meta)));
+        lsn_set_not_logged(dbmeta_lsn_ref(meta));
 
     ret = __memp_fput(mpf, dbc->thread_info, h, DB_PRIORITY_VERY_LOW);
     if (ret != 0)

@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/fop.h"
@@ -172,7 +173,7 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
          */
         if (ret != DB_NOTFOUND)
             goto err;
-        INIT_LSN(lsn);
+        lsn_set_init(&lsn);
         version = DB_LOGVERSION;
     } else {
         ret = __logc_version(logc, &version);
@@ -921,12 +922,12 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
         return DB_RUNRECOVERY;
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
-    ZERO_LSN(lp->ready_lsn);
-    ZERO_LSN(lp->verify_lsn);
-    ZERO_LSN(lp->prev_ckp);
-    ZERO_LSN(lp->waiting_lsn);
-    ZERO_LSN(lp->max_wait_lsn);
-    ZERO_LSN(lp->max_perm_lsn);
+    lsn_set_zero(&lp->ready_lsn);
+    lsn_set_zero(&lp->verify_lsn);
+    lsn_set_zero(&lp->prev_ckp);
+    lsn_set_zero(&lp->waiting_lsn);
+    lsn_set_zero(&lp->max_wait_lsn);
+    lsn_set_zero(&lp->max_perm_lsn);
     if (db_rep->rep_db == NULL)
         ret = __rep_client_dbinit(env, 0, REP_DB);
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
@@ -1008,7 +1009,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
         ret = __rep_rollback(env, &rep->first_lsn);
         if (ret != 0) {
             if (ret == DB_REP_WOULDROLLBACK) {
-                DB_ASSERT(env, LOG_COMPARE(&rep->first_lsn, &verify_lsn) == 0);
+                DB_ASSERT(env, log_compare(&rep->first_lsn, &verify_lsn) == 0);
                 *lsn = verify_lsn;
             }
             goto err;
@@ -1167,7 +1168,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
     ret = __rep_find_dbs(env, &context);
     if (ret != 0)
         goto out;
-    ZERO_LSN(u_args.first_lsn);
+    lsn_set_zero(&u_args.first_lsn);
     u_args.first_vers = 0;
     u_args.num_files = context.count;
     if ((ret = __rep_update_marshal(env, DB_REPVERSION, &u_args, context.buf, __REP_UPDATE_SIZE,
@@ -1316,7 +1317,7 @@ static int __rep_remove_logs(ENV *env)
      * the in-memory log space.
      */
     if (lp->db_log_inmemory) {
-        ZERO_LSN(lsn);
+        lsn_set_zero(&lsn);
         ret = __log_zero(env, &lsn);
         if (ret != 0)
             return ret;
@@ -1503,7 +1504,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
      * an init generation number, ignore any message that has
      * a message LSN that is before this internal init's first_lsn.
      */
-    if (LOG_COMPARE(&rp->lsn, &rep->first_lsn) < 0) {
+    if (log_compare(&rp->lsn, &rep->first_lsn) < 0) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Old page: msg LSN [%lu][%lu] first_lsn [%lu][%lu]",
                      msg, (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset, (unsigned long)rep->first_lsn.file,
                      (unsigned long)rep->first_lsn.offset));
@@ -1624,7 +1625,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
      * Now check the LSN on the page and save it if it is later
      * than the one we have.
      */
-    if (LOG_COMPARE(&rp->lsn, &rep->last_lsn) > 0)
+    if (log_compare(&rp->lsn, &rep->last_lsn) > 0)
         rep->last_lsn = rp->lsn;
 
     /*
@@ -2426,12 +2427,12 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     lp->ready_lsn = trunclsn;
-    ZERO_LSN(lp->waiting_lsn);
-    ZERO_LSN(lp->max_wait_lsn);
+    lsn_set_zero(&lp->waiting_lsn);
+    lsn_set_zero(&lp->max_wait_lsn);
     lp->max_perm_lsn = *lsnp;
     lp->wait_ts = rep->request_gap;
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
-    ZERO_LSN(lp->verify_lsn);
+    lsn_set_zero(&lp->verify_lsn);
 
     if (db_rep->rep_db == NULL && (ret = __rep_client_dbinit(env, 0, REP_DB)) != 0) {
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
@@ -2720,7 +2721,7 @@ static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, 
      */
     rep->first_lsn = lp->lsn;
     TXN_SYSTEM_LOCK(env);
-    ZERO_LSN(region->last_ckp);
+    lsn_set_zero(&region->last_ckp);
     TXN_SYSTEM_UNLOCK(env);
     return ret;
 }

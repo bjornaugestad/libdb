@@ -56,6 +56,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 #include "dbinc/btree.h"
@@ -835,7 +836,7 @@ int __ham_sort_page_cursor(DBC *dbc, PAGE *page)
                                        page_lsn_ref(page))) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(new_lsn);
+        lsn_set_not_logged(&new_lsn);
     /* Move lsn onto page. */
     page_set_lsn(page, new_lsn); /* Structure assignment. */
 
@@ -972,7 +973,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
                                     &data_dbt)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(new_lsn);
+        lsn_set_not_logged(&new_lsn);
 
     /* Move lsn onto page. */
     page_set_lsn(p, new_lsn);
@@ -1051,7 +1052,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
                                           nn_pagep == NULL ? NULL : page_lsn_ref(nn_pagep), &key_dbt)) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED(new_lsn);
+            lsn_set_not_logged(&new_lsn);
 
         /* Move lsn onto page. */
         page_set_lsn(p, new_lsn); /* Structure assignment. */
@@ -1115,7 +1116,7 @@ int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
                 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED(new_lsn);
+            lsn_set_not_logged(&new_lsn);
 
         /* Move lsn onto page. */
         page_set_lsn(p_pagep, new_lsn); /* Structure assignment. */
@@ -1490,7 +1491,7 @@ err:
                                      OP_SET(newtype, hcp->page), dbt)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(new_lsn);
+        lsn_set_not_logged(&new_lsn);
 
     page_set_lsn(hcp->page, new_lsn); /* Structure assignment. */
 
@@ -1725,7 +1726,7 @@ next_page:
                                        PGNO_INVALID, NULL)) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(prev_pagep)));
+            lsn_set_not_logged(page_lsn_ref(prev_pagep));
 
         page_set_next_pgno(prev_pagep, PGNO_INVALID);
 
@@ -1839,11 +1840,11 @@ next_page:
                                        PGNO_INVALID, NULL)) != 0)
                 goto err;
         } else {
-            LSN_NOT_LOGGED((*page_lsn_ref(to_pagep)));
-            LSN_NOT_LOGGED((*page_lsn_ref(first_pagep)));
-            LSN_NOT_LOGGED((*page_lsn_ref(last_pagep)));
+            lsn_set_not_logged(page_lsn_ref(to_pagep));
+            lsn_set_not_logged(page_lsn_ref(first_pagep));
+            lsn_set_not_logged(page_lsn_ref(last_pagep));
             if (next_pagep != NULL)
-                LSN_NOT_LOGGED((*page_lsn_ref(to_pagep)));
+                lsn_set_not_logged(page_lsn_ref(to_pagep));
         }
         if (prev_pagep != NULL)
             page_set_next_pgno(prev_pagep, page_get_next_pgno(last_pagep));
@@ -1954,7 +1955,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                                        &page_dbt, page_lsn_ref(old_pagep))) != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(new_lsn);
+        lsn_set_not_logged(&new_lsn);
 
     page_set_lsn(old_pagep, new_lsn); /* Structure assignment. */
 
@@ -1991,7 +1992,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                                                    &page_dbt, page_lsn_ref(*pp))) != 0)
                         goto err;
                 } else
-                    LSN_NOT_LOGGED(new_lsn);
+                    lsn_set_not_logged(&new_lsn);
                 page_set_lsn(*pp, new_lsn);
                 next_pagep = *pp;
                 ret = __ham_add_ovflpage(dbc, &next_pagep);
@@ -2094,7 +2095,7 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
                                                page_get_pgno(temp_pagep), &page_dbt, page_lsn_ref(temp_pagep))) != 0)
                     goto err;
             } else
-                LSN_NOT_LOGGED(new_lsn);
+                lsn_set_not_logged(&new_lsn);
             page_set_lsn(temp_pagep, new_lsn);
         }
 
@@ -2133,8 +2134,8 @@ int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
             goto err;
         page_set_lsn(new_pagep, new_lsn);
     } else {
-        LSN_NOT_LOGGED((*page_lsn_ref(old_pagep)));
-        LSN_NOT_LOGGED((*page_lsn_ref(new_pagep)));
+        lsn_set_not_logged(page_lsn_ref(old_pagep));
+        lsn_set_not_logged(page_lsn_ref(new_pagep));
     }
 
     ret = __memp_fput(mpf, dbc->thread_info, old_pagep, dbc->priority);
@@ -2326,7 +2327,7 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
                                     pdata)) != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED(new_lsn);
+        lsn_set_not_logged(&new_lsn);
 
     /* Move lsn onto page. */
     page_set_lsn(hcp->page, new_lsn); /* Structure assignment. */
@@ -2452,7 +2453,7 @@ int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
                                         &tkey, OP_SET(dtype, dest_page), &tdata)) != 0)
                 return ret;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(dest_page)));
+            lsn_set_not_logged(page_lsn_ref(dest_page));
     }
 
     ret = __ham_insertpair(dbc, dest_page, &dest, &tkey, &tdata, ktype, dtype);
@@ -2495,7 +2496,7 @@ int __ham_add_ovflpage(DBC *dbc, PAGE **pp)
             return ret;
         }
     } else
-        LSN_NOT_LOGGED(new_lsn);
+        lsn_set_not_logged(&new_lsn);
 
     /* Move lsn onto page. */
     page_set_lsn(pagep, page_set_lsn(new_pagep, new_lsn));

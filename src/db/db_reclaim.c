@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/mp.h"
@@ -122,7 +123,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
             if (ret != 0)
                 return ret;
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(p)));
+            lsn_set_not_logged(page_lsn_ref(p));
         if (--OV_REF(p) != 0)
             *putp = 0;
         break;
@@ -187,7 +188,7 @@ reinit:
                 if (ret != 0)
                     return ret;
             } else
-                LSN_NOT_LOGGED((*page_lsn_ref(p)));
+                lsn_set_not_logged(page_lsn_ref(p));
 
             page_init(p, dbp->pgsize, page_get_pgno(p), PGNO_INVALID, PGNO_INVALID, type == P_HASH ? 0 : 1,
                    type);

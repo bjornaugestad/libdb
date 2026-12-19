@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 
 #define MB 1024 * 1024
 
@@ -51,8 +52,8 @@ char *argv[];
     dbfile = dbname = home = lvhome = passwd = NULL;
     exitval = nflag = rflag = 0;
     starttime = endtime = 0;
-    ZERO_LSN(start);
-    ZERO_LSN(stop);
+    lsn_set_zero(&start);
+    lsn_set_zero(&stop);
 
     memset(&lvconfig, 0, sizeof(lvconfig));
 

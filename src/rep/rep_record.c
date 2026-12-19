@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -121,7 +122,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
     do {                                                                                           \
         if (f_isset((rep)->flags, REP_F_DELAY) || rep->master_id == DB_EID_INVALID ||                       \
             (recovering &&                                                                         \
-             (rep->sync_state != SYNC_LOG || LOG_COMPARE(&rp->lsn, &rep->last_lsn) >= 0))) {       \
+             (rep->sync_state != SYNC_LOG || log_compare(&rp->lsn, &rep->last_lsn) >= 0))) {       \
             /* Not holding region mutex, may miscount */                                           \
             STAT(rep->stat.st_msgs_recover++);                                                     \
             ret = __rep_skip_msg(env, rep, eid, rp->rectype);                                      \
@@ -262,7 +263,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         return ret;
     rp = &tmprp;
     if (ret_lsnp != NULL)
-        ZERO_LSN(*ret_lsnp);
+        lsn_set_zero(ret_lsnp);
 
     ENV_ENTER(env, ip);
 
@@ -630,8 +631,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
              * zeroing applicable LSNs.
              */
             rep->sync_state = SYNC_UPDATE;
-            ZERO_LSN(rep->first_lsn);
-            ZERO_LSN(rep->ckp_lsn);
+            lsn_set_zero(&rep->first_lsn);
+            lsn_set_zero(&rep->ckp_lsn);
             REP_SYSTEM_UNLOCK(env);
             (void)__rep_send_message(env, eid, REP_UPDATE_REQ, NULL, NULL, 0, 0);
         }
@@ -858,7 +859,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         RECOVERING_SKIP;
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        cmp = LOG_COMPARE(&rp->lsn, &lp->ready_lsn);
+        cmp = log_compare(&rp->lsn, &lp->ready_lsn);
         /*
          * The comparison needs to be <= because the LSN in
          * the message can be the LSN of the first outstanding
@@ -882,7 +883,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
              * LSN seems to be better.  That is what we'll
              * do for now.
              */
-            if (LOG_COMPARE(&rp->lsn, &rep->ckp_lsn) > 0)
+            if (log_compare(&rp->lsn, &rep->ckp_lsn) > 0)
                 rep->ckp_lsn = rp->lsn;
             RPRINT(env,
                    (env, DB_VERB_REP_MSGS, "Delayed START_SYNC memp_sync due to missing records."));
@@ -923,7 +924,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         if (recovering) {
             if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
-            cmp = LOG_COMPARE(&lp->verify_lsn, &rp->lsn);
+            cmp = log_compare(&lp->verify_lsn, &rp->lsn);
             if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
                 return DB_RUNRECOVERY;
             /*
@@ -1030,10 +1031,10 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
     event = ret = set_apply = 0;
     memset(&control_dbt, 0, sizeof(control_dbt));
     memset(&rec_dbt, 0, sizeof(rec_dbt));
-    ZERO_LSN(max_lsn);
+    lsn_set_zero(&max_lsn);
     timespecclear(&max_ts);
     timespecset(&msg_time, rp->msg_sec, rp->msg_nsec);
-    cmp = -2; /* OOB value that LOG_COMPARE can't return. */
+    cmp = -2; /* OOB value that log_compare can't return. */
 
     DB_LOG *dblp = env->env_lg_handle;
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
@@ -1051,9 +1052,9 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
     LOG *lp = dblp->reginfo.primary;
     newfile_seen = 0;
     REP_SYSTEM_LOCK(env);
-    if (rep->sync_state == SYNC_LOG && LOG_COMPARE(&lp->ready_lsn, &rep->first_lsn) < 0)
+    if (rep->sync_state == SYNC_LOG && log_compare(&lp->ready_lsn, &rep->first_lsn) < 0)
         lp->ready_lsn = rep->first_lsn;
-    cmp = LOG_COMPARE(&rp->lsn, &lp->ready_lsn);
+    cmp = log_compare(&rp->lsn, &lp->ready_lsn);
     /*
      * If we are going to skip or process any message other
      * than a duplicate, make note of it if we're in an
@@ -1114,7 +1115,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
          * towards the request interval.
          */
         __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
-        ZERO_LSN(lp->max_wait_lsn);
+        lsn_set_zero(&lp->max_wait_lsn);
 
         /*
          * The __rep_remfirst() and __rep_getnext() functions each open,
@@ -1122,7 +1123,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
          * the loop.  Although this may seem excessive, it is necessary
          * to avoid locking problems with checkpoints.
          */
-        while (ret == 0 && LOG_COMPARE(&lp->ready_lsn, &lp->waiting_lsn) == 0) {
+        while (ret == 0 && log_compare(&lp->ready_lsn, &lp->waiting_lsn) == 0) {
             /*
              * We just filled in a gap in the log record stream.
              * Write subsequent records to the log.
@@ -1168,7 +1169,7 @@ gap_check:
          * Check if we're at a gap in the table and if so, whether we
          * need to ask for any records.
          */
-        if (!IS_ZERO_LSN(lp->waiting_lsn) && LOG_COMPARE(&lp->ready_lsn, &lp->waiting_lsn) != 0) {
+        if (!lsn_is_zero(lp->waiting_lsn) && log_compare(&lp->ready_lsn, &lp->waiting_lsn) != 0) {
             /*
              * We got a record and processed it, but we may
              * still be waiting for more records.  If we
@@ -1180,7 +1181,7 @@ gap_check:
                 goto err;
         } else {
             lp->wait_ts = rep->request_gap;
-            ZERO_LSN(lp->max_wait_lsn);
+            lsn_set_zero(&lp->max_wait_lsn);
         }
 
     } else if (cmp > 0) {
@@ -1219,13 +1220,13 @@ gap_check:
          * send a request for the gap.
          */
         if (ret == 0 &&
-            (IS_ZERO_LSN(lp->waiting_lsn) || LOG_COMPARE(&rp->lsn, &lp->waiting_lsn) < 0)) {
+            (lsn_is_zero(lp->waiting_lsn) || log_compare(&rp->lsn, &lp->waiting_lsn) < 0)) {
             /*
              * If this is a new gap, then reset the rcvd_ts so
              * that an out-of-order record after an idle period
              * does not (likely) immediately rerequest.
              */
-            if (IS_ZERO_LSN(lp->waiting_lsn))
+            if (lsn_is_zero(lp->waiting_lsn))
                 __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
             lp->waiting_lsn = rp->lsn;
         }
@@ -1273,7 +1274,7 @@ gap_check:
     }
 
     /* Check if we need to go back into the table. */
-    if (ret == 0 && LOG_COMPARE(&lp->ready_lsn, &lp->waiting_lsn) == 0)
+    if (ret == 0 && log_compare(&lp->ready_lsn, &lp->waiting_lsn) == 0)
         goto gap_check;
 
 done:
@@ -1283,11 +1284,11 @@ err: /*
      * this point.
      */
     REP_SYSTEM_LOCK(env);
-    if (ret == 0 && rep->sync_state == SYNC_LOG && !IS_ZERO_LSN(rep->last_lsn) &&
-        LOG_COMPARE(&lp->ready_lsn, &rep->last_lsn) >= 0) {
+    if (ret == 0 && rep->sync_state == SYNC_LOG && !lsn_is_zero(rep->last_lsn) &&
+        log_compare(&lp->ready_lsn, &rep->last_lsn) >= 0) {
         *last_lsnp = max_lsn;
-        ZERO_LSN(rep->last_lsn);
-        ZERO_LSN(max_lsn);
+        lsn_set_zero(&rep->last_lsn);
+        lsn_set_zero(&max_lsn);
         ret = DB_REP_LOGREADY;
     }
     /*
@@ -1301,11 +1302,11 @@ err: /*
                      rep->apply_th, (unsigned long)lp->ready_lsn.file, (unsigned long)lp->ready_lsn.offset));
     }
 
-    if (ret == 0 && rep->sync_state != SYNC_LOG && !IS_ZERO_LSN(max_lsn)) {
+    if (ret == 0 && rep->sync_state != SYNC_LOG && !lsn_is_zero(max_lsn)) {
         if (ret_lsnp != NULL)
             *ret_lsnp = max_lsn;
         ret = DB_REP_ISPERM;
-        DB_ASSERT(env, LOG_COMPARE(&max_lsn, &lp->max_perm_lsn) >= 0);
+        DB_ASSERT(env, log_compare(&max_lsn, &lp->max_perm_lsn) >= 0);
         lp->max_perm_lsn = max_lsn;
         t_ret = __rep_notify_threads(env, AWAIT_LSN);
         if (t_ret != 0)
@@ -1335,11 +1336,11 @@ err: /*
      * the last record is a commit, that will dirty pages on
      * a client as that txn is applied.
      */
-    if (!IS_ZERO_LSN(rep->ckp_lsn) && LOG_COMPARE(&lp->ready_lsn, &rep->ckp_lsn) > 0) {
+    if (!lsn_is_zero(rep->ckp_lsn) && log_compare(&lp->ready_lsn, &rep->ckp_lsn) > 0) {
         save_lsn = rep->ckp_lsn;
-        ZERO_LSN(rep->ckp_lsn);
+        lsn_set_zero(&rep->ckp_lsn);
     } else
-        ZERO_LSN(save_lsn);
+        lsn_set_zero(&save_lsn);
 
     /*
      * If this is a perm record, we are using leases, update the lease
@@ -1356,7 +1357,7 @@ err: /*
 
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
-    if (!IS_ZERO_LSN(save_lsn)) {
+    if (!lsn_is_zero(save_lsn)) {
         /*
          * Now call memp_sync holding only the ckp mutex.
          */
@@ -1400,7 +1401,7 @@ out:
                      (unsigned long)last_lsnp->file, (unsigned long)last_lsnp->offset, cmp));
         break;
     case DB_REP_NOTPERM:
-        if (rep->sync_state != SYNC_LOG && !IS_ZERO_LSN(max_lsn) && ret_lsnp != NULL)
+        if (rep->sync_state != SYNC_LOG && !lsn_is_zero(max_lsn) && ret_lsnp != NULL)
             *ret_lsnp = max_lsn;
 
         VPRINT(env, (env, DB_VERB_REP_MSGS, "Returning NOTPERM [%lu][%lu], cmp = %d",
@@ -1597,7 +1598,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
     if (ret != 0)
         return ret;
 
-    while (!IS_ZERO_LSN(*lsnp) && (ret = __logc_get(logc, lsnp, &data, DB_SET)) == 0) {
+    while (!lsn_is_zero(*lsnp) && (ret = __logc_get(logc, lsnp, &data, DB_SET)) == 0) {
         LOGCOPY_32(env, &rectype, data.data);
         if (rectype == DB___txn_child) {
             ret = __txn_child_read(env, data.data, &argp);
@@ -1643,12 +1644,12 @@ err:
 }
 
 /*
- *	qsort-type-compatible wrapper for LOG_COMPARE.
+ *	qsort-type-compatible wrapper for log_compare.
  */
 static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
 {
 
-    return (LOG_COMPARE((DB_LSN *)lsn1, (DB_LSN *)lsn2));
+    return (log_compare((DB_LSN *)lsn1, (DB_LSN *)lsn2));
 }
 
 /*
@@ -1835,7 +1836,7 @@ static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
         goto err;
 
     if (ret == DB_NOTFOUND) {
-        ZERO_LSN(lp->waiting_lsn);
+        lsn_set_zero(&lp->waiting_lsn);
         /*
          * Whether or not the current record is
          * simple, there's no next one, and
@@ -2104,7 +2105,7 @@ int __rep_resend_req(ENV *env, int rereq)
         lsn = lp->verify_lsn;
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
-        if (!IS_ZERO_LSN(lsn)) {
+        if (!lsn_is_zero(lsn)) {
             msgtype = REP_VERIFY_REQ;
             lsnp = &lsn;
             sendflags = DB_REP_REREQUEST;
@@ -2277,7 +2278,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
     if (do_req && !has_page_gap) {
         lp = dblp->reginfo.primary;
         /*
-         * The LOG_COMPARE test is <= because ready_lsn is
+         * The log_compare test is <= because ready_lsn is
          * the next LSN we are expecting but we do not have
          * it yet.  If the needed LSN is at this LSN, it
          * means we are missing the last record we need.
@@ -2286,7 +2287,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
             end_lsn = &rep->last_lsn;
         else
             end_lsn = master_perm_lsn;
-        has_log_gap = !IS_ZERO_LSN(lp->waiting_lsn) || LOG_COMPARE(&lp->ready_lsn, end_lsn) <= 0;
+        has_log_gap = !lsn_is_zero(lp->waiting_lsn) || log_compare(&lp->ready_lsn, end_lsn) <= 0;
     }
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;

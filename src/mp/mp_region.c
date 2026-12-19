@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/mp.h"
 #include "dbinc/os_aio.h"
@@ -259,7 +260,7 @@ int __memp_init(ENV *env, DB_MPOOL *dbmp, unsigned int reginfo_off, uint32_t hta
         return ret;
 
     if (reginfo_off == 0) {
-        ZERO_LSN(mp->lsn);
+        lsn_set_zero(&mp->lsn);
 
         mp->nreg = dbenv->mp_ncache;
         mp->max_nreg = max_nreg;
@@ -337,7 +338,7 @@ no_prealloc:
         hp->hash_frozen = hp->hash_thawed = hp->hash_frozen_freed = 0;
 #endif
         hp->flags = 0;
-        ZERO_LSN(hp->old_reader);
+        lsn_set_zero(&hp->old_reader);
     }
     mp->htab_buckets = htab_buckets;
     mp->htab_mutexes = dbenv->mp_mtxcount;

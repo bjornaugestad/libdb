@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -434,7 +435,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(newpage)));
+        lsn_set_not_logged(page_lsn_ref(newpage));
 
     oldpgno = page_get_pgno(*pgp);
     newpgno = page_get_pgno(newpage);
@@ -515,7 +516,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
         if (ret != 0)
             return ret;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(epg->page)));
+        lsn_set_not_logged(page_lsn_ref(epg->page));
 
     *pgnop = page_get_pgno(newpage);
     cp->csp->page = newpage;
@@ -645,7 +646,7 @@ int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uin
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(ppg)));
+        lsn_set_not_logged(page_lsn_ref(ppg));
 
     *pgnop = newpgno;
 
@@ -766,7 +767,7 @@ found: /* We have size range of pages.  Remove them. */
         free(pglist);
         pglist = NULL;
     } else
-        LSN_NOT_LOGGED(lsn);
+        lsn_set_not_logged(&lsn);
 
     page_set_lsn(page, lsn);
     if (start == 0)
@@ -862,7 +863,7 @@ int __db_relink(DBC *dbc, PAGE *pagep, PAGE *otherp, db_pgno_t new_pgno)
         if (ret != 0)
             goto err;
     } else
-        LSN_NOT_LOGGED(ret_lsn);
+        lsn_set_not_logged(&ret_lsn);
     if (np != NULL)
         np->lsn = ret_lsn;
     if (pp != NULL)

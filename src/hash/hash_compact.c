@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/hash.h"
@@ -423,7 +424,7 @@ int __ham_compact_hash(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_d
             if (ret != 0)
                 break;
         } else
-            LSN_NOT_LOGGED((*dbmeta_lsn_ref(&meta->dbmeta)));
+            lsn_set_not_logged(dbmeta_lsn_ref(&meta->dbmeta));
         last_pgno = free_pgno + bucket;
         /*
          * March through the list swapping pages.  If the page is

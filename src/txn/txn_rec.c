@@ -42,6 +42,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
@@ -85,7 +86,7 @@ int __txn_regop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
             goto err;
     } else if ((env->env_dbenv->tx_timestamp != 0 &&
                 argp->timestamp > (int32_t)env->env_dbenv->tx_timestamp) ||
-               (!IS_ZERO_LSN(headp->trunc_lsn) && LOG_COMPARE(&headp->trunc_lsn, lsnp) < 0)) {
+               (!lsn_is_zero(headp->trunc_lsn) && log_compare(&headp->trunc_lsn, lsnp) < 0)) {
         /*
          * We failed either the timestamp check or the trunc_lsn check,
          * so we treat this as an abort even if it was a commit record.
@@ -198,7 +199,7 @@ txn_err:
             __db_errx(env, DB_STR_A("4515", "transaction not in list %lx", "%lx"),
                       (unsigned long)argp->txnp->txnid);
             ret = DB_NOTFOUND;
-        } else if (IS_ZERO_LSN(headp->trunc_lsn) || LOG_COMPARE(&headp->trunc_lsn, lsnp) >= 0) {
+        } else if (lsn_is_zero(headp->trunc_lsn) || log_compare(&headp->trunc_lsn, lsnp) >= 0) {
             if ((ret = __db_txnlist_add(env, info, argp->txnp->txnid, TXN_COMMIT, lsnp)) == 0) {
                 /* Re-acquire the locks for this transaction. */
                 lock_dbt = &argp->locks;
@@ -390,8 +391,8 @@ int __txn_restore_txn(ENV *env, DB_LSN *lsnp, __txn_prepare_args *argp)
     td->parent = INVALID_ROFF;
     td->name = INVALID_ROFF;
     SH_TAILQ_INIT(&td->kids);
-    MAX_LSN(td->read_lsn);
-    MAX_LSN(td->visible_lsn);
+    lsn_set_max(&td->read_lsn);
+    lsn_set_max(&td->visible_lsn);
     td->mvcc_ref = 0;
     td->mvcc_mtx = MUTEX_INVALID;
     td->status = TXN_PREPARED;
@@ -471,7 +472,7 @@ int __txn_regop_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
             goto err;
     } else if ((env->env_dbenv->tx_timestamp != 0 &&
                 argp->timestamp > (int32_t)env->env_dbenv->tx_timestamp) ||
-               (!IS_ZERO_LSN(headp->trunc_lsn) && LOG_COMPARE(&headp->trunc_lsn, lsnp) < 0)) {
+               (!lsn_is_zero(headp->trunc_lsn) && log_compare(&headp->trunc_lsn, lsnp) < 0)) {
         /*
          * We failed either the timestamp check or the trunc_lsn check,
          * so we treat this as an abort even if it was a commit record.

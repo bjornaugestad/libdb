@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
 #include "dbinc/hmac.h"
@@ -99,7 +100,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
     dbt = &t;
     t = *udbt;
     lock_held = need_free = 0;
-    ZERO_LSN(old_lsn);
+    lsn_set_zero(&old_lsn);
     hdr.len = hdr.prev = 0;
 
     /*
@@ -214,7 +215,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
          * that the record we already put is a commit, so we don't just
          * want to return failure.
          */
-        if (!IS_ZERO_LSN(old_lsn)) {
+        if (!lsn_is_zero(old_lsn)) {
             memset(&newfiledbt, 0, sizeof(newfiledbt));
             nf_args.version = lp->persist.version;
             (void)__rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE, &len);
@@ -269,7 +270,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
              * then we hit a lot of false invalid lease checks
              * which all try to refresh and hurt performance.
              */
-            if (LOG_COMPARE(&lp->max_perm_lsn, &lsn) < 0)
+            if (log_compare(&lp->max_perm_lsn, &lsn) < 0)
                 lp->max_perm_lsn = lsn;
             LOG_SYSTEM_UNLOCK(env);
         }
@@ -355,7 +356,7 @@ err:
      * If auto-remove is set and we switched files, remove unnecessary
      * log files.
      */
-    if (ret == 0 && !IS_ZERO_LSN(old_lsn) && lp->db_log_autoremove)
+    if (ret == 0 && !lsn_is_zero(old_lsn) && lp->db_log_autoremove)
         __log_autoremove(env);
 
     return ret;
@@ -982,7 +983,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
      *
      * This is group commit: the thread that is already flushing acts as
      * the leader and, when its fsync completes, wakes every queued waiter
-     * whose commit LSN that fsync made durable (the LOG_COMPARE against
+     * whose commit LSN that fsync made durable (the log_compare against
      * lp->s_lsn in the wake pass below).  A waiter therefore only returns
      * success after the durable watermark has been observed to cover its
      * own LSN -- it never infers coverage from the mere fact that a flush
@@ -1010,7 +1011,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
          * Flushes may be requested out of LSN order;  be
          * sure we only move lp->t_lsn forward.
          */
-        if (LOG_COMPARE(&lp->t_lsn, &flush_lsn) < 0)
+        if (log_compare(&lp->t_lsn, &flush_lsn) < 0)
             lp->t_lsn = flush_lsn;
 
         commit->lsn = flush_lsn;
@@ -1044,7 +1045,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
              * stable storage and we may report success.
              *
              * The waker only unlocks a waiter's mtx_txnwait after
-             * testing that same coverage (the LOG_COMPARE against
+             * testing that same coverage (the log_compare against
              * lp->s_lsn in the wake pass at the end of this
              * function), and it does so holding the region lock,
              * which we have just reacquired.  s_lsn only ever
@@ -1102,7 +1103,7 @@ flush:
      * written to this log file.  Acquire a file descriptor if we don't
      * already have one.
      */
-    if (lp->b_off != 0 && LOG_COMPARE(&flush_lsn, &lp->f_lsn) >= 0) {
+    if (lp->b_off != 0 && log_compare(&flush_lsn, &lp->f_lsn) >= 0) {
         ret = __log_write(dblp, dblp->bufp, (uint32_t)lp->b_off);
         if (ret != 0) {
             if ((lp->mtx_flush) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_flush) != 0)
@@ -1196,7 +1197,7 @@ done:
     if (lp->ncommit != 0) {
         first = 1;
         SH_TAILQ_FOREACH(commit, &lp->commits, links, __db_commit)
-        if (LOG_COMPARE(&lp->s_lsn, &commit->lsn) > 0) {
+        if (log_compare(&lp->s_lsn, &commit->lsn) > 0) {
             if ((commit->mtx_txnwait) != MUTEX_INVALID && mutex_unlock(env, commit->mtx_txnwait) != 0)
                 return DB_RUNRECOVERY;
             SH_TAILQ_REMOVE(&lp->commits, commit, links, __db_commit);
@@ -1730,7 +1731,7 @@ int __log_rep_put(ENV *env, DB_LSN *lsnp, const DBT *rec, uint32_t flags)
     if (ret != 0)
         goto err;
 
-    DB_ASSERT(env, LOG_COMPARE(lsnp, &lp->lsn) == 0);
+    DB_ASSERT(env, log_compare(lsnp, &lp->lsn) == 0);
     ret = __log_putr(dblp, lsnp, dbt, lp->lsn.offset - lp->len, &hdr);
 err:
     /*
@@ -2031,7 +2032,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
             pagelsn = va_arg(argp, DB_LSN *);
             if (pagelsn != NULL) {
                 if (txnp != NULL) {
-                    if (LOG_COMPARE(pagelsn, &lp->lsn) >= 0 &&
+                    if (log_compare(pagelsn, &lp->lsn) >= 0 &&
                         (ret = __log_check_page_lsn(env, dbp, pagelsn)) != 0)
                         return ret;
                 }
@@ -2070,7 +2071,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
 #endif
         txn_logs_insert_head(txnp, lr);
         f_set(&((TXN_DETAIL *)txnp->td)->flags, TXN_DTL_INMEMORY);
-        LSN_NOT_LOGGED(*ret_lsnp);
+        lsn_set_not_logged(ret_lsnp);
     }
 
 #ifdef LOG_DIAGNOSTIC

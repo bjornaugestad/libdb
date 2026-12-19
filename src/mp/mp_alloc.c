@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
@@ -166,7 +167,7 @@ search:
     high_priority = MPOOL_CLOCK_MAX + 1;
 
     ret = 0;
-    MAX_LSN(oldest_reader);
+    lsn_set_max(&oldest_reader);
 
     /*
      * We re-attempt the allocation every time we've freed 3 times what
@@ -389,8 +390,8 @@ retry_search:
             if (BH_REFCOUNT(oldest_bhp) != 0)
                 continue;
 
-            if (LOG_COMPARE(&oldest_reader, &hp->old_reader) > 0) {
-                if (IS_MAX_LSN(oldest_reader) &&
+            if (log_compare(&oldest_reader, &hp->old_reader) > 0) {
+                if (lsn_is_max(oldest_reader) &&
                     (ret = __txn_oldest_reader(env, &oldest_reader)) != 0) {
                     if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
                         return DB_RUNRECOVERY;
@@ -398,7 +399,7 @@ retry_search:
                         atomic_dec(&bhp->ref);
                     return ret;
                 }
-                if (LOG_COMPARE(&oldest_reader, &hp->old_reader) > 0)
+                if (log_compare(&oldest_reader, &hp->old_reader) > 0)
                     hp->old_reader = oldest_reader;
             }
 
@@ -782,7 +783,7 @@ int __memp_purge_obsolete(ENV *env)
     DB_MPOOL *dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
     int ret = 0;
-    ZERO_LSN(vlsn);
+    lsn_set_zero(&vlsn);
 
     /*
      * The visibility frontier.  A version is reclaimable only if the
@@ -812,7 +813,7 @@ retry_bucket:
              * the frontier -- never past it.  Same guarded advance
              * __memp_alloc performs.
              */
-            if (LOG_COMPARE(&oldest_reader, &hp->old_reader) > 0)
+            if (log_compare(&oldest_reader, &hp->old_reader) > 0)
                 hp->old_reader = oldest_reader;
 
             /*

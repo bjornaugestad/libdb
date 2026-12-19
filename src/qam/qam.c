@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -171,7 +172,7 @@ no_partial:
             0)
             goto err;
     } else if (!f_isset(dbc->flags, DBC_RECOVER))
-        LSN_NOT_LOGGED((*qpage_lsn_ref(pagep)));
+        lsn_set_not_logged(qpage_lsn_ref(pagep));
 
     f8_set(&(qp)->flags, QAM_VALID | QAM_SET);
     memcpy(p, datap->data, datap->size);
@@ -509,7 +510,7 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
                 goto err;
         }
     } else
-        LSN_NOT_LOGGED((*page_lsn_ref(pagep)));
+        lsn_set_not_logged(page_lsn_ref(pagep));
 
     f8_clear(&(qp)->flags, QAM_VALID);
     if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
@@ -922,7 +923,7 @@ release_retry: /* Release locks and retry, if possible. */
                                               PGNO_BASE_MD)) != 0)
                     goto err;
             } else
-                LSN_NOT_LOGGED(meta->dbmeta.lsn);
+                lsn_set_not_logged(&meta->dbmeta.lsn);
 
             meta->first_recno = cp->recno;
             QAM_INC_RECNO(meta->first_recno);
@@ -1035,7 +1036,7 @@ release_retry: /* Release locks and retry, if possible. */
                     goto err1;
             }
         } else
-            LSN_NOT_LOGGED((*page_lsn_ref(pg)));
+            lsn_set_not_logged(page_lsn_ref(pg));
 
         f8_clear(&(qp)->flags, QAM_VALID);
         if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
@@ -1241,7 +1242,7 @@ done:
                                           PGNO_BASE_MD)) != 0)
                 goto err;
         } else
-            LSN_NOT_LOGGED(meta->dbmeta.lsn);
+            lsn_set_not_logged(&meta->dbmeta.lsn);
         meta->first_recno = first;
     }
 
@@ -1551,7 +1552,7 @@ int __qam_truncate(DBC *dbc, uint32_t *countp)
                               QAM_SETCUR | QAM_SETFIRST | QAM_TRUNCATE, meta->first_recno, 1,
                               meta->cur_recno, 1, &meta->dbmeta.lsn, PGNO_BASE_MD);
     } else
-        LSN_NOT_LOGGED(meta->dbmeta.lsn);
+        lsn_set_not_logged(&meta->dbmeta.lsn);
     if (ret == 0)
         meta->first_recno = meta->cur_recno = 1;
 

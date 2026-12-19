@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/mp.h"
@@ -105,7 +106,7 @@ int __db_lsn_reset(DB_MPOOLFILE *mpf, DB_THREAD_INFO *ip)
 
     /* Reset the LSN on every page of the database file. */
     for (pgno = 0; (ret = __memp_fget(mpf, &pgno, ip, NULL, DB_MPOOL_DIRTY, &pagep)) == 0; ++pgno) {
-        LSN_NOT_LOGGED(pagep->lsn);
+        lsn_set_not_logged(&pagep->lsn);
         ret = __memp_fput(mpf, ip, pagep, DB_PRIORITY_UNCHANGED);
         if (ret != 0)
             break;

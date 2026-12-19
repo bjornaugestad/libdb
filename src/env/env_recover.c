@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/fop.h"
@@ -69,7 +70,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     hi_txn = TXN_MAXIMUM;
     txninfo = NULL;
     pass = DB_STR_P("initial");
-    ZERO_LSN(lsn);
+    lsn_set_zero(&lsn);
 
     /*
      * XXX
@@ -101,7 +102,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
      * If the user is specifying recovery to a particular point in time
      * or to a particular LSN, find the point to start recovery from.
      */
-    ZERO_LSN(lowlsn);
+    lsn_set_zero(&lowlsn);
     if (max_lsn != NULL) {
         ret = __log_backup(env, logc, max_lsn, &lowlsn);
         if (ret != 0)
@@ -201,7 +202,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
      * If we can't find any log records, we're kind of done.
      */
 #ifdef UMRW
-    ZERO_LSN(last_lsn);
+    lsn_set_zero(&last_lsn);
 #endif
     memset(&data, 0, sizeof(data));
     /*
@@ -261,7 +262,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
          * is that we pick *some* checkpoint after the beginning of
          * the logs and before the timestamp.
          */
-        if ((dbenv->tx_timestamp != 0 || max_lsn != NULL) && LOG_COMPARE(&lowlsn, &first_lsn) < 0) {
+        if ((dbenv->tx_timestamp != 0 || max_lsn != NULL) && log_compare(&lowlsn, &first_lsn) < 0) {
             first_lsn = lowlsn;
         }
     }
@@ -277,7 +278,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     rectype = 0;
     txnid = 0;
     do {
-        if (LOG_COMPARE(&lsn, &first_lsn) == 0)
+        if (log_compare(&lsn, &first_lsn) == 0)
             break;
         /* check if we have a recycle record. */
         if (rectype != DB___txn_recycle)
@@ -336,7 +337,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
      * above), so there is nothing to do.
      */
     if (ret == DB_NOTFOUND) {
-        if (LOG_COMPARE(&lsn, &last_lsn) != 0)
+        if (log_compare(&lsn, &last_lsn) != 0)
             ret = __db_log_corrupt(env, &lsn);
         else
             ret = 0;
@@ -377,7 +378,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
 
     pass = DB_STR_P("backward");
     for (ret = __logc_get(logc, &lsn, &data, DB_LAST);
-         ret == 0 && LOG_COMPARE(&lsn, &first_lsn) >= 0;
+         ret == 0 && log_compare(&lsn, &first_lsn) >= 0;
          ret = __logc_get(logc, &lsn, &data, DB_PREV)) {
         if (dbenv->db_feedback != NULL) {
             progress =
@@ -395,7 +396,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
         }
     }
     if (ret == DB_NOTFOUND) {
-        if (LOG_COMPARE(&lsn, &first_lsn) > 0)
+        if (log_compare(&lsn, &first_lsn) > 0)
             ret = __db_log_corrupt(env, &lsn);
         else
             ret = 0;
@@ -439,7 +440,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
          * we need to make sure that we don't try to roll
          * forward beyond the soon-to-be end of log.
          */
-        if (LOG_COMPARE(&lsn, &stop_lsn) >= 0)
+        if (log_compare(&lsn, &stop_lsn) >= 0)
             break;
     }
     if (ret == DB_NOTFOUND)
@@ -472,7 +473,7 @@ done:
         vtrunc_ckp = &((DB_TXNHEAD *)txninfo)->ckplsn;
     } else if (max_lsn != NULL) {
         /* This is a HA client syncing to the master. */
-        if (!IS_ZERO_LSN(((DB_TXNHEAD *)txninfo)->ckplsn))
+        if (!lsn_is_zero(((DB_TXNHEAD *)txninfo)->ckplsn))
             region->last_ckp = ((DB_TXNHEAD *)txninfo)->ckplsn;
         else if ((ret = __txn_findlastckp(env, &region->last_ckp, max_lsn)) != 0)
             goto err;
@@ -686,7 +687,7 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
          * we find one with a ckp_lsn less than
          * or equal max_lsn.
          */
-        if (LOG_COMPARE(&ckp_args->ckp_lsn, max_lsn) <= 0) {
+        if (log_compare(&ckp_args->ckp_lsn, max_lsn) <= 0) {
             *start_lsn = ckp_args->ckp_lsn;
             break;
         }
@@ -696,7 +697,7 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
          * If there are no more checkpoints behind us, we're
          * done.  Break with DB_NOTFOUND.
          */
-        if (IS_ZERO_LSN(lsn)) {
+        if (lsn_is_zero(lsn)) {
             ret = DB_NOTFOUND;
             break;
         }
@@ -711,7 +712,7 @@ static int __log_backup(ENV *env, DB_LOGC *logc, DB_LSN *max_lsn, DB_LSN *start_
      * set the cursor on the first log record.
      */
 err:
-    if (IS_ZERO_LSN(*start_lsn) && (ret == 0 || ret == DB_NOTFOUND))
+    if (lsn_is_zero(*start_lsn) && (ret == 0 || ret == DB_NOTFOUND))
         ret = __logc_get(logc, start_lsn, &data, DB_FIRST);
     return ret;
 }
@@ -742,7 +743,7 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, DB_LSN *low
             continue;
         ret = __txn_ckp_read(env, data.data, &ckpargs);
         if (ret == 0) {
-            cmp = LOG_COMPARE(&ckpargs->ckp_lsn, &first_lsn);
+            cmp = log_compare(&ckpargs->ckp_lsn, &first_lsn);
             *lowlsn = ckpargs->ckp_lsn;
             *lowtime = ckpargs->timestamp;
 
@@ -800,7 +801,7 @@ int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *o
         }
         if ((ret = __logc_get(logc, &lsn, data, DB_NEXT)) != 0) {
             if (ret == DB_NOTFOUND) {
-                if (last_lsn != NULL && LOG_COMPARE(&lsn, last_lsn) != 0)
+                if (last_lsn != NULL && log_compare(&lsn, last_lsn) != 0)
                     ret = __db_log_corrupt(env, &lsn);
                 else
                     ret = 0;

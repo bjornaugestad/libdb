@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
@@ -131,7 +132,7 @@ int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
     /* If we've flushed to the requested LSN, return that information. */
     if (lsnp != NULL) {
         MPOOL_SYSTEM_LOCK(env);
-        if (LOG_COMPARE(lsnp, &mp->lsn) <= 0) {
+        if (log_compare(lsnp, &mp->lsn) <= 0) {
             *lsnp = mp->lsn;
 
             MPOOL_SYSTEM_UNLOCK(env);
@@ -145,7 +146,7 @@ int __memp_sync(ENV *env, uint32_t flags, DB_LSN *lsnp)
 
     if (!interrupted && lsnp != NULL) {
         MPOOL_SYSTEM_LOCK(env);
-        if (LOG_COMPARE(lsnp, &mp->lsn) > 0)
+        if (log_compare(lsnp, &mp->lsn) > 0)
             mp->lsn = *lsnp;
         MPOOL_SYSTEM_UNLOCK(env);
     }

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
@@ -236,7 +237,7 @@ int __memp_fget(DB_MPOOLFILE *dbmfp, db_pgno_t *pgnoaddr, DB_THREAD_INFO *ip, DB
         td = (TXN_DETAIL *)txn->td;
         if (f_isset(txn->flags, TXN_SNAPSHOT)) {
             read_lsnp = &td->read_lsn;
-            if (IS_MAX_LSN(*read_lsnp) &&
+            if (lsn_is_max(*read_lsnp) &&
                 (ret = __log_current_lsn_int(env, read_lsnp, NULL, NULL)) != 0)
                 return ret;
         }
@@ -980,7 +981,7 @@ alloc: /* Allocate a new buffer header and data space. */
             goto reuse;
 
         DB_ASSERT(env, bhp != NULL && alloc_bhp != bhp);
-        DB_ASSERT(env, bhp->td_off == INVALID_ROFF || !IS_MAX_LSN(*VISIBLE_LSN(env, bhp)) ||
+        DB_ASSERT(env, bhp->td_off == INVALID_ROFF || !lsn_is_max(*VISIBLE_LSN(env, bhp)) ||
                            (f16_isset((bhp)->flags, BH_FREED) && f16_isset((bhp)->flags, BH_FROZEN)));
         DB_ASSERT(env, txn != NULL || (f16_isset((bhp)->flags, BH_FROZEN) && f16_isset((bhp)->flags, BH_FREED)));
         DB_ASSERT(env, (extending || flags == DB_MPOOL_FREE || f16_isset((bhp)->flags, BH_FREED)) ||
@@ -1142,7 +1143,7 @@ alloc: /* Allocate a new buffer header and data space. */
                             (next_bhp == NULL || f16_isset((next_bhp)->flags, BH_FROZEN) ||
                              (next_bhp->td_off != INVALID_ROFF &&
                               (BH_OWNER(env, next_bhp)->status != TXN_COMMITTED ||
-                               IS_ZERO_LSN(BH_OWNER(env, next_bhp)->last_lsn) ||
+                               lsn_is_zero(BH_OWNER(env, next_bhp)->last_lsn) ||
                                !BH_VISIBLE(env, next_bhp, read_lsnp, vlsn))))));
     }
     if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)

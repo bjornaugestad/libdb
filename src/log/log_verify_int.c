@@ -34,6 +34,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -221,7 +222,7 @@ static int __log_vrfy_proc(
          * If verifying a log range and we've passed the initial part
          * which may have partial txns, remove the PARTIAL bit.
          */
-        if (f_isset(lvh->flags, DB_LOG_VERIFY_PARTIAL) && LOG_COMPARE(&lsn, &(lvh->valid_lsn)) >= 0) {
+        if (f_isset(lvh->flags, DB_LOG_VERIFY_PARTIAL) && log_compare(&lsn, &(lvh->valid_lsn)) >= 0) {
             lvh->valid_lsn.offset = lvh->valid_lsn.file = 0;
             f_clear(&lvh->flags, DB_LOG_VERIFY_PARTIAL);
         }
@@ -369,7 +370,7 @@ static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, DB_LS
         goto err;
 
     ptr = (struct __lv_txnrange *)data.data;
-    if (ret == DB_NOTFOUND || !IS_ZERO_LSN(ptr->begin)) {
+    if (ret == DB_NOTFOUND || !lsn_is_zero(ptr->begin)) {
         tr.end = lsn;
         data.data = &tr;
         data.size = sizeof(tr);
@@ -383,9 +384,9 @@ static int __lv_log_fwdscr_onrec(DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, DB_LS
             ret = ret2;
             goto err;
         }
-    } else if (ret == 0 && IS_ZERO_LSN(prevlsn)) { /* The beginning of txn.*/
+    } else if (ret == 0 && lsn_is_zero(prevlsn)) { /* The beginning of txn.*/
         /* The begin field must be [0, 0]. */
-        DB_ASSERT(lvinfo->dbenv->env, IS_ZERO_LSN(ptr->begin));
+        DB_ASSERT(lvinfo->dbenv->env, lsn_is_zero(ptr->begin));
         ptr->begin = lsn;
         putflag = DB_CURRENT;
         doput = 1;
@@ -2529,7 +2530,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if ((ret = __get_txn_vrfy_info(lvh, argp->txnp->txnid, &ptvi)) != 0 && ret != DB_NOTFOUND)
         goto err;
     if (ret == DB_NOTFOUND && !f_isset(lvh->flags, DB_LOG_VERIFY_PARTIAL)) {
-        if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
+        if (!lsn_is_zero(lvh->lv_config->start_lsn) &&
             (ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->txnp->txnid, &started)) ==
                 0 &&
             started != 0) {
@@ -2566,7 +2567,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         lvh->ntxn_commit++;
     }
     ptvi->status = TXN_STAT_COMMIT;
-    DB_ASSERT(env, IS_ZERO_LSN(ptvi->last_lsn));
+    DB_ASSERT(env, lsn_is_zero(ptvi->last_lsn));
     ptvi->last_lsn = *lsnp;
     ret = __put_txn_vrfy_info(lvh, ptvi);
     if (ret != 0)
@@ -2646,8 +2647,8 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
          * starting point. There will be no partial txns after
          * valid_lsn.
          */
-        if (!(!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
-              LOG_COMPARE(&(lvh->lv_config->start_lsn), &(argp->ckp_lsn)) > 0))
+        if (!(!lsn_is_zero(lvh->lv_config->start_lsn) &&
+              log_compare(&(lvh->lv_config->start_lsn), &(argp->ckp_lsn)) > 0))
             lvh->valid_lsn = argp->ckp_lsn;
         ret = __put_timestamp_info(lvh, &tsinfo);
         if (ret != 0)
@@ -2671,7 +2672,7 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if (ret == DB_NOTFOUND)
         goto cont;
 
-    if (LOG_COMPARE(&(argp->last_ckp), &(lastckp->lsn)) != 0) {
+    if (log_compare(&(argp->last_ckp), &(lastckp->lsn)) != 0) {
         __db_errx(env,
                   DB_STR_A("2550",
                            "[%lu][%lu] Last known checkpoint [%lu][%lu] not equal "
@@ -2738,7 +2739,7 @@ static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninf
     struct __ckp_verify_params *cvp = (struct __ckp_verify_params *)param;
     /* ckp_lsn should be less than any active txn's first lsn. */
     if (txninfop->status == TXN_STAT_ACTIVE &&
-        LOG_COMPARE(&(cvp->ckp_lsn), &(txninfop->first_lsn)) >= 0) {
+        log_compare(&(cvp->ckp_lsn), &(txninfop->first_lsn)) >= 0) {
         __db_errx(cvp->env,
                   DB_STR_A("2552",
                            "[%lu][%lu] ckp log's ckp_lsn [%lu][%lu] greater than "
@@ -2799,7 +2800,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if ((ret = __get_txn_vrfy_info(lvh, argp->txnp->txnid, &ptvi)) != 0 && ret != DB_NOTFOUND)
         goto err;
     if (ret == DB_NOTFOUND && !f_isset(lvh->flags, DB_LOG_VERIFY_PARTIAL)) {
-        if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
+        if (!lsn_is_zero(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->txnp->txnid, &started)) ==
              0) &&
             started != 0) {
@@ -2845,7 +2846,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if ((ret = __get_txn_vrfy_info(lvh, argp->child, &ptvi2)) != 0 && ret != DB_NOTFOUND)
         goto err;
     if (ret == DB_NOTFOUND && !f_isset(lvh->flags, DB_LOG_VERIFY_PARTIAL)) {
-        if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
+        if (!lsn_is_zero(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->child, &started)) == 0) &&
             started != 0) {
             ret = 0;
@@ -2929,7 +2930,7 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto err;
 
     if (ret == DB_NOTFOUND && !f_isset(lvh->flags, DB_LOG_VERIFY_PARTIAL)) {
-        if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
+        if (!lsn_is_zero(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, argp->txnp->txnid, &started)) ==
              0) &&
             started != 0) {
@@ -2951,13 +2952,13 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
             ret = 0;
         goto out;
     }
-    DB_ASSERT(env, (IS_ZERO_LSN(ptvi->prep_lsn) && ptvi->status != TXN_STAT_PREPARE) ||
-                       (!IS_ZERO_LSN(ptvi->prep_lsn) && ptvi->status == TXN_STAT_PREPARE));
+    DB_ASSERT(env, (lsn_is_zero(ptvi->prep_lsn) && ptvi->status != TXN_STAT_PREPARE) ||
+                       (!lsn_is_zero(ptvi->prep_lsn) && ptvi->status == TXN_STAT_PREPARE));
 
     lvh->ntxn_prep++;
     lvh->ntxn_active--;
 
-    if (!IS_ZERO_LSN(ptvi->prep_lsn)) { /* Prepared more than once. */
+    if (!lsn_is_zero(ptvi->prep_lsn)) { /* Prepared more than once. */
 
         __db_errx(lvh->dbenv->env,
                   DB_STR_A("2558",
@@ -3075,7 +3076,7 @@ static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const D
 
     fid = fregp->fileid;
 cont:
-    if (IS_ZERO_LSN(*prev_lsnp) &&
+    if (lsn_is_zero(*prev_lsnp) &&
         (ret = __lv_on_new_txn(lvh, lsnp, txnp, type, dbregid, &fid)) != 0)
         goto err;
 
@@ -3088,7 +3089,7 @@ cont:
          * If verifying from middle, it's expected that txns begun
          * before start are not found.
          */
-        if (!IS_ZERO_LSN(lvh->lv_config->start_lsn) &&
+        if (!lsn_is_zero(lvh->lv_config->start_lsn) &&
             ((ret2 = __txn_started(lvh, lvh->lv_config->start_lsn, txnid, &started)) == 0) &&
             started != 0) {
             ret = 0;
@@ -3114,7 +3115,7 @@ cont:
     }
 
     /* Check if prev lsn is wrong, and some log records may be missing. */
-    if (!IS_ZERO_LSN(*prev_lsnp) && LOG_COMPARE(prev_lsnp, &(pvti->cur_lsn)) != 0) {
+    if (!lsn_is_zero(*prev_lsnp) && log_compare(prev_lsnp, &(pvti->cur_lsn)) != 0) {
         __db_errx(lvh->dbenv->env,
                   DB_STR_A("2562",
                            "[%lu][%lu] Previous record for transaction %lx is "
@@ -3196,7 +3197,7 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
          * when we detected this txn id recycle just now.
          */
         if (vtip->num_recycle > 0 &&
-            LOG_COMPARE(&(vtip->recycle_lsns[vtip->num_recycle - 1]), lsnp) < 0) {
+            log_compare(&(vtip->recycle_lsns[vtip->num_recycle - 1]), lsnp) < 0) {
             DB_ASSERT(env, vtip->status != TXN_STAT_ACTIVE);
             ret = __rem_last_recycle_lsn(vtip);
             if (ret != 0)
@@ -3206,8 +3207,8 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
                 goto err;
 
             vtip->status = 0;
-            ZERO_LSN(vtip->prep_lsn);
-            ZERO_LSN(vtip->last_lsn);
+            lsn_set_zero(&vtip->prep_lsn);
+            lsn_set_zero(&vtip->last_lsn);
 
             vtip->nchild_active = 0;
             vtip->nchild_commit = 0;
@@ -3257,7 +3258,7 @@ static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
 {
 
     int ret = 0;
-    if (IS_ZERO_LSN(lvh->last_lsn) || lvh->last_lsn.file == lsnp->file) {
+    if (lsn_is_zero(lvh->last_lsn) || lvh->last_lsn.file == lsnp->file) {
         lvh->last_lsn = *lsnp;
         return 0;
     }
@@ -3332,7 +3333,7 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
          * If verifying from slsn and the txn abtid started before
          * slsn, it's expected that we can't find the txn.
          */
-        if (!IS_ZERO_LSN(slsn) && (ret2 = __txn_started(lvinfo, slsn, abtid, &sres)) == 0 &&
+        if (!lsn_is_zero(slsn) && (ret2 = __txn_started(lvinfo, slsn, abtid, &sres)) == 0 &&
             sres != 0) {
             ret = 0;
             goto err;

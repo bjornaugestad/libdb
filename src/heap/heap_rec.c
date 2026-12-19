@@ -9,6 +9,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/heap.h"
 #include "dbinc/log.h"
@@ -219,18 +220,18 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
 
-    cmp_n = LOG_COMPARE(lsnp, heap_page_lsn_ref(pagep));
-    if (DB_REDO(op) && IS_ZERO_LSN(heap_page_get_lsn(pagep))) {
+    cmp_n = log_compare(lsnp, heap_page_lsn_ref(pagep));
+    if (DB_REDO(op) && lsn_is_zero(heap_page_get_lsn(pagep))) {
         if ((ret = __memp_dirty(rec.mpf, &pagep, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
             ret = __db_pgerr(file_dbp, pagep->pgno, ret);
             goto out;
         }
         heap_page_init(pagep, file_dbp->pgsize, argp->pgno, argp->ptype);
         heap_page_set_lsn(pagep, *lsnp);
-    } else if ((cmp_n == 0 || IS_ZERO_LSN(heap_page_get_lsn(pagep))) && DB_UNDO(op)) {
+    } else if ((cmp_n == 0 || lsn_is_zero(heap_page_get_lsn(pagep))) && DB_UNDO(op)) {
         if (argp->pgno == file_dbp->mpf->mfp->last_pgno)
             trunc = 1;
-        else if (!IS_ZERO_LSN(heap_page_get_lsn(pagep))) {
+        else if (!lsn_is_zero(heap_page_get_lsn(pagep))) {
             if ((ret = __memp_dirty(rec.mpf, &pagep, ip, NULL, file_dbp->priority, DB_MPOOL_EDIT)) != 0) {
                 ret = __db_pgerr(file_dbp, pagep->pgno, ret);
                 goto out;
@@ -239,7 +240,7 @@ int __heap_pg_alloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
         }
     }
     /* If the page is newly allocated and aborted, give it back. */
-    if (pagep != NULL && (trunc == 1 || (IS_ZERO_LSN(heap_page_get_lsn(pagep)) && heap_page_get_type(pagep) != P_IHEAP))) {
+    if (pagep != NULL && (trunc == 1 || (lsn_is_zero(heap_page_get_lsn(pagep)) && heap_page_get_type(pagep) != P_IHEAP))) {
         ret = __memp_fput(rec.mpf, ip, pagep, file_dbp->priority);
         if (ret != 0)
             goto out;
@@ -391,7 +392,7 @@ int __heap_trunc_page_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, v
     }
     int cmp_p = log_compare(page_lsn_ref(pagep), &argp->pagelsn);
 
-    if (DB_UNDO(op) && IS_ZERO_LSN(page_get_lsn(pagep))) {
+    if (DB_UNDO(op) && lsn_is_zero(page_get_lsn(pagep))) {
         REC_DIRTY(rec.mpf, ip, rec.dbc->priority, &pagep);
         memcpy(pagep, argp->old_data.data, argp->old_data.size);
         page_set_lsn(pagep, argp->pagelsn);
