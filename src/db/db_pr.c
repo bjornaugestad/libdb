@@ -145,11 +145,11 @@ static void __db_prdb(DB *dbp, uint32_t flags)
 
     ENV *env = dbp->env;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     __db_msg(env, "In-memory DB structure:");
     __db_msgadd(env, &mb, "%s: %#lx", __db_dbtype_to_string(dbp->type), (unsigned long)dbp->flags);
     __db_prflags(env, &mb, dbp->flags, __db_flags_fn, " (", ")");
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
 
     switch (dbp->type) {
     case DB_BTREE:
@@ -269,7 +269,7 @@ int __db_prpage(DB *dbp, PAGE *h, uint32_t flags)
      * slow.  Reach down into the mpool region.
      */
     uint32_t pagesize = (uint32_t)dbp->mpf->mfp->pagesize;
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     return (__db_prpage_int(dbp->env, &mb, dbp, "", h, pagesize, NULL, flags));
 }
 
@@ -345,7 +345,7 @@ static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t 
     int cnt, ret;
     const char *sep;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     __db_msg(env, "\tmagic: %#lx", (unsigned long)dbmeta->magic);
     __db_msg(env, "\tversion: %lu", (unsigned long)dbmeta->version);
@@ -366,7 +366,7 @@ static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t 
         __db_msgadd(env, &mb, "\tfree list: %lu", (unsigned long)dbmeta->free);
         for (pgno = dbmeta->free, cnt = 0, sep = ", "; pgno != PGNO_INVALID;) {
             if ((ret = __memp_fget(mpf, &pgno, NULL, NULL, 0, &h)) != 0) {
-                DB_MSGBUF_FLUSH(env, &mb);
+                db_msgbuf_flush(env, &mb);
                 __db_msg(env, "Unable to retrieve free-list page: %lu: %s", (unsigned long)pgno,
                          db_strerror(ret));
                 break;
@@ -375,30 +375,30 @@ static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t 
             (void)__memp_fput(mpf, NULL, h, dbp->priority);
             __db_msgadd(env, &mb, "%s%lu", sep, (unsigned long)pgno);
             if (++cnt % 10 == 0) {
-                DB_MSGBUF_FLUSH(env, &mb);
+                db_msgbuf_flush(env, &mb);
                 cnt = 0;
                 sep = "\t";
             } else
                 sep = ", ";
         }
-        DB_MSGBUF_FLUSH(env, &mb);
+        db_msgbuf_flush(env, &mb);
         __db_msg(env, "\tlast_pgno: %lu", (unsigned long)dbmeta->last_pgno);
     }
 
     if (fn != NULL) {
-        DB_MSGBUF_FLUSH(env, &mb);
+        db_msgbuf_flush(env, &mb);
         __db_msgadd(env, &mb, "\tflags: %#lx", (unsigned long)dbmeta->flags);
         __db_prflags(env, &mb, dbmeta->flags, fn, " (", ")");
     }
 
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
     __db_msgadd(env, &mb, "\tuid: ");
     for (p = (uint8_t *)dbmeta->uid, cnt = 0; cnt < DB_FILE_ID_LEN; ++cnt) {
         __db_msgadd(env, &mb, "%x", *p++);
         if (cnt < DB_FILE_ID_LEN - 1)
             __db_msgadd(env, &mb, " ");
     }
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
 }
 
 /*
@@ -438,7 +438,7 @@ static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
     DB_MSGBUF mb;
     int i;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     __db_meta(env, dbp, (DBMETA *)h, fn, flags);
 
@@ -455,7 +455,7 @@ static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
         if ((i + 1) % 8 == 0)
             __db_msgadd(env, &mb, "\n\t");
     }
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
 
     return 0;
 }
@@ -504,7 +504,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
     uint8_t avail;
 
     ENV *env = dbp->env;
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     count = printed = 0;
 
     __db_msgadd(env, &mb, "\thigh: %4lu\n", (unsigned long)h->high_pgno);
@@ -519,7 +519,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
         }
         /* We get 10 entries per line this way */
         if (count == 9) {
-            DB_MSGBUF_FLUSH(env, &mb);
+            db_msgbuf_flush(env, &mb);
             count = -1;
         }
     }
@@ -527,7 +527,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
     if (printed == 0)
         __db_msgadd(env, &mb, "All pages in this region less than 33 percent full");
 
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
     return 0;
 }
 
@@ -596,7 +596,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     if (page_get_type(h) == P_IBTREE || page_get_type(h) == P_IRECNO ||
         (dbp != NULL && page_get_type(h) == P_LRECNO && h->pgno == ((BTREE *)dbp->bt_internal)->bt_root))
         __db_msgadd(env, mbp, " records: %lu", (unsigned long)re_nrec(h));
-    DB_MSGBUF_FLUSH(env, mbp);
+    db_msgbuf_flush(env, mbp);
 
     switch (page_get_type(h)) {
     case P_BTREEMETA:
@@ -657,7 +657,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
     }
     __db_msgadd(env, mbp, "%sentries: %4lu", s, (unsigned long)page_get_entries(h));
     __db_msgadd(env, mbp, " offset: %4lu", (unsigned long)page_get_hf_offset(h));
-    DB_MSGBUF_FLUSH(env, mbp);
+    db_msgbuf_flush(env, mbp);
 
     if (dbp == NULL || page_get_type(h) == P_INVALID || !flags_isset(flags, DB_PR_PAGE))
         return 0;
@@ -712,7 +712,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             case H_OFFDUP:
                 memcpy(&pgno, HOFFDUP_PGNO(hk), sizeof(db_pgno_t));
                 __db_msgadd(env, mbp, "%4lu [offpage dups]", (unsigned long)pgno);
-                DB_MSGBUF_FLUSH(env, mbp);
+                db_msgbuf_flush(env, mbp);
                 break;
             case H_DUPLICATE:
                 /*
@@ -727,7 +727,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
                     len = 1;
 
                 __db_msgadd(env, mbp, "Duplicates:");
-                DB_MSGBUF_FLUSH(env, mbp);
+                db_msgbuf_flush(env, mbp);
                 for (p = HKEYDATA_DATA(hk), ep = p + len; p < ep;) {
                     memcpy(&dlen, p, sizeof(db_indx_t));
                     p += sizeof(db_indx_t);
@@ -744,10 +744,10 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
                 memcpy(&a_hkd, hk, HOFFPAGE_SIZE);
                 __db_msgadd(env, mbp, "overflow: total len: %4lu page: %4lu", (unsigned long)a_hkd.tlen,
                             (unsigned long)a_hkd.pgno);
-                DB_MSGBUF_FLUSH(env, mbp);
+                db_msgbuf_flush(env, mbp);
                 break;
             default:
-                DB_MSGBUF_FLUSH(env, mbp);
+                db_msgbuf_flush(env, mbp);
                 __db_msg(env, "ILLEGAL HASH PAGE TYPE: %lu", (unsigned long)HPAGE_PTYPE(hk));
                 ret = EINVAL;
                 break;
@@ -768,7 +768,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
                 __db_proff(env, mbp, bi->data);
                 break;
             default:
-                DB_MSGBUF_FLUSH(env, mbp);
+                db_msgbuf_flush(env, mbp);
                 __db_msg(env, "ILLEGAL BINTERNAL TYPE: %lu", (unsigned long)b_type(bi->type));
                 ret = EINVAL;
                 break;
@@ -777,7 +777,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
         case P_IRECNO:
             ri = sp;
             __db_msgadd(env, mbp, "entries %4lu pgno %4lu", (unsigned long)ri->nrecs, (unsigned long)ri->pgno);
-            DB_MSGBUF_FLUSH(env, mbp);
+            db_msgbuf_flush(env, mbp);
             break;
         case P_LBTREE:
         case P_LDUP:
@@ -792,7 +792,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
                 __db_proff(env, mbp, bk);
                 break;
             default:
-                DB_MSGBUF_FLUSH(env, mbp);
+                db_msgbuf_flush(env, mbp);
                 __db_msg(env, "ILLEGAL DUPLICATE/LBTREE/LRECNO TYPE: %lu",
                          (unsigned long)b_type(bk->type));
                 ret = EINVAL;
@@ -814,7 +814,7 @@ int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint
             break;
         default:
 type_err:
-            DB_MSGBUF_FLUSH(env, mbp);
+            db_msgbuf_flush(env, mbp);
             __db_msg(env, "ILLEGAL PAGE TYPE: %lu", (unsigned long)page_get_type(h));
             ret = EINVAL;
             continue;
@@ -870,7 +870,7 @@ void __db_prbytes(ENV *env, DB_MSGBUF *mbp, uint8_t *bytes, uint32_t len)
         if (msg_truncated)
             __db_msgadd(env, mbp, "...");
     }
-    DB_MSGBUF_FLUSH(env, mbp);
+    db_msgbuf_flush(env, mbp);
 }
 
 /*
@@ -892,7 +892,7 @@ static void __db_proff(ENV *env, DB_MSGBUF *mbp, void *vp)
         /* NOTREACHED */
         break;
     }
-    DB_MSGBUF_FLUSH(env, mbp);
+    db_msgbuf_flush(env, mbp);
 }
 
 /*
@@ -916,7 +916,7 @@ void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const 
     if (mbp == NULL) {
         standalone = 1;
         mbp = &mb;
-        DB_MSGBUF_INIT(mbp);
+        db_msgbuf_init(mbp);
     } else
         standalone = 0;
 
@@ -931,7 +931,7 @@ void __db_prflags(ENV *env, DB_MSGBUF *mbp, uint32_t flags, FN const *fn, const 
     if ((standalone || found) && suffix != NULL)
         __db_msgadd(env, mbp, "%s", suffix);
     if (standalone)
-        DB_MSGBUF_FLUSH(env, mbp);
+        db_msgbuf_flush(env, mbp);
 }
 
 /*

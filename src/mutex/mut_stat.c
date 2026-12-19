@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 
@@ -232,7 +233,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
     db_mutex_t i;
     void *chunk;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     mbp = &mb;
 
     DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
@@ -275,7 +276,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
 
             __db_prflags(env, mbp, mutex_get_flags(mutexp), fn, " (", ")");
 
-            DB_MSGBUF_FLUSH(env, mbp);
+            db_msgbuf_flush(env, mbp);
         }
 
         mutexp++;
@@ -296,14 +297,14 @@ void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uin
 {
     DB_MSGBUF mb, *mbp;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     mbp = &mb;
 
     if (flags_isset(flags, DB_STAT_SUBSYSTEM))
         flags_clear(&flags, DB_STAT_CLEAR);
     __db_msgadd(env, mbp, "%lu\t%s ", (unsigned long)mutex, tag);
     __mutex_print_debug_stats(env, mbp, mutex, flags);
-    DB_MSGBUF_FLUSH(env, mbp);
+    db_msgbuf_flush(env, mbp);
 }
 
 /*

@@ -410,7 +410,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
 
     DB_LOCKTAB *lt = env->env_lk_handle;
     DB_LOCKREGION *lrp = lt->reginfo.primary;
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     LOCK_REGION_LOCK(env);
     __db_print_reginfo(env, &lt->reginfo, "Lock", flags);
@@ -441,7 +441,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         for (i = 0; i < lrp->stat.st_nmodes; i++) {
             for (j = 0; j < lrp->stat.st_nmodes; j++)
                 __db_msgadd(env, &mb, "%lu\t", (unsigned long)lt->conflicts[i * lrp->stat.st_nmodes + j]);
-            DB_MSGBUF_FLUSH(env, &mb);
+            db_msgbuf_flush(env, &mb);
         }
     }
     LOCK_REGION_UNLOCK(env);
@@ -532,7 +532,7 @@ static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKE
             __db_msgadd(env, mbp, " lk expires %lu.%09lu", (unsigned long)lip->lk_expire.tv_sec,
                         (unsigned long)lip->lk_expire.tv_nsec);
     }
-    DB_MSGBUF_FLUSH(env, mbp);
+    db_msgbuf_flush(env, mbp);
 
     /*
      * We need some care here since the list may change while we
@@ -622,7 +622,7 @@ void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, i
     env = lt->env;
 
     if (mbp == NULL) {
-        DB_MSGBUF_INIT(&mb);
+        db_msgbuf_init(&mb);
         mbp = &mb;
     }
 
@@ -719,7 +719,7 @@ void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, i
         __db_msgadd(env, mbp, "0x%lx ", (unsigned long)R_OFFSET(&lt->reginfo, lockobj));
         __db_prbytes(env, mbp, ptr, lockobj->lockobj.size);
     }
-    DB_MSGBUF_FLUSH(env, mbp);
+    db_msgbuf_flush(env, mbp);
 }
 
 #else /* !HAVE_STATISTICS */

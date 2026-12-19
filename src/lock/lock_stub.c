@@ -11,6 +11,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/lock.h"
 
 /*

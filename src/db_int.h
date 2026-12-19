@@ -320,10 +320,10 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
 
 #define	STAT_FMT(msg, fmt, type, v) do {		\
     DB_MSGBUF __mb;							    \
-    DB_MSGBUF_INIT(&__mb);						\
+    db_msgbuf_init(&__mb);						\
     __db_msgadd(env, &__mb, fmt, (type)(v));	\
     __db_msgadd(env, &__mb, "\t%s", msg);		\
-    DB_MSGBUF_FLUSH(env, &__mb);				\
+    db_msgbuf_flush(env, &__mb);				\
 } while (0)
 
 #define	STAT_HEX(msg, v) __db_msg(env, "%#lx\t%s", (unsigned long)(v), msg)

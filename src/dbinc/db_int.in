@@ -316,46 +316,14 @@ typedef struct __fn {
 #endif
 
 
-/*
- * Structure used for callback message aggregation.
- *
- * Display values in XXX_stat_print calls.
- */
-typedef struct __db_msgbuf {
-	char *buf;			/* Heap allocated buffer. */
-	char *cur;			/* Current end of message. */
-	size_t len;			/* Allocated length of buffer. */
-} DB_MSGBUF;
-#define	DB_MSGBUF_INIT(a) do {						\
-	(a)->buf = (a)->cur = NULL;					\
-	(a)->len = 0;							\
-} while (0)
-#define	DB_MSGBUF_FLUSH(env, a) do {					\
-	if ((a)->buf != NULL) {						\
-		if ((a)->cur != (a)->buf)				\
-			__db_msg(env, "%s", (a)->buf);			\
-		free((a)->buf);				\
-		DB_MSGBUF_INIT(a);					\
-	}								\
-} while (0)
-#define	DB_MSGBUF_REP_FLUSH(env, a, diag_msg, regular_msg) do {		\
-	if ((a)->buf != NULL) {						\
-		if ((a)->cur != (a)->buf && diag_msg)			\
-			__db_repmsg(env, "%s", (a)->buf);		\
-		if (regular_msg)					\
-			DB_MSGBUF_FLUSH(env, a);			\
-		else {							\
-			free((a)->buf);			\
-			DB_MSGBUF_INIT(a);				\
-		}							\
-	}								\
-} while (0)
+#include "dbinc/db_msgbuf.h"
+
 #define	STAT_FMT(msg, fmt, type, v) do {				\
 	DB_MSGBUF __mb;							\
-	DB_MSGBUF_INIT(&__mb);						\
+	db_msgbuf_init(&__mb);						\
 	__db_msgadd(env, &__mb, fmt, (type)(v));			\
 	__db_msgadd(env, &__mb, "\t%s", msg);				\
-	DB_MSGBUF_FLUSH(env, &__mb);					\
+	db_msgbuf_flush(env, &__mb);					\
 } while (0)
 #define	STAT_HEX(msg, v)						\
 	__db_msg(env, "%#lx\t%s", (u_long)(v), msg)

@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_msgbuf.h"
 
 #ifdef HAVE_STATISTICS
 static int __repmgr_print_all(ENV *, uint32_t);
@@ -144,7 +145,7 @@ static int __repmgr_print_sites(ENV *env)
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_REPMGR site information:");
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     for (i = 0; i < count; ++i) {
         __db_msgadd(env, &mb, "%s (eid: %d, port: %u", list[i].host, list[i].eid, list[i].port);
         if (list[i].status != 0)
@@ -152,7 +153,7 @@ static int __repmgr_print_sites(ENV *env)
                         list[i].status == DB_REPMGR_CONNECTED ? "" : "dis");
         __db_msgadd(env, &mb, ", %speer", f_isset((&list[i])->flags, DB_REPMGR_ISPEER) ? "" : "non-");
         __db_msgadd(env, &mb, ")");
-        DB_MSGBUF_FLUSH(env, &mb);
+        db_msgbuf_flush(env, &mb);
     }
 
     free(list);

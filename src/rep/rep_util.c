@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/mp.h"
@@ -1904,7 +1905,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     tmp_verbose = env->env_dbenv->verbose;
     if (fld_isset(tmp_verbose, verbose | DB_VERB_REPLICATION) == 0)
         return 0;
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     diag_msg = 0;
     if (REP_ON(env)) {
@@ -1952,16 +1953,14 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
 
     __db_msgadd_ap(env, &mb, fmt, ap);
 
-    if (mb.buf != NULL) {
-        if (mb.cur != mb.buf && diag_msg)
-            __db_repmsg(env, "%s", mb.buf);
+    if (db_msgbuf_get_buf(&mb) != NULL) {
+        if (diag_msg && !db_msgbuf_is_empty(&mb))
+            __db_repmsg(env, "%s", db_msgbuf_get_buf(&mb));
 
         if (regular_msg)
-            DB_MSGBUF_FLUSH(env, &mb);
-        else {
-            free(mb.buf);
-            DB_MSGBUF_INIT(&mb);
-        }
+            db_msgbuf_flush(env, &mb);
+        else
+            db_msgbuf_clear(&mb);
     }
 
     if (diag_msg)

@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -47,7 +48,7 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
     dbp = NULL;
     lp = env->env_lg_handle->reginfo.primary;
     downrev = lp->persist.version < DB_LOGVERSION_50;
-    DB_MSGBUF_INIT(&msgbuf);
+    db_msgbuf_init(&msgbuf);
 
     /*
      * The first three fields are always the same in every arg
@@ -259,8 +260,8 @@ pr_data:
             DB_ASSERT(env, sp->type != LOGREC_Done);
         }
     }
-    if (msgbuf.buf != NULL)
-        DB_MSGBUF_FLUSH(env, &msgbuf);
+    if (db_msgbuf_get_buf(&msgbuf) != NULL)
+        db_msgbuf_flush(env, &msgbuf);
     else
         __db_msg(env, "%s", "");
     return 0;

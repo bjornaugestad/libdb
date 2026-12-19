@@ -21,7 +21,6 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
-#include "dbinc/db_msgbuf.h"
 
 /*
  *	General flags checking routine.
@@ -429,46 +428,6 @@ void __db_errfile(const DB_ENV *dbenv, int error, db_error_set_t error_set, cons
                                                 : strerror_r(error, sysbuf, sizeof(sysbuf)));
     (void)fprintf(fp, "\n");
     (void)fflush(fp);
-}
-
-/*
- *	Aggregate a set of strings into a buffer for the callback API.
- */
-void
-__db_msgadd(ENV *env, DB_MSGBUF *mbp, const char *fmt, ...)
-{
-    va_list ap;
-
-    va_start(ap, fmt);
-    __db_msgadd_ap(env, mbp, fmt, ap);
-    va_end(ap);
-}
-
-/*
- *	Aggregate a set of strings into a buffer for the callback API.
- */
-void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
-{
-    size_t len, olen;
-    char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
-
-    len = (size_t)vsnprintf(buf, sizeof(buf), fmt, ap);
-
-    /*
-     * There's a heap buffer in the ENV handle we use to aggregate the
-     * message chunks.  We maintain a pointer to the buffer, the next slot
-     * to be filled in in the buffer, and a total buffer length.
-     */
-    olen = (size_t)(mbp->cur - mbp->buf);
-    if (olen + len >= mbp->len) {
-        if (__os_realloc(env, mbp->len + len + 256, &mbp->buf))
-            return;
-        mbp->len += (len + 256);
-        mbp->cur = mbp->buf + olen;
-    }
-
-    memcpy(mbp->cur, buf, len + 1);
-    mbp->cur += len;
 }
 
 /*

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/txn.h"
@@ -236,7 +237,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
 
     qsort(sp->st_txnarray, sp->st_nactive, sizeof(sp->st_txnarray[0]), __txn_compare);
     __db_msg(env, "Active transactions:");
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     for (i = 0; i < sp->st_nactive; ++i) {
         txn = &sp->st_txnarray[i];
         __db_msgadd(env, &mb,
@@ -258,7 +259,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
             __db_msgadd(env, &mb, "; \"%s\"", txn->name);
         if (txn->status == TXN_PREPARE)
             __txn_gid(env, &mb, txn);
-        DB_MSGBUF_FLUSH(env, &mb);
+        db_msgbuf_flush(env, &mb);
     }
 
     free(sp);
@@ -359,7 +360,7 @@ static void __txn_gid(ENV *env, DB_MSGBUF *mbp, DB_TXN_ACTIVE *txn)
         if ((i += sizeof(uint32_t)) >= DB_GID_SIZE)
             break;
         if (++cnt == 4) {
-            DB_MSGBUF_FLUSH(env, mbp);
+            db_msgbuf_flush(env, mbp);
             __db_msgadd(env, mbp, "\t\t");
             cnt = 0;
         }

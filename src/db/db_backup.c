@@ -378,7 +378,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
          * Copy the database.
          */
 
-        DB_MSGBUF_INIT(&mb);
+        db_msgbuf_init(&mb);
         if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
             __db_msgadd(env, &mb,
                         DB_STR_A("0724", "copying database %s%c%s to %s%c%s", "%s%c%s %s%c%s"), dir,
@@ -401,14 +401,14 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         if (ret == ENOENT || ret == EINVAL) {
             if (fld_isset(dbenv->verbose, DB_VERB_BACKUP)) {
                 __db_msgadd(env, &mb, " -- Not a database");
-                DB_MSGBUF_FLUSH(env, &mb);
+                db_msgbuf_flush(env, &mb);
             }
             if (flags_isset(flags, DB_BACKUP_FILES))
                 ret = backup_data_copy(dbenv, names[cnt], dir, bd, 0);
             else
                 ret = 0;
         } else if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
-            DB_MSGBUF_FLUSH(env, &mb);
+            db_msgbuf_flush(env, &mb);
 
         if (ret != 0) {
             if (DB_GLOBAL(gl_saved_errstr) != NULL) {

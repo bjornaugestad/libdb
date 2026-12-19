@@ -244,7 +244,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     char **p;
 
     DB_ENV *dbenv = env->env_dbenv;
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     STAT_POINTER("ENV", dbenv->env);
@@ -271,7 +271,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
     else {
         for (p = dbenv->db_data_dir; *p != NULL; ++p)
             __db_msgadd(env, &mb, "%s\tData dir", *p);
-        DB_MSGBUF_FLUSH(env, &mb);
+        db_msgbuf_flush(env, &mb);
     }
 
     STAT_STRING("Intermediate directory mode", dbenv->intermediate_dir_mode);
@@ -592,7 +592,7 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
         return;
     }
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     for (i = 0; i < DB_FILE_ID_LEN; ++i, ++id) {
         __db_msgadd(env, &mb, "%x", (unsigned int)*id);
         if (i < DB_FILE_ID_LEN - 1)
@@ -600,7 +600,7 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
     }
     if (suffix != NULL)
         __db_msgadd(env, &mb, "%s", suffix);
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
 }
 
 /*
@@ -687,7 +687,7 @@ void __db_dl_pct(ENV *env, const char *msg, unsigned long value, int pct, const 
 {
     DB_MSGBUF mb;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     /*
      * Two formats: if less than 10 million, display as the number, if
@@ -702,7 +702,7 @@ void __db_dl_pct(ENV *env, const char *msg, unsigned long value, int pct, const 
     else
         __db_msgadd(env, &mb, " (%d%% %s)", pct, tag);
 
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
 }
 
 /*
@@ -713,7 +713,7 @@ void __db_dlbytes(ENV *env, const char *msg, unsigned long gbytes, unsigned long
     DB_MSGBUF mb;
     const char *sep;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     /* Normalize the values. */
     while (bytes >= MEGABYTE) {
@@ -748,7 +748,7 @@ void __db_dlbytes(ENV *env, const char *msg, unsigned long gbytes, unsigned long
 
     __db_msgadd(env, &mb, "\t%s", msg);
 
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
 }
 
 /*

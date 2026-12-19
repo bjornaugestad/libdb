@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/mp.h"
@@ -568,7 +569,7 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
     uint32_t bucket;
 
     MPOOL *c_mp = reginfo->primary;
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
     STAT_ULONG("Hash table last-checked", c_mp->last_checked);
     STAT_ULONG("Wired buffers (non-evictable)", atomic_read_relaxed(&c_mp->wired_pages));
     STAT_ULONG("Put counter", c_mp->put_counter);
@@ -590,7 +591,7 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
                 __db_msgadd(env, &mb, "(MVCC %lu/%lu/%lu) ", (unsigned long)hp->hash_frozen,
                             (unsigned long)hp->hash_thawed, (unsigned long)hp->hash_frozen_freed);
             __mutex_print_debug_stats(env, &mb, hp->mtx_hash, flags);
-            DB_MSGBUF_FLUSH(env, &mb);
+            db_msgbuf_flush(env, &mb);
         }
         for (; bhp != NULL; bhp = SH_TAILQ_NEXT(bhp, hq, __bh)) {
             __memp_print_bh(env, dbmp, NULL, bhp, fmap);
@@ -621,7 +622,7 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
     DB_MSGBUF mb;
     int i;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     if (prefix != NULL)
         __db_msgadd(env, &mb, "%s", prefix);
@@ -649,7 +650,7 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
     __db_msgadd(env, &mb, ", %#08lx, %lu", (unsigned long)R_OFFSET(dbmp->reginfo, bhp),
                 (unsigned long)bhp->priority);
     __db_prflags(env, &mb, bhp->flags, fn, " (", ")");
-    DB_MSGBUF_FLUSH(env, &mb);
+    db_msgbuf_flush(env, &mb);
 }
 
 /*

@@ -951,7 +951,7 @@ static void __dd_debug(ENV *env, locker_info *idmap, uint32_t *bitmap, uint32_t 
     DB_MSGBUF mb;
     uint32_t i, j, *mymap;
 
-    DB_MSGBUF_INIT(&mb);
+    db_msgbuf_init(&mb);
 
     __db_msg(env, "Waitsfor array\nWaiter:\tWaiting on:");
     for (mymap = bitmap, i = 0; i < nlockers; i++, mymap += nalloc) {
@@ -964,7 +964,7 @@ static void __dd_debug(ENV *env, locker_info *idmap, uint32_t *bitmap, uint32_t 
             if (ISSET_MAP(mymap, j))
                 __db_msgadd(env, &mb, " %lx", (unsigned long)idmap[j].id);
         __db_msgadd(env, &mb, " %lu", (unsigned long)idmap[i].last_lock);
-        DB_MSGBUF_FLUSH(env, &mb);
+        db_msgbuf_flush(env, &mb);
     }
 }
 #endif

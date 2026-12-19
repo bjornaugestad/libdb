@@ -195,6 +195,7 @@ OBJ = \
 	src/db/db_join.o \
 	src/db/db_meta.o \
 	src/db/db_method.o \
+	src/db/db_msgbuf.o \
 	src/db/db_open.o \
 	src/db/db_overflow.o \
 	src/db/db_ovfl_vrfy.o \
