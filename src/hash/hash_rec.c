@@ -51,7 +51,6 @@
 
 static int __ham_alloc_pages(DBC *, __ham_groupalloc_args *, DB_LSN *);
 static int __ham_alloc_pages_42(DBC *, __ham_groupalloc_42_args *, DB_LSN *);
-static int __ham_chgpg_recover_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
 static inline int rec_read_ham_insdel(ENV *env, struct rec_state *s,
     void *td, void *data, __ham_insdel_args **args)

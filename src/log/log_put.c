@@ -25,7 +25,6 @@
 static int __log_encrypt_record(ENV *, DBT *, HDR *, uint32_t);
 static int __log_file(ENV *, const DB_LSN *, char *, size_t);
 static int __log_fill(DB_LOG *, DB_LSN *, void *, uint32_t);
-static int __log_write_direct(DB_LOG *, uint8_t *, uint32_t);
 static int __log_flush_commit(ENV *, const DB_LSN *, uint32_t);
 static int __log_newfh(DB_LOG *, int);
 static int __log_put_next __P((ENV *, DB_LSN *, const DBT *, HDR *, DB_LSN *));

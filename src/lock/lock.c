@@ -17,8 +17,6 @@
 #include "sim_buggify.h" /* DST buggify points (--enable-dst only). */
 #endif
 
-static int __lock_allocobj(DB_LOCKTAB *, uint32_t);
-static int __lock_alloclock(DB_LOCKTAB *, uint32_t);
 static int __lock_freelock __P((DB_LOCKTAB *, struct __db_lock *, DB_LOCKER *, uint32_t));
 static int __lock_getobj(DB_LOCKTAB *, const DBT *, uint32_t, int, DB_LOCKOBJ **);
 static int __lock_get_api __P((ENV *, uint32_t, uint32_t, const DBT *, db_lockmode_t, DB_LOCK *));
@@ -29,7 +27,6 @@ static int __lock_put_nolock(ENV *, DB_LOCK *, int *, uint32_t);
 static int __lock_remove_waiter __P((DB_LOCKTAB *, DB_LOCKOBJ *, struct __db_lock *, db_status_t));
 static int __lock_trade(ENV *, DB_LOCK *, DB_LOCKER *);
 static int __lock_vec_api __P((ENV *, uint32_t, uint32_t, DB_LOCKREQ *, int, DB_LOCKREQ **));
-static int __lock_si_coalescible(ENV *, struct __db_lock *);
 static int __lock_siclean_obj(ENV *, DB_LOCKOBJ *, DB_LSN *);
 
 static const char __db_lock_invalid[] = "%s: Lock is no longer valid";

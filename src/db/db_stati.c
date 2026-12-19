@@ -19,47 +19,26 @@
 #include "dbinc/partition.h"
 
 #ifdef HAVE_STATISTICS
-static int __db_print_all(DB *, uint32_t);
-static int __db_print_citem(DBC *);
-static int __db_print_cursor(DB *);
-static int __db_print_stats(DB *, DB_THREAD_INFO *, uint32_t);
-static int __db_stat(DB *, DB_THREAD_INFO *, DB_TXN *, void *, uint32_t);
-static int __db_stat_arg(DB *, uint32_t);
 
 /*
- *	DB->stat pre/post processing.
+ *	Check DB->stat arguments.
  */
-int __db_stat_pp(DB *dbp, DB_TXN *txn, void *spp, uint32_t flags)
+static int __db_stat_arg(DB *dbp, uint32_t flags)
 {
-    DB_THREAD_INFO *ip;
-    int handle_check, ret, t_ret;
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat");
-
-    ret = __db_stat_arg(dbp, flags);
-    if (ret != 0)
-        return ret;
-
-    ENV_ENTER(env, ip);
-
-    /* Check for replication block. */
-    handle_check = IS_ENV_REPLICATED(env);
-    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
-        handle_check = 0;
-        goto err;
+    /* Check for invalid function flags. */
+    flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
+    switch (flags) {
+    case 0:
+    case DB_FAST_STAT:
+        break;
+    default:
+        return (__db_ferr(env, "DB->stat", 0));
     }
 
-    ret = __db_stat(dbp, ip, txn, spp, flags);
-
-    /* Release replication block. */
-    if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
-        ret = t_ret;
-
-err:
-    ENV_LEAVE(env, ip);
-    return ret;
+    return 0;
 }
 
 /*
@@ -111,25 +90,42 @@ static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32
 }
 
 /*
- *	Check DB->stat arguments.
+ *	DB->stat pre/post processing.
  */
-static int __db_stat_arg(DB *dbp, uint32_t flags)
+int __db_stat_pp(DB *dbp, DB_TXN *txn, void *spp, uint32_t flags)
 {
+    DB_THREAD_INFO *ip;
+    int handle_check, ret, t_ret;
 
     ENV *env = dbp->env;
 
-    /* Check for invalid function flags. */
-    flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
-    switch (flags) {
-    case 0:
-    case DB_FAST_STAT:
-        break;
-    default:
-        return (__db_ferr(env, "DB->stat", 0));
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat");
+
+    ret = __db_stat_arg(dbp, flags);
+    if (ret != 0)
+        return ret;
+
+    ENV_ENTER(env, ip);
+
+    /* Check for replication block. */
+    handle_check = IS_ENV_REPLICATED(env);
+    if (handle_check && (ret = __db_rep_enter(dbp, 1, 0, IS_REAL_TXN(txn))) != 0) {
+        handle_check = 0;
+        goto err;
     }
 
-    return 0;
+    ret = __db_stat(dbp, ip, txn, spp, flags);
+
+    /* Release replication block. */
+    if (handle_check && (t_ret = __env_db_rep_exit(env)) != 0 && ret == 0)
+        ret = t_ret;
+
+err:
+    ENV_LEAVE(env, ip);
+    return ret;
 }
+
+
 
 /*
  *	DB->stat_print pre/post processing.
@@ -170,69 +166,113 @@ err:
     return ret;
 }
 
-/*
- *	DB->stat_print.
- */
-int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
+static int __db_print_citem(DBC *dbc)
 {
-    time_t now;
-    int ret;
-    char time_buf[CTIME_BUFLEN];
+    static const FN fn[] = {{DBC_ACTIVE, "DBC_ACTIVE"},
+                            {DBC_DONTLOCK, "DBC_DONTLOCK"},
+                            {DBC_MULTIPLE, "DBC_MULTIPLE"},
+                            {DBC_MULTIPLE_KEY, "DBC_MULTIPLE_KEY"},
+                            {DBC_OPD, "DBC_OPD"},
+                            {DBC_OWN_LID, "DBC_OWN_LID"},
+                            {DBC_READ_COMMITTED, "DBC_READ_COMMITTED"},
+                            {DBC_READ_UNCOMMITTED, "DBC_READ_UNCOMMITTED"},
+                            {DBC_RECOVER, "DBC_RECOVER"},
+                            {DBC_RMW, "DBC_RMW"},
+                            {DBC_TRANSIENT, "DBC_TRANSIENT"},
+                            {DBC_WAS_READ_COMMITTED, "DBC_WAS_READ_COMMITTED"},
+                            {DBC_WRITECURSOR, "DBC_WRITECURSOR"},
+                            {DBC_WRITER, "DBC_WRITER"},
+                            {0, NULL}};
 
-    (void)time(&now);
-    __db_msg(dbp->env, "%.24s\tLocal time", __os_ctime(&now, time_buf));
+    DB *dbp = dbc->dbp;
+    ENV *env = dbp->env;
+    DBC_INTERNAL *cp = dbc->internal;
 
-    if (flags_isset(flags, DB_STAT_ALL) && (ret = __db_print_all(dbp, flags)) != 0)
-        return ret;
+    STAT_POINTER("DBC", dbc);
+    STAT_POINTER("Associated dbp", dbc->dbp);
+    STAT_POINTER("Associated txn", dbc->txn);
+    STAT_POINTER("Internal", cp);
+    STAT_HEX("Default locker ID", dbc->lref == NULL ? 0 : dbc->lref->id);
+    STAT_HEX("Locker", dbc->locker == NULL ? 0 : dbc->locker->id);
+    STAT_STRING("Type", __db_dbtype_to_string(dbc->dbtype));
 
-    ret = __db_print_stats(dbp, ip, flags);
-    if (ret != 0)
-        return ret;
+    STAT_POINTER("Off-page duplicate cursor", cp->opd);
+    STAT_POINTER("Referenced page", cp->page);
+    STAT_ULONG("Root", cp->root);
+    STAT_ULONG("Page number", cp->pgno);
+    STAT_ULONG("Page index", cp->indx);
+    STAT_STRING("Lock mode", __db_lockmode_to_string(cp->lock_mode));
+    __db_prflags(env, NULL, dbc->flags, fn, NULL, "\tFlags");
 
+    switch (dbc->dbtype) {
+    case DB_BTREE:
+    case DB_RECNO:
+        __bam_print_cursor(dbc);
+        break;
+    case DB_HASH:
+        __ham_print_cursor(dbc);
+        break;
+    case DB_HEAP:
+        __heap_print_cursor(dbc);
+        break;
+    case DB_UNKNOWN:
+        DB_ASSERT(env, dbp->type != DB_UNKNOWN);
+        /* FALLTHROUGH */
+    case DB_QUEUE:
+    default:
+        break;
+    }
     return 0;
 }
 
+
 /*
- *	Display default DB handle statistics.
+ *	Display the cursor active and free queues.
  */
-static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
+static int __db_print_cursor(DB *dbp)
 {
     DBC *dbc;
+    uint32_t cq_i;
     int ret, t_ret;
 
     ENV *env = dbp->env;
 
-    /* Acquire a cursor. */
-    if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
-        return ret;
+    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
+    __db_msg(env, "DB handle cursors:");
 
-    DEBUG_LWRITE(dbc, NULL, "DB->stat_print", NULL, NULL, 0);
+    ret = 0;
+    __db_msg(env, "Active queue:");
+    for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++) {
+        struct __cq_part *cqp = &dbp->cq_parts[cq_i];
 
-    switch (dbp->type) {
-    case DB_BTREE:
-    case DB_RECNO:
-        ret = __bam_stat_print(dbc, flags);
-        break;
-    case DB_HASH:
-        ret = __ham_stat_print(dbc, flags);
-        break;
-    case DB_HEAP:
-        ret = __heap_stat_print(dbc, flags);
-        break;
-    case DB_QUEUE:
-        ret = __qam_stat_print(dbc, flags);
-        break;
-    case DB_UNKNOWN:
-    default:
-        ret = (__db_unknown_type(env, "DB->stat_print", dbp->type));
-        break;
+        CQ_LOCK(dbp->env, cqp);
+        TAILQ_FOREACH(dbc, &cqp->active_queue, links)
+        if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
+            ret = t_ret;
+        CQ_UNLOCK(dbp->env, cqp);
     }
-
-    if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(dbp->env, dbp->mutex, __FILE__, __LINE__) != 0)
+        return DB_RUNRECOVERY;
+    __db_msg(env, "Join queue:");
+    TAILQ_FOREACH(dbc, &dbp->join_queue, links)
+    if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
         ret = t_ret;
+    if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(dbp->env, dbp->mutex) != 0)
+        return DB_RUNRECOVERY;
+    __db_msg(env, "Free queue:");
+    for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++) {
+        struct __cq_part *cqp = &dbp->cq_parts[cq_i];
+
+        CQ_LOCK(dbp->env, cqp);
+        TAILQ_FOREACH(dbc, &cqp->free_queue, links)
+        if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
+            ret = t_ret;
+        CQ_UNLOCK(dbp->env, cqp);
+    }
 
     return ret;
 }
+
 
 /*
  *	Display debugging DB handle statistics.
@@ -324,111 +364,75 @@ static int __db_print_all(DB *dbp, uint32_t flags)
     return 0;
 }
 
+
 /*
- *	Display the cursor active and free queues.
+ *	Display default DB handle statistics.
  */
-static int __db_print_cursor(DB *dbp)
+static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
     DBC *dbc;
-    uint32_t cq_i;
     int ret, t_ret;
 
     ENV *env = dbp->env;
 
-    __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    __db_msg(env, "DB handle cursors:");
+    /* Acquire a cursor. */
+    if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
+        return ret;
 
-    ret = 0;
-    __db_msg(env, "Active queue:");
-    for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++) {
-        struct __cq_part *cqp = &dbp->cq_parts[cq_i];
+    DEBUG_LWRITE(dbc, NULL, "DB->stat_print", NULL, NULL, 0);
 
-        CQ_LOCK(dbp->env, cqp);
-        TAILQ_FOREACH(dbc, &cqp->active_queue, links)
-        if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
-            ret = t_ret;
-        CQ_UNLOCK(dbp->env, cqp);
+    switch (dbp->type) {
+    case DB_BTREE:
+    case DB_RECNO:
+        ret = __bam_stat_print(dbc, flags);
+        break;
+    case DB_HASH:
+        ret = __ham_stat_print(dbc, flags);
+        break;
+    case DB_HEAP:
+        ret = __heap_stat_print(dbc, flags);
+        break;
+    case DB_QUEUE:
+        ret = __qam_stat_print(dbc, flags);
+        break;
+    case DB_UNKNOWN:
+    default:
+        ret = (__db_unknown_type(env, "DB->stat_print", dbp->type));
+        break;
     }
-    if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(dbp->env, dbp->mutex, __FILE__, __LINE__) != 0)
-        return DB_RUNRECOVERY;
-    __db_msg(env, "Join queue:");
-    TAILQ_FOREACH(dbc, &dbp->join_queue, links)
-    if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
+
+    if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(dbp->env, dbp->mutex) != 0)
-        return DB_RUNRECOVERY;
-    __db_msg(env, "Free queue:");
-    for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++) {
-        struct __cq_part *cqp = &dbp->cq_parts[cq_i];
-
-        CQ_LOCK(dbp->env, cqp);
-        TAILQ_FOREACH(dbc, &cqp->free_queue, links)
-        if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
-            ret = t_ret;
-        CQ_UNLOCK(dbp->env, cqp);
-    }
 
     return ret;
 }
 
-static int __db_print_citem(DBC *dbc)
+
+/*
+ *	DB->stat_print.
+ */
+int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
-    static const FN fn[] = {{DBC_ACTIVE, "DBC_ACTIVE"},
-                            {DBC_DONTLOCK, "DBC_DONTLOCK"},
-                            {DBC_MULTIPLE, "DBC_MULTIPLE"},
-                            {DBC_MULTIPLE_KEY, "DBC_MULTIPLE_KEY"},
-                            {DBC_OPD, "DBC_OPD"},
-                            {DBC_OWN_LID, "DBC_OWN_LID"},
-                            {DBC_READ_COMMITTED, "DBC_READ_COMMITTED"},
-                            {DBC_READ_UNCOMMITTED, "DBC_READ_UNCOMMITTED"},
-                            {DBC_RECOVER, "DBC_RECOVER"},
-                            {DBC_RMW, "DBC_RMW"},
-                            {DBC_TRANSIENT, "DBC_TRANSIENT"},
-                            {DBC_WAS_READ_COMMITTED, "DBC_WAS_READ_COMMITTED"},
-                            {DBC_WRITECURSOR, "DBC_WRITECURSOR"},
-                            {DBC_WRITER, "DBC_WRITER"},
-                            {0, NULL}};
+    time_t now;
+    int ret;
+    char time_buf[CTIME_BUFLEN];
 
-    DB *dbp = dbc->dbp;
-    ENV *env = dbp->env;
-    DBC_INTERNAL *cp = dbc->internal;
+    (void)time(&now);
+    __db_msg(dbp->env, "%.24s\tLocal time", __os_ctime(&now, time_buf));
 
-    STAT_POINTER("DBC", dbc);
-    STAT_POINTER("Associated dbp", dbc->dbp);
-    STAT_POINTER("Associated txn", dbc->txn);
-    STAT_POINTER("Internal", cp);
-    STAT_HEX("Default locker ID", dbc->lref == NULL ? 0 : dbc->lref->id);
-    STAT_HEX("Locker", dbc->locker == NULL ? 0 : dbc->locker->id);
-    STAT_STRING("Type", __db_dbtype_to_string(dbc->dbtype));
+    if (flags_isset(flags, DB_STAT_ALL) && (ret = __db_print_all(dbp, flags)) != 0)
+        return ret;
 
-    STAT_POINTER("Off-page duplicate cursor", cp->opd);
-    STAT_POINTER("Referenced page", cp->page);
-    STAT_ULONG("Root", cp->root);
-    STAT_ULONG("Page number", cp->pgno);
-    STAT_ULONG("Page index", cp->indx);
-    STAT_STRING("Lock mode", __db_lockmode_to_string(cp->lock_mode));
-    __db_prflags(env, NULL, dbc->flags, fn, NULL, "\tFlags");
+    ret = __db_print_stats(dbp, ip, flags);
+    if (ret != 0)
+        return ret;
 
-    switch (dbc->dbtype) {
-    case DB_BTREE:
-    case DB_RECNO:
-        __bam_print_cursor(dbc);
-        break;
-    case DB_HASH:
-        __ham_print_cursor(dbc);
-        break;
-    case DB_HEAP:
-        __heap_print_cursor(dbc);
-        break;
-    case DB_UNKNOWN:
-        DB_ASSERT(env, dbp->type != DB_UNKNOWN);
-        /* FALLTHROUGH */
-    case DB_QUEUE:
-    default:
-        break;
-    }
     return 0;
 }
+
+
+
+
 
 #else /* !HAVE_STATISTICS */
 

@@ -12,12 +12,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __memp_add_bucket(DB_MPOOL *);
-static int __memp_add_region(DB_MPOOL *);
 static int __memp_map_regions(DB_MPOOL *);
-static int __memp_merge_buckets(DB_MPOOL *, uint32_t, uint32_t, uint32_t);
-static int __memp_remove_bucket(DB_MPOOL *);
-static int __memp_remove_region(DB_MPOOL *);
 
 int __memp_get_bucket(ENV *env, MPOOLFILE *mfp, db_pgno_t pgno, REGINFO **infopp,
     DB_MPOOL_HASH **hpp, uint32_t *bucketp)

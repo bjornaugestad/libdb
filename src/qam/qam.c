@@ -15,12 +15,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/qam.h"
 
-static int __qam_bulk(DBC *, DBT *, uint32_t);
-static int __qamc_close(DBC *, db_pgno_t, int *);
-static int __qamc_del(DBC *, uint32_t);
 static int __qamc_destroy(DBC *);
-static int __qamc_get(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __qamc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 static int __qam_consume(DBC *, QMETA *, db_recno_t);
 static int __qam_getno(DB *, const DBT *, db_recno_t *);
 

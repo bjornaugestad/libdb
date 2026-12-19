@@ -29,7 +29,6 @@ typedef struct {
 static int __bhcmp(const void *, const void *);
 static int __memp_close_flush_files(ENV *, int);
 static int __memp_sync_files(ENV *);
-static int __memp_sync_file __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t));
 
 int __memp_walk_files(ENV *env, MPOOL *mp,
     int (*func)(ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t), void *arg, uint32_t *countp,

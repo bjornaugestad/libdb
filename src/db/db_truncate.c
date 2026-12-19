@@ -18,7 +18,6 @@
 #include "dbinc/partition.h"
 #include "dbinc/txn.h"
 
-static int __db_cursor_check_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 static int __db_cursor_check(DB *);
 
 /*

@@ -25,7 +25,6 @@
 #define REGISTRY_EXCL_UNLOCK(env) REGISTRY_UNLOCK(env, 1)
 
 static int __envreg_add(ENV *, int *, uint32_t);
-static int __envreg_pid_compare(const void *, const void *);
 static int __envreg_create_active_pid(ENV *, char *);
 
 /*

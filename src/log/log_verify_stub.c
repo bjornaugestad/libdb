@@ -11,7 +11,6 @@
 #include "db_config.h"
 #include "db_int.h"
 
-static int __db_log_novrfy(ENV *);
 int __log_verify_pp(DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
 int __log_verify(DB_ENV *, const DB_LOG_VERIFY_CONFIG *);
 int __log_verify_wrap __P((ENV * env, const char *, uint32_t, const char *, const char *, time_t,

@@ -18,11 +18,6 @@
 #include "dbinc/qam.h"
 #endif
 
-static void save_error(const DB_ENV *, const char *, const char *);
-static int backup_read_log_dir(DB_ENV *, const char *, int *, uint32_t);
-static int backup_read_data_dir(DB_ENV *, DB_THREAD_INFO *, const char *, const char *, uint32_t);
-static int backup_dir_clean(DB_ENV *, const char *, const char *, int *, uint32_t);
-static int backup_data_copy(DB_ENV *, const char *, const char *, const char *, int);
 static int __db_backup(DB_ENV *, const char *, DB_THREAD_INFO *, int, uint32_t);
 
 /*

@@ -20,13 +20,7 @@
 #include "dbinc/qam.h"
 #include "dbinc/db_verify.h"
 
-static int __db_bmeta(ENV *, DB *, BTMETA *, uint32_t);
-static int __db_heapmeta(ENV *, DB *, HEAPMETA *, uint32_t);
-static int __db_heapint(DB *, HEAPPG *, uint32_t);
-static int __db_hmeta(ENV *, DB *, HMETA *, uint32_t);
-static void __db_meta(ENV *, DB *, DBMETA *, FN const *, uint32_t);
 static void __db_proff(ENV *, DB_MSGBUF *, void *);
-static int __db_qmeta(ENV *, DB *, QMETA *, uint32_t);
 #ifdef HAVE_STATISTICS
 static void __db_prdb(DB *, uint32_t);
 static int __db_prtree __P((DB *, DB_TXN *, uint32_t, db_pgno_t, db_pgno_t));

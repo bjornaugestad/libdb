@@ -14,7 +14,6 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __bam_rekey_slot(DBC *, DBT *);
 #ifdef HAVE_COMPRESSION
 static int __bam_getlte(DBC *, DBT *, DBT *);
 #endif

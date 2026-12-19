@@ -41,7 +41,6 @@ static int __db_salvage_unknowns __P((DB *, VRFY_DBINFO *, void *, int (*)(void 
                                       uint32_t));
 static int __db_verify_arg(DB *, const char *, void *, uint32_t);
 static int __db_vrfy_freelist(DB *, VRFY_DBINFO *, db_pgno_t, uint32_t);
-static int __db_vrfy_getpagezero(DB *, DB_FH *, const char *, uint8_t *, uint32_t);
 static int __db_vrfy_invalid(DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t);
 static int __db_vrfy_orderchkonly __P((DB *, VRFY_DBINFO *, const char *, const char *, uint32_t));
 static int __db_vrfy_pagezero __P((DB *, VRFY_DBINFO *, DB_FH *, const char *, uint32_t));

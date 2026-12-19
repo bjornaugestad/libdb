@@ -48,9 +48,7 @@
 #define TEMPERING_SHIFT_T(y) (y << 15)
 #define TEMPERING_SHIFT_L(y) (y >> 18)
 
-static void __db_sgenrand(unsigned long, unsigned long *, int *);
 #ifdef NOT_USED
-static void __db_lsgenrand(unsigned long *, unsigned long *, int *);
 #endif
 static unsigned long __db_genrand(ENV *);
 

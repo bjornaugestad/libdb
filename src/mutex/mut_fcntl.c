@@ -10,7 +10,6 @@
 
 #include "db_int.h"
 
-static inline int __db_fcntl_mutex_lock_int(ENV *, db_mutex_t, db_timeout_t, int);
 
 /*
  *	Initialize a fcntl mutex.

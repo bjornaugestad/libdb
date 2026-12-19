@@ -12,24 +12,7 @@
 
 #ifdef HAVE_COMPRESSION
 
-static int __bamc_compress_get_multiple(DBC *, DBT *, DBT *, uint32_t);
-static int __bamc_compress_get_next(DBC *, uint32_t);
-static int __bamc_compress_get_next_dup(DBC *, DBT *, uint32_t);
-static int __bamc_compress_get_next_nodup(DBC *, uint32_t);
-static int __bamc_compress_get_prev(DBC *, uint32_t);
-static int __bamc_compress_get_prev_dup(DBC *, uint32_t);
-static int __bamc_compress_get_prev_nodup(DBC *, uint32_t);
 static int __bamc_compress_get_set (DBC *, DBT *, DBT *, uint32_t, uint32_t);
-static int __bamc_compress_ibulk_del(DBC *, DBT *, uint32_t);
-static int __bamc_compress_idel(DBC *);
-static int __bamc_compress_iget(DBC *, DBT *, DBT *, uint32_t);
-static int __bamc_compress_iput(DBC *, DBT *, DBT *, uint32_t);
-static int __bamc_compress_relocate(DBC *);
-static void __bamc_compress_reset(DBC *);
-static int __bamc_compress_seek (DBC *, const DBT *, const DBT *, uint32_t);
-static int __bamc_compress_store (DBC *, DBT *, DBT *, DBT **, DBT **, DBT *, DBT *);
-static int __bamc_next_decompress(DBC *);
-static int __bamc_start_decompress(DBC *);
 
 /*
  * Call __dbc_iget(), resizing DBTs if DB_BUFFER_SMALL is returned.

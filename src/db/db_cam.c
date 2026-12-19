@@ -25,12 +25,6 @@ static int __dbc_del_foreign(DBC *);
 static int __dbc_del_oldskey(DB *, DBC *, DBT *, DBT *, DBT *);
 static int __dbc_del_secondary(DBC *);
 static int __dbc_pget_recno(DBC *, DBT *, DBT *, uint32_t);
-static inline int __dbc_put_append __P((DBC *, DBT *, DBT *, uint32_t *, uint32_t));
-static inline int __dbc_put_fixed_len(DBC *, DBT *, DBT *);
-static inline int __dbc_put_partial __P((DBC *, DBT *, DBT *, DBT *, DBT *, uint32_t *, uint32_t));
-static int __dbc_put_primary(DBC *, DBT *, DBT *, uint32_t);
-static inline int __dbc_put_resolve_key __P((DBC *, DBT *, DBT *, uint32_t *, uint32_t));
-static inline int __dbc_put_secondaries __P((DBC *, DBT *, DBT *, DBT *, int, DBT *, uint32_t *));
 
 #define CDB_LOCKING_INIT(env, dbc)                                                                 \
     /*								\

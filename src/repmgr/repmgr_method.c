@@ -19,11 +19,9 @@ struct response_wait {
     uint32_t index;
 };
 
-static int addr_chk(const ENV *, const char *, u_int);
 static void adjust_bulk_response(ENV *, DBT *);
 static int bad_callback_method(DB_CHANNEL *, const char *);
 static void copy_body(uint8_t *, REPMGR_IOVECS *);
-static int get_shared_netaddr(ENV *, int, repmgr_netaddr_t *);
 static int establish_connection(ENV *, int, REPMGR_CONNECTION **);
 static int get_channel_connection(CHANNEL *, REPMGR_CONNECTION **);
 static int init_dbsite(ENV *, int, const char *, u_int, DB_SITE **);

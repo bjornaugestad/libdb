@@ -53,7 +53,6 @@
 #include "dbinc/partition.h"
 #include "dbinc/fop.h"
 
-static void __bam_init_meta(DB *, BTMETA *, db_pgno_t, DB_LSN *);
 
 /*
  *	Open a btree.

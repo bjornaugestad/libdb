@@ -60,15 +60,12 @@ typedef int (*btcmp_funct)(DB *, const DBT *, const DBT *);
 typedef int (*dupcmp_funct)(DB *, const DBT *, const DBT *);
 
 static int __lv_add_recycle_handler __P((DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *));
-static int __lv_add_recycle_lsn(VRFY_TXN_INFO *, const DB_LSN *);
 static size_t __lv_dbt_arrsz(const DBT *, uint32_t);
 static int __lv_fidpgno_cmp(DB *, const DBT *, const DBT *);
 static int __lv_i32_cmp(DB *, const DBT *, const DBT *);
 static int __lv_lsn_cmp(DB *, const DBT *, const DBT *);
-static void __lv_on_bdbop_err(int);
 static int __lv_open_db __P((DB_ENV *, DB **, DB_THREAD_INFO *, const char *, int, btcmp_funct,
                              uint32_t, dupcmp_funct));
-static int __lv_pack_filereg(const VRFY_FILEREG_INFO *, DBT *);
 static int __lv_pack_txn_vrfy_info __P((const VRFY_TXN_INFO *, DBT *, DBT *data));
 static int __lv_seccbk_fname(DB *, const DBT *, const DBT *, DBT *);
 static int __lv_seccbk_lsn(DB *, const DBT *, const DBT *, DBT *);

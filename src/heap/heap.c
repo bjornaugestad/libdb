@@ -16,14 +16,11 @@
 #include "dbinc/mp.h"
 
 static int __heap_bulk(DBC *, DBT *, uint32_t);
-static int __heap_getpage(DBC *, uint32_t, uint8_t *);
 static int __heapc_close(DBC *, db_pgno_t, int *);
 static int __heapc_del(DBC *, uint32_t);
 static int __heapc_destroy(DBC *);
 static int __heapc_get(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 static int __heapc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __heapc_reloc(DBC *, DBT *);
-static int __heapc_reloc_partial(DBC *, DBT *);
 static int __heapc_split(DBC *, DBT *, DBT *, int);
 
 /*

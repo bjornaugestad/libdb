@@ -13,7 +13,6 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __pgno_cmp(const void *, const void *);
 
 /*
  *	Set the transaction that owns the given buffer.

@@ -21,10 +21,6 @@
 #include "sim_inject.h" /* DST planted-bug harness. */
 #endif
 
-static int __db_pg_free_recover_int __P((ENV *, DB_THREAD_INFO *, __db_pg_freedata_args *, DB *,
-                                         DB_LSN *, DB_MPOOLFILE *, db_recops, int));
-static int __db_pg_free_recover_42_int __P((ENV *, DB_THREAD_INFO *, __db_pg_freedata_42_args *,
-                                            DB *, DB_LSN *, DB_MPOOLFILE *, db_recops, int));
 
 static inline int rec_read_db_addrem(ENV *env, struct rec_state *s,
     void *td, void *data, __db_addrem_args **args)

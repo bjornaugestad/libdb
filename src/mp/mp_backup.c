@@ -15,7 +15,6 @@
 #endif
 
 #ifndef HAVE_ATOMICFILEREAD
-static int __memp_check_backup __P((ENV *, MPOOLFILE *, void *, uint32_t *, uint32_t));
 #endif
 
 /*

@@ -34,7 +34,6 @@ static int __db_open_arg __P((DB *, DB_TXN *, const char *, const char *, DBTYPE
 static int __db_pget_arg(DB *, DBT *, uint32_t);
 static int __db_put_arg(DB *, DBT *, DBT *, uint32_t);
 static int __dbt_ferr(const DB *, const char *, const DBT *, int);
-static int __db_compact_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 static int __db_associate_foreign_arg __P((DB *, DB *,
                                            int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
                                            uint32_t));

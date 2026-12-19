@@ -24,7 +24,6 @@ static int __env_print_fh(ENV *);
 static int __env_print_stats(ENV *, uint32_t);
 static int __env_print_thread(ENV *);
 static int __env_stat_print(ENV *, uint32_t);
-static char *__env_thread_state_print(DB_THREAD_STATE);
 static const char *__reg_type(reg_type_t);
 
 /*

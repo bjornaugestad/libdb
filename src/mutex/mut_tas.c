@@ -11,9 +11,6 @@
 #include "db_int.h"
 #include "dbinc/lock.h"
 
-static inline int __db_tas_mutex_lock_int(ENV *, db_mutex_t, db_timeout_t, int);
-static inline int __db_tas_mutex_readlock_int(ENV *, db_mutex_t, int);
-static uint32_t __db_tas_backoff_max(void);
 
 /*
  * Optional bounded exponential backoff between polls of a busy mutex.

@@ -112,7 +112,6 @@ static int __txn_begin_int(DB_TXN *);
 static int __txn_close_cursors(DB_TXN *);
 static int __txn_commit_pp(DB_TXN *, uint32_t);
 static int __txn_discard(DB_TXN *, uint32_t);
-static int __txn_dispatch_undo(ENV *, DB_TXN *, DBT *, DB_LSN *, DB_TXNHEAD *);
 static int __txn_end(DB_TXN *, int);
 static int __txn_isvalid(const DB_TXN *, txnop_t);
 static int __txn_undo(DB_TXN *);

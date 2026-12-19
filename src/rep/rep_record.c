@@ -16,12 +16,10 @@
 #include "dbinc/txn.h"
 
 static int __rep_collect_txn(ENV *, DB_LSN *, LSN_COLLECTION *);
-static int __rep_do_ckp(ENV *, DBT *, __rep_control_args *);
 static int __rep_fire_newmaster(ENV *, uint32_t, int);
 static int __rep_fire_startupdone(ENV *, uint32_t, int);
 static int __rep_getnext(ENV *, DB_THREAD_INFO *);
 static int __rep_lsn_cmp(const void *, const void *);
-static int __rep_newfile(ENV *, __rep_control_args *, DBT *);
 static int __rep_process_rec __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *,
                                   struct timespec *, DB_LSN *));
 static int __rep_remfirst(ENV *, DB_THREAD_INFO *, DBT *, DBT *);

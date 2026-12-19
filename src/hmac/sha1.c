@@ -112,7 +112,6 @@ A million repetitions of "a"
     w = rol(w, 30);
 
 #ifdef VERBOSE /* SAK */
-static void __db_SHAPrintContext(SHA1_CTX *, char *);
 static void __db_SHAPrintContext(context, msg) SHA1_CTX *context;
 char *msg;
 {

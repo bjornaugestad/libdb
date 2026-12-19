@@ -12,13 +12,8 @@
 #include "dbinc/txn.h"
 #include "dbinc_auto/xa_ext.h"
 
-static void corrupted_env(ENV *, int);
 
-static int __xa_get_txn __P((ENV *, XID *, TXN_DETAIL *, DB_TXN **, u_long, int));
-static void __xa_put_txn(ENV *, DB_TXN *);
 
-static int __xa_txn_get_prepared(ENV *, XID *, DB_PREPLIST *, long, long *, uint32_t);
-static int __xa_thread_enter(ENV *, DB_THREAD_INFO **);
 
 static int __db_xa_close(char *, int, long);
 static int __db_xa_commit(XID *, int, long);

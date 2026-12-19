@@ -53,7 +53,6 @@
 #include "dbinc/btree.h"
 #include "dbinc/fop.h"
 
-static db_pgno_t __ham_init_meta(DB *, HMETA *, db_pgno_t, DB_LSN *);
 
 int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
     uint32_t flags)

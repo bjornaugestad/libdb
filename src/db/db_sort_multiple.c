@@ -10,8 +10,6 @@
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
-static int __db_quicksort __P((DB *, DBT *, DBT *, uint32_t *, uint32_t *, uint32_t *, uint32_t *,
-                               uint32_t));
 
 /*
  *	Use the comparison functions from db to compare akey and bkey, and if

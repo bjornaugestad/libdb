@@ -20,7 +20,6 @@
  * error.
  */
 
-static int __db_novrfy(ENV *);
 
 /*
  *	Error when a Berkeley DB build doesn't include the access method.

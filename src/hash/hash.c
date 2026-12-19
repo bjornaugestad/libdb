@@ -60,9 +60,6 @@ static int __hamc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
 static int __hamc_writelock(DBC *);
 static int __ham_dup_return(DBC *, DBT *, uint32_t);
 static int __ham_expand_table(DBC *);
-static int __hamc_update_getorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
-static int __hamc_update_setorder(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
-static int __ham_get_clist_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
 /*
  *	This function is called by __db_del when the appropriate conditions

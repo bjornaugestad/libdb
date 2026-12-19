@@ -41,25 +41,18 @@
 static int __log_vrfy_proc __P((DB_LOG_VRFY_INFO *, DB_LSN, DB_LSN, uint32_t, DB_TXN *, int32_t,
                                 int *));
 static int __lv_ckp_vrfy_handler __P((DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *));
-static const char *__lv_dbreg_str(uint32_t);
 static int __lv_dbregid_to_dbtype(DB_LOG_VRFY_INFO *, int32_t, DBTYPE *);
-static int __lv_dbt_str(const DBT *, char **);
 static const char *__lv_dbtype_str(DBTYPE);
 static uint32_t __lv_first_offset(ENV *);
 static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *, const DB_LSN *);
-static int __lv_log_fwdscr_oncmt __P((DB_LOG_VRFY_INFO *, DB_LSN, uint32_t, uint32_t, int32_t));
 static int __lv_log_fwdscr_onrec __P((DB_LOG_VRFY_INFO *, uint32_t, DB_LSN, DB_LSN));
 static int __lv_log_mismatch(DB_LOG_VRFY_INFO *, DB_LSN, DBTYPE, DBTYPE);
-static int __lv_on_bam_log(DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
-static int __lv_on_ham_log(DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
-static int __lv_on_heap_log(DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_new_txn __P((DB_LOG_VRFY_INFO *, const DB_LSN *, const DB_TXN *, uint32_t,
                                 int32_t, const DBT *));
 static int __lv_on_nontxn_update __P((DB_LOG_VRFY_INFO *, const DB_LSN *, uint32_t, uint32_t,
                                       int32_t));
 static int __lv_on_page_update __P((DB_LOG_VRFY_INFO *, DB_LSN, int32_t, db_pgno_t, DB_TXN *,
                                     int *));
-static int __lv_on_qam_log(DB_LOG_VRFY_INFO *, DB_LSN, int32_t);
 static int __lv_on_timestamp __P((DB_LOG_VRFY_INFO *, const DB_LSN *, int32_t, uint32_t));
 static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *);
 static int __lv_on_txn_logrec __P((DB_LOG_VRFY_INFO *, const DB_LSN *, const DB_LSN *,

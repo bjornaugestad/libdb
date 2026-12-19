@@ -25,7 +25,6 @@
 #define HMAC_OUTPUT_SIZE 20
 #define HMAC_BLOCK_SIZE 64
 
-static void __db_hmac(uint8_t *, uint8_t *, size_t, uint8_t *);
 
 /*
  * !!!

@@ -15,7 +15,6 @@
  * If the library wasn't compiled with locking support, various routines
  * aren't available.  Stub them here, returning an appropriate error.
  */
-static int __db_nolocking(ENV *);
 
 /*
  *	Error when a Berkeley DB build doesn't include the locking subsystem.

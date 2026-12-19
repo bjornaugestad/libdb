@@ -49,8 +49,6 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __bam_rsnap_refresh(DBC *);
-static int __bam_rsnap_child(DBC *, const DBT *, db_pgno_t *, DB_LSN *);
 static int __bam_opt_child(DBC *, const DBT *, PAGE *, db_pgno_t *);
 static int __bam_opt_descend (DBC *, const DBT *, db_pgno_t, BH_SAMPLE *, db_pgno_t *);
 

@@ -42,7 +42,6 @@ static int __db_get_feedback(DB *, void (**)(DB *, int, int));
 static int __db_set_feedback(DB *, void (*)(DB *, int, int));
 static int __db_get_lk_exclusive(DB *, int *, int *);
 static int __db_set_lk_exclusive(DB *, int);
-static void __db_map_flags(uint32_t *, uint32_t *);
 static int __db_get_pagesize(DB *, uint32_t *);
 static int __db_set_paniccall(DB *, void (*)(DB_ENV *, int));
 static int __db_set_priority(DB *, DB_CACHE_PRIORITY);

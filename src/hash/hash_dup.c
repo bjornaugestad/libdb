@@ -56,7 +56,6 @@ static int __hamc_chgpg __P((DBC *, db_pgno_t, uint32_t, db_pgno_t, uint32_t));
 static int __ham_check_move(DBC *, uint32_t);
 static int __ham_dcursor(DBC *, db_pgno_t, uint32_t);
 static int __ham_move_offpage(DBC *, PAGE *, uint32_t, db_pgno_t);
-static int __hamc_chgpg_func(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *);
 
 /*
  * Called from hash_access to add a duplicate key. nval is the new

@@ -65,7 +65,6 @@ static int __seq_remove(DB_SEQUENCE *, DB_TXN *, uint32_t);
 static int __seq_set_cachesize(DB_SEQUENCE *, int32_t);
 static int __seq_set_flags(DB_SEQUENCE *, uint32_t);
 static int __seq_set_range(DB_SEQUENCE *, db_seq_t, db_seq_t);
-static int __seq_update(DB_SEQUENCE *, DB_THREAD_INFO *, DB_TXN *, int32_t, uint32_t);
 
 /*
  *	DB_SEQUENCE constructor.

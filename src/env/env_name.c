@@ -10,7 +10,6 @@
 
 #include "db_int.h"
 
-static int __db_fullpath(ENV *, const char *, const char *, int, int, char **);
 
 #define DB_ADDSTR(add)                                                                             \
     {                                                                                              \

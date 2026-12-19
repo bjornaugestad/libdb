@@ -18,7 +18,6 @@
 #include "dbinc/qam.h"
 #include "dbinc/fop.h"
 
-static int __qam_init_meta(DB *, QMETA *);
 
 int __qam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
     int mode, uint32_t flags)
