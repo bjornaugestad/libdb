@@ -18,7 +18,6 @@
 #include "dbinc/qam.h"
 #endif
 
-static int __db_backup(DB_ENV *, const char *, DB_THREAD_INFO *, int, uint32_t);
 
 /*
  *	Copy a database file coordinated with mpool.
@@ -587,53 +586,6 @@ err:
 /*
  *	Backup databases in the enviornment.
  */
-int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
-{
-    DB_THREAD_INFO *ip;
-    int remove_max, ret;
-
-    ENV *env = dbenv->env;
-    remove_max = 0;
-
-#undef OKFLAGS
-#define OKFLAGS                                                                                    \
-    (DB_CREATE | DB_EXCL | DB_BACKUP_FILES | DB_BACKUP_SINGLE_DIR | DB_BACKUP_UPDATE |             \
-     DB_BACKUP_NO_LOGS | DB_BACKUP_CLEAN)
-
-    if ((ret = __db_fchk(env, "DB_ENV->backup", flags, OKFLAGS)) != 0)
-        return ret;
-
-    if (target == NULL) {
-        __db_errx(env, DB_STR("0716", "Target directory may not be null."));
-        return EINVAL;
-    }
-
-    /*
-     * If the target directory for the backup does not exist, create it
-     * with mode read-write-execute for the owner.  Ignore errors here,
-     * it's simpler and more portable to just always try the create.  If
-     * there's a problem, we'll fail with reasonable errors later.
-     */
-    if (flags_isset(flags, DB_CREATE))
-        (void)__os_mkdir(NULL, target, DB_MODE_700);
-
-    if (flags_isset(flags, DB_BACKUP_CLEAN)) {
-        if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && dbenv->db_log_dir != NULL &&
-            (ret = backup_dir_clean(dbenv, target, dbenv->db_log_dir, &remove_max, flags)) != 0)
-            return ret;
-        if ((ret = backup_dir_clean(dbenv, target, NULL, &remove_max, flags)) != 0)
-            return ret;
-    }
-
-    ENV_ENTER(env, ip);
-    REPLICATION_WRAP(env, (__db_backup(dbenv, target, ip, remove_max, flags)), 0, ret);
-    ENV_LEAVE(env, ip);
-    return ret;
-}
-
-/*
- *	Backup databases in the enviornment.
- */
 static int __db_backup(DB_ENV *dbenv, const char *target, DB_THREAD_INFO *ip, int remove_max,
     uint32_t flags)
 {
@@ -712,5 +664,53 @@ err:
     f_clear(&dbenv->flags, DB_ENV_HOTBACKUP);
     (void)__env_set_backup(env, 0);
 end:
+    return ret;
+}
+
+
+/*
+ *	Backup databases in the enviornment.
+ */
+int __db_backup_pp(DB_ENV *dbenv, const char *target, uint32_t flags)
+{
+    DB_THREAD_INFO *ip;
+    int remove_max, ret;
+
+    ENV *env = dbenv->env;
+    remove_max = 0;
+
+#undef OKFLAGS
+#define OKFLAGS                                                                                    \
+    (DB_CREATE | DB_EXCL | DB_BACKUP_FILES | DB_BACKUP_SINGLE_DIR | DB_BACKUP_UPDATE |             \
+     DB_BACKUP_NO_LOGS | DB_BACKUP_CLEAN)
+
+    if ((ret = __db_fchk(env, "DB_ENV->backup", flags, OKFLAGS)) != 0)
+        return ret;
+
+    if (target == NULL) {
+        __db_errx(env, DB_STR("0716", "Target directory may not be null."));
+        return EINVAL;
+    }
+
+    /*
+     * If the target directory for the backup does not exist, create it
+     * with mode read-write-execute for the owner.  Ignore errors here,
+     * it's simpler and more portable to just always try the create.  If
+     * there's a problem, we'll fail with reasonable errors later.
+     */
+    if (flags_isset(flags, DB_CREATE))
+        (void)__os_mkdir(NULL, target, DB_MODE_700);
+
+    if (flags_isset(flags, DB_BACKUP_CLEAN)) {
+        if (!flags_isset(flags, DB_BACKUP_SINGLE_DIR) && dbenv->db_log_dir != NULL &&
+            (ret = backup_dir_clean(dbenv, target, dbenv->db_log_dir, &remove_max, flags)) != 0)
+            return ret;
+        if ((ret = backup_dir_clean(dbenv, target, NULL, &remove_max, flags)) != 0)
+            return ret;
+    }
+
+    ENV_ENTER(env, ip);
+    REPLICATION_WRAP(env, (__db_backup(dbenv, target, ip, remove_max, flags)), 0, ret);
+    ENV_LEAVE(env, ip);
     return ret;
 }
