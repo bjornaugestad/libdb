@@ -52,10 +52,6 @@ extern "C" {
  */
 typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_error_set_t;
 
-/* Error output helpers are declared in common_ext.h. */
-void __db_errcall(const DB_ENV *, int, db_error_set_t, const char *, va_list);
-void __db_errfile(const DB_ENV *, int, db_error_set_t, const char *, va_list);
-
 /*
  * Debugging macro to log operations.
  *	If DEBUG_WOP is defined, log operations that modify the database.
