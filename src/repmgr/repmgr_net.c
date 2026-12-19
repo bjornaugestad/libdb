@@ -858,7 +858,7 @@ static int __repmgr_send_internal(ENV *env, REPMGR_CONNECTION *conn, struct send
     DB_REP *db_rep = env->env_rep_handle;
 
     DB_ASSERT(env, conn->state != CONN_DEFUNCT);
-    if (!STAILQ_EMPTY(&conn->outbound_queue)) {
+    if (!outq_empty(&conn->outbound_queue)) {
         /*
          * Output to this site is currently owned by the select()
          * thread, so we can't try sending in-line here.  We can only
@@ -878,7 +878,7 @@ static int __repmgr_send_internal(ENV *env, REPMGR_CONNECTION *conn, struct send
                 return DB_TIMEOUT;
             if (ret != 0)
                 return ret;
-            if (STAILQ_EMPTY(&conn->outbound_queue))
+            if (outq_empty(&conn->outbound_queue))
                 goto empty;
         }
         if (conn->out_queue_length < OUT_QUEUE_LIMIT)
@@ -1349,9 +1349,9 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
     if ((t_ret = __repmgr_destroy_waiters(env, &conn->response_waiters)) != 0 && ret == 0)
         ret = t_ret;
 
-    while (!STAILQ_EMPTY(&conn->outbound_queue)) {
-        out = STAILQ_FIRST(&conn->outbound_queue);
-        STAILQ_REMOVE_HEAD(&conn->outbound_queue, entries);
+    while (!outq_empty(&conn->outbound_queue)) {
+        out = outq_first(&conn->outbound_queue);
+        outq_remove_head(&conn->outbound_queue);
         msg = out->msg;
         if (--msg->ref_count <= 0)
             free(msg);
@@ -1379,7 +1379,7 @@ static int enqueue_msg(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *ms
     q_element->offset = offset;
 
     /* Put it on the connection's outbound queue. */
-    STAILQ_INSERT_TAIL(&conn->outbound_queue, q_element, entries);
+    outq_insert_tail(&conn->outbound_queue, q_element);
     conn->out_queue_length++;
     return 0;
 }

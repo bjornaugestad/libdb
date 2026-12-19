@@ -591,7 +591,7 @@ static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
     if (conn->state == CONN_DEFUNCT)
         return (__repmgr_cleanup_defunct(env, conn));
 
-    if (!STAILQ_EMPTY(&conn->outbound_queue)) {
+    if (!outq_empty(&conn->outbound_queue)) {
         FD_SET((unsigned int)conn->fd, info->writes);
         if (conn->fd > info->maxfd)
             info->maxfd = conn->fd;

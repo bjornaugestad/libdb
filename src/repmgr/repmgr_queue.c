@@ -12,6 +12,41 @@
 
 #include "db_int.h"
 
+static REPMGR_MESSAGE *inputq_first(const struct __repmgr_q_header *head)
+{
+    return head->stqh_first;
+}
+
+static int inputq_empty(const struct __repmgr_q_header *head)
+{
+    return head->stqh_first == NULL;
+}
+
+static REPMGR_MESSAGE *inputq_next(const REPMGR_MESSAGE *msg)
+{
+    return msg->entries.stqe_next;
+}
+
+static void inputq_insert_tail(struct __repmgr_q_header *head,
+    REPMGR_MESSAGE *msg)
+{
+    msg->entries.stqe_next = NULL;
+    *head->stqh_last = msg;
+    head->stqh_last = &msg->entries.stqe_next;
+}
+
+/* Queue access must be exclusive and msg must belong to this queue. */
+static void inputq_remove(struct __repmgr_q_header *head, REPMGR_MESSAGE *msg)
+{
+    REPMGR_MESSAGE **link = &head->stqh_first;
+
+    while (*link != msg)
+        link = &(*link)->entries.stqe_next;
+    *link = msg->entries.stqe_next;
+    if (*link == NULL)
+        head->stqh_last = link;
+}
+
 /*
  * Deallocates memory used by all messages on the queue.
  */
@@ -24,9 +59,9 @@ int __repmgr_queue_destroy(ENV *env)
     DB_REP *db_rep = env->env_rep_handle;
 
     ret = 0;
-    while (!STAILQ_EMPTY(&db_rep->input_queue.header)) {
-        m = STAILQ_FIRST(&db_rep->input_queue.header);
-        STAILQ_REMOVE_HEAD(&db_rep->input_queue.header, entries);
+    while (!inputq_empty(&db_rep->input_queue.header)) {
+        m = inputq_first(&db_rep->input_queue.header);
+        inputq_remove(&db_rep->input_queue.header, m);
         if (m->msg_hdr.type == REPMGR_APP_MESSAGE) {
             if ((conn = m->v.appmsg.conn) != NULL &&
                 (t_ret = __repmgr_decr_conn_ref(env, conn)) != 0 && ret == 0)
@@ -50,7 +85,7 @@ static REPMGR_MESSAGE *available_work(ENV *env)
     REPMGR_MESSAGE *m;
 
     DB_REP *db_rep = env->env_rep_handle;
-    if (STAILQ_EMPTY(&db_rep->input_queue.header))
+    if (inputq_empty(&db_rep->input_queue.header))
         return NULL;
     /*
      * The "non_rep_th" field is the dynamically varying count of threads
@@ -59,9 +94,9 @@ static REPMGR_MESSAGE *available_work(ENV *env)
      * db_rep->nthreads > reserved.
      */
     if (db_rep->nthreads > db_rep->non_rep_th + RESERVED_MSG_TH(env))
-        return (STAILQ_FIRST(&db_rep->input_queue.header));
-    STAILQ_FOREACH(m, &db_rep->input_queue.header, entries)
-    {
+        return (inputq_first(&db_rep->input_queue.header));
+    for (m = inputq_first(&db_rep->input_queue.header); m != NULL;
+         m = inputq_next(m)) {
         if (!IS_DEFERRABLE(m->msg_hdr.type))
             return m;
     }
@@ -91,7 +126,7 @@ int __repmgr_queue_get(ENV *env, REPMGR_MESSAGE **msgp, REPMGR_RUNNABLE *th)
     if (db_rep->repmgr_status == stopped || th->quit_requested)
         ret = DB_REP_UNAVAIL;
     else {
-        STAILQ_REMOVE(&db_rep->input_queue.header, m, __repmgr_message, entries);
+        inputq_remove(&db_rep->input_queue.header, m);
         db_rep->input_queue.size--;
         *msgp = m;
     }
@@ -109,7 +144,7 @@ int __repmgr_queue_put(ENV *env, REPMGR_MESSAGE *msg)
 
     DB_REP *db_rep = env->env_rep_handle;
 
-    STAILQ_INSERT_TAIL(&db_rep->input_queue.header, msg, entries);
+    inputq_insert_tail(&db_rep->input_queue.header, msg);
     db_rep->input_queue.size++;
 
     return (__repmgr_signal(&db_rep->msg_avail));

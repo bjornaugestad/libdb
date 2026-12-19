@@ -219,7 +219,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
         parent = NULL;
     txn_kids_init(&txn->kids);
     txn_events_init(txn);
-    STAILQ_INIT(&txn->logs);
+    txn_logs_init(txn);
     txn_cursors_init(&txn->my_cursors);
     txn_femfs_init(&txn->femfs);
     txn->flags = TXN_MALLOC;
@@ -682,7 +682,7 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
 
     txn_kids_init(&txn->kids);
     txn_events_init(txn);
-    STAILQ_INIT(&txn->logs);
+    txn_logs_init(txn);
 
     /*
      * These fields should never persist across different processes as we
@@ -913,7 +913,7 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * ancestor will write synchronously.
      */
     ZERO_LSN(token_lsn);
-    if (DBENV_LOGGING(env) && (!IS_ZERO_LSN(td->last_lsn) || STAILQ_FIRST(&txn->logs) != NULL)) {
+    if (DBENV_LOGGING(env) && (!IS_ZERO_LSN(td->last_lsn) || txn_logs_first(txn) != NULL)) {
         if (txn->parent == NULL) {
             /*
              * We are about to free all the read locks for this
@@ -977,14 +977,14 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
                                        0, txn->txnid, &td->last_lsn)) != 0) {
                 goto err;
             }
-            if (STAILQ_FIRST(&txn->logs) != NULL) {
+            if (txn_logs_first(txn) != NULL) {
                 /*
                  * Put the child first so we back it out first.
                  * All records are undone in reverse order.
                  */
-                STAILQ_CONCAT(&txn->logs, &txn->parent->logs);
+                txn_logs_concat(txn, txn->parent);
                 txn->parent->logs = txn->logs;
-                STAILQ_INIT(&txn->logs);
+                txn_logs_init(txn);
             }
 
             f_set(&(txn->parent)->flags, TXN_CHILDCOMMIT);
@@ -1224,7 +1224,7 @@ int __txn_abort(DB_TXN *txn)
      * We still call txn_undo to cleanup the txn_list from our
      * children.
      */
-    if (IS_ZERO_LSN(td->last_lsn) && STAILQ_FIRST(&txn->logs) == NULL) {
+    if (IS_ZERO_LSN(td->last_lsn) && txn_logs_first(txn) == NULL) {
         if (txn->txn_list == NULL)
             goto done;
         else
@@ -1864,8 +1864,8 @@ static int __txn_end(DB_TXN *txn, int is_commit)
         txn_kids_remove(&txn->parent->kids, txn);
 
     /* Free the space. */
-    while ((lr = STAILQ_FIRST(&txn->logs)) != NULL) {
-        STAILQ_REMOVE(&txn->logs, lr, __txn_logrec, links);
+    while ((lr = txn_logs_first(txn)) != NULL) {
+        txn_logs_remove_head(txn);
         free(lr);
     }
     if (txn->name != NULL) {
@@ -1971,8 +1971,8 @@ static int __txn_undo(DB_TXN *txn)
      * Take log records from the linked list stored in the transaction,
      * then from the log.
      */
-    STAILQ_FOREACH(lr, &txn->logs, links)
-    {
+    for (lr = txn_logs_first(txn); lr != NULL;
+         lr = txn_logs_next(lr)) {
         rdbt.data = lr->data;
         rdbt.size = 0;
         LSN_NOT_LOGGED(key_lsn);

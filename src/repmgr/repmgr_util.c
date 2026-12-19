@@ -162,7 +162,7 @@ int __repmgr_new_connection(ENV *env, REPMGR_CONNECTION **connp, int s, int stat
     c->state = state;
     c->type = UNKNOWN_CONN_TYPE;
 
-    STAILQ_INIT(&c->outbound_queue);
+    outq_init(&c->outbound_queue);
     c->out_queue_length = 0;
 
     __repmgr_reset_for_reading(c);

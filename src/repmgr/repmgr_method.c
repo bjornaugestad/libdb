@@ -791,7 +791,7 @@ int __repmgr_env_create(ENV *env, DB_REP *db_rep)
     retryq_init(&db_rep->retries);
 
     db_rep->input_queue.size = 0;
-    STAILQ_INIT(&db_rep->input_queue.header);
+    inputq_init(&db_rep->input_queue.header);
 
     __repmgr_env_create_pf(db_rep);
     int ret = __repmgr_create_mutex(env, &db_rep->mutex);

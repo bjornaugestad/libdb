@@ -254,18 +254,7 @@ extern "C" {
 /*
  * Singly-linked Tail queue declarations.
  */
-#define STAILQ_HEAD(name, type)                                                                    \
-    struct name {                                                                                  \
-        struct type *stqh_first; /* first element */                                               \
-        struct type **stqh_last; /* addr of last next element */                                   \
-    }
-
 #define STAILQ_HEAD_INITIALIZER(head) {NULL, &(head).stqh_first}
-
-#define STAILQ_ENTRY(type)                                                                         \
-    struct {                                                                                       \
-        struct type *stqe_next; /* next element */                                                 \
-    }
 
 /*
  * Singly-linked Tail queue functions.

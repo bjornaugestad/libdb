@@ -324,7 +324,9 @@ struct __db_commit_info {
  *	An in-memory, linked-list copy of a log record.
  */
 struct __txn_logrec {
-    STAILQ_ENTRY(__txn_logrec) links; /* Linked list. */
+    struct {
+        struct __txn_logrec *stqe_next;
+    } links; /* Linked list. */
 
     uint8_t data[1]; /* Log record. */
 };
@@ -404,6 +406,46 @@ struct __txn_logrec {
 #define TXN_IGNORE 4
 #define TXN_EXPECTED 5
 #define TXN_UNEXPECTED 6
+
+static inline void txn_logs_init(DB_TXN *txn)
+{
+    txn->logs.stqh_first = NULL;
+    txn->logs.stqh_last = &txn->logs.stqh_first;
+}
+
+static inline DB_TXNLOGREC *txn_logs_first(const DB_TXN *txn)
+{
+    return txn->logs.stqh_first;
+}
+
+static inline DB_TXNLOGREC *txn_logs_next(const DB_TXNLOGREC *lr)
+{
+    return lr->links.stqe_next;
+}
+
+static inline void txn_logs_insert_head(DB_TXN *txn, DB_TXNLOGREC *lr)
+{
+    lr->links.stqe_next = txn->logs.stqh_first;
+    if (lr->links.stqe_next == NULL)
+        txn->logs.stqh_last = &lr->links.stqe_next;
+    txn->logs.stqh_first = lr;
+}
+
+static inline void txn_logs_remove_head(DB_TXN *txn)
+{
+    txn->logs.stqh_first = txn->logs.stqh_first->links.stqe_next;
+    if (txn->logs.stqh_first == NULL)
+        txn->logs.stqh_last = &txn->logs.stqh_first;
+}
+
+static inline void txn_logs_concat(DB_TXN *dst, DB_TXN *src)
+{
+    if (src->logs.stqh_first != NULL) {
+        *dst->logs.stqh_last = src->logs.stqh_first;
+        dst->logs.stqh_last = src->logs.stqh_last;
+        txn_logs_init(src);
+    }
+}
 
 static inline void txn_chain_init(struct _chain *head)
 {

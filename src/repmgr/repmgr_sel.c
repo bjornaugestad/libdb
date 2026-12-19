@@ -1803,8 +1803,8 @@ int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
     REPMGR_FLAT *msg;
     int bytes, ret;
 
-    while (!STAILQ_EMPTY(&conn->outbound_queue)) {
-        output = STAILQ_FIRST(&conn->outbound_queue);
+    while (!outq_empty(&conn->outbound_queue)) {
+        output = outq_first(&conn->outbound_queue);
         msg = output->msg;
         if ((bytes = sendsocket(conn->fd, &msg->data[output->offset], msg->length - output->offset,
                                 0)) == SOCKET_ERROR) {
@@ -1822,7 +1822,7 @@ int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)
         }
 
         if ((output->offset += (size_t)bytes) >= msg->length) {
-            STAILQ_REMOVE_HEAD(&conn->outbound_queue, entries);
+            outq_remove_head(&conn->outbound_queue);
             free(output);
             conn->out_queue_length--;
             if (--msg->ref_count <= 0)

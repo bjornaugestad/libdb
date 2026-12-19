@@ -873,7 +873,10 @@ struct __db_rep {
     RETRY_Q_HEADER retries; /* Sites needing connection retry. */
     struct {
         int size;
-        STAILQ_HEAD(__repmgr_q_header, __repmgr_message) header;
+        struct __repmgr_q_header {
+            struct __repmgr_message *stqh_first;
+            struct __repmgr_message **stqh_last;
+        } header;
     } input_queue;
 
     int listen_fd;
@@ -931,6 +934,14 @@ struct __db_rep {
     void(*msg_dispatch) __P((DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t));
 #endif /* HAVE_REPLICATION_THREADS */
 };
+
+#ifdef HAVE_REPLICATION_THREADS
+static inline void inputq_init(struct __repmgr_q_header *head)
+{
+    head->stqh_first = NULL;
+    head->stqh_last = &head->stqh_first;
+}
+#endif
 
 /*
  * Determine whether application is repmgr or base replication API.  If

@@ -155,7 +155,10 @@ typedef struct __repmgr_conn_list {
     struct __repmgr_connection *tqh_first;
     struct __repmgr_connection **tqh_last;
 } CONNECTION_LIST;
-typedef STAILQ_HEAD(__repmgr_out_q_head, __queued_output) OUT_Q_HEADER;
+typedef struct __repmgr_out_q_head {
+    struct __queued_output *stqh_first;
+    struct __queued_output **stqh_last;
+} OUT_Q_HEADER;
 typedef struct __repmgr_retry_q {
     struct __repmgr_retry *tqh_first;
     struct __repmgr_retry **tqh_last;
@@ -256,7 +259,9 @@ typedef struct {
 } REPMGR_FLAT;
 
 struct __queued_output {
-    STAILQ_ENTRY(__queued_output) entries;
+    struct {
+        struct __queued_output *stqe_next;
+    } entries;
     REPMGR_FLAT *msg;
     size_t offset;
 };
@@ -269,7 +274,9 @@ struct __queued_output {
  * threads.
  */
 typedef struct __repmgr_message {
-    STAILQ_ENTRY(__repmgr_message) entries;
+    struct {
+        struct __repmgr_message *stqe_next;
+    } entries;
     __repmgr_msg_hdr_args msg_hdr;
     union {
         struct {
@@ -788,6 +795,36 @@ typedef int (*CONNECTION_ACTION)(ENV *, REPMGR_CONNECTION *, void *);
  * Generic predicate to test a condition that a thread is waiting for.
  */
 typedef int (*PREDICATE)(ENV *, void *);
+
+static inline void outq_init(OUT_Q_HEADER *head)
+{
+    head->stqh_first = NULL;
+    head->stqh_last = &head->stqh_first;
+}
+
+static inline QUEUED_OUTPUT *outq_first(const OUT_Q_HEADER *head)
+{
+    return head->stqh_first;
+}
+
+static inline int outq_empty(const OUT_Q_HEADER *head)
+{
+    return head->stqh_first == NULL;
+}
+
+static inline void outq_insert_tail(OUT_Q_HEADER *head, QUEUED_OUTPUT *elem)
+{
+    elem->entries.stqe_next = NULL;
+    *head->stqh_last = elem;
+    head->stqh_last = &elem->entries.stqe_next;
+}
+
+static inline void outq_remove_head(OUT_Q_HEADER *head)
+{
+    head->stqh_first = head->stqh_first->entries.stqe_next;
+    if (head->stqh_first == NULL)
+        head->stqh_last = &head->stqh_first;
+}
 
 static inline void connq_init(CONNECTION_LIST *head)
 {

@@ -2067,7 +2067,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
         if (!IS_REP_CLIENT(env) && !lp->db_log_inmemory)
             ret = __log_put(env, rlsnp, (DBT *)&logrec, flags | DB_LOG_NOCOPY);
 #endif
-        STAILQ_INSERT_HEAD(&txnp->logs, lr, links);
+        txn_logs_insert_head(txnp, lr);
         f_set(&((TXN_DETAIL *)txnp->td)->flags, TXN_DTL_INMEMORY);
         LSN_NOT_LOGGED(*ret_lsnp);
     }
