@@ -57,53 +57,6 @@ typedef struct __aio_posix_state {
     uint32_t depth;    /* table capacity. */
 } AIO_POSIX_STATE;
 
-static int __aio_posix_submit(ENV *, DB_AIO_CONTEXT *, DB_AIO_OP *);
-static int __aio_posix_reap(ENV *, DB_AIO_CONTEXT *, int, int);
-static int __aio_posix_destroy(ENV *, DB_AIO_CONTEXT *);
-
-static const DB_AIO_BACKEND __aio_posix_backend = {"posixaio", __aio_posix_submit, __aio_posix_reap,
-                                                   NULL, /* cancel: unused */
-                                                   __aio_posix_destroy};
-
-/*
- *	Attach the POSIX aio backend to a context.
- *
- * Declared in dbinc/os_aio.h: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
- */
-int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
-{
-    AIO_POSIX_STATE *st;
-    int ret;
-
-    st = calloc(1, sizeof(*st));
-    ret = 0;
-    if (st == NULL) {
-        ret = errno;
-        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*st)));
-        return ret;
-    }
-    st->depth = ctx->depth == 0 ? DB_AIO_DEFAULT_DEPTH : ctx->depth;
-    {
-        size_t alloc_num = st->depth;
-        size_t alloc_size = sizeof(AIO_POSIX_OP);
-        if (alloc_num == 0 || alloc_size == 0)
-            alloc_num = alloc_size = 1;
-        st->ops = calloc(alloc_num, alloc_size);
-        ret = 0;
-        if (st->ops == NULL) {
-            ret = errno;
-            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
-        }
-    }
-    if (ret != 0) {
-        free(st);
-        return ret;
-    }
-    ctx->priv = st;
-    ctx->backend = &__aio_posix_backend;
-    return 0;
-}
-
 /*
  *	Find a free slot, fill its aiocb, and hand it to aio_read/aio_write.
  *	Returns DB_OPNOTSUP if the table is full (caller writes synchronously).
@@ -237,6 +190,49 @@ static int __aio_posix_destroy(ENV *env, DB_AIO_CONTEXT *ctx)
     free(st->ops);
     free(st);
     ctx->priv = NULL;
+    return 0;
+}
+
+static const DB_AIO_BACKEND __aio_posix_backend = {"posixaio", __aio_posix_submit, __aio_posix_reap,
+                                                   NULL, /* cancel: unused */
+                                                   __aio_posix_destroy};
+
+/*
+ *	Attach the POSIX aio backend to a context.
+ *
+ * Declared in dbinc/os_aio.h: int __os_aio_posix_init (ENV *, DB_AIO_CONTEXT *);
+ */
+int __os_aio_posix_init(ENV *env, DB_AIO_CONTEXT *ctx)
+{
+    AIO_POSIX_STATE *st;
+    int ret;
+
+    st = calloc(1, sizeof(*st));
+    ret = 0;
+    if (st == NULL) {
+        ret = errno;
+        __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(*st)));
+        return ret;
+    }
+    st->depth = ctx->depth == 0 ? DB_AIO_DEFAULT_DEPTH : ctx->depth;
+    {
+        size_t alloc_num = st->depth;
+        size_t alloc_size = sizeof(AIO_POSIX_OP);
+        if (alloc_num == 0 || alloc_size == 0)
+            alloc_num = alloc_size = 1;
+        st->ops = calloc(alloc_num, alloc_size);
+        ret = 0;
+        if (st->ops == NULL) {
+            ret = errno;
+            __db_err(env, ret, "calloc: %zu * %zu", alloc_num, alloc_size);
+        }
+    }
+    if (ret != 0) {
+        free(st);
+        return ret;
+    }
+    ctx->priv = st;
+    ctx->backend = &__aio_posix_backend;
     return 0;
 }
 

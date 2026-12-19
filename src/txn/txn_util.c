@@ -45,7 +45,6 @@ struct __txn_event {
             txn = txn->parent;                                                                     \
     } while (0)
 
-static void __clear_fe_watermark(DB_TXN *, DB *);
 
 /*
  * Creates a close event that can be added to the [so-called] commit list, so

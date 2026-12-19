@@ -16,7 +16,6 @@
 #define INITIAL_SITES_ALLOCATION 3 /* Arbitrary guess. */
 
 static int get_eid(ENV *, const char *, u_int, int *);
-static int __repmgr_addrcmp(repmgr_netaddr_t *, repmgr_netaddr_t *);
 static int read_gmdb(ENV *, DB_THREAD_INFO *, uint8_t **, size_t *);
 
 /*
@@ -76,6 +75,24 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
 }
 
 /*
+ * Compare two network addresses (lexicographically), and return -1, 0, or 1, as
+ * the first is less than, equal to, or greater than the second.
+ */
+static int __repmgr_addrcmp(repmgr_netaddr_t *addr1, repmgr_netaddr_t *addr2)
+{
+
+    int cmp = strcmp(addr1->host, addr2->host);
+    if (cmp != 0)
+        return cmp;
+
+    if (addr1->port < addr2->port)
+        return -1;
+    else if (addr1->port > addr2->port)
+        return 1;
+    return 0;
+}
+
+/*
  * Determines whether a remote site should be considered a "server" to us as a
  * "client" (in typical client/server terminology, not to be confused with our
  * usual use of the term "client" as in the master/client replication role), or
@@ -96,24 +113,6 @@ int __repmgr_is_server(ENV *env, REPMGR_SITE *site)
      * than ours.
      */
     return cmp == -1;
-}
-
-/*
- * Compare two network addresses (lexicographically), and return -1, 0, or 1, as
- * the first is less than, equal to, or greater than the second.
- */
-static int __repmgr_addrcmp(repmgr_netaddr_t *addr1, repmgr_netaddr_t *addr2)
-{
-
-    int cmp = strcmp(addr1->host, addr2->host);
-    if (cmp != 0)
-        return cmp;
-
-    if (addr1->port < addr2->port)
-        return -1;
-    else if (addr1->port > addr2->port)
-        return 1;
-    return 0;
 }
 
 /*
