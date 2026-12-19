@@ -114,7 +114,7 @@ MODE_CFLAGS := -Og -g $(MODE_LDFLAGS) -fno-omit-frame-pointer
 endif
 endif
 
-COMPILE.c = $(CCACHE) $(COMPILER) $(COMMON_CPPFLAGS) $(MODE_CPPFLAGS) $(CPPFLAGS) \
+COMPILE.c = $(if $(filter gcc,$(TOOLCHAIN)),$(CCACHE)) $(COMPILER) $(COMMON_CPPFLAGS) $(MODE_CPPFLAGS) $(CPPFLAGS) \
 	$(EXTRA_CPPFLAGS) $(COMMON_CFLAGS) $(MODE_CFLAGS) $(CFLAGS) $(EXTRA_CFLAGS)
 LINK.c = $(COMPILER) $(COMMON_CFLAGS) $(MODE_CFLAGS) $(CFLAGS) \
 	$(EXTRA_CFLAGS) $(MODE_LDFLAGS) $(LDFLAGS) $(EXTRA_LDFLAGS)
@@ -439,10 +439,29 @@ $(FLAGS): FORCE
 		$(call quote,CONFIG_HEADER=$(CONFIG_HEADER)) > "$@.tmp"
 	@cmp -s "$@.tmp" "$@" && rm -f "$@.tmp" || mv -f "$@.tmp" "$@"
 
-$(TEST_O): private TEST_CPPFLAGS = -Itest/c/cutest -Itest/c/suites -Itest/c/common
+$(TEST_O) $(addsuffix .json,$(TEST_O)): private TEST_CPPFLAGS = -Itest/c/cutest -Itest/c/suites -Itest/c/common
+ifeq ($(TOOLCHAIN),clang)
+CDB := $(OUTDIR)/compile_commands.json
+CDB_FRAGMENTS := $(addsuffix .json,$(LIB_O) $(TEST_O) $(TUNER_O))
+
+# Clang writes one compilation database fragment per object file.
+$(OUTDIR)/%.o $(OUTDIR)/%.o.json &: %.c Makefile $(FLAGS) | $(HEADERS)
+	@mkdir -p "$(@D)"
+	$(COMPILE.c) $(TEST_CPPFLAGS) -MMD -MP -MF "$(OUTDIR)/$*.o.d" \
+		-MT "$(OUTDIR)/$*.o" -MT "$(OUTDIR)/$*.o.json" \
+		-MJ "$(OUTDIR)/$*.o.json" -c "$<" -o "$(OUTDIR)/$*.o"
+
+$(CDB): $(CDB_FRAGMENTS)
+	@set -e; { \
+		printf '[\n'; \
+		sed '$$s/,[[:space:]]*$$//' $(CDB_FRAGMENTS); \
+		printf ']\n'; \
+	} > "$@.tmp"; mv -f "$@.tmp" "$@"
+else
 $(OUTDIR)/%.o: %.c Makefile $(FLAGS) | $(HEADERS)
 	@mkdir -p "$(@D)"
 	$(COMPILE.c) $(TEST_CPPFLAGS) -MMD -MP -MF "$@.d" -c "$<" -o "$@"
+endif
 
 $(LIB): $(LIB_O) Makefile $(FLAGS)
 	rm -f "$@"
@@ -452,7 +471,7 @@ $(TEST): $(TEST_O) $(LIB) $(FLAGS)
 $(TUNER): $(TUNER_O) $(LIB) $(FLAGS)
 	$(LINK.c) -o "$@" $(TUNER_O) $(LIB) $(SYSLIBS)
 
-all: $(LIB) $(TEST) $(TUNER)
+all: $(LIB) $(TEST) $(TUNER) $(CDB)
 check check-all: all
 	@set -e; cd "$(OUTDIR)"; \
 		nm -u libdb.a > archive-symbols.txt; \
