@@ -1,5 +1,6 @@
 #include <errno.h>
 #include <stddef.h>
+#include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -357,10 +358,7 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
 
     if (ret != 0)
         goto err;
-    LOCK_MUTEX(db_rep->mutex);
-    dirty = db_rep->gmdb_dirty;
-    db_rep->gmdb_dirty = FALSE;
-    UNLOCK_MUTEX(db_rep->mutex);
+    dirty = atomic_exchange(&db_rep->gmdb_dirty, FALSE);
     if (dirty) {
         if ((ret = __op_rep_enter(env, FALSE, FALSE)) != 0)
             goto err;

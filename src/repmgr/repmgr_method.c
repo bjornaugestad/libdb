@@ -1,6 +1,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <stddef.h>
+#include <stdatomic.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -795,6 +796,8 @@ int __repmgr_env_create(ENV *env, DB_REP *db_rep)
     db_rep->listen_fd = INVALID_SOCKET;
     connq_init(&db_rep->connections);
     retryq_init(&db_rep->retries);
+
+    atomic_init(&db_rep->gmdb_dirty, FALSE);
 
     db_rep->input_queue.size = 0;
     inputq_init(&db_rep->input_queue.header);

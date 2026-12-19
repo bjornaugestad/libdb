@@ -904,7 +904,7 @@ struct __db_rep {
     int takeover_pending; /* We've been elected master. */
     int gmdb_busy;
     int client_intent; /* Will relinquish master role. */
-    int gmdb_dirty;
+    _Atomic int gmdb_dirty;
     int have_gmdb;
     int seen_repmsg;
 
