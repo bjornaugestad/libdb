@@ -2,8 +2,8 @@
 
 Repository: bjornaugestad/libdb
 Branch: lts
-Last verified commit: cdfa2643e28867414cbf6b504e189199977cd24d
-Updated: 2026-12-15
+Last verified commit: bee73738730d4a4bf38e330975e4ea42df3ae69e
+Updated: 2026-12-19
 
 Read AGENTS.md and MANIFEST.md before changing code. MANIFEST.md records
 architecture, scope and invariants; this file is the actionable backlog.
@@ -12,6 +12,16 @@ follow the maintainer's explicit decisions. Do not change release branches,
 tags or backport policy without approval.
 
 ## Current status
+
+- [x] Recent repository work through `0039-a2` includes native `calloc`
+  migration, fixed-size allocation updates, errno simplification, removal
+  of obsolete OS wrappers, and Tcl/test fixes. See `git log` for the exact
+  commit sequence; this is source-history evidence, not a fresh build result.
+- [ ] A fresh build/test matrix for the current tip has not been recorded.
+  Do not carry forward older test counts as evidence for `bee7373`.
+- [ ] `DB_REAL_ERR` and `DB_REAL_MSG` in `src/dbinc/debug.h` are still
+  function-like macros. The reported `db_real_err()` static inline design
+  has not yet been applied in the tracked source.
 
 - [x] Replace LF_*, FLD_*, F_* and F2_* flag macros with typed helpers
   in active code. Legacy templates and validation tools remain.
@@ -26,9 +36,23 @@ tags or backport policy without approval.
 - [x] Maintainer reports that the DB_MUTEX commit builds and passes tests.
   Exact configurations and individual test counts were not supplied.
 
-## 1. Resume ADT and header refactoring
+## 1. Replace selected macros with typed inline functions
 
-### Next commit: BH flag accessors
+### Next change: error reporting helpers
+
+- [ ] Convert `DB_REAL_ERR` to a typed `db_real_err()` helper accepting
+  `va_list`, keeping `va_start()`/`va_end()` in its variadic callers.
+  Use a separate `va_copy()` for each consumer so the callback and output
+  file each receive the complete argument list.
+- [ ] Preserve callback/file routing exactly: explicit error files receive
+  output even when a callback is set; default stderr behavior depends on
+  `app_call` and `ENV_NO_OUTPUT_SET`. Check `dbenv == NULL` paths too.
+- [ ] Convert `DB_REAL_MSG` separately with the same independent-copy rule.
+  Preserve callback and stdout routing.
+- [ ] Update callers and declarations, then inspect the diff and compile
+  debug and release configurations before taking another macro family.
+
+### Subsequent refactoring: BH flag accessors
 
 - [ ] Inspect current src/dbinc/mp.h and all BH flag users. No BH accessor
   patch has been applied yet.
@@ -234,7 +258,11 @@ starting point (verify current Makefile targets):
 )
 ```
 
-When resuming: read AGENTS.md, MANIFEST.md and this file, verify lts HEAD,
-and start with BH flag accessors. Do not redo the completed ENV, backup,
-file-handle or mutex migrations. Separate mechanical refactoring from
-synchronization, format, layout and algorithm changes.
+When resuming: read AGENTS.md, MANIFEST.md and this file, verify the current
+`lts` tip and inspect recent source and test changes. Start with the
+`DB_REAL_ERR`/`DB_REAL_MSG` inline-helper conversion above. BH flag accessors
+remain a later item: `src/dbinc/mp.h` still uses `f16_*` in
+`bh_set_exclusive()`/`bh_clear_exclusive()`, and active memory-pool code still
+has direct `f16_*` accesses. Do not redo completed ENV, backup, file-handle
+or mutex migrations. Separate mechanical refactoring from synchronization,
+format, layout and algorithm changes.
