@@ -416,6 +416,7 @@ TEST_OBJ = \
 	test/c/suites/TestEnvConfig.o \
 	test/c/suites/TestEnvMethod.o \
 	test/c/suites/TestKeyExistErrorReturn.o \
+	test/c/suites/TestMpool.o \
 	test/c/suites/TestPartial.o \
 	test/c/suites/TestQueue.o
 LIB_O := $(addprefix $(OUTDIR)/,$(OBJ))

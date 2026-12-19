@@ -143,6 +143,22 @@ static int RunKeyExistErrorReturnTests(CuString *output)
     return count;
 }
 
+static int RunMpoolTests(CuString *output)
+{
+    CuSuite *suite = CuSuiteNew("TestMpool", NULL, NULL);
+
+    SUITE_ADD_TEST(suite, TestMpoolPageLifecycle, TestMpoolTestSetup, TestMpoolTestTeardown);
+    SUITE_ADD_TEST(suite, TestMpoolMemp004, TestMpoolTestSetup, TestMpoolTestTeardown);
+    SUITE_ADD_TEST(suite, TestMpoolMemp005, TestMpoolTestSetup, TestMpoolTestTeardown);
+
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    int count = suite->failCount;
+    CuSuiteDelete(suite);
+    return count;
+}
+
 static int RunPartialTests(CuString *output)
 {
     CuSuite *suite = CuSuiteNew("TestPartial", TestPartialSuiteSetup, TestPartialSuiteTeardown);
@@ -182,6 +198,7 @@ TestSuite g_suites[] = {
     {"TestEnvConfig", RunEnvConfigTests},
     {"TestEnvMethod", RunEnvMethodTests},
     {"TestKeyExistErrorReturn", RunKeyExistErrorReturnTests},
+    {"TestMpool", RunMpoolTests},
     {"TestPartial", RunPartialTests},
     {"TestQueue", RunQueueTests},
     {"", NULL},

@@ -205,6 +205,11 @@ int TestSetTransactionTimeout(CuTest *ct);
 int TestSetCachesize(CuTest *ct);
 int TestSetThreadCount(CuTest *ct); /* SKIP */
 int TestKeyExistErrorReturn(CuTest *ct);
+int TestMpoolTestSetup(CuTest *ct);
+int TestMpoolTestTeardown(CuTest *ct);
+int TestMpoolPageLifecycle(CuTest *ct);
+int TestMpoolMemp004(CuTest *ct);
+int TestMpoolMemp005(CuTest *ct);
 int TestPartialSuiteSetup(CuSuite *ct);
 int TestPartialSuiteTeardown(CuSuite *ct);
 int TestPartialTestSetup(CuTest *ct);
