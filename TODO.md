@@ -11,6 +11,19 @@ Where the older release policy conflicts with the modernization manifest,
 follow the maintainer's explicit decisions. Do not change release branches,
 tags or backport policy without approval.
 
+### Evaluate replacement of custom hybrid mutexes
+
+- [ ] Benchmark native pthread mutexes and rwlocks against the
+  custom TAS/hybrid implementation on modern Linux.
+- [ ] Measure uncontended and contended locking, CPU consumption,
+  tail latency, and real database throughput.
+- [ ] Test both thread-private and process-shared mutexes.
+- [ ] Identify special DB_MUTEX_SELF_BLOCK and lock-handoff
+  semantics that require separate synchronization primitives.
+- [ ] Verify timeout, failchk and owner-death behavior.
+- [ ] Prefer native POSIX primitives unless the custom implementation
+  demonstrates a significant advantage.
+
 ## Current status
 
 - [x] Recent repository work through `0039-a2` includes native `calloc`
