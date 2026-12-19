@@ -200,24 +200,24 @@ run(hits, cachesize, pagesize, npages, progname)
 
     printf("retrieve %d random pages... ", hits);
 
-    srand((u_int)time(NULL));
+    srand((unsigned int)time(NULL));
     for (cnt = 0; cnt < hits; ++cnt) {
         pageno = rand() % npages;
         if ((ret = mfp->get(mfp, &pageno, NULL, 0, &p)) != 0) {
             dbenv->err(dbenv, ret,
-                "unable to retrieve page %lu", (u_long)pageno);
+                "unable to retrieve page %lu", (unsigned long)pageno);
             goto err;
         }
         /* Verify the page's number that was written in init(). */
         if (*(db_pgno_t *)p != pageno) {
             dbenv->errx(dbenv,
                 "wrong page retrieved (%lu != %d)",
-                (u_long)pageno, *(int *)p);
+                (unsigned long)pageno, *(int *)p);
             goto err;
         }
         if ((ret = mfp->put(mfp, p, DB_PRIORITY_UNCHANGED, 0)) != 0) {
             dbenv->err(dbenv, ret,
-                "unable to return page %lu", (u_long)pageno);
+                "unable to return page %lu", (unsigned long)pageno);
             goto err;
         }
     }

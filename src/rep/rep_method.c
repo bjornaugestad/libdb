@@ -567,8 +567,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
                              "Appointed new master while running in-memory replication."));
             if (rep->egen <= rep->gen)
                 rep->egen = rep->gen + 1;
-            RPRINT(env, (env, DB_VERB_REP_MISC, "New master gen %lu, egen %lu", (u_long)rep->gen,
-                         (u_long)rep->egen));
+            RPRINT(env, (env, DB_VERB_REP_MISC, "New master gen %lu, egen %lu", (unsigned long)rep->gen,
+                         (unsigned long)rep->egen));
             /*
              * If not running in-memory replication, write
              * gen file.
@@ -672,7 +672,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * recovery table since it contains pointers to old
          * recovery functions.
          */
-        VPRINT(env, (env, DB_VERB_REP_MISC, "rep_start: Old log version was %lu", (u_long)oldvers));
+        VPRINT(env, (env, DB_VERB_REP_MISC, "rep_start: Old log version was %lu", (unsigned long)oldvers));
         if (lp->persist.version != DB_LOGVERSION) {
             if ((ret = __env_init_rec(env, DB_LOGVERSION)) != 0)
                 goto errunlock;
@@ -1286,7 +1286,7 @@ static int __rep_restore_prepared(ENV *env)
         if ((ret = __logc_get(logc, &lsn, &rec, DB_SET)) != 0) {
             __db_errx(env,
                       DB_STR_A("3560", "Checkpoint record at LSN [%lu][%lu] not found", "%lu %lu"),
-                      (u_long)lsn.file, (u_long)lsn.offset);
+                      (unsigned long)lsn.file, (unsigned long)lsn.offset);
             goto err;
         }
 
@@ -1297,14 +1297,14 @@ static int __rep_restore_prepared(ENV *env)
         }
         if (ret != 0) {
             __db_errx(env, DB_STR_A("3561", "Invalid checkpoint record at [%lu][%lu]", "%lu %lu"),
-                      (u_long)lsn.file, (u_long)lsn.offset);
+                      (unsigned long)lsn.file, (unsigned long)lsn.offset);
             goto err;
         }
 
         if ((ret = __logc_get(logc, &ckp_lsn, &rec, DB_SET)) != 0) {
             __db_errx(env,
                       DB_STR_A("3562", "Checkpoint LSN record [%lu][%lu] not found", "%lu %lu"),
-                      (u_long)ckp_lsn.file, (u_long)ckp_lsn.offset);
+                      (unsigned long)ckp_lsn.file, (unsigned long)ckp_lsn.offset);
             goto err;
         }
     } else if ((ret = __logc_get(logc, &lsn, &rec, DB_FIRST)) != 0) {
@@ -2159,8 +2159,8 @@ int __rep_txn_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *commit_info,
     REP *rep = env->env_rep_handle->region;
 
     VPRINT(env, (env, DB_VERB_REP_MISC, "checking txn_applied: gen %lu, envid %lu, LSN [%lu][%lu]",
-                 (u_long)commit_info->gen, (u_long)commit_info->envid,
-                 (u_long)commit_info->lsn.file, (u_long)commit_info->lsn.offset));
+                 (unsigned long)commit_info->gen, (unsigned long)commit_info->envid,
+                 (unsigned long)commit_info->lsn.file, (unsigned long)commit_info->lsn.offset));
     locked = 0;
     __os_gettime(env, &limit, CLOCK_MONOTONIC);
     timespec_add_timeout(&limit, timeout);

@@ -1891,7 +1891,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
     uint32_t gbytes, bytes, open_flags, set_flags, uintarg;
     int endarg, encenble, i, intarg, mode, myobjc, ncaches, excl, nowait;
     int optindex, result, ret, set_err, set_msg, set_pfx, subdblen;
-    u_char *subdbtmp;
+    unsigned char *subdbtmp;
     char *arg, *db, *dbr, *passwd, *subdb, *subdbr, msg[MSG_SIZE];
     size_t nlen;
 
@@ -3182,7 +3182,7 @@ bdb_DbRemove(interp, objc, objv)
     ENV *env;
     uint32_t enc_flag, iflags, set_flags;
     int endarg, i, optindex, result, ret, subdblen;
-    u_char *subdbtmp;
+    unsigned char *subdbtmp;
     char *arg, *db, *dbr, msg[MSG_SIZE], *passwd, *subdb, *subdbr;
     size_t nlen;
 
@@ -3542,7 +3542,7 @@ bdb_DbRename(interp, objc, objv)
     ENV *env;
     uint32_t enc_flag, iflags, set_flags;
     int endarg, i, newlen, optindex, result, ret, subdblen;
-    u_char *subdbtmp;
+    unsigned char *subdbtmp;
     char *arg, *db, *dbr, msg[MSG_SIZE], *newname, *newnamer, *passwd;
     char *subdb, *subdbr;
     size_t nlen;
@@ -3946,7 +3946,7 @@ bdb_DbVerify(interp, objc, objv, ip)
     uint32_t enc_flag, flags, set_flags;
     int endarg, i, optindex, result, ret, subdblen;
     char *arg, *db, *errpfx, *passwd, *subdb;
-    u_char *subdbtmp;
+    unsigned char *subdbtmp;
 
     dbenv = NULL;
     dbp = NULL;

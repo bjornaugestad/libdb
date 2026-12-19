@@ -167,7 +167,7 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
     ret = __seq_stat(seq, &sp, flags);
     if (ret != 0)
         return ret;
-    __db_dl_pct(env, "The number of sequence locks that required waiting", (u_long)sp->st_wait,
+    __db_dl_pct(env, "The number of sequence locks that required waiting", (unsigned long)sp->st_wait,
                 DB_PCT(sp->st_wait, sp->st_wait + sp->st_nowait), NULL);
     STAT_FMT("The current sequence value", "%" PRId64, db_seq_t, sp->st_current);
     STAT_FMT("The cached sequence value", "%" PRId64, db_seq_t, sp->st_value);

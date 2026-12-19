@@ -143,36 +143,36 @@ static int __log_print_stats(ENV *env, uint32_t flags)
         __db_msg(env, "Default logging region information:");
     STAT_HEX("Log magic number", sp->st_magic);
     STAT_ULONG("Log version number", sp->st_version);
-    __db_dlbytes(env, "Log record cache size", (u_long)0, (u_long)0, (u_long)sp->st_lg_bsize);
+    __db_dlbytes(env, "Log record cache size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_lg_bsize);
     __db_msg(env, "%#o\tLog file mode", sp->st_mode);
     if (sp->st_lg_size % MEGABYTE == 0)
-        __db_msg(env, "%luMb\tCurrent log file size", (u_long)sp->st_lg_size / MEGABYTE);
+        __db_msg(env, "%luMb\tCurrent log file size", (unsigned long)sp->st_lg_size / MEGABYTE);
     else if (sp->st_lg_size % 1024 == 0)
-        __db_msg(env, "%luKb\tCurrent log file size", (u_long)sp->st_lg_size / 1024);
+        __db_msg(env, "%luKb\tCurrent log file size", (unsigned long)sp->st_lg_size / 1024);
     else
-        __db_msg(env, "%lu\tCurrent log file size", (u_long)sp->st_lg_size);
-    __db_dl(env, "Initial fileid allocation", (u_long)sp->st_fileid_init);
-    __db_dl(env, "Current fileids in use", (u_long)sp->st_nfileid);
-    __db_dl(env, "Maximum fileids used", (u_long)sp->st_maxnfileid);
-    __db_dl(env, "Records entered into the log", (u_long)sp->st_record);
-    __db_dlbytes(env, "Log bytes written", (u_long)0, (u_long)sp->st_w_mbytes,
-                 (u_long)sp->st_w_bytes);
-    __db_dlbytes(env, "Log bytes written since last checkpoint", (u_long)0,
-                 (u_long)sp->st_wc_mbytes, (u_long)sp->st_wc_bytes);
-    __db_dl(env, "Total log file I/O writes", (u_long)sp->st_wcount);
-    __db_dl(env, "Total log file I/O writes due to overflow", (u_long)sp->st_wcount_fill);
-    __db_dl(env, "Total log file flushes", (u_long)sp->st_scount);
-    __db_dl(env, "Total log file I/O reads", (u_long)sp->st_rcount);
+        __db_msg(env, "%lu\tCurrent log file size", (unsigned long)sp->st_lg_size);
+    __db_dl(env, "Initial fileid allocation", (unsigned long)sp->st_fileid_init);
+    __db_dl(env, "Current fileids in use", (unsigned long)sp->st_nfileid);
+    __db_dl(env, "Maximum fileids used", (unsigned long)sp->st_maxnfileid);
+    __db_dl(env, "Records entered into the log", (unsigned long)sp->st_record);
+    __db_dlbytes(env, "Log bytes written", (unsigned long)0, (unsigned long)sp->st_w_mbytes,
+                 (unsigned long)sp->st_w_bytes);
+    __db_dlbytes(env, "Log bytes written since last checkpoint", (unsigned long)0,
+                 (unsigned long)sp->st_wc_mbytes, (unsigned long)sp->st_wc_bytes);
+    __db_dl(env, "Total log file I/O writes", (unsigned long)sp->st_wcount);
+    __db_dl(env, "Total log file I/O writes due to overflow", (unsigned long)sp->st_wcount_fill);
+    __db_dl(env, "Total log file flushes", (unsigned long)sp->st_scount);
+    __db_dl(env, "Total log file I/O reads", (unsigned long)sp->st_rcount);
     STAT_ULONG("Current log file number", sp->st_cur_file);
     STAT_ULONG("Current log file offset", sp->st_cur_offset);
     STAT_ULONG("On-disk log file number", sp->st_disk_file);
     STAT_ULONG("On-disk log file offset", sp->st_disk_offset);
 
-    __db_dl(env, "Maximum commits in a log flush", (u_long)sp->st_maxcommitperflush);
-    __db_dl(env, "Minimum commits in a log flush", (u_long)sp->st_mincommitperflush);
+    __db_dl(env, "Maximum commits in a log flush", (unsigned long)sp->st_maxcommitperflush);
+    __db_dl(env, "Minimum commits in a log flush", (unsigned long)sp->st_mincommitperflush);
 
-    __db_dlbytes(env, "Region size", (u_long)0, (u_long)0, (u_long)sp->st_regsize);
-    __db_dl_pct(env, "The number of region locks that required waiting", (u_long)sp->st_region_wait,
+    __db_dlbytes(env, "Region size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_regsize);
+    __db_dl_pct(env, "The number of region locks that required waiting", (unsigned long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait),
                 __env_regenv_tag(env, ((LOG *)env->env_lg_handle->reginfo.primary)->mtx_region, tagbuf,
                                  sizeof(tagbuf)));
@@ -220,8 +220,8 @@ static int __log_print_all(ENV *env, uint32_t flags)
 
     STAT_HEX("persist.magic", lp->persist.magic);
     STAT_ULONG("persist.version", lp->persist.version);
-    __db_dlbytes(env, "persist.log_size", (u_long)0, (u_long)0, lp->persist.log_size);
-    STAT_FMT("log file permissions mode", "%#lo", u_long, lp->filemode);
+    __db_dlbytes(env, "persist.log_size", (unsigned long)0, (unsigned long)0, lp->persist.log_size);
+    STAT_FMT("log file permissions mode", "%#lo", unsigned long, lp->filemode);
     STAT_LSN("current file offset LSN", &lp->lsn);
     STAT_LSN("first buffer byte LSN", &lp->lsn);
     STAT_ULONG("current buffer offset", lp->b_off);
@@ -239,9 +239,9 @@ static int __log_print_all(ENV *env, uint32_t flags)
 
     STAT_LSN("cached checkpoint LSN", &lp->cached_ckp_lsn);
 
-    __db_dlbytes(env, "log buffer size", (u_long)0, (u_long)0, lp->buffer_size);
-    __db_dlbytes(env, "log file size", (u_long)0, (u_long)0, lp->log_size);
-    __db_dlbytes(env, "next log file size", (u_long)0, (u_long)0, lp->log_nsize);
+    __db_dlbytes(env, "log buffer size", (unsigned long)0, (unsigned long)0, lp->buffer_size);
+    __db_dlbytes(env, "log file size", (unsigned long)0, (unsigned long)0, lp->log_size);
+    __db_dlbytes(env, "next log file size", (unsigned long)0, (unsigned long)0, lp->log_nsize);
 
     STAT_ULONG("transactions waiting to commit", lp->ncommit);
     STAT_LSN("LSN of first commit", &lp->t_lsn);

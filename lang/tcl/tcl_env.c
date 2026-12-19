@@ -2389,7 +2389,7 @@ env_DbRemove(interp, objc, objv, dbenv)
     DB_TXN *txn;
     uint32_t flag;
     int endarg, i, optindex, result, ret, subdblen;
-    u_char *subdbtmp;
+    unsigned char *subdbtmp;
     char *arg, *db, *dbr, *subdb, *subdbr, msg[MSG_SIZE];
     size_t nlen;
 
@@ -2579,7 +2579,7 @@ env_DbRename(interp, objc, objv, dbenv)
     DB_TXN *txn;
     uint32_t flag;
     int endarg, i, newlen, optindex, result, ret, subdblen;
-    u_char *subdbtmp;
+    unsigned char *subdbtmp;
     char *arg, *db, *dbr, *newname, *newnamer, *subdb, *subdbr;
     char msg[MSG_SIZE];
     size_t nlen;

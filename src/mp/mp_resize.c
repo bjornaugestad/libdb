@@ -333,7 +333,7 @@ static int __memp_add_bucket(DB_MPOOL *dbmp)
 
 static int __memp_add_region(DB_MPOOL *dbmp)
 {
-    u_int i;
+    unsigned int i;
 
     ENV *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
@@ -387,7 +387,7 @@ static int __memp_remove_bucket(DB_MPOOL *dbmp)
 static int __memp_remove_region(DB_MPOOL *dbmp)
 {
     DB_MPOOL_HASH *hp;
-    u_int i;
+    unsigned int i;
 
     ENV *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
@@ -433,7 +433,7 @@ static int __memp_remove_region(DB_MPOOL *dbmp)
 
 static int __memp_map_regions(DB_MPOOL *dbmp)
 {
-    u_int i;
+    unsigned int i;
 
     ENV *env = dbmp->env;
     MPOOL *mp = dbmp->reginfo[0].primary;
@@ -479,7 +479,7 @@ int __memp_resize(DB_MPOOL *dbmp, uint32_t gbytes, uint32_t bytes)
     else if (ncache > mp->max_nreg) {
         __db_errx(env,
                   DB_STR_A("3020", "cannot resize to %lu cache regions: maximum is %lu", "%lu %lu"),
-                  (u_long)ncache, (u_long)mp->max_nreg);
+                  (unsigned long)ncache, (unsigned long)mp->max_nreg);
         return EINVAL;
     }
 

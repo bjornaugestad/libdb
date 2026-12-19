@@ -167,7 +167,7 @@ main(argc, argv)
     argc -= optind;
     argv += optind;
 
-    srand((u_int)seed);
+    srand((unsigned int)seed);
 
     /* Initialize the database environment. */
     if ((dbenv = db_init(home,

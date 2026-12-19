@@ -100,7 +100,7 @@ typedef struct __db_env {
 #define SLEN 6
 int nondet_int(void);
 long nondet_long(void);
-u_long nondet_ulong(void);
+unsigned long nondet_ulong(void);
 
 void harness_long(void)
 {
@@ -126,7 +126,7 @@ void harness_long(void)
 void harness_ulong(void)
 {
     char p[SLEN];
-    u_long min = nondet_ulong(), max = nondet_ulong(), store;
+    unsigned long min = nondet_ulong(), max = nondet_ulong(), store;
     int ret, i;
 
     for (i = 0; i < SLEN - 1; i++)

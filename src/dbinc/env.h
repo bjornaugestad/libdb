@@ -99,7 +99,7 @@ struct __env {
 
     db_mutex_t	 env_mtx_mt;	/* Mersenne Twister mutex */
     int		 env_mti;		/* Mersenne Twister index */
-    u_long		*env_mt;		/* Mersenne Twister state vector */
+    unsigned long		*env_mt;		/* Mersenne Twister state vector */
 
     DB_CIPHER	*env_crypto_handle;	/* Crypto handle */
     DB_LOCKTAB	*env_lk_handle;	/* Lock handle */

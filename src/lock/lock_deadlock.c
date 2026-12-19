@@ -23,7 +23,7 @@
     }
 
 #define SET_MAP(M, B) ((M)[(B) / 32] |= (1 << ((B) % 32)))
-#define CLR_MAP(M, B) ((M)[(B) / 32] &= ~((u_int)1 << ((B) % 32)))
+#define CLR_MAP(M, B) ((M)[(B) / 32] &= ~((unsigned int)1 << ((B) % 32)))
 
 #define OR_MAP(D, S, N)                                                                            \
     {                                                                                              \
@@ -349,11 +349,11 @@ dokill:
         if (status != 0) {
             if (status != DB_ALREADY_ABORTED)
                 __db_errx(env, DB_STR_A("2049", "warning: unable to abort locker %lx", "%lx"),
-                          (u_long)idmap[killid].id);
+                          (unsigned long)idmap[killid].id);
             else
                 region->need_dd = 1;
         } else if (fld_isset(env->env_dbenv->verbose, DB_VERB_DEADLOCK))
-            __db_msg(env, DB_STR_A("2050", "Aborting locker %lx", "%lx"), (u_long)idmap[killid].id);
+            __db_msg(env, DB_STR_A("2050", "Aborting locker %lx", "%lx"), (unsigned long)idmap[killid].id);
     }
 err:
     free(copymap);
@@ -470,7 +470,7 @@ skip:
     }
 
     if (fld_isset(env->env_dbenv->verbose, DB_VERB_DEADLOCK))
-        __db_msg(env, DB_STR_A("2051", "%lu lockers", "%lu"), (u_long)count);
+        __db_msg(env, DB_STR_A("2051", "%lu lockers", "%lu"), (unsigned long)count);
 
     nentries = (uint32_t)DB_ALIGN(count, 32) / 32;
 
@@ -807,7 +807,7 @@ static int __dd_find(ENV *env, uint32_t *bmp, locker_info *idmap, uint32_t nlock
     uint32_t nalloc, uint32_t ***deadp)
 {
     uint32_t i, j, k, *mymap, *tmpmap, **retp;
-    u_int ndead, ndeadalloc;
+    unsigned int ndead, ndeadalloc;
     int ret;
 
 #undef INITIAL_DEAD_ALLOC
@@ -952,11 +952,11 @@ static void __dd_debug(ENV *env, locker_info *idmap, uint32_t *bitmap, uint32_t 
             continue;
 
         __db_msgadd(env, &mb, /* Waiter. */
-                    "%lx/%lu:\t", (u_long)idmap[i].id, (u_long)idmap[i].pgno);
+                    "%lx/%lu:\t", (unsigned long)idmap[i].id, (unsigned long)idmap[i].pgno);
         for (j = 0; j < nlockers; j++)
             if (ISSET_MAP(mymap, j))
-                __db_msgadd(env, &mb, " %lx", (u_long)idmap[j].id);
-        __db_msgadd(env, &mb, " %lu", (u_long)idmap[i].last_lock);
+                __db_msgadd(env, &mb, " %lx", (unsigned long)idmap[j].id);
+        __db_msgadd(env, &mb, " %lu", (unsigned long)idmap[i].last_lock);
         DB_MSGBUF_FLUSH(env, &mb);
     }
 }

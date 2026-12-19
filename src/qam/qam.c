@@ -103,7 +103,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
                     "1142",
                     "Record length error: data offset plus length larger than record size of %lu",
                     "%s %lu"),
-                (u_long)t->re_len);
+                (unsigned long)t->re_len);
             return EINVAL;
         }
 
@@ -1350,7 +1350,7 @@ get_space:
                         space = 0;
                         break;
                     }
-                    memcpy(dp, (uint8_t *)pg + QPAGE_SZ(dbp), (u_int)size);
+                    memcpy(dp, (uint8_t *)pg + QPAGE_SZ(dbp), (unsigned int)size);
                     need_pg = 0;
                     space -= size;
                     np += size;

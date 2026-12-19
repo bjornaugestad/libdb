@@ -30,7 +30,7 @@ FILE	*hfp;				/* C source file */
 char	*progname;			/* Program name */
 int	 verbose;			/* Verbose flag */
 
-u_int	 field_cnt;			/* Count of fields */
+unsigned int	 field_cnt;			/* Count of fields */
 FIELD	*fields;			/* Field list */
 
 int
@@ -113,7 +113,7 @@ main(int argc, char *argv[])
 int
 desc_load()
 {
-    u_int field_alloc;
+    unsigned int field_alloc;
     int version;
     char *p, *t, save_ch, buf[256];
 
@@ -226,7 +226,7 @@ int
 desc_dump()
 {
     FIELD *f;
-    u_int i;
+    unsigned int i;
 
     for (f = fields, i = 0; i < field_cnt; ++i, ++f) {
         fprintf(stderr, "field {%s}: (", f->name);
@@ -258,7 +258,7 @@ int
 code_header()
 {
     FIELD *f;
-    u_int i;
+    unsigned int i;
 
     fprintf(hfp, "/*\n");
     fprintf(hfp, " *  DO NOT EDIT: automatically built by %s.\n", progname);
@@ -316,7 +316,7 @@ int
 code_source()
 {
     FIELD *f;
-    u_int i;
+    unsigned int i;
 
     fprintf(cfp, "/*\n");
     fprintf(cfp,

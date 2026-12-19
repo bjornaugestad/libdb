@@ -74,7 +74,7 @@ static int __lv_vrfy_for_dbfile(DB_LOG_VRFY_INFO *, int32_t, int *);
         __db_errx(                                                                                 \
             (env),                                                                                 \
             DB_STR_A("2536", "[%lu][%lu] Not supported type of log record %u.", "%lu %lu %u"),     \
-            (u_long)((lsn).file), (u_long)((lsn).offset), (ltype));                                \
+            (unsigned long)((lsn).file), (unsigned long)((lsn).offset), (ltype));                                \
         (lvh)->unknown_logrec_cnt++;                                                               \
         goto err;                                                                                  \
     } while (0)
@@ -152,7 +152,7 @@ static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid
                            "[%lu][%lu] [WARNING] Parent txn %lx is updating its "
                            "active child txn %lx's pages, or %lx aborted.",
                            "%lu %lu %lx %lx %lx"),
-                  (u_long)lsn.file, (u_long)lsn.offset, (u_long)txnid, (u_long)otxn, (u_long)otxn);
+                  (unsigned long)lsn.file, (unsigned long)lsn.offset, (unsigned long)txnid, (unsigned long)otxn, (unsigned long)otxn);
         *step = 0;
         goto out;
     }
@@ -163,7 +163,7 @@ static int __lv_on_page_update(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, int32_t fileid
     __db_errx(lvh->dbenv->env,
               DB_STR_A("2538", "[%lu][%lu] [WARNING] Txn %lx is updating txn %lx's pages.",
                        "%lu %lu %lx %lx"),
-              (u_long)lsn.file, (u_long)lsn.offset, (u_long)txnid, (u_long)otxn);
+              (unsigned long)lsn.file, (unsigned long)lsn.offset, (unsigned long)txnid, (unsigned long)otxn);
     *step = 0;
 out:
 err:
@@ -209,7 +209,7 @@ static int __log_vrfy_proc(
         if (f_isset(lvh->flags, DB_LOG_VERIFY_VERBOSE))
             __db_errx(lvh->dbenv->env,
                       DB_STR_A("2539", "[%lu][%lu] Verifying log record of type %s", "%lu %lu %s"),
-                      (u_long)lsn.file, (u_long)lsn.offset, LOGTYPE_NAME(lvh, type));
+                      (unsigned long)lsn.file, (unsigned long)lsn.offset, LOGTYPE_NAME(lvh, type));
         /*
          * If verifying a log range and we've passed the initial part
          * which may have partial txns, remove the PARTIAL bit.
@@ -447,7 +447,7 @@ static int __lv_log_mismatch(DB_LOG_VRFY_INFO *lvh, DB_LSN lsn, DBTYPE dbtype, D
                        "current database type: %s, expected database type according to "
                        "the log record type: %s.",
                        "%lu %lu %s %s"),
-              (u_long)lsn.file, (u_long)lsn.offset, __lv_dbtype_str(dbtype),
+              (unsigned long)lsn.file, (unsigned long)lsn.offset, __lv_dbtype_str(dbtype),
               __lv_dbtype_str(exp_dbtype));
     int ret = DB_LOG_VERIFY_BAD;
     ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
@@ -1172,7 +1172,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                               "database file %s's register in log region does "
                               "not begin with an open operation.",
                               "%lu %lu %s %s"),
-                     (u_long)lsnp->file, (u_long)lsnp->offset, __lv_dbreg_str(opcode), dbfname);
+                     (unsigned long)lsnp->file, (unsigned long)lsnp->offset, __lv_dbreg_str(opcode), dbfname);
         }
 
         /*
@@ -1230,7 +1230,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                                "sequence, opening %s for id %d which is already "
                                "open.",
                                "%lu %lu %s %d"),
-                      (u_long)lsnp->file, (u_long)lsnp->offset, dbfname, argp->fileid);
+                      (unsigned long)lsnp->file, (unsigned long)lsnp->offset, dbfname, argp->fileid);
             ret = DB_LOG_VERIFY_BAD;
             ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
         }
@@ -1258,7 +1258,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                                    "file %s with id %d is first seen of "
                                    "status: %s",
                                    "%lu %lu %s %d"),
-                          (u_long)lsnp->file, (u_long)lsnp->offset, dbfname, argp->fileid,
+                          (unsigned long)lsnp->file, (unsigned long)lsnp->offset, dbfname, argp->fileid,
                           __lv_dbreg_str(opcode));
                 ret = DB_LOG_VERIFY_BAD;
                 ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
@@ -1280,7 +1280,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] The dbtype of database file %s with uid %s "
                            " and id %d has changed from %s to %s.",
                            "%lu %lu %s %s %d %s %s"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, dbfname, puid, pflife->dbregid,
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, dbfname, puid, pflife->dbregid,
                   __lv_dbtype_str(pflife->dbtype), __lv_dbtype_str(argp->ftype));
 
         free(puid);
@@ -1296,7 +1296,7 @@ int __dbreg_register_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Wrong dbreg operation sequence for file %s "
                            "with id %d, current status: %s, new status: %s",
                            "%lu %lu %s %d %s %s"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, dbfname, pflife->dbregid,
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, dbfname, pflife->dbregid,
                   __lv_dbreg_str(pflife->lifetime), __lv_dbreg_str(opcode));
         ret = DB_LOG_VERIFY_BAD;
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
@@ -2106,7 +2106,7 @@ int __ham_groupalloc_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "master database with meta page number 0, current meta "
                            "page number is %d.",
                            "%lu %lu %d"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, pflife->meta_pgno);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, pflife->meta_pgno);
         ret = DB_LOG_VERIFY_BAD;
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     }
@@ -2536,7 +2536,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Can not find an active transaction's "
                            "information, txnid: %lx.",
                            "%lu %lu %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->txnp->txnid);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->txnp->txnid);
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
 
@@ -2572,7 +2572,7 @@ int __txn_regop_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                           "[%lu][%lu] The number of active, committed and aborted "
                           "child txns of txn %lx: %u, %u, %u.",
                           "%lu %lu %lx %u %u %u"),
-                 (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)ptvi->txnid, ptvi->nchild_active,
+                 (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)ptvi->txnid, ptvi->nchild_active,
                  ptvi->nchild_commit, ptvi->nchild_abort);
 out:
 err:
@@ -2654,8 +2654,8 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                       "[%lu][%lu] Checkpoint record, ckp_lsn: [%lu][%lu], "
                       "timestamp: %s. Total checkpoint: %u",
                       "%lu %lu %lu %lu %s %u"),
-             (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->ckp_lsn.file,
-             (u_long)argp->ckp_lsn.offset, __os_ctime(&ckp_time, timebuf), lvh->nckp);
+             (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->ckp_lsn.file,
+             (unsigned long)argp->ckp_lsn.offset, __os_ctime(&ckp_time, timebuf), lvh->nckp);
 
     if ((ret = __lv_on_timestamp(lvh, lsnp, argp->timestamp, DB___txn_ckp)) != 0)
         goto err;
@@ -2671,9 +2671,9 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "to last_ckp :[%lu][%lu]. Some checkpoint log records "
                            "may be missing.",
                            "%lu %lu %lu %lu %lu %lu"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)lastckp->lsn.file,
-                  (u_long)lastckp->lsn.offset, (u_long)argp->last_ckp.file,
-                  (u_long)argp->last_ckp.offset);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)lastckp->lsn.file,
+                  (unsigned long)lastckp->lsn.offset, (unsigned long)argp->last_ckp.file,
+                  (unsigned long)argp->last_ckp.offset);
         ret = DB_LOG_VERIFY_BAD;
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     }
@@ -2689,8 +2689,8 @@ int __txn_ckp_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Last known checkpoint [%lu, %lu] has a "
                            "timestamp %s smaller than this checkpoint timestamp %s.",
                            "%lu %lu %lu %lu %s %s"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)lastckp->lsn.file,
-                  (u_long)lastckp->lsn.offset, __os_ctime(&lastckp_time, timebuf),
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)lastckp->lsn.file,
+                  (unsigned long)lastckp->lsn.offset, __os_ctime(&lastckp_time, timebuf),
                   __os_ctime(&ckp_time, timebuf));
         ret = DB_LOG_VERIFY_BAD;
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
@@ -2737,9 +2737,9 @@ static int __lv_ckp_vrfy_handler(DB_LOG_VRFY_INFO *lvinfo, VRFY_TXN_INFO *txninf
                            "[%lu][%lu] ckp log's ckp_lsn [%lu][%lu] greater than "
                            "active txn %lx 's first lsn [%lu][%lu]",
                            "%lu %lu %lu %lu %lx %lu %lu"),
-                  (u_long)cvp->lsn.file, (u_long)cvp->lsn.offset, (u_long)cvp->ckp_lsn.file,
-                  (u_long)cvp->ckp_lsn.offset, (u_long)txninfop->txnid,
-                  (u_long)txninfop->first_lsn.file, (u_long)txninfop->first_lsn.offset);
+                  (unsigned long)cvp->lsn.file, (unsigned long)cvp->lsn.offset, (unsigned long)cvp->ckp_lsn.file,
+                  (unsigned long)cvp->ckp_lsn.offset, (unsigned long)txninfop->txnid,
+                  (unsigned long)txninfop->first_lsn.file, (unsigned long)txninfop->first_lsn.offset);
         lvinfo->flags |= DB_LOG_VERIFY_ERR;
         if (!f_isset(lvinfo->flags, DB_LOG_VERIFY_CAF))
             /* Stop the iteration. */
@@ -2806,7 +2806,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Can not find an active transaction's "
                            "information, txnid: %lx.",
                            "%lu %lu %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->txnp->txnid);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->txnp->txnid);
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi == NULL) {
@@ -2826,8 +2826,8 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Parent txn %lx ended "
                            "before child txn %lx ends.",
                            "%lu %lu %lx %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->txnp->txnid,
-                  (u_long)argp->child);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->txnp->txnid,
+                  (unsigned long)argp->child);
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     }
     ret = __put_txn_vrfy_info(lvh, ptvi);
@@ -2851,7 +2851,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Can not find an active "
                            "transaction's information, txnid: %lx.",
                            "%lu %lu %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->child);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->child);
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi2 == NULL) {
@@ -2862,7 +2862,7 @@ int __txn_child_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
     if (ptvi2->status != TXN_STAT_ACTIVE) {
         __db_errx(lvh->dbenv->env,
                   DB_STR_A("2556", "[%lu][%lu] Txn %lx ended before it commits.", "%lu %lu %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->child);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->child);
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     }
     ptvi2->status = TXN_STAT_COMMIT;
@@ -2936,7 +2936,7 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Can not find an active transaction's "
                            "information, txnid: %lx.",
                            "%lu %lu %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->txnp->txnid);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->txnp->txnid);
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi == NULL) {
@@ -2957,8 +2957,8 @@ int __txn_prepare_verify(ENV *env, DBT *dbtp, DB_LSN *lsnp,
                            "[%lu][%lu] Multiple txn_prepare log record for "
                            "transaction %lx, previous prepare lsn: [%lu, %lu].",
                            "%lu %lu %lx %lu %lu"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)argp->txnp->txnid,
-                  (u_long)ptvi->prep_lsn.file, (u_long)ptvi->prep_lsn.offset);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)argp->txnp->txnid,
+                  (unsigned long)ptvi->prep_lsn.file, (unsigned long)ptvi->prep_lsn.offset);
     } else {
         ptvi->prep_lsn = *lsnp;
         ptvi->status = TXN_STAT_PREPARE;
@@ -3015,8 +3015,8 @@ static int __lv_on_timestamp(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsn, int32_t t
                                "does not have a greater time stamp than "
                                "[%lu, %lu] of type %s",
                                "%lu %lu %s %lu %lu %s"),
-                      (u_long)lsn->file, (u_long)lsn->offset, LOGTYPE_NAME(lvh, logtype),
-                      (u_long)ltsinfo->lsn.file, (u_long)ltsinfo->lsn.offset,
+                      (unsigned long)lsn->file, (unsigned long)lsn->offset, LOGTYPE_NAME(lvh, logtype),
+                      (unsigned long)ltsinfo->lsn.file, (unsigned long)ltsinfo->lsn.offset,
                       LOGTYPE_NAME(lvh, ltsinfo->logtype));
             lvh->flags |= DB_LOG_VERIFY_WARNING;
         }
@@ -3060,7 +3060,7 @@ static int __lv_on_txn_logrec(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const D
                                   "[%lu][%lu] Transaction %lx is updating a "
                                   "db file %d not registered.",
                                   "%lu %lu %lx %d"),
-                         (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)txnp->txnid, dbregid);
+                         (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)txnp->txnid, dbregid);
             goto cont;
         } else
             goto err;
@@ -3095,7 +3095,7 @@ cont:
                            "[%lu][%lu] Can not find an active transaction's "
                            "information, txnid: %lx.",
                            "%lu %lu %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)txnid);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)txnid);
         ON_ERROR(lvh, DB_LOG_VERIFY_INTERR);
     }
 
@@ -3113,9 +3113,9 @@ cont:
                            "[%lu][%lu] Previous record for transaction %lx is "
                            "[%lu][%lu] and prev_lsn is [%lu][%lu].",
                            "%lu %lu %lx %lu %lu %lu %lu"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)pvti->txnid,
-                  (u_long)pvti->cur_lsn.file, (u_long)pvti->cur_lsn.offset, (u_long)prev_lsnp->file,
-                  (u_long)prev_lsnp->offset);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)pvti->txnid,
+                  (unsigned long)pvti->cur_lsn.file, (unsigned long)pvti->cur_lsn.offset, (unsigned long)prev_lsnp->file,
+                  (unsigned long)prev_lsnp->offset);
         ret = DB_LOG_VERIFY_BAD;
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     }
@@ -3130,7 +3130,7 @@ cont:
                            "[%lu][%lu] Update action is performed in a "
                            "prepared transaction %lx.",
                            "%lu %lu %lx"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)txnid);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)txnid);
         ret = DB_LOG_VERIFY_BAD;
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     }
@@ -3216,7 +3216,7 @@ static int __lv_on_new_txn(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, const DB_T
                                "[%lu][%lu] Transaction id %lx reused without "
                                "being recycled with a __txn_recycle.",
                                "%lu %lu %lx"),
-                      (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)txnid);
+                      (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)txnid);
             ret = DB_LOG_VERIFY_BAD;
             ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
         }
@@ -3264,8 +3264,8 @@ static int __lv_new_logfile_vrfy(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp)
         __db_errx(lvh->dbenv->env,
                   "[%lu][%lu] Last log record verified ([%lu][%lu]) is not "
                   "immidiately before the current log record.",
-                  (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)lvh->last_lsn.file,
-                  (u_long)lvh->last_lsn.offset);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)lvh->last_lsn.file,
+                  (unsigned long)lvh->last_lsn.offset);
         ret = DB_LOG_VERIFY_BAD;
         ON_ERROR(lvh, DB_LOG_VERIFY_ERR);
     }
@@ -3301,7 +3301,7 @@ static int __lv_on_nontxn_update(DB_LOG_VRFY_INFO *lvh, const DB_LSN *lsnp, uint
                           "[%lu][%lu] Non-transactional update, "
                           "log type: %u, fileid: %d.",
                           "%lu %lu %u %d"),
-                 (u_long)lsnp->file, (u_long)lsnp->offset, logtype, fileid);
+                 (unsigned long)lsnp->file, (unsigned long)lsnp->offset, logtype, fileid);
     }
 
     return 0;
@@ -3337,7 +3337,7 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
                            "[%lu][%lu] Can not find an active transaction's "
                            "information, txnid: %lx.",
                            "%lu %lu %lx"),
-                  (u_long)lsn.file, (u_long)lsn.offset, (u_long)lvinfo->aborted_txnid);
+                  (unsigned long)lsn.file, (unsigned long)lsn.offset, (unsigned long)lvinfo->aborted_txnid);
         ON_ERROR(lvinfo, DB_LOG_VERIFY_INTERR);
     }
     if (ptvi == NULL) {
@@ -3353,14 +3353,14 @@ static int __lv_on_txn_aborted(DB_LOG_VRFY_INFO *lvinfo)
         __db_msg(
             lvinfo->dbenv->env,
             DB_STR_A("2567", "[%lu][%lu] Txn %lx aborted after this log record.", "%lu %lu %lx"),
-            (u_long)lvinfo->aborted_txnlsn.file, (u_long)lvinfo->aborted_txnlsn.offset,
-            (u_long)ptvi->txnid);
+            (unsigned long)lvinfo->aborted_txnlsn.file, (unsigned long)lvinfo->aborted_txnlsn.offset,
+            (unsigned long)ptvi->txnid);
         __db_msg(lvinfo->dbenv->env,
                  DB_STR_A("2568",
                           "\tThe number of active, committed and aborted child txns "
                           "of txn %lx: %u, %u, %u.",
                           "%lx %u %u %u"),
-                 (u_long)ptvi->txnid, ptvi->nchild_active, ptvi->nchild_commit, ptvi->nchild_abort);
+                 (unsigned long)ptvi->txnid, ptvi->nchild_active, ptvi->nchild_commit, ptvi->nchild_abort);
     }
     lvinfo->aborted_txnid = 0;
     lvinfo->aborted_txnlsn.file = lvinfo->aborted_txnlsn.offset = 0;

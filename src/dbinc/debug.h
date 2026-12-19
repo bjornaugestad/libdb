@@ -146,7 +146,7 @@ db_tr_err:
 
 #define DB_TEST_WAIT(env, val)                                                                     \
     if ((val) != 0)                                                                                \
-    __os_yield((env), (u_long)(val), 0)
+    __os_yield((env), (unsigned long)(val), 0)
 #else
 #define DB_TEST_SUBLOCKS(env, flags)
 #define DB_ENV_TEST_RECOVERY(env, val, ret, name)

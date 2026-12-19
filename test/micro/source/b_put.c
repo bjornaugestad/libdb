@@ -187,7 +187,7 @@ int b_put(int argc, char *argv[])
     TIMER_START;
     for (i = 0; i < count; ++i) {
         /* Change data value so the secondaries are updated. */
-        (void)snprintf(data.data, data.size, "%10lu", (u_long)i);
+        (void)snprintf(data.data, data.size, "%10lu", (unsigned long)i);
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
         DB_BENCH_ASSERT(dbp->put(dbp, NULL, &key, &data, type == DB_HEAP ? DB_APPEND : 0) == 0);
 #else
@@ -197,9 +197,9 @@ int b_put(int argc, char *argv[])
     TIMER_STOP;
 
     if (type == DB_BTREE || type == DB_HASH)
-        printf("# %d %s database put of 10 byte key, %lu byte data", count, ts, (u_long)dsize);
+        printf("# %d %s database put of 10 byte key, %lu byte data", count, ts, (unsigned long)dsize);
     else
-        printf("# %d %s database put of key, %lu byte data", count, ts, (u_long)dsize);
+        printf("# %d %s database put of key, %lu byte data", count, ts, (unsigned long)dsize);
     if (secondaries)
         printf(" with %d secondaries", secondaries);
     printf("\n");

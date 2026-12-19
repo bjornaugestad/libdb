@@ -68,7 +68,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
     case 1:
         break;
     default:
-        __db_errx(env, "%s: unsupported heap version: %lu", name, (u_long)vers);
+        __db_errx(env, "%s: unsupported heap version: %lu", name, (unsigned long)vers);
         return EINVAL;
     }
 
@@ -144,7 +144,7 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
          */
         if (meta->region_size == 0 || meta->region_size > HEAP_REGION_COUNT(dbp, dbp->pgsize)) {
             __db_errx(dbp->env, DB_STR_A("1169", "region size may not be larger than %lu", "%lu"),
-                      (u_long)HEAP_REGION_COUNT(dbp, dbp->pgsize));
+                      (unsigned long)HEAP_REGION_COUNT(dbp, dbp->pgsize));
             ret = EINVAL;
             goto err;
         }
@@ -195,7 +195,7 @@ int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const 
             HEAP_DEFAULT_REGION_MAX(dbp) > max_size ? max_size : HEAP_DEFAULT_REGION_MAX(dbp);
     else if (h->region_size > max_size) {
         __db_errx(dbp->env, DB_STR_A("1177", "region size may not be larger than %lu", "%lu"),
-                  (u_long)max_size);
+                  (unsigned long)max_size);
         return EINVAL;
     }
 

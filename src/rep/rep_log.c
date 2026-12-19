@@ -410,11 +410,11 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
             logrec.size = b_args.len;
         }
         VPRINT(env, (env, DB_VERB_REP_MISC, "log_rep_split: Processing LSN [%lu][%lu]",
-                     (u_long)tmprp.lsn.file, (u_long)tmprp.lsn.offset));
+                     (unsigned long)tmprp.lsn.file, (unsigned long)tmprp.lsn.offset));
         VPRINT(env,
                (env, DB_VERB_REP_MISC,
                 "log_rep_split: p %#lx ep %#lx logrec data %#lx, size %lu (%#lx)", P_TO_ULONG(p),
-                P_TO_ULONG(ep), P_TO_ULONG(logrec.data), (u_long)logrec.size, (u_long)logrec.size));
+                P_TO_ULONG(ep), P_TO_ULONG(logrec.data), (unsigned long)logrec.size, (unsigned long)logrec.size));
         if (p >= ep && save_flags)
             f_set(&(&tmprp)->flags, save_flags);
         /*
@@ -424,14 +424,14 @@ static int __rep_log_split(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp,
          */
         if (is_dup && LOG_COMPARE(&tmprp.lsn, &next_new_lsn) < 0) {
             VPRINT(env, (env, DB_VERB_REP_MISC, "log_split: Skip dup LSN [%lu][%lu]",
-                         (u_long)tmprp.lsn.file, (u_long)tmprp.lsn.offset));
+                         (unsigned long)tmprp.lsn.file, (unsigned long)tmprp.lsn.offset));
             continue;
         }
         is_dup = 0;
         ret = __rep_apply(env, ip, &tmprp, &logrec, &tmp_lsn, &is_dup, last_lsnp);
         VPRINT(env,
                (env, DB_VERB_REP_MISC, "log_split: rep_apply ret %d, dup %d, tmp_lsn [%lu][%lu]",
-                ret, is_dup, (u_long)tmp_lsn.file, (u_long)tmp_lsn.offset));
+                ret, is_dup, (unsigned long)tmp_lsn.file, (unsigned long)tmp_lsn.offset));
         if (is_dup)
             next_new_lsn = tmp_lsn;
         switch (ret) {
@@ -507,8 +507,8 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         else if ((ret = __rep_logreq_unmarshal(env, &lr_args, rec->data, rec->size, NULL)) != 0)
             return ret;
         RPRINT(env, (env, DB_VERB_REP_MISC, "[%lu][%lu]: LOG_REQ max lsn: [%lu][%lu]",
-                     (u_long)rp->lsn.file, (u_long)rp->lsn.offset, (u_long)lr_args.endlsn.file,
-                     (u_long)lr_args.endlsn.offset));
+                     (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset, (unsigned long)lr_args.endlsn.file,
+                     (unsigned long)lr_args.endlsn.offset));
     }
     /*
      * There are several different cases here.
@@ -594,7 +594,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
              */
             if (f_isset(rep->flags, REP_F_MASTER)) {
                 __db_errx(env, DB_STR_A("3501", "Request for LSN [%lu][%lu] not found", "%lu %lu"),
-                          (u_long)rp->lsn.file, (u_long)rp->lsn.offset);
+                          (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset);
                 ret = 0;
                 goto err;
             } else
@@ -905,7 +905,7 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
         if ((ret = __logc_get(logc, &endlsn, &data_dbt, DB_SET)) != 0 ||
             (ret = __logc_get(logc, &endlsn, &data_dbt, DB_PREV)) != 0) {
             RPRINT(env, (env, DB_VERB_REP_MISC, "Unable to get prev of [%lu][%lu]",
-                         (u_long)rp->lsn.file, (u_long)rp->lsn.offset));
+                         (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset));
             /*
              * We want to push the error back
              * to the client so that the client

@@ -234,7 +234,7 @@ startscroll:
                                       "log file number: %u, log file version: %u, "
                                       "supported log version: %u.",
                                       "%lu %lu %u %u %u"),
-                             (u_long)key.file, (u_long)key.offset, key.file, version,
+                             (unsigned long)key.file, (unsigned long)key.offset, key.file, version,
                              DB_LOGVERSION);
                     if (logcflag == DB_NEXT) {
                         key.file += 1;
@@ -267,8 +267,8 @@ startscroll:
 
         if (!fwdscroll && ret != 0) {
             if (!f_isset(logvrfy_hdl->flags, DB_LOG_VERIFY_CAF)) {
-                __db_err(dbenv->env, ret, "[%lu][%lu] __db_dispatch", (u_long)key.file,
-                         (u_long)key.offset);
+                __db_err(dbenv->env, ret, "[%lu][%lu] __db_dispatch", (unsigned long)key.file,
+                         (unsigned long)key.offset);
                 goto err;
             } else
                 f_set(&logvrfy_hdl->flags, DB_LOG_VERIFY_ERR);
@@ -369,7 +369,7 @@ static int __env_init_verify(ENV *env, uint32_t version, DB_DISTAB *dtabp)
         break;
 
     default:
-        __db_errx(env, DB_STR_A("2505", "Not supported version %lu", "%lu"), (u_long)version);
+        __db_errx(env, DB_STR_A("2505", "Not supported version %lu", "%lu"), (unsigned long)version);
         ret = EINVAL;
         break;
     }

@@ -190,9 +190,9 @@ int db_env_set_func_write(ssize_t (*func_write)(int, const void *, size_t))
 }
 
 /*
- * EXTERN: int db_env_set_func_yield (int (*)(u_long, u_long));
+ * EXTERN: int db_env_set_func_yield (int (*)(unsigned long, unsigned long));
  */
-int db_env_set_func_yield(int (*func_yield)(u_long, u_long))
+int db_env_set_func_yield(int (*func_yield)(unsigned long, unsigned long))
 {
     DB_GLOBAL(gl_j_yield) = func_yield;
     return 0;

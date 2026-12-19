@@ -90,7 +90,7 @@ int __os_attach(ENV *env, REGINFO *infop, REGION *rp)
              * in a key_t.  Wrong, admittedly, but not worth an
              * API change to fix.
              */
-                segid = (key_t)((u_long)dbenv->shm_key + (infop->id - 1));
+                segid = (key_t)((unsigned long)dbenv->shm_key + (infop->id - 1));
 
                 /*
              * If map to an existing region, assume the application

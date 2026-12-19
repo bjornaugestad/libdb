@@ -18,7 +18,7 @@ static void check_min_log_file(ENV *);
 static int dispatch_msgin(ENV *, REPMGR_CONNECTION *);
 static int prepare_input(ENV *, REPMGR_CONNECTION *);
 static int process_own_msg(ENV *, REPMGR_CONNECTION *);
-static int process_parameters __P((ENV *, REPMGR_CONNECTION *, char *, u_int, uint32_t, int,
+static int process_parameters __P((ENV *, REPMGR_CONNECTION *, char *, unsigned int, uint32_t, int,
                                    uint32_t));
 static int read_version_response(ENV *, REPMGR_CONNECTION *);
 static int record_permlsn(ENV *, REPMGR_CONNECTION *);
@@ -249,7 +249,7 @@ static int __repmgr_send_heartbeat(ENV *env)
     DBT control, rec;
     __repmgr_permlsn_args permlsn;
     uint8_t buf[__REPMGR_PERMLSN_SIZE];
-    u_int unused1, unused2;
+    unsigned int unused1, unused2;
     int ret, unused3;
 
     db_rep = env->env_rep_handle;
@@ -409,7 +409,7 @@ static int __repmgr_try_one(ENV *env, int eid)
             return ret;
     } else {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
-                     "eid %lu previous connector thread still running; will retry", (u_long)eid));
+                     "eid %lu previous connector thread still running; will retry", (unsigned long)eid));
         return (__repmgr_schedule_connection_attempt(env, eid, FALSE));
     }
 
@@ -777,7 +777,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
          */
         if (REPMGR_OWN_BUF_SIZE(msg_hdr) == 0) {
             __db_errx(env, DB_STR_A("3680", "invalid own buf size %lu in prepare_input", "%lu"),
-                      (u_long)REPMGR_OWN_BUF_SIZE(msg_hdr));
+                      (unsigned long)REPMGR_OWN_BUF_SIZE(msg_hdr));
             return DB_REP_UNAVAIL;
         }
         DB_INIT_DBT(conn->input.rep_message->v.gmdb_msg.request,
@@ -790,7 +790,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         conn->cur_resp = APP_RESP_TAG(msg_hdr);
         if (conn->cur_resp >= conn->aresp) {
             __db_errx(env, DB_STR_A("3681", "invalid cur resp %lu in prepare_input", "%lu"),
-                      (u_long)conn->cur_resp);
+                      (unsigned long)conn->cur_resp);
             return DB_REP_UNAVAIL;
         }
         resp = &conn->responses[conn->cur_resp];
@@ -866,7 +866,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
 
     default:
         __db_errx(env, DB_STR_A("3676", "unexpected msg type %lu in prepare_input", "%lu"),
-                  (u_long)conn->msg_type);
+                  (unsigned long)conn->msg_type);
         return DB_REP_UNAVAIL;
     }
 
@@ -1154,7 +1154,7 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
          * out gracefully.
          */
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "got rejection msg citing version %lu/%lu",
-                     (u_long)reject.gen, (u_long)reject.version));
+                     (unsigned long)reject.gen, (unsigned long)reject.version));
 
         if (__repmgr_gmdb_version_cmp(env, reject.gen, reject.version) > 0) {
             if (env->env_rep_handle->seen_repmsg)
@@ -1196,7 +1196,7 @@ static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
     case REPMGR_RESOLVE_LIMBO:
     default:
         __db_errx(env, DB_STR_A("3677", "unexpected msg type %lu in process_own_msg", "%lu"),
-                  (u_long)REPMGR_OWN_MSG_TYPE(msg->msg_hdr));
+                  (unsigned long)REPMGR_OWN_MSG_TYPE(msg->msg_hdr));
         return DB_REP_UNAVAIL;
     }
     /*
@@ -1255,7 +1255,7 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
              * exceeding what we said we'd support.
              */
             __db_errx(env, DB_STR_A("3622", "No available version between %lu and %lu", "%lu %lu"),
-                      (u_long)versions.min, (u_long)versions.max);
+                      (unsigned long)versions.min, (unsigned long)versions.max);
             return DB_REP_UNAVAIL;
         }
         conn->version = conf.version;
@@ -1314,7 +1314,7 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
         break;
     default:
         __db_errx(env, DB_STR_A("3678", "unexpected conn version %lu in send_handshake", "%lu"),
-                  (u_long)conn->version);
+                  (unsigned long)conn->version);
         return DB_REP_UNAVAIL;
     }
     hostname_len = strlen(my_addr->host);
@@ -1398,7 +1398,7 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
              * range we proposed.  It should never do that.
              */
             __db_errx(env, DB_STR_A("3623", "Can't support confirmed version %lu", "%lu"),
-                      (u_long)conf.version);
+                      (unsigned long)conf.version);
             return DB_REP_UNAVAIL;
         }
 
@@ -1455,7 +1455,7 @@ static int accept_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
     __repmgr_handshake_args hs;
     __repmgr_v2handshake_args hs2;
     __repmgr_v3handshake_args hs3;
-    u_int port;
+    unsigned int port;
     uint32_t ack, flags;
     int electable;
 
@@ -1488,7 +1488,7 @@ static int accept_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname)
         break;
     default:
         __db_errx(env, DB_STR_A("3679", "unexpected conn version %lu in accept_handshake", "%lu"),
-                  (u_long)conn->version);
+                  (unsigned long)conn->version);
         return DB_REP_UNAVAIL;
     }
 
@@ -1511,7 +1511,7 @@ static int accept_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, char *hostname
 }
 
 /* Caller must hold mutex. */
-static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_int port,
+static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, unsigned int port,
     uint32_t ack, int electable, uint32_t flags)
 {
     DB_REP *db_rep;
@@ -1534,7 +1534,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, u_i
         DB_ASSERT(env, IS_KNOWN_REMOTE_SITE(conn->eid));
         site = SITE_FROM_EID(conn->eid);
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "handshake from connection to %s:%lu EID %u",
-                     site->net_addr.host, (u_long)site->net_addr.port, conn->eid));
+                     site->net_addr.host, (unsigned long)site->net_addr.port, conn->eid));
     } else {
         DB_ASSERT(env, conn->state == CONN_NEGOTIATE || conn->state == CONN_PARAMETERS);
         /*
@@ -1692,7 +1692,7 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
     int ret;
 
     DB_REP *db_rep = env->env_rep_handle;
-    u_int do_log_check = 0;
+    unsigned int do_log_check = 0;
 
     if (conn->version == 0 || !IS_READY_STATE(conn->state) || !IS_VALID_EID(conn->eid)) {
         __db_errx(env, DB_STR("3682", "unexpected connection info in record_permlsn"));
@@ -1723,11 +1723,11 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
     if (ackp->generation < gen) {
         VPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "ignoring stale ack (%lu<%lu), from %s",
-                (u_long)ackp->generation, (u_long)gen, __repmgr_format_site_loc(site, location)));
+                (unsigned long)ackp->generation, (unsigned long)gen, __repmgr_format_site_loc(site, location)));
         return 0;
     }
     VPRINT(env, (env, DB_VERB_REPMGR_MISC, "got ack [%lu][%lu](%lu) from %s",
-                 (u_long)ackp->lsn.file, (u_long)ackp->lsn.offset, (u_long)ackp->generation,
+                 (unsigned long)ackp->lsn.file, (unsigned long)ackp->lsn.offset, (unsigned long)ackp->generation,
                  __repmgr_format_site_loc(site, location)));
 
     if (ackp->generation == gen && LOG_COMPARE(&ackp->lsn, &site->max_ack) == 1) {

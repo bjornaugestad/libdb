@@ -1117,7 +1117,7 @@ int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, co
     /* Check that the lock mode is valid.  */
     if (lock_mode >= (db_lockmode_t)region->nmodes) {
         __db_errx(env, DB_STR_A("2037", "DB_ENV->lock_get: invalid lock mode %lu", "%lu"),
-                  (u_long)lock_mode);
+                  (unsigned long)lock_mode);
         return EINVAL;
     }
 

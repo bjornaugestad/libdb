@@ -59,7 +59,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
     DB_LOGC *logc;
     DB_LSN stable_lsn;
     LOG *lp;
-    u_int array_size, n;
+    unsigned int array_size, n;
     uint32_t fnum;
     int handle_check, ret, t_ret;
     char **array, **arrayp, *name, *p, *pref;
@@ -340,7 +340,7 @@ static int __build_data(ENV *env, char *pref, char ***listp)
     DB_LOGC *logc;
     DB_LSN lsn;
     __dbreg_register_args *argp;
-    u_int array_size, last, n, nxt;
+    unsigned int array_size, last, n, nxt;
     uint32_t rectype;
     int ret, t_ret;
     char **array, **arrayp, **list, **lp, *p, *real_name;

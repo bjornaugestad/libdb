@@ -194,7 +194,7 @@ char *argv[];
 
     printf("test_sim_secondary_crash: %u via primary, %u via secondary, "
            "%d missing-pri, %d missing/wrong-sec (seed 0x%llx)\n",
-           (u_int)pricount, (u_int)seccount, missing_pri, missing_sec, (unsigned long long)seed);
+           (unsigned int)pricount, (unsigned int)seccount, missing_pri, missing_sec, (unsigned long long)seed);
 
     if (missing_pri != 0 || missing_sec != 0 || pricount != seccount) {
         fprintf(stderr,

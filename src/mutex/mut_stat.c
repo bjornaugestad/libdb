@@ -165,7 +165,7 @@ static void __mutex_print_summary(ENV *env)
      */
     for (alloc_id = 1; alloc_id <= MTX_MAX_ENTRY + 1; alloc_id++)
         if (counts[alloc_id] != 0)
-            __db_msg(env, "%lu\t%s", (u_long)counts[alloc_id], __mutex_print_id(alloc_id));
+            __db_msg(env, "%lu\t%s", (unsigned long)counts[alloc_id], __mutex_print_id(alloc_id));
 }
 
 /*
@@ -182,9 +182,9 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
     if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default mutex region information:");
 
-    __db_dlbytes(env, "Mutex region size", (u_long)0, (u_long)0, (u_long)sp->st_regsize);
-    __db_dlbytes(env, "Mutex region max size", (u_long)0, (u_long)0, (u_long)sp->st_regmax);
-    __db_dl_pct(env, "The number of region locks that required waiting", (u_long)sp->st_region_wait,
+    __db_dlbytes(env, "Mutex region size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_regsize);
+    __db_dlbytes(env, "Mutex region max size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_regmax);
+    __db_dl_pct(env, "The number of region locks that required waiting", (unsigned long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait), NULL);
     STAT_ULONG("Mutex alignment", sp->st_mutex_align);
     STAT_ULONG("Mutex test-and-set spins", sp->st_mutex_tas_spins);
@@ -206,7 +206,7 @@ static int __mutex_print_stats(ENV *env, uint32_t flags)
      * health" section of the Programmer's Reference.
      */
     __db_msg(env, "%s", "Deployment health (alarm on these):");
-    __db_util_pct(env, "Mutex slots in use", (u_long)sp->st_mutex_inuse, (u_long)sp->st_mutex_max);
+    __db_util_pct(env, "Mutex slots in use", (unsigned long)sp->st_mutex_inuse, (unsigned long)sp->st_mutex_max);
 
     free(sp);
 
@@ -260,7 +260,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         mutexp = MUTEXP_SET(env, 1);
     for (i = 1; i <= mtxregion->stat.st_mutex_cnt; ++i) {
         if (mutex_isset_flags(mutexp, DB_MUTEX_ALLOCATED)) {
-            __db_msgadd(env, mbp, "%5lu\t", (u_long)i);
+            __db_msgadd(env, mbp, "%5lu\t", (unsigned long)i);
 
             __mutex_print_debug_stats(env, mbp, env_isset_flags(env, ENV_PRIVATE) ? (db_mutex_t)mutexp : i,
                                       flags);
@@ -296,7 +296,7 @@ void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uin
 
     if (flags_isset(flags, DB_STAT_SUBSYSTEM))
         flags_clear(&flags, DB_STAT_CLEAR);
-    __db_msgadd(env, mbp, "%lu\t%s ", (u_long)mutex, tag);
+    __db_msgadd(env, mbp, "%lu\t%s ", (unsigned long)mutex, tag);
     __mutex_print_debug_stats(env, mbp, mutex, flags);
     DB_MSGBUF_FLUSH(env, mbp);
 }
@@ -309,7 +309,7 @@ void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint3
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;
-    u_long value;
+    unsigned long value;
     char buf[DB_THREADID_STRLEN];
 #if defined(HAVE_SHARED_LATCHES) && (defined(HAVE_MUTEX_HYBRID) || !defined(HAVE_MUTEX_PTHREADS))
     int sharecount;

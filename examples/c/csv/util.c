@@ -17,16 +17,16 @@ int
 entry_print(void *data, size_t len, uint32_t field_count)
 {
     uint32_t a, *offset;
-    u_int i;
+    unsigned int i;
     char *raw;
 
     memcpy(&a, data, sizeof(uint32_t));
-    printf("\tversion: %lu\n", (u_long)a);
+    printf("\tversion: %lu\n", (unsigned long)a);
 
     offset = (uint32_t *)data + 1;
     if (field_count == 0) {
         memcpy(&a, offset++, sizeof(uint32_t));
-        printf("\tcolumn map: %lu fields: {%.*s}\n", (u_long)a,
+        printf("\tcolumn map: %lu fields: {%.*s}\n", (unsigned long)a,
             (int)(len - 2 * sizeof(uint32_t)),
             (uint8_t *)data + 2 * sizeof(uint32_t));
     } else {
@@ -35,8 +35,8 @@ entry_print(void *data, size_t len, uint32_t field_count)
             memcpy(&a, &offset[i], sizeof(uint32_t));
             len = OFFSET_LEN(offset, i);
             printf("\toffset %4lu: len %4lu: {%.*s}\n",
-                (u_long)offset[i],
-                (u_long)len, (int)len, raw + a);
+                (unsigned long)offset[i],
+                (unsigned long)len, (int)len, raw + a);
         }
     }
 
@@ -76,9 +76,9 @@ strtod_err(char *input, double *valp)
  *	strtoul(3) with error checking.
  */
 int
-strtoul_err(char *input, u_long *valp)
+strtoul_err(char *input, unsigned long *valp)
 {
-    u_long val;
+    unsigned long val;
     char *end;
 
     /*
@@ -132,12 +132,12 @@ secondary_callback(DB *db_arg, const DBT *key, const DBT *data, DBT *result)
         memcpy(addr, faddr, sizeof(double));
         break;
     case UNSIGNED_LONG:
-        if ((addr = malloc(sizeof(u_long))) == NULL)
+        if ((addr = malloc(sizeof(unsigned long))) == NULL)
             return -1;
         result->data = addr;
-        result->size = sizeof(u_long);
+        result->size = sizeof(unsigned long);
         result->flags = DB_DBT_APPMALLOC;
-        memcpy(addr, faddr, sizeof(u_long));
+        memcpy(addr, faddr, sizeof(unsigned long));
         break;
     default:
     case NOTSET:
@@ -169,12 +169,12 @@ compare_double(DB *db_arg, const DBT *a_arg, const DBT *b_arg)
 int
 compare_ulong(DB *db_arg, const DBT *a_arg, const DBT *b_arg)
 {
-    u_long a, b;
+    unsigned long a, b;
 
     db_arg = db_arg;			/* Quiet compiler. */
 
-    memcpy(&a, a_arg->data, sizeof(u_long));
-    memcpy(&b, b_arg->data, sizeof(u_long));
+    memcpy(&a, a_arg->data, sizeof(unsigned long));
+    memcpy(&b, b_arg->data, sizeof(unsigned long));
     return (a > b ? 1 : ((a < b) ? -1 : 0));
 }
 
@@ -279,17 +279,17 @@ field_cmp_ulong(void *a, void *b, OPERATOR op)
 {
     switch (op) {
     case GT:
-        return (*(u_long *)a > *(u_long *)b);
+        return (*(unsigned long *)a > *(unsigned long *)b);
     case GTEQ:
-        return (*(u_long *)a >= *(u_long *)b);
+        return (*(unsigned long *)a >= *(unsigned long *)b);
     case LT:
-        return (*(u_long *)a < *(u_long *)b);
+        return (*(unsigned long *)a < *(unsigned long *)b);
     case LTEQ:
-        return (*(u_long *)a <= *(u_long *)b);
+        return (*(unsigned long *)a <= *(unsigned long *)b);
     case NEQ:
-        return (*(u_long *)a != *(u_long *)b);
+        return (*(unsigned long *)a != *(unsigned long *)b);
     case EQ:
-        return (*(u_long *)a == *(u_long *)b);
+        return (*(unsigned long *)a == *(unsigned long *)b);
     case WC:
     case NWC:
         break;

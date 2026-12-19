@@ -200,7 +200,7 @@ int __db_tmp_open(ENV *env, uint32_t oflags, DB_FH **fhpp)
     if (ipid < 0)
         ipid = -ipid;
     for (trv = path + strlen(path); *--trv == 'X'; ipid /= 10)
-        *trv = '0' + (u_char)(ipid % 10);
+        *trv = '0' + (unsigned char)(ipid % 10);
     firstx = trv + 1;
 
     /* Loop, trying to open a file. */

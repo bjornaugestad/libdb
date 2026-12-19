@@ -122,7 +122,7 @@ int main(int argc, char *argv[])
 
     printf("  st_hash_searches=%lu st_hash_examined=%ju  "
            "put_counter(sum)=%lu  (%d lookups)\n",
-           (u_long)gsp->st_hash_searches, gsp->st_hash_examined, (u_long)pc, NLOOKUP);
+           (unsigned long)gsp->st_hash_searches, gsp->st_hash_examined, (unsigned long)pc, NLOOKUP);
 
     /* (b): the fget bug.  Pre-fix st_hash_examined is 0 for any workload. */
     if (gsp->st_hash_searches == 0) {

@@ -28,7 +28,7 @@
  * check only for a subset of possible problems).
  */
 
-static u_int __db_guesspgsize(ENV *, DB_FH *);
+static unsigned int __db_guesspgsize(ENV *, DB_FH *);
 static int __db_is_valid_magicno(uint32_t, DBTYPE *);
 static int __db_meta2pgset(DB *, VRFY_DBINFO *, db_pgno_t, uint32_t, DB *);
 static int __db_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, void *, int (*)(void *, const void *),
@@ -416,7 +416,7 @@ static int __db_vrfy_getpagezero(DB *dbp, DB_FH *fhp, const char *name, uint8_t 
         if ((ret = __memp_fget_pp(mpf, &pgno, NULL, 0, &h)) != 0) {
             __db_err(env, ret,
                      DB_STR_A("0747", "Metadata page %lu cannot be read from mpool", "%lu"),
-                     (u_long)pgno);
+                     (unsigned long)pgno);
             goto mpf_err;
         }
         memcpy(mbuf, (uint8_t *)h, DBMETASIZE);
@@ -436,13 +436,13 @@ mpf_err:
         if ((ret = __os_seek(env, fhp, 0, 0, 0)) != 0 ||
             (ret = __os_read(env, fhp, mbuf, DBMETASIZE, &nr)) != 0) {
             __db_err(env, ret, DB_STR_A("0520", "Metadata page %lu cannot be read", "%lu"),
-                     (u_long)PGNO_BASE_MD);
+                     (unsigned long)PGNO_BASE_MD);
             return ret;
         }
 
         if (nr != DBMETASIZE) {
             EPRINT((env, DB_STR_A("0521", "Page %lu: Incomplete metadata page", "%lu"),
-                    (u_long)PGNO_BASE_MD));
+                    (unsigned long)PGNO_BASE_MD));
             return DB_VERIFY_FATAL;
         }
     }
@@ -482,11 +482,11 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     ret = __db_chk_meta(env, dbp, meta, 1);
     if (ret != 0) {
         EPRINT((env, DB_STR_A("0522", "Page %lu: metadata page corrupted", "%lu"),
-                (u_long)PGNO_BASE_MD));
+                (unsigned long)PGNO_BASE_MD));
         isbad = 1;
         if (ret != DB_CHKSUM_FAIL) {
             EPRINT((env, DB_STR_A("0523", "Page %lu: could not check metadata page", "%lu"),
-                    (u_long)PGNO_BASE_MD));
+                    (unsigned long)PGNO_BASE_MD));
             return DB_VERIFY_FATAL;
         }
     }
@@ -500,7 +500,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     if (meta->pgno != PGNO_BASE_MD) {
         isbad = 1;
         EPRINT((env, DB_STR_A("0524", "Page %lu: pgno incorrectly set to %lu", "%lu %lu"),
-                (u_long)PGNO_BASE_MD, (u_long)meta->pgno));
+                (unsigned long)PGNO_BASE_MD, (unsigned long)meta->pgno));
     }
 
     /* 12-15: Magic number.  Must be one of valid set. */
@@ -513,7 +513,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
         else {
             isbad = 1;
             EPRINT((env, DB_STR_A("0525", "Page %lu: bad magic number %lu", "%lu %lu"),
-                    (u_long)PGNO_BASE_MD, (u_long)meta->magic));
+                    (unsigned long)PGNO_BASE_MD, (unsigned long)meta->magic));
         }
     }
 
@@ -536,7 +536,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
             (env,
              DB_STR_A("0526", "Page %lu: unsupported DB version %lu; extraneous errors may result",
                       "%lu %lu"),
-             (u_long)PGNO_BASE_MD, (u_long)meta->version));
+             (unsigned long)PGNO_BASE_MD, (unsigned long)meta->version));
     }
 
     /*
@@ -550,7 +550,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
     else {
         isbad = 1;
         EPRINT((env, DB_STR_A("0527", "Page %lu: bad page size %lu", "%lu %lu"),
-                (u_long)PGNO_BASE_MD, (u_long)meta->pagesize));
+                (unsigned long)PGNO_BASE_MD, (unsigned long)meta->pagesize));
 
         /*
          * Now try to settle on a pagesize to use.
@@ -572,7 +572,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
         (dbp->type == DB_QUEUE && meta->type != P_QAMMETA)) {
         isbad = 1;
         EPRINT((env, DB_STR_A("0528", "Page %lu: bad page type %lu", "%lu %lu"),
-                (u_long)PGNO_BASE_MD, (u_long)meta->type));
+                (unsigned long)PGNO_BASE_MD, (unsigned long)meta->type));
     }
 
     /*
@@ -583,7 +583,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
                       ~(DBMETA_CHKSUM | DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0529", "Page %lu: bad meta-data flags value %#lx", "%lu %#lx"),
-                    (u_long)PGNO_BASE_MD, (u_long)meta->metaflags));
+                    (unsigned long)PGNO_BASE_MD, (unsigned long)meta->metaflags));
         }
         if (fld_isset(meta->metaflags, DBMETA_CHKSUM))
             f_set(&pip->flags, VRFY_HAS_CHKSUM);
@@ -692,7 +692,7 @@ static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
                          "0530",
                          "Page %lu: beyond the end of the file, metadata page has last page as %lu",
                          "%lu %lu"),
-                     (u_long)i, (u_long)vdp->last_pgno));
+                     (unsigned long)i, (unsigned long)vdp->last_pgno));
                 if (ret == 0)
                     return t_ret;
             }
@@ -743,7 +743,7 @@ err1:
             case __P_DUPLICATE:
                 isbad = 1;
                 EPRINT((env, DB_STR_A("0531", "Page %lu: old-style duplicate page", "%lu"),
-                        (u_long)i));
+                        (unsigned long)i));
                 break;
             case P_HASH_UNSORTED:
             case P_HASH:
@@ -782,7 +782,7 @@ err1:
                 break;
             default:
                 EPRINT((env, DB_STR_A("0532", "Page %lu: unknown page type %lu", "%lu %lu"),
-                        (u_long)i, (u_long)page_get_type(h)));
+                        (unsigned long)i, (unsigned long)page_get_type(h)));
                 isbad = 1;
                 break;
             }
@@ -978,7 +978,7 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
                 EPRINT((env,
                         DB_STR_A("0533", "Page %lu: overflow refcount %lu, referenced %lu times",
                                  "%lu %lu %lu"),
-                        (u_long)i, (u_long)pip->refcount, (u_long)p));
+                        (unsigned long)i, (unsigned long)pip->refcount, (unsigned long)p));
                 isbad = 1;
             }
         } else if (p == 0 &&
@@ -987,13 +987,13 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
              * It is OK for unreferenced hash buckets to be
              * marked invalid and unreferenced.
              */
-            EPRINT((env, DB_STR_A("0534", "Page %lu: unreferenced page", "%lu"), (u_long)i));
+            EPRINT((env, DB_STR_A("0534", "Page %lu: unreferenced page", "%lu"), (unsigned long)i));
             isbad = 1;
         }
 
         if (f_isset(pip->flags, VRFY_IS_ALLZEROES)
         ) {
-            EPRINT((env, DB_STR_A("0535", "Page %lu: totally zeroed page", "%lu"), (u_long)i));
+            EPRINT((env, DB_STR_A("0535", "Page %lu: totally zeroed page", "%lu"), (unsigned long)i));
             isbad = 1;
         }
         ret = __db_vrfy_putpageinfo(env, vdp, pip);
@@ -1076,8 +1076,8 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
     }
 
     if (page_get_pgno(h) != pgno) {
-        EPRINT((env, DB_STR_A("0536", "Page %lu: bad page number %lu", "%lu %lu"), (u_long)pgno,
-                (u_long)h->pgno));
+        EPRINT((env, DB_STR_A("0536", "Page %lu: bad page number %lu", "%lu %lu"), (unsigned long)pgno,
+                (unsigned long)h->pgno));
         ret = DB_VERIFY_BAD;
     }
 
@@ -1100,8 +1100,8 @@ int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_
     case P_HEAPMETA:
         break;
     default:
-        EPRINT((env, DB_STR_A("0537", "Page %lu: bad page type %lu", "%lu %lu"), (u_long)pgno,
-                (u_long)h->type));
+        EPRINT((env, DB_STR_A("0537", "Page %lu: bad page type %lu", "%lu %lu"), (unsigned long)pgno,
+                (unsigned long)h->type));
         ret = DB_VERIFY_BAD;
     }
     pip->type = h->type;
@@ -1130,8 +1130,8 @@ static int __db_vrfy_invalid(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno,
     pip->next_pgno = pip->prev_pgno = 0;
 
     if (!IS_VALID_PGNO((*page_next_pgno_ref(h)))) {
-        EPRINT((env, DB_STR_A("0538", "Page %lu: invalid next_pgno %lu", "%lu %lu"), (u_long)pgno,
-                (u_long)page_get_next_pgno(h)));
+        EPRINT((env, DB_STR_A("0538", "Page %lu: invalid next_pgno %lu", "%lu %lu"), (unsigned long)pgno,
+                (unsigned long)page_get_next_pgno(h)));
         ret = DB_VERIFY_BAD;
     } else
         pip->next_pgno = page_get_next_pgno(h);
@@ -1175,12 +1175,12 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
         if (!IS_VALID_PGNO((*page_prev_pgno_ref(h))) || page_get_prev_pgno(h) == pip->pgno) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0539", "Page %lu: invalid prev_pgno %lu", "%lu %lu"),
-                    (u_long)pip->pgno, (u_long)page_get_prev_pgno(h)));
+                    (unsigned long)pip->pgno, (unsigned long)page_get_prev_pgno(h)));
         }
         if (!IS_VALID_PGNO((*page_next_pgno_ref(h))) || page_get_next_pgno(h) == pip->pgno) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0540", "Page %lu: invalid next_pgno %lu", "%lu %lu"),
-                    (u_long)pip->pgno, (u_long)page_get_next_pgno(h)));
+                    (unsigned long)pip->pgno, (unsigned long)page_get_next_pgno(h)));
         }
         pip->prev_pgno = page_get_prev_pgno(h);
         pip->next_pgno = page_get_next_pgno(h);
@@ -1223,8 +1223,8 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     }
     if (smallest_entry * page_get_entries(h) / 2 > dbp->pgsize) {
         isbad = 1;
-        EPRINT((env, DB_STR_A("0541", "Page %lu: too many entries: %lu", "%lu %lu"), (u_long)pgno,
-                (u_long)page_get_entries(h)));
+        EPRINT((env, DB_STR_A("0541", "Page %lu: too many entries: %lu", "%lu %lu"), (unsigned long)pgno,
+                (unsigned long)page_get_entries(h)));
     }
 
     if (page_get_type(h) != P_OVERFLOW)
@@ -1240,8 +1240,8 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     case P_IRECNO:
         if (page_get_level(h) < LEAFLEVEL + 1) {
             isbad = 1;
-            EPRINT((env, DB_STR_A("0542", "Page %lu: bad btree level %lu", "%lu %lu"), (u_long)pgno,
-                    (u_long)page_get_level(h)));
+            EPRINT((env, DB_STR_A("0542", "Page %lu: bad btree level %lu", "%lu %lu"), (unsigned long)pgno,
+                    (unsigned long)page_get_level(h)));
         }
         pip->bt_level = page_get_level(h);
         break;
@@ -1253,7 +1253,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
             EPRINT(
                 (env,
                  DB_STR_A("0543", "Page %lu: btree leaf page has incorrect level %lu", "%lu %lu"),
-                 (u_long)pgno, (u_long)page_get_level(h)));
+                 (unsigned long)pgno, (unsigned long)page_get_level(h)));
         }
         break;
     default:
@@ -1262,7 +1262,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
             EPRINT(
                 (env,
                  DB_STR_A("0544", "Page %lu: nonzero level %lu in non-btree database", "%lu %lu"),
-                 (u_long)pgno, (u_long)page_get_level(h)));
+                 (unsigned long)pgno, (unsigned long)page_get_level(h)));
         }
         break;
     }
@@ -1320,12 +1320,12 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
     /* magic number valid */
     if (!__db_is_valid_magicno(meta->magic, &magtype)) {
         isbad = 1;
-        EPRINT((env, DB_STR_A("0545", "Page %lu: invalid magic number", "%lu"), (u_long)pgno));
+        EPRINT((env, DB_STR_A("0545", "Page %lu: invalid magic number", "%lu"), (unsigned long)pgno));
     }
     if (magtype != dbtype) {
         isbad = 1;
         EPRINT((env, DB_STR_A("0546", "Page %lu: magic number does not match database type", "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
     }
 
     /* version */
@@ -1339,14 +1339,14 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
                 DB_STR_A("0547",
                          "Page %lu: unsupported database version %lu; extraneous errors may result",
                          "%lu %lu"),
-                (u_long)pgno, (u_long)meta->version));
+                (unsigned long)pgno, (unsigned long)meta->version));
     }
 
     /* pagesize */
     if (meta->pagesize != dbp->pgsize) {
         isbad = 1;
-        EPRINT((env, DB_STR_A("0548", "Page %lu: invalid pagesize %lu", "%lu %lu"), (u_long)pgno,
-                (u_long)meta->pagesize));
+        EPRINT((env, DB_STR_A("0548", "Page %lu: invalid pagesize %lu", "%lu %lu"), (unsigned long)pgno,
+                (unsigned long)meta->pagesize));
     }
 
     /* Flags */
@@ -1355,7 +1355,7 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
                       ~(DBMETA_CHKSUM | DBMETA_PART_RANGE | DBMETA_PART_CALLBACK))) {
             isbad = 1;
             EPRINT((env, DB_STR_A("0549", "Page %lu: bad meta-data flags value %#lx", "%lu %#lx"),
-                    (u_long)PGNO_BASE_MD, (u_long)meta->metaflags));
+                    (unsigned long)PGNO_BASE_MD, (unsigned long)meta->metaflags));
         }
         if (fld_isset(meta->metaflags, DBMETA_CHKSUM))
             f_set(&pip->flags, VRFY_HAS_CHKSUM);
@@ -1376,7 +1376,7 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
         EPRINT(
             (env,
              DB_STR_A("0550", "Page %lu: nonempty free list on subdatabase metadata page", "%lu"),
-             (u_long)pgno));
+             (unsigned long)pgno));
     }
 
     /* Can correctly be PGNO_INVALID--that's just the end of the list. */
@@ -1385,7 +1385,7 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
     else {
         isbad = 1;
         EPRINT((env, DB_STR_A("0551", "Page %lu: nonsensical free list pgno %lu", "%lu %lu"),
-                (u_long)pgno, (u_long)meta->free));
+                (unsigned long)pgno, (unsigned long)meta->free));
     }
 
     /*
@@ -1398,7 +1398,7 @@ int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint
         isbad = 1;
         EPRINT((env,
                 DB_STR_A("0552", "Page %lu: last_pgno is not correct: %lu != %lu", "%lu %lu %lu"),
-                (u_long)pgno, (u_long)meta->last_pgno, (u_long)vdp->last_pgno));
+                (unsigned long)pgno, (unsigned long)meta->last_pgno, (unsigned long)vdp->last_pgno));
         vdp->meta_last_pgno = meta->last_pgno;
     }
 
@@ -1443,7 +1443,7 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
             EPRINT(
                 (env,
                  DB_STR_A("0553", "Page %lu: invalid next_pgno %lu on free list page", "%lu %lu"),
-                 (u_long)cur_pgno, (u_long)next_pgno));
+                 (unsigned long)cur_pgno, (unsigned long)next_pgno));
             return DB_VERIFY_BAD;
         }
 
@@ -1451,7 +1451,7 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
             EPRINT((env,
                     DB_STR_A("0713", "Page %lu: page %lu on free list beyond last_pgno %lu",
                              "%lu %lu %lu"),
-                    (u_long)cur_pgno, (u_long)next_pgno, (u_long)vdp->last_pgno));
+                    (unsigned long)cur_pgno, (unsigned long)next_pgno, (unsigned long)vdp->last_pgno));
             ret = DB_VERIFY_BAD;
         }
         /* Detect cycles. */
@@ -1462,7 +1462,7 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
             EPRINT((env,
                     DB_STR_A("0554", "Page %lu: page %lu encountered a second time on free list",
                              "%lu %lu"),
-                    (u_long)cur_pgno, (u_long)next_pgno));
+                    (unsigned long)cur_pgno, (unsigned long)next_pgno));
             return DB_VERIFY_BAD;
         }
         t_ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, next_pgno);
@@ -1475,7 +1475,7 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
 
         if (pip->type != P_INVALID) {
             EPRINT((env, DB_STR_A("0555", "Page %lu: non-invalid page %lu on free list", "%lu %lu"),
-                    (u_long)cur_pgno, (u_long)next_pgno));
+                    (unsigned long)cur_pgno, (unsigned long)next_pgno));
             ret = DB_VERIFY_BAD; /* unsafe to continue */
             break;
         }
@@ -1526,7 +1526,7 @@ static int __db_vrfy_subdbs(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, uint3
         DB_NTOHL_SWAP(env, &meta_pgno);
         if (meta_pgno == PGNO_INVALID || meta_pgno > vdp->last_pgno) {
             EPRINT((env, DB_STR_A("0557", "Subdatabase entry references invalid page %lu", "%lu"),
-                    (u_long)meta_pgno));
+                    (unsigned long)meta_pgno));
             isbad = 1;
             goto err;
         }
@@ -1559,7 +1559,7 @@ static int __db_vrfy_subdbs(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, uint3
             EPRINT((env,
                     DB_STR_A("0558", "Subdatabase entry references page %lu of invalid type %lu",
                              "%lu %lu"),
-                    (u_long)meta_pgno, (u_long)type));
+                    (unsigned long)meta_pgno, (unsigned long)type));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -1695,7 +1695,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
          */
         if (h_internal == NULL) {
             EPRINT((env, DB_STR_A("0560", "Page %lu: DB->h_internal field is NULL", "%lu"),
-                    (u_long)meta_pgno));
+                    (unsigned long)meta_pgno));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -1703,7 +1703,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
             h_internal->h_hash = hmeta->dbmeta.version < 5 ? __ham_func4 : __ham_func5;
         if (hmeta->h_charkey != h_internal->h_hash(dbp, CHARKEY, sizeof(CHARKEY))) {
             EPRINT((env, DB_STR_A("0561", "Page %lu: incorrect hash function for database", "%lu"),
-                    (u_long)meta_pgno));
+                    (unsigned long)meta_pgno));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -1734,7 +1734,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
         break;
     default:
         EPRINT((env, DB_STR_A("0562", "Page %lu: database metapage of bad type %lu", "%lu %lu"),
-                (u_long)meta_pgno, (u_long)page_get_type(h)));
+                (unsigned long)meta_pgno, (unsigned long)page_get_type(h)));
         ret = DB_VERIFY_BAD;
         break;
     }
@@ -2076,7 +2076,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
     if (inp + i >= (db_indx_t *)((uint8_t *)h + *himarkp)) {
         /* We've collided with the data.  We need to bail. */
         EPRINT((env, DB_STR_A("0563", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
-                (u_long)pgno, (u_long)i));
+                (unsigned long)pgno, (unsigned long)i));
         return DB_VERIFY_FATAL;
     }
 
@@ -2088,7 +2088,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
      */
     if (offset <= INP_OFFSET(dbp, h, i) || offset >= dbp->pgsize) {
         EPRINT((env, DB_STR_A("0564", "Page %lu: bad offset %lu at page index %lu", "%lu %lu %lu"),
-                (u_long)pgno, (u_long)offset, (u_long)i));
+                (unsigned long)pgno, (unsigned long)offset, (unsigned long)i));
         return DB_VERIFY_BAD;
     }
 
@@ -2105,7 +2105,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
             EPRINT((
                 env,
                 DB_STR_A("0565", "Page %lu: unaligned offset %lu at page index %lu", "%lu %lu %lu"),
-                (u_long)pgno, (u_long)offset, (u_long)i));
+                (unsigned long)pgno, (unsigned long)offset, (unsigned long)i));
             return DB_VERIFY_BAD;
         }
 
@@ -2131,14 +2131,14 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
             break;
         default:
             EPRINT((env, DB_STR_A("0566", "Page %lu: item %lu of unrecognizable type", "%lu %lu"),
-                    (u_long)pgno, (u_long)i));
+                    (unsigned long)pgno, (unsigned long)i));
             return DB_VERIFY_BAD;
         }
 
         if ((size_t)(offset + len) > dbp->pgsize) {
             EPRINT((env,
                     DB_STR_A("0567", "Page %lu: item %lu extends past page boundary", "%lu %lu"),
-                    (u_long)pgno, (u_long)i));
+                    (unsigned long)pgno, (unsigned long)i));
             return DB_VERIFY_BAD;
         }
     }
@@ -2173,7 +2173,7 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
             EPRINT(
                 (env,
                  DB_STR_A("0568", "Page %lu: sorted duplicate set in unsorted-dup database", "%lu"),
-                 (u_long)pgno));
+                 (unsigned long)pgno));
             isbad = 1;
         }
         break;
@@ -2183,7 +2183,7 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
             EPRINT(
                 (env,
                  DB_STR_A("0569", "Page %lu: unsorted duplicate set in sorted-dup database", "%lu"),
-                 (u_long)pgno));
+                 (unsigned long)pgno));
             isbad = 1;
         }
         break;
@@ -2199,7 +2199,7 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
             EPRINT(
                 (env,
                  DB_STR_A("0570", "Page %lu: duplicate page of inappropriate type %lu", "%lu %lu"),
-                 (u_long)pgno, (u_long)pip->type));
+                 (unsigned long)pgno, (unsigned long)pip->type));
         isbad = 1;
         break;
     }
@@ -2652,7 +2652,7 @@ static int __db_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t f
  *	Try to guess what the pagesize is if the one on the meta page
  *	and the one in the db are invalid.
  */
-static u_int __db_guesspgsize(ENV *env, DB_FH *fhp)
+static unsigned int __db_guesspgsize(ENV *env, DB_FH *fhp)
 {
     db_pgno_t i;
     size_t nr;

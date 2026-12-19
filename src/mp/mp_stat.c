@@ -334,78 +334,78 @@ static int __memp_print_stats(ENV *env, uint32_t flags)
 
     if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default cache region information:");
-    __db_dlbytes(env, "Total cache size", (u_long)gsp->st_gbytes, (u_long)0, (u_long)gsp->st_bytes);
-    __db_dl(env, "Number of caches", (u_long)gsp->st_ncache);
-    __db_dl(env, "Maximum number of caches", (u_long)gsp->st_max_ncache);
-    __db_dlbytes(env, "Pool individual cache size", (u_long)0, (u_long)0, (u_long)gsp->st_regsize);
-    __db_dlbytes(env, "Pool individual cache max", (u_long)0, (u_long)0, (u_long)gsp->st_regmax);
-    __db_dlbytes(env, "Maximum memory-mapped file size", (u_long)0, (u_long)0,
-                 (u_long)gsp->st_mmapsize);
+    __db_dlbytes(env, "Total cache size", (unsigned long)gsp->st_gbytes, (unsigned long)0, (unsigned long)gsp->st_bytes);
+    __db_dl(env, "Number of caches", (unsigned long)gsp->st_ncache);
+    __db_dl(env, "Maximum number of caches", (unsigned long)gsp->st_max_ncache);
+    __db_dlbytes(env, "Pool individual cache size", (unsigned long)0, (unsigned long)0, (unsigned long)gsp->st_regsize);
+    __db_dlbytes(env, "Pool individual cache max", (unsigned long)0, (unsigned long)0, (unsigned long)gsp->st_regmax);
+    __db_dlbytes(env, "Maximum memory-mapped file size", (unsigned long)0, (unsigned long)0,
+                 (unsigned long)gsp->st_mmapsize);
     STAT_LONG("Maximum open file descriptors", gsp->st_maxopenfd);
     STAT_LONG("Maximum sequential buffer writes", gsp->st_maxwrite);
     STAT_LONG("Sleep after writing maximum sequential buffers", gsp->st_maxwrite_sleep);
-    __db_dl(env, "Requested pages mapped into the process' address space", (u_long)gsp->st_map);
-    __db_dl_pct(env, "Requested pages found in the cache", (u_long)gsp->st_cache_hit,
+    __db_dl(env, "Requested pages mapped into the process' address space", (unsigned long)gsp->st_map);
+    __db_dl_pct(env, "Requested pages found in the cache", (unsigned long)gsp->st_cache_hit,
                 DB_PCT(gsp->st_cache_hit, gsp->st_cache_hit + gsp->st_cache_miss), NULL);
-    __db_dl(env, "Requested pages not found in the cache", (u_long)gsp->st_cache_miss);
-    __db_dl(env, "Pages created in the cache", (u_long)gsp->st_page_create);
-    __db_dl(env, "Pages read into the cache", (u_long)gsp->st_page_in);
-    __db_dl(env, "Pages written from the cache to the backing file", (u_long)gsp->st_page_out);
-    __db_dl(env, "Clean pages forced from the cache", (u_long)gsp->st_ro_evict);
-    __db_dl(env, "Dirty pages forced from the cache", (u_long)gsp->st_rw_evict);
-    __db_dl(env, "Dirty pages written by trickle-sync thread", (u_long)gsp->st_page_trickle);
-    __db_dl(env, "Current total page count", (u_long)gsp->st_pages);
-    __db_dl(env, "Current clean page count", (u_long)gsp->st_page_clean);
-    __db_dl(env, "Current dirty page count", (u_long)gsp->st_page_dirty);
-    __db_dl(env, "Number of hash buckets used for page location", (u_long)gsp->st_hash_buckets);
-    __db_dl(env, "Number of mutexes for the hash buckets", (u_long)gsp->st_hash_mutexes);
-    __db_dl(env, "Assumed page size used", (u_long)gsp->st_pagesize);
+    __db_dl(env, "Requested pages not found in the cache", (unsigned long)gsp->st_cache_miss);
+    __db_dl(env, "Pages created in the cache", (unsigned long)gsp->st_page_create);
+    __db_dl(env, "Pages read into the cache", (unsigned long)gsp->st_page_in);
+    __db_dl(env, "Pages written from the cache to the backing file", (unsigned long)gsp->st_page_out);
+    __db_dl(env, "Clean pages forced from the cache", (unsigned long)gsp->st_ro_evict);
+    __db_dl(env, "Dirty pages forced from the cache", (unsigned long)gsp->st_rw_evict);
+    __db_dl(env, "Dirty pages written by trickle-sync thread", (unsigned long)gsp->st_page_trickle);
+    __db_dl(env, "Current total page count", (unsigned long)gsp->st_pages);
+    __db_dl(env, "Current clean page count", (unsigned long)gsp->st_page_clean);
+    __db_dl(env, "Current dirty page count", (unsigned long)gsp->st_page_dirty);
+    __db_dl(env, "Number of hash buckets used for page location", (unsigned long)gsp->st_hash_buckets);
+    __db_dl(env, "Number of mutexes for the hash buckets", (unsigned long)gsp->st_hash_mutexes);
+    __db_dl(env, "Assumed page size used", (unsigned long)gsp->st_pagesize);
     __db_dl(env, "Total number of times hash chains searched for a page",
-            (u_long)gsp->st_hash_searches);
-    __db_dl(env, "The longest hash chain searched for a page", (u_long)gsp->st_hash_longest);
+            (unsigned long)gsp->st_hash_searches);
+    __db_dl(env, "The longest hash chain searched for a page", (unsigned long)gsp->st_hash_longest);
     __db_dl(env, "Total number of hash chain entries checked for page",
-            (u_long)gsp->st_hash_examined);
+            (unsigned long)gsp->st_hash_examined);
     __db_dl_pct(env, "The number of hash bucket locks that required waiting",
-                (u_long)gsp->st_hash_wait,
+                (unsigned long)gsp->st_hash_wait,
                 DB_PCT(gsp->st_hash_wait, gsp->st_hash_wait + gsp->st_hash_nowait), NULL);
     __db_dl_pct(env, "The maximum number of times any hash bucket lock was waited for",
-                (u_long)gsp->st_hash_max_wait,
+                (unsigned long)gsp->st_hash_max_wait,
                 DB_PCT(gsp->st_hash_max_wait, gsp->st_hash_max_wait + gsp->st_hash_max_nowait),
                 NULL);
     __db_dl_pct(env, "The number of region locks that required waiting",
-                (u_long)gsp->st_region_wait,
+                (unsigned long)gsp->st_region_wait,
                 DB_PCT(gsp->st_region_wait, gsp->st_region_wait + gsp->st_region_nowait), NULL);
-    __db_dl(env, "The number of buffers frozen", (u_long)gsp->st_mvcc_frozen);
-    __db_dl(env, "The number of buffers thawed", (u_long)gsp->st_mvcc_thawed);
-    __db_dl(env, "The number of frozen buffers freed", (u_long)gsp->st_mvcc_freed);
-    __db_dl(env, "The number of page allocations", (u_long)gsp->st_alloc);
+    __db_dl(env, "The number of buffers frozen", (unsigned long)gsp->st_mvcc_frozen);
+    __db_dl(env, "The number of buffers thawed", (unsigned long)gsp->st_mvcc_thawed);
+    __db_dl(env, "The number of frozen buffers freed", (unsigned long)gsp->st_mvcc_freed);
+    __db_dl(env, "The number of page allocations", (unsigned long)gsp->st_alloc);
     __db_dl(env, "The number of hash buckets examined during allocations",
-            (u_long)gsp->st_alloc_buckets);
+            (unsigned long)gsp->st_alloc_buckets);
     __db_dl(env, "The maximum number of hash buckets examined for an allocation",
-            (u_long)gsp->st_alloc_max_buckets);
-    __db_dl(env, "The number of pages examined during allocations", (u_long)gsp->st_alloc_pages);
+            (unsigned long)gsp->st_alloc_max_buckets);
+    __db_dl(env, "The number of pages examined during allocations", (unsigned long)gsp->st_alloc_pages);
     __db_dl(env, "The max number of pages examined for an allocation",
-            (u_long)gsp->st_alloc_max_pages);
-    __db_dl(env, "Threads waited on page I/O", (u_long)gsp->st_io_wait);
-    __db_dl(env, "The number of times a sync is interrupted", (u_long)gsp->st_sync_interrupted);
+            (unsigned long)gsp->st_alloc_max_pages);
+    __db_dl(env, "Threads waited on page I/O", (unsigned long)gsp->st_io_wait);
+    __db_dl(env, "The number of times a sync is interrupted", (unsigned long)gsp->st_sync_interrupted);
 
     for (tfsp = fsp; fsp != NULL && *tfsp != NULL; ++tfsp) {
         if (flags_isset(flags, DB_STAT_ALL))
             __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Pool File: %s", (*tfsp)->file_name);
-        __db_dl(env, "Page size", (u_long)(*tfsp)->st_pagesize);
+        __db_dl(env, "Page size", (unsigned long)(*tfsp)->st_pagesize);
         __db_dl(env, "Requested pages mapped into the process' address space",
-                (u_long)(*tfsp)->st_map);
-        __db_dl_pct(env, "Requested pages found in the cache", (u_long)(*tfsp)->st_cache_hit,
+                (unsigned long)(*tfsp)->st_map);
+        __db_dl_pct(env, "Requested pages found in the cache", (unsigned long)(*tfsp)->st_cache_hit,
                     DB_PCT((*tfsp)->st_cache_hit, (*tfsp)->st_cache_hit + (*tfsp)->st_cache_miss),
                     NULL);
-        __db_dl(env, "Requested pages not found in the cache", (u_long)(*tfsp)->st_cache_miss);
-        __db_dl(env, "Pages created in the cache", (u_long)(*tfsp)->st_page_create);
-        __db_dl(env, "Pages read into the cache", (u_long)(*tfsp)->st_page_in);
+        __db_dl(env, "Requested pages not found in the cache", (unsigned long)(*tfsp)->st_cache_miss);
+        __db_dl(env, "Pages created in the cache", (unsigned long)(*tfsp)->st_page_create);
+        __db_dl(env, "Pages read into the cache", (unsigned long)(*tfsp)->st_page_in);
         __db_dl(env, "Pages written from the cache to the backing file",
-                (u_long)(*tfsp)->st_page_out);
+                (unsigned long)(*tfsp)->st_page_out);
         if ((*tfsp)->st_backup_spins != 0)
-            __db_dl(env, "Spins while trying to backup the file", (u_long)(*tfsp)->st_backup_spins);
+            __db_dl(env, "Spins while trying to backup the file", (unsigned long)(*tfsp)->st_backup_spins);
     }
 
     free(fsp);
@@ -450,7 +450,7 @@ static int __memp_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "DB_MPOOLFILE structures:");
     for (cnt = 0, dbmfp = TAILQ_FIRST(&dbmp->dbmfq); dbmfp != NULL;
          dbmfp = TAILQ_NEXT(dbmfp, q), ++cnt) {
-        __db_msg(env, "File #%lu: %s: per-process, %s", (u_long)cnt + 1, __memp_fn(dbmfp),
+        __db_msg(env, "File #%lu: %s: per-process, %s", (unsigned long)cnt + 1, __memp_fn(dbmfp),
                  f_isset(dbmfp->flags, MP_READONLY) ? "readonly" : "read/write");
         STAT_ULONG("Reference count", dbmfp->ref);
         STAT_ULONG("Pinned block reference count", dbmfp->ref);
@@ -570,7 +570,7 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
     STAT_ULONG("Put counter", c_mp->put_counter);
 
     /* Display the hash table list of BH's. */
-    __db_msg(env, "BH hash table (%lu hash slots)", (u_long)c_mp->htab_buckets);
+    __db_msg(env, "BH hash table (%lu hash slots)", (unsigned long)c_mp->htab_buckets);
     __db_msg(env, "bucket #: priority, I/O wait, [mutex]");
     __db_msg(env, "\tpageno, file, ref, LSN, address, warmth, flags");
 
@@ -579,12 +579,12 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
         if ((hp->mtx_hash) != MUTEX_INVALID && mutex_readlock(env, hp->mtx_hash, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         if ((bhp = SH_TAILQ_FIRST(&hp->hash_bucket, __bh)) != NULL) {
-            __db_msgadd(env, &mb, "bucket %lu: %lu (%lu dirty)", (u_long)bucket,
-                        (u_long)hp->hash_io_wait,
-                        (u_long)atomic_read_relaxed(&hp->hash_page_dirty));
+            __db_msgadd(env, &mb, "bucket %lu: %lu (%lu dirty)", (unsigned long)bucket,
+                        (unsigned long)hp->hash_io_wait,
+                        (unsigned long)atomic_read_relaxed(&hp->hash_page_dirty));
             if (hp->hash_frozen != 0)
-                __db_msgadd(env, &mb, "(MVCC %lu/%lu/%lu) ", (u_long)hp->hash_frozen,
-                            (u_long)hp->hash_thawed, (u_long)hp->hash_frozen_freed);
+                __db_msgadd(env, &mb, "(MVCC %lu/%lu/%lu) ", (unsigned long)hp->hash_frozen,
+                            (unsigned long)hp->hash_thawed, (unsigned long)hp->hash_frozen_freed);
             __mutex_print_debug_stats(env, &mb, hp->mtx_hash, flags);
             DB_MSGBUF_FLUSH(env, &mb);
         }
@@ -629,21 +629,21 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
             break;
 
     if (fmap[i] == INVALID_ROFF)
-        __db_msgadd(env, &mb, "%5lu, %lu, ", (u_long)bhp->pgno, (u_long)bhp->mf_offset);
+        __db_msgadd(env, &mb, "%5lu, %lu, ", (unsigned long)bhp->pgno, (unsigned long)bhp->mf_offset);
     else
-        __db_msgadd(env, &mb, "%5lu, #%d, ", (u_long)bhp->pgno, i + 1);
+        __db_msgadd(env, &mb, "%5lu, #%d, ", (unsigned long)bhp->pgno, i + 1);
 
     DB_LSN lsn = {0};
     /* Preserve the historical offset-zero LSN display for unfrozen buffers. */
     if (!f16_isset(bhp->flags, BH_FROZEN))
         memcpy(&lsn, bhp->buf, sizeof(lsn));
-    __db_msgadd(env, &mb, "%2lu, %lu/%lu", (u_long)atomic_read(&bhp->ref),
-                (u_long)lsn.file, (u_long)lsn.offset);
+    __db_msgadd(env, &mb, "%2lu, %lu/%lu", (unsigned long)atomic_read(&bhp->ref),
+                (unsigned long)lsn.file, (unsigned long)lsn.offset);
     if (bhp->td_off != INVALID_ROFF)
-        __db_msgadd(env, &mb, " (@%lu/%lu 0x%x)", (u_long)VISIBLE_LSN(env, bhp)->file,
-                    (u_long)VISIBLE_LSN(env, bhp)->offset, BH_OWNER(env, bhp)->txnid);
-    __db_msgadd(env, &mb, ", %#08lx, %lu", (u_long)R_OFFSET(dbmp->reginfo, bhp),
-                (u_long)bhp->priority);
+        __db_msgadd(env, &mb, " (@%lu/%lu 0x%x)", (unsigned long)VISIBLE_LSN(env, bhp)->file,
+                    (unsigned long)VISIBLE_LSN(env, bhp)->offset, BH_OWNER(env, bhp)->txnid);
+    __db_msgadd(env, &mb, ", %#08lx, %lu", (unsigned long)R_OFFSET(dbmp->reginfo, bhp),
+                (unsigned long)bhp->priority);
     __db_prflags(env, &mb, bhp->flags, fn, " (", ")");
     DB_MSGBUF_FLUSH(env, &mb);
 }

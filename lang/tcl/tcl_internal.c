@@ -183,8 +183,8 @@ _SetListElem(interp, list, elem1, e1cnt, elem2, e2cnt)
     int myobjc;
 
     myobjc = 2;
-    myobjv[0] = Tcl_NewByteArrayObj((u_char *)elem1, (int)e1cnt);
-    myobjv[1] = Tcl_NewByteArrayObj((u_char *)elem2, (int)e2cnt);
+    myobjv[0] = Tcl_NewByteArrayObj((unsigned char *)elem1, (int)e1cnt);
+    myobjv[1] = Tcl_NewByteArrayObj((unsigned char *)elem2, (int)e2cnt);
     thislist = Tcl_NewListObj(myobjc, myobjv);
     if (thislist == NULL)
         return TCL_ERROR;
@@ -204,7 +204,7 @@ _SetListElemInt(interp, list, elem1, elem2)
 
     myobjc = 2;
     myobjv[0] =
-        Tcl_NewByteArrayObj((u_char *)elem1, (int)strlen((char *)elem1));
+        Tcl_NewByteArrayObj((unsigned char *)elem1, (int)strlen((char *)elem1));
     myobjv[1] = Tcl_NewLongObj(elem2);
     thislist = Tcl_NewListObj(myobjc, myobjv);
     if (thislist == NULL)
@@ -224,7 +224,7 @@ _SetListElemWideInt(interp, list, elem1, elem2)
 
     myobjc = 2;
     myobjv[0] =
-        Tcl_NewByteArrayObj((u_char *)elem1, (int)strlen((char *)elem1));
+        Tcl_NewByteArrayObj((unsigned char *)elem1, (int)strlen((char *)elem1));
     myobjv[1] = Tcl_NewWideIntObj(elem2);
     thislist = Tcl_NewListObj(myobjc, myobjv);
     if (thislist == NULL)
@@ -237,7 +237,7 @@ _SetListRecnoElem(interp, list, elem1, elem2, e2size)
     Tcl_Interp *interp;
     Tcl_Obj *list;
     db_recno_t elem1;
-    u_char *elem2;
+    unsigned char *elem2;
     uint32_t e2size;
 {
     Tcl_Obj *myobjv[2], *thislist;
@@ -258,7 +258,7 @@ _SetListHeapElem(interp, list, elem1, elem2, e2size)
     Tcl_Interp *interp;
     Tcl_Obj *list;
     DB_HEAP_RID elem1;
-    u_char *elem2;
+    unsigned char *elem2;
     uint32_t e2size;
 {
     Tcl_Obj *intobj, *myobjv[2], *thislist;
@@ -310,17 +310,17 @@ _Set3DBTList(interp, list, elem1, is1recno, elem2, is2recno, elem3)
             (Tcl_WideInt)*(db_recno_t *)elem1->data);
     else
         myobjv[0] = Tcl_NewByteArrayObj(
-            (u_char *)elem1->data, (int)elem1->size);
+            (unsigned char *)elem1->data, (int)elem1->size);
 
     if (is2recno)
         myobjv[1] = Tcl_NewWideIntObj(
             (Tcl_WideInt)*(db_recno_t *)elem2->data);
     else
         myobjv[1] = Tcl_NewByteArrayObj(
-            (u_char *)elem2->data, (int)elem2->size);
+            (unsigned char *)elem2->data, (int)elem2->size);
 
     myobjv[2] = Tcl_NewByteArrayObj(
-        (u_char *)elem3->data, (int)elem3->size);
+        (unsigned char *)elem3->data, (int)elem3->size);
 
     thislist = Tcl_NewListObj(3, myobjv);
 

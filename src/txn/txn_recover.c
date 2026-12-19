@@ -180,7 +180,7 @@ int __txn_get_prepared(
          */
         if (REP_ON(env)) {
             REP_SYSTEM_LOCK(env);
-            env->env_rep_handle->region->op_cnt += (u_long)*retp;
+            env->env_rep_handle->region->op_cnt += (unsigned long)*retp;
             REP_SYSTEM_UNLOCK(env);
         }
     }
@@ -226,7 +226,7 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, DB_LSN *min, int force)
             if (ret != 0) {
                 __db_errx(env,
                           DB_STR_A("4506", "Invalid checkpoint record at [%lu][%lu]", "%lu %lu"),
-                          (u_long)open_lsn.file, (u_long)open_lsn.offset);
+                          (unsigned long)open_lsn.file, (unsigned long)open_lsn.offset);
                 goto err;
             }
             /*

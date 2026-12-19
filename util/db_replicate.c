@@ -71,7 +71,7 @@ char *argv[];
     else
         ++prog;
 
-    if ((size_t)(count = snprintf(progname, sizeof(progname), "%s(%lu)", prog, (u_long)pid)) >=
+    if ((size_t)(count = snprintf(progname, sizeof(progname), "%s(%lu)", prog, (unsigned long)pid)) >=
         sizeof(progname)) {
         fprintf(stderr, DB_STR("5093", "Program name too long\n"));
         goto err;
@@ -384,10 +384,10 @@ const char *msg;
 
     (void)time(&now);
     (void)__os_ctime(&now, time_buf);
-    if ((size_t)(cnt = snprintf(log_msg, sizeof(log_msg), "%s: %lu %s %s", progname, (u_long)pid,
+    if ((size_t)(cnt = snprintf(log_msg, sizeof(log_msg), "%s: %lu %s %s", progname, (unsigned long)pid,
                                 time_buf, msg)) >= sizeof(log_msg)) {
         dbenv->errx(dbenv, DB_STR_A("5099", "%s: %lu %s %s: message too long", "%s %lu %s %s"),
-                    progname, (u_long)pid, time_buf, msg);
+                    progname, (unsigned long)pid, time_buf, msg);
         return 1;
     }
     fprintf(logfp, "%s\n", log_msg);

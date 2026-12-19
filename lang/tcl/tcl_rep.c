@@ -241,7 +241,7 @@ tcl_RepGetLocalSite(interp, objc, objv, dbenv)
     DB_SITE *dbsite;
     const char *host;
     int ret, t_ret;
-    u_int port;
+    unsigned int port;
 
     if (objc != 2) {
         Tcl_WrongNumArgs(interp, 2, objv, "");
@@ -783,12 +783,12 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
         break;
     case DB_REP_DUPMASTER:
         myobjv[0] = Tcl_NewByteArrayObj(
-            (u_char *)"DUPMASTER", (int)strlen("DUPMASTER"));
+            (unsigned char *)"DUPMASTER", (int)strlen("DUPMASTER"));
         myobjv[1] = Tcl_NewIntObj(0);
         break;
     case DB_REP_HOLDELECTION:
         myobjv[0] = Tcl_NewByteArrayObj(
-            (u_char *)"HOLDELECTION", (int)strlen("HOLDELECTION"));
+            (unsigned char *)"HOLDELECTION", (int)strlen("HOLDELECTION"));
         myobjv[1] = Tcl_NewIntObj(0);
         break;
     case DB_REP_IGNORE:
@@ -796,7 +796,7 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
         myobjv[1] = Tcl_NewLongObj((long)permlsn.offset);
         lsnlist = Tcl_NewListObj(myobjc, myobjv);
         myobjv[0] = Tcl_NewByteArrayObj(
-            (u_char *)"IGNORE", (int)strlen("IGNORE"));
+            (unsigned char *)"IGNORE", (int)strlen("IGNORE"));
         myobjv[1] = lsnlist;
         break;
     case DB_REP_ISPERM:
@@ -804,12 +804,12 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
         myobjv[1] = Tcl_NewLongObj((long)permlsn.offset);
         lsnlist = Tcl_NewListObj(myobjc, myobjv);
         myobjv[0] = Tcl_NewByteArrayObj(
-            (u_char *)"ISPERM", (int)strlen("ISPERM"));
+            (unsigned char *)"ISPERM", (int)strlen("ISPERM"));
         myobjv[1] = lsnlist;
         break;
     case DB_REP_NEWSITE:
         myobjv[0] = Tcl_NewByteArrayObj(
-            (u_char *)"NEWSITE", (int)strlen("NEWSITE"));
+            (unsigned char *)"NEWSITE", (int)strlen("NEWSITE"));
         myobjv[1] = Tcl_NewIntObj(0);
         break;
     case DB_REP_NOTPERM:
@@ -817,7 +817,7 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
         myobjv[1] = Tcl_NewLongObj((long)permlsn.offset);
         lsnlist = Tcl_NewListObj(myobjc, myobjv);
         myobjv[0] = Tcl_NewByteArrayObj(
-            (u_char *)"NOTPERM", (int)strlen("NOTPERM"));
+            (unsigned char *)"NOTPERM", (int)strlen("NOTPERM"));
         myobjv[1] = lsnlist;
         break;
     default:
@@ -1352,7 +1352,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
 {
     DB_REPMGR_SITE *sp;
     Tcl_Obj *myobjv[5], *res, *thislist;
-    u_int count, i;
+    unsigned int count, i;
     char *pr, *st;
     int myobjc, result, ret;
 
@@ -1568,7 +1568,7 @@ tcl_RepApplied(interp, objc, objv, dbenv)
 
         snprintf(msg, MSG_SIZE,
             "Bad commit token size %lu, should be %lu",
-            (u_long)len, (u_long)DB_TXN_TOKEN_SIZE);
+            (unsigned long)len, (unsigned long)DB_TXN_TOKEN_SIZE);
         Tcl_SetResult(interp, msg, TCL_VOLATILE);
         return TCL_ERROR;
     }

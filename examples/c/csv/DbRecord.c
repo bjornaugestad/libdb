@@ -10,7 +10,7 @@
 #include "csv_local.h"
 #include "csv_extern.h"
 
-static int	DbRecord_field(DbRecord *, u_int, void *, datatype);
+static int	DbRecord_field(DbRecord *, unsigned int, void *, datatype);
 static int	DbRecord_search_field(DbField *, char *, OPERATOR);
 static int	DbRecord_search_recno(char *, OPERATOR);
 
@@ -26,7 +26,7 @@ DbRecord_print(DbRecord *recordp, FILE *fp)
     if (fp == NULL)
         fp = stdout;
 
-    fprintf(fp, "Record: %lu:\n", (u_long)recordp->recno);
+    fprintf(fp, "Record: %lu:\n", (unsigned long)recordp->recno);
     for (f = fieldlist; f->name != NULL; ++f) {
         faddr = (uint8_t *)recordp + f->offset;
         fprintf(fp, "\t%s: ", f->name);
@@ -42,7 +42,7 @@ DbRecord_print(DbRecord *recordp, FILE *fp)
             fprintf(fp, "%s\n", *(char **)faddr);
             break;
         case UNSIGNED_LONG:
-            fprintf(fp, "%lu\n", *(u_long *)faddr);
+            fprintf(fp, "%lu\n", *(unsigned long *)faddr);
             break;
         }
     }
@@ -52,7 +52,7 @@ DbRecord_print(DbRecord *recordp, FILE *fp)
  *	Read a specific record from the database.
  */
 int
-DbRecord_read(u_long recno_ulong, DbRecord *recordp)
+DbRecord_read(unsigned long recno_ulong, DbRecord *recordp)
 {
     DBT key, data;
     uint32_t recno;
@@ -142,7 +142,7 @@ DbRecord_init(const DBT *key, const DBT *data, DbRecord *recordp)
  */
 static int
 DbRecord_field(
-    DbRecord *recordp, u_int field, void *addr, datatype type)
+    DbRecord *recordp, unsigned int field, void *addr, datatype type)
 {
     size_t len;
     char number_buf[20];
@@ -159,7 +159,7 @@ DbRecord_field(
         abort();
         break;
     case STRING:
-        *((u_char **)addr) = recordp->record + recordp->offset[field];
+        *((unsigned char **)addr) = recordp->record + recordp->offset[field];
         recordp->record[recordp->offset[field] +
             OFFSET_LEN(recordp->offset, field)] = '\0';
         break;
@@ -170,7 +170,7 @@ DbRecord_field(
         if (len > sizeof(number_buf) - 1) {
             dbenv->errx(dbenv,
     "record %lu field %lu: numeric field is %lu bytes and too large to copy",
-                recordp->recno, field, (u_long)len);
+                recordp->recno, field, (unsigned long)len);
             return 1;
         }
         memcpy(number_buf,
@@ -184,8 +184,8 @@ DbRecord_field(
                 goto fmt_err;
         } else
             if (len == 0)
-                *(u_long *)addr = 0;
-            else if (strtoul_err(number_buf, (u_long *)addr) != 0) {
+                *(unsigned long *)addr = 0;
+            else if (strtoul_err(number_buf, (unsigned long *)addr) != 0) {
 fmt_err:			dbenv->errx(dbenv,
                     "record %lu: numeric field %u error: %s",
                     recordp->recno, field, number_buf);
@@ -228,7 +228,7 @@ DbRecord_search_field_number(uint32_t fieldno, char *value, OPERATOR op)
         if (fieldno == f->fieldno)
             return (DbRecord_search_field(f, value, op));
 
-    dbenv->errx(dbenv, "field number %lu not configured", (u_long)fieldno);
+    dbenv->errx(dbenv, "field number %lu not configured", (unsigned long)fieldno);
     return 1;
 }
 
@@ -242,7 +242,7 @@ DbRecord_search_recno(char *value, OPERATOR op)
     DbRecord record;
     DBT key, data;
     uint32_t recno;
-    u_long recno_ulong;
+    unsigned long recno_ulong;
     int ret;
 
     /*
@@ -315,7 +315,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
     DbRecord record;
     DBT key, data, pkey;
     double value_double;
-    u_long value_ulong;
+    unsigned long value_ulong;
     uint32_t cursor_flags;
     int ret, t_ret;
     int (*cmp)(void *, void *, OPERATOR);
@@ -367,7 +367,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
                 return 1;
             cmp = field_cmp_ulong;
             valuep = &value_ulong;
-            key.size = sizeof(u_long);
+            key.size = sizeof(unsigned long);
             break;
         default:
         case NOTSET:

@@ -169,7 +169,7 @@ static int dump_lockers(ENV *env, const char *tag)
             printf("  [%s] locker 0x%lx pid=%ld txnal=%d "
                    "nlocks=%u nwrites=%u nheld=%d alive=%d "
                    "releasable_by_PUT_READ=%s modes=",
-                   tag, (u_long)lip->id, (long)lip->pid, txnal, lip->nlocks, lip->nwrites, nheld,
+                   tag, (unsigned long)lip->id, (long)lip->pid, txnal, lip->nlocks, lip->nwrites, nheld,
                    alive, allnonread ? "NONE" : "some");
             SH_LIST_FOREACH(lp, &lip->heldby, locker_links, __db_lock)
             printf("%s ", modestr(lp->mode));

@@ -148,7 +148,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
         if (page_get_type(h) != P_INVALID) {
             __db_errx(env,
                       DB_STR_A("0689", "%s page %lu is on free list with type %lu", "%s %lu %lu"),
-                      dbp->fname, (u_long)page_get_pgno(h), (u_long)page_get_type(h));
+                      dbp->fname, (unsigned long)page_get_pgno(h), (unsigned long)page_get_type(h));
             return (__env_panic(env, EINVAL));
         }
     }

@@ -168,7 +168,7 @@ pid_t pid;
 db_threadid_t tid;
 char *buf;
 {
-    (void)snprintf(buf, DB_THREADID_STRLEN, "%lu", (u_long)pid);
+    (void)snprintf(buf, DB_THREADID_STRLEN, "%lu", (unsigned long)pid);
     return buf;
 }
 

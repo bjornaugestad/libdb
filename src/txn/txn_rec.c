@@ -108,7 +108,7 @@ int __txn_regop_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
 err:
         __db_errx(env,
                   DB_STR_A("4514", "txnid %lx commit record found, already on commit list", "%lx"),
-                  (u_long)argp->txnp->txnid);
+                  (unsigned long)argp->txnp->txnid);
         ret = EINVAL;
     }
     free(argp);
@@ -190,7 +190,7 @@ int __txn_prepare_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
         else if ((ret = __db_txnlist_remove(env, info, argp->txnp->txnid)) != 0) {
 txn_err:
             __db_errx(env, DB_STR_A("4515", "transaction not in list %lx", "%lx"),
-                      (u_long)argp->txnp->txnid);
+                      (unsigned long)argp->txnp->txnid);
             ret = DB_NOTFOUND;
         } else if (IS_ZERO_LSN(headp->trunc_lsn) || LOG_COMPARE(&headp->trunc_lsn, lsnp) >= 0) {
             if ((ret = __db_txnlist_add(env, info, argp->txnp->txnid, TXN_COMMIT, lsnp)) == 0) {
@@ -494,7 +494,7 @@ int __txn_regop_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
 err:
         __db_errx(env,
                   DB_STR_A("4517", "txnid %lx commit record found, already on commit list", "%lx"),
-                  (u_long)argp->txnp->txnid);
+                  (unsigned long)argp->txnp->txnid);
         ret = EINVAL;
     }
     free(argp);

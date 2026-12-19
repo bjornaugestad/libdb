@@ -320,7 +320,7 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
         if (env->test_abort == DB_TEST_REPMGR_PERM)
             VPRINT(env,
                    (env, DB_VERB_REPMGR_MISC, "ISPERM: Test hook.  Skip ACK for permlsn [%lu][%lu]",
-                    (u_long)lsn.file, (u_long)lsn.offset));
+                    (unsigned long)lsn.file, (unsigned long)lsn.offset));
 #endif
         DB_TEST_SET(env->test_abort, DB_TEST_REPMGR_PERM);
         ret = send_permlsn(env, generation, &lsn);
@@ -433,7 +433,7 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
         if (lsn->file > db_rep->perm_lsn.file) {
             bcast = TRUE;
             VPRINT(env, (env, DB_VERB_REPMGR_MISC, "send_permlsn: broadcast [%lu][%lu]",
-                         (u_long)lsn->file, (u_long)lsn->offset));
+                         (unsigned long)lsn->file, (unsigned long)lsn->offset));
         }
         db_rep->perm_lsn = *lsn;
     }
@@ -603,7 +603,7 @@ static int serve_join_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
     char *host = site_info.host.data;
     host[site_info.host.size - 1] = '\0';
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Request to join group from %s:%u", host,
-                 (u_int)site_info.port));
+                 (unsigned int)site_info.port));
 
     if ((ret = __repmgr_hold_master_role(env, conn)) == DB_REP_UNAVAIL)
         return 0;
@@ -673,7 +673,7 @@ static int serve_remove_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *ms
     char *host = site_info.host.data;
     host[site_info.host.size - 1] = '\0';
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Request to remove %s:%u from group", host,
-                 (u_int)site_info.port));
+                 (unsigned int)site_info.port));
 
     if ((ret = __repmgr_hold_master_role(env, conn)) == DB_REP_UNAVAIL)
         return 0;
@@ -1442,7 +1442,7 @@ static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, DBT *dbt)
 void __repmgr_set_sites(ENV *env)
 {
     uint32_t n;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
 

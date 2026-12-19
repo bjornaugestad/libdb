@@ -27,7 +27,7 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
 
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS | DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0141", "fileops: truncate %s to %lu", "%s %lu"), fhp->name,
-                 (u_long)offset);
+                 (unsigned long)offset);
 
     LAST_PANIC_CHECK_BEFORE_IO(env);
 
@@ -38,7 +38,7 @@ int __os_truncate(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize)
     }
 
     if (ret != 0) {
-        __db_syserr(env, ret, DB_STR_A("0142", "ftruncate: %lu", "%lu"), (u_long)offset);
+        __db_syserr(env, ret, DB_STR_A("0142", "ftruncate: %lu", "%lu"), (unsigned long)offset);
     }
 
     return ret;

@@ -58,14 +58,14 @@ struct sending_msg {
  */
 struct repmgr_permanence {
     DB_LSN lsn;      /* LSN whose ack this thread is waiting for. */
-    u_int threshold; /* Number of client acks to wait for. */
-    u_int quorum;    /* Durability threshold for QUORUM policy. */
+    unsigned int threshold; /* Number of client acks to wait for. */
+    unsigned int quorum;    /* Durability threshold for QUORUM policy. */
     int policy;      /* Ack policy to be used for this txn. */
     int is_durable;  /* Result flag. */
 };
 
 #ifdef CONFIG_TEST
-static u_int fake_port(ENV *, u_int);
+static unsigned int fake_port(ENV *, unsigned int);
 #endif
 static int final_cleanup(ENV *, REPMGR_CONNECTION *, void *);
 static int flatten(ENV *, struct sending_msg *);
@@ -73,13 +73,13 @@ static int got_acks(ENV *, void *);
 static int __repmgr_finish_connect(ENV *, socket_t s, REPMGR_CONNECTION **);
 static int __repmgr_propose_version(ENV *, REPMGR_CONNECTION *);
 static int __repmgr_start_connect(ENV *, socket_t *, ADDRINFO *, int *);
-static void setup_sending_msg __P((ENV *, struct sending_msg *, uint8_t *, u_int, const DBT *,
+static void setup_sending_msg __P((ENV *, struct sending_msg *, uint8_t *, unsigned int, const DBT *,
                                    const DBT *));
 static int __repmgr_send_internal(ENV *, REPMGR_CONNECTION *, struct sending_msg *, db_timeout_t);
 static int enqueue_msg(ENV *, REPMGR_CONNECTION *, struct sending_msg *, size_t);
 static REPMGR_SITE *connected_site(ENV *, int);
 static REPMGR_SITE *__repmgr_find_available_peer(ENV *);
-static int send_connection __P((ENV *, u_int, REPMGR_CONNECTION *, struct sending_msg *, int *));
+static int send_connection __P((ENV *, unsigned int, REPMGR_CONNECTION *, struct sending_msg *, int *));
 
 /*
  * Connects to the given network address, using blocking operations.  Any thread
@@ -91,7 +91,7 @@ int __repmgr_connect(ENV *env, repmgr_netaddr_t *netaddr, REPMGR_CONNECTION **co
     ADDRINFO *ai0, *ai;
     socket_t sock;
     int err, ret;
-    u_int port;
+    unsigned int port;
 
 #ifdef CONFIG_TEST
     port = fake_port(env, netaddr->port);
@@ -539,7 +539,7 @@ out:
                 /* Merely refrain from firing event. */
                 RPRINT(env,
                        (env, DB_VERB_REPMGR_MISC, "GMDB perm failure %d at [%lu][%lu]",
-                        (int)db_rep->active_gmdb_update, (u_long)lsnp->file, (u_long)lsnp->offset));
+                        (int)db_rep->active_gmdb_update, (unsigned long)lsnp->file, (unsigned long)lsnp->offset));
                 break;
             }
         } else if (db_rep->limbo_resolution_needed) {
@@ -555,8 +555,8 @@ out:
              */
             db_rep->durable_lsn = *lsnp;
             RPRINT(env, (env, DB_VERB_REPMGR_MISC,
-                         "perm success [%lu][%lu] with limbo resolution needed", (u_long)lsnp->file,
-                         (u_long)lsnp->offset));
+                         "perm success [%lu][%lu] with limbo resolution needed", (unsigned long)lsnp->file,
+                         (unsigned long)lsnp->offset));
             db_rep->limbo_resolution_needed = FALSE;
 
             /* Don't trump ret, even if it's zero. */
@@ -598,7 +598,7 @@ int __repmgr_sync_siteaddr(ENV *env)
     if (!IS_VALID_EID(db_rep->self_eid))
         db_rep->self_eid = rep->self_eid;
 
-    u_int added = db_rep->site_cnt;
+    unsigned int added = db_rep->site_cnt;
     ret = __repmgr_copy_in_added_sites(env);
     if (ret == 0)
         ret = __repmgr_init_new_sites(env, (int)added, (int)db_rep->site_cnt);
@@ -617,8 +617,8 @@ int __repmgr_sync_siteaddr(ENV *env)
  * !!!
  * Caller must hold env->mutex.
  */
-int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT *rec,
-    u_int *nsitesp, u_int *npeersp, int *missingp)
+int __repmgr_send_broadcast(ENV *env, unsigned int type, const DBT *control, const DBT *rec,
+    unsigned int *nsitesp, unsigned int *npeersp, int *missingp)
 {
     DB_REP *db_rep;
     REP *rep;
@@ -626,7 +626,7 @@ int __repmgr_send_broadcast(ENV *env, u_int type, const DBT *control, const DBT 
     REPMGR_SITE *site;
     REPMGR_IOVECS iovecs;
     uint8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE];
-    u_int nsites, npeers;
+    unsigned int nsites, npeers;
     int eid, full_member, has_missing_peer, ret, sent1, sent2;
 
     db_rep = env->env_rep_handle;
@@ -708,13 +708,13 @@ next:
     return 0;
 }
 
-static int send_connection(ENV *env, u_int type, REPMGR_CONNECTION *conn, struct sending_msg *msg,
+static int send_connection(ENV *env, unsigned int type, REPMGR_CONNECTION *conn, struct sending_msg *msg,
     int *sent)
 {
     DB_REP *db_rep;
     int ret;
 
-    static const u_int version_max_msg_type[] = {0, REPMGR_MAX_V1_MSG_TYPE, REPMGR_MAX_V2_MSG_TYPE,
+    static const unsigned int version_max_msg_type[] = {0, REPMGR_MAX_V1_MSG_TYPE, REPMGR_MAX_V2_MSG_TYPE,
                                                  REPMGR_MAX_V3_MSG_TYPE, REPMGR_MAX_V4_MSG_TYPE};
 
     db_rep = env->env_rep_handle;
@@ -774,7 +774,7 @@ static int send_connection(ENV *env, u_int type, REPMGR_CONNECTION *conn, struct
  * It doubles as a synchronizer to make sure that two threads don't
  * intersperse writes that are part of two single messages.
  */
-int __repmgr_send_one(ENV *env, REPMGR_CONNECTION *conn, u_int msg_type, const DBT *control,
+int __repmgr_send_one(ENV *env, REPMGR_CONNECTION *conn, unsigned int msg_type, const DBT *control,
     const DBT *rec, db_timeout_t maxblock)
 {
     struct sending_msg msg;
@@ -901,7 +901,7 @@ empty:
         return DB_REP_UNAVAIL;
     }
 
-    VPRINT(env, (env, DB_VERB_REPMGR_MISC, "wrote only %lu bytes to %s", (u_long)total_written,
+    VPRINT(env, (env, DB_VERB_REPMGR_MISC, "wrote only %lu bytes to %s", (unsigned long)total_written,
                  __repmgr_format_eid_loc(db_rep, conn, buffer)));
     /*
      * We can't send any more without blocking: queue (a pointer to) a
@@ -945,7 +945,7 @@ int __repmgr_write_iovecs(ENV *env __attribute__((unused)), REPMGR_CONNECTION *c
         v = &iovec_buf;
         sz = sizeof(iovec_buf);
     } else {
-        sz = (size_t)REPMGR_IOVECS_ALLOC_SZ((u_int)iovecs->count);
+        sz = (size_t)REPMGR_IOVECS_ALLOC_SZ((unsigned int)iovecs->count);
         v = malloc(sz);
         ret = v == NULL ? ENOMEM : 0;
         if (ret != 0)
@@ -982,7 +982,7 @@ int __repmgr_write_iovecs(ENV *env __attribute__((unused)), REPMGR_CONNECTION *c
 static int got_acks(ENV *env, void *context)
 {
     REPMGR_SITE *site;
-    u_int sites_acked, peers_acked;
+    unsigned int sites_acked, peers_acked;
     int done, eid, has_unacked_peer, is_perm, policy;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -1016,7 +1016,7 @@ static int got_acks(ENV *env, void *context)
         }
     }
     VPRINT(env, (env, DB_VERB_REPMGR_MISC, "checking perm result, %lu, %lu, %d",
-                 (u_long)sites_acked, (u_long)peers_acked, has_unacked_peer));
+                 (unsigned long)sites_acked, (unsigned long)peers_acked, has_unacked_peer));
 
     switch (policy) {
     case DB_REPMGR_ACKS_ALL:
@@ -1382,7 +1382,7 @@ static int enqueue_msg(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *ms
  * Either "control" or "rec" (or both) may be NULL, in which case we treat it
  * like a zero-length DBT.
  */
-static void setup_sending_msg(ENV *env, struct sending_msg *msg, uint8_t *hdr_buf, u_int type,
+static void setup_sending_msg(ENV *env, struct sending_msg *msg, uint8_t *hdr_buf, unsigned int type,
     const DBT *control, const DBT *rec)
 {
     __repmgr_msg_hdr_args msg_hdr;
@@ -1444,7 +1444,7 @@ static REPMGR_SITE *__repmgr_find_available_peer(ENV *env)
 {
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -1464,7 +1464,7 @@ static REPMGR_SITE *__repmgr_find_available_peer(ENV *env)
  * Copy host/port values into the given netaddr struct.  Allocates memory for
  * the copy of the host name, which becomes the responsibility of the caller.
  */
-int __repmgr_pack_netaddr(ENV *env, const char *host, u_int port, repmgr_netaddr_t *addr)
+int __repmgr_pack_netaddr(ENV *env, const char *host, unsigned int port, repmgr_netaddr_t *addr)
 {
     int ret;
 
@@ -1480,7 +1480,7 @@ int __repmgr_pack_netaddr(ENV *env, const char *host, u_int port, repmgr_netaddr
 int __repmgr_getaddr(
     ENV *env,
     const char *host,
-    u_int port,
+    unsigned int port,
     int flags, /* Matches struct addrinfo declaration. */
     ADDRINFO **result)
 {
@@ -1596,7 +1596,7 @@ out:
 int __repmgr_net_close(ENV *env)
 {
     REPMGR_SITE *site;
-    u_int eid;
+    unsigned int eid;
     int ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -1679,9 +1679,9 @@ void __repmgr_net_destroy(ENV *env, DB_REP *db_rep)
  *
  * !!! This is only used for testing.
  */
-static u_int fake_port(env, port)
+static unsigned int fake_port(env, port)
 ENV *env;
-u_int port;
+unsigned int port;
 {
 #define MIN_PORT 1
 #define MAX_PORT 65535
@@ -1692,14 +1692,14 @@ u_int port;
     long result;
     size_t count;
     int ret;
-    u_int arbiter_port;
+    unsigned int arbiter_port;
 
     if ((arbiter = getenv("DB_TEST_FAKE_PORT")) == NULL)
         return port;
     if (__db_getlong(env->dbenv, "repmgr_net.c:fake_port", arbiter, MIN_PORT, MAX_PORT, &result) !=
         0)
         return port;
-    arbiter_port = (u_int)result;
+    arbiter_port = (unsigned int)result;
 
     /*
      * Send a message of the form "{config,Port}" onto a connection to
@@ -1733,10 +1733,10 @@ u_int port;
         goto err;
     (void)snprintf(buf, sizeof(buf), "{config,%u}\r\n", port);
     iovec.iov_base = buf;
-    iovec.iov_len = (u_long)strlen(buf);
+    iovec.iov_len = (unsigned long)strlen(buf);
     while ((ret = __repmgr_writev(s, &iovec, 1, &count)) == 0) {
         iovec.iov_base = (uint8_t *)iovec.iov_base + count;
-        if ((iovec.iov_len -= (u_long)count) == 0)
+        if ((iovec.iov_len -= (unsigned long)count) == 0)
             break;
     }
     if (ret != 0) {
@@ -1762,14 +1762,14 @@ u_int port;
             break;
         }
         iovec.iov_base = (uint8_t *)iovec.iov_base + count;
-        iovec.iov_len -= (u_long)count;
+        iovec.iov_len -= (unsigned long)count;
         DB_ASSERT(env, iovec.iov_len > 0);
     }
     if (ret != 0)
         goto err;
 
     if (__db_getlong(env->dbenv, "repmgr_net.c:fake_port", buf, MIN_PORT, MAX_PORT, &result) == 0)
-        port = (u_int)result;
+        port = (unsigned int)result;
 
 err:
     /*

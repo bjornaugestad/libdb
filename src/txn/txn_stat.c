@@ -182,27 +182,27 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
 
     if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default transaction region information:");
-    __db_msg(env, "%lu/%lu\t%s", (u_long)sp->st_last_ckp.file, (u_long)sp->st_last_ckp.offset,
+    __db_msg(env, "%lu/%lu\t%s", (unsigned long)sp->st_last_ckp.file, (unsigned long)sp->st_last_ckp.offset,
              sp->st_last_ckp.file == 0 ? "No checkpoint LSN"
                                        : "File/offset for last checkpoint LSN");
     if (sp->st_time_ckp == 0)
         __db_msg(env, "0\tNo checkpoint timestamp");
     else
         __db_msg(env, "%.24s\tCheckpoint timestamp", __os_ctime(&sp->st_time_ckp, time_buf));
-    __db_msg(env, "%#lx\tLast transaction ID allocated", (u_long)sp->st_last_txnid);
-    __db_dl(env, "Maximum number of active transactions configured", (u_long)sp->st_maxtxns);
-    __db_dl(env, "Initial number of transactions configured", (u_long)sp->st_inittxns);
-    __db_dl(env, "Active transactions", (u_long)sp->st_nactive);
-    __db_dl(env, "Maximum active transactions", (u_long)sp->st_maxnactive);
-    __db_dl(env, "Number of transactions begun", (u_long)sp->st_nbegins);
-    __db_dl(env, "Number of transactions aborted", (u_long)sp->st_naborts);
-    __db_dl(env, "Number of transactions committed", (u_long)sp->st_ncommits);
-    __db_dl(env, "Snapshot transactions", (u_long)sp->st_nsnapshot);
-    __db_dl(env, "Maximum snapshot transactions", (u_long)sp->st_maxnsnapshot);
-    __db_dl(env, "Number of transactions restored", (u_long)sp->st_nrestores);
+    __db_msg(env, "%#lx\tLast transaction ID allocated", (unsigned long)sp->st_last_txnid);
+    __db_dl(env, "Maximum number of active transactions configured", (unsigned long)sp->st_maxtxns);
+    __db_dl(env, "Initial number of transactions configured", (unsigned long)sp->st_inittxns);
+    __db_dl(env, "Active transactions", (unsigned long)sp->st_nactive);
+    __db_dl(env, "Maximum active transactions", (unsigned long)sp->st_maxnactive);
+    __db_dl(env, "Number of transactions begun", (unsigned long)sp->st_nbegins);
+    __db_dl(env, "Number of transactions aborted", (unsigned long)sp->st_naborts);
+    __db_dl(env, "Number of transactions committed", (unsigned long)sp->st_ncommits);
+    __db_dl(env, "Snapshot transactions", (unsigned long)sp->st_nsnapshot);
+    __db_dl(env, "Maximum snapshot transactions", (unsigned long)sp->st_maxnsnapshot);
+    __db_dl(env, "Number of transactions restored", (unsigned long)sp->st_nrestores);
 
-    __db_dlbytes(env, "Region size", (u_long)0, (u_long)0, (u_long)sp->st_regsize);
-    __db_dl_pct(env, "The number of region locks that required waiting", (u_long)sp->st_region_wait,
+    __db_dlbytes(env, "Region size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_regsize);
+    __db_dl_pct(env, "The number of region locks that required waiting", (unsigned long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait),
                 __env_regenv_tag(env, ((DB_TXNREGION *)env->env_tx_handle->reginfo.primary)->mtx_region,
                                  tagbuf, sizeof(tagbuf)));
@@ -214,8 +214,8 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
      * Programmer's Reference for thresholds and remedies.
      */
     __db_msg(env, "%s", "Deployment health (alarm on these):");
-    __db_util_pct(env, "Active transaction slots in use", (u_long)sp->st_nactive,
-                  (u_long)sp->st_maxtxns);
+    __db_util_pct(env, "Active transaction slots in use", (unsigned long)sp->st_nactive,
+                  (unsigned long)sp->st_maxtxns);
     /*
      * Committed snapshot transactions whose TXN_DETAIL (and its mvcc_mtx
      * slot) is still parked on region->mvcc_txn -- retained either by MVCC
@@ -227,8 +227,8 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
      * state: reclamation is driven by checkpoint (__memp_purge_obsolete) and
      * by the SIREAD sweep, so the healthy shape is a sawtooth.
      */
-    __db_util_pct(env, "Snapshot txn details retained (MVCC/SSI)", (u_long)sp->st_nsnapshot,
-                  (u_long)sp->st_maxtxns);
+    __db_util_pct(env, "Snapshot txn details retained (MVCC/SSI)", (unsigned long)sp->st_nsnapshot,
+                  (unsigned long)sp->st_maxtxns);
 
     qsort(sp->st_txnarray, sp->st_nactive, sizeof(sp->st_txnarray[0]), __txn_compare);
     __db_msg(env, "Active transactions:");
@@ -238,18 +238,18 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
         __db_msgadd(env, &mb,
                     "\t%lx: %s; xa_status %s;"
                     " pid/thread %s; begin LSN: file/offset %lu/%lu",
-                    (u_long)txn->txnid, __txn_status(txn), __txn_xa_status(txn),
-                    dbenv->thread_id_string(dbenv, txn->pid, txn->tid, buf), (u_long)txn->lsn.file,
-                    (u_long)txn->lsn.offset);
+                    (unsigned long)txn->txnid, __txn_status(txn), __txn_xa_status(txn),
+                    dbenv->thread_id_string(dbenv, txn->pid, txn->tid, buf), (unsigned long)txn->lsn.file,
+                    (unsigned long)txn->lsn.offset);
         if (txn->parentid != 0)
-            __db_msgadd(env, &mb, "; parent: %lx", (u_long)txn->parentid);
+            __db_msgadd(env, &mb, "; parent: %lx", (unsigned long)txn->parentid);
         if (!IS_MAX_LSN(txn->read_lsn))
-            __db_msgadd(env, &mb, "; read LSN: %lu/%lu", (u_long)txn->read_lsn.file,
-                        (u_long)txn->read_lsn.offset);
+            __db_msgadd(env, &mb, "; read LSN: %lu/%lu", (unsigned long)txn->read_lsn.file,
+                        (unsigned long)txn->read_lsn.offset);
         if (txn->mvcc_ref != 0)
-            __db_msgadd(env, &mb, "; mvcc refcount: %lu", (u_long)txn->mvcc_ref);
+            __db_msgadd(env, &mb, "; mvcc refcount: %lu", (unsigned long)txn->mvcc_ref);
         if (LOCKING_ON(env))
-            __db_msgadd(env, &mb, "; priority: %lu", (u_long)txn->priority);
+            __db_msgadd(env, &mb, "; priority: %lu", (unsigned long)txn->priority);
         if (txn->name[0] != '\0')
             __db_msgadd(env, &mb, "; \"%s\"", txn->name);
         if (txn->status == TXN_PREPARE)
@@ -282,7 +282,7 @@ static int __txn_print_all(ENV *env, uint32_t flags)
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_TXNMGR handle information:");
     __mutex_print_debug_single(env, "DB_TXNMGR mutex", mgr->mutex, flags);
-    __db_dl(env, "Number of transactions discarded", (u_long)mgr->n_discards);
+    __db_dl(env, "Number of transactions discarded", (unsigned long)mgr->n_discards);
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_TXNREGION handle information:");
@@ -345,13 +345,13 @@ static char *__txn_xa_status(DB_TXN_ACTIVE *txn)
 static void __txn_gid(ENV *env, DB_MSGBUF *mbp, DB_TXN_ACTIVE *txn)
 {
     uint32_t v, *xp;
-    u_int i;
+    unsigned int i;
     int cnt;
 
     __db_msgadd(env, mbp, "\n\tGID:");
     for (cnt = 0, xp = (uint32_t *)txn->gid, i = 0;;) {
         memcpy(&v, xp++, sizeof(uint32_t));
-        __db_msgadd(env, mbp, "%#lx ", (u_long)v);
+        __db_msgadd(env, mbp, "%#lx ", (unsigned long)v);
         if ((i += sizeof(uint32_t)) >= DB_GID_SIZE)
             break;
         if (++cnt == 4) {

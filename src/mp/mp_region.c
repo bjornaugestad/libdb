@@ -26,7 +26,7 @@ int __memp_open(ENV *env, int create_ok)
     MPOOL *mp, *mp_i;
     REGINFO reginfo;
     roff_t cache_size, max_size, reg_size;
-    u_int i, max_nreg;
+    unsigned int i, max_nreg;
     uint32_t htab_buckets, *regids;
     int ret;
 
@@ -228,7 +228,7 @@ err:
 /*
  *	Initialize a MPOOL structure in shared memory.
  */
-int __memp_init(ENV *env, DB_MPOOL *dbmp, u_int reginfo_off, uint32_t htab_buckets, u_int max_nreg)
+int __memp_init(ENV *env, DB_MPOOL *dbmp, unsigned int reginfo_off, uint32_t htab_buckets, unsigned int max_nreg)
 {
     BH *frozen_bhp;
     BH_FROZEN_ALLOC *frozen;

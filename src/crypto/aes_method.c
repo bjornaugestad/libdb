@@ -69,11 +69,11 @@ int __aes_setup(ENV *env, DB_CIPHER *db_cipher)
  *	Given a size, return an addition amount needed to meet the
  *	"chunk" needs of the algorithm.
  */
-u_int __aes_adj_size(size_t len)
+unsigned int __aes_adj_size(size_t len)
 {
     if (len % DB_AES_CHUNK == 0)
         return 0;
-    return (DB_AES_CHUNK - (u_int)(len % DB_AES_CHUNK));
+    return (DB_AES_CHUNK - (unsigned int)(len % DB_AES_CHUNK));
 }
 
 /*

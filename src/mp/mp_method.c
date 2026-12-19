@@ -86,7 +86,7 @@ int __memp_set_cachesize(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes, int arg
     ENV_NOT_CONFIGURED(env, env->env_mp_handle, "DB_ENV->set_cachesize", DB_INIT_MPOOL);
 
     /* Normalize the cache count. */
-    u_int ncache = arg_ncache <= 0 ? 1 : (u_int)arg_ncache;
+    unsigned int ncache = arg_ncache <= 0 ? 1 : (unsigned int)arg_ncache;
 
     /*
      * You can only store 4GB-1 in an unsigned 32-bit value, so correct for

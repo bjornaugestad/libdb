@@ -136,7 +136,7 @@ retry:
              */
             if (!SH_LIST_EMPTY(&lip->heldby)) {
                 __db_msg(env, DB_STR_A("2053", "Freeing read locks for locker %#lx: %s", "%#lx %s"),
-                         (u_long)lip->id, dbenv->thread_id_string(dbenv, lip->pid, lip->tid, buf));
+                         (unsigned long)lip->id, dbenv->thread_id_string(dbenv, lip->pid, lip->tid, buf));
                 UNLOCK_LOCKERS(env, lrp);
                 memset(&request, 0, sizeof(request));
                 request.op = DB_LOCK_PUT_READ;

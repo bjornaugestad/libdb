@@ -266,15 +266,15 @@ int main(int argc, char **argv)
         die(ret, "log_stat");
     printf("  lg_bsize=%lu records=%lu w_bytes=%luMB+%lu "
            "wcount=%lu wcount_fill=%lu scount=%lu\n",
-           (u_long)ls->st_lg_bsize, (u_long)ls->st_record, (u_long)ls->st_w_mbytes,
-           (u_long)ls->st_w_bytes, (u_long)ls->st_wcount, (u_long)ls->st_wcount_fill,
-           (u_long)ls->st_scount);
-    printf("  spins=%lu batch=%d notdur=%d records_per_row=%.2f\n", (u_long)spins, batch, notdur,
+           (unsigned long)ls->st_lg_bsize, (unsigned long)ls->st_record, (unsigned long)ls->st_w_mbytes,
+           (unsigned long)ls->st_w_bytes, (unsigned long)ls->st_wcount, (unsigned long)ls->st_wcount_fill,
+           (unsigned long)ls->st_scount);
+    printf("  spins=%lu batch=%d notdur=%d records_per_row=%.2f\n", (unsigned long)spins, batch, notdur,
            total_ops == 0 ? 0.0 : (double)ls->st_record / total_ops);
     printf("  region_wait=%lu region_nowait=%lu "
            "mincommitperflush=%lu maxcommitperflush=%lu\n",
-           (u_long)ls->st_region_wait, (u_long)ls->st_region_nowait,
-           (u_long)ls->st_mincommitperflush, (u_long)ls->st_maxcommitperflush);
+           (unsigned long)ls->st_region_wait, (unsigned long)ls->st_region_nowait,
+           (unsigned long)ls->st_mincommitperflush, (unsigned long)ls->st_maxcommitperflush);
     /*
      * Bytes actually pushed at the device, and the implied write size.  The
      * device ceiling on the reference box is 494k IOPS / 1930 MiB/s (fio 4k

@@ -349,7 +349,7 @@ retry:
          */
         if (BH_REFCOUNT(bhp) == UINT16_MAX) {
             __db_errx(env, DB_STR_A("3022", "%s: page %lu: reference count overflow", "%s %lu"),
-                      __memp_fn(dbmfp), (u_long)bhp->pgno);
+                      __memp_fn(dbmfp), (unsigned long)bhp->pgno);
             ret = __env_panic(env, EINVAL);
             goto err;
         }
@@ -643,7 +643,7 @@ newpg: /*
             extending = 1;
             if (mfp->maxpgno != 0 && mfp->last_pgno >= mfp->maxpgno) {
                 __db_errx(env, DB_STR_A("3023", "%s: file limited to %lu pages", "%s %lu"),
-                          __memp_fn(dbmfp), (u_long)mfp->maxpgno);
+                          __memp_fn(dbmfp), (unsigned long)mfp->maxpgno);
                 ret = ENOSPC;
             } else
                 *pgnoaddr = mfp->last_pgno + 1;
@@ -651,7 +651,7 @@ newpg: /*
         case DB_MPOOL_CREATE:
             if (mfp->maxpgno != 0 && *pgnoaddr > mfp->maxpgno) {
                 __db_errx(env, DB_STR_A("3024", "%s: file limited to %lu pages", "%s %lu"),
-                          __memp_fn(dbmfp), (u_long)mfp->maxpgno);
+                          __memp_fn(dbmfp), (unsigned long)mfp->maxpgno);
                 ret = ENOSPC;
             } else if (!extending)
                 extending = *pgnoaddr > mfp->last_pgno;

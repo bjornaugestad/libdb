@@ -80,7 +80,7 @@ static void iso_report_partitions(DB_ENV *dbenv)
         return;
     reported = 1;
     if (dbenv->get_lk_partitions(dbenv, &nparts) == 0)
-        printf("lk_partitions: %lu\n", (u_long)nparts);
+        printf("lk_partitions: %lu\n", (unsigned long)nparts);
 }
 
 static const char *iso_watchdog_what = "test";

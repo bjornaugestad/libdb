@@ -202,7 +202,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
         __db_msg(env, DB_STR_A("0726", "copying %s to %s", "%s %s"), from, to);
 
     if ((ret = __os_malloc(env, MEGABYTE, &buf)) != 0) {
-        __db_err(env, ret, DB_STR_A("0727", "%lu buffer allocation", "%lu"), (u_long)MEGABYTE);
+        __db_err(env, ret, DB_STR_A("0727", "%lu buffer allocation", "%lu"), (unsigned long)MEGABYTE);
         return ret;
     }
 

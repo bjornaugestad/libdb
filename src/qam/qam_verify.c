@@ -43,7 +43,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
      */
     if (!f_isset(pip->flags, VRFY_INCOMPLETE))
         EPRINT((env, DB_STR_A("1146", "Page %lu: queue databases must be one-per-file", "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
 
     /*
      * We have already checked the common fields in __db_vrfy_pagezero.
@@ -80,7 +80,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
                 DB_STR_A("1147",
                          "Page %lu: queue record length %lu too high for page size and recs/page",
                          "%lu %lu"),
-                (u_long)pgno, (u_long)meta->re_len));
+                (unsigned long)pgno, (unsigned long)meta->re_len));
         ret = DB_VERIFY_FATAL;
         goto err;
     } else {
@@ -113,7 +113,7 @@ int __qam_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, QMETA *meta, db_pgno_t pgno, uint
         EPRINT(
             (env,
              DB_STR_A("1148", "Page %lu: database contains multiple Queue metadata pages", "%lu"),
-             (u_long)pgno));
+             (unsigned long)pgno));
         goto err;
     }
     f_set(&vdp->flags, VRFY_QMETA_SET);
@@ -311,7 +311,7 @@ int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_
             EPRINT(
                 (dbp->env,
                  DB_STR_A("1150", "Page %lu: queue record %lu extends past end of page", "%lu %lu"),
-                 (u_long)pgno, (u_long)i));
+                 (unsigned long)pgno, (unsigned long)i));
             return DB_VERIFY_BAD;
         }
 
@@ -319,7 +319,7 @@ int __qam_vrfy_data(DB *dbp, VRFY_DBINFO *vdp, QPAGE *h, db_pgno_t pgno, uint32_
             EPRINT((
                 dbp->env,
                 DB_STR_A("1151", "Page %lu: queue record %lu has bad flags (%#lx)", "%lu %lu %#lx"),
-                (u_long)pgno, (u_long)i, (u_long)qp->flags));
+                (unsigned long)pgno, (unsigned long)i, (unsigned long)qp->flags));
             return DB_VERIFY_BAD;
         }
     }
@@ -343,7 +343,7 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 
     if (pip->type != P_QAMMETA) {
         EPRINT((dbp->env, DB_STR_A("1152", "Page %lu: queue database has no meta page", "%lu"),
-                (u_long)PGNO_BASE_MD));
+                (unsigned long)PGNO_BASE_MD));
         isbad = 1;
         goto err;
     }
@@ -365,7 +365,7 @@ int __qam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
             EPRINT(
                 (dbp->env,
                  DB_STR_A("1153", "Page %lu: queue database page of incorrect type %lu", "%lu %lu"),
-                 (u_long)i, (u_long)pip->type));
+                 (unsigned long)i, (unsigned long)pip->type));
             isbad = 1;
             goto err;
         } else if ((ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, i)) != 0)
@@ -520,7 +520,7 @@ begin:
                 EPRINT((env,
                         DB_STR_A("1154", "Page %lu: queue database page of incorrect type %lu",
                                  "%lu %lu"),
-                        (u_long)i, (u_long)pip->type));
+                        (unsigned long)i, (unsigned long)pip->type));
                 isbad = 1;
                 goto err;
             }

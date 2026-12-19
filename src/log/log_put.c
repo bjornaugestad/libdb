@@ -470,7 +470,7 @@ static int __log_put_next(ENV *env, DB_LSN *lsn, const DBT *dbt, HDR *hdr, DB_LS
                       DB_STR_A("2513",
                                "DB_ENV->log_put: record larger than maximum file size (%lu > %lu)",
                                "%lu %lu"),
-                      (u_long)hdr->size + sizeof(LOGP) + dbt->size, (u_long)lp->log_nsize);
+                      (unsigned long)hdr->size + sizeof(LOGP) + dbt->size, (unsigned long)lp->log_nsize);
             return EINVAL;
         }
 
@@ -957,7 +957,7 @@ int __log_flush_int(DB_LOG *dblp, const DB_LSN *lsnp, int release)
             env,
             DB_STR_A("2516", "DB_ENV->log_flush: LSN of %lu/%lu past current end-of-log of %lu/%lu",
                      "%lu %lu %lu %lu"),
-            (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)lp->lsn.file, (u_long)lp->lsn.offset);
+            (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)lp->lsn.file, (unsigned long)lp->lsn.offset);
         __db_errx(env, DB_STR("2517", "Database environment corrupt; the wrong log files may "
                                       "have been removed or incompatible database files "
                                       "imported from another environment"));
@@ -1356,7 +1356,7 @@ static int __log_write_direct(DB_LOG *dblp, uint8_t *addr, uint32_t len)
                            &nio)) != 0)
             return ret;
         if (nio < (size_t)head) {
-            __db_errx(env, "Short read of the log block preceding offset %lu", (u_long)lp->w_off);
+            __db_errx(env, "Short read of the log block preceding offset %lu", (unsigned long)lp->w_off);
             return EIO;
         }
     }
@@ -1555,7 +1555,7 @@ static int __log_newfh(DB_LOG *dblp, int create)
     /* Get the path of the new file and open it. */
     dblp->lfname = lp->lsn.file;
     if ((ret = __log_valid(dblp, dblp->lfname, 0, &dblp->lfhp, flags, &status, NULL)) != 0)
-        __db_err(env, ret, "DB_ENV->log_newfh: %lu", (u_long)lp->lsn.file);
+        __db_err(env, ret, "DB_ENV->log_newfh: %lu", (unsigned long)lp->lsn.file);
     else if (status != DB_LV_NORMAL && status != DB_LV_INCOMPLETE && status != DB_LV_OLD_READABLE)
         ret = DB_NOTFOUND;
 
@@ -1839,7 +1839,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
         rlsnp = ret_lsnp;
     else
         rlsnp = &lsn;
-    u_int npad = 0;
+    unsigned int npad = 0;
     ret = 0;
     data = NULL;
 

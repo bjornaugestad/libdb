@@ -25,7 +25,7 @@ int
 main(int argc, char *argv[])
 {
     input_fmt ifmt;
-    u_long version;
+    unsigned long version;
     int ch, ret, t_ret;
     char *home;
 

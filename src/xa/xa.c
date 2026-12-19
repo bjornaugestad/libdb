@@ -69,7 +69,7 @@ const struct xa_switch_t db_xa_switch = {
  * In this case, the td and the txn should exist and the txn should currently
  * be associated.
  */
-static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, u_long flags, int ending)
+static int __xa_get_txn(ENV *env, XID *xid, TXN_DETAIL *td, DB_TXN **txnp, unsigned long flags, int ending)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -256,7 +256,7 @@ static int __db_xa_open(char *xa_info, int rmid, long arg_flags)
     ENV *env;
     int inmem, ret;
 
-    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
     ret = 0;
 
     if ((flags & TMASYNC))
@@ -348,7 +348,7 @@ static int __db_xa_close(char *xa_info __attribute__((unused)), int rmid, long a
 
     ret = 0;
 
-    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
 
     if ((flags & TMASYNC))
         return XAER_ASYNC;
@@ -423,7 +423,7 @@ static int __db_xa_start(XID *xid, int rmid, long arg_flags)
     ENV *env;
     TXN_DETAIL *td;
 
-    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
     int ret = 0;
 
 #define OK_FLAGS (TMJOIN | TMRESUME | TMNOWAIT | TMASYNC | TMNOFLAGS)
@@ -483,7 +483,7 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
     TXN_DETAIL *td;
     int ret;
 
-    u_long flags = (u_long)arg_flags; /* Convert for bit manipulation. */
+    unsigned long flags = (unsigned long)arg_flags; /* Convert for bit manipulation. */
     if (flags != TMNOFLAGS && !(flags & (TMSUSPEND | TMSUCCESS | TMFAIL)))
         return XAER_INVAL;
 
@@ -610,7 +610,7 @@ static int __db_xa_prepare(XID *xid, int rmid, long arg_flags)
     ENV *env;
     TXN_DETAIL *td;
 
-    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
     int ret = 0;
 
     if ((flags & TMASYNC))
@@ -687,7 +687,7 @@ static int __db_xa_commit(XID *xid, int rmid, long arg_flags)
     ENV *env;
     TXN_DETAIL *td;
 
-    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
     int ret = 0;
 
     if ((flags & TMASYNC))
@@ -806,7 +806,7 @@ static int __db_xa_rollback(XID *xid, int rmid, long arg_flags)
     ENV *env;
     TXN_DETAIL *td;
 
-    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
     int ret = 0;
 
     if ((flags & TMASYNC))
@@ -885,7 +885,7 @@ static int __db_xa_forget(XID *xid, int rmid, long arg_flags)
     TXN_DETAIL *td;
     int ret;
 
-    u_long flags = (u_long)arg_flags; /* Conversion for bit operations. */
+    unsigned long flags = (unsigned long)arg_flags; /* Conversion for bit operations. */
 
     if ((flags & TMASYNC))
         return XAER_ASYNC;

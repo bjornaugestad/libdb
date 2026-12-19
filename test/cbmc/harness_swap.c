@@ -19,7 +19,7 @@
  *      pointer checks). The COPY (non-swap) variants are identity + in-bounds.
  *   3. SWAP16/SWAP32 advance the pointer by exactly the type size.
  *
- * Nothing is stubbed: the macros are self-contained. u_int* typedefs and
+ * Nothing is stubbed: the macros are self-contained. unsigned int* typedefs and
  * memcpy are all that is needed. Loop-free, no --unwind required.
  */
 

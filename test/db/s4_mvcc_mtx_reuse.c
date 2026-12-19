@@ -156,8 +156,8 @@ int main(int argc, char *argv[])
     {
         DB_TXN_STAT *tsp;
         if (dbenv->txn_stat(dbenv, &tsp, 0) == 0) {
-            printf("  %s: nsnapshot=%lu maxnsnapshot=%lu\n", tag, (u_long)tsp->st_nsnapshot,
-                   (u_long)tsp->st_maxnsnapshot);
+            printf("  %s: nsnapshot=%lu maxnsnapshot=%lu\n", tag, (unsigned long)tsp->st_nsnapshot,
+                   (unsigned long)tsp->st_maxnsnapshot);
             free(tsp);
         }
     }

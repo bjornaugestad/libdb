@@ -53,7 +53,7 @@ int __os_urealloc(ENV *env, size_t size, void *storep)
     *(void **)storep = realloc(ptr, size);
     if (*(void **)storep == NULL) {
         ret = errno;
-        __db_err(env, ret, DB_STR_A("0145", "realloc: %lu", "%lu"), (u_long)size);
+        __db_err(env, ret, DB_STR_A("0145", "realloc: %lu", "%lu"), (unsigned long)size);
         return ret;
     }
     return 0;
@@ -96,7 +96,7 @@ int __os_malloc(ENV *env, size_t size, void *storep)
     void *p = malloc(size);
     if (p == NULL) {
         ret = errno;
-        __db_err(env, ret, DB_STR_A("0147", "malloc: %lu", "%lu"), (u_long)size);
+        __db_err(env, ret, DB_STR_A("0147", "malloc: %lu", "%lu"), (unsigned long)size);
         return ret;
     }
 
@@ -129,7 +129,7 @@ int __os_realloc(ENV *env, size_t size, void *storep)
     void *p = realloc(ptr, size);
     if (p == NULL) {
         ret = errno;
-        __db_err(env, ret, DB_STR_A("0148", "realloc: %lu", "%lu"), (u_long)size);
+        __db_err(env, ret, DB_STR_A("0148", "realloc: %lu", "%lu"), (unsigned long)size);
         return ret;
     }
 

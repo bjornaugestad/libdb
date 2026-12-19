@@ -178,7 +178,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * lease grant is a later start time than the current one.
      */
     VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_grant: grant msg time %lu %lu",
-                 (u_long)msg_time.tv_sec, (u_long)msg_time.tv_nsec));
+                 (unsigned long)msg_time.tv_sec, (unsigned long)msg_time.tv_nsec));
     if (le->eid == DB_EID_INVALID || timespec_cmp(&msg_time, &le->start_time) > 0) {
         le->eid = eid;
         le->start_time = msg_time;
@@ -186,9 +186,9 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         timespecadd(&le->end_time, &rep->lease_duration);
         VPRINT(env, (env, DB_VERB_REP_LEASE,
                      "lease_grant: eid %d, start %lu %lu, end %lu %lu, duration %lu %lu", le->eid,
-                     (u_long)le->start_time.tv_sec, (u_long)le->start_time.tv_nsec,
-                     (u_long)le->end_time.tv_sec, (u_long)le->end_time.tv_nsec,
-                     (u_long)rep->lease_duration.tv_sec, (u_long)rep->lease_duration.tv_nsec));
+                     (unsigned long)le->start_time.tv_sec, (unsigned long)le->start_time.tv_nsec,
+                     (unsigned long)le->end_time.tv_sec, (unsigned long)le->end_time.tv_nsec,
+                     (unsigned long)rep->lease_duration.tv_sec, (unsigned long)rep->lease_duration.tv_nsec));
     }
     /*
      * Only update the lease table with a larger LSN value
@@ -200,7 +200,7 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     if (LOG_COMPARE(&rp->lsn, &le->lease_lsn) > 0) {
         le->lease_lsn = rp->lsn;
         VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_grant: eid %d, lease_lsn [%lu][%lu]", le->eid,
-                     (u_long)le->lease_lsn.file, (u_long)le->lease_lsn.offset));
+                     (unsigned long)le->lease_lsn.file, (unsigned long)le->lease_lsn.offset));
     }
     REP_SYSTEM_UNLOCK(env);
     return 0;
@@ -271,9 +271,9 @@ retry:
     __os_gettime(env, &curtime, CLOCK_MONOTONIC);
     VPRINT(env, (env, DB_VERB_REP_LEASE,
                  "%s %d of %d refresh %d min_leases %lu curtime %lu %lu, maxLSN [%lu][%lu]",
-                 "lease_check: try ", tries, max_tries, refresh, (u_long)min_leases,
-                 (u_long)curtime.tv_sec, (u_long)curtime.tv_nsec, (u_long)lease_lsn.file,
-                 (u_long)lease_lsn.offset));
+                 "lease_check: try ", tries, max_tries, refresh, (unsigned long)min_leases,
+                 (unsigned long)curtime.tv_sec, (unsigned long)curtime.tv_nsec, (unsigned long)lease_lsn.file,
+                 (unsigned long)lease_lsn.offset));
     table = R_ADDR(infop, rep->lease_off);
     for (i = 0, valid_leases = 0; i < rep->config_nsites && valid_leases < min_leases; i++) {
         le = &table[i];
@@ -286,10 +286,10 @@ retry:
         if (le->eid != DB_EID_INVALID) {
             VPRINT(env,
                    (env, DB_VERB_REP_LEASE, "lease_check: valid %lu eid %d, lease_lsn [%lu][%lu]",
-                    (u_long)valid_leases, le->eid, (u_long)le->lease_lsn.file,
-                    (u_long)le->lease_lsn.offset));
+                    (unsigned long)valid_leases, le->eid, (unsigned long)le->lease_lsn.file,
+                    (unsigned long)le->lease_lsn.offset));
             VPRINT(env, (env, DB_VERB_REP_LEASE, "lease_check: endtime %lu %lu",
-                         (u_long)le->end_time.tv_sec, (u_long)le->end_time.tv_nsec));
+                         (unsigned long)le->end_time.tv_sec, (unsigned long)le->end_time.tv_nsec));
         }
         if (le->eid != DB_EID_INVALID && timespec_cmp(&le->end_time, &curtime) >= 0 &&
             LOG_COMPARE(&le->lease_lsn, &lease_lsn) >= 0)
@@ -300,8 +300,8 @@ retry:
     /*
      * Now see if we have enough.
      */
-    VPRINT(env, (env, DB_VERB_REP_LEASE, "valid %lu, min %lu", (u_long)valid_leases,
-                 (u_long)min_leases));
+    VPRINT(env, (env, DB_VERB_REP_LEASE, "valid %lu, min %lu", (unsigned long)valid_leases,
+                 (unsigned long)min_leases));
     if (valid_leases < min_leases) {
 #ifdef HAVE_STATISTICS
         rep->stat.st_lease_chk_misses++;
@@ -336,7 +336,7 @@ retry:
 
     if (ret == DB_REP_LEASE_EXPIRED)
         RPRINT(env, (env, DB_VERB_REP_LEASE, "lease_check: Expired.  Only %lu valid",
-                     (u_long)valid_leases));
+                     (unsigned long)valid_leases));
     return ret;
 }
 
@@ -438,15 +438,15 @@ db_timeout_t __rep_lease_waittime(ENV *env)
      * is no need to wait again.
      */
     RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: grant_expire %lu %lu lease_to %lu",
-                 (u_long)exptime.tv_sec, (u_long)exptime.tv_nsec, (u_long)rep->lease_timeout));
+                 (unsigned long)exptime.tv_sec, (unsigned long)exptime.tv_nsec, (unsigned long)rep->lease_timeout));
     if (!timespecisset(&exptime)) {
         if (!f_isset(rep->flags, REP_F_LEASE_EXPIRED))
             to = rep->lease_timeout;
     } else {
         __os_gettime(env, &mytime, CLOCK_MONOTONIC);
         RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: mytime %lu %lu, grant_expire %lu %lu",
-                     (u_long)mytime.tv_sec, (u_long)mytime.tv_nsec, (u_long)exptime.tv_sec,
-                     (u_long)exptime.tv_nsec));
+                     (unsigned long)mytime.tv_sec, (unsigned long)mytime.tv_nsec, (unsigned long)exptime.tv_sec,
+                     (unsigned long)exptime.tv_nsec));
         if (timespec_cmp(&mytime, &exptime) <= 0) {
             /*
              * If the current time is before the grant expiration

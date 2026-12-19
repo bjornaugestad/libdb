@@ -87,7 +87,7 @@ int __memp_skip_curadj(DBC *, db_pgno_t);
 int __memp_bh_freeze(DB_MPOOL *, REGINFO *, DB_MPOOL_HASH *, BH *, int *);
 int __memp_bh_thaw(DB_MPOOL *, REGINFO *, DB_MPOOL_HASH *, BH *, BH *);
 int __memp_open(ENV *, int);
-int __memp_init(ENV *, DB_MPOOL *, u_int, uint32_t, u_int);
+int __memp_init(ENV *, DB_MPOOL *, unsigned int, uint32_t, unsigned int);
 uint32_t __memp_max_regions(ENV *);
 uint32_t __memp_region_mutex_count(ENV *);
 int __memp_env_refresh(ENV *);

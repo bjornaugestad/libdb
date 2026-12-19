@@ -641,7 +641,7 @@ int __dbreg_failchk(ENV *env)
             return DB_RUNRECOVERY;
         __db_msg(env,
                  DB_STR_A("1502", "Freeing log information for process: %s, (ref %lu)", "%s %lu"),
-                 dbenv->thread_id_string(dbenv, fnp->pid, unused, buf), (u_long)fnp->txn_ref);
+                 dbenv->thread_id_string(dbenv, fnp->pid, unused, buf), (unsigned long)fnp->txn_ref);
         if (fnp->txn_ref > 1 || f_isset(fnp->flags, DB_FNAME_CLOSED)) {
             if (!f_isset(fnp->flags, DB_FNAME_CLOSED)) {
                 fnp->txn_ref--;
@@ -784,7 +784,7 @@ static int __dbreg_pop_id(ENV *env, int32_t *id)
 static int __dbreg_pluck_id(ENV *env, int32_t id)
 {
     int32_t *stack;
-    u_int i;
+    unsigned int i;
 
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;

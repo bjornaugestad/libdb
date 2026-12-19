@@ -277,7 +277,7 @@ int __txn_env_refresh(ENV *env)
                 ret = __txn_discard_int(txn);
                 if (ret != 0) {
                     __db_err(env, ret, DB_STR_A("4509", "unable to discard txn %#lx", "%#lx"),
-                             (u_long)txnid);
+                             (unsigned long)txnid);
                     break;
                 }
                 continue;
@@ -286,7 +286,7 @@ int __txn_env_refresh(ENV *env)
             t_ret = __txn_abort(txn);
             if (t_ret != 0) {
                 __db_err(env, t_ret, DB_STR_A("4510", "unable to abort transaction %#lx", "%#lx"),
-                         (u_long)txnid);
+                         (unsigned long)txnid);
                 ret = __env_panic(env, t_ret);
                 break;
             }
@@ -424,12 +424,12 @@ int __txn_id_set(ENV *env, uint32_t cur_txnid, uint32_t max_txnid)
     int ret = 0;
     if (cur_txnid < TXN_MINIMUM) {
         __db_errx(env, DB_STR_A("4512", "Current ID value %lu below minimum", "%lu"),
-                  (u_long)cur_txnid);
+                  (unsigned long)cur_txnid);
         ret = EINVAL;
     }
     if (max_txnid < TXN_MINIMUM) {
         __db_errx(env, DB_STR_A("4513", "Maximum ID value %lu below minimum", "%lu"),
-                  (u_long)max_txnid);
+                  (unsigned long)max_txnid);
         ret = EINVAL;
     }
     return ret;

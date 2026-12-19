@@ -273,7 +273,7 @@ db_recops op;
     memset(buf, 0, len);
     snprintf(buf, len,
              DB_STR_A("5004", "[%lu][%lu] App-specific log record: %lu\n\tdata: ", "%lu %lu %lu"),
-             (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)rectype);
+             (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)rectype);
 
     /*
      * Each unprintable character takes up several bytes, so be aware of
@@ -303,7 +303,7 @@ int lsn_arg(arg, lsnp)
 char *arg;
 DB_LSN *lsnp;
 {
-    u_long uval;
+    unsigned long uval;
     char *p;
 
     /*

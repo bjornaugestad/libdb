@@ -109,13 +109,13 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
     if (ret != 0)
         return ret;
 
-    __db_dl(env, "Number of PERM messages not acknowledged", (u_long)sp->st_perm_failed);
-    __db_dl(env, "Number of messages queued due to network delay", (u_long)sp->st_msgs_queued);
-    __db_dl(env, "Number of messages discarded due to queue length", (u_long)sp->st_msgs_dropped);
-    __db_dl(env, "Number of existing connections dropped", (u_long)sp->st_connection_drop);
-    __db_dl(env, "Number of failed new connection attempts", (u_long)sp->st_connect_fail);
-    __db_dl(env, "Number of currently active election threads", (u_long)sp->st_elect_threads);
-    __db_dl(env, "Election threads for which space is reserved", (u_long)sp->st_max_elect_threads);
+    __db_dl(env, "Number of PERM messages not acknowledged", (unsigned long)sp->st_perm_failed);
+    __db_dl(env, "Number of messages queued due to network delay", (unsigned long)sp->st_msgs_queued);
+    __db_dl(env, "Number of messages discarded due to queue length", (unsigned long)sp->st_msgs_dropped);
+    __db_dl(env, "Number of existing connections dropped", (unsigned long)sp->st_connection_drop);
+    __db_dl(env, "Number of failed new connection attempts", (unsigned long)sp->st_connect_fail);
+    __db_dl(env, "Number of currently active election threads", (unsigned long)sp->st_elect_threads);
+    __db_dl(env, "Election threads for which space is reserved", (unsigned long)sp->st_max_elect_threads);
 
     free(sp);
 
@@ -126,7 +126,7 @@ static int __repmgr_print_sites(ENV *env)
 {
     DB_REPMGR_SITE *list;
     DB_MSGBUF mb;
-    u_int count, i;
+    unsigned int count, i;
     int ret;
 
     ret = __repmgr_site_list(env->env_dbenv, &count, &list);
@@ -183,14 +183,14 @@ uint32_t flags;
 }
 #endif
 
-int __repmgr_site_list(DB_ENV *dbenv, u_int *countp, DB_REPMGR_SITE **listp)
+int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, DB_REPMGR_SITE **listp)
 {
     REP *rep;
     DB_THREAD_INFO *ip;
     REPMGR_SITE *site;
     size_t array_size, total_size;
     int eid, locked, ret;
-    u_int count, i;
+    unsigned int count, i;
 
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;

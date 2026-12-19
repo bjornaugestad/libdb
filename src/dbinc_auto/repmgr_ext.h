@@ -80,9 +80,9 @@ int __repmgr_send_request_inval(DB_CHANNEL *, DBT *, uint32_t, DBT *, db_timeout
 int __repmgr_channel_close_inval(DB_CHANNEL *, uint32_t);
 int __repmgr_channel_timeout_inval(DB_CHANNEL *, db_timeout_t);
 int __repmgr_join_group(ENV *);
-int __repmgr_site(DB_ENV *, const char *, u_int, DB_SITE **, uint32_t);
+int __repmgr_site(DB_ENV *, const char *, unsigned int, DB_SITE **, uint32_t);
 int __repmgr_site_by_eid(DB_ENV *, int, DB_SITE **);
-int __repmgr_get_site_address(DB_SITE *, const char **, u_int *);
+int __repmgr_get_site_address(DB_SITE *, const char **, unsigned int *);
 int __repmgr_get_eid(DB_SITE *, int *);
 int __repmgr_get_config(DB_SITE *, uint32_t, uint32_t *);
 int __repmgr_site_config(DB_SITE *, uint32_t, uint32_t);
@@ -100,8 +100,8 @@ void __repmgr_set_sites(ENV *);
 int __repmgr_connect(ENV *, repmgr_netaddr_t *, REPMGR_CONNECTION **, int *);
 int __repmgr_send(DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t);
 int __repmgr_sync_siteaddr(ENV *);
-int __repmgr_send_broadcast(ENV *, u_int, const DBT *, const DBT *, u_int *, u_int *, int *);
-int __repmgr_send_one(ENV *, REPMGR_CONNECTION *, u_int, const DBT *, const DBT *, db_timeout_t);
+int __repmgr_send_broadcast(ENV *, unsigned int, const DBT *, const DBT *, unsigned int *, unsigned int *, int *);
+int __repmgr_send_one(ENV *, REPMGR_CONNECTION *, unsigned int, const DBT *, const DBT *, db_timeout_t);
 int __repmgr_send_many(ENV *, REPMGR_CONNECTION *, REPMGR_IOVECS *, db_timeout_t);
 int __repmgr_send_own_msg(ENV *, REPMGR_CONNECTION *, uint32_t, uint8_t *, uint32_t);
 int __repmgr_write_iovecs(ENV *, REPMGR_CONNECTION *, REPMGR_IOVECS *, size_t *);
@@ -111,8 +111,8 @@ int __repmgr_cleanup_defunct(ENV *, REPMGR_CONNECTION *);
 int __repmgr_close_connection(ENV *, REPMGR_CONNECTION *);
 int __repmgr_decr_conn_ref(ENV *, REPMGR_CONNECTION *);
 int __repmgr_destroy_conn(ENV *, REPMGR_CONNECTION *);
-int __repmgr_pack_netaddr(ENV *, const char *, u_int, repmgr_netaddr_t *);
-int __repmgr_getaddr(ENV *, const char *, u_int, int, ADDRINFO **);
+int __repmgr_pack_netaddr(ENV *, const char *, unsigned int, repmgr_netaddr_t *);
+int __repmgr_getaddr(ENV *, const char *, unsigned int, int, ADDRINFO **);
 int __repmgr_listen(ENV *);
 int __repmgr_net_close(ENV *);
 void __repmgr_net_destroy(ENV *, DB_REP *);
@@ -137,7 +137,7 @@ int __repmgr_destroy_waiters(ENV *, waiter_t *);
 int __repmgr_lock_mutex(mgr_mutex_t *);
 int __repmgr_unlock_mutex(mgr_mutex_t *);
 int __repmgr_signal(cond_var_t *);
-int __repmgr_wake_msngers(ENV *, u_int);
+int __repmgr_wake_msngers(ENV *, unsigned int);
 int __repmgr_wake_main_thread(ENV *);
 int __repmgr_writev(socket_t, db_iovec_t *, int, size_t *);
 int __repmgr_readv(socket_t, db_iovec_t *, int, size_t *);
@@ -164,7 +164,7 @@ int __repmgr_write_some(ENV *, REPMGR_CONNECTION *);
 int __repmgr_stat_pp(DB_ENV *, DB_REPMGR_STAT **, uint32_t);
 int __repmgr_stat_print_pp(DB_ENV *, uint32_t);
 int __repmgr_stat_print(ENV *, uint32_t);
-int __repmgr_site_list(DB_ENV *, u_int *, DB_REPMGR_SITE **);
+int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_close(ENV *);
 #endif
@@ -175,7 +175,7 @@ int __repmgr_get_ack_policy(DB_ENV *, int *);
 int __repmgr_set_ack_policy(DB_ENV *, int);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_site(DB_ENV *, const char *, u_int, DB_SITE **, uint32_t);
+int __repmgr_site(DB_ENV *, const char *, unsigned int, DB_SITE **, uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_site_by_eid(DB_ENV *, int, DB_SITE **);
@@ -184,7 +184,7 @@ int __repmgr_site_by_eid(DB_ENV *, int, DB_SITE **);
 int __repmgr_local_site(DB_ENV *, DB_SITE **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_site_list(DB_ENV *, u_int *, DB_REPMGR_SITE **);
+int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_start(DB_ENV *, int, uint32_t);
@@ -213,7 +213,7 @@ int __repmgr_is_server(ENV *, REPMGR_SITE *);
 void __repmgr_reset_for_reading(REPMGR_CONNECTION *);
 int __repmgr_new_connection(ENV *, REPMGR_CONNECTION **, socket_t, int);
 int __repmgr_set_keepalive(ENV *, REPMGR_CONNECTION *);
-int __repmgr_new_site(ENV *, REPMGR_SITE **, const char *, u_int);
+int __repmgr_new_site(ENV *, REPMGR_SITE **, const char *, unsigned int);
 int __repmgr_create_mutex(ENV *, mgr_mutex_t **);
 int __repmgr_destroy_mutex(ENV *, mgr_mutex_t *);
 void __repmgr_cleanup_netaddr(ENV *, repmgr_netaddr_t *);
@@ -233,7 +233,7 @@ int __repmgr_each_connection(ENV *, CONNECTION_ACTION, void *, int);
 int __repmgr_open(ENV *, void *);
 int __repmgr_join(ENV *, void *);
 int __repmgr_env_refresh(ENV *env);
-int __repmgr_share_netaddrs(ENV *, void *, u_int, u_int);
+int __repmgr_share_netaddrs(ENV *, void *, unsigned int, unsigned int);
 int __repmgr_copy_in_added_sites(ENV *);
 int __repmgr_init_new_sites(ENV *, int, int);
 int __repmgr_failchk(ENV *);
@@ -250,9 +250,9 @@ int __repmgr_defer_op(ENV *, uint32_t);
 void __repmgr_fire_conn_err_event(ENV *, REPMGR_CONNECTION *, int);
 void __repmgr_print_conn_err(ENV *, repmgr_netaddr_t *, int);
 int __repmgr_become_client(ENV *);
-REPMGR_SITE *__repmgr_lookup_site(ENV *, const char *, u_int);
-int __repmgr_find_site(ENV *, const char *, u_int, int *);
-int __repmgr_set_membership(ENV *, const char *, u_int, uint32_t);
+REPMGR_SITE *__repmgr_lookup_site(ENV *, const char *, unsigned int);
+int __repmgr_find_site(ENV *, const char *, unsigned int, int *);
+int __repmgr_set_membership(ENV *, const char *, unsigned int, uint32_t);
 int __repmgr_bcast_parm_refresh(ENV *);
 int __repmgr_chg_prio(ENV *, uint32_t, uint32_t);
 int __repmgr_bcast_own_msg(ENV *, uint32_t, uint8_t *, size_t);

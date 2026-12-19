@@ -501,8 +501,8 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
         }
         RPRINT(env,
                (env, DB_VERB_REP_SYNC,
-                "Skip sync-up rec.  Truncate log to [%lu][%lu], ckp [%lu][%lu]", (u_long)lsnp->file,
-                (u_long)lsnp->offset, (u_long)last_ckp.file, (u_long)last_ckp.offset));
+                "Skip sync-up rec.  Truncate log to [%lu][%lu], ckp [%lu][%lu]", (unsigned long)lsnp->file,
+                (unsigned long)lsnp->offset, (unsigned long)last_ckp.file, (unsigned long)last_ckp.offset));
         ret = __log_vtruncate(env, lsnp, &last_ckp, trunclsnp);
     } else {
         if (rollback && !fld_isset(rep->config, REP_C_AUTOROLLBACK)) {

@@ -61,7 +61,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
         EPRINT((env,
                 DB_STR_A("1034", "Page %lu: nonsensical bt_minkey value %lu on metadata page",
                          "%lu %lu"),
-                (u_long)pgno, (u_long)meta->minkey));
+                (unsigned long)pgno, (unsigned long)meta->minkey));
     } else
         pip->bt_minkey = meta->minkey;
 
@@ -80,7 +80,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
         isbad = 1;
         EPRINT((env,
                 DB_STR_A("1035", "Page %lu: nonsensical root page %lu on metadata page", "%lu %lu"),
-                (u_long)pgno, (u_long)meta->root));
+                (unsigned long)pgno, (unsigned long)meta->root));
     } else
         pip->root = meta->root;
 
@@ -100,7 +100,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
                 DB_STR_A("1036",
                          "Page %lu: Btree metadata page has both duplicates and multiple databases",
                          "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
         }
         f_set(&pip->flags, VRFY_HAS_SUBDBS);
     }
@@ -116,7 +116,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
             (env,
              DB_STR_A("1037", "Page %lu: Btree metadata page illegally has both recnums and dups",
                       "%lu"),
-             (u_long)pgno));
+             (unsigned long)pgno));
         isbad = 1;
     }
 
@@ -128,7 +128,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
         EPRINT((env,
                 DB_STR_A("1038", "Page %lu: metadata page has renumber flag set but is not recno",
                          "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
     }
 
 #ifdef HAVE_COMPRESSION
@@ -157,7 +157,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
                 DB_STR_A("1039",
                          "Page %lu: Btree metadata page illegally has both recnums and compression",
                          "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
         isbad = 1;
     }
     if (f_isset(pip->flags, VRFY_HAS_DUPS) && !f_isset(pip->flags, VRFY_HAS_DUPSORT) &&
@@ -167,14 +167,14 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
                          "Page %lu: Btree metadata page illegally has both "
                          "unsorted duplicates and compression",
                          "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
         isbad = 1;
     }
 #endif
 
     if (f_isset(pip->flags, VRFY_IS_RECNO) && f_isset(pip->flags, VRFY_HAS_DUPS)) {
         EPRINT((env, DB_STR_A("1041", "Page %lu: recno metadata page specifies duplicates", "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
         isbad = 1;
     }
 
@@ -188,7 +188,7 @@ int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, ui
         isbad = 1;
         EPRINT((env,
                 DB_STR_A("1042", "Page %lu: re_len of %lu in non-fixed-length database", "%lu %lu"),
-                (u_long)pgno, (u_long)pip->re_len));
+                (unsigned long)pgno, (unsigned long)pip->re_len));
     }
 
     /*
@@ -248,7 +248,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
         goto err;
 
     if (f_isset(pip->flags, VRFY_HAS_DUPS)) {
-        EPRINT((env, DB_STR_A("1043", "Page %lu: Recno database has dups", "%lu"), (u_long)pgno));
+        EPRINT((env, DB_STR_A("1043", "Page %lu: Recno database has dups", "%lu"), (unsigned long)pgno));
         ret = DB_VERIFY_BAD;
         goto err;
     }
@@ -272,7 +272,7 @@ int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t
         else {
             isbad = 1;
             EPRINT((env, DB_STR_A("1044", "Page %lu: nonsensical type for item %lu", "%lu %lu"),
-                    (u_long)pgno, (u_long)i));
+                    (unsigned long)pgno, (unsigned long)i));
             continue;
         }
         if (re_len_guess == 0)
@@ -359,7 +359,7 @@ int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flag
         else
             goto err;
         EPRINT((env, DB_STR_A("1045", "Page %lu: item order check unsafe: skipping", "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
     } else if (!flags_isset(flags, DB_NOORDERCHK) &&
                (ret = __bam_vrfy_itemorder(dbp, vdp, vdp->thread_info, h, pgno, 0, 0, 0, flags)) !=
                    0) {
@@ -421,7 +421,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     for (i = 0; i < page_get_entries(h); i++) {
         if ((uint8_t *)inp + i >= (uint8_t *)h + himark) {
             EPRINT((env, DB_STR_A("1046", "Page %lu: entries listing %lu overlaps data", "%lu %lu"),
-                    (u_long)pgno, (u_long)i));
+                    (unsigned long)pgno, (unsigned long)i));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -435,7 +435,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             offset > (uint32_t)(dbp->pgsize - RINTERNAL_SIZE)) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1047", "Page %lu: bad offset %lu at index %lu", "%lu %lu %lu"),
-                    (u_long)pgno, (u_long)offset, (u_long)i));
+                    (unsigned long)pgno, (unsigned long)offset, (unsigned long)i));
             continue;
         }
 
@@ -459,7 +459,7 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             EPRINT((env,
                     DB_STR_A("1048", "Page %lu: RINTERNAL structure at offset %lu referenced twice",
                              "%lu %lu"),
-                    (u_long)pgno, (u_long)offset));
+                    (unsigned long)pgno, (unsigned long)offset));
             isbad = 1;
         }
     }
@@ -467,14 +467,14 @@ static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     for (p = pagelayout + himark; p < pagelayout + dbp->pgsize; p += RINTERNAL_SIZE)
         if (*p != 1) {
             EPRINT((env, DB_STR_A("1049", "Page %lu: gap between items at offset %lu", "%lu %lu"),
-                    (u_long)pgno, (u_long)(p - pagelayout)));
+                    (unsigned long)pgno, (unsigned long)(p - pagelayout)));
             isbad = 1;
         }
 
     if ((db_indx_t)himark != page_get_hf_offset(h)) {
         EPRINT((env,
                 DB_STR_A("1050", "Page %lu: bad HOFFSET %lu, appears to be %lu", "%lu %lu %lu"),
-                (u_long)pgno, (u_long)(page_get_hf_offset(h)), (u_long)himark));
+                (unsigned long)pgno, (unsigned long)(page_get_hf_offset(h)), (unsigned long)himark));
         isbad = 1;
     }
 
@@ -608,7 +608,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
             } else {
                 isbad = 1;
                 EPRINT((env, DB_STR_A("1051", "Page %lu: duplicated item %lu", "%lu %lu"),
-                        (u_long)pgno, (u_long)i));
+                        (unsigned long)pgno, (unsigned long)i));
             }
         }
 
@@ -657,8 +657,8 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
          * the end had better coincide too.
          */
         if (isdupitem && pagelayout[endoff] != VRFY_ITEM_END) {
-            EPRINT((env, DB_STR_A("1052", "Page %lu: duplicated item %lu", "%lu %lu"), (u_long)pgno,
-                    (u_long)i));
+            EPRINT((env, DB_STR_A("1052", "Page %lu: duplicated item %lu", "%lu %lu"), (unsigned long)pgno,
+                    (unsigned long)i));
             isbad = 1;
         } else if (pagelayout[endoff] == VRFY_ITEM_NOTSET)
             pagelayout[endoff] = VRFY_ITEM_END;
@@ -671,7 +671,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         if (b_disset(bk->type) && page_get_type(h) != P_LRECNO) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1053", "Page %lu: item %lu marked deleted", "%lu %lu"),
-                    (u_long)pgno, (u_long)i));
+                    (unsigned long)pgno, (unsigned long)i));
         }
 
         /*
@@ -695,7 +695,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                          "1054",
                          "Page %lu: duplicate page referenced by internal btree page at item %lu",
                          "%lu %lu"),
-                     (u_long)pgno, (u_long)i));
+                     (unsigned long)pgno, (unsigned long)i));
                 break;
             } else if (page_get_type(h) == P_LRECNO) {
                 isbad = 1;
@@ -703,7 +703,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                         DB_STR_A("1055",
                                  "Page %lu: duplicate page referenced by recno page at item %lu",
                                  "%lu %lu"),
-                        (u_long)pgno, (u_long)i));
+                        (unsigned long)pgno, (unsigned long)i));
                 break;
             }
             /* FALLTHROUGH */
@@ -715,7 +715,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                     EPRINT((env,
                             DB_STR_A("1173", "Page %lu: bad length %u in B_OVERFLOW item %lu",
                                      "%lu %u %lu"),
-                            (u_long)pgno, bk->len, (u_long)i));
+                            (unsigned long)pgno, bk->len, (unsigned long)i));
                     isbad = 1;
                 }
                 /* Make sure tlen is reasonable. */
@@ -724,7 +724,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                     EPRINT(
                         (env,
                          DB_STR_A("1056", "Page %lu: impossible tlen %lu, item %lu", "%lu %lu %lu"),
-                         (u_long)pgno, (u_long)bo->tlen, (u_long)i));
+                         (unsigned long)pgno, (unsigned long)bo->tlen, (unsigned long)i));
                     /* Don't save as a child. */
                     break;
                 }
@@ -735,7 +735,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 EPRINT(
                     (env,
                      DB_STR_A("1057", "Page %lu: offpage item %lu has bad pgno %lu", "%lu %lu %lu"),
-                     (u_long)pgno, (u_long)i, (u_long)bo->pgno));
+                     (unsigned long)pgno, (unsigned long)i, (unsigned long)bo->pgno));
                 /* Don't save as a child. */
                 break;
             }
@@ -750,7 +750,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
         default:
             isbad = 1;
             EPRINT((env, DB_STR_A("1058", "Page %lu: item %lu of invalid type %lu", "%lu %lu %lu"),
-                    (u_long)pgno, (u_long)i, (u_long)b_type(bk->type)));
+                    (unsigned long)pgno, (unsigned long)i, (unsigned long)b_type(bk->type)));
             break;
         }
     }
@@ -771,7 +771,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 isbad = 1;
                 EPRINT((env,
                         DB_STR_A("1059", "Page %lu: gap between items at offset %lu", "%lu %lu"),
-                        (u_long)pgno, (u_long)i));
+                        (unsigned long)pgno, (unsigned long)i));
                 /* Find the end of the gap */
                 for (; (size_t)(i + 1) < dbp->pgsize && pagelayout[i + 1] == VRFY_ITEM_NOTSET; i++)
                     ;
@@ -781,7 +781,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 if (i != DB_ALIGN(i, sizeof(uint32_t))) {
                     isbad = 1;
                     EPRINT((env, DB_STR_A("1060", "Page %lu: offset %lu unaligned", "%lu %lu"),
-                            (u_long)pgno, (u_long)i));
+                            (unsigned long)pgno, (unsigned long)i));
                 }
                 initem = 1;
                 nentries++;
@@ -795,7 +795,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 isbad = 1;
                 EPRINT((env,
                         DB_STR_A("1061", "Page %lu: overlapping items at offset %lu", "%lu %lu"),
-                        (u_long)pgno, (u_long)i));
+                        (unsigned long)pgno, (unsigned long)i));
                 break;
             }
         else
@@ -815,7 +815,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
                 isbad = 1;
                 EPRINT((env,
                         DB_STR_A("1062", "Page %lu: overlapping items at offset %lu", "%lu %lu"),
-                        (u_long)pgno, (u_long)i));
+                        (unsigned long)pgno, (unsigned long)i));
                 break;
             }
 
@@ -825,7 +825,7 @@ static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db
     if ((db_indx_t)himark != page_get_hf_offset(h)) {
         EPRINT((env,
                 DB_STR_A("1063", "Page %lu: bad HOFFSET %lu, appears to be %lu", "%lu %lu %lu"),
-                (u_long)pgno, (u_long)page_get_hf_offset(h), (u_long)himark));
+                (unsigned long)pgno, (unsigned long)page_get_hf_offset(h), (unsigned long)himark));
         isbad = 1;
     }
 
@@ -1001,7 +1001,7 @@ retry:
                 isbad = 1;
                 EPRINT((env, DB_STR_A("1064",
         "Page %lu: lowest key on internal page of nonzero length",
-                    "%lu"), (u_long)pgno));
+                    "%lu"), (unsigned long)pgno));
             }
 #endif
             break;
@@ -1061,7 +1061,7 @@ overflow:
                 EPRINT((env,
                         DB_STR_A("1065", "Page %lu: error %lu in fetching overflow item %lu",
                                  "%lu %lu %lu"),
-                        (u_long)pgno, (u_long)ret, (u_long)i));
+                        (unsigned long)pgno, (unsigned long)ret, (unsigned long)i));
             }
             /* In case it got realloc'ed and thus changed. */
             buf2 = p2->data;
@@ -1087,7 +1087,7 @@ overflow:
 
                 isbad = 1;
                 EPRINT((env, DB_STR_A("1066", "Page %lu: out-of-order key at entry %lu", "%lu %lu"),
-                        (u_long)pgno, (u_long)i));
+                        (unsigned long)pgno, (unsigned long)i));
                 /* proceed */
             } else if (cmp == 0) {
                 if (inp[i] != inp[i - adj]) {
@@ -1099,7 +1099,7 @@ overflow:
                     isbad = 1;
                     EPRINT((env,
                             DB_STR_A("1067", "Page %lu: non-dup dup key at entry %lu", "%lu %lu"),
-                            (u_long)pgno, (u_long)i));
+                            (unsigned long)pgno, (unsigned long)i));
                 }
                 /*
                  * If they compared equally, this
@@ -1120,7 +1120,7 @@ overflow:
                             DB_STR_A("1068",
                                      "Page %lu: database with no duplicates has duplicated keys",
                                      "%lu"),
-                            (u_long)pgno));
+                            (unsigned long)pgno));
                 }
 
                 /*
@@ -1224,7 +1224,7 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
         goto err;
     if (p != 0) {
         EPRINT((env, DB_STR_A("1069", "Page %lu: btree metadata page observed twice", "%lu"),
-                (u_long)meta_pgno));
+                (unsigned long)meta_pgno));
         ret = DB_VERIFY_BAD;
         goto err;
     }
@@ -1236,7 +1236,7 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
 
     if (root == 0) {
         EPRINT((env, DB_STR_A("1070", "Page %lu: btree metadata page has no root", "%lu"),
-                (u_long)meta_pgno));
+                (unsigned long)meta_pgno));
         ret = DB_VERIFY_BAD;
         goto err;
     }
@@ -1273,7 +1273,7 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
          */
         if (mip->re_len > 0 && relen > 0 && mip->re_len != relen) {
             EPRINT((env, DB_STR_A("1071", "Page %lu: recno database has bad re_len %lu", "%lu %lu"),
-                    (u_long)meta_pgno, (u_long)relen));
+                    (unsigned long)meta_pgno, (unsigned long)relen));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -1282,14 +1282,14 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
     case P_LDUP:
         EPRINT((env,
                 DB_STR_A("1072", "Page %lu: duplicate tree referenced from metadata page", "%lu"),
-                (u_long)meta_pgno));
+                (unsigned long)meta_pgno));
         ret = DB_VERIFY_BAD;
         break;
     default:
         EPRINT((env,
                 DB_STR_A("1073", "Page %lu: btree root of incorrect type %lu on metadata page",
                          "%lu %lu"),
-                (u_long)meta_pgno, (u_long)rip->type));
+                (unsigned long)meta_pgno, (unsigned long)rip->type));
         ret = DB_VERIFY_BAD;
         break;
     }
@@ -1435,7 +1435,7 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
                             "1074",
                             "Page %lu: unexpected page type %lu found in leaf chain (expected %lu)",
                             "%lu %lu %lu"),
-                        (u_long)pip->pgno, (u_long)pip->type, (u_long)vdp->leaf_type));
+                        (unsigned long)pip->pgno, (unsigned long)pip->type, (unsigned long)vdp->leaf_type));
             }
 
             /*
@@ -1451,7 +1451,7 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
                             "1075",
                             "Page %lu: incorrect next_pgno %lu found in leaf chain (should be %lu)",
                             "%lu %lu %lu"),
-                        (u_long)vdp->prev_pgno, (u_long)vdp->next_pgno, (u_long)pip->pgno));
+                        (unsigned long)vdp->prev_pgno, (unsigned long)vdp->next_pgno, (unsigned long)pip->pgno));
                 }
                 if (pip->prev_pgno != vdp->prev_pgno) {
 bad_prev:
@@ -1462,7 +1462,7 @@ bad_prev:
                             "1076",
                             "Page %lu: incorrect prev_pgno %lu found in leaf chain (should be %lu)",
                             "%lu %lu %lu"),
-                        (u_long)pip->pgno, (u_long)pip->prev_pgno, (u_long)vdp->prev_pgno));
+                        (unsigned long)pip->pgno, (unsigned long)pip->prev_pgno, (unsigned long)vdp->prev_pgno));
                 }
             }
         }
@@ -1497,7 +1497,7 @@ bad_prev:
             if (!flags_isset(flags, DB_ST_IS_RECNO) && !(flags_isset(flags, DB_ST_DUPOK) && !flags_isset(flags, DB_ST_DUPSORT))) {
                 isbad = 1;
                 EPRINT((env, DB_STR_A("1077", "Page %lu: recno leaf page non-recno tree", "%lu"),
-                        (u_long)pgno));
+                        (unsigned long)pgno));
                 goto done;
             }
             goto leaf;
@@ -1508,7 +1508,7 @@ bad_prev:
              */
             isbad = 1;
             EPRINT((env, DB_STR_A("1078", "Page %lu: non-recno leaf page in recno tree", "%lu"),
-                    (u_long)pgno));
+                    (unsigned long)pgno));
             goto done;
         }
 
@@ -1524,7 +1524,7 @@ bad_prev:
             if (!flags_isset(flags, DB_ST_DUPOK)) {
                 isbad = 1;
                 EPRINT((env, DB_STR_A("1079", "Page %lu: duplicates in non-dup btree", "%lu"),
-                        (u_long)pgno));
+                        (unsigned long)pgno));
             } else {
                 /*
                  * We correctly have dups.  If any are off-page,
@@ -1570,7 +1570,7 @@ bad_prev:
                         (env,
                          DB_STR_A("1080", "Page %lu: unsorted duplicate set in sorted-dup database",
                                   "%lu"),
-                         (u_long)pgno));
+                         (unsigned long)pgno));
                 }
             }
         }
@@ -1597,7 +1597,7 @@ bad_prev:
             EPRINT((env,
                     DB_STR_A("1081", "Page %lu: btree or recno page is of inappropriate type %lu",
                              "%lu %lu"),
-                    (u_long)pgno, (u_long)pip->type));
+                    (unsigned long)pgno, (unsigned long)pip->type));
 
         /*
          * We probably lost a leaf page (or more if this was an
@@ -1646,7 +1646,7 @@ bad_prev:
                     EPRINT((
                         env,
                         DB_STR_A("1082", "Page %lu: recno page returned bad re_len %lu", "%lu %lu"),
-                        (u_long)child->pgno, (u_long)child_relen));
+                        (unsigned long)child->pgno, (unsigned long)child_relen));
                 }
                 if (relenp)
                     *relenp = relen;
@@ -1658,7 +1658,7 @@ bad_prev:
                             DB_STR_A("1083",
                                      "Page %lu: record count incorrect: actual %lu, in record %lu",
                                      "%lu %lu %lu"),
-                            (u_long)child->pgno, (u_long)child_nrecs, (u_long)child->nrecs));
+                            (unsigned long)child->pgno, (unsigned long)child_nrecs, (unsigned long)child->nrecs));
                 }
                 nrecs += child_nrecs;
             }
@@ -1667,7 +1667,7 @@ bad_prev:
                 EPRINT((env,
                         DB_STR_A("1084", "Page %lu: recno level incorrect: got %lu, expected %lu",
                                  "%lu %lu %lu"),
-                        (u_long)child->pgno, (u_long)child_level, (u_long)(level - 1)));
+                        (unsigned long)child->pgno, (unsigned long)child_level, (unsigned long)(level - 1)));
             }
         } else if (child->type == V_OVERFLOW) {
             /*
@@ -1703,7 +1703,7 @@ bad_prev:
                         "1085",
                         "Page %lu: overflow page %lu referenced more than twice from internal page",
                         "%lu %lu"),
-                    (u_long)pgno, (u_long)child->pgno));
+                    (unsigned long)pgno, (unsigned long)child->pgno));
             } else
                 for (j = 0; j < child->refcnt; j++)
                     if ((ret = __db_vrfy_ovfl_structure(dbp, vdp, child->pgno, child->tlen,
@@ -1771,7 +1771,7 @@ bad_prev:
                      DB_STR_A("1086",
                               "Page %lu: item %lu has incorrect record count of %lu, should be %lu",
                               "%lu %lu %lu %lu"),
-                     (u_long)pgno, (u_long)i, (u_long)li->nrecs, (u_long)child_nrecs));
+                     (unsigned long)pgno, (unsigned long)i, (unsigned long)li->nrecs, (unsigned long)child_nrecs));
             }
         }
 
@@ -1780,7 +1780,7 @@ bad_prev:
             EPRINT((env,
                     DB_STR_A("1087", "Page %lu: Btree level incorrect: got %lu, expected %lu",
                              "%lu %lu %lu"),
-                    (u_long)li->pgno, (u_long)child_level, (u_long)(level - 1)));
+                    (unsigned long)li->pgno, (unsigned long)child_level, (unsigned long)(level - 1)));
         }
     }
 
@@ -1835,7 +1835,7 @@ done:
             isbad = 1;
             EPRINT((env,
                     DB_STR_A("1088", "Page %lu: internal page is empty and should not be", "%lu"),
-                    (u_long)pgno));
+                    (unsigned long)pgno));
             goto err;
         }
     }
@@ -1880,7 +1880,7 @@ done:
         EPRINT((env,
                 DB_STR_A("1089", "Page %lu: bad record count: has %lu records, claims %lu",
                          "%lu %lu %lu"),
-                (u_long)pgno, (u_long)nrecs, (u_long)pip->rec_cnt));
+                (unsigned long)pgno, (unsigned long)nrecs, (unsigned long)pip->rec_cnt));
     }
 
     if (levelp)
@@ -1894,7 +1894,7 @@ done:
         goto err;
     if (p != 0) {
         isbad = 1;
-        EPRINT((env, DB_STR_A("1090", "Page %lu: linked twice", "%lu"), (u_long)pgno));
+        EPRINT((env, DB_STR_A("1090", "Page %lu: linked twice", "%lu"), (unsigned long)pgno));
     } else if ((ret = __db_vrfy_pgset_inc(pgset, vdp->thread_info, vdp->txn, pgno)) != 0)
         goto err;
 
@@ -1906,7 +1906,7 @@ done:
         if (vdp->next_pgno != PGNO_INVALID) {
             isbad = 1;
             EPRINT((env, DB_STR_A("1091", "Page %lu: unterminated leaf chain", "%lu"),
-                    (u_long)vdp->prev_pgno));
+                    (unsigned long)vdp->prev_pgno));
         }
 
 err:
@@ -2009,13 +2009,13 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
                         DB_STR_A("1092",
                                  "Page %lu: first item on page sorted greater than parent entry",
                                  "%lu"),
-                        (u_long)page_get_pgno(h)));
+                        (unsigned long)page_get_pgno(h)));
                 ret = DB_VERIFY_BAD;
             }
         } else
             EPRINT((env,
                     DB_STR_A("1093", "Page %lu: first item on page had comparison error", "%lu"),
-                    (u_long)page_get_pgno(h)));
+                    (unsigned long)page_get_pgno(h)));
 
         if (dbt.data != lp->data)
             free(dbt.data);
@@ -2043,13 +2043,13 @@ static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL 
                         DB_STR_A("1094",
                                  "Page %lu: last item on page sorted greater than parent entry",
                                  "%lu"),
-                        (u_long)page_get_pgno(h)));
+                        (unsigned long)page_get_pgno(h)));
                 ret = DB_VERIFY_BAD;
             }
         } else
             EPRINT((env,
                     DB_STR_A("1095", "Page %lu: last item on page had comparison error", "%lu"),
-                    (u_long)page_get_pgno(h)));
+                    (unsigned long)page_get_pgno(h)));
 
         if (dbt.data != rp->data)
             free(dbt.data);

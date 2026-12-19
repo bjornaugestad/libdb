@@ -142,7 +142,7 @@ typedef struct _btree {
 
     uint32_t bt_nrecs; /* R: number of records */
     size_t bt_reclen;  /* R: fixed record length */
-    u_char bt_bval;    /* R: delimiting byte/pad character */
+    unsigned char bt_bval;    /* R: delimiting byte/pad character */
 
 /*
  * NB:
@@ -258,15 +258,15 @@ int pflag;
     hash185p = dbp->internal;
     if (hash185p->hdr.version > 2) {
         hash186p = dbp->internal;
-        printf("h_ffactor=%lu\n", (u_long)hash186p->hdr.ffactor);
+        printf("h_ffactor=%lu\n", (unsigned long)hash186p->hdr.ffactor);
         if (hash186p->hdr.lorder != 0)
-            printf("db_lorder=%lu\n", (u_long)hash186p->hdr.lorder);
-        printf("db_pagesize=%lu\n", (u_long)hash186p->hdr.bsize);
+            printf("db_lorder=%lu\n", (unsigned long)hash186p->hdr.lorder);
+        printf("db_pagesize=%lu\n", (unsigned long)hash186p->hdr.bsize);
     } else {
-        printf("h_ffactor=%lu\n", (u_long)hash185p->hdr.ffactor);
+        printf("h_ffactor=%lu\n", (unsigned long)hash185p->hdr.ffactor);
         if (hash185p->hdr.lorder != 0)
-            printf("db_lorder=%lu\n", (u_long)hash185p->hdr.lorder);
-        printf("db_pagesize=%lu\n", (u_long)hash185p->hdr.bsize);
+            printf("db_lorder=%lu\n", (unsigned long)hash185p->hdr.lorder);
+        printf("db_pagesize=%lu\n", (unsigned long)hash185p->hdr.bsize);
     }
     printf("HEADER=END\n");
 }
@@ -284,12 +284,12 @@ int pflag;
     printf("format=%s\n", pflag ? "print" : "bytevalue");
     printf("type=btree\n");
 #ifdef NOT_AVAILABLE_IN_185
-    printf("bt_minkey=%lu\n", (u_long)XXX);
-    printf("bt_maxkey=%lu\n", (u_long)XXX);
+    printf("bt_minkey=%lu\n", (unsigned long)XXX);
+    printf("bt_maxkey=%lu\n", (unsigned long)XXX);
 #endif
     if (btp->bt_lorder != 0)
-        printf("db_lorder=%lu\n", (u_long)btp->bt_lorder);
-    printf("db_pagesize=%lu\n", (u_long)btp->bt_psize);
+        printf("db_lorder=%lu\n", (unsigned long)btp->bt_lorder);
+    printf("db_pagesize=%lu\n", (unsigned long)btp->bt_psize);
     if (!(btp->flags & B_NODUPS))
         printf("duplicates=1\n");
     printf("HEADER=END\n");

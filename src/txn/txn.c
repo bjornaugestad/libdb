@@ -1501,7 +1501,7 @@ int __txn_set_name(DB_TXN *txn, const char *name)
      * operations through the log.
      */
     if (DBENV_LOGGING(env))
-        (void)__log_printf(env, txn, "transaction %#lx named %s", (u_long)txn->txnid, name);
+        (void)__log_printf(env, txn, "transaction %#lx named %s", (unsigned long)txn->txnid, name);
 #endif
 
     ENV_LEAVE(env, ip);
@@ -1993,7 +1993,7 @@ static int __txn_undo(DB_TXN *txn)
         if (ret != 0) {
             __db_err(env, ret,
                      DB_STR_A("4537", "DB_TXN->abort: log undo failed for LSN: %lu %lu", "%lu %lu"),
-                     (u_long)key_lsn.file, (u_long)key_lsn.offset);
+                     (unsigned long)key_lsn.file, (unsigned long)key_lsn.offset);
             goto err;
         }
     }

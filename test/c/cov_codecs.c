@@ -378,7 +378,7 @@ static void getlong()
                  {"99999999999999999999999999", 0},
                  {"-99999999999999999999999999", 0}};
     long lv;
-    u_long ulv;
+    unsigned long ulv;
     size_t i;
     int ret;
 

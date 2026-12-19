@@ -27,13 +27,13 @@ int __repmgr_init_election(ENV *env, uint32_t flags)
 {
     REPMGR_RUNNABLE *th;
     int ret;
-    u_int i, new_size;
+    unsigned int i, new_size;
 
 
     DB_REP *db_rep = env->env_rep_handle;
     if (db_rep->repmgr_status == stopped) {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC,
-                     "ignoring elect thread request %#lx; repmgr is stopped", (u_long)flags));
+                     "ignoring elect thread request %#lx; repmgr is stopped", (unsigned long)flags));
         return 0;
     }
 
@@ -105,7 +105,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
     struct timespec deadline;
     struct timespec failtime, now, repstart_time, target, wait_til;
     db_timeout_t delay_time, response_time, tmp_time;
-    u_long sec, usec;
+    unsigned long sec, usec;
     uint32_t flags;
     int done_repstart, ret, suppress_election;
     enum { ELECTION, REPSTART } action;

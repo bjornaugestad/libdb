@@ -1063,7 +1063,7 @@ struct __db_txn_token {
 struct __db_repmgr_site {
     int eid;
     char *host;
-    u_int port;
+    unsigned int port;
 
 #define	DB_REPMGR_CONNECTED	1
 #define	DB_REPMGR_DISCONNECTED	2
@@ -2338,7 +2338,7 @@ struct __db_env {
     size_t		mp_mmapsize;	/* Maximum file size for mmap */
     int		mp_maxopenfd;	/* Maximum open file descriptors */
     int		mp_maxwrite;	/* Maximum buffers to write */
-    u_int		mp_ncache;	/* Initial number of cache regions */
+    unsigned int		mp_ncache;	/* Initial number of cache regions */
     uint32_t	mp_pagesize;	/* Average page size */
     uint32_t	mp_tablesize;	/* Approximate hash table size */
     uint32_t	mp_mtxcount;	/* Number of mutexs */
@@ -2542,9 +2542,9 @@ struct __db_env {
     int  (*repmgr_local_site) (DB_ENV *, DB_SITE **);
     int  (*repmgr_msg_dispatch) (DB_ENV *, void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t), uint32_t);
     int  (*repmgr_set_ack_policy) (DB_ENV *, int);
-    int  (*repmgr_site) (DB_ENV *, const char *, u_int, DB_SITE**, uint32_t);
+    int  (*repmgr_site) (DB_ENV *, const char *, unsigned int, DB_SITE**, uint32_t);
     int  (*repmgr_site_by_eid) (DB_ENV *, int, DB_SITE**);
-    int  (*repmgr_site_list) (DB_ENV *, u_int *, DB_REPMGR_SITE **);
+    int  (*repmgr_site_list) (DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
     int  (*repmgr_start) (DB_ENV *, int, uint32_t);
     int  (*repmgr_stat) (DB_ENV *, DB_REPMGR_STAT **, uint32_t);
     int  (*repmgr_stat_print) (DB_ENV *, uint32_t);
@@ -2654,11 +2654,11 @@ struct __db_site {
     ENV *env;
     int eid;
     const char *host;
-    u_int port;
+    unsigned int port;
     uint32_t flags;
 
     /* DB_SITE PUBLIC HANDLE LIST BEGIN */
-    int (*get_address) (DB_SITE *, const char **, u_int *);
+    int (*get_address) (DB_SITE *, const char **, unsigned int *);
     int (*get_config) (DB_SITE *, uint32_t, uint32_t *);
     int (*get_eid) (DB_SITE *, int *);
     int (*set_config) (DB_SITE *, uint32_t, uint32_t);
@@ -2969,7 +2969,7 @@ int db_env_set_func_rename (int (*)(const char *, const char *));
 int db_env_set_func_seek (int (*)(int, off_t, int));
 int db_env_set_func_unlink (int (*)(const char *));
 int db_env_set_func_write (ssize_t (*)(int, const void *, size_t));
-int db_env_set_func_yield (int (*)(u_long, u_long));
+int db_env_set_func_yield (int (*)(unsigned long, unsigned long));
 int db_env_create (DB_ENV **, uint32_t);
 char *db_version (int *, int *, int *);
 char *db_full_version (int *, int *, int *, int *, int *);

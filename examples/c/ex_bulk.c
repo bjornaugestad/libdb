@@ -36,7 +36,7 @@ int	bulk_delete_sec(DB_ENV *, DB *, int, int, int *, int *, int);
 int	bulk_fill(DB_ENV *, DB *, int, int, int *, int *, int);
 int	bulk_get(DB_ENV *, DB *, int, int, int, int *, int);
 int	compare_int(DB *, const DBT *, const DBT *);
-DB_ENV	*db_init(char *, char *, u_int);
+DB_ENV	*db_init(char *, char *, unsigned int);
 int	get_first_str(DB *, const DBT *, const DBT *, DBT *);
 int	get_string(const char *, char *, int);
 int	main(int, char *[]);
@@ -62,7 +62,7 @@ main(argc, argv)
     DB_TXN *txnp;
     struct timeval start_time, end_time;
     double secs;
-    u_int cache, pagesize;
+    unsigned int cache, pagesize;
     int biter, ch, count, dups, init, iter, num;
     int ret, rflag, sflag, bulk, delete, pair, verbose;
 
@@ -78,7 +78,7 @@ main(argc, argv)
     while ((ch = getopt(argc, argv, "c:d:i:n:p:vDIRSU")) != EOF)
         switch (ch) {
         case 'c':
-            cache = (u_int)atoi(optarg);
+            cache = (unsigned int)atoi(optarg);
             break;
         case 'd':
             dups = atoi(optarg);
@@ -90,7 +90,7 @@ main(argc, argv)
             num = atoi(optarg);
             break;
         case 'p':
-            pagesize = (u_int)atoi(optarg);
+            pagesize = (unsigned int)atoi(optarg);
             break;
         case 'v':
             verbose = 1;
@@ -773,7 +773,7 @@ compare_int(dbp, a, b)
 DB_ENV *
 db_init(home, prefix, cachesize)
     char *home, *prefix;
-    u_int cachesize;
+    unsigned int cachesize;
 {
     DB_ENV *dbenv;
     int ret;

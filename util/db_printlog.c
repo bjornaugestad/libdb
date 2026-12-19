@@ -402,7 +402,7 @@ DB_DISTAB *dtabp;
     if (version == DB_LOGVERSION_43)
         goto done;
     if (version != DB_LOGVERSION_42) {
-        __db_errx(env, DB_STR_A("5014", "Unknown version %lu", "%lu"), (u_long)version);
+        __db_errx(env, DB_STR_A("5014", "Unknown version %lu", "%lu"), (unsigned long)version);
         ret = EINVAL;
         goto err;
     }
@@ -560,7 +560,7 @@ db_recops op;
      * mixed-hex-and-printable format we use for binary data.
      */
     printf(DB_STR_A("5016", "[%lu][%lu]application specific record: rec: %lu\n", "%lu %lu %lu"),
-           (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)rectype);
+           (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)rectype);
     printf(DB_STR("5017", "\tdata: "));
     for (i = 0; i < dbt->size; i++) {
         ch = ((uint8_t *)dbt->data)[i];
@@ -613,7 +613,7 @@ int lsn_arg(arg, lsnp)
 char *arg;
 DB_LSN *lsnp;
 {
-    u_long uval;
+    unsigned long uval;
     char *p;
 
     /*

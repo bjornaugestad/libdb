@@ -68,7 +68,7 @@ int __db_pgerr(DB *dbp, db_pgno_t pgno, int errval)
      * Guess which has occurred.
      */
     __db_errx(dbp->env, DB_STR_A("0057", "unable to create/retrieve page %lu", "%lu"),
-              (u_long)pgno);
+              (unsigned long)pgno);
     return (__env_panic(dbp->env, errval));
 }
 
@@ -77,7 +77,7 @@ int __db_pgerr(DB *dbp, db_pgno_t pgno, int errval)
  */
 int __db_pgfmt(ENV *env, db_pgno_t pgno)
 {
-    __db_errx(env, DB_STR_A("0058", "page %lu: illegal page type or format", "%lu"), (u_long)pgno);
+    __db_errx(env, DB_STR_A("0058", "page %lu: illegal page type or format", "%lu"), (unsigned long)pgno);
     return (__env_panic(env, EINVAL));
 }
 
@@ -538,7 +538,7 @@ __db_repmsg(const ENV *env, const char *fmt, ...)
  */
 int __db_unknown_flag(ENV *env, char *routine, uint32_t flag)
 {
-    __db_errx(env, DB_STR_A("0093", "%s: Unknown flag: %#x", "%s %#x"), routine, (u_int)flag);
+    __db_errx(env, DB_STR_A("0093", "%s: Unknown flag: %#x", "%s %#x"), routine, (unsigned int)flag);
 
 #ifdef DIAGNOSTIC
     abort();
@@ -717,7 +717,7 @@ int __db_rec_toobig(ENV *env, uint32_t data_len, uint32_t fixed_rec_len)
 {
     __db_errx(env,
               DB_STR_A("0104", "%lu larger than database's maximum record length %lu", "%lu %lu"),
-              (u_long)data_len, (u_long)fixed_rec_len);
+              (unsigned long)data_len, (unsigned long)fixed_rec_len);
     return EINVAL;
 }
 
@@ -731,7 +731,7 @@ int __db_rec_repl(ENV *env, uint32_t data_size, uint32_t data_dlen)
                        "Record length error: "
                        "replacement length %lu differs from replaced length %lu",
                        "%lu %lu"),
-              (u_long)data_size, (u_long)data_dlen);
+              (unsigned long)data_size, (unsigned long)data_dlen);
     return EINVAL;
 }
 
@@ -789,9 +789,9 @@ int __dbc_logging(DBC *dbc)
         if (0) {
 err:
             __db_errx(env, DB_STR_A("0108", "Rep: flags 0x%lx msg_th %lu", "%lx %lu"),
-                      (u_long)rep->flags, (u_long)rep->msg_th);
+                      (unsigned long)rep->flags, (unsigned long)rep->msg_th);
             __db_errx(env, DB_STR_A("0109", "Rep: handle %lu, opcnt %lu", "%lu %lu"),
-                      (u_long)rep->handle_cnt, (u_long)rep->op_cnt);
+                      (unsigned long)rep->handle_cnt, (unsigned long)rep->op_cnt);
             abort();
             /* NOTREACHED */
         }
@@ -809,8 +809,8 @@ int __db_check_lsn(ENV *env, DB_LSN *lsn, DB_LSN *prev)
     __db_errx(env,
               DB_STR_A("0110", "Log sequence error: page LSN %lu %lu; previous LSN %lu %lu",
                        "%lu %lu %lu %lu"),
-              (u_long)(lsn)->file, (u_long)(lsn)->offset, (u_long)(prev)->file,
-              (u_long)(prev)->offset);
+              (unsigned long)(lsn)->file, (unsigned long)(lsn)->offset, (unsigned long)(prev)->file,
+              (unsigned long)(prev)->offset);
     return EINVAL;
 }
 
@@ -829,7 +829,7 @@ int __db_rdonly(const ENV *env, const char *name)
 int __db_space_err(const DB *dbp)
 {
     __db_errx(dbp->env, DB_STR_A("0112", "%s: file limited to %lu pages", "%s %lu"), dbp->fname,
-              (u_long)dbp->mpf->mfp->maxpgno);
+              (unsigned long)dbp->mpf->mfp->maxpgno);
     return ENOSPC;
 }
 

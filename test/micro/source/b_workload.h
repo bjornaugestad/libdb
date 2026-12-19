@@ -42,7 +42,7 @@
             (void)snprintf(kbuf, sizeof(kbuf), "%10d", rand());                                    \
         } else {                                                                                   \
             /* TODO: Not sure of the best approach here. */                                        \
-            (void)snprintf(key.data, config->ksize, "%10lu", (u_long)i);                           \
+            (void)snprintf(key.data, config->ksize, "%10lu", (unsigned long)i);                           \
         }                                                                                          \
     } while (0)
 

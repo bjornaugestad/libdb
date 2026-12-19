@@ -49,7 +49,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
             __db_msg(env,
                      DB_STR_A("0130", "fileops: read %s: %lu bytes at offset %lu", "%s %lu %lu"),
-                     fhp->name, (u_long)io_len, (u_long)offset);
+                     fhp->name, (unsigned long)io_len, (unsigned long)offset);
 
         LAST_PANIC_CHECK_BEFORE_IO(env);
         nio = DB_GLOBAL(gl_j_pread) != NULL ? DB_GLOBAL(gl_j_pread)(fhp->fd, buf, io_len, offset)
@@ -68,7 +68,7 @@ int __os_io(ENV *env, int op, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, uint3
         if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
             __db_msg(env,
                      DB_STR_A("0131", "fileops: write %s: %lu bytes at offset %lu", "%s %lu %lu"),
-                     fhp->name, (u_long)io_len, (u_long)offset);
+                     fhp->name, (unsigned long)io_len, (unsigned long)offset);
 
         LAST_PANIC_CHECK_BEFORE_IO(env);
 #ifdef HAVE_DST
@@ -164,7 +164,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
 #endif
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0132", "fileops: read %s: %lu bytes", "%s %lu"), fhp->name,
-                 (u_long)len);
+                 (unsigned long)len);
 
     if (DB_GLOBAL(gl_j_read) != NULL) {
         *nrp = len;
@@ -172,7 +172,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
         if (DB_GLOBAL(gl_j_read)(fhp->fd, addr, len) != (ssize_t)len) {
             ret = errno;
             __db_syserr(env, ret, DB_STR_A("0133", "read: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(addr),
-                        (u_long)len);
+                        (unsigned long)len);
         }
         return ret;
     }
@@ -186,7 +186,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
     *nrp = (size_t)(taddr - (uint8_t *)addr);
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0134", "read: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(taddr),
-                    (u_long)len - offset);
+                    (unsigned long)len - offset);
     }
     return ret;
 }
@@ -226,7 +226,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 #endif
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0135", "fileops: write %s: %lu bytes", "%s %lu"), fhp->name,
-                 (u_long)len);
+                 (unsigned long)len);
 
 #if defined(HAVE_FILESYSTEM_NOTZERO) && defined(DIAGNOSTIC)
     if (__os_fs_notzero()) {
@@ -244,7 +244,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
         if (DB_GLOBAL(gl_j_write)(fhp->fd, addr, len) != (ssize_t)len) {
             ret = errno;
             __db_syserr(env, ret, DB_STR_A("0136", "write: %#lx, %lu", "%#lx %lu"),
-                        P_TO_ULONG(addr), (u_long)len);
+                        P_TO_ULONG(addr), (unsigned long)len);
 
             DB_EVENT(env, DB_EVENT_WRITE_FAILED, NULL);
         }
@@ -260,7 +260,7 @@ int __os_physwrite(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
     *nwp = len;
     if (ret != 0) {
         __db_syserr(env, ret, DB_STR_A("0137", "write: %#lx, %lu", "%#lx %lu"), P_TO_ULONG(taddr),
-                    (u_long)len - offset);
+                    (unsigned long)len - offset);
 
         DB_EVENT(env, DB_EVENT_WRITE_FAILED, NULL);
     }

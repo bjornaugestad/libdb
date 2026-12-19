@@ -137,11 +137,11 @@ typedef SH_TAILQ_HEAD(__hash_head) DB_HASHTAB;
 #define DB_ALIGN8
 
 /*
- * Print an address as a u_long (a u_long is the largest type we can print
+ * Print an address as a unsigned long (a unsigned long is the largest type we can print
  * portably).  Most 64-bit systems have made longs 64-bits, so this should
  * work.
  */
-#define	P_TO_ULONG(p)	((u_long)(uintptr_t)(p))
+#define	P_TO_ULONG(p)	((unsigned long)(uintptr_t)(p))
 
 /*
  * Convert a pointer to an integral value.
@@ -382,10 +382,10 @@ typedef struct __db_msgbuf {
     DB_MSGBUF_FLUSH(env, &__mb);				\
 } while (0)
 
-#define	STAT_HEX(msg, v) __db_msg(env, "%#lx\t%s", (u_long)(v), msg)
+#define	STAT_HEX(msg, v) __db_msg(env, "%#lx\t%s", (unsigned long)(v), msg)
 #define	STAT_ISSET(msg, p) __db_msg(env, "%sSet\t%s", (p) == NULL ? "!" : " ", msg)
 #define	STAT_LONG(msg, v) __db_msg(env, "%ld\t%s", (long)(v), msg)
-#define	STAT_LSN(msg, lsnp) __db_msg(env, "%lu/%lu\t%s", (u_long)(lsnp)->file, (u_long)(lsnp)->offset, msg)
+#define	STAT_LSN(msg, lsnp) __db_msg(env, "%lu/%lu\t%s", (unsigned long)(lsnp)->file, (unsigned long)(lsnp)->offset, msg)
 #define	STAT_POINTER(msg, v) __db_msg(env, "%#lx\t%s", P_TO_ULONG(v), msg)
 
 #define	STAT_STRING(msg, p) do {					\
@@ -393,7 +393,7 @@ typedef struct __db_msgbuf {
     __db_msg(env, "%s\t%s", __p == NULL ? "!Set" : __p, msg);	\
 } while (0)
 
-#define	STAT_ULONG(msg, v) __db_msg(env, "%lu\t%s", (u_long)(v), msg)
+#define	STAT_ULONG(msg, v) __db_msg(env, "%lu\t%s", (unsigned long)(v), msg)
 
 /*
  * The following macros are used to control how error and message strings are

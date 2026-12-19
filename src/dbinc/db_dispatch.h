@@ -64,7 +64,7 @@ struct __db_txnhead {
         uint32_t txn_min;
         uint32_t txn_max;
     } *gen_array; /* Array of txnids associated with a gen. */
-    u_int nslots;
+    unsigned int nslots;
     LIST_HEAD(__db_headlink, __db_txnlist) head[1];
 };
 

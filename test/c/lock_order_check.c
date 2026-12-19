@@ -94,7 +94,7 @@ static void workload(uint32_t nparts)
     char home[64];
     int i, k, v;
 
-    (void)snprintf(home, sizeof(home), "%s_%lu", HOME_PREFIX, (u_long)nparts);
+    (void)snprintf(home, sizeof(home), "%s_%lu", HOME_PREFIX, (unsigned long)nparts);
     {
         char cmd[256];
         (void)snprintf(cmd, sizeof(cmd), "find %s -type f -delete 2>/dev/null; mkdir -p %s", home,

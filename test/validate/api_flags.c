@@ -16,7 +16,7 @@
 typedef struct {
     char	*name;			/* API name */
 
-    u_int	used_mask;		/* Bits used. */
+    unsigned int	used_mask;		/* Bits used. */
 } API;
 API	**api_list, **api_end;
 
@@ -26,7 +26,7 @@ typedef struct {
     int	api_cnt;		/* APIs that use this flag. */
     API	**api, **api_end;
 
-    u_int	value;			/* Bit value */
+    unsigned int	value;			/* Bit value */
     int	pinned;			/* Value was pinned via __PIN= */
 } FLAG;
 FLAG	**flag_list, **flag_end;
@@ -34,8 +34,8 @@ FLAG	**flag_list, **flag_end;
 int	verbose;
 char	*progname;
 
-int	add_entry(char *, char *, u_int);
-void	define_print(char *, u_int);
+int	add_entry(char *, char *, unsigned int);
+void	define_print(char *, unsigned int);
 void	dump_api(void);
 void	dump_flags(void);
 int	flag_cmp_alpha(const void *, const void *);
@@ -131,7 +131,7 @@ parse()
          */
         if (isspace(buf[0])) {
             char *flag, *extra;
-            u_int pin;
+            unsigned int pin;
 
             if ((flag = strtok(buf, " \t")) == NULL || *flag == '#')
                 continue;
@@ -154,7 +154,7 @@ parse()
                 if (strncmp(extra,
                     "__PIN=", sizeof("__PIN=") - 1) != 0)
                     goto format;
-                pin = (u_int)strtoul(
+                pin = (unsigned int)strtoul(
                     extra + sizeof("__PIN=") - 1, NULL, 0);
                 if (pin == 0)
                     goto format;
@@ -186,11 +186,11 @@ format:	fprintf(stderr, "%s: format error: line %d\n", progname, lc);
 }
 
 int
-add_entry(char *api_name, char *flag_name, u_int pin)
+add_entry(char *api_name, char *flag_name, unsigned int pin)
 {
     FLAG **fpp, *fp;
     API **app, *ap, **p;
-    u_int cnt;
+    unsigned int cnt;
 
     /* Search for this api's API structure. */
     for (app = api_list;
@@ -200,12 +200,12 @@ add_entry(char *api_name, char *flag_name, u_int pin)
 
     /* Allocate new space in the API array if necessary. */
     if (app == NULL || app == api_end) {
-        cnt = app == NULL ? 100 : (u_int)(api_end - api_list) + 100;
+        cnt = app == NULL ? 100 : (unsigned int)(api_end - api_list) + 100;
         if ((api_list = realloc(api_list, sizeof(API *) * cnt)) == NULL)
             return (syserr());
         api_end = api_list + cnt;
         app = api_list + (cnt - 100);
-        memset(app, 0, (u_int)(api_end - app) * sizeof(API *));
+        memset(app, 0, (unsigned int)(api_end - app) * sizeof(API *));
     }
 
     /* Allocate a new API structure and fill in the name if necessary. */
@@ -235,13 +235,13 @@ add_entry(char *api_name, char *flag_name, u_int pin)
 
     /* Realloc space in the FLAG array if necessary. */
     if (fpp == NULL || fpp == flag_end) {
-        cnt = fpp == NULL ? 100 : (u_int)(flag_end - flag_list) + 100;
+        cnt = fpp == NULL ? 100 : (unsigned int)(flag_end - flag_list) + 100;
         if ((flag_list =
             realloc(flag_list, sizeof(FLAG *) * cnt)) == NULL)
             return (syserr());
         flag_end = flag_list + cnt;
         fpp = flag_list + (cnt - 100);
-        memset(fpp, 0, (u_int)(flag_end - fpp) * sizeof(FLAG *));
+        memset(fpp, 0, (unsigned int)(flag_end - fpp) * sizeof(FLAG *));
     }
 
     /* Allocate a new FLAG structure and fill in the name if necessary. */
@@ -269,12 +269,12 @@ add_entry(char *api_name, char *flag_name, u_int pin)
 
     /* Realloc space in the FLAG's API array if necessary. */
     if (p == NULL || p == fp->api_end) {
-        cnt = p == NULL ? 20 : (u_int)(fp->api_end - fp->api) + 20;
+        cnt = p == NULL ? 20 : (unsigned int)(fp->api_end - fp->api) + 20;
         if ((fp->api = realloc(fp->api, sizeof(API *) * cnt)) == NULL)
             return (syserr());
         fp->api_end = fp->api + cnt;
         p = fp->api + (cnt - 20);
-        memset(p, 0, (u_int)(fp->api_end - fp->api) * sizeof(API *));
+        memset(p, 0, (unsigned int)(fp->api_end - fp->api) * sizeof(API *));
     }
     *p = ap;
 
@@ -341,11 +341,11 @@ generate_flags()
 {
     FLAG **fpp;
     API **api;
-    u_int mask;
+    unsigned int mask;
 
     /* Sort the FLAGS array by reference count, in reverse order. */
     qsort(flag_list,
-        (u_int)(flag_end - flag_list), sizeof(FLAG *), flag_cmp_api_cnt);
+        (unsigned int)(flag_end - flag_list), sizeof(FLAG *), flag_cmp_api_cnt);
 
     /*
      * Reserve every pinned flag's fixed bit in each API that uses it,
@@ -453,7 +453,7 @@ print_flag_value()
 
     /* Sort the FLAGS array in alphabetical order. */
     qsort(flag_list,
-        (u_int)(flag_end - flag_list), sizeof(FLAG *), flag_cmp_alpha);
+        (unsigned int)(flag_end - flag_list), sizeof(FLAG *), flag_cmp_alpha);
 
     /* Output each flag's value. */
     for (fpp = flag_list; *fpp != NULL; ++fpp)
@@ -461,7 +461,7 @@ print_flag_value()
 }
 
 void
-define_print(char *name, u_int value)
+define_print(char *name, unsigned int value)
 {
     char *sep;
 

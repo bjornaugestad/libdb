@@ -157,14 +157,14 @@ int __qam_metachk(DB *dbp, const char *name, QMETA *qmeta)
     case 2:
         __db_errx(env,
                   DB_STR_A("1137", "%s: queue version %lu requires a version upgrade", "%s %lu"),
-                  name, (u_long)vers);
+                  name, (unsigned long)vers);
         return DB_OLD_VERSION;
     case 3:
     case 4:
         break;
     default:
         __db_errx(env, DB_STR_A("1138", "%s: unsupported qam version: %lu", "%s %lu"), name,
-                  (u_long)vers);
+                  (unsigned long)vers);
         return EINVAL;
     }
 
@@ -228,7 +228,7 @@ static int __qam_init_meta(DB *dbp, QMETA *meta)
     if (QAM_RECNO_PER_PAGE(dbp) < 1) {
         __db_errx(env,
                   DB_STR_A("1139", "Record size of %lu too large for page size of %lu", "%lu %lu"),
-                  (u_long)t->re_len, (u_long)dbp->pgsize);
+                  (unsigned long)t->re_len, (unsigned long)dbp->pgsize);
         return EINVAL;
     }
 

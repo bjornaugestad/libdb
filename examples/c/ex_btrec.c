@@ -110,7 +110,7 @@ ex_btrec()
         goto err1;
     }
     printf("%s: database contains %lu records\n",
-        progname, (u_long)statp->bt_ndata);
+        progname, (unsigned long)statp->bt_ndata);
     free(statp);
 
     /* Acquire a cursor for the database. */
@@ -163,7 +163,7 @@ get_err:		dbp->err(dbp, ret, "DBcursor->get");
             if (ret != DB_NOTFOUND && ret != DB_KEYEMPTY)
                 goto err2;
         } else
-            printf("retrieved recno: %lu\n", (u_long)recno);
+            printf("retrieved recno: %lu\n", (unsigned long)recno);
 
         /* Reset the data DBT. */
         memset(&data, 0, sizeof(data));

@@ -213,21 +213,21 @@ char *argv[];
      * Insert HTML in-line to make the output prettier -- ugly, but easy.
      */
     printf("# workload test: %s: %s<br>%lu ops", conf.ts, workload_str(conf.workload),
-           (u_long)conf.pcount);
+           (unsigned long)conf.pcount);
     if (conf.ksize != 0)
-        printf(", key size: %lu", (u_long)conf.ksize);
+        printf(", key size: %lu", (unsigned long)conf.ksize);
     if (conf.dsize != 0)
-        printf(", data size: %lu", (u_long)conf.dsize);
+        printf(", data size: %lu", (unsigned long)conf.dsize);
     if (conf.pagesz != 0)
-        printf(", page size: %lu", (u_long)conf.pagesz);
+        printf(", page size: %lu", (unsigned long)conf.pagesz);
     else
         printf(", page size: default");
     if (conf.cachesz != 0)
-        printf(", cache size: %lu", (u_long)conf.cachesz);
+        printf(", cache size: %lu", (unsigned long)conf.cachesz);
     else
         printf(", cache size: default");
     printf(", %s keys", conf.orderedkeys == 1 ? "ordered" : "unordered");
-    printf(", num dups: %lu", (u_long)conf.num_dups);
+    printf(", num dups: %lu", (unsigned long)conf.num_dups);
     printf("\n");
 
     if (conf.workload != T_MIXED) {
@@ -404,20 +404,20 @@ CONFIG *config;
     printf("\tworkload type: %d\n", (int)config->workload);
     printf("\tdatabase type: %s\n", config->ts);
     if (config->cachesz != 0)
-        printf("\tcache size: %lu\n", (u_long)config->cachesz);
+        printf("\tcache size: %lu\n", (unsigned long)config->cachesz);
     if (config->pagesz != 0)
-        printf("\tdatabase page size: %lu\n", (u_long)config->pagesz);
-    printf("\tput element count: %lu\n", (u_long)config->pcount);
+        printf("\tdatabase page size: %lu\n", (unsigned long)config->pagesz);
+    printf("\tput element count: %lu\n", (unsigned long)config->pcount);
     if (is_get_workload(config->workload) == 0)
-        printf("\tget element count: %lu\n", (u_long)config->gcount);
+        printf("\tget element count: %lu\n", (unsigned long)config->gcount);
     if (config->orderedkeys)
         printf("\tInserting items in order\n");
     else if (config->ksize == 0)
         printf("\tInserting keys with size 10\n");
     else
-        printf("\tInserting keys with size: %lu\n", (u_long)config->ksize);
+        printf("\tInserting keys with size: %lu\n", (unsigned long)config->ksize);
 
-    printf("\tInserting data elements size: %lu\n", (u_long)config->dsize);
+    printf("\tInserting data elements size: %lu\n", (unsigned long)config->dsize);
 
     if (is_del_workload(config->workload) == 0) {
         if (config->cursor_del)
@@ -429,25 +429,25 @@ CONFIG *config;
 
     if (is_put_workload(config->workload) == 0)
         printf("%s Time spent inserting (%lu) (%s) items: %lu/%lu\n",
-               config->message[0] == '\0' ? "" : config->message, (u_long)config->pcount,
-               config->ts, (u_long)config->put_time.tv_sec, config->put_time.tv_nsec);
+               config->message[0] == '\0' ? "" : config->message, (unsigned long)config->pcount,
+               config->ts, (unsigned long)config->put_time.tv_sec, config->put_time.tv_nsec);
 
     if (is_get_workload(config->workload) == 0)
         printf("%s Time spent getting (%lu) (%s) items: %lu/%lu\n",
                config->message[0] == '\0' ? "" : config->message,
-               (u_long)config->pcount * ((config->gcount == 0) ? 1 : config->gcount), config->ts,
-               (u_long)config->get_time.tv_sec, config->get_time.tv_nsec);
+               (unsigned long)config->pcount * ((config->gcount == 0) ? 1 : config->gcount), config->ts,
+               (unsigned long)config->get_time.tv_sec, config->get_time.tv_nsec);
 
     if (is_del_workload(config->workload) == 0)
         printf("%s Time spent deleting (%lu) (%s) items: %lu/%lu\n",
-               config->message[0] == '\0' ? "" : config->message, (u_long)config->pcount,
-               config->ts, (u_long)config->del_time.tv_sec, config->del_time.tv_nsec);
+               config->message[0] == '\0' ? "" : config->message, (unsigned long)config->pcount,
+               config->ts, (unsigned long)config->del_time.tv_sec, config->del_time.tv_nsec);
 
     (void)snprintf(path, sizeof(path), "%s%c%s", TESTDIR, PATH_SEPARATOR[0], TESTFILE);
     if (stat(path, &fstat) == 0) {
         printf("%s Size of db file (%s): %lu K\n",
                config->message[0] == '\0' ? "" : config->message, config->ts,
-               (u_long)fstat.st_size / 1024);
+               (unsigned long)fstat.st_size / 1024);
     }
 
     if (config->type == DB_HASH) {

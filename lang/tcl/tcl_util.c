@@ -97,9 +97,9 @@ bdb_RandCommand(interp, objc, objv)
         if ((result =
             Tcl_GetIntFromObj(interp, objv[2], &lo)) == TCL_OK) {
 #ifdef	HAVE_RANDOM
-            srandom((u_int)lo);
+            srandom((unsigned int)lo);
 #else
-            srand((u_int)lo);
+            srand((unsigned int)lo);
 #endif
             res = Tcl_NewIntObj(0);
         }

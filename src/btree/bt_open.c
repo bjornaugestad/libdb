@@ -84,7 +84,7 @@ int __bam_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attr
         __db_errx(
             dbp->env,
             DB_STR_A("1007", "bt_minkey value of %lu too high for page size of %lu", "%lu %lu"),
-            (u_long)t->bt_minkey, (u_long)dbp->pgsize);
+            (unsigned long)t->bt_minkey, (unsigned long)dbp->pgsize);
         return EINVAL;
     }
 
@@ -110,14 +110,14 @@ int __bam_metachk(DB *dbp, const char *name, BTMETA *btm)
     case 7:
         __db_errx(env,
                   DB_STR_A("1008", "%s: btree version %lu requires a version upgrade", "%s %lu"),
-                  name, (u_long)vers);
+                  name, (unsigned long)vers);
         return DB_OLD_VERSION;
     case 8:
     case 9:
         break;
     default:
         __db_errx(env, DB_STR_A("1009", "%s: unsupported btree version: %lu", "%s %lu"), name,
-                  (u_long)vers);
+                  (unsigned long)vers);
         return EINVAL;
     }
 

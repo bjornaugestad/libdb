@@ -24,7 +24,7 @@ static int bad_callback_method(DB_CHANNEL *, const char *);
 static void copy_body(uint8_t *, REPMGR_IOVECS *);
 static int establish_connection(ENV *, int, REPMGR_CONNECTION **);
 static int get_channel_connection(CHANNEL *, REPMGR_CONNECTION **);
-static int init_dbsite(ENV *, int, const char *, u_int, DB_SITE **);
+static int init_dbsite(ENV *, int, const char *, unsigned int, DB_SITE **);
 static int join_group_at_site(ENV *, repmgr_netaddr_t *);
 static int kick_blockers(ENV *, REPMGR_CONNECTION *, void *);
 static int make_request_conn __P((ENV *, repmgr_netaddr_t *, REPMGR_CONNECTION **));
@@ -40,19 +40,19 @@ static int repmgr_only(ENV *, const char *);
 static int __repmgr_restart(ENV *, int, uint32_t);
 static int __repmgr_remove_site(DB_SITE *);
 static int __repmgr_remove_site_pp(DB_SITE *);
-static int __repmgr_start_msg_threads(ENV *, u_int);
+static int __repmgr_start_msg_threads(ENV *, unsigned int);
 static int request_self(ENV *, DBT *, uint32_t, DBT *, uint32_t);
 static int response_complete(ENV *, void *);
 static int send_msg_conn(ENV *, REPMGR_CONNECTION *, DBT *, uint32_t);
 static int send_msg_self(ENV *, REPMGR_IOVECS *, uint32_t);
-static int site_by_addr(ENV *, const char *, u_int, DB_SITE **);
+static int site_by_addr(ENV *, const char *, unsigned int, DB_SITE **);
 
 int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
 {
     REPMGR_SITE *me, *site;
     DB_THREAD_INFO *ip;
     int first, is_listener, locked, min, need_masterseek, ret, start_master;
-    u_int i, n;
+    unsigned int i, n;
 
     ENV *env = dbenv->env;
     DB_REP *db_rep = env->env_rep_handle;
@@ -327,7 +327,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         STAT(rep->mstat.st_max_elect_threads = ELECT_THREADS_ALLOC);
 
         {
-            size_t alloc_num = (u_int)nthreads;
+            size_t alloc_num = (unsigned int)nthreads;
             size_t alloc_size = sizeof(REPMGR_RUNNABLE *);
             if (alloc_num == 0 || alloc_size == 0)
                 alloc_num = alloc_size = 1;
@@ -340,10 +340,10 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         }
         if (ret != 0)
             goto err;
-        db_rep->athreads = (u_int)nthreads;
+        db_rep->athreads = (unsigned int)nthreads;
 
         db_rep->nthreads = 0;
-        ret = __repmgr_start_msg_threads(env, (u_int)nthreads);
+        ret = __repmgr_start_msg_threads(env, (unsigned int)nthreads);
         if (ret != 0)
             goto err;
 
@@ -415,7 +415,7 @@ int __repmgr_valid_config(ENV *env, uint32_t flags)
  *
  * Caller must hold mutex.
  */
-static int __repmgr_start_msg_threads(ENV *env, u_int n)
+static int __repmgr_start_msg_threads(ENV *env, unsigned int n)
 {
     REPMGR_RUNNABLE *messenger;
     int ret;
@@ -451,7 +451,7 @@ static int __repmgr_start_msg_threads(ENV *env, u_int n)
 static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
 {
     int locked, ret, t_ret;
-    u_int delta, i, min, nth;
+    unsigned int delta, i, min, nth;
 
     REPMGR_RUNNABLE **th = NULL;
     locked = FALSE;
@@ -482,7 +482,7 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
 
     if (nthreads == 0)
         return 0;
-    nth = (u_int)nthreads;
+    nth = (unsigned int)nthreads;
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
     min = RESERVED_MSG_TH(env) + db_rep->non_rep_th;
@@ -648,7 +648,7 @@ int __repmgr_start_selector(ENV *env)
 int __repmgr_close(ENV *env)
 {
     REPMGR_SITE *site;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     int ret = 0;
@@ -676,7 +676,7 @@ int __repmgr_stop(ENV *env)
 {
     REPMGR_SITE *site;
     int ret, t_ret;
-    u_int i;
+    unsigned int i;
 
     ret = 0;
     DB_REP *db_rep = env->env_rep_handle;
@@ -850,7 +850,7 @@ static int __repmgr_await_threads(ENV *env)
     REPMGR_RUNNABLE *th;
     REPMGR_SITE *site;
     int ret, t_ret;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     ret = 0;
@@ -922,7 +922,7 @@ int __repmgr_local_site(DB_ENV *dbenv, DB_SITE **sitep)
     return (__repmgr_site_by_eid(dbenv, db_rep->self_eid, sitep));
 }
 
-static int addr_chk(const ENV *env, const char *host, u_int port)
+static int addr_chk(const ENV *env, const char *host, unsigned int port)
 {
     if (host == NULL || host[0] == '\0') {
         __db_errx(env, DB_STR("3648", "repmgr_site: a host name is required"));
@@ -1028,7 +1028,7 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
              * index; save the number of slots allocated as "cnt."
              */
             {
-                size_t alloc_num = (u_int)cur_eid + 1;
+                size_t alloc_num = (unsigned int)cur_eid + 1;
                 size_t alloc_size = sizeof(REPMGR_CONNECTION *);
                 if (alloc_num == 0 || alloc_size == 0)
                     alloc_num = alloc_size = 1;
@@ -1041,7 +1041,7 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
             }
             if (ret != 0)
                 goto err;
-            channel->c.conns.cnt = (u_int)cur_eid + 1;
+            channel->c.conns.cnt = (unsigned int)cur_eid + 1;
             channel->c.conns.array[cur_eid] = conn;
         }
     }
@@ -1080,7 +1080,7 @@ static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
     if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
-    if ((u_int)eid >= rep->site_cnt) {
+    if ((unsigned int)eid >= rep->site_cnt) {
         ret = DB_NOTFOUND;
         goto err;
     }
@@ -1392,22 +1392,22 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
         return DB_REP_UNAVAIL;
 
     LOCK_MUTEX(channel->c.conns.mutex);
-    if ((u_int)eid >= channel->c.conns.cnt) {
+    if ((unsigned int)eid >= channel->c.conns.cnt) {
         /*
          * Allocate an array big enough such that `eid' is a valid
          * index; initialize the newly allocated (tail) portion.
          */
         RPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "Grow master-channel array to accommodate EID %d", eid));
-        ret = __os_realloc(env, sizeof(REPMGR_CONNECTION *) * ((u_int)eid + 1),
+        ret = __os_realloc(env, sizeof(REPMGR_CONNECTION *) * ((unsigned int)eid + 1),
                                 &channel->c.conns.array);
         if (ret != 0)
             goto out;
         memset(&channel->c.conns.array[channel->c.conns.cnt], 0,
-               sizeof(REPMGR_CONNECTION *) * (((u_int)eid + 1) - channel->c.conns.cnt));
-        channel->c.conns.cnt = (u_int)eid + 1;
+               sizeof(REPMGR_CONNECTION *) * (((unsigned int)eid + 1) - channel->c.conns.cnt));
+        channel->c.conns.cnt = (unsigned int)eid + 1;
     }
-    DB_ASSERT(env, (u_int)eid < channel->c.conns.cnt);
+    DB_ASSERT(env, (unsigned int)eid < channel->c.conns.cnt);
 
     if ((conn = channel->c.conns.array[eid]) == NULL) {
         ret = establish_connection(env, eid, &conn);
@@ -1922,8 +1922,8 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
          * course for the actual data itself, not including any
          * padding.
          */
-        *--bulk_ptr = htonl((u_long)offset);
-        *--bulk_ptr = htonl((u_long)sz);
+        *--bulk_ptr = htonl((unsigned long)offset);
+        *--bulk_ptr = htonl((unsigned long)sz);
 
         __repmgr_add_dbt(iovecs, &msg[i]);
         offset += sz;
@@ -2048,7 +2048,7 @@ int __repmgr_join_group(ENV *env)
 {
     REPMGR_SITE *site;
     repmgr_netaddr_t addr;
-    u_int i;
+    unsigned int i;
     int pass, ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -2172,7 +2172,7 @@ retry:
             gen = fwd.gen;
             RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                          "will retry join request at forwarded master %s, gen %lu",
-                         __repmgr_format_addr_loc(addrp, addr_buf), (u_long)gen));
+                         __repmgr_format_addr_loc(addrp, addr_buf), (unsigned long)gen));
             free(response_buf);
             response_buf = NULL;
             goto retry;
@@ -2319,7 +2319,7 @@ err:
     return ret;
 }
 
-int __repmgr_site(DB_ENV *dbenv, const char *host, u_int port, DB_SITE **sitep, uint32_t flags)
+int __repmgr_site(DB_ENV *dbenv, const char *host, unsigned int port, DB_SITE **sitep, uint32_t flags)
 {
     int ret;
 
@@ -2330,7 +2330,7 @@ int __repmgr_site(DB_ENV *dbenv, const char *host, u_int port, DB_SITE **sitep, 
     return ret;
 }
 
-static int site_by_addr(ENV *env, const char *host, u_int port, DB_SITE **sitep)
+static int site_by_addr(ENV *env, const char *host, unsigned int port, DB_SITE **sitep)
 {
     DB_THREAD_INFO *ip;
     DB_SITE *dbsite;
@@ -2396,7 +2396,7 @@ int __repmgr_site_by_eid(DB_ENV *dbenv, int eid, DB_SITE **sitep)
     return 0;
 }
 
-static int init_dbsite(ENV *env, int eid, const char *host, u_int port, DB_SITE **sitep)
+static int init_dbsite(ENV *env, int eid, const char *host, unsigned int port, DB_SITE **sitep)
 {
     DB_SITE *dbsite;
     int ret;
@@ -2426,7 +2426,7 @@ static int init_dbsite(ENV *env, int eid, const char *host, u_int port, DB_SITE 
     return 0;
 }
 
-int __repmgr_get_site_address(DB_SITE *dbsite, const char **hostp, u_int *port)
+int __repmgr_get_site_address(DB_SITE *dbsite, const char **hostp, unsigned int *port)
 {
     if (hostp != NULL)
         *hostp = dbsite->host;

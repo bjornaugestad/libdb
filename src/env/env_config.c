@@ -317,9 +317,9 @@ static int __config_parse(ENV *env, char *s, int lc)
 {
     DB_ENV *dbenv;
     DB_SITE *site;
-    u_long uv1, uv2;
+    unsigned long uv1, uv2;
     long lv1, lv2;
-    u_int port;
+    unsigned int port;
     int i, nf, onoff, bad, ret, t_ret;
     char *argv[CFG_SLOTS];
     const CFG_DESC *desc;
@@ -358,7 +358,7 @@ format:
             ret = ((CFG_FUNC_LONG)desc->func)(dbenv, lv1);
             break;
 
-        case CFG_UINT: /* <command> <uint> */
+        case CFG_UINT: /* <command> <unsigned int> */
             if (nf != 2)
                 goto format;
             CFG_GET_UINT(argv[1], &uv1);
@@ -454,7 +454,7 @@ format:
         if (nf < 3 || (nf % 2) == 0)
             goto format;
         CFG_GET_UINT(argv[2], &uv2);
-        port = (u_int)uv2;
+        port = (unsigned int)uv2;
 
         ret = __repmgr_site(dbenv, argv[1], port, &site, 0);
         if (ret != 0)

@@ -32,7 +32,7 @@ typedef struct __db_globals {
 
     int gl_uid_init; /* srand set in UID generator */
 
-    u_long gl_rand_next; /* rand/srand value */
+    unsigned long gl_rand_next; /* rand/srand value */
 
     uint32_t gl_fid_serial; /* file id counter */
 
@@ -67,7 +67,7 @@ typedef struct __db_globals {
     int (*gl_j_seek)(int, off_t, int);
     int (*gl_j_unlink)(const char *);
     ssize_t (*gl_j_write)(int, const void *, size_t);
-    int (*gl_j_yield)(u_long, u_long);
+    int (*gl_j_yield)(unsigned long, unsigned long);
 } DB_GLOBALS;
 
 extern DB_GLOBALS __db_global_values;

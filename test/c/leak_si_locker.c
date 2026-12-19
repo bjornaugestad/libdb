@@ -174,7 +174,7 @@ int main(int argc, char *argv[])
         ceiling = 256;
     printf("baseline lockers=%lu mutexes=%lu nobj=%lu ceiling=%lu "
            "mode=%s attempts=%d\n",
-           (u_long)base_lk, (u_long)base_mtx, (u_long)nobj, (u_long)ceiling, mode, ATTEMPTS);
+           (unsigned long)base_lk, (unsigned long)base_mtx, (unsigned long)nobj, (unsigned long)ceiling, mode, ATTEMPTS);
 
     completed = enomem = 0;
     for (i = 0; i < ATTEMPTS; i++) {
@@ -238,8 +238,8 @@ int main(int argc, char *argv[])
                 if (mtx > late_mtx)
                     late_mtx = mtx;
             }
-            printf("  after %5d txns: lockers=%lu mutexes=%lu\n", completed, (u_long)lk,
-                   (u_long)mtx);
+            printf("  after %5d txns: lockers=%lu mutexes=%lu\n", completed, (unsigned long)lk,
+                   (unsigned long)mtx);
         }
     }
 
@@ -252,9 +252,9 @@ int main(int argc, char *argv[])
     printf("final completed=%d enomem=%d lockers=%lu->%lu (peak %lu) "
            "mutexes=%lu->%lu (peak %lu) early/late lockers=%lu/%lu "
            "mutexes=%lu/%lu\n",
-           completed, enomem, (u_long)base_lk, (u_long)lk, (u_long)high_lk, (u_long)base_mtx,
-           (u_long)mtx, (u_long)high_mtx, (u_long)early_lk, (u_long)late_lk, (u_long)early_mtx,
-           (u_long)late_mtx);
+           completed, enomem, (unsigned long)base_lk, (unsigned long)lk, (unsigned long)high_lk, (unsigned long)base_mtx,
+           (unsigned long)mtx, (unsigned long)high_mtx, (unsigned long)early_lk, (unsigned long)late_lk, (unsigned long)early_mtx,
+           (unsigned long)late_mtx);
 
     if ((ret = db->close(db, 0)) != 0)
         fail("DB->close", ret);
@@ -279,14 +279,14 @@ int main(int argc, char *argv[])
                 "FAIL: peak lockers %lu exceeded the sawtooth "
                 "ceiling %lu (nobj/%u x%u) -- committed-reader lockers are "
                 "not being reclaimed\n",
-                (u_long)high_lk, (u_long)ceiling, SAWTOOTH_DIVISOR, CEILING_SLACK);
+                (unsigned long)high_lk, (unsigned long)ceiling, SAWTOOTH_DIVISOR, CEILING_SLACK);
         ret = 1;
     }
     if (high_mtx > base_mtx + ceiling) {
         fprintf(stderr,
                 "FAIL: peak mutex slots %lu exceeded base %lu "
                 "+ ceiling %lu\n",
-                (u_long)high_mtx, (u_long)base_mtx, (u_long)ceiling);
+                (unsigned long)high_mtx, (unsigned long)base_mtx, (unsigned long)ceiling);
         ret = 1;
     }
     /*
@@ -301,14 +301,14 @@ int main(int argc, char *argv[])
                 "FAIL: peak lockers rose from %lu (early "
                 "window) to %lu (late window) -- still leaking one per "
                 "txn\n",
-                (u_long)early_lk, (u_long)late_lk);
+                (unsigned long)early_lk, (unsigned long)late_lk);
         ret = 1;
     }
     if (early_mtx != 0 && late_mtx > early_mtx) {
         fprintf(stderr,
                 "FAIL: peak mutex slots rose from %lu (early "
                 "window) to %lu (late window)\n",
-                (u_long)early_mtx, (u_long)late_mtx);
+                (unsigned long)early_mtx, (unsigned long)late_mtx);
         ret = 1;
     }
     printf("%s: mode=%s\n", ret == 0 ? "PASS" : "FAIL", mode);

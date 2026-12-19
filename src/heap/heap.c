@@ -2536,7 +2536,7 @@ skip_alloc:
                 __db_errx(env,
                           DB_STR_A("1167", "Incorrect record size in header: %s: rid %lu.%lu",
                                    "%s %lu %lu"),
-                          dbc->dbp->fname, (u_long)(cp->pgno), (u_long)(cp->indx));
+                          dbc->dbp->fname, (unsigned long)(cp->pgno), (unsigned long)(cp->indx));
                 ret = __env_panic(env, DB_RUNRECOVERY);
                 goto err;
             }

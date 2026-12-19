@@ -140,7 +140,7 @@ unpin:
      */
     if (atomic_read(&bhp->ref) == 0) {
         __db_errx(env, DB_STR_A("3012", "%s: page %lu: unpinned page returned", "%s %lu"),
-                  __memp_fn(dbmfp), (u_long)bhp->pgno);
+                  __memp_fn(dbmfp), (unsigned long)bhp->pgno);
         DB_ASSERT(env, atomic_read(&bhp->ref) != 0);
         return (__env_panic(env, EACCES));
     }

@@ -608,7 +608,7 @@ mp_Cmd(clientData, interp, objc, objv)
         ret = mp->get_pgcookie(mp, &cookie);
         if ((result = _ReturnSetup(interp, ret, DB_RETOK_STD(ret),
             "mp get_pgcookie")) == TCL_OK)
-            res = Tcl_NewByteArrayObj((u_char *)cookie.data,
+            res = Tcl_NewByteArrayObj((unsigned char *)cookie.data,
                 (int)cookie.size);
         break;
     }
@@ -896,7 +896,7 @@ tcl_PgInit(interp, objc, objv, page, pgip)
     Tcl_Obj *res;
     long *p, *endp, newval;
     int length, pgsz, result;
-    u_char *s;
+    unsigned char *s;
 
     result = TCL_OK;
     if (objc != 3) {
@@ -914,7 +914,7 @@ tcl_PgInit(interp, objc, objv, page, pgip)
         result = TCL_OK;
     } else {
         p = (long *)page;
-        for (endp = p + ((u_int)pgsz / sizeof(long)); p < endp; p++)
+        for (endp = p + ((unsigned int)pgsz / sizeof(long)); p < endp; p++)
             *p = newval;
     }
     res = Tcl_NewIntObj(0);
@@ -933,7 +933,7 @@ tcl_PgIsset(interp, objc, objv, page, pgip)
     Tcl_Obj *res;
     long *p, *endp, newval;
     int length, pgsz, result;
-    u_char *s;
+    unsigned char *s;
 
     result = TCL_OK;
     if (objc != 3) {
@@ -961,7 +961,7 @@ tcl_PgIsset(interp, objc, objv, page, pgip)
          * this value).  Otherwise, if we finish the loop, we return 1
          * (is set to this value).
          */
-        for (endp = p + ((u_int)pgsz / sizeof(long)); p < endp; p++)
+        for (endp = p + ((unsigned int)pgsz / sizeof(long)); p < endp; p++)
             if (*p != newval) {
                 res = Tcl_NewIntObj(0);
                 Tcl_SetObjResult(interp, res);

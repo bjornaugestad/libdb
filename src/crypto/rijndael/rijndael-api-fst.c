@@ -134,7 +134,7 @@ int __db_blockEncrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
             memcpy(outBuffer, input, 16);
             for (k = 0; k < 128; k++) {
                 __db_rijndaelEncrypt(key->ek, key->Nr, iv, block);
-                outBuffer[k >> 3] ^= (block[0] & (u_int)0x80) >> (k & 7);
+                outBuffer[k >> 3] ^= (block[0] & (unsigned int)0x80) >> (k & 7);
                 for (t = 0; t < 15; t++) {
                     iv[t] = (iv[t] << 1) | (iv[t + 1] >> 7);
                 }
@@ -273,7 +273,7 @@ int __db_blockDecrypt(cipherInstance *cipher, keyInstance *key, uint8_t *input, 
                     iv[t] = (iv[t] << 1) | (iv[t + 1] >> 7);
                 }
                 iv[15] = (iv[15] << 1) | ((input[k >> 3] >> (7 - (k & 7))) & 1);
-                outBuffer[k >> 3] ^= (block[0] & (u_int)0x80) >> (k & 7);
+                outBuffer[k >> 3] ^= (block[0] & (unsigned int)0x80) >> (k & 7);
             }
             outBuffer += 16;
             input += 16;

@@ -1641,7 +1641,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      */
     s_count = __db_s_count(dbp);
     {
-        size_t alloc_num = (u_int)s_count;
+        size_t alloc_num = (unsigned int)s_count;
         size_t alloc_size = sizeof(DBT);
         if (alloc_num == 0 || alloc_size == 0)
             alloc_num = alloc_size = 1;

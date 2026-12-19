@@ -16,7 +16,7 @@ int get_item_name(DB *, const DBT *, const DBT *, DBT *);
 int
 get_item_name(DB *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 {
-    u_int offset;
+    unsigned int offset;
 
     dbp = NULL;                         /* Not needed, unused. */
     pkey = NULL;

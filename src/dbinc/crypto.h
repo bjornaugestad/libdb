@@ -40,7 +40,7 @@ extern "C" {
  * This structure is per-process, not in shared memory.
  */
 struct __db_cipher {
-    u_int (*adj_size)(size_t);
+    unsigned int (*adj_size)(size_t);
     int (*close)(ENV *, void *);
     int (*decrypt)(ENV *, void *, void *, uint8_t *, size_t);
     int (*encrypt)(ENV *, void *, void *, uint8_t *, size_t);

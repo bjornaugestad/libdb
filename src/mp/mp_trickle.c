@@ -85,7 +85,7 @@ static int __memp_trickle(ENV *env, int pct, int *nwrotep)
      * number of pages.
      */
     clean = total > dirty ? total - dirty : 0;
-    need_clean = (total * (u_int)pct) / 100;
+    need_clean = (total * (unsigned int)pct) / 100;
     if (clean >= need_clean)
         return 0;
 

@@ -34,7 +34,7 @@ int __env_attach(ENV *env, uint32_t *init_flagsp, int create_ok, int retry_ok)
     size_t max, nrw, size;
     long segid;
     uint32_t bytes, i, mbytes, nregions, signature;
-    u_int retry_cnt;
+    unsigned int retry_cnt;
     int majver, minver, patchver, ret;
     char buf[sizeof(DB_REGION_FMT) + 20];
 
@@ -377,7 +377,7 @@ creation:
                   DB_STR_A("1542",
                            "Minimum environment memory size %ld is bigger than spcified max %ld.",
                            "%ld %ld"),
-                  (u_long)tregion.size, (u_long)tregion.max);
+                  (unsigned long)tregion.size, (unsigned long)tregion.max);
         ret = EINVAL;
         goto err;
     } else if (env_isset_flags(env, ENV_PRIVATE))
@@ -1156,12 +1156,12 @@ static int __env_sys_attach(ENV *env, REGINFO *infop, REGION *rp)
     /* Some architectures have hard limits on the maximum region size. */
     if (rp->size > DB_REGIONSIZE_MAX) {
         __db_errx(env, DB_STR_A("1548", "region size %lu is too large; maximum is %lu", "%lu %lu"),
-                  (u_long)rp->size, (u_long)DB_REGIONSIZE_MAX);
+                  (unsigned long)rp->size, (unsigned long)DB_REGIONSIZE_MAX);
         return EINVAL;
     }
     if (rp->max > DB_REGIONSIZE_MAX) {
         __db_errx(env, DB_STR_A("1549", "region max %lu is too large; maximum is %lu", "%lu %lu"),
-                  (u_long)rp->max, (u_long)DB_REGIONSIZE_MAX);
+                  (unsigned long)rp->max, (unsigned long)DB_REGIONSIZE_MAX);
         return EINVAL;
     }
 #endif

@@ -413,7 +413,7 @@ static int __rep_egen_init(ENV *env, REP *rep)
         if ((ret = __os_read(env, fhp, &rep->egen, sizeof(uint32_t), &cnt)) != 0 ||
             cnt != sizeof(uint32_t))
             goto err1;
-        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in egen %lu", (u_long)rep->egen));
+        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in egen %lu", (unsigned long)rep->egen));
 err1:
         (void)__os_closehandle(env, fhp);
     }
@@ -487,7 +487,7 @@ static int __rep_gen_init(ENV *env, REP *rep)
             goto err;
         if ((ret = __os_read(env, fhp, &rep->gen, sizeof(uint32_t), &cnt)) < 0 || cnt == 0)
             goto err1;
-        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in gen %lu", (u_long)rep->gen));
+        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in gen %lu", (unsigned long)rep->gen));
 err1:
         (void)__os_closehandle(env, fhp);
     }

@@ -844,12 +844,12 @@ int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
 
     if (db_pagesize < DB_MIN_PGSIZE) {
         __db_errx(dbp->env, DB_STR_A("0509", "page sizes may not be smaller than %lu", "%lu"),
-                  (u_long)DB_MIN_PGSIZE);
+                  (unsigned long)DB_MIN_PGSIZE);
         return EINVAL;
     }
     if (db_pagesize > DB_MAX_PGSIZE) {
         __db_errx(dbp->env, DB_STR_A("0510", "page sizes may not be larger than %lu", "%lu"),
-                  (u_long)DB_MAX_PGSIZE);
+                  (unsigned long)DB_MAX_PGSIZE);
         return EINVAL;
     }
 

@@ -50,7 +50,7 @@ int policy;
 int __repmgr_site(dbenv, host, port, dbsitep, flags)
 DB_ENV *dbenv;
 const char *host;
-u_int port;
+unsigned int port;
 DB_SITE **dbsitep;
 uint32_t flags;
 {
@@ -74,7 +74,7 @@ DB_SITE **dbsitep;
 
 int __repmgr_site_list(dbenv, countp, listp)
 DB_ENV *dbenv;
-u_int *countp;
+unsigned int *countp;
 DB_REPMGR_SITE **listp;
 {
     return (__db_norepmgr(dbenv));

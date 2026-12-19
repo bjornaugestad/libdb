@@ -49,7 +49,7 @@ int __os_tmpdir(ENV *, uint32_t);
 int __os_truncate(ENV *, DB_FH *, db_pgno_t, uint32_t);
 void __os_unique_id(ENV *, uint32_t *);
 int __os_unlink(ENV *, const char *, int);
-void __os_yield(ENV *, u_long, u_long);
+void __os_yield(ENV *, unsigned long, unsigned long);
 int __os_is_winnt(void);
 
 #if defined(__cplusplus)

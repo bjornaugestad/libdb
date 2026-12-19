@@ -488,7 +488,7 @@ int main(int argc, char *argv[])
     printf("    level=%s iterations=%d filler-txns/iter=%d"
            " lock-objects=%lu\n",
            iso_level == DB_TXN_SERIALIZABLE ? "serializable" : "snapshot", iter, nfiller,
-           (u_long)nobjects);
+           (unsigned long)nobjects);
 
     (void)mkdir(HOME, 0755);
     rmtree(HOME);
@@ -528,9 +528,9 @@ int main(int argc, char *argv[])
     printf("    lock region: st_objects=%lu (sweep threshold %lu markers)"
            " st_nobjects=%lu st_nlockers=%lu st_nlocks=%lu"
            " hwm-live-locks=%lu sampled-peak=%lu\n",
-           (u_long)lstat->st_objects, (u_long)gc_threshold, (u_long)lstat->st_nobjects,
-           (u_long)lstat->st_nlockers, (u_long)lstat->st_nlocks, (u_long)hwm_locks,
-           (u_long)peak_locks);
+           (unsigned long)lstat->st_objects, (unsigned long)gc_threshold, (unsigned long)lstat->st_nobjects,
+           (unsigned long)lstat->st_nlockers, (unsigned long)lstat->st_nlocks, (unsigned long)hwm_locks,
+           (unsigned long)peak_locks);
     free(lstat);
     env_close();
 
@@ -589,14 +589,14 @@ int main(int argc, char *argv[])
                    " reached the txn_begin sweep threshold %lu --"
                    " raise SSI_GC_FILLER; the pressure trigger was"
                    " not exercised\n",
-                   (u_long)hwm_locks, (u_long)gc_threshold);
+                   (unsigned long)hwm_locks, (unsigned long)gc_threshold);
             return 1;
         }
         printf("PASS: 0 write skews in %d iterations under heavy"
                " SIREAD-marker GC pressure (every skew pair had an"
                " abort; live-lock high-water mark %lu > sweep threshold"
                " %lu, so the txn_begin sweep did fire)\n",
-               iter, (u_long)hwm_locks, (u_long)gc_threshold);
+               iter, (unsigned long)hwm_locks, (unsigned long)gc_threshold);
         return 0;
     }
 

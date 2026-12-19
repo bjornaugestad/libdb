@@ -42,7 +42,7 @@ char *argv[];
     extern int optind;
     time_t now;
     DB_ENV *dbenv;
-    u_int data_cnt, data_next;
+    unsigned int data_cnt, data_next;
     int ch, checkpoint, db_config, debug, env_copy, exitval;
     int ret, update, verbose;
     char *backup_dir, **data_dir, *home, *log_dir, *passwd;

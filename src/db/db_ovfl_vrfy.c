@@ -74,7 +74,7 @@ int __db_vrfy_overflow(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
     if (pip->refcount < 1) {
         EPRINT((dbp->env,
                 DB_STR_A("0676", "Page %lu: overflow page has zero reference count", "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
         isbad = 1;
     }
 
@@ -121,7 +121,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
 
     if (pip->type != P_OVERFLOW) {
         EPRINT((env, DB_STR_A("0677", "Page %lu: overflow page of invalid type %lu", "%lu %lu"),
-                (u_long)pgno, (u_long)pip->type));
+                (unsigned long)pgno, (unsigned long)pip->type));
         ret = DB_VERIFY_BAD;
         goto err; /* Unsafe to continue. */
     }
@@ -131,7 +131,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
         EPRINT((env,
                 DB_STR_A("0678", "Page %lu: first page in overflow chain has a prev_pgno %lu",
                          "%lu %lu"),
-                (u_long)pgno, (u_long)prev));
+                (unsigned long)pgno, (unsigned long)prev));
         isbad = 1;
     }
 
@@ -152,7 +152,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
             EPRINT((env,
                     DB_STR_A("0679", "Page %lu: encountered too many times in overflow traversal",
                              "%lu"),
-                    (u_long)pgno));
+                    (unsigned long)pgno));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -190,7 +190,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
                     (env,
                      DB_STR_A("0680", "Page %lu: overflow page linked twice from leaf or data page",
                               "%lu"),
-                     (u_long)pgno));
+                     (unsigned long)pgno));
                 ret = DB_VERIFY_BAD;
                 goto err;
             }
@@ -233,7 +233,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
         if (!IS_VALID_PGNO(next)) {
             EPRINT((env,
                     DB_STR_A("0681", "Page %lu: bad next_pgno %lu on overflow page", "%lu %lu"),
-                    (u_long)pgno, (u_long)next));
+                    (unsigned long)pgno, (unsigned long)next));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -245,7 +245,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
             EPRINT((env,
                     DB_STR_A("0682", "Page %lu: bad prev_pgno %lu on overflow page (should be %lu)",
                              "%lu %lu %lu"),
-                    (u_long)next, (u_long)pip->prev_pgno, (u_long)pgno));
+                    (unsigned long)next, (unsigned long)pip->prev_pgno, (unsigned long)pgno));
             isbad = 1;
             /*
              * It's safe to continue because we have separate
@@ -258,7 +258,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
 
     if (tlen > 0) {
         isbad = 1;
-        EPRINT((env, DB_STR_A("0683", "Page %lu: overflow item incomplete", "%lu"), (u_long)pgno));
+        EPRINT((env, DB_STR_A("0683", "Page %lu: overflow item incomplete", "%lu"), (unsigned long)pgno));
     }
 
 done:

@@ -369,7 +369,7 @@ err:
  */
 int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
 {
-    u_long extid, maxextid;
+    unsigned long extid, maxextid;
     int cnt, i, found, ret;
     char *buf, *dirbuf, **names;
 
@@ -416,7 +416,7 @@ int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
      * that overflowed to a small number would reject real pages.
      */
     if (found) {
-        if (maxextid >= (u_long)(PGNO_INVALID - 1) / qp->page_ext)
+        if (maxextid >= (unsigned long)(PGNO_INVALID - 1) / qp->page_ext)
             *maxpagep = (db_pgno_t)PGNO_INVALID - 1;
         else
             *maxpagep = (db_pgno_t)((maxextid + 1) * qp->page_ext);

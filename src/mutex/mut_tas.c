@@ -108,9 +108,9 @@ inline static int __db_tas_mutex_lock_int(ENV *env, db_mutex_t mutex, db_timeout
     uint32_t backoff, backoff_max, nspins;
     int ret;
 #ifdef HAVE_MUTEX_HYBRID
-    const u_long micros = 0;
+    const unsigned long micros = 0;
 #else
-    u_long micros, max_micros;
+    unsigned long micros, max_micros;
     db_timeout_t time_left;
 #endif
 
@@ -297,7 +297,7 @@ static inline int __db_tas_mutex_readlock_int(ENV *env, db_mutex_t mutex, int no
     uint32_t backoff, backoff_max, nspins;
     int ret;
 #ifndef HAVE_MUTEX_HYBRID
-    u_long micros, max_micros;
+    unsigned long micros, max_micros;
 #endif
     dbenv = env->env_dbenv;
 

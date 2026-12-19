@@ -1982,7 +1982,7 @@ int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
 }
 
 struct __ham_get_clist_args {
-    u_int nalloc, nused;
+    unsigned int nalloc, nused;
     DBC **listp;
 };
 

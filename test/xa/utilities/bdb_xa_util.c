@@ -84,7 +84,7 @@ int use_mvcc;
     }
 
     /* Seed random number generator. */
-    srand((u_int)(time(NULL) | getpid()));
+    srand((unsigned int)(time(NULL) | getpid()));
 
     for (i = 0; i < MAX_NUMDB; i++)
         dbs[i] = NULL;

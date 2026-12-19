@@ -63,14 +63,14 @@ int __db_getlong(DB_ENV *dbenv, const char *progname, char *p, long min, long ma
 /*
  *	Return an unsigned long value inside of basic parameters.
  */
-int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, u_long min, u_long max,
-    u_long *storep)
+int __db_getulong(DB_ENV *dbenv, const char *progname, char *p, unsigned long min, unsigned long max,
+    unsigned long *storep)
 {
     char *end;
 
     const int saved_errno = errno;
     errno = 0;
-    u_long val = strtoul(p, &end, 10);
+    unsigned long val = strtoul(p, &end, 10);
     if (errno == ERANGE) {
         if (dbenv == NULL)
             fprintf(stderr, "%s: %s: %s\n", progname, p, strerror(ERANGE));

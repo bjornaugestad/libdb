@@ -479,10 +479,10 @@ typedef struct __rep {       /* SHARED */
      */
     db_mutex_t mtx_repmgr; /* Region mutex. */
     roff_t siteinfo_off;   /* Offset of site array region. */
-    u_int site_cnt;        /* Array slots in use. */
-    u_int site_max;        /* Total array slots allocated. */
+    unsigned int site_cnt;        /* Array slots in use. */
+    unsigned int site_max;        /* Total array slots allocated. */
     int self_eid;          /* Where to find the local site. */
-    u_int siteinfo_seq;    /* Number of updates to this info. */
+    unsigned int siteinfo_seq;    /* Number of updates to this info. */
     uint32_t min_log_file; /* Earliest log needed by repgroup. */
 
     pid_t listener;
@@ -832,10 +832,10 @@ struct __db_rep {
     /*
      * Replication Framework (repmgr) per-process information.
      */
-    u_int nthreads;       /* Msg processing threads. */
-    u_int athreads;       /* Space allocated for msg threads. */
-    u_int non_rep_th;     /* Threads in GMDB or channel msgs. */
-    u_int aelect_threads; /* Space allocated for elect threads. */
+    unsigned int nthreads;       /* Msg processing threads. */
+    unsigned int athreads;       /* Space allocated for msg threads. */
+    unsigned int non_rep_th;     /* Threads in GMDB or channel msgs. */
+    unsigned int aelect_threads; /* Space allocated for elect threads. */
     uint32_t init_policy;
     int perm_policy;
     DB_LSN perm_lsn; /* Last perm LSN we've announced. */
@@ -856,10 +856,10 @@ struct __db_rep {
 
     /* Operational stuff. */
     REPMGR_SITE *sites; /* Array of known sites. */
-    u_int site_cnt;     /* Array slots in use. */
-    u_int site_max;     /* Total array slots allocated. */
+    unsigned int site_cnt;     /* Array slots in use. */
+    unsigned int site_max;     /* Total array slots allocated. */
     int self_eid;       /* Where to find the local site. */
-    u_int siteinfo_seq; /* Last known update to this list. */
+    unsigned int siteinfo_seq; /* Last known update to this list. */
 
     /*
      * The connections list contains only those connections not actively
@@ -1144,8 +1144,8 @@ typedef struct {
  * order.
  */
 typedef struct {
-    u_int nlsns;
-    u_int nalloc;
+    unsigned int nlsns;
+    unsigned int nalloc;
     DB_LSN *array;
 } LSN_COLLECTION;
 

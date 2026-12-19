@@ -136,8 +136,8 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Default Hash database information:");
     }
-    __db_msg(env, "%lx\tHash magic number", (u_long)sp->hash_magic);
-    __db_msg(env, "%lu\tHash version number", (u_long)sp->hash_version);
+    __db_msg(env, "%lx\tHash magic number", (unsigned long)sp->hash_magic);
+    __db_msg(env, "%lu\tHash version number", (unsigned long)sp->hash_version);
     (void)__db_get_lorder(dbp, &lorder);
     switch (lorder) {
     case 1234:
@@ -152,29 +152,29 @@ int __ham_stat_print(DBC *dbc, uint32_t flags)
     }
     __db_msg(env, "%s\tByte order", s);
     __db_prflags(env, NULL, sp->hash_metaflags, fn, NULL, "\tFlags");
-    __db_dl(env, "Number of pages in the database", (u_long)sp->hash_pagecnt);
-    __db_dl(env, "Underlying database page size", (u_long)sp->hash_pagesize);
-    __db_dl(env, "Specified fill factor", (u_long)sp->hash_ffactor);
-    __db_dl(env, "Number of keys in the database", (u_long)sp->hash_nkeys);
-    __db_dl(env, "Number of data items in the database", (u_long)sp->hash_ndata);
+    __db_dl(env, "Number of pages in the database", (unsigned long)sp->hash_pagecnt);
+    __db_dl(env, "Underlying database page size", (unsigned long)sp->hash_pagesize);
+    __db_dl(env, "Specified fill factor", (unsigned long)sp->hash_ffactor);
+    __db_dl(env, "Number of keys in the database", (unsigned long)sp->hash_nkeys);
+    __db_dl(env, "Number of data items in the database", (unsigned long)sp->hash_ndata);
 
-    __db_dl(env, "Number of hash buckets", (u_long)sp->hash_buckets);
-    __db_dl_pct(env, "Number of bytes free on bucket pages", (u_long)sp->hash_bfree,
+    __db_dl(env, "Number of hash buckets", (unsigned long)sp->hash_buckets);
+    __db_dl_pct(env, "Number of bytes free on bucket pages", (unsigned long)sp->hash_bfree,
                 DB_PCT_PG(sp->hash_bfree, sp->hash_buckets, sp->hash_pagesize), "ff");
 
-    __db_dl(env, "Number of overflow pages", (u_long)sp->hash_bigpages);
-    __db_dl_pct(env, "Number of bytes free in overflow pages", (u_long)sp->hash_big_bfree,
+    __db_dl(env, "Number of overflow pages", (unsigned long)sp->hash_bigpages);
+    __db_dl_pct(env, "Number of bytes free in overflow pages", (unsigned long)sp->hash_big_bfree,
                 DB_PCT_PG(sp->hash_big_bfree, sp->hash_bigpages, sp->hash_pagesize), "ff");
 
-    __db_dl(env, "Number of bucket overflow pages", (u_long)sp->hash_overflows);
-    __db_dl_pct(env, "Number of bytes free in bucket overflow pages", (u_long)sp->hash_ovfl_free,
+    __db_dl(env, "Number of bucket overflow pages", (unsigned long)sp->hash_overflows);
+    __db_dl_pct(env, "Number of bytes free in bucket overflow pages", (unsigned long)sp->hash_ovfl_free,
                 DB_PCT_PG(sp->hash_ovfl_free, sp->hash_overflows, sp->hash_pagesize), "ff");
 
-    __db_dl(env, "Number of duplicate pages", (u_long)sp->hash_dup);
-    __db_dl_pct(env, "Number of bytes free in duplicate pages", (u_long)sp->hash_dup_free,
+    __db_dl(env, "Number of duplicate pages", (unsigned long)sp->hash_dup);
+    __db_dl_pct(env, "Number of bytes free in duplicate pages", (unsigned long)sp->hash_dup_free,
                 DB_PCT_PG(sp->hash_dup_free, sp->hash_dup, sp->hash_pagesize), "ff");
 
-    __db_dl(env, "Number of pages on the free list", (u_long)sp->hash_free);
+    __db_dl(env, "Number of pages on the free list", (unsigned long)sp->hash_free);
 
     free(sp);
 

@@ -172,8 +172,8 @@ static int __env_print_stats(ENV *env, uint32_t flags)
         __env_regenv_tag(env, renv->mtx_regenv, lbuf, sizeof(lbuf)) == NULL ? "not shared" : lbuf);
     __mutex_print_debug_single(env, tagbuf, renv->mtx_regenv, flags);
     STAT_LONG("References", renv->refcnt);
-    __db_dlbytes(env, "Current region size", (u_long)0, (u_long)0, (u_long)infop->rp->size);
-    __db_dlbytes(env, "Maximum region size", (u_long)0, (u_long)0, (u_long)infop->rp->max);
+    __db_dlbytes(env, "Current region size", (unsigned long)0, (unsigned long)0, (unsigned long)infop->rp->size);
+    __db_dlbytes(env, "Maximum region size", (unsigned long)0, (unsigned long)0, (unsigned long)infop->rp->max);
 
     return 0;
 }
@@ -429,7 +429,7 @@ static int __env_print_env_all(ENV *env, uint32_t flags)
         __db_msg(env, "%s Region:", __reg_type(rp->type));
         STAT_LONG("Region ID", rp->id);
         STAT_LONG("Segment ID", rp->segid);
-        __db_dlbytes(env, "Size", (u_long)0, (u_long)0, (u_long)rp->size);
+        __db_dlbytes(env, "Size", (unsigned long)0, (unsigned long)0, (unsigned long)rp->size);
     }
     __db_prflags(env, NULL, renv->init_flags, ofn, NULL, "\tInitialization flags");
     STAT_ULONG("Region slots", renv->region_cnt);
@@ -509,7 +509,7 @@ static int __env_print_thread(ENV *env)
                 if (lp->b_ref == INVALID_ROFF)
                     continue;
                 bhp = R_ADDR(&dbmp->reginfo[lp->region], lp->b_ref);
-                __db_msg(env, "\t\tpins: %lu", (u_long)bhp->pgno);
+                __db_msg(env, "\t\tpins: %lu", (unsigned long)bhp->pgno);
             }
         }
     return 0;
@@ -588,7 +588,7 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
 
     DB_MSGBUF_INIT(&mb);
     for (i = 0; i < DB_FILE_ID_LEN; ++i, ++id) {
-        __db_msgadd(env, &mb, "%x", (u_int)*id);
+        __db_msgadd(env, &mb, "%x", (unsigned int)*id);
         if (i < DB_FILE_ID_LEN - 1)
             __db_msgadd(env, &mb, " ");
     }
@@ -615,7 +615,7 @@ void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
  *	region-derived bound (the SSI marker sweep ceiling, for example) should
  *	pass that as max instead of 0.
  */
-void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
+void __db_util_pct(ENV *env, const char *msg, unsigned long inuse, unsigned long max)
 {
     if (max == 0) {
         __db_msg(env, "%lu/unlimited\t%s (no maximum configured)", inuse, msg);
@@ -624,7 +624,7 @@ void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
     /*
      * Print in-use/max alongside the percentage: the ratio is what an
      * operator alarms on, but the raw pair is what makes the alarm
-     * actionable (it names the value to raise).  Integer math on u_long,
+     * actionable (it names the value to raise).  Integer math on unsigned long,
      * so no rounding surprises and no floating point in a stat path.
      */
     __db_msg(env, "%lu/%lu\t%s (%lu%% utilized)", inuse, max, msg, (inuse * 100) / max);
@@ -633,7 +633,7 @@ void __db_util_pct(ENV *env, const char *msg, u_long inuse, u_long max)
 /*
  *	Display a big value.
  */
-void __db_dl(ENV *env, const char *msg, u_long value)
+void __db_dl(ENV *env, const char *msg, unsigned long value)
 {
     /*
      * Two formats: if less than 10 million, display as the number, if
@@ -677,7 +677,7 @@ const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
 /*
  *	Display a big value, and related percentage.
  */
-void __db_dl_pct(ENV *env, const char *msg, u_long value, int pct, const char *tag)
+void __db_dl_pct(ENV *env, const char *msg, unsigned long value, int pct, const char *tag)
 {
     DB_MSGBUF mb;
 
@@ -702,7 +702,7 @@ void __db_dl_pct(ENV *env, const char *msg, u_long value, int pct, const char *t
 /*
  *	Display a big number of bytes.
  */
-void __db_dlbytes(ENV *env, const char *msg, u_long gbytes, u_long mbytes, u_long bytes)
+void __db_dlbytes(ENV *env, const char *msg, unsigned long gbytes, unsigned long mbytes, unsigned long bytes)
 {
     DB_MSGBUF mb;
     const char *sep;

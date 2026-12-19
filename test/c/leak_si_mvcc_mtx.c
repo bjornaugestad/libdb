@@ -67,7 +67,7 @@
 
 static DB_ENV *env;
 static DB *accounts, *journal;
-static u_long mvcc_mutexes;
+static unsigned long mvcc_mutexes;
 static int saw_mvcc_type;
 
 static void fail(const char *op, int ret)
@@ -175,7 +175,7 @@ int main(int argc, char *argv[])
     DBT key, data;
     char keybuf[64], databuf[VALUE_BYTES];
     const char *mode;
-    u_long base_mvcc, high_mvcc, first_mvcc, second_mvcc;
+    unsigned long base_mvcc, high_mvcc, first_mvcc, second_mvcc;
     uint32_t base, high, last, first_inuse, second_inuse;
     int cycle, enomem, j, ret, with_read;
 
@@ -229,7 +229,7 @@ int main(int argc, char *argv[])
     high_mvcc = base_mvcc = mvcc_mutexes;
     first_mvcc = second_mvcc = 0;
     first_inuse = second_inuse = 0;
-    printf("baseline mode=%s in_use=%lu txn_mvcc=%lu cycles=%d\n", mode, (u_long)base, base_mvcc,
+    printf("baseline mode=%s in_use=%lu txn_mvcc=%lu cycles=%d\n", mode, (unsigned long)base, base_mvcc,
            CYCLES);
 
     enomem = 0;
@@ -300,7 +300,7 @@ int main(int argc, char *argv[])
                 second_inuse = last;
         }
         if ((cycle + 1) % 100 == 0)
-            printf("  after %4d cycles: in_use=%lu txn_mvcc=%lu\n", cycle + 1, (u_long)last,
+            printf("  after %4d cycles: in_use=%lu txn_mvcc=%lu\n", cycle + 1, (unsigned long)last,
                    mvcc_mutexes);
     }
 
@@ -308,8 +308,8 @@ done:
     printf("final mode=%s cycles=%d enomem=%d in_use=%lu->%lu (peak %lu) "
            "txn_mvcc=%lu->%lu (peak %lu) halfpeak in_use=%lu/%lu "
            "txn_mvcc=%lu/%lu\n",
-           mode, cycle, enomem, (u_long)base, (u_long)last, (u_long)high, base_mvcc, mvcc_mutexes,
-           high_mvcc, (u_long)first_inuse, (u_long)second_inuse, first_mvcc, second_mvcc);
+           mode, cycle, enomem, (unsigned long)base, (unsigned long)last, (unsigned long)high, base_mvcc, mvcc_mutexes,
+           high_mvcc, (unsigned long)first_inuse, (unsigned long)second_inuse, first_mvcc, second_mvcc);
 
     if ((ret = accounts->close(accounts, 0)) != 0)
         fail("DB->close(accounts)", ret);
@@ -330,14 +330,14 @@ done:
         fprintf(stderr,
                 "FAIL: \"txn mvcc\" mutexes grew to %lu "
                 "(limit %lu) -- reaped details leak their mvcc_mtx\n",
-                high_mvcc, (u_long)MAX_MVCC_MUTEXES);
+                high_mvcc, (unsigned long)MAX_MVCC_MUTEXES);
         ret = 1;
     }
     if (high > base + MAX_INUSE_OVER_BASE) {
         fprintf(stderr,
                 "FAIL: mutex slots in use grew to %lu from "
                 "base %lu (limit +%lu)\n",
-                (u_long)high, (u_long)base, (u_long)MAX_INUSE_OVER_BASE);
+                (unsigned long)high, (unsigned long)base, (unsigned long)MAX_INUSE_OVER_BASE);
         ret = 1;
     }
     /*
@@ -357,7 +357,7 @@ done:
         fprintf(stderr,
                 "FAIL: peak mutex slots in use rose from %lu "
                 "(first half) to %lu (second half)\n",
-                (u_long)first_inuse, (u_long)second_inuse);
+                (unsigned long)first_inuse, (unsigned long)second_inuse);
         ret = 1;
     }
     printf("%s: mode=%s\n", ret == 0 ? "PASS" : "FAIL", mode);

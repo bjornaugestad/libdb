@@ -41,8 +41,8 @@ int __log_check_page_lsn(ENV *env, DB *dbp, DB_LSN *lsnp)
               DB_STR_A("2506", "file %s has LSN %lu/%lu, past end of log at %lu/%lu",
                        "%s %lu %lu %lu %lu"),
               dbp == NULL || dbp->fname == NULL ? DB_STR_P("unknown") : dbp->fname,
-              (u_long)lsnp->file, (u_long)lsnp->offset, (u_long)lp->lsn.file,
-              (u_long)lp->lsn.offset);
+              (unsigned long)lsnp->file, (unsigned long)lsnp->offset, (unsigned long)lp->lsn.file,
+              (unsigned long)lp->lsn.offset);
     __db_errx(env,
               DB_STR("2507", "Commonly caused by moving a database from one database environment"));
     __db_errx(env, DB_STR("2508",

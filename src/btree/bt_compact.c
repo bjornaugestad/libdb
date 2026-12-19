@@ -1108,7 +1108,7 @@ no_check:
                 break;
             default:
                 __db_errx(env, DB_STR_A("1022", "Unknown record format, page %lu, indx 0", "%lu"),
-                          (u_long)page_get_pgno(pg));
+                          (unsigned long)page_get_pgno(pg));
                 ret = EINVAL;
                 goto err;
             }
@@ -1596,7 +1596,7 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
 #define PTRACE(dbc, location, p, start, f)                                                         \
     do {                                                                                           \
         char __buf[32];                                                                            \
-        (void)snprintf(__buf, sizeof(__buf), "pgno: %lu", (u_long)p);                              \
+        (void)snprintf(__buf, sizeof(__buf), "pgno: %lu", (unsigned long)p);                              \
         CTRACE(dbc, location, __buf, start, f);                                                    \
     } while (0)
 #else

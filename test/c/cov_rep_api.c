@@ -307,7 +307,7 @@ static void repmgr_knobs(dbenv) DB_ENV *dbenv;
 {
     DB_SITE *site, *site2;
     const char *host;
-    u_int port;
+    unsigned int port;
     uint32_t cfg;
     int policy, eid, on;
     static const int policies[] = {DB_REPMGR_ACKS_ALL,       DB_REPMGR_ACKS_ALL_AVAILABLE,
@@ -421,7 +421,7 @@ static void repmgr_before_start(dbenv) DB_ENV *dbenv;
     DB_CHANNEL *chan;
     DB_REPMGR_SITE *list;
     DB_REPMGR_STAT *rstat;
-    u_int count;
+    unsigned int count;
 
     /*
      * A channel to a site in an env whose repmgr threads were never

@@ -226,7 +226,7 @@ static int __logc_get_pp(DB_LOGC *logc, DB_LSN *alsn, DBT *dbt, uint32_t flags)
     case DB_SET:
         if (IS_ZERO_LSN(*alsn)) {
             __db_errx(env, DB_STR_A("2575", "DB_LOGC->get: invalid LSN: %lu/%lu", "%lu %lu"),
-                      (u_long)alsn->file, (u_long)alsn->offset);
+                      (unsigned long)alsn->file, (unsigned long)alsn->offset);
             return EINVAL;
         }
         break;
@@ -662,7 +662,7 @@ cksum: /*
                                "hdr.len: %u, log type: %u. Skipping it and "
                                "continuing with the %s one",
                                "%lu %lu %s %u %u %u %s"),
-                      (u_long)nlsn.file, (u_long)nlsn.offset, chksumbuf, hdr.prev, hdr.len, logtype,
+                      (unsigned long)nlsn.file, (unsigned long)nlsn.offset, chksumbuf, hdr.prev, hdr.len, logtype,
                       flags == DB_NEXT ? DB_STR_P("next") : DB_STR_P("previous"));
             goto nextrec;
         }
@@ -674,7 +674,7 @@ cksum: /*
             __db_errx(env,
                       DB_STR_A("2578", "DB_LOGC->get: log record LSN %lu/%lu: checksum mismatch",
                                "%lu %lu"),
-                      (u_long)nlsn.file, (u_long)nlsn.offset);
+                      (unsigned long)nlsn.file, (unsigned long)nlsn.offset);
             __db_errx(env, DB_STR("2579", "DB_LOGC->get: catastrophic recovery may be required"));
             ret = __env_panic(env, DB_RUNRECOVERY);
         }
@@ -1181,7 +1181,7 @@ err:
         __db_errx(
             env,
             DB_STR_A("2580", "DB_LOGC->get: LSN %lu/%lu: invalid log record header", "%lu %lu"),
-            (u_long)lsn->file, (u_long)lsn->offset);
+            (unsigned long)lsn->file, (unsigned long)lsn->offset);
     return EIO;
 }
 
@@ -1240,7 +1240,7 @@ static int __logc_io(DB_LOGC *logc, uint32_t fnum, uint32_t offset, void *p, siz
     if ((ret = __os_io(env, DB_IO_READ, logc->fhp, 0, 0, offset, (uint32_t)*nrp, p, nrp)) != 0) {
         if (!f_isset(logc->flags, DB_LOG_SILENT_ERR))
             __db_err(env, ret, DB_STR_A("2581", "DB_LOGC->get: LSN: %lu/%lu: read", "%lu %lu"),
-                     (u_long)fnum, (u_long)offset);
+                     (unsigned long)fnum, (unsigned long)offset);
         return ret;
     }
 
@@ -1254,7 +1254,7 @@ static int __logc_shortread(DB_LOGC *logc, DB_LSN *lsn, int check_silent)
 {
     if (!check_silent || !f_isset(logc->flags, DB_LOG_SILENT_ERR))
         __db_errx(logc->env, DB_STR_A("2582", "DB_LOGC->get: LSN: %lu/%lu: short read", "%lu %lu"),
-                  (u_long)lsn->file, (u_long)lsn->offset);
+                  (unsigned long)lsn->file, (unsigned long)lsn->offset);
     return EIO;
 }
 

@@ -100,7 +100,7 @@ int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pg
             goto err;
     } else if (!IS_RECOVERING(env) && !f_isset(dbp->flags, DB_AM_RECOVER)) {
         __db_errx(env, DB_STR_A("1124", "%s: Invalid hash meta page %lu", "%s %lu"), name,
-                  (u_long)base_pgno);
+                  (unsigned long)base_pgno);
         ret = EINVAL;
     }
 
@@ -133,7 +133,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
     case 6:
         __db_errx(env,
                   DB_STR_A("1125", "%s: hash version %lu requires a version upgrade", "%s %lu"),
-                  name, (u_long)vers);
+                  name, (unsigned long)vers);
         return DB_OLD_VERSION;
     case 7:
     case 8:
@@ -141,7 +141,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
         break;
     default:
         __db_errx(env, DB_STR_A("1126", "%s: unsupported hash version: %lu", "%s %lu"), name,
-                  (u_long)vers);
+                  (unsigned long)vers);
         return EINVAL;
     }
 
@@ -215,7 +215,7 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
     DB_PARTITION *part;
 #endif
     db_pgno_t nbuckets;
-    u_int i, l2;
+    unsigned int i, l2;
 
     ENV *env = dbp->env;
     HASH *hashp = dbp->h_internal;

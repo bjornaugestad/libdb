@@ -256,24 +256,24 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
     for (i = 0; i < region->object_t_size; i++) {
         if (lt->obj_stat[i].st_hash_len == 0)
             continue;
-        __db_dl(env, "Hash bucket", (u_long)i);
-        __db_dl(env, "Partition", (u_long)LOCK_PART(region, i));
+        __db_dl(env, "Hash bucket", (unsigned long)i);
+        __db_dl(env, "Partition", (unsigned long)LOCK_PART(region, i));
         __mutex_set_wait_info(env, lt->part_array[LOCK_PART(region, i)].mtx_part, &wait, &nowait);
         __db_dl_pct(env, "The number of partition mutex requests that required waiting",
-                    (u_long)wait, DB_PCT(wait, wait + nowait), NULL);
-        __db_dl(env, "Maximum hash bucket length", (u_long)lt->obj_stat[i].st_hash_len);
-        __db_dl(env, "Total number of locks requested", (u_long)lt->obj_stat[i].st_nrequests);
-        __db_dl(env, "Total number of locks released", (u_long)lt->obj_stat[i].st_nreleases);
-        __db_dl(env, "Total number of locks upgraded", (u_long)lt->obj_stat[i].st_nupgrade);
-        __db_dl(env, "Total number of locks downgraded", (u_long)lt->obj_stat[i].st_ndowngrade);
+                    (unsigned long)wait, DB_PCT(wait, wait + nowait), NULL);
+        __db_dl(env, "Maximum hash bucket length", (unsigned long)lt->obj_stat[i].st_hash_len);
+        __db_dl(env, "Total number of locks requested", (unsigned long)lt->obj_stat[i].st_nrequests);
+        __db_dl(env, "Total number of locks released", (unsigned long)lt->obj_stat[i].st_nreleases);
+        __db_dl(env, "Total number of locks upgraded", (unsigned long)lt->obj_stat[i].st_nupgrade);
+        __db_dl(env, "Total number of locks downgraded", (unsigned long)lt->obj_stat[i].st_ndowngrade);
         __db_dl(env, "Lock requests not available due to conflicts, for which we waited",
-                (u_long)lt->obj_stat[i].st_lock_wait);
+                (unsigned long)lt->obj_stat[i].st_lock_wait);
         __db_dl(env, "Lock requests not available due to conflicts, for which we did not wait",
-                (u_long)lt->obj_stat[i].st_lock_nowait);
+                (unsigned long)lt->obj_stat[i].st_lock_nowait);
         __db_dl(env, "Number of locks that have timed out",
-                (u_long)lt->obj_stat[i].st_nlocktimeouts);
+                (unsigned long)lt->obj_stat[i].st_nlocktimeouts);
         __db_dl(env, "Number of transactions that have timed out",
-                (u_long)lt->obj_stat[i].st_ntxntimeouts);
+                (unsigned long)lt->obj_stat[i].st_ntxntimeouts);
     }
 #endif
     ret = __lock_stat(env, &sp, flags);
@@ -282,69 +282,69 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
 
     if (flags_isset(flags, DB_STAT_ALL))
         __db_msg(env, "Default locking region information:");
-    __db_dl(env, "Last allocated locker ID", (u_long)sp->st_id);
-    __db_msg(env, "%#lx\tCurrent maximum unused locker ID", (u_long)sp->st_cur_maxid);
-    __db_dl(env, "Number of lock modes", (u_long)sp->st_nmodes);
-    __db_dl(env, "Initial number of locks allocated", (u_long)sp->st_initlocks);
-    __db_dl(env, "Initial number of lockers allocated", (u_long)sp->st_initlockers);
-    __db_dl(env, "Initial number of lock objects allocated", (u_long)sp->st_initobjects);
-    __db_dl(env, "Maximum number of locks possible", (u_long)sp->st_maxlocks);
-    __db_dl(env, "Maximum number of lockers possible", (u_long)sp->st_maxlockers);
-    __db_dl(env, "Maximum number of lock objects possible", (u_long)sp->st_maxobjects);
-    __db_dl(env, "Current number of locks allocated", (u_long)sp->st_locks);
-    __db_dl(env, "Current number of lockers allocated", (u_long)sp->st_lockers);
-    __db_dl(env, "Current number of lock objects allocated", (u_long)sp->st_objects);
-    __db_dl(env, "Number of lock object partitions", (u_long)sp->st_partitions);
-    __db_dl(env, "Size of object hash table", (u_long)sp->st_tablesize);
-    __db_dl(env, "Number of current locks", (u_long)sp->st_nlocks);
-    __db_dl(env, "Maximum number of locks at any one time", (u_long)sp->st_maxnlocks);
-    __db_dl(env, "Maximum number of locks in any one bucket", (u_long)sp->st_maxhlocks);
+    __db_dl(env, "Last allocated locker ID", (unsigned long)sp->st_id);
+    __db_msg(env, "%#lx\tCurrent maximum unused locker ID", (unsigned long)sp->st_cur_maxid);
+    __db_dl(env, "Number of lock modes", (unsigned long)sp->st_nmodes);
+    __db_dl(env, "Initial number of locks allocated", (unsigned long)sp->st_initlocks);
+    __db_dl(env, "Initial number of lockers allocated", (unsigned long)sp->st_initlockers);
+    __db_dl(env, "Initial number of lock objects allocated", (unsigned long)sp->st_initobjects);
+    __db_dl(env, "Maximum number of locks possible", (unsigned long)sp->st_maxlocks);
+    __db_dl(env, "Maximum number of lockers possible", (unsigned long)sp->st_maxlockers);
+    __db_dl(env, "Maximum number of lock objects possible", (unsigned long)sp->st_maxobjects);
+    __db_dl(env, "Current number of locks allocated", (unsigned long)sp->st_locks);
+    __db_dl(env, "Current number of lockers allocated", (unsigned long)sp->st_lockers);
+    __db_dl(env, "Current number of lock objects allocated", (unsigned long)sp->st_objects);
+    __db_dl(env, "Number of lock object partitions", (unsigned long)sp->st_partitions);
+    __db_dl(env, "Size of object hash table", (unsigned long)sp->st_tablesize);
+    __db_dl(env, "Number of current locks", (unsigned long)sp->st_nlocks);
+    __db_dl(env, "Maximum number of locks at any one time", (unsigned long)sp->st_maxnlocks);
+    __db_dl(env, "Maximum number of locks in any one bucket", (unsigned long)sp->st_maxhlocks);
     __db_dl(env, "Maximum number of locks stolen by for an empty partition",
-            (u_long)sp->st_locksteals);
-    __db_dl(env, "Maximum number of locks stolen for any one partition", (u_long)sp->st_maxlsteals);
-    __db_dl(env, "Number of current lockers", (u_long)sp->st_nlockers);
-    __db_dl(env, "Maximum number of lockers at any one time", (u_long)sp->st_maxnlockers);
-    __db_dl(env, "Number of current lock objects", (u_long)sp->st_nobjects);
-    __db_dl(env, "Maximum number of lock objects at any one time", (u_long)sp->st_maxnobjects);
-    __db_dl(env, "Maximum number of lock objects in any one bucket", (u_long)sp->st_maxhobjects);
+            (unsigned long)sp->st_locksteals);
+    __db_dl(env, "Maximum number of locks stolen for any one partition", (unsigned long)sp->st_maxlsteals);
+    __db_dl(env, "Number of current lockers", (unsigned long)sp->st_nlockers);
+    __db_dl(env, "Maximum number of lockers at any one time", (unsigned long)sp->st_maxnlockers);
+    __db_dl(env, "Number of current lock objects", (unsigned long)sp->st_nobjects);
+    __db_dl(env, "Maximum number of lock objects at any one time", (unsigned long)sp->st_maxnobjects);
+    __db_dl(env, "Maximum number of lock objects in any one bucket", (unsigned long)sp->st_maxhobjects);
     __db_dl(env, "Maximum number of objects stolen by for an empty partition",
-            (u_long)sp->st_objectsteals);
+            (unsigned long)sp->st_objectsteals);
     __db_dl(env, "Maximum number of objects stolen for any one partition",
-            (u_long)sp->st_maxosteals);
-    __db_dl(env, "Total number of locks requested", (u_long)sp->st_nrequests);
-    __db_dl(env, "Total number of locks released", (u_long)sp->st_nreleases);
-    __db_dl(env, "Total number of locks upgraded", (u_long)sp->st_nupgrade);
-    __db_dl(env, "Total number of locks downgraded", (u_long)sp->st_ndowngrade);
+            (unsigned long)sp->st_maxosteals);
+    __db_dl(env, "Total number of locks requested", (unsigned long)sp->st_nrequests);
+    __db_dl(env, "Total number of locks released", (unsigned long)sp->st_nreleases);
+    __db_dl(env, "Total number of locks upgraded", (unsigned long)sp->st_nupgrade);
+    __db_dl(env, "Total number of locks downgraded", (unsigned long)sp->st_ndowngrade);
     __db_dl(env, "Lock requests not available due to conflicts, for which we waited",
-            (u_long)sp->st_lock_wait);
+            (unsigned long)sp->st_lock_wait);
     __db_dl(env, "Lock requests not available due to conflicts, for which we did not wait",
-            (u_long)sp->st_lock_nowait);
-    __db_dl(env, "Number of deadlocks", (u_long)sp->st_ndeadlocks);
-    __db_dl(env, "Lock timeout value", (u_long)sp->st_locktimeout);
-    __db_dl(env, "Number of locks that have timed out", (u_long)sp->st_nlocktimeouts);
-    __db_dl(env, "Transaction timeout value", (u_long)sp->st_txntimeout);
-    __db_dl(env, "Number of transactions that have timed out", (u_long)sp->st_ntxntimeouts);
+            (unsigned long)sp->st_lock_nowait);
+    __db_dl(env, "Number of deadlocks", (unsigned long)sp->st_ndeadlocks);
+    __db_dl(env, "Lock timeout value", (unsigned long)sp->st_locktimeout);
+    __db_dl(env, "Number of locks that have timed out", (unsigned long)sp->st_nlocktimeouts);
+    __db_dl(env, "Transaction timeout value", (unsigned long)sp->st_txntimeout);
+    __db_dl(env, "Number of transactions that have timed out", (unsigned long)sp->st_ntxntimeouts);
 
-    __db_dlbytes(env, "Region size", (u_long)0, (u_long)0, (u_long)sp->st_regsize);
+    __db_dlbytes(env, "Region size", (unsigned long)0, (unsigned long)0, (unsigned long)sp->st_regsize);
     __db_dl_pct(env, "The number of partition locks that required waiting",
-                (u_long)sp->st_part_wait,
+                (unsigned long)sp->st_part_wait,
                 DB_PCT(sp->st_part_wait, sp->st_part_wait + sp->st_part_nowait), NULL);
     __db_dl_pct(env, "The maximum number of times any partition lock was waited for",
-                (u_long)sp->st_part_max_wait,
+                (unsigned long)sp->st_part_max_wait,
                 DB_PCT(sp->st_part_max_wait, sp->st_part_max_wait + sp->st_part_max_nowait), NULL);
     __db_dl_pct(env, "The number of object queue operations that required waiting",
-                (u_long)sp->st_objs_wait,
+                (unsigned long)sp->st_objs_wait,
                 DB_PCT(sp->st_objs_wait, sp->st_objs_wait + sp->st_objs_nowait), NULL);
     __db_dl_pct(env, "The number of locker allocations that required waiting",
-                (u_long)sp->st_lockers_wait,
+                (unsigned long)sp->st_lockers_wait,
                 DB_PCT(sp->st_lockers_wait, sp->st_lockers_wait + sp->st_lockers_nowait),
                 "summed over all locker stripes");
-    __db_dl_pct(env, "The number of region locks that required waiting", (u_long)sp->st_region_wait,
+    __db_dl_pct(env, "The number of region locks that required waiting", (unsigned long)sp->st_region_wait,
                 DB_PCT(sp->st_region_wait, sp->st_region_wait + sp->st_region_nowait),
                 __env_regenv_tag(env,
                                  ((DB_LOCKREGION *)env->env_lk_handle->reginfo.primary)->mtx_region,
                                  tagbuf, sizeof(tagbuf)));
-    __db_dl(env, "Maximum hash bucket length", (u_long)sp->st_hash_len);
+    __db_dl(env, "Maximum hash bucket length", (unsigned long)sp->st_hash_len);
 
     /*
      * Deployment health: utilization of the statically-sized lock-region
@@ -357,10 +357,10 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
      * See the "Deployment health" section of the Programmer's Reference.
      */
     __db_msg(env, "%s", "Deployment health (alarm on these):");
-    __db_util_pct(env, "Locker slots in use", (u_long)sp->st_nlockers, (u_long)sp->st_maxlockers);
-    __db_util_pct(env, "Lock object slots in use", (u_long)sp->st_nobjects,
-                  (u_long)sp->st_maxobjects);
-    __db_util_pct(env, "Lock slots in use", (u_long)sp->st_nlocks, (u_long)sp->st_maxlocks);
+    __db_util_pct(env, "Locker slots in use", (unsigned long)sp->st_nlockers, (unsigned long)sp->st_maxlockers);
+    __db_util_pct(env, "Lock object slots in use", (unsigned long)sp->st_nobjects,
+                  (unsigned long)sp->st_maxobjects);
+    __db_util_pct(env, "Lock slots in use", (unsigned long)sp->st_nlocks, (unsigned long)sp->st_maxlocks);
     /*
      * Live SIREAD markers held by COMMITTED SSI readers: the leading
      * indicator for #137.  Read straight from the region rather than from a
@@ -379,9 +379,9 @@ static int __lock_print_stats(ENV *env, uint32_t flags)
      */
     __db_util_pct(
         env, "SSI committed-reader SIREAD markers live",
-        (u_long)atomic_read_relaxed(
+        (unsigned long)atomic_read_relaxed(
             &((DB_LOCKREGION *)((DB_LOCKTAB *)env->env_lk_handle)->reginfo.primary)->nsireaders),
-        (u_long)(sp->st_objects / SI_CLEANUP_TRIGGER_DIV));
+        (unsigned long)(sp->st_objects / SI_CLEANUP_TRIGGER_DIV));
 
     free(sp);
 
@@ -421,10 +421,10 @@ static int __lock_print_all(ENV *env, uint32_t flags)
             time_t t = (time_t)lrp->next_timeout.tv_sec;
             char tbuf[64];
             if (strftime(tbuf, sizeof(tbuf), "%m-%d-%H:%M:%S", localtime(&t)) != 0)
-                __db_msg(env, "next_timeout: %s.%09lu", tbuf, (u_long)lrp->next_timeout.tv_nsec);
+                __db_msg(env, "next_timeout: %s.%09lu", tbuf, (unsigned long)lrp->next_timeout.tv_nsec);
             else
-                __db_msg(env, "next_timeout: %lu.%09lu", (u_long)lrp->next_timeout.tv_sec,
-                         (u_long)lrp->next_timeout.tv_nsec);
+                __db_msg(env, "next_timeout: %lu.%09lu", (unsigned long)lrp->next_timeout.tv_sec,
+                         (unsigned long)lrp->next_timeout.tv_nsec);
         }
     }
 
@@ -433,7 +433,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         __db_msg(env, "Lock conflict matrix:");
         for (i = 0; i < lrp->stat.st_nmodes; i++) {
             for (j = 0; j < lrp->stat.st_nmodes; j++)
-                __db_msgadd(env, &mb, "%lu\t", (u_long)lt->conflicts[i * lrp->stat.st_nmodes + j]);
+                __db_msgadd(env, &mb, "%lu\t", (unsigned long)lt->conflicts[i * lrp->stat.st_nmodes + j]);
             DB_MSGBUF_FLUSH(env, &mb);
         }
     }
@@ -501,7 +501,7 @@ static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKE
     lrp = lt->reginfo.primary;
 
     __db_msgadd(env, mbp, "%8lx dd=%2ld locks held %-4d write locks %-4d pid/thread %s",
-                (u_long)lip->id, (long)lip->dd_id, lip->nlocks, lip->nwrites,
+                (unsigned long)lip->id, (long)lip->dd_id, lip->nlocks, lip->nwrites,
                 env->env_dbenv->thread_id_string(env->env_dbenv, lip->pid, lip->tid, buf));
     __db_msgadd(env, mbp, " flags %-4x priority %-10u", lip->flags, lip->priority);
 
@@ -509,21 +509,21 @@ static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKE
         time_t t = (time_t)lip->tx_expire.tv_sec;
         char tbuf[64];
         if (strftime(tbuf, sizeof(tbuf), "%m-%d-%H:%M:%S", localtime(&t)) != 0)
-            __db_msgadd(env, mbp, "expires %s.%09lu", tbuf, (u_long)lip->tx_expire.tv_nsec);
+            __db_msgadd(env, mbp, "expires %s.%09lu", tbuf, (unsigned long)lip->tx_expire.tv_nsec);
         else
-            __db_msgadd(env, mbp, "expires %lu.%09lu", (u_long)lip->tx_expire.tv_sec,
-                        (u_long)lip->tx_expire.tv_nsec);
+            __db_msgadd(env, mbp, "expires %lu.%09lu", (unsigned long)lip->tx_expire.tv_sec,
+                        (unsigned long)lip->tx_expire.tv_nsec);
     }
     if (f_isset(lip->flags, DB_LOCKER_TIMEOUT))
-        __db_msgadd(env, mbp, " lk timeout %lu", (u_long)lip->lk_timeout);
+        __db_msgadd(env, mbp, " lk timeout %lu", (unsigned long)lip->lk_timeout);
     if (timespecisset(&lip->lk_expire)) {
         time_t t = (time_t)lip->lk_expire.tv_sec;
         char tbuf[64];
         if (strftime(tbuf, sizeof(tbuf), "%m-%d-%H:%M:%S", localtime(&t)) != 0)
-            __db_msgadd(env, mbp, " lk expires %s.%09lu", tbuf, (u_long)lip->lk_expire.tv_nsec);
+            __db_msgadd(env, mbp, " lk expires %s.%09lu", tbuf, (unsigned long)lip->lk_expire.tv_nsec);
         else
-            __db_msgadd(env, mbp, " lk expires %lu.%09lu", (u_long)lip->lk_expire.tv_sec,
-                        (u_long)lip->lk_expire.tv_nsec);
+            __db_msgadd(env, mbp, " lk expires %lu.%09lu", (unsigned long)lip->lk_expire.tv_sec,
+                        (unsigned long)lip->lk_expire.tv_nsec);
     }
     DB_MSGBUF_FLUSH(env, mbp);
 
@@ -678,8 +678,8 @@ void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, i
         break;
     }
     __db_msgadd(env, mbp, "%8lx %-10s %4lu %-7s ",
-                (u_long)((DB_LOCKER *)R_ADDR(&lt->reginfo, lp->holder))->id, mode,
-                (u_long)lp->refcount, status);
+                (unsigned long)((DB_LOCKER *)R_ADDR(&lt->reginfo, lp->holder))->id, mode,
+                (unsigned long)lp->refcount, status);
 
     lockobj = SH_OFF_TO_PTR(lp, lp->obj, DB_LOCKOBJ);
     ptr = SH_DBT_PTR(&lockobj->lockobj);
@@ -690,8 +690,8 @@ void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, i
         type = *(uint32_t *)(ptr + sizeof(db_pgno_t) + DB_FILE_ID_LEN);
         (void)__dbreg_get_name_locked(lt->env, (uint8_t *)fidp, &fname, &dname, fl_locked);
         if (fname == NULL && dname == NULL)
-            __db_msgadd(env, mbp, "(%lx %lx %lx %lx %lx) ", (u_long)fidp[0], (u_long)fidp[1],
-                        (u_long)fidp[2], (u_long)fidp[3], (u_long)fidp[4]);
+            __db_msgadd(env, mbp, "(%lx %lx %lx %lx %lx) ", (unsigned long)fidp[0], (unsigned long)fidp[1],
+                        (unsigned long)fidp[2], (unsigned long)fidp[3], (unsigned long)fidp[4]);
         else {
             if (fname != NULL && dname != NULL) {
                 (void)snprintf(namebuf, sizeof(namebuf), "%14s:%-10s", fname, dname);
@@ -707,9 +707,9 @@ void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, i
                     : type == DB_RECORD_LOCK   ? "record"
                     : type == DB_DATABASE_LOCK ? "database"
                                                : "handle",
-                    (u_long)pgno);
+                    (unsigned long)pgno);
     } else {
-        __db_msgadd(env, mbp, "0x%lx ", (u_long)R_OFFSET(&lt->reginfo, lockobj));
+        __db_msgadd(env, mbp, "0x%lx ", (unsigned long)R_OFFSET(&lt->reginfo, lockobj));
         __db_prbytes(env, mbp, ptr, lockobj->lockobj.size);
     }
     DB_MSGBUF_FLUSH(env, mbp);

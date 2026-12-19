@@ -119,13 +119,13 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Default Heap database information:");
     }
-    __db_msg(env, "%lx\tHeap magic number", (u_long)sp->heap_magic);
-    __db_msg(env, "%lu\tHeap version number", (u_long)sp->heap_version);
-    __db_dl(env, "Underlying database page size", (u_long)sp->heap_pagesize);
-    __db_dl(env, "Number of records in the database", (u_long)sp->heap_nrecs);
-    __db_dl(env, "Number of database pages", (u_long)sp->heap_pagecnt);
-    __db_dl(env, "Number of database regions", (u_long)sp->heap_nregions);
-    __db_dl(env, "Number of pages in a region", (u_long)sp->heap_regionsize);
+    __db_msg(env, "%lx\tHeap magic number", (unsigned long)sp->heap_magic);
+    __db_msg(env, "%lu\tHeap version number", (unsigned long)sp->heap_version);
+    __db_dl(env, "Underlying database page size", (unsigned long)sp->heap_pagesize);
+    __db_dl(env, "Number of records in the database", (unsigned long)sp->heap_nrecs);
+    __db_dl(env, "Number of database pages", (unsigned long)sp->heap_pagecnt);
+    __db_dl(env, "Number of database regions", (unsigned long)sp->heap_nregions);
+    __db_dl(env, "Number of pages in a region", (unsigned long)sp->heap_regionsize);
 
     free(sp);
 

@@ -154,7 +154,7 @@ seq_Cmd(
         if ((result = _ReturnSetup(interp, ret,
             DB_RETOK_STD(ret), "sequence get_key")) == TCL_OK)
             res = Tcl_NewByteArrayObj(
-                (u_char *)key.data, (int)key.size);
+                (unsigned char *)key.data, (int)key.size);
         break;
     case SEQGETFLAGS:
         result = tcl_SeqGetFlags(interp, objc, objv, seq);

@@ -588,7 +588,7 @@ retry2:
             if (ret != 0) {
 mem_err:
                 __db_errx(env, DB_STR_A("0517", "Allocation failed for join key, len = %lu", "%lu"),
-                          (u_long)jc->j_key.ulen);
+                          (unsigned long)jc->j_key.ulen);
                 goto err;
             }
             goto retry2;

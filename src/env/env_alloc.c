@@ -113,7 +113,7 @@ static void __env_size_insert(ALLOC_LAYOUT *, ALLOC_ELEMENT *);
  */
 void __env_alloc_init(REGINFO *infop, size_t size)
 {
-    u_int i;
+    unsigned int i;
 
     ENV *env = infop->env;
 
@@ -180,7 +180,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
     REGINFO *envinfop;
     size_t total_len;
     uint8_t *p;
-    u_int i;
+    unsigned int i;
     int ret;
 #ifdef HAVE_STATISTICS
     uint32_t st_search;
@@ -528,7 +528,7 @@ static void __env_size_insert(ALLOC_LAYOUT *head, ALLOC_ELEMENT *elp)
 {
     SIZEQ_HEAD *q;
     ALLOC_ELEMENT *elp_tmp;
-    u_int i;
+    unsigned int i;
 
     /* Find the appropriate queue for the chunk. */
     SET_QUEUE_FOR_SIZE(head, q, i, elp->len);
@@ -624,7 +624,7 @@ void *__env_get_chunk(REGINFO *infop, void **nextp, uintmax_t *sizep)
 void __env_alloc_print(REGINFO *infop, uint32_t flags)
 {
     ALLOC_ELEMENT *elp;
-    u_int i;
+    unsigned int i;
 
     ENV *env = infop->env;
     ALLOC_LAYOUT *head = infop->head;
@@ -633,15 +633,15 @@ void __env_alloc_print(REGINFO *infop, uint32_t flags)
         return;
 
     __db_msg(env, "Region allocations: %lu allocations, %lu failures, %lu frees, %lu longest",
-             (u_long)head->success, (u_long)head->failure, (u_long)head->freed,
-             (u_long)head->longest);
+             (unsigned long)head->success, (unsigned long)head->failure, (unsigned long)head->freed,
+             (unsigned long)head->longest);
 
     if (!flags_isset(flags, DB_STAT_ALL))
         return;
 
     __db_msg(env, "%s", "Allocations by power-of-two sizes:");
     for (i = 0; i < DB_SIZE_Q_COUNT; ++i)
-        __db_msg(env, "%3dKB\t%lu", (1024 << i) / 1024, (u_long)head->pow2_size[i]);
+        __db_msg(env, "%3dKB\t%lu", (1024 << i) / 1024, (unsigned long)head->pow2_size[i]);
 
     if (!flags_isset(flags, DB_STAT_ALLOC))
         return;
@@ -651,14 +651,14 @@ void __env_alloc_print(REGINFO *infop, uint32_t flags)
      */
     __db_msg(env, "Allocation list by address, offset: {chunk length, user length}");
     SH_TAILQ_FOREACH(elp, &head->addrq, addrq, __alloc_element)
-    __db_msg(env, "\t%#lx, %lu {%lu, %lu}", P_TO_ULONG(elp), (u_long)R_OFFSET(infop, elp),
-             (u_long)elp->len, (u_long)elp->ulen);
+    __db_msg(env, "\t%#lx, %lu {%lu, %lu}", P_TO_ULONG(elp), (unsigned long)R_OFFSET(infop, elp),
+             (unsigned long)elp->len, (unsigned long)elp->ulen);
 
     __db_msg(env, "Allocation free list by size: KB {chunk length}");
     for (i = 0; i < DB_SIZE_Q_COUNT; ++i) {
         __db_msg(env, "%3dKB", (1024 << i) / 1024);
         SH_TAILQ_FOREACH(elp, &head->sizeq[i], sizeq, __alloc_element)
-        __db_msg(env, "\t%#lx {%lu}", P_TO_ULONG(elp), (u_long)elp->len);
+        __db_msg(env, "\t%#lx {%lu}", P_TO_ULONG(elp), (unsigned long)elp->len);
     }
 }
 #endif

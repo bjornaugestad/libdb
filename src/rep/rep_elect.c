@@ -186,7 +186,7 @@ master:
         egen = rep->egen;
         REP_SYSTEM_UNLOCK(env);
         VPRINT(env, (env, DB_VERB_REP_ELECT, "PHASE0 waittime from rep_lease_waittime: %lu",
-                     (u_long)timeout));
+                     (unsigned long)timeout));
         (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
 
         /*
@@ -266,7 +266,7 @@ master:
      */
     rep->elect_th++;
     egen = rep->egen;
-    RPRINT(env, (env, DB_VERB_REP_ELECT, "Election thread owns egen %lu", (u_long)egen));
+    RPRINT(env, (env, DB_VERB_REP_ELECT, "Election thread owns egen %lu", (unsigned long)egen));
 
     priority = lp->persist.version != DB_LOGVERSION ? 0 : realpri;
 #ifdef CONFIG_TEST
@@ -314,7 +314,7 @@ master:
      */
     if (rep->egen != egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Found egen %lu, abandon my election at egen %lu",
-                     (u_long)rep->egen, (u_long)egen));
+                     (unsigned long)rep->egen, (unsigned long)egen));
         goto err_locked;
     }
 
@@ -597,8 +597,8 @@ out:
 
     RPRINT(env, (env, DB_VERB_REP_ELECT,
                  "%s %d, e_th %lu, egen %lu, flag 0x%lx, e_fl 0x%lx, lo_fl 0x%lx",
-                 "Ended election with ", ret, (u_long)rep->elect_th, (u_long)rep->egen,
-                 (u_long)rep->flags, (u_long)rep->elect_flags, (u_long)rep->lockout_flags));
+                 "Ended election with ", ret, (unsigned long)rep->elect_th, (unsigned long)rep->egen,
+                 (unsigned long)rep->flags, (unsigned long)rep->elect_flags, (unsigned long)rep->lockout_flags));
 
     if (0) {
 unlck_lv:
@@ -678,11 +678,11 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * start over by tallying it.  If we get an old vote,
      * send an ALIVE to the old participant.
      */
-    RPRINT(env, (env, DB_VERB_REP_ELECT, "Received vote1 egen %lu, egen %lu", (u_long)vi->egen,
-                 (u_long)rep->egen));
+    RPRINT(env, (env, DB_VERB_REP_ELECT, "Received vote1 egen %lu, egen %lu", (unsigned long)vi->egen,
+                 (unsigned long)rep->egen));
     if (vi->egen < rep->egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Received old vote %lu, egen %lu, ignoring vote1",
-                     (u_long)vi->egen, (u_long)rep->egen));
+                     (unsigned long)vi->egen, (unsigned long)rep->egen));
         egen_arg.egen = rep->egen;
         REP_SYSTEM_UNLOCK(env);
         if (rep->version < DB_REPVERSION_47)
@@ -697,7 +697,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     }
     if (vi->egen > rep->egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Received VOTE1 from egen %lu, my egen %lu",
-                     (u_long)vi->egen, (u_long)rep->egen));
+                     (unsigned long)vi->egen, (unsigned long)rep->egen));
         /*
          * Terminate an election that may be in progress at the old
          * egen.  Whether or not there was one, this call will result in
@@ -746,14 +746,14 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     RPRINT(env,
            (env, DB_VERB_REP_ELECT,
             "Incoming vote: (eid)%d (pri)%lu %s (gen)%lu (egen)%lu (datagen)%lu [%lu,%lu]", eid,
-            (u_long)vi->priority, f_isset(rp->flags, REPCTL_ELECTABLE) ? "ELECTABLE" : "", (u_long)rp->gen,
-            (u_long)vi->egen, (u_long)vi->data_gen, (u_long)rp->lsn.file, (u_long)rp->lsn.offset));
+            (unsigned long)vi->priority, f_isset(rp->flags, REPCTL_ELECTABLE) ? "ELECTABLE" : "", (unsigned long)rp->gen,
+            (unsigned long)vi->egen, (unsigned long)vi->data_gen, (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset));
     if (rep->sites > 1)
         RPRINT(env,
                (env, DB_VERB_REP_ELECT,
                 "Existing vote: (eid)%d (pri)%lu (gen)%lu (datagen)%lu (sites)%d [%lu,%lu]",
-                rep->winner, (u_long)rep->w_priority, (u_long)rep->w_gen, (u_long)rep->w_datagen,
-                rep->sites, (u_long)rep->w_lsn.file, (u_long)rep->w_lsn.offset));
+                rep->winner, (unsigned long)rep->w_priority, (unsigned long)rep->w_gen, (unsigned long)rep->w_datagen,
+                rep->sites, (unsigned long)rep->w_lsn.file, (unsigned long)rep->w_lsn.offset));
 
     __rep_cmp_vote(env, rep, eid, &rp->lsn, vi->priority, rp->gen, vi->data_gen, vi->tiebreaker,
                    rp->flags);
@@ -879,7 +879,7 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     vi = &tmpvi;
     if (!IN_ELECTION_TALLY(rep) && vi->egen >= rep->egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Not in election gen %lu, at %lu, got vote",
-                     (u_long)vi->egen, (u_long)rep->egen));
+                     (unsigned long)vi->egen, (unsigned long)rep->egen));
         ret = DB_REP_HOLDELECTION;
         goto err;
     }
@@ -905,8 +905,8 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * Case 1.
      */
     if (vi->egen != rep->egen) {
-        RPRINT(env, (env, DB_VERB_REP_ELECT, "Bad vote egen %lu.  Mine %lu", (u_long)vi->egen,
-                     (u_long)rep->egen));
+        RPRINT(env, (env, DB_VERB_REP_ELECT, "Bad vote egen %lu.  Mine %lu", (unsigned long)vi->egen,
+                     (unsigned long)rep->egen));
         ret = 0;
         goto err;
     }
@@ -972,7 +972,7 @@ static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t e
          */
         if (vtp->eid == eid) {
             RPRINT(env, (env, DB_VERB_REP_ELECT, "Tally found[%d] (%d, %lu), this vote (%d, %lu)",
-                         i, vtp->eid, (u_long)vtp->egen, eid, (u_long)egen));
+                         i, vtp->eid, (unsigned long)vtp->egen, eid, (unsigned long)egen));
             if (vtp->egen >= egen)
                 return DB_REP_IGNORE;
             else {
@@ -989,7 +989,7 @@ static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t e
      * this vote.
      */
     RPRINT(env,
-           (env, DB_VERB_REP_ELECT, "Tallying VOTE%d[%d] (%d, %lu)", phase, i, eid, (u_long)egen));
+           (env, DB_VERB_REP_ELECT, "Tallying VOTE%d[%d] (%d, %lu)", phase, i, eid, (unsigned long)egen));
 
     vtp->eid = eid;
     vtp->egen = egen;
@@ -1188,7 +1188,7 @@ static void __rep_elect_master(ENV *env, REP *rep)
     STAT_INC(env, rep, election_won, rep->stat.st_elections_won, rep->egen);
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Got enough votes to win; election done; (prev) gen %lu",
-                 (u_long)rep->gen));
+                 (unsigned long)rep->gen));
 }
 
 static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)

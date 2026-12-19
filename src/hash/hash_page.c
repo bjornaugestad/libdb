@@ -789,8 +789,8 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
 
         if (res >= 0) {
             __db_msg(env, "key1: %s, key2: %s, len: %lu\n", (char *)prev, (char *)curr,
-                     (u_long)min(curr_len, prev_len));
-            __db_msg(env, "curroffset %lu\n", (u_long)i);
+                     (unsigned long)min(curr_len, prev_len));
+            __db_msg(env, "curroffset %lu\n", (unsigned long)i);
             __db_msg(env, "indexes: ");
             for (i = 0; i < n; i++) {
                 indxp = p_inp(dbp, p) + i;

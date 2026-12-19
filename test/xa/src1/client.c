@@ -82,7 +82,7 @@ int main(int argc, char *argv[])
         printf("%s: called\n", progname);
 
     /* Seed random number generator. */
-    srand((u_int)(time(NULL) | getpid()));
+    srand((unsigned int)(time(NULL) | getpid()));
 
     if (tpinit((TPINIT *)NULL) == -1)
         goto tuxedo_err;

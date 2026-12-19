@@ -206,7 +206,7 @@ static int one_attempt(void)
             if (db->stat(db, NULL, &bst, 0) == 0) {
                 printf("  tree: %lu leaf pages, %lu levels, "
                        "%lu ndata\n",
-                       (u_long)bst->bt_leaf_pg, (u_long)bst->bt_levels, (u_long)bst->bt_ndata);
+                       (unsigned long)bst->bt_leaf_pg, (unsigned long)bst->bt_levels, (unsigned long)bst->bt_ndata);
                 free(bst);
             }
         }

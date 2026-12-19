@@ -86,12 +86,12 @@ static int __dbreg_print_all(ENV *env, uint32_t flags)
             fnp->fname_off == INVALID_ROFF ? "" : (char *)R_ADDR(&dblp->reginfo, fnp->fname_off),
             fnp->dname_off == INVALID_ROFF ? "" : ":",
             fnp->dname_off == INVALID_ROFF ? "" : (char *)R_ADDR(&dblp->reginfo, fnp->dname_off),
-            __db_dbtype_to_string(fnp->s_type), (u_long)fnp->meta_pgno, (u_long)fnp->pid,
-            (u_long)fnp->create_txnid, (u_long)fnp->flags, (u_long)fnp->txn_ref,
+            __db_dbtype_to_string(fnp->s_type), (unsigned long)fnp->meta_pgno, (unsigned long)fnp->pid,
+            (unsigned long)fnp->create_txnid, (unsigned long)fnp->flags, (unsigned long)fnp->txn_ref,
             dbp == NULL ? "No DBP" : "DBP");
         if (dbp != NULL)
             __db_msg(env, " (%d %lx %lx)", del, P_TO_ULONG(dbp),
-                     (u_long)(dbp == NULL ? 0 : dbp->flags));
+                     (unsigned long)(dbp == NULL ? 0 : dbp->flags));
     }
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_unlock(env, lp->mtx_filelist) != 0)
         return DB_RUNRECOVERY;

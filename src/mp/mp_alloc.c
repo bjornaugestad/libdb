@@ -770,7 +770,7 @@ int __memp_purge_obsolete(ENV *env)
     MPOOLFILE *bh_mfp;
     REGINFO *infop;
     uint32_t bucket;
-    u_int i;
+    unsigned int i;
 
     if (!MPOOL_ON(env) || !TXN_ON(env))
         return 0;

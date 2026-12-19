@@ -382,30 +382,30 @@ static int m_group(const char *name, int want_direct)
      */
     printf("GROUP commits=%d st_scount=%lu st_wcount=%lu "
            "st_maxcommitperflush=%lu st_mincommitperflush=%lu\n",
-           ncommit, (u_long)sp->st_scount, (u_long)sp->st_wcount, (u_long)sp->st_maxcommitperflush,
-           (u_long)sp->st_mincommitperflush);
+           ncommit, (unsigned long)sp->st_scount, (unsigned long)sp->st_wcount, (unsigned long)sp->st_maxcommitperflush,
+           (unsigned long)sp->st_mincommitperflush);
 
     if (sp->st_scount == 0 || sp->st_wcount == 0)
         verdict(name, "FAIL",
                 "the log was not written/synced at all "
                 "(scount=%lu wcount=%lu) -- nothing was measured",
-                (u_long)sp->st_scount, (u_long)sp->st_wcount);
+                (unsigned long)sp->st_scount, (unsigned long)sp->st_wcount);
     else if (sp->st_maxcommitperflush <= 1)
         verdict(name, "FAIL",
                 "st_maxcommitperflush=%lu: no flush ever "
                 "covered more than one commit, so group commit is NOT "
                 "working under this flag",
-                (u_long)sp->st_maxcommitperflush);
+                (unsigned long)sp->st_maxcommitperflush);
     else if ((int)sp->st_scount >= ncommit)
         verdict(name, "FAIL",
                 "%lu log syncs for %d commits -- one "
                 "fsync per commit, group commit is not grouping",
-                (u_long)sp->st_scount, ncommit);
+                (unsigned long)sp->st_scount, ncommit);
     else
         verdict(name, "PASS",
                 "%d commits needed only %lu log syncs, "
                 "best flush covered %lu commits",
-                ncommit, (u_long)sp->st_scount, (u_long)sp->st_maxcommitperflush);
+                ncommit, (unsigned long)sp->st_scount, (unsigned long)sp->st_maxcommitperflush);
 
     free(sp);
     if ((ret = dbp->close(dbp, 0)) != 0)

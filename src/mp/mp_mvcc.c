@@ -158,8 +158,8 @@ int __memp_bh_freeze(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *bhp,
      */
     ncache = (uint32_t)(infop - dbmp->reginfo);
     nbucket = (uint32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
-    snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK", (u_long)ncache,
-             (u_long)nbucket, (u_long)pagesize / 1024);
+    snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK", (unsigned long)ncache,
+             (unsigned long)nbucket, (unsigned long)pagesize / 1024);
 
     if ((ret = __db_appname(env, DB_APP_NONE, filename, NULL, &real_name)) != 0)
         goto err;
@@ -378,8 +378,8 @@ int __memp_bh_thaw(DB_MPOOL *dbmp, REGINFO *infop, DB_MPOOL_HASH *hp, BH *frozen
      */
     ncache = (uint32_t)(infop - dbmp->reginfo);
     nbucket = (uint32_t)(hp - (DB_MPOOL_HASH *)R_ADDR(infop, c_mp->htab));
-    snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK", (u_long)ncache,
-             (u_long)nbucket, (u_long)pagesize / 1024);
+    snprintf(filename, sizeof(filename), "__db.freezer.%lu.%lu.%luK", (unsigned long)ncache,
+             (unsigned long)nbucket, (unsigned long)pagesize / 1024);
 
     if ((ret = __db_appname(env, DB_APP_NONE, filename, NULL, &real_name)) != 0)
         goto err;

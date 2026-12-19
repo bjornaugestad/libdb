@@ -53,8 +53,8 @@ typedef pthread_t os_thread_t;
  */
 typedef struct {
     db_mutex_t mutex; /* Mutex. */
-    u_long id;        /* Holder's ID. */
-    u_int wakeme;     /* Request to awake. */
+    unsigned long id;        /* Holder's ID. */
+    unsigned int wakeme;     /* Request to awake. */
 } TM;
 
 DB_ENV *dbenv; /* Backing environment */
@@ -71,35 +71,35 @@ os_thread_t wakep;  /* Wakeup thread */
 #endif
 
 #if   MUTEX_THREAD_TEST
-u_int nprocs = 5;   /* -p: Processes. */
-u_int nthreads = 4; /* -t: Threads. */
+unsigned int nprocs = 5;   /* -p: Processes. */
+unsigned int nthreads = 4; /* -t: Threads. */
 #else
-u_int nprocs = 20;  /* -p: Processes. */
-u_int nthreads = 1; /* -t: Threads. */
+unsigned int nprocs = 20;  /* -p: Processes. */
+unsigned int nthreads = 1; /* -t: Threads. */
 #endif
 
-u_int maxlocks = 20;  /* -l: Backing locks. */
-u_int nlocks = 10000; /* -n: Locks per process. */
+unsigned int maxlocks = 20;  /* -l: Backing locks. */
+unsigned int nlocks = 10000; /* -n: Locks per process. */
 int verbose;          /* -v: Verbosity. */
 
 const char *progname;
 
 void data_off(uint8_t *, DB_FH *);
 void data_on(uint8_t **, uint8_t **, uint8_t **, DB_FH **, int);
-int locker_start(u_long);
+int locker_start(unsigned long);
 int locker_wait(void);
 os_pid_t os_spawn(const char *, char *const[]);
-int os_wait(os_pid_t *, u_int);
+int os_wait(os_pid_t *, unsigned int);
 void *run_lthread(void *);
 void *run_wthread(void *);
-os_pid_t spawn_proc(u_long, char *, char *);
+os_pid_t spawn_proc(unsigned long, char *, char *);
 void tm_env_close(void);
 int tm_env_init(void);
 void tm_mutex_destroy(void);
 void tm_mutex_init(void);
 void tm_mutex_stats(void);
 int usage(void);
-int wakeup_start(u_long);
+int wakeup_start(unsigned long);
 int wakeup_wait(void);
 
 int main(argc, argv)
@@ -110,8 +110,8 @@ char *argv[];
     extern int optind;
     extern char *optarg;
     os_pid_t wakeup_pid, *pids;
-    u_long id;
-    u_int i;
+    unsigned long id;
+    unsigned int i;
     DB_FH *fhp, *map_fhp;
     int ch, err;
     char *p, *tmpath, cmd[1024];
@@ -127,16 +127,16 @@ char *argv[];
     while ((ch = getopt(argc, argv, "l:n:p:T:t:v")) != EOF)
         switch (ch) {
         case 'l':
-            maxlocks = (u_int)atoi(optarg);
+            maxlocks = (unsigned int)atoi(optarg);
             break;
         case 'n':
-            nlocks = (u_int)atoi(optarg);
+            nlocks = (unsigned int)atoi(optarg);
             break;
         case 'p':
-            nprocs = (u_int)atoi(optarg);
+            nprocs = (unsigned int)atoi(optarg);
             break;
         case 't':
-            if ((nthreads = (u_int)atoi(optarg)) == 0)
+            if ((nthreads = (unsigned int)atoi(optarg)) == 0)
                 nthreads = 1;
 #if !defined(MUTEX_THREAD_TEST)
             if (nthreads != 1) {
@@ -156,7 +156,7 @@ char *argv[];
                 return (usage());
             if ((p = strchr(optarg, '=')) == NULL)
                 return (usage());
-            id = (u_long)atoi(p + 1);
+            id = (unsigned long)atoi(p + 1);
             break;
         case 'v':
             verbose = 1;
@@ -187,15 +187,15 @@ char *argv[];
     if (rtype == LOCKER || rtype == WAKEUP) {
         __os_yield(env, 3, 0); /* Let everyone catch up. */
         /* Initialize random numbers. */
-        srand((u_int)time(NULL) % (u_int)getpid());
+        srand((unsigned int)time(NULL) % (unsigned int)getpid());
 
         if (tm_env_init() != 0) /* Join the environment. */
             exit(EXIT_FAILURE);
         /* Join the backing data. */
         data_on(&gm_addr, &tm_addr, &lm_addr, &map_fhp, 0);
         if (verbose)
-            printf("Backing file: global (%#lx), threads (%#lx), locks (%#lx)\n", (u_long)gm_addr,
-                   (u_long)tm_addr, (u_long)lm_addr);
+            printf("Backing file: global (%#lx), threads (%#lx), locks (%#lx)\n", (unsigned long)gm_addr,
+                   (unsigned long)tm_addr, (unsigned long)lm_addr);
 
         if ((rtype == LOCKER ? locker_start(id) : wakeup_start(id)) != 0)
             exit(EXIT_FAILURE);
@@ -221,15 +221,15 @@ char *argv[];
 
     printf("%s: %u processes, %u threads/process, %u lock requests from %u locks\n", progname,
            nprocs, nthreads, nlocks, maxlocks);
-    printf("%s: backing data %lu bytes\n", progname, (u_long)len);
+    printf("%s: backing data %lu bytes\n", progname, (unsigned long)len);
 
     if (tm_env_init() != 0) /* Create the environment. */
         exit(EXIT_FAILURE);
     /* Create the backing data. */
     data_on(&gm_addr, &tm_addr, &lm_addr, &map_fhp, 1);
     if (verbose)
-        printf("backing data: global (%#lx), threads (%#lx), locks (%#lx)\n", (u_long)gm_addr,
-               (u_long)tm_addr, (u_long)lm_addr);
+        printf("backing data: global (%#lx), threads (%#lx), locks (%#lx)\n", (unsigned long)gm_addr,
+               (unsigned long)tm_addr, (unsigned long)lm_addr);
 
     tm_mutex_init(); /* Initialize mutexes. */
 
@@ -271,7 +271,7 @@ char *argv[];
 
         /* Wait for wakeup process/thread. */
         if ((err = os_wait(&wakeup_pid, 1)) != 0) {
-            fprintf(stderr, "%s: %lu: exited %d\n", progname, (u_long)wakeup_pid, err);
+            fprintf(stderr, "%s: %lu: exited %d\n", progname, (unsigned long)wakeup_pid, err);
             goto fail;
         }
     } else { /* Run the single-process test. */
@@ -315,10 +315,10 @@ fail:
 }
 
 int locker_start(id)
-u_long id;
+unsigned long id;
 {
 #if defined(MUTEX_THREAD_TEST)
-    u_int i;
+    unsigned int i;
     int err;
 
     /*
@@ -343,7 +343,7 @@ u_long id;
 int locker_wait()
 {
 #if defined(MUTEX_THREAD_TEST)
-    u_int i;
+    unsigned int i;
     void *retp;
 
     /* Wait for the threads to exit. */
@@ -362,27 +362,27 @@ int locker_wait()
 void *run_lthread(arg) void *arg;
 {
     TM *gp, *mp, *tp;
-    u_long id, tid;
-    u_int lock, nl;
+    unsigned long id, tid;
+    unsigned int lock, nl;
     int err, i;
 
-    id = (u_long)arg;
+    id = (unsigned long)arg;
 #if defined(MUTEX_THREAD_TEST)
-    tid = (u_long)os_thread_self();
+    tid = (unsigned long)os_thread_self();
 #else
     tid = 0;
 #endif
-    printf("Locker: ID %03lu (PID: %lu; TID: %lx)\n", id, (u_long)getpid(), tid);
+    printf("Locker: ID %03lu (PID: %lu; TID: %lx)\n", id, (unsigned long)getpid(), tid);
 
     gp = (TM *)gm_addr;
     tp = (TM *)(tm_addr + id * sizeof(TM));
 
     for (nl = nlocks; nl > 0;) {
         /* Select and acquire a data lock. */
-        lock = (u_int)rand() % maxlocks;
+        lock = (unsigned int)rand() % maxlocks;
         mp = (TM *)(lm_addr + lock * sizeof(TM));
         if (verbose)
-            printf("%03lu: lock %d (mtx: %lu)\n", id, lock, (u_long)mp->mutex);
+            printf("%03lu: lock %d (mtx: %lu)\n", id, lock, (unsigned long)mp->mutex);
 
         if ((err = dbenv->mutex_lock(dbenv, mp->mutex)) != 0) {
             fprintf(stderr, "%s: %03lu: never got lock %d: %s\n", progname, id, lock,
@@ -401,7 +401,7 @@ void *run_lthread(arg) void *arg;
          * we still hold the mutex.
          */
         for (i = 0; i < 3; ++i) {
-            __os_yield(env, 0, (u_long)rand() % 3);
+            __os_yield(env, 0, (unsigned long)rand() % 3);
             if (mp->id != id) {
                 fprintf(stderr, "%s: RACE! (%03lu stole lock %d from %03lu)\n", progname, mp->id,
                         lock, id);
@@ -430,7 +430,7 @@ void *run_lthread(arg) void *arg;
         }
         tp->id = id;
         if (verbose)
-            printf("%03lu: self-blocking (mtx: %lu)\n", id, (u_long)tp->mutex);
+            printf("%03lu: self-blocking (mtx: %lu)\n", id, (unsigned long)tp->mutex);
         if (tp->wakeme) {
             fprintf(stderr, "%s: %03lu: wakeup flag incorrectly set\n", progname, id);
             return ((void *)1);
@@ -451,7 +451,7 @@ void *run_lthread(arg) void *arg;
         }
 
         if (verbose)
-            printf("%03lu: release %d (mtx: %lu)\n", id, lock, (u_long)mp->mutex);
+            printf("%03lu: release %d (mtx: %lu)\n", id, lock, (unsigned long)mp->mutex);
 
         /* Release the data lock. */
         mp->id = 0;
@@ -468,7 +468,7 @@ void *run_lthread(arg) void *arg;
 }
 
 int wakeup_start(id)
-u_long id;
+unsigned long id;
 {
 #if defined(MUTEX_THREAD_TEST)
     int err;
@@ -509,18 +509,18 @@ int wakeup_wait()
 void *run_wthread(arg) void *arg;
 {
     TM *gp, *tp;
-    u_long id, tid;
-    u_int check_id;
+    unsigned long id, tid;
+    unsigned int check_id;
     int err, quitcheck;
 
-    id = (u_long)arg;
+    id = (unsigned long)arg;
     quitcheck = 0;
 #if defined(MUTEX_THREAD_TEST)
-    tid = (u_long)os_thread_self();
+    tid = (unsigned long)os_thread_self();
 #else
     tid = 0;
 #endif
-    printf("Wakeup: ID %03lu (PID: %lu; TID: %lx)\n", id, (u_long)getpid(), tid);
+    printf("Wakeup: ID %03lu (PID: %lu; TID: %lx)\n", id, (unsigned long)getpid(), tid);
 
     gp = (TM *)gm_addr;
 
@@ -543,7 +543,7 @@ void *run_wthread(arg) void *arg;
             continue;
 
         if (verbose) {
-            printf("%03lu: wakeup thread %03lu (mtx: %lu)\n", id, tp->id, (u_long)tp->mutex);
+            printf("%03lu: wakeup thread %03lu (mtx: %lu)\n", id, tp->id, (unsigned long)tp->mutex);
             (void)fflush(stdout);
         }
 
@@ -564,7 +564,7 @@ void *run_wthread(arg) void *arg;
             return ((void *)1);
         }
 
-        __os_yield(env, 0, (u_long)rand() % 3);
+        __os_yield(env, 0, (unsigned long)rand() % 3);
     }
     return NULL;
 }
@@ -626,7 +626,7 @@ void tm_env_close()
 void tm_mutex_init()
 {
     TM *mp;
-    u_int i;
+    unsigned int i;
     int err;
 
     if (verbose)
@@ -637,7 +637,7 @@ void tm_mutex_init()
         exit(EXIT_FAILURE);
     }
     if (verbose)
-        printf("%lu\n", (u_long)mp->mutex);
+        printf("%lu\n", (unsigned long)mp->mutex);
 
     if (verbose)
         printf("Allocate %d per-thread, self-blocking mutexes: ", nthreads * nprocs);
@@ -654,7 +654,7 @@ void tm_mutex_init()
             exit(EXIT_FAILURE);
         }
         if (verbose)
-            printf("%lu ", (u_long)mp->mutex);
+            printf("%lu ", (unsigned long)mp->mutex);
     }
     if (verbose)
         printf("\n");
@@ -669,7 +669,7 @@ void tm_mutex_init()
             exit(EXIT_FAILURE);
         }
         if (verbose)
-            printf("%lu ", (u_long)mp->mutex);
+            printf("%lu ", (unsigned long)mp->mutex);
     }
     if (verbose)
         printf("\n");
@@ -681,7 +681,7 @@ void tm_mutex_init()
 void tm_mutex_destroy()
 {
     TM *gp, *mp;
-    u_int i;
+    unsigned int i;
     int err;
 
     if (verbose)
@@ -723,13 +723,13 @@ void tm_mutex_stats()
 #ifdef HAVE_STATISTICS
     TM *mp;
     uintmax_t set_wait, set_nowait;
-    u_int i;
+    unsigned int i;
 
     printf("Per-lock mutex statistics.\n");
     for (i = 0; i < maxlocks; ++i) {
         mp = (TM *)(lm_addr + i * sizeof(TM));
         __mutex_set_wait_info(env, mp->mutex, &set_wait, &set_nowait);
-        printf("mutex %2d: wait: %lu; no wait %lu\n", i, (u_long)set_wait, (u_long)set_nowait);
+        printf("mutex %2d: wait: %lu; no wait %lu\n", i, (unsigned long)set_wait, (unsigned long)set_nowait);
     }
 #endif
 }
@@ -832,9 +832,9 @@ int usage()
  */
 int os_wait(procs, n)
 os_pid_t *procs;
-u_int n;
+unsigned int n;
 {
-    u_int i;
+    unsigned int i;
     int status;
 
     status = 0;
@@ -854,7 +854,7 @@ u_int n;
 }
 
 os_pid_t spawn_proc(id, tmpath, typearg)
-u_long id;
+unsigned long id;
 char *tmpath, *typearg;
 {
     char *const vbuf = verbose ? "-v" : NULL;

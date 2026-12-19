@@ -369,7 +369,7 @@ static ssize_t stub_write(int fd, const void *b, size_t s)
 {
     return 0;
 }
-static int stub_yield(u_long a, u_long b)
+static int stub_yield(unsigned long a, unsigned long b)
 {
     return 0;
 }

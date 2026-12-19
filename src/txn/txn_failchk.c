@@ -90,7 +90,7 @@ retry:
         pid = td->pid;
         tid = td->tid;
         (void)dbenv->thread_id_string(dbenv, pid, tid, buf);
-        __db_msg(env, DB_STR_A("4503", "Aborting txn %#lx: %s", "%#lx %s"), (u_long)txn->txnid,
+        __db_msg(env, DB_STR_A("4503", "Aborting txn %#lx: %s", "%#lx %s"), (unsigned long)txn->txnid,
                  buf);
         ret = __txn_abort(txn);
         if (ret != 0)

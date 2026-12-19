@@ -30,7 +30,7 @@ char *argv[];
     DB_ENV *dbenv;
     uint32_t atype;
     time_t now;
-    u_long secs, usecs;
+    unsigned long secs, usecs;
     int rejected, ch, exitval, ret, verbose;
     char *home, *logfile, *passwd, *str, time_buf[CTIME_BUFLEN];
 

@@ -38,7 +38,7 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
      */
     if (!f_isset(pip->flags, VRFY_INCOMPLETE))
         EPRINT((dbp->env, DB_STR_A("1156", "Page %lu: Heap databases must be one-per-file", "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
 
     /*
      * We have already checked the common fields in __db_vrfy_pagezero.
@@ -67,13 +67,13 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
      */
     if (meta->region_size == 0 || meta->region_size > HEAP_REGION_COUNT(dbp, dbp->pgsize)) {
         EPRINT((dbp->env, DB_STR_A("1174", "Page %lu: invalid heap region size %lu", "%lu %lu"),
-                (u_long)pgno, (u_long)meta->region_size));
+                (unsigned long)pgno, (unsigned long)meta->region_size));
         isbad = 1;
         goto err;
     }
     if (meta->nregions != HEAP_REGION_NUM(dbp, last_pgno)) {
         EPRINT((dbp->env, DB_STR_A("1157", "Page %lu: Number of heap regions incorrect", "%lu"),
-                (u_long)pgno));
+                (unsigned long)pgno));
         isbad = 1;
     }
 
@@ -93,7 +93,7 @@ int __heap_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HEAPMETA *meta, db_pgno_t pgno, 
         if (last_pgno > max_pgno) {
             EPRINT((dbp->env,
                     DB_STR_A("1158", "Page %lu: last_pgno beyond end of fixed size heap", "%lu"),
-                    (u_long)pgno));
+                    (unsigned long)pgno));
             isbad = 1;
         }
     }
@@ -152,14 +152,14 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
             EPRINT((dbp->env,
                     DB_STR_A("1159", "Page %lu: incorrect number of entries in page's offset table",
                              "%lu"),
-                    (u_long)pgno));
+                    (unsigned long)pgno));
             ret = DB_VERIFY_BAD;
             goto err;
         }
         hdr = (HEAPHDR *)p_entry(dbp, h, i);
         if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) && f8_isset((hdr)->flags, HEAP_RECFIRST | HEAP_RECLAST)) {
             EPRINT((dbp->env, DB_STR_A("1165", "Page %lu: record %lu has invalid flags", "%lu %lu"),
-                    (u_long)pgno, (u_long)i));
+                    (unsigned long)pgno, (unsigned long)i));
             ret = DB_VERIFY_BAD;
             goto err;
         }
@@ -193,7 +193,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
             EPRINT((dbp->env,
                     DB_STR_A("1160", "Page %lu: record %lu (length %lu) overlaps next record",
                              "%lu %lu %lu"),
-                    (u_long)pgno, (u_long)j, (u_long)hdr->size));
+                    (unsigned long)pgno, (unsigned long)j, (unsigned long)hdr->size));
             ret = DB_VERIFY_BAD;
         }
     }
@@ -209,7 +209,7 @@ int __heap_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t fla
         EPRINT((
             dbp->env,
             DB_STR_A("1161", "Page %lu: record %lu (length %lu) beyond end of page", "%lu %lu %lu"),
-            (u_long)pgno, (u_long)j, (u_long)hdr->size));
+            (unsigned long)pgno, (unsigned long)j, (unsigned long)hdr->size));
         ret = DB_VERIFY_BAD;
     }
 
@@ -239,7 +239,7 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
 
     if (pip->type != P_HEAPMETA) {
         EPRINT((dbp->env, DB_STR_A("1162", "Page %lu: heap database has no meta page", "%lu"),
-                (u_long)PGNO_BASE_MD));
+                (unsigned long)PGNO_BASE_MD));
         isbad = 1;
         goto err;
     }
@@ -267,14 +267,14 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
             EPRINT(
                 (dbp->env,
                  DB_STR_A("1163", "Page %lu: heap database page of incorrect type %lu", "%lu %lu"),
-                 (u_long)i, (u_long)pip->type));
+                 (unsigned long)i, (unsigned long)pip->type));
             isbad = 1;
         } else if (i == next_region && pip->type != P_IHEAP
         ) {
             EPRINT((dbp->env,
                     DB_STR_A("1164", "Page %lu: heap database missing region page (page type %lu)",
                              "%lu %lu"),
-                    (u_long)i, (u_long)pip->type));
+                    (unsigned long)i, (unsigned long)pip->type));
             isbad = 1;
         } else if ((ret = __db_vrfy_pgset_inc(vdp->pgset, vdp->thread_info, vdp->txn, i)) != 0)
             goto err;
@@ -286,7 +286,7 @@ int __heap_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, uint32_t flags)
             EPRINT(
                 (dbp->env,
                  DB_STR_A("1166", "Page %lu heap database page beyond high page in region", "%lu"),
-                 (u_long)i));
+                 (unsigned long)i));
             isbad = 1;
         }
     }

@@ -205,7 +205,7 @@ int __lock_id_free_pp(DB_ENV *dbenv, uint32_t id)
         if (sh_locker != NULL)
             ret = __lock_freelocker_int(lt, region, sh_locker, 1);
         else {
-            __db_errx(env, DB_STR_A("2045", "Unknown locker id: %lx", "%lx"), (u_long)id);
+            __db_errx(env, DB_STR_A("2045", "Unknown locker id: %lx", "%lx"), (unsigned long)id);
             ret = EINVAL;
         }
     }

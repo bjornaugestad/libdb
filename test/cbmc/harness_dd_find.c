@@ -86,7 +86,7 @@ locker_info *idmap;
 uint32_t ***deadp;
 {
     uint32_t i, j, k, *mymap, *tmpmap, **retp;
-    u_int ndead, ndeadalloc;
+    unsigned int ndead, ndeadalloc;
     int ret;
 
 #undef INITIAL_DEAD_ALLOC

@@ -69,7 +69,7 @@ int __os_dirlist(ENV *env, const char *dir, int returndir, char ***namesp, int *
 
         if (cnt >= arraysz) {
             arraysz += 100;
-            ret = __os_realloc(env, (u_int)arraysz * sizeof(names[0]), &names);
+            ret = __os_realloc(env, (unsigned int)arraysz * sizeof(names[0]), &names);
             if (ret != 0)
                 goto err;
         }

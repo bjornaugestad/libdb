@@ -211,7 +211,7 @@ char **argv;
 
     printf("opt-deadpin: frame=%p pgno=%lu region=%d owner_pid=%ld "
            "dead_pid=%ld\n",
-           (void *)bhp, (u_long)bhp->pgno, bhp->region, (long)ip->dbth_pid, (long)dead);
+           (void *)bhp, (unsigned long)bhp->pgno, bhp->region, (long)ip->dbth_pid, (long)dead);
 
     /* 1. No pin record anywhere: not pinned. */
     check("no pin record -> not pinned", __memp_bh_pinned(env, infop, bhp), 0);

@@ -60,7 +60,7 @@ int seek(int fd, off_t offset, int whence)
 {
     return 0;
 }
-int local_sleep(u_long seconds, u_long microseconds)
+int local_sleep(unsigned long seconds, unsigned long microseconds)
 {
     return 0;
 }

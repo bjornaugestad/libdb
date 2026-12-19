@@ -479,13 +479,13 @@ static int __memp_pgwrite(ENV *env, DB_MPOOLFILE *dbmfp, DB_MPOOL_HASH *hp, BH *
         if ((ret = __os_io(env, DB_IO_WRITE, dbmfp->fhp, bhp->pgno, c.mfp->pagesize, 0,
                            c.mfp->pagesize, c.buf, &nw)) != 0)
             __db_errx(env, DB_STR_A("3015", "%s: write failed for page %lu", "%s %lu"),
-                      __memp_fn(dbmfp), (u_long)bhp->pgno);
+                      __memp_fn(dbmfp), (unsigned long)bhp->pgno);
 #endif
 #else
         if ((ret = __os_io(env, DB_IO_WRITE, dbmfp->fhp, bhp->pgno, c.mfp->pagesize, 0,
                            c.mfp->pagesize, c.buf, &nw)) != 0)
             __db_errx(env, DB_STR_A("3043", "%s: write failed for page %lu", "%s %lu"),
-                      __memp_fn(dbmfp), (u_long)bhp->pgno);
+                      __memp_fn(dbmfp), (unsigned long)bhp->pgno);
 #endif
     }
     return (__memp_pgwrite_finish(&c, did_io, ret));
@@ -729,7 +729,7 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
 
 err:
     __db_errx(env, DB_STR_A("3016", "%s: %s failed for page %lu", "%s %s %lu"), __memp_fn(dbmfp),
-              is_pgin ? DB_STR_P("pgin") : DB_STR_P("pgout"), (u_long)pgno);
+              is_pgin ? DB_STR_P("pgin") : DB_STR_P("pgout"), (unsigned long)pgno);
     return ret;
 }
 

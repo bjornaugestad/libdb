@@ -20,8 +20,8 @@ static const char copyright[] =
 typedef struct {          /* XXX: Globals. */
     const char *progname; /* Program name. */
     char *hdrbuf;         /* Input file header. */
-    u_long lineno;        /* Input file line number. */
-    u_long origline;      /* Original file line number. */
+    unsigned long lineno;        /* Input file line number. */
+    unsigned long origline;      /* Original file line number. */
     int endodata;         /* Reached the end of a database. */
     int endofile;         /* Reached the end of the input. */
     int version;          /* Input version. */
@@ -42,7 +42,7 @@ int dbt_rrecno(DB_ENV *, DBT *, int);
 int dbt_to_recno(DB_ENV *, DBT *, db_recno_t *);
 int env_create(DB_ENV **, LDG *);
 void free_keys(DBT *part_keys);
-int load(DB_ENV *, char *, DBTYPE, char **, u_int, LDG *, int *);
+int load(DB_ENV *, char *, DBTYPE, char **, unsigned int, LDG *, int *);
 int main(int, char *[]);
 int rheader(DB_ENV *, DB *, DBTYPE *, char **, int *, int *, DBT **);
 int usage(void);
@@ -67,7 +67,7 @@ char *argv[];
     DBTYPE dbtype;
     DB_ENV *dbenv;
     LDG ldg;
-    u_int ldf;
+    unsigned int ldf;
     int ch, existed, exitval, ret;
     char **clist, **clp;
 
@@ -282,7 +282,7 @@ int load(dbenv, name, argtype, clist, flags, ldg, existedp)
 DB_ENV *dbenv;
 char *name, **clist;
 DBTYPE argtype;
-u_int flags;
+unsigned int flags;
 LDG *ldg;
 int *existedp;
 {
@@ -1065,8 +1065,8 @@ nameerr:
     }
     if (0) {
 heaperr:
-        dbp->err(dbp, ret, "%s: heap_gbytes/heap_bytes=%lu/%lu", G(progname), (u_long)heap_gbytes,
-                 (u_long)heap_bytes);
+        dbp->err(dbp, ret, "%s: heap_gbytes/heap_bytes=%lu/%lu", G(progname), (unsigned long)heap_gbytes,
+                 (unsigned long)heap_bytes);
         ret = 1;
     }
     if (0) {
@@ -1361,7 +1361,7 @@ DBT *dbtp;
 int ishex;
 {
     char buf[32], *p, *q;
-    u_long recno;
+    unsigned long recno;
 
     ++G(lineno);
 
@@ -1421,7 +1421,7 @@ db_recno_t *recnop;
     memcpy(buf, dbt->data, dbt->size);
     buf[dbt->size] = '\0';
 
-    return (__db_getulong(dbenv, G(progname), buf, 0, 0, (u_long *)recnop));
+    return (__db_getulong(dbenv, G(progname), buf, 0, 0, (unsigned long *)recnop));
 }
 
 /*

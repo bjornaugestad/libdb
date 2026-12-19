@@ -229,7 +229,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
             if (ret != 0) {
                 __db_errx(env,
                           DB_STR_A("1511", "Invalid checkpoint record at [%ld][%ld]", "%ld %ld"),
-                          (u_long)ckp_lsn.file, (u_long)ckp_lsn.offset);
+                          (unsigned long)ckp_lsn.file, (unsigned long)ckp_lsn.offset);
                 goto err;
             }
             first_lsn = ckp_args->ckp_lsn;
@@ -298,7 +298,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
     /* Get the record at first_lsn. */
     if ((ret = __logc_get(logc, &first_lsn, &data, DB_SET)) != 0) {
         __db_errx(env, DB_STR_A("1513", "Checkpoint LSN record [%ld][%ld] not found", "%ld %ld"),
-                  (u_long)first_lsn.file, (u_long)first_lsn.offset);
+                  (unsigned long)first_lsn.file, (unsigned long)first_lsn.offset);
         goto err;
     }
 
@@ -366,7 +366,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, DB_LSN *max_lsn, DB_LSN *trunclsn,
      */
     if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY))
         __db_msg(env, DB_STR_A("1514", "Recovery starting from [%lu][%lu]", "%lu %lu"),
-                 (u_long)first_lsn.file, (u_long)first_lsn.offset);
+                 (unsigned long)first_lsn.file, (unsigned long)first_lsn.offset);
 
     pass = DB_STR_P("backward");
     for (ret = __logc_get(logc, &lsn, &data, DB_LAST);
@@ -552,7 +552,7 @@ done:
             if (ret != 0) {
                 __db_errx(env,
                           DB_STR_A("1517", "Invalid checkpoint record at [%ld][%ld]", "%ld %ld"),
-                          (u_long)first_lsn.file, (u_long)first_lsn.offset);
+                          (unsigned long)first_lsn.file, (unsigned long)first_lsn.offset);
                 goto err;
             }
             first_lsn = ckp_args->ckp_lsn;
@@ -585,8 +585,8 @@ done:
         __db_msg(env,
                  DB_STR_A("1519", "Maximum transaction ID %lx recovery checkpoint [%lu][%lu]",
                           "%lx %lu %lu"),
-                 (u_long)(txninfo == NULL ? TXN_MINIMUM : ((DB_TXNHEAD *)txninfo)->maxid),
-                 (u_long)region->last_ckp.file, (u_long)region->last_ckp.offset);
+                 (unsigned long)(txninfo == NULL ? TXN_MINIMUM : ((DB_TXNHEAD *)txninfo)->maxid),
+                 (unsigned long)region->last_ckp.file, (unsigned long)region->last_ckp.offset);
     }
 
     if (0) {
@@ -594,7 +594,7 @@ msgerr:
         __db_errx(
             env,
             DB_STR_A("1520", "Recovery function for LSN %lu %lu failed on %s pass", "%lu %lu %s"),
-            (u_long)lsn.file, (u_long)lsn.offset, pass);
+            (unsigned long)lsn.file, (unsigned long)lsn.offset, pass);
     }
 
 err:
@@ -788,7 +788,7 @@ int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *o
                             in_recovery ? DB_TXN_OPENFILES : DB_TXN_POPENFILES, txninfo);
         if (ret != 0 && ret != DB_TXN_CKP) {
             __db_errx(env, DB_STR_A("1521", "Recovery function for LSN %lu %lu failed", "%lu %lu"),
-                      (u_long)lsn.file, (u_long)lsn.offset);
+                      (unsigned long)lsn.file, (unsigned long)lsn.offset);
             break;
         }
         if ((ret = __logc_get(logc, &lsn, data, DB_NEXT)) != 0) {
@@ -808,7 +808,7 @@ int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, DB_LSN *o
 static int __db_log_corrupt(ENV *env, DB_LSN *lsnp)
 {
     __db_errx(env, DB_STR_A("1522", "Log file corrupt at LSN: [%lu][%lu]", "%lu %lu"),
-              (u_long)lsnp->file, (u_long)lsnp->offset);
+              (unsigned long)lsnp->file, (unsigned long)lsnp->offset);
     return EINVAL;
 }
 
@@ -899,7 +899,7 @@ int __env_init_rec(ENV *env, uint32_t version)
     if (version == DB_LOGVERSION_43)
         goto done;
     if (version != DB_LOGVERSION_42) {
-        __db_errx(env, DB_STR_A("1523", "Unknown version %lu", "%lu"), (u_long)version);
+        __db_errx(env, DB_STR_A("1523", "Unknown version %lu", "%lu"), (unsigned long)version);
         ret = EINVAL;
         goto err;
     }

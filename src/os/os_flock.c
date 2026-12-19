@@ -24,7 +24,7 @@ int __os_fdlock(ENV *env, DB_FH *fhp, off_t offset, int acquire, int nowait)
 
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0138", "fileops: flock %s %s offset %lu", "%s %s %lu"), fhp->name,
-                 acquire ? DB_STR_P("acquire") : DB_STR_P("release"), (u_long)offset);
+                 acquire ? DB_STR_P("acquire") : DB_STR_P("release"), (unsigned long)offset);
 
     fl.l_start = offset;
     fl.l_len = 1;

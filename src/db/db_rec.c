@@ -2847,8 +2847,8 @@ void __db_pglist_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
     db_pglist_t *lp = (db_pglist_t *)list->data;
     __db_msgadd(env, mbp, "\t");
     while (nelem-- > 0) {
-        __db_msgadd(env, mbp, "%lu [%lu][%lu]", (u_long)lp->pgno, (u_long)lp->lsn.file,
-                    (u_long)lp->lsn.offset);
+        __db_msgadd(env, mbp, "%lu [%lu][%lu]", (unsigned long)lp->pgno, (unsigned long)lp->lsn.file,
+                    (unsigned long)lp->lsn.offset);
         if (nelem % 4 == 0)
             __db_msgadd(env, mbp, "\n\t");
         else

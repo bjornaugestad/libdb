@@ -53,7 +53,7 @@ int __db_rdonly (const ENV *, const char *);
 int __db_space_err (const DB *);
 int __db_failed (const ENV *, const char *, pid_t, db_threadid_t);
 int __db_getlong (DB_ENV *, const char *, char *, long, long, long *);
-int __db_getulong (DB_ENV *, const char *, char *, u_long, u_long, u_long *);
+int __db_getulong (DB_ENV *, const char *, char *, unsigned long, unsigned long, unsigned long *);
 void __db_idspace (uint32_t *, int, uint32_t *, uint32_t *);
 uint32_t __db_log2 (uint32_t);
 uint32_t __db_tablesize (uint32_t);

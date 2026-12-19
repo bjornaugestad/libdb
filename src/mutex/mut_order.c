@@ -390,9 +390,9 @@ static void lo_report(ENV *env, const char *why, DB_LO_HELD *held, DB_LO_HELD *n
     __db_errx(env, DB_STR_A("2077", "LOCK ORDER VIOLATION: %s", "%s"), why);
     __db_errx(env,
               DB_STR_A("2078", "  already held: %s (mutex %lu) acquired at %s:%d", "%s %lu %s %d"),
-              lo_name(held->alloc_id), (u_long)held->mutex, held->file, held->line);
+              lo_name(held->alloc_id), (unsigned long)held->mutex, held->file, held->line);
     __db_errx(env, DB_STR_A("2079", "  now acquiring: %s (mutex %lu) at %s:%d", "%s %lu %s %d"),
-              lo_name(newp->alloc_id), (u_long)newp->mutex, newp->file, newp->line);
+              lo_name(newp->alloc_id), (unsigned long)newp->mutex, newp->file, newp->line);
     if (held->rank == newp->rank)
         __db_errx(env,
                   DB_STR("2080",
@@ -408,7 +408,7 @@ static void lo_report(ENV *env, const char *why, DB_LO_HELD *held, DB_LO_HELD *n
     __db_errx(env, DB_STR("2081", "  latches held by this thread:"));
     for (i = 0; i < lo_depth; i++)
         __db_errx(env, DB_STR_A("2082", "    [%d] %s (mutex %lu) at %s:%d", "%d %s %lu %s %d"), i,
-                  lo_name(lo_stack[i].alloc_id), (u_long)lo_stack[i].mutex, lo_stack[i].file,
+                  lo_name(lo_stack[i].alloc_id), (unsigned long)lo_stack[i].mutex, lo_stack[i].file,
                   lo_stack[i].line);
 
     /*

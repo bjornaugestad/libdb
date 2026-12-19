@@ -492,7 +492,7 @@ int __bam_pupdate(DBC *dbc, PAGE *lpg)
                 /* This should not happen. */
                 __db_errx(env,
                           DB_STR_A("1020", "Not enough room in parent: %s: page %lu", "%s %lu"),
-                          dbc->dbp->fname, (u_long)page_get_pgno(epg->page));
+                          dbc->dbp->fname, (unsigned long)page_get_pgno(epg->page));
                 ret = __env_panic(env, EINVAL);
             }
             epg->indx++;

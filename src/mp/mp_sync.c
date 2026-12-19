@@ -654,7 +654,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                 if (ret == 0)
                     ret = t_ret;
                 __db_errx(env, DB_STR_A("3027", "%s: unable to flush page: %lu", "%s %lu"),
-                          __memp_fns(dbmp, mfp), (u_long)bhp->pgno);
+                          __memp_fns(dbmp, mfp), (unsigned long)bhp->pgno);
             }
         }
 
@@ -701,7 +701,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
             !fld_isset(mp->config_flags, DB_MEMP_SUPPRESS_WRITE) && mp->mp_maxwrite != 0 &&
             wrote_cnt >= mp->mp_maxwrite) {
             wrote_cnt = 0;
-            __os_yield(env, 0, (u_long)mp->mp_maxwrite_sleep);
+            __os_yield(env, 0, (unsigned long)mp->mp_maxwrite_sleep);
         }
     }
 

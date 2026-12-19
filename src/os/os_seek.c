@@ -30,7 +30,7 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
 
     if (dbenv != NULL && fld_isset(dbenv->verbose, DB_VERB_FILEOPS_ALL))
         __db_msg(env, DB_STR_A("0170", "fileops: seek %s to %lu", "%s %lu"), fhp->name,
-                 (u_long)offset);
+                 (unsigned long)offset);
 
     if (DB_GLOBAL(gl_j_seek) != NULL)
         ret = DB_GLOBAL(gl_j_seek)(fhp->fd, offset, SEEK_SET);
@@ -43,7 +43,7 @@ int __os_seek(ENV *env, DB_FH *fhp, db_pgno_t pgno, uint32_t pgsize, off_t relat
         fhp->offset = relative;
     } else {
         __db_syserr(env, ret, DB_STR_A("0171", "seek: %lu: (%lu * %lu) + %lu", "%lu %lu %lu %lu"),
-                    (u_long)offset, (u_long)pgno, (u_long)pgsize, (u_long)relative);
+                    (unsigned long)offset, (unsigned long)pgno, (unsigned long)pgsize, (unsigned long)relative);
     }
 
     return ret;

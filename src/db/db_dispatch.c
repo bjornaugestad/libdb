@@ -273,7 +273,7 @@ int __db_dispatch(
                 __db_errx(
                     env,
                     DB_STR_A("0512", "Illegal application-specific record type %lu in log", "%lu"),
-                    (u_long)rectype);
+                    (unsigned long)rectype);
                 return EINVAL;
             }
 
@@ -281,7 +281,7 @@ int __db_dispatch(
         } else {
             if (rectype > dtab->int_size || dtab->int_dispatch[rectype] == NULL) {
                 __db_errx(env, DB_STR_A("0513", "Illegal record type %lu in log", "%lu"),
-                          (u_long)rectype);
+                          (unsigned long)rectype);
                 if (redo == DB_TXN_LOG_VERIFY)
                     lvh->unknown_logrec_cnt++;
 
@@ -316,7 +316,7 @@ int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
                   DB_STR_A("0514",
                            "Attempting to add application-specific record with invalid type %lu",
                            "%lu"),
-                  (u_long)ndx);
+                  (unsigned long)ndx);
         return EINVAL;
     }
     ndx -= DB_user_BEGIN;
@@ -349,7 +349,7 @@ int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
     if (ndx >= DB_user_BEGIN) {
         __db_errx(
             env, DB_STR_A("0515", "Attempting to add internal record with invalid type %lu", "%lu"),
-            (u_long)ndx);
+            (unsigned long)ndx);
         return EINVAL;
     }
 
@@ -782,7 +782,7 @@ void __db_txnlist_print(DB_TXNHEAD *hp)
     uint32_t i;
     char *txntype;
 
-    printf("Maxid: %lu Generation: %lu\n", (u_long)hp->maxid, (u_long)hp->generation);
+    printf("Maxid: %lu Generation: %lu\n", (unsigned long)hp->maxid, (unsigned long)hp->generation);
     for (i = 0; i < hp->nslots; i++)
         LIST_FOREACH(p, &hp->head[i], links)
         {
@@ -816,7 +816,7 @@ void __db_txnlist_print(DB_TXNHEAD *hp)
                 txntype = "UNKNOWN";
                 break;
             }
-            printf("TXNID: %lx(%lu): %s\n", (u_long)p->u.t.txnid, (u_long)p->u.t.generation,
+            printf("TXNID: %lx(%lu): %s\n", (unsigned long)p->u.t.txnid, (unsigned long)p->u.t.generation,
                    txntype);
         }
 }

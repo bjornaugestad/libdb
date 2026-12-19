@@ -25,12 +25,12 @@ uint32_t pagesize = 32 * 1024;
 
 FILE *fp;
 
-static void op_ds(u_int, int);
-static void op_ds_bulk(u_int, u_int *);
-static void op_tds(u_int, int, uint32_t, uint32_t);
+static void op_ds(unsigned int, int);
+static void op_ds_bulk(unsigned int, unsigned int *);
+static void op_tds(unsigned int, int, uint32_t, uint32_t);
 static int usage(void);
 
-static void op_ds(u_int ops, int update)
+static void op_ds(unsigned int ops, int update)
 {
     DB_ENV *dbenv;
     char *letters = "abcdefghijklmnopqrstuvwxuz";
@@ -82,14 +82,14 @@ static void op_ds(u_int ops, int update)
     DB_BENCH_ASSERT(dbp->close(dbp, 0) == 0);
 }
 
-static void op_ds_bulk(u_int ops, u_int *totalp)
+static void op_ds_bulk(unsigned int ops, unsigned int *totalp)
 {
     DB_ENV *dbenv;
     DB *dbp;
     DBC *dbc;
     DBT key, data;
     uint32_t len, klen;
-    u_int i, total;
+    unsigned int i, total;
     char *keybuf, *databuf;
     void *pointer, *dp, *kp;
     DB_MPOOL_STAT *gsp;
@@ -158,7 +158,7 @@ static void op_ds_bulk(u_int ops, u_int *totalp)
 
 }
 
-static void op_tds(u_int ops, int update, uint32_t env_flags, uint32_t log_flags)
+static void op_tds(unsigned int ops, int update, uint32_t env_flags, uint32_t log_flags)
 {
     DB *dbp;
     DBT key, data;
@@ -252,7 +252,7 @@ int b_inmem(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
-    u_int ops, total;
+    unsigned int ops, total;
     int ch;
 
     if ((progname = strrchr(argv[0], '/')) == NULL)
@@ -270,16 +270,16 @@ int b_inmem(int argc, char *argv[])
             cachesize = (uint32_t)atoi(optarg);
             break;
         case 'd':
-            datasize = (u_int)atoi(optarg);
+            datasize = (unsigned int)atoi(optarg);
             break;
         case 'k':
-            keysize = (u_int)atoi(optarg);
+            keysize = (unsigned int)atoi(optarg);
             break;
         case 'l':
             logbufsize = (uint32_t)atoi(optarg);
             break;
         case 'o':
-            ops = (u_int)atoi(optarg);
+            ops = (unsigned int)atoi(optarg);
             break;
         case 'P':
             pagesize = (uint32_t)atoi(optarg);

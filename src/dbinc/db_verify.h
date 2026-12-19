@@ -33,9 +33,9 @@ extern "C" {
     do {                                                                                           \
         EPRINT(((dbenv),                                                                           \
                 DB_STR_A("0501", "Page %lu: %s is of inappropriate type %lu", "%lu %s %lu"),       \
-                (u_long)(pgno), str, (u_long)P_INVALID));                                          \
+                (unsigned long)(pgno), str, (unsigned long)P_INVALID));                                          \
         EPRINT(                                                                                    \
-            ((dbenv), DB_STR_A("0502", "Page %lu: totally zeroed page", "%lu"), (u_long)(pgno)));  \
+            ((dbenv), DB_STR_A("0502", "Page %lu: totally zeroed page", "%lu"), (unsigned long)(pgno)));  \
     } while (0)
 
 /*

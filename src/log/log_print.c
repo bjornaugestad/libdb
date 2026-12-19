@@ -60,9 +60,9 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
     LOGCOPY_TOLSN(env, &prev_lsn, bp);
     bp += sizeof(DB_LSN);
     __db_msgadd(env, &msgbuf, "[%lu][%lu]%s%s: rec: %lu txnp %lx prevlsn [%lu][%lu]\n",
-                (u_long)lsnp->file, (u_long)lsnp->offset, name,
-                (type & DB_debug_FLAG) ? "_debug" : "", (u_long)type, (u_long)txnid,
-                (u_long)prev_lsn.file, (u_long)prev_lsn.offset);
+                (unsigned long)lsnp->file, (unsigned long)lsnp->offset, name,
+                (type & DB_debug_FLAG) ? "_debug" : "", (unsigned long)type, (unsigned long)txnid,
+                (unsigned long)prev_lsn.file, (unsigned long)prev_lsn.offset);
 
     for (sp = spec; sp->type != LOGREC_Done; sp++) {
         switch (sp->type) {
@@ -136,8 +136,8 @@ int __log_print_record(ENV *env, DBT *recbuf, DB_LSN *lsnp, char *name, DB_LOG_R
             lt = localtime(&timeval);
             __db_msgadd(env, &msgbuf, "\t%s: %ld (%.24s, 20%02lu%02lu%02lu%02lu%02lu.%02lu)\n",
                         sp->name, (long)timeval, __os_ctime(&timeval, time_buf),
-                        (u_long)lt->tm_year - 100, (u_long)lt->tm_mon + 1, (u_long)lt->tm_mday,
-                        (u_long)lt->tm_hour, (u_long)lt->tm_min, (u_long)lt->tm_sec);
+                        (unsigned long)lt->tm_year - 100, (unsigned long)lt->tm_mon + 1, (unsigned long)lt->tm_mday,
+                        (unsigned long)lt->tm_hour, (unsigned long)lt->tm_min, (unsigned long)lt->tm_sec);
             bp += sizeof(uinttmp);
             break;
         case LOGREC_PGDBT:
@@ -246,8 +246,8 @@ pr_data:
 
         case LOGREC_POINTER:
             LOGCOPY_TOLSN(env, &prev_lsn, bp);
-            __db_msgadd(env, &msgbuf, "\t%s: [%lu][%lu]\n", sp->name, (u_long)prev_lsn.file,
-                        (u_long)prev_lsn.offset);
+            __db_msgadd(env, &msgbuf, "\t%s: [%lu][%lu]\n", sp->name, (unsigned long)prev_lsn.file,
+                        (unsigned long)prev_lsn.offset);
             bp += sizeof(DB_LSN);
             break;
         case LOGREC_Done:

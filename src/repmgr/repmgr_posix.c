@@ -400,7 +400,7 @@ int __repmgr_signal(cond_var_t *v)
  * !!!
  * Caller must hold mutex.
  */
-int __repmgr_wake_msngers(ENV *env, u_int n __attribute__((unused)))
+int __repmgr_wake_msngers(ENV *env, unsigned int n __attribute__((unused)))
 {
 
 
@@ -493,11 +493,11 @@ int __repmgr_select_loop(ENV *env)
          * simple for the signalling pipe and listen socket; but depends
          * on backlog states for the connections to other sites.
          */
-        FD_SET((u_int)db_rep->read_pipe, &reads);
+        FD_SET((unsigned int)db_rep->read_pipe, &reads);
         io_info.maxfd = db_rep->read_pipe;
 
         if (!IS_SUBORDINATE(db_rep)) {
-            FD_SET((u_int)db_rep->listen_fd, &reads);
+            FD_SET((unsigned int)db_rep->listen_fd, &reads);
             if (db_rep->listen_fd > io_info.maxfd)
                 io_info.maxfd = db_rep->listen_fd;
         }
@@ -552,7 +552,7 @@ int __repmgr_select_loop(ENV *env)
          * actually need to do anything with them; they're just there to
          * wake us up when necessary.
          */
-        if (FD_ISSET((u_int)db_rep->read_pipe, &reads) &&
+        if (FD_ISSET((unsigned int)db_rep->read_pipe, &reads) &&
             read(db_rep->read_pipe, VOID_STAR_CAST buf, sizeof(buf)) <= 0) {
             ret = errno;
             goto out;
@@ -560,7 +560,7 @@ int __repmgr_select_loop(ENV *env)
         /*
          * Obviously elements can be added to the connection list here.
          */
-        if (!IS_SUBORDINATE(db_rep) && FD_ISSET((u_int)db_rep->listen_fd, &reads) &&
+        if (!IS_SUBORDINATE(db_rep) && FD_ISSET((unsigned int)db_rep->listen_fd, &reads) &&
             (ret = __repmgr_accept(env)) != 0)
             goto out;
     }
@@ -587,7 +587,7 @@ static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
         return (__repmgr_cleanup_defunct(env, conn));
 
     if (!STAILQ_EMPTY(&conn->outbound_queue)) {
-        FD_SET((u_int)conn->fd, info->writes);
+        FD_SET((unsigned int)conn->fd, info->writes);
         if (conn->fd > info->maxfd)
             info->maxfd = conn->fd;
     }
@@ -597,7 +597,7 @@ static int prepare_io(ENV *env, REPMGR_CONNECTION *conn, void *info_)
      * (!IS_VALID_EID(conn->eid)) -- in other words, allow reading such a
      * connection even during flow control duress.
      */
-    FD_SET((u_int)conn->fd, info->reads);
+    FD_SET((unsigned int)conn->fd, info->reads);
     if (conn->fd > info->maxfd)
         info->maxfd = conn->fd;
 
@@ -611,7 +611,7 @@ static int __repmgr_conn_work(ENV *env, REPMGR_CONNECTION *conn, void *info_)
 {
 
     int ret = 0;
-    u_int fd = (u_int)conn->fd;
+    unsigned int fd = (unsigned int)conn->fd;
     struct io_info *info = info_;
 
     if (conn->state == CONN_DEFUNCT)

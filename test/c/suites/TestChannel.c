@@ -39,7 +39,7 @@ struct channel_test_globals {
     CuTest *test;
     mutex_t mtx;
     cond_t cond;
-    u_int *ports;
+    unsigned int *ports;
     int ports_cnt;
 };
 
@@ -80,7 +80,7 @@ static void clear_rpt_int(struct report *);
 static int env_done(void *);
 static struct report *get_rpt(const DB_ENV *);
 static int fortify(DB_ENV *, struct channel_test_globals *);
-static int get_avail_ports(u_int *, int);
+static int get_avail_ports(unsigned int *, int);
 static int has_msgs(void *);
 static void msg_disp(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
 static void msg_disp2(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
@@ -203,7 +203,7 @@ static int setup(DB_ENV **envp1, DB_ENV **envp2, DB_ENV **envp3, struct channel_
         }                                                                                          \
     } while (0);
 
-    u_int *ports = g->ports;
+    unsigned int *ports = g->ports;
 
     dbenv1 = dbenv2 = dbenv3 = NULL;
     CHECK(db_env_create(&dbenv1, 0));
@@ -375,7 +375,7 @@ int TestChannelFeature(CuTest *ct)
     uint8_t short_buf[4];
     size_t sz;
     int done, eid, ret;
-    u_int ports[3];
+    unsigned int ports[3];
 
     printf("this is a test for repmgr channels feature\n");
 
@@ -1166,11 +1166,11 @@ static int mystrcmp(char *actual, const char *expected)
     return (strcmp(p, expected));
 }
 
-static int get_avail_ports(u_int *ports, int count)
+static int get_avail_ports(unsigned int *ports, int count)
 {
 /* This function is used only when replication is supported. */
 #ifdef HAVE_REPLICATION
-    u_int base, port, upper, curport;
+    unsigned int base, port, upper, curport;
     int ret, incr, i;
     char buf[20], *rbuf, *str;
     socket_t s;
@@ -1197,9 +1197,9 @@ static int get_avail_ports(u_int *ports, int count)
         goto end;
     if (rbuf != NULL && rbuf[0] != '\0') {
         if ((str = strsep(&rbuf, ":")) != NULL && str[0] != '\0')
-            base = (u_int)atoi(str);
+            base = (unsigned int)atoi(str);
         if (rbuf != NULL && rbuf[0] != '\0')
-            upper = (u_int)atoi(rbuf);
+            upper = (unsigned int)atoi(rbuf);
     }
 
     for (port = base + 1; (port + incr) <= upper; port += incr) {

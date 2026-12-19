@@ -121,7 +121,7 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
     dbenv->thread_id(dbenv, &pid, NULL);
 
     if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
-        __db_msg(env, DB_STR_A("1524", "%lu: register environment", "%lu"), (u_long)pid);
+        __db_msg(env, DB_STR_A("1524", "%lu: register environment", "%lu"), (unsigned long)pid);
 
     /* Build the path name and open the registry file. */
     char *pp = NULL;
@@ -152,7 +152,7 @@ int __envreg_register(ENV *env, int *need_recoveryp, uint32_t flags)
         goto err;
     if (mbytes == 0 && bytes == 0) {
         if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
-            __db_msg(env, DB_STR_A("1525", "%lu: creating %s", "%lu %s"), (u_long)pid, pp);
+            __db_msg(env, DB_STR_A("1525", "%lu: creating %s", "%lu %s"), (unsigned long)pid, pp);
         *need_recoveryp = 1;
     }
 
@@ -206,10 +206,10 @@ static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
     /* Get a copy of our process ID. */
     pid_t pid;
     dbenv->thread_id(dbenv, &pid, NULL);
-    snprintf(pid_buf, sizeof(pid_buf), PID_FMT, (u_long)pid);
+    snprintf(pid_buf, sizeof(pid_buf), PID_FMT, (unsigned long)pid);
 
     if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
-        __db_msg(env, DB_STR_A("1526", "%lu: adding self to registry", "%lu"), (u_long)pid);
+        __db_msg(env, DB_STR_A("1526", "%lu: adding self to registry", "%lu"), (unsigned long)pid);
 
 #if DB_ENVREG_KILL_ALL
     if (0) {
@@ -228,7 +228,7 @@ kill_all: /*
      * indicates a process died holding a handle and recovery needs to
      * be run.
      */
-    u_int lcnt;
+    unsigned int lcnt;
     for (lcnt = 0;; ++lcnt) {
         if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
             return ret;
@@ -309,11 +309,11 @@ kill_all: /*
      */
     if (need_recovery) {
         if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
-            __db_msg(env, "%lu: recovery required", (u_long)pid);
+            __db_msg(env, "%lu: recovery required", (unsigned long)pid);
 
         if (flags_isset(flags, DB_FAILCHK) || flags_isset(flags, DB_FAILCHK_ISALIVE)) {
             if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
-                __db_msg(env, "%lu: performing failchk", (u_long)pid);
+                __db_msg(env, "%lu: performing failchk", (unsigned long)pid);
 
             if (flags_isset(flags, DB_FAILCHK_ISALIVE))
                 if ((ret = __envreg_create_active_pid(env, pid_buf)) != 0)
@@ -391,7 +391,7 @@ sig_proc:
         ret = __os_seek(env, dbenv->registry, 0, 0, 0);
         if (ret != 0)
             return ret;
-        for (lcnt = 0; lcnt < ((u_int)end / PID_LEN + ((u_int)end % PID_LEN == 0 ? 0 : 1));
+        for (lcnt = 0; lcnt < ((unsigned int)end / PID_LEN + ((unsigned int)end % PID_LEN == 0 ? 0 : 1));
              ++lcnt) {
 
             if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
@@ -429,7 +429,7 @@ add:
             if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env,
                          DB_STR_A("1532", "%lu: locking slot %02u at offset %lu", "%lu %02u %lu"),
-                         (u_long)pid, lcnt, (u_long)pos);
+                         (unsigned long)pid, lcnt, (unsigned long)pos);
 
             if ((ret = __os_seek(env, dbenv->registry, 0, 0, (uint32_t)pos)) != 0 ||
                 (ret = __os_write(env, dbenv->registry, pid_buf, PID_LEN, &nw)) != 0)
@@ -509,7 +509,7 @@ int __envreg_xunlock(ENV *env)
     dbenv->thread_id(dbenv, &pid, NULL);
 
     if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
-        __db_msg(env, DB_STR_A("1533", "%lu: recovery completed, unlocking", "%lu"), (u_long)pid);
+        __db_msg(env, DB_STR_A("1533", "%lu: recovery completed, unlocking", "%lu"), (unsigned long)pid);
 
     if ((ret = REGISTRY_EXCL_UNLOCK(env)) == 0)
         return ret;
@@ -565,7 +565,7 @@ static int __envreg_create_active_pid(ENV *env, char *my_pid)
     char buf[PID_LEN + 10];
     pid_t pid, *tmparray;
     size_t tmpsize, nr;
-    u_int lcnt;
+    unsigned int lcnt;
 
     dbenv = env->env_dbenv;
     off_t pos = 0;

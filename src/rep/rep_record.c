@@ -272,13 +272,13 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                 DB_STR_A("3516",
                          "unsupported old replication message version %lu, minimum version %d",
                          "%lu %d"),
-                (u_long)rp->rep_version, DB_REPVERSION_MIN);
+                (unsigned long)rp->rep_version, DB_REPVERSION_MIN);
 
             ret = EINVAL;
             goto errlock;
         }
         VPRINT(env, (env, DB_VERB_REP_MSGS, "Received record %lu with old rep version %lu",
-                     (u_long)rp->rectype, (u_long)rp->rep_version));
+                     (unsigned long)rp->rectype, (unsigned long)rp->rep_version));
         rp->rectype = __rep_msg_from_old(rp->rep_version, rp->rectype);
         DB_ASSERT(env, rp->rectype != REP_INVALID);
         /*
@@ -286,12 +286,12 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          * versions.
          */
         VPRINT(env, (env, DB_VERB_REP_MSGS, "Converted to record %lu with old rep version %lu",
-                     (u_long)rp->rectype, (u_long)rp->rep_version));
+                     (unsigned long)rp->rectype, (unsigned long)rp->rep_version));
     } else if (rp->rep_version > DB_REPVERSION) {
         __db_errx(
             env,
             DB_STR_A("3517", "unexpected replication message version %lu, expected %d", "%lu %d"),
-            (u_long)rp->rep_version, DB_REPVERSION);
+            (unsigned long)rp->rep_version, DB_REPVERSION);
         ret = EINVAL;
         goto errlock;
     }
@@ -302,15 +302,15 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                       DB_STR_A("3518",
                                "unsupported old replication log version %lu, minimum version %d",
                                "%lu %d"),
-                      (u_long)rp->log_version, DB_LOGVERSION_MIN);
+                      (unsigned long)rp->log_version, DB_LOGVERSION_MIN);
             ret = EINVAL;
             goto errlock;
         }
         VPRINT(env, (env, DB_VERB_REP_MSGS, "Received record %lu with old log version %lu",
-                     (u_long)rp->rectype, (u_long)rp->log_version));
+                     (unsigned long)rp->rectype, (unsigned long)rp->log_version));
     } else if (rp->log_version > DB_LOGVERSION) {
         __db_errx(env, DB_STR_A("3519", "unexpected log record version %lu, expected %d", "%lu %d"),
-                  (u_long)rp->log_version, DB_LOGVERSION);
+                  (unsigned long)rp->log_version, DB_LOGVERSION);
         ret = EINVAL;
         goto errlock;
     }
@@ -427,8 +427,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
          */
         if (rp->rectype == REP_ALIVE || rp->rectype == REP_VOTE1 || rp->rectype == REP_VOTE2) {
             REP_SYSTEM_LOCK(env);
-            RPRINT(env, (env, DB_VERB_REP_MSGS, "Updating gen from %lu to %lu", (u_long)gen,
-                         (u_long)rp->gen));
+            RPRINT(env, (env, DB_VERB_REP_MSGS, "Updating gen from %lu to %lu", (unsigned long)gen,
+                         (unsigned long)rp->gen));
             rep->master_id = DB_EID_INVALID;
             gen = rp->gen;
             SET_GEN(gen);
@@ -496,7 +496,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                 ret = DB_REP_HOLDELECTION;
 
             RPRINT(env, (env, DB_VERB_REP_MSGS, "Received ALIVE egen of %lu, mine %lu",
-                         (u_long)egen_arg.egen, (u_long)rep->egen));
+                         (unsigned long)egen_arg.egen, (unsigned long)rep->egen));
             __rep_elect_done(env, rep);
             rep->egen = egen_arg.egen;
         }
@@ -881,8 +881,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
             RPRINT(env,
                    (env, DB_VERB_REP_MSGS, "Delayed START_SYNC memp_sync due to missing records."));
             RPRINT(env, (env, DB_VERB_REP_MSGS, "ready LSN [%lu][%lu], ckp_lsn [%lu][%lu]",
-                         (u_long)lp->ready_lsn.file, (u_long)lp->ready_lsn.offset,
-                         (u_long)rep->ckp_lsn.file, (u_long)rep->ckp_lsn.offset));
+                         (unsigned long)lp->ready_lsn.file, (unsigned long)lp->ready_lsn.offset,
+                         (unsigned long)rep->ckp_lsn.file, (unsigned long)rep->ckp_lsn.offset));
             if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
                 return DB_RUNRECOVERY;
         }
@@ -963,7 +963,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                   DB_STR_A("3521",
                            "DB_ENV->rep_process_message: unknown replication message: type %lu",
                            "%lu"),
-                  (u_long)rp->rectype);
+                  (unsigned long)rp->rectype);
         ret = EINVAL;
         break;
     }
@@ -987,7 +987,7 @@ errhlk:
         if ((rep->mtx_ckp) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_ckp) != 0)
             return DB_RUNRECOVERY;
         RPRINT(env, (env, DB_VERB_REP_MSGS, "START_SYNC: Completed sync [%lu][%lu]",
-                     (u_long)lsn.file, (u_long)lsn.offset));
+                     (unsigned long)lsn.file, (unsigned long)lsn.offset));
     }
 out:
     if (ret == 0 && f_isset(rp->flags, REPCTL_PERM)) {
@@ -1087,7 +1087,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
              * max_lsn are still 0.
              */
             RPRINT(env, (env, DB_VERB_REP_MISC, "rep_apply: In election. Ignoring [%lu][%lu]",
-                         (u_long)rp->lsn.file, (u_long)rp->lsn.offset));
+                         (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset));
             REP_SYSTEM_UNLOCK(env);
             if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
                 return DB_RUNRECOVERY;
@@ -1292,7 +1292,7 @@ err: /*
     if (set_apply) {
         rep->apply_th--;
         VPRINT(env, (env, DB_VERB_REP_MISC, "rep_apply: Decrement apply_th %d [%lu][%lu]",
-                     rep->apply_th, (u_long)lp->ready_lsn.file, (u_long)lp->ready_lsn.offset));
+                     rep->apply_th, (unsigned long)lp->ready_lsn.file, (unsigned long)lp->ready_lsn.offset));
     }
 
     if (ret == 0 && rep->sync_state != SYNC_LOG && !IS_ZERO_LSN(max_lsn)) {
@@ -1357,14 +1357,14 @@ err: /*
         if ((rep->mtx_ckp) != MUTEX_INVALID && mutex_lock(env, rep->mtx_ckp, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         RPRINT(env, (env, DB_VERB_REP_MISC, "Starting delayed __memp_sync call [%lu][%lu]",
-                     (u_long)save_lsn.file, (u_long)save_lsn.offset));
+                     (unsigned long)save_lsn.file, (unsigned long)save_lsn.offset));
         t_ret = __memp_sync(env, DB_SYNC_CHECKPOINT | DB_SYNC_INTERRUPT_OK, &save_lsn);
         if ((rep->mtx_ckp) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_ckp) != 0)
             return DB_RUNRECOVERY;
     }
     if (event) {
-        RPRINT(env, (env, DB_VERB_REP_MISC, "Start-up is done [%lu][%lu]", (u_long)rp->lsn.file,
-                     (u_long)rp->lsn.offset));
+        RPRINT(env, (env, DB_VERB_REP_MISC, "Start-up is done [%lu][%lu]", (unsigned long)rp->lsn.file,
+                     (unsigned long)rp->lsn.offset));
 
         t_ret = __rep_fire_startupdone(env, gen, master);
         if (t_ret != 0) {
@@ -1387,22 +1387,22 @@ out:
         break;
     case DB_REP_ISPERM:
         VPRINT(env, (env, DB_VERB_REP_MSGS, "Returning ISPERM [%lu][%lu], cmp = %d",
-                     (u_long)max_lsn.file, (u_long)max_lsn.offset, cmp));
+                     (unsigned long)max_lsn.file, (unsigned long)max_lsn.offset, cmp));
         break;
     case DB_REP_LOGREADY:
         RPRINT(env, (env, DB_VERB_REP_MSGS, "Returning LOGREADY up to [%lu][%lu], cmp = %d",
-                     (u_long)last_lsnp->file, (u_long)last_lsnp->offset, cmp));
+                     (unsigned long)last_lsnp->file, (unsigned long)last_lsnp->offset, cmp));
         break;
     case DB_REP_NOTPERM:
         if (rep->sync_state != SYNC_LOG && !IS_ZERO_LSN(max_lsn) && ret_lsnp != NULL)
             *ret_lsnp = max_lsn;
 
         VPRINT(env, (env, DB_VERB_REP_MSGS, "Returning NOTPERM [%lu][%lu], cmp = %d",
-                     (u_long)max_lsn.file, (u_long)max_lsn.offset, cmp));
+                     (unsigned long)max_lsn.file, (unsigned long)max_lsn.offset, cmp));
         break;
     default:
         RPRINT(env, (env, DB_VERB_REP_MSGS, "Returning %d [%lu][%lu], cmp = %d", ret,
-                     (u_long)max_lsn.file, (u_long)max_lsn.offset, cmp));
+                     (unsigned long)max_lsn.file, (unsigned long)max_lsn.offset, cmp));
         break;
     }
 
@@ -1422,7 +1422,7 @@ int __rep_process_txn(ENV *env, DBT *rec)
     DB_THREAD_INFO *ip;
     LSN_COLLECTION lc;
     uint32_t rectype;
-    u_int i;
+    unsigned int i;
     int ret, t_ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -1518,14 +1518,14 @@ int __rep_process_txn(ENV *env, DBT *rec)
     for (lsnp = &lc.array[0], i = 0; i < lc.nlsns; i++, lsnp++) {
         if ((ret = __logc_get(logc, lsnp, &data_dbt, DB_SET)) != 0) {
             __db_errx(env, DB_STR_A("3522", "failed to read the log at [%lu][%lu]", "%lu %lu"),
-                      (u_long)lsnp->file, (u_long)lsnp->offset);
+                      (unsigned long)lsnp->file, (unsigned long)lsnp->offset);
             goto err;
         }
         ret = __db_dispatch(env, &env->env_recover_dtab, &data_dbt, lsnp, DB_TXN_APPLY,
                                  txninfo);
         if (ret != 0) {
             __db_errx(env, DB_STR_A("3523", "transaction failed at [%lu][%lu]", "%lu %lu"),
-                      (u_long)lsnp->file, (u_long)lsnp->offset);
+                      (unsigned long)lsnp->file, (unsigned long)lsnp->offset);
             goto err;
         }
     }
@@ -1581,7 +1581,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
     DB_LSN c_lsn;
     DBT data;
     uint32_t rectype;
-    u_int nalloc;
+    unsigned int nalloc;
     int ret, t_ret;
 
     memset(&data, 0, sizeof(data));
@@ -1626,7 +1626,7 @@ static int __rep_collect_txn(ENV *env, DB_LSN *lsnp, LSN_COLLECTION *lc)
     }
     if (ret != 0)
         __db_errx(env, DB_STR_A("3524", "collect failed at: [%lu][%lu]", "%lu %lu"),
-                  (u_long)lsnp->file, (u_long)lsnp->offset);
+                  (unsigned long)lsnp->file, (unsigned long)lsnp->offset);
 
 err:
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
@@ -1670,14 +1670,14 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
         if (rec == NULL || rec->size == 0) {
             RPRINT(env, (env, DB_VERB_REP_MISC,
                          "rep_newfile: Old-style NEWFILE msg.  Use control msg log version: %lu",
-                         (u_long)rp->log_version));
+                         (unsigned long)rp->log_version));
             nf_args.version = rp->log_version;
         } else if (rp->rep_version < DB_REPVERSION_47)
             nf_args.version = *(uint32_t *)rec->data;
         else if ((ret = __rep_newfile_unmarshal(env, &nf_args, rec->data, rec->size, NULL)) != 0)
             return ret;
         RPRINT(env, (env, DB_VERB_REP_MISC, "rep_newfile: File %lu vers %lu",
-                     (u_long)rp->lsn.file + 1, (u_long)nf_args.version));
+                     (unsigned long)rp->lsn.file + 1, (unsigned long)nf_args.version));
 
         /*
          * We drop the mtx_clientdb mutex during
@@ -1758,7 +1758,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
         ret = __txn_updateckp(env, &rp->lsn);
     else {
         __db_errx(env, DB_STR_A("3525", "Error syncing ckp [%lu][%lu]", "%lu %lu"),
-                  (u_long)ckp_lsn.file, (u_long)ckp_lsn.offset);
+                  (unsigned long)ckp_lsn.file, (unsigned long)ckp_lsn.offset);
         ret = __env_panic(env, ret);
     }
 
@@ -1974,7 +1974,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
             ret = __log_flush(env, NULL);
         if (ret != 0) {
             __db_errx(env, DB_STR_A("3526", "Error processing txn [%lu][%lu]", "%lu %lu"),
-                      (u_long)rp->lsn.file, (u_long)rp->lsn.offset);
+                      (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset);
             ret = __env_panic(env, ret);
         }
         *ret_lsnp = rp->lsn;
@@ -1986,7 +1986,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
          */
         rep->max_prep_lsn = rp->lsn;
         VPRINT(env, (env, DB_VERB_REP_MSGS, "process_rec: prepare at [%lu][%lu]",
-                     (u_long)rep->max_prep_lsn.file, (u_long)rep->max_prep_lsn.offset));
+                     (unsigned long)rep->max_prep_lsn.file, (unsigned long)rep->max_prep_lsn.offset));
         break;
     case DB___txn_ckp:
         /*

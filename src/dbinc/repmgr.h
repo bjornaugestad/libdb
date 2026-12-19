@@ -437,9 +437,9 @@ typedef struct {
 #define EID_FROM_SITE(s) ((int)((s) - (&db_rep->sites[0])))
 #define IS_VALID_EID(e) ((e) >= 0)
 #define IS_KNOWN_REMOTE_SITE(e)                                                                    \
-    ((e) >= 0 && ((e) != db_rep->self_eid) && (((u_int)(e)) < db_rep->site_cnt))
+    ((e) >= 0 && ((e) != db_rep->self_eid) && (((unsigned int)(e)) < db_rep->site_cnt))
 #define FOR_EACH_REMOTE_SITE_INDEX(i)                                                              \
-    for ((i) = (db_rep->self_eid == 0 ? 1 : 0); ((u_int)i) < db_rep->site_cnt;                     \
+    for ((i) = (db_rep->self_eid == 0 ? 1 : 0); ((unsigned int)i) < db_rep->site_cnt;                     \
          (int)(++(i)) == db_rep->self_eid ? ++(i) : i)
 
 struct __repmgr_site {

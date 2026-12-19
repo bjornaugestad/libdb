@@ -890,7 +890,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
     /* Complain if pinned blocks never returned. */
     if (dbmfp->pinref != 0) {
         __db_errx(env, DB_STR_A("3040", "%s: close: %lu blocks left pinned", "%s %lu"),
-                  __memp_fn(dbmfp), (u_long)dbmfp->pinref);
+                  __memp_fn(dbmfp), (unsigned long)dbmfp->pinref);
         ret = __env_panic(env, DB_RUNRECOVERY);
     }
 
@@ -1115,7 +1115,7 @@ int __memp_inmemlist(ENV *env, char ***namesp, int *cntp)
             /* We found one. */
             if (cnt >= arraysz) {
                 arraysz += 100;
-                ret = __os_realloc(env, (u_int)arraysz * sizeof(names[0]), &names);
+                ret = __os_realloc(env, (unsigned int)arraysz * sizeof(names[0]), &names);
                 if (ret != 0)
                     goto nomem;
             }

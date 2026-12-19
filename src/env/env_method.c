@@ -899,12 +899,12 @@ err:
 /*
  * map from external to internal flags.
  */
-void __env_map_flags(const FLAG_MAP *flagmap, u_int mapsize, uint32_t *inflagsp,
+void __env_map_flags(const FLAG_MAP *flagmap, unsigned int mapsize, uint32_t *inflagsp,
     uint32_t *outflagsp)
 {
 
     const FLAG_MAP *fmp;
-    u_int i;
+    unsigned int i;
 
     for (i = 0, fmp = flagmap; i < mapsize / sizeof(flagmap[0]); ++i, ++fmp)
         if (fld_isset(*inflagsp, fmp->inflag)) {
@@ -918,7 +918,7 @@ void __env_map_flags(const FLAG_MAP *flagmap, u_int mapsize, uint32_t *inflagsp,
 /*
  * map from internal to external flags.
  */
-void __env_fetch_flags(const FLAG_MAP *flagmap, u_int mapsize, uint32_t *inflagsp,
+void __env_fetch_flags(const FLAG_MAP *flagmap, unsigned int mapsize, uint32_t *inflagsp,
     uint32_t *outflagsp)
 {
     const FLAG_MAP *fmp;
@@ -1095,7 +1095,7 @@ int __env_add_data_dir(DB_ENV *dbenv, const char *dir)
         dbenv->data_cnt = DATA_INIT_CNT;
     } else if (dbenv->data_next == dbenv->data_cnt - 2) {
         dbenv->data_cnt *= 2;
-        ret = __os_realloc(env, (u_int)dbenv->data_cnt * sizeof(char **),
+        ret = __os_realloc(env, (unsigned int)dbenv->data_cnt * sizeof(char **),
                                 &dbenv->db_data_dir);
         if (ret != 0)
             return ret;
@@ -1171,7 +1171,7 @@ int __env_set_data_len(DB_ENV *dbenv, uint32_t data_len)
  */
 int __env_set_intermediate_dir_mode(DB_ENV *dbenv, const char *mode)
 {
-    u_int t;
+    unsigned int t;
     int ret;
 
     ENV *env = dbenv->env;

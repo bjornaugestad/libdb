@@ -27,13 +27,13 @@ static const char *__rep_syncstate_to_string(repsync_t);
  */
 #define PRINT_LOGQUEUED(sp)                                                                        \
     do {                                                                                           \
-        __db_dl(env, "Number of log records currently queued", (u_long)(sp)->st_log_queued);       \
+        __db_dl(env, "Number of log records currently queued", (unsigned long)(sp)->st_log_queued);       \
     } while (0)
 
 #define PRINT_MAXPERMLSN(sp)                                                                       \
     do {                                                                                           \
-        __db_msg(env, "%lu/%lu\t%s", (u_long)(sp)->st_max_perm_lsn.file,                           \
-                 (u_long)(sp)->st_max_perm_lsn.offset,                                             \
+        __db_msg(env, "%lu/%lu\t%s", (unsigned long)(sp)->st_max_perm_lsn.file,                           \
+                 (unsigned long)(sp)->st_max_perm_lsn.offset,                                             \
                  (sp)->st_max_perm_lsn.file == 0 ? "No maximum permanent LSN"                      \
                                                  : "Maximum permanent LSN");                       \
     } while (0)
@@ -41,12 +41,12 @@ static const char *__rep_syncstate_to_string(repsync_t);
 #define PRINT_MSGSRECOVER(sp)                                                                      \
     do {                                                                                           \
         __db_dl(env, "Number of messages ignored due to pending recovery",                         \
-                (u_long)(sp)->st_msgs_recover);                                                    \
+                (unsigned long)(sp)->st_msgs_recover);                                                    \
     } while (0)
 
 #define PRINT_MSGSSENDFAILURES(sp)                                                                 \
     do {                                                                                           \
-        __db_dl(env, "Number of failed message sends", (u_long)(sp)->st_msgs_send_failures);       \
+        __db_dl(env, "Number of failed message sends", (unsigned long)(sp)->st_msgs_send_failures);       \
     } while (0)
 
 #define PRINT_STARTUPCOMPLETE(sp)                                                                  \
@@ -367,107 +367,107 @@ static int __rep_print_stats(ENV *env, uint32_t flags)
         __db_msg(env, "Default replication region information:");
     PRINT_STATUS(sp, is_client);
 
-    __db_msg(env, "%lu/%lu\t%s", (u_long)sp->st_next_lsn.file, (u_long)sp->st_next_lsn.offset,
+    __db_msg(env, "%lu/%lu\t%s", (unsigned long)sp->st_next_lsn.file, (unsigned long)sp->st_next_lsn.offset,
              is_client ? "Next LSN expected" : "Next LSN to be used");
-    __db_msg(env, "%lu/%lu\t%s", (u_long)sp->st_waiting_lsn.file, (u_long)sp->st_waiting_lsn.offset,
+    __db_msg(env, "%lu/%lu\t%s", (unsigned long)sp->st_waiting_lsn.file, (unsigned long)sp->st_waiting_lsn.offset,
              sp->st_waiting_lsn.file == 0
                  ? "Not waiting for any missed log records"
                  : "LSN of first log record we have after missed log records");
     PRINT_MAXPERMLSN(sp);
 
-    __db_dl(env, "Next page number expected", (u_long)sp->st_next_pg);
+    __db_dl(env, "Next page number expected", (unsigned long)sp->st_next_pg);
     p = sp->st_waiting_pg == PGNO_INVALID ? "Not waiting for any missed pages"
                                           : "Page number of first page we have after missed pages";
-    __db_msg(env, "%lu\t%s", (u_long)sp->st_waiting_pg, p);
+    __db_msg(env, "%lu\t%s", (unsigned long)sp->st_waiting_pg, p);
     __db_dl(env, "Number of duplicate master conditions originally detected at this site",
-            (u_long)sp->st_dupmasters);
+            (unsigned long)sp->st_dupmasters);
     if (sp->st_env_id != DB_EID_INVALID)
-        __db_dl(env, "Current environment ID", (u_long)sp->st_env_id);
+        __db_dl(env, "Current environment ID", (unsigned long)sp->st_env_id);
     else
         __db_msg(env, "No current environment ID");
-    __db_dl(env, "Current environment priority", (u_long)sp->st_env_priority);
-    __db_dl(env, "Current generation number", (u_long)sp->st_gen);
+    __db_dl(env, "Current environment priority", (unsigned long)sp->st_env_priority);
+    __db_dl(env, "Current generation number", (unsigned long)sp->st_gen);
     __db_dl(env, "Election generation number for the current or next election",
-            (u_long)sp->st_egen);
-    __db_dl(env, "Number of lease validity checks", (u_long)sp->st_lease_chk);
-    __db_dl(env, "Number of invalid lease validity checks", (u_long)sp->st_lease_chk_misses);
+            (unsigned long)sp->st_egen);
+    __db_dl(env, "Number of lease validity checks", (unsigned long)sp->st_lease_chk);
+    __db_dl(env, "Number of invalid lease validity checks", (unsigned long)sp->st_lease_chk_misses);
     __db_dl(env, "Number of lease refresh attempts during lease validity checks",
-            (u_long)sp->st_lease_chk_refresh);
-    __db_dl(env, "Number of live messages sent while using leases", (u_long)sp->st_lease_sends);
-    __db_dl(env, "Number of duplicate log records received", (u_long)sp->st_log_duplicated);
+            (unsigned long)sp->st_lease_chk_refresh);
+    __db_dl(env, "Number of live messages sent while using leases", (unsigned long)sp->st_lease_sends);
+    __db_dl(env, "Number of duplicate log records received", (unsigned long)sp->st_log_duplicated);
     PRINT_LOGQUEUED(sp);
     __db_dl(env, "Maximum number of log records ever queued at once",
-            (u_long)sp->st_log_queued_max);
-    __db_dl(env, "Total number of log records queued", (u_long)sp->st_log_queued_total);
+            (unsigned long)sp->st_log_queued_max);
+    __db_dl(env, "Total number of log records queued", (unsigned long)sp->st_log_queued_total);
     __db_dl(env, "Number of log records received and appended to the log",
-            (u_long)sp->st_log_records);
-    __db_dl(env, "Number of log records missed and requested", (u_long)sp->st_log_requested);
+            (unsigned long)sp->st_log_records);
+    __db_dl(env, "Number of log records missed and requested", (unsigned long)sp->st_log_requested);
     if (sp->st_master != DB_EID_INVALID)
-        __db_dl(env, "Current master ID", (u_long)sp->st_master);
+        __db_dl(env, "Current master ID", (unsigned long)sp->st_master);
     else
         __db_msg(env, "No current master ID");
-    __db_dl(env, "Number of times the master has changed", (u_long)sp->st_master_changes);
+    __db_dl(env, "Number of times the master has changed", (unsigned long)sp->st_master_changes);
     __db_dl(env, "Number of messages received with a bad generation number",
-            (u_long)sp->st_msgs_badgen);
-    __db_dl(env, "Number of messages received and processed", (u_long)sp->st_msgs_processed);
+            (unsigned long)sp->st_msgs_badgen);
+    __db_dl(env, "Number of messages received and processed", (unsigned long)sp->st_msgs_processed);
     PRINT_MSGSRECOVER(sp);
     PRINT_MSGSSENDFAILURES(sp);
-    __db_dl(env, "Number of messages sent", (u_long)sp->st_msgs_sent);
-    __db_dl(env, "Number of new site messages received", (u_long)sp->st_newsites);
-    __db_dl(env, "Number of environments used in the last election", (u_long)(sp)->st_nsites);
-    __db_dl(env, "Transmission limited", (u_long)sp->st_nthrottles);
-    __db_dl(env, "Number of outdated conditions detected", (u_long)sp->st_outdated);
-    __db_dl(env, "Number of duplicate page records received", (u_long)sp->st_pg_duplicated);
+    __db_dl(env, "Number of messages sent", (unsigned long)sp->st_msgs_sent);
+    __db_dl(env, "Number of new site messages received", (unsigned long)sp->st_newsites);
+    __db_dl(env, "Number of environments used in the last election", (unsigned long)(sp)->st_nsites);
+    __db_dl(env, "Transmission limited", (unsigned long)sp->st_nthrottles);
+    __db_dl(env, "Number of outdated conditions detected", (unsigned long)sp->st_outdated);
+    __db_dl(env, "Number of duplicate page records received", (unsigned long)sp->st_pg_duplicated);
     __db_dl(env, "Number of page records received and added to databases",
-            (u_long)sp->st_pg_records);
-    __db_dl(env, "Number of page records missed and requested", (u_long)sp->st_pg_requested);
+            (unsigned long)sp->st_pg_records);
+    __db_dl(env, "Number of page records missed and requested", (unsigned long)sp->st_pg_requested);
     PRINT_STARTUPCOMPLETE(sp);
-    __db_dl(env, "Number of transactions applied", (u_long)sp->st_txns_applied);
+    __db_dl(env, "Number of transactions applied", (unsigned long)sp->st_txns_applied);
 
-    __db_dl(env, "Number of startsync messages delayed", (u_long)sp->st_startsync_delayed);
+    __db_dl(env, "Number of startsync messages delayed", (unsigned long)sp->st_startsync_delayed);
 
-    __db_dl(env, "Number of elections held", (u_long)sp->st_elections);
-    __db_dl(env, "Number of elections won", (u_long)sp->st_elections_won);
+    __db_dl(env, "Number of elections held", (unsigned long)sp->st_elections);
+    __db_dl(env, "Number of elections won", (unsigned long)sp->st_elections_won);
 
     if (sp->st_election_status == 0) {
         __db_msg(env, "No election in progress");
         if (sp->st_election_sec > 0 || sp->st_election_usec > 0)
             __db_msg(env, "%lu.%.6lu\tDuration of last election (seconds)",
-                     (u_long)sp->st_election_sec, (u_long)sp->st_election_usec);
+                     (unsigned long)sp->st_election_sec, (unsigned long)sp->st_election_usec);
     } else {
-        __db_dl(env, "Current election phase", (u_long)sp->st_election_status);
+        __db_dl(env, "Current election phase", (unsigned long)sp->st_election_status);
         __db_dl(env, "Environment ID of the winner of the current or last election",
-                (u_long)sp->st_election_cur_winner);
+                (unsigned long)sp->st_election_cur_winner);
         __db_dl(env, "Master generation number of the winner of the current or last election",
-                (u_long)sp->st_election_gen);
+                (unsigned long)sp->st_election_gen);
         __db_dl(env, "Master data generation number of the winner of the current or last election",
-                (u_long)sp->st_election_datagen);
+                (unsigned long)sp->st_election_datagen);
         __db_msg(env, "%lu/%lu\tMaximum LSN of the winner of the current or last election",
-                 (u_long)sp->st_election_lsn.file, (u_long)sp->st_election_lsn.offset);
+                 (unsigned long)sp->st_election_lsn.file, (unsigned long)sp->st_election_lsn.offset);
         __db_dl(env, "Number of sites responding to this site during the current election",
-                (u_long)sp->st_election_nsites);
+                (unsigned long)sp->st_election_nsites);
         __db_dl(env, "Number of votes required in the current or last election",
-                (u_long)sp->st_election_nvotes);
+                (unsigned long)sp->st_election_nvotes);
         __db_dl(env, "Priority of the winner of the current or last election",
-                (u_long)sp->st_election_priority);
+                (unsigned long)sp->st_election_priority);
         __db_dl(env, "Tiebreaker value of the winner of the current or last election",
-                (u_long)sp->st_election_tiebreaker);
+                (unsigned long)sp->st_election_tiebreaker);
         __db_dl(env, "Number of votes received during the current election",
-                (u_long)sp->st_election_votes);
+                (unsigned long)sp->st_election_votes);
     }
-    __db_dl(env, "Number of bulk buffer sends triggered by full buffer", (u_long)sp->st_bulk_fills);
+    __db_dl(env, "Number of bulk buffer sends triggered by full buffer", (unsigned long)sp->st_bulk_fills);
     __db_dl(env, "Number of single records exceeding bulk buffer size",
-            (u_long)sp->st_bulk_overflows);
-    __db_dl(env, "Number of records added to a bulk buffer", (u_long)sp->st_bulk_records);
-    __db_dl(env, "Number of bulk buffers sent", (u_long)sp->st_bulk_transfers);
-    __db_dl(env, "Number of re-request messages received", (u_long)sp->st_client_rerequests);
+            (unsigned long)sp->st_bulk_overflows);
+    __db_dl(env, "Number of records added to a bulk buffer", (unsigned long)sp->st_bulk_records);
+    __db_dl(env, "Number of bulk buffers sent", (unsigned long)sp->st_bulk_transfers);
+    __db_dl(env, "Number of re-request messages received", (unsigned long)sp->st_client_rerequests);
     __db_dl(env, "Number of request messages this client failed to process",
-            (u_long)sp->st_client_svc_miss);
+            (unsigned long)sp->st_client_svc_miss);
     __db_dl(env, "Number of request messages received by this client",
-            (u_long)sp->st_client_svc_req);
+            (unsigned long)sp->st_client_svc_req);
     if (sp->st_max_lease_sec > 0 || sp->st_max_lease_usec > 0)
         __db_msg(env, "%lu.%.6lu\tDuration of maximum lease (seconds)",
-                 (u_long)sp->st_max_lease_sec, (u_long)sp->st_max_lease_usec);
+                 (unsigned long)sp->st_max_lease_sec, (unsigned long)sp->st_max_lease_usec);
 
     free(sp);
 
@@ -555,7 +555,7 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     STAT_LONG("Sites in group", rep->nsites);
     STAT_LONG("Votes needed for election", rep->nvotes);
     STAT_LONG("Priority in election", rep->priority);
-    __db_dlbytes(env, "Limit on data sent in a single call", rep->gbytes, (u_long)0, rep->bytes);
+    __db_dlbytes(env, "Limit on data sent in a single call", rep->gbytes, (unsigned long)0, rep->bytes);
     STAT_LONG("Request gap seconds", rep->request_gap.tv_sec);
     STAT_LONG("Request gap microseconds", rep->request_gap.tv_nsec / NS_PER_US);
     STAT_LONG("Maximum gap seconds", rep->max_gap.tv_sec);
@@ -646,7 +646,7 @@ static int __rep_stat_summary_print(ENV *env)
          * frequently.  The rep_stat st_nsites is only current
          * as of the last election.
          */
-        __db_dl(env, "Number of environments in the replication group", (u_long)rep->config_nsites);
+        __db_dl(env, "Number of environments in the replication group", (unsigned long)rep->config_nsites);
         PRINT_MSGSSENDFAILURES(sp);
         PRINT_MSGSRECOVER(sp);
         PRINT_LOGQUEUED(sp);

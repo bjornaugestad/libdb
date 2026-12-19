@@ -1337,7 +1337,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
         ok_flags = DB_OK_RECNO;
         break;
     default:
-        __db_errx(env, DB_STR_A("0593", "unknown type: %lu", "%lu"), (u_long)type);
+        __db_errx(env, DB_STR_A("0593", "unknown type: %lu", "%lu"), (unsigned long)type);
         return EINVAL;
     }
     if (ok_flags)

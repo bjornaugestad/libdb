@@ -387,7 +387,7 @@ skipsearch:
     if (fld_isset(dbenv->verbose, DB_VERB_RECOVERY))
         __db_msg(env,
                  DB_STR_A("2526", "Finding last valid log LSN: file: %lu offset %lu", "%lu %lu"),
-                 (u_long)lp->lsn.file, (u_long)lp->lsn.offset);
+                 (unsigned long)lp->lsn.file, (unsigned long)lp->lsn.offset);
 
 err:
     if (logc != NULL)
@@ -733,7 +733,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
     if (persist->magic != DB_LOGMAGIC) {
         __db_errx(
             env, DB_STR_A("2530", "Ignoring log file: %s: magic number %lx, not %lx", "%s %lx %lx"),
-            fname, (u_long)persist->magic, (u_long)DB_LOGMAGIC);
+            fname, (unsigned long)persist->magic, (unsigned long)DB_LOGMAGIC);
         ret = EINVAL;
         goto err;
     }
@@ -749,14 +749,14 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
         __db_errx(
             env,
             DB_STR_A("2531", "Unacceptable log file %s: unsupported log version %lu", "%s %lu"),
-            fname, (u_long)logversion);
+            fname, (unsigned long)logversion);
         ret = EINVAL;
         goto err;
     } else if (logversion < DB_LOGOLDVER) {
         status = DB_LV_OLD_UNREADABLE;
         /* This is a non-fatal error, but give some feedback. */
         __db_errx(env, DB_STR_A("2532", "Skipping log file %s: historic log version %lu", "%s %lu"),
-                  fname, (u_long)logversion);
+                  fname, (unsigned long)logversion);
         /*
          * We don't want to set persistent info based on an unreadable
          * region, so jump to "err".

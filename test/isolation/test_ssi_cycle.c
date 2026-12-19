@@ -844,7 +844,7 @@ static void cyc_load(void)
             reported = 1;
             printf("    layout: %lu leaf pages, %lu levels, %lu ndata"
                    " (~%.1f recs/leaf), valpad=%d\n",
-                   (u_long)bst->bt_leaf_pg, (u_long)bst->bt_levels, (u_long)bst->bt_ndata,
+                   (unsigned long)bst->bt_leaf_pg, (unsigned long)bst->bt_levels, (unsigned long)bst->bt_ndata,
                    bst->bt_leaf_pg ? (double)bst->bt_ndata / bst->bt_leaf_pg : 0.0, cyc_valpad);
             free(bst);
         }

@@ -16,7 +16,7 @@
 int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhpp)
 {
     DB_FH *fhp;
-    u_int nrepeat, retries;
+    unsigned int nrepeat, retries;
     int fcntl_flags, ret;
     /*
      * Allocate the file handle and copy the file name.  We generally only

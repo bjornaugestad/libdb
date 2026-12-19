@@ -462,18 +462,18 @@ tstart(arg)
     void *arg;
 {
     pthread_t tid;
-    u_int id;
+    unsigned int id;
 
     id = (uintptr_t)arg + 1;
 
     tid = pthread_self();
 
-    if (id <= (u_int)nwriters) {
-        printf("write thread %d starting: tid: %lu\n", id, (u_long)tid);
+    if (id <= (unsigned int)nwriters) {
+        printf("write thread %d starting: tid: %lu\n", id, (unsigned long)tid);
         fflush(stdout);
         writer(id);
     } else {
-        printf("read thread %d starting: tid: %lu\n", id, (u_long)tid);
+        printf("read thread %d starting: tid: %lu\n", id, (unsigned long)tid);
         fflush(stdout);
         reader(id);
     }
@@ -495,7 +495,7 @@ deadlock(arg)
     arg = arg;				/* XXX: shut the compiler up. */
     tid = pthread_self();
 
-    printf("deadlock thread starting: tid: %lu\n", (u_long)tid);
+    printf("deadlock thread starting: tid: %lu\n", (unsigned long)tid);
     fflush(stdout);
 
     t.tv_sec = 0;
@@ -524,7 +524,7 @@ trickle(arg)
     arg = arg;				/* XXX: shut the compiler up. */
     tid = pthread_self();
 
-    printf("trickle thread starting: tid: %lu\n", (u_long)tid);
+    printf("trickle thread starting: tid: %lu\n", (unsigned long)tid);
     fflush(stdout);
 
     while (!quit) {

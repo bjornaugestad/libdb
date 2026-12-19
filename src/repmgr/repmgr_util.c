@@ -184,12 +184,12 @@ int __repmgr_set_keepalive(ENV *env, REPMGR_CONNECTION *conn)
  * Manipulates the process-local copy of the sites list.  So, callers should
  * hold the db_rep->mutex (except for single-threaded, pre-open configuration).
  */
-int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, u_int port)
+int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, unsigned int port)
 {
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site, *sites;
     char *p;
-    u_int i, new_site_max;
+    unsigned int i, new_site_max;
     int ret;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -302,7 +302,7 @@ void __repmgr_add_buffer(REPMGR_IOVECS *v, void *address, size_t length)
 {
     if (length > 0) {
         v->vectors[v->count].iov_base = address;
-        v->vectors[v->count++].iov_len = (u_long)length;
+        v->vectors[v->count++].iov_len = (unsigned long)length;
         v->total_bytes += length;
     }
 }
@@ -471,7 +471,7 @@ char *__repmgr_format_site_loc(REPMGR_SITE *site, char *buffer)
 
 char *__repmgr_format_addr_loc(repmgr_netaddr_t *addr, char *buffer)
 {
-    snprintf(buffer, MAX_SITE_LOC_STRING, "site %s:%lu", addr->host, (u_long)addr->port);
+    snprintf(buffer, MAX_SITE_LOC_STRING, "site %s:%lu", addr->host, (unsigned long)addr->port);
     return buffer;
 }
 
@@ -506,7 +506,7 @@ int __repmgr_become_master(ENV *env)
     uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
     uint8_t key_buf[MAX_MSG_BUF];
     size_t len;
-    u_int i;
+    unsigned int i;
     int ret, t_ret;
 
     db_rep = env->env_rep_handle;
@@ -716,7 +716,7 @@ int __repmgr_join(ENV *env, void *rep_)
     REPMGR_SITE *site, temp;
     repmgr_netaddr_t *addrp;
     char *host;
-    u_int i, j;
+    unsigned int i, j;
 
     DB_REP *db_rep = env->env_rep_handle;
     REGINFO *infop = env->env_reginfo;
@@ -743,7 +743,7 @@ int __repmgr_join(ENV *env, void *rep_)
             host = R_ADDR(infop, p[i].addr.host);
 
             RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Site %s:%lu found at EID %u", host,
-                         (u_long)p[i].addr.port, i));
+                         (unsigned long)p[i].addr.port, i));
             /*
              * Find it in the local list.  Everything before 'i'
              * already matches the shared list, and is therefore in
@@ -816,7 +816,7 @@ unlock:
 int __repmgr_env_refresh(ENV *env)
 {
     SITEINFO *shared_array;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -848,12 +848,12 @@ int __repmgr_env_refresh(ENV *env)
  *
  * !!! Assumes caller holds mtx_repmgr lock.
  */
-int __repmgr_share_netaddrs(ENV *env, void *rep_, u_int start, u_int limit)
+int __repmgr_share_netaddrs(ENV *env, void *rep_, unsigned int start, unsigned int limit)
 {
     SITEINFO *orig, *shared_array;
     char *host, *hostbuf;
     size_t sz;
-    u_int i, n;
+    unsigned int i, n;
     int eid, ret, touched;
 
     DB_REP *db_rep = env->env_rep_handle;
@@ -904,7 +904,7 @@ int __repmgr_share_netaddrs(ENV *env, void *rep_, u_int start, u_int limit)
         shared_array[eid].config = db_rep->sites[i].config;
         shared_array[eid].status = db_rep->sites[i].membership;
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "EID %d is assigned for site %s:%lu", eid, host,
-                     (u_long)shared_array[eid].addr.port));
+                     (unsigned long)shared_array[eid].addr.port));
         touched = TRUE;
     }
 
@@ -928,7 +928,7 @@ int __repmgr_copy_in_added_sites(ENV *env)
     REPMGR_SITE *site;
     char *host;
     int ret;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -947,7 +947,7 @@ int __repmgr_copy_in_added_sites(ENV *env)
         if (ret != 0)
             return ret;
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Site %s:%lu found at EID %u", host,
-                     (u_long)p->addr.port, i));
+                     (unsigned long)p->addr.port, i));
     }
 
     /* Make sure info is up to date for all sites, old and new. */
@@ -1069,7 +1069,7 @@ int __repmgr_stable_lsn(ENV *env, DB_LSN *stable_lsn)
         stable_lsn->offset = 0;
     }
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Repmgr_stable_lsn: Returning stable_lsn[%lu][%lu]",
-                 (u_long)stable_lsn->file, (u_long)stable_lsn->offset));
+                 (unsigned long)stable_lsn->file, (unsigned long)stable_lsn->offset));
     return 0;
 }
 
@@ -1106,7 +1106,7 @@ int __repmgr_marshal_member_list(ENV *env, uint8_t **bufp, size_t *lenp)
     __repmgr_membr_vers_args membr_vers;
     __repmgr_site_info_args site_info;
     size_t bufsize, len;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -1486,10 +1486,10 @@ int __repmgr_become_client(ENV *env)
  * Looks up a site from our local (in-process) list, or returns NULL if not
  * found.
  */
-REPMGR_SITE *__repmgr_lookup_site(ENV *env, const char *host, u_int port)
+REPMGR_SITE *__repmgr_lookup_site(ENV *env, const char *host, unsigned int port)
 {
     REPMGR_SITE *site;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     for (i = 0; i < db_rep->site_cnt; i++) {
@@ -1508,7 +1508,7 @@ REPMGR_SITE *__repmgr_lookup_site(ENV *env, const char *host, u_int port)
  *
  * Caller must hold both db_rep mutex and mtx_repmgr.
  */
-static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
+static int get_eid(ENV *env, const char *host, unsigned int port, int *eidp)
 {
     REPMGR_SITE *site;
     int eid, ret;
@@ -1529,8 +1529,8 @@ static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
             return ret;
 
         eid = EID_FROM_SITE(site);
-        DB_ASSERT(env, (u_int)eid == db_rep->site_cnt - 1);
-        ret = __repmgr_share_netaddrs(env, rep, (u_int)eid, db_rep->site_cnt);
+        DB_ASSERT(env, (unsigned int)eid == db_rep->site_cnt - 1);
+        ret = __repmgr_share_netaddrs(env, rep, (unsigned int)eid, db_rep->site_cnt);
         if (ret == 0) {
             /* Show that a change was made. */
             db_rep->siteinfo_seq = ++rep->siteinfo_seq;
@@ -1555,7 +1555,7 @@ static int get_eid(ENV *env, const char *host, u_int port, int *eidp)
  * Caller must hold db_rep mutex and be within ENV_ENTER context, unless this is
  * a pre-open call.
  */
-int __repmgr_find_site(ENV *env, const char *host, u_int port, int *eidp)
+int __repmgr_find_site(ENV *env, const char *host, unsigned int port, int *eidp)
 {
     REP *rep;
     REPMGR_SITE *site;
@@ -1589,7 +1589,7 @@ int __repmgr_find_site(ENV *env, const char *host, u_int port, int *eidp)
  *
  * Caller must host db_rep mutex, and be in ENV_ENTER context.
  */
-int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t status)
+int __repmgr_set_membership(ENV *env, const char *host, unsigned int port, uint32_t status)
 {
     REPMGR_SITE *site;
     SITEINFO *sites;
@@ -1612,7 +1612,7 @@ int __repmgr_set_membership(ENV *env, const char *host, u_int port, uint32_t sta
         sites = R_ADDR(infop, rep->siteinfo_off);
 
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "set membership for %s:%lu %lu (was %lu)", host,
-                     (u_long)port, (u_long)status, (u_long)orig));
+                     (unsigned long)port, (unsigned long)status, (unsigned long)orig));
         if (status != sites[eid].status) {
             /*
              * Show that a change is occurring.
@@ -1714,7 +1714,7 @@ int __repmgr_bcast_own_msg(ENV *env, uint32_t type, uint8_t *buf, size_t len)
     REPMGR_CONNECTION *conn;
     REPMGR_SITE *site;
     int ret;
-    u_int i;
+    unsigned int i;
 
     DB_REP *db_rep = env->env_rep_handle;
     if (!SELECTOR_RUNNING(db_rep))

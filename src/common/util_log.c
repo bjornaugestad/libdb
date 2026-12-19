@@ -27,7 +27,7 @@ int __db_util_logset(const char *progname, char *fname)
     (void)time(&now);
 
     __os_id(NULL, &pid, NULL);
-    fprintf(fp, "%s: %lu %s", progname, (u_long)pid, __os_ctime(&now, time_buf));
+    fprintf(fp, "%s: %lu %s", progname, (unsigned long)pid, __os_ctime(&now, time_buf));
 
     if (fclose(fp) == EOF)
         goto err;

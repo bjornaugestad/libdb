@@ -110,7 +110,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
     while (recsize + *(bulk->offp) > bulk->len) {
         RPRINT(env, (env, DB_VERB_REP_MSGS,
                      "bulk_msg: Record %lu (%#lx) doesn't fit.  Send %lu (%#lx) now.",
-                     (u_long)recsize, (u_long)recsize, (u_long)bulk->len, (u_long)bulk->len));
+                     (unsigned long)recsize, (unsigned long)recsize, (unsigned long)bulk->len, (unsigned long)bulk->len));
         STAT(rep->stat.st_bulk_fills++);
         ret = __rep_send_bulk(env, bulk, flags);
         if (ret != 0) {
@@ -139,7 +139,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, DB_LSN *ls
         }
         if (repth->type == typemore) {
             VPRINT(env, (env, DB_VERB_REP_MSGS, "bulk_msg: Record %lu (0x%lx) hit throttle limit.",
-                         (u_long)recsize, (u_long)recsize));
+                         (unsigned long)recsize, (unsigned long)recsize));
             if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
                 return DB_RUNRECOVERY;
             return ret;
@@ -329,14 +329,14 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     else if (rep->version < DB_REPVERSION) {
         cntrl.rectype = __rep_msg_to_old(rep->version, rtype);
         VPRINT(env, (env, DB_VERB_REP_MSGS, "rep_send_msg: rtype %lu to version %lu record %lu.",
-                     (u_long)rtype, (u_long)rep->version, (u_long)cntrl.rectype));
+                     (unsigned long)rtype, (unsigned long)rep->version, (unsigned long)cntrl.rectype));
         if (cntrl.rectype == REP_INVALID)
             return ret;
     } else {
         __db_errx(env,
                   DB_STR_A("3503", "rep_send_message: Unknown rep version %lu, my version %lu",
                            "%lu %lu"),
-                  (u_long)rep->version, (u_long)DB_REPVERSION);
+                  (unsigned long)rep->version, (unsigned long)DB_REPVERSION);
         return (__env_panic(env, EINVAL));
     }
     cntrl.flags = ctlflags;
@@ -564,7 +564,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          */
         if (IS_USING_LEASES(env) && ((lease_to = __rep_lease_waittime(env)) != 0)) {
             REP_SYSTEM_UNLOCK(env);
-            __os_yield(env, 0, (u_long)lease_to);
+            __os_yield(env, 0, (unsigned long)lease_to);
             REP_SYSTEM_LOCK(env);
             f_set(&rep->flags, REP_F_LEASE_EXPIRED);
         }
@@ -643,7 +643,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          */
         __rep_elect_done(env, rep);
         RPRINT(env, (env, DB_VERB_REP_MISC, "Updating gen from %lu to %lu from master %d",
-                     (u_long)rep->gen, (u_long)cntrl->gen, eid));
+                     (unsigned long)rep->gen, (unsigned long)cntrl->gen, eid));
         SET_GEN(cntrl->gen);
         rep->mgen = cntrl->gen;
         ret = __rep_notify_threads(env, AWAIT_GEN);
@@ -656,8 +656,8 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         STAT(rep->stat.st_master_changes++);
         rep->stat.st_startup_complete = 0;
         rep->version = cntrl->rep_version;
-        RPRINT(env, (env, DB_VERB_REP_MISC, "egen: %lu. rep version %lu", (u_long)rep->egen,
-                     (u_long)rep->version));
+        RPRINT(env, (env, DB_VERB_REP_MISC, "egen: %lu. rep version %lu", (unsigned long)rep->egen,
+                     (unsigned long)rep->version));
 
         /*
          * If we're delaying client sync-up, we know we have a
@@ -693,7 +693,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         if (do_req && (rep->sync_state != SYNC_OFF || LOG_COMPARE(&lsn, &cntrl->lsn) < 0)) {
             ret = __rep_resend_req(env, 0);
             if (ret != 0)
-                RPRINT(env, (env, DB_VERB_REP_MISC, "resend_req ret is %lu", (u_long)ret));
+                RPRINT(env, (env, DB_VERB_REP_MISC, "resend_req ret is %lu", (unsigned long)ret));
         }
         /*
          * If we're not in one of the recovery modes, we need to
@@ -885,12 +885,12 @@ void __rep_elect_done(ENV *env, REP *rep)
             rep->stat.st_election_usec = (uint32_t)(endtime.tv_nsec / NS_PER_US);
 #endif
             RPRINT(env, (env, DB_VERB_REP_ELECT, "Election finished in %lu.%09lu sec",
-                         (u_long)endtime.tv_sec, (u_long)endtime.tv_nsec));
+                         (unsigned long)endtime.tv_sec, (unsigned long)endtime.tv_nsec));
             timespecclear(&rep->etime);
         }
         rep->egen++;
     }
-    RPRINT(env, (env, DB_VERB_REP_ELECT, "Election done; egen %lu", (u_long)rep->egen));
+    RPRINT(env, (env, DB_VERB_REP_ELECT, "Election done; egen %lu", (unsigned long)rep->egen));
 }
 
 /*
@@ -980,18 +980,18 @@ static int __rep_show_progress(ENV *env, const char *which, int mins)
 #define PAGE_MSG                                                                                   \
     DB_STR_A("3506", "SYNC_PAGE: files %lu/%lu; pages %lu (%lu next)", "%lu %lu %lu %lu")
 #define PAGE_ARGS                                                                                  \
-    (u_long) rep->curfile, (u_long)rep->nfiles, (u_long)rep->npages, (u_long)rep->ready_pg
+    (unsigned long) rep->curfile, (unsigned long)rep->nfiles, (unsigned long)rep->npages, (unsigned long)rep->ready_pg
         __db_errx(env, PAGE_MSG, PAGE_ARGS);
         RPRINT(env, (env, DB_VERB_REP_SYNC, PAGE_MSG, PAGE_ARGS));
         break;
     case SYNC_LOG:
-#define LSN_ARG(lsn) (u_long)(lsn).file, (u_long)(lsn).offset
+#define LSN_ARG(lsn) (unsigned long)(lsn).file, (unsigned long)(lsn).offset
 #define LOG_LSN_ARGS LSN_ARG(ready_lsn), LSN_ARG(rep->first_lsn), LSN_ARG(rep->last_lsn)
 #ifdef HAVE_STATISTICS
 #define LOG_MSG                                                                                    \
     DB_STR_A("3507", "SYNC_LOG: thru [%lu][%lu] from [%lu][%lu]/[%lu][%lu] (%lu queued)",          \
              "%lu %lu %lu %lu %lu %lu %lu")
-#define LOG_ARGS LOG_LSN_ARGS, (u_long)rep->stat.st_log_queued
+#define LOG_ARGS LOG_LSN_ARGS, (unsigned long)rep->stat.st_log_queued
 #else
 #define LOG_MSG                                                                                    \
     DB_STR_A("3508", "SYNC_LOG: thru [%lu][%lu] from [%lu][%lu]/[%lu][%lu]",                       \
@@ -1365,11 +1365,11 @@ static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t fiel
 #ifdef DIAGNOSTIC
         if (wait_cnt == 5) {
             RPRINT(env, (env, DB_VERB_REP_MISC, "Waiting for %s (%lu) to complete lockout to %lu",
-                         msg, (u_long)*fieldp, (u_long)field_val));
+                         msg, (unsigned long)*fieldp, (unsigned long)field_val));
             __db_errx(
                 env,
                 DB_STR_A("3510", "Waiting for %s (%lu) to complete replication lockout", "%s %lu"),
-                msg, (u_long)*fieldp);
+                msg, (unsigned long)*fieldp);
         }
         if (++wait_cnt % 60 == 0)
             __db_errx(
@@ -1377,7 +1377,7 @@ static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t fiel
                 DB_STR_A("3511",
                          "Waiting for %s (%lu) to complete replication lockout for %d minutes",
                          "%s %lu %d"),
-                msg, (u_long)*fieldp, wait_cnt / 60);
+                msg, (unsigned long)*fieldp, wait_cnt / 60);
 #endif
         REP_SYSTEM_LOCK(env);
     }
@@ -1940,7 +1940,7 @@ static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list 
     if (diag_msg)
         do { if ((rep->mtx_diag) != MUTEX_INVALID && mutex_lock(env, rep->mtx_diag, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     __os_gettime(env, &ts, CLOCK_MONOTONIC);
-    __db_msgadd(env, &mb, "[%lu:%lu][%s] %s: ", (u_long)ts.tv_sec, (u_long)ts.tv_nsec / NS_PER_US,
+    __db_msgadd(env, &mb, "[%lu:%lu][%s] %s: ", (unsigned long)ts.tv_sec, (unsigned long)ts.tv_nsec / NS_PER_US,
                 env->env_dbenv->thread_id_string(env->env_dbenv, pid, tid, buf), s);
 
     __db_msgadd_ap(env, &mb, fmt, ap);
@@ -2137,8 +2137,8 @@ void __rep_print_message(ENV *env, int eid, __rep_control_args *rp, char *str, u
         home = "NULL";
     VPRINT(env, (env, verbflag,
                  "%s %s: msgv = %lu logv %lu gen = %lu eid %d, type %s, LSN [%lu][%lu] %s", home,
-                 str, (u_long)rp->rep_version, (u_long)rp->log_version, (u_long)rp->gen, eid, type,
-                 (u_long)rp->lsn.file, (u_long)rp->lsn.offset, ftype));
+                 str, (unsigned long)rp->rep_version, (unsigned long)rp->log_version, (unsigned long)rp->gen, eid, type,
+                 (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset, ftype));
     /*
      * Make sure the version is close, and not swapped
      * here.  Check for current version,  +/- a little bit.

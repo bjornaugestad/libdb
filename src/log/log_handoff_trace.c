@@ -135,9 +135,9 @@ FILE *out;
     qsort(c, n, sizeof(*c), hoff_cmp);
     for (mean = 0, i = 0; i < n; i++)
         mean += c[i];
-    fprintf(out, "%s n=%lu mean=%.2f p50=%lu p90=%lu p99=%lu p999=%lu max=%lu\n", tag, (u_long)n,
-            mean / n, (u_long)c[n * 50 / 100], (u_long)c[n * 90 / 100], (u_long)c[n * 99 / 100],
-            (u_long)c[(u_long)n * 999 / 1000], (u_long)c[n - 1]);
+    fprintf(out, "%s n=%lu mean=%.2f p50=%lu p90=%lu p99=%lu p999=%lu max=%lu\n", tag, (unsigned long)n,
+            mean / n, (unsigned long)c[n * 50 / 100], (unsigned long)c[n * 90 / 100], (unsigned long)c[n * 99 / 100],
+            (unsigned long)c[(unsigned long)n * 999 / 1000], (unsigned long)c[n - 1]);
     free(c);
 }
 
@@ -163,8 +163,8 @@ void __db_hoff_dump(path) const char *path;
     fprintf(out,
             "HOFF waiters=%lu wait_dropped=%lu rounds=%lu "
             "round_dropped=%lu\n",
-            (u_long)hoff.nwait, (u_long)hoff.wait_over, (u_long)hoff.nround,
-            (u_long)hoff.round_over);
+            (unsigned long)hoff.nwait, (unsigned long)hoff.wait_over, (unsigned long)hoff.nround,
+            (unsigned long)hoff.round_over);
 
     /*
      * THE FAIRNESS NUMBER.  rounds_waited is how many flush rounds
@@ -193,7 +193,7 @@ void __db_hoff_dump(path) const char *path;
     }
     fprintf(out, "HOFF rounds_hist");
     for (i = 0; i < 12; i++)
-        fprintf(out, " %lu:%lu", (u_long)i, (u_long)hist[i]);
+        fprintf(out, " %lu:%lu", (unsigned long)i, (unsigned long)hist[i]);
     fprintf(out, "\n");
 
     /*
@@ -220,7 +220,7 @@ void __db_hoff_dump(path) const char *path;
     for (nw = 0, i = 0; i < hoff.nround; i++)
         if (hoff.woke[i] == 0)
             nw++;
-    fprintf(out, "HOFF baton_rounds=%lu empty_rounds=%lu\n", (u_long)nb, (u_long)nw);
+    fprintf(out, "HOFF baton_rounds=%lu empty_rounds=%lu\n", (unsigned long)nb, (unsigned long)nw);
 
 done:
     fflush(out);

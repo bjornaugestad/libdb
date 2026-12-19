@@ -309,8 +309,8 @@ static int __rep_walk_dir(ENV *env, const char *dir, const char *datadir, FILE_L
             continue;
         }
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Walk_dir: File %s at 0x%lx: pgsize %lu, max_pgno %lu",
-                     names[i], P_TO_ULONG(context->fillptr), (u_long)tmpfp.pgsize,
-                     (u_long)tmpfp.max_pgno));
+                     names[i], P_TO_ULONG(context->fillptr), (unsigned long)tmpfp.pgsize,
+                     (unsigned long)tmpfp.max_pgno));
 
         /*
          * On the first time through the loop, check to see if the file
@@ -556,7 +556,7 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
 
     DB_TEST_SET(env->test_abort, DB_TEST_NO_PAGES);
     RPRINT(env, (env, DB_VERB_REP_SYNC, "page_req: file %d page %lu to %lu", msgfp->filenum,
-                 (u_long)msgfp->pgno, (u_long)msgfp->max_pgno));
+                 (unsigned long)msgfp->pgno, (unsigned long)msgfp->max_pgno));
 
     /*
      * We need to open the file and then send its pages.
@@ -646,7 +646,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
         goto err;
     memset(&msgdbt, 0, sizeof(msgdbt));
     VPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: file %d page %lu to %lu", msgfp->filenum,
-                 (u_long)msgfp->pgno, (u_long)msgfp->max_pgno));
+                 (unsigned long)msgfp->pgno, (unsigned long)msgfp->max_pgno));
     memset(&repth, 0, sizeof(repth));
     /*
      * If we're doing bulk transfer, allocate a bulk buffer to put our
@@ -685,7 +685,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
         if (ret == DB_PAGE_NOTFOUND) {
             if (f_isset(rep->flags, REP_F_MASTER)) {
                 ret = 0;
-                RPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: PAGE_FAIL on page %lu", (u_long)p));
+                RPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: PAGE_FAIL on page %lu", (unsigned long)p));
                 if (rp->rep_version < DB_REPVERSION_53)
                     /*
                      * It is safe to cast to the old struct
@@ -726,8 +726,8 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             fld_set(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
         else
             fld_clear(&(msgfp->finfo_flags), REPINFO_PG_LITTLEENDIAN);
-        RPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: %lu, page lsn [%lu][%lu]", (u_long)p,
-                     (u_long)pagep->lsn.file, (u_long)pagep->lsn.offset));
+        RPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: %lu, page lsn [%lu][%lu]", (unsigned long)p,
+                     (unsigned long)pagep->lsn.file, (unsigned long)pagep->lsn.offset));
         if (rp->rep_version < DB_REPVERSION_53)
             /*
              * It is safe to cast to the old struct
@@ -769,8 +769,8 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             ret = __rep_bulk_message(env, &bulk, &repth, &repth.lsn, &msgdbt, 0);
         if (!use_bulk || ret == DB_REP_BULKOVF)
             ret = __rep_send_throttle(env, eid, &repth, 0, 0);
-        VPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: %lu, lsn [%lu][%lu]", (u_long)p,
-                     (u_long)repth.lsn.file, (u_long)repth.lsn.offset));
+        VPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: %lu, lsn [%lu][%lu]", (unsigned long)p,
+                     (unsigned long)repth.lsn.file, (unsigned long)repth.lsn.offset));
         /*
          * If we have REP_PAGE_MORE we need to break this loop.
          * Otherwise, with REP_PAGE, we keep going.
@@ -963,9 +963,9 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
 
     RPRINT(env, (env, DB_VERB_REP_SYNC, "Update setup for %d files.", rep->nfiles));
     RPRINT(env, (env, DB_VERB_REP_SYNC, "Update setup:  First LSN [%lu][%lu].",
-                 (u_long)rep->first_lsn.file, (u_long)rep->first_lsn.offset));
+                 (unsigned long)rep->first_lsn.file, (unsigned long)rep->first_lsn.offset));
     RPRINT(env, (env, DB_VERB_REP_SYNC, "Update setup:  Last LSN [%lu][%lu]",
-                 (u_long)rep->last_lsn.file, (u_long)rep->last_lsn.offset));
+                 (unsigned long)rep->last_lsn.file, (unsigned long)rep->last_lsn.offset));
 
     if (rep->nfiles > 0) {
         rep->infoversion = rp->rep_version;
@@ -1441,11 +1441,11 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
         if (ret != 0)
             return ret;
         VPRINT(env, (env, DB_VERB_REP_SYNC, "rep_bulk_page: Processing LSN [%lu][%lu]",
-                     (u_long)tmprp.lsn.file, (u_long)tmprp.lsn.offset));
+                     (unsigned long)tmprp.lsn.file, (unsigned long)tmprp.lsn.offset));
         VPRINT(env, (env, DB_VERB_REP_SYNC,
                      "rep_bulk_page: p %#lx ep %#lx pgrec data %#lx, size %lu (%#lx)",
                      P_TO_ULONG(p), P_TO_ULONG(ep), P_TO_ULONG(b_args.bulkdata.data),
-                     (u_long)b_args.bulkdata.size, (u_long)b_args.bulkdata.size));
+                     (unsigned long)b_args.bulkdata.size, (unsigned long)b_args.bulkdata.size));
         /*
          * Now send the page info DBT to the page processing function.
          */
@@ -1499,8 +1499,8 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
      */
     if (LOG_COMPARE(&rp->lsn, &rep->first_lsn) < 0) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Old page: msg LSN [%lu][%lu] first_lsn [%lu][%lu]",
-                     msg, (u_long)rp->lsn.file, (u_long)rp->lsn.offset, (u_long)rep->first_lsn.file,
-                     (u_long)rep->first_lsn.offset));
+                     msg, (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset, (unsigned long)rep->first_lsn.file,
+                     (unsigned long)rep->first_lsn.offset));
         return DB_REP_PAGEDONE;
     }
     if (rp->rep_version < DB_REPVERSION_53) {
@@ -1540,7 +1540,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     DB_ASSERT(env, !IS_USING_LEASES(env) || __rep_islease_granted(env) == 0);
 
     VPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Received page %lu from file %d", msg,
-                 (u_long)msgfp->pgno, msgfp->filenum));
+                 (unsigned long)msgfp->pgno, msgfp->filenum));
     /*
      * Check if this page is from the file we're expecting.
      * This may be an old or delayed page message.
@@ -1581,7 +1581,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     ret = __db_put(db_rep->file_dbp, ip, NULL, &key, &data, DB_NOOVERWRITE);
     if (ret == DB_KEYEXIST) {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Received duplicate page %lu from file %d", msg,
-                     (u_long)msgfp->pgno, msgfp->filenum));
+                     (unsigned long)msgfp->pgno, msgfp->filenum));
         STAT(rep->stat.st_pg_duplicated++);
         ret = 0;
         goto err;
@@ -1594,7 +1594,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
      */
     if (rp->rectype != REP_PAGE_FAIL) {
         VPRINT(env,
-               (env, DB_VERB_REP_SYNC, "%s: Write page %lu into mpool", msg, (u_long)msgfp->pgno));
+               (env, DB_VERB_REP_SYNC, "%s: Write page %lu into mpool", msg, (unsigned long)msgfp->pgno));
         ret = __rep_write_page(env, ip, rep, msgfp);
         if (ret != 0) {
             /*
@@ -1827,7 +1827,7 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
      */
     if (msgfp->pgno < rep->ready_pg) {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "PAGE_GAP: pgno %lu < ready %lu, waiting %lu",
-                     (u_long)msgfp->pgno, (u_long)rep->ready_pg, (u_long)rep->waiting_pg));
+                     (unsigned long)msgfp->pgno, (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
         goto err;
     }
 
@@ -1839,8 +1839,8 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
      */
     VPRINT(env, (env, DB_VERB_REP_SYNC,
                  "PAGE_GAP: pgno %lu, max_pg %lu ready %lu, waiting %lu max_wait %lu",
-                 (u_long)msgfp->pgno, (u_long)rfp->max_pgno, (u_long)rep->ready_pg,
-                 (u_long)rep->waiting_pg, (u_long)rep->max_wait_pg));
+                 (unsigned long)msgfp->pgno, (unsigned long)rfp->max_pgno, (unsigned long)rep->ready_pg,
+                 (unsigned long)rep->waiting_pg, (unsigned long)rep->max_wait_pg));
     if (msgfp->pgno > rep->ready_pg) {
         /*
          * We receive a page larger than the one we're expecting.
@@ -1891,7 +1891,7 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
             if (ret != 0)
                 goto err;
             VPRINT(env, (env, DB_VERB_REP_SYNC, "PAGE_GAP: Set cursor for ready %lu, waiting %lu",
-                         (u_long)rep->ready_pg, (u_long)rep->waiting_pg));
+                         (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
         }
         while (ret == 0 && rep->ready_pg == rep->waiting_pg) {
             rep->ready_pg++;
@@ -1904,7 +1904,7 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
                 rep->waiting_pg = PGNO_INVALID;
                 VPRINT(env, (env, DB_VERB_REP_SYNC,
                              "PAGE_GAP: Next cursor No next - ready %lu, waiting %lu",
-                             (u_long)rep->ready_pg, (u_long)rep->waiting_pg));
+                             (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
                 break;
             }
             /*
@@ -1915,7 +1915,7 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
             rep->waiting_pg = *(db_pgno_t *)key.data;
             rep->waiting_pg--;
             VPRINT(env, (env, DB_VERB_REP_SYNC, "PAGE_GAP: Next cursor ready %lu, waiting %lu",
-                         (u_long)rep->ready_pg, (u_long)rep->waiting_pg));
+                         (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
         }
     }
 
@@ -2158,8 +2158,8 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
      * max_pgno is 0-based and npages is 1-based, so we don't have
      * all the pages until npages is > max_pgno.
      */
-    VPRINT(env, (env, DB_VERB_REP_SYNC, "FILEDONE: have %lu pages. Need %lu.", (u_long)rep->npages,
-                 (u_long)rfp->max_pgno + 1));
+    VPRINT(env, (env, DB_VERB_REP_SYNC, "FILEDONE: have %lu pages. Need %lu.", (unsigned long)rep->npages,
+                 (unsigned long)rfp->max_pgno + 1));
     if (rep->npages <= rfp->max_pgno)
         return 0;
 
@@ -2296,7 +2296,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         rep->max_wait_pg = PGNO_INVALID;
         memset(&dbt, 0, sizeof(dbt));
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Next file %d: pgsize %lu, maxpg %lu", curinfo->filenum,
-                     (u_long)curinfo->pgsize, (u_long)curinfo->max_pgno));
+                     (unsigned long)curinfo->pgsize, (unsigned long)curinfo->max_pgno));
         RPRINT(env, (env, DB_VERB_REP_SYNC, "name %s dir %s",
                      curinfo->info.size > 0 ? (char *)curinfo->info.data : "NULL",
                      curinfo->dir.size > 0 ? (char *)curinfo->dir.data : "NULL"));
@@ -2376,8 +2376,8 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             0)
         return ret;
     RPRINT(env, (env, DB_VERB_REP_SYNC, "NEXTFILE: LOG_REQ from LSN [%lu][%lu] to [%lu][%lu]",
-                 (u_long)rep->first_lsn.file, (u_long)rep->first_lsn.offset,
-                 (u_long)rep->last_lsn.file, (u_long)rep->last_lsn.offset));
+                 (unsigned long)rep->first_lsn.file, (unsigned long)rep->first_lsn.offset,
+                 (unsigned long)rep->last_lsn.file, (unsigned long)rep->last_lsn.offset));
     REP_SYSTEM_UNLOCK(env);
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lp->wait_ts = rep->request_gap;
@@ -2782,7 +2782,7 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
     if (ret != 0)
         goto out;
     RPRINT(env, (env, DB_VERB_REP_SYNC, "Queue fileinfo: first %lu, last %lu, empty %d",
-                 (u_long)first, (u_long)last, empty));
+                 (unsigned long)first, (unsigned long)last, empty));
     /*
      * We can be at the end of 3 possible states.
      * 1.  We have received the meta-page and now need to get the
@@ -2803,7 +2803,7 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
         } else
             rfp->max_pgno = last;
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Queue fileinfo: First req: first %lu, last %lu",
-                     (u_long)first, (u_long)rfp->max_pgno));
+                     (unsigned long)first, (unsigned long)rfp->max_pgno));
         goto req;
     } else if (rfp->max_pgno != last) {
         /*
@@ -2815,7 +2815,7 @@ static int __rep_queue_filedone(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fi
         first = 1;
         rfp->max_pgno = last;
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Queue fileinfo: Wrap req: first %lu, last %lu",
-                     (u_long)first, (u_long)last));
+                     (unsigned long)first, (unsigned long)last));
 req:
         /*
          * Since we're simulating a "gap" to resend new PAGE_REQ

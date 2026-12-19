@@ -192,19 +192,19 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
         __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
         __db_msg(env, "Default Queue database information:");
     }
-    __db_msg(env, "%lx\tQueue magic number", (u_long)sp->qs_magic);
-    __db_msg(env, "%lu\tQueue version number", (u_long)sp->qs_version);
-    __db_dl(env, "Fixed-length record size", (u_long)sp->qs_re_len);
+    __db_msg(env, "%lx\tQueue magic number", (unsigned long)sp->qs_magic);
+    __db_msg(env, "%lu\tQueue version number", (unsigned long)sp->qs_version);
+    __db_dl(env, "Fixed-length record size", (unsigned long)sp->qs_re_len);
     __db_msg(env, "%#x\tFixed-length record pad", (int)sp->qs_re_pad);
-    __db_dl(env, "Underlying database page size", (u_long)sp->qs_pagesize);
-    __db_dl(env, "Underlying database extent size", (u_long)sp->qs_extentsize);
-    __db_dl(env, "Number of records in the database", (u_long)sp->qs_nkeys);
-    __db_dl(env, "Number of data items in the database", (u_long)sp->qs_ndata);
-    __db_dl(env, "Number of database pages", (u_long)sp->qs_pages);
-    __db_dl_pct(env, "Number of bytes free in database pages", (u_long)sp->qs_pgfree,
+    __db_dl(env, "Underlying database page size", (unsigned long)sp->qs_pagesize);
+    __db_dl(env, "Underlying database extent size", (unsigned long)sp->qs_extentsize);
+    __db_dl(env, "Number of records in the database", (unsigned long)sp->qs_nkeys);
+    __db_dl(env, "Number of data items in the database", (unsigned long)sp->qs_ndata);
+    __db_dl(env, "Number of database pages", (unsigned long)sp->qs_pages);
+    __db_dl_pct(env, "Number of bytes free in database pages", (unsigned long)sp->qs_pgfree,
                 DB_PCT_PG(sp->qs_pgfree, sp->qs_pages, sp->qs_pagesize), "ff");
-    __db_msg(env, "%lu\tFirst undeleted record", (u_long)sp->qs_first_recno);
-    __db_msg(env, "%lu\tNext available record number", (u_long)sp->qs_cur_recno);
+    __db_msg(env, "%lu\tFirst undeleted record", (unsigned long)sp->qs_first_recno);
+    __db_msg(env, "%lu\tNext available record number", (unsigned long)sp->qs_cur_recno);
 
     free(sp);
 

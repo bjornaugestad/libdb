@@ -12,7 +12,7 @@
  *	src/common/db_getlong.c: __db_getlong / __db_getulong.
  *
  * These convert a textual argument (from utilities / config) into a
- * long / u_long, bounded to [min,max], returning:
+ * long / unsigned long, bounded to [min,max], returning:
  *	0	 success, *storep set
  *	EINVAL	 empty string, or trailing garbage after the digits
  *	ERANGE	 strtol/strtoul overflow, or value outside [min,max]
@@ -49,7 +49,7 @@
 
 /* Exported by libdb (PUBLIC: prototypes in src/common/db_getlong.c). */
 extern int __db_getlong(DB_ENV *, const char *, char *, long, long, long *);
-extern int __db_getulong(DB_ENV *, const char *, char *, u_long, u_long, u_long *);
+extern int __db_getulong(DB_ENV *, const char *, char *, unsigned long, unsigned long, unsigned long *);
 
 #if defined(PBT_HAVE_HEGEL)
 
@@ -198,13 +198,13 @@ static void prop_robust_no_crash(hegel_test_case *tc, void *u)
 static void prop_getulong_zero_is_max(hegel_test_case *tc, void *u)
 {
     char buf[32];
-    u_long v, out;
+    unsigned long v, out;
     int ret;
     (void)u;
     quiet_stderr();
 
     /* A value comfortably larger than the small explicit cap below. */
-    v = (u_long)hegel_draw_int(tc, hegel_integers(1000000L, 3000000000L));
+    v = (unsigned long)hegel_draw_int(tc, hegel_integers(1000000L, 3000000000L));
     (void)snprintf(buf, sizeof(buf), "%lu", v);
 
     out = 0;

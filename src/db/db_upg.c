@@ -219,7 +219,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
             break;
         default:
             __db_errx(env, DB_STR_A("0666", "%s: unsupported btree version: %lu", "%s %lu"),
-                      real_name, (u_long)((DBMETA *)mbuf)->version);
+                      real_name, (unsigned long)((DBMETA *)mbuf)->version);
             ret = DB_OLD_VERSION;
             goto err;
         }
@@ -343,7 +343,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
             break;
         default:
             __db_errx(env, DB_STR_A("0668", "%s: unsupported hash version: %lu", "%s %lu"),
-                      real_name, (u_long)((DBMETA *)mbuf)->version);
+                      real_name, (unsigned long)((DBMETA *)mbuf)->version);
             ret = DB_OLD_VERSION;
             goto err;
         }
@@ -379,7 +379,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
             break;
         default:
             __db_errx(env, DB_STR_A("0669", "%s: unsupported queue version: %lu", "%s %lu"),
-                      real_name, (u_long)((DBMETA *)mbuf)->version);
+                      real_name, (unsigned long)((DBMETA *)mbuf)->version);
             ret = DB_OLD_VERSION;
             goto err;
         }

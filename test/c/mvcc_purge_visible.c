@@ -274,7 +274,7 @@ int main(void)
         free(tsp);
         printf("parked snapshot details: %lu (R live) -> %lu "
                "(R retired + purged)\n",
-               (u_long)before, (u_long)after);
+               (unsigned long)before, (unsigned long)after);
         /*
          * Informational only: the definitive reclamation gate is the
          * soak tier (mvcc_retained slope 46.81 -> ~0 per 1000 txns).

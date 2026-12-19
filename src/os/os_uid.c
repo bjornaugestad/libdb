@@ -38,9 +38,9 @@ void __os_unique_id(ENV *env, uint32_t *idp)
      */
     if (DB_GLOBAL(gl_uid_init) == 0) {
         DB_GLOBAL(gl_uid_init) = 1;
-        srand((u_int)id);
+        srand((unsigned int)id);
     }
-    id ^= (u_int)rand();
+    id ^= (unsigned int)rand();
 
     *idp = id;
 }

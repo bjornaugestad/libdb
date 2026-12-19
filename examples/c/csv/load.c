@@ -19,14 +19,14 @@ static int input_put_alloc(uint32_t **, size_t *, size_t, uint32_t);
 static int input_set_offset(uint32_t *, char *, size_t, uint32_t);
 
 static input_fmt ifmt;			/* Input format. */
-static u_long	 record_count = 0;	/* Input record count for errors. */
-static u_long	 version;		/* Version we're loading. */
+static unsigned long	 record_count = 0;	/* Input record count for errors. */
+static unsigned long	 version;		/* Version we're loading. */
 
 /*
  *	Read the input file and load new records into the database.
  */
 int
-input_load(input_fmt ifmt_arg, u_long version_arg)
+input_load(input_fmt ifmt_arg, unsigned long version_arg)
 {
     getline_status gtl_status;
     DBT key, data;
@@ -69,7 +69,7 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
     if (verbose)
         dbenv->errx(dbenv,
             "maximum existing record in the database is %lu",
-            (u_long)primary_key);
+            (unsigned long)primary_key);
 
     key.data = &primary_key;
     key.size = sizeof(primary_key);
@@ -84,7 +84,7 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
         input_getline(&input_line, &input_len, &len)) == GL_OK;) {
         ++record_count;
         if (verbose > 1)
-            dbenv->errx(dbenv, "reading %lu", (u_long)record_count);
+            dbenv->errx(dbenv, "reading %lu", (unsigned long)record_count);
 
         /* The first non-blank line of the input is a column map. */
         if (is_first) {
@@ -124,7 +124,7 @@ input_load(input_fmt ifmt_arg, u_long version_arg)
         /* Load the key/data pair into the database. */
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             dbenv->err(dbenv, ret,
-                "DB->put: %lu", (u_long)primary_key);
+                "DB->put: %lu", (unsigned long)primary_key);
             return 1;
         }
     }
@@ -193,7 +193,7 @@ input_getline(char **input_linep, size_t *input_lenp, size_t *lenp)
                 realloc(input_line, input_len)) == NULL) {
                 dbenv->err(dbenv, errno,
                     "unable to allocate %lu bytes for record",
-                    (u_long)input_len);
+                    (unsigned long)input_len);
                 return GL_FAIL;
             }
             p = input_line;
@@ -250,7 +250,7 @@ input_field_count(const char *line, size_t len, uint32_t *field_countp)
 
     if (verbose)
         dbenv->errx(dbenv,
-            "input file made up of %lu fields", (u_int)field_count);
+            "input file made up of %lu fields", (unsigned int)field_count);
 
     return 0;
 }
@@ -269,7 +269,7 @@ input_put_alloc(uint32_t **put_linep,
         (*put_linep = realloc(*put_linep, *put_lenp += total)) == NULL) {
         dbenv->err(dbenv, errno,
             "unable to allocate %lu bytes for record",
-            (u_long)*put_lenp);
+            (unsigned long)*put_lenp);
         return 1;
     }
     return 0;

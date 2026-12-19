@@ -146,7 +146,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
             __db_errx(
                 env,
                 DB_STR_A("0684", "checksum error: page %lu: catastrophic recovery required", "%lu"),
-                (u_long)pg);
+                (unsigned long)pg);
             return (__env_panic(env, DB_RUNRECOVERY));
         default:
             return ret;

@@ -162,7 +162,7 @@ static void take(struct sample *s)
 /* Integer utilization percent; max == 0 means unlimited, report 0. */
 static uint32_t util(uint32_t inuse, uint32_t max)
 {
-    return (max == 0 ? 0 : (uint32_t)(((u_long)inuse * 100) / max));
+    return (max == 0 ? 0 : (uint32_t)(((unsigned long)inuse * 100) / max));
 }
 
 int main(int argc, char *argv[])
@@ -256,10 +256,10 @@ int main(int argc, char *argv[])
     printf("mode=%s txns=%d\n", mode, TXNS);
     printf("baseline: lockers=%lu/%lu objects=%lu/%lu locks=%lu/%lu "
            "mutexes=%lu/%lu active=%lu/%lu retained=%lu allocobj=%lu\n",
-           (u_long)base.nlockers, (u_long)base.maxlockers, (u_long)base.nobjects,
-           (u_long)base.maxobjects, (u_long)base.nlocks, (u_long)base.maxlocks,
-           (u_long)base.mutex_inuse, (u_long)base.mutex_max, (u_long)base.nactive,
-           (u_long)base.maxtxns, (u_long)base.nsnapshot, (u_long)base.objects);
+           (unsigned long)base.nlockers, (unsigned long)base.maxlockers, (unsigned long)base.nobjects,
+           (unsigned long)base.maxobjects, (unsigned long)base.nlocks, (unsigned long)base.maxlocks,
+           (unsigned long)base.mutex_inuse, (unsigned long)base.mutex_max, (unsigned long)base.nactive,
+           (unsigned long)base.maxtxns, (unsigned long)base.nsnapshot, (unsigned long)base.objects);
 
     completed = enomem = 0;
     reader = NULL;
@@ -398,10 +398,10 @@ int main(int argc, char *argv[])
             printf("  after %5d txns: lockers=%lu (%lu%%) "
                    "objects=%lu (%lu%%) locks=%lu (%lu%%) "
                    "mutexes=%lu retained=%lu (%lu%%)\n",
-                   completed, (u_long)s.nlockers, (u_long)util(s.nlockers, s.maxlockers),
-                   (u_long)s.nobjects, (u_long)util(s.nobjects, s.maxobjects), (u_long)s.nlocks,
-                   (u_long)util(s.nlocks, s.maxlocks), (u_long)s.mutex_inuse, (u_long)s.nsnapshot,
-                   (u_long)util(s.nsnapshot, s.maxtxns));
+                   completed, (unsigned long)s.nlockers, (unsigned long)util(s.nlockers, s.maxlockers),
+                   (unsigned long)s.nobjects, (unsigned long)util(s.nobjects, s.maxobjects), (unsigned long)s.nlocks,
+                   (unsigned long)util(s.nlocks, s.maxlocks), (unsigned long)s.mutex_inuse, (unsigned long)s.nsnapshot,
+                   (unsigned long)util(s.nsnapshot, s.maxtxns));
     }
 
     take(&s);
@@ -413,12 +413,12 @@ int main(int argc, char *argv[])
            "  late   lockers=%lu retained=%lu mutexes=%lu\n"
            "  peak utilization: lockers=%lu%% objects=%lu%% locks=%lu%% "
            "retained=%lu%%\n",
-           completed, enomem, sawtooth_down, (u_long)peak.nlockers, (u_long)peak.nsnapshot,
-           (u_long)peak.mutex_inuse, (u_long)early.nlockers, (u_long)early.nsnapshot,
-           (u_long)early.mutex_inuse, (u_long)late.nlockers, (u_long)late.nsnapshot,
-           (u_long)late.mutex_inuse, (u_long)util(peak.nlockers, s.maxlockers),
-           (u_long)util(peak.nobjects, s.maxobjects), (u_long)util(peak.nlocks, s.maxlocks),
-           (u_long)util(peak.nsnapshot, s.maxtxns));
+           completed, enomem, sawtooth_down, (unsigned long)peak.nlockers, (unsigned long)peak.nsnapshot,
+           (unsigned long)peak.mutex_inuse, (unsigned long)early.nlockers, (unsigned long)early.nsnapshot,
+           (unsigned long)early.mutex_inuse, (unsigned long)late.nlockers, (unsigned long)late.nsnapshot,
+           (unsigned long)late.mutex_inuse, (unsigned long)util(peak.nlockers, s.maxlockers),
+           (unsigned long)util(peak.nobjects, s.maxobjects), (unsigned long)util(peak.nlocks, s.maxlocks),
+           (unsigned long)util(peak.nsnapshot, s.maxtxns));
 
     /* Show the operator-facing lines for this environment. */
     printf("--- DB_ENV->lock_stat_print health lines:\n");
@@ -454,7 +454,7 @@ int main(int argc, char *argv[])
                 "FAIL: a configured maximum read back as 0 "
                 "(lockers=%lu objects=%lu locks=%lu txns=%lu) -- "
                 "utilization cannot be computed\n",
-                (u_long)s.maxlockers, (u_long)s.maxobjects, (u_long)s.maxlocks, (u_long)s.maxtxns);
+                (unsigned long)s.maxlockers, (unsigned long)s.maxobjects, (unsigned long)s.maxlocks, (unsigned long)s.maxtxns);
         ret = 1;
     }
 
@@ -474,14 +474,14 @@ int main(int argc, char *argv[])
                     "DB_MULTIVERSION nor snapshot isolation there is "
                     "nothing to retain, so the counter is not measuring "
                     "retention\n",
-                    (u_long)base.nsnapshot, (u_long)peak.nsnapshot);
+                    (unsigned long)base.nsnapshot, (unsigned long)peak.nsnapshot);
             ret = 1;
         }
         if (peak.nlockers > base.nlockers) {
             fprintf(stderr,
                     "FAIL: control mode grew locker count from "
                     "%lu (baseline) to %lu\n",
-                    (u_long)base.nlockers, (u_long)peak.nlockers);
+                    (unsigned long)base.nlockers, (unsigned long)peak.nlockers);
             ret = 1;
         }
         printf("%s: mode=%s\n", ret == 0 ? "PASS" : "FAIL", mode);
@@ -494,7 +494,7 @@ int main(int argc, char *argv[])
                 "FAIL: retained-detail counter did not move "
                 "(baseline %lu, peak %lu) -- the signal does not track the "
                 "retention it is supposed to report\n",
-                (u_long)base.nsnapshot, (u_long)peak.nsnapshot);
+                (unsigned long)base.nsnapshot, (unsigned long)peak.nsnapshot);
         ret = 1;
     }
     /*
@@ -506,14 +506,14 @@ int main(int argc, char *argv[])
                 "FAIL: retained-detail counter reads %lu, "
                 "more than the %d transactions run -- the counter is "
                 "wrapped or double-counted, not a usable signal\n",
-                (u_long)peak.nsnapshot, TXNS);
+                (unsigned long)peak.nsnapshot, TXNS);
         ret = 1;
     }
     if (mode[4] == '7' && peak.nlockers <= base.nlockers) {
         fprintf(stderr,
                 "FAIL: locker count did not move (baseline "
                 "%lu, peak %lu) -- #137 retention not observable\n",
-                (u_long)base.nlockers, (u_long)peak.nlockers);
+                (unsigned long)base.nlockers, (unsigned long)peak.nlockers);
         ret = 1;
     }
 
@@ -531,14 +531,14 @@ int main(int argc, char *argv[])
                 "FAIL: peak lockers rose from %lu (early) to "
                 "%lu (late) -- the ceiling grows with txn count, so the "
                 "signal is tracking a leak, not a bounded sawtooth\n",
-                (u_long)early.nlockers, (u_long)late.nlockers);
+                (unsigned long)early.nlockers, (unsigned long)late.nlockers);
         ret = 1;
     }
     if (early.nsnapshot != 0 && late.nsnapshot > early.nsnapshot) {
         fprintf(stderr,
                 "FAIL: peak retained details rose from %lu "
                 "(early) to %lu (late)\n",
-                (u_long)early.nsnapshot, (u_long)late.nsnapshot);
+                (unsigned long)early.nsnapshot, (unsigned long)late.nsnapshot);
         ret = 1;
     }
     /*
@@ -577,7 +577,7 @@ int main(int argc, char *argv[])
                     "FAIL: peak mutex slots not converging: "
                     "%lu / %lu / %lu by thirds (+%ld then +%ld) -- a "
                     "constant-rate rise is a leak\n",
-                    (u_long)early.mutex_inuse, (u_long)mid.mutex_inuse, (u_long)late.mutex_inuse,
+                    (unsigned long)early.mutex_inuse, (unsigned long)mid.mutex_inuse, (unsigned long)late.mutex_inuse,
                     d_early, d_late);
             ret = 1;
         }
@@ -598,9 +598,9 @@ int main(int argc, char *argv[])
                 "threshold (lockers=%lu%% objects=%lu%% locks=%lu%% "
                 "retained=%lu%%) on a workload that is supposed to be "
                 "bounded\n",
-                UTIL_ALARM_PCT, (u_long)util(peak.nlockers, s.maxlockers),
-                (u_long)util(peak.nobjects, s.maxobjects), (u_long)util(peak.nlocks, s.maxlocks),
-                (u_long)util(peak.nsnapshot, s.maxtxns));
+                UTIL_ALARM_PCT, (unsigned long)util(peak.nlockers, s.maxlockers),
+                (unsigned long)util(peak.nobjects, s.maxobjects), (unsigned long)util(peak.nlocks, s.maxlocks),
+                (unsigned long)util(peak.nsnapshot, s.maxtxns));
         ret = 1;
     }
 

@@ -311,8 +311,8 @@ void __lock_list_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
         (void)__dbreg_get_name(env, fidp, &fname, &dname);
         __db_msgadd(env, mbp, "\t");
         if (fname == NULL && dname == NULL)
-            __db_msgadd(env, mbp, "(%lx %lx %lx %lx %lx)", (u_long)fidp[0], (u_long)fidp[1],
-                        (u_long)fidp[2], (u_long)fidp[3], (u_long)fidp[4]);
+            __db_msgadd(env, mbp, "(%lx %lx %lx %lx %lx)", (unsigned long)fidp[0], (unsigned long)fidp[1],
+                        (unsigned long)fidp[2], (unsigned long)fidp[3], (unsigned long)fidp[4]);
         else {
             if (fname != NULL && dname != NULL) {
                 (void)snprintf(namebuf, sizeof(namebuf), "%14s.%-10s", fname, dname);

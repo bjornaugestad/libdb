@@ -226,8 +226,8 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
         __db_msg(env, "Default Btree/Recno database information:");
     }
 
-    __db_msg(env, "%lx\tBtree magic number", (u_long)sp->bt_magic);
-    __db_msg(env, "%lu\tBtree version number", (u_long)sp->bt_version);
+    __db_msg(env, "%lx\tBtree magic number", (unsigned long)sp->bt_magic);
+    __db_msg(env, "%lu\tBtree version number", (unsigned long)sp->bt_version);
 
     (void)__db_get_lorder(dbp, &lorder);
     switch (lorder) {
@@ -244,39 +244,39 @@ int __bam_stat_print(DBC *dbc, uint32_t flags)
     __db_msg(env, "%s\tByte order", s);
     __db_prflags(env, NULL, sp->bt_metaflags, fn, NULL, "\tFlags");
     if (dbp->type == DB_BTREE)
-        __db_dl(env, "Minimum keys per-page", (u_long)sp->bt_minkey);
+        __db_dl(env, "Minimum keys per-page", (unsigned long)sp->bt_minkey);
     if (dbp->type == DB_RECNO) {
-        __db_dl(env, "Fixed-length record size", (u_long)sp->bt_re_len);
-        __db_msg(env, "%#x\tFixed-length record pad", (u_int)sp->bt_re_pad);
+        __db_dl(env, "Fixed-length record size", (unsigned long)sp->bt_re_len);
+        __db_msg(env, "%#x\tFixed-length record pad", (unsigned int)sp->bt_re_pad);
     }
-    __db_dl(env, "Underlying database page size", (u_long)sp->bt_pagesize);
+    __db_dl(env, "Underlying database page size", (unsigned long)sp->bt_pagesize);
     if (dbp->type == DB_BTREE)
         __db_dl(env, "Overflow key/data size", ((BTREE_CURSOR *)dbc->internal)->ovflsize);
-    __db_dl(env, "Number of levels in the tree", (u_long)sp->bt_levels);
+    __db_dl(env, "Number of levels in the tree", (unsigned long)sp->bt_levels);
     __db_dl(env,
             dbp->type == DB_BTREE ? "Number of unique keys in the tree"
                                   : "Number of records in the tree",
-            (u_long)sp->bt_nkeys);
-    __db_dl(env, "Number of data items in the tree", (u_long)sp->bt_ndata);
+            (unsigned long)sp->bt_nkeys);
+    __db_dl(env, "Number of data items in the tree", (unsigned long)sp->bt_ndata);
 
-    __db_dl(env, "Number of tree internal pages", (u_long)sp->bt_int_pg);
-    __db_dl_pct(env, "Number of bytes free in tree internal pages", (u_long)sp->bt_int_pgfree,
+    __db_dl(env, "Number of tree internal pages", (unsigned long)sp->bt_int_pg);
+    __db_dl_pct(env, "Number of bytes free in tree internal pages", (unsigned long)sp->bt_int_pgfree,
                 DB_PCT_PG(sp->bt_int_pgfree, sp->bt_int_pg, sp->bt_pagesize), "ff");
 
-    __db_dl(env, "Number of tree leaf pages", (u_long)sp->bt_leaf_pg);
-    __db_dl_pct(env, "Number of bytes free in tree leaf pages", (u_long)sp->bt_leaf_pgfree,
+    __db_dl(env, "Number of tree leaf pages", (unsigned long)sp->bt_leaf_pg);
+    __db_dl_pct(env, "Number of bytes free in tree leaf pages", (unsigned long)sp->bt_leaf_pgfree,
                 DB_PCT_PG(sp->bt_leaf_pgfree, sp->bt_leaf_pg, sp->bt_pagesize), "ff");
 
-    __db_dl(env, "Number of tree duplicate pages", (u_long)sp->bt_dup_pg);
-    __db_dl_pct(env, "Number of bytes free in tree duplicate pages", (u_long)sp->bt_dup_pgfree,
+    __db_dl(env, "Number of tree duplicate pages", (unsigned long)sp->bt_dup_pg);
+    __db_dl_pct(env, "Number of bytes free in tree duplicate pages", (unsigned long)sp->bt_dup_pgfree,
                 DB_PCT_PG(sp->bt_dup_pgfree, sp->bt_dup_pg, sp->bt_pagesize), "ff");
 
-    __db_dl(env, "Number of tree overflow pages", (u_long)sp->bt_over_pg);
-    __db_dl_pct(env, "Number of bytes free in tree overflow pages", (u_long)sp->bt_over_pgfree,
+    __db_dl(env, "Number of tree overflow pages", (unsigned long)sp->bt_over_pg);
+    __db_dl_pct(env, "Number of bytes free in tree overflow pages", (unsigned long)sp->bt_over_pgfree,
                 DB_PCT_PG(sp->bt_over_pgfree, sp->bt_over_pg, sp->bt_pagesize), "ff");
-    __db_dl(env, "Number of empty pages", (u_long)sp->bt_empty_pg);
+    __db_dl(env, "Number of empty pages", (unsigned long)sp->bt_empty_pg);
 
-    __db_dl(env, "Number of pages on the free list", (u_long)sp->bt_free);
+    __db_dl(env, "Number of pages on the free list", (unsigned long)sp->bt_free);
 
     free(sp);
 

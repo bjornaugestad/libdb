@@ -43,8 +43,8 @@ int __env_get_memory_max(DB_ENV *, uint32_t *, uint32_t *);
 int __env_set_memory_max(DB_ENV *, uint32_t, uint32_t);
 int __env_get_encrypt_flags(DB_ENV *, uint32_t *);
 int __env_set_encrypt(DB_ENV *, const char *, uint32_t);
-void __env_map_flags(const FLAG_MAP *, u_int, uint32_t *, uint32_t *);
-void __env_fetch_flags(const FLAG_MAP *, u_int, uint32_t *, uint32_t *);
+void __env_map_flags(const FLAG_MAP *, unsigned int, uint32_t *, uint32_t *);
+void __env_fetch_flags(const FLAG_MAP *, unsigned int, uint32_t *, uint32_t *);
 int __env_set_flags(DB_ENV *, uint32_t, int);
 int __env_set_backup(ENV *, int);
 int __env_set_data_dir(DB_ENV *, const char *);
@@ -106,11 +106,11 @@ uint32_t __env_struct_sig(void);
 int __env_stat_print_pp(DB_ENV *, uint32_t);
 void __db_print_fh(ENV *, const char *, DB_FH *, uint32_t);
 void __db_print_fileid(ENV *, uint8_t *, const char *);
-void __db_util_pct(ENV *, const char *, u_long, u_long);
-void __db_dl(ENV *, const char *, u_long);
+void __db_util_pct(ENV *, const char *, unsigned long, unsigned long);
+void __db_dl(ENV *, const char *, unsigned long);
 const char *__env_regenv_tag(ENV *, db_mutex_t, char *, size_t);
-void __db_dl_pct(ENV *, const char *, u_long, int, const char *);
-void __db_dlbytes(ENV *, const char *, u_long, u_long, u_long);
+void __db_dl_pct(ENV *, const char *, unsigned long, int, const char *);
+void __db_dlbytes(ENV *, const char *, unsigned long, unsigned long, unsigned long);
 void __db_print_reginfo(ENV *, REGINFO *, const char *, uint32_t);
 int __db_stat_not_built(ENV *);
 #ifndef HAVE_REPLICATION_THREADS
@@ -123,7 +123,7 @@ int __repmgr_get_ack_policy(DB_ENV *, int *);
 int __repmgr_set_ack_policy(DB_ENV *, int);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_site(DB_ENV *, const char *, u_int, DB_SITE **, uint32_t);
+int __repmgr_site(DB_ENV *, const char *, unsigned int, DB_SITE **, uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_site_by_eid(DB_ENV *, int, DB_SITE **);
@@ -132,7 +132,7 @@ int __repmgr_site_by_eid(DB_ENV *, int, DB_SITE **);
 int __repmgr_local_site(DB_ENV *, DB_SITE **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_site_list(DB_ENV *, u_int *, DB_REPMGR_SITE **);
+int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_start(DB_ENV *, int, uint32_t);

@@ -7,7 +7,7 @@ extern "C" {
 #endif
 
 int __aes_setup(ENV *, DB_CIPHER *);
-u_int __aes_adj_size(size_t);
+unsigned int __aes_adj_size(size_t);
 int __aes_close(ENV *, void *);
 int __aes_decrypt(ENV *, void *, void *, uint8_t *, size_t);
 int __aes_encrypt(ENV *, void *, void *, uint8_t *, size_t);
