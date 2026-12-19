@@ -31,10 +31,10 @@
             /* Append to the current string. */                                                    \
             len = strlen(add);                                                                     \
             if (slash)                                                                             \
-                *p++ = PATH_SEPARATOR[0];                                                          \
+                *p++ = '/';                                                                        \
             memcpy(p, add, len);                                                                   \
             p += len;                                                                              \
-            slash = strchr(PATH_SEPARATOR, p[-1]) == NULL;                                         \
+            slash = p[-1] != '/';                                                                  \
         }                                                                                          \
     }
 

@@ -404,8 +404,6 @@ typedef struct __fn {
 #define	DB_MAXPATHLEN	1024
 
 #define	PATH_DOT	"."	/* Current working directory. */
-				/* Path separator character(s). */
-#define	PATH_SEPARATOR	"@PATH_SEPARATOR@"
 
 /*******************************************************
  * Environment.

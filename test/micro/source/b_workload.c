@@ -448,7 +448,7 @@ CONFIG *config;
                config->message[0] == '\0' ? "" : config->message, (unsigned long)config->pcount,
                config->ts, (unsigned long)config->del_time.tv_sec, config->del_time.tv_nsec);
 
-    (void)snprintf(path, sizeof(path), "%s%c%s", TESTDIR, PATH_SEPARATOR[0], TESTFILE);
+    (void)snprintf(path, sizeof(path), "%s/%s", TESTDIR, TESTFILE);
     if (stat(path, &fstat) == 0) {
         printf("%s Size of db file (%s): %lu K\n",
                config->message[0] == '\0' ? "" : config->message, config->ts,

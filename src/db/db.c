@@ -1459,7 +1459,7 @@ const char *name;
         return 0;
     dir = ((QUEUE *)dbp->q_internal)->dir;
     for (fp = filelist; fp->mpf != NULL; fp++) {
-        snprintf(buf, sizeof(buf), QUEUE_EXTENT, dir, PATH_SEPARATOR[0], name, fp->id);
+        snprintf(buf, sizeof(buf), QUEUE_EXTENT, dir, name, fp->id);
         if ((ret = __db_testdocopy(dbp->env, buf)) != 0)
             return ret;
     }

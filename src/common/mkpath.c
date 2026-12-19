@@ -20,7 +20,7 @@
 int __db_mkpath(ENV *env, const char *name)
 {
     int ret;
-    char *p, *t, savech;
+    char *p, *t;
 
     /*
      * Get a copy so we can modify the string.  It's a path and potentially
@@ -38,24 +38,14 @@ int __db_mkpath(ENV *env, const char *name)
      * Skip the first byte if it's a path separator, it's the start of an
      * absolute pathname.
      */
-    if (PATH_SEPARATOR[1] == '\0') {
-        for (p = t + 1; p[0] != '\0'; ++p)
-            if (p[0] == PATH_SEPARATOR[0]) {
-                savech = *p;
-                *p = '\0';
-                if (__os_exists(env, t, NULL) && (ret = __os_mkdir(env, t, env->env_dir_mode)) != 0)
-                    break;
-                *p = savech;
-            }
-    } else
-        for (p = t + 1; p[0] != '\0'; ++p)
-            if (strchr(PATH_SEPARATOR, p[0]) != NULL) {
-                savech = *p;
-                *p = '\0';
-                if (__os_exists(env, t, NULL) && (ret = __os_mkdir(env, t, env->env_dir_mode)) != 0)
-                    break;
-                *p = savech;
-            }
+    for (p = t + 1; p < t + len - 1; ++p) {
+        if (*p != '/')
+            continue;
+        *p = '\0';
+        if (__os_exists(env, t, NULL) && (ret = __os_mkdir(env, t, env->env_dir_mode)) != 0)
+            break;
+        *p = '/';
+    }
 
     free(t);
     return ret;

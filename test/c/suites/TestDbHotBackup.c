@@ -310,21 +310,21 @@ static int setup_test(ENV_CONF_T envconf)
     case SIMPLE_ENV:
         break;
     case PARTITION_DB:
-        snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[0]);
+        snprintf(path, sizeof(path), "%s/%s", TEST_ENV, data_dirs[0]);
         ret = setup_envdir(path, 1);
         if (ret != 0)
             return ret;
         break;
     case MULTI_DATA_DIR:
         for (i = 0; i < 2; i++) {
-            snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[i]);
+            snprintf(path, sizeof(path), "%s/%s", TEST_ENV, data_dirs[i]);
             ret = setup_envdir(path, 1);
             if (ret != 0)
                 return ret;
         }
         break;
     case SET_LOG_DIR:
-        snprintf(path, sizeof(path), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], LOG_DIR);
+        snprintf(path, sizeof(path), "%s/%s", TEST_ENV, LOG_DIR);
         ret = setup_envdir(path, 1);
         if (ret != 0)
             return ret;
@@ -567,11 +567,11 @@ static int verify_db(ENV_CONF_T envconf)
 
     /* Get the data directory paths. */
     if (envconf == PARTITION_DB) {
-        snprintf(path1, sizeof(path1), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[0]);
+        snprintf(path1, sizeof(path1), "%s/%s", TEST_ENV, data_dirs[0]);
         snprintf(path2, sizeof(path2), "%s", BACKUP_DIR);
     } else if (envconf == MULTI_DATA_DIR) {
-        snprintf(path1, sizeof(path1), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], data_dirs[0]);
-        snprintf(path2, sizeof(path2), "%s%c%s", BACKUP_DIR, PATH_SEPARATOR[0], data_dirs[0]);
+        snprintf(path1, sizeof(path1), "%s/%s", TEST_ENV, data_dirs[0]);
+        snprintf(path2, sizeof(path2), "%s/%s", BACKUP_DIR, data_dirs[0]);
     } else {
         snprintf(path1, sizeof(path1), "%s", TEST_ENV);
         snprintf(path2, sizeof(path2), "%s", BACKUP_DIR);
@@ -616,8 +616,8 @@ static int verify_db(ENV_CONF_T envconf)
     for (i = 0; i < cnt1; i++) {
         if (names1[i] == NULL)
             continue;
-        snprintf(buf1, sizeof(buf1), "%s%c%s", path1, PATH_SEPARATOR[0], names1[i]);
-        snprintf(buf2, sizeof(buf2), "%s%c%s", path2, PATH_SEPARATOR[0], names1[i]);
+        snprintf(buf1, sizeof(buf1), "%s/%s", path1, names1[i]);
+        snprintf(buf2, sizeof(buf2), "%s/%s", path2, names1[i]);
         ret = cmp_files(buf1, buf2);
         if (ret != 0)
             break;
@@ -642,8 +642,8 @@ static int verify_log(ENV_CONF_T envconf)
 
     /* Get the log paths. */
     if (envconf == SET_LOG_DIR) {
-        snprintf(lg1, sizeof(lg1), "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], LOG_DIR);
-        snprintf(lg2, sizeof(lg2), "%s%c%s", BACKUP_DIR, PATH_SEPARATOR[0], LOG_DIR);
+        snprintf(lg1, sizeof(lg1), "%s/%s", TEST_ENV, LOG_DIR);
+        snprintf(lg2, sizeof(lg2), "%s/%s", BACKUP_DIR, LOG_DIR);
     } else {
         snprintf(lg1, sizeof(lg1), "%s", TEST_ENV);
         snprintf(lg2, sizeof(lg2), "%s", BACKUP_DIR);
@@ -681,8 +681,8 @@ static int verify_log(ENV_CONF_T envconf)
     for (i = 0; i < cnt1; i++) {
         if (names1[i] == NULL)
             continue;
-        snprintf(buf1, sizeof(buf1), "%s%c%s", lg1, PATH_SEPARATOR[0], names1[i]);
-        snprintf(buf2, sizeof(buf2), "%s%c%s", lg2, PATH_SEPARATOR[0], names1[i]);
+        snprintf(buf1, sizeof(buf1), "%s/%s", lg1, names1[i]);
+        snprintf(buf2, sizeof(buf2), "%s/%s", lg2, names1[i]);
         ret = cmp_files(buf1, buf2);
         if (ret != 0)
             break;
@@ -732,8 +732,8 @@ static int verify_dbconfig(ENV_CONF_T envconf)
     /* DB_CONFIG is in backupdir for MULTI_DATA_DIR and SET_LOG_DIR. */
     case MULTI_DATA_DIR:
     case SET_LOG_DIR:
-        snprintf(path1, 1024, "%s%c%s", TEST_ENV, PATH_SEPARATOR[0], "DB_CONFIG");
-        snprintf(path2, 1024, "%s%c%s", BACKUP_DIR, PATH_SEPARATOR[0], "DB_CONFIG");
+        snprintf(path1, 1024, "%s/DB_CONFIG", TEST_ENV);
+        snprintf(path2, 1024, "%s/DB_CONFIG", BACKUP_DIR);
         ret = cmp_files(path1, path2);
         if (ret != 0)
             goto err;

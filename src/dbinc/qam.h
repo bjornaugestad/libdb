@@ -90,7 +90,7 @@ struct __queue {
 };
 
 /* Format for queue extent names. */
-#define QUEUE_EXTENT "%s%c__dbq.%s.%d"
+#define QUEUE_EXTENT "%s/__dbq.%s.%d"
 #define QUEUE_EXTENT_HEAD "__dbq.%s."
 #define QUEUE_EXTENT_PREFIX "__dbq."
 

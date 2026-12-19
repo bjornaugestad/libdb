@@ -218,8 +218,7 @@ static int backup_data_copy(DB_ENV *dbenv, const char *file, const char *from_di
         if (ret == ENOENT && !log) {
             ret = 0;
             if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
-                __db_msg(env, DB_STR_A("0730", "%s%c%s not present", "%s %c %s"), from_dir,
-                         PATH_SEPARATOR[0], file);
+                __db_msg(env, DB_STR_A("0730", "%s/%s not present", "%s/%s"), from_dir, file);
             goto done;
         }
         __db_err(env, ret, "%s", buf);
@@ -316,7 +315,7 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         /* Build a path name to the destination. */
         if ((ret = __os_concat_path(bbuf, sizeof(bbuf), backup_dir, dir)) != 0 ||
             (((cnt = strlen(bbuf)) == sizeof(bbuf) ||
-              (cnt == sizeof(bbuf) - 1 && strchr(PATH_SEPARATOR, bbuf[cnt - 1]) == NULL)) &&
+              (cnt == sizeof(bbuf) - 1 && bbuf[cnt - 1] != '/')) &&
              flags_isset(flags, DB_CREATE))) {
             bbuf[sizeof(bbuf) - 1] = '\0';
             __db_errx(env, DB_STR_A("0720", "%s: path too long", "%s"), bbuf);
@@ -325,8 +324,8 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
 
         /* Create the path. */
         if (flags_isset(flags, DB_CREATE)) {
-            if (strchr(PATH_SEPARATOR, bbuf[cnt - 1]) == NULL)
-                bbuf[cnt] = PATH_SEPARATOR[0];
+            if (bbuf[cnt - 1] != '/')
+                bbuf[cnt] = '/';
 
             ret = __db_mkpath(env, bbuf);
             if (ret != 0) {
@@ -381,8 +380,8 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         db_msgbuf_init(&mb);
         if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
             __db_msgadd(env, &mb,
-                        DB_STR_A("0724", "copying database %s%c%s to %s%c%s", "%s%c%s %s%c%s"), dir,
-                        PATH_SEPARATOR[0], names[cnt], bd, PATH_SEPARATOR[0], names[cnt]);
+                        DB_STR_A("0724", "copying database %s/%s to %s/%s", "%s/%s %s/%s"),
+                        dir, names[cnt], bd, names[cnt]);
 
         /*
          * Suppress errors on non-db files.
@@ -457,15 +456,15 @@ static int backup_read_log_dir(DB_ENV *dbenv, const char *backup_dir, int *copy_
             cnt = sizeof(to);
             if ((ret = __os_concat_path(to, sizeof(to), backup_dir, logd)) != 0 ||
                 (((cnt = strlen(to)) == sizeof(to) ||
-                  (cnt == sizeof(to) - 1 && strchr(PATH_SEPARATOR, to[cnt - 1]) == NULL)) &&
+                  (cnt == sizeof(to) - 1 && to[cnt - 1] != '/')) &&
                  flags_isset(flags, DB_CREATE))) {
                 to[sizeof(to) - 1] = '\0';
                 __db_errx(env, DB_STR_A("0733", "%s: path too long", "%s"), to);
                 goto err;
             }
             if (flags_isset(flags, DB_CREATE)) {
-                if (strchr(PATH_SEPARATOR, to[cnt - 1]) == NULL)
-                    to[cnt] = PATH_SEPARATOR[0];
+                if (to[cnt - 1] != '/')
+                    to[cnt] = '/';
 
                 ret = __db_mkpath(env, to);
                 if (ret != 0) {

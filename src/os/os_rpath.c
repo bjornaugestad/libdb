@@ -1,4 +1,3 @@
-#include <stddef.h>
 #include <string.h>
 /*-
  * See the file LICENSE for redistribution information.
@@ -17,16 +16,5 @@
  */
 char *__db_rpath(const char *path)
 {
-
-    const char *s = path;
-    const char *last = NULL;
-    if (PATH_SEPARATOR[1] != '\0') {
-        for (; s[0] != '\0'; ++s)
-            if (strchr(PATH_SEPARATOR, s[0]) != NULL)
-                last = s;
-    } else
-        for (; s[0] != '\0'; ++s)
-            if (s[0] == PATH_SEPARATOR[0])
-                last = s;
-    return ((char *)last);
+    return strrchr(path, '/');
 }

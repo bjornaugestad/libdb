@@ -416,10 +416,10 @@ int verbose;
 
             for (data_dir = (const char **)*data_dirp; *data_dir != NULL; data_dir++) {
                 if (!homehome && !strncmp(home, *data_dir, strlen(home))) {
-                    if (strchr(PATH_SEPARATOR, (*data_dir)[strlen(home)]) != NULL)
+                    if ((*data_dir)[strlen(home)] == '/')
                         (*data_dir) += strlen(home) + 1;
                     /* Just in case an extra / was added. */
-                    else if (strchr(PATH_SEPARATOR, home[strlen(home) - 1]) != NULL)
+                    else if (home[strlen(home) - 1] == '/')
                         (*data_dir) += strlen(home);
                 }
 
@@ -459,7 +459,7 @@ int verbose;
                  * compatibility, keep going if log_dir happens
                  * to be the same as the DB_CONFIG path.
                  */
-                (void)snprintf(buf, sizeof(buf), "%s%c%s", home, PATH_SEPARATOR[0], "DB_CONFIG");
+                (void)snprintf(buf, sizeof(buf), "%s/DB_CONFIG", home);
                 if (__os_exists(dbenv->env, buf, NULL) == 0)
                     fprintf(stderr, "%s: %s",
                             DB_STR("5058", "use of -l with DB_CONFIG file is deprecated\n"),

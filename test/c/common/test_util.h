@@ -51,7 +51,7 @@ static int teardown_envdir(const char *dir)
 
     /* Go through the file name list, remove each file in the list */
     for (i = 0; i < cnt; ++i) {
-        (void)snprintf(buf, sizeof(buf), "%s%c%s", dir, PATH_SEPARATOR[0], names[i]);
+        (void)snprintf(buf, sizeof(buf), "%s/%s", dir, names[i]);
         if ((ret = __os_exists(NULL, buf, &isdir)) != 0)
             goto file_err;
         if (isdir)

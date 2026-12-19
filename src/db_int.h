@@ -400,8 +400,6 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
 #define	DB_MAXPATHLEN	1024
 
 #define	PATH_DOT	"."	/* Current working directory. */
-                /* Path separator character(s). */
-#define	PATH_SEPARATOR	"/"
 
 /*******************************************************
  * Environment.

@@ -24,7 +24,7 @@
 #include "dbinc/qam.h"
 
 #define QAM_EXNAME(Q, I, B, L)                                                                     \
-    snprintf((B), (L), QUEUE_EXTENT, (Q)->dir, PATH_SEPARATOR[0], (Q)->name, (I))
+    snprintf((B), (L), QUEUE_EXTENT, (Q)->dir, (Q)->name, (I))
 
 /*
  * calculate and open extent
@@ -705,9 +705,9 @@ int __qam_extent_names(ENV *env, char *name, char ***namelistp)
     for (fp = filelist; fp->mpf != NULL; fp++)
         cnt++;
 
-    /* QUEUE_EXTENT contains extra chars, but add 6 anyway for the int. */
+    /* Preserve the name buffer allowance with the literal separator. */
     len = (size_t)cnt *
-          (sizeof(**namelistp) + strlen(QUEUE_EXTENT) + strlen(qp->dir) + strlen(qp->name) + 6);
+          (sizeof(**namelistp) + strlen(QUEUE_EXTENT) + strlen(qp->dir) + strlen(qp->name) + 7);
 
     ret = __os_malloc(dbp->env, len, namelistp);
     if (ret != 0)
@@ -894,7 +894,7 @@ int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
             break;
 
         case QAM_NAME_RENAME:
-            snprintf(nbuf, sizeof(nbuf), QUEUE_EXTENT, ndir, PATH_SEPARATOR[0], new, exid);
+            snprintf(nbuf, sizeof(nbuf), QUEUE_EXTENT, ndir, new, exid);
             QAM_EXNAME(qp, exid, buf, sizeof(buf));
             if ((ret = __fop_rename(env, txn, buf, nbuf, &dbp->dirname, fid, DB_APP_DATA, 1,
                                     f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0)) != 0)
