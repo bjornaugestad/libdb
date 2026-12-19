@@ -451,18 +451,12 @@ int __db_stat_print(struct db *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 
 #else /* !HAVE_STATISTICS */
 
-int __db_stat_pp(dbp, txn, spp, flags)
-struct db *dbp;
-DB_TXN *txn;
-void *spp;
-uint32_t flags;
+int __db_stat_pp( struct db *dbp, DB_TXN *txn __attribute__((unused)), void *spp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return (__db_stat_not_built(dbp->env));
 }
 
-int __db_stat_print_pp(dbp, flags)
-struct db *dbp;
-uint32_t flags;
+int __db_stat_print_pp( struct db *dbp, uint32_t flags __attribute__((unused)))
 {
     return (__db_stat_not_built(dbp->env));
 }

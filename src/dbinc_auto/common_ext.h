@@ -1,9 +1,9 @@
+#ifndef _common_ext_h_
+#define _common_ext_h_
+
 #include <stdarg.h>
 #include <stdint.h>
 #include <time.h>
-/* DO NOT EDIT: automatically built by dist/s_include. */
-#ifndef _common_ext_h_
-#define _common_ext_h_
 
 #if defined(__cplusplus)
 extern "C" {
@@ -75,4 +75,5 @@ int __db_zero_extend (ENV *, DB_FH *, db_pgno_t, db_pgno_t, uint32_t);
 #if defined(__cplusplus)
 }
 #endif
-#endif /* !_common_ext_h_ */
+
+#endif

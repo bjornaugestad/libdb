@@ -192,14 +192,12 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
  */
 int __bam_dpages(DBC *dbc, int use_top, int flags)
 {
-    BINTERNAL *bi;
     DBT a, b;
     DB_LOCK c_lock, p_lock;
-    EPG *epg, *save_sp, *stack_epg;
+    EPG *stack_epg;
     PAGE *child, *parent;
     db_pgno_t pgno, root_pgno;
-    db_recno_t rcnt;
-    int done, ret, t_ret;
+    int done, t_ret;
 
     struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -217,14 +215,15 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
      * may have unneeded items in the stack.  We find the lowest page
      * in the stack that has more than one record in it and start there.
      */
-    ret = 0;
+    int ret = 0;
     if (use_top)
         stack_epg = cp->sp;
     else
         for (stack_epg = cp->csp; stack_epg > cp->sp; --stack_epg)
             if (page_get_entries(stack_epg->page) > 1)
                 break;
-    epg = stack_epg;
+    EPG *epg = stack_epg;
+
     /*
      * !!!
      * There is an interesting deadlock situation here.  We have to relink
@@ -249,15 +248,17 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
     ret = __memp_dirty(mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
     if (ret != 0)
         goto discard;
+
     ret = __bam_ditem(dbc, epg->page, epg->indx);
     if (ret != 0)
         goto discard;
+
     ret = __bam_ca_di(dbc, page_get_pgno(epg->page), epg->indx, -1);
     if (ret != 0)
         goto discard;
 
     if (flags_isset(flags, BTD_UPDATE) && epg->indx == 0) {
-        save_sp = cp->csp;
+        EPG *save_sp = cp->csp;
         cp->csp = epg;
         ret = __bam_pupdate(dbc, epg->page);
         cp->csp = save_sp;
@@ -272,6 +273,7 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
     epg->page = NULL;
     if ((t_ret = __TLPUT(dbc, epg->lock)) != 0 && ret == 0)
         ret = t_ret;
+
     if (ret != 0)
         goto err_inc;
 
@@ -290,8 +292,7 @@ discard:
     /* Free the rest of the pages in the stack. */
     while (++epg <= cp->csp) {
         ret = __memp_dirty(mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
-        if (ret !=
-            0)
+        if (ret != 0)
             goto err;
         /*
          * Delete page entries so they will be restored as part of
@@ -377,11 +378,13 @@ err:
              * If this is overflow, then try to delete it.
              * The child may or may not still point at it.
              */
-            bi = get_binternal(dbp, parent, 0);
+            {
+            BINTERNAL *bi = get_binternal(dbp, parent, 0);
             if (b_type(bi->type) == B_OVERFLOW)
                 if ((ret = __db_doff(dbc, ((BOVERFLOW *)bi->data)->pgno)) != 0)
                     goto stop;
             pgno = bi->pgno;
+            }
             break;
         case P_IRECNO:
             pgno = get_rinternal(dbp, parent, 0)->pgno;
@@ -425,10 +428,13 @@ err:
          * stores its LSN on the child page.  When the child is copied
          * onto the parent, the correct LSN is copied into place.
          */
+        db_recno_t rcnt = 0;
         if (f_isset(cp->flags, C_RECNUM) && page_get_level(child) > LEAFLEVEL)
             rcnt = re_nrec(parent);
+
         memcpy(parent, child, dbp->pgsize);
         page_set_pgno(parent, root_pgno);
+
         if (f_isset(cp->flags, C_RECNUM) && page_get_level(child) > LEAFLEVEL)
             re_nrec_set(parent, rcnt);
 
@@ -474,9 +480,7 @@ stop:
  */
 int __bam_pupdate(DBC *dbc, PAGE *lpg)
 {
-    EPG *epg;
-
-    ENV *env = dbc->env;
+    const ENV *env = dbc->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     int ret = 0;
 
@@ -486,24 +490,26 @@ int __bam_pupdate(DBC *dbc, PAGE *lpg)
      * just do a delete and insert; a replace is possible but reusing
      * pinsert is better.
      */
-    for (epg = &cp->csp[-1]; epg >= cp->sp; epg--) {
-        ret = __memp_dirty(dbc->dbp->mpf, &epg->page, dbc->thread_info, dbc->txn,
-                                dbc->priority, 0);
+    for (EPG *epg = &cp->csp[-1]; epg >= cp->sp; epg--) {
+        ret = __memp_dirty(dbc->dbp->mpf, &epg->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
         if (ret != 0)
             return ret;
+
         epg->indx--;
         if ((ret = __bam_pinsert(dbc, epg, 0, lpg, epg[1].page, BPI_NORECNUM | BPI_REPLACE)) != 0) {
             if (ret == DB_NEEDSPLIT) {
                 /* This should not happen. */
-                __db_errx(env,
-                          DB_STR_A("1020", "Not enough room in parent: %s: page %lu", "%s %lu"),
-                          dbc->dbp->fname, (unsigned long)page_get_pgno(epg->page));
+                __db_errx(env, DB_STR_A("1020", "Not enough room in parent: %s: page %lu", "%s %lu"),
+                    dbc->dbp->fname, (unsigned long)page_get_pgno(epg->page));
                 ret = __env_panic(env, EINVAL);
             }
+
             epg->indx++;
             return ret;
         }
+
         epg->indx++;
     }
+
     return ret;
 }

@@ -231,9 +231,6 @@ static inline uint16_t f16_clear(uint16_t *flags, uint16_t mask)
     return *flags &= ~mask;
 }
 
-#if 0
-#endif
-
 static inline uint32_t fld_isset(uint32_t fld, uint32_t mask)
 {
     return fld & mask;

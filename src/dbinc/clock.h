@@ -1,10 +1,8 @@
-#include <stdint.h>
 /*-
  * See the file LICENSE for redistribution information.
  *
  * Copyright (c) 2005, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
- * $Id$
  */
 /*
  * Copyright (c) 1982, 1986, 1993
@@ -42,6 +40,7 @@
 #define _DB_CLOCK_H_
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <time.h>
 
 #if defined(__cplusplus)
@@ -130,4 +129,5 @@ static inline void timespec_add_timeout(struct timespec *ts,
 #if defined(__cplusplus)
 }
 #endif
-#endif /* !_DB_CLOCK_H_ */
+
+#endif

@@ -1,8 +1,3 @@
-#include <errno.h>
-#include <stddef.h>
-#include <stdint.h>
-#include <stdlib.h>
-#include <string.h>
 /*-
  * See the file LICENSE for redistribution information.
  *
@@ -46,6 +41,12 @@
  * $Id$
  */
 
+#include <errno.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
 #include "db_config.h"
 
 #include "db_int.h"
@@ -58,8 +59,6 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 #include "dbinc/hash.h"
-
-static int __db_truncate_freelist __P((DBC *, DBMETA *, PAGE *, db_pgno_t *, uint32_t, uint32_t));
 
 /*
  *	Helper function for __db_new that initializes the important fields in
@@ -242,6 +241,127 @@ err:
     /* Failure return - report 0 pgno, null page address. */
     return ret;
 }
+
+static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *list, uint32_t start,
+    uint32_t nelem)
+{
+    DBT ddbt;
+    DB_LSN null_lsn;
+    db_pgno_t *lp, free_pgno, lpgno;
+    db_pglist_t *plist, *pp, *spp;
+    uint32_t elem, log_size;
+    int last, ret;
+
+    struct db *dbp = dbc->dbp;
+    DB_MPOOLFILE *mpf = dbp->mpf;
+    plist = NULL;
+    PAGE *last_free = NULL;
+    PAGE *pg = NULL;
+
+    if (start != 0 && (ret = __memp_fget(mpf, &list[start - 1], dbc->thread_info, dbc->txn,
+                                         DB_MPOOL_DIRTY, &last_free)) != 0)
+        goto err;
+
+    if (DBC_LOGGING(dbc)) {
+        ret = __os_malloc(dbp->env, (nelem - start) * sizeof(*pp), &plist);
+        if (ret != 0)
+            goto err;
+
+        pp = plist;
+        for (lp = &list[start]; lp < &list[nelem]; lp++) {
+            pp->pgno = *lp;
+            ret = __memp_fget(mpf, lp, dbc->thread_info, dbc->txn, 0, &pg);
+            if (ret != 0)
+                goto err;
+            pp->lsn = page_get_lsn(pg);
+            pp->next_pgno = page_get_next_pgno(pg);
+            ret = __memp_fput(mpf, dbc->thread_info, pg, DB_PRIORITY_VERY_LOW);
+            if (ret != 0)
+                goto err;
+            pg = NULL;
+            pp++;
+        }
+        lsn_set_zero(&null_lsn);
+        pp = plist;
+        elem = nelem - start;
+        log_size = ((LOG *)dbc->env->env_lg_handle->reginfo.primary)->log_size;
+again:
+        ddbt.data = spp = pp;
+        free_pgno = pp->pgno;
+        lpgno = meta->last_pgno;
+        ddbt.size = elem * sizeof(*pp);
+        if (ddbt.size > log_size / 2) {
+            elem = (log_size / 2) / (uint32_t)sizeof(*pp);
+            ddbt.size = elem * sizeof(*pp);
+            pp += elem;
+            elem = (nelem - start) - (uint32_t)(pp - plist);
+            lpgno = pp[-1].pgno;
+            last = 0;
+        } else
+            last = 1;
+        /*
+         * Get the page which will link to this section if we abort.
+         * If this is the first segment then its last_free.
+         */
+        if (spp == plist)
+            pg = last_free;
+        else if ((ret = __memp_fget(mpf, &spp[-1].pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
+                                    &pg)) != 0)
+            goto err;
+
+        if ((ret = __db_pg_trunc_log(dbp, dbc->txn, dbmeta_lsn_ref(meta), last == 1 ? DB_FLUSH : 0,
+                                     dbmeta_get_pgno(meta), dbmeta_lsn_ref(meta), pg != NULL ? page_get_pgno(pg) : PGNO_INVALID,
+                                     pg != NULL ? page_lsn_ref(pg) : &null_lsn, free_pgno, lpgno, &ddbt)) !=
+            0)
+            goto err;
+        if (pg != NULL) {
+            page_set_lsn(pg, dbmeta_get_lsn(meta));
+            if (pg != last_free &&
+                (ret = __memp_fput(mpf, dbc->thread_info, pg, DB_PRIORITY_VERY_LOW)) != 0)
+                goto err;
+            pg = NULL;
+        }
+        if (last == 0)
+            goto again;
+    } else
+        lsn_set_not_logged(dbmeta_lsn_ref(meta));
+
+    ret = __memp_fput(mpf, dbc->thread_info, h, DB_PRIORITY_VERY_LOW);
+    if (ret != 0)
+        goto err;
+    h = NULL;
+    ret = __memp_ftruncate(mpf, dbc->txn, dbc->thread_info, list[start], 0);
+    if (ret != 0)
+        goto err;
+    meta->last_pgno = list[start] - 1;
+
+    if (start == 0)
+        meta->free = PGNO_INVALID;
+    else {
+        page_set_next_pgno(last_free, PGNO_INVALID);
+        ret = __memp_fput(mpf, dbc->thread_info, last_free, dbc->priority);
+        if (ret != 0)
+            goto err;
+        last_free = NULL;
+    }
+
+    /* Shrink the number of elements in the list. */
+    ret = __memp_extend_freelist(mpf, start, &list);
+
+err:
+    free(plist);
+
+    /* We need to put the page on error. */
+    if (h != NULL)
+        (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
+    if (pg != NULL && pg != last_free)
+        (void)__memp_fput(mpf, dbc->thread_info, pg, dbc->priority);
+    if (last_free != NULL)
+        (void)__memp_fput(mpf, dbc->thread_info, last_free, dbc->priority);
+
+    return ret;
+}
+
 
 /*
  *	Add a page to the head of the freelist.
@@ -547,9 +667,8 @@ void __db_freelist_pos(db_pgno_t pgno, db_pgno_t *list, uint32_t nelem, uint32_t
 
 static int __db_pglistcmp(const void *a, const void *b)
 {
-
-    db_pglist_t *ap = (db_pglist_t *)a;
-    db_pglist_t *bp = (db_pglist_t *)b;
+    const db_pglist_t *ap = a;
+    const db_pglist_t *bp = b;
 
     return ((ap->pgno > bp->pgno) ? 1 : (ap->pgno < bp->pgno) ? -1 : 0);
 }
@@ -835,126 +954,6 @@ err:
         ret = t_ret;
     if ((t_ret = __dbc_close(dbc)) != 0 && ret == 0)
         ret = t_ret;
-    return ret;
-}
-
-static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *list, uint32_t start,
-    uint32_t nelem)
-{
-    DBT ddbt;
-    DB_LSN null_lsn;
-    db_pgno_t *lp, free_pgno, lpgno;
-    db_pglist_t *plist, *pp, *spp;
-    uint32_t elem, log_size;
-    int last, ret;
-
-    struct db *dbp = dbc->dbp;
-    DB_MPOOLFILE *mpf = dbp->mpf;
-    plist = NULL;
-    PAGE *last_free = NULL;
-    PAGE *pg = NULL;
-
-    if (start != 0 && (ret = __memp_fget(mpf, &list[start - 1], dbc->thread_info, dbc->txn,
-                                         DB_MPOOL_DIRTY, &last_free)) != 0)
-        goto err;
-
-    if (DBC_LOGGING(dbc)) {
-        ret = __os_malloc(dbp->env, (nelem - start) * sizeof(*pp), &plist);
-        if (ret != 0)
-            goto err;
-
-        pp = plist;
-        for (lp = &list[start]; lp < &list[nelem]; lp++) {
-            pp->pgno = *lp;
-            ret = __memp_fget(mpf, lp, dbc->thread_info, dbc->txn, 0, &pg);
-            if (ret != 0)
-                goto err;
-            pp->lsn = page_get_lsn(pg);
-            pp->next_pgno = page_get_next_pgno(pg);
-            ret = __memp_fput(mpf, dbc->thread_info, pg, DB_PRIORITY_VERY_LOW);
-            if (ret != 0)
-                goto err;
-            pg = NULL;
-            pp++;
-        }
-        lsn_set_zero(&null_lsn);
-        pp = plist;
-        elem = nelem - start;
-        log_size = ((LOG *)dbc->env->env_lg_handle->reginfo.primary)->log_size;
-again:
-        ddbt.data = spp = pp;
-        free_pgno = pp->pgno;
-        lpgno = meta->last_pgno;
-        ddbt.size = elem * sizeof(*pp);
-        if (ddbt.size > log_size / 2) {
-            elem = (log_size / 2) / (uint32_t)sizeof(*pp);
-            ddbt.size = elem * sizeof(*pp);
-            pp += elem;
-            elem = (nelem - start) - (uint32_t)(pp - plist);
-            lpgno = pp[-1].pgno;
-            last = 0;
-        } else
-            last = 1;
-        /*
-         * Get the page which will link to this section if we abort.
-         * If this is the first segment then its last_free.
-         */
-        if (spp == plist)
-            pg = last_free;
-        else if ((ret = __memp_fget(mpf, &spp[-1].pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
-                                    &pg)) != 0)
-            goto err;
-
-        if ((ret = __db_pg_trunc_log(dbp, dbc->txn, dbmeta_lsn_ref(meta), last == 1 ? DB_FLUSH : 0,
-                                     dbmeta_get_pgno(meta), dbmeta_lsn_ref(meta), pg != NULL ? page_get_pgno(pg) : PGNO_INVALID,
-                                     pg != NULL ? page_lsn_ref(pg) : &null_lsn, free_pgno, lpgno, &ddbt)) !=
-            0)
-            goto err;
-        if (pg != NULL) {
-            page_set_lsn(pg, dbmeta_get_lsn(meta));
-            if (pg != last_free &&
-                (ret = __memp_fput(mpf, dbc->thread_info, pg, DB_PRIORITY_VERY_LOW)) != 0)
-                goto err;
-            pg = NULL;
-        }
-        if (last == 0)
-            goto again;
-    } else
-        lsn_set_not_logged(dbmeta_lsn_ref(meta));
-
-    ret = __memp_fput(mpf, dbc->thread_info, h, DB_PRIORITY_VERY_LOW);
-    if (ret != 0)
-        goto err;
-    h = NULL;
-    ret = __memp_ftruncate(mpf, dbc->txn, dbc->thread_info, list[start], 0);
-    if (ret != 0)
-        goto err;
-    meta->last_pgno = list[start] - 1;
-
-    if (start == 0)
-        meta->free = PGNO_INVALID;
-    else {
-        page_set_next_pgno(last_free, PGNO_INVALID);
-        ret = __memp_fput(mpf, dbc->thread_info, last_free, dbc->priority);
-        if (ret != 0)
-            goto err;
-        last_free = NULL;
-    }
-
-    /* Shrink the number of elements in the list. */
-    ret = __memp_extend_freelist(mpf, start, &list);
-
-err:
-    free(plist);
-
-    /* We need to put the page on error. */
-    if (h != NULL)
-        (void)__memp_fput(mpf, dbc->thread_info, h, dbc->priority);
-    if (pg != NULL && pg != last_free)
-        (void)__memp_fput(mpf, dbc->thread_info, pg, dbc->priority);
-    if (last_free != NULL)
-        (void)__memp_fput(mpf, dbc->thread_info, last_free, dbc->priority);
-
     return ret;
 }
 

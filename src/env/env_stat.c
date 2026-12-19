@@ -811,7 +811,7 @@ static const char *__reg_type(reg_type_t t)
 /*
  *	Common error routine when library not built with statistics.
  */
-int __db_stat_not_built(ENV *env)
+int __db_stat_not_built(const ENV *env)
 {
     __db_errx(env, DB_STR("1554", "Library build did not include statistics support"));
     return DB_OPNOTSUP;

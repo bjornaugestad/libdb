@@ -661,7 +661,7 @@ int __env_turn_off(ENV *env, uint32_t flags)
 /*
  *	Set/clear unrecoverable error.
  */
-void __env_panic_set(ENV *env, int on)
+void __env_panic_set(const ENV *env, int on)
 {
     if (env != NULL && env->env_reginfo != NULL)
         ((REGENV *)env->env_reginfo->primary)->panic = on ? 1 : 0;

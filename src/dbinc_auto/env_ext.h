@@ -92,7 +92,7 @@ int __env_init_rec(ENV *, uint32_t);
 int __env_attach(ENV *, uint32_t *, int, int);
 int __env_turn_on(ENV *);
 int __env_turn_off(ENV *, uint32_t);
-void __env_panic_set(ENV *, int);
+void __env_panic_set(const ENV *, int);
 int __env_ref_increment(ENV *);
 int __env_ref_decrement(ENV *);
 int __env_ref_get(DB_ENV *, uint32_t *);
@@ -115,7 +115,7 @@ const char *__env_regenv_tag(ENV *, db_mutex_t, char *, size_t);
 void __db_dl_pct(ENV *, const char *, unsigned long, int, const char *);
 void __db_dlbytes(ENV *, const char *, unsigned long, unsigned long, unsigned long);
 void __db_print_reginfo(ENV *, REGINFO *, const char *, uint32_t);
-int __db_stat_not_built(ENV *);
+int __db_stat_not_built(const ENV *);
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_close(ENV *);
 #endif

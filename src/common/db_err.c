@@ -137,13 +137,13 @@ int __env_panic_msg(ENV *env)
  */
 int __env_panic(ENV *env, int errval)
 {
-    DB_ENV *dbenv = env->env_dbenv;
 
     if (env != NULL) {
         __env_panic_set(env, 1);
 
         __db_err(env, errval, DB_STR("0061", "PANIC"));
 
+        DB_ENV *dbenv = env->env_dbenv;
         if (dbenv->db_paniccall != NULL) /* Deprecated */
             dbenv->db_paniccall(dbenv, errval);
 
@@ -327,8 +327,7 @@ void db_real_err(const DB_ENV *dbenv, int error, db_error_set_t error_set,
 /*
  *	Standard error routine.
  */
-void
-__db_syserr(const ENV *env, int error, const char *fmt, ...)
+void __db_syserr(const ENV *env, int error, const char *fmt, ...)
 {
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -346,8 +345,7 @@ __db_syserr(const ENV *env, int error, const char *fmt, ...)
 /*
  *	Standard error routine.
  */
-void
-__db_err(const ENV *env, int error, const char *fmt, ...)
+void __db_err(const ENV *env, int error, const char *fmt, ...)
 {
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 
@@ -364,8 +362,7 @@ __db_err(const ENV *env, int error, const char *fmt, ...)
 /*
  *	Standard error routine.
  */
-void
-__db_errx(const ENV *env, const char *fmt, ...)
+void __db_errx(const ENV *env, const char *fmt, ...)
 {
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
 

@@ -16,8 +16,8 @@
 static int __db_idcmp(const void *a, const void *b)
 {
 
-    uint32_t i = *(uint32_t *)a;
-    uint32_t j = *(uint32_t *)b;
+    uint32_t i = *(const uint32_t *)a;
+    uint32_t j = *(const uint32_t *)b;
 
     if (i < j)
         return -1;
