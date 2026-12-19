@@ -18,6 +18,7 @@
 #include "dbinc/partition.h"
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
+#include "dbinc/db_am.h"
 
 static int __db_secondary_get(DB *, DB_TXN *, DBT *, DBT *, uint32_t);
 static int __dbc_set_priority(DBC *, DB_CACHE_PRIORITY);
@@ -78,7 +79,7 @@ int __db_cq_active_any(DB *dbp)
     uint32_t i;
 
     for (i = 0; i < DB_CURSOR_NPART; i++)
-        if (TAILQ_FIRST(&dbp->cq_parts[i].active_queue) != NULL)
+        if (cq_active_first(&dbp->cq_parts[i].active_queue) != NULL)
             return 1;
     return 0;
 }
@@ -136,11 +137,13 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
 #endif
 
     CQ_LOCK(env, cqp);
-    TAILQ_FOREACH(dbc, &cqp->free_queue, links)
-    if (dbtype == dbc->dbtype) {
-        TAILQ_REMOVE(&cqp->free_queue, dbc, links);
-        f_clear(&dbc->flags, ~DBC_OWN_LID);
-        break;
+    for (dbc = cq_free_first(&cqp->free_queue); dbc != NULL;
+         dbc = cursorq_next(dbc)) {
+        if (dbtype == dbc->dbtype) {
+            cq_free_remove(&cqp->free_queue, dbc);
+            f_clear(&dbc->flags, ~DBC_OWN_LID);
+            break;
+        }
     }
     CQ_UNLOCK(env, cqp);
 
@@ -459,7 +462,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
         ENV_GET_THREAD_INFO(env, dbc->thread_info);
 
     CQ_LOCK(env, cqp);
-    TAILQ_INSERT_TAIL(&cqp->active_queue, dbc, links);
+    cq_active_insert_tail(&cqp->active_queue, dbc);
     f_set(&dbc->flags, DBC_ACTIVE);
     CQ_UNLOCK(env, cqp);
 

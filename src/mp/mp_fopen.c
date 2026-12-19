@@ -14,6 +14,25 @@
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 
+static void dbmfq_insert_tail(struct __db_mpoolfileh *head,
+    DB_MPOOLFILE *elem)
+{
+    elem->q.tqe_next = NULL;
+    elem->q.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->q.tqe_next;
+}
+
+static void dbmfq_remove(struct __db_mpoolfileh *head, DB_MPOOLFILE *elem)
+{
+    if (elem->q.tqe_next != NULL)
+        elem->q.tqe_next->q.tqe_prev = elem->q.tqe_prev;
+    else
+        head->tqh_last = elem->q.tqe_prev;
+    *elem->q.tqe_prev = elem->q.tqe_next;
+}
+
+
 static int __memp_mpf_alloc __P((DB_MPOOL *, DB_MPOOLFILE *, const char *, uint32_t, uint32_t,
                                  MPOOLFILE **));
 static int __memp_mpf_find __P((ENV *, DB_MPOOLFILE *, DB_MPOOL_HASH *, const char *, uint32_t,
@@ -260,14 +279,16 @@ mvcc_err:
     if (mfp != NULL && !fld_isset(dbmfp->config_flags, DB_MPOOL_NOFILE)) {
         if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        TAILQ_FOREACH(tmp_dbmfp, &dbmp->dbmfq, q)
-        if (mfp == tmp_dbmfp->mfp &&
-            (f_isset(dbmfp->flags, MP_READONLY) || !f_isset(tmp_dbmfp->flags, MP_READONLY))) {
-            ++tmp_dbmfp->fhp->ref;
-            dbmfp->fhp = tmp_dbmfp->fhp;
-            dbmfp->addr = tmp_dbmfp->addr;
-            dbmfp->len = tmp_dbmfp->len;
-            break;
+        for (tmp_dbmfp = dbmfq_first(&dbmp->dbmfq); tmp_dbmfp != NULL;
+             tmp_dbmfp = dbmfq_next(tmp_dbmfp)) {
+            if (mfp == tmp_dbmfp->mfp &&
+                (f_isset(dbmfp->flags, MP_READONLY) || !f_isset(tmp_dbmfp->flags, MP_READONLY))) {
+                ++tmp_dbmfp->fhp->ref;
+                dbmfp->fhp = tmp_dbmfp->fhp;
+                dbmfp->addr = tmp_dbmfp->addr;
+                dbmfp->len = tmp_dbmfp->len;
+                break;
+            }
         }
         if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
             return DB_RUNRECOVERY;
@@ -600,7 +621,7 @@ have_mfp:
      */
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    TAILQ_INSERT_TAIL(&dbmp->dbmfq, dbmfp, q);
+    dbmfq_insert_tail(&dbmp->dbmfq, dbmfp);
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
         return DB_RUNRECOVERY;
 
@@ -874,7 +895,7 @@ int __memp_fclose(DB_MPOOLFILE *dbmfp, uint32_t flags)
 
     DB_ASSERT(env, dbmfp->ref >= 1);
     if ((ref = --dbmfp->ref) == 0 && f_isset(dbmfp->flags, MP_OPEN_CALLED))
-        TAILQ_REMOVE(&dbmp->dbmfq, dbmfp, q);
+        dbmfq_remove(&dbmp->dbmfq, dbmfp);
 
     /*
      * Decrement the file descriptor's ref count -- if we're the last ref,

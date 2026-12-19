@@ -931,5 +931,21 @@ typedef struct __memp_aio_w {
 
 #define MEMP_AIO_WINDOW 16 /* max checkpoint writes in flight */
 
+static inline void dbmfq_init(struct __db_mpoolfileh *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DB_MPOOLFILE *dbmfq_first(const struct __db_mpoolfileh *head)
+{
+    return head->tqh_first;
+}
+
+static inline DB_MPOOLFILE *dbmfq_next(const DB_MPOOLFILE *elem)
+{
+    return elem->q.tqe_next;
+}
+
 #include "dbinc_auto/mp_ext.h"
 #endif /* !_DB_MP_H_ */

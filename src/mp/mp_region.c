@@ -45,7 +45,7 @@ int __memp_open(ENV *env, int create_ok)
         return ret;
     }
     LIST_INIT(&dbmp->dbregq);
-    TAILQ_INIT(&dbmp->dbmfq);
+    dbmfq_init(&dbmp->dbmfq);
     dbmp->env = env;
 
     /* Join/create the first mpool region. */
@@ -551,7 +551,7 @@ int __memp_env_refresh(ENV *env)
 
 not_priv:
     /* Discard DB_MPOOLFILEs. */
-    while ((dbmfp = TAILQ_FIRST(&dbmp->dbmfq)) != NULL)
+    while ((dbmfp = dbmfq_first(&dbmp->dbmfq)) != NULL)
         if ((t_ret = __memp_fclose(dbmfp, DB_FLUSH)) != 0 && ret == 0)
             ret = t_ret;
 

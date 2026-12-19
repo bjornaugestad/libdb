@@ -47,10 +47,12 @@ int __memp_bhwrite(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *bhp, i
      */
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
-        ++dbmfp->ref;
-        break;
+    for (dbmfp = dbmfq_first(&dbmp->dbmfq); dbmfp != NULL;
+         dbmfp = dbmfq_next(dbmfp)) {
+        if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
+            ++dbmfp->ref;
+            break;
+        }
     }
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
         return DB_RUNRECOVERY;
@@ -563,10 +565,12 @@ int __memp_bhwrite_async(DB_MPOOL *dbmp, DB_MPOOL_HASH *hp, MPOOLFILE *mfp, BH *
         return (__memp_bhwrite(dbmp, hp, mfp, bhp, 1));
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
-        ++dbmfp->ref;
-        break;
+    for (dbmfp = dbmfq_first(&dbmp->dbmfq); dbmfp != NULL;
+         dbmfp = dbmfq_next(dbmfp)) {
+        if (dbmfp->mfp == mfp && !f_isset(dbmfp->flags, MP_READONLY)) {
+            ++dbmfp->ref;
+            break;
+        }
     }
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
         return DB_RUNRECOVERY;

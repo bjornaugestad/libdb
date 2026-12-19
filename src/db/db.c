@@ -40,6 +40,8 @@
 
 #include "db_config.h"
 
+#include <stddef.h>
+
 #include "db_int.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
@@ -52,6 +54,7 @@
 #include "dbinc/partition.h"
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
+#include "dbinc/db_am.h"
 
 static int __db_disassociate(DB *);
 static int __db_disassociate_foreign __P((DB *));
@@ -480,8 +483,8 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
     if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     uint32_t maxid = 0;
-    TAILQ_FOREACH(ldbp, &env->env_dblist, dblistlinks)
-    {
+    for (ldbp = dblist_first(&env->env_dblist); ldbp != NULL;
+         ldbp = dblist_next(ldbp)) {
         /*
          * There are three cases: on-disk database (first clause),
          * named in-memory database (second clause), temporary database
@@ -511,10 +514,10 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      */
     if (ldbp == NULL) {
         dbp->adj_fileid = maxid + 1;
-        TAILQ_INSERT_HEAD(&env->env_dblist, dbp, dblistlinks);
+        dblist_insert_head(&env->env_dblist, dbp);
     } else {
         dbp->adj_fileid = ldbp->adj_fileid;
-        TAILQ_INSERT_AFTER(&env->env_dblist, ldbp, dbp, dblistlinks);
+        dblist_insert_after(&env->env_dblist, ldbp, dbp);
     }
     if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_unlock(env, env->env_mtx_dblist) != 0)
         return DB_RUNRECOVERY;
@@ -814,14 +817,14 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
      */
     resync = 0;
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
-        if (TAILQ_FIRST(&dbp->cq_parts[cq_i].active_queue) != NULL) {
+        if (cq_active_first(&dbp->cq_parts[cq_i].active_queue) != NULL) {
             resync = 1;
             break;
         }
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
-        while ((dbc = TAILQ_FIRST(&dbp->cq_parts[cq_i].active_queue)) != NULL) {
+        while ((dbc = cq_active_first(&dbp->cq_parts[cq_i].active_queue)) != NULL) {
             if (dbc->txn != NULL)
-                TAILQ_REMOVE(&(dbc->txn->my_cursors), dbc, txn_cursors);
+                txn_cursors_remove(&(dbc->txn->my_cursors), dbc);
 
             t_ret = __dbc_close(dbc);
             if (t_ret != 0) {
@@ -832,7 +835,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         }
 
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
-        while ((dbc = TAILQ_FIRST(&dbp->cq_parts[cq_i].free_queue)) != NULL)
+        while ((dbc = cq_free_first(&dbp->cq_parts[cq_i].free_queue)) != NULL)
             if ((t_ret = __dbc_destroy(dbc)) != 0) {
                 if (ret == 0)
                     ret = t_ret;
@@ -844,7 +847,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
      * on close and have no separate destroy routine.  We don't have to set
      * the resync flag here, because join cursors aren't write cursors.
      */
-    while ((dbc = TAILQ_FIRST(&dbp->join_queue)) != NULL)
+    while ((dbc = cq_join_first(&dbp->join_queue)) != NULL)
         if ((t_ret = __db_join_close(dbc)) != 0) {
             if (ret == 0)
                 ret = t_ret;
@@ -950,7 +953,7 @@ never_opened:
      * the field values to NULL so that we can't call TAILQ_REMOVE twice.
      */
     if (!reuse && (dbp->dblistlinks.tqe_next != NULL || dbp->dblistlinks.tqe_prev != NULL)) {
-        TAILQ_REMOVE(&env->env_dblist, dbp, dblistlinks);
+        dblist_remove(&env->env_dblist, dbp);
         dbp->dblistlinks.tqe_next = NULL;
         dbp->dblistlinks.tqe_prev = NULL;
     }
@@ -1164,7 +1167,7 @@ static int __db_disassociate(DB *sdbp)
      * Complain, but proceed, if we have any active cursors.  (We're in
      * the middle of a close, so there's really no turning back.)
      */
-    if (sdbp->s_refcnt != 1 || __db_cq_active_any(sdbp) || TAILQ_FIRST(&sdbp->join_queue) != NULL) {
+    if (sdbp->s_refcnt != 1 || __db_cq_active_any(sdbp) || cq_join_first(&sdbp->join_queue) != NULL) {
         __db_errx(sdbp->env,
                   DB_STR("0674",
                          "Closing a primary DB while a secondary DB has active cursors is unsafe"));
@@ -1173,7 +1176,7 @@ static int __db_disassociate(DB *sdbp)
     sdbp->s_refcnt = 0;
 
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
-        while ((dbc = TAILQ_FIRST(&sdbp->cq_parts[cq_i].free_queue)) != NULL)
+        while ((dbc = cq_free_first(&sdbp->cq_parts[cq_i].free_queue)) != NULL)
             if ((t_ret = __dbc_destroy(dbc)) != 0 && ret == 0)
                 ret = t_ret;
 
@@ -1234,6 +1237,21 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
     return ret;
 }
 
+/* Find the first matching handle without type-punning queue structs. */
+static DB *dblist_first_match(const struct __dblist *head, DB *dbp)
+{
+    DB *first = dbp;
+
+    while (first->dblistlinks.tqe_prev != &head->tqh_first) {
+        DB *prev = (void *)((char *)first->dblistlinks.tqe_prev -
+                            offsetof(DB, dblistlinks.tqe_next));
+        if (prev->adj_fileid != dbp->adj_fileid)
+            break;
+        first = prev;
+    }
+    return first;
+}
+
 /*
  *	Walk all cursors for a database.
  */
@@ -1269,9 +1287,9 @@ int __db_walk_cursors(DB *dbp, DBC *my_dbc,
      */
     if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_readlock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    FIND_FIRST_DB_MATCH(env, dbp, ldbp);
+    ldbp = dblist_first_match(&env->env_dblist, dbp);
     for (*countp = 0; ldbp != NULL && ldbp->adj_fileid == dbp->adj_fileid;
-         ldbp = TAILQ_NEXT(ldbp, dblistlinks)) {
+         ldbp = dblist_next(ldbp)) {
         uint32_t cq_i;
 
         for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++) {
@@ -1279,9 +1297,11 @@ int __db_walk_cursors(DB *dbp, DBC *my_dbc,
 
 loop:
             CQ_LOCK(env, cqp);
-            TAILQ_FOREACH(dbc, &cqp->active_queue, links)
-            if ((ret = (func)(dbc, my_dbc, countp, pgno, indx, args)) != 0)
-                break;
+            for (dbc = cq_active_first(&cqp->active_queue); dbc != NULL;
+                 dbc = cursorq_next(dbc)) {
+                if ((ret = (func)(dbc, my_dbc, countp, pgno, indx, args)) != 0)
+                    break;
+            }
             /*
              * The callback uses DB_LOCK_NOTGRANTED to say "I had to
              * drop the queue mutex, so the queue may have changed

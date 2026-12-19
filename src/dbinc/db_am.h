@@ -52,6 +52,95 @@ extern "C" {
 #define CQ_LOCK(env, part) do { if (((part)->mutex) != MUTEX_INVALID && mutex_lock(env, (part)->mutex, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
 #define CQ_UNLOCK(env, part) do { if (((part)->mutex) != MUTEX_INVALID && mutex_unlock(env, (part)->mutex) != 0) return DB_RUNRECOVERY; } while (0)
 
+static inline void cq_free_init(struct __cq_fq *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DBC *cq_free_first(const struct __cq_fq *head)
+{
+    return head->tqh_first;
+}
+
+static inline void cq_free_insert_tail(struct __cq_fq *head, DBC *elem)
+{
+    elem->links.tqe_next = NULL;
+    elem->links.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->links.tqe_next;
+}
+
+static inline void cq_free_remove(struct __cq_fq *head, DBC *elem)
+{
+    if (elem->links.tqe_next != NULL)
+        elem->links.tqe_next->links.tqe_prev = elem->links.tqe_prev;
+    else
+        head->tqh_last = elem->links.tqe_prev;
+    *elem->links.tqe_prev = elem->links.tqe_next;
+}
+
+static inline void cq_active_init(struct __cq_aq *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DBC *cq_active_first(const struct __cq_aq *head)
+{
+    return head->tqh_first;
+}
+
+static inline void cq_active_insert_tail(struct __cq_aq *head, DBC *elem)
+{
+    elem->links.tqe_next = NULL;
+    elem->links.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->links.tqe_next;
+}
+
+static inline void cq_active_remove(struct __cq_aq *head, DBC *elem)
+{
+    if (elem->links.tqe_next != NULL)
+        elem->links.tqe_next->links.tqe_prev = elem->links.tqe_prev;
+    else
+        head->tqh_last = elem->links.tqe_prev;
+    *elem->links.tqe_prev = elem->links.tqe_next;
+}
+
+static inline void cq_join_init(struct __cq_jq *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DBC *cq_join_first(const struct __cq_jq *head)
+{
+    return head->tqh_first;
+}
+
+static inline void cq_join_insert_tail(struct __cq_jq *head, DBC *elem)
+{
+    elem->links.tqe_next = NULL;
+    elem->links.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->links.tqe_next;
+}
+
+static inline void cq_join_remove(struct __cq_jq *head, DBC *elem)
+{
+    if (elem->links.tqe_next != NULL)
+        elem->links.tqe_next->links.tqe_prev = elem->links.tqe_prev;
+    else
+        head->tqh_last = elem->links.tqe_prev;
+    *elem->links.tqe_prev = elem->links.tqe_next;
+}
+
+static inline DBC *cursorq_next(const DBC *elem)
+{
+    return elem->links.tqe_next;
+}
+
 struct __db_foreign_info;
 typedef struct __db_foreign_info DB_FOREIGN_INFO;
 
@@ -242,20 +331,6 @@ struct __db_foreign_info {
         if (((sdbp)->s_primary->type == DB_QUEUE || (sdbp)->s_primary->type == DB_RECNO) &&        \
             f_isset(((sdbp))->flags, DB_AM_SWAP))                                                           \
             P_32_SWAP((pkey)->data);                                                               \
-    } while (0)
-
-/*
- * Cursor adjustment:
- *	Return the first DB handle in the sorted ENV list of DB
- *	handles that has a matching file ID.
- */
-#define FIND_FIRST_DB_MATCH(env, dbp, tdbp)                                                        \
-    do {                                                                                           \
-        for ((tdbp) = (dbp);                                                                       \
-             TAILQ_PREV((tdbp), __dblist, dblistlinks) != NULL &&                                  \
-             TAILQ_PREV((tdbp), __dblist, dblistlinks)->adj_fileid == (dbp)->adj_fileid;           \
-             (tdbp) = TAILQ_PREV((tdbp), __dblist, dblistlinks))                                   \
-            ;                                                                                      \
     } while (0)
 
 /*

@@ -1855,7 +1855,7 @@ static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsn
         lsnp = &null_lsn;
         null_lsn.file = null_lsn.offset = 0;
     } else {
-        if (TAILQ_FIRST(&txnp->kids) != NULL && (ret = __txn_activekids(env, rectype, txnp)) != 0)
+        if (txn_kids_first(&txnp->kids) != NULL && (ret = __txn_activekids(env, rectype, txnp)) != 0)
             return ret;
         /*
          * We need to assign begin_lsn while holding region mutex.

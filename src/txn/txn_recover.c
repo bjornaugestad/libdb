@@ -169,7 +169,7 @@ int __txn_get_prepared(
                 f_set(&(txns[i].txn)->flags, TXN_WRITE_NOSYNC);
             else
                 f_set(&(txns[i].txn)->flags, TXN_SYNC);
-            TAILQ_INSERT_TAIL(&mgr->txn_chain, txns[i].txn, links);
+            txn_chain_insert_tail(&mgr->txn_chain, txns[i].txn);
         }
         if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
             return DB_RUNRECOVERY;

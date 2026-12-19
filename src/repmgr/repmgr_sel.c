@@ -132,7 +132,7 @@ int __repmgr_accept(ENV *env)
      * type of connection it is.
      */
     conn->eid = -1;
-    TAILQ_INSERT_TAIL(&db_rep->connections, conn, entries);
+    connq_insert_tail(&db_rep->connections, conn);
     conn->ref_count++;
 
     return 0;
@@ -159,8 +159,8 @@ int __repmgr_compute_timeout(ENV *env, struct timespec *timeout)
     int have_timeout = __repmgr_next_timeout(env, &t, NULL);
 
     /* List items are in order, so we only have to examine the first one. */
-    if (!TAILQ_EMPTY(&db_rep->retries)) {
-        retry = TAILQ_FIRST(&db_rep->retries);
+    if (!retryq_empty(&db_rep->retries)) {
+        retry = retryq_first(&db_rep->retries);
         if (have_timeout) {
             /* Choose earliest timeout deadline. */
             t = timespec_cmp(&retry->time, &t) < 0 ? retry->time : t;
@@ -336,12 +336,12 @@ static int __repmgr_retry_connections(ENV *env)
     DB_REP *db_rep = env->env_rep_handle;
     __os_gettime(env, &now, CLOCK_MONOTONIC);
 
-    while (!TAILQ_EMPTY(&db_rep->retries)) {
-        retry = TAILQ_FIRST(&db_rep->retries);
+    while (!retryq_empty(&db_rep->retries)) {
+        retry = retryq_first(&db_rep->retries);
         if (timespec_cmp(&retry->time, &now) >= 0)
             break; /* since items are in time order */
 
-        TAILQ_REMOVE(&db_rep->retries, retry, entries);
+        retryq_remove(&db_rep->retries, retry);
 
         eid = retry->eid;
         free(retry);
@@ -1004,7 +1004,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
              * wash.
              */
             conn->input.rep_message->v.gmdb_msg.conn = conn;
-            TAILQ_REMOVE(&db_rep->connections, conn, entries);
+            connq_remove(&db_rep->connections, conn);
             ret = __repmgr_queue_put(env, conn->input.rep_message);
             if (ret != 0)
                 return ret;
@@ -1556,7 +1556,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, uns
          */
         if ((site = __repmgr_lookup_site(env, host, port)) != NULL &&
             site->membership == SITE_PRESENT) {
-            TAILQ_REMOVE(&db_rep->connections, conn, entries);
+            connq_remove(&db_rep->connections, conn);
             conn->ref_count--;
 
             eid = EID_FROM_SITE(site);
@@ -1565,7 +1565,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, uns
                  * Accept it, as a supplementary source of
                  * input, but nothing else.
                  */
-                TAILQ_INSERT_TAIL(&site->sub_conns, conn, entries);
+                connq_insert_tail(&site->sub_conns, conn);
                 conn->eid = eid;
             } else {
                 DB_EVENT(env, DB_EVENT_REP_CONNECT_ESTD, &eid);
@@ -1574,7 +1574,7 @@ static int process_parameters(ENV *env, REPMGR_CONNECTION *conn, char *host, uns
                     RPRINT(env, (env, DB_VERB_REPMGR_MISC,
                                  "handshake from paused site %s:%u EID %u", host, port, eid));
                     retry = site->ref.retry;
-                    TAILQ_REMOVE(&db_rep->retries, retry, entries);
+                    retryq_remove(&db_rep->retries, retry);
                     free(retry);
                     break;
                 case SITE_CONNECTED:

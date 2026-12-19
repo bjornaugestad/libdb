@@ -657,7 +657,7 @@ int __repmgr_close(ENV *env)
     if (db_rep->sites != NULL) {
         for (i = 0; i < db_rep->site_cnt; i++) {
             site = &db_rep->sites[i];
-            DB_ASSERT(env, TAILQ_EMPTY(&site->sub_conns));
+            DB_ASSERT(env, connq_empty(&site->sub_conns));
             __repmgr_cleanup_netaddr(env, &site->net_addr);
         }
         free(db_rep->sites);
@@ -781,8 +781,8 @@ int __repmgr_env_create(ENV *env, DB_REP *db_rep)
 
     db_rep->self_eid = DB_EID_INVALID;
     db_rep->listen_fd = INVALID_SOCKET;
-    TAILQ_INIT(&db_rep->connections);
-    TAILQ_INIT(&db_rep->retries);
+    connq_init(&db_rep->connections);
+    retryq_init(&db_rep->retries);
 
     db_rep->input_queue.size = 0;
     STAILQ_INIT(&db_rep->input_queue.header);
@@ -1187,7 +1187,7 @@ static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
      * we're now at the point where everything has succeeded; so there will
      * be no more errors.
      */
-    TAILQ_INSERT_TAIL(&db_rep->connections, conn, entries);
+    connq_insert_tail(&db_rep->connections, conn);
     conn->ref_count++;
     *connp = conn;
 

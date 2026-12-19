@@ -73,6 +73,11 @@ typedef struct __db_globals {
 extern DB_GLOBALS __db_global_values;
 #define DB_GLOBAL(v) __db_global_values.v
 
+static inline ENV *envq_first(const struct __envq *head)
+{
+    return head->tqh_first;
+}
+
 #if defined(__cplusplus)
 }
 #endif

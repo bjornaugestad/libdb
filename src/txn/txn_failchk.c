@@ -85,7 +85,7 @@ retry:
                 return ret;
             ktxn->parent = txn;
             ktxn->mgrp = txn->mgrp;
-            TAILQ_INSERT_HEAD(&txn->kids, ktxn, klinks);
+            txn_kids_insert_head(&txn->kids, ktxn);
         }
         pid = td->pid;
         tid = td->tid;

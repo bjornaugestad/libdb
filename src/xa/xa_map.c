@@ -12,6 +12,42 @@
 #include "dbinc/txn.h"
 #include "dbinc_auto/xa_ext.h"
 
+static int envq_empty(const struct __envq *head)
+{
+    return head->tqh_first == NULL;
+}
+
+static void envq_init(struct __envq *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static ENV *envq_next(const ENV *elem)
+{
+    return elem->links.tqe_next;
+}
+
+static void envq_insert_head(struct __envq *head, ENV *elem)
+{
+    elem->links.tqe_next = head->tqh_first;
+    if (elem->links.tqe_next != NULL)
+        head->tqh_first->links.tqe_prev = &elem->links.tqe_next;
+    else
+        head->tqh_last = &elem->links.tqe_next;
+    head->tqh_first = elem;
+    elem->links.tqe_prev = &head->tqh_first;
+}
+
+static void envq_remove(struct __envq *head, ENV *elem)
+{
+    if (elem->links.tqe_next != NULL)
+        elem->links.tqe_next->links.tqe_prev = elem->links.tqe_prev;
+    else
+        head->tqh_last = elem->links.tqe_prev;
+    *elem->links.tqe_prev = elem->links.tqe_next;
+}
+
 /*
  * This file contains all the mapping information that we need to support
  * the DB/XA interface.
@@ -25,20 +61,20 @@ int __db_rmid_to_env(int rmid, ENV **envp)
     ENV *env;
 
     *envp = NULL;
-    if (TAILQ_EMPTY(&DB_GLOBAL(envq)))
-        TAILQ_INIT(&DB_GLOBAL(envq));
+    if (envq_empty(&DB_GLOBAL(envq)))
+        envq_init(&DB_GLOBAL(envq));
 
     /*
      * When we map an rmid, move that environment to be the first one in
      * the list of environments, so we acquire the correct environment
      * in DB->open.
      */
-    for (env = TAILQ_FIRST(&DB_GLOBAL(envq)); env != NULL; env = TAILQ_NEXT(env, links)) {
+    for (env = envq_first(&DB_GLOBAL(envq)); env != NULL; env = envq_next(env)) {
         if (env->env_xa_rmid == rmid) {
             *envp = env;
-            if (env != TAILQ_FIRST(&DB_GLOBAL(envq))) {
-                TAILQ_REMOVE(&DB_GLOBAL(envq), env, links);
-                TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
+            if (env != envq_first(&DB_GLOBAL(envq))) {
+                envq_remove(&DB_GLOBAL(envq), env);
+                envq_insert_head(&DB_GLOBAL(envq), env);
             }
             return 0;
         }
@@ -80,7 +116,7 @@ int __db_xid_to_txn(ENV *env, XID *xid, TXN_DETAIL **tdp)
 void __db_map_rmid(int rmid, ENV *env)
 {
     env->env_xa_rmid = rmid;
-    TAILQ_INSERT_HEAD(&DB_GLOBAL(envq), env, links);
+    envq_insert_head(&DB_GLOBAL(envq), env);
 }
 
 /*
@@ -90,13 +126,13 @@ int __db_unmap_rmid(int rmid)
 {
     ENV *e;
 
-    for (e = TAILQ_FIRST(&DB_GLOBAL(envq)); e->env_xa_rmid != rmid; e = TAILQ_NEXT(e, links))
+    for (e = envq_first(&DB_GLOBAL(envq)); e->env_xa_rmid != rmid; e = envq_next(e))
         ;
 
     if (e == NULL)
         return EINVAL;
 
-    TAILQ_REMOVE(&DB_GLOBAL(envq), e, links);
+    envq_remove(&DB_GLOBAL(envq), e);
     return 0;
 }
 

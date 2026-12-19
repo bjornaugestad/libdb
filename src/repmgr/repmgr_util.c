@@ -45,7 +45,7 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
     REPMGR_SITE *site = SITE_FROM_EID(eid);
     __os_gettime(env, &t, CLOCK_MONOTONIC);
     if (immediate)
-        TAILQ_INSERT_HEAD(&db_rep->retries, retry, entries);
+        retryq_insert_head(&db_rep->retries, retry);
     else {
         timespec_add_timeout(&t, rep->connection_retry_wait);
         /*
@@ -53,15 +53,15 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
          * proper position.  To do so, find the list entry ("target")
          * with a later time; insert the new entry just before that.
          */
-        TAILQ_FOREACH(target, &db_rep->retries, entries)
-        {
+        for (target = retryq_first(&db_rep->retries); target != NULL;
+             target = retryq_next(target)) {
             if (timespec_cmp(&target->time, &t) > 0)
                 break;
         }
         if (target == NULL)
-            TAILQ_INSERT_TAIL(&db_rep->retries, retry, entries);
+            retryq_insert_tail(&db_rep->retries, retry);
         else
-            TAILQ_INSERT_BEFORE(target, retry, entries);
+            retryq_insert_before(target, retry);
     }
     retry->eid = eid;
     retry->time = t;
@@ -211,11 +211,11 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, unsigned 
              */
             for (i = 0; i < db_rep->site_cnt; i++) {
                 sites[i] = db_rep->sites[i];
-                TAILQ_INIT(&sites[i].sub_conns);
-                while (!TAILQ_EMPTY(&db_rep->sites[i].sub_conns)) {
-                    conn = TAILQ_FIRST(&db_rep->sites[i].sub_conns);
-                    TAILQ_REMOVE(&db_rep->sites[i].sub_conns, conn, entries);
-                    TAILQ_INSERT_TAIL(&sites[i].sub_conns, conn, entries);
+                connq_init(&sites[i].sub_conns);
+                while (!connq_empty(&db_rep->sites[i].sub_conns)) {
+                    conn = connq_first(&db_rep->sites[i].sub_conns);
+                    connq_remove(&db_rep->sites[i].sub_conns, conn);
+                    connq_insert_tail(&sites[i].sub_conns, conn);
                 }
             }
             free(db_rep->sites);
@@ -238,7 +238,7 @@ int __repmgr_new_site(ENV *env, REPMGR_SITE **sitep, const char *host, unsigned 
     site->alignment = 0;
     site->flags = 0;
     timespecclear(&site->last_rcvd_timestamp);
-    TAILQ_INIT(&site->sub_conns);
+    connq_init(&site->sub_conns);
     site->connector = NULL;
     site->ref.conn.in = site->ref.conn.out = NULL;
     site->state = SITE_IDLE;
@@ -633,11 +633,11 @@ int __repmgr_each_connection(ENV *env, CONNECTION_ACTION callback, void *info, i
     ret = 0;
 
     /*
-     * We might have used TAILQ_FOREACH here, except that in some cases we
-     * need to unlink an element along the way.
+     * Save the next connection before invoking the callback, which
+     * may unlink the current connection.
      */
-    for (conn = TAILQ_FIRST(&db_rep->connections); conn != NULL; conn = next) {
-        next = TAILQ_NEXT(conn, entries);
+    for (conn = connq_first(&db_rep->connections); conn != NULL; conn = next) {
+        next = connq_next(conn);
 
         t_ret = (*callback)(env, conn, info);
         if (t_ret != 0)
@@ -655,8 +655,8 @@ int __repmgr_each_connection(ENV *env, CONNECTION_ACTION callback, void *info, i
                 HANDLE_ERROR;
         }
 
-        for (conn = TAILQ_FIRST(&site->sub_conns); conn != NULL; conn = next) {
-            next = TAILQ_NEXT(conn, entries);
+        for (conn = connq_first(&site->sub_conns); conn != NULL; conn = next) {
+            next = connq_next(conn);
             t_ret = (*callback)(env, conn, info);
             if (t_ret != 0)
                 HANDLE_ERROR;

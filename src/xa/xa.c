@@ -189,7 +189,7 @@ static void __xa_put_txn(ENV *env, DB_TXN *txnp)
     DB_THREAD_INFO *ip = txnp->thread_info;
     DB_ASSERT(env, ip != NULL);
     SH_TAILQ_REMOVE(&ip->dbth_xatxn, txnp, xa_links, __db_txn);
-    TAILQ_REMOVE(&txnp->mgrp->txn_chain, txnp, links);
+    txn_chain_remove(&txnp->mgrp->txn_chain, txnp);
     TXN_DETAIL *td = txnp->td;
     DB_ASSERT(env, td->xa_ref > 0);
     td->xa_ref--;

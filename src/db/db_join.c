@@ -13,6 +13,7 @@
 #include "dbinc/db_join.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
+#include "dbinc/db_am.h"
 
 static int __db_join_close_pp(DBC *);
 static int __db_join_cmp(const void *, const void *);
@@ -253,7 +254,7 @@ int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 
     if ((primary->mutex) != MUTEX_INVALID && mutex_lock(env, primary->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    TAILQ_INSERT_TAIL(&primary->join_queue, dbc, links);
+    cq_join_insert_tail(&primary->join_queue, dbc);
     if ((primary->mutex) != MUTEX_INVALID && mutex_unlock(env, primary->mutex) != 0)
         return DB_RUNRECOVERY;
 
@@ -734,7 +735,7 @@ int __db_join_close(DBC *dbc)
      */
     if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(env, dbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    TAILQ_REMOVE(&dbp->join_queue, dbc, links);
+    cq_join_remove(&dbp->join_queue, dbc);
     if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbp->mutex) != 0)
         return DB_RUNRECOVERY;
 

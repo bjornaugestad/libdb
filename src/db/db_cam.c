@@ -18,6 +18,7 @@
 #include "dbinc/partition.h"
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
+#include "dbinc/db_am.h"
 
 static int __db_s_count(DB *);
 static int __db_wrlock_err(ENV *);
@@ -95,7 +96,7 @@ int __dbc_close(DBC *dbc)
         DB_ASSERT(env, f_isset(opd->flags, DBC_ACTIVE));
         CQ_LOCK(env, opd_cqp);
         f_clear(&opd->flags, DBC_ACTIVE);
-        TAILQ_REMOVE(&opd_cqp->active_queue, opd, links);
+        cq_active_remove(&opd_cqp->active_queue, opd);
         CQ_UNLOCK(env, opd_cqp);
     }
     {
@@ -104,7 +105,7 @@ int __dbc_close(DBC *dbc)
         DB_ASSERT(env, f_isset(dbc->flags, DBC_ACTIVE));
         CQ_LOCK(env, dbc_cqp);
         f_clear(&dbc->flags, DBC_ACTIVE);
-        TAILQ_REMOVE(&dbc_cqp->active_queue, dbc, links);
+        cq_active_remove(&dbc_cqp->active_queue, dbc);
         CQ_UNLOCK(env, dbc_cqp);
     }
 
@@ -149,14 +150,14 @@ int __dbc_close(DBC *dbc)
         if (txn != NULL)
             txn->cursors--;
         CQ_LOCK(env, opd_cqp);
-        TAILQ_INSERT_TAIL(&opd_cqp->free_queue, opd, links);
+        cq_free_insert_tail(&opd_cqp->free_queue, opd);
         CQ_UNLOCK(env, opd_cqp);
     }
     {
         struct __cq_part *dbc_cqp = DB_CURSOR_PART(dbc);
 
         CQ_LOCK(env, dbc_cqp);
-        TAILQ_INSERT_TAIL(&dbc_cqp->free_queue, dbc, links);
+        cq_free_insert_tail(&dbc_cqp->free_queue, dbc);
         CQ_UNLOCK(env, dbc_cqp);
     }
 
@@ -182,7 +183,7 @@ int __dbc_destroy(DBC *dbc)
         struct __cq_part *cqp = DB_CURSOR_PART(dbc);
 
         CQ_LOCK(env, cqp);
-        TAILQ_REMOVE(&cqp->free_queue, dbc, links);
+        cq_free_remove(&cqp->free_queue, dbc);
         CQ_UNLOCK(env, cqp);
     }
 

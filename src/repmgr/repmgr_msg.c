@@ -466,8 +466,8 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
                 (ret = send_permlsn_conn(env, conn, generation, lsn)) != 0)
                 goto unlock;
         }
-        TAILQ_FOREACH(conn, &site->sub_conns, entries)
-        {
+        for (conn = connq_first(&site->sub_conns); conn != NULL;
+             conn = connq_next(conn)) {
             ret = send_permlsn_conn(env, conn, generation, lsn);
             if (ret != 0)
                 goto unlock;

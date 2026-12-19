@@ -822,8 +822,8 @@ static int __memp_sync_file(ENV *env, MPOOLFILE *mfp, void *argp, uint32_t *coun
     DB_MPOOL *dbmp = env->env_mp_handle;
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
-    TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    {
+    for (dbmfp = dbmfq_first(&dbmp->dbmfq); dbmfp != NULL;
+         dbmfp = dbmfq_next(dbmfp)) {
         if (dbmfp->mfp != mfp || f_isset(dbmfp->flags, MP_READONLY))
             continue;
         /*
@@ -1022,35 +1022,37 @@ static int __memp_close_flush_files(ENV *env, int dosync)
      */
 retry:
     do { if ((dbmp->mutex) != MUTEX_INVALID && mutex_lock(env, dbmp->mutex, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
-    TAILQ_FOREACH(dbmfp, &dbmp->dbmfq, q)
-    if (f_isset(dbmfp->flags, MP_FLUSH)) {
-        f_clear(&dbmfp->flags, MP_FLUSH);
-        if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
-            return DB_RUNRECOVERY;
-        if (dosync) {
-            /*
-                 * If we have the only open handle on the file,
-                 * clear the dirty flag so we don't re-open and
-                 * sync it again when discarding the MPOOLFILE
-                 * structure.  Clear the flag before the sync
-                 * so can't race with a thread writing the file.
-                 */
-            mfp = dbmfp->mfp;
-            if (mfp->mpf_cnt == 1) {
-                if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
-                    return DB_RUNRECOVERY;
-                if (mfp->mpf_cnt == 1)
-                    mfp->file_written = 0;
-                if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
-                    return DB_RUNRECOVERY;
+    for (dbmfp = dbmfq_first(&dbmp->dbmfq); dbmfp != NULL;
+         dbmfp = dbmfq_next(dbmfp)) {
+        if (f_isset(dbmfp->flags, MP_FLUSH)) {
+            f_clear(&dbmfp->flags, MP_FLUSH);
+            if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
+                return DB_RUNRECOVERY;
+            if (dosync) {
+                /*
+                     * If we have the only open handle on the file,
+                     * clear the dirty flag so we don't re-open and
+                     * sync it again when discarding the MPOOLFILE
+                     * structure.  Clear the flag before the sync
+                     * so can't race with a thread writing the file.
+                     */
+                mfp = dbmfp->mfp;
+                if (mfp->mpf_cnt == 1) {
+                    if ((mfp->mutex) != MUTEX_INVALID && mutex_lock(env, mfp->mutex, __FILE__, __LINE__) != 0)
+                        return DB_RUNRECOVERY;
+                    if (mfp->mpf_cnt == 1)
+                        mfp->file_written = 0;
+                    if ((mfp->mutex) != MUTEX_INVALID && mutex_unlock(env, mfp->mutex) != 0)
+                        return DB_RUNRECOVERY;
+                }
+                ret = __os_fsync(env, dbmfp->fhp);
+                if (ret != 0)
+                    return ret;
             }
-            ret = __os_fsync(env, dbmfp->fhp);
-            if (ret != 0)
+            if ((ret = __memp_fclose(dbmfp, DB_FLUSH)) != 0)
                 return ret;
+            goto retry;
         }
-        if ((ret = __memp_fclose(dbmfp, DB_FLUSH)) != 0)
-            return ret;
-        goto retry;
     }
     if ((dbmp->mutex) != MUTEX_INVALID && mutex_unlock(env, dbmp->mutex) != 0)
         return DB_RUNRECOVERY;

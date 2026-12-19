@@ -18,6 +18,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
+#include "dbinc/db_am.h"
 
 static int __db_get_byteswapped(DB *, int *);
 static int __db_get_dbname(DB *, const char **, const char **);
@@ -90,7 +91,7 @@ int db_create(DB **dbpp, DB_ENV *dbenv, uint32_t flags)
          * transaction manager called our xa_start() routine the
          * "current" environment was moved to the start of the list.
          */
-        env = TAILQ_FIRST(&DB_GLOBAL(envq));
+        env = envq_first(&DB_GLOBAL(envq));
         if (env == NULL) {
             __db_errx(env, DB_STR("0505", "Cannot open XA database before XA is enabled"));
             return EINVAL;
@@ -228,11 +229,11 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
 
         for (cqi = 0; cqi < DB_CURSOR_NPART; cqi++) {
             dbp->cq_parts[cqi].mutex = MUTEX_INVALID;
-            TAILQ_INIT(&dbp->cq_parts[cqi].free_queue);
-            TAILQ_INIT(&dbp->cq_parts[cqi].active_queue);
+            cq_free_init(&dbp->cq_parts[cqi].free_queue);
+            cq_active_init(&dbp->cq_parts[cqi].active_queue);
         }
     }
-    TAILQ_INIT(&dbp->join_queue);
+    cq_join_init(&dbp->join_queue);
     LIST_INIT(&dbp->s_secondaries);
 
     fld_set(&(dbp->am_ok), DB_OK_BTREE | DB_OK_HASH | DB_OK_HEAP | DB_OK_QUEUE | DB_OK_RECNO);

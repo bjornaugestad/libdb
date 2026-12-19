@@ -581,13 +581,13 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
      * Close all databases opened in this environment after the rep region
      * is closed. Rep region's internal database is already closed now.
      */
-    while ((dbp = TAILQ_FIRST(&env->env_dblist)) != NULL) {
+    while ((dbp = dblist_first(&env->env_dblist)) != NULL) {
         /*
          * Do not close the handle on a database partition, since it
          * will be closed when closing the handle on the main database.
          */
         while (dbp != NULL && f_isset(dbp->flags, DB_AM_PARTDB))
-            dbp = TAILQ_NEXT(dbp, dblistlinks);
+            dbp = dblist_next(dbp);
         DB_ASSERT(env, dbp != NULL);
         /*
          * Note down and ignore the error code. Since we can't do
@@ -721,14 +721,16 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
      */
     if (env->env_db_ref != 0) {
         __db_errx(env, DB_STR("1579", "Database handles still open at environment close"));
-        TAILQ_FOREACH(ldbp, &env->env_dblist, dblistlinks)
-        __db_errx(env, DB_STR_A("1580", "Open database handle: %s%s%s", "%s %s %s"),
-                  ldbp->fname == NULL ? "unnamed" : ldbp->fname, ldbp->dname == NULL ? "" : "/",
-                  ldbp->dname == NULL ? "" : ldbp->dname);
+        for (ldbp = dblist_first(&env->env_dblist); ldbp != NULL;
+             ldbp = dblist_next(ldbp)) {
+            __db_errx(env, DB_STR_A("1580", "Open database handle: %s%s%s", "%s %s %s"),
+                      ldbp->fname == NULL ? "unnamed" : ldbp->fname, ldbp->dname == NULL ? "" : "/",
+                      ldbp->dname == NULL ? "" : ldbp->dname);
+        }
         if (ret == 0)
             ret = EINVAL;
     }
-    TAILQ_INIT(&env->env_dblist);
+    dblist_init(&env->env_dblist);
     if ((t_ret = __mutex_free(env, &env->env_mtx_dblist)) != 0 && ret == 0)
         ret = t_ret;
     if ((t_ret = __mutex_free(env, &env->env_mtx_mt)) != 0 && ret == 0)
@@ -1062,7 +1064,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
          * shared, so concurrent inserts no longer serialize on it.  The
          * cursor queues it walks have their own per-partition mutexes.
          */
-        TAILQ_INIT(&env->env_dblist);
+        dblist_init(&env->env_dblist);
         if ((ret = __mutex_alloc(env, MTX_ENV_DBLIST, DB_MUTEX_PROCESS_ONLY | DB_MUTEX_SHARED,
                                  &env->env_mtx_dblist)) != 0)
             goto err;

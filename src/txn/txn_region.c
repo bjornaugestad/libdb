@@ -151,7 +151,7 @@ int __txn_open(ENV *env)
         __db_err(env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(DB_TXNMGR)));
         return ret;
     }
-    TAILQ_INIT(&mgr->txn_chain);
+    txn_chain_init(&mgr->txn_chain);
     mgr->env = env;
 
     /* Join/create the txn region. */
@@ -269,8 +269,8 @@ int __txn_env_refresh(ENV *env)
      * to a known state.
      */
     aborted = 0;
-    if (TAILQ_FIRST(&mgr->txn_chain) != NULL) {
-        while ((txn = TAILQ_FIRST(&mgr->txn_chain)) != NULL) {
+    if (txn_chain_first(&mgr->txn_chain) != NULL) {
+        while ((txn = txn_chain_first(&mgr->txn_chain)) != NULL) {
             /* Prepared transactions are OK. */
             txnid = txn->txnid;
             if (((TXN_DETAIL *)txn->td)->status == TXN_PREPARED) {

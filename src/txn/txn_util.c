@@ -42,6 +42,71 @@ struct __txn_event {
     } u;
 };
 
+static TXN_EVENT *txn_events_first(const DB_TXN *txn)
+{
+    return txn->events.tqh_first;
+}
+
+static TXN_EVENT *txn_events_next(const TXN_EVENT *elem)
+{
+    return elem->links.tqe_next;
+}
+
+static void txn_events_insert_head(DB_TXN *txn, TXN_EVENT *elem)
+{
+    elem->links.tqe_next = txn->events.tqh_first;
+    if (elem->links.tqe_next != NULL)
+        txn->events.tqh_first->links.tqe_prev = &elem->links.tqe_next;
+    else
+        txn->events.tqh_last = &elem->links.tqe_next;
+    txn->events.tqh_first = elem;
+    elem->links.tqe_prev = &txn->events.tqh_first;
+}
+
+static void txn_events_insert_tail(DB_TXN *txn, TXN_EVENT *elem)
+{
+    elem->links.tqe_next = NULL;
+    elem->links.tqe_prev = txn->events.tqh_last;
+    *txn->events.tqh_last = elem;
+    txn->events.tqh_last = &elem->links.tqe_next;
+}
+
+static void txn_events_remove(DB_TXN *txn, TXN_EVENT *elem)
+{
+    if (elem->links.tqe_next != NULL)
+        elem->links.tqe_next->links.tqe_prev = elem->links.tqe_prev;
+    else
+        txn->events.tqh_last = elem->links.tqe_prev;
+    *elem->links.tqe_prev = elem->links.tqe_next;
+}
+
+static DB *txn_femfs_first(const struct __femfs *head)
+{
+    return head->tqh_first;
+}
+
+static DB *txn_femfs_next(const DB *elem)
+{
+    return elem->felink.tqe_next;
+}
+
+static void txn_femfs_insert_tail(struct __femfs *head, DB *elem)
+{
+    elem->felink.tqe_next = NULL;
+    elem->felink.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->felink.tqe_next;
+}
+
+static void txn_femfs_remove(struct __femfs *head, DB *elem)
+{
+    if (elem->felink.tqe_next != NULL)
+        elem->felink.tqe_next->felink.tqe_prev = elem->felink.tqe_prev;
+    else
+        head->tqh_last = elem->felink.tqe_prev;
+    *elem->felink.tqe_prev = elem->felink.tqe_next;
+}
+
 #define TXN_TOP_PARENT(txn)                                                                        \
     do {                                                                                           \
         while (txn->parent != NULL)                                                                \
@@ -69,7 +134,7 @@ int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
     e->u.c.dbp = dbp;
     e->op = TXN_CLOSE;
     TXN_TOP_PARENT(txn);
-    TAILQ_INSERT_TAIL(&txn->events, e, links);
+    txn_events_insert_tail(txn, e);
 
     return 0;
 }
@@ -108,7 +173,7 @@ int __txn_remevent(ENV *env, DB_TXN *txn, const char *name, uint8_t *fileid, int
 
     e->u.r.inmem = inmem;
     e->op = TXN_REMOVE;
-    TAILQ_INSERT_TAIL(&txn->events, e, links);
+    txn_events_insert_tail(txn, e);
 
     return 0;
 
@@ -126,11 +191,11 @@ void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
 {
     TXN_EVENT *e, *next_e;
 
-    for (e = TAILQ_FIRST(&txn->events); e != NULL; e = next_e) {
-        next_e = TAILQ_NEXT(e, links);
+    for (e = txn_events_first(txn); e != NULL; e = next_e) {
+        next_e = txn_events_next(e);
         if (e->op != TXN_REMOVE || strcmp(name, e->u.r.name) != 0)
             continue;
-        TAILQ_REMOVE(&txn->events, e, links);
+        txn_events_remove(txn, e);
         free(e->u.r.name);
         if (e->u.r.fileid != NULL)
             free(e->u.r.fileid);
@@ -168,7 +233,7 @@ int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *lo
     else
         e->op = TXN_TRADE;
     /* This event goes on the current transaction, not its parent. */
-    TAILQ_INSERT_TAIL(&txn->events, e, links);
+    txn_events_insert_tail(txn, e);
     dbp->cur_txn = txn;
 
     return 0;
@@ -182,12 +247,12 @@ void __txn_remlock(ENV *env, DB_TXN *txn, DB_LOCK *lock, DB_LOCKER *locker)
 {
     TXN_EVENT *e, *next_e;
 
-    for (e = TAILQ_FIRST(&txn->events); e != NULL; e = next_e) {
-        next_e = TAILQ_NEXT(e, links);
+    for (e = txn_events_first(txn); e != NULL; e = next_e) {
+        next_e = txn_events_next(e);
         if ((e->op != TXN_TRADE && e->op != TXN_TRADED && e->op != TXN_XTRADE) ||
             (e->u.t.lock.off != lock->off && e->u.t.locker != locker))
             continue;
-        TAILQ_REMOVE(&txn->events, e, links);
+        txn_events_remove(txn, e);
         free(e);
     }
 
@@ -243,8 +308,8 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
      * we don't try the trade again.
      */
     if (preprocess) {
-        for (e = TAILQ_FIRST(&txn->events); e != NULL; e = enext) {
-            enext = TAILQ_NEXT(e, links);
+        for (e = txn_events_first(txn); e != NULL; e = enext) {
+            enext = txn_events_next(e);
             /*
              * Move all exclusive handle locks and
              * read handle locks to the handle locker.
@@ -254,8 +319,8 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
                 continue;
             DO_TRADE;
             if (txn->parent != NULL) {
-                TAILQ_REMOVE(&txn->events, e, links);
-                TAILQ_INSERT_HEAD(&txn->parent->events, e, links);
+                txn_events_remove(txn, e);
+                txn_events_insert_head(txn->parent, e);
             }
         }
         return ret;
@@ -266,8 +331,8 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
      * isn't over.
      */
     DB_ASSERT(env, opcode != TXN_PREPARE);
-    while ((e = TAILQ_FIRST(&txn->events)) != NULL) {
-        TAILQ_REMOVE(&txn->events, e, links);
+    while ((e = txn_events_first(txn)) != NULL) {
+        txn_events_remove(txn, e);
         /*
          * Most deferred events should only happen on
          * commits, not aborts or prepares.  The two exceptions are
@@ -284,7 +349,7 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
             break;
         case TXN_REMOVE:
             if (txn->parent != NULL)
-                TAILQ_INSERT_TAIL(&txn->parent->events, e, links);
+                txn_events_insert_tail(txn->parent, e);
             else if (e->u.r.fileid != NULL) {
                 if ((t_ret = __memp_nameop(env, e->u.r.fileid, NULL, e->u.r.name, NULL,
                                            e->u.r.inmem)) != 0 &&
@@ -297,7 +362,7 @@ int __txn_doevents(ENV *env, DB_TXN *txn, int opcode, int preprocess)
         case TXN_XTRADE:
             DO_TRADE;
             if (txn->parent != NULL) {
-                TAILQ_INSERT_HEAD(&txn->parent->events, e, links);
+                txn_events_insert_head(txn->parent, e);
                 continue;
             }
             /* Fall through */
@@ -506,7 +571,7 @@ static void __clear_fe_watermark(DB_TXN *txn, DB *db)
     mpf->fe_watermark = PGNO_INVALID;
     mpf->fe_txnid = 0U;
     mpf->fe_nlws = 0U;
-    TAILQ_REMOVE(&txn->femfs, db, felink);
+    txn_femfs_remove(&txn->femfs, db);
 }
 
 /*
@@ -517,10 +582,10 @@ void __txn_reset_fe_watermarks(DB_TXN *txn)
     DB *db;
 
     if (txn->parent) {
-        DB_ASSERT(txn->mgrp->env, TAILQ_FIRST(&txn->femfs) == NULL);
+        DB_ASSERT(txn->mgrp->env, txn_femfs_first(&txn->femfs) == NULL);
     }
 
-    while ((db = TAILQ_FIRST(&txn->femfs)))
+    while ((db = txn_femfs_first(&txn->femfs)))
         __clear_fe_watermark(txn, db);
 }
 
@@ -534,8 +599,8 @@ void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
     if (txn == NULL || !f_isset(txn->flags, TXN_BULK))
         return;
 
-    TAILQ_FOREACH(db_tmp, &txn->femfs, felink)
-    {
+    for (db_tmp = txn_femfs_first(&txn->femfs); db_tmp != NULL;
+         db_tmp = txn_femfs_next(db_tmp)) {
         if (db_tmp == db) {
             __clear_fe_watermark(txn, db);
             break;
@@ -568,7 +633,7 @@ void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
     mfp->fe_watermark = pgno;
     mfp->fe_txnid = txn->txnid;
 
-    TAILQ_INSERT_TAIL(&txn->femfs, db, felink);
+    txn_femfs_insert_tail(&txn->femfs, db);
 }
 
 /*
@@ -589,8 +654,8 @@ int __txn_flush_fe_files(DB_TXN *txn)
     DB_ASSERT(env, txn->parent == NULL);
 #endif
 
-    TAILQ_FOREACH(db, &txn->femfs, felink)
-    {
+    for (db = txn_femfs_first(&txn->femfs); db != NULL;
+         db = txn_femfs_next(db)) {
         if (db->mpf->mfp->fe_nlws > 0 &&
             (ret = __memp_sync_int(env, db->mpf, 0, DB_SYNC_FILE, NULL, NULL)))
             return ret;

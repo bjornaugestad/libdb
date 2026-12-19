@@ -210,11 +210,11 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
     txn->parent = parent;
     if (parent != NULL && f_isset(parent->flags, TXN_FAMILY))
         parent = NULL;
-    TAILQ_INIT(&txn->kids);
-    TAILQ_INIT(&txn->events);
+    txn_kids_init(&txn->kids);
+    txn_events_init(txn);
     STAILQ_INIT(&txn->logs);
-    TAILQ_INIT(&txn->my_cursors);
-    TAILQ_INIT(&txn->femfs);
+    txn_cursors_init(&txn->my_cursors);
+    txn_femfs_init(&txn->femfs);
     txn->flags = TXN_MALLOC;
     txn->thread_info = ip != NULL ? ip : (parent != NULL ? parent->thread_info : NULL);
 
@@ -343,7 +343,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
 
     if (parent != NULL) {
         ptd = parent->td;
-        TAILQ_INSERT_HEAD(&parent->kids, txn, klinks);
+        txn_kids_insert_head(&parent->kids, txn);
         SH_TAILQ_INSERT_HEAD(&ptd->kids, td, klinks, __txn_detail);
     }
 
@@ -626,7 +626,7 @@ static int __txn_begin_int(DB_TXN *txn)
     if (f_isset(txn->flags, TXN_MALLOC)) {
         if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        TAILQ_INSERT_TAIL(&mgr->txn_chain, txn, links);
+        txn_chain_insert_tail(&mgr->txn_chain, txn);
         if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
             return DB_RUNRECOVERY;
     }
@@ -673,8 +673,8 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
     /* This never seems to be used: txn->expire */
     txn->txn_list = NULL;
 
-    TAILQ_INIT(&txn->kids);
-    TAILQ_INIT(&txn->events);
+    txn_kids_init(&txn->kids);
+    txn_events_init(txn);
     STAILQ_INIT(&txn->logs);
 
     /*
@@ -682,14 +682,14 @@ int __txn_continue(ENV *env, DB_TXN *txn, TXN_DETAIL *td, DB_THREAD_INFO *ip, in
      * require that cursors be opened/closed within the same service routine
      * and we disallow file level operations in XA transactions.
      */
-    TAILQ_INIT(&txn->my_cursors);
-    TAILQ_INIT(&txn->femfs);
+    txn_cursors_init(&txn->my_cursors);
+    txn_femfs_init(&txn->femfs);
 
     /* Put the transaction onto the transaction manager's list. */
     if (add_to_list) {
         if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        TAILQ_INSERT_TAIL(&mgr->txn_chain, txn, links);
+        txn_chain_insert_tail(&mgr->txn_chain, txn);
         if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
             return DB_RUNRECOVERY;
     }
@@ -892,9 +892,9 @@ int __txn_commit(DB_TXN *txn, uint32_t flags)
      * then try to abort the rest of the kids and then abort the parent.
      * Abort should never fail; if it does, we bail out immediately.
      */
-    while ((kid = TAILQ_FIRST(&txn->kids)) != NULL)
+    while ((kid = txn_kids_first(&txn->kids)) != NULL)
         if ((ret = __txn_commit(kid, flags)) != 0)
-            while ((kid = TAILQ_FIRST(&txn->kids)) != NULL)
+            while ((kid = txn_kids_first(&txn->kids)) != NULL)
                 if ((t_ret = __txn_abort(kid)) != 0)
                     return (__env_panic(env, t_ret));
 
@@ -1049,7 +1049,7 @@ static int __txn_close_cursors(DB_TXN *txn)
     if (txn == NULL)
         return 0;
 
-    while ((dbc = TAILQ_FIRST(&txn->my_cursors)) != NULL) {
+    while ((dbc = txn_cursors_first(&txn->my_cursors)) != NULL) {
 
         DB_ASSERT(dbc->env, txn == dbc->txn);
 
@@ -1057,7 +1057,7 @@ static int __txn_close_cursors(DB_TXN *txn)
          * Unregister the cursor from its transaction, regardless
          * of return.
          */
-        TAILQ_REMOVE(&(txn->my_cursors), dbc, txn_cursors);
+        txn_cursors_remove(&(txn->my_cursors), dbc);
         dbc->txn_cursors.tqe_next = NULL;
         dbc->txn_cursors.tqe_prev = NULL;
 
@@ -1200,7 +1200,7 @@ int __txn_abort(DB_TXN *txn)
      * see any failure, we just get out of here and return the panic
      * up.
      */
-    while ((kid = TAILQ_FIRST(&txn->kids)) != NULL)
+    while ((kid = txn_kids_first(&txn->kids)) != NULL)
         if ((ret = __txn_abort(kid)) != 0)
             return ret;
 
@@ -1328,14 +1328,14 @@ int __txn_discard_int(DB_TXN *txn)
         return ret;
 
     /* Should be no children. */
-    DB_ASSERT(env, TAILQ_FIRST(&txn->kids) == NULL);
+    DB_ASSERT(env, txn_kids_first(&txn->kids) == NULL);
 
     /* Free the space. */
     if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     mgr->n_discards++;
     if (f_isset(txn->flags, TXN_MALLOC)) {
-        TAILQ_REMOVE(&mgr->txn_chain, txn, links);
+        txn_chain_remove(&mgr->txn_chain, txn);
     }
     if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
         return DB_RUNRECOVERY;
@@ -1394,7 +1394,7 @@ int __txn_prepare(DB_TXN *txn, uint8_t *gid)
     }
 
     /* Commit any unresolved children. */
-    while ((kid = TAILQ_FIRST(&txn->kids)) != NULL)
+    while ((kid = txn_kids_first(&txn->kids)) != NULL)
         if ((ret = __txn_commit(kid, DB_TXN_NOSYNC)) != 0)
             goto err;
 
@@ -1854,7 +1854,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     TXN_SYSTEM_UNLOCK(env);
 
     if (txn->parent != NULL)
-        TAILQ_REMOVE(&txn->parent->kids, txn, klinks);
+        txn_kids_remove(&txn->parent->kids, txn);
 
     /* Free the space. */
     while ((lr = STAILQ_FIRST(&txn->logs)) != NULL) {
@@ -1874,7 +1874,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     if (f_isset(txn->flags, TXN_MALLOC) && txn->xa_thr_status != TXN_XA_THREAD_ASSOCIATED) {
         if ((mgr->mutex) != MUTEX_INVALID && mutex_lock(env, mgr->mutex, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        TAILQ_REMOVE(&mgr->txn_chain, txn, links);
+        txn_chain_remove(&mgr->txn_chain, txn);
         if ((mgr->mutex) != MUTEX_INVALID && mutex_unlock(env, mgr->mutex) != 0)
             return DB_RUNRECOVERY;
 
@@ -2019,7 +2019,7 @@ int __txn_activekids(ENV *env, uint32_t rectype, DB_TXN *txn)
     if (f_isset(txn->flags, TXN_COMPENSATE) || rectype == DB___txn_child)
         return 0;
 
-    if (TAILQ_FIRST(&txn->kids) != NULL) {
+    if (txn_kids_first(&txn->kids) != NULL) {
         __db_errx(env, DB_STR("4538", "Child transaction is active"));
         return EPERM;
     }

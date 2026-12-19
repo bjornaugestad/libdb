@@ -19,6 +19,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/partition.h"
 #include "dbinc/txn.h"
+#include "dbinc/db_am.h"
 
 static int __db_associate_arg __P((DB *, DB *, int (*)(DB *, const DBT *, const DBT *, DBT *),
                                    uint32_t));
@@ -89,7 +90,7 @@ int __db_associate_pp(DB *dbp, DB_TXN *txn, DB *sdbp,
      * to make sure that no older cursors are lying around when we make
      * the transition.
      */
-    if (__db_cq_active_any(sdbp) || TAILQ_FIRST(&sdbp->join_queue) != NULL) {
+    if (__db_cq_active_any(sdbp) || cq_join_first(&sdbp->join_queue) != NULL) {
         __db_errx(env, DB_STR("0572",
                               "Databases may not become secondary indices while cursors are open"));
         ret = EINVAL;
@@ -116,7 +117,7 @@ int __db_associate_pp(DB *dbp, DB_TXN *txn, DB *sdbp,
         goto err;
 
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
-        while ((sdbc = TAILQ_FIRST(&sdbp->cq_parts[cq_i].free_queue)) != NULL)
+        while ((sdbc = cq_free_first(&sdbp->cq_parts[cq_i].free_queue)) != NULL)
             if ((ret = __dbc_destroy(sdbc)) != 0)
                 goto err;
 
@@ -298,7 +299,7 @@ int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
     if ((*dbcp) != NULL)
         txn = (*dbcp)->txn;
     if (txn != NULL && ret == 0)
-        TAILQ_INSERT_HEAD(&(txn->my_cursors), *dbcp, txn_cursors);
+        txn_cursors_insert_head(&(txn->my_cursors), *dbcp);
 
 err: /* Release replication block on error. */
     if (ret != 0 && rep_blocked)
@@ -2018,7 +2019,7 @@ int __dbc_close_pp(DBC *dbc)
 
     /* Unregister the cursor from its transaction, regardless of ret. */
     if (txn != NULL) {
-        TAILQ_REMOVE(&(txn->my_cursors), dbc, txn_cursors);
+        txn_cursors_remove(&(txn->my_cursors), dbc);
         dbc->txn_cursors.tqe_next = NULL;
         dbc->txn_cursors.tqe_prev = NULL;
     } else {
@@ -2195,7 +2196,7 @@ int __dbc_dup_pp(DBC *dbc, DBC **dbcp, uint32_t flags)
     /* Register externally created cursors into the valid transaction. */
     DB_ASSERT(env, (*dbcp)->txn == dbc->txn);
     if ((*dbcp)->txn != NULL && ret == 0)
-        TAILQ_INSERT_HEAD(&((*dbcp)->txn->my_cursors), *dbcp, txn_cursors);
+        txn_cursors_insert_head(&((*dbcp)->txn->my_cursors), *dbcp);
 err:
     if (ret != 0 && rep_blocked)
         (void)__op_rep_exit(env);

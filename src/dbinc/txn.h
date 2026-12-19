@@ -402,6 +402,109 @@ struct __txn_logrec {
 #define TXN_EXPECTED 5
 #define TXN_UNEXPECTED 6
 
+static inline void txn_chain_init(struct _chain *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DB_TXN *txn_chain_first(const struct _chain *head)
+{
+    return head->tqh_first;
+}
+
+static inline void txn_chain_insert_tail(struct _chain *head, DB_TXN *elem)
+{
+    elem->links.tqe_next = NULL;
+    elem->links.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->links.tqe_next;
+}
+
+static inline void txn_chain_remove(struct _chain *head, DB_TXN *elem)
+{
+    if (elem->links.tqe_next != NULL)
+        elem->links.tqe_next->links.tqe_prev = elem->links.tqe_prev;
+    else
+        head->tqh_last = elem->links.tqe_prev;
+    *elem->links.tqe_prev = elem->links.tqe_next;
+}
+
+static inline void txn_kids_init(struct __kids *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DB_TXN *txn_kids_first(const struct __kids *head)
+{
+    return head->tqh_first;
+}
+
+static inline void txn_kids_insert_head(struct __kids *head, DB_TXN *elem)
+{
+    elem->klinks.tqe_next = head->tqh_first;
+    if (elem->klinks.tqe_next != NULL)
+        head->tqh_first->klinks.tqe_prev = &elem->klinks.tqe_next;
+    else
+        head->tqh_last = &elem->klinks.tqe_next;
+    head->tqh_first = elem;
+    elem->klinks.tqe_prev = &head->tqh_first;
+}
+
+static inline void txn_kids_remove(struct __kids *head, DB_TXN *elem)
+{
+    if (elem->klinks.tqe_next != NULL)
+        elem->klinks.tqe_next->klinks.tqe_prev = elem->klinks.tqe_prev;
+    else
+        head->tqh_last = elem->klinks.tqe_prev;
+    *elem->klinks.tqe_prev = elem->klinks.tqe_next;
+}
+
+static inline void txn_cursors_init(struct __my_cursors *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline DBC *txn_cursors_first(const struct __my_cursors *head)
+{
+    return head->tqh_first;
+}
+
+static inline void txn_cursors_insert_head(struct __my_cursors *head,
+    DBC *elem)
+{
+    elem->txn_cursors.tqe_next = head->tqh_first;
+    if (elem->txn_cursors.tqe_next != NULL)
+        head->tqh_first->txn_cursors.tqe_prev = &elem->txn_cursors.tqe_next;
+    else
+        head->tqh_last = &elem->txn_cursors.tqe_next;
+    head->tqh_first = elem;
+    elem->txn_cursors.tqe_prev = &head->tqh_first;
+}
+
+static inline void txn_cursors_remove(struct __my_cursors *head, DBC *elem)
+{
+    if (elem->txn_cursors.tqe_next != NULL)
+        elem->txn_cursors.tqe_next->txn_cursors.tqe_prev = elem->txn_cursors.tqe_prev;
+    else
+        head->tqh_last = elem->txn_cursors.tqe_prev;
+    *elem->txn_cursors.tqe_prev = elem->txn_cursors.tqe_next;
+}
+
+static inline void txn_femfs_init(struct __femfs *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline void txn_events_init(DB_TXN *txn)
+{
+    txn->events.tqh_first = NULL;
+    txn->events.tqh_last = &txn->events.tqh_first;
+}
+
 #if defined(__cplusplus)
 }
 #endif

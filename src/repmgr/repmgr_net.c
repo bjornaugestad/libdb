@@ -1204,8 +1204,8 @@ int __repmgr_disable_connection(ENV *env, REPMGR_CONNECTION *conn)
             site = SITE_FROM_EID(eid);
             if (conn != site->ref.conn.in && conn != site->ref.conn.out)
                 /* It's a subordinate connection. */
-                TAILQ_REMOVE(&site->sub_conns, conn, entries);
-            TAILQ_INSERT_TAIL(&db_rep->connections, conn, entries);
+                connq_remove(&site->sub_conns, conn);
+            connq_insert_tail(&db_rep->connections, conn);
             conn->ref_count++;
         }
         conn->eid = -1;
@@ -1238,7 +1238,7 @@ int __repmgr_cleanup_defunct(ENV *env, REPMGR_CONNECTION *conn)
 
     ret = __repmgr_close_connection(env, conn);
 
-    TAILQ_REMOVE(&db_rep->connections, conn, entries);
+    connq_remove(&db_rep->connections, conn);
     if ((t_ret = __repmgr_decr_conn_ref(env, conn)) != 0 && ret == 0)
         ret = t_ret;
     return ret;
@@ -1637,11 +1637,11 @@ static int final_cleanup(ENV *env, REPMGR_CONNECTION *conn, void *unused __attri
             (conn == site->ref.conn.in || conn == site->ref.conn.out)) {
             /* Not on any list, so no need to do anything. */
         } else
-            TAILQ_REMOVE(&site->sub_conns, conn, entries);
+            connq_remove(&site->sub_conns, conn);
         t_ret = __repmgr_destroy_conn(env, conn);
 
     } else {
-        TAILQ_REMOVE(&db_rep->connections, conn, entries);
+        connq_remove(&db_rep->connections, conn);
         t_ret = __repmgr_decr_conn_ref(env, conn);
     }
     if (t_ret != 0 && ret == 0)
@@ -1653,13 +1653,13 @@ void __repmgr_net_destroy(ENV *env, DB_REP *db_rep)
 {
     REPMGR_RETRY *retry;
 
-    while (!TAILQ_EMPTY(&db_rep->retries)) {
-        retry = TAILQ_FIRST(&db_rep->retries);
-        TAILQ_REMOVE(&db_rep->retries, retry, entries);
+    while (!retryq_empty(&db_rep->retries)) {
+        retry = retryq_first(&db_rep->retries);
+        retryq_remove(&db_rep->retries, retry);
         free(retry);
     }
 
-    DB_ASSERT(env, TAILQ_EMPTY(&db_rep->connections));
+    DB_ASSERT(env, connq_empty(&db_rep->connections));
 }
 
 #ifdef CONFIG_TEST

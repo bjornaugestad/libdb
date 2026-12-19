@@ -448,8 +448,8 @@ static int __memp_print_all(ENV *env, uint32_t flags)
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
     __db_msg(env, "DB_MPOOLFILE structures:");
-    for (cnt = 0, dbmfp = TAILQ_FIRST(&dbmp->dbmfq); dbmfp != NULL;
-         dbmfp = TAILQ_NEXT(dbmfp, q), ++cnt) {
+    for (cnt = 0, dbmfp = dbmfq_first(&dbmp->dbmfq); dbmfp != NULL;
+         dbmfp = dbmfq_next(dbmfp), ++cnt) {
         __db_msg(env, "File #%lu: %s: per-process, %s", (unsigned long)cnt + 1, __memp_fn(dbmfp),
                  f_isset(dbmfp->flags, MP_READONLY) ? "readonly" : "read/write");
         STAT_ULONG("Reference count", dbmfp->ref);

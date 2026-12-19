@@ -18,6 +18,7 @@
 #include "dbinc/mp.h"
 #include "dbinc/partition.h"
 #include "dbinc/txn.h"
+#include "dbinc/db_am.h"
 #ifdef HAVE_PARTITION
 
 static char *Alloc_err = DB_STR_A("0644", "Partition open failed to allocate %d bytes", "%d");
@@ -581,7 +582,7 @@ int __partition_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname
     /* Get rid of the cursor used to open the database its the wrong type */
 done:
     for (cq_i = 0; cq_i < DB_CURSOR_NPART; cq_i++)
-        while ((dbc = TAILQ_FIRST(&dbp->cq_parts[cq_i].free_queue)) != NULL)
+        while ((dbc = cq_free_first(&dbp->cq_parts[cq_i].free_queue)) != NULL)
             if ((ret = __dbc_destroy(dbc)) != 0)
                 goto donebreak;
 donebreak:

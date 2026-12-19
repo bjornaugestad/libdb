@@ -17,6 +17,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 #include "dbinc/partition.h"
+#include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
 
@@ -246,17 +247,21 @@ static int __db_print_cursor(DB *dbp)
         struct __cq_part *cqp = &dbp->cq_parts[cq_i];
 
         CQ_LOCK(dbp->env, cqp);
-        TAILQ_FOREACH(dbc, &cqp->active_queue, links)
-        if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
-            ret = t_ret;
+        for (dbc = cq_active_first(&cqp->active_queue); dbc != NULL;
+             dbc = cursorq_next(dbc)) {
+            if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
+                ret = t_ret;
+        }
         CQ_UNLOCK(dbp->env, cqp);
     }
     if ((dbp->mutex) != MUTEX_INVALID && mutex_lock(dbp->env, dbp->mutex, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     __db_msg(env, "Join queue:");
-    TAILQ_FOREACH(dbc, &dbp->join_queue, links)
-    if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
-        ret = t_ret;
+    for (dbc = cq_join_first(&dbp->join_queue); dbc != NULL;
+         dbc = cursorq_next(dbc)) {
+        if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
+            ret = t_ret;
+    }
     if ((dbp->mutex) != MUTEX_INVALID && mutex_unlock(dbp->env, dbp->mutex) != 0)
         return DB_RUNRECOVERY;
     __db_msg(env, "Free queue:");
@@ -264,9 +269,11 @@ static int __db_print_cursor(DB *dbp)
         struct __cq_part *cqp = &dbp->cq_parts[cq_i];
 
         CQ_LOCK(dbp->env, cqp);
-        TAILQ_FOREACH(dbc, &cqp->free_queue, links)
-        if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
-            ret = t_ret;
+        for (dbc = cq_free_first(&cqp->free_queue); dbc != NULL;
+             dbc = cursorq_next(dbc)) {
+            if ((t_ret = __db_print_citem(dbc)) != 0 && ret == 0)
+                ret = t_ret;
+        }
         CQ_UNLOCK(dbp->env, cqp);
     }
 

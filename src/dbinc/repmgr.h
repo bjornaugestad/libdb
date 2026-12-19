@@ -785,6 +785,106 @@ typedef int (*CONNECTION_ACTION)(ENV *, REPMGR_CONNECTION *, void *);
  */
 typedef int (*PREDICATE)(ENV *, void *);
 
+static inline void connq_init(CONNECTION_LIST *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline REPMGR_CONNECTION *connq_first(const CONNECTION_LIST *head)
+{
+    return head->tqh_first;
+}
+
+static inline int connq_empty(const CONNECTION_LIST *head)
+{
+    return head->tqh_first == NULL;
+}
+
+static inline REPMGR_CONNECTION *connq_next(const REPMGR_CONNECTION *elem)
+{
+    return elem->entries.tqe_next;
+}
+
+static inline void connq_insert_tail(CONNECTION_LIST *head,
+    REPMGR_CONNECTION *elem)
+{
+    elem->entries.tqe_next = NULL;
+    elem->entries.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->entries.tqe_next;
+}
+
+static inline void connq_remove(CONNECTION_LIST *head,
+    REPMGR_CONNECTION *elem)
+{
+    if (elem->entries.tqe_next != NULL)
+        elem->entries.tqe_next->entries.tqe_prev = elem->entries.tqe_prev;
+    else
+        head->tqh_last = elem->entries.tqe_prev;
+    *elem->entries.tqe_prev = elem->entries.tqe_next;
+}
+
+static inline void retryq_init(RETRY_Q_HEADER *head)
+{
+    head->tqh_first = NULL;
+    head->tqh_last = &head->tqh_first;
+}
+
+static inline REPMGR_RETRY *retryq_first(const RETRY_Q_HEADER *head)
+{
+    return head->tqh_first;
+}
+
+static inline int retryq_empty(const RETRY_Q_HEADER *head)
+{
+    return head->tqh_first == NULL;
+}
+
+static inline REPMGR_RETRY *retryq_next(const REPMGR_RETRY *elem)
+{
+    return elem->entries.tqe_next;
+}
+
+static inline void retryq_insert_head(RETRY_Q_HEADER *head,
+    REPMGR_RETRY *elem)
+{
+    elem->entries.tqe_next = head->tqh_first;
+    if (elem->entries.tqe_next != NULL)
+        head->tqh_first->entries.tqe_prev = &elem->entries.tqe_next;
+    else
+        head->tqh_last = &elem->entries.tqe_next;
+    head->tqh_first = elem;
+    elem->entries.tqe_prev = &head->tqh_first;
+}
+
+static inline void retryq_insert_tail(RETRY_Q_HEADER *head,
+    REPMGR_RETRY *elem)
+{
+    elem->entries.tqe_next = NULL;
+    elem->entries.tqe_prev = head->tqh_last;
+    *head->tqh_last = elem;
+    head->tqh_last = &elem->entries.tqe_next;
+}
+
+static inline void retryq_insert_before(REPMGR_RETRY *before,
+    REPMGR_RETRY *elem)
+{
+    elem->entries.tqe_prev = before->entries.tqe_prev;
+    elem->entries.tqe_next = before;
+    *before->entries.tqe_prev = elem;
+    before->entries.tqe_prev = &elem->entries.tqe_next;
+}
+
+static inline void retryq_remove(RETRY_Q_HEADER *head, REPMGR_RETRY *elem)
+{
+    if (elem->entries.tqe_next != NULL)
+        elem->entries.tqe_next->entries.tqe_prev = elem->entries.tqe_prev;
+    else
+        head->tqh_last = elem->entries.tqe_prev;
+    *elem->entries.tqe_prev = elem->entries.tqe_next;
+}
+
 #include "dbinc_auto/repmgr_ext.h"
 
 #if defined(__cplusplus)
