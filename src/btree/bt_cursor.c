@@ -14,9 +14,6 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-#ifdef HAVE_COMPRESSION
-static int __bam_getlte(DBC *, DBT *, DBT *);
-#endif
 
 /*
  * Acquire a new page/lock.  If we hold a page/lock, discard the page, and
@@ -1647,6 +1644,151 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
     return (__bam_getboth_finddatum(dbc, data, DB_GET_BOTH));
 }
 
+#ifdef HAVE_COMPRESSION
+/*
+ *	Search for the largest entry <= key/data - used by compression.
+ *
+ *	data == NULL indicates the DB_SET_LTE flag
+ *	data != NULL indicates the DB_GET_BOTH_LTE flag
+ *
+ *	Only works for a primary cursor - not an OPD cursor. Handles the
+ *	OPD manipulation as well - no need to return to the caller to
+ *	perform more OPD movements.
+ */
+static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
+{
+    BTREE_CURSOR *cp, *ocp;
+    db_pgno_t pgno;
+    int exact, ret;
+
+    DB *dbp = dbc->dbp;
+    cp = (BTREE_CURSOR *)dbc->internal;
+
+    /* Begin by searching for the key */
+    ret = __bamc_search(dbc, PGNO_INVALID, key, DB_SET_RANGE, &exact);
+    if (ret == DB_NOTFOUND)
+        goto find_last;
+    if (ret != 0)
+        goto end;
+
+    if (cp->indx == page_get_entries(cp->page) || IS_CUR_DELETED(dbc)) {
+        /*
+         * Move to the next entry if we're past the end of the
+         * page or on a deleted entry.
+         */
+        ret = __bamc_next(dbc, 0, 0);
+        if (ret == DB_NOTFOUND)
+            goto find_last;
+        if (ret != 0)
+            goto end;
+
+        /* Check if we're still on the correct key */
+        ret = __bam_cmp(dbc, key, cp->page, cp->indx, ((BTREE *)dbp->bt_internal)->bt_compare,
+                             &exact);
+        if (ret != 0)
+            goto end;
+        exact = (exact == 0);
+    }
+
+    if (exact == 0) {
+        ret = __bam_get_prev(dbc);
+        goto end;
+    }
+
+    if (__bam_isopd(dbc, &pgno)) {
+        /*
+         * We want to do unusual things with off-page duplicates, so
+         * deal with them here rather than returning to handle them.
+         */
+        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        if (ret != 0)
+            goto end;
+
+        /* Search for the correct duplicate */
+        ret = __bamc_search(cp->opd, PGNO_INVALID, data, data == NULL ? DB_FIRST : DB_SET_RANGE,
+                            &exact);
+        if (ret == DB_NOTFOUND)
+            goto find_last_dup;
+        if (ret != 0)
+            goto end;
+
+        ocp = (BTREE_CURSOR *)cp->opd->internal;
+        if (ocp->indx == page_get_entries(ocp->page) || IS_CUR_DELETED(cp->opd)) {
+            /*
+             * Move to the next entry if we're past the end of the
+             * page or on a deleted entry.
+             */
+            ret = __bamc_next(cp->opd, 0, 0);
+            if (ret == DB_NOTFOUND)
+                goto find_last_dup;
+            if (ret != 0)
+                goto end;
+
+            if (data != NULL) {
+                /* Check if we're still on the correct data */
+                ret = __bam_cmp(dbc, data, ocp->page, ocp->indx, dbp->dup_compare, &exact);
+                if (ret !=
+                    0)
+                    goto end;
+                exact = (exact == 0);
+            } else
+                exact = 1;
+        }
+
+        if (exact == 0) {
+            /* Move to the previous entry */
+            ret = __bamc_prev(cp->opd);
+            if (ret == DB_NOTFOUND) {
+                ret = __dbc_close(cp->opd);
+                if (ret != 0)
+                    goto end;
+                cp->opd = NULL;
+                ret = __bam_get_prev(dbc);
+            }
+        }
+    } else if (data != NULL) {
+        /*
+         * If we got an exact match with on-page duplicates, we need to
+         * search in them.
+         */
+        ret = __bam_getboth_finddatum(dbc, data, DB_GET_BOTH_RANGE);
+        if (ret == DB_NOTFOUND)
+            exact = 0;
+        else if (ret != 0)
+            goto end;
+        else {
+            /* Check if we're still on the correct data */
+            if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, dbp->dup_compare,
+                                 &exact)) != 0)
+                goto end;
+            exact = (exact == 0);
+        }
+
+        if (exact == 0) {
+            ret = __bam_get_prev(dbc);
+        }
+    }
+
+end:
+    return ret;
+
+find_last:
+    if ((ret = __bamc_search(dbc, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
+        return ret;
+
+    if (__bam_isopd(dbc, &pgno)) {
+        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        if (ret != 0)
+            return ret;
+find_last_dup:
+        if ((ret = __bamc_search(cp->opd, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
+            return ret;
+    }
+
+    return ret;
+}
+#endif
+
 /*
  *	Get using a cursor (btree).
  */
@@ -2910,150 +3052,7 @@ close_opd:
 }
 
 
-#ifdef HAVE_COMPRESSION
-/*
- *	Search for the largest entry <= key/data - used by compression.
- *
- *	data == NULL indicates the DB_SET_LTE flag
- *	data != NULL indicates the DB_GET_BOTH_LTE flag
- *
- *	Only works for a primary cursor - not an OPD cursor. Handles the
- *	OPD manipulation as well - no need to return to the caller to
- *	perform more OPD movements.
- */
-static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
-{
-    BTREE_CURSOR *cp, *ocp;
-    db_pgno_t pgno;
-    int exact, ret;
 
-    DB *dbp = dbc->dbp;
-    cp = (BTREE_CURSOR *)dbc->internal;
-
-    /* Begin by searching for the key */
-    ret = __bamc_search(dbc, PGNO_INVALID, key, DB_SET_RANGE, &exact);
-    if (ret == DB_NOTFOUND)
-        goto find_last;
-    if (ret != 0)
-        goto end;
-
-    if (cp->indx == page_get_entries(cp->page) || IS_CUR_DELETED(dbc)) {
-        /*
-         * Move to the next entry if we're past the end of the
-         * page or on a deleted entry.
-         */
-        ret = __bamc_next(dbc, 0, 0);
-        if (ret == DB_NOTFOUND)
-            goto find_last;
-        if (ret != 0)
-            goto end;
-
-        /* Check if we're still on the correct key */
-        ret = __bam_cmp(dbc, key, cp->page, cp->indx, ((BTREE *)dbp->bt_internal)->bt_compare,
-                             &exact);
-        if (ret != 0)
-            goto end;
-        exact = (exact == 0);
-    }
-
-    if (exact == 0) {
-        ret = __bam_get_prev(dbc);
-        goto end;
-    }
-
-    if (__bam_isopd(dbc, &pgno)) {
-        /*
-         * We want to do unusual things with off-page duplicates, so
-         * deal with them here rather than returning to handle them.
-         */
-        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
-        if (ret != 0)
-            goto end;
-
-        /* Search for the correct duplicate */
-        ret = __bamc_search(cp->opd, PGNO_INVALID, data, data == NULL ? DB_FIRST : DB_SET_RANGE,
-                            &exact);
-        if (ret == DB_NOTFOUND)
-            goto find_last_dup;
-        if (ret != 0)
-            goto end;
-
-        ocp = (BTREE_CURSOR *)cp->opd->internal;
-        if (ocp->indx == page_get_entries(ocp->page) || IS_CUR_DELETED(cp->opd)) {
-            /*
-             * Move to the next entry if we're past the end of the
-             * page or on a deleted entry.
-             */
-            ret = __bamc_next(cp->opd, 0, 0);
-            if (ret == DB_NOTFOUND)
-                goto find_last_dup;
-            if (ret != 0)
-                goto end;
-
-            if (data != NULL) {
-                /* Check if we're still on the correct data */
-                ret = __bam_cmp(dbc, data, ocp->page, ocp->indx, dbp->dup_compare, &exact);
-                if (ret !=
-                    0)
-                    goto end;
-                exact = (exact == 0);
-            } else
-                exact = 1;
-        }
-
-        if (exact == 0) {
-            /* Move to the previous entry */
-            ret = __bamc_prev(cp->opd);
-            if (ret == DB_NOTFOUND) {
-                ret = __dbc_close(cp->opd);
-                if (ret != 0)
-                    goto end;
-                cp->opd = NULL;
-                ret = __bam_get_prev(dbc);
-            }
-        }
-    } else if (data != NULL) {
-        /*
-         * If we got an exact match with on-page duplicates, we need to
-         * search in them.
-         */
-        ret = __bam_getboth_finddatum(dbc, data, DB_GET_BOTH_RANGE);
-        if (ret == DB_NOTFOUND)
-            exact = 0;
-        else if (ret != 0)
-            goto end;
-        else {
-            /* Check if we're still on the correct data */
-            if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, dbp->dup_compare,
-                                 &exact)) != 0)
-                goto end;
-            exact = (exact == 0);
-        }
-
-        if (exact == 0) {
-            ret = __bam_get_prev(dbc);
-        }
-    }
-
-end:
-    return ret;
-
-find_last:
-    if ((ret = __bamc_search(dbc, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
-        return ret;
-
-    if (__bam_isopd(dbc, &pgno)) {
-        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
-        if (ret != 0)
-            return ret;
-find_last_dup:
-        if ((ret = __bamc_search(cp->opd, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
-            return ret;
-    }
-
-    return ret;
-}
-#endif
 
 /*
  *	Return the record number for a cursor.
