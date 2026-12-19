@@ -294,6 +294,48 @@ char *__db_unknown_error(int error)
     return (DB_GLOBAL(gl_error_buf));
 }
 
+void db_real_err(const DB_ENV *dbenv, int error, db_error_set_t error_set,
+    int app_call, const char *fmt, va_list ap)
+{
+    va_list copy;
+
+    if (dbenv != NULL && dbenv->db_errcall != NULL) {
+        va_copy(copy, ap);
+        __db_errcall(dbenv, error, error_set, fmt, copy);
+        va_end(copy);
+    }
+
+    /* An explicit error file receives output even when a callback is set. */
+    if (dbenv != NULL && dbenv->db_errfile == NULL) {
+        if (dbenv->db_errcall != NULL)
+            return;
+
+        if (!app_call && !env_isset_flags(dbenv->env, ENV_NO_OUTPUT_SET))
+            return;
+    }
+
+    va_copy(copy, ap);
+    __db_errfile(dbenv, error, error_set, fmt, copy);
+    va_end(copy);
+}
+
+void db_real_msg(const DB_ENV *dbenv, const char *fmt, va_list ap)
+{
+    va_list copy;
+
+    if (dbenv != NULL && dbenv->db_msgcall != NULL) {
+        va_copy(copy, ap);
+        __db_msgcall(dbenv, fmt, copy);
+        va_end(copy);
+    }
+
+    if (dbenv == NULL || dbenv->db_msgfile != NULL || dbenv->db_msgcall == NULL) {
+        va_copy(copy, ap);
+        __db_msgfile(dbenv, fmt, copy);
+        va_end(copy);
+    }
+}
+
 /*
  *	Standard error routine.
  */
@@ -307,7 +349,10 @@ __db_syserr(const ENV *env, int error, const char *fmt, ...)
      * after any output channel has been configured, and we use a system-
      * specific function to translate errors to strings.
      */
-    DB_REAL_ERR(dbenv, error, DB_ERROR_SYSTEM, 0, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbenv, error, DB_ERROR_SYSTEM, 0, fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -322,7 +367,10 @@ __db_err(const ENV *env, int error, const char *fmt, ...)
      * The same as DB->err, except we don't default to writing to stderr
      * once an output channel has been configured.
      */
-    DB_REAL_ERR(dbenv, error, DB_ERROR_SET, 0, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbenv, error, DB_ERROR_SET, 0, fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -337,7 +385,10 @@ __db_errx(const ENV *env, const char *fmt, ...)
      * The same as DB->errx, except we don't default to writing to stderr
      * once an output channel has been configured.
      */
-    DB_REAL_ERR(dbenv, 0, DB_ERROR_NOT_SET, 0, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbenv, 0, DB_ERROR_NOT_SET, 0, fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -438,7 +489,10 @@ void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
 void __db_msg(const ENV *env, const char *fmt, ...)
 {
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
-    DB_REAL_MSG(dbenv, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_msg(dbenv, fmt, ap);
+    va_end(ap);
 }
 
 /*

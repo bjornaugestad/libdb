@@ -387,7 +387,10 @@ static void
 __env_err(const DB_ENV *dbenv, int error, const char *fmt, ...)
 {
     /* Message with error string, to stderr by default. */
-    DB_REAL_ERR(dbenv, error, DB_ERROR_SET, 1, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbenv, error, DB_ERROR_SET, 1, fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -397,7 +400,10 @@ static void
 __env_errx(const DB_ENV *dbenv, const char *fmt, ...)
 {
     /* Message without error string, to stderr by default. */
-    DB_REAL_ERR(dbenv, 0, DB_ERROR_NOT_SET, 1, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbenv, 0, DB_ERROR_NOT_SET, 1, fmt, ap);
+    va_end(ap);
 }
 
 static int __env_get_home(DB_ENV *dbenv, const char **homep)

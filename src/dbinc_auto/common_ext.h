@@ -31,6 +31,8 @@ char *__db_unknown_error(int);
 void __db_syserr (const ENV *, int, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
 void __db_err (const ENV *, int, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
 void __db_errx (const ENV *, const char *, ...) __attribute__ ((__format__ (__printf__, 2, 3)));
+void db_real_err (const DB_ENV *, int, db_error_set_t, int, const char *, va_list);
+void db_real_msg (const DB_ENV *, const char *, va_list);
 void __db_errcall (const DB_ENV *, int, db_error_set_t, const char *, va_list);
 void __db_errfile (const DB_ENV *, int, db_error_set_t, const char *, va_list);
 void __db_msgadd (ENV *, DB_MSGBUF *, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));

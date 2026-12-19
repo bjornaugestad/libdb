@@ -363,7 +363,10 @@ static void
 __dbh_err(DB *dbp, int error, const char *fmt, ...)
 {
     /* Message with error string, to stderr by default. */
-    DB_REAL_ERR(dbp->dbenv, error, DB_ERROR_SET, 1, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbp->dbenv, error, DB_ERROR_SET, 1, fmt, ap);
+    va_end(ap);
 }
 
 /*
@@ -373,7 +376,10 @@ static void
 __dbh_errx(DB *dbp, const char *fmt, ...)
 {
     /* Message without error string, to stderr by default. */
-    DB_REAL_ERR(dbp->dbenv, 0, DB_ERROR_NOT_SET, 1, fmt);
+    va_list ap;
+    va_start(ap, fmt);
+    db_real_err(dbp->dbenv, 0, DB_ERROR_NOT_SET, 1, fmt, ap);
+    va_end(ap);
 }
 
 /*

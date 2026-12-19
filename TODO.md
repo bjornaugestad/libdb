@@ -19,9 +19,9 @@ tags or backport policy without approval.
   commit sequence; this is source-history evidence, not a fresh build result.
 - [ ] A fresh build/test matrix for the current tip has not been recorded.
   Do not carry forward older test counts as evidence for `bee7373`.
-- [ ] `DB_REAL_ERR` and `DB_REAL_MSG` in `src/dbinc/debug.h` are still
-  function-like macros. The reported `db_real_err()` static inline design
-  has not yet been applied in the tracked source.
+- [x] Replace `DB_REAL_ERR` and `DB_REAL_MSG` with typed inline helpers
+  using caller-owned `va_start()`/`va_end()` and independent `va_copy()`
+  lists for callbacks and output files. Preserve output routing.
 
 - [x] Replace LF_*, FLD_*, F_* and F2_* flag macros with typed helpers
   in active code. Legacy templates and validation tools remain.
@@ -40,17 +40,17 @@ tags or backport policy without approval.
 
 ### Next change: error reporting helpers
 
-- [ ] Convert `DB_REAL_ERR` to a typed `db_real_err()` helper accepting
+- [x] Convert `DB_REAL_ERR` to a typed `db_real_err()` helper accepting
   `va_list`, keeping `va_start()`/`va_end()` in its variadic callers.
   Use a separate `va_copy()` for each consumer so the callback and output
   file each receive the complete argument list.
-- [ ] Preserve callback/file routing exactly: explicit error files receive
+- [x] Preserve callback/file routing exactly: explicit error files receive
   output even when a callback is set; default stderr behavior depends on
   `app_call` and `ENV_NO_OUTPUT_SET`. Check `dbenv == NULL` paths too.
-- [ ] Convert `DB_REAL_MSG` separately with the same independent-copy rule.
+- [x] Convert `DB_REAL_MSG` separately with the same independent-copy rule.
   Preserve callback and stdout routing.
-- [ ] Update callers and declarations, then inspect the diff and compile
-  debug and release configurations before taking another macro family.
+- [ ] Compile debug and release configurations before taking another macro
+  family.
 
 ### Subsequent refactoring: BH flag accessors
 
@@ -259,9 +259,10 @@ starting point (verify current Makefile targets):
 ```
 
 When resuming: read AGENTS.md, MANIFEST.md and this file, verify the current
-`lts` tip and inspect recent source and test changes. Start with the
-`DB_REAL_ERR`/`DB_REAL_MSG` inline-helper conversion above. BH flag accessors
-remain a later item: `src/dbinc/mp.h` still uses `f16_*` in
+`lts` tip and inspect recent source and test changes. The
+`DB_REAL_ERR`/`DB_REAL_MSG` inline-helper conversion is implemented; build
+verification remains outstanding. Choose the next macro family using
+`MACROS.md`. BH flag accessors are also pending: `src/dbinc/mp.h` still uses `f16_*` in
 `bh_set_exclusive()`/`bh_clear_exclusive()`, and active memory-pool code still
 has direct `f16_*` accesses. Do not redo completed ENV, backup, file-handle
 or mutex migrations. Separate mechanical refactoring from synchronization,

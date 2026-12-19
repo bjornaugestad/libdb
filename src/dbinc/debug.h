@@ -52,57 +52,9 @@ extern "C" {
  */
 typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_error_set_t;
 
-/*
- * Message handling.  Use a macro instead of a function because va_list
- * references to variadic arguments cannot be reset to the beginning of the
- * variadic argument list (and then rescanned), by functions other than the
- * original routine that took the variadic list of arguments.
- */
-#define DB_REAL_ERR(dbenv, error, error_set, app_call, fmt)                                        \
-    {                                                                                              \
-        va_list __ap;                                                                              \
-                                                                                                   \
-        /* Call the application's callback function, if specified. */                              \
-        va_start(__ap, fmt);                                                                       \
-        if ((dbenv) != NULL && (dbenv)->db_errcall != NULL)                                        \
-            __db_errcall(dbenv, error, error_set, fmt, __ap);                                      \
-        va_end(__ap);                                                                              \
-                                                                                                   \
-        /*								\
-     * If the application specified a file descriptor, write to it.	\
-     * If we wrote to neither the application's callback routine or	\
-     * its file descriptor, and it's an application error message	\
-     * using {DbEnv,Db}.{err,errx} or the application has never	\
-     * configured an output channel, default by writing to stderr.	\
-     */                                                                                \
-        va_start(__ap, fmt);                                                                       \
-        if ((dbenv) == NULL || (dbenv)->db_errfile != NULL ||                                      \
-            ((dbenv)->db_errcall == NULL &&                                                        \
-             ((app_call) || env_isset_flags((dbenv)->env, ENV_NO_OUTPUT_SET))))                            \
-            __db_errfile(dbenv, error, error_set, fmt, __ap);                                      \
-        va_end(__ap);                                                                              \
-    }
-#define DB_REAL_MSG(dbenv, fmt)                                                                    \
-    {                                                                                              \
-        va_list __ap;                                                                              \
-                                                                                                   \
-        /* Call the application's callback function, if specified. */                              \
-        va_start(__ap, fmt);                                                                       \
-        if ((dbenv) != NULL && (dbenv)->db_msgcall != NULL)                                        \
-            __db_msgcall(dbenv, fmt, __ap);                                                        \
-        va_end(__ap);                                                                              \
-                                                                                                   \
-        /*								\
-     * If the application specified a file descriptor, write to it.	\
-     * If we wrote to neither the application's callback routine or	\
-     * its file descriptor, write to stdout.			\
-     */                                                                                \
-        va_start(__ap, fmt);                                                                       \
-        if ((dbenv) == NULL || (dbenv)->db_msgfile != NULL || (dbenv)->db_msgcall == NULL) {       \
-            __db_msgfile(dbenv, fmt, __ap);                                                        \
-        }                                                                                          \
-        va_end(__ap);                                                                              \
-    }
+/* Error output helpers are declared in common_ext.h. */
+void __db_errcall(const DB_ENV *, int, db_error_set_t, const char *, va_list);
+void __db_errfile(const DB_ENV *, int, db_error_set_t, const char *, va_list);
 
 /*
  * Debugging macro to log operations.
