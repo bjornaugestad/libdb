@@ -261,8 +261,8 @@ static int __rep_stat(ENV *env, struct db_rep_stat **statp, uint32_t flags)
     stats->st_env_id = rep->eid;
     stats->st_env_priority = rep->priority;
     stats->st_nsites = rep->nsites;
-    stats->st_master = rep->master_id;
-    stats->st_gen = rep->gen;
+    stats->st_master = rep->rep_master_id;
+    stats->st_gen = rep->rep_gen;
     stats->st_egen = rep->egen;
 
     if (f_isset(rep->flags, REP_F_MASTER))
@@ -561,10 +561,10 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     __mutex_print_debug_single(env, "Bookkeeping database mutex", rep->mtx_clientdb, flags);
 
     stat_print_long(env, "Environment ID", (long)rep->eid);
-    stat_print_long(env, "Master environment ID", (long)rep->master_id);
+    stat_print_long(env, "Master environment ID", (long)rep->rep_master_id);
     stat_print_ulong(env, "Election generation", (unsigned long)rep->egen);
     stat_print_ulong(env, "Last active egen", (unsigned long)rep->spent_egen);
-    stat_print_ulong(env, "Master generation", (unsigned long)rep->gen);
+    stat_print_ulong(env, "Master generation", (unsigned long)rep->rep_gen);
     stat_print_long(env, "Space allocated for sites", (long)rep->asites);
     stat_print_long(env, "Sites in group", (long)rep->nsites);
     stat_print_long(env, "Votes needed for election", (long)rep->nvotes);
@@ -591,7 +591,7 @@ static int __rep_print_all(ENV *env, uint32_t flags)
     stat_print_long(env, "Winner tiebreaker", (long)rep->w_tiebreaker);
     stat_print_long(env, "Votes for this site", (long)rep->votes);
 
-    stat_print_string(env, "Synchronization State", __rep_syncstate_to_string(rep->sync_state));
+    stat_print_string(env, "Synchronization State", __rep_syncstate_to_string(rep->rep_sync_state));
     __db_prflags(env, NULL, rep->config, rep_cfn, NULL, "\tConfig Flags");
     __db_prflags(env, NULL, rep->elect_flags, rep_efn, NULL, "\tElect Flags");
     __db_prflags(env, NULL, rep->lockout_flags, rep_lfn, NULL, "\tLockout Flags");

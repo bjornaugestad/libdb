@@ -375,12 +375,12 @@ typedef struct __rep {       /* SHARED */
     roff_t tally_off;        /* Offset of the tally region. */
     roff_t v2tally_off;      /* Offset of the vote2 tally region. */
     int eid;                 /* Environment id. */
-    int master_id;           /* ID of the master site. */
+    int rep_master_id;           /* ID of the master site. */
     uint32_t version;        /* Current replication version. */
     uint32_t egen;           /* Replication election generation. */
     uint32_t spent_egen;     /* Egen satisfied by rep_elect call. */
-    uint32_t gen;            /* Replication generation number. */
-    uint32_t mgen;           /* Master gen seen by client. */
+    uint32_t rep_gen;            /* Replication generation number. */
+    uint32_t rep_mgen;           /* Master gen seen by client. */
     uint32_t asites;         /* Space allocated for sites. */
     uint32_t nsites;         /* Number of sites in group. */
     uint32_t nvotes;         /* Number of votes needed. */
@@ -541,7 +541,7 @@ typedef struct __rep {       /* SHARED */
     uint32_t lockout_flags;            /* Lockout flags. */
 
     /* See above for enumerated sync states. */
-    repsync_t sync_state; /* Recovery/synchronization flags. */
+    repsync_t rep_sync_state; /* Recovery/synchronization flags. */
 
     /*
      * When adding a new flag value, consider whether it should be
@@ -611,11 +611,11 @@ struct __rep_waiter {
  */
 #define CLR_RECOVERY_SETTINGS(R)                                                                   \
     do {                                                                                           \
-        (R)->sync_state = SYNC_OFF;                                                                \
+        (R)->rep_sync_state = SYNC_OFF;                                                                \
         CLR_LOCKOUT_BDB(R);                                                                        \
     } while (0)
 
-#define IS_REP_RECOVERING(R) ((R)->sync_state != SYNC_OFF || ISSET_LOCKOUT_BDB(R))
+#define IS_REP_RECOVERING(R) ((R)->rep_sync_state != SYNC_OFF || ISSET_LOCKOUT_BDB(R))
 
 /*
  * REP_F_EPHASE0 is not a *real* election phase.  It is used for
@@ -626,7 +626,7 @@ struct __rep_waiter {
 #define IN_ELECTION_TALLY(R) fld_isset((R)->elect_flags, REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY)
 #define ELECTION_MAJORITY(n) (((n) / 2) + 1)
 
-#define IN_INTERNAL_INIT(R) ((R)->sync_state == SYNC_LOG || (R)->sync_state == SYNC_PAGE)
+#define IN_INTERNAL_INIT(R) ((R)->rep_sync_state == SYNC_LOG || (R)->rep_sync_state == SYNC_PAGE)
 
 #define IS_REP_MASTER(env) (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_MASTER))
 
@@ -639,7 +639,7 @@ struct __rep_waiter {
     (env_rep_on(env) && fld_isset(((env)->env_rep_handle->region)->config, REP_C_LEASE))
 
 #define IS_CLIENT_PGRECOVER(env)                                                                   \
-    (IS_REP_CLIENT(env) && (((env)->env_rep_handle->region)->sync_state == SYNC_PAGE))
+    (IS_REP_CLIENT(env) && (((env)->env_rep_handle->region)->rep_sync_state == SYNC_PAGE))
 
 /*
  * Macros to figure out if we need to do replication pre/post-amble processing.
@@ -674,7 +674,7 @@ struct __rep_waiter {
  */
 #define SET_GEN(g)                                                                                 \
     do {                                                                                           \
-        rep->gen = (g);                                                                            \
+        rep->rep_gen = (g);                                                                            \
         lsn_set_zero(&rep->gen_base_lsn);                                                               \
     } while (0)
 

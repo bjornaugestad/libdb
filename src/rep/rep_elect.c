@@ -352,7 +352,7 @@ master:
      * in an inconsistent state).
      */
     lsn_set_init(&lsn);
-    if (ISSET_LOCKOUT_BDB(rep) || IN_INTERNAL_INIT(rep) || rep->sync_state == SYNC_UPDATE) {
+    if (ISSET_LOCKOUT_BDB(rep) || IN_INTERNAL_INIT(rep) || rep->rep_sync_state == SYNC_UPDATE) {
         RPRINT(env, (env, DB_VERB_REP_ELECT,
                      "Setting priority 0, unelectable, due to internal init/recovery"));
         priority = 0;
@@ -403,7 +403,7 @@ master:
         DB_ASSERT(env, ret != DB_REP_IGNORE);
         goto err_locked;
     }
-    __rep_cmp_vote(env, rep, rep->eid, &lsn, priority, rep->gen, data_gen, tiebreaker, ctlflags);
+    __rep_cmp_vote(env, rep, rep->eid, &lsn, priority, rep->rep_gen, data_gen, tiebreaker, ctlflags);
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Beginning an election"));
 
@@ -1197,7 +1197,7 @@ static void __rep_elect_master(ENV *env, REP *rep)
     STAT_INC(env, rep, election_won, rep->stat.st_elections_won, rep->egen);
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Got enough votes to win; election done; (prev) gen %lu",
-                 (unsigned long)rep->gen));
+                 (unsigned long)rep->rep_gen));
 }
 
 static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)

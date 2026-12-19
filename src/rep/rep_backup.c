@@ -837,11 +837,11 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
-    if (rep->sync_state != SYNC_UPDATE || IN_ELECTION(rep)) {
+    if (rep->rep_sync_state != SYNC_UPDATE || IN_ELECTION(rep)) {
         REP_SYSTEM_UNLOCK(env);
         return 0;
     }
-    rep->sync_state = SYNC_OFF;
+    rep->rep_sync_state = SYNC_OFF;
 
     ret = __rep_update_unmarshal(env, rp->rep_version, &rup, rec->data, rec->size, &next);
     if (ret !=
@@ -873,7 +873,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
              */
             RPRINT(env, (env, DB_VERB_REP_SYNC, "UPDATE msg reveals no NIMDBs"));
             f_set(&rep->flags, REP_F_NIMDBS_LOADED);
-            rep->sync_state = SYNC_VERIFY;
+            rep->rep_sync_state = SYNC_VERIFY;
             f_clear(&rep->flags, REP_F_ABBREVIATED);
             ret = __rep_notify_threads(env, AWAIT_NIMDB);
 
@@ -891,7 +891,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
      * We know we're the first to come in here due to the
      * SYNC_UPDATE state.
      */
-    rep->sync_state = SYNC_PAGE;
+    rep->rep_sync_state = SYNC_PAGE;
     /*
      * We should not ever be in internal init with a lease granted.
      */
@@ -1060,7 +1060,7 @@ err: /*
         }
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Update_setup: Error: Clear PAGE, set UPDATE again. %s",
                      db_strerror(ret)));
-        rep->sync_state = SYNC_UPDATE;
+        rep->rep_sync_state = SYNC_UPDATE;
         CLR_LOCKOUT_BDB(rep);
     }
     REP_SYSTEM_UNLOCK(env);
@@ -1495,7 +1495,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    if (rep->sync_state != SYNC_PAGE)
+    if (rep->rep_sync_state != SYNC_PAGE)
         return DB_REP_PAGEDONE;
 
     if (rp->rectype == REP_PAGE_FAIL)
@@ -1544,7 +1544,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
     /*
      * Check if the world changed.
      */
-    if (rep->sync_state != SYNC_PAGE) {
+    if (rep->rep_sync_state != SYNC_PAGE) {
         ret = DB_REP_PAGEDONE;
         goto err;
     }
@@ -2232,8 +2232,8 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
      * regardless of where the current response came from.  The application
      * can always still redirect it to another client.
      */
-    if (rep->master_id != DB_EID_INVALID)
-        eid = rep->master_id;
+    if (rep->rep_master_id != DB_EID_INVALID)
+        eid = rep->rep_master_id;
 
     while (rep->curfile < rep->nfiles) {
         /* Set curinfo to next file and examine it. */
@@ -2366,7 +2366,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
     if ((ret = __memp_sync_int(env, NULL, 0, DB_SYNC_CACHE | DB_SYNC_INTERRUPT_OK, NULL, NULL)) !=
         0)
         return ret;
-    rep->sync_state = SYNC_LOG;
+    rep->rep_sync_state = SYNC_LOG;
     memset(&dbt, 0, sizeof(dbt));
     lr_args.endlsn = rep->last_lsn;
     if ((ret = __rep_logreq_marshal(env, &lr_args, lrbuf, __REP_LOGREQ_SIZE, &len)) != 0)
@@ -2626,7 +2626,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
          */
         flags = DB_REP_REREQUEST;
     }
-    if ((master = rep->master_id) != DB_EID_INVALID) {
+    if ((master = rep->rep_master_id) != DB_EID_INVALID) {
 
         STAT_INC(env, rep, pg_request, rep->stat.st_pg_requested, master);
         /*

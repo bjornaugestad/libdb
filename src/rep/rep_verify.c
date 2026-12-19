@@ -40,7 +40,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
     LOG *lp = dblp->reginfo.primary;
 
     /* Do nothing if VERIFY is not set. */
-    if (rep->sync_state != SYNC_VERIFY)
+    if (rep->rep_sync_state != SYNC_VERIFY)
         return ret;
 
 #ifndef NDEBUG
@@ -76,7 +76,7 @@ int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t sav
      * identification record and try again.
      */
     if (match == 0) {
-        master = rep->master_id;
+        master = rep->rep_master_id;
         /*
          * We will eventually roll back over this log record (unless we
          * ultimately have to give up and do an internal init).  So, if
@@ -213,7 +213,7 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
     if (!fld_isset(rep->config, REP_C_AUTOINIT) && !abbrev)
         ret = DB_REP_JOIN_FAILURE;
     else {
-        rep->sync_state = SYNC_UPDATE;
+        rep->rep_sync_state = SYNC_UPDATE;
         if (abbrev) {
             RPRINT(env,
                    (env, DB_VERB_REP_SYNC, "send UPDATE_REQ, merely to check for NIMDB refresh"));
@@ -224,7 +224,7 @@ static int __rep_internal_init(ENV *env, uint32_t abbrev)
         lsn_set_zero(&rep->ckp_lsn);
         ret = 0;
     }
-    master = rep->master_id;
+    master = rep->rep_master_id;
     REP_SYSTEM_UNLOCK(env);
     if (ret == 0 && master != DB_EID_INVALID)
         (void)__rep_send_message(env, master, REP_UPDATE_REQ, NULL, NULL, 0, 0);
@@ -249,7 +249,7 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
      * If we are already in the middle of updating (PAGE or UPDATE state),
      * then we ignore this message.
      */
-    if (rep->sync_state == SYNC_PAGE || rep->sync_state == SYNC_UPDATE)
+    if (rep->rep_sync_state == SYNC_PAGE || rep->rep_sync_state == SYNC_UPDATE)
         return 0;
     REP_SYSTEM_LOCK(env);
     /*
@@ -262,7 +262,7 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
      * REP_C_AUTOINIT is configured and
      * we are recovering LOG and this LSN is in the range we need.
      */
-    if (rep->sync_state == SYNC_LOG && log_compare(&rep->first_lsn, &rp->lsn) <= 0 &&
+    if (rep->rep_sync_state == SYNC_LOG && log_compare(&rep->first_lsn, &rp->lsn) <= 0 &&
         log_compare(&rep->last_lsn, &rp->lsn) >= 0) {
         /*
          * Already locking out messages, give up.
@@ -312,10 +312,10 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
      * We don't want an old or delayed VERIFY_FAIL message to throw us
      * into internal initialization when we shouldn't be.
      */
-    if ((rep->sync_state == SYNC_VERIFY && log_compare(&rp->lsn, &lp->verify_lsn) == 0) ||
-        (rep->sync_state == SYNC_LOG && log_compare(&rep->first_lsn, &rp->lsn) <= 0 &&
+    if ((rep->rep_sync_state == SYNC_VERIFY && log_compare(&rp->lsn, &lp->verify_lsn) == 0) ||
+        (rep->rep_sync_state == SYNC_LOG && log_compare(&rep->first_lsn, &rp->lsn) <= 0 &&
          log_compare(&rep->last_lsn, &rp->lsn) >= 0) ||
-        (rep->sync_state == SYNC_OFF && log_compare(&rp->lsn, &lp->ready_lsn) >= 0)) {
+        (rep->rep_sync_state == SYNC_OFF && log_compare(&rp->lsn, &lp->ready_lsn) >= 0)) {
         /*
          * Update stats.
          */
@@ -333,11 +333,11 @@ int __rep_verify_fail(ENV *env, __rep_control_args *rp)
         /*
          * Do the internal init.
          */
-        rep->sync_state = SYNC_UPDATE;
+        rep->rep_sync_state = SYNC_UPDATE;
         lsn_set_zero(&rep->first_lsn);
         lsn_set_zero(&rep->ckp_lsn);
         lp->wait_ts = rep->request_gap;
-        master = rep->master_id;
+        master = rep->rep_master_id;
         REP_SYSTEM_UNLOCK(env);
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
@@ -430,7 +430,7 @@ int __rep_dorecovery(ENV *env, DB_LSN *lsnp, DB_LSN *trunclsnp)
         return ret;
 
     memset(&mylog, 0, sizeof(mylog));
-    if (rep->sync_state == SYNC_LOG) {
+    if (rep->rep_sync_state == SYNC_LOG) {
         /*
          * Internal init can never skip recovery.
          * Internal init must always update the timestamp and
@@ -591,7 +591,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
      */
     REP_SYSTEM_LOCK(env);
     if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG) ||
-        (rep->sync_state != SYNC_LOG && ISSET_LOCKOUT_BDB(rep))) {
+        (rep->rep_sync_state != SYNC_LOG && ISSET_LOCKOUT_BDB(rep))) {
         /*
          * We lost.  The world changed and we should do nothing.
          */
@@ -678,7 +678,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
      * we'll re-negotiate where the end of the log is and
      * try to bring ourselves up to date again anyway.
      */
-    master = rep->master_id;
+    master = rep->rep_master_id;
     REP_SYSTEM_UNLOCK(env);
     if (master == DB_EID_INVALID) {
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)

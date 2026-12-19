@@ -79,7 +79,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
      * Don't send to the master if this site has zero priority because
      * our site cannot count toward the data being safe.
      */
-    if ((master = rep->master_id) != DB_EID_INVALID && rep->priority > 0)
+    if ((master = rep->rep_master_id) != DB_EID_INVALID && rep->priority > 0)
         (void)__rep_send_message(env, master, REP_LEASE_GRANT, &lp->max_perm_lsn, &lease_dbt, 0, 0);
     return 0;
 }

@@ -978,7 +978,7 @@ int __repmgr_channel(DB_ENV *dbenv, int eid, DB_CHANNEL **dbchannelp, uint32_t f
     }
 
     if (eid == DB_EID_MASTER) {
-        if ((master = rep->master_id) == DB_EID_INVALID)
+        if ((master = rep->rep_master_id) == DB_EID_INVALID)
             return DB_REP_UNAVAIL;
         cur_eid = master;
     } else if (IS_KNOWN_REMOTE_SITE(eid))
@@ -1397,7 +1397,7 @@ static int get_channel_connection(CHANNEL *channel, REPMGR_CONNECTION **connp)
      * all connected sites.
      */
     DB_ASSERT(env, db_channel->eid == DB_EID_MASTER);
-    eid = rep->master_id;
+    eid = rep->rep_master_id;
     if (eid == db_rep->self_eid) {
         *connp = NULL;
         return 0;
@@ -2715,7 +2715,7 @@ static int __repmgr_remove_site(DB_SITE *dbsite)
         return EINVAL;
     }
 
-    if (!IS_VALID_EID((master = rep->master_id)))
+    if (!IS_VALID_EID((master = rep->rep_master_id)))
         return DB_REP_UNAVAIL;
     LOCK_MUTEX(db_rep->mutex);
     DB_ASSERT(env, IS_VALID_EID(master));

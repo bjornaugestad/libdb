@@ -273,7 +273,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
         goto out;
     }
     if (rp->rectype == REP_LOG_MORE) {
-        master = rep->master_id;
+        master = rep->rep_master_id;
 
         /*
          * Keep the cycle from stalling: In case we got the LOG_MORE out
@@ -761,7 +761,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
          * In SYNC_LOG, make sure max_wait_lsn is set to avoid sending
          * an ALL_REQ that could create an unnecessary dual data stream.
          */
-        if (rep->sync_state == SYNC_LOG && lsn_is_zero(lp->max_wait_lsn))
+        if (rep->rep_sync_state == SYNC_LOG && lsn_is_zero(lp->max_wait_lsn))
             lp->max_wait_lsn = rep->last_lsn;
         /*
          * If we are forcing a gap, we need to send a max_wait_lsn
@@ -772,7 +772,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
          */
         if (fld_isset(gapflags, REP_GAP_FORCE)) {
             if (log_compare(&lp->max_wait_lsn, lsnp) <= 0) {
-                if (rep->sync_state == SYNC_LOG) {
+                if (rep->rep_sync_state == SYNC_LOG) {
                     DB_ASSERT(env, log_compare(lsnp, &rep->last_lsn) <= 0);
                     lp->max_wait_lsn = rep->last_lsn;
                 } else
@@ -807,9 +807,9 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
          */
         flags = DB_REP_REREQUEST;
     }
-    if ((master = rep->master_id) != DB_EID_INVALID) {
+    if ((master = rep->rep_master_id) != DB_EID_INVALID) {
         STAT_INC(env, rep, log_request, rep->stat.st_log_requested, master);
-        if (rep->sync_state == SYNC_LOG)
+        if (rep->rep_sync_state == SYNC_LOG)
             ctlflags = REPCTL_INIT;
         (void)__rep_send_message(env, master, type, &next_lsn, max_lsn_dbtp, ctlflags, flags);
     } else
@@ -847,7 +847,7 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
         rep->originfo_off = INVALID_ROFF;
     }
 
-    rep->sync_state = SYNC_OFF;
+    rep->rep_sync_state = SYNC_OFF;
     f_set(&rep->flags, REP_F_NIMDBS_LOADED);
     ret = __rep_notify_threads(env, AWAIT_NIMDB);
     REP_SYSTEM_UNLOCK(env);

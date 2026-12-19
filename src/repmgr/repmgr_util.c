@@ -554,7 +554,7 @@ int __repmgr_become_master(ENV *env)
      * Make sure member_version_gen is current so that this master
      * can reject obsolete member lists from other sites.
      */
-    db_rep->member_version_gen = db_rep->region->gen;
+    db_rep->member_version_gen = db_rep->region->rep_gen;
 
     /* If there is already a gmdb, we are finished. */
     if (db_rep->have_gmdb)
@@ -1047,7 +1047,7 @@ int __repmgr_master_is_known(ENV *env)
      * We are the master, or we know of a master and have a healthy
      * connection to it.
      */
-    if (db_rep->region->master_id == db_rep->self_eid)
+    if (db_rep->region->rep_master_id == db_rep->self_eid)
         return TRUE;
     master = __repmgr_connected_master(env);
     if (master == NULL)
@@ -1133,7 +1133,7 @@ int __repmgr_marshal_member_list(ENV *env, uint8_t **bufp, size_t *lenp)
     uint8_t *p = buf;
 
     membr_vers.version = db_rep->membership_version;
-    membr_vers.gen = rep->gen;
+    membr_vers.gen = rep->rep_gen;
     __repmgr_membr_vers_marshal(env, &membr_vers, p);
     p += __REPMGR_MEMBR_VERS_SIZE;
 

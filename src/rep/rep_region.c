@@ -88,7 +88,7 @@ int __rep_open(ENV *env)
         rep->tally_off = INVALID_ROFF;
         rep->v2tally_off = INVALID_ROFF;
         rep->eid = db_rep->eid;
-        rep->master_id = DB_EID_INVALID;
+        rep->rep_master_id = DB_EID_INVALID;
         rep->version = DB_REPVERSION;
 
         SH_TAILQ_INIT(&rep->waiters);
@@ -407,7 +407,7 @@ static int __rep_egen_init(ENV *env, REP *rep)
      * If the file doesn't exist, create it now and initialize with 1.
      */
     if (__os_exists(env, p, NULL) != 0) {
-        rep->egen = rep->gen + 1;
+        rep->egen = rep->rep_gen + 1;
         ret = __rep_write_egen(env, rep, rep->egen);
         if (ret != 0)
             goto err;
@@ -483,7 +483,7 @@ static int __rep_gen_init(ENV *env, REP *rep)
          * File doesn't exist, create it now and initialize with 0.
          */
         SET_GEN(0);
-        ret = __rep_write_gen(env, rep, rep->gen);
+        ret = __rep_write_gen(env, rep, rep->rep_gen);
         if (ret != 0)
             goto err;
     } else {
@@ -492,9 +492,9 @@ static int __rep_gen_init(ENV *env, REP *rep)
          */
         if ((ret = __os_open(env, p, 0, DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
             goto err;
-        if ((ret = __os_read(env, fhp, &rep->gen, sizeof(uint32_t), &cnt)) < 0 || cnt == 0)
+        if ((ret = __os_read(env, fhp, &rep->rep_gen, sizeof(uint32_t), &cnt)) < 0 || cnt == 0)
             goto err1;
-        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in gen %lu", (unsigned long)rep->gen));
+        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in gen %lu", (unsigned long)rep->rep_gen));
 err1:
         (void)__os_closehandle(env, fhp);
     }

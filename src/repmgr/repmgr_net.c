@@ -669,7 +669,7 @@ int __repmgr_send_broadcast(ENV *env, unsigned int type, const DBT *control, con
             full_member = TRUE;
         else {
             full_member = FALSE;
-            if (rep->master_id != db_rep->self_eid)
+            if (rep->rep_master_id != db_rep->self_eid)
                 goto next;
         }
 
@@ -1134,7 +1134,7 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
      * skip it if the application has configured us not to do
      * elections.
      */
-    if (!IS_SUBORDINATE(db_rep) && eid == rep->master_id) {
+    if (!IS_SUBORDINATE(db_rep) && eid == rep->rep_master_id) {
         /*
          * Even if we're not doing elections, defer the event
          * notification to later execution in the election
@@ -1164,7 +1164,7 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
      * because those sites can only be reading, not applying updates
      * from us.)
      */
-    if (rep->master_id == db_rep->self_eid) {
+    if (rep->rep_master_id == db_rep->self_eid) {
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Repmgr: bust connection.  Block archive"));
         MASTER_UPDATE(env, (REGENV *)env->env_reginfo->primary);
     }
@@ -1458,7 +1458,7 @@ static REPMGR_SITE *__repmgr_find_available_peer(ENV *env)
     FOR_EACH_REMOTE_SITE_INDEX(i)
     {
         site = &db_rep->sites[i];
-        if (fld_isset(site->config, DB_REPMGR_PEER) && EID_FROM_SITE(site) != rep->master_id &&
+        if (fld_isset(site->config, DB_REPMGR_PEER) && EID_FROM_SITE(site) != rep->rep_master_id &&
             site->state == SITE_CONNECTED &&
             (((conn = site->ref.conn.in) != NULL && conn->state == CONN_READY) ||
              ((conn = site->ref.conn.out) != NULL && conn->state == CONN_READY)))

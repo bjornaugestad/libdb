@@ -1141,7 +1141,7 @@ static void __txn_build_token(DB_TXN *txn, DB_LSN *lsnp)
 
     /* Marshal the information into external form. */
     uint32_t version = REP_COMMIT_TOKEN_FMT_VERSION;
-    uint32_t gen = env_rep_on(env) ? env->env_rep_handle->region->gen : 0;
+    uint32_t gen = env_rep_on(env) ? env->env_rep_handle->region->rep_gen : 0;
     DB_HTONL_COPYOUT(env, bp, version);
     DB_HTONL_COPYOUT(env, bp, gen);
     DB_HTONL_COPYOUT(env, bp, renv->envid);

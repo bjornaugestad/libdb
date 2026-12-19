@@ -353,7 +353,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
     cntrl.flags = ctlflags;
     cntrl.rep_version = rep->version;
     cntrl.log_version = lp->persist.version;
-    cntrl.gen = rep->gen;
+    cntrl.gen = rep->rep_gen;
 
     /* Don't assume the send function will be tolerant of NULL records. */
     if (dbt == NULL) {
@@ -533,7 +533,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     DB_LOGC *logc = NULL;
     lockout_msg = 0;
     REP_SYSTEM_LOCK(env);
-    change = rep->gen != cntrl->gen || rep->master_id != eid;
+    change = rep->rep_gen != cntrl->gen || rep->rep_master_id != eid;
     /*
      * If we're hearing from a current or new master, then we
      * want to clear EPHASE0 in case this site is waiting to
@@ -656,16 +656,16 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          */
         __rep_elect_done(env, rep);
         RPRINT(env, (env, DB_VERB_REP_MISC, "Updating gen from %lu to %lu from master %d",
-                     (unsigned long)rep->gen, (unsigned long)cntrl->gen, eid));
+                     (unsigned long)rep->rep_gen, (unsigned long)cntrl->gen, eid));
         SET_GEN(cntrl->gen);
-        rep->mgen = cntrl->gen;
+        rep->rep_mgen = cntrl->gen;
         ret = __rep_notify_threads(env, AWAIT_GEN);
         if (ret != 0)
             goto errlck;
-        (void)__rep_write_gen(env, rep, rep->gen);
-        if (rep->egen <= rep->gen)
-            rep->egen = rep->gen + 1;
-        rep->master_id = eid;
+        (void)__rep_write_gen(env, rep, rep->rep_gen);
+        if (rep->egen <= rep->rep_gen)
+            rep->egen = rep->rep_gen + 1;
+        rep->rep_master_id = eid;
         STAT(rep->stat.st_master_changes++);
         rep->stat.st_startup_complete = 0;
         rep->version = cntrl->rep_version;
@@ -682,7 +682,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
         ret = __rep_lockout_archive(env, rep);
         if (ret != 0)
             goto errlck;
-        rep->sync_state = SYNC_VERIFY;
+        rep->rep_sync_state = SYNC_VERIFY;
         fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
         (void)__memp_set_config(env->env_dbenv, DB_MEMP_SYNC_INTERRUPT, 0);
         lockout_msg = 0;
@@ -703,7 +703,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * If there wasn't a change, we might still have some
          * catching up or verification to do.
          */
-        if (do_req && (rep->sync_state != SYNC_OFF || log_compare(&lsn, &cntrl->lsn) < 0)) {
+        if (do_req && (rep->rep_sync_state != SYNC_OFF || log_compare(&lsn, &cntrl->lsn) < 0)) {
             ret = __rep_resend_req(env, 0);
             if (ret != 0)
                 RPRINT(env, (env, DB_VERB_REP_MISC, "resend_req ret is %lu", (unsigned long)ret));
@@ -714,7 +714,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
          * and if we called an election and found the same
          * master, we need to clear ARCHIVE here.
          */
-        if (rep->sync_state == SYNC_OFF) {
+        if (rep->rep_sync_state == SYNC_OFF) {
             REP_SYSTEM_LOCK(env);
             fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
             REP_SYSTEM_UNLOCK(env);
@@ -852,7 +852,7 @@ static int __rep_newmaster_empty(ENV *env, int eid)
     lp->wait_ts = rep->request_gap;
 
     /* Usual case is to skip to UPDATE state; we may revise this below. */
-    rep->sync_state = SYNC_UPDATE;
+    rep->rep_sync_state = SYNC_UPDATE;
 
     if (f_isset(rep->flags, REP_F_DELAY)) {
         /*
@@ -988,7 +988,7 @@ static int __rep_show_progress(ENV *env, const char *which, int mins)
             return DB_RUNRECOVERY;
     }
     REP_SYSTEM_LOCK(env);
-    switch (rep->sync_state) {
+    switch (rep->rep_sync_state) {
     case SYNC_PAGE:
 #define PAGE_MSG                                                                                   \
     DB_STR_A("3506", "SYNC_PAGE: files %lu/%lu; pages %lu (%lu next)", "%lu %lu %lu %lu")
@@ -1015,7 +1015,7 @@ static int __rep_show_progress(ENV *env, const char *which, int mins)
         RPRINT(env, (env, DB_VERB_REP_SYNC, LOG_MSG, LOG_ARGS));
         break;
     default:
-        RPRINT(env, (env, DB_VERB_REP_SYNC, "sync state %d", (int)rep->sync_state));
+        RPRINT(env, (env, DB_VERB_REP_SYNC, "sync state %d", (int)rep->rep_sync_state));
         break;
     }
     REP_SYSTEM_UNLOCK(env);
@@ -2314,7 +2314,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
             ret = 0;
         break;
     case AWAIT_GEN:
-        if (rep->gen >= goal->u.gen)
+        if (rep->rep_gen >= goal->u.gen)
             ret = 0;
         break;
     case AWAIT_NIMDB:

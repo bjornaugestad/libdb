@@ -187,7 +187,7 @@ int __db_create_internal(struct db **dbpp, ENV *env, uint32_t flags)
      * read the value.  All we check later is value equality.
      */
     DB_REP *db_rep = env->env_rep_handle;
-    dbp->fid_gen = env_rep_on(env) ? ((REP *)db_rep->region)->gen : 0;
+    dbp->fid_gen = env_rep_on(env) ? ((REP *)db_rep->region)->rep_gen : 0;
 
     /* Open a backing DB_MPOOLFILE handle in the memory pool. */
     ret = __memp_fcreate(env, &dbp->mpf);

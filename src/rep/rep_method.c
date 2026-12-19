@@ -593,12 +593,12 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             if (ret != 0)
                 goto errunlock;
 
-            new_gen = rep->gen + 1;
+            new_gen = rep->rep_gen + 1;
             /*
              * There could have been any number of failed
              * elections, so jump the gen if we need to now.
              */
-            if (rep->egen > rep->gen)
+            if (rep->egen > rep->rep_gen)
                 new_gen = rep->egen;
             SET_GEN(new_gen);
             /*
@@ -627,16 +627,16 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
                  */
                 RPRINT(env, (env, DB_VERB_REP_MISC,
                              "Appointed new master while running in-memory replication."));
-            if (rep->egen <= rep->gen)
-                rep->egen = rep->gen + 1;
-            RPRINT(env, (env, DB_VERB_REP_MISC, "New master gen %lu, egen %lu", (unsigned long)rep->gen,
+            if (rep->egen <= rep->rep_gen)
+                rep->egen = rep->rep_gen + 1;
+            RPRINT(env, (env, DB_VERB_REP_MISC, "New master gen %lu, egen %lu", (unsigned long)rep->rep_gen,
                          (unsigned long)rep->egen));
             /*
              * If not running in-memory replication, write
              * gen file.
              */
             if (!fld_isset(rep->config, REP_C_INMEM) &&
-                (ret = __rep_write_gen(env, rep, rep->gen)) != 0)
+                (ret = __rep_write_gen(env, rep, rep->rep_gen)) != 0)
                 goto errunlock;
         }
         /*
@@ -685,7 +685,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             if (ret != 0)
                 goto errunlock;
         }
-        rep->master_id = rep->eid;
+        rep->rep_master_id = rep->eid;
         STAT_INC(env, rep, master_change, rep->stat.st_master_changes, rep->eid);
 
 #ifndef NDEBUG
@@ -722,7 +722,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          */
         f_set(&rep->flags, REP_F_MASTER | REP_F_GROUP_ESTD | REP_F_NIMDBS_LOADED);
         /* Master cannot be in internal init. */
-        rep->sync_state = SYNC_OFF;
+        rep->rep_sync_state = SYNC_OFF;
 
         /*
          * We're master.  Set the versions to the current ones.
@@ -809,7 +809,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         /*
          * Start a non-client as a client.
          */
-        rep->master_id = DB_EID_INVALID;
+        rep->rep_master_id = DB_EID_INVALID;
         /*
          * A non-client should not have been participating in an
          * election, so most election flags should be off.  The TALLY
@@ -823,7 +823,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * set and should not be in internal init.
          */
         DB_ASSERT(env, !f_isset(rep->flags, REP_F_ABBREVIATED | REP_F_DELAY | REP_F_NEWFILE));
-        DB_ASSERT(env, rep->sync_state == SYNC_OFF);
+        DB_ASSERT(env, rep->rep_sync_state == SYNC_OFF);
 
         ret = __log_get_oldversion(env, &oldvers);
         if (ret != 0)
@@ -1012,7 +1012,7 @@ static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
         goto err;
 
     key.version = REP_LSN_HISTORY_FMT_VERSION;
-    key.gen = rep->gen;
+    key.gen = rep->rep_gen;
     __rep_lsn_hist_key_marshal(env, &key, key_buf);
 
     data.envid = renv->envid;
@@ -2181,7 +2181,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
-    master = rep->master_id;
+    master = rep->rep_master_id;
     if (master == DB_EID_INVALID) {
         REP_SYSTEM_UNLOCK(env);
         (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
@@ -2220,11 +2220,11 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * __rep_new_master delayed sending.
      */
     if (lsn_is_zero(lsn)) {
-        DB_ASSERT(env, rep->sync_state == SYNC_UPDATE);
+        DB_ASSERT(env, rep->rep_sync_state == SYNC_UPDATE);
         type = REP_UPDATE_REQ;
         repflags = 0;
     } else {
-        DB_ASSERT(env, rep->sync_state == SYNC_VERIFY);
+        DB_ASSERT(env, rep->rep_sync_state == SYNC_VERIFY);
         type = REP_VERIFY_REQ;
         repflags = DB_REP_ANYWHERE;
     }
@@ -2427,7 +2427,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
     REP *rep = db_rep->region;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
-    uint32_t gen = rep->gen;
+    uint32_t gen = rep->rep_gen;
     DB_TXN *txn = NULL;
     DBC *dbc = NULL;
 
@@ -2641,7 +2641,7 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
     /* Simply return cached info, if we already have it. */
     uint32_t desired_gen = flags == DB_SET ? gen : gen + 1;
     REP_SYSTEM_LOCK(env);
-    if (rep->gen == desired_gen && !lsn_is_zero(rep->gen_base_lsn)) {
+    if (rep->rep_gen == desired_gen && !lsn_is_zero(rep->gen_base_lsn)) {
         gen_infop->lsn = rep->gen_base_lsn;
         gen_infop->envid = rep->master_envid;
         goto unlock;
@@ -2719,7 +2719,7 @@ retry:
     ret = __rep_lsn_hist_data_unmarshal(env, gen_infop, data_buf, __REP_LSN_HIST_DATA_SIZE, NULL);
 
     REP_SYSTEM_LOCK(env);
-    if (rep->gen == key.gen) {
+    if (rep->rep_gen == key.gen) {
         rep->gen_base_lsn = gen_infop->lsn;
         rep->master_envid = gen_infop->envid;
     }

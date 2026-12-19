@@ -209,7 +209,7 @@ static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    if (rep->master_id == db_rep->self_eid && rep->heartbeat_frequency > 0) {
+    if (rep->rep_master_id == db_rep->self_eid && rep->heartbeat_frequency > 0) {
         t = db_rep->last_bcast;
         timespec_add_timeout(&t, rep->heartbeat_frequency);
         my_action = __repmgr_send_heartbeat;
@@ -264,7 +264,7 @@ static int __repmgr_send_heartbeat(ENV *env)
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
-    permlsn.generation = rep->gen;
+    permlsn.generation = rep->rep_gen;
     ret = __rep_get_maxpermlsn(env, &permlsn.lsn);
     if (ret != 0)
         return ret;
@@ -281,7 +281,7 @@ REPMGR_SITE *__repmgr_connected_master(ENV *env)
 {
 
     DB_REP *db_rep = env->env_rep_handle;
-    int master_id = db_rep->region->master_id;
+    int master_id = db_rep->region->rep_master_id;
 
     if (!IS_KNOWN_REMOTE_SITE(master_id))
         return NULL;
@@ -1728,7 +1728,7 @@ static int record_permlsn(ENV *env, REPMGR_CONNECTION *conn)
     }
 
     /* Ignore stale acks. */
-    uint32_t gen = db_rep->region->gen;
+    uint32_t gen = db_rep->region->rep_gen;
     if (ackp->generation < gen) {
         VPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "ignoring stale ack (%lu<%lu), from %s",
@@ -1781,7 +1781,7 @@ static void check_min_log_file(ENV *env)
      */
     FOR_EACH_REMOTE_SITE_INDEX(eid)
     {
-        if (eid == rep->master_id)
+        if (eid == rep->rep_master_id)
             continue;
         site = SITE_FROM_EID(eid);
         if (site->state == SITE_CONNECTED &&

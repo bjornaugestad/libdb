@@ -450,7 +450,7 @@ int __dbreg_revoke_id(struct db *dbp, int have_lock, int32_t force_id)
      */
     DB_REP *db_rep = env->env_rep_handle;
     int push = (!f_isset(dbp->flags, DB_AM_RECOVER) || env_is_recovering(env)) &&
-           (!env_rep_on(env) || ((REP *)db_rep->region)->gen == dbp->fid_gen);
+           (!env_rep_on(env) || ((REP *)db_rep->region)->rep_gen == dbp->fid_gen);
 
     return (__dbreg_revoke_id_int(dbp->env, dbp->log_filename, have_lock, push, force_id));
 }

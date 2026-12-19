@@ -120,7 +120,7 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
             if ((ret = __repmgr_permlsn_unmarshal(env, &permlsn, msg->v.repmsg.control.data,
                                                   msg->v.repmsg.control.size, NULL)) != 0)
                 ret = DB_REP_UNAVAIL;
-            else if (rep->master_id == db_rep->self_eid) {
+            else if (rep->rep_master_id == db_rep->self_eid) {
                 /*
                  * If a master receives a heartbeat, there
                  * may be a dupmaster.  Resend latest log
@@ -290,7 +290,7 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
      * Save initial generation number, in case it changes in a close race
      * with a NEWMASTER.
      */
-    generation = rep->gen;
+    generation = rep->rep_gen;
 
     ret = 0;
     switch (t_ret = __rep_process_message_int(env, control, rec, eid, &lsn)) {
@@ -427,7 +427,7 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
     ret = 0;
-    master = rep->master_id;
+    master = rep->rep_master_id;
     LOCK_MUTEX(db_rep->mutex);
 
     /*
@@ -1349,7 +1349,7 @@ int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
          * can't promise to hold the master role for the caller: we've
          * lost a close race.
          */
-        if (rep->master_id != db_rep->self_eid || db_rep->client_intent)
+        if (rep->rep_master_id != db_rep->self_eid || db_rep->client_intent)
             ret = DB_REP_UNAVAIL;
         else
             db_rep->gmdb_busy = TRUE;
@@ -1395,17 +1395,17 @@ static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
-    if (IS_KNOWN_REMOTE_SITE(rep->master_id)) {
+    if (IS_KNOWN_REMOTE_SITE(rep->rep_master_id)) {
         msg_type = REPMGR_GM_FORWARD;
         LOCK_MUTEX(db_rep->mutex);
-        addr = SITE_FROM_EID(rep->master_id)->net_addr;
+        addr = SITE_FROM_EID(rep->rep_master_id)->net_addr;
         UNLOCK_MUTEX(db_rep->mutex);
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Forwarding request to master %s",
                      __repmgr_format_addr_loc(&addr, site_string)));
         fwd.host.data = addr.host;
         fwd.host.size = (uint32_t)strlen(fwd.host.data) + 1;
         fwd.port = addr.port;
-        fwd.gen = rep->mgen;
+        fwd.gen = rep->rep_mgen;
         ret = __repmgr_gm_fwd_marshal(env, &fwd, buf, sizeof(buf), &len);
         DB_ASSERT(env, ret == 0);
     } else {

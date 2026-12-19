@@ -121,9 +121,9 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  */
 #define RECOVERING_LOG_SKIP                                                                        \
     do {                                                                                           \
-        if (f_isset((rep)->flags, REP_F_DELAY) || rep->master_id == DB_EID_INVALID ||                       \
+        if (f_isset((rep)->flags, REP_F_DELAY) || rep->rep_master_id == DB_EID_INVALID ||                       \
             (recovering &&                                                                         \
-             (rep->sync_state != SYNC_LOG || log_compare(&rp->lsn, &rep->last_lsn) >= 0))) {       \
+             (rep->rep_sync_state != SYNC_LOG || log_compare(&rp->lsn, &rep->last_lsn) >= 0))) {       \
             /* Not holding region mutex, may miscount */                                           \
             STAT(rep->stat.st_msgs_recover++);                                                     \
             ret = __rep_skip_msg(env, rep, eid, rp->rectype);                                      \
@@ -370,8 +370,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         goto out;
     }
     rep->msg_th++;
-    gen = rep->gen;
-    master_id = rep->master_id;
+    gen = rep->rep_gen;
+    master_id = rep->rep_master_id;
     recovering = IS_REP_RECOVERING(rep);
     savetime = renv->rep_timestamp;
 
@@ -440,7 +440,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
             REP_SYSTEM_LOCK(env);
             RPRINT(env, (env, DB_VERB_REP_MSGS, "Updating gen from %lu to %lu", (unsigned long)gen,
                          (unsigned long)rp->gen));
-            rep->master_id = DB_EID_INVALID;
+            rep->rep_master_id = DB_EID_INVALID;
             gen = rp->gen;
             SET_GEN(gen);
             /*
@@ -585,7 +585,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         /*
          * Clean up any internal init that was in progress.
          */
-        if (eid == rep->master_id) {
+        if (eid == rep->rep_master_id) {
             REP_SYSTEM_LOCK(env);
             /*
              * If we're already locking out messages, give up.
@@ -634,7 +634,7 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
              * Restart internal init, setting UPDATE flag and
              * zeroing applicable LSNs.
              */
-            rep->sync_state = SYNC_UPDATE;
+            rep->rep_sync_state = SYNC_UPDATE;
             lsn_set_zero(&rep->first_lsn);
             lsn_set_zero(&rep->ckp_lsn);
             REP_SYSTEM_UNLOCK(env);
@@ -706,8 +706,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
              * master_id invalid and cleaning up any internal
              * init that was in progress.
              */
-            if (eid == rep->master_id) {
-                rep->master_id = DB_EID_INVALID;
+            if (eid == rep->rep_master_id) {
+                rep->rep_master_id = DB_EID_INVALID;
 
                 /*
                  * Already locking out messages, must be
@@ -791,8 +791,8 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         if (f_isset(rep->flags, REP_F_CLIENT) && rp->gen < gen) {
             REP_SYSTEM_LOCK(env);
             egen_arg.egen = rep->egen;
-            if (eid == rep->master_id)
-                rep->master_id = DB_EID_INVALID;
+            if (eid == rep->rep_master_id)
+                rep->rep_master_id = DB_EID_INVALID;
             REP_SYSTEM_UNLOCK(env);
             if (rep->version < DB_REPVERSION_47)
                 dbt_init(&data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
@@ -1056,7 +1056,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
     LOG *lp = dblp->reginfo.primary;
     newfile_seen = 0;
     REP_SYSTEM_LOCK(env);
-    if (rep->sync_state == SYNC_LOG && log_compare(&lp->ready_lsn, &rep->first_lsn) < 0)
+    if (rep->rep_sync_state == SYNC_LOG && log_compare(&lp->ready_lsn, &rep->first_lsn) < 0)
         lp->ready_lsn = rep->first_lsn;
     cmp = log_compare(&rp->lsn, &lp->ready_lsn);
     /*
@@ -1288,7 +1288,7 @@ err: /*
      * this point.
      */
     REP_SYSTEM_LOCK(env);
-    if (ret == 0 && rep->sync_state == SYNC_LOG && !lsn_is_zero(rep->last_lsn) &&
+    if (ret == 0 && rep->rep_sync_state == SYNC_LOG && !lsn_is_zero(rep->last_lsn) &&
         log_compare(&lp->ready_lsn, &rep->last_lsn) >= 0) {
         *last_lsnp = max_lsn;
         lsn_set_zero(&rep->last_lsn);
@@ -1306,7 +1306,7 @@ err: /*
                      rep->apply_th, (unsigned long)lp->ready_lsn.file, (unsigned long)lp->ready_lsn.offset));
     }
 
-    if (ret == 0 && rep->sync_state != SYNC_LOG && !lsn_is_zero(max_lsn)) {
+    if (ret == 0 && rep->rep_sync_state != SYNC_LOG && !lsn_is_zero(max_lsn)) {
         if (ret_lsnp != NULL)
             *ret_lsnp = max_lsn;
         ret = DB_REP_ISPERM;
@@ -1325,12 +1325,12 @@ err: /*
      * "ret" value) implies we actually processed the record.
      */
     if ((ret == 0 || ret == DB_REP_ISPERM) && rep->stat.st_startup_complete == 0 &&
-        rep->sync_state != SYNC_LOG &&
+        rep->rep_sync_state != SYNC_LOG &&
         ((cmp <= 0 && f_isset(rp->flags, REPCTL_LOG_END)) || (cmp == 0 && !f_isset(rp->flags, REPCTL_RESEND)))) {
         rep->stat.st_startup_complete = 1;
         event = 1;
-        gen = rep->gen;
-        master = rep->master_id;
+        gen = rep->rep_gen;
+        master = rep->rep_master_id;
     }
     REP_SYSTEM_UNLOCK(env);
     /*
@@ -1405,7 +1405,7 @@ out:
                      (unsigned long)last_lsnp->file, (unsigned long)last_lsnp->offset, cmp));
         break;
     case DB_REP_NOTPERM:
-        if (rep->sync_state != SYNC_LOG && !lsn_is_zero(max_lsn) && ret_lsnp != NULL)
+        if (rep->rep_sync_state != SYNC_LOG && !lsn_is_zero(max_lsn) && ret_lsnp != NULL)
             *ret_lsnp = max_lsn;
 
         VPRINT(env, (env, DB_VERB_REP_MSGS, "Returning NOTPERM [%lu][%lu], cmp = %d",
@@ -1895,7 +1895,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
          * points to a real log record, rather than the "dead space" at
          * the end of the file that the NEWFILE msg normally points to.
          */
-        if (rep->sync_state == SYNC_LOG) {
+        if (rep->rep_sync_state == SYNC_LOG) {
             ret = __log_cursor(env, &logc);
             if (ret != 0)
                 return ret;
@@ -1929,12 +1929,12 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
      * are added to the bookkeeping database because ready_lsn is not yet
      * updated to point after the checkpoint record.
      */
-    if (rectype != DB___txn_ckp || rep->sync_state == SYNC_LOG) {
+    if (rectype != DB___txn_ckp || rep->rep_sync_state == SYNC_LOG) {
         ret = __log_rep_put(env, &rp->lsn, rec, 0);
         if (ret != 0)
             return ret;
         STAT(rep->stat.st_log_records++);
-        if (rep->sync_state == SYNC_LOG) {
+        if (rep->rep_sync_state == SYNC_LOG) {
             *ret_lsnp = rp->lsn;
             goto out;
         }
@@ -2097,7 +2097,7 @@ int __rep_resend_req(ENV *env, int rereq)
     uint32_t sendflags = 0;
 
     uint32_t repflags = rep->flags;
-    repsync_t sync_state = rep->sync_state;
+    repsync_t sync_state = rep->rep_sync_state;
     /*
      * If we are delayed we do not rerequest anything.
      */
@@ -2134,7 +2134,7 @@ int __rep_resend_req(ENV *env, int rereq)
     }
 
     if (msgtype != REP_INVALID) {
-        master = rep->master_id;
+        master = rep->rep_master_id;
         if (master == DB_EID_INVALID)
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
         else
@@ -2211,9 +2211,9 @@ static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
          * to client), then send a rerequest back to the sender so
          * the sender can rerequest it elsewhere, if we are a client.
          */
-        if (rep->master_id == DB_EID_INVALID) /* Case 1. */
+        if (rep->rep_master_id == DB_EID_INVALID) /* Case 1. */
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
-        else if (eid == rep->master_id) /* Case 2. */
+        else if (eid == rep->rep_master_id) /* Case 2. */
             ret = __rep_resend_req(env, 0);
         else if (f_isset(rep->flags, REP_F_CLIENT)) /* Case 3. */
             (void)__rep_send_message(env, eid, REP_REREQUEST, NULL, NULL, 0, 0);
@@ -2248,7 +2248,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
      * Check if we are okay to proceed with this operation.  If not,
      * do not rerequest anything.
      */
-    if (!f_isset(rep->flags, REP_F_CLIENT) || rep->master_id == DB_EID_INVALID || gen != rep->gen ||
+    if (!f_isset(rep->flags, REP_F_CLIENT) || rep->rep_master_id == DB_EID_INVALID || gen != rep->rep_gen ||
         fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG)) {
         REP_SYSTEM_UNLOCK(env);
         if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
@@ -2258,7 +2258,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
          * itself so that this client will synchronize with the
          * master's later generation.
          */
-        if (gen > rep->gen && __rep_check_doreq(env, rep))
+        if (gen > rep->rep_gen && __rep_check_doreq(env, rep))
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
         goto out;
     }
@@ -2276,7 +2276,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
     if ((do_req = __rep_check_doreq(env, rep))) {
         /* Check for interior or tail page gap. */
         REP_SYSTEM_LOCK(env);
-        if (rep->sync_state == SYNC_PAGE && rep->curinfo_off != INVALID_ROFF) {
+        if (rep->rep_sync_state == SYNC_PAGE && rep->curinfo_off != INVALID_ROFF) {
             GET_CURINFO(rep, infop, curinfo);
             has_page_gap = rep->waiting_pg != PGNO_INVALID || rep->ready_pg <= curinfo->max_pgno;
         }
@@ -2291,7 +2291,7 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
          * it yet.  If the needed LSN is at this LSN, it
          * means we are missing the last record we need.
          */
-        if (rep->sync_state == SYNC_LOG)
+        if (rep->rep_sync_state == SYNC_LOG)
             end_lsn = &rep->last_lsn;
         else
             end_lsn = master_perm_lsn;
@@ -2305,8 +2305,8 @@ int __rep_check_missing(ENV *env, uint32_t gen, DB_LSN *master_perm_lsn)
      * UPDATE_REQ or VERIFY_REQ, or we are in SYNC_LOG to keep
      * requesting to the current known end of the log.
      */
-    do_req = do_req && (has_log_gap || has_page_gap || rep->sync_state == SYNC_LOG ||
-                        rep->sync_state == SYNC_UPDATE || rep->sync_state == SYNC_VERIFY);
+    do_req = do_req && (has_log_gap || has_page_gap || rep->rep_sync_state == SYNC_LOG ||
+                        rep->rep_sync_state == SYNC_UPDATE || rep->rep_sync_state == SYNC_VERIFY);
     /*
      * Determines request type from current replication
      * state and resends request.  The request may have
