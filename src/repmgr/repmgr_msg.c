@@ -314,7 +314,7 @@ static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
          * code.
          */
         if ((ret = __repmgr_become_client(env)) == 0 &&
-            fld_isset(rep->config, REP_C_LEASE | REP_C_ELECTIONS) == REP_C_ELECTIONS) {
+            fld_isset(rep->rep_config, REP_C_LEASE | REP_C_ELECTIONS) == REP_C_ELECTIONS) {
             LOCK_MUTEX(db_rep->mutex);
             ret = __repmgr_init_election(env, ELECT_F_IMMED);
             UNLOCK_MUTEX(db_rep->mutex);
@@ -450,8 +450,8 @@ static int send_permlsn(ENV *env, uint32_t generation, DB_LSN *lsn)
          * Use master's ack policy if we know it; use our own if the
          * master is too old (down-rev) to have told us its policy.
          */
-        policy = site->ack_policy > 0 ? site->ack_policy : rep->perm_policy;
-        if (policy == DB_REPMGR_ACKS_NONE || (IS_PEER_POLICY(policy) && rep->priority == 0))
+        policy = site->ack_policy > 0 ? site->ack_policy : rep->rep_perm_policy;
+        if (policy == DB_REPMGR_ACKS_NONE || (IS_PEER_POLICY(policy) && rep->rep_priority == 0))
             ack = FALSE;
         else
             ack = TRUE;

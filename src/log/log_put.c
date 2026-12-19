@@ -232,7 +232,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
          * If we're doing bulk processing put it in the bulk buffer.
          */
         ret = 0;
-        if (fld_isset(rep->config, REP_C_BULK)) {
+        if (fld_isset(rep->rep_config, REP_C_BULK)) {
             /*
              * Bulk could have been turned on by another process.
              * If so, set the address into the bulk region now.
@@ -249,7 +249,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
             bulk.flagsp = &lp->bulk_flags;
             ret = __rep_bulk_message(env, &bulk, NULL, &lsn, udbt, ctlflags);
         }
-        if (!fld_isset(rep->config, REP_C_BULK) || ret == DB_REP_BULKOVF) {
+        if (!fld_isset(rep->rep_config, REP_C_BULK) || ret == DB_REP_BULKOVF) {
             /*
              * Then send the log record itself on to our clients.
              */

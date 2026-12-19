@@ -292,8 +292,8 @@ do_ckp:
      */
 #ifndef CONFIG_TEST
     if (env_logging_on(env) && IS_REP_MASTER(env) && env->env_rep_handle->send != NULL &&
-        !flags_isset(flags, DB_CKP_INTERNAL) && env->env_rep_handle->region->chkpt_delay != 0)
-        __os_yield(env, 0, env->env_rep_handle->region->chkpt_delay);
+        !flags_isset(flags, DB_CKP_INTERNAL) && env->env_rep_handle->region->rep_chkpt_delay != 0)
+        __os_yield(env, 0, env->env_rep_handle->region->rep_chkpt_delay);
 #endif
 
     /*

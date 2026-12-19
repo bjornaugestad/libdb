@@ -222,16 +222,16 @@ typedef enum {
 } repdb_t;
 
 /* Macros to lock/unlock the replication region as a whole. */
-#define REP_SYSTEM_LOCK(env) do { if (((env)->env_rep_handle->region->mtx_region) != MUTEX_INVALID && mutex_lock(env, (env)->env_rep_handle->region->mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
-#define REP_SYSTEM_UNLOCK(env) do { if (((env)->env_rep_handle->region->mtx_region) != MUTEX_INVALID && mutex_unlock(env, (env)->env_rep_handle->region->mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
+#define REP_SYSTEM_LOCK(env) do { if (((env)->env_rep_handle->region->rep_mtx_region) != MUTEX_INVALID && mutex_lock(env, (env)->env_rep_handle->region->rep_mtx_region, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define REP_SYSTEM_UNLOCK(env) do { if (((env)->env_rep_handle->region->rep_mtx_region) != MUTEX_INVALID && mutex_unlock(env, (env)->env_rep_handle->region->rep_mtx_region) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * Macros for manipulating the event synchronization.  We use a separate mutex
  * so that an application's call-back function can be invoked without locking
  * the whole region.
  */
-#define REP_EVENT_LOCK(env) do { if (((env)->env_rep_handle->region->mtx_event) != MUTEX_INVALID && mutex_lock(env, (env)->env_rep_handle->region->mtx_event, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
-#define REP_EVENT_UNLOCK(env) do { if (((env)->env_rep_handle->region->mtx_event) != MUTEX_INVALID && mutex_unlock(env, (env)->env_rep_handle->region->mtx_event) != 0) return DB_RUNRECOVERY; } while (0)
+#define REP_EVENT_LOCK(env) do { if (((env)->env_rep_handle->region->rep_mtx_event) != MUTEX_INVALID && mutex_lock(env, (env)->env_rep_handle->region->rep_mtx_event, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0)
+#define REP_EVENT_UNLOCK(env) do { if (((env)->env_rep_handle->region->rep_mtx_event) != MUTEX_INVALID && mutex_unlock(env, (env)->env_rep_handle->region->rep_mtx_event) != 0) return DB_RUNRECOVERY; } while (0)
 
 /*
  * Synchronization states
@@ -364,52 +364,52 @@ static inline void rep_statistics_init(struct rep_statistics *s)
  * Shared replication structure.
  */
 typedef struct __rep {       /* SHARED */
-    db_mutex_t mtx_region;   /* Region mutex. */
-    db_mutex_t mtx_clientdb; /* Client database mutex. */
-    db_mutex_t mtx_ckp;      /* Checkpoint mutex. */
-    db_mutex_t mtx_diag;     /* Diagnostic message mutex. */
-    db_mutex_t mtx_repstart; /* Role change mutex. */
-    int diag_index;          /* Diagnostic file index. */
-    off_t diag_off;          /* Diagnostic message offset. */
-    roff_t lease_off;        /* Offset of the lease table. */
-    roff_t tally_off;        /* Offset of the tally region. */
-    roff_t v2tally_off;      /* Offset of the vote2 tally region. */
-    int eid;                 /* Environment id. */
+    db_mutex_t rep_mtx_region;   /* Region mutex. */
+    db_mutex_t rep_mtx_clientdb; /* Client database mutex. */
+    db_mutex_t rep_mtx_ckp;      /* Checkpoint mutex. */
+    db_mutex_t rep_mtx_diag;     /* Diagnostic message mutex. */
+    db_mutex_t rep_mtx_repstart; /* Role change mutex. */
+    int rep_diag_index;          /* Diagnostic file index. */
+    off_t rep_diag_off;          /* Diagnostic message offset. */
+    roff_t rep_lease_off;        /* Offset of the lease table. */
+    roff_t rep_tally_off;        /* Offset of the tally region. */
+    roff_t rep_v2tally_off;      /* Offset of the vote2 tally region. */
+    int rep_eid;                 /* Environment id. */
     int rep_master_id;           /* ID of the master site. */
-    uint32_t version;        /* Current replication version. */
-    uint32_t egen;           /* Replication election generation. */
-    uint32_t spent_egen;     /* Egen satisfied by rep_elect call. */
+    uint32_t rep_version;        /* Current replication version. */
+    uint32_t rep_egen;           /* Replication election generation. */
+    uint32_t rep_spent_egen;     /* Egen satisfied by rep_elect call. */
     uint32_t rep_gen;            /* Replication generation number. */
     uint32_t rep_mgen;           /* Master gen seen by client. */
-    uint32_t asites;         /* Space allocated for sites. */
-    uint32_t nsites;         /* Number of sites in group. */
-    uint32_t nvotes;         /* Number of votes needed. */
-    uint32_t priority;       /* My priority in an election. */
-    uint32_t config_nsites;
+    uint32_t rep_asites;         /* Space allocated for sites. */
+    uint32_t rep_nsites;         /* Number of sites in group. */
+    uint32_t rep_nvotes;         /* Number of votes needed. */
+    uint32_t rep_priority;       /* My priority in an election. */
+    uint32_t rep_config_nsites;
 
-    db_timeout_t elect_timeout; /* Normal/full election timeouts. */
-    db_timeout_t full_elect_timeout;
+    db_timeout_t rep_elect_timeout; /* Normal/full election timeouts. */
+    db_timeout_t rep_full_elect_timeout;
 
-    db_timeout_t chkpt_delay; /* Master checkpoint delay. */
+    db_timeout_t rep_chkpt_delay; /* Master checkpoint delay. */
 
 #define REP_DEFAULT_THROTTLE (10 * MEGABYTE) /* Default value is < 1Gig. */
-    uint32_t gbytes;                         /* Limit on data sent in single... */
-    uint32_t bytes;                          /* __rep_process_message call. */
+    uint32_t rep_gbytes;                         /* Limit on data sent in single... */
+    uint32_t rep_bytes;                          /* __rep_process_message call. */
 #define DB_REP_REQUEST_GAP 40000             /* 40 msecs */
 #define DB_REP_MAX_GAP 1280000               /* 1.28 seconds */
-    struct timespec request_gap;                 /* Minimum time to wait before we
+    struct timespec rep_request_gap;                 /* Minimum time to wait before we
                      * request a missing log record. */
-    struct timespec max_gap;                     /* Maximum time to wait before
+    struct timespec rep_max_gap;                     /* Maximum time to wait before
                      * requesting a missing log record. */
     /* Status change information */
-    uint32_t apply_th;   /* Number of callers in rep_apply. */
-    uint32_t arch_th;    /* Number of callers in log_archive. */
-    uint32_t elect_th;   /* Elect threads in lock-out. */
-    uint32_t msg_th;     /* Number of callers in rep_proc_msg.*/
-    uint32_t handle_cnt; /* Count of handles in library. */
-    uint32_t op_cnt;     /* Multi-step operation count.*/
-    DB_LSN ckp_lsn;      /* LSN for syncing a checkpoint. */
-    DB_LSN max_prep_lsn; /* Max LSN of txn_prepare record. */
+    uint32_t rep_apply_th;   /* Number of callers in rep_apply. */
+    uint32_t rep_arch_th;    /* Number of callers in log_archive. */
+    uint32_t rep_elect_th;   /* Elect threads in lock-out. */
+    uint32_t rep_msg_th;     /* Number of callers in rep_proc_msg.*/
+    uint32_t rep_handle_cnt; /* Count of handles in library. */
+    uint32_t rep_op_cnt;     /* Multi-step operation count.*/
+    DB_LSN rep_ckp_lsn;      /* LSN for syncing a checkpoint. */
+    DB_LSN rep_max_prep_lsn; /* Max LSN of txn_prepare record. */
 
     /*
      * Event notification synchronization: the mtx_event and associate
@@ -418,65 +418,65 @@ typedef struct __rep {       /* SHARED */
      * thread scheduling gets, the application sees a sensible, orderly
      * progression of events.
      */
-    db_mutex_t mtx_event; /* Serializes event notification. */
+    db_mutex_t rep_mtx_event; /* Serializes event notification. */
     /*
      * Latest generation whose NEWMASTER event the application has been
      * notified of.  Also serves to force STARTUPDONE to occur after
      * NEWMASTER.
      */
-    uint32_t newmaster_event_gen;
+    uint32_t rep_newmaster_event_gen;
     /*
      * Latest local victory of an election that the application has been
      * notified of, expressed as the election generation number.  This
      * ensures we notify the application exactly once when it wins an
      * election.
      */
-    uint32_t notified_egen;
+    uint32_t rep_notified_egen;
 
     /* Internal init information. */
-    uint32_t nfiles;      /* Number of files we have info on. */
-    uint32_t curfile;     /* Cur file we're getting (0-based). */
-    roff_t originfo_off;  /* Offset of original file info. */
-    uint32_t infolen;     /* Remaining length file info buffer. */
-    uint32_t originfolen; /* Original length file info buffer. */
-    uint32_t infoversion; /* Original file info version. */
-    DB_LSN first_lsn;     /* Earliest LSN we need. */
-    uint32_t first_vers;  /* Log version of first log file. */
-    DB_LSN last_lsn;      /* Latest LSN we need. */
+    uint32_t rep_nfiles;      /* Number of files we have info on. */
+    uint32_t rep_curfile;     /* Cur file we're getting (0-based). */
+    roff_t rep_originfo_off;  /* Offset of original file info. */
+    uint32_t rep_infolen;     /* Remaining length file info buffer. */
+    uint32_t rep_originfolen; /* Original length file info buffer. */
+    uint32_t rep_infoversion; /* Original file info version. */
+    DB_LSN rep_first_lsn;     /* Earliest LSN we need. */
+    uint32_t rep_first_vers;  /* Log version of first log file. */
+    DB_LSN rep_last_lsn;      /* Latest LSN we need. */
     /* These are protected by mtx_clientdb. */
-    struct timespec last_pg_ts; /* Last page stored timestamp. */
-    db_pgno_t ready_pg;     /* Next pg expected. */
-    db_pgno_t waiting_pg;   /* First pg after gap. */
-    db_pgno_t max_wait_pg;  /* Maximum pg requested. */
-    uint32_t npages;        /* Num of pages rcvd for this file. */
-    roff_t curinfo_off;     /* Offset of current file info. */
+    struct timespec rep_last_pg_ts; /* Last page stored timestamp. */
+    db_pgno_t rep_ready_pg;     /* Next pg expected. */
+    db_pgno_t rep_waiting_pg;   /* First pg after gap. */
+    db_pgno_t rep_max_wait_pg;  /* Maximum pg requested. */
+    uint32_t rep_npages;        /* Num of pages rcvd for this file. */
+    roff_t rep_curinfo_off;     /* Offset of current file info. */
     /* Always access with GET_CURINFO(). */
 
     /* Vote tallying information. */
-    uint32_t sites;        /* Sites heard from. */
-    int winner;            /* Current winner EID. */
-    uint32_t w_priority;   /* Winner priority. */
-    uint32_t w_gen;        /* Winner generation. */
-    uint32_t w_datagen;    /* Winner data generation. */
-    DB_LSN w_lsn;          /* Winner LSN. */
-    uint32_t w_tiebreaker; /* Winner tiebreaking value. */
-    uint32_t votes;        /* Number of votes for this site. */
+    uint32_t rep_sites;        /* Sites heard from. */
+    int rep_winner;            /* Current winner EID. */
+    uint32_t rep_w_priority;   /* Winner priority. */
+    uint32_t rep_w_gen;        /* Winner generation. */
+    uint32_t rep_w_datagen;    /* Winner data generation. */
+    DB_LSN rep_w_lsn;          /* Winner LSN. */
+    uint32_t rep_w_tiebreaker; /* Winner tiebreaking value. */
+    uint32_t rep_votes;        /* Number of votes for this site. */
 
-    VOTE1_CONTENT vote1; /* Valid until rep->egen changes. */
+    VOTE1_CONTENT rep_vote1; /* Valid until rep->egen changes. */
 
-    struct timespec etime; /* Election start timestamp. */
-    int full_elect;    /* Is current election a "full" one? */
+    struct timespec rep_etime; /* Election start timestamp. */
+    int rep_full_elect;    /* Is current election a "full" one? */
 
     /* Leases. */
-    db_timeout_t lease_timeout; /* Lease timeout. */
-    struct timespec lease_duration; /* Lease timeout with clock skew. */
-    uint32_t clock_skew;        /* Clock skew. */
-    uint32_t clock_base;        /* Clock scale factor base. */
-    struct timespec grant_expire;   /* Local grant expiration time. */
+    db_timeout_t rep_lease_timeout; /* Lease timeout. */
+    struct timespec rep_lease_duration; /* Lease timeout with clock skew. */
+    uint32_t rep_clock_skew;        /* Clock skew. */
+    uint32_t rep_clock_base;        /* Clock scale factor base. */
+    struct timespec rep_grant_expire;   /* Local grant expiration time. */
 
     /* Cached LSN history, matching current gen. */
-    DB_LSN gen_base_lsn;   /* Base LSN of current generation. */
-    uint32_t master_envid; /* Current master's "unique" env ID. */
+    DB_LSN rep_gen_base_lsn;   /* Base LSN of current generation. */
+    uint32_t rep_master_envid; /* Current master's "unique" env ID. */
 
     SH_TAILQ_HEAD(__wait) waiters;       /* List of threads in txn_applied(). */
     SH_TAILQ_HEAD(__wfree) free_waiters; /* Free list of waiter structs. */
@@ -485,28 +485,28 @@ typedef struct __rep {       /* SHARED */
     /*
      * Replication Framework (repmgr) shared config information.
      */
-    db_mutex_t mtx_repmgr; /* Region mutex. */
-    roff_t siteinfo_off;   /* Offset of site array region. */
-    unsigned int site_cnt;        /* Array slots in use. */
-    unsigned int site_max;        /* Total array slots allocated. */
-    int self_eid;          /* Where to find the local site. */
-    unsigned int siteinfo_seq;    /* Number of updates to this info. */
-    uint32_t min_log_file; /* Earliest log needed by repgroup. */
+    db_mutex_t rep_mtx_repmgr; /* Region mutex. */
+    roff_t rep_siteinfo_off;   /* Offset of site array region. */
+    unsigned int rep_site_cnt;        /* Array slots in use. */
+    unsigned int rep_site_max;        /* Total array slots allocated. */
+    int rep_self_eid;          /* Where to find the local site. */
+    unsigned int rep_siteinfo_seq;    /* Number of updates to this info. */
+    uint32_t rep_min_log_file; /* Earliest log needed by repgroup. */
 
-    pid_t listener;
+    pid_t rep_listener;
 
-    int perm_policy;
-    db_timeout_t ack_timeout;
-    db_timeout_t election_retry_wait;
-    db_timeout_t connection_retry_wait;
-    db_timeout_t heartbeat_frequency; /* Max period between msgs. */
-    db_timeout_t heartbeat_monitor_timeout;
+    int rep_perm_policy;
+    db_timeout_t rep_ack_timeout;
+    db_timeout_t rep_election_retry_wait;
+    db_timeout_t rep_connection_retry_wait;
+    db_timeout_t rep_heartbeat_frequency; /* Max period between msgs. */
+    db_timeout_t rep_heartbeat_monitor_timeout;
 #endif /* HAVE_REPLICATION_THREADS */
 
     /* Statistics. */
-    struct rep_statistics stat;
+    struct rep_statistics rep_stat;
 #if defined(HAVE_REPLICATION_THREADS) && defined(HAVE_STATISTICS)
-    struct db_repmgr_stat mstat;
+    struct db_repmgr_stat deleteme_mstat;
 #endif
 
     /*
@@ -523,14 +523,14 @@ typedef struct __rep {       /* SHARED */
 #define REP_C_INMEM 0x00040        /* In-memory replication. */
 #define REP_C_LEASE 0x00080        /* Leases configured. */
 #define REP_C_NOWAIT 0x00100       /* Immediate error return. */
-    uint32_t config;               /* Configuration flags. */
+    uint32_t rep_config;               /* Configuration flags. */
 
     /* Election. */
 #define REP_E_PHASE0 0x00000001 /* In phase 0 of election. */
 #define REP_E_PHASE1 0x00000002 /* In phase 1 of election. */
 #define REP_E_PHASE2 0x00000004 /* In phase 2 of election. */
 #define REP_E_TALLY 0x00000008  /* Tallied vote before elect. */
-    uint32_t elect_flags;       /* Election flags. */
+    uint32_t rep_elect_flags;       /* Election flags. */
 
     /* Lockout. */
 #define REP_LOCKOUT_API 0x00000001     /* BDB API - handle_cnt. */
@@ -538,7 +538,7 @@ typedef struct __rep {       /* SHARED */
 #define REP_LOCKOUT_ARCHIVE 0x00000004 /* log_archive. */
 #define REP_LOCKOUT_MSG 0x00000008     /* Message process - msg_th. */
 #define REP_LOCKOUT_OP 0x00000010      /* BDB ops txn,curs - op_cnt. */
-    uint32_t lockout_flags;            /* Lockout flags. */
+    uint32_t rep_lockout_flags;            /* Lockout flags. */
 
     /* See above for enumerated sync states. */
     repsync_t rep_sync_state; /* Recovery/synchronization flags. */
@@ -562,7 +562,7 @@ typedef struct __rep {       /* SHARED */
 #define REP_F_SKIPPED_APPLY 0x00001000 /* Skipped applying a record. */
 #define REP_F_START_CALLED 0x00002000  /* Rep_start called. */
 #define REP_F_SYS_DB_OP 0x00004000     /* Operation in progress. */
-    uint32_t flags;
+    uint32_t rep_flags;
 } REP;
 
 /* Information about a thread waiting in txn_applied(). */
@@ -597,9 +597,9 @@ struct __rep_waiter {
  * locked out/set individually because they pertain to different pieces of
  * the BDB API, they are otherwise always checked and cleared together.
  */
-#define ISSET_LOCKOUT_BDB(R) (fld_isset((R)->lockout_flags, (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
+#define ISSET_LOCKOUT_BDB(R) (fld_isset((R)->rep_lockout_flags, (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
 
-#define CLR_LOCKOUT_BDB(R) (fld_clear(&((R)->lockout_flags), (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
+#define CLR_LOCKOUT_BDB(R) (fld_clear(&((R)->rep_lockout_flags), (REP_LOCKOUT_API | REP_LOCKOUT_OP)))
 
 /*
  * Recovery flag mask to easily check any/all recovery bits.  That is
@@ -622,21 +622,21 @@ struct __rep_waiter {
  * master leases and allowing the client to find the master or
  * expire its lease.  However, EPHASE0 is cleared by __rep_elect_done.
  */
-#define IN_ELECTION(R) fld_isset((R)->elect_flags, REP_E_PHASE1 | REP_E_PHASE2)
-#define IN_ELECTION_TALLY(R) fld_isset((R)->elect_flags, REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY)
+#define IN_ELECTION(R) fld_isset((R)->rep_elect_flags, REP_E_PHASE1 | REP_E_PHASE2)
+#define IN_ELECTION_TALLY(R) fld_isset((R)->rep_elect_flags, REP_E_PHASE1 | REP_E_PHASE2 | REP_E_TALLY)
 #define ELECTION_MAJORITY(n) (((n) / 2) + 1)
 
 #define IN_INTERNAL_INIT(R) ((R)->rep_sync_state == SYNC_LOG || (R)->rep_sync_state == SYNC_PAGE)
 
-#define IS_REP_MASTER(env) (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_MASTER))
+#define IS_REP_MASTER(env) (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->rep_flags, REP_F_MASTER))
 
-#define IS_REP_CLIENT(env) (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_CLIENT))
+#define IS_REP_CLIENT(env) (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->rep_flags, REP_F_CLIENT))
 
 #define IS_REP_STARTED(env)                                                                        \
-    (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->flags, REP_F_START_CALLED))
+    (env_rep_on(env) && f_isset((((env)->env_rep_handle->region))->rep_flags, REP_F_START_CALLED))
 
 #define IS_USING_LEASES(env)                                                                       \
-    (env_rep_on(env) && fld_isset(((env)->env_rep_handle->region)->config, REP_C_LEASE))
+    (env_rep_on(env) && fld_isset(((env)->env_rep_handle->region)->rep_config, REP_C_LEASE))
 
 #define IS_CLIENT_PGRECOVER(env)                                                                   \
     (IS_REP_CLIENT(env) && (((env)->env_rep_handle->region)->rep_sync_state == SYNC_PAGE))
@@ -648,8 +648,8 @@ struct __rep_waiter {
  * the replication code (replication opens its own databases to track state).
  */
 #define REP_FLAGS_SET(env)                                                                         \
-    ((env)->env_rep_handle->region->flags != 0 || (env)->env_rep_handle->region->elect_flags != 0 ||       \
-     (env)->env_rep_handle->region->lockout_flags != 0)
+    ((env)->env_rep_handle->region->rep_flags != 0 || (env)->env_rep_handle->region->rep_elect_flags != 0 ||       \
+     (env)->env_rep_handle->region->rep_lockout_flags != 0)
 
 #define IS_ENV_REPLICATED(env) (env_rep_on(env) && REP_FLAGS_SET(env))
 
@@ -675,7 +675,7 @@ struct __rep_waiter {
 #define SET_GEN(g)                                                                                 \
     do {                                                                                           \
         rep->rep_gen = (g);                                                                            \
-        lsn_set_zero(&rep->gen_base_lsn);                                                               \
+        lsn_set_zero(&rep->rep_gen_base_lsn);                                                               \
     } while (0)
 
 /*
@@ -725,18 +725,18 @@ struct __rep_waiter {
  */
 #define GET_CURINFO(rep, infop, curinfo)                                                           \
     do {                                                                                           \
-        curinfo = R_ADDR(infop, rep->curinfo_off);                                                 \
+        curinfo = R_ADDR(infop, rep->rep_curinfo_off);                                                 \
         if ((curinfo)->uid.size > 0)                                                               \
-            (curinfo)->uid.data = R_ADDR(infop, rep->curinfo_off + sizeof(__rep_fileinfo_args));   \
+            (curinfo)->uid.data = R_ADDR(infop, rep->rep_curinfo_off + sizeof(__rep_fileinfo_args));   \
         else                                                                                       \
             (curinfo)->uid.data = NULL;                                                            \
         if ((curinfo)->info.size > 0)                                                              \
-            (curinfo)->info.data = R_ADDR(infop, rep->curinfo_off + sizeof(__rep_fileinfo_args) +  \
+            (curinfo)->info.data = R_ADDR(infop, rep->rep_curinfo_off + sizeof(__rep_fileinfo_args) +  \
                                                      (curinfo)->uid.size);                         \
         else                                                                                       \
             (curinfo)->info.data = NULL;                                                           \
         if ((curinfo)->dir.size > 0)                                                               \
-            (curinfo)->dir.data = R_ADDR(infop, rep->curinfo_off + sizeof(__rep_fileinfo_args) +   \
+            (curinfo)->dir.data = R_ADDR(infop, rep->rep_curinfo_off + sizeof(__rep_fileinfo_args) +   \
                                                     (curinfo)->uid.size + (curinfo)->info.size);   \
         else                                                                                       \
             (curinfo)->dir.data = NULL;                                                            \
@@ -963,7 +963,7 @@ static inline void inputq_init(struct __repmgr_q_header *head)
  *   5. A timeout value is configured for one of the repmgr timeouts.
  */
 #define APP_IS_REPMGR(env)                                                                         \
-    (env_rep_on(env) ? f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_REPMGR)                            \
+    (env_rep_on(env) ? f_isset(((env)->env_rep_handle->region)->rep_flags, REP_F_APP_REPMGR)                            \
                  : f_isset(((env)->env_rep_handle)->flags, DBREP_APP_REPMGR))
 
 /*
@@ -972,7 +972,7 @@ static inline void inputq_init(struct __repmgr_q_header *head)
  *      function.
  */
 #define APP_IS_BASEAPI(env)                                                                        \
-    (env_rep_on(env) ? f_isset(((env)->env_rep_handle->region)->flags, REP_F_APP_BASEAPI)                           \
+    (env_rep_on(env) ? f_isset(((env)->env_rep_handle->region)->rep_flags, REP_F_APP_BASEAPI)                           \
                  : f_isset(((env)->env_rep_handle)->flags, DBREP_APP_BASEAPI))
 
 #else

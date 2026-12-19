@@ -514,7 +514,7 @@ void __db_txnlist_ckp(DB_TXNHEAD *hp, DB_LSN *ckp_lsn)
 /*
  *	Discard transaction linked list.
  */
-void __db_txnlist_end(ENV *env, DB_TXNHEAD *hp)
+void __db_txnlist_end(ENV *env __attribute__((unused)), DB_TXNHEAD *hp)
 {
     uint32_t i;
     DB_TXNLIST *p;

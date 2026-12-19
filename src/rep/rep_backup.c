@@ -110,11 +110,11 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     REP *rep = db_rep->region;
 
     REP_SYSTEM_LOCK(env);
-    if (f_isset(rep->flags, REP_F_INUPDREQ)) {
+    if (f_isset(rep->rep_flags, REP_F_INUPDREQ)) {
         REP_SYSTEM_UNLOCK(env);
         return 0;
     }
-    f_set(&rep->flags, REP_F_INUPDREQ);
+    f_set(&rep->rep_flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -208,7 +208,7 @@ err_noalloc:
     if (logc != NULL && (t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
     REP_SYSTEM_LOCK(env);
-    f_clear(&rep->flags, REP_F_INUPDREQ);
+    f_clear(&rep->rep_flags, REP_F_INUPDREQ);
     REP_SYSTEM_UNLOCK(env);
     return ret;
 }
@@ -576,7 +576,7 @@ int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp
     ret = __rep_mpf_open(env, &mpf, msgfp, 0);
     if (ret != 0) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "page_req: Open %d failed", msgfp->filenum));
-        if (f_isset(rep->flags, REP_F_MASTER))
+        if (f_isset(rep->rep_flags, REP_F_MASTER))
             (void)__rep_send_message(env, eid, REP_FILE_FAIL, NULL, rec, 0, 0);
         else
             ret = DB_NOTFOUND;
@@ -616,7 +616,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
     DBC *qdbc = NULL;
     uint8_t *buf = NULL;
     bulk.addr = NULL;
-    use_bulk = fld_isset(rep->config, REP_C_BULK);
+    use_bulk = fld_isset(rep->rep_config, REP_C_BULK);
     if (msgfp->type == (uint32_t)DB_QUEUE) {
         if (dbp == NULL) {
             ret = __db_create_internal(&qdbp, env, 0);
@@ -671,8 +671,8 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
         (ret = __rep_bulk_alloc(env, &bulk, eid, &bulkoff, &bulkflags, REP_BULK_PAGE)) != 0)
         goto err;
     REP_SYSTEM_LOCK(env);
-    repth.gbytes = rep->gbytes;
-    repth.bytes = rep->bytes;
+    repth.gbytes = rep->rep_gbytes;
+    repth.bytes = rep->rep_bytes;
     repth.type = REP_PAGE;
     repth.data_dbt = &msgdbt;
     REP_SYSTEM_UNLOCK(env);
@@ -693,7 +693,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             ret = __memp_fget(mpf, &p, ip, NULL, 0, &pagep);
         msgfp->pgno = p;
         if (ret == DB_PAGE_NOTFOUND) {
-            if (f_isset(rep->flags, REP_F_MASTER)) {
+            if (f_isset(rep->rep_flags, REP_F_MASTER)) {
                 ret = 0;
                 RPRINT(env, (env, DB_VERB_REP_SYNC, "sendpages: PAGE_FAIL on page %lu", (unsigned long)p));
                 if (rp->rep_version < DB_REPVERSION_53)
@@ -831,10 +831,10 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     clientdb_locked = 0;
     ret = 0;
 
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     DB_LSN verify_lsn = lp->verify_lsn;
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
     if (rep->rep_sync_state != SYNC_UPDATE || IN_ELECTION(rep)) {
@@ -858,7 +858,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
      * I've already loaded all of them!  The whole abbreviated internal init
      * turns out not to have been necessary after all.
      */
-    if (f_isset(rep->flags, REP_F_ABBREVIATED)) {
+    if (f_isset(rep->rep_flags, REP_F_ABBREVIATED)) {
         count = rup->num_files;
         end = &((uint8_t *)rec->data)[rec->size];
         size = (uint32_t)(end - next);
@@ -872,9 +872,9 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
              * sync point.
              */
             RPRINT(env, (env, DB_VERB_REP_SYNC, "UPDATE msg reveals no NIMDBs"));
-            f_set(&rep->flags, REP_F_NIMDBS_LOADED);
+            f_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
             rep->rep_sync_state = SYNC_VERIFY;
-            f_clear(&rep->flags, REP_F_ABBREVIATED);
+            f_clear(&rep->rep_flags, REP_F_ABBREVIATED);
             ret = __rep_notify_threads(env, AWAIT_NIMDB);
 
             REP_SYSTEM_UNLOCK(env);
@@ -921,10 +921,10 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     (void)time(&renv->rep_timestamp);
 
     REP_SYSTEM_UNLOCK(env);
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
-    lp->wait_ts = rep->request_gap;
+    lp->wait_ts = rep->rep_request_gap;
     lsn_set_zero(&lp->ready_lsn);
     lsn_set_zero(&lp->verify_lsn);
     lsn_set_zero(&lp->prev_ckp);
@@ -933,7 +933,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     lsn_set_zero(&lp->max_perm_lsn);
     if (db_rep->rep_db == NULL)
         ret = __rep_client_dbinit(env, 0, REP_DB);
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     if (ret != 0)
         goto err_nolock;
@@ -950,7 +950,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
     STAT_SET(env, rep, log_queued, rep->stat.st_log_queued, 0, &lp->ready_lsn);
 
     REP_SYSTEM_LOCK(env);
-    if (f_isset(rep->flags, REP_F_ABBREVIATED)) {
+    if (f_isset(rep->rep_flags, REP_F_ABBREVIATED)) {
         /*
          * For an abbreviated internal init, the place from which we'll
          * want to request master's logs after (NIMDB) pages are loaded
@@ -961,38 +961,38 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
          * __log_newfile, which only happens with non-ABBREVIATED
          * internal init.
          */
-        rep->first_lsn = verify_lsn;
+        rep->rep_first_lsn = verify_lsn;
     } else {
         /*
          * We will remove all logs we have so we need to request
          * from the master's beginning.
          */
-        rep->first_lsn = rup->first_lsn;
-        rep->first_vers = rup->first_vers;
+        rep->rep_first_lsn = rup->first_lsn;
+        rep->rep_first_vers = rup->first_vers;
     }
-    rep->last_lsn = rp->lsn;
-    rep->nfiles = rup->num_files;
+    rep->rep_last_lsn = rp->lsn;
+    rep->rep_nfiles = rup->num_files;
 
-    RPRINT(env, (env, DB_VERB_REP_SYNC, "Update setup for %d files.", rep->nfiles));
+    RPRINT(env, (env, DB_VERB_REP_SYNC, "Update setup for %d files.", rep->rep_nfiles));
     RPRINT(env, (env, DB_VERB_REP_SYNC, "Update setup:  First LSN [%lu][%lu].",
-                 (unsigned long)rep->first_lsn.file, (unsigned long)rep->first_lsn.offset));
+                 (unsigned long)rep->rep_first_lsn.file, (unsigned long)rep->rep_first_lsn.offset));
     RPRINT(env, (env, DB_VERB_REP_SYNC, "Update setup:  Last LSN [%lu][%lu]",
-                 (unsigned long)rep->last_lsn.file, (unsigned long)rep->last_lsn.offset));
+                 (unsigned long)rep->rep_last_lsn.file, (unsigned long)rep->rep_last_lsn.offset));
 
-    if (rep->nfiles > 0) {
-        rep->infoversion = rp->rep_version;
-        rep->originfolen = rep->infolen = rec->size - __REP_UPDATE_SIZE;
+    if (rep->rep_nfiles > 0) {
+        rep->rep_infoversion = rp->rep_version;
+        rep->rep_originfolen = rep->rep_infolen = rec->size - __REP_UPDATE_SIZE;
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        ret = __env_alloc(infop, (size_t)rep->infolen, &origbuf);
+        ret = __env_alloc(infop, (size_t)rep->rep_infolen, &origbuf);
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
             return DB_RUNRECOVERY;
         if (ret != 0)
             goto err;
         else
-            rep->originfo_off = R_OFFSET(infop, origbuf);
-        memcpy(R_ADDR(infop, rep->originfo_off), FIRST_FILE_PTR((uint8_t *)rec->data),
-               rep->infolen);
+            rep->rep_originfo_off = R_OFFSET(infop, origbuf);
+        memcpy(R_ADDR(infop, rep->rep_originfo_off), FIRST_FILE_PTR((uint8_t *)rec->data),
+               rep->rep_infolen);
     }
 
     /*
@@ -1002,7 +1002,7 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
      * init, it means only the NIMDBs, and only that portion of the log
      * after the sync point.
      */
-    if (f_isset(rep->flags, REP_F_ABBREVIATED)) {
+    if (f_isset(rep->rep_flags, REP_F_ABBREVIATED)) {
         /*
          * Note that in order to pare the log back to the sync point, we
          * can't just crudely hack it off there.  We need to make sure
@@ -1011,10 +1011,10 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
          * recovery step.
          */
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Will roll back for abbreviated internal init"));
-        ret = __rep_rollback(env, &rep->first_lsn);
+        ret = __rep_rollback(env, &rep->rep_first_lsn);
         if (ret != 0) {
             if (ret == DB_REP_WOULDROLLBACK) {
-                DB_ASSERT(env, log_compare(&rep->first_lsn, &verify_lsn) == 0);
+                DB_ASSERT(env, log_compare(&rep->rep_first_lsn, &verify_lsn) == 0);
                 *lsn = verify_lsn;
             }
             goto err;
@@ -1024,14 +1024,14 @@ int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time
         ret = __rep_remove_all(env, rp->rep_version, rec);
     if (ret != 0)
         goto err;
-    fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
+    fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_MSG);
 
     REP_SYSTEM_UNLOCK(env);
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     clientdb_locked = 1;
     REP_SYSTEM_LOCK(env);
-    rep->curfile = 0;
+    rep->rep_curfile = 0;
     ret = __rep_nextfile(env, eid, rep);
     if (ret != 0)
         goto err;
@@ -1048,15 +1048,15 @@ err: /*
      * In the non-error path, we will have already cleared LOCKOUT_MSG,
      * but it doesn't hurt to clear it again.
      */
-    fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
+    fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_MSG);
     if (ret != 0) {
-        if (rep->originfo_off != INVALID_ROFF) {
+        if (rep->rep_originfo_off != INVALID_ROFF) {
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
-            __env_alloc_free(infop, R_ADDR(infop, rep->originfo_off));
+            __env_alloc_free(infop, R_ADDR(infop, rep->rep_originfo_off));
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
                 return DB_RUNRECOVERY;
-            rep->originfo_off = INVALID_ROFF;
+            rep->rep_originfo_off = INVALID_ROFF;
         }
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Update_setup: Error: Clear PAGE, set UPDATE again. %s",
                      db_strerror(ret)));
@@ -1065,7 +1065,7 @@ err: /*
     }
     REP_SYSTEM_UNLOCK(env);
     if (clientdb_locked)
-        do { if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0) return DB_RUNRECOVERY; } while (0);
+        do { if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0) return DB_RUNRECOVERY; } while (0);
     free(rup);
     return ret;
 }
@@ -1203,7 +1203,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
      * data2 size (possibly) (4 bytes)
      * data2 (possibly)
      */
-    if (!fld_isset(rep->config, REP_C_INMEM)) {
+    if (!fld_isset(rep->rep_config, REP_C_INMEM)) {
         if ((ret = __db_appname(env, DB_APP_META, REP_INITNAME, NULL, &fname)) != 0)
             goto out;
         /* Sanity check that the write size fits into 32 bits. */
@@ -1246,7 +1246,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
     ret = __rep_closefiles(env);
     if (ret != 0)
         goto out;
-    f_clear(&rep->flags, REP_F_NIMDBS_LOADED);
+    f_clear(&rep->rep_flags, REP_F_NIMDBS_LOADED);
     if ((ret = __rep_walk_filelist(env, context.version, FIRST_FILE_PTR(context.buf), context.size,
                                    context.count, __rep_remove_file, NULL)) != 0)
         goto out;
@@ -1259,7 +1259,7 @@ static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
      *    the message version. Only write to file if not running
      *    in-memory replication.
      */
-    if (!fld_isset(rep->config, REP_C_INMEM)) {
+    if (!fld_isset(rep->rep_config, REP_C_INMEM)) {
         mvers = msg_version;
         if ((ret = __os_write(env, fhp, &mvers, sizeof(mvers), &cnt)) != 0 ||
             (ret = __os_write(env, fhp, &rec->size, sizeof(rec->size), &cnt)) != 0 ||
@@ -1511,10 +1511,10 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
      * an init generation number, ignore any message that has
      * a message LSN that is before this internal init's first_lsn.
      */
-    if (log_compare(&rp->lsn, &rep->first_lsn) < 0) {
+    if (log_compare(&rp->lsn, &rep->rep_first_lsn) < 0) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "%s: Old page: msg LSN [%lu][%lu] first_lsn [%lu][%lu]",
-                     msg, (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset, (unsigned long)rep->first_lsn.file,
-                     (unsigned long)rep->first_lsn.offset));
+                     msg, (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset, (unsigned long)rep->rep_first_lsn.file,
+                     (unsigned long)rep->rep_first_lsn.offset));
         return DB_REP_PAGEDONE;
     }
     if (rp->rep_version < DB_REPVERSION_53) {
@@ -1538,7 +1538,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
             return ret;
         msgfree = msgfp;
     }
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
     /*
@@ -1564,9 +1564,9 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
      * If we allow dbrename/dbremove on the master while a client
      * is updating, then we'd have to verify the file's uid here too.
      */
-    if (msgfp->filenum != rep->curfile) {
+    if (msgfp->filenum != rep->rep_curfile) {
         VPRINT(env,
-               (env, DB_VERB_REP_SYNC, "Msg file %d != curfile %d", msgfp->filenum, rep->curfile));
+               (env, DB_VERB_REP_SYNC, "Msg file %d != curfile %d", msgfp->filenum, rep->rep_curfile));
         ret = DB_REP_PAGEDONE;
         goto err;
     }
@@ -1626,14 +1626,14 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
         }
     }
     STAT_INC(env, rep, pg_record, rep->stat.st_pg_records, eid);
-    rep->npages++;
+    rep->rep_npages++;
 
     /*
      * Now check the LSN on the page and save it if it is later
      * than the one we have.
      */
-    if (log_compare(&rp->lsn, &rep->last_lsn) > 0)
-        rep->last_lsn = rp->lsn;
+    if (log_compare(&rp->lsn, &rep->rep_last_lsn) > 0)
+        rep->rep_last_lsn = rp->lsn;
 
     /*
      * We've successfully written the page.  Now we need to see if
@@ -1645,7 +1645,7 @@ int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DB
 
 err:
     REP_SYSTEM_UNLOCK(env);
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
 
     free(msgfree);
@@ -1839,9 +1839,9 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
      * threads have already accounted for this page and moved on.
      * We just want to return.
      */
-    if (msgfp->pgno < rep->ready_pg) {
+    if (msgfp->pgno < rep->rep_ready_pg) {
         VPRINT(env, (env, DB_VERB_REP_SYNC, "PAGE_GAP: pgno %lu < ready %lu, waiting %lu",
-                     (unsigned long)msgfp->pgno, (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
+                     (unsigned long)msgfp->pgno, (unsigned long)rep->rep_ready_pg, (unsigned long)rep->rep_waiting_pg));
         goto err;
     }
 
@@ -1853,22 +1853,22 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
      */
     VPRINT(env, (env, DB_VERB_REP_SYNC,
                  "PAGE_GAP: pgno %lu, max_pg %lu ready %lu, waiting %lu max_wait %lu",
-                 (unsigned long)msgfp->pgno, (unsigned long)rfp->max_pgno, (unsigned long)rep->ready_pg,
-                 (unsigned long)rep->waiting_pg, (unsigned long)rep->max_wait_pg));
-    if (msgfp->pgno > rep->ready_pg) {
+                 (unsigned long)msgfp->pgno, (unsigned long)rfp->max_pgno, (unsigned long)rep->rep_ready_pg,
+                 (unsigned long)rep->rep_waiting_pg, (unsigned long)rep->rep_max_wait_pg));
+    if (msgfp->pgno > rep->rep_ready_pg) {
         /*
          * We receive a page larger than the one we're expecting.
          */
-        __os_gettime(env, &rep->last_pg_ts, CLOCK_MONOTONIC);
-        if (rep->waiting_pg == PGNO_INVALID || msgfp->pgno < rep->waiting_pg)
-            rep->waiting_pg = msgfp->pgno;
+        __os_gettime(env, &rep->rep_last_pg_ts, CLOCK_MONOTONIC);
+        if (rep->rep_waiting_pg == PGNO_INVALID || msgfp->pgno < rep->rep_waiting_pg)
+            rep->rep_waiting_pg = msgfp->pgno;
     } else {
         /*
          * We received the page we're expecting.
          */
-        rep->ready_pg++;
+        rep->rep_ready_pg++;
         __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
-        if (rep->ready_pg == rep->waiting_pg) {
+        if (rep->rep_ready_pg == rep->rep_waiting_pg) {
             /*
              * If we get here we know we just filled a gap.
              * Move the cursor to that place and then walk
@@ -1877,9 +1877,9 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
              * request the next gap right away if it has been
              * a while since we last received a later page.
              */
-            lp->rcvd_ts = rep->last_pg_ts;
-            lp->wait_ts = rep->request_gap;
-            rep->max_wait_pg = PGNO_INVALID;
+            lp->rcvd_ts = rep->rep_last_pg_ts;
+            lp->wait_ts = rep->rep_request_gap;
+            rep->rep_max_wait_pg = PGNO_INVALID;
             /*
              * We need to walk the recno database looking for the
              * next page we need or expect.
@@ -1895,7 +1895,7 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
              * Set cursor to the first waiting page.
              * Page numbers/record numbers are offset by 1.
              */
-            recno = (db_recno_t)rep->waiting_pg + 1;
+            recno = (db_recno_t)rep->rep_waiting_pg + 1;
             key.data = &recno;
             key.ulen = key.size = sizeof(db_recno_t);
             key.flags = DB_DBT_USERMEM;
@@ -1907,20 +1907,20 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
             if (ret != 0)
                 goto err;
             VPRINT(env, (env, DB_VERB_REP_SYNC, "PAGE_GAP: Set cursor for ready %lu, waiting %lu",
-                         (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
+                         (unsigned long)rep->rep_ready_pg, (unsigned long)rep->rep_waiting_pg));
         }
-        while (ret == 0 && rep->ready_pg == rep->waiting_pg) {
-            rep->ready_pg++;
+        while (ret == 0 && rep->rep_ready_pg == rep->rep_waiting_pg) {
+            rep->rep_ready_pg++;
             ret = __dbc_get(dbc, &key, &data, DB_NEXT);
             /*
              * If we get to the end of the list, there are no
              * more gaps.  Reset waiting_pg.
              */
             if (ret == DB_NOTFOUND || ret == DB_KEYEMPTY) {
-                rep->waiting_pg = PGNO_INVALID;
+                rep->rep_waiting_pg = PGNO_INVALID;
                 VPRINT(env, (env, DB_VERB_REP_SYNC,
                              "PAGE_GAP: Next cursor No next - ready %lu, waiting %lu",
-                             (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
+                             (unsigned long)rep->rep_ready_pg, (unsigned long)rep->rep_waiting_pg));
                 break;
             }
             /*
@@ -1928,10 +1928,10 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
              * are 1-based and pages are 0-based and we added 1
              * into the page number when we put it into the db.
              */
-            rep->waiting_pg = *(db_pgno_t *)key.data;
-            rep->waiting_pg--;
+            rep->rep_waiting_pg = *(db_pgno_t *)key.data;
+            rep->rep_waiting_pg--;
             VPRINT(env, (env, DB_VERB_REP_SYNC, "PAGE_GAP: Next cursor ready %lu, waiting %lu",
-                         (unsigned long)rep->ready_pg, (unsigned long)rep->waiting_pg));
+                         (unsigned long)rep->rep_ready_pg, (unsigned long)rep->rep_waiting_pg));
         }
     }
 
@@ -1940,13 +1940,13 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
      * nothing to do.  We're done when ready_pg is > max_pgno
      * because ready_pg is larger than the last page we received.
      */
-    if (rep->ready_pg > rfp->max_pgno)
+    if (rep->rep_ready_pg > rfp->max_pgno)
         goto err;
 
     /*
      * Check if we need to ask for more pages.
      */
-    if ((rep->waiting_pg != PGNO_INVALID && rep->ready_pg != rep->waiting_pg) ||
+    if ((rep->rep_waiting_pg != PGNO_INVALID && rep->rep_ready_pg != rep->rep_waiting_pg) ||
         type == REP_PAGE_MORE) {
         /*
          * We got a page but we may still be waiting for more.
@@ -1961,8 +1961,8 @@ static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32
              0))
             goto err;
     } else {
-        lp->wait_ts = rep->request_gap;
-        rep->max_wait_pg = PGNO_INVALID;
+        lp->wait_ts = rep->rep_request_gap;
+        rep->rep_max_wait_pg = PGNO_INVALID;
     }
 
 err:
@@ -2013,30 +2013,30 @@ int __rep_init_cleanup(ENV *env, REP *rep, int force)
         if ((t_ret = __db_close(queue_dbp, NULL, DB_NOSYNC)) != 0 && ret == 0)
             ret = t_ret;
     }
-    if (rep->curinfo_off != INVALID_ROFF) {
+    if (rep->rep_curinfo_off != INVALID_ROFF) {
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        __env_alloc_free(infop, R_ADDR(infop, rep->curinfo_off));
+        __env_alloc_free(infop, R_ADDR(infop, rep->rep_curinfo_off));
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
             return DB_RUNRECOVERY;
-        rep->curinfo_off = INVALID_ROFF;
+        rep->rep_curinfo_off = INVALID_ROFF;
     }
     if (IN_INTERNAL_INIT(rep) && force) {
         RPRINT(env, (env, DB_VERB_REP_SYNC, "clean up interrupted internal init"));
-        t_ret = f_isset(rep->flags, REP_F_ABBREVIATED)
-                    ? __rep_walk_filelist(env, rep->infoversion, R_ADDR(infop, rep->originfo_off),
-                                          rep->originfolen, rep->nfiles, __rep_cleanup_nimdbs, NULL)
+        t_ret = f_isset(rep->rep_flags, REP_F_ABBREVIATED)
+                    ? __rep_walk_filelist(env, rep->rep_infoversion, R_ADDR(infop, rep->rep_originfo_off),
+                                          rep->rep_originfolen, rep->rep_nfiles, __rep_cleanup_nimdbs, NULL)
                     : __rep_clean_interrupted(env);
         if (ret == 0)
             ret = t_ret;
 
-        if (rep->originfo_off != INVALID_ROFF) {
+        if (rep->rep_originfo_off != INVALID_ROFF) {
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
-            __env_alloc_free(infop, R_ADDR(infop, rep->originfo_off));
+            __env_alloc_free(infop, R_ADDR(infop, rep->rep_originfo_off));
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
                 return DB_RUNRECOVERY;
-            rep->originfo_off = INVALID_ROFF;
+            rep->rep_originfo_off = INVALID_ROFF;
         }
     }
 
@@ -2125,8 +2125,8 @@ static int __rep_clean_interrupted(ENV *env)
     }
 
     /* Step 2. */
-    if ((t_ret = __rep_walk_filelist(env, rep->infoversion, R_ADDR(infop, rep->originfo_off),
-                                     rep->originfolen, rep->nfiles, __rep_remove_by_list, NULL)) !=
+    if ((t_ret = __rep_walk_filelist(env, rep->rep_infoversion, R_ADDR(infop, rep->rep_originfo_off),
+                                     rep->rep_originfolen, rep->rep_nfiles, __rep_remove_by_list, NULL)) !=
             0 &&
         ret == 0)
         ret = t_ret;
@@ -2174,9 +2174,9 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
      * max_pgno is 0-based and npages is 1-based, so we don't have
      * all the pages until npages is > max_pgno.
      */
-    VPRINT(env, (env, DB_VERB_REP_SYNC, "FILEDONE: have %lu pages. Need %lu.", (unsigned long)rep->npages,
+    VPRINT(env, (env, DB_VERB_REP_SYNC, "FILEDONE: have %lu pages. Need %lu.", (unsigned long)rep->rep_npages,
                  (unsigned long)rfp->max_pgno + 1));
-    if (rep->npages <= rfp->max_pgno)
+    if (rep->rep_npages <= rfp->max_pgno)
         return 0;
 
     /*
@@ -2194,7 +2194,7 @@ static int __rep_filedone(ENV *env, DB_THREAD_INFO *ip, int eid, REP *rep,
     if (ret != 0)
         goto err;
 
-    rep->curfile++;
+    rep->rep_curfile++;
     ret = __rep_nextfile(env, eid, rep);
 err:
     return ret;
@@ -2235,18 +2235,18 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
     if (rep->rep_master_id != DB_EID_INVALID)
         eid = rep->rep_master_id;
 
-    while (rep->curfile < rep->nfiles) {
+    while (rep->rep_curfile < rep->rep_nfiles) {
         /* Set curinfo to next file and examine it. */
-        info_ptr = R_ADDR(infop, rep->originfo_off + (rep->originfolen - rep->infolen));
-        if (rep->infoversion < DB_REPVERSION_53) {
+        info_ptr = R_ADDR(infop, rep->rep_originfo_off + (rep->rep_originfolen - rep->rep_infolen));
+        if (rep->rep_infoversion < DB_REPVERSION_53) {
             /*
              * Build a current struct by copying in the older
              * version struct and then setting up the data_dir.
              * This is safe because all old fields are in the
              * same location in the current struct.
              */
-            ret = __rep_fileinfo_v6_unmarshal(env, rep->infoversion, &rfpv6, info_ptr,
-                                                   rep->infolen, &nextinfo);
+            ret = __rep_fileinfo_v6_unmarshal(env, rep->rep_infoversion, &rfpv6, info_ptr,
+                                                   rep->rep_infolen, &nextinfo);
             if (ret != 0)
                 return ret;
             memcpy(&rf, rfpv6, sizeof(__rep_fileinfo_v6_args));
@@ -2255,7 +2255,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             rfp = &rf;
             rffree = rfpv6;
         } else {
-            ret = __rep_fileinfo_unmarshal(env, rep->infoversion, &rfp, info_ptr, rep->infolen,
+            ret = __rep_fileinfo_unmarshal(env, rep->rep_infoversion, &rfp, info_ptr, rep->rep_infolen,
                                                 &nextinfo);
             if (ret != 0) {
                 RPRINT(env,
@@ -2264,7 +2264,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             }
             rffree = rfp;
         }
-        rep->infolen -= (uint32_t)(nextinfo - info_ptr);
+        rep->rep_infolen -= (uint32_t)(nextinfo - info_ptr);
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         ret = __env_alloc(
@@ -2276,9 +2276,9 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             free(rffree);
             return ret;
         } else
-            rep->curinfo_off = R_OFFSET(infop, curbuf);
+            rep->rep_curinfo_off = R_OFFSET(infop, curbuf);
         /* Copy fileinfo basic structure into curinfo. */
-        memcpy(R_ADDR(infop, rep->curinfo_off), (uint8_t *)rfp, sizeof(__rep_fileinfo_args));
+        memcpy(R_ADDR(infop, rep->rep_curinfo_off), (uint8_t *)rfp, sizeof(__rep_fileinfo_args));
         /* Set up curinfo pointers to the various DBT data fields. */
         GET_CURINFO(rep, infop, curinfo);
         /* Copy uid and info DBT data from originfo buffer. */
@@ -2291,25 +2291,25 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         free(rffree);
 
         /* Skip over regular struct db's in "abbreviated" internal inits. */
-        if (f_isset(rep->flags, REP_F_ABBREVIATED) && !fld_isset(curinfo->db_flags, DB_AM_INMEM)) {
+        if (f_isset(rep->rep_flags, REP_F_ABBREVIATED) && !fld_isset(curinfo->db_flags, DB_AM_INMEM)) {
             VPRINT(env, (env, DB_VERB_REP_SYNC, "Skipping file %d in abbreviated internal init",
                          curinfo->filenum));
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
                 return DB_RUNRECOVERY;
-            __env_alloc_free(infop, R_ADDR(infop, rep->curinfo_off));
+            __env_alloc_free(infop, R_ADDR(infop, rep->rep_curinfo_off));
             if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
                 return DB_RUNRECOVERY;
-            rep->curinfo_off = INVALID_ROFF;
-            rep->curfile++;
+            rep->rep_curinfo_off = INVALID_ROFF;
+            rep->rep_curfile++;
             continue;
         }
 
         /* Request this file's pages. */
         DB_ASSERT(env, curinfo->pgno == 0);
-        rep->ready_pg = 0;
-        rep->npages = 0;
-        rep->waiting_pg = PGNO_INVALID;
-        rep->max_wait_pg = PGNO_INVALID;
+        rep->rep_ready_pg = 0;
+        rep->rep_npages = 0;
+        rep->rep_waiting_pg = PGNO_INVALID;
+        rep->rep_max_wait_pg = PGNO_INVALID;
         memset(&dbt, 0, sizeof(dbt));
         RPRINT(env, (env, DB_VERB_REP_SYNC, "Next file %d: pgsize %lu, maxpg %lu", curinfo->filenum,
                      (unsigned long)curinfo->pgsize, (unsigned long)curinfo->max_pgno));
@@ -2331,16 +2331,16 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         }
         if (ret != 0)
             return ret;
-        if (rep->infoversion < DB_REPVERSION_53)
+        if (rep->rep_infoversion < DB_REPVERSION_53)
             /*
              * It is safe to cast to the old struct
              * because the first part of the current
              * struct matches the old struct.
              */
-            ret = __rep_fileinfo_v6_marshal(env, rep->infoversion,
+            ret = __rep_fileinfo_v6_marshal(env, rep->rep_infoversion,
                                             (__rep_fileinfo_v6_args *)curinfo, buf, msgsz, &len);
         else
-            ret = __rep_fileinfo_marshal(env, rep->infoversion, curinfo, buf, msgsz, &len);
+            ret = __rep_fileinfo_marshal(env, rep->rep_infoversion, curinfo, buf, msgsz, &len);
         if (ret != 0) {
             free(buf);
             return ret;
@@ -2352,7 +2352,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         return 0;
     }
 
-    RPRINT(env, (env, DB_VERB_REP_SYNC, "NEXTFILE: have %d files.  RECOVER_LOG now", rep->nfiles));
+    RPRINT(env, (env, DB_VERB_REP_SYNC, "NEXTFILE: have %d files.  RECOVER_LOG now", rep->rep_nfiles));
     /*
      * Move to REP_RECOVER_LOG state.
      * Request logs.
@@ -2368,7 +2368,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
         return ret;
     rep->rep_sync_state = SYNC_LOG;
     memset(&dbt, 0, sizeof(dbt));
-    lr_args.endlsn = rep->last_lsn;
+    lr_args.endlsn = rep->rep_last_lsn;
     if ((ret = __rep_logreq_marshal(env, &lr_args, lrbuf, __REP_LOGREQ_SIZE, &len)) != 0)
         return ret;
     dbt_init(&dbt, lrbuf, len);
@@ -2387,17 +2387,17 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
      * Update ready_lsn so that future rerequests and VERIFY_FAILs know
      * where to start.
      */
-    if (!f_isset(rep->flags, REP_F_ABBREVIATED) &&
-        (ret = __rep_log_setup(env, rep, rep->first_lsn.file, rep->first_vers, &lp->ready_lsn)) !=
+    if (!f_isset(rep->rep_flags, REP_F_ABBREVIATED) &&
+        (ret = __rep_log_setup(env, rep, rep->rep_first_lsn.file, rep->rep_first_vers, &lp->ready_lsn)) !=
             0)
         return ret;
     RPRINT(env, (env, DB_VERB_REP_SYNC, "NEXTFILE: LOG_REQ from LSN [%lu][%lu] to [%lu][%lu]",
-                 (unsigned long)rep->first_lsn.file, (unsigned long)rep->first_lsn.offset,
-                 (unsigned long)rep->last_lsn.file, (unsigned long)rep->last_lsn.offset));
+                 (unsigned long)rep->rep_first_lsn.file, (unsigned long)rep->rep_first_lsn.offset,
+                 (unsigned long)rep->rep_last_lsn.file, (unsigned long)rep->rep_last_lsn.offset));
     REP_SYSTEM_UNLOCK(env);
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
-    lp->wait_ts = rep->request_gap;
-    (void)__rep_send_message(env, eid, REP_LOG_REQ, &rep->first_lsn, &dbt, REPCTL_INIT,
+    lp->wait_ts = rep->rep_request_gap;
+    (void)__rep_send_message(env, eid, REP_LOG_REQ, &rep->rep_first_lsn, &dbt, REPCTL_INIT,
                              DB_REP_ANYWHERE);
     REP_SYSTEM_LOCK(env);
     return 0;
@@ -2427,7 +2427,7 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
         return enter_ret;
 
     DB_ASSERT(env,
-              fld_isset(rep->lockout_flags, REP_LOCKOUT_API | REP_LOCKOUT_MSG | REP_LOCKOUT_OP));
+              fld_isset(rep->rep_lockout_flags, REP_LOCKOUT_API | REP_LOCKOUT_MSG | REP_LOCKOUT_OP));
 
     REP_SYSTEM_UNLOCK(env);
 
@@ -2435,31 +2435,31 @@ static int __rep_rollback(ENV *env, DB_LSN *lsnp)
     if (ret != 0)
         goto errlock;
 
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     lp->ready_lsn = trunclsn;
     lsn_set_zero(&lp->waiting_lsn);
     lsn_set_zero(&lp->max_wait_lsn);
     lp->max_perm_lsn = *lsnp;
-    lp->wait_ts = rep->request_gap;
+    lp->wait_ts = rep->rep_request_gap;
     __os_gettime(env, &lp->rcvd_ts, CLOCK_MONOTONIC);
     lsn_set_zero(&lp->verify_lsn);
 
     if (db_rep->rep_db == NULL && (ret = __rep_client_dbinit(env, 0, REP_DB)) != 0) {
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
         goto errlock;
     }
 
     f_set(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     ret = __db_truncate(db_rep->rep_db, ip, NULL, &unused);
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     f_clear(&(db_rep->rep_db)->flags, DB_AM_RECOVER);
     STAT_SET(env, rep, log_queued, rep->stat.st_log_queued, 0, lsnp);
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
 
 errlock:
@@ -2541,7 +2541,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
      * try re-requesting before the original thread can get curinfo
      * setup.  If curinfo isn't set up there is nothing to do.
      */
-    if (rep->curinfo_off == INVALID_ROFF)
+    if (rep->rep_curinfo_off == INVALID_ROFF)
         return 0;
     GET_CURINFO(rep, infop, curinfo);
     if (reqfp == NULL) {
@@ -2569,7 +2569,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
     if (fld_isset(gapflags, REP_GAP_FORCE))
         tmpfp->pgno++;
     else
-        tmpfp->pgno = rep->ready_pg;
+        tmpfp->pgno = rep->rep_ready_pg;
     msgsz = __REP_FILEINFO_SIZE + tmpfp->dir.size + tmpfp->uid.size + tmpfp->info.size;
     {
         size_t alloc_num = 1;
@@ -2585,29 +2585,29 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
     }
     if (ret != 0)
         goto err;
-    if (rep->max_wait_pg == PGNO_INVALID ||
+    if (rep->rep_max_wait_pg == PGNO_INVALID ||
         fld_isset(gapflags, REP_GAP_FORCE | REP_GAP_REREQUEST)) {
         /*
          * Request the gap - set max to waiting_pg - 1 or if
          * there is no waiting_pg, just ask for one.
          */
-        if (rep->waiting_pg == PGNO_INVALID) {
+        if (rep->rep_waiting_pg == PGNO_INVALID) {
             if (fld_isset(gapflags, REP_GAP_FORCE | REP_GAP_REREQUEST))
-                rep->max_wait_pg = curinfo->max_pgno;
+                rep->rep_max_wait_pg = curinfo->max_pgno;
             else
-                rep->max_wait_pg = rep->ready_pg;
+                rep->rep_max_wait_pg = rep->rep_ready_pg;
         } else {
             /*
              * If we're forcing, and waiting_pg is less than
              * the page we want to start this request at, then
              * we set max_wait_pg to the max pgno in the file.
              */
-            if (fld_isset(gapflags, REP_GAP_FORCE) && rep->waiting_pg < tmpfp->pgno)
-                rep->max_wait_pg = curinfo->max_pgno;
+            if (fld_isset(gapflags, REP_GAP_FORCE) && rep->rep_waiting_pg < tmpfp->pgno)
+                rep->rep_max_wait_pg = curinfo->max_pgno;
             else
-                rep->max_wait_pg = rep->waiting_pg - 1;
+                rep->rep_max_wait_pg = rep->rep_waiting_pg - 1;
         }
-        tmpfp->max_pgno = rep->max_wait_pg;
+        tmpfp->max_pgno = rep->rep_max_wait_pg;
         /*
          * Gap requests are "new" and can go anywhere.
          */
@@ -2619,8 +2619,8 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
         /*
          * Request 1 page - set max to ready_pg.
          */
-        rep->max_wait_pg = rep->ready_pg;
-        tmpfp->max_pgno = rep->ready_pg;
+        rep->rep_max_wait_pg = rep->rep_ready_pg;
+        tmpfp->max_pgno = rep->rep_ready_pg;
         /*
          * If we're dropping to singletons, this is a rerequest.
          */
@@ -2635,16 +2635,16 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
          * change.  The only thing this should do is change
          * the pgno field.  Everything else remains the same.
          */
-        if (rep->infoversion < DB_REPVERSION_53)
+        if (rep->rep_infoversion < DB_REPVERSION_53)
             /*
              * It is safe to cast to the old struct
              * because the first part of the current
              * struct matches the old struct.
              */
-            ret = __rep_fileinfo_v6_marshal(env, rep->infoversion, (__rep_fileinfo_v6_args *)tmpfp,
+            ret = __rep_fileinfo_v6_marshal(env, rep->rep_infoversion, (__rep_fileinfo_v6_args *)tmpfp,
                                             buf, msgsz, &len);
         else
-            ret = __rep_fileinfo_marshal(env, rep->infoversion, tmpfp, buf, msgsz, &len);
+            ret = __rep_fileinfo_marshal(env, rep->rep_infoversion, tmpfp, buf, msgsz, &len);
         if (ret == 0) {
             dbt_init(&max_pg_dbt, buf, len);
             DB_ASSERT(env, len == max_pg_dbt.size);
@@ -2730,7 +2730,7 @@ static int __rep_log_setup(ENV *env, REP *rep, uint32_t file, uint32_t version, 
      * the file, which __log_newfile conveniently set up for us
      * in lp->lsn.
      */
-    rep->first_lsn = lp->lsn;
+    rep->rep_first_lsn = lp->lsn;
     TXN_SYSTEM_LOCK(env);
     lsn_set_zero(&region->last_ckp);
     TXN_SYSTEM_UNLOCK(env);
@@ -2840,10 +2840,10 @@ req:
          * for this file, we need to set waiting page to last + 1
          * so that we'll ask for all from ready_pg -> last.
          */
-        rep->npages = first;
-        rep->ready_pg = first;
-        rep->waiting_pg = rfp->max_pgno + 1;
-        rep->max_wait_pg = PGNO_INVALID;
+        rep->rep_npages = first;
+        rep->rep_ready_pg = first;
+        rep->rep_waiting_pg = rfp->max_pgno + 1;
+        rep->rep_max_wait_pg = PGNO_INVALID;
         ret = __rep_pggap_req(env, rep, rfp, 0);
         return ret;
     }
@@ -2877,11 +2877,11 @@ int __rep_remove_init_file(ENV *env)
      * If running in-memory replication, return without any file
      * operations.
      */
-    if (fld_isset(rep->config, REP_C_INMEM))
+    if (fld_isset(rep->rep_config, REP_C_INMEM))
         return 0;
 
     /* Abbreviated internal init doesn't use an init file. */
-    if (f_isset(rep->flags, REP_F_ABBREVIATED))
+    if (f_isset(rep->rep_flags, REP_F_ABBREVIATED))
         return 0;
 
     if ((ret = __db_appname(env, DB_APP_META, REP_INITNAME, NULL, &name)) != 0)

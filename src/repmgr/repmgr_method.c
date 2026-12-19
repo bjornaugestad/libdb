@@ -222,16 +222,16 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
         int enter_ret2 = env_enter(env, &ip);
         if (enter_ret2 != 0)
             return enter_ret2;
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        if (rep->listener == 0) {
+        if (rep->rep_listener == 0) {
             is_listener = TRUE;
-            __os_id(dbenv, &rep->listener, NULL);
+            __os_id(dbenv, &rep->rep_listener, NULL);
         } else {
             is_listener = FALSE;
             nthreads = 0;
         }
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
         env_leave(env, ip);
     }
@@ -247,7 +247,7 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
          * threads.  The __repmgr_restart() function will take care of
          * these cases entirely.
          */
-        if (!is_listener || (flags != 0 && fld_isset(db_rep->region->config, REP_C_ELECTIONS))) {
+        if (!is_listener || (flags != 0 && fld_isset(db_rep->region->rep_config, REP_C_ELECTIONS))) {
             __db_errx(env, DB_STR("3640", "repmgr is already started"));
             ret = EINVAL;
         } else
@@ -484,7 +484,7 @@ static int __repmgr_restart(ENV *env, int nthreads, uint32_t flags)
     DB_ASSERT(env, env_rep_on(env));
     REP *rep = db_rep->region;
 
-    uint32_t cur_repflags = f_isset(rep->flags, REP_F_MASTER | REP_F_CLIENT);
+    uint32_t cur_repflags = f_isset(rep->rep_flags, REP_F_MASTER | REP_F_CLIENT);
     DB_ASSERT(env, cur_repflags);
     if (fld_isset(cur_repflags, REP_F_MASTER) && flags == DB_REP_CLIENT)
         ret = __repmgr_become_client(env);
@@ -609,7 +609,7 @@ int __repmgr_autostart(ENV *env)
      * send function; but we need to dig up our EID value anyway, so we
      * might as well set it properly.
      */
-    db_rep->self_eid = rep->eid;
+    db_rep->self_eid = rep->rep_eid;
     ret = __rep_set_transport_int(env, db_rep->self_eid, __repmgr_send);
     if (ret != 0)
         goto out;
@@ -749,8 +749,8 @@ int __repmgr_set_ack_policy(DB_ENV *dbenv, int policy)
     case DB_REPMGR_ACKS_ONE_PEER:
     case DB_REPMGR_ACKS_QUORUM:
         if (env_rep_on(env)) {
-            if (rep->perm_policy != policy) {
-                rep->perm_policy = policy;
+            if (rep->rep_perm_policy != policy) {
+                rep->rep_perm_policy = policy;
                 ret = __repmgr_bcast_parm_refresh(env);
                 if (ret != 0)
                     return ret;
@@ -775,7 +775,7 @@ int __repmgr_get_ack_policy(DB_ENV *dbenv, int *policy)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    *policy = env_rep_on(env) ? rep->perm_policy : db_rep->perm_policy;
+    *policy = env_rep_on(env) ? rep->rep_perm_policy : db_rep->perm_policy;
     return 0;
 }
 
@@ -1091,24 +1091,24 @@ static int get_shared_netaddr(ENV *env, int eid, repmgr_netaddr_t *netaddr)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
-    if ((unsigned int)eid >= rep->site_cnt) {
+    if ((unsigned int)eid >= rep->rep_site_cnt) {
         ret = DB_NOTFOUND;
         goto err;
     }
-    DB_ASSERT(env, rep->siteinfo_off != INVALID_ROFF);
+    DB_ASSERT(env, rep->rep_siteinfo_off != INVALID_ROFF);
 
     REGINFO *infop = env->env_reginfo;
-    SITEINFO *base = R_ADDR(infop, rep->siteinfo_off);
+    SITEINFO *base = R_ADDR(infop, rep->rep_siteinfo_off);
     SITEINFO *p = &base[eid];
     netaddr->host = R_ADDR(infop, p->addr.host);
     netaddr->port = p->addr.port;
     ret = 0;
 
 err:
-    do { if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0) return DB_RUNRECOVERY; } while (0);
+    do { if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -2496,13 +2496,13 @@ int __repmgr_get_config(DB_SITE *dbsite, uint32_t which, uint32_t *valuep)
         int enter_ret = env_enter(env, &ip);
         if (enter_ret != 0)
             return enter_ret;
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        sites = R_ADDR(infop, rep->siteinfo_off);
+        sites = R_ADDR(infop, rep->rep_siteinfo_off);
 
         site->config = sites[dbsite->eid].config;
 
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
         env_leave(env, ip);
     }
@@ -2565,9 +2565,9 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
         int enter_ret = env_enter(env, &ip);
         if (enter_ret != 0)
             return enter_ret;
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        sites = R_ADDR(infop, rep->siteinfo_off);
+        sites = R_ADDR(infop, rep->rep_siteinfo_off);
         site = SITE_FROM_EID(dbsite->eid);
 
         /*
@@ -2583,9 +2583,9 @@ int __repmgr_site_config(DB_SITE *dbsite, uint32_t which, uint32_t value)
             fld_clear(&(site->config), which);
         if (site->config != sites[dbsite->eid].config) {
             sites[dbsite->eid].config = site->config;
-            rep->siteinfo_seq++;
+            rep->rep_siteinfo_seq++;
         }
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
         env_leave(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);
@@ -2616,12 +2616,12 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
         int enter_ret = env_enter(env, &ip);
         if (enter_ret != 0)
             return enter_ret;
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         locked = TRUE;
         /* Make sure we're in sync first. */
-        if (IS_VALID_EID(rep->self_eid))
-            db_rep->self_eid = rep->self_eid;
+        if (IS_VALID_EID(rep->rep_self_eid))
+            db_rep->self_eid = rep->rep_self_eid;
     }
     if (!value && db_rep->self_eid == dbsite->eid) {
         __db_errx(env, DB_STR("3666", "A previously given local site may not be unset"));
@@ -2640,12 +2640,12 @@ static int set_local_site(DB_SITE *dbsite, uint32_t value)
     if (ret == 0) {
         db_rep->self_eid = dbsite->eid;
         if (locked) {
-            rep->self_eid = dbsite->eid;
-            rep->siteinfo_seq++;
+            rep->rep_self_eid = dbsite->eid;
+            rep->rep_siteinfo_seq++;
         }
     }
     if (locked) {
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
         env_leave(env, ip);
         UNLOCK_MUTEX(db_rep->mutex);

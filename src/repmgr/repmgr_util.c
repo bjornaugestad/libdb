@@ -57,7 +57,7 @@ int __repmgr_schedule_connection_attempt(ENV *env, int eid, int immediate)
     if (immediate)
         retryq_insert_head(&db_rep->retries, retry);
     else {
-        timespec_add_timeout(&t, rep->connection_retry_wait);
+        timespec_add_timeout(&t, rep->rep_connection_retry_wait);
         /*
          * Insert the new "retry" on the (time-ordered) list in its
          * proper position.  To do so, find the list entry ("target")
@@ -435,7 +435,7 @@ int __repmgr_get_nsites(ENV *env, uint32_t *nsitesp)
         return EINVAL;
     }
 
-    if ((nsites = db_rep->region->config_nsites) == 0) {
+    if ((nsites = db_rep->region->rep_config_nsites) == 0) {
         __db_errx(env, DB_STR("3683", "Nsites unknown before repmgr_start()"));
         return EINVAL;
     }
@@ -694,23 +694,23 @@ int __repmgr_open(ENV *env, void *rep_)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = rep_;
 
-    if ((ret = __mutex_alloc(env, MTX_REPMGR, 0, &rep->mtx_repmgr)) != 0)
+    if ((ret = __mutex_alloc(env, MTX_REPMGR, 0, &rep->rep_mtx_repmgr)) != 0)
         return ret;
 
-    DB_ASSERT(env, rep->siteinfo_seq == 0 && db_rep->siteinfo_seq == 0);
-    rep->siteinfo_off = INVALID_ROFF;
-    rep->siteinfo_seq = 0;
+    DB_ASSERT(env, rep->rep_siteinfo_seq == 0 && db_rep->siteinfo_seq == 0);
+    rep->rep_siteinfo_off = INVALID_ROFF;
+    rep->rep_siteinfo_seq = 0;
     ret = __repmgr_share_netaddrs(env, rep, 0, db_rep->site_cnt);
     if (ret != 0)
         return ret;
 
-    rep->self_eid = db_rep->self_eid;
-    rep->perm_policy = db_rep->perm_policy;
-    rep->ack_timeout = db_rep->ack_timeout;
-    rep->connection_retry_wait = db_rep->connection_retry_wait;
-    rep->election_retry_wait = db_rep->election_retry_wait;
-    rep->heartbeat_monitor_timeout = db_rep->heartbeat_monitor_timeout;
-    rep->heartbeat_frequency = db_rep->heartbeat_frequency;
+    rep->rep_self_eid = db_rep->self_eid;
+    rep->rep_perm_policy = db_rep->perm_policy;
+    rep->rep_ack_timeout = db_rep->ack_timeout;
+    rep->rep_connection_retry_wait = db_rep->connection_retry_wait;
+    rep->rep_election_retry_wait = db_rep->election_retry_wait;
+    rep->rep_heartbeat_monitor_timeout = db_rep->heartbeat_monitor_timeout;
+    rep->rep_heartbeat_frequency = db_rep->heartbeat_frequency;
     return ret;
 }
 
@@ -735,7 +735,7 @@ int __repmgr_join(ENV *env, void *rep_)
     REP *rep = rep_;
     int ret = 0;
 
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
     /*
@@ -747,11 +747,11 @@ int __repmgr_join(ENV *env, void *rep_)
      * shared list.
      */
     i = 0;
-    if (rep->siteinfo_off != INVALID_ROFF) {
-        p = R_ADDR(infop, rep->siteinfo_off);
+    if (rep->rep_siteinfo_off != INVALID_ROFF) {
+        p = R_ADDR(infop, rep->rep_siteinfo_off);
 
         /* For each address in the shared list ... */
-        for (; i < rep->site_cnt; i++) {
+        for (; i < rep->rep_site_cnt; i++) {
             host = R_ADDR(infop, p[i].addr.host);
 
             RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Site %s:%lu found at EID %u", host,
@@ -809,19 +809,19 @@ int __repmgr_join(ENV *env, void *rep_)
     if (ret != 0)
         goto unlock;
     if (db_rep->self_eid == DB_EID_INVALID)
-        db_rep->self_eid = rep->self_eid;
-    else if (rep->self_eid == DB_EID_INVALID)
-        rep->self_eid = db_rep->self_eid;
-    else if (db_rep->self_eid != rep->self_eid) {
+        db_rep->self_eid = rep->rep_self_eid;
+    else if (rep->rep_self_eid == DB_EID_INVALID)
+        rep->rep_self_eid = db_rep->self_eid;
+    else if (db_rep->self_eid != rep->rep_self_eid) {
         __db_errx(env, DB_STR("3674",
                               "A mismatching local site address has been set in the environment"));
         ret = EINVAL;
         goto unlock;
     }
 
-    db_rep->siteinfo_seq = rep->siteinfo_seq;
+    db_rep->siteinfo_seq = rep->rep_siteinfo_seq;
 unlock:
-    do { if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0) return DB_RUNRECOVERY; } while (0);
+    do { if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0) return DB_RUNRECOVERY; } while (0);
     return ret;
 }
 
@@ -836,13 +836,13 @@ int __repmgr_env_refresh(ENV *env)
     int ret = 0;
 
     if (env_isset_flags(env, ENV_PRIVATE)) {
-        ret = __mutex_free(env, &rep->mtx_repmgr);
-        if (rep->siteinfo_off != INVALID_ROFF) {
-            shared_array = R_ADDR(infop, rep->siteinfo_off);
+        ret = __mutex_free(env, &rep->rep_mtx_repmgr);
+        if (rep->rep_siteinfo_off != INVALID_ROFF) {
+            shared_array = R_ADDR(infop, rep->rep_siteinfo_off);
             for (i = 0; i < db_rep->site_cnt; i++)
                 __env_alloc_free(infop, R_ADDR(infop, shared_array[i].addr.host));
             __env_alloc_free(infop, shared_array);
-            rep->siteinfo_off = INVALID_ROFF;
+            rep->rep_siteinfo_off = INVALID_ROFF;
         }
     }
 
@@ -879,37 +879,37 @@ int __repmgr_share_netaddrs(ENV *env, void *rep_, unsigned int start, unsigned i
         return DB_RUNRECOVERY;
 
     for (i = start; i < limit; i++) {
-        if (rep->site_cnt >= rep->site_max) {
+        if (rep->rep_site_cnt >= rep->rep_site_max) {
             /* Table is full, we need more space. */
-            if (rep->siteinfo_off == INVALID_ROFF) {
+            if (rep->rep_siteinfo_off == INVALID_ROFF) {
                 n = INITIAL_SITES_ALLOCATION;
                 sz = n * sizeof(SITEINFO);
                 ret = __env_alloc(infop, sz, &shared_array);
                 if (ret != 0)
                     goto out;
             } else {
-                n = 2 * rep->site_max;
+                n = 2 * rep->rep_site_max;
                 sz = n * sizeof(SITEINFO);
                 ret = __env_alloc(infop, sz, &shared_array);
                 if (ret != 0)
                     goto out;
-                orig = R_ADDR(infop, rep->siteinfo_off);
-                memcpy(shared_array, orig, sizeof(SITEINFO) * rep->site_cnt);
+                orig = R_ADDR(infop, rep->rep_siteinfo_off);
+                memcpy(shared_array, orig, sizeof(SITEINFO) * rep->rep_site_cnt);
                 __env_alloc_free(infop, orig);
             }
-            rep->siteinfo_off = R_OFFSET(infop, shared_array);
-            rep->site_max = n;
+            rep->rep_siteinfo_off = R_OFFSET(infop, shared_array);
+            rep->rep_site_max = n;
         } else
-            shared_array = R_ADDR(infop, rep->siteinfo_off);
+            shared_array = R_ADDR(infop, rep->rep_siteinfo_off);
 
-        DB_ASSERT(env, rep->site_cnt < rep->site_max && rep->siteinfo_off != INVALID_ROFF);
+        DB_ASSERT(env, rep->rep_site_cnt < rep->rep_site_max && rep->rep_siteinfo_off != INVALID_ROFF);
 
         host = db_rep->sites[i].net_addr.host;
         sz = strlen(host) + 1;
         ret = __env_alloc(infop, sz, &hostbuf);
         if (ret != 0)
             goto out;
-        eid = (int)rep->site_cnt++;
+        eid = (int)rep->rep_site_cnt++;
         (void)strcpy(hostbuf, host);
         shared_array[eid].addr.host = R_OFFSET(infop, hostbuf);
         shared_array[eid].addr.port = db_rep->sites[i].net_addr.port;
@@ -922,7 +922,7 @@ int __repmgr_share_netaddrs(ENV *env, void *rep_, unsigned int start, unsigned i
 
 out:
     if (touched)
-        db_rep->siteinfo_seq = ++rep->siteinfo_seq;
+        db_rep->siteinfo_seq = ++rep->rep_siteinfo_seq;
     if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
         return DB_RUNRECOVERY;
     return ret;
@@ -945,14 +945,14 @@ int __repmgr_copy_in_added_sites(ENV *env)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    if (rep->siteinfo_off == INVALID_ROFF)
+    if (rep->rep_siteinfo_off == INVALID_ROFF)
         goto out;
 
     REGINFO *infop = env->env_reginfo;
-    base = R_ADDR(infop, rep->siteinfo_off);
+    base = R_ADDR(infop, rep->rep_siteinfo_off);
 
     /* Create private array slots for new sites. */
-    for (i = db_rep->site_cnt; i < rep->site_cnt; i++) {
+    for (i = db_rep->site_cnt; i < rep->rep_site_cnt; i++) {
         p = &base[i];
         host = R_ADDR(infop, p->addr.host);
         ret = __repmgr_new_site(env, &site, host, p->addr.port);
@@ -977,8 +977,8 @@ out:
      * open of course).  So here there should be nothing on our local list
      * not yet in shared memory.
      */
-    DB_ASSERT(env, db_rep->site_cnt == rep->site_cnt);
-    db_rep->siteinfo_seq = rep->siteinfo_seq;
+    DB_ASSERT(env, db_rep->site_cnt == rep->rep_site_cnt);
+    db_rep->siteinfo_seq = rep->rep_siteinfo_seq;
     return 0;
 }
 
@@ -1019,7 +1019,7 @@ int __repmgr_failchk(ENV *env)
     REP *rep = db_rep->region;
 
     db_threadid_t unused = 0;
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
     /*
@@ -1028,9 +1028,9 @@ int __repmgr_failchk(ENV *env)
      * another process should then be able to come along and become the
      * listener.  So in either case we can return success.
      */
-    if (rep->listener != 0 && !dbenv->is_alive(dbenv, rep->listener, unused, DB_MUTEX_PROCESS_ONLY))
-        rep->listener = 0;
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+    if (rep->rep_listener != 0 && !dbenv->is_alive(dbenv, rep->rep_listener, unused, DB_MUTEX_PROCESS_ONLY))
+        rep->rep_listener = 0;
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
         return DB_RUNRECOVERY;
 
     return 0;
@@ -1071,13 +1071,13 @@ int __repmgr_stable_lsn(ENV *env, DB_LSN *stable_lsn)
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    if (rep->min_log_file != 0 && rep->min_log_file < stable_lsn->file) {
+    if (rep->rep_min_log_file != 0 && rep->rep_min_log_file < stable_lsn->file) {
         /*
          * Returning an LSN to be consistent with the rest of the
          * log archiving processing.  Construct LSN of format
          * [filenum][0].
          */
-        stable_lsn->file = rep->min_log_file;
+        stable_lsn->file = rep->rep_min_log_file;
         stable_lsn->offset = 0;
     }
     RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Repmgr_stable_lsn: Returning stable_lsn[%lu][%lu]",
@@ -1547,7 +1547,7 @@ static int get_eid(ENV *env, const char *host, unsigned int port, int *eidp)
         ret = __repmgr_share_netaddrs(env, rep, (unsigned int)eid, db_rep->site_cnt);
         if (ret == 0) {
             /* Show that a change was made. */
-            db_rep->siteinfo_seq = ++rep->siteinfo_seq;
+            db_rep->siteinfo_seq = ++rep->rep_siteinfo_seq;
         } else {
             /*
              * Rescind the local slot we just added, so that we at
@@ -1579,10 +1579,10 @@ int __repmgr_find_site(ENV *env, const char *host, unsigned int port, int *eidp)
     ret = 0;
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         ret = get_eid(env, host, port, &eid);
-        if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+        if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
             return DB_RUNRECOVERY;
     } else {
         if ((site = __repmgr_lookup_site(env, host, port)) == NULL &&
@@ -1616,14 +1616,14 @@ int __repmgr_set_membership(ENV *env, const char *host, unsigned int port, uint3
 
     DB_ASSERT(env, env_rep_on(env));
 
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     ret = get_eid(env, host, port, &eid);
     if (ret == 0) {
         DB_ASSERT(env, IS_VALID_EID(eid));
         site = SITE_FROM_EID(eid);
         orig = site->membership;
-        sites = R_ADDR(infop, rep->siteinfo_off);
+        sites = R_ADDR(infop, rep->rep_siteinfo_off);
 
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "set membership for %s:%lu %lu (was %lu)", host,
                      (unsigned long)port, (unsigned long)status, (unsigned long)orig));
@@ -1641,14 +1641,14 @@ int __repmgr_set_membership(ENV *env, const char *host, unsigned int port, uint3
              * We'll run out of membership struct db version numbers long
              * before this becomes a problem.
              */
-            db_rep->siteinfo_seq = ++rep->siteinfo_seq;
+            db_rep->siteinfo_seq = ++rep->rep_siteinfo_seq;
         }
 
         /* Set both private and shared copies of the info. */
         site->membership = status;
         sites[eid].status = status;
     }
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
         return DB_RUNRECOVERY;
 
     /*
@@ -1702,8 +1702,8 @@ int __repmgr_bcast_parm_refresh(ENV *env)
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
     LOCK_MUTEX(db_rep->mutex);
-    parms.ack_policy = (uint32_t)rep->perm_policy;
-    if (rep->priority == 0)
+    parms.ack_policy = (uint32_t)rep->rep_perm_policy;
+    if (rep->rep_priority == 0)
         parms.flags = 0;
     else
         parms.flags = SITE_ELECTABLE;

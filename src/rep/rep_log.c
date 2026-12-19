@@ -61,7 +61,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
      * Use a local var so we don't need to worry if someone else turns
      * on/off bulk in the middle of our call.
      */
-    use_bulk = fld_isset(rep->config, REP_C_BULK);
+    use_bulk = fld_isset(rep->rep_config, REP_C_BULK);
     bulk.addr = NULL;
     if (use_bulk &&
         (ret = __rep_bulk_alloc(env, &bulk, eid, &bulkoff, &bulkflags, REP_BULK_LOG)) != 0)
@@ -74,8 +74,8 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
         goto err;
     }
     arch_flag = 1;
-    repth.gbytes = rep->gbytes;
-    repth.bytes = rep->bytes;
+    repth.gbytes = rep->rep_gbytes;
+    repth.bytes = rep->rep_bytes;
     oldfilelsn = repth.lsn = rp->lsn;
     repth.type = REP_LOG;
     repth.data_dbt = &data_dbt;
@@ -87,7 +87,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
      * REPCTL_LOG_END flag.
      */
     if ((ret = __logc_get(logc, &log_end, &data_dbt, DB_LAST)) != 0) {
-        if (ret == DB_NOTFOUND && f_isset(rep->flags, REP_F_MASTER))
+        if (ret == DB_NOTFOUND && f_isset(rep->rep_flags, REP_F_MASTER))
             ret = 0;
         goto err;
     }
@@ -109,7 +109,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
      * VERIFY_FAIL.
      */
     if (ret == 0 && repth.lsn.file != 1 && flags == DB_FIRST) {
-        if (f_isset(rep->flags, REP_F_CLIENT))
+        if (f_isset(rep->rep_flags, REP_F_CLIENT))
             ret = DB_NOTFOUND;
         else
             (void)__rep_send_message(env, eid, REP_VERIFY_FAIL, &repth.lsn, NULL, 0, 0);
@@ -129,7 +129,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
          */
         if (ret == 0)
             ret = __logc_get(logc, &repth.lsn, &data_dbt, DB_CURRENT);
-        if (ret == DB_NOTFOUND && f_isset(rep->flags, REP_F_MASTER)) {
+        if (ret == DB_NOTFOUND && f_isset(rep->rep_flags, REP_F_MASTER)) {
             ret = 0;
             goto err;
         }
@@ -153,7 +153,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
             if (ret != 0)
                 break;
             memset(&newfiledbt, 0, sizeof(newfiledbt));
-            if (rep->version < DB_REPVERSION_47)
+            if (rep->rep_version < DB_REPVERSION_47)
                 dbt_init(&newfiledbt, &nf_args.version, sizeof(nf_args.version));
             else {
                 if ((ret = __rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE, &len)) !=
@@ -173,7 +173,7 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
          * ourselves have reached STARTUPDONE.
          */
         end_flag = (log_compare(&repth.lsn, &log_end) >= 0 &&
-                    (f_isset(rep->flags, REP_F_MASTER) || rep->stat.st_startup_complete))
+                    (f_isset(rep->rep_flags, REP_F_MASTER) || rep->rep_stat.st_startup_complete))
                        ? REPCTL_LOG_END
                        : 0;
         /*
@@ -217,7 +217,7 @@ err:
         ret = t_ret;
     if (arch_flag) {
         REP_SYSTEM_LOCK(env);
-        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
+        fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_ARCHIVE);
         REP_SYSTEM_UNLOCK(env);
     }
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
@@ -285,7 +285,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
          * ask to resume from what we need.  The upshot is we need the
          * max of lp->lsn and the lsn from the message.
          */
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         lsn = lp->ready_lsn;
         if (log_compare(&rp->lsn, &lsn) > 0)
@@ -303,7 +303,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
          */
         if (master == DB_EID_INVALID) {
             ret = 0;
-            if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+            if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
                 return DB_RUNRECOVERY;
             goto out;
         }
@@ -313,7 +313,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
          * end up with multiple data streams.
          */
         if (lsn_is_zero(lp->waiting_lsn))
-            lp->wait_ts = rep->max_gap;
+            lp->wait_ts = rep->rep_max_gap;
         /*
          * If preceding log records were from the master, send the
          * request for further log records to the master instead of
@@ -323,7 +323,7 @@ int __rep_log(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, in
         if (master == eid)
             gapflags = gapflags | REP_GAP_REREQUEST;
         ret = __rep_loggap_req(env, rep, &lsn, gapflags);
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
     }
 out:
@@ -576,13 +576,13 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
              * We'll just ignore the error and this message.
              * It will get rerequested if needed.
              */
-            if (ret == DB_NOTFOUND && f_isset(rep->flags, REP_F_MASTER))
+            if (ret == DB_NOTFOUND && f_isset(rep->rep_flags, REP_F_MASTER))
                 ret = 0;
             goto err;
         }
         if (log_compare(&firstlsn, &rp->lsn) > 0) {
             /* Case 3 */
-            if (f_isset(rep->flags, REP_F_CLIENT)) {
+            if (f_isset(rep->rep_flags, REP_F_CLIENT)) {
                 ret = DB_NOTFOUND;
                 goto err;
             }
@@ -599,7 +599,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
              * it if we're the master.  Return DB_NOTFOUND if
              * we are the client.
              */
-            if (f_isset(rep->flags, REP_F_MASTER)) {
+            if (f_isset(rep->rep_flags, REP_F_MASTER)) {
                 __db_errx(env, DB_STR_A("3501", "Request for LSN [%lu][%lu] not found", "%lu %lu"),
                           (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset);
                 ret = 0;
@@ -624,14 +624,14 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * Use a local var so we don't need to worry if someone else turns
      * on/off bulk in the middle of our call.
      */
-    use_bulk = fld_isset(rep->config, REP_C_BULK);
+    use_bulk = fld_isset(rep->rep_config, REP_C_BULK);
     if (use_bulk &&
         (ret = __rep_bulk_alloc(env, &bulk, eid, &bulkoff, &bulkflags, REP_BULK_LOG)) != 0)
         goto err;
     memset(&repth, 0, sizeof(repth));
     REP_SYSTEM_LOCK(env);
-    repth.gbytes = rep->gbytes;
-    repth.bytes = rep->bytes;
+    repth.gbytes = rep->rep_gbytes;
+    repth.bytes = rep->rep_bytes;
     repth.type = REP_LOG;
     repth.data_dbt = &data_dbt;
     REP_SYSTEM_UNLOCK(env);
@@ -642,7 +642,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
              * return DB_NOTFOUND so that we send a REREQUEST
              * back to the requester and it can ask for more.
              */
-            if (ret == DB_NOTFOUND && f_isset(rep->flags, REP_F_MASTER))
+            if (ret == DB_NOTFOUND && f_isset(rep->rep_flags, REP_F_MASTER))
                 ret = 0;
             break;
         }
@@ -653,7 +653,7 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
             if (ret != 0)
                 break;
             memset(&newfiledbt, 0, sizeof(newfiledbt));
-            if (rep->version < DB_REPVERSION_47)
+            if (rep->rep_version < DB_REPVERSION_47)
                 dbt_init(&newfiledbt, &nf_args.version, sizeof(nf_args.version));
             else {
                 if ((ret = __rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE, &len)) !=
@@ -704,7 +704,7 @@ err:
     if (ret == ENOENT)
         ret = 0;
     REP_SYSTEM_LOCK(env);
-    fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
+    fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_ARCHIVE);
     REP_SYSTEM_UNLOCK(env);
     if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
         ret = t_ret;
@@ -762,7 +762,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
          * an ALL_REQ that could create an unnecessary dual data stream.
          */
         if (rep->rep_sync_state == SYNC_LOG && lsn_is_zero(lp->max_wait_lsn))
-            lp->max_wait_lsn = rep->last_lsn;
+            lp->max_wait_lsn = rep->rep_last_lsn;
         /*
          * If we are forcing a gap, we need to send a max_wait_lsn
          * that may be beyond the current gap/waiting_lsn (but
@@ -773,8 +773,8 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
         if (fld_isset(gapflags, REP_GAP_FORCE)) {
             if (log_compare(&lp->max_wait_lsn, lsnp) <= 0) {
                 if (rep->rep_sync_state == SYNC_LOG) {
-                    DB_ASSERT(env, log_compare(lsnp, &rep->last_lsn) <= 0);
-                    lp->max_wait_lsn = rep->last_lsn;
+                    DB_ASSERT(env, log_compare(lsnp, &rep->rep_last_lsn) <= 0);
+                    lp->max_wait_lsn = rep->rep_last_lsn;
                 } else
                     lsn_set_zero(&lp->max_wait_lsn);
             }
@@ -783,7 +783,7 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
             type = REP_ALL_REQ;
         memset(&max_lsn_dbt, 0, sizeof(max_lsn_dbt));
         lr_args.endlsn = lp->max_wait_lsn;
-        if (rep->version < DB_REPVERSION_47)
+        if (rep->rep_version < DB_REPVERSION_47)
             dbt_init(&max_lsn_dbt, &lp->max_wait_lsn, sizeof(DB_LSN));
         else {
             if ((ret = __rep_logreq_marshal(env, &lr_args, buf, __REP_LOGREQ_SIZE, &len)) != 0)
@@ -836,19 +836,19 @@ int __rep_logready(ENV *env, REP *rep, time_t savetime, DB_LSN *last_lsnp)
         goto err;
 
     REP_SYSTEM_LOCK(env);
-    lsn_set_zero(&rep->first_lsn);
+    lsn_set_zero(&rep->rep_first_lsn);
 
-    if (rep->originfo_off != INVALID_ROFF) {
+    if (rep->rep_originfo_off != INVALID_ROFF) {
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
-        __env_alloc_free(infop, R_ADDR(infop, rep->originfo_off));
+        __env_alloc_free(infop, R_ADDR(infop, rep->rep_originfo_off));
         if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
             return DB_RUNRECOVERY;
-        rep->originfo_off = INVALID_ROFF;
+        rep->rep_originfo_off = INVALID_ROFF;
     }
 
     rep->rep_sync_state = SYNC_OFF;
-    f_set(&rep->flags, REP_F_NIMDBS_LOADED);
+    f_set(&rep->rep_flags, REP_F_NIMDBS_LOADED);
     ret = __rep_notify_threads(env, AWAIT_NIMDB);
     REP_SYSTEM_UNLOCK(env);
     if (ret != 0)
@@ -930,7 +930,7 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
              * If we're a client servicing a request
              * just return DB_NOTFOUND.
              */
-            if (f_isset(rep->flags, REP_F_MASTER)) {
+            if (f_isset(rep->rep_flags, REP_F_MASTER)) {
                 ret = 0;
                 (void)__rep_send_message(env, eid, REP_VERIFY_FAIL, &rp->lsn, NULL, 0, 0);
             } else
@@ -940,7 +940,7 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
             ret = __logc_version(logc, &nf_args.version);
             if (ret == 0) {
                 memset(&newfiledbt, 0, sizeof(newfiledbt));
-                if (rep->version < DB_REPVERSION_47)
+                if (rep->rep_version < DB_REPVERSION_47)
                     dbt_init(&newfiledbt, &nf_args.version, sizeof(nf_args.version));
                 else {
                     if ((ret = __rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE,

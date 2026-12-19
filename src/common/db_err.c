@@ -757,9 +757,9 @@ int __dbc_logging(DBC *dbc)
         if (0) {
 err:
             __db_errx(env, DB_STR_A("0108", "Rep: flags 0x%lx msg_th %lu", "%lx %lu"),
-                      (unsigned long)rep->flags, (unsigned long)rep->msg_th);
+                      (unsigned long)rep->rep_flags, (unsigned long)rep->rep_msg_th);
             __db_errx(env, DB_STR_A("0109", "Rep: handle %lu, opcnt %lu", "%lu %lu"),
-                      (unsigned long)rep->handle_cnt, (unsigned long)rep->op_cnt);
+                      (unsigned long)rep->rep_handle_cnt, (unsigned long)rep->rep_op_cnt);
             abort();
             /* NOTREACHED */
         }

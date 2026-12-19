@@ -26,9 +26,9 @@
  * and not short-circuit once we reach more than half.  The
  * real winner's vote may be in the last half.
  */
-#define IS_PHASE1_DONE(rep) ((rep)->sites >= (rep)->nsites && (rep)->winner != DB_EID_INVALID)
+#define IS_PHASE1_DONE(rep) ((rep)->rep_sites >= (rep)->rep_nsites && (rep)->rep_winner != DB_EID_INVALID)
 
-#define I_HAVE_WON(rep, winner) ((rep)->votes >= (rep)->nvotes && winner == (rep)->eid)
+#define I_HAVE_WON(rep, winner) ((rep)->rep_votes >= (rep)->rep_nvotes && winner == (rep)->rep_eid)
 
 static void __rep_cmp_vote __P((ENV *, REP *, int, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t,
                                 uint32_t));
@@ -122,7 +122,7 @@ int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t f
      * previously via rep_set_nsites.  Similarly, if the given nvotes is 0,
      * it asks us to compute the value representing a simple majority.
      */
-    nsites = given_nsites == 0 ? rep->config_nsites : given_nsites;
+    nsites = given_nsites == 0 ? rep->rep_config_nsites : given_nsites;
     ack = nvotes == 0 ? ELECTION_MAJORITY(nsites) : nvotes;
 
     /*
@@ -149,7 +149,7 @@ int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t f
         return EINVAL;
     }
 
-    realpri = rep->priority;
+    realpri = rep->rep_priority;
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Start election nsites %d, ack %d, priority %d", nsites,
                  ack, realpri));
@@ -172,7 +172,7 @@ int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t f
 
     orig_tally = 0;
     /* If we are already master, simply broadcast that fact and return. */
-    if (f_isset(rep->flags, REP_F_MASTER)) {
+    if (f_isset(rep->rep_flags, REP_F_MASTER)) {
 master:
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
@@ -191,8 +191,8 @@ master:
      * see if we can discover the master while waiting.
      */
     if (IS_USING_LEASES(env) && (timeout = __rep_lease_waittime(env)) != 0) {
-        fld_set(&(rep->elect_flags), REP_E_PHASE0);
-        egen = rep->egen;
+        fld_set(&(rep->rep_elect_flags), REP_E_PHASE0);
+        egen = rep->rep_egen;
         REP_SYSTEM_UNLOCK(env);
         VPRINT(env, (env, DB_VERB_REP_ELECT, "PHASE0 waittime from rep_lease_waittime: %lu",
                      (unsigned long)timeout));
@@ -214,8 +214,8 @@ master:
         if ((ret = __rep_wait(env, &timeout, 0, egen, REP_E_PHASE0)) != 0)
             goto envleave;
         REP_SYSTEM_LOCK(env);
-        repflags = rep->elect_flags;
-        fld_clear(&(rep->elect_flags), REP_E_PHASE0);
+        repflags = rep->rep_elect_flags;
+        fld_clear(&(rep->rep_elect_flags), REP_E_PHASE0);
         /*
          * If any other thread cleared PHASE0 while we were waiting,
          * then we're done.  Either we heard from a master, or some
@@ -225,14 +225,14 @@ master:
          * expire.  Check it to make sure.
          */
         RPRINT(env, (env, DB_VERB_REP_ELECT, "after PHASE0 wait, flags 0x%x, elect_flags 0x%x",
-                     rep->flags, rep->elect_flags));
-        if (!fld_isset(repflags, REP_E_PHASE0) || __rep_islease_granted(env) || egen != rep->egen) {
+                     rep->rep_flags, rep->rep_elect_flags));
+        if (!fld_isset(repflags, REP_E_PHASE0) || __rep_islease_granted(env) || egen != rep->rep_egen) {
             VPRINT(env, (env, DB_VERB_REP_ELECT,
                          "PHASE0 Done: repflags 0x%x, egen %d rep->egen %d, lease_granted %d",
-                         repflags, egen, rep->egen, __rep_islease_granted(env)));
+                         repflags, egen, rep->rep_egen, __rep_islease_granted(env)));
             goto unlck_lv;
         }
-        f_set(&rep->flags, REP_F_LEASE_EXPIRED);
+        f_set(&rep->rep_flags, REP_F_LEASE_EXPIRED);
     }
 
     /*
@@ -240,7 +240,7 @@ master:
      * expire, without the mutex, we need to recheck our state.  It
      * may have changed.  If we are now master, we're done.
      */
-    if (f_isset(rep->flags, REP_F_MASTER)) {
+    if (f_isset(rep->rep_flags, REP_F_MASTER)) {
         REP_SYSTEM_UNLOCK(env);
         goto master;
     }
@@ -273,8 +273,8 @@ master:
      * current latest rep->egen, there should be no use of rep->egen in this
      * function after this point.
      */
-    rep->elect_th++;
-    egen = rep->egen;
+    rep->rep_elect_th++;
+    egen = rep->rep_egen;
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Election thread owns egen %lu", (unsigned long)egen));
 
     priority = lp->persist.version != DB_LOGVERSION ? 0 : realpri;
@@ -290,17 +290,17 @@ master:
         priority = 0;
     }
 #endif
-    __os_gettime(env, &rep->etime, CLOCK_MONOTONIC);
+    __os_gettime(env, &rep->rep_etime, CLOCK_MONOTONIC);
 
     /*
      * Default to the normal timeout unless the user configured
      * a full election timeout and we think we need a full election.
      */
-    rep->full_elect = 0;
-    timeout = rep->elect_timeout;
-    if (!f_isset(rep->flags, REP_F_GROUP_ESTD) && rep->full_elect_timeout != 0) {
-        rep->full_elect = 1;
-        timeout = rep->full_elect_timeout;
+    rep->rep_full_elect = 0;
+    timeout = rep->rep_elect_timeout;
+    if (!f_isset(rep->rep_flags, REP_F_GROUP_ESTD) && rep->rep_full_elect_timeout != 0) {
+        rep->rep_full_elect = 1;
+        timeout = rep->rep_full_elect_timeout;
     }
 
     /*
@@ -321,17 +321,17 @@ master:
      * check to see if we still own the right to proceed with the election
      * at this egen.
      */
-    if (rep->egen != egen) {
+    if (rep->rep_egen != egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Found egen %lu, abandon my election at egen %lu",
-                     (unsigned long)rep->egen, (unsigned long)egen));
+                     (unsigned long)rep->rep_egen, (unsigned long)egen));
         goto err_locked;
     }
 
     /* Generate a randomized tiebreaker value. */
     __os_unique_id(env, &tiebreaker);
 
-    fld_set(&(rep->elect_flags), REP_E_PHASE1);
-    fld_clear(&(rep->elect_flags), REP_E_TALLY);
+    fld_set(&(rep->rep_elect_flags), REP_E_PHASE1);
+    fld_clear(&(rep->rep_elect_flags), REP_E_TALLY);
     /*
      * We made sure that leases were expired before starting the
      * election, but an existing master may be slow in responding.
@@ -393,7 +393,7 @@ master:
         goto err_locked;
 
     /* Tally our own vote */
-    ret = __rep_tally(env, rep, rep->eid, &rep->sites, egen, 1);
+    ret = __rep_tally(env, rep, rep->rep_eid, &rep->rep_sites, egen, 1);
     if (ret != 0) {
         /*
          * __rep_tally is telling us that this vote is a duplicate.  But
@@ -403,7 +403,7 @@ master:
         DB_ASSERT(env, ret != DB_REP_IGNORE);
         goto err_locked;
     }
-    __rep_cmp_vote(env, rep, rep->eid, &lsn, priority, rep->rep_gen, data_gen, tiebreaker, ctlflags);
+    __rep_cmp_vote(env, rep, rep->rep_eid, &lsn, priority, rep->rep_gen, data_gen, tiebreaker, ctlflags);
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Beginning an election"));
 
@@ -416,13 +416,13 @@ master:
      */
     send_vote = DB_EID_INVALID;
     done = IS_PHASE1_DONE(rep);
-    rep->vote1.lsn = lsn;
-    rep->vote1.nsites = nsites;
-    rep->vote1.nvotes = ack;
-    rep->vote1.priority = priority;
-    rep->vote1.tiebreaker = tiebreaker;
-    rep->vote1.ctlflags = ctlflags;
-    rep->vote1.data_gen = data_gen;
+    rep->rep_vote1.lsn = lsn;
+    rep->rep_vote1.nsites = nsites;
+    rep->rep_vote1.nvotes = ack;
+    rep->rep_vote1.priority = priority;
+    rep->rep_vote1.tiebreaker = tiebreaker;
+    rep->rep_vote1.ctlflags = ctlflags;
+    rep->rep_vote1.data_gen = data_gen;
     REP_SYSTEM_UNLOCK(env);
 
     __rep_send_vote(env, &lsn, nsites, ack, priority, tiebreaker, egen, data_gen, DB_EID_BROADCAST,
@@ -433,18 +433,18 @@ master:
         goto vote;
     }
 
-    ret = __rep_wait(env, &timeout, rep->full_elect, egen, REP_E_PHASE1);
+    ret = __rep_wait(env, &timeout, rep->rep_full_elect, egen, REP_E_PHASE1);
     REP_SYSTEM_LOCK(env);
     if (ret != 0)
         goto err_locked;
-    if (rep->egen > egen)
+    if (rep->rep_egen > egen)
         /*
          * For one reason or another, this election cycle is over; it
          * doesn't matter why.
          */
         goto out;
 
-    if (fld_isset(rep->elect_flags, REP_E_PHASE2)) {
+    if (fld_isset(rep->rep_elect_flags, REP_E_PHASE2)) {
         /* Received enough votes while waiting to move us to phase 2. */
         REP_SYSTEM_UNLOCK(env);
         goto phase2;
@@ -456,37 +456,37 @@ master:
      * votes to pick a winner and if so, to send out a vote to
      * the winner.
      */
-    if (rep->sites >= rep->nvotes) {
+    if (rep->rep_sites >= rep->rep_nvotes) {
 vote:
         /* We think we've seen enough to cast a vote. */
-        send_vote = rep->winner;
+        send_vote = rep->rep_winner;
         /*
          * See if we won.  This will make sure we
          * don't count ourselves twice if we're racing
          * with incoming votes.
          */
-        if (rep->winner == rep->eid) {
-            if ((ret = __rep_tally(env, rep, rep->eid, &rep->votes, egen, 2)) != 0 &&
+        if (rep->rep_winner == rep->rep_eid) {
+            if ((ret = __rep_tally(env, rep, rep->rep_eid, &rep->rep_votes, egen, 2)) != 0 &&
                 ret != DB_REP_IGNORE)
                 goto err_locked;
-            RPRINT(env, (env, DB_VERB_REP_ELECT, "Counted my vote %d", rep->votes));
+            RPRINT(env, (env, DB_VERB_REP_ELECT, "Counted my vote %d", rep->rep_votes));
         }
-        fld_set(&(rep->elect_flags), REP_E_PHASE2);
-        fld_clear(&(rep->elect_flags), REP_E_PHASE1);
+        fld_set(&(rep->rep_elect_flags), REP_E_PHASE2);
+        fld_clear(&(rep->rep_elect_flags), REP_E_PHASE1);
     }
     if (send_vote == DB_EID_INVALID) {
         /* We do not have enough votes to elect. */
-        if (rep->sites >= rep->nvotes)
+        if (rep->rep_sites >= rep->rep_nvotes)
             __db_errx(env,
                       DB_STR_A("3533",
                                "No electable site found: recvd %d of %d votes from %d sites",
                                "%d %d %d"),
-                      rep->sites, rep->nvotes, rep->nsites);
+                      rep->rep_sites, rep->rep_nvotes, rep->rep_nsites);
         else
             __db_errx(env,
                       DB_STR_A("3534", "Not enough votes to elect: recvd %d of %d from %d sites",
                                "%d %d %d"),
-                      rep->sites, rep->nvotes, rep->nsites);
+                      rep->rep_sites, rep->rep_nvotes, rep->rep_nsites);
         ret = DB_REP_UNAVAIL;
         goto err_locked;
     }
@@ -496,7 +496,7 @@ vote:
      * We have seen enough vote1's.  Now we need to wait
      * for all the vote2's.
      */
-    if (send_vote != rep->eid) {
+    if (send_vote != rep->rep_eid) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Sending vote"));
         __rep_send_vote(env, NULL, 0, 0, 0, 0, egen, 0, send_vote, REP_VOTE2, 0);
         /*
@@ -515,13 +515,13 @@ vote:
     }
 
 phase2:
-    if (I_HAVE_WON(rep, rep->winner)) {
+    if (I_HAVE_WON(rep, rep->rep_winner)) {
         RPRINT(env,
-               (env, DB_VERB_REP_ELECT, "Skipping phase2 wait: already got %d votes", rep->votes));
+               (env, DB_VERB_REP_ELECT, "Skipping phase2 wait: already got %d votes", rep->rep_votes));
         REP_SYSTEM_LOCK(env);
         goto i_won;
     }
-    ret = __rep_wait(env, &timeout, rep->full_elect, egen, REP_E_PHASE2);
+    ret = __rep_wait(env, &timeout, rep->rep_full_elect, egen, REP_E_PHASE2);
     REP_SYSTEM_LOCK(env);
     /*
      * Since at "err_lock" we're expected to have the lock, it's convenient
@@ -530,16 +530,16 @@ phase2:
      */
     if (ret != 0)
         goto err_locked;
-    if (rep->egen > egen || !IN_ELECTION(rep))
+    if (rep->rep_egen > egen || !IN_ELECTION(rep))
         goto out;
 
     /* We must have timed out. */
     ret = DB_REP_UNAVAIL;
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "After phase 2: votes %d, nvotes %d, nsites %d",
-                 rep->votes, rep->nvotes, rep->nsites));
+                 rep->rep_votes, rep->rep_nvotes, rep->rep_nsites));
 
-    if (I_HAVE_WON(rep, rep->winner)) {
+    if (I_HAVE_WON(rep, rep->rep_winner)) {
 i_won:
         __rep_elect_master(env, rep);
         ret = 0;
@@ -554,7 +554,7 @@ err_locked:
     if (ret == 0 || ret == DB_REP_UNAVAIL)
         __rep_elect_done(env, rep);
     else if (orig_tally)
-        fld_set(&(rep->elect_flags), orig_tally);
+        fld_set(&(rep->rep_elect_flags), orig_tally);
 
 #ifdef CONFIG_TEST
     if (0) {
@@ -570,20 +570,20 @@ out:
      * last thread to come through here should clear the lockouts.
      */
     need_req = 0;
-    DB_ASSERT(env, rep->elect_th > 0);
-    rep->elect_th--;
-    if (rep->elect_th == 0) {
-        need_req = f_isset(rep->flags, REP_F_SKIPPED_APPLY) && !I_HAVE_WON(rep, rep->winner);
-        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_APPLY);
-        f_clear(&rep->flags, REP_F_SKIPPED_APPLY);
+    DB_ASSERT(env, rep->rep_elect_th > 0);
+    rep->rep_elect_th--;
+    if (rep->rep_elect_th == 0) {
+        need_req = f_isset(rep->rep_flags, REP_F_SKIPPED_APPLY) && !I_HAVE_WON(rep, rep->rep_winner);
+        fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_APPLY);
+        f_clear(&rep->rep_flags, REP_F_SKIPPED_APPLY);
     }
     /*
      * Only clear archiving lockout if the election failed.  If
      * it succeeded, we keep archiving disabled until we either
      * become master or complete synchronization with a master.
      */
-    if (ret != 0 && rep->elect_th == 0)
-        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
+    if (ret != 0 && rep->rep_elect_th == 0)
+        fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_ARCHIVE);
     REP_SYSTEM_UNLOCK(env);
     /*
      * If we skipped any log records, request them now.
@@ -606,8 +606,8 @@ out:
 
     RPRINT(env, (env, DB_VERB_REP_ELECT,
                  "%s %d, e_th %lu, egen %lu, flag 0x%lx, e_fl 0x%lx, lo_fl 0x%lx",
-                 "Ended election with ", ret, (unsigned long)rep->elect_th, (unsigned long)rep->egen,
-                 (unsigned long)rep->flags, (unsigned long)rep->elect_flags, (unsigned long)rep->lockout_flags));
+                 "Ended election with ", ret, (unsigned long)rep->rep_elect_th, (unsigned long)rep->rep_egen,
+                 (unsigned long)rep->rep_flags, (unsigned long)rep->rep_elect_flags, (unsigned long)rep->rep_lockout_flags));
 
     if (0) {
 unlck_lv:
@@ -646,7 +646,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     dblp = env->env_lg_handle;
     lp = dblp->reginfo.primary;
 
-    if (f_isset(rep->flags, REP_F_MASTER)) {
+    if (f_isset(rep->rep_flags, REP_F_MASTER)) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Master received vote"));
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
@@ -688,13 +688,13 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * send an ALIVE to the old participant.
      */
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Received vote1 egen %lu, egen %lu", (unsigned long)vi->egen,
-                 (unsigned long)rep->egen));
-    if (vi->egen < rep->egen) {
+                 (unsigned long)rep->rep_egen));
+    if (vi->egen < rep->rep_egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Received old vote %lu, egen %lu, ignoring vote1",
-                     (unsigned long)vi->egen, (unsigned long)rep->egen));
-        egen_arg.egen = rep->egen;
+                     (unsigned long)vi->egen, (unsigned long)rep->rep_egen));
+        egen_arg.egen = rep->rep_egen;
         REP_SYSTEM_UNLOCK(env);
-        if (rep->version < DB_REPVERSION_47)
+        if (rep->rep_version < DB_REPVERSION_47)
             dbt_init(&data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
         else {
             if ((ret = __rep_egen_marshal(env, &egen_arg, buf, __REP_EGEN_SIZE, &len)) != 0)
@@ -704,16 +704,16 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         (void)__rep_send_message(env, eid, REP_ALIVE, &rp->lsn, &data_dbt, 0, 0);
         return 0;
     }
-    if (vi->egen > rep->egen) {
+    if (vi->egen > rep->rep_egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Received VOTE1 from egen %lu, my egen %lu",
-                     (unsigned long)vi->egen, (unsigned long)rep->egen));
+                     (unsigned long)vi->egen, (unsigned long)rep->rep_egen));
         /*
          * Terminate an election that may be in progress at the old
          * egen.  Whether or not there was one, this call will result in
          * HOLDELECTION (assuming no unexpected failures crop up).
          */
         __rep_elect_done(env, rep);
-        rep->egen = vi->egen;
+        rep->rep_egen = vi->egen;
     }
 
     /*
@@ -722,20 +722,20 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * about more sites, and/or requires more votes, than we do.
      */
     if (!IN_ELECTION_TALLY(rep)) {
-        fld_set(&(rep->elect_flags), REP_E_TALLY);
-        rep->nsites = vi->nsites;
-        rep->nvotes = vi->nvotes;
+        fld_set(&(rep->rep_elect_flags), REP_E_TALLY);
+        rep->rep_nsites = vi->nsites;
+        rep->rep_nvotes = vi->nvotes;
     } else {
-        if (vi->nsites > rep->nsites)
-            rep->nsites = vi->nsites;
-        if (vi->nvotes > rep->nvotes)
-            rep->nvotes = vi->nvotes;
+        if (vi->nsites > rep->rep_nsites)
+            rep->rep_nsites = vi->nsites;
+        if (vi->nvotes > rep->rep_nvotes)
+            rep->rep_nvotes = vi->nvotes;
     }
 
     /*
      * Ignore vote1's if we're in phase 2.
      */
-    if (fld_isset(rep->elect_flags, REP_E_PHASE2)) {
+    if (fld_isset(rep->rep_elect_flags, REP_E_PHASE2)) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "In phase 2, ignoring vote1"));
         goto err;
     }
@@ -744,9 +744,9 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
      * Record this vote.  If we're ignoring it, there's nothing more we need
      * to do.
      */
-    ret = __rep_tally(env, rep, eid, &rep->sites, vi->egen, 1);
+    ret = __rep_tally(env, rep, eid, &rep->rep_sites, vi->egen, 1);
     if (ret != 0) {
-        RPRINT(env, (env, DB_VERB_REP_ELECT, "Tally returned %d, sites %d", ret, rep->sites));
+        RPRINT(env, (env, DB_VERB_REP_ELECT, "Tally returned %d, sites %d", ret, rep->rep_sites));
         if (ret == DB_REP_IGNORE)
             ret = 0;
         goto err;
@@ -757,12 +757,12 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
             "Incoming vote: (eid)%d (pri)%lu %s (gen)%lu (egen)%lu (datagen)%lu [%lu,%lu]", eid,
             (unsigned long)vi->priority, f_isset(rp->flags, REPCTL_ELECTABLE) ? "ELECTABLE" : "", (unsigned long)rp->gen,
             (unsigned long)vi->egen, (unsigned long)vi->data_gen, (unsigned long)rp->lsn.file, (unsigned long)rp->lsn.offset));
-    if (rep->sites > 1)
+    if (rep->rep_sites > 1)
         RPRINT(env,
                (env, DB_VERB_REP_ELECT,
                 "Existing vote: (eid)%d (pri)%lu (gen)%lu (datagen)%lu (sites)%d [%lu,%lu]",
-                rep->winner, (unsigned long)rep->w_priority, (unsigned long)rep->w_gen, (unsigned long)rep->w_datagen,
-                rep->sites, (unsigned long)rep->w_lsn.file, (unsigned long)rep->w_lsn.offset));
+                rep->rep_winner, (unsigned long)rep->rep_w_priority, (unsigned long)rep->rep_w_gen, (unsigned long)rep->rep_w_datagen,
+                rep->rep_sites, (unsigned long)rep->rep_w_lsn.file, (unsigned long)rep->rep_w_lsn.offset));
 
     __rep_cmp_vote(env, rep, eid, &rp->lsn, vi->priority, rp->gen, vi->data_gen, vi->tiebreaker,
                    rp->flags);
@@ -780,35 +780,35 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
          * REP_E_TALLY), then resend, in case the sender of this VOTE1
          * missed our VOTE1.
          */
-        if (rep->full_elect && fld_isset((rep)->elect_flags, REP_E_PHASE1)) {
+        if (rep->rep_full_elect && fld_isset((rep)->rep_elect_flags, REP_E_PHASE1)) {
             resend = 1;
-            vote1 = rep->vote1;
-            egen = rep->egen;
+            vote1 = rep->rep_vote1;
+            egen = rep->rep_egen;
         }
     } else {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Not in election, but received vote1 0x%x 0x%x",
-                     rep->flags, rep->elect_flags));
+                     rep->rep_flags, rep->rep_elect_flags));
         ret = DB_REP_HOLDELECTION;
         goto err;
     }
 
-    master = rep->winner;
-    lsn = rep->w_lsn;
+    master = rep->rep_winner;
+    lsn = rep->rep_w_lsn;
     if (IS_PHASE1_DONE(rep)) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Phase1 election done"));
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Voting for %d%s", master,
-                     master == rep->eid ? "(self)" : ""));
-        egen = rep->egen;
-        fld_set(&(rep->elect_flags), REP_E_PHASE2);
-        fld_clear(&(rep->elect_flags), REP_E_PHASE1);
-        if (master == rep->eid) {
-            if ((ret = __rep_tally(env, rep, rep->eid, &rep->votes, egen, 2)) != 0 &&
+                     master == rep->rep_eid ? "(self)" : ""));
+        egen = rep->rep_egen;
+        fld_set(&(rep->rep_elect_flags), REP_E_PHASE2);
+        fld_clear(&(rep->rep_elect_flags), REP_E_PHASE1);
+        if (master == rep->rep_eid) {
+            if ((ret = __rep_tally(env, rep, rep->rep_eid, &rep->rep_votes, egen, 2)) != 0 &&
                 ret != DB_REP_IGNORE)
                 goto err;
             ret = 0;
             RPRINT(env, (env, DB_VERB_REP_ELECT, "After phase 1 done: counted vote %d of %d",
-                         rep->votes, rep->nvotes));
-            if (I_HAVE_WON(rep, rep->winner)) {
+                         rep->rep_votes, rep->rep_nvotes));
+            if (I_HAVE_WON(rep, rep->rep_winner)) {
                 __rep_elect_master(env, rep);
                 elected = 1;
             }
@@ -850,8 +850,8 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     LOG *lp = dblp->reginfo.primary;
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "We received a vote%s",
-                 f_isset(rep->flags, REP_F_MASTER) ? " (master)" : ""));
-    if (f_isset(rep->flags, REP_F_MASTER)) {
+                 f_isset(rep->rep_flags, REP_F_MASTER) ? " (master)" : ""));
+    if (f_isset(rep->rep_flags, REP_F_MASTER)) {
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
         LOG_SYSTEM_UNLOCK(env);
@@ -862,7 +862,7 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     }
 
     REP_SYSTEM_LOCK(env);
-    uint32_t egen = rep->egen;
+    uint32_t egen = rep->rep_egen;
 
     /*
      * We might be the last to the party and we haven't had
@@ -886,9 +886,9 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     } else if ((ret = __rep_vote_info_unmarshal(env, &tmpvi, rec->data, rec->size, NULL)) != 0)
         return ret;
     vi = &tmpvi;
-    if (!IN_ELECTION_TALLY(rep) && vi->egen >= rep->egen) {
+    if (!IN_ELECTION_TALLY(rep) && vi->egen >= rep->rep_egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Not in election gen %lu, at %lu, got vote",
-                     (unsigned long)vi->egen, (unsigned long)rep->egen));
+                     (unsigned long)vi->egen, (unsigned long)rep->rep_egen));
         ret = DB_REP_HOLDELECTION;
         goto err;
     }
@@ -913,9 +913,9 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     /*
      * Case 1.
      */
-    if (vi->egen != rep->egen) {
+    if (vi->egen != rep->rep_egen) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Bad vote egen %lu.  Mine %lu", (unsigned long)vi->egen,
-                     (unsigned long)rep->egen));
+                     (unsigned long)rep->rep_egen));
         ret = 0;
         goto err;
     }
@@ -923,14 +923,14 @@ int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
     /*
      * __rep_tally takes care of cases 2, 3 and 4.
      */
-    ret = __rep_tally(env, rep, eid, &rep->votes, vi->egen, 2);
+    ret = __rep_tally(env, rep, eid, &rep->rep_votes, vi->egen, 2);
     if (ret != 0) {
         if (ret == DB_REP_IGNORE)
             ret = 0;
         goto err;
     }
-    RPRINT(env, (env, DB_VERB_REP_ELECT, "Counted vote %d of %d", rep->votes, rep->nvotes));
-    if (I_HAVE_WON(rep, rep->winner)) {
+    RPRINT(env, (env, DB_VERB_REP_ELECT, "Counted vote %d of %d", rep->rep_votes, rep->rep_nvotes));
+    if (I_HAVE_WON(rep, rep->rep_winner)) {
         __rep_elect_master(env, rep);
         ret = DB_REP_NEWMASTER;
     }
@@ -959,14 +959,14 @@ static int __rep_tally(ENV *env, REP *rep, int eid, uint32_t *countp, uint32_t e
     uint32_t i;
     int ret;
 
-    if (rep->nsites > rep->asites && (ret = __rep_grow_sites(env, rep->nsites)) != 0) {
+    if (rep->rep_nsites > rep->rep_asites && (ret = __rep_grow_sites(env, rep->rep_nsites)) != 0) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Grow sites returned error %d", ret));
         return ret;
     }
     if (phase == 1)
-        tally = R_ADDR(env->env_reginfo, rep->tally_off);
+        tally = R_ADDR(env->env_reginfo, rep->rep_tally_off);
     else
-        tally = R_ADDR(env->env_reginfo, rep->v2tally_off);
+        tally = R_ADDR(env->env_reginfo, rep->rep_v2tally_off);
     vtp = &tally[0];
     for (i = 0; i < *countp;) {
         /*
@@ -1015,7 +1015,7 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
 {
     int better, cmp, electable;
 
-    cmp = log_compare(lsnp, &rep->w_lsn);
+    cmp = log_compare(lsnp, &rep->rep_w_lsn);
 
     /*
      * Choose the election winner by a single TOTAL ORDER, so that every
@@ -1060,7 +1060,7 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
      */
     electable = (priority != 0 || flags_isset(flags, REPCTL_ELECTABLE));
 
-    if (rep->sites == 1) {
+    if (rep->rep_sites == 1) {
         /*
          * First vote: an electable vote becomes the winner; a
          * non-electable one leaves the winner empty.  We must set the
@@ -1069,19 +1069,19 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
          * "better" comparison below.
          */
         if (electable) {
-            rep->winner = eid;
-            rep->w_priority = priority;
-            rep->w_lsn = *lsnp;
-            rep->w_gen = gen;
-            rep->w_datagen = data_gen;
-            rep->w_tiebreaker = tiebreaker;
+            rep->rep_winner = eid;
+            rep->rep_w_priority = priority;
+            rep->rep_w_lsn = *lsnp;
+            rep->rep_w_gen = gen;
+            rep->rep_w_datagen = data_gen;
+            rep->rep_w_tiebreaker = tiebreaker;
         } else {
-            rep->winner = DB_EID_INVALID;
-            rep->w_priority = 0;
-            rep->w_gen = 0;
-            rep->w_datagen = 0;
-            lsn_set_zero(&rep->w_lsn);
-            rep->w_tiebreaker = 0;
+            rep->rep_winner = DB_EID_INVALID;
+            rep->rep_w_priority = 0;
+            rep->rep_w_gen = 0;
+            rep->rep_w_datagen = 0;
+            lsn_set_zero(&rep->rep_w_lsn);
+            rep->rep_w_tiebreaker = 0;
         }
         return;
     }
@@ -1092,38 +1092,38 @@ static void __rep_cmp_vote(ENV *env, REP *rep, int eid, DB_LSN *lsnp, uint32_t p
      */
     if (!electable)
         better = 0;
-    else if (rep->winner == DB_EID_INVALID)
+    else if (rep->rep_winner == DB_EID_INVALID)
         /* Winner slot is empty (every earlier vote was non-electable):
          * any electable vote takes it. */
         better = 1;
-    else if ((priority != 0) != (rep->w_priority != 0))
+    else if ((priority != 0) != (rep->rep_w_priority != 0))
         /* 2: non-zero priority beats zero priority. */
-        better = (priority != 0 && rep->w_priority == 0);
-    else if (data_gen != rep->w_datagen)
+        better = (priority != 0 && rep->rep_w_priority == 0);
+    else if (data_gen != rep->rep_w_datagen)
         /* 3: higher data_gen wins. */
-        better = (data_gen > rep->w_datagen);
+        better = (data_gen > rep->rep_w_datagen);
     else if (cmp != 0)
         /* 4: higher LSN wins. */
         better = (cmp > 0);
-    else if (priority != rep->w_priority)
+    else if (priority != rep->rep_w_priority)
         /* 5: higher priority value wins. */
-        better = (priority > rep->w_priority);
-    else if (tiebreaker != rep->w_tiebreaker)
+        better = (priority > rep->rep_w_priority);
+    else if (tiebreaker != rep->rep_w_tiebreaker)
         /* 6: higher tiebreaker wins. */
-        better = (tiebreaker > rep->w_tiebreaker);
+        better = (tiebreaker > rep->rep_w_tiebreaker);
     else
         /* 7: higher eid wins -- local, so it fixes the order on this
          * site only (see step 7 above). */
-        better = (eid > rep->winner);
+        better = (eid > rep->rep_winner);
 
     if (better) {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Accepting new vote"));
-        rep->winner = eid;
-        rep->w_priority = priority;
-        rep->w_lsn = *lsnp;
-        rep->w_gen = gen;
-        rep->w_datagen = data_gen;
-        rep->w_tiebreaker = tiebreaker;
+        rep->rep_winner = eid;
+        rep->rep_w_priority = priority;
+        rep->rep_w_lsn = *lsnp;
+        rep->rep_w_gen = gen;
+        rep->rep_w_datagen = data_gen;
+        rep->rep_w_tiebreaker = tiebreaker;
     }
 }
 
@@ -1144,10 +1144,10 @@ static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beg
     int ret = 0;
 
     if (otally != NULL)
-        *otally = fld_isset(rep->elect_flags, REP_E_TALLY);
+        *otally = fld_isset(rep->rep_elect_flags, REP_E_TALLY);
 
-    DB_ASSERT(env, rep->spent_egen <= rep->egen);
-    *beginp = rep->spent_egen == rep->egen;
+    DB_ASSERT(env, rep->rep_spent_egen <= rep->rep_egen);
+    *beginp = rep->rep_spent_egen == rep->rep_egen;
     if (!*beginp) {
         /*
          * Make sure that we always initialize all the election fields
@@ -1155,10 +1155,10 @@ static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beg
          * issuing calls that can fail (allocation) before setting all
          * the variables.
          */
-        if (nsites > rep->asites && (ret = __rep_grow_sites(env, nsites)) != 0)
+        if (nsites > rep->rep_asites && (ret = __rep_grow_sites(env, nsites)) != 0)
             goto err;
         DB_ENV_TEST_RECOVERY(env, DB_TEST_ELECTINIT, ret, NULL);
-        rep->spent_egen = rep->egen;
+        rep->rep_spent_egen = rep->rep_egen;
 
         STAT_INC(env, rep, election, rep->stat.st_elections, rep->egen);
 
@@ -1168,13 +1168,13 @@ static int __rep_elect_init(ENV *env, uint32_t nsites, uint32_t nvotes, int *beg
          * election.
          */
         if (!IN_ELECTION_TALLY(rep)) {
-            rep->nsites = nsites;
-            rep->nvotes = nvotes;
+            rep->rep_nsites = nsites;
+            rep->rep_nvotes = nvotes;
         } else {
-            if (nsites > rep->nsites)
-                rep->nsites = nsites;
-            if (nvotes > rep->nvotes)
-                rep->nvotes = nvotes;
+            if (nsites > rep->rep_nsites)
+                rep->rep_nsites = nsites;
+            if (nvotes > rep->rep_nvotes)
+                rep->rep_nvotes = nvotes;
         }
     }
     DB_TEST_RECOVERY_LABEL
@@ -1188,12 +1188,12 @@ err:
  */
 static void __rep_elect_master(ENV *env, REP *rep)
 {
-    if (f_isset(rep->flags, REP_F_MASTERELECT | REP_F_MASTER)) {
+    if (f_isset(rep->rep_flags, REP_F_MASTERELECT | REP_F_MASTER)) {
         /* We've been through here already; avoid double counting. */
         return;
     }
 
-    f_set(&rep->flags, REP_F_MASTERELECT);
+    f_set(&rep->rep_flags, REP_F_MASTERELECT);
     STAT_INC(env, rep, election_won, rep->stat.st_elections_won, rep->egen);
 
     RPRINT(env, (env, DB_VERB_REP_ELECT, "Got enough votes to win; election done; (prev) gen %lu",
@@ -1203,9 +1203,9 @@ static void __rep_elect_master(ENV *env, REP *rep)
 static int __rep_fire_elected(ENV *env, REP *rep, uint32_t egen)
 {
     REP_EVENT_LOCK(env);
-    if (rep->notified_egen < egen) {
+    if (rep->rep_notified_egen < egen) {
         __rep_fire_event(env, DB_EVENT_REP_ELECTED, NULL);
-        rep->notified_egen = egen;
+        rep->rep_notified_egen = egen;
     }
     REP_EVENT_UNLOCK(env);
     return 0;
@@ -1251,8 +1251,8 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
          * applicable for the phase 0 wait, which uses a completely
          * unrelated timeout value.)
          */
-        if (!flags_isset(flags, REP_E_PHASE0) && full_elect && f_isset(rep->flags, REP_F_GROUP_ESTD)) {
-            *timeoutp = rep->elect_timeout;
+        if (!flags_isset(flags, REP_E_PHASE0) && full_elect && f_isset(rep->rep_flags, REP_F_GROUP_ESTD)) {
+            *timeoutp = rep->rep_elect_timeout;
             timeout = *timeoutp;
             if (sleeptotal >= timeout)
                 done = 1;
@@ -1260,7 +1260,7 @@ static int __rep_wait(ENV *env, db_timeout_t *timeoutp, int full_elect, uint32_t
                 sleeptime = SLEEPTIME(timeout);
         }
 
-        if (egen != rep->egen || !fld_isset(rep->elect_flags, flags))
+        if (egen != rep->rep_egen || !fld_isset(rep->rep_elect_flags, flags))
             done = 1;
         REP_SYSTEM_UNLOCK(env);
 
@@ -1286,7 +1286,7 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
      * Allocate either twice the current allocation or nsites,
      * whichever is more.
      */
-    uint32_t nalloc = 2 * rep->asites;
+    uint32_t nalloc = 2 * rep->rep_asites;
     if (nalloc < nsites)
         nalloc = nsites;
 
@@ -1302,17 +1302,17 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
      */
     ret = __env_alloc(infop, (size_t)nalloc * sizeof(REP_VTALLY), &tally);
     if (ret == 0) {
-        if (rep->tally_off != INVALID_ROFF)
-            __env_alloc_free(infop, R_ADDR(infop, rep->tally_off));
-        rep->tally_off = R_OFFSET(infop, tally);
+        if (rep->rep_tally_off != INVALID_ROFF)
+            __env_alloc_free(infop, R_ADDR(infop, rep->rep_tally_off));
+        rep->rep_tally_off = R_OFFSET(infop, tally);
         ret = __env_alloc(infop, (size_t)nalloc * sizeof(REP_VTALLY), &tally);
         if (ret == 0) {
             /* Success */
-            if (rep->v2tally_off != INVALID_ROFF)
-                __env_alloc_free(infop, R_ADDR(infop, rep->v2tally_off));
-            rep->v2tally_off = R_OFFSET(infop, tally);
-            rep->asites = nalloc;
-            rep->nsites = nsites;
+            if (rep->rep_v2tally_off != INVALID_ROFF)
+                __env_alloc_free(infop, R_ADDR(infop, rep->rep_v2tally_off));
+            rep->rep_v2tally_off = R_OFFSET(infop, tally);
+            rep->rep_asites = nalloc;
+            rep->rep_nsites = nsites;
         } else {
             /*
              * We were unable to allocate both.  So, we must
@@ -1321,11 +1321,11 @@ static int __rep_grow_sites(ENV *env, uint32_t nsites)
              * allocation and we are clearing it all out due
              * to the error.
              */
-            if (rep->v2tally_off != INVALID_ROFF)
-                __env_alloc_free(infop, R_ADDR(infop, rep->v2tally_off));
-            __env_alloc_free(infop, R_ADDR(infop, rep->tally_off));
-            rep->v2tally_off = rep->tally_off = INVALID_ROFF;
-            rep->asites = 0;
+            if (rep->rep_v2tally_off != INVALID_ROFF)
+                __env_alloc_free(infop, R_ADDR(infop, rep->rep_v2tally_off));
+            __env_alloc_free(infop, R_ADDR(infop, rep->rep_tally_off));
+            rep->rep_v2tally_off = rep->rep_tally_off = INVALID_ROFF;
+            rep->rep_asites = 0;
         }
     }
     if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
@@ -1359,14 +1359,14 @@ static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nv
      * the same as the sizes in older versions.  In 5.2 we
      * added the data_gen.
      */
-    if (rep->version < DB_REPVERSION_47) {
+    if (rep->rep_version < DB_REPVERSION_47) {
         ovi.egen = egen;
         ovi.priority = (int)pri;
         ovi.nsites = (int)nsites;
         ovi.nvotes = (int)nvotes;
         ovi.tiebreaker = tie;
         dbt_init(&vote_dbt, &ovi, sizeof(ovi));
-    } else if (rep->version < DB_REPVERSION_52) {
+    } else if (rep->rep_version < DB_REPVERSION_52) {
         vi5.egen = egen;
         vi5.priority = pri;
         vi5.nsites = nsites;

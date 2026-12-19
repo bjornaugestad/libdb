@@ -752,7 +752,7 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
  *	in the stack under parent, not from either lchild or rchild parameter --
  *	though often rchild is a copy of parent[1].page.
  */
-int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rchild, int flags)
+int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rchild, unsigned int flags)
 {
     BINTERNAL bi, *child_bi;
     BKEYDATA *child_bk, *tmp_bk;

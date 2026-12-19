@@ -258,7 +258,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
      * Check whether we need to refresh our site address information with
      * more recent updates from shared memory.
      */
-    if (rep->siteinfo_seq > db_rep->siteinfo_seq && (ret = __repmgr_sync_siteaddr(env)) != 0)
+    if (rep->rep_siteinfo_seq > db_rep->siteinfo_seq && (ret = __repmgr_sync_siteaddr(env)) != 0)
         goto out;
 
     if (eid == DB_EID_BROADCAST) {
@@ -274,7 +274,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
          * leases.  So, disable it during the time when a new master may
          * be trying to establish its first set of lease grants.
          */
-        if (IS_USING_LEASES(env) && !rep->stat.st_startup_complete)
+        if (IS_USING_LEASES(env) && !rep->rep_stat.st_startup_complete)
             flags_clear(&flags, DB_REP_ANYWHERE);
         /*
          * If this is a request that can be sent anywhere, then see if
@@ -306,7 +306,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
          * approximation).
          */
         maxblock = OUT_QUEUE_LIMIT *
-                   (rep->ack_timeout == 0 ? DB_REPMGR_DEFAULT_ACK_TIMEOUT : rep->ack_timeout);
+                   (rep->rep_ack_timeout == 0 ? DB_REPMGR_DEFAULT_ACK_TIMEOUT : rep->rep_ack_timeout);
 
         /*
          * Assign the conn struct pointer to a local variable ("conn"),
@@ -357,13 +357,13 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
      */
     if (flags_isset(flags, DB_REP_PERMANENT)) {
         /* Adjust so as not to count the local site, which is master. */
-        nclients = db_rep->region->config_nsites - 1;
+        nclients = db_rep->region->rep_config_nsites - 1;
 
         /*
          * When doing membership struct db changes, avoid some impossible
          * situations.
          */
-        policy = rep->perm_policy;
+        policy = rep->rep_perm_policy;
         switch (db_rep->active_gmdb_update) {
         case gmdb_primary:
             if (policy == DB_REPMGR_ACKS_ALL || policy == DB_REPMGR_ACKS_ALL_PEERS)
@@ -447,7 +447,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
              * "strict" behavior: in that case nsites is 2, but the
              * new site is not yet allowed to contribute an ack.
              */
-            if (nclients > 1 || fld_isset(db_rep->region->config, REP_C_2SITE_STRICT) ||
+            if (nclients > 1 || fld_isset(db_rep->region->rep_config, REP_C_2SITE_STRICT) ||
                 db_rep->active_gmdb_update == gmdb_primary)
                 quorum = nclients / 2;
             else
@@ -514,7 +514,7 @@ int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const DB_LS
         perm.policy = policy;
         perm.quorum = quorum;
         perm.is_durable = FALSE;
-        ret = __repmgr_await_cond(env, got_acks, &perm, rep->ack_timeout, &db_rep->ack_waiters);
+        ret = __repmgr_await_cond(env, got_acks, &perm, rep->rep_ack_timeout, &db_rep->ack_waiters);
         if (ret == 0 || ret == DB_TIMEOUT)
             ret = perm.is_durable ? 0 : DB_REP_UNAVAIL;
     }
@@ -599,18 +599,18 @@ int __repmgr_sync_siteaddr(ENV *env)
 
     int ret = 0;
 
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repmgr, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repmgr, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
     if (!IS_VALID_EID(db_rep->self_eid))
-        db_rep->self_eid = rep->self_eid;
+        db_rep->self_eid = rep->rep_self_eid;
 
     unsigned int added = db_rep->site_cnt;
     ret = __repmgr_copy_in_added_sites(env);
     if (ret == 0)
         ret = __repmgr_init_new_sites(env, (int)added, (int)db_rep->site_cnt);
 
-    if ((rep->mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repmgr) != 0)
+    if ((rep->rep_mtx_repmgr) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repmgr) != 0)
         return DB_RUNRECOVERY;
     return ret;
 }
@@ -1142,7 +1142,7 @@ int __repmgr_bust_connection(ENV *env, REPMGR_CONNECTION *conn)
          * thread, and certainly not while holding the mutex.
          */
         flags = ELECT_F_EVENT_NOTIFY;
-        if (fld_isset(db_rep->region->config, REP_C_ELECTIONS))
+        if (fld_isset(db_rep->region->rep_config, REP_C_ELECTIONS))
             flags_set(&flags, ELECT_F_IMMED | ELECT_F_FAST);
         else
             RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Master failure, but no elections"));
@@ -1622,7 +1622,7 @@ int __repmgr_net_close(ENV *env)
         if (closesocket(db_rep->listen_fd) == SOCKET_ERROR && ret == 0)
             ret = net_errno;
         db_rep->listen_fd = INVALID_SOCKET;
-        rep->listener = 0;
+        rep->rep_listener = 0;
     }
     return ret;
 }

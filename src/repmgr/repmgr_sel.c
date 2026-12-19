@@ -209,12 +209,12 @@ static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
 
-    if (rep->rep_master_id == db_rep->self_eid && rep->heartbeat_frequency > 0) {
+    if (rep->rep_master_id == db_rep->self_eid && rep->rep_heartbeat_frequency > 0) {
         t = db_rep->last_bcast;
-        timespec_add_timeout(&t, rep->heartbeat_frequency);
+        timespec_add_timeout(&t, rep->rep_heartbeat_frequency);
         my_action = __repmgr_send_heartbeat;
     } else if ((master = __repmgr_connected_master(env)) != NULL && !IS_SUBORDINATE(db_rep) &&
-               rep->heartbeat_monitor_timeout > 0) {
+               rep->rep_heartbeat_monitor_timeout > 0) {
         version = 0;
         if ((conn = master->ref.conn.in) != NULL && IS_READY_STATE(conn->state))
             version = conn->version;
@@ -228,7 +228,7 @@ static int __repmgr_next_timeout(ENV *env, struct timespec *deadline, HEARTBEAT_
              * nothing we can do.
              */
             t = master->last_rcvd_timestamp;
-            timespec_add_timeout(&t, rep->heartbeat_monitor_timeout);
+            timespec_add_timeout(&t, rep->rep_heartbeat_monitor_timeout);
             my_action = __repmgr_call_election;
         } else
             return FALSE;
@@ -549,7 +549,7 @@ int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, siz
      */
     memset(&buffer, 0, sizeof(buffer));
     buffer.version = 1;
-    buffer.priority = htonl(rep->priority);
+    buffer.priority = htonl(rep->rep_priority);
     buffer.port = my_addr->port;
     cntrl.data = &buffer;
     cntrl.size = sizeof(buffer);
@@ -1339,21 +1339,21 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
         /* Not allowed to use multi-process feature in v2 group. */
         DB_ASSERT(env, !IS_SUBORDINATE(db_rep));
         v2hs.port = my_addr->port;
-        v2hs.priority = rep->priority;
+        v2hs.priority = rep->rep_priority;
         __repmgr_v2handshake_marshal(env, &v2hs, p);
         break;
     case 3:
         v3hs.port = my_addr->port;
-        v3hs.priority = rep->priority;
+        v3hs.priority = rep->rep_priority;
         v3hs.flags = flags;
         __repmgr_v3handshake_marshal(env, &v3hs, p);
         break;
     case 4:
         hs.port = my_addr->port;
         hs.alignment = MEM_ALIGN;
-        hs.ack_policy = (uint32_t)rep->perm_policy;
+        hs.ack_policy = (uint32_t)rep->rep_perm_policy;
         hs.flags = flags;
-        if (rep->priority > 0)
+        if (rep->rep_priority > 0)
             f_set(&(&hs)->flags, ELECTABLE_SITE);
         __repmgr_handshake_marshal(env, &hs, p);
         break;
@@ -1795,8 +1795,8 @@ static void check_min_log_file(ENV *env)
      * is possible if a site returns after being disconnected for a while
      * that min_log could decrease.
      */
-    if (min_log != 0 && min_log != rep->min_log_file)
-        rep->min_log_file = min_log;
+    if (min_log != 0 && min_log != rep->rep_min_log_file)
+        rep->rep_min_log_file = min_log;
 }
 
 int __repmgr_write_some(ENV *env, REPMGR_CONNECTION *conn)

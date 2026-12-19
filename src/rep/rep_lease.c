@@ -50,7 +50,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
      * time to send the grant to the master.
      */
     __os_gettime(env, &mytime, CLOCK_MONOTONIC);
-    timespecadd(&mytime, &rep->lease_duration);
+    timespecadd(&mytime, &rep->rep_lease_duration);
     REP_SYSTEM_LOCK(env);
     /*
      * If we are in an election, we cannot grant the lease.
@@ -60,9 +60,9 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
         REP_SYSTEM_UNLOCK(env);
         return 0;
     }
-    if (timespec_cmp(&mytime, &rep->grant_expire) > 0)
-        rep->grant_expire = mytime;
-    f_clear(&rep->flags, REP_F_LEASE_EXPIRED);
+    if (timespec_cmp(&mytime, &rep->rep_grant_expire) > 0)
+        rep->rep_grant_expire = mytime;
+    f_clear(&rep->rep_flags, REP_F_LEASE_EXPIRED);
     REP_SYSTEM_UNLOCK(env);
 
     /*
@@ -79,7 +79,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
      * Don't send to the master if this site has zero priority because
      * our site cannot count toward the data being safe.
      */
-    if ((master = rep->rep_master_id) != DB_EID_INVALID && rep->priority > 0)
+    if ((master = rep->rep_master_id) != DB_EID_INVALID && rep->rep_priority > 0)
         (void)__rep_send_message(env, master, REP_LEASE_GRANT, &lp->max_perm_lsn, &lease_dbt, 0, 0);
     return 0;
 }
@@ -103,7 +103,7 @@ int __rep_islease_granted(ENV *env)
     timespecclear(&mytime);
     __os_gettime(env, &mytime, CLOCK_MONOTONIC);
 
-    return (timespec_cmp(&mytime, &rep->grant_expire) <= 0 ? 1 : 0);
+    return (timespec_cmp(&mytime, &rep->rep_grant_expire) <= 0 ? 1 : 0);
 }
 
 /*
@@ -129,9 +129,9 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
      * allocate ourselves a new one that is known to be for
      * the right number of sites.
      */
-    if (rep->lease_off != INVALID_ROFF) {
-        __env_alloc_free(infop, R_ADDR(infop, rep->lease_off));
-        rep->lease_off = INVALID_ROFF;
+    if (rep->rep_lease_off != INVALID_ROFF) {
+        __env_alloc_free(infop, R_ADDR(infop, rep->rep_lease_off));
+        rep->rep_lease_off = INVALID_ROFF;
     }
     ret = __env_alloc(infop, (size_t)nsites * sizeof(REP_LEASE_ENTRY), &lease);
     if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
@@ -139,8 +139,8 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
     if (ret != 0)
         return ret;
     else
-        rep->lease_off = R_OFFSET(infop, lease);
-    table = R_ADDR(infop, rep->lease_off);
+        rep->rep_lease_off = R_OFFSET(infop, lease);
+    table = R_ADDR(infop, rep->rep_lease_off);
     for (i = 0; i < nsites; i++) {
         le = &table[i];
         le->eid = DB_EID_INVALID;
@@ -189,12 +189,12 @@ int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         le->eid = eid;
         le->start_time = msg_time;
         le->end_time = le->start_time;
-        timespecadd(&le->end_time, &rep->lease_duration);
+        timespecadd(&le->end_time, &rep->rep_lease_duration);
         VPRINT(env, (env, DB_VERB_REP_LEASE,
                      "lease_grant: eid %d, start %lu %lu, end %lu %lu, duration %lu %lu", le->eid,
                      (unsigned long)le->start_time.tv_sec, (unsigned long)le->start_time.tv_nsec,
                      (unsigned long)le->end_time.tv_sec, (unsigned long)le->end_time.tv_nsec,
-                     (unsigned long)rep->lease_duration.tv_sec, (unsigned long)rep->lease_duration.tv_nsec));
+                     (unsigned long)rep->rep_lease_duration.tv_sec, (unsigned long)rep->rep_lease_duration.tv_nsec));
     }
     /*
      * Only update the lease table with a larger LSN value
@@ -221,9 +221,9 @@ static void __rep_find_entry(ENV *env, REP *rep, int eid, REP_LEASE_ENTRY **lep)
     uint32_t i;
 
     REGINFO *infop = env->env_reginfo;
-    table = R_ADDR(infop, rep->lease_off);
+    table = R_ADDR(infop, rep->rep_lease_off);
 
-    for (i = 0; i < rep->config_nsites; i++) {
+    for (i = 0; i < rep->rep_config_nsites; i++) {
         le = &table[i];
         /*
          * Find either the one that matches the client's
@@ -267,12 +267,12 @@ int __rep_lease_check(ENV *env, int refresh)
      * Set the maximum number of retries to be 2x the lease timeout
      * so that if a site is waiting to sync, it has a chance to do so.
      */
-    max_tries = (int)(rep->lease_timeout / (LEASE_REFRESH_USEC / 2));
+    max_tries = (int)(rep->rep_lease_timeout / (LEASE_REFRESH_USEC / 2));
     if (max_tries < LEASE_REFRESH_MIN)
         max_tries = LEASE_REFRESH_MIN;
 retry:
     REP_SYSTEM_LOCK(env);
-    min_leases = rep->config_nsites / 2;
+    min_leases = rep->rep_config_nsites / 2;
     ret = 0;
     __os_gettime(env, &curtime, CLOCK_MONOTONIC);
     VPRINT(env, (env, DB_VERB_REP_LEASE,
@@ -280,8 +280,8 @@ retry:
                  "lease_check: try ", tries, max_tries, refresh, (unsigned long)min_leases,
                  (unsigned long)curtime.tv_sec, (unsigned long)curtime.tv_nsec, (unsigned long)lease_lsn.file,
                  (unsigned long)lease_lsn.offset));
-    table = R_ADDR(infop, rep->lease_off);
-    for (i = 0, valid_leases = 0; i < rep->config_nsites && valid_leases < min_leases; i++) {
+    table = R_ADDR(infop, rep->rep_lease_off);
+    for (i = 0, valid_leases = 0; i < rep->rep_config_nsites && valid_leases < min_leases; i++) {
         le = &table[i];
         /*
          * Count this lease as valid if:
@@ -406,14 +406,14 @@ int __rep_lease_expire(ENV *env)
     REP *rep = db_rep->region;
     REGINFO *infop = env->env_reginfo;
 
-    if (rep->lease_off != INVALID_ROFF) {
-        table = R_ADDR(infop, rep->lease_off);
+    if (rep->rep_lease_off != INVALID_ROFF) {
+        table = R_ADDR(infop, rep->rep_lease_off);
         /*
          * Expire all leases forcibly.  We are guaranteed that the
          * start_time for all leases are not in the future.  Therefore,
          * set the end_time to the start_time.
          */
-        for (i = 0; i < rep->config_nsites; i++) {
+        for (i = 0; i < rep->rep_config_nsites; i++) {
             le = &table[i];
             le->end_time = le->start_time;
         }
@@ -432,7 +432,7 @@ db_timeout_t __rep_lease_waittime(ENV *env)
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
-    exptime = rep->grant_expire;
+    exptime = rep->rep_grant_expire;
     db_timeout_t to = 0;
     /*
      * If the lease has never been granted, we must wait a full
@@ -444,10 +444,10 @@ db_timeout_t __rep_lease_waittime(ENV *env)
      * is no need to wait again.
      */
     RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: grant_expire %lu %lu lease_to %lu",
-                 (unsigned long)exptime.tv_sec, (unsigned long)exptime.tv_nsec, (unsigned long)rep->lease_timeout));
+                 (unsigned long)exptime.tv_sec, (unsigned long)exptime.tv_nsec, (unsigned long)rep->rep_lease_timeout));
     if (!timespecisset(&exptime)) {
-        if (!f_isset(rep->flags, REP_F_LEASE_EXPIRED))
-            to = rep->lease_timeout;
+        if (!f_isset(rep->rep_flags, REP_F_LEASE_EXPIRED))
+            to = rep->rep_lease_timeout;
     } else {
         __os_gettime(env, &mytime, CLOCK_MONOTONIC);
         RPRINT(env, (env, DB_VERB_REP_LEASE, "wait_time: mytime %lu %lu, grant_expire %lu %lu",

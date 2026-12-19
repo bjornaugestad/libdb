@@ -45,8 +45,8 @@ static int rep_set_app_type(ENV *env, bool repmgr)
             return ret;
 
         REP_SYSTEM_LOCK(env);
-        if (!f_isset(db_rep->region->flags, repmgr ? REP_F_APP_BASEAPI : REP_F_APP_REPMGR))
-            f_set(&db_rep->region->flags, repmgr ? REP_F_APP_REPMGR : REP_F_APP_BASEAPI);
+        if (!f_isset(db_rep->region->rep_flags, repmgr ? REP_F_APP_BASEAPI : REP_F_APP_REPMGR))
+            f_set(&db_rep->region->rep_flags, repmgr ? REP_F_APP_REPMGR : REP_F_APP_BASEAPI);
         REP_SYSTEM_UNLOCK(env);
 
         env_leave(env, ip);
@@ -177,7 +177,7 @@ int __rep_get_config(DB_ENV *dbenv, uint32_t which, int *onp)
     __rep_config_map(env, &which, &mapped);
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        if (fld_isset(rep->config, mapped))
+        if (fld_isset(rep->rep_config, mapped))
             *onp = 1;
         else
             *onp = 0;
@@ -264,7 +264,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * Leases can never be turned off once they're turned on.
          */
         if (fld_isset(mapped, REP_C_LEASE)) {
-            if (f_isset(rep->flags, REP_F_START_CALLED)) {
+            if (f_isset(rep->rep_flags, REP_F_START_CALLED)) {
                 __db_errx(env, DB_STR("3550", "DB_ENV->rep_set_config: leases must be "
                                               "configured before DB_ENV->rep_start"));
                 ret = EINVAL;
@@ -279,14 +279,14 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
                 return ret;
             }
         }
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         REP_SYSTEM_LOCK(env);
-        orig = rep->config;
+        orig = rep->rep_config;
         if (on)
-            fld_set(&(rep->config), mapped);
+            fld_set(&(rep->rep_config), mapped);
         else
-            fld_clear(&(rep->config), mapped);
+            fld_clear(&(rep->rep_config), mapped);
 
         /*
          * Bulk transfer requires special processing if it is getting
@@ -294,7 +294,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          */
         dblp = env->env_lg_handle;
         lp = dblp->reginfo.primary;
-        if (fld_isset(rep->config, REP_C_BULK) && !fld_isset(orig, REP_C_BULK))
+        if (fld_isset(rep->rep_config, REP_C_BULK) && !fld_isset(orig, REP_C_BULK))
             db_rep->bulk = R_ADDR(&dblp->reginfo, lp->bulk_buf);
         REP_SYSTEM_UNLOCK(env);
 
@@ -302,7 +302,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * If turning bulk off and it was on, send out whatever is in
          * the buffer already.
          */
-        if (fld_isset(orig, REP_C_BULK) && !fld_isset(rep->config, REP_C_BULK) &&
+        if (fld_isset(orig, REP_C_BULK) && !fld_isset(rep->rep_config, REP_C_BULK) &&
             lp->bulk_off != 0) {
             memset(&bulk, 0, sizeof(bulk));
             if (db_rep->bulk == NULL)
@@ -316,7 +316,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
             bulk.flagsp = &lp->bulk_flags;
             ret = __rep_send_bulk(env, &bulk, 0);
         }
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
 
         env_leave(env, ip);
@@ -326,7 +326,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
          * If turning ELECTIONS on, and it was off, check whether we
          * need to start an election immediately.
          */
-        if (!fld_isset(orig, REP_C_ELECTIONS) && fld_isset(rep->config, REP_C_ELECTIONS) &&
+        if (!fld_isset(orig, REP_C_ELECTIONS) && fld_isset(rep->rep_config, REP_C_ELECTIONS) &&
             (t_ret = __repmgr_turn_on_elections(env)) != 0 && ret == 0)
             ret = t_ret;
 #endif
@@ -477,7 +477,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
      * If we're using master leases, check that all needed
      * setup has been done, including setting the lease timeout.
      */
-    if (IS_USING_LEASES(env) && rep->lease_timeout == 0) {
+    if (IS_USING_LEASES(env) && rep->rep_lease_timeout == 0) {
         __db_errx(env,
                   DB_STR("3555",
                          "DB_ENV->rep_start: must call DB_ENV->rep_set_timeout for leases first"));
@@ -489,7 +489,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         return enter_ret;
 
     /* Serialize rep_start() calls. */
-    if ((rep->mtx_repstart) != MUTEX_INVALID && mutex_lock(env, rep->mtx_repstart, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_repstart) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_repstart, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     start_th = 1;
 
@@ -505,8 +505,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         goto out;
 
     REP_SYSTEM_LOCK(env);
-    role_chg = (!f_isset(rep->flags, REP_F_MASTER) && role == DB_REP_MASTER) ||
-               (!f_isset(rep->flags, REP_F_CLIENT) && role == DB_REP_CLIENT);
+    role_chg = (!f_isset(rep->rep_flags, REP_F_MASTER) && role == DB_REP_MASTER) ||
+               (!f_isset(rep->rep_flags, REP_F_CLIENT) && role == DB_REP_CLIENT);
 
     /*
      * There is no need for lockout if all we're doing is sending a message.
@@ -524,7 +524,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         goto out;
     }
 
-    if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG)) {
+    if (fld_isset(rep->rep_lockout_flags, REP_LOCKOUT_MSG)) {
         /*
          * There is already someone in msg lockout.  Return.
          */
@@ -598,25 +598,25 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
              * There could have been any number of failed
              * elections, so jump the gen if we need to now.
              */
-            if (rep->egen > rep->rep_gen)
-                new_gen = rep->egen;
+            if (rep->rep_egen > rep->rep_gen)
+                new_gen = rep->rep_egen;
             SET_GEN(new_gen);
             /*
              * If the "group" has only one site, it's OK to start as
              * master without an election.  This is how repmgr
              * builds up a primordial group, by induction.
              */
-            if (IS_USING_LEASES(env) && rep->config_nsites > 1 &&
-                !f_isset(rep->flags, REP_F_MASTERELECT)) {
+            if (IS_USING_LEASES(env) && rep->rep_config_nsites > 1 &&
+                !f_isset(rep->rep_flags, REP_F_MASTERELECT)) {
                 __db_errx(env, DB_STR("3557", "rep_start: Cannot become master without being "
                                               "elected when using leases."));
                 ret = EINVAL;
                 goto errunlock;
             }
-            if (f_isset(rep->flags, REP_F_MASTERELECT)) {
+            if (f_isset(rep->rep_flags, REP_F_MASTERELECT)) {
                 __rep_elect_done(env, rep);
-                f_clear(&rep->flags, REP_F_MASTERELECT);
-            } else if (fld_isset(rep->config, REP_C_INMEM))
+                f_clear(&rep->rep_flags, REP_F_MASTERELECT);
+            } else if (fld_isset(rep->rep_config, REP_C_INMEM))
                 /*
                  * Help detect if application has ignored our
                  * recommendation against reappointing same
@@ -627,15 +627,15 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
                  */
                 RPRINT(env, (env, DB_VERB_REP_MISC,
                              "Appointed new master while running in-memory replication."));
-            if (rep->egen <= rep->rep_gen)
-                rep->egen = rep->rep_gen + 1;
+            if (rep->rep_egen <= rep->rep_gen)
+                rep->rep_egen = rep->rep_gen + 1;
             RPRINT(env, (env, DB_VERB_REP_MISC, "New master gen %lu, egen %lu", (unsigned long)rep->rep_gen,
-                         (unsigned long)rep->egen));
+                         (unsigned long)rep->rep_egen));
             /*
              * If not running in-memory replication, write
              * gen file.
              */
-            if (!fld_isset(rep->config, REP_C_INMEM) &&
+            if (!fld_isset(rep->rep_config, REP_C_INMEM) &&
                 (ret = __rep_write_gen(env, rep, rep->rep_gen)) != 0)
                 goto errunlock;
         }
@@ -678,18 +678,18 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             /*
              * Simply compute the larger ratio for the lease.
              */
-            tmp = (db_timeout_t)((double)rep->lease_timeout /
-                                 ((double)rep->clock_skew / (double)rep->clock_base));
-            rep->lease_duration = timeout_to_timespec(tmp);
-            ret = __rep_lease_table_alloc(env, rep->config_nsites);
+            tmp = (db_timeout_t)((double)rep->rep_lease_timeout /
+                                 ((double)rep->rep_clock_skew / (double)rep->rep_clock_base));
+            rep->rep_lease_duration = timeout_to_timespec(tmp);
+            ret = __rep_lease_table_alloc(env, rep->rep_config_nsites);
             if (ret != 0)
                 goto errunlock;
         }
-        rep->rep_master_id = rep->eid;
+        rep->rep_master_id = rep->rep_eid;
         STAT_INC(env, rep, master_change, rep->stat.st_master_changes, rep->eid);
 
 #ifndef NDEBUG
-        if (!f_isset(rep->flags, REP_F_GROUP_ESTD))
+        if (!f_isset(rep->rep_flags, REP_F_GROUP_ESTD))
             RPRINT(env, (env, DB_VERB_REP_MISC, "Establishing group as master."));
 #endif
         /*
@@ -711,7 +711,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   NEWFILE: Used to delay client apply during newfile
          *       operation, not applicable to master.
          */
-        f_clear(&rep->flags, REP_F_CLIENT | REP_F_ABBREVIATED | REP_F_MASTERELECT | REP_F_SKIPPED_APPLY |
+        f_clear(&rep->rep_flags, REP_F_CLIENT | REP_F_ABBREVIATED | REP_F_MASTERELECT | REP_F_SKIPPED_APPLY |
                        REP_F_DELAY | REP_F_LEASE_EXPIRED | REP_F_NEWFILE);
         /*
          * When becoming a master, set the following flags:
@@ -720,7 +720,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *       group exists.
          *   NIMDBS_LOADED: Inmem dbs are always present on a master.
          */
-        f_set(&rep->flags, REP_F_MASTER | REP_F_GROUP_ESTD | REP_F_NIMDBS_LOADED);
+        f_set(&rep->rep_flags, REP_F_MASTER | REP_F_GROUP_ESTD | REP_F_NIMDBS_LOADED);
         /* Master cannot be in internal init. */
         rep->rep_sync_state = SYNC_OFF;
 
@@ -739,7 +739,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             if ((ret = __env_init_rec(env, DB_LOGVERSION)) != 0)
                 goto errunlock;
         }
-        rep->version = DB_REPVERSION;
+        rep->rep_version = DB_REPVERSION;
         /*
          * When becoming a master, clear the following lockouts:
          *   ARCHIVE: Used to keep logs while client may be
@@ -747,7 +747,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   MSG: We set this above to block message processing while
          *       becoming a master, can turn messages back on here.
          */
-        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE | REP_LOCKOUT_MSG);
+        fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_ARCHIVE | REP_LOCKOUT_MSG);
         REP_SYSTEM_UNLOCK(env);
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
@@ -782,7 +782,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
             }
 
             REP_SYSTEM_LOCK(env);
-            f_set(&rep->flags, REP_F_SYS_DB_OP);
+            f_set(&rep->rep_flags, REP_F_SYS_DB_OP);
             REP_SYSTEM_UNLOCK(env);
             if ((t_ret = __txn_recycle_id(env, 0)) != 0 && ret == 0)
                 ret = t_ret;
@@ -796,9 +796,9 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
                 ret = t_ret;
 
             REP_SYSTEM_LOCK(env);
-            rep->gen_base_lsn = lsn;
-            rep->master_envid = renv->envid;
-            f_clear(&rep->flags, REP_F_SYS_DB_OP);
+            rep->rep_gen_base_lsn = lsn;
+            rep->rep_master_envid = renv->envid;
+            f_clear(&rep->rep_flags, REP_F_SYS_DB_OP);
             CLR_LOCKOUT_BDB(rep);
             locked = 0;
             REP_SYSTEM_UNLOCK(env);
@@ -817,12 +817,12 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * a VOTE1 and there is no reason to clear and lose it for an
          * election that may begin shortly.
          */
-        DB_ASSERT(env, !fld_isset(rep->elect_flags, ~REP_E_TALLY));
+        DB_ASSERT(env, !fld_isset(rep->rep_elect_flags, ~REP_E_TALLY));
         /*
          * A non-client should not have the following client flags
          * set and should not be in internal init.
          */
-        DB_ASSERT(env, !f_isset(rep->flags, REP_F_ABBREVIATED | REP_F_DELAY | REP_F_NEWFILE));
+        DB_ASSERT(env, !f_isset(rep->rep_flags, REP_F_ABBREVIATED | REP_F_DELAY | REP_F_NEWFILE));
         DB_ASSERT(env, rep->rep_sync_state == SYNC_OFF);
 
         ret = __log_get_oldversion(env, &oldvers);
@@ -836,7 +836,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
                 goto errunlock;
             oldvers = __rep_conv_vers(env, oldvers);
             DB_ASSERT(env, oldvers != DB_REPVERSION_INVALID);
-            rep->version = oldvers;
+            rep->rep_version = oldvers;
         }
         /*
          * When becoming a client, clear the following flags:
@@ -844,8 +844,8 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          *   MASTERELECT: Indicates that a master is elected
          *       rather than appointed, not applicable on client.
          */
-        f_clear(&rep->flags, REP_F_MASTER | REP_F_MASTERELECT);
-        f_set(&rep->flags, REP_F_CLIENT);
+        f_clear(&rep->rep_flags, REP_F_MASTER | REP_F_MASTERELECT);
+        f_set(&rep->rep_flags, REP_F_CLIENT);
 
         /*
          * On a client, compute the lease duration on the
@@ -867,16 +867,16 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
              * skews across machines.  So we are being extra
              * cautious.
              */
-            tmp = (db_timeout_t)((double)rep->lease_timeout *
-                                 ((double)rep->clock_skew / (double)rep->clock_base));
-            rep->lease_duration = timeout_to_timespec(tmp);
-            if (rep->lease_off != INVALID_ROFF) {
+            tmp = (db_timeout_t)((double)rep->rep_lease_timeout *
+                                 ((double)rep->rep_clock_skew / (double)rep->rep_clock_base));
+            rep->rep_lease_duration = timeout_to_timespec(tmp);
+            if (rep->rep_lease_off != INVALID_ROFF) {
                 if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
                     return DB_RUNRECOVERY;
-                __env_alloc_free(infop, R_ADDR(infop, rep->lease_off));
+                __env_alloc_free(infop, R_ADDR(infop, rep->rep_lease_off));
                 if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
                     return DB_RUNRECOVERY;
-                rep->lease_off = INVALID_ROFF;
+                rep->rep_lease_off = INVALID_ROFF;
             }
         }
         REP_SYSTEM_UNLOCK(env);
@@ -903,10 +903,10 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
          * Ignore errors, because if the file doesn't exist,
          * this is perfectly OK.
          */
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         (void)__db_remove(dbp, ip, NULL, REPDBNAME, NULL, DB_FORCE);
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
         /*
          * Set pending_event after calls that can fail.
@@ -914,7 +914,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
         pending_event = DB_EVENT_REP_CLIENT;
 
         REP_SYSTEM_LOCK(env);
-        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
+        fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_MSG);
         if (locked) {
             CLR_LOCKOUT_BDB(rep);
             locked = 0;
@@ -952,7 +952,7 @@ int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
 errlock:
         REP_SYSTEM_LOCK(env);
 errunlock:
-        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_MSG);
+        fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_MSG);
         if (locked)
             CLR_LOCKOUT_BDB(rep);
         if (interrupting)
@@ -962,13 +962,13 @@ errunlock:
 out:
     if (ret == 0) {
         REP_SYSTEM_LOCK(env);
-        f_set(&rep->flags, REP_F_START_CALLED);
+        f_set(&rep->rep_flags, REP_F_START_CALLED);
         REP_SYSTEM_UNLOCK(env);
     }
     if (pending_event != DB_EVENT_NO_SUCH_EVENT)
         __rep_fire_event(env, pending_event, NULL);
     if (start_th)
-        do { if ((rep->mtx_repstart) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_repstart) != 0) return DB_RUNRECOVERY; } while (0);
+        do { if ((rep->rep_mtx_repstart) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_repstart) != 0) return DB_RUNRECOVERY; } while (0);
     __dbt_userfree(dbt, NULL, NULL);
     env_leave(env, ip);
     return ret;
@@ -1103,7 +1103,7 @@ int __rep_open_sysdb(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, const char *dbna
         if ((ret = __db_set_pagesize(dbp, REPSYSDBPGSZ)) != 0)
             goto err;
         fld_set(&(myflags), DB_CREATE);
-        fname = fld_isset(rep->config, REP_C_INMEM) ? NULL : REPSYSDBNAME;
+        fname = fld_isset(rep->rep_config, REP_C_INMEM) ? NULL : REPSYSDBNAME;
         if ((ret = __db_open(dbp, ip, txn, fname, dbname, DB_BTREE, myflags, 0, PGNO_BASE_MD)) == 0)
             goto found;
     } else
@@ -1158,7 +1158,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
     /* Set up arguments for __db_remove and __db_open calls. */
     fname = name;
     subdb = NULL;
-    if (fld_isset(rep->config, REP_C_INMEM)) {
+    if (fld_isset(rep->rep_config, REP_C_INMEM)) {
         fname = NULL;
         subdb = name;
     }
@@ -1171,7 +1171,7 @@ int __rep_client_dbinit(ENV *env, int startup, repdb_t which)
          * Prevent in-memory database remove from writing to
          * non-existent logs.
          */
-        if (fld_isset(rep->config, REP_C_INMEM))
+        if (fld_isset(rep->rep_config, REP_C_INMEM))
             (void)__db_set_flags(dbp, DB_TXN_NOT_DURABLE);
         /*
          * Ignore errors, because if the file doesn't exist, this
@@ -1271,8 +1271,8 @@ static int __rep_abort_prepared(ENV *env)
             ret = __txn_abort(p->txn);
             if (ret != 0)
                 return ret;
-            env->env_rep_handle->region->op_cnt--;
-            env->env_rep_handle->region->max_prep_lsn = lp->lsn;
+            env->env_rep_handle->region->rep_op_cnt--;
+            env->env_rep_handle->region->rep_max_prep_lsn = lp->lsn;
             region->stat.st_nrestores--;
         }
         op = DB_NEXT;
@@ -1300,7 +1300,7 @@ static int __rep_restore_prepared(ENV *env)
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
-    if (lsn_is_zero(rep->max_prep_lsn)) {
+    if (lsn_is_zero(rep->rep_max_prep_lsn)) {
         VPRINT(env, (env, DB_VERB_REP_MISC, "restore_prep: No prepares. Skip."));
         return 0;
     }
@@ -1329,9 +1329,9 @@ static int __rep_restore_prepared(ENV *env)
      * If the max_prep_lsn is no longer available, we're sure
      * that txn has been resolved.  We're done.
      */
-    if (rep->max_prep_lsn.file < lsn.file) {
+    if (rep->rep_max_prep_lsn.file < lsn.file) {
         VPRINT(env, (env, DB_VERB_REP_MISC, "restore_prep: Prepare resolved. Skip"));
-        lsn_set_zero(&rep->max_prep_lsn);
+        lsn_set_zero(&rep->rep_max_prep_lsn);
         goto done;
     }
     /*
@@ -1482,7 +1482,7 @@ static int __rep_restore_prepared(ENV *env)
                      * so that it is counted when it is
                      * resolved.
                      */
-                    rep->op_cnt++;
+                    rep->rep_op_cnt++;
                     ret = __txn_restore_txn(env, &lsn, prep_args);
                 }
             } else if (ret != 0)
@@ -1531,9 +1531,9 @@ int __rep_get_limit(DB_ENV *dbenv, uint32_t *gbytesp, uint32_t *bytesp)
             return enter_ret;
         REP_SYSTEM_LOCK(env);
         if (gbytesp != NULL)
-            *gbytesp = rep->gbytes;
+            *gbytesp = rep->rep_gbytes;
         if (bytesp != NULL)
-            *bytesp = rep->bytes;
+            *bytesp = rep->rep_bytes;
         REP_SYSTEM_UNLOCK(env);
         env_leave(env, ip);
     } else {
@@ -1572,8 +1572,8 @@ int __rep_set_limit(DB_ENV *dbenv, uint32_t gbytes, uint32_t bytes)
         if (enter_ret != 0)
             return enter_ret;
         REP_SYSTEM_LOCK(env);
-        rep->gbytes = gbytes;
-        rep->bytes = bytes;
+        rep->rep_gbytes = gbytes;
+        rep->rep_bytes = bytes;
         REP_SYSTEM_UNLOCK(env);
         env_leave(env, ip);
     } else {
@@ -1615,7 +1615,7 @@ int __rep_set_nsites_int(ENV *env, uint32_t n)
     int ret = 0;
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        rep->config_nsites = n;
+        rep->rep_config_nsites = n;
         if (IS_USING_LEASES(env) && IS_REP_MASTER(env) && IS_REP_STARTED(env)) {
             REP_SYSTEM_LOCK(env);
             ret = __rep_lease_table_alloc(env, n);
@@ -1640,7 +1640,7 @@ int __rep_get_nsites(DB_ENV *dbenv, uint32_t *n)
         return (__repmgr_get_nsites(env, n));
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        *n = rep->config_nsites;
+        *n = rep->rep_config_nsites;
     } else
         *n = db_rep->config_nsites;
 
@@ -1661,8 +1661,8 @@ int __rep_set_priority(DB_ENV *dbenv, uint32_t priority)
     int ret = 0;
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        prev = rep->priority;
-        rep->priority = priority;
+        prev = rep->rep_priority;
+        rep->rep_priority = priority;
 #ifdef HAVE_REPLICATION_THREADS
         ret = __repmgr_chg_prio(env, prev, priority);
 #endif
@@ -1683,7 +1683,7 @@ int __rep_get_priority(DB_ENV *dbenv, uint32_t *priority)
 
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        *priority = rep->priority;
+        *priority = rep->rep_priority;
     } else
         *priority = db_rep->my_priority;
     return 0;
@@ -1732,56 +1732,56 @@ int __rep_set_timeout(DB_ENV *dbenv, int which, db_timeout_t timeout)
     switch (which) {
     case DB_REP_CHECKPOINT_DELAY:
         if (env_rep_on(env))
-            rep->chkpt_delay = timeout;
+            rep->rep_chkpt_delay = timeout;
         else
             db_rep->chkpt_delay = timeout;
         break;
     case DB_REP_ELECTION_TIMEOUT:
         if (env_rep_on(env))
-            rep->elect_timeout = timeout;
+            rep->rep_elect_timeout = timeout;
         else
             db_rep->elect_timeout = timeout;
         break;
     case DB_REP_FULL_ELECTION_TIMEOUT:
         if (env_rep_on(env))
-            rep->full_elect_timeout = timeout;
+            rep->rep_full_elect_timeout = timeout;
         else
             db_rep->full_elect_timeout = timeout;
         break;
     case DB_REP_LEASE_TIMEOUT:
         if (env_rep_on(env))
-            rep->lease_timeout = timeout;
+            rep->rep_lease_timeout = timeout;
         else
             db_rep->lease_timeout = timeout;
         break;
 #ifdef HAVE_REPLICATION_THREADS
     case DB_REP_ACK_TIMEOUT:
         if (env_rep_on(env))
-            rep->ack_timeout = timeout;
+            rep->rep_ack_timeout = timeout;
         else
             db_rep->ack_timeout = timeout;
         break;
     case DB_REP_CONNECTION_RETRY:
         if (env_rep_on(env))
-            rep->connection_retry_wait = timeout;
+            rep->rep_connection_retry_wait = timeout;
         else
             db_rep->connection_retry_wait = timeout;
         break;
     case DB_REP_ELECTION_RETRY:
         if (env_rep_on(env))
-            rep->election_retry_wait = timeout;
+            rep->rep_election_retry_wait = timeout;
         else
             db_rep->election_retry_wait = timeout;
         break;
     case DB_REP_HEARTBEAT_MONITOR:
         if (env_rep_on(env))
-            rep->heartbeat_monitor_timeout = timeout;
+            rep->rep_heartbeat_monitor_timeout = timeout;
         else
             db_rep->heartbeat_monitor_timeout = timeout;
         break;
     case DB_REP_HEARTBEAT_SEND:
         if (env_rep_on(env))
-            rep->heartbeat_frequency = timeout;
+            rep->rep_heartbeat_frequency = timeout;
         else
             db_rep->heartbeat_frequency = timeout;
         break;
@@ -1809,32 +1809,32 @@ int __rep_get_timeout(DB_ENV *dbenv, int which, db_timeout_t *timeout)
 
     switch (which) {
     case DB_REP_CHECKPOINT_DELAY:
-        *timeout = env_rep_on(env) ? rep->chkpt_delay : db_rep->chkpt_delay;
+        *timeout = env_rep_on(env) ? rep->rep_chkpt_delay : db_rep->chkpt_delay;
         break;
     case DB_REP_ELECTION_TIMEOUT:
-        *timeout = env_rep_on(env) ? rep->elect_timeout : db_rep->elect_timeout;
+        *timeout = env_rep_on(env) ? rep->rep_elect_timeout : db_rep->elect_timeout;
         break;
     case DB_REP_FULL_ELECTION_TIMEOUT:
-        *timeout = env_rep_on(env) ? rep->full_elect_timeout : db_rep->full_elect_timeout;
+        *timeout = env_rep_on(env) ? rep->rep_full_elect_timeout : db_rep->full_elect_timeout;
         break;
     case DB_REP_LEASE_TIMEOUT:
-        *timeout = env_rep_on(env) ? rep->lease_timeout : db_rep->lease_timeout;
+        *timeout = env_rep_on(env) ? rep->rep_lease_timeout : db_rep->lease_timeout;
         break;
 #ifdef HAVE_REPLICATION_THREADS
     case DB_REP_ACK_TIMEOUT:
-        *timeout = env_rep_on(env) ? rep->ack_timeout : db_rep->ack_timeout;
+        *timeout = env_rep_on(env) ? rep->rep_ack_timeout : db_rep->ack_timeout;
         break;
     case DB_REP_CONNECTION_RETRY:
-        *timeout = env_rep_on(env) ? rep->connection_retry_wait : db_rep->connection_retry_wait;
+        *timeout = env_rep_on(env) ? rep->rep_connection_retry_wait : db_rep->connection_retry_wait;
         break;
     case DB_REP_ELECTION_RETRY:
-        *timeout = env_rep_on(env) ? rep->election_retry_wait : db_rep->election_retry_wait;
+        *timeout = env_rep_on(env) ? rep->rep_election_retry_wait : db_rep->election_retry_wait;
         break;
     case DB_REP_HEARTBEAT_MONITOR:
-        *timeout = env_rep_on(env) ? rep->heartbeat_monitor_timeout : db_rep->heartbeat_monitor_timeout;
+        *timeout = env_rep_on(env) ? rep->rep_heartbeat_monitor_timeout : db_rep->heartbeat_monitor_timeout;
         break;
     case DB_REP_HEARTBEAT_SEND:
-        *timeout = env_rep_on(env) ? rep->heartbeat_frequency : db_rep->heartbeat_frequency;
+        *timeout = env_rep_on(env) ? rep->rep_heartbeat_frequency : db_rep->heartbeat_frequency;
         break;
 #endif
     default:
@@ -1870,9 +1870,9 @@ int __rep_get_request(DB_ENV *dbenv, db_timeout_t *minp, db_timeout_t *maxp)
          */
         REP_SYSTEM_LOCK(env);
         if (minp != NULL)
-            (*minp) = timespec_to_timeout(&rep->request_gap, 0);
+            (*minp) = timespec_to_timeout(&rep->rep_request_gap, 0);
         if (maxp != NULL)
-            (*maxp) = timespec_to_timeout(&rep->max_gap, 0);
+            (*maxp) = timespec_to_timeout(&rep->rep_max_gap, 0);
         REP_SYSTEM_UNLOCK(env);
         env_leave(env, ip);
     } else {
@@ -1915,17 +1915,17 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
          * We acquire the mtx_region or mtx_clientdb mutexes as needed.
          */
         REP_SYSTEM_LOCK(env);
-        rep->request_gap = timeout_to_timespec(min);
-        rep->max_gap = timeout_to_timespec(max);
+        rep->rep_request_gap = timeout_to_timespec(min);
+        rep->rep_max_gap = timeout_to_timespec(max);
         REP_SYSTEM_UNLOCK(env);
 
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         dblp = env->env_lg_handle;
         if (dblp != NULL && (lp = dblp->reginfo.primary) != NULL) {
             lp->wait_ts = timeout_to_timespec(min);
         }
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
         env_leave(env, ip);
     } else {
@@ -1990,7 +1990,7 @@ int __rep_set_transport_int(ENV *env, int eid,
     db_rep->send = f_send;
     if (env_rep_on(env)) {
         rep = db_rep->region;
-        rep->eid = eid;
+        rep->rep_eid = eid;
     } else
         db_rep->eid = eid;
     return 0;
@@ -2013,8 +2013,8 @@ int __rep_get_clockskew(DB_ENV *dbenv, uint32_t *fast_clockp, uint32_t *slow_clo
         if (enter_ret != 0)
             return enter_ret;
         REP_SYSTEM_LOCK(env);
-        *fast_clockp = rep->clock_skew;
-        *slow_clockp = rep->clock_base;
+        *fast_clockp = rep->rep_clock_skew;
+        *slow_clockp = rep->rep_clock_base;
         REP_SYSTEM_UNLOCK(env);
         env_leave(env, ip);
     } else {
@@ -2076,8 +2076,8 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
         if (enter_ret != 0)
             return enter_ret;
         REP_SYSTEM_LOCK(env);
-        rep->clock_skew = fast_clock;
-        rep->clock_base = slow_clock;
+        rep->rep_clock_skew = fast_clock;
+        rep->rep_clock_base = slow_clock;
         REP_SYSTEM_UNLOCK(env);
         env_leave(env, ip);
     } else {
@@ -2175,10 +2175,10 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * Simple cases.  If we're not in the DELAY state we have nothing
      * to do.  If we don't know who the master is, send a MASTER_REQ.
      */
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
     DB_LSN lsn = lp->verify_lsn;
-    if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+    if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     REP_SYSTEM_LOCK(env);
     master = rep->rep_master_id;
@@ -2192,7 +2192,7 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * DELAY flag.  Racing threads in here could otherwise result
      * in dual data streams.
      */
-    if (!f_isset(rep->flags, REP_F_DELAY)) {
+    if (!f_isset(rep->rep_flags, REP_F_DELAY)) {
         REP_SYSTEM_UNLOCK(env);
         goto out;
     }
@@ -2204,9 +2204,9 @@ int __rep_sync(DB_ENV *dbenv, uint32_t flags __attribute__((unused)))
      * synchronization.  From this point forward, we will
      * synchronize until the next time the master changes.
      */
-    f_clear(&rep->flags, REP_F_DELAY);
-    if (lsn_is_zero(lsn) && !fld_isset(rep->config, REP_C_AUTOINIT)) {
-        fld_clear(&(rep->lockout_flags), REP_LOCKOUT_ARCHIVE);
+    f_clear(&rep->rep_flags, REP_F_DELAY);
+    if (lsn_is_zero(lsn) && !fld_isset(rep->rep_config, REP_C_AUTOINIT)) {
+        fld_clear(&(rep->rep_lockout_flags), REP_LOCKOUT_ARCHIVE);
         CLR_RECOVERY_SETTINGS(rep);
         ret = DB_REP_JOIN_FAILURE;
         REP_SYSTEM_UNLOCK(env);
@@ -2286,7 +2286,7 @@ retry:
      * below) do not have to mess with any actual time computations, or
      * waiting, at all.
      */
-    if (ret == DB_TIMEOUT && t_ret == 0 && f_isset(rep->flags, REP_F_CLIENT)) {
+    if (ret == DB_TIMEOUT && t_ret == 0 && f_isset(rep->rep_flags, REP_F_CLIENT)) {
         __os_gettime(env, &now, CLOCK_MONOTONIC);
         if (timespec_cmp(&now, &limit) < 0) {
 
@@ -2302,14 +2302,14 @@ retry:
              * close race.
              */
             if (reason.why == AWAIT_LSN || reason.why == AWAIT_HISTORY) {
-                if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+                if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
                     return DB_RUNRECOVERY;
                 locked = 1;
             }
             REP_SYSTEM_LOCK(env);
             ret = __rep_check_goal(env, &reason);
             if (locked) {
-                if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+                if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
                     return DB_RUNRECOVERY;
                 locked = 0;
             }
@@ -2431,15 +2431,15 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
     DB_TXN *txn = NULL;
     DBC *dbc = NULL;
 
-    if (f_isset(rep->flags, REP_F_MASTER)) {
+    if (f_isset(rep->rep_flags, REP_F_MASTER)) {
         LOG_SYSTEM_LOCK(env);
         lsn = lp->lsn;
         LOG_SYSTEM_UNLOCK(env);
     } else {
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->mtx_clientdb, __FILE__, __LINE__) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0)
             return DB_RUNRECOVERY;
         lsn = lp->max_perm_lsn;
-        if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
             return DB_RUNRECOVERY;
     }
 
@@ -2601,7 +2601,7 @@ static int __rep_check_applied(ENV *env, DB_THREAD_INFO *ip, DB_COMMIT_INFO *com
          * up yet, so we can wait for it.  Otherwise, it must have been
          * part of a generation that got lost in a roll-back.
          */
-        if (f_isset(rep->flags, REP_F_CLIENT) && log_compare(&commit_info->lsn, &lsn) > 0) {
+        if (f_isset(rep->rep_flags, REP_F_CLIENT) && log_compare(&commit_info->lsn, &lsn) > 0) {
             reasonp->why = AWAIT_GEN;
             reasonp->u.gen = commit_info->gen;
             return DB_TIMEOUT;
@@ -2641,9 +2641,9 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
     /* Simply return cached info, if we already have it. */
     uint32_t desired_gen = flags == DB_SET ? gen : gen + 1;
     REP_SYSTEM_LOCK(env);
-    if (rep->rep_gen == desired_gen && !lsn_is_zero(rep->gen_base_lsn)) {
-        gen_infop->lsn = rep->gen_base_lsn;
-        gen_infop->envid = rep->master_envid;
+    if (rep->rep_gen == desired_gen && !lsn_is_zero(rep->rep_gen_base_lsn)) {
+        gen_infop->lsn = rep->rep_gen_base_lsn;
+        gen_infop->envid = rep->rep_master_envid;
         goto unlock;
     }
     REP_SYSTEM_UNLOCK(env);
@@ -2664,7 +2664,7 @@ retry:
              * INMEM settings; but since we don't enforce that,
              * leaving it out makes for more optimistic behavior.)
              */
-            if (ret == ENOENT && !f_isset(rep->flags, REP_F_NIMDBS_LOADED | REP_F_MASTER)) {
+            if (ret == ENOENT && !f_isset(rep->rep_flags, REP_F_NIMDBS_LOADED | REP_F_MASTER)) {
                 ret = DB_TIMEOUT;
                 reasonp->why = AWAIT_NIMDB;
             }
@@ -2720,8 +2720,8 @@ retry:
 
     REP_SYSTEM_LOCK(env);
     if (rep->rep_gen == key.gen) {
-        rep->gen_base_lsn = gen_infop->lsn;
-        rep->master_envid = gen_infop->envid;
+        rep->rep_gen_base_lsn = gen_infop->lsn;
+        rep->rep_master_envid = gen_infop->envid;
     }
 unlock:
     REP_SYSTEM_UNLOCK(env);

@@ -216,7 +216,7 @@ int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, DB_REPMGR_SITE **lis
         int enter_ret = env_enter(env, &ip);
         if (enter_ret != 0)
             return enter_ret;
-        if (rep->siteinfo_seq > db_rep->siteinfo_seq)
+        if (rep->rep_siteinfo_seq > db_rep->siteinfo_seq)
             ret = __repmgr_sync_siteaddr(env);
         env_leave(env, ip);
         if (ret != 0)

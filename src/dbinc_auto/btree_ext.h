@@ -114,7 +114,7 @@ int __bam_stkgrow(ENV *, BTREE_CURSOR *);
 int __bam_split(DBC *, void *, db_pgno_t *);
 int __bam_broot(DBC *, PAGE *, uint32_t, PAGE *, PAGE *);
 int __ram_root(DBC *, PAGE *, PAGE *, PAGE *);
-int __bam_pinsert(DBC *, EPG *, uint32_t, PAGE *, PAGE *, int);
+int __bam_pinsert(DBC *, EPG *, uint32_t, PAGE *, PAGE *, unsigned int);
 int __bam_copy(struct db *, PAGE *, PAGE *, uint32_t, uint32_t);
 int __bam_stat(DBC *, void *, uint32_t);
 int __bam_stat_print(DBC *, uint32_t);

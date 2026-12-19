@@ -192,7 +192,7 @@ int __txn_get_prepared(
          */
         if (env_rep_on(env)) {
             REP_SYSTEM_LOCK(env);
-            env->env_rep_handle->region->op_cnt += (unsigned long)*retp;
+            env->env_rep_handle->region->rep_op_cnt += (unsigned long)*retp;
             REP_SYSTEM_UNLOCK(env);
         }
     }
