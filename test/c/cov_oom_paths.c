@@ -1,3 +1,9 @@
+#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 /*-
  * Copyright (c) 2026 libdb contributors.  All rights reserved.
  *

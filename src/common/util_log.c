@@ -1,3 +1,8 @@
+#include <errno.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <string.h>
+#include <time.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

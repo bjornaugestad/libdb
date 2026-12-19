@@ -1,3 +1,8 @@
+#include <limits.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
 /*-
  * Copyright (c) 2026 libdb contributors.  All rights reserved.
  *

@@ -1,3 +1,5 @@
+#include <stdint.h>
+#include <time.h>
 /*
  * See the file LICENSE for redistribution information.
  *

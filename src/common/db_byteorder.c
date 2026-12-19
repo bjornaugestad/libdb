@@ -1,3 +1,4 @@
+#include <errno.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

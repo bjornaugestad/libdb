@@ -1,3 +1,6 @@
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
 /**
  * rijndael-api-fst.c
  *

@@ -1,3 +1,4 @@
+#include <stdint.h>
 /**
  * rijndael-alg-fst.c
  *

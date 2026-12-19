@@ -1,3 +1,5 @@
+#include <stddef.h>
+#include <string.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

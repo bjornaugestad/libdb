@@ -1,3 +1,7 @@
+#include <errno.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
 /*-
  * Copyright (c) 2026 libdb contributors.  All rights reserved.
  *

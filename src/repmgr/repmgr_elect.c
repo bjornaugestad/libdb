@@ -1,3 +1,9 @@
+#include <errno.h>
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <time.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

@@ -1,3 +1,4 @@
+#include <stdlib.h>
 /* Do not edit: automatically built by gen_rec.awk. */
 
 #include "db_config.h"

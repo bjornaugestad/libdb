@@ -1,3 +1,5 @@
+#include <stdio.h>
+#include <stdint.h>
 /*
  * See the file LICENSE for redistribution information.
  *

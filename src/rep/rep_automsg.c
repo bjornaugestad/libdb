@@ -1,3 +1,7 @@
+#include <errno.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
 /* Do not edit: automatically built by gen_msg.awk. */
 
 #include "db_config.h"

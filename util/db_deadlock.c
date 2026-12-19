@@ -1,3 +1,11 @@
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
 /*-
  * See the file LICENSE for redistribution information.
  *

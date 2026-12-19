@@ -1,3 +1,6 @@
+#include <errno.h>
+#include <stddef.h>
+#include <stdlib.h>
 /*-
  * See the file LICENSE for redistribution information.
  *
