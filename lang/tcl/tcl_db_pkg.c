@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include <tcl.h>
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
@@ -3108,9 +3109,11 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
         result = _GetUInt32(interp, objv[i++], &recno);
         if (result != TCL_OK)
             return result;
-        DB_INIT_DBT(key, &recno, sizeof(recno));
-    } else
-        DB_INIT_DBT(key, Tcl_GetByteArrayFromObj(objv[i++], &v), v);
+        dbt_init(&key, &recno, sizeof(recno));
+    } else {
+        unsigned char *bytes = Tcl_GetByteArrayFromObj(objv[i++], &v);
+        dbt_init(&key, bytes, (size_t)v);
+    }
     ret = db_sequence_create(seqp, dbp, 0);
     if ((result = _ReturnSetup(interp,
         ret, DB_RETOK_STD(ret), "sequence create")) != TCL_OK) {

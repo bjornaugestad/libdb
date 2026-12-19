@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -194,7 +195,7 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     /*
      * We have all the file information now.  Send it.
      */
-    DB_INIT_DBT(updbt, context.buf, context.fillptr - context.buf);
+    dbt_init(&updbt, context.buf, context.fillptr - context.buf);
 
     LOG_SYSTEM_LOCK(env);
     lsn = ((LOG *)dblp->reginfo.primary)->lsn;
@@ -347,12 +348,12 @@ static int __rep_walk_dir(ENV *env, const char *dir, const char *datadir, FILE_L
         tmpfp.filenum = context->count++;
 
         if (datadir != NULL)
-            DB_SET_DBT(tmpfp.dir, datadir, strlen(datadir) + 1);
+            dbt_set(&tmpfp.dir, datadir, strlen(datadir) + 1);
         else {
-            DB_SET_DBT(tmpfp.dir, NULL, 0);
+            dbt_set(&tmpfp.dir, NULL, 0);
         }
-        DB_SET_DBT(tmpfp.info, names[i], strlen(names[i]) + 1);
-        DB_SET_DBT(tmpfp.uid, uid, DB_FILE_ID_LEN);
+        dbt_set(&tmpfp.info, names[i], strlen(names[i]) + 1);
+        dbt_set(&tmpfp.uid, uid, DB_FILE_ID_LEN);
 retry:
         avail = (size_t)(&context->buf[context->size] - context->fillptr);
         if (context->version < DB_REPVERSION_53)
@@ -708,7 +709,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
                 LOG_SYSTEM_LOCK(env);
                 lsn = ((LOG *)dblp->reginfo.primary)->lsn;
                 LOG_SYSTEM_UNLOCK(env);
-                DB_SET_DBT(msgdbt, buf, len);
+                dbt_set(&msgdbt, buf, len);
                 (void)__rep_send_message(env, eid, REP_PAGE_FAIL, &lsn, &msgdbt, 0, 0);
                 continue;
             } else
@@ -717,7 +718,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
         } else if (ret != 0)
             goto err;
         else
-            DB_SET_DBT(msgfp->info, pagep, msgfp->pgsize);
+            dbt_set(&msgfp->info, pagep, msgfp->pgsize);
         len = 0;
         /*
          * Send along an indication of the byte order of this mpool
@@ -762,7 +763,7 @@ static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_con
             goto err;
 
         DB_ASSERT(env, len <= msgsz);
-        DB_SET_DBT(msgdbt, buf, len);
+        dbt_set(&msgdbt, buf, len);
 
         LOG_SYSTEM_LOCK(env);
         repth.lsn = ((LOG *)dblp->reginfo.primary)->lsn;
@@ -2336,7 +2337,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             free(buf);
             return ret;
         }
-        DB_INIT_DBT(dbt, buf, len);
+        dbt_init(&dbt, buf, len);
         (void)__rep_send_message(env, eid, REP_PAGE_REQ, NULL, &dbt, 0, DB_REP_ANYWHERE);
         free(buf);
 
@@ -2362,7 +2363,7 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
     lr_args.endlsn = rep->last_lsn;
     if ((ret = __rep_logreq_marshal(env, &lr_args, lrbuf, __REP_LOGREQ_SIZE, &len)) != 0)
         return ret;
-    DB_INIT_DBT(dbt, lrbuf, len);
+    dbt_init(&dbt, lrbuf, len);
 
     /*
      * Get the logging subsystem ready to receive the first log record we
@@ -2635,7 +2636,7 @@ int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gap
         else
             ret = __rep_fileinfo_marshal(env, rep->infoversion, tmpfp, buf, msgsz, &len);
         if (ret == 0) {
-            DB_INIT_DBT(max_pg_dbt, buf, len);
+            dbt_init(&max_pg_dbt, buf, len);
             DB_ASSERT(env, len == max_pg_dbt.size);
             (void)__rep_send_message(env, master, REP_PAGE_REQ, NULL, &max_pg_dbt, 0, flags);
         }

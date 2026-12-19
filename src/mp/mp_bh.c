@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h" /* Required for diagnostic code. */
@@ -726,7 +727,7 @@ int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
     if (mfp->pgcookie_len == 0)
         dbtp = NULL;
     else {
-        DB_SET_DBT(dbt, R_ADDR(dbmp->reginfo, mfp->pgcookie_off), mfp->pgcookie_len);
+        dbt_set(&dbt, R_ADDR(dbmp->reginfo, mfp->pgcookie_off), mfp->pgcookie_len);
         dbtp = &dbt;
     }
 

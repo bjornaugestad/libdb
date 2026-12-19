@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -222,7 +223,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
         if (size == 0 && offset == 0)
             data = NULL;
         DB_ASSERT(env, data != NULL);
-        DB_INIT_DBT(*segment, data, size);
+        dbt_init(segment, data, size);
     }
 
     flags = f_isset((&meta)->flags, REPMGR_REQUEST_MSG_TYPE) ? DB_REPMGR_NEED_RESPONSE : 0;
@@ -1148,13 +1149,13 @@ int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t 
     metadata.format = REPMGR_GMDB_FMT_VERSION;
     metadata.version = version;
     __repmgr_member_metadata_marshal(env, &metadata, metadata_buf);
-    DB_INIT_DBT(data_dbt, metadata_buf, __REPMGR_MEMBER_METADATA_SIZE);
+    dbt_init(&data_dbt, metadata_buf, __REPMGR_MEMBER_METADATA_SIZE);
 
-    DB_INIT_DBT(key.host, NULL, 0);
+    dbt_init(&key.host, NULL, 0);
     key.port = 0;
     int ret = __repmgr_membership_key_marshal(env, &key, key_buf, sizeof(key_buf), &len);
     DB_ASSERT(env, ret == 0);
-    DB_INIT_DBT(key_dbt, key_buf, len);
+    dbt_init(&key_dbt, key_buf, len);
 
     ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0);
     if (ret != 0)
@@ -1424,13 +1425,13 @@ static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, DBT
     __repmgr_membership_key_args key;
     size_t len;
 
-    DB_INIT_DBT(key.host, addr->host, strlen(addr->host) + 1);
+    dbt_init(&key.host, addr->host, strlen(addr->host) + 1);
     logrec->host = key.host;
     key.port = addr->port;
     logrec->port = key.port;
     int ret = __repmgr_membership_key_marshal(env, &key, buf, MAX_MSG_BUF, &len);
     DB_ASSERT(env, ret == 0);
-    DB_INIT_DBT(*dbt, buf, len);
+    dbt_init(dbt, buf, len);
 }
 
 static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, DBT *dbt)
@@ -1439,7 +1440,7 @@ static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, DBT *dbt)
 
     member_status.flags = status;
     __repmgr_membership_data_marshal(env, &member_status, buf);
-    DB_INIT_DBT(*dbt, buf, __REPMGR_MEMBERSHIP_DATA_SIZE);
+    dbt_init(dbt, buf, __REPMGR_MEMBERSHIP_DATA_SIZE);
 }
 
 /*

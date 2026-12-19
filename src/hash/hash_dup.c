@@ -51,6 +51,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
@@ -693,7 +694,7 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
     while (i < hcp->dup_tlen) {
         memcpy(&len, data, sizeof(db_indx_t));
         data += sizeof(db_indx_t);
-        DB_SET_DBT(cur, data, len);
+        dbt_set(&cur, data, len);
 
         /*
          * If we find an exact match, we're done.  If in a sorted

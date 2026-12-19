@@ -47,6 +47,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/lock.h"
@@ -586,7 +587,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             bi.len = child_bi->len;
             b_tset(&(bi.type), B_KEYDATA);
             bi.pgno = rp->pgno;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
             data.data = malloc(child_bi->len);
             ret = data.data == NULL ? ENOMEM : 0;
             if (ret != 0)
@@ -604,8 +605,8 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             bi.len = BOVERFLOW_SIZE;
             b_tset(&(bi.type), B_OVERFLOW);
             bi.pgno = rp->pgno;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            DB_SET_DBT(data, &bo, BOVERFLOW_SIZE);
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&data, &bo, BOVERFLOW_SIZE);
             break;
         case B_DUPLICATE:
         default:
@@ -621,7 +622,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             bi.len = child_bk->len;
             b_tset(&(bi.type), B_KEYDATA);
             bi.pgno = rp->pgno;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
             data.data = malloc(child_bk->len);
             ret = data.data == NULL ? ENOMEM : 0;
             if (ret != 0)
@@ -649,8 +650,8 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
             bi.len = BOVERFLOW_SIZE;
             b_tset(&(bi.type), B_OVERFLOW);
             bi.pgno = rp->pgno;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            DB_SET_DBT(data, &bo, BOVERFLOW_SIZE);
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&data, &bo, BOVERFLOW_SIZE);
             break;
         case B_DUPLICATE:
         default:
@@ -683,7 +684,7 @@ pgfmt:
         bi.nrecs = __bam_total(dbp, rp);
         re_nrec_adj(rootp, bi.nrecs);
     }
-    DB_SET_DBT(hdr0, &bi0, SSZA(BINTERNAL, data));
+    dbt_set(&hdr0, &bi0, SSZA(BINTERNAL, data));
     if ((ret = __db_pitem_nolog(dbc, rootp, 0, binternal_size(0), &hdr0, NULL)) != 0)
         goto err;
     ret = __db_pitem_nolog(dbc, rootp, 1, binternal_size(data.size), &hdr, &data);
@@ -710,7 +711,7 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
     page_init(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IRECNO);
 
     /* Initialize the header. */
-    DB_SET_DBT(hdr, &ri, RINTERNAL_SIZE);
+    dbt_set(&hdr, &ri, RINTERNAL_SIZE);
 
     /* Insert the left and right keys, set the header information. */
     ri.pgno = lp->pgno;
@@ -829,8 +830,8 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
             b_tset(&(bi.type), B_KEYDATA);
             bi.pgno = rchild->pgno;
             bi.nrecs = nrecs;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            DB_SET_DBT(data, child_bi->data, child_bi->len);
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&data, child_bi->data, child_bi->len);
             size = binternal_size(child_bi->len);
             break;
         case B_OVERFLOW:
@@ -859,8 +860,8 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
             b_tset(&(bi.type), B_OVERFLOW);
             bi.pgno = rchild->pgno;
             bi.nrecs = nrecs;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            DB_SET_DBT(data, &bo, BOVERFLOW_SIZE);
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&data, &bo, BOVERFLOW_SIZE);
             size = binternal_size(BOVERFLOW_SIZE);
             break;
         case B_DUPLICATE:
@@ -911,8 +912,8 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
                                   page_get_entries(lchild) - (page_get_type(lchild) == P_LDUP ? O_INDX : P_INDX));
             if (b_type(tmp_bk->type) != B_KEYDATA)
                 goto noprefix;
-            DB_INIT_DBT(a, tmp_bk->data, tmp_bk->len);
-            DB_INIT_DBT(b, child_bk->data, child_bk->len);
+            dbt_init(&a, tmp_bk->data, tmp_bk->len);
+            dbt_init(&b, child_bk->data, child_bk->len);
             nksize = (uint32_t)func(dbp, &a, &b);
             if ((n = binternal_psize(nksize)) < nbytes)
                 nbytes = n;
@@ -930,8 +931,8 @@ noprefix:
             b_tset(&(bi.type), B_KEYDATA);
             bi.pgno = rchild->pgno;
             bi.nrecs = nrecs;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            DB_SET_DBT(data, child_bk->data, nksize);
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&data, child_bk->data, nksize);
             size = binternal_size(nksize);
             break;
         case B_OVERFLOW:
@@ -963,8 +964,8 @@ noprefix:
             b_tset(&(bi.type), B_OVERFLOW);
             bi.pgno = rchild->pgno;
             bi.nrecs = nrecs;
-            DB_SET_DBT(hdr, &bi, SSZA(BINTERNAL, data));
-            DB_SET_DBT(data, &bo, BOVERFLOW_SIZE);
+            dbt_set(&hdr, &bi, SSZA(BINTERNAL, data));
+            dbt_set(&data, &bo, BOVERFLOW_SIZE);
             size = binternal_size(BOVERFLOW_SIZE);
             break;
         case B_DUPLICATE:
@@ -982,7 +983,7 @@ noprefix:
             return 0;
 
         /* Add a new record for the right page. */
-        DB_SET_DBT(hdr, &ri, RINTERNAL_SIZE);
+        dbt_set(&hdr, &ri, RINTERNAL_SIZE);
         ri.pgno = rchild->pgno;
         ri.nrecs = nrecs;
         size = RINTERNAL_SIZE;

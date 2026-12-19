@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -532,11 +533,11 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
         egen_arg.egen = rep->egen;
         REP_SYSTEM_UNLOCK(env);
         if (rep->version < DB_REPVERSION_47)
-            DB_INIT_DBT(data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
+            dbt_init(&data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
         else {
             if ((ret = __rep_egen_marshal(env, &egen_arg, buf, __REP_EGEN_SIZE, &len)) != 0)
                 goto errlock;
-            DB_INIT_DBT(data_dbt, buf, len);
+            dbt_init(&data_dbt, buf, len);
         }
         (void)__rep_send_message(env, eid, REP_ALIVE, &lsn, &data_dbt, 0, 0);
         break;
@@ -758,11 +759,11 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
             }
             REP_SYSTEM_UNLOCK(env);
             if (rep->version < DB_REPVERSION_47)
-                DB_INIT_DBT(data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
+                dbt_init(&data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
             else {
                 if ((ret = __rep_egen_marshal(env, &egen_arg, buf, __REP_EGEN_SIZE, &len)) != 0)
                     goto errlock;
-                DB_INIT_DBT(data_dbt, buf, len);
+                dbt_init(&data_dbt, buf, len);
             }
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_ALIVE, &rp->lsn, &data_dbt, 0, 0);
             break;
@@ -791,11 +792,11 @@ int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, DB_LSN 
                 rep->master_id = DB_EID_INVALID;
             REP_SYSTEM_UNLOCK(env);
             if (rep->version < DB_REPVERSION_47)
-                DB_INIT_DBT(data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
+                dbt_init(&data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
             else {
                 if ((ret = __rep_egen_marshal(env, &egen_arg, buf, __REP_EGEN_SIZE, &len)) != 0)
                     goto errlock;
-                DB_INIT_DBT(data_dbt, buf, len);
+                dbt_init(&data_dbt, buf, len);
             }
             (void)__rep_send_message(env, eid, REP_ALIVE, &rp->lsn, &data_dbt, 0, 0);
         }

@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
@@ -219,7 +220,7 @@ int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
      * Set that this buffer is being actively transmitted.
      */
     fld_set(&(*(bulkp->flagsp)), BULK_XMIT);
-    DB_INIT_DBT(dbt, bulkp->addr, *(bulkp->offp));
+    dbt_init(&dbt, bulkp->addr, *(bulkp->offp));
     if ((rep->mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->mtx_clientdb) != 0)
         return DB_RUNRECOVERY;
     VPRINT(env, (env, DB_VERB_REP_MSGS, "send_bulk: Send %d (0x%x) bulk buffer bytes", dbt.size,
@@ -447,7 +448,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, DB_LSN *lsnp, const DB
         cdbt.size = sizeof(cntrl46);
     } else {
         (void)__rep_control_marshal(env, &cntrl, buf, __REP_CONTROL_SIZE, &len);
-        DB_INIT_DBT(cdbt, buf, len);
+        dbt_init(&cdbt, buf, len);
     }
 
     /*
@@ -2420,7 +2421,7 @@ retry:
     if ((ret = __db_cursor(dbp, NULL, txn, &dbc, 0)) != 0)
         goto out;
 
-    DB_INIT_DBT(key_dbt, key_buf, __REP_LSN_HIST_KEY_SIZE);
+    dbt_init(&key_dbt, key_buf, __REP_LSN_HIST_KEY_SIZE);
     key_dbt.ulen = __REP_LSN_HIST_KEY_SIZE;
     f_set(&(&key_dbt)->flags, DB_DBT_USERMEM);
 

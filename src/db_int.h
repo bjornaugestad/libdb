@@ -378,21 +378,6 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
 
 #define DB_STR_P(msg)		_(msg)
 
-/*
- * There are quite a few places in Berkeley DB where we want to initialize
- * a DBT from a string or other random pointer type, using a length typed
- * to size_t in most cases.  This macro avoids a lot of casting.  The macro
- * comes in two flavors because we often want to clear the DBT first.
- */
-#define	DB_SET_DBT(dbt, d, s)  do {					\
-    (dbt).data = (void *)(d);					\
-    (dbt).size = (uint32_t)(s);					\
-} while (0)
-#define	DB_INIT_DBT(dbt, d, s)  do {					\
-    memset(&(dbt), 0, sizeof(dbt));					\
-    DB_SET_DBT(dbt, d, s);						\
-} while (0)
-
 /*******************************************************
  * API return values
  *******************************************************/
@@ -704,15 +689,6 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
 #else
 #define	IS_INITIALIZED(dbc)	((dbc)->internal->pgno != PGNO_INVALID)
 #endif
-
-/* Free the callback-allocated buffer, if necessary, hanging off of a DBT. */
-static inline void dbt_free_if_needed(DBT *dbt)
-{
-    if (f_isset(dbt->flags, DB_DBT_APPMALLOC)) {
-        free(dbt->data);
-        f_clear(&dbt->flags, DB_DBT_APPMALLOC);
-    }
-}
 
 /*
  * Use memory belonging to object "owner" to return the results of

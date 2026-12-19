@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -1287,7 +1288,7 @@ static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t 
         txn != NULL &&
 #endif
         name != NULL) {
-        DB_INIT_DBT(name_dbt, name, strlen(name) + 1);
+        dbt_init(&name_dbt, name, strlen(name) + 1);
         memset(&fid_dbt, 0, sizeof(fid_dbt));
         fid_dbt.data = dbp->fileid;
         fid_dbt.size = DB_FILE_ID_LEN;
@@ -1561,7 +1562,7 @@ retry:
     memset(&tmpdbt, 0, sizeof(fiddbt));
     tmpdbt.data = tmpdbp->fileid;
     tmpdbt.size = DB_FILE_ID_LEN;
-    DB_INIT_DBT(namedbt, old, strlen(old) + 1);
+    dbt_init(&namedbt, old, strlen(old) + 1);
     if ((t_ret = __fop_file_remove_log(env, parent, &lsn, dflags, &fiddbt, &tmpdbt, &namedbt,
                                        (uint32_t)DB_APP_DATA, child_txnid)) != 0 &&
         ret == 0)
@@ -1661,16 +1662,16 @@ retry:
 #endif
     ) {
         /* Rename old to new. */
-        DB_INIT_DBT(fid_dbt, olddbp->fileid, DB_FILE_ID_LEN);
-        DB_INIT_DBT(n1_dbt, old, strlen(old) + 1);
-        DB_INIT_DBT(n2_dbt, new, strlen(new) + 1);
+        dbt_init(&fid_dbt, olddbp->fileid, DB_FILE_ID_LEN);
+        dbt_init(&n1_dbt, old, strlen(old) + 1);
+        dbt_init(&n2_dbt, new, strlen(new) + 1);
         ret = __crdel_inmem_rename_log(env, txn, &lsn, 0, &n1_dbt, &n2_dbt, &fid_dbt);
         if (ret != 0)
             goto err;
 
         /* Rename back to old */
         fid_dbt.data = backdbp->fileid;
-        DB_SET_DBT(n2_dbt, back, strlen(back) + 1);
+        dbt_set(&n2_dbt, back, strlen(back) + 1);
         ret = __crdel_inmem_rename_log(env, txn, &lsn, 0, &n2_dbt, &n1_dbt, &fid_dbt);
         if (ret != 0)
             goto err;

@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -1520,8 +1521,8 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
                     break;
             } else if (!f_isset(sdbp->flags, DB_AM_DUPSORT)) {
                 /* Case 2. */
-                DB_INIT_DBT(tempskey, tskeyp->data, tskeyp->size);
-                DB_INIT_DBT(temppkey, pkey->data, pkey->size);
+                dbt_init(&tempskey, tskeyp->data, tskeyp->size);
+                dbt_init(&temppkey, pkey->data, pkey->size);
                 ret = __dbc_get(sdbc, &tempskey, &temppkey, rmw | DB_GET_BOTH);
                 if (ret != DB_NOTFOUND && ret != DB_KEYEMPTY)
                     break;
@@ -2058,8 +2059,8 @@ static int __dbc_del_oldskey(DB *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *oldd
          * temporary DBTs instead.
          */
         SWAP_IF_NEEDED(sdbp, pkey);
-        DB_INIT_DBT(temppkey, pkey->data, pkey->size);
-        DB_INIT_DBT(tempskey, toldskeyp->data, toldskeyp->size);
+        dbt_init(&temppkey, pkey->data, pkey->size);
+        dbt_init(&tempskey, toldskeyp->data, toldskeyp->size);
         if ((ret = __dbc_get(sdbc, &tempskey, &temppkey, rmw | DB_GET_BOTH)) == 0)
             ret = __dbc_del(sdbc, DB_UPDATE_SECONDARY);
         else if (ret == DB_NOTFOUND)
@@ -2754,9 +2755,9 @@ int __dbc_del_primary(DBC *dbc)
              * instead.  Similarly, don't allow pkey to be
              * invalidated when the cursor is closed.
              */
-            DB_INIT_DBT(tempskey, tskeyp->data, tskeyp->size);
+            dbt_init(&tempskey, tskeyp->data, tskeyp->size);
             SWAP_IF_NEEDED(sdbp, &pkey);
-            DB_INIT_DBT(temppkey, pkey.data, pkey.size);
+            dbt_init(&temppkey, pkey.data, pkey.size);
             if ((ret = __dbc_get(sdbc, &tempskey, &temppkey, DB_GET_BOTH | rmw)) == 0)
                 ret = __dbc_del(sdbc, DB_UPDATE_SECONDARY);
             else if (ret == DB_NOTFOUND)

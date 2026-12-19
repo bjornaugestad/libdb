@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -691,11 +692,11 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
         egen_arg.egen = rep->egen;
         REP_SYSTEM_UNLOCK(env);
         if (rep->version < DB_REPVERSION_47)
-            DB_INIT_DBT(data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
+            dbt_init(&data_dbt, &egen_arg.egen, sizeof(egen_arg.egen));
         else {
             if ((ret = __rep_egen_marshal(env, &egen_arg, buf, __REP_EGEN_SIZE, &len)) != 0)
                 return ret;
-            DB_INIT_DBT(data_dbt, buf, len);
+            dbt_init(&data_dbt, buf, len);
         }
         (void)__rep_send_message(env, eid, REP_ALIVE, &rp->lsn, &data_dbt, 0, 0);
         return 0;
@@ -1361,7 +1362,7 @@ static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nv
         ovi.nsites = (int)nsites;
         ovi.nvotes = (int)nvotes;
         ovi.tiebreaker = tie;
-        DB_INIT_DBT(vote_dbt, &ovi, sizeof(ovi));
+        dbt_init(&vote_dbt, &ovi, sizeof(ovi));
     } else if (rep->version < DB_REPVERSION_52) {
         vi5.egen = egen;
         vi5.priority = pri;
@@ -1369,7 +1370,7 @@ static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nv
         vi5.nvotes = nvotes;
         vi5.tiebreaker = tie;
         (void)__rep_vote_info_v5_marshal(env, &vi5, buf, __REP_VOTE_INFO_SIZE, &len);
-        DB_INIT_DBT(vote_dbt, buf, len);
+        dbt_init(&vote_dbt, buf, len);
     } else {
         vi.egen = egen;
         vi.priority = pri;
@@ -1378,7 +1379,7 @@ static void __rep_send_vote(ENV *env, DB_LSN *lsnp, uint32_t nsites, uint32_t nv
         vi.tiebreaker = tie;
         vi.data_gen = data_gen;
         (void)__rep_vote_info_marshal(env, &vi, buf, __REP_VOTE_INFO_SIZE, &len);
-        DB_INIT_DBT(vote_dbt, buf, len);
+        dbt_init(&vote_dbt, buf, len);
     }
 
     (void)__rep_send_message(env, eid, vtype, lsnp, &vote_dbt, flags, 0);

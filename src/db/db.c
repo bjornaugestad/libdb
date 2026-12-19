@@ -48,6 +48,7 @@
 #include <stddef.h>
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
@@ -182,7 +183,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
      * !!!
      * We don't include the name's nul termination in the database.
      */
-    DB_INIT_DBT(key, subdb, strlen(subdb));
+    dbt_init(&key, subdb, strlen(subdb));
     memset(&data, 0, sizeof(data));
     f_set(&(&data)->flags, DB_DBT_MALLOC);
 
@@ -257,7 +258,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
          */
         if ((ret = __db_cursor(mdbp, ip, txn, &ndbc, env_cdb_locking(env) ? DB_WRITECURSOR : 0)) != 0)
             goto err;
-        DB_SET_DBT(key, newname, strlen(newname));
+        dbt_set(&key, newname, strlen(newname));
 
         /*
          * We don't actually care what the meta page of the potentially-

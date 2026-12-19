@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
@@ -219,7 +220,7 @@ int __log_put(ENV *env, DB_LSN *lsnp, const DBT *udbt, uint32_t flags)
             memset(&newfiledbt, 0, sizeof(newfiledbt));
             nf_args.version = lp->persist.version;
             (void)__rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE, &len);
-            DB_INIT_DBT(newfiledbt, buf, len);
+            dbt_init(&newfiledbt, buf, len);
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_NEWFILE, &old_lsn, &newfiledbt, 0,
                                      0);
         }
@@ -714,7 +715,7 @@ int __log_newfile(DB_LOG *dblp, DB_LSN *lsnp, uint32_t logfile, uint32_t version
     }
     lp->persist.log_size = lp->log_size = lp->log_nsize;
     memcpy(tpersist, &lp->persist, sizeof(LOGP));
-    DB_SET_DBT(t, tpersist, tsize);
+    dbt_set(&t, tpersist, tsize);
     if (LOG_SWAPPED(env))
         __log_persistswap(tpersist);
 

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/fop.h"
 #include "dbinc/mp.h"
@@ -76,9 +77,9 @@ int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const ch
         && txn != NULL
 #endif
     ) {
-        DB_INIT_DBT(data, name, strlen(name) + 1);
+        dbt_init(&data, name, strlen(name) + 1);
         if (dirp != NULL && *dirp != NULL)
-            DB_INIT_DBT(dirdata, *dirp, strlen(*dirp) + 1);
+            dbt_init(&dirdata, *dirp, strlen(*dirp) + 1);
         else
             memset(&dirdata, 0, sizeof(dirdata));
         if ((ret = __fop_create_log(env, txn, &lsn, flags | DB_FLUSH, &data, &dirdata,
@@ -129,7 +130,7 @@ int __fop_remove(ENV *env, DB_TXN *txn, uint8_t *fileid, const char *name, const
             memset(&fdbt, 0, sizeof(ndbt));
             fdbt.data = fileid;
             fdbt.size = fileid == NULL ? 0 : DB_FILE_ID_LEN;
-            DB_INIT_DBT(ndbt, name, strlen(name) + 1);
+            dbt_init(&ndbt, name, strlen(name) + 1);
             ret = __fop_remove_log(env, txn, &lsn, flags, &ndbt, &fdbt, (uint32_t)appname);
             if (ret !=
                 0)
@@ -177,9 +178,9 @@ int __fop_write(ENV *env, DB_TXN *txn, const char *name, const char *dirname, AP
         memset(&data, 0, sizeof(data));
         data.data = buf;
         data.size = size;
-        DB_INIT_DBT(namedbt, name, strlen(name) + 1);
+        dbt_init(&namedbt, name, strlen(name) + 1);
         if (dirname != NULL)
-            DB_INIT_DBT(dirdbt, dirname, strlen(dirname) + 1);
+            dbt_init(&dirdbt, dirname, strlen(dirname) + 1);
         else
             memset(&dirdbt, 0, sizeof(dirdbt));
         ret = __fop_write_log(env, txn, &lsn, flags, &namedbt, &dirdbt, (uint32_t)appname,
@@ -243,10 +244,10 @@ int __fop_rename(ENV *env, DB_TXN *txn, const char *oldname, const char *newname
         && txn != NULL
 #endif
     ) {
-        DB_INIT_DBT(old, oldname, strlen(oldname) + 1);
-        DB_INIT_DBT(new, newname, strlen(newname) + 1);
+        dbt_init(&old, oldname, strlen(oldname) + 1);
+        dbt_init(&new, newname, strlen(newname) + 1);
         if (dirp != NULL && *dirp != NULL)
-            DB_INIT_DBT(dir, *dirp, strlen(*dirp) + 1);
+            dbt_init(&dir, *dirp, strlen(*dirp) + 1);
         else
             memset(&dir, 0, sizeof(dir));
         memset(&fiddbt, 0, sizeof(fiddbt));

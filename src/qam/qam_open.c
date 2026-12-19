@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
@@ -306,7 +307,7 @@ err1:
         pginfo.db_pagesize = dbp->pgsize;
         pginfo.flags = f_isset(dbp->flags, (DB_AM_CHKSUM | DB_AM_ENCRYPT | DB_AM_SWAP));
         pginfo.type = DB_QUEUE;
-        DB_SET_DBT(pdbt, &pginfo, sizeof(pginfo));
+        dbt_set(&pdbt, &pginfo, sizeof(pginfo));
         if ((ret = __db_pgout(env->env_dbenv, PGNO_BASE_MD, meta, &pdbt)) != 0)
             goto err2;
         ret = __fop_write(env, txn, name, dbp->dirname, DB_APP_DATA, fhp, dbp->pgsize, 0, 0, meta,

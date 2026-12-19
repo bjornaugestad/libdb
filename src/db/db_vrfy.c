@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_swap.h"
 #include "dbinc/db_verify.h"
@@ -1630,7 +1631,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
     if ((ret = __db_master_open(dbp, vdp->thread_info, NULL, name, DB_RDONLY, 0, &mdbp)) != 0)
         goto err;
 
-    DB_INIT_DBT(key, subdb, strlen(subdb));
+    dbt_init(&key, subdb, strlen(subdb));
     memset(&data, 0, sizeof(data));
     if ((ret = __db_get(mdbp, vdp->thread_info, NULL, &key, &data, 0)) != 0) {
         if (ret == DB_NOTFOUND)
@@ -1935,7 +1936,7 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
-    DB_INIT_DBT(unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
+    dbt_init(&unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
 
     ret = __os_malloc(env, dbp->pgsize, &ovflbuf);
     if (ret != 0)

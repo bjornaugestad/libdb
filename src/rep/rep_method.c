@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -978,8 +979,8 @@ static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, DB_LSN *lsnp)
     data.hist_nsec = (uint32_t)now.tv_nsec;
     __rep_lsn_hist_data_marshal(env, &data, data_buf);
 
-    DB_INIT_DBT(key_dbt, key_buf, sizeof(key_buf));
-    DB_INIT_DBT(data_dbt, data_buf, sizeof(data_buf));
+    dbt_init(&key_dbt, key_buf, sizeof(key_buf));
+    dbt_init(&data_dbt, data_buf, sizeof(data_buf));
 
     ret = __db_put(dbp, ip, txn, &key_dbt, &data_dbt, 0);
 err:
@@ -2607,7 +2608,7 @@ retry:
         key.gen = gen;
         __rep_lsn_hist_key_marshal(env, &key, key_buf);
     }
-    DB_INIT_DBT(key_dbt, key_buf, __REP_LSN_HIST_KEY_SIZE);
+    dbt_init(&key_dbt, key_buf, __REP_LSN_HIST_KEY_SIZE);
     key_dbt.ulen = __REP_LSN_HIST_KEY_SIZE;
     f_set(&(&key_dbt)->flags, DB_DBT_USERMEM);
 

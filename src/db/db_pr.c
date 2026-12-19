@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_msgbuf.h"
 #include "dbinc/btree.h"
@@ -1353,7 +1354,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         ret = callback(handle, buf);
         if (ret != 0)
             goto err;
-        DB_INIT_DBT(dbt, subname, strlen(subname));
+        dbt_init(&dbt, subname, strlen(subname));
         if ((ret = __db_prdbt(&dbt, 1, NULL, handle, callback, 0, 0)) != 0)
             goto err;
     }

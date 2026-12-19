@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -1329,7 +1330,7 @@ static int send_msg_self(ENV *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
      * excludes the header (which we've just constructed separately).  So,
      * skip over slot 0 in the iovecs, which had been reserved for the hdr.
      */
-    DB_INIT_DBT(msg->v.appmsg.buf, membase, bodysize);
+    dbt_init(&msg->v.appmsg.buf, membase, bodysize);
     copy_body(membase, iovecs);
 
     return (__repmgr_queue_put(env, msg));
@@ -1583,7 +1584,7 @@ int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nreques
             if (ret != 0)
                 goto out;
             __repmgr_iovec_init(&conn->iovecs);
-            DB_INIT_DBT(resp->dbt, dummy, sz);
+            dbt_init(&resp->dbt, dummy, sz);
             __repmgr_add_dbt(&conn->iovecs, &resp->dbt);
             f_set(&resp->flags, RESP_DUMMY_BUF);
         }
@@ -2123,7 +2124,7 @@ static int join_group_at_site(ENV *env, repmgr_netaddr_t *addrp)
     myaddr = SITE_FROM_EID(db_rep->self_eid)->net_addr;
     UNLOCK_MUTEX(db_rep->mutex);
     size_t len = strlen(myaddr.host) + 1;
-    DB_INIT_DBT(site_info.host, myaddr.host, len);
+    dbt_init(&site_info.host, myaddr.host, len);
     site_info.port = myaddr.port;
     site_info.flags = 0;
     ret = __repmgr_site_info_marshal(env, &site_info, siteinfo_buf, sizeof(siteinfo_buf), &len);
@@ -2703,7 +2704,7 @@ static int __repmgr_remove_site(DB_SITE *dbsite)
     UNLOCK_MUTEX(db_rep->mutex);
 
     size_t len = strlen(dbsite->host) + 1;
-    DB_INIT_DBT(site_info.host, dbsite->host, len);
+    dbt_init(&site_info.host, dbsite->host, len);
     site_info.port = dbsite->port;
     site_info.flags = 0;
     ret = __repmgr_site_info_marshal(env, &site_info, siteinfo_buf, sizeof(siteinfo_buf), &len);

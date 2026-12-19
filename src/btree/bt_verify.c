@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_verify.h"
 #include "dbinc/btree.h"
@@ -2104,8 +2105,8 @@ int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PA
 #endif
     flags_clear(&flags, DB_SA_UNKNOWNKEY);
 
-    DB_INIT_DBT(unknown_key, "UNKNOWN_KEY", sizeof("UNKNOWN_KEY") - 1);
-    DB_INIT_DBT(unknown_data, "UNKNOWN_DATA", sizeof("UNKNOWN_DATA") - 1);
+    dbt_init(&unknown_key, "UNKNOWN_KEY", sizeof("UNKNOWN_KEY") - 1);
+    dbt_init(&unknown_data, "UNKNOWN_DATA", sizeof("UNKNOWN_DATA") - 1);
 
     /*
      * Allocate a buffer for overflow items.  Start at one page;

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_verify.h"
 #include "dbinc/btree.h"
@@ -758,7 +759,7 @@ int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *hand
     memset(&dbt, 0, sizeof(DBT));
     dbt.flags = DB_DBT_REALLOC;
 
-    DB_INIT_DBT(unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
+    dbt_init(&unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
 
     err_ret = 0;
 

@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -401,7 +402,7 @@ int __repmgr_prepare_my_addr(ENV *env, DBT *dbt)
     if (ret != 0)
         return ret;
 
-    DB_INIT_DBT(*dbt, ptr, size);
+    dbt_init(dbt, ptr, size);
 
     memcpy(ptr, &port_buffer, sizeof(port_buffer));
     ptr = &ptr[sizeof(port_buffer)];
@@ -585,14 +586,14 @@ retry:
         UNLOCK_MUTEX(db_rep->mutex);
         if (status == 0)
             continue;
-        DB_INIT_DBT(key.host, addr.host, strlen(addr.host) + 1);
+        dbt_init(&key.host, addr.host, strlen(addr.host) + 1);
         key.port = addr.port;
         ret = __repmgr_membership_key_marshal(env, &key, key_buf, sizeof(key_buf), &len);
         DB_ASSERT(env, ret == 0);
-        DB_INIT_DBT(key_dbt, key_buf, len);
+        dbt_init(&key_dbt, key_buf, len);
         member_status.flags = status;
         __repmgr_membership_data_marshal(env, &member_status, data_buf);
-        DB_INIT_DBT(data_dbt, data_buf, __REPMGR_MEMBERSHIP_DATA_SIZE);
+        dbt_init(&data_dbt, data_buf, __REPMGR_MEMBERSHIP_DATA_SIZE);
         ret = __db_put(dbp, ip, txn, &key_dbt, &data_dbt, 0);
         if (ret != 0)
             goto err;

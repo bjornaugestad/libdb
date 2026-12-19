@@ -56,6 +56,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
@@ -583,7 +584,7 @@ static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match
                  * and record the result: a 0 return means the
                  * keys are equal and the search is done.
                  */
-                DB_INIT_DBT(pg_dbt, HKEYDATA_DATA(hk), LEN_HKEY(dbp, p, dbp->pgsize, i));
+                dbt_init(&pg_dbt, HKEYDATA_DATA(hk), LEN_HKEY(dbp, p, dbp->pgsize, i));
                 res = t->h_compare(dbp, key, &pg_dbt);
             } else if (key->size == LEN_HKEY(dbp, p, dbp->pgsize, i))
                 res = memcmp(key->data, HKEYDATA_DATA(hk), key->size);
@@ -695,7 +696,7 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
                 res = -res;
             } else if (t->h_compare != NULL) {
                 /* Case 4, with a user comparison func */
-                DB_INIT_DBT(tmp_dbt, data, itemlen);
+                dbt_init(&tmp_dbt, data, itemlen);
                 res = t->h_compare(dbp, key, &tmp_dbt);
             } else {
                 /* Case 4, without a user comparison func */

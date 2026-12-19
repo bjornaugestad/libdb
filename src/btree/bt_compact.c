@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -1598,7 +1599,7 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
 #define CTRACE(dbc, location, t, start, f)                                                         \
     do {                                                                                           \
         DBT __trace; (void)__trace;                                                                \
-        DB_SET_DBT(__trace, t, strlen(t));                                                         \
+        dbt_set(&__trace, t, strlen(t));                                                         \
         DEBUG_LWRITE(dbc, (dbc)->txn, location, &__trace, start, f)                                \
     } while (0)
 #define PTRACE(dbc, location, p, start, f)                                                         \

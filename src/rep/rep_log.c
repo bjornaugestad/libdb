@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
 
@@ -153,12 +154,12 @@ int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
                 break;
             memset(&newfiledbt, 0, sizeof(newfiledbt));
             if (rep->version < DB_REPVERSION_47)
-                DB_INIT_DBT(newfiledbt, &nf_args.version, sizeof(nf_args.version));
+                dbt_init(&newfiledbt, &nf_args.version, sizeof(nf_args.version));
             else {
                 if ((ret = __rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE, &len)) !=
                     0)
                     goto err;
-                DB_INIT_DBT(newfiledbt, buf, len);
+                dbt_init(&newfiledbt, buf, len);
             }
             (void)__rep_send_message(env, eid, REP_NEWFILE, &oldfilelsn, &newfiledbt, REPCTL_RESEND,
                                      0);
@@ -653,12 +654,12 @@ int __rep_logreq(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
                 break;
             memset(&newfiledbt, 0, sizeof(newfiledbt));
             if (rep->version < DB_REPVERSION_47)
-                DB_INIT_DBT(newfiledbt, &nf_args.version, sizeof(nf_args.version));
+                dbt_init(&newfiledbt, &nf_args.version, sizeof(nf_args.version));
             else {
                 if ((ret = __rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE, &len)) !=
                     0)
                     goto err;
-                DB_INIT_DBT(newfiledbt, buf, len);
+                dbt_init(&newfiledbt, buf, len);
             }
             (void)__rep_send_message(env, eid, REP_NEWFILE, &oldfilelsn, &newfiledbt, REPCTL_RESEND,
                                      0);
@@ -783,11 +784,11 @@ int __rep_loggap_req(ENV *env, REP *rep, DB_LSN *lsnp, uint32_t gapflags)
         memset(&max_lsn_dbt, 0, sizeof(max_lsn_dbt));
         lr_args.endlsn = lp->max_wait_lsn;
         if (rep->version < DB_REPVERSION_47)
-            DB_INIT_DBT(max_lsn_dbt, &lp->max_wait_lsn, sizeof(DB_LSN));
+            dbt_init(&max_lsn_dbt, &lp->max_wait_lsn, sizeof(DB_LSN));
         else {
             if ((ret = __rep_logreq_marshal(env, &lr_args, buf, __REP_LOGREQ_SIZE, &len)) != 0)
                 goto err;
-            DB_INIT_DBT(max_lsn_dbt, buf, len);
+            dbt_init(&max_lsn_dbt, buf, len);
         }
         max_lsn_dbtp = &max_lsn_dbt;
         /*
@@ -940,12 +941,12 @@ static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_ar
             if (ret == 0) {
                 memset(&newfiledbt, 0, sizeof(newfiledbt));
                 if (rep->version < DB_REPVERSION_47)
-                    DB_INIT_DBT(newfiledbt, &nf_args.version, sizeof(nf_args.version));
+                    dbt_init(&newfiledbt, &nf_args.version, sizeof(nf_args.version));
                 else {
                     if ((ret = __rep_newfile_marshal(env, &nf_args, buf, __REP_NEWFILE_SIZE,
                                                      &len)) != 0)
                         return ret;
-                    DB_INIT_DBT(newfiledbt, buf, len);
+                    dbt_init(&newfiledbt, buf, len);
                 }
                 (void)__rep_send_message(env, eid, REP_NEWFILE, &endlsn, &newfiledbt, REPCTL_RESEND,
                                          0);

@@ -188,6 +188,7 @@ OBJ = \
 	src/db/db_compact.o \
 	src/db/db_conv.o \
 	src/db/db_copy.o \
+	src/db/db_dbt.o \
 	src/db/db_dispatch.o \
 	src/db/db_dup.o \
 	src/db/db_env.o \

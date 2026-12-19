@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 #include "dbinc/lock.h"
@@ -311,8 +312,8 @@ retry:
 
         b_tset_deleted(&(bk.type), B_KEYDATA);
         bk.len = 0;
-        DB_INIT_DBT(hdr, &bk, SSZA(BKEYDATA, data));
-        DB_INIT_DBT(data, "", 0);
+        dbt_init(&hdr, &bk, SSZA(BKEYDATA, data));
+        dbt_init(&data, "", 0);
         ret = __db_pitem(dbc, cp->page, cp->indx, bkeydata_size(0), &hdr, &data);
         if (ret != 0)
             goto err;

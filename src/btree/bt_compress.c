@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
 
@@ -2701,7 +2702,7 @@ unknown_data:
          * Make sure we output a data value for the key that's
          * already been output
          */
-        DB_INIT_DBT(compressed, "UNKNOWN_DATA", sizeof("UNKNOWN_DATA") - 1);
+        dbt_init(&compressed, "UNKNOWN_DATA", sizeof("UNKNOWN_DATA") - 1);
         t_ret = __db_vrfy_prdbt(&compressed, 0, " ", handle, callback, 0, 0, vdp);
         if (t_ret != 0)
             ret = t_ret;

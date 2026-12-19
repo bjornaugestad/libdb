@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
 
@@ -73,7 +74,7 @@ int __rep_update_grant(ENV *env, struct timespec *ts)
 
     if ((ret = __rep_grant_info_marshal(env, &gi, buf, __REP_GRANT_INFO_SIZE, &len)) != 0)
         return ret;
-    DB_INIT_DBT(lease_dbt, buf, len);
+    dbt_init(&lease_dbt, buf, len);
     /*
      * Don't send to the master if this site has zero priority because
      * our site cannot count toward the data being safe.

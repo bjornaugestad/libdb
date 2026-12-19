@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 
 typedef int (*HEARTBEAT_ACTION)(ENV *);
@@ -271,7 +272,7 @@ static int __repmgr_send_heartbeat(ENV *env)
     control.data = buf;
     control.size = __REPMGR_PERMLSN_SIZE;
 
-    DB_INIT_DBT(rec, NULL, 0);
+    dbt_init(&rec, NULL, 0);
     return (__repmgr_send_broadcast(env, REPMGR_HEARTBEAT, &control, &rec, &unused1, &unused2,
                                     &unused3));
 }
@@ -731,16 +732,16 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         conn->input.rep_message->msg_hdr = msg_hdr;
         conn->input.rep_message->v.repmsg.originating_eid = conn->eid;
 
-        DB_INIT_DBT(conn->input.rep_message->v.repmsg.control, (uint8_t *)membase + control_offset,
+        dbt_init(&conn->input.rep_message->v.repmsg.control, (uint8_t *)membase + control_offset,
                     control_size);
         __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.repmsg.control);
 
         if (rec_size > 0) {
-            DB_INIT_DBT(conn->input.rep_message->v.repmsg.rec,
+            dbt_init(&conn->input.rep_message->v.repmsg.rec,
                         (rec_size > 0 ? (uint8_t *)membase + rec_offset : NULL), rec_size);
             __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.repmsg.rec);
         } else
-            DB_INIT_DBT(conn->input.rep_message->v.repmsg.rec, NULL, 0);
+            dbt_init(&conn->input.rep_message->v.repmsg.rec, NULL, 0);
         break;
 
     case REPMGR_APP_MESSAGE:
@@ -761,7 +762,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         conn->input.rep_message->msg_hdr = msg_hdr;
         conn->input.rep_message->v.appmsg.conn = conn;
 
-        DB_INIT_DBT(conn->input.rep_message->v.appmsg.buf, (uint8_t *)membase + size,
+        dbt_init(&conn->input.rep_message->v.appmsg.buf, (uint8_t *)membase + size,
                     APP_MSG_BUFFER_SIZE(msg_hdr));
         __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.appmsg.buf);
         break;
@@ -788,7 +789,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
                       (unsigned long)REPMGR_OWN_BUF_SIZE(msg_hdr));
             return DB_REP_UNAVAIL;
         }
-        DB_INIT_DBT(conn->input.rep_message->v.gmdb_msg.request,
+        dbt_init(&conn->input.rep_message->v.gmdb_msg.request,
                     (uint8_t *)membase + sizeof(REPMGR_MESSAGE), REPMGR_OWN_BUF_SIZE(msg_hdr));
         __repmgr_add_dbt(&conn->iovecs, &conn->input.rep_message->v.gmdb_msg.request);
         break;
