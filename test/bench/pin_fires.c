@@ -33,7 +33,7 @@ extern unsigned long __memp_bhpin_hits;
 extern unsigned long __memp_bhpin_attempts;
 
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 static volatile int stop, go;
 static int g_batch, g_batchsz;
 static unsigned g_nkeys;

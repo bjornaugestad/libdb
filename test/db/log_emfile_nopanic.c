@@ -95,7 +95,7 @@ static void run(const char *home, int do_inject)
     static char big[VALSZ];
     char kb[16];
     DB_ENV *e;
-    DB *d;
+    struct __db *d;
     DBT k, v;
     int i, r, panicked;
 

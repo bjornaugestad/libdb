@@ -21,8 +21,8 @@ typedef struct __db_partition {
     DBT *keys;         /* array of range keys. */
     void *data;        /* the partition info. */
     const char **dirs; /* locations for partitions. */
-    DB **handles;      /* array of partition handles. */
-    uint32_t (*callback)(DB *, DBT *);
+    struct __db **handles;      /* array of partition handles. */
+    uint32_t (*callback)(struct __db *, DBT *);
 #define PART_CALLBACK 0x01
 #define PART_RANGE 0x02
     uint32_t flags;

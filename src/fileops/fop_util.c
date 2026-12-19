@@ -24,14 +24,14 @@
 #include "dbinc/mp.h"
 #include "dbinc/txn.h"
 
-static int __fop_set_pgsize(DB *, DB_FH *, const char *);
-static int __fop_inmem_create(DB *, const char *, DB_TXN *, uint32_t);
-static int __fop_inmem_dummy(DB *, DB_TXN *, const char *, uint8_t *);
-static int __fop_inmem_read_meta __P((DB *, DB_TXN *, const char *, uint32_t, uint32_t));
-static int __fop_inmem_swap __P((DB *, DB *, DB_TXN *, const char *, const char *, const char *,
+static int __fop_set_pgsize(struct __db *, DB_FH *, const char *);
+static int __fop_inmem_create(struct __db *, const char *, DB_TXN *, uint32_t);
+static int __fop_inmem_dummy(struct __db *, DB_TXN *, const char *, uint8_t *);
+static int __fop_inmem_read_meta __P((struct __db *, DB_TXN *, const char *, uint32_t, uint32_t));
+static int __fop_inmem_swap __P((struct __db *, struct __db *, DB_TXN *, const char *, const char *, const char *,
                                  DB_LOCKER *));
-static int __fop_ondisk_dummy(DB *, DB_TXN *, const char *, uint8_t *);
-static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char *, const char *,
+static int __fop_ondisk_dummy(struct __db *, DB_TXN *, const char *, uint8_t *);
+static int __fop_ondisk_swap __P((struct __db *, struct __db *, DB_TXN *, const char *, const char *, const char *,
                                   DB_LOCKER *));
 
 /*
@@ -74,7 +74,7 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char
 /*
  * If we open a file handle and our caller is doing fcntl(2) locking,
  * we can't close the handle because that would discard the caller's
- * lock. Save it until we close or refresh the DB handle.
+ * lock. Save it until we close or refresh the struct __db handle.
  */
 #define CLOSE_HANDLE(D, F)                                                                         \
     {                                                                                              \
@@ -95,7 +95,7 @@ static int __fop_ondisk_swap __P((DB *, DB *, DB_TXN *, const char *, const char
  * as a lock_vec call that releases the environment lock before acquiring the
  * handle lock.
  */
-int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, DB_LOCK *elockp,
+int __fop_lock_handle(ENV *env, struct __db *dbp, DB_LOCKER *locker, db_lockmode_t mode, DB_LOCK *elockp,
     uint32_t flags)
 {
     DBT fileobj;
@@ -186,9 +186,9 @@ int __fop_lock_handle(ENV *env, DB *dbp, DB_LOCKER *locker, db_lockmode_t mode, 
  * to create databases in empty files.  So, when you're doing FCNTL locking,
  * it's reasonable that you are trying to create a database into a 0-length
  * file and we allow it, while under normal conditions, we do not create
- * databases if the files already exist and are not Berkeley DB files.
+ * databases if the files already exist and are not Berkeley struct __db files.
  */
-int __fop_file_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, int mode,
+int __fop_file_setup(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, int mode,
     uint32_t flags, uint32_t *retidp)
 {
     DBTYPE save_type;
@@ -324,7 +324,7 @@ retry:
          * 3. It is 0-length, we are not doing transactions (i.e.,
          *      we are sendmail), we should open/create into it.
          *	-- on-disk files only!
-         * 4. Is it a Berkeley DB file and we should simply open it.
+         * 4. Is it a Berkeley struct __db file and we should simply open it.
          * 5. It is not a BDB file and we should return an error.
          */
 
@@ -708,7 +708,7 @@ done: /*
 /*
  *	Set the page size based on file information.
  */
-static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
+static int __fop_set_pgsize(struct __db *dbp, DB_FH *fhp, const char *name)
 {
     uint32_t iopsize;
     int ret;
@@ -755,13 +755,13 @@ static int __fop_set_pgsize(DB *dbp, DB_FH *fhp, const char *name)
  * page lock with a different type (DB_HANDLE_LOCK) for the long-term handle.
  * locks.
  */
-int __fop_subdb_setup(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *mname, const char *name,
+int __fop_subdb_setup(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *mname, const char *name,
     int mode, uint32_t flags)
 {
     db_lockmode_t lkmode;
     int ret, t_ret;
 
-    DB *mdbp = NULL;
+    struct __db *mdbp = NULL;
     ENV *env = dbp->env;
 
     uint32_t mflags = flags | DB_RDONLY;
@@ -845,7 +845,7 @@ retry:
      * XXX
      * This should have been done at the top of this routine.  The problem
      * is that __db_init_subdb() uses "standard" routines to process the
-     * meta-data page and set information in the DB handle based on it.
+     * meta-data page and set information in the struct __db handle based on it.
      * Those routines have to deal with swapped pages and will normally set
      * the DB_AM_SWAP flag.  However, we use the master's metadata page and
      * that has already been swapped, so they get the is-swapped test wrong.
@@ -915,7 +915,7 @@ err:
 /*
  *	Open handle appropriately and lock for removal of a database file.
  */
-int __fop_remove_setup( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags)
+int __fop_remove_setup( struct __db *dbp, DB_TXN *txn, const char *name, uint32_t flags)
 {
     DB_FH *fhp;
     DB_LOCK elock;
@@ -1114,9 +1114,9 @@ err:
  * remove).
  *
  */
-int __fop_dummy( DB *dbp, DB_TXN *txn, const char *old, const char *new)
+int __fop_dummy( struct __db *dbp, DB_TXN *txn, const char *old, const char *new)
 {
-    DB *tmpdbp;
+    struct __db *tmpdbp;
     DB_TXN *stxn;
     ENV *env;
     char *back;
@@ -1178,7 +1178,7 @@ err:
  * and the subsequent calls in __db_rename do the work for the
  * transactional case).
  */
-int __fop_dbrename(DB *dbp, const char *old, const char *new)
+int __fop_dbrename(struct __db *dbp, const char *old, const char *new)
 {
     DB_LOCK elock;
     int ret, t_ret;
@@ -1228,7 +1228,7 @@ err:
     return ret;
 }
 
-static int __fop_inmem_create( DB *dbp, const char *name, DB_TXN *txn, uint32_t flags)
+static int __fop_inmem_create( struct __db *dbp, const char *name, DB_TXN *txn, uint32_t flags)
 {
     DBT fid_dbt, name_dbt;
     DB_LSN lsn;
@@ -1305,7 +1305,7 @@ err:
     return ret;
 }
 
-static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32_t flags, uint32_t chkflags)
+static int __fop_inmem_read_meta( struct __db *dbp, DB_TXN *txn, const char *name, uint32_t flags, uint32_t chkflags)
 {
     DBMETA *metap;
     DB_THREAD_INFO *ip;
@@ -1333,7 +1333,7 @@ static int __fop_inmem_read_meta( DB *dbp, DB_TXN *txn, const char *name, uint32
     return ret;
 }
 
-static int __fop_ondisk_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
+static int __fop_ondisk_dummy( struct __db *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
 {
     int ret;
 
@@ -1366,7 +1366,7 @@ err:
     return ret;
 }
 
-static int __fop_inmem_dummy( DB *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
+static int __fop_inmem_dummy( struct __db *dbp, DB_TXN *txn, const char *name, uint8_t *mbuf)
 {
     DBMETA *metap;
     DB_THREAD_INFO *ip;
@@ -1406,7 +1406,7 @@ err:
     return ret;
 }
 
-static int __fop_ondisk_swap( DB *dbp, DB *tmpdbp, DB_TXN *txn, const char *old, const char *new, const char *back, DB_LOCKER *locker)
+static int __fop_ondisk_swap( struct __db *dbp, struct __db *tmpdbp, DB_TXN *txn, const char *old, const char *new, const char *back, DB_LOCKER *locker)
 {
     DBT fiddbt, namedbt, tmpdbt;
     DB_FH *fhp;
@@ -1592,10 +1592,10 @@ err:
     return ret;
 }
 
-static int __fop_inmem_swap(DB *olddbp, DB *backdbp, DB_TXN *txn, const char *old,
+static int __fop_inmem_swap(struct __db *olddbp, struct __db *backdbp, DB_TXN *txn, const char *old,
                             const char *new, const char *back, DB_LOCKER *locker)
 {
-    DB *tmpdbp;
+    struct __db *tmpdbp;
     DBT fid_dbt, n1_dbt, n2_dbt;
     DB_LOCK elock;
     DB_LSN lsn;

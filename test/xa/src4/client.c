@@ -37,7 +37,7 @@ int usage(void);
 
 int main(int argc, char *argv[])
 {
-    DB *dbp3;
+    struct __db *dbp3;
     DBT key, data;
     TPINIT *initBuf;
     FBFR *replyBuf;
@@ -76,7 +76,7 @@ int main(int argc, char *argv[])
     if (verbose)
         printf("%s: tpinit() OK\n", progname);
 
-    /* Create the DB environment. */
+    /* Create the struct __db environment. */
     if ((ret = db_env_create(&dbenv, 0)) != 0 || (ret = dbenv->open(dbenv, home, flags, 0)) != 0) {
         fprintf(stderr, "%s: %s: %s\n", progname, home, db_strerror(ret));
         goto err;

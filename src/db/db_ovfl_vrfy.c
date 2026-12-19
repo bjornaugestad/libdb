@@ -55,7 +55,7 @@
 /*
  *	Verify overflow page.
  */
-int __db_vrfy_overflow(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+int __db_vrfy_overflow(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     int isbad, ret, t_ret;
@@ -94,7 +94,7 @@ err:
  *	Walk a list of overflow pages, avoiding cycles and marking
  *	pages seen.
  */
-int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t tlen,
+int __db_vrfy_ovfl_structure(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t tlen,
     uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
@@ -103,7 +103,7 @@ int __db_vrfy_ovfl_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
     uint32_t refcount;
 
     ENV *env = dbp->env;
-    DB *pgset = vdp->pgset;
+    struct __db *pgset = vdp->pgset;
     DB_ASSERT(env, pgset != NULL);
     isbad = 0;
 
@@ -275,7 +275,7 @@ err:
  *	Get an overflow item, very carefully, from an untrusted database,
  *	in the context of the salvager.
  */
-int __db_safe_goff(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *buf, uint32_t *bufsz,
+int __db_safe_goff(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *buf, uint32_t *bufsz,
     uint32_t flags)
 {
     int ret, t_ret;

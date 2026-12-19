@@ -55,7 +55,7 @@ int __mutex_open(ENV *env, int create_ok)
     /*
      * If the user didn't set an absolute value on the number of mutexes
      * we'll need, figure it out.  We're conservative in our allocation,
-     * we need mutexes for DB handles, group-commit queues and other things
+     * we need mutexes for struct __db handles, group-commit queues and other things
      * applications allocate at run-time.  The application may have kicked
      * up our count to allocate its own mutexes, add that in.
      */

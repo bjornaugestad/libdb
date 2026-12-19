@@ -27,7 +27,7 @@ static int __db_join_del(DBC *, uint32_t);
 static int __db_join_get(DBC *, DBT *, DBT *, uint32_t);
 static int __db_join_get_pp(DBC *, DBT *, DBT *, uint32_t);
 static int __db_join_getnext(DBC *, DBT *, DBT *, uint32_t, uint32_t);
-static int __db_join_primget __P((DB *, DB_THREAD_INFO *, DB_TXN *, DB_LOCKER *, DBT *, DBT *,
+static int __db_join_primget __P((struct __db *, DB_THREAD_INFO *, DB_TXN *, DB_LOCKER *, DBT *, DBT *,
                                   uint32_t));
 static int __db_join_put(DBC *, DBT *, DBT *, uint32_t);
 
@@ -62,16 +62,16 @@ static int __db_join_put(DBC *, DBT *, DBT *, uint32_t);
  *	This is the interface to the duplicate-assisted join functionality.
  * In the same way that cursors mark a position in a database, a cursor
  * can mark a position in a join.  While most cursors are created by the
- * cursor method of a DB, join cursors are created through an explicit
- * call to DB->join.
+ * cursor method of a struct __db, join cursors are created through an explicit
+ * call to struct __db->join.
  *
  * The curslist is an array of existing, initialized cursors and primary
- * is the DB of the primary file.  The data item that joins all the
+ * is the struct __db of the primary file.  The data item that joins all the
  * cursors in the curslist is used as the key into the primary and that
  * key and data are returned.  When no more items are left in the join
  * set, the  c_next operation off the join cursor will return DB_NOTFOUND.
  */
-int __db_join(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
+int __db_join(struct __db *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 {
     uint32_t i;
     int ret;
@@ -299,7 +299,7 @@ static int __db_join_close_pp(DBC *dbc)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     ENV_ENTER(env, ip);
@@ -342,7 +342,7 @@ static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     uint32_t handle_check, save_flags;
     int ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     /* Save the original flags value. */
@@ -407,7 +407,7 @@ static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
     int db_manage_data, ret;
     uint32_t i, j, operation, opmods;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     JOIN_CURSOR *jc = (JOIN_CURSOR *)dbc->internal;
 
@@ -674,10 +674,10 @@ samekey: /*
         return 0;
 
     /*
-     * If data_arg->flags == 0--that is, if DB is managing the
+     * If data_arg->flags == 0--that is, if struct __db is managing the
      * data DBT's memory--it's not safe to just pass the DBT
      * through to the primary get call, since we don't want that
-     * memory to belong to the primary DB handle (and if the primary
+     * memory to belong to the primary struct __db handle (and if the primary
      * is free-threaded, it can't anyway).
      *
      * Instead, use memory that is managed by the join cursor, in
@@ -730,7 +730,7 @@ int __db_join_close(DBC *dbc)
     uint32_t i;
 
     JOIN_CURSOR *jc = (JOIN_CURSOR *)dbc->internal;
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     ret = t_ret = 0;
 
@@ -793,9 +793,9 @@ int __db_join_close(DBC *dbc)
 static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, uint32_t opmods)
 {
     int ret, cmp;
-    DB *dbp;
+    struct __db *dbp;
     DBT ldata;
-    int (*func)(DB *, const DBT *, const DBT *);
+    int (*func)(struct __db *, const DBT *, const DBT *);
 
     dbp = dbc->dbp;
     func = (dbp->dup_compare == NULL) ? __bam_defcmp : dbp->dup_compare;
@@ -860,10 +860,10 @@ static int __db_join_cmp(const void *a, const void *b)
 }
 
 /*
- *	Perform a DB->get in the primary, being careful not to use a new
+ *	Perform a struct __db->get in the primary, being careful not to use a new
  * locker ID if we're doing CDB locking.
  */
-static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER *locker, DBT *key,
+static int __db_join_primget(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER *locker, DBT *key,
     DBT *data, uint32_t flags)
 {
     DBC *dbc;
@@ -875,7 +875,7 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
     /*
      * The only allowable flags here are the two flags copied into "opmods"
      * in __db_join_get, DB_RMW and DB_READ_UNCOMMITTED.  The former is an
-     * op on the c_get call, the latter on the cursor call.  It's a DB bug
+     * op on the c_get call, the latter on the cursor call.  It's a struct __db bug
      * if we allow any other flags down in here.
      */
     uint32_t rmw = flags_isset(flags, DB_RMW);
@@ -908,7 +908,7 @@ static int __db_join_primget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER
 /*
  *	Report primary/secondary inconsistencies.
  */
-int __db_secondary_corrupt(DB *dbp)
+int __db_secondary_corrupt(struct __db *dbp)
 {
     __db_err(dbp->env, DB_SECONDARY_BAD, "%s%s%s", dbp->fname == NULL ? "unnamed" : dbp->fname,
              dbp->dname == NULL ? "" : "/", dbp->dname == NULL ? "" : dbp->dname);

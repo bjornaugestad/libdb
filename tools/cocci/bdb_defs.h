@@ -1,7 +1,7 @@
 /*
- * bdb_defs.h -- Coccinelle macro-hint file for the libdb (Berkeley DB) tree.
+ * bdb_defs.h -- Coccinelle macro-hint file for the libdb (Berkeley struct __db) tree.
  *
- * Berkeley DB uses K&R-era prototype macros (...) and a family of
+ * Berkeley struct __db uses K&R-era prototype macros (...) and a family of
  * "shared memory" queue macros (SH_TAILQ_HEAD, SH_LIST_ENTRY, ...) that are
  * used *as declarators*:
  *

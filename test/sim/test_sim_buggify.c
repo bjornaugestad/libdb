@@ -21,7 +21,7 @@
  *	      coverage gap, surfaced as a failure on a large enough sweep);
  *	  (2) with those pessimal paths forced ON, all SAFETY INVARIANTS
  *	      still hold -- every committed txn survives a crash+recovery,
- *	      no uncommitted txn survives, and the DB verifies clean.
+ *	      no uncommitted txn survives, and the struct __db verifies clean.
  *
  *	That is the whole point of buggify: it must STRESS the rare paths
  *	WITHOUT BREAKING correctness.  If an invariant fails with buggify on,
@@ -126,7 +126,7 @@ static int run_child(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *bt, *hash;
+    struct __db *bt, *hash;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[48];
@@ -224,7 +224,7 @@ uint64_t seed;
 int *saw_uncommitted, *missing_out;
 {
     DB_ENV *env;
-    DB *bt, *hash;
+    struct __db *bt, *hash;
     DBT key, data;
     char kbuf[32], vbuf[48];
     int t, i, ret, missing = 0, mismatch = 0;
@@ -260,7 +260,7 @@ int *saw_uncommitted, *missing_out;
     for (t = 0; t < NCOMMIT; t++)
         for (i = 0; i < NPUT; i++) {
             uint64_t tok = tok_for(t, i);
-            DB *d;
+            struct __db *d;
             int which;
 
             mkkv(t, i, kbuf, vbuf, tok);
@@ -443,7 +443,7 @@ char *argv[];
         } else if (ret != 0) {
             fprintf(stderr,
                     "FAIL seed=0x%llx: %d committed rec(s) "
-                    "lost or DB failed to verify AFTER a clean "
+                    "lost or struct __db failed to verify AFTER a clean "
                     "recovery -- with buggify on, a legal-but-pessimal "
                     "path corrupted or lost committed data.  This is "
                     "EITHER an illegal buggify point OR a real engine "

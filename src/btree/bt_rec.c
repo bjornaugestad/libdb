@@ -162,7 +162,7 @@ int __bam_split_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     ret = rec_read_bam_split(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -472,7 +472,7 @@ int __bam_split_48_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     ret = rec_read_bam_split_48(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -780,7 +780,7 @@ int __bam_split_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     ret = rec_read_bam_split_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1062,7 +1062,7 @@ int __bam_rsplit_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     int ret = rec_read_bam_rsplit(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1181,7 +1181,7 @@ int __bam_adj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *inf
     int ret = rec_read_bam_adj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED)
         goto done;
     if (ret != 0)
@@ -1249,7 +1249,7 @@ int __bam_cadjust_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     int ret = rec_read_bam_cadjust(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1327,7 +1327,7 @@ int __bam_cdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     int ret = rec_read_bam_cdel(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1399,7 +1399,7 @@ int __bam_repl_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     int ret = rec_read_bam_repl(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1516,7 +1516,7 @@ int __bam_irep_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     int ret = rec_read_bam_irep(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1585,7 +1585,7 @@ int __bam_root_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *in
     int ret = rec_read_bam_root(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1651,7 +1651,7 @@ int __bam_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     int ret = rec_read_bam_curadj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1711,7 +1711,7 @@ int __bam_rcuradj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     ret = rec_read_bam_rcuradj(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1798,7 +1798,7 @@ int __bam_merge_44_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     ret = rec_read_bam_merge_44(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1965,7 +1965,7 @@ int __bam_relink_43_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     ret = rec_read_bam_relink_43(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;

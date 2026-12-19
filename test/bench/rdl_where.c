@@ -51,7 +51,7 @@ __attribute__((noinline)) void rdl_mark_end(void)
 
 int main(int argc, char *argv[])
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     DB_TXN *txn;
     DBT key, data;

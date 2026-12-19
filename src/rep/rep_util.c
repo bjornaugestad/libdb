@@ -1055,7 +1055,7 @@ int __env_db_rep_exit(ENV *env)
  * We want to return immediately because we want the txn to abort ASAP
  * so that the lockout can proceed.
  */
-int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
+int __db_rep_enter(struct __db *dbp, int checkgen, int checklock, int return_now)
 {
     time_t timestamp;
 
@@ -1121,7 +1121,7 @@ int __db_rep_enter(DB *dbp, int checkgen, int checklock, int return_now)
 /*
  * Check for permission to increment handle_cnt, and do so if possible.  Used in
  * cases where we want to count an operation in the context of a transaction,
- * but the operation does not involve a DB handle.
+ * but the operation does not involve a struct __db handle.
  */
 int __op_handle_enter(ENV *env)
 {
@@ -2386,7 +2386,7 @@ int __rep_get_datagen(ENV *env, uint32_t *data_genp)
 {
     DB_REP *db_rep;
     DB_TXN *txn;
-    DB *dbp;
+    struct __db *dbp;
     DBC *dbc;
     __rep_lsn_hist_key_args key;
     uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];

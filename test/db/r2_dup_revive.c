@@ -29,9 +29,9 @@
  * The STRUCTURAL check is the point of this rewrite.  The first R2 fix
  * redirected the put to a fresh standalone insert next to the dead set, so a
  * SECOND equal-key put found the dead set again and made ANOTHER standalone
- * key item -- two "equal" non-dup keys, which DB->verify rejects.  So every
+ * key item -- two "equal" non-dup keys, which struct __db->verify rejects.  So every
  * case here does TWO equal-key puts and then asserts, always:
- *   - DB->verify is clean (no "non-dup dup key": the first fix failed here);
+ *   - struct __db->verify is clean (no "non-dup dup key": the first fix failed here);
  *   - DBC->count on the key is the number of live records in the set;
  *   - a forward (DB_NEXT) and a reverse (DB_LAST + DB_PREV) walk both return
  *     the same complete set of live records (the first fix dropped records
@@ -81,7 +81,7 @@
 
 static int nfail;
 
-static int ci(DB *d, const DBT *a, const DBT *b)
+static int ci(struct __db *d, const DBT *a, const DBT *b)
 {
     size_t na, nb;
     int r;
@@ -127,7 +127,7 @@ static void mkhome(char *h, size_t n, const char *base, int id)
 
 static void verify_file(const char *home, const char *label, const char *what)
 {
-    DB *v;
+    struct __db *v;
     char path[512];
     int ret;
 
@@ -135,8 +135,8 @@ static void verify_file(const char *home, const char *label, const char *what)
     chk(db_create(&v, NULL, 0), "db_create (verify)");
     chk(v->set_bt_compare(v, ci), "set_bt_compare (verify)");
     if ((ret = v->verify(v, path, NULL, NULL, 0)) != 0) {
-        /* DB->verify closes the handle itself on return. */
-        printf("  %-56s DB->verify %s: %s  <-- CORRUPT\n", label, what, db_strerror(ret));
+        /* struct __db->verify closes the handle itself on return. */
+        printf("  %-56s struct __db->verify %s: %s  <-- CORRUPT\n", label, what, db_strerror(ret));
         nfail++;
     }
 }
@@ -150,7 +150,7 @@ static void verify_file(const char *home, const char *label, const char *what)
  *    that key equals want/wlen when strict, else is simply consistent.
  * Returns 0 on success, or a nonzero code describing the first failure.
  */
-static int walk_check(DB *d, DB_TXN *t, const char *label, const char *want, size_t wlen, int nrec,
+static int walk_check(struct __db *d, DB_TXN *t, const char *label, const char *want, size_t wlen, int nrec,
                       int strictkey)
 {
     DBC *c;
@@ -245,7 +245,7 @@ static int walk_check(DB *d, DB_TXN *t, const char *label, const char *want, siz
  * DBC->count on the NEW key must equal the live set size.
  * get_both_check -- a live datum is found, a deleted one is not.
  */
-static int count_check(DB *d, DB_TXN *t, const char *newkeybytes, size_t nkl, int want)
+static int count_check(struct __db *d, DB_TXN *t, const char *newkeybytes, size_t nkl, int want)
 {
     DBC *c;
     DBT k, v;
@@ -282,7 +282,7 @@ static void run(const char *base, int id, uint32_t dflags, int ndup, int delall,
 {
     DB_BTREE_STAT *st;
     DB_ENV *e;
-    DB *d;
+    struct __db *d;
     DB_TXN *t;
     DBC *other, *a, *b;
     DBT k, v;
@@ -437,17 +437,17 @@ static void run(const char *base, int id, uint32_t dflags, int ndup, int delall,
         chk(t->commit(t, 0), "commit");
     chk(d->close(d, 0), "db close");
 
-    /* DB->verify after every case (txn and no-env alike). */
+    /* struct __db->verify after every case (txn and no-env alike). */
     if (txn_env)
         verify_file(h, label, "live");
     else {
-        DB *vv;
+        struct __db *vv;
         int vret;
 
         chk(db_create(&vv, NULL, 0), "db_create (verify noenv)");
         chk(vv->set_bt_compare(vv, ci), "set_bt_compare (verify)");
         if ((vret = vv->verify(vv, noenv, NULL, NULL, 0)) != 0) {
-            printf("  %-56s DB->verify: %s  <-- CORRUPT\n", label, db_strerror(vret));
+            printf("  %-56s struct __db->verify: %s  <-- CORRUPT\n", label, db_strerror(vret));
             nfail++;
         }
     }
@@ -489,7 +489,7 @@ static void run(const char *base, int id, uint32_t dflags, int ndup, int delall,
 }
 
 /*
- * The no-env case names its file per id (in base) so DB->verify can reopen
+ * The no-env case names its file per id (in base) so struct __db->verify can reopen
  * it and so no two runs share a file.
  */
 

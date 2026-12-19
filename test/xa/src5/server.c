@@ -51,7 +51,7 @@ void write_db1(TPSVCINFO *msg)
 {
     int ret, commit, key_value, data_value;
     DBT key, data;
-    DB *db;
+    struct __db *db;
 
     db = dbs[0];
     memset(&key, 0, sizeof key);
@@ -98,7 +98,7 @@ void read_db1(TPSVCINFO *msg)
 {
     int ret, db_num, commit, key_value;
     DBT key, data;
-    DB *db;
+    struct __db *db;
 
     db = dbs[0];
     memset(&key, 0, sizeof key);

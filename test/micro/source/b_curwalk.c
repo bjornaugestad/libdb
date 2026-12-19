@@ -18,7 +18,7 @@ int b_curwalk(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
-    DB *dbp;
+    struct __db *dbp;
     DBTYPE type;
     DBC *dbc;
     DBT key, data;

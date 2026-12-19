@@ -5,7 +5,7 @@
  * Copyright (c) 2024 Oracle and/or its affiliates.  All rights reserved.
  *
  * backup_direct.c --
- *	A standalone driver for Berkeley DB's hot-backup configuration and
+ *	A standalone driver for Berkeley struct __db's hot-backup configuration and
  *	callback API (src/env/env_backup.c) and the environment backup engine
  *	it feeds (src/db/db_backup.c, DB_ENV->backup / DB_ENV->dbbackup).
  *
@@ -157,7 +157,7 @@ static void test_config_api(DB_ENV *dbenv)
 int main(void)
 {
     DB_ENV *dbenv;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     uint32_t i;

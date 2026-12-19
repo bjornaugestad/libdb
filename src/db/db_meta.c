@@ -66,7 +66,7 @@ static int __db_truncate_freelist __P((DBC *, DBMETA *, PAGE *, db_pgno_t *, uin
  * a meta-data page (used instead of P_INIT).  We need to make sure that we
  * retain the page number and LSN of the existing page.
  */
-static void __db_init_meta(DB *dbp, void *p, db_pgno_t pgno, uint32_t pgtype)
+static void __db_init_meta(struct __db *dbp, void *p, db_pgno_t pgno, uint32_t pgtype)
 {
 
     DBMETA *meta = (DBMETA *)p;
@@ -91,7 +91,7 @@ int __db_new(DBC *dbc, uint32_t type, DB_LOCK *lockp, PAGE **pagepp)
     int extend, hash, ret;
 
     DBMETA *meta = NULL;
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *h = NULL;
@@ -257,7 +257,7 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
     db_pgno_t *list, *lp;
     uint32_t nelem, position, start;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     prev_pgno = PGNO_INVALID;
     DBMETA *meta = NULL;
@@ -576,7 +576,7 @@ int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_dat
     int ret = 0;
     PAGE *h = NULL;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     elems = tpoint = *nelemp;
 
@@ -720,7 +720,7 @@ err:
  *	  Build a sorted free list and truncate free pages at the end
  *	  of the file.
  */
-int __db_free_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags __attribute__((unused)), DB_COMPACT *c_data,
+int __db_free_truncate(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags __attribute__((unused)), DB_COMPACT *c_data,
     db_pglist_t **listp, uint32_t *nelemp, db_pgno_t *last_pgnop)
 {
     DBC *dbc;
@@ -848,7 +848,7 @@ static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *li
     uint32_t elem, log_size;
     int last, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     plist = NULL;
     PAGE *last_free = NULL;
@@ -964,7 +964,7 @@ err:
  */
 int __db_lprint(DBC *dbc)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_LOCKREQ req;
     ENV *env;
 
@@ -985,7 +985,7 @@ int __db_lprint(DBC *dbc)
 int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t lkflags,
     DB_LOCK *lockp)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_LOCKREQ couple[3], *reqp;
     int has_timeout, i, ret;
 

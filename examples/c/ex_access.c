@@ -27,7 +27,7 @@ main(argc, argv)
     char *argv[];
 {
     extern int optind;
-    DB *dbp;
+    struct __db *dbp;
     DBC *dbcp;
     DBT key, data;
     size_t len;
@@ -105,7 +105,7 @@ main(argc, argv)
         case 0:
             break;
         default:
-            dbp->err(dbp, ret, "DB->put");
+            dbp->err(dbp, ret, "struct __db->put");
             if (ret != DB_KEYEXIST)
                 goto err1;
             break;
@@ -115,7 +115,7 @@ main(argc, argv)
 
     /* Acquire a cursor for the database. */
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
-        dbp->err(dbp, ret, "DB->cursor");
+        dbp->err(dbp, ret, "struct __db->cursor");
         goto err1;
     }
 
@@ -140,7 +140,7 @@ main(argc, argv)
     }
     if ((ret = dbp->close(dbp, 0)) != 0) {
         fprintf(stderr,
-            "%s: DB->close: %s\n", progname, db_strerror(ret));
+            "%s: struct __db->close: %s\n", progname, db_strerror(ret));
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;

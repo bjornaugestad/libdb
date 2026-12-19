@@ -31,9 +31,9 @@
 
 static inline int dbrandom(int x) { return rand() % x; }
 
-int open_db(DB_ENV **, DB **, char *, char *, uint32_t, int);
+int open_db(DB_ENV **, struct __db **, char *, char *, uint32_t, int);
 int run_test(CuTest *, uint32_t, int, int, int, int, int);
-int store_db(DB *, int, int, int, int);
+int store_db(struct __db *, int, int, int, int);
 
 static const char *progname = "TestDbTuner";
 int total_cases, success_cases;
@@ -87,7 +87,7 @@ int TestDbTuner(CuTest *ct)
  */
 int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int nrecs, int duptype)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     char cmd[1000];
     char db_file_name[100], *home;
@@ -106,7 +106,7 @@ int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int 
     CuAssert(ct, "store_db", store_db(dbp, nrecs, mkeys, mdatas, mdups) == 0);
 
     if (dbp != NULL)
-        CuAssert(ct, "DB->close", dbp->close(dbp, 0) == 0);
+        CuAssert(ct, "struct __db->close", dbp->close(dbp, 0) == 0);
 
     /* Step 2: Test db_tuner utility. */
     sprintf(cmd, "./db_tuner -d %s//%s -v >/dev/null 2>&1", home, db_file_name);
@@ -122,7 +122,7 @@ int run_test(CuTest *ct, uint32_t pgsize, int mdatas, int mkeys, int mdups, int 
 }
 
 /* Produce the btree database for the specific test case. */
-int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
+int store_db(struct __db *dbp, int nrecs, int mkeys, int mdatas, int mdups)
 {
     assert(dbp != NULL);
 
@@ -160,7 +160,7 @@ int store_db(DB *dbp, int nrecs, int mkeys, int mdatas, int mdups)
             data.size = strlen(buf) + i + 1;
 
             if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
-                dbp->err(dbp, ret, "DB->put");
+                dbp->err(dbp, ret, "struct __db->put");
                 goto out;
             }
         }
@@ -172,11 +172,11 @@ out:
     return ret;
 }
 
-int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsize, int duptype)
+int open_db(DB_ENV **dbenvp, struct __db **dbpp, char *dbname, char *home, uint32_t pgsize, int duptype)
 {
     int ret;
 
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     DB_ENV *dbenv = NULL;
 
     if ((ret = db_env_create(&dbenv, 0)) != 0) {
@@ -215,17 +215,17 @@ int open_db(DB_ENV **dbenvp, DB **dbpp, char *dbname, char *home, uint32_t pgsiz
 
     ret = dbp->set_pagesize(dbp, pgsize);
     if (ret != 0) {
-        dbenv->err(dbenv, ret, "DB->set_pagesize");
+        dbenv->err(dbenv, ret, "struct __db->set_pagesize");
         return EXIT_FAILURE;
     }
 
     if (duptype && (ret = dbp->set_flags(dbp, duptype == 1 ? DB_DUP : DB_DUPSORT)) != 0) {
-        dbenv->err(dbenv, ret, "DB->set_flags");
+        dbenv->err(dbenv, ret, "struct __db->set_flags");
         return EXIT_FAILURE;
     }
 
     if ((ret = dbp->open(dbp, NULL, dbname, NULL, DB_BTREE, DB_CREATE, 0)) != 0) {
-        dbenv->err(dbenv, ret, "%s: DB->open", dbname);
+        dbenv->err(dbenv, ret, "%s: struct __db->open", dbname);
         return EXIT_FAILURE;
     }
 

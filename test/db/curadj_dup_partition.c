@@ -16,7 +16,7 @@
  *
  * WHAT BROKE
  *
- * __db_walk_cursors() runs a callback over every active cursor of every DB
+ * __db_walk_cursors() runs a callback over every active cursor of every struct __db
  * handle sharing an adj_fileid.  Three callbacks cannot run to completion while
  * the queue mutex is held, because they call back into cursor alloc/free, which
  * takes that same mutex:
@@ -28,7 +28,7 @@
  * The protocol is that such a callback DROPS the mutex, does its work, and
  * returns DB_LOCK_NOTGRANTED to tell the walk "I released it, rescan".
  *
- * When the per-handle cursor queues were sharded into DB->cq_parts[] with a
+ * When the per-handle cursor queues were sharded into struct __db->cq_parts[] with a
  * mutex each, the walk changed to hold cq_parts[i].mutex -- but these three
  * callbacks were not updated and kept dropping dbp->mutex, the mutex the walk
  * had held BEFORE sharding and no longer holds at all.  So on a DB_THREAD
@@ -82,7 +82,7 @@ static int fail(const char *what, int ret)
 
 int main(int argc, char *argv[])
 {
-    DB *db;
+    struct __db *db;
     DBC *parked, *other;
     DBT key, data;
     DB_ENV *env;

@@ -67,7 +67,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
     uint8_t *p;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE *t = dbp->bt_internal;
 
     /* We use the record data return memory, it's only a short-term use. */
@@ -184,7 +184,7 @@ user_copy:
 static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32_t sz,
     db_indx_t *cntp)
 {
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     db_indx_t *inp = p_inp(dbp, h);
 
     /*
@@ -280,7 +280,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
     BKEYDATA *bk;
     int ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     db_indx_t *inp = p_inp(dbp, h);
 
@@ -373,7 +373,7 @@ err:
 /*
  *	Figure out how much space a partial data item is in total.
  */
-static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_t indx)
+static uint32_t __bam_partsize(struct __db *dbp, uint32_t op, DBT *data, PAGE *h, uint32_t indx)
 {
     /*
      * If the record doesn't already exist, it's simply the data we're
@@ -410,7 +410,7 @@ static uint32_t __bam_partsize(DB *dbp, uint32_t op, DBT *data, PAGE *h, uint32_
 static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *revivep)
 {
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     *revivep = 0;
     if (page_get_type(h) != P_LBTREE || key == NULL || !b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type))
         return 0;
@@ -455,7 +455,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     int cmp, bigkey, bigdata, del, dupadjust;
     int replace, ret, revive, was_deleted;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
@@ -647,7 +647,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         }
         break;
     default:
-        return (__db_unknown_flag(env, "DB->put", op));
+        return (__db_unknown_flag(env, "struct __db->put", op));
     }
 
     /* Split the page if there's not enough room. */
@@ -852,7 +852,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         replace = 1;
         break;
     default:
-        return (__db_unknown_flag(env, "DB->put", op));
+        return (__db_unknown_flag(env, "struct __db->put", op));
     }
 
     /* Add the data. */
@@ -930,7 +930,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
      * to insert and whether it fits is handled in the caller.  All we do
      * here is manage the page shuffling.
      */
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     uint32_t len = bk->len;
     uint8_t *dp = bk->data;
@@ -984,7 +984,7 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
     int32_t nbytes;
     uint8_t *p, *t;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     /*
      * Set references to the first in-use byte on the page and the
      * first byte of the item being replaced.
@@ -1060,7 +1060,7 @@ int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
     DBT dbt;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     BINTERNAL *bi = get_binternal(dbp, h, indx);
     BINTERNAL *bn = (BINTERNAL *)hdr->data;

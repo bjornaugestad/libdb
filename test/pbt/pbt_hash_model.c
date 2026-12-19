@@ -10,12 +10,12 @@
 /*-
  * test/pbt/pbt_hash_model.c
  *	Stateful model test: a random put/del/get sequence on a real
- *	in-memory Berkeley DB DB_HASH database is compared, after every
+ *	in-memory Berkeley struct __db DB_HASH database is compared, after every
  *	operation, against a simple in-test model (an array map).  This is
  *	the Tier-1 "model test" from the Hegel methodology: the highest-
  *	value first test for any data structure.
  *
- * The subject is a real DB_HASH (db_create + DB->open in-memory + put/
+ * The subject is a real DB_HASH (db_create + struct __db->open in-memory + put/
  * del/get).  The model is a plain key->value array with linear scan.
  * After each operation we assert both agree on presence and value for
  * the touched key.  DB_OVERWRITE_DUP is NOT used, so put replaces the
@@ -54,9 +54,9 @@ static void pool_key(int i, DBT *k, uint8_t buf[2])
     k->size = 2;
 }
 
-static DB *open_inmem_hash(void)
+static struct __db *open_inmem_hash(void)
 {
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     if (db_create(&dbp, NULL, 0) != 0)
         return NULL;
     if (dbp->open(dbp, NULL, NULL, NULL, DB_HASH, DB_CREATE, 0600) != 0) {
@@ -66,8 +66,8 @@ static DB *open_inmem_hash(void)
     return dbp;
 }
 
-/* Assert the subject DB agrees with the model for key index ki. */
-static int check_key(DB *dbp, const struct model_ent *m, int ki)
+/* Assert the subject struct __db agrees with the model for key index ki. */
+static int check_key(struct __db *dbp, const struct model_ent *m, int ki)
 {
     DBT k, out;
     uint8_t kbuf[2];
@@ -92,7 +92,7 @@ static int check_key(DB *dbp, const struct model_ent *m, int ki)
 
 static void prop_hash_matches_model(hegel_test_case *tc, void *u)
 {
-    DB *dbp;
+    struct __db *dbp;
     struct model_ent model[POOL_KEYS];
     int nops, i, ki, op;
     (void)u;

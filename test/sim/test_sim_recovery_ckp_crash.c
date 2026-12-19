@@ -58,10 +58,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-DB **dbp;
+struct __db **dbp;
 int create;
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -79,7 +79,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -145,7 +145,7 @@ uint64_t seed;
 uint64_t *hashp;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBC *dbc;
     DBT key, data;
     uint64_t h = 1469598103934665603ull;
@@ -178,7 +178,7 @@ uint64_t *hashp;
     (void)dbc->close(dbc);
     (void)db->close(db, 0);
     {
-        DB *vdb;
+        struct __db *vdb;
         if (db_create(&vdb, env, 0) == 0 && vdb->verify(vdb, DBFILE, NULL, NULL, 0) != 0) {
             (void)env->close(env, 0);
             return -1;

@@ -14,12 +14,12 @@
 #include "bench.h"
 #include "b_workload.h"
 
-static int dump_verbose_stats(DB *, CONFIG *);
+static int dump_verbose_stats(struct __db *, CONFIG *);
 static int is_del_workload(int);
 static int is_get_workload(int);
 static int is_put_workload(int);
-static int run_mixed_workload(DB *, CONFIG *);
-static int run_std_workload(DB *, CONFIG *);
+static int run_mixed_workload(struct __db *, CONFIG *);
+static int run_std_workload(struct __db *, CONFIG *);
 static int usage(void);
 static char *workload_str(int);
 
@@ -36,7 +36,7 @@ char *argv[];
     extern char *optarg;
     extern int optind;
     CONFIG conf;
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     int ch, ffactor, ksz;
 
@@ -261,7 +261,7 @@ char *argv[];
 #define DEL_PROPORTION 3
 
 static int run_mixed_workload(dbp, config)
-DB *dbp;
+struct __db *dbp;
 CONFIG *config;
 {
     DBT key, data;
@@ -281,9 +281,9 @@ CONFIG *config;
     DB_BENCH_ASSERT((data.data = malloc(data.size = config->dsize)) != NULL);
 
     /*
-     * Add an initial sample set of data to the DB.
+     * Add an initial sample set of data to the struct __db.
      * This should add some stability, and reduce the likelihood
-     * of deleting all of the entries in the DB.
+     * of deleting all of the entries in the struct __db.
      */
     inscount = 2 * config->pcount;
     if (inscount > 100000)
@@ -322,7 +322,7 @@ CONFIG *config;
 }
 
 static int run_std_workload(dbp, config)
-DB *dbp;
+struct __db *dbp;
 CONFIG *config;
 {
     DBT key, data;
@@ -390,7 +390,7 @@ CONFIG *config;
 }
 
 static int dump_verbose_stats(dbp, config)
-DB *dbp;
+struct __db *dbp;
 CONFIG *config;
 {
 /*
@@ -575,12 +575,12 @@ static int usage()
     (void)fprintf(stderr, "\t[-r dup_count] [-t type] [-w type]\n");
 
     (void)fprintf(stderr, "Where:\n");
-    (void)fprintf(stderr, "\t-b the size of the DB cache.\n");
+    (void)fprintf(stderr, "\t-b the size of the struct __db cache.\n");
     (void)fprintf(stderr, "\t-c the number of elements to be measured.\n");
     (void)fprintf(stderr, "\t-d the size of each data element.\n");
     (void)fprintf(stderr, "\t-e delete entries using a cursor.\n");
     (void)fprintf(stderr, "\t-g number of get cursor traverses.\n");
-    (void)fprintf(stderr, "\t-i Pre-init hash DB bucket count.\n");
+    (void)fprintf(stderr, "\t-i Pre-init hash struct __db bucket count.\n");
     (void)fprintf(stderr, "\t-k the size of each key inserted.\n");
     (void)fprintf(stderr, "\t-m message pre-pended to log output.\n");
     (void)fprintf(stderr, "\t-o keys should be ordered for insert.\n");

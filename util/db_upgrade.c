@@ -33,7 +33,7 @@ char *argv[];
 {
     extern char *optarg;
     extern int optind;
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     uint32_t flags;
     int ch, exitval, nflag, ret, t_ret, verbose;
@@ -143,9 +143,9 @@ char *argv[];
         dbp->set_errfile(dbp, stderr);
         dbp->set_errpfx(dbp, progname);
         if ((ret = dbp->upgrade(dbp, argv[0], flags)) != 0)
-            dbp->err(dbp, ret, "DB->upgrade: %s", argv[0]);
+            dbp->err(dbp, ret, "struct __db->upgrade: %s", argv[0]);
         if ((t_ret = dbp->close(dbp, 0)) != 0 && ret == 0) {
-            dbenv->err(dbenv, ret, "DB->close: %s", argv[0]);
+            dbenv->err(dbenv, ret, "struct __db->close: %s", argv[0]);
             ret = t_ret;
         }
         if (ret != 0)
@@ -187,7 +187,7 @@ int version_check()
 {
     int v_major, v_minor, v_patch;
 
-    /* Make sure we're loaded with the right version of the DB library. */
+    /* Make sure we're loaded with the right version of the struct __db library. */
     (void)db_version(&v_major, &v_minor, &v_patch);
     if (v_major != DB_VERSION_MAJOR || v_minor != DB_VERSION_MINOR) {
         fprintf(stderr,

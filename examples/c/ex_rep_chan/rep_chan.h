@@ -85,7 +85,7 @@ typedef struct {
     int app_finished;
     int in_client_sync;
     DB_CHANNEL *channel;
-    DB *dbp;
+    struct __db *dbp;
 } GLOBAL;
 
 void *checkpoint_thread (void *);
@@ -94,11 +94,11 @@ int env_init (DB_ENV *, const char *);
 void event_callback (DB_ENV *, uint32_t, void *);
 int finish_support_threads (thread_t *, thread_t *);
 void *log_archive_thread (void *);
-int open_dbp (DB_ENV *, int, DB **);
+int open_dbp (DB_ENV *, int, struct __db **);
 int parse_cmd (char *);
 void print_cmdhelp ();
 void print_one (void *, uint32_t, void *, uint32_t, int);
-int print_stocks (DB *);
+int print_stocks (struct __db *);
 int rep_setup (DB_ENV *, int, char **, SETUP_DATA *);
 int start_support_threads (DB_ENV *, GLOBAL *, thread_t *, thread_t *);
 void usage (const char *);

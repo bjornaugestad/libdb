@@ -110,7 +110,7 @@ int argc;
 char **argv;
 {
     BH *bhp;
-    DB *db;
+    struct __db *db;
     DB_ENV *dbenv;
     DB_MPOOL *dbmp;
     DB_MPOOLFILE *mpf;

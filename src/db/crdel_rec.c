@@ -47,7 +47,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
     ret = rec_read_crdel_metasub(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -56,7 +56,7 @@ int __crdel_metasub_recover( ENV *env, DBT *dbtp, DB_LSN *lsnp,
         goto out;
 
     /*
-     * If we are undoing this operation, but the DB that we got back
+     * If we are undoing this operation, but the struct __db that we got back
      * was never really opened, then this open was an in-memory open
      * that did not finish. We can let the file creation take care
      * of any necessary undo/cleanup.
@@ -133,7 +133,7 @@ int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
 {
     int do_close, ret, t_ret;
 
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     do_close = 0;
     REC_PRINT(__crdel_inmem_create_print);
     __crdel_inmem_create_args *argp = NULL;
@@ -141,7 +141,7 @@ int __crdel_inmem_create_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op
     if (ret != 0)
         return ret;
 
-    /* First, see if the DB handle already exists. */
+    /* First, see if the struct __db handle already exists. */
     if (argp->fileid == DB_LOGFILEID_INVALID) {
         if (DB_REDO(op))
             ret = ENOENT;

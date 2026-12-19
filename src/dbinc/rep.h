@@ -643,7 +643,7 @@ struct __rep_waiter {
 
 /*
  * Macros to figure out if we need to do replication pre/post-amble processing.
- * Skip for specific DB handles owned by the replication layer, either because
+ * Skip for specific struct __db handles owned by the replication layer, either because
  * replication is running recovery or because it's a handle entirely owned by
  * the replication code (replication opens its own databases to track state).
  */
@@ -812,8 +812,8 @@ struct __db_rep {
     int(*send) /* Send function. */
         __P((DB_ENV *, const DBT *, const DBT *, const DB_LSN *, int, uint32_t));
 
-    DB *rep_db; /* Bookkeeping database. */
-    DB *lsn_db; /* (Replicated) LSN history database. */
+    struct __db *rep_db; /* Bookkeeping database. */
+    struct __db *lsn_db; /* (Replicated) LSN history database. */
 
     REP *region;    /* In memory structure. */
     uint8_t *bulk; /* Shared memory bulk area. */
@@ -824,7 +824,7 @@ struct __db_rep {
 
     /* These are protected by mtx_clientdb. */
     DB_MPOOLFILE *file_mpf; /* Mpoolfile for current database. */
-    DB *file_dbp;           /* This file's page info. */
+    struct __db *file_dbp;           /* This file's page info. */
     DBC *queue_dbc;         /* Dbc for a queue file. */
 
     /*
@@ -903,7 +903,7 @@ struct __db_rep {
     /*
      * Flag to show what kind of transaction is currently in progress.
      * Primary means we're doing the first (critical) phase of a membership
-     * DB update, where we care about perm failures.  In the secondary phase
+     * struct __db update, where we care about perm failures.  In the secondary phase
      * we don't care.  Usually the value is "none", when normal user
      * transactions are happening.  We need to use this global flag because
      * we don't have a more proper direct channel to communicate information
@@ -916,7 +916,7 @@ struct __db_rep {
     /*
      * GMDB update sequence count.  On creation we write version 1; so, once
      * repmgr has started and tried to read, a 0 here can be taken to mean
-     * that the DB doesn't exist yet.
+     * that the struct __db doesn't exist yet.
      */
     uint32_t membership_version;
     uint32_t member_version_gen;
@@ -927,7 +927,7 @@ struct __db_rep {
     int limbo_victim;
     /* LSN of a later txn that achieves perm success. */
     DB_LSN durable_lsn;
-    DB *gmdb; /* Membership database handle. */
+    struct __db *gmdb; /* Membership database handle. */
     /*
      * Membership list restored from init file after crash during internal init.
      */

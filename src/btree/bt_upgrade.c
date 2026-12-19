@@ -20,7 +20,7 @@
 /*
  *	Upgrade the metadata pages from version 6 to version 7.
  */
-int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
+int __bam_30_btreemeta(struct __db *dbp, char *real_name, uint8_t *buf)
 {
     int ret;
 
@@ -57,7 +57,7 @@ int __bam_30_btreemeta(DB *dbp, char *real_name, uint8_t *buf)
 /*
  *	Upgrade the database from version 7 to version 8.
  */
-int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
+int __bam_31_btreemeta(struct __db *dbp __attribute__((unused)), char *real_name __attribute__((unused)),
     uint32_t flags, DB_FH *fhp __attribute__((unused)), PAGE *h, int *dirtyp)
 {
 
@@ -94,7 +94,7 @@ int __bam_31_btreemeta(DB *dbp __attribute__((unused)), char *real_name __attrib
 /*
  *	Upgrade the database btree leaf pages.
  */
-int __bam_31_lbtree(DB *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *h, int *dirtyp)
+int __bam_31_lbtree(struct __db *dbp, char *real_name, uint32_t flags, DB_FH *fhp, PAGE *h, int *dirtyp)
 {
     BKEYDATA *bk;
     db_pgno_t pgno;

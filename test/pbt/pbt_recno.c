@@ -18,7 +18,7 @@
  *   put_get_roundtrip -- appending a data item (DB_APPEND) assigns it the
  *	next record number, and getting that record number returns exactly
  *	the data stored (round-trip identity through the recno stack:
- *	__ram_append -> __ram_add -> __bam_iitem, and DB->get by record
+ *	__ram_append -> __ram_add -> __bam_iitem, and struct __db->get by record
  *	number).
  *
  *   renumber_contiguous -- with DB_RENUMBER set, deleting a record
@@ -44,9 +44,9 @@
 #if defined(PBT_HAVE_HEGEL)
 
 /* Open a fresh in-memory DB_RECNO.  If renumber, set DB_RENUMBER first. */
-static DB *open_inmem_recno(int renumber)
+static struct __db *open_inmem_recno(int renumber)
 {
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
 
     if (db_create(&dbp, NULL, 0) != 0)
         return NULL;
@@ -62,7 +62,7 @@ static DB *open_inmem_recno(int renumber)
 }
 
 /* Append one data item; return the assigned record number (0 on failure). */
-static db_recno_t recno_append(DB *dbp, const void *buf, size_t len)
+static db_recno_t recno_append(struct __db *dbp, const void *buf, size_t len)
 {
     DBT key, data;
     db_recno_t rec = 0;
@@ -85,7 +85,7 @@ static db_recno_t recno_append(DB *dbp, const void *buf, size_t len)
  */
 static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, out;
     uint8_t *vbuf;
     size_t vlen = 0;
@@ -124,7 +124,7 @@ static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
  */
 static void prop_renumber_contiguous(hegel_test_case *tc, void *u)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBC *dbc;
     DBT key, data;
     db_recno_t rec, walk, expected;

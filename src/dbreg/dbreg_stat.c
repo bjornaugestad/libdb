@@ -43,7 +43,7 @@ void __dbreg_print_fname(ENV *env, FNAME *fnp)
                             {0, NULL}};
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    __db_msg(env, "DB handle FNAME contents:");
+    __db_msg(env, "struct __db handle FNAME contents:");
     STAT_LONG("log ID", fnp->id);
     STAT_ULONG("Meta pgno", fnp->meta_pgno);
     __db_print_fileid(env, fnp->ufid, "\tFile ID");
@@ -57,7 +57,7 @@ void __dbreg_print_fname(ENV *env, FNAME *fnp)
  */
 static int __dbreg_print_all(ENV *env, uint32_t flags)
 {
-    DB *dbp;
+    struct __db *dbp;
     FNAME *fnp;
     int32_t *stack;
     int del, first;

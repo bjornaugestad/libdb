@@ -15,7 +15,7 @@ extern "C" {
 #endif
 
 /*
- * Joins use a join cursor that is similar to a regular DB cursor except
+ * Joins use a join cursor that is similar to a regular struct __db cursor except
  * that it only supports c_get and c_close functionality.  Also, it does
  * not support the full range of flags for get.
  */
@@ -24,7 +24,7 @@ typedef struct __join_cursor {
     DBC **j_curslist;      /* Array of cursors in the join: constant. */
     DBC **j_fdupcurs;      /* Cursors w/ first instances of current dup. */
     DBC **j_workcurs;      /* Scratch cursor copies to muck with. */
-    DB *j_primary;         /* Primary dbp. */
+    struct __db *j_primary;         /* Primary dbp. */
     DBT j_key;             /* Used to do lookups. */
     DBT j_rdata;           /* Memory used for data return. */
     uint32_t j_ncurs;      /* How many cursors do we have? */

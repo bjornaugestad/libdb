@@ -505,7 +505,7 @@ int __repmgr_become_master(ENV *env)
 {
     DB_REP *db_rep;
     DB_THREAD_INFO *ip;
-    DB *dbp;
+    struct __db *dbp;
     DB_TXN *txn;
     REPMGR_SITE *site;
     DBT key_dbt, data_dbt;
@@ -1163,7 +1163,7 @@ int __repmgr_marshal_member_list(ENV *env, uint8_t **bufp, size_t *lenp)
 static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
 {
     DB_TXN *txn;
-    DB *dbp;
+    struct __db *dbp;
     DBC *dbc;
     DBT key_dbt, data_dbt;
     __repmgr_membership_key_args key;
@@ -1634,7 +1634,7 @@ int __repmgr_set_membership(ENV *env, const char *host, unsigned int port, uint3
              * hardly worth the trouble and mental complexity: the
              * sequence number counts changes that occur within an
              * env region lifetime, so there should be plenty.
-             * We'll run out of membership DB version numbers long
+             * We'll run out of membership struct __db version numbers long
              * before this becomes a problem.
              */
             db_rep->siteinfo_seq = ++rep->siteinfo_seq;

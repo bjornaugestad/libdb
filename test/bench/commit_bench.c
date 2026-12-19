@@ -58,7 +58,7 @@
 extern void __db_hoff_dump(const char *);
 
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 static volatile int stop;
 static int nthreads, secs, txnflag;
 static unsigned keyrange = 1000000;

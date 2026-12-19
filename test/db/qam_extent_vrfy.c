@@ -63,7 +63,7 @@ static int checks = 0;
  */
 static int build_queue(const char *path)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     db_recno_t recno;
     char buf[RECLEN];
@@ -137,7 +137,7 @@ static int count_extents(char *firstp, size_t firstlen)
 
 /*
  *	Set the page-type byte of the first page of an extent file to an
- *	invalid value.  Offset 25 is the type field of a Berkeley DB page.
+ *	invalid value.  Offset 25 is the type field of a Berkeley struct __db page.
  */
 static int corrupt_extent_page(const char *path)
 {
@@ -162,11 +162,11 @@ static int corrupt_extent_page(const char *path)
 }
 
 /*
- *	DB->verify() consumes the handle on both success and failure.
+ *	struct __db->verify() consumes the handle on both success and failure.
  */
 static int verify_db(const char *path)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, NULL, 0)) != 0) {

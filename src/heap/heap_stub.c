@@ -21,7 +21,7 @@
  */
 
 /*
- *	Error when a Berkeley DB build doesn't include the access method.
+ *	Error when a Berkeley struct __db build doesn't include the access method.
  */
 int __db_no_heap_am(env)
 ENV *env;
@@ -31,19 +31,19 @@ ENV *env;
 }
 
 int __heap_db_create(dbp)
-DB *dbp;
+struct __db *dbp;
 {
     return 0;
 }
 
 int __heap_db_close(dbp)
-DB *dbp;
+struct __db *dbp;
 {
     return 0;
 }
 
 int __heap_get_heapsize(dbp, gbytes, bytes)
-DB *dbp;
+struct __db *dbp;
 uint32_t *gbytes, *bytes;
 {
     return (__db_no_heap_am(dbp->env));
@@ -73,7 +73,7 @@ DBT *key, *data;
 
 int __heap_backup(dbenv, dbp, ip, fp, handle, flags)
 DB_ENV *dbenv;
-DB *dbp;
+struct __db *dbp;
 DB_THREAD_INFO *ip;
 DB_FH *fp;
 void *handle;
@@ -105,13 +105,13 @@ DB_DISTAB *dtabp;
 int __heap_meta2pgset(vdp, heapmeta, pgset)
 VRFY_DBINFO *vdp;
 HEAPMETA *heapmeta;
-DB *pgset;
+struct __db *pgset;
 {
     return (__db_no_heap_am(dbp->env));
 }
 
 int __heap_metachk(dbp, name, hm)
-DB *dbp;
+struct __db *dbp;
 const char *name;
 HEAPMETA *hm;
 {
@@ -119,7 +119,7 @@ HEAPMETA *hm;
 }
 
 int __heap_new_file(dbp, ip, txn, fhp, name)
-DB *dbp;
+struct __db *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 DB_FH *fhp;
@@ -129,7 +129,7 @@ const char *name;
 }
 
 int __heap_open(dbp, ip, txn, name, base_pgno, flags)
-DB *dbp;
+struct __db *dbp;
 DB_THREAD_INFO *ip;
 DB_TXN *txn;
 const char *name;
@@ -140,7 +140,7 @@ uint32_t flags;
 }
 
 int __heap_pgin(dbp, pg, pp, cookie)
-DB *dbp;
+struct __db *dbp;
 db_pgno_t pg;
 void *pp;
 DBT *cookie;
@@ -149,7 +149,7 @@ DBT *cookie;
 }
 
 int __heap_pgout(dbp, pg, pp, cookie)
-DB *dbp;
+struct __db *dbp;
 db_pgno_t pg;
 void *pp;
 DBT *cookie;
@@ -169,7 +169,7 @@ DBC *dbc;
 }
 
 int __heap_salvage(dbp, vdp, pgno, h, handle, callback, flags)
-DB *dbp;
+struct __db *dbp;
 VRFY_DBINFO *vdp;
 db_pgno_t pgno;
 PAGE *h;
@@ -203,7 +203,7 @@ uint32_t *countp;
 }
 
 int __heap_vrfy(dbp, vdbp, h, pgno, flags)
-DB *dbp;
+struct __db *dbp;
 VRFY_DBINFO *vdbp;
 PAGE *h;
 db_pgno_t pgno;
@@ -213,7 +213,7 @@ uint32_t flags;
 }
 
 int __heap_vrfy_meta(dbp, vdp, meta, pgno, flags)
-DB *dbp;
+struct __db *dbp;
 VRFY_DBINFO *vdp;
 HEAPMETA *meta;
 db_pgno_t pgno;
@@ -223,7 +223,7 @@ uint32_t flags;
 }
 
 int __heap_vrfy_structure(dbp, vdp, flags)
-DB *dbp;
+struct __db *dbp;
 VRFY_DBINFO *vdp;
 uint32_t flags;
 {

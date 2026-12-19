@@ -39,7 +39,7 @@ extern "C" {
 
 
 /*
- * Berkeley DB version information.
+ * Berkeley struct __db version information.
  */
 #define	DB_VERSION_FAMILY	11
 #define	DB_VERSION_RELEASE	2
@@ -58,7 +58,7 @@ extern "C" {
 
 /*
  * !!!
- * Berkeley DB uses specifically sized types.  If they're not provided by
+ * Berkeley struct __db uses specifically sized types.  If they're not provided by
  * the system, typedef them here.
  *
  * We protect them against multiple inclusion using __BIT_TYPES_DEFINED__,
@@ -79,7 +79,7 @@ extern "C" {
  *
  * uintptr_t --
  * Unsigned type that's the same size as a pointer.  There are places where
- * DB modifies pointers by discarding the bottom bits to guarantee alignment.
+ * struct __db modifies pointers by discarding the bottom bits to guarantee alignment.
  * We can't use uintmax_t, it may be larger than the pointer, and compilers
  * get upset about that.  So far we haven't run on any machine where there's
  * no unsigned type the same size as a pointer -- here's hoping.
@@ -110,7 +110,7 @@ typedef	uint32_t	db_recno_t;	/* Record number type. */
 
 
 /*
- * The Berkeley DB API flags are automatically-generated -- the following flag
+ * The Berkeley struct __db API flags are automatically-generated -- the following flag
  * names are no longer used, but remain for compatibility reasons.
  */
 #define	DB_DEGREE_2	      DB_READ_COMMITTED
@@ -302,7 +302,7 @@ struct __db_lock_pstat { /* SHARED */
 
 /*
  * DB_LOCK_ILOCK --
- *	Internal DB access method lock.
+ *	Internal struct __db access method lock.
  */
 struct __db_ilock { /* SHARED */
     db_pgno_t pgno;			/* Page being locked. */
@@ -763,8 +763,8 @@ struct __db_txn {
      * These are DBs involved in file extension in this transaction.
      */
     struct __femfs {
-        DB *tqh_first;
-        DB **tqh_last;
+        struct __db *tqh_first;
+        struct __db **tqh_last;
     } femfs;
 
     DB_TXN_TOKEN	*token_buffer;	/* User's commit token buffer. */
@@ -1094,7 +1094,7 @@ struct __db_seq_record {
  * Handle for a sequence object.
  */
 struct __db_sequence {
-    DB		*seq_dbp;	/* DB handle for this sequence. */
+    struct __db		*seq_dbp;	/* struct __db handle for this sequence. */
     db_mutex_t	mtx_seq;	/* Mutex if sequence is threaded. */
     DB_SEQ_RECORD	*seq_rp;	/* Pointer to current data. */
     DB_SEQ_RECORD	seq_record;	/* Data from DB_SEQUENCE. */
@@ -1111,7 +1111,7 @@ struct __db_sequence {
     int		(*close) (DB_SEQUENCE *, uint32_t);
     int		(*get) (DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
     int		(*get_cachesize) (DB_SEQUENCE *, int32_t *);
-    int		(*get_db) (DB_SEQUENCE *, DB **);
+    int		(*get_db) (DB_SEQUENCE *, struct __db **);
     int		(*get_flags) (DB_SEQUENCE *, uint32_t *);
     int		(*get_key) (DB_SEQUENCE *, DBT *);
     int		(*get_range) (DB_SEQUENCE *, db_seq_t *, db_seq_t *);
@@ -1176,7 +1176,7 @@ typedef enum {
 #define	DB_SEQUENCE_OLDVER  1		/* Oldest sequence version supported. */
 
 /*
- * DB access method and cursor operation values.  Each value is an operation
+ * struct __db access method and cursor operation values.  Each value is an operation
  * code to which additional bit flags are added.
  */
 #define	DB_AFTER		 1	/* Dbc.put */
@@ -1215,14 +1215,14 @@ typedef enum {
 #define	DB_OPFLAGS_MASK	0x000000ff	/* Mask for operations flags. */
 
 /*
- * DB (user visible) error return codes.
+ * struct __db (user visible) error return codes.
  *
  * !!!
  * We don't want our error returns to conflict with other packages where
  * possible, so pick a base error value that's hopefully not common.  We
  * document that we own the error name space from -30,800 to -30,999.
  */
-/* DB (public) error return codes. */
+/* struct __db (public) error return codes. */
 #define	DB_BUFFER_SMALL		(-30999)/* User memory too small for return. */
 #define	DB_DONOTINDEX		(-30998)/* "Null" return from 2ndary callbk. */
 #define	DB_FOREIGN_CONFLICT	(-30997)/* A foreign db constraint triggered. */
@@ -1257,7 +1257,7 @@ typedef enum {
 #define	DB_SNAPSHOT_CONFLICT	(-30968)/* SSI: conflicting snapshot update. */
 #define	DB_SNAPSHOT_UNSAFE	(-30967)/* SSI: potential snapshot anomaly. */
 
-/* DB (private) error return codes. */
+/* struct __db (private) error return codes. */
 #define	DB_ALREADY_ABORTED	(-30899)
 #define	DB_CHKSUM_FAIL		(-30898)/* Checksum failed. */
 #define	DB_DELETED		(-30897)/* Recovery file marked deleted. */
@@ -1271,7 +1271,7 @@ typedef enum {
                        didn't know it was a parent. */
 #define	DB_SWAPBYTES		(-30889)/* Database needs byte swapping. */
 #define	DB_TXN_CKP		(-30888)/* Encountered ckp record in log. */
-#define	DB_VERIFY_FATAL		(-30887)/* DB->verify cannot proceed. */
+#define	DB_VERIFY_FATAL		(-30887)/* struct __db->verify cannot proceed. */
 
 /*
  * Number of partitions the per-handle cursor free/active queues are sharded
@@ -1291,27 +1291,27 @@ struct __db {
     DB_CACHE_PRIORITY priority;	/* Database priority in cache. */
 
                     /* Callbacks. */
-    int (*db_append_recno) (DB *, DBT *, db_recno_t);
-    void (*db_feedback) (DB *, int, int);
-    int (*dup_compare) (DB *, const DBT *, const DBT *);
+    int (*db_append_recno) (struct __db *, DBT *, db_recno_t);
+    void (*db_feedback) (struct __db *, int, int);
+    int (*dup_compare) (struct __db *, const DBT *, const DBT *);
 
     void	*app_private;		/* Application-private handle. */
 
     /*******************************************************
-     * Private: owned by DB.
+     * Private: owned by struct __db.
      *******************************************************/
     DB_ENV	*dbenv;			/* Backing public environment. */
     ENV	*env;			/* Backing private environment. */
 
-    DBTYPE	 type;			/* DB access method type. */
+    DBTYPE	 type;			/* struct __db access method type. */
 
     DB_MPOOLFILE *mpf;		/* Backing buffer pool. */
 
     db_mutex_t mutex;		/* Synchronization for free threading */
 
-    char *fname, *dname;		/* File/database passed to DB->open. */
-    const char *dirname;		/* Directory of DB file. */
-    uint32_t open_flags;		/* Flags passed to DB->open. */
+    char *fname, *dname;		/* File/database passed to struct __db->open. */
+    const char *dirname;		/* Directory of struct __db file. */
+    uint32_t open_flags;		/* Flags passed to struct __db->open. */
 
     uint8_t fileid[DB_FILE_ID_LEN];/* File's unique ID for locking. */
 
@@ -1324,14 +1324,14 @@ struct __db {
     DB_LOCKER *locker;		/* Locker for handle locking. */
     DB_LOCKER *cur_locker;		/* Current handle lock holder. */
     DB_TXN *cur_txn;		/* Opening transaction. */
-    DB_LOCKER *associate_locker;	/* Locker for DB->associate call. */
+    DB_LOCKER *associate_locker;	/* Locker for struct __db->associate call. */
     DB_LOCK	 handle_lock;		/* Lock held on this handle. */
 
     time_t	 timestamp;		/* Handle timestamp for replication. */
     uint32_t fid_gen;		/* Rep generation number for fids. */
 
     /*
-     * Returned data memory for DB->get() and friends.
+     * Returned data memory for struct __db->get() and friends.
      */
     DBT	 my_rskey;		/* Secondary key. */
     DBT	 my_rkey;		/* [Primary] key. */
@@ -1339,13 +1339,13 @@ struct __db {
 
     /*
      * !!!
-     * Some applications use DB but implement their own locking outside of
-     * DB.  If they're using fcntl(2) locking on the underlying database
+     * Some applications use struct __db but implement their own locking outside of
+     * struct __db.  If they're using fcntl(2) locking on the underlying database
      * file, and we open and close a file descriptor for that file, we will
-     * discard their locks.  The DB_FCNTL_LOCKING flag to DB->open is an
+     * discard their locks.  The DB_FCNTL_LOCKING flag to struct __db->open is an
      * undocumented interface to support this usage which leaves any file
-     * descriptors we open until DB->close.  This will only work with the
-     * DB->open interface and simple caches, e.g., creating a transaction
+     * descriptors we open until struct __db->close.  This will only work with the
+     * struct __db->open interface and simple caches, e.g., creating a transaction
      * thread may open/close file descriptors this flag doesn't protect.
      * Locking with fcntl(2) on a file that you don't own is a very, very
      * unsafe thing to do.  'Nuff said.
@@ -1432,10 +1432,10 @@ struct __db {
     uint32_t s_refcnt;
 
     /* Secondary callback and free functions -- set in the secondary. */
-    int	(*s_callback) (DB *, const DBT *, const DBT *, DBT *);
+    int	(*s_callback) (struct __db *, const DBT *, const DBT *, DBT *);
 
     /* Reference to primary -- set in the secondary. */
-    DB	*s_primary;
+    struct __db	*s_primary;
 
 #define	DB_ASSOC_IMMUTABLE_KEY    0x00000001 /* Secondary key is immutable. */
 #define	DB_ASSOC_CREATE    0x00000002 /* Secondary db populated on open. */
@@ -1471,9 +1471,9 @@ struct __db {
     } felink;
 
     /* Reference to foreign -- set in the secondary. */
-    DB      *s_foreign;
+    struct __db      *s_foreign;
 
-    /* API-private structure: used by DB 1.85, C++, Java, Perl and Tcl */
+    /* API-private structure: used by struct __db 1.85, C++, Java, Perl and Tcl */
     void	*api_internal;
 
     /* Subsystem-private structure. */
@@ -1483,138 +1483,138 @@ struct __db {
     void	*p_internal;		/* Partition informaiton. */
     void	*q_internal;		/* Queue access method. */
 
-    /* DB PUBLIC HANDLE LIST BEGIN */
-    int  (*associate) (DB *, DB_TXN *, DB *, int (*)(DB *, const DBT *, const DBT *, DBT *), uint32_t);
-    int  (*associate_foreign) (DB *, DB *, int (*)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t);
-    int  (*close) (DB *, uint32_t);
-    int  (*compact) (DB *, DB_TXN *, DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *);
-    int  (*cursor) (DB *, DB_TXN *, DBC **, uint32_t);
-    int  (*del) (DB *, DB_TXN *, DBT *, uint32_t);
-    void (*err) (DB *, int, const char *, ...);
-    void (*errx) (DB *, const char *, ...);
-    int  (*exists) (DB *, DB_TXN *, DBT *, uint32_t);
-    int  (*fd) (DB *, int *);
-    int  (*get) (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
-    int  (*get_append_recno) (DB *, int (**)(DB *, DBT *, db_recno_t));
-    int  (*get_assoc_flags) (DB *, uint32_t *);
+    /* struct __db PUBLIC HANDLE LIST BEGIN */
+    int  (*associate) (struct __db *, DB_TXN *, struct __db *, int (*)(struct __db *, const DBT *, const DBT *, DBT *), uint32_t);
+    int  (*associate_foreign) (struct __db *, struct __db *, int (*)(struct __db *, const DBT *, DBT *, const DBT *, int *), uint32_t);
+    int  (*close) (struct __db *, uint32_t);
+    int  (*compact) (struct __db *, DB_TXN *, DBT *, DBT *, DB_COMPACT *, uint32_t, DBT *);
+    int  (*cursor) (struct __db *, DB_TXN *, DBC **, uint32_t);
+    int  (*del) (struct __db *, DB_TXN *, DBT *, uint32_t);
+    void (*err) (struct __db *, int, const char *, ...);
+    void (*errx) (struct __db *, const char *, ...);
+    int  (*exists) (struct __db *, DB_TXN *, DBT *, uint32_t);
+    int  (*fd) (struct __db *, int *);
+    int  (*get) (struct __db *, DB_TXN *, DBT *, DBT *, uint32_t);
+    int  (*get_append_recno) (struct __db *, int (**)(struct __db *, DBT *, db_recno_t));
+    int  (*get_assoc_flags) (struct __db *, uint32_t *);
     int  (*get_bt_compare)
-        (DB *, int (**)(DB *, const DBT *, const DBT *));
-    int  (*get_bt_compress) (DB *, int (**)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *), int (**)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
-    int  (*get_bt_minkey) (DB *, uint32_t *);
+        (struct __db *, int (**)(struct __db *, const DBT *, const DBT *));
+    int  (*get_bt_compress) (struct __db *, int (**)(struct __db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *), int (**)(struct __db *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+    int  (*get_bt_minkey) (struct __db *, uint32_t *);
     int  (*get_bt_prefix)
-        (DB *, size_t (**)(DB *, const DBT *, const DBT *));
-    int  (*get_byteswapped) (DB *, int *);
-    int  (*get_cachesize) (DB *, uint32_t *, uint32_t *, int *);
-    int  (*get_create_dir) (DB *, const char **);
-    int  (*get_dbname) (DB *, const char **, const char **);
+        (struct __db *, size_t (**)(struct __db *, const DBT *, const DBT *));
+    int  (*get_byteswapped) (struct __db *, int *);
+    int  (*get_cachesize) (struct __db *, uint32_t *, uint32_t *, int *);
+    int  (*get_create_dir) (struct __db *, const char **);
+    int  (*get_dbname) (struct __db *, const char **, const char **);
     int  (*get_dup_compare)
-        (DB *, int (**)(DB *, const DBT *, const DBT *));
-    int  (*get_encrypt_flags) (DB *, uint32_t *);
-    DB_ENV *(*get_env) (DB *);
-    void (*get_errcall) (DB *, void (**)(const DB_ENV *, const char *, const char *));
-    void (*get_errfile) (DB *, FILE **);
-    void (*get_errpfx) (DB *, const char **);
-    int  (*get_feedback) (DB *, void (**)(DB *, int, int));
-    int  (*get_flags) (DB *, uint32_t *);
+        (struct __db *, int (**)(struct __db *, const DBT *, const DBT *));
+    int  (*get_encrypt_flags) (struct __db *, uint32_t *);
+    DB_ENV *(*get_env) (struct __db *);
+    void (*get_errcall) (struct __db *, void (**)(const DB_ENV *, const char *, const char *));
+    void (*get_errfile) (struct __db *, FILE **);
+    void (*get_errpfx) (struct __db *, const char **);
+    int  (*get_feedback) (struct __db *, void (**)(struct __db *, int, int));
+    int  (*get_flags) (struct __db *, uint32_t *);
     int  (*get_h_compare)
-        (DB *, int (**)(DB *, const DBT *, const DBT *));
-    int  (*get_h_ffactor) (DB *, uint32_t *);
+        (struct __db *, int (**)(struct __db *, const DBT *, const DBT *));
+    int  (*get_h_ffactor) (struct __db *, uint32_t *);
     int  (*get_h_hash)
-        (DB *, uint32_t (**)(DB *, const void *, uint32_t));
-    int  (*get_h_nelem) (DB *, uint32_t *);
-    int  (*get_heapsize) (DB *, uint32_t *, uint32_t *);
-    int  (*get_heap_regionsize) (DB *, uint32_t *);
-    int  (*get_lk_exclusive) (DB *, int *, int *);
-    int  (*get_lorder) (DB *, int *);
-    DB_MPOOLFILE *(*get_mpf) (DB *);
-    void (*get_msgcall) (DB *, void (**)(const DB_ENV *, const char *));
-    void (*get_msgfile) (DB *, FILE **);
-    int  (*get_multiple) (DB *);
-    int  (*get_open_flags) (DB *, uint32_t *);
-    int  (*get_pagesize) (DB *, uint32_t *);
-    int  (*get_partition_callback) (DB *, uint32_t *, uint32_t (**)(DB *, DBT *key));
-    int  (*get_partition_dirs) (DB *, const char ***);
-    int  (*get_partition_keys) (DB *, uint32_t *, DBT **);
-    int  (*get_priority) (DB *, DB_CACHE_PRIORITY *);
-    int  (*get_q_extentsize) (DB *, uint32_t *);
-    int  (*get_re_delim) (DB *, int *);
-    int  (*get_re_len) (DB *, uint32_t *);
-    int  (*get_re_pad) (DB *, int *);
-    int  (*get_re_source) (DB *, const char **);
-    int  (*get_transactional) (DB *);
-    int  (*get_type) (DB *, DBTYPE *);
-    int  (*join) (DB *, DBC **, DBC **, uint32_t);
+        (struct __db *, uint32_t (**)(struct __db *, const void *, uint32_t));
+    int  (*get_h_nelem) (struct __db *, uint32_t *);
+    int  (*get_heapsize) (struct __db *, uint32_t *, uint32_t *);
+    int  (*get_heap_regionsize) (struct __db *, uint32_t *);
+    int  (*get_lk_exclusive) (struct __db *, int *, int *);
+    int  (*get_lorder) (struct __db *, int *);
+    DB_MPOOLFILE *(*get_mpf) (struct __db *);
+    void (*get_msgcall) (struct __db *, void (**)(const DB_ENV *, const char *));
+    void (*get_msgfile) (struct __db *, FILE **);
+    int  (*get_multiple) (struct __db *);
+    int  (*get_open_flags) (struct __db *, uint32_t *);
+    int  (*get_pagesize) (struct __db *, uint32_t *);
+    int  (*get_partition_callback) (struct __db *, uint32_t *, uint32_t (**)(struct __db *, DBT *key));
+    int  (*get_partition_dirs) (struct __db *, const char ***);
+    int  (*get_partition_keys) (struct __db *, uint32_t *, DBT **);
+    int  (*get_priority) (struct __db *, DB_CACHE_PRIORITY *);
+    int  (*get_q_extentsize) (struct __db *, uint32_t *);
+    int  (*get_re_delim) (struct __db *, int *);
+    int  (*get_re_len) (struct __db *, uint32_t *);
+    int  (*get_re_pad) (struct __db *, int *);
+    int  (*get_re_source) (struct __db *, const char **);
+    int  (*get_transactional) (struct __db *);
+    int  (*get_type) (struct __db *, DBTYPE *);
+    int  (*join) (struct __db *, DBC **, DBC **, uint32_t);
     int  (*key_range)
-        (DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, uint32_t);
-    int  (*open) (DB *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t, int);
-    int  (*pget) (DB *, DB_TXN *, DBT *, DBT *, DBT *, uint32_t);
-    int  (*put) (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
-    int  (*remove) (DB *, const char *, const char *, uint32_t);
-    int  (*rename) (DB *, const char *, const char *, const char *, uint32_t);
-    int  (*set_append_recno) (DB *, int (*)(DB *, DBT *, db_recno_t));
+        (struct __db *, DB_TXN *, DBT *, DB_KEY_RANGE *, uint32_t);
+    int  (*open) (struct __db *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t, int);
+    int  (*pget) (struct __db *, DB_TXN *, DBT *, DBT *, DBT *, uint32_t);
+    int  (*put) (struct __db *, DB_TXN *, DBT *, DBT *, uint32_t);
+    int  (*remove) (struct __db *, const char *, const char *, uint32_t);
+    int  (*rename) (struct __db *, const char *, const char *, const char *, uint32_t);
+    int  (*set_append_recno) (struct __db *, int (*)(struct __db *, DBT *, db_recno_t));
     int  (*set_bt_compare)
-        (DB *, int (*)(DB *, const DBT *, const DBT *));
-    int  (*set_bt_compress) (DB *, int (*)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *), int (*)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
-    int  (*set_bt_minkey) (DB *, uint32_t);
+        (struct __db *, int (*)(struct __db *, const DBT *, const DBT *));
+    int  (*set_bt_compress) (struct __db *, int (*)(struct __db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *), int (*)(struct __db *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+    int  (*set_bt_minkey) (struct __db *, uint32_t);
     int  (*set_bt_prefix)
-        (DB *, size_t (*)(DB *, const DBT *, const DBT *));
-    int  (*set_cachesize) (DB *, uint32_t, uint32_t, int);
-    int  (*set_create_dir) (DB *, const char *);
+        (struct __db *, size_t (*)(struct __db *, const DBT *, const DBT *));
+    int  (*set_cachesize) (struct __db *, uint32_t, uint32_t, int);
+    int  (*set_create_dir) (struct __db *, const char *);
     int  (*set_dup_compare)
-        (DB *, int (*)(DB *, const DBT *, const DBT *));
-    int  (*set_encrypt) (DB *, const char *, uint32_t);
-    void (*set_errcall) (DB *, void (*)(const DB_ENV *, const char *, const char *));
-    void (*set_errfile) (DB *, FILE *);
-    void (*set_errpfx) (DB *, const char *);
-    int  (*set_feedback) (DB *, void (*)(DB *, int, int));
-    int  (*set_flags) (DB *, uint32_t);
+        (struct __db *, int (*)(struct __db *, const DBT *, const DBT *));
+    int  (*set_encrypt) (struct __db *, const char *, uint32_t);
+    void (*set_errcall) (struct __db *, void (*)(const DB_ENV *, const char *, const char *));
+    void (*set_errfile) (struct __db *, FILE *);
+    void (*set_errpfx) (struct __db *, const char *);
+    int  (*set_feedback) (struct __db *, void (*)(struct __db *, int, int));
+    int  (*set_flags) (struct __db *, uint32_t);
     int  (*set_h_compare)
-        (DB *, int (*)(DB *, const DBT *, const DBT *));
-    int  (*set_h_ffactor) (DB *, uint32_t);
+        (struct __db *, int (*)(struct __db *, const DBT *, const DBT *));
+    int  (*set_h_ffactor) (struct __db *, uint32_t);
     int  (*set_h_hash)
-        (DB *, uint32_t (*)(DB *, const void *, uint32_t));
-    int  (*set_h_nelem) (DB *, uint32_t);
-    int  (*set_heapsize) (DB *, uint32_t, uint32_t, uint32_t);
-    int  (*set_heap_regionsize) (DB *, uint32_t);
-    int  (*set_lk_exclusive) (DB *, int);
-    int  (*set_lorder) (DB *, int);
-    void (*set_msgcall) (DB *, void (*)(const DB_ENV *, const char *));
-    void (*set_msgfile) (DB *, FILE *);
-    int  (*set_pagesize) (DB *, uint32_t);
-    int  (*set_paniccall) (DB *, void (*)(DB_ENV *, int));
-    int  (*set_partition) (DB *, uint32_t, DBT *, uint32_t (*)(DB *, DBT *key));
-    int  (*set_partition_dirs) (DB *, const char **);
-    int  (*set_priority) (DB *, DB_CACHE_PRIORITY);
-    int  (*set_q_extentsize) (DB *, uint32_t);
-    int  (*set_re_delim) (DB *, int);
-    int  (*set_re_len) (DB *, uint32_t);
-    int  (*set_re_pad) (DB *, int);
-    int  (*set_re_source) (DB *, const char *);
-    int  (*sort_multiple) (DB *, DBT *, DBT *, uint32_t);
-    int  (*stat) (DB *, DB_TXN *, void *, uint32_t);
-    int  (*stat_print) (DB *, uint32_t);
-    int  (*sync) (DB *, uint32_t);
-    int  (*truncate) (DB *, DB_TXN *, uint32_t *, uint32_t);
-    int  (*upgrade) (DB *, const char *, uint32_t);
+        (struct __db *, uint32_t (*)(struct __db *, const void *, uint32_t));
+    int  (*set_h_nelem) (struct __db *, uint32_t);
+    int  (*set_heapsize) (struct __db *, uint32_t, uint32_t, uint32_t);
+    int  (*set_heap_regionsize) (struct __db *, uint32_t);
+    int  (*set_lk_exclusive) (struct __db *, int);
+    int  (*set_lorder) (struct __db *, int);
+    void (*set_msgcall) (struct __db *, void (*)(const DB_ENV *, const char *));
+    void (*set_msgfile) (struct __db *, FILE *);
+    int  (*set_pagesize) (struct __db *, uint32_t);
+    int  (*set_paniccall) (struct __db *, void (*)(DB_ENV *, int));
+    int  (*set_partition) (struct __db *, uint32_t, DBT *, uint32_t (*)(struct __db *, DBT *key));
+    int  (*set_partition_dirs) (struct __db *, const char **);
+    int  (*set_priority) (struct __db *, DB_CACHE_PRIORITY);
+    int  (*set_q_extentsize) (struct __db *, uint32_t);
+    int  (*set_re_delim) (struct __db *, int);
+    int  (*set_re_len) (struct __db *, uint32_t);
+    int  (*set_re_pad) (struct __db *, int);
+    int  (*set_re_source) (struct __db *, const char *);
+    int  (*sort_multiple) (struct __db *, DBT *, DBT *, uint32_t);
+    int  (*stat) (struct __db *, DB_TXN *, void *, uint32_t);
+    int  (*stat_print) (struct __db *, uint32_t);
+    int  (*sync) (struct __db *, uint32_t);
+    int  (*truncate) (struct __db *, DB_TXN *, uint32_t *, uint32_t);
+    int  (*upgrade) (struct __db *, const char *, uint32_t);
     int  (*verify)
-        (DB *, const char *, const char *, FILE *, uint32_t);
-    /* DB PUBLIC HANDLE LIST END */
+        (struct __db *, const char *, const char *, FILE *, uint32_t);
+    /* struct __db PUBLIC HANDLE LIST END */
 
-    /* DB PRIVATE HANDLE LIST BEGIN */
-    int  (*dump) (DB *, const char *, int (*)(void *, const void *), void *, int, int);
-    int  (*db_am_remove) (DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, uint32_t);
-    int  (*db_am_rename) (DB *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *);
-    /* DB PRIVATE HANDLE LIST END */
+    /* struct __db PRIVATE HANDLE LIST BEGIN */
+    int  (*dump) (struct __db *, const char *, int (*)(void *, const void *), void *, int, int);
+    int  (*db_am_remove) (struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, uint32_t);
+    int  (*db_am_rename) (struct __db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *);
+    /* struct __db PRIVATE HANDLE LIST END */
 
     /*
      * Never called; these are a place to save function pointers
      * so that we can undo an associate.
      */
-    int  (*stored_get) (DB *, DB_TXN *, DBT *, DBT *, uint32_t);
-    int  (*stored_close) (DB *, uint32_t);
+    int  (*stored_get) (struct __db *, DB_TXN *, DBT *, DBT *, uint32_t);
+    int  (*stored_close) (struct __db *, uint32_t);
 
     /* Alternative handle close function, used by C++ API. */
-    int  (*alt_close) (DB *, uint32_t);
+    int  (*alt_close) (struct __db *, uint32_t);
 
 #define	DB_OK_BTREE	0x01
 #define	DB_OK_HASH	0x02
@@ -1646,14 +1646,14 @@ struct __db {
 #define	DB_AM_INORDER		0x00002000 /* DB_INORDER */
 #define	DB_AM_IN_RENAME		0x00004000 /* File is being renamed */
 #define	DB_AM_NOT_DURABLE	0x00008000 /* Do not log changes */
-#define	DB_AM_OPEN_CALLED	0x00010000 /* DB->open called */
+#define	DB_AM_OPEN_CALLED	0x00010000 /* struct __db->open called */
 #define	DB_AM_PAD		0x00020000 /* Fixed-length record pad */
 #define	DB_AM_PARTDB		0x00040000 /* Handle for a database partition */
 #define	DB_AM_PGDEF		0x00080000 /* Page size was defaulted */
 #define	DB_AM_RDONLY		0x00100000 /* Database is readonly */
 #define	DB_AM_READ_UNCOMMITTED	0x00200000 /* Support degree 1 isolation */
 #define	DB_AM_RECNUM		0x00400000 /* DB_RECNUM */
-#define	DB_AM_RECOVER		0x00800000 /* DB opened by recovery routine */
+#define	DB_AM_RECOVER		0x00800000 /* struct __db opened by recovery routine */
 #define	DB_AM_RENUMBER		0x01000000 /* DB_RENUMBER */
 #define	DB_AM_REVSPLITOFF	0x02000000 /* DB_REVSPLITOFF */
 #define	DB_AM_SECONDARY		0x04000000 /* Database is a secondary index */
@@ -1661,7 +1661,7 @@ struct __db {
 #define	DB_AM_SUBDB		0x10000000 /* Subdatabases supported */
 #define	DB_AM_SWAP		0x20000000 /* Pages need to be byte-swapped */
 #define	DB_AM_TXN		0x40000000 /* Opened in a transaction */
-#define	DB_AM_VERIFYING		0x80000000 /* DB handle is in the verifier */
+#define	DB_AM_VERIFYING		0x80000000 /* struct __db handle is in the verifier */
     uint32_t orig_flags;		   /* Flags at  open, for refresh */
     uint32_t flags;
 
@@ -1869,7 +1869,7 @@ struct __db_heap_rid {
  * Access method cursors.
  *******************************************************/
 struct __dbc {
-    DB *dbp;			/* Backing database */
+    struct __db *dbp;			/* Backing database */
     DB_ENV *dbenv;			/* Backing environment */
     ENV *env;			/* Backing environment */
 
@@ -1880,8 +1880,8 @@ struct __dbc {
     /*
      * Active/free cursor queues.
      *
-     * "part" is the index of the DB handle cursor-queue partition this
-     * cursor belongs to (DB->cq_parts[part]).  It is assigned when the
+     * "part" is the index of the struct __db handle cursor-queue partition this
+     * cursor belongs to (struct __db->cq_parts[part]).  It is assigned when the
      * cursor is allocated and never changes, so the cursor is returned to
      * the same partition when freed -- even if it is closed by a different
      * thread than allocated it.
@@ -1910,14 +1910,14 @@ struct __dbc {
 
     /*
      * The DBT *'s below are used by the cursor routines to return
-     * data to the user when DBT flags indicate that DB should manage
+     * data to the user when DBT flags indicate that struct __db should manage
      * the returned memory.  They point at a DBT containing the buffer
      * and length that will be used, and "belonging" to the handle that
      * should "own" this memory.  This may be a "my_*" field of this
      * cursor--the default--or it may be the corresponding field of
-     * another cursor, a DB handle, a join cursor, etc.  In general, it
+     * another cursor, a struct __db handle, a join cursor, etc.  In general, it
      * will be whatever handle the user originally used for the current
-     * DB interface call.
+     * struct __db interface call.
      */
     DBT	 *rskey;		/* Returned secondary key. */
     DBT	 *rkey;			/* Returned [primary] key. */
@@ -1984,7 +1984,7 @@ struct __dbc {
 #define	DBC_DUPLICATE		0x00010	/* Create a duplicate cursor. */
 #define	DBC_ERROR		0x00020	/* Error in this request. */
 #define	DBC_FAMILY		0x00040 /* Part of a locker family. */
-#define	DBC_FROM_DB_GET		0x00080 /* Called from the DB->get() method. */
+#define	DBC_FROM_DB_GET		0x00080 /* Called from the struct __db->get() method. */
 #define	DBC_MULTIPLE		0x00100	/* Return Multiple data. */
 #define	DBC_MULTIPLE_KEY	0x00200	/* Return Multiple keys and data. */
 #define	DBC_OPD			0x00400	/* Cursor references off-page dups. */
@@ -2374,8 +2374,8 @@ struct __db_env {
     int  (*log_get_config) (DB_ENV *, uint32_t, int *);
     int  (*log_printf) (DB_ENV *, DB_TXN *, const char *, ...);
     int  (*log_put) (DB_ENV *, DB_LSN *, const DBT *, uint32_t);
-    int  (*log_put_record) (DB_ENV *, DB *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
-    int  (*log_read_record) (DB_ENV *, DB **, void *, void *, DB_LOG_RECSPEC *, uint32_t, void **);
+    int  (*log_put_record) (DB_ENV *, struct __db *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t, uint32_t, DB_LOG_RECSPEC *, ...);
+    int  (*log_read_record) (DB_ENV *, struct __db **, void *, void *, DB_LOG_RECSPEC *, uint32_t, void **);
     int  (*log_set_config) (DB_ENV *, uint32_t, int);
     int  (*log_stat) (DB_ENV *, DB_LOG_STAT **, uint32_t);
     int  (*log_stat_print) (DB_ENV *, uint32_t);
@@ -2828,8 +2828,8 @@ extern "C" {
 #endif
 
 int db_copy (DB_ENV *, const char *, const char *);
-int db_get_multiple (DB *, DB_TXN *, DBT *, DBT *, int *, uint32_t, uint32_t);
-int db_create (DB **, DB_ENV *, uint32_t);
+int db_get_multiple (struct __db *, DB_TXN *, DBT *, DBT *, int *, uint32_t, uint32_t);
+int db_create (struct __db **, DB_ENV *, uint32_t);
 char *db_strerror (int);
 int db_env_set_func_assert (void (*)(const char *, const char *, int));
 int db_env_set_func_close (int (*)(int));
@@ -2854,14 +2854,14 @@ int db_env_create (DB_ENV **, uint32_t);
 char *db_version (int *, int *, int *);
 char *db_full_version (int *, int *, int *, int *, int *);
 int log_compare (const DB_LSN *, const DB_LSN *);
-int db_sequence_create (DB_SEQUENCE **, DB *, uint32_t);
+int db_sequence_create (DB_SEQUENCE **, struct __db *, uint32_t);
 
 void dblist_init(struct __dblist *head);
-void dblist_remove(struct __dblist *head, DB *elem);
-DB *dblist_first(const struct __dblist *head);
-DB *dblist_next(const DB *elem);
-void dblist_insert_head(struct __dblist *head, DB *elem);
-void dblist_insert_after(struct __dblist *head, DB *after, DB *elem);
+void dblist_remove(struct __dblist *head, struct __db *elem);
+struct __db *dblist_first(const struct __dblist *head);
+struct __db *dblist_next(const struct __db *elem);
+void dblist_insert_head(struct __dblist *head, struct __db *elem);
+void dblist_insert_after(struct __dblist *head, struct __db *after, struct __db *elem);
 
 
 #if defined(__cplusplus)

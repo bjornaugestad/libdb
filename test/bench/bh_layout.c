@@ -51,7 +51,7 @@ int main()
     P(td_off);
     P(vc);
     P(buf);
-    printf("public: DB=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu\n", sizeof(DB), sizeof(DBC),
+    printf("public: struct __db=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu\n", sizeof(struct __db), sizeof(DBC),
            sizeof(DB_ENV), sizeof(DB_TXN));
     return 0;
 }

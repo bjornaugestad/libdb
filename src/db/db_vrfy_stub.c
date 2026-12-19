@@ -25,7 +25,7 @@
 
 
 /*
- *	Error when a Berkeley DB build doesn't include the access method.
+ *	Error when a Berkeley struct __db build doesn't include the access method.
  */
 static int __db_novrfy(env)
 ENV *env;
@@ -36,7 +36,7 @@ ENV *env;
 }
 
 int __db_verify_pp(dbp, file, database, outfile, flags)
-DB *dbp;
+struct __db *dbp;
 const char *file, *database;
 FILE *outfile;
 uint32_t flags;
@@ -52,7 +52,7 @@ uint32_t flags;
 }
 
 int __db_verify_internal(dbp, name, subdb, handle, callback, flags)
-DB *dbp;
+struct __db *dbp;
 const char *name, *subdb;
 void *handle;
 int (*callback)(void *, const void *);

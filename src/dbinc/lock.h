@@ -299,7 +299,7 @@ typedef struct __db_lockobj {       /* SHARED */
     SH_TAILQ_HEAD(__holdl) holders; /* List of held locks. */
     SH_TAILQ_HEAD(__sil) sireaders; /* List of SSI snapshot readers. */
     /* Declare room in the object to hold
-                     * typical DB lock structures so that
+                     * typical struct __db lock structures so that
                      * we do not have to allocate them from
                      * shalloc at run-time. */
     uint8_t objdata[sizeof(struct __db_ilock)];

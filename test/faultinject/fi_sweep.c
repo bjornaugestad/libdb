@@ -15,7 +15,7 @@
  *	OFF to measure the baseline allocation count M, then for K = 1..M
  *	run the SAME workload with "fail the Kth allocation" and assert at
  *	every failure point that the library:
- *	  - returns a non-zero error (ENOMEM / a DB error) rather than
+ *	  - returns a non-zero error (ENOMEM / a struct __db error) rather than
  *	    crashing on the OOM return path;
  *	  - lets the env be torn down cleanly afterwards;
  *	  - holds NO mutex on the OOM path -- a hang here (a lock leaked on
@@ -55,7 +55,7 @@
 #define HOME "TESTDIR_fi_sweep"
 #define BTFILE "fi_bt.db"
 #define HFILE "fi_h.db"
-#define SECFILE "fi_sec.db"     /* secondary index DB          */
+#define SECFILE "fi_sec.db"     /* secondary index struct __db          */
 #define MULTIFILE "fi_multi.db" /* subdatabase container       */
 #define NREC 40
 #define NBULK 24   /* records for the bulk put    */
@@ -71,7 +71,7 @@ static int workload(int *);
 static int reopen_ok(void);
 static int run_child(long);
 static void cleanup(void);
-static int seckey(DB *, const DBT *, const DBT *, DBT *);
+static int seckey(struct __db *, const DBT *, const DBT *, DBT *);
 
 /*
  *	Secondary-index key extractor: the secondary key is the first 4
@@ -79,7 +79,7 @@ static int seckey(DB *, const DBT *, const DBT *, DBT *);
  *	get-by-secondary hit the same alloc sites every run).
  */
 static int seckey(sdb, pkey, pdata, skey)
-DB *sdb;
+struct __db *sdb;
 const DBT *pkey, *pdata;
 DBT *skey;
 {
@@ -105,13 +105,13 @@ static void cleanup()
 /*
  *	A representative single-process DB_PRIVATE workload touching the
  *	paths a real app hits: open a transactional env, a btree AND a
- *	hash DB, put/get, a cursor walk, a committed txn and an aborted
+ *	hash struct __db, put/get, a cursor walk, a committed txn and an aborted
  *	txn, and a checkpoint.  It then broadens into the warmer error
  *	paths functional tests miss: a secondary index (associate +
  *	get-by-secondary + pget), a 2PC transaction (prepare + resolve),
- *	bulk put/get (DB_MULTIPLE / DB_MULTIPLE_KEY), an in-memory DB, a
- *	subdatabase open, a join cursor, DB->compact, and DB->stat.
- *	Returns the first non-zero DB error it sees (so an injected OOM
+ *	bulk put/get (DB_MULTIPLE / DB_MULTIPLE_KEY), an in-memory struct __db, a
+ *	subdatabase open, a join cursor, struct __db->compact, and struct __db->stat.
+ *	Returns the first non-zero struct __db error it sees (so an injected OOM
  *	surfaces as that op's error), or 0.
  *
  *	The point is NOT that every op succeeds under injection -- it is
@@ -126,7 +126,7 @@ static int workload(heldp)
 int *heldp;
 {
     DB_ENV *env = NULL;
-    DB *bt = NULL, *h = NULL, *sec = NULL, *mem = NULL, *sub = NULL;
+    struct __db *bt = NULL, *h = NULL, *sec = NULL, *mem = NULL, *sub = NULL;
     DB_TXN *txn = NULL;
     DBC *dbc = NULL, *jc[2] = {NULL, NULL}, *jcur = NULL;
     DB_COMPACT c_data;
@@ -150,7 +150,7 @@ int *heldp;
                          0)) != 0)
         goto done;
 
-    /* --- Btree DB, committed transaction --- */
+    /* --- Btree struct __db, committed transaction --- */
     if ((ret = db_create(&bt, env, 0)) != 0)
         goto done;
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -206,7 +206,7 @@ int *heldp;
     if (ret != 0)
         goto done;
 
-    /* --- Hash DB, aborted transaction (exercise the abort path) --- */
+    /* --- Hash struct __db, aborted transaction (exercise the abort path) --- */
     if ((ret = db_create(&h, env, 0)) != 0)
         goto done;
     if ((ret = env->txn_begin(env, NULL, &txn, 0)) != 0)
@@ -238,7 +238,7 @@ int *heldp;
         goto done;
 
     /*
-     * --- Secondary index: associate a secondary DB with the btree,
+     * --- Secondary index: associate a secondary struct __db with the btree,
      * then read back through it (get-by-secondary + pget).  This
      * reaches the associate/callback/secondary-cursor alloc sites.
      */
@@ -277,7 +277,7 @@ int *heldp;
 
     /*
      * --- Join cursor: build two btree cursors positioned on the same
-     * secondary key and join them (a single-DB self-join is enough to
+     * secondary key and join them (a single-struct __db self-join is enough to
      * reach the join-cursor alloc sites).
      */
     if ((ret = sec->cursor(sec, NULL, &jc[0], 0)) != 0)
@@ -362,7 +362,7 @@ int *heldp;
         goto done;
 
     /*
-     * --- In-memory DB (NULL filename): reaches the in-memory-named-DB
+     * --- In-memory struct __db (NULL filename): reaches the in-memory-named-struct __db
      * open + mpool-backing alloc sites distinct from on-disk opens.
      */
     if ((ret = db_create(&mem, env, 0)) != 0)
@@ -391,8 +391,8 @@ int *heldp;
         goto done;
 
     /*
-     * --- Subdatabase open: a named DB inside a container file reaches
-     * the multi-DB / master-DB open alloc sites.
+     * --- Subdatabase open: a named struct __db inside a container file reaches
+     * the multi-struct __db / master-struct __db open alloc sites.
      */
     if ((ret = db_create(&sub, env, 0)) != 0)
         goto done;
@@ -420,7 +420,7 @@ int *heldp;
         goto done;
 
     /*
-     * --- Compaction: DB->compact on the btree exercises the compact
+     * --- Compaction: struct __db->compact on the btree exercises the compact
      * alloc sites (compaction working buffers, page fetches).
      */
     memset(&c_data, 0, sizeof(c_data));
@@ -428,7 +428,7 @@ int *heldp;
         goto done;
 
     /*
-     * --- DB->stat: gather btree statistics (allocates the stat
+     * --- struct __db->stat: gather btree statistics (allocates the stat
      * struct + walks metadata).
      */
     if ((ret = bt->stat(bt, NULL, &bstat, 0)) != 0)
@@ -512,7 +512,7 @@ done:
 
 /*
  *	With injection DISARMED, open a fresh env on the same home and the
- *	btree DB we created, do one get, and close.  Returns 0 iff the
+ *	btree struct __db we created, do one get, and close.  Returns 0 iff the
  *	environment left behind by a failed injection run is still usable.
  *	A non-zero return means the OOM error path left the env in a state
  *	it cannot recover from without external recovery -- a dirty path.

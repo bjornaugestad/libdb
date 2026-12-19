@@ -59,10 +59,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-DB **dbp;
+struct __db **dbp;
 int create;
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -80,7 +80,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -153,7 +153,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x105E5;
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     unsigned char acked[NREC];

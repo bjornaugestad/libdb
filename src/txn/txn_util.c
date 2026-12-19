@@ -31,7 +31,7 @@ struct __txn_event {
     union {
         struct {
             /* Delayed close. */
-            DB *dbp;
+            struct __db *dbp;
         } c;
         struct {
             /* Delayed remove. */
@@ -43,7 +43,7 @@ struct __txn_event {
             /* Lock event. */
             DB_LOCK lock;
             DB_LOCKER *locker;
-            DB *dbp;
+            struct __db *dbp;
         } t;
     } u;
 };
@@ -86,17 +86,17 @@ static void txn_events_remove(DB_TXN *txn, TXN_EVENT *elem)
     *elem->links.tqe_prev = elem->links.tqe_next;
 }
 
-static DB *txn_femfs_first(const struct __femfs *head)
+static struct __db *txn_femfs_first(const struct __femfs *head)
 {
     return head->tqh_first;
 }
 
-static DB *txn_femfs_next(const DB *elem)
+static struct __db *txn_femfs_next(const struct __db *elem)
 {
     return elem->felink.tqe_next;
 }
 
-static void txn_femfs_insert_tail(struct __femfs *head, DB *elem)
+static void txn_femfs_insert_tail(struct __femfs *head, struct __db *elem)
 {
     elem->felink.tqe_next = NULL;
     elem->felink.tqe_prev = head->tqh_last;
@@ -104,7 +104,7 @@ static void txn_femfs_insert_tail(struct __femfs *head, DB *elem)
     head->tqh_last = &elem->felink.tqe_next;
 }
 
-static void txn_femfs_remove(struct __femfs *head, DB *elem)
+static void txn_femfs_remove(struct __femfs *head, struct __db *elem)
 {
     if (elem->felink.tqe_next != NULL)
         elem->felink.tqe_next->felink.tqe_prev = elem->felink.tqe_prev;
@@ -122,9 +122,9 @@ static void txn_femfs_remove(struct __femfs *head, DB *elem)
 
 /*
  * Creates a close event that can be added to the [so-called] commit list, so
- * that we can redo a failed DB handle close once we've aborted the transaction.
+ * that we can redo a failed struct __db handle close once we've aborted the transaction.
  */
-int __txn_closeevent(ENV *env, DB_TXN *txn, DB *dbp)
+int __txn_closeevent(ENV *env, DB_TXN *txn, struct __db *dbp)
 {
     int ret;
 
@@ -215,7 +215,7 @@ void __txn_remrem(ENV *env, DB_TXN *txn, const char *name)
  * Add a lockevent to the commit-queue.  The lock event indicates a locker
  * trade.
  */
-int __txn_lockevent(ENV *env, DB_TXN *txn, DB *dbp, DB_LOCK *lock, DB_LOCKER *locker)
+int __txn_lockevent(ENV *env, DB_TXN *txn, struct __db *dbp, DB_LOCK *lock, DB_LOCKER *locker)
 {
     int ret;
 
@@ -471,7 +471,7 @@ int __txn_record_fname(ENV *env, DB_TXN *txn, FNAME *fname)
     DB_LOG *dblp = env->env_lg_handle;
     roff_t fname_off = R_OFFSET(&dblp->reginfo, fname);
 
-    /* See if we already have a ref to this DB handle. */
+    /* See if we already have a ref to this struct __db handle. */
     ldbs = R_ADDR(&mgr->reginfo, td->log_dbs);
     for (i = 0, np = ldbs; i < td->nlog_dbs; i++, np++)
         if (*np == fname_off)
@@ -570,7 +570,7 @@ int __txn_dref_fname(ENV *env, DB_TXN *txn)
  * Common removal routine.  This is called only after verifying that
  * the DB_MPOOLFILE is in the list.
  */
-static void __clear_fe_watermark(DB_TXN *txn, DB *db)
+static void __clear_fe_watermark(DB_TXN *txn, struct __db *db)
 {
 
     MPOOLFILE *mpf = db->mpf->mfp;
@@ -585,7 +585,7 @@ static void __clear_fe_watermark(DB_TXN *txn, DB *db)
  */
 void __txn_reset_fe_watermarks(DB_TXN *txn)
 {
-    DB *db;
+    struct __db *db;
 
     if (txn->parent) {
         DB_ASSERT(txn->mgrp->env, txn_femfs_first(&txn->femfs) == NULL);
@@ -598,9 +598,9 @@ void __txn_reset_fe_watermarks(DB_TXN *txn)
 /*
  * Remove a watermark from the transaction's list
  */
-void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
+void __txn_remove_fe_watermark(DB_TXN *txn, struct __db *db)
 {
-    DB *db_tmp;
+    struct __db *db_tmp;
 
     if (txn == NULL || !f_isset(txn->flags, TXN_BULK))
         return;
@@ -620,7 +620,7 @@ void __txn_remove_fe_watermark(DB_TXN *txn, DB *db)
  * page number in the MPOOLFILE.  The metadata lock associated with
  * the mfp must be held when this function is called.
  */
-void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
+void __txn_add_fe_watermark(DB_TXN *txn, struct __db *db, db_pgno_t pgno)
 {
 
     if (txn == NULL || !f_isset(txn->flags, TXN_BULK))
@@ -648,7 +648,7 @@ void __txn_add_fe_watermark(DB_TXN *txn, DB *db, db_pgno_t pgno)
  */
 int __txn_flush_fe_files(DB_TXN *txn)
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     ENV *env = txn->mgrp->env;

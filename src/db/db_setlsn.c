@@ -51,10 +51,10 @@ int __env_lsn_reset_pp(DB_ENV *dbenv, const char *name, uint32_t flags)
  */
 static int __env_lsn_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encrypted)
 {
-    DB *dbp;
+    struct __db *dbp;
     int t_ret, ret;
 
-    /* Create the DB object. */
+    /* Create the struct __db object. */
     ret = __db_create_internal(&dbp, env, 0);
     if (ret != 0)
         return ret;
@@ -64,7 +64,7 @@ static int __env_lsn_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int e
         goto err;
 
     /*
-     * Open the DB file.
+     * Open the struct __db file.
      *
      * !!!
      * Note DB_RDWRMASTER flag, we need to open the master database file

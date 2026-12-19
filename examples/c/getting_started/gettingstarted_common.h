@@ -22,9 +22,9 @@
 #define VENDORDB	"vendorDB.db"
 
 typedef struct stock_dbs {
-    DB *inventory_dbp; /* Database containing inventory information */
-    DB *vendor_dbp;    /* Database containing vendor information */
-    DB *itemname_sdbp; /* Index based on the item name index */
+    struct __db *inventory_dbp; /* Database containing inventory information */
+    struct __db *vendor_dbp;    /* Database containing vendor information */
+    struct __db *itemname_sdbp; /* Index based on the item name index */
 
     char *db_home_dir;             /* Directory containing the database files */
     char *itemname_db_name;  /* Itemname secondary database */
@@ -47,5 +47,5 @@ typedef struct vendor {
 int	databases_close(STOCK_DBS *);
 int	databases_setup(STOCK_DBS *, const char *, FILE *);
 void	initialize_stockdbs(STOCK_DBS *);
-int	open_database(DB **, const char *, const char *, FILE *, int);
+int	open_database(struct __db **, const char *, const char *, FILE *, int);
 void	set_db_filenames(STOCK_DBS *my_stock);

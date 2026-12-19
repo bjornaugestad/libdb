@@ -27,7 +27,7 @@ int __heap_stat(DBC *dbc, void *spp, uint32_t flags)
     DB_LOCK metalock;
     int ret, t_ret, write_meta;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     HEAPMETA *meta = NULL;
@@ -113,7 +113,7 @@ int __heap_stat_print(DBC *dbc, uint32_t flags)
     DB_HEAP_STAT *sp;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     if ((ret = __heap_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)
@@ -153,7 +153,7 @@ int __heap_stat_callback(DBC *dbc, PAGE *h, void *cookie, int *putp)
     HEAPHDR *hdr;
     int i;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_HEAP_STAT *sp = cookie;
     *putp = 0;
 
@@ -199,7 +199,7 @@ int __heap_traverse(DBC *dbc, int (*callback)(DBC *, PAGE *, void *, int *), voi
     PAGE *h;
     int already_put, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     lock_init(&lock);
     db_pgno_t pgno = FIRST_HEAP_DPAGE;

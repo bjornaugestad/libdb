@@ -9,7 +9,7 @@
 /*
  * This file is based on the template file ex_apprec_template.  Note that
  * because ex_apprec_mkdir, like most application-specific recovery functions,
- * does not make use of DB-private structures, it has actually been simplified
+ * does not make use of struct __db-private structures, it has actually been simplified
  * significantly.
  */
 
@@ -54,7 +54,7 @@ ex_apprec_mkdir_recover(dbenv, dbtp, lsnp, op)
          * (Note that we don't have any alignment guarantees, but for
          * a char * this doesn't matter.)
          *
-         * Ignore all errors other than ENOENT;  DB may attempt to undo
+         * Ignore all errors other than ENOENT;  struct __db may attempt to undo
          * or redo operations without knowing whether they have already
          * been done or undone, so we should never assume in a recovery
          * function that the task definitely needs doing or undoing.

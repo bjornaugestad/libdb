@@ -42,10 +42,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-DB **dbp;
+struct __db **dbp;
 int create;
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -63,7 +63,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -118,7 +118,7 @@ static int recover_and_hash(hashp)
 uint64_t *hashp;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBC *dbc;
     DBT key, data;
     uint64_t h = 1469598103934665603ull;

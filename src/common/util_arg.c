@@ -15,7 +15,7 @@
 #if DB_VERSION_MAJOR < 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR < 5
 /*
  * !!!
- * We build this file in old versions of Berkeley DB when we're doing test
+ * We build this file in old versions of Berkeley struct __db when we're doing test
  * runs using the test_micro tool.   Without a prototype in place, we get
  * warnings, and there's no simple workaround.
  */

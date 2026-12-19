@@ -84,7 +84,7 @@ typedef struct dbtcl_event_info {
  * Tcl_FindHashEntry(table, key) and then, once we have the entry, we'd
  * have to do Tcl_GetHashValue(entry) to get the pointer of the structure.
  *
- * I believe the number of simultaneous DB widgets in existence at one time
+ * I believe the number of simultaneous struct __db widgets in existence at one time
  * is not going to be that large (more than several dozen) such that
  * linearly searching the list is not going to impact performance in a
  * noticeable way.  Should performance be impacted due to the size of the
@@ -96,7 +96,7 @@ typedef struct dbtcl_info {
     char *i_name;
     enum INFOTYPE i_type;
     union infop {
-        DB *dbp;
+        struct __db *dbp;
         DBC *dbcp;
         DB_ENV *envp;
         DB_LOCK *lock;
@@ -140,8 +140,8 @@ typedef struct dbtcl_info {
     int i_otherid[MAX_ID];
 
     /* Heap dbs have an associated recno db, and secondary db. */
-    DB *hrdbp;
-    DB *hsdbp;
+    struct __db *hrdbp;
+    struct __db *hsdbp;
 } DBTCL_INFO;
 
 #define i_anyp un.anyp
@@ -189,7 +189,7 @@ extern DBTCL_GLOBAL __dbtcl_global;
  */
 #define NewStringObj(a, b) Tcl_NewStringObj((a), (int)(b))
 
-#define NAME_TO_DB(name) (DB *)_NameToPtr((name))
+#define NAME_TO_DB(name) (struct __db *)_NameToPtr((name))
 #define NAME_TO_DBC(name) (DBC *)_NameToPtr((name))
 #define NAME_TO_ENV(name) (DB_ENV *)_NameToPtr((name))
 #define NAME_TO_LOCK(name) (DB_LOCK *)_NameToPtr((name))
@@ -202,7 +202,7 @@ extern DBTCL_GLOBAL __dbtcl_global;
  * called 'res' that is a Tcl_Obj * in the local function.  This macro also
  * assumes a label "error" to go to in the event of a Tcl error.  For stat
  * functions this will typically go before the "free" function to free the
- * stat structure returned by DB.
+ * stat structure returned by struct __db.
  */
 #define MAKE_STAT_LIST(s, v)                                                                       \
     do {                                                                                           \
@@ -224,7 +224,7 @@ extern DBTCL_GLOBAL __dbtcl_global;
  * function.  This macro also assumes a label "error" to go to
  * in the even of a Tcl error.  For stat functions this will
  * typically go before the "free" function to free the stat structure
- * returned by DB.
+ * returned by struct __db.
  */
 #define MAKE_STAT_LSN(s, lsn)                                                                      \
     do {                                                                                           \
@@ -247,7 +247,7 @@ extern DBTCL_GLOBAL __dbtcl_global;
  * function.  This macro also assumes a label "error" to go to
  * in the even of a Tcl error.  For stat functions this will
  * typically go before the "free" function to free the stat structure
- * returned by DB.
+ * returned by struct __db.
  */
 #define MAKE_STAT_STRLIST(s, s1)                                                                   \
     do {                                                                                           \

@@ -30,7 +30,7 @@
  *
  *	Returns 0 if the item is safe to read; DB_PAGE_NOTFOUND otherwise.
  */
-static int __db_ret_okitem(DB *dbp, PAGE *h, uint32_t indx)
+static int __db_ret_okitem(struct __db *dbp, PAGE *h, uint32_t indx)
 {
     BKEYDATA *bk;
     HEAPHDR *hdr;
@@ -142,7 +142,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
 
     if (f_isset(dbt->flags, DB_DBT_READONLY))
         return 0;
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     /*
      * Validate the on-page item against the (possibly corrupt) page

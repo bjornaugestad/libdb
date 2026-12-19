@@ -204,7 +204,7 @@ int __ham_insdel_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
     int ret = rec_read_ham_insdel(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -300,7 +300,7 @@ int __ham_insdel_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     int ret = rec_read_ham_insdel_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -407,7 +407,7 @@ int __ham_newpage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     int ret = rec_read_ham_newpage(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -551,7 +551,7 @@ int __ham_replace_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void 
     ret = rec_read_ham_replace(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -667,7 +667,7 @@ int __ham_replace_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     ret = rec_read_ham_replace_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -759,7 +759,7 @@ int __ham_splitdata_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     int ret = rec_read_ham_splitdata(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -861,7 +861,7 @@ int __ham_copypage_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     int ret = rec_read_ham_copypage(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -970,7 +970,7 @@ int __ham_metagroup_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, voi
     int ret = rec_read_ham_metagroup(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1192,7 +1192,7 @@ int __ham_contract_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void
     ret = rec_read_ham_contract(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1262,7 +1262,7 @@ int __ham_groupalloc_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     int ret = rec_read_ham_groupalloc(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1392,7 +1392,7 @@ static int __ham_alloc_pages(DBC *dbc, __ham_groupalloc_args *argp, DB_LSN *lsnp
     PAGE *pagep;
     int ret;
 
-    DB *file_dbp = dbc->dbp;
+    struct __db *file_dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = file_dbp->mpf;
     DB_THREAD_INFO *ip = dbc->thread_info;
 
@@ -1436,7 +1436,7 @@ int __ham_changeslot_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     int ret = rec_read_ham_changeslot(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1648,7 +1648,7 @@ int __ham_chgpg_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
     int ret = rec_read_ham_chgpg(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1685,7 +1685,7 @@ int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, 
     int ret = rec_read_ham_metagroup_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;
@@ -1874,7 +1874,7 @@ int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op,
     int ret = rec_read_ham_groupalloc_42(env, &rec,
         info != NULL ? ((DB_TXNHEAD *)info)->td : NULL,
         dbtp->data, &argp);
-    DB *file_dbp = rec.dbp;
+    struct __db *file_dbp = rec.dbp;
     if (ret == DB_DELETED) {
         ret = 0;
         goto done;

@@ -55,7 +55,7 @@ input_load(input_fmt ifmt_arg, unsigned long version_arg)
      * and fetching the last record.
      */
     if ((ret = db->cursor(db, NULL, &cursor, 0)) != 0) {
-        dbenv->err(dbenv, ret, "DB->cursor");
+        dbenv->err(dbenv, ret, "struct __db->cursor");
         return 1;
     }
     memset(&key, 0, sizeof(key));
@@ -64,7 +64,7 @@ input_load(input_fmt ifmt_arg, unsigned long version_arg)
         if (ret == DB_NOTFOUND)
             primary_key = 0;
         else {
-            dbenv->err(dbenv, ret, "DB->cursor: DB_LAST");
+            dbenv->err(dbenv, ret, "struct __db->cursor: DB_LAST");
             return 1;
         }
     else
@@ -131,7 +131,7 @@ input_load(input_fmt ifmt_arg, unsigned long version_arg)
         /* Load the key/data pair into the database. */
         if ((ret = db->put(db, NULL, &key, &data, 0)) != 0) {
             dbenv->err(dbenv, ret,
-                "DB->put: %lu", (unsigned long)primary_key);
+                "struct __db->put: %lu", (unsigned long)primary_key);
             return 1;
         }
     }
@@ -148,7 +148,7 @@ input_load(input_fmt ifmt_arg, unsigned long version_arg)
      * This program isn't transactional, limit the window for corruption.
      */
     if ((ret = db->sync(db, 0)) != 0) {
-        dbenv->err(dbenv, ret, "DB->sync");
+        dbenv->err(dbenv, ret, "struct __db->sync");
         return 1;
     }
 

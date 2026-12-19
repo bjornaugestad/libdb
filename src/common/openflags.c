@@ -12,7 +12,7 @@
 #include "db_int.h"
 
 /*
- *	Convert open(2) flags to DB flags.
+ *	Convert open(2) flags to struct __db flags.
  */
 uint32_t __db_openflags(int oflags)
 {
@@ -27,7 +27,7 @@ uint32_t __db_openflags(int oflags)
 
     /*
      * !!!
-     * Convert POSIX 1003.1 open(2) mode flags to DB flags.  This isn't
+     * Convert POSIX 1003.1 open(2) mode flags to struct __db flags.  This isn't
      * an exact science as few POSIX implementations have a flag value
      * for O_RDONLY, it's simply the lack of a write flag.
      */

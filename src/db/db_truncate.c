@@ -21,12 +21,12 @@
 #include "dbinc/partition.h"
 #include "dbinc/txn.h"
 
-static int __db_cursor_check(DB *);
+static int __db_cursor_check(struct __db *);
 
 /*
- *	DB->truncate pre/post processing.
+ *	struct __db->truncate pre/post processing.
  */
-int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
+int __db_truncate_pp(struct __db *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
@@ -38,10 +38,10 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
 
     /* Check for invalid flags. */
     if (f_isset(dbp->flags, DB_AM_SECONDARY)) {
-        __db_errx(env, DB_STR("0685", "DB->truncate forbidden on secondary indices"));
+        __db_errx(env, DB_STR("0685", "struct __db->truncate forbidden on secondary indices"));
         return EINVAL;
     }
-    ret = __db_fchk(env, "DB->truncate", flags, 0);
+    ret = __db_fchk(env, "struct __db->truncate", flags, 0);
     if (ret != 0)
         return ret;
 
@@ -54,7 +54,7 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
      */
     ret = __db_cursor_check(dbp);
     if (ret != 0) {
-        __db_errx(env, DB_STR("0686", "DB->truncate not permitted with active cursors"));
+        __db_errx(env, DB_STR("0686", "struct __db->truncate not permitted with active cursors"));
         goto err;
     }
 
@@ -74,7 +74,7 @@ int __db_truncate_pp(DB *dbp, DB_TXN *txn, uint32_t *countp, uint32_t flags)
      * replication block so that we cannot race master/client state changes.
      */
     if (DB_IS_READONLY(dbp)) {
-        ret = __db_rdonly(env, "DB->truncate");
+        ret = __db_rdonly(env, "struct __db->truncate");
         goto err;
     }
 
@@ -107,11 +107,11 @@ err:
 }
 
 /*
- *	DB->truncate.
+ *	struct __db->truncate.
  */
-int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
+int __db_truncate(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
 {
-    DB *sdbp;
+    struct __db *sdbp;
     uint32_t scount;
     int ret, t_ret;
 
@@ -144,7 +144,7 @@ int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
     if (ret != 0)
         return ret;
 
-    DEBUG_LWRITE(dbc, txn, "DB->truncate", NULL, NULL, 0);
+    DEBUG_LWRITE(dbc, txn, "struct __db->truncate", NULL, NULL, 0);
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp))
         ret = __part_truncate(dbc, countp);
@@ -166,7 +166,7 @@ int __db_truncate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t *countp)
             break;
         case DB_UNKNOWN:
         default:
-            ret = __db_unknown_type(env, "DB->truncate", dbp->type);
+            ret = __db_unknown_type(env, "struct __db->truncate", dbp->type);
             break;
         }
 
@@ -194,7 +194,7 @@ static int __db_cursor_check_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 /*
  *	See if there are any active cursors on this db.
  */
-static int __db_cursor_check(DB *dbp)
+static int __db_cursor_check(struct __db *dbp)
 {
     uint32_t found;
 

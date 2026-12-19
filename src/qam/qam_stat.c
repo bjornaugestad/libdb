@@ -34,7 +34,7 @@ int __qam_stat(DBC *dbc, void *spp, uint32_t flags)
     db_pgno_t first, last, pgno, pg_ext, stop;
     int ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     lock_init(&lock);
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -187,7 +187,7 @@ int __qam_stat_print(DBC *dbc, uint32_t flags)
     DB_QUEUE_STAT *sp;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     if ((ret = __qam_stat(dbc, &sp, flags_isset(flags, DB_FAST_STAT))) != 0)

@@ -11,9 +11,9 @@
 /*-
  * test/pbt/pbt_put_get.c
  *	End-to-end property test: put/get round-trip on a real in-memory
- *	Berkeley DB B-tree.  Exercises db_create + DB->open (in-memory,
+ *	Berkeley struct __db B-tree.  Exercises db_create + struct __db->open (in-memory,
  *	DB_CREATE, NULL filename -- the idiom from test/micro/source/
- *	b_inmem.c) + DB->put + DB->get across the full stack: btree,
+ *	b_inmem.c) + struct __db->put + struct __db->get across the full stack: btree,
  *	mpool, DBT plumbing.  All symbols are public (db.h) and linked.
  *
  * Property: for any key/value byte strings, storing then fetching the
@@ -31,9 +31,9 @@
 #if defined(PBT_HAVE_HEGEL)
 
 /* Open a fresh in-memory B-tree.  Returns NULL on failure. */
-static DB *open_inmem_btree(void)
+static struct __db *open_inmem_btree(void)
 {
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     if (db_create(&dbp, NULL, 0) != 0)
         return NULL;
     if (dbp->open(dbp, NULL, NULL, NULL, DB_BTREE, DB_CREATE, 0600) != 0) {
@@ -45,7 +45,7 @@ static DB *open_inmem_btree(void)
 
 static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, val, out;
     uint8_t *kbuf, *vbuf;
     size_t klen = 0, vlen = 0;
@@ -87,7 +87,7 @@ static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 /* Absent key -> DB_NOTFOUND, never a spurious hit. */
 static void prop_get_missing_notfound(hegel_test_case *tc, void *u)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, out;
     uint8_t *kbuf;
     size_t klen = 0;

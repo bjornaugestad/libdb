@@ -58,8 +58,8 @@ typedef struct hash_t {
     uint32_t h_ffactor;  /* Fill factor. */
     uint32_t h_nelem;    /* Number of elements. */
                          /* Hash and compare functions. */
-    uint32_t (*h_hash)(DB *, const void *, uint32_t);
-    int (*h_compare)(DB *, const DBT *, const DBT *);
+    uint32_t (*h_hash)(struct __db *, const void *, uint32_t);
+    int (*h_compare)(struct __db *, const DBT *, const DBT *);
 } HASH;
 
 /* Cursor structure definitions. */

@@ -50,7 +50,7 @@ static void mkkey(char *buf, int i)
  * DB_TXN_SERIALIZABLE).  notxn: read outside any transaction.
  * cflags: cursor/get flags (DB_READ_UNCOMMITTED).
  */
-static void pass(DB_ENV *dbenv, DB *dbp, const char *label, int notxn, uint32_t txnflags,
+static void pass(DB_ENV *dbenv, struct __db *dbp, const char *label, int notxn, uint32_t txnflags,
                  uint32_t getflags, int levels)
 {
     DB_LOCK_STAT *ls0, *ls1;
@@ -118,7 +118,7 @@ static void pass(DB_ENV *dbenv, DB *dbp, const char *label, int notxn, uint32_t 
 
 int main(int argc, char *argv[])
 {
-    DB *dbp, *dbmv;
+    struct __db *dbp, *dbmv;
     DB_ENV *dbenv;
     DB_TXN *txn;
     DBT key, data;
@@ -208,7 +208,7 @@ int main(int argc, char *argv[])
     pass(dbenv, dbmv, "MV-plain-txn", 0, 0, 0, mvlevels);
     pass(dbenv, dbmv, "MV-snapshot(SI)", 0, DB_TXN_SNAPSHOT, 0, mvlevels);
     pass(dbenv, dbmv, "MV-serializable(SSI)", 0, DB_TXN_SERIALIZABLE, 0, mvlevels);
-    /* Non-multiversion DB but snapshot txn: MULTIVERSION(dbp) is false. */
+    /* Non-multiversion struct __db but snapshot txn: MULTIVERSION(dbp) is false. */
     pass(dbenv, dbp, "nonMV-snapshot", 0, DB_TXN_SNAPSHOT, 0, levels);
     pass(dbenv, dbp, "nonMV-serializable", 0, DB_TXN_SERIALIZABLE, 0, levels);
 

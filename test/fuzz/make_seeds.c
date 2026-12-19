@@ -31,7 +31,7 @@
 static int make_dbfile(const char *scratch, const char *outpath)
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBT key, val;
     char cmd[512], src[512];
     int i;
@@ -70,7 +70,7 @@ static int make_dbfile(const char *scratch, const char *outpath)
 static int make_logfile(const char *scratch, const char *outpath)
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBT key, val;
     char cmd[512], src[512];
 

@@ -20,7 +20,7 @@
  */
 
 /*
- *	Error when a Berkeley DB build doesn't include the locking subsystem.
+ *	Error when a Berkeley struct __db build doesn't include the locking subsystem.
  */
 static int __db_nolocking(env)
 ENV *env;

@@ -293,13 +293,13 @@ _SetListHeapElem(interp, list, elem1, elem2, e2size)
 /*
  *	This is really analogous to both _SetListElem and
  *	_SetListRecnoElem--it's used for three-DBT lists returned by
- *	DB->pget and DBC->pget().  We'd need a family of four functions
+ *	struct __db->pget and DBC->pget().  We'd need a family of four functions
  *	to handle all the recno/non-recno cases, however, so we make
  *	this a little more aware of the internals and do the logic inside.
  *
  *	XXX
  *	One of these days all these functions should probably be cleaned up
- *	to eliminate redundancy and bring them into the standard DB
+ *	to eliminate redundancy and bring them into the standard struct __db
  *	function namespace.
  */
 int
@@ -348,7 +348,7 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
     uint32_t flag;
     DBC *dbc;
 {
-    DB *hsdbp;
+    struct __db *hsdbp;
     DB_TXN *txn;
     DBT hkey, rkey, rdata;
     DBTCL_INFO *dbcip;
@@ -465,7 +465,7 @@ _ReturnSetup(interp, ret, ok, errmsg)
         return (_ErrorSetup(interp, ret, errmsg));
 
     /*
-     * We either have success or a DB error.  If a DB error, set up the
+     * We either have success or a struct __db error.  If a struct __db error, set up the
      * string.  We return an error if not one of the errors we catch.
      * If anyone wants to reset the result to return anything different,
      * then the calling function is responsible for doing so via
@@ -743,7 +743,7 @@ _GetFlagsList(interp, flags, fnp)
     newlist = Tcl_NewObj();
 
     /*
-     * If the Berkeley DB library wasn't compiled with statistics, then
+     * If the Berkeley struct __db library wasn't compiled with statistics, then
      * we may get a NULL reference.
      */
     if (fnp == NULL)

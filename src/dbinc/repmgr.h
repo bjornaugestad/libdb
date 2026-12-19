@@ -107,7 +107,7 @@ typedef struct __repmgr_runnable REPMGR_RUNNABLE;
 struct __repmgr_site;
 typedef struct __repmgr_site REPMGR_SITE;
 
-/* Current Group Membership DB format ID. */
+/* Current Group Membership struct __db format ID. */
 #define REPMGR_GMDB_FMT_VERSION 1
 
 typedef int socket_t;
@@ -726,7 +726,7 @@ typedef struct {
  * Most of the code in repmgr runs while holding repmgr's main mutex, which
  * resides in db_rep->mutex.  This mutex is owned by a single repmgr process,
  * and serializes access to the (large) critical sections among threads in the
- * process.  Unlike many other mutexes in DB, it is specifically coded as either
+ * process.  Unlike many other mutexes in struct __db, it is specifically coded as either
  * a POSIX threads mutex or a Win32 mutex.  Note that although it's a large
  * fraction of the code, it's a tiny fraction of the time: repmgr spends most of
  * its time in a call to select(), and as well a bit in calls into the Base

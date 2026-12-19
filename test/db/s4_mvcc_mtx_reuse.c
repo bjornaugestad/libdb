@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
     printf("VERDICT s4_mvcc_mtx_reuse SKIP built without statistics\n");
     return 0;
 #else
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     DB_MUTEX_STAT *msp;
     DB_TXN *txn;

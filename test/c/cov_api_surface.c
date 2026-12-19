@@ -17,7 +17,7 @@
  * See the file LICENSE for redistribution information.
  *
  * cov_api_surface.c --
- *	A direct driver for the DB_ENV / DB / DBC / DB_TXN / DB_MPOOLFILE
+ *	A direct driver for the DB_ENV / struct __db / DBC / DB_TXN / DB_MPOOLFILE
  *	*getter* + *callback-setter* surface, and the argument-validation
  *	branches of the corresponding setters.
  *
@@ -137,7 +137,7 @@ int opcode, percent;
     feedback_calls++;
 }
 
-static void my_db_feedback(dbp, opcode, percent) DB *dbp;
+static void my_db_feedback(dbp, opcode, percent) struct __db *dbp;
 int opcode, percent;
 {
     feedback_calls++;
@@ -205,7 +205,7 @@ void *info;
 }
 
 static int my_append_recno(dbp, data, recno)
-DB *dbp;
+struct __db *dbp;
 DBT *data;
 db_recno_t recno;
 {
@@ -214,7 +214,7 @@ db_recno_t recno;
 }
 
 static int my_dup_compare(dbp, a, b)
-DB *dbp;
+struct __db *dbp;
 const DBT *a, *b;
 {
     size_t len;
@@ -680,35 +680,35 @@ static void env_getters_post_open(dbenv) DB_ENV *dbenv;
 }
 
 /*
- *	The DB handle getter surface.  __db_get_mpf, __db_get_transactional,
+ *	The struct __db handle getter surface.  __db_get_mpf, __db_get_transactional,
  *	__db_get_priority, __db_get_dup_compare, __db_get_encrypt_flags,
  *	__db_get_assoc_flags, __db_get_append_recno, __db_get_feedback,
- *	__db_get_create_dir and the DB-level err/msg getters
+ *	__db_get_create_dir and the struct __db-level err/msg getters
  *	are all never called by the Tcl suite.
  */
 static void db_getters(dbenv) DB_ENV *dbenv;
 {
-    DB *dbp, *sdbp;
+    struct __db *dbp, *sdbp;
     DBC *dbc;
     DB_MPOOLFILE *mpf;
     DBT key, data;
     DB_CACHE_PRIORITY prio;
-    void (*fb)(DB *, int, int);
-    int (*ar)(DB *, DBT *, db_recno_t);
-    int (*dc)(DB *, const DBT *, const DBT *);
+    void (*fb)(struct __db *, int, int);
+    int (*ar)(struct __db *, DBT *, db_recno_t);
+    int (*dc)(struct __db *, const DBT *, const DBT *);
     FILE *fp;
     const char *cp;
     uint32_t a;
     int ret;
     DBTYPE type;
 
-    /* ---- 1. A recno DB: set_append_recno only applies to recno. */
+    /* ---- 1. A recno struct __db: set_append_recno only applies to recno. */
     CHK_OK(db_create(&dbp, dbenv, 0));
     /* __db_set_feedback + __db_get_feedback. */
     CHK_OK(dbp->set_feedback(dbp, my_db_feedback));
     fb = NULL;
     CHK_OK(dbp->get_feedback(dbp, &fb));
-    CHK_TRUE(fb == my_db_feedback, "DB get_feedback");
+    CHK_TRUE(fb == my_db_feedback, "struct __db get_feedback");
     /* __db_set_paniccall. */
     CHK_OK(dbp->set_paniccall(dbp, my_panic));
     /* __db_set_append_recno + __db_get_append_recno. */
@@ -716,7 +716,7 @@ static void db_getters(dbenv) DB_ENV *dbenv;
     ar = NULL;
     CHK_OK(dbp->get_append_recno(dbp, &ar));
     CHK_TRUE(ar == my_append_recno, "get_append_recno");
-    /* The DB-level err/msg call + file getters. */
+    /* The struct __db-level err/msg call + file getters. */
     dbp->set_errcall(dbp, my_errcall);
     dbp->set_msgcall(dbp, my_msgcall);
     dbp->set_errcall(dbp, NULL);
@@ -724,16 +724,16 @@ static void db_getters(dbenv) DB_ENV *dbenv;
     dbp->set_errfile(dbp, NULL);
     fp = (FILE *)1;
     dbp->get_errfile(dbp, &fp);
-    CHK_TRUE(fp == NULL, "DB get_errfile");
+    CHK_TRUE(fp == NULL, "struct __db get_errfile");
     dbp->set_msgfile(dbp, NULL);
     fp = (FILE *)1;
     dbp->get_msgfile(dbp, &fp);
-    CHK_TRUE(fp == NULL, "DB get_msgfile");
+    CHK_TRUE(fp == NULL, "struct __db get_msgfile");
     dbp->set_errpfx(dbp, "cov_db");
     cp = NULL;
     dbp->get_errpfx(dbp, &cp);
-    CHK_TRUE(cp != NULL, "DB get_errpfx");
-    /* __dbh_err + __dbh_errx: the DB-level error emitters. */
+    CHK_TRUE(cp != NULL, "struct __db get_errpfx");
+    /* __dbh_err + __dbh_errx: the struct __db-level error emitters. */
     dbp->err(dbp, EINVAL, "cov_api_surface: expected err() %d", 1);
     dbp->errx(dbp, "cov_api_surface: expected errx() %d", 2);
     checks += 2;
@@ -831,13 +831,13 @@ static void db_getters(dbenv) DB_ENV *dbenv;
     CHK_OK(dbp->set_pagesize(dbp, 2048));
     CHK_OK(dbp->get_pagesize(dbp, &a));
     CHK_EQ(a, 2048, "get_pagesize");
-    /* With an env, the DB-level cachesize setter is refused. */
+    /* With an env, the struct __db-level cachesize setter is refused. */
     CHK_FAILS(dbp->set_cachesize(dbp, 0, 262144, 1));
     CHK_OK(dbp->open(dbp, NULL, "cov_dup.db", NULL, DB_BTREE, DB_CREATE, 0600));
     CHK_OK(dbp->get_flags(dbp, &a));
     CHK_TRUE((a & DB_DUP) != 0, "get_flags DB_DUP");
     CHK_OK(dbp->get_open_flags(dbp, &a));
-    CHK_TRUE((a & DB_CREATE) != 0, "DB get_open_flags");
+    CHK_TRUE((a & DB_CREATE) != 0, "struct __db get_open_flags");
     /*
      * __db_set_lk_exclusive: request (and then not require) an exclusive
      * database lock.  Never called; it is a handle-flag setter that must
@@ -877,8 +877,8 @@ static void db_getters(dbenv) DB_ENV *dbenv;
 }
 
 /*
- *	The DB-handle getters that are only reachable on a STANDALONE handle
- *	(db_create(&dbp, NULL, 0) -- no environment).  The DB-level
+ *	The struct __db-handle getters that are only reachable on a STANDALONE handle
+ *	(db_create(&dbp, NULL, 0) -- no environment).  The struct __db-level
  *	set_cachesize is rejected when the handle belongs to an env, so
  *	its accepting arm needs a
  *	standalone handle.  This is the classic "embed a single db file with no
@@ -887,7 +887,7 @@ static void db_getters(dbenv) DB_ENV *dbenv;
  */
 static void db_getters_standalone()
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     uint32_t g, b;
     int nc, i;
@@ -896,10 +896,10 @@ static void db_getters_standalone()
     CHK_OK(db_create(&dbp, NULL, 0));
     dbp->set_errfile(dbp, NULL);
 
-    /* The DB-level cache: set + get, also only legal standalone. */
+    /* The struct __db-level cache: set + get, also only legal standalone. */
     CHK_OK(dbp->set_cachesize(dbp, 0, 262144, 1));
     CHK_OK(dbp->get_cachesize(dbp, &g, &b, &nc));
-    CHK_TRUE(b >= 262144 || g > 0, "standalone DB get_cachesize");
+    CHK_TRUE(b >= 262144 || g > 0, "standalone struct __db get_cachesize");
 
     CHK_OK(dbp->set_pagesize(dbp, 1024));
     CHK_OK(
@@ -958,7 +958,7 @@ static void db_getters_standalone()
  */
 static void txn_getters(dbenv) DB_ENV *dbenv;
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_TXN *txn, *child;
     DB_TXN_TOKEN token;
     DBT key, data;
@@ -1030,7 +1030,7 @@ static void txn_getters(dbenv) DB_ENV *dbenv;
  */
 static void err_helpers(dbenv) DB_ENV *dbenv;
 {
-    DB *dbp;
+    struct __db *dbp;
 
     /* __db_errcall / __db_errfile via the public emitters. */
     dbenv->err(dbenv, EINVAL, "cov_api_surface: expected env err()");
@@ -1052,7 +1052,7 @@ static void err_helpers(dbenv) DB_ENV *dbenv;
 
 /*
  *	An env WITHOUT DB_INIT_TXN: __db_not_txn_env and the "operation
- *	requires transactions" rejection arms.  Also drives DB->cds_group
+ *	requires transactions" rejection arms.  Also drives struct __db->cds_group
  *	(db_cds.c, 8 never-called functions) which needs DB_INIT_CDB.
  */
 static void no_txn_env()
@@ -1100,7 +1100,7 @@ static void no_txn_env()
 static void cds_group()
 {
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     DB_TXN *cds;
     DBT key, data;
     const char *name;
@@ -1193,7 +1193,7 @@ char *argv[];
     (void)signal(SIGALRM, on_alarm);
     (void)alarm(ALARM_SECS);
 
-    printf("cov_api_surface: DB_ENV/DB/DBC/DB_TXN getter + callback "
+    printf("cov_api_surface: DB_ENV/struct __db/DBC/DB_TXN getter + callback "
            "surface\n");
 
     clean_home();
@@ -1217,7 +1217,7 @@ char *argv[];
     printf("3. DB_ENV getters after open + illegal-after-open setters\n");
     env_getters_post_open(dbenv);
 
-    printf("4. DB / DBC / DB_MPOOLFILE getters\n");
+    printf("4. struct __db / DBC / DB_MPOOLFILE getters\n");
     db_getters(dbenv);
 
     printf("5. DB_TXN getters + commit tokens\n");
@@ -1228,7 +1228,7 @@ char *argv[];
 
     CHK_OK(dbenv->close(dbenv, 0));
 
-    printf("7. standalone DB handle (no env): allocator + cache\n");
+    printf("7. standalone struct __db handle (no env): allocator + cache\n");
     db_getters_standalone();
 
     printf("8. env without DB_INIT_TXN\n");

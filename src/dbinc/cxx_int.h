@@ -44,7 +44,7 @@
         return (val->get_const_##_WRAPPED_TYPE());                                                 \
     }
 
-WRAPPED_CLASS(Db, DbImp, DB)
+WRAPPED_CLASS(Db, DbImp, struct __db)
 WRAPPED_CLASS(DbChannel, DbChannelImp, DB_CHANNEL)
 WRAPPED_CLASS(DbEnv, DbEnvImp, DB_ENV)
 WRAPPED_CLASS(DbMpoolFile, DbMpoolFileImp, DB_MPOOLFILE)

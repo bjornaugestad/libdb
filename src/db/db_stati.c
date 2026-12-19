@@ -25,9 +25,9 @@
 #ifdef HAVE_STATISTICS
 
 /*
- *	Check DB->stat arguments.
+ *	Check struct __db->stat arguments.
  */
-static int __db_stat_arg(DB *dbp, uint32_t flags)
+static int __db_stat_arg(struct __db *dbp, uint32_t flags)
 {
 
     ENV *env = dbp->env;
@@ -39,16 +39,16 @@ static int __db_stat_arg(DB *dbp, uint32_t flags)
     case DB_FAST_STAT:
         break;
     default:
-        return (__db_ferr(env, "DB->stat", 0));
+        return (__db_ferr(env, "struct __db->stat", 0));
     }
 
     return 0;
 }
 
 /*
- *	DB->stat.
+ *	struct __db->stat.
  */
-static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32_t flags)
+static int __db_stat(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32_t flags)
 {
     DBC *dbc;
     int ret, t_ret;
@@ -60,7 +60,7 @@ static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32
                            flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED))) != 0)
         return ret;
 
-    DEBUG_LWRITE(dbc, NULL, "DB->stat", NULL, NULL, flags);
+    DEBUG_LWRITE(dbc, NULL, "struct __db->stat", NULL, NULL, flags);
     flags_clear(&flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED);
 #ifdef HAVE_PARTITION
     if (DB_IS_PARTITIONED(dbp))
@@ -83,7 +83,7 @@ static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32
             break;
         case DB_UNKNOWN:
         default:
-            ret = (__db_unknown_type(env, "DB->stat", dbp->type));
+            ret = (__db_unknown_type(env, "struct __db->stat", dbp->type));
             break;
         }
 
@@ -94,16 +94,16 @@ static int __db_stat(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, void *spp, uint32
 }
 
 /*
- *	DB->stat pre/post processing.
+ *	struct __db->stat pre/post processing.
  */
-int __db_stat_pp(DB *dbp, DB_TXN *txn, void *spp, uint32_t flags)
+int __db_stat_pp(struct __db *dbp, DB_TXN *txn, void *spp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->stat");
 
     ret = __db_stat_arg(dbp, flags);
     if (ret != 0)
@@ -132,22 +132,22 @@ err:
 
 
 /*
- *	DB->stat_print pre/post processing.
+ *	struct __db->stat_print pre/post processing.
  */
-int __db_stat_print_pp(DB *dbp, uint32_t flags)
+int __db_stat_print_pp(struct __db *dbp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->stat_print");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->stat_print");
 
     /*
      * !!!
      * The actual argument checking is simple, do it inline.
      */
-    if ((ret = __db_fchk(env, "DB->stat_print", flags, DB_FAST_STAT | DB_STAT_ALL)) != 0)
+    if ((ret = __db_fchk(env, "struct __db->stat_print", flags, DB_FAST_STAT | DB_STAT_ALL)) != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -188,7 +188,7 @@ static int __db_print_citem(DBC *dbc)
                             {DBC_WRITER, "DBC_WRITER"},
                             {0, NULL}};
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DBC_INTERNAL *cp = dbc->internal;
 
@@ -233,7 +233,7 @@ static int __db_print_citem(DBC *dbc)
 /*
  *	Display the cursor active and free queues.
  */
-static int __db_print_cursor(DB *dbp)
+static int __db_print_cursor(struct __db *dbp)
 {
     DBC *dbc;
     uint32_t cq_i;
@@ -242,7 +242,7 @@ static int __db_print_cursor(DB *dbp)
     ENV *env = dbp->env;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    __db_msg(env, "DB handle cursors:");
+    __db_msg(env, "struct __db handle cursors:");
 
     ret = 0;
     __db_msg(env, "Active queue:");
@@ -285,9 +285,9 @@ static int __db_print_cursor(DB *dbp)
 
 
 /*
- *	Display debugging DB handle statistics.
+ *	Display debugging struct __db handle statistics.
  */
-static int __db_print_all(DB *dbp, uint32_t flags)
+static int __db_print_all(struct __db *dbp, uint32_t flags)
 {
     static const FN fn[] = {{DB_AM_CHKSUM, "DB_AM_CHKSUM"},
                             {DB_AM_COMPENSATE, "DB_AM_COMPENSATE"},
@@ -325,7 +325,7 @@ static int __db_print_all(DB *dbp, uint32_t flags)
     env = dbp->env;
 
     __db_msg(env, "%s", DB_GLOBAL(gl_db_line));
-    __db_msg(env, "DB handle information:");
+    __db_msg(env, "struct __db handle information:");
     STAT_ULONG("Page size", dbp->pgsize);
     STAT_ISSET("Append recno", dbp->db_append_recno);
     STAT_ISSET("Feedback", dbp->db_feedback);
@@ -376,9 +376,9 @@ static int __db_print_all(DB *dbp, uint32_t flags)
 
 
 /*
- *	Display default DB handle statistics.
+ *	Display default struct __db handle statistics.
  */
-static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
+static int __db_print_stats(struct __db *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
     DBC *dbc;
     int ret, t_ret;
@@ -389,7 +389,7 @@ static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         return ret;
 
-    DEBUG_LWRITE(dbc, NULL, "DB->stat_print", NULL, NULL, 0);
+    DEBUG_LWRITE(dbc, NULL, "struct __db->stat_print", NULL, NULL, 0);
 
     switch (dbp->type) {
     case DB_BTREE:
@@ -407,7 +407,7 @@ static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
         break;
     case DB_UNKNOWN:
     default:
-        ret = (__db_unknown_type(env, "DB->stat_print", dbp->type));
+        ret = (__db_unknown_type(env, "struct __db->stat_print", dbp->type));
         break;
     }
 
@@ -419,9 +419,9 @@ static int __db_print_stats(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 
 
 /*
- *	DB->stat_print.
+ *	struct __db->stat_print.
  */
-int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
+int __db_stat_print(struct __db *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 {
     time_t now;
     int ret;
@@ -447,7 +447,7 @@ int __db_stat_print(DB *dbp, DB_THREAD_INFO *ip, uint32_t flags)
 #else /* !HAVE_STATISTICS */
 
 int __db_stat_pp(dbp, txn, spp, flags)
-DB *dbp;
+struct __db *dbp;
 DB_TXN *txn;
 void *spp;
 uint32_t flags;
@@ -456,7 +456,7 @@ uint32_t flags;
 }
 
 int __db_stat_print_pp(dbp, flags)
-DB *dbp;
+struct __db *dbp;
 uint32_t flags;
 {
     return (__db_stat_not_built(dbp->env));

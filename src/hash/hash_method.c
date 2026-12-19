@@ -15,17 +15,17 @@
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
 
-static int __ham_set_h_ffactor(DB *, uint32_t);
-static int __ham_get_h_hash(DB *, uint32_t (**)(DB *, const void *, uint32_t));
-static int __ham_set_h_hash(DB *, uint32_t (*)(DB *, const void *, uint32_t));
-static int __ham_set_h_nelem(DB *, uint32_t);
+static int __ham_set_h_ffactor(struct __db *, uint32_t);
+static int __ham_get_h_hash(struct __db *, uint32_t (**)(struct __db *, const void *, uint32_t));
+static int __ham_set_h_hash(struct __db *, uint32_t (*)(struct __db *, const void *, uint32_t));
+static int __ham_set_h_nelem(struct __db *, uint32_t);
 
-static int __ham_get_h_compare(DB *, int (**)(DB *, const DBT *, const DBT *));
+static int __ham_get_h_compare(struct __db *, int (**)(struct __db *, const DBT *, const DBT *));
 
 /*
- *	Hash specific initialization of the DB structure.
+ *	Hash specific initialization of the struct __db structure.
  */
-int __ham_db_create(DB *dbp)
+int __ham_db_create(struct __db *dbp)
 {
     int ret;
 
@@ -52,7 +52,7 @@ int __ham_db_create(DB *dbp)
     return 0;
 }
 
-int __ham_db_close(DB *dbp)
+int __ham_db_close(struct __db *dbp)
 {
     if (dbp->h_internal == NULL)
         return 0;
@@ -61,7 +61,7 @@ int __ham_db_close(DB *dbp)
     return 0;
 }
 
-int __ham_get_h_ffactor(DB *dbp, uint32_t *h_ffactorp)
+int __ham_get_h_ffactor(struct __db *dbp, uint32_t *h_ffactorp)
 {
 
     HASH *hashp = dbp->h_internal;
@@ -72,10 +72,10 @@ int __ham_get_h_ffactor(DB *dbp, uint32_t *h_ffactorp)
 /*
  *	Set the fill factor.
  */
-static int __ham_set_h_ffactor(DB *dbp, uint32_t h_ffactor)
+static int __ham_set_h_ffactor(struct __db *dbp, uint32_t h_ffactor)
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_ffactor");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_h_ffactor");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
     HASH *hashp = dbp->h_internal;
@@ -86,7 +86,7 @@ static int __ham_set_h_ffactor(DB *dbp, uint32_t h_ffactor)
 /*
  *	Get the hash function.
  */
-static int __ham_get_h_hash(DB *dbp, uint32_t (**funcp)(DB *, const void *, uint32_t))
+static int __ham_get_h_hash(struct __db *dbp, uint32_t (**funcp)(struct __db *, const void *, uint32_t))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
@@ -100,10 +100,10 @@ static int __ham_get_h_hash(DB *dbp, uint32_t (**funcp)(DB *, const void *, uint
 /*
  *	Set the hash function.
  */
-static int __ham_set_h_hash(DB *dbp, uint32_t (*func)(DB *, const void *, uint32_t))
+static int __ham_set_h_hash(struct __db *dbp, uint32_t (*func)(struct __db *, const void *, uint32_t))
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_hash");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_h_hash");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
     HASH *hashp = dbp->h_internal;
@@ -114,7 +114,7 @@ static int __ham_set_h_hash(DB *dbp, uint32_t (*func)(DB *, const void *, uint32
 /*
  *	Get the comparison function.
  */
-static int __ham_get_h_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
+static int __ham_get_h_compare(struct __db *dbp, int (**funcp)(struct __db *, const DBT *, const DBT *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
@@ -129,10 +129,10 @@ static int __ham_get_h_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const D
 /*
  *	Set the comparison function.
  */
-int __ham_set_h_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
+int __ham_set_h_compare(struct __db *dbp, int (*func)(struct __db *, const DBT *, const DBT *))
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_compare");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_h_compare");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
     HASH *t = dbp->h_internal;
@@ -142,7 +142,7 @@ int __ham_set_h_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
     return 0;
 }
 
-int __ham_get_h_nelem(DB *dbp, uint32_t *h_nelemp)
+int __ham_get_h_nelem(struct __db *dbp, uint32_t *h_nelemp)
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
@@ -155,10 +155,10 @@ int __ham_get_h_nelem(DB *dbp, uint32_t *h_nelemp)
 /*
  *	Set the table size.
  */
-static int __ham_set_h_nelem(DB *dbp, uint32_t h_nelem)
+static int __ham_set_h_nelem(struct __db *dbp, uint32_t h_nelem)
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_h_nelem");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_h_nelem");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
 
     HASH *hashp = dbp->h_internal;
@@ -167,9 +167,9 @@ static int __ham_set_h_nelem(DB *dbp, uint32_t h_nelem)
 }
 
 /*
- *	Copy the configuration of one DB handle to another.
+ *	Copy the configuration of one struct __db handle to another.
  */
-void __ham_copy_config(DB *src, DB *dst, uint32_t nparts)
+void __ham_copy_config(struct __db *src, struct __db *dst, uint32_t nparts)
 {
 
     HASH *s = src->h_internal;

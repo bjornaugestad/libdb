@@ -28,7 +28,7 @@
  *	recovery to completion and asserts:
  *	  - every committed txn is present with its exact value;
  *	  - the uncommitted tail (undone) is absent;
- *	  - the DB verifies clean.
+ *	  - the struct __db verifies clean.
  *	Repeated for a few mid-pass points; the committed set must match a
  *	seed-derived reference regardless of where the redo was interrupted.
  *
@@ -62,10 +62,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-DB **dbp;
+struct __db **dbp;
 int create;
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -84,7 +84,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -153,7 +153,7 @@ uint64_t seed;
 int *seenp;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, present = 0, bad = 0;
@@ -188,7 +188,7 @@ int *seenp;
 
     /* Verify the tree structure. */
     {
-        DB *vdb;
+        struct __db *vdb;
         int vret;
         if (db_create(&vdb, env, 0) == 0) {
             vret = vdb->verify(vdb, DBFILE, NULL, NULL, 0);
@@ -277,7 +277,7 @@ char *argv[];
             fprintf(stderr,
                     "test_sim_recovery_redo_crash: FAIL -- "
                     "after a crash mid-recovery at op %lu the recovered "
-                    "DB is WRONG (present=%d/%d, seed 0x%llx) -- redo "
+                    "struct __db is WRONG (present=%d/%d, seed 0x%llx) -- redo "
                     "not idempotent OR committed txn lost\n",
                     c, seen, NCOMMIT, (unsigned long long)seed);
             return EXIT_FAILURE;

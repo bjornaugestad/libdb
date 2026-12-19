@@ -52,7 +52,7 @@ char *kbuf, *vbuf;
 
 /* Secondary key = the leading "%08x" token of the primary value. */
 static int getsec(secondary, pkey, pdata, skey)
-DB *secondary;
+struct __db *secondary;
 const DBT *pkey, *pdata;
 DBT *skey;
 {
@@ -66,10 +66,10 @@ DBT *skey;
 
 static int open_dbs(env, prip, secp, create)
 DB_ENV *env;
-DB **prip, **secp;
+struct __db **prip, **secp;
 int create;
 {
-    DB *pri, *sec;
+    struct __db *pri, *sec;
     int ret;
 
     if ((ret = db_create(&pri, env, 0)) != 0)
@@ -101,7 +101,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *pri, *sec;
+    struct __db *pri, *sec;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[40];
@@ -145,7 +145,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x5EC0;
     DB_ENV *env;
-    DB *pri, *sec;
+    struct __db *pri, *sec;
     DBT skey, pkey, pdata;
     char kbuf[32], vbuf[40];
     int i, ret, missing_pri = 0, missing_sec = 0;

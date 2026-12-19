@@ -38,7 +38,7 @@ static int __log_fill(DB_LOG *, DB_LSN *, void *, uint32_t);
 static int __log_flush_commit(ENV *, const DB_LSN *, uint32_t);
 static int __log_newfh(DB_LOG *, int);
 static int __log_put_next __P((ENV *, DB_LSN *, const DBT *, HDR *, DB_LSN *));
-static int __log_put_record_int __P((ENV *, DB *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t,
+static int __log_put_record_int __P((ENV *, struct __db *, DB_TXN *, DB_LSN *, uint32_t, uint32_t, uint32_t,
                                      uint32_t, DB_LOG_RECSPEC *, va_list));
 static int __log_putr __P((DB_LOG *, DB_LSN *, const DBT *, uint32_t, HDR *));
 static int __log_write(DB_LOG *, void *, uint32_t);
@@ -1302,7 +1302,7 @@ static int __log_fill(DB_LOG *dblp, DB_LSN *lsn, void *addr, uint32_t len)
  * satisfies none of them: `addr' is either the region log buffer or a caller's
  * record, `lp->w_off' is a byte-granular append frontier, and `len' is an
  * arbitrary record length.  That is defect P3 -- under DB_LOG_DIRECT the first
- * transactional DB->open failed EINVAL on a 1-byte and then a 131-byte write.
+ * transactional struct __db->open failed EINVAL on a 1-byte and then a 131-byte write.
  *
  * We restage each write into a block-aligned window:
  *
@@ -1771,7 +1771,7 @@ static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
 /*
  *	DB_ENV->log_put_record pre/post processing.
  */
-int __log_put_record_pp(DB_ENV *dbenv, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+int __log_put_record_pp(DB_ENV *dbenv, struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                         uint32_t rectype, uint32_t has_data, uint32_t size, DB_LOG_RECSPEC *spec,
                         ...)
 {
@@ -1810,7 +1810,7 @@ int __log_put_record_pp(DB_ENV *dbenv, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, 
     return ret;
 }
 
-int __log_put_record(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+int __log_put_record(ENV *env, struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                      uint32_t rectype, uint32_t has_data, uint32_t size, DB_LOG_RECSPEC *spec, ...)
 {
     va_list argp;
@@ -1822,7 +1822,7 @@ int __log_put_record(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t
     return ret;
 }
 
-static int __log_put_record_int(ENV *env, DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static int __log_put_record_int(ENV *env, struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                 uint32_t rectype, uint32_t has_data, uint32_t size,
                                 DB_LOG_RECSPEC *spec, va_list argp)
 {

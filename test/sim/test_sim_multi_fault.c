@@ -59,10 +59,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-DB **dbp;
+struct __db **dbp;
 int create;
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -86,7 +86,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -96,7 +96,7 @@ uint64_t seed;
     __db_sim_activate(seed);
     __db_sim_wb_enable(1);
     /* Latency on from the start (a slow disk, always graceful).  ENOSPC
-     * is armed AFTER the DB is created + a durable prefix is written (so
+     * is armed AFTER the struct __db is created + a durable prefix is written (so
      * the create/meta writes are not failed), modelling a disk that fills
      * mid-workload. */
     __db_sim_io_faults_enable(1000, 30000, 0); /* 1-30us latency */
@@ -164,7 +164,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x33FA;
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     unsigned char committed[NCOMMIT];

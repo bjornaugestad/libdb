@@ -165,7 +165,7 @@
 #define SSI_MIN_SPREAD 8
 
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 static int hotkeys; /* size of the contiguous hot key set */
 static uint32_t iso_level = DB_TXN_SERIALIZABLE;
 static const char *iso_level_name = "serializable";
@@ -753,7 +753,7 @@ static int parse_knobs(void)
 }
 
 /*
- * Measure records-per-leaf EMPIRICALLY rather than assuming ~3: DB->stat gives
+ * Measure records-per-leaf EMPIRICALLY rather than assuming ~3: struct __db->stat gives
  * bt_ndata (data items) and bt_leaf_pg (leaf pages), and their ratio is the
  * granularity x-axis every false-abort number is plotted against.
  */

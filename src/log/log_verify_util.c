@@ -62,23 +62,23 @@
         }                                                                                          \
     } while (0)
 
-typedef int (*btcmp_funct)(DB *, const DBT *, const DBT *);
-typedef int (*dupcmp_funct)(DB *, const DBT *, const DBT *);
+typedef int (*btcmp_funct)(struct __db *, const DBT *, const DBT *);
+typedef int (*dupcmp_funct)(struct __db *, const DBT *, const DBT *);
 
 static int __lv_add_recycle_handler __P((DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, void *));
 static size_t __lv_dbt_arrsz(const DBT *, uint32_t);
-static int __lv_fidpgno_cmp(DB *, const DBT *, const DBT *);
-static int __lv_i32_cmp(DB *, const DBT *, const DBT *);
-static int __lv_lsn_cmp(DB *, const DBT *, const DBT *);
-static int __lv_open_db __P((DB_ENV *, DB **, DB_THREAD_INFO *, const char *, int, btcmp_funct,
+static int __lv_fidpgno_cmp(struct __db *, const DBT *, const DBT *);
+static int __lv_i32_cmp(struct __db *, const DBT *, const DBT *);
+static int __lv_lsn_cmp(struct __db *, const DBT *, const DBT *);
+static int __lv_open_db __P((DB_ENV *, struct __db **, DB_THREAD_INFO *, const char *, int, btcmp_funct,
                              uint32_t, dupcmp_funct));
 static int __lv_pack_txn_vrfy_info __P((const VRFY_TXN_INFO *, DBT *, DBT *data));
-static int __lv_seccbk_fname(DB *, const DBT *, const DBT *, DBT *);
-static int __lv_seccbk_lsn(DB *, const DBT *, const DBT *, DBT *);
-static int __lv_seccbk_txnpg(DB *, const DBT *, const DBT *, DBT *);
+static int __lv_seccbk_fname(struct __db *, const DBT *, const DBT *, DBT *);
+static int __lv_seccbk_lsn(struct __db *, const DBT *, const DBT *, DBT *);
+static int __lv_seccbk_txnpg(struct __db *, const DBT *, const DBT *, DBT *);
 static void __lv_setup_logtype_names(DB_LOG_VRFY_INFO *lvinfo);
-static int __lv_txnrgns_lsn_cmp(DB *, const DBT *, const DBT *);
-static int __lv_ui32_cmp(DB *, const DBT *, const DBT *);
+static int __lv_txnrgns_lsn_cmp(struct __db *, const DBT *, const DBT *);
+static int __lv_ui32_cmp(struct __db *, const DBT *, const DBT *);
 static int __lv_unpack_txn_vrfy_info(VRFY_TXN_INFO **, const DBT *);
 static int __lv_unpack_filereg(const DBT *, VRFY_FILEREG_INFO **);
 
@@ -219,7 +219,7 @@ err:
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
-static int __lv_seccbk_fname(DB *secdb, const DBT *key __attribute__((unused)), const DBT *data,
+static int __lv_seccbk_fname(struct __db *secdb, const DBT *key __attribute__((unused)), const DBT *data,
     DBT *result)
 {
     int ret, tret;
@@ -251,7 +251,7 @@ out:
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->txnpg. */
-static int __lv_seccbk_txnpg(DB *secdb __attribute__((unused)),
+static int __lv_seccbk_txnpg(struct __db *secdb __attribute__((unused)),
     const DBT *key __attribute__((unused)), const DBT *data, DBT *result)
 {
     /* Txnid is the secondary key, and it's all the data dbt has. */
@@ -262,7 +262,7 @@ static int __lv_seccbk_txnpg(DB *secdb __attribute__((unused)),
 }
 
 /* Secondary index callback function for DB_LOG_VRFY_INFO->timelsn. */
-static int __lv_seccbk_lsn(DB *secdb __attribute__((unused)),
+static int __lv_seccbk_lsn(struct __db *secdb __attribute__((unused)),
     const DBT *key __attribute__((unused)), const DBT *data, DBT *result)
 {
 
@@ -278,12 +278,12 @@ static int __lv_seccbk_lsn(DB *secdb __attribute__((unused)),
  * Open a BTREE database handle, optionally set the btree compare function
  * and flags if any.
  */
-static int __lv_open_db(DB_ENV *dbenv, DB **dbpp, DB_THREAD_INFO *ip, const char *name, int inmem,
+static int __lv_open_db(DB_ENV *dbenv, struct __db **dbpp, DB_THREAD_INFO *ip, const char *name, int inmem,
     btcmp_funct cmpf, uint32_t sflags, dupcmp_funct dupcmpf)
 {
     const char *dbfname, *dbname;
 
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     int ret = 0;
     if (inmem) {
         dbfname = NULL;
@@ -319,7 +319,7 @@ err:
 }
 
 /* Btree compare function for a [fileid, pgno] key. */
-static int __lv_fidpgno_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
+static int __lv_fidpgno_cmp(struct __db *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     db_pgno_t pgno1, pgno2;
 
@@ -335,7 +335,7 @@ static int __lv_fidpgno_cmp(DB *db __attribute__((unused)), const DBT *dbt1, con
 }
 
 /* Btree compare function for a int32_t type of key. */
-static int __lv_i32_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
+static int __lv_i32_cmp(struct __db *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     int32_t k1, k2;
 
@@ -346,7 +346,7 @@ static int __lv_i32_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const D
 }
 
 /* Btree compare function for a uint32_t type of key. */
-static int __lv_ui32_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
+static int __lv_ui32_cmp(struct __db *db __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
 {
     uint32_t k1, k2;
 
@@ -357,7 +357,7 @@ static int __lv_ui32_cmp(DB *db __attribute__((unused)), const DBT *dbt1, const 
 }
 
 /* Btree compare function for a DB_LSN type of key. */
-static int __lv_lsn_cmp(DB *db, const DBT *dbt1, const DBT *dbt2)
+static int __lv_lsn_cmp(struct __db *db, const DBT *dbt1, const DBT *dbt2)
 {
     DB_LSN lsn1, lsn2;
 
@@ -575,7 +575,7 @@ int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const DB_LSN *lsn, uint32_
         BDBOP(__dbc_put(csr, &key2, &data2, DB_KEYLAST));
         /*
          * key2.data refers to param.ti2u[i]'s memory, data2.data is
-         * freed by DB since we set DB_DBT_MALLOC.
+         * freed by struct __db since we set DB_DBT_MALLOC.
          */
         ret = __free_txninfo(param.ti2u[i]);
         if (ret != 0)
@@ -1347,7 +1347,7 @@ int __put_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TIMESTAMP_IN
     return 0;
 }
 
-static int __lv_txnrgns_lsn_cmp(DB *db, const DBT *d1, const DBT *d2)
+static int __lv_txnrgns_lsn_cmp(struct __db *db, const DBT *d1, const DBT *d2)
 {
     struct __lv_txnrange r1, r2;
 
@@ -1673,7 +1673,7 @@ int __is_ancestor_txn(DB_LOG_VRFY_INFO *lvinfo, uint32_t ptxnid, uint32_t txnid,
     ret = 0;
     uint32_t ptid = txnid;
     DBC *csr = NULL;
-    DB *pdb = lvinfo->txnrngs;
+    struct __db *pdb = lvinfo->txnrngs;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
     *res = 0;
@@ -1714,7 +1714,7 @@ int __return_txn_pages(DB_LOG_VRFY_INFO *lvh, uint32_t ctxn, uint32_t ptxn)
 {
     int ret, tret;
     DBC *csr;
-    DB *pdb, *sdb;
+    struct __db *pdb, *sdb;
     DBT key, key2, data, data2;
     char buf[DB_FILE_ID_LEN + sizeof(db_pgno_t)];
 

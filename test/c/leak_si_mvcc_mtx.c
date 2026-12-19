@@ -67,7 +67,7 @@
 #define MAX_INUSE_OVER_BASE 400
 
 static DB_ENV *env;
-static DB *accounts, *journal;
+static struct __db *accounts, *journal;
 static unsigned long mvcc_mutexes;
 static int saw_mvcc_type;
 
@@ -205,12 +205,12 @@ int main(int argc, char *argv[])
         fail("db_create(accounts)", ret);
     if ((ret = accounts->open(accounts, NULL, "accounts.db", NULL, DB_BTREE,
                               DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION, 0600)) != 0)
-        fail("DB->open(accounts)", ret);
+        fail("struct __db->open(accounts)", ret);
     if ((ret = db_create(&journal, env, 0)) != 0)
         fail("db_create(journal)", ret);
     if ((ret = journal->open(journal, NULL, "journal.db", NULL, DB_BTREE,
                              DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION, 0600)) != 0)
-        fail("DB->open(journal)", ret);
+        fail("struct __db->open(journal)", ret);
 
     memset(databuf, 'x', sizeof(databuf));
     for (j = 0; j < ACCOUNTS; ++j) {
@@ -221,7 +221,7 @@ int main(int argc, char *argv[])
             if (ret == 0)
                 break;
             if (!retryable(ret))
-                fail("DB->put(preload)", ret);
+                fail("struct __db->put(preload)", ret);
         }
     }
     high = last = base = in_use();
@@ -259,7 +259,7 @@ int main(int argc, char *argv[])
                     goto done;
                 }
                 if (!retryable(ret))
-                    fail("DB->get(churn)", ret);
+                    fail("struct __db->get(churn)", ret);
             }
         }
 
@@ -278,7 +278,7 @@ int main(int argc, char *argv[])
                 goto done;
             }
             if (!retryable(ret))
-                fail("DB->put(autocommit)", ret);
+                fail("struct __db->put(autocommit)", ret);
         }
         if ((cycle + 1) % 100 == 0 && (ret = env->txn_checkpoint(env, 0, 0, 0)) != 0)
             fail("DB_ENV->txn_checkpoint", ret);
@@ -313,9 +313,9 @@ done:
            high_mvcc, (unsigned long)first_inuse, (unsigned long)second_inuse, first_mvcc, second_mvcc);
 
     if ((ret = accounts->close(accounts, 0)) != 0)
-        fail("DB->close(accounts)", ret);
+        fail("struct __db->close(accounts)", ret);
     if ((ret = journal->close(journal, 0)) != 0)
-        fail("DB->close(journal)", ret);
+        fail("struct __db->close(journal)", ret);
     if ((ret = env->close(env, 0)) != 0)
         fail("DB_ENV->close", ret);
 

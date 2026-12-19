@@ -23,7 +23,7 @@ const char *progname = "ex_rep_gsg_simple";
 int create_env(const char *, DB_ENV **);
 int env_init(DB_ENV *, const char *);
 int doloop (DB_ENV *);
-int print_stocks(DB *);
+int print_stocks(struct __db *);
 
 static void
 usage()
@@ -133,7 +133,7 @@ env_init(DB_ENV *dbenv, const char *home)
 int
 doloop(DB_ENV *dbenv)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     char buf[BUFSIZE], *rbuf;
     int ret;
@@ -153,7 +153,7 @@ doloop(DB_ENV *dbenv)
 
         if ((ret = dbp->open(dbp,
         NULL, DATABASE, NULL, DB_BTREE, db_flags, 0)) != 0) {
-        dbenv->err(dbenv, ret, "DB->open");
+        dbenv->err(dbenv, ret, "struct __db->open");
         goto err;
         }
     }
@@ -189,7 +189,7 @@ doloop(DB_ENV *dbenv)
 
     if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0)
     {
-        dbp->err(dbp, ret, "DB->put");
+        dbp->err(dbp, ret, "struct __db->put");
         if (ret != DB_KEYEXIST)
         goto err;
     }
@@ -202,7 +202,7 @@ err: if (dbp != NULL)
 
 /* Display all the stock quote information in the database. */
 int
-print_stocks(DB *dbp)
+print_stocks(struct __db *dbp)
 {
     DBC *dbc;
     DBT key, data;

@@ -18,7 +18,7 @@ int b_recover(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     DB_ENV *dbenv;
     DB_TXN *txn;

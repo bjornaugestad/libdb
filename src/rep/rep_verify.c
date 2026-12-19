@@ -583,7 +583,7 @@ int __rep_verify_match(ENV *env, DB_LSN *reclsnp, time_t savetime)
     /*
      * Make sure the world hasn't changed while we tried to get
      * the lock.  If it hasn't then it's time for us to kick all
-     * operations out of DB and run recovery.
+     * operations out of struct __db and run recovery.
      */
     REP_SYSTEM_LOCK(env);
     if (fld_isset(rep->lockout_flags, REP_LOCKOUT_MSG) ||

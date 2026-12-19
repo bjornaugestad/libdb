@@ -14,10 +14,10 @@
  *	functions (src/hash/hash_func.c): __ham_func2 (Phong Vo linear
  *	congruential), __ham_func3 (sdbm), __ham_func4 (Chris Torek),
  *	__ham_func5 (Fowler/Noll/Vo).  __ham_func5 is the default hash
- *	(see __ham_init_htab / DB->set_h_hash); the others are selectable.
+ *	(see __ham_init_htab / struct __db->set_h_hash); the others are selectable.
  *
  * Contract from the source: each is
- *	uint32_t f(DB *dbp, const void *key, uint32_t len);
+ *	uint32_t f(struct __db *dbp, const void *key, uint32_t len);
  * NULL is safe.  It reads exactly `len` bytes of `key` and returns a
  * 32-bit hash.  The contract a hash function must honor for the access
  * method to be correct:
@@ -42,16 +42,16 @@
 #include "pbt_common.h"
 
 /* Exported by libdb; prototypes from src/hash/hash_func.c. */
-extern uint32_t __ham_func2(DB *, const void *, uint32_t);
-extern uint32_t __ham_func3(DB *, const void *, uint32_t);
-extern uint32_t __ham_func4(DB *, const void *, uint32_t);
-extern uint32_t __ham_func5(DB *, const void *, uint32_t);
+extern uint32_t __ham_func2(struct __db *, const void *, uint32_t);
+extern uint32_t __ham_func3(struct __db *, const void *, uint32_t);
+extern uint32_t __ham_func4(struct __db *, const void *, uint32_t);
+extern uint32_t __ham_func5(struct __db *, const void *, uint32_t);
 
 #if defined(PBT_HAVE_HEGEL)
 
 #include <string.h>
 
-typedef uint32_t (*hashfn)(DB *, const void *, uint32_t);
+typedef uint32_t (*hashfn)(struct __db *, const void *, uint32_t);
 static const hashfn FUNCS[] = {__ham_func2, __ham_func3, __ham_func4, __ham_func5};
 #define NFUNCS ((int)(sizeof(FUNCS) / sizeof(FUNCS[0])))
 

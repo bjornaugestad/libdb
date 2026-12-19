@@ -22,15 +22,15 @@
 #include "dbinc/mp.h"
 #include "../src/db.h"
 
-static int __bam_safe_getdata (DB *, DB_THREAD_INFO *, PAGE *, uint32_t, int, DBT *, int *);
-static int __bam_vrfy_inp (DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
-static int __bam_vrfy_treeorder (DB *, DB_THREAD_INFO *, PAGE *, BINTERNAL *, BINTERNAL *, int (*)(DB *, const DBT *, const DBT *), uint32_t);
-static int __ram_vrfy_inp (DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
+static int __bam_safe_getdata (struct __db *, DB_THREAD_INFO *, PAGE *, uint32_t, int, DBT *, int *);
+static int __bam_vrfy_inp (struct __db *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
+static int __bam_vrfy_treeorder (struct __db *, DB_THREAD_INFO *, PAGE *, BINTERNAL *, BINTERNAL *, int (*)(struct __db *, const DBT *, const DBT *), uint32_t);
+static int __ram_vrfy_inp (struct __db *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
 
 /*
  *	Verify the btree-specific part of a metadata page.
  */
-int __bam_vrfy_meta( DB *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, uint32_t flags)
+int __bam_vrfy_meta( struct __db *dbp, VRFY_DBINFO *vdp, BTMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     int isbad, t_ret, ret;
@@ -213,7 +213,7 @@ err:
 /*
  *	Verify a recno leaf page.
  */
-int __ram_vrfy_leaf(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+int __ram_vrfy_leaf(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     BKEYDATA *bk;
     VRFY_PAGEINFO *pip;
@@ -308,7 +308,7 @@ err:
 /*
  *	Verify a btree leaf or internal page.
  */
-int __bam_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+int __bam_vrfy(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     int ret, t_ret, isbad;
@@ -392,7 +392,7 @@ err:
  *	P_IRECNOs are a special, and simpler, case, since they have
  *	RINTERNALs rather than BKEYDATA/BINTERNALs.
  */
-static int __ram_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db_indx_t *nentriesp,
+static int __ram_vrfy_inp(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db_indx_t *nentriesp,
     uint32_t flags)
 {
     RINTERNAL *ri;
@@ -500,7 +500,7 @@ typedef enum { VRFY_ITEM_NOTSET = 0, VRFY_ITEM_BEGIN, VRFY_ITEM_END } VRFY_ITEM;
  *	Verify that all entries in inp[] array are reasonable;
  *	count them.
  */
-static int __bam_vrfy_inp(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db_indx_t *nentriesp,
+static int __bam_vrfy_inp(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, db_indx_t *nentriesp,
     uint32_t flags)
 {
     BKEYDATA *bk;
@@ -857,7 +857,7 @@ err:
  *	and we run into an overflow page, carp and return DB_VERIFY_BAD;
  *	we shouldn't be called if any exist.
  */
-int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h, db_pgno_t pgno,
+int __bam_vrfy_itemorder(struct __db *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h, db_pgno_t pgno,
     uint32_t nentries, int ovflok, int hasdups, uint32_t flags)
 {
     BINTERNAL *bi;
@@ -873,8 +873,8 @@ int __bam_vrfy_itemorder(DB *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, PAGE *h,
     VRFY_PAGEINFO *pip;
     db_indx_t i, *inp;
     int adj, cmp, freedup_1, freedup_2, isbad, ret, t_ret;
-    int (*dupfunc)(DB *, const DBT *, const DBT *);
-    int (*func)(DB *, const DBT *, const DBT *);
+    int (*dupfunc)(struct __db *, const DBT *, const DBT *);
+    int (*func)(struct __db *, const DBT *, const DBT *);
     void *buf1, *buf2, *tmpbuf;
 
     /*
@@ -1209,7 +1209,7 @@ err:
  *	Verify the tree structure of a btree database (including the master
  *	database containing subdbs).
  */
-int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *lp, void *rp,
+int __bam_vrfy_structure(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *lp, void *rp,
     uint32_t flags)
 {
     VRFY_PAGEINFO *mip, *rip;
@@ -1219,7 +1219,7 @@ int __bam_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *l
 
     ENV *env = dbp->env;
     mip = rip = 0;
-    DB *pgset = vdp->pgset;
+    struct __db *pgset = vdp->pgset;
 
     ret = __db_vrfy_getpageinfo(vdp, meta_pgno, &mip);
     if (ret != 0)
@@ -1315,11 +1315,11 @@ err:
  *	Note that this is public because it must be called to verify
  *	offpage dup trees, including from hash.
  */
-int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void *r, uint32_t flags,
+int __bam_vrfy_subtree(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void *r, uint32_t flags,
     uint32_t *levelp, uint32_t *nrecsp, uint32_t *relenp)
 {
     BINTERNAL *li, *ri;
-    DB *pgset;
+    struct __db *pgset;
     DBC *cc;
     DB_MPOOLFILE *mpf;
     ENV *env;
@@ -1331,7 +1331,7 @@ int __bam_vrfy_subtree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l, void 
     db_recno_t child_nrecs, nrecs;
     uint32_t child_level, child_relen, j, level, relen, stflags;
     uint8_t leaf_type;
-    int (*func)(DB *, const DBT *, const DBT *);
+    int (*func)(struct __db *, const DBT *, const DBT *);
     int isbad, p, ret, t_ret, toplevel;
 
     if (levelp != NULL) /* Don't leave uninitialized on error. */
@@ -1945,8 +1945,8 @@ err:
  *	If rp is NULL, lp was the highest key on the parent, so there's
  *	no higher key we must sort less than.
  */
-static int __bam_vrfy_treeorder(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL *lp, BINTERNAL *rp,
-    int (*func)(DB *, const DBT *, const DBT *), uint32_t flags)
+static int __bam_vrfy_treeorder(struct __db *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL *lp, BINTERNAL *rp,
+    int (*func)(struct __db *, const DBT *, const DBT *), uint32_t flags)
 {
     BOVERFLOW *bo;
     DBC *dbc;
@@ -2072,7 +2072,7 @@ err:
  *	btree leaf page, also mark overflow pages as seen.  For internal btree
  *	pages, just mark any overflow pages as seen.
  */
-int __bam_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PAGE *h, void *handle,
+int __bam_salvage(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PAGE *h, void *handle,
     int (*callback)(void *, const void *), DBT *key, uint32_t flags)
 {
     BKEYDATA *bk;
@@ -2480,7 +2480,7 @@ err:
  *	Walk a known-good btree or recno internal page which is part of
  *	a dup tree, calling __db_salvage_duptree on each child page.
  */
-int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void *handle,
+int __bam_salvage_walkdupint(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     BINTERNAL *bi;
@@ -2530,7 +2530,7 @@ int __bam_salvage_walkdupint(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void 
  *	trouble of walking internal pages--they just don't matter, except
  *	for the left branch.
  */
-int __bam_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, DB *pgset)
+int __bam_meta2pgset(struct __db *dbp, VRFY_DBINFO *vdp, BTMETA *btmeta, uint32_t flags, struct __db *pgset)
 {
     BINTERNAL *bi;
     RINTERNAL *ri;
@@ -2629,7 +2629,7 @@ err:
  *	overflow item, we do a safe_goff to get the item and signal that we need
  *	to free dbt->data;  if ovflok is 0, we leaves the DBT zeroed.
  */
-static int __bam_safe_getdata(DB *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, int ovflok,
+static int __bam_safe_getdata(struct __db *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, int ovflok,
     DBT *dbt, int *freedbtp)
 {
     BOVERFLOW *bo;

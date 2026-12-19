@@ -131,7 +131,7 @@ err:
  *	Prepare to use a pthread-based DB_MUTEX.
  *
  *	This exclusively locks a DB_MUTEX's pthread_mutex_t or pthread_rwlock_t,
- *	before locking, unlocking, or waiting for the DB mutex to be become
+ *	before locking, unlocking, or waiting for the struct __db mutex to be become
  *	available in the requested mode (exclusive == 1, shared == 0).
  *
  *	Test for failchk concerns here too, to avoid hanging on a dead pid/tid.

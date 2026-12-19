@@ -22,9 +22,9 @@
 #include "dbinc/qam.h"
 
 /*
- *	DB->upgrade pre/post processing.
+ *	struct __db->upgrade pre/post processing.
  */
-int __db_upgrade_pp(DB *dbp, const char *fname, uint32_t flags)
+int __db_upgrade_pp(struct __db *dbp, const char *fname, uint32_t flags)
 {
 #ifdef HAVE_UPGRADE_SUPPORT
     DB_THREAD_INFO *ip;
@@ -36,7 +36,7 @@ int __db_upgrade_pp(DB *dbp, const char *fname, uint32_t flags)
      * !!!
      * The actual argument checking is simple, do it inline.
      */
-    if ((ret = __db_fchk(env, "DB->upgrade", flags, DB_DUPSORT)) != 0)
+    if ((ret = __db_fchk(env, "struct __db->upgrade", flags, DB_DUPSORT)) != 0)
         return ret;
 
     ENV_ENTER(env, ip);
@@ -50,7 +50,7 @@ int __db_upgrade_pp(DB *dbp, const char *fname, uint32_t flags)
 }
 
 #ifdef HAVE_UPGRADE_SUPPORT
-static int (*const func_31_list[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *) = {
+static int (*const func_31_list[P_PAGETYPE_MAX])(struct __db *, char *, uint32_t, DB_FH *, PAGE *, int *) = {
     NULL,               /* P_INVALID */
     NULL,               /* __P_DUPLICATE */
     __ham_31_hash,      /* P_HASH_UNSORTED */
@@ -70,7 +70,7 @@ static int (*const func_31_list[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *
     NULL,               /* P_IHEAP */
 };
 
-static int (*const func_46_list[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *) = {
+static int (*const func_46_list[P_PAGETYPE_MAX])(struct __db *, char *, uint32_t, DB_FH *, PAGE *, int *) = {
     NULL,              /* P_INVALID */
     NULL,              /* __P_DUPLICATE */
     __ham_46_hash,     /* P_HASH_UNSORTED */
@@ -90,13 +90,13 @@ static int (*const func_46_list[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *
     NULL,              /* P_IHEAP */
 };
 
-static int __db_set_lastpgno(DB *, char *, DB_FH *);
+static int __db_set_lastpgno(struct __db *, char *, DB_FH *);
 
 /*
  *	Walk the pages of the database, upgrading whatever needs it.
  */
-static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
-    int (*const fl[P_PAGETYPE_MAX])(DB *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *fhp)
+static int __db_page_pass(struct __db *dbp, char *real_name, uint32_t flags,
+    int (*const fl[P_PAGETYPE_MAX])(struct __db *, char *, uint32_t, DB_FH *, PAGE *, int *), DB_FH *fhp)
 {
     PAGE *page;
     db_pgno_t i, pgno_last;
@@ -152,7 +152,7 @@ static int __db_page_pass(DB *dbp, char *real_name, uint32_t flags,
 /*
  *	Upgrade an existing database.
  */
-int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
+int __db_upgrade(struct __db *dbp, const char *fname, uint32_t flags)
 {
     DBMETA *meta;
     DB_FH *fhp;
@@ -255,7 +255,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
              * created, the current doubling might extend past
              * the end of the database file.
              *
-             * In DB 3.X, we now create all the hash pages
+             * In struct __db 3.X, we now create all the hash pages
              * belonging to a doubling atomically; it's not
              * safe to just save them for later, because when
              * we create an overflow page we'll just create
@@ -399,7 +399,7 @@ int __db_upgrade(DB *dbp, const char *fname, uint32_t flags)
         case DB_QAMMAGIC:
             __db_errx(env,
                       DB_STR_A("0670",
-                               "%s: DB->upgrade only supported on native byte-order systems", "%s"),
+                               "%s: struct __db->upgrade only supported on native byte-order systems", "%s"),
                       real_name);
             break;
         default:
@@ -432,7 +432,7 @@ err:
 /*
  *	Return the current last page number of the file.
  */
-int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
+int __db_lastpgno(struct __db *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
 {
     uint32_t mbytes, bytes;
     int ret;
@@ -462,7 +462,7 @@ int __db_lastpgno(DB *dbp, char *real_name, DB_FH *fhp, db_pgno_t *pgno_lastp)
  *
  * Code assumes that we do not have checksums/crypto on the page.
  */
-static int __db_set_lastpgno(DB *dbp, char *real_name, DB_FH *fhp)
+static int __db_set_lastpgno(struct __db *dbp, char *real_name, DB_FH *fhp)
 {
     DBMETA meta;
     db_pgno_t last_pgno;
@@ -481,7 +481,7 @@ static int __db_set_lastpgno(DB *dbp, char *real_name, DB_FH *fhp)
      * __db_lastpgno returns the page COUNT (file bytes / pagesize), but
      * meta.last_pgno is the last valid page NUMBER (0-indexed).  For an
      * N-page file the last page number is N-1, so convert; a page-count of
-     * 0 (impossible for a real DB, which always has a meta page) would map
+     * 0 (impossible for a real struct __db, which always has a meta page) would map
      * to PGNO_INVALID rather than underflowing.  Storing the raw count here
      * left last_pgno one too high, which db_verify rejects under
      * HAVE_FTRUNCATE ("last_pgno is not correct").

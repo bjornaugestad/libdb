@@ -21,10 +21,10 @@
 /*
  *	Set the minimum keys per page.
  */
-static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
+static int __bam_set_bt_minkey(struct __db *dbp, uint32_t bt_minkey)
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_minkey");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_bt_minkey");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
     BTREE *t = dbp->bt_internal;
@@ -41,7 +41,7 @@ static int __bam_set_bt_minkey(DB *dbp, uint32_t bt_minkey)
 /*
  *	Get the comparison function.
  */
-static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
+static int __bam_get_bt_compare(struct __db *dbp, int (**funcp)(struct __db *, const DBT *, const DBT *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
@@ -57,7 +57,7 @@ static int __bam_get_bt_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const 
 /*
  *	Get the prefix function.
  */
-static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, const DBT *))
+static int __bam_get_bt_prefix(struct __db *dbp, size_t (**funcp)(struct __db *, const DBT *, const DBT *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
@@ -71,10 +71,10 @@ static int __bam_get_bt_prefix(DB *dbp, size_t (**funcp)(DB *, const DBT *, cons
 /*
  *	Set the prefix function.
  */
-static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const DBT *))
+static int __bam_set_bt_prefix(struct __db *dbp, size_t (*func)(struct __db *, const DBT *, const DBT *))
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_prefix");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_bt_prefix");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
     BTREE *t = dbp->bt_internal;
@@ -87,9 +87,9 @@ static int __bam_set_bt_prefix(DB *dbp, size_t (*func)(DB *, const DBT *, const 
 /*
  *	Get the compression functions.
  */
-static int __bam_get_bt_compress(DB *dbp,
-    int (**compressp)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
-    int (**decompressp)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
+static int __bam_get_bt_compress(struct __db *dbp,
+    int (**compressp)(struct __db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
+    int (**decompressp)(struct __db *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
 {
 #ifdef HAVE_COMPRESSION
 
@@ -112,7 +112,7 @@ static int __bam_get_bt_compress(DB *dbp,
 /*
  *	Get the variable-length input record delimiter.
  */
-static int __ram_get_re_delim(DB *dbp, int *re_delimp)
+static int __ram_get_re_delim(struct __db *dbp, int *re_delimp)
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
@@ -124,10 +124,10 @@ static int __ram_get_re_delim(DB *dbp, int *re_delimp)
 /*
  *	Set the variable-length input record delimiter.
  */
-static int __ram_set_re_delim(DB *dbp, int re_delim)
+static int __ram_set_re_delim(struct __db *dbp, int re_delim)
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_delim");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_re_delim");
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
 
     BTREE *t = dbp->bt_internal;
@@ -141,14 +141,14 @@ static int __ram_set_re_delim(DB *dbp, int re_delim)
 /*
  *	Set the variable-length input record length.
  */
-static int __ram_set_re_len(DB *dbp, uint32_t re_len)
+static int __ram_set_re_len(struct __db *dbp, uint32_t re_len)
 {
     BTREE *t;
 #ifdef HAVE_QUEUE
     QUEUE *q;
 #endif
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_len");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_re_len");
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
 
     t = dbp->bt_internal;
@@ -167,14 +167,14 @@ static int __ram_set_re_len(DB *dbp, uint32_t re_len)
 /*
  *	Set the fixed-length record pad character.
  */
-static int __ram_set_re_pad(DB *dbp, int re_pad)
+static int __ram_set_re_pad(struct __db *dbp, int re_pad)
 {
     BTREE *t;
 #ifdef HAVE_QUEUE
     QUEUE *q;
 #endif
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_pad");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_re_pad");
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
 
     t = dbp->bt_internal;
@@ -192,7 +192,7 @@ static int __ram_set_re_pad(DB *dbp, int re_pad)
 /*
  *	Get the backing source file name.
  */
-static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
+static int __ram_get_re_source(struct __db *dbp, const char **re_sourcep)
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
@@ -205,10 +205,10 @@ static int __ram_get_re_source(DB *dbp, const char **re_sourcep)
 /*
  *	Set the backing source file name.
  */
-static int __ram_set_re_source(DB *dbp, const char *re_source)
+static int __ram_set_re_source(struct __db *dbp, const char *re_source)
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_re_source");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_re_source");
     DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
 
     BTREE *t = dbp->bt_internal;
@@ -217,9 +217,9 @@ static int __ram_set_re_source(DB *dbp, const char *re_source)
 }
 
 /*
- *	Btree specific initialization of the DB structure.
+ *	Btree specific initialization of the struct __db structure.
  */
-int __bam_db_create(DB *dbp)
+int __bam_db_create(struct __db *dbp)
 {
     BTREE *t;
     int ret;
@@ -276,9 +276,9 @@ int __bam_db_create(DB *dbp)
 }
 
 /*
- *	Btree specific discard of the DB structure.
+ *	Btree specific discard of the struct __db structure.
  */
-int __bam_db_close(DB *dbp)
+int __bam_db_close(struct __db *dbp)
 {
     BTREE *t;
 
@@ -316,7 +316,7 @@ int __bam_db_close(DB *dbp)
 /*
  *	Map Btree specific flags from public to the internal values.
  */
-void __bam_map_flags( DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
+void __bam_map_flags( struct __db *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (fld_isset(*inflagsp, DB_DUP)) {
@@ -340,14 +340,14 @@ void __bam_map_flags( DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint3
 /*
  *	Set Btree specific flags.
  */
-int __bam_set_flags(DB *dbp, uint32_t *flagsp)
+int __bam_set_flags(struct __db *dbp, uint32_t *flagsp)
 {
 
     BTREE *t = dbp->bt_internal;
 
     uint32_t flags = *flagsp;
     if (flags_isset(flags, DB_DUP | DB_DUPSORT | DB_RECNUM | DB_REVSPLITOFF))
-        DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_flags");
+        DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_flags");
 
     /*
      * The DB_DUP and DB_DUPSORT flags are shared by the Hash
@@ -401,16 +401,16 @@ int __bam_set_flags(DB *dbp, uint32_t *flagsp)
     return 0;
 
 incompat:
-    return (__db_ferr(dbp->env, "DB->set_flags", 1));
+    return (__db_ferr(dbp->env, "struct __db->set_flags", 1));
 }
 
 /*
  *	Set the comparison function.
  */
-int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
+int __bam_set_bt_compare(struct __db *dbp, int (*func)(struct __db *, const DBT *, const DBT *))
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_compare");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_bt_compare");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
     BTREE *t = dbp->bt_internal;
@@ -429,13 +429,13 @@ int __bam_set_bt_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
 /*
  *	Set the compression functions.
  */
-int __bam_set_bt_compress(DB *dbp,
-    int (*compress)(DB *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
-    int (*decompress)(DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
+int __bam_set_bt_compress(struct __db *dbp,
+    int (*compress)(struct __db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
+    int (*decompress)(struct __db *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
 {
 #ifdef HAVE_COMPRESSION
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_bt_compress");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_bt_compress");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
 
     BTREE *t = dbp->bt_internal;
@@ -484,7 +484,7 @@ int __bam_set_bt_compress(DB *dbp,
 /*
  *	Get the minimum keys per page.
  */
-int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
+int __bam_get_bt_minkey(struct __db *dbp, uint32_t *bt_minkeyp)
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
@@ -495,9 +495,9 @@ int __bam_get_bt_minkey(DB *dbp, uint32_t *bt_minkeyp)
 }
 
 /*
- *	Copy the configuration of one DB handle to another.
+ *	Copy the configuration of one struct __db handle to another.
  */
-void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)))
+void __bam_copy_config(struct __db *src, struct __db *dst, uint32_t nparts  __attribute__((unused)))
 {
 
     BTREE *s = src->bt_internal;
@@ -516,7 +516,7 @@ void __bam_copy_config(DB *src, DB *dst, uint32_t nparts  __attribute__((unused)
 /*
  *	Map Recno specific flags from public to the internal values.
  */
-void __ram_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
+void __ram_map_flags(struct __db *dbp __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
     if (fld_isset(*inflagsp, DB_RENUMBER)) {
         fld_set(&(*outflagsp), DB_AM_RENUMBER);
@@ -531,12 +531,12 @@ void __ram_map_flags(DB *dbp __attribute__((unused)), uint32_t *inflagsp, uint32
 /*
  *	Set Recno specific flags.
  */
-int __ram_set_flags(DB *dbp, uint32_t *flagsp)
+int __ram_set_flags(struct __db *dbp, uint32_t *flagsp)
 {
 
     uint32_t flags = *flagsp;
     if (flags_isset(flags, DB_RENUMBER | DB_SNAPSHOT)) {
-        DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_flags");
+        DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_flags");
         DB_ILLEGAL_METHOD(dbp, DB_OK_RECNO);
     }
 
@@ -547,7 +547,7 @@ int __ram_set_flags(DB *dbp, uint32_t *flagsp)
 /*
  *	Get the variable-length input record length.
  */
-int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
+int __ram_get_re_len(struct __db *dbp, uint32_t *re_lenp)
 {
     BTREE *t;
     QUEUE *q;
@@ -575,7 +575,7 @@ int __ram_get_re_len(DB *dbp, uint32_t *re_lenp)
 /*
  *	Get the fixed-length record pad character.
  */
-int __ram_get_re_pad(DB *dbp, int *re_padp)
+int __ram_get_re_pad(struct __db *dbp, int *re_padp)
 {
     BTREE *t;
     QUEUE *q;

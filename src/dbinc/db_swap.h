@@ -166,7 +166,7 @@ extern "C" {
     }
 
 /*
- * Berkeley DB has local versions of htonl() and ntohl() that operate on
+ * Berkeley struct __db has local versions of htonl() and ntohl() that operate on
  * pointers to the right size memory locations; the portability magic for
  * finding the real system functions isn't worth the effort.
  */

@@ -1073,7 +1073,7 @@ err:
 }
 
 /*
- * Rescind a partially completed membership DB change, setting the new status to
+ * Rescind a partially completed membership struct __db change, setting the new status to
  * the value given.
  */
 static int rescind_pending(ENV *env, DB_THREAD_INFO *ip, int eid, uint32_t cur_status,
@@ -1164,7 +1164,7 @@ int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t 
 }
 
 /*
- * Performs the second phase of a 2-phase membership DB operation: an "adding"
+ * Performs the second phase of a 2-phase membership struct __db operation: an "adding"
  * site becomes fully "present" in the group; a "deleting" site is finally
  * really deleted.
  */
@@ -1221,7 +1221,7 @@ int __repmgr_setup_gmdb_op(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txnp, uint32_t
 
     DB_REP *db_rep = env->env_rep_handle;
 
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     DB_TXN *txn = NULL;
 
     /*
@@ -1360,7 +1360,7 @@ int __repmgr_hold_master_role(ENV *env, REPMGR_CONNECTION *conn)
 
 /*
  * Releases the "master role" lock once we're finished performing a membership
- * DB operation.
+ * struct __db operation.
  */
 int __repmgr_rlse_master_role(ENV *env)
 {

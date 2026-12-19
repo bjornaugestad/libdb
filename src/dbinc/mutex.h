@@ -261,7 +261,7 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
 
 
 /*
- * Berkeley DB ports may require single-threading at places in the code.
+ * Berkeley struct __db ports may require single-threading at places in the code.
  */
 
 /*

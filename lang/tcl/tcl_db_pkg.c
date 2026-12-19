@@ -30,14 +30,14 @@ DBTCL_GLOBAL __dbtcl_global;
  */
 static int	berkdb_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_EnvOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB_ENV **);
-static int	bdb_DbOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB **);
+static int	bdb_DbOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, struct __db **);
 static int	bdb_DbRemove (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_DbRename (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_Version (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
 static int	bdb_SeqOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB_SEQUENCE **);
 
-static int	heap_callback (DB *dbp, const DBT *, const DBT *, DBT *);
+static int	heap_callback (struct __db *dbp, const DBT *, const DBT *, DBT *);
 
 #ifdef CONFIG_TEST
 static int	bdb_DbUpgrade (Tcl_Interp *, int, Tcl_Obj * CONST*);
@@ -46,19 +46,19 @@ static int	bdb_GetConfig (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_Handles (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_MsgType (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
-static int	tcl_bt_compare (DB *, const DBT *, const DBT *);
-static int	tcl_compare_callback (DB *, const DBT *, const DBT *, Tcl_Obj *, char *);
+static int	tcl_bt_compare (struct __db *, const DBT *, const DBT *);
+static int	tcl_compare_callback (struct __db *, const DBT *, const DBT *, Tcl_Obj *, char *);
 static void	tcl_db_free (void *);
 static void *	tcl_db_malloc (size_t);
 static void *	tcl_db_realloc (void *, size_t);
-static int	tcl_dup_compare (DB *, const DBT *, const DBT *);
-static uint32_t tcl_h_hash (DB *, const void *, uint32_t);
+static int	tcl_dup_compare (struct __db *, const DBT *, const DBT *);
+static uint32_t tcl_h_hash (struct __db *, const void *, uint32_t);
 static int	tcl_isalive (DB_ENV *, pid_t, db_threadid_t, uint32_t);
-static uint32_t tcl_part_callback (DB *, DBT *);
+static uint32_t tcl_part_callback (struct __db *, DBT *);
 static int	 tcl_set_partition_dirs
-            (Tcl_Interp *, DB *, Tcl_Obj *);
+            (Tcl_Interp *, struct __db *, Tcl_Obj *);
 static int	 tcl_set_partition_keys
-            (Tcl_Interp *, DB *, Tcl_Obj *, DBT **);
+            (Tcl_Interp *, struct __db *, Tcl_Obj *, DBT **);
 #endif
 
 int Db_tcl_Init (Tcl_Interp *);
@@ -120,7 +120,7 @@ Db_tcl_Init(interp)
  *	berkdb env - Creates a new DB_ENV and returns a binding
  *	  to a new command of the form dbenvX, where X is an
  *	  integer starting at 0 (dbenv0, dbenv1, ...)
- *	berkdb open - Creates a new DB (optionally within
+ *	berkdb open - Creates a new struct __db (optionally within
  *	  the given environment.  Returns a binding to a new
  *	  command of the form dbX, where X is an integer
  *	  starting at 0 (db0, db1, ...)
@@ -190,7 +190,7 @@ berkdb_Cmd(notused, interp, objc, objv)
     static int db_id = 0;
     static int seq_id = 0;
 
-    DB *dbp, *hrdbp, *hsdbp;
+    struct __db *dbp, *hrdbp, *hsdbp;
     DB_SEQUENCE *seq;
 #ifdef CONFIG_TEST
     DBM *ndbmp;
@@ -1745,7 +1745,7 @@ error:	if (result == TCL_ERROR) {
  *	1.  Call db_create to create the db handle.
  *	2.  Parse args tracking options.
  *	3.  Make any pre-open setup calls necessary.
- *	4.  Call DB->open to open the database.
+ *	4.  Call struct __db->open to open the database.
  *	5.  Return db widget handle to user.
  */
 static int
@@ -1754,7 +1754,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DBTCL_INFO *ip;			/* Our internal info */
-    DB **dbp;			/* DB handle */
+    struct __db **dbp;			/* struct __db handle */
 {
     static const char *bdbenvopen[] = {
         "-env",	NULL
@@ -1892,7 +1892,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
     DBTYPE type;
     DB_ENV *dbenv;
     DB_TXN *txn;
-    DB *hrdbp, *hsdbp;
+    struct __db *hrdbp, *hsdbp;
     ENV *env;
 
     Tcl_Obj **myobjv;
@@ -1973,14 +1973,14 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         return (_ReturnSetup(interp, ret, ret == 0,
             "db_create"));
 
-    /* Hang our info pointer on the DB handle, so we can do callbacks. */
+    /* Hang our info pointer on the struct __db handle, so we can do callbacks. */
     (*dbp)->api_internal = ip;
 
     /*
      * XXX
      * Remove restriction if error handling not tied to env.
      *
-     * The DB->set_err* functions overwrite the environment.  So, if
+     * The struct __db->set_err* functions overwrite the environment.  So, if
      * we are using an env, don't overwrite it; if not using an env,
      * then configure error handling.
      */
@@ -1993,7 +1993,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
 
     /*
      * If we are using an env, we keep track of err info in the env's ip.
-     * Otherwise use the DB's ip.
+     * Otherwise use the struct __db's ip.
      */
     envip = _PtrToInfo(dbenv); /* XXX */
     if (envip)
@@ -2244,7 +2244,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         case TCL_DB_BTREE:
             if (type != DB_UNKNOWN) {
                 Tcl_SetResult(interp,
-                    "Too many DB types specified", TCL_STATIC);
+                    "Too many struct __db types specified", TCL_STATIC);
                 result = TCL_ERROR;
                 goto error;
             }
@@ -2253,7 +2253,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         case TCL_DB_HASH:
             if (type != DB_UNKNOWN) {
                 Tcl_SetResult(interp,
-                    "Too many DB types specified", TCL_STATIC);
+                    "Too many struct __db types specified", TCL_STATIC);
                 result = TCL_ERROR;
                 goto error;
             }
@@ -2262,7 +2262,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         case TCL_DB_HEAP:
             if (type != DB_UNKNOWN) {
                 Tcl_SetResult(interp,
-                    "Too many DB types specified", TCL_STATIC);
+                    "Too many struct __db types specified", TCL_STATIC);
                 result = TCL_ERROR;
                 goto error;
             }
@@ -2271,7 +2271,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         case TCL_DB_RECNO:
             if (type != DB_UNKNOWN) {
                 Tcl_SetResult(interp,
-                    "Too many DB types specified", TCL_STATIC);
+                    "Too many struct __db types specified", TCL_STATIC);
                 result = TCL_ERROR;
                 goto error;
             }
@@ -2280,7 +2280,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         case TCL_DB_QUEUE:
             if (type != DB_UNKNOWN) {
                 Tcl_SetResult(interp,
-                    "Too many DB types specified", TCL_STATIC);
+                    "Too many struct __db types specified", TCL_STATIC);
                 result = TCL_ERROR;
                 goto error;
             }
@@ -2289,7 +2289,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         case TCL_DB_UNKNOWN:
             if (type != DB_UNKNOWN) {
                 Tcl_SetResult(interp,
-                    "Too many DB types specified", TCL_STATIC);
+                    "Too many struct __db types specified", TCL_STATIC);
                 result = TCL_ERROR;
                 goto error;
             }
@@ -2955,7 +2955,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
         TCL_SEQ_WRAP,
         TCL_SEQ_ENDARG
     };
-    DB *dbp;
+    struct __db *dbp;
     DBT key;
     DBTYPE type;
     DB_TXN *txn;
@@ -3157,7 +3157,7 @@ error:		if (*seqp != NULL)
 }
 
 /*
- *	Implements the DB_ENV->remove and DB->remove command.
+ *	Implements the DB_ENV->remove and struct __db->remove command.
  */
 static int
 bdb_DbRemove(interp, objc, objv)
@@ -3186,7 +3186,7 @@ bdb_DbRemove(interp, objc, objv)
         TCL_DBREM_TXN,
         TCL_DBREM_ENDARG
     };
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     DB_TXN *txn;
     ENV *env;
@@ -3347,7 +3347,7 @@ bdb_DbRemove(interp, objc, objv)
          * XXX
          * Remove restriction if error handling not tied to env.
          *
-         * The DB->set_err* functions overwrite the environment.  So, if
+         * The struct __db->set_err* functions overwrite the environment.  So, if
          * we are using an env, don't overwrite it; if not using an env,
          * then configure error handling.
          */
@@ -3428,7 +3428,7 @@ bdb_DbRemove(interp, objc, objv)
              * XXX
              * Remove restriction if error handling not tied to env.
              *
-             * The DB->set_err* functions overwrite the
+             * The struct __db->set_err* functions overwrite the
              * environment. So, if we are using an env, don't
              * overwrite it; if not using an env, then configure
              * error handling.
@@ -3477,7 +3477,7 @@ bdb_DbRemove(interp, objc, objv)
              * XXX
              * Remove restriction if error handling not tied to env.
              *
-             * The DB->set_err* functions overwrite the
+             * The struct __db->set_err* functions overwrite the
              * environment. So, if we are using an env, don't
              * overwrite it; if not using an env, then configure
              * error handling.
@@ -3519,7 +3519,7 @@ error:
 }
 
 /*
- *	Implements the DB_ENV->dbrename and DB->rename commands.
+ *	Implements the DB_ENV->dbrename and struct __db->rename commands.
  */
 static int
 bdb_DbRename(interp, objc, objv)
@@ -3546,7 +3546,7 @@ bdb_DbRename(interp, objc, objv)
         TCL_DBMV_TXN,
         TCL_DBMV_ENDARG
     };
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     DB_TXN *txn;
     ENV *env;
@@ -3715,7 +3715,7 @@ bdb_DbRename(interp, objc, objv)
          * XXX
          * Remove restriction if error handling not tied to env.
          *
-         * The DB->set_err* functions overwrite the environment.  So, if
+         * The struct __db->set_err* functions overwrite the environment.  So, if
          * we are using an env, don't overwrite it; if not using an env,
          * then configure error handling.
          */
@@ -3804,7 +3804,7 @@ bdb_DbRename(interp, objc, objv)
              * XXX
              * Remove restriction if error handling not tied to env.
              *
-             * The DB->set_err* functions overwrite the
+             * The struct __db->set_err* functions overwrite the
              * environment. So, if we are using an env, don't
              * overwrite it; if not using an env, then configure
              * error handling.
@@ -3855,7 +3855,7 @@ bdb_DbRename(interp, objc, objv)
              * XXX
              * Remove restriction if error handling not tied to env.
              *
-             * The DB->set_err* functions overwrite the
+             * The struct __db->set_err* functions overwrite the
              * environment. So, if we are using an env, don't
              * overwrite it; if not using an env, then configure
              * error handling.
@@ -3902,7 +3902,7 @@ error:
 
 #ifdef CONFIG_TEST
 /*
- *	Implements the DB->verify command.
+ *	Implements the struct __db->verify command.
  */
 static int
 bdb_DbVerify(interp, objc, objv, ip)
@@ -3947,12 +3947,12 @@ bdb_DbVerify(interp, objc, objv, ip)
         TCL_DBVRFY_ENDARG
     };
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     FILE *errf;
-    int (*bt_compare) (DB *, const DBT *, const DBT *);
-    int (*dup_compare) (DB *, const DBT *, const DBT *);
-    int (*h_compare) (DB *, const DBT *, const DBT *);
-    uint32_t (*h_hash)(DB *, const void *, uint32_t);
+    int (*bt_compare) (struct __db *, const DBT *, const DBT *);
+    int (*dup_compare) (struct __db *, const DBT *, const DBT *);
+    int (*h_compare) (struct __db *, const DBT *, const DBT *);
+    uint32_t (*h_hash)(struct __db *, const void *, uint32_t);
     uint32_t enc_flag, flags, set_flags;
     int endarg, i, optindex, result, ret, subdblen;
     char *arg, *db, *errpfx, *passwd, *subdb;
@@ -4209,7 +4209,7 @@ bdb_DbVerify(interp, objc, objv, ip)
         goto error;
     }
 
-    /* Hang our info pointer on the DB handle, so we can do callbacks. */
+    /* Hang our info pointer on the struct __db handle, so we can do callbacks. */
     dbp->api_internal = ip;
 
     if (errf != NULL)
@@ -4378,7 +4378,7 @@ bdb_GetConfig(interp, objc, objv)
 
     /*
      * This command conditionally adds strings in based on
-     * how DB is configured so that the test suite can make
+     * how struct __db is configured so that the test suite can make
      * decisions based on that.  For now only implement the
      * configuration pieces we need.
      */
@@ -4513,7 +4513,7 @@ bdb_MsgType(interp, objc, objv)
 }
 
 /*
- *	Implements the DB->upgrade command.
+ *	Implements the struct __db->upgrade command.
  */
 static int
 bdb_DbUpgrade(interp, objc, objv)
@@ -4530,7 +4530,7 @@ bdb_DbUpgrade(interp, objc, objv)
         TCL_DBUPG_ENDARG
     };
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     uint32_t flags;
     int endarg, i, optindex, result, ret;
     char *arg, *db;
@@ -4609,7 +4609,7 @@ bdb_DbUpgrade(interp, objc, objv)
      * XXX
      * Remove restriction if error handling not tied to env.
      *
-     * The DB->set_err* functions overwrite the environment.  So, if
+     * The struct __db->set_err* functions overwrite the environment.  So, if
      * we are using an env, don't overwrite it; if not using an env,
      * then configure error handling.
      */
@@ -4633,7 +4633,7 @@ error:
  */
 static int
 tcl_bt_compare(dbp, dbta, dbtb)
-    DB *dbp;
+    struct __db *dbp;
     const DBT *dbta, *dbtb;
 {
     return (tcl_compare_callback(dbp, dbta, dbtb,
@@ -4642,7 +4642,7 @@ tcl_bt_compare(dbp, dbta, dbtb)
 
 static int
 tcl_dup_compare(dbp, dbta, dbtb)
-    DB *dbp;
+    struct __db *dbp;
     const DBT *dbta, *dbtb;
 {
     return (tcl_compare_callback(dbp, dbta, dbtb,
@@ -4657,7 +4657,7 @@ tcl_dup_compare(dbp, dbta, dbtb)
  */
 static int
 tcl_compare_callback(dbp, dbta, dbtb, procobj, errname)
-    DB *dbp;
+    struct __db *dbp;
     const DBT *dbta, *dbtb;
     Tcl_Obj *procobj;
     char *errname;
@@ -4693,7 +4693,7 @@ tcl_compare_callback(dbp, dbta, dbtb, procobj, errname)
          * no way to determine what the correct sort order is, and
          * so no way to avoid corrupting the database if we proceed.
          * We could play some games stashing return values on the
-         * DB handle, but it's not worth the trouble--no one with
+         * struct __db handle, but it's not worth the trouble--no one with
          * any sense is going to be using this other than for testing,
          * and failure typically means that the bt_compare proc
          * had a syntax error in it or something similarly dumb.
@@ -4722,7 +4722,7 @@ err:		__db_errx(dbp->env, "Tcl %s callback failed", errname);
  */
 static uint32_t
 tcl_h_hash(dbp, buf, len)
-    DB *dbp;
+    struct __db *dbp;
     const void *buf;
     uint32_t len;
 {
@@ -4809,7 +4809,7 @@ err:	env = dbenv->env;
 
 static uint32_t
 tcl_part_callback(dbp, data)
-    DB *dbp;
+    struct __db *dbp;
     DBT *data;
 {
     DBTCL_INFO *ip;
@@ -5011,7 +5011,7 @@ tcl_db_free(ptr)
 static int
 tcl_set_partition_keys(interp, dbp, obj, keyp)
     Tcl_Interp *interp;
-    DB *dbp;
+    struct __db *dbp;
     Tcl_Obj *obj;
     DBT **keyp;
 {
@@ -5056,7 +5056,7 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
 static int
 tcl_set_partition_dirs(interp, dbp, obj)
     Tcl_Interp *interp;
-    DB *dbp;
+    struct __db *dbp;
     Tcl_Obj *obj;
 {
     char **dp, **dirs;
@@ -5096,7 +5096,7 @@ tcl_set_partition_dirs(interp, dbp, obj)
 }
 #endif
 
-static int heap_callback(DB *dbp, const DBT *key, const DBT *data, DBT *seckey)
+static int heap_callback(struct __db *dbp, const DBT *key, const DBT *data, DBT *seckey)
 {
     memset(seckey, 0, sizeof(DBT));
     seckey->data = data->data;

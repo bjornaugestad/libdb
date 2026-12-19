@@ -1469,7 +1469,7 @@ _EnvInfoDelete(interp, envip)
          * Check if this info structure "belongs" to this
          * env.  If so, remove its commands and info structure.
          * We do not close/abort/whatever here, because we
-         * don't want to replicate DB behavior.
+         * don't want to replicate struct __db behavior.
          *
          * NOTE:  Only those types that can nest need to be
          * itemized in the switch below.  That is txns and mps.

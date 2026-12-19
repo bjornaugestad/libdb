@@ -179,17 +179,17 @@ static inline uint32_t f_atomic_clear(_Atomic uint32_t *flags,
     return *flags &= ~mask;
 }
 
-static inline uint32_t f2_isset(const DB *p, uint32_t mask)
+static inline uint32_t f2_isset(const struct __db *p, uint32_t mask)
 {
     return p->flags2 & mask;
 }
 
-static inline uint32_t f2_set(DB *p, uint32_t mask)
+static inline uint32_t f2_set(struct __db *p, uint32_t mask)
 {
     return p->flags2 |= mask;
 }
 
-static inline uint32_t f2_clear(DB *p, uint32_t mask)
+static inline uint32_t f2_clear(struct __db *p, uint32_t mask)
 {
     return p->flags2 &= ~mask;
 }
@@ -341,7 +341,7 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
 
 /*
  * The following macros are used to control how error and message strings are
- * output by Berkeley DB. There are essentially three different controls
+ * output by Berkeley struct __db. There are essentially three different controls
  * available:
  *  - Default behavior is to output error strings with its unique identifier.
  *  - If HAVE_STRIPPED_MESSAGES is enabled, a unique identifier along with any
@@ -653,7 +653,7 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
  * Use memory belonging to object "owner" to return the results of
  * any no-DBT-flag get ops on cursor "dbc".
  */
-static inline void set_ret_mem_db(DBC *dbc, DB *owner)
+static inline void set_ret_mem_db(DBC *dbc, struct __db *owner)
 {
     dbc->rskey = &owner->my_rskey;
     dbc->rkey = &owner->my_rkey;
@@ -691,18 +691,18 @@ static inline void compact_truncate(DB_COMPACT *c_data)
  * Mpool.
  *******************************************************/
 /*
- * File types for DB access methods.  Negative numbers are reserved to DB.
+ * File types for struct __db access methods.  Negative numbers are reserved to struct __db.
  */
 #define	DB_FTYPE_SET		-1		/* Call pgin/pgout functions. */
 #define	DB_FTYPE_NOTSET		 0		/* Don't call... */
 #define	DB_LSN_OFF_NOTSET	-1		/* Not yet set. */
 #define	DB_CLEARLEN_NOTSET	UINT32_MAX	/* Not yet set. */
 
-/* Structure used as the DB pgin/pgout pgcookie. */
+/* Structure used as the struct __db pgin/pgout pgcookie. */
 typedef struct __dbpginfo {
     uint32_t db_pagesize;		/* Underlying page size. */
     uint32_t flags;		/* Some DB_AM flags needed. */
-    DBTYPE  type;			/* DB type */
+    DBTYPE  type;			/* struct __db type */
 } DB_PGINFO;
 
 /*******************************************************
@@ -753,7 +753,7 @@ typedef struct __dbpginfo {
 #endif
 
 /*******************************************************
- * Remaining general DB includes.
+ * Remaining general struct __db includes.
  *******************************************************/
 
 

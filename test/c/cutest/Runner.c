@@ -56,7 +56,7 @@ int main(int argc, char **argv)
     if (argc != 0)
         return (usage());
 
-    /* Setup the assert to override the default DB one. */
+    /* Setup the assert to override the default struct __db one. */
     db_env_set_func_assert(CuTestAssertForDb);
     failed = 0;
     if (num_tests == 0 && num_suites == 0)

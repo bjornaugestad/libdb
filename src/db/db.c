@@ -63,26 +63,26 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __db_disassociate(DB *);
-static int __db_disassociate_foreign __P((DB *));
+static int __db_disassociate(struct __db *);
+static int __db_disassociate_foreign __P((struct __db *));
 
 #ifdef CONFIG_TEST
 static int __db_makecopy(ENV *, const char *, const char *);
-static int __qam_testdocopy(DB *, const char *);
+static int __qam_testdocopy(struct __db *, const char *);
 #endif
 
 /*
- * DB.C --
+ * struct __db.C --
  *	This file contains the utility functions for the DBP layer.
  */
 
 /*
  *	Open up a handle on a master database.
  */
-int __db_master_open(DB *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, uint32_t flags,
-    int mode, DB **dbpp)
+int __db_master_open(struct __db *subdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, uint32_t flags,
+    int mode, struct __db **dbpp)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret;
 
     *dbpp = NULL;
@@ -145,7 +145,7 @@ err:
 /*
  *	Add/Open/Remove a subdatabase from a master database.
  */
-int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *subdb,
+int __db_master_update(struct __db *mdbp, struct __db *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *subdb,
     DBTYPE type, mu_action action, const char *newname, uint32_t flags)
 {
     DBC *dbc, *ndbc;
@@ -198,7 +198,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
     case MU_REMOVE:
         /*
          * We should have found something if we're removing it.  Note
-         * that in the common case where the DB we're asking to remove
+         * that in the common case where the struct __db we're asking to remove
          * doesn't exist, we won't get this far;  __db_subdb_remove
          * will already have returned an error from __db_open.
          */
@@ -262,7 +262,7 @@ int __db_master_update(DB *mdbp, DB *sdbp, DB_THREAD_INFO *ip, DB_TXN *txn, cons
 
         /*
          * We don't actually care what the meta page of the potentially-
-         * overwritten DB is; we just care about existence.
+         * overwritten struct __db is; we just care about existence.
          */
         memset(&ndata, 0, sizeof(ndata));
         f_set(&(&ndata)->flags, DB_DBT_USERMEM | DB_DBT_PARTIAL);
@@ -381,7 +381,7 @@ done: /*
     return ret;
 }
 
-int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id)
+int __env_dbreg_setup(struct __db *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id)
 {
     int ret;
 
@@ -413,10 +413,10 @@ int __env_dbreg_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname
 /*
  *	Set up the underlying environment during a db_open.
  */
-int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id,
+int __env_setup(struct __db *dbp, DB_TXN *txn, const char *fname, const char *dname, uint32_t id,
     uint32_t flags)
 {
-    DB *ldbp;
+    struct __db *ldbp;
     int ret;
 
     ENV *env = dbp->env;
@@ -482,7 +482,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
      * Insert ourselves into the ENV's dblist.  We allocate a
      * unique ID to each {fileid, meta page number} pair, and to
      * each temporary file (since they all have a zero fileid).
-     * This ID gives us something to use to tell which DB handles
+     * This ID gives us something to use to tell which struct __db handles
      * go with which databases in all the cursor adjustment
      * routines, where we don't want to do a lot of ugly and
      * expensive memcmps.
@@ -535,7 +535,7 @@ int __env_setup(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, uint
 /*
  *	Set up the underlying environment cache during a db_open.
  */
-int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
+int __env_mpool(struct __db *dbp, const char *fname, uint32_t flags)
 {
     DBT pgcookie;
     DB_MPOOLFILE *mpf;
@@ -548,7 +548,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
 
     env = dbp->env;
 
-    /* The LSN is the first entry on a DB page, byte offset 0. */
+    /* The LSN is the first entry on a struct __db page, byte offset 0. */
     lsn_off = f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LSN_OFF_NOTSET : 0;
 
     /* It's possible that this database is already open. */
@@ -621,7 +621,7 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
         }
         /* FALLTHROUGH */
     default:
-        return (__db_unknown_type(env, "DB->open", dbp->type));
+        return (__db_unknown_type(env, "struct __db->open", dbp->type));
     }
 
     mpf = dbp->mpf;
@@ -682,9 +682,9 @@ int __env_mpool(DB *dbp, const char *fname, uint32_t flags)
 }
 
 /*
- *	DB->close method.
+ *	struct __db->close method.
  */
-int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
+int __db_close(struct __db *dbp, DB_TXN *txn, uint32_t flags)
 {
     int db_ref, deferred_close, ret, t_ret;
 
@@ -730,15 +730,15 @@ int __db_close(DB *dbp, DB_TXN *txn, uint32_t flags)
 }
 
 /*
- *	Refresh the DB structure, releasing any allocated resources.
+ *	Refresh the struct __db structure, releasing any allocated resources.
  * This does most of the work of closing files now because refresh
  * is what is used during abort processing (since we can't destroy
  * the actual handle) and during abort processing, we may have a
  * fully opened handle.
  */
-int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int reuse)
+int __db_refresh(struct __db *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int reuse)
 {
-    DB *sdbp;
+    struct __db *sdbp;
     DBC *dbc;
     DB_FOREIGN_INFO *f_info, *tmp;
     DB_LOCKER *locker;
@@ -803,7 +803,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
 
     /*
      * Sync the underlying access method.  Do before closing the cursors
-     * because DB->sync allocates cursors in order to write Recno backing
+     * because struct __db->sync allocates cursors in order to write Recno backing
      * source text files.
      *
      * Sync is slow on some systems, notably Solaris filesystems where the
@@ -862,7 +862,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
         }
 
     /*
-     * Sync the memory pool, even though we've already called DB->sync,
+     * Sync the memory pool, even though we've already called struct __db->sync,
      * because closing cursors can dirty pages by deleting items they
      * referenced.
      *
@@ -883,7 +883,7 @@ int __db_refresh(DB *dbp, DB_TXN *txn, uint32_t flags, int *deferred_closep, int
 never_opened:
     do { if ((env->env_mtx_dblist) != MUTEX_INVALID && mutex_lock(env, env->env_mtx_dblist, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);
     /*
-     * At this point, we haven't done anything to render the DB handle
+     * At this point, we haven't done anything to render the struct __db handle
      * unusable, at least by a transaction abort.  Take the opportunity
      * now to log the file close if we have initialized the logging
      * information.  If this log fails and we're in a transaction,
@@ -949,13 +949,13 @@ never_opened:
         ret = t_ret;
 
     /*
-     * Remove this DB handle from the ENV's dblist, if it's been added.
+     * Remove this struct __db handle from the ENV's dblist, if it's been added.
      *
      * Close our reference to the underlying cache while locked, we don't
      * want to race with a thread searching for our underlying cache link
-     * while opening a DB handle.
+     * while opening a struct __db handle.
      *
-     * The DB handle may not yet have been added to the ENV list, don't
+     * The struct __db handle may not yet have been added to the ENV list, don't
      * blindly call the underlying TAILQ_REMOVE macro.  Explicitly reset
      * the field values to NULL so that we can't call TAILQ_REMOVE twice.
      */
@@ -994,7 +994,7 @@ never_opened:
      * handle lock, it is safe to modify the underlying file(s).
      *
      * !!!
-     * Because of where these functions are called in the DB handle close
+     * Because of where these functions are called in the struct __db handle close
      * process, these routines can't do anything that would dirty pages or
      * otherwise affect closing down the database.  Specifically, we can't
      * abort and recover any of the information they control.
@@ -1157,7 +1157,7 @@ never_opened:
 /*
  *	Destroy the association between a given secondary and its primary.
  */
-static int __db_disassociate(DB *sdbp)
+static int __db_disassociate(struct __db *sdbp)
 {
     DBC *dbc;
     uint32_t cq_i;
@@ -1177,7 +1177,7 @@ static int __db_disassociate(DB *sdbp)
     if (sdbp->s_refcnt != 1 || __db_cq_active_any(sdbp) || cq_join_first(&sdbp->join_queue) != NULL) {
         __db_errx(sdbp->env,
                   DB_STR("0674",
-                         "Closing a primary DB while a secondary DB has active cursors is unsafe"));
+                         "Closing a primary struct __db while a secondary struct __db has active cursors is unsafe"));
         ret = EINVAL;
     }
     sdbp->s_refcnt = 0;
@@ -1194,7 +1194,7 @@ static int __db_disassociate(DB *sdbp)
 /*
  *     Destroy the association between a given secondary and its foreign.
  */
-static int __db_disassociate_foreign(DB *sdbp)
+static int __db_disassociate_foreign(struct __db *sdbp)
 {
     DB_FOREIGN_INFO *f_info, *tmp;
     int ret;
@@ -1205,7 +1205,7 @@ static int __db_disassociate_foreign(DB *sdbp)
     if (ret != 0)
         return ret;
 
-    DB *fdbp = sdbp->s_foreign;
+    struct __db *fdbp = sdbp->s_foreign;
     ret = 0;
     f_info = LIST_FIRST(&fdbp->f_primaries);
     while (f_info != NULL) {
@@ -1223,7 +1223,7 @@ static int __db_disassociate_foreign(DB *sdbp)
 /*
  *	Log a meta-data or root page during a subdatabase create operation.
  */
-int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
+int __db_log_page(struct __db *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
 {
     DBT page_dbt;
     DB_LSN new_lsn;
@@ -1245,13 +1245,13 @@ int __db_log_page(DB *dbp, DB_TXN *txn, DB_LSN *lsn, db_pgno_t pgno, PAGE *page)
 }
 
 /* Find the first matching handle without type-punning queue structs. */
-static DB *dblist_first_match(const struct __dblist *head, DB *dbp)
+static struct __db *dblist_first_match(const struct __dblist *head, struct __db *dbp)
 {
-    DB *first = dbp;
+    struct __db *first = dbp;
 
     while (first->dblistlinks.tqe_prev != &head->tqh_first) {
-        DB *prev = (void *)((char *)first->dblistlinks.tqe_prev -
-                            offsetof(DB, dblistlinks.tqe_next));
+        struct __db *prev = (void *)((char *)first->dblistlinks.tqe_prev -
+                            offsetof(struct __db, dblistlinks.tqe_next));
         if (prev->adj_fileid != dbp->adj_fileid)
             break;
         first = prev;
@@ -1262,11 +1262,11 @@ static DB *dblist_first_match(const struct __dblist *head, DB *dbp)
 /*
  *	Walk all cursors for a database.
  */
-int __db_walk_cursors(DB *dbp, DBC *my_dbc,
+int __db_walk_cursors(struct __db *dbp, DBC *my_dbc,
     int (*func)(DBC *, DBC *, uint32_t *, db_pgno_t, uint32_t, void *), uint32_t *countp,
     db_pgno_t pgno, uint32_t indx, void *args)
 {
-    DB *ldbp;
+    struct __db *ldbp;
     DBC *dbc;
 
     ENV *env = dbp->env;
@@ -1408,11 +1408,11 @@ int __db_backup_name(ENV *env, const char *name, DB_TXN *txn, char **backup)
 
 #ifdef CONFIG_TEST
 /*
- *	Create a copy of all backup files and our "main" DB.
+ *	Create a copy of all backup files and our "main" struct __db.
  */
 int __db_testcopy(env, dbp, name)
 ENV *env;
-DB *dbp;
+struct __db *dbp;
 const char *name;
 {
     DB_MPOOL *dbmp;
@@ -1438,7 +1438,7 @@ const char *name;
 }
 
 static int __qam_testdocopy(dbp, name)
-DB *dbp;
+struct __db *dbp;
 const char *name;
 {
     DB_THREAD_INFO *ip;
@@ -1470,7 +1470,7 @@ done:
 }
 
 /*
- *	Create a copy of all backup files and our "main" DB.
+ *	Create a copy of all backup files and our "main" struct __db.
  */
 int __db_testdocopy(env, name)
 ENV *env;
@@ -1616,17 +1616,17 @@ err:
 }
 #endif
 
-DB *dblist_next(const DB *elem)
+struct __db *dblist_next(const struct __db *elem)
 {
     return elem->dblistlinks.tqe_next;
 }
 
-DB *dblist_first(const struct __dblist *head)
+struct __db *dblist_first(const struct __dblist *head)
 {
     return head->tqh_first;
 }
 
-void dblist_insert_head(struct __dblist *head, DB *elem)
+void dblist_insert_head(struct __dblist *head, struct __db *elem)
 {
     elem->dblistlinks.tqe_next = head->tqh_first;
     if (elem->dblistlinks.tqe_next != NULL)
@@ -1637,8 +1637,8 @@ void dblist_insert_head(struct __dblist *head, DB *elem)
     elem->dblistlinks.tqe_prev = &head->tqh_first;
 }
 
-void dblist_insert_after(struct __dblist *head, DB *after,
-    DB *elem)
+void dblist_insert_after(struct __dblist *head, struct __db *after,
+    struct __db *elem)
 {
     elem->dblistlinks.tqe_next = after->dblistlinks.tqe_next;
     if (elem->dblistlinks.tqe_next != NULL)
@@ -1649,7 +1649,7 @@ void dblist_insert_after(struct __dblist *head, DB *after,
     elem->dblistlinks.tqe_prev = &after->dblistlinks.tqe_next;
 }
 
-void dblist_remove(struct __dblist *head, DB *elem)
+void dblist_remove(struct __dblist *head, struct __db *elem)
 {
     if (elem->dblistlinks.tqe_next != NULL)
         elem->dblistlinks.tqe_next->dblistlinks.tqe_prev = elem->dblistlinks.tqe_prev;

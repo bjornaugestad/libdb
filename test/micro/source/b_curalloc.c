@@ -16,7 +16,7 @@ int b_curalloc(int argc, char *argv[])
 {
     extern char *optarg;
     extern int optind;
-    DB *dbp;
+    struct __db *dbp;
     DBC *curp;
     int ch, i, count;
 

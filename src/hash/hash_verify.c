@@ -21,9 +21,9 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __ham_dups_unsorted(DB *, uint8_t *, uint32_t);
-static int __ham_vrfy_bucket __P((DB *, VRFY_DBINFO *, HMETA *, uint32_t, uint32_t));
-static int __ham_vrfy_item __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, uint32_t, uint32_t));
+static int __ham_dups_unsorted(struct __db *, uint8_t *, uint32_t);
+static int __ham_vrfy_bucket __P((struct __db *, VRFY_DBINFO *, HMETA *, uint32_t, uint32_t));
+static int __ham_vrfy_item __P((struct __db *, VRFY_DBINFO *, db_pgno_t, PAGE *, uint32_t, uint32_t));
 
 /*
  *	Verify the hash-specific part of a metadata page.
@@ -32,14 +32,14 @@ static int __ham_vrfy_item __P((DB *, VRFY_DBINFO *, db_pgno_t, PAGE *, uint32_t
  *	will need most everything again to verify each page and the
  *	amount of state here is significant.
  */
-int __ham_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_t flags)
+int __ham_vrfy_meta(struct __db *dbp, VRFY_DBINFO *vdp, HMETA *m, db_pgno_t pgno, uint32_t flags)
 {
     ENV *env;
     HASH *hashp;
     VRFY_PAGEINFO *pip;
     int i, ret, t_ret, isbad;
     uint32_t pwr, mbucket;
-    uint32_t (*hfunc)(DB *, const void *, uint32_t);
+    uint32_t (*hfunc)(struct __db *, const void *, uint32_t);
 
     env = dbp->env;
     isbad = 0;
@@ -170,7 +170,7 @@ err:
 /*
  *	Verify hash page.
  */
-int __ham_vrfy(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+int __ham_vrfy(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     DBC *dbc;
     VRFY_PAGEINFO *pip;
@@ -248,7 +248,7 @@ err:
  *	Given a hash page and an offset, sanity-check the item itself,
  *	and save off any overflow items or off-page dup children as necessary.
  */
-static int __ham_vrfy_item(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, uint32_t i,
+static int __ham_vrfy_item(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, uint32_t i,
     uint32_t flags)
 {
     HOFFDUP hod;
@@ -368,7 +368,7 @@ err:
 /*
  *	Verify the structure of a hash database.
  */
-int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_t flags)
+int __ham_vrfy_structure(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_t flags)
 {
     HMETA *m;
     VRFY_PAGEINFO *pip;
@@ -377,7 +377,7 @@ int __ham_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, uint32_
     uint32_t bucket, spares_entry;
 
     DB_MPOOLFILE *mpf = dbp->mpf;
-    DB *pgset = vdp->pgset;
+    struct __db *pgset = vdp->pgset;
     PAGE *h = NULL;
     ret = isbad = 0;
 
@@ -484,7 +484,7 @@ err:
 /*
  *	Verify a given bucket.
  */
-static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucket, uint32_t flags)
+static int __ham_vrfy_bucket(struct __db *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucket, uint32_t flags)
 {
     ENV *env;
     HASH *hashp;
@@ -493,7 +493,7 @@ static int __ham_vrfy_bucket(DB *dbp, VRFY_DBINFO *vdp, HMETA *m, uint32_t bucke
     int ret, t_ret, isbad, p;
     db_pgno_t pgno, next_pgno;
     DBC *cc;
-    uint32_t (*hfunc)(DB *, const void *, uint32_t);
+    uint32_t (*hfunc)(struct __db *, const void *, uint32_t);
 
     env = dbp->env;
     isbad = 0;
@@ -687,7 +687,7 @@ err:
  *	Verify that all items on a given hash page hash correctly.
  */
 int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucket, db_pgno_t pgno,
-    uint32_t flags, uint32_t (*hfunc)(DB *, const void *, uint32_t))
+    uint32_t flags, uint32_t (*hfunc)(struct __db *, const void *, uint32_t))
 {
     DBT dbt;
     DB_THREAD_INFO *ip;
@@ -696,7 +696,7 @@ int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucke
     int ret, t_ret, isbad;
     uint32_t hval, bucket;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     ret = isbad = 0;
 
@@ -745,7 +745,7 @@ err:
  *	Safely dump out anything that looks like a key on an alleged
  *	hash page.
  */
-int __ham_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+int __ham_salvage(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     DBT dbt, key_dbt, unkdbt;
@@ -941,7 +941,7 @@ keydata:
  *	Return the set of hash pages corresponding to the given
  *	known-good meta page.
  */
-int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, DB *pgset)
+int __ham_meta2pgset(struct __db *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, struct __db *pgset)
 {
     PAGE *h;
     db_pgno_t pgno;
@@ -1018,11 +1018,11 @@ int __ham_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, DB *pgset)
  *	Returns 1 if there are out-of-order duplicates in this set,
  *	0 if there are not.
  */
-static int __ham_dups_unsorted(DB *dbp, uint8_t *buf, uint32_t len)
+static int __ham_dups_unsorted(struct __db *dbp, uint8_t *buf, uint32_t len)
 {
     DBT a, b;
     db_indx_t offset, dlen;
-    int (*func)(DB *, const DBT *, const DBT *);
+    int (*func)(struct __db *, const DBT *, const DBT *);
 
     memset(&a, 0, sizeof(DBT));
     memset(&b, 0, sizeof(DBT));

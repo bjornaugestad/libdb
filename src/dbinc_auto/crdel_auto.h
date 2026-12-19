@@ -17,7 +17,7 @@ typedef struct ___crdel_metasub_args {
 } __crdel_metasub_args;
 
 extern DB_LOG_RECSPEC __crdel_metasub_desc[];
-static inline int __crdel_metasub_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
+static inline int __crdel_metasub_log(struct __db *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, uint32_t flags,
                                       db_pgno_t pgno, const DBT *page, DB_LSN *lsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___crdel_metasub, 0,
@@ -27,7 +27,7 @@ static inline int __crdel_metasub_log(DB *dbp, DB_TXN *txnp, DB_LSN *ret_lsnp, u
                              __crdel_metasub_desc, pgno, page, lsn));
 }
 
-static inline int __crdel_metasub_read(ENV *env, DB **dbpp, void *td, void *data,
+static inline int __crdel_metasub_read(ENV *env, struct __db **dbpp, void *td, void *data,
                                        __crdel_metasub_args **arg)
 {
     *arg = NULL;

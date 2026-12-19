@@ -97,7 +97,7 @@ static int __db_fullpath(ENV *env, const char *dir, const char *file, int check_
     } while (0)
 
 /*
- *	Given an optional DB environment, directory and file name and type
+ *	Given an optional struct __db environment, directory and file name and type
  *	of call, build a path based on the ENV->open rules, and return
  *	it in allocated space.  Dirp can be used to specify a data directory
  *	to use.  If not and one is used then drip will contain a pointer

@@ -433,7 +433,7 @@ static int __os_map(ENV *env, char *path, DB_FH *fhp, size_t len, int is_region 
      * For example, Solaris will page large mpools because it thinks that
      * I/O buffer memory is more important than we are.  The mlock system
      * call may or may not succeed (mlock is restricted to the super-user
-     * on some systems).  Currently, the only other use of mmap in DB is
+     * on some systems).  Currently, the only other use of mmap in struct __db is
      * to map read-only databases -- we don't want them paged, either, so
      * the call isn't conditional.
      */

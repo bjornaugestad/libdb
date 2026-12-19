@@ -28,10 +28,10 @@
 #include "dbinc/qam.h"
 #include "dbinc/txn.h"
 
-static int __db_handle_lock(DB *);
+static int __db_handle_lock(struct __db *);
 
 /*
- *	DB->open method.
+ *	struct __db->open method.
  *
  * This routine gets called in three different ways:
  *
@@ -50,10 +50,10 @@ static int __db_handle_lock(DB *);
  *    a valid pgno (i.e., not PGNO_BASE_MD).
  * 6. It can be called during recovery to open an in-memory database.
  */
-int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const char *dname,
+int __db_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const char *dname,
     DBTYPE type, uint32_t flags, int mode, db_pgno_t meta_pgno)
 {
-    DB *tdbp;
+    struct __db *tdbp;
     int ret;
 
     ENV *env = dbp->env;
@@ -80,7 +80,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     DB_TEST_RECOVERY(dbp, DB_TEST_PREOPEN, ret, fname);
 
     /*
-     * If the environment was configured with threads, the DB handle
+     * If the environment was configured with threads, the struct __db handle
      * must also be free-threaded, so we force the DB_THREAD flag on.
      * (See SR #2033 for why this is a requirement--recovery needs
      * to be able to grab a dbp using __db_fileid_to_dbp, and it has
@@ -90,7 +90,7 @@ int __db_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *fname, const
     if (env_isset_flags(env, ENV_THREAD))
         flags_set(&flags, DB_THREAD);
 
-    /* Convert any DB->open flags. */
+    /* Convert any struct __db->open flags. */
     if (flags_isset(flags, DB_RDONLY))
         f_set(&dbp->flags, DB_AM_RDONLY);
     if (flags_isset(flags, DB_READ_UNCOMMITTED))
@@ -271,11 +271,11 @@ err:
 }
 
 /*
- *	Accessor for flags passed into DB->open call
+ *	Accessor for flags passed into struct __db->open call
  */
-int __db_get_open_flags(DB *dbp, uint32_t *flagsp)
+int __db_get_open_flags(struct __db *dbp, uint32_t *flagsp)
 {
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_open_flags");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->get_open_flags");
 
     *flagsp = dbp->open_flags;
     return 0;
@@ -284,7 +284,7 @@ int __db_get_open_flags(DB *dbp, uint32_t *flagsp)
 /*
  *	Create a new database file.
  */
-int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
+int __db_new_file(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     int ret;
 
@@ -334,7 +334,7 @@ int __db_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const ch
 /*
  *	Initialize the dbp for a subdb.
  */
-int __db_init_subdb(DB *mdbp, DB *dbp, const char *name, DB_THREAD_INFO *ip, DB_TXN *txn)
+int __db_init_subdb(struct __db *mdbp, struct __db *dbp, const char *name, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DBMETA *meta;
     DB_MPOOLFILE *mpf;
@@ -388,7 +388,7 @@ err:
  *
  *	Return 0 on success, >0 (errno).
  */
-int __db_chk_meta(ENV *env, DB *dbp, DBMETA *meta, uint32_t flags)
+int __db_chk_meta(ENV *env, struct __db *dbp, DBMETA *meta, uint32_t flags)
 {
     DB_LSN swap_lsn;
     int is_hmac, ret, swapped;
@@ -479,7 +479,7 @@ lsn_retry:
  * Take a buffer containing a meta-data page and figure out if it's
  * valid, and if so, initialize the dbp from the meta-data page.
  */
-int __db_meta_setup(ENV *env, DB *dbp, const char *name, DBMETA *meta, uint32_t oflags,
+int __db_meta_setup(ENV *env, struct __db *dbp, const char *name, DBMETA *meta, uint32_t oflags,
     uint32_t flags)
 {
 
@@ -619,9 +619,9 @@ int __db_reopen(DBC *arg_dbc)
     int ret, t_ret;
 
     DBC *dbc = arg_dbc;
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     old_page = new_page = NULL;
-    DB *mdbp = NULL;
+    struct __db *mdbp = NULL;
 
     lock_init(&new_lock);
     lock_init(&old_lock);
@@ -727,7 +727,7 @@ err:
     return ret;
 }
 
-static int __db_handle_lock(DB *dbp)
+static int __db_handle_lock(struct __db *dbp)
 {
 
     ENV *env = dbp->env;

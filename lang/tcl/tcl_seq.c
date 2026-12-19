@@ -64,7 +64,7 @@ seq_Cmd(
         SEQSTAT,
         SEQSTATPRT
     };
-    DB *dbp;
+    struct __db *dbp;
     DBT key;
     DBTCL_INFO *dbip, *ip;
     DB_SEQUENCE *seq;

@@ -94,7 +94,7 @@ static void make_dbt(DBT *dbt, const char *s)
     dbt->size = (uint32_t)strlen(s);
 }
 
-static int put_value(DB *db, DB_TXN *txn, const char *k, const char *v)
+static int put_value(struct __db *db, DB_TXN *txn, const char *k, const char *v)
 {
     DBT key, val;
 
@@ -103,7 +103,7 @@ static int put_value(DB *db, DB_TXN *txn, const char *k, const char *v)
     return (db->put(db, txn, &key, &val, 0));
 }
 
-static int get_value(DB *db, DB_TXN *txn, const char *k, DBT *val)
+static int get_value(struct __db *db, DB_TXN *txn, const char *k, DBT *val)
 {
     DBT key;
 
@@ -112,7 +112,7 @@ static int get_value(DB *db, DB_TXN *txn, const char *k, DBT *val)
     return (db->get(db, txn, &key, val, 0));
 }
 
-static int fill_database(DB *db)
+static int fill_database(struct __db *db)
 {
     char key[32], val[32];
     int attempt, i, ret;
@@ -124,10 +124,10 @@ static int fill_database(DB *db)
             if ((ret = put_value(db, NULL, key, val)) == 0)
                 break;
             if (!retryable(ret))
-                return (fail("DB->put (fill)", ret));
+                return (fail("struct __db->put (fill)", ret));
         }
         if (attempt == MAX_RETRIES)
-            return (fail("DB->put (fill retries)", EBUSY));
+            return (fail("struct __db->put (fill retries)", EBUSY));
     }
     return 0;
 }
@@ -138,7 +138,7 @@ static int fill_database(DB *db)
  *	commit is where __lock_vec builds the commit lock list, with both locks
  *	still on the locker's heldby list.
  */
-static int run_transaction(DB_ENV *dbenv, DB *db, int with_read)
+static int run_transaction(DB_ENV *dbenv, struct __db *db, int with_read)
 {
     DB_TXN *txn;
     DBT val;
@@ -169,7 +169,7 @@ static int run_transaction(DB_ENV *dbenv, DB *db, int with_read)
 
 int main(int argc, char *argv[])
 {
-    DB *db;
+    struct __db *db;
     DB_ENV *dbenv;
     int ret, t_ret, with_read;
 
@@ -202,12 +202,12 @@ int main(int argc, char *argv[])
         goto out;
     }
     if ((ret = db->set_pagesize(db, PAGE_SIZE)) != 0) {
-        (void)fail("DB->set_pagesize", ret);
+        (void)fail("struct __db->set_pagesize", ret);
         goto out;
     }
     if ((ret = db->open(db, NULL, DATABASE, NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION, 0600)) != 0) {
-        (void)fail("DB->open", ret);
+        (void)fail("struct __db->open", ret);
         goto out;
     }
     if ((ret = fill_database(db)) != 0)
@@ -218,7 +218,7 @@ int main(int argc, char *argv[])
 
 out:
     if (db != NULL && (t_ret = db->close(db, 0)) != 0 && ret == 0)
-        ret = fail("DB->close", t_ret);
+        ret = fail("struct __db->close", t_ret);
     if (dbenv != NULL && (t_ret = dbenv->close(dbenv, 0)) != 0 && ret == 0)
         ret = fail("DB_ENV->close", t_ret);
     return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;

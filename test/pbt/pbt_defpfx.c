@@ -10,7 +10,7 @@
 
 /*-
  * test/pbt/pbt_defpfx.c
- *	Property-based tests for __bam_defpfx() -- Berkeley DB's default
+ *	Property-based tests for __bam_defpfx() -- Berkeley struct __db's default
  *	B-tree prefix routine (src/btree/bt_compare.c), used during
  *	page splits (bt_split.c) and compaction (bt_compact.c) to pick the
  *	shortest key that still separates two neighbours.
@@ -49,8 +49,8 @@
 #include "pbt_common.h"
 
 /* Exported by libdb; prototypes from src/btree/bt_compare.c. */
-extern size_t __bam_defpfx(DB *, const DBT *, const DBT *);
-extern int __bam_defcmp(DB *, const DBT *, const DBT *);
+extern size_t __bam_defpfx(struct __db *, const DBT *, const DBT *);
+extern int __bam_defcmp(struct __db *, const DBT *, const DBT *);
 
 #if defined(PBT_HAVE_HEGEL)
 

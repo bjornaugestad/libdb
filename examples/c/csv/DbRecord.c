@@ -72,10 +72,10 @@ DbRecord_read(unsigned long recno_ulong, DbRecord *recordp)
 
     /*
      * Retrieve the requested record from the primary database.  Have
-     * Berkeley DB allocate memory for us, keeps the DB handle thread
+     * Berkeley struct __db allocate memory for us, keeps the struct __db handle thread
      * safe.
      *
-     * We have the Berkeley DB library allocate memory for the record,
+     * We have the Berkeley struct __db library allocate memory for the record,
      * which we own and must eventually free.  The reason is so we can
      * have the string fields in the structure point into the actual
      * record, rather than allocating structure local memory to hold them

@@ -291,7 +291,7 @@ static int bb_abort(DB_TXN *txn)
     return txn == NULL ? 0 : txn->abort(txn);
 }
 
-/* Per-DB open flags: add DB_MULTIVERSION when MVCC is requested. */
+/* Per-struct __db open flags: add DB_MULTIVERSION when MVCC is requested. */
 static uint32_t bb_db_flags(const bb_config *c)
 {
     uint32_t f = DB_CREATE | DB_THREAD;

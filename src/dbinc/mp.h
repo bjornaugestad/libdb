@@ -69,7 +69,7 @@ struct __db_mpool {
     db_mutex_t mutex; /* Thread mutex. */
 
     /*
-     * DB_MPREG structure for the DB pgin/pgout routines.
+     * DB_MPREG structure for the struct __db pgin/pgout routines.
      *
      * Linked list of application-specified pgin/pgout routines.
      */
@@ -702,7 +702,7 @@ struct __bh {           /* SHARED */
 
     /*
      * !!!
-     * This array must be at least size_t aligned -- the DB access methods
+     * This array must be at least size_t aligned -- the struct __db access methods
      * put PAGE and other structures into it, and then access them directly.
      * (We guarantee size_t alignment to applications in the documentation,
      * too.)

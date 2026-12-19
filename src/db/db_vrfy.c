@@ -29,7 +29,7 @@
 #include "dbinc/txn.h"
 
 /*
- * This is the code for DB->verify, the DB database consistency checker.
+ * This is the code for struct __db->verify, the struct __db database consistency checker.
  * For now, it checks all subdatabases in a database, and verifies
  * everything it knows how to (i.e. it's all-or-nothing, and one can't
  * check only for a subset of possible problems).
@@ -37,33 +37,33 @@
 
 static unsigned int __db_guesspgsize(ENV *, DB_FH *);
 static int __db_is_valid_magicno(uint32_t, DBTYPE *);
-static int __db_meta2pgset(DB *, VRFY_DBINFO *, db_pgno_t, uint32_t, DB *);
-static int __db_salvage __P((DB *, VRFY_DBINFO *, db_pgno_t, void *, int (*)(void *, const void *),
+static int __db_meta2pgset(struct __db *, VRFY_DBINFO *, db_pgno_t, uint32_t, struct __db *);
+static int __db_salvage __P((struct __db *, VRFY_DBINFO *, db_pgno_t, void *, int (*)(void *, const void *),
                              uint32_t));
-static int __db_salvage_subdbpg __P((DB *, VRFY_DBINFO *, PAGE *, void *,
+static int __db_salvage_subdbpg __P((struct __db *, VRFY_DBINFO *, PAGE *, void *,
                                      int (*)(void *, const void *), uint32_t));
-static int __db_salvage_all __P((DB *, VRFY_DBINFO *, void *, int (*)(void *, const void *),
+static int __db_salvage_all __P((struct __db *, VRFY_DBINFO *, void *, int (*)(void *, const void *),
                                  uint32_t, int *));
-static int __db_salvage_unknowns __P((DB *, VRFY_DBINFO *, void *, int (*)(void *, const void *),
+static int __db_salvage_unknowns __P((struct __db *, VRFY_DBINFO *, void *, int (*)(void *, const void *),
                                       uint32_t));
-static int __db_verify_arg(DB *, const char *, void *, uint32_t);
-static int __db_vrfy_freelist(DB *, VRFY_DBINFO *, db_pgno_t, uint32_t);
-static int __db_vrfy_invalid(DB *, VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t);
-static int __db_vrfy_orderchkonly __P((DB *, VRFY_DBINFO *, const char *, const char *, uint32_t));
-static int __db_vrfy_pagezero __P((DB *, VRFY_DBINFO *, DB_FH *, const char *, uint32_t));
-static int __db_vrfy_subdbs(DB *, VRFY_DBINFO *, const char *, uint32_t);
-static int __db_vrfy_structure __P((DB *, VRFY_DBINFO *, const char *, db_pgno_t, void *, void *,
+static int __db_verify_arg(struct __db *, const char *, void *, uint32_t);
+static int __db_vrfy_freelist(struct __db *, VRFY_DBINFO *, db_pgno_t, uint32_t);
+static int __db_vrfy_invalid(struct __db *, VRFY_DBINFO *, PAGE *, db_pgno_t, uint32_t);
+static int __db_vrfy_orderchkonly __P((struct __db *, VRFY_DBINFO *, const char *, const char *, uint32_t));
+static int __db_vrfy_pagezero __P((struct __db *, VRFY_DBINFO *, DB_FH *, const char *, uint32_t));
+static int __db_vrfy_subdbs(struct __db *, VRFY_DBINFO *, const char *, uint32_t);
+static int __db_vrfy_structure __P((struct __db *, VRFY_DBINFO *, const char *, db_pgno_t, void *, void *,
                                     uint32_t));
-static int __db_vrfy_walkpages __P((DB *, VRFY_DBINFO *, void *, int (*)(void *, const void *),
+static int __db_vrfy_walkpages __P((struct __db *, VRFY_DBINFO *, void *, int (*)(void *, const void *),
                                     uint32_t));
 
 #define VERIFY_FLAGS                                                                               \
     (DB_AGGRESSIVE | DB_NOORDERCHK | DB_ORDERCHKONLY | DB_PRINTABLE | DB_SALVAGE | DB_UNREF)
 
 /*
- *	DB->verify public interface.
+ *	struct __db->verify public interface.
  */
-int __db_verify_pp(DB *dbp, const char *file, const char *database, FILE *outfile, uint32_t flags)
+int __db_verify_pp(struct __db *dbp, const char *file, const char *database, FILE *outfile, uint32_t flags)
 {
     /*
      * __db_verify_pp is a wrapper to __db_verify_internal, which lets
@@ -74,7 +74,7 @@ int __db_verify_pp(DB *dbp, const char *file, const char *database, FILE *outfil
     return (__db_verify_internal(dbp, file, database, outfile, __db_pr_callback, flags));
 }
 
-int __db_verify_internal(DB *dbp, const char *fname, const char *dname, void *handle,
+int __db_verify_internal(struct __db *dbp, const char *fname, const char *dname, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     DB_THREAD_INFO *ip;
@@ -82,7 +82,7 @@ int __db_verify_internal(DB *dbp, const char *fname, const char *dname, void *ha
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->verify");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->verify");
 
     if (!flags_isset(flags, DB_SALVAGE))
         flags_set(&flags, DB_UNREF);
@@ -93,7 +93,7 @@ int __db_verify_internal(DB *dbp, const char *fname, const char *dname, void *ha
     if (ret == 0)
         ret = __db_verify(dbp, ip, fname, dname, handle, callback, NULL, NULL, flags);
 
-    /* Db.verify is a DB handle destructor. */
+    /* Db.verify is a struct __db handle destructor. */
     if ((t_ret = __db_close(dbp, NULL, 0)) != 0 && ret == 0)
         ret = t_ret;
 
@@ -102,15 +102,15 @@ int __db_verify_internal(DB *dbp, const char *fname, const char *dname, void *ha
 }
 
 /*
- *	Check DB->verify arguments.
+ *	Check struct __db->verify arguments.
  */
-static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t flags)
+static int __db_verify_arg(struct __db *dbp, const char *dname, void *handle, uint32_t flags)
 {
     int ret;
 
     ENV *env = dbp->env;
 
-    if ((ret = __db_fchk(env, "DB->verify", flags, VERIFY_FLAGS)) != 0)
+    if ((ret = __db_fchk(env, "struct __db->verify", flags, VERIFY_FLAGS)) != 0)
         return ret;
 
     /*
@@ -123,19 +123,19 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
      */
     if (flags_isset(flags, DB_SALVAGE)) {
         if (flags_isset(flags, ~(DB_AGGRESSIVE | DB_PRINTABLE | DB_SALVAGE)))
-            return (__db_ferr(env, "DB->verify", 1));
+            return (__db_ferr(env, "struct __db->verify", 1));
         if (handle == NULL) {
             __db_errx(env, DB_STR("0518", "DB_SALVAGE requires a an output handle"));
             return EINVAL;
         }
     } else if (flags_isset(flags, DB_AGGRESSIVE | DB_PRINTABLE))
-        return (__db_ferr(env, "DB->verify", 1));
+        return (__db_ferr(env, "struct __db->verify", 1));
 
     /*
      * DB_ORDERCHKONLY is mutually exclusive with DB_SALVAGE and
      * DB_NOORDERCHK, and requires a database name.
      */
-    if ((ret = __db_fcchk(env, "DB->verify", flags, DB_ORDERCHKONLY, DB_SALVAGE | DB_NOORDERCHK)) !=
+    if ((ret = __db_fcchk(env, "struct __db->verify", flags, DB_ORDERCHKONLY, DB_SALVAGE | DB_NOORDERCHK)) !=
         0)
         return ret;
     if (flags_isset(flags, DB_ORDERCHKONLY) && dname == NULL) {
@@ -158,7 +158,7 @@ static int __db_verify_arg(DB *dbp, const char *dname, void *handle, uint32_t fl
  *	flags may be 0, DB_NOORDERCHK, DB_ORDERCHKONLY, or DB_SALVAGE
  *	(and optionally DB_AGGRESSIVE).
  */
-int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb, void *handle,
+int __db_verify(struct __db *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb, void *handle,
     int (*callback)(void *, const void *), void *lp, void *rp, uint32_t flags)
 {
     int has_subdbs, isbad, ret, t_ret;
@@ -266,7 +266,7 @@ int __db_verify(DB *dbp, DB_THREAD_INFO *ip, const char *name, const char *subdb
      * DB_ORDERCHKONLY is a special case;  our file consists of
      * several subdatabases, which use different hash, bt_compare,
      * and/or dup_compare functions.  Consequently, we couldn't verify
-     * sorting and hashing simply by calling DB->verify() on the file.
+     * sorting and hashing simply by calling struct __db->verify() on the file.
      * DB_ORDERCHKONLY allows us to come back and check those things;  it
      * requires a subdatabase, and assumes that everything but that
      * database's sorting/hashing is correct.
@@ -390,10 +390,10 @@ err:
 
 /*
  *      Store the master metadata page into a local buffer.  For safety, skip
- *      the DB paging code and read the page directly from disk (via seek and
+ *      the struct __db paging code and read the page directly from disk (via seek and
  *      read) or the mpool.
  */
-static int __db_vrfy_getpagezero(DB *dbp, DB_FH *fhp, const char *name, uint8_t *mbuf,
+static int __db_vrfy_getpagezero(struct __db *dbp, DB_FH *fhp, const char *name, uint8_t *mbuf,
     uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
@@ -459,11 +459,11 @@ mpf_err:
 
 /*
  *	Verify the master metadata page.  Use seek, read, and a local buffer
- *	rather than the DB paging code, for safety.
+ *	rather than the struct __db paging code, for safety.
  *
  *	Must correctly (or best-guess) set dbp->type and dbp->pagesize.
  */
-static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char *name,
+static int __db_vrfy_pagezero(struct __db *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char *name,
     uint32_t flags)
 {
     DBMETA *meta;
@@ -541,7 +541,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
         isbad = 1;
         EPRINT(
             (env,
-             DB_STR_A("0526", "Page %lu: unsupported DB version %lu; extraneous errors may result",
+             DB_STR_A("0526", "Page %lu: unsupported struct __db version %lu; extraneous errors may result",
                       "%lu %lu"),
              (unsigned long)PGNO_BASE_MD, (unsigned long)meta->version));
     }
@@ -651,7 +651,7 @@ static int __db_vrfy_pagezero(DB *dbp, VRFY_DBINFO *vdp, DB_FH *fhp, const char 
  *	Main loop of the verifier/salvager.  Walks through,
  *	page by page, and verifies all pages and/or prints all data pages.
  */
-static int __db_vrfy_walkpages(DB *dbp, VRFY_DBINFO *vdp, void *handle,
+static int __db_vrfy_walkpages(struct __db *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
@@ -857,7 +857,7 @@ err:
  *	Should only be called if we want to do a database verification,
  *	i.e. if DB_SALVAGE is not set.
  */
-static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db_pgno_t meta_pgno,
+static int __db_vrfy_structure(struct __db *dbp, VRFY_DBINFO *vdp, const char *dbname, db_pgno_t meta_pgno,
     void *lp, void *rp, uint32_t flags)
 {
     db_pgno_t i;
@@ -866,7 +866,7 @@ static int __db_vrfy_structure(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, db
     isbad = 0;
     VRFY_PAGEINFO *pip = NULL;
     ENV *env = dbp->env;
-    DB *pgset = vdp->pgset;
+    struct __db *pgset = vdp->pgset;
 
     /*
      * Providing feedback here is tricky;  in most situations,
@@ -1041,7 +1041,7 @@ static int __db_is_valid_magicno(uint32_t magic, DBTYPE *typep)
 /*
  *	Verify info common to all page types.
  */
-int __db_vrfy_common(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+int __db_vrfy_common(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     int ret, t_ret;
@@ -1124,7 +1124,7 @@ err:
  *	Verify P_INVALID page.
  *	(Yes, there's not much to do here.)
  */
-static int __db_vrfy_invalid(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+static int __db_vrfy_invalid(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     int ret, t_ret;
@@ -1157,7 +1157,7 @@ static int __db_vrfy_invalid(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno,
  *	all-page-type-common elements of pip have been verified and filled
  *	in.
  */
-int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
+int __db_vrfy_datapage(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     uint32_t smallest_entry;
@@ -1292,7 +1292,7 @@ int __db_vrfy_datapage(DB *dbp, VRFY_DBINFO *vdp, PAGE *h, db_pgno_t pgno, uint3
  *	Verify the access-method common parts of a meta page, using
  *	normal mpool routines.
  */
-int __db_vrfy_meta(DB *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint32_t flags)
+int __db_vrfy_meta(struct __db *dbp, VRFY_DBINFO *vdp, DBMETA *meta, db_pgno_t pgno, uint32_t flags)
 {
     DBTYPE dbtype, magtype;
     VRFY_PAGEINFO *pip;
@@ -1426,14 +1426,14 @@ err:
  *	Walk free list, checking off pages and verifying absence of
  *	loops.
  */
-static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_t flags)
+static int __db_vrfy_freelist(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     db_pgno_t cur_pgno, next_pgno;
     int p, ret, t_ret;
 
     ENV *env = dbp->env;
-    DB *pgset = vdp->pgset;
+    struct __db *pgset = vdp->pgset;
     DB_ASSERT(env, pgset != NULL);
 
     ret = __db_vrfy_getpageinfo(vdp, meta, &pip);
@@ -1497,9 +1497,9 @@ static int __db_vrfy_freelist(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, uint32_
  *	Walk the known-safe master database of subdbs with a cursor,
  *	verifying the structure of each subdatabase we encounter.
  */
-static int __db_vrfy_subdbs(DB *dbp, VRFY_DBINFO *vdp, const char *dbname, uint32_t flags)
+static int __db_vrfy_subdbs(struct __db *dbp, VRFY_DBINFO *vdp, const char *dbname, uint32_t flags)
 {
-    DB *mdbp;
+    struct __db *mdbp;
     DBT key, data;
     VRFY_PAGEINFO *pip;
     db_pgno_t meta_pgno;
@@ -1589,7 +1589,7 @@ err:
  *	Provide feedback during top-down database structure traversal.
  *	(See comment at the beginning of __db_vrfy_structure.)
  */
-void __db_vrfy_struct_feedback(DB *dbp, VRFY_DBINFO *vdp)
+void __db_vrfy_struct_feedback(struct __db *dbp, VRFY_DBINFO *vdp)
 {
 
     if (dbp->db_feedback == NULL)
@@ -1606,11 +1606,11 @@ void __db_vrfy_struct_feedback(DB *dbp, VRFY_DBINFO *vdp)
 /*
  *	Do an sort-order/hashing check on a known-otherwise-good subdb.
  */
-static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, const char *subdb,
+static int __db_vrfy_orderchkonly(struct __db *dbp, VRFY_DBINFO *vdp, const char *name, const char *subdb,
     uint32_t flags)
 {
     BTMETA *btmeta;
-    DB *mdbp, *pgset;
+    struct __db *mdbp, *pgset;
     DBT key, data;
     HASH *h_internal;
     HMETA *hmeta;
@@ -1701,7 +1701,7 @@ static int __db_vrfy_orderchkonly(DB *dbp, VRFY_DBINFO *vdp, const char *name, c
          * Make sure h_charkey is right.
          */
         if (h_internal == NULL) {
-            EPRINT((env, DB_STR_A("0560", "Page %lu: DB->h_internal field is NULL", "%lu"),
+            EPRINT((env, DB_STR_A("0560", "Page %lu: struct __db->h_internal field is NULL", "%lu"),
                     (unsigned long)meta_pgno));
             ret = DB_VERIFY_BAD;
             goto err;
@@ -1764,7 +1764,7 @@ err:
  *	Walk through a page, salvaging all likely or plausible (w/
  *	DB_AGGRESSIVE) key/data pairs and marking seen pages in vdp.
  */
-int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+int __db_salvage_pg(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
@@ -1887,7 +1887,7 @@ int __db_salvage_pg(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *ha
  *	Walk through a leaf, salvaging all likely key/data pairs and marking
  *	seen pages in vdp.
  */
-int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
+int __db_salvage_leaf(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
 
@@ -1922,7 +1922,7 @@ int __db_salvage_leaf(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *
  *	Walk through the salvager database, printing with key "UNKNOWN"
  *	any pages we haven't dealt with.
  */
-static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
+static int __db_salvage_unknowns(struct __db *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     DBT unkdbt, key, *dbt;
@@ -2064,7 +2064,7 @@ static int __db_salvage_unknowns(DB *dbp, VRFY_DBINFO *vdp, void *handle,
  *	since verification can't continue from there;  returns DB_VERIFY_BAD
  *	if anything else is wrong.
  */
-int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree, uint32_t flags,
+int __db_vrfy_inpitem(struct __db *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree, uint32_t flags,
     uint32_t *himarkp, uint32_t *offsetp)
 {
     BKEYDATA *bk;
@@ -2161,7 +2161,7 @@ int __db_vrfy_inpitem(DB *dbp, PAGE *h, db_pgno_t pgno, uint32_t i, int is_btree
  *	verify that the dup tree type is correct--i.e., it's a recno
  *	if DUPSORT is not set and a btree if it is.
  */
-int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
+int __db_vrfy_duptype(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
 {
     VRFY_PAGEINFO *pip;
     int ret, isbad;
@@ -2232,11 +2232,11 @@ int __db_vrfy_duptype(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags)
  *
  *	Whether or not it's safe, if it's a leaf page, __bam_salvage it.
  *
- *	At all times, use the DB hanging off vdp to mark and check what we've
+ *	At all times, use the struct __db hanging off vdp to mark and check what we've
  *	done, so each page gets printed exactly once and we don't get caught
  *	in any cycles.
  */
-int __db_salvage_duptree(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, void *handle,
+int __db_salvage_duptree(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     PAGE *h;
@@ -2286,7 +2286,7 @@ err:
  *	Salvage only the leaves we find by walking the tree.  If we have subdbs,
  *	salvage each of them individually.
  */
-static int __db_salvage_all(DB *dbp, VRFY_DBINFO *vdp, void *handle,
+static int __db_salvage_all(struct __db *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), uint32_t flags, int *hassubsp)
 {
     db_pgno_t p, meta_pgno;
@@ -2295,7 +2295,7 @@ static int __db_salvage_all(DB *dbp, VRFY_DBINFO *vdp, void *handle,
     *hassubsp = 0;
 
     ENV *env = dbp->env;
-    DB *pgset = NULL;
+    struct __db *pgset = NULL;
     DBC *pgsc = NULL;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *h = NULL;
@@ -2373,7 +2373,7 @@ err:
  *	Given a known-good leaf page in the master database, salvage all
  *	leaf pages corresponding to each subdb.
  */
-static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *handle,
+static int __db_salvage_subdbpg(struct __db *dbp, VRFY_DBINFO *vdp, PAGE *master, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     BKEYDATA *bkkey, *bkdata;
@@ -2389,7 +2389,7 @@ static int __db_salvage_subdbpg(DB *dbp, VRFY_DBINFO *vdp, PAGE *master, void *h
     ret = err_ret = 0;
     char *subdbname = NULL;
     DBC *pgsc = NULL;
-    DB *pgset = NULL;
+    struct __db *pgset = NULL;
     uint32_t ovfl_bufsz = 0;
 
     /*
@@ -2532,7 +2532,7 @@ err:
  *      Given a meta page number, salvage all data from leaf pages found by
  *      walking the meta page's tree.
  */
-static int __db_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *handle,
+static int __db_salvage(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     PAGE *subpg;
@@ -2543,7 +2543,7 @@ static int __db_salvage(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t meta_pgno, void *ha
     DB_MPOOLFILE *mpf = dbp->mpf;
     err_ret = ret = t_ret = 0;
     DBC *pgsc = NULL;
-    DB *pgset = NULL;
+    struct __db *pgset = NULL;
     DBC *dbc = NULL;
 
     ret = __db_vrfy_pgset(env, vdp->thread_info, dbp->pgsize, &pgset);
@@ -2619,7 +2619,7 @@ err:
  *	corresponding to the database it represents.  Return DB_VERIFY_BAD if
  *	it's not a suitable meta page or is invalid.
  */
-static int __db_meta2pgset(DB *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags, DB *pgset)
+static int __db_meta2pgset(struct __db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t flags, struct __db *pgset)
 {
     PAGE *h;
     int ret, t_ret;

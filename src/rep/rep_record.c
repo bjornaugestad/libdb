@@ -1049,7 +1049,7 @@ int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, 
             return DB_RUNRECOVERY;
         goto out;
     }
-    DB *dbp = db_rep->rep_db;
+    struct __db *dbp = db_rep->rep_db;
     LOG *lp = dblp->reginfo.primary;
     newfile_seen = 0;
     REP_SYSTEM_LOCK(env);
@@ -1784,7 +1784,7 @@ static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
     int ret, t_ret;
 
     DB_REP *db_rep = env->env_rep_handle;
-    DB *dbp = db_rep->rep_db;
+    struct __db *dbp = db_rep->rep_db;
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         return ret;
 
@@ -1812,7 +1812,7 @@ static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
     LOG *lp = dblp->reginfo.primary;
 
     DB_REP *db_rep = env->env_rep_handle;
-    DB *dbp = db_rep->rep_db;
+    struct __db *dbp = db_rep->rep_db;
 
     if ((ret = __db_cursor(dbp, ip, NULL, &dbc, 0)) != 0)
         return ret;
@@ -1875,7 +1875,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
     REP *rep = db_rep->region;
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
-    DB *dbp = db_rep->rep_db;
+    struct __db *dbp = db_rep->rep_db;
     ret = 0;
 
     memset(&rec_dbt, 0, sizeof(rec_dbt));
@@ -1938,7 +1938,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
     switch (rectype) {
     case DB___dbreg_register:
         /*
-         * DB opens occur in the context of a transaction, so we can
+         * struct __db opens occur in the context of a transaction, so we can
          * simply handle them when we process the transaction.  Closes,
          * however, are not transaction-protected, so we have to handle
          * them here.
@@ -2011,7 +2011,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
         key_dbt.size = sizeof(*rp);
 
         /*
-         * We want to put this record into the tmp DB only if
+         * We want to put this record into the tmp struct __db only if
          * it doesn't exist, so use DB_NOOVERWRITE.
          */
         ret = __db_put(dbp, ip, NULL, &key_dbt, rec, DB_NOOVERWRITE);

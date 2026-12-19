@@ -52,10 +52,10 @@ int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *
     DB_MPOOL *dbmp = env->env_mp_handle;
 
     /*
-     * We keep the DB pgin/pgout functions outside of the linked list
+     * We keep the struct __db pgin/pgout functions outside of the linked list
      * to avoid locking/unlocking the linked list on every page I/O.
      *
-     * The Berkeley DB I/O conversion functions are registered when the
+     * The Berkeley struct __db I/O conversion functions are registered when the
      * environment is first created, so there's no need for locking here.
      */
     if (ftype == DB_FTYPE_SET) {

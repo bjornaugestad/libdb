@@ -58,10 +58,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-DB **dbp;
+struct __db **dbp;
 int create;
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -79,7 +79,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -121,7 +121,7 @@ uint64_t seed;
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
         return ret;
 
-    /* Close the DB handle so its pages are flushed to the data file
+    /* Close the struct __db handle so its pages are flushed to the data file
      * (belt-and-braces: the committed data lives in the data file after
      * the checkpoint; recovery + the log are still the source of truth).
      * We do NOT clean-close the env -- the crash is abrupt. */
@@ -137,7 +137,7 @@ char *argv[];
 {
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0xD106DE1;
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, mismatch = 0;

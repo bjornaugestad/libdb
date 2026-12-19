@@ -42,7 +42,7 @@ static int __db_xa_start(XID *, int, long);
  *				TMNOMIGRATE => no migration across threads
  */
 const struct xa_switch_t db_xa_switch = {
-    "Berkeley DB",    /* name[RMNAMESZ] */
+    "Berkeley struct __db",    /* name[RMNAMESZ] */
     TMNOMIGRATE,      /* flags */
     0,                /* version */
     __db_xa_open,     /* xa_open_entry */

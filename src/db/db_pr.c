@@ -30,8 +30,8 @@
 
 static void __db_proff(ENV *, DB_MSGBUF *, void *);
 #ifdef HAVE_STATISTICS
-static void __db_prdb(DB *, uint32_t);
-static int __db_prtree __P((DB *, DB_TXN *, uint32_t, db_pgno_t, db_pgno_t));
+static void __db_prdb(struct __db *, uint32_t);
+static int __db_prtree __P((struct __db *, DB_TXN *, uint32_t, db_pgno_t, db_pgno_t));
 #endif
 
 /*
@@ -48,7 +48,7 @@ void __db_loadme(void)
 /*
  *	Dump the tree to a file.
  */
-int __db_dumptree(DB *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, db_pgno_t last)
+int __db_dumptree(struct __db *dbp, DB_TXN *txn, char *op, char *name, db_pgno_t first, db_pgno_t last)
 {
     FILE *fp, *orig_fp;
     uint32_t flags;
@@ -134,9 +134,9 @@ const FN *__db_get_flags_fn(void)
 }
 
 /*
- *	Print out the DB structure information.
+ *	Print out the struct __db structure information.
  */
-static void __db_prdb(DB *dbp, uint32_t flags)
+static void __db_prdb(struct __db *dbp, uint32_t flags)
 {
     BTREE *bt;
     DB_MSGBUF mb;
@@ -147,7 +147,7 @@ static void __db_prdb(DB *dbp, uint32_t flags)
     ENV *env = dbp->env;
 
     db_msgbuf_init(&mb);
-    __db_msg(env, "In-memory DB structure:");
+    __db_msg(env, "In-memory struct __db structure:");
     __db_msgadd(env, &mb, "%s: %#lx", __db_dbtype_to_string(dbp->type), (unsigned long)dbp->flags);
     __db_prflags(env, &mb, dbp->flags, __db_flags_fn, " (", ")");
     db_msgbuf_flush(env, &mb);
@@ -208,7 +208,7 @@ static void __db_prdb(DB *dbp, uint32_t flags)
 /*
  *	Print out the entire tree.
  */
-static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db_pgno_t last)
+static int __db_prtree(struct __db *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db_pgno_t last)
 {
     PAGE *h;
     db_pgno_t i;
@@ -239,7 +239,7 @@ static int __db_prtree(DB *dbp, DB_TXN *txn, uint32_t flags, db_pgno_t first, db
 /*
  *	-- Print out a specific page.
  */
-int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
+int __db_prnpage(struct __db *dbp, DB_TXN *txn, db_pgno_t pgno)
 {
     PAGE *h;
     int ret, t_ret;
@@ -260,7 +260,7 @@ int __db_prnpage(DB *dbp, DB_TXN *txn, db_pgno_t pgno)
 /*
  *	-- Print out a page.
  */
-int __db_prpage(DB *dbp, PAGE *h, uint32_t flags)
+int __db_prpage(struct __db *dbp, PAGE *h, uint32_t flags)
 {
     DB_MSGBUF mb;
     /*
@@ -312,7 +312,7 @@ const char *__db_lockmode_to_string(db_lockmode_t mode)
  *	Dump the tree to a file.
  */
 int __db_dumptree(dbp, txn, op, name, first, last)
-DB *dbp;
+struct __db *dbp;
 DB_TXN *txn;
 char *op, *name;
 db_pgno_t first, last;
@@ -336,7 +336,7 @@ const FN *__db_get_flags_fn()
 /*
  *	Print out common metadata information.
  */
-static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t flags)
+static void __db_meta(ENV *env, struct __db *dbp, DBMETA *dbmeta, FN const *fn, uint32_t flags)
 {
     DB_MPOOLFILE *mpf;
     DB_MSGBUF mb;
@@ -405,7 +405,7 @@ static void __db_meta(ENV *env, DB *dbp, DBMETA *dbmeta, FN const *fn, uint32_t 
 /*
  *	Print out the btree meta-data page.
  */
-static int __db_bmeta(ENV *env, DB *dbp, BTMETA *h, uint32_t flags)
+static int __db_bmeta(ENV *env, struct __db *dbp, BTMETA *h, uint32_t flags)
 {
     static const FN fn[] = {{BTM_DUP, "duplicates"},
                             {BTM_RECNO, "recno"},
@@ -430,7 +430,7 @@ static int __db_bmeta(ENV *env, DB *dbp, BTMETA *h, uint32_t flags)
 /*
  *	Print out the hash meta-data page.
  */
-static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
+static int __db_hmeta(ENV *env, struct __db *dbp, HMETA *h, uint32_t flags)
 {
     static const FN fn[] = {{DB_HASH_DUP, "duplicates"},
                             {DB_HASH_SUBDB, "multiple-databases"},
@@ -464,7 +464,7 @@ static int __db_hmeta(ENV *env, DB *dbp, HMETA *h, uint32_t flags)
 /*
  *	Print out the queue meta-data page.
  */
-static int __db_qmeta(ENV *env, DB *dbp, QMETA *h, uint32_t flags)
+static int __db_qmeta(ENV *env, struct __db *dbp, QMETA *h, uint32_t flags)
 {
 
     __db_meta(env, dbp, (DBMETA *)h, NULL, flags);
@@ -481,7 +481,7 @@ static int __db_qmeta(ENV *env, DB *dbp, QMETA *h, uint32_t flags)
 /*
  *	Print out the heap meta-data page.
  */
-static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
+static int __db_heapmeta(ENV *env, struct __db *dbp, HEAPMETA *h, uint32_t flags)
 {
     __db_meta(env, dbp, (DBMETA *)h, NULL, flags);
 
@@ -497,7 +497,7 @@ static int __db_heapmeta(ENV *env, DB *dbp, HEAPMETA *h, uint32_t flags)
 /*
  *	Print out the heap internal-data page.
  */
-static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused)))
+static int __db_heapint(struct __db *dbp, HEAPPG *h, uint32_t flags __attribute__((unused)))
 {
     DB_MSGBUF mb;
     int count, printed;
@@ -541,7 +541,7 @@ static int __db_heapint(DB *dbp, HEAPPG *h, uint32_t flags __attribute__((unused
 /*
  *	-- Print out a page.
  */
-int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, DB *dbp, char *lead, PAGE *h, uint32_t pagesize,
+int __db_prpage_int(ENV *env, DB_MSGBUF *mbp, struct __db *dbp, char *lead, PAGE *h, uint32_t pagesize,
     uint8_t *data, uint32_t flags)
 {
     BINTERNAL *bi;
@@ -1015,9 +1015,9 @@ const char *__db_pagetype_to_string(uint32_t type)
 }
 
 /*
- *	DB->dump pre/post processing.
+ *	struct __db->dump pre/post processing.
  */
-int __db_dump_pp(DB *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
+int __db_dump_pp(struct __db *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
     int pflag, int keyflag)
 {
     DB_THREAD_INFO *ip;
@@ -1025,7 +1025,7 @@ int __db_dump_pp(DB *dbp, const char *subname, int (*callback)(void *, const voi
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->dump");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->dump");
 
     ENV_ENTER(env, ip);
 
@@ -1048,9 +1048,9 @@ err:
 }
 
 /*
- *	DB->dump.
+ *	struct __db->dump.
  */
-int __db_dump(DB *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
+int __db_dump(struct __db *dbp, const char *subname, int (*callback)(void *, const void *), void *handle,
     int pflag, int keyflag)
 {
     DBC *dbcp;
@@ -1241,7 +1241,7 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
 /*
  *	Write out header information in the format expected by db_load.
  */
-int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *handle,
+int __db_prheader(struct __db *dbp, const char *subname, int pflag, int keyflag, void *handle,
     int (*callback)(void *, const void *), VRFY_DBINFO *vdp, db_pgno_t meta_pgno)
 {
     DBT dbt;
@@ -1367,7 +1367,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         else {
             ret = __db_get_flags(dbp, &flags);
             if (ret != 0) {
-                __db_err(env, ret, "DB->get_flags");
+                __db_err(env, ret, "struct __db->get_flags");
                 goto err;
             }
             tmp_int = f_isset(dbp->flags, DB_AM_RECNUM) ? 1 : 0;
@@ -1378,7 +1378,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if (using_vdp)
             tmp_u_int32 = pip->bt_minkey;
         else if ((ret = __bam_get_bt_minkey(dbp, &tmp_u_int32)) != 0) {
-            __db_err(env, ret, "DB->get_bt_minkey");
+            __db_err(env, ret, "struct __db->get_bt_minkey");
             goto err;
         }
         if (tmp_u_int32 != 0 && tmp_u_int32 != DEFMINKEYPAGE) {
@@ -1395,7 +1395,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if (using_vdp)
             tmp_u_int32 = pip->h_ffactor;
         else if ((ret = __ham_get_h_ffactor(dbp, &tmp_u_int32)) != 0) {
-            __db_err(env, ret, "DB->get_h_ffactor");
+            __db_err(env, ret, "struct __db->get_h_ffactor");
             goto err;
         }
         if (tmp_u_int32 != 0) {
@@ -1408,7 +1408,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if (using_vdp)
             tmp_u_int32 = pip->h_nelem;
         else if ((ret = __ham_get_h_nelem(dbp, &tmp_u_int32)) != 0) {
-            __db_err(env, ret, "DB->get_h_nelem");
+            __db_err(env, ret, "struct __db->get_h_nelem");
             goto err;
         }
         /*
@@ -1433,7 +1433,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
 
         ret = __heap_get_heapsize(dbp, &tmp_u_int32, &tmp2_u_int32);
         if (ret != 0) {
-            __db_err(env, ret, "DB->get_heapsize");
+            __db_err(env, ret, "struct __db->get_heapsize");
             goto err;
         }
         if (tmp_u_int32 != 0) {
@@ -1451,7 +1451,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
 
         ret = __heap_get_heap_regionsize(dbp, &tmp_u_int32);
         if (ret != 0) {
-            __db_err(env, ret, "DB->get_heap_regionsize");
+            __db_err(env, ret, "struct __db->get_heap_regionsize");
             goto err;
         }
         if (tmp_u_int32 != 0) {
@@ -1472,7 +1472,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if (using_vdp)
             tmp_u_int32 = vdp->re_len;
         else if ((ret = __ram_get_re_len(dbp, &tmp_u_int32)) != 0) {
-            __db_err(env, ret, "DB->get_re_len");
+            __db_err(env, ret, "struct __db->get_re_len");
             goto err;
         }
         snprintf(buf, buflen, "re_len=%lu\n", (unsigned long)tmp_u_int32);
@@ -1483,7 +1483,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if (using_vdp)
             tmp_int = (int)vdp->re_pad;
         else if ((ret = __ram_get_re_pad(dbp, &tmp_int)) != 0) {
-            __db_err(env, ret, "DB->get_re_pad");
+            __db_err(env, ret, "struct __db->get_re_pad");
             goto err;
         }
         if (tmp_int != 0 && tmp_int != ' ') {
@@ -1496,7 +1496,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
         if (using_vdp)
             tmp_u_int32 = vdp->page_ext;
         else if ((ret = __qam_get_extentsize(dbp, &tmp_u_int32)) != 0) {
-            __db_err(env, ret, "DB->get_q_extentsize");
+            __db_err(env, ret, "struct __db->get_q_extentsize");
             goto err;
         }
         if (tmp_u_int32 != 0) {
@@ -1528,7 +1528,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
             if (using_vdp)
                 tmp_u_int32 = pip->re_len;
             else if ((ret = __ram_get_re_len(dbp, &tmp_u_int32)) != 0) {
-                __db_err(env, ret, "DB->get_re_len");
+                __db_err(env, ret, "struct __db->get_re_len");
                 goto err;
             }
             snprintf(buf, buflen, "re_len=%lu\n", (unsigned long)tmp_u_int32);
@@ -1539,7 +1539,7 @@ int __db_prheader(DB *dbp, const char *subname, int pflag, int keyflag, void *ha
             if (using_vdp)
                 tmp_int = (int)pip->re_pad;
             else if ((ret = __ram_get_re_pad(dbp, &tmp_int)) != 0) {
-                __db_err(env, ret, "DB->get_re_pad");
+                __db_err(env, ret, "struct __db->get_re_pad");
                 goto err;
             }
             if (tmp_int != 0 && tmp_int != ' ') {
@@ -1635,7 +1635,7 @@ err:
 }
 
 /*
- *	Print the footer that marks the end of a DB dump.  This is trivial,
+ *	Print the footer that marks the end of a struct __db dump.  This is trivial,
  *	but for consistency's sake we don't want to put its literal contents
  *	in multiple places.
  */

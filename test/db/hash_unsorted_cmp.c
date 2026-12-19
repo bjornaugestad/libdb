@@ -8,16 +8,16 @@
  *	Regression driver for the Hash lookup defect reported as
  *	https://github.com/berkeleydb/libdb/issues/139:
  *	__ham_getindex_unsorted() (src/hash/hash_page.c) called the
- *	application's DB->set_h_compare comparator for an inline (H_KEYDATA)
+ *	application's struct __db->set_h_compare comparator for an inline (H_KEYDATA)
  *	key but discarded its result, so an equal key on a legacy
- *	P_HASH_UNSORTED page was reported as absent.  DB->get returned
- *	DB_NOTFOUND for a key that was present, and DB->put(DB_NOOVERWRITE)
+ *	P_HASH_UNSORTED page was reported as absent.  struct __db->get returned
+ *	DB_NOTFOUND for a key that was present, and struct __db->put(DB_NOOVERWRITE)
  *	returned success and stored a second record with identical key bytes
  *	in a database where duplicates are disabled.
  *
  *	The defect needs three things at once, which is why it hid: a Hash
  *	database with a page still in the pre-4.6 P_HASH_UNSORTED format (5.3
- *	reads those without requiring DB->upgrade), an inline key on that
+ *	reads those without requiring struct __db->upgrade), an inline key on that
  *	page, and an explicitly configured custom comparator (a new handle's
  *	h_compare is NULL, so simply opening an old file is not enough).
  *	Modern sorted pages take __ham_getindex_sorted, which does record its
@@ -36,10 +36,10 @@
  *
  * Checks, each run with the comparator (trigger) and without it (control),
  * so a failure is attributable to the comparator path and not the fixture:
- *	1. DB->get of a stored inline key must succeed and return its value.
- *	2. DB->get of a stored off-page key must succeed (the H_OFFPAGE
+ *	1. struct __db->get of a stored inline key must succeed and return its value.
+ *	2. struct __db->get of a stored off-page key must succeed (the H_OFFPAGE
  *	   branch next door, which passes &res to __db_moff, must stay right).
- *	3. DB->put(DB_NOOVERWRITE) for a stored key must return DB_KEYEXIST
+ *	3. struct __db->put(DB_NOOVERWRITE) for a stored key must return DB_KEYEXIST
  *	   and must not add a record.
  *	4. A search key that merely PREFIXES a stored key, and one that
  *	   EXTENDS it, must both be reported absent.  The old code built the
@@ -97,13 +97,13 @@ static unsigned long cmp_calls, cmp_equalities;
     } while (0)
 
 /*
- *	The comparison Berkeley DB itself used before 4.6 introduced
- *	DB->set_h_compare: unsigned byte order, shorter key first on a
- *	common prefix.  DB->set_h_compare on an existing database requires
+ *	The comparison Berkeley struct __db itself used before 4.6 introduced
+ *	struct __db->set_h_compare: unsigned byte order, shorter key first on a
+ *	common prefix.  struct __db->set_h_compare on an existing database requires
  *	exactly this -- a comparator that reproduces the ordering the
  *	database was created with.
  */
-static int byte_compare(DB *dbp, const DBT *a, const DBT *b)
+static int byte_compare(struct __db *dbp, const DBT *a, const DBT *b)
 {
     size_t len;
     int ret;
@@ -140,9 +140,9 @@ static void set_dbt(DBT *dbt, void *data, uint32_t size)
 /*
  *	Open the Hash database, optionally configuring the comparator.
  */
-static int open_db(DB **dbpp, const char *path, int custom, uint32_t flags)
+static int open_db(struct __db **dbpp, const char *path, int custom, uint32_t flags)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, NULL, 0)) != 0) {
@@ -168,7 +168,7 @@ static int open_db(DB **dbpp, const char *path, int custom, uint32_t flags)
  */
 static int produce(const char *path)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     char kbuf[16], vbuf[32], bkbuf[BIGKEYLEN + 1];
     int i;
@@ -305,7 +305,7 @@ static int copy_file(const char *src, const char *dst)
  */
 static void count_records(const char *path, int *records, int *dups)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBC *dbc;
     DBT key, data;
     char kbuf[16];
@@ -332,11 +332,11 @@ static void count_records(const char *path, int *records, int *dups)
 }
 
 /*
- *	DB->get must find a key that is on the legacy page.
+ *	struct __db->get must find a key that is on the legacy page.
  */
 static void check_get(const char *path, int custom, int big)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     char kbuf[BIGKEYLEN + 1], vbuf[32];
     const char *label;
@@ -369,7 +369,7 @@ static void check_get(const char *path, int custom, int big)
     printf("  get %s %s key: ret=%d (%s) cmp_calls=%lu equal=%lu\n", label,
            big ? "off-page" : "inline", ret, ret == 0 ? "success" : db_strerror(ret), cmp_calls,
            cmp_equalities);
-    CHKEQ(ret, 0, "DB->get of a stored key");
+    CHKEQ(ret, 0, "struct __db->get of a stored key");
     if (ret == 0 && (data.size != strlen(vbuf) || memcmp(data.data, vbuf, data.size) != 0)) {
         fprintf(stderr, "FAIL: %s: wrong value for stored key\n", label);
         fails++;
@@ -389,7 +389,7 @@ static void check_get(const char *path, int custom, int big)
  */
 static void check_missing(const char *path, int custom, int prefix)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     char kbuf[32];
     const char *label;
@@ -415,17 +415,17 @@ static void check_missing(const char *path, int custom, int prefix)
     printf("  get %s %s key (%.*s): ret=%d (%s) cmp_calls=%lu equal=%lu\n", label,
            prefix ? "prefix-of-stored" : "extends-stored", (int)ksize, kbuf, ret,
            ret == 0 ? "success" : db_strerror(ret), cmp_calls, cmp_equalities);
-    CHKEQ(ret, DB_NOTFOUND, "DB->get of a key that is not stored");
+    CHKEQ(ret, DB_NOTFOUND, "struct __db->get of a key that is not stored");
     CHK0(dbp->close(dbp, 0));
 }
 
 /*
- *	DB->put(DB_NOOVERWRITE) for a key that is present must return
+ *	struct __db->put(DB_NOOVERWRITE) for a key that is present must return
  *	DB_KEYEXIST and leave the record count alone.
  */
 static void check_nooverwrite(const char *base, int custom)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     char path[256], kbuf[16];
     const char *label;
@@ -458,7 +458,7 @@ static void check_nooverwrite(const char *base, int custom)
            "with_target_key=%d cmp_calls=%lu equal=%lu\n",
            label, ret, ret == 0 ? "success" : db_strerror(ret), records, dups, cmp_calls,
            cmp_equalities);
-    CHKEQ(ret, DB_KEYEXIST, "DB->put(DB_NOOVERWRITE) over a live key");
+    CHKEQ(ret, DB_KEYEXIST, "struct __db->put(DB_NOOVERWRITE) over a live key");
     CHKEQ(records, NRECS + 1, "record count after DB_NOOVERWRITE");
     CHKEQ(dups, 1, "records carrying the target key");
 }

@@ -52,7 +52,7 @@
  *	those commit-seqs among writers of K.
  *
  * WHY THE ORACLE IS SOUND AT ANY CYC_VALPAD (a reported cycle is real)
- *	Berkeley DB keeps MVCC versions per *page*, not per record.  An earlier
+ *	Berkeley struct __db keeps MVCC versions per *page*, not per record.  An earlier
  *	version of this file argued that with many records per leaf the per-key
  *	stamp oracle could report a "page-granularity artifact" cycle, and so
  *	defaulted CYC_VALPAD to 1500 to get "~1 record per leaf".  That argument
@@ -193,7 +193,7 @@ typedef struct {
 
 static cyc_log *g_log;
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 
 static size_t cyc_log_bytes(long cap)
 {
@@ -813,14 +813,14 @@ static void cyc_env_open(uint32_t create)
         iso_die("set_pagesize", rc);
     if ((rc = db->open(db, NULL, "cycle.db", NULL, cyc_am,
                        create | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)
-        iso_die("DB->open", rc);
+        iso_die("struct __db->open", rc);
 }
 
 static void cyc_env_close(void)
 {
     int rc;
     if ((rc = db->close(db, 0)) != 0)
-        iso_die("DB->close", rc);
+        iso_die("struct __db->close", rc);
     if ((rc = env->close(env, 0)) != 0)
         iso_die("DB_ENV->close", rc);
     env = NULL;

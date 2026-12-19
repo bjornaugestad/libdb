@@ -62,7 +62,7 @@ int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     /*
      * We don't want to log the free of the root with the subdb.
@@ -93,7 +93,7 @@ int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
     int ret;
 
     top = page_get_entries(p);
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     uint32_t *countp = cookie;
     *putp = 1;

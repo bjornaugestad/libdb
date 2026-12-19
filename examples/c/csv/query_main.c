@@ -21,7 +21,7 @@ static int usage(void);
  * Globals
  */
 DB_ENV	 *dbenv;			/* Database environment */
-DB	 *db;				/* Primary database */
+struct __db	 *db;				/* Primary database */
 int	  verbose;			/* Program verbosity */
 char	 *progname;			/* Program name */
 

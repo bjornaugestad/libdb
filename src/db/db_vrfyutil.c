@@ -27,7 +27,7 @@ static int __db_vrfy_pageinfo_create(ENV *, VRFY_PAGEINFO **);
  */
 int __db_vrfy_dbinfo_create(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, VRFY_DBINFO **vdpp)
 {
-    DB *cdbp, *pgdbp, *pgset;
+    struct __db *cdbp, *pgdbp, *pgset;
     int ret;
 
     VRFY_DBINFO *vdp = NULL;
@@ -154,7 +154,7 @@ int __db_vrfy_dbinfo_destroy(ENV *env, VRFY_DBINFO *vdp)
  */
 int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp)
 {
-    DB *pgdbp;
+    struct __db *pgdbp;
     DBT key, data;
     VRFY_PAGEINFO *pip;
     int ret;
@@ -226,7 +226,7 @@ int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
     if (--pip->pi_refcount > 0)
         return 0;
 
-    DB *pgdbp = vdp->pgdbp;
+    struct __db *pgdbp = vdp->pgdbp;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
 
@@ -254,9 +254,9 @@ int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
  *	(A mapping from page number to int, used by the *_meta2pgset functions,
  *	as well as for keeping track of which pages the verifier has seen.)
  */
-int __db_vrfy_pgset(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, DB **dbpp)
+int __db_vrfy_pgset(ENV *env, DB_THREAD_INFO *ip, uint32_t pgsize, struct __db **dbpp)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret;
 
     ret = __db_create_internal(&dbp, env, 0);
@@ -282,7 +282,7 @@ err:
  *	Get the value associated in a page set with a given pgno.  Return
  *	a 0 value (and succeed) if we've never heard of this page.
  */
-int __db_vrfy_pgset_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno, int *valp)
+int __db_vrfy_pgset_get(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno, int *valp)
 {
     DBT key, data;
     int ret, val;
@@ -311,7 +311,7 @@ int __db_vrfy_pgset_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno
 /*
  *	Increment the value associated with a pgno by 1.
  */
-int __db_vrfy_pgset_inc(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno)
+int __db_vrfy_pgset_inc(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno)
 {
     DBT key, data;
     int ret;
@@ -375,7 +375,7 @@ int __db_vrfy_childcursor(VRFY_DBINFO *vdp, DBC **dbcp)
     DBC *dbc;
     int ret;
 
-    DB *cdbp = vdp->cdbp;
+    struct __db *cdbp = vdp->cdbp;
 
     ret = __db_cursor(cdbp, vdp->thread_info, vdp->txn, &dbc, 0);
     if (ret == 0)
@@ -394,7 +394,7 @@ int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
     VRFY_CHILDINFO *oldcip;
     int ret;
 
-    DB *cdbp = vdp->cdbp;
+    struct __db *cdbp = vdp->cdbp;
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
 
@@ -552,7 +552,7 @@ static int __db_vrfy_pageinfo_create(ENV *env, VRFY_PAGEINFO **pipp)
  */
 int __db_salvage_init(VRFY_DBINFO *vdp)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret;
 
     if ((ret = __db_create_internal(&dbp, NULL, 0)) != 0)
@@ -594,7 +594,7 @@ int __db_salvage_getnext(VRFY_DBINFO *vdp, DBC **dbcp, db_pgno_t *pgnop, uint32_
     int ret;
     uint32_t pgtype;
 
-    DB *dbp = vdp->salvage_pages;
+    struct __db *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -637,7 +637,7 @@ int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
     DBT key, data;
     int ret;
 
-    DB *dbp = vdp->salvage_pages;
+    struct __db *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -683,7 +683,7 @@ int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
     int pgtype, ret;
 
     pgtype = SALVAGE_IGNORE;
-    DB *dbp = vdp->salvage_pages;
+    struct __db *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));
@@ -727,7 +727,7 @@ int __db_salvage_markneeded(VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype)
 {
     DBT key, data;
 
-    DB *dbp = vdp->salvage_pages;
+    struct __db *dbp = vdp->salvage_pages;
 
     memset(&key, 0, sizeof(DBT));
     memset(&data, 0, sizeof(DBT));

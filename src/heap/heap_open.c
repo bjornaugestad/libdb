@@ -23,12 +23,12 @@
 #include "dbinc/log.h"
 #include "dbinc/mp.h"
 
-static void __heap_init_meta(DB *, HEAPMETA *, db_pgno_t, DB_LSN *);
+static void __heap_init_meta(struct __db *, HEAPMETA *, db_pgno_t, DB_LSN *);
 
 /*
  *	Open a heap.
  */
-int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
+int __heap_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
     db_pgno_t npgs;
@@ -57,7 +57,7 @@ int __heap_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __att
     return ret;
 }
 
-int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
+int __heap_metachk(struct __db *dbp, const char *name, HEAPMETA *hm)
 {
     int ret;
 
@@ -105,7 +105,7 @@ int __heap_metachk(DB *dbp, const char *name, HEAPMETA *hm)
 /*
  *	Read the meta page and set up the internal structure.
  */
-int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pgno, uint32_t flags __attribute__((unused)))
+int __heap_read_meta(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pgno, uint32_t flags __attribute__((unused)))
 {
     DBC *dbc;
     DB_LOCK metalock;
@@ -134,7 +134,7 @@ int __heap_read_meta(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t meta_pg
     /*
      * If the magic number is set, the heap has been created.  Correct
      * any fields that may not be right.  Note, all of the local flags
-     * were set by DB->open.
+     * were set by struct __db->open.
      *
      * Otherwise, we'd better be in recovery or abort, in which case the
      * metadata page will be created/initialized elsewhere.
@@ -181,7 +181,7 @@ err: /* Put the metadata page back. */
 /*
  * Create the necessary pages to begin a new database file.
  */
-int __heap_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
+int __heap_new_file(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
     DB_LSN lsn;
@@ -300,7 +300,7 @@ int __heap_create_region(DBC *dbc, db_pgno_t pgno)
     int ret, t_ret;
 
     lock_init(&meta_lock);
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAPPG *region = NULL;
 
@@ -356,7 +356,7 @@ done:
     return ret;
 }
 
-static void __heap_init_meta(DB *dbp, HEAPMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
+static void __heap_init_meta(struct __db *dbp, HEAPMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 {
 
     ENV *env = dbp->env;

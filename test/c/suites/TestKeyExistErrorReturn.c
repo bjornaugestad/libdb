@@ -36,8 +36,8 @@ typedef pthread_mutex_t mutex_t;
 #define NUMWRITERS 5
 
 /* Forward declarations */
-int count_records(DB *, DB_TXN *);
-int assoc_callback(DB *, const DBT *, const DBT *, DBT *);
+int count_records(struct __db *, DB_TXN *);
+int assoc_callback(struct __db *, const DBT *, const DBT *, DBT *);
 void *writer_thread(void *);
 
 int global_thread_num;
@@ -45,8 +45,8 @@ mutex_t thread_num_lock;
 
 int TestKeyExistErrorReturn(CuTest *ct)
 {
-    DB *pdbp;
-    DB *sdbp;
+    struct __db *pdbp;
+    struct __db *sdbp;
     DB_ENV *dbenv;
 
     const char *sec_db_file = "secondary.db";
@@ -82,7 +82,7 @@ int TestKeyExistErrorReturn(CuTest *ct)
     CuAssert(ct, "sdbp->open",
              sdbp->open(sdbp, NULL, sec_db_file, NULL, DB_BTREE, db_flags, 0) == 0);
 
-    CuAssert(ct, "DB->associate",
+    CuAssert(ct, "struct __db->associate",
              pdbp->associate(pdbp, NULL, sdbp, assoc_callback, DB_AUTO_COMMIT) == 0);
 
     /* Initialize a mutex. Used to help provide thread ids. */
@@ -108,7 +108,7 @@ int TestKeyExistErrorReturn(CuTest *ct)
 
 void *writer_thread(void *args)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     DBT key, data;
     DB_TXN *txn;
@@ -117,7 +117,7 @@ void *writer_thread(void *args)
     int i, j, payload, ret, thread_num;
     int retry_count, max_retries = 20;
 
-    dbp = (DB *)args;
+    dbp = (struct __db *)args;
     dbenv = dbp->dbenv;
 
     /* Get the thread number */
@@ -181,7 +181,7 @@ retry:
     return ((void *)EXIT_SUCCESS);
 }
 
-int count_records(DB *dbp, DB_TXN *txn)
+int count_records(struct __db *dbp, DB_TXN *txn)
 {
     DBT key, data;
 
@@ -223,7 +223,7 @@ cursor_err:
     return count;
 }
 
-int assoc_callback(DB *pdbp, const DBT *pkey, const DBT *pdata, DBT *skey)
+int assoc_callback(struct __db *pdbp, const DBT *pkey, const DBT *pdata, DBT *skey)
 {
     (void)pdbp;
     (void)pkey;

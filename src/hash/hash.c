@@ -76,7 +76,7 @@ int __ham_quick_delete(DBC *dbc)
     int ret, t_ret;
 
     /*
-     * When performing a DB->del operation not involving secondary indices
+     * When performing a struct __db->del operation not involving secondary indices
      * and not removing an off-page duplicate tree, we can speed things up
      * substantially by removing the entire duplicate set, if any is
      * present, in one operation, rather than by conjuring up and deleting
@@ -259,7 +259,7 @@ int __hamc_count( DBC *dbc, db_recno_t *recnop)
     int ret, t_ret;
     uint8_t *p, *pend;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -334,7 +334,7 @@ static int __hamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     DBT repldbt;
     int ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -421,7 +421,7 @@ static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     int ret, t_ret;
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
 
@@ -599,7 +599,7 @@ static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
     key_off = 0;
     dup_len = dup_off = dup_tlen = 0;
     size = 0;
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     pagesize = dbp->pgsize;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *cp = (HASH_CURSOR *)dbc->internal;
@@ -962,7 +962,7 @@ static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     uint32_t nbytes;
     int ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
@@ -1090,7 +1090,7 @@ int __ham_contract_table( DBC *dbc, DB_COMPACT *c_data)
     db_pgno_t maxpgno, stoppgno;
     int drop_segment, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     PAGE *h = NULL;
     ret = __ham_dirty_meta(dbc, 0);
@@ -1150,7 +1150,7 @@ static int __ham_expand_table(DBC *dbc)
 
     LOCK_CHECK_OFF(dbc->thread_info);
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     ret = __ham_dirty_meta(dbc, 0);
@@ -1292,7 +1292,7 @@ err:
 uint32_t __ham_call_hash(DBC *dbc, uint8_t *k, uint32_t len)
 {
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     HASH *hashp = dbp->h_internal;
 
@@ -1318,7 +1318,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
     db_indx_t len;
 
     /* Check for duplicate and return the first one. */
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     db_indx_t ndx = H_DATAINDEX(hcp->common.indx);
     type = HPAGE_TYPE(dbp, hcp->common.page, ndx);
@@ -1498,7 +1498,7 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
     db_indx_t newsize;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     if (f_isset(hcp->flags, H_ISDUP)) {
@@ -1702,7 +1702,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
     int match, ret;
     uint8_t *dk;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     /*
@@ -1926,7 +1926,7 @@ int __hamc_update(DBC *dbc, uint32_t len, db_ham_curadj operation, int is_dup)
     uint32_t found;
     struct __hamc_update_setorder_args args;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
     /*
@@ -2023,7 +2023,7 @@ static int __ham_get_clist_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
  * cursors on a split.  The latter is so we can update cursors when we
  * move items off page.
  */
-int __ham_get_clist(DB *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
+int __ham_get_clist(struct __db *dbp, db_pgno_t pgno, uint32_t indx, DBC ***listp)
 {
     int ret;
     uint32_t count;

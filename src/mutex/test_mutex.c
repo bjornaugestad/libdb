@@ -11,7 +11,7 @@
  *
  * Copyright (c) 1999, 2013 Oracle and/or its affiliates.  All rights reserved.
  *
- * Standalone mutex tester for Berkeley DB mutexes.
+ * Standalone mutex tester for Berkeley struct __db mutexes.
  *
  * $Id$
  */
@@ -29,7 +29,7 @@ typedef pid_t os_pid_t;
  * There's only one mutex implementation that can't support thread-level
  * locking: UNIX/fcntl mutexes.
  *
- * The general Berkeley DB library configuration doesn't look for the POSIX
+ * The general Berkeley struct __db library configuration doesn't look for the POSIX
  * pthread functions, with one exception -- pthread_yield.
  *
  * Use these two facts to decide if we're going to build with or without
@@ -189,7 +189,7 @@ char *argv[];
 
     /*
      * In the multi-process test, the parent spawns processes that exec
-     * the original binary, ending up here.  Each process joins the DB
+     * the original binary, ending up here.  Each process joins the struct __db
      * environment separately and then calls the supporting function.
      */
     if (rtype == LOCKER || rtype == WAKEUP) {

@@ -71,9 +71,9 @@ static int checks = 0;
         }                                                                                          \
     } while (0)
 
-static DB *open_queue(const char *path, uint32_t flags)
+static struct __db *open_queue(const char *path, uint32_t flags)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, NULL, 0)) != 0) {
@@ -93,7 +93,7 @@ static DB *open_queue(const char *path, uint32_t flags)
     return dbp;
 }
 
-static void append_recs(DB *dbp, int n, const char *tag)
+static void append_recs(struct __db *dbp, int n, const char *tag)
 {
     DBT key, data;
     db_recno_t recno;
@@ -116,7 +116,7 @@ static void append_recs(DB *dbp, int n, const char *tag)
     }
 }
 
-static long consume_all(DB *dbp)
+static long consume_all(struct __db *dbp)
 {
     DBT key, data;
     db_recno_t recno;
@@ -144,7 +144,7 @@ static long consume_all(DB *dbp)
     return n;
 }
 
-static long walk_all(DB *dbp)
+static long walk_all(struct __db *dbp)
 {
     DBC *dbc;
     DBT key, data;
@@ -191,7 +191,7 @@ static int corrupt_meta_wrapped(const char *path)
 
 int main(int argc, char *argv[])
 {
-    DB *dbp;
+    struct __db *dbp;
     time_t start;
     double elapsed;
     long got;

@@ -885,7 +885,7 @@ int __env_remove_env(ENV *env)
 remfiles:
     /*
      * Walk the list of files in the directory, unlinking files in the
-     * Berkeley DB name space.
+     * Berkeley struct __db name space.
      */
     __env_remove_file(env);
 

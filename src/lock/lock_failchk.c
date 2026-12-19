@@ -125,7 +125,7 @@ retry:
             /*
              * We can only deal with read locks.  If a
              * non-transactional locker holds write locks we
-             * have to assume a Berkeley DB operation was
+             * have to assume a Berkeley struct __db operation was
              * interrupted with only 1-of-N pages modified.
              */
             if (lip->id < TXN_MINIMUM && lip->nwrites != 0) {

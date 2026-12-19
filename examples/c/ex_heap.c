@@ -46,15 +46,15 @@ static const char copyright[] =
 #include <sys/time.h>
 #include <unistd.h>
 
-int	compare_int(DB *, const DBT *, const DBT *);
-int	delete_recs (DB *, DB_ENV *, int);
-int	file_size (DB *, DBTYPE, int *);
+int	compare_int(struct __db *, const DBT *, const DBT *);
+int	delete_recs (struct __db *, DB_ENV *, int);
+int	file_size (struct __db *, DBTYPE, int *);
 int	generate_data (char [], int, int);
-int	insert_btree (DB *, DB_ENV *, int, int, int);
-int	insert_heap (DB *, DB_ENV *, int, int, int);
-int	open_db ( DB **, DB_ENV *, DBTYPE, char *, uint32_t, uint32_t, uint32_t);
+int	insert_btree (struct __db *, DB_ENV *, int, int, int);
+int	insert_heap (struct __db *, DB_ENV *, int, int, int);
+int	open_db ( struct __db **, DB_ENV *, DBTYPE, char *, uint32_t, uint32_t, uint32_t);
 int	open_env (DB_ENV **, char *, uint32_t);
-int	run_workload (DB *, int, int, int);
+int	run_workload (struct __db *, int, int, int);
 void	usage (void);
 
 const char *progname = "ex_heap";
@@ -66,7 +66,7 @@ main(argc, argv)
 {
     extern char *optarg;
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     uint32_t cachesize, ghpsize, hpsize, pgsize;
     char *home;
     int ch, ret, ret_t, set_ghpsize, set_hpsize, test_btree, test_var_data;
@@ -153,9 +153,9 @@ main(argc, argv)
     }
 
     if (test_btree) {
-        /* Close the DB handle for heap. */
+        /* Close the struct __db handle for heap. */
         if ((ret = dbp->close(dbp, 0)) != 0) {
-            dbenv->err(dbenv, ret, "DB->close");
+            dbenv->err(dbenv, ret, "struct __db->close");
             goto err;
         }
         dbp = NULL;
@@ -180,7 +180,7 @@ main(argc, argv)
     }
 err:
     if (dbp != NULL && (ret_t = dbp->close(dbp, 0)) != 0) {
-        dbenv->err(dbenv, ret_t, "DB->close");
+        dbenv->err(dbenv, ret_t, "struct __db->close");
         ret = (ret == 0 ? ret_t : ret);
     }
 
@@ -195,7 +195,7 @@ err:
 
 int
 run_workload(dbp, repeats, recs_per_rep, test_var)
-    DB *dbp;
+    struct __db *dbp;
     int repeats, recs_per_rep, test_var;
 {
     DB_ENV *dbenv;
@@ -211,13 +211,13 @@ run_workload(dbp, repeats, recs_per_rep, test_var)
     db_file_sizes = NULL;
 
     if ((ret = dbp->get_type(dbp, &dbtype)) != 0) {
-        dbenv->err(dbenv, ret, "DB->get_type");
+        dbenv->err(dbenv, ret, "struct __db->get_type");
         goto err;
     }
 
     if (dbtype == DB_HEAP &&
         (ret = dbp->get_heapsize(dbp, &ghpsize, &hpsize)) != 0) {
-        dbenv->err(dbenv, ret, "DB->get_heapsize");
+        dbenv->err(dbenv, ret, "struct __db->get_heapsize");
         goto err;
     }
 
@@ -322,7 +322,7 @@ err:
 /* Calculate the size of the given database. */
 int
 file_size(dbp, dbtype, fsize)
-    DB *dbp;
+    struct __db *dbp;
     DBTYPE dbtype;
     int *fsize;
 {
@@ -336,7 +336,7 @@ file_size(dbp, dbtype, fsize)
     ret = size = 0;
 
     if ((ret = dbp->stat(dbp, NULL, &statp, DB_FAST_STAT)) != 0) {
-        dbenv->err(dbenv, ret, "DB->stat");
+        dbenv->err(dbenv, ret, "struct __db->stat");
         return ret;
     }
 
@@ -357,7 +357,7 @@ file_size(dbp, dbtype, fsize)
  */
 int
 insert_heap(dbp, dbenv, numrecs, start, test_var)
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     int numrecs, start, test_var;
 {
@@ -384,7 +384,7 @@ insert_heap(dbp, dbenv, numrecs, start, test_var)
 
         /* Require DB_APPEND flag to add new data to the database.*/
         if ((ret = dbp->put(dbp, NULL, &key, &data, DB_APPEND)) != 0) {
-            dbenv->err(dbenv, ret, "insert_heap:DB->put");
+            dbenv->err(dbenv, ret, "insert_heap:struct __db->put");
             break;
         }
     }
@@ -398,7 +398,7 @@ insert_heap(dbp, dbenv, numrecs, start, test_var)
  */
 int
 insert_btree(dbp, dbenv, numrecs, start, test_var)
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     int numrecs, start, test_var;
 {
@@ -422,7 +422,7 @@ insert_btree(dbp, dbenv, numrecs, start, test_var)
         data.size = data.ulen = (uint32_t)strlen(buf) + 1;
 
         if ((ret = dbp->put(dbp, NULL, &key, &data, 0)) != 0) {
-            dbenv->err(dbenv, ret, "insert_btree:DB->put");
+            dbenv->err(dbenv, ret, "insert_btree:struct __db->put");
             break;
         }
     }
@@ -454,7 +454,7 @@ generate_data(buf, rec_no, test_var)
 /* Delete an certain number of records. */
 int
 delete_recs(dbp, dbenv, numrecs)
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     int numrecs;
 {
@@ -470,10 +470,10 @@ delete_recs(dbp, dbenv, numrecs)
 
     /*
      * Delete from the first entry, get the first entry using
-     * the DBcursor, then delete it using the DB handle.
+     * the DBcursor, then delete it using the struct __db handle.
      */
     if ((ret = dbp->cursor(dbp, NULL, &dbcp, 0)) != 0) {
-        dbenv->err(dbenv, ret, "delete_recs:DB->cursor");
+        dbenv->err(dbenv, ret, "delete_recs:struct __db->cursor");
         goto err;
     }
 
@@ -554,13 +554,13 @@ open_env(dbenvp, home, cachesize)
 
 int
 open_db(dbpp, dbenv, dbtype, home, ghpsize, hpsize, pgsize)
-    DB **dbpp;
+    struct __db **dbpp;
     DB_ENV *dbenv;
     DBTYPE dbtype;
     char *home;
     uint32_t ghpsize, hpsize, pgsize;
 {
-    DB *dbp;
+    struct __db *dbp;
     uint32_t dbflags = 0;
     char *dbname;
     int ret = 0;
@@ -577,24 +577,24 @@ open_db(dbpp, dbenv, dbtype, home, ghpsize, hpsize, pgsize)
 
     if ((dbtype == DB_BTREE) &&
         (ret = dbp->set_bt_compare(dbp, compare_int)) != 0) {
-        dbp->err(dbp, ret, "DB->set_bt_compare");
+        dbp->err(dbp, ret, "struct __db->set_bt_compare");
         goto err;
     }
 
     if ((dbtype == DB_HEAP) && (ghpsize > 0 || hpsize > 0) &&
         (ret = dbp->set_heapsize(dbp, ghpsize, hpsize, 0)) != 0) {
-        dbenv->err(dbenv, ret, "DB->set_heapsize");
+        dbenv->err(dbenv, ret, "struct __db->set_heapsize");
         return ret;
     }
 
     if ((pgsize > 0) && (ret = dbp->set_pagesize(dbp, pgsize)) != 0) {
-        dbenv->err(dbenv, ret, "DB->set_pagesize");
+        dbenv->err(dbenv, ret, "struct __db->set_pagesize");
         return ret;
     }
 
     if ((ret =
         dbp->open(dbp, NULL, dbname, NULL, dbtype, DB_CREATE, 0)) != 0)
-        dbenv->err(dbenv, ret, "DB->open");
+        dbenv->err(dbenv, ret, "struct __db->open");
 err:
 
     return ret;
@@ -602,7 +602,7 @@ err:
 
 int
 compare_int(dbp, a, b)
-    DB *dbp;
+    struct __db *dbp;
     const DBT *a, *b;
 {
     int ai, bi;

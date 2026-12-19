@@ -463,7 +463,7 @@ retry:
             continue;
 
         /*
-         * Names of the form log\.[0-9]* are reserved for DB.  Other
+         * Names of the form log\.[0-9]* are reserved for struct __db.  Other
          * names sharing LFPREFIX, such as "log.db", are legal.
          */
         for (c = names[cnt] + sizeof(LFPREFIX) - 1; *c != '\0'; c++)
@@ -753,7 +753,7 @@ int __log_valid(DB_LOG *dblp, uint32_t number, int set_persist, DB_FH **fhpp, ui
      * the log file version is the current one.
      */
     if (logversion > DB_LOGVERSION) {
-        /* This is a fatal error--the log file is newer than DB. */
+        /* This is a fatal error--the log file is newer than struct __db. */
         __db_errx(
             env,
             DB_STR_A("2531", "Unacceptable log file %s: unsupported log version %lu", "%s %lu"),
@@ -866,7 +866,7 @@ int __log_env_refresh(ENV *env)
     ret = 0;
 
     /*
-     * Flush the log if it's private -- there's no Berkeley DB guarantee
+     * Flush the log if it's private -- there's no Berkeley struct __db guarantee
      * that this gets done, but in case the application has forgotten to
      * flush for durability, it's the polite thing to do.
      */

@@ -11,16 +11,16 @@
  *
  * There are two ways to encrypt a database:
  *    i) If the database is attached to an opened environment, use
- *        DB_ENV->set_encrypt() and DB->set_flags();
- *    ii) Otherwise, use DB->set_encrypt().
+ *        DB_ENV->set_encrypt() and struct __db->set_flags();
+ *    ii) Otherwise, use struct __db->set_encrypt().
  *
  * Note:
- * 1) DB->set_encrypt() cannot used in an opened environment,
+ * 1) struct __db->set_encrypt() cannot used in an opened environment,
  *    no matter whether this environment is encrypted or not.
  * 2) Single DB_ENV->set_encrypt() is not enough to encrypt a database
- *    inside an encrypted environment, DB->set_flag should also be applied to
+ *    inside an encrypted environment, struct __db->set_flag should also be applied to
  *    this specific database.
- * 3) DB->set_flag() should only be called in an encrypted environment.
+ * 3) struct __db->set_flag() should only be called in an encrypted environment.
  */
 #include <stdlib.h>
 #include <string.h>
@@ -42,13 +42,13 @@ typedef struct crypt_config {
     int is_db_flags_encrypt;
 } CRYPT_CONFIG;
 
-int closeDb(DB_ENV *, DB *);
-int dbPutGet(CuTest *, DB *);
+int closeDb(DB_ENV *, struct __db *);
+int dbPutGet(CuTest *, struct __db *);
 int encryptTestCase(CuTest *, int, int, int, int);
 int initConfig(CRYPT_CONFIG *, int, int, int, int);
-int openDb(CuTest *, DB **dbp, DB_ENV *, char *, CRYPT_CONFIG *);
+int openDb(CuTest *, struct __db **dbp, DB_ENV *, char *, CRYPT_CONFIG *);
 int openEnv(CuTest *, DB_ENV **, char *, int);
-int reOpen(CuTest *, DB **, char *, CRYPT_CONFIG *);
+int reOpen(CuTest *, struct __db **, char *, CRYPT_CONFIG *);
 
 int TestNoEncryptedDb(CuTest *ct)
 {
@@ -165,15 +165,15 @@ int initConfig(CRYPT_CONFIG *crypt, int in_env, int is_env_encrypt, int is_db_en
 /*
  * in_env: whether open the database in an environment
  * is_env_encrypt: whether call DB_ENV->set_encrypt() with DB_ENCRYPT_AES
- * is_db_encrypt: whether call DB->set_encrypt() with DB_ENCRYPT_AES
- * is_db_flags_encrypt: whether call DB->set_flags() with DB_ENCRYPT
+ * is_db_encrypt: whether call struct __db->set_encrypt() with DB_ENCRYPT_AES
+ * is_db_flags_encrypt: whether call struct __db->set_flags() with DB_ENCRYPT
  */
 int encryptTestCase(CuTest *ct, int in_env, int is_env_encrypt, int is_db_encrypt,
                     int is_db_flags_encrypt)
 {
     CRYPT_CONFIG crypt;
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     char dbname[100], *home;
 
     dbenv = NULL;
@@ -234,11 +234,11 @@ int openEnv(CuTest *ct, DB_ENV **dbenvp, char *home, int is_encrypt)
     return 0;
 }
 
-int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *crypt)
+int openDb(CuTest *ct, struct __db **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *crypt)
 {
     int expected_value, ret;
 
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     ret = 0;
 
     CuAssert(ct, "openDb:db_create:%s", db_create(&dbp, dbenv, 0) == 0);
@@ -248,7 +248,7 @@ int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *cry
     dbp->set_errcall(dbp, NULL);
 
     /*
-     * DB->set_flag() with DB_ENCRYPT should only be used in
+     * struct __db->set_flag() with DB_ENCRYPT should only be used in
      * an encrypted environment.
      */
     if (crypt->is_db_flags_encrypt) {
@@ -259,10 +259,10 @@ int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *cry
         else
             expected_value = 0;
 
-        CuAssert(ct, "openDb:DB->set_flags:DB_ENCRYPT", ret == expected_value);
+        CuAssert(ct, "openDb:struct __db->set_flags:DB_ENCRYPT", ret == expected_value);
     }
 
-    /* DB->set_encrypt() cannot be used in an opened environment. */
+    /* struct __db->set_encrypt() cannot be used in an opened environment. */
     if (!ret && crypt->is_db_encrypt) {
         ret = dbp->set_encrypt(dbp, PASSWORD, DB_ENCRYPT_AES);
 
@@ -271,11 +271,11 @@ int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *cry
         else
             expected_value = 0;
 
-        CuAssert(ct, "openDb:DB->set_encrypt:DB_ENCRYPT_AES", ret == expected_value);
+        CuAssert(ct, "openDb:struct __db->set_encrypt:DB_ENCRYPT_AES", ret == expected_value);
     }
 
     if (!ret) {
-        CuAssert(ct, "openDb: DB->open",
+        CuAssert(ct, "openDb: struct __db->open",
                  dbp->open(dbp, NULL, dbname, NULL, DB_BTREE, DB_CREATE, 0) == 0);
         CuAssert(ct, "dbPutGet", dbPutGet(ct, dbp) == 0);
     }
@@ -284,11 +284,11 @@ int openDb(CuTest *ct, DB **dbpp, DB_ENV *dbenv, char *dbname, CRYPT_CONFIG *cry
 }
 
 /* Re-open the previous database and check the encryption. */
-int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
+int reOpen(CuTest *ct, struct __db **dbpp, char *dbname, CRYPT_CONFIG *crypt)
 {
     int expected_value, ret;
 
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
     expected_value = ret = 0;
 
     CuAssert(ct, "reOpen: db_create fails", db_create(&dbp, NULL, 0) == 0);
@@ -301,13 +301,13 @@ int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
     ret = dbp->open(dbp, NULL, dbname, NULL, DB_UNKNOWN, 0, 0);
 
     /*
-     * If call DB_ENV->set_encrypt and DB->set_flag with DB_ENCRYPT,
+     * If call DB_ENV->set_encrypt and struct __db->set_flag with DB_ENCRYPT,
      * the database should be successfully encrypted, hence, re-open
      * should be fail.
      *
      * Or
      *
-     * If call DB->set_encrypt without in an environment,
+     * If call struct __db->set_encrypt without in an environment,
      * then the database can be successfully encrypted, hence,
      * re-open should fails and return error code EINVAL.
      */
@@ -315,7 +315,7 @@ int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
         (crypt->is_db_encrypt && !crypt->in_env))
         expected_value = EINVAL;
 
-    CuAssert(ct, "reOpen: DB->open", ret == expected_value);
+    CuAssert(ct, "reOpen: struct __db->open", ret == expected_value);
 
     /* Do some put and get operations if re-open is successful. */
     if (!ret)
@@ -324,7 +324,7 @@ int reOpen(CuTest *ct, DB **dbpp, char *dbname, CRYPT_CONFIG *crypt)
     return 0;
 }
 
-int dbPutGet(CuTest *ct, DB *dbp)
+int dbPutGet(CuTest *ct, struct __db *dbp)
 {
     DBT key, data;
     char buf[1024];
@@ -346,18 +346,18 @@ int dbPutGet(CuTest *ct, DB *dbp)
         data.data = buf;
         data.size = (uint32_t)strlen(buf) + 1;
 
-        CuAssert(ct, "DB->put", dbp->put(dbp, NULL, &key, &data, 0) == 0);
+        CuAssert(ct, "struct __db->put", dbp->put(dbp, NULL, &key, &data, 0) == 0);
     }
 
     return 0;
 }
 
-int closeDb(DB_ENV *dbenv, DB *dbp)
+int closeDb(DB_ENV *dbenv, struct __db *dbp)
 {
     int ret = 0;
 
     if (dbp != NULL && (ret = dbp->close(dbp, 0)) != 0)
-        fprintf(stderr, "%s: DB->close: %s", progname_crypt, db_strerror(ret));
+        fprintf(stderr, "%s: struct __db->close: %s", progname_crypt, db_strerror(ret));
 
     if (dbenv != NULL && (ret = dbenv->close(dbenv, 0)) != 0)
         fprintf(stderr, "%s: DB_ENV->close: %s", progname_crypt, db_strerror(ret));

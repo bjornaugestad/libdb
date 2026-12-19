@@ -74,7 +74,7 @@
 #define CEILING_SLACK 4u    /* headroom over the true ceiling */
 
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 
 static void fail(const char *op, int ret)
 {
@@ -147,7 +147,7 @@ int main(int argc, char *argv[])
         fail("db_create", ret);
     if ((ret = db->open(db, NULL, "data.db", NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION, 0600)) != 0)
-        fail("DB->open", ret);
+        fail("struct __db->open", ret);
 
     /* Seed the one record every transaction reads. */
     memset(&key, 0, sizeof(key));
@@ -158,7 +158,7 @@ int main(int argc, char *argv[])
     data.size = sizeof(valbuf);
     memset(valbuf, 'v', sizeof(valbuf));
     if ((ret = db->put(db, NULL, &key, &data, 0)) != 0)
-        fail("DB->put(seed)", ret);
+        fail("struct __db->put(seed)", ret);
 
     high_lk = base_lk = lockers(&nobj);
     high_mtx = base_mtx = mutexes();
@@ -197,11 +197,11 @@ int main(int argc, char *argv[])
         if ((ret = db->get(db, txn, &key, &data, 0)) != 0) {
             (void)txn->abort(txn);
             if (ret == ENOMEM) {
-                printf("ENOMEM at DB->get after %d txns\n", completed);
+                printf("ENOMEM at struct __db->get after %d txns\n", completed);
                 enomem = 1;
                 break;
             }
-            fail("DB->get", ret);
+            fail("struct __db->get", ret);
         }
         if ((ret = txn->commit(txn, 0)) != 0) {
             if (ret == ENOMEM) {
@@ -258,7 +258,7 @@ int main(int argc, char *argv[])
            (unsigned long)late_mtx);
 
     if ((ret = db->close(db, 0)) != 0)
-        fail("DB->close", ret);
+        fail("struct __db->close", ret);
     if ((ret = env->close(env, 0)) != 0)
         fail("DB_ENV->close", ret);
 

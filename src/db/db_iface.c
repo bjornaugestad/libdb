@@ -26,26 +26,26 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __db_associate_arg __P((DB *, DB *, int (*)(DB *, const DBT *, const DBT *, DBT *),
+static int __db_associate_arg __P((struct __db *, struct __db *, int (*)(struct __db *, const DBT *, const DBT *, DBT *),
                                    uint32_t));
 static int __dbc_del_arg(DBC *, uint32_t);
 static int __dbc_pget_arg(DBC *, DBT *, uint32_t);
 static int __dbc_put_arg(DBC *, DBT *, DBT *, uint32_t);
 static int __db_curinval(const ENV *);
-static int __db_cursor_arg(DB *, uint32_t);
-static int __db_del_arg(DB *, DBT *, uint32_t);
-static int __db_get_arg(const DB *, DBT *, DBT *, uint32_t);
-static int __db_join_arg(DB *, DBC **, uint32_t);
-static int __db_open_arg __P((DB *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t));
-static int __db_pget_arg(DB *, DBT *, uint32_t);
-static int __db_put_arg(DB *, DBT *, DBT *, uint32_t);
-static int __dbt_ferr(const DB *, const char *, const DBT *, int);
-static int __db_associate_foreign_arg __P((DB *, DB *,
-                                           int (*)(DB *, const DBT *, DBT *, const DBT *, int *),
+static int __db_cursor_arg(struct __db *, uint32_t);
+static int __db_del_arg(struct __db *, DBT *, uint32_t);
+static int __db_get_arg(const struct __db *, DBT *, DBT *, uint32_t);
+static int __db_join_arg(struct __db *, DBC **, uint32_t);
+static int __db_open_arg __P((struct __db *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t));
+static int __db_pget_arg(struct __db *, DBT *, uint32_t);
+static int __db_put_arg(struct __db *, DBT *, DBT *, uint32_t);
+static int __dbt_ferr(const struct __db *, const char *, const DBT *, int);
+static int __db_associate_foreign_arg __P((struct __db *, struct __db *,
+                                           int (*)(struct __db *, const DBT *, DBT *, const DBT *, int *),
                                            uint32_t));
 
 /*
- * These functions implement the Berkeley DB API.  They are organized in a
+ * These functions implement the Berkeley struct __db API.  They are organized in a
  * layered fashion.  The interface functions (XXX_pp) perform all generic
  * error checks (for example, PANIC'd region, replication state change
  * in progress, inconsistent transaction usage), call function-specific
@@ -65,10 +65,10 @@ static int __db_associate_foreign_arg __P((DB *, DB *,
  */
 
 /*
- *	DB->associate pre/post processing.
+ *	struct __db->associate pre/post processing.
  */
-int __db_associate_pp(DB *dbp, DB_TXN *txn, DB *sdbp,
-    int (*callback)(DB *, const DBT *, const DBT *, DBT *), uint32_t flags)
+int __db_associate_pp(struct __db *dbp, DB_TXN *txn, struct __db *sdbp,
+    int (*callback)(struct __db *, const DBT *, const DBT *, DBT *), uint32_t flags)
 {
     DBC *sdbc;
     DB_THREAD_INFO *ip;
@@ -140,10 +140,10 @@ err:
 }
 
 /*
- *	Check DB->associate arguments.
+ *	Check struct __db->associate arguments.
  */
-static int __db_associate_arg(DB *dbp, DB *sdbp,
-    int (*callback)(DB *, const DBT *, const DBT *, DBT *), uint32_t flags)
+static int __db_associate_arg(struct __db *dbp, struct __db *sdbp,
+    int (*callback)(struct __db *, const DBT *, const DBT *, DBT *), uint32_t flags)
 {
     int ret;
 
@@ -174,7 +174,7 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
 
     /*
      * It's OK for the primary and secondary to not share an environment IFF
-     * the environments are local to the DB handle.  (Specifically, cursor
+     * the environments are local to the struct __db handle.  (Specifically, cursor
      * adjustment will work correctly in this case.)  The environment being
      * local implies the environment is not configured for either locking or
      * transactions, as neither of those could work correctly.
@@ -198,16 +198,16 @@ static int __db_associate_arg(DB *dbp, DB *sdbp,
         return EINVAL;
     }
 
-    if ((ret = __db_fchk(env, "DB->associate", flags, DB_CREATE | DB_IMMUTABLE_KEY)) != 0)
+    if ((ret = __db_fchk(env, "struct __db->associate", flags, DB_CREATE | DB_IMMUTABLE_KEY)) != 0)
         return ret;
 
     return 0;
 }
 
 /*
- *	DB->close pre/post processing.
+ *	struct __db->close pre/post processing.
  */
-int __db_close_pp(DB *dbp, uint32_t flags)
+int __db_close_pp(struct __db *dbp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
@@ -216,14 +216,14 @@ int __db_close_pp(DB *dbp, uint32_t flags)
     ret = 0;
 
     /*
-     * Close a DB handle -- as a handle destructor, we can't fail.
+     * Close a struct __db handle -- as a handle destructor, we can't fail.
      *
      * !!!
      * The actual argument checking is simple, do it inline, outside of
      * the replication block.
      */
     if (flags != 0 && flags != DB_NOSYNC)
-        ret = __db_ferr(env, "DB->close", 0);
+        ret = __db_ferr(env, "struct __db->close", 0);
 
     ENV_ENTER(env, ip);
 
@@ -247,9 +247,9 @@ int __db_close_pp(DB *dbp, uint32_t flags)
 }
 
 /*
- *	DB->cursor pre/post processing.
+ *	struct __db->cursor pre/post processing.
  */
-int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
+int __db_cursor_pp(struct __db *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     REGENV *renv;
@@ -258,7 +258,7 @@ int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
     ENV *env = dbp->env;
     (*dbcp) = NULL;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->cursor");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->cursor");
 
     ENV_ENTER(env, ip);
     XA_CHECK_TXN(ip, txn);
@@ -275,7 +275,7 @@ int __db_cursor_pp(DB *dbp, DB_TXN *txn, DBC **dbcp, uint32_t flags)
         renv = env->env_reginfo->primary;
         if (dbp->timestamp != renv->rep_timestamp) {
             __db_errx(env, DB_STR("0580", "replication recovery unrolled committed transactions;"
-                                          "open DB and DBcursor handles must be closed"));
+                                          "open struct __db and DBcursor handles must be closed"));
             ret = DB_REP_HANDLE_DEAD;
             goto err;
         }
@@ -315,9 +315,9 @@ err: /* Release replication block on error. */
 }
 
 /*
- *	DB->cursor.
+ *	struct __db->cursor.
  */
-int __db_cursor(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t flags)
+int __db_cursor(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBC **dbcp, uint32_t flags)
 {
     DBC *dbc;
     db_lockmode_t mode;
@@ -380,9 +380,9 @@ err:
 }
 
 /*
- *	Check DB->cursor arguments.
+ *	Check struct __db->cursor arguments.
  */
-static int __db_cursor_arg(DB *dbp, uint32_t flags)
+static int __db_cursor_arg(struct __db *dbp, uint32_t flags)
 {
 
     ENV *env = dbp->env;
@@ -392,7 +392,7 @@ static int __db_cursor_arg(DB *dbp, uint32_t flags)
      */
     if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED)) {
         if (!env_locking_on(env))
-            return (__db_fnl(env, "DB->cursor"));
+            return (__db_fnl(env, "struct __db->cursor"));
     }
 
     flags_clear(&flags, DB_CURSOR_BULK | DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_TXN_SNAPSHOT |
@@ -401,26 +401,26 @@ static int __db_cursor_arg(DB *dbp, uint32_t flags)
     /* Check for invalid function flags. */
     if (flags_isset(flags, DB_WRITECURSOR)) {
         if (DB_IS_READONLY(dbp))
-            return (__db_rdonly(env, "DB->cursor"));
+            return (__db_rdonly(env, "struct __db->cursor"));
         if (!env_cdb_locking(env))
-            return (__db_ferr(env, "DB->cursor", 0));
+            return (__db_ferr(env, "struct __db->cursor", 0));
         flags_clear(&flags, DB_WRITECURSOR);
     } else if (flags_isset(flags, DB_WRITELOCK)) {
         if (DB_IS_READONLY(dbp))
-            return (__db_rdonly(env, "DB->cursor"));
+            return (__db_rdonly(env, "struct __db->cursor"));
         flags_clear(&flags, DB_WRITELOCK);
     }
 
     if (flags != 0)
-        return (__db_ferr(env, "DB->cursor", 0));
+        return (__db_ferr(env, "struct __db->cursor", 0));
 
     return 0;
 }
 
 /*
- *	DB->del pre/post processing.
+ *	struct __db->del pre/post processing.
  */
-int __db_del_pp(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
+int __db_del_pp(struct __db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
@@ -429,7 +429,7 @@ int __db_del_pp(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
     txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->del");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->del");
 
 #ifdef CONFIG_TEST
     if (IS_REP_MASTER(env))
@@ -475,9 +475,9 @@ err:
 }
 
 /*
- *	Check DB->delete arguments.
+ *	Check struct __db->delete arguments.
  */
-static int __db_del_arg(DB *dbp, DBT *key, uint32_t flags)
+static int __db_del_arg(struct __db *dbp, DBT *key, uint32_t flags)
 {
     int ret;
 
@@ -485,19 +485,19 @@ static int __db_del_arg(DB *dbp, DBT *key, uint32_t flags)
 
     /* Check for changes to a read-only tree. */
     if (DB_IS_READONLY(dbp))
-        return (__db_rdonly(env, "DB->del"));
+        return (__db_rdonly(env, "struct __db->del"));
 
     /* Check for invalid function flags. */
     switch (flags) {
     case DB_CONSUME:
         if (dbp->type != DB_QUEUE)
-            return (__db_ferr(env, "DB->del", 0));
+            return (__db_ferr(env, "struct __db->del", 0));
         goto copy;
     case DB_MULTIPLE:
     case DB_MULTIPLE_KEY:
         if (!f_isset(key->flags, DB_DBT_BULK)) {
             __db_errx(env, DB_STR("0581",
-                                  "DB->del with DB_MULTIPLE(_KEY) requires multiple key records"));
+                                  "struct __db->del with DB_MULTIPLE(_KEY) requires multiple key records"));
             return EINVAL;
         }
         /* FALL THROUGH */
@@ -507,28 +507,28 @@ copy:
             return ret;
         break;
     default:
-        return (__db_ferr(env, "DB->del", 0));
+        return (__db_ferr(env, "struct __db->del", 0));
     }
 
     return 0;
 }
 
 /*
- *	DB->exists implementation.
+ *	struct __db->exists implementation.
  */
-int __db_exists(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
+int __db_exists(struct __db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
 {
     DBT data;
     int ret;
 
     /*
-     * Most flag checking is done in the DB->get call, we only check for
+     * Most flag checking is done in the struct __db->get call, we only check for
      * specific incompatibilities here.  This saves making __get_arg
      * aware of the exist method's API constraints.
      */
     STRIP_AUTO_COMMIT(flags);
 
-    if ((ret = __db_fchk(dbp->env, "DB->exists", flags,
+    if ((ret = __db_fchk(dbp->env, "struct __db->exists", flags,
                          DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) != 0)
         return ret;
 
@@ -544,9 +544,9 @@ int __db_exists(DB *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
 }
 
 /*
- *	DB->fd pre/post processing.
+ *	struct __db->fd pre/post processing.
  */
-int __db_fd_pp(DB *dbp, int *fdp)
+int __db_fd_pp(struct __db *dbp, int *fdp)
 {
     DB_FH *fhp;
     DB_THREAD_INFO *ip;
@@ -554,7 +554,7 @@ int __db_fd_pp(DB *dbp, int *fdp)
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->fd");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->fd");
 
     ENV_ENTER(env, ip);
 
@@ -593,9 +593,9 @@ err:
 }
 
 /*
- *	DB->get pre/post processing.
+ *	struct __db->get pre/post processing.
  */
-int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_get_pp(struct __db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ignore_lease, ret, t_ret, txn_local;
@@ -605,7 +605,7 @@ int __db_get_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
     txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->get");
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
@@ -664,9 +664,9 @@ err:
 }
 
 /*
- *	DB->get.
+ *	struct __db->get.
  */
-int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_get(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 {
     DBC *dbc;
     int ret, t_ret;
@@ -693,10 +693,10 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     if (ret != 0)
         return ret;
 
-    DEBUG_LREAD(dbc, txn, "DB->get", key, NULL, flags);
+    DEBUG_LREAD(dbc, txn, "struct __db->get", key, NULL, flags);
 
     /*
-     * The semantics of bulk gets are different for DB->get vs DBC->get.
+     * The semantics of bulk gets are different for struct __db->get vs DBC->get.
      * Mark the cursor so the low-level bulk get routines know which
      * behavior we want.
      */
@@ -704,7 +704,7 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
 
     /*
      * SET_RET_MEM indicates that if key and/or data have no DBT
-     * flags set and DB manages the returned-data memory, that memory
+     * flags set and struct __db manages the returned-data memory, that memory
      * will belong to this handle, not to the underlying cursor.
      */
     set_ret_mem_db(dbc, dbp);
@@ -726,9 +726,9 @@ int __db_get(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
 }
 
 /*
- *	DB->get argument checking, used by both DB->get and DB->pget.
+ *	struct __db->get argument checking, used by both struct __db->get and struct __db->pget.
  */
-static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
+static int __db_get_arg(const struct __db *dbp, DBT *key, DBT *data, uint32_t flags)
 {
     int dirty, multi, ret;
 
@@ -739,14 +739,14 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
      * with CDB cursors since if you're going to write the cursor, you
      * had to create it with DB_WRITECURSOR.  Regardless, we check for
      * env_locking_on and not STD_LOCKING, as we don't want to disallow it.
-     * If this changes, confirm that DB does not itself set the DB_RMW
+     * If this changes, confirm that struct __db does not itself set the DB_RMW
      * flag in a path where CDB may have been configured.
      */
     dirty = 0;
     if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED | DB_RMW)) {
         if (!env_locking_on(env))
-            return (__db_fnl(env, "DB->get"));
-        if ((ret = __db_fcchk(env, "DB->get", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) != 0)
+            return (__db_fnl(env, "struct __db->get"));
+        if ((ret = __db_fcchk(env, "struct __db->get", flags, DB_READ_UNCOMMITTED, DB_READ_COMMITTED)) != 0)
             return ret;
         if (flags_isset(flags, DB_READ_COMMITTED | DB_READ_UNCOMMITTED))
             dirty = 1;
@@ -791,13 +791,13 @@ static int __db_get_arg(const DB *dbp, DBT *key, DBT *data, uint32_t flags)
         }
         if (multi)
 multi_err:
-            return (__db_ferr(env, "DB->get", 1));
+            return (__db_ferr(env, "struct __db->get", 1));
         if (dbp->type == DB_QUEUE)
             break;
         /* FALLTHROUGH */
     default:
 err:
-        return (__db_ferr(env, "DB->get", 0));
+        return (__db_ferr(env, "struct __db->get", 0));
     }
 
     /*
@@ -843,7 +843,7 @@ err:
 /*
  *	Fetch N scattered keys in one API crossing.
  *
- *	Semantically identical to calling DB->get() once per key: each key is
+ *	Semantically identical to calling struct __db->get() once per key: each key is
  *	looked up by its own B-tree descent, with its own page read lock (or
  *	SIREAD marker under DB_TXN_SERIALIZABLE), and per-key results land in
  *	data[i]/ret[i] exactly as the individual call would return them.  What
@@ -852,8 +852,8 @@ err:
  *	above all ONE cursor allocate/free pair (cursor-queue partition mutex
  *	acquisitions) instead of N.
  *
- *	This is a free function rather than a DB method because adding a method
- *	pointer to struct __db would change both sizeof(DB) (public ABI) and
+ *	This is a free function rather than a struct __db method because adding a method
+ *	pointer to struct __db would change both sizeof(struct __db) (public ABI) and
  *	__env_struct_sig() (src/env/env_sig.c hashes struct __db), and the
  *	latter makes env_region.c refuse to attach existing environments.
  *
@@ -861,14 +861,14 @@ err:
  *	DB_NOTFOUND, DB_BUFFER_SMALL, ...).  The function's own return value is
  *	0 if every key succeeded or was merely not found, otherwise the first
  *	non-0/non-DB_NOTFOUND per-key code -- and lookups stop at the first
- *	such error, exactly where a caller looping over DB->get() and breaking
+ *	such error, exactly where a caller looping over struct __db->get() and breaking
  *	on error would stop.  rets may be NULL if the caller does not need
  *	per-key codes.
  *
- * EXTERN: int db_get_multiple __P((DB *, DB_TXN *,
+ * EXTERN: int db_get_multiple __P((struct __db *, DB_TXN *,
  * EXTERN:     DBT *, DBT *, int *, uint32_t, uint32_t));
  */
-int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint32_t nkeys,
+int db_get_multiple(struct __db *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint32_t nkeys,
     uint32_t flags)
 {
     DBC *dbc;
@@ -921,9 +921,9 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     }
 
     /*
-     * Realize any DB_DBT_USERCOPY key/data up front, as DB->get's argument
+     * Realize any DB_DBT_USERCOPY key/data up front, as struct __db->get's argument
      * checking does, and free them all on exit.  Doing this before
-     * ENV_ENTER matches DB->get, whose __db_get_arg runs outside the
+     * ENV_ENTER matches struct __db->get, whose __db_get_arg runs outside the
      * environment.
      */
     for (i = 0; i < nkeys; i++) {
@@ -949,7 +949,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
 
     /*
      * Open one cursor for the whole batch.  DB_CURSOR_TRANSIENT is what
-     * DB->get uses: it says this cursor does no position restoration on
+     * struct __db->get uses: it says this cursor does no position restoration on
      * error, which is what lets __dbc_iget operate on the cursor itself
      * rather than a duplicate.  Every key is a fresh DB_SET search, and
      * __bamc_search's DISCARD_CUR drops the previous key's page and (per
@@ -984,7 +984,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
             rets[i] = t_ret;
         if (t_ret != 0 && t_ret != DB_NOTFOUND) {
             /*
-             * Stop where a caller looping over DB->get() and
+             * Stop where a caller looping over struct __db->get() and
              * breaking on error would stop.  Any remaining rets[]
              * entries are left as the caller supplied them.
              */
@@ -994,7 +994,7 @@ int db_get_multiple(DB *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint
     }
 
     /*
-     * Master-lease check: one per call, as DB->get does.  A lease covers
+     * Master-lease check: one per call, as struct __db->get does.  A lease covers
      * the reads performed under it, so checking once after the batch is the
      * same guarantee N calls would give -- with the batch, a lease that
      * expires mid-batch fails the whole batch.
@@ -1018,9 +1018,9 @@ ufree:
 }
 
 /*
- *	DB->join pre/post processing.
+ *	struct __db->join pre/post processing.
  */
-int __db_join_pp(DB *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
+int __db_join_pp(struct __db *primary, DBC **curslist, DBC **dbcp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
@@ -1050,9 +1050,9 @@ err:
 }
 
 /*
- *	Check DB->join arguments.
+ *	Check struct __db->join arguments.
  */
-static int __db_join_arg(DB *primary, DBC **curslist, uint32_t flags)
+static int __db_join_arg(struct __db *primary, DBC **curslist, uint32_t flags)
 {
     DB_TXN *txn;
     int i;
@@ -1064,12 +1064,12 @@ static int __db_join_arg(DB *primary, DBC **curslist, uint32_t flags)
     case DB_JOIN_NOSORT:
         break;
     default:
-        return (__db_ferr(env, "DB->join", 0));
+        return (__db_ferr(env, "struct __db->join", 0));
     }
 
     if (curslist == NULL || curslist[0] == NULL) {
         __db_errx(env,
-                  DB_STR("0588", "At least one secondary cursor must be specified to DB->join"));
+                  DB_STR("0588", "At least one secondary cursor must be specified to struct __db->join"));
         return EINVAL;
     }
 
@@ -1084,9 +1084,9 @@ static int __db_join_arg(DB *primary, DBC **curslist, uint32_t flags)
 }
 
 /*
- *	DB->key_range pre/post processing.
+ *	struct __db->key_range pre/post processing.
  */
-int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t flags)
+int __db_key_range_pp(struct __db *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t flags)
 {
     DBC *dbc;
     DB_THREAD_INFO *ip;
@@ -1094,7 +1094,7 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->key_range");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->key_range");
 
     /*
      * !!!
@@ -1102,7 +1102,7 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
      * the replication block.
      */
     if (flags != 0)
-        return (__db_ferr(env, "DB->key_range", 0));
+        return (__db_ferr(env, "struct __db->key_range", 0));
 
     ENV_ENTER(env, ip);
     XA_CHECK_TXN(ip, txn);
@@ -1153,7 +1153,7 @@ int __db_key_range_pp(DB *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t
         break;
     case DB_UNKNOWN:
     default:
-        ret = __db_unknown_type(env, "DB->key_range", dbp->type);
+        ret = __db_unknown_type(env, "struct __db->key_range", dbp->type);
         break;
     }
 
@@ -1166,9 +1166,9 @@ err: /* Release replication block. */
 }
 
 /*
- *	DB->open pre/post processing.
+ *	struct __db->open pre/post processing.
  */
-int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBTYPE type,
+int __db_open_pp(struct __db *dbp, DB_TXN *txn, const char *fname, const char *dname, DBTYPE type,
     uint32_t flags, int mode)
 {
     DB_THREAD_INFO *ip;
@@ -1182,12 +1182,12 @@ int __db_open_pp(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBT
 
     /*
      * Save the flags.  We do this here because we don't pass all of the
-     * flags down into the actual DB->open method call, we strip
+     * flags down into the actual struct __db->open method call, we strip
      * DB_AUTO_COMMIT at this layer.
      */
     dbp->open_flags = flags;
 
-    /* Save the current DB handle flags for refresh. */
+    /* Save the current struct __db handle flags for refresh. */
     dbp->orig_flags = dbp->flags;
 
     /* Check for replication block. */
@@ -1289,9 +1289,9 @@ err: /* Release replication block. */
 }
 
 /*
- *	Check DB->open arguments.
+ *	Check struct __db->open arguments.
  */
-static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dname, DBTYPE type,
+static int __db_open_arg(struct __db *dbp, DB_TXN *txn, const char *fname, const char *dname, DBTYPE type,
     uint32_t flags)
 {
     uint32_t ok_flags;
@@ -1305,12 +1305,12 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     (DB_AUTO_COMMIT | DB_CREATE | DB_EXCL | DB_FCNTL_LOCKING | DB_MULTIVERSION | DB_NOMMAP |       \
      DB_NO_AUTO_COMMIT | DB_RDONLY | DB_RDWRMASTER | DB_READ_UNCOMMITTED | DB_THREAD |             \
      DB_TRUNCATE)
-    if ((ret = __db_fchk(env, "DB->open", flags, OKFLAGS)) != 0)
+    if ((ret = __db_fchk(env, "struct __db->open", flags, OKFLAGS)) != 0)
         return ret;
     if (flags_isset(flags, DB_EXCL) && !flags_isset(flags, DB_CREATE))
-        return (__db_ferr(env, "DB->open", 1));
+        return (__db_ferr(env, "struct __db->open", 1));
     if (flags_isset(flags, DB_RDONLY) && flags_isset(flags, DB_CREATE))
-        return (__db_ferr(env, "DB->open", 1));
+        return (__db_ferr(env, "struct __db->open", 1));
 
     switch (type) {
     case DB_UNKNOWN:
@@ -1357,7 +1357,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
 
     /*
      * Historically, you could pass in an environment that didn't have a
-     * mpool, and DB would create a private one behind the scenes.  This
+     * mpool, and struct __db would create a private one behind the scenes.  This
      * no longer works.
      */
     if (!env_isset_flags(env, ENV_DBLOCAL) && !env_mpool_on(env)) {
@@ -1366,7 +1366,7 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
     }
 
     /*
-     * You can't specify threads during DB->open if subsystems in the
+     * You can't specify threads during struct __db->open if subsystems in the
      * environment weren't configured with them.
      */
     if (flags_isset(flags, DB_THREAD) && !env_isset_flags(env, ENV_DBLOCAL | ENV_THREAD)) {
@@ -1447,16 +1447,16 @@ static int __db_open_arg(DB *dbp, DB_TXN *txn, const char *fname, const char *dn
 }
 
 /*
- *	DB->pget pre/post processing.
+ *	struct __db->pget pre/post processing.
  */
-int __db_pget_pp(DB *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
+int __db_pget_pp(struct __db *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ignore_lease, ret, t_ret;
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->pget");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->pget");
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
     flags_clear(&flags, DB_IGNORE_LEASE);
@@ -1494,9 +1494,9 @@ err: /* Release replication block. */
 }
 
 /*
- *	DB->pget.
+ *	struct __db->pget.
  */
-int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data,
+int __db_pget(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data,
     uint32_t flags)
 {
     DBC *dbc;
@@ -1526,8 +1526,8 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
      * The underlying cursor pget will fill in a default DBT for null
      * pkeys, and use the cursor's returned-key memory internally to
      * store any intermediate primary keys.  However, we've just set
-     * the returned-key memory to the DB handle's key memory, which
-     * is unsafe to use if the DB handle is threaded.  If the pkey
+     * the returned-key memory to the struct __db handle's key memory, which
+     * is unsafe to use if the struct __db handle is threaded.  If the pkey
      * argument is NULL, use the DBC-owned returned-key memory
      * instead;  it'll go away when we close the cursor before we
      * return, but in this case that's just fine, as we're not
@@ -1552,16 +1552,16 @@ int __db_pget(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DB
 }
 
 /*
- *	Check DB->pget arguments.
+ *	Check struct __db->pget arguments.
  */
-static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
+static int __db_pget_arg(struct __db *dbp, DBT *pkey, uint32_t flags)
 {
     int ret;
 
     ENV *env = dbp->env;
 
     if (!f_isset(dbp->flags, DB_AM_SECONDARY)) {
-        __db_errx(env, DB_STR("0601", "DB->pget may only be used on secondary indices"));
+        __db_errx(env, DB_STR("0601", "struct __db->pget may only be used on secondary indices"));
         return EINVAL;
     }
 
@@ -1577,7 +1577,7 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
     switch (flags) {
     case DB_CONSUME:
     case DB_CONSUME_WAIT:
-        return (__db_ferr(env, "DB->pget", 0));
+        return (__db_ferr(env, "struct __db->pget", 0));
     default:
         /* __db_get_arg will catch the rest. */
         break;
@@ -1612,9 +1612,9 @@ static int __db_pget_arg(DB *dbp, DBT *pkey, uint32_t flags)
 }
 
 /*
- *	DB->put pre/post processing.
+ *	struct __db->put pre/post processing.
  */
-int __db_put_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_put_pp(struct __db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, txn_local, t_ret;
@@ -1623,7 +1623,7 @@ int __db_put_pp(DB *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
     txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->put");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->put");
 
     ret = __db_put_arg(dbp, key, data, flags);
     if (ret != 0)
@@ -1666,9 +1666,9 @@ err:
 }
 
 /*
- *	Check DB->put arguments.
+ *	Check struct __db->put arguments.
  */
-static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
+static int __db_put_arg(struct __db *dbp, DBT *key, DBT *data, uint32_t flags)
 {
     int ret, returnkey;
 
@@ -1677,11 +1677,11 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
 
     /* Check for changes to a read-only tree. */
     if (DB_IS_READONLY(dbp))
-        return (__db_rdonly(env, "DB->put"));
+        return (__db_rdonly(env, "struct __db->put"));
 
     /* Check for puts on a secondary. */
     if (f_isset(dbp->flags, DB_AM_SECONDARY)) {
-        __db_errx(env, DB_STR("0604", "DB->put forbidden on secondary indices"));
+        __db_errx(env, DB_STR("0604", "struct __db->put forbidden on secondary indices"));
         return EINVAL;
     }
 
@@ -1697,19 +1697,19 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
             __db_errx(
                 env,
                 DB_STR("0605",
-                       "DB->put: DB_MULTIPLE(_KEY) can only be combined with DB_OVERWRITE_DUP"));
+                       "struct __db->put: DB_MULTIPLE(_KEY) can only be combined with DB_OVERWRITE_DUP"));
             return EINVAL;
         }
 
         if (!f_isset(key->flags, DB_DBT_BULK)) {
             __db_errx(env,
-                      DB_STR("0606", "DB->put with DB_MULTIPLE(_KEY) requires a bulk key buffer"));
+                      DB_STR("0606", "struct __db->put with DB_MULTIPLE(_KEY) requires a bulk key buffer"));
             return EINVAL;
         }
     }
     if (flags_isset(flags, DB_MULTIPLE)) {
         if (!f_isset(data->flags, DB_DBT_BULK)) {
-            __db_errx(env, DB_STR("0607", "DB->put with DB_MULTIPLE requires a bulk data buffer"));
+            __db_errx(env, DB_STR("0607", "struct __db->put with DB_MULTIPLE requires a bulk data buffer"));
             return EINVAL;
         }
     }
@@ -1731,7 +1731,7 @@ static int __db_put_arg(DB *dbp, DBT *key, DBT *data, uint32_t flags)
         /* FALLTHROUGH */
     default:
 err:
-        return (__db_ferr(env, "DB->put", 0));
+        return (__db_ferr(env, "struct __db->put", 0));
     }
 
     /*
@@ -1789,9 +1789,9 @@ static int __db_compact_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     return 0;
 }
 /*
- *	DB->compact pre/post processing.
+ *	struct __db->compact pre/post processing.
  */
-int __db_compact_pp(DB *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags,
+int __db_compact_pp(struct __db *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags,
     DBT *end)
 {
     DB_COMPACT *dp, l_data;
@@ -1801,19 +1801,19 @@ int __db_compact_pp(DB *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_d
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->compact");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->compact");
 
     /*
      * !!!
      * The actual argument checking is simple, do it inline, outside of
      * the replication block.
      */
-    if ((ret = __db_fchk(env, "DB->compact", flags, DB_FREELIST_ONLY | DB_FREE_SPACE)) != 0)
+    if ((ret = __db_fchk(env, "struct __db->compact", flags, DB_FREELIST_ONLY | DB_FREE_SPACE)) != 0)
         return ret;
 
     /* Check for changes to a read-only database. */
     if (DB_IS_READONLY(dbp))
-        return (__db_rdonly(env, "DB->compact"));
+        return (__db_rdonly(env, "struct __db->compact"));
 
     if (start != NULL && (ret = __dbt_usercopy(env, start)) != 0)
         return ret;
@@ -1839,7 +1839,7 @@ int __db_compact_pp(DB *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_d
                     env,
                     DB_STR(
                         "0609",
-                        "DB->compact may not be called with active cursors in the transaction."));
+                        "struct __db->compact may not be called with active cursors in the transaction."));
                 ret = EINVAL;
             }
             goto err;
@@ -1880,10 +1880,10 @@ err:
 }
 
 /*
- *	DB->associate_foreign pre/post processing.
+ *	struct __db->associate_foreign pre/post processing.
  */
-int __db_associate_foreign_pp(DB *fdbp, DB *dbp,
-    int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
+int __db_associate_foreign_pp(struct __db *fdbp, struct __db *dbp,
+    int (*callback)(struct __db *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
 {
     /* Most of this is based on the implementation of associate */
     DB_THREAD_INFO *ip;
@@ -1917,10 +1917,10 @@ err: /* Release replication block. */
 }
 
 /*
- *	DB->associate_foreign argument checking.
+ *	struct __db->associate_foreign argument checking.
  */
-static int __db_associate_foreign_arg(DB *fdbp, DB *dbp,
-    int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
+static int __db_associate_foreign_arg(struct __db *fdbp, struct __db *dbp,
+    int (*callback)(struct __db *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
 {
 
     ENV *env = fdbp->env;
@@ -1956,16 +1956,16 @@ static int __db_associate_foreign_arg(DB *fdbp, DB *dbp,
 }
 
 /*
- *	DB->sync pre/post processing.
+ *	struct __db->sync pre/post processing.
  */
-int __db_sync_pp(DB *dbp, uint32_t flags)
+int __db_sync_pp(struct __db *dbp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
     ENV *env = dbp->env;
 
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->sync");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->sync");
 
     /*
      * !!!
@@ -1973,7 +1973,7 @@ int __db_sync_pp(DB *dbp, uint32_t flags)
      * the replication block.
      */
     if (flags != 0)
-        return (__db_ferr(env, "DB->sync", 0));
+        return (__db_ferr(env, "struct __db->sync", 0));
 
     ENV_ENTER(env, ip);
 
@@ -2003,7 +2003,7 @@ int __dbc_close_pp(DBC *dbc)
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_TXN *txn = dbc->txn;
 
@@ -2048,8 +2048,8 @@ int __dbc_cmp_pp(DBC *dbc, DBC *other_cursor, int *result, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
 
-    DB *dbp = dbc->dbp;
-    DB *odbp = other_cursor->dbp;
+    struct __db *dbp = dbc->dbp;
+    struct __db *odbp = other_cursor->dbp;
     ENV *env = dbp->env;
 
     if (flags != 0)
@@ -2079,7 +2079,7 @@ int __dbc_count_pp(DBC *dbc, db_recno_t *recnop, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     /*
@@ -2109,7 +2109,7 @@ int __dbc_del_pp(DBC *dbc, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     ret = __dbc_del_arg(dbc, flags);
@@ -2137,7 +2137,7 @@ err:
 static int __dbc_del_arg(DBC *dbc, uint32_t flags)
 {
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     /* Check for changes to a read-only tree. */
@@ -2177,7 +2177,7 @@ int __dbc_dup_pp(DBC *dbc, DBC **dbcp, uint32_t flags)
     DB_THREAD_INFO *ip;
     int rep_blocked, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     /*
@@ -2219,7 +2219,7 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ignore_lease, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
@@ -2254,7 +2254,7 @@ int __dbc_get_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     int dirty, multi, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     /*
@@ -2269,7 +2269,7 @@ int __dbc_get_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
      * with CDB cursors since if you're going to write the cursor, you
      * had to create it with DB_WRITECURSOR.  Regardless, we check for
      * env_locking_on and not STD_LOCKING, as we don't want to disallow it.
-     * If this changes, confirm that DB does not itself set the DB_RMW
+     * If this changes, confirm that struct __db does not itself set the DB_RMW
      * flag in a path where CDB may have been configured.
      */
     dirty = 0;
@@ -2408,9 +2408,9 @@ err:
 }
 
 /*
- *	DB->close for secondaries
+ *	struct __db->close for secondaries
  */
-int __db_secondary_close_pp(DB *dbp, uint32_t flags)
+int __db_secondary_close_pp(struct __db *dbp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
@@ -2419,14 +2419,14 @@ int __db_secondary_close_pp(DB *dbp, uint32_t flags)
     ret = 0;
 
     /*
-     * As a DB handle destructor, we can't fail.
+     * As a struct __db handle destructor, we can't fail.
      *
      * !!!
      * The actual argument checking is simple, do it inline, outside of
      * the replication block.
      */
     if (flags != 0 && flags != DB_NOSYNC)
-        ret = __db_ferr(env, "DB->close", 0);
+        ret = __db_ferr(env, "struct __db->close", 0);
 
     ENV_ENTER(env, ip);
 
@@ -2457,7 +2457,7 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ignore_lease, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     ignore_lease = flags_isset(flags, DB_IGNORE_LEASE) ? 1 : 0;
@@ -2491,7 +2491,7 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
 {
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     if (!f_isset(dbp->flags, DB_AM_SECONDARY)) {
@@ -2558,7 +2558,7 @@ int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     DB_THREAD_INFO *ip;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
 
     ret = __dbc_put_arg(dbc, key, data, flags);
@@ -2595,7 +2595,7 @@ static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 {
     int key_flags, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     key_flags = 0;
 
@@ -2702,7 +2702,7 @@ err:
 /*
  *	Check a DBT for flag errors.
  */
-static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check_thread)
+static int __dbt_ferr(const struct __db *dbp, const char *name, const DBT *dbt, int check_thread)
 {
     int ret;
 
@@ -2710,7 +2710,7 @@ static int __dbt_ferr(const DB *dbp, const char *name, const DBT *dbt, int check
 
     /*
      * Check for invalid DBT flags.  We allow any of the flags to be
-     * specified to any DB or DBcursor call so that applications can
+     * specified to any struct __db or DBcursor call so that applications can
      * set DB_DBT_MALLOC when retrieving a data item from a secondary
      * database and then specify that same DBT as a key to a primary
      * database, without having to clear flags.

@@ -491,7 +491,7 @@ static void base_api_rejects_repmgr(dbenv) DB_ENV *dbenv;
  */
 static void txn_applied_paths(dbenv) DB_ENV *dbenv;
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_TXN *txn;
     DB_TXN_TOKEN token;
     DBT key, data;
@@ -506,7 +506,7 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
     if ((ret = dbp->open(dbp, NULL, "applied.db", NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT,
                          0600)) != 0) {
         /*
-         * Opening a DB in a replication env that has not synced can
+         * Opening a struct __db in a replication env that has not synced can
          * legitimately fail; the token paths below still get driven
          * with a synthetic token, which is the point.
          */

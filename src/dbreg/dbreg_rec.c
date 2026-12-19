@@ -55,7 +55,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
     int do_close, do_open, do_rem, ret, t_ret;
 
     DB_LOG *dblp = env->env_lg_handle;
-    DB *dbp = NULL;
+    struct __db *dbp = NULL;
 
 #ifdef DEBUG_RECOVER
     REC_PRINT(__dbreg_register_print);
@@ -148,7 +148,7 @@ int __dbreg_register_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, vo
              * We treat ENOENT as OK since it's possible that
              * the file was renamed or deleted.  EINVAL means the
              * file still exists but is no longer a usable Berkeley
-             * DB file (empty, truncated, or replaced by a foreign
+             * struct __db file (empty, truncated, or replaced by a foreign
              * file).  Recovery cannot restore logged state into it
              * and, like a missing file, must not fail the whole
              * recovery (which the environment-open path turns into
@@ -286,7 +286,7 @@ out:
  */
 static int __dbreg_open_file(ENV *env, DB_TXN *txn, __dbreg_register_args *argp, void *info)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_ENTRY *dbe;
     uint32_t id, opcode, status;
     int ret;

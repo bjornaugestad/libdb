@@ -30,7 +30,7 @@
 
 #define N 20000
 
-static int walk(DB *dbp, uint32_t how)
+static int walk(struct __db *dbp, uint32_t how)
 {
     DBC *c;
     DBT k, v;
@@ -48,7 +48,7 @@ static int walk(DB *dbp, uint32_t how)
 
 static int one(DB_ENV *env, DBTYPE type, const char *name)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBC *c;
     DBT k, v;
     db_recno_t rn;

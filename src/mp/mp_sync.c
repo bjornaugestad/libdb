@@ -199,7 +199,7 @@ int __memp_fsync(DB_MPOOLFILE *dbmfp)
 }
 
 /*
- *	Return a file descriptor for DB 1.85 compatibility locking.
+ *	Return a file descriptor for struct __db 1.85 compatibility locking.
  */
 int __mp_xxx_fh(DB_MPOOLFILE *dbmfp, DB_FH **fhp)
 {
@@ -207,7 +207,7 @@ int __mp_xxx_fh(DB_MPOOLFILE *dbmfp, DB_FH **fhp)
 
     /*
      * This is a truly spectacular layering violation, intended ONLY to
-     * support compatibility for the DB 1.85 DB->fd call.
+     * support compatibility for the struct __db 1.85 struct __db->fd call.
      *
      * Sync the database file to disk, creating the file as necessary.
      *
@@ -408,7 +408,7 @@ int __memp_sync_int(ENV *env, DB_MPOOLFILE *dbmfp, uint32_t trickle_max, uint32_
                     continue;
 
                 /*
-                 * Ignore files that aren't involved in DB's
+                 * Ignore files that aren't involved in struct __db's
                  * transactional operations during checkpoints.
                  */
                 if (flags_isset(flags, DB_SYNC_CHECKPOINT) && mfp->lsn_off == DB_LSN_OFF_NOTSET)

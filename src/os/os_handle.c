@@ -85,7 +85,7 @@ int __os_openhandle(ENV *env, const char *name, int flags, int mode, DB_FH **fhp
          * We use these flags because they are the ones set by the VMS
          * CRTL mmap() call when it opens a file, and we have to be
          * able to open files that mmap() has previously opened, e.g.,
-         * when we're joining already existing DB regions.
+         * when we're joining already existing struct __db regions.
          */
         fhp->fd = open(name, flags, mode, "shr=get,put,upd,del,upi");
 #else

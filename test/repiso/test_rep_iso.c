@@ -235,12 +235,12 @@ static int flag_wait(const char *name, int secs)
 
 /*
  * ---------------------------------------------------------------------------
- * DB helpers.  Records carry an int in the first bytes plus padding, so a
+ * struct __db helpers.  Records carry an int in the first bytes plus padding, so a
  * scenario can make records big enough to force the leaf split that puts the
  * write key and the read key on different pages.
  * ---------------------------------------------------------------------------
  */
-static int riso_put(DB *db, DB_TXN *txn, const char *key, int val)
+static int riso_put(struct __db *db, DB_TXN *txn, const char *key, int val)
 {
     DBT k, d;
     uint8_t buf[sizeof(int) + RISO_PAD];
@@ -256,7 +256,7 @@ static int riso_put(DB *db, DB_TXN *txn, const char *key, int val)
     return (db->put(db, txn, &k, &d, 0));
 }
 
-static int riso_get(DB *db, DB_TXN *txn, const char *key, int *out)
+static int riso_get(struct __db *db, DB_TXN *txn, const char *key, int *out)
 {
     DBT k, d;
     uint8_t buf[sizeof(int) + RISO_PAD + 64];
@@ -351,7 +351,7 @@ static DB_ENV *env_open_common(const char *home, int is_master)
 static int run_master(const char *home, int port)
 {
     DB_ENV *env;
-    DB *db, *sdb;
+    struct __db *db, *sdb;
     DB_TXN *txn;
     DB_BTREE_STAT *bst;
     char fill[16];
@@ -391,13 +391,13 @@ static int run_master(const char *home, int port)
         die("set_pagesize", rc);
     if ((rc = db->open(db, NULL, RISO_DBFILE, NULL, DB_BTREE,
                        DB_CREATE | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)
-        die("DB->open", rc);
+        die("struct __db->open", rc);
 
     if ((rc = db_create(&sdb, env, 0)) != 0)
         die("db_create(sentinel)", rc);
     if ((rc = sdb->open(sdb, NULL, RISO_SENTINEL_DB, NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)
-        die("DB->open(sentinel)", rc);
+        die("struct __db->open(sentinel)", rc);
 
     /*
      * The shape: RISO_WKEY and RISO_RKEY must land on DIFFERENT leaf
@@ -418,7 +418,7 @@ static int run_master(const char *home, int port)
         die("put sentinel", rc);
 
     if ((rc = db->stat(db, NULL, &bst, 0)) != 0)
-        die("DB->stat", rc);
+        die("struct __db->stat", rc);
     leafpg = (int)bst->bt_leaf_pg;
     free(bst);
     printf("MASTER: btree leaf pages = %d\n", leafpg);
@@ -527,9 +527,9 @@ static int run_master(const char *home, int port)
     sleep(1); /* let the last messages drain */
     riso_stop_reader();
     if ((rc = db->close(db, 0)) != 0)
-        die("DB->close", rc);
+        die("struct __db->close", rc);
     if ((rc = sdb->close(sdb, 0)) != 0)
-        die("DB->close(sentinel)", rc);
+        die("struct __db->close(sentinel)", rc);
     if ((rc = env->close(env, 0)) != 0)
         die("DB_ENV->close", rc);
     printf("MASTER: RESULT verdict=OK msgs_in=%lu\n", riso_msgs_in);
@@ -543,7 +543,7 @@ static int run_master(const char *home, int port)
  */
 
 /*
- *	Retry DB->open until apply has created the file.
+ *	Retry struct __db->open until apply has created the file.
  *
  *	The open happens INSIDE a transaction on purpose.  __db_open sets
  *	DB_AM_TXN only when IS_REAL_TXN(txn) (src/db/db_open.c), and without
@@ -557,9 +557,9 @@ static int run_master(const char *home, int port)
  *	is rejected on a client too, so this is an ordinary txn that we commit
  *	immediately after the open.
  */
-static DB *open_when_replicated(DB_ENV *env, const char *file, int secs)
+static struct __db *open_when_replicated(DB_ENV *env, const char *file, int secs)
 {
-    DB *db;
+    struct __db *db;
     DB_TXN *otxn;
     int i, rc;
 
@@ -583,7 +583,7 @@ static DB *open_when_replicated(DB_ENV *env, const char *file, int secs)
 static int run_client(const char *home, const char *host, int port)
 {
     DB_ENV *env;
-    DB *db, *sdb;
+    struct __db *db, *sdb;
     DB_TXN *txn;
     long t_apply_ms, t_hold_ms, t_read1_ms;
     int rc, sentinel_before, sentinel_while_holding, v1, v2, v3, sv;

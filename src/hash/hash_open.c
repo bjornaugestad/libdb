@@ -61,7 +61,7 @@
 #include "dbinc/fop.h"
 
 
-int __ham_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
+int __ham_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name, db_pgno_t base_pgno,
     uint32_t flags)
 {
     int ret, t_ret;
@@ -121,7 +121,7 @@ err:
     return ret;
 }
 
-int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
+int __ham_metachk(struct __db *dbp, const char *name, HMETA *hashm)
 {
     int ret;
 
@@ -166,7 +166,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
      * Check application info against metadata info, and set info, flags,
      * and type based on metadata info.
      */
-    if ((ret = __db_fchk(env, "DB->open", hashm->dbmeta.flags,
+    if ((ret = __db_fchk(env, "struct __db->open", hashm->dbmeta.flags,
                          DB_HASH_DUP | DB_HASH_SUBDB | DB_HASH_DUPSORT)) != 0)
         return ret;
 
@@ -216,7 +216,7 @@ int __ham_metachk(DB *dbp, const char *name, HMETA *hashm)
  * to be false, we'll fix it up later.  Return the initial number of buckets
  * allocated.
  */
-static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
+static db_pgno_t __ham_init_meta(struct __db *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *lsnp)
 {
 #ifdef HAVE_PARTITION
     DB_PARTITION *part;
@@ -309,7 +309,7 @@ static db_pgno_t __ham_init_meta(DB *dbp, HMETA *meta, db_pgno_t pgno, DB_LSN *l
  * memory or calls __memp_fget), 2) the initialization, and 3) the "put page"
  * chunk which either does a fop write or an __memp_fput.
  */
-int __ham_new_file(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
+int __ham_new_file(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
     DBT pdbt;
     DB_LSN lsn;
@@ -418,7 +418,7 @@ err:
 /*
  *	Create the necessary pages to begin a new subdatabase.
  */
-int __ham_new_subdb(DB *mdbp, DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
+int __ham_new_subdb(struct __db *mdbp, struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn)
 {
     DB_LOCK lock, metalock, mmlock;
     PAGE *h;

@@ -17,7 +17,7 @@ int TestSetThreadCount(CuTest *ct)
 /* Run this test only when hash is supported. */
 #ifdef HAVE_HASH
     DB_ENV *dbenv;
-    DB *db;
+    struct __db *db;
 
     CuAssert(ct, "db_env_create", db_env_create(&dbenv, 0) == 0);
 
@@ -30,7 +30,7 @@ int TestSetThreadCount(CuTest *ct)
                          0) == 0);
 
     CuAssert(ct, "db_create", db_create(&db, dbenv, 0) == 0);
-    CuAssert(ct, "DB->open",
+    CuAssert(ct, "struct __db->open",
              db->open(db, NULL, NULL, "TestSetThreadCount", DB_HASH, DB_CREATE, 0) == 0);
 
     db->close(db, 0);

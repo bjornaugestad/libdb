@@ -13,7 +13,7 @@
 
 /*
  * A structure with static initialization values for all of the global fields
- * used by Berkeley DB.
+ * used by Berkeley struct __db.
  * See dbinc/globals.h for the structure definition.
  */
 DB_GLOBALS __db_global_values = {

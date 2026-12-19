@@ -257,7 +257,7 @@ int __memp_pgread(DB_MPOOLFILE *dbmfp, BH *bhp, int can_create)
     if (nr < pagesize) {
         /*
          * Don't output error messages for short reads.  In particular,
-         * DB recovery processing may request pages never written to
+         * struct __db recovery processing may request pages never written to
          * disk or for which only some part have been written to disk,
          * in which case we won't find the page.  The caller must know
          * how to handle the error.

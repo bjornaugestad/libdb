@@ -89,7 +89,7 @@ static int ck(int ret, const char *what, int line)
 static void workload(uint32_t nparts)
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *seed, *rdr, *wtr;
     DBT key, data;
     char home[64];

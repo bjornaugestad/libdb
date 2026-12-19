@@ -21,7 +21,7 @@
 #define	DATABASE	"quote.db"
 #define	SLEEPTIME	3
 
-static int print_stocks (DB *);
+static int print_stocks (struct __db *);
 
 /*
  * Perform command line parsing and common replication setup for the repmgr
@@ -223,10 +223,10 @@ common_rep_setup(dbenv, argc, argv, setup_info)
     }
 
     /* The following base replication features may also be useful to your
-     * application. See Berkeley DB documentation for more details.
+     * application. See Berkeley struct __db documentation for more details.
      *   - Master leases: Provide stricter consistency for data reads
      *     on a master site.
-     *   - Timeouts: Customize the amount of time Berkeley DB waits
+     *   - Timeouts: Customize the amount of time Berkeley struct __db waits
      *     for such things as an election to be concluded or a master
      *     lease to be granted.
      *   - Delayed client synchronization: Manage the master site's
@@ -243,7 +243,7 @@ err:
 
 static int
 print_stocks(dbp)
-    DB *dbp;
+    struct __db *dbp;
 {
     DBC *dbc;
     DBT key, data;
@@ -346,7 +346,7 @@ doloop(dbenv, shared_data)
     DB_ENV *dbenv;
     SHARED_DATA *shared_data;
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     char buf[BUFSIZE], *first, *price;
     uint32_t flags;
@@ -416,7 +416,7 @@ doloop(dbenv, shared_data)
                       "No stock database yet available.\n");
                     if ((ret = dbp->close(dbp, 0)) != 0) {
                         dbenv->err(dbenv, ret,
-                            "DB->close");
+                            "struct __db->close");
                         goto err;
                     }
                     dbp = NULL;
@@ -430,7 +430,7 @@ doloop(dbenv, shared_data)
                     dbp = NULL;
                     continue;
                 }
-                dbenv->err(dbenv, ret, "DB->open");
+                dbenv->err(dbenv, ret, "struct __db->open");
                 goto err;
             }
         }
@@ -469,7 +469,7 @@ doloop(dbenv, shared_data)
 
             if ((ret = dbp->put(dbp,
                  NULL, &key, &data, DB_AUTO_COMMIT)) != 0) {
-                dbp->err(dbp, ret, "DB->put");
+                dbp->err(dbp, ret, "struct __db->put");
                 goto err;
             }
         }
@@ -529,7 +529,7 @@ env_init(dbenv, home)
  *	1) what host/port we wish to listen on for connections,
  *	2) a (possibly empty) list of other sites we should attempt to connect
  *	to; and
- *	3) what our Berkeley DB home environment is.
+ *	3) what our Berkeley struct __db home environment is.
  *
  * These pieces of information are expressed by the following flags.
  * -a all|quorum (optional; repmgr only, a stands for ack policy)

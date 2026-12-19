@@ -16,7 +16,7 @@
  * followed by DB_ENV->lock_put on a chosen object.  This isolates the lock
  * manager's own machinery (partition mutexes, object hash, lock/object free
  * lists, locker lookup, per-op counters) from B-tree search and page-pin
- * cache misses that dominate a real DB->get and mask the lock layer.
+ * cache misses that dominate a real struct __db->get and mask the lock layer.
  *
  *   ./lock_bench <secs> <nobj> <mode> <t1> [t2 ...]
  *

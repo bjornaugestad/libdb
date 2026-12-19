@@ -54,7 +54,7 @@ static void envq_remove(struct __envq *head, ENV *elem)
 
 /*
  * This file contains all the mapping information that we need to support
- * the DB/XA interface.
+ * the struct __db/XA interface.
  */
 
 /*
@@ -71,7 +71,7 @@ int __db_rmid_to_env(int rmid, ENV **envp)
     /*
      * When we map an rmid, move that environment to be the first one in
      * the list of environments, so we acquire the correct environment
-     * in DB->open.
+     * in struct __db->open.
      */
     for (env = envq_first(&DB_GLOBAL(envq)); env != NULL; env = envq_next(env)) {
         if (env->env_xa_rmid == rmid) {

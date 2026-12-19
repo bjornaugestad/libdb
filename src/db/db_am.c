@@ -28,7 +28,7 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __db_secondary_get(DB *, DB_TXN *, DBT *, DBT *, uint32_t);
+static int __db_secondary_get(struct __db *, DB_TXN *, DBT *, DBT *, uint32_t);
 static int __dbc_set_priority(DBC *, DB_CACHE_PRIORITY);
 static int __dbc_get_priority(DBC *, DB_CACHE_PRIORITY *);
 
@@ -63,7 +63,7 @@ static int __db_fname_cache(void)
  *	Derived from the thread id (not the process id, and not the optional
  *	DB_THREAD_INFO block) -- see DB_CURSOR_PART_PICK in db_am.h for why.
  */
-uint32_t __db_cursor_part(DB *dbp)
+uint32_t __db_cursor_part(struct __db *dbp)
 {
     pid_t pid;
 
@@ -82,7 +82,7 @@ uint32_t __db_cursor_part(DB *dbp)
  *	cursor, else 0.  Used by the (non-hot) paths that must check for
  *	open cursors across all partitions.
  */
-int __db_cq_active_any(DB *dbp)
+int __db_cq_active_any(struct __db *dbp)
 {
     uint32_t i;
 
@@ -95,7 +95,7 @@ int __db_cq_active_any(DB *dbp)
 /*
  *	Internal routine to create a cursor.
  */
-int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_pgno_t root,
+int __db_cursor_int(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_pgno_t root,
     int flags, DB_LOCKER *locker, DBC **dbcp)
 {
     DBC *dbc;
@@ -178,9 +178,9 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
              * all cursors opened in the environment handle,
              * allocating one if this is the first cursor.
              *
-             * This relies on the fact that non-threaded DB handles
+             * This relies on the fact that non-threaded struct __db handles
              * always have non-threaded environment handles, since
-             * we set DB_THREAD on DB handles created with threaded
+             * we set DB_THREAD on struct __db handles created with threaded
              * environment handles.
              */
             if (!DB_IS_THREADED(dbp)) {
@@ -260,7 +260,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
                 break;
             case DB_UNKNOWN:
             default:
-                ret = __db_unknown_type(env, "DB->cursor", dbtype);
+                ret = __db_unknown_type(env, "struct __db->cursor", dbtype);
                 goto err;
             }
 
@@ -277,7 +277,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
     dbc->txn_cursors.tqe_prev = NULL;
 
     /*
-     * If the DB handle is not threaded, there is one locker ID for the
+     * If the struct __db handle is not threaded, there is one locker ID for the
      * whole environment.  There should only one family transaction active
      * as well.  This doesn't apply to CDS group transactions, where the
      * cursor can simply use the transaction's locker directly.
@@ -346,7 +346,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
 
     /*
      * These fields change when we are used as a secondary index, so
-     * if the DB is a secondary, make sure they're set properly just
+     * if the struct __db is a secondary, make sure they're set properly just
      * in case we opened some cursors before we were associated.
      *
      * __dbc_get is used by all access methods, so this should be safe.
@@ -445,7 +445,7 @@ int __db_cursor_int(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBTYPE dbtype, db_
             break;
         case DB_UNKNOWN:
         default:
-            ret = __db_unknown_type(env, "DB->cursor", dbp->type);
+            ret = __db_unknown_type(env, "struct __db->cursor", dbp->type);
             goto err;
         }
 
@@ -486,7 +486,7 @@ err:
 /*
  *	Store a key/data pair.
  */
-int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_put(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
 {
     DB_HEAP_RID rid;
     DBC *dbc;
@@ -516,7 +516,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
     if (ret != 0)
         return ret;
 
-    DEBUG_LWRITE(dbc, txn, "DB->put", key, data, flags);
+    DEBUG_LWRITE(dbc, txn, "struct __db->put", key, data, flags);
 
     set_ret_mem_db(dbc, dbp);
 
@@ -553,7 +553,7 @@ int __db_put(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint
             /* The interface should prevent this. */
             DB_ASSERT(env, dbp->type == DB_QUEUE || dbp->type == DB_RECNO);
 
-            ret = __db_ferr(env, "DB->put", 0);
+            ret = __db_ferr(env, "struct __db->put", 0);
             goto err;
         }
 
@@ -635,7 +635,7 @@ err: /* Close the cursor. */
 /*
  *	Delete the items referenced by a key.
  */
-int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags)
+int __db_del( struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags)
 {
     DB_HEAP_RID rid;
     DBC *dbc;
@@ -653,7 +653,7 @@ int __db_del( DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags
     if (ret != 0)
         return ret;
 
-    DEBUG_LWRITE(dbc, txn, "DB->del", key, NULL, flags);
+    DEBUG_LWRITE(dbc, txn, "struct __db->del", key, NULL, flags);
 
 #ifdef HAVE_COMPRESSION
     if (DB_IS_COMPRESSED(dbp) && !f_isset(dbp->flags, DB_AM_SECONDARY) && !DB_IS_PRIMARY(dbp) &&
@@ -722,7 +722,7 @@ bulk_next:
      * don't need to fetch the record since we delete by direct calculation
      * from the record number.
      *
-     * Hash permits an optimization in DB->del: since on-page duplicates are
+     * Hash permits an optimization in struct __db->del: since on-page duplicates are
      * stored in a single HKEYDATA structure, it's possible to delete an
      * entire set of them at once, and as the HKEYDATA has to be rebuilt
      * and re-put each time it changes, this is much faster than deleting
@@ -733,7 +733,7 @@ bulk_next:
      *
      * !!!
      * Note that this is the only application-executed delete call in
-     * Berkeley DB that does not go through the __dbc_del function.
+     * Berkeley struct __db that does not go through the __dbc_del function.
      * If anything other than the delete itself (like a secondary index
      * update) has to happen there in a particular situation, the
      * conditions here should be modified not to use these optimizations.
@@ -819,7 +819,7 @@ err: /* Discard the cursor. */
 /*
  *	Flush the database cache.
  */
-int __db_sync(DB *dbp)
+int __db_sync(struct __db *dbp)
 {
     int ret, t_ret;
 
@@ -854,8 +854,8 @@ int __db_sync(DB *dbp)
 /*
  *	Associate another database as a secondary index to this one.
  */
-int __db_associate(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB *sdbp,
-    int (*callback)(DB *, const DBT *, const DBT *, DBT *), uint32_t flags)
+int __db_associate(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct __db *sdbp,
+    int (*callback)(struct __db *, const DBT *, const DBT *, DBT *), uint32_t flags)
 {
     DBC *pdbc, *sdbc;
     DBT key, data, skey, *tskeyp;
@@ -1014,21 +1014,21 @@ err:
 }
 
 /*
- *	This wrapper function for DB->pget() is the DB->get() function
+ *	This wrapper function for struct __db->pget() is the struct __db->get() function
  *	on a database which has been made into a secondary index.
  */
-static int __db_secondary_get(DB *sdbp, DB_TXN *txn, DBT *skey, DBT *data, uint32_t flags)
+static int __db_secondary_get(struct __db *sdbp, DB_TXN *txn, DBT *skey, DBT *data, uint32_t flags)
 {
     DB_ASSERT(sdbp->env, f_isset(sdbp->flags, DB_AM_SECONDARY));
     return (__db_pget_pp(sdbp, txn, skey, NULL, data, flags));
 }
 
 /*
- *	Wrapper function for DB->close() which we use on secondaries to
+ *	Wrapper function for struct __db->close() which we use on secondaries to
  *	manage refcounting and make sure we don't close them underneath
  *	a primary that is updating.
  */
-int __db_secondary_close(DB *sdbp, uint32_t flags)
+int __db_secondary_close(struct __db *sdbp, uint32_t flags)
 {
     int doclose;
 
@@ -1042,7 +1042,7 @@ int __db_secondary_close(DB *sdbp, uint32_t flags)
         goto done;
     }
     doclose = 0;
-    DB *primary = sdbp->s_primary;
+    struct __db *primary = sdbp->s_primary;
     ENV *env = primary->env;
 
     if ((primary->mutex) != MUTEX_INVALID && mutex_lock(env, primary->mutex, __FILE__, __LINE__) != 0)
@@ -1078,8 +1078,8 @@ done:
  *	database (pdbp).  That is, dbp's keys appear as foreign key values in
  *	pdbp.
  */
-int __db_associate_foreign(DB *fdbp, DB *pdbp,
-    int (*callback)(DB *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
+int __db_associate_foreign(struct __db *fdbp, struct __db *pdbp,
+    int (*callback)(struct __db *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
 {
     DB_FOREIGN_INFO *f_info;
 

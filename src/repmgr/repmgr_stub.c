@@ -18,7 +18,7 @@
  */
 
 /*
- *	Error when a Berkeley DB build doesn't include replication mgr support.
+ *	Error when a Berkeley struct __db build doesn't include replication mgr support.
  */
 static int __db_norepmgr(dbenv)
 DB_ENV *dbenv;

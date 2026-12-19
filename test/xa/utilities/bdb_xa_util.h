@@ -21,7 +21,7 @@ static int verbose = 0;
 #endif
 
 /* Table handles. */
-DB *dbs[MAX_NUMDB];
+struct __db *dbs[MAX_NUMDB];
 
 /*
  * This function syncs all threads threads by putting them to

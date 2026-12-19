@@ -42,7 +42,7 @@
 
 static DB_ENV *g_env;
 static bb_config g_cfg;
-static DB *g_acct, *g_tell, *g_branch, *g_hist;
+static struct __db *g_acct, *g_tell, *g_branch, *g_hist;
 static int g_naccts, g_ntellers, g_nbranches;
 static volatile int g_stop;
 
@@ -62,9 +62,9 @@ typedef struct {
     uint64_t retry;
 } worker;
 
-static int open_db(DB **dbp, const char *name, DBTYPE type, uint32_t extra)
+static int open_db(struct __db **dbp, const char *name, DBTYPE type, uint32_t extra)
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, g_env, 0)) != 0)
@@ -77,7 +77,7 @@ static int open_db(DB **dbp, const char *name, DBTYPE type, uint32_t extra)
     return 0;
 }
 
-static int put_u32(DB *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
+static int put_u32(struct __db *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
 {
     DBT k, d;
 
@@ -90,7 +90,7 @@ static int put_u32(DB *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
     return db->put(db, txn, &k, &d, 0);
 }
 
-static int adjust(DB *db, DB_TXN *txn, uint32_t key, int32_t delta)
+static int adjust(struct __db *db, DB_TXN *txn, uint32_t key, int32_t delta)
 {
     DBT k, d;
     bal_rec b;

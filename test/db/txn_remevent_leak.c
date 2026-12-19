@@ -120,7 +120,7 @@ static long run(const char *label, int inmem, enum end how, int *existsp)
     char home[] = "/tmp/txnremleakXXXXXX";
     DB_ENV *e;
     DB_TXN *top, *child, *t;
-    DB *d;
+    struct __db *d;
     long before;
     int r;
 

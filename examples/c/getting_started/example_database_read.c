@@ -15,7 +15,7 @@ int usage(void);
 char *show_inventory_item(void *);
 int show_all_records(STOCK_DBS *);
 int show_records(STOCK_DBS *, char *);
-int show_vendor_record(char *, DB *);
+int show_vendor_record(char *, struct __db *);
 
 int
 usage()
@@ -235,7 +235,7 @@ show_inventory_item(void *vBuf)
  * put into the database.
  */
 int
-show_vendor_record(char *vendor_name, DB *vendor_dbp)
+show_vendor_record(char *vendor_name, struct __db *vendor_dbp)
 {
     DBT key, data;
     VENDOR my_vendor;
@@ -251,9 +251,9 @@ show_vendor_record(char *vendor_name, DB *vendor_dbp)
 
     /*
      * Make sure we use the memory we set aside for the VENDOR
-     * structure rather than the memory that DB allocates.
+     * structure rather than the memory that struct __db allocates.
      * Some systems may require structures to be aligned in memory
-     * in a specific way, and DB may not get it right.
+     * in a specific way, and struct __db may not get it right.
      */
 
     data.data = &my_vendor;

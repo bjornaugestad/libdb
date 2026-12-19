@@ -22,7 +22,7 @@ extern "C" {
 
 /*
  * EPRINT is the macro for error printing.  Takes as an arg the arg set
- * for DB->err.
+ * for struct __db->err.
  */
 #define EPRINT(x)                                                                                  \
     do {                                                                                           \
@@ -62,19 +62,19 @@ struct __vrfy_dbinfo {
     DB_TXN *txn;
 
     /* File-global info--stores VRFY_PAGEINFOs for each page. */
-    DB *pgdbp;
+    struct __db *pgdbp;
 
     /* Child database--stores VRFY_CHILDINFOs of each page. */
-    DB *cdbp;
+    struct __db *cdbp;
 
     /* Page info structures currently in use. */
     LIST_HEAD(__activepips, __vrfy_pageinfo) activepips;
 
     /*
-     * DB we use to keep track of which pages are linked somehow
+     * struct __db we use to keep track of which pages are linked somehow
      * during verification.  0 is the default, "unseen";  1 is seen.
      */
-    DB *pgset;
+    struct __db *pgset;
 
     /*
      * This is a database we use during salvaging to keep track of which
@@ -94,7 +94,7 @@ struct __vrfy_dbinfo {
 #define SALVAGE_HASH 6
 #define SALVAGE_LRECNO 7
 #define SALVAGE_LRECNODUP 8
-    DB *salvage_pages;
+    struct __db *salvage_pages;
 
     db_pgno_t last_pgno;
     db_pgno_t meta_last_pgno;

@@ -25,8 +25,8 @@ static int __env_open_arg(DB_ENV *, uint32_t);
 static int __file_handle_cleanup(ENV *);
 
 /*
- *	Return legacy version information, including DB Major Version,
- *	DB Minor Version, and DB Patch/Build numbers.
+ *	Return legacy version information, including struct __db Major Version,
+ *	struct __db Minor Version, and struct __db Patch/Build numbers.
  *
  * EXTERN: char *db_version (int *, int *, int *);
  */
@@ -43,7 +43,7 @@ char *db_version(int *majverp, int *minverp, int *patchp)
 
 /*
  *	Return complete version information, including Oracle Family,
- *	Oracle Release, DB Major Version, DB Minor Version, and DB
+ *	Oracle Release, struct __db Major Version, struct __db Minor Version, and struct __db
  *	Patch/Build numbers.
  *
  * EXTERN: char *db_full_version (int *, int *, int *, int *, int *);
@@ -241,7 +241,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
         if (!__os_support_db_register()) {
             __db_errx(
                 env,
-                DB_STR("1568", "Berkeley DB library does not support DB_REGISTER on this system"));
+                DB_STR("1568", "Berkeley struct __db library does not support DB_REGISTER on this system"));
             return EINVAL;
         }
         if ((ret = __db_fcchk(env, "DB_ENV->open", flags, DB_PRIVATE,
@@ -260,7 +260,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
         if (!__os_support_replication()) {
             __db_errx(
                 env,
-                DB_STR("1570", "Berkeley DB library does not support replication on this system"));
+                DB_STR("1570", "Berkeley struct __db library does not support replication on this system"));
             return EINVAL;
         }
         if (!flags_isset(flags, DB_INIT_LOCK)) {
@@ -307,7 +307,7 @@ static int __env_open_arg(DB_ENV *dbenv, uint32_t flags)
     if (!flags_isset(flags, DB_PRIVATE)) {
         __db_errx(
             env,
-            DB_STR("1577", "Berkeley DB library configured to support only private environments"));
+            DB_STR("1577", "Berkeley struct __db library configured to support only private environments"));
         return EINVAL;
     }
 #endif
@@ -561,7 +561,7 @@ int __env_close_pp(DB_ENV *dbenv, uint32_t flags)
  */
 int __env_close(DB_ENV *dbenv, uint32_t flags)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret, rep_check, t_ret;
     char **p;
 
@@ -668,7 +668,7 @@ int __env_close(DB_ENV *dbenv, uint32_t flags)
  */
 int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
 {
-    DB *ldbp;
+    struct __db *ldbp;
     DB_THREAD_INFO *ip;
     int ret, t_ret;
 
@@ -716,7 +716,7 @@ int __env_refresh(DB_ENV *dbenv, uint32_t orig_flags, int rep_check)
         ret = t_ret;
 
     /*
-     * Discard DB list and its mutex.
+     * Discard struct __db list and its mutex.
      * Discard the MT mutex.
      *
      * !!!
@@ -1057,8 +1057,8 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
             (void)__memp_set_config(dbenv, DB_MEMP_SUPPRESS_WRITE, 1);
 
         /*
-         * Initialize the DB list and its mutex.  If the mpool is
-         * not initialized, we can't ever open a DB handle, which
+         * Initialize the struct __db list and its mutex.  If the mpool is
+         * not initialized, we can't ever open a struct __db handle, which
          * is why this code lives here.
          *
          * The list latch is SHARED (a reader/writer latch).  Mutating
@@ -1074,7 +1074,7 @@ int __env_attach_regions(DB_ENV *dbenv, uint32_t flags, uint32_t orig_flags, int
                                  &env->env_mtx_dblist)) != 0)
             goto err;
 
-        /* Register DB's pgin/pgout functions.  */
+        /* Register struct __db's pgin/pgout functions.  */
         if ((ret = __memp_register(env, DB_FTYPE_SET, __db_pgin, __db_pgout)) != 0)
             goto err;
     }

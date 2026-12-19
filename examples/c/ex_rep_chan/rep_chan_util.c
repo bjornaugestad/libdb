@@ -278,7 +278,7 @@ event_callback(dbenv, which, info)
 
 int
 print_stocks(dbp)
-    DB *dbp;
+    struct __db *dbp;
 {
     DBC *dbc;
     DBT key, data;
@@ -433,7 +433,7 @@ env_init(dbenv, home)
  *	1) what host/port we wish to listen on for connections,
  *	2) a (possibly empty) list of other sites we should attempt to connect
  *	to; and
- *	3) what our Berkeley DB home environment is.
+ *	3) what our Berkeley struct __db home environment is.
  *
  * These pieces of information are expressed by the following flags.
  * -C or -M start up as client or master
@@ -617,9 +617,9 @@ int
 open_dbp(dbenv, is_master, dbpp)
     DB_ENV *dbenv;
     int is_master;
-    DB **dbpp;
+    struct __db **dbpp;
 {
-    DB *dbp;
+    struct __db *dbp;
     uint32_t flags;
     int ret;
 
@@ -649,7 +649,7 @@ open_dbp(dbenv, is_master, dbpp)
             printf( "No stock database yet available.\n");
             if ((ret = dbp->close(dbp, 0)) != 0) {
                 dbenv->err(dbenv, ret,
-                    "DB->close");
+                    "struct __db->close");
                 goto err;
             }
             *dbpp = NULL;
@@ -661,7 +661,7 @@ open_dbp(dbenv, is_master, dbpp)
             dbp->close(dbp, DB_NOSYNC);
             *dbpp = NULL;
         }
-        dbenv->err(dbenv, ret, "DB->open");
+        dbenv->err(dbenv, ret, "struct __db->open");
         goto err;
     }
 err:

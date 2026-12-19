@@ -21,7 +21,7 @@
 #include "dbinc/db_am.h"
 
 /*
- * The transactional guarantees Berkeley DB provides for file
+ * The transactional guarantees Berkeley struct __db provides for file
  * system level operations (database physical file create, delete,
  * rename) are based on our understanding of current file system
  * semantics; a system that does not provide these semantics and
@@ -33,13 +33,13 @@
  *
  * Second, it must not be possible for the log file to be removed
  * without previous file system level operations being flushed to
- * stable storage.  Berkeley DB applications write log records
+ * stable storage.  Berkeley struct __db applications write log records
  * describing file system operations into the log, then perform the
  * file system operation, then commit the enclosing transaction
  * (which flushes the log file to stable storage).  Subsequently,
  * a database environment checkpoint may make it possible for the
  * application to remove the log file containing the record of the
- * file system operation.  DB's transactional guarantees for file
+ * file system operation.  struct __db's transactional guarantees for file
  * system operations require the log file removal not succeed until
  * all previous filesystem operations have been flushed to stable
  * storage.  In other words, the flush of the log file, or the
@@ -52,7 +52,7 @@
 
 /*
  * Create a (transactionally protected) file system object.  This is used
- * to create DB files now, potentially blobs, queue extents and anything
+ * to create struct __db files now, potentially blobs, queue extents and anything
  * else you wish to store in a file system object.
  */
 int __fop_create(ENV *env, DB_TXN *txn, DB_FH **fhpp, const char *name, const char **dirp,

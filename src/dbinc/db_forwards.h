@@ -8,7 +8,7 @@
 struct __db_msgbuf;    typedef struct __db_msgbuf DB_MSGBUF;
 struct __db_env;	typedef struct __db_env DB_ENV;
 struct __channel;	typedef struct __channel CHANNEL;
-struct __db;		typedef struct __db DB;
+struct __db;
 struct __db_bt_stat;	typedef struct __db_bt_stat DB_BTREE_STAT;
 struct __db_channel;	typedef struct __db_channel DB_CHANNEL;
 struct __db_cipher;	typedef struct __db_cipher DB_CIPHER;

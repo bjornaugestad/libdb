@@ -90,7 +90,7 @@ static inline bool path_is_absolute(const char *path)
 
 /*
  * Make a last "panic" check.  Imagine a thread of control running in Berkeley
- * DB, going to sleep.  Another thread of control decides to run recovery
+ * struct __db, going to sleep.  Another thread of control decides to run recovery
  * because the environment is broken.  The first thing recovery does is panic
  * the existing environment, but we only check the panic flag when crossing the
  * public API.  If the sleeping thread wakes up and writes something, we could
@@ -99,7 +99,7 @@ static inline bool path_is_absolute(const char *path)
  * a window, but it's very, very small.
  */
 /*
- * Berkeley DB sets DB_ENV_NOIO on an environment it is tearing down after a
+ * Berkeley struct __db sets DB_ENV_NOIO on an environment it is tearing down after a
  * panic, together with DB_ENV_NOPANIC -- and NOPANIC makes PANIC_ISSET (and so
  * PANIC_CHECK above) false, so this second clause is what actually stops the
  * I/O on that path.  It must therefore stay.
@@ -111,14 +111,14 @@ static inline bool path_is_absolute(const char *path)
  * both arms of __os_io: every read and write in the library reported success and
  * moved no data.  The observable result was a zero-length region file and SIGBUS
  * in __env_alloc_init for a shared environment, or DB_PAGE_NOTFOUND on the first
- * DB->open for a private one -- defect P8, present verbatim since Oracle 5.1.29.
+ * struct __db->open for a private one -- defect P8, present verbatim since Oracle 5.1.29.
  */
 #define LAST_PANIC_CHECK_BEFORE_IO(env)                                                            \
     PANIC_CHECK(env);                                                                              \
     if (env != NULL && f_isset(((env)->env_dbenv)->flags, DB_ENV_NOIO))                                         \
     return (0)                                                                                     \
                                                                                                    \
-        /* DB filehandle. */
+        /* struct __db filehandle. */
 struct __fh_t {
     /*
      * Linked list of DB_FH's, linked from the DB_ENV, used to keep track

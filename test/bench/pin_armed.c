@@ -39,9 +39,9 @@
 
 int main(void)
 {
-    printf("ARMED sig=0x%08x DB=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu "
+    printf("ARMED sig=0x%08x struct __db=%zu DBC=%zu DB_ENV=%zu DB_TXN=%zu "
            "BH=%zu MPOOL_HASH=%zu LOCKOBJ=%zu BTREE=%zu",
-           (unsigned)__env_struct_sig(), sizeof(DB), sizeof(DBC), sizeof(DB_ENV), sizeof(DB_TXN),
+           (unsigned)__env_struct_sig(), sizeof(struct __db), sizeof(DBC), sizeof(DB_ENV), sizeof(DB_TXN),
            sizeof(BH), sizeof(DB_MPOOL_HASH), sizeof(DB_LOCKOBJ), sizeof(BTREE));
 #ifdef MPOOL_HOTFIELDS_ISOLATED
     printf(" MPOOL_HOTFIELDS_ISOLATED=1");

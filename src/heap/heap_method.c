@@ -17,9 +17,9 @@
 #include "dbinc/heap.h"
 
 /*
- *	Heap specific initialization of the DB structure.
+ *	Heap specific initialization of the struct __db structure.
  */
-int __heap_db_create(DB *dbp)
+int __heap_db_create(struct __db *dbp)
 {
     HEAP *h;
     int ret;
@@ -43,9 +43,9 @@ int __heap_db_create(DB *dbp)
 }
 
 /*
- *      Heap specific discard of the DB structure.
+ *      Heap specific discard of the struct __db structure.
  */
-int __heap_db_close(DB *dbp)
+int __heap_db_close(struct __db *dbp)
 {
     HEAP *h;
 
@@ -61,7 +61,7 @@ int __heap_db_close(DB *dbp)
 /*
  *	Get the initial size of the heap.
  */
-int __heap_get_heapsize(DB *dbp, uint32_t *gbytes, uint32_t *bytes)
+int __heap_get_heapsize(struct __db *dbp, uint32_t *gbytes, uint32_t *bytes)
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
@@ -76,7 +76,7 @@ int __heap_get_heapsize(DB *dbp, uint32_t *gbytes, uint32_t *bytes)
 /*
  *	Get the region size of the heap.
  */
-int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
+int __heap_get_heap_regionsize(struct __db *dbp, uint32_t *npages)
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
@@ -90,10 +90,10 @@ int __heap_get_heap_regionsize(DB *dbp, uint32_t *npages)
 /*
  *	Set the initial size of the heap.
  */
-int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags __attribute__((unused)))
+int __heap_set_heapsize(struct __db *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags __attribute__((unused)))
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heapsize");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_heapsize");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
     HEAP *h = dbp->heap_internal;
@@ -106,10 +106,10 @@ int __heap_set_heapsize(DB *dbp, uint32_t gbytes, uint32_t bytes, uint32_t flags
 /*
  *	Set the region size of the heap.
  */
-int __heap_set_heap_regionsize(DB *dbp, uint32_t npages)
+int __heap_set_heap_regionsize(struct __db *dbp, uint32_t npages)
 {
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_heap_regionsize");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_heap_regionsize");
     DB_ILLEGAL_METHOD(dbp, DB_OK_HEAP);
 
     if (npages == 0) {

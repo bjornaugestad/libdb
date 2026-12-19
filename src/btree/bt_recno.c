@@ -24,7 +24,7 @@
 #include "dbinc/mp.h"
 
 static int __ram_add(DBC *, db_recno_t *, DBT *, uint32_t, uint32_t);
-static int __ram_source(DB *);
+static int __ram_source(struct __db *);
 static int __ram_sread(DBC *, db_recno_t);
 static int __ram_update(DBC *, db_recno_t, int);
 /*
@@ -103,7 +103,7 @@ static int __ram_update(DBC *, db_recno_t, int);
 /*
  *	Recno open function.
  */
-int __ram_open(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
+int __ram_open(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name __attribute__((unused)), db_pgno_t base_pgno,
     uint32_t flags)
 {
     DBC *dbc;
@@ -184,7 +184,7 @@ int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     db_pgno_t npgno, ppgno, save_npgno, save_ppgno;
     int exact, nc, ret, stack, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE *t = dbp->bt_internal;
     stack = 0;
@@ -343,7 +343,7 @@ int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
 {
     int cmp, exact, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     flags_clear(&flags, DB_MULTIPLE | DB_MULTIPLE_KEY);
@@ -580,7 +580,7 @@ int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     int exact, nc, ret, t_ret;
     void *arg;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -831,7 +831,7 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
     uint32_t found, order;
     int ret;
 
-    DB *dbp = dbc_arg->dbp;
+    struct __db *dbp = dbc_arg->dbp;
     ENV *env = dbp->env;
     BTREE_CURSOR *cp_arg = (BTREE_CURSOR *)dbc_arg->internal;
     db_recno_t recno = cp_arg->recno;
@@ -874,7 +874,7 @@ int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
 {
     db_recno_t recno;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     /* If passed an empty DBT from Java, key->data may be NULL */
     if (key->size != sizeof(db_recno_t)) {
@@ -905,7 +905,7 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
     db_recno_t nrecs;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE *t = dbp->bt_internal;
 
     /*
@@ -950,7 +950,7 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
 /*
  *	Load information about the backing file.
  */
-static int __ram_source(DB *dbp)
+static int __ram_source(struct __db *dbp)
 {
     char *source;
     int ret;
@@ -983,7 +983,7 @@ static int __ram_source(DB *dbp)
 /*
  *	Rewrite the backing file.
  */
-int __ram_writeback(DB *dbp)
+int __ram_writeback(struct __db *dbp)
 {
     DBC *dbc;
     DBT key, data;
@@ -1009,7 +1009,7 @@ int __ram_writeback(DB *dbp)
     /*
      * We step through the records, writing each one out.  Use the record
      * number and the dbp->get() function, instead of a cursor, so we find
-     * and write out "deleted" or non-existent records.  The DB handle may
+     * and write out "deleted" or non-existent records.  The struct __db handle may
      * be threaded, so allocate memory as we go.
      */
     memset(&key, 0, sizeof(key));
@@ -1033,7 +1033,7 @@ int __ram_writeback(DB *dbp)
      * records back out again, which could modify a page for which we'd
      * have to log changes and which we don't have locked.  This could be
      * partially fixed by taking a snapshot of the entire file during the
-     * DB->open as DB->open is transaction protected.  But, if a checkpoint
+     * struct __db->open as struct __db->open is transaction protected.  But, if a checkpoint
      * occurs then, the part of the log holding the copy of the file could
      * be discarded, and that would make it impossible to recover in the
      * face of disaster.  This could all probably be fixed, but it would
@@ -1134,7 +1134,7 @@ done: /* Close the file descriptor. */
  */
 static int __ram_sread(DBC *dbc, db_recno_t top)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT data, *rdata;
     db_recno_t recno;
     int ch, ret, was_modified;

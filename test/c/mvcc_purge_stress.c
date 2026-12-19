@@ -26,7 +26,7 @@
  *     stay consistent under concurrent purge + eviction + reader/writer.
  *
  * After the threads join, the value stored under each key is verified to be
- * one of the values a writer actually committed, and DB->verify is run.
+ * one of the values a writer actually committed, and struct __db->verify is run.
  * Any torn read, wrong value, ASan/TSan report, or verify failure fails.
  *
  * Small, dependency-free (pthreads only).  Intended to run under ASan, and
@@ -52,7 +52,7 @@
 #define VALBYTES 120
 
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 static volatile int stop;
 static volatile int failed;
 
@@ -244,7 +244,7 @@ int main(void)
         fail("db_create", ret), exit(1);
     if ((ret = db->open(db, NULL, "s.db", NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION | DB_THREAD, 0600)) != 0)
-        fail("DB->open", ret), exit(1);
+        fail("struct __db->open", ret), exit(1);
 
     /* Seed every key. */
     for (i = 0; i < NKEYS; i++) {
@@ -281,15 +281,15 @@ int main(void)
         pthread_join(r[i], NULL);
     pthread_join(ck, NULL);
 
-    /* Final integrity: a full checkpoint/purge then DB->verify. */
+    /* Final integrity: a full checkpoint/purge then struct __db->verify. */
     if ((ret = env->txn_checkpoint(env, 0, 0, DB_FORCE)) != 0)
         fail("final checkpoint", ret);
     if ((ret = db->close(db, 0)) != 0)
-        fail("DB->close", ret);
+        fail("struct __db->close", ret);
     if ((ret = env->close(env, 0)) != 0)
         fail("DB_ENV->close", ret);
 
-    /* Fresh handle for verify (DB->verify requires an unopened handle). */
+    /* Fresh handle for verify (struct __db->verify requires an unopened handle). */
     if ((ret = db_env_create(&env, 0)) != 0)
         fail("db_env_create(verify)", ret), exit(1);
     env->set_errfile(env, stderr);
@@ -299,7 +299,7 @@ int main(void)
     if ((ret = db_create(&db, env, 0)) != 0)
         fail("db_create(verify)", ret), exit(1);
     if ((ret = db->verify(db, "s.db", NULL, NULL, 0)) != 0)
-        fail("DB->verify", ret);
+        fail("struct __db->verify", ret);
     else
         printf("db_verify clean\n");
     (void)env->close(env, 0);

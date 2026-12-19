@@ -34,7 +34,7 @@
 int __qam_fprobe(DBC *dbc, db_pgno_t pgno, void *addrp, qam_probe_mode mode,
     DB_CACHE_PRIORITY priority, uint32_t flags)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_MPOOLFILE *mpf;
     ENV *env;
     MPFARRAY *array;
@@ -374,7 +374,7 @@ err:
  * *maxpagep is set to PGNO_INVALID when no extent file exists at all, which is
  * a legitimate state (a newly created or fully consumed queue).
  */
-int __qam_extent_maxpage(DB *dbp, db_pgno_t *maxpagep)
+int __qam_extent_maxpage(struct __db *dbp, db_pgno_t *maxpagep)
 {
     unsigned long extid, maxextid;
     int cnt, i, found, ret;
@@ -444,7 +444,7 @@ err:
  * Calculate which extent the page is in and close it.
  * We assume the mpf entry is present.
  */
-int __qam_fclose(DB *dbp, db_pgno_t pgnoaddr)
+int __qam_fclose(struct __db *dbp, db_pgno_t pgnoaddr)
 {
 
     int ret = 0;
@@ -482,7 +482,7 @@ done:
  * to remove an extent without probing it first and seeing that is is empty
  * so we assume the mpf entry is present.
  */
-int __qam_fremove(DB *dbp, db_pgno_t pgnoaddr)
+int __qam_fremove(struct __db *dbp, db_pgno_t pgnoaddr)
 {
 
     QUEUE *qp = (QUEUE *)dbp->q_internal;
@@ -545,7 +545,7 @@ err:
 /*
  *	Flush the database cache.
  */
-int __qam_sync(DB *dbp)
+int __qam_sync(struct __db *dbp)
 {
     int ret;
     /*
@@ -565,7 +565,7 @@ int __qam_sync(DB *dbp)
  *	Another thread may close the handle so this should only
  *	be used single threaded or with care.
  */
-int __qam_gen_filelist(DB *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
+int __qam_gen_filelist(struct __db *dbp, DB_THREAD_INFO *ip, QUEUE_FILELIST **filelistp)
 {
     DBC *dbc;
     QMETA *meta;
@@ -674,7 +674,7 @@ err:
  */
 int __qam_extent_names(ENV *env, char *name, char ***namelistp)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_THREAD_INFO *ip;
     QUEUE *qp;
     QUEUE_FILELIST *filelist, *fp;
@@ -743,7 +743,7 @@ done:
  * overwrites the dev/inode fields, placing a 0 in the inode field, and
  * the extent number in the dev field.
  */
-void __qam_exid(DB *dbp, uint8_t *fidp, uint32_t exnum)
+void __qam_exid(struct __db *dbp, uint8_t *fidp, uint32_t exnum)
 {
     int i;
     uint8_t *p;
@@ -767,7 +767,7 @@ void __qam_exid(DB *dbp, uint8_t *fidp, uint32_t exnum)
  * This is either called from the QUEUE remove or rename methods or
  * when undoing a transaction that created the database.
  */
-int __qam_nameop(DB *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
+int __qam_nameop(struct __db *dbp, DB_TXN *txn, const char *newname, qam_name_op op)
 {
     ENV *env;
     QUEUE *qp;
@@ -922,7 +922,7 @@ err:
 /*
  * reset the lsns for extents.
  */
-int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
+int __qam_lsn_reset(struct __db *dbp, DB_THREAD_INFO *ip)
 {
     QUEUE_FILELIST *filelist, *fp;
     int ret;
@@ -950,7 +950,7 @@ int __qam_lsn_reset(DB *dbp, DB_THREAD_INFO *ip)
  * __qam_backup_extents--
  *	Routine to safely copy the active queue extents of a database.
  */
-int __qam_backup_extents(DB *dbp, DB_THREAD_INFO *ip, const char *target, uint32_t flags)
+int __qam_backup_extents(struct __db *dbp, DB_THREAD_INFO *ip, const char *target, uint32_t flags)
 {
     DB_FH *filep;
     QUEUE *qp;

@@ -18,7 +18,7 @@
 /*
  *	Free a database.
  */
-int __bam_reclaim(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
+int __bam_reclaim(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t flags)
 {
     DBC *dbc;
     DB_LOCK meta_lock;

@@ -20,7 +20,7 @@
  */
 
 /*
- *	Error when a Berkeley DB build doesn't include replication support.
+ *	Error when a Berkeley struct __db build doesn't include replication support.
  */
 static int __db_norep(env)
 ENV *env;
@@ -30,7 +30,7 @@ ENV *env;
 }
 
 int __db_rep_enter(dbp, checkgen, checklock, return_now)
-DB *dbp;
+struct __db *dbp;
 int checkgen, checklock, return_now;
 {
     return (__db_norep(dbp->env));

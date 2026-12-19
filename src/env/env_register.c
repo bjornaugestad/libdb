@@ -39,7 +39,7 @@ static int __envreg_create_active_pid(ENV *, char *);
  * the Subversion SR (#11511).
  *
  * The registry feature is configured by specifying the DB_REGISTER flag to the
- * DbEnv.open method.  If DB_REGISTER is specified, DB opens the registry file
+ * DbEnv.open method.  If DB_REGISTER is specified, struct __db opens the registry file
  * in the database environment home directory.  The registry file is formatted
  * as follows:
  *
@@ -59,7 +59,7 @@ static int __envreg_create_active_pid(ENV *, char *);
  *
  * While holding any DbEnv handle, each process has an exclusive lock on the
  * first byte of a process ID slot.  There is a restriction on having more
- * than one DbEnv handle open at a time, because Berkeley DB uses per-process
+ * than one DbEnv handle open at a time, because Berkeley struct __db uses per-process
  * locking to implement this feature, that is, a process may never have more
  * than a single slot locked.
  *
@@ -91,18 +91,18 @@ static int __envreg_create_active_pid(ENV *, char *);
  * and, in fact, there can still be processes running in the old environment
  * after we're up and running in a new one.  This is safe because performing
  * recovery panics (and removes) the existing environment, so the window of
- * vulnerability is small.  Further, we check the panic flag in the DB API
+ * vulnerability is small.  Further, we check the panic flag in the struct __db API
  * methods, when waking from spinning on a mutex, and whenever we're about to
  * write to disk).  The only window of corruption is if the write check of the
  * panic were to complete, the region subsequently be recovered, and then the
  * write continues.  That's very, very unlikely to happen.  This vulnerability
- * already exists in Berkeley DB, too, the registry code doesn't make it any
+ * already exists in Berkeley struct __db, too, the registry code doesn't make it any
  * worse than it already is.
  *
  * The only way to avoid that window entirely is to ensure that all processes
- * in the Berkeley DB environment exit before we run recovery.   Applications
+ * in the Berkeley struct __db environment exit before we run recovery.   Applications
  * can do that if they maintain their own process registry outside of Berkeley
- * DB, but it's a little more difficult to do here.   The obvious approach is
+ * struct __db, but it's a little more difficult to do here.   The obvious approach is
  * to send signals to any process using the database environment as soon as we
  * decide to run recovery, but there are problems with that approach: we might
  * not have permission to send signals to the process, the process might have
@@ -312,7 +312,7 @@ kill_all: /*
      *
      * Mark all slots empty.  Registry ignores empty slots we can't lock,
      * so it doesn't matter if any of the processes are in the middle of
-     * exiting Berkeley DB -- they'll discard their lock when they exit.
+     * exiting Berkeley struct __db -- they'll discard their lock when they exit.
      */
     if (need_recovery) {
         if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))

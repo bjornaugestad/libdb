@@ -16,7 +16,7 @@
 
 #if DB_VERSION_MAJOR < 4 || DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR < 5
 /*
- * Older releases of Berkeley DB don't include standard include files in
+ * Older releases of Berkeley struct __db don't include standard include files in
  * db_int.h.
  */
 #include <sys/stat.h>
@@ -53,7 +53,7 @@
 #endif
 
 /*
- * We have the timer routines in the Berkeley DB library after their conversion
+ * We have the timer routines in the Berkeley struct __db library after their conversion
  * to the POSIX timespec interfaces.  We'd rather use something that gives us
  * better information than elapsed wallclock time, so use getrusage instead if
  * it's available.
@@ -120,6 +120,6 @@ int b_util_have_heap(void);
 int b_util_have_queue(void);
 int b_util_unlink(char *);
 int b_workload(int, char *[]);
-uint32_t part_callback(DB *, DBT *);
+uint32_t part_callback(struct __db *, DBT *);
 
 #endif /* !_BENCH_H_ */

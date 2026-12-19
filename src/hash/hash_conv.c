@@ -18,7 +18,7 @@
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
  */
-int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
+int __ham_pgin(struct __db *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
 
     PAGE *h = pp;
@@ -45,7 +45,7 @@ int __ham_pgin(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
  *	Convert host-specific page layout to the host-independent format
  *	stored on disk.
  */
-int __ham_pgout(DB *dbp, db_pgno_t pg, void *pp, DBT *cookie)
+int __ham_pgout(struct __db *dbp, db_pgno_t pg, void *pp, DBT *cookie)
 {
 
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;

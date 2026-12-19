@@ -134,7 +134,7 @@
 #define GC_TRIGGER_DIV 8u /* mirrors SI_CLEANUP_TRIGGER_DIV */
 
 static DB_ENV *env;
-static DB *db_a, *db_b, *db_f;
+static struct __db *db_a, *db_b, *db_f;
 static int verbose;
 static uint32_t iso_level = DB_TXN_SERIALIZABLE;
 static uint32_t nobjects = 200; /*
@@ -186,7 +186,7 @@ static int is_abort_rc(int rc)
             rc == DB_SNAPSHOT_UNSAFE);
 }
 
-static int get_int(DB *db, DB_TXN *txn, const char *key, int *out)
+static int get_int(struct __db *db, DB_TXN *txn, const char *key, int *out)
 {
     DBT k, d;
     int val, rc;
@@ -204,7 +204,7 @@ static int get_int(DB *db, DB_TXN *txn, const char *key, int *out)
     return 0;
 }
 
-static int put_int(DB *db, DB_TXN *txn, const char *key, int val)
+static int put_int(struct __db *db, DB_TXN *txn, const char *key, int val)
 {
     DBT k, d;
 
@@ -225,7 +225,7 @@ static void rmtree(const char *dir)
     (void)system(cmd);
 }
 
-static void open_one(DB **dbpp, const char *name)
+static void open_one(struct __db **dbpp, const char *name)
 {
     int rc;
 
@@ -233,7 +233,7 @@ static void open_one(DB **dbpp, const char *name)
         die("db_create", rc);
     if ((rc = (*dbpp)->open(*dbpp, NULL, name, NULL, DB_BTREE,
                             DB_CREATE | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)
-        die("DB->open", rc);
+        die("struct __db->open", rc);
 }
 
 static void env_open(void)
@@ -276,11 +276,11 @@ static void env_close(void)
     int rc;
 
     if ((rc = db_f->close(db_f, 0)) != 0)
-        die("DB->close filler", rc);
+        die("struct __db->close filler", rc);
     if ((rc = db_b->close(db_b, 0)) != 0)
-        die("DB->close bob", rc);
+        die("struct __db->close bob", rc);
     if ((rc = db_a->close(db_a, 0)) != 0)
-        die("DB->close alice", rc);
+        die("struct __db->close alice", rc);
     if ((rc = env->close(env, 0)) != 0)
         die("DB_ENV->close", rc);
     env = NULL;

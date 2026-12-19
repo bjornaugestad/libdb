@@ -28,52 +28,52 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __db_get_byteswapped(DB *, int *);
-static int __db_get_dbname(DB *, const char **, const char **);
-static DB_ENV *__db_get_env(DB *);
-static void __db_get_msgcall(DB *, void (**)(const DB_ENV *, const char *));
-static DB_MPOOLFILE *__db_get_mpf(DB *);
-static int __db_get_multiple(DB *);
-static int __db_get_transactional(DB *);
-static int __db_get_type(DB *, DBTYPE *dbtype);
-static int __db_init(DB *, uint32_t);
-static int __db_get_append_recno(DB *, int (**)(DB *, DBT *, db_recno_t));
-static int __db_set_append_recno(DB *, int (*)(DB *, DBT *, db_recno_t));
-static int __db_get_cachesize(DB *, uint32_t *, uint32_t *, int *);
-static int __db_set_cachesize(DB *, uint32_t, uint32_t, int);
-static int __db_get_create_dir(DB *, const char **);
-static int __db_set_create_dir(DB *, const char *);
-static int __db_get_dup_compare(DB *, int (**)(DB *, const DBT *, const DBT *));
-static int __db_set_dup_compare(DB *, int (*)(DB *, const DBT *, const DBT *));
-static int __db_get_encrypt_flags(DB *, uint32_t *);
-static int __db_set_encrypt(DB *, const char *, uint32_t);
-static int __db_get_feedback(DB *, void (**)(DB *, int, int));
-static int __db_set_feedback(DB *, void (*)(DB *, int, int));
-static int __db_get_lk_exclusive(DB *, int *, int *);
-static int __db_set_lk_exclusive(DB *, int);
-static int __db_get_pagesize(DB *, uint32_t *);
-static int __db_set_paniccall(DB *, void (*)(DB_ENV *, int));
-static int __db_set_priority(DB *, DB_CACHE_PRIORITY);
-static int __db_get_priority(DB *, DB_CACHE_PRIORITY *);
-static void __db_get_errcall(DB *, void (**)(const DB_ENV *, const char *, const char *));
-static void __db_set_errcall(DB *, void (*)(const DB_ENV *, const char *, const char *));
-static void __db_get_errfile(DB *, FILE **);
-static void __db_set_errfile(DB *, FILE *);
-static void __db_get_errpfx(DB *, const char **);
-static void __db_set_errpfx(DB *, const char *);
-static void __db_set_msgcall(DB *, void (*)(const DB_ENV *, const char *));
-static void __db_get_msgfile(DB *, FILE **);
-static void __db_set_msgfile(DB *, FILE *);
-static int __db_get_assoc_flags(DB *, uint32_t *);
-static void __dbh_err(DB *, int, const char *, ...);
-static void __dbh_errx(DB *, const char *, ...);
+static int __db_get_byteswapped(struct __db *, int *);
+static int __db_get_dbname(struct __db *, const char **, const char **);
+static DB_ENV *__db_get_env(struct __db *);
+static void __db_get_msgcall(struct __db *, void (**)(const DB_ENV *, const char *));
+static DB_MPOOLFILE *__db_get_mpf(struct __db *);
+static int __db_get_multiple(struct __db *);
+static int __db_get_transactional(struct __db *);
+static int __db_get_type(struct __db *, DBTYPE *dbtype);
+static int __db_init(struct __db *, uint32_t);
+static int __db_get_append_recno(struct __db *, int (**)(struct __db *, DBT *, db_recno_t));
+static int __db_set_append_recno(struct __db *, int (*)(struct __db *, DBT *, db_recno_t));
+static int __db_get_cachesize(struct __db *, uint32_t *, uint32_t *, int *);
+static int __db_set_cachesize(struct __db *, uint32_t, uint32_t, int);
+static int __db_get_create_dir(struct __db *, const char **);
+static int __db_set_create_dir(struct __db *, const char *);
+static int __db_get_dup_compare(struct __db *, int (**)(struct __db *, const DBT *, const DBT *));
+static int __db_set_dup_compare(struct __db *, int (*)(struct __db *, const DBT *, const DBT *));
+static int __db_get_encrypt_flags(struct __db *, uint32_t *);
+static int __db_set_encrypt(struct __db *, const char *, uint32_t);
+static int __db_get_feedback(struct __db *, void (**)(struct __db *, int, int));
+static int __db_set_feedback(struct __db *, void (*)(struct __db *, int, int));
+static int __db_get_lk_exclusive(struct __db *, int *, int *);
+static int __db_set_lk_exclusive(struct __db *, int);
+static int __db_get_pagesize(struct __db *, uint32_t *);
+static int __db_set_paniccall(struct __db *, void (*)(DB_ENV *, int));
+static int __db_set_priority(struct __db *, DB_CACHE_PRIORITY);
+static int __db_get_priority(struct __db *, DB_CACHE_PRIORITY *);
+static void __db_get_errcall(struct __db *, void (**)(const DB_ENV *, const char *, const char *));
+static void __db_set_errcall(struct __db *, void (*)(const DB_ENV *, const char *, const char *));
+static void __db_get_errfile(struct __db *, FILE **);
+static void __db_set_errfile(struct __db *, FILE *);
+static void __db_get_errpfx(struct __db *, const char **);
+static void __db_set_errpfx(struct __db *, const char *);
+static void __db_set_msgcall(struct __db *, void (*)(const DB_ENV *, const char *));
+static void __db_get_msgfile(struct __db *, FILE **);
+static void __db_set_msgfile(struct __db *, FILE *);
+static int __db_get_assoc_flags(struct __db *, uint32_t *);
+static void __dbh_err(struct __db *, int, const char *, ...);
+static void __dbh_errx(struct __db *, const char *, ...);
 
 /*
- *	DB constructor.
+ *	struct __db constructor.
  *
- * EXTERN: int db_create (DB **, DB_ENV *, uint32_t);
+ * EXTERN: int db_create (struct __db **, DB_ENV *, uint32_t);
  */
-int db_create(DB **dbpp, DB_ENV *dbenv, uint32_t flags)
+int db_create(struct __db **dbpp, DB_ENV *dbenv, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env;
@@ -131,11 +131,11 @@ err:
 }
 
 /*
- *	DB constructor internal routine.
+ *	struct __db constructor internal routine.
  */
-int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
+int __db_create_internal(struct __db **dbpp, ENV *env, uint32_t flags)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_ENV *dbenv;
     int ret;
 
@@ -150,7 +150,7 @@ int __db_create_internal(DB **dbpp, ENV *env, uint32_t flags)
     } else
         dbenv = env->env_dbenv;
 
-    /* Allocate and initialize the DB handle. */
+    /* Allocate and initialize the struct __db handle. */
     dbp = calloc(1, sizeof(*dbp));
     ret = 0;
     if (dbp == NULL) {
@@ -222,9 +222,9 @@ err:
 }
 
 /*
- *	Initialize a DB structure.
+ *	Initialize a struct __db structure.
  */
-static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
+static int __db_init(struct __db *dbp, uint32_t flags __attribute__((unused)))
 {
     int ret;
 
@@ -246,7 +246,7 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
 
     fld_set(&(dbp->am_ok), DB_OK_BTREE | DB_OK_HASH | DB_OK_HEAP | DB_OK_QUEUE | DB_OK_RECNO);
 
-    /* DB PUBLIC HANDLE LIST BEGIN */
+    /* struct __db PUBLIC HANDLE LIST BEGIN */
     dbp->associate = __db_associate_pp;
     dbp->associate_foreign = __db_associate_foreign_pp;
     dbp->close = __db_close_pp;
@@ -320,7 +320,7 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
     dbp->truncate = __db_truncate_pp;
     dbp->upgrade = __db_upgrade_pp;
     dbp->verify = __db_verify_pp;
-    /* DB PUBLIC HANDLE LIST END */
+    /* struct __db PUBLIC HANDLE LIST END */
 
     /* Access method specific. */
     ret = __bam_db_create(dbp);
@@ -342,7 +342,7 @@ static int __db_init(DB *dbp, uint32_t flags __attribute__((unused)))
 /*
  *	Error if an unreasonable method is called.
  */
-int __dbh_am_chk(DB *dbp, uint32_t flags)
+int __dbh_am_chk(struct __db *dbp, uint32_t flags)
 {
     /*
      * We start out allowing any access methods to be called, and as the
@@ -368,7 +368,7 @@ int __dbh_am_chk(DB *dbp, uint32_t flags)
  *	Db.err method.
  */
 static void
-__dbh_err(DB *dbp, int error, const char *fmt, ...)
+__dbh_err(struct __db *dbp, int error, const char *fmt, ...)
 {
     /* Message with error string, to stderr by default. */
     va_list ap;
@@ -381,7 +381,7 @@ __dbh_err(DB *dbp, int error, const char *fmt, ...)
  *	Db.errx method.
  */
 static void
-__dbh_errx(DB *dbp, const char *fmt, ...)
+__dbh_errx(struct __db *dbp, const char *fmt, ...)
 {
     /* Message without error string, to stderr by default. */
     va_list ap;
@@ -393,20 +393,20 @@ __dbh_errx(DB *dbp, const char *fmt, ...)
 /*
  *	Return if database requires byte swapping.
  */
-static int __db_get_byteswapped(DB *dbp, int *isswapped)
+static int __db_get_byteswapped(struct __db *dbp, int *isswapped)
 {
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_byteswapped");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->get_byteswapped");
 
     *isswapped = f_isset(dbp->flags, DB_AM_SWAP) ? 1 : 0;
     return 0;
 }
 
 /*
- *	Get the name of the database as passed to DB->open.
+ *	Get the name of the database as passed to struct __db->open.
  */
-static int __db_get_dbname(DB *dbp, const char **fnamep, const char **dnamep)
+static int __db_get_dbname(struct __db *dbp, const char **fnamep, const char **dnamep)
 {
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_dbname");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->get_dbname");
 
     if (fnamep != NULL)
         *fnamep = dbp->fname;
@@ -418,7 +418,7 @@ static int __db_get_dbname(DB *dbp, const char **fnamep, const char **dnamep)
 /*
  *	Get the DB_ENV handle that was passed to db_create.
  */
-static DB_ENV *__db_get_env(DB *dbp)
+static DB_ENV *__db_get_env(struct __db *dbp)
 {
     return dbp->dbenv;
 }
@@ -426,19 +426,19 @@ static DB_ENV *__db_get_env(DB *dbp)
 /*
  *	Get the underlying DB_MPOOLFILE handle.
  */
-static DB_MPOOLFILE *__db_get_mpf(DB *dbp)
+static DB_MPOOLFILE *__db_get_mpf(struct __db *dbp)
 {
     return dbp->mpf;
 }
 
 /*
  * get_multiple --
- *	Return whether this DB handle references a physical file with multiple
+ *	Return whether this struct __db handle references a physical file with multiple
  *	databases.
  */
-static int __db_get_multiple(DB *dbp)
+static int __db_get_multiple(struct __db *dbp)
 {
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_multiple");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->get_multiple");
 
     /*
      * Only return TRUE if the handle is for the master database, not for
@@ -456,7 +456,7 @@ static int __db_get_multiple(DB *dbp)
  * get_transactional --
  *	Return whether this database was created in a transaction.
  */
-static int __db_get_transactional(DB *dbp)
+static int __db_get_transactional(struct __db *dbp)
 {
     return (f_isset(dbp->flags, DB_AM_TXN) ? 1 : 0);
 }
@@ -464,9 +464,9 @@ static int __db_get_transactional(DB *dbp)
 /*
  *	Return type of underlying database.
  */
-static int __db_get_type(DB *dbp, DBTYPE *dbtype)
+static int __db_get_type(struct __db *dbp, DBTYPE *dbtype)
 {
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_type");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->get_type");
 
     *dbtype = dbp->type;
     return 0;
@@ -475,7 +475,7 @@ static int __db_get_type(DB *dbp, DBTYPE *dbtype)
 /*
  *	Get record number append routine.
  */
-static int __db_get_append_recno(DB *dbp, int (**funcp)(DB *, DBT *, db_recno_t))
+static int __db_get_append_recno(struct __db *dbp, int (**funcp)(struct __db *, DBT *, db_recno_t))
 {
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
     if (funcp)
@@ -486,9 +486,9 @@ static int __db_get_append_recno(DB *dbp, int (**funcp)(DB *, DBT *, db_recno_t)
 /*
  *	Set record number append routine.
  */
-static int __db_set_append_recno(DB *dbp, int (*func)(DB *, DBT *, db_recno_t))
+static int __db_set_append_recno(struct __db *dbp, int (*func)(struct __db *, DBT *, db_recno_t))
 {
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_append_recno");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_append_recno");
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
 
     dbp->db_append_recno = func;
@@ -499,10 +499,10 @@ static int __db_set_append_recno(DB *dbp, int (*func)(DB *, DBT *, db_recno_t))
 /*
  *	Get underlying cache size.
  */
-static int __db_get_cachesize(DB *dbp, uint32_t *cache_gbytesp, uint32_t *cache_bytesp,
+static int __db_get_cachesize(struct __db *dbp, uint32_t *cache_gbytesp, uint32_t *cache_bytesp,
     int *ncachep)
 {
-    DB_ILLEGAL_IN_ENV(dbp, "DB->get_cachesize");
+    DB_ILLEGAL_IN_ENV(dbp, "struct __db->get_cachesize");
 
     return (__memp_get_cachesize(dbp->dbenv, cache_gbytesp, cache_bytesp, ncachep));
 }
@@ -510,15 +510,15 @@ static int __db_get_cachesize(DB *dbp, uint32_t *cache_gbytesp, uint32_t *cache_
 /*
  *	Set underlying cache size.
  */
-static int __db_set_cachesize(DB *dbp, uint32_t cache_gbytes, uint32_t cache_bytes, int ncache)
+static int __db_set_cachesize(struct __db *dbp, uint32_t cache_gbytes, uint32_t cache_bytes, int ncache)
 {
-    DB_ILLEGAL_IN_ENV(dbp, "DB->set_cachesize");
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_cachesize");
+    DB_ILLEGAL_IN_ENV(dbp, "struct __db->set_cachesize");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_cachesize");
 
     return (__memp_set_cachesize(dbp->dbenv, cache_gbytes, cache_bytes, ncache));
 }
 
-static int __db_set_create_dir(DB *dbp, const char *dir)
+static int __db_set_create_dir(struct __db *dbp, const char *dir)
 {
     int i;
 
@@ -537,7 +537,7 @@ static int __db_set_create_dir(DB *dbp, const char *dir)
     return 0;
 }
 
-static int __db_get_create_dir(DB *dbp, const char **dirp)
+static int __db_get_create_dir(struct __db *dbp, const char **dirp)
 {
     *dirp = dbp->dirname;
     return 0;
@@ -546,7 +546,7 @@ static int __db_get_create_dir(DB *dbp, const char **dirp)
 /*
  *	Get duplicate comparison routine.
  */
-static int __db_get_dup_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const DBT *))
+static int __db_get_dup_compare(struct __db *dbp, int (**funcp)(struct __db *, const DBT *, const DBT *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
@@ -566,11 +566,11 @@ static int __db_get_dup_compare(DB *dbp, int (**funcp)(DB *, const DBT *, const 
 /*
  *	Set duplicate comparison routine.
  */
-static int __db_set_dup_compare(DB *dbp, int (*func)(DB *, const DBT *, const DBT *))
+static int __db_set_dup_compare(struct __db *dbp, int (*func)(struct __db *, const DBT *, const DBT *))
 {
     int ret;
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_dup_compare");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_dup_compare");
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
 
     if ((ret = __db_set_flags(dbp, DB_DUPSORT)) != 0)
@@ -587,9 +587,9 @@ static int __db_set_dup_compare(DB *dbp, int (*func)(DB *, const DBT *, const DB
     return 0;
 }
 
-static int __db_get_encrypt_flags(DB *dbp, uint32_t *flagsp)
+static int __db_get_encrypt_flags(struct __db *dbp, uint32_t *flagsp)
 {
-    DB_ILLEGAL_IN_ENV(dbp, "DB->get_encrypt_flags");
+    DB_ILLEGAL_IN_ENV(dbp, "struct __db->get_encrypt_flags");
 
     return (__env_get_encrypt_flags(dbp->dbenv, flagsp));
 }
@@ -597,12 +597,12 @@ static int __db_get_encrypt_flags(DB *dbp, uint32_t *flagsp)
 /*
  *	Set database passwd.
  */
-static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
+static int __db_set_encrypt(struct __db *dbp, const char *passwd, uint32_t flags)
 {
     int ret;
 
-    DB_ILLEGAL_IN_ENV(dbp, "DB->set_encrypt");
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_encrypt");
+    DB_ILLEGAL_IN_ENV(dbp, "struct __db->set_encrypt");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_encrypt");
 
     ret = __env_set_encrypt(dbp->dbenv, passwd, flags);
     if (ret != 0)
@@ -619,59 +619,59 @@ static int __db_set_encrypt(DB *dbp, const char *passwd, uint32_t flags)
     return (__db_set_flags(dbp, DB_ENCRYPT));
 }
 
-static void __db_get_errcall(DB *dbp, void (**errcallp)(const DB_ENV *, const char *, const char *))
+static void __db_get_errcall(struct __db *dbp, void (**errcallp)(const DB_ENV *, const char *, const char *))
 {
     __env_get_errcall(dbp->dbenv, errcallp);
 }
 
-static void __db_set_errcall(DB *dbp, void (*errcall)(const DB_ENV *, const char *, const char *))
+static void __db_set_errcall(struct __db *dbp, void (*errcall)(const DB_ENV *, const char *, const char *))
 {
     __env_set_errcall(dbp->dbenv, errcall);
 }
 
-static void __db_get_errfile(DB *dbp, FILE **errfilep)
+static void __db_get_errfile(struct __db *dbp, FILE **errfilep)
 {
     __env_get_errfile(dbp->dbenv, errfilep);
 }
 
-static void __db_set_errfile(DB *dbp, FILE *errfile)
+static void __db_set_errfile(struct __db *dbp, FILE *errfile)
 {
     __env_set_errfile(dbp->dbenv, errfile);
 }
 
-static void __db_get_errpfx(DB *dbp, const char **errpfxp)
+static void __db_get_errpfx(struct __db *dbp, const char **errpfxp)
 {
     __env_get_errpfx(dbp->dbenv, errpfxp);
 }
 
-static void __db_set_errpfx(DB *dbp, const char *errpfx)
+static void __db_set_errpfx(struct __db *dbp, const char *errpfx)
 {
     __env_set_errpfx(dbp->dbenv, errpfx);
 }
 
-static int __db_get_feedback(DB *dbp, void (**feedbackp)(DB *, int, int))
+static int __db_get_feedback(struct __db *dbp, void (**feedbackp)(struct __db *, int, int))
 {
     if (feedbackp != NULL)
         *feedbackp = dbp->db_feedback;
     return 0;
 }
 
-static int __db_set_feedback(DB *dbp, void (*feedback)(DB *, int, int))
+static int __db_set_feedback(struct __db *dbp, void (*feedback)(struct __db *, int, int))
 {
     dbp->db_feedback = feedback;
     return 0;
 }
 
-static int __db_get_lk_exclusive(DB *dbp, int *onoff, int *nowait)
+static int __db_get_lk_exclusive(struct __db *dbp, int *onoff, int *nowait)
 {
     *onoff = (f2_isset(dbp, DB2_AM_EXCL) ? 1 : 0);
     *nowait = (f2_isset(dbp, DB2_AM_NOWAIT) ? 1 : 0);
     return 0;
 }
 
-static int __db_set_lk_exclusive(DB *dbp, int nowait)
+static int __db_set_lk_exclusive(struct __db *dbp, int nowait)
 {
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_lk_exclusive");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_lk_exclusive");
 
     f2_clear(dbp, DB2_AM_NOWAIT);
     f2_set(dbp, (nowait ? DB2_AM_NOWAIT | DB2_AM_EXCL : DB2_AM_EXCL));
@@ -698,18 +698,18 @@ static void __db_map_flags(uint32_t *inflagsp, uint32_t *outflagsp)
     }
 }
 
-static int __db_get_assoc_flags(DB *dbp, uint32_t *flagsp)
+static int __db_get_assoc_flags(struct __db *dbp, uint32_t *flagsp)
 {
-    DB_ILLEGAL_BEFORE_OPEN(dbp, "DB->get_assoc_flags");
+    DB_ILLEGAL_BEFORE_OPEN(dbp, "struct __db->get_assoc_flags");
 
     *flagsp = dbp->s_assoc_flags;
     return 0;
 }
 
 /*
- *	The DB->get_flags method.
+ *	The struct __db->get_flags method.
  */
-int __db_get_flags(DB *dbp, uint32_t *flagsp)
+int __db_get_flags(struct __db *dbp, uint32_t *flagsp)
 {
     static const uint32_t db_flags[] = {
         DB_CHKSUM,  DB_DUP,      DB_DUPSORT,     DB_ENCRYPT,
@@ -739,9 +739,9 @@ int __db_get_flags(DB *dbp, uint32_t *flagsp)
 }
 
 /*
- *	DB->set_flags.
+ *	struct __db->set_flags.
  */
-int __db_set_flags(DB *dbp, uint32_t flags)
+int __db_set_flags(struct __db *dbp, uint32_t flags)
 {
     int ret;
 
@@ -768,13 +768,13 @@ int __db_set_flags(DB *dbp, uint32_t flags)
         return ret;
 #endif
 
-    return (flags == 0 ? 0 : __db_ferr(env, "DB->set_flags", 0));
+    return (flags == 0 ? 0 : __db_ferr(env, "struct __db->set_flags", 0));
 }
 
 /*
  *	Get whether lorder is swapped or not.
  */
-int __db_get_lorder(DB *dbp, int *db_lorderp)
+int __db_get_lorder(struct __db *dbp, int *db_lorderp)
 {
     int ret;
 
@@ -797,11 +797,11 @@ int __db_get_lorder(DB *dbp, int *db_lorderp)
 /*
  *	Set whether lorder is swapped or not.
  */
-int __db_set_lorder(DB *dbp, int db_lorder)
+int __db_set_lorder(struct __db *dbp, int db_lorder)
 {
     int ret;
 
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_lorder");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_lorder");
 
     /* Flag if the specified byte order requires swapping. */
     switch (ret = __db_byteorder(dbp->env, db_lorder)) {
@@ -818,38 +818,38 @@ int __db_set_lorder(DB *dbp, int db_lorder)
     return 0;
 }
 
-static void __db_get_msgcall(DB *dbp, void (**msgcallp)(const DB_ENV *, const char *))
+static void __db_get_msgcall(struct __db *dbp, void (**msgcallp)(const DB_ENV *, const char *))
 {
     __env_get_msgcall(dbp->dbenv, msgcallp);
 }
 
-static void __db_set_msgcall(DB *dbp, void (*msgcall)(const DB_ENV *, const char *))
+static void __db_set_msgcall(struct __db *dbp, void (*msgcall)(const DB_ENV *, const char *))
 {
     __env_set_msgcall(dbp->dbenv, msgcall);
 }
 
-static void __db_get_msgfile(DB *dbp, FILE **msgfilep)
+static void __db_get_msgfile(struct __db *dbp, FILE **msgfilep)
 {
     __env_get_msgfile(dbp->dbenv, msgfilep);
 }
 
-static void __db_set_msgfile(DB *dbp, FILE *msgfile)
+static void __db_set_msgfile(struct __db *dbp, FILE *msgfile)
 {
     __env_set_msgfile(dbp->dbenv, msgfile);
 }
 
-static int __db_get_pagesize(DB *dbp, uint32_t *db_pagesizep)
+static int __db_get_pagesize(struct __db *dbp, uint32_t *db_pagesizep)
 {
     *db_pagesizep = dbp->pgsize;
     return 0;
 }
 
 /*
- *	DB->set_pagesize
+ *	struct __db->set_pagesize
  */
-int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
+int __db_set_pagesize(struct __db *dbp, uint32_t db_pagesize)
 {
-    DB_ILLEGAL_AFTER_OPEN(dbp, "DB->set_pagesize");
+    DB_ILLEGAL_AFTER_OPEN(dbp, "struct __db->set_pagesize");
 
     if (db_pagesize < DB_MIN_PGSIZE) {
         __db_errx(dbp->env, DB_STR_A("0509", "page sizes may not be smaller than %lu", "%lu"),
@@ -881,18 +881,18 @@ int __db_set_pagesize(DB *dbp, uint32_t db_pagesize)
     return 0;
 }
 
-static int __db_set_paniccall(DB *dbp, void (*paniccall)(DB_ENV *, int))
+static int __db_set_paniccall(struct __db *dbp, void (*paniccall)(DB_ENV *, int))
 {
     return (__env_set_paniccall(dbp->dbenv, paniccall));
 }
 
-static int __db_set_priority(DB *dbp, DB_CACHE_PRIORITY priority)
+static int __db_set_priority(struct __db *dbp, DB_CACHE_PRIORITY priority)
 {
     dbp->priority = priority;
     return 0;
 }
 
-static int __db_get_priority(DB *dbp, DB_CACHE_PRIORITY *priority)
+static int __db_get_priority(struct __db *dbp, DB_CACHE_PRIORITY *priority)
 {
     if (dbp->priority == DB_PRIORITY_UNCHANGED)
         return (__memp_get_priority(dbp->mpf, priority));

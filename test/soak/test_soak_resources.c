@@ -118,7 +118,7 @@ typedef struct soak_workload {
 } soak_workload;
 
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 static char soak_home[512];
 static long soak_n = 2000;
 static long soak_enomem_at = -1; /* First txn that saw ENOMEM. */
@@ -201,7 +201,7 @@ static void soak_env_open(const char *workload)
         soak_die("db_create", rc);
     if ((rc = db->open(db, NULL, "soak.db", NULL, DB_BTREE,
                        DB_CREATE | DB_MULTIVERSION | DB_AUTO_COMMIT | DB_THREAD, 0600)) != 0)
-        soak_die("DB->open", rc);
+        soak_die("struct __db->open", rc);
 }
 
 static void soak_env_close(void)
@@ -209,7 +209,7 @@ static void soak_env_close(void)
     int rc;
 
     if ((rc = db->close(db, 0)) != 0)
-        soak_die("DB->close", rc);
+        soak_die("struct __db->close", rc);
     if ((rc = env->close(env, 0)) != 0)
         soak_die("DB_ENV->close", rc);
     env = NULL;
@@ -385,7 +385,7 @@ static int wl_mvcc_retained(soak_workload *w, long i)
     if ((rc = soak_put(txn, i, (int)i)) != 0) {
         (void)txn->abort(txn);
         if (soak_resource_rc(rc)) {
-            soak_note_enomem("DB->put", i);
+            soak_note_enomem("struct __db->put", i);
             return 0;
         }
         return (soak_is_giveup(rc) ? 0 : rc);
@@ -439,7 +439,7 @@ static int wl_aborted(soak_workload *w, long i)
     if ((rc = soak_put(txn, i, (int)i)) != 0 && !soak_is_giveup(rc)) {
         (void)txn->abort(txn);
         if (soak_resource_rc(rc)) {
-            soak_note_enomem("DB->put", i);
+            soak_note_enomem("struct __db->put", i);
             return 0;
         }
         return rc;
@@ -475,7 +475,7 @@ static int wl_cursor_churn(soak_workload *w, long i)
     if ((rc = db->cursor(db, txn, &dbc, 0)) != 0) {
         (void)txn->abort(txn);
         if (soak_resource_rc(rc)) {
-            soak_note_enomem("DB->cursor", i);
+            soak_note_enomem("struct __db->cursor", i);
             return 0;
         }
         return rc;

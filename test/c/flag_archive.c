@@ -190,10 +190,10 @@ static void fillval(char *buf, int key)
  *	log files" assertion would hold trivially.  assert_rolled() below
  *	refuses to continue if the log did not actually roll.
  */
-static int setup(DB_ENV **dbenvp, DB **dbpp)
+static int setup(DB_ENV **dbenvp, struct __db **dbpp)
 {
     DB_ENV *dbenv;
-    DB *dbp, *dbp2;
+    struct __db *dbp, *dbp2;
     DB_TXN *txn;
     DBT key, data;
     char vbuf[VALBYTES];
@@ -213,13 +213,13 @@ static int setup(DB_ENV **dbenvp, DB **dbpp)
     if ((ret = db_create(&dbp, dbenv, 0)) != 0)
         return (die("db_create", ret));
     if ((ret = dbp->open(dbp, NULL, DBFILE, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600)) != 0)
-        return (die("DB->open", ret));
+        return (die("struct __db->open", ret));
     /* A second database so DB_ARCH_DATA has more than one name to get right. */
     if ((ret = db_create(&dbp2, dbenv, 0)) != 0)
         return (die("db_create 2", ret));
     if ((ret = dbp2->open(dbp2, NULL, DBFILE2, NULL, DB_BTREE, DB_CREATE | DB_AUTO_COMMIT, 0600)) !=
         0)
-        return (die("DB->open 2", ret));
+        return (die("struct __db->open 2", ret));
 
     for (i = 0; i < ROLL_RECS; i++) {
         if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0)
@@ -232,14 +232,14 @@ static int setup(DB_ENV **dbenvp, DB **dbpp)
         data.data = vbuf;
         data.size = VALBYTES;
         if ((ret = dbp->put(dbp, txn, &key, &data, 0)) != 0)
-            return (die("DB->put", ret));
+            return (die("struct __db->put", ret));
         if ((ret = txn->commit(txn, 0)) != 0)
             return (die("commit", ret));
     }
     if ((ret = dbp2->put(dbp2, NULL, &key, &data, 0)) != 0)
-        return (die("DB->put 2", ret));
+        return (die("struct __db->put 2", ret));
     if ((ret = dbp2->close(dbp2, 0)) != 0)
-        return (die("DB->close 2", ret));
+        return (die("struct __db->close 2", ret));
     /*
      * Checkpoint so earlier log files become archivable; DB_FORCE because
      * a checkpoint that decides nothing changed writes no record and leaves
@@ -311,7 +311,7 @@ static void showlist(const char *tag, char **list)
 static int m_arch_log(const char *name)
 {
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     char **list, path[1024];
     int i, n, ret, bad, missing;
 
@@ -366,7 +366,7 @@ out:
 static int m_arch_data(const char *name)
 {
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     char **list, path[1024];
     int i, n, ret, logs, missing, saw1, saw2;
 
@@ -437,7 +437,7 @@ out:
 static int m_arch_abs(const char *name)
 {
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     char **rel, **abs;
     int i, nr, na, ret, relabs, absrel;
 
@@ -518,7 +518,7 @@ out:
 static int m_arch_remove(const char *name)
 {
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     DB_TXN *txn;
     DBT key, data;
     char **list, path[1024], vbuf[VALBYTES];
@@ -672,7 +672,7 @@ static void clean_dir(const char *dir)
 static int m_backup_nologs(const char *name)
 {
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     int ret, flogs, fdbs, nlogs, ndbs;
 
     if ((ret = setup(&dbenv, &dbp)) != 0)
@@ -681,7 +681,7 @@ static int m_backup_nologs(const char *name)
         goto out;
     /* The handles must be closed for a consistent backup of the files. */
     if ((ret = dbp->close(dbp, 0)) != 0)
-        (void)die("DB->close", ret);
+        (void)die("struct __db->close", ret);
     dbp = NULL;
 
     clean_dir(BAKFULL);
@@ -761,7 +761,7 @@ out:
 static int m_backup_update(const char *name)
 {
     DB_ENV *dbenv;
-    DB *dbp;
+    struct __db *dbp;
     char path[1024];
     int ret, logs0, dbs0, logs1, dbs1;
 
@@ -770,7 +770,7 @@ static int m_backup_update(const char *name)
     if (!assert_rolled(name))
         goto out;
     if ((ret = dbp->close(dbp, 0)) != 0)
-        (void)die("DB->close", ret);
+        (void)die("struct __db->close", ret);
     dbp = NULL;
 
     clean_dir(BAKTEST);

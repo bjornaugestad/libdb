@@ -103,7 +103,7 @@ typedef struct _cursor {
 typedef struct _btree {
     void *bt_mp; /* memory pool cookie */
 
-    void *bt_dbp; /* pointer to enclosing DB */
+    void *bt_dbp; /* pointer to enclosing struct __db */
 
     EPG bt_cur;      /* current (pinned) page */
     void *bt_pinned; /* page pinned across calls */
@@ -172,8 +172,8 @@ typedef struct _btree {
     uint32_t flags;
 } BTREE;
 
-void db_btree(DB *, int);
-void db_hash(DB *, int);
+void db_btree(struct __db *, int);
+void db_hash(struct __db *, int);
 void dbt_dump(DBT *);
 void dbt_print(DBT *);
 int main(int, char *[]);
@@ -185,7 +185,7 @@ char *argv[];
 {
     extern char *optarg;
     extern int optind;
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     int ch, pflag, rval;
 
@@ -222,7 +222,7 @@ char *argv[];
 
     /*
      * !!!
-     * DB 1.85 DBTs are a subset of DB 2.0 DBTs, so we just use the
+     * struct __db 1.85 DBTs are a subset of struct __db 2.0 DBTs, so we just use the
      * new dump/print routines.
      */
     if (pflag)
@@ -246,7 +246,7 @@ char *argv[];
 /*
  *	Dump out hash header information.
  */
-void db_hash(dbp, pflag) DB *dbp;
+void db_hash(dbp, pflag) struct __db *dbp;
 int pflag;
 {
     HTAB185 *hash185p;
@@ -255,7 +255,7 @@ int pflag;
     printf("format=%s\n", pflag ? "print" : "bytevalue");
     printf("type=hash\n");
 
-    /* DB 1.85 was version 2, DB 1.86 was version 3. */
+    /* struct __db 1.85 was version 2, struct __db 1.86 was version 3. */
     hash185p = dbp->internal;
     if (hash185p->hdr.version > 2) {
         hash186p = dbp->internal;
@@ -275,7 +275,7 @@ int pflag;
 /*
  *	Dump out btree header information.
  */
-void db_btree(dbp, pflag) DB *dbp;
+void db_btree(dbp, pflag) struct __db *dbp;
 int pflag;
 {
     BTREE *btp;

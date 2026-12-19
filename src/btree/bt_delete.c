@@ -64,7 +64,7 @@ int __bam_ditem(DBC *dbc, PAGE *h, uint32_t indx)
     uint32_t nbytes;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     db_indx_t *inp = p_inp(dbp, h);
 
     /* The page should already have been dirtied by our caller. */
@@ -159,7 +159,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
     db_indx_t copy, *inp;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     inp = p_inp(dbp, h);
 
     /* Log the change. */
@@ -201,7 +201,7 @@ int __bam_dpages(DBC *dbc, int use_top, int flags)
     db_recno_t rcnt;
     int done, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     db_indx_t nitems = 0;

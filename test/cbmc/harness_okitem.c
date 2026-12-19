@@ -31,7 +31,7 @@
  *   - PAGE header (SIZEOF_PAGE == 26, entries/type fields at the real
  *     offsets), db_indx_t = uint16_t, inp[] via P_INP.
  *   - BKEYDATA / BOVERFLOW / HEAPHDR / HOFFPAGE structs and their SIZE macros.
- *   - The DB struct with only pgsize + flags (chksum/encrypt off => P_INP has
+ *   - The struct __db struct with only pgsize + flags (chksum/encrypt off => P_INP has
  *     no chksum/crypto prefix, the common no-crypto case).
  *
  * Bound: PGSIZE = 64 bytes (small enough for CBMC, large enough to hold a
@@ -192,36 +192,36 @@ typedef struct __heappg {
 } HEAPPG;
 #define HEAP_HIGHINDX(p) (((HEAPPG *)p)->high_indx)
 
-typedef struct __db {
+struct __db {
     size_t pgsize;
     uint32_t flags;
-} DB;
+};
 
-static inline uint16_t p_overhead(const DB *dbp)
+static inline uint16_t p_overhead(const struct __db *dbp)
 {
     return (uint16_t)(SIZEOF_PAGE +
         (f_isset(dbp->flags, DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) :
          f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
 }
 
-static inline db_indx_t *p_inp(const DB *dbp, PAGE *pg)
+static inline db_indx_t *p_inp(const struct __db *dbp, PAGE *pg)
 {
     return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
 }
 
-static inline uint8_t *p_entry(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+static inline uint8_t *p_entry(const struct __db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (uint8_t *)pg + p_inp(dbp, pg)[indx];
 }
 
-static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+static inline BKEYDATA *get_bkeydata(const struct __db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (BKEYDATA *)p_entry(dbp, pg, indx);
 }
 
 /* --- BEGIN verbatim copy of __db_ret_okitem from src/db/db_ret.c --- */
 static int __db_ret_okitem(dbp, h, indx)
-DB *dbp;
+struct __db *dbp;
 PAGE *h;
 uint32_t indx;
 {
@@ -298,7 +298,7 @@ uint32_t nondet_u32(void);
 void harness(void)
 {
     static uint8_t page[PGSIZE];
-    DB db;
+    struct __db db;
     PAGE *h = (PAGE *)page;
     uint32_t indx = nondet_u32();
     db_indx_t *inp;

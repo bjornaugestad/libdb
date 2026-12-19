@@ -24,7 +24,7 @@
 
 static int __qamc_destroy(DBC *);
 static int __qam_consume(DBC *, QMETA *, db_recno_t);
-static int __qam_getno(DB *, const DBT *, db_recno_t *);
+static int __qam_getno(struct __db *, const DBT *, db_recno_t *);
 
 #define DONT_NEED_LOCKS(dbc)                                                                       \
     ((dbc)->txn == NULL || f_isset((dbc)->flags, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED))
@@ -42,7 +42,7 @@ int __qam_position(
     db_pgno_t pg;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
     /* Fetch the page for this recno. */
@@ -91,7 +91,7 @@ int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *da
     uint8_t *dest, *p;
     int allocated, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     QUEUE *t = (QUEUE *)dbp->q_internal;
     allocated = ret = 0;
@@ -197,7 +197,7 @@ static int __qamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     uint32_t opcode;
     int exact, ret, t_ret, writelock;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     if (pgnop != NULL)
@@ -330,7 +330,7 @@ int __qam_append(DBC *dbc, DBT *key, DBT *data)
     db_recno_t recno;
     int ret, t_ret, waited;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     lock_init(&lock);
@@ -454,7 +454,7 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
     QMETA *meta;
     int exact, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
@@ -560,7 +560,7 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     QAMDATA *qp;
     int exact, inorder, is_first, ret, t_ret, wait, with_delete;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
@@ -1101,7 +1101,7 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
     DB_LOCK lock, save_lock;
     int exact, ret, t_ret, wrapped;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     ret = 0;
@@ -1261,7 +1261,7 @@ static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     int exact, ret, t_ret, valid;
     int is_key, need_pg, size, space;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
@@ -1451,7 +1451,7 @@ int __qamc_init(DBC *dbc)
 {
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     /* Allocate the internal structure. */
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
@@ -1500,7 +1500,7 @@ static int __qamc_destroy(DBC *dbc)
 /*
  *	Check the user's record number.
  */
-static int __qam_getno(DB *dbp, const DBT *key, db_recno_t *rep)
+static int __qam_getno(struct __db *dbp, const DBT *key, db_recno_t *rep)
 {
     /* If passed an empty DBT from Java, key->data may be NULL */
     if (key->size != sizeof(db_recno_t)) {
@@ -1527,7 +1527,7 @@ int __qam_truncate(DBC *dbc, uint32_t *countp)
     uint32_t count;
     int ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     /* Walk the queue, counting rows. */
     for (count = 0; (ret = __qamc_get(dbc, NULL, NULL, DB_CONSUME, &metapno)) == 0;)

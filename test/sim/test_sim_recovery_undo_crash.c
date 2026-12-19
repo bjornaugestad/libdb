@@ -60,10 +60,10 @@ char *kbuf, *vbuf;
 
 static int open_db(env, dbp, create)
 DB_ENV *env;
-DB **dbp;
+struct __db **dbp;
 int create;
 {
-    DB *db;
+    struct __db *db;
     int ret;
 
     if ((ret = db_create(&db, env, 0)) != 0)
@@ -80,7 +80,7 @@ int create;
 /* Put one batch under one txn, then commit or abort it. */
 static int batch(env, db, tag, commit)
 DB_ENV *env;
-DB *db;
+struct __db *db;
 char tag;
 int commit;
 {
@@ -111,7 +111,7 @@ static int populate(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DB_TXN *txn;
     DBT key, data;
     char kbuf[32], vbuf[32];
@@ -171,7 +171,7 @@ static int recover_and_check(seed)
 uint64_t seed;
 {
     DB_ENV *env;
-    DB *db;
+    struct __db *db;
     DBT key, data;
     char kbuf[32], vbuf[32];
     int i, ret, bad = 0, cpresent = 0, dpresent = 0, aleft = 0;
@@ -224,7 +224,7 @@ uint64_t seed;
     (void)db->close(db, 0);
 
     {
-        DB *vdb;
+        struct __db *vdb;
         if (db_create(&vdb, env, 0) == 0 && vdb->verify(vdb, DBFILE, NULL, NULL, 0) != 0)
             bad++;
     }
@@ -294,7 +294,7 @@ char *argv[];
             fprintf(stderr,
                     "test_sim_recovery_undo_crash: FAIL -- "
                     "after an early recovery crash at op %lu the "
-                    "recovered DB is WRONG (seed 0x%llx) -- committed "
+                    "recovered struct __db is WRONG (seed 0x%llx) -- committed "
                     "lost, aborted survived, or tree dirty\n",
                     c, (unsigned long long)seed);
             return EXIT_FAILURE;

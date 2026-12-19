@@ -702,7 +702,7 @@ up_done:
             /*
              * You had better know what you're doing here.
              * We are trading locker-id's on a lock to
-             * facilitate file locking on open DB handles.
+             * facilitate file locking on open struct __db handles.
              * We do not do any conflict checking on this,
              * so heaven help you if you use this flag under
              * any other circumstances.

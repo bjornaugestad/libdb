@@ -58,7 +58,7 @@
 #define VALBYTES 200 /* wide value -> real buffer pages */
 
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 
 static void fail(const char *op, int ret)
 {
@@ -109,7 +109,7 @@ static void put_gen(int k, int gen)
         }
         (void)txn->abort(txn);
         if (!retryable(ret))
-            fail("DB->put", ret);
+            fail("struct __db->put", ret);
     }
 }
 
@@ -129,11 +129,11 @@ static int get_gen(DB_TXN *txn, int k)
     data.ulen = VALBYTES;
     data.flags = DB_DBT_USERMEM;
     if ((ret = db->get(db, txn, &key, &data, 0)) != 0)
-        fail("DB->get", ret);
+        fail("struct __db->get", ret);
     if (data.size != VALBYTES)
-        fail("DB->get short value", EINVAL);
+        fail("struct __db->get short value", EINVAL);
     if ((vb[0] & 0xff) != (k & 0xff))
-        fail("DB->get wrong key", EINVAL);
+        fail("struct __db->get wrong key", EINVAL);
     return vb[1] & 0xff;
 }
 
@@ -173,7 +173,7 @@ int main(void)
         fail("db_create", ret);
     if ((ret = db->open(db, NULL, "v.db", NULL, DB_BTREE,
                         DB_CREATE | DB_AUTO_COMMIT | DB_MULTIVERSION, 0600)) != 0)
-        fail("DB->open", ret);
+        fail("struct __db->open", ret);
 
     /* 1. Seed generation 0. */
     for (k = 0; k < NKEYS; k++)
@@ -288,7 +288,7 @@ int main(void)
     }
 
     if ((ret = db->close(db, 0)) != 0)
-        fail("DB->close", ret);
+        fail("struct __db->close", ret);
     if ((ret = env->close(env, 0)) != 0)
         fail("DB_ENV->close", ret);
 

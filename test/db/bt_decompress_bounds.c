@@ -51,7 +51,7 @@
  *	the EINVAL verdict and did NOT die on a signal.
  *
  *	__bam_defdecompress is an internal (non-public) entry point, so its
- *	prototype is declared here; the DB * argument is only passed to
+ *	prototype is declared here; the struct __db * argument is only passed to
  */
 #include <sys/types.h>
 #include <sys/mman.h>
@@ -68,7 +68,7 @@
 
 /* Internal entry point (btree_ext.h); declared here so a public-header test
  * can call it.  Signature copied from src/dbinc_auto/btree_ext.h. */
-int __bam_defdecompress __P((DB *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+int __bam_defdecompress __P((struct __db *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
 int __db_compress_int(uint8_t *, uint64_t);
 
 /*
@@ -127,7 +127,7 @@ static int decode_truncated(const uint8_t *bytes, uint32_t csize)
     destData.data = dbuf;
     destData.ulen = sizeof(dbuf);
 
-    rc = __bam_defdecompress((DB *)NULL, &prevKey, &prevData, &compressed, &destKey, &destData);
+    rc = __bam_defdecompress((struct __db *)NULL, &prevKey, &prevData, &compressed, &destKey, &destData);
 
     munmap(region, (size_t)pg * 2);
     return rc;
@@ -176,7 +176,7 @@ static int run_case(const char *name, const uint8_t *bytes, uint32_t csize)
 #define PAGE_MARK "VVVVVVVVVVVVVVVV"
 static int run_page_case(void)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     FILE *fp;
     char dir[] = "/tmp/btdecompXXXXXX", path[64];

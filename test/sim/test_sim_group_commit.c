@@ -103,7 +103,7 @@ struct ackset {
 
 static struct ackset *acks;
 static DB_ENV *env;
-static DB *db;
+static struct __db *db;
 static volatile int stop;
 
 /*
@@ -257,7 +257,7 @@ static int verify_after_recovery(nchecked, missing_out)
 unsigned int *nchecked;
 int *missing_out;
 {
-    DB *vdb;
+    struct __db *vdb;
     DBT key, data;
     char kbuf[32], vbuf[32];
     unsigned int i, n;
@@ -415,7 +415,7 @@ char *argv[];
 #else
     if (ret == 0) {
         printf("test_sim_group_commit: PASS -- all %u acked commits "
-               "survived the crash across %d concurrent committers, DB "
+               "survived the crash across %d concurrent committers, struct __db "
                "verifies clean (seed 0x%llx crash_after=%u)\n",
                nchecked, NTHREAD, (unsigned long long)seed, crash_after);
         return EXIT_SUCCESS;

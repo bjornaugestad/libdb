@@ -19,7 +19,7 @@ int __log_verify_wrap __P((ENV * env, const char *, uint32_t, const char *, cons
                            time_t, uint32_t, uint32_t, uint32_t, uint32_t, int, int));
 
 /*
- *	Error when a Berkeley DB build doesn't include the access method.
+ *	Error when a Berkeley struct __db build doesn't include the access method.
  */
 static int __db_log_novrfy(env)
 ENV *env;

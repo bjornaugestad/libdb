@@ -27,7 +27,7 @@ extern "C" {
 #define GUARD_BYTE 0xdc
 
 /*
- * DB assertions.
+ * struct __db assertions.
  *
  * Use __STDC__ rather than STDC_HEADERS, the #e construct is ANSI C specific.
  */
@@ -50,7 +50,7 @@ extern "C" {
 #endif
 
 /*
- * Errors are in one of two areas: a Berkeley DB error, or a system-level
+ * Errors are in one of two areas: a Berkeley struct __db error, or a system-level
  * error.  We use db_strerror to translate the former and strerror_r to
  * translate the latter.
  */

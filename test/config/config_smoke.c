@@ -34,10 +34,10 @@
  *   queue    the same on a QUEUE database       -- skipped by --disable-queue
  *   heap     the same on a HEAP database        -- skipped by --disable-heap
  *   txn      commit makes a record visible, ABORT makes it disappear
- *   verify   DB->verify passes on a populated database  -- --disable-verify
- *   stat     DB->stat reports the record count we wrote -- --disable-statistics
+ *   verify   struct __db->verify passes on a populated database  -- --disable-verify
+ *   stat     struct __db->stat reports the record count we wrote -- --disable-statistics
  *   log      log_stat's write count rises across transactions
- *   compact  DB->compact on a partly-deleted database
+ *   compact  struct __db->compact on a partly-deleted database
  *   mpool    memp_stat reports cache activity
  *
  * Each prints
@@ -123,7 +123,7 @@ static void fillval(char *buf, int n)
  *	number their own records, so the key is supplied by the library
  *	(DB_APPEND) and the check is "every appended value reads back".
  *
- *	A method the build removed makes DB->open fail EINVAL/ENOENT, which is
+ *	A method the build removed makes struct __db->open fail EINVAL/ENOENT, which is
  *	reported as SKIP -- correct for --disable-hash and friends.
  *
  *	Three per-method facts this had to learn the hard way, kept here because
@@ -138,7 +138,7 @@ static void fillval(char *buf, int n)
  */
 static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
 {
-    DB *dbp;
+    struct __db *dbp;
     DBC *dbc;
     DBT key, data;
     DB_TXN *txn;
@@ -167,7 +167,7 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
          * would look identical to a working one.
          */
         report(name, "SKIP",
-               "DB->open(%s) refused: %s (%d) -- access "
+               "struct __db->open(%s) refused: %s (%d) -- access "
                "method not in this build",
                name, db_strerror(ret), ret);
         (void)dbp->close(dbp, 0);
@@ -308,7 +308,7 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
  */
 static void t_txn(DB_ENV *dbenv)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_TXN *txn;
     DBT key, data;
     char vbuf[VALBYTES];
@@ -381,9 +381,9 @@ static void t_txn(DB_ENV *dbenv)
 }
 
 /*
- * DB->verify on a populated database.  --disable-verify: SKIP.
+ * struct __db->verify on a populated database.  --disable-verify: SKIP.
  *
- * DB->verify IS A DESTRUCTOR: both db_vrfy.c and db_vrfy_stub.c call
+ * struct __db->verify IS A DESTRUCTOR: both db_vrfy.c and db_vrfy_stub.c call
  * __db_close() on the handle before returning, on the success AND the failure
  * path.  Closing it again here segfaulted the driver (exit 139) on the
  * --enable-smallbuild leg, which is how this comment came to exist.  Never
@@ -391,7 +391,7 @@ static void t_txn(DB_ENV *dbenv)
  */
 static void t_verify(DB_ENV *dbenv)
 {
-    DB *dbp;
+    struct __db *dbp;
     int ret;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0) {
@@ -401,18 +401,18 @@ static void t_verify(DB_ENV *dbenv)
     /* verify() needs a handle that was never opened. */
     ret = dbp->verify(dbp, "smoke_btree.db", NULL, NULL, 0);
     if (ret == 0)
-        report("verify", "PASS", "DB->verify clean on smoke_btree.db");
+        report("verify", "PASS", "struct __db->verify clean on smoke_btree.db");
     else if (unsupported(ret))
-        report("verify", "SKIP", "DB->verify refused: %s (%d) -- not in this build",
+        report("verify", "SKIP", "struct __db->verify refused: %s (%d) -- not in this build",
                db_strerror(ret), ret);
     else
-        report("verify", "FAIL", "DB->verify: %s (%d)", db_strerror(ret), ret);
+        report("verify", "FAIL", "struct __db->verify: %s (%d)", db_strerror(ret), ret);
 }
 
-/* DB->stat must report the records we wrote.  --disable-statistics. */
+/* struct __db->stat must report the records we wrote.  --disable-statistics. */
 static void t_stat(DB_ENV *dbenv)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_BTREE_STAT *sp;
     int ret;
 
@@ -423,13 +423,13 @@ static void t_stat(DB_ENV *dbenv)
     }
     ret = dbp->stat(dbp, NULL, &sp, 0);
     if (unsupported(ret)) {
-        report("stat", "SKIP", "DB->stat refused: %s -- --disable-statistics build",
+        report("stat", "SKIP", "struct __db->stat refused: %s -- --disable-statistics build",
                db_strerror(ret));
         (void)dbp->close(dbp, 0);
         return;
     }
     if (ret != 0) {
-        report("stat", "FAIL", "DB->stat: %s", db_strerror(ret));
+        report("stat", "FAIL", "struct __db->stat: %s", db_strerror(ret));
         (void)dbp->close(dbp, 0);
         return;
     }
@@ -440,7 +440,7 @@ static void t_stat(DB_ENV *dbenv)
      */
     if (sp->bt_nkeys == 0)
         report("stat", "FAIL",
-               "DB->stat reported bt_nkeys=0 on a populated database -- "
+               "struct __db->stat reported bt_nkeys=0 on a populated database -- "
                "counters compiled out but the call still succeeded");
     else
         report("stat", "PASS", "bt_nkeys=%lu (wrote %d, deleted 1)", (unsigned long)sp->bt_nkeys,
@@ -453,7 +453,7 @@ static void t_stat(DB_ENV *dbenv)
 static void t_log(DB_ENV *dbenv)
 {
     DB_LOG_STAT *a, *b;
-    DB *dbp;
+    struct __db *dbp;
     DB_TXN *txn;
     DBT key, data;
     char vbuf[VALBYTES];
@@ -515,10 +515,10 @@ static void t_log(DB_ENV *dbenv)
     free(b);
 }
 
-/* DB->compact on a partly-deleted database. */
+/* struct __db->compact on a partly-deleted database. */
 static void t_compact(DB_ENV *dbenv)
 {
-    DB *dbp;
+    struct __db *dbp;
     DB_COMPACT c;
     DBT key;
     int i, ret;
@@ -564,9 +564,9 @@ static void t_compact(DB_ENV *dbenv)
         report("compact", "PASS", "pages freed=%lu examined=%lu",
                (unsigned long)c.compact_pages_free, (unsigned long)c.compact_pages_examine);
     else if (unsupported(ret))
-        report("compact", "SKIP", "DB->compact refused: %s", db_strerror(ret));
+        report("compact", "SKIP", "struct __db->compact refused: %s", db_strerror(ret));
     else
-        report("compact", "FAIL", "DB->compact: %s", db_strerror(ret));
+        report("compact", "FAIL", "struct __db->compact: %s", db_strerror(ret));
     (void)dbp->close(dbp, 0);
 }
 

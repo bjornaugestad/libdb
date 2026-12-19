@@ -17,7 +17,7 @@ int __aes_init(ENV *, DB_CIPHER *);
 int __crypto_env_close(ENV *);
 int __crypto_env_refresh(ENV *);
 int __crypto_algsetup(ENV *, DB_CIPHER *, uint32_t, int);
-int __crypto_decrypt_meta(ENV *, DB *, uint8_t *, int);
+int __crypto_decrypt_meta(ENV *, struct __db *, uint8_t *, int);
 int __crypto_set_passwd(ENV *, ENV *);
 int __db_generate_iv(ENV *, uint32_t *);
 int __db_rijndaelKeySetupEnc(u32 *, const u8 *, int);

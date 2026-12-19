@@ -53,7 +53,7 @@
  */
 #define DCHARHASH(h, c) ((h) = 0x63c63cd9 * (h) + 0x9c39c33d + (c))
 
-uint32_t __ham_func2( DB *dbp __attribute__((unused)), const void *key, uint32_t len)
+uint32_t __ham_func2( struct __db *dbp __attribute__((unused)), const void *key, uint32_t len)
 {
     uint32_t h;
     uint8_t c;
@@ -77,7 +77,7 @@ uint32_t __ham_func2( DB *dbp __attribute__((unused)), const void *key, uint32_t
  * iteration, perform 8 HASHC's so we handle all 8 bytes.  Essentially, this
  * saves us 7 cmp & branch instructions.
  */
-uint32_t __ham_func3( DB *dbp __attribute__((unused)), const void *key, uint32_t len)
+uint32_t __ham_func3( struct __db *dbp __attribute__((unused)), const void *key, uint32_t len)
 {
     const uint8_t *k;
     uint32_t n, loop;
@@ -125,7 +125,7 @@ uint32_t __ham_func3( DB *dbp __attribute__((unused)), const void *key, uint32_t
  *	slightly worse than __ham_func5 on strings, it performs horribly on
  *	numbers.
  */
-uint32_t __ham_func4( DB *dbp __attribute__((unused)), const void *key, uint32_t len)
+uint32_t __ham_func4( struct __db *dbp __attribute__((unused)), const void *key, uint32_t len)
 {
     const uint8_t *k;
     uint32_t h, loop;
@@ -184,7 +184,7 @@ uint32_t __ham_func4( DB *dbp __attribute__((unused)), const void *key, uint32_t
  * This hash produces the fewest collisions of any function that we've seen so
  * far, and works well on both numbers and strings.
  */
-uint32_t __ham_func5( DB *dbp __attribute__((unused)), const void *key, uint32_t len)
+uint32_t __ham_func5( struct __db *dbp __attribute__((unused)), const void *key, uint32_t len)
 {
     uint32_t h;
 
@@ -197,7 +197,7 @@ uint32_t __ham_func5( DB *dbp __attribute__((unused)), const void *key, uint32_t
     return h;
 }
 
-uint32_t __ham_test( DB *dbp __attribute__((unused)), const void *key, uint32_t len __attribute__((unused)))
+uint32_t __ham_test( struct __db *dbp __attribute__((unused)), const void *key, uint32_t len __attribute__((unused)))
 {
     return ((uint32_t)*(char *)key);
 }

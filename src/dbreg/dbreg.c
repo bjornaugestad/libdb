@@ -26,7 +26,7 @@ static int __dbreg_pluck_id(ENV *, int32_t);
 /*
  * The dbreg subsystem, as its name implies, registers database handles so
  * that we can associate log messages with them without logging a filename
- * or a full, unique DB ID.  Instead, we assign each dbp an int32_t which is
+ * or a full, unique struct __db ID.  Instead, we assign each dbp an int32_t which is
  * easy and cheap to log, and use this subsystem to map back and forth.
  *
  * Overview of how dbreg ids are managed:
@@ -87,7 +87,7 @@ static int __dbreg_pluck_id(ENV *, int32_t);
  * allocate a id for it later.  (This happens when the handle is on a
  * replication client that later becomes a master.)
  */
-int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create_txnid)
+int __dbreg_setup(struct __db *dbp, const char *fname, const char *dname, uint32_t create_txnid)
 {
     DB_LOG *dblp;
     ENV *env;
@@ -156,7 +156,7 @@ int __dbreg_setup(DB *dbp, const char *fname, const char *dname, uint32_t create
     if (f_isset(dbp->flags, DB_AM_RECOVER))
         f_set(&fnp->flags, DB_FNAME_RECOVER);
     /*
-     * The DB is BIGENDed if its bytes are swapped XOR
+     * The struct __db is BIGENDed if its bytes are swapped XOR
      *	the machine is bigended
      */
     if ((f_isset(dbp->flags, DB_AM_SWAP) != 0) ^ (env_isset_flags(env, ENV_LITTLEENDIAN) == 0))
@@ -184,10 +184,10 @@ err:
 }
 
 /*
- *	Destroy a DB handle's FNAME struct.  This is only called when closing
- * the DB.
+ *	Destroy a struct __db handle's FNAME struct.  This is only called when closing
+ * the struct __db.
  */
-int __dbreg_teardown(DB *dbp)
+int __dbreg_teardown(struct __db *dbp)
 {
 
     /*
@@ -245,7 +245,7 @@ int __dbreg_teardown_int(ENV *env, FNAME *fnp)
  *	Used as a wrapper to acquire the mutex and
  *	only set the id on success.
  */
-int __dbreg_new_id(DB *dbp, DB_TXN *txn)
+int __dbreg_new_id(struct __db *dbp, DB_TXN *txn)
 {
     int32_t id;
     int ret;
@@ -276,7 +276,7 @@ int __dbreg_new_id(DB *dbp, DB_TXN *txn)
  *	Assume the caller holds the mtx_filelist locked.  Assume the
  *	caller will set the fnp->id field with the id we return.
  */
-int __dbreg_get_id(DB *dbp, DB_TXN *txn, int32_t *idp)
+int __dbreg_get_id(struct __db *dbp, DB_TXN *txn, int32_t *idp)
 {
     int32_t id;
     int ret;
@@ -347,7 +347,7 @@ err:
 /*
  *	Assign a particular dbreg id to this database handle.
  */
-int __dbreg_assign_id(DB *dbp, int32_t id, int deleted)
+int __dbreg_assign_id(struct __db *dbp, int32_t id, int deleted)
 {
     int ret;
 
@@ -356,14 +356,14 @@ int __dbreg_assign_id(DB *dbp, int32_t id, int deleted)
     LOG *lp = dblp->reginfo.primary;
     FNAME *fnp = dbp->log_filename;
 
-    DB *close_dbp = NULL;
+    struct __db *close_dbp = NULL;
     FNAME *close_fnp = NULL;
 
     /* The mtx_filelist protects the FNAME list and id management. */
     if ((lp->mtx_filelist) != MUTEX_INVALID && mutex_lock(env, lp->mtx_filelist, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
 
-    /* We should only call this on DB handles that have no ID. */
+    /* We should only call this on struct __db handles that have no ID. */
     DB_ASSERT(env, fnp->id == DB_LOGFILEID_INVALID);
 
     /*
@@ -436,7 +436,7 @@ err:
  *	Take a log id away from a dbp, in preparation for closing it,
  *	but without logging the close.
  */
-int __dbreg_revoke_id(DB *dbp, int have_lock, int32_t force_id)
+int __dbreg_revoke_id(struct __db *dbp, int have_lock, int32_t force_id)
 {
 
     ENV *env = dbp->env;
@@ -510,7 +510,7 @@ int __dbreg_revoke_id_int(ENV *env, FNAME *fnp, int have_lock, int push, int32_t
  *	Take a dbreg id away from a dbp that we're closing, and log
  * the unregistry if the refcount goes to 0.
  */
-int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
+int __dbreg_close_id(struct __db *dbp, DB_TXN *txn, uint32_t op)
 {
     int ret, t_ret;
 
@@ -544,7 +544,7 @@ int __dbreg_close_id(DB *dbp, DB_TXN *txn, uint32_t op)
                 ret = t_ret;
 
             /*
-             * The DB handle has been closed in the logging system.
+             * The struct __db handle has been closed in the logging system.
              * Transactions may still have a ref to this name.
              * Mark it so that if recovery reopens the file id
              * the transaction will not close the wrong handle.
@@ -825,7 +825,7 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
  * This is a routine exported that will log a complete dbregister
  * record that will allow for both recovery and replication.
  */
-int __dbreg_log_id(DB *dbp, DB_TXN *txn, int32_t id, int needlock)
+int __dbreg_log_id(struct __db *dbp, DB_TXN *txn, int32_t id, int needlock)
 {
     DBT fid_dbt, r_name;
     DB_LSN unused;

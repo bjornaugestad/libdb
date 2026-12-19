@@ -18,12 +18,12 @@ extern "C" {
 #endif
 
 /*
- * DB page formats.
+ * struct __db page formats.
  *
  * !!!
  * This implementation requires that values within the following structures
  * NOT be padded -- note, ANSI C permits random padding within structures.
- * If your compiler pads randomly you can just forget ever making DB run on
+ * If your compiler pads randomly you can just forget ever making struct __db run on
  * your system.  In addition, no data type can require larger alignment than
  * its own size, e.g., a 4-byte data element may not require 8-byte alignment.
  *
@@ -236,7 +236,7 @@ typedef struct _qmeta33 {
 } QMETA33, QMETA;
 
 /*
- * DBMETASIZE is a constant used by __db_file_setup and DB->verify
+ * DBMETASIZE is a constant used by __db_file_setup and struct __db->verify
  * as a buffer which is guaranteed to be larger than any possible
  * metadata page size and smaller than any disk sector.
  */
@@ -317,25 +317,25 @@ typedef struct _db_page {
  * Page header length (offset to first index).
  * DB_AM_ENCRYPT always implies DB_AM_CHKSUM so that must come first.
  */
-static inline uint16_t p_overhead(const DB *dbp)
+static inline uint16_t p_overhead(const struct __db *dbp)
 {
     return (uint16_t)(SIZEOF_PAGE +
         (f_isset(dbp->flags, DB_AM_ENCRYPT) ? sizeof(PG_CRYPTO) :
          f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
 }
 
-static inline db_indx_t *p_inp(const DB *dbp, PAGE *pg)
+static inline db_indx_t *p_inp(const struct __db *dbp, PAGE *pg)
 {
     return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
 }
 
-static inline uint8_t *p_iv(const DB *dbp, PAGE *pg)
+static inline uint8_t *p_iv(const struct __db *dbp, PAGE *pg)
 {
     return f_isset(dbp->flags, DB_AM_ENCRYPT) ?
         (uint8_t *)pg + SIZEOF_PAGE + SSZA(PG_CRYPTO, iv) : NULL;
 }
 
-static inline uint8_t *p_chksum(const DB *dbp, PAGE *pg)
+static inline uint8_t *p_chksum(const struct __db *dbp, PAGE *pg)
 {
     if (f_isset(dbp->flags, DB_AM_ENCRYPT))
         return (uint8_t *)pg + SIZEOF_PAGE + SSZA(PG_CRYPTO, chksum);
@@ -581,25 +581,25 @@ static inline void heap_page_init(HEAPPG *pg, uint32_t pg_size,
 }
 
 /* Preserve the offset calculation used by p_inp/p_entry. */
-static inline db_indx_t *heap_page_offsettbl(const DB *dbp, HEAPPG *pg)
+static inline db_indx_t *heap_page_offsettbl(const struct __db *dbp, HEAPPG *pg)
 {
     return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
 }
 
-static inline uint8_t *heap_page_entry(const DB *dbp, HEAPPG *pg,
+static inline uint8_t *heap_page_entry(const struct __db *dbp, HEAPPG *pg,
     ptrdiff_t indx)
 {
     return (uint8_t *)pg + heap_page_offsettbl(dbp, pg)[indx];
 }
 
-static inline int heap_page_space(const DB *dbp, const HEAPPG *pg,
+static inline int heap_page_space(const struct __db *dbp, const HEAPPG *pg,
     db_pgno_t n)
 {
     const uint8_t *map = (const uint8_t *)pg + p_overhead(dbp);
     return (map[n / 4] >> (2 * (n % 4))) & 3;
 }
 
-static inline void heap_page_setspace(const DB *dbp, HEAPPG *pg,
+static inline void heap_page_setspace(const struct __db *dbp, HEAPPG *pg,
     db_pgno_t n, int b)
 {
     uint8_t *map = (uint8_t *)pg + p_overhead(dbp);
@@ -784,19 +784,19 @@ static inline void page_init(PAGE *pg, uint32_t pg_size, db_pgno_t n, db_pgno_t 
 }
 
 /* First free byte. */
-static inline size_t loffset(const DB *dbp, const PAGE *pg)
+static inline size_t loffset(const struct __db *dbp, const PAGE *pg)
 {
     return p_overhead(dbp) + pg->entries *sizeof(db_indx_t);
 }
 
 /* Free space on a regular page. */
-static inline size_t p_freespace(const DB *dbp, const PAGE *pg)
+static inline size_t p_freespace(const struct __db *dbp, const PAGE *pg)
 {
     return pg->hf_offset - loffset(dbp, pg);
 }
 
 /* Get a pointer to the bytes at a specific index. */
-static inline uint8_t *p_entry(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+static inline uint8_t *p_entry(const struct __db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (uint8_t *)pg + p_inp(dbp, pg)[indx];
 }
@@ -824,13 +824,13 @@ static inline uint8_t *p_entry(const DB *dbp, PAGE *pg, ptrdiff_t indx)
 #define OV_REF(p) (((PAGE *)p)->entries)
 
 /* Maximum number of bytes that you can put on an overflow page. */
-static inline uint32_t p_maxspace(const DB *dbp, uint32_t psize)
+static inline uint32_t p_maxspace(const struct __db *dbp, uint32_t psize)
 {
     return psize - p_overhead(dbp);
 }
 
 /* Free space on an overflow page. */
-static inline uint32_t p_ovflspace(const DB *dbp, uint32_t psize, const PAGE *pg)
+static inline uint32_t p_ovflspace(const struct __db *dbp, uint32_t psize, const PAGE *pg)
 {
     return p_maxspace(dbp, psize) - pg->hf_offset;
 }
@@ -1005,7 +1005,7 @@ typedef struct _bkeydata {
 } BKEYDATA;
 
 /* Get a BKEYDATA item for a specific index. */
-static inline BKEYDATA *get_bkeydata(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+static inline BKEYDATA *get_bkeydata(const struct __db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (BKEYDATA *)p_entry(dbp, pg, indx);
 }
@@ -1039,7 +1039,7 @@ typedef struct _boverflow {
 } BOVERFLOW;
 
 /* Get a BOVERFLOW item for a specific index. */
-static inline BOVERFLOW *get_boverflow(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+static inline BOVERFLOW *get_boverflow(const struct __db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (BOVERFLOW *)p_entry(dbp, pg, indx);
 }
@@ -1086,7 +1086,7 @@ typedef struct _binternal {
 } BINTERNAL;
 
 /* Get a BINTERNAL item for a specific index. */
-static inline BINTERNAL *get_binternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+static inline BINTERNAL *get_binternal(const struct __db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (BINTERNAL *)p_entry(dbp, pg, indx);
 }
@@ -1117,7 +1117,7 @@ typedef struct _rinternal {
 } RINTERNAL;
 
 /* Get a RINTERNAL item for a specific index. */
-static inline RINTERNAL *get_rinternal(const DB *dbp, PAGE *pg, ptrdiff_t indx)
+static inline RINTERNAL *get_rinternal(const struct __db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (RINTERNAL *)p_entry(dbp, pg, indx);
 }

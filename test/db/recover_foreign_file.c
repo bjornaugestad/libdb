@@ -9,7 +9,7 @@
  * $Id$
  *
  * recover_foreign_file -- regression test for recovery meeting a data file
- * that is referenced in the log but is now a non-Berkeley DB file (empty,
+ * that is referenced in the log but is now a non-Berkeley struct __db file (empty,
  * truncated, or foreign).  __dbreg_open_file / __dbreg_register_recover
  * (src/dbreg) treated the resulting EINVAL from __fop_read_meta as fatal,
  * failing the whole recovery; the environment-open path turned that into
@@ -64,9 +64,9 @@ static DB_ENV *env_open(const char *home, int *rp)
     return e;
 }
 
-static DB *db_open(DB_ENV *e, const char *file, int *rp)
+static struct __db *db_open(DB_ENV *e, const char *file, int *rp)
 {
-    DB *d;
+    struct __db *d;
 
     if ((*rp = db_create(&d, e, 0)) != 0)
         return NULL;
@@ -78,7 +78,7 @@ static DB *db_open(DB_ENV *e, const char *file, int *rp)
     return d;
 }
 
-static void put1(DB *d, DB_TXN *t, const char *key, const char *val, int autocommit)
+static void put1(struct __db *d, DB_TXN *t, const char *key, const char *val, int autocommit)
 {
     DBT k, v;
 
@@ -91,7 +91,7 @@ static void put1(DB *d, DB_TXN *t, const char *key, const char *val, int autocom
     (void)d->put(d, t, &k, &v, autocommit ? DB_AUTO_COMMIT : 0);
 }
 
-static int get1(DB *d, const char *key, char *out, size_t outsz)
+static int get1(struct __db *d, const char *key, char *out, size_t outsz)
 {
     DBT k, v;
     int r;
@@ -113,7 +113,7 @@ int main(int argc, char *argv[])
     char home[] = "/tmp/RECOVER_FOREIGN_FILE.XXXXXX";
     char path[256], out[64];
     DB_ENV *e;
-    DB *d1, *d2;
+    struct __db *d1, *d2;
     pid_t p;
     int r, st;
     FILE *fp;
@@ -138,7 +138,7 @@ int main(int argc, char *argv[])
     if ((p = fork()) == 0) {
         int cr;
         DB_ENV *be;
-        DB *bd;
+        struct __db *bd;
         DB_TXN *t;
         be = env_open(home, &cr);
         if (be != NULL && (bd = db_open(be, "f.db", &cr)) != NULL) {

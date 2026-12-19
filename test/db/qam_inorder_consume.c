@@ -34,7 +34,7 @@ static void die(int ret, const char *what)
 int main(int argc, char **argv)
 {
     DB_ENV *env;
-    DB *dbp;
+    struct __db *dbp;
     DBT key, data;
     db_recno_t rno;
     char vbuf[32];

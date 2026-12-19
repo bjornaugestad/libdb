@@ -55,7 +55,7 @@ static void onalarm(int sig)
     _exit(2);
 }
 
-static int sub_open(DB_ENV *e, DB_TXN *t, const char *name, DB **dp)
+static int sub_open(DB_ENV *e, DB_TXN *t, const char *name, struct __db **dp)
 {
     int r;
 
@@ -70,7 +70,7 @@ static int sub_open(DB_ENV *e, DB_TXN *t, const char *name, DB **dp)
 static void verify(DB_ENV *e, int removed)
 {
     char kb[32];
-    DB *d;
+    struct __db *d;
     DBT k, v;
     int i, r;
 
@@ -117,7 +117,7 @@ static void run(const char *home, int with_remove)
     char kb[32];
     DB_ENV *e;
     DB_TXN *t, *c, *ot;
-    DB *s[NSUB], *other;
+    struct __db *s[NSUB], *other;
     DBT k, v;
     int i, r;
 

@@ -643,7 +643,7 @@ static int __bamc_getstack(DBC *dbc)
     PAGE *h;
     int exact, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -679,7 +679,7 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     int ret, t_ret;
     uint32_t count;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     ret = 0;
@@ -774,7 +774,7 @@ static int __bamc_physdel(DBC *dbc)
     db_pgno_t pgno;
     int delete_page, empty_page, exact, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     memset(&key, 0, sizeof(DBT));
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     delete_page = empty_page = ret = 0;
@@ -916,7 +916,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     int cdb_lock, ret;
     uint32_t count;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
@@ -1251,7 +1251,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     uint32_t sflags;
     int bulk, cmp, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE *t = dbp->bt_internal;
     ret = 0;
@@ -1491,7 +1491,7 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
     db_indx_t base, lim, top;
     int cmp, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
     cmp = 0;
@@ -1586,7 +1586,7 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
 {
     int cmp, exact, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -1660,7 +1660,7 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
     db_pgno_t pgno;
     int exact, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     cp = (BTREE_CURSOR *)dbc->internal;
 
     /* Begin by searching for the key */
@@ -1795,7 +1795,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
 {
     int exact, newopd, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     db_pgno_t orig_pgno = cp->common.pgno;
@@ -2009,7 +2009,7 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
     db_pgno_t pgno;
     int ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     *allp = 1;
 
@@ -2063,7 +2063,7 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
     db_indx_t indx, *inp;
     int all, cmp, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     PAGE *h = cp->common.page;
     indx = cp->common.indx;
@@ -2138,7 +2138,7 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
     DBT bk_hdr;
     int bigkey, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     PAGE *h = cp->common.page;
     db_indx_t indx = cp->common.indx;
@@ -2212,7 +2212,7 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
 {
     int bigkey, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     PAGE *h = cp->common.page;
     db_indx_t indx = cp->common.indx;
@@ -2268,7 +2268,7 @@ static int __bamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     uint32_t iiop;
     void *arg;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     db_pgno_t root_pgno = cp->common.root;
@@ -2387,7 +2387,7 @@ split:
          * (The earlier redirect-to-fresh-insert approach made the new
          * member a SEPARATE key item next to the dead set, so a second
          * equal-key put found the dead set again and split off yet another
-         * item -- two non-dup "equal" keys, which DB->verify rejects.)
+         * item -- two non-dup "equal" keys, which struct __db->verify rejects.)
          *
          * __bam_dup_rekey rewrites the shared/off-page key when the shape
          * permits a safe in-place rewrite; it is a no-op (leaving the old
@@ -2677,7 +2677,7 @@ int __bamc_init(DBC *dbc, DBTYPE dbtype)
 int __bamc_refresh(DBC *dbc)
 {
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE *t = dbp->bt_internal;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -2772,7 +2772,7 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
     db_recno_t recno;
     int ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
@@ -2897,7 +2897,7 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
 
     ret = 0;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     DBC *opd = cp->common.opd;
 
@@ -3062,7 +3062,7 @@ int __bamc_rget(DBC *dbc, DBT *data)
     db_recno_t recno;
     int exact, ret, t_ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 

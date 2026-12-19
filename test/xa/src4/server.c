@@ -72,7 +72,7 @@ void TXN_FUNC(TPSVCINFO *msg)
     DBT data;
     DBT key;
     int ret, val, i;
-    DB *db;
+    struct __db *db;
     const char *name;
 #ifdef SERVER1
     i = 0;

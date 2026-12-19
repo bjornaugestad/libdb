@@ -73,7 +73,7 @@ static int __bam_truncate_root_page( DBC *dbc, PAGE *pg, uint32_t indx, int *pgs
     db_pgno_t *pgnop;
     uint32_t tlen;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     if (page_get_type(pg) == P_IBTREE) {
         BINTERNAL *bi = get_binternal(dbp, pg, indx);
         if (b_type(bi->type) == B_OVERFLOW) {
@@ -104,7 +104,7 @@ static int __bam_compact_dups( DBC *dbc, PAGE **ppg, uint32_t factor, int have_l
     int ret = 0;
 
     DB_ASSERT(NULL, dbc != NULL);
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *dbmp = dbp->mpf;
 
     /* XXX Don't reserve any free bytes (Force 100% fillfactor) in OPD trees
@@ -290,7 +290,7 @@ static int __bam_compact_isdone(DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
  */
 static int __bam_lock_subtree(DBC *dbc, PAGE *page, uint32_t indx, uint32_t stop)
 {
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     for (; indx < stop; indx++) {
         db_pgno_t pgno;
@@ -373,7 +373,7 @@ static int __bam_lock_tree(DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_t
  */
 static int __bam_savekey(DBC *dbc, int next, DBT *start)
 {
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     PAGE *pg = cp->csp->page;
@@ -464,7 +464,7 @@ retry:
  *	Find high numbered pages in the internal nodes of a tree and
  *	swap them for lower numbered pages.
  */
-int __bam_truncate_ipages(DB *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data,
+int __bam_truncate_ipages(struct __db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_COMPACT *c_data,
     int *pgs_donep)
 {
     BTREE_CURSOR *cp;
@@ -756,7 +756,7 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
     int ret;
 
     lock_init(&root_lock);
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *dbmp = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
@@ -880,7 +880,7 @@ err:
 
 static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
 {
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     BTREE *t = dbp->bt_internal;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
@@ -1001,7 +1001,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
     }
     BKEYDATA *bk = get_bkeydata(dbp, npg, indx);
     uint32_t len = (b_type(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
-    size_t (*func)(DB *, const DBT *, const DBT *);
+    size_t (*func)(struct __db *, const DBT *, const DBT *);
     if (indx != 0 && binternal_size(len) >= pfree) {
         if (f_isset(dbc->flags, DBC_OPD)) {
             if (dbp->dup_compare == __bam_defcmp)
@@ -1172,7 +1172,7 @@ static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPA
     DB_ASSERT(NULL, dbc != NULL);
     DB_ASSERT(NULL, ndbc != NULL);
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
     PAGE *pg = cp->csp->page;
@@ -1256,7 +1256,7 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
      * The stacks descend to the leaf level.
      * If this is a recno tree then both stacks will start at the root.
      */
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *dbmp = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE_CURSOR *ncp = (BTREE_CURSOR *)ndbc->internal;
@@ -1586,7 +1586,7 @@ err:
 int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *spanp, DB_COMPACT *c_data, int *isdonep)
 {
     BTREE_CURSOR *cp, *ncp;
-    DB *dbp;
+    struct __db *dbp;
     DB_LOCK metalock, next_lock, nnext_lock, prev_lock, saved_lock;
     EPG *epg;
     PAGE *pg, *ppg, *npg;

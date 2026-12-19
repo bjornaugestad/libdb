@@ -137,7 +137,7 @@ static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
     uint8_t *dbuf, *np;
 
     ret = 0;
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     HEAPHDR *hdr = NULL;
     HEAPSPLITHDR *shdr = NULL;
@@ -304,7 +304,7 @@ static int __heapc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     int oldspacebits, ret, spacebits, t_ret;
     uint16_t data_size, size;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP *h = dbp->heap_internal;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
@@ -418,7 +418,7 @@ int __heap_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
     db_indx_t first, i, max, off, *offtbl, span;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     DB_ASSERT(dbp->env, page_get_type(pagep) == P_HEAP);
     DB_ASSERT(dbp->env, nbytes == DB_ALIGN(nbytes, sizeof(uint32_t)));
@@ -491,7 +491,7 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
     db_pgno_t pgno;
     int cmp, f_indx, found, getpage, indx, ret;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     lock_init(&meta_lock);
@@ -898,7 +898,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
     uint32_t remaining, size;
     uint8_t *buf, *olddata;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
     memset(&hdr_dbt, 0, sizeof(DBT));
@@ -1276,7 +1276,7 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
     int is_first, ret;
     uint32_t left, old_size, size;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
     memset(&hdr_dbt, 0, sizeof(DBT));
@@ -1478,7 +1478,7 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
     uint32_t data_size, dlen, new_size, old_flags, old_size, tot_size;
     uint8_t *buf, *olddata, *src, *dest;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     PAGE *rpage = NULL;
@@ -1679,7 +1679,7 @@ static int __heap_getpage(DBC *dbc, uint32_t size, uint8_t *avail)
     int i, lk_mode, max, p, ret, space, start, t_ret;
 
     lock_init(&meta_lock);
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     HEAP *h = dbp->heap_internal;
@@ -2026,7 +2026,7 @@ int __heap_append(DBC *dbc, DBT *key, DBT *data)
     uint8_t avail;
     uint32_t data_size;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     ret = t_ret = 0;
     HEAPPG *rpage = NULL;
@@ -2113,7 +2113,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
     uint32_t buflen, doff, left, size;
     uint8_t availbits, *buf;
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     memset(&hdrs, 0, sizeof(HEAPSPLITHDR));
@@ -2292,7 +2292,7 @@ err:
 int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
 {
 
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
 
     DB_ASSERT(dbp->env, page_get_type(pagep) == P_HEAP);
     DB_ASSERT(dbp->env, IS_DIRTY(pagep));
@@ -2301,7 +2301,7 @@ int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr
     DB_ASSERT(dbp->env, nbytes >= hdr->size + data->size);
 
     /*
-     * We're writing data either as a result of DB->put or as a result of
+     * We're writing data either as a result of struct __db->put or as a result of
      * undo-ing a delete.	If we're undo-ing a delete we just need to write
      * the bytes from hdr to the page.  Otherwise, we need to construct a
      * heap header, etc.
@@ -2377,7 +2377,7 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
     int putpage, ret, t_ret;
 
     lock_init(&data_lock);
-    DB *dbp = dbc->dbp;
+    struct __db *dbp = dbc->dbp;
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;

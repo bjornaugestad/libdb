@@ -22,7 +22,7 @@ extern "C" {
 
 /* Operation parameters to the delayed commit processing code. */
 typedef enum {
-    TXN_CLOSE,  /* Close a DB handle whose close had failed. */
+    TXN_CLOSE,  /* Close a struct __db handle whose close had failed. */
     TXN_REMOVE, /* Remove a file. */
     TXN_TRADE,  /* Trade lockers. */
     TXN_TRADED, /* Already traded; downgrade lock. */
@@ -45,7 +45,7 @@ typedef struct __txn_logrec DB_TXNLOGREC;
 #define TXN_INVALID 0          /* Invalid transaction ID. */
 
 #define DEF_MAX_TXNS 100 /* Default max transactions. */
-#define TXN_NSLOTS 4     /* Initial slots to hold DB refs */
+#define TXN_NSLOTS 4     /* Initial slots to hold struct __db refs */
 
 #define TXN_PRIORITY_DEFAULT DB_LOCK_DEFPRIORITY
 
@@ -134,7 +134,7 @@ typedef struct __txn_detail {
     uint32_t bqual;            /* bqual_length from XID */
     uint32_t gtrid;            /* gtrid_length from XID */
     int32_t format;            /* XA format */
-    roff_t slots[TXN_NSLOTS];  /* Initial DB slot allocation. */
+    roff_t slots[TXN_NSLOTS];  /* Initial struct __db slot allocation. */
 } TXN_DETAIL;
 
 /*
@@ -202,7 +202,7 @@ struct __db_txnmgr {
  *
  * So changing this struct's size makes every previously-created environment
  * unattachable, and abidiff CANNOT see it: this struct is not part of the public
- * ABI, so sizeof(DB / DBC / DB_ENV / DB_TXN) do not move and the CI ABI gate
+ * ABI, so sizeof(struct __db / DBC / DB_ENV / DB_TXN) do not move and the CI ABI gate
  * stays green.  Adding a field here is a THREE-gate question -- public ABI,
  * region layout (majver/minver), and this signature.
  *

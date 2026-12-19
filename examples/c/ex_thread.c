@@ -61,7 +61,7 @@ const char
 
 /*
  * We can seriously increase the number of collisions and transaction
- * aborts by yielding the scheduler after every DB call.  Specify the
+ * aborts by yielding the scheduler after every struct __db call.  Specify the
  * -p option to do this.
  */
 int	punish;					/* -p */
@@ -70,7 +70,7 @@ int	nreaders;				/* -r */
 int	verbose;				/* -v */
 int	nwriters;				/* -w */
 
-DB     *dbp;					/* Database handle. */
+struct __db     *dbp;					/* Database handle. */
 DB_ENV *dbenv;					/* Database environment. */
 int	nthreads;				/* Total threads. */
 char  **list;					/* Word list. */
@@ -220,7 +220,7 @@ reader(id)
     char buf[64];
 
     /*
-     * DBT's must use local memory or malloc'd memory if the DB handle
+     * DBT's must use local memory or malloc'd memory if the struct __db handle
      * is accessed in a threaded fashion.
      */
     memset(&key, 0, sizeof(DBT));
@@ -276,7 +276,7 @@ writer(id)
     then = now;
 
     /*
-     * DBT's must use local memory or malloc'd memory if the DB handle
+     * DBT's must use local memory or malloc'd memory if the struct __db handle
      * is accessed in a threaded fashion.
      */
     memset(&key, 0, sizeof(DBT));
