@@ -183,7 +183,7 @@ static int __mutex_region_init(ENV *env, DB_MUTEXMGR *mtxmgr)
      */
     env->env_mutex_handle = mtxmgr;
     if (env_isset_flags(env, ENV_PRIVATE)) {
-        mutexp = (DB_MUTEX *)mutex_array;
+        mutexp = mtxmgr->mm_mutex_array;
         mutexp++;
         mutexp = ALIGNP_INC(mutexp, mtxregion->stat.st_mutex_align);
         mtxregion->mutex_next = (db_mutex_t)mutexp;

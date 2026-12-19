@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -49,7 +50,7 @@ struct __db_mutexmgr {
     DB_ENV *dbenv;   /* Environment */
     REGINFO reginfo; /* Region information */
 
-    void *mm_mutex_array; /* Base of the mutex array */
+    DB_MUTEX *mm_mutex_array; /* Aligned base of mutex storage. */
 };
 
 /*
@@ -158,7 +159,12 @@ static inline DB_MUTEX *mutex_get(const ENV *env, db_mutex_t mutex)
     const DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
     const DB_MUTEXREGION *region = mtxmgr->reginfo.primary;
 
+#if 0
     return (DB_MUTEX *)((uint8_t *)mtxmgr->mm_mutex_array + mutex * region->mutex_size);
+#else
+    assert(region->mutex_size == sizeof(DB_MUTEX));
+    return &mtxmgr->mm_mutex_array[mutex];
+#endif
 }
 
 static inline bool mutex_is_busy(const DB_MUTEX *mutexp)
