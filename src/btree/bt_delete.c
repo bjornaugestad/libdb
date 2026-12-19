@@ -317,8 +317,8 @@ discard:
         }
 
         ret = __db_free(dbc, epg->page, 0);
-        if (cp->page == epg->page)
-            cp->page = NULL;
+        if (cp->common.page == epg->page)
+            cp->common.page = NULL;
         epg->page = NULL;
         if ((t_ret = __TLPUT(dbc, epg->lock)) != 0 && ret == 0)
             ret = t_ret;
@@ -363,7 +363,7 @@ err:
         lock_init(&c_lock);
 
         /* Get the root. */
-        root_pgno = cp->root;
+        root_pgno = cp->common.root;
         ret = __bam_get_root_page(dbc, &root_pgno, &parent, DB_MPOOL_DIRTY, DB_LOCK_WRITE,
                                   &p_lock);
 

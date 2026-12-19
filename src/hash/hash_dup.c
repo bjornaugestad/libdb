@@ -102,11 +102,11 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
      * hcp->dndx is the first free ndx or the index of the
      * current pointer into the duplicate set.
      */
-    uint8_t *hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
+    uint8_t *hk = H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx);
     /* Add the len bytes to the current singleton. */
     if (HPAGE_PTYPE(hk) != H_DUPLICATE)
         add_bytes += DUP_SIZE(0);
-    uint32_t new_size = LEN_HKEYDATA(dbp, hcp->page, dbp->pgsize, H_DATAINDEX(hcp->indx)) + add_bytes;
+    uint32_t new_size = LEN_HKEYDATA(dbp, hcp->common.page, dbp->pgsize, H_DATAINDEX(hcp->common.indx)) + add_bytes;
 
     /*
      * We convert to off-page duplicates if the item is a big item,
@@ -114,12 +114,12 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
      * if there isn't enough room on this page to add the next item.
      */
     if (HPAGE_PTYPE(hk) != H_OFFDUP && (HPAGE_PTYPE(hk) == H_OFFPAGE || ISBIG(hcp, new_size) ||
-                                        add_bytes > p_freespace(dbp, hcp->page))) {
+                                        add_bytes > p_freespace(dbp, hcp->common.page))) {
 
         ret = __ham_dup_convert(dbc);
         if (ret != 0)
             return ret;
-        return (hcp->opd->am_put(hcp->opd, NULL, nval, flags, NULL));
+        return (hcp->common.opd->am_put(hcp->common.opd, NULL, nval, flags, NULL));
     }
 
     /* There are two separate cases here: on page and off page. */
@@ -127,12 +127,12 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
         if (HPAGE_PTYPE(hk) != H_DUPLICATE) {
             pval.flags = 0;
             pval.data = HKEYDATA_DATA(hk);
-            pval.size = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
+            pval.size = LEN_HDATA(dbp, hcp->common.page, dbp->pgsize, hcp->common.indx);
             if ((ret = __ham_make_dup(env, &pval, &tmp_val, &dbc->my_rdata.data,
                                       &dbc->my_rdata.ulen)) != 0 ||
                 (ret = __ham_replpair(dbc, &tmp_val, H_DUPLICATE)) != 0)
                 return ret;
-            hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
+            hk = H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx);
             HPAGE_PTYPE(hk) = H_DUPLICATE;
 
             /*
@@ -171,7 +171,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
                     return (__db_duperr(dbp, flags));
                 }
             } else {
-                hcp->dup_tlen = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
+                hcp->dup_tlen = LEN_HDATA(dbp, hcp->common.page, dbp->pgsize, hcp->common.indx);
                 hcp->dup_len = nval->size;
                 f_set(&hcp->flags, H_ISDUP);
                 if (flags == DB_KEYFIRST)
@@ -191,7 +191,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
         }
 
         /* Add the duplicate. */
-        if ((ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
+        if ((ret = __memp_dirty(mpf, &hcp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0)) !=
                 0 ||
             (ret = __ham_replpair(dbc, &tmp_val, H_DUPLICATE)) != 0)
             return ret;
@@ -222,7 +222,7 @@ int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
      * If we get here, then we're on duplicate pages; set pgnop and
      * return so the common code can handle it.
      */
-    memcpy(pgnop, HOFFDUP_PGNO(H_PAIRDATA(dbp, hcp->page, hcp->indx)), sizeof(db_pgno_t));
+    memcpy(pgnop, HOFFDUP_PGNO(H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx)), sizeof(db_pgno_t));
 
     return ret;
 }
@@ -257,7 +257,7 @@ int __ham_dup_convert(DBC *dbc)
     /*
      * Get the list of cursors that may need to be updated.
      */
-    ret = __ham_get_clist(dbp, page_get_pgno(hcp->page), (uint32_t)hcp->indx, &hcs);
+    ret = __ham_get_clist(dbp, page_get_pgno(hcp->common.page), (uint32_t)hcp->common.indx, &hcs);
     if (ret != 0)
         goto err;
 
@@ -265,16 +265,16 @@ int __ham_dup_convert(DBC *dbc)
      * Now put the duplicates onto the new page.
      */
     dbt.flags = 0;
-    switch (HPAGE_PTYPE(H_PAIRDATA(dbp, hcp->page, hcp->indx))) {
+    switch (HPAGE_PTYPE(H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx))) {
     case H_KEYDATA:
         /* Simple case, one key on page; move it to dup page. */
-        dbt.size = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
-        dbt.data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx));
+        dbt.size = LEN_HDATA(dbp, hcp->common.page, dbp->pgsize, hcp->common.indx);
+        dbt.data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx));
         ret = __db_pitem(dbc, dp, 0, bkeydata_size(dbt.size), NULL, &dbt);
         goto finish;
     case H_OFFPAGE:
         /* Simple case, one key on page; move it to dup page. */
-        memcpy(&ho, p_entry(dbp, hcp->page, H_DATAINDEX(hcp->indx)), HOFFPAGE_SIZE);
+        memcpy(&ho, p_entry(dbp, hcp->common.page, H_DATAINDEX(hcp->common.indx)), HOFFPAGE_SIZE);
         UMRW_SET(bo.unused1);
         b_tset(&(bo.type), ho.type);
         UMRW_SET(bo.unused2);
@@ -288,8 +288,8 @@ finish:
         if (ret == 0) {
             /* Update any other cursors. */
             if (hcs != NULL && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
-                ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->page),
-                                           page_get_pgno(dp), hcp->indx, 0);
+                ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->common.page),
+                                           page_get_pgno(dp), hcp->common.indx, 0);
                 if (ret != 0)
                     break;
             }
@@ -299,8 +299,8 @@ finish:
         }
         break;
     case H_DUPLICATE:
-        p = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx));
-        pend = p + LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
+        p = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx));
+        pend = p + LEN_HDATA(dbp, hcp->common.page, dbp->pgsize, hcp->common.indx);
 
         /*
          * We need to maintain the duplicate cursor position.
@@ -320,8 +320,8 @@ finish:
 
             /* Update any other cursors */
             if (hcs != NULL && DBC_LOGGING(dbc) && IS_SUBTRANSACTION(dbc->txn)) {
-                ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->page),
-                                           page_get_pgno(dp), hcp->indx, i);
+                ret = __ham_chgpg_log(dbp, dbc->txn, &lsn, 0, DB_HAM_DUP, page_get_pgno(hcp->common.page),
+                                           page_get_pgno(dp), hcp->common.indx, i);
                 if (ret != 0)
                     break;
             }
@@ -333,7 +333,7 @@ finish:
         }
         break;
     default:
-        ret = __db_pgfmt(env, hcp->pgno);
+        ret = __db_pgfmt(env, hcp->common.pgno);
         break;
     }
 
@@ -342,10 +342,10 @@ finish:
      * item.
      */
     if (ret == 0)
-        ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        ret = __memp_dirty(mpf, &hcp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
 
     if (ret == 0)
-        ret = __ham_move_offpage(dbc, hcp->page, (uint32_t)H_DATAINDEX(hcp->indx), page_get_pgno(dp));
+        ret = __ham_move_offpage(dbc, hcp->common.page, (uint32_t)H_DATAINDEX(hcp->common.indx), page_get_pgno(dp));
 
 err:
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, dp, dbc->priority)) != 0 && ret == 0)
@@ -416,7 +416,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     DB_MPOOLFILE *mpf = dbp->mpf;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
-    uint8_t *hk = H_PAIRDATA(dbp, hcp->page, hcp->indx);
+    uint8_t *hk = H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx);
     found = 0;
 
     /*
@@ -426,7 +426,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     if (HPAGE_PTYPE(hk) == H_OFFDUP || HPAGE_PTYPE(hk) == H_OFFPAGE)
         return 0;
 
-    old_len = LEN_HITEM(dbp, hcp->page, dbp->pgsize, H_DATAINDEX(hcp->indx));
+    old_len = LEN_HITEM(dbp, hcp->common.page, dbp->pgsize, H_DATAINDEX(hcp->common.indx));
     new_datalen = (old_len - HKEYDATA_SIZE(0)) + add_len;
     if (HPAGE_PTYPE(hk) != H_DUPLICATE)
         new_datalen += DUP_SIZE(0);
@@ -440,10 +440,10 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
      * If neither of these is true, then we can return.
      */
     if (ISBIG(hcp, new_datalen) &&
-        (old_len > HOFFDUP_SIZE || HOFFDUP_SIZE - old_len <= p_freespace(dbp, hcp->page)))
+        (old_len > HOFFDUP_SIZE || HOFFDUP_SIZE - old_len <= p_freespace(dbp, hcp->common.page)))
         return 0;
 
-    if (!ISBIG(hcp, new_datalen) && (new_datalen - old_len) <= p_freespace(dbp, hcp->page))
+    if (!ISBIG(hcp, new_datalen) && (new_datalen - old_len) <= p_freespace(dbp, hcp->common.page))
         return 0;
 
     /*
@@ -454,13 +454,13 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
      */
 
     new_datalen = ISBIG(hcp, new_datalen) ? HOFFDUP_SIZE : HKEYDATA_SIZE(new_datalen);
-    new_datalen += LEN_HITEM(dbp, hcp->page, dbp->pgsize, H_KEYINDEX(hcp->indx));
+    new_datalen += LEN_HITEM(dbp, hcp->common.page, dbp->pgsize, H_KEYINDEX(hcp->common.indx));
 
     PAGE *new_pagep = NULL;
-    PAGE *next_pagep = hcp->page;
-    for (next_pgno = page_get_next_pgno(hcp->page); next_pgno != PGNO_INVALID;
+    PAGE *next_pagep = hcp->common.page;
+    for (next_pgno = page_get_next_pgno(hcp->common.page); next_pgno != PGNO_INVALID;
          next_pgno = page_get_next_pgno(next_pagep)) {
-        if (next_pagep != hcp->page &&
+        if (next_pagep != hcp->common.page &&
             (ret = __memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority)) != 0)
             return ret;
 
@@ -477,7 +477,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     if (found != 0) {
         /* Found a page with space, dirty it and the original. */
         new_pagep = next_pagep;
-        ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        ret = __memp_dirty(mpf, &hcp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
         if (ret !=
             0)
             goto err;
@@ -497,13 +497,13 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
         if (ret != 0)
             goto err;
 
-        if (next_pagep != hcp->page) {
+        if (next_pagep != hcp->common.page) {
             ret = __memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority);
             if (ret != 0)
                 goto err;
             next_pagep = NULL;
             /* Dirty the original page to update it. */
-            ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority,
+            ret = __memp_dirty(mpf, &hcp->common.page, dbc->thread_info, dbc->txn, dbc->priority,
                                     0);
             if (ret != 0)
                 goto err;
@@ -514,13 +514,13 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     if (DBC_LOGGING(dbc)) {
         memset(&k, 0, sizeof(DBT));
         d.flags = 0;
-        if (HPAGE_PTYPE(H_PAIRKEY(dbp, hcp->page, hcp->indx)) == H_OFFPAGE) {
-            k.data = H_PAIRKEY(dbp, hcp->page, hcp->indx);
+        if (HPAGE_PTYPE(H_PAIRKEY(dbp, hcp->common.page, hcp->common.indx)) == H_OFFPAGE) {
+            k.data = H_PAIRKEY(dbp, hcp->common.page, hcp->common.indx);
             k.size = HOFFPAGE_SIZE;
             key_type = H_OFFPAGE;
         } else {
-            k.data = HKEYDATA_DATA(H_PAIRKEY(dbp, hcp->page, hcp->indx));
-            k.size = LEN_HKEY(dbp, hcp->page, dbp->pgsize, hcp->indx);
+            k.data = HKEYDATA_DATA(H_PAIRKEY(dbp, hcp->common.page, hcp->common.indx));
+            k.size = LEN_HKEY(dbp, hcp->common.page, dbp->pgsize, hcp->common.indx);
             key_type = H_KEYDATA;
         }
 
@@ -537,7 +537,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
             d.size = HOFFDUP_SIZE;
         } else {
             d.data = HKEYDATA_DATA(hk);
-            d.size = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
+            d.size = LEN_HDATA(dbp, hcp->common.page, dbp->pgsize, hcp->common.indx);
         }
 
         if ((ret =
@@ -562,11 +562,11 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     /* Move lsn onto page. */
     page_set_lsn(new_pagep, new_lsn); /* Structure assignment. */
 
-    if ((ret = __ham_copypair(dbc, hcp->page, H_KEYINDEX(hcp->indx), new_pagep, &new_indx, 0)) != 0)
+    if ((ret = __ham_copypair(dbc, hcp->common.page, H_KEYINDEX(hcp->common.indx), new_pagep, &new_indx, 0)) != 0)
         goto err;
 
     /* Update all cursors that used to point to this item. */
-    if ((ret = __hamc_chgpg(dbc, page_get_pgno(hcp->page), H_KEYINDEX(hcp->indx), page_get_pgno(new_pagep),
+    if ((ret = __hamc_chgpg(dbc, page_get_pgno(hcp->common.page), H_KEYINDEX(hcp->common.indx), page_get_pgno(new_pagep),
                             new_indx)) != 0)
         goto err;
 
@@ -587,10 +587,10 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
     if (!STD_LOCKING(dbc))
         hcp->hdr->nelem++;
 
-    ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority);
-    hcp->page = new_pagep;
-    hcp->pgno = page_get_pgno(hcp->page);
-    hcp->indx = new_indx;
+    ret = __memp_fput(mpf, dbc->thread_info, hcp->common.page, dbc->priority);
+    hcp->common.page = new_pagep;
+    hcp->common.pgno = page_get_pgno(hcp->common.page);
+    hcp->common.indx = new_indx;
     f_set(&hcp->flags, H_EXPAND);
     f_clear(&hcp->flags, H_DELETED);
 
@@ -599,7 +599,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
 err:
     if (new_pagep != NULL)
         (void)__memp_fput(mpf, dbc->thread_info, new_pagep, dbc->priority);
-    if (next_pagep != NULL && next_pagep != hcp->page && next_pagep != new_pagep)
+    if (next_pagep != NULL && next_pagep != hcp->common.page && next_pagep != new_pagep)
         (void)__memp_fput(mpf, dbc->thread_info, next_pagep, dbc->priority);
     return ret;
 }
@@ -688,8 +688,8 @@ void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags
     func = dbp->dup_compare == NULL ? __bam_defcmp : dbp->dup_compare;
 
     i = f_isset(hcp->flags, H_CONTINUE) ? hcp->dup_off : 0;
-    uint8_t *data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->page, hcp->indx)) + i;
-    hcp->dup_tlen = LEN_HDATA(dbp, hcp->page, dbp->pgsize, hcp->indx);
+    uint8_t *data = HKEYDATA_DATA(H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx)) + i;
+    hcp->dup_tlen = LEN_HDATA(dbp, hcp->common.page, dbp->pgsize, hcp->common.indx);
     len = hcp->dup_len;
     while (i < hcp->dup_tlen) {
         memcpy(&len, data, sizeof(db_indx_t));
@@ -731,13 +731,13 @@ static int __ham_dcursor(DBC *dbc, db_pgno_t pgno, uint32_t indx)
     DB *dbp = dbc->dbp;
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
 
-    ret = __dbc_newopd(dbc, pgno, hcp->opd, &hcp->opd);
+    ret = __dbc_newopd(dbc, pgno, hcp->common.opd, &hcp->common.opd);
     if (ret != 0)
         return ret;
 
-    BTREE_CURSOR *dcp = (BTREE_CURSOR *)hcp->opd->internal;
-    dcp->pgno = pgno;
-    dcp->indx = indx;
+    BTREE_CURSOR *dcp = (BTREE_CURSOR *)hcp->common.opd->internal;
+    dcp->common.pgno = pgno;
+    dcp->common.indx = indx;
 
     if (dbp->dup_compare == NULL) {
         /*
@@ -785,9 +785,9 @@ static int __hamc_chgpg_func(DBC *cp, DBC *my_dbc, uint32_t *foundp, db_pgno_t o
 
     struct __hamc_chgpg_args *args = vargs;
 
-    if (hcp->pgno == old_pgno && hcp->indx == old_index && !MVCC_SKIP_CURADJ(cp, old_pgno)) {
-        hcp->pgno = args->new_pgno;
-        hcp->indx = args->new_index;
+    if (hcp->common.pgno == old_pgno && hcp->common.indx == old_index && !MVCC_SKIP_CURADJ(cp, old_pgno)) {
+        hcp->common.pgno = args->new_pgno;
+        hcp->common.indx = args->new_index;
         if (args->my_txn != NULL && cp->txn != args->my_txn)
             *foundp = 1;
     }

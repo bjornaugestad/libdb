@@ -46,18 +46,18 @@ int __qam_position(
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
     /* Fetch the page for this recno. */
-    cp->pgno = pg = QAM_RECNO_PAGE(dbp, *recnop);
+    cp->common.pgno = pg = QAM_RECNO_PAGE(dbp, *recnop);
 
-    cp->page = NULL;
+    cp->common.page = NULL;
     *exactp = 0;
-    if ((ret = __qam_fget(dbc, &pg, get_mode, &cp->page)) != 0) {
+    if ((ret = __qam_fget(dbc, &pg, get_mode, &cp->common.page)) != 0) {
         if (!fld_isset(get_mode, DB_MPOOL_CREATE) && (ret == DB_PAGE_NOTFOUND || ret == ENOENT))
             ret = 0;
         return ret;
     }
-    cp->indx = QAM_RECNO_INDEX(dbp, pg, *recnop);
+    cp->common.indx = QAM_RECNO_INDEX(dbp, pg, *recnop);
 
-    if (page_get_pgno(cp->page) == 0) {
+    if (page_get_pgno(cp->common.page) == 0) {
         /*
          * We have read an uninitialized page: set the page number if
          * we're creating the page.  Otherwise, we know that the record
@@ -68,11 +68,11 @@ int __qam_position(
             return 0;
         }
         DB_ASSERT(dbp->env, fld_isset(get_mode, DB_MPOOL_CREATE));
-        page_set_pgno(cp->page, pg);
-        page_set_type(cp->page, P_QAMDATA);
+        page_set_pgno(cp->common.page, pg);
+        page_set_type(cp->common.page, P_QAMDATA);
     }
 
-    QAMDATA *qp = QAM_GET_RECORD(dbp, cp->page, cp->indx);
+    QAMDATA *qp = QAM_GET_RECORD(dbp, cp->common.page, cp->common.indx);
     *exactp = f8_isset((qp)->flags, QAM_VALID) ? 1 : 0;
 
     return ret;
@@ -221,13 +221,13 @@ static int __qamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     }
 
     /* Write lock the record. */
-    if ((ret = __db_lget(dbc, LCK_COUPLE, cp->recno, DB_LOCK_WRITE, DB_LOCK_RECORD, &cp->lock)) !=
+    if ((ret = __db_lget(dbc, LCK_COUPLE, cp->recno, DB_LOCK_WRITE, DB_LOCK_RECORD, &cp->common.lock)) !=
         0)
         return ret;
 
     if ((ret = __qam_position(dbc, &cp->recno, DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &exact)) != 0) {
         /* We could not get the page, we can release the record lock. */
-        (void)__LPUT(dbc, cp->lock);
+        (void)__LPUT(dbc, cp->common.lock);
         return ret;
     }
 
@@ -235,17 +235,17 @@ static int __qamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         ret = DB_KEYEXIST;
     else
         /* Put the item on the page. */
-        ret = __qam_pitem(dbc, (QPAGE *)cp->page, cp->indx, cp->recno, data);
+        ret = __qam_pitem(dbc, (QPAGE *)cp->common.page, cp->common.indx, cp->recno, data);
 
-    if ((t_ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0 && ret == 0)
+    if ((t_ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
-    cp->page = NULL;
-    cp->lock_mode = DB_LOCK_WRITE;
+    cp->common.page = NULL;
+    cp->common.lock_mode = DB_LOCK_WRITE;
     if (ret != 0)
         return ret;
 
     /* Unlock the record if not in a transaction. */
-    if ((ret = __TLPUT(dbc, cp->lock)) != 0)
+    if ((ret = __TLPUT(dbc, cp->common.lock)) != 0)
         return ret;
 
     /* We may need to reset the head or tail of the queue. */
@@ -404,8 +404,8 @@ again:
         goto again;
     }
 
-    cp->lock = lock;
-    cp->lock_mode = DB_LOCK_WRITE;
+    cp->common.lock = lock;
+    cp->common.lock_mode = DB_LOCK_WRITE;
     lock_init(&lock);
 
     /* Put the item on the page and log it. */
@@ -478,10 +478,10 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
     meta = NULL;
 
     /* Get the record. */
-    if ((ret = __db_lget(dbc, LCK_COUPLE, cp->recno, DB_LOCK_WRITE, DB_LOCK_RECORD, &cp->lock)) !=
+    if ((ret = __db_lget(dbc, LCK_COUPLE, cp->recno, DB_LOCK_WRITE, DB_LOCK_RECORD, &cp->common.lock)) !=
         0)
         goto err;
-    cp->lock_mode = DB_LOCK_WRITE;
+    cp->common.lock_mode = DB_LOCK_WRITE;
 
     /* Find the record; delete only deletes exact matches. */
     if ((ret = __qam_position(dbc, &cp->recno, DB_MPOOL_DIRTY, &exact)) != 0)
@@ -492,20 +492,20 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
         goto err;
     }
 
-    PAGE *pagep = cp->page;
-    QAMDATA *qp = QAM_GET_RECORD(dbp, pagep, cp->indx);
+    PAGE *pagep = cp->common.page;
+    QAMDATA *qp = QAM_GET_RECORD(dbp, pagep, cp->common.indx);
 
     if (DBC_LOGGING(dbc)) {
         if (((QUEUE *)dbp->q_internal)->page_ext == 0 || ((QUEUE *)dbp->q_internal)->re_len == 0) {
             ret = __qam_del_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, page_lsn_ref(pagep), pagep->pgno,
-                                     cp->indx, cp->recno);
+                                     cp->common.indx, cp->recno);
             if (ret != 0)
                 goto err;
         } else {
             data.size = ((QUEUE *)dbp->q_internal)->re_len;
             data.data = qp->data;
             ret = __qam_delext_log(dbp, dbc->txn, page_lsn_ref(pagep), 0, page_lsn_ref(pagep), pagep->pgno,
-                                        cp->indx, cp->recno, &data);
+                                        cp->common.indx, cp->recno, &data);
             if (ret != 0)
                 goto err;
         }
@@ -513,9 +513,9 @@ static int __qamc_del(DBC *dbc, uint32_t flags)
         lsn_set_not_logged(page_lsn_ref(pagep));
 
     f8_clear(&(qp)->flags, QAM_VALID);
-    if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
+    if ((ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0)
         goto err;
-    cp->page = NULL;
+    cp->common.page = NULL;
 
     /*
      * Other threads cannot move first_recno past
@@ -537,10 +537,10 @@ err:
         ret == 0)
         ret = t_ret;
 
-    if (cp->page != NULL && (t_ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0 &&
+    if (cp->common.page != NULL && (t_ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0 &&
         ret == 0)
         ret = t_ret;
-    cp->page = NULL;
+    cp->common.page = NULL;
 
     return ret;
 }
@@ -603,7 +603,7 @@ static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         return ret;
 
     /* Release any previous lock if not in a transaction. */
-    if ((ret = __TLPUT(dbc, cp->lock)) != 0)
+    if ((ret = __TLPUT(dbc, cp->common.lock)) != 0)
         goto err;
 
     uint32_t skip = 0;
@@ -809,7 +809,7 @@ dolock:
         } else if (!is_first && flags != DB_LAST) {
             if (QAM_BEFORE_FIRST(meta, cp->recno)) {
                 if (flags == DB_SET_RANGE || flags == DB_GET_BOTH_RANGE) {
-                    cp->lock = lock;
+                    cp->common.lock = lock;
                     lock_init(&lock);
                     goto release_retry;
                 }
@@ -835,9 +835,9 @@ dolock:
         goto err;
     }
 
-    pg = cp->page;
-    cp->lock = lock;
-    cp->lock_mode = lock_mode;
+    pg = cp->common.page;
+    cp->common.lock = lock;
+    cp->common.lock_mode = lock_mode;
     lock_init(&lock);
 
     if (!exact) {
@@ -849,12 +849,12 @@ release_retry: /* Release locks and retry, if possible. */
         }
 #endif
         if (pg != NULL)
-            (void)__qam_fput(dbc, cp->pgno, pg, dbc->priority);
-        cp->page = pg = NULL;
+            (void)__qam_fput(dbc, cp->common.pgno, pg, dbc->priority);
+        cp->common.page = pg = NULL;
         if (with_delete) {
-            if ((ret = __LPUT(dbc, cp->lock)) != 0)
+            if ((ret = __LPUT(dbc, cp->common.lock)) != 0)
                 goto err1;
-        } else if ((ret = __TLPUT(dbc, cp->lock)) != 0)
+        } else if ((ret = __TLPUT(dbc, cp->common.lock)) != 0)
             goto err1;
 
         if (meta == NULL &&
@@ -936,7 +936,7 @@ release_retry: /* Release locks and retry, if possible. */
         meta = NULL;
     }
 
-    qp = QAM_GET_RECORD(dbp, pg, cp->indx);
+    qp = QAM_GET_RECORD(dbp, pg, cp->common.indx);
 
     /* Return the data item. */
     if (flags == DB_GET_BOTH || flags == DB_GET_BOTH_RANGE) {
@@ -994,9 +994,9 @@ release_retry: /* Release locks and retry, if possible. */
             if ((ret = __dbc_idup(dbc, &dbcdup, DB_POSITION)) != 0)
                 goto err1;
 
-            if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
+            if ((ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0)
                 goto err1;
-            cp->page = NULL;
+            cp->common.page = NULL;
             if (meta != NULL &&
                 (ret = __memp_fput(mpf, dbc->thread_info, meta, dbc->priority)) != 0)
                 goto err1;
@@ -1014,16 +1014,16 @@ release_retry: /* Release locks and retry, if possible. */
             ret = __dbc_close(dbcdup);
             if (ret != 0)
                 goto err1;
-            if ((ret = __qam_fget(dbc, &cp->pgno, DB_MPOOL_DIRTY, &cp->page)) != 0)
+            if ((ret = __qam_fget(dbc, &cp->common.pgno, DB_MPOOL_DIRTY, &cp->common.page)) != 0)
                 goto err;
-        } else if ((ret = __qam_dirty(dbc, cp->pgno, &cp->page, dbc->priority)) != 0)
+        } else if ((ret = __qam_dirty(dbc, cp->common.pgno, &cp->common.page, dbc->priority)) != 0)
             goto err1;
 
-        pg = cp->page;
+        pg = cp->common.page;
 
         if (DBC_LOGGING(dbc)) {
             if (t->page_ext == 0 || t->re_len == 0) {
-                ret = __qam_del_log(dbp, dbc->txn, page_lsn_ref(pg), 0, page_lsn_ref(pg), pg->pgno, cp->indx,
+                ret = __qam_del_log(dbp, dbc->txn, page_lsn_ref(pg), 0, page_lsn_ref(pg), pg->pgno, cp->common.indx,
                                          cp->recno);
                 if (ret != 0)
                     goto err1;
@@ -1031,7 +1031,7 @@ release_retry: /* Release locks and retry, if possible. */
                 tmp.data = qp->data;
                 tmp.size = t->re_len;
                 ret = __qam_delext_log(dbp, dbc->txn, page_lsn_ref(pg), 0, page_lsn_ref(pg), pg->pgno,
-                                            cp->indx, cp->recno, &tmp);
+                                            cp->common.indx, cp->recno, &tmp);
                 if (ret != 0)
                     goto err1;
             }
@@ -1039,9 +1039,9 @@ release_retry: /* Release locks and retry, if possible. */
             lsn_set_not_logged(page_lsn_ref(pg));
 
         f8_clear(&(qp)->flags, QAM_VALID);
-        if ((ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
+        if ((ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0)
             goto err;
-        cp->page = NULL;
+        cp->common.page = NULL;
 
         /*
          * Clean up the first pointer, need to check two things:
@@ -1069,11 +1069,11 @@ release_retry: /* Release locks and retry, if possible. */
     }
 
 err1:
-    if (cp->page != NULL) {
-        if ((t_ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0 && ret == 0)
+    if (cp->common.page != NULL) {
+        if ((t_ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0 && ret == 0)
             ret = t_ret;
 
-        cp->page = NULL;
+        cp->common.page = NULL;
     }
     if (0) {
 lerr:
@@ -1106,10 +1106,10 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
     ret = 0;
 
-    db_pgno_t save_page = cp->pgno;
-    db_indx_t save_indx = cp->indx;
+    db_pgno_t save_page = cp->common.pgno;
+    db_indx_t save_indx = cp->common.indx;
     db_recno_t save_recno = cp->recno;
-    save_lock = cp->lock;
+    save_lock = cp->common.lock;
     db_recno_t save_first = first;
 
     /*
@@ -1140,9 +1140,9 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
         }
         if (ret != 0)
             goto err;
-        if (cp->page != NULL && (ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
+        if (cp->common.page != NULL && (ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0)
             goto err;
-        cp->page = NULL;
+        cp->common.page = NULL;
         ret = __qam_position(dbc, &first, 0, &exact);
         if (ret != 0) {
             (void)__LPUT(dbc, lock);
@@ -1173,20 +1173,20 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
 #ifdef QDEBUG
             if (DBC_LOGGING(dbc))
                 (void)__log_printf(dbp->env, dbc->txn, "Queue R: %x %u %u %u",
-                                   dbc->locker ? dbc->locker->id : 0, cp->pgno, first,
+                                   dbc->locker ? dbc->locker->id : 0, cp->common.pgno, first,
                                    meta->first_recno);
 #endif
-            if (cp->page != NULL &&
-                (ret = __qam_fput(dbc, cp->pgno, cp->page, DB_PRIORITY_VERY_LOW)) != 0)
+            if (cp->common.page != NULL &&
+                (ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, DB_PRIORITY_VERY_LOW)) != 0)
                 break;
-            cp->page = NULL;
+            cp->common.page = NULL;
 
-            if (exact == 1 && (ret = __qam_fremove(dbp, cp->pgno)) != 0)
+            if (exact == 1 && (ret = __qam_fremove(dbp, cp->common.pgno)) != 0)
                 break;
-        } else if (cp->page != NULL &&
-                   (ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
+        } else if (cp->common.page != NULL &&
+                   (ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0)
             break;
-        cp->page = NULL;
+        cp->common.page = NULL;
         first++;
         if (first == RECNO_OOB) {
             wrapped = 0;
@@ -1214,17 +1214,17 @@ static int __qam_consume(DBC *dbc, QMETA *meta, db_recno_t first)
             break;
         }
         if ((ret = __LPUT(dbc, lock)) != 0 || exact) {
-            if ((t_ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0 && ret == 0)
+            if ((t_ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0 && ret == 0)
                 ret = t_ret;
-            cp->page = NULL;
+            cp->common.page = NULL;
             break;
         }
     }
 
-    cp->pgno = save_page;
-    cp->indx = save_indx;
+    cp->common.pgno = save_page;
+    cp->common.indx = save_indx;
     cp->recno = save_recno;
-    cp->lock = save_lock;
+    cp->common.lock = save_lock;
 
 done:
     /*
@@ -1287,8 +1287,8 @@ static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     endp--;
     offp = endp;
     /* Save the lock on the current position of the cursor. */
-    DB_LOCK rlock = cp->lock;
-    lock_init(&cp->lock);
+    DB_LOCK rlock = cp->common.lock;
+    lock_init(&cp->common.lock);
 
     ret = __memp_fget(mpf, &metapno, dbc->thread_info, dbc->txn, 0, &meta);
     if (ret != 0)
@@ -1302,8 +1302,8 @@ next_pg:
     if (ret != 0)
         goto done;
 
-    pg = cp->page;
-    indx = cp->indx;
+    pg = cp->common.page;
+    indx = cp->common.indx;
     need_pg = 1;
 
     do {
@@ -1376,10 +1376,10 @@ get_space:
         cp->recno++;
     } while (++indx < recs && cp->recno != RECNO_OOB && !QAM_AFTER_CURRENT(meta, cp->recno));
 
-    if (cp->page != NULL) {
-        if ((t_ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0 && ret == 0)
+    if (cp->common.page != NULL) {
+        if ((t_ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0 && ret == 0)
             ret = t_ret;
-        cp->page = NULL;
+        cp->common.page = NULL;
     }
 
     if (ret == 0 && space > 0 && (indx >= recs || cp->recno == RECNO_OOB) &&
@@ -1403,7 +1403,7 @@ done: /* Release the meta page. */
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, meta, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
 
-    cp->lock = rlock;
+    cp->common.lock = rlock;
 
     return ret;
 }
@@ -1419,13 +1419,13 @@ static int __qamc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
     QUEUE_CURSOR *cp = (QUEUE_CURSOR *)dbc->internal;
 
     /* Discard any locks not acquired inside of a transaction. */
-    int ret = __TLPUT(dbc, cp->lock);
+    int ret = __TLPUT(dbc, cp->common.lock);
 
-    lock_init(&cp->lock);
-    cp->page = NULL;
-    cp->pgno = PGNO_INVALID;
-    cp->indx = 0;
-    cp->lock_mode = DB_LOCK_NG;
+    lock_init(&cp->common.lock);
+    cp->common.page = NULL;
+    cp->common.pgno = PGNO_INVALID;
+    cp->common.indx = 0;
+    cp->common.lock_mode = DB_LOCK_NG;
     cp->recno = RECNO_OOB;
     cp->flags = 0;
 
@@ -1463,7 +1463,7 @@ int __qamc_init(DBC *dbc)
             __db_err(dbp->env, ret, "calloc: %zu * %zu", (size_t)(1), (size_t)(sizeof(QUEUE_CURSOR)));
             return ret;
         }
-        dbc->internal = (DBC_INTERNAL *)cp;
+        dbc->internal = &cp->common;
     }
 
     /* Initialize methods. */

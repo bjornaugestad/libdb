@@ -1540,8 +1540,8 @@ int __ham_curadj_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *
      * add so that undo the adjustment.
      */
     hcp = (HASH_CURSOR *)rec.dbc->internal;
-    hcp->pgno = argp->pgno;
-    hcp->indx = argp->indx;
+    hcp->common.pgno = argp->pgno;
+    hcp->common.indx = argp->indx;
     hcp->dup_off = argp->dup_off;
     hcp->order = argp->order;
     if (mode == DB_HAM_CURADJ_DEL)
@@ -1570,21 +1570,21 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
 
     switch (argp->mode) {
     case DB_HAM_DELFIRSTPG:
-        if (lcp->pgno != argp->new_pgno || MVCC_SKIP_CURADJ(cp, lcp->pgno))
+        if (lcp->common.pgno != argp->new_pgno || MVCC_SKIP_CURADJ(cp, lcp->common.pgno))
             break;
-        if (lcp->indx != indx || !f_isset(lcp->flags, H_DELETED) || lcp->order >= order) {
-            lcp->pgno = argp->old_pgno;
-            if (lcp->indx == indx)
+        if (lcp->common.indx != indx || !f_isset(lcp->flags, H_DELETED) || lcp->order >= order) {
+            lcp->common.pgno = argp->old_pgno;
+            if (lcp->common.indx == indx)
                 lcp->order -= order;
         }
         break;
     case DB_HAM_DELMIDPG:
     case DB_HAM_DELLASTPG:
-        if (lcp->pgno == argp->new_pgno && lcp->indx == indx && f_isset(lcp->flags, H_DELETED) &&
-            lcp->order >= order && !MVCC_SKIP_CURADJ(cp, lcp->pgno)) {
-            lcp->pgno = argp->old_pgno;
+        if (lcp->common.pgno == argp->new_pgno && lcp->common.indx == indx && f_isset(lcp->flags, H_DELETED) &&
+            lcp->order >= order && !MVCC_SKIP_CURADJ(cp, lcp->common.pgno)) {
+            lcp->common.pgno = argp->old_pgno;
             lcp->order -= order;
-            lcp->indx = 0;
+            lcp->common.indx = 0;
         }
         break;
     case DB_HAM_CHGPG:
@@ -1599,18 +1599,18 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
             break;
         /* FALLTHROUGH */
     case DB_HAM_SPLIT:
-        if (lcp->pgno == argp->new_pgno && lcp->indx == argp->new_indx &&
-            !MVCC_SKIP_CURADJ(cp, lcp->pgno)) {
-            lcp->indx = argp->old_indx;
-            lcp->pgno = argp->old_pgno;
+        if (lcp->common.pgno == argp->new_pgno && lcp->common.indx == argp->new_indx &&
+            !MVCC_SKIP_CURADJ(cp, lcp->common.pgno)) {
+            lcp->common.indx = argp->old_indx;
+            lcp->common.pgno = argp->old_pgno;
         }
         break;
     case DB_HAM_DUP:
-        if (lcp->opd == NULL)
+        if (lcp->common.opd == NULL)
             break;
-        opdcp = (BTREE_CURSOR *)lcp->opd->internal;
-        if (opdcp->pgno != argp->new_pgno || opdcp->indx != argp->new_indx ||
-            MVCC_SKIP_CURADJ(lcp->opd, opdcp->pgno))
+        opdcp = (BTREE_CURSOR *)lcp->common.opd->internal;
+        if (opdcp->common.pgno != argp->new_pgno || opdcp->common.indx != argp->new_indx ||
+            MVCC_SKIP_CURADJ(lcp->common.opd, opdcp->common.pgno))
             break;
 
         if (f_isset(opdcp->flags, C_DELETED))
@@ -1626,11 +1626,11 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
          */
         cqp = DB_CURSOR_PART(cp);
         CQ_UNLOCK(cp->dbp->env, cqp);
-        ret = __dbc_close(lcp->opd);
+        ret = __dbc_close(lcp->common.opd);
         CQ_LOCK(cp->dbp->env, cqp);
         if (ret != 0)
             return ret;
-        lcp->opd = NULL;
+        lcp->common.opd = NULL;
         break;
     }
     return 0;

@@ -37,7 +37,7 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
     uint32_t del = *(uint32_t *)args;
 
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    if (cp->pgno == pgno && cp->indx == indx && !MVCC_SKIP_CURADJ(dbc, pgno)) {
+    if (cp->common.pgno == pgno && cp->common.indx == indx && !MVCC_SKIP_CURADJ(dbc, pgno)) {
         /*
          * [#8032] This assert is checking for possible race
          * conditions where we hold a cursor position without
@@ -55,7 +55,7 @@ static int __bam_ca_delete_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
              * If we're deleting the item, we can't
              * keep a streaming offset cached.
              */
-            cp->stream_start_pgno = PGNO_INVALID;
+            cp->common.stream_start_pgno = PGNO_INVALID;
         } else
             f_clear(&cp->flags, C_DELETED);
 
@@ -213,14 +213,14 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
      * an old off-page dup cursor--to augment the checking dbc_newopd
      * will do, assert this.
      */
-    DB_ASSERT(dbp->env, orig_cp->opd == NULL);
-    ret = __dbc_newopd(dbc, tpgno, orig_cp->opd, &dbc_nopd);
+    DB_ASSERT(dbp->env, orig_cp->common.opd == NULL);
+    ret = __dbc_newopd(dbc, tpgno, orig_cp->common.opd, &dbc_nopd);
     if (ret != 0)
         return ret;
 
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc_nopd->internal;
-    cp->pgno = tpgno;
-    cp->indx = ti;
+    cp->common.pgno = tpgno;
+    cp->common.indx = ti;
 
     if (dbp->dup_compare == NULL) {
         /*
@@ -241,8 +241,8 @@ static int __bam_opd_cursor(DB *dbp, DBC *dbc, uint32_t first, db_pgno_t tpgno, 
     }
 
     /* Stack the cursors and reset the initial cursor's index. */
-    orig_cp->opd = dbc_nopd;
-    orig_cp->indx = first;
+    orig_cp->common.opd = dbc_nopd;
+    orig_cp->common.indx = first;
     return 0;
 }
 
@@ -262,11 +262,11 @@ static int __bam_ca_dup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
      * converted.
      */
     BTREE_CURSOR *orig_cp = (BTREE_CURSOR *)dbc->internal;
-    if (orig_cp->opd != NULL)
+    if (orig_cp->common.opd != NULL)
         return 0;
 
     /* Find cursors pointing to this record. */
-    if (orig_cp->pgno != fpgno || orig_cp->indx != fi || MVCC_SKIP_CURADJ(dbc, fpgno))
+    if (orig_cp->common.pgno != fpgno || orig_cp->common.indx != fi || MVCC_SKIP_CURADJ(dbc, fpgno))
         return 0;
 
     DB *dbp = dbc->dbp;
@@ -341,8 +341,8 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
      * because it refers to a different item and we took
      * care of it while processing a previous record.
      */
-    if (orig_cp->pgno != fpgno || orig_cp->indx != args->first || orig_cp->opd == NULL ||
-        ((BTREE_CURSOR *)orig_cp->opd->internal)->indx != args->ti || MVCC_SKIP_CURADJ(dbc, fpgno))
+    if (orig_cp->common.pgno != fpgno || orig_cp->common.indx != args->first || orig_cp->common.opd == NULL ||
+        ((BTREE_CURSOR *)orig_cp->common.opd->internal)->common.indx != args->ti || MVCC_SKIP_CURADJ(dbc, fpgno))
         return 0;
     /*
      * __dbc_close takes this handle's cursor-queue partition mutexes, so
@@ -350,13 +350,13 @@ static int __bam_ca_undodup_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
      */
     struct __cq_part *cqp = DB_CURSOR_PART(dbc);
     CQ_UNLOCK(dbp->env, cqp);
-    ret = __dbc_close(orig_cp->opd);
+    ret = __dbc_close(orig_cp->common.opd);
     if (ret != 0) {
         CQ_LOCK(dbp->env, cqp);
         return ret;
     }
-    orig_cp->opd = NULL;
-    orig_cp->indx = fi;
+    orig_cp->common.opd = NULL;
+    orig_cp->common.indx = fi;
     /*
      * We released the mutex to free a cursor,
      * start over.

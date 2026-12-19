@@ -91,13 +91,13 @@ static int __ram_update(DBC *, db_recno_t, int);
 #define STACK_TO_CURSOR(cp, ret)                                                                   \
     {                                                                                              \
         int __t_ret;                                                                               \
-        (cp)->page = (cp)->csp->page;                                                              \
-        (cp)->pgno = (cp)->csp->page->pgno;                                                        \
-        (cp)->indx = (cp)->csp->indx;                                                              \
-        if ((__t_ret = __TLPUT(dbc, (cp)->lock)) != 0 && (ret) == 0)                               \
+        (cp)->common.page = (cp)->csp->page;                                                    \
+        (cp)->common.pgno = (cp)->csp->page->pgno;                                              \
+        (cp)->common.indx = (cp)->csp->indx;                                                    \
+        if ((__t_ret = __TLPUT(dbc, (cp)->common.lock)) != 0 && (ret) == 0)                     \
             ret = __t_ret;                                                                         \
-        (cp)->lock = (cp)->csp->lock;                                                              \
-        (cp)->lock_mode = (cp)->csp->lock_mode;                                                    \
+        (cp)->common.lock = (cp)->csp->lock;                                                    \
+        (cp)->common.lock_mode = (cp)->csp->lock_mode;                                          \
     }
 
 /*
@@ -232,15 +232,15 @@ retry:
      * delete records they never created, the latter is an error because
      * if the record was "deleted", we could never have found it.
      */
-    if (b_disset(get_bkeydata(dbp, cp->page, cp->indx)->type)) {
+    if (b_disset(get_bkeydata(dbp, cp->common.page, cp->common.indx)->type)) {
         ret = DB_KEYEMPTY;
         goto err;
     }
 
     if (f_isset(cp->flags, C_RENUMBER)) {
         /* If we are going to drop the page, lock its neighbors. */
-        if (STD_LOCKING(dbc) && page_get_entries(cp->page) == 1 && page_get_pgno(cp->page) != BAM_ROOT_PGNO(dbc)) {
-            if ((npgno = page_get_next_pgno(cp->page)) != PGNO_INVALID) {
+        if (STD_LOCKING(dbc) && page_get_entries(cp->common.page) == 1 && page_get_pgno(cp->common.page) != BAM_ROOT_PGNO(dbc)) {
+            if ((npgno = page_get_next_pgno(cp->common.page)) != PGNO_INVALID) {
                 bool retry_lock;
                 ret = __bam_try_lock(dbc, NULL, npgno, &save_npgno, &next_lock, DB_LOCK_WRITE, &retry_lock);
                 if (ret != 0)
@@ -248,7 +248,7 @@ retry:
                 if (retry_lock)
                     goto retry;
             }
-            if ((ppgno = page_get_prev_pgno(cp->page)) != PGNO_INVALID) {
+            if ((ppgno = page_get_prev_pgno(cp->common.page)) != PGNO_INVALID) {
                 bool retry_lock;
                 ret = __bam_try_lock(dbc, NULL, ppgno, &save_ppgno, &prev_lock, DB_LOCK_WRITE, &retry_lock);
                 if (ret != 0)
@@ -258,7 +258,7 @@ retry:
             }
         }
         /* Delete the item, adjust the counts, adjust the cursors. */
-        ret = __bam_ditem(dbc, cp->page, cp->indx);
+        ret = __bam_ditem(dbc, cp->common.page, cp->common.indx);
         if (ret != 0)
             goto err;
         ret = __bam_adjust(dbc, -1);
@@ -285,7 +285,7 @@ retry:
          * around until the last cursor referencing the empty tree is
          * are closed, and then clean it up.
          */
-        if (page_get_entries(cp->page) == 0 && page_get_pgno(cp->page) != BAM_ROOT_PGNO(dbc)) {
+        if (page_get_entries(cp->common.page) == 0 && page_get_pgno(cp->common.page) != BAM_ROOT_PGNO(dbc)) {
             /*
              * We want to delete a single item out of the last page
              * that we're not deleting.
@@ -301,13 +301,13 @@ retry:
              * discard our stack and pinned page.
              */
             stack = 0;
-            cp->page = NULL;
-            lock_init(&cp->lock);
-            cp->lock_mode = DB_LOCK_NG;
+            cp->common.page = NULL;
+            lock_init(&cp->common.lock);
+            cp->common.lock_mode = DB_LOCK_NG;
         }
     } else {
         /* Use a delete/put pair to replace the record with a marker. */
-        ret = __bam_ditem(dbc, cp->page, cp->indx);
+        ret = __bam_ditem(dbc, cp->common.page, cp->common.indx);
         if (ret != 0)
             goto err;
 
@@ -315,7 +315,7 @@ retry:
         bk.len = 0;
         dbt_init(&hdr, &bk, SSZA(BKEYDATA, data));
         dbt_init(&data, "", 0);
-        ret = __db_pitem(dbc, cp->page, cp->indx, bkeydata_size(0), &hdr, &data);
+        ret = __db_pitem(dbc, cp->common.page, cp->common.indx, bkeydata_size(0), &hdr, &data);
         if (ret != 0)
             goto err;
     }
@@ -514,7 +514,7 @@ retry:
          * walking through off-page duplicates, and fail if they were
          * requested explicitly by the application.
          */
-        if (b_disset(get_bkeydata(dbp, cp->page, cp->indx)->type))
+        if (b_disset(get_bkeydata(dbp, cp->common.page, cp->common.indx)->type))
             switch (flags) {
             case DB_NEXT:
             case DB_PREV:
@@ -541,7 +541,7 @@ retry:
             }
 
         if (flags == DB_GET_BOTH || flags == DB_GET_BOTHC || flags == DB_GET_BOTH_RANGE) {
-            ret = __bam_cmp(dbc, data, cp->page, cp->indx, __bam_defcmp, &cmp);
+            ret = __bam_cmp(dbc, data, cp->common.page, cp->common.indx, __bam_defcmp, &cmp);
             if (ret != 0)
                 return ret;
             if (cmp == 0)
@@ -749,7 +749,7 @@ static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
     BTREE_CURSOR *cp_arg = (BTREE_CURSOR *)my_dbc->internal;
     ca_recno_arg op = *(ca_recno_arg *)args;
 
-    if (cp_arg->root != cp->root || MVCC_SKIP_CURADJ(dbc, BAM_ROOT_PGNO(dbc)))
+    if (cp_arg->common.root != cp->common.root || MVCC_SKIP_CURADJ(dbc, BAM_ROOT_PGNO(dbc)))
         return 0;
     ++(*foundp);
     int adjusted = 0;
@@ -771,7 +771,7 @@ static int __ram_ca_setorder(DBC *dbc, DBC *my_dbc, uint32_t *foundp,
              * If we're deleting the item, we can't
              * keep a streaming offset cached.
              */
-            cp->stream_start_pgno = PGNO_INVALID;
+            cp->common.stream_start_pgno = PGNO_INVALID;
         }
         break;
     case CA_IBEFORE:
@@ -1247,7 +1247,7 @@ retry: /* Find the slot for insertion. */
         goto err;
 
     if (exact && flags == DB_NOOVERWRITE && !CD_ISSET(cp) &&
-        !b_disset(get_bkeydata(dbc->dbp, cp->page, cp->indx)->type)) {
+        !b_disset(get_bkeydata(dbc->dbp, cp->common.page, cp->common.indx)->type)) {
         ret = DB_KEYEXIST;
         goto err;
     }

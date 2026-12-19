@@ -33,8 +33,7 @@ struct __heap { /* Heap access method. */
 };
 
 struct __heap_cursor {
-    /* struct __dbc_internal */
-    __DBC_INTERNAL
+    DBC_INTERNAL common;
 
     /* Heap private part */
 

@@ -30,8 +30,7 @@ struct __qcursor;
 typedef struct __qcursor QUEUE_CURSOR;
 
 struct __qcursor {
-    /* struct __dbc_internal */
-    __DBC_INTERNAL
+    DBC_INTERNAL common;
 
     /* Queue private part */
 

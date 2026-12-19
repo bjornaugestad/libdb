@@ -32,7 +32,7 @@ typedef struct __db_partition {
  * Internal part of a partitioned cursor.
  */
 typedef struct __part_internal {
-    __DBC_INTERNAL
+    DBC_INTERNAL common;
     uint32_t part_id;
     DBC *sub_cursor;
 } PART_CURSOR;

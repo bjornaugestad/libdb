@@ -1337,7 +1337,7 @@ int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
         }
         GET_PART_CURSOR(dbc, new_dbc, id);
         cp = (BTREE_CURSOR *)new_dbc->internal;
-        ret = __memp_fget(new_dbc->dbp->mpf, &cp->root, new_dbc->thread_info, new_dbc->txn, 0,
+        ret = __memp_fget(new_dbc->dbp->mpf, &cp->common.root, new_dbc->thread_info, new_dbc->txn, 0,
                                &h);
         if (ret != 0)
             goto c_err;

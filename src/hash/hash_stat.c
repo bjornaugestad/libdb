@@ -357,7 +357,7 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
         }
 
         hcp->bucket = bucket;
-        hcp->pgno = pgno = BUCKET_TO_PAGE(hcp, bucket);
+        hcp->common.pgno = pgno = BUCKET_TO_PAGE(hcp, bucket);
         for (ret = __ham_get_cpage(dbc, mode); ret == 0; ret = __ham_next_cpage(dbc, pgno)) {
 
             /*
@@ -367,9 +367,9 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
              * fact, we really ought to just skip anybody who is
              * not a valid page.
              */
-            if (page_get_type(hcp->page) == P_INVALID)
+            if (page_get_type(hcp->common.page) == P_INVALID)
                 break;
-            pgno = page_get_next_pgno(hcp->page);
+            pgno = page_get_next_pgno(hcp->common.page);
 
             /*
              * Go through each item on the page checking for
@@ -377,8 +377,8 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
              * duplicate pages) or big key/data items (in which
              * case we have to count those pages).
              */
-            for (i = 0; i < page_get_entries(hcp->page); i++) {
-                hk = (HKEYDATA *)p_entry(dbp, hcp->page, i);
+            for (i = 0; i < page_get_entries(hcp->common.page); i++) {
+                hk = (HKEYDATA *)p_entry(dbp, hcp->common.page, i);
                 switch (HPAGE_PTYPE(hk)) {
                 case H_OFFDUP:
                     memcpy(&opgno, HOFFDUP_PGNO(hk), sizeof(db_pgno_t));
@@ -415,23 +415,23 @@ int __ham_traverse(DBC *dbc, db_lockmode_t mode, int (*callback)(DBC *, PAGE *, 
             }
 
             /* Call the callback on main pages. */
-            ret = callback(dbc, hcp->page, cookie, &did_put);
+            ret = callback(dbc, hcp->common.page, cookie, &did_put);
             if (ret != 0)
                 goto err;
 
             if (did_put)
-                hcp->page = NULL;
+                hcp->common.page = NULL;
             if (pgno == PGNO_INVALID)
                 break;
         }
         if (ret != 0)
             goto err;
 
-        if (hcp->page != NULL) {
-            ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority);
+        if (hcp->common.page != NULL) {
+            ret = __memp_fput(mpf, dbc->thread_info, hcp->common.page, dbc->priority);
             if (ret != 0)
                 return ret;
-            hcp->page = NULL;
+            hcp->common.page = NULL;
         }
     }
 err:

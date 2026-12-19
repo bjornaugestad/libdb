@@ -85,11 +85,11 @@ int __bam_get_root_page(DBC *dbc, db_pgno_t *rootp, PAGE **pagep, uint32_t get_m
         int ret;
 
         if (*rootp == PGNO_INVALID) {
-            if (cp->root == PGNO_INVALID) {
+            if (cp->common.root == PGNO_INVALID) {
                 root = t->bt_root;
                 revision = t->revision;
             } else
-                root = *rootp = cp->root;
+                root = *rootp = cp->common.root;
         } else
             root = *rootp;
 
@@ -1636,9 +1636,9 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
      */
     for (ret = 0, epg = cp->sp; epg <= cp->csp; ++epg) {
         if (epg->page != NULL) {
-            if (flags_isset(flags, STK_CLRDBC) && cp->page == epg->page) {
-                cp->page = NULL;
-                lock_init(&cp->lock);
+            if (flags_isset(flags, STK_CLRDBC) && cp->common.page == epg->page) {
+                cp->common.page = NULL;
+                lock_init(&cp->common.lock);
             }
             if ((t_ret = __memp_fput(mpf, dbc->thread_info, epg->page, dbc->priority)) != 0 &&
                 ret == 0)

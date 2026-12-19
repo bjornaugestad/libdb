@@ -53,7 +53,7 @@
 #undef ACQUIRE_CUR
 #define ACQUIRE_CUR(dbc, mode, p, flags, ret)                                                      \
     do {                                                                                           \
-        BTREE_CURSOR *__cp = (BTREE_CURSOR *)(dbc)->internal;                                      \
+        DBC_INTERNAL *__cp = (dbc)->internal;                                                   \
         if (p != __cp->pgno)                                                                       \
             __cp->pgno = PGNO_INVALID;                                                             \
         ACQUIRE(dbc, mode, p, __cp->lock, p, __cp->page, flags, ret);                              \
@@ -72,7 +72,7 @@
 #undef ACQUIRE_WRITE_LOCK
 #define ACQUIRE_WRITE_LOCK(dbc, ret)                                                               \
     do {                                                                                           \
-        BTREE_CURSOR *__cp = (BTREE_CURSOR *)(dbc)->internal;                                      \
+        DBC_INTERNAL *__cp = (dbc)->internal;                                                   \
         DB_MPOOLFILE *__mpf = (dbc)->dbp->mpf;                                                     \
         int __get_page = 0;                                                                        \
         ret = 0;                                                                                   \
@@ -99,7 +99,7 @@
 #undef DISCARD_CUR
 #define DISCARD_CUR(dbc, ret)                                                                      \
     do {                                                                                           \
-        BTREE_CURSOR *__cp = (BTREE_CURSOR *)(dbc)->internal;                                      \
+        DBC_INTERNAL *__cp = (dbc)->internal;                                                   \
         DB_MPOOLFILE *__mpf = (dbc)->dbp->mpf;                                                     \
         int __t_ret;                                                                               \
         if ((__cp->page) != NULL) {                                                                \
@@ -120,24 +120,16 @@
 /*
  * If on-page item is a deleted record.
  *
- * These macros read the cursor position through BTREE_CURSOR *, the type
- * every btree cursor routine writes it through, never through the generic
- * DBC_INTERNAL *.  The two structs share their leading fields only by pasting
- * the __DBC_INTERNAL macro into each, so to the compiler they are unrelated
- * types: under strict aliasing a store through one does not alias a load
- * through the other.  FreeBSD clang 21 -O2 on aarch64 used that to hoist the
- * IS_CUR_DELETED load of indx above __bamc_prev's "cp->indx -= adjust"
- * store, so the reverse walk tested the slot it had just left: DB_PREV
- * skipped live records next to a deleted one, and the diagnostic build
- * dereferenced a stale index and crashed (test001 btree, Test001.d).
+ * The position belongs to the common DBC_INTERNAL member. Both the
+ * generic and B-tree cursor access paths now refer to that same object.
  */
 #undef IS_DELETED
 #define IS_DELETED(dbp, page, indx)                                                                \
     b_disset(get_bkeydata(dbp, page, (indx) + (page_get_type(page) == P_LBTREE ? O_INDX : 0))->type)
 #undef IS_CUR_DELETED
 #define IS_CUR_DELETED(dbc)                                                                        \
-    IS_DELETED((dbc)->dbp, ((BTREE_CURSOR *)(dbc)->internal)->page,                                \
-               ((BTREE_CURSOR *)(dbc)->internal)->indx)
+    IS_DELETED((dbc)->dbp, (dbc)->internal->page,                                               \
+               (dbc)->internal->indx)
 
 /*
  * Test to see if two cursors could point to duplicates of the same key.
@@ -149,13 +141,13 @@
  */
 #undef IS_DUPLICATE
 #define IS_DUPLICATE(dbc, i1, i2)                                                                  \
-    (p_inp((dbc)->dbp, ((PAGE *)((BTREE_CURSOR *)(dbc)->internal)->page))[i1] ==                   \
-     p_inp((dbc)->dbp, ((PAGE *)((BTREE_CURSOR *)(dbc)->internal)->page))[i2])
+    (p_inp((dbc)->dbp, ((PAGE *)(dbc)->internal->page))[i1] ==                                  \
+     p_inp((dbc)->dbp, ((PAGE *)(dbc)->internal->page))[i2])
 #undef IS_CUR_DUPLICATE
 #define IS_CUR_DUPLICATE(dbc, orig_pgno, orig_indx)                                                \
     (f_isset((dbc)->flags, DBC_OPD) ||                                                                      \
-     (orig_pgno == ((BTREE_CURSOR *)(dbc)->internal)->pgno &&                                      \
-      IS_DUPLICATE(dbc, ((BTREE_CURSOR *)(dbc)->internal)->indx, orig_indx)))
+     (orig_pgno == (dbc)->internal->pgno &&                                                     \
+      IS_DUPLICATE(dbc, (dbc)->internal->indx, orig_indx)))
 
 /*
  *	Move to the next record.
@@ -183,14 +175,14 @@ static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
         adjust = dbc->dbtype == DB_BTREE ? P_INDX : O_INDX;
         lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
     }
-    if (cp->page == NULL) {
-        ACQUIRE_CUR(dbc, lock_mode, cp->pgno, 0, ret);
+    if (cp->common.page == NULL) {
+        ACQUIRE_CUR(dbc, lock_mode, cp->common.pgno, 0, ret);
         if (ret != 0)
             return ret;
     }
 
     if (initial_move)
-        cp->indx += adjust;
+        cp->common.indx += adjust;
 
     for (;;) {
         /*
@@ -200,18 +192,18 @@ static int __bamc_next(DBC *dbc, int initial_move, int deleted_okay)
          * Check for >= NUM_ENT.  If the original search landed us on
          * NUM_ENT, we may have incremented indx before the test.
          */
-        if (cp->indx >= page_get_entries(cp->page)) {
-            if ((pgno = page_get_next_pgno(cp->page)) == PGNO_INVALID)
+        if (cp->common.indx >= page_get_entries(cp->common.page)) {
+            if ((pgno = page_get_next_pgno(cp->common.page)) == PGNO_INVALID)
                 return DB_NOTFOUND;
 
             ACQUIRE_CUR(dbc, lock_mode, pgno, 0, ret);
             if (ret != 0)
                 return ret;
-            cp->indx = 0;
+            cp->common.indx = 0;
             continue;
         }
         if (!deleted_okay && IS_CUR_DELETED(dbc)) {
-            cp->indx += adjust;
+            cp->common.indx += adjust;
             continue;
         }
         break;
@@ -263,28 +255,28 @@ static int __bamc_prev(DBC *dbc)
         adjust = dbc->dbtype == DB_BTREE ? P_INDX : O_INDX;
         lock_mode = f_isset(dbc->flags, DBC_RMW) ? DB_LOCK_WRITE : DB_LOCK_READ;
     }
-    if (cp->page == NULL) {
-        ACQUIRE_CUR(dbc, lock_mode, cp->pgno, 0, ret);
+    if (cp->common.page == NULL) {
+        ACQUIRE_CUR(dbc, lock_mode, cp->common.pgno, 0, ret);
         if (ret != 0)
             return ret;
     }
 
     for (;;) {
         /* If at the beginning of the page, move to a previous one. */
-        if (cp->indx == 0) {
-            if ((pgno = page_get_prev_pgno(cp->page)) == PGNO_INVALID)
+        if (cp->common.indx == 0) {
+            if ((pgno = page_get_prev_pgno(cp->common.page)) == PGNO_INVALID)
                 return DB_NOTFOUND;
 
             ACQUIRE_CUR(dbc, lock_mode, pgno, 0, ret);
             if (ret != 0)
                 return ret;
 
-            if ((cp->indx = page_get_entries(cp->page)) == 0)
+            if ((cp->common.indx = page_get_entries(cp->common.page)) == 0)
                 continue;
         }
 
         /* Ignore deleted records. */
-        cp->indx -= adjust;
+        cp->common.indx -= adjust;
         if (IS_CUR_DELETED(dbc))
             continue;
 
@@ -306,10 +298,10 @@ static int __bam_get_prev(DBC *dbc)
 
     if (__bam_isopd(dbc, &pgno)) {
         cp = (BTREE_CURSOR *)dbc->internal;
-        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        ret = __dbc_newopd(dbc, pgno, cp->common.opd, &cp->common.opd);
         if (ret != 0)
             return ret;
-        if ((ret = cp->opd->am_get(cp->opd, &key, &data, DB_LAST, NULL)) != 0)
+        if ((ret = cp->common.opd->am_get(cp->common.opd, &key, &data, DB_LAST, NULL)) != 0)
             return ret;
     }
 
@@ -377,8 +369,8 @@ static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
     no_dup = flags_isset(flags, DB_OPFLAGS_MASK) == DB_NEXT_NODUP;
 
 next_pg:
-    indx = cp->indx;
-    pg = cp->page;
+    indx = cp->common.indx;
+    pg = cp->common.page;
 
     inp = p_inp(dbc->dbp, pg);
     /* The current page is not yet in the buffer. */
@@ -460,8 +452,8 @@ get_key_space:
                             ret = __bam_get_prev(dbc);
                             if (ret != 0)
                                 return ret;
-                            indx = cp->indx;
-                            pg = cp->page;
+                            indx = cp->common.indx;
+                            pg = cp->common.page;
                         }
                         break;
                     }
@@ -557,8 +549,8 @@ back_up:
                     else {
                         if ((ret = __bam_get_prev(dbc)) != 0 && ret != DB_NOTFOUND)
                             return ret;
-                        indx = cp->indx;
-                        pg = cp->page;
+                        indx = cp->common.indx;
+                        pg = cp->common.page;
                     }
                     if (dbc->dbtype == DB_RECNO)
                         cp->recno--;
@@ -606,7 +598,7 @@ get_space:
 
     /* If we are off the page then try to the next page. */
     if (ret == 0 && next_key && indx >= page_get_entries(pg)) {
-        cp->indx = indx;
+        cp->common.indx = indx;
         ret = __bamc_next(dbc, 0, 1);
         if (ret == 0)
             goto next_pg;
@@ -631,9 +623,9 @@ get_space:
      * next key.
      */
     if (ret == DB_BUFFER_SMALL || next_key || pg_keyoff == inp[indx])
-        cp->indx = indx;
+        cp->common.indx = indx;
     else
-        cp->indx = indx - P_INDX;
+        cp->common.indx = indx - P_INDX;
 
     if (rec_key == 1)
         *offp = RECNO_OOB;
@@ -660,7 +652,7 @@ static int __bamc_getstack(DBC *dbc)
      * routine has to already hold a read lock on the page, so there
      * is no additional lock to acquire.
      */
-    ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &h);
+    ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &h);
     if (ret != 0)
         return ret;
 
@@ -699,7 +691,7 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
     /*
      * This code is always called with a page lock but no page.
      */
-    DB_ASSERT(dbp->env, cp->page == NULL);
+    DB_ASSERT(dbp->env, cp->common.page == NULL);
 
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
@@ -717,55 +709,55 @@ static int __bamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
         ret = __bamc_getstack(dbc);
         if (ret != 0)
             goto err;
-        cp->page = cp->csp->page;
+        cp->common.page = cp->csp->page;
     } else {
-        ACQUIRE_CUR(dbc, DB_LOCK_WRITE, cp->pgno, 0, ret);
+        ACQUIRE_CUR(dbc, DB_LOCK_WRITE, cp->common.pgno, 0, ret);
         if (ret != 0)
             goto err;
     }
 
     /* Mark the page dirty. */
-    ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    ret = __memp_dirty(mpf, &cp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
     if (ret != 0)
         goto err;
 
     /* Log the change. */
     if (DBC_LOGGING(dbc)) {
-        ret = __bam_cdel_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, page_get_pgno(cp->page), page_lsn_ref(cp->page),
-                                  cp->indx);
+        ret = __bam_cdel_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, page_get_pgno(cp->common.page), page_lsn_ref(cp->common.page),
+                                  cp->common.indx);
         if (ret != 0)
             goto err;
     } else
-        lsn_set_not_logged(page_lsn_ref(cp->page));
+        lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
     /* Set the intent-to-delete flag on the page. */
-    if (page_get_type(cp->page) == P_LBTREE)
-        b_dset(&(get_bkeydata(dbp, cp->page, cp->indx + O_INDX)->type));
+    if (page_get_type(cp->common.page) == P_LBTREE)
+        b_dset(&(get_bkeydata(dbp, cp->common.page, cp->common.indx + O_INDX)->type));
     else
-        b_dset(&(get_bkeydata(dbp, cp->page, cp->indx)->type));
+        b_dset(&(get_bkeydata(dbp, cp->common.page, cp->common.indx)->type));
 
 err: /*
      * If we've been successful so far and the tree has record numbers,
      * adjust the record counts.  Either way, release acquired page(s).
      */
     if (f_isset(cp->flags, C_RECNUM)) {
-        cp->csp->page = cp->page;
+        cp->csp->page = cp->common.page;
         if (ret == 0)
             ret = __bam_adjust(dbc, -1);
         (void)__bam_stkrel(dbc, 0);
-    } else if (cp->page != NULL &&
-               (t_ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority)) != 0 &&
+    } else if (cp->common.page != NULL &&
+               (t_ret = __memp_fput(mpf, dbc->thread_info, cp->common.page, dbc->priority)) != 0 &&
                ret == 0)
         ret = t_ret;
 
-    cp->page = NULL;
+    cp->common.page = NULL;
 
     /*
      * Update the cursors last, after all chance of recoverable failure
      * is past.
      */
     if (ret == 0)
-        ret = __bam_ca_delete(dbp, cp->pgno, cp->indx, 1, &count);
+        ret = __bam_ca_delete(dbp, cp->common.pgno, cp->common.indx, 1, &count);
 
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
@@ -790,7 +782,7 @@ static int __bamc_physdel(DBC *dbc)
     lock_init(&prev_lock);
 
     /* If the page is going to be emptied, consider deleting it. */
-    delete_page = empty_page = page_get_entries(cp->page) == (page_get_type(cp->page) == P_LBTREE ? 2 : 1);
+    delete_page = empty_page = page_get_entries(cp->common.page) == (page_get_type(cp->common.page) == P_LBTREE ? 2 : 1);
 
     /*
      * Check if the application turned off reverse splits.  Applications
@@ -805,7 +797,7 @@ static int __bamc_physdel(DBC *dbc)
      * the last leaf page of off-page duplicate trees, but that's handled
      * by our caller, not down here.)
      */
-    if (delete_page && cp->pgno == BAM_ROOT_PGNO(dbc))
+    if (delete_page && cp->common.pgno == BAM_ROOT_PGNO(dbc))
         delete_page = 0;
 
     /*
@@ -820,7 +812,7 @@ static int __bamc_physdel(DBC *dbc)
      * memory of interest--if we do, we're in trouble anyway.
      */
     if (delete_page) {
-        ret = __db_ret(dbc, cp->page, 0, &key, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
+        ret = __db_ret(dbc, cp->common.page, 0, &key, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
         if (ret != 0)
             goto err;
     }
@@ -840,19 +832,19 @@ static int __bamc_physdel(DBC *dbc)
      * Delete the key item first, otherwise the on-page duplicate checks
      * in __bam_ditem() won't work!
      */
-    ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    ret = __memp_dirty(dbp->mpf, &cp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
     if (ret !=
         0)
         goto err;
-    if (page_get_type(cp->page) == P_LBTREE) {
-        ret = __bam_ditem(dbc, cp->page, cp->indx);
+    if (page_get_type(cp->common.page) == P_LBTREE) {
+        ret = __bam_ditem(dbc, cp->common.page, cp->common.indx);
         if (ret != 0)
             goto err;
         if (!empty_page)
-            if ((ret = __bam_ca_di(dbc, page_get_pgno(cp->page), cp->indx, -1)) != 0)
+            if ((ret = __bam_ca_di(dbc, page_get_pgno(cp->common.page), cp->common.indx, -1)) != 0)
                 goto err;
     }
-    ret = __bam_ditem(dbc, cp->page, cp->indx);
+    ret = __bam_ditem(dbc, cp->common.page, cp->common.indx);
     if (ret != 0)
         goto err;
 
@@ -860,17 +852,17 @@ static int __bamc_physdel(DBC *dbc)
     f_clear(&cp->flags, C_DELETED);
 
     if (!empty_page)
-        if ((ret = __bam_ca_di(dbc, page_get_pgno(cp->page), cp->indx, -1)) != 0)
+        if ((ret = __bam_ca_di(dbc, page_get_pgno(cp->common.page), cp->common.indx, -1)) != 0)
             goto err;
 
     /*
      * Need to downgrade write locks here or non-txn locks will get stuck.
      */
     if (f_isset((dbc->dbp)->flags, DB_AM_READ_UNCOMMITTED)) {
-        if ((ret = __TLPUT(dbc, cp->lock)) != 0)
+        if ((ret = __TLPUT(dbc, cp->common.lock)) != 0)
             goto err;
-        cp->lock_mode = DB_LOCK_WWRITE;
-        if (cp->page != NULL && (ret = __memp_shared(dbp->mpf, cp->page)) != 0)
+        cp->common.lock_mode = DB_LOCK_WWRITE;
+        if (cp->common.page != NULL && (ret = __memp_shared(dbp->mpf, cp->common.page)) != 0)
             goto err;
     }
     /* If we're not going to try and delete the page, we're done. */
@@ -882,10 +874,10 @@ static int __bamc_physdel(DBC *dbc)
      * sub tree.
      */
     if (STD_LOCKING(dbc)) {
-        if ((pgno = page_get_prev_pgno(cp->page)) != PGNO_INVALID &&
+        if ((pgno = page_get_prev_pgno(cp->common.page)) != PGNO_INVALID &&
             (ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &prev_lock)) != 0)
             return ret;
-        if ((pgno = page_get_next_pgno(cp->page)) != PGNO_INVALID &&
+        if ((pgno = page_get_next_pgno(cp->common.page)) != PGNO_INVALID &&
             (ret = __db_lget(dbc, 0, pgno, DB_LOCK_WRITE, 0, &next_lock)) != 0) {
             (void)__TLPUT(dbc, next_lock);
             return ret;
@@ -928,7 +920,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
     ENV *env = dbp->env;
     DB_MPOOLFILE *mpf = dbp->mpf;
     cp = (BTREE_CURSOR *)dbc->internal;
-    cp_opd = (dbc_opd = cp->opd) == NULL ? NULL : (BTREE_CURSOR *)dbc_opd->internal;
+    cp_opd = (dbc_opd = cp->common.opd) == NULL ? NULL : (BTREE_CURSOR *)dbc_opd->internal;
     cdb_lock = ret = 0;
 
     /*
@@ -992,7 +984,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
         dbc_c = dbc;
         switch (dbc->dbtype) {
         case DB_BTREE: /* Case #1, #3. */
-            if ((ret = __bam_ca_delete(dbp, cp->pgno, cp->indx, 1, &count)) != 0)
+            if ((ret = __bam_ca_delete(dbp, cp->common.pgno, cp->common.indx, 1, &count)) != 0)
                 goto err;
             if (count == 0)
                 goto lock;
@@ -1001,7 +993,7 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
             if (!f_isset(dbc->flags, DBC_OPD)) /* Case #1. */
                 goto done;
             /* Case #3. */
-            ret = __ram_ca_delete(dbp, cp->root, &count);
+            ret = __ram_ca_delete(dbp, cp->common.root, &count);
             if (ret != 0)
                 goto err;
             if (count == 0)
@@ -1024,25 +1016,25 @@ static int __bamc_close(DBC *dbc, db_pgno_t root_pgno, int *rmroot)
          * We will not have been provided a root page number.  Acquire
          * one from the primary database.
          */
-        if ((h = cp->page) == NULL &&
-            (ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
+        if ((h = cp->common.page) == NULL &&
+            (ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &h)) != 0)
             goto err;
-        root_pgno = get_boverflow(dbp, h, cp->indx + O_INDX)->pgno;
+        root_pgno = get_boverflow(dbp, h, cp->common.indx + O_INDX)->pgno;
         ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority);
         if (ret != 0)
             goto err;
-        cp->page = NULL;
+        cp->common.page = NULL;
 
         dbc_c = dbc_opd;
         switch (dbc_opd->dbtype) {
         case DB_BTREE:
-            if ((ret = __bam_ca_delete(dbp, cp_opd->pgno, cp_opd->indx, 1, &count)) != 0)
+            if ((ret = __bam_ca_delete(dbp, cp_opd->common.pgno, cp_opd->common.indx, 1, &count)) != 0)
                 goto err;
             if (count == 0)
                 goto lock;
             goto done;
         case DB_RECNO:
-            if ((ret = __ram_ca_delete(dbp, cp_opd->root, &count)) != 0)
+            if ((ret = __ram_ca_delete(dbp, cp_opd->common.root, &count)) != 0)
                 goto err;
             if (count == 0)
                 goto lock;
@@ -1120,7 +1112,7 @@ lock:
      * have downgraded its write lock to a was-write lock.
      */
     if (STD_LOCKING(dbc))
-        if ((ret = __db_lget(dbc, LCK_COUPLE, cp->pgno, DB_LOCK_WRITE, 0, &cp->lock)) != 0)
+        if ((ret = __db_lget(dbc, LCK_COUPLE, cp->common.pgno, DB_LOCK_WRITE, 0, &cp->common.lock)) != 0)
             goto err;
 
 do_del: /*
@@ -1134,8 +1126,8 @@ do_del: /*
     if (f_isset(dbc_c->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc_c->thread_info);
     if (dbc_c->dbtype == DB_BTREE) {
-        if ((ret = __memp_fget(mpf, &cp_c->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
-                               &cp_c->page)) != 0)
+        if ((ret = __memp_fget(mpf, &cp_c->common.pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
+                               &cp_c->common.page)) != 0)
             goto err_c;
         ret = __bamc_physdel(dbc_c);
         if (ret != 0)
@@ -1194,8 +1186,8 @@ err_c:
      * the primary page.
      */
     if (dbc_opd != NULL) {
-        if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
-                               &cp->page)) != 0)
+        if ((ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
+                               &cp->common.page)) != 0)
             goto err;
         ret = __bamc_physdel(dbc);
         if (ret != 0)
@@ -1263,7 +1255,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE *t = dbp->bt_internal;
     ret = 0;
-    bulk = (f_isset(dbc->flags, DBC_BULK) && cp->pgno != PGNO_INVALID);
+    bulk = (f_isset(dbc->flags, DBC_BULK) && cp->common.pgno != PGNO_INVALID);
 
     /*
      * Find an entry in the database.  Discard any lock we currently hold,
@@ -1321,7 +1313,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
      * last one.
      */
     if (bulk)
-        bt_lpgno = cp->pgno;
+        bt_lpgno = cp->common.pgno;
     else {
         if (f_isset(dbc->flags, DBC_OPD))
             goto search;
@@ -1360,7 +1352,7 @@ static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t
         goto fast_miss;
     }
 
-    h = cp->page;
+    h = cp->common.page;
     inp = p_inp(dbp, h);
 
     /*
@@ -1450,7 +1442,7 @@ fast_hit:
      * call __bam_stkrel() after our return.)
      */
     BT_STK_CLR(cp);
-    BT_STK_ENTER(dbp->env, cp, h, indx, cp->lock, cp->lock_mode, ret);
+    BT_STK_ENTER(dbp->env, cp, h, indx, cp->common.lock, cp->common.lock_mode, ret);
     if (ret != 0)
         return ret;
     goto done;
@@ -1463,8 +1455,8 @@ fast_miss:
      * This is also an error path, so ret may have been set.
      */
     DISCARD_CUR(dbc, ret);
-    cp->pgno = PGNO_INVALID;
-    if ((t_ret = __LPUT(dbc, cp->lock)) != 0 && ret == 0)
+    cp->common.pgno = PGNO_INVALID;
+    if ((t_ret = __LPUT(dbc, cp->common.lock)) != 0 && ret == 0)
         ret = t_ret;
     if (ret != 0)
         return ret;
@@ -1474,17 +1466,17 @@ search:
         return ret;
 
 done: /* Initialize the cursor from the stack. */
-    cp->page = cp->csp->page;
-    cp->pgno = cp->csp->page->pgno;
-    cp->indx = cp->csp->indx;
-    cp->lock = cp->csp->lock;
-    cp->lock_mode = cp->csp->lock_mode;
+    cp->common.page = cp->csp->page;
+    cp->common.pgno = cp->csp->page->pgno;
+    cp->common.indx = cp->csp->indx;
+    cp->common.lock = cp->csp->lock;
+    cp->common.lock_mode = cp->csp->lock_mode;
 
     /* If on an empty page or a deleted record, move to the next one. */
-    if (flags == DB_FIRST && (page_get_entries(cp->page) == 0 || IS_CUR_DELETED(dbc)))
+    if (flags == DB_FIRST && (page_get_entries(cp->common.page) == 0 || IS_CUR_DELETED(dbc)))
         if ((ret = __bamc_next(dbc, 0, 0)) != 0)
             return ret;
-    if (flags == DB_LAST && (page_get_entries(cp->page) == 0 || IS_CUR_DELETED(dbc)))
+    if (flags == DB_LAST && (page_get_entries(cp->common.page) == 0 || IS_CUR_DELETED(dbc)))
         if ((ret = __bamc_prev(dbc)) != 0)
             return ret;
 
@@ -1516,17 +1508,17 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
      * If the duplicates are not sorted, do a linear search.
      */
     if (dbp->dup_compare == NULL) {
-        for (;; cp->indx += P_INDX) {
+        for (;; cp->common.indx += P_INDX) {
             if (!IS_CUR_DELETED(dbc)) {
-                if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, __bam_defcmp, &cmp)) !=
+                if ((ret = __bam_cmp(dbc, data, cp->common.page, cp->common.indx + O_INDX, __bam_defcmp, &cmp)) !=
                     0)
                     return ret;
                 if (cmp == 0)
                     return 0;
             }
 
-            if (cp->indx + P_INDX >= page_get_entries(cp->page) ||
-                !IS_DUPLICATE(dbc, cp->indx, cp->indx + P_INDX))
+            if (cp->common.indx + P_INDX >= page_get_entries(cp->common.page) ||
+                !IS_DUPLICATE(dbc, cp->common.indx, cp->common.indx + P_INDX))
                 break;
         }
         return DB_NOTFOUND;
@@ -1540,21 +1532,21 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
      * Find the top and bottom of the duplicate set.  Binary search
      * requires at least two items, don't loop if there's only one.
      */
-    for (base = top = cp->indx; top < page_get_entries(cp->page); top += P_INDX)
-        if (!IS_DUPLICATE(dbc, cp->indx, top))
+    for (base = top = cp->common.indx; top < page_get_entries(cp->common.page); top += P_INDX)
+        if (!IS_DUPLICATE(dbc, cp->common.indx, top))
             break;
     if (base == (top - P_INDX)) {
-        if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, dbp->dup_compare, &cmp)) != 0)
+        if ((ret = __bam_cmp(dbc, data, cp->common.page, cp->common.indx + O_INDX, dbp->dup_compare, &cmp)) != 0)
             return ret;
         if (cmp == 0 || (cmp < 0 && flags == DB_GET_BOTH_RANGE))
             return 0;
-        cp->indx = top;
+        cp->common.indx = top;
         return DB_NOTFOUND;
     }
 
     for (lim = (top - base) / (db_indx_t)P_INDX; lim != 0; lim >>= 1) {
-        cp->indx = base + ((lim >> 1) * P_INDX);
-        if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, dbp->dup_compare, &cmp)) != 0)
+        cp->common.indx = base + ((lim >> 1) * P_INDX);
+        if ((ret = __bam_cmp(dbc, data, cp->common.page, cp->common.indx + O_INDX, dbp->dup_compare, &cmp)) != 0)
             return ret;
         if (cmp == 0) {
             /*
@@ -1567,7 +1559,7 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
             break;
         }
         if (cmp > 0) {
-            base = cp->indx + P_INDX;
+            base = cp->common.indx + P_INDX;
             --lim;
         }
     }
@@ -1581,10 +1573,10 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
      * or a last + O_INDX index, and may be deleted.  Find an undeleted
      * item.
      */
-    cp->indx = base;
-    while (cp->indx < top && IS_CUR_DELETED(dbc))
-        cp->indx += P_INDX;
-    return cp->indx < top ? 0 : DB_NOTFOUND;
+    cp->common.indx = base;
+    while (cp->common.indx < top && IS_CUR_DELETED(dbc))
+        cp->common.indx += P_INDX;
+    return cp->common.indx < top ? 0 : DB_NOTFOUND;
 }
 
 /*
@@ -1604,7 +1596,7 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
      * write lock, but upgrading to a write lock has no better
      * chance of succeeding now instead of later, so don't try.
      */
-    ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+    ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &cp->common.page);
     if (ret != 0)
         return ret;
 
@@ -1618,7 +1610,7 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
          * Check to make sure the desired item comes strictly after
          * the current position;  if it doesn't, return DB_NOTFOUND.
          */
-        if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx,
+        if ((ret = __bam_cmp(dbc, data, cp->common.page, cp->common.indx,
                              dbp->dup_compare == NULL ? __bam_defcmp : dbp->dup_compare, &cmp)) !=
             0)
             return ret;
@@ -1627,10 +1619,10 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
             return DB_NOTFOUND;
 
         /* Discard the current page, we're going to do a full search. */
-        ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority);
+        ret = __memp_fput(mpf, dbc->thread_info, cp->common.page, dbc->priority);
         if (ret != 0)
             return ret;
-        cp->page = NULL;
+        cp->common.page = NULL;
 
         return (__bamc_search(dbc, PGNO_INVALID, data, DB_GET_BOTH, &exact));
     }
@@ -1644,9 +1636,9 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
      * i.e. not a duplicate at all, but the following check will always
      * return DB_NOTFOUND in this case, which is the desired behavior.)
      */
-    if (cp->indx + P_INDX >= page_get_entries(cp->page) || !IS_DUPLICATE(dbc, cp->indx, cp->indx + P_INDX))
+    if (cp->common.indx + P_INDX >= page_get_entries(cp->common.page) || !IS_DUPLICATE(dbc, cp->common.indx, cp->common.indx + P_INDX))
         return DB_NOTFOUND;
-    cp->indx += P_INDX;
+    cp->common.indx += P_INDX;
 
     return (__bam_getboth_finddatum(dbc, data, DB_GET_BOTH));
 }
@@ -1678,7 +1670,7 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
     if (ret != 0)
         goto end;
 
-    if (cp->indx == page_get_entries(cp->page) || IS_CUR_DELETED(dbc)) {
+    if (cp->common.indx == page_get_entries(cp->common.page) || IS_CUR_DELETED(dbc)) {
         /*
          * Move to the next entry if we're past the end of the
          * page or on a deleted entry.
@@ -1690,7 +1682,7 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
             goto end;
 
         /* Check if we're still on the correct key */
-        ret = __bam_cmp(dbc, key, cp->page, cp->indx, ((BTREE *)dbp->bt_internal)->bt_compare,
+        ret = __bam_cmp(dbc, key, cp->common.page, cp->common.indx, ((BTREE *)dbp->bt_internal)->bt_compare,
                              &exact);
         if (ret != 0)
             goto end;
@@ -1707,25 +1699,25 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
          * We want to do unusual things with off-page duplicates, so
          * deal with them here rather than returning to handle them.
          */
-        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        ret = __dbc_newopd(dbc, pgno, cp->common.opd, &cp->common.opd);
         if (ret != 0)
             goto end;
 
         /* Search for the correct duplicate */
-        ret = __bamc_search(cp->opd, PGNO_INVALID, data, data == NULL ? DB_FIRST : DB_SET_RANGE,
+        ret = __bamc_search(cp->common.opd, PGNO_INVALID, data, data == NULL ? DB_FIRST : DB_SET_RANGE,
                             &exact);
         if (ret == DB_NOTFOUND)
             goto find_last_dup;
         if (ret != 0)
             goto end;
 
-        ocp = (BTREE_CURSOR *)cp->opd->internal;
-        if (ocp->indx == page_get_entries(ocp->page) || IS_CUR_DELETED(cp->opd)) {
+        ocp = (BTREE_CURSOR *)cp->common.opd->internal;
+        if (ocp->common.indx == page_get_entries(ocp->common.page) || IS_CUR_DELETED(cp->common.opd)) {
             /*
              * Move to the next entry if we're past the end of the
              * page or on a deleted entry.
              */
-            ret = __bamc_next(cp->opd, 0, 0);
+            ret = __bamc_next(cp->common.opd, 0, 0);
             if (ret == DB_NOTFOUND)
                 goto find_last_dup;
             if (ret != 0)
@@ -1733,7 +1725,7 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
 
             if (data != NULL) {
                 /* Check if we're still on the correct data */
-                ret = __bam_cmp(dbc, data, ocp->page, ocp->indx, dbp->dup_compare, &exact);
+                ret = __bam_cmp(dbc, data, ocp->common.page, ocp->common.indx, dbp->dup_compare, &exact);
                 if (ret !=
                     0)
                     goto end;
@@ -1744,12 +1736,12 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
 
         if (exact == 0) {
             /* Move to the previous entry */
-            ret = __bamc_prev(cp->opd);
+            ret = __bamc_prev(cp->common.opd);
             if (ret == DB_NOTFOUND) {
-                ret = __dbc_close(cp->opd);
+                ret = __dbc_close(cp->common.opd);
                 if (ret != 0)
                     goto end;
-                cp->opd = NULL;
+                cp->common.opd = NULL;
                 ret = __bam_get_prev(dbc);
             }
         }
@@ -1765,7 +1757,7 @@ static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
             goto end;
         else {
             /* Check if we're still on the correct data */
-            if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, dbp->dup_compare,
+            if ((ret = __bam_cmp(dbc, data, cp->common.page, cp->common.indx + O_INDX, dbp->dup_compare,
                                  &exact)) != 0)
                 goto end;
             exact = (exact == 0);
@@ -1784,11 +1776,11 @@ find_last:
         return ret;
 
     if (__bam_isopd(dbc, &pgno)) {
-        ret = __dbc_newopd(dbc, pgno, cp->opd, &cp->opd);
+        ret = __dbc_newopd(dbc, pgno, cp->common.opd, &cp->common.opd);
         if (ret != 0)
             return ret;
 find_last_dup:
-        if ((ret = __bamc_search(cp->opd, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
+        if ((ret = __bamc_search(cp->common.opd, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
             return ret;
     }
 
@@ -1806,8 +1798,8 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     DB *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    db_pgno_t orig_pgno = cp->pgno;
-    db_indx_t orig_indx = cp->indx;
+    db_pgno_t orig_pgno = cp->common.pgno;
+    db_indx_t orig_indx = cp->common.indx;
 
     newopd = 0;
     switch (flags) {
@@ -1824,7 +1816,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
          * write lock, but upgrading to a write lock has no better
          * chance of succeeding now instead of later, so don't try.
          */
-        ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+        ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &cp->common.page);
         if (ret != 0)
             goto err;
         break;
@@ -1865,7 +1857,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
              * or we may be referencing a deleted record.  If so,
              * move to the next entry.
              */
-            if ((cp->indx == page_get_entries(cp->page) || IS_CUR_DELETED(dbc)) &&
+            if ((cp->common.indx == page_get_entries(cp->common.page) || IS_CUR_DELETED(dbc)) &&
                 (ret = __bamc_next(dbc, 1, 0)) != 0)
                 goto err;
         } else {
@@ -1906,7 +1898,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         break;
     case DB_NEXT:
         newopd = 1;
-        if (cp->pgno == PGNO_INVALID) {
+        if (cp->common.pgno == PGNO_INVALID) {
             if ((ret = __bamc_search(dbc, PGNO_INVALID, NULL, DB_FIRST, &exact)) != 0)
                 goto err;
         } else if ((ret = __bamc_next(dbc, 1, 0)) != 0)
@@ -1922,7 +1914,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         break;
     case DB_NEXT_NODUP:
         newopd = 1;
-        if (cp->pgno == PGNO_INVALID) {
+        if (cp->common.pgno == PGNO_INVALID) {
             if ((ret = __bamc_search(dbc, PGNO_INVALID, NULL, DB_FIRST, &exact)) != 0)
                 goto err;
         } else
@@ -1934,7 +1926,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         break;
     case DB_PREV:
         newopd = 1;
-        if (cp->pgno == PGNO_INVALID) {
+        if (cp->common.pgno == PGNO_INVALID) {
             if ((ret = __bamc_search(dbc, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
                 goto err;
         } else if ((ret = __bamc_prev(dbc)) != 0)
@@ -1950,7 +1942,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
         break;
     case DB_PREV_NODUP:
         newopd = 1;
-        if (cp->pgno == PGNO_INVALID) {
+        if (cp->common.pgno == PGNO_INVALID) {
             if ((ret = __bamc_search(dbc, PGNO_INVALID, NULL, DB_LAST, &exact)) != 0)
                 goto err;
         } else
@@ -1977,7 +1969,7 @@ static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
          * we may be referencing a deleted record.  If so, move to
          * the next entry.
          */
-        if (cp->indx == page_get_entries(cp->page) || IS_CUR_DELETED(dbc))
+        if (cp->common.indx == page_get_entries(cp->common.page) || IS_CUR_DELETED(dbc))
             if ((ret = __bamc_next(dbc, 0, 0)) != 0)
                 goto err;
         break;
@@ -1998,7 +1990,7 @@ err: /*
      * moved, clear the delete flag, DBcursor->get never references a
      * deleted key, if it moved at all.
      */
-    if (f_isset(cp->flags, C_DELETED) && (cp->pgno != orig_pgno || cp->indx != orig_indx))
+    if (f_isset(cp->flags, C_DELETED) && (cp->common.pgno != orig_pgno || cp->common.indx != orig_indx))
         f_clear(&cp->flags, C_DELETED);
 
     return ret;
@@ -2073,8 +2065,8 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
 
     DB *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    PAGE *h = cp->page;
-    indx = cp->indx;
+    PAGE *h = cp->common.page;
+    indx = cp->common.indx;
     *gonep = 0;
 
     if (page_get_type(h) != P_LBTREE)
@@ -2119,9 +2111,9 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
      * is gone only if every member's data item is deleted.
      */
     inp = p_inp(dbp, h);
-    for (; indx > 0 && inp[indx - P_INDX] == inp[cp->indx]; indx -= P_INDX)
+    for (; indx > 0 && inp[indx - P_INDX] == inp[cp->common.indx]; indx -= P_INDX)
         ;
-    for (all = 1; indx < page_get_entries(h) && inp[indx] == inp[cp->indx]; indx += P_INDX)
+    for (all = 1; indx < page_get_entries(h) && inp[indx] == inp[cp->common.indx]; indx += P_INDX)
         if (!b_disset(get_bkeydata(dbp, h, indx + O_INDX)->type)) {
             all = 0;
             break;
@@ -2148,8 +2140,8 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
 
     DB *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    PAGE *h = cp->page;
-    db_indx_t indx = cp->indx;
+    PAGE *h = cp->common.page;
+    db_indx_t indx = cp->common.indx;
 
     BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     bigkey = key->size > cp->ovflsize;
@@ -2158,13 +2150,13 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
     if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
-    ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    ret = __memp_dirty(dbp->mpf, &cp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
     if (ret !=
         0)
         return ret;
     if (cp->csp->page == h)
-        cp->csp->page = cp->page;
-    h = cp->page;
+        cp->csp->page = cp->common.page;
+    h = cp->common.page;
 
     /*
      * Delete and re-add the key item in the same slot, as R1's DB_CURRENT
@@ -2222,8 +2214,8 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
 
     DB *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    PAGE *h = cp->page;
-    db_indx_t indx = cp->indx;
+    PAGE *h = cp->common.page;
+    db_indx_t indx = cp->common.indx;
 
     if (page_get_type(h) != P_LBTREE)
         return 0;
@@ -2248,13 +2240,13 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
     if (need > have && p_freespace(dbp, h) < need - have)
         return DB_NEEDSPLIT;
 
-    ret = __memp_dirty(dbp->mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+    ret = __memp_dirty(dbp->mpf, &cp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
     if (ret !=
         0)
         return ret;
     if (cp->csp->page == h)
-        cp->csp->page = cp->page;
-    h = cp->page;
+        cp->csp->page = cp->common.page;
+    h = cp->common.page;
 
     /*
      * Rewrite the shared key in place.  __bam_ritem preserves the item's
@@ -2279,7 +2271,7 @@ static int __bamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *
     DB *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    db_pgno_t root_pgno = cp->root;
+    db_pgno_t root_pgno = cp->common.root;
 
 split:
     ret = stack = 0;
@@ -2297,8 +2289,8 @@ split:
         ACQUIRE_WRITE_LOCK(dbc, ret);
         if (ret != 0)
             goto err;
-        if (cp->page == NULL &&
-            (ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page)) != 0)
+        if (cp->common.page == NULL &&
+            (ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &cp->common.page)) != 0)
             goto err;
         break;
     case DB_KEYFIRST:
@@ -2315,14 +2307,14 @@ split:
          * See comment below regarding where we can start the search.
          */
         if (f_isset(dbc->flags, DBC_OPD)) {
-            if ((ret = __bamc_search(dbc, f_isset(cp->flags, C_RECNUM) ? cp->root : root_pgno, data, flags,
+            if ((ret = __bamc_search(dbc, f_isset(cp->flags, C_RECNUM) ? cp->common.root : root_pgno, data, flags,
                                      &exact)) != 0)
                 goto err;
             stack = 1;
 
             /* Disallow "sorted" duplicate duplicates. */
             if (exact != 0) {
-                if (flags == DB_OVERWRITE_DUP || IS_DELETED(dbp, cp->page, cp->indx)) {
+                if (flags == DB_OVERWRITE_DUP || IS_DELETED(dbp, cp->common.page, cp->common.indx)) {
                     iiop = DB_CURRENT;
                     break;
                 }
@@ -2342,7 +2334,7 @@ split:
          * numbering.  In that case, we'll need the true root page
          * in order to adjust the record count.
          */
-        if ((ret = __bamc_search(dbc, f_isset(cp->flags, C_RECNUM) ? cp->root : root_pgno, key,
+        if ((ret = __bamc_search(dbc, f_isset(cp->flags, C_RECNUM) ? cp->common.root : root_pgno, key,
                                  flags == DB_KEYFIRST || dbp->dup_compare != NULL ? DB_KEYFIRST
                                                                                   : DB_KEYLAST,
                                  &exact)) != 0)
@@ -2437,9 +2429,9 @@ split:
             if (flags == DB_KEYFIRST)
                 iiop = DB_BEFORE;
             else
-                for (;; cp->indx += P_INDX)
-                    if (cp->indx + P_INDX >= page_get_entries(cp->page) ||
-                        !IS_DUPLICATE(dbc, cp->indx, cp->indx + P_INDX)) {
+                for (;; cp->common.indx += P_INDX)
+                    if (cp->common.indx + P_INDX >= page_get_entries(cp->common.page) ||
+                        !IS_DUPLICATE(dbc, cp->common.indx, cp->common.indx + P_INDX)) {
                         iiop = DB_AFTER;
                         break;
                     }
@@ -2450,8 +2442,8 @@ split:
          * We know that we're looking at the first of a set of sorted
          * on-page duplicates.  Walk the list to find the right slot.
          */
-        for (;; cp->indx += P_INDX) {
-            if ((ret = __bam_cmp(dbc, data, cp->page, cp->indx + O_INDX, dbp->dup_compare, &cmp)) !=
+        for (;; cp->common.indx += P_INDX) {
+            if ((ret = __bam_cmp(dbc, data, cp->common.page, cp->common.indx + O_INDX, dbp->dup_compare, &cmp)) !=
                 0)
                 goto err;
             if (cmp < 0) {
@@ -2461,7 +2453,7 @@ split:
 
             /* Disallow "sorted" duplicate duplicates. */
             if (cmp == 0) {
-                if (flags == DB_OVERWRITE_DUP || IS_DELETED(dbp, cp->page, cp->indx)) {
+                if (flags == DB_OVERWRITE_DUP || IS_DELETED(dbp, cp->common.page, cp->common.indx)) {
                     iiop = DB_CURRENT;
                     break;
                 }
@@ -2469,9 +2461,9 @@ split:
                 goto err;
             }
 
-            if (cp->indx + P_INDX >= page_get_entries(cp->page) ||
-                p_inp(dbp, ((PAGE *)cp->page))[cp->indx] !=
-                    p_inp(dbp, ((PAGE *)cp->page))[cp->indx + P_INDX]) {
+            if (cp->common.indx + P_INDX >= page_get_entries(cp->common.page) ||
+                p_inp(dbp, ((PAGE *)cp->common.page))[cp->common.indx] !=
+                    p_inp(dbp, ((PAGE *)cp->common.page))[cp->common.indx + P_INDX]) {
                 iiop = DB_AFTER;
                 break;
             }
@@ -2492,7 +2484,7 @@ split:
          */
         if (flags == DB_AFTER || flags == DB_BEFORE || flags == DB_CURRENT) {
             memset(&dbt, 0, sizeof(DBT));
-            ret = __db_ret(dbc, cp->page, 0, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
+            ret = __db_ret(dbc, cp->common.page, 0, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
             if (ret !=
                 0)
                 goto err;
@@ -2524,8 +2516,8 @@ split_tree:
          * where C_RECNUM is set.
          */
         if (own == 0) {
-            cp->pgno = PGNO_INVALID;
-            cp->indx = 0;
+            cp->common.pgno = PGNO_INVALID;
+            cp->common.indx = 0;
         }
 
         /* Split the tree. */
@@ -2553,15 +2545,15 @@ done: /*
      */
 
     t = dbp->bt_internal;
-    if (ret == 0 && page_get_type(cp->page) == P_LBTREE && (flags == DB_KEYFIRST || flags == DB_KEYLAST) &&
+    if (ret == 0 && page_get_type(cp->common.page) == P_LBTREE && (flags == DB_KEYFIRST || flags == DB_KEYLAST) &&
         !f_isset(cp->flags, C_RECNUM) &&
         (!f_isset(dbp->flags, DB_AM_SUBDB) ||
          (env_logging_on(dbp->env) && !f_isset(dbp->flags, DB_AM_NOT_DURABLE))) &&
-        ((page_get_next_pgno(cp->page) == PGNO_INVALID && cp->indx >= page_get_entries(cp->page) - P_INDX) ||
-         (page_get_prev_pgno(cp->page) == PGNO_INVALID && cp->indx == 0))) {
-        t->bt_lpgno = cp->pgno;
+        ((page_get_next_pgno(cp->common.page) == PGNO_INVALID && cp->common.indx >= page_get_entries(cp->common.page) - P_INDX) ||
+         (page_get_prev_pgno(cp->common.page) == PGNO_INVALID && cp->common.indx == 0))) {
+        t->bt_lpgno = cp->common.pgno;
         if (f_isset(dbp->flags, DB_AM_SUBDB))
-            t->bt_llsn = page_get_lsn(cp->page);
+            t->bt_llsn = page_get_lsn(cp->common.page);
     } else
         t->bt_lpgno = PGNO_INVALID;
     /*
@@ -2584,8 +2576,8 @@ done: /*
      * so clear the deleted bit from the off-page duplicate cursor as well.
      */
     f_clear(&cp->flags, C_DELETED);
-    if (cp->opd != NULL) {
-        cp = (BTREE_CURSOR *)cp->opd->internal;
+    if (cp->common.opd != NULL) {
+        cp = (BTREE_CURSOR *)cp->common.opd->internal;
         f_clear(&cp->flags, C_DELETED);
     }
 
@@ -2601,7 +2593,7 @@ static int __bamc_writelock(DBC *dbc)
 
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
 
-    if (cp->lock_mode == DB_LOCK_WRITE)
+    if (cp->common.lock_mode == DB_LOCK_WRITE)
         return 0;
 
     /*
@@ -2694,11 +2686,11 @@ int __bamc_refresh(DBC *dbc)
      * known.  This is always the case for off page dup cursors.  Else,
      * pull it out of our internal information, unless this is a subdb.
      */
-    if (cp->root == PGNO_INVALID && t->bt_meta == PGNO_BASE_MD)
-        cp->root = t->bt_root;
+    if (cp->common.root == PGNO_INVALID && t->bt_meta == PGNO_BASE_MD)
+        cp->common.root = t->bt_root;
 
-    lock_init(&cp->lock);
-    cp->lock_mode = DB_LOCK_NG;
+    lock_init(&cp->common.lock);
+    cp->common.lock_mode = DB_LOCK_NG;
 
     if (cp->sp == NULL) {
         cp->sp = cp->stack;
@@ -2763,8 +2755,8 @@ int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
     BTREE_CURSOR *bcp = (BTREE_CURSOR *)dbc->internal;
     BTREE_CURSOR *obcp = (BTREE_CURSOR *)other_dbc->internal;
 
-    DB_ASSERT(env, bcp->pgno == obcp->pgno);
-    DB_ASSERT(env, bcp->indx == obcp->indx);
+    DB_ASSERT(env, bcp->common.pgno == obcp->common.pgno);
+    DB_ASSERT(env, bcp->common.indx == obcp->common.indx);
 
     /* Check to see if both cursors have the same deleted flag. */
     *result = ((f_isset(bcp->flags, C_DELETED)) == f_isset(obcp->flags, C_DELETED)) ? 0 : 1;
@@ -2789,12 +2781,12 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
      * duplicates tree.  We don't have to acquire any new locks, we have
      * to have a read lock to even get here.
      */
-    if (cp->opd == NULL) {
+    if (cp->common.opd == NULL) {
         /*
          * On-page duplicates, get the page and count.
          */
-        DB_ASSERT(dbp->env, cp->page == NULL);
-        ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+        DB_ASSERT(dbp->env, cp->common.page == NULL);
+        ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &cp->common.page);
         if (ret != 0)
             return ret;
 
@@ -2802,11 +2794,11 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
          * Move back to the beginning of the set of duplicates and
          * then count forward.
          */
-        for (indx = cp->indx;; indx -= P_INDX)
+        for (indx = cp->common.indx;; indx -= P_INDX)
             if (indx == 0 || !IS_DUPLICATE(dbc, indx, indx - P_INDX))
                 break;
-        for (recno = 0, top = page_get_entries(cp->page) - P_INDX;; indx += P_INDX) {
-            if (!IS_DELETED(dbp, cp->page, indx))
+        for (recno = 0, top = page_get_entries(cp->common.page) - P_INDX;; indx += P_INDX) {
+            if (!IS_DELETED(dbp, cp->common.page, indx))
                 ++recno;
             if (indx == top || !IS_DUPLICATE(dbc, indx, indx + P_INDX))
                 break;
@@ -2816,8 +2808,8 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
          * Off-page duplicates tree, get the root page of the off-page
          * duplicate tree.
          */
-        ret = __memp_fget(mpf, &cp->opd->internal->root, dbc->thread_info, dbc->txn, 0,
-                               &cp->page);
+        ret = __memp_fget(mpf, &cp->common.opd->internal->root, dbc->thread_info, dbc->txn, 0,
+                               &cp->common.page);
         if (ret != 0)
             return ret;
 
@@ -2830,21 +2822,21 @@ int __bamc_count(DBC *dbc, db_recno_t *recnop)
          * If the page is a leaf page for sorted duplicates, there may
          * be cursors on the page marking deleted items -- count.
          */
-        if (page_get_type(cp->page) == P_LDUP)
-            for (recno = 0, indx = 0, top = page_get_entries(cp->page) - O_INDX;; indx += O_INDX) {
-                if (!IS_DELETED(dbp, cp->page, indx))
+        if (page_get_type(cp->common.page) == P_LDUP)
+            for (recno = 0, indx = 0, top = page_get_entries(cp->common.page) - O_INDX;; indx += O_INDX) {
+                if (!IS_DELETED(dbp, cp->common.page, indx))
                     ++recno;
                 if (indx == top)
                     break;
             }
         else
-            recno = re_nrec(cp->page);
+            recno = re_nrec(cp->common.page);
     }
 
     *recnop = recno;
 
-    ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority);
-    cp->page = NULL;
+    ret = __memp_fput(mpf, dbc->thread_info, cp->common.page, dbc->priority);
+    cp->common.page = NULL;
 
     return ret;
 }
@@ -2907,12 +2899,12 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
 
     DB *dbp = dbc->dbp;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
-    DBC *opd = cp->opd;
+    DBC *opd = cp->common.opd;
 
     if (opd == NULL) {
         if ((ret = __dbc_newopd(dbc, pgno, NULL, &opd)) != 0)
             return ret;
-        cp->opd = opd;
+        cp->common.opd = opd;
         if ((ret = opd->am_get(opd, &key, &data, DB_FIRST, NULL)) != 0)
             goto close_opd;
     }
@@ -2929,15 +2921,15 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
      */
     np = dp = *dpp;
     first = 1;
-    indx = cp->indx;
+    indx = cp->common.indx;
 
     do {
         /* Fetch the current record.  No initial move. */
         ret = __bamc_next(opd, 0, 0);
         if (ret != 0)
             break;
-        pg = cp->page;
-        indx = cp->indx;
+        pg = cp->common.page;
+        indx = cp->common.indx;
         inp = p_inp(dbp, pg);
         /* We need to copy the page to the buffer. */
         need_pg = 1;
@@ -3014,7 +3006,7 @@ contin:
         } while (indx < page_get_entries(pg));
         if (no_dup)
             break;
-        cp->indx = indx;
+        cp->common.indx = indx;
 
     } while (ret == 0);
 
@@ -3032,7 +3024,7 @@ contin:
             if (--cp->recno == 0)
                 goto close_opd;
         } else if (indx != 0)
-            cp->indx--;
+            cp->common.indx--;
         else {
             t_ret = __bamc_prev(opd);
             if (t_ret == DB_NOTFOUND)
@@ -3041,7 +3033,7 @@ contin:
                 ret = t_ret;
         }
     } else if (keyoff == NULL && ret == DB_NOTFOUND) {
-        cp->indx--;
+        cp->common.indx--;
         if (opd->dbtype == DB_RECNO)
             --cp->recno;
     } else if (indx == 0 || ret == DB_NOTFOUND) {
@@ -3050,7 +3042,7 @@ close_opd:
             ret = 0;
         if ((t_ret = __dbc_close(opd)) != 0 && ret == 0)
             ret = t_ret;
-        ((BTREE_CURSOR *)dbc->internal)->opd = NULL;
+        ((BTREE_CURSOR *)dbc->internal)->common.opd = NULL;
     }
     if (ret == DB_NOTFOUND)
         ret = 0;
@@ -3079,16 +3071,16 @@ int __bamc_rget(DBC *dbc, DBT *data)
      * Get a copy of the key.
      * Release the page, making sure we don't release it twice.
      */
-    ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, 0, &cp->page);
+    ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &cp->common.page);
     if (ret != 0)
         return ret;
     memset(&dbt, 0, sizeof(DBT));
-    ret = __db_ret(dbc, cp->page, cp->indx, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
+    ret = __db_ret(dbc, cp->common.page, cp->common.indx, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
     if (ret !=
         0)
         goto err;
-    ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority);
-    cp->page = NULL;
+    ret = __memp_fput(mpf, dbc->thread_info, cp->common.page, dbc->priority);
+    cp->common.page = NULL;
     if (ret != 0)
         return ret;
 

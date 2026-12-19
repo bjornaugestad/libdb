@@ -55,12 +55,12 @@ static int __heapc_split(DBC *, DBT *, DBT *, int);
 #define ACQUIRE_CUR(dbc, mode, p, flags, mflags, ret)                                              \
     do {                                                                                           \
         HEAP_CURSOR *__cp = (HEAP_CURSOR *)(dbc)->internal;                                        \
-        if (p != __cp->pgno)                                                                       \
-            __cp->pgno = PGNO_INVALID;                                                             \
-        ACQUIRE(dbc, mode, p, __cp->lock, p, __cp->page, flags, mflags, ret);                      \
+        if (p != __cp->common.pgno)                                                             \
+            __cp->common.pgno = PGNO_INVALID;                                                   \
+        ACQUIRE(dbc, mode, p, __cp->common.lock, p, __cp->common.page, flags, mflags, ret);     \
         if ((ret) == 0) {                                                                          \
-            __cp->pgno = p;                                                                        \
-            __cp->lock_mode = (mode);                                                              \
+            __cp->common.pgno = p;                                                              \
+            __cp->common.lock_mode = (mode);                                                    \
         }                                                                                          \
     } while (0)
 
@@ -174,9 +174,9 @@ static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
     is_key = flags_isset(flags, DB_MULTIPLE_KEY) ? 1 : 0;
 
 next_pg:
-    rid.indx = cp->indx;
-    rid.pgno = cp->pgno;
-    pg = cp->page;
+    rid.indx = cp->common.indx;
+    rid.pgno = cp->common.pgno;
+    pg = cp->common.page;
 
     /*
      * Write records to the buffer, in the format needed by the DB_MULTIPLE
@@ -236,8 +236,8 @@ next_pg:
             sdata.size = sdata.ulen = shdr->tsize;
             sdata.flags = DB_DBT_USERMEM;
             /* gsplit expects the cursor to be positioned. */
-            cp->pgno = rid.pgno;
-            cp->indx = rid.indx;
+            cp->common.pgno = rid.pgno;
+            cp->common.indx = rid.indx;
             if ((ret = __heapc_gsplit(dbc, &sdata, NULL, NULL)) != 0)
                 return ret;
         } else {
@@ -264,15 +264,15 @@ next_pg:
         rid.pgno++;
         ACQUIRE_CUR(dbc, lock_type, rid.pgno, 0, 0, ret);
         if (ret == 0) {
-            cp->indx = 0;
+            cp->common.indx = 0;
             goto next_pg;
         } else if (ret != DB_PAGE_NOTFOUND)
             return ret;
     }
 
     DB_ASSERT(dbp->env, (ret == 0 || ret == DB_PAGE_NOTFOUND));
-    cp->indx = prev_rid.indx;
-    cp->pgno = prev_rid.pgno;
+    cp->common.indx = prev_rid.indx;
+    cp->common.pgno = prev_rid.pgno;
 
     *offp = -1;
 
@@ -288,9 +288,9 @@ static int __heapc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
     int ret = 0;
 
     /* Release the page/lock held by the cursor. */
-    DISCARD(dbc, cp->page, cp->lock, 1, ret);
-    if (ret == 0 && !lock_isset(&cp->lock))
-        cp->lock_mode = DB_LOCK_NG;
+    DISCARD(dbc, cp->common.page, cp->common.lock, 1, ret);
+    if (ret == 0 && !lock_isset(&cp->common.lock))
+        cp->common.lock_mode = DB_LOCK_NG;
 
     return ret;
 }
@@ -314,27 +314,27 @@ static int __heapc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
      * We need to be able to reset the cursor after deleting a record split
      * across multiple pages.
      */
-    orig_rid.pgno = cp->pgno;
-    orig_rid.indx = cp->indx;
+    orig_rid.pgno = cp->common.pgno;
+    orig_rid.indx = cp->common.indx;
 
     /*
      * This code is always called with a page lock but no page.
      */
-    DB_ASSERT(dbp->env, cp->page == NULL);
+    DB_ASSERT(dbp->env, cp->common.page == NULL);
 
     /* We have a read lock, but need a write lock. */
 start:
     if (STD_LOCKING(dbc) &&
-        (ret = __db_lget(dbc, LCK_COUPLE, cp->pgno, DB_LOCK_WRITE, 0, &cp->lock)) != 0)
+        (ret = __db_lget(dbc, LCK_COUPLE, cp->common.pgno, DB_LOCK_WRITE, 0, &cp->common.lock)) != 0)
         return ret;
 
-    if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
-                           &cp->page)) != 0)
+    if ((ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
+                           &cp->common.page)) != 0)
         return ret;
 
-    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), oldspacebits);
+    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->common.page), oldspacebits);
 
-    hdr = (HEAPHDR *)p_entry(dbp, cp->page, cp->indx);
+    hdr = (HEAPHDR *)p_entry(dbp, cp->common.page, cp->common.indx);
     data_size = DB_ALIGN(hdr->size, sizeof(uint32_t));
     size = data_size + HEAP_HDRSIZE(hdr);
     if (size < sizeof(HEAPSPLITHDR))
@@ -353,14 +353,14 @@ start:
         hdr_dbt.size = HEAP_HDRSIZE(hdr);
         log_dbt.data = (uint8_t *)hdr + hdr_dbt.size;
         log_dbt.size = data_size;
-        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_REM_HEAP, cp->pgno,
-                                     (uint32_t)cp->indx, size, &hdr_dbt, &log_dbt,
-                                     page_lsn_ref(cp->page))) != 0)
+        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_REM_HEAP, cp->common.pgno,
+                                     (uint32_t)cp->common.indx, size, &hdr_dbt, &log_dbt,
+                                     page_lsn_ref(cp->common.page))) != 0)
             goto err;
     } else
-        lsn_set_not_logged(page_lsn_ref(cp->page));
+        lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
-    ret = __heap_ditem(dbc, cp->page, cp->indx, size);
+    ret = __heap_ditem(dbc, cp->common.page, cp->common.indx, size);
     if (ret != 0)
         goto err;
 
@@ -369,11 +369,11 @@ start:
      * the current region, giving us a chance to reuse the newly available
      * space on the next insert.
      */
-    region_pgno = HEAP_REGION_PGNO(dbp, cp->pgno);
+    region_pgno = HEAP_REGION_PGNO(dbp, cp->common.pgno);
     if (region_pgno < h->curregion)
         h->curregion = region_pgno;
 
-    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), spacebits);
+    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->common.page), spacebits);
 
     if (spacebits != oldspacebits) {
         /*
@@ -384,7 +384,7 @@ start:
         if ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY,
                                &rpage)) != 0)
             goto err;
-        heap_page_setspace(dbp, rpage, cp->pgno - region_pgno - 1, spacebits);
+        heap_page_setspace(dbp, rpage, cp->common.pgno - region_pgno - 1, spacebits);
     }
 
 err:
@@ -394,19 +394,19 @@ err:
         ret = t_ret;
     rpage = NULL;
 
-    if ((t_ret = __memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority)) != 0 && ret == 0)
+    if ((t_ret = __memp_fput(mpf, dbc->thread_info, cp->common.page, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
 
-    cp->page = NULL;
+    cp->common.page = NULL;
 
     if (ret == 0 && next_rid.pgno != PGNO_INVALID) {
-        cp->pgno = next_rid.pgno;
-        cp->indx = next_rid.indx;
+        cp->common.pgno = next_rid.pgno;
+        cp->common.indx = next_rid.indx;
         goto start;
     }
 
-    cp->pgno = orig_rid.pgno;
-    cp->indx = orig_rid.indx;
+    cp->common.pgno = orig_rid.pgno;
+    cp->common.indx = orig_rid.indx;
 
     return ret;
 }
@@ -519,19 +519,19 @@ static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
          * has asked for a write lock.  Ensure page and record
          * exist still.
          */
-        ACQUIRE_CUR(dbc, lock_type, cp->pgno, 0, 0, ret);
+        ACQUIRE_CUR(dbc, lock_type, cp->common.pgno, 0, 0, ret);
         if (ret != 0) {
             if (ret == DB_PAGE_NOTFOUND)
                 ret = DB_NOTFOUND;
             goto err;
         }
 
-        if (HEAP_OFFSETTBL(dbp, cp->page)[cp->indx] == 0) {
+        if (HEAP_OFFSETTBL(dbp, cp->common.page)[cp->common.indx] == 0) {
             ret = DB_NOTFOUND;
             goto err;
         }
-        dpage = (HEAPPG *)cp->page;
-        hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, cp->indx);
+        dpage = (HEAPPG *)cp->common.page;
+        hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, cp->common.indx);
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT) && !f8_isset((hdr)->flags, HEAP_RECFIRST)) {
             ret = DB_NOTFOUND;
             goto err;
@@ -556,7 +556,7 @@ first:
                     ret = DB_NOTFOUND;
                 goto err;
             }
-            dpage = (HEAPPG *)cp->page;
+            dpage = (HEAPPG *)cp->common.page;
             /*
              * The page needs to be a data page with entries on
              * it.  If page is good, loop through the offset table
@@ -570,8 +570,8 @@ first:
                     hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                         found = TRUE;
-                        cp->pgno = pgno;
-                        cp->indx = indx;
+                        cp->common.pgno = pgno;
+                        cp->common.indx = indx;
                         break;
                     }
                 }
@@ -615,7 +615,7 @@ last:
             ACQUIRE_CUR(dbc, lock_type, pgno, 0, 0, ret);
             if (ret != 0)
                 goto err;
-            dpage = (HEAPPG *)cp->page;
+            dpage = (HEAPPG *)cp->common.page;
             /*
              * The page needs to be a data page with entries on
              * it.  If page is good, search backwards until the a
@@ -629,8 +629,8 @@ last:
                     hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                     if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                         found = TRUE;
-                        cp->pgno = pgno;
-                        cp->indx = indx;
+                        cp->common.pgno = pgno;
+                        cp->common.indx = indx;
                         break;
                     }
                 }
@@ -650,18 +650,18 @@ last:
          * Acquire the current page with the lock we have already,
          * unless user has asked for a write lock.
          */
-        ACQUIRE_CUR(dbc, lock_type, cp->pgno, 0, 0, ret);
+        ACQUIRE_CUR(dbc, lock_type, cp->common.pgno, 0, 0, ret);
         if (ret != 0)
             goto err;
-        dpage = (HEAPPG *)cp->page;
+        dpage = (HEAPPG *)cp->common.page;
 
         /* At end of current page, must get next page */
-        if (cp->indx >= HEAP_HIGHINDX(dpage))
+        if (cp->common.indx >= HEAP_HIGHINDX(dpage))
             getpage = TRUE;
 
         while (!found) {
             if (getpage) {
-                pgno = cp->pgno + 1;
+                pgno = cp->common.pgno + 1;
 
                 /* Put current page/lock and get next one */
                 ACQUIRE_CUR(dbc, lock_type, pgno, 0, 0, ret);
@@ -671,7 +671,7 @@ last:
                         ret = DB_NOTFOUND;
                     goto err;
                 }
-                dpage = (HEAPPG *)cp->page;
+                dpage = (HEAPPG *)cp->common.page;
 
                 /*
                  * If page is a spam page or its a data
@@ -681,7 +681,7 @@ last:
                     continue;
 
                 /* When searching, indx gets bumped to 0 */
-                cp->indx = -1;
+                cp->common.indx = -1;
                 getpage = FALSE;
             }
 
@@ -692,14 +692,14 @@ last:
              * record. HEAP_HIGHINDX always points to highest filled
              * entry on page.
              */
-            cp->indx++;
-            for (indx = cp->indx; indx <= HEAP_HIGHINDX(dpage); indx++) {
+            cp->common.indx++;
+            for (indx = cp->common.indx; indx <= HEAP_HIGHINDX(dpage); indx++) {
                 if (heap_page_offsettbl(dbp, dpage)[indx] == 0)
                     continue;
                 hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                 if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                     found = TRUE;
-                    cp->indx = indx;
+                    cp->common.indx = indx;
                     break;
                 }
             }
@@ -719,10 +719,10 @@ last:
          * Acquire the current page with the lock we have already,
          * unless user has asked for a write lock.
          */
-        ACQUIRE_CUR(dbc, lock_type, cp->pgno, 0, 0, ret);
+        ACQUIRE_CUR(dbc, lock_type, cp->common.pgno, 0, 0, ret);
         if (ret != 0)
             goto err;
-        dpage = (HEAPPG *)cp->page;
+        dpage = (HEAPPG *)cp->common.page;
 
         /*
          * Loop through indexes and find first used slot.  Check if
@@ -734,8 +734,8 @@ last:
             ;
 
         /* At the beginning of current page, must get new page */
-        if (cp->indx == 0 || cp->indx <= f_indx) {
-            if (cp->pgno == FIRST_HEAP_DPAGE) {
+        if (cp->common.indx == 0 || cp->common.indx <= f_indx) {
+            if (cp->common.pgno == FIRST_HEAP_DPAGE) {
                 ret = DB_NOTFOUND;
                 goto err;
             }
@@ -744,7 +744,7 @@ last:
 
         while (!found) {
             if (getpage) {
-                pgno = cp->pgno - 1;
+                pgno = cp->common.pgno - 1;
                 /* Do not go past first page */
                 if (pgno < FIRST_HEAP_DPAGE) {
                     ret = DB_NOTFOUND;
@@ -755,7 +755,7 @@ last:
                 if (ret != 0)
                     goto err;
 
-                dpage = (HEAPPG *)cp->page;
+                dpage = (HEAPPG *)cp->common.page;
 
                 /*
                  * If page is a spam page or its a data
@@ -765,7 +765,7 @@ last:
                     continue;
 
                 /* When search, this gets bumped to high indx */
-                cp->indx = HEAP_HIGHINDX(dpage) + 1;
+                cp->common.indx = HEAP_HIGHINDX(dpage) + 1;
                 getpage = FALSE;
             }
 
@@ -773,14 +773,14 @@ last:
              * Decrement index and loop through the offset table
              * finding previous nonzero entry.
              */
-            cp->indx--;
-            for (indx = cp->indx; indx >= 0; indx--) {
+            cp->common.indx--;
+            for (indx = cp->common.indx; indx >= 0; indx--) {
                 if (heap_page_offsettbl(dbp, dpage)[indx] == 0)
                     continue;
                 hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
                 if (!f8_isset((hdr)->flags, HEAP_RECSPLIT) || f8_isset((hdr)->flags, HEAP_RECFIRST)) {
                     found = TRUE;
-                    cp->indx = indx;
+                    cp->common.indx = indx;
                     break;
                 }
             }
@@ -811,23 +811,23 @@ last:
                 ret = DB_NOTFOUND;
             goto err;
         }
-        dpage = (HEAPPG *)cp->page;
+        dpage = (HEAPPG *)cp->common.page;
 
         /* validate requested index, throw error if not in range */
         if ((indx > HEAP_HIGHINDX(dpage)) || (heap_page_offsettbl(dbp, dpage)[indx] == 0)) {
-            DISCARD(dbc, cp->page, cp->lock, 0, ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 0, ret);
             ret = DB_NOTFOUND;
             goto err;
         }
         hdr = (HEAPHDR *)heap_page_entry(dbp, dpage, indx);
         if (f8_isset((hdr)->flags, HEAP_RECSPLIT) && !f8_isset((hdr)->flags, HEAP_RECFIRST)) {
-            DISCARD(dbc, cp->page, cp->lock, 0, ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 0, ret);
             ret = DB_NOTFOUND;
             goto err;
         }
 
-        cp->pgno = pgno;
-        cp->indx = indx;
+        cp->common.pgno = pgno;
+        cp->common.indx = indx;
 
         if (flags == DB_GET_BOTH || flags == DB_GET_BOTH_RANGE) {
             memset(&tmp_val, 0, sizeof(DBT));
@@ -863,8 +863,8 @@ last:
 err:
     if (ret == 0) {
         if (key != NULL) {
-            rid.pgno = cp->pgno;
-            rid.indx = cp->indx;
+            rid.pgno = cp->common.pgno;
+            rid.indx = cp->common.indx;
             ret = __db_retcopy(dbp->env, key, &rid, DB_HEAP_RID_SZ, &dbc->rkey->data,
                                &dbc->rkey->ulen);
             f_set(&key->flags, DB_DBT_ISSET);
@@ -875,8 +875,8 @@ err:
             (void)__memp_fput(mpf, dbc->thread_info, meta, dbc->priority);
         if (lock_isset(&meta_lock))
             (void)__LPUT(dbc, meta_lock);
-        if (lock_isset(&cp->lock))
-            (void)__LPUT(dbc, cp->lock);
+        if (lock_isset(&cp->common.lock))
+            (void)__LPUT(dbc, cp->common.lock);
     }
     DB_ASSERT(dbp->env, ret != DB_PAGE_NOTFOUND);
     return ret;
@@ -900,7 +900,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
 
     DB *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
-    HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
+    HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
     memset(&hdr_dbt, 0, sizeof(DBT));
     memset(&log_dbt, 0, sizeof(DBT));
     buf = NULL;
@@ -1052,13 +1052,13 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
             hdr_dbt.size = HEAP_HDRSIZE(old_hdr);
             log_dbt.data = (uint8_t *)old_hdr + hdr_dbt.size;
             log_dbt.size = DB_ALIGN(old_hdr->size, sizeof(uint32_t));
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_REM_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, old_size, &hdr_dbt, &log_dbt,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_REM_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, old_size, &hdr_dbt, &log_dbt,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
-        ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
+        ret = __heap_ditem(dbc, cp->common.page, cp->common.indx, old_size);
         if (ret != 0)
             goto err;
 
@@ -1078,8 +1078,8 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
             if (ret != 0)
                 goto err;
 
-            cp->indx = last_rid.indx;
-            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
+            cp->common.indx = last_rid.indx;
+            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
 
             if (DBC_LOGGING(dbc)) {
                 old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
@@ -1087,25 +1087,25 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
                 hdr_dbt.size = HEAP_HDRSIZE(old_hdr);
                 log_dbt.data = (uint8_t *)old_hdr + hdr_dbt.size;
                 log_dbt.size = DB_ALIGN(old_hdr->size, sizeof(uint32_t));
-                if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_REM_HEAP,
-                                             cp->pgno, (uint32_t)cp->indx, old_size, &hdr_dbt,
-                                             &log_dbt, page_lsn_ref(cp->page))) != 0)
+                if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_REM_HEAP,
+                                             cp->common.pgno, (uint32_t)cp->common.indx, old_size, &hdr_dbt,
+                                             &log_dbt, page_lsn_ref(cp->common.page))) != 0)
                     goto err;
             } else
-                lsn_set_not_logged(page_lsn_ref(cp->page));
+                lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
             ((HEAPSPLITHDR *)old_hdr)->nextpg = next_rid.pgno;
             ((HEAPSPLITHDR *)old_hdr)->nextindx = next_rid.indx;
 
             if (DBC_LOGGING(dbc)) {
-                if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP,
-                                             cp->pgno, (uint32_t)cp->indx, old_size, &hdr_dbt,
-                                             &log_dbt, page_lsn_ref(cp->page))) != 0)
+                if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP,
+                                             cp->common.pgno, (uint32_t)cp->common.indx, old_size, &hdr_dbt,
+                                             &log_dbt, page_lsn_ref(cp->common.page))) != 0)
                     goto err;
             } else
-                lsn_set_not_logged(page_lsn_ref(cp->page));
+                lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
-            DISCARD(dbc, cp->page, cp->lock, 1, ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 1, ret);
 
             goto next_pg;
         }
@@ -1126,8 +1126,8 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
          * account for that. It needs to be enough to at least fit the
          * split header.
          */
-        size = HEAP_FREESPACE(dbp, cp->page);
-        if (page_get_entries(cp->page) == 0 || cp->indx > HEAP_HIGHINDX(cp->page))
+        size = HEAP_FREESPACE(dbp, cp->common.page);
+        if (page_get_entries(cp->common.page) == 0 || cp->common.indx > HEAP_HIGHINDX(cp->common.page))
             size -= sizeof(db_indx_t);
         /* Round down to a multiple of 4. */
         size = DB_ALIGN(size - sizeof(uint32_t) + 1, sizeof(uint32_t));
@@ -1157,13 +1157,13 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
         hdr_dbt.size = sizeof(HEAPSPLITHDR);
         /* Log the write. */
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, size, &hdr_dbt, &t_data,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, size, &hdr_dbt, &t_data,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
-        ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data);
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
+        ret = __heap_pitem(dbc, (PAGE *)cp->common.page, cp->common.indx, size, &hdr_dbt, &t_data);
         if (ret != 0)
             goto err;
 
@@ -1184,20 +1184,20 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
          * piece and we add data to the end of the record.
          */
 next_pg:
-        last_rid.pgno = cp->pgno;
-        last_rid.indx = cp->indx;
+        last_rid.pgno = cp->common.pgno;
+        last_rid.indx = cp->common.indx;
         /* Get the next page, if any. */
         if (next_rid.pgno != PGNO_INVALID) {
             ACQUIRE_CUR(dbc, DB_LOCK_WRITE, next_rid.pgno, 0, DB_MPOOL_DIRTY, ret);
             if (ret != 0)
                 goto err;
-            cp->indx = next_rid.indx;
-            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
-            DB_ASSERT(dbp->env, HEAP_HIGHINDX(cp->page) <= cp->indx);
+            cp->common.indx = next_rid.indx;
+            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
+            DB_ASSERT(dbp->env, HEAP_HIGHINDX(cp->common.page) <= cp->common.indx);
             DB_ASSERT(dbp->env, f8_isset((old_hdr)->flags, HEAP_RECSPLIT));
         } else {
             /* Discard the page and drop the lock, txn-ally. */
-            DISCARD(dbc, cp->page, cp->lock, 1, ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 1, ret);
             if (ret != 0)
                 goto err;
             break;
@@ -1227,8 +1227,8 @@ next_pg:
         if (ret != 0)
             goto err;
 
-        cp->indx = last_rid.indx;
-        old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
+        cp->common.indx = last_rid.indx;
+        old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
 
         if (DBC_LOGGING(dbc)) {
             old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
@@ -1236,25 +1236,25 @@ next_pg:
             hdr_dbt.size = HEAP_HDRSIZE(old_hdr);
             log_dbt.data = (uint8_t *)old_hdr + hdr_dbt.size;
             log_dbt.size = DB_ALIGN(old_hdr->size, sizeof(uint32_t));
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_REM_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, old_size, &hdr_dbt, &log_dbt,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_REM_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, old_size, &hdr_dbt, &log_dbt,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
         ((HEAPSPLITHDR *)old_hdr)->nextpg = next_rid.pgno;
         ((HEAPSPLITHDR *)old_hdr)->nextindx = next_rid.indx;
 
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, old_size, &hdr_dbt, &log_dbt,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, old_size, &hdr_dbt, &log_dbt,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
-        DISCARD(dbc, cp->page, cp->lock, 1, ret);
+        DISCARD(dbc, cp->common.page, cp->common.lock, 1, ret);
     }
 
 err:
@@ -1278,7 +1278,7 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
 
     DB *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
-    HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
+    HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
     memset(&hdr_dbt, 0, sizeof(DBT));
     memset(&log_dbt, 0, sizeof(DBT));
 
@@ -1317,13 +1317,13 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
             hdr_dbt.size = HEAP_HDRSIZE(old_hdr);
             log_dbt.data = (uint8_t *)old_hdr + hdr_dbt.size;
             log_dbt.size = DB_ALIGN(old_hdr->size, sizeof(uint32_t));
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_REM_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, old_size, &hdr_dbt, &log_dbt,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_REM_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, old_size, &hdr_dbt, &log_dbt,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
-        ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
+        ret = __heap_ditem(dbc, cp->common.page, cp->common.indx, old_size);
         if (ret != 0)
             goto err;
 
@@ -1346,8 +1346,8 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
          * account for that.It needs to be enough to at least fit the
          * split header.
          */
-        size = HEAP_FREESPACE(dbp, cp->page);
-        if (page_get_entries(cp->page) == 0 || cp->indx > HEAP_HIGHINDX(cp->page))
+        size = HEAP_FREESPACE(dbp, cp->common.page);
+        if (page_get_entries(cp->common.page) == 0 || cp->common.indx > HEAP_HIGHINDX(cp->common.page))
             size -= sizeof(db_indx_t);
         /* Round down to a multiple of 4. */
         size = DB_ALIGN(size - sizeof(uint32_t) + 1, sizeof(uint32_t));
@@ -1371,13 +1371,13 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
         hdr_dbt.size = sizeof(HEAPSPLITHDR);
         /* Log the write. */
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, size, &hdr_dbt, &t_data,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, size, &hdr_dbt, &t_data,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
-        ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, size, &hdr_dbt, &t_data);
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
+        ret = __heap_pitem(dbc, (PAGE *)cp->common.page, cp->common.indx, size, &hdr_dbt, &t_data);
         if (ret != 0)
             goto err;
 
@@ -1390,17 +1390,17 @@ next_pg:
             ACQUIRE_CUR(dbc, DB_LOCK_WRITE, next_rid.pgno, 0, DB_MPOOL_DIRTY, ret);
             if (ret != 0)
                 goto err;
-            cp->indx = next_rid.indx;
-            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
+            cp->common.indx = next_rid.indx;
+            old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
         } else {
             /*
              * Remember the final piece's RID, we may need to update
              * the header after writing the rest of the record.
              */
-            last_rid.pgno = cp->pgno;
-            last_rid.indx = cp->indx;
+            last_rid.pgno = cp->common.pgno;
+            last_rid.indx = cp->common.indx;
             /* Discard the page and drop the lock, txn-ally. */
-            DISCARD(dbc, cp->page, cp->lock, 1, ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 1, ret);
             if (ret != 0)
                 goto err;
             break;
@@ -1430,8 +1430,8 @@ next_pg:
         if (ret != 0)
             goto err;
 
-        cp->indx = last_rid.indx;
-        old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
+        cp->common.indx = last_rid.indx;
+        old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
 
         if (DBC_LOGGING(dbc)) {
             old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
@@ -1439,25 +1439,25 @@ next_pg:
             hdr_dbt.size = HEAP_HDRSIZE(old_hdr);
             log_dbt.data = (uint8_t *)old_hdr + hdr_dbt.size;
             log_dbt.size = DB_ALIGN(old_hdr->size, sizeof(uint32_t));
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_REM_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, old_size, &hdr_dbt, &log_dbt,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_REM_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, old_size, &hdr_dbt, &log_dbt,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
         ((HEAPSPLITHDR *)old_hdr)->nextpg = next_rid.pgno;
         ((HEAPSPLITHDR *)old_hdr)->nextindx = next_rid.indx;
 
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP, cp->pgno,
-                                         (uint32_t)cp->indx, old_size, &hdr_dbt, &log_dbt,
-                                         page_lsn_ref(cp->page))) != 0)
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP, cp->common.pgno,
+                                         (uint32_t)cp->common.indx, old_size, &hdr_dbt, &log_dbt,
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
-        DISCARD(dbc, cp->page, cp->lock, 1, ret);
+        DISCARD(dbc, cp->common.page, cp->common.lock, 1, ret);
     }
 
 err:
@@ -1497,22 +1497,22 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
             return ret;
         else if (flags == DB_NOOVERWRITE)
             return DB_KEYEXIST;
-        ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        ret = __memp_dirty(mpf, &cp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
         if (ret != 0)
             return ret;
     } else {
         /* We have a read lock, but need a write lock. */
-        if (STD_LOCKING(dbc) && cp->lock_mode != DB_LOCK_WRITE &&
-            (ret = __db_lget(dbc, LCK_COUPLE, cp->pgno, DB_LOCK_WRITE, 0, &cp->lock)) != 0)
+        if (STD_LOCKING(dbc) && cp->common.lock_mode != DB_LOCK_WRITE &&
+            (ret = __db_lget(dbc, LCK_COUPLE, cp->common.pgno, DB_LOCK_WRITE, 0, &cp->common.lock)) != 0)
             return ret;
 
-        if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
-                               &cp->page)) != 0)
+        if ((ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY,
+                               &cp->common.page)) != 0)
             return ret;
     }
 
     /* We've got the page locked and stored in cp->page. */
-    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), oldspace);
+    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->common.page), oldspace);
 
     /*
      * Figure out the spacing issue.  There is a very rare corner case where
@@ -1523,7 +1523,7 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
      * hdr->size is the size of the stored data, it doesn't include any
      * padding.
      */
-    old_hdr = (HEAPHDR *)(p_entry(dbp, cp->page, cp->indx));
+    old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
     /* Need data.size + header size, 4-byte aligned. */
     old_size = DB_ALIGN(old_hdr->size + HEAP_HDRSIZE(old_hdr), sizeof(uint32_t));
     if (old_size < sizeof(HEAPSPLITHDR))
@@ -1552,7 +1552,7 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
 
     /* Check whether we actually have enough space on this page. */
     if (f8_isset((old_hdr)->flags, HEAP_RECSPLIT) ||
-        (new_size > old_size && new_size - old_size > HEAP_FREESPACE(dbp, cp->page))) {
+        (new_size > old_size && new_size - old_size > HEAP_FREESPACE(dbp, cp->common.page))) {
         /*
          * We've got to split the record, not enough room on the
          * page.  Splitting the record will remove old_size bytes and
@@ -1615,40 +1615,40 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
         hdr_dbt.size = HEAP_HDRSIZE(old_hdr);
         log_dbt.data = (uint8_t *)old_hdr + hdr_dbt.size;
         log_dbt.size = DB_ALIGN(old_hdr->size, sizeof(uint32_t));
-        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_REM_HEAP, cp->pgno,
-                                     (uint32_t)cp->indx, old_size, &hdr_dbt, &log_dbt,
-                                     page_lsn_ref(cp->page))) != 0)
+        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_REM_HEAP, cp->common.pgno,
+                                     (uint32_t)cp->common.indx, old_size, &hdr_dbt, &log_dbt,
+                                     page_lsn_ref(cp->common.page))) != 0)
             goto err;
         hdr_dbt.data = &hdr;
         hdr_dbt.size = HEAP_HDRSIZE(&hdr);
-        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP, cp->pgno,
-                                     (uint32_t)cp->indx, new_size, &hdr_dbt, &new_data,
-                                     page_lsn_ref(cp->page))) != 0)
+        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP, cp->common.pgno,
+                                     (uint32_t)cp->common.indx, new_size, &hdr_dbt, &new_data,
+                                     page_lsn_ref(cp->common.page))) != 0)
             goto err;
     } else
-        lsn_set_not_logged(page_lsn_ref(cp->page));
+        lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
-    ret = __heap_ditem(dbc, cp->page, cp->indx, old_size);
+    ret = __heap_ditem(dbc, cp->common.page, cp->common.indx, old_size);
     if (ret != 0)
         goto err;
     hdr_dbt.data = &hdr;
     hdr_dbt.size = HEAP_HDRSIZE(&hdr);
-    ret = __heap_pitem(dbc, (PAGE *)cp->page, cp->indx, new_size, &hdr_dbt, &new_data);
+    ret = __heap_pitem(dbc, (PAGE *)cp->common.page, cp->common.indx, new_size, &hdr_dbt, &new_data);
     if (ret != 0)
         goto err;
 
     /* Check whether we need to update the space bitmap. */
-    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), space);
+    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->common.page), space);
 
     if (space != oldspace) {
         /* Get the region page with an exclusive latch. */
-        region_pgno = HEAP_REGION_PGNO(dbp, cp->pgno);
+        region_pgno = HEAP_REGION_PGNO(dbp, cp->common.pgno);
 
         if ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY,
                                &rpage)) != 0)
             goto err;
 
-        HEAP_SETSPACE(dbp, rpage, cp->pgno - region_pgno - 1, space);
+        HEAP_SETSPACE(dbp, rpage, cp->common.pgno - region_pgno - 1, space);
     }
 
 err:
@@ -1659,8 +1659,8 @@ err:
     if (f_isset(data->flags, DB_DBT_PARTIAL))
         free(new_data.data);
 
-    if (ret != 0 && lock_isset(&cp->lock))
-        (void)__TLPUT(dbc, cp->lock);
+    if (ret != 0 && lock_isset(&cp->common.lock))
+        (void)__TLPUT(dbc, cp->common.lock);
 
     return ret;
 }
@@ -1790,7 +1790,7 @@ find:
     ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority);
     if (ret != 0) {
         /* Did not read the data page, so we can release its lock. */
-        DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
+        DISCARD(dbc, cp->common.page, cp->common.lock, 0, t_ret);
         goto err;
     }
     rpage = NULL;
@@ -1842,7 +1842,7 @@ next_region:
      * to mark it dirty.  If we don't have the page (or if the page is
      * empty) we need to create and initialize it.
      */
-    if (cp->pgno == PGNO_INVALID || page_get_pgno(cp->page) == PGNO_INVALID) {
+    if (cp->common.pgno == PGNO_INVALID || page_get_pgno(cp->common.page) == PGNO_INVALID) {
         /*
          * The data page needs to be created and the metadata page needs
          * to be updated.  Once we get the metadata page, we must not
@@ -1863,8 +1863,8 @@ next_region:
              * get truncated by another thread and we
              * will deadlock.
              */
-            p = cp->page != NULL;
-            DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
+            p = cp->common.page != NULL;
+            DISCARD(dbc, cp->common.page, cp->common.lock, 0, t_ret);
             if (t_ret != 0 || (ret != DB_LOCK_NOTGRANTED && ret != DB_LOCK_DEADLOCK))
                 goto pg_err;
             if ((ret = __db_lget(dbc, LCK_ALWAYS, meta_pgno, DB_LOCK_WRITE, 0, &meta_lock)) != 0)
@@ -1882,18 +1882,18 @@ next_region:
 pg_err:
                 if (p != 0) {
                     ACQUIRE_CUR(dbc, DB_LOCK_WRITE, data_pgno, 0, 0, t_ret);
-                    if (t_ret == 0 && page_get_pgno(cp->page) == PGNO_INVALID) {
-                        (void)__memp_fput(mpf, dbc->thread_info, cp->page, dbc->priority);
+                    if (t_ret == 0 && page_get_pgno(cp->common.page) == PGNO_INVALID) {
+                        (void)__memp_fput(mpf, dbc->thread_info, cp->common.page, dbc->priority);
                         (void)__memp_fget(mpf, &data_pgno, dbc->thread_info, dbc->txn,
-                                          DB_MPOOL_FREE, &cp->page);
+                                          DB_MPOOL_FREE, &cp->common.page);
                     }
-                    (void)__LPUT(dbc, cp->lock);
+                    (void)__LPUT(dbc, cp->common.lock);
                 }
                 (void)__LPUT(dbc, meta_lock);
                 goto err;
             }
             /* Check if we lost a race. */
-            if (page_get_pgno(cp->page) != PGNO_INVALID) {
+            if (page_get_pgno(cp->common.page) != PGNO_INVALID) {
                 if ((ret = __LPUT(dbc, meta_lock)) != 0)
                     goto err;
                 goto check;
@@ -1924,7 +1924,7 @@ pg_err:
              * (we haven't created the page yet) and find a new page
              * on a different region.
              */
-            DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 0, t_ret);
             goto find;
         } else
             ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority);
@@ -1958,22 +1958,22 @@ pg_err:
             goto meta_unlock;
 
         /* If the page doesn't actually exist we need to create it. */
-        if (cp->pgno == PGNO_INVALID) {
-            cp->pgno = data_pgno;
-            if ((ret = __memp_fget(mpf, &cp->pgno, dbc->thread_info, dbc->txn,
-                                   DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &cp->page)) != 0)
+        if (cp->common.pgno == PGNO_INVALID) {
+            cp->common.pgno = data_pgno;
+            if ((ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn,
+                                   DB_MPOOL_CREATE | DB_MPOOL_DIRTY, &cp->common.page)) != 0)
                 goto meta_unlock;
-            DB_ASSERT(dbp->env, cp->pgno == data_pgno);
-        } else if ((ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority,
+            DB_ASSERT(dbp->env, cp->common.pgno == data_pgno);
+        } else if ((ret = __memp_dirty(mpf, &cp->common.page, dbc->thread_info, dbc->txn, dbc->priority,
                                        0)) != 0) {
             /* Did not read the page, so we can release the lock. */
-            DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 0, t_ret);
             goto meta_unlock;
         }
 
         /* Now that we have the page we initialize it and we're done. */
-        page_init(cp->page, dbp->pgsize, cp->pgno, P_INVALID, P_INVALID, 0, P_HEAP);
-        page_set_lsn(cp->page, meta_lsn);
+        page_init(cp->common.page, dbp->pgsize, cp->common.pgno, P_INVALID, P_INVALID, 0, P_HEAP);
+        page_set_lsn(cp->common.page, meta_lsn);
 
 meta_unlock:
         if ((t_ret = __TLPUT(dbc, meta_lock)) != 0 && ret == 0)
@@ -1983,9 +1983,9 @@ meta_unlock:
     } else {
         /* Check whether we actually have enough space on this page. */
 check:
-        if (size + sizeof(db_indx_t) > HEAP_FREESPACE(dbp, cp->page)) {
+        if (size + sizeof(db_indx_t) > HEAP_FREESPACE(dbp, cp->common.page)) {
             /* Put back the page and lock, they were never used. */
-            DISCARD(dbc, cp->page, cp->lock, 0, ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 0, ret);
             if (ret != 0)
                 goto err;
 
@@ -1994,11 +1994,11 @@ check:
             goto find;
         }
 
-        ret = __memp_dirty(mpf, &cp->page, dbc->thread_info, dbc->txn, dbc->priority, 0);
+        ret = __memp_dirty(mpf, &cp->common.page, dbc->thread_info, dbc->txn, dbc->priority, 0);
         if (ret !=
             0) {
             /* Did not read the page, so we can release the lock. */
-            DISCARD(dbc, cp->page, cp->lock, 0, t_ret);
+            DISCARD(dbc, cp->common.page, cp->common.lock, 0, t_ret);
             goto err;
         }
     }
@@ -2047,7 +2047,7 @@ int __heap_append(DBC *dbc, DBT *key, DBT *data)
     if (ret != 0)
         goto err;
 
-    db_indx_t indx = HEAP_FREEINDX(cp->page);
+    db_indx_t indx = HEAP_FREEINDX(cp->common.page);
     memset(&hdr, 0, sizeof(HEAPHDR));
     hdr.size = data->size;
     if (f_isset(data->flags, DB_DBT_PARTIAL))
@@ -2057,32 +2057,32 @@ int __heap_append(DBC *dbc, DBT *key, DBT *data)
 
     /* Log the write. */
     if (DBC_LOGGING(dbc)) {
-        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP, cp->pgno,
-                                     (uint32_t)indx, data_size, &tmp_dbt, data, page_lsn_ref(cp->page))) !=
+        if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP, cp->common.pgno,
+                                     (uint32_t)indx, data_size, &tmp_dbt, data, page_lsn_ref(cp->common.page))) !=
             0)
             goto err;
     } else
-        lsn_set_not_logged(page_lsn_ref(cp->page));
+        lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
-    ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, data_size, &tmp_dbt, data);
+    ret = __heap_pitem(dbc, (PAGE *)cp->common.page, indx, data_size, &tmp_dbt, data);
     if (ret != 0)
         goto err;
 
-    rid.pgno = cp->pgno;
+    rid.pgno = cp->common.pgno;
     rid.indx = indx;
-    cp->indx = indx;
+    cp->common.indx = indx;
 
     /* Check whether we need to update the space bitmap. */
-    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), space);
+    HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->common.page), space);
 
     if (space != avail) {
         /* Get the region page with an exclusive latch. */
-        region_pgno = HEAP_REGION_PGNO(dbp, cp->pgno);
+        region_pgno = HEAP_REGION_PGNO(dbp, cp->common.pgno);
         if ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY,
                                &rpage)) != 0)
             goto err;
 
-        heap_page_setspace(dbp, rpage, cp->pgno - region_pgno - 1, space);
+        heap_page_setspace(dbp, rpage, cp->common.pgno - region_pgno - 1, space);
     }
 
 err:
@@ -2091,8 +2091,8 @@ err:
         ret == 0)
         ret = t_ret;
 
-    if (cp->page != NULL) {
-        DISCARD(dbc, cp->page, cp->lock, 1, t_ret);
+    if (cp->common.page != NULL) {
+        DISCARD(dbc, cp->common.page, cp->common.lock, 1, t_ret);
         if (ret == 0)
             ret = t_ret;
     }
@@ -2175,8 +2175,8 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
              * Figure out how much room is on the page.  If we will
              * have to expand the offset table, account for that.
              */
-            size = HEAP_FREESPACE(dbp, cp->page);
-            if (page_get_entries(cp->page) == 0 || HEAP_FREEINDX(cp->page) > HEAP_HIGHINDX(cp->page))
+            size = HEAP_FREESPACE(dbp, cp->common.page);
+            if (page_get_entries(cp->common.page) == 0 || HEAP_FREEINDX(cp->common.page) > HEAP_HIGHINDX(cp->common.page))
                 size -= sizeof(db_indx_t);
             /* Round down to a multiple of 4. */
             size = DB_ALIGN(size - sizeof(uint32_t) + 1, sizeof(uint32_t));
@@ -2221,18 +2221,18 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
         }
         hdr_dbt.data = &hdrs;
         hdr_dbt.size = sizeof(HEAPSPLITHDR);
-        indx = HEAP_FREEINDX(cp->page);
+        indx = HEAP_FREEINDX(cp->common.page);
 
         /* Log the write. */
         if (DBC_LOGGING(dbc)) {
-            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->page), 0, DB_ADD_HEAP, cp->pgno,
+            if ((ret = __heap_addrem_log(dbp, dbc->txn, page_lsn_ref(cp->common.page), 0, DB_ADD_HEAP, cp->common.pgno,
                                          (uint32_t)indx, size, &hdr_dbt, &t_data,
-                                         page_lsn_ref(cp->page))) != 0)
+                                         page_lsn_ref(cp->common.page))) != 0)
                 goto err;
         } else
-            lsn_set_not_logged(page_lsn_ref(cp->page));
+            lsn_set_not_logged(page_lsn_ref(cp->common.page));
 
-        ret = __heap_pitem(dbc, (PAGE *)cp->page, indx, size, &hdr_dbt, &t_data);
+        ret = __heap_pitem(dbc, (PAGE *)cp->common.page, indx, size, &hdr_dbt, &t_data);
         if (ret != 0)
             goto err;
         f8_clear(&(&(hdrs.std_hdr))->flags, HEAP_RECLAST);
@@ -2242,20 +2242,20 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
          * Save the rid where we just wrote, this is the "next"
          * chunk.
          */
-        hdrs.nextpg = cp->pgno;
+        hdrs.nextpg = cp->common.pgno;
         hdrs.nextindx = indx;
 
         /* Check whether we need to update the space bitmap. */
-        HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->page), spacebits);
+        HEAP_CALCSPACEBITS(dbp, HEAP_FREESPACE(dbp, cp->common.page), spacebits);
 
         if (spacebits != availbits) {
             /* Get the region page with an exclusive latch. */
-            region_pgno = HEAP_REGION_PGNO(dbp, cp->pgno);
+            region_pgno = HEAP_REGION_PGNO(dbp, cp->common.pgno);
             if ((ret = __memp_fget(mpf, &region_pgno, dbc->thread_info, NULL, DB_MPOOL_DIRTY,
                                    &rpage)) != 0)
                 goto err;
 
-            heap_page_setspace(dbp, rpage, cp->pgno - region_pgno - 1, spacebits);
+            heap_page_setspace(dbp, rpage, cp->common.pgno - region_pgno - 1, spacebits);
             ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority);
             rpage = NULL;
             if (ret != 0)
@@ -2263,16 +2263,16 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
         }
     }
 
-    rid.pgno = cp->pgno;
+    rid.pgno = cp->common.pgno;
     rid.indx = indx;
-    cp->indx = indx;
+    cp->common.indx = indx;
 
 err:
     if (rpage != NULL && (t_ret = __memp_fput(mpf, dbc->thread_info, rpage, dbc->priority)) != 0 &&
         ret == 0)
         ret = t_ret;
-    if (cp->page != NULL) {
-        DISCARD(dbc, cp->page, cp->lock, 1, t_ret);
+    if (cp->common.page != NULL) {
+        DISCARD(dbc, cp->common.page, cp->common.lock, 1, t_ret);
         if (ret == 0)
             ret = t_ret;
     }
@@ -2388,10 +2388,10 @@ int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
      * We should have first page, locked already in cursor.  Get the
      * record id out of the cursor and set up local variables.
      */
-    DB_ASSERT(env, cp->page != NULL);
-    rid.pgno = cp->pgno;
-    rid.indx = cp->indx;
-    HEAPPG *dpage = cp->page;
+    DB_ASSERT(env, cp->common.page != NULL);
+    rid.pgno = cp->common.pgno;
+    rid.indx = cp->common.indx;
+    HEAPPG *dpage = cp->common.page;
     HEAPSPLITHDR *hdr = (HEAPSPLITHDR *)heap_page_entry(dbp, dpage, rid.indx);
     DB_ASSERT(env, hdr->tsize != 0);
     tlen = hdr->tsize;
@@ -2542,7 +2542,7 @@ skip_alloc:
                 __db_errx(env,
                           DB_STR_A("1167", "Incorrect record size in header: %s: rid %lu.%lu",
                                    "%s %lu %lu"),
-                          dbc->dbp->fname, (unsigned long)(cp->pgno), (unsigned long)(cp->indx));
+                          dbc->dbp->fname, (unsigned long)(cp->common.pgno), (unsigned long)(cp->common.indx));
                 ret = __env_panic(env, DB_RUNRECOVERY);
                 goto err;
             }
@@ -2567,8 +2567,8 @@ int __heapc_refresh(DBC *dbc)
 
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
 
-    lock_init(&cp->lock);
-    cp->lock_mode = DB_LOCK_NG;
+    lock_init(&cp->common.lock);
+    cp->common.lock_mode = DB_LOCK_NG;
     cp->flags = 0;
 
     return 0;

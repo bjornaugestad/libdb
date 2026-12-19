@@ -57,9 +57,9 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
          * For each bucket first move records toward the head of
          * the bucket.
          */
-        hcp->indx = NDX_INVALID;
+        hcp->common.indx = NDX_INVALID;
         f_clear(&hcp->flags, H_ISDUP);
-        hcp->pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
+        hcp->common.pgno = BUCKET_TO_PAGE(hcp, hcp->bucket);
         pgno = PGNO_INVALID;
         ret = __ham_item_next(dbc, DB_LOCK_WRITE, &pgno);
 
@@ -72,13 +72,13 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
             empty_buckets++;
             c_data->compact_pages_examine++;
             DB_ASSERT(dbp->env,
-                      page_get_prev_pgno(hcp->page) == PGNO_INVALID && page_get_next_pgno(hcp->page) == PGNO_INVALID);
+                      page_get_prev_pgno(hcp->common.page) == PGNO_INVALID && page_get_next_pgno(hcp->common.page) == PGNO_INVALID);
             goto err;
         } else if (ret != 0)
             break;
         c_data->compact_pages_examine++;
 
-        if (page_get_next_pgno(hcp->page) != PGNO_INVALID) {
+        if (page_get_next_pgno(hcp->common.page) != PGNO_INVALID) {
             ret = __ham_compact_bucket(dbc, c_data, &pgs_done);
             if (ret != 0)
                 goto err;
@@ -104,16 +104,16 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
                  * because the page number is
                  * not aligned.
                  */
-                ret = __memp_dirty(mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority,
+                ret = __memp_dirty(mpf, &hcp->common.page, dbc->thread_info, dbc->txn, dbc->priority,
                                         0);
                 if (ret != 0)
                     break;
                 origpgno = pgno;
-                if ((ret = __db_truncate_root(dbc, hcp->page, H_DATAINDEX(hcp->indx), &pgno, 0,
+                if ((ret = __db_truncate_root(dbc, hcp->common.page, H_DATAINDEX(hcp->common.indx), &pgno, 0,
                                               &pgs_done)) != 0)
                     break;
                 if (pgno != origpgno) {
-                    memcpy(HOFFDUP_PGNO(H_PAIRDATA(dbp, hcp->page, hcp->indx)), &pgno,
+                    memcpy(HOFFDUP_PGNO(H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx)), &pgno,
                            sizeof(db_pgno_t));
                     pgs_done++;
                     c_data->compact_pages--;
@@ -126,17 +126,17 @@ int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPA
                 break;
 
 no_opd:
-            if (check_trunc && HPAGE_PTYPE(H_PAIRDATA(dbp, hcp->page, hcp->indx)) == H_OFFPAGE) {
+            if (check_trunc && HPAGE_PTYPE(H_PAIRDATA(dbp, hcp->common.page, hcp->common.indx)) == H_OFFPAGE) {
                 /* This is an overflow chain. */
-                if ((ret = __ham_truncate_overflow(dbc, H_DATAINDEX(hcp->indx), c_data,
+                if ((ret = __ham_truncate_overflow(dbc, H_DATAINDEX(hcp->common.indx), c_data,
                                                    &pgs_done)) != 0)
                     break;
             }
 
             /* Check for an overflow key. */
-            if (check_trunc && HPAGE_PTYPE(H_PAIRKEY(dbp, hcp->page, hcp->indx)) == H_OFFPAGE) {
+            if (check_trunc && HPAGE_PTYPE(H_PAIRKEY(dbp, hcp->common.page, hcp->common.indx)) == H_OFFPAGE) {
                 /* This is an overflow chain. */
-                if ((ret = __ham_truncate_overflow(dbc, H_KEYINDEX(hcp->indx), c_data,
+                if ((ret = __ham_truncate_overflow(dbc, H_KEYINDEX(hcp->common.indx), c_data,
                                                    &pgs_done)) != 0)
                     break;
             }
@@ -146,13 +146,13 @@ no_opd:
         }
 
 err:
-        if (hcp->page != NULL &&
-            (t_ret = __memp_fput(mpf, dbc->thread_info, hcp->page, dbc->priority)) != 0 && ret == 0)
+        if (hcp->common.page != NULL &&
+            (t_ret = __memp_fput(mpf, dbc->thread_info, hcp->common.page, dbc->priority)) != 0 && ret == 0)
             ret = t_ret;
         if (ret == DB_NOTFOUND)
             ret = 0;
-        hcp->page = NULL;
-        hcp->pgno = pgno = PGNO_INVALID;
+        hcp->common.page = NULL;
+        hcp->common.pgno = pgno = PGNO_INVALID;
         /*
          * If we are in an auto-transaction and we updated something
          * return to the caller to commit this transaction to
@@ -163,7 +163,7 @@ err:
          */
         if (ret == 0 && atomic_read(&dbp->mpf->mfp->multiversion) == 0 &&
             (pgs_done == 0 || dbc->txn == NULL))
-            ret = __LPUT(dbc, hcp->lock);
+            ret = __LPUT(dbc, hcp->common.lock);
         else if (flags_isset(flags, DB_AUTO_COMMIT)) {
             if (ret == 0)
                 hcp->bucket++;
@@ -202,11 +202,11 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     DB *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
-    PAGE *pg = hcp->page;
+    PAGE *pg = hcp->common.page;
     check_trunc = c_data->compact_truncate != PGNO_INVALID;
     ret = 0;
 
-    db_pgno_t pgno = hcp->pgno;
+    db_pgno_t pgno = hcp->common.pgno;
     do {
         if (pg == NULL &&
             (ret = __memp_fget(mpf, &pgno, dbc->thread_info, dbc->txn, DB_MPOOL_DIRTY, &pg)) != 0)
@@ -221,7 +221,7 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
 
         /* If this is not the head try to move it to a lower page. */
         if (check_trunc && page_get_prev_pgno(pg) != PGNO_INVALID && page_get_pgno(pg) > c_data->compact_truncate &&
-            (ret = __db_exchange_page(dbc, &pg, hcp->page, PGNO_INVALID, DB_EXCH_FREE,
+            (ret = __db_exchange_page(dbc, &pg, hcp->common.page, PGNO_INVALID, DB_EXCH_FREE,
                                       pgs_donep)) != 0)
             break;
         if (pgno != page_get_pgno(pg))
@@ -233,12 +233,12 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
         if (ret != 0)
             break;
         pgno = page_get_next_pgno(pg);
-        if (pg != hcp->page && (ret = __memp_fput(mpf, dbc->thread_info, pg, dbc->priority)) != 0)
+        if (pg != hcp->common.page && (ret = __memp_fput(mpf, dbc->thread_info, pg, dbc->priority)) != 0)
             break;
         pg = NULL;
     } while (pgno != PGNO_INVALID);
 
-    if (pg != NULL && pg != hcp->page &&
+    if (pg != NULL && pg != hcp->common.page &&
         (t_ret = __memp_fput(mpf, dbc->thread_info, pg, dbc->priority)) && ret == 0)
         ret = t_ret;
     return ret;
@@ -280,9 +280,9 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
             break;
 
         c_data->compact_pages_examine++;
-        ncp->page = nextpage;
-        ncp->pgno = page_get_pgno(nextpage);
-        ncp->indx = 0;
+        ncp->common.page = nextpage;
+        ncp->common.pgno = page_get_pgno(nextpage);
+        ncp->common.indx = 0;
         memset(&key, 0, sizeof(key));
         memset(&data, 0, sizeof(data));
         nument = page_get_entries(nextpage);
@@ -315,11 +315,11 @@ static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_done
             c_data->compact_pages_free++;
             compact_truncate(c_data);
         }
-        if (ncp->page != NULL &&
-            (t_ret = __memp_fput(mpf, dbc->thread_info, ncp->page, dbc->priority)) != 0 && ret == 0)
+        if (ncp->common.page != NULL &&
+            (t_ret = __memp_fput(mpf, dbc->thread_info, ncp->common.page, dbc->priority)) != 0 && ret == 0)
             ret = t_ret;
-        ncp->page = NULL;
-        ncp->pgno = PGNO_INVALID;
+        ncp->common.page = NULL;
+        ncp->common.pgno = PGNO_INVALID;
     }
 
     /*
@@ -347,19 +347,19 @@ static int __ham_truncate_overflow(DBC *dbc, uint32_t indx, DB_COMPACT *c_data, 
 
     HASH_CURSOR *hcp = (HASH_CURSOR *)dbc->internal;
     DB *dbp = dbc->dbp;
-    memcpy(&pgno, HOFFPAGE_PGNO(p_entry(dbp, hcp->page, indx)), sizeof(db_pgno_t));
+    memcpy(&pgno, HOFFPAGE_PGNO(p_entry(dbp, hcp->common.page, indx)), sizeof(db_pgno_t));
     if (pgno > c_data->compact_truncate) {
         c_data->compact_pages_examine++;
         origpgno = pgno;
-        ret = __memp_dirty(dbp->mpf, &hcp->page, dbc->thread_info, dbc->txn, dbc->priority,
+        ret = __memp_dirty(dbp->mpf, &hcp->common.page, dbc->thread_info, dbc->txn, dbc->priority,
                                 0);
         if (ret != 0)
             return ret;
-        ret = __db_truncate_root(dbc, hcp->page, indx, &pgno, 0, pgs_done);
+        ret = __db_truncate_root(dbc, hcp->common.page, indx, &pgno, 0, pgs_done);
         if (ret != 0)
             return ret;
         if (pgno != origpgno) {
-            memcpy(HOFFPAGE_PGNO(p_entry(dbp, hcp->page, indx)), &pgno, sizeof(db_pgno_t));
+            memcpy(HOFFPAGE_PGNO(p_entry(dbp, hcp->common.page, indx)), &pgno, sizeof(db_pgno_t));
             (*pgs_done)++;
             c_data->compact_pages--;
         }

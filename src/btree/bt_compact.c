@@ -1939,8 +1939,8 @@ retry:
          * If this is RECNO then we want to swap the stacks.
          */
         if (dbc->dbtype == DB_RECNO) {
-            ndbc->internal = (DBC_INTERNAL *)cp;
-            dbc->internal = (DBC_INTERNAL *)ncp;
+            ndbc->internal = &cp->common;
+            dbc->internal = &ncp->common;
             cp = ncp;
             ncp = (BTREE_CURSOR *)ndbc->internal;
             cp->sp->indx--;
@@ -2237,9 +2237,9 @@ retry:
             goto err1;
         if (retry_lock)
             goto retry;
-        if ((ret = __LPUT(dbc, ncp->lock)) != 0)
+        if ((ret = __LPUT(dbc, ncp->common.lock)) != 0)
             goto err1;
-        ncp->lock = saved_lock;
+        ncp->common.lock = saved_lock;
         lock_init(&saved_lock);
         saved_pgno = PGNO_INVALID;
 
@@ -2290,9 +2290,9 @@ retry:
             goto err1;
 
         /* Put the page on the stack. */
-        BT_STK_ENTER(env, ncp, npg, 0, ncp->lock, DB_LOCK_WRITE, ret);
+        BT_STK_ENTER(env, ncp, npg, 0, ncp->common.lock, DB_LOCK_WRITE, ret);
 
-        lock_init(&ncp->lock);
+        lock_init(&ncp->common.lock);
         npg = NULL;
 
         /*

@@ -64,8 +64,7 @@ typedef struct hash_t {
 
 /* Cursor structure definitions. */
 typedef struct cursor_t {
-    /* struct __dbc_internal */
-    __DBC_INTERNAL
+    DBC_INTERNAL common;
 
     /* Hash private part */
 

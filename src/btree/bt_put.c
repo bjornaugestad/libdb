@@ -460,8 +460,8 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     DB_MPOOLFILE *mpf = dbp->mpf;
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     BTREE *t = dbp->bt_internal;
-    PAGE *h = cp->page;
-    db_indx_t indx = cp->indx;
+    PAGE *h = cp->common.page;
+    db_indx_t indx = cp->common.indx;
     del = dupadjust = replace = revive = was_deleted = 0;
 
     /*
@@ -513,8 +513,8 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
              * in the offpage chain. We need to walk the chain
              * to be sure that the page has been read.
              */
-            if (cp->stream_start_pgno != ((BOVERFLOW *)bk)->pgno || cp->stream_off > data->doff ||
-                data->doff > cp->stream_off + p_maxspace(dbp, dbp->pgsize)) {
+            if (cp->common.stream_start_pgno != ((BOVERFLOW *)bk)->pgno || cp->common.stream_off > data->doff ||
+                data->doff > cp->common.stream_off + p_maxspace(dbp, dbp->pgsize)) {
                 memset(&tdbt, 0, sizeof(DBT));
                 tdbt.doff = data->doff - 1;
                 /*
@@ -709,9 +709,9 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_OFF(dbc->thread_info);
     ret = __memp_dirty(mpf, &h, dbc->thread_info, dbc->txn, dbc->priority, 0);
-    if (cp->csp->page == cp->page)
+    if (cp->csp->page == cp->common.page)
         cp->csp->page = h;
-    cp->page = h;
+    cp->common.page = h;
     if (f_isset(dbc->flags, DBC_OPD))
         LOCK_CHECK_ON(dbc->thread_info);
     if (ret != 0)
@@ -749,10 +749,10 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 
             indx += 3;
 
-            cp->indx += 2;
+            cp->common.indx += 2;
         } else {
             ++indx;
-            cp->indx += 1;
+            cp->common.indx += 1;
         }
         break;
     case DB_BEFORE: /* 3. Insert a new data item. */
@@ -892,7 +892,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         ret = __bam_ca_di(dbc, page_get_pgno(h), indx, 1);
         if (ret != 0)
             return ret;
-        cp->indx = page_get_type(h) == P_LBTREE ? indx - O_INDX : indx;
+        cp->common.indx = page_get_type(h) == P_LBTREE ? indx - O_INDX : indx;
     }
 
     /*

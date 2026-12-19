@@ -52,13 +52,13 @@ static int __qam_adjust_first(DB *file_dbp, DBC *dbc, QMETA *meta, db_recno_t re
         ret = __qam_position(dbc, &meta->first_recno, 0, &exact);
         if (ret != 0)
             return ret;
-        if (cp->page != NULL && (ret = __qam_fput(dbc, cp->pgno, cp->page, dbc->priority)) != 0)
+        if (cp->common.page != NULL && (ret = __qam_fput(dbc, cp->common.pgno, cp->common.page, dbc->priority)) != 0)
             return ret;
 
         if (exact == 1)
             break;
-        if (cp->page != NULL && rec_ext != 0 && meta->first_recno % rec_ext == 0)
-            if ((ret = __qam_fremove(file_dbp, cp->pgno)) != 0)
+        if (cp->common.page != NULL && rec_ext != 0 && meta->first_recno % rec_ext == 0)
+            if ((ret = __qam_fremove(file_dbp, cp->common.pgno)) != 0)
                 return ret;
         if ((ret = __memp_dirty(file_dbp->mpf, &meta, dbc->thread_info, NULL, dbc->priority, DB_MPOOL_EDIT)) != 0) {
             ret = __db_pgerr(file_dbp, dbmeta_get_pgno(&meta->dbmeta), ret);
@@ -304,8 +304,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
                     goto err;
                 if (!exact)
                     meta->first_recno = argp->new_first;
-                if (cp->page != NULL &&
-                    (ret = __qam_fput(rec.dbc, cp->pgno, cp->page, rec.dbc->priority)) != 0)
+                if (cp->common.page != NULL &&
+                    (ret = __qam_fput(rec.dbc, cp->common.pgno, cp->common.page, rec.dbc->priority)) != 0)
                     goto err;
             }
         }
@@ -319,8 +319,8 @@ int __qam_mvptr_recover(ENV *env, DBT *dbtp, DB_LSN *lsnp, db_recops op, void *i
                     goto err;
                 if (!exact)
                     meta->cur_recno = argp->new_cur;
-                if (cp->page != NULL &&
-                    (ret = __qam_fput(rec.dbc, cp->pgno, cp->page, rec.dbc->priority)) != 0)
+                if (cp->common.page != NULL &&
+                    (ret = __qam_fput(rec.dbc, cp->common.pgno, cp->common.page, rec.dbc->priority)) != 0)
                     goto err;
             }
         }

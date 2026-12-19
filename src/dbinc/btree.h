@@ -231,8 +231,7 @@ struct __epg {
 
 /* Btree/Recno cursor. */
 struct __cursor {
-    /* struct __dbc_internal */
-    __DBC_INTERNAL
+    DBC_INTERNAL common;
 
     /* btree private part */
     EPG *sp;  /* Stack pointer. */
@@ -344,9 +343,9 @@ struct __cursor {
  * then its in the cursor, otherwise we must look in the db handle.
  */
 #define BAM_ROOT_PGNO(dbc)                                                                         \
-    (((BTREE_CURSOR *)(dbc)->internal)->root == PGNO_INVALID                                       \
+    ((dbc)->internal->root == PGNO_INVALID                                                      \
          ? ((BTREE *)(dbc)->dbp->bt_internal)->bt_root                                             \
-         : ((BTREE_CURSOR *)(dbc)->internal)->root)
+         : (dbc)->internal->root)
 
 /*
  * The in-memory, per-tree btree/recno data structure.
