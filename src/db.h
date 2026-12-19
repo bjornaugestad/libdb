@@ -2856,9 +2856,13 @@ char *db_full_version (int *, int *, int *, int *, int *);
 int log_compare (const DB_LSN *, const DB_LSN *);
 int db_sequence_create (DB_SEQUENCE **, DB *, uint32_t);
 
-// accessors by boa
+void dblist_init(struct __dblist *head);
+void dblist_remove(struct __dblist *head, DB *elem);
+DB *dblist_first(const struct __dblist *head);
 DB *dblist_next(const DB *elem);
 void dblist_insert_head(struct __dblist *head, DB *elem);
+void dblist_insert_after(struct __dblist *head, DB *after, DB *elem);
+
 
 #if defined(__cplusplus)
 }

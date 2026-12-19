@@ -181,15 +181,5 @@ void fdlist_init(struct __fdlist *head);
 
 DB_FH *fdlist_first(const struct __fdlist *head);
 
-void dblist_init(struct __dblist *head);
-
-DB *dblist_first(const struct __dblist *head);
-
-DB *dblist_next(const DB *elem);
-
-void dblist_insert_head(struct __dblist *head, DB *elem);
-
-void dblist_insert_after(struct __dblist *head, DB *after, DB *elem);
-
 
 #endif /* _DB_ENV_H_ */

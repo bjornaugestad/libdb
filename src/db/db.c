@@ -1613,7 +1613,7 @@ err:
     return ret;
 }
 #endif
-#include "db.h"
+
 DB *dblist_next(const DB *elem)
 {
     return elem->dblistlinks.tqe_next;
