@@ -5,12 +5,8 @@
 # SPDX-License-Identifier: Sleepycat
 #
 # run_mf_discard_order.sh --
-#	Build and run mf_discard_order.c: a DB_TRUNCATE open of an existing,
-#	written file discards its MPOOLFILE.  The discard took the file's hash
-#	bucket under the mpool region (allocator) latch, the inverse of the
-#	global lock order; a --enable-diagnostic build's checker PANICs there
-#	(BDB2077).  Meaningful as a lock-order test in a diagnostic build; in a
-#	release build it checks the functional result only.
+#     Test that a DB_TRUNCATE open discards a written MPOOLFILE and
+#     leaves a usable database.
 #
 # Exits non-zero on failure.
 

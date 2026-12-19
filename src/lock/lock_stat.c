@@ -469,18 +469,9 @@ static int __lock_print_all(ENV *env, uint32_t flags)
         __db_msg(env, "Locks grouped by object:");
         __lock_print_header(env);
         /*
-         * L1: mtx_filelist is taken HERE, outside the object walk.
-         *
-         * Resolving a page lock's file name needs mtx_filelist (rank
-         * 20, DB_LO_RANK_HANDLE).  Doing that inside the walk took it
-         * under an OBJECT_LOCK (rank 30, DB_LO_RANK_LOCK_PART) -- the
-         * reverse of the declared order -- so the A3 checker reported
-         * BDB2084 and panicked the environment, from `db_stat -l'.
-         * Taking it first also means the whole dump sees ONE consistent
-         * view of the file-name list rather than re-locking per lock.
-         *
-         * lg_handle is NULL when logging is not configured; there are no
-         * names to resolve then, and fl_locked stays 0 so nothing tries.
+         * Acquire mtx_filelist before the object locks to preserve lock
+         * order and keep the file-name list consistent during the walk.
+         * No file names need resolving when logging is not configured.
          */
         fl_locked = 0;
         if ((dblp = env->env_lg_handle) != NULL) {
@@ -600,19 +591,8 @@ void __lock_printlock(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int 
 }
 
 /*
- *	__lock_printlock, but the caller may already hold mtx_filelist.
- *
- *	L1: resolving a page lock's file name takes mtx_filelist (rank 20,
- *	DB_LO_RANK_HANDLE).  The object dump does it while holding an
- *	OBJECT_LOCK (rank 30, DB_LO_RANK_LOCK_PART), which is the reverse of the
- *	declared order and made the A3 checker report BDB2084 and panic the
- *	environment -- reachable from `db_stat -l', a public utility.
- *
- *	The declared direction is the one the engine already relies on:
- *	dbreg.c:283 -> log_put.c:174 takes mtx_filelist and THEN the system
- *	lock.  So the dump was inverted, not the ranking.  The dump now takes
- *	mtx_filelist once, before the object walk, and passes fl_locked=1 so it
- *	is not taken again underneath.
+ * Print a lock. The caller may already hold mtx_filelist, which must be
+ * acquired before the object locks.
  */
 void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int ispgno,
     int fl_locked)

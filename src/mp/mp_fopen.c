@@ -1072,13 +1072,10 @@ int __memp_mf_discard(DB_MPOOL *dbmp, MPOOLFILE *mfp, int hp_locked)
      * the MPOOLFILE hash bucket is already locked.
      *
      * Flush the file while holding the bucket, before the region lock.
-     * __memp_mf_sync needs the bucket (the path must not be renamed
-     * under it), and the mpool region latch is an allocator latch taken
-     * innermost (rfc/0010 A3, DB_LO_RANK_ALLOC).  Syncing after
-     * MPOOL_SYSTEM_LOCK took the bucket under the allocator latch, the
-     * inverse order, which the DIAGNOSTIC lock-order checker reports
-     * (BDB2077) on a DB_TRUNCATE open of an existing file.  Nothing else
-     * can reach this MPOOLFILE: deadfile is set and its mutex is gone.
+     * The bucket protects the path from being renamed during the sync.
+     * The region latch must be acquired after the bucket latch.
+     * Nothing else can reach this MPOOLFILE: deadfile is set and its
+     * mutex is gone.
      */
     if (!hp_locked)
         do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_lock(env, hp->mtx_hash, __FILE__, __LINE__) != 0) return DB_RUNRECOVERY; } while (0);

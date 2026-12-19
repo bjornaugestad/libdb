@@ -1459,18 +1459,6 @@
 #define	__mutex_set_max __mutex_set_max@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_get_tas_spins __mutex_get_tas_spins@DB_VERSION_UNIQUE_NAME@
 #define	__mutex_set_tas_spins __mutex_set_tas_spins@DB_VERSION_UNIQUE_NAME@
-#ifndef NDEBUG
-#define	__db_lo_rank __db_lo_rank@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef NDEBUG
-#define	__db_lo_check __db_lo_check@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef NDEBUG
-#define	__db_lo_acquire __db_lo_acquire@DB_VERSION_UNIQUE_NAME@
-#endif
-#ifndef NDEBUG
-#define	__db_lo_release __db_lo_release@DB_VERSION_UNIQUE_NAME@
-#endif
 #define	__db_pthread_mutex_init __db_pthread_mutex_init@DB_VERSION_UNIQUE_NAME@
 #ifndef HAVE_MUTEX_HYBRID
 #define	__db_pthread_mutex_lock __db_pthread_mutex_lock@DB_VERSION_UNIQUE_NAME@

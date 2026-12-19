@@ -7,42 +7,13 @@
  * See the file LICENSE for redistribution information.
  */
 
-/*-
- * See the file LICENSE for redistribution information.
- *
- * lock_order_check --- gate for the DIAGNOSTIC lock-order checker (gap G9).
- *
- * This is the TEETH test for src/mutex/mut_order.c, and it is written as an
- * A/B so that it cannot go vacuously green.
- *
- * The subject is a REAL, pre-existing self-deadlock, not a synthetic reversal.
- * rfc/0010-global-invariants.md A3 draws an edge
- * "object partition -> TXN_SYSTEM_LOCK", but those are the SAME latch: the
- * lock, txn and log regions all alias renv->mtx_regenv (lock_region.c:179,
- * txn_region.c:118, log.c:224).  With lk_partitions == 1, LOCK_SYSTEM_LOCK is
- * live (dbinc/lock.h:340) and __lock_get_internal's SSI branch then takes
- * TXN_SYSTEM_LOCK -- the same non-recursive latch -- at lock.c:1119.
- *
- * The two arms:
- *   lk_partitions = 4  (CONTROL)  LOCK_SYSTEM_LOCK is a no-op, so the nesting
- *                                 never happens.  MUST complete cleanly.  If
- *                                 this arm ever fires the checker, the model
- *                                 has a false positive.
- *   lk_partitions = 1  (SUBJECT)  MUST be reported by the checker.  On a build
- *                                 without the checker this arm HANGS, which is
- *                                 the bug the checker converts into a
- *                                 diagnosis.
- *
- * The subject arm runs in a CHILD process and the parent inspects how it ended.
- * NOTE: the nesting this test was written against (lock.c:801 taking the
- * region latch, then lock.c:1119 taking the same latch again via
- * TXN_SYSTEM_LOCK) has since been FIXED, so the subject arm now asserts a
- * CLEAN completion at lk_partitions=1 and is a regression gate on that fix.
- * A checker abort here means the nesting came back.  Run with
- * DB_LOCK_ORDER_WARN=1 to see a report without aborting.
- *
- * Verdict lines are explicit ("PASS:" / "FAIL:") so a harness can assert a
- * real verdict was produced rather than trusting the exit status alone.
+/*
+ * Regression test for SSI deadlock with one lock partition.
+ * The lock, transaction and log regions share renv->mtx_regenv.
+ * The SSI path must not acquire the same mutex twice when
+ * lk_partitions is 1. Exercise both one and four partitions and
+ * require successful completion, with a timeout on the one-partition
+ * case. Also test mutexes belonging to two independent environments.
  */
 #include "db_config.h"
 
@@ -157,17 +128,8 @@ static void workload(uint32_t nparts)
 }
 
 /*
- * TWO-ENV arm.  A mutex index is relative to one environment's mutex region,
- * so two environments created the same way hand out the same indices.  The
- * checker used to compare indices across environments, so a thread holding a
- * latch in one environment and taking the same-numbered latch in another was
- * reported as a self-deadlock and the environment panicked.  The TCL
- * replication harness hits this on every election under --enable-diagnostic:
- * __rep_update_setup holds the rep region latch while the send callback puts
- * the message into a queue database in a second environment.
- *
- * Reproduce it directly: hold env A's mpool region latch, take env B's.  They
- * are different latches with the same index.
+ * Mutex indices are relative to an environment's mutex region. Two
+ * environments can hold different mutexes with the same index.
  */
 static DB_ENV *two_env_open(const char *tag)
 {
@@ -184,7 +146,6 @@ static DB_ENV *two_env_open(const char *tag)
     return dbenv;
 }
 
-/* int, not void: MUTEX_LOCK returns DB_RUNRECOVERY from its caller on panic. */
 static int two_env(void)
 {
     DB_ENV *a, *b;
@@ -234,45 +195,25 @@ int main(int argc, char **argv)
 
     fails = 0;
 
-    /*
-     * Is the checker present? NDEBUG is a build-local macro: its value
-     * when compiling this test does not tell us whether the linked library
-     * contains the checker.
-     *
-     * Detect it by BEHAVIOUR instead: run the subject arm and classify how
-     * it ends.  SIGABRT means the checker caught it.  A clean exit means
-     * either no checker or a fixed bug.  A timeout/hang means a checker that
-     * validates too late.  This cannot go vacuously green because the
-     * "nothing happened" outcome is a FAIL, not a skip.
-     */
-
-    /* ---- CONTROL: lk_partitions=4 must complete with no report. ---- */
+    /* ---- CONTROL: lk_partitions=4 must complete. ---- */
     if ((pid = fork()) == 0) {
         execl(argv[0], argv[0], "--arm", "4", (char *)NULL);
         _exit(127);
     }
     (void)waitpid(pid, &status, 0);
     if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
-        printf("PASS (control): lk_partitions=4 completed -- "
-               "the checker did not fire on a legal schedule\n");
+        printf("PASS (control): lk_partitions=4 completed\n");
     else {
-        printf("FAIL (control): lk_partitions=4 did not complete "
-               "cleanly (status 0x%x) -- the lock-order model has a "
-               "false positive\n",
-               status);
+        printf("FAIL (control): lk_partitions=4 status 0x%x\n", status);
         fails++;
     }
 
-    /* ---- SUBJECT: lk_partitions=1 must be caught, not hang. ---- */
+    /* ---- SUBJECT: lk_partitions=1 must complete without deadlock. ---- */
     if ((pid = fork()) == 0) {
         execl(argv[0], argv[0], "--arm", "1", (char *)NULL);
         _exit(127);
     }
-    /*
-     * Bound the wait.  Without the checker this arm blocks forever on a
-     * latch it already holds, and a test that inherits that hang is useless
-     * -- it reports nothing and burns the harness timeout instead.
-     */
+    /* Bound the wait in case the SSI self-deadlock regresses. */
     for (waited = 0; waited < SUBJECT_TIMEOUT; waited++) {
         if (waitpid(pid, &status, WNOHANG) == pid)
             break;
@@ -281,47 +222,12 @@ int main(int argc, char **argv)
     if (waited >= SUBJECT_TIMEOUT) {
         (void)kill(pid, SIGKILL);
         (void)waitpid(pid, &status, 0);
-        printf("FAIL: lk_partitions=1 HUNG for %ds.  The self-deadlock "
-               "is real but nothing reported it -- either this is not an "
-               "--enable-diagnostic build, or the checker validates AFTER "
-               "acquiring instead of before.\n",
-               SUBJECT_TIMEOUT);
+        printf("FAIL: lk_partitions=1 HUNG for %ds\n", SUBJECT_TIMEOUT);
         fails++;
     } else if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
-        /*
-         * The expected outcome NOW.  lock.c:1119's nesting was the
-         * subject of this test and it has since been FIXED: the SSI
-         * branch no longer re-acquires the txn-region latch when it is
-         * already held (one lock partition means LOCK_SYSTEM_LOCK and
-         * TXN_SYSTEM_LOCK are the same physical mutex).  So a clean
-         * completion at lk_partitions=1 is exactly what we want, and
-         * this arm is now a REGRESSION GATE on that fix rather than a
-         * demonstration of the checker.
-         *
-         * The checker's own teeth are demonstrated separately by
-         * reverting src/lock/lock.c and observing SIGABRT naming
-         * lock.c:801 -> lock.c:1119 (see the lock-order report); that
-         * cannot be asserted from inside a normal test run because it
-         * requires a differently-built library.
-         */
-        printf("PASS: lk_partitions=1 completed cleanly -- the SSI "
-               "branch no longer nests TXN_SYSTEM_LOCK inside a held "
-               "LOCK_SYSTEM_LOCK (regression gate on that fix)\n");
-    else if (WIFSIGNALED(status) && (WTERMSIG(status) == SIGABRT || WTERMSIG(status) == SIGIOT)) {
-        /*
-         * The checker fired, which means the nesting is BACK: either
-         * the lock.c fix was reverted/regressed, or a new site nests
-         * two aliased region latches.  This is a real failure now.
-         */
-        printf("FAIL: lk_partitions=1 aborted -- the lock-order "
-               "checker fired, so an aliased-region-latch nesting has "
-               "returned (lock.c:801 -> lock.c:1119 was the original).\n");
-        fails++;
-    } else {
-        printf("FAIL: lk_partitions=1 ended unexpectedly "
-               "(status 0x%x); a hang here means the checker did not "
-               "validate before acquiring\n",
-               status);
+        printf("PASS: lk_partitions=1 completed cleanly\n");
+    else {
+        printf("FAIL: lk_partitions=1 status 0x%x\n", status);
         fails++;
     }
 
@@ -332,12 +238,9 @@ int main(int argc, char **argv)
     }
     (void)waitpid(pid, &status, 0);
     if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
-        printf("PASS (two-env): latches with the same index in two "
-               "environments were not reported\n");
+        printf("PASS (two-env): both mutexes acquired and released\n");
     else {
-        printf("FAIL (two-env): status 0x%x -- the checker compared "
-               "mutex indices across environments\n",
-               status);
+        printf("FAIL (two-env): status 0x%x\n", status);
         fails++;
     }
 

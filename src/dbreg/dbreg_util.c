@@ -491,21 +491,8 @@ int __dbreg_get_name(ENV *env, uint8_t *fid, char **fnamep, char **dnamep)
 }
 
 /*
- *	__dbreg_get_name, but the caller may already hold mtx_filelist.
- *
- *	This exists for the lock-object dump (L1).  __lock_printlock resolved a
- *	page lock's file id while holding an OBJECT_LOCK, which takes
- *	mtx_filelist (rank 20, DB_LO_RANK_HANDLE) UNDER the lock partition
- *	(rank 30, DB_LO_RANK_LOCK_PART) -- the reverse of the declared order,
- *	which the A3 rank checker reports as BDB2084 and then panics the
- *	environment.  The declared direction is the one the engine already uses
- *	elsewhere: dbreg.c:283 -> log_put.c:174 takes mtx_filelist and THEN the
- *	system lock.  So the dump is what was inverted, not the ranking.
- *
- *	The fix is for the dump to take mtx_filelist first, outside the object
- *	walk, and tell this function not to take it again -- which also makes the
- *	whole dump see one consistent view of the file-name list instead of
- *	re-locking per lock.
+ * Resolve a file name. If have_lock is set, the caller already holds
+ * mtx_filelist. Acquire that mutex before the lock partition mutexes.
  */
 int __dbreg_get_name_locked(ENV *env, uint8_t *fid, char **fnamep, char **dnamep, int have_lock)
 {

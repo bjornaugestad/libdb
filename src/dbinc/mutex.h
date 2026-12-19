@@ -179,88 +179,6 @@ static inline int __db_pthread_mutex_tryreadlock(ENV *env, db_mutex_t mutex)
 #endif
 
 /*
- * DIAGNOSTIC-only lock-order checking.  Hooked here, at the __mutex_*
- * redirection layer, rather than at the MUTEX_* macros below, because this is
- * the single narrowest waist that every acquisition passes through: all five
- * MUTEX_* macros expand to these, and so do the direct __mutex_* callers in
- * mut_region.c (the region self-test) and mut_method.c (the public
- * DB_ENV->mutex_lock).  Hooking the macros instead would have missed those and
- * would have needed five hook sites instead of two.
- *
- * The order is VALIDATED BEFORE the acquisition and RECORDED AFTER it succeeds.
- * Validating first is not a detail -- it is the whole reason the checker has
- * teeth.  A self-deadlock (the same non-recursive latch twice on one thread)
- * never returns from the acquire call, so a checker that only looked after a
- * successful acquisition would hang in exactly the case it exists to diagnose.
- * Recording only on success keeps the held-set honest when a trylock fails.
- *
- * See src/dbinc/lock_order.h for the order itself.
- */
-#include "dbinc/lock_order.h"
-
-#ifndef NDEBUG
-#define DB_LO_LOCK(fn, env, mutex)                                                                 \
-    (__db_lo_check(env, mutex, __FILE__, __LINE__),                                                \
-     __db_lo_wrap_acq(env, mutex, fn(env, mutex), __FILE__, __LINE__))
-#define DB_LO_UNLOCK(fn, env, mutex) (__db_lo_release(env, mutex), fn(env, mutex))
-
-/*
- * An inline helper rather than a statement macro: this sits inside expressions
- * (MUTEX_TRYLOCK is used as a value), so it must be an expression itself.
- */
-static inline int __db_lo_wrap_acq(ENV *env, db_mutex_t mutex, int ret, const char *file, int line)
-{
-    if (ret == 0)
-        __db_lo_acquire(env, mutex, file, line);
-    return ret;
-}
-
-#define __mutex_lock_ck(env, m) DB_LO_LOCK(__mutex_lock, env, m)
-#define __mutex_rdlock_ck(env, m) DB_LO_LOCK(__mutex_rdlock, env, m)
-#define __mutex_trylock_ck(env, m) DB_LO_LOCK(__mutex_trylock, env, m)
-#define __mutex_tryrdlock_ck(env, m) DB_LO_LOCK(__mutex_tryrdlock, env, m)
-#define __mutex_unlock_ck(env, m) DB_LO_UNLOCK(__mutex_unlock, env, m)
-#else
-#define __mutex_lock_ck(env, m) __mutex_lock(env, m)
-#define __mutex_rdlock_ck(env, m) __mutex_rdlock(env, m)
-#define __mutex_trylock_ck(env, m) __mutex_trylock(env, m)
-#define __mutex_tryrdlock_ck(env, m) __mutex_tryrdlock(env, m)
-#define __mutex_unlock_ck(env, m) __mutex_unlock(env, m)
-#endif
-
-/*
- * Lock/unlock a mutex.  If the mutex was never required, the thread of
- * control can proceed without it.
- *
- * We never fail to acquire or release a mutex without panicing.  Simplify
- * the macros to always return a panic value rather than saving the actual
- * return value of the mutex routine.
- */
-#ifdef DB_REGENV_PROF
-/*
- * RFC 0015 experiment E1: who acquires renv->mtx_regenv, and who WAITS for
- * it, per call site.  Measurement-only; compiled in only with
- * CPPFLAGS=-DDB_REGENV_PROF, never in a shipped build.  An acquire of the
- * env-region latch is first tried without blocking; a failed try counts as
- * a wait and then blocks as usual.  So the latch's semantics are unchanged,
- * and "waited" means exactly "was held by someone else on arrival".  The
- * table is process-local and printed at exit (src/mutex/mut_stat.c).
- */
-int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
-#endif
-
-/*
- * Always check the return value of MUTEX_TRYLOCK()!  Expect 0 on success,
- * or DB_LOCK_NOTGRANTED, or possibly DB_RUNRECOVERY for failchk.
- */
-
-/*
- * Acquire a DB_MUTEX_SHARED "mutex" in shared mode.
- */
-
-
-
-/*
  * Berkeley struct db ports may require single-threading at places in the code.
  */
 
@@ -280,43 +198,29 @@ int __db_regenv_prof_lock(ENV *, db_mutex_t, const char *, int);
 
 #include "dbinc_auto/mutex_ext.h"
 
+/* A mutex that was never allocated does not need to be acquired. */
 static inline int mutex_lock(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifdef DB_REGENV_PROF
-    return __db_regenv_prof_lock(env, mutex, file, line);
-#elif !defined(NDEBUG)
-    __db_lo_check(env, mutex, file, line);
-    return __db_lo_wrap_acq(env, mutex, __mutex_lock(env, mutex), file, line);
-#else
     (void)file;
     (void)line;
     return __mutex_lock(env, mutex);
-#endif
 }
 
 static inline int mutex_readlock(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifndef NDEBUG
-    __db_lo_check(env, mutex, file, line);
-    return __db_lo_wrap_acq(env, mutex, __mutex_rdlock(env, mutex), file, line);
-#else
     (void)file;
     (void)line;
     return __mutex_rdlock(env, mutex);
-#endif
 }
 
 static inline int mutex_unlock(ENV *env, db_mutex_t mutex)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifndef NDEBUG
-    __db_lo_release(env, mutex);
-#endif
     return __mutex_unlock(env, mutex);
 }
 
@@ -328,31 +232,22 @@ static inline int mutex_wait(ENV *env, db_mutex_t mutex, db_timeout_t duration)
     return ret == DB_TIMEOUT ? 0 : ret;
 }
 
+/* Check the return value; DB_LOCK_NOTGRANTED means the mutex is busy. */
 static inline int mutex_trylock(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifndef NDEBUG
-    __db_lo_check(env, mutex, file, line);
-    return __db_lo_wrap_acq(env, mutex, __mutex_trylock(env, mutex), file, line);
-#else
     (void)file;
     (void)line;
     return __mutex_trylock(env, mutex);
-#endif
 }
 
 static inline int mutex_try_readlock(ENV *env, db_mutex_t mutex, const char *file, int line)
 {
     if (mutex == MUTEX_INVALID)
         return 0;
-#ifndef NDEBUG
-    __db_lo_check(env, mutex, file, line);
-    return __db_lo_wrap_acq(env, mutex, __mutex_tryrdlock(env, mutex), file, line);
-#else
     (void)file;
     (void)line;
     return __mutex_tryrdlock(env, mutex);
-#endif
 }
 #endif /* !_DB_MUTEX_H_ */

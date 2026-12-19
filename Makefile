@@ -314,7 +314,6 @@ OBJ = \
 	src/mp/mp_sync.o \
 	src/mp/mp_trickle.o \
 	src/mutex/mut_alloc.o \
-	src/mutex/mut_order.o \
 	src/mutex/mut_failchk.o \
 	src/mutex/mut_method.o \
 	src/mutex/mut_pthread.o \

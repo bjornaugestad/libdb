@@ -206,7 +206,7 @@ int __lock_detect(ENV *env, uint32_t atype, int *rejectp)
      * renv->mtx_regenv -- the log/txn latch -- and the detector runs on
      * EVERY blocking lock request, so the read cost 0.6-0.8 acquisitions
      * and 3-7% of all that latch's waits per TPROC-C commit at t >= 8
-     * (RFC 0015 E1, measured with DB_REGENV_PROF).
+     * (RFC 0015 E1).
      *
      * A latch buys nothing here.  cur_maxid is an aligned uint32_t,
      * written only under TXN_SYSTEM_LOCK (txn.c __txn_recycle_id,

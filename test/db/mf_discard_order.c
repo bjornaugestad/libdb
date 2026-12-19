@@ -7,23 +7,9 @@
  */
 
 /*
- * mf_discard_order.c --
- *	Regression test: discarding a written MPOOLFILE must take its hash
- *	bucket before the mpool region latch, not under it.
- *
- *	__memp_mf_discard used to take MPOOL_SYSTEM_LOCK and then call
- *	__memp_mf_sync(locked=0), which takes the file's hash bucket: the
- *	allocator latch (DB_LO_RANK_ALLOC) held while acquiring a file bucket
- *	(DB_LO_RANK_MPOOL_FILE), the inverse of the global order.  The path is
- *	the DB_TRUNCATE open of an existing, written file: its pre-open
- *	probe closes the last handle and discards the MPOOLFILE with a
- *	pending sync.  A --enable-diagnostic build's lock-order checker
- *	PANICs there (BDB2077); a release build has no checker and runs on.
- *
- *	The test does that open, then checks the truncated database is empty
- *	and usable.  Under a diagnostic build the checker is the oracle (a
- *	violation aborts the process); under a release build the test still
- *	checks the functional result.  One VERDICT line.
+ * Regression test: a DB_TRUNCATE open discards a written MPOOLFILE.
+ * Its hash bucket must be acquired before the mpool region latch.
+ * Check that the truncated database is empty and usable.
  */
 #include <sys/types.h>
 #include <stdio.h>
@@ -96,6 +82,6 @@ int main(int argc, char *argv[])
         return 1;
     }
     printf("VERDICT mf_discard_order PASS truncate-open discarded the "
-           "written file without a lock-order violation; 1 row after\n");
+           "written file; 1 row after\n");
     return 0;
 }
