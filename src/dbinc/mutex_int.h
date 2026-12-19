@@ -159,6 +159,8 @@ static inline DB_MUTEX *mutex_get(const ENV *env, db_mutex_t mutex)
     const DB_MUTEXMGR *mtxmgr = env->env_mutex_handle;
     const DB_MUTEXREGION *region = mtxmgr->reginfo.primary;
 
+    (void)region; // do avoid warnings in release builds. TODO: remove it all. boa@20261219
+
 #if 0
     return (DB_MUTEX *)((uint8_t *)mtxmgr->mm_mutex_array + mutex * region->mutex_size);
 #else

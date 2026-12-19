@@ -26,7 +26,7 @@ int __db_fnl(const ENV *, const char *);
 int __db_pgerr(struct db *, db_pgno_t, int);
 int __db_pgfmt(ENV *, db_pgno_t);
 #ifndef NDEBUG
-void __db_assert(ENV *, const char *, const char *, int);
+void __db_assert(const ENV *, const char *, const char *, int);
 #endif
 int __env_panic_msg(ENV *);
 int __env_panic(ENV *, int);

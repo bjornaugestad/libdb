@@ -93,7 +93,7 @@ int __db_pgfmt(ENV *env, db_pgno_t pgno)
 /*
  *	Error when an assertion fails.  Only checked if NDEBUG is not defined.
  */
-void __db_assert(ENV *env, const char *e, const char *file, int line)
+void __db_assert(const ENV *env, const char *e, const char *file, int line)
 {
     if (DB_GLOBAL(gl_j_assert) != NULL)
         DB_GLOBAL(gl_j_assert)(e, file, line);

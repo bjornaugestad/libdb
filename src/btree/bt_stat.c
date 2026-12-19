@@ -407,17 +407,12 @@ void __bam_print_cursor(DBC *dbc)
 
 #else /* !HAVE_STATISTICS */
 
-int __bam_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __bam_stat( DBC *dbc, void *spp, uint32_t flags)
 {
     return (__db_stat_not_built(dbc->env));
 }
 
-int __bam_stat_print(dbc, flags)
-DBC *dbc;
-uint32_t flags;
+int __bam_stat_print( DBC *dbc, uint32_t flags)
 {
     return (__db_stat_not_built(dbc->env));
 }
