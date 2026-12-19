@@ -3,6 +3,7 @@
  */
 
 #include <errno.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -15,6 +16,12 @@
 static const char test_dir[] = "TESTDIR-mpool";
 
 enum { MPOOL_PAGE_SIZE = 512, MPOOL_PAGE_COUNT = 8, MPOOL_RECORD_COUNT = 1000 };
+enum {
+    MPOOL_RANDOM_FILES = 5,
+    MPOOL_RANDOM_PAGES = 50,
+    MPOOL_RANDOM_PINS = 10,
+    MPOOL_RANDOM_ITERATIONS = 500
+};
 
 struct mpool_test {
     DB_ENV *env;
@@ -22,6 +29,9 @@ struct mpool_test {
     DBC *cursor;
     DB_MPOOLFILE *file;
     void *page;
+    DB_MPOOLFILE *random_files[MPOOL_RANDOM_FILES];
+    DB_MPOOLFILE *random_pin_file;
+    void *random_pins[MPOOL_RANDOM_PINS];
     int setup_ret;
 };
 
@@ -29,6 +39,25 @@ static int close_resources(struct mpool_test *t)
 {
     int ret = 0;
     int rc;
+
+    for (int i = 0; i < MPOOL_RANDOM_PINS; i++) {
+        if (t->random_pins[i] != NULL) {
+            rc = t->random_pin_file->put(t->random_pin_file,
+                t->random_pins[i], DB_PRIORITY_DEFAULT, 0);
+            t->random_pins[i] = NULL;
+            if (ret == 0)
+                ret = rc;
+        }
+    }
+    t->random_pin_file = NULL;
+    for (int i = 0; i < MPOOL_RANDOM_FILES; i++) {
+        if (t->random_files[i] != NULL) {
+            rc = t->random_files[i]->close(t->random_files[i], 0);
+            t->random_files[i] = NULL;
+            if (ret == 0)
+                ret = rc;
+        }
+    }
 
     if (t->page != NULL) {
         rc = t->file->put(t->file, t->page, DB_PRIORITY_DEFAULT, 0);
@@ -298,4 +327,196 @@ int TestMpoolMemp005(CuTest *ct)
 
     finish_test(ct, t);
     return 0;
+}
+
+/* Local, reproducible PRNG; independent of the other tests. */
+static uint32_t next_random(uint32_t *state, uint32_t limit)
+{
+    *state = *state * UINT32_C(1664525) + UINT32_C(1013904223);
+    return (*state >> 16) % limit;
+}
+
+static void fill_stamp(void *page, uint32_t stamp)
+{
+    memset(page, (int)(stamp & UINT32_C(255)), MPOOL_PAGE_SIZE);
+    memcpy(page, &stamp, sizeof(stamp));
+}
+
+static void check_stamp(CuTest *ct, const void *page, uint32_t stamp)
+{
+    unsigned char expected[MPOOL_PAGE_SIZE];
+
+    fill_stamp(expected, stamp);
+    CuAssertTrue(ct, memcmp(page, expected, sizeof(expected)) == 0);
+}
+
+/* Initialize the backing file, or verify every byte after closing mpool. */
+static void model_file(CuTest *ct, const char *path, const uint32_t *model,
+    bool create)
+{
+    FILE *fp = fopen(path, create ? "wb" : "rb");
+    bool ok = true;
+
+    CuAssertPtrNotNullMsg(ct, path, fp);
+    for (int i = 0; i < MPOOL_RANDOM_PAGES; i++) {
+        unsigned char expected[MPOOL_PAGE_SIZE];
+
+        fill_stamp(expected, model[i]);
+        if (create) {
+            if (fwrite(expected, 1, sizeof(expected), fp) != sizeof(expected)) {
+                ok = false;
+                break;
+            }
+        } else {
+            unsigned char actual[MPOOL_PAGE_SIZE];
+
+            if (fread(actual, 1, sizeof(actual), fp) != sizeof(actual) ||
+                memcmp(actual, expected, sizeof(actual)) != 0) {
+                ok = false;
+                break;
+            }
+        }
+    }
+
+    if (!create && ok)
+        ok = fgetc(fp) == EOF && !ferror(fp);
+
+    /* CuTest assertions can longjmp; close the stream first. */
+    int rc = fclose(fp);
+    CuAssert(ct, path, ok);
+    CuAssertIntEquals_Msg(ct, path, 0, rc);
+}
+
+static void put_random_pin(CuTest *ct, struct mpool_test *t, int slot)
+{
+    void *page = t->random_pins[slot];
+
+    t->random_pins[slot] = NULL;
+    CuAssertIntEquals(ct, 0,
+        t->random_pin_file->put(t->random_pin_file, page,
+            DB_PRIORITY_DEFAULT, 0));
+}
+
+/*
+ * Port of test/tcl/memp001.tcl for private and file-backed environments.
+ * Five 50-page files, 500 iterations, ten pins per iteration. Use distinct
+ * page numbers within a batch because dirty gets take exclusive latches.
+ *
+ * The model records each page's expected contents. Check it on every get
+ * and also compare all five backing files after sync and close.
+ */
+static int run_memp001(CuTest *ct, uint32_t flags, int ncache)
+{
+    struct mpool_test *t = get_context(ct);
+    uint32_t model[MPOOL_RANDOM_FILES][MPOOL_RANDOM_PAGES];
+    char names[MPOOL_RANDOM_FILES][32];
+    char paths[MPOOL_RANDOM_FILES][64];
+    uint32_t state = UINT32_C(12345);
+    uint32_t stamp = 0;
+
+    CuAssertIntEquals(ct, 0, db_env_create(&t->env, 0));
+    CuAssertIntEquals(ct, 0,
+        t->env->set_cachesize(t->env, 0, 400000, ncache));
+    open_env(ct, t, flags);
+
+#ifdef HAVE_STATISTICS
+    DB_MPOOL_STAT *stat = NULL;
+    CuAssertIntEquals(ct, 0, t->env->memp_stat(t->env, &stat, NULL, 0));
+    CuAssertPtrNotNull(ct, stat);
+    uint32_t actual_ncache = stat->st_ncache;
+    free(stat);
+    CuAssertTrue(ct, actual_ncache == (uint32_t)ncache);
+#endif
+
+    for (int i = 0; i < MPOOL_RANDOM_FILES; i++) {
+        (void)snprintf(names[i], sizeof(names[i]), "memp001.%d", i);
+        (void)snprintf(paths[i], sizeof(paths[i]), "%s/%s", test_dir, names[i]);
+
+        for (int j = 0; j < MPOOL_RANDOM_PAGES; j++)
+            model[i][j] = ++stamp;
+
+        model_file(ct, paths[i], model[i], true);
+        CuAssertIntEquals(ct, 0,
+            t->env->memp_fcreate(t->env, &t->random_files[i], 0));
+        DB_MPOOLFILE *file = t->random_files[i];
+        CuAssertIntEquals(ct, 0,
+            file->open(file, names[i], DB_CREATE, 0644, MPOOL_PAGE_SIZE));
+    }
+
+    for (int i = 0; i < MPOOL_RANDOM_ITERATIONS; i++) {
+        uint32_t file_index = next_random(&state, MPOOL_RANDOM_FILES);
+        DB_MPOOLFILE *file = t->random_files[file_index];
+        bool used[MPOOL_RANDOM_PAGES] = {false};
+        db_pgno_t pages[MPOOL_RANDOM_PINS];
+
+        t->random_pin_file = file;
+
+        /* Hold ten different dirty pages pinned at the same time. */
+        for (int j = 0; j < MPOOL_RANDOM_PINS; j++) {
+            db_pgno_t pgno;
+            do {
+                pgno = next_random(&state, MPOOL_RANDOM_PAGES);
+            } while (used[pgno]);
+            used[pgno] = true;
+            pages[j] = pgno;
+
+            CuAssertIntEquals(ct, 0,
+                file->get(file, &pgno, NULL, DB_MPOOL_DIRTY,
+                    &t->random_pins[j]));
+            CuAssertPtrNotNull(ct, t->random_pins[j]);
+            CuAssertTrue(ct, pgno == pages[j]);
+            check_stamp(ct, t->random_pins[j], model[file_index][pgno]);
+            model[file_index][pgno] = ++stamp;
+            fill_stamp(t->random_pins[j], stamp);
+        }
+
+        /* Release and reacquire half the pages while the rest stay pinned. */
+        for (int j = 0; j < MPOOL_RANDOM_PINS; j += 2) {
+            db_pgno_t pgno = pages[j];
+
+            put_random_pin(ct, t, j);
+            CuAssertIntEquals(ct, 0,
+                file->get(file, &pgno, NULL, 0, &t->random_pins[j]));
+            CuAssertPtrNotNull(ct, t->random_pins[j]);
+            CuAssertTrue(ct, pgno == pages[j]);
+        }
+
+        for (int j = 0; j < MPOOL_RANDOM_PINS; j++) {
+            check_stamp(ct, t->random_pins[j], model[file_index][pages[j]]);
+            put_random_pin(ct, t, j);
+        }
+        t->random_pin_file = NULL;
+    }
+
+    for (int i = 0; i < MPOOL_RANDOM_FILES; i++) {
+        DB_MPOOLFILE *file = t->random_files[i];
+        CuAssertIntEquals(ct, 0, file->sync(file));
+    }
+    CuAssertIntEquals(ct, 0, close_resources(t));
+
+    for (int i = 0; i < MPOOL_RANDOM_FILES; i++)
+        model_file(ct, paths[i], model[i], false);
+
+    finish_test(ct, t);
+    return 0;
+}
+
+int TestMpoolMemp001Shared(CuTest *ct)
+{
+    return run_memp001(ct, 0, 1);
+}
+
+int TestMpoolMemp001SharedMulti(CuTest *ct)
+{
+    return run_memp001(ct, 0, 3);
+}
+
+int TestMpoolMemp001Private(CuTest *ct)
+{
+    return run_memp001(ct, DB_PRIVATE, 1);
+}
+
+int TestMpoolMemp001PrivateMulti(CuTest *ct)
+{
+    return run_memp001(ct, DB_PRIVATE, 3);
 }

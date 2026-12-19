@@ -148,6 +148,14 @@ static int RunMpoolTests(CuString *output)
     CuSuite *suite = CuSuiteNew("TestMpool", NULL, NULL);
 
     SUITE_ADD_TEST(suite, TestMpoolPageLifecycle, TestMpoolTestSetup, TestMpoolTestTeardown);
+    SUITE_ADD_TEST(suite, TestMpoolMemp001Shared,
+        TestMpoolTestSetup, TestMpoolTestTeardown);
+    SUITE_ADD_TEST(suite, TestMpoolMemp001SharedMulti,
+        TestMpoolTestSetup, TestMpoolTestTeardown);
+    SUITE_ADD_TEST(suite, TestMpoolMemp001Private,
+        TestMpoolTestSetup, TestMpoolTestTeardown);
+    SUITE_ADD_TEST(suite, TestMpoolMemp001PrivateMulti,
+        TestMpoolTestSetup, TestMpoolTestTeardown);
     SUITE_ADD_TEST(suite, TestMpoolMemp004, TestMpoolTestSetup, TestMpoolTestTeardown);
     SUITE_ADD_TEST(suite, TestMpoolMemp005, TestMpoolTestSetup, TestMpoolTestTeardown);
 
