@@ -243,7 +243,7 @@ int __env_alloc(REGINFO *infop, size_t len, void *retp)
             mem = (REGION_MEM *)(p + sizeof(uintmax_t));
             mem->next = infop->mem;
             infop->mem = mem;
-            p += sizeof(mem);
+            p += sizeof *mem;
         }
         *(void **)retp = p + sizeof(uintmax_t);
         return 0;
