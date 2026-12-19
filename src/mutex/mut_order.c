@@ -44,20 +44,16 @@
  */
 #if defined(HAVE_MUTEX_PTHREADS) || defined(HAVE_MUTEX_HYBRID) || defined(HAVE_MUTEX_TAS) ||       \
     defined(HAVE_MUTEX_UI_THREADS) || defined(HAVE_MUTEX_SOLARIS_LWP)
-#if defined(__GNUC__) || defined(__clang__) || defined(__SUNPRO_C)
-#define DB_LO_TLS __thread
-#endif
 #endif
 
-#ifdef DB_LO_TLS
 
-static DB_LO_TLS DB_LO_HELD lo_stack[DB_LO_STACK_MAX];
-static DB_LO_TLS int lo_depth;
-static DB_LO_TLS int lo_overflow;         /* Nesting exceeded the stack. */
-static DB_LO_TLS int lo_reported;         /* One report per thread. */
-static DB_LO_TLS int lo_warn_only = -1;   /* -1 = not yet resolved. */
-static DB_LO_TLS db_mutex_t lo_last_held; /* Survey-mode dedup. */
-static DB_LO_TLS db_mutex_t lo_last_new;
+static _Thread_local DB_LO_HELD lo_stack[DB_LO_STACK_MAX];
+static _Thread_local int lo_depth;
+static _Thread_local int lo_overflow;         /* Nesting exceeded the stack. */
+static _Thread_local int lo_reported;         /* One report per thread. */
+static _Thread_local int lo_warn_only = -1;   /* -1 = not yet resolved. */
+static _Thread_local db_mutex_t lo_last_held; /* Survey-mode dedup. */
+static _Thread_local db_mutex_t lo_last_new;
 
 /*
  *	Map an MTX_* allocation id to its rank in A3's partial order.
@@ -574,37 +570,5 @@ void __db_lo_release(ENV *env, db_mutex_t mutex)
      */
 }
 
-#else /* !DB_LO_TLS */
-
-/*
- * No thread-local storage: degrade to nothing.  A diagnostic must never be the
- * reason a platform stops building.
- */
-int __db_lo_rank(alloc_id)
-int alloc_id;
-{
-    return DB_LO_RANK_EXEMPT;
-}
-
-void __db_lo_check(env, mutex, file, line) ENV *env;
-db_mutex_t mutex;
-const char *file;
-int line;
-{
-}
-
-void __db_lo_acquire(env, mutex, file, line) ENV *env;
-db_mutex_t mutex;
-const char *file;
-int line;
-{
-}
-
-void __db_lo_release(env, mutex) ENV *env;
-db_mutex_t mutex;
-{
-}
-
-#endif /* DB_LO_TLS */
 
 #endif /* !NDEBUG */
