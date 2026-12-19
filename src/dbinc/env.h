@@ -92,7 +92,6 @@ struct __env {
     struct __dblist {
         struct __db *tqh_first;
         struct __db **tqh_last;
-        TRACEBUF
     } env_dblist;
 
     /*
@@ -102,7 +101,6 @@ struct __env {
     struct __fdlist {
         struct __fh_t *tqh_first;
         struct __fh_t **tqh_last;
-        TRACEBUF
     } env_fdlist;
 
     db_mutex_t	 env_mtx_mt;	/* Mersenne Twister mutex */
@@ -128,7 +126,6 @@ struct __env {
     struct {
         struct __env *tqe_next;
         struct __env **tqe_prev;
-        TRACEBUF
     } links;	/* XA environments */
 
     /* Application callback to copy data to/from a custom data source */

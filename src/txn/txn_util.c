@@ -21,7 +21,6 @@ struct __txn_event {
     struct {
         struct __txn_event *tqe_next;
         struct __txn_event **tqe_prev;
-        TRACEBUF
     } links;
     union {
         struct {

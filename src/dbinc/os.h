@@ -124,7 +124,6 @@ struct __fh_t {
     struct {
         struct __fh_t *tqe_next;
         struct __fh_t **tqe_prev;
-        TRACEBUF
     } q;
 
     /*

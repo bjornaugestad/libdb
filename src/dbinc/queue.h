@@ -185,67 +185,6 @@ extern "C" {
 #undef TRASHIT
 
 /*
- * Renamed from QUEUE_MACRO_DEBUG, which POISONED the system <sys/queue.h>.
- *
- * This header #undefs the system queue macros above and then defines its own,
- * so it must not leave behind a macro whose NAME the system header also tests.
- * FreeBSD's <sys/queue.h> has
- *
- *	#ifdef QUEUE_MACRO_DEBUG
- *	#warn Use QUEUE_MACRO_DEBUG_xxx instead (TRACE, TRASH and/or ASSERTIONS)
- *
- * and `#warn' is not a valid preprocessing directive -- clang rejects it
- * outright.  Because the test is #ifdef, defining the macro to 0 still trips
- * it.  Any translation unit that included db_int.h (hence this file) and then a
- * system header reaching <sys/queue.h> failed to compile:
- *
- *	/usr/include/sys/queue.h:121:2: error: invalid preprocessing directive
- *
- * On FreeBSD that is src/os/os_aio_kqueue.c, via <sys/event.h> -- which is why
- * the kqueue AIO backend had never once compiled on the only platform where it
- * is enabled.  The name is private to this file (its own #if below is the only
- * reader), so prefixing it is sufficient and changes no behaviour.
- */
-#define DB_QUEUE_MACRO_DEBUG 0
-#if DB_QUEUE_MACRO_DEBUG
-/* Store the last 2 places the queue element or head was altered */
-struct qm_trace {
-    char *lastfile;
-    int lastline;
-    char *prevfile;
-    int prevline;
-};
-
-#define TRACEBUF struct qm_trace trace;
-#define TRASHIT(x)                                                                                 \
-    do {                                                                                           \
-        (x) = (void *)-1;                                                                          \
-    } while (0)
-
-#define QMD_TRACE_HEAD(head)                                                                       \
-    do {                                                                                           \
-        (head)->trace.prevline = (head)->trace.lastline;                                           \
-        (head)->trace.prevfile = (head)->trace.lastfile;                                           \
-        (head)->trace.lastline = __LINE__;                                                         \
-        (head)->trace.lastfile = __FILE__;                                                         \
-    } while (0)
-
-#define QMD_TRACE_ELEM(elem)                                                                       \
-    do {                                                                                           \
-        (elem)->trace.prevline = (elem)->trace.lastline;                                           \
-        (elem)->trace.prevfile = (elem)->trace.lastfile;                                           \
-        (elem)->trace.lastline = __LINE__;                                                         \
-        (elem)->trace.lastfile = __FILE__;                                                         \
-    } while (0)
-
-#else
-#define QMD_TRACE_ELEM(elem)
-#define QMD_TRACE_HEAD(head)
-#define TRACEBUF
-#define TRASHIT(x)
-#endif /* DB_QUEUE_MACRO_DEBUG */
-
-/*
  * Singly-linked List declarations.
  */
 #define SLIST_HEAD(name, type)                                                                     \
@@ -489,8 +428,6 @@ struct qm_trace {
             (head2)->tqh_first->field.tqe_prev = (head1)->tqh_last;                                \
             (head1)->tqh_last = (head2)->tqh_last;                                                 \
             TAILQ_INIT((head2));                                                                   \
-            QMD_TRACE_HEAD(head);                                                                  \
-            QMD_TRACE_HEAD(head2);                                                                 \
         }                                                                                          \
     } while (0)
 
@@ -508,7 +445,6 @@ struct qm_trace {
     do {                                                                                           \
         TAILQ_FIRST((head)) = NULL;                                                                \
         (head)->tqh_last = &TAILQ_FIRST((head));                                                   \
-        QMD_TRACE_HEAD(head);                                                                      \
     } while (0)
 
 #define TAILQ_INSERT_AFTER(head, listelm, elm, field)                                              \
@@ -517,12 +453,9 @@ struct qm_trace {
             TAILQ_NEXT((elm), field)->field.tqe_prev = &TAILQ_NEXT((elm), field);                  \
         else {                                                                                     \
             (head)->tqh_last = &TAILQ_NEXT((elm), field);                                          \
-            QMD_TRACE_HEAD(head);                                                                  \
         }                                                                                          \
         TAILQ_NEXT((listelm), field) = (elm);                                                      \
         (elm)->field.tqe_prev = &TAILQ_NEXT((listelm), field);                                     \
-        QMD_TRACE_ELEM(&(elm)->field);                                                             \
-        QMD_TRACE_ELEM(&listelm->field);                                                           \
     } while (0)
 
 #define TAILQ_INSERT_BEFORE(listelm, elm, field)                                                   \
@@ -531,8 +464,6 @@ struct qm_trace {
         TAILQ_NEXT((elm), field) = (listelm);                                                      \
         *(listelm)->field.tqe_prev = (elm);                                                        \
         (listelm)->field.tqe_prev = &TAILQ_NEXT((elm), field);                                     \
-        QMD_TRACE_ELEM(&(elm)->field);                                                             \
-        QMD_TRACE_ELEM(&listelm->field);                                                           \
     } while (0)
 
 #define TAILQ_INSERT_HEAD(head, elm, field)                                                        \
@@ -543,8 +474,6 @@ struct qm_trace {
             (head)->tqh_last = &TAILQ_NEXT((elm), field);                                          \
         TAILQ_FIRST((head)) = (elm);                                                               \
         (elm)->field.tqe_prev = &TAILQ_FIRST((head));                                              \
-        QMD_TRACE_HEAD(head);                                                                      \
-        QMD_TRACE_ELEM(&(elm)->field);                                                             \
     } while (0)
 
 #define TAILQ_INSERT_TAIL(head, elm, field)                                                        \
@@ -553,8 +482,6 @@ struct qm_trace {
         (elm)->field.tqe_prev = (head)->tqh_last;                                                  \
         *(head)->tqh_last = (elm);                                                                 \
         (head)->tqh_last = &TAILQ_NEXT((elm), field);                                              \
-        QMD_TRACE_HEAD(head);                                                                      \
-        QMD_TRACE_ELEM(&(elm)->field);                                                             \
     } while (0)
 
 #define TAILQ_LAST(head, headname) (*(((struct headname *)((head)->tqh_last))->tqh_last))
@@ -569,12 +496,8 @@ struct qm_trace {
             TAILQ_NEXT((elm), field)->field.tqe_prev = (elm)->field.tqe_prev;                      \
         else {                                                                                     \
             (head)->tqh_last = (elm)->field.tqe_prev;                                              \
-            QMD_TRACE_HEAD(head);                                                                  \
         }                                                                                          \
         *(elm)->field.tqe_prev = TAILQ_NEXT((elm), field);                                         \
-        TRASHIT((elm)->field.tqe_next);                                                            \
-        TRASHIT((elm)->field.tqe_prev);                                                            \
-        QMD_TRACE_ELEM(&(elm)->field);                                                             \
     } while (0)
 
 #if defined(__cplusplus)

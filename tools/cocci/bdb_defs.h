@@ -77,10 +77,8 @@ struct {								\
 /* --- BSD sys/queue.h declarators (src/dbinc/queue.h) ---------------------- */
 /*
  * The non-shared (pointer) queue macros are also used as declarators in
- * struct bodies and typedefs.  TRACEBUF is empty in the non-debug build.
+ * struct bodies and typedefs.
  */
-
-#define TRACEBUF
 
 #define LIST_HEAD(name, type)						\
 struct name {								\

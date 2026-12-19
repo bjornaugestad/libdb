@@ -76,7 +76,6 @@ struct __db_mpool {
     struct __db_mpoolfileh {
         struct __db_mpoolfile *tqh_first;
         struct __db_mpoolfile **tqh_last;
-        TRACEBUF
     } dbmfq;
 
     /*

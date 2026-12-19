@@ -177,7 +177,6 @@ struct __db_txnmgr {
     struct _chain {
         struct __db_txn *tqh_first;
         struct __db_txn **tqh_last;
-        TRACEBUF
     } txn_chain;
 
     uint32_t n_discards; /* Number of txns discarded. */
