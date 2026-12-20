@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -99,7 +100,7 @@ int __rep_elect_pp(DB_ENV *dbenv, uint32_t given_nsites, uint32_t nvotes, uint32
  */
 int __rep_elect_int(ENV *env, uint32_t given_nsites, uint32_t nvotes, uint32_t flags __attribute__((unused)))
 {
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn lsn;
     DB_THREAD_INFO *ip;
     int done, elected, in_progress;

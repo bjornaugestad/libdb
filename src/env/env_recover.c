@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -33,10 +34,10 @@ static int __env_init_rec_43(ENV *);
 static int __env_init_rec_46(ENV *);
 static int __env_init_rec_47(ENV *);
 static int __env_init_rec_48(ENV *);
-static int __log_earliest(ENV *, DB_LOGC *, int32_t *, struct db_lsn *);
+static int __log_earliest(ENV *, struct db_log_cursor *, int32_t *, struct db_lsn *);
 
 static double __lsn_diff(struct db_lsn *, struct db_lsn *, struct db_lsn *, uint32_t, int);
-static int __log_backup(ENV *, DB_LOGC *, struct db_lsn *, struct db_lsn *);
+static int __log_backup(ENV *, struct db_log_cursor *, struct db_lsn *, struct db_lsn *);
 
 /*
  *	Perform recovery.  If max_lsn is non-NULL, then we are trying
@@ -49,7 +50,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_
 {
     struct db_dbt data;
     DB_ENV *dbenv;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn ckp_lsn, first_lsn, last_lsn, lowlsn, lsn, stop_lsn, tlsn;
     struct db_lsn *vtrunc_ckp, *vtrunc_lsn;
     DB_TXNHEAD *txninfo;
@@ -667,7 +668,7 @@ static double __lsn_diff(struct db_lsn *low, struct db_lsn *high, struct db_lsn 
  *
  * Find the latest checkpoint whose ckp_lsn is less than the max lsn.
  */
-static int __log_backup(ENV *env, DB_LOGC *logc, struct db_lsn *max_lsn, struct db_lsn *start_lsn)
+static int __log_backup(ENV *env, struct db_log_cursor *logc, struct db_lsn *max_lsn, struct db_lsn *start_lsn)
 {
     struct db_dbt data;
     struct db_lsn lsn;
@@ -723,7 +724,7 @@ err:
  * earliest recovery time is the time stamp of the first checkpoint record
  * whose checkpoint LSN is greater than the first LSN we process.
  */
-static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, struct db_lsn *lowlsn)
+static int __log_earliest(ENV *env, struct db_log_cursor *logc, int32_t *lowtime, struct db_lsn *lowlsn)
 {
     __txn_ckp_args *ckpargs;
     struct db_lsn first_lsn, lsn;
@@ -769,7 +770,7 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, struct db_l
  * If we are not doing feedback processing (i.e., we are doing txn_recover
  * processing and in_recovery is zero), then last_lsn can be NULL.
  */
-int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, struct db_dbt *data, struct db_lsn *open_lsn,
+int __env_openfiles(ENV *env, struct db_log_cursor *logc, void *txninfo, struct db_dbt *data, struct db_lsn *open_lsn,
     struct db_lsn *last_lsn, double nfiles, int in_recovery)
 {
     struct db_lsn lsn, tlsn;

@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lockreq.h"
 #include "dbinc/db_txn_token.h"
 #include "dbinc/db_lsn.h"
@@ -1956,7 +1957,7 @@ static int __txn_undo(DB_TXN *txn)
 
     DB_TXNMGR *mgr = txn->mgrp;
     ENV *env = mgr->env;
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     DB_TXNHEAD *txnlist = NULL;
     ret = 0;
 

@@ -168,7 +168,7 @@ struct __db_locker;	typedef struct __db_locker DB_LOCKER;
 struct db_lockreq;
 struct __db_locktab;	typedef struct __db_locktab DB_LOCKTAB;
 struct __db_log;	typedef struct __db_log DB_LOG;
-struct __db_log_cursor;	typedef struct __db_log_cursor DB_LOGC;
+struct db_log_cursor;
 struct db_log_stat;
 struct __db_lsn;	typedef struct __db_lsn DB_LSN;
 struct __db_mpool;	typedef struct __db_mpool DB_MPOOL;
@@ -498,10 +498,10 @@ struct __db_lsn { /* SHARED */
 #define	DB_debug_FLAG		0x80000000
 
 /*
- * DB_LOGC --
+ * struct db_log_cursor --
  *	Log cursor.
  */
-struct __db_log_cursor {
+struct db_log_cursor {
 	ENV	 *env;			/* Environment */
 
 	DB_FH	 *fhp;			/* File handle. */
@@ -520,11 +520,11 @@ struct __db_log_cursor {
 
 	uint32_t bp_maxrec;		/* Max record length in the log file. */
 
-	/* DB_LOGC PUBLIC HANDLE LIST BEGIN */
-	int (*close) __P((DB_LOGC *, uint32_t));
-	int (*get) __P((DB_LOGC *, DB_LSN *, DBT *, uint32_t));
-	int (*version) __P((DB_LOGC *, uint32_t *, uint32_t));
-	/* DB_LOGC PUBLIC HANDLE LIST END */
+	/* struct db_log_cursor PUBLIC HANDLE LIST BEGIN */
+	int (*close) __P((struct db_log_cursor *, uint32_t));
+	int (*get) __P((struct db_log_cursor *, DB_LSN *, DBT *, uint32_t));
+	int (*version) __P((struct db_log_cursor *, uint32_t *, uint32_t));
+	/* struct db_log_cursor PUBLIC HANDLE LIST END */
 
 #define	DB_LOG_DISK		0x01	/* Log record came from disk. */
 #define	DB_LOG_LOCKED		0x02	/* Log region already locked */
@@ -2408,7 +2408,7 @@ struct __db_env {
 	int  (*lock_vec) __P((DB_ENV *,
 		uint32_t, uint32_t, struct db_lockreq *, int, struct db_lockreq **));
 	int  (*log_archive) __P((DB_ENV *, char **[], uint32_t));
-	int  (*log_cursor) __P((DB_ENV *, DB_LOGC **, uint32_t));
+	int  (*log_cursor) __P((DB_ENV *, struct db_log_cursor **, uint32_t));
 	int  (*log_file) __P((DB_ENV *, const DB_LSN *, char *, size_t));
 	int  (*log_flush) __P((DB_ENV *, const DB_LSN *));
 	int  (*log_get_config) __P((DB_ENV *, uint32_t, int *));

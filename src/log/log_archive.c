@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -67,7 +68,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
 {
     struct db_dbt rec;
     DB_LOG *dblp;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn stable_lsn;
     LOG *lp;
     unsigned int array_size, n;
@@ -251,7 +252,7 @@ err:
 int __log_get_stable_lsn(ENV *env, struct db_lsn *stable_lsn, int group_wide)
 {
     struct db_dbt rec;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     __txn_ckp_args *ckp_args;
     int ret, t_ret;
 
@@ -348,7 +349,7 @@ void __log_autoremove(ENV *env)
 static int __build_data(ENV *env, char *pref, char ***listp)
 {
     struct db_dbt rec;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn lsn;
     __dbreg_register_args *argp;
     unsigned int array_size, last, n, nxt;

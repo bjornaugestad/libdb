@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/txn.h"
@@ -224,7 +225,7 @@ int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *min, int force)
      * Figure out the last checkpoint before the smallest
      * start_lsn in the region.
      */
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     ret = __log_cursor(env, &logc);
     if (ret != 0)
         goto err;

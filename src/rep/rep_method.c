@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
@@ -456,7 +457,7 @@ int __rep_start_pp(DB_ENV *dbenv, struct db_dbt *dbt, uint32_t flags)
 int __rep_start_int(ENV *env, struct db_dbt *dbt, uint32_t flags)
 {
     struct db *dbp;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn lsn, perm_lsn;
     DB_THREAD_INFO *ip;
     DB_TXNREGION *region;
@@ -1293,7 +1294,7 @@ static int __rep_abort_prepared(ENV *env)
 static int __rep_restore_prepared(ENV *env)
 {
     struct db_dbt rec;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn ckp_lsn, lsn;
     int ret, t_ret;
     uint32_t hi_txn, low_txn, rectype, status, txnid, txnop;
@@ -2094,7 +2095,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
 int __rep_flush(DB_ENV *dbenv)
 {
     struct db_dbt rec;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn lsn;
     DB_THREAD_INFO *ip;
     int ret, t_ret;

@@ -905,7 +905,7 @@ protected:
 //
 // Log cursor
 //
-class _exported DbLogc : protected DB_LOGC
+class _exported DbLogc : protected db_log_cursor
 {
 	friend class DbEnv;
 

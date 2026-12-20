@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
@@ -86,7 +87,7 @@ int __log_verify(DB_ENV *dbenv, DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_INFO *
     max_fileno = (uint32_t)-1;
     goprev = 0;
     ENV *env = dbenv->env;
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     memset(&dtab, 0, sizeof(dtab));
     memset(&data, 0, sizeof(data));
     version = newversion = 0;
@@ -293,7 +294,7 @@ startscroll:
     }
 out:
     /*
-     * When we arrive here ret can be 0 or errors returned by DB_LOGC->get,
+     * When we arrive here ret can be 0 or errors returned by struct db_log_cursor->get,
      * all which we have already handled. So we clear ret.
      */
     ret = 0;

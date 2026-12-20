@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lockreq.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
@@ -1439,7 +1440,7 @@ int __rep_process_txn(ENV *env, struct db_dbt *rec)
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     __txn_regop_args *txn_args = NULL;
     __txn_regop_42_args *txn42_args = NULL;
     __txn_prepare_args *prep_args = NULL;
@@ -1591,7 +1592,7 @@ err1:
 static int __rep_collect_txn(ENV *env, struct db_lsn *lsnp, LSN_COLLECTION *lc)
 {
     __txn_child_args *argp;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn c_lsn;
     struct db_dbt data;
     uint32_t rectype;
@@ -1871,7 +1872,7 @@ static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *r
     struct timespec *ret_tsp, struct db_lsn *ret_lsnp)
 {
     struct db_dbt control_dbt, key_dbt, rec_dbt;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn lsn;
     struct timespec msg_time;
     uint32_t rectype, txnid;

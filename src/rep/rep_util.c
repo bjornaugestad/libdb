@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
@@ -530,7 +531,7 @@ int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
     ret = 0;
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     lockout_msg = 0;
     REP_SYSTEM_LOCK(env);
     change = rep->rep_gen != cntrl->gen || rep->rep_master_id != eid;
@@ -2332,7 +2333,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
 /*
  * Walk backwards in the log looking for specific kinds of records.
  */
-int __rep_log_backup(ENV *env, DB_LOGC *logc, struct db_lsn *lsn, uint32_t match)
+int __rep_log_backup(ENV *env, struct db_log_cursor *logc, struct db_lsn *lsn, uint32_t match)
 {
     struct db_dbt mylog;
     uint32_t rectype;

@@ -7,6 +7,8 @@
 #ifndef _rep_ext_h_
 #define _rep_ext_h_
 
+#include "dbinc/db_log_cursor.h"
+
 #include "dbinc/db_rep_stat.h"
 
 #if defined(__cplusplus)
@@ -152,7 +154,7 @@ void __rep_fire_event (ENV *, uint32_t, void *);
 void __rep_msg (const ENV *, const char *);
 int __rep_notify_threads (ENV *, rep_waitreason_t);
 int __rep_check_goal (ENV *, struct rep_waitgoal *);
-int __rep_log_backup (ENV *, DB_LOGC *, struct db_lsn *, uint32_t);
+int __rep_log_backup (ENV *, struct db_log_cursor *, struct db_lsn *, uint32_t);
 int __rep_get_maxpermlsn (ENV *, struct db_lsn *);
 int __rep_is_internal_rep_file (char *);
 int __rep_get_datagen (ENV *, uint32_t *);

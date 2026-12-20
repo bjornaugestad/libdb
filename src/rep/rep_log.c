@@ -14,11 +14,12 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
 
-static int __rep_chk_newfile __P((ENV *, DB_LOGC *, REP *, __rep_control_args *, int));
+static int __rep_chk_newfile __P((ENV *, struct db_log_cursor *, REP *, __rep_control_args *, int));
 static int __rep_log_split __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, struct db_dbt *, struct db_lsn *,
                                 struct db_lsn *));
 
@@ -28,7 +29,7 @@ static int __rep_log_split __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, s
 int __rep_allreq(ENV *env, __rep_control_args *rp, int eid)
 {
     struct db_dbt data_dbt, newfiledbt;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn log_end, oldfilelsn;
     DB_REP *db_rep;
     REP *rep;
@@ -488,7 +489,7 @@ out:
 int __rep_logreq(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
     struct db_dbt data_dbt, newfiledbt;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn firstlsn, lsn, oldfilelsn;
     DB_REP *db_rep;
     REP *rep;
@@ -880,7 +881,7 @@ err:
  * LSN is dealt with and DB_NOTFOUND if this really is an unknown LSN
  * (on a client) and errors if it isn't found on the master.
  */
-static int __rep_chk_newfile(ENV *env, DB_LOGC *logc, REP *rep, __rep_control_args *rp, int eid)
+static int __rep_chk_newfile(ENV *env, struct db_log_cursor *logc, REP *rep, __rep_control_args *rp, int eid)
 {
     struct db_dbt data_dbt, newfiledbt;
     DB_LOG *dblp;

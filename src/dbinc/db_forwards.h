@@ -16,7 +16,6 @@ struct __db_distab;	typedef struct __db_distab DB_DISTAB;
 struct __db_locker;	typedef struct __db_locker DB_LOCKER;
 struct __db_locktab;	typedef struct __db_locktab DB_LOCKTAB;
 struct __db_log;	typedef struct __db_log DB_LOG;
-struct __db_log_cursor;	typedef struct __db_log_cursor DB_LOGC;
 struct __db_mpool;	typedef struct __db_mpool DB_MPOOL;
 struct __db_mpoolfile;	typedef struct __db_mpoolfile DB_MPOOLFILE;
 struct db_mutex_stat;

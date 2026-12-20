@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/log.h"
@@ -203,7 +204,7 @@ err:
 int __txn_findlastckp(ENV *env, struct db_lsn *lsnp, struct db_lsn *max_lsn)
 {
     struct db_dbt dbt;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn lsn;
     int ret, t_ret;
     uint32_t rectype;

@@ -13,6 +13,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/log.h"
@@ -358,7 +359,7 @@ retry:
 int __rep_lease_refresh(ENV *env)
 {
     struct db_dbt rec;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn lsn;
     int ret, t_ret;
 

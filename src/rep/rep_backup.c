@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
@@ -118,7 +119,7 @@ int __rep_update_req(ENV *env, __rep_control_args *rp)
     REP_SYSTEM_UNLOCK(env);
 
     DB_LOG *dblp = env->env_lg_handle;
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     context.buf = calloc(1, MEGABYTE);
     ret = 0;
     if (context.buf == NULL) {

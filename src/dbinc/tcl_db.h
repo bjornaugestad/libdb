@@ -15,6 +15,8 @@
 #ifndef _DB_TCL_DB_H_
 #define _DB_TCL_DB_H_
 
+#include "dbinc/db_log_cursor.h"
+
 #include "dbinc/db_lock.h"
 
 #include "dbinc/db_compact.h"
@@ -108,7 +110,7 @@ typedef struct dbtcl_info {
         DBC *dbcp;
         DB_ENV *envp;
         struct db_lock *lock;
-        DB_LOGC *logc;
+        struct db_log_cursor *logc;
         DB_MPOOLFILE *mp;
         DB_TXN *txnp;
         void *anyp;

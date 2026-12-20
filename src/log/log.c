@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
@@ -305,7 +306,7 @@ static int __log_recover(DB_LOG *dblp)
 
     ENV *env = dblp->env;
     DB_ENV *dbenv = env->env_dbenv;
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     LOG *lp = dblp->reginfo.primary;
 
     /*
@@ -1055,7 +1056,7 @@ size_t __log_region_max(ENV *env)
 int __log_vtruncate(ENV *env, struct db_lsn *lsn, struct db_lsn *ckplsn, struct db_lsn *trunclsn)
 {
     struct db_dbt log_dbt;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     uint32_t bytes, len;
     size_t offset;
     int ret, t_ret;
@@ -1511,7 +1512,7 @@ int __log_get_oldversion(ENV *env, uint32_t *ver)
     DB_LOG *dblp = env->env_lg_handle;
     LOG *lp = dblp->reginfo.primary;
 
-    DB_LOGC *logc = NULL;
+    struct db_log_cursor *logc = NULL;
     ret = 0;
     oldver = DB_LOGVERSION;
     /*

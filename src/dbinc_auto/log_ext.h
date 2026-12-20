@@ -8,6 +8,8 @@
 #ifndef _log_ext_h_
 #define _log_ext_h_
 
+#include "dbinc/db_log_cursor.h"
+
 #include "dbinc/db_log_stat.h"
 
 #if defined(__cplusplus)
@@ -41,11 +43,6 @@ int __log_check_page_lsn(ENV *, struct db *, struct db_lsn *);
 int __log_printf_capi (DB_ENV *, DB_TXN *, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
 int __log_printf_pp (DB_ENV *, DB_TXN *, const char *, va_list);
 int __log_printf (ENV *, DB_TXN *, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
-int __log_cursor_pp (DB_ENV *, DB_LOGC **, uint32_t);
-int __log_cursor (ENV *, DB_LOGC **);
-int __logc_close (DB_LOGC *);
-int __logc_version (DB_LOGC *, uint32_t *);
-int __logc_get (DB_LOGC *, struct db_lsn *, struct db_dbt *, uint32_t);
 void __log_hdrswap (HDR *, int);
 void __log_persistswap (LOGP *);
 int __log_read_record_pp  (DB_ENV *, struct db **, void *, void *, DB_LOG_RECSPEC *, uint32_t, void **);

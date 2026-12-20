@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -59,7 +60,7 @@ char *argv[];
     DB_DISTAB dtab;
     DB_ENV *dbenv;
     DB_LOG dblog;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     struct db_lsn key, start, stop, verslsn;
     ENV *env;
     uint32_t logcflag, newversion, version;

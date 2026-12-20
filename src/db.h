@@ -48,6 +48,7 @@
 #include "dbinc/db_lock_hstat.h"
 #include "dbinc/db_lock_pstat.h"
 #include "dbinc/db_lock_stat.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_log_stat.h"
 #include "dbinc/db_mpool_fstat.h"
 #include "dbinc/db_mpool_stat.h"
@@ -68,38 +69,6 @@ extern "C" {
  * Logging.
  *******************************************************/
 
-
-/*
- * DB_LOGC --
- *	Log cursor.
- */
-struct __db_log_cursor {
-    ENV	 *env;			/* Environment */
-
-    DB_FH	 *fhp;			/* File handle. */
-    struct db_lsn	  lsn;			/* Cursor: LSN */
-    uint32_t len;			/* Cursor: record length */
-    uint32_t prev;			/* Cursor: previous record's offset */
-
-    struct db_dbt	  dbt;			/* Return struct db_dbt. */
-    struct db_lsn    p_lsn;		/* Persist LSN. */
-    uint32_t p_version;		/* Persist version. */
-
-    uint8_t *bp;			/* Allocated read buffer. */
-    uint32_t bp_size;		/* Read buffer length in bytes. */
-    uint32_t bp_rlen;		/* Read buffer valid data length. */
-    struct db_lsn	  bp_lsn;		/* Read buffer first byte LSN. */
-
-    uint32_t bp_maxrec;		/* Max record length in the log file. */
-
-    /* DB_LOGC PUBLIC HANDLE LIST BEGIN */
-    int (*close) (DB_LOGC *, uint32_t);
-    int (*get) (DB_LOGC *, struct db_lsn *, struct db_dbt *, uint32_t);
-    int (*version) (DB_LOGC *, uint32_t *, uint32_t);
-    /* DB_LOGC PUBLIC HANDLE LIST END */
-
-    uint32_t flags;
-};
 
 /*
  * We need to record the first log record of a transaction.  For user
@@ -1222,7 +1191,7 @@ struct __db_env {
     int  (*lock_stat_print) (DB_ENV *, uint32_t);
     int  (*lock_vec) (DB_ENV *, uint32_t, uint32_t, struct db_lockreq *, int, struct db_lockreq **);
     int  (*log_archive) (DB_ENV *, char **[], uint32_t);
-    int  (*log_cursor) (DB_ENV *, DB_LOGC **, uint32_t);
+    int  (*log_cursor) (DB_ENV *, struct db_log_cursor **, uint32_t);
     int  (*log_file) (DB_ENV *, const struct db_lsn *, char *, size_t);
     int  (*log_flush) (DB_ENV *, const struct db_lsn *);
     int  (*log_get_config) (DB_ENV *, uint32_t, int *);

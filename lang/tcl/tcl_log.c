@@ -16,13 +16,14 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/log.h"
 #include "dbinc/tcl_db.h"
 
 #ifdef CONFIG_TEST
-static int tcl_LogcGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_LOGC *);
+static int tcl_LogcGet (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db_log_cursor *);
 
 int
 tcl_LogArchive(interp, objc, objv, dbenv)
@@ -437,14 +438,14 @@ logc_Cmd(clientData, interp, objc, objv)
         LOGCGET,
         LOGCVERSION
     };
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     DBTCL_INFO *logcip;
     Tcl_Obj *res;
     uint32_t version;
     int cmdindex, result, ret;
 
     Tcl_ResetResult(interp);
-    logc = (DB_LOGC *)clientData;
+    logc = (struct db_log_cursor *)clientData;
     logcip = _PtrToInfo((void *)logc);
     result = TCL_OK;
 
@@ -515,7 +516,7 @@ tcl_LogcGet(interp, objc, objv, logc)
     Tcl_Interp *interp;
     int objc;
     Tcl_Obj * CONST *objv;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
 {
     static const char *logcgetopts[] = {
         "-current",

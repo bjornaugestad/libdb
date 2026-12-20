@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_log_cursor.h"
 #include "dbinc/db_env.h"
 #include <tcl.h>
 #include "dbinc/lock.h"
@@ -322,7 +323,7 @@ env_Cmd(clientData, interp, objc, objv)
     char *strarg, newname[MSG_SIZE];
 #ifdef CONFIG_TEST
     DBTCL_INFO *logcip;
-    DB_LOGC *logc;
+    struct db_log_cursor *logc;
     uint32_t lockid;
     long newval, otherval;
 #endif
