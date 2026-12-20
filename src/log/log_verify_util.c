@@ -1493,7 +1493,7 @@ int __txn_started(DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, uint32_t txnid, i
 {
     int ret, tret;
     struct db_dbt key = { 0 }, data = { 0 };
-    struct __lv_txnrange *ptr, tr = { 0 };
+    struct __lv_txnrange *ptr;
 
     ret = *res = 0;
     DBC *csr = NULL;
