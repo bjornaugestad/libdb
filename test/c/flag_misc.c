@@ -270,7 +270,7 @@ static int seq_open(struct db *dbp, DB_SEQUENCE **seqp, const char *keystr, uint
                     db_seq_t initial, int set_range, db_seq_t lo, db_seq_t hi)
 {
     DB_SEQUENCE *seq;
-    DBT key;
+    struct db_dbt key;
     int ret;
 
     if ((ret = db_sequence_create(&seq, dbp, 0)) != 0)
@@ -530,7 +530,7 @@ static int m_txn_family(const char *name)
     DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *fam, *c1, *c2, *t1, *t2;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int k, ret, famret, indret;
 
@@ -671,7 +671,7 @@ static int m_txn_wait(const char *name, const char *arm)
     DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *t1, *t2;
-    DBT key, data;
+    struct db_dbt key, data;
     struct detect_arg da;
     pthread_t tid;
     char vbuf[VALBYTES];
@@ -777,7 +777,7 @@ static int m_cursor_bulk(const char *name)
     struct db *dbp, *qdb;
     DBC *dbc;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES], want[VALBYTES];
     int i, ret, missing, bad, qret;
 
@@ -909,7 +909,7 @@ static int m_inorder(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t recno, prev;
     char vbuf[VALBYTES];
     uint32_t sflags;
@@ -1015,7 +1015,7 @@ static int m_freelist_only(const char *name)
     DB_ENV *dbenv;
     struct db *dbp;
     DB_COMPACT c;
-    DBT key, data;
+    struct db_dbt key, data;
     struct stat sb;
     char vbuf[VALBYTES], want[VALBYTES], path[1024];
     off_t before, after;
@@ -1129,7 +1129,7 @@ static int m_nolocking(const char *name, const char *arm)
     DB_ENV *dbenv;
     struct db *dbp;
     struct db_lock_stat *ls;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES], want[VALBYTES];
     uint32_t eflag;
     int i, ret, bad;
@@ -1281,7 +1281,7 @@ static int m_overwrite(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     uint32_t eflag;
     int i, ret, overwritten, wasdata;
@@ -1418,7 +1418,7 @@ static int m_hotbackup(const char *name)
     DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t got;
     char vbuf[VALBYTES];
     int i, ret, set_seen, clear_seen;
@@ -1556,7 +1556,7 @@ static int m_stat_sections(const char *name)
     struct db *dbp;
     DBC *dbc;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int i, ret;
     int plain_conf, plain_obj, plain_par;
@@ -1761,7 +1761,7 @@ static int m_verify_flags(const char *name)
 {
     DB_ENV *dbenv;
     struct db *dbp, *vdb;
-    DBT key, data;
+    struct db_dbt key, data;
     FILE *fp;
     char vbuf[VALBYTES], path[1024];
     int i, ret, raw_has, print_has, aggr_has, ordck;
@@ -1958,7 +1958,7 @@ static int noflush_child(int noflush, int priv)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     uint32_t oflags;
     int i, ret;

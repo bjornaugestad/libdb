@@ -6,7 +6,7 @@
 #include "dbinc/db_types.h"
 
 /* Key/data structure -- a Data-Base Thang. */
-struct __db_dbt {
+struct db_dbt {
     void	 *data;			/* Key/data */
     uint32_t size;			/* key/data length */
 
@@ -19,9 +19,8 @@ struct __db_dbt {
     uint32_t flags;
 };
 
-typedef struct __db_dbt DBT;
 
-/* DBT flags. */
+/* struct db_dbt flags. */
 #define	DB_DBT_APPMALLOC	0x001	/* Callback allocated memory. */
 #define	DB_DBT_BULK		0x002	/* Internal: Insert if duplicate. */
 #define	DB_DBT_DUPOK		0x004	/* Internal: Insert if duplicate. */
@@ -31,7 +30,7 @@ typedef struct __db_dbt DBT;
 #define	DB_DBT_PARTIAL		0x040	/* Partial put/get. */
 #define	DB_DBT_REALLOC		0x080	/* Return in realloc'd memory. */
 #define	DB_DBT_READONLY		0x100	/* Readonly, don't update. */
-#define	DB_DBT_STREAMING	0x200	/* Internal: DBT is being streamed. */
+#define	DB_DBT_STREAMING	0x200	/* Internal: struct db_dbt is being streamed. */
 #define	DB_DBT_USERCOPY		0x400	/* Use the user-supplied callback. */
 #define	DB_DBT_USERMEM		0x800	/* Return in user's memory. */
 
@@ -39,16 +38,16 @@ typedef struct __db_dbt DBT;
 extern "C" {
 #endif
 
-void dbt_set(DBT *dbt, const void *data, size_t size);
-void dbt_init(DBT *dbt, const void *data, size_t size);
-void dbt_free_if_needed(DBT *dbt);
-void __dbt_userfree (DBT *, DBT *, DBT *);
+void dbt_set(struct db_dbt *dbt, const void *data, size_t size);
+void dbt_init(struct db_dbt *dbt, const void *data, size_t size);
+void dbt_free_if_needed(struct db_dbt *dbt);
+void __dbt_userfree (struct db_dbt *, struct db_dbt *, struct db_dbt *);
 
 /*
  * Functions for bulk operations.  These are available through the C API.
  * For C++, use DbMultiple*Iterator or DbMultiple*Builder.
  *
- * Bulk operations store multiple entries into a single DBT structure. The
+ * Bulk operations store multiple entries into a single struct db_dbt structure. The
  * following functions assist with creating and reading these Multiple DBTs.
  *
  * Initializers return the cursor. Pass its address to the other functions.
@@ -73,23 +72,23 @@ void __dbt_userfree (DBT *, DBT *, DBT *);
  * | d1 |..| dN |..| 0 | dNLen | dNOff | recnoN |..| d1Len | d1Off | recno1 |
  * --------------------------------------------------------------------------
  */
-void *db_multiple_init(const DBT *dbt);
-void db_multiple_next(void **pointer, const DBT *dbt, void **data, uint32_t *len);
-void db_multiple_key_next(void **pointer, const DBT *dbt, void **key,
+void *db_multiple_init(const struct db_dbt *dbt);
+void db_multiple_next(void **pointer, const struct db_dbt *dbt, void **data, uint32_t *len);
+void db_multiple_key_next(void **pointer, const struct db_dbt *dbt, void **key,
     uint32_t *keylen, void **data, uint32_t *datalen);
-void db_multiple_recno_next(void **pointer, const DBT *dbt, db_recno_t *recno,
+void db_multiple_recno_next(void **pointer, const struct db_dbt *dbt, db_recno_t *recno,
     void **data, uint32_t *len);
-void *db_multiple_write_init(DBT *dbt);
-void *db_multiple_recno_write_init(DBT *dbt);
-void db_multiple_reserve_next(void **pointer, DBT *dbt, void **data, size_t len);
-void db_multiple_write_next(void **pointer, DBT *dbt, const void *data, size_t len);
-void db_multiple_key_reserve_next(void **pointer, DBT *dbt, void **key,
+void *db_multiple_write_init(struct db_dbt *dbt);
+void *db_multiple_recno_write_init(struct db_dbt *dbt);
+void db_multiple_reserve_next(void **pointer, struct db_dbt *dbt, void **data, size_t len);
+void db_multiple_write_next(void **pointer, struct db_dbt *dbt, const void *data, size_t len);
+void db_multiple_key_reserve_next(void **pointer, struct db_dbt *dbt, void **key,
     size_t keylen, void **data, size_t datalen);
-void db_multiple_key_write_next(void **pointer, DBT *dbt, const void *key,
+void db_multiple_key_write_next(void **pointer, struct db_dbt *dbt, const void *key,
     size_t keylen, const void *data, size_t datalen);
-void db_multiple_recno_reserve_next(void **pointer, DBT *dbt, db_recno_t recno,
+void db_multiple_recno_reserve_next(void **pointer, struct db_dbt *dbt, db_recno_t recno,
     void **data, size_t len);
-void db_multiple_recno_write_next(void **pointer, DBT *dbt, db_recno_t recno,
+void db_multiple_recno_write_next(void **pointer, struct db_dbt *dbt, db_recno_t recno,
     const void *data, size_t len);
 
 #if defined(__cplusplus)

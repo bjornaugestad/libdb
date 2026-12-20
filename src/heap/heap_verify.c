@@ -19,7 +19,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __heap_safe_gsplit __P((struct db *, VRFY_DBINFO *, PAGE *, db_indx_t, DBT *));
+static int __heap_safe_gsplit __P((struct db *, VRFY_DBINFO *, PAGE *, db_indx_t, struct db_dbt *));
 static int __heap_verify_offset_cmp(const void *, const void *);
 
 /*
@@ -308,12 +308,12 @@ err:
 int __heap_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags __attribute__((unused)))
 {
-    DBT dbt;
+    struct db_dbt dbt;
     HEAPHDR *hdr;
     db_indx_t i, *offtbl;
     int err_ret, ret, t_ret;
 
-    memset(&dbt, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
 
     offtbl = (db_indx_t *)HEAP_OFFSETTBL(dbp, h);
     err_ret = ret = t_ret = 0;
@@ -361,7 +361,7 @@ err:
 /*
  *	Given a page and offset, retrieve a split record.
  */
-static int __heap_safe_gsplit(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, DBT *dbt)
+static int __heap_safe_gsplit(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, db_indx_t i, struct db_dbt *dbt)
 {
     HEAPSPLITHDR *hdr;
     int gotpg, ret, t_ret;

@@ -23,8 +23,8 @@
 #ifdef CONFIG_TEST
 static int      lock_Cmd (ClientData, Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	_LockMode (Tcl_Interp *, Tcl_Obj *, db_lockmode_t *);
-static int	_GetThisLock (Tcl_Interp *, DB_ENV *, uint32_t, uint32_t, DBT *, db_lockmode_t, char *);
-static void	_LockPutInfo (Tcl_Interp *, db_lockop_t, DB_LOCK *, uint32_t, DBT *);
+static int	_GetThisLock (Tcl_Interp *, DB_ENV *, uint32_t, uint32_t, struct db_dbt *, db_lockmode_t, char *);
+static void	_LockPutInfo (Tcl_Interp *, db_lockop_t, DB_LOCK *, uint32_t, struct db_dbt *);
 
 int
 tcl_LockDetect(interp, objc, objv, dbenv)
@@ -127,7 +127,7 @@ tcl_LockGet(interp, objc, objv, dbenv)
     enum lgopts {
         LGNOWAIT
     };
-    DBT obj;
+    struct db_dbt obj;
     Tcl_Obj *res;
     void *otmp;
     db_lockmode_t mode;
@@ -492,7 +492,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
 
     DB_LOCK *lock;
     DB_LOCKREQ list;
-    DBT obj;
+    struct db_dbt obj;
     Tcl_Obj **myobjv, *res, *thisop;
     void *otmp;
     uint32_t flag, lockid;
@@ -502,7 +502,7 @@ tcl_LockVec(interp, objc, objv, dbenv)
     result = TCL_OK;
     memset(newname, 0, MSG_SIZE);
     memset(&list, 0, sizeof(DB_LOCKREQ));
-    memset(&obj, 0, sizeof(DBT));
+    memset(&obj, 0, sizeof(struct db_dbt));
     flag = 0;
     freeobj = 0;
     otmp = NULL;
@@ -737,7 +737,7 @@ _LockPutInfo(interp, op, lock, lockid, objp)
     db_lockop_t op;
     DB_LOCK *lock;
     uint32_t lockid;
-    DBT *objp;
+    struct db_dbt *objp;
 {
     DBTCL_INFO *p, *nextp;
     int found;
@@ -764,7 +764,7 @@ _GetThisLock(interp, dbenv, lockid, flag, objp, mode, newname)
     DB_ENV *dbenv;			/* Env handle */
     uint32_t lockid;		/* Locker ID */
     uint32_t flag;			/* Lock flag */
-    DBT *objp;			/* Object to lock */
+    struct db_dbt *objp;			/* Object to lock */
     db_lockmode_t mode;		/* Lock mode */
     char *newname;			/* New command name */
 {

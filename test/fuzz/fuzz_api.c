@@ -99,7 +99,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
     DBC *dbc = NULL;    /* at most one live cursor */
     DB_TXN *txn = NULL; /* at most one live txn */
     struct rd r;
-    DBT key, val, out;
+    struct db_dbt key, val, out;
     unsigned char kbuf[MAX_KEYLEN], vbuf[MAX_VALLEN];
     /* USERMEM output buffers so libdb never malloc's return data the
      * harness would leak; keeps the harness leak-clean under LSan so

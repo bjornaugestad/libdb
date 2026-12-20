@@ -24,7 +24,7 @@
 int __heap_truncate(DBC *dbc, uint32_t *countp)
 {
     DB_LOCK lock, meta_lock;
-    DBT log_dbt;
+    struct db_dbt log_dbt;
     HEAPHDR *hdr;
     HEAPMETA *meta;
     HEAPPG *pg;
@@ -56,7 +56,7 @@ int __heap_truncate(DBC *dbc, uint32_t *countp)
             break;
         }
         if (DBC_LOGGING(dbc)) {
-            memset(&log_dbt, 0, sizeof(DBT));
+            memset(&log_dbt, 0, sizeof(struct db_dbt));
             log_dbt.data = pg;
             log_dbt.size = dbp->pgsize;
             ret = __heap_trunc_page_log(dbp, dbc->txn, heap_page_lsn_ref(pg), 0, pgno, &log_dbt,

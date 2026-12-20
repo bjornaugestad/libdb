@@ -56,7 +56,7 @@ static void pass(DB_ENV *dbenv, struct db *dbp, const char *label, int notxn, ui
     struct db_lock_stat *ls0, *ls1;
     struct db_mpool_stat *ms0, *ms1;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kb[32];
     int i, ret;
     double lpr, ppr;
@@ -121,7 +121,7 @@ int main(int argc, char *argv[])
     struct db *dbp, *dbmv;
     DB_ENV *dbenv;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     struct db_btree_stat *bs;
     char *home = NULL;
     char kb[32], vb[64];

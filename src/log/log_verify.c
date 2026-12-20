@@ -73,7 +73,7 @@ int __log_verify(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_
 {
 
     uint32_t logcflag, max_fileno;
-    DBT data;
+    struct db_dbt data;
     DB_DISTAB dtab;
     struct db_lsn key, start, start2, stop, stop2, verslsn;
     uint32_t newversion, version;

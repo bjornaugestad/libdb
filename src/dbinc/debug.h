@@ -72,7 +72,7 @@ typedef enum { DB_ERROR_NOT_SET = 0, DB_ERROR_SET = 1, DB_ERROR_SYSTEM = 2 } db_
 #define LOG_OP(C, T, O, K, A, F)                                                                   \
     {                                                                                              \
         struct db_lsn __lsn;                                                                              \
-        DBT __op;                                                                                  \
+        struct db_dbt __op;                                                                                  \
         if (DBC_LOGGING((C))) {                                                                    \
             memset(&__op, 0, sizeof(__op));                                                        \
             __op.data = O;                                                                         \

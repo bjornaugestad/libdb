@@ -396,7 +396,7 @@ populate(dbp, start_id, balance, nrecs, msg)
     int nrecs;
     const char *msg;
 {
-    DBT kdbt, ddbt;
+    struct db_dbt kdbt, ddbt;
     defrec drec;
     int i, ret;
 
@@ -426,7 +426,7 @@ hpopulate(dbp, history, accounts, branches, tellers)
     struct db *dbp;
     int history, accounts, branches, tellers;
 {
-    DBT kdbt, ddbt;
+    struct db_dbt kdbt, ddbt;
     histrec hrec;
     db_recno_t key;
     int i, ret;
@@ -585,7 +585,7 @@ tp_txn(dbenv, adb, bdb, tdb, hdb, accounts, branches, tellers, verbose)
     int accounts, branches, tellers, verbose;
 {
     DBC *acurs, *bcurs, *tcurs;
-    DBT d_dbt, d_histdbt, k_dbt, k_histdbt;
+    struct db_dbt d_dbt, d_histdbt, k_dbt, k_histdbt;
     DB_TXN *t;
     db_recno_t key;
     defrec rec;

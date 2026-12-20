@@ -61,7 +61,7 @@
 /*
  *	Build the real record for a partial put, or short fixed-length record.
  */
-static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, uint32_t nbytes)
+static int __bam_build(DBC *dbc, uint32_t op, struct db_dbt *dbt, PAGE *h, uint32_t indx, uint32_t nbytes)
 {
     uint32_t len, tlen;
     uint8_t *p;
@@ -71,7 +71,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
     BTREE *t = dbp->bt_internal;
 
     /* We use the record data return memory, it's only a short-term use. */
-    DBT *rdata = &dbc->my_rdata;
+    struct db_dbt *rdata = &dbc->my_rdata;
     if (rdata->ulen < nbytes) {
         ret = __os_realloc(dbp->env, nbytes, &rdata->data);
         if (ret != 0) {
@@ -120,7 +120,7 @@ static int __bam_build(DBC *dbc, uint32_t op, DBT *dbt, PAGE *h, uint32_t indx, 
          * In the case of an overflow record, we shift things around
          * in the current record rather than allocate a separate copy.
          */
-        DBT copy;
+        struct db_dbt copy;
         memset(&copy, 0, sizeof(copy));
         ret = __db_goff(dbc, &copy, bo->tlen, bo->pgno, &rdata->data, &rdata->ulen);
         if (ret != 0)
@@ -169,7 +169,7 @@ user_copy:
     memcpy(p, dbt->data, dbt->size);
     tlen += dbt->size;
 
-    /* Set the DBT to reference our new record. */
+    /* Set the struct db_dbt to reference our new record. */
     rdata->size = f_isset(dbp->flags, DB_AM_FIXEDLEN) ? t->re_len : tlen;
     rdata->dlen = 0;
     rdata->doff = 0;
@@ -240,7 +240,7 @@ static int __bam_dup_check(DBC *dbc, uint32_t op, PAGE *h, uint32_t indx, uint32
  *	Build an item for an off-page duplicates page or overflow page and
  *	insert it on the page.
  */
-static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_t indx, DBT *item)
+static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_t indx, struct db_dbt *item)
 {
     BOVERFLOW bo;
 
@@ -265,7 +265,7 @@ static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_
     }
 
     /* Store the new record on the page. */
-    DBT hdr;
+    struct db_dbt hdr;
     memset(&hdr, 0, sizeof(hdr));
     hdr.data = &bo;
     hdr.size = BOVERFLOW_SIZE;
@@ -301,7 +301,7 @@ static int __bam_dup_convert(DBC *dbc, PAGE *h, uint32_t indx, uint32_t cnt)
      * key of the first duplicate key/data pair, cnt is the number of pairs
      * we're dealing with.
      */
-    DBT hdr;
+    struct db_dbt hdr;
     memset(&hdr, 0, sizeof(hdr));
 
     db_indx_t first = indx;
@@ -373,7 +373,7 @@ err:
 /*
  *	Figure out how much space a partial data item is in total.
  */
-static uint32_t __bam_partsize(struct db *dbp, uint32_t op, DBT *data, PAGE *h, uint32_t indx)
+static uint32_t __bam_partsize(struct db *dbp, uint32_t op, struct db_dbt *data, PAGE *h, uint32_t indx)
 {
     /*
      * If the record doesn't already exist, it's simply the data we're
@@ -407,7 +407,7 @@ static uint32_t __bam_partsize(struct db *dbp, uint32_t op, DBT *data, PAGE *h, 
  * shared key means splitting it off the set (__bam_adjindx surgery).  Typed
  * databases refuse duplicates (RFC 0014 C12), so nothing relies on it yet.
  */
-static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *revivep)
+static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, struct db_dbt *key, int *revivep)
 {
 
     struct db *dbp = dbc->dbp;
@@ -422,7 +422,7 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
 
     BKEYDATA *bk = get_bkeydata(dbp, h, indx);
     if (b_type(bk->type) == B_KEYDATA) {
-        /* A zero-length DBT may have NULL data: no memcmp then. */
+        /* A zero-length struct db_dbt may have NULL data: no memcmp then. */
         *revivep =
             bk->len != key->size || (key->size != 0 && memcmp(bk->data, key->data, key->size) != 0);
         return 0;
@@ -445,11 +445,11 @@ static int __bam_revive_chk(DBC *dbc, PAGE *h, uint32_t indx, DBT *key, int *rev
 /*
  *	Insert an item into the tree.
  */
-int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
+int __bam_iitem(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t op, uint32_t flags)
 {
     BKEYDATA *bk, bk_tmp;
     BOVERFLOW bo;
-    DBT bk_hdr, tdbt;
+    struct db_dbt bk_hdr, tdbt;
     uint32_t have_bytes, need_bytes, pages;
     char tmp_ch;
     int cmp, bigkey, bigdata, del, dupadjust;
@@ -502,7 +502,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
         !DB_IS_PRIMARY(dbp)) {
         bk = get_bkeydata(dbp, h, indx + (page_get_type(h) == P_LBTREE ? O_INDX : 0));
         /*
-         * If the item is an overflow type, and the input DBT is
+         * If the item is an overflow type, and the input struct db_dbt is
          * partial, and begins at the length of the current item then
          * it is an append. Avoid deleting and re-creating the entire
          * offpage item.
@@ -515,7 +515,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
              */
             if (cp->common.stream_start_pgno != ((BOVERFLOW *)bk)->pgno || cp->common.stream_off > data->doff ||
                 data->doff > cp->common.stream_off + p_maxspace(dbp, dbp->pgsize)) {
-                memset(&tdbt, 0, sizeof(DBT));
+                memset(&tdbt, 0, sizeof(struct db_dbt));
                 tdbt.doff = data->doff - 1;
                 /*
                  * Set the length to 1, to force __db_goff
@@ -537,10 +537,10 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
             /*
              * Since this is an append, dlen is irrelevant (there
              * are no bytes to overwrite). We need the caller's
-             * DBT size to end up with the total size of the item.
+             * struct db_dbt size to end up with the total size of the item.
              * From now on, use dlen as the length of the user's
              * data that we are going to append.
-             * Don't futz with the caller's DBT any more than we
+             * Don't futz with the caller's struct db_dbt any more than we
              * have to in order to send back the size.
              */
             tdbt = *data;
@@ -923,7 +923,7 @@ int __bam_iitem(DBC *dbc, DBT *key, DBT *data, uint32_t op, uint32_t flags)
 /*
  *	Replace an item on a page.
  */
-int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
+int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, struct db_dbt *data, uint32_t typeflag)
 {
     /*
      * Replace a single item onto a page.  The logic figuring out where
@@ -957,7 +957,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
             ;
 
         /* We only log the parts of the keys that have changed. */
-        DBT orig, repl;
+        struct db_dbt orig, repl;
         orig.data = (uint8_t *)dp + prefix;
         orig.size = len - (prefix + suffix);
         repl.data = (uint8_t *)data->data + prefix;
@@ -976,7 +976,7 @@ int __bam_ritem(DBC *dbc, PAGE *h, uint32_t indx, DBT *data, uint32_t typeflag)
 /*
  *	Replace an item on a page.
  */
-int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uint32_t type)
+int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, struct db_dbt *hdr, struct db_dbt *data, uint32_t type)
 {
     BKEYDATA *bk;
     BINTERNAL *bi;
@@ -1055,9 +1055,9 @@ int __bam_ritem_nolog(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data, uin
 /*
  *	Replace an item on an internal page.
  */
-int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, DBT *hdr, DBT *data)
+int __bam_irep(DBC *dbc, PAGE *h, uint32_t indx, struct db_dbt *hdr, struct db_dbt *data)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     int ret;
 
     struct db *dbp = dbc->dbp;

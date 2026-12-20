@@ -25,7 +25,7 @@ static int __ham_truncate_overflow(DBC *, uint32_t, DB_COMPACT *, int *);
 /*
  * internal HASH compaction routine.
  */
-int __ham_compact_int(DBC *dbc, DBT *start, DBT *stop, uint32_t factor, DB_COMPACT *c_data,
+int __ham_compact_int(DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint32_t factor, DB_COMPACT *c_data,
     int *donep, uint32_t flags)
 {
     db_pgno_t origpgno, pgno;
@@ -250,7 +250,7 @@ int __ham_compact_bucket(DBC *dbc, DB_COMPACT *c_data, int *pgs_donep)
 static int __ham_copy_data(DBC *dbc, PAGE *pg, DB_COMPACT *c_data, int *pgs_donep)
 {
     DBC *newdbc;
-    DBT data, key;
+    struct db_dbt data, key;
     PAGE *nextpage;
     int i, nument, records, ret, t_ret;
     uint32_t len;

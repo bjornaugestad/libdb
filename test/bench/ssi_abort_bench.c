@@ -237,7 +237,7 @@ static void rmw_txn(targ_t *);
 static void one_txn(targ_t *t)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[SSI_PAD_MAX + 1];
     int wkey, rkey, ret, val;
 
@@ -412,7 +412,7 @@ static int draw_read_key(targ_t *t)
 static void rmw_txn(targ_t *t)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[SSI_PAD_MAX + 1];
     int i, ret, sum = 0, wkey;
 
@@ -549,7 +549,7 @@ static void run(int nthreads, int secs)
 /* Read slot i's integer value under txn (0 if absent). */
 static int read_key(DB_TXN *txn, int i)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32];
     int val, ret;
 
@@ -570,7 +570,7 @@ static int read_key(DB_TXN *txn, int i)
 
 static int write_key(DB_TXN *txn, int i, int newval)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[SSI_PAD_MAX + 1];
 
     memset(&key, 0, sizeof(key));

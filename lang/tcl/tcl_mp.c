@@ -514,7 +514,7 @@ mp_Cmd(clientData, interp, objc, objv)
     uint32_t value;
     int32_t intval;
     uint8_t fileid[DB_FILE_ID_LEN];
-    DBT cookie;
+    struct db_dbt cookie;
 
     Tcl_ResetResult(interp);
     mp = (DB_MPOOLFILE *)clientData;
@@ -611,7 +611,7 @@ mp_Cmd(clientData, interp, objc, objv)
             Tcl_WrongNumArgs(interp, 1, objv, NULL);
             return TCL_ERROR;
         }
-        memset(&cookie, 0, sizeof(DBT));
+        memset(&cookie, 0, sizeof(struct db_dbt));
         ret = mp->get_pgcookie(mp, &cookie);
         if ((result = _ReturnSetup(interp, ret, ret == 0,
             "mp get_pgcookie")) == TCL_OK)

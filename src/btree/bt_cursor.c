@@ -288,7 +288,7 @@ static int __bamc_prev(DBC *dbc)
 static int __bam_get_prev(DBC *dbc)
 {
     BTREE_CURSOR *cp;
-    DBT key, data;
+    struct db_dbt key, data;
     db_pgno_t pgno;
     int ret;
 
@@ -311,7 +311,7 @@ static int __bam_get_prev(DBC *dbc)
 /*
  * Return bulk data from a btree.
  */
-static int __bam_bulk(DBC *dbc, DBT *data, uint32_t flags)
+static int __bam_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -639,7 +639,7 @@ get_space:
  */
 static int __bamc_getstack(DBC *dbc)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     PAGE *h;
     int exact, ret, t_ret;
 
@@ -657,7 +657,7 @@ static int __bamc_getstack(DBC *dbc)
         return ret;
 
     /* Get a copy of a key from the page. */
-    memset(&dbt, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
     ret = __db_ret(dbc, h, 0, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
     if ((t_ret = __memp_fput(mpf, dbc->thread_info, h, dbc->priority)) != 0 && ret == 0)
         ret = t_ret;
@@ -769,13 +769,13 @@ err: /*
  */
 static int __bamc_physdel(DBC *dbc)
 {
-    DBT key;
+    struct db_dbt key;
     DB_LOCK next_lock, prev_lock;
     db_pgno_t pgno;
     int delete_page, empty_page, exact, ret;
 
     struct db *dbp = dbc->dbp;
-    memset(&key, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
     delete_page = empty_page = ret = 0;
     lock_init(&next_lock);
@@ -1242,7 +1242,7 @@ static int __bamc_destroy(DBC *dbc)
 /*
  *	Move to a specified record.
  */
-static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, int *exactp)
+static int __bamc_search(DBC *dbc, db_pgno_t root_pgno, const struct db_dbt *key, uint32_t flags, int *exactp)
 {
     PAGE *h;
     db_indx_t base, indx, *inp, lim;
@@ -1486,7 +1486,7 @@ done: /* Initialize the cursor from the stack. */
 /*
  *	Find a matching on-page data item.
  */
-static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
+static int __bam_getboth_finddatum(DBC *dbc, struct db_dbt *data, uint32_t flags)
 {
     db_indx_t base, lim, top;
     int cmp, ret;
@@ -1582,7 +1582,7 @@ static int __bam_getboth_finddatum(DBC *dbc, DBT *data, uint32_t flags)
 /*
  *	Search for a matching data item on a join.
  */
-static int __bam_getbothc(DBC *dbc, DBT *data)
+static int __bam_getbothc(DBC *dbc, struct db_dbt *data)
 {
     int cmp, exact, ret;
 
@@ -1654,7 +1654,7 @@ static int __bam_getbothc(DBC *dbc, DBT *data)
  *	OPD manipulation as well - no need to return to the caller to
  *	perform more OPD movements.
  */
-static int __bam_getlte(DBC *dbc, DBT *key, DBT *data)
+static int __bam_getlte(DBC *dbc, struct db_dbt *key, struct db_dbt *data)
 {
     BTREE_CURSOR *cp, *ocp;
     db_pgno_t pgno;
@@ -1791,7 +1791,7 @@ find_last_dup:
 /*
  *	Get using a cursor (btree).
  */
-static int __bamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __bamc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
     int exact, newopd, ret;
 
@@ -2057,7 +2057,7 @@ static int __bam_opd_alldel(DBC *dbc, db_pgno_t root, int *allp)
  *	Handles both an on-page set (slots sharing inp[indx]) and an off-page
  *	duplicate tree (a B_DUPLICATE item whose tree is walked).
  */
-static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
+static int __bam_dup_alldeleted(DBC *dbc, struct db_dbt *key, int *gonep)
 {
     BOVERFLOW *bo;
     db_indx_t indx, *inp;
@@ -2132,10 +2132,10 @@ static int __bam_dup_alldeleted(DBC *dbc, DBT *key, int *gonep)
  *	The data slot (indx + O_INDX) is a B_DUPLICATE pointer and is left
  *	untouched; only the key half of the pair is replaced.
  */
-static int __bam_rekey_slot(DBC *dbc, DBT *key)
+static int __bam_rekey_slot(DBC *dbc, struct db_dbt *key)
 {
     BOVERFLOW bo;
-    DBT bk_hdr;
+    struct db_dbt bk_hdr;
     int bigkey, ret;
 
     struct db *dbp = dbc->dbp;
@@ -2208,7 +2208,7 @@ static int __bam_rekey_slot(DBC *dbc, DBT *key)
  *	key bytes -- the pre-R2 behaviour, which is a single valid set, not
  *	corruption.  KNOWN-ISSUES records this narrow residual.
  */
-static int __bam_dup_rekey(DBC *dbc, DBT *key)
+static int __bam_dup_rekey(DBC *dbc, struct db_dbt *key)
 {
     int bigkey, ret;
 
@@ -2260,10 +2260,10 @@ static int __bam_dup_rekey(DBC *dbc, DBT *key)
 /*
  *	Put using a cursor.
  */
-static int __bamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __bamc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
     BTREE *t;
-    DBT dbt;
+    struct db_dbt dbt;
     int cmp, exact, gone, own, ret, stack;
     uint32_t iiop;
     void *arg;
@@ -2483,7 +2483,7 @@ split:
          * argument or get a copy of the key from the page.
          */
         if (flags == DB_AFTER || flags == DB_BEFORE || flags == DB_CURRENT) {
-            memset(&dbt, 0, sizeof(DBT));
+            memset(&dbt, 0, sizeof(struct db_dbt));
             ret = __db_ret(dbc, cp->common.page, 0, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
             if (ret !=
                 0)
@@ -2869,7 +2869,7 @@ int __bamc_dup(DBC *orig_dbc, DBC *new_dbc, uint32_t flags)
  */
 int __bam_bulk_overflow(DBC *dbc, uint32_t len, db_pgno_t pgno, uint8_t *dp)
 {
-    DBT dbt;
+    struct db_dbt dbt;
 
     memset(&dbt, 0, sizeof(dbt));
     f_set(&(&dbt)->flags, DB_DBT_USERMEM);
@@ -2888,7 +2888,7 @@ int __bam_bulk_duplicates(DBC *dbc, db_pgno_t pgno, uint8_t *dbuf, int32_t *keyo
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    DBT key, data;
+    struct db_dbt key, data;
     PAGE *pg;
     db_indx_t indx, *inp;
     uint32_t pagesize, size, space;
@@ -3056,9 +3056,9 @@ close_opd:
 /*
  *	Return the record number for a cursor.
  */
-int __bamc_rget(DBC *dbc, DBT *data)
+int __bamc_rget(DBC *dbc, struct db_dbt *data)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     db_recno_t recno;
     int exact, ret, t_ret;
 
@@ -3074,7 +3074,7 @@ int __bamc_rget(DBC *dbc, DBT *data)
     ret = __memp_fget(mpf, &cp->common.pgno, dbc->thread_info, dbc->txn, 0, &cp->common.page);
     if (ret != 0)
         return ret;
-    memset(&dbt, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
     ret = __db_ret(dbc, cp->common.page, cp->common.indx, &dbt, &dbc->my_rkey.data, &dbc->my_rkey.ulen);
     if (ret !=
         0)

@@ -60,7 +60,7 @@ void __db_idspace (uint32_t *, int, uint32_t *, uint32_t *);
 uint32_t __db_log2 (uint32_t);
 uint32_t __db_tablesize (uint32_t);
 void __db_hashinit (void *, uint32_t);
-int __dbt_usercopy (ENV *, DBT *);
+int __dbt_usercopy (ENV *, struct db_dbt *);
 int __db_mkpath (ENV *, const char *);
 uint32_t __db_openflags (int);
 int __db_util_arg (char *, char *, int *, char ***);

@@ -76,7 +76,7 @@ static void mkkey(char *b, int k)
 static void *writer(void *arg)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kb[32], vb[VALBYTES];
     unsigned seed = (unsigned)(uintptr_t)arg * 2654435761u + 1;
     int k, ret;
@@ -115,7 +115,7 @@ static void *writer(void *arg)
 static void *reader(void *arg)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kb[32], vb[VALBYTES], first[VALBYTES];
     unsigned seed = (unsigned)(uintptr_t)arg * 40503u + 7;
     int base, k, ret, got_first;
@@ -216,7 +216,7 @@ static void *checkpointer(void *arg)
 int main(void)
 {
     pthread_t w[NWRITERS], r[NREADERS], ck;
-    DBT key, data;
+    struct db_dbt key, data;
     char kb[32], vb[VALBYTES];
     int i, ret;
 

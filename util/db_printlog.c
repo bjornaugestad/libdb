@@ -32,7 +32,7 @@ static const char copyright[] =
     "Copyright (c) 1996, 2013 Oracle and/or its affiliates.  All rights reserved.\n";
 #endif
 
-int db_printlog_print_app_record(DB_ENV *, DBT *, struct db_lsn *, db_recops);
+int db_printlog_print_app_record(DB_ENV *, struct db_dbt *, struct db_lsn *, db_recops);
 int env_init_print(ENV *, uint32_t, DB_DISTAB *);
 int env_init_print_42(ENV *, DB_DISTAB *);
 int env_init_print_43(ENV *, DB_DISTAB *);
@@ -54,7 +54,7 @@ char *argv[];
     extern int optind;
     struct db *dbp;
     DBC *dbc;
-    DBT data, keydbt;
+    struct db_dbt data, keydbt;
     DB_DISTAB dtab;
     DB_ENV *dbenv;
     DB_LOG dblog;
@@ -546,7 +546,7 @@ int version_check()
 /* Print an unknown, application-specific log record as best we can. */
 int db_printlog_print_app_record(dbenv, dbt, lsnp, op)
 DB_ENV *dbenv;
-DBT *dbt;
+struct db_dbt *dbt;
 struct db_lsn *lsnp;
 db_recops op;
 {

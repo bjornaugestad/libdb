@@ -80,7 +80,7 @@ static struct db *db_open(DB_ENV *e, const char *file, int *rp)
 
 static void put1(struct db *d, DB_TXN *t, const char *key, const char *val, int autocommit)
 {
-    DBT k, v;
+    struct db_dbt k, v;
 
     memset(&k, 0, sizeof(k));
     memset(&v, 0, sizeof(v));
@@ -93,7 +93,7 @@ static void put1(struct db *d, DB_TXN *t, const char *key, const char *val, int 
 
 static int get1(struct db *d, const char *key, char *out, size_t outsz)
 {
-    DBT k, v;
+    struct db_dbt k, v;
     int r;
 
     memset(&k, 0, sizeof(k));

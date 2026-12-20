@@ -192,7 +192,7 @@ const char *msg;
 
 static int my_app_dispatch(dbenv, log_rec, lsnp, op)
 DB_ENV *dbenv;
-DBT *log_rec;
+struct db_dbt *log_rec;
 struct db_lsn *lsnp;
 db_recops op;
 {
@@ -207,7 +207,7 @@ void *info;
 
 static int my_append_recno(dbp, data, recno)
 struct db *dbp;
-DBT *data;
+struct db_dbt *data;
 db_recno_t recno;
 {
     recno_calls++;
@@ -216,7 +216,7 @@ db_recno_t recno;
 
 static int my_dup_compare(dbp, a, b)
 struct db *dbp;
-const DBT *a, *b;
+const struct db_dbt *a, *b;
 {
     size_t len;
     int ret;
@@ -246,7 +246,7 @@ static void env_getters_pre_open(dbenv) DB_ENV *dbenv;
     int (*ia)(DB_ENV *, pid_t, db_threadid_t, uint32_t);
     void (*tid)(DB_ENV *, pid_t *, db_threadid_t *);
     char *(*tids)(DB_ENV *, pid_t, db_threadid_t, char *);
-    int (*appd)(DB_ENV *, DBT *, struct db_lsn *, db_recops);
+    int (*appd)(DB_ENV *, struct db_dbt *, struct db_lsn *, db_recops);
     void (*ec)(const DB_ENV *, const char *, const char *);
     void (*mc)(const DB_ENV *, const char *);
     FILE *fp;
@@ -692,11 +692,11 @@ static void db_getters(dbenv) DB_ENV *dbenv;
     struct db *dbp, *sdbp;
     DBC *dbc;
     DB_MPOOLFILE *mpf;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_CACHE_PRIORITY prio;
     void (*fb)(struct db *, int, int);
-    int (*ar)(struct db *, DBT *, db_recno_t);
-    int (*dc)(struct db *, const DBT *, const DBT *);
+    int (*ar)(struct db *, struct db_dbt *, db_recno_t);
+    int (*dc)(struct db *, const struct db_dbt *, const struct db_dbt *);
     FILE *fp;
     const char *cp;
     uint32_t a;
@@ -783,7 +783,7 @@ static void db_getters(dbenv) DB_ENV *dbenv;
         DB_CACHE_PRIORITY mprio;
         void *cookie;
         db_pgno_t last;
-        DBT ck;
+        struct db_dbt ck;
 
         /* mp_fmethod.c getters: 8 never-called functions. */
         CHK_OK(mpf->get_clear_len(mpf, &clen));
@@ -889,7 +889,7 @@ static void db_getters(dbenv) DB_ENV *dbenv;
 static void db_getters_standalone()
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t g, b;
     int nc, i;
     char kbuf[32];
@@ -962,7 +962,7 @@ static void txn_getters(dbenv) DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn, *child;
     DB_TXN_TOKEN token;
-    DBT key, data;
+    struct db_dbt key, data;
     const char *name;
     uint32_t a;
 
@@ -1103,7 +1103,7 @@ static void cds_group()
     DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *cds;
-    DBT key, data;
+    struct db_dbt key, data;
     const char *name;
     uint32_t a;
     int ret;

@@ -130,7 +130,7 @@ static void btree_workload(dbenv) DB_ENV *dbenv;
     struct db *dbp, *sub1, *sub2;
     DBC *dbc, *dbc2;
     DB_TXN *txn, *child;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_COMPACT cdata;
     char kbuf[32];
     char *big;
@@ -341,7 +341,7 @@ static void hash_workload(dbenv) DB_ENV *dbenv;
     struct db *dbp;
     DBC *dbc;
     DB_TXN *txn, *child;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_COMPACT cdata;
     char kbuf[32];
     char *big;
@@ -463,7 +463,7 @@ static void queue_heap_workload(dbenv) DB_ENV *dbenv;
 {
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_HEAP_RID rid;
     char kbuf[32];
     db_recno_t rno;
@@ -582,7 +582,7 @@ static void fileops_workload(dbenv) DB_ENV *dbenv;
 {
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     int i;
     char kbuf[32];
 
@@ -645,7 +645,7 @@ static void diagnostic_and_prepare(dbenv) DB_ENV *dbenv;
 {
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data, rec;
+    struct db_dbt key, data, rec;
     struct db_lsn lsn;
     uint8_t gid[DB_GID_SIZE];
     int i;

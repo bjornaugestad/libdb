@@ -69,8 +69,8 @@
 #endif
 
 static int __hamc_delpg(DBC *, db_pgno_t, db_pgno_t, uint32_t, db_ham_mode, uint32_t *);
-static int __ham_getindex_sorted(DBC *, PAGE *, const DBT *, uint32_t, int *, db_indx_t *);
-static int __ham_getindex_unsorted(DBC *, PAGE *, const DBT *, int *, db_indx_t *);
+static int __ham_getindex_sorted(DBC *, PAGE *, const struct db_dbt *, uint32_t, int *, db_indx_t *);
+static int __ham_getindex_unsorted(DBC *, PAGE *, const struct db_dbt *, int *, db_indx_t *);
 
 int __ham_item(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
 {
@@ -408,12 +408,12 @@ int __ham_item_next(DBC *dbc, db_lockmode_t mode, db_pgno_t *pgnop)
  *
  * We're overloading the meaning of the H_OFFPAGE type here, which is a little
  * bit sleazy. When we recover deletes, we have the entire entry instead of
- * having only the DBT, so we'll pass type H_OFFPAGE to mean "copy the whole
+ * having only the struct db_dbt, so we'll pass type H_OFFPAGE to mean "copy the whole
  * entry" as opposed to constructing an H_KEYDATA around it. In the recovery
  * case it is assumed that a valid index is passed in, since a lookup using
  * the overloaded H_OFFPAGE key will be incorrect.
  */
-int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, const DBT *data_dbt,
+int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const struct db_dbt *key_dbt, const struct db_dbt *data_dbt,
     uint32_t key_type, uint32_t data_type)
 {
     uint32_t ksize, dsize, increase, distance;
@@ -519,11 +519,11 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const DBT *key_dbt, co
 
 /*
  * The key_type parameter overloads the entry type to allow for comparison of
- * a key DBT that contains off-page data. A key that is not of type H_OFFPAGE
+ * a key struct db_dbt that contains off-page data. A key that is not of type H_OFFPAGE
  * might contain data larger than the page size, since this routine can be
  * called with user-provided DBTs.
  */
-int __ham_getindex(DBC *dbc, PAGE *p, const DBT *key, uint32_t key_type, int *match,
+int __ham_getindex(DBC *dbc, PAGE *p, const struct db_dbt *key, uint32_t key_type, int *match,
     db_indx_t *indx)
 {
     /* Since all entries are key/data pairs. */
@@ -549,9 +549,9 @@ int __ham_getindex(DBC *dbc, PAGE *p, const DBT *key, uint32_t key_type, int *ma
  * Returns 1 if the item did not exist, indx is set to the last element on the
  * page.
  */
-static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match, db_indx_t *indx)
+static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const struct db_dbt *key, int *match, db_indx_t *indx)
 {
-    DBT pg_dbt;
+    struct db_dbt pg_dbt;
     db_pgno_t pgno;
     int i, n, res, ret;
     uint32_t tlen;
@@ -567,7 +567,7 @@ static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match
         hk = H_PAIRKEY(dbp, p, i);
         switch (HPAGE_PTYPE(hk)) {
         case H_OFFPAGE:
-            /* extract item length from possibly unaligned DBT */
+            /* extract item length from possibly unaligned struct db_dbt */
             memcpy(&tlen, HOFFPAGE_TLEN(hk), sizeof(uint32_t));
             if (tlen == key->size) {
                 memcpy(&pgno, HOFFPAGE_PGNO(hk), sizeof(db_pgno_t));
@@ -612,10 +612,10 @@ static int __ham_getindex_unsorted(DBC *dbc, PAGE *p, const DBT *key, int *match
  * Return 1 if the item did not exist, indx will be set to the first element
  * greater than the requested item.
  */
-static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key_type, int *match,
+static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const struct db_dbt *key, uint32_t key_type, int *match,
     db_indx_t *indxp)
 {
-    DBT tmp_dbt;
+    struct db_dbt tmp_dbt;
     uint8_t *offp;
     db_indx_t indx;
     db_pgno_t off_pgno, koff_pgno;
@@ -731,7 +731,7 @@ static int __ham_getindex_sorted(DBC *dbc, PAGE *p, const DBT *key, uint32_t key
  */
 int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
 {
-    DBT prev_dbt, curr_dbt;
+    struct db_dbt prev_dbt, curr_dbt;
     ENV *env;
     db_pgno_t tpgno;
     uint32_t curr_len, prev_len, tlen;
@@ -823,7 +823,7 @@ int __ham_verify_sorted_page(DBC *dbc, PAGE *p)
  */
 int __ham_sort_page_cursor(DBC *dbc, PAGE *page)
 {
-    DBT page_dbt;
+    struct db_dbt page_dbt;
     struct db_lsn new_lsn;
     int ret;
 
@@ -891,7 +891,7 @@ int __ham_sort_page(DBC *dbc, PAGE **tmp_buf, PAGE *page)
 
 int __ham_del_pair(DBC *dbc, int flags, PAGE *ppg)
 {
-    DBT data_dbt, key_dbt;
+    struct db_dbt data_dbt, key_dbt;
     struct db_lsn new_lsn, *n_lsn, tmp_lsn;
     PAGE *n_pagep, *nn_pagep, *p, *p_pagep;
     db_ham_mode op;
@@ -1188,9 +1188,9 @@ err: /* Clean up any pages. */
  *	Given the key data indicated by the cursor, replace part/all of it
  *	according to the fields in the dbt.
  */
-int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
+int __ham_replpair(DBC *dbc, struct db_dbt *dbt, uint32_t newtype)
 {
-    DBT old_dbt, tdata, tmp, *new_dbt;
+    struct db_dbt old_dbt, tdata, tmp, *new_dbt;
     struct db_lsn new_lsn;
     HASH_CURSOR *hcp, *cp;
     db_indx_t orig_indx;
@@ -1317,7 +1317,7 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
              */
             if (hcp->common.stream_start_pgno != off_pgno || hcp->common.stream_off > dbt->doff ||
                 dbt->doff > hcp->common.stream_off + p_maxspace(dbp, dbp->pgsize)) {
-                memset(&tdata, 0, sizeof(DBT));
+                memset(&tdata, 0, sizeof(struct db_dbt));
                 tdata.doff = dbt->doff - 1;
                 /*
                  * Set the length to 1, to force __db_goff
@@ -1337,10 +1337,10 @@ int __ham_replpair(DBC *dbc, DBT *dbt, uint32_t newtype)
             /*
              * Since this is an append, dlen is irrelevant (there
              * are no bytes to overwrite). We need the caller's
-             * DBT size to end up with the total size of the item.
+             * struct db_dbt size to end up with the total size of the item.
              * From now on, use dlen as the length of the user's
              * data that we are going to append.
-             * Don't futz with the caller's DBT any more than we
+             * Don't futz with the caller's struct db_dbt any more than we
              * have to in order to send back the size.
              */
             tdata = *dbt;
@@ -1515,7 +1515,7 @@ err:
  * dbt: the new data that gets written at beg.
  */
 void __ham_onpage_replace(struct db *dbp, PAGE *pagep, uint32_t ndx, int32_t off, uint32_t change,
-    int is_plus, DBT *dbt)
+    int is_plus, struct db_dbt *dbt)
 {
     db_indx_t i, *inp;
     int32_t len;
@@ -1908,7 +1908,7 @@ err:
 int __ham_split_page(DBC *dbc, uint32_t obucket, uint32_t nbucket)
 {
     DBC **carray, *tmp_dbc;
-    DBT key, page_dbt;
+    struct db_dbt key, page_dbt;
     DB_LOCK block;
     struct db_lsn new_lsn;
     HASH_CURSOR *hcp, *cp;
@@ -2168,10 +2168,10 @@ err:
  * to which we just added something.  This allows us to link overflow
  * pages and return the new page having correctly put the last page.
  */
-int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
+int __ham_add_el(DBC *dbc, const struct db_dbt *key, const struct db_dbt *val, uint32_t type)
 {
-    const DBT *pkey, *pdata;
-    DBT key_dbt, data_dbt;
+    const struct db_dbt *pkey, *pdata;
+    struct db_dbt key_dbt, data_dbt;
     struct db_lsn new_lsn;
     HOFFPAGE doff, koff;
     PAGE *new_pagep;
@@ -2408,7 +2408,7 @@ int __ham_add_el(DBC *dbc, const DBT *key, const DBT *val, uint32_t type)
 int __ham_copypair(DBC *dbc, PAGE *src_page, uint32_t src_ndx, PAGE *dest_page,
     db_indx_t *dest_indx, int log)
 {
-    DBT tkey, tdata;
+    struct db_dbt tkey, tdata;
     db_indx_t kindx, dindx, dest;
     int match, ret;
 

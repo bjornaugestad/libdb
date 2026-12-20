@@ -108,7 +108,7 @@ strtoul_err(char *input, unsigned long *valp)
 }
 
 int
-secondary_callback(struct db *db_arg, const DBT *key, const DBT *data, DBT *result)
+secondary_callback(struct db *db_arg, const struct db_dbt *key, const struct db_dbt *data, struct db_dbt *result)
 {
     DbField *f;
     DbRecord record;
@@ -123,7 +123,7 @@ secondary_callback(struct db *db_arg, const DBT *key, const DBT *data, DBT *resu
 
     /*
      * If necessary, copy the field into separate memory.
-     * Set up the result DBT.
+     * Set up the result struct db_dbt.
      */
     switch (f->type) {
     case STRING:
@@ -159,7 +159,7 @@ secondary_callback(struct db *db_arg, const DBT *key, const DBT *data, DBT *resu
  *	Compare two keys.
  */
 int
-compare_double(struct db *db_arg, const DBT *a_arg, const DBT *b_arg)
+compare_double(struct db *db_arg, const struct db_dbt *a_arg, const struct db_dbt *b_arg)
 {
     double a, b;
 
@@ -174,7 +174,7 @@ compare_double(struct db *db_arg, const DBT *a_arg, const DBT *b_arg)
  *	Compare two keys.
  */
 int
-compare_ulong(struct db *db_arg, const DBT *a_arg, const DBT *b_arg)
+compare_ulong(struct db *db_arg, const struct db_dbt *a_arg, const struct db_dbt *b_arg)
 {
     unsigned long a, b;
 

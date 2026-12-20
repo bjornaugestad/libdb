@@ -66,7 +66,7 @@ int *out_committed;
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32], cmd[256];
     uint64_t h = 1469598103934665603ull;
     int i, ret, committed = 0;

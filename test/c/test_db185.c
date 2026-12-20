@@ -16,7 +16,7 @@
 #include "db_185.h"
 
 void err(char *);
-int mycmp(const DBT *, const DBT *);
+int mycmp(const struct db_dbt *, const struct db_dbt *);
 void ops(struct db *, int);
 
 int main()
@@ -64,7 +64,7 @@ int main()
     return 0;
 }
 
-int mycmp(a, b) const DBT *a, *b;
+int mycmp(a, b) const struct db_dbt *a, *b;
 {
     size_t len;
     uint8_t *p1, *p2;
@@ -80,7 +80,7 @@ void ops(dbp, type) struct db *dbp;
 int type;
 {
     FILE *outfp;
-    DBT key, data;
+    struct db_dbt key, data;
     recno_t recno;
     int i, ret;
     char buf[64];

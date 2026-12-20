@@ -31,7 +31,7 @@ int expected = EINVAL;
 static void CheckDbPartial(CuTest *, struct db *, int, uint32_t, int);
 static void CheckCursorPartial(CuTest *, struct db *, int, uint32_t, int);
 static int CloseDb(struct db *);
-static int Getkeystring(struct db *, const DBT *, const DBT *, DBT *);
+static int Getkeystring(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 static void OpenDb(CuTest *, struct db *, struct db **, const char *, DBTYPE, uint32_t);
 static void PopulateDb(CuTest *, struct db *, uint32_t, uint32_t);
 
@@ -188,14 +188,14 @@ int TestCursorPartialPGet(CuTest *ct)
 /* Test utilities */
 static void CheckDbPartial(CuTest *ct, struct db *dbp, int isSec, uint32_t flags, int value)
 {
-    DBT key, data, pkey;
+    struct db_dbt key, data, pkey;
     char kstr[10], dstr[14];
     uint32_t indx = 5, dupindx = 0;
     db_recno_t rid = 5;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
-    memset(&pkey, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
+    memset(&pkey, 0, sizeof(struct db_dbt));
     memset(kstr, 0, 10);
     memset(dstr, 0, 14);
 
@@ -231,11 +231,11 @@ static void CheckDbPartial(CuTest *ct, struct db *dbp, int isSec, uint32_t flags
     if (isSec == 0) {
         CuAssert(ct, "struct db->get", dbp->get(dbp, NULL, &key, &data, flags) == value);
         if (value == 0)
-            CuAssert(ct, "Partial DBT size", key.size == key.dlen);
+            CuAssert(ct, "Partial struct db_dbt size", key.size == key.dlen);
     } else {
         CuAssert(ct, "struct db->pget", dbp->pget(dbp, NULL, &key, &pkey, &data, flags) == value);
         if (value == 0)
-            CuAssert(ct, "Partial DBT size", key.size == key.dlen);
+            CuAssert(ct, "Partial struct db_dbt size", key.size == key.dlen);
 
         /* Partial pkey is always invalid. */
         pkey.doff = 1;
@@ -247,15 +247,15 @@ static void CheckDbPartial(CuTest *ct, struct db *dbp, int isSec, uint32_t flags
 
 static void CheckCursorPartial(CuTest *ct, struct db *dbp, int isSec, uint32_t flags, int value)
 {
-    DBT key, data, pkey;
+    struct db_dbt key, data, pkey;
     DBC *cursor = NULL;
     char kstr[10], dstr[14];
     uint32_t indx = 5, dupindx = 0;
     db_recno_t rid = 5;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
-    memset(&pkey, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
+    memset(&pkey, 0, sizeof(struct db_dbt));
     memset(kstr, 0, 10);
     memcpy(kstr, &indx, sizeof(uint32_t));
     memcpy(kstr + 4, "hello", 5);
@@ -299,11 +299,11 @@ static void CheckCursorPartial(CuTest *ct, struct db *dbp, int isSec, uint32_t f
     if (isSec == 0) {
         CuAssert(ct, "DBC->get", cursor->get(cursor, &key, &data, flags) == value);
         if (value == 0)
-            CuAssert(ct, "Partial DBT size", key.size == key.dlen);
+            CuAssert(ct, "Partial struct db_dbt size", key.size == key.dlen);
     } else {
         CuAssert(ct, "DBC->pget", cursor->pget(cursor, &key, &pkey, &data, flags) == value);
         if (value == 0)
-            CuAssert(ct, "Partial DBT size", key.size == key.dlen);
+            CuAssert(ct, "Partial struct db_dbt size", key.size == key.dlen);
 
         /* Partial pkey is always invalid. */
         pkey.doff = 1;
@@ -336,9 +336,9 @@ static void OpenDb(CuTest *ct, struct db *ldbp, struct db **dbpp, const char *db
     *dbpp = dbp;
 }
 
-static int Getkeystring(struct db *secondary __attribute__((unused)), const DBT *pkey, const DBT *pdata, DBT *skey)
+static int Getkeystring(struct db *secondary __attribute__((unused)), const struct db_dbt *pkey, const struct db_dbt *pdata, struct db_dbt *skey)
 {
-    memset(skey, 0, sizeof(DBT));
+    memset(skey, 0, sizeof(struct db_dbt));
     skey->data = pdata->data;
     skey->size = pkey->size;
     return 0;
@@ -346,13 +346,13 @@ static int Getkeystring(struct db *secondary __attribute__((unused)), const DBT 
 
 static void PopulateDb(CuTest *ct, struct db *db, uint32_t nkeys, uint32_t ndups)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char kstr[10], dstr[14];
     DBTYPE type;
     uint32_t i, j;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     memset(kstr, 0, 10);
     memcpy(kstr + 4, "hello", 5);
     memset(dstr, 0, 14);

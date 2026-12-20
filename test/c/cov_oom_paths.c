@@ -98,8 +98,8 @@ static void clean_home()
  */
 static int skey(sdbp, pkey, pdata, skeyp)
 struct db *sdbp;
-const DBT *pkey, *pdata;
-DBT *skeyp;
+const struct db_dbt *pkey, *pdata;
+struct db_dbt *skeyp;
 {
     memset(skeyp, 0, sizeof(*skeyp));
     /* Index on the first byte of the data. */
@@ -125,7 +125,7 @@ static int workload()
     struct db *dbp, *sdbp, *db2;
     DBC *dbc, *jc, *carray[2];
     DB_TXN *txn, *child;
-    DBT key, data, skeydbt;
+    struct db_dbt key, data, skeydbt;
     DB_COMPACT cdata;
     DB_LOGC *logc;
     struct db_lsn lsn;
@@ -457,7 +457,7 @@ static int workload()
     {
         uint32_t locker;
         DB_LOCK lock;
-        DBT obj;
+        struct db_dbt obj;
         if (dbenv->lock_id(dbenv, &locker) == 0) {
             memset(&obj, 0, sizeof(obj));
             obj.data = "oomlockobj";

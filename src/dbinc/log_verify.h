@@ -97,7 +97,7 @@ struct __txn_verify_info {
 
     struct db_lsn *recycle_lsns; /* The array of txn_recycle records' lsns. */
     /* The array of file unique ids of files updated by this txn. */
-    DBT *fileups;
+    struct db_dbt *fileups;
     int32_t *dbregid; /* The array of dbreg file ids updated by this txn. */
 };
 
@@ -110,7 +110,7 @@ struct __lv_filereg_info {
 
     uint32_t regcnt; /* The number of dbregids for this file-uid. */
     int32_t *dbregids;
-    DBT fileid;  /* The file unique id. */
+    struct db_dbt fileid;  /* The file unique id. */
     char *fname; /* Database file name. */
 };
 

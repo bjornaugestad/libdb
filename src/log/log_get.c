@@ -27,8 +27,8 @@
 typedef enum { L_ALREADY, L_ACQUIRED, L_NONE } RLOCK;
 
 static int __logc_close_pp(DB_LOGC *, uint32_t);
-static int __logc_get_pp(DB_LOGC *, struct db_lsn *, DBT *, uint32_t);
-static int __logc_get_int(DB_LOGC *, struct db_lsn *, DBT *, uint32_t);
+static int __logc_get_pp(DB_LOGC *, struct db_lsn *, struct db_dbt *, uint32_t);
+static int __logc_get_int(DB_LOGC *, struct db_lsn *, struct db_dbt *, uint32_t);
 static int __logc_hdrchk(DB_LOGC *, struct db_lsn *, HDR *, int *);
 static int __logc_incursor(DB_LOGC *, struct db_lsn *, HDR *, uint8_t **);
 static int __logc_inregion __P((DB_LOGC *, struct db_lsn *, RLOCK *, struct db_lsn *, HDR *, uint8_t **, int *));
@@ -174,7 +174,7 @@ static int __logc_version_pp(DB_LOGC *logc, uint32_t *versionp, uint32_t flags)
  */
 int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 {
-    DBT hdrdbt;
+    struct db_dbt hdrdbt;
     DB_LOGC *plogc;
     struct db_lsn plsn;
     LOGP *persist;
@@ -203,7 +203,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
         plsn.file = logc->lsn.file;
         plsn.offset = 0;
         plogc->lsn = plsn;
-        memset(&hdrdbt, 0, sizeof(DBT));
+        memset(&hdrdbt, 0, sizeof(struct db_dbt));
         if ((ret = __logc_get_int(plogc, &plsn, &hdrdbt, DB_SET)) == 0) {
             persist = (LOGP *)hdrdbt.data;
             if (LOG_SWAPPED(env))
@@ -223,7 +223,7 @@ int __logc_version(DB_LOGC *logc, uint32_t *versionp)
 /*
  *	DB_LOGC->get pre/post processing.
  */
-static int __logc_get_pp(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t flags)
+static int __logc_get_pp(DB_LOGC *logc, struct db_lsn *alsn, struct db_dbt *dbt, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -260,7 +260,7 @@ static int __logc_get_pp(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t 
 /*
  *	DB_LOGC->get.
  */
-int __logc_get(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t flags)
+int __logc_get(DB_LOGC *logc, struct db_lsn *alsn, struct db_dbt *dbt, uint32_t flags)
 {
     LOGP *persist;
     int ret;
@@ -293,7 +293,7 @@ int __logc_get(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t flags)
         return ret;
     }
     /*
-     * The DBT was populated by the call to __logc_get_int, copy the data
+     * The struct db_dbt was populated by the call to __logc_get_int, copy the data
      * out of DB_DBT_USERMEM space if it is there.
      */
     ret = __dbt_usercopy(env, dbt);
@@ -342,7 +342,7 @@ err:
 /*
  *	Get a log record; internal version.
  */
-static int __logc_get_int(DB_LOGC *logc, struct db_lsn *alsn, DBT *dbt, uint32_t flags)
+static int __logc_get_int(DB_LOGC *logc, struct db_lsn *alsn, struct db_dbt *dbt, uint32_t flags)
 {
     DB_CIPHER *db_cipher;
     DB_LOG *dblp;
@@ -712,7 +712,7 @@ from_memory:
         LOG_SYSTEM_UNLOCK(env);
     }
 
-    /* Copy the record into the user's DBT. */
+    /* Copy the record into the user's struct db_dbt. */
     ret = __db_retcopy(env, dbt, rp + hdr.size, (uint32_t)(hdr.len - hdr.size),
                             &logc->dbt.data, &logc->dbt.ulen);
     if (ret != 0)
@@ -1419,11 +1419,11 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
         case LOGREC_DATA:
         case LOGREC_PGDBT:
         case LOGREC_PGDDBT:
-            memset(ap + sp->offset, 0, sizeof(DBT));
+            memset(ap + sp->offset, 0, sizeof(struct db_dbt));
             LOGCOPY_32(env, &uinttmp, bp);
-            *(uint32_t *)(ap + sp->offset + SSZ(DBT, size)) = uinttmp;
+            *(uint32_t *)(ap + sp->offset + SSZ(struct db_dbt, size)) = uinttmp;
             bp += sizeof(uint32_t);
-            *(void **)(ap + sp->offset + SSZ(DBT, data)) = bp;
+            *(void **)(ap + sp->offset + SSZ(struct db_dbt, data)) = bp;
 
             /* Process fields that need to be byte swapped. */
             switch (sp->type) {
@@ -1467,7 +1467,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
                 if (dbpp != NULL && *dbpp != NULL &&
                     (downrev ? LOG_SWAPPED(env) : f_isset((*dbpp)->flags, DB_AM_SWAP)) &&
                     (ret = __db_pageswap(env, *dbpp, hdrstart, hdrsize,
-                                         has_data == 0 ? NULL : (DBT *)(ap + sp->offset), 1)) != 0)
+                                         has_data == 0 ? NULL : (struct db_dbt *)(ap + sp->offset), 1)) != 0)
                     return ret;
                 break;
             default:

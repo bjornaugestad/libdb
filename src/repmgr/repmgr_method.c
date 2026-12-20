@@ -28,7 +28,7 @@ struct response_wait {
     uint32_t index;
 };
 
-static void adjust_bulk_response(ENV *, DBT *);
+static void adjust_bulk_response(ENV *, struct db_dbt *);
 static int bad_callback_method(DB_CHANNEL *, const char *);
 static void copy_body(uint8_t *, REPMGR_IOVECS *);
 static int establish_connection(ENV *, int, REPMGR_CONNECTION **);
@@ -41,18 +41,18 @@ static int set_local_site(DB_SITE *, uint32_t);
 static int read_own_msg __P((ENV *, REPMGR_CONNECTION *, uint32_t *, uint8_t **, size_t *));
 static int refresh_site(DB_SITE *);
 static int __repmgr_await_threads(ENV *);
-static int __repmgr_build_data_out __P((ENV *, DBT *, uint32_t, __repmgr_msg_metadata_args *,
+static int __repmgr_build_data_out __P((ENV *, struct db_dbt *, uint32_t, __repmgr_msg_metadata_args *,
                                         REPMGR_IOVECS **iovecsp));
-static int __repmgr_build_msg_out __P((ENV *, DBT *, uint32_t, __repmgr_msg_metadata_args *,
+static int __repmgr_build_msg_out __P((ENV *, struct db_dbt *, uint32_t, __repmgr_msg_metadata_args *,
                                        REPMGR_IOVECS **iovecsp));
 static int repmgr_only(ENV *, const char *);
 static int __repmgr_restart(ENV *, int, uint32_t);
 static int __repmgr_remove_site(DB_SITE *);
 static int __repmgr_remove_site_pp(DB_SITE *);
 static int __repmgr_start_msg_threads(ENV *, unsigned int);
-static int request_self(ENV *, DBT *, uint32_t, DBT *, uint32_t);
+static int request_self(ENV *, struct db_dbt *, uint32_t, struct db_dbt *, uint32_t);
 static int response_complete(ENV *, void *);
-static int send_msg_conn(ENV *, REPMGR_CONNECTION *, DBT *, uint32_t);
+static int send_msg_conn(ENV *, REPMGR_CONNECTION *, struct db_dbt *, uint32_t);
 static int send_msg_self(ENV *, REPMGR_IOVECS *, uint32_t);
 static int site_by_addr(ENV *, const char *, unsigned int, DB_SITE **);
 
@@ -1118,7 +1118,7 @@ err:
 static int establish_connection(ENV *env, int eid, REPMGR_CONNECTION **connp)
 {
     REPMGR_CONNECTION *conn;
-    DBT vi;
+    struct db_dbt vi;
     repmgr_netaddr_t netaddr;
     __repmgr_msg_hdr_args msg_hdr;
     __repmgr_version_confirmation_args conf;
@@ -1231,7 +1231,7 @@ out:
 }
 
 int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
-    void (*dispatch)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t), uint32_t flags)
+    void (*dispatch)(DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t), uint32_t flags)
 {
     int ret;
 
@@ -1251,7 +1251,7 @@ int __repmgr_set_msg_dispatch(DB_ENV *dbenv,
  * Implementation of DB_CHANNEL->send_msg() method for use in a normal channel
  * explicitly created by the message-originator application.
  */
-int __repmgr_send_msg(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t flags)
+int __repmgr_send_msg(DB_CHANNEL *db_channel, struct db_dbt *msg, uint32_t nmsg, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     REPMGR_CONNECTION *conn;
@@ -1278,7 +1278,7 @@ int __repmgr_send_msg(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t 
  * is NULL, since that means we're "sending to the master" when we ourselves are
  * the master).
  */
-static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, DBT *msg, uint32_t nmsg)
+static int send_msg_conn(ENV *env, REPMGR_CONNECTION *conn, struct db_dbt *msg, uint32_t nmsg)
 {
     REPMGR_IOVECS *iovecs;
     __repmgr_msg_metadata_args meta;
@@ -1315,7 +1315,7 @@ static int send_msg_self(ENV *env, REPMGR_IOVECS *iovecs, uint32_t nmsg)
 
     size_t align = sizeof(double);
     size_t bodysize = iovecs->total_bytes - __REPMGR_MSG_HDR_SIZE;
-    size_t structsize = (size_t)DB_ALIGN((size_t)(sizeof(REPMGR_MESSAGE) + nmsg * sizeof(DBT)), align);
+    size_t structsize = (size_t)DB_ALIGN((size_t)(sizeof(REPMGR_MESSAGE) + nmsg * sizeof(struct db_dbt)), align);
     uint8_t *membase = malloc(structsize + bodysize);
     int ret = membase == NULL ? ENOMEM : 0;
     if (ret != 0)
@@ -1450,7 +1450,7 @@ out:
     return ret;
 }
 
-int __repmgr_send_request(DB_CHANNEL *db_channel, DBT *request, uint32_t nrequest, DBT *response,
+int __repmgr_send_request(DB_CHANNEL *db_channel, struct db_dbt *request, uint32_t nrequest, struct db_dbt *response,
     db_timeout_t timeout, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
@@ -1620,7 +1620,7 @@ static int response_complete(ENV *env __attribute__((unused)), void *ctx)
  * function directly, in the case where a channel directed to DB_EID_MASTER is
  * used on a master.
  */
-static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response, uint32_t flags)
+static int request_self(ENV *env, struct db_dbt *request, uint32_t nrequest, struct db_dbt *response, uint32_t flags)
 {
     DB_CHANNEL db_channel;
     CHANNEL channel;
@@ -1665,7 +1665,7 @@ static int request_self(ENV *env, DBT *request, uint32_t nrequest, DBT *response
     return 0;
 }
 
-static void adjust_bulk_response(ENV *env, DBT *response)
+static void adjust_bulk_response(ENV *env, struct db_dbt *response)
 {
     uint32_t n, offset, size;
 
@@ -1705,14 +1705,14 @@ static void adjust_bulk_response(ENV *env, DBT *response)
  * Implementation of DB_CHANNEL->send_msg() method for use in recipient's msg
  * dispatch callback function.
  */
-int __repmgr_send_response(DB_CHANNEL *db_channel, DBT *msg, uint32_t nmsg, uint32_t flags)
+int __repmgr_send_response(DB_CHANNEL *db_channel, struct db_dbt *msg, uint32_t nmsg, uint32_t flags)
 {
     ENV *env;
     DB_REP *db_rep;
     CHANNEL *channel;
     REPMGR_CONNECTION *conn;
     REPMGR_IOVECS iovecs, *iovecsp;
-    DBT *dbt;
+    struct db_dbt *dbt;
     __repmgr_msg_hdr_args msg_hdr;
     uint8_t msg_hdr_buf[__REPMGR_MSG_HDR_SIZE], *msg_hdr_buf_p;
     size_t sz;
@@ -1817,7 +1817,7 @@ out:
     return ret;
 }
 
-static int __repmgr_build_msg_out(ENV *env, DBT *msg, uint32_t nmsg,
+static int __repmgr_build_msg_out(ENV *env, struct db_dbt *msg, uint32_t nmsg,
     __repmgr_msg_metadata_args *meta, REPMGR_IOVECS **iovecsp)
 {
     REPMGR_IOVECS *iovecs;
@@ -1848,7 +1848,7 @@ static int __repmgr_build_msg_out(ENV *env, DBT *msg, uint32_t nmsg,
  * Allocate and build most of an outgoing message, leaving it up to the caller
  * to fill in the header afterwards.
  */
-static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
+static int __repmgr_build_data_out(ENV *env, struct db_dbt *msg, uint32_t nmsg,
     __repmgr_msg_metadata_args *meta, REPMGR_IOVECS **iovecsp)
 {
     REPMGR_IOVECS *iovecs;
@@ -1863,7 +1863,7 @@ static int __repmgr_build_data_out(ENV *env, DBT *msg, uint32_t nmsg,
      * following parts:
      *
      * (a) the 9-byte header
-     * (b) for each msg DBT ('nmsg' of them):
+     * (b) for each msg struct db_dbt ('nmsg' of them):
      *     (b.1) the data itself, and
      *     (b.2) an alignment pad, if necessary
      * (c) trailing section for bulk-style pointers (2 words per segment,
@@ -2024,9 +2024,9 @@ int __repmgr_channel_timeout(DB_CHANNEL *chan, db_timeout_t timeout)
     return 0;
 }
 
-int __repmgr_send_request_inval(DB_CHANNEL *dbchan, DBT *request __attribute__((unused)),
+int __repmgr_send_request_inval(DB_CHANNEL *dbchan, struct db_dbt *request __attribute__((unused)),
     uint32_t nrequest __attribute__((unused)),
-    DBT *response __attribute__((unused)),
+    struct db_dbt *response __attribute__((unused)),
     db_timeout_t timeout __attribute__((unused)),
     uint32_t flags __attribute__((unused)))
 {
@@ -2270,7 +2270,7 @@ err:
 
 static int make_request_conn(ENV *env, repmgr_netaddr_t *addr, REPMGR_CONNECTION **connp)
 {
-    DBT vi;
+    struct db_dbt vi;
     __repmgr_msg_hdr_args msg_hdr;
     __repmgr_version_confirmation_args conf;
     REPMGR_CONNECTION *conn;

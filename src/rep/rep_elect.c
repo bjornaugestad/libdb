@@ -621,9 +621,9 @@ envleave:
 /*
  *	Handle incoming vote1 message on a client.
  */
-int __rep_vote1(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
+int __rep_vote1(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
-    DBT data_dbt;
+    struct db_dbt data_dbt;
     DB_LOG *dblp;
     struct db_lsn lsn;
     DB_REP *db_rep;
@@ -837,7 +837,7 @@ err:
 /*
  *	Handle incoming vote2 message on a client.
  */
-int __rep_vote2(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
+int __rep_vote2(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
     struct db_lsn lsn;
     REP_OLD_VOTE_INFO *ovi;
@@ -1340,7 +1340,7 @@ static void __rep_send_vote(ENV *env, struct db_lsn *lsnp, uint32_t nsites, uint
     uint32_t tie, uint32_t egen, uint32_t data_gen, int eid, uint32_t vtype, uint32_t flags)
 {
     DB_REP *db_rep;
-    DBT vote_dbt;
+    struct db_dbt vote_dbt;
     REP *rep;
     REP_OLD_VOTE_INFO ovi;
     __rep_vote_info_args vi;

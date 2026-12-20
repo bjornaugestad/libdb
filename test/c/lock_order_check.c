@@ -62,7 +62,7 @@ static void workload(uint32_t nparts)
     DB_ENV *env;
     struct db *db;
     DB_TXN *seed, *rdr, *wtr;
-    DBT key, data;
+    struct db_dbt key, data;
     char home[64];
     int i, k, v;
 

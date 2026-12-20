@@ -25,8 +25,8 @@ typedef struct __join_cursor {
     DBC **j_fdupcurs;      /* Cursors w/ first instances of current dup. */
     DBC **j_workcurs;      /* Scratch cursor copies to muck with. */
     struct db *j_primary;         /* Primary dbp. */
-    DBT j_key;             /* Used to do lookups. */
-    DBT j_rdata;           /* Memory used for data return. */
+    struct db_dbt j_key;             /* Used to do lookups. */
+    struct db_dbt j_rdata;           /* Memory used for data return. */
     uint32_t j_ncurs;      /* How many cursors do we have? */
 #define JOIN_RETRY 0x01    /* Error on primary get; re-return same key. */
     uint32_t flags;

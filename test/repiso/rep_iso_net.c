@@ -105,7 +105,7 @@ static int writen(int fd, const void *vp, size_t n)
  *	The f_send function for DB_ENV->rep_set_transport.  Both DB_EID_BROADCAST
  *	and the peer's eid mean "the one peer", since there is only one.
  */
-int riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const struct db_lsn *lsnp, int eid,
+int riso_send(DB_ENV *dbenv, const struct db_dbt *control, const struct db_dbt *rec, const struct db_lsn *lsnp, int eid,
               uint32_t flags)
 {
     uint32_t csize, rsize;
@@ -145,7 +145,7 @@ int riso_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const struct db
  */
 static void *riso_msg_loop(void *arg)
 {
-    DBT control, rec;
+    struct db_dbt control, rec;
     struct db_lsn permlsn;
     uint32_t csize, rsize;
     int r;

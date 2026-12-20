@@ -169,7 +169,7 @@ static uint32_t util(uint32_t inuse, uint32_t max)
 int main(int argc, char *argv[])
 {
     DB_TXN *txn, *reader;
-    DBT key, data;
+    struct db_dbt key, data;
     struct sample s, base, peak, early, mid, late;
     const char *mode;
     uint32_t txn_flags, dbflags;

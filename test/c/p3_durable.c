@@ -150,7 +150,7 @@ static int m_writer(const char *name, int n)
     DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int i, ret, unsupp;
 
@@ -218,7 +218,7 @@ static int m_verify(const char *name, int n)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES], got[VALBYTES];
     int i, missing, ret, unsupp, wrong;
 
@@ -296,7 +296,7 @@ static void *worker(void *a)
 {
     struct warg *w = a;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int i, k, ret;
 

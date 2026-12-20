@@ -146,7 +146,7 @@ uint64_t seed;
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
 
@@ -194,7 +194,7 @@ const char *sentinel;
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     uint64_t killpt;
     char vbuf[32];
     FILE *fp;
@@ -262,7 +262,7 @@ int *saw_uncommitted, *missing, *mismatch;
 {
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
 

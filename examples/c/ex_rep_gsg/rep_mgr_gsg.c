@@ -264,7 +264,7 @@ doloop(DB_ENV *dbenv)
 {
     struct db *dbp;
     APP_DATA *app_data;
-    DBT key, data;
+    struct db_dbt key, data;
     char buf[BUFSIZE], *rbuf;
     int ret;
     uint32_t flags;
@@ -359,7 +359,7 @@ int
 print_stocks(struct db *dbp)
 {
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
 #define	   MAXKEYSIZE    10
 #define	   MAXDATASIZE    20
     char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];

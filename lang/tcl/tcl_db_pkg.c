@@ -38,7 +38,7 @@ static int	bdb_Version (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
 static int	bdb_SeqOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB_SEQUENCE **);
 
-static int	heap_callback (struct db *dbp, const DBT *, const DBT *, DBT *);
+static int	heap_callback (struct db *dbp, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 
 #ifdef CONFIG_TEST
 static int	bdb_DbUpgrade (Tcl_Interp *, int, Tcl_Obj * CONST*);
@@ -47,19 +47,19 @@ static int	bdb_GetConfig (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_Handles (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_MsgType (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
-static int	tcl_bt_compare (struct db *, const DBT *, const DBT *);
-static int	tcl_compare_callback (struct db *, const DBT *, const DBT *, Tcl_Obj *, char *);
+static int	tcl_bt_compare (struct db *, const struct db_dbt *, const struct db_dbt *);
+static int	tcl_compare_callback (struct db *, const struct db_dbt *, const struct db_dbt *, Tcl_Obj *, char *);
 static void	tcl_db_free (void *);
 static void *	tcl_db_malloc (size_t);
 static void *	tcl_db_realloc (void *, size_t);
-static int	tcl_dup_compare (struct db *, const DBT *, const DBT *);
+static int	tcl_dup_compare (struct db *, const struct db_dbt *, const struct db_dbt *);
 static uint32_t tcl_h_hash (struct db *, const void *, uint32_t);
 static int	tcl_isalive (DB_ENV *, pid_t, db_threadid_t, uint32_t);
-static uint32_t tcl_part_callback (struct db *, DBT *);
+static uint32_t tcl_part_callback (struct db *, struct db_dbt *);
 static int	 tcl_set_partition_dirs
             (Tcl_Interp *, struct db *, Tcl_Obj *);
 static int	 tcl_set_partition_keys
-            (Tcl_Interp *, struct db *, Tcl_Obj *, DBT **);
+            (Tcl_Interp *, struct db *, Tcl_Obj *, struct db_dbt **);
 #endif
 
 int Db_tcl_Init (Tcl_Interp *);
@@ -1888,7 +1888,7 @@ bdb_DbOpen(interp, objc, objv, ip, dbp)
         TCL_DB_UNKNOWN,
         TCL_DB_ENDARG
     };
-    DBT *keys;
+    struct db_dbt *keys;
     DBTCL_INFO *envip, *errip;
     DBTYPE type;
     DB_ENV *dbenv;
@@ -2957,7 +2957,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
         TCL_SEQ_ENDARG
     };
     struct db *dbp;
-    DBT key;
+    struct db_dbt key;
     DBTYPE type;
     DB_TXN *txn;
     db_recno_t recno;
@@ -3950,9 +3950,9 @@ bdb_DbVerify(interp, objc, objv, ip)
     DB_ENV *dbenv;
     struct db *dbp;
     FILE *errf;
-    int (*bt_compare) (struct db *, const DBT *, const DBT *);
-    int (*dup_compare) (struct db *, const DBT *, const DBT *);
-    int (*h_compare) (struct db *, const DBT *, const DBT *);
+    int (*bt_compare) (struct db *, const struct db_dbt *, const struct db_dbt *);
+    int (*dup_compare) (struct db *, const struct db_dbt *, const struct db_dbt *);
+    int (*h_compare) (struct db *, const struct db_dbt *, const struct db_dbt *);
     uint32_t (*h_hash)(struct db *, const void *, uint32_t);
     uint32_t enc_flag, flags, set_flags;
     int endarg, i, optindex, result, ret, subdblen;
@@ -4635,7 +4635,7 @@ error:
 static int
 tcl_bt_compare(dbp, dbta, dbtb)
     struct db *dbp;
-    const DBT *dbta, *dbtb;
+    const struct db_dbt *dbta, *dbtb;
 {
     return (tcl_compare_callback(dbp, dbta, dbtb,
         ((DBTCL_INFO *)dbp->api_internal)->i_compare, "bt_compare"));
@@ -4644,7 +4644,7 @@ tcl_bt_compare(dbp, dbta, dbtb)
 static int
 tcl_dup_compare(dbp, dbta, dbtb)
     struct db *dbp;
-    const DBT *dbta, *dbtb;
+    const struct db_dbt *dbta, *dbtb;
 {
     return (tcl_compare_callback(dbp, dbta, dbtb,
         ((DBTCL_INFO *)dbp->api_internal)->i_dupcompare, "dup_compare"));
@@ -4659,7 +4659,7 @@ tcl_dup_compare(dbp, dbta, dbtb)
 static int
 tcl_compare_callback(dbp, dbta, dbtb, procobj, errname)
     struct db *dbp;
-    const DBT *dbta, *dbtb;
+    const struct db_dbt *dbta, *dbtb;
     Tcl_Obj *procobj;
     char *errname;
 {
@@ -4811,7 +4811,7 @@ err:	env = dbenv->env;
 static uint32_t
 tcl_part_callback(dbp, data)
     struct db *dbp;
-    DBT *data;
+    struct db_dbt *data;
 {
     DBTCL_INFO *ip;
     Tcl_Interp *interp;
@@ -4847,7 +4847,7 @@ err:	__db_errx(dbp->env, "Tcl part_callback callback failed");
 int
 tcl_rep_send(dbenv, control, rec, lsnp, eid, flags)
     DB_ENV *dbenv;
-    const DBT *control, *rec;
+    const struct db_dbt *control, *rec;
     const struct db_lsn *lsnp;
     int eid;
     uint32_t flags;
@@ -5014,9 +5014,9 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
     Tcl_Interp *interp;
     struct db *dbp;
     Tcl_Obj *obj;
-    DBT **keyp;
+    struct db_dbt **keyp;
 {
-    DBT *keys, *kp;
+    struct db_dbt *keys, *kp;
     Tcl_Obj **obj_list;
     uint32_t i, count;
     int ret;
@@ -5028,7 +5028,7 @@ tcl_set_partition_keys(interp, dbp, obj, keyp)
 
     {
         size_t alloc_num = count;
-        size_t alloc_size = sizeof(DBT);
+        size_t alloc_size = sizeof(struct db_dbt);
         if (alloc_num == 0 || alloc_size == 0)
             alloc_num = alloc_size = 1;
         keys = calloc(alloc_num, alloc_size);
@@ -5097,9 +5097,9 @@ tcl_set_partition_dirs(interp, dbp, obj)
 }
 #endif
 
-static int heap_callback(struct db *dbp, const DBT *key, const DBT *data, DBT *seckey)
+static int heap_callback(struct db *dbp, const struct db_dbt *key, const struct db_dbt *data, struct db_dbt *seckey)
 {
-    memset(seckey, 0, sizeof(DBT));
+    memset(seckey, 0, sizeof(struct db_dbt));
     seckey->data = data->data;
     seckey->size = data->size;
     return 0;

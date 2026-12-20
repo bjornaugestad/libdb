@@ -42,7 +42,7 @@ int __qam_mswap(ENV *env __attribute__((unused)), PAGE *pg)
  *	stored on disk.
  *  We only need to fix up a few fields in the header
  */
-int __qam_pgin_out(ENV *env, db_pgno_t pg __attribute__((unused)), void *pp, DBT *cookie)
+int __qam_pgin_out(ENV *env, db_pgno_t pg __attribute__((unused)), void *pp, struct db_dbt *cookie)
 {
 
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;

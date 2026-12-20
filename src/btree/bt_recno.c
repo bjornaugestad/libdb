@@ -24,7 +24,7 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __ram_add(DBC *, db_recno_t *, DBT *, uint32_t, uint32_t);
+static int __ram_add(DBC *, db_recno_t *, struct db_dbt *, uint32_t, uint32_t);
 static int __ram_source(struct db *);
 static int __ram_sread(DBC *, db_recno_t);
 static int __ram_update(DBC *, db_recno_t, int);
@@ -149,7 +149,7 @@ int __ram_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char *name
 /*
  *	Recno append function.
  */
-int __ram_append(DBC *dbc, DBT *key, DBT *data)
+int __ram_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data)
 {
 
     BTREE_CURSOR *cp = (BTREE_CURSOR *)dbc->internal;
@@ -179,7 +179,7 @@ int __ram_append(DBC *dbc, DBT *key, DBT *data)
 int __ramc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     BKEYDATA bk;
-    DBT hdr, data;
+    struct db_dbt hdr, data;
     DB_LOCK next_lock, prev_lock;
     struct db_lsn lsn;
     db_pgno_t npgno, ppgno, save_npgno, save_ppgno;
@@ -339,7 +339,7 @@ err:
 /*
  *	Recno DBC->get function.
  */
-int __ramc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
+int __ramc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
 {
     int cmp, exact, ret;
@@ -573,7 +573,7 @@ err:
 /*
  *	Recno DBC->put function.
  */
-int __ramc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
+int __ramc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
 {
     struct db_lsn lsn;
@@ -870,13 +870,13 @@ int __ram_ca(DBC *dbc_arg, ca_recno_arg op, int *foundp)
 /*
  *	Check the user's record number, and make sure we've seen it.
  */
-int __ram_getno(DBC *dbc, const DBT *key, db_recno_t *rep, int can_create)
+int __ram_getno(DBC *dbc, const struct db_dbt *key, db_recno_t *rep, int can_create)
 {
     db_recno_t recno;
 
     struct db *dbp = dbc->dbp;
 
-    /* If passed an empty DBT from Java, key->data may be NULL */
+    /* If passed an empty struct db_dbt from Java, key->data may be NULL */
     if (key->size != sizeof(db_recno_t)) {
         __db_errx(dbp->env, DB_STR("1001", "illegal record number size"));
         return EINVAL;
@@ -937,7 +937,7 @@ static int __ram_update(DBC *dbc, db_recno_t recno, int can_create)
     if (!can_create || recno <= nrecs + 1)
         return 0;
 
-    DBT *rdata = &dbc->my_rdata;
+    struct db_dbt *rdata = &dbc->my_rdata;
     rdata->flags = 0;
     rdata->size = 0;
 
@@ -986,7 +986,7 @@ static int __ram_source(struct db *dbp)
 int __ram_writeback(struct db *dbp)
 {
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_THREAD_INFO *ip;
     db_recno_t keyno;
     int ret, t_ret;
@@ -1137,7 +1137,7 @@ done: /* Close the file descriptor. */
 static int __ram_sread(DBC *dbc, db_recno_t top)
 {
     struct db *dbp;
-    DBT data, *rdata;
+    struct db_dbt data, *rdata;
     db_recno_t recno;
     int ch, ret, was_modified;
 
@@ -1231,7 +1231,7 @@ err:
 /*
  *	Add records into the tree.
  */
-static int __ram_add(DBC *dbc, db_recno_t *recnop, DBT *data, uint32_t flags, uint32_t bi_flags)
+static int __ram_add(DBC *dbc, db_recno_t *recnop, struct db_dbt *data, uint32_t flags, uint32_t bi_flags)
 {
     int exact, ret, stack, t_ret;
 

@@ -11,7 +11,7 @@
 
 #include "gettingstarted_common.h"
 
-int get_item_name(struct db *, const DBT *, const DBT *, DBT *);
+int get_item_name(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 
 /*
  * Used to extract an inventory item's name from an
@@ -19,7 +19,7 @@ int get_item_name(struct db *, const DBT *, const DBT *, DBT *);
  * keys for secondary database records.
  */
 int
-get_item_name(struct db *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
+get_item_name(struct db *dbp, const struct db_dbt *pkey, const struct db_dbt *pdata, struct db_dbt *skey)
 {
     unsigned int offset;
 
@@ -34,7 +34,7 @@ get_item_name(struct db *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
      *
      * See load_inventory_database() in example_database_load.c
      * for how we packed the inventory information into the
-     * data DBT.
+     * data struct db_dbt.
      */
     offset = sizeof(float) + sizeof(int);
 
@@ -45,7 +45,7 @@ get_item_name(struct db *dbp, const DBT *pkey, const DBT *pdata, DBT *skey)
               */
 
     /* Now set the secondary key's data to be the item name */
-    memset(skey, 0, sizeof(DBT));
+    memset(skey, 0, sizeof(struct db_dbt));
     skey->data = (uint8_t *)pdata->data + offset;
     skey->size = (uint32_t)strlen(skey->data) + 1;
 

@@ -25,12 +25,12 @@ static char *progname;
 /* Write the given data into the given database. */
 static int writedb(struct db *dbp, void *buf, uint32_t size)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     size_t len;
     int ch, ret;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     key.data = buf;
     data.data = buf;
@@ -74,15 +74,15 @@ TPSVCINFO *rqst;
 
 {
     char buf[100];
-    DBT key, data;
+    struct db_dbt key, data;
     FBFR32 *reqbuf = (FBFR32 *)rqst->data;
     int ret;
 
     Fgets32(reqbuf, TA_REPOSPARAM, 0, buf);
     userlog("buf:[%s]", buf);
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     key.data = buf;
     key.size = (uint32_t)strlen(buf);

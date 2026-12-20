@@ -28,7 +28,7 @@
 #include "dbinc/txn.h"
 #include "dbinc/db_am.h"
 
-static int __db_secondary_get(struct db *, DB_TXN *, DBT *, DBT *, uint32_t);
+static int __db_secondary_get(struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, uint32_t);
 static int __dbc_set_priority(DBC *, DB_CACHE_PRIORITY);
 static int __dbc_get_priority(DBC *, DB_CACHE_PRIORITY *);
 
@@ -489,11 +489,11 @@ err:
 /*
  *	Store a key/data pair.
  */
-int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DB_HEAP_RID rid;
     DBC *dbc;
-    DBT tdata, tkey;
+    struct db_dbt tdata, tkey;
     void *bulk_kptr, *bulk_ptr;
     db_recno_t recno;
     int ret, t_ret;
@@ -528,7 +528,7 @@ int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *dat
          * If there is an append callback, the value stored in
          * data->data may be replaced and then freed.  To avoid
          * passing a freed pointer back to the user, just operate
-         * on a copy of the data DBT.
+         * on a copy of the data struct db_dbt.
          */
         tdata = *data;
 
@@ -638,11 +638,11 @@ err: /* Close the cursor. */
 /*
  *	Delete the items referenced by a key.
  */
-int __db_del( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, uint32_t flags)
+int __db_del( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key, uint32_t flags)
 {
     DB_HEAP_RID rid;
     DBC *dbc;
-    DBT data, tkey;
+    struct db_dbt data, tkey;
     void *bulk_ptr;
     db_recno_t recno;
     uint32_t cursor_flags, f_init, f_next;
@@ -858,17 +858,17 @@ int __db_sync(struct db *dbp)
  *	Associate another database as a secondary index to this one.
  */
 int __db_associate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db *sdbp,
-    int (*callback)(struct db *, const DBT *, const DBT *, DBT *), uint32_t flags)
+    int (*callback)(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *), uint32_t flags)
 {
     DBC *pdbc, *sdbc;
-    DBT key, data, skey, *tskeyp;
+    struct db_dbt key, data, skey, *tskeyp;
     int build, ret, t_ret;
 
     ENV *env = dbp->env;
     pdbc = sdbc = NULL;
     ret = 0;
 
-    memset(&skey, 0, sizeof(DBT));
+    memset(&skey, 0, sizeof(struct db_dbt));
     uint32_t nskey = 0;
     tskeyp = NULL;
 
@@ -890,8 +890,8 @@ int __db_associate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db *s
          * We don't care about key or data;  we're just doing
          * an existence check.
          */
-        memset(&key, 0, sizeof(DBT));
-        memset(&data, 0, sizeof(DBT));
+        memset(&key, 0, sizeof(struct db_dbt));
+        memset(&data, 0, sizeof(struct db_dbt));
         f_set(&(&key)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
         f_set(&(&data)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
         if ((ret = __dbc_get(sdbc, &key, &data, (STD_LOCKING(sdbc) ? DB_RMW : 0) | DB_FIRST)) ==
@@ -968,8 +968,8 @@ int __db_associate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db *s
         /* Lock out other threads, now that we have a locker. */
         dbp->associate_locker = sdbc->locker;
 
-        memset(&key, 0, sizeof(DBT));
-        memset(&data, 0, sizeof(DBT));
+        memset(&key, 0, sizeof(struct db_dbt));
+        memset(&data, 0, sizeof(struct db_dbt));
         while ((ret = __dbc_get(pdbc, &key, &data, DB_NEXT)) == 0) {
             ret = callback(sdbp, &key, &data, &skey);
             if (ret != 0) {
@@ -982,7 +982,7 @@ int __db_associate(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db *s
                 __db_check_skeyset(sdbp, &skey);
 #endif
                 nskey = skey.size;
-                tskeyp = (DBT *)skey.data;
+                tskeyp = (struct db_dbt *)skey.data;
             } else {
                 nskey = 1;
                 tskeyp = &skey;
@@ -1020,7 +1020,7 @@ err:
  *	This wrapper function for struct db->pget() is the struct db->get() function
  *	on a database which has been made into a secondary index.
  */
-static int __db_secondary_get(struct db *sdbp, DB_TXN *txn, DBT *skey, DBT *data, uint32_t flags)
+static int __db_secondary_get(struct db *sdbp, DB_TXN *txn, struct db_dbt *skey, struct db_dbt *data, uint32_t flags)
 {
     DB_ASSERT(sdbp->env, f_isset(sdbp->flags, DB_AM_SECONDARY));
     return (__db_pget_pp(sdbp, txn, skey, NULL, data, flags));
@@ -1082,7 +1082,7 @@ done:
  *	pdbp.
  */
 int __db_associate_foreign(struct db *fdbp, struct db *pdbp,
-    int (*callback)(struct db *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
+    int (*callback)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *), uint32_t flags)
 {
     DB_FOREIGN_INFO *f_info;
 

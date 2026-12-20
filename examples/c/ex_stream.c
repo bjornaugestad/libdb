@@ -33,7 +33,7 @@ main(argc, argv)
     extern int optind;
     struct db *dbp;
     DBC *dbcp;
-    DBT key, data;
+    struct db_dbt key, data;
     DBTYPE db_type;
     int ch, chunk_sz, chunk_off, data_sz, i, ret, rflag;
     int page_sz;

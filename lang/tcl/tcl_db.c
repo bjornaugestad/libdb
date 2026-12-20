@@ -47,8 +47,8 @@ static int	tcl_DbGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
 static int	tcl_DbGetOpenFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
 static int	tcl_DbGetjoin (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
 static int	tcl_DbCount (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db *);
-static int	tcl_second_call (struct db *, const DBT *, const DBT *, DBT *);
-static int	tcl_foreign_call (struct db *, const DBT *, DBT *, const DBT *, int *);
+static int	tcl_second_call (struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
+static int	tcl_foreign_call (struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *);
 void
 _DbInfoDelete(interp, dbip)
     Tcl_Interp *interp;
@@ -996,7 +996,7 @@ tcl_DbPut(interp, objc, objv, dbp)
         NULL
     };
     enum dbputapp { DBPUT_APPEND0, DBPUT_MULTIPLE_KEY0 };
-    DBT data, hkey, key, rkey;
+    struct db_dbt data, hkey, key, rkey;
     DBTYPE type;
     struct db *recdbp;
     DB_HEAP_RID rid;
@@ -1566,7 +1566,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
     };
     struct db *heapdbp, *recdbp;
     DBC *dbc;
-    DBT key, hkey, pkey, data, rdata, save;
+    struct db_dbt key, hkey, pkey, data, rdata, save;
     DBTYPE ptype, type;
     DB_HEAP_RID rid;
     DB_TXN *txn;
@@ -2097,7 +2097,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
             }
         }
         /*
-         * Free space from DBT.
+         * Free space from struct db_dbt.
          *
          * If we set DB_DBT_MALLOC, we need to free the space if and
          * only if we succeeded and if struct db allocated anything (the
@@ -2300,7 +2300,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
     };
     struct db *recdbp;
     DBC *dbc;
-    DBT key, data, hkey, rdata, rkey;
+    struct db_dbt key, data, hkey, rdata, rkey;
     DBTYPE type;
     DB_HEAP_RID rid;
     DB_TXN *txn;
@@ -3111,7 +3111,7 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
     int i, optindex, result, ret;
     char *arg, msg[MSG_SIZE];
     uint32_t flag;
-    int (*callback)(struct db *, const DBT *, DBT *, const DBT*, int*);
+    int (*callback)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt*, int*);
 
     result = TCL_OK;
     flag = 0;
@@ -3210,10 +3210,10 @@ tcl_DbAssociateForeign(interp, objc, objv, dbp)
 static int
 tcl_second_call(dbp, pkey, data, skey)
     struct db *dbp;
-    const DBT *pkey, *data;
-    DBT *skey;
+    const struct db_dbt *pkey, *data;
+    struct db_dbt *skey;
 {
-    DBT *tskey;
+    struct db_dbt *tskey;
     DBTCL_INFO *ip;
     Tcl_Interp *interp;
     Tcl_Obj *pobj, *dobj, *objv[3], *robj, **skeylist;
@@ -3276,13 +3276,13 @@ tcl_second_call(dbp, pkey, data, skey)
         if (nskeys == 1)
             tskey = skey;
         else {
-            memset(skey, 0, sizeof(DBT));
+            memset(skey, 0, sizeof(struct db_dbt));
             if ((ret = __os_umalloc(dbp->env,
-                nskeys * sizeof(DBT), &skey->data)) != 0)
+                nskeys * sizeof(struct db_dbt), &skey->data)) != 0)
                 return ret;
             skey->size = nskeys;
             f_set(&skey->flags, DB_DBT_MULTIPLE | DB_DBT_APPMALLOC);
-            tskey = (DBT *)skey->data;
+            tskey = (struct db_dbt *)skey->data;
         }
     }
 
@@ -3300,7 +3300,7 @@ tcl_second_call(dbp, pkey, data, skey)
             return ret;
         memcpy(databuf, retbuf, len);
 
-        memset(tskey, 0, sizeof(DBT));
+        memset(tskey, 0, sizeof(struct db_dbt));
         tskey->data = databuf;
         tskey->size = (uint32_t)len;
         f_set(&tskey->flags, DB_DBT_APPMALLOC);
@@ -3315,8 +3315,8 @@ tcl_second_call(dbp, pkey, data, skey)
  */
 static int tcl_foreign_call(sdbp, pkey, data, fkey, changed)
     struct db *sdbp;
-    const DBT *pkey, *fkey;
-    DBT *data;
+    const struct db_dbt *pkey, *fkey;
+    struct db_dbt *data;
     int *changed;
 {
     DBTCL_INFO *ip;
@@ -3492,7 +3492,7 @@ tcl_DbGetjoin(interp, objc, objv, dbp)
     struct db *elemdbp;
     DBC **listp;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     Tcl_Obj **elemv, *retlist;
     void *ktmp;
     size_t size;
@@ -3759,7 +3759,7 @@ tcl_DbCount(interp, objc, objv, dbp)
 {
     struct db *recdbp;
     DBC *dbc;
-    DBT key, data, hkey;
+    struct db_dbt key, data, hkey;
     Tcl_Obj *res;
     void *ktmp;
     DB_HEAP_RID rid;
@@ -3882,7 +3882,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
     };
     DB_TXN *txn;
     DB_KEY_RANGE range;
-    DBT key;
+    struct db_dbt key;
     DBTYPE type;
     Tcl_Obj *myobjv[3], *retlist;
     void *ktmp;
@@ -4086,7 +4086,7 @@ tcl_DbCompact(interp, objc, objv, dbp)
         DBREORG_TXN
     };
     DBTCL_INFO *ip;
-    DBT *key, end, start, stop;
+    struct db_dbt *key, end, start, stop;
     DBTYPE type;
     DB_TXN *txn;
     Tcl_Obj *myobj, *retlist;

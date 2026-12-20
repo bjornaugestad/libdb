@@ -128,7 +128,7 @@ uint64_t seed;
     DB_ENV *env;
     struct db *bt, *hash;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[48];
     int t, i, ret;
 
@@ -225,7 +225,7 @@ int *saw_uncommitted, *missing_out;
 {
     DB_ENV *env;
     struct db *bt, *hash;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[48];
     int t, i, ret, missing = 0, mismatch = 0;
 

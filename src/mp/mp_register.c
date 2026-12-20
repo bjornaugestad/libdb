@@ -18,8 +18,8 @@
 /*
  *	ENV->memp_register pre/post processing.
  */
-int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *),
-    int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))
+int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, struct db_dbt *),
+    int (*pgout)(DB_ENV *, db_pgno_t, void *, struct db_dbt *))
 {
     DB_THREAD_INFO *ip;
 
@@ -46,8 +46,8 @@ int __memp_register_pp(DB_ENV *dbenv, int ftype, int (*pgin)(DB_ENV *, db_pgno_t
 /*
  *	ENV->memp_register.
  */
-int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, DBT *),
-    int (*pgout)(DB_ENV *, db_pgno_t, void *, DBT *))
+int __memp_register(ENV *env, int ftype, int (*pgin)(DB_ENV *, db_pgno_t, void *, struct db_dbt *),
+    int (*pgout)(DB_ENV *, db_pgno_t, void *, struct db_dbt *))
 {
     DB_MPREG *mpreg;
     int ret;

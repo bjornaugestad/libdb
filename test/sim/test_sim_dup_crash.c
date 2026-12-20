@@ -70,7 +70,7 @@ uint64_t seed;
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, j, ret;
 
@@ -133,7 +133,7 @@ char *argv[];
     DB_ENV *env;
     struct db *db;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, j, ret, bad = 0, saw_uncommitted = 0;
     db_recno_t cnt;

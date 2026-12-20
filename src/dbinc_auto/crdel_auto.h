@@ -13,13 +13,13 @@ typedef struct ___crdel_metasub_args {
     struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DBT page;
+    struct db_dbt page;
     struct db_lsn lsn;
 } __crdel_metasub_args;
 
 extern DB_LOG_RECSPEC __crdel_metasub_desc[];
 static inline int __crdel_metasub_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                      db_pgno_t pgno, const DBT *page, struct db_lsn *lsn)
+                                      db_pgno_t pgno, const struct db_dbt *page, struct db_lsn *lsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___crdel_metasub, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -41,14 +41,14 @@ typedef struct ___crdel_inmem_create_args {
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
     int32_t fileid;
-    DBT name;
-    DBT fid;
+    struct db_dbt name;
+    struct db_dbt fid;
     uint32_t pgsize;
 } __crdel_inmem_create_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_create_desc[];
 static inline int __crdel_inmem_create_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                           int32_t fileid, const DBT *name, const DBT *fid,
+                                           int32_t fileid, const struct db_dbt *name, const struct db_dbt *fid,
                                            uint32_t pgsize)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_create, 0,
@@ -69,14 +69,14 @@ typedef struct ___crdel_inmem_rename_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT oldname;
-    DBT newname;
-    DBT fid;
+    struct db_dbt oldname;
+    struct db_dbt newname;
+    struct db_dbt fid;
 } __crdel_inmem_rename_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_rename_desc[];
 static inline int __crdel_inmem_rename_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                           const DBT *oldname, const DBT *newname, const DBT *fid)
+                                           const struct db_dbt *oldname, const struct db_dbt *newname, const struct db_dbt *fid)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_rename, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -95,13 +95,13 @@ typedef struct ___crdel_inmem_remove_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT name;
-    DBT fid;
+    struct db_dbt name;
+    struct db_dbt fid;
 } __crdel_inmem_remove_args;
 
 extern DB_LOG_RECSPEC __crdel_inmem_remove_desc[];
 static inline int __crdel_inmem_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                           const DBT *name, const DBT *fid)
+                                           const struct db_dbt *name, const struct db_dbt *fid)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___crdel_inmem_remove, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +

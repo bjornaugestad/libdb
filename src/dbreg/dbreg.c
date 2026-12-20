@@ -677,7 +677,7 @@ int __dbreg_failchk(ENV *env)
  */
 int __dbreg_log_close(ENV *env, FNAME *fnp, DB_TXN *txn, uint32_t op)
 {
-    DBT fid_dbt, r_name, *dbtp;
+    struct db_dbt fid_dbt, r_name, *dbtp;
     struct db_lsn r_unused;
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -828,7 +828,7 @@ static int __dbreg_pluck_id(ENV *env, int32_t id)
  */
 int __dbreg_log_id(struct db *dbp, DB_TXN *txn, int32_t id, int needlock)
 {
-    DBT fid_dbt, r_name;
+    struct db_dbt fid_dbt, r_name;
     struct db_lsn unused;
     int i, ret;
 

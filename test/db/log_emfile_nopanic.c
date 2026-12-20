@@ -96,7 +96,7 @@ static void run(const char *home, int do_inject)
     char kb[16];
     DB_ENV *e;
     struct db *d;
-    DBT k, v;
+    struct db_dbt k, v;
     int i, r, panicked;
 
     fails = 0;
@@ -147,7 +147,7 @@ static void run(const char *home, int do_inject)
 
     /* Probe: is the environment panicked? */
     {
-        DBT pk, pv;
+        struct db_dbt pk, pv;
         memset(&pk, 0, sizeof(pk));
         memset(&pv, 0, sizeof(pv));
         pk.data = "k000000";

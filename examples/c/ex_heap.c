@@ -46,7 +46,7 @@ static const char copyright[] =
 #include <sys/time.h>
 #include <unistd.h>
 
-int	compare_int(struct db *, const DBT *, const DBT *);
+int	compare_int(struct db *, const struct db_dbt *, const struct db_dbt *);
 int	delete_recs (struct db *, DB_ENV *, int);
 int	file_size (struct db *, DBTYPE, int *);
 int	generate_data (char [], int, int);
@@ -362,13 +362,13 @@ insert_heap(dbp, dbenv, numrecs, start, test_var)
     int numrecs, start, test_var;
 {
     DB_HEAP_RID rid;
-    DBT key, data;
+    struct db_dbt key, data;
     char buf[BUFFER_LEN];
     int cnt, ret;
 
     memset(&rid, 0, sizeof(DB_HEAP_RID));
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     ret = 0;
 
@@ -402,12 +402,12 @@ insert_btree(dbp, dbenv, numrecs, start, test_var)
     DB_ENV *dbenv;
     int numrecs, start, test_var;
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char buf[BUFFER_LEN];
     int cnt, ret;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     ret = 0;
 
@@ -459,11 +459,11 @@ delete_recs(dbp, dbenv, numrecs)
     int numrecs;
 {
     DBC *dbcp;
-    DBT key, data;
+    struct db_dbt key, data;
     int cnt, ret;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     dbcp = NULL;
     cnt = ret = 0;
@@ -603,7 +603,7 @@ err:
 int
 compare_int(dbp, a, b)
     struct db *dbp;
-    const DBT *a, *b;
+    const struct db_dbt *a, *b;
 {
     int ai, bi;
 

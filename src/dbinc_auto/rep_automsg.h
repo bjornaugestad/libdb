@@ -14,7 +14,7 @@
 typedef struct ___rep_bulk_args {
     uint32_t len;
     struct db_lsn lsn;
-    DBT bulkdata;
+    struct db_dbt bulkdata;
 } __rep_bulk_args;
 
 #define __REP_CONTROL_SIZE 36
@@ -43,9 +43,9 @@ typedef struct ___rep_fileinfo_args {
     uint32_t finfo_flags;
     uint32_t type;
     uint32_t db_flags;
-    DBT uid;
-    DBT info;
-    DBT dir;
+    struct db_dbt uid;
+    struct db_dbt info;
+    struct db_dbt dir;
 } __rep_fileinfo_args;
 
 #define __REP_FILEINFO_V6_SIZE 36
@@ -57,8 +57,8 @@ typedef struct ___rep_fileinfo_v6_args {
     uint32_t finfo_flags;
     uint32_t type;
     uint32_t db_flags;
-    DBT uid;
-    DBT info;
+    struct db_dbt uid;
+    struct db_dbt info;
 } __rep_fileinfo_v6_args;
 
 #define __REP_GRANT_INFO_SIZE 8

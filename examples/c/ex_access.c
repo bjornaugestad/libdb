@@ -29,7 +29,7 @@ main(argc, argv)
     extern int optind;
     struct db *dbp;
     DBC *dbcp;
-    DBT key, data;
+    struct db_dbt key, data;
     size_t len;
     int ch, ret, rflag;
     char *database, *p, *t, buf[1024], rbuf[1024];
@@ -81,8 +81,8 @@ main(argc, argv)
      * Insert records into the database, where the key is the user
      * input and the data is the user input in reverse order.
      */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     for (;;) {
         printf("input> ");
         fflush(stdout);

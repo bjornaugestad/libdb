@@ -64,7 +64,7 @@ static struct db *open_inmem_recno(int renumber)
 /* Append one data item; return the assigned record number (0 on failure). */
 static db_recno_t recno_append(struct db *dbp, const void *buf, size_t len)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t rec = 0;
 
     memset(&key, 0, sizeof(key));
@@ -86,7 +86,7 @@ static db_recno_t recno_append(struct db *dbp, const void *buf, size_t len)
 static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 {
     struct db *dbp;
-    DBT key, out;
+    struct db_dbt key, out;
     uint8_t *vbuf;
     size_t vlen = 0;
     db_recno_t rec;
@@ -126,7 +126,7 @@ static void prop_renumber_contiguous(hegel_test_case *tc, void *u)
 {
     struct db *dbp;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t rec, walk, expected;
     int n, ndel, i, live, ret;
     uint8_t payload[4] = {0xDE, 0xAD, 0xBE, 0xEF};

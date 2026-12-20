@@ -101,7 +101,7 @@ int main(int argc, char *argv[])
     struct db *dbp;
     DB_ENV *dbenv;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     pid_t kid;
     int ret, status;
 

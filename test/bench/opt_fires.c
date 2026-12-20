@@ -76,7 +76,7 @@ static void fillval(unsigned k, char *v)
 
 static void *reader(void *a)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char got[VALSZ + 8], want[VALSZ];
     unsigned seed = (unsigned)(size_t)a * 2654435761u + 7;
     unsigned long long n, hit, bad, err;
@@ -130,7 +130,7 @@ static void *reader(void *a)
  */
 static void *writer(void *a)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALSZ];
     unsigned seed = (unsigned)(size_t)a * 40503u + 11;
     unsigned base, kb, i;
@@ -171,7 +171,7 @@ int argc;
 char **argv;
 {
     pthread_t rth[256], wth[64];
-    DBT key, data;
+    struct db_dbt key, data;
     struct timespec sl;
     char vbuf[VALSZ];
     const char *home;

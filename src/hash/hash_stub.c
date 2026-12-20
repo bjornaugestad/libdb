@@ -164,7 +164,7 @@ HMETA *hashm;
 
 int __ham_metagroup_42_recover(env, dbtp, lsnp, op, info)
 ENV *env;
-DBT *dbtp;
+struct db_dbt *dbtp;
 struct db_lsn *lsnp;
 db_recops op;
 void *info;
@@ -181,7 +181,7 @@ void *pg;
 
 int __ham_groupalloc_42_recover(env, dbtp, lsnp, op, info)
 ENV *env;
-DBT *dbtp;
+struct db_dbt *dbtp;
 struct db_lsn *lsnp;
 db_recops op;
 void *info;
@@ -222,7 +222,7 @@ int __ham_pgin(dbp, pg, pp, cookie)
 struct db *dbp;
 db_pgno_t pg;
 void *pp;
-DBT *cookie;
+struct db_dbt *cookie;
 {
     return (__db_no_hash_am(dbp->env));
 }
@@ -231,7 +231,7 @@ int __ham_pgout(dbp, pg, pp, cookie)
 struct db *dbp;
 db_pgno_t pg;
 void *pp;
-DBT *cookie;
+struct db_dbt *cookie;
 {
     return (__db_no_hash_am(dbp->env));
 }

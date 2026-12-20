@@ -23,17 +23,17 @@ typedef struct ___bam_split_args {
     db_pgno_t ppgno;
     struct db_lsn plsn;
     uint32_t pindx;
-    DBT pg;
-    DBT pentry;
-    DBT rentry;
+    struct db_dbt pg;
+    struct db_dbt pentry;
+    struct db_dbt rentry;
 } __bam_split_args;
 
 extern DB_LOG_RECSPEC __bam_split_desc[];
 static inline int __bam_split_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                   uint32_t opflags, db_pgno_t left, struct db_lsn *llsn, db_pgno_t right,
                                   struct db_lsn *rlsn, uint32_t indx, db_pgno_t npgno, struct db_lsn *nlsn,
-                                  db_pgno_t ppgno, struct db_lsn *plsn, uint32_t pindx, const DBT *pg,
-                                  const DBT *pentry, const DBT *rentry)
+                                  db_pgno_t ppgno, struct db_lsn *plsn, uint32_t pindx, const struct db_dbt *pg,
+                                  const struct db_dbt *pentry, const struct db_dbt *rentry)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_split, 0,
@@ -68,9 +68,9 @@ typedef struct ___bam_split_48_args {
     db_pgno_t ppgno;
     struct db_lsn plsn;
     uint32_t pindx;
-    DBT pg;
-    DBT pentry;
-    DBT rentry;
+    struct db_dbt pg;
+    struct db_dbt pentry;
+    struct db_dbt rentry;
     uint32_t opflags;
 } __bam_split_48_args;
 
@@ -96,7 +96,7 @@ typedef struct ___bam_split_42_args {
     db_pgno_t npgno;
     struct db_lsn nlsn;
     db_pgno_t root_pgno;
-    DBT pg;
+    struct db_dbt pg;
     uint32_t opflags;
 } __bam_split_42_args;
 
@@ -115,17 +115,17 @@ typedef struct ___bam_rsplit_args {
     struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DBT pgdbt;
+    struct db_dbt pgdbt;
     db_pgno_t root_pgno;
     db_pgno_t nrec;
-    DBT rootent;
+    struct db_dbt rootent;
     struct db_lsn rootlsn;
 } __bam_rsplit_args;
 
 extern DB_LOG_RECSPEC __bam_rsplit_desc[];
 static inline int __bam_rsplit_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                   db_pgno_t pgno, const DBT *pgdbt, db_pgno_t root_pgno,
-                                   db_pgno_t nrec, const DBT *rootent, struct db_lsn *rootlsn)
+                                   db_pgno_t pgno, const struct db_dbt *pgdbt, db_pgno_t root_pgno,
+                                   db_pgno_t nrec, const struct db_dbt *rootent, struct db_lsn *rootlsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_rsplit, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -243,8 +243,8 @@ typedef struct ___bam_repl_args {
     struct db_lsn lsn;
     uint32_t indx;
     uint32_t isdeleted;
-    DBT orig;
-    DBT repl;
+    struct db_dbt orig;
+    struct db_dbt repl;
     uint32_t prefix;
     uint32_t suffix;
 } __bam_repl_args;
@@ -252,7 +252,7 @@ typedef struct ___bam_repl_args {
 extern DB_LOG_RECSPEC __bam_repl_desc[];
 static inline int __bam_repl_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, struct db_lsn *lsn, uint32_t indx, uint32_t isdeleted,
-                                 const DBT *orig, const DBT *repl, uint32_t prefix, uint32_t suffix)
+                                 const struct db_dbt *orig, const struct db_dbt *repl, uint32_t prefix, uint32_t suffix)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_repl, 0,
@@ -278,15 +278,15 @@ typedef struct ___bam_irep_args {
     struct db_lsn lsn;
     uint32_t indx;
     uint32_t ptype;
-    DBT hdr;
-    DBT data;
-    DBT old;
+    struct db_dbt hdr;
+    struct db_dbt data;
+    struct db_dbt old;
 } __bam_irep_args;
 
 extern DB_LOG_RECSPEC __bam_irep_desc[];
 static inline int __bam_irep_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, struct db_lsn *lsn, uint32_t indx, uint32_t ptype,
-                                 const DBT *hdr, const DBT *data, const DBT *old)
+                                 const struct db_dbt *hdr, const struct db_dbt *data, const struct db_dbt *old)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___bam_irep, 1,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -429,9 +429,9 @@ typedef struct ___bam_merge_44_args {
     struct db_lsn lsn;
     db_pgno_t npgno;
     struct db_lsn nlsn;
-    DBT hdr;
-    DBT data;
-    DBT ind;
+    struct db_dbt hdr;
+    struct db_dbt data;
+    struct db_dbt ind;
 } __bam_merge_44_args;
 
 extern DB_LOG_RECSPEC __bam_merge_44_desc[];

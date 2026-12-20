@@ -52,13 +52,13 @@
 /*
  *	Compare a key to a given record.
  */
-int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
-    int (*func)(struct db *, const DBT *, const DBT *), int *cmpp)
+int __bam_cmp(DBC *dbc, const struct db_dbt *dbt, PAGE *h, uint32_t indx,
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *), int *cmpp)
 {
     BINTERNAL *bi;
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    DBT pg_dbt;
+    struct db_dbt pg_dbt;
 
     struct db *dbp = dbc->dbp;
 
@@ -69,7 +69,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
      *	> 0 if dbt is > page record
      *
      * !!!
-     * We do not clear the pg_dbt DBT even though it's likely to contain
+     * We do not clear the pg_dbt struct db_dbt even though it's likely to contain
      * random bits.  That should be okay, because the app's comparison
      * routine had better not be looking at fields other than data, size
      * and app_data.  We don't clear it because we go through this path a
@@ -138,7 +138,7 @@ int __bam_cmp(DBC *dbc, const DBT *dbt, PAGE *h, uint32_t indx,
 /*
  *	Default comparison routine.
  */
-int __bam_defcmp(struct db *dbp __attribute__((unused)), const DBT *a, const DBT *b)
+int __bam_defcmp(struct db *dbp __attribute__((unused)), const struct db_dbt *a, const struct db_dbt *b)
 {
     uint8_t *p1, *p2;
 
@@ -164,7 +164,7 @@ int __bam_defcmp(struct db *dbp __attribute__((unused)), const DBT *a, const DBT
 /*
  *	Default prefix routine.
  */
-size_t __bam_defpfx( struct db *dbp __attribute__((unused)), const DBT *a, const DBT *b)
+size_t __bam_defpfx( struct db *dbp __attribute__((unused)), const struct db_dbt *a, const struct db_dbt *b)
 {
     uint8_t *p1, *p2;
 

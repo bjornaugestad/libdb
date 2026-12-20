@@ -192,7 +192,7 @@ static inline int rec_read_ham_groupalloc_42(ENV *env, struct rec_state *s,
     return ret;
 }
 
-int __ham_insdel_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_insdel_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_insdel_args *argp;
     struct rec_state rec;
@@ -287,7 +287,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-int __ham_insdel_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_insdel_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_insdel_42_args *argp;
     struct rec_state rec;
@@ -396,7 +396,7 @@ out:
  *	This log message is used when we add/remove overflow pages.  This
  *	message takes care of the pointer chains, not the data on the pages.
  */
-int __ham_newpage_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_newpage_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_newpage_args *argp;
     struct rec_state rec;
@@ -536,11 +536,11 @@ out:
  *	page.  You can think of them as special cases of the more general
  *	insdel log message.
  */
-int __ham_replace_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_replace_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_replace_args *argp;
     struct rec_state rec;
-    DBT dbt;
+    struct db_dbt dbt;
     uint32_t change;
     int cmp_n, cmp_p, is_plus, modified, off, ret;
     uint8_t *hk;
@@ -652,11 +652,11 @@ out:
  *	page.  You can think of them as special cases of the more general
  *	insdel log message.
  */
-int __ham_replace_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_replace_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_replace_42_args *argp;
     struct rec_state rec;
-    DBT dbt;
+    struct db_dbt dbt;
     uint32_t change;
     int cmp_n, cmp_p, is_plus, modified, ret;
     uint8_t *hk;
@@ -748,7 +748,7 @@ out:
     return rec_close(rec.args, rec.dbc, ret);
 }
 
-int __ham_splitdata_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_splitdata_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_splitdata_args *argp;
     struct rec_state rec;
@@ -850,7 +850,7 @@ out:
 /*
  *	Recovery function for copypage.
  */
-int __ham_copypage_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_copypage_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_copypage_args *argp;
     struct rec_state rec;
@@ -956,7 +956,7 @@ out:
 /*
  *	Recovery function for metagroup.
  */
-int __ham_metagroup_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_metagroup_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_metagroup_args *argp;
     HASH_CURSOR *hcp;
@@ -1181,7 +1181,7 @@ out:
 /*
  *	Recovery function for contracting a hash table
  */
-int __ham_contract_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_contract_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_contract_args *argp;
     struct rec_state rec;
@@ -1250,7 +1250,7 @@ done:
 /*
  *	Recover the batch creation of a set of pages for a new database.
  */
-int __ham_groupalloc_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_groupalloc_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_groupalloc_args *argp;
     struct rec_state rec;
@@ -1425,7 +1425,7 @@ out:
  * When we compact a hash database we may change one of the spares slots
  * to point at a new block of pages.
  */
-int __ham_changeslot_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_changeslot_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_changeslot_args *argp;
     struct rec_state rec;
@@ -1484,7 +1484,7 @@ out:
 /*
  *	Undo cursor adjustments if a subtransaction fails.
  */
-int __ham_curadj_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_curadj_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_curadj_args *argp;
     db_ham_curadj mode, hamc_mode;
@@ -1638,7 +1638,7 @@ static int __ham_chgpg_recover_func(DBC *cp, DBC *my_dbc __attribute__((unused))
 /*
  *	Undo cursor adjustments if a subtransaction fails.
  */
-int __ham_chgpg_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_chgpg_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_chgpg_args *argp;
     struct rec_state rec;
@@ -1671,7 +1671,7 @@ out:
 /*
  *	Recovery function for metagroup.
  */
-int __ham_metagroup_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_metagroup_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_metagroup_42_args *argp;
     HASH_CURSOR *hcp;
@@ -1863,7 +1863,7 @@ out:
 /*
  *	Recover the batch creation of a set of pages for a new database.
  */
-int __ham_groupalloc_42_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __ham_groupalloc_42_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __ham_groupalloc_42_args *argp;
     struct rec_state rec;

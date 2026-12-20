@@ -282,11 +282,11 @@ typedef struct __repmgr_message {
     union {
         struct {
             int originating_eid;
-            DBT control, rec;
+            struct db_dbt control, rec;
         } repmsg;
         struct {
             REPMGR_CONNECTION *conn;
-            DBT request;
+            struct db_dbt request;
         } gmdb_msg;
         struct {
             /*
@@ -295,8 +295,8 @@ typedef struct __repmgr_message {
              */
             REPMGR_CONNECTION *conn;
 
-            DBT buf;         /* for reading */
-            DBT segments[1]; /* expanded in msg th. before callbk */
+            struct db_dbt buf;         /* for reading */
+            struct db_dbt segments[1]; /* expanded in msg th. before callbk */
         } appmsg;
     } v; /* Variants */
 } REPMGR_MESSAGE;
@@ -355,7 +355,7 @@ struct __repmgr_connection {
      * we're in.  In both phases, we use a REPMGR_IOVECS to keep track of
      * our progress within the phase.  Depending upon the message type, we
      * end up with either a rep_message (which is a wrapper for the control
-     * and rec DBTs), or a single generic DBT.
+     * and rec DBTs), or a single generic struct db_dbt.
      *     Any time we're in DATA_PHASE, it means we have already received
      * the message header (consisting of msg_type and 2 sizes), and
      * therefore we have allocated buffer space to read the data.  (This is
@@ -370,7 +370,7 @@ struct __repmgr_connection {
     union {
         REPMGR_MESSAGE *rep_message;
         struct {
-            DBT cntrl, rec;
+            struct db_dbt cntrl, rec;
         } repmgr_msg;
     } input;
 
@@ -535,7 +535,7 @@ struct __repmgr_site {
 #define DB_SITE_PREOPEN 0x01 /* Provisional EID; may change at env open. */
 
 struct __repmgr_response {
-    DBT dbt;
+    struct db_dbt dbt;
     int ret;
 
 #define RESP_COMPLETE 0x01

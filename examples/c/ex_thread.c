@@ -215,16 +215,16 @@ int
 reader(id)
     int id;
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int n, ret;
     char buf[64];
 
     /*
-     * DBT's must use local memory or malloc'd memory if the struct db handle
+     * struct db_dbt's must use local memory or malloc'd memory if the struct db handle
      * is accessed in a threaded fashion.
      */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     data.flags = DB_DBT_MALLOC;
 
     /*
@@ -266,7 +266,7 @@ int
 writer(id)
     int id;
 {
-    DBT key, data;
+    struct db_dbt key, data;
     DB_TXN *tid;
     time_t now, then;
     int n, ret;
@@ -276,11 +276,11 @@ writer(id)
     then = now;
 
     /*
-     * DBT's must use local memory or malloc'd memory if the struct db handle
+     * struct db_dbt's must use local memory or malloc'd memory if the struct db handle
      * is accessed in a threaded fashion.
      */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     data.data = dbuf;
     data.ulen = sizeof(dbuf);
     data.flags = DB_DBT_USERMEM;

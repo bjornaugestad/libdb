@@ -48,7 +48,7 @@
 #include "dbinc/txn.h"
 
 static int __dbreg_open_file __P((ENV *, DB_TXN *, __dbreg_register_args *, void *));
-int __dbreg_register_recover(ENV *env, DBT *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
+int __dbreg_register_recover(ENV *env, struct db_dbt *dbtp, struct db_lsn *lsnp, db_recops op, void *info)
 {
     __dbreg_register_args *argp;
     DB_ENTRY *dbe;

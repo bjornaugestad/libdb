@@ -80,8 +80,8 @@ static int got_acks(ENV *, void *);
 static int __repmgr_finish_connect(ENV *, int s, REPMGR_CONNECTION **);
 static int __repmgr_propose_version(ENV *, REPMGR_CONNECTION *);
 static int __repmgr_start_connect(ENV *, int *, ADDRINFO *, int *);
-static void setup_sending_msg __P((ENV *, struct sending_msg *, uint8_t *, unsigned int, const DBT *,
-                                   const DBT *));
+static void setup_sending_msg __P((ENV *, struct sending_msg *, uint8_t *, unsigned int, const struct db_dbt *,
+                                   const struct db_dbt *));
 static int __repmgr_send_internal(ENV *, REPMGR_CONNECTION *, struct sending_msg *, db_timeout_t);
 static int enqueue_msg(ENV *, REPMGR_CONNECTION *, struct sending_msg *, size_t);
 static REPMGR_SITE *connected_site(ENV *, int);
@@ -227,7 +227,7 @@ out:
 /*
  *	The send function for DB_ENV->rep_set_transport.
  */
-int __repmgr_send(DB_ENV *dbenv, const DBT *control, const DBT *rec, const struct db_lsn *lsnp, int eid,
+int __repmgr_send(DB_ENV *dbenv, const struct db_dbt *control, const struct db_dbt *rec, const struct db_lsn *lsnp, int eid,
     uint32_t flags)
 {
     REPMGR_CONNECTION *conn;
@@ -624,7 +624,7 @@ int __repmgr_sync_siteaddr(ENV *env)
  * !!!
  * Caller must hold env->mutex.
  */
-int __repmgr_send_broadcast(ENV *env, unsigned int type, const DBT *control, const DBT *rec,
+int __repmgr_send_broadcast(ENV *env, unsigned int type, const struct db_dbt *control, const struct db_dbt *rec,
     unsigned int *nsitesp, unsigned int *npeersp, int *missingp)
 {
     DB_REP *db_rep;
@@ -781,8 +781,8 @@ static int send_connection(ENV *env, unsigned int type, REPMGR_CONNECTION *conn,
  * It doubles as a synchronizer to make sure that two threads don't
  * intersperse writes that are part of two single messages.
  */
-int __repmgr_send_one(ENV *env, REPMGR_CONNECTION *conn, unsigned int msg_type, const DBT *control,
-    const DBT *rec, db_timeout_t maxblock)
+int __repmgr_send_one(ENV *env, REPMGR_CONNECTION *conn, unsigned int msg_type, const struct db_dbt *control,
+    const struct db_dbt *rec, db_timeout_t maxblock)
 {
     struct sending_msg msg;
     REPMGR_IOVECS iovecs;
@@ -1290,7 +1290,7 @@ int __repmgr_destroy_conn(ENV *env, REPMGR_CONNECTION *conn)
     QUEUED_OUTPUT *out;
     REPMGR_FLAT *msg;
     REPMGR_RESPONSE *resp;
-    DBT *dbt;
+    struct db_dbt *dbt;
     int ret, t_ret;
 
     ret = 0;
@@ -1387,10 +1387,10 @@ static int enqueue_msg(ENV *env, REPMGR_CONNECTION *conn, struct sending_msg *ms
 
 /*
  * Either "control" or "rec" (or both) may be NULL, in which case we treat it
- * like a zero-length DBT.
+ * like a zero-length struct db_dbt.
  */
 static void setup_sending_msg(ENV *env, struct sending_msg *msg, uint8_t *hdr_buf, unsigned int type,
-    const DBT *control, const DBT *rec)
+    const struct db_dbt *control, const struct db_dbt *rec)
 {
     __repmgr_msg_hdr_args msg_hdr;
 

@@ -275,7 +275,7 @@ err:
  *	Get an overflow item, very carefully, from an untrusted database,
  *	in the context of the salvager.
  */
-int __db_safe_goff(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *dbt, void *buf, uint32_t *bufsz,
+int __db_safe_goff(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, struct db_dbt *dbt, void *buf, uint32_t *bufsz,
     uint32_t flags)
 {
     int ret, t_ret;

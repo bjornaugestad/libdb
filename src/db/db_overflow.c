@@ -65,7 +65,7 @@
 /*
  *	Get an offpage item.
  */
-int __db_goff(DBC *dbc, DBT *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uint32_t *bpsz)
+int __db_goff(DBC *dbc, struct db_dbt *dbt, uint32_t tlen, db_pgno_t pgno, void **bpp, uint32_t *bpsz)
 {
     PAGE *h;
     db_indx_t bytes;
@@ -185,7 +185,7 @@ skip_alloc:
                 bytes = needed;
             if (f_isset(dbt->flags, DB_DBT_USERCOPY)) {
                 /*
-                 * The offset into the DBT is the total size
+                 * The offset into the struct db_dbt is the total size
                  * less the amount of data still needed.  Care
                  * needs to be taken if doing a partial copy
                  * beginning at an offset other than 0.
@@ -213,9 +213,9 @@ skip_alloc:
 /*
  *	Put an offpage item.
  */
-int __db_poff(DBC *dbc, const DBT *dbt, db_pgno_t *pgnop)
+int __db_poff(DBC *dbc, const struct db_dbt *dbt, db_pgno_t *pgnop)
 {
-    DBT tmp_dbt;
+    struct db_dbt tmp_dbt;
     struct db_lsn null_lsn;
     PAGE *pagep, *lastp;
     db_pgno_t pgno;
@@ -388,7 +388,7 @@ int __db_ovref(DBC *dbc, db_pgno_t pgno)
  */
 int __db_doff(DBC *dbc, db_pgno_t pgno)
 {
-    DBT tmp_dbt;
+    struct db_dbt tmp_dbt;
     struct db_lsn null_lsn;
     PAGE *pagep;
     int ret;
@@ -450,13 +450,13 @@ int __db_doff(DBC *dbc, db_pgno_t pgno)
  * the entire object and call their comparison routine.
  *
  * __db_moff and __db_coff are generic functions useful in searching and
- * ordering off page items. __db_moff matches an overflow DBT with an offpage
+ * ordering off page items. __db_moff matches an overflow struct db_dbt with an offpage
  * item. __db_coff compares two offpage items for lexicographic sort order.
  */
-int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
-    int (*cmpfunc)(struct db *, const DBT *, const DBT *), int *cmpp)
+int __db_moff(DBC *dbc, const struct db_dbt *dbt, db_pgno_t pgno, uint32_t tlen,
+    int (*cmpfunc)(struct db *, const struct db_dbt *, const struct db_dbt *), int *cmpp)
 {
-    DBT local_dbt;
+    struct db_dbt local_dbt;
     PAGE *pagep;
     void *buf;
     uint32_t bufsize, cmp_bytes, key_left;
@@ -507,9 +507,9 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
         if (*cmpp != 0)
             return 0;
     }
-    if (key_left > 0) /* DBT is longer than the page key. */
+    if (key_left > 0) /* struct db_dbt is longer than the page key. */
         *cmpp = 1;
-    else if (tlen > 0) /* DBT is shorter than the page key. */
+    else if (tlen > 0) /* struct db_dbt is shorter than the page key. */
         *cmpp = -1;
     else
         *cmpp = 0;
@@ -528,12 +528,12 @@ int __db_moff(DBC *dbc, const DBT *dbt, db_pgno_t pgno, uint32_t tlen,
  * NOTE: For now this function only works for H_OFFPAGE type items. It would
  * be simple to extend it for use with B_OVERFLOW type items. It would only
  * require extracting the total length, and page number, dependent on the
- * DBT type.
+ * struct db_dbt type.
  */
-int __db_coff(DBC *dbc, const DBT *dbt, const DBT *match,
-    int (*cmpfunc)(struct db *, const DBT *, const DBT *), int *cmpp)
+int __db_coff(DBC *dbc, const struct db_dbt *dbt, const struct db_dbt *match,
+    int (*cmpfunc)(struct db *, const struct db_dbt *, const struct db_dbt *), int *cmpp)
 {
-    DBT local_key, local_match;
+    struct db_dbt local_key, local_match;
     PAGE *dbt_pagep, *match_pagep;
     db_pgno_t dbt_pgno, match_pgno;
     uint32_t cmp_bytes, dbt_bufsz, dbt_len, match_bufsz;
@@ -628,9 +628,9 @@ err1:
      * been returned. If the DBTs matched, consider the lengths of the
      * items, and return appropriately.
      */
-    if (dbt_len > match_len) /* DBT is longer than the match key. */
+    if (dbt_len > match_len) /* struct db_dbt is longer than the match key. */
         *cmpp = 1;
-    else if (match_len > dbt_len) /* DBT is shorter than the match key. */
+    else if (match_len > dbt_len) /* struct db_dbt is shorter than the match key. */
         *cmpp = -1;
     else
         *cmpp = 0;

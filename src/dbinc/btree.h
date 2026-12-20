@@ -261,21 +261,21 @@ struct __cursor {
      *
      * When we delete entries, we set the cursor to point to the next entry
      * after the last deleted key, and set C_COMPRESS_DELETED. The del_key
-     * DBT holds the key of the deleted entry supposedly pointed to by a
+     * struct db_dbt holds the key of the deleted entry supposedly pointed to by a
      * compressed cursor, and is used to implement DB_PREV_DUP,
      * DB_PREV_NODUP, DB_NEXT_DUP, and DB_NEXT_NODUP on a deleted entry.
      */
-    DBT compressed;        /* Current compressed chunk */
-    DBT key1;              /* Holds prevKey or currentKey */
-    DBT key2;              /* Holds prevKey or currentKey */
-    DBT data1;             /* Holds prevData or currentData */
-    DBT data2;             /* Holds prevData or currentData */
-    DBT del_key;           /* Holds key from the deleted entry */
-    DBT del_data;          /* Holds data from the deleted entry */
-    DBT *prevKey;          /* Previous key decompressed */
-    DBT *prevData;         /* Previous data decompressed */
-    DBT *currentKey;       /* Current key decompressed */
-    DBT *currentData;      /* Current data decompressed */
+    struct db_dbt compressed;        /* Current compressed chunk */
+    struct db_dbt key1;              /* Holds prevKey or currentKey */
+    struct db_dbt key2;              /* Holds prevKey or currentKey */
+    struct db_dbt data1;             /* Holds prevData or currentData */
+    struct db_dbt data2;             /* Holds prevData or currentData */
+    struct db_dbt del_key;           /* Holds key from the deleted entry */
+    struct db_dbt del_data;          /* Holds data from the deleted entry */
+    struct db_dbt *prevKey;          /* Previous key decompressed */
+    struct db_dbt *prevData;         /* Previous data decompressed */
+    struct db_dbt *currentKey;       /* Current key decompressed */
+    struct db_dbt *currentData;      /* Current data decompressed */
     uint8_t *compcursor;  /* Current position in compressed */
     uint8_t *compend;     /* End of compressed */
     uint8_t *prevcursor;  /* Previous current position */
@@ -363,16 +363,16 @@ struct __btree { /* Btree access method. */
     uint32_t bt_minkey; /* Minimum keys per page. */
 
     /* Btree comparison function. */
-    int (*bt_compare)(struct db *, const DBT *, const DBT *);
+    int (*bt_compare)(struct db *, const struct db_dbt *, const struct db_dbt *);
     /* Btree prefix function. */
-    size_t (*bt_prefix)(struct db *, const DBT *, const DBT *);
+    size_t (*bt_prefix)(struct db *, const struct db_dbt *, const struct db_dbt *);
     /* Btree compress function. */
 #ifdef HAVE_COMPRESSION
-    int(*bt_compress) __P((struct db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *));
+    int(*bt_compress) __P((struct db *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *));
     /* Btree decompress function. */
-    int(*bt_decompress) __P((struct db *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+    int(*bt_decompress) __P((struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *, struct db_dbt *, struct db_dbt *));
     /* dup_compare for compression */
-    int (*compress_dup_compare)(struct db *, const DBT *, const DBT *);
+    int (*compress_dup_compare)(struct db *, const struct db_dbt *, const struct db_dbt *);
 #endif
 
     /* Recno access method. */

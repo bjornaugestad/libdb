@@ -65,7 +65,7 @@ int main(int argc, char *argv[])
     struct db *dbp;
     DB_ENV *dbenv;
     struct db_mpool_stat *gsp;
-    DBT key, data;
+    struct db_dbt key, data;
     ENV *env;
     uint32_t i, k, pc;
     int bad, ret;

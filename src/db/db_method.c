@@ -38,14 +38,14 @@ static int __db_get_multiple(struct db *);
 static int __db_get_transactional(struct db *);
 static int __db_get_type(struct db *, DBTYPE *dbtype);
 static int __db_init(struct db *, uint32_t);
-static int __db_get_append_recno(struct db *, int (**)(struct db *, DBT *, db_recno_t));
-static int __db_set_append_recno(struct db *, int (*)(struct db *, DBT *, db_recno_t));
+static int __db_get_append_recno(struct db *, int (**)(struct db *, struct db_dbt *, db_recno_t));
+static int __db_set_append_recno(struct db *, int (*)(struct db *, struct db_dbt *, db_recno_t));
 static int __db_get_cachesize(struct db *, uint32_t *, uint32_t *, int *);
 static int __db_set_cachesize(struct db *, uint32_t, uint32_t, int);
 static int __db_get_create_dir(struct db *, const char **);
 static int __db_set_create_dir(struct db *, const char *);
-static int __db_get_dup_compare(struct db *, int (**)(struct db *, const DBT *, const DBT *));
-static int __db_set_dup_compare(struct db *, int (*)(struct db *, const DBT *, const DBT *));
+static int __db_get_dup_compare(struct db *, int (**)(struct db *, const struct db_dbt *, const struct db_dbt *));
+static int __db_set_dup_compare(struct db *, int (*)(struct db *, const struct db_dbt *, const struct db_dbt *));
 static int __db_get_encrypt_flags(struct db *, uint32_t *);
 static int __db_set_encrypt(struct db *, const char *, uint32_t);
 static int __db_get_feedback(struct db *, void (**)(struct db *, int, int));
@@ -479,7 +479,7 @@ static int __db_get_type(struct db *dbp, DBTYPE *dbtype)
 /*
  *	Get record number append routine.
  */
-static int __db_get_append_recno(struct db *dbp, int (**funcp)(struct db *, DBT *, db_recno_t))
+static int __db_get_append_recno(struct db *dbp, int (**funcp)(struct db *, struct db_dbt *, db_recno_t))
 {
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
     if (funcp)
@@ -490,7 +490,7 @@ static int __db_get_append_recno(struct db *dbp, int (**funcp)(struct db *, DBT 
 /*
  *	Set record number append routine.
  */
-static int __db_set_append_recno(struct db *dbp, int (*func)(struct db *, DBT *, db_recno_t))
+static int __db_set_append_recno(struct db *dbp, int (*func)(struct db *, struct db_dbt *, db_recno_t))
 {
     DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_append_recno");
     DB_ILLEGAL_METHOD(dbp, DB_OK_QUEUE | DB_OK_RECNO);
@@ -550,7 +550,7 @@ static int __db_get_create_dir(struct db *dbp, const char **dirp)
 /*
  *	Get duplicate comparison routine.
  */
-static int __db_get_dup_compare(struct db *dbp, int (**funcp)(struct db *, const DBT *, const DBT *))
+static int __db_get_dup_compare(struct db *dbp, int (**funcp)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE | DB_OK_HASH);
@@ -570,7 +570,7 @@ static int __db_get_dup_compare(struct db *dbp, int (**funcp)(struct db *, const
 /*
  *	Set duplicate comparison routine.
  */
-static int __db_set_dup_compare(struct db *dbp, int (*func)(struct db *, const DBT *, const DBT *))
+static int __db_set_dup_compare(struct db *dbp, int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
     int ret;
 

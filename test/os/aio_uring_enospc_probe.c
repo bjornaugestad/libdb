@@ -36,7 +36,7 @@ char *argv[];
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[1024];
     const char *home;
     int i, ret, ckp_ret, put_err;

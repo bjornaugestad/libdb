@@ -20,7 +20,7 @@ static int __ham_get_h_hash(struct db *, uint32_t (**)(struct db *, const void *
 static int __ham_set_h_hash(struct db *, uint32_t (*)(struct db *, const void *, uint32_t));
 static int __ham_set_h_nelem(struct db *, uint32_t);
 
-static int __ham_get_h_compare(struct db *, int (**)(struct db *, const DBT *, const DBT *));
+static int __ham_get_h_compare(struct db *, int (**)(struct db *, const struct db_dbt *, const struct db_dbt *));
 
 /*
  *	Hash specific initialization of the struct db structure.
@@ -114,7 +114,7 @@ static int __ham_set_h_hash(struct db *dbp, uint32_t (*func)(struct db *, const 
 /*
  *	Get the comparison function.
  */
-static int __ham_get_h_compare(struct db *dbp, int (**funcp)(struct db *, const DBT *, const DBT *))
+static int __ham_get_h_compare(struct db *dbp, int (**funcp)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_HASH);
@@ -129,7 +129,7 @@ static int __ham_get_h_compare(struct db *dbp, int (**funcp)(struct db *, const 
 /*
  *	Set the comparison function.
  */
-int __ham_set_h_compare(struct db *dbp, int (*func)(struct db *, const DBT *, const DBT *))
+int __ham_set_h_compare(struct db *dbp, int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_h_compare");

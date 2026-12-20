@@ -42,7 +42,7 @@
 #define RISO_PAD 100
 
 /* Transport (rep_iso_net.c). */
-int riso_send __P((DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t));
+int riso_send __P((DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t));
 void riso_event(DB_ENV *, uint32_t, void *);
 int riso_listen(int);
 int riso_connect(const char *, int, int);

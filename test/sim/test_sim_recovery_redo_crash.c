@@ -86,7 +86,7 @@ uint64_t seed;
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
 
@@ -154,7 +154,7 @@ int *seenp;
 {
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret, present = 0, bad = 0;
 

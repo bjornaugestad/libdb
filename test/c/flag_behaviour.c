@@ -253,7 +253,7 @@ static void fillval(char *buf, int key)
  */
 static int workload(DB_ENV *dbenv, struct db *dbp, int do_sync)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES], got[VALBYTES];
     int i, ret;
 
@@ -487,7 +487,7 @@ static int m_logfile(const char *name, uint32_t log_flag, long want)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int i, ret, unsupp, lo;
 
@@ -660,7 +660,7 @@ static int m_syncs(const char *name, const char *arm)
     struct db *dbp;
     DB_TXN *txn;
     struct db_log_stat *ls;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int i, ret, unsupp, wrnosync;
 

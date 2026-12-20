@@ -14,7 +14,7 @@
 #include "csv_local.h"
 #include "csv_extern.h"
 
-static int compare_uint32(struct db *, const DBT *, const DBT *);
+static int compare_uint32(struct db *, const struct db_dbt *, const struct db_dbt *);
 
 /*
  * csv_env_init --
@@ -140,7 +140,7 @@ csv_secondary_open()
 {
     struct db *sdb;
     DbField *f;
-    int ret, (*fcmp)(struct db *, const DBT *, const DBT *);
+    int ret, (*fcmp)(struct db *, const struct db_dbt *, const struct db_dbt *);
 
     /*
      * Create secondary database handles.
@@ -232,7 +232,7 @@ csv_secondary_close()
  *	Compare two keys.
  */
 static int
-compare_uint32(struct db *db_arg, const DBT *a_arg, const DBT *b_arg)
+compare_uint32(struct db *db_arg, const struct db_dbt *a_arg, const struct db_dbt *b_arg)
 {
     uint32_t a, b;
 

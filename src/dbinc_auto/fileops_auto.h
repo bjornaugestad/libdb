@@ -11,7 +11,7 @@ typedef struct ___fop_create_42_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT name;
+    struct db_dbt name;
     uint32_t appname;
     uint32_t mode;
 } __fop_create_42_args;
@@ -28,15 +28,15 @@ typedef struct ___fop_create_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT name;
-    DBT dirname;
+    struct db_dbt name;
+    struct db_dbt dirname;
     uint32_t appname;
     uint32_t mode;
 } __fop_create_args;
 
 extern DB_LOG_RECSPEC __fop_create_desc[];
 static inline int __fop_create_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                   const DBT *name, const DBT *dirname, uint32_t appname,
+                                   const struct db_dbt *name, const struct db_dbt *dirname, uint32_t appname,
                                    uint32_t mode)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___fop_create, 0,
@@ -57,14 +57,14 @@ typedef struct ___fop_remove_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT name;
-    DBT fid;
+    struct db_dbt name;
+    struct db_dbt fid;
     uint32_t appname;
 } __fop_remove_args;
 
 extern DB_LOG_RECSPEC __fop_remove_desc[];
 static inline int __fop_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                   const DBT *name, const DBT *fid, uint32_t appname)
+                                   const struct db_dbt *name, const struct db_dbt *fid, uint32_t appname)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___fop_remove, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -83,12 +83,12 @@ typedef struct ___fop_write_42_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT name;
+    struct db_dbt name;
     uint32_t appname;
     uint32_t pgsize;
     db_pgno_t pageno;
     uint32_t offset;
-    DBT page;
+    struct db_dbt page;
     uint32_t flag;
 } __fop_write_42_args;
 
@@ -104,21 +104,21 @@ typedef struct ___fop_write_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT name;
-    DBT dirname;
+    struct db_dbt name;
+    struct db_dbt dirname;
     uint32_t appname;
     uint32_t pgsize;
     db_pgno_t pageno;
     uint32_t offset;
-    DBT page;
+    struct db_dbt page;
     uint32_t flag;
 } __fop_write_args;
 
 extern DB_LOG_RECSPEC __fop_write_desc[];
 static inline int __fop_write_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                  const DBT *name, const DBT *dirname, uint32_t appname,
+                                  const struct db_dbt *name, const struct db_dbt *dirname, uint32_t appname,
                                   uint32_t pgsize, db_pgno_t pageno, uint32_t offset,
-                                  const DBT *page, uint32_t flag)
+                                  const struct db_dbt *page, uint32_t flag)
 {
     return (__log_put_record(
         env, NULL, txnp, ret_lsnp, flags, DB___fop_write, 0,
@@ -140,9 +140,9 @@ typedef struct ___fop_rename_42_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT oldname;
-    DBT newname;
-    DBT fileid;
+    struct db_dbt oldname;
+    struct db_dbt newname;
+    struct db_dbt fileid;
     uint32_t appname;
 } __fop_rename_42_args;
 
@@ -166,17 +166,17 @@ typedef struct ___fop_rename_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT oldname;
-    DBT newname;
-    DBT dirname;
-    DBT fileid;
+    struct db_dbt oldname;
+    struct db_dbt newname;
+    struct db_dbt dirname;
+    struct db_dbt fileid;
     uint32_t appname;
 } __fop_rename_args;
 
 extern DB_LOG_RECSPEC __fop_rename_desc[];
 static inline int __fop_rename_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                   const DBT *oldname, const DBT *newname, const DBT *dirname,
-                                   const DBT *fileid, uint32_t appname)
+                                   const struct db_dbt *oldname, const struct db_dbt *newname, const struct db_dbt *dirname,
+                                   const struct db_dbt *fileid, uint32_t appname)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___fop_rename, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -193,8 +193,8 @@ static inline int __fop_rename_read(ENV *env, void *data, __fop_rename_args **ar
 }
 extern DB_LOG_RECSPEC __fop_rename_noundo_desc[];
 static inline int __fop_rename_noundo_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                          const DBT *oldname, const DBT *newname,
-                                          const DBT *dirname, const DBT *fileid, uint32_t appname)
+                                          const struct db_dbt *oldname, const struct db_dbt *newname,
+                                          const struct db_dbt *dirname, const struct db_dbt *fileid, uint32_t appname)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___fop_rename_noundo, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -214,16 +214,16 @@ typedef struct ___fop_file_remove_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT real_fid;
-    DBT tmp_fid;
-    DBT name;
+    struct db_dbt real_fid;
+    struct db_dbt tmp_fid;
+    struct db_dbt name;
     uint32_t appname;
     uint32_t child;
 } __fop_file_remove_args;
 
 extern DB_LOG_RECSPEC __fop_file_remove_desc[];
 static inline int __fop_file_remove_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                        const DBT *real_fid, const DBT *tmp_fid, const DBT *name,
+                                        const struct db_dbt *real_fid, const struct db_dbt *tmp_fid, const struct db_dbt *name,
                                         uint32_t appname, uint32_t child)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___fop_file_remove, 0,

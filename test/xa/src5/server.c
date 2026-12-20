@@ -50,7 +50,7 @@ void tpsvrdone()
 void write_db1(TPSVCINFO *msg)
 {
     int ret, commit, key_value, data_value;
-    DBT key, data;
+    struct db_dbt key, data;
     struct db *db;
 
     db = dbs[0];
@@ -97,7 +97,7 @@ err:
 void read_db1(TPSVCINFO *msg)
 {
     int ret, db_num, commit, key_value;
-    DBT key, data;
+    struct db_dbt key, data;
     struct db *db;
 
     db = dbs[0];

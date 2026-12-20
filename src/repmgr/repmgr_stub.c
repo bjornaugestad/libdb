@@ -129,7 +129,7 @@ uint32_t flags;
 
 int __repmgr_set_msg_dispatch(dbenv, dispatch, flags)
 DB_ENV *dbenv;
-void(*dispatch) __P((DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t));
+void(*dispatch) __P((DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t));
 uint32_t flags;
 {
     return (__db_norepmgr(dbenv));

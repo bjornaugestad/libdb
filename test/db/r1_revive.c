@@ -64,7 +64,7 @@
 static int nfail;
 
 /* Case-insensitive, trailing spaces ignored. */
-static size_t trimlen(const DBT *d)
+static size_t trimlen(const struct db_dbt *d)
 {
     size_t n;
 
@@ -73,7 +73,7 @@ static size_t trimlen(const DBT *d)
     return n;
 }
 
-static int ci(struct db *d, const DBT *a, const DBT *b)
+static int ci(struct db *d, const struct db_dbt *a, const struct db_dbt *b)
 {
     size_t na, nb;
     int r;
@@ -104,7 +104,7 @@ static void mkkey(char *buf, const char *s, size_t len)
         memset(buf + n, ' ', len - n);
 }
 
-static void setdbt(DBT *d, void *p, size_t n)
+static void setdbt(struct db_dbt *d, void *p, size_t n)
 {
     memset(d, 0, sizeof(*d));
     d->data = p;
@@ -112,7 +112,7 @@ static void setdbt(DBT *d, void *p, size_t n)
 }
 
 /* Describe a stored key: its first three bytes and its length. */
-static void desc(char *out, const DBT *k)
+static void desc(char *out, const struct db_dbt *k)
 {
     snprintf(out, 32, "\"%.3s\"/%u", (char *)k->data, (unsigned)k->size);
 }
@@ -125,7 +125,7 @@ static int readback(struct db *d, DB_TXN *t, const char *label, const char *want
                     const char *wdata, int nrec)
 {
     DBC *c;
-    DBT k, v, probe;
+    struct db_dbt k, v, probe;
     char got[32], exp[32];
     int bad, found, n, ret;
 
@@ -165,7 +165,7 @@ static int readback(struct db *d, DB_TXN *t, const char *label, const char *want
 /* The cursor left on the revived pair must see the new key and data. */
 static int cursor_sees(DBC *c, const char *label, size_t wlen)
 {
-    DBT k, v;
+    struct db_dbt k, v;
     char got[32];
     int bad;
 
@@ -214,7 +214,7 @@ static void run(const char *base, int id, int pin, int txn_env, size_t oldlen, s
     struct db *d;
     DB_TXN *t;
     DBC *other, *a, *b;
-    DBT k, v;
+    struct db_dbt k, v;
     char fill[100], h[512], label[96], okey[BIG], nkey[BIG];
     db_pgno_t leaves;
     int bad, i;
@@ -367,7 +367,7 @@ static void run(const char *base, int id, int pin, int txn_env, size_t oldlen, s
 static void controls(void)
 {
     struct db *d;
-    DBT k, v;
+    struct db_dbt k, v;
     int ret;
 
     chk(db_create(&d, NULL, 0), "db_create (controls)");

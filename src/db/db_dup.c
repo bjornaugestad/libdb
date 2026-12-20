@@ -70,7 +70,7 @@ int __db_ditem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
  */
 int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 {
-    DBT ldbt;
+    struct db_dbt ldbt;
     int ret;
 
     struct db *dbp = dbc->dbp;
@@ -91,10 +91,10 @@ int __db_ditem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes)
 /*
  *	Put an item on a page without logging.
  */
-int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
+int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, struct db_dbt *hdr, struct db_dbt *data)
 {
     BKEYDATA bk;
-    DBT thdr;
+    struct db_dbt thdr;
 
     struct db *dbp = dbc->dbp;
 
@@ -133,7 +133,7 @@ int __db_pitem_nolog(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT 
 /*
  *	Put an item on a page.
  */
-int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
+int __db_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, struct db_dbt *hdr, struct db_dbt *data)
 {
     int ret;
 

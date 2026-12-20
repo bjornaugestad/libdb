@@ -32,21 +32,21 @@
 #include "sim_buggify.h" /* DST buggify points. */
 #endif
 
-static int __log_encrypt_record(ENV *, DBT *, HDR *, uint32_t);
+static int __log_encrypt_record(ENV *, struct db_dbt *, HDR *, uint32_t);
 static int __log_file(ENV *, const struct db_lsn *, char *, size_t);
 static int __log_fill(DB_LOG *, struct db_lsn *, void *, uint32_t);
 static int __log_flush_commit(ENV *, const struct db_lsn *, uint32_t);
 static int __log_newfh(DB_LOG *, int);
-static int __log_put_next __P((ENV *, struct db_lsn *, const DBT *, HDR *, struct db_lsn *));
+static int __log_put_next __P((ENV *, struct db_lsn *, const struct db_dbt *, HDR *, struct db_lsn *));
 static int __log_put_record_int __P((ENV *, struct db *, DB_TXN *, struct db_lsn *, uint32_t, uint32_t, uint32_t,
                                      uint32_t, DB_LOG_RECSPEC *, va_list));
-static int __log_putr __P((DB_LOG *, struct db_lsn *, const DBT *, uint32_t, HDR *));
+static int __log_putr __P((DB_LOG *, struct db_lsn *, const struct db_dbt *, uint32_t, HDR *));
 static int __log_write(DB_LOG *, void *, uint32_t);
 
 /*
  *	ENV->log_put pre/post processing.
  */
-int __log_put_pp(DB_ENV *dbenv, struct db_lsn *lsnp, const DBT *udbt, uint32_t flags)
+int __log_put_pp(DB_ENV *dbenv, struct db_lsn *lsnp, const struct db_dbt *udbt, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -83,9 +83,9 @@ int __log_put_pp(DB_ENV *dbenv, struct db_lsn *lsnp, const DBT *udbt, uint32_t f
 /*
  *	ENV->log_put.
  */
-int __log_put(ENV *env, struct db_lsn *lsnp, const DBT *udbt, uint32_t flags)
+int __log_put(ENV *env, struct db_lsn *lsnp, const struct db_dbt *udbt, uint32_t flags)
 {
-    DBT *dbt, t;
+    struct db_dbt *dbt, t;
     struct db_lsn lsn, old_lsn;
     HDR hdr;
     REP *rep;
@@ -193,7 +193,7 @@ int __log_put(ENV *env, struct db_lsn *lsnp, const DBT *udbt, uint32_t flags)
 #ifdef HAVE_REPLICATION
     if (IS_REP_MASTER(env)) {
         __rep_newfile_args nf_args;
-        DBT newfiledbt;
+        struct db_dbt newfiledbt;
         REP_BULK bulk;
         size_t len;
         uint32_t ctlflags;
@@ -428,7 +428,7 @@ int __log_current_lsn(ENV *env, struct db_lsn *lsnp, uint32_t *mbytesp, uint32_t
  *	Put the given record as the next in the log, wherever that may
  * turn out to be.
  */
-static int __log_put_next(ENV *env, struct db_lsn *lsn, const DBT *dbt, HDR *hdr, struct db_lsn *old_lsnp)
+static int __log_put_next(ENV *env, struct db_lsn *lsn, const struct db_dbt *dbt, HDR *hdr, struct db_lsn *old_lsnp)
 {
     int adv_file, newfile, ret;
 
@@ -610,7 +610,7 @@ static int __log_flush_commit(ENV *env, const struct db_lsn *lsnp, uint32_t flag
  */
 int __log_newfile(DB_LOG *dblp, struct db_lsn *lsnp, uint32_t logfile, uint32_t version)
 {
-    DBT t;
+    struct db_dbt t;
     struct db_lsn lsn;
     HDR hdr;
     LOGP *tpersist;
@@ -745,7 +745,7 @@ err:
 /*
  *	Actually put a record into the log.
  */
-static int __log_putr(DB_LOG *dblp, struct db_lsn *lsn, const DBT *dbt, uint32_t prev, HDR *h)
+static int __log_putr(DB_LOG *dblp, struct db_lsn *lsn, const struct db_dbt *dbt, uint32_t prev, HDR *h)
 {
     HDR tmp, *hdr;
     int ret, t_ret;
@@ -1706,7 +1706,7 @@ err:
  * Note that the REP->mtx_clientdb should be held when this is called.
  * Note that we acquire the log region mutex while holding mtx_clientdb.
  */
-int __log_rep_put(ENV *env, struct db_lsn *lsnp, const DBT *rec, uint32_t flags)
+int __log_rep_put(ENV *env, struct db_lsn *lsnp, const struct db_dbt *rec, uint32_t flags)
 {
     HDR hdr;
     int need_free, ret;
@@ -1716,8 +1716,8 @@ int __log_rep_put(ENV *env, struct db_lsn *lsnp, const DBT *rec, uint32_t flags)
 
     LOG_SYSTEM_LOCK(env);
     memset(&hdr, 0, sizeof(HDR));
-    DBT t = *rec;
-    DBT *dbt = &t;
+    struct db_dbt t = *rec;
+    struct db_dbt *dbt = &t;
     need_free = 0;
     DB_CIPHER *db_cipher = env->env_crypto_handle;
     if (env_crypto_on(env))
@@ -1762,7 +1762,7 @@ err:
     return ret;
 }
 
-static int __log_encrypt_record(ENV *env, DBT *dbt, HDR *hdr, uint32_t orig)
+static int __log_encrypt_record(ENV *env, struct db_dbt *dbt, HDR *hdr, uint32_t orig)
 {
     DB_CIPHER *db_cipher;
     int ret;
@@ -1840,7 +1840,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
                                 uint32_t rectype, uint32_t has_data, uint32_t size,
                                 DB_LOG_RECSPEC *spec, va_list argp)
 {
-    DBT *data, *dbt, *header, logrec;
+    struct db_dbt *data, *dbt, *header, logrec;
     DB_LOG_RECSPEC *sp;
     struct db_lsn *lsnp, lsn, null_lsn, *pagelsn, *rlsnp;
     DB_TXNLOGREC *lr;
@@ -1963,7 +1963,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
         case LOGREC_LOCKS:
         case LOGREC_HDR:
         case LOGREC_DATA:
-            dbt = va_arg(argp, DBT *);
+            dbt = va_arg(argp, struct db_dbt *);
             if (dbt == NULL) {
                 LOGCOPY_32(env, bp, &zero);
                 bp += sizeof(uint32_t);
@@ -1971,7 +1971,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
                 LOGCOPY_32(env, bp, &dbt->size);
                 bp += sizeof(dbt->size);
                 /*
-                 * A DBT may be non-NULL and still carry a NULL
+                 * A struct db_dbt may be non-NULL and still carry a NULL
                  * data pointer when its size is 0 -- a caller
                  * logging an empty record.  memcpy's arguments
                  * are declared non-null regardless of the
@@ -2006,7 +2006,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
          * There should be only one header/data pair per record.
          */
         case LOGREC_PGDBT:
-            header = va_arg(argp, DBT *);
+            header = va_arg(argp, struct db_dbt *);
             if (header == NULL) {
                 LOGCOPY_32(env, bp, &zero);
                 bp += sizeof(uint32_t);
@@ -2024,14 +2024,14 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
             break;
 
         case LOGREC_PGDDBT:
-            data = va_arg(argp, DBT *);
+            data = va_arg(argp, struct db_dbt *);
             if (data == NULL) {
                 zero = 0;
                 LOGCOPY_32(env, bp, &zero);
                 bp += sizeof(uint32_t);
             } else {
                 if (f_isset(dbp->flags, DB_AM_SWAP) &&
-                    (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, (DBT *)data,
+                    (ret = __db_pageswap(env, dbp, pghdrstart, (size_t)header->size, (struct db_dbt *)data,
                                          0)) != 0)
                     return ret;
                 LOGCOPY_32(env, bp, &data->size);
@@ -2065,7 +2065,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
     DB_ASSERT(env, (uint32_t)(bp - (uint8_t *)logrec.data) <= logrec.size);
 
     if (is_durable || txnp == NULL) {
-        if ((ret = __log_put(env, rlsnp, (DBT *)&logrec, flags | DB_LOG_NOCOPY)) == 0) {
+        if ((ret = __log_put(env, rlsnp, (struct db_dbt *)&logrec, flags | DB_LOG_NOCOPY)) == 0) {
             if (txnp != NULL)
                 *lsnp = *rlsnp;
             *ret_lsnp = *rlsnp;
@@ -2082,7 +2082,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
         LOGCOPY_32(env, logrec.data, &rectype);
 
         if (!IS_REP_CLIENT(env) && !lp->db_log_inmemory)
-            ret = __log_put(env, rlsnp, (DBT *)&logrec, flags | DB_LOG_NOCOPY);
+            ret = __log_put(env, rlsnp, (struct db_dbt *)&logrec, flags | DB_LOG_NOCOPY);
 #endif
         txn_logs_insert_head(txnp, lr);
         f_set(&((TXN_DETAIL *)txnp->td)->flags, TXN_DTL_INMEMORY);
@@ -2091,7 +2091,7 @@ static int __log_put_record_int(ENV *env, struct db *dbp, DB_TXN *txnp, struct d
 
 #ifdef LOG_DIAGNOSTIC
     if (ret != 0)
-        (void)__db_addrem_print(env, (DBT *)&logrec, ret_lsnp, DB_TXN_PRINT, NULL);
+        (void)__db_addrem_print(env, (struct db_dbt *)&logrec, ret_lsnp, DB_TXN_PRINT, NULL);
 #endif
 
 #ifndef NDEBUG

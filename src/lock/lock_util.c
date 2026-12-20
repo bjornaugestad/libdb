@@ -19,7 +19,7 @@
 /*
  * The next two functions are the hash functions used to store objects in the
  * lock hash tables.  They are hashing the same items, but one (__lock_ohash)
- * takes a DBT (used for hashing a parameter passed from the user) and the
+ * takes a struct db_dbt (used for hashing a parameter passed from the user) and the
  * other (__lock_lhash) takes a DB_LOCKOBJ (used for hashing something that is
  * already in the lock manager).  In both cases, we have a special check to
  * fast path the case where we think we are doing a hash on a struct db page/fileid
@@ -51,7 +51,7 @@
         return __h;                                                                              \
     }
 
-uint32_t __lock_ohash(const DBT *dbt)
+uint32_t __lock_ohash(const struct db_dbt *dbt)
 {
     if (dbt->size == sizeof(DB_LOCK_ILOCK))
         FAST_HASH(dbt->data);

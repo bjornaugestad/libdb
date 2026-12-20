@@ -383,7 +383,7 @@ int pflag, keyflag;
 {
     struct db *dbp;
     DBC *dbcp;
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
     char *subdb;
 
@@ -454,7 +454,7 @@ int show_subs(dbp)
 struct db *dbp;
 {
     DBC *dbcp;
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
 
     /*

@@ -69,8 +69,8 @@ void tpsvrdone()
  */
 void TXN_FUNC(TPSVCINFO *msg)
 {
-    DBT data;
-    DBT key;
+    struct db_dbt data;
+    struct db_dbt key;
     int ret, val, i;
     struct db *db;
     const char *name;

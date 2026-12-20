@@ -46,7 +46,7 @@ static int __log_backup(ENV *, DB_LOGC *, struct db_lsn *, struct db_lsn *);
 int __db_apprec(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_lsn *trunclsn, int update,
     uint32_t flags)
 {
-    DBT data;
+    struct db_dbt data;
     DB_ENV *dbenv;
     DB_LOGC *logc;
     struct db_lsn ckp_lsn, first_lsn, last_lsn, lowlsn, lsn, stop_lsn, tlsn;
@@ -668,7 +668,7 @@ static double __lsn_diff(struct db_lsn *low, struct db_lsn *high, struct db_lsn 
  */
 static int __log_backup(ENV *env, DB_LOGC *logc, struct db_lsn *max_lsn, struct db_lsn *start_lsn)
 {
-    DBT data;
+    struct db_dbt data;
     struct db_lsn lsn;
     int ret;
 
@@ -726,7 +726,7 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, struct db_l
 {
     __txn_ckp_args *ckpargs;
     struct db_lsn first_lsn, lsn;
-    DBT data;
+    struct db_dbt data;
     uint32_t rectype;
     int cmp, ret;
 
@@ -768,7 +768,7 @@ static int __log_earliest(ENV *env, DB_LOGC *logc, int32_t *lowtime, struct db_l
  * If we are not doing feedback processing (i.e., we are doing txn_recover
  * processing and in_recovery is zero), then last_lsn can be NULL.
  */
-int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, DBT *data, struct db_lsn *open_lsn,
+int __env_openfiles(ENV *env, DB_LOGC *logc, void *txninfo, struct db_dbt *data, struct db_lsn *open_lsn,
     struct db_lsn *last_lsn, double nfiles, int in_recovery)
 {
     struct db_lsn lsn, tlsn;

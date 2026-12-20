@@ -72,7 +72,7 @@ struct db *db;
 int i, sync;
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int ret;
 
@@ -134,7 +134,7 @@ char *argv[];
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x70A;
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0;
 

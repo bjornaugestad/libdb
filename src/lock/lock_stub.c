@@ -150,7 +150,7 @@ int *abortp;
 int __lock_get_pp(dbenv, locker, flags, obj, lock_mode, lock)
 DB_ENV *dbenv;
 uint32_t locker, flags;
-DBT *obj;
+struct db_dbt *obj;
 db_lockmode_t lock_mode;
 DB_LOCK *lock;
 {
@@ -325,7 +325,7 @@ int __lock_get(env, locker, flags, obj, lock_mode, lock)
 ENV *env;
 DB_LOCKER *locker;
 uint32_t flags;
-const DBT *obj;
+const struct db_dbt *obj;
 db_lockmode_t lock_mode;
 DB_LOCK *lock;
 {
@@ -434,14 +434,14 @@ ENV *env;
 DB_LOCKER *locker;
 uint32_t flags;
 db_lockmode_t lock_mode;
-DBT *list;
+struct db_dbt *list;
 {
     return 0;
 }
 
 void __lock_list_print(env, mbp, list) ENV *env;
 DB_MSGBUF *mbp;
-DBT *list;
+struct db_dbt *list;
 {
 }
 
@@ -463,7 +463,7 @@ uint32_t cur_id, max_id;
 
 int __lock_wakeup(env, obj)
 ENV *env;
-const DBT *obj;
+const struct db_dbt *obj;
 {
     return (__db_nolocking(env));
 }

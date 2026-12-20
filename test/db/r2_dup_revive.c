@@ -81,7 +81,7 @@
 
 static int nfail;
 
-static int ci(struct db *d, const DBT *a, const DBT *b)
+static int ci(struct db *d, const struct db_dbt *a, const struct db_dbt *b)
 {
     size_t na, nb;
     int r;
@@ -112,7 +112,7 @@ static void mkkey(char *buf, const char *s, size_t len)
         memset(buf + n, 'x', len - n);
 }
 
-static void setdbt(DBT *d, void *p, size_t n)
+static void setdbt(struct db_dbt *d, void *p, size_t n)
 {
     memset(d, 0, sizeof(*d));
     d->data = p;
@@ -154,7 +154,7 @@ static int walk_check(struct db *d, DB_TXN *t, const char *label, const char *wa
                       int strictkey)
 {
     DBC *c;
-    DBT k, v;
+    struct db_dbt k, v;
     char fkeys[64][64], rkeys[64][64];
     char newkey[64];
     int bad, haskey, i, nf, nr, ret;
@@ -248,7 +248,7 @@ static int walk_check(struct db *d, DB_TXN *t, const char *label, const char *wa
 static int count_check(struct db *d, DB_TXN *t, const char *newkeybytes, size_t nkl, int want)
 {
     DBC *c;
-    DBT k, v;
+    struct db_dbt k, v;
     db_recno_t cnt;
     int bad, ret;
 
@@ -285,7 +285,7 @@ static void run(const char *base, int id, uint32_t dflags, int ndup, int delall,
     struct db *d;
     DB_TXN *t;
     DBC *other, *a, *b;
-    DBT k, v;
+    struct db_dbt k, v;
     char fill[FILLSZ], h[512], label[160], okey[BIG], nkey[BIG], vb[16];
     char noenv[640];
     const char *want;

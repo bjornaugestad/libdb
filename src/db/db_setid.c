@@ -57,7 +57,7 @@ int __env_fileid_reset(ENV *env, DB_THREAD_INFO *ip, const char *name, int encry
     struct db *dbp;
     DBC *dbcp;
     DBMETA *meta;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_FH *fhp;
     DB_MPOOLFILE *mpf;
     DB_PGINFO cookie;

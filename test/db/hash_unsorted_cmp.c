@@ -43,7 +43,7 @@
  *	   and must not add a record.
  *	4. A search key that merely PREFIXES a stored key, and one that
  *	   EXTENDS it, must both be reported absent.  The old code built the
- *	   stored-key DBT with the *search* key's length instead of the stored
+ *	   stored-key struct db_dbt with the *search* key's length instead of the stored
  *	   key's, so the comparator saw a truncated or over-long view of the
  *	   page item: a prefix key compared equal (a false match returning
  *	   another record's data), and an over-long key made the comparator
@@ -103,7 +103,7 @@ static unsigned long cmp_calls, cmp_equalities;
  *	exactly this -- a comparator that reproduces the ordering the
  *	database was created with.
  */
-static int byte_compare(struct db *dbp, const DBT *a, const DBT *b)
+static int byte_compare(struct db *dbp, const struct db_dbt *a, const struct db_dbt *b)
 {
     size_t len;
     int ret;
@@ -130,7 +130,7 @@ static void big_key(char *buf)
     buf[BIGKEYLEN] = '\0';
 }
 
-static void set_dbt(DBT *dbt, void *data, uint32_t size)
+static void set_dbt(struct db_dbt *dbt, void *data, uint32_t size)
 {
     memset(dbt, 0, sizeof(*dbt));
     dbt->data = data;
@@ -169,7 +169,7 @@ static int open_db(struct db **dbpp, const char *path, int custom, uint32_t flag
 static int produce(const char *path)
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[16], vbuf[32], bkbuf[BIGKEYLEN + 1];
     int i;
 
@@ -307,7 +307,7 @@ static void count_records(const char *path, int *records, int *dups)
 {
     struct db *dbp;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[16];
     int ret;
 
@@ -337,7 +337,7 @@ static void count_records(const char *path, int *records, int *dups)
 static void check_get(const char *path, int custom, int big)
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[BIGKEYLEN + 1], vbuf[32];
     const char *label;
     uint32_t ksize;
@@ -384,13 +384,13 @@ static void check_get(const char *path, int custom, int big)
 /*
  *	A key that is not stored must be reported absent.  "prefix" asks for
  *	a proper prefix of a stored key, otherwise for a stored key with
- *	extra bytes appended.  Both probe whether the stored-key DBT handed
+ *	extra bytes appended.  Both probe whether the stored-key struct db_dbt handed
  *	to the comparator carries the stored item's real length.
  */
 static void check_missing(const char *path, int custom, int prefix)
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32];
     const char *label;
     uint32_t ksize;
@@ -426,7 +426,7 @@ static void check_missing(const char *path, int custom, int prefix)
 static void check_nooverwrite(const char *base, int custom)
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char path[256], kbuf[16];
     const char *label;
     int dups, records, ret;

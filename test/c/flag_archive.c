@@ -195,7 +195,7 @@ static int setup(DB_ENV **dbenvp, struct db **dbpp)
     DB_ENV *dbenv;
     struct db *dbp, *dbp2;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int i, ret;
 
@@ -520,7 +520,7 @@ static int m_arch_remove(const char *name)
     DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char **list, path[1024], vbuf[VALBYTES];
     int i, n, ret, before, after, survived, curlog, maxnum, num, k;
 

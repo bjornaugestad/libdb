@@ -293,7 +293,7 @@ _SetListHeapElem(interp, list, elem1, elem2, e2size)
 
 /*
  *	This is really analogous to both _SetListElem and
- *	_SetListRecnoElem--it's used for three-DBT lists returned by
+ *	_SetListRecnoElem--it's used for three-struct db_dbt lists returned by
  *	struct db->pget and DBC->pget().  We'd need a family of four functions
  *	to handle all the recno/non-recno cases, however, so we make
  *	this a little more aware of the internals and do the logic inside.
@@ -307,7 +307,7 @@ int
 _Set3DBTList(interp, list, elem1, is1recno, elem2, is2recno, elem3)
     Tcl_Interp *interp;
     Tcl_Obj *list;
-    DBT *elem1, *elem2, *elem3;
+    struct db_dbt *elem1, *elem2, *elem3;
     int is1recno, is2recno;
 {
 
@@ -344,14 +344,14 @@ int
 _SetMultiList(interp, list, key, data, type, flag, dbc)
     Tcl_Interp *interp;
     Tcl_Obj *list;
-    DBT *key, *data;
+    struct db_dbt *key, *data;
     DBTYPE type;
     uint32_t flag;
     DBC *dbc;
 {
     struct db *hsdbp;
     DB_TXN *txn;
-    DBT hkey, rkey, rdata;
+    struct db_dbt hkey, rkey, rdata;
     DBTCL_INFO *dbcip;
     db_recno_t recno;
     uint32_t dlen, klen;
@@ -365,12 +365,12 @@ _SetMultiList(interp, list, key, data, type, flag, dbc)
     txn = NULL;
 
     if (type == DB_HEAP) {
-        memset(&hkey, 0, sizeof(DBT));
-        memset(&rkey, 0, sizeof(DBT));
+        memset(&hkey, 0, sizeof(struct db_dbt));
+        memset(&rkey, 0, sizeof(struct db_dbt));
         rkey.data = &recno;
         rkey.size = rkey.ulen = sizeof(recno);
         rkey.flags = DB_DBT_USERMEM;
-        memset(&rdata, 0, sizeof(DBT));
+        memset(&rdata, 0, sizeof(struct db_dbt));
         rdata.flags = DB_DBT_USERMEM | DB_DBT_PARTIAL;
 
         dbcip = _PtrToInfo(dbc);

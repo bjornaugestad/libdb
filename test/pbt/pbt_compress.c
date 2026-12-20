@@ -42,21 +42,21 @@
 #include "pbt_common.h"
 
 /* Exported by libdb (PUBLIC: prototypes in src/btree/bt_compress.c). */
-extern int __bam_defcompress(struct db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *);
-extern int __bam_defdecompress(struct db *, const DBT *, const DBT *, DBT *, DBT *, DBT *);
+extern int __bam_defcompress(struct db *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
+extern int __bam_defdecompress(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *, struct db_dbt *, struct db_dbt *);
 
 #if defined(PBT_HAVE_HEGEL)
 
-/* Set a DBT to reference `n` bytes at `p`. */
-static void set_dbt(DBT *d, void *p, size_t n)
+/* Set a struct db_dbt to reference `n` bytes at `p`. */
+static void set_dbt(struct db_dbt *d, void *p, size_t n)
 {
     memset(d, 0, sizeof(*d));
     d->data = p;
     d->size = (uint32_t)n;
 }
 
-/* Set a DBT to reference an output buffer of capacity `cap` at `p`. */
-static void set_out(DBT *d, void *p, size_t cap)
+/* Set a struct db_dbt to reference an output buffer of capacity `cap` at `p`. */
+static void set_out(struct db_dbt *d, void *p, size_t cap)
 {
     memset(d, 0, sizeof(*d));
     d->data = p;
@@ -78,7 +78,7 @@ static void prop_compress_roundtrip(hegel_test_case *tc, void *u)
     size_t pklen = 0, pdlen = 0, klen = 0, dlen = 0;
     uint8_t enc[2048];
     uint8_t outk[1024], outd[1024];
-    DBT prevKey, prevData, key, data, dest, dkey, ddata;
+    struct db_dbt prevKey, prevData, key, data, dest, dkey, ddata;
     int ret;
     (void)u;
 

@@ -1052,8 +1052,8 @@ int __db_dump(struct db *dbp, const char *subname, int (*callback)(void *, const
     int pflag, int keyflag)
 {
     DBC *dbcp;
-    DBT key, data;
-    DBT keyret, dataret;
+    struct db_dbt key, data;
+    struct db_dbt keyret, dataret;
     DB_HEAP_RID rid;
     db_recno_t recno;
     int is_recno, is_heap, ret, t_ret;
@@ -1144,9 +1144,9 @@ err:
 }
 
 /*
- *	Print out a DBT data element.
+ *	Print out a struct db_dbt data element.
  */
-int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
+int __db_prdbt(struct db_dbt *dbtp, int checkprint, const char *prefix, void *handle,
     int (*callback)(void *, const void *), int is_recno, int is_heap)
 {
     static const unsigned char hex[] = "0123456789abcdef";
@@ -1242,7 +1242,7 @@ int __db_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
 int __db_prheader(struct db *dbp, const char *subname, int pflag, int keyflag, void *handle,
     int (*callback)(void *, const void *), VRFY_DBINFO *vdp, db_pgno_t meta_pgno)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     DBTYPE dbtype;
     ENV *env;
     VRFY_PAGEINFO *pip;
@@ -1600,7 +1600,7 @@ int __db_prheader(struct db *dbp, const char *subname, int pflag, int keyflag, v
 #ifdef HAVE_PARTITION
     if (dbp != NULL && DB_IS_PARTITIONED(dbp) &&
         f_isset(((DB_PARTITION *)dbp->p_internal)->flags, PART_RANGE)) {
-        DBT *keys;
+        struct db_dbt *keys;
         uint32_t i;
 
         ret = __partition_get_keys(dbp, &tmp_u_int32, &keys);

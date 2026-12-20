@@ -84,7 +84,7 @@ static void on_alarm(sig) int sig;
 static void *helper(arg) void *arg;
 {
     DB_LOCKREQ req;
-    DBT obj;
+    struct db_dbt obj;
     uint32_t wid;
     int ret;
 
@@ -115,7 +115,7 @@ unsigned long *skews;
 int *verdict;
 {
     DB_LOCK holder_lock;
-    DBT obj;
+    struct db_dbt obj;
     pthread_t tid;
     struct timespec nap;
     int ret, i, rejected;

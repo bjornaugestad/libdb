@@ -20,7 +20,7 @@ int b_del(int argc, char *argv[])
     extern int optind;
     struct db *dbp;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     DBTYPE type;
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
     DB_HEAP_RID rid;

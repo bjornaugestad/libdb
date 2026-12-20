@@ -21,7 +21,7 @@ int main(int argc, char *argv[])
     DB_ENV *env;
     struct db *dbp;
     DBC *c;
-    DBT k, v;
+    struct db_dbt k, v;
     int i, n, ret;
     char kb[16];
 

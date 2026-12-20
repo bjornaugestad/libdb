@@ -151,7 +151,7 @@ static void scenario_ovref(int do_abort)
     DB_ENV *dbenv;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t count, i;
     char kbuf[32];
     char *big;
@@ -234,7 +234,7 @@ static void scenario_root(int do_abort)
     DB_ENV *dbenv;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
 
     if (open_env(&dbenv, DB_RECOVER) != 0) {
@@ -291,7 +291,7 @@ static void scenario_irep(void)
     struct db *db;
     DB_TXN *txn;
     DB_COMPACT c;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t i;
     const uint32_t nrecs = 60000; /* deep, multi-level tree */
     char kbuf[32], vbuf[48];
@@ -384,7 +384,7 @@ static void scenario_rcuradj(void)
     struct db *db;
     DB_TXN *ptxn, *ctxn;
     DBC *c1, *c2;
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t recno;
     uint32_t i;
     char vbuf[32];

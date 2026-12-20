@@ -719,7 +719,7 @@ tcl_RepProcessMessage(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;			/* Environment pointer */
 {
-    DBT control, rec;
+    struct db_dbt control, rec;
     struct db_lsn permlsn;
     Tcl_Obj *lsnlist, *myobjv[2], *res;
     void *ctmp, *rtmp;

@@ -89,7 +89,7 @@ static int phase_verdicts;
         exit(2);                                                                                   \
     } while (0)
 
-static void fill_key(DBT *k, uint32_t *kb, uint32_t v)
+static void fill_key(struct db_dbt *k, uint32_t *kb, uint32_t v)
 {
     *kb = v;
     memset(k, 0, sizeof(*k));
@@ -97,7 +97,7 @@ static void fill_key(DBT *k, uint32_t *kb, uint32_t v)
     k->size = sizeof(*kb);
 }
 
-static void fill_out(DBT *d, char *buf, uint32_t len)
+static void fill_out(struct db_dbt *d, char *buf, uint32_t len)
 {
     memset(d, 0, sizeof(*d));
     d->data = buf;
@@ -110,8 +110,8 @@ static void fill_out(DBT *d, char *buf, uint32_t len)
  */
 static void phase1_values(uint32_t nkeys)
 {
-    DBT keys_i[MAXBATCH], datas_i[MAXBATCH];
-    DBT keys_b[MAXBATCH], datas_b[MAXBATCH];
+    struct db_dbt keys_i[MAXBATCH], datas_i[MAXBATCH];
+    struct db_dbt keys_b[MAXBATCH], datas_b[MAXBATCH];
     uint32_t kb_i[MAXBATCH], kb_b[MAXBATCH];
     char buf_i[MAXBATCH][VALSZ + 8], buf_b[MAXBATCH][VALSZ + 8];
     int rets_i[MAXBATCH], rets_b[MAXBATCH];
@@ -189,7 +189,7 @@ static void phase1_values(uint32_t nkeys)
      * must yield the same code AND the same required size, in both arms.
      */
     {
-        DBT k1, d1, k2, d2;
+        struct db_dbt k1, d1, k2, d2;
         uint32_t k1b, k2b;
         char tiny1[4], tiny2[4];
         int r1, r2[1];
@@ -225,7 +225,7 @@ static int readset_delta(int use_batch, uint32_t n, uint32_t spread, uint32_t ba
 {
     struct db_lock_stat *lk;
     DB_TXN *txn;
-    DBT keys[MAXBATCH], datas[MAXBATCH];
+    struct db_dbt keys[MAXBATCH], datas[MAXBATCH];
     uint32_t kb[MAXBATCH];
     char buf[MAXBATCH][VALSZ + 8];
     int rets[MAXBATCH];
@@ -360,7 +360,7 @@ static void pivot_pair(int use_batch, uint32_t iso_flag, uint32_t keyA, uint32_t
                        int *rc2p)
 {
     DB_TXN *t1, *t2;
-    DBT k, d;
+    struct db_dbt k, d;
     uint32_t kbuf1, kbuf2;
     char out1[VALSZ + 8], out2[VALSZ + 8], val[VALSZ];
     int rets[1], rc1, rc2, ret;
@@ -583,7 +583,7 @@ static void phase3_isolation(uint32_t nkeys)
 
 int main(int argc, char **argv)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t i, kb, nkeys;
     char val[VALSZ];
     const char *home;

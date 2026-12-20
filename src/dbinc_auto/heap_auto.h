@@ -17,15 +17,15 @@ typedef struct ___heap_addrem_args {
     db_pgno_t pgno;
     uint32_t indx;
     uint32_t nbytes;
-    DBT hdr;
-    DBT dbt;
+    struct db_dbt hdr;
+    struct db_dbt dbt;
     struct db_lsn pagelsn;
 } __heap_addrem_args;
 
 extern DB_LOG_RECSPEC __heap_addrem_desc[];
 static inline int __heap_addrem_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                     uint32_t opcode, db_pgno_t pgno, uint32_t indx, uint32_t nbytes,
-                                    const DBT *hdr, const DBT *dbt, struct db_lsn *pagelsn)
+                                    const struct db_dbt *hdr, const struct db_dbt *dbt, struct db_lsn *pagelsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___heap_addrem, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -118,14 +118,14 @@ typedef struct ___heap_trunc_page_args {
     struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DBT old_data;
+    struct db_dbt old_data;
     uint32_t is_region;
     struct db_lsn pagelsn;
 } __heap_trunc_page_args;
 
 extern DB_LOG_RECSPEC __heap_trunc_page_desc[];
 static inline int __heap_trunc_page_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                        db_pgno_t pgno, const DBT *old_data, uint32_t is_region,
+                                        db_pgno_t pgno, const struct db_dbt *old_data, uint32_t is_region,
                                         struct db_lsn *pagelsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___heap_trunc_page, 0,

@@ -33,7 +33,7 @@
 static int walk(struct db *dbp, uint32_t how)
 {
     DBC *c;
-    DBT k, v;
+    struct db_dbt k, v;
     int n;
 
     memset(&k, 0, sizeof(k));
@@ -50,7 +50,7 @@ static int one(DB_ENV *env, DBTYPE type, const char *name)
 {
     struct db *dbp;
     DBC *c;
-    DBT k, v;
+    struct db_dbt k, v;
     db_recno_t rn;
     char kb[16];
     int del, fwd, i, live, rev;

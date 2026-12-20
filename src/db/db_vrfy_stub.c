@@ -78,7 +78,7 @@ VRFY_PAGEINFO *pip;
 }
 
 int __db_vrfy_prdbt(dbtp, checkprint, prefix, handle, callback, is_recno, is_heap, vdp)
-DBT *dbtp;
+struct db_dbt *dbtp;
 int checkprint;
 const char *prefix;
 void *handle;

@@ -64,7 +64,7 @@ static int checks = 0;
 static int build_queue(const char *path)
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t recno;
     char buf[RECLEN];
     int i, ret;

@@ -38,7 +38,7 @@ int usage(void);
 int main(int argc, char *argv[])
 {
     struct db *dbp3;
-    DBT key, data;
+    struct db_dbt key, data;
     TPINIT *initBuf;
     FBFR *replyBuf;
     long replyLen;

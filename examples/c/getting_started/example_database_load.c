@@ -114,7 +114,7 @@ main(int argc, char *argv[])
 int
 load_vendors_database(STOCK_DBS my_stock, char *vendor_file)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char buf[MAXLINE];
     FILE *ifp;
     VENDOR my_vendor;
@@ -130,8 +130,8 @@ load_vendors_database(STOCK_DBS my_stock, char *vendor_file)
     /* zero out the structure */
     memset(&my_vendor, 0, sizeof(VENDOR));
     /* Zero out the DBTs */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     /*
      * Scan the line into the structure.
@@ -201,7 +201,7 @@ pack_string(char *buffer, char *string, size_t start_pos)
 int
 load_inventory_database(STOCK_DBS my_stock, char *inventory_file)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char buf[MAXLINE];
     char databuf[MAXDATABUF];
     size_t bufLen, dataLen;
@@ -257,8 +257,8 @@ load_inventory_database(STOCK_DBS my_stock, char *inventory_file)
     bufLen = pack_string(databuf, vendor, bufLen);
 
     /* Zero out the DBTs */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     /* The key is the item's SKU */
     key.data = sku;

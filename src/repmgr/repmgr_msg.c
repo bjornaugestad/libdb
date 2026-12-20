@@ -23,14 +23,14 @@
 #include "dbinc_auto/repmgr_auto.h"
 
 static int dispatch_app_message(ENV *, REPMGR_MESSAGE *);
-static int finish_gmdb_update __P((ENV *, DB_THREAD_INFO *, DBT *, uint32_t, uint32_t,
+static int finish_gmdb_update __P((ENV *, DB_THREAD_INFO *, struct db_dbt *, uint32_t, uint32_t,
                                    __repmgr_member_args *));
 static int incr_gm_version(ENV *, DB_THREAD_INFO *, DB_TXN *);
-static void marshal_site_data(ENV *, uint32_t, uint8_t *, DBT *);
-static void marshal_site_key __P((ENV *, repmgr_netaddr_t *, uint8_t *, DBT *,
+static void marshal_site_data(ENV *, uint32_t, uint8_t *, struct db_dbt *);
+static void marshal_site_key __P((ENV *, repmgr_netaddr_t *, uint8_t *, struct db_dbt *,
                                   __repmgr_member_args *));
 static int message_loop(ENV *, REPMGR_RUNNABLE *);
-static int process_message(ENV *, DBT *, DBT *, int);
+static int process_message(ENV *, struct db_dbt *, struct db_dbt *, int);
 static int reject_fwd(ENV *, REPMGR_CONNECTION *);
 static int rescind_pending __P((ENV *, DB_THREAD_INFO *, int, uint32_t, uint32_t));
 static int resolve_limbo_int(ENV *, DB_THREAD_INFO *);
@@ -166,7 +166,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
     DB_CHANNEL db_channel;
     CHANNEL channel;
     __repmgr_msg_metadata_args meta;
-    DBT *dbt, *segment;
+    struct db_dbt *dbt, *segment;
     uint32_t flags, i, size, offset;
     uint8_t *data, *ptr;
 
@@ -195,7 +195,7 @@ static int dispatch_app_message(ENV *env, REPMGR_MESSAGE *msg)
      *
      * The user data "bulk buffer" lacks the usual "-1" end-marker.  But
      * that's OK, because we already know how many segments there are (from
-     * the message header).  Convert this information into the DBT array
+     * the message header).  Convert this information into the struct db_dbt array
      * that we will pass to the user's function.
      *
      * (See the definition of db_multiple_init for a reminder of the format
@@ -278,7 +278,7 @@ int __repmgr_send_err_resp(ENV *env, CHANNEL *channel, int err)
     return ret;
 }
 
-static int process_message(ENV *env, DBT *control, DBT *rec, int eid)
+static int process_message(ENV *env, struct db_dbt *control, struct db_dbt *rec, int eid)
 {
     struct db_lsn lsn;
     int dirty, ret, t_ret;
@@ -514,7 +514,7 @@ unlock:
  */
 static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generation, struct db_lsn *lsn)
 {
-    DBT control2, rec2;
+    struct db_dbt control2, rec2;
     __repmgr_permlsn_args permlsn;
     uint8_t buf[__REPMGR_PERMLSN_SIZE];
 
@@ -548,7 +548,7 @@ static int send_permlsn_conn(ENV *env, REPMGR_CONNECTION *conn, uint32_t generat
 static int serve_repmgr_request(ENV *env, REPMGR_MESSAGE *msg)
 {
     DB_THREAD_INFO *ip;
-    DBT *dbt;
+    struct db_dbt *dbt;
     REPMGR_CONNECTION *conn;
     int ret, t_ret;
 
@@ -604,7 +604,7 @@ static int serve_join_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *msg)
     DB_REP *db_rep = env->env_rep_handle;
 
     REPMGR_CONNECTION *conn = msg->v.gmdb_msg.conn;
-    DBT *dbt = &msg->v.gmdb_msg.request;
+    struct db_dbt *dbt = &msg->v.gmdb_msg.request;
     ret = __repmgr_site_info_unmarshal(env, &site_info, dbt->data, dbt->size, NULL);
 
     char *host = site_info.host.data;
@@ -674,7 +674,7 @@ static int serve_remove_request(ENV *env, DB_THREAD_INFO *ip, REPMGR_MESSAGE *ms
     DB_REP *db_rep = env->env_rep_handle;
 
     REPMGR_CONNECTION *conn = msg->v.gmdb_msg.conn;
-    DBT *dbt = &msg->v.gmdb_msg.request;
+    struct db_dbt *dbt = &msg->v.gmdb_msg.request;
     ret = __repmgr_site_info_unmarshal(env, &site_info, dbt->data, dbt->size, NULL);
 
     char *host = site_info.host.data;
@@ -787,7 +787,7 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     DB_TXN *txn;
     REPMGR_SITE *site;
     struct db_lsn orig_lsn;
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
     __repmgr_member_args logrec;
     repmgr_netaddr_t addr;
     uint32_t orig_status, status;
@@ -910,7 +910,7 @@ int __repmgr_update_membership(
     REPMGR_SITE *site;
     DB_TXN *txn;
     struct db_lsn lsn, orig_lsn;
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
     __repmgr_member_args logrec;
     repmgr_netaddr_t addr;
     uint32_t orig_status, ult_status;
@@ -1081,7 +1081,7 @@ static int rescind_pending(ENV *env, DB_THREAD_INFO *ip, int eid, uint32_t cur_s
 {
     DB_REP *db_rep;
     REPMGR_SITE *site;
-    DBT key_dbt;
+    struct db_dbt key_dbt;
     __repmgr_member_args logrec;
     repmgr_netaddr_t addr;
     uint8_t key_buf[MAX_MSG_BUF];
@@ -1137,7 +1137,7 @@ static int incr_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn)
 int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t version)
 {
     DB_REP *db_rep;
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
     __repmgr_membership_key_args key;
     __repmgr_member_metadata_args metadata;
     uint8_t key_buf[__REPMGR_MEMBERSHIP_KEY_SIZE + 1];
@@ -1168,13 +1168,13 @@ int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t 
  * site becomes fully "present" in the group; a "deleting" site is finally
  * really deleted.
  */
-static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, DBT *key_dbt, uint32_t prev_status,
+static int finish_gmdb_update(ENV *env, DB_THREAD_INFO *ip, struct db_dbt *key_dbt, uint32_t prev_status,
     uint32_t status, __repmgr_member_args *logrec)
 {
     DB_REP *db_rep;
     struct db_lsn lsn;
     DB_TXN *txn;
-    DBT data_dbt;
+    struct db_dbt data_dbt;
     uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
     int ret, t_ret;
 
@@ -1419,7 +1419,7 @@ static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
 /*
  * The length of "buf" must be at least MAX_GMDB_KEY.
  */
-static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, DBT *dbt,
+static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, struct db_dbt *dbt,
     __repmgr_member_args *logrec)
 {
     __repmgr_membership_key_args key;
@@ -1434,7 +1434,7 @@ static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, DBT
     dbt_init(dbt, buf, len);
 }
 
-static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, DBT *dbt)
+static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, struct db_dbt *dbt)
 {
     __repmgr_membership_data_args member_status;
 

@@ -64,7 +64,7 @@ int __log_archive_pp(DB_ENV *dbenv, char ***listp, uint32_t flags)
  */
 int __log_archive(ENV *env, char ***listp, uint32_t flags)
 {
-    DBT rec;
+    struct db_dbt rec;
     DB_LOG *dblp;
     DB_LOGC *logc;
     struct db_lsn stable_lsn;
@@ -249,7 +249,7 @@ err:
  */
 int __log_get_stable_lsn(ENV *env, struct db_lsn *stable_lsn, int group_wide)
 {
-    DBT rec;
+    struct db_dbt rec;
     DB_LOGC *logc;
     __txn_ckp_args *ckp_args;
     int ret, t_ret;
@@ -346,7 +346,7 @@ void __log_autoremove(ENV *env)
  */
 static int __build_data(ENV *env, char *pref, char ***listp)
 {
-    DBT rec;
+    struct db_dbt rec;
     DB_LOGC *logc;
     struct db_lsn lsn;
     __dbreg_register_args *argp;

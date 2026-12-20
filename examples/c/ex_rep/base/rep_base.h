@@ -83,7 +83,7 @@ int   domaster (DB_ENV *, const char *);
 int   get_accepted_socket (const char *, int);
 int   get_connected_socket
     (machtab_t *, const char *, const char *, int, int *, int *);
-int   get_next_message (int, DBT *, DBT *);
+int   get_next_message (int, struct db_dbt *, struct db_dbt *);
 int   listen_socket_init (const char *, int);
 int   listen_socket_accept
     (machtab_t *, const char *, int, int *);
@@ -91,6 +91,6 @@ int   machtab_getinfo (machtab_t *, int, uint32_t *, int *);
 int   machtab_init (machtab_t **, int);
 void  machtab_parm (machtab_t *, int *, uint32_t *);
 int   machtab_rem (machtab_t *, int, int);
-int   quote_send (DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t);
+int   quote_send (DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t);
 
 #endif /* !_EX_REPQUOTE_H_ */

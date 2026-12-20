@@ -20,7 +20,7 @@
  * pre-existing loop that enumerates modes exhaustively.  Issue #140 is exactly
  * that -- DB_LOCK_SIREAD (=9, the SSI addition) is neither counted as a write
  * by nwrites nor recognised by the read tests in __lock_vec's DB_LOCK_PUT_READ
- * / DB_LOCK_UPGRADE_WRITE path, so an SIREAD lock consumes an objlist DBT slot
+ * / DB_LOCK_UPGRADE_WRITE path, so an SIREAD lock consumes an objlist struct db_dbt slot
  * that was never allocated: a heap out-of-bounds WRITE.  The DB_ASSERT that
  * would catch it is diagnostic-only and compiled out of release builds.
  *
@@ -162,7 +162,7 @@ static void lm_env_open(void)
  *	drives that coalescing code, so the tier uses them rather than opaque
  *	blobs.
  */
-static void lm_obj(DBT *dbt, DB_LOCK_ILOCK *ilock, uint8_t fileid, db_pgno_t pgno, uint32_t type)
+static void lm_obj(struct db_dbt *dbt, DB_LOCK_ILOCK *ilock, uint8_t fileid, db_pgno_t pgno, uint32_t type)
 {
     memset(ilock, 0, sizeof(*ilock));
     memset(ilock->fileid, fileid, DB_FILE_ID_LEN);
@@ -183,7 +183,7 @@ static void section_modes(void)
     DB_LOCK lock;
     DB_LOCKREQ req;
     DB_LOCK_ILOCK ilock;
-    DBT obj;
+    struct db_dbt obj;
     uint32_t locker;
     int i, rc;
 
@@ -246,7 +246,7 @@ static int conflict_probe(int held, int wanted, db_pgno_t pgno, int *rc_out)
 {
     DB_LOCK hl, wl;
     DB_LOCK_ILOCK ilock;
-    DBT obj;
+    struct db_dbt obj;
     uint32_t la, lb;
     int rc;
 
@@ -334,7 +334,7 @@ static void section_conflicts(void)
  * Section 3: the lock-LIST operations -- the #140 shape.
  *
  * DB_LOCK_PUT_READ and DB_LOCK_UPGRADE_WRITE in __lock_vec walk a locker's
- * held-lock list and, when the caller passes an obj DBT, fill it with one DBT
+ * held-lock list and, when the caller passes an obj struct db_dbt, fill it with one struct db_dbt
  * per lock the loop did NOT release.  The allocation is sized from
  * sh_locker->nwrites.  So the invariant is:
  *
@@ -359,7 +359,7 @@ static int list_shape(db_lockop_t op, const char *opname, int nwrite, int nsirea
     DB_LOCK locks[LIST_MAXLOCK];
     DB_LOCKREQ req;
     DB_LOCK_ILOCK ilock[LIST_MAXLOCK];
-    DBT objs[LIST_MAXLOCK], objlist;
+    struct db_dbt objs[LIST_MAXLOCK], objlist;
     uint32_t locker;
     int i, n, rc;
 

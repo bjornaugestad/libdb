@@ -15,14 +15,14 @@
  *
  * test_lock_sireads -- regression driver for GitHub issue #140.
  *
- * __lock_vec's DB_LOCK_PUT_READ handling builds the temporary DBT descriptor
+ * __lock_vec's DB_LOCK_PUT_READ handling builds the temporary struct db_dbt descriptor
  * array that becomes the replication commit lock list.  The array used to be
  * sized from sh_locker->nwrites, while the population loop skipped only
  * DB_LOCK_READ and DB_LOCK_READ_UNCOMMITTED.  DB_LOCK_SIREAD (the SSI
  * snapshot-read marker) matched neither of those tests nor IS_WRITELOCK, so a
  * retained SIREAD lock consumed a descriptor slot that was never allocated:
  *
- *   - a heap-buffer-overflow WRITE of sizeof(DBT) past the allocation, and
+ *   - a heap-buffer-overflow WRITE of sizeof(struct db_dbt) past the allocation, and
  *   - __lock_fix_list was then handed nwrites, truncating the list, so a
  *     SIREAD object (newly granted locks go to the HEAD of heldby, hence are
  *     visited first) could displace a modified page's write-lock object.  The
@@ -76,7 +76,7 @@ static int retryable(int ret)
  *	Stub replication transport.  Broadcasts are accepted and dropped; there
  *	is no client, so a targeted send would be a bug in this test.
  */
-static int send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec, const struct db_lsn *lsn,
+static int send_message(DB_ENV *dbenv, const struct db_dbt *control, const struct db_dbt *rec, const struct db_lsn *lsn,
                         int eid, uint32_t flags)
 {
     (void)dbenv;
@@ -88,7 +88,7 @@ static int send_message(DB_ENV *dbenv, const DBT *control, const DBT *rec, const
     return eid == DB_EID_BROADCAST ? 0 : EIO;
 }
 
-static void make_dbt(DBT *dbt, const char *s)
+static void make_dbt(struct db_dbt *dbt, const char *s)
 {
     memset(dbt, 0, sizeof(*dbt));
     dbt->data = (void *)s;
@@ -97,16 +97,16 @@ static void make_dbt(DBT *dbt, const char *s)
 
 static int put_value(struct db *db, DB_TXN *txn, const char *k, const char *v)
 {
-    DBT key, val;
+    struct db_dbt key, val;
 
     make_dbt(&key, k);
     make_dbt(&val, v);
     return (db->put(db, txn, &key, &val, 0));
 }
 
-static int get_value(struct db *db, DB_TXN *txn, const char *k, DBT *val)
+static int get_value(struct db *db, DB_TXN *txn, const char *k, struct db_dbt *val)
 {
-    DBT key;
+    struct db_dbt key;
 
     make_dbt(&key, k);
     memset(val, 0, sizeof(*val));
@@ -142,7 +142,7 @@ static int fill_database(struct db *db)
 static int run_transaction(DB_ENV *dbenv, struct db *db, int with_read)
 {
     DB_TXN *txn;
-    DBT val;
+    struct db_dbt val;
     int attempt, ret, t_ret;
 
     for (attempt = 0; attempt < MAX_RETRIES; attempt++) {

@@ -24,7 +24,7 @@
 
 static int __qamc_destroy(DBC *);
 static int __qam_consume(DBC *, QMETA *, db_recno_t);
-static int __qam_getno(struct db *, const DBT *, db_recno_t *);
+static int __qam_getno(struct db *, const struct db_dbt *, db_recno_t *);
 
 #define DONT_NEED_LOCKS(dbc)                                                                       \
     ((dbc)->txn == NULL || f_isset((dbc)->flags, DBC_READ_COMMITTED | DBC_READ_UNCOMMITTED))
@@ -85,9 +85,9 @@ int __qam_position(
  *
  *   pagep must be write locked
  */
-int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, DBT *data)
+int __qam_pitem(DBC *dbc, QPAGE *pagep, uint32_t indx, db_recno_t recno, struct db_dbt *data)
 {
-    DBT olddata, pdata, *datap;
+    struct db_dbt olddata, pdata, *datap;
     uint8_t *dest, *p;
     int allocated, ret;
 
@@ -189,7 +189,7 @@ err:
  *	Cursor put for queued access method.
  *	BEFORE and AFTER cannot be specified.
  */
-static int __qamc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __qamc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
     QMETA *meta;
     db_pgno_t metapg;
@@ -320,7 +320,7 @@ done:
 /*
  *	Perform a put(DB_APPEND) in queue.
  */
-int __qam_append(DBC *dbc, DBT *key, DBT *data)
+int __qam_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data)
 {
     DB_LOCK lock;
     QMETA *meta;
@@ -450,7 +450,7 @@ err: /* Release the meta page. */
  */
 static int __qamc_del(DBC *dbc, uint32_t flags)
 {
-    DBT data;
+    struct db_dbt data;
     QMETA *meta;
     int exact, ret, t_ret;
 
@@ -552,10 +552,10 @@ err:
 /*
  *	Queue DBC->get function.
  */
-static int __qamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __qamc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DBC *dbcdup;
-    DBT tmp;
+    struct db_dbt tmp;
     DB_LOCK lock, metalock;
     QAMDATA *qp;
     int exact, inorder, is_first, ret, t_ret, wait, with_delete;
@@ -1250,7 +1250,7 @@ err:
     return ret;
 }
 
-static int __qam_bulk(DBC *dbc, DBT *data, uint32_t flags)
+static int __qam_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
 {
     PAGE *pg;
     QAMDATA *qp;
@@ -1500,9 +1500,9 @@ static int __qamc_destroy(DBC *dbc)
 /*
  *	Check the user's record number.
  */
-static int __qam_getno(struct db *dbp, const DBT *key, db_recno_t *rep)
+static int __qam_getno(struct db *dbp, const struct db_dbt *key, db_recno_t *rep)
 {
-    /* If passed an empty DBT from Java, key->data may be NULL */
+    /* If passed an empty struct db_dbt from Java, key->data may be NULL */
     if (key->size != sizeof(db_recno_t)) {
         __db_errx(dbp->env, DB_STR("1143", "illegal record number size"));
         return EINVAL;
@@ -1569,7 +1569,7 @@ err:
 /*
  *	Queue fast delete function.
  */
-int __qam_delete(DBC *dbc, DBT *key, uint32_t flags)
+int __qam_delete(DBC *dbc, struct db_dbt *key, uint32_t flags)
 {
     int ret;
 

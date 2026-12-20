@@ -71,7 +71,7 @@ static void verify(DB_ENV *e, int removed)
 {
     char kb[32];
     struct db *d;
-    DBT k, v;
+    struct db_dbt k, v;
     int i, r;
 
     for (i = 0; i < NSUB; i++) {
@@ -118,7 +118,7 @@ static void run(const char *home, int with_remove)
     DB_ENV *e;
     DB_TXN *t, *c, *ot;
     struct db *s[NSUB], *other;
-    DBT k, v;
+    struct db_dbt k, v;
     int i, r;
 
     fails = 0;

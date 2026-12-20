@@ -10,14 +10,14 @@ extern "C" {
 #endif
 
 int __fop_init_recover(ENV *, DB_DISTAB *);
-int __fop_create_42_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_create_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_remove_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_write_42_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_write_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_rename_42_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_rename_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_file_remove_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
+int __fop_create_42_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_create_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_remove_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_write_42_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_write_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_rename_42_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_rename_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_file_remove_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __fop_init_print(ENV *, DB_DISTAB *);
 int __fop_create(ENV *, DB_TXN *, DB_FH **, const char *, const char **, APPNAME, int, uint32_t);
 int __fop_remove(ENV *, DB_TXN *, uint8_t *, const char *, const char **, APPNAME, uint32_t);
@@ -25,16 +25,16 @@ int __fop_write(ENV *, DB_TXN *, const char *, const char *, APPNAME, DB_FH *, u
                 uint32_t, void *, uint32_t, uint32_t, uint32_t);
 int __fop_rename(ENV *, DB_TXN *, const char *, const char *, const char **, uint8_t *, APPNAME,
                  int, uint32_t);
-int __fop_create_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_create_42_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_remove_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_write_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_write_42_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_rename_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_rename_noundo_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_rename_42_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_rename_noundo_46_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __fop_file_remove_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
+int __fop_create_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_create_42_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_remove_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_write_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_write_42_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_rename_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_rename_noundo_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_rename_42_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_rename_noundo_46_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __fop_file_remove_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __fop_lock_handle(ENV *, struct db *, DB_LOCKER *, db_lockmode_t, DB_LOCK *, uint32_t);
 int __fop_file_setup(struct db *, DB_THREAD_INFO *ip, DB_TXN *, const char *, int, uint32_t, uint32_t *);
 int __fop_subdb_setup(struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, int, uint32_t);

@@ -301,7 +301,7 @@ static uint32_t iso_pad;
 
 static int iso_get(struct db *db, DB_TXN *txn, const char *key, int *out)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     uint8_t buf[sizeof(int) + ISO_PAD_MAX];
     int rc;
 
@@ -322,7 +322,7 @@ static int iso_get(struct db *db, DB_TXN *txn, const char *key, int *out)
 
 static int iso_put(struct db *db, DB_TXN *txn, const char *key, int val)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     uint8_t buf[sizeof(int) + ISO_PAD_MAX];
 
     memset(&k, 0, sizeof(k));
@@ -731,7 +731,7 @@ static void g2_model(iso_state *s)
 static int g2_count_markers(struct db *db, DB_TXN *txn, int *out)
 {
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     int n, rc;
 
     if ((rc = db->cursor(db, txn, &dbc, 0)) != 0)
@@ -862,7 +862,7 @@ static void ph_model(iso_state *s)
 static int ph_count_markers(struct db *db, DB_TXN *txn, int *out)
 {
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     int n, rc;
 
     if ((rc = db->cursor(db, txn, &dbc, 0)) != 0)
@@ -933,7 +933,7 @@ static int phantom_pages(iso_scenario *sc, iso_state *st, iso_txn *t)
      * match) produced one false FAIL here.  Insert, count, delete, recount.
      */
     {
-        DBT pk;
+        struct db_dbt pk;
         int probe;
 
         if ((rc = iso_put(dbs[0], NULL, "a_mark_probe", 1)) != 0)

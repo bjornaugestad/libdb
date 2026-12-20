@@ -95,7 +95,7 @@ static struct db *open_queue(const char *path, uint32_t flags)
 
 static void append_recs(struct db *dbp, int n, const char *tag)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t recno;
     char buf[RECLEN];
     int i, ret;
@@ -118,7 +118,7 @@ static void append_recs(struct db *dbp, int n, const char *tag)
 
 static long consume_all(struct db *dbp)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t recno;
     long n;
     int ret;
@@ -147,7 +147,7 @@ static long consume_all(struct db *dbp)
 static long walk_all(struct db *dbp)
 {
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     long n;
     int ret;
 

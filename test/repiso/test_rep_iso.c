@@ -242,7 +242,7 @@ static int flag_wait(const char *name, int secs)
  */
 static int riso_put(struct db *db, DB_TXN *txn, const char *key, int val)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     uint8_t buf[sizeof(int) + RISO_PAD];
 
     memset(&k, 0, sizeof(k));
@@ -258,7 +258,7 @@ static int riso_put(struct db *db, DB_TXN *txn, const char *key, int val)
 
 static int riso_get(struct db *db, DB_TXN *txn, const char *key, int *out)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     uint8_t buf[sizeof(int) + RISO_PAD + 64];
     int rc;
 

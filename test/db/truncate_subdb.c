@@ -43,7 +43,7 @@ static int nfail;
 static int put1(DB_ENV *env, const char *file, const char *sub, const char *key)
 {
     struct db *dbp;
-    DBT k, v;
+    struct db_dbt k, v;
     int ret;
 
     if ((ret = db_create(&dbp, env, 0)) != 0)
@@ -66,7 +66,7 @@ static int count(DB_ENV *env, const char *file, const char *sub)
 {
     struct db *dbp;
     DBC *c;
-    DBT k, v;
+    struct db_dbt k, v;
     int n, ret;
 
     if ((ret = db_create(&dbp, env, 0)) != 0)
@@ -107,7 +107,7 @@ int main(int argc, char *argv[])
 {
     DB_ENV *env;
     struct db *dbp;
-    DBT k, v;
+    struct db_dbt k, v;
     int ret;
 
     if (argc != 2) {

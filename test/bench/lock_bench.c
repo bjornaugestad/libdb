@@ -60,7 +60,7 @@ static double now_ms(void)
 static void *worker_main(void *arg)
 {
     worker *w = arg;
-    DBT obj;
+    struct db_dbt obj;
     DB_LOCK lock;
     uint32_t key, base;
     uint64_t i = 0;

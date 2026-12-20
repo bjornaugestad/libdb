@@ -64,7 +64,7 @@ char *argv[];
     uint64_t seed;
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     char cmd[256];
     int i, ret, detected = 0, correct = 0, silent_bad = 0;

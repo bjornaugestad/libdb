@@ -58,7 +58,7 @@ static int __rep_find_dbs(ENV *, FILE_LIST_CTX *);
 static FILE_WALK_FN __rep_find_inmem;
 static int __rep_get_fileinfo __P((ENV *, const char *, const char *, __rep_fileinfo_args *,
                                    uint8_t *));
-static int __rep_get_file_list __P((ENV *, DB_FH *, uint32_t, uint32_t *, DBT *));
+static int __rep_get_file_list __P((ENV *, DB_FH *, uint32_t, uint32_t *, struct db_dbt *));
 static int __rep_is_replicated_db(const char *, const char *);
 static int __rep_log_setup __P((ENV *, REP *, uint32_t, uint32_t, struct db_lsn *));
 static int __rep_mpf_open __P((ENV *, DB_MPOOLFILE **, __rep_fileinfo_args *, uint32_t));
@@ -67,7 +67,7 @@ static int __rep_page_gap __P((ENV *, REP *, __rep_fileinfo_args *, uint32_t));
 static int __rep_page_sendpages __P((ENV *, DB_THREAD_INFO *, int, __rep_control_args *,
                                      __rep_fileinfo_args *, DB_MPOOLFILE *, struct db *));
 static int __rep_queue_filedone __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_args *));
-static int __rep_remove_all(ENV *, uint32_t, DBT *);
+static int __rep_remove_all(ENV *, uint32_t, struct db_dbt *);
 static FILE_WALK_FN __rep_remove_by_list;
 static int __rep_remove_by_prefix __P((ENV *, const char *, const char *, size_t, APPNAME));
 static FILE_WALK_FN __rep_remove_file;
@@ -87,7 +87,7 @@ static int __rep_write_page __P((ENV *, DB_THREAD_INFO *, REP *, __rep_fileinfo_
  */
 int __rep_update_req(ENV *env, __rep_control_args *rp)
 {
-    DBT updbt, vdbt;
+    struct db_dbt updbt, vdbt;
     struct db_lsn lsn;
     __rep_update_args u_args;
     FILE_LIST_CTX context;
@@ -528,7 +528,7 @@ err:
 /*
  *	Process a page_req and send the page information to the client.
  */
-int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DBT *rec)
+int __rep_page_req(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
 {
     __rep_fileinfo_args *msgfp, msgf;
     __rep_fileinfo_v6_args *msgfpv6;
@@ -596,7 +596,7 @@ err:
 static int __rep_page_sendpages(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp,
     __rep_fileinfo_args *msgfp, DB_MPOOLFILE *mpf, struct db *dbp)
 {
-    DBT msgdbt;
+    struct db_dbt msgdbt;
     struct db_lsn lsn;
     PAGE *pagep;
     REP_BULK bulk;
@@ -813,7 +813,7 @@ err:
 /*
  *	Process and setup with this file information.
  */
-int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, DBT *rec, time_t savetime,
+int __rep_update_setup(ENV *env, int eid, __rep_control_args *rp, struct db_dbt *rec, time_t savetime,
     struct db_lsn *lsn)
 {
     DB_THREAD_INFO *ip;
@@ -1120,7 +1120,7 @@ out:
  * before we do, write a list of the databases onto the init file, so that in
  * case we crash in the middle, we'll know how to resume when we restart.
  * Finally, also write into the init file the UPDATE message from the master (in
- * the "rec" DBT), which includes the (new) list of databases we intend to
+ * the "rec" struct db_dbt), which includes the (new) list of databases we intend to
  * request copies of (again, so that we know what to do if we crash in the
  * middle).
  *
@@ -1130,14 +1130,14 @@ out:
  *
  * !!! Must be called with the REP_SYSTEM_LOCK held.
  */
-static int __rep_remove_all(ENV *env, uint32_t msg_version, DBT *rec)
+static int __rep_remove_all(ENV *env, uint32_t msg_version, struct db_dbt *rec)
 {
     FILE_LIST_CTX context;
     __rep_update_args u_args;
     DB_FH *fhp;
     DB_REP *db_rep;
 #ifdef HAVE_REPLICATION_THREADS
-    DBT dbt;
+    struct db_dbt dbt;
 #endif
     REP *rep;
     size_t cnt, updlen;
@@ -1430,7 +1430,7 @@ out:
 /*
  *	Process a bulk page message.
  */
-int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DBT *rec)
+int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
 {
     __rep_control_args tmprp;
     __rep_bulk_args b_args;
@@ -1461,7 +1461,7 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
                      P_TO_ULONG(p), P_TO_ULONG(ep), P_TO_ULONG(b_args.bulkdata.data),
                      (unsigned long)b_args.bulkdata.size, (unsigned long)b_args.bulkdata.size));
         /*
-         * Now send the page info DBT to the page processing function.
+         * Now send the page info struct db_dbt to the page processing function.
          */
         ret = __rep_page(env, ip, eid, &tmprp, &b_args.bulkdata);
         VPRINT(env, (env, DB_VERB_REP_SYNC, "rep_bulk_page: rep_page ret %d", ret));
@@ -1482,10 +1482,10 @@ int __rep_bulk_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *r
  *	Process a page message.  This processes any page related
  * message: REP_PAGE, REP_PAGE_FAIL and REP_PAGE_MORE.
  */
-int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, DBT *rec)
+int __rep_page(ENV *env, DB_THREAD_INFO *ip, int eid, __rep_control_args *rp, struct db_dbt *rec)
 {
 
-    DBT key, data;
+    struct db_dbt key, data;
     __rep_fileinfo_args *msgfp, msgf;
     __rep_fileinfo_v6_args *msgfpv6;
     char *msg;
@@ -1659,7 +1659,7 @@ err:
 static int __rep_write_page(ENV *env, DB_THREAD_INFO *ip, REP *rep, __rep_fileinfo_args *msgfp)
 {
     struct db db;
-    DBT pgcookie;
+    struct db_dbt pgcookie;
     DB_MPOOLFILE *mpf;
     DB_PGINFO *pginfo;
     int ret;
@@ -1792,7 +1792,7 @@ err:
  */
 static int __rep_page_gap(ENV *env, REP *rep, __rep_fileinfo_args *msgfp, uint32_t type)
 {
-    DBT data, key;
+    struct db_dbt data, key;
     DB_THREAD_INFO *ip;
     __rep_fileinfo_args *rfp;
     db_recno_t recno;
@@ -2210,7 +2210,7 @@ err:
  */
 static int __rep_nextfile(ENV *env, int eid, REP *rep)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     __rep_logreq_args lr_args;
     DB_LOG *dblp;
     LOG *lp;
@@ -2279,9 +2279,9 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
             rep->rep_curinfo_off = R_OFFSET(infop, curbuf);
         /* Copy fileinfo basic structure into curinfo. */
         memcpy(R_ADDR(infop, rep->rep_curinfo_off), (uint8_t *)rfp, sizeof(__rep_fileinfo_args));
-        /* Set up curinfo pointers to the various DBT data fields. */
+        /* Set up curinfo pointers to the various struct db_dbt data fields. */
         GET_CURINFO(rep, infop, curinfo);
-        /* Copy uid and info DBT data from originfo buffer. */
+        /* Copy uid and info struct db_dbt data from originfo buffer. */
         if (rfp->uid.size > 0)
             memcpy(curinfo->uid.data, rfp->uid.data, rfp->uid.size);
         if (rfp->info.size > 0)
@@ -2524,7 +2524,7 @@ static int __rep_mpf_open(ENV *env, DB_MPOOLFILE **mpfp, __rep_fileinfo_args *rf
  */
 int __rep_pggap_req(ENV *env, REP *rep, __rep_fileinfo_args *reqfp, uint32_t gapflags)
 {
-    DBT max_pg_dbt;
+    struct db_dbt max_pg_dbt;
     __rep_fileinfo_args *curinfo, *tmpfp, t;
     size_t len, msgsz;
     int alloc, master, ret;
@@ -2670,7 +2670,7 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
     int ret;
 
     /*
-     * Allocate enough for the structure and the DBT data areas.
+     * Allocate enough for the structure and the struct db_dbt data areas.
      */
     size_t size = sizeof(__rep_fileinfo_args) + rfpsrc->uid.size + rfpsrc->info.size + rfpsrc->dir.size;
     ret = __os_malloc(env, size, &rfp);
@@ -2678,7 +2678,7 @@ int __rep_finfo_alloc(ENV *env, __rep_fileinfo_args *rfpsrc, __rep_fileinfo_args
         return ret;
 
     /*
-     * Copy the structure itself, and then set the DBT data pointers
+     * Copy the structure itself, and then set the struct db_dbt data pointers
      * to their space and copy the data itself as well.
      */
     memcpy(rfp, rfpsrc, sizeof(__rep_fileinfo_args));
@@ -2907,7 +2907,7 @@ int __rep_remove_init_file(ENV *env)
 int __rep_reset_init(ENV *env)
 {
     DB_FH *fhp;
-    DBT dbt;
+    struct db_dbt dbt;
     char *allocated_dir, *dir, *init_name;
     size_t cnt;
     uint32_t dbtvers, fvers, zero;
@@ -3033,10 +3033,10 @@ out:
  * the file list itself, in the same format as in an UPDATE message (though
  * many parts of it in this case are meaningless).
  */
-static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *dbtvers, DBT *dbt)
+static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *dbtvers, struct db_dbt *dbt)
 {
 #ifdef HAVE_REPLICATION_THREADS
-    DBT mgrdbt;
+    struct db_dbt mgrdbt;
 #endif
     size_t cnt;
     int i, ret;

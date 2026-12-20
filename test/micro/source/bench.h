@@ -120,6 +120,6 @@ int b_util_have_heap(void);
 int b_util_have_queue(void);
 int b_util_unlink(char *);
 int b_workload(int, char *[]);
-uint32_t part_callback(struct db *, DBT *);
+uint32_t part_callback(struct db *, struct db_dbt *);
 
 #endif /* !_BENCH_H_ */

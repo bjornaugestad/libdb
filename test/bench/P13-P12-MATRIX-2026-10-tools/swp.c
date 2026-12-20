@@ -22,7 +22,7 @@ static void *w(void *a)
 {
     int i;
     DB_TXN *t;
-    DBT k, d;
+    struct db_dbt k, d;
     char kb[32];
     long id = (long)a;
     for (i = 0; i < iters; i++) {

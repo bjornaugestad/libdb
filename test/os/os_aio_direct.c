@@ -449,7 +449,7 @@ static void exercise_mpool_aio()
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[16], vbuf[512];
     int i, ret;
 

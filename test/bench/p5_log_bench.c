@@ -89,7 +89,7 @@ static double now(void)
 static void *worker(void *arg)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], *vbuf;
     unsigned long long n = 0;
     unsigned long seed = (unsigned long)(uintptr_t)arg * 2654435761u + 12345;

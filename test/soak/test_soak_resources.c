@@ -271,7 +271,7 @@ static void soak_sample_now(soak_sample *s, long txns)
 
 static int soak_get(DB_TXN *txn, long i, int *out)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     char key[32];
     int v, rc;
 
@@ -292,7 +292,7 @@ static int soak_get(DB_TXN *txn, long i, int *out)
 
 static int soak_put(DB_TXN *txn, long i, int v)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     char key[32];
 
     (void)snprintf(key, sizeof(key), "k%06ld", i % SOAK_NKEY);
@@ -461,7 +461,7 @@ static int wl_cursor_churn(soak_workload *w, long i)
 {
     DB_TXN *txn;
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     int rc;
 
     (void)w;

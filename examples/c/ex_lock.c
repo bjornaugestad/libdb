@@ -32,7 +32,7 @@ main(argc, argv)
 {
     extern char *optarg;
     extern int optind;
-    DBT lock_dbt;
+    struct db_dbt lock_dbt;
     DB_LOCK lock;
     DB_LOCK *locks;
     db_lockmode_t lock_type;

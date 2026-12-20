@@ -218,7 +218,7 @@ static void cyc_log_init(cyc_log *l, long cap, int shared)
 /* ------------------------------------------------------------------- db io */
 static int cyc_read(DB_TXN *txn, int key, uint64_t *stamp)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     char kb[16];
     static __thread char rbuf[8192];
     int rc;
@@ -241,7 +241,7 @@ static int cyc_read(DB_TXN *txn, int key, uint64_t *stamp)
 
 static int cyc_write(DB_TXN *txn, int key, uint64_t stamp)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     char kb[16];
     /*
      * The value is the 8-byte stamp followed by padding.  The padding
@@ -255,7 +255,7 @@ static int cyc_write(DB_TXN *txn, int key, uint64_t stamp)
      * spread keys land on different leaves.  Smaller values => more
      * records/leaf => more false page sharing (see SSI-FALSE-ABORT).
      *
-     * THREAD-LOCAL: the buffer backs the DBT passed to db->put, so a shared
+     * THREAD-LOCAL: the buffer backs the struct db_dbt passed to db->put, so a shared
      * static would be raced by concurrent writers and corrupt the stored
      * stamp (a reader would then see a value no txn wrote -- an orphan tag).
      */

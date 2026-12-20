@@ -1502,7 +1502,7 @@ static int __db_vrfy_freelist(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t meta, 
 static int __db_vrfy_subdbs(struct db *dbp, VRFY_DBINFO *vdp, const char *dbname, uint32_t flags)
 {
     struct db *mdbp;
-    DBT key, data;
+    struct db_dbt key, data;
     VRFY_PAGEINFO *pip;
     db_pgno_t meta_pgno;
     int ret, t_ret, isbad;
@@ -1613,7 +1613,7 @@ static int __db_vrfy_orderchkonly(struct db *dbp, VRFY_DBINFO *vdp, const char *
 {
     BTMETA *btmeta;
     struct db *mdbp, *pgset;
-    DBT key, data;
+    struct db_dbt key, data;
     HASH *h_internal;
     HMETA *hmeta;
     PAGE *h, *currpg;
@@ -1926,7 +1926,7 @@ int __db_salvage_leaf(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h,
 static int __db_salvage_unknowns(struct db *dbp, VRFY_DBINFO *vdp, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
-    DBT unkdbt, key, *dbt;
+    struct db_dbt unkdbt, key, *dbt;
     PAGE *h;
     db_pgno_t pgno;
     uint32_t pgtype, ovfl_bufsz, tmp_flags;
@@ -2222,7 +2222,7 @@ int __db_vrfy_duptype(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
  *	Attempt to salvage a given duplicate tree, given its alleged root.
  *
  *	The key that corresponds to this dup set has been passed to us
- *	in DBT *key.  Because data items follow keys, though, it has been
+ *	in struct db_dbt *key.  Because data items follow keys, though, it has been
  *	printed once already.
  *
  *	The basic idea here is that pgno ought to be a P_LDUP, a P_LRECNO, a
@@ -2237,7 +2237,7 @@ int __db_vrfy_duptype(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t
  *	done, so each page gets printed exactly once and we don't get caught
  *	in any cycles.
  */
-int __db_salvage_duptree(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, DBT *key, void *handle,
+int __db_salvage_duptree(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, struct db_dbt *key, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     PAGE *h;
@@ -2379,7 +2379,7 @@ static int __db_salvage_subdbpg(struct db *dbp, VRFY_DBINFO *vdp, PAGE *master, 
 {
     BKEYDATA *bkkey, *bkdata;
     BOVERFLOW *bo;
-    DBT key;
+    struct db_dbt key;
     PAGE *subpg;
     db_indx_t i;
     db_pgno_t meta_pgno;

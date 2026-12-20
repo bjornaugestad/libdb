@@ -311,7 +311,7 @@ static db_pgno_t __ham_init_meta(struct db *dbp, HMETA *meta, db_pgno_t pgno, st
  */
 int __ham_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
-    DBT pdbt;
+    struct db_dbt pdbt;
     struct db_lsn lsn;
     DB_PGINFO pginfo;
     int ret;

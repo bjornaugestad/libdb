@@ -22,10 +22,10 @@
 static int put_get_cmp_ckp (DB_LOG_VRFY_INFO *, VRFY_CKP_INFO *, struct db_lsn);
 
 static int put_get_cmp_ts (DB_LOG_VRFY_INFO *, VRFY_TIMESTAMP_INFO *, struct db_lsn);
-static int put_get_cmp_freg (DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *, const DBT *);
+static int put_get_cmp_freg (DB_LOG_VRFY_INFO *, VRFY_FILEREG_INFO *, const struct db_dbt *);
 static int put_get_cmp (DB_LOG_VRFY_INFO *, VRFY_TXN_INFO *, uint32_t);
-static int dbt_cmp (const DBT *, const DBT *);
-static int dbtarr_cmp (const DBT *, const DBT *, uint32_t);
+static int dbt_cmp (const struct db_dbt *, const struct db_dbt *);
+static int dbtarr_cmp (const struct db_dbt *, const struct db_dbt *, uint32_t);
 /*
  * __rem_last_recycle_lsn , clear_fileups __put_filelife, __del_filelife
  * __get_filelife __get_filereg_by_dbregid __add_dbregid __get_last_ckp_info
@@ -47,12 +47,12 @@ main(argc, argv)
     struct db_lsn rlsn;
     char *buf;
     uint32_t bufsz;
-    DBT fid;
+    struct db_dbt fid;
     DB_THREAD_INFO *ip;
     DB_ENV *dbenv;
 
     memset(&cfg, 0, sizeof(cfg));
-    buf = malloc(bufsz = 2048);// trash bytes to make DBT fileids.
+    buf = malloc(bufsz = 2048);// trash bytes to make struct db_dbt fileids.
     cfg.temp_envhome = NULL;
     cfg.cachesize = 8 * 1024 * 1024;
 
@@ -178,7 +178,7 @@ static int
 put_get_cmp_freg(lvinfop, freg, fid)
     DB_LOG_VRFY_INFO *lvinfop;
     VRFY_FILEREG_INFO *freg;
-    const DBT *fid;
+    const struct db_dbt *fid;
 {
     int ret;
     VRFY_FILEREG_INFO *freginfop;
@@ -208,8 +208,8 @@ err:
 
 static int
 dbt_cmp(d1, d2)
-    const DBT *d1;
-    const DBT *d2;
+    const struct db_dbt *d1;
+    const struct db_dbt *d2;
 {
     int ret;
 
@@ -224,8 +224,8 @@ dbt_cmp(d1, d2)
 
 static int
 dbtarr_cmp(a1, a2, len)
-    const DBT *a1;
-    const DBT *a2;
+    const struct db_dbt *a1;
+    const struct db_dbt *a2;
     uint32_t len;
 {
     int i, ret;

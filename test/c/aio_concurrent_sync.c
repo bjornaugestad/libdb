@@ -156,7 +156,7 @@ static double now_sec(void)
  */
 static void *writer_thread(void *arg)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     DB_TXN *txn;
     char kbuf[32], vbuf[32];
     unsigned long tok;
@@ -321,7 +321,7 @@ static void *dbsync_thread(void *arg)
  */
 static int audit(void)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32], got[64];
     int k, lost, ret, stale;
 

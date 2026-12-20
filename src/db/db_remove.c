@@ -284,7 +284,7 @@ err:
  */
 int __db_inmem_remove(struct db *dbp, DB_TXN *txn, const char *name)
 {
-    DBT fid_dbt, name_dbt;
+    struct db_dbt fid_dbt, name_dbt;
     struct db_lsn lsn;
     int ret;
 

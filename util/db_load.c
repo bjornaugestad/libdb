@@ -44,15 +44,15 @@ void badnum(DB_ENV *);
 int configure(DB_ENV *, struct db *, char **, char **, int *);
 int convprintable(DB_ENV *, char *, char **);
 int db_init(DB_ENV *, char *, uint32_t, int *);
-int dbt_rdump(DB_ENV *, DBT *);
-int dbt_rprint(DB_ENV *, DBT *);
-int dbt_rrecno(DB_ENV *, DBT *, int);
-int dbt_to_recno(DB_ENV *, DBT *, db_recno_t *);
+int dbt_rdump(DB_ENV *, struct db_dbt *);
+int dbt_rprint(DB_ENV *, struct db_dbt *);
+int dbt_rrecno(DB_ENV *, struct db_dbt *, int);
+int dbt_to_recno(DB_ENV *, struct db_dbt *, db_recno_t *);
 int env_create(DB_ENV **, LDG *);
-void free_keys(DBT *part_keys);
+void free_keys(struct db_dbt *part_keys);
 int load(DB_ENV *, char *, DBTYPE, char **, unsigned int, LDG *, int *);
 int main(int, char *[]);
-int rheader(DB_ENV *, struct db *, DBTYPE *, char **, int *, int *, DBT **);
+int rheader(DB_ENV *, struct db *, DBTYPE *, char **, int *, int *, struct db_dbt **);
 int usage(void);
 int version_check(void);
 
@@ -296,7 +296,7 @@ int *existedp;
 {
     struct db *dbp;
     DBC *dbc;
-    DBT key, rkey, data, *part_keys, *readp, *writep;
+    struct db_dbt key, rkey, data, *part_keys, *readp, *writep;
     DBTYPE dbtype;
     DB_HEAP_RID rid;
     DB_TXN *ctxn, *txn;
@@ -312,9 +312,9 @@ int *existedp;
     subdb = NULL;
     ctxn = txn = NULL;
     part_keys = NULL;
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
-    memset(&rkey, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
+    memset(&rkey, 0, sizeof(struct db_dbt));
 
 retry_db:
     dbtype = DB_UNKNOWN;
@@ -840,9 +840,9 @@ struct db *dbp;
 DBTYPE *dbtypep;
 char **subdbp;
 int *checkprintp, *keysp;
-DBT **part_keyp;
+struct db_dbt **part_keyp;
 {
-    DBT *keys, *kp;
+    struct db_dbt *keys, *kp;
     size_t buflen, linelen, start;
     long val;
     int ch, first, hdr, ret;
@@ -1014,7 +1014,7 @@ DBT **part_keyp;
                 goto err;
             }
             nparts = (uint32_t)val;
-            if ((keys = malloc(nparts * sizeof(DBT))) == NULL) {
+            if ((keys = malloc(nparts * sizeof(struct db_dbt))) == NULL) {
                 dbenv->err(dbenv, ENOMEM, NULL);
                 goto err;
             }
@@ -1097,9 +1097,9 @@ err:
     return ret;
 }
 
-void free_keys(part_keys) DBT *part_keys;
+void free_keys(part_keys) struct db_dbt *part_keys;
 {
-    DBT *kp;
+    struct db_dbt *kp;
     if (part_keys != NULL) {
         for (kp = part_keys; kp->data != NULL; kp++)
             free(kp->data);
@@ -1241,11 +1241,11 @@ char *instr, **outstrp;
 }
 
 /*
- *	Read a printable line into a DBT structure.
+ *	Read a printable line into a struct db_dbt structure.
  */
 int dbt_rprint(dbenv, dbtp)
 DB_ENV *dbenv;
-DBT *dbtp;
+struct db_dbt *dbtp;
 {
     uint32_t len;
     uint8_t *p;
@@ -1306,11 +1306,11 @@ DBT *dbtp;
 }
 
 /*
- *	Read a byte dump line into a DBT structure.
+ *	Read a byte dump line into a struct db_dbt structure.
  */
 int dbt_rdump(dbenv, dbtp)
 DB_ENV *dbenv;
-DBT *dbtp;
+struct db_dbt *dbtp;
 {
     uint32_t len;
     uint8_t *p;
@@ -1361,11 +1361,11 @@ DBT *dbtp;
 }
 
 /*
- *	Read a record number dump line into a DBT structure.
+ *	Read a record number dump line into a struct db_dbt structure.
  */
 int dbt_rrecno(dbenv, dbtp, ishex)
 DB_ENV *dbenv;
-DBT *dbtp;
+struct db_dbt *dbtp;
 int ishex;
 {
     char buf[32], *p, *q;
@@ -1421,7 +1421,7 @@ err:
 
 int dbt_to_recno(dbenv, dbt, recnop)
 DB_ENV *dbenv;
-DBT *dbt;
+struct db_dbt *dbt;
 db_recno_t *recnop;
 {
     char buf[32]; /* Large enough for 2^64. */

@@ -84,7 +84,7 @@ int __dbreg_rem_dbentry(DB_LOG *dblp, int32_t ndx)
  */
 int __dbreg_log_files(ENV *env, uint32_t opcode)
 {
-    DBT *dbtp, fid_dbt, t;
+    struct db_dbt *dbtp, fid_dbt, t;
     struct db_lsn r_unused;
     FNAME *fnp;
     uint32_t lopcode;

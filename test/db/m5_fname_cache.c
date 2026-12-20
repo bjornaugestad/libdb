@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
     DBC *dbc[NCURSOR];
     DB_ENV *dbenv;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     ENV *env;
     uintmax_t w, nw, before, acq;
     int i, nocache, ret;

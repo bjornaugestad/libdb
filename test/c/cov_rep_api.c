@@ -123,7 +123,7 @@ static void on_alarm(sig) int sig;
  */
 static int noop_send(dbenv, control, rec, lsnp, eid, flags)
 DB_ENV *dbenv;
-const DBT *control, *rec;
+const struct db_dbt *control, *rec;
 const struct db_lsn *lsnp;
 int eid;
 uint32_t flags;
@@ -133,7 +133,7 @@ uint32_t flags;
 
 static void noop_dispatch(dbenv, chan, request, nsegs, flags) DB_ENV *dbenv;
 DB_CHANNEL *chan;
-DBT *request;
+struct db_dbt *request;
 uint32_t nsegs, flags;
 {
 }
@@ -495,7 +495,7 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn;
     DB_TXN_TOKEN token;
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
 
     dbp = NULL;

@@ -99,7 +99,7 @@ static int bulkflag;
 static int prepopulate(void)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], dbuf[128];
     unsigned i, batch;
     int ret;
@@ -159,7 +159,7 @@ static void *worker(void *arg)
 {
     struct tstate *s = arg;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], dbuf[128];
     unsigned int seed = (unsigned int)(s->id * 7919 + 13);
     double t0, tb, tp, t1;

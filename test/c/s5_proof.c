@@ -211,7 +211,7 @@ static int dump_lockers(ENV *env, const char *tag)
 int main(int argc, char *argv[])
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_ENV *dbenv;
     DB_TXN *txn;
     ENV *env;

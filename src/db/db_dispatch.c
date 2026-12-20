@@ -68,7 +68,7 @@ static int __db_txnlist_find_internal __P((ENV *, DB_TXNHEAD *, db_txnlist_type,
 int __db_dispatch(
     ENV *env, /* The environment. */
     DB_DISTAB *dtab,
-    DBT *db, /* The log record upon which to dispatch. */
+    struct db_dbt *db, /* The log record upon which to dispatch. */
     struct db_lsn *lsnp, /* The lsn of the record being dispatched. */
     db_recops redo, /* Redo this op (or undo it). */
     void *params)
@@ -312,7 +312,7 @@ int __db_dispatch(
  * This is the external version.
  */
 int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
-    int (*func)(DB_ENV *, DBT *, struct db_lsn *, db_recops), uint32_t ndx)
+    int (*func)(DB_ENV *, struct db_dbt *, struct db_lsn *, db_recops), uint32_t ndx)
 {
     size_t i, nsize;
     int ret;
@@ -348,7 +348,7 @@ int __db_add_recovery(DB_ENV *dbenv, DB_DISTAB *dtab,
  * Internal version of dispatch addition function.
  */
 int __db_add_recovery_int(ENV *env, DB_DISTAB *dtab,
-    int (*func)(ENV *, DBT *, struct db_lsn *, db_recops, void *), uint32_t ndx)
+    int (*func)(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *), uint32_t ndx)
 {
     size_t i, nsize;
     int ret;

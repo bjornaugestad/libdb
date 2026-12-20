@@ -84,7 +84,7 @@ static void make_value(char *buf, int k, int gen)
 static void put_gen(int k, int gen)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kb[32], vb[VALBYTES];
     int ret;
 
@@ -116,7 +116,7 @@ static void put_gen(int k, int gen)
 /* Read key k in txn; return the generation byte the reader observed. */
 static int get_gen(DB_TXN *txn, int k)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char kb[32], vb[VALBYTES];
     int ret;
 

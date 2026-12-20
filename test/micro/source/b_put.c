@@ -13,7 +13,7 @@
 #include "bench.h"
 
 static int usage(void);
-static int b_put_secondary(struct db *, const DBT *, const DBT *, DBT *);
+static int b_put_secondary(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 
 int b_put(int argc, char *argv[])
 {
@@ -22,7 +22,7 @@ int b_put(int argc, char *argv[])
     DB_ENV *dbenv;
     struct db *dbp, **second;
     DBTYPE type;
-    DBT key, data;
+    struct db_dbt key, data;
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
     DB_HEAP_RID rid;
 #endif
@@ -224,8 +224,8 @@ int b_put(int argc, char *argv[])
 
 static int b_put_secondary(dbp, pkey, pdata, skey)
 struct db *dbp;
-const DBT *pkey, *pdata;
-DBT *skey;
+const struct db_dbt *pkey, *pdata;
+struct db_dbt *skey;
 {
     skey->data = pdata->data;
     skey->size = pdata->size;

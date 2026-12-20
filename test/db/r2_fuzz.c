@@ -36,7 +36,7 @@
 #include <string.h>
 #include <strings.h>
 
-static int ci(struct db *d, const DBT *a, const DBT *b)
+static int ci(struct db *d, const struct db_dbt *a, const struct db_dbt *b)
 {
     size_t n = a->size < b->size ? a->size : b->size;
     int r = strncasecmp(a->data, b->data, n);
@@ -70,7 +70,7 @@ int main(int argc, char **argv)
     int i, live[NK], bad = 0, op;
     struct db *d;
     DBC *pins[4] = {0};
-    DBT k, v;
+    struct db_dbt k, v;
     char vb[16];
     int vseq = 0;
 

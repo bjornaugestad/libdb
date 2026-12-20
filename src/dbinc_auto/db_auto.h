@@ -16,15 +16,15 @@ typedef struct ___db_addrem_args {
     db_pgno_t pgno;
     uint32_t indx;
     uint32_t nbytes;
-    DBT hdr;
-    DBT dbt;
+    struct db_dbt hdr;
+    struct db_dbt dbt;
     struct db_lsn pagelsn;
 } __db_addrem_args;
 
 extern DB_LOG_RECSPEC __db_addrem_desc[];
 static inline int __db_addrem_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                   uint32_t opcode, db_pgno_t pgno, uint32_t indx, uint32_t nbytes,
-                                  const DBT *hdr, const DBT *dbt, struct db_lsn *pagelsn)
+                                  const struct db_dbt *hdr, const struct db_dbt *dbt, struct db_lsn *pagelsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___db_addrem, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -51,8 +51,8 @@ typedef struct ___db_addrem_42_args {
     db_pgno_t pgno;
     uint32_t indx;
     uint32_t nbytes;
-    DBT hdr;
-    DBT dbt;
+    struct db_dbt hdr;
+    struct db_dbt dbt;
     struct db_lsn pagelsn;
 } __db_addrem_42_args;
 
@@ -74,7 +74,7 @@ typedef struct ___db_big_args {
     db_pgno_t pgno;
     db_pgno_t prev_pgno;
     db_pgno_t next_pgno;
-    DBT dbt;
+    struct db_dbt dbt;
     struct db_lsn pagelsn;
     struct db_lsn prevlsn;
     struct db_lsn nextlsn;
@@ -83,7 +83,7 @@ typedef struct ___db_big_args {
 extern DB_LOG_RECSPEC __db_big_desc[];
 static inline int __db_big_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                uint32_t opcode, db_pgno_t pgno, db_pgno_t prev_pgno,
-                               db_pgno_t next_pgno, const DBT *dbt, struct db_lsn *pagelsn,
+                               db_pgno_t next_pgno, const struct db_dbt *dbt, struct db_lsn *pagelsn,
                                struct db_lsn *prevlsn, struct db_lsn *nextlsn)
 {
     return (__log_put_record(
@@ -110,7 +110,7 @@ typedef struct ___db_big_42_args {
     db_pgno_t pgno;
     db_pgno_t prev_pgno;
     db_pgno_t next_pgno;
-    DBT dbt;
+    struct db_dbt dbt;
     struct db_lsn pagelsn;
     struct db_lsn prevlsn;
     struct db_lsn nextlsn;
@@ -180,16 +180,16 @@ typedef struct ___db_debug_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT op;
+    struct db_dbt op;
     int32_t fileid;
-    DBT key;
-    DBT data;
+    struct db_dbt key;
+    struct db_dbt data;
     uint32_t arg_flags;
 } __db_debug_args;
 
 extern DB_LOG_RECSPEC __db_debug_desc[];
 static inline int __db_debug_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                 const DBT *op, int32_t fileid, const DBT *key, const DBT *data,
+                                 const struct db_dbt *op, int32_t fileid, const struct db_dbt *key, const struct db_dbt *data,
                                  uint32_t arg_flags)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___db_debug, 0,
@@ -298,7 +298,7 @@ typedef struct ___db_pg_free_42_args {
     db_pgno_t pgno;
     struct db_lsn meta_lsn;
     db_pgno_t meta_pgno;
-    DBT header;
+    struct db_dbt header;
     db_pgno_t next;
 } __db_pg_free_42_args;
 
@@ -319,7 +319,7 @@ typedef struct ___db_pg_free_args {
     db_pgno_t pgno;
     struct db_lsn meta_lsn;
     db_pgno_t meta_pgno;
-    DBT header;
+    struct db_dbt header;
     db_pgno_t next;
     db_pgno_t last_pgno;
 } __db_pg_free_args;
@@ -327,7 +327,7 @@ typedef struct ___db_pg_free_args {
 extern DB_LOG_RECSPEC __db_pg_free_desc[];
 static inline int __db_pg_free_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    db_pgno_t pgno, struct db_lsn *meta_lsn, db_pgno_t meta_pgno,
-                                   const DBT *header, db_pgno_t next, db_pgno_t last_pgno)
+                                   const struct db_dbt *header, db_pgno_t next, db_pgno_t last_pgno)
 {
     return (
         __log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___db_pg_free, 0,
@@ -374,9 +374,9 @@ typedef struct ___db_pg_freedata_42_args {
     db_pgno_t pgno;
     struct db_lsn meta_lsn;
     db_pgno_t meta_pgno;
-    DBT header;
+    struct db_dbt header;
     db_pgno_t next;
-    DBT data;
+    struct db_dbt data;
 } __db_pg_freedata_42_args;
 
 extern DB_LOG_RECSPEC __db_pg_freedata_42_desc[];
@@ -396,17 +396,17 @@ typedef struct ___db_pg_freedata_args {
     db_pgno_t pgno;
     struct db_lsn meta_lsn;
     db_pgno_t meta_pgno;
-    DBT header;
+    struct db_dbt header;
     db_pgno_t next;
     db_pgno_t last_pgno;
-    DBT data;
+    struct db_dbt data;
 } __db_pg_freedata_args;
 
 extern DB_LOG_RECSPEC __db_pg_freedata_desc[];
 static inline int __db_pg_freedata_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                        db_pgno_t pgno, struct db_lsn *meta_lsn, db_pgno_t meta_pgno,
-                                       const DBT *header, db_pgno_t next, db_pgno_t last_pgno,
-                                       const DBT *data)
+                                       const struct db_dbt *header, db_pgno_t next, db_pgno_t last_pgno,
+                                       const struct db_dbt *data)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___db_pg_freedata, 1,
@@ -430,13 +430,13 @@ typedef struct ___db_pg_init_args {
     struct db_lsn prev_lsn;
     int32_t fileid;
     db_pgno_t pgno;
-    DBT header;
-    DBT data;
+    struct db_dbt header;
+    struct db_dbt data;
 } __db_pg_init_args;
 
 extern DB_LOG_RECSPEC __db_pg_init_desc[];
 static inline int __db_pg_init_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                   db_pgno_t pgno, const DBT *header, const DBT *data)
+                                   db_pgno_t pgno, const struct db_dbt *header, const struct db_dbt *data)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___db_pg_init, 1,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -463,7 +463,7 @@ typedef struct ___db_pg_sort_44_args {
     db_pgno_t last_free;
     struct db_lsn last_lsn;
     db_pgno_t last_pgno;
-    DBT list;
+    struct db_dbt list;
 } __db_pg_sort_44_args;
 
 extern DB_LOG_RECSPEC __db_pg_sort_44_desc[];
@@ -486,14 +486,14 @@ typedef struct ___db_pg_trunc_args {
     struct db_lsn last_lsn;
     db_pgno_t next_free;
     db_pgno_t last_pgno;
-    DBT list;
+    struct db_dbt list;
 } __db_pg_trunc_args;
 
 extern DB_LOG_RECSPEC __db_pg_trunc_desc[];
 static inline int __db_pg_trunc_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                     db_pgno_t meta, struct db_lsn *meta_lsn, db_pgno_t last_free,
                                     struct db_lsn *last_lsn, db_pgno_t next_free, db_pgno_t last_pgno,
-                                    const DBT *list)
+                                    const struct db_dbt *list)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___db_pg_trunc, 0,
@@ -520,13 +520,13 @@ typedef struct ___db_realloc_args {
     struct db_lsn page_lsn;
     db_pgno_t next_free;
     uint32_t ptype;
-    DBT list;
+    struct db_dbt list;
 } __db_realloc_args;
 
 extern DB_LOG_RECSPEC __db_realloc_desc[];
 static inline int __db_realloc_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    db_pgno_t prev_pgno, struct db_lsn *page_lsn, db_pgno_t next_free,
-                                   uint32_t ptype, const DBT *list)
+                                   uint32_t ptype, const struct db_dbt *list)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___db_realloc, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -586,15 +586,15 @@ typedef struct ___db_merge_args {
     struct db_lsn lsn;
     db_pgno_t npgno;
     struct db_lsn nlsn;
-    DBT hdr;
-    DBT data;
+    struct db_dbt hdr;
+    struct db_dbt data;
     int32_t pg_copy;
 } __db_merge_args;
 
 extern DB_LOG_RECSPEC __db_merge_desc[];
 static inline int __db_merge_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                  db_pgno_t pgno, struct db_lsn *lsn, db_pgno_t npgno, struct db_lsn *nlsn,
-                                 const DBT *hdr, const DBT *data, int32_t pg_copy)
+                                 const struct db_dbt *hdr, const struct db_dbt *data, int32_t pg_copy)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___db_merge, 1,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +

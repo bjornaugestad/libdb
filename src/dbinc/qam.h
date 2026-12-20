@@ -64,7 +64,7 @@ struct __queue {
     MPFARRAY array1, array2; /* File arrays. */
 
     /* Extent file configuration: */
-    DBT pgcookie;     /* Initialized pgcookie. */
+    struct db_dbt pgcookie;     /* Initialized pgcookie. */
     DB_PGINFO pginfo; /* Initialized pginfo struct. */
 
     char *path; /* Space allocated to file pathname. */

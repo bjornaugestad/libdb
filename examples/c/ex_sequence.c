@@ -30,7 +30,7 @@ main(argc, argv)
     extern int optind;
     struct db *dbp;
     DB_SEQUENCE *seq;
-    DBT key;
+    struct db_dbt key;
     int ch, i, ret, rflag;
     db_seq_t seqnum;
     const char *database, *progname = "ex_sequence";
@@ -77,7 +77,7 @@ main(argc, argv)
         goto err;
     }
 
-    memset(&key, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
     key.data = SEQUENCE;
     key.size = (uint32_t)strlen(SEQUENCE);
 

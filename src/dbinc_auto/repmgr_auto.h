@@ -15,14 +15,14 @@ typedef struct ___repmgr_member_args {
     uint32_t version;
     uint32_t prev_status;
     uint32_t status;
-    DBT host;
+    struct db_dbt host;
     uint32_t port;
 } __repmgr_member_args;
 
 extern DB_LOG_RECSPEC __repmgr_member_desc[];
 static inline int __repmgr_member_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                       uint32_t version, uint32_t prev_status, uint32_t status,
-                                      const DBT *host, uint32_t port)
+                                      const struct db_dbt *host, uint32_t port)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___repmgr_member, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +

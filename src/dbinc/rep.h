@@ -717,9 +717,9 @@ struct __rep_waiter {
     } while (0)
 
 /*
- * Macro to safely access curinfo and its internal DBT pointers from
+ * Macro to safely access curinfo and its internal struct db_dbt pointers from
  * any process.  This should always be used to access curinfo.  If
- * the internal DBT pointers are to be used, mtx_clientdb must be held
+ * the internal struct db_dbt pointers are to be used, mtx_clientdb must be held
  * between the time of this call and the use of the pointers.
  *
  * The current file information (curinfo) is stored in shared region
@@ -728,7 +728,7 @@ struct __rep_waiter {
  * single chunk of shared memory.
  *
  * If different processes access curinfo, they may have different shared
- * region addresses.  This means that curinfo and its pointers to DBT data
+ * region addresses.  This means that curinfo and its pointers to struct db_dbt data
  * must be recalculated for each process starting with the offset.
  */
 #define GET_CURINFO(rep, infop, curinfo)                                                           \
@@ -818,7 +818,7 @@ struct __db_rep {
      * End of shared configuration information.
      */
     int(*send) /* Send function. */
-        __P((DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t));
+        __P((DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t));
 
     struct db *rep_db; /* Bookkeeping database. */
     struct db *lsn_db; /* (Replicated) LSN history database. */
@@ -943,7 +943,7 @@ struct __db_rep {
     size_t restored_list_length;
 
     /* Application's message dispatch call-back function. */
-    void(*msg_dispatch) __P((DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t));
+    void(*msg_dispatch) __P((DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t));
 #endif /* HAVE_REPLICATION_THREADS */
 };
 
@@ -1102,7 +1102,7 @@ typedef struct {
 /* Throttled message processing information. */
 typedef struct {
     struct db_lsn lsn;      /* LSN of this record. */
-    DBT *data_dbt;   /* DBT of this record. */
+    struct db_dbt *data_dbt;   /* struct db_dbt of this record. */
     uint32_t gbytes; /* This call's max gbytes sent. */
     uint32_t bytes;  /* This call's max bytes sent. */
     uint32_t type;   /* Record type. */
@@ -1146,7 +1146,7 @@ typedef struct {
 typedef struct {
     int n;
     DB_LOCKREQ *reqs;
-    DBT *objs;
+    struct db_dbt *objs;
 } linfo_t;
 
 #if defined(__cplusplus)

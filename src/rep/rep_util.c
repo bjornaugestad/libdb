@@ -52,7 +52,7 @@ static int __rep_lockout_int __P((ENV *, REP *, uint32_t *, uint32_t, const char
 static int __rep_newmaster_empty(ENV *, int);
 static int __rep_print_int(ENV *, uint32_t, const char *, va_list);
 #ifdef REP_DIAGNOSTIC
-static void __rep_print_logmsg(ENV *, const DBT *, struct db_lsn *);
+static void __rep_print_logmsg(ENV *, const struct db_dbt *, struct db_lsn *);
 #endif
 static int __rep_show_progress(ENV *, const char *, int mins);
 
@@ -62,7 +62,7 @@ static int __rep_show_progress(ENV *, const char *, int mins);
  * we need to put the record into the correct buffer.  All bulk buffers
  * are protected by the REP->mtx_clientdb.
  */
-int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, struct db_lsn *lsn, const DBT *dbt,
+int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, struct db_lsn *lsn, const struct db_dbt *dbt,
     uint32_t flags)
 {
     __rep_bulk_args b_args;
@@ -76,7 +76,7 @@ int __rep_bulk_message(ENV *env, REP_BULK *bulk, REP_THROTTLE *repth, struct db_
     /*
      * Figure out the total number of bytes needed for this record.
      * !!! The marshalling code includes the given len, but also
-     * puts its own copy of the dbt->size with the DBT portion of
+     * puts its own copy of the dbt->size with the struct db_dbt portion of
      * the record.  Account for that here.
      */
     recsize = sizeof(len) + dbt->size + sizeof(struct db_lsn) + sizeof(dbt->size);
@@ -204,7 +204,7 @@ err:
  */
 int __rep_send_bulk(ENV *env, REP_BULK *bulkp, uint32_t ctlflags)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     int ret;
 
     /*
@@ -294,10 +294,10 @@ int __rep_bulk_free(ENV *env, REP_BULK *bulkp, uint32_t flags)
  *	This is a wrapper for sending a message.  It takes care of constructing
  * the control structure and calling the user's specified send function.
  */
-int __rep_send_message(ENV *env, int eid, uint32_t rtype, struct db_lsn *lsnp, const DBT *dbt,
+int __rep_send_message(ENV *env, int eid, uint32_t rtype, struct db_lsn *lsnp, const struct db_dbt *dbt,
     uint32_t ctlflags, uint32_t repflags)
 {
-    DBT cdbt, scrap_dbt;
+    struct db_dbt cdbt, scrap_dbt;
     DB_ENV *dbenv;
     DB_LOG *dblp;
     DB_REP *db_rep;
@@ -357,7 +357,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, struct db_lsn *lsnp, c
 
     /* Don't assume the send function will be tolerant of NULL records. */
     if (dbt == NULL) {
-        memset(&scrap_dbt, 0, sizeof(DBT));
+        memset(&scrap_dbt, 0, sizeof(struct db_dbt));
         dbt = &scrap_dbt;
     }
 
@@ -481,7 +481,7 @@ int __rep_send_message(ENV *env, int eid, uint32_t rtype, struct db_lsn *lsnp, c
  * we are about to transmit to a client.
  */
 static void __rep_print_logmsg(env, logdbt, lsnp) ENV *env;
-const DBT *logdbt;
+const struct db_dbt *logdbt;
 struct db_lsn *lsnp;
 {
     static int first = 1;
@@ -501,7 +501,7 @@ struct db_lsn *lsnp;
         (void)__txn_init_print(env, &dtab);
     }
 
-    (void)__db_dispatch(env, &dtab, (DBT *)logdbt, lsnp, DB_TXN_PRINT, NULL);
+    (void)__db_dispatch(env, &dtab, (struct db_dbt *)logdbt, lsnp, DB_TXN_PRINT, NULL);
 }
 #endif
 
@@ -516,7 +516,7 @@ struct db_lsn *lsnp;
  */
 int __rep_new_master(ENV *env, __rep_control_args *cntrl, int eid)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     struct db_lsn first_lsn, lsn;
     DB_THREAD_INFO *ip;
     REGENV *renv;
@@ -2332,7 +2332,7 @@ int __rep_check_goal(ENV *env, struct rep_waitgoal *goal)
  */
 int __rep_log_backup(ENV *env, DB_LOGC *logc, struct db_lsn *lsn, uint32_t match)
 {
-    DBT mylog;
+    struct db_dbt mylog;
     uint32_t rectype;
 
     int ret = 0;
@@ -2395,7 +2395,7 @@ int __rep_get_datagen(ENV *env, uint32_t *data_genp)
     __rep_lsn_hist_key_args key;
     uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
     uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
     int ret, t_ret, tries;
 
     db_rep = env->env_rep_handle;

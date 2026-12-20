@@ -14,7 +14,7 @@
  *	Berkeley struct db B-tree.  Exercises db_create + struct db->open (in-memory,
  *	DB_CREATE, NULL filename -- the idiom from test/micro/source/
  *	b_inmem.c) + struct db->put + struct db->get across the full stack: btree,
- *	mpool, DBT plumbing.  All symbols are public (db.h) and linked.
+ *	mpool, struct db_dbt plumbing.  All symbols are public (db.h) and linked.
  *
  * Property: for any key/value byte strings, storing then fetching the
  * key returns exactly the value that was stored (round-trip identity).
@@ -46,7 +46,7 @@ static struct db *open_inmem_btree(void)
 static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 {
     struct db *dbp;
-    DBT key, val, out;
+    struct db_dbt key, val, out;
     uint8_t *kbuf, *vbuf;
     size_t klen = 0, vlen = 0;
     int ret;
@@ -88,7 +88,7 @@ static void prop_put_get_roundtrip(hegel_test_case *tc, void *u)
 static void prop_get_missing_notfound(hegel_test_case *tc, void *u)
 {
     struct db *dbp;
-    DBT key, out;
+    struct db_dbt key, out;
     uint8_t *kbuf;
     size_t klen = 0;
     int ret;

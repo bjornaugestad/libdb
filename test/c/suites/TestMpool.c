@@ -237,8 +237,8 @@ int TestMpoolMemp004(CuTest *ct)
             DB_CREATE, 0644));
 
     for (int i = 0; i < MPOOL_RECORD_COUNT; i++) {
-        DBT key = {0};
-        DBT data = {0};
+        struct db_dbt key = {0};
+        struct db_dbt data = {0};
 
         CuAssertIntEquals(ct, 4, snprintf(value, sizeof(value), "%04d", i));
         key.data = data.data = value;
@@ -256,8 +256,8 @@ int TestMpoolMemp004(CuTest *ct)
     CuAssertIntEquals(ct, 0, t->db->cursor(t->db, NULL, &t->cursor, 0));
 
     for (int i = 0; i < 500; i++) {
-        DBT key = {0};
-        DBT data = {0};
+        struct db_dbt key = {0};
+        struct db_dbt data = {0};
 
         CuAssertIntEquals(ct, 4, snprintf(value, sizeof(value), "%04d", i));
         CuAssertIntEquals(ct, 0,

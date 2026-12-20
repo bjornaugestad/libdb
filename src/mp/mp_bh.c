@@ -702,7 +702,7 @@ int __memp_aio_drain(ENV *env, DB_MPOOL *dbmp, struct __db_aio_context *aioc, ME
  */
 int __memp_pg(DB_MPOOLFILE *dbmfp, db_pgno_t pgno, void *buf, int is_pgin)
 {
-    DBT dbt, *dbtp;
+    struct db_dbt dbt, *dbtp;
     DB_MPREG *mpreg;
     int ftype, ret;
 

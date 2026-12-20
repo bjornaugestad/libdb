@@ -49,7 +49,7 @@ static void die(const char *what, int rc)
     exit(2);
 }
 
-static void setkey(DBT *k, char *kb, int i)
+static void setkey(struct db_dbt *k, char *kb, int i)
 {
     (void)snprintf(kb, 16, "k%08d", i);
     memset(k, 0, sizeof(*k));
@@ -60,7 +60,7 @@ static void setkey(DBT *k, char *kb, int i)
 static void *worker(void *arg)
 {
     DB_TXN *t;
-    DBT k, d;
+    struct db_dbt k, d;
     char kb[16], vb[VALSZ];
     unsigned seed;
     int i, j, nr, nw, rc, rk[4], wk[2], dup;
@@ -117,7 +117,7 @@ static void *worker(void *arg)
 static long run(uint32_t lvl, int nthreads, int secs)
 {
     pthread_t th[64];
-    DBT k, d;
+    struct db_dbt k, d;
     char kb[16], vb[VALSZ];
     int i, rc;
 

@@ -42,7 +42,7 @@ typedef struct {
  * Max args for a command.  Although the API itself does not have
  * a maximum, it is simpler for the example code to just have space
  * allocated ahead of time.  We use an odd number so that we can
- * have the header DBT plus some number of key/data pairs.
+ * have the header struct db_dbt plus some number of key/data pairs.
  */
 #define	REPCMD_MAX_DBT	33
 

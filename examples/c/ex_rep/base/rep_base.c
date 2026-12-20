@@ -35,7 +35,7 @@ main(argc, argv)
 {
     DB_ENV *dbenv;
     SETUP_DATA setup_info;
-    DBT local;
+    struct db_dbt local;
     all_args aa;
     connect_args ca;
     supthr_args supa;

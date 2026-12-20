@@ -281,7 +281,7 @@ print_stocks(dbp)
     struct db *dbp;
 {
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     int first, ret, t_ret;
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {

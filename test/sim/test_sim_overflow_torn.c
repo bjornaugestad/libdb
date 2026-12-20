@@ -51,7 +51,7 @@ char *argv[];
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x0FF;
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32];
     unsigned char vbuf[VLEN], want[VLEN];
     int i, ret, correct = 0, detected = 0, silent_bad = 0;

@@ -27,22 +27,22 @@
 #include "dbinc_auto/xa_ext.h"
 #include "dbinc/db_am.h"
 
-static int __db_associate_arg __P((struct db *, struct db *, int (*)(struct db *, const DBT *, const DBT *, DBT *),
+static int __db_associate_arg __P((struct db *, struct db *, int (*)(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *),
                                    uint32_t));
 static int __dbc_del_arg(DBC *, uint32_t);
-static int __dbc_pget_arg(DBC *, DBT *, uint32_t);
-static int __dbc_put_arg(DBC *, DBT *, DBT *, uint32_t);
+static int __dbc_pget_arg(DBC *, struct db_dbt *, uint32_t);
+static int __dbc_put_arg(DBC *, struct db_dbt *, struct db_dbt *, uint32_t);
 static int __db_curinval(const ENV *);
 static int __db_cursor_arg(struct db *, uint32_t);
-static int __db_del_arg(struct db *, DBT *, uint32_t);
-static int __db_get_arg(const struct db *, DBT *, DBT *, uint32_t);
+static int __db_del_arg(struct db *, struct db_dbt *, uint32_t);
+static int __db_get_arg(const struct db *, struct db_dbt *, struct db_dbt *, uint32_t);
 static int __db_join_arg(struct db *, DBC **, uint32_t);
 static int __db_open_arg __P((struct db *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t));
-static int __db_pget_arg(struct db *, DBT *, uint32_t);
-static int __db_put_arg(struct db *, DBT *, DBT *, uint32_t);
-static int __dbt_ferr(const struct db *, const char *, const DBT *, int);
+static int __db_pget_arg(struct db *, struct db_dbt *, uint32_t);
+static int __db_put_arg(struct db *, struct db_dbt *, struct db_dbt *, uint32_t);
+static int __dbt_ferr(const struct db *, const char *, const struct db_dbt *, int);
 static int __db_associate_foreign_arg __P((struct db *, struct db *,
-                                           int (*)(struct db *, const DBT *, DBT *, const DBT *, int *),
+                                           int (*)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *),
                                            uint32_t));
 
 /*
@@ -69,7 +69,7 @@ static int __db_associate_foreign_arg __P((struct db *, struct db *,
  *	struct db->associate pre/post processing.
  */
 int __db_associate_pp(struct db *dbp, DB_TXN *txn, struct db *sdbp,
-    int (*callback)(struct db *, const DBT *, const DBT *, DBT *), uint32_t flags)
+    int (*callback)(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *), uint32_t flags)
 {
     DBC *sdbc;
     DB_THREAD_INFO *ip;
@@ -146,7 +146,7 @@ err:
  *	Check struct db->associate arguments.
  */
 static int __db_associate_arg(struct db *dbp, struct db *sdbp,
-    int (*callback)(struct db *, const DBT *, const DBT *, DBT *), uint32_t flags)
+    int (*callback)(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *), uint32_t flags)
 {
     int ret;
 
@@ -427,7 +427,7 @@ static int __db_cursor_arg(struct db *dbp, uint32_t flags)
 /*
  *	struct db->del pre/post processing.
  */
-int __db_del_pp(struct db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
+int __db_del_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
@@ -486,7 +486,7 @@ err:
 /*
  *	Check struct db->delete arguments.
  */
-static int __db_del_arg(struct db *dbp, DBT *key, uint32_t flags)
+static int __db_del_arg(struct db *dbp, struct db_dbt *key, uint32_t flags)
 {
     int ret;
 
@@ -525,9 +525,9 @@ copy:
 /*
  *	struct db->exists implementation.
  */
-int __db_exists(struct db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
+int __db_exists(struct db *dbp, DB_TXN *txn, struct db_dbt *key, uint32_t flags)
 {
-    DBT data;
+    struct db_dbt data;
     int ret;
 
     /*
@@ -542,7 +542,7 @@ int __db_exists(struct db *dbp, DB_TXN *txn, DBT *key, uint32_t flags)
         return ret;
 
     /*
-     * Configure a data DBT that returns no bytes so there's no copy
+     * Configure a data struct db_dbt that returns no bytes so there's no copy
      * of the data.
      */
     memset(&data, 0, sizeof(data));
@@ -606,7 +606,7 @@ err:
 /*
  *	struct db->get pre/post processing.
  */
-int __db_get_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_get_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ignore_lease, ret, t_ret, txn_local;
@@ -679,7 +679,7 @@ err:
 /*
  *	struct db->get.
  */
-int __db_get(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_get(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DBC *dbc;
     int ret, t_ret;
@@ -716,7 +716,7 @@ int __db_get(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *dat
     f_set(&dbc->flags, DBC_FROM_DB_GET);
 
     /*
-     * SET_RET_MEM indicates that if key and/or data have no DBT
+     * SET_RET_MEM indicates that if key and/or data have no struct db_dbt
      * flags set and struct db manages the returned-data memory, that memory
      * will belong to this handle, not to the underlying cursor.
      */
@@ -741,7 +741,7 @@ int __db_get(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *key, DBT *dat
 /*
  *	struct db->get argument checking, used by both struct db->get and struct db->pget.
  */
-static int __db_get_arg(const struct db *dbp, DBT *key, DBT *data, uint32_t flags)
+static int __db_get_arg(const struct db *dbp, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     int dirty, multi, ret;
 
@@ -820,7 +820,7 @@ err:
         return ret;
 
     if (f_isset(data->flags, DB_DBT_READONLY)) {
-        __db_errx(env, DB_STR("0584", "DB_DBT_READONLY should not be set on data DBT."));
+        __db_errx(env, DB_STR("0584", "DB_DBT_READONLY should not be set on data struct db_dbt."));
         return EINVAL;
     }
     ret = __dbt_ferr(dbp, "data", data, 1);
@@ -879,9 +879,9 @@ err:
  *	per-key codes.
  *
  * EXTERN: int db_get_multiple __P((struct db *, DB_TXN *,
- * EXTERN:     DBT *, DBT *, int *, uint32_t, uint32_t));
+ * EXTERN:     struct db_dbt *, struct db_dbt *, int *, uint32_t, uint32_t));
  */
-int db_get_multiple(struct db *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *rets, uint32_t nkeys,
+int db_get_multiple(struct db *dbp, DB_TXN *txn, struct db_dbt *keys, struct db_dbt *datas, int *rets, uint32_t nkeys,
     uint32_t flags)
 {
     DBC *dbc;
@@ -926,7 +926,7 @@ int db_get_multiple(struct db *dbp, DB_TXN *txn, DBT *keys, DBT *datas, int *ret
         if ((ret = __dbt_ferr(dbp, "key", &keys[i], DB_RETURNS_A_KEY(dbp, flags))) != 0)
             return ret;
         if (f_isset((&datas[i])->flags, DB_DBT_READONLY)) {
-            __db_errx(env, DB_STR("0750", "DB_DBT_READONLY should not be set on data DBT."));
+            __db_errx(env, DB_STR("0750", "DB_DBT_READONLY should not be set on data struct db_dbt."));
             return EINVAL;
         }
         if ((ret = __dbt_ferr(dbp, "data", &datas[i], 1)) != 0)
@@ -1103,7 +1103,7 @@ static int __db_join_arg(struct db *primary, DBC **curslist, uint32_t flags)
 /*
  *	struct db->key_range pre/post processing.
  */
-int __db_key_range_pp(struct db *dbp, DB_TXN *txn, DBT *key, DB_KEY_RANGE *kr, uint32_t flags)
+int __db_key_range_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, DB_KEY_RANGE *kr, uint32_t flags)
 {
     DBC *dbc;
     DB_THREAD_INFO *ip;
@@ -1470,7 +1470,7 @@ static int __db_open_arg(struct db *dbp, DB_TXN *txn, const char *fname, const c
 /*
  *	struct db->pget pre/post processing.
  */
-int __db_pget_pp(struct db *dbp, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
+int __db_pget_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *skey, struct db_dbt *pkey, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ignore_lease, ret, t_ret;
@@ -1519,7 +1519,7 @@ err: /* Release replication block. */
 /*
  *	struct db->pget.
  */
-int __db_pget(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *pkey, DBT *data,
+int __db_pget(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *skey, struct db_dbt *pkey, struct db_dbt *data,
     uint32_t flags)
 {
     DBC *dbc;
@@ -1546,7 +1546,7 @@ int __db_pget(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *p
      * !!!
      * The actual method call is simple, do it inline.
      *
-     * The underlying cursor pget will fill in a default DBT for null
+     * The underlying cursor pget will fill in a default struct db_dbt for null
      * pkeys, and use the cursor's returned-key memory internally to
      * store any intermediate primary keys.  However, we've just set
      * the returned-key memory to the struct db handle's key memory, which
@@ -1577,7 +1577,7 @@ int __db_pget(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *skey, DBT *p
 /*
  *	Check struct db->pget arguments.
  */
-static int __db_pget_arg(struct db *dbp, DBT *pkey, uint32_t flags)
+static int __db_pget_arg(struct db *dbp, struct db_dbt *pkey, uint32_t flags)
 {
     int ret;
 
@@ -1608,7 +1608,7 @@ static int __db_pget_arg(struct db *dbp, DBT *pkey, uint32_t flags)
 
     /*
      * We allow the pkey field to be NULL, so that we can make the
-     * two-DBT get calls into wrappers for the three-DBT ones.
+     * two-struct db_dbt get calls into wrappers for the three-struct db_dbt ones.
      */
     if (pkey != NULL && (ret = __dbt_ferr(dbp, "primary key", pkey, 1)) != 0)
         return ret;
@@ -1637,7 +1637,7 @@ static int __db_pget_arg(struct db *dbp, DBT *pkey, uint32_t flags)
 /*
  *	struct db->put pre/post processing.
  */
-int __db_put_pp(struct db *dbp, DB_TXN *txn, DBT *key, DBT *data, uint32_t flags)
+int __db_put_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, txn_local, t_ret;
@@ -1693,7 +1693,7 @@ err:
 /*
  *	Check struct db->put arguments.
  */
-static int __db_put_arg(struct db *dbp, DBT *key, DBT *data, uint32_t flags)
+static int __db_put_arg(struct db *dbp, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     int ret, returnkey;
 
@@ -1774,14 +1774,14 @@ err:
      * The key parameter should not be NULL or have the "partial" flag set
      * in a put call unless the user doesn't care about a key value we'd
      * return.  The user tells us they don't care about the returned key by
-     * setting the key parameter to NULL or configuring the key DBT to not
+     * setting the key parameter to NULL or configuring the key struct db_dbt to not
      * return any information.  (Returned keys from a put are always record
      * numbers, and returning part of a record number  doesn't make sense:
      * only accept a partial return if the length returned is 0.)
      */
     if ((returnkey && key != NULL && f_isset(key->flags, DB_DBT_PARTIAL) && key->dlen != 0) ||
         (!returnkey && f_isset(key->flags, DB_DBT_PARTIAL)))
-        return (__db_ferr(env, "key DBT", 0));
+        return (__db_ferr(env, "key struct db_dbt", 0));
 
     /* Check for partial puts in the presence of duplicates. */
     if (data != NULL && f_isset(data->flags, DB_DBT_PARTIAL) &&
@@ -1816,8 +1816,8 @@ static int __db_compact_func(DBC *dbc, DBC *my_dbc __attribute__((unused)),
 /*
  *	struct db->compact pre/post processing.
  */
-int __db_compact_pp(struct db *dbp, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags,
-    DBT *end)
+int __db_compact_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop, DB_COMPACT *c_data, uint32_t flags,
+    struct db_dbt *end)
 {
     DB_COMPACT *dp, l_data;
     DB_THREAD_INFO *ip;
@@ -1910,7 +1910,7 @@ err:
  *	struct db->associate_foreign pre/post processing.
  */
 int __db_associate_foreign_pp(struct db *fdbp, struct db *dbp,
-    int (*callback)(struct db *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
+    int (*callback)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *), uint32_t flags)
 {
     /* Most of this is based on the implementation of associate */
     DB_THREAD_INFO *ip;
@@ -1949,7 +1949,7 @@ err: /* Release replication block. */
  *	struct db->associate_foreign argument checking.
  */
 static int __db_associate_foreign_arg(struct db *fdbp, struct db *dbp,
-    int (*callback)(struct db *, const DBT *, DBT *, const DBT *, int *), uint32_t flags)
+    int (*callback)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *), uint32_t flags)
 {
 
     ENV *env = fdbp->env;
@@ -2255,7 +2255,7 @@ err:
 /*
  *	DBC->get pre/post processing.
  */
-int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __dbc_get_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ignore_lease, ret;
@@ -2293,7 +2293,7 @@ int __dbc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 /*
  *	Common DBC->get argument checking, used by both DBC->get and DBC->pget.
  */
-int __dbc_get_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __dbc_get_arg(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     int dirty, multi, ret;
 
@@ -2402,7 +2402,7 @@ err:
     if (ret != 0)
         return ret;
     if (f_isset(data->flags, DB_DBT_READONLY)) {
-        __db_errx(env, DB_STR("0620", "DB_DBT_READONLY should not be set on data DBT."));
+        __db_errx(env, DB_STR("0620", "DB_DBT_READONLY should not be set on data struct db_dbt."));
         return EINVAL;
     }
     ret = __dbt_ferr(dbp, "data", data, 0);
@@ -2497,7 +2497,7 @@ int __db_secondary_close_pp(struct db *dbp, uint32_t flags)
 /*
  *	DBC->pget pre/post processing.
  */
-int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
+int __dbc_pget_pp(DBC *dbc, struct db_dbt *skey, struct db_dbt *pkey, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ignore_lease, ret;
@@ -2534,7 +2534,7 @@ int __dbc_pget_pp(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
 /*
  *	Check DBC->pget arguments.
  */
-static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
+static int __dbc_pget_arg(DBC *dbc, struct db_dbt *pkey, uint32_t flags)
 {
     int ret;
 
@@ -2577,7 +2577,7 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
 
     /*
      * We allow the pkey field to be NULL, so that we can make the
-     * two-DBT get calls into wrappers for the three-DBT ones.
+     * two-struct db_dbt get calls into wrappers for the three-struct db_dbt ones.
      */
     if (pkey != NULL && (ret = __dbt_ferr(dbp, "primary key", pkey, 0)) != 0)
         return ret;
@@ -2600,7 +2600,7 @@ static int __dbc_pget_arg(DBC *dbc, DBT *pkey, uint32_t flags)
 /*
  *	DBC->put pre/post processing.
  */
-int __dbc_put_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __dbc_put_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -2640,7 +2640,7 @@ err:
 /*
  *	Check DBC->put arguments.
  */
-static int __dbc_put_arg(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+static int __dbc_put_arg(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     int key_flags, ret;
 
@@ -2729,13 +2729,13 @@ err:
      * The key parameter should not be NULL or have the "partial" flag set
      * in a put call unless the user doesn't care about a key value we'd
      * return.  The user tells us they don't care about the returned key by
-     * setting the key parameter to NULL or configuring the key DBT to not
+     * setting the key parameter to NULL or configuring the key struct db_dbt to not
      * return any information.  (Returned keys from a put are always record
      * numbers, and returning part of a record number  doesn't make sense:
      * only accept a partial return if the length returned is 0.)
      */
     if (key_flags && f_isset(key->flags, DB_DBT_PARTIAL) && key->dlen != 0)
-        return (__db_ferr(env, "key DBT", 0));
+        return (__db_ferr(env, "key struct db_dbt", 0));
 
     /*
      * The cursor must be initialized for anything other than DB_KEYFIRST,
@@ -2749,19 +2749,19 @@ err:
 }
 
 /*
- *	Check a DBT for flag errors.
+ *	Check a struct db_dbt for flag errors.
  */
-static int __dbt_ferr(const struct db *dbp, const char *name, const DBT *dbt, int check_thread)
+static int __dbt_ferr(const struct db *dbp, const char *name, const struct db_dbt *dbt, int check_thread)
 {
     int ret;
 
     ENV *env = dbp->env;
 
     /*
-     * Check for invalid DBT flags.  We allow any of the flags to be
+     * Check for invalid struct db_dbt flags.  We allow any of the flags to be
      * specified to any struct db or DBcursor call so that applications can
      * set DB_DBT_MALLOC when retrieving a data item from a secondary
-     * database and then specify that same DBT as a key to a primary
+     * database and then specify that same struct db_dbt as a key to a primary
      * database, without having to clear flags.
      */
     if ((ret = __db_fchk(env, name, dbt->flags,
@@ -2782,7 +2782,7 @@ static int __dbt_ferr(const struct db *dbp, const char *name, const DBT *dbt, in
 
     if (f_isset(dbt->flags, DB_DBT_BULK) && f_isset(dbt->flags, DB_DBT_PARTIAL)) {
         __db_errx(
-            env, DB_STR_A("0629", "Bulk and partial operations cannot be combined on %s DBT", "%s"),
+            env, DB_STR_A("0629", "Bulk and partial operations cannot be combined on %s struct db_dbt", "%s"),
             name);
         return EINVAL;
     }
@@ -2791,7 +2791,7 @@ static int __dbt_ferr(const struct db *dbp, const char *name, const DBT *dbt, in
         !f_isset(dbt->flags, DB_DBT_MALLOC | DB_DBT_REALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM |
                           DB_DBT_READONLY)) {
         __db_errx(env,
-                  DB_STR_A("0630", "DB_THREAD mandates memory allocation flag on %s DBT", "%s"),
+                  DB_STR_A("0630", "DB_THREAD mandates memory allocation flag on %s struct db_dbt", "%s"),
                   name);
         return EINVAL;
     }

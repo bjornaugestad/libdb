@@ -264,7 +264,7 @@ static int run_mixed_workload(dbp, config)
 struct db *dbp;
 CONFIG *config;
 {
-    DBT key, data;
+    struct db_dbt key, data;
     size_t next_op, i, ioff, inscount;
     char kbuf[KBUF_LEN];
     struct bench_q operation_queue;
@@ -325,7 +325,7 @@ static int run_std_workload(dbp, config)
 struct db *dbp;
 CONFIG *config;
 {
-    DBT key, data;
+    struct db_dbt key, data;
     DBC *dbc;
     uint32_t i;
     int ret;

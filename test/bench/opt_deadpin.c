@@ -115,7 +115,7 @@ char **argv;
     DB_MPOOL *dbmp;
     DB_MPOOLFILE *mpf;
     DB_THREAD_INFO *ip;
-    DBT key, data;
+    struct db_dbt key, data;
     ENV *env;
     PAGE *h;
     PIN_LIST *list, *lp;

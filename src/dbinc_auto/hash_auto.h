@@ -19,16 +19,16 @@ typedef struct ___ham_insdel_args {
     uint32_t ndx;
     struct db_lsn pagelsn;
     uint32_t keytype;
-    DBT key;
+    struct db_dbt key;
     uint32_t datatype;
-    DBT data;
+    struct db_dbt data;
 } __ham_insdel_args;
 
 extern DB_LOG_RECSPEC __ham_insdel_desc[];
 static inline int __ham_insdel_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    uint32_t opcode, db_pgno_t pgno, uint32_t ndx, struct db_lsn *pagelsn,
-                                   uint32_t keytype, const DBT *key, uint32_t datatype,
-                                   const DBT *data)
+                                   uint32_t keytype, const struct db_dbt *key, uint32_t datatype,
+                                   const struct db_dbt *data)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___ham_insdel, 0,
@@ -55,8 +55,8 @@ typedef struct ___ham_insdel_42_args {
     db_pgno_t pgno;
     uint32_t ndx;
     struct db_lsn pagelsn;
-    DBT key;
-    DBT data;
+    struct db_dbt key;
+    struct db_dbt data;
 } __ham_insdel_42_args;
 
 extern DB_LOG_RECSPEC __ham_insdel_42_desc[];
@@ -111,13 +111,13 @@ typedef struct ___ham_splitdata_args {
     int32_t fileid;
     uint32_t opcode;
     db_pgno_t pgno;
-    DBT pageimage;
+    struct db_dbt pageimage;
     struct db_lsn pagelsn;
 } __ham_splitdata_args;
 
 extern DB_LOG_RECSPEC __ham_splitdata_desc[];
 static inline int __ham_splitdata_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                      uint32_t opcode, db_pgno_t pgno, const DBT *pageimage,
+                                      uint32_t opcode, db_pgno_t pgno, const struct db_dbt *pageimage,
                                       struct db_lsn *pagelsn)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___ham_splitdata, 0,
@@ -145,16 +145,16 @@ typedef struct ___ham_replace_args {
     struct db_lsn pagelsn;
     int32_t off;
     uint32_t oldtype;
-    DBT olditem;
+    struct db_dbt olditem;
     uint32_t newtype;
-    DBT newitem;
+    struct db_dbt newitem;
 } __ham_replace_args;
 
 extern DB_LOG_RECSPEC __ham_replace_desc[];
 static inline int __ham_replace_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                     db_pgno_t pgno, uint32_t ndx, struct db_lsn *pagelsn, int32_t off,
-                                    uint32_t oldtype, const DBT *olditem, uint32_t newtype,
-                                    const DBT *newitem)
+                                    uint32_t oldtype, const struct db_dbt *olditem, uint32_t newtype,
+                                    const struct db_dbt *newitem)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___ham_replace, 0,
@@ -181,8 +181,8 @@ typedef struct ___ham_replace_42_args {
     uint32_t ndx;
     struct db_lsn pagelsn;
     int32_t off;
-    DBT olditem;
-    DBT newitem;
+    struct db_dbt olditem;
+    struct db_dbt newitem;
     uint32_t makedup;
 } __ham_replace_42_args;
 
@@ -206,14 +206,14 @@ typedef struct ___ham_copypage_args {
     struct db_lsn nextlsn;
     db_pgno_t nnext_pgno;
     struct db_lsn nnextlsn;
-    DBT page;
+    struct db_dbt page;
 } __ham_copypage_args;
 
 extern DB_LOG_RECSPEC __ham_copypage_desc[];
 static inline int __ham_copypage_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                      db_pgno_t pgno, struct db_lsn *pagelsn, db_pgno_t next_pgno,
                                      struct db_lsn *nextlsn, db_pgno_t nnext_pgno, struct db_lsn *nnextlsn,
-                                     const DBT *page)
+                                     const struct db_dbt *page)
 {
     return (__log_put_record(
         (dbp)->env, dbp, txnp, ret_lsnp, flags, DB___ham_copypage, 0,

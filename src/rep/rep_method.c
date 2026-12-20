@@ -71,7 +71,7 @@ int rep_set_app_baseapi(ENV *env)
 
 static int __rep_abort_prepared(ENV *);
 static int __rep_await_condition __P((ENV *, struct rep_waitgoal *, db_timeout_t));
-static int __rep_bt_cmp(struct db *, const DBT *, const DBT *);
+static int __rep_bt_cmp(struct db *, const struct db_dbt *, const struct db_dbt *);
 static int __rep_check_applied __P((ENV *, DB_THREAD_INFO *, DB_COMMIT_INFO *,
                                     struct rep_waitgoal *));
 static void __rep_config_map(ENV *, uint32_t *, uint32_t *);
@@ -389,7 +389,7 @@ static void __rep_config_map(ENV *env, uint32_t *inflagsp, uint32_t *outflagsp)
  * in the replication environment.  Must be called after the environment
  * is open.
  */
-int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
+int __rep_start_pp(DB_ENV *dbenv, struct db_dbt *dbt, uint32_t flags)
 {
 
     ENV *env = dbenv->env;
@@ -453,7 +453,7 @@ int __rep_start_pp(DB_ENV *dbenv, DBT *dbt, uint32_t flags)
  * clients that reference non-existent files whose creation was backed out
  * during a synchronizing recovery.
  */
-int __rep_start_int(ENV *env, DBT *dbt, uint32_t flags)
+int __rep_start_int(ENV *env, struct db_dbt *dbt, uint32_t flags)
 {
     struct db *dbp;
     DB_LOGC *logc;
@@ -984,7 +984,7 @@ static int __rep_save_lsn_hist(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *lsnp
     REGENV *renv;
     DB_TXN *txn;
     struct db *dbp;
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
     __rep_lsn_hist_key_args key;
     __rep_lsn_hist_data_args data;
     uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
@@ -1215,7 +1215,7 @@ err:
  * other fields in the control with the data field), but really only
  * care about the LSNs.
  */
-static int __rep_bt_cmp(struct db *dbp __attribute__((unused)), const DBT *dbt1, const DBT *dbt2)
+static int __rep_bt_cmp(struct db *dbp __attribute__((unused)), const struct db_dbt *dbt1, const struct db_dbt *dbt2)
 {
     struct db_lsn lsn1, lsn2;
     const uint8_t *p1 = dbt1->data;
@@ -1292,7 +1292,7 @@ static int __rep_abort_prepared(ENV *env)
  */
 static int __rep_restore_prepared(ENV *env)
 {
-    DBT rec;
+    struct db_dbt rec;
     DB_LOGC *logc;
     struct db_lsn ckp_lsn, lsn;
     int ret, t_ret;
@@ -1320,7 +1320,7 @@ static int __rep_restore_prepared(ENV *env)
      * available.  If so, it might be unresolved.  If not,
      * then it is guaranteed to be resolved.
      */
-    memset(&rec, 0, sizeof(DBT));
+    memset(&rec, 0, sizeof(struct db_dbt));
     if ((ret = __logc_get(logc, &lsn, &rec, DB_FIRST)) != 0) {
         __db_errx(env, DB_STR("3559", "First record not found"));
         goto err;
@@ -1940,7 +1940,7 @@ int __rep_set_request(DB_ENV *dbenv, db_timeout_t min, db_timeout_t max)
  *	Set the transport function for replication.
  */
 int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
-    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t))
+    int (*f_send)(DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t))
 {
 
     ENV *env = dbenv->env;
@@ -1982,7 +1982,7 @@ int __rep_set_transport_pp(DB_ENV *dbenv, int eid,
  *	Set the internal values for the transport function for replication.
  */
 int __rep_set_transport_int(ENV *env, int eid,
-    int (*f_send)(DB_ENV *, const DBT *, const DBT *, const struct db_lsn *, int, uint32_t))
+    int (*f_send)(DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t))
 {
     REP *rep;
 
@@ -2093,7 +2093,7 @@ int __rep_set_clockskew(DB_ENV *dbenv, uint32_t fast_clock, uint32_t slow_clock)
  */
 int __rep_flush(DB_ENV *dbenv)
 {
-    DBT rec;
+    struct db_dbt rec;
     DB_LOGC *logc;
     struct db_lsn lsn;
     DB_THREAD_INFO *ip;
@@ -2630,7 +2630,7 @@ static int __rep_read_lsn_history(ENV *env, DB_THREAD_INFO *ip, DB_TXN **txn, DB
     __rep_lsn_hist_key_args key;
     uint8_t key_buf[__REP_LSN_HIST_KEY_SIZE];
     uint8_t data_buf[__REP_LSN_HIST_DATA_SIZE];
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
 
     db_rep = env->env_rep_handle;
     rep = db_rep->region;

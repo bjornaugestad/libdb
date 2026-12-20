@@ -194,7 +194,7 @@ static int is_abort_rc(int rc)
 
 static int get_int(struct db *db, DB_TXN *txn, const char *key, int *out)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     int val, rc;
 
     memset(&k, 0, sizeof(k));
@@ -212,7 +212,7 @@ static int get_int(struct db *db, DB_TXN *txn, const char *key, int *out)
 
 static int put_int(struct db *db, DB_TXN *txn, const char *key, int val)
 {
-    DBT k, d;
+    struct db_dbt k, d;
 
     memset(&k, 0, sizeof(k));
     memset(&d, 0, sizeof(d));

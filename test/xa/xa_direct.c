@@ -108,7 +108,7 @@ static struct db *xa_db_open(void)
 
 static int xa_put(struct db *dbp, const char *k, const char *v)
 {
-    DBT key, data;
+    struct db_dbt key, data;
 
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
@@ -123,7 +123,7 @@ static int xa_put(struct db *dbp, const char *k, const char *v)
 static int count_records(struct db *dbp)
 {
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     int n, ret;
 
     if ((ret = dbp->cursor(dbp, NULL, &dbc, 0)) != 0) {

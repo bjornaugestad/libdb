@@ -35,7 +35,7 @@ int main(int argc, char **argv)
 {
     DB_ENV *env;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     db_recno_t rno;
     char vbuf[32];
     const char *home;

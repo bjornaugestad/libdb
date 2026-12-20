@@ -24,12 +24,12 @@
 static int __db_join_close_pp(DBC *);
 static int __db_join_cmp(const void *, const void *);
 static int __db_join_del(DBC *, uint32_t);
-static int __db_join_get(DBC *, DBT *, DBT *, uint32_t);
-static int __db_join_get_pp(DBC *, DBT *, DBT *, uint32_t);
-static int __db_join_getnext(DBC *, DBT *, DBT *, uint32_t, uint32_t);
-static int __db_join_primget __P((struct db *, DB_THREAD_INFO *, DB_TXN *, DB_LOCKER *, DBT *, DBT *,
+static int __db_join_get(DBC *, struct db_dbt *, struct db_dbt *, uint32_t);
+static int __db_join_get_pp(DBC *, struct db_dbt *, struct db_dbt *, uint32_t);
+static int __db_join_getnext(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, uint32_t);
+static int __db_join_primget __P((struct db *, DB_THREAD_INFO *, DB_TXN *, DB_LOCKER *, struct db_dbt *, struct db_dbt *,
                                   uint32_t));
-static int __db_join_put(DBC *, DBT *, DBT *, uint32_t);
+static int __db_join_put(DBC *, struct db_dbt *, struct db_dbt *, uint32_t);
 
 /*
  * Check to see if the Nth secondary cursor of join cursor jc is pointing
@@ -323,7 +323,7 @@ err:
 }
 
 static int __db_join_put(DBC *dbc __attribute__((unused)),
-    DBT *key __attribute__((unused)), DBT *data __attribute__((unused)),
+    struct db_dbt *key __attribute__((unused)), struct db_dbt *data __attribute__((unused)),
     uint32_t flags __attribute__((unused)))
 {
     return EINVAL;
@@ -338,7 +338,7 @@ static int __db_join_del(DBC *dbc __attribute__((unused)),
 /*
  *	DBjoin->get pre/post processing.
  */
-static int __db_join_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+static int __db_join_get_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     uint32_t handle_check, save_flags;
@@ -404,10 +404,10 @@ err:
     return ret;
 }
 
-static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
+static int __db_join_get(DBC *dbc, struct db_dbt *key_arg, struct db_dbt *data_arg, uint32_t flags)
 {
     DBC *cp;
-    DBT *key_n, key_n_mem;
+    struct db_dbt *key_n, key_n_mem;
     int db_manage_data, ret;
     uint32_t i, j, operation, opmods;
 
@@ -426,13 +426,13 @@ static int __db_join_get(DBC *dbc, DBT *key_arg, DBT *data_arg, uint32_t flags)
     /*
      * Since we are fetching the key as a datum in the secondary indices,
      * we must be careful of caller-specified DB_DBT_* memory
-     * management flags.  If necessary, use a stack-allocated DBT;
+     * management flags.  If necessary, use a stack-allocated struct db_dbt;
      * we'll appropriately copy and/or allocate the data later.
      */
     if (f_isset(key_arg->flags, DB_DBT_MALLOC | DB_DBT_USERCOPY | DB_DBT_USERMEM)) {
         /* We just use the default buffer;  no need to go malloc. */
         key_n = &key_n_mem;
-        memset(key_n, 0, sizeof(DBT));
+        memset(key_n, 0, sizeof(struct db_dbt));
     } else {
         /*
          * Either DB_DBT_REALLOC or the default buffer will work
@@ -679,7 +679,7 @@ samekey: /*
 
     /*
      * If data_arg->flags == 0--that is, if struct db is managing the
-     * data DBT's memory--it's not safe to just pass the DBT
+     * data struct db_dbt's memory--it's not safe to just pass the struct db_dbt
      * through to the primary get call, since we don't want that
      * memory to belong to the primary struct db handle (and if the primary
      * is free-threaded, it can't anyway).
@@ -794,12 +794,12 @@ int __db_join_close(DBC *dbc)
  *
  *	If no matching datum exists, returns DB_NOTFOUND, else 0.
  */
-static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, uint32_t opmods)
+static int __db_join_getnext(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t exhausted, uint32_t opmods)
 {
     int ret, cmp;
     struct db *dbp;
-    DBT ldata;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    struct db_dbt ldata;
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
 
     dbp = dbc->dbp;
     func = (dbp->dup_compare == NULL) ? __bam_defcmp : dbp->dup_compare;
@@ -808,9 +808,9 @@ static int __db_join_getnext(DBC *dbc, DBT *key, DBT *data, uint32_t exhausted, 
     case 0:
         /*
          * We don't want to step on data->data;  use a new
-         * DBT and malloc so we don't step on dbc's rdata memory.
+         * struct db_dbt and malloc so we don't step on dbc's rdata memory.
          */
-        memset(&ldata, 0, sizeof(DBT));
+        memset(&ldata, 0, sizeof(struct db_dbt));
         f_set(&(&ldata)->flags, DB_DBT_MALLOC);
         if ((ret = __dbc_get(dbc, key, &ldata, opmods | DB_CURRENT)) != 0)
             break;
@@ -867,8 +867,8 @@ static int __db_join_cmp(const void *a, const void *b)
  *	Perform a struct db->get in the primary, being careful not to use a new
  * locker ID if we're doing CDB locking.
  */
-static int __db_join_primget(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER *locker, DBT *key,
-    DBT *data, uint32_t flags)
+static int __db_join_primget(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_LOCKER *locker, struct db_dbt *key,
+    struct db_dbt *data, uint32_t flags)
 {
     DBC *dbc;
     int ret, t_ret;

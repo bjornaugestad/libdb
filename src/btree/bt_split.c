@@ -203,7 +203,7 @@ done:
 static int __bam_root(DBC *dbc, EPG *cp)
 {
     struct db *dbp;
-    DBT log_dbt, rootent[2];
+    struct db_dbt log_dbt, rootent[2];
     DB_LOCK llock, rlock;
     struct db_lsn log_lsn;
     PAGE *lp, *rp;
@@ -327,7 +327,7 @@ err:
  */
 static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
 {
-    DBT log_dbt, rentry;
+    struct db_dbt log_dbt, rentry;
     DB_LOCK rplock;
     struct db_lsn log_lsn;
     PAGE *lp, *rp, *alloc_rp, *tp;
@@ -568,7 +568,7 @@ int __bam_broot(DBC *dbc, PAGE *rootp, uint32_t split, PAGE *lp, PAGE *rp)
     BINTERNAL bi, bi0, *child_bi;
     BKEYDATA *child_bk;
     BOVERFLOW bo, *child_bo;
-    DBT hdr, hdr0, data;
+    struct db_dbt hdr, hdr0, data;
     db_pgno_t root_pgno;
     int ret;
 
@@ -700,7 +700,7 @@ err:
  */
 int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
 {
-    DBT hdr;
+    struct db_dbt hdr;
     RINTERNAL ri;
     int ret;
 
@@ -760,14 +760,14 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
     BTREE *t;
     BTREE_CURSOR *cp;
     struct db *dbp;
-    DBT a, b, hdr, data;
+    struct db_dbt a, b, hdr, data;
     EPG *child;
     PAGE *ppage;
     RINTERNAL ri;
     db_indx_t off;
     db_recno_t nrecs;
-    size_t (*func)(struct db *, const DBT *, const DBT *);
-    int (*pitem)(DBC *, PAGE *, uint32_t, uint32_t, DBT *, DBT *);
+    size_t (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
+    int (*pitem)(DBC *, PAGE *, uint32_t, uint32_t, struct db_dbt *, struct db_dbt *);
     uint32_t n, nbytes, nksize, oldsize, size;
     int ret;
 

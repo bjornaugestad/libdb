@@ -233,7 +233,7 @@ tcl_LogPut(interp, objc, objv, dbenv)
         LOGPUT_FLUSH
     };
     struct db_lsn lsn;
-    DBT data;
+    struct db_dbt data;
     Tcl_Obj *intobj, *res;
     void *dtmp;
     uint32_t flag;
@@ -534,7 +534,7 @@ tcl_LogcGet(interp, objc, objv, logc)
         LOGCGET_SET
     };
     struct db_lsn lsn;
-    DBT data;
+    struct db_dbt data;
     Tcl_Obj *dataobj, *lsnlist, *myobjv[2], *res;
     uint32_t flag;
     int i, myobjc, optindex, result, ret;

@@ -174,7 +174,7 @@ err:
 #define CS_NEXT_BOTH 6   /* Get this page and the next, write lock. */
 #define CS_GETRECNO 0x80 /* Extract record number from start. */
 
-static int __bam_csearch(DBC *dbc, DBT *start, uint32_t sflag, int level)
+static int __bam_csearch(DBC *dbc, struct db_dbt *start, uint32_t sflag, int level)
 {
     int not_used, ret;
 
@@ -258,7 +258,7 @@ static int __bam_csearch(DBC *dbc, DBT *start, uint32_t sflag, int level)
  * Check to see if the stop key specified by the caller is on the
  * current page, in which case we are done compacting.
  */
-static int __bam_compact_isdone(DBC *dbc, DBT *stop, PAGE *pg, int *isdone)
+static int __bam_compact_isdone(DBC *dbc, struct db_dbt *stop, PAGE *pg, int *isdone)
 {
     *isdone = 0;
 
@@ -371,7 +371,7 @@ static int __bam_lock_tree(DBC *dbc, EPG *sp, EPG *csp, uint32_t start, uint32_t
  * we need the btree key on this current page, or the
  * next record number.
  */
-static int __bam_savekey(DBC *dbc, int next, DBT *start)
+static int __bam_savekey(DBC *dbc, int next, struct db_dbt *start)
 {
     struct db *dbp = dbc->dbp;
     ENV *env = dbp->env;
@@ -469,7 +469,7 @@ int __bam_truncate_ipages(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_CO
 {
     BTREE_CURSOR *cp;
     DBMETA *dbmeta;
-    DBT start;
+    struct db_dbt start;
     DB_LOCK meta_lock, root_lock;
     PAGE *pg, *root;
     db_pgno_t pgno;
@@ -775,7 +775,7 @@ static int __bam_merge_pages(DBC *dbc, DBC *ndbc, DB_COMPACT *c_data)
     /* Bulk copy the data to the new page. */
     uint32_t len = dbp->pgsize - page_get_hf_offset(npg);
     if (DBC_LOGGING(dbc)) {
-        DBT hdr, data;
+        struct db_dbt hdr, data;
         memset(&hdr, 0, sizeof(hdr));
         hdr.data = npg;
         hdr.size = loffset(dbp, npg);
@@ -1001,7 +1001,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
     }
     BKEYDATA *bk = get_bkeydata(dbp, npg, indx);
     uint32_t len = (b_type(bk->type) != B_KEYDATA) ? BOVERFLOW_SIZE : bk->len;
-    size_t (*func)(struct db *, const DBT *, const DBT *);
+    size_t (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
     if (indx != 0 && binternal_size(len) >= pfree) {
         if (f_isset(dbc->flags, DBC_OPD)) {
             if (dbp->dup_compare == __bam_defcmp)
@@ -1029,7 +1029,7 @@ static int __bam_merge_records(DBC *dbc, DBC *ndbc, uint32_t factor, DB_COMPACT 
         BKEYDATA *tmp_bk = get_bkeydata(dbp, npg, indx - adj);
         if (b_type(tmp_bk->type) != B_KEYDATA)
             goto noprefix;
-        DBT a, b;
+        struct db_dbt a, b;
         memset(&a, 0, sizeof(a));
         a.size = tmp_bk->len;
         a.data = tmp_bk->data;
@@ -1068,7 +1068,7 @@ no_check:
 
     int is_dup = 0, first_dup = 0, next_dup = 0;
     int32_t adjust = 0;
-    DBT data, hdr;
+    struct db_dbt data, hdr;
     memset(&hdr, 0, sizeof(hdr));
 
     do {
@@ -1166,7 +1166,7 @@ err:
 /*
  * do actual merging of leaf pages.
  */
-static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, DBT *stop, DB_COMPACT *c_data,
+static int __bam_merge(DBC *dbc, DBC *ndbc, uint32_t factor, struct db_dbt *stop, DB_COMPACT *c_data,
     int *isdonep, int *pgs_donep)
 {
     DB_ASSERT(NULL, dbc != NULL);
@@ -1366,7 +1366,7 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, DB_COMPACT *c_da
     }
 
     BINTERNAL bi;
-    DBT data, hdr;
+    struct db_dbt data, hdr;
     BOVERFLOW bo;
 
 fits:
@@ -1583,7 +1583,7 @@ err:
  * or a cursor initialized to the root of an off page duplicate
  * tree.
  */
-int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *spanp, DB_COMPACT *c_data, int *isdonep)
+int __bam_compact_int( DBC *dbc, struct db_dbt *start, struct db_dbt *stop, uint32_t factor, int *spanp, DB_COMPACT *c_data, int *isdonep)
 {
     BTREE_CURSOR *cp, *ncp;
     struct db *dbp;
@@ -1598,7 +1598,7 @@ int __bam_compact_int( DBC *dbc, DBT *start, DBT *stop, uint32_t factor, int *sp
 #ifdef DEBUG
 #define CTRACE(dbc, location, t, start, f)                                                         \
     do {                                                                                           \
-        DBT __trace; (void)__trace;                                                                \
+        struct db_dbt __trace; (void)__trace;                                                                \
         dbt_set(&__trace, t, strlen(t));                                                         \
         DEBUG_LWRITE(dbc, (dbc)->txn, location, &__trace, start, f)                                \
     } while (0)
@@ -2446,7 +2446,7 @@ out:
  */
 int __bam_compact_opd( DBC *dbc, db_pgno_t root_pgno, PAGE **ppg, uint32_t factor, DB_COMPACT *c_data, int *pgs_donep)
 {
-    DBT start;
+    struct db_dbt start;
     PAGE *dpg;
     int isdone, level, ret, span, t_ret;
     db_pgno_t pgno;

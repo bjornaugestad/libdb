@@ -49,14 +49,14 @@
 #include "pbt_common.h"
 
 /* Exported by libdb; prototypes from src/btree/bt_compare.c. */
-extern size_t __bam_defpfx(struct db *, const DBT *, const DBT *);
-extern int __bam_defcmp(struct db *, const DBT *, const DBT *);
+extern size_t __bam_defpfx(struct db *, const struct db_dbt *, const struct db_dbt *);
+extern int __bam_defcmp(struct db *, const struct db_dbt *, const struct db_dbt *);
 
 #if defined(PBT_HAVE_HEGEL)
 
 #include <string.h>
 
-static uint8_t *draw_dbt(hegel_test_case *tc, DBT *d)
+static uint8_t *draw_dbt(hegel_test_case *tc, struct db_dbt *d)
 {
     size_t len = 0;
     uint8_t *p = hegel_draw_bytes(tc, hegel_binary(0, 64), &len);
@@ -75,7 +75,7 @@ static uint8_t *draw_dbt(hegel_test_case *tc, DBT *d)
  */
 static void prop_bounded(hegel_test_case *tc, void *u)
 {
-    DBT a, b;
+    struct db_dbt a, b;
     uint8_t *pa, *pb;
     size_t pfx, mn, mx;
     (void)u;
@@ -101,7 +101,7 @@ static void prop_bounded(hegel_test_case *tc, void *u)
  */
 static void prop_locates_diff(hegel_test_case *tc, void *u)
 {
-    DBT a, b;
+    struct db_dbt a, b;
     uint8_t *pa, *pb;
     size_t pfx, mn, i, first;
     int differ_in_common;
@@ -135,7 +135,7 @@ static void prop_locates_diff(hegel_test_case *tc, void *u)
 /* P3: prefix length is symmetric in its two arguments. */
 static void prop_symmetric(hegel_test_case *tc, void *u)
 {
-    DBT a, b;
+    struct db_dbt a, b;
     uint8_t *pa, *pb;
     (void)u;
     pa = draw_dbt(tc, &a);
@@ -155,9 +155,9 @@ static void prop_symmetric(hegel_test_case *tc, void *u)
  */
 static void prop_separates(hegel_test_case *tc, void *u)
 {
-    DBT a, b, hi, trunc;
+    struct db_dbt a, b, hi, trunc;
     uint8_t *pa, *pb;
-    const DBT *lo, *big;
+    const struct db_dbt *lo, *big;
     size_t pfx;
     (void)u;
     pa = draw_dbt(tc, &a);

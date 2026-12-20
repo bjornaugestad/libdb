@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
     struct db_mutex_stat *msp;
     DB_TXN *txn;
     DB_TXNREGION *region;
-    DBT key, data;
+    struct db_dbt key, data;
     ENV *env;
     uintmax_t before, after, acq;
     uint32_t i, cache_n;

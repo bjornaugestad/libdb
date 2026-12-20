@@ -9,21 +9,21 @@ extern "C" {
 #endif
 
 int __qam_position(DBC *, db_recno_t *, uint32_t, int *);
-int __qam_pitem(DBC *, QPAGE *, uint32_t, db_recno_t, DBT *);
-int __qam_append(DBC *, DBT *, DBT *);
+int __qam_pitem(DBC *, QPAGE *, uint32_t, db_recno_t, struct db_dbt *);
+int __qam_append(DBC *, struct db_dbt *, struct db_dbt *);
 int __qamc_dup(DBC *, DBC *);
 int __qamc_init(DBC *);
 int __qam_truncate(DBC *, uint32_t *);
-int __qam_delete(DBC *, DBT *, uint32_t);
+int __qam_delete(DBC *, struct db_dbt *, uint32_t);
 int __qam_init_recover(ENV *, DB_DISTAB *);
-int __qam_incfirst_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_mvptr_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_del_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_add_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_delext_print(ENV *, DBT *, struct db_lsn *, db_recops, void *);
+int __qam_incfirst_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_mvptr_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_del_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_add_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_delext_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __qam_init_print(ENV *, DB_DISTAB *);
 int __qam_mswap(ENV *, PAGE *);
-int __qam_pgin_out(ENV *, db_pgno_t, void *, DBT *);
+int __qam_pgin_out(ENV *, db_pgno_t, void *, struct db_dbt *);
 int __qam_fprobe(DBC *, db_pgno_t, void *, qam_probe_mode, DB_CACHE_PRIORITY, uint32_t);
 int __qam_extent_maxpage(struct db *, db_pgno_t *);
 int __qam_fclose(struct db *, db_pgno_t);
@@ -48,11 +48,11 @@ int __qam_open(struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, db_pgno_t,
 int __qam_set_ext_data(struct db *, const char *);
 int __qam_metachk(struct db *, const char *, QMETA *);
 int __qam_new_file(struct db *, DB_THREAD_INFO *, DB_TXN *, DB_FH *, const char *);
-int __qam_incfirst_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_mvptr_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_del_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_delext_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
-int __qam_add_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
+int __qam_incfirst_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_mvptr_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_del_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_delext_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
+int __qam_add_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __qam_stat(DBC *, void *, uint32_t);
 int __qam_stat_print(DBC *, uint32_t);
 int __db_no_queue_am(ENV *);

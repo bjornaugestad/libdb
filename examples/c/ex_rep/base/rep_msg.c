@@ -46,7 +46,7 @@ hm_loop(args)
 {
     DB_ENV *dbenv;
     struct db_lsn permlsn;
-    DBT rec, control;
+    struct db_dbt rec, control;
     APP_DATA *app;
     const char *c, *home, *progname;
     elect_args *ea;
@@ -75,8 +75,8 @@ hm_loop(args)
     free(ha);
     app = dbenv->app_private;
 
-    memset(&rec, 0, sizeof(DBT));
-    memset(&control, 0, sizeof(DBT));
+    memset(&rec, 0, sizeof(struct db_dbt));
+    memset(&control, 0, sizeof(struct db_dbt));
 
     for (ret = 0; ret == 0;) {
         if ((ret = get_next_message(fd, &rec, &control)) != 0) {

@@ -63,10 +63,10 @@ static int __seq_get(DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
 static int __seq_get_cachesize(DB_SEQUENCE *, int32_t *);
 static int __seq_get_db(DB_SEQUENCE *, struct db **);
 static int __seq_get_flags(DB_SEQUENCE *, uint32_t *);
-static int __seq_get_key(DB_SEQUENCE *, DBT *);
+static int __seq_get_key(DB_SEQUENCE *, struct db_dbt *);
 static int __seq_get_range(DB_SEQUENCE *, db_seq_t *, db_seq_t *);
 static int __seq_initial_value(DB_SEQUENCE *, db_seq_t);
-static int __seq_open_pp(DB_SEQUENCE *, DB_TXN *, DBT *, uint32_t);
+static int __seq_open_pp(DB_SEQUENCE *, DB_TXN *, struct db_dbt *, uint32_t);
 static int __seq_remove(DB_SEQUENCE *, DB_TXN *, uint32_t);
 static int __seq_set_cachesize(DB_SEQUENCE *, int32_t);
 static int __seq_set_flags(DB_SEQUENCE *, uint32_t);
@@ -136,7 +136,7 @@ int db_sequence_create(DB_SEQUENCE **seqp, struct db *dbp, uint32_t flags)
  *	DB_SEQUENCE->open method.
  *
  */
-static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flags)
+static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, struct db_dbt *keyp, uint32_t flags)
 {
     struct db *dbp;
     DB_SEQ_RECORD *rp;
@@ -198,7 +198,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
             goto err;
     }
 
-    memset(&seq->seq_data, 0, sizeof(DBT));
+    memset(&seq->seq_data, 0, sizeof(struct db_dbt));
     if (env_isset_flags(env, ENV_LITTLEENDIAN)) {
         seq->seq_data.data = &seq->seq_record;
         seq->seq_data.flags = DB_DBT_USERMEM;
@@ -216,7 +216,7 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, DBT *keyp, uint32_t flag
     if (ret != 0)
         goto err;
 
-    memset(&seq->seq_key, 0, sizeof(DBT));
+    memset(&seq->seq_key, 0, sizeof(struct db_dbt));
     ret = __os_malloc(env, keyp->size, &seq->seq_key.data);
     if (ret != 0)
         goto err;
@@ -492,7 +492,7 @@ static int __seq_set_range(DB_SEQUENCE *seq, db_seq_t min, db_seq_t max)
 static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32_t delta,
     uint32_t flags)
 {
-    DBT *data, ldata;
+    struct db_dbt *data, ldata;
     DB_SEQ_RECORD *rp;
     int32_t adjust;
     int ret, txn_local, need_mutex;
@@ -741,7 +741,7 @@ static int __seq_get_db(DB_SEQUENCE *seq, struct db **dbpp)
 /*
  *	Accessor for key passed into DB_SEQUENCE->open call
  */
-static int __seq_get_key(DB_SEQUENCE *seq, DBT *key)
+static int __seq_get_key(DB_SEQUENCE *seq, struct db_dbt *key)
 {
     SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_key");
 

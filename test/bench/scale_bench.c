@@ -49,7 +49,7 @@ static double now_sec(void)
     return ts.tv_sec + ts.tv_nsec / 1e9;
 }
 
-static void fill_key(DBT *k, uint32_t *kb, uint32_t v)
+static void fill_key(struct db_dbt *k, uint32_t *kb, uint32_t v)
 {
     *kb = v;
     memset(k, 0, sizeof(*k));
@@ -68,7 +68,7 @@ static void *worker(void *a)
     targ_t *t = a;
     struct db *mydb = (g_workload == W_SEPDB) ? g_dbs[t->tid] : db;
     DB_TXN *txn = NULL;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t kb, vbuf[32];
     char wbuf[100];
     int ret;
@@ -171,7 +171,7 @@ static void run(int nthreads, double secs)
 
 int main(int argc, char **argv)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t kb, i;
     char vbuf[100];
     int ret, ai;

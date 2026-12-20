@@ -36,7 +36,7 @@ int
 input_load(input_fmt ifmt_arg, unsigned long version_arg)
 {
     getline_status gtl_status;
-    DBT key, data;
+    struct db_dbt key, data;
     DBC *cursor;
     uint32_t field_count, primary_key, *put_line;
     size_t input_len, len, put_len;

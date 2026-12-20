@@ -82,7 +82,7 @@ __log_printf(ENV *env, DB_TXN *txnid, const char *fmt, ...)
  */
 static int __log_printf_int(ENV *env, DB_TXN *txnid, const char *fmt, va_list ap)
 {
-    DBT opdbt, msgdbt;
+    struct db_dbt opdbt, msgdbt;
     struct db_lsn lsn;
     char __logbuf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 

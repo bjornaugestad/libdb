@@ -56,7 +56,7 @@ uint8_t *buf;
 
 int __qam_append(dbc, key, data)
 DBC *dbc;
-DBT *key, *data;
+struct db_dbt *key, *data;
 {
     return (__db_no_queue_am(dbc->env));
 }
@@ -157,7 +157,7 @@ int __qam_pgin_out(env, pg, pp, cookie)
 ENV *env;
 db_pgno_t pg;
 void *pp;
-DBT *cookie;
+struct db_dbt *cookie;
 {
     return (__db_no_queue_am(env));
 }

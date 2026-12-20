@@ -248,7 +248,7 @@ static int __qam_init_meta(struct db *dbp, QMETA *meta)
  */
 int __qam_new_file(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DB_FH *fhp, const char *name)
 {
-    DBT pdbt;
+    struct db_dbt pdbt;
     DB_MPOOLFILE *mpf;
     DB_PGINFO pginfo;
     ENV *env;

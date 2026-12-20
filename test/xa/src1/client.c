@@ -43,7 +43,7 @@ int usage(void);
 int main(int argc, char *argv[])
 {
     struct db *dbp2;
-    DBT key, data;
+    struct db_dbt key, data;
     FBFR *buf, *replyBuf;
     HDbRec rec;
     TPINIT *initBuf;

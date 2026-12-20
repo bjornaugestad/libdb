@@ -23,7 +23,7 @@ int main(int, char *[]);
 int lsn_arg(char *, struct db_lsn *);
 int usage(void);
 int version_check(void);
-int db_log_verify_app_record(DB_ENV *, DBT *, struct db_lsn *, db_recops);
+int db_log_verify_app_record(DB_ENV *, struct db_dbt *, struct db_lsn *, db_recops);
 const char *progname;
 
 int main(argc, argv)
@@ -250,7 +250,7 @@ int version_check()
  */
 int db_log_verify_app_record(dbenv, dbt, lsnp, op)
 DB_ENV *dbenv;
-DBT *dbt;
+struct db_dbt *dbt;
 struct db_lsn *lsnp;
 db_recops op;
 {

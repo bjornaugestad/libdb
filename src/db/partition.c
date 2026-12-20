@@ -37,8 +37,8 @@ static char *Alloc_err = DB_STR_A("0644", "Partition open failed to allocate %d 
  */
 struct key_sort {
     struct db *dbp;
-    DBT *key;
-    int (*compare)(struct db *, const DBT *, const DBT *);
+    struct db_dbt *key;
+    int (*compare)(struct db *, const struct db_dbt *, const struct db_dbt *);
 };
 
 /*
@@ -63,11 +63,11 @@ struct key_sort {
 /*
  * Search for the correct partition.
  */
-static inline void __part_search( struct db *dbp, DB_PARTITION *part, DBT *key, uint32_t *part_idp)
+static inline void __part_search( struct db *dbp, DB_PARTITION *part, struct db_dbt *key, uint32_t *part_idp)
 {
     db_indx_t base, indx, limit;
     int cmp;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
 
     DB_ASSERT(dbp->env, part->nparts != 0);
 
@@ -129,7 +129,7 @@ int __partition_init( struct db *dbp, uint32_t flags)
  * This routine must be called prior to creating the database.
  */
 
-int __partition_set(struct db *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(struct db *, DBT *key))
+int __partition_set(struct db *dbp, uint32_t parts, struct db_dbt *keys, uint32_t (*callback)(struct db *, struct db_dbt *key))
 {
     DB_PARTITION *part;
     int ret;
@@ -243,12 +243,12 @@ static int __part_key_cmp(const void *a, const void *b)
 static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, uint32_t flags)
 {
     BTREE *t;
-    DBT data = { 0 }, key = { 0 }, *keys, *kp;
+    struct db_dbt data = { 0 }, key = { 0 }, *keys, *kp;
     uint32_t ds, j;
     void *dd;
     struct key_sort *ks = NULL;
     int have_keys, ret;
-    int (*compare)(struct db *, const DBT *, const DBT *);
+    int (*compare)(struct db *, const struct db_dbt *, const struct db_dbt *);
     void *dp;
 
     struct db *dbp = dbc->dbp;
@@ -315,7 +315,7 @@ done:
          * is not enough space __dbc_get will return how much
          * is needed and we realloc.
          */
-        ret = __os_malloc(env, meta->pagesize + (sizeof(DBT) * part->nparts), &part->data);
+        ret = __os_malloc(env, meta->pagesize + (sizeof(struct db_dbt) * part->nparts), &part->data);
         if (ret !=
             0) {
             __db_errx(env, Alloc_err, meta->pagesize);
@@ -328,7 +328,7 @@ done:
         data.flags = DB_DBT_USERMEM;
 again:
         if ((ret = __dbc_get(dbc, &key, &data, DB_FIRST | DB_MULTIPLE_KEY)) == DB_BUFFER_SMALL) {
-            ret = __os_realloc(env, data.size + (sizeof(DBT) * part->nparts), &part->data);
+            ret = __os_realloc(env, data.size + (sizeof(struct db_dbt) * part->nparts), &part->data);
             if (ret !=
                 0)
                 goto err;
@@ -358,7 +358,7 @@ again:
                 qsort(ks, (size_t)part->nparts - 1, sizeof(struct key_sort), __part_key_cmp);
             }
             dp = db_multiple_init(&data);
-            part->keys = (DBT *)((uint8_t *)part->data + data.size);
+            part->keys = (struct db_dbt *)((uint8_t *)part->data + data.size);
             j = 0;
             for (kp = part->keys; kp < &part->keys[part->nparts]; kp++, j++) {
                 db_multiple_key_next(&dp, &data, &kp->data, &kp->size, &dd, &ds);
@@ -605,7 +605,7 @@ err:
 /*
  *	Get the partition callback function.
  */
-int __partition_get_callback(struct db *dbp, uint32_t *parts, uint32_t (**callback)(struct db *, DBT *key))
+int __partition_get_callback(struct db *dbp, uint32_t *parts, uint32_t (**callback)(struct db *, struct db_dbt *key))
 {
 
     DB_PARTITION *part = dbp->p_internal;
@@ -623,7 +623,7 @@ int __partition_get_callback(struct db *dbp, uint32_t *parts, uint32_t (**callba
 /*
  *	Get partition keys.
  */
-int __partition_get_keys(struct db *dbp, uint32_t *parts, DBT **keys)
+int __partition_get_keys(struct db *dbp, uint32_t *parts, struct db_dbt **keys)
 {
 
     DB_PARTITION *part = dbp->p_internal;
@@ -731,7 +731,7 @@ static int __partc_destroy(DBC *dbc)
 /*
  *	cursor get opeartion on a partitioned database.
  */
-static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+static int __partc_get_pp(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ignore_lease, ret;
@@ -767,7 +767,7 @@ static int __partc_get_pp(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 /*
  *	cursor put opeartion on a partitioned cursor.
  */
-static int __partc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __partc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
     DBC *new_dbc;
     int ret;
@@ -882,7 +882,7 @@ int __partc_init( DBC *dbc)
 /*
  *	cursor get opeartion on a partitioned database.
  */
-int __partc_get( DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __partc_get( DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     int ret, retry, search;
 
@@ -1203,7 +1203,7 @@ int __part_truncate( DBC *dbc, uint32_t *countp)
 /*
  * compact a partitioned database.
  */
-int __part_compact( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop, DB_COMPACT *c_data, uint32_t flags, DBT *end)
+int __part_compact( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop, DB_COMPACT *c_data, uint32_t flags, struct db_dbt *end)
 {
     uint32_t i;
 
@@ -1280,7 +1280,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
 /*
  *	Return proportion of keys relative to given key.
  */
-int __part_key_range( DBC *dbc, DBT *dbt, DB_KEY_RANGE *kp, uint32_t flags)
+int __part_key_range( DBC *dbc, struct db_dbt *dbt, DB_KEY_RANGE *kp, uint32_t flags)
 {
     DBC *new_dbc;
     PAGE *h;
@@ -1546,7 +1546,7 @@ int __part_verify( struct db *dbp, VRFY_DBINFO *vdp, const char *fname, void *ha
     BINTERNAL *lp, *rp;
     struct db **pdbp;
     DB_PARTITION *part;
-    DBT *key;
+    struct db_dbt *key;
     uint32_t i;
     int ret, t_ret;
 
@@ -1672,7 +1672,7 @@ int __db_no_partition(ENV *env)
  * This routine must be called prior to creating the database.
  */
 
-int __partition_set( struct db *dbp, uint32_t parts, DBT *keys, uint32_t (*callback)(struct db *, DBT *key))
+int __partition_set( struct db *dbp, uint32_t parts, struct db_dbt *keys, uint32_t (*callback)(struct db *, struct db_dbt *key))
 {
     return (__db_no_partition(dbp->env));
 }
@@ -1681,7 +1681,7 @@ int __partition_set( struct db *dbp, uint32_t parts, DBT *keys, uint32_t (*callb
  *	Set the partition callback function.  This routine must be called
  * prior to opening a partition database that requires a function.
  */
-int __partition_get_callback(struct db *dbp, uint32_t *parts, uint32_t (**callback)(struct db *, DBT *key))
+int __partition_get_callback(struct db *dbp, uint32_t *parts, uint32_t (**callback)(struct db *, struct db_dbt *key))
 {
     return (__db_no_partition(dbp->env));
 }
@@ -1697,7 +1697,7 @@ int __partition_get_dirs(struct db *dbp, const char ***dirpp)
 /*
  *	Get partition keys.
  */
-int __partition_get_keys( struct db *dbp, uint32_t *parts, DBT **keys)
+int __partition_get_keys( struct db *dbp, uint32_t *parts, struct db_dbt **keys)
 {
     return (__db_no_partition(dbp->env));
 }

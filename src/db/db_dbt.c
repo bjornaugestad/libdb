@@ -11,20 +11,20 @@
 
 #include "dbinc/db_dbt.h"
 
-void dbt_set(DBT *dbt, const void *data, size_t size)
+void dbt_set(struct db_dbt *dbt, const void *data, size_t size)
 {
     dbt->data = (void *)data;
     dbt->size = (uint32_t)size;
 }
 
-void dbt_init(DBT *dbt, const void *data, size_t size)
+void dbt_init(struct db_dbt *dbt, const void *data, size_t size)
 {
     memset(dbt, 0, sizeof(*dbt));
     dbt_set(dbt, data, size);
 }
 
 /* Free the callback-allocated buffer, if necessary. */
-void dbt_free_if_needed(DBT *dbt)
+void dbt_free_if_needed(struct db_dbt *dbt)
 {
     if ((dbt->flags & DB_DBT_APPMALLOC) != 0) {
         free(dbt->data);
@@ -35,7 +35,7 @@ void dbt_free_if_needed(DBT *dbt)
 /*
  *	Free a copy of the user's data, if necessary.
  */
-void __dbt_userfree(DBT *key, DBT *pkey, DBT *data)
+void __dbt_userfree(struct db_dbt *key, struct db_dbt *pkey, struct db_dbt *data)
 {
     if (key != NULL && (key->flags & DB_DBT_USERCOPY) && key->data != NULL) {
         free(key->data);
@@ -70,14 +70,14 @@ static void bulk_write_word(uint8_t *p, uint32_t value)
     memcpy(p, &value, sizeof(value));
 }
 
-void *db_multiple_init(const DBT *dbt)
+void *db_multiple_init(const struct db_dbt *dbt)
 {
     if (dbt->data == NULL || dbt->ulen < sizeof(uint32_t))
         return NULL;
     return (uint8_t *)dbt->data + dbt->ulen - sizeof(uint32_t);
 }
 
-void db_multiple_next(void **pointer, const DBT *dbt, void **data, uint32_t *len)
+void db_multiple_next(void **pointer, const struct db_dbt *dbt, void **data, uint32_t *len)
 {
     uint8_t *p = *pointer;
 
@@ -95,7 +95,7 @@ void db_multiple_next(void **pointer, const DBT *dbt, void **data, uint32_t *len
     *pointer = p - 2 * sizeof(uint32_t);
 }
 
-void db_multiple_key_next(void **pointer, const DBT *dbt, void **key,
+void db_multiple_key_next(void **pointer, const struct db_dbt *dbt, void **key,
     uint32_t *keylen, void **data, uint32_t *datalen)
 {
     uint8_t *p = *pointer;
@@ -114,7 +114,7 @@ void db_multiple_key_next(void **pointer, const DBT *dbt, void **key,
     *pointer = p - 4 * sizeof(uint32_t);
 }
 
-void db_multiple_recno_next(void **pointer, const DBT *dbt, db_recno_t *recno,
+void db_multiple_recno_next(void **pointer, const struct db_dbt *dbt, db_recno_t *recno,
     void **data, uint32_t *len)
 {
     uint8_t *p = *pointer;
@@ -133,7 +133,7 @@ void db_multiple_recno_next(void **pointer, const DBT *dbt, db_recno_t *recno,
     *pointer = p - 3 * sizeof(uint32_t);
 }
 
-static void *bulk_write_init(DBT *dbt, uint32_t terminator)
+static void *bulk_write_init(struct db_dbt *dbt, uint32_t terminator)
 {
     uint8_t *p = db_multiple_init(dbt);
     dbt->flags |= DB_DBT_BULK;
@@ -142,12 +142,12 @@ static void *bulk_write_init(DBT *dbt, uint32_t terminator)
     return p;
 }
 
-void *db_multiple_write_init(DBT *dbt)
+void *db_multiple_write_init(struct db_dbt *dbt)
 {
     return bulk_write_init(dbt, UINT32_MAX);
 }
 
-void *db_multiple_recno_write_init(DBT *dbt)
+void *db_multiple_recno_write_init(struct db_dbt *dbt)
 {
     return bulk_write_init(dbt, 0);
 }
@@ -156,7 +156,7 @@ void *db_multiple_recno_write_init(DBT *dbt)
  * Find room for metadata, two payloads (one may be empty), and the
  * new terminator. On failure the cursor and buffer remain unchanged.
  */
-static bool bulk_reserve_space(const void *pointer, const DBT *dbt,
+static bool bulk_reserve_space(const void *pointer, const struct db_dbt *dbt,
     size_t words, size_t keylen, size_t datalen, uint32_t *off)
 {
     if (pointer == NULL)
@@ -186,7 +186,7 @@ static bool bulk_reserve_space(const void *pointer, const DBT *dbt,
     return true;
 }
 
-void db_multiple_reserve_next(void **pointer, DBT *dbt, void **data, size_t len)
+void db_multiple_reserve_next(void **pointer, struct db_dbt *dbt, void **data, size_t len)
 {
     uint32_t off;
     *data = NULL;
@@ -202,7 +202,7 @@ void db_multiple_reserve_next(void **pointer, DBT *dbt, void **data, size_t len)
     *pointer = p;
 }
 
-void db_multiple_write_next(void **pointer, DBT *dbt, const void *data, size_t len)
+void db_multiple_write_next(void **pointer, struct db_dbt *dbt, const void *data, size_t len)
 {
     void *dest;
     db_multiple_reserve_next(pointer, dbt, &dest, len);
@@ -212,7 +212,7 @@ void db_multiple_write_next(void **pointer, DBT *dbt, const void *data, size_t l
         memcpy(dest, data, len);
 }
 
-void db_multiple_key_reserve_next(void **pointer, DBT *dbt, void **key,
+void db_multiple_key_reserve_next(void **pointer, struct db_dbt *dbt, void **key,
     size_t keylen, void **data, size_t datalen)
 {
     uint32_t off;
@@ -234,7 +234,7 @@ void db_multiple_key_reserve_next(void **pointer, DBT *dbt, void **key,
     *pointer = p;
 }
 
-void db_multiple_key_write_next(void **pointer, DBT *dbt, const void *key,
+void db_multiple_key_write_next(void **pointer, struct db_dbt *dbt, const void *key,
     size_t keylen, const void *data, size_t datalen)
 {
     void *destkey, *destdata;
@@ -249,7 +249,7 @@ void db_multiple_key_write_next(void **pointer, DBT *dbt, const void *key,
         memcpy(destdata, data, datalen);
 }
 
-void db_multiple_recno_reserve_next(void **pointer, DBT *dbt, db_recno_t recno,
+void db_multiple_recno_reserve_next(void **pointer, struct db_dbt *dbt, db_recno_t recno,
     void **data, size_t len)
 {
     uint32_t off;
@@ -267,7 +267,7 @@ void db_multiple_recno_reserve_next(void **pointer, DBT *dbt, db_recno_t recno,
     *pointer = p;
 }
 
-void db_multiple_recno_write_next(void **pointer, DBT *dbt, db_recno_t recno,
+void db_multiple_recno_write_next(void **pointer, struct db_dbt *dbt, db_recno_t recno,
     const void *data, size_t len)
 {
     void *dest;

@@ -60,7 +60,7 @@
 /*
  *	Primary page-swap routine.
  */
-int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
+int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, struct db_dbt *cookie)
 {
     struct db dummydb, *dbp;
     struct db_lsn not_used;
@@ -71,7 +71,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
      * The pgin/pgout cookie carries the DB_PGINFO the swap needs.  If a
      * file was registered for page-in but its cookie was never set (e.g.
      * an allocation failed while opening the file), __memp_get_pgcookie
-     * hands back an empty DBT.  A page swap cannot proceed without the
+     * hands back an empty struct db_dbt.  A page swap cannot proceed without the
      * page size and flags, so treat a missing/short cookie as an error
      * rather than dereferencing past it.
      */
@@ -212,7 +212,7 @@ int __db_pgin(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
 /*
  *	Primary page-swap routine.
  */
-int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, DBT *cookie)
+int __db_pgout(DB_ENV *dbenv, db_pgno_t pg, void *pp, struct db_dbt *cookie)
 {
     struct db dummydb, *dbp;
 
@@ -648,7 +648,7 @@ out:
  *	where the page may be split into separate header and data parts.  In
  *	that case, pdata is not NULL we reconsitute
  */
-int __db_pageswap(ENV *env, struct db *dbp, void *pp, size_t len, DBT *pdata, int pgin)
+int __db_pageswap(ENV *env, struct db *dbp, void *pp, size_t len, struct db_dbt *pdata, int pgin)
 {
     db_pgno_t pg;
     size_t pgsize;

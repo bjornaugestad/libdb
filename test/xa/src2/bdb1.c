@@ -60,7 +60,7 @@ TPSVCINFO *rqst;
 {
     long rcvlen;
     int ret, i;
-    DBT key, data;
+    struct db_dbt key, data;
     size_t len;
     int ch;
     char *p, *t, buf[1024];
@@ -70,8 +70,8 @@ TPSVCINFO *rqst;
 
     for (i = 0; i < times; i++) {
         /* Insert random records into the db1*/
-        memset(&key, 0, sizeof(DBT));
-        memset(&data, 0, sizeof(DBT));
+        memset(&key, 0, sizeof(struct db_dbt));
+        memset(&data, 0, sizeof(struct db_dbt));
         sprintf(buf, "%ld %ld", random(), seq++);
 
         len = strlen(buf);
@@ -148,7 +148,7 @@ int CURSOR(rqst)
 TPSVCINFO *rqst;
 {
     int ret, count;
-    DBT key, value;
+    struct db_dbt key, value;
     DBC *cursorp;
     struct db *dbp = dbs[0];
 
@@ -161,9 +161,9 @@ TPSVCINFO *rqst;
         tpreturn(TPFAIL, 0, rqst->data, 0L, 0);
     }
 
-    /* Get the key DBT used for the database read */
-    memset(&key, 0, sizeof(DBT));
-    memset(&value, 0, sizeof(DBT));
+    /* Get the key struct db_dbt used for the database read */
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&value, 0, sizeof(struct db_dbt));
     do {
         ret = cursorp->c_get(cursorp, &key, &value, DB_NEXT);
         switch (ret) {

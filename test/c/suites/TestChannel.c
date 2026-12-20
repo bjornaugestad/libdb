@@ -41,7 +41,7 @@ struct channel_test_globals {
 
 struct report {
     int dbt_count;
-    DBT dbt[MAX_SEGS];
+    struct db_dbt dbt[MAX_SEGS];
 
     int msg_count;
     char *msg[MAX_MSGS];
@@ -71,7 +71,7 @@ struct msginfo {
 typedef int (*PRED)(void *);
 
 static int await_condition(PRED, void *, long);
-static int check_dbt_string(DBT *, const char *);
+static int check_dbt_string(struct db_dbt *, const char *);
 static void clear_rpt(DB_ENV *);
 static void clear_rpt_int(struct report *);
 static int env_done(void *);
@@ -79,16 +79,16 @@ static struct report *get_rpt(const DB_ENV *);
 static int fortify(DB_ENV *, struct channel_test_globals *);
 static int get_avail_ports(unsigned int *, int);
 static int has_msgs(void *);
-static void msg_disp(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
-static void msg_disp2(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
-static void msg_disp3(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
-static void msg_disp4(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
-static void msg_disp5(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
+static void msg_disp(DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t);
+static void msg_disp2(DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t);
+static void msg_disp3(DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t);
+static void msg_disp4(DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t);
+static void msg_disp5(DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t);
 static int mystrcmp(char *, const char *);
 static void notify(DB_ENV *, uint32_t, void *);
 static int is_started(void *);
 static void td(DB_ENV *);
-static void test_data_init(DBT *, char *);
+static void test_data_init(struct db_dbt *, char *);
 static void test_zeroes(DB_CHANNEL *, DB_ENV *, CuTest *);
 static int two_done(void *);
 
@@ -348,7 +348,7 @@ static void test_bulk_buffers(CuTest *ct)
 {
     /* Intentionally misalign the bulk metadata as well as the data. */
     _Alignas(uint32_t) uint8_t buffer[65];
-    DBT bulk = {0};
+    struct db_dbt bulk = {0};
     bulk.data = buffer + 1;
     bulk.ulen = sizeof(buffer) - 1;
 
@@ -440,7 +440,7 @@ int TestChannelFeature(CuTest *ct)
     DB_ENV *dbenv1, *dbenv2, *dbenv3;
     DB_CHANNEL *ch;
     DB_SITE *dbsite;
-    DBT dbt, rdbts[10], resp;
+    struct db_dbt dbt, rdbts[10], resp;
     struct channel_test_globals *g;
     struct report *rpt;
     struct reports rpts;
@@ -832,7 +832,7 @@ static int two_done(void *ctx)
 }
 
 /* return 1 ("true") for a match, 0 ("false") otherwise */
-static int check_dbt_string(DBT *dbt, const char *s)
+static int check_dbt_string(struct db_dbt *dbt, const char *s)
 {
     if (dbt->size != strlen(s))
         return 0;
@@ -881,11 +881,11 @@ static void notify(DB_ENV *dbenv, uint32_t event, void *unused __attribute__((un
     }
 }
 
-static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
+static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
-    DBT answer, mult[3];
+    struct db_dbt answer, mult[3];
     char *p;
     size_t sz;
     uint32_t i;
@@ -950,11 +950,11 @@ static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg,
     rpt->done = 1;
 }
 
-static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
+static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
-    DBT answer;
+    struct db_dbt answer;
     const char *p;
     char buf[100];
     size_t sz;
@@ -987,10 +987,10 @@ static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
 }
 
 /* Test async replies to (async) messages. */
-static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags)
+static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint32_t nseg, uint32_t flags)
 {
     struct report *rpt = get_rpt(dbenv);
-    DBT answer;
+    struct db_dbt answer;
     size_t sz;
     uint32_t i;
 
@@ -1025,7 +1025,7 @@ static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
     rpt->ret = ret;
     rpt->done = 1;
 }
-static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), DBT *request, uint32_t nseg, uint32_t flags)
+static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), struct db_dbt *request, uint32_t nseg, uint32_t flags)
 {
     struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
     size_t sz;
@@ -1050,10 +1050,10 @@ static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), DBT
     rpt->done = 1;
 }
 
-static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg, uint32_t flags __attribute__((unused)))
+static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint32_t nseg, uint32_t flags __attribute__((unused)))
 {
     struct report *rpt = get_rpt(dbenv);
-    DBT answer;
+    struct db_dbt answer;
     uint8_t buf[100];
     int ret;
 
@@ -1075,7 +1075,7 @@ static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, DBT *request, uint32_t nseg
     rpt->done = 1;
 }
 
-static void test_data_init(DBT *dbt, char *data)
+static void test_data_init(struct db_dbt *dbt, char *data)
 {
     memset(dbt, 0, sizeof(*dbt));
     dbt->data = data;
@@ -1087,8 +1087,8 @@ static void test_zeroes(
     DB_ENV *dest, /* destination env handle */
     CuTest *ct)
 {
-    DBT resp;
-    DBT rdbts[6];
+    struct db_dbt resp;
+    struct db_dbt rdbts[6];
     struct report *rpt;
     void *pointer, *vp;
     uint32_t sz;

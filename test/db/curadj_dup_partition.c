@@ -84,7 +84,7 @@ int main(int argc, char *argv[])
 {
     struct db *db;
     DBC *parked, *other;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_ENV *env;
     int i, ret;
     char vbuf[64];

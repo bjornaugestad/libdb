@@ -16,7 +16,7 @@
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
  */
-int __heap_pgin(struct db *dbp, db_pgno_t pg, void *pp, DBT * cookie)
+int __heap_pgin(struct db *dbp, db_pgno_t pg, void *pp, struct db_dbt * cookie)
 {
 
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;
@@ -32,7 +32,7 @@ int __heap_pgin(struct db *dbp, db_pgno_t pg, void *pp, DBT * cookie)
  *	Convert host-specific page layout from the host-independent format
  *	stored on disk.
  */
-int __heap_pgout(struct db *dbp, db_pgno_t pg, void *pp, DBT * cookie)
+int __heap_pgout(struct db *dbp, db_pgno_t pg, void *pp, struct db_dbt * cookie)
 {
 
     DB_PGINFO *pginfo = (DB_PGINFO *)cookie->data;

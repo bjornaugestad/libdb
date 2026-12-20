@@ -119,7 +119,7 @@ typedef struct dbtcl_info {
         DB_COMPACT *c_data; /* For I_DB. */
         db_mutex_t mutex;   /* Protects event_info (I_ENV). */
     } und2;
-    DBT i_lockobj;
+    struct db_dbt i_lockobj;
     FILE *i_err;
     char *i_errpfx;
     FILE *i_msg;

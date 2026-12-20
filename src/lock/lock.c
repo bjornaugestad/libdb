@@ -25,8 +25,8 @@
 #endif
 
 static int __lock_freelock __P((DB_LOCKTAB *, struct __db_lock *, DB_LOCKER *, uint32_t));
-static int __lock_getobj(DB_LOCKTAB *, const DBT *, uint32_t, int, DB_LOCKOBJ **);
-static int __lock_get_api __P((ENV *, uint32_t, uint32_t, const DBT *, db_lockmode_t, DB_LOCK *));
+static int __lock_getobj(DB_LOCKTAB *, const struct db_dbt *, uint32_t, int, DB_LOCKOBJ **);
+static int __lock_get_api __P((ENV *, uint32_t, uint32_t, const struct db_dbt *, db_lockmode_t, DB_LOCK *));
 static int __lock_inherit_locks __P((DB_LOCKTAB *, DB_LOCKER *, uint32_t));
 static int __lock_same_family(DB_LOCKTAB *, DB_LOCKER *, DB_LOCKER *);
 static int __lock_put_internal __P((DB_LOCKTAB *, struct __db_lock *, uint32_t, uint32_t));
@@ -441,7 +441,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
     struct __db_lock *lp, *next_lock;
     DB_LOCK lock;
     DB_LOCKOBJ *sh_obj;
-    DBT *objlist, *np;
+    struct db_dbt *objlist, *np;
     uint32_t ndx, nobj;
     int did_abort, i, ret, run_dd, upgrade, writes;
 
@@ -523,12 +523,12 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
                     SH_LIST_FOREACH(lp, &sh_locker->heldby, locker_links, __db_lock)
                 if (lock_is_write(lp->mode))
                     nobj++;
-                objlist->size = nobj * sizeof(DBT);
+                objlist->size = nobj * sizeof(struct db_dbt);
                 ret = __os_malloc(env, objlist->size, &objlist->data);
                 if (ret != 0)
                     goto up_done;
                 memset(objlist->data, 0, objlist->size);
-                np = (DBT *)objlist->data;
+                np = (struct db_dbt *)objlist->data;
             } else
                 np = NULL;
 
@@ -622,7 +622,7 @@ int __lock_vec(ENV *env, DB_LOCKER *sh_locker, uint32_t flags, DB_LOCKREQ *list,
              * read uninitialized slots.
              */
             if (objlist != NULL) {
-                nobj = (uint32_t)(np - (DBT *)objlist->data);
+                nobj = (uint32_t)(np - (struct db_dbt *)objlist->data);
                 ret = __lock_fix_list(env, objlist, nobj);
                 if (ret != 0)
                     goto up_done;
@@ -758,7 +758,7 @@ up_done:
 /*
  *	ENV->lock_get pre/post processing.
  */
-int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_lockmode_t lock_mode,
+int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, struct db_dbt *obj, db_lockmode_t lock_mode,
     DB_LOCK *lock)
 {
     DB_THREAD_INFO *ip;
@@ -787,7 +787,7 @@ int __lock_get_pp(DB_ENV *dbenv, uint32_t locker, uint32_t flags, DBT *obj, db_l
     return ret;
 }
 
-static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const DBT *obj,
+static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const struct db_dbt *obj,
     db_lockmode_t lock_mode, DB_LOCK *lock)
 {
     DB_LOCKER *sh_locker;
@@ -808,7 +808,7 @@ static int __lock_get_api(ENV *env, uint32_t locker, uint32_t flags, const DBT *
 /*
  *	ENV->lock_get.
  */
-int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const DBT *obj, db_lockmode_t lock_mode,
+int __lock_get(ENV *env, DB_LOCKER *locker, uint32_t flags, const struct db_dbt *obj, db_lockmode_t lock_mode,
     DB_LOCK *lock)
 {
 
@@ -1019,7 +1019,7 @@ static int __lock_si_rconflict(ENV *env, DB_LOCKER *sh_locker, DB_LOCKOBJ *sh_ob
  *	All the work for lock_get (and for the GET option of lock_vec) is done
  *	inside of lock_get_internal.
  */
-int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, const DBT *obj,
+int __lock_get_internal(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t flags, const struct db_dbt *obj,
     db_lockmode_t lock_mode, db_timeout_t timeout, DB_LOCK *lock)
 {
     struct __db_lock *newl, *lp, *sireadlp, *next_lock;
@@ -1164,9 +1164,9 @@ again:
 
 #ifdef HAVE_STATISTICS
     if (flags_isset(flags, DB_LOCK_UPGRADE))
-        STAT_INC_VERB(env, lock, upgrade, lt->obj_stat[ndx].st_nupgrade, (DBT *)obj, sh_locker->id);
+        STAT_INC_VERB(env, lock, upgrade, lt->obj_stat[ndx].st_nupgrade, (struct db_dbt *)obj, sh_locker->id);
     else if (!flags_isset(flags, DB_LOCK_SWITCH | DB_LOCK_CHECK))
-        STAT_INC_VERB(env, lock, request, lt->obj_stat[ndx].st_nrequests, (DBT *)obj,
+        STAT_INC_VERB(env, lock, request, lt->obj_stat[ndx].st_nrequests, (struct db_dbt *)obj,
                       sh_locker->id);
 #endif
 
@@ -1418,7 +1418,7 @@ again:
     case SECOND:
         if (flags_isset(flags, DB_LOCK_NOWAIT) && lock_mode != DB_LOCK_WAIT) {
             ret = DB_LOCK_NOTGRANTED;
-            STAT_INC_VERB(env, lock, nowait_notgranted, region->stat.st_lock_nowait, (DBT *)obj,
+            STAT_INC_VERB(env, lock, nowait_notgranted, region->stat.st_lock_nowait, (struct db_dbt *)obj,
                           sh_locker->id);
             goto err;
         }
@@ -1695,9 +1695,9 @@ expired:
                 goto err;
 #ifdef HAVE_STATISTICS
             if (timespec_cmp(&sh_locker->lk_expire, &sh_locker->tx_expire) == 0)
-                STAT_INC(env, lock, txntimeout, lt->obj_stat[ndx].st_ntxntimeouts, (DBT *)obj);
+                STAT_INC(env, lock, txntimeout, lt->obj_stat[ndx].st_ntxntimeouts, (struct db_dbt *)obj);
             else
-                STAT_INC(env, lock, locktimeout, lt->obj_stat[ndx].st_nlocktimeouts, (DBT *)obj);
+                STAT_INC(env, lock, locktimeout, lt->obj_stat[ndx].st_nlocktimeouts, (struct db_dbt *)obj);
 #endif
             ret = DB_LOCK_NOTGRANTED;
             timespecclear(&sh_locker->lk_expire);
@@ -2204,7 +2204,7 @@ static int __lock_allocobj(DB_LOCKTAB *lt, uint32_t part_id)
  *
  * This must be called with the object bucket locked.
  */
-static int __lock_getobj(DB_LOCKTAB *lt, const DBT *obj, uint32_t ndx, int create,
+static int __lock_getobj(DB_LOCKTAB *lt, const struct db_dbt *obj, uint32_t ndx, int create,
     DB_LOCKOBJ **retp)
 {
     DB_LOCKOBJ *sh_obj;
@@ -2440,7 +2440,7 @@ static int __lock_inherit_locks(DB_LOCKTAB *lt, DB_LOCKER *sh_locker, uint32_t f
 /*
  * Wakeup any waiters on a lock objects.
  */
-int __lock_wakeup(ENV *env, const DBT *obj)
+int __lock_wakeup(ENV *env, const struct db_dbt *obj)
 {
     DB_LOCKOBJ *sh_obj;
     uint32_t ndx;

@@ -37,9 +37,9 @@ int	bulk_delete(DB_ENV *, struct db *, int, int, int *, int *, int);
 int	bulk_delete_sec(DB_ENV *, struct db *, int, int, int *, int *, int);
 int	bulk_fill(DB_ENV *, struct db *, int, int, int *, int *, int);
 int	bulk_get(DB_ENV *, struct db *, int, int, int, int *, int);
-int	compare_int(struct db *, const DBT *, const DBT *);
+int	compare_int(struct db *, const struct db_dbt *, const struct db_dbt *);
 DB_ENV	*db_init(char *, char *, unsigned int);
-int	get_first_str(struct db *, const DBT *, const DBT *, DBT *);
+int	get_first_str(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 int	get_string(const char *, char *, int);
 int	main(int, char *[]);
 void	usage(void);
@@ -303,7 +303,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
     int num, dups, verbose;
     int *countp, *iterp;
 {
-    DBT key;
+    struct db_dbt key;
     DB_TXN *txnp;
     struct data *data_val;
     uint32_t flag;
@@ -312,7 +312,7 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 
     txnp = NULL;
     count = flag = iter = ret = 0;
-    memset(&key, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
 
     j = rand() % num;
 
@@ -332,9 +332,9 @@ bulk_delete(dbenv, dbp, num, dups, countp, iterp, verbose)
 
     /*
      * If DB_MULTIPLE, delete all records with a specified set of keys
-     * in a DBT. The DBT is constructed by db_multiple_write_next. If
+     * in a struct db_dbt. The struct db_dbt is constructed by db_multiple_write_next. If
      * DB_MULTIPLE_KEY, delete a specific set of key/data pairs in the
-     * DBT constructed by db_multiple_key_write_next. Here, delete
+     * struct db_dbt constructed by db_multiple_key_write_next. Here, delete
      * keys before the random key, if there are duplicate records,
      * delete duplicate pairs with DB_MULTIPLE_KEY, unless, delete keys
      * with DB_MULTIPLE.
@@ -422,7 +422,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
     int num, verbose, pair;
     int *countp, *iterp;
 {
-    DBT key;
+    struct db_dbt key;
     DB_TXN *txnp;
     uint32_t flag;
     int count, i, iter, j, k, rc, ret;
@@ -431,7 +431,7 @@ bulk_delete_sec(dbenv, dbp, num, pair, countp, iterp, verbose)
 
     txnp = NULL;
     count = flag = iter = ret = 0;
-    memset(&key, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
     rc = rand() % (STRLEN - 1);
 
     /*
@@ -538,7 +538,7 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
     int num, dups, verbose;
     int *countp, *iterp;
 {
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t flag;
     DB_TXN *txnp;
     struct data *data_val;
@@ -550,8 +550,8 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
     ptrk = ptrd = NULL;
     data_val = malloc(DATALEN);
     memset(data_val, 0, DATALEN);
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     /*
      * Need to account for proper buffer size,
@@ -574,9 +574,9 @@ bulk_fill(dbenv, dbp, num, dups, countp, iterp, verbose)
     /*
      * We could bulk insert with either DB_MULTIPLE in two buffers or
      * DB_MULTIPLE_KEY in one buffer. With DB_MULTIPLE, all keys are
-     * constructed in key DBT, all data is constructed in data DBT.
+     * constructed in key struct db_dbt, all data is constructed in data struct db_dbt.
      * With DB_MULTIPLE_KEY, all key/data pairs are constructed in
-     * the key DBT. Here, we use DB_MULTIPLE mode when there are
+     * the key struct db_dbt. Here, we use DB_MULTIPLE mode when there are
      * duplicate records.
      */
     flag |= (dups) ? DB_MULTIPLE : DB_MULTIPLE_KEY;
@@ -667,7 +667,7 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
     int num, dups, iter, *countp, verbose;
 {
     DBC *dbcp;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_TXN *txnp;
     uint32_t flags, len, klen;
     int count, i, j, ret;
@@ -678,7 +678,7 @@ bulk_get(dbenv, dbp, num, dups, iter, countp, verbose)
     dp = kp = pointer = NULL;
     txnp = NULL;
 
-    /* Initialize key DBT and data DBT, malloc bulk buffer. */
+    /* Initialize key struct db_dbt and data struct db_dbt, malloc bulk buffer. */
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
     key.data = &j;
@@ -752,7 +752,7 @@ err:
 int
 compare_int(dbp, a, b)
     struct db *dbp;
-    const DBT *a, *b;
+    const struct db_dbt *a, *b;
 {
     int ai, bi;
 
@@ -801,14 +801,14 @@ db_init(home, prefix, cachesize)
 int
 get_first_str(sdbp, key, data, skey)
     struct db *sdbp;
-    const DBT *key;
-    const DBT *data;
-    DBT *skey;
+    const struct db_dbt *key;
+    const struct db_dbt *data;
+    struct db_dbt *skey;
 {
     sdbp = NULL;
     key = NULL;
 
-    memset(skey, 0, sizeof(DBT));
+    memset(skey, 0, sizeof(struct db_dbt));
     skey->data = ((struct data *)(data->data))->str;
     skey->size = sizeof(char);
     return 0;

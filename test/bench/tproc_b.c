@@ -79,7 +79,7 @@ static int open_db(struct db **dbp, const char *name, DBTYPE type, uint32_t extr
 
 static int put_u32(struct db *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
 {
-    DBT k, d;
+    struct db_dbt k, d;
 
     memset(&k, 0, sizeof(k));
     k.data = &key;
@@ -92,7 +92,7 @@ static int put_u32(struct db *db, DB_TXN *txn, uint32_t key, void *rec, size_t s
 
 static int adjust(struct db *db, DB_TXN *txn, uint32_t key, int32_t delta)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     bal_rec b;
     int ret;
 
@@ -158,7 +158,7 @@ err:
 static int do_txn(worker *w)
 {
     DB_TXN *txn;
-    DBT k, d;
+    struct db_dbt k, d;
     hist_rec h;
     db_recno_t rno;
     uint32_t aid, tid, bid;

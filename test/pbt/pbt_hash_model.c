@@ -45,7 +45,7 @@ struct model_ent {
 };
 
 /* Fixed key pool: index i -> a short, distinct key. */
-static void pool_key(int i, DBT *k, uint8_t buf[2])
+static void pool_key(int i, struct db_dbt *k, uint8_t buf[2])
 {
     buf[0] = (uint8_t)('A' + i);
     buf[1] = (uint8_t)(0x40 + i);
@@ -69,7 +69,7 @@ static struct db *open_inmem_hash(void)
 /* Assert the subject struct db agrees with the model for key index ki. */
 static int check_key(struct db *dbp, const struct model_ent *m, int ki)
 {
-    DBT k, out;
+    struct db_dbt k, out;
     uint8_t kbuf[2];
     int ret;
 
@@ -105,7 +105,7 @@ static void prop_hash_matches_model(hegel_test_case *tc, void *u)
     nops = (int)hegel_draw_int(tc, hegel_integers(1, 200));
 
     for (i = 0; i < nops; i++) {
-        DBT k;
+        struct db_dbt k;
         uint8_t kbuf[2];
         int ok;
 
@@ -114,7 +114,7 @@ static void prop_hash_matches_model(hegel_test_case *tc, void *u)
         pool_key(ki, &k, kbuf);
 
         if (op == 0) { /* put (overwrite) */
-            DBT v;
+            struct db_dbt v;
             uint8_t vbuf[MAX_VAL];
             size_t vlen;
             int j;

@@ -19,7 +19,7 @@
  *	Use the comparison functions from db to compare akey and bkey, and if
  *	DB_DUPSORT adata and bdata.
  */
-int __db_compare_both(struct db *db, const DBT *akey, const DBT *adata, const DBT *bkey, const DBT *bdata)
+int __db_compare_both(struct db *db, const struct db_dbt *akey, const struct db_dbt *adata, const struct db_dbt *bkey, const struct db_dbt *bdata)
 {
 
     BTREE *t = (BTREE *)db->bt_internal;
@@ -80,13 +80,13 @@ int __db_compare_both(struct db *db, const DBT *akey, const DBT *adata, const DB
  *	The quicksort implementation for __db_sort_multiple() and
  *	__db_sort_multiple_key().
  */
-static int __db_quicksort(struct db *db, DBT *key, DBT *data, uint32_t *kstart, uint32_t *kend,
+static int __db_quicksort(struct db *db, struct db_dbt *key, struct db_dbt *data, uint32_t *kstart, uint32_t *kend,
     uint32_t *dstart, uint32_t *dend, uint32_t size)
 {
     int ret, cmp;
     uint32_t tmp, len;
     uint32_t *kptr, *dptr, *kl, *dl, *kr, *dr;
-    DBT a, ad, b, bd, m, md;
+    struct db_dbt a, ad, b, bd, m, md;
     ENV *env;
 
     struct DB_SORT_quicksort_stack {
@@ -99,12 +99,12 @@ static int __db_quicksort(struct db *db, DBT *key, DBT *data, uint32_t *kstart, 
     ret = 0;
     env = db->env;
 
-    memset(&a, 0, sizeof(DBT));
-    memset(&ad, 0, sizeof(DBT));
-    memset(&b, 0, sizeof(DBT));
-    memset(&bd, 0, sizeof(DBT));
-    memset(&m, 0, sizeof(DBT));
-    memset(&md, 0, sizeof(DBT));
+    memset(&a, 0, sizeof(struct db_dbt));
+    memset(&ad, 0, sizeof(struct db_dbt));
+    memset(&b, 0, sizeof(struct db_dbt));
+    memset(&bd, 0, sizeof(struct db_dbt));
+    memset(&m, 0, sizeof(struct db_dbt));
+    memset(&md, 0, sizeof(struct db_dbt));
 
     /* NB end is smaller than start */
 
@@ -260,7 +260,7 @@ error:
 #undef DB_SORT_LOAD_DBT
 
 /*
- *	If flags == DB_MULTIPLE_KEY, sorts a DB_MULTIPLE_KEY format DBT using
+ *	If flags == DB_MULTIPLE_KEY, sorts a DB_MULTIPLE_KEY format struct db_dbt using
  *	the BTree comparison function and duplicate comparison function.
  *
  *	If flags == DB_MULTIPLE, sorts one or two DB_MULTIPLE format DBTs using
@@ -272,7 +272,7 @@ error:
  *	Uses an in-place quicksort algorithm, with median of three for the pivot
  *	point.
  */
-int __db_sort_multiple(struct db *db, DBT *key, DBT *data, uint32_t flags)
+int __db_sort_multiple(struct db *db, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     uint32_t *kstart, *kend, *dstart, *dend;
 

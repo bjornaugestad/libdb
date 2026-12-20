@@ -79,7 +79,7 @@ uint64_t seed;
     struct db *db;
     DB_TXN *txn;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
 
@@ -148,7 +148,7 @@ char *argv[];
     DB_ENV *env;
     struct db *db;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, ghost = 0, walked = 0, expect_live = 0;
 

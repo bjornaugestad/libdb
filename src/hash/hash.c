@@ -57,14 +57,14 @@
 #include "dbinc/mp.h"
 #include "dbinc/partition.h"
 
-static int __ham_bulk(DBC *, DBT *, uint32_t);
+static int __ham_bulk(DBC *, struct db_dbt *, uint32_t);
 static int __hamc_close(DBC *, db_pgno_t, int *);
 static int __hamc_del(DBC *, uint32_t);
 static int __hamc_destroy(DBC *);
-static int __hamc_get(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __hamc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
+static int __hamc_get(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, db_pgno_t *);
+static int __hamc_put(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, db_pgno_t *);
 static int __hamc_writelock(DBC *);
-static int __ham_dup_return(DBC *, DBT *, uint32_t);
+static int __ham_dup_return(DBC *, struct db_dbt *, uint32_t);
 static int __ham_expand_table(DBC *);
 
 /*
@@ -330,7 +330,7 @@ int __hamc_cmp( DBC *dbc, DBC *other_dbc, int *result)
 
 static int __hamc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
-    DBT repldbt;
+    struct db_dbt repldbt;
     int ret, t_ret;
 
     struct db *dbp = dbc->dbp;
@@ -414,7 +414,7 @@ int __hamc_dup(DBC *orig_dbc, DBC *new_dbc)
     return 0;
 }
 
-static int __hamc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __hamc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
     db_lockmode_t lock_type;
     int ret, t_ret;
@@ -583,7 +583,7 @@ err:
 /*
  * Return bulk data from a hash table.
  */
-static int __ham_bulk(DBC *dbc, DBT *data, uint32_t flags)
+static int __ham_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
 {
     PAGE *pg;
     db_indx_t dup_len, dup_off, dup_tlen, indx, *inp;
@@ -955,9 +955,9 @@ get_space:
     return 0;
 }
 
-static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __hamc_put( DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    DBT tmp_val, *myval;
+    struct db_dbt tmp_val, *myval;
     uint32_t nbytes;
     int ret, t_ret;
 
@@ -1008,7 +1008,7 @@ static int __hamc_put( DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
                 memcpy((uint8_t *)tmp_val.data + data->doff, data->data, data->size);
                 myval = &tmp_val;
             } else
-                myval = (DBT *)data;
+                myval = (struct db_dbt *)data;
 
             ret = __ham_add_el(dbc, key, myval, H_KEYDATA);
             goto done;
@@ -1307,9 +1307,9 @@ uint32_t __ham_call_hash(DBC *dbc, uint8_t *k, uint32_t len)
  * Check for duplicates, and call __db_ret appropriately.  Release
  * everything held by the cursor.
  */
-static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
+static int __ham_dup_return( DBC *dbc, struct db_dbt *val, uint32_t flags)
 {
-    DBT *myval, tmp_val;
+    struct db_dbt *myval, tmp_val;
     db_pgno_t pgno;
     uint32_t off, tlen;
     uint8_t *hk, type;
@@ -1427,7 +1427,7 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
      */
     if (f_isset(hcp->flags, H_ISDUP)) { /* Case 3 */
         /*
-         * Copy the DBT in case we are retrieving into user
+         * Copy the struct db_dbt in case we are retrieving into user
          * memory and we need the parameters for it.  If the
          * user requested a partial, then we need to adjust
          * the user's parameters to get the partial of the
@@ -1488,9 +1488,9 @@ static int __ham_dup_return( DBC *dbc, DBT *val, uint32_t flags)
 /*
  * Overwrite a record.
  */
-int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
+int __ham_overwrite( DBC *dbc, struct db_dbt *nval, uint32_t flags)
 {
-    DBT *myval, tmp_val, tmp_val2;
+    struct db_dbt *myval, tmp_val, tmp_val2;
     void *newrec;
     uint8_t *hk, *p;
     uint32_t len, nondup_size;
@@ -1695,7 +1695,7 @@ int __ham_overwrite( DBC *dbc, DBT *nval, uint32_t flags)
  * are set indicating where an add might take place.  If it is 0,
  * none of the cursor pointer field are valid.
  */
-int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode, db_pgno_t *pgnop)
+int __ham_lookup( DBC *dbc, const struct db_dbt *key, uint32_t sought, db_lockmode_t mode, db_pgno_t *pgnop)
 {
     db_pgno_t next_pgno;
     int match, ret;
@@ -1769,7 +1769,7 @@ int __ham_lookup( DBC *dbc, const DBT *key, uint32_t sought, db_lockmode_t mode,
  *	Initialize a dbt using some possibly already allocated storage
  *	for items.
  */
-int __ham_init_dbt( ENV *env, DBT *dbt, uint32_t size, void **bufp, uint32_t *sizep)
+int __ham_init_dbt( ENV *env, struct db_dbt *dbt, uint32_t size, void **bufp, uint32_t *sizep)
 {
     int ret;
 

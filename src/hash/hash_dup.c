@@ -76,9 +76,9 @@ static int __ham_move_offpage(DBC *, PAGE *, uint32_t, db_pgno_t);
  * Case 4: The element is large enough to push the duplicate set onto a
  *	   separate page.
  */
-int __ham_add_dup(DBC *dbc, DBT *nval, uint32_t flags, db_pgno_t *pgnop)
+int __ham_add_dup(DBC *dbc, struct db_dbt *nval, uint32_t flags, db_pgno_t *pgnop)
 {
-    DBT pval, tmp_val;
+    struct db_dbt pval, tmp_val;
     int cmp, ret;
 
     struct db *dbp = dbc->dbp;
@@ -234,7 +234,7 @@ int __ham_dup_convert(DBC *dbc)
 {
     BOVERFLOW bo;
     DBC **hcs;
-    DBT dbt;
+    struct db_dbt dbt;
     struct db_lsn lsn;
     HOFFPAGE ho;
     PAGE *dp;
@@ -365,7 +365,7 @@ err:
  * information set appropriately. If the incoming dbt is a partial, assume
  * we are creating a new entry and make sure that we do any initial padding.
  */
-int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uint32_t *sizep)
+int __ham_make_dup(ENV *env, const struct db_dbt *notdup, struct db_dbt *duplicate, void **bufp, uint32_t *sizep)
 {
     int ret;
 
@@ -405,7 +405,7 @@ int __ham_make_dup(ENV *env, const DBT *notdup, DBT *duplicate, void **bufp, uin
  */
 static int __ham_check_move(DBC *dbc, uint32_t add_len)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     struct db_lsn new_lsn;
     db_pgno_t next_pgno;
     uint32_t data_type, key_type, new_datalen, old_len;
@@ -512,7 +512,7 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
 
     /* Copy the item to the new page. */
     if (DBC_LOGGING(dbc)) {
-        memset(&k, 0, sizeof(DBT));
+        memset(&k, 0, sizeof(struct db_dbt));
         d.flags = 0;
         if (HPAGE_PTYPE(H_PAIRKEY(dbp, hcp->common.page, hcp->common.indx)) == H_OFFPAGE) {
             k.data = H_PAIRKEY(dbp, hcp->common.page, hcp->common.indx);
@@ -552,9 +552,9 @@ static int __ham_check_move(DBC *dbc, uint32_t add_len)
         /*
          * Ensure that an invalid index is passed to __ham_copypair, so
          * it knows to resolve the index. Resolving the insert index
-         * here would require creating a temporary DBT with the key,
+         * here would require creating a temporary struct db_dbt with the key,
          * and calling __ham_getindex. Let __ham_copypair do the
-         * resolution using the final key DBT.
+         * resolution using the final key struct db_dbt.
          */
         new_indx = NDX_INVALID;
     }
@@ -614,8 +614,8 @@ err:
  */
 static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgno)
 {
-    DBT new_dbt;
-    DBT old_dbt;
+    struct db_dbt new_dbt;
+    struct db_dbt old_dbt;
     HOFFDUP od;
     db_indx_t i, *inp;
     int32_t difflen;
@@ -675,13 +675,13 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
  *	Locate a particular duplicate in a duplicate set.  Make sure that
  *	we exit with the cursor set appropriately.
  */
-void __ham_dsearch(DBC *dbc, DBT *dbt, uint32_t *offp, int *cmpp, uint32_t flags)
+void __ham_dsearch(DBC *dbc, struct db_dbt *dbt, uint32_t *offp, int *cmpp, uint32_t flags)
 {
     struct db *dbp;
-    DBT cur;
+    struct db_dbt cur;
     HASH_CURSOR *hcp;
     db_indx_t i, len;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
 
     dbp = dbc->dbp;
     hcp = (HASH_CURSOR *)dbc->internal;

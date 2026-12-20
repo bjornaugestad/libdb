@@ -277,7 +277,7 @@ typedef struct __db_lockregion { /* SHARED */
 
 /*
  * Since we will store DBTs in shared memory, we need the equivalent of a
- * DBT that will work in shared memory.
+ * struct db_dbt that will work in shared memory.
  */
 typedef struct __sh_dbt { /* SHARED */
     uint32_t size;        /* Byte length. */

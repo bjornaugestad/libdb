@@ -13,7 +13,7 @@ typedef struct ___txn_regop_42_args {
     struct db_lsn prev_lsn;
     uint32_t opcode;
     int32_t timestamp;
-    DBT locks;
+    struct db_dbt locks;
 } __txn_regop_42_args;
 
 extern DB_LOG_RECSPEC __txn_regop_42_desc[];
@@ -31,13 +31,13 @@ typedef struct ___txn_regop_args {
     uint32_t opcode;
     int32_t timestamp;
     uint32_t envid;
-    DBT locks;
+    struct db_dbt locks;
 } __txn_regop_args;
 
 extern DB_LOG_RECSPEC __txn_regop_desc[];
 static inline int __txn_regop_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                   uint32_t opcode, int32_t timestamp, uint32_t envid,
-                                  const DBT *locks)
+                                  const struct db_dbt *locks)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___txn_regop, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -131,12 +131,12 @@ typedef struct ___txn_xa_regop_42_args {
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
     uint32_t opcode;
-    DBT xid;
+    struct db_dbt xid;
     int32_t formatID;
     uint32_t gtrid;
     uint32_t bqual;
     struct db_lsn begin_lsn;
-    DBT locks;
+    struct db_dbt locks;
 } __txn_xa_regop_42_args;
 
 extern DB_LOG_RECSPEC __txn_xa_regop_42_desc[];
@@ -152,15 +152,15 @@ typedef struct ___txn_prepare_args {
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
     uint32_t opcode;
-    DBT gid;
+    struct db_dbt gid;
     struct db_lsn begin_lsn;
-    DBT locks;
+    struct db_dbt locks;
 } __txn_prepare_args;
 
 extern DB_LOG_RECSPEC __txn_prepare_desc[];
 static inline int __txn_prepare_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                    uint32_t opcode, const DBT *gid, struct db_lsn *begin_lsn,
-                                    const DBT *locks)
+                                    uint32_t opcode, const struct db_dbt *gid, struct db_lsn *begin_lsn,
+                                    const struct db_dbt *locks)
 {
     return (__log_put_record(env, NULL, txnp, ret_lsnp, flags, DB___txn_prepare, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +

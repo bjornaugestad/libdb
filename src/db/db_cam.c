@@ -31,9 +31,9 @@
 static int __db_s_count(struct db *);
 static int __db_wrlock_err(ENV *);
 static int __dbc_del_foreign(DBC *);
-static int __dbc_del_oldskey(struct db *, DBC *, DBT *, DBT *, DBT *);
+static int __dbc_del_oldskey(struct db *, DBC *, struct db_dbt *, struct db_dbt *, struct db_dbt *);
 static int __dbc_del_secondary(DBC *);
-static int __dbc_pget_recno(DBC *, DBT *, DBT *, uint32_t);
+static int __dbc_pget_recno(DBC *, struct db_dbt *, struct db_dbt *, uint32_t);
 
 #define CDB_LOCKING_INIT(env, dbc)                                                                 \
     /*								\
@@ -480,7 +480,7 @@ int __dbc_idel(DBC *dbc, uint32_t flags)
  *	Only implemented for compressed BTrees. In this file in order to
  *	use the CDB_LOCKING_* macros.
  */
-int __dbc_bulk_del(DBC *dbc, DBT *key, uint32_t flags)
+int __dbc_bulk_del(DBC *dbc, struct db_dbt *key, uint32_t flags)
 {
     int ret;
 
@@ -674,7 +674,7 @@ int __dbc_newopd(DBC *dbc_parent, db_pgno_t root, DBC *oldopd, DBC **dbcp)
 /*
  *	Get using a cursor.
  */
-int __dbc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __dbc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     f_clear(&dbc->flags, DBC_ERROR);
 #ifdef HAVE_PARTITION
@@ -693,7 +693,7 @@ int __dbc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 /*
  *	Implementation of get using a cursor.
  */
-int __dbc_iget(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __dbc_iget(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DBC *ddbc, *dbc_n, *opd;
     DBC_INTERNAL *cp, *cp_n;
@@ -957,7 +957,7 @@ done: /*
                             &dbc->rkey->ulen);
         if (ret != 0) {
             /*
-             * If the key DBT is too small, we still want to return
+             * If the key struct db_dbt is too small, we still want to return
              * the size of the data.  Otherwise applications are
              * forced to check each one with a separate call.  We
              * don't want to copy the data, so we set the ulen to
@@ -1073,7 +1073,7 @@ err: /* Don't pass DB_DBT_ISSET back to application level, error or no. */
  *	Get the current key and data so that we can correctly update the
  *	secondary and foreign databases.
  */
-static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uint32_t *put_statep,
+static inline int __dbc_put_resolve_key(DBC *dbc, struct db_dbt *oldkey, struct db_dbt *olddata, uint32_t *put_statep,
     uint32_t flags)
 {
     int ret, rmw;
@@ -1094,7 +1094,7 @@ static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uin
      * The DB_KEYEMPTY return needs special handling -- if the
      * cursor is on a deleted key, we return DB_NOTFOUND.
      */
-    memset(oldkey, 0, sizeof(DBT));
+    memset(oldkey, 0, sizeof(struct db_dbt));
     if ((ret = __dbc_get(dbc, oldkey, olddata, rmw | DB_CURRENT)) != 0)
         return ret == DB_KEYEMPTY ? DB_NOTFOUND : ret;
 
@@ -1106,7 +1106,7 @@ static inline int __dbc_put_resolve_key(DBC *dbc, DBT *oldkey, DBT *olddata, uin
 /*
  *	Handle an append to a primary.
  */
-static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_statep,
+static inline int __dbc_put_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t *put_statep,
     uint32_t flags)
 {
     int ret, t_ret;
@@ -1125,9 +1125,9 @@ static inline int __dbc_put_append(DBC *dbc, DBT *key, DBT *data, uint32_t *put_
      *
      * If there is an append callback, the value stored in data->data may
      * be replaced and then freed.  To avoid passing a freed pointer back
-     * to the user, just operate on a copy of the data DBT.
+     * to the user, just operate on a copy of the data struct db_dbt.
      */
-    DBT tdata = *data;
+    struct db_dbt tdata = *data;
 
     /*
      * If this cursor is going to be closed immediately, we don't
@@ -1192,7 +1192,7 @@ err:
  *	Ensure that the data item we are using is complete and correct.
  *      Otherwise we could break the secondary constraints.
  */
-static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_data, DBT *out_data,
+static inline int __dbc_put_partial(DBC *dbc, struct db_dbt *pkey, struct db_dbt *data, struct db_dbt *orig_data, struct db_dbt *out_data,
     uint32_t *put_statep, uint32_t flags)
 {
     DBC *pdbc;
@@ -1246,7 +1246,7 @@ static inline int __dbc_put_partial(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_da
 /*
  *      Handle padding for fixed-length records.
  */
-static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
+static inline int __dbc_put_fixed_len(DBC *dbc, struct db_dbt *data, struct db_dbt *out_data)
 {
     int re_pad, ret;
     uint32_t re_len, size;
@@ -1309,11 +1309,11 @@ static inline int __dbc_put_fixed_len(DBC *dbc, DBT *data, DBT *out_data)
 /*
  *	Insert the secondary keys, and validate the foreign key constraints.
  */
-static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *orig_data, int s_count,
-    DBT *s_keys_buf, uint32_t *put_statep)
+static inline int __dbc_put_secondaries(DBC *dbc, struct db_dbt *pkey, struct db_dbt *data, struct db_dbt *orig_data, int s_count,
+    struct db_dbt *s_keys_buf, uint32_t *put_statep)
 {
     DBC *fdbc, *sdbc;
-    DBT fdata, oldpkey, *skeyp, temppkey, tempskey, *tskeyp;
+    struct db_dbt fdata, oldpkey, *skeyp, temppkey, tempskey, *tskeyp;
     int cmp, ret, rmw, t_ret;
     uint32_t nskey;
 
@@ -1364,7 +1364,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
             goto err;
 
         /*
-         * Mark the secondary key DBT(s) as set -- that is, the
+         * Mark the secondary key struct db_dbt(s) as set -- that is, the
          * callback returned at least one secondary key.
          *
          * Also, if this secondary index is associated with a foreign
@@ -1378,9 +1378,9 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
 #ifndef NDEBUG
             __db_check_skeyset(sdbp, skeyp);
 #endif
-            for (tskeyp = (DBT *)skeyp->data, nskey = skeyp->size; nskey > 0; nskey--, tskeyp++) {
+            for (tskeyp = (struct db_dbt *)skeyp->data, nskey = skeyp->size; nskey > 0; nskey--, tskeyp++) {
                 if (fdbc != NULL) {
-                    memset(&fdata, 0, sizeof(DBT));
+                    memset(&fdata, 0, sizeof(struct db_dbt));
                     f_set(&(&fdata)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
                     if ((ret = __dbc_get(fdbc, tskeyp, &fdata, DB_SET | rmw)) == DB_NOTFOUND ||
                         ret == DB_KEYEMPTY) {
@@ -1390,11 +1390,11 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
                 }
                 f_set(&tskeyp->flags, DB_DBT_ISSET);
             }
-            tskeyp = (DBT *)skeyp->data;
+            tskeyp = (struct db_dbt *)skeyp->data;
             nskey = skeyp->size;
         } else {
             if (fdbc != NULL) {
-                memset(&fdata, 0, sizeof(DBT));
+                memset(&fdata, 0, sizeof(struct db_dbt));
                 f_set(&(&fdata)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
                 if ((ret = __dbc_get(fdbc, skeyp, &fdata, DB_SET | rmw)) == DB_NOTFOUND ||
                     ret == DB_KEYEMPTY)
@@ -1497,7 +1497,7 @@ static inline int __dbc_put_secondaries(DBC *dbc, DBT *pkey, DBT *data, DBT *ori
              */
             if (!f_isset(sdbp->flags, DB_AM_DUP)) {
                 /* Case 3. */
-                memset(&oldpkey, 0, sizeof(DBT));
+                memset(&oldpkey, 0, sizeof(struct db_dbt));
                 f_set(&(&oldpkey)->flags, DB_DBT_MALLOC);
                 ret = __dbc_get(sdbc, tskeyp, &oldpkey, rmw | DB_SET);
                 if (ret == 0) {
@@ -1559,11 +1559,11 @@ err:
     return ret;
 }
 
-static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+static int __dbc_put_primary(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DBC *dbc_n, *pdbc;
-    DBT oldkey, olddata, newdata;
-    DBT *all_skeys, *skeyp, *tskeyp;
+    struct db_dbt oldkey, olddata, newdata;
+    struct db_dbt *all_skeys, *skeyp, *tskeyp;
     int ret, t_ret, s_count;
     uint32_t nskey, put_state, rmw;
 
@@ -1574,12 +1574,12 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     struct db *sdbp = NULL;
     pdbc = dbc_n = NULL;
     all_skeys = NULL;
-    memset(&newdata, 0, sizeof(DBT));
-    memset(&olddata, 0, sizeof(DBT));
+    memset(&newdata, 0, sizeof(struct db_dbt));
+    memset(&olddata, 0, sizeof(struct db_dbt));
 
     /*
      * We do multiple cursor operations in some cases and subsequently
-     * access the data DBT information.  Set DB_DBT_MALLOC so we don't risk
+     * access the data struct db_dbt information.  Set DB_DBT_MALLOC so we don't risk
      * modification of the data between our uses of it.
      */
     f_set(&(&olddata)->flags, DB_DBT_MALLOC);
@@ -1648,7 +1648,7 @@ static int __dbc_put_primary(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
     s_count = __db_s_count(dbp);
     {
         size_t alloc_num = (unsigned int)s_count;
-        size_t alloc_size = sizeof(DBT);
+        size_t alloc_size = sizeof(struct db_dbt);
         if (alloc_num == 0 || alloc_size == 0)
             alloc_num = alloc_size = 1;
         all_skeys = calloc(alloc_num, alloc_size);
@@ -1808,7 +1808,7 @@ err:
     if (all_skeys != NULL) {
         for (skeyp = all_skeys; skeyp - all_skeys < s_count; skeyp++) {
             if (f_isset(skeyp->flags, DB_DBT_MULTIPLE)) {
-                for (nskey = skeyp->size, tskeyp = (DBT *)skeyp->data; nskey > 0; nskey--, tskeyp++)
+                for (nskey = skeyp->size, tskeyp = (struct db_dbt *)skeyp->data; nskey > 0; nskey--, tskeyp++)
                     dbt_free_if_needed(tskeyp);
             }
             dbt_free_if_needed(skeyp);
@@ -1821,7 +1821,7 @@ err:
 /*
  *	Put using a cursor.
  */
-int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __dbc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
 
     struct db *dbp = dbc->dbp;
@@ -1874,7 +1874,7 @@ int __dbc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
 /*
  *	Implementation of put using a cursor.
  */
-int __dbc_iput(DBC *dbc, DBT *key, DBT *data, uint32_t flags)
+int __dbc_iput(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
     DBC *dbc_n, *oldopd, *opd;
     int ret, t_ret;
@@ -1982,10 +1982,10 @@ err: /* Cleanup and cursor resolution. */
  *	Delete an old secondary key, if necessary.
  *	Returns DB_KEYEXIST if the new and old keys match..
  */
-static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DBT *olddata)
+static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, struct db_dbt *skey, struct db_dbt *pkey, struct db_dbt *olddata)
 {
-    DBT *toldskeyp, *tskeyp;
-    DBT oldskey, temppkey, tempskey;
+    struct db_dbt *toldskeyp, *tskeyp;
+    struct db_dbt oldskey, temppkey, tempskey;
     int ret, t_ret;
     uint32_t i, noldskey, nsame, nskey, rmw;
 
@@ -1998,7 +1998,7 @@ static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DB
     /*
      * Get the old secondary key.
      */
-    memset(&oldskey, 0, sizeof(DBT));
+    memset(&oldskey, 0, sizeof(struct db_dbt));
     ret = sdbp->s_callback(sdbp, pkey, olddata, &oldskey);
     if (ret != 0) {
         if (ret == DB_DONOTINDEX || (f_isset((&oldskey)->flags, DB_DBT_MULTIPLE) && oldskey.size == 0))
@@ -2011,7 +2011,7 @@ static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DB
 #ifndef NDEBUG
         __db_check_skeyset(sdbp, &oldskey);
 #endif
-        toldskeyp = (DBT *)oldskey.data;
+        toldskeyp = (struct db_dbt *)oldskey.data;
         noldskey = oldskey.size;
     } else {
         toldskeyp = &oldskey;
@@ -2020,7 +2020,7 @@ static int __dbc_del_oldskey(struct db *sdbp, DBC *dbc, DBT *skey, DBT *pkey, DB
 
     if (f_isset(skey->flags, DB_DBT_MULTIPLE)) {
         nskey = skey->size;
-        skey = (DBT *)skey->data;
+        skey = (struct db_dbt *)skey->data;
     } else
         nskey = f_isset(skey->flags, DB_DBT_ISSET) ? 1 : 0;
 
@@ -2222,7 +2222,7 @@ done:
  *	This wrapper function for DBC->pget() is the DBC->get() function
  *	for a secondary index cursor.
  */
-int __dbc_secondary_get_pp(DBC *dbc, DBT *skey, DBT *data, uint32_t flags)
+int __dbc_secondary_get_pp(DBC *dbc, struct db_dbt *skey, struct db_dbt *data, uint32_t flags)
 {
     DB_ASSERT(dbc->env, f_isset((dbc->dbp)->flags, DB_AM_SECONDARY));
     return (__dbc_pget_pp(dbc, skey, NULL, data, flags));
@@ -2231,10 +2231,10 @@ int __dbc_secondary_get_pp(DBC *dbc, DBT *skey, DBT *data, uint32_t flags)
 /*
  *	Get a primary key/data pair through a secondary index.
  */
-int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
+int __dbc_pget(DBC *dbc, struct db_dbt *skey, struct db_dbt *pkey, struct db_dbt *data, uint32_t flags)
 {
     DBC *dbc_n, *pdbc;
-    DBT nullpkey, *save_data;
+    struct db_dbt nullpkey, *save_data;
     uint32_t save_pkey_flags, tmp_flags, tmp_read_locking, tmp_rmw;
     int pkeymalloc, ret, t_ret;
 
@@ -2246,18 +2246,18 @@ int __dbc_pget(DBC *dbc, DBT *skey, DBT *pkey, DBT *data, uint32_t flags)
 
     /*
      * The challenging part of this function is getting the behavior
-     * right for all the various permutations of DBT flags.  The
+     * right for all the various permutations of struct db_dbt flags.  The
      * next several blocks handle the various cases we need to
      * deal with specially.
      */
 
     /*
      * We may be called with a NULL pkey argument, if we've been
-     * wrapped by a 2-DBT get call.  If so, we need to use our
-     * own DBT.
+     * wrapped by a 2-struct db_dbt get call.  If so, we need to use our
+     * own struct db_dbt.
      */
     if (pkey == NULL) {
-        memset(&nullpkey, 0, sizeof(DBT));
+        memset(&nullpkey, 0, sizeof(struct db_dbt));
         pkey = &nullpkey;
     }
 
@@ -2490,7 +2490,7 @@ err: /* Cleanup and cursor resolution. */
     if (pkeymalloc) {
         /*
          * If pkey had a MALLOC flag, we need to restore it; otherwise,
-         * if the user frees the buffer but reuses the DBT without
+         * if the user frees the buffer but reuses the struct db_dbt without
          * NULL'ing its data field or changing the flags, we may drop
          * core.
          */
@@ -2506,9 +2506,9 @@ err: /* Cleanup and cursor resolution. */
  * the secondary's record number in the pkey field and the primary's
  * in the data field.
  */
-static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
+static int __dbc_pget_recno(DBC *sdbc, struct db_dbt *pkey, struct db_dbt *data, uint32_t flags)
 {
-    DBT discardme, primary_key;
+    struct db_dbt discardme, primary_key;
     int ret, t_ret;
 
     struct db *sdbp = sdbc->dbp;
@@ -2519,7 +2519,7 @@ static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
 
     uint32_t rmw = flags_isset(flags, DB_RMW);
 
-    memset(&discardme, 0, sizeof(DBT));
+    memset(&discardme, 0, sizeof(struct db_dbt));
     f_set(&(&discardme)->flags, DB_DBT_USERMEM | DB_DBT_PARTIAL);
 
     db_recno_t oob = RECNO_OOB;
@@ -2535,7 +2535,7 @@ static int __dbc_pget_recno(DBC *sdbc, DBT *pkey, DBT *data, uint32_t flags)
          * Get the primary key, so we can find the record number
          * in the primary. (We're uninterested in the secondary key.)
          */
-        memset(&primary_key, 0, sizeof(DBT));
+        memset(&primary_key, 0, sizeof(struct db_dbt));
         f_set(&(&primary_key)->flags, DB_DBT_MALLOC);
         if ((ret = __dbc_get(sdbc, &discardme, &primary_key, rmw | DB_CURRENT)) != 0)
             return ret;
@@ -2601,7 +2601,7 @@ static int __db_wrlock_err(ENV *env)
 static int __dbc_del_secondary(DBC *dbc)
 {
     DBC *pdbc;
-    DBT skey, pkey;
+    struct db_dbt skey, pkey;
     int ret, t_ret;
 
     struct db *pdbp = dbc->dbp->s_primary;
@@ -2613,8 +2613,8 @@ static int __dbc_del_secondary(DBC *dbc)
      * We don't actually care about the secondary key, just
      * the primary.
      */
-    memset(&skey, 0, sizeof(DBT));
-    memset(&pkey, 0, sizeof(DBT));
+    memset(&skey, 0, sizeof(struct db_dbt));
+    memset(&pkey, 0, sizeof(struct db_dbt));
     f_set(&(&skey)->flags, DB_DBT_PARTIAL | DB_DBT_USERMEM);
     if ((ret = __dbc_get(dbc, &skey, &pkey, DB_CURRENT)) != 0)
         return ret;
@@ -2650,7 +2650,7 @@ static int __dbc_del_secondary(DBC *dbc)
     /*
      * Set the new cursor to the correct primary key.  Then
      * delete it.  We don't really care about the datum;
-     * just reuse our skey DBT.
+     * just reuse our skey struct db_dbt.
      *
      * If the primary get returns DB_NOTFOUND, something is amiss--
      * every record in the secondary should correspond to some record
@@ -2676,8 +2676,8 @@ static int __dbc_del_secondary(DBC *dbc)
 int __dbc_del_primary(DBC *dbc)
 {
     DBC *sdbc;
-    DBT *tskeyp;
-    DBT data, pkey, skey, temppkey, tempskey;
+    struct db_dbt *tskeyp;
+    struct db_dbt data, pkey, skey, temppkey, tempskey;
     uint32_t nskey, rmw;
     int ret, t_ret;
 
@@ -2692,12 +2692,12 @@ int __dbc_del_primary(DBC *dbc)
      * Get the current record so that we can construct appropriate
      * secondary keys as needed.
      */
-    memset(&pkey, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&pkey, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     if ((ret = __dbc_get(dbc, &pkey, &data, DB_CURRENT)) != 0)
         return ret;
 
-    memset(&skey, 0, sizeof(DBT));
+    memset(&skey, 0, sizeof(struct db_dbt));
     for (ret = __db_s_first(dbp, &sdbp); sdbp != NULL && ret == 0;
          ret = __db_s_next(&sdbp, dbc->txn)) {
         /*
@@ -2720,7 +2720,7 @@ int __dbc_del_primary(DBC *dbc)
 #endif
 
         if (f_isset((&skey)->flags, DB_DBT_MULTIPLE)) {
-            tskeyp = (DBT *)skey.data;
+            tskeyp = (struct db_dbt *)skey.data;
             nskey = skey.size;
             if (nskey == 0)
                 continue;
@@ -2749,7 +2749,7 @@ int __dbc_del_primary(DBC *dbc)
              *
              * !!!
              * Don't stomp on any callback-allocated buffer in skey
-             * when we do a c_get(DB_GET_BOTH); use a temp DBT
+             * when we do a c_get(DB_GET_BOTH); use a temp struct db_dbt
              * instead.  Similarly, don't allow pkey to be
              * invalidated when the cursor is closed.
              */
@@ -2805,15 +2805,15 @@ static int __dbc_del_foreign(DBC *dbc)
     DB_FOREIGN_INFO *f_info;
     struct db *dbp, *pdbp, *sdbp;
     DBC *pdbc, *sdbc;
-    DBT data, fkey, pkey;
+    struct db_dbt data, fkey, pkey;
     uint32_t flags, rmw;
     int changed, ret, t_ret;
 
     dbp = dbc->dbp;
     ENV *env = dbp->env;
 
-    memset(&fkey, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&fkey, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     if ((ret = __dbc_get(dbc, &fkey, &data, DB_CURRENT)) != 0)
         return ret;
 
@@ -2880,13 +2880,13 @@ static int __dbc_del_foreign(DBC *dbc)
          * DB_FOREIGN_CASCADE - All corresponding foreign items should
          *    be deleted.
          * DB_FOREIGN_NULLIFY - A callback needs to be made, allowing
-         *    the application to modify the data DBT from the
+         *    the application to modify the data struct db_dbt from the
          *    associated database.  If the callback makes a
          *    modification, the updated item needs to replace the
          *    original item in the foreign db
          */
-        memset(&pkey, 0, sizeof(DBT));
-        memset(&data, 0, sizeof(DBT));
+        memset(&pkey, 0, sizeof(struct db_dbt));
+        memset(&data, 0, sizeof(struct db_dbt));
         ret = __dbc_pget(sdbc, &fkey, &pkey, &data, DB_SET | rmw);
 
         if (ret == DB_NOTFOUND) {
@@ -2939,7 +2939,7 @@ static int __dbc_del_foreign(DBC *dbc)
                 }
 
                 /*
-                 * If the user callback modified the DBT and
+                 * If the user callback modified the struct db_dbt and
                  * a put on the primary failed.
                  */
                 if (changed && (ret = __dbc_put(pdbc, &pkey, &data, DB_KEYFIRST)) != 0) {
@@ -2950,8 +2950,8 @@ static int __dbc_del_foreign(DBC *dbc)
                 }
             }
             /* retrieve the next matching item from the prim. db */
-            memset(&pkey, 0, sizeof(DBT));
-            memset(&data, 0, sizeof(DBT));
+            memset(&pkey, 0, sizeof(struct db_dbt));
+            memset(&data, 0, sizeof(struct db_dbt));
             ret = __dbc_pget(sdbc, &fkey, &pkey, &data, DB_NEXT_DUP | rmw);
         }
 
@@ -3107,7 +3107,7 @@ static int __db_s_count(struct db *pdbp)
  *	a little trickery if we plan to keep the overflow-record optimization
  *	in that function.
  */
-int __db_buildpartial(struct db *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
+int __db_buildpartial(struct db *dbp, struct db_dbt *oldrec, struct db_dbt *partial, struct db_dbt *newrec)
 {
     uint8_t *buf;
     int ret;
@@ -3116,7 +3116,7 @@ int __db_buildpartial(struct db *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
 
     DB_ASSERT(env, f_isset(partial->flags, DB_DBT_PARTIAL));
 
-    memset(newrec, 0, sizeof(DBT));
+    memset(newrec, 0, sizeof(struct db_dbt));
 
     uint32_t nbytes = __db_partsize(oldrec->size, partial);
     newrec->size = nbytes;
@@ -3145,13 +3145,13 @@ int __db_buildpartial(struct db *dbp, DBT *oldrec, DBT *partial, DBT *newrec)
 }
 
 /*
- *	Given the number of bytes in an existing record and a DBT that
+ *	Given the number of bytes in an existing record and a struct db_dbt that
  *	is about to be partial-put, calculate the size of the record
  *	after the put.
  *
  *	This code is called from __bam_partsize.
  */
-uint32_t __db_partsize(uint32_t nbytes, DBT *data)
+uint32_t __db_partsize(uint32_t nbytes, struct db_dbt *data)
 {
 
     /*
@@ -3179,14 +3179,14 @@ uint32_t __db_partsize(uint32_t nbytes, DBT *data)
  *	Diagnostic check that the application's callback returns a set of
  *	secondary keys without repeats.
  */
-void __db_check_skeyset(struct db *sdbp, DBT *skeyp)
+void __db_check_skeyset(struct db *sdbp, struct db_dbt *skeyp)
 {
-    DBT *first_key, *last_key, *key1, *key2;
+    struct db_dbt *first_key, *last_key, *key1, *key2;
     ENV *env;
 
     env = sdbp->env;
 
-    first_key = (DBT *)skeyp->data;
+    first_key = (struct db_dbt *)skeyp->data;
     last_key = first_key + skeyp->size;
     for (key1 = first_key; key1 < last_key; key1++)
         for (key2 = key1 + 1; key2 < last_key; key2++)

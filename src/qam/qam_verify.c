@@ -593,13 +593,13 @@ err1:
 int __qam_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
-    DBT dbt, key;
+    struct db_dbt dbt, key;
     QAMDATA *qp, *qep;
     db_recno_t recno;
     int ret, err_ret, t_ret;
 
-    memset(&dbt, 0, sizeof(DBT));
-    memset(&key, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
+    memset(&key, 0, sizeof(struct db_dbt));
 
     err_ret = ret = 0;
 

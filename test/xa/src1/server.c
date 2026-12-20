@@ -77,8 +77,8 @@ void tpsvrdone()
  */
 void TXN_FUNC(TPSVCINFO *msg)
 {
-    DBT data;
-    DBT key;
+    struct db_dbt data;
+    struct db_dbt key;
     FBFR *replyBuf;
     HDbRec rcrd;
     long replyLen, seqNo;

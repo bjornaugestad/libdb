@@ -79,7 +79,7 @@ struct db *db;
 int post, n;
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
 
@@ -149,7 +149,7 @@ char *argv[];
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0xC4914;
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing_pre = 0, missing_post = 0;
 

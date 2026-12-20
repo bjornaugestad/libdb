@@ -346,7 +346,7 @@ static int open_dbp(DB_ENV **dbenvp, struct db **dbpp, ENV_CONF_T envconf)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DBT key1, key2, keys[2];
+    struct db_dbt key1, key2, keys[2];
     int i, ret, value1, value2;
 
     dbenv = NULL;
@@ -475,15 +475,15 @@ static int open_dbp(DB_ENV **dbenvp, struct db **dbpp, ENV_CONF_T envconf)
 
 static int store_records(struct db *dbp, ENV_CONF_T envconf)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int i, ret;
 
     char *buf = "abcdefghijefghijklmnopqrstuvwxyz";
     size_t num = strlen(buf);
     uint32_t flag = envconf == QUEUE_DB ? DB_APPEND : 0;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     for (i = 0; i < num; i++) {
         key.data = &i;

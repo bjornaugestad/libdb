@@ -151,7 +151,7 @@ int __db_master_update(struct db *mdbp, struct db *sdbp, DB_THREAD_INFO *ip, DB_
     DBTYPE type, mu_action action, const char *newname, uint32_t flags)
 {
     DBC *dbc, *ndbc;
-    DBT key, data, ndata;
+    struct db_dbt key, data, ndata;
     PAGE *p, *r;
     db_pgno_t t_pgno;
     int modify, ret, t_ret;
@@ -179,7 +179,7 @@ int __db_master_update(struct db *mdbp, struct db *sdbp, DB_THREAD_INFO *ip, DB_
      * with DB_RMW.
      *
      * We do multiple cursor operations with the cursor in some cases and
-     * subsequently access the data DBT information.  Set DB_DBT_MALLOC so
+     * subsequently access the data struct db_dbt information.  Set DB_DBT_MALLOC so
      * we don't risk modification of the data between our uses of it.
      *
      * !!!
@@ -539,7 +539,7 @@ int __env_setup(struct db *dbp, DB_TXN *txn, const char *fname, const char *dnam
  */
 int __env_mpool(struct db *dbp, const char *fname, uint32_t flags)
 {
-    DBT pgcookie;
+    struct db_dbt pgcookie;
     DB_MPOOLFILE *mpf;
     DB_PGINFO pginfo;
     ENV *env;
@@ -1127,9 +1127,9 @@ never_opened:
         free(dbp->my_rdata.data);
 
     /* For safety's sake;  we may refresh twice. */
-    memset(&dbp->my_rskey, 0, sizeof(DBT));
-    memset(&dbp->my_rkey, 0, sizeof(DBT));
-    memset(&dbp->my_rdata, 0, sizeof(DBT));
+    memset(&dbp->my_rskey, 0, sizeof(struct db_dbt));
+    memset(&dbp->my_rkey, 0, sizeof(struct db_dbt));
+    memset(&dbp->my_rdata, 0, sizeof(struct db_dbt));
 
     /* Clear out fields that normally get set during open. */
     memset(dbp->fileid, 0, sizeof(dbp->fileid));
@@ -1227,7 +1227,7 @@ static int __db_disassociate_foreign(struct db *sdbp)
  */
 int __db_log_page(struct db *dbp, DB_TXN *txn, struct db_lsn *lsn, db_pgno_t pgno, PAGE *page)
 {
-    DBT page_dbt;
+    struct db_dbt page_dbt;
     struct db_lsn new_lsn;
 
     if (!env_logging_on(dbp->env) || txn == NULL)

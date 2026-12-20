@@ -246,7 +246,7 @@ print_stocks(dbp)
     struct db *dbp;
 {
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
 #define	MAXKEYSIZE	10
 #define	MAXDATASIZE	20
     char keybuf[MAXKEYSIZE + 1], databuf[MAXDATASIZE + 1];
@@ -347,7 +347,7 @@ doloop(dbenv, shared_data)
     SHARED_DATA *shared_data;
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char buf[BUFSIZE], *first, *price;
     uint32_t flags;
     int ret;

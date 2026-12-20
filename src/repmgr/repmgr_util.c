@@ -317,7 +317,7 @@ void __repmgr_add_buffer(REPMGR_IOVECS *v, void *address, size_t length)
     }
 }
 
-void __repmgr_add_dbt(REPMGR_IOVECS *v, const DBT *dbt)
+void __repmgr_add_dbt(REPMGR_IOVECS *v, const struct db_dbt *dbt)
 {
     if (dbt->size > 0) {
         v->vectors[v->count].iov_base = dbt->data;
@@ -379,11 +379,11 @@ int __repmgr_update_consumed(REPMGR_IOVECS *v, size_t byte_count)
 
 /*
  * Builds a buffer containing our network address information, suitable for
- * publishing as cdata via a call to rep_start, and sets up the given DBT to
+ * publishing as cdata via a call to rep_start, and sets up the given struct db_dbt to
  * point to it.  The buffer is dynamically allocated memory, and the caller must
  * assume responsibility for it.
  */
-int __repmgr_prepare_my_addr(ENV *env, DBT *dbt)
+int __repmgr_prepare_my_addr(ENV *env, struct db_dbt *dbt)
 {
     size_t size, hlen;
 
@@ -487,7 +487,7 @@ char *__repmgr_format_addr_loc(repmgr_netaddr_t *addr, char *buffer)
 
 int __repmgr_repstart(ENV *env, uint32_t flags)
 {
-    DBT my_addr;
+    struct db_dbt my_addr;
     int ret;
 
     /* Include "cdata" in case sending to old-version site. */
@@ -508,7 +508,7 @@ int __repmgr_become_master(ENV *env)
     struct db *dbp;
     DB_TXN *txn;
     REPMGR_SITE *site;
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
     __repmgr_membership_key_args key;
     __repmgr_membership_data_args member_status;
     repmgr_netaddr_t addr;
@@ -1167,7 +1167,7 @@ static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
     DB_TXN *txn;
     struct db *dbp;
     DBC *dbc;
-    DBT key_dbt, data_dbt;
+    struct db_dbt key_dbt, data_dbt;
     __repmgr_membership_key_args key;
     __repmgr_membership_data_args member_status;
     __repmgr_member_metadata_args metadata;
@@ -1390,7 +1390,7 @@ int __repmgr_gmdb_version_cmp(ENV *env, uint32_t gen, uint32_t version)
     return gen < g ? -1 : 1;
 }
 
-int __repmgr_init_save(ENV *env, DBT *dbt)
+int __repmgr_init_save(ENV *env, struct db_dbt *dbt)
 {
     uint8_t *buf;
     size_t len;
@@ -1411,7 +1411,7 @@ int __repmgr_init_save(ENV *env, DBT *dbt)
     return ret;
 }
 
-int __repmgr_init_restore(ENV *env, DBT *dbt)
+int __repmgr_init_restore(ENV *env, struct db_dbt *dbt)
 {
 
     DB_REP *db_rep = env->env_rep_handle;

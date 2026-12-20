@@ -89,7 +89,7 @@ typedef struct _epg {
 
 typedef struct _cursor {
     EPGNO pg;         /* B: Saved tree reference. */
-    DBT key;          /* B: Saved key, or key.data == NULL. */
+    struct db_dbt key;          /* B: Saved key, or key.data == NULL. */
     uint32_t rcursor; /* R: recno cursor (1-based) */
 
 #define CURS_ACQUIRE 0x01 /*  B: Cursor needs to be reacquired. */
@@ -113,8 +113,8 @@ typedef struct _btree {
     EPGNO bt_stack[50]; /* stack of parent pages */
     EPGNO *bt_sp;       /* current stack pointer */
 
-    DBT bt_rkey;  /* returned key */
-    DBT bt_rdata; /* returned data */
+    struct db_dbt bt_rkey;  /* returned key */
+    struct db_dbt bt_rdata; /* returned data */
 
     int bt_fd; /* tree file descriptor */
 
@@ -127,9 +127,9 @@ typedef struct _btree {
     EPGNO bt_last; /* last insert */
 
     /* B: key comparison function */
-    int (*bt_cmp)(DBT *, DBT *);
+    int (*bt_cmp)(struct db_dbt *, struct db_dbt *);
     /* B: prefix comparison function */
-    size_t (*bt_pfx)(DBT *, DBT *);
+    size_t (*bt_pfx)(struct db_dbt *, struct db_dbt *);
     /* R: recno input function */
     int (*bt_irec)(struct _btree *, uint32_t);
 
@@ -174,8 +174,8 @@ typedef struct _btree {
 
 void db_btree(struct db *, int);
 void db_hash(struct db *, int);
-void dbt_dump(DBT *);
-void dbt_print(DBT *);
+void dbt_dump(struct db_dbt *);
+void dbt_print(struct db_dbt *);
 int main(int, char *[]);
 int usage(void);
 
@@ -186,7 +186,7 @@ char *argv[];
     extern char *optarg;
     extern int optind;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     int ch, pflag, rval;
 
     pflag = 0;
@@ -301,7 +301,7 @@ static char hex[] = "0123456789abcdef";
 /*
  *	Write out a key or data item using byte values.
  */
-void dbt_dump(dbtp) DBT *dbtp;
+void dbt_dump(dbtp) struct db_dbt *dbtp;
 {
     size_t len;
     uint8_t *p;
@@ -314,7 +314,7 @@ void dbt_dump(dbtp) DBT *dbtp;
 /*
  *	Write out a key or data item using printable characters.
  */
-void dbt_print(dbtp) DBT *dbtp;
+void dbt_print(dbtp) struct db_dbt *dbtp;
 {
     size_t len;
     uint8_t *p;

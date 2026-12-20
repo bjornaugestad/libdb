@@ -77,7 +77,7 @@ uint64_t seed;
 {
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
 
@@ -134,7 +134,7 @@ char *argv[];
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0xC4E;
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret, missing = 0, mismatch = 0;
 

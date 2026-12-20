@@ -213,7 +213,7 @@ err:
  */
 int __txn_openfiles(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *min, int force)
 {
-    DBT data;
+    struct db_dbt data;
     struct db_lsn open_lsn;
     DB_TXNHEAD *txninfo;
     __txn_ckp_args *ckp_args;

@@ -65,7 +65,7 @@ static double now_sec(void)
 static void *worker(void *a)
 {
     targ_t *t = a;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t kb, vbuf[32];
     DB_TXN *txn;
     int ret;
@@ -178,7 +178,7 @@ static void run(int nthreads, double secs)
 int main(int argc, char **argv)
 {
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t kb, i;
     char vbuf[100];
     int ret, ai;

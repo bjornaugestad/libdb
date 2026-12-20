@@ -88,7 +88,7 @@ int __env_refresh(DB_ENV *, uint32_t, int);
 int __env_get_open_flags(DB_ENV *, uint32_t *);
 int __env_attach_regions(DB_ENV *, uint32_t, uint32_t, int);
 int __db_apprec(ENV *, DB_THREAD_INFO *, struct db_lsn *, struct db_lsn *, int, uint32_t);
-int __env_openfiles(ENV *, DB_LOGC *, void *, DBT *, struct db_lsn *, struct db_lsn *, double, int);
+int __env_openfiles(ENV *, DB_LOGC *, void *, struct db_dbt *, struct db_lsn *, struct db_lsn *, double, int);
 int __env_init_rec(ENV *, uint32_t);
 int __env_attach(ENV *, uint32_t *, int, int);
 int __env_turn_on(ENV *);
@@ -154,7 +154,7 @@ int __repmgr_handle_event(ENV *, uint32_t, void *);
 int __repmgr_channel(DB_ENV *, int, DB_CHANNEL **, uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_set_msg_dispatch(DB_ENV *, void (*)(DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t),
+int __repmgr_set_msg_dispatch(DB_ENV *, void (*)(DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t),
                               uint32_t);
 #endif
 #ifndef HAVE_REPLICATION_THREADS

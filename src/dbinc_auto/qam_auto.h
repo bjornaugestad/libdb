@@ -109,15 +109,15 @@ typedef struct ___qam_add_args {
     db_pgno_t pgno;
     uint32_t indx;
     db_recno_t recno;
-    DBT data;
+    struct db_dbt data;
     uint32_t vflag;
-    DBT olddata;
+    struct db_dbt olddata;
 } __qam_add_args;
 
 extern DB_LOG_RECSPEC __qam_add_desc[];
 static inline int __qam_add_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                 struct db_lsn *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno,
-                                const DBT *data, uint32_t vflag, const DBT *olddata)
+                                const struct db_dbt *data, uint32_t vflag, const struct db_dbt *olddata)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___qam_add, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +
@@ -143,13 +143,13 @@ typedef struct ___qam_delext_args {
     db_pgno_t pgno;
     uint32_t indx;
     db_recno_t recno;
-    DBT data;
+    struct db_dbt data;
 } __qam_delext_args;
 
 extern DB_LOG_RECSPEC __qam_delext_desc[];
 static inline int __qam_delext_log(struct db *dbp, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
                                    struct db_lsn *lsn, db_pgno_t pgno, uint32_t indx, db_recno_t recno,
-                                   const DBT *data)
+                                   const struct db_dbt *data)
 {
     return (__log_put_record((dbp)->env, dbp, txnp, ret_lsnp, flags, DB___qam_delext, 0,
                              sizeof(uint32_t) + sizeof(uint32_t) + sizeof(struct db_lsn) +

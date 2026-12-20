@@ -24,9 +24,9 @@ static int __rep_internal_init(ENV *, uint32_t);
 /*
  *	Handle a REP_VERIFY message.
  */
-int __rep_verify(ENV *env, __rep_control_args *rp, DBT *rec, int eid, time_t savetime)
+int __rep_verify(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid, time_t savetime)
 {
-    DBT mylog;
+    struct db_dbt mylog;
     DB_LOGC *logc;
     struct db_lsn lsn, prev_ckp;
     __txn_ckp_args *ckp_args;
@@ -363,7 +363,7 @@ unlock:
  */
 int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
 {
-    DBT *d, data_dbt;
+    struct db_dbt *d, data_dbt;
     DB_LOGC *logc;
     int old, ret;
 
@@ -409,7 +409,7 @@ int __rep_verify_req(ENV *env, __rep_control_args *rp, int eid)
 
 int __rep_dorecovery(ENV *env, struct db_lsn *lsnp, struct db_lsn *trunclsnp)
 {
-    DBT mylog;
+    struct db_dbt mylog;
     DB_LOGC *logc;
     struct db_lsn last_ckp, lsn;
     DB_THREAD_INFO *ip;

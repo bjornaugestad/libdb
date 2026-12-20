@@ -50,7 +50,7 @@ static void *worker(void *a)
 {
     struct st *s = a;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], dbuf[128];
     unsigned int seed = (unsigned int)(s->id * 7919 + 13);
     unsigned kbase, nb;

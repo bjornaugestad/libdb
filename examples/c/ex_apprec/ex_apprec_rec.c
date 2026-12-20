@@ -30,7 +30,7 @@
 int
 ex_apprec_mkdir_recover(dbenv, dbtp, lsnp, op)
     DB_ENV *dbenv;
-    DBT *dbtp;
+    struct db_dbt *dbtp;
     struct db_lsn *lsnp;
     db_recops op;
 {
@@ -51,7 +51,7 @@ ex_apprec_mkdir_recover(dbenv, dbtp, lsnp, op)
         /*
          * If we're aborting, we need to remove the directory if it
          * exists.  We log the trailing zero in pathnames, so we can
-         * simply pass the data part of the DBT into rmdir as a string.
+         * simply pass the data part of the struct db_dbt into rmdir as a string.
          * (Note that we don't have any alignment guarantees, but for
          * a char * this doesn't matter.)
          *

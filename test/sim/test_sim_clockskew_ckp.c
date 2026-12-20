@@ -89,7 +89,7 @@ uint64_t seed;
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[48];
     int i, ret;
     FILE *fp;
@@ -161,7 +161,7 @@ char *argv[];
 {
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32];
     unsigned char committed[NTXN];
     FILE *fp;

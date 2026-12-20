@@ -53,12 +53,12 @@ char *kbuf, *vbuf;
 /* Secondary key = the leading "%08x" token of the primary value. */
 static int getsec(secondary, pkey, pdata, skey)
 struct db *secondary;
-const DBT *pkey, *pdata;
-DBT *skey;
+const struct db_dbt *pkey, *pdata;
+struct db_dbt *skey;
 {
     (void)secondary;
     (void)pkey;
-    memset(skey, 0, sizeof(DBT));
+    memset(skey, 0, sizeof(struct db_dbt));
     skey->data = pdata->data; /* first 8 chars: the hex token */
     skey->size = 8;
     return 0;
@@ -103,7 +103,7 @@ uint64_t seed;
     DB_ENV *env;
     struct db *pri, *sec;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[40];
     int i, ret;
 
@@ -146,7 +146,7 @@ char *argv[];
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x5EC0;
     DB_ENV *env;
     struct db *pri, *sec;
-    DBT skey, pkey, pdata;
+    struct db_dbt skey, pkey, pdata;
     char kbuf[32], vbuf[40];
     int i, ret, missing_pri = 0, missing_sec = 0;
     db_recno_t seccount = 0, pricount = 0;
@@ -163,7 +163,7 @@ char *argv[];
 
     __db_sim_activate(seed);
     for (i = 0; i < NCOMMIT; i++) {
-        DBT k, d;
+        struct db_dbt k, d;
         mkrec(i, kbuf, vbuf);
         /* (a) primary lookup */
         memset(&k, 0, sizeof(k));

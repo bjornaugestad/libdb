@@ -21,7 +21,7 @@
 int	main (void);
 
 int	ex_btrec (void);
-void	show (const char *, DBT *, DBT *);
+void	show (const char *, struct db_dbt *, struct db_dbt *);
 
 int
 main()
@@ -34,7 +34,7 @@ ex_btrec()
 {
     struct db *dbp;
     DBC *dbcp;
-    DBT key, data;
+    struct db_dbt key, data;
     struct db_btree_stat *statp;
     FILE *fp;
     db_recno_t recno;
@@ -80,8 +80,8 @@ ex_btrec()
      * preceded by its record number, and the data is the same, but
      * in reverse order.
      */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     for (cnt = 1; cnt <= 1000; ++cnt) {
         (void)sprintf(buf, "%04d_", cnt);
         if (fgets(buf + 4, sizeof(buf) - 4, fp) == NULL)
@@ -167,7 +167,7 @@ get_err:		dbp->err(dbp, ret, "DBcursor->get");
         } else
             printf("retrieved recno: %lu\n", (unsigned long)recno);
 
-        /* Reset the data DBT. */
+        /* Reset the data struct db_dbt. */
         memset(&data, 0, sizeof(data));
     }
 
@@ -195,7 +195,7 @@ err1:	(void)dbp->close(dbp, 0);
 void
 show(msg, key, data)
     const char *msg;
-    DBT *key, *data;
+    struct db_dbt *key, *data;
 {
     printf("%s%.*s : %.*s\n", msg,
         (int)key->size, (char *)key->data,

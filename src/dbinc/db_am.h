@@ -154,7 +154,7 @@ typedef struct __db_foreign_info DB_FOREIGN_INFO;
 struct __db_foreign_info {
     struct db *dbp;
     uint32_t flags;
-    int (*callback)(struct db *, const DBT *, DBT *, const DBT *, int *);
+    int (*callback)(struct db *, const struct db_dbt *, struct db_dbt *, const struct db_dbt *, int *);
 
     /*
      * List entries for foreign key.

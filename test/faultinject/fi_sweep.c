@@ -71,7 +71,7 @@ static int workload(int *);
 static int reopen_ok(void);
 static int run_child(long);
 static void cleanup(void);
-static int seckey(struct db *, const DBT *, const DBT *, DBT *);
+static int seckey(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 
 /*
  *	Secondary-index key extractor: the secondary key is the first 4
@@ -80,8 +80,8 @@ static int seckey(struct db *, const DBT *, const DBT *, DBT *);
  */
 static int seckey(sdb, pkey, pdata, skey)
 struct db *sdb;
-const DBT *pkey, *pdata;
-DBT *skey;
+const struct db_dbt *pkey, *pdata;
+struct db_dbt *skey;
 {
     (void)sdb;
     (void)pkey;
@@ -130,7 +130,7 @@ int *heldp;
     DB_TXN *txn = NULL;
     DBC *dbc = NULL, *jc[2] = {NULL, NULL}, *jcur = NULL;
     DB_COMPACT c_data;
-    DBT key, data, pkey, skey;
+    struct db_dbt key, data, pkey, skey;
     void *bulk = NULL;
     void *ptr;
     uint8_t gid[DB_GID_SIZE];

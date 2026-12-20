@@ -12,8 +12,8 @@ typedef struct ___dbreg_register_args {
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
     uint32_t opcode;
-    DBT name;
-    DBT uid;
+    struct db_dbt name;
+    struct db_dbt uid;
     int32_t fileid;
     DBTYPE ftype;
     db_pgno_t meta_pgno;
@@ -22,7 +22,7 @@ typedef struct ___dbreg_register_args {
 
 extern DB_LOG_RECSPEC __dbreg_register_desc[];
 static inline int __dbreg_register_log(ENV *env, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-                                       uint32_t opcode, const DBT *name, const DBT *uid,
+                                       uint32_t opcode, const struct db_dbt *name, const struct db_dbt *uid,
                                        int32_t fileid, DBTYPE ftype, db_pgno_t meta_pgno,
                                        uint32_t id)
 {

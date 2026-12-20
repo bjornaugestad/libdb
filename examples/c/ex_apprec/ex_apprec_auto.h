@@ -10,13 +10,13 @@ typedef struct _ex_apprec_mkdir_args {
     uint32_t type;
     DB_TXN *txnp;
     struct db_lsn prev_lsn;
-    DBT	dirname;
+    struct db_dbt	dirname;
 } ex_apprec_mkdir_args;
 
 extern DB_LOG_RECSPEC ex_apprec_mkdir_desc[];
 static inline int
 ex_apprec_mkdir_log(DB_ENV *dbenv, DB_TXN *txnp, struct db_lsn *ret_lsnp, uint32_t flags,
-    const DBT *dirname)
+    const struct db_dbt *dirname)
 {
     return (dbenv->log_put_record(dbenv, NULL, txnp, ret_lsnp,
         flags, DB_ex_apprec_mkdir, 0,

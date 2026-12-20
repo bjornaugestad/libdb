@@ -84,8 +84,8 @@ struct __member {
                 /* For linked list of all members we know of. */
 };
 
-static int quote_send_broadcast (machtab_t *, const DBT *, const DBT *, uint32_t);
-static int quote_send_one (const DBT *, const DBT *, int, uint32_t);
+static int quote_send_broadcast (machtab_t *, const struct db_dbt *, const struct db_dbt *, uint32_t);
+static int quote_send_one (const struct db_dbt *, const struct db_dbt *, int, uint32_t);
 
 /*
  *	Initialize the machine ID table.
@@ -473,7 +473,7 @@ get_connected_socket(machtab, progname, remotehost, port, is_open, eidp)
 int
 get_next_message(fd, rec, control)
     int fd;
-    DBT *rec, *control;
+    struct db_dbt *rec, *control;
 {
     size_t nr;
     uint32_t rsize, csize;
@@ -577,7 +577,7 @@ readn(fd, vptr, n)
 int
 quote_send(dbenv, control, rec, lsnp, eid, flags)
     DB_ENV *dbenv;
-    const DBT *control, *rec;
+    const struct db_dbt *control, *rec;
     const struct db_lsn *lsnp;
     int eid;
     uint32_t flags;
@@ -641,7 +641,7 @@ quote_send(dbenv, control, rec, lsnp, eid, flags)
 static int
 quote_send_broadcast(machtab, rec, control, flags)
     machtab_t *machtab;
-    const DBT *rec, *control;
+    const struct db_dbt *rec, *control;
     uint32_t flags;
 {
     int ret, sent;
@@ -681,7 +681,7 @@ quote_send_broadcast(machtab, rec, control, flags)
  */
 static int
 quote_send_one(rec, control, fd, flags)
-    const DBT *rec, *control;
+    const struct db_dbt *rec, *control;
     int fd;
     uint32_t flags;
 

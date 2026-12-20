@@ -158,7 +158,7 @@ const char *progname;
 {
     struct db *dbp1, *dbp2;
     DBC *dbc1, *dbc2;
-    DBT key1, data1, key2, data2;
+    struct db_dbt key1, data1, key2, data2;
     int ret, ret1, ret2;
     uint32_t flags = DB_INIT_MPOOL | DB_INIT_LOG | DB_INIT_TXN | DB_INIT_LOCK | DB_THREAD;
 

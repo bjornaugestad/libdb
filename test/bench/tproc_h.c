@@ -95,7 +95,7 @@ static int open_db(struct db **dbp, const char *name)
 
 static int put_u32(struct db *db, DB_TXN *txn, uint32_t key, void *rec, size_t sz)
 {
-    DBT k, d;
+    struct db_dbt k, d;
 
     memset(&k, 0, sizeof(k));
     k.data = &key;
@@ -108,7 +108,7 @@ static int put_u32(struct db *db, DB_TXN *txn, uint32_t key, void *rec, size_t s
 
 static int get_u32(struct db *db, DB_TXN *txn, uint32_t key, void *out, size_t outsz)
 {
-    DBT k, d;
+    struct db_dbt k, d;
 
     memset(&k, 0, sizeof(k));
     k.data = &key;
@@ -182,7 +182,7 @@ static int q_pricing(worker *w)
 {
     DB_TXN *txn;
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     line_rec l;
     int32_t lo, hi;
     uint64_t revenue;
@@ -238,7 +238,7 @@ static int q_partagg(worker *w)
 {
     DB_TXN *txn;
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     line_rec l;
     part_rec p;
     uint64_t acc;
@@ -296,7 +296,7 @@ static int q_suppagg(worker *w)
 {
     DB_TXN *txn;
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     line_rec l;
     supp_rec s;
     int64_t acc;

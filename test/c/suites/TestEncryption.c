@@ -326,13 +326,13 @@ int reOpen(CuTest *ct, struct db **dbpp, char *dbname, CRYPT_CONFIG *crypt)
 
 int dbPutGet(CuTest *ct, struct db *dbp)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char buf[1024];
     const char *str = "abcdefghijklmnopqrst";
     int cnt, len;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     srand((int)time(NULL));
 

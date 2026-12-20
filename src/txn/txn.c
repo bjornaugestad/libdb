@@ -775,7 +775,7 @@ static int __txn_commit_pp(DB_TXN *txn, uint32_t flags)
  */
 int __txn_commit(DB_TXN *txn, uint32_t flags)
 {
-    DBT list_dbt;
+    struct db_dbt list_dbt;
     DB_LOCKREQ request;
     DB_TXN *kid;
     struct db_lsn token_lsn;
@@ -1369,7 +1369,7 @@ int __txn_discard_int(DB_TXN *txn)
  */
 int __txn_prepare(DB_TXN *txn, uint8_t *gid)
 {
-    DBT list_dbt, gid_dbt;
+    struct db_dbt list_dbt, gid_dbt;
     DB_LOCKREQ request;
     DB_THREAD_INFO *ip;
     DB_TXN *kid;
@@ -1924,7 +1924,7 @@ static int __txn_end(DB_TXN *txn, int is_commit)
     return 0;
 }
 
-static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, struct db_lsn *key_lsn,
+static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, struct db_dbt *rdbt, struct db_lsn *key_lsn,
     DB_TXNHEAD *txnlist)
 {
 
@@ -1945,7 +1945,7 @@ static int __txn_dispatch_undo(ENV *env, DB_TXN *txn, DBT *rdbt, struct db_lsn *
  */
 static int __txn_undo(DB_TXN *txn)
 {
-    DBT rdbt;
+    struct db_dbt rdbt;
     struct db_lsn key_lsn;
     DB_TXN *ptxn;
     DB_TXNLOGREC *lr;

@@ -56,8 +56,8 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __bam_opt_child(DBC *, const DBT *, PAGE *, db_pgno_t *);
-static int __bam_opt_descend (DBC *, const DBT *, db_pgno_t, BH_SAMPLE *, db_pgno_t *);
+static int __bam_opt_child(DBC *, const struct db_dbt *, PAGE *, db_pgno_t *);
+static int __bam_opt_descend (DBC *, const struct db_dbt *, db_pgno_t, BH_SAMPLE *, db_pgno_t *);
 
 /*
  * __bam_get_root_page --
@@ -138,7 +138,7 @@ int __bam_get_root_page(DBC *dbc, db_pgno_t *rootp, PAGE **pagep, uint32_t get_m
  *	function on page bytes that have NOT YET BEEN VALIDATED -- the compare
  *	happens at one point in __bam_opt_descend and the frame's generation is
  *	checked several statements later.  The bounds checks in __bam_opt_child
- *	guarantee CONTAINMENT (the DBT lies inside the page frame, no pointer is
+ *	guarantee CONTAINMENT (the struct db_dbt lies inside the page frame, no pointer is
  *	followed, nothing is written), so libdb itself cannot fault.  They cannot
  *	guarantee CONSISTENCY: the bytes may be a torn mix of two page states,
  *	and bi->len may belong to a different record than bi->data.
@@ -218,7 +218,7 @@ uint32_t __bam_opt_why[4];
  *	  - never follow a page pointer (an overflow key would need another
  *	    page fetch -- that is a bail, not a fetch);
  *	  - never write anything, anywhere;
- *	  - call the user's comparison function only with a DBT whose
+ *	  - call the user's comparison function only with a struct db_dbt whose
  *	    (data, size) lies inside the frame.  libdb already requires
  *	    bt_compare to be a pure function of its two DBTs, so torn bytes
  *	    can produce a wrong answer -- which validation then discards --
@@ -232,14 +232,14 @@ uint32_t __bam_opt_why[4];
  *	search, same __bam_cmp semantics, same base->index rule), so the child
  *	chosen is identical to a normal descent.
  */
-static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
+static int __bam_opt_child(DBC *dbc, const struct db_dbt *key, PAGE *h, db_pgno_t *childp)
 {
     BINTERNAL *bi;
     struct db *dbp;
-    DBT pg_dbt;
+    struct db_dbt pg_dbt;
     db_indx_t base, indx, lim, nent, off, *inp;
     uint32_t hoff, psize;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
     int cmp;
 
     dbp = dbc->dbp;
@@ -343,7 +343,7 @@ static int __bam_opt_child(DBC *dbc, const DBT *key, PAGE *h, db_pgno_t *childp)
  *	Returns 0 (descended at least one level), or DB_MPOOL_RETRY when the
  *	caller should use the ordinary pinning path.
  */
-static int __bam_opt_descend(DBC *dbc, const DBT *key, db_pgno_t pg, BH_SAMPLE *lastp,
+static int __bam_opt_descend(DBC *dbc, const struct db_dbt *key, db_pgno_t pg, BH_SAMPLE *lastp,
     db_pgno_t *leafp)
 {
     BH_SAMPLE parent, child;
@@ -519,7 +519,7 @@ static int __bam_rsnap_refresh(DBC *dbc)
  *	the snapshot LSN.  Returns DB_NOTFOUND if there is no current snapshot
  *	(the caller falls back to the normal descent and refreshes).
  */
-static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, struct db_lsn *snap_lsnp)
+static int __bam_rsnap_child(DBC *dbc, const struct db_dbt *key, db_pgno_t *childp, struct db_lsn *snap_lsnp)
 {
     BTREE *t;
     BAM_RSNAP *snap;
@@ -527,7 +527,7 @@ static int __bam_rsnap_child(DBC *dbc, const DBT *key, db_pgno_t *childp, struct
     struct db_lsn live;
     PAGE *cp;
     db_indx_t base, indx, lim;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
     int cmp, ret;
 
     dbp = dbc->dbp;
@@ -778,7 +778,7 @@ done:
 /*
  *	Search a btree for a key.
  */
-int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, int slevel,
+int __bam_search(DBC *dbc, db_pgno_t root_pgno, const struct db_dbt *key, uint32_t flags, int slevel,
     db_recno_t *recnop, int *exactp)
 {
     BTREE *t;
@@ -794,7 +794,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const DBT *key, uint32_t flags, 
     db_recno_t recno;
     int adjust, cmp, deloffset, ret, set_stack, stack, t_ret;
     int getlock, was_next;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
     uint32_t get_mode, wait;
     uint8_t level, saved_level;
     db_pgno_t snap_child;

@@ -140,7 +140,7 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
 {
     struct db *dbp;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_TXN *txn;
     char fname[64], vbuf[VALBYTES];
     union {
@@ -310,7 +310,7 @@ static void t_txn(DB_ENV *dbenv)
 {
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int k, ret;
 
@@ -455,7 +455,7 @@ static void t_log(DB_ENV *dbenv)
     struct db_log_stat *a, *b;
     struct db *dbp;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char vbuf[VALBYTES];
     int i, k, ret;
 
@@ -520,7 +520,7 @@ static void t_compact(DB_ENV *dbenv)
 {
     struct db *dbp;
     DB_COMPACT c;
-    DBT key;
+    struct db_dbt key;
     int i, ret;
 
     if ((ret = db_create(&dbp, dbenv, 0)) != 0 ||
@@ -530,7 +530,7 @@ static void t_compact(DB_ENV *dbenv)
         return;
     }
     {
-        DBT data;
+        struct db_dbt data;
         char vbuf[VALBYTES];
 
         for (i = 0; i < NRECS * 4; i++) {

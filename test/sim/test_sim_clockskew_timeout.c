@@ -86,7 +86,7 @@ static void *helper(arg) void *arg;
 {
     DB_LOCKREQ req;
     DB_LOCK lock;
-    DBT obj;
+    struct db_dbt obj;
     int ret;
 
     (void)arg;
@@ -115,7 +115,7 @@ int argc;
 char *argv[];
 {
     DB_LOCK holder_lock;
-    DBT obj;
+    struct db_dbt obj;
     pthread_t tid;
     char cmd[512];
     struct timespec nap;

@@ -40,7 +40,7 @@ static void op_ds(unsigned int ops, int update)
     DB_ENV *dbenv;
     char *letters = "abcdefghijklmnopqrstuvwxuz";
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     char *keybuf, *databuf;
     struct db_mpool_stat *gsp;
 
@@ -92,7 +92,7 @@ static void op_ds_bulk(unsigned int ops, unsigned int *totalp)
     DB_ENV *dbenv;
     struct db *dbp;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t len, klen;
     unsigned int i, total;
     char *keybuf, *databuf;
@@ -166,7 +166,7 @@ static void op_ds_bulk(unsigned int ops, unsigned int *totalp)
 static void op_tds(unsigned int ops, int update, uint32_t env_flags, uint32_t log_flags)
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_ENV *dbenv;
     struct db_mpool_stat *gsp;
     DB_TXN *txn;

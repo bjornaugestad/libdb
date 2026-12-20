@@ -33,7 +33,7 @@
 #include "pbt_common.h"
 
 /* Exported by libdb; prototype from src/btree/bt_compare.c. */
-extern int __bam_defcmp(struct db *dbp, const DBT *a, const DBT *b);
+extern int __bam_defcmp(struct db *dbp, const struct db_dbt *a, const struct db_dbt *b);
 
 #if defined(PBT_HAVE_HEGEL)
 
@@ -44,8 +44,8 @@ static int sign(long v)
     return (v < 0 ? -1 : (v > 0 ? 1 : 0));
 }
 
-/* Fill a DBT from a hegel-drawn byte buffer (0..64 bytes). */
-static uint8_t *draw_dbt(hegel_test_case *tc, DBT *d)
+/* Fill a struct db_dbt from a hegel-drawn byte buffer (0..64 bytes). */
+static uint8_t *draw_dbt(hegel_test_case *tc, struct db_dbt *d)
 {
     size_t len = 0;
     uint8_t *p = hegel_draw_bytes(tc, hegel_binary(0, 64), &len);
@@ -56,7 +56,7 @@ static uint8_t *draw_dbt(hegel_test_case *tc, DBT *d)
 }
 
 /* Independent oracle: lexicographic memcmp with shorter-is-less. */
-static int oracle_cmp(const DBT *a, const DBT *b)
+static int oracle_cmp(const struct db_dbt *a, const struct db_dbt *b)
 {
     size_t n = a->size < b->size ? a->size : b->size;
     int c = (n == 0) ? 0 : memcmp(a->data, b->data, n);
@@ -70,7 +70,7 @@ static int oracle_cmp(const DBT *a, const DBT *b)
 /* P1: reflexive -- comparing a value with itself is 0. */
 static void prop_reflexive(hegel_test_case *tc, void *u)
 {
-    DBT a;
+    struct db_dbt a;
     uint8_t *pa;
     (void)u;
     pa = draw_dbt(tc, &a);
@@ -81,7 +81,7 @@ static void prop_reflexive(hegel_test_case *tc, void *u)
 /* P2: antisymmetric in sign -- sign(cmp(a,b)) == -sign(cmp(b,a)). */
 static void prop_antisymmetric(hegel_test_case *tc, void *u)
 {
-    DBT a, b;
+    struct db_dbt a, b;
     uint8_t *pa, *pb;
     (void)u;
     pa = draw_dbt(tc, &a);
@@ -95,7 +95,7 @@ static void prop_antisymmetric(hegel_test_case *tc, void *u)
 /* P3: transitive in sign over three byte strings. */
 static void prop_transitive(hegel_test_case *tc, void *u)
 {
-    DBT a, b, c;
+    struct db_dbt a, b, c;
     uint8_t *pa, *pb, *pc;
     int ab, bc, ac;
     (void)u;
@@ -117,7 +117,7 @@ static void prop_transitive(hegel_test_case *tc, void *u)
 /* P4: agrees in sign with an independent memcmp oracle. */
 static void prop_matches_oracle(hegel_test_case *tc, void *u)
 {
-    DBT a, b;
+    struct db_dbt a, b;
     uint8_t *pa, *pb;
     (void)u;
     pa = draw_dbt(tc, &a);

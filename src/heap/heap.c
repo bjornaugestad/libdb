@@ -21,13 +21,13 @@
 #include "dbinc/lock.h"
 #include "dbinc/mp.h"
 
-static int __heap_bulk(DBC *, DBT *, uint32_t);
+static int __heap_bulk(DBC *, struct db_dbt *, uint32_t);
 static int __heapc_close(DBC *, db_pgno_t, int *);
 static int __heapc_del(DBC *, uint32_t);
 static int __heapc_destroy(DBC *);
-static int __heapc_get(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __heapc_put(DBC *, DBT *, DBT *, uint32_t, db_pgno_t *);
-static int __heapc_split(DBC *, DBT *, DBT *, int);
+static int __heapc_get(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, db_pgno_t *);
+static int __heapc_put(DBC *, struct db_dbt *, struct db_dbt *, uint32_t, db_pgno_t *);
+static int __heapc_split(DBC *, struct db_dbt *, struct db_dbt *, int);
 
 /*
  * Acquire a new page/lock.  If we are already holding a page and a lock
@@ -125,10 +125,10 @@ int __heapc_init(DBC *dbc)
     return 0;
 }
 
-static int __heap_bulk(DBC *dbc, DBT *data, uint32_t flags)
+static int __heap_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
 {
     DB_HEAP_RID prev_rid, rid;
-    DBT sdata;
+    struct db_dbt sdata;
     PAGE *pg;
     db_lockmode_t lock_type;
     int is_key, ret;
@@ -231,7 +231,7 @@ next_pg:
              * to the cache, but will leave the cursor's current
              * page alone.
              */
-            memset(&sdata, 0, sizeof(DBT));
+            memset(&sdata, 0, sizeof(struct db_dbt));
             sdata.data = np;
             sdata.size = sdata.ulen = shdr->tsize;
             sdata.flags = DB_DBT_USERMEM;
@@ -298,7 +298,7 @@ static int __heapc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
 static int __heapc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
     DB_HEAP_RID next_rid, orig_rid;
-    DBT hdr_dbt, log_dbt;
+    struct db_dbt hdr_dbt, log_dbt;
     HEAPHDR *hdr;
     db_pgno_t region_pgno;
     int oldspacebits, ret, spacebits, t_ret;
@@ -480,12 +480,12 @@ static int __heapc_destroy(DBC *dbc)
 /*
  *	Get using a cursor (heap).
  */
-static int __heapc_get(DBC *dbc, DBT *key, DBT *data, uint32_t flags,
+static int __heapc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
 {
     DB_HEAP_RID rid;
     DB_LOCK meta_lock;
-    DBT tmp_val;
+    struct db_dbt tmp_val;
     HEAPHDR *hdr;
     db_lockmode_t lock_type;
     db_pgno_t pgno;
@@ -830,7 +830,7 @@ last:
         cp->common.indx = indx;
 
         if (flags == DB_GET_BOTH || flags == DB_GET_BOTH_RANGE) {
-            memset(&tmp_val, 0, sizeof(DBT));
+            memset(&tmp_val, 0, sizeof(struct db_dbt));
             /* does the data match ? */
             if (f8_isset((hdr)->flags, HEAP_RECSPLIT)) {
                 tmp_val.flags = DB_DBT_MALLOC;
@@ -888,9 +888,9 @@ err:
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
-static int __heapc_reloc_partial(DBC *dbc, DBT *data)
+static int __heapc_reloc_partial(DBC *dbc, struct db_dbt *data)
 {
-    DBT hdr_dbt, log_dbt, t_data, t_key;
+    struct db_dbt hdr_dbt, log_dbt, t_data, t_key;
     DB_HEAP_RID last_rid, next_rid;
     HEAPSPLITHDR new_hdr;
     int add_bytes, ret;
@@ -901,8 +901,8 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
     struct db *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
-    memset(&hdr_dbt, 0, sizeof(DBT));
-    memset(&log_dbt, 0, sizeof(DBT));
+    memset(&hdr_dbt, 0, sizeof(struct db_dbt));
+    memset(&log_dbt, 0, sizeof(struct db_dbt));
     buf = NULL;
 
     /* We only work on partial puts. */
@@ -955,7 +955,7 @@ static int __heapc_reloc_partial(DBC *dbc, DBT *data)
     last_rid.indx = 0;
     add_bytes = 1;
     left = data_size;
-    memset(&t_data, 0, sizeof(DBT));
+    memset(&t_data, 0, sizeof(struct db_dbt));
     remaining = 0;
     for (;;) {
         /* Figure out if we have a next piece. */
@@ -1214,7 +1214,7 @@ next_pg:
      * delete and re-add the record.
      */
     if (left > 0) {
-        memset(&t_key, 0, sizeof(DBT));
+        memset(&t_key, 0, sizeof(struct db_dbt));
         t_key.size = t_key.ulen = sizeof(DB_HEAP_RID);
         t_key.data = &next_rid;
         t_key.flags = DB_DBT_USERMEM;
@@ -1268,9 +1268,9 @@ err:
  *	 Move data from a too-full page to a new page.  The old data page must
  *	 be write locked before calling this method.
  */
-static int __heapc_reloc(DBC *dbc, DBT *data)
+static int __heapc_reloc(DBC *dbc, struct db_dbt *data)
 {
-    DBT hdr_dbt, log_dbt, t_data, t_key;
+    struct db_dbt hdr_dbt, log_dbt, t_data, t_key;
     DB_HEAP_RID last_rid, next_rid;
     HEAPSPLITHDR new_hdr;
     int is_first, ret;
@@ -1279,8 +1279,8 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
     struct db *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     HEAPHDR *old_hdr = (HEAPHDR *)(p_entry(dbp, cp->common.page, cp->common.indx));
-    memset(&hdr_dbt, 0, sizeof(DBT));
-    memset(&log_dbt, 0, sizeof(DBT));
+    memset(&hdr_dbt, 0, sizeof(struct db_dbt));
+    memset(&log_dbt, 0, sizeof(struct db_dbt));
 
     /*
      * We are updating an existing record, which will grow into a split
@@ -1296,7 +1296,7 @@ static int __heapc_reloc(DBC *dbc, DBT *data)
      */
     is_first = 1;
     left = data->size;
-    memset(&t_data, 0, sizeof(DBT));
+    memset(&t_data, 0, sizeof(struct db_dbt));
     t_data.data = data->data;
     for (;;) {
         /* Figure out if we have a next piece. */
@@ -1417,7 +1417,7 @@ next_pg:
      * delete and re-add the record.
      */
     if (left > 0) {
-        memset(&t_key, 0, sizeof(DBT));
+        memset(&t_key, 0, sizeof(struct db_dbt));
         t_key.size = t_key.ulen = sizeof(DB_HEAP_RID);
         t_key.data = &next_rid;
         t_key.flags = DB_DBT_USERMEM;
@@ -1469,9 +1469,9 @@ err:
  * Put using a cursor.  If the given key exists, update the associated data.  If
  * the given key does not exsist, return an error.
  */
-static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t *pgnop)
+static int __heapc_put(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags, db_pgno_t *pgnop)
 {
-    DBT hdr_dbt, log_dbt, new_data;
+    struct db_dbt hdr_dbt, log_dbt, new_data;
     HEAPHDR hdr, *old_hdr;
     db_pgno_t region_pgno;
     int oldspace, ret, space, t_ret;
@@ -1564,7 +1564,7 @@ static int __heapc_put(DBC *dbc, DBT *key, DBT *data, uint32_t flags, db_pgno_t 
             return (__heapc_reloc(dbc, data));
     }
 
-    memset(&new_data, 0, sizeof(DBT));
+    memset(&new_data, 0, sizeof(struct db_dbt));
     new_data.size = data_size;
     if (f_isset(data->flags, DB_DBT_PARTIAL)) {
         /*
@@ -2016,9 +2016,9 @@ err:
 /*
  *	Add an item to a heap database.
  */
-int __heap_append(DBC *dbc, DBT *key, DBT *data)
+int __heap_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data)
 {
-    DBT tmp_dbt;
+    struct db_dbt tmp_dbt;
     DB_HEAP_RID rid;
     HEAPHDR hdr;
     db_pgno_t region_pgno;
@@ -2103,9 +2103,9 @@ err:
     return ret;
 }
 
-static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
+static int __heapc_split(DBC *dbc, struct db_dbt *key, struct db_dbt *data, int is_first)
 {
-    DBT hdr_dbt, t_data;
+    struct db_dbt hdr_dbt, t_data;
     DB_HEAP_RID rid;
     HEAPSPLITHDR hdrs;
     db_pgno_t region_pgno;
@@ -2117,7 +2117,7 @@ static int __heapc_split(DBC *dbc, DBT *key, DBT *data, int is_first)
     DB_MPOOLFILE *mpf = dbp->mpf;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
     memset(&hdrs, 0, sizeof(HEAPSPLITHDR));
-    memset(&t_data, 0, sizeof(DBT));
+    memset(&t_data, 0, sizeof(struct db_dbt));
     hdrs.std_hdr.flags = HEAP_RECSPLIT | HEAP_RECLAST;
 
     doff = data->doff;
@@ -2289,7 +2289,7 @@ err:
  *	Put an item on a heap page.  Copy all bytes from the header (if any)
  *	first and then copy from data.
  */
-int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, DBT *hdr, DBT *data)
+int __heap_pitem(DBC *dbc, PAGE *pagep, uint32_t indx, uint32_t nbytes, struct db_dbt *hdr, struct db_dbt *data)
 {
 
     struct db *dbp = dbc->dbp;
@@ -2367,7 +2367,7 @@ int __heapc_dup(DBC *orig_dbc, DBC *new_dbc)
  *      Get a heap split record.  The page pointed to by the cursor must
  *	be the first segment of this record.
  */
-int __heapc_gsplit(DBC *dbc, DBT *dbt, void **bpp, uint32_t *bpsz)
+int __heapc_gsplit(DBC *dbc, struct db_dbt *dbt, void **bpp, uint32_t *bpsz)
 {
     DB_HEAP_RID rid;
     DB_LOCK data_lock;
@@ -2483,7 +2483,7 @@ skip_alloc:
                 bytes = needed;
             if (f_isset(dbt->flags, DB_DBT_USERCOPY)) {
                 /*
-                 * The offset into the DBT is the total size
+                 * The offset into the struct db_dbt is the total size
                  * less the amount of data still needed.  Care
                  * needs to be taken if doing a partial copy
                  * beginning at an offset other than 0.

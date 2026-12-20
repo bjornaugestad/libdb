@@ -76,7 +76,7 @@ static void rmtree(const char *dir)
 
 static int rd(DB_TXN *txn, int key, int *out)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     char kb[16];
     int v, rc;
 
@@ -97,7 +97,7 @@ static int rd(DB_TXN *txn, int key, int *out)
 
 static int wr(DB_TXN *txn, int key, int val)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     char kb[16];
 
     (void)snprintf(kb, sizeof(kb), "k%08d", key);

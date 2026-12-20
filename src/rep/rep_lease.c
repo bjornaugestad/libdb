@@ -28,7 +28,7 @@ static void __rep_find_entry(ENV *, REP *, int, REP_LEASE_ENTRY **);
  */
 int __rep_update_grant(ENV *env, struct timespec *ts)
 {
-    DBT lease_dbt;
+    struct db_dbt lease_dbt;
     DB_LOG *dblp;
     DB_REP *db_rep;
     LOG *lp;
@@ -155,7 +155,7 @@ int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
  * __rep_lease_grant -
  *	Handle incoming REP_LEASE_GRANT message on a master.
  */
-int __rep_lease_grant(ENV *env, __rep_control_args *rp, DBT *rec, int eid)
+int __rep_lease_grant(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
 {
     __rep_grant_info_args gi;
     struct timespec msg_time;
@@ -357,7 +357,7 @@ retry:
  */
 int __rep_lease_refresh(ENV *env)
 {
-    DBT rec;
+    struct db_dbt rec;
     DB_LOGC *logc;
     struct db_lsn lsn;
     int ret, t_ret;

@@ -70,7 +70,7 @@ typedef struct ___repmgr_msg_metadata_args {
 
 #define __REPMGR_MEMBERSHIP_KEY_SIZE 6
 typedef struct ___repmgr_membership_key_args {
-    DBT host;
+    struct db_dbt host;
     uint16_t port;
 } __repmgr_membership_key_args;
 
@@ -87,7 +87,7 @@ typedef struct ___repmgr_member_metadata_args {
 
 #define __REPMGR_GM_FWD_SIZE 10
 typedef struct ___repmgr_gm_fwd_args {
-    DBT host;
+    struct db_dbt host;
     uint16_t port;
     uint32_t gen;
 } __repmgr_gm_fwd_args;
@@ -100,7 +100,7 @@ typedef struct ___repmgr_membr_vers_args {
 
 #define __REPMGR_SITE_INFO_SIZE 10
 typedef struct ___repmgr_site_info_args {
-    DBT host;
+    struct db_dbt host;
     uint16_t port;
     uint32_t flags;
 } __repmgr_site_info_args;

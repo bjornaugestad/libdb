@@ -65,7 +65,7 @@ uint64_t seed;
     DB_ENV *env;
     struct db *db;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     int i, ret;
 
@@ -120,7 +120,7 @@ uint64_t *hashp;
     DB_ENV *env;
     struct db *db;
     DBC *dbc;
-    DBT key, data;
+    struct db_dbt key, data;
     uint64_t h = 1469598103934665603ull;
     int ret;
     const unsigned char *p, *e;

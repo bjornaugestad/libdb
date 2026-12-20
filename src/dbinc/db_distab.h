@@ -12,9 +12,9 @@
  * we need something more elaborate than a single pointer and size.
  */
 struct __db_distab {
-    int   (**int_dispatch) (ENV *, DBT *, struct db_lsn *, db_recops, void *);
+    int   (**int_dispatch) (ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
     size_t	int_size;
-    int   (**ext_dispatch) (DB_ENV *, DBT *, struct db_lsn *, db_recops);
+    int   (**ext_dispatch) (DB_ENV *, struct db_dbt *, struct db_lsn *, db_recops);
     size_t	ext_size;
 };
 

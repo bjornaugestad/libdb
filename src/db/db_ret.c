@@ -128,9 +128,9 @@ static int __db_ret_okitem(struct db *dbp, PAGE *h, uint32_t indx)
 }
 
 /*
- *	Build return DBT.
+ *	Build return struct db_dbt.
  */
-int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *memsize)
+int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, struct db_dbt *dbt, void **memp, uint32_t *memsize)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
@@ -191,9 +191,9 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, DBT *dbt, void **memp, uint32_t *
 }
 
 /*
- *	Copy the returned data into the user's DBT, handling special flags.
+ *	Copy the returned data into the user's struct db_dbt, handling special flags.
  */
-int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint32_t *memsize)
+int __db_retcopy(ENV *env, struct db_dbt *dbt, void *data, uint32_t len, void **memp, uint32_t *memsize)
 {
 
     if (f_isset(dbt->flags, DB_DBT_READONLY))
@@ -256,7 +256,7 @@ int __db_retcopy(ENV *env, DBT *dbt, void *data, uint32_t len, void **memp, uint
         memcpy(dbt->data, data, len);
 
     /*
-     * Return the length of the returned record in the DBT size field.
+     * Return the length of the returned record in the struct db_dbt size field.
      * This satisfies the requirement that if we're using user memory
      * and insufficient memory was provided, return the amount necessary
      * in the size field.

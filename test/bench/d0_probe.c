@@ -62,7 +62,7 @@ static double now(void)
 
 static void *worker(void *arg)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     DB_TXN *txn;
     char kb[40], *vb;
     unsigned long long ntxn = 0, nrow = 0;

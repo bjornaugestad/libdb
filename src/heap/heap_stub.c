@@ -57,7 +57,7 @@ DBC *orig_dbc, *new_dbc;
 
 int __heapc_gsplit(dbc, dbt, bpp, bpsz)
 DBC *dbc;
-DBT *dbt;
+struct db_dbt *dbt;
 void **bpp;
 uint32_t *bpsz;
 {
@@ -66,7 +66,7 @@ uint32_t *bpsz;
 
 int __heap_append(dbc, key, data)
 DBC *dbc;
-DBT *key, *data;
+struct db_dbt *key, *data;
 {
     return (__db_no_heap_am(dbc->env));
 }
@@ -143,7 +143,7 @@ int __heap_pgin(dbp, pg, pp, cookie)
 struct db *dbp;
 db_pgno_t pg;
 void *pp;
-DBT *cookie;
+struct db_dbt *cookie;
 {
     return (__db_no_heap_am(dbp->env));
 }
@@ -152,7 +152,7 @@ int __heap_pgout(dbp, pg, pp, cookie)
 struct db *dbp;
 db_pgno_t pg;
 void *pp;
-DBT *cookie;
+struct db_dbt *cookie;
 {
     return (__db_no_heap_am(dbp->env));
 }

@@ -689,7 +689,7 @@ err:
 int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucket, db_pgno_t pgno,
     uint32_t flags, uint32_t (*hfunc)(struct db *, const void *, uint32_t))
 {
-    DBT dbt;
+    struct db_dbt dbt;
     DB_THREAD_INFO *ip;
     PAGE *h;
     db_indx_t i;
@@ -700,7 +700,7 @@ int __ham_vrfy_hashing(DBC *dbc, uint32_t nentries, HMETA *m, uint32_t thisbucke
     DB_MPOOLFILE *mpf = dbp->mpf;
     ret = isbad = 0;
 
-    memset(&dbt, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
     f_set(&(&dbt)->flags, DB_DBT_REALLOC);
     int enter_ret = env_enter(dbp->env, &ip);
     if (enter_ret != 0)
@@ -750,7 +750,7 @@ err:
 int __ham_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
-    DBT dbt, key_dbt, unkdbt;
+    struct db_dbt dbt, key_dbt, unkdbt;
     db_pgno_t dpgno;
     int ret, err_ret, t_ret;
     uint32_t himark, i, ovfl_bufsz;
@@ -758,7 +758,7 @@ int __ham_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, PAGE *h, voi
     void *buf, *key_buf;
     db_indx_t dlen, len, tlen;
 
-    memset(&dbt, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
     dbt.flags = DB_DBT_REALLOC;
 
     dbt_init(&unkdbt, "UNKNOWN", sizeof("UNKNOWN") - 1);
@@ -1022,12 +1022,12 @@ int __ham_meta2pgset(struct db *dbp, VRFY_DBINFO *vdp, HMETA *hmeta, struct db *
  */
 static int __ham_dups_unsorted(struct db *dbp, uint8_t *buf, uint32_t len)
 {
-    DBT a, b;
+    struct db_dbt a, b;
     db_indx_t offset, dlen;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
 
-    memset(&a, 0, sizeof(DBT));
-    memset(&b, 0, sizeof(DBT));
+    memset(&a, 0, sizeof(struct db_dbt));
+    memset(&b, 0, sizeof(struct db_dbt));
 
     func = (dbp->dup_compare == NULL) ? __bam_defcmp : dbp->dup_compare;
 

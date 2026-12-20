@@ -22,9 +22,9 @@
 #include "dbinc/mp.h"
 #include "../src/db.h"
 
-static int __bam_safe_getdata (struct db *, DB_THREAD_INFO *, PAGE *, uint32_t, int, DBT *, int *);
+static int __bam_safe_getdata (struct db *, DB_THREAD_INFO *, PAGE *, uint32_t, int, struct db_dbt *, int *);
 static int __bam_vrfy_inp (struct db *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
-static int __bam_vrfy_treeorder (struct db *, DB_THREAD_INFO *, PAGE *, BINTERNAL *, BINTERNAL *, int (*)(struct db *, const DBT *, const DBT *), uint32_t);
+static int __bam_vrfy_treeorder (struct db *, DB_THREAD_INFO *, PAGE *, BINTERNAL *, BINTERNAL *, int (*)(struct db *, const struct db_dbt *, const struct db_dbt *), uint32_t);
 static int __ram_vrfy_inp (struct db *, VRFY_DBINFO *, PAGE *, db_pgno_t, db_indx_t *, uint32_t);
 
 /*
@@ -866,15 +866,15 @@ int __bam_vrfy_itemorder(struct db *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, P
     BTREE *bt;
     DB_MPOOLFILE *mpf;
     DBC *dbc;
-    DBT dbta, dbtb, dup_1, dup_2, *p1, *p2, *tmp;
+    struct db_dbt dbta, dbtb, dup_1, dup_2, *p1, *p2, *tmp;
     ENV *env;
     PAGE *child;
     db_pgno_t cpgno;
     VRFY_PAGEINFO *pip;
     db_indx_t i, *inp;
     int adj, cmp, freedup_1, freedup_2, isbad, ret, t_ret;
-    int (*dupfunc)(struct db *, const DBT *, const DBT *);
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*dupfunc)(struct db *, const struct db_dbt *, const struct db_dbt *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
     void *buf1, *buf2, *tmpbuf;
 
     /*
@@ -894,10 +894,10 @@ int __bam_vrfy_itemorder(struct db *dbp, VRFY_DBINFO *vdp, DB_THREAD_INFO *ip, P
     ret = isbad = 0;
     bo = NULL; /* Shut up compiler. */
 
-    memset(&dbta, 0, sizeof(DBT));
+    memset(&dbta, 0, sizeof(struct db_dbt));
     f_set(&(&dbta)->flags, DB_DBT_REALLOC);
 
-    memset(&dbtb, 0, sizeof(DBT));
+    memset(&dbtb, 0, sizeof(struct db_dbt));
     f_set(&(&dbtb)->flags, DB_DBT_REALLOC);
 
     buf1 = buf2 = NULL;
@@ -1331,7 +1331,7 @@ int __bam_vrfy_subtree(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, void *l
     db_recno_t child_nrecs, nrecs;
     uint32_t child_level, child_relen, j, level, relen, stflags;
     uint8_t leaf_type;
-    int (*func)(struct db *, const DBT *, const DBT *);
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *);
     int isbad, p, ret, t_ret, toplevel;
 
     if (levelp != NULL) /* Don't leave uninitialized on error. */
@@ -1946,16 +1946,16 @@ err:
  *	no higher key we must sort less than.
  */
 static int __bam_vrfy_treeorder(struct db *dbp, DB_THREAD_INFO *ip, PAGE *h, BINTERNAL *lp, BINTERNAL *rp,
-    int (*func)(struct db *, const DBT *, const DBT *), uint32_t flags)
+    int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *), uint32_t flags)
 {
     BOVERFLOW *bo;
     DBC *dbc;
-    DBT dbt;
+    struct db_dbt dbt;
     db_indx_t last;
     int cmp, ret, t_ret;
 
     ENV *env = dbp->env;
-    memset(&dbt, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
     f_set(&(&dbt)->flags, DB_DBT_MALLOC);
     ret = 0;
 
@@ -2073,11 +2073,11 @@ err:
  *	pages, just mark any overflow pages as seen.
  */
 int __bam_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype, PAGE *h, void *handle,
-    int (*callback)(void *, const void *), DBT *key, uint32_t flags)
+    int (*callback)(void *, const void *), struct db_dbt *key, uint32_t flags)
 {
     BKEYDATA *bk;
     BOVERFLOW *bo;
-    DBT dbt, repldbt, unknown_key, unknown_data;
+    struct db_dbt dbt, repldbt, unknown_key, unknown_data;
     ENV *env;
     VRFY_ITEM *pgmap;
     db_indx_t i, last, beg, end, *inp;
@@ -2086,7 +2086,7 @@ int __bam_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgt
     void *ovflbuf;
     int adj, ret, t_ret, t2_ret;
 #ifdef HAVE_COMPRESSION
-    DBT kcpy, *last_key;
+    struct db_dbt kcpy, *last_key;
     int unknown_dup_key;
 #endif
 
@@ -2094,12 +2094,12 @@ int __bam_salvage(struct db *dbp, VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgt
     ovflbuf = pgmap = NULL;
     inp = p_inp(dbp, h);
 
-    memset(&dbt, 0, sizeof(DBT));
+    memset(&dbt, 0, sizeof(struct db_dbt));
     dbt.flags = DB_DBT_REALLOC;
-    memset(&repldbt, 0, sizeof(DBT));
+    memset(&repldbt, 0, sizeof(struct db_dbt));
 
 #ifdef HAVE_COMPRESSION
-    memset(&kcpy, 0, sizeof(DBT));
+    memset(&kcpy, 0, sizeof(struct db_dbt));
     unknown_dup_key = flags_isset(flags, DB_SA_UNKNOWNKEY);
     last_key = unknown_dup_key ? NULL : key;
 #endif
@@ -2480,7 +2480,7 @@ err:
  *	Walk a known-good btree or recno internal page which is part of
  *	a dup tree, calling __db_salvage_duptree on each child page.
  */
-int __bam_salvage_walkdupint(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, DBT *key, void *handle,
+int __bam_salvage_walkdupint(struct db *dbp, VRFY_DBINFO *vdp, PAGE *h, struct db_dbt *key, void *handle,
     int (*callback)(void *, const void *), uint32_t flags)
 {
     BINTERNAL *bi;
@@ -2625,18 +2625,18 @@ err:
 
 /*
  *	Utility function for __bam_vrfy_itemorder.  Safely gets the datum at
- *	index i, page h, and sticks it in DBT dbt.  If ovflok is 1 and i's an
+ *	index i, page h, and sticks it in struct db_dbt dbt.  If ovflok is 1 and i's an
  *	overflow item, we do a safe_goff to get the item and signal that we need
- *	to free dbt->data;  if ovflok is 0, we leaves the DBT zeroed.
+ *	to free dbt->data;  if ovflok is 0, we leaves the struct db_dbt zeroed.
  */
 static int __bam_safe_getdata(struct db *dbp, DB_THREAD_INFO *ip, PAGE *h, uint32_t i, int ovflok,
-    DBT *dbt, int *freedbtp)
+    struct db_dbt *dbt, int *freedbtp)
 {
     BOVERFLOW *bo;
     DBC *dbc;
     int ret;
 
-    memset(dbt, 0, sizeof(DBT));
+    memset(dbt, 0, sizeof(struct db_dbt));
     *freedbtp = 0;
 
     BKEYDATA *bk = get_bkeydata(dbp, h, i);

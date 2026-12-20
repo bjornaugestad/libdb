@@ -537,7 +537,7 @@ typedef enum { MU_REMOVE, MU_RENAME, MU_OPEN, MU_MOVE } mu_action;
 
 /*
  * Use memory belonging to object "owner" to return the results of
- * any no-DBT-flag get ops on cursor "dbc".
+ * any no-struct db_dbt-flag get ops on cursor "dbc".
  */
 static inline void set_ret_mem_db(DBC *dbc, struct db *owner)
 {

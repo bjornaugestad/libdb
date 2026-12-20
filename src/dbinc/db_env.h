@@ -131,7 +131,7 @@ struct __env {
 #define	DB_USERCOPY_GETDATA	0x0001
 #define	DB_USERCOPY_SETDATA	0x0002
     int (*dbt_usercopy)
-        __P((DBT *, uint32_t, void *, uint32_t, uint32_t));
+        __P((struct db_dbt *, uint32_t, void *, uint32_t, uint32_t));
 
     int (*log_verify_wrap) __P((ENV *, const char *, uint32_t,
         const char *, const char *, time_t, time_t, uint32_t,  uint32_t,

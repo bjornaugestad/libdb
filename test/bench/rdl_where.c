@@ -54,7 +54,7 @@ int main(int argc, char *argv[])
     struct db *dbp;
     DB_ENV *dbenv;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     struct db_btree_stat *bs;
     char *home = NULL;
     char kb[32], vb[64];

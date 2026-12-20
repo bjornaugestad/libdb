@@ -155,7 +155,7 @@ int __db_vrfy_dbinfo_destroy(ENV *env, VRFY_DBINFO *vdp)
 int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp)
 {
     struct db *pgdbp;
-    DBT key, data;
+    struct db_dbt key, data;
     VRFY_PAGEINFO *pip;
     int ret;
 
@@ -185,8 +185,8 @@ int __db_vrfy_getpageinfo(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_PAGEINFO **pipp
     /* Case 2. */
     pgdbp = vdp->pgdbp;
     ENV *env = pgdbp->env;
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     f_set(&(&data)->flags, DB_DBT_MALLOC);
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
@@ -219,7 +219,7 @@ found:
  */
 int __db_vrfy_putpageinfo(ENV *env __attribute__((unused)), VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
 {
-    DBT key = { 0 }, data = { 0 };
+    struct db_dbt key = { 0 }, data = { 0 };
     VRFY_PAGEINFO *p;
     int ret;
 
@@ -282,11 +282,11 @@ err:
  */
 int __db_vrfy_pgset_get(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno, int *valp)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int ret, val;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
@@ -311,11 +311,11 @@ int __db_vrfy_pgset_get(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno
  */
 int __db_vrfy_pgset_inc(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno_t pgno)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     int val = 0;
 
@@ -343,12 +343,12 @@ int __db_vrfy_pgset_inc(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, db_pgno
  */
 int __db_vrfy_pgset_next(DBC *dbc, db_pgno_t *pgnop)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     db_pgno_t pgno;
     int ret;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     /* We don't care about the data, just the keys. */
     f_set(&(&data)->flags, DB_DBT_USERMEM | DB_DBT_PARTIAL);
     f_set(&(&key)->flags, DB_DBT_USERMEM);
@@ -388,13 +388,13 @@ int __db_vrfy_childcursor(VRFY_DBINFO *vdp, DBC **dbcp)
 int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
 {
     DBC *cc;
-    DBT key, data;
+    struct db_dbt key, data;
     VRFY_CHILDINFO *oldcip;
     int ret;
 
     struct db *cdbp = vdp->cdbp;
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
@@ -449,10 +449,10 @@ int __db_vrfy_childput(VRFY_DBINFO *vdp, db_pgno_t pgno, VRFY_CHILDINFO *cip)
  */
 static int __db_vrfy_childinc(DBC *dbc, VRFY_CHILDINFO *cip)
 {
-    DBT key, data;
+    struct db_dbt key, data;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     cip->refcnt++;
     data.data = cip;
@@ -467,11 +467,11 @@ static int __db_vrfy_childinc(DBC *dbc, VRFY_CHILDINFO *cip)
  */
 int __db_vrfy_ccset(DBC *dbc, db_pgno_t pgno, VRFY_CHILDINFO **cipp)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
@@ -492,11 +492,11 @@ int __db_vrfy_ccset(DBC *dbc, db_pgno_t pgno, VRFY_CHILDINFO **cipp)
  */
 int __db_vrfy_ccnext(DBC *dbc, VRFY_CHILDINFO **cipp)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     if ((ret = __dbc_get(dbc, &key, &data, DB_NEXT_DUP)) != 0)
         return ret;
@@ -588,14 +588,14 @@ int __db_salvage_destroy(VRFY_DBINFO *vdp)
 int __db_salvage_getnext(VRFY_DBINFO *vdp, DBC **dbcp, db_pgno_t *pgnop, uint32_t *pgtypep,
     int skip_overflow)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
     uint32_t pgtype;
 
     struct db *dbp = vdp->salvage_pages;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     if (*dbcp == NULL && (ret = __db_cursor(dbp, vdp->thread_info, vdp->txn, dbcp, 0)) != 0)
         return ret;
@@ -632,13 +632,13 @@ int __db_salvage_getnext(VRFY_DBINFO *vdp, DBC **dbcp, db_pgno_t *pgnop, uint32_
  */
 int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int ret;
 
     struct db *dbp = vdp->salvage_pages;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     uint32_t currtype = SALVAGE_INVALID;
     data.data = &currtype;
@@ -677,14 +677,14 @@ int __db_salvage_isdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
  */
 int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     int pgtype, ret;
 
     pgtype = SALVAGE_IGNORE;
     struct db *dbp = vdp->salvage_pages;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     uint32_t currtype = SALVAGE_INVALID;
     data.data = &currtype;
@@ -723,12 +723,12 @@ int __db_salvage_markdone(VRFY_DBINFO *vdp, db_pgno_t pgno)
  */
 int __db_salvage_markneeded(VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype)
 {
-    DBT key, data;
+    struct db_dbt key, data;
 
     struct db *dbp = vdp->salvage_pages;
 
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     key.data = &pgno;
     key.size = sizeof(db_pgno_t);
@@ -746,9 +746,9 @@ int __db_salvage_markneeded(VRFY_DBINFO *vdp, db_pgno_t pgno, uint32_t pgtype)
 }
 
 /*
- *	Print out a DBT data element from a verification routine.
+ *	Print out a struct db_dbt data element from a verification routine.
  */
-int __db_vrfy_prdbt(DBT *dbtp, int checkprint, const char *prefix, void *handle,
+int __db_vrfy_prdbt(struct db_dbt *dbtp, int checkprint, const char *prefix, void *handle,
     int (*callback)(void *, const void *), int is_recno, int is_heap, VRFY_DBINFO *vdp)
 {
     if (vdp != NULL) {

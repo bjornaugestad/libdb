@@ -87,7 +87,7 @@ int __db_reclaim_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
  */
 int __db_truncate_callback(DBC *dbc, PAGE *p, void *cookie, int *putp)
 {
-    DBT ddbt, ldbt;
+    struct db_dbt ddbt, ldbt;
     db_indx_t indx, len, off, tlen, top;
     uint8_t *hk, type;
     int ret;

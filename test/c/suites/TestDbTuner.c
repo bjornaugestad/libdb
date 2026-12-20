@@ -126,7 +126,7 @@ int store_db(struct db *dbp, int nrecs, int mkeys, int mdatas, int mdups)
 {
     assert(dbp != NULL);
 
-    DBT key = { 0 }, data = { 0 };
+    struct db_dbt key = { 0 }, data = { 0 };
     int ret = 0;
     char str[37] = "abcdefghijklmnopqrstuvwxyz0123456789";
 

@@ -60,7 +60,7 @@ void tpsvrdone()
 void TXN_FUNC(TPSVCINFO *msg)
 {
     int ret, i, commit, key_value, data_value;
-    DBT key, data;
+    struct db_dbt key, data;
 
     memset(&key, 0, sizeof key);
     memset(&data, 0, sizeof data);

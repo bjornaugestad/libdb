@@ -20,13 +20,13 @@
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
 
-static int __log_print_dbregister(ENV *, DBT *, DB_LOG *);
+static int __log_print_dbregister(ENV *, struct db_dbt *, DB_LOG *);
 
-int __log_print_record(ENV *env, DBT *recbuf, struct db_lsn *lsnp, char *name, DB_LOG_RECSPEC *spec,
+int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, char *name, DB_LOG_RECSPEC *spec,
     void *info)
 {
     struct db *dbp;
-    DBT dbt;
+    struct db_dbt dbt;
     DB_LOG_RECSPEC *sp, *np;
     DB_LOG *dblp;
     struct db_lsn prev_lsn;
@@ -277,7 +277,7 @@ pr_data:
  * since this would confuse actual running transactions if printing is
  * done while the environment is active.
  */
-static int __log_print_dbregister(ENV *env, DBT *recbuf, DB_LOG *dblp)
+static int __log_print_dbregister(ENV *env, struct db_dbt *recbuf, DB_LOG *dblp)
 {
     __dbreg_register_args *argp;
     int ret;

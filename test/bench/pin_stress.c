@@ -50,7 +50,7 @@ static void fill(char *buf, unsigned k, unsigned g)
 
 static void *reader(void *a)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     unsigned kb, seed = (unsigned)(size_t)a * 2654435761u + 3;
     char got[VALSZ + 8], want0[VALSZ], want1[VALSZ];
     int ret;
@@ -95,7 +95,7 @@ static void *reader(void *a)
 
 static void *writer(void *a)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     unsigned kb, seed = (unsigned)(size_t)a * 40503u + 11;
     char buf[VALSZ];
     int ret;
@@ -131,7 +131,7 @@ static void *writer(void *a)
 int main(int argc, char **argv)
 {
     pthread_t th[256];
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t oflags;
     unsigned kb, i;
     char buf[VALSZ];

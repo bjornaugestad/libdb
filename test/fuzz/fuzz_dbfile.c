@@ -94,7 +94,7 @@ int LLVMFuzzerTestOneInput(const unsigned char *data, unsigned long size)
         if (db->open(db, NULL, DBNAME, NULL, DB_UNKNOWN, DB_RDONLY, 0600) == 0) {
             DBC *dbc = NULL;
             if (db->cursor(db, NULL, &dbc, 0) == 0) {
-                DBT key, val;
+                struct db_dbt key, val;
                 /* USERMEM so libdb never malloc's return
                  * buffers the harness would have to free --
                  * keeps the harness itself leak-clean so

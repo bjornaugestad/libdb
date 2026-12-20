@@ -245,7 +245,7 @@ err:
 static int __db_truncate_freelist(DBC *dbc, DBMETA *meta, PAGE *h, db_pgno_t *list, uint32_t start,
     uint32_t nelem)
 {
-    DBT ddbt;
+    struct db_dbt ddbt;
     struct db_lsn null_lsn;
     db_pgno_t *lp, free_pgno, lpgno;
     db_pglist_t *plist, *pp, *spp;
@@ -368,7 +368,7 @@ err:
  */
 int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
 {
-    DBT ddbt, ldbt;
+    struct db_dbt ddbt, ldbt;
     DB_LOCK metalock;
     struct db_lsn *lsnp;
     db_pgno_t last_pgno, next_pgno, pgno, prev_pgno;
@@ -687,7 +687,7 @@ void __db_freelist_sort(db_pglist_t *list, uint32_t nelems)
 int __db_pg_truncate(DBC *dbc, DB_TXN *txn, db_pglist_t *list, DB_COMPACT *c_data, uint32_t *nelemp,
     db_pgno_t free_pgno, db_pgno_t *last_pgno, struct db_lsn *lsnp, int in_recovery)
 {
-    DBT ddbt;
+    struct db_dbt ddbt;
     struct db_lsn null_lsn;
     db_pgno_t lpgno, pgno;
     uint32_t elems, log_size, tpoint;
@@ -1147,7 +1147,7 @@ do_couple:
 int __db_haslock(ENV *env, DB_LOCKER *locker, DB_MPOOLFILE *dbmfp, db_pgno_t pgno,
     db_lockmode_t mode, uint32_t type)
 {
-    DBT lkdata;
+    struct db_dbt lkdata;
     DB_LOCK lock;
     DB_LOCK_ILOCK ilock;
 

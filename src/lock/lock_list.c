@@ -22,8 +22,8 @@
 static int __lock_sort_cmp(const void *a, const void *b)
 {
 
-    const DBT *d1 = a;
-    const DBT *d2 = b;
+    const struct db_dbt *d1 = a;
+    const struct db_dbt *d2 = b;
 
     /* Force all non-standard locks to sort at end. */
     if (d1->size != sizeof(DB_LOCK_ILOCK)) {
@@ -128,7 +128,7 @@ static int __lock_sort_cmp(const void *a, const void *b)
         dp = (uint8_t *)dp + sizeof(db_pgno_t);                                                   \
     } while (0)
 
-int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
+int __lock_fix_list(ENV *env, struct db_dbt *list_dbt, uint32_t nlocks)
 {
     DB_LOCK_ILOCK *lock, *plock;
     uint32_t i, j, nfid, npgno, size;
@@ -138,7 +138,7 @@ int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
     if ((size = list_dbt->size) == 0)
         return 0;
 
-    DBT *obj = (DBT *)list_dbt->data;
+    struct db_dbt *obj = (struct db_dbt *)list_dbt->data;
 
     /*
      * If necessary sort the list of locks so that locks on the same fileid
@@ -163,7 +163,7 @@ int __lock_fix_list(ENV *env, DBT *list_dbt, uint32_t nlocks)
         break;
     default:
         /* Sort so that all locks with same fileid are together. */
-        qsort(list_dbt->data, nlocks, sizeof(DBT), __lock_sort_cmp);
+        qsort(list_dbt->data, nlocks, sizeof(struct db_dbt), __lock_sort_cmp);
         /* FALLTHROUGH */
     case 2:
         nfid = npgno = 0;
@@ -231,9 +231,9 @@ not_ilock:
     return 0;
 }
 
-int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t lock_mode, DBT *list)
+int __lock_get_list(ENV *env, DB_LOCKER *locker, uint32_t flags, db_lockmode_t lock_mode, struct db_dbt *list)
 {
-    DBT obj_dbt;
+    struct db_dbt obj_dbt;
     DB_LOCK ret_lock;
     DB_LOCKREGION *region;
     DB_LOCK_ILOCK *lock;
@@ -294,7 +294,7 @@ err:
     return ret;
 }
 
-void __lock_list_print(ENV *env, DB_MSGBUF *mbp, DBT *list)
+void __lock_list_print(ENV *env, DB_MSGBUF *mbp, struct db_dbt *list)
 {
     DB_LOCK_ILOCK *lock;
     db_pgno_t pgno;

@@ -19,7 +19,7 @@ int b_recover(int argc, char *argv[])
     extern char *optarg;
     extern int optind;
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_ENV *dbenv;
     DB_TXN *txn;
     uint32_t cachesize;

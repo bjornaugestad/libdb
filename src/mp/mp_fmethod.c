@@ -316,22 +316,22 @@ static int __memp_set_maxsize(DB_MPOOLFILE *dbmfp, uint32_t gbytes, uint32_t byt
 /*
  *	Get the pgin/pgout cookie.
  */
-int __memp_get_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
+int __memp_get_pgcookie(DB_MPOOLFILE *dbmfp, struct db_dbt *pgcookie)
 {
     if (dbmfp->pgcookie == NULL) {
         pgcookie->size = 0;
         pgcookie->data = "";
     } else
-        memcpy(pgcookie, dbmfp->pgcookie, sizeof(DBT));
+        memcpy(pgcookie, dbmfp->pgcookie, sizeof(struct db_dbt));
     return 0;
 }
 
 /*
  *	Set the pgin/pgout cookie.
  */
-int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, DBT *pgcookie)
+int __memp_set_pgcookie(DB_MPOOLFILE *dbmfp, struct db_dbt *pgcookie)
 {
-    DBT *cookie;
+    struct db_dbt *cookie;
     int ret;
 
     MPF_ILLEGAL_AFTER_OPEN(dbmfp, "DB_MPOOLFILE->set_pgcookie");

@@ -52,7 +52,7 @@ static int seed_env(const char *dir)
 {
     DB_ENV *env = NULL;
     struct db *db = NULL;
-    DBT key, val;
+    struct db_dbt key, val;
     int ret;
 
     if ((ret = db_env_create(&env, 0)) != 0)

@@ -18,11 +18,11 @@ extern "C" {
 
 typedef struct __db_partition {
     uint32_t nparts;   /* number of partitions. */
-    DBT *keys;         /* array of range keys. */
+    struct db_dbt *keys;         /* array of range keys. */
     void *data;        /* the partition info. */
     const char **dirs; /* locations for partitions. */
     struct db **handles;      /* array of partition handles. */
-    uint32_t (*callback)(struct db *, DBT *);
+    uint32_t (*callback)(struct db *, struct db_dbt *);
 #define PART_CALLBACK 0x01
 #define PART_RANGE 0x02
     uint32_t flags;

@@ -89,13 +89,13 @@ main(int argc, char *argv[])
 int show_all_records(STOCK_DBS *my_stock)
 {
     DBC *inventory_cursorp;
-    DBT key, data;
+    struct db_dbt key, data;
     char *the_vendor;
     int exit_value, ret;
 
     /* Initialize our DBTs. */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     /* Get a cursor to the inventory db */
     my_stock->inventory_dbp->cursor(my_stock->inventory_dbp, NULL,
@@ -131,13 +131,13 @@ int
 show_records(STOCK_DBS *my_stock, char *itemname)
 {
     DBC *itemname_cursorp;
-    DBT key, data;
+    struct db_dbt key, data;
     char *the_vendor;
     int ret, exit_value;
 
     /* Initialize our DBTs. */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     /* Get a cursor to the itemname db */
     my_stock->itemname_sdbp->cursor(my_stock->itemname_sdbp, NULL,
@@ -189,7 +189,7 @@ show_records(STOCK_DBS *my_stock, char *itemname)
  * Shows an inventory item. How we retrieve the inventory
  * item values from the provided buffer is strictly dependent
  * on the order that those items were originally stored in the
- * DBT. See load_inventory_database in example_database_load
+ * struct db_dbt. See load_inventory_database in example_database_load
  * for how this was done.
  */
 char *
@@ -237,13 +237,13 @@ show_inventory_item(void *vBuf)
 int
 show_vendor_record(char *vendor_name, struct db *vendor_dbp)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     VENDOR my_vendor;
     int ret;
 
     /* Zero our DBTs */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
 
     /* Set the search key to the vendor's name */
     key.data = vendor_name;

@@ -17,14 +17,14 @@
 #include "rep_chan.h"
 
 static int doloop (DB_ENV *, GLOBAL *);
-static void get_op (DB_ENV *, DB_CHANNEL *, GLOBAL *, DBT *, uint32_t);
-static int master_op (DB_ENV *, GLOBAL *, int, DBT *, int);
-static void operation_dispatch (DB_ENV *, DB_CHANNEL *, DBT *, uint32_t, uint32_t);
-static int parse_input (char *, int *, DBT *, int *);
-static int process_reply (DB_ENV *, int, DBT *);
-static void put_op (DB_ENV *, DB_CHANNEL *, int, GLOBAL *, DBT *, uint32_t);
+static void get_op (DB_ENV *, DB_CHANNEL *, GLOBAL *, struct db_dbt *, uint32_t);
+static int master_op (DB_ENV *, GLOBAL *, int, struct db_dbt *, int);
+static void operation_dispatch (DB_ENV *, DB_CHANNEL *, struct db_dbt *, uint32_t, uint32_t);
+static int parse_input (char *, int *, struct db_dbt *, int *);
+static int process_reply (DB_ENV *, int, struct db_dbt *);
+static void put_op (DB_ENV *, DB_CHANNEL *, int, GLOBAL *, struct db_dbt *, uint32_t);
 static void send_error_reply (DB_CHANNEL *, int);
-static void send_reply (DB_CHANNEL *, DBT *, int);
+static void send_reply (DB_CHANNEL *, struct db_dbt *, int);
 
 const char *progname = "ex_rep_chan";
 
@@ -133,14 +133,14 @@ doloop(dbenv, global)
     GLOBAL *global;
 {
     struct db *dbp;
-    DBT cmdargs[REPCMD_MAX_DBT];
+    struct db_dbt cmdargs[REPCMD_MAX_DBT];
     char buf[BUFSIZE];
     int cmd, ndbt, ret;
 
     dbp = NULL;
     ret = 0;
 
-    memset(cmdargs, 0, sizeof(DBT) * REPCMD_MAX_DBT);
+    memset(cmdargs, 0, sizeof(struct db_dbt) * REPCMD_MAX_DBT);
     for (;;) {
         printf("QUOTESERVER> ");
         fflush(stdout);
@@ -224,9 +224,9 @@ static int
 parse_input(buf, cmdp, argsdbt, ndbtp)
     char *buf;
     int *cmdp, *ndbtp;
-    DBT *argsdbt;
+    struct db_dbt *argsdbt;
 {
-    DBT *dbtp;
+    struct db_dbt *dbtp;
     int i, max, ret;
     char *arg, *cmd;
 
@@ -266,7 +266,7 @@ parse_input(buf, cmdp, argsdbt, ndbtp)
     }
 
     /*
-     * The 0'th DBT is the command we send to the master.
+     * The 0'th struct db_dbt is the command we send to the master.
      */
     dbtp = &argsdbt[0];
     dbtp->data = cmdp;
@@ -309,9 +309,9 @@ parse_input(buf, cmdp, argsdbt, ndbtp)
 /*
  * Operations that get forwarded to the master are an array of DBTs.
  * This is what each operation looks like on the request and reply side.
- * For every request, DBT[0] is a header DBT that contains the command.
- * For every reply, DBT[0] is the status;  if DBT[0]
- * is an error indicator, DBT[1] is always the error value.
+ * For every request, struct db_dbt[0] is a header struct db_dbt that contains the command.
+ * For every reply, struct db_dbt[0] is the status;  if struct db_dbt[0]
+ * is an error indicator, struct db_dbt[1] is always the error value.
  *
  * NOTE:  This example assumes a homogeneous set of environments.  If you
  * are running with mixed endian hardware you will need to be aware of
@@ -324,48 +324,48 @@ parse_input(buf, cmdp, argsdbt, ndbtp)
  * all 3 will be done under one transaction and will be applied all-or-none.
  *
  * get key1 key2 key3...
- * DBT[0] GET command
- * DBT[1] key1
- * DBT[2] key2...
+ * struct db_dbt[0] GET command
+ * struct db_dbt[1] key1
+ * struct db_dbt[2] key2...
  * Reply:
- * DBT[0] Success
- * DBT[1] key1
- * DBT[2] data1
- * DBT[3] key2
- * DBT[4] data2...
+ * struct db_dbt[0] Success
+ * struct db_dbt[1] key1
+ * struct db_dbt[2] data1
+ * struct db_dbt[3] key2
+ * struct db_dbt[4] data2...
  *
  * put key1 data1 key2 data2...
- * DBT[0] PUT command
- * DBT[1] key1
- * DBT[2] data1
- * DBT[3] key2
- * DBT[4] data2...
+ * struct db_dbt[0] PUT command
+ * struct db_dbt[1] key1
+ * struct db_dbt[2] data1
+ * struct db_dbt[3] key2
+ * struct db_dbt[4] data2...
  * Reply:
- * DBT[0] Success
+ * struct db_dbt[0] Success
  *
  * put_sync key1 data1 key2 data2...
- * DBT[0] PUT_NOWAIT command
- * DBT[1] key1
- * DBT[2] data1
- * DBT[3] key2
- * DBT[4] data2...
+ * struct db_dbt[0] PUT_NOWAIT command
+ * struct db_dbt[1] key1
+ * struct db_dbt[2] data1
+ * struct db_dbt[3] key2
+ * struct db_dbt[4] data2...
  * Reply:
- * DBT[0] Success
- * DBT[1] Read-your-write txn token
+ * struct db_dbt[0] Success
+ * struct db_dbt[1] Read-your-write txn token
  */
 static int
 master_op(dbenv, global, cmd, cmdargs, ndbt)
     DB_ENV *dbenv;
     GLOBAL *global;
     int cmd, ndbt;
-    DBT *cmdargs;
+    struct db_dbt *cmdargs;
 {
     DB_CHANNEL *chan;
-    DBT resp;
+    struct db_dbt resp;
     uint32_t flags;
     int ret;
 
-    memset(&resp, 0, sizeof(DBT));
+    memset(&resp, 0, sizeof(struct db_dbt));
     resp.flags = DB_DBT_MALLOC;
     if (global->channel == NULL &&
         (ret = dbenv->repmgr_channel(dbenv, DB_EID_MASTER,
@@ -383,8 +383,8 @@ master_op(dbenv, global, cmd, cmdargs, ndbt)
      * Send message.  Wait for reply if needed.  All replies can
      * potentially get multiple DBTs, even a put operation.
      * The reason is that if an error occurs, we send back an error
-     * indicator header DBT followed by a DBT with the error value.
-     * For get operations, we send back a DBT for each key given.
+     * indicator header struct db_dbt followed by a struct db_dbt with the error value.
+     * For get operations, we send back a struct db_dbt for each key given.
      */
     flags = DB_MULTIPLE;
     if ((ret = chan->send_request(chan,
@@ -407,10 +407,10 @@ static void
 operation_dispatch(dbenv, chan, reqdbts, ndbt, flags)
     DB_ENV *dbenv;
     DB_CHANNEL *chan;
-    DBT *reqdbts;
+    struct db_dbt *reqdbts;
     uint32_t ndbt, flags;
 {
-    DBT *d;
+    struct db_dbt *d;
     GLOBAL *global = dbenv->app_private;
     int cmd, ret;
 
@@ -467,11 +467,11 @@ get_op(dbenv, chan, global, reqdbts, ndbt)
     DB_ENV *dbenv;
     DB_CHANNEL *chan;
     GLOBAL *global;
-    DBT *reqdbts;
+    struct db_dbt *reqdbts;
     uint32_t ndbt;
 {
     struct db *dbp;
-    DBT *key, reply[REPCMD_MAX_DBT];
+    struct db_dbt *key, reply[REPCMD_MAX_DBT];
     DB_TXN *txn;
     uint32_t i, resp_ndbt;
     int ret;
@@ -479,7 +479,7 @@ get_op(dbenv, chan, global, reqdbts, ndbt)
     /*
      * We have a valid dbp in the global structure at this point.
      */
-    memset(&reply, 0, sizeof(DBT) * REPCMD_MAX_DBT);
+    memset(&reply, 0, sizeof(struct db_dbt) * REPCMD_MAX_DBT);
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         txn = NULL;
         goto err;
@@ -487,7 +487,7 @@ get_op(dbenv, chan, global, reqdbts, ndbt)
 
     dbp = global->dbp;
     /*
-     * Start at 1.  The 0'th DBT is reserved for the header.
+     * Start at 1.  The 0'th struct db_dbt is reserved for the header.
      * For the request DBTs, it contains the request header and for
      * the reply DBTs it will contain the reply header.
      * That will be filled in when we send the reply.
@@ -498,7 +498,7 @@ get_op(dbenv, chan, global, reqdbts, ndbt)
     for (resp_ndbt = 1, i = 1; i < ndbt; i++) {
         key = &reqdbts[i];
         /*
-         * Remove setting the DB_DBT_MALLOC flag for the key DBT
+         * Remove setting the DB_DBT_MALLOC flag for the key struct db_dbt
          * that we're sending back in the reply.
          */
         reply[resp_ndbt].data = reqdbts[i].data;
@@ -515,7 +515,7 @@ get_op(dbenv, chan, global, reqdbts, ndbt)
     }
     send_reply(chan, &reply[0], resp_ndbt);
     /*
-     * On success, free any DBT that used DB_DBT_MALLOC.
+     * On success, free any struct db_dbt that used DB_DBT_MALLOC.
      */
     for (i = 1; i < resp_ndbt; i++) {
         if (reply[i].flags == DB_DBT_MALLOC)
@@ -547,12 +547,12 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
     DB_CHANNEL *chan;
     int cmd;
     GLOBAL *global;
-    DBT *reqdbts;
+    struct db_dbt *reqdbts;
     uint32_t ndbt;
 {
     struct db *dbp;
-    DBT *data, *key;
-    DBT reply[REPCMD_MAX_DBT];
+    struct db_dbt *data, *key;
+    struct db_dbt reply[REPCMD_MAX_DBT];
     DB_TXN *txn;
     DB_TXN_TOKEN t;
     uint32_t i, reply_ndbt;
@@ -561,7 +561,7 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
     /*
      * We have a valid dbp in the global structure at this point.
      */
-    memset(reply, 0, sizeof(DBT) * REPCMD_MAX_DBT);
+    memset(reply, 0, sizeof(struct db_dbt) * REPCMD_MAX_DBT);
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         txn = NULL;
         goto err;
@@ -569,7 +569,7 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
 
     dbp = global->dbp;
     /*
-     * Start at 1.  The 0'th DBT is reserved for the header.
+     * Start at 1.  The 0'th struct db_dbt is reserved for the header.
      * For the request DBTs, it contains the request header and for
      * the reply DBTs it will contain the reply header.
      * That will be filled in when we send the reply.
@@ -610,8 +610,8 @@ err:
 }
 
 /*
- * Send an error reply.  DBT[0] is the error status and
- * DBT[1] is the error return value.
+ * Send an error reply.  struct db_dbt[0] is the error status and
+ * struct db_dbt[1] is the error return value.
  *
  * This function runs on the serving side of the channel.
  */
@@ -620,7 +620,7 @@ send_error_reply(chan, ret)
     DB_CHANNEL *chan;
     int ret;
 {
-    DBT d[REPLY_ERROR_NDBT];
+    struct db_dbt d[REPLY_ERROR_NDBT];
     int r;
 
     r = REPREPLY_ERROR;
@@ -633,7 +633,7 @@ send_error_reply(chan, ret)
 }
 
 /*
- * Send back a success reply.  DBT[0] is the success status.
+ * Send back a success reply.  struct db_dbt[0] is the success status.
  * The rest of the DBTs were already filled in by the caller.
  *
  * This function runs on the serving side of the channel.
@@ -641,7 +641,7 @@ send_error_reply(chan, ret)
 static void
 send_reply(chan, reply, ndbt)
     DB_CHANNEL *chan;
-    DBT *reply;
+    struct db_dbt *reply;
     int ndbt;
 {
     int r;
@@ -667,7 +667,7 @@ static int
 process_reply(dbenv, cmd, resp)
     DB_ENV *dbenv;
     int cmd;
-    DBT *resp;
+    struct db_dbt *resp;
 {
     uint32_t dlen, hlen, klen;
     int first, ret;
@@ -686,7 +686,7 @@ process_reply(dbenv, cmd, resp)
     p = db_multiple_init(resp);
     /*
      * First part of all replies is the header.
-     * If it is an error reply, there is only 1 more expected data DBT,
+     * If it is an error reply, there is only 1 more expected data struct db_dbt,
      * which is the error value.  If it is success, then what we do
      * depends on the command operations.
      */

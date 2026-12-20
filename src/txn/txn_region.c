@@ -201,7 +201,7 @@ err:
  */
 int __txn_findlastckp(ENV *env, struct db_lsn *lsnp, struct db_lsn *max_lsn)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     DB_LOGC *logc;
     struct db_lsn lsn;
     int ret, t_ret;

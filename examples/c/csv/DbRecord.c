@@ -59,7 +59,7 @@ DbRecord_print(DbRecord *recordp, FILE *fp)
 int
 DbRecord_read(unsigned long recno_ulong, DbRecord *recordp)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t recno;
     int ret;
 
@@ -112,7 +112,7 @@ DbRecord_discard(DbRecord *recordp)
  *	Fill in a DbRecord from the database key/data pair.
  */
 int
-DbRecord_init(const DBT *key, const DBT *data, DbRecord *recordp)
+DbRecord_init(const struct db_dbt *key, const struct db_dbt *data, DbRecord *recordp)
 {
     DbField *f;
     uint32_t skip;
@@ -245,7 +245,7 @@ DbRecord_search_recno(char *value, OPERATOR op)
 {
     DBC *dbc;
     DbRecord record;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t recno;
     unsigned long recno_ulong;
     int ret;
@@ -318,7 +318,7 @@ DbRecord_search_field(DbField *f, char *value, OPERATOR op)
 #endif
     DBC *dbc;
     DbRecord record;
-    DBT key, data, pkey;
+    struct db_dbt key, data, pkey;
     double value_double;
     unsigned long value_ulong;
     uint32_t cursor_flags;

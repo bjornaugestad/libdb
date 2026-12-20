@@ -143,7 +143,7 @@ tcl_DbcHeapDel(interp, dbc)
     DBC *dbc;
 {
     struct db *dbp, *hrdbp, *hsdbp;
-    DBT hkey, key, tmpdata;
+    struct db_dbt hkey, key, tmpdata;
     DB_HEAP_RID rid;
     db_recno_t recno;
     int result, ret, t_ret;
@@ -152,18 +152,18 @@ tcl_DbcHeapDel(interp, dbc)
     hrdbp = ((DBTCL_INFO *)dbp->api_internal)->hrdbp;
     hsdbp = ((DBTCL_INFO *)dbp->api_internal)->hsdbp;
 
-    memset(&hkey, 0, sizeof(DBT));
+    memset(&hkey, 0, sizeof(struct db_dbt));
     hkey.data = &rid;
     hkey.size = hkey.ulen = sizeof(DB_HEAP_RID);
     hkey.flags = DB_DBT_USERMEM;
-    memset(&tmpdata, 0, sizeof(DBT));
+    memset(&tmpdata, 0, sizeof(struct db_dbt));
     tmpdata.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
     if ((t_ret = dbc->get(dbc, &hkey, &tmpdata, DB_CURRENT)) != 0) {
         ret = t_ret;
         goto err;
     }
 
-    memset(&key, 0, sizeof(DBT));
+    memset(&key, 0, sizeof(struct db_dbt));
     key.data = &recno;
     key.size = key.ulen = sizeof(db_recno_t);
     key.flags = DB_DBT_USERMEM;
@@ -215,7 +215,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
         DBCPUT_PART
     };
     struct db *thisdbp, *hrdbp, *hsdbp;
-    DBT data, hkey, key, tmpdata;
+    struct db_dbt data, hkey, key, tmpdata;
     DBTCL_INFO *dbcip, *dbip;
     DBTYPE type;
     DB_HEAP_RID rid;
@@ -416,7 +416,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
                 ret, db_retok_key_op(ret), "db get recno");
         } else {
             /* We have neither RID nor recno, but need both. */
-            memset(&tmpdata, 0, sizeof(DBT));
+            memset(&tmpdata, 0, sizeof(struct db_dbt));
             tmpdata.dlen = 0;
             tmpdata.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
             ret = dbc->get(dbc, &hkey, &tmpdata, DB_CURRENT);
@@ -539,7 +539,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
     };
     struct db *hrdbp, *hsdbp, *pdbp, *phrdbp, *phsdbp, *thisdbp;
     DB_HEAP_RID rid;
-    DBT hkey, key, data, pdata, rkey, rdata, tmpdata;
+    struct db_dbt hkey, key, data, pdata, rkey, rdata, tmpdata;
     DBTCL_INFO *dbcip, *dbip;
     DBTYPE ptype, type;
     Tcl_Obj **elemv, *myobj, *retlist;
@@ -560,10 +560,10 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
     memset(&hkey, 0, sizeof(hkey));
     memset(&key, 0, sizeof(key));
     memset(&data, 0, sizeof(data));
-    memset(&pdata, 0, sizeof(DBT));
-    memset(&rkey, 0, sizeof(DBT));
-    memset(&rdata, 0, sizeof(DBT));
-    memset(&tmpdata, 0, sizeof(DBT));
+    memset(&pdata, 0, sizeof(struct db_dbt));
+    memset(&rkey, 0, sizeof(struct db_dbt));
+    memset(&rdata, 0, sizeof(struct db_dbt));
+    memset(&tmpdata, 0, sizeof(struct db_dbt));
     tmpdata.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
 
     if (objc < 2) {
@@ -925,7 +925,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
             free(key.data);
         if (key.data != NULL && f_isset((&key)->flags, DB_DBT_MALLOC))
             free(NULL, key.data);
-        memset(&key, 0, sizeof(DBT));
+        memset(&key, 0, sizeof(struct db_dbt));
         key.data = &rid;
         key.ulen = key.size = sizeof(DB_HEAP_RID);
         key.flags |= DB_DBT_USERMEM;
@@ -958,7 +958,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
             free(data.data);
         if (data.data != NULL && f_isset((&data)->flags, DB_DBT_MALLOC))
             free(NULL, data.data);
-        memset(&data, 0, sizeof(DBT));
+        memset(&data, 0, sizeof(struct db_dbt));
         data.data = &rid;
         data.size = data.ulen = sizeof(DB_HEAP_RID);
         data.flags = DB_DBT_USERMEM;
@@ -1056,7 +1056,7 @@ out1:
      * If DB_DBT_MALLOC is set we need to free if struct db allocated anything.
      * If DB_DBT_USERMEM is set we need to free it because
      * we allocated it (for data_buf_size/key_buf_size).  That
-     * allocation does not apply to the pdata DBT.  For heap, we do not
+     * allocation does not apply to the pdata struct db_dbt.  For heap, we do not
      * malloc anything but move pointers around so nothing to free.
      */
 out:

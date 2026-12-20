@@ -114,7 +114,7 @@ static uint32_t mutexes(void)
 int main(int argc, char *argv[])
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t base_lk, base_mtx, high_lk, high_mtx, lk, mtx, txn_flags;
     uint32_t nobj, ceiling;
     uint32_t early_lk, early_mtx, late_lk, late_mtx;

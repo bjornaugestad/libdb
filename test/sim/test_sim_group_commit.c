@@ -150,7 +150,7 @@ static void *committer(arg) void *arg;
 {
     struct targ *t = arg;
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     unsigned int nacked;
     int i, id, ret;
@@ -258,7 +258,7 @@ unsigned int *nchecked;
 int *missing_out;
 {
     struct db *vdb;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32];
     unsigned int i, n;
     int ret, missing = 0, mismatch = 0;

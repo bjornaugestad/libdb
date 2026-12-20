@@ -50,7 +50,7 @@ static int __fop_ondisk_swap __P((struct db *, struct db *, DB_TXN *, const char
 #else
 #define GET_ENVLOCK(ENV, ID, L)                                                                    \
     do {                                                                                           \
-        DBT __dbt;                                                                                 \
+        struct db_dbt __dbt;                                                                                 \
         uint32_t __lockval;                                                                        \
                                                                                                    \
         if (env_locking_on((ENV))) {                                                                   \
@@ -99,7 +99,7 @@ static int __fop_ondisk_swap __P((struct db *, struct db *, DB_TXN *, const char
 int __fop_lock_handle(ENV *env, struct db *dbp, DB_LOCKER *locker, db_lockmode_t mode, DB_LOCK *elockp,
     uint32_t flags)
 {
-    DBT fileobj;
+    struct db_dbt fileobj;
     DB_LOCKREQ reqs[2], *ereq;
     DB_LOCK_ILOCK lock_desc;
     int ret;
@@ -1231,7 +1231,7 @@ err:
 
 static int __fop_inmem_create( struct db *dbp, const char *name, DB_TXN *txn, uint32_t flags)
 {
-    DBT fid_dbt, name_dbt;
+    struct db_dbt fid_dbt, name_dbt;
     struct db_lsn lsn;
     int ret;
     int32_t lfid;
@@ -1415,7 +1415,7 @@ err:
 
 static int __fop_ondisk_swap( struct db *dbp, struct db *tmpdbp, DB_TXN *txn, const char *old, const char *new, const char *back, DB_LOCKER *locker)
 {
-    DBT fiddbt, namedbt, tmpdbt;
+    struct db_dbt fiddbt, namedbt, tmpdbt;
     DB_FH *fhp;
     DB_LOCK elock;
     struct db_lsn lsn;
@@ -1603,7 +1603,7 @@ static int __fop_inmem_swap(struct db *olddbp, struct db *backdbp, DB_TXN *txn, 
                             const char *new, const char *back, DB_LOCKER *locker)
 {
     struct db *tmpdbp;
-    DBT fid_dbt, n1_dbt, n2_dbt;
+    struct db_dbt fid_dbt, n1_dbt, n2_dbt;
     DB_LOCK elock;
     struct db_lsn lsn;
     int ret, t_ret;

@@ -80,7 +80,7 @@ char *argv[];
     uint64_t seed = argc > 1 ? strtoull(argv[1], NULL, 0) : 0x5701;
     DB_ENV *env;
     struct db *db;
-    DBT key, data;
+    struct db_dbt key, data;
     char kbuf[32], vbuf[32], cmd[256];
     int i, ret, correct = 0, detected = 0, silent_bad = 0;
     unsigned long torn_phase1;

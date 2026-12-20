@@ -27,7 +27,7 @@ static int __seq_print_stats(DB_SEQUENCE *, uint32_t);
  */
 int __seq_stat(DB_SEQUENCE *seq, struct db_sequence_stat **spp, uint32_t flags)
 {
-    DBT data;
+    struct db_dbt data;
     struct db_sequence_stat *sp;
     DB_SEQ_RECORD record;
     DB_THREAD_INFO *ip;

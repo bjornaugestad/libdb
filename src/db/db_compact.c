@@ -50,11 +50,11 @@ static int __db_setup_freelist(struct db *, db_pglist_t *, uint32_t);
 /*
  * compact a database.
  */
-int __db_compact_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, DBT *start, DBT *stop,
-    DB_COMPACT *c_data, uint32_t flags, DBT *end)
+int __db_compact_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *start, struct db_dbt *stop,
+    DB_COMPACT *c_data, uint32_t flags, struct db_dbt *end)
 {
     DBC *dbc = NULL;
-    DBT current = {0}, save_start = {0};
+    struct db_dbt current = {0}, save_start = {0};
     DB_COMPACT save_data;
     DB_TXN *txn_orig = txn;
     ENV *env = dbp->env;;
@@ -353,7 +353,7 @@ int __db_exchange_page(DBC *dbc, PAGE **pgp, PAGE *opg, db_pgno_t newpgno, int f
     int *pgs_donep)
 {
     BTREE_CURSOR *cp;
-    DBT data, *dp, hdr;
+    struct db_dbt data, *dp, hdr;
     struct db_lsn lsn;
     DB_LOCK lock;
     EPG *epg;
@@ -598,7 +598,7 @@ err:
 int __db_truncate_root(DBC *dbc, PAGE *ppg, uint32_t indx, db_pgno_t *pgnop, uint32_t tlen,
     int *pgs_donep)
 {
-    DBT orig;
+    struct db_dbt orig;
     PAGE *page;
     int ret, t_ret;
     db_pgno_t newpgno;
@@ -665,7 +665,7 @@ err:
 int __db_find_free(DBC *dbc, uint32_t type, uint32_t size, db_pgno_t bstart, db_pgno_t *freep)
 {
     DBMETA *meta = NULL;
-    DBT listdbt;
+    struct db_dbt listdbt;
     DB_LOCK metalock;
     struct db_lsn lsn;
     PAGE *page = NULL, *freepg;

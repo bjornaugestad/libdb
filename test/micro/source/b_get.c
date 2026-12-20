@@ -16,7 +16,7 @@ static int usage(void);
 
 uint32_t part_callback(dbp, dbt)
 struct db *dbp;
-DBT *dbt;
+struct db_dbt *dbt;
 {
     extern uint32_t __ham_func2(struct db *, const void *, uint32_t);
     return (__ham_func2(dbp, dbt->data, dbt->size));
@@ -28,7 +28,7 @@ int b_get(int argc, char *argv[])
     extern int optind;
     struct db *dbp;
     DBTYPE type;
-    DBT key, data;
+    struct db_dbt key, data;
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
     DB_HEAP_RID rid;
 #endif
@@ -110,7 +110,7 @@ int b_get(int argc, char *argv[])
         DB_BENCH_ASSERT(dbp->set_re_len(dbp, 10) == 0);
 #if DB_VERSION_MAJOR == 4 && DB_VERSION_MINOR == 7 && DB_VERSION_PATCH == 30
     if (type == DB_BTREE) {
-        DBT keys[3];
+        struct db_dbt keys[3];
 
         memset(keys, 0, sizeof(keys));
         keys[0].data = "a";

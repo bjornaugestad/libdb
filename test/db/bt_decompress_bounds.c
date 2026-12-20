@@ -68,7 +68,7 @@
 
 /* Internal entry point (btree_ext.h); declared here so a public-header test
  * can call it.  Signature copied from src/dbinc_auto/btree_ext.h. */
-int __bam_defdecompress __P((struct db *, const DBT *, const DBT *, DBT *, DBT *, DBT *));
+int __bam_defdecompress __P((struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *, struct db_dbt *, struct db_dbt *));
 int __db_compress_int(uint8_t *, uint64_t);
 
 /*
@@ -79,7 +79,7 @@ int __db_compress_int(uint8_t *, uint64_t);
  */
 static int decode_truncated(const uint8_t *bytes, uint32_t csize)
 {
-    DBT prevKey, prevData, compressed, destKey, destData;
+    struct db_dbt prevKey, prevData, compressed, destKey, destData;
     uint8_t kbuf[64], dbuf[64], pk[8], pd[8];
     uint8_t *region, *guard, *cbuf;
     long pg;
@@ -177,7 +177,7 @@ static int run_case(const char *name, const uint8_t *bytes, uint32_t csize)
 static int run_page_case(void)
 {
     struct db *dbp;
-    DBT key, data;
+    struct db_dbt key, data;
     FILE *fp;
     char dir[] = "/tmp/btdecompXXXXXX", path[64];
     uint8_t *buf, *p;

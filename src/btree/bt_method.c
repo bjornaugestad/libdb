@@ -41,7 +41,7 @@ static int __bam_set_bt_minkey(struct db *dbp, uint32_t bt_minkey)
 /*
  *	Get the comparison function.
  */
-static int __bam_get_bt_compare(struct db *dbp, int (**funcp)(struct db *, const DBT *, const DBT *))
+static int __bam_get_bt_compare(struct db *dbp, int (**funcp)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
@@ -57,7 +57,7 @@ static int __bam_get_bt_compare(struct db *dbp, int (**funcp)(struct db *, const
 /*
  *	Get the prefix function.
  */
-static int __bam_get_bt_prefix(struct db *dbp, size_t (**funcp)(struct db *, const DBT *, const DBT *))
+static int __bam_get_bt_prefix(struct db *dbp, size_t (**funcp)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
 
     DB_ILLEGAL_METHOD(dbp, DB_OK_BTREE);
@@ -71,7 +71,7 @@ static int __bam_get_bt_prefix(struct db *dbp, size_t (**funcp)(struct db *, con
 /*
  *	Set the prefix function.
  */
-static int __bam_set_bt_prefix(struct db *dbp, size_t (*func)(struct db *, const DBT *, const DBT *))
+static int __bam_set_bt_prefix(struct db *dbp, size_t (*func)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_bt_prefix");
@@ -88,8 +88,8 @@ static int __bam_set_bt_prefix(struct db *dbp, size_t (*func)(struct db *, const
  *	Get the compression functions.
  */
 static int __bam_get_bt_compress(struct db *dbp,
-    int (**compressp)(struct db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
-    int (**decompressp)(struct db *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
+    int (**compressp)(struct db *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *),
+    int (**decompressp)(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *, struct db_dbt *, struct db_dbt *))
 {
 #ifdef HAVE_COMPRESSION
 
@@ -407,7 +407,7 @@ incompat:
 /*
  *	Set the comparison function.
  */
-int __bam_set_bt_compare(struct db *dbp, int (*func)(struct db *, const DBT *, const DBT *))
+int __bam_set_bt_compare(struct db *dbp, int (*func)(struct db *, const struct db_dbt *, const struct db_dbt *))
 {
 
     DB_ILLEGAL_AFTER_OPEN(dbp, "struct db->set_bt_compare");
@@ -430,8 +430,8 @@ int __bam_set_bt_compare(struct db *dbp, int (*func)(struct db *, const DBT *, c
  *	Set the compression functions.
  */
 int __bam_set_bt_compress(struct db *dbp,
-    int (*compress)(struct db *, const DBT *, const DBT *, const DBT *, const DBT *, DBT *),
-    int (*decompress)(struct db *, const DBT *, const DBT *, DBT *, DBT *, DBT *))
+    int (*compress)(struct db *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *),
+    int (*decompress)(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *, struct db_dbt *, struct db_dbt *))
 {
 #ifdef HAVE_COMPRESSION
 

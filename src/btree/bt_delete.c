@@ -192,7 +192,7 @@ int __bam_adjindx(DBC *dbc, PAGE *h, uint32_t indx, uint32_t indx_copy, int is_i
  */
 int __bam_dpages(DBC *dbc, int use_top, int flags)
 {
-    DBT a, b;
+    struct db_dbt a, b;
     DB_LOCK c_lock, p_lock;
     EPG *stack_epg;
     PAGE *child, *parent;

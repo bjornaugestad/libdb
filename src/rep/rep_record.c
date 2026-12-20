@@ -28,9 +28,9 @@ static int __rep_fire_newmaster(ENV *, uint32_t, int);
 static int __rep_fire_startupdone(ENV *, uint32_t, int);
 static int __rep_getnext(ENV *, DB_THREAD_INFO *);
 static int __rep_lsn_cmp(const void *, const void *);
-static int __rep_process_rec __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, DBT *,
+static int __rep_process_rec __P((ENV *, DB_THREAD_INFO *, __rep_control_args *, struct db_dbt *,
                                   struct timespec *, struct db_lsn *));
-static int __rep_remfirst(ENV *, DB_THREAD_INFO *, DBT *, DBT *);
+static int __rep_remfirst(ENV *, DB_THREAD_INFO *, struct db_dbt *, struct db_dbt *);
 static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
 
 /* Used to consistently designate which messages ought to be received where. */
@@ -143,7 +143,7 @@ static int __rep_skip_msg(ENV *, REP *, int, uint32_t);
  *	lsn of the maximum permanent or current not permanent log record
  *	(respectively).
  */
-int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, struct db_lsn *ret_lsnp)
+int __rep_process_message_pp(DB_ENV *dbenv, struct db_dbt *control, struct db_dbt *rec, int eid, struct db_lsn *ret_lsnp)
 {
 
     ENV *env = dbenv->env;
@@ -179,7 +179,7 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, str
     if ((ret = __dbt_usercopy(env, control)) != 0 || (ret = __dbt_usercopy(env, rec)) != 0) {
         __dbt_userfree(control, rec, NULL);
         __db_errx(env,
-                  DB_STR("3515", "DB_ENV->rep_process_message: error retrieving DBT contents"));
+                  DB_STR("3515", "DB_ENV->rep_process_message: error retrieving struct db_dbt contents"));
         return ret;
     }
 
@@ -192,9 +192,9 @@ int __rep_process_message_pp(DB_ENV *dbenv, DBT *control, DBT *rec, int eid, str
 /*
  * This routine performs the internal steps to process an incoming message.
  */
-int __rep_process_message_int(ENV *env, DBT *control, DBT *rec, int eid, struct db_lsn *ret_lsnp)
+int __rep_process_message_int(ENV *env, struct db_dbt *control, struct db_dbt *rec, int eid, struct db_lsn *ret_lsnp)
 {
-    DBT data_dbt;
+    struct db_dbt data_dbt;
     DB_LOG *dblp;
     struct db_lsn last_lsn, lsn;
     DB_REP *db_rep;
@@ -1019,11 +1019,11 @@ out:
  * when necessary.  As gaps in the stream are filled in, this is where
  * we try to process as much as possible from __db.rep.db to catch up.
  */
-int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec, struct db_lsn *ret_lsnp,
+int __rep_apply(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec, struct db_lsn *ret_lsnp,
     int *is_dupp, struct db_lsn *last_lsnp)
 {
-    DBT control_dbt, key_dbt;
-    DBT rec_dbt;
+    struct db_dbt control_dbt, key_dbt;
+    struct db_dbt rec_dbt;
     struct db_lsn max_lsn, save_lsn;
     struct timespec msg_time, max_ts;
     uint32_t gen, rectype;
@@ -1424,9 +1424,9 @@ out:
  * This is the routine that actually gets a transaction ready for
  * processing.
  */
-int __rep_process_txn(ENV *env, DBT *rec)
+int __rep_process_txn(ENV *env, struct db_dbt *rec)
 {
-    DBT data_dbt, *lock_dbt;
+    struct db_dbt data_dbt, *lock_dbt;
     DB_LOCKER *locker;
     DB_LOCKREQ req, *lvp;
     struct db_lsn prev_lsn, *lsnp;
@@ -1592,7 +1592,7 @@ static int __rep_collect_txn(ENV *env, struct db_lsn *lsnp, LSN_COLLECTION *lc)
     __txn_child_args *argp;
     DB_LOGC *logc;
     struct db_lsn c_lsn;
-    DBT data;
+    struct db_dbt data;
     uint32_t rectype;
     unsigned int nalloc;
     int ret, t_ret;
@@ -1663,7 +1663,7 @@ static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
  * log file.  When applying a NEWFILE message, make sure we haven't already
  * swapped files.  Assume caller hold mtx_clientdb.
  */
-static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
+static int __rep_newfile(ENV *env, __rep_control_args *rp, struct db_dbt *rec)
 {
     struct db_lsn tmplsn;
     __rep_newfile_args nf_args;
@@ -1727,7 +1727,7 @@ static int __rep_newfile(ENV *env, __rep_control_args *rp, DBT *rec)
  * REP->mtx_clientdb.  Callers of this function must hold REP->mtx_clientdb
  * and must not be holding the region mutex.
  */
-static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
+static int __rep_do_ckp(ENV *env, struct db_dbt *rec, __rep_control_args *rp)
 {
     __txn_ckp_args *ckp_args;
     int ret;
@@ -1783,7 +1783,7 @@ static int __rep_do_ckp(ENV *env, DBT *rec, __rep_control_args *rp)
 /*
  * Remove the first entry from the __db.rep.db
  */
-static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
+static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, struct db_dbt *cntrl, struct db_dbt *rec)
 {
     DBC *dbc;
     int ret, t_ret;
@@ -1810,7 +1810,7 @@ static int __rep_remfirst(ENV *env, DB_THREAD_INFO *ip, DBT *cntrl, DBT *rec)
 static int __rep_getnext(ENV *env, DB_THREAD_INFO *ip)
 {
     DBC *dbc;
-    DBT lsn_dbt, nextrec_dbt;
+    struct db_dbt lsn_dbt, nextrec_dbt;
     int ret, t_ret;
 
     DB_LOG *dblp = env->env_lg_handle;
@@ -1866,10 +1866,10 @@ err:
  * the checkpoint, and in other cases, it means simply writing the record into
  * the log.
  */
-static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, DBT *rec,
+static int __rep_process_rec(ENV *env, DB_THREAD_INFO *ip, __rep_control_args *rp, struct db_dbt *rec,
     struct timespec *ret_tsp, struct db_lsn *ret_lsnp)
 {
-    DBT control_dbt, key_dbt, rec_dbt;
+    struct db_dbt control_dbt, key_dbt, rec_dbt;
     DB_LOGC *logc;
     struct db_lsn lsn;
     struct timespec msg_time;

@@ -82,7 +82,7 @@ int main(void)
     struct db *db;
     DB_TXN *txn;
     DB_COMPACT c;
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t i;
     int ret;
     char kbuf[32], vbuf[64];

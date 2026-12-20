@@ -37,7 +37,7 @@ typedef pthread_mutex_t mutex_t;
 
 /* Forward declarations */
 int count_records(struct db *, DB_TXN *);
-int assoc_callback(struct db *, const DBT *, const DBT *, DBT *);
+int assoc_callback(struct db *, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 void *writer_thread(void *);
 
 int global_thread_num;
@@ -110,7 +110,7 @@ void *writer_thread(void *args)
 {
     struct db *dbp;
     DB_ENV *dbenv;
-    DBT key, data;
+    struct db_dbt key, data;
     DB_TXN *txn;
 
     char *key_strings[] = {"001", "002", "003", "004", "005", "006", "007", "008", "009", "010"};
@@ -139,8 +139,8 @@ retry:
             return ((void *)EXIT_FAILURE);
         }
 
-        memset(&key, 0, sizeof(DBT));
-        memset(&data, 0, sizeof(DBT));
+        memset(&key, 0, sizeof(struct db_dbt));
+        memset(&data, 0, sizeof(struct db_dbt));
         for (j = 0; j < 10; j++) {
             /* Set up our key and data DBTs. */
             data.data = key_strings[j];
@@ -183,7 +183,7 @@ retry:
 
 int count_records(struct db *dbp, DB_TXN *txn)
 {
-    DBT key, data;
+    struct db_dbt key, data;
 
     DBC *cursorp = NULL;
     int count = 0;
@@ -195,9 +195,9 @@ int count_records(struct db *dbp, DB_TXN *txn)
         goto cursor_err;
     }
 
-    /* Get the key DBT used for the database read */
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
+    /* Get the key struct db_dbt used for the database read */
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&data, 0, sizeof(struct db_dbt));
     do {
         ret = cursorp->get(cursorp, &key, &data, DB_NEXT);
         switch (ret) {
@@ -223,12 +223,12 @@ cursor_err:
     return count;
 }
 
-int assoc_callback(struct db *pdbp, const DBT *pkey, const DBT *pdata, DBT *skey)
+int assoc_callback(struct db *pdbp, const struct db_dbt *pkey, const struct db_dbt *pdata, struct db_dbt *skey)
 {
     (void)pdbp;
     (void)pkey;
 
-    memset(skey, 0, sizeof(DBT));
+    memset(skey, 0, sizeof(struct db_dbt));
     skey->data = pdata->data;
     skey->size = pdata->size;
 

@@ -1047,7 +1047,7 @@ static int xe_get_fl(xe_table *t, xe_txn *txn, const xe_key *key, void *val, siz
         return XE_ERROR;
 #endif
     } else {
-        DBT k, d;
+        struct db_dbt k, d;
 
         memset(&k, 0, sizeof(k));
         k.data = (void *)key->b;
@@ -1087,7 +1087,7 @@ static int xe_put(xe_table *t, xe_txn *txn, const xe_key *key, const void *val, 
         return XE_ERROR;
 #endif
     } else {
-        DBT k, d;
+        struct db_dbt k, d;
 
         memset(&k, 0, sizeof(k));
         k.data = (void *)key->b;
@@ -1121,7 +1121,7 @@ static int xe_del(xe_table *t, xe_txn *txn, const xe_key *key)
         return XE_ERROR;
 #endif
     } else {
-        DBT k;
+        struct db_dbt k;
 
         memset(&k, 0, sizeof(k));
         k.data = (void *)key->b;
@@ -1224,7 +1224,7 @@ static int xe_cursor_seek_ge(xe_cursor *cur, const xe_key *key, xe_key *gotkey, 
         return XE_ERROR;
 #endif
     } else {
-        DBT k, d;
+        struct db_dbt k, d;
 
         memset(&k, 0, sizeof(k));
         k.data = (void *)key->b;
@@ -1273,7 +1273,7 @@ static int xe_cursor_first(xe_cursor *cur, xe_key *gotkey, void *val, size_t val
         return XE_ERROR;
 #endif
     } else {
-        DBT k, d;
+        struct db_dbt k, d;
 
         memset(&k, 0, sizeof(k));
         k.data = gotkey->b;
@@ -1313,7 +1313,7 @@ static int xe_cursor_next(xe_cursor *cur, xe_key *gotkey, void *val, size_t vals
         return XE_ERROR;
 #endif
     } else {
-        DBT k, d;
+        struct db_dbt k, d;
 
         memset(&k, 0, sizeof(k));
         k.data = gotkey->b;

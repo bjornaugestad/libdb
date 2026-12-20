@@ -108,7 +108,7 @@ static uint32_t in_use(void)
     return n;
 }
 
-static void pair(DBT *key, DBT *data, char *keybuf, char *databuf)
+static void pair(struct db_dbt *key, struct db_dbt *data, char *keybuf, char *databuf)
 {
     memset(key, 0, sizeof(*key));
     memset(data, 0, sizeof(*data));
@@ -131,7 +131,7 @@ static int retryable(int ret)
 static int cycle_txn(int with_read, int cycle, char *databuf)
 {
     DB_TXN *txn;
-    DBT key, data;
+    struct db_dbt key, data;
     char keybuf[64];
     int abort_ret, ret;
 
@@ -173,7 +173,7 @@ undo:
 
 int main(int argc, char *argv[])
 {
-    DBT key, data;
+    struct db_dbt key, data;
     char keybuf[64], databuf[VALUE_BYTES];
     const char *mode;
     unsigned long base_mvcc, high_mvcc, first_mvcc, second_mvcc;

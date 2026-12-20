@@ -135,7 +135,7 @@ static void biggest_anon_map(unsigned long *startp, unsigned long *szp)
 static void *worker(void *a)
 {
     targ_t *t = a;
-    DBT keys[MAXB], datas[MAXB];
+    struct db_dbt keys[MAXB], datas[MAXB];
     uint32_t kb[MAXB];
     int rets[MAXB];
     char vbuf[MAXB][VALSZ + 8];
@@ -147,10 +147,10 @@ static void *worker(void *a)
     while (!stop) {
         for (i = 0; i < g_batchsz; i++) {
             kb[i] = (uint32_t)(rand_r(&t->seed) % g_nkeys);
-            memset(&keys[i], 0, sizeof(DBT));
+            memset(&keys[i], 0, sizeof(struct db_dbt));
             keys[i].data = &kb[i];
             keys[i].size = sizeof(kb[i]);
-            memset(&datas[i], 0, sizeof(DBT));
+            memset(&datas[i], 0, sizeof(struct db_dbt));
             datas[i].data = vbuf[i];
             datas[i].ulen = sizeof(vbuf[i]);
             datas[i].flags = DB_DBT_USERMEM;
@@ -289,7 +289,7 @@ static int run(int nthreads, double warmup, double secs)
 
 int main(int argc, char **argv)
 {
-    DBT key, data;
+    struct db_dbt key, data;
     uint32_t kb, i;
     uint32_t oflags;
     char vbuf[VALSZ];

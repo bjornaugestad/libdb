@@ -192,7 +192,7 @@ writer_thread(void *args)
     };
     struct db *dbp;
     DB_ENV *envp;
-    DBT key, value;
+    struct db_dbt key, value;
     DB_TXN *txn;
     int i, j, payload, ret, thread_num;
     int retry_count, max_retries = 20;   /* Max retry on a deadlock */
@@ -238,11 +238,11 @@ retry:
     }
     for (j = 0; j < 10; j++) {
         /* Set up our key and values DBTs */
-        memset(&key, 0, sizeof(DBT));
+        memset(&key, 0, sizeof(struct db_dbt));
         key.data = key_strings[j];
         key.size = (uint32_t)strlen(key_strings[j]) + 1;
 
-        memset(&value, 0, sizeof(DBT));
+        memset(&value, 0, sizeof(struct db_dbt));
         payload = rand() + i;
         value.data = &payload;
         value.size = sizeof(int);
@@ -343,7 +343,7 @@ retry:
 int
 count_records(struct db *dbp, DB_TXN *txn)
 {
-    DBT key, value;
+    struct db_dbt key, value;
     DBC *cursorp;
     int count, ret;
 
@@ -358,9 +358,9 @@ count_records(struct db *dbp, DB_TXN *txn)
     goto cursor_err;
     }
 
-    /* Get the key DBT used for the database read */
-    memset(&key, 0, sizeof(DBT));
-    memset(&value, 0, sizeof(DBT));
+    /* Get the key struct db_dbt used for the database read */
+    memset(&key, 0, sizeof(struct db_dbt));
+    memset(&value, 0, sizeof(struct db_dbt));
     do {
     ret = cursorp->get(cursorp, &key, &value, DB_NEXT);
     switch (ret) {

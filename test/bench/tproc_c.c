@@ -74,7 +74,7 @@ typedef struct {
     uint64_t stock_low_seen; /* sink so stock-level scan isn't elided */
 } worker;
 
-static void mkkey(DBT *dbt, key3 *k, uint32_t a, uint32_t b, uint32_t c)
+static void mkkey(struct db_dbt *dbt, key3 *k, uint32_t a, uint32_t b, uint32_t c)
 {
     k->a = a;
     k->b = b;
@@ -132,7 +132,7 @@ static int open_db(struct db **dbp, const char *name)
 
 static int populate(void)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     key3 kk;
     DB_TXN *txn = NULL;
     wh_rec w;
@@ -280,7 +280,7 @@ err:
 
 static int get_rec(struct db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c, void *out, size_t outsz)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     key3 kk;
 
     mkkey(&k, &kk, a, b, c);
@@ -293,7 +293,7 @@ static int get_rec(struct db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t 
 
 static int put_rec(struct db *db, DB_TXN *txn, uint32_t a, uint32_t b, uint32_t c, void *in, size_t insz)
 {
-    DBT k, d;
+    struct db_dbt k, d;
     key3 kk;
 
     mkkey(&k, &kk, a, b, c);
@@ -462,7 +462,7 @@ static int do_delivery(worker *w)
 {
     DB_TXN *txn;
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     key3 kk, *fk;
     uint32_t wid, did;
     int op = T_DELIVERY, ret;
@@ -536,7 +536,7 @@ static int do_stock_level(worker *w)
 {
     DB_TXN *txn;
     DBC *dbc;
-    DBT k, d;
+    struct db_dbt k, d;
     key3 kk, *fk;
     stock_rec st;
     uint32_t wid;

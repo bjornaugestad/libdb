@@ -296,7 +296,7 @@ mem_err:
  */
 static int __log_recover(DB_LOG *dblp)
 {
-    DBT dbt;
+    struct db_dbt dbt;
     struct db_lsn lsn;
     uint32_t cnt, rectype;
     int ret;
@@ -1053,7 +1053,7 @@ size_t __log_region_max(ENV *env)
  */
 int __log_vtruncate(ENV *env, struct db_lsn *lsn, struct db_lsn *ckplsn, struct db_lsn *trunclsn)
 {
-    DBT log_dbt;
+    struct db_dbt log_dbt;
     DB_LOGC *logc;
     uint32_t bytes, len;
     size_t offset;
@@ -1502,7 +1502,7 @@ void __log_set_version(ENV *env, uint32_t newver)
  */
 int __log_get_oldversion(ENV *env, uint32_t *ver)
 {
-    DBT rec;
+    struct db_dbt rec;
     struct db_lsn lsn;
     uint32_t firstfnum, fnum, lastver, oldver;
     int ret, t_ret;

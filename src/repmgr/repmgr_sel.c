@@ -255,7 +255,7 @@ static int __repmgr_send_heartbeat(ENV *env)
 {
     DB_REP *db_rep;
     REP *rep;
-    DBT control, rec;
+    struct db_dbt control, rec;
     __repmgr_permlsn_args permlsn;
     uint8_t buf[__REPMGR_PERMLSN_SIZE];
     unsigned int unused1, unused2;
@@ -536,7 +536,7 @@ out:
 int __repmgr_send_v1_handshake(ENV *env, REPMGR_CONNECTION *conn, void *buf, size_t len)
 {
     DB_REPMGR_V1_HANDSHAKE buffer;
-    DBT cntrl, rec;
+    struct db_dbt cntrl, rec;
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -664,7 +664,7 @@ int __repmgr_read_conn(REPMGR_CONNECTION *conn)
 static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
 {
 #define MEM_ALIGN sizeof(double)
-    DBT *dbt;
+    struct db_dbt *dbt;
     __repmgr_msg_hdr_args msg_hdr;
     REPMGR_RESPONSE *resp;
     uint32_t control_size, rec_size, size;
@@ -711,7 +711,7 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         }
         /*
          * Allocate a block of memory large enough to hold a
-         * DB_REPMGR_MESSAGE wrapper, plus the (one or) two DBT
+         * DB_REPMGR_MESSAGE wrapper, plus the (one or) two struct db_dbt
          * data areas that it points to.  Start by calculating
          * the total memory needed.
          */
@@ -748,11 +748,11 @@ static int prepare_input(ENV *env, REPMGR_CONNECTION *conn)
         /*
          * We need a buffer big enough to hold the REPMGR_MESSAGE struct
          * and the data that we expect to receive on the wire.  We must
-         * extend the struct size for the variable-length DBT array at
+         * extend the struct size for the variable-length struct db_dbt array at
          * the end.
          */
         size = DB_ALIGN(
-            (size_t)(sizeof(REPMGR_MESSAGE) + APP_MSG_SEGMENT_COUNT(msg_hdr) * sizeof(DBT)),
+            (size_t)(sizeof(REPMGR_MESSAGE) + APP_MSG_SEGMENT_COUNT(msg_hdr) * sizeof(struct db_dbt)),
             MEM_ALIGN);
         memsize = size + APP_MSG_BUFFER_SIZE(msg_hdr);
         ret = __os_malloc(env, memsize, &membase);
@@ -898,7 +898,7 @@ int __repmgr_prepare_simple_input(ENV *env, REPMGR_CONNECTION *conn, __repmgr_ms
     uint32_t control_size = REP_MSG_CONTROL_SIZE(*msg_hdr);
     uint32_t rec_size = REP_MSG_REC_SIZE(*msg_hdr);
 
-    DBT *dbt = &conn->input.repmgr_msg.cntrl;
+    struct db_dbt *dbt = &conn->input.repmgr_msg.cntrl;
     if ((dbt->size = control_size) > 0) {
         ret = __os_malloc(env, dbt->size, &dbt->data);
         if (ret != 0)
@@ -930,7 +930,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
     REPMGR_SITE *site;
     REPMGR_RUNNABLE *th;
     REPMGR_RESPONSE *resp;
-    DBT *dbt;
+    struct db_dbt *dbt;
     char *hostname;
     int eid, ret;
 
@@ -1134,7 +1134,7 @@ static int dispatch_msgin(ENV *env, REPMGR_CONNECTION *conn)
 static int process_own_msg(ENV *env, REPMGR_CONNECTION *conn)
 {
     DB_REP *db_rep;
-    DBT *dbt;
+    struct db_dbt *dbt;
     REPMGR_SITE *site;
     REPMGR_MESSAGE *msg;
     __repmgr_connect_reject_args reject;
@@ -1229,7 +1229,7 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
     repmgr_netaddr_t *my_addr;
     char *hostname;
     uint8_t buf[__REPMGR_VERSION_CONFIRMATION_SIZE + 1];
-    DBT vi;
+    struct db_dbt vi;
     int ret;
 
     db_rep = env->env_rep_handle;
@@ -1289,7 +1289,7 @@ static int send_version_response(ENV *env, REPMGR_CONNECTION *conn)
 int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t optlen,
     uint32_t flags)
 {
-    DBT cntrl, rec;
+    struct db_dbt cntrl, rec;
     __repmgr_handshake_args hs;
     __repmgr_v2handshake_args v2hs;
     __repmgr_v3handshake_args v3hs;
@@ -1381,7 +1381,7 @@ int __repmgr_send_handshake(ENV *env, REPMGR_CONNECTION *conn, void *opt, size_t
 static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
 {
     __repmgr_version_confirmation_args conf;
-    DBT vi;
+    struct db_dbt vi;
     uint32_t flags;
     int ret;
 
@@ -1428,10 +1428,10 @@ static int read_version_response(ENV *env, REPMGR_CONNECTION *conn)
  * to exchange information, and yet avoids tripping up v1 sites, which don't
  * know how to look for it.
  */
-int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, DBT *vi)
+int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, struct db_dbt *vi)
 {
 
-    DBT *dbt = &conn->input.repmgr_msg.rec;
+    struct db_dbt *dbt = &conn->input.repmgr_msg.rec;
     if (dbt->size == 0) {
         __db_errx(env, DB_STR("3624", "handshake is missing rec part"));
         return DB_REP_UNAVAIL;
@@ -1441,7 +1441,7 @@ int __repmgr_find_version_info(ENV *env, REPMGR_CONNECTION *conn, DBT *vi)
     uint32_t hostname_len = (uint32_t)strlen(hostname);
     if (hostname_len + 1 == dbt->size) {
         /*
-         * The rec DBT held only the host name.  This is a simple legacy
+         * The rec struct db_dbt held only the host name.  This is a simple legacy
          * V1 handshake; it contains no version information.
          */
         vi->size = 0;
