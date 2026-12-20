@@ -177,19 +177,27 @@ struct __hdr {
 };
 
 /*
- * LOG_HDR_SUM -- XOR in prev and len
+ * log_hdr_sum -- XOR in prev and len
  *	This helps avoids the race misreading the log while it
  * it is being updated.
  */
-#define LOG_HDR_SUM(crypto, hdr, sum)                                                              \
-    do {                                                                                           \
-        if (crypto) {                                                                              \
-            ((uint32_t *)sum)[0] ^= ((HDR *)hdr)->prev;                                            \
-            ((uint32_t *)sum)[1] ^= ((HDR *)hdr)->len;                                             \
-        } else {                                                                                   \
-            ((uint32_t *)sum)[0] ^= ((HDR *)hdr)->prev ^ ((HDR *)hdr)->len;                        \
-        }                                                                                          \
-    } while (0)
+static inline void log_hdr_sum(int crypto, const HDR *hdr, void *sum)
+{
+    uint8_t *bytes = sum;
+    uint32_t word;
+
+    memcpy(&word, bytes, sizeof word);
+    word ^= hdr->prev;
+    if (!crypto)
+        word ^= hdr->len;
+    memcpy(bytes, &word, sizeof word);
+
+    if (crypto) {
+        memcpy(&word, bytes + sizeof word, sizeof word);
+        word ^= hdr->len;
+        memcpy(bytes + sizeof word, &word, sizeof word);
+    }
+}
 
 /*
  * We use HDR internally, and then when we write out, we write out

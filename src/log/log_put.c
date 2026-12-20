@@ -802,7 +802,7 @@ static int __log_putr(DB_LOG *dblp, struct db_lsn *lsn, const struct db_dbt *dbt
          * We need to include hdr->prev and len here, since they were
          * still zero at the time of the caller's __db_chksum() call.
          */
-        LOG_HDR_SUM(env_crypto_on(env), hdr, hdr->chksum);
+        log_hdr_sum(env_crypto_on(env), hdr, hdr->chksum);
 #endif
 
     if (lp->db_log_inmemory &&

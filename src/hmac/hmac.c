@@ -183,12 +183,12 @@ int __db_check_chksum(ENV *env, void *hdr, DB_CIPHER *db_cipher, uint8_t *chksum
         /* Just a hash, no MAC */
         hash4 = __ham_func4(NULL, data, (uint32_t)data_len);
         if (hdr != NULL)
-            LOG_HDR_SUM(0, hdr, &hash4);
-        ret = memcmp((uint32_t *)chksum, &hash4, sum_len) ? -1 : 0;
+            log_hdr_sum(0, hdr, &hash4);
+        ret = memcmp(chksum, &hash4, sum_len) ? -1 : 0;
     } else {
         __db_hmac(mac_key, data, data_len, new);
         if (hdr != NULL)
-            LOG_HDR_SUM(1, hdr, new);
+            log_hdr_sum(1, hdr, new);
         ret = memcmp(chksum, new, sum_len) ? -1 : 0;
     }
 

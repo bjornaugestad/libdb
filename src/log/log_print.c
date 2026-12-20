@@ -24,6 +24,32 @@
 
 static int __log_print_dbregister(ENV *, struct db_dbt *, DB_LOG *);
 
+/*
+ * Log record arguments are 32-bit values.  Match the variadic argument
+ * type to each supported descriptor format.
+ */
+static int log_print_uint32(ENV *env, struct db_msgbuf *msgbuf,
+    const char *fmt, uint32_t value)
+{
+    if (strcmp(fmt, "%lu") == 0)
+        __db_msgadd(env, msgbuf, "%lu", (unsigned long)value);
+    else if (strcmp(fmt, "%ld") == 0)
+        __db_msgadd(env, msgbuf, "%ld", (long)(int32_t)value);
+    else if (strcmp(fmt, "%lx") == 0)
+        __db_msgadd(env, msgbuf, "%lx", (unsigned long)value);
+    else if (strcmp(fmt, "%o") == 0)
+        __db_msgadd(env, msgbuf, "%o", (unsigned int)value);
+    else if (strcmp(fmt, "%u") == 0)
+        __db_msgadd(env, msgbuf, "%u", (unsigned int)value);
+    else if (strcmp(fmt, "%d") == 0)
+        __db_msgadd(env, msgbuf, "%d", (int)(int32_t)value);
+    else if (strcmp(fmt, "%x") == 0)
+        __db_msgadd(env, msgbuf, "%x", (unsigned int)value);
+    else
+        return EINVAL;
+    return 0;
+}
+
 int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, char *name, DB_LOG_RECSPEC *spec,
     void *info)
 {
@@ -80,7 +106,8 @@ int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, cha
             LOGCOPY_32(env, &op, bp);
             have_op = 1;
             __db_msgadd(env, &msgbuf, "\t%s: ", sp->name);
-            __db_msgadd(env, &msgbuf, sp->fmt, OP_MODE_GET(op));
+            if (log_print_uint32(env, &msgbuf, sp->fmt, OP_MODE_GET(op)) != 0)
+                goto invalid_record;
             __db_msgadd(env, &msgbuf, " ptype: %s\n", __db_pagetype_to_string(OP_PAGE_GET(op)));
             bp += sizeof(uinttmp);
             break;
@@ -136,7 +163,8 @@ int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, cha
         case LOGREC_ARG:
             LOGCOPY_32(env, &uinttmp, bp);
             __db_msgadd(env, &msgbuf, "\t%s: ", sp->name);
-            __db_msgadd(env, &msgbuf, sp->fmt, uinttmp);
+            if (log_print_uint32(env, &msgbuf, sp->fmt, uinttmp) != 0)
+                goto invalid_record;
             __db_msgadd(env, &msgbuf, "\n");
             bp += sizeof(uinttmp);
             break;

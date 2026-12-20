@@ -48,6 +48,23 @@ void __log_persistswap(LOGP *persist)
     M_32_SWAP(persist->notused);
 }
 
+/*
+ * Keep the transaction object aligned even when a caller supplies a
+ * record size that is not a multiple of its alignment.
+ */
+static int log_record_size(uint32_t size, size_t *total)
+{
+    size_t offset = size;
+    size_t alignment = _Alignof(DB_TXN);
+    size_t padding = (alignment - offset % alignment) % alignment;
+
+    if (offset > SIZE_MAX - padding ||
+        offset + padding > SIZE_MAX - sizeof(DB_TXN))
+        return EOVERFLOW;
+    *total = offset + padding + sizeof(DB_TXN);
+    return 0;
+}
+
 int __log_read_record_pp(DB_ENV *dbenv, struct db **dbpp, void *td, void *recbuf, DB_LOG_RECSPEC *spec,
     uint32_t size, void **argpp)
 {
@@ -58,10 +75,15 @@ int __log_read_record_pp(DB_ENV *dbenv, struct db **dbpp, void *td, void *recbuf
         return __env_not_config(dbenv->env, "DB_ENV->log_read_record", DB_INIT_LOG);
 
     *argpp = NULL;
+    size_t total;
+    ret = log_record_size(size, &total);
+    if (ret != 0)
+        return ret;
+
     int enter_ret = env_enter(dbenv->env, &ip);
     if (enter_ret != 0)
         return enter_ret;
-    ret = __os_umalloc(dbenv->env, size + sizeof(DB_TXN), argpp);
+    ret = __os_umalloc(dbenv->env, total, argpp);
     if (ret != 0)
         goto done;
     REPLICATION_WRAP(dbenv->env,
@@ -91,15 +113,18 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
     uint32_t hdrsize = 0, op = 0, uinttmp;
     int has_data = 0, have_op = 0, ret, downrev;
 
-    uint8_t *ap = *argpp;
-    /*
-     * Allocate space for the arg structure and a transaction
-     * structure which will imediately follow it.
-     */
-    if (ap == NULL && (ret = __os_malloc(env, size + sizeof(DB_TXN), &ap)) != 0)
+    size_t total;
+    ret = log_record_size(size, &total);
+    if (ret != 0)
         return ret;
-    DB_TXN *txnp = (DB_TXN *)(ap + size);
-    memset(txnp, 0, sizeof(DB_TXN));
+
+    uint8_t *ap = *argpp;
+    /* Allocate the record followed by the aligned transaction object. */
+    if (ap == NULL && (ret = __os_malloc(env, total, &ap)) != 0)
+        return ret;
+    void *txn_storage = ap + total - sizeof(DB_TXN);
+    DB_TXN *txnp = txn_storage;
+    memset(txnp, 0, sizeof *txnp);
     txnp->td = td;
     LOG *lp = env->env_lg_handle->reginfo.primary;
     downrev = lp->persist.version < DB_LOGVERSION_50;
@@ -116,7 +141,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
 
     /* txnp */
     LOGCOPY_32(env, &txnp->txnid, bp);
-    *(DB_TXN **)(ap + SSZ(LOG_REC_HEADER, txnp)) = txnp;
+    memcpy(ap + SSZ(LOG_REC_HEADER, txnp), &txnp, sizeof txnp);
     bp += sizeof(txnp->txnid);
 
     /* Previous LSN */
@@ -128,7 +153,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
         switch (sp->type) {
         case LOGREC_DB:
             LOGCOPY_32(env, &uinttmp, bp);
-            *(uint32_t *)(ap + sp->offset) = uinttmp;
+            memcpy(ap + sp->offset, &uinttmp, sizeof uinttmp);
             bp += sizeof(uinttmp);
             if (dbpp != NULL) {
                 *dbpp = NULL;
@@ -145,7 +170,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
         case LOGREC_OP:
             LOGCOPY_32(env, &op, bp);
             have_op = 1;
-            *(uint32_t *)(ap + sp->offset) = op;
+            memcpy(ap + sp->offset, &op, sizeof op);
             bp += sizeof(uinttmp);
             break;
         case LOGREC_DBT:
@@ -154,12 +179,13 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
         case LOGREC_HDR:
         case LOGREC_DATA:
         case LOGREC_PGDBT:
-        case LOGREC_PGDDBT:
-            memset(ap + sp->offset, 0, sizeof(struct db_dbt));
+        case LOGREC_PGDDBT: {
+            struct db_dbt dbt;
+            memset(&dbt, 0, sizeof dbt);
             LOGCOPY_32(env, &uinttmp, bp);
-            *(uint32_t *)(ap + sp->offset + SSZ(struct db_dbt, size)) = uinttmp;
+            dbt.size = uinttmp;
             bp += sizeof(uint32_t);
-            *(void **)(ap + sp->offset + SSZ(struct db_dbt, data)) = bp;
+            dbt.data = bp;
 
             /* Process fields that need to be byte swapped. */
             switch (sp->type) {
@@ -213,7 +239,7 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
                 if (hdrsize != 0 && dbpp != NULL && *dbpp != NULL &&
                     (downrev ? LOG_SWAPPED(env) : f_isset((*dbpp)->flags, DB_AM_SWAP)) &&
                     (ret = __db_pageswap(env, *dbpp, hdrstart, hdrsize,
-                                         has_data == 0 ? NULL : (struct db_dbt *)(ap + sp->offset), 1)) != 0)
+                                         has_data == 0 ? NULL : &dbt, 1)) != 0)
                     goto err;
                 hdrstart = NULL;
                 hdrsize = 0;
@@ -223,8 +249,10 @@ int __log_read_record(ENV *env, struct db **dbpp, void *td, void *recbuf, DB_LOG
                 DB_ASSERT(env, sp->type != sp->type);
             }
 
+            memcpy(ap + sp->offset, &dbt, sizeof dbt);
             bp += uinttmp;
             break;
+        }
 
         case LOGREC_POINTER:
             log_read_lsn(env, ap + sp->offset, bp);
