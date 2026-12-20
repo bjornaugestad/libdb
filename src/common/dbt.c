@@ -38,22 +38,3 @@ err:
 
     return ret;
 }
-
-/*
- *	Free a copy of the user's data, if necessary.
- */
-void __dbt_userfree(DBT *key, DBT *pkey, DBT *data)
-{
-    if (key != NULL && f_isset(key->flags, DB_DBT_USERCOPY) && key->data != NULL) {
-        free(key->data);
-        key->data = NULL;
-    }
-    if (pkey != NULL && f_isset(pkey->flags, DB_DBT_USERCOPY) && pkey->data != NULL) {
-        free(pkey->data);
-        pkey->data = NULL;
-    }
-    if (data != NULL && f_isset(data->flags, DB_DBT_USERCOPY) && data->data != NULL) {
-        free(data->data);
-        data->data = NULL;
-    }
-}

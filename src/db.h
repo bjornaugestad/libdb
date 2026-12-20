@@ -35,6 +35,7 @@
 #include "dbinc/db_errno.h"
 #include "dbinc/db_version.h"
 #include "dbinc/db_lsn.h"
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
 
@@ -42,20 +43,6 @@
 extern "C" {
 #endif
 
-
-/* Key/data structure -- a Data-Base Thang. */
-struct __db_dbt {
-    void	 *data;			/* Key/data */
-    uint32_t size;			/* key/data length */
-
-    uint32_t ulen;			/* RO: length of user buffer. */
-    uint32_t dlen;			/* RO: get/put record length. */
-    uint32_t doff;			/* RO: get/put record offset. */
-
-    void *app_data;
-
-    uint32_t flags;
-};
 
 /*******************************************************
  * Locking.
@@ -1251,54 +1238,6 @@ struct db {
     uint32_t orig_flags2;		   /* Second flags word; for refresh */
     uint32_t flags2;		   /* Second flags word */
 };
-
-/*
- * Functions for bulk operations.  These are available through the C API.
- * For C++, use DbMultiple*Iterator or DbMultiple*Builder.
- *
- * Bulk operations store multiple entries into a single DBT structure. The
- * following functions assist with creating and reading these Multiple DBTs.
- *
- * Initializers return the cursor. Pass its address to the other functions.
- * Readers clear the cursor and outputs at end of iteration. Reserve calls
- * return NULL destination(s) and preserve the cursor on insufficient space;
- * write calls clear the cursor on insufficient space.
- *
- * The basic layout for single data items is:
- *
- * -------------------------------------------------------------------------
- * | data1 | ... | dataN | ..... |-1 | dNLen | dNOff | ... | d1Len | d1Off |
- * -------------------------------------------------------------------------
- *
- * For the db_multiple_key_* functions, the items are in key/data pairs, so data1
- * would be a key, and data2 its corresponding value (N is always even).
- *
- * For the db_multiple_recno_* functions, the record number is stored along with
- * the len/off pair in the "header" section, and the list is zero terminated
- * (since -1 is a valid record number):
- *
- * --------------------------------------------------------------------------
- * | d1 |..| dN |..| 0 | dNLen | dNOff | recnoN |..| d1Len | d1Off | recno1 |
- * --------------------------------------------------------------------------
- */
-void *db_multiple_init(const DBT *dbt);
-void db_multiple_next(void **pointer, const DBT *dbt, void **data, uint32_t *len);
-void db_multiple_key_next(void **pointer, const DBT *dbt, void **key,
-    uint32_t *keylen, void **data, uint32_t *datalen);
-void db_multiple_recno_next(void **pointer, const DBT *dbt, db_recno_t *recno,
-    void **data, uint32_t *len);
-void *db_multiple_write_init(DBT *dbt);
-void *db_multiple_recno_write_init(DBT *dbt);
-void db_multiple_reserve_next(void **pointer, DBT *dbt, void **data, size_t len);
-void db_multiple_write_next(void **pointer, DBT *dbt, const void *data, size_t len);
-void db_multiple_key_reserve_next(void **pointer, DBT *dbt, void **key,
-    size_t keylen, void **data, size_t datalen);
-void db_multiple_key_write_next(void **pointer, DBT *dbt, const void *key,
-    size_t keylen, const void *data, size_t datalen);
-void db_multiple_recno_reserve_next(void **pointer, DBT *dbt, db_recno_t recno,
-    void **data, size_t len);
-void db_multiple_recno_write_next(void **pointer, DBT *dbt, db_recno_t recno,
-    const void *data, size_t len);
 
 struct __db_heap_rid {
     db_pgno_t pgno;			/* Page number. */

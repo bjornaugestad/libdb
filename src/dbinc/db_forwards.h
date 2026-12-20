@@ -1,6 +1,8 @@
 #ifndef DB_FORWARDS_H
 #define DB_FORWARDS_H
 
+#include "dbinc/db_dbt.h"
+
 
 /*
  * Forward structure declarations, so we can declare pointers and
@@ -14,7 +16,6 @@ struct db_btree_stat;
 struct __db_channel;	typedef struct __db_channel DB_CHANNEL;
 struct __db_cipher;	typedef struct __db_cipher DB_CIPHER;
 struct __db_compact;	typedef struct __db_compact DB_COMPACT;
-struct __db_dbt;	typedef struct __db_dbt DBT;
 struct __db_distab;	typedef struct __db_distab DB_DISTAB;
 struct db_hash_stat;
 struct __db_heap_rid;	typedef struct __db_heap_rid DB_HEAP_RID;
