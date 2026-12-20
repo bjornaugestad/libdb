@@ -1303,14 +1303,11 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
 
     if (db_rep->repmgr_status == stopped)
         return 0;
-    /* Ignore obsolete versions. */
-    if (__repmgr_gmdb_version_cmp(env, membr_vers.gen, membr_vers.version) <= 0)
-        return 0;
-
     LOCK_MUTEX(db_rep->mutex);
 
-    db_rep->membership_version = membr_vers.version;
-    db_rep->member_version_gen = membr_vers.gen;
+    /* Ignore obsolete versions. */
+    if (__repmgr_gmdb_version_cmp(env, membr_vers.gen, membr_vers.version) <= 0)
+        goto err;
 
     for (i = 0; i < db_rep->site_cnt; i++)
         f_clear(&(SITE_FROM_EID(i))->flags, SITE_TOUCHED);
@@ -1335,7 +1332,8 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
         f_set(&(SITE_FROM_EID(eid))->flags, SITE_TOUCHED);
     }
     ret = __rep_set_nsites_int(env, n);
-    DB_ASSERT(env, ret == 0);
+    if (ret != 0)
+        goto err;
 
     /* Scan "touched" flags so as to notice sites that have been removed. */
     for (i = 0; i < db_rep->site_cnt; i++) {
@@ -1348,6 +1346,10 @@ int __repmgr_refresh_membership(ENV *env, uint8_t *buf, size_t len)
         if (ret != 0)
             goto err;
     }
+
+    /* Publish the version only after applying the membership list. */
+    db_rep->membership_version = membr_vers.version;
+    db_rep->member_version_gen = membr_vers.gen;
 
 err:
     UNLOCK_MUTEX(db_rep->mutex);

@@ -120,6 +120,7 @@ static int RunEnvMethodTests(CuString *output)
     CuSuite *suite = CuSuiteNew("TestEnvMethod", NULL, NULL);
 
     SUITE_ADD_TEST(suite, TestSetThreadCount, NULL, NULL); /* SKIP */
+    SUITE_ADD_TEST(suite, TestLeaseTableResize, NULL, NULL);
 
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);

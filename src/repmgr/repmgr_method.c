@@ -162,18 +162,16 @@ int __repmgr_start(DB_ENV *dbenv, int nthreads, uint32_t flags)
                         break;
                     n++;
                 }
-                ret = __rep_set_nsites_int(env, n);
-                DB_ASSERT(env, ret == 0);
+                if (ret == 0)
+                    ret = __rep_set_nsites_int(env, n);
                 UNLOCK_MUTEX(db_rep->mutex);
             } else if (start_master) {
                 LOCK_MUTEX(db_rep->mutex);
                 db_rep->membership_version = 1;
                 db_rep->member_version_gen = 1;
                 if ((ret = __repmgr_set_membership(env, me->net_addr.host, me->net_addr.port,
-                                                   SITE_PRESENT)) == 0) {
+                                                   SITE_PRESENT)) == 0)
                     ret = __rep_set_nsites_int(env, 1);
-                    DB_ASSERT(env, ret == 0);
-                }
                 UNLOCK_MUTEX(db_rep->mutex);
             } else
                 ret = __repmgr_join_group(env);

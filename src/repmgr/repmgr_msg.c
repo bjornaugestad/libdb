@@ -921,7 +921,7 @@ int __repmgr_update_membership(
     __repmgr_member_args logrec;
     repmgr_netaddr_t addr;
     uint32_t orig_status, ult_status;
-    int do_close, locked, ret, t_ret;
+    int do_close, locked, ret, sites_updated, t_ret;
     uint8_t key_buf[MAX_MSG_BUF];
     uint8_t status_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
 
@@ -930,7 +930,7 @@ int __repmgr_update_membership(
     db_rep = env->env_rep_handle;
 
 retry:
-    locked = FALSE;
+    locked = sites_updated = FALSE;
     DB_ASSERT(env, db_rep->gmdb_busy);
     if ((ret = __repmgr_setup_gmdb_op(env, ip, NULL, 0)) != 0)
         return ret;
@@ -996,6 +996,7 @@ retry:
     ret = __repmgr_set_sites(env);
     if (ret != 0)
         goto rollback;
+    sites_updated = TRUE;
 
     /*
      * Hint to our send() function that we want to know the result of ack
@@ -1086,7 +1087,8 @@ rollback:
         locked = TRUE;
     }
     t_ret = __repmgr_set_membership(env, addr.host, addr.port, orig_status);
-    if (t_ret == 0)
+    /* A failed initial resize left the original table and count intact. */
+    if (t_ret == 0 && sites_updated)
         t_ret = __repmgr_set_sites(env);
     if (t_ret != 0) {
         UNLOCK_MUTEX(db_rep->mutex);

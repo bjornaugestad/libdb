@@ -1609,21 +1609,30 @@ int __rep_set_nsites_pp(DB_ENV *dbenv, uint32_t n)
 
 int __rep_set_nsites_int(ENV *env, uint32_t n)
 {
-    REP *rep;
-
     DB_REP *db_rep = env->env_rep_handle;
 
-    int ret = 0;
-    if (env_rep_on(env)) {
-        rep = db_rep->region;
-        rep->rep_config_nsites = n;
-        if (IS_USING_LEASES(env) && IS_REP_MASTER(env) && IS_REP_STARTED(env)) {
-            REP_SYSTEM_LOCK(env);
-            ret = __rep_lease_table_alloc(env, n);
-            REP_SYSTEM_UNLOCK(env);
-        }
-    } else
+    if (!env_rep_on(env)) {
         db_rep->config_nsites = n;
+        return 0;
+    }
+
+    REP *rep = db_rep->region;
+    REP_SYSTEM_LOCK(env);
+
+    /*
+     * Lease table readers use rep_config_nsites as the array size.
+     * Do not change it until any required allocation has succeeded.
+     * A table retained across a role change must also match the count.
+     */
+    int ret = 0;
+    if (IS_USING_LEASES(env) &&
+        ((IS_REP_MASTER(env) && IS_REP_STARTED(env)) ||
+         (rep->rep_lease_off != INVALID_ROFF && n != rep->rep_config_nsites)))
+        ret = __rep_lease_table_alloc(env, n);
+    if (ret == 0)
+        rep->rep_config_nsites = n;
+
+    REP_SYSTEM_UNLOCK(env);
     return ret;
 }
 

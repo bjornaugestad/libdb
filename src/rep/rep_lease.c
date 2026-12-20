@@ -115,41 +115,37 @@ int __rep_islease_granted(ENV *env)
  */
 int __rep_lease_table_alloc(ENV *env, uint32_t nsites)
 {
-    REP_LEASE_ENTRY *le, *table;
-    int *lease, ret;
-    uint32_t i;
-
     REP *rep = env->env_rep_handle->region;
-
     REGINFO *infop = env->env_reginfo;
     REGENV *renv = infop->primary;
-    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
+
+    if (renv->mtx_regenv != MUTEX_INVALID && mutex_lock(env, renv->mtx_regenv, __FILE__, __LINE__) != 0)
         return DB_RUNRECOVERY;
+
     /*
-     * If we have an old table from some other time, free it and
-     * allocate ourselves a new one that is known to be for
-     * the right number of sites.
+     * Keep the old table intact until the allocation succeeds.
+     * The caller holds the replication mutex throughout the replacement.
      */
-    if (rep->rep_lease_off != INVALID_ROFF) {
-        __env_alloc_free(infop, R_ADDR(infop, rep->rep_lease_off));
-        rep->rep_lease_off = INVALID_ROFF;
+    void *mem;
+    int ret = __env_alloc(infop, (size_t)nsites * sizeof(REP_LEASE_ENTRY), &mem);
+    if (ret == 0) {
+        REP_LEASE_ENTRY *table = mem;
+        for (uint32_t i = 0; i < nsites; i++) {
+            REP_LEASE_ENTRY *le = &table[i];
+            le->eid = DB_EID_INVALID;
+            timespecclear(&le->start_time);
+            timespecclear(&le->end_time);
+            lsn_set_zero(&le->lease_lsn);
+        }
+
+        if (rep->rep_lease_off != INVALID_ROFF)
+            __env_alloc_free(infop, R_ADDR(infop, rep->rep_lease_off));
+        rep->rep_lease_off = R_OFFSET(infop, table);
     }
-    ret = __env_alloc(infop, (size_t)nsites * sizeof(REP_LEASE_ENTRY), &lease);
-    if ((renv->mtx_regenv) != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
+
+    if (renv->mtx_regenv != MUTEX_INVALID && mutex_unlock(env, renv->mtx_regenv) != 0)
         return DB_RUNRECOVERY;
-    if (ret != 0)
-        return ret;
-    else
-        rep->rep_lease_off = R_OFFSET(infop, lease);
-    table = R_ADDR(infop, rep->rep_lease_off);
-    for (i = 0; i < nsites; i++) {
-        le = &table[i];
-        le->eid = DB_EID_INVALID;
-        timespecclear(&le->start_time);
-        timespecclear(&le->end_time);
-        lsn_set_zero(&le->lease_lsn);
-    }
-    return 0;
+    return ret;
 }
 
 /*
