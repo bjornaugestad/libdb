@@ -1,282 +1,396 @@
-# libdb TODO
+# Beep development TODO
 
-Repository: bjornaugestad/libdb
-Branch: lts
-Last verified commit: bee73738730d4a4bf38e330975e4ea42df3ae69e
-Updated: 2026-12-19
+Last updated: 2026-12-14
+Repository: bjornaugestad/highlander, master
+Reviewed Git tree: 727faddba82204392192d15ab3db29e30be49583
 
-Read AGENTS.md and MANIFEST.md before changing code. MANIFEST.md records
-architecture, scope and invariants; this file is the actionable backlog.
-Where the older release policy conflicts with the modernization manifest,
-follow the maintainer's explicit decisions. Do not change release branches,
-tags or backport policy without approval.
+Read [AGENTS.md](../AGENTS.md), [DESIGN.md](DESIGN.md) and
+[schema.md](schema.md) before continuing. Inspect the current source
+and the actual Git revision at the start of each session. The tree
+above records the source snapshot used when writing this document;
+it is not a commit ID or a claim that later changes were reviewed.
 
-### Evaluate replacement of custom hybrid mutexes
+The current task is **20 - Votes**. Continue building and qualifying
+beepdbd before implementing beepd. No GUI is required.
 
-- [ ] Benchmark native pthread mutexes and rwlocks against the
-  custom TAS/hybrid implementation on modern Linux.
-- [ ] Measure uncontended and contended locking, CPU consumption,
-  tail latency, and real database throughput.
-- [ ] Test both thread-private and process-shared mutexes.
-- [ ] Identify special DB_MUTEX_SELF_BLOCK and lock-handoff
-  semantics that require separate synchronization primitives.
-- [ ] Verify timeout, failchk and owner-death behavior.
-- [ ] Prefer native POSIX primitives unless the custom implementation
-  demonstrates a significant advantage.
+## 1. Completed work
 
-## Current status
+Checked items are implemented in the reviewed tree. Test status is
+based on the maintainer's reported Fedora results through patch 19,
+not an independent rerun on this date. This is functional test
+coverage, not a certification of all code paths or concurrency.
 
-- [x] Recent repository work through `0039-a2` includes native `calloc`
-  migration, fixed-size allocation updates, errno simplification, removal
-  of obsolete OS wrappers, and Tcl/test fixes. See `git log` for the exact
-  commit sequence; this is source-history evidence, not a fresh build result.
-- [ ] A fresh build/test matrix for the current tip has not been recorded.
-  Do not carry forward older test counts as evidence for `bee7373`.
-- [x] Replace `DB_REAL_ERR` and `DB_REAL_MSG` with typed inline helpers
-  using caller-owned `va_start()`/`va_end()` and independent `va_copy()`
-  lists for callbacks and output files. Preserve output routing.
+- [x] Unified monorepo build, separate debug/release/san outputs.
+- [x] Common record ADTs, typed cbuf serialization and dispatch table.
+- [x] BDB schema, sequences, secondary indexes and foreign keys.
+- [x] Recommendation ancestry, restrictions and User statistics.
+- [x] User add/get/update/delete, unique secondary lookup and lists.
+- [x] User CLI, parallel operations and graceful restart tests.
+- [x] Beep C++ linkage guards; proprietary licensing files updated.
+- [x] 12 - Sub CRUD.
+- [x] 13 - Sub lists, including creator index lookup.
+- [x] 14 - Subscribers: composite-key CRUD and two-way lists.
+- [x] 15 - Moderators: permissions and two-way lists.
+- [x] 16 - Rules: CRUD, position and per-Sub lists.
+- [x] 17 - Blocked users: issuer, expiry, reason, two-way lists.
+- [x] 18 - Posts: CRUD, two-way lists and User.posts accounting.
+- [x] 19 - Comments: CRUD, tree relations, three list directions and
+  User.comments accounting. Tests include rejected Post/Comment
+  deletes and rollback of associated counters.
 
-- [x] Replace LF_*, FLD_*, F_* and F2_* flag macros with typed helpers
-  in active code. Legacy templates and validation tools remain.
-- [x] Extract ENV and DB_BACKUP into src/dbinc/env.h.
-- [x] Introduce object-specific ENV and DB_BACKUP flag accessors.
-- [x] Encapsulate DB_FH flags in src/dbinc/os.h.
-- [x] Encapsulate DB_MUTEX flags in src/dbinc/mutex_int.h, preserving
-  atomic operations and memory orders.
-- [x] Restore native long-width XA flag operations; address the reported
-  uninitialized ip and home warnings. Maintainer reports a clean build
-  after manual corrections; XA runtime coverage is not established.
-- [x] Maintainer reports that the DB_MUTEX commit builds and passes tests.
-  Exact configurations and individual test counts were not supplied.
+The tables and ADTs for most remaining entities already exist. Their
+presence in common/ or in bdb_server.c does not mean that their storage
+API, CLI, application policy or tests are implemented.
 
-## 1. Replace selected macros with typed inline functions
+Current test entry point:
 
-### Next change: error reporting helpers
+    make -sj8 && make -s check-beep
 
-- [x] Convert `DB_REAL_ERR` to a typed `db_real_err()` helper accepting
-  `va_list`, keeping `va_start()`/`va_end()` in its variadic callers.
-  Use a separate `va_copy()` for each consumer so the callback and output
-  file each receive the complete argument list.
-- [x] Preserve callback/file routing exactly: explicit error files receive
-  output even when a callback is set; default stderr behavior depends on
-  `app_call` and `ENV_NO_OUTPUT_SET`. Check `dbenv == NULL` paths too.
-- [x] Convert `DB_REAL_MSG` separately with the same independent-copy rule.
-  Preserve callback and stdout routing.
-- [ ] Compile debug and release configurations before taking another macro
-  family.
+check-beep uses a separate environment for the native foreign-key test,
+then a fresh daemon environment for user_add.c and the shell suites:
 
-### Subsequent refactoring: BH flag accessors
+    user_cli.sh
+    user_list.sh
+    user_parallel.sh
+    sub_cli.sh
+    sub_list.sh
+    subscriber_cli.sh
+    moderator_cli.sh
+    rule_cli.sh
+    blocked_user_cli.sh
+    post_cli.sh
+    comment_cli.sh
+    user_persistence.sh --restart user_persistence.sh
 
-- [ ] Inspect current src/dbinc/mp.h and all BH flag users. No BH accessor
-  patch has been applied yet.
-- [ ] Add typed bh_get_flags(), bh_isset_flags(), bh_set_flags(),
-  bh_clear_flags() and, if needed, bh_assign_flags(). Use uint16_t for
-  flags and masks. Distinguish OR from assignment explicitly.
-- [ ] Convert f16_* calls for BH and direct reads/assignments. Known users
-  include mp_alloc.c, mp_bh.c, mp_fget.c, mp_fput.c, mp_mvcc.c,
-  mp_resize.c, mp_stat.c and mp_sync.c. Search the entire checkout for
-  aliases, multiline expressions and tests, not just these files.
-- [ ] Preserve the existing order of flags, generation updates and fences
-  in bh_set_exclusive() and bh_clear_exclusive(). Do not change locking,
-  memory ordering, generation behavior or structure layout in this step.
-- [ ] Review whole-word assignments in mp_fget.c and mp_resize.c. Some
-  include BH_EXCLUSIVE directly; preserve behavior for now and audit
-  generation transitions separately.
-- [ ] Preserve the all-bits test in IS_DIRTY(), which differs from an
-  ordinary any-bit test. Keep matching-bit return values for isset.
-- [ ] Decide separately whether BH and its helpers warrant a dedicated
-  internal header; do not combine header relocation with flag migration.
-- [ ] Build and test both compilers before moving to the next object.
+The restart marker is a run-tests.sh argument, not an argument to the
+persistence test. No crash-recovery or power-loss claim follows from
+this controlled restart. Ordinary check-beep selects the debug build.
 
-### Remaining objects
+## 2. Next task: 20 - Votes
 
-- [ ] DBC, DB (flags and flags2), DB_ENV, REP and other flag-owning types.
-  Inventory actual types and callers first. Handle smaller objects
-  independently; do not introduce a generic void-pointer flag API.
-- [ ] Review other widths and flag groups, including HEAPHDR, QAM and
-  FLD_/LF_ descendants. Keep local flag words distinct from object state.
-- [ ] Verify remaining direct flag access to ENV, DB_BACKUP, DB_FH and
-  DB_MUTEX, including test stubs, aliases and offsetof users. In
-  particular, check standalone pbt_lsn.c against db_swap.h.
-- [ ] Consider renaming each encapsulated flags member to private_flags
-  in a separate commit to expose missed direct accesses. Audit structure
-  signatures, offset expressions and validation tools before doing so.
-- [ ] Remove generic f_*, f8_*, f16_*, f_atomic_*, f2_*, flags_* and fld_*
-  helpers only when their remaining users have been eliminated or their
-  local-word use has been explicitly retained.
-- [ ] Prefer semantic operations (e.g. bh_set_exclusive()) when a flag
-  update is part of a larger invariant. Introduce these separately from
-  mechanical accessor conversion.
-- [ ] Continue moving internal definitions to their owning headers.
-  Gradually make db_int.h an aggregator; establish explicit dependencies
-  without introducing include cycles. Header extraction is a separate
-  change from API or representation changes.
-- [ ] Remove redundant parentheses in ordinary C expressions. Retain
-  necessary macro argument parentheses. Avoid broad substitutions that
-  accidentally match suffixes of other identifiers (env/dbenv/renv).
+### Existing code and storage
 
-## 2. Compiler diagnostics and recovery cleanup
+Read common/beep_vote.h, common/beep_vote_internal.h, the implementation
+beep_vote.c, common/beep_relation_key.h, beepdbd/bdb_server.c and the
+Post, Comment and User record layouts and CRUD implementations.
 
-- [ ] Obtain fresh GCC and Clang debug and optimized release warning logs.
-  Do not assume the previous warning list is still current.
-- [ ] bt_split.c: signed local/parameter flags passed to flags_clear().
-  Verify and use the correct unsigned type across declarations/callers.
-- [ ] env_config.c: align __config_scan declarations; replace the
-  unprototyped function-pointer dispatch with typed callbacks.
-- [ ] lock_alloc.incl: review both inclusions of the constant address
-  comparison and express specialization explicitly.
-- [ ] mp_fput.c and txn.c: signed atomic counters compared to unsigned
-  quantities. Establish nonnegative and overflow invariants before fixes.
-- [ ] Remove unused variables/assignments in partition.c, hash_rec.c,
-  mp_fget.c, db_tuner.c and elsewhere, preserving necessary side effects.
-- [ ] Check os_open.c indentation and non-default pthread configuration
-  syntax; compile every configuration that is intended to be supported.
-- [ ] Review XA error paths and thread-table assumptions if XA is retained.
-  Low priority for the maintainer's intended workload. Keep the external
-  long-width XA interface; do not cast away warnings.
-- [ ] Replace REC_FGET and REC_DIRTY with typed helpers and explicit error
-  branches. Preserve recovery return codes, ownership and cleanup.
-- [ ] Simplify recovery aliases after macro migration; review record
-  ownership in __log_read_record() and stale REC_INTRO comments.
-- [ ] Enable -Wconversion/-Wsign-conversion deliberately; triage rather
-  than silence warnings. Move to -Werror once supported builds are clean.
+The existing record is:
 
-## 3. Assertion and platform cleanup
+    struct vote_tag {
+        timestamp created;
+        int32_t upvotes, downvotes;
+    };
 
-- [ ] Remove ENV from DB_ASSERT and __db_assert where feasible. Preserve
-  db_env_set_func_assert(), DB_GLOBAL(j_assert), diagnostic behavior and
-  the replacement callback contract, including callbacks that return.
-- [ ] Convert all assertion callers and wrappers with balanced argument
-  handling. Never hide required side effects or external validation in
-  assertions. Remove now-unused ENV parameters bottom-up.
-- [ ] Review DB_REAL_ERR/DB_REAL_MSG and va_list helper opportunities.
-- [ ] Continue collapsing mandatory Linux/POSIX conditionals using
-  unifdef on selected source/header files only. Inventory non-#if uses
-  before removing db_config.h definitions.
-- [ ] Preserve optional database features, diagnostics and Tcl. Keep
-  mutex hybrid/non-hybrid implementations until an explicit decision;
-  review architecture-selection rules, ARM64 and page-size assumptions.
-- [ ] Review signal handler state (volatile sig_atomic_t), sigaction
-  and residual signal conditionals; audit _XPG4_2/NDBM datum sizing.
-- [ ] Inventory legacy .in templates and remove only after checking all
-  build, validation, binding and tooling consumers. Checked-in active
-  headers and generated C files are authoritative.
-- [ ] Update obsolete dist/, RELEASE and build-tool references; review
-  remaining alignment macros and reserved identifiers separately.
+Post and Comment votes are separate databases with a common Vote ADT.
+Both use (target_id, voter_id) as a composite primary key. Secondary
+indexes already exist in both directions. The relevant database IDs:
 
-## 4. Synchronization and correctness audits
+    DB_POST_VOTE
+    DB_POST_VOTE_USER
+    DB_POST_VOTE_POST
+    DB_COMMENT_VOTE
+    DB_COMMENT_VOTE_USER
+    DB_COMMENT_VOTE_COMMENT
 
-### Replication (known TSan finding)
+Both target and voter references are restrictive; vote deletion must
+not bypass accounting. Targets carry separate uint64_t upvotes and
+downvotes; User carries post_upvotes, post_downvotes, comment_upvotes
+and comment_downvotes.
 
-- [ ] Reproduce and address REP.flags race between __rep_start_int() and
-  __rep_stat(). First inventory accessors, initialization, copies and
-  shared-region layout. A separate synchronization commit is required.
-- [ ] Audit elect_flags, lockout_flags, sync_state, generations and
-  election state; preserve multi-field invariants and lock ordering.
-- [ ] Review __rep_stat() snapshot locking and initial atomic statistics
-  implementation; distinguish independent counters from live state.
-- [ ] Audit st_log_queued, queued_total/max and election time snapshots.
-- [ ] Convert REP.mstat/repmgr statistics without copying or clearing
-  live atomic structures using memcpy/memset. Preserve max/live counters.
-- [ ] Add focused concurrent snapshot/clear and replication lifecycle
-  tests. Check sanitizer status propagation (previous Error 66 ignored).
+### Decisions to settle before writing code
 
-### Memory pool and mutexes
+- [ ] Define the legal values of the two signed Vote fields. The
+  existing layout does not settle whether a vote is binary, weighted,
+  or some other contribution. Do not silently change the record.
+- [ ] Define whether an existing vote is replaced by set, changed by
+  an explicit update or rejected by add. Define neutral/no-vote and
+  the effect of deleting a nonexistent vote.
+- [ ] Confirm which User receives the aggregate vote counts (normally
+  the target author), and whether these are current totals or
+  lifetime statistics. The proposed invariant is current received
+  vote totals, derived from existing vote records.
+- [ ] Define the meaning of created when replacing a vote. Application
+  policy such as self-voting and voting eligibility belongs to beepd
+  unless it requires an atomic storage precondition.
 
-- [ ] Audit BH.gen, BH.wired, optimistic page reads, publication and
-  lifetime. Fences alone do not make ordinary concurrent accesses valid
-  under C11. Review generation wraparound/ABA and exclusive transitions.
-- [ ] Review BH flags and page data access under shared/exclusive latches,
-  MP_GET_BUCKET and shared-memory lifetime. Do not equate accessor
-  encapsulation with race freedom.
-- [ ] Audit nreg, nbuckets, pages, put_counter, deadfile, priority,
-  file_written, no_backing_file, unlink_on_close, I/O state and counters.
-- [ ] Audit mutex initialization/recycling, pid/tid, statistics,
-  backoff caches, process sharing and cacheline alignment. Verify that
-  all atomic resets are safe and that object publication is synchronized.
-- [ ] Preserve mutex identity/allocation separately from lock mechanics.
-  Benchmark native POSIX locks versus hybrid before choosing a design.
-- [ ] Revisit historical sanitizer findings and record ownership/cleanup
-  issues listed in MANIFEST.md. Simplify excessive cursor abstractions
-  only when their behavior and lifetime contracts are understood.
+### Implementation contract and tests
 
-## 5. Clock modernization
+- [ ] Public PostVote and CommentVote client operations: add/get,
+  replace or update as agreed, delete and lists by target/voter.
+- [ ] Use existing relation-key/index patterns and stable new request
+  IDs. The last currently assigned Comment request is 0x87; inspect
+  the constants before allocating the next unused range.
+- [ ] Read the old vote, affected target and affected author under
+  one transaction. Calculate the delta from the old and new values;
+  update the vote record, target totals and author totals together.
+  Use DB_RMW for modified records. Validate the delta and prevent
+  impossible counter underflow/overflow. Abort on any failure.
+- [ ] Preserve unrelated User fields, other target counters and
+  moderation counters. Do not independently write derived statistics.
+- [ ] Add CLI tools using libbeepdb_client.a and test scripts in
+  check-beep. Preserve the existing errno and output conventions.
+- [ ] Test insert, readback, duplicate/replacement, identical vote,
+  vote reversal, removal, missing references, invalid values,
+  pagination and deleted continuation keys in both directions.
+- [ ] Test votes from several users on several targets and verify
+  exact target and author totals. Cover different authors, and
+  self-votes if the agreed storage contract permits them.
+- [ ] Test failed target/voter deletes while votes exist and ensure
+  all affected records/counters are unchanged after rollback.
+- [ ] Test simultaneous votes on the same target, different targets
+  by the same author, and concurrent replacements/removals. Handle
+  explicit retry outcomes according to the agreed semantics; do not
+  retry uncertain transport failures blindly.
+- [ ] Verify a graceful restart preserves votes, indexes and totals.
+- [ ] Maintainer runs make -sj8 and make -s check-beep, reviews and
+  commits the change; then mark task 20 completed here.
 
-- [ ] Inventory __os_gettime() callers. Its clockid_t argument currently
-  does not control the physical clock read (still CLOCK_REALTIME).
-- [ ] Choose CLOCK_MONOTONIC for local elapsed time/deadlines and
-  CLOCK_REALTIME for calendar timestamps; review lease/wire/DST use.
-- [ ] Migrate condition-variable clock attributes and timed waits in
-  coordination with deadline calculations. Preserve process sharing.
-- [ ] Adjust lock_stat.c and other timestamp formatting to the intended
-  clock domain. Test time jumps, boundary cases and normalization.
-- [ ] Preserve timeout units and arithmetic contracts in MANIFEST.md.
-  Review the getrusage benchmark timer and layout signatures.
+## 3. Remaining database implementation
 
-## 6. Tests, validation and build matrix
+The following numbering continues the patch/milestone sequence.
+Break a large milestone into small independently testable patches
+rather than changing unrelated components in one step. All new
+operations should have public API contracts, CLI coverage, database
+integration tests and explicit counter/reference invariants.
 
-- [ ] Fix CuTest assertion callback failure accounting, including worker
-  threads. Do not longjmp across threads or held database locks.
-- [ ] Fix TestQueue callback type mismatches with typed adapters.
-- [ ] Repair TestDbTuner buffer sizes, ownership and ignored results;
-  verify earlier sanitizer findings.
-- [ ] Fix TestDbHotBackup path truncation and allocation leaks.
-- [ ] Fix TestChannel iterator result checking and uninitialized ret;
-  review ignored operation status in TestEncryption.
-- [ ] Restore s_chk_flags and s_chk_flags.c for object-specific accessors
-  and current flag namespaces. Audit standalone CBMC/PBT test helpers.
-- [ ] Restore test/bench/opt_teeth.sh for GNU Make and the new
-  bh_set_exclusive() implementation. Test normal and mutation arms.
-- [ ] Repair mutex stress harness coordination and add process-sharing
-  coverage. Retain focused lock-handoff and replication timeout tests.
-- [ ] Restore Tcl build/check under GNU Make. Use the existing Tcl suite
-  and test/MANIFEST subset; default C make check does not cover Tcl.
-- [ ] Establish fresh GCC/Clang debug/release and ASan/UBSan/LSan/TSan
-  results, plus supported ARM64 and actual multi-process tests.
-- [ ] Verify environment layout signatures and relevant offsets after
-  structural changes; signatures alone are insufficient. Never discard
-  database/log files merely to reset a shared region.
+### Content and moderation
 
-## 7. Documentation and handover
+- [ ] 21 - Tags and PostTag. Tag CRUD with unique name lookup;
+  list posts by tag and tags by post. Update Tag.posts with attachment
+  insertion/deletion. Define tag naming/normalization at the proper
+  layer. Test restrictive deletion and rollback of counters.
+- [ ] 22 - PostModeration and CommentModeration. Unique target /
+  moderator pairs, insert/update/delete and reverse lists. Define
+  reason and score semantics, positive/negative counters and atomic
+  consumption of expiring modpoints. Decide replacement/refund rules.
+- [ ] 23 - PostMetamoderation and CommentMetamoderation. Unique
+  moderation/user pairs, verdict rules and fair/unfair accounting.
+  Update the moderation and affected User statistics together.
+  Keep popularity votes and moderation-quality scores independent.
+- [ ] 24 - PostReport and CommentReport. CRUD, lists and explicit
+  report resolution. Verify that sub_id matches the target's Sub;
+  update resolver, resolution and resolved time together.
+- [ ] 25 - ModerationLog. Append explicit actions with consistent
+  target references and queryable history. Decide immutable fields,
+  retention and whether logged operations require atomic log writes.
+  Avoid casual deletion of historical actions.
 
-- [ ] Update MANIFEST.md's working state and old handover instructions.
-  Reconcile AGENTS.md and active project policies with the Linux/C17/
-  GNU Make modernization profile. Keep release-policy changes explicit.
-- [ ] Keep this TODO current as work is completed. Record commit IDs and
-  actual test outcomes rather than anticipated results.
-- [ ] Return to Highlander/beep integration when the agreed libdb work
-  and relevant correctness/testing gates are satisfied.
+### User-facing relations and communication
 
-## Workflow
+- [ ] 26 - SavedPost and SavedComment. Composite relations, lookups,
+  lists in both directions, deletion and CASCADE tests.
+- [ ] 27 - IgnoredUser. Owner/target relations, expiry and flags;
+  list and delete operations. Expiration and visibility policy remain
+  with beepd.
+- [ ] 28 - Message. Sender/recipient, optional parent and thread
+  integrity; list inbox/outbox, atomic read and independent deletion
+  flags. Define participant consistency for replies and retention.
+- [ ] 29 - Notification. Creation, query by recipient, read/update,
+  deletion and optional actor/content/message references. Define
+  deduplication and which application actions create notifications.
 
-One commit does one thing. Prefer small, independent, reviewable changes.
-Check usage before refactoring; remove dead code instead of migrating it.
-Use English in code/docs and Norwegian in conversation. Avoid unnecessary
-casts, wrapper layers and changes merely intended to silence warnings.
+### Media
 
-Resolve the current lts tip before preparing a patch; local changes may
-not yet be pushed. Provide numbered downloadable patches, full paths
-under ~/Downloads/, git apply --check and git apply commands. Do not
-commit or push on the maintainer's behalf unless asked.
+- [ ] 30 - MediaBlob. Unique SHA-256 lookup, publication status,
+  references, staged local file storage, duplicate handling and
+  verification of bytes versus metadata.
+- [ ] 31 - Media. Individual uploads, ownership, local filenames
+  and atomic MediaBlob reference accounting. Define deletion and
+  list operations without confusing an upload with its shared blob.
+- [ ] 32 - PostMedia and CommentMedia. Attachment operations and
+  order/caption updates, atomic Media.references accounting, reverse
+  lookup and deletion restrictions.
+- [ ] 33 - MediaScan. Pending-work lookup, claim/retry semantics and
+  model/version-specific analysis records. Separate scan result
+  from publication decision.
+- [ ] 34 - MediaReview. Human review history, reviewer references
+  and explicit approval/quarantine/rejection transitions. Ensure
+  unapproved content cannot become publicly readable. Define lawful
+  handling and retention for suspected illegal material.
 
-For each change, inspect the diff and run relevant builds/tests. A useful
-starting point (verify current Makefile targets):
+### Application policy deferred until beepd
 
-```sh
-(
-    git status --short
-    git log -1 --oneline
-    git diff --check
-    make -k check-gcc_debug check-clang_debug
-)
-```
+- [ ] Permission bit assignments, global and local restrictions,
+  ghosting and moderation eligibility/expiry.
+- [ ] Recommendation/invitation workflow and trust assessment.
+- [ ] Karma/ranking calculations from raw statistics; no fixed
+  formula stored in the database until policy is decided.
+- [ ] Account/profile preferences and other optional user-facing
+  attributes; determine whether the existing User record suffices.
+- [ ] Media processing/review service and background-work allocation.
 
-When resuming: read AGENTS.md, MANIFEST.md and this file, verify the current
-`lts` tip and inspect recent source and test changes. The
-`DB_REAL_ERR`/`DB_REAL_MSG` inline-helper conversion is implemented; build
-verification remains outstanding. Choose the next macro family using
-`MACROS.md`. BH flag accessors are also pending: `src/dbinc/mp.h` still uses `f16_*` in
-`bh_set_exclusive()`/`bh_clear_exclusive()`, and active memory-pool code still
-has direct `f16_*` accesses. Do not redo completed ENV, backup, file-handle
-or mutex migrations. Separate mechanical refactoring from synchronization,
-format, layout and algorithm changes.
+## 4. Final database qualification before beepd
+
+These are first-class deliverables. The database is not qualified
+merely because every entity has CRUD functions.
+
+### Q1 - beepdb_check (independent verifier)
+
+- [ ] Design a read-only offline verifier with an explicit consistency
+  model. A stopped service/consistent database snapshot is simplest;
+  do not open a live environment carelessly. No automatic repair in
+  check mode. Report failures and return a nonzero exit status.
+- [ ] Verify primary key/record agreement, valid sizes, string
+  termination, optional/required foreign keys and unique constraints.
+- [ ] Independently derive expected secondary keys from primary records.
+  Compare both directions: missing entries, wrong entries, extra or
+  stale entries, duplicate/unique violations. Do not merely trust the
+  same secondary-index lookups used by ordinary CRUD.
+- [ ] Verify recommendation ancestry, same-Post comment parents,
+  absence of cycles, message/thread rules and report target agreement.
+- [ ] Recompute User activity/vote/moderation counters, Post and
+  Comment vote/moderation totals, Tag.posts, Media.references and
+  MediaBlob.references. Include all zero-count records. Report precise
+  object IDs and expected/actual values.
+- [ ] Verify sequence state is consistent with IDs already allocated;
+  preserve high-water marks rather than infer next ID from live rows.
+- [ ] Verify referenced media files exist, sizes and hashes match,
+  and publication/quarantine states are coherent. Report orphan files
+  separately; do not delete them automatically.
+- [ ] Test the verifier using deliberately inconsistent disposable
+  fixtures. Ensure it detects missing/wrong indexes and counters, not
+  just an already-consistent database. Consider a separate explicitly
+  authorized repair/rebuild tool after check is reliable.
+
+### Q2 - Logical import/export
+
+- [ ] Define a versioned portable logical format, independent of BDB
+  page format, host byte order, native record padding and C ABI.
+  Reuse typed serializers where suitable, but define a stable file
+  format rather than simply dumping live request traffic.
+- [ ] Define snapshot consistency, explicit manifest/schema versions,
+  stable ordering, counts, checksums and inclusion of media bytes.
+- [ ] Preserve primary keys, optional references, timestamps, ancestry,
+  relation keys and sequence high-water marks. Normal add allocates a
+  new ID; use a distinct trusted import/restore path for fixed IDs.
+- [ ] Import into a new staged environment, rebuild derived indexes
+  from primary records, verify or recompute derived counters, and
+  validate with beepdb_check before activation. Do not partially
+  replace a production database on a failed import.
+- [ ] Define foreign-key dependency order (including parent chains),
+  reject invalid/cyclic references, unknown format versions and
+  corrupt/truncated input. Ensure failures leave the original intact.
+- [ ] Round-trip tests: export/import/export, compare logical records,
+  all indexes and totals; include sparse IDs, deleted highest IDs,
+  maximum fields, UTF-8 bytes and media. Verify future ID allocation.
+- [ ] Document backup, restore, format migration and handling of
+  sensitive exports. Test restore, not just export success.
+
+### Q3 - Explicit account and content lifecycle
+
+- [ ] Design user contribution deletion and anonymization/reassignment
+  as explicit operations, distinct from user_delete.
+- [ ] Decide behavior for invitation ancestry, blocks, moderation
+  history, votes, messages and owned media when an account is removed.
+  Preserve restrictive FKs until dependent records are handled.
+- [ ] Preserve the comment tree when content removal should leave a
+  tombstone or anonymous contribution. Do not silently erase replies.
+- [ ] Update affected counters atomically. For large operations, define
+  a bounded resumable workflow and recovery contract if a single
+  transaction would be unsuitable. Maintain invariants at every step.
+- [ ] Verify anonymization/retention beyond account identifiers,
+  including content, metadata, logs and backups. Beepd chooses policy.
+
+### Q4 - Concurrency, recovery and durability
+
+- [ ] Verify startup/shutdown lifecycle. Stop accepting requests,
+  drain active workers and close storage in the correct order. Check
+  transaction ownership on every failure path.
+- [ ] Exercise simultaneous adds/deletes and competing record changes,
+  including counter updates, unique keys, foreign keys and cursors.
+  Test multi-record lock ordering and explicit retry behavior.
+- [ ] Confirm BDB deadlock detection/timeouts and the production
+  locking policy. At the reviewed tree no set_lk_detect call was
+  found in bdb_server.c. This is a verification task, not a claim
+  that the existing functional tests have demonstrated a deadlock.
+- [ ] Decide production durability settings. The current environment
+  sets DB_TXN_WRITE_NOSYNC; a graceful restart is not proof of
+  power-loss durability. Establish the acknowledged-write guarantee.
+- [ ] Test abrupt termination at controlled transaction boundaries,
+  restart/recovery, rollback and committed data under the chosen
+  durability contract. Distinguish process-crash recovery from OS or
+  power failure. Use disposable test data and run beepdb_check after
+  recovery. Add fault injection for begin/put/commit/abort failures.
+- [ ] Test file/DB consistency and interrupted uploads/collection
+  separately from ordinary BDB transactions.
+
+### Q5 - Full validation and performance
+
+- [ ] Run all test suites in debug, release and sanitizer builds;
+  explicitly run Beep tests with BUILD=release and BUILD=san (the
+  default top-level check-beep is debug only). Include Clang/TSan
+  where supported. Inspect actual output and sanitizer diagnostics.
+- [ ] Stress-test millions of records, many persistent clients,
+  mixed CRUD/list/vote workloads and randomized operations. Verify
+  exact counters/indexes afterwards with the independent verifier.
+- [ ] Measure throughput, latency distributions and scaling by
+  connection/worker count. Separate connection setup from steady-state
+  operation. Measure read/write mixes, contention and durability cost.
+  Record hardware, compiler, DB settings and dataset sizes.
+- [ ] Evaluate bounded page memory, connection pools, long-running
+  requests and resource use. Tune only after measurements.
+- [ ] Verify operational transport, listener isolation and access
+  control before production deployment. Current tests use local TCP.
+- [ ] Perform a new full Codex Cloud review of the actual revision:
+  contracts, lifecycle, correctness, transactions, error paths,
+  concurrency, build/install and real test results. No code changes
+  from the review without maintainer approval.
+
+## 5. Open cross-cutting work
+
+These items must not disappear merely because a new module passes its
+CLI tests. They are verification/design tasks, not all confirmed bugs.
+
+- [ ] Reconcile user_add accepting caller-supplied aggregate statistics
+  with the planned derived-counter invariant. Existing tests exercise
+  that behavior. Decide a migration and separate trusted import path.
+- [ ] Review cbuf/connection/gensocket failure propagation and errno
+  ownership. Maintain the public client contract and zero-length
+  read/write regression coverage. Review malformed and partial input.
+- [ ] Define persistent schema migration/versioning and future body
+  length requirements before storing valuable real data. Existing
+  native record/key representation is not portable.
+- [ ] Review repeating transaction/cursor/CLI patterns. Consider small
+  shared helpers or the maintainer's metacoder if repetition warrants
+  it. Avoid a disruptive framework rewrite during working CRUD work.
+- [ ] Verify Qt/C++ client compilation when first needed; C++ linkage
+  guards alone do not guarantee all Meta headers are compatible.
+- [ ] Reconcile the original Highlander Codex review backlog with the
+  current source. The earlier consolidated highlander_codex_TODO.md
+  remains a separate backlog; do not mark findings resolved without
+  rechecking. Some build findings were addressed by the unified
+  Makefile. Review remaining Meta/HTTP integration fixtures and tests
+  as well as Beep-specific findings.
+- [ ] Audit third-party licensing and deployment/distribution terms
+  before distributing a proprietary product, including Berkeley DB.
+
+## 6. Start beepd only after qualification
+
+- [ ] Define the beepd application API and libbeep_client.a around
+  the existing cbuf transport, with a persistent pool of DB clients.
+- [ ] Define complete application workflows (account invitation,
+  community creation, posts, comments, votes, moderation, media).
+  Keep authorization and presentation out of storage CRUD.
+- [ ] Implement application service and test it independently with
+  standalone C clients before the web presentation layer.
+- [ ] Implement highlanderd integration and any Qt monitoring tools.
+  Use the existing tested database API, not direct BDB calls.
+
+## 7. Working-session handoff
+
+At each session boundary:
+
+- Record the latest tested commit or tree and what was actually run.
+- Mark completed milestones only after the maintainer's real test run.
+- Record failures, unresolved decisions and changes in DESIGN.md.
+- Keep TODO.md current; do not copy old resolved issues forward.
+- Do not commit or push without explicit permission.
+
+Suggested instruction for a fresh agent/chat:
+
+    Continue Beep development in bjornaugestad/highlander.
+    Read AGENTS.md, beep/DESIGN.md, beep/schema.md and beep/TODO.md.
+    Inspect current master. Start with the first outstanding task.
+    Preserve existing API conventions and design decisions.
+    Provide small git-apply-compatible patches and tests.
+    Do not commit or push. State precisely what was verified.
