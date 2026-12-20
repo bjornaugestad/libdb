@@ -215,10 +215,10 @@ int __db_remove_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
     uint32_t flags)
 {
     int ret;
-    char *real_name, *tmpname;
-
     ENV *env = dbp->env;
-    real_name = tmpname = NULL;
+    const char *real_name = NULL;
+    char *allocated_name = NULL;
+    char *tmpname = NULL;
 
     if (name == NULL && subdb == NULL) {
         __db_errx(env, DB_STR("0691", "Remove on temporary files invalid"));
@@ -228,7 +228,7 @@ int __db_remove_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
 
     if (name == NULL) {
         MAKE_INMEM(dbp);
-        real_name = (char *)subdb;
+        real_name = subdb;
     } else if (subdb != NULL) {
         ret = __db_subdb_remove(dbp, ip, txn, name, subdb, flags);
         goto err;
@@ -245,9 +245,12 @@ int __db_remove_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
      *
      * Find the real name of the file.
      */
-    if (!f_isset(dbp->flags, DB_AM_INMEM) &&
-        (ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name)) != 0)
-        goto err;
+    if (!f_isset(dbp->flags, DB_AM_INMEM)) {
+        ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &allocated_name);
+        if (ret != 0)
+            goto err;
+        real_name = allocated_name;
+    }
 
     /*
      * If this is a file and force is set, remove the temporary file, which
@@ -271,9 +274,7 @@ int __db_remove_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
                              f_isset(dbp->flags, DB_AM_NOT_DURABLE) ? DB_LOG_NOT_DURABLE : 0);
 
 err:
-    if (!f_isset(dbp->flags, DB_AM_INMEM))
-        free(real_name);
-
+    free(allocated_name);
     free(tmpname);
 
     return ret;

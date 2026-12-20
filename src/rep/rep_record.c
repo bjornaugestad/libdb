@@ -1655,7 +1655,7 @@ err:
 static int __rep_lsn_cmp(const void *lsn1, const void *lsn2)
 {
 
-    return (log_compare((struct db_lsn *)lsn1, (struct db_lsn *)lsn2));
+    return log_compare(lsn1, lsn2);
 }
 
 /*

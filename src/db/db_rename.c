@@ -207,11 +207,9 @@ int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
     const char *newname, uint32_t flags)
 {
     int ret;
-    const char *old;
-    char *real_name;
-
+    const char *old, *real_name;
     ENV *env = dbp->env;
-    real_name = NULL;
+    char *allocated_name = NULL;
 
     DB_TEST_RECOVERY(dbp, DB_TEST_PREDESTROY, ret, name);
 
@@ -235,11 +233,12 @@ int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
      */
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
         old = subdb;
-        real_name = (char *)subdb;
+        real_name = subdb;
     } else {
-        ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name);
+        ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &allocated_name);
         if (ret != 0)
             goto err;
+        real_name = allocated_name;
         old = name;
     }
     DB_ASSERT(env, old != NULL);
@@ -280,8 +279,7 @@ int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
 
     DB_TEST_RECOVERY_LABEL
 err:
-    if (!f_isset(dbp->flags, DB_AM_INMEM) && real_name != NULL)
-        free(real_name);
+    free(allocated_name);
 
     return ret;
 }

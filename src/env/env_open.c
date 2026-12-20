@@ -387,7 +387,7 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
     ENV *env;
     int ret;
     uint32_t flags;
-    char *home, home_buf[DB_MAXPATHLEN];
+    char home_buf[DB_MAXPATHLEN];
 
     env = dbenv->env;
     flags = *flagsp;
@@ -400,16 +400,17 @@ int __env_config(DB_ENV *dbenv, const char *db_home, uint32_t *flagsp, int mode)
      * option.  Otherwise, use the environment if it's permitted
      * and initialized.
      */
-    home = (char *)db_home;
+    const char *home = db_home;
     if (home == NULL &&
         (flags_isset(flags, DB_USE_ENVIRON) || (flags_isset(flags, DB_USE_ENVIRON_ROOT) && __os_isroot()))) {
-        home = home_buf;
-        ret = __os_getenv(env, "DB_HOME", &home, sizeof(home_buf));
+        char *home_value = home_buf;
+        ret = __os_getenv(env, "DB_HOME", &home_value, sizeof(home_buf));
         if (ret != 0)
             return ret;
         /*
-         * home set to NULL if __os_getenv failed to find DB_HOME.
+         * home_value is NULL if __os_getenv did not find DB_HOME.
          */
+        home = home_value;
     }
     if (home != NULL) {
         free(env->env_db_home);

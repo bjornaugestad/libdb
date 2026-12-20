@@ -315,10 +315,10 @@ err:
 static int __pgno_cmp(const void *a, const void *b)
 {
 
-    db_pgno_t *ap = (db_pgno_t *)a;
-    db_pgno_t *bp = (db_pgno_t *)b;
+    const db_pgno_t *ap = a;
+    const db_pgno_t *bp = b;
 
-    return (int)(*ap - *bp);
+    return (*ap > *bp) - (*ap < *bp);
 }
 
 /*

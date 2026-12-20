@@ -1074,8 +1074,8 @@ retry:
 static int __bhcmp(const void *p1, const void *p2)
 {
 
-    BH_TRACK *bhp1 = (BH_TRACK *)p1;
-    BH_TRACK *bhp2 = (BH_TRACK *)p2;
+    const BH_TRACK *bhp1 = p1;
+    const BH_TRACK *bhp2 = p2;
 
     /* Sort by file (shared memory pool offset). */
     if (bhp1->track_off < bhp2->track_off)

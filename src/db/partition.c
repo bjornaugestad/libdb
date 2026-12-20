@@ -29,7 +29,10 @@
 #include "dbinc/db_am.h"
 #ifdef HAVE_PARTITION
 
-static char *Alloc_err = DB_STR_A("0644", "Partition open failed to allocate %d bytes", "%d");
+static void partition_alloc_error(ENV *env, size_t size)
+{
+    __db_errx(env, DB_STR_A("0644", "Partition open failed to allocate %zu bytes", "%zu"), size);
+}
 
 /*
  * Support for sorting keys.  Keys must be sorted using the btree
@@ -316,10 +319,10 @@ done:
          * is not enough space __dbc_get will return how much
          * is needed and we realloc.
          */
-        ret = __os_malloc(env, meta->pagesize + (sizeof(struct db_dbt) * part->nparts), &part->data);
-        if (ret !=
-            0) {
-            __db_errx(env, Alloc_err, meta->pagesize);
+        size_t alloc_size = meta->pagesize + sizeof(struct db_dbt) * part->nparts;
+        ret = __os_malloc(env, alloc_size, &part->data);
+        if (ret != 0) {
+            partition_alloc_error(env, alloc_size);
             goto err;
         }
         memset(&key, 0, sizeof key);
@@ -523,13 +526,13 @@ int __partition_open(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char
         }
     }
     if (ret != 0) {
-        __db_errx(env, Alloc_err, part->nparts * sizeof(*part->handles));
+        partition_alloc_error(env, part->nparts * sizeof(*part->handles));
         goto err;
     }
 
     DB_ASSERT(env, fname != NULL);
     if ((ret = __os_malloc(env, strlen(fname) + PART_LEN + 1, &name)) != 0) {
-        __db_errx(env, Alloc_err, strlen(fname) + PART_LEN + 1);
+        partition_alloc_error(env, strlen(fname) + PART_LEN + 1);
         goto err;
     }
 
@@ -1255,7 +1258,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
     char *name, *sp;
 
     if ((ret = __os_malloc(env, strlen(fname) + PART_LEN + 1, &name)) != 0) {
-        __db_errx(env, Alloc_err, strlen(fname) + PART_LEN + 1);
+        partition_alloc_error(env, strlen(fname) + PART_LEN + 1);
         return ret;
     }
 
@@ -1481,7 +1484,7 @@ static int __part_rr( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const cha
     DB_PARTITION *part = tmpdbp->p_internal;
     pdbp = part->handles;
     if (newname != NULL && (ret = __os_malloc(env, strlen(newname) + PART_LEN + 1, &np)) != 0) {
-        __db_errx(env, Alloc_err, strlen(newname) + PART_LEN + 1);
+        partition_alloc_error(env, strlen(newname) + PART_LEN + 1);
         goto err;
     }
     for (i = 0; i < part->nparts; i++, pdbp++) {
