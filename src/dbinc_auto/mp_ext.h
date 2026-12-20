@@ -6,6 +6,9 @@
 #ifndef _mp_ext_h_
 #define _mp_ext_h_
 
+#include "dbinc/db_mpool_fstat.h"
+#include "dbinc/db_mpool_stat.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

@@ -36,6 +36,19 @@
 #include "dbinc/db_version.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_dbt.h"
+#include "dbinc/db_btree_stat.h"
+#include "dbinc/db_hash_stat.h"
+#include "dbinc/db_heap_stat.h"
+#include "dbinc/db_lock_hstat.h"
+#include "dbinc/db_lock_pstat.h"
+#include "dbinc/db_lock_stat.h"
+#include "dbinc/db_log_stat.h"
+#include "dbinc/db_mpool_fstat.h"
+#include "dbinc/db_mpool_stat.h"
+#include "dbinc/db_queue_stat.h"
+#include "dbinc/db_rep_stat.h"
+#include "dbinc/db_repmgr_stat.h"
+#include "dbinc/db_sequence_stat.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
 
@@ -99,86 +112,6 @@ typedef enum  {
                      * to run and upgrade it to held. */
     DB_LSTAT_WAITING=6		/* Lock is on the wait queue. */
 }db_status_t;
-
-/* Lock statistics structure. */
-struct db_lock_stat { /* SHARED */
-    uint32_t st_id;		/* Last allocated locker ID. */
-    uint32_t st_cur_maxid;		/* Current maximum unused ID. */
-    uint32_t st_initlocks;		/* Initial number of locks in table. */
-    uint32_t st_initlockers;	/* Initial num of lockers in table. */
-    uint32_t st_initobjects;	/* Initial num of objects in table. */
-    uint32_t st_locks;		/* Current number of locks in table. */
-    uint32_t st_lockers;		/* Current num of lockers in table. */
-    uint32_t st_objects;		/* Current num of objects in table. */
-    uint32_t st_maxlocks;		/* Maximum number of locks in table. */
-    uint32_t st_maxlockers;	/* Maximum num of lockers in table. */
-    uint32_t st_maxobjects;	/* Maximum num of objects in table. */
-    uint32_t st_partitions;	/* number of partitions. */
-    uint32_t st_tablesize;		/* Size of object hash table. */
-    int32_t   st_nmodes;		/* Number of lock modes. */
-    uint32_t st_nlockers;		/* Current number of lockers. */
-#ifndef __TEST_DB_NO_STATISTICS
-    uint32_t st_nlocks;		/* Current number of locks. */
-    uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
-    uint32_t st_maxhlocks;		/* Maximum number of locks in any bucket. */
-    uintmax_t st_locksteals;	/* Number of lock steals so far. */
-    uintmax_t st_maxlsteals;	/* Maximum number steals in any partition. */
-    uint32_t st_maxnlockers;	/* Maximum number of lockers so far. */
-    uint32_t st_nobjects;		/* Current number of objects. */
-    uint32_t st_maxnobjects;	/* Maximum number of objects so far. */
-    uint32_t st_maxhobjects;	/* Maximum number of objectsin any bucket. */
-    uintmax_t st_objectsteals;	/* Number of objects steals so far. */
-    uintmax_t st_maxosteals;	/* Maximum number of steals in any partition. */
-    uintmax_t st_nrequests;		/* Number of lock gets. */
-    uintmax_t st_nreleases;		/* Number of lock puts. */
-    uintmax_t st_nupgrade;		/* Number of lock upgrades. */
-    uintmax_t st_ndowngrade;	/* Number of lock downgrades. */
-    uintmax_t st_lock_wait;		/* Lock conflicts w/ subsequent wait */
-    uintmax_t st_lock_nowait;	/* Lock conflicts w/o subsequent wait */
-    uintmax_t st_ndeadlocks;	/* Number of lock deadlocks. */
-    db_timeout_t st_locktimeout;	/* Lock timeout. */
-    uintmax_t st_nlocktimeouts;	/* Number of lock timeouts. */
-    db_timeout_t st_txntimeout;	/* Transaction timeout. */
-    uintmax_t st_ntxntimeouts;	/* Number of transaction timeouts. */
-    uintmax_t st_part_wait;		/* Partition lock granted after wait. */
-    uintmax_t st_part_nowait;	/* Partition lock granted without wait. */
-    uintmax_t st_part_max_wait;	/* Max partition lock granted after wait. */
-    uintmax_t st_part_max_nowait;	/* Max partition lock granted without wait. */
-    uintmax_t st_objs_wait;	/* 	Object lock granted after wait. */
-    uintmax_t st_objs_nowait;	/* Object lock granted without wait. */
-    uintmax_t st_lockers_wait;	/* Locker lock granted after wait. */
-    uintmax_t st_lockers_nowait;	/* Locker lock granted without wait. */
-    uintmax_t st_region_wait;	/* Region lock granted after wait. */
-    uintmax_t st_region_nowait;	/* Region lock granted without wait. */
-    uint32_t st_hash_len;		/* Max length of bucket. */
-    roff_t	  st_regsize;		/* Region size. */
-#endif
-};
-
-struct db_lock_hstat { /* SHARED */
-    uintmax_t st_nrequests;		/* Number of lock gets. */
-    uintmax_t st_nreleases;		/* Number of lock puts. */
-    uintmax_t st_nupgrade;		/* Number of lock upgrades. */
-    uintmax_t st_ndowngrade;	/* Number of lock downgrades. */
-    uint32_t st_nlocks;		/* Current number of locks. */
-    uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
-    uint32_t st_nobjects;		/* Current number of objects. */
-    uint32_t st_maxnobjects;	/* Maximum number of objects so far. */
-    uintmax_t st_lock_wait;		/* Lock conflicts w/ subsequent wait */
-    uintmax_t st_lock_nowait;	/* Lock conflicts w/o subsequent wait */
-    uintmax_t st_nlocktimeouts;	/* Number of lock timeouts. */
-    uintmax_t st_ntxntimeouts;	/* Number of transaction timeouts. */
-    uint32_t st_hash_len;		/* Max length of bucket. */
-};
-
-struct db_lock_pstat { /* SHARED */
-    uint32_t st_nlocks;		/* Current number of locks. */
-    uint32_t st_maxnlocks;		/* Maximum number of locks so far. */
-    uint32_t st_nobjects;		/* Current number of objects. */
-    uint32_t st_maxnobjects;	/* Maximum number of objects so far. */
-    uintmax_t st_locksteals;	/* Number of lock steals so far. */
-    uintmax_t st_objectsteals;	/* Number of objects steals so far. */
-};
 
 /*
  * DB_LOCK_ILOCK --
@@ -247,38 +180,6 @@ struct __db_log_cursor {
     /* DB_LOGC PUBLIC HANDLE LIST END */
 
     uint32_t flags;
-};
-
-/* Log statistics structure. */
-struct db_log_stat { /* SHARED */
-    uint32_t st_magic;		/* Log file magic number. */
-    uint32_t st_version;		/* Log file version number. */
-    int32_t   st_mode;		/* Log file permissions mode. */
-    uint32_t st_lg_bsize;		/* Log buffer size. */
-    uint32_t st_lg_size;		/* Log file size. */
-    uint32_t st_wc_bytes;		/* Bytes to log since checkpoint. */
-    uint32_t st_wc_mbytes;		/* Megabytes to log since checkpoint. */
-    uint32_t st_fileid_init;	/* Initial allocation for fileids. */
-#ifndef __TEST_DB_NO_STATISTICS
-    uint32_t st_nfileid;		/* Current number of fileids. */
-    uint32_t st_maxnfileid;	/* Maximum number of fileids used. */
-    uintmax_t st_record;		/* Records entered into the log. */
-    uint32_t st_w_bytes;		/* Bytes to log. */
-    uint32_t st_w_mbytes;		/* Megabytes to log. */
-    uintmax_t st_wcount;		/* Total I/O writes to the log. */
-    uintmax_t st_wcount_fill;	/* Overflow writes to the log. */
-    uintmax_t st_rcount;		/* Total I/O reads from the log. */
-    uintmax_t st_scount;		/* Total syncs to the log. */
-    uintmax_t st_region_wait;	/* Region lock granted after wait. */
-    uintmax_t st_region_nowait;	/* Region lock granted without wait. */
-    uint32_t st_cur_file;		/* Current log file number. */
-    uint32_t st_cur_offset;	/* Current log file offset. */
-    uint32_t st_disk_file;		/* Known on disk log file number. */
-    uint32_t st_disk_offset;	/* Known on disk log file offset. */
-    uint32_t st_maxcommitperflush;	/* Max number of commits in a flush. */
-    uint32_t st_mincommitperflush;	/* Min number of commits in a flush. */
-    roff_t	  st_regsize;		/* Region size. */
-#endif
 };
 
 /*
@@ -421,75 +322,6 @@ struct __db_mpoolfile {
      * multiple threads of control.
      */
     uint32_t  flags;
-};
-
-/* Mpool statistics structure. */
-struct db_mpool_stat { /* SHARED */
-    uint32_t st_gbytes;		/* Total cache size: GB. */
-    uint32_t st_bytes;		/* Total cache size: B. */
-    uint32_t st_ncache;		/* Number of cache regions. */
-    uint32_t st_max_ncache;	/* Maximum number of regions. */
-    size_t st_mmapsize;		/* Maximum file size for mmap. */
-    int32_t st_maxopenfd;		/* Maximum number of open fd's. */
-    int32_t st_maxwrite;		/* Maximum buffers to write. */
-    db_timeout_t st_maxwrite_sleep;	/* Sleep after writing max buffers. */
-    uint32_t st_pages;		/* Total number of pages. */
-#ifndef __TEST_DB_NO_STATISTICS
-    uint32_t st_map;		/* Pages from mapped files. */
-    uintmax_t st_cache_hit;	/* Pages found in the cache. */
-    uintmax_t st_cache_miss;	/* Pages not found in the cache. */
-    uintmax_t st_page_create;	/* Pages created in the cache. */
-    uintmax_t st_page_in;		/* Pages read in. */
-    uintmax_t st_page_out;		/* Pages written out. */
-    uintmax_t st_ro_evict;		/* Clean pages forced from the cache. */
-    uintmax_t st_rw_evict;		/* Dirty pages forced from the cache. */
-    uintmax_t st_page_trickle;	/* Pages written by memp_trickle. */
-    uint32_t st_page_clean;	/* Clean pages. */
-    uint32_t st_page_dirty;	/* Dirty pages. */
-    uint32_t st_hash_buckets;	/* Number of hash buckets. */
-    uint32_t st_hash_mutexes;	/* Number of hash bucket mutexes. */
-    uint32_t st_pagesize;		/* Assumed page size. */
-    uint32_t st_hash_searches;	/* Total hash chain searches. */
-    uint32_t st_hash_longest;	/* Longest hash chain searched. */
-    uintmax_t st_hash_examined;	/* Total hash entries searched. */
-    uintmax_t st_hash_nowait;	/* Hash lock granted with nowait. */
-    uintmax_t st_hash_wait;		/* Hash lock granted after wait. */
-    uintmax_t st_hash_max_nowait;	/* Max hash lock granted with nowait. */
-    uintmax_t st_hash_max_wait;	/* Max hash lock granted after wait. */
-    uintmax_t st_region_nowait;	/* Region lock granted with nowait. */
-    uintmax_t st_region_wait;	/* Region lock granted after wait. */
-    uintmax_t st_mvcc_frozen;	/* Buffers frozen. */
-    uintmax_t st_mvcc_thawed;	/* Buffers thawed. */
-    uintmax_t st_mvcc_freed;	/* Frozen buffers freed. */
-    uintmax_t st_alloc;		/* Number of page allocations. */
-    uintmax_t st_alloc_buckets;	/* Buckets checked during allocation. */
-    uintmax_t st_alloc_max_buckets;/* Max checked during allocation. */
-    uintmax_t st_alloc_pages;	/* Pages checked during allocation. */
-    uintmax_t st_alloc_max_pages;	/* Max checked during allocation. */
-    uintmax_t st_io_wait;		/* Thread waited on buffer I/O. */
-    uintmax_t st_sync_interrupted;	/* Number of times sync interrupted. */
-    roff_t	  st_regsize;		/* Region size. */
-    roff_t	  st_regmax;		/* Region max. */
-#endif
-};
-
-/*
- * Mpool file statistics structure.
- * The first fields in this structure must mirror the __db_mpool_fstat_int
- * structure, since content is mem copied between the two.
- */
-struct db_mpool_fstat {
-    uint32_t st_pagesize;		/* Page size. */
-#ifndef __TEST_DB_NO_STATISTICS
-    uint32_t st_map;		/* Pages from mapped files. */
-    uintmax_t st_cache_hit;	/* Pages found in the cache. */
-    uintmax_t st_cache_miss;	/* Pages not found in the cache. */
-    uintmax_t st_page_create;	/* Pages created in the cache. */
-    uintmax_t st_page_in;		/* Pages read in. */
-    uintmax_t st_page_out;		/* Pages written out. */
-    uintmax_t st_backup_spins;	/* Number of spins during a copy. */
-#endif
-    char *file_name;	/* File name. */
 };
 
 /*******************************************************
@@ -702,111 +534,6 @@ struct __db_repmgr_site {
     uint32_t flags;
 };
 
-/* Replication statistics. */
-struct db_rep_stat { /* SHARED */
-    /* !!!
-     * Many replication statistics fields cannot be protected by a mutex
-     * without an unacceptable performance penalty, since most message
-     * processing is done without the need to hold a region-wide lock.
-     * Fields whose comments end with a '+' may be updated without holding
-     * the replication or log mutexes (as appropriate), and thus may be
-     * off somewhat (or, on unreasonable architectures under unlucky
-     * circumstances, garbaged).
-     */
-    uint32_t st_startup_complete;	/* Site completed client sync-up. */
-#ifndef __TEST_DB_NO_STATISTICS
-    uintmax_t st_log_queued;	/* Log records currently queued.+ */
-    uint32_t st_status;		/* Current replication status. */
-    struct db_lsn st_next_lsn;		/* Next LSN to use or expect. */
-    struct db_lsn st_waiting_lsn;		/* LSN we're awaiting, if any. */
-    struct db_lsn st_max_perm_lsn;		/* Maximum permanent LSN. */
-    db_pgno_t st_next_pg;		/* Next pg we expect. */
-    db_pgno_t st_waiting_pg;	/* pg we're awaiting, if any. */
-
-    uint32_t st_dupmasters;	/* # of times a duplicate master
-                       condition was detected.+ */
-    ssize_t st_env_id;		/* Current environment ID. */
-    uint32_t st_env_priority;	/* Current environment priority. */
-    uintmax_t st_bulk_fills;	/* Bulk buffer fills. */
-    uintmax_t st_bulk_overflows;	/* Bulk buffer overflows. */
-    uintmax_t st_bulk_records;	/* Bulk records stored. */
-    uintmax_t st_bulk_transfers;	/* Transfers of bulk buffers. */
-    uintmax_t st_client_rerequests;/* Number of forced rerequests. */
-    uintmax_t st_client_svc_req;	/* Number of client service requests
-                       received by this client. */
-    uintmax_t st_client_svc_miss;	/* Number of client service requests
-                       missing on this client. */
-    uint32_t st_gen;		/* Current generation number. */
-    uint32_t st_egen;		/* Current election gen number. */
-    uintmax_t st_lease_chk;		/* Lease validity checks. */
-    uintmax_t st_lease_chk_misses;	/* Lease checks invalid. */
-    uintmax_t st_lease_chk_refresh;	/* Lease refresh attempts. */
-    uintmax_t st_lease_sends;	/* Lease messages sent live. */
-
-    uintmax_t st_log_duplicated;	/* Log records received multiply.+ */
-    uintmax_t st_log_queued_max;	/* Max. log records queued at once.+ */
-    uintmax_t st_log_queued_total;	/* Total # of log recs. ever queued.+ */
-    uintmax_t st_log_records;	/* Log records received and put.+ */
-    uintmax_t st_log_requested;	/* Log recs. missed and requested.+ */
-    ssize_t st_master;		/* Env. ID of the current master. */
-    uintmax_t st_master_changes;	/* # of times we've switched masters. */
-    uintmax_t st_msgs_badgen;	/* Messages with a bad generation #.+ */
-    uintmax_t st_msgs_processed;	/* Messages received and processed.+ */
-    uintmax_t st_msgs_recover;	/* Messages ignored because this site
-                       was a client in recovery.+ */
-    uintmax_t st_msgs_send_failures;/* # of failed message sends.+ */
-    uintmax_t st_msgs_sent;	/* # of successful message sends.+ */
-    uintmax_t st_newsites;		/* # of NEWSITE msgs. received.+ */
-    uint32_t st_nsites;		/* Current number of sites we will
-                       assume during elections. */
-    uintmax_t st_nthrottles;	/* # of times we were throttled. */
-    uintmax_t st_outdated;		/* # of times we detected and returned
-                       an OUTDATED condition.+ */
-    uintmax_t st_pg_duplicated;	/* Pages received multiply.+ */
-    uintmax_t st_pg_records;	/* Pages received and stored.+ */
-    uintmax_t st_pg_requested;	/* Pages missed and requested.+ */
-    uintmax_t st_txns_applied;	/* # of transactions applied.+ */
-    uintmax_t st_startsync_delayed;/* # of STARTSYNC msgs delayed.+ */
-
-    /* Elections generally. */
-    uintmax_t st_elections;	/* # of elections held.+ */
-    uintmax_t st_elections_won;	/* # of elections won by this site.+ */
-
-    /* Statistics about an in-progress election. */
-    ssize_t st_election_cur_winner;	/* Current front-runner. */
-    uint32_t st_election_gen;	/* Election generation number. */
-    uint32_t st_election_datagen;	/* Election data generation number. */
-    struct db_lsn st_election_lsn;		/* Max. LSN of current winner. */
-    uint32_t st_election_nsites;	/* # of "registered voters". */
-    uint32_t st_election_nvotes;	/* # of "registered voters" needed. */
-    uint32_t st_election_priority;	/* Current election priority. */
-    int32_t   st_election_status;	/* Current election status. */
-    uint32_t st_election_tiebreaker;/* Election tiebreaker value. */
-    uint32_t st_election_votes;	/* Votes received in this round. */
-    uint32_t st_election_sec;	/* Last election time seconds. */
-    uint32_t st_election_usec;	/* Last election time useconds. */
-    uint32_t st_max_lease_sec;	/* Maximum lease timestamp seconds. */
-    uint32_t st_max_lease_usec;	/* Maximum lease timestamp useconds. */
-
-    /* Undocumented statistics only used by the test system. */
-#ifdef	CONFIG_TEST
-    uint32_t st_filefail_cleanups;	/* # of FILE_FAIL cleanups done. */
-#endif
-#endif
-};
-
-/* Replication Manager statistics. */
-struct db_repmgr_stat { /* SHARED */
-    uintmax_t st_perm_failed;	/* # of insufficiently ack'ed msgs. */
-    uintmax_t st_msgs_queued;	/* # msgs queued for network delay. */
-    uintmax_t st_msgs_dropped;	/* # msgs discarded due to excessive
-                       queue length. */
-    uintmax_t st_connection_drop;	/* Existing connections dropped. */
-    uintmax_t st_connect_fail;	/* Failed new connection attempts. */
-    uintmax_t st_elect_threads;	/* # of active election threads. */
-    uintmax_t st_max_elect_threads;	/* Max concurrent e-threads ever. */
-};
-
 /* Replication Manager connection error. */
 struct __db_repmgr_conn_err {
     int		eid;		/* Replication Environment ID. */
@@ -861,18 +588,6 @@ struct __db_sequence {
     int		(*stat) (DB_SEQUENCE *, struct db_sequence_stat **, uint32_t);
     int		(*stat_print) (DB_SEQUENCE *, uint32_t);
     /* DB_SEQUENCE PUBLIC HANDLE LIST END */
-};
-
-struct db_sequence_stat { /* SHARED */
-    uintmax_t st_wait;		/* Sequence lock granted w/o wait. */
-    uintmax_t st_nowait;		/* Sequence lock granted after wait. */
-    db_seq_t  st_current;		/* Current value in db. */
-    db_seq_t  st_value;		/* Current cached value. */
-    db_seq_t  st_last_value;	/* Last cached value. */
-    db_seq_t  st_min;		/* Minimum value. */
-    db_seq_t  st_max;		/* Maximum value. */
-    int32_t   st_cache_size;	/* Cache size. */
-    uint32_t st_flags;		/* Flag value. */
 };
 
 /*******************************************************
@@ -1367,31 +1082,6 @@ struct __key_range {
     double greater;
 };
 
-/* Btree/Recno statistics structure. */
-struct db_btree_stat { /* SHARED */
-    uint32_t bt_magic;		/* Magic number. */
-    uint32_t bt_version;		/* Version number. */
-    uint32_t bt_metaflags;		/* Metadata flags. */
-    uint32_t bt_nkeys;		/* Number of unique keys. */
-    uint32_t bt_ndata;		/* Number of data items. */
-    uint32_t bt_pagecnt;		/* Page count. */
-    uint32_t bt_pagesize;		/* Page size. */
-    uint32_t bt_minkey;		/* Minkey value. */
-    uint32_t bt_re_len;		/* Fixed-length record length. */
-    uint32_t bt_re_pad;		/* Fixed-length record pad. */
-    uint32_t bt_levels;		/* Tree levels. */
-    uint32_t bt_int_pg;		/* Internal pages. */
-    uint32_t bt_leaf_pg;		/* Leaf pages. */
-    uint32_t bt_dup_pg;		/* Duplicate pages. */
-    uint32_t bt_over_pg;		/* Overflow pages. */
-    uint32_t bt_empty_pg;		/* Empty pages. */
-    uint32_t bt_free;		/* Pages on the free list. */
-    uintmax_t bt_int_pgfree;	/* Bytes free in internal pages. */
-    uintmax_t bt_leaf_pgfree;	/* Bytes free in leaf pages. */
-    uintmax_t bt_dup_pgfree;	/* Bytes free in duplicate pages. */
-    uintmax_t bt_over_pgfree;	/* Bytes free in overflow pages. */
-};
-
 struct __db_compact {
     /* Input Parameters. */
     uint32_t	compact_fillpercent;	/* Desired fillfactor: 1-100 */
@@ -1406,56 +1096,6 @@ struct __db_compact {
     db_pgno_t	compact_pages_truncated; /* Pages truncated to OS. */
     /* Internal. */
     db_pgno_t	compact_truncate;	/* Exchange pages above here. */
-};
-
-/* Hash statistics structure. */
-struct db_hash_stat { /* SHARED */
-    uint32_t hash_magic;		/* Magic number. */
-    uint32_t hash_version;		/* Version number. */
-    uint32_t hash_metaflags;	/* Metadata flags. */
-    uint32_t hash_nkeys;		/* Number of unique keys. */
-    uint32_t hash_ndata;		/* Number of data items. */
-    uint32_t hash_pagecnt;		/* Page count. */
-    uint32_t hash_pagesize;	/* Page size. */
-    uint32_t hash_ffactor;		/* Fill factor specified at create. */
-    uint32_t hash_buckets;		/* Number of hash buckets. */
-    uint32_t hash_free;		/* Pages on the free list. */
-    uintmax_t hash_bfree;		/* Bytes free on bucket pages. */
-    uint32_t hash_bigpages;	/* Number of big key/data pages. */
-    uintmax_t hash_big_bfree;	/* Bytes free on big item pages. */
-    uint32_t hash_overflows;	/* Number of overflow pages. */
-    uintmax_t hash_ovfl_free;	/* Bytes free on ovfl pages. */
-    uint32_t hash_dup;		/* Number of dup pages. */
-    uintmax_t hash_dup_free;	/* Bytes free on duplicate pages. */
-};
-
-/* Heap statistics structure. */
-struct db_heap_stat { /* SHARED */
-    uint32_t heap_magic;		/* Magic number. */
-    uint32_t heap_version;		/* Version number. */
-    uint32_t heap_metaflags;	/* Metadata flags. */
-    uint32_t heap_nrecs;		/* Number of records. */
-    uint32_t heap_pagecnt;		/* Page count. */
-    uint32_t heap_pagesize;	/* Page size. */
-    uint32_t heap_nregions;	/* Number of regions. */
-    uint32_t heap_regionsize;	/* Number of pages in a region. */
-};
-
-/* Queue statistics structure. */
-struct db_queue_stat { /* SHARED */
-    uint32_t qs_magic;		/* Magic number. */
-    uint32_t qs_version;		/* Version number. */
-    uint32_t qs_metaflags;		/* Metadata flags. */
-    uint32_t qs_nkeys;		/* Number of unique keys. */
-    uint32_t qs_ndata;		/* Number of data items. */
-    uint32_t qs_pagesize;		/* Page size. */
-    uint32_t qs_extentsize;	/* Pages per extent. */
-    uint32_t qs_pages;		/* Data pages. */
-    uint32_t qs_re_len;		/* Fixed-length record length. */
-    uint32_t qs_re_pad;		/* Fixed-length record pad. */
-    uint32_t qs_pgfree;		/* Bytes free in data pages. */
-    uint32_t qs_first_recno;	/* First not deleted record. */
-    uint32_t qs_cur_recno;		/* Next available record number. */
 };
 
 /*******************************************************

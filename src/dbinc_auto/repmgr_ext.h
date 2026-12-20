@@ -7,6 +7,8 @@
 #ifndef _repmgr_ext_h_
 #define _repmgr_ext_h_
 
+#include "dbinc/db_repmgr_stat.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

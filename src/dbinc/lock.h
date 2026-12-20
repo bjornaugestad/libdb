@@ -12,6 +12,10 @@
 #ifndef _DB_LOCK_H_
 #define _DB_LOCK_H_
 
+#include "dbinc/db_lock_hstat.h"
+#include "dbinc/db_lock_pstat.h"
+#include "dbinc/db_lock_stat.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

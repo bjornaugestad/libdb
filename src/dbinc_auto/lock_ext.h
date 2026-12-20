@@ -6,6 +6,8 @@
 #ifndef _lock_ext_h_
 #define _lock_ext_h_
 
+#include "dbinc/db_lock_stat.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

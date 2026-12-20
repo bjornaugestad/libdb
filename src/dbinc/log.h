@@ -13,6 +13,8 @@
 #ifndef _DB_LOG_H_
 #define _DB_LOG_H_
 
+#include "dbinc/db_log_stat.h"
+
 #include "dbinc/db_lsn.h"
 
 #include "dbinc/db_swap.h"

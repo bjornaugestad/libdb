@@ -10,7 +10,13 @@ COMPILERS := gcc clang
 CONFIGS := $(foreach c,$(COMPILERS),$(addprefix $(c)_,$(MODES)))
 # These headers are maintained directly, never generated.
 CONFIG_HEADER := src/db_config.h
-HEADERS := $(CONFIG_HEADER) $(addprefix src/,db.h db_int.h)
+PUBLIC_HEADERS := src/db.h $(addprefix src/dbinc/, \
+	db_btree_stat.h db_dbt.h db_distab.h db_env.h db_errno.h db_forwards.h \
+	db_hash_stat.h db_heap_stat.h db_limits.h db_lock_hstat.h db_lock_pstat.h \
+	db_lock_stat.h db_log_stat.h db_lsn.h db_mpool_fstat.h db_mpool_stat.h \
+	db_mutex.h db_queue_stat.h db_recops.h db_rep_stat.h db_repmgr_stat.h \
+	db_sequence_stat.h db_typedefs.h db_types.h db_version.h shqueue.h)
+HEADERS := $(CONFIG_HEADER) src/db_int.h $(PUBLIC_HEADERS)
 
 # Keep clean separate from builds and installation.
 ifneq ($(filter clean,$(MAKECMDGOALS)),)
@@ -196,6 +202,19 @@ OBJ = \
 	src/db/db_iface.o \
 	src/db/db_join.o \
 	src/db/db_lsn.o \
+	src/db/db_btree_stat.o \
+	src/db/db_hash_stat.o \
+	src/db/db_heap_stat.o \
+	src/db/db_lock_hstat.o \
+	src/db/db_lock_pstat.o \
+	src/db/db_lock_stat.o \
+	src/db/db_log_stat.o \
+	src/db/db_mpool_fstat.o \
+	src/db/db_mpool_stat.o \
+	src/db/db_queue_stat.o \
+	src/db/db_rep_stat.o \
+	src/db/db_repmgr_stat.o \
+	src/db/db_sequence_stat.o \
 	src/db/db_meta.o \
 	src/db/db_method.o \
 	src/db/db_msgbuf.o \
@@ -481,8 +500,9 @@ check check-all: all
 		timeout --kill-after=5s "$(CHECK_TIMEOUT)" ./cutest
 
 install: $(LIB)
-	install -d "$(DESTDIR)$(PREFIX)/include" "$(DESTDIR)$(PREFIX)/lib"
+	install -d "$(DESTDIR)$(PREFIX)/include/dbinc" "$(DESTDIR)$(PREFIX)/lib"
 	install -C -m 644 "src/db.h" "$(DESTDIR)$(PREFIX)/include/db.h"
+	install -C -m 644 $(filter src/dbinc/%,$(PUBLIC_HEADERS)) "$(DESTDIR)$(PREFIX)/include/dbinc/"
 	install -C -m 644 "$(LIB)" "$(DESTDIR)$(PREFIX)/lib/libdb.a"
 	install -C -m 644 "$(FLAGS)" "$(DESTDIR)$(PREFIX)/build-flags.txt"
 

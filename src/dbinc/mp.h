@@ -12,6 +12,8 @@
 #ifndef _DB_MP_H_
 #define _DB_MP_H_
 
+#include "dbinc/db_mpool_stat.h"
+
 #include "dbinc/db_lsn.h"
 
 #include "dbinc/atomic.h"

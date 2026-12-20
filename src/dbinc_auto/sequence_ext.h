@@ -3,6 +3,8 @@
 #ifndef _sequence_ext_h_
 #define _sequence_ext_h_
 
+#include "dbinc/db_sequence_stat.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif

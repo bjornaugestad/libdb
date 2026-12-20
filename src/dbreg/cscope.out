@@ -1,0 +1,8838 @@
+cscope 15 $HOME/src/bdb-lts/src/dbreg               0000044379
+	@dbreg.c
+
+9 
+	~"db_cÚfig.h
+"
+
+11 
+	~"db_št.h
+"
+
+12 
+	~"dbšc/db_·ge.h
+"
+
+13 
+	~"dbšc/log.h
+"
+
+14 
+	~"dbšc/txn.h
+"
+
+15 
+	~"dbšc/db_am.h
+"
+
+17 
+__db»g_push_id
+(
+ENV
+ *, 
+št32_t
+);
+
+18 
+__db»g_pÝ_id
+(
+ENV
+ *, 
+št32_t
+ *);
+
+19 
+__db»g_¶uck_id
+(
+ENV
+ *, 
+št32_t
+);
+
+85 
+	$__db»g_£tup
+(
+DB
+ *
+dbp
+, cÚ¡ *
+âame
+, cÚ¡ *
+dÇme
+, 
+ušt32_t
+ 
+ü—‹_txnid
+)
+
+87 
+DB_LOG
+ *
+dbÍ
+;
+
+88 
+ENV
+ *
+’v
+;
+
+89 
+FNAME
+ *
+âp
+;
+
+90 #ifdeà
+HAVE_STATISTICS
+
+
+91 
+LOG
+ *
+Í
+;
+
+93 
+REGINFO
+ *
+šfÝ
+;
+
+94 
+»t
+;
+
+95 
+size_t
+ 
+Ën
+;
+
+96 *
+p
+;
+
+98 
+’v
+ = 
+dbp
+->env;
+
+99 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+100 
+šfÝ
+ = &
+dbÍ
+->
+»gšfo
+;
+
+102 
+âp
+ = 
+NULL
+;
+
+103 
+p
+ = 
+NULL
+;
+
+106 
+	`LOG_SYSTEM_LOCK
+(
+’v
+);
+
+107 ià((
+»t
+ = 
+	`__’v_®loc
+(
+šfÝ
+, (
+FNAME
+), &
+âp
+)) != 0)
+
+108 
+”r
+;
+
+110 #ifdeà
+HAVE_STATISTICS
+
+
+111 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+112 ià(++
+Í
+->
+¡©
+.
+¡_nfžeid
+ >†p->¡©.
+¡_maxnfžeid
+)
+
+113 
+Í
+->
+¡©
+.
+¡_maxnfžeid
+ =†p->¡©.
+¡_nfžeid
+;
+
+116 
+	`mem£t
+(
+âp
+, 0, (
+FNAME
+));
+
+117 ià(
+âame
+ =ð
+NULL
+)
+
+118 
+âp
+->
+âame_off
+ = 
+INVALID_ROFF
+;
+
+120 
+Ën
+ = 
+	`¡¾’
+(
+âame
+) + 1;
+
+121 ià((
+»t
+ = 
+	`__’v_®loc
+(
+šfÝ
+, 
+Ën
+, &
+p
+)) != 0)
+
+122 
+”r
+;
+
+123 
+âp
+->
+âame_off
+ = 
+	`R_OFFSET
+(
+šfÝ
+, 
+p
+);
+
+124 
+	`memýy
+(
+p
+, 
+âame
+, 
+Ën
+);
+
+126 ià(
+dÇme
+ =ð
+NULL
+)
+
+127 
+âp
+->
+dÇme_off
+ = 
+INVALID_ROFF
+;
+
+129 
+Ën
+ = 
+	`¡¾’
+(
+dÇme
+) + 1;
+
+130 ià((
+»t
+ = 
+	`__’v_®loc
+(
+šfÝ
+, 
+Ën
+, &
+p
+)) != 0)
+
+131 
+”r
+;
+
+132 
+âp
+->
+dÇme_off
+ = 
+	`R_OFFSET
+(
+šfÝ
+, 
+p
+);
+
+133 
+	`memýy
+(
+p
+, 
+dÇme
+, 
+Ën
+);
+
+135 
+	`LOG_SYSTEM_UNLOCK
+(
+’v
+);
+
+141 
+âp
+->
+id
+ = fÅ->
+Þd_id
+ = 
+DB_LOGFILEID_INVALID
+;
+
+142 
+âp
+->
+s_ty³
+ = 
+dbp
+->
+ty³
+;
+
+143 
+	`memýy
+(
+âp
+->
+ufid
+, 
+dbp
+->
+fžeid
+, 
+DB_FILE_ID_LEN
+);
+
+144 
+âp
+->
+m‘a_pgno
+ = 
+dbp
+->meta_pgno;
+
+145 
+âp
+->
+ü—‹_txnid
+ = create_txnid;
+
+146 
+dbp
+->
+db’v
+->
+	`th»ad_id
+(dbp->db’v, &
+âp
+->
+pid
+, 
+NULL
+);
+
+148 ià(
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_INMEM
+))
+
+149 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_INMEM
+);
+
+150 ià(
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+))
+
+151 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_RECOVER
+);
+
+156 ià((
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_SWAP
+è!ð0è^ (
+	`’v_is£t_æags
+(
+’v
+, 
+ENV_LITTLEENDIAN
+) == 0))
+
+157 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DBREG_BIGEND
+);
+
+158 ià(
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_CHKSUM
+))
+
+159 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DBREG_CHKSUM
+);
+
+160 ià(
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_ENCRYPT
+))
+
+161 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DBREG_ENCRYPT
+);
+
+162 ià(
+	`f2_is£t
+(
+dbp
+, 
+DB2_AM_EXCL
+))
+
+163 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DBREG_EXCL
+);
+
+164 
+âp
+->
+txn_»f
+ = 1;
+
+165 
+âp
+->
+mu‹x
+ = 
+dbp
+->mutex;
+
+167 
+dbp
+->
+log_fž’ame
+ = 
+âp
+;
+
+171 
+”r
+:
+
+172 
+	`LOG_SYSTEM_UNLOCK
+(
+’v
+);
+
+173 ià(
+»t
+ =ð
+ENOMEM
+)
+
+174 
+	`__db_”rx
+(
+
+175 
+’v
+, 
+	`DB_STR
+("1501", "Logging„egion out of memory; you may‚eedo increase its size"));
+
+177  
+»t
+;
+
+178 
+	}
+}
+
+184 
+	$__db»g_‹¬down
+(
+DB
+ *
+dbp
+)
+
+186 
+»t
+;
+
+192 ià(
+dbp
+->
+log_fž’ame
+ =ð
+NULL
+)
+
+195 
+»t
+ = 
+	`__db»g_‹¬down_št
+(
+dbp
+->
+’v
+, dbp->
+log_fž’ame
+);
+
+198 
+dbp
+->
+log_fž’ame
+ = 
+NULL
+;
+
+199 
+dbp
+->
+mu‹x
+ = 
+MUTEX_INVALID
+;
+
+201  
+»t
+;
+
+202 
+	}
+}
+
+207 
+	$__db»g_‹¬down_št
+(
+ENV
+ *
+’v
+, 
+FNAME
+ *
+âp
+)
+
+209 
+DB_LOG
+ *
+dbÍ
+;
+
+210 #ifdeà
+HAVE_STATISTICS
+
+
+211 
+LOG
+ *
+Í
+;
+
+213 
+REGINFO
+ *
+šfÝ
+;
+
+214 
+»t
+;
+
+216 ià(
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_NOTLOGGED
+))
+
+218 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+219 
+šfÝ
+ = &
+dbÍ
+->
+»gšfo
+;
+
+220 #ifdeà
+HAVE_STATISTICS
+
+
+221 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+224 
+	`DB_ASSERT
+(
+’v
+, 
+âp
+->
+id
+ =ð
+DB_LOGFILEID_INVALID
+);
+
+225 
+»t
+ = 
+	`__mu‹x_ä“
+(
+’v
+, &
+âp
+->
+mu‹x
+);
+
+227 
+	`LOG_SYSTEM_LOCK
+(
+’v
+);
+
+228 ià(
+âp
+->
+âame_off
+ !ð
+INVALID_ROFF
+)
+
+229 
+	`__’v_®loc_ä“
+(
+šfÝ
+, 
+	`R_ADDR
+(šfÝ, 
+âp
+->
+âame_off
+));
+
+230 ià(
+âp
+->
+dÇme_off
+ !ð
+INVALID_ROFF
+)
+
+231 
+	`__’v_®loc_ä“
+(
+šfÝ
+, 
+	`R_ADDR
+(šfÝ, 
+âp
+->
+dÇme_off
+));
+
+232 
+	`__’v_®loc_ä“
+(
+šfÝ
+, 
+âp
+);
+
+233 
+	`STAT
+(
+Í
+->
+¡©
+.
+¡_nfžeid
+--);
+
+234 
+	`LOG_SYSTEM_UNLOCK
+(
+’v
+);
+
+236  
+»t
+;
+
+237 
+	}
+}
+
+244 
+	$__db»g_Ãw_id
+(
+DB
+ *
+dbp
+, 
+DB_TXN
+ *
+txn
+)
+
+246 
+DB_LOG
+ *
+dbÍ
+;
+
+247 
+ENV
+ *
+’v
+;
+
+248 
+FNAME
+ *
+âp
+;
+
+249 
+LOG
+ *
+Í
+;
+
+250 
+št32_t
+ 
+id
+;
+
+251 
+»t
+;
+
+253 
+’v
+ = 
+dbp
+->env;
+
+254 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+255 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+256 
+âp
+ = 
+dbp
+->
+log_fž’ame
+;
+
+259 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+260  
+DB_RUNRECOVERY
+;
+
+261 ià(
+âp
+->
+id
+ !ð
+DB_LOGFILEID_INVALID
+) {
+
+262 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+263  
+DB_RUNRECOVERY
+;
+
+266 ià((
+»t
+ = 
+	`__db»g_g‘_id
+(
+dbp
+, 
+txn
+, &
+id
+)) == 0)
+
+267 
+âp
+->
+id
+ = id;
+
+268 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+269  
+DB_RUNRECOVERY
+;
+
+270  
+»t
+;
+
+271 
+	}
+}
+
+278 
+	$__db»g_g‘_id
+(
+DB
+ *
+dbp
+, 
+DB_TXN
+ *
+txn
+, 
+št32_t
+ *
+idp
+)
+
+280 
+DB_LOG
+ *
+dbÍ
+;
+
+281 
+ENV
+ *
+’v
+;
+
+282 
+FNAME
+ *
+âp
+;
+
+283 
+LOG
+ *
+Í
+;
+
+284 
+št32_t
+ 
+id
+;
+
+285 
+»t
+;
+
+287 
+’v
+ = 
+dbp
+->env;
+
+288 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+289 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+290 
+âp
+ = 
+dbp
+->
+log_fž’ame
+;
+
+298 ià((
+»t
+ = 
+	`__db»g_pÝ_id
+(
+’v
+, &
+id
+)) != 0)
+
+299 
+”r
+;
+
+302 ià(
+id
+ =ð
+DB_LOGFILEID_INVALID
+)
+
+303 
+id
+ = 
+Í
+->
+fid_max
+++;
+
+306 ià(!
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_NOT_DURABLE
+))
+
+307 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_DURABLE
+);
+
+310 
+	`SH_TAILQ_INSERT_HEAD
+(&
+Í
+->
+fq
+, 
+âp
+, 
+q
+, 
+__âame
+);
+
+316 
+	`DB_ASSERT
+(
+’v
+, !
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+));
+
+318 ià((
+»t
+ = 
+	`__db»g_log_id
+(
+dbp
+, 
+txn
+, 
+id
+, 0)) != 0)
+
+319 
+”r
+;
+
+326 
+âp
+->
+ü—‹_txnid
+ = 
+TXN_INVALID
+;
+
+328 
+	`DB_ASSERT
+(
+’v
+, 
+dbp
+->
+ty³
+ =ð
+âp
+->
+s_ty³
+);
+
+329 
+	`DB_ASSERT
+(
+’v
+, 
+dbp
+->
+m‘a_pgno
+ =ð
+âp
+->meta_pgno);
+
+331 ià((
+»t
+ = 
+	`__db»g_add_db’Œy
+(
+’v
+, 
+dbÍ
+, 
+dbp
+, 
+id
+)) != 0)
+
+332 
+”r
+;
+
+338 
+”r
+:
+
+339 ià(
+»t
+ !ð0 && 
+id
+ !ð
+DB_LOGFILEID_INVALID
+) {
+
+340 ()
+	`__db»g_»voke_id
+(
+dbp
+, 1, 
+id
+);
+
+341 
+id
+ = 
+DB_LOGFILEID_INVALID
+;
+
+343 *
+idp
+ = 
+id
+;
+
+344  
+»t
+;
+
+345 
+	}
+}
+
+350 
+	$__db»g_assign_id
+(
+DB
+ *
+dbp
+, 
+št32_t
+ 
+id
+, 
+d–‘ed
+)
+
+352 
+DB
+ *
+þo£_dbp
+;
+
+353 
+DB_LOG
+ *
+dbÍ
+;
+
+354 
+ENV
+ *
+’v
+;
+
+355 
+FNAME
+ *
+þo£_âp
+, *
+âp
+;
+
+356 
+LOG
+ *
+Í
+;
+
+357 
+»t
+;
+
+359 
+’v
+ = 
+dbp
+->env;
+
+360 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+361 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+362 
+âp
+ = 
+dbp
+->
+log_fž’ame
+;
+
+364 
+þo£_dbp
+ = 
+NULL
+;
+
+365 
+þo£_âp
+ = 
+NULL
+;
+
+368 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+369  
+DB_RUNRECOVERY
+;
+
+372 
+	`DB_ASSERT
+(
+’v
+, 
+âp
+->
+id
+ =ð
+DB_LOGFILEID_INVALID
+);
+
+379 ià(
+	`__db»g_id_to_âame
+(
+dbÍ
+, 
+id
+, 1, &
+þo£_âp
+) == 0) {
+
+391 
+»t
+ = 
+	`__db»g_id_to_db
+(
+’v
+, 
+NULL
+, &
+þo£_dbp
+, 
+id
+, 0);
+
+392 ià(
+»t
+ =ð
+ENOENT
+) {
+
+393 
+»t
+ = 0;
+
+394 
+cÚt
+;
+
+395 } ià(
+»t
+ != 0)
+
+396 
+”r
+;
+
+398 ià((
+»t
+ = 
+	`__db»g_»voke_id
+(
+þo£_dbp
+, 1, 
+DB_LOGFILEID_INVALID
+)) != 0)
+
+399 
+”r
+;
+
+406 
+cÚt
+:
+
+407 ià((
+»t
+ = 
+	`__db»g_¶uck_id
+(
+’v
+, 
+id
+)) != 0)
+
+408 
+”r
+;
+
+409 ià(
+id
+ >ð
+Í
+->
+fid_max
+)
+
+410 
+Í
+->
+fid_max
+ = 
+id
+ + 1;
+
+413 
+âp
+->
+id
+ = id;
+
+415 ià(!
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_NOT_DURABLE
+))
+
+416 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_DURABLE
+);
+
+417 
+	`SH_TAILQ_INSERT_HEAD
+(&
+Í
+->
+fq
+, 
+âp
+, 
+q
+, 
+__âame
+);
+
+424 ià((
+»t
+ = 
+	`__db»g_add_db’Œy
+(
+’v
+, 
+dbÍ
+, 
+dbp
+, 
+id
+)) != 0)
+
+425 ()
+	`__db»g_»voke_id
+(
+dbp
+, 1, 
+id
+);
+
+427 
+dbÍ
+->
+db’Œy
+[
+id
+].
+d–‘ed
+ = deleted;
+
+429 
+”r
+:
+
+430 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+433 ià(
+þo£_dbp
+ !ð
+NULL
+)
+
+434 ()
+	`__db_þo£
+(
+þo£_dbp
+, 
+NULL
+, 
+DB_NOSYNC
+);
+
+436  
+»t
+;
+
+437 
+	}
+}
+
+443 
+	$__db»g_»voke_id
+(
+DB
+ *
+dbp
+, 
+have_lock
+, 
+št32_t
+ 
+fÜû_id
+)
+
+445 
+DB_REP
+ *
+db_»p
+;
+
+446 
+ENV
+ *
+’v
+;
+
+447 
+push
+;
+
+449 
+’v
+ = 
+dbp
+->env;
+
+458 
+db_»p
+ = 
+’v
+->
+’v_»p_hªdË
+;
+
+459 
+push
+ = (!
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+è|| 
+	`IS_RECOVERING
+(
+’v
+)) &&
+
+460 (!
+	`REP_ON
+(
+’v
+è|| ((
+REP
+ *)
+db_»p
+->
+»giÚ
+)->
+g’
+ =ð
+dbp
+->
+fid_g’
+);
+
+462  (
+	`__db»g_»voke_id_št
+(
+dbp
+->
+’v
+, dbp->
+log_fž’ame
+, 
+have_lock
+, 
+push
+, 
+fÜû_id
+));
+
+463 
+	}
+}
+
+468 
+	$__db»g_»voke_id_št
+(
+ENV
+ *
+’v
+, 
+FNAME
+ *
+âp
+, 
+have_lock
+, 
+push
+, 
+št32_t
+ 
+fÜû_id
+)
+
+470 
+DB_LOG
+ *
+dbÍ
+;
+
+471 
+LOG
+ *
+Í
+;
+
+472 
+št32_t
+ 
+id
+;
+
+473 
+»t
+;
+
+475 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+476 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+477 
+»t
+ = 0;
+
+480 ià(
+âp
+ =ð
+NULL
+)
+
+488 ià(
+fÜû_id
+ !ð
+DB_LOGFILEID_INVALID
+)
+
+489 
+id
+ = 
+fÜû_id
+;
+
+490 ià(
+âp
+->
+id
+ =ð
+DB_LOGFILEID_INVALID
+) {
+
+491 ià(
+âp
+->
+Þd_id
+ =ð
+DB_LOGFILEID_INVALID
+)
+
+493 
+id
+ = 
+âp
+->
+Þd_id
+;
+
+495 
+id
+ = 
+âp
+->id;
+
+496 ià(!
+have_lock
+)
+
+497 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+499 
+âp
+->
+id
+ = 
+DB_LOGFILEID_INVALID
+;
+
+500 
+âp
+->
+Þd_id
+ = 
+DB_LOGFILEID_INVALID
+;
+
+503 
+	`SH_TAILQ_REMOVE
+(&
+Í
+->
+fq
+, 
+âp
+, 
+q
+, 
+__âame
+);
+
+511 ià((
+»t
+ = 
+	`__db»g_»m_db’Œy
+(
+dbÍ
+, 
+id
+)è=ð0 && 
+push
+)
+
+512 
+»t
+ = 
+	`__db»g_push_id
+(
+’v
+, 
+id
+);
+
+514 ià(!
+have_lock
+)
+
+515 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+516  
+»t
+;
+
+517 
+	}
+}
+
+523 
+	$__db»g_þo£_id
+(
+DB
+ *
+dbp
+, 
+DB_TXN
+ *
+txn
+, 
+ušt32_t
+ 
+Ý
+)
+
+525 
+DB_LOG
+ *
+dbÍ
+;
+
+526 
+ENV
+ *
+’v
+;
+
+527 
+FNAME
+ *
+âp
+;
+
+528 
+LOG
+ *
+Í
+;
+
+529 
+»t
+, 
+t_»t
+;
+
+531 
+’v
+ = 
+dbp
+->env;
+
+532 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+533 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+534 
+âp
+ = 
+dbp
+->
+log_fž’ame
+;
+
+537 ià(
+âp
+ =ð
+NULL
+)
+
+540 ià(
+âp
+->
+id
+ =ð
+DB_LOGFILEID_INVALID
+) {
+
+541 
+»t
+ = 
+	`__db»g_»voke_id
+(
+dbp
+, 0, 
+DB_LOGFILEID_INVALID
+);
+
+542 
+dÚe
+;
+
+551 
+»t
+ = 0;
+
+552 
+	`DB_ASSERT
+(
+’v
+, 
+âp
+->
+txn_»f
+ > 0);
+
+553 ià(
+âp
+->
+txn_»f
+ > 1) {
+
+554 ià((
+dbp
+->
+mu‹x
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, dbp->mu‹x, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+555  
+DB_RUNRECOVERY
+;
+
+556 ià(
+âp
+->
+txn_»f
+ > 1) {
+
+557 ià((
+t_»t
+ = 
+	`__db»g_»m_db’Œy
+(
+’v
+->
+’v_lg_hªdË
+, 
+âp
+->
+id
+)è!ð0 && 
+»t
+ == 0)
+
+558 
+»t
+ = 
+t_»t
+;
+
+566 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_CLOSED
+);
+
+567 
+âp
+->
+txn_»f
+--;
+
+568 ià((
+dbp
+->
+mu‹x
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dbp->mutex) != 0)
+
+569  
+DB_RUNRECOVERY
+;
+
+571 
+dbp
+->
+mu‹x
+ = 
+MUTEX_INVALID
+;
+
+572 
+dbp
+->
+log_fž’ame
+ = 
+NULL
+;
+
+573 
+no_log
+;
+
+576 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+577  
+DB_RUNRECOVERY
+;
+
+579 ià((
+»t
+ = 
+	`__db»g_log_þo£
+(
+’v
+, 
+âp
+, 
+txn
+, 
+Ý
+)) != 0)
+
+580 
+”r
+;
+
+581 
+»t
+ = 
+	`__db»g_»voke_id
+(
+dbp
+, 1, 
+DB_LOGFILEID_INVALID
+);
+
+583 
+”r
+:
+
+584 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+586 
+dÚe
+:
+
+587 ià((
+t_»t
+ = 
+	`__db»g_‹¬down
+(
+dbp
+)è!ð0 && 
+»t
+ == 0)
+
+588 
+»t
+ = 
+t_»t
+;
+
+589 
+no_log
+:
+
+590  
+»t
+;
+
+591 
+	}
+}
+
+596 
+	$__db»g_þo£_id_št
+(
+ENV
+ *
+’v
+, 
+FNAME
+ *
+âp
+, 
+ušt32_t
+ 
+Ý
+, 
+locked
+)
+
+598 
+DB_LOG
+ *
+dbÍ
+;
+
+599 
+LOG
+ *
+Í
+;
+
+600 
+»t
+, 
+t_»t
+;
+
+602 
+	`DB_ASSERT
+(
+’v
+, 
+âp
+->
+txn_»f
+ == 1);
+
+603 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+604 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+606 ià(
+âp
+->
+id
+ =ð
+DB_LOGFILEID_INVALID
+)
+
+607  (
+	`__db»g_»voke_id_št
+(
+’v
+, 
+âp
+, 
+locked
+, 1, 
+DB_LOGFILEID_INVALID
+));
+
+609 ià(
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_RECOVER
+))
+
+610  (
+	`__db»g_þo£_fže
+(
+’v
+, 
+âp
+));
+
+615 ià(!
+locked
+)
+
+616 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+617 ià((
+»t
+ = 
+	`__db»g_log_þo£
+(
+’v
+, 
+âp
+, 
+NULL
+, 
+Ý
+)) != 0)
+
+618 
+”r
+;
+
+620 
+»t
+ = 
+	`__db»g_»voke_id_št
+(
+’v
+, 
+âp
+, 1, 1, 
+DB_LOGFILEID_INVALID
+);
+
+622 
+”r
+:
+
+623 ià(!
+locked
+)
+
+624 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+626 ià((
+t_»t
+ = 
+	`__db»g_‹¬down_št
+(
+’v
+, 
+âp
+)è!ð0 && 
+»t
+ == 0)
+
+627 
+»t
+ = 
+t_»t
+;
+
+628  
+»t
+;
+
+629 
+	}
+}
+
+636 
+	$__db»g_çžchk
+(
+ENV
+ *
+’v
+)
+
+638 
+DB_ENV
+ *
+db’v
+;
+
+639 
+DB_LOG
+ *
+dbÍ
+;
+
+640 
+FNAME
+ *
+âp
+, *
+Âp
+;
+
+641 
+LOG
+ *
+Í
+;
+
+642 
+»t
+, 
+t_»t
+;
+
+643 
+buf
+[
+DB_THREADID_STRLEN
+];
+
+644 
+db_th»adid_t
+ 
+unu£d
+;
+
+646 ià((
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+è=ð
+NULL
+)
+
+649 
+unu£d
+ = 0;
+
+651 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+652 
+db’v
+ = 
+’v
+->
+’v_db’v
+;
+
+653 
+»t
+ = 0;
+
+655 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+656  
+DB_RUNRECOVERY
+;
+
+657 
+âp
+ = 
+	`SH_TAILQ_FIRST
+(&
+Í
+->
+fq
+, 
+__âame
+); fÅ !ð
+NULL
+; fÅ = 
+Âp
+) {
+
+658 
+Âp
+ = 
+	`SH_TAILQ_NEXT
+(
+âp
+, 
+q
+, 
+__âame
+);
+
+659 ià(
+db’v
+->
+	`is_®ive
+(db’v, 
+âp
+->
+pid
+, 
+unu£d
+, 
+DB_MUTEX_PROCESS_ONLY
+))
+
+661 ià((
+âp
+->
+mu‹x
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, fÅ->mu‹x, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+662  
+DB_RUNRECOVERY
+;
+
+663 
+	`__db_msg
+(
+’v
+,
+
+664 
+	`DB_STR_A
+("1502", "Freeing†og information for…rocess: %s, (ref %lu)", "%s %lu"),
+
+665 
+db’v
+->
+	`th»ad_id_¡ršg
+(db’v, 
+âp
+->
+pid
+, 
+unu£d
+, 
+buf
+), (
+u_lÚg
+)âp->
+txn_»f
+);
+
+666 ià(
+âp
+->
+txn_»f
+ > 1 || 
+	`f_is£t
+(âp->
+æags
+, 
+DB_FNAME_CLOSED
+)) {
+
+667 ià(!
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_CLOSED
+)) {
+
+668 
+âp
+->
+txn_»f
+--;
+
+669 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_CLOSED
+);
+
+671 ià((
+âp
+->
+mu‹x
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, fnp->mutex) != 0)
+
+672  
+DB_RUNRECOVERY
+;
+
+673 
+âp
+->
+mu‹x
+ = 
+MUTEX_INVALID
+;
+
+674 
+âp
+->
+pid
+ = 0;
+
+676 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_CLOSED
+);
+
+677 ià((
+t_»t
+ = 
+	`__db»g_þo£_id_št
+(
+’v
+, 
+âp
+, 
+DBREG_CLOSE
+, 1)è&& 
+»t
+ == 0)
+
+678 
+»t
+ = 
+t_»t
+;
+
+682 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+683  
+DB_RUNRECOVERY
+;
+
+684  
+»t
+;
+
+685 
+	}
+}
+
+693 
+	$__db»g_log_þo£
+(
+ENV
+ *
+’v
+, 
+FNAME
+ *
+âp
+, 
+DB_TXN
+ *
+txn
+, 
+ušt32_t
+ 
+Ý
+)
+
+695 
+DBT
+ 
+fid_dbt
+, 
+r_Çme
+, *
+db
+;
+
+696 
+DB_LOG
+ *
+dbÍ
+;
+
+697 
+DB_LSN
+ 
+r_unu£d
+;
+
+698 
+»t
+;
+
+700 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+701 
+»t
+ = 0;
+
+703 ià(
+âp
+->
+âame_off
+ =ð
+INVALID_ROFF
+)
+
+704 
+db
+ = 
+NULL
+;
+
+706 
+	`mem£t
+(&
+r_Çme
+, 0, (r_name));
+
+707 
+r_Çme
+.
+d©a
+ = 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, 
+âp
+->
+âame_off
+);
+
+708 
+r_Çme
+.
+size
+ = (
+ušt32_t
+)
+	`¡¾’
+((*ì_Çme.
+d©a
+) + 1;
+
+709 
+db
+ = &
+r_Çme
+;
+
+711 
+	`mem£t
+(&
+fid_dbt
+, 0, (fid_dbt));
+
+712 
+fid_dbt
+.
+d©a
+ = 
+âp
+->
+ufid
+;
+
+713 
+fid_dbt
+.
+size
+ = 
+DB_FILE_ID_LEN
+;
+
+714 ià((
+»t
+ = 
+	`__db»g_»gi¡”_log
+(
+
+715 
+’v
+, 
+txn
+, &
+r_unu£d
+, 
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_DURABLE
+è? 0 : 
+DB_LOG_NOT_DURABLE
+, 
+Ý
+, 
+db
+,
+
+716 &
+fid_dbt
+, 
+âp
+->
+id
+, fÅ->
+s_ty³
+, fÅ->
+m‘a_pgno
+, 
+TXN_INVALID
+)) != 0) {
+
+727 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_NOTLOGGED
+);
+
+728 ()
+	`__db»g_»m_db’Œy
+(
+dbÍ
+, 
+âp
+->
+id
+);
+
+730  
+»t
+;
+
+731 
+	}
+}
+
+743 
+	$__db»g_push_id
+(
+ENV
+ *
+’v
+, 
+št32_t
+ 
+id
+)
+
+745 
+DB_LOG
+ *
+dbÍ
+;
+
+746 
+LOG
+ *
+Í
+;
+
+747 
+REGINFO
+ *
+šfÝ
+;
+
+748 
+št32_t
+ *
+¡ack
+, *
+Ãw¡ack
+;
+
+749 
+»t
+;
+
+751 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+752 
+šfÝ
+ = &
+dbÍ
+->
+»gšfo
+;
+
+753 
+Í
+ = 
+šfÝ
+->
+´im¬y
+;
+
+755 ià(
+id
+ =ð
+Í
+->
+fid_max
+ - 1) {
+
+756 
+Í
+->
+fid_max
+--;
+
+761 ià(
+Í
+->
+ä“_fid_¡ack
+ =ð
+INVALID_ROFF
+ ||†p->
+ä“_fids_®loûd
+ <ðÍ->
+ä“_fids
+ + 1) {
+
+762 
+	`LOG_SYSTEM_LOCK
+(
+’v
+);
+
+763 ià((
+»t
+ = 
+	`__’v_®loc
+(
+šfÝ
+, (
+Í
+->
+ä“_fids_®loûd
+ + 20è* (
+ušt32_t
+),
+
+764 &
+Ãw¡ack
+)) != 0) {
+
+765 
+	`LOG_SYSTEM_UNLOCK
+(
+’v
+);
+
+766  
+»t
+;
+
+769 ià(
+Í
+->
+ä“_fid_¡ack
+ !ð
+INVALID_ROFF
+) {
+
+770 
+¡ack
+ = 
+	`R_ADDR
+(
+šfÝ
+, 
+Í
+->
+ä“_fid_¡ack
+);
+
+771 
+	`memýy
+(
+Ãw¡ack
+, 
+¡ack
+, 
+Í
+->
+ä“_fids_®loûd
+ * (
+ušt32_t
+));
+
+772 
+	`__’v_®loc_ä“
+(
+šfÝ
+, 
+¡ack
+);
+
+774 
+Í
+->
+ä“_fid_¡ack
+ = 
+	`R_OFFSET
+(
+šfÝ
+, 
+Ãw¡ack
+);
+
+775 
+Í
+->
+ä“_fids_®loûd
+ += 20;
+
+776 
+	`LOG_SYSTEM_UNLOCK
+(
+’v
+);
+
+779 
+¡ack
+ = 
+	`R_ADDR
+(
+šfÝ
+, 
+Í
+->
+ä“_fid_¡ack
+);
+
+780 
+¡ack
+[
+Í
+->
+ä“_fids
+++] = 
+id
+;
+
+782 
+	}
+}
+
+784 
+	$__db»g_pÝ_id
+(
+ENV
+ *
+’v
+, 
+št32_t
+ *
+id
+)
+
+786 
+DB_LOG
+ *
+dbÍ
+;
+
+787 
+LOG
+ *
+Í
+;
+
+788 
+št32_t
+ *
+¡ack
+;
+
+790 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+791 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+794 ià(
+Í
+->
+ä“_fid_¡ack
+ !ð
+INVALID_ROFF
+ &&†p->
+ä“_fids
+ > 0) {
+
+795 
+¡ack
+ = 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, 
+Í
+->
+ä“_fid_¡ack
+);
+
+796 *
+id
+ = 
+¡ack
+[--
+Í
+->
+ä“_fids
+];
+
+798 *
+id
+ = 
+DB_LOGFILEID_INVALID
+;
+
+801 
+	}
+}
+
+811 
+	$__db»g_¶uck_id
+(
+ENV
+ *
+’v
+, 
+št32_t
+ 
+id
+)
+
+813 
+DB_LOG
+ *
+dbÍ
+;
+
+814 
+LOG
+ *
+Í
+;
+
+815 
+št32_t
+ *
+¡ack
+;
+
+816 
+u_št
+ 
+i
+;
+
+818 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+819 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+821 ià(
+id
+ >ð
+Í
+->
+fid_max
+)
+
+825 ià(
+Í
+->
+ä“_fid_¡ack
+ !ð
+INVALID_ROFF
+) {
+
+826 
+¡ack
+ = 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, 
+Í
+->
+ä“_fid_¡ack
+);
+
+827 
+i
+ = 0; i < 
+Í
+->
+ä“_fids
+; i++)
+
+828 ià(
+id
+ =ð
+¡ack
+[
+i
+]) {
+
+834 
+¡ack
+[
+i
+] = sck[
+Í
+->
+ä“_fids
+ - 1];
+
+835 
+Í
+->
+ä“_fids
+--;
+
+841 
+	}
+}
+
+852 
+	$__db»g_log_id
+(
+DB
+ *
+dbp
+, 
+DB_TXN
+ *
+txn
+, 
+št32_t
+ 
+id
+, 
+Ãedlock
+)
+
+854 
+DBT
+ 
+fid_dbt
+, 
+r_Çme
+;
+
+855 
+DB_LOG
+ *
+dbÍ
+;
+
+856 
+DB_LSN
+ 
+unu£d
+;
+
+857 
+ENV
+ *
+’v
+;
+
+858 
+FNAME
+ *
+âp
+;
+
+859 
+LOG
+ *
+Í
+;
+
+860 
+ušt32_t
+ 
+Ý
+;
+
+861 
+i
+, 
+»t
+;
+
+863 
+’v
+ = 
+dbp
+->env;
+
+864 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+865 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+866 
+âp
+ = 
+dbp
+->
+log_fž’ame
+;
+
+872 
+i
+ = 0; i < 
+DB_FILE_ID_LEN
+; i++)
+
+873 ià(
+âp
+->
+ufid
+[
+i
+] != 0)
+
+875 ià(
+i
+ =ð
+DB_FILE_ID_LEN
+)
+
+876 
+	`memýy
+(
+âp
+->
+ufid
+, 
+dbp
+->
+fžeid
+, 
+DB_FILE_ID_LEN
+);
+
+878 ià(
+âp
+->
+s_ty³
+ =ð
+DB_UNKNOWN
+)
+
+879 
+âp
+->
+s_ty³
+ = 
+dbp
+->
+ty³
+;
+
+885 
+	`mem£t
+(&
+fid_dbt
+, 0, (fid_dbt));
+
+886 
+	`mem£t
+(&
+r_Çme
+, 0, (r_name));
+
+888 ià(
+Ãedlock
+)
+
+889 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+891 ià(
+âp
+->
+âame_off
+ !ð
+INVALID_ROFF
+) {
+
+892 
+r_Çme
+.
+d©a
+ = 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, 
+âp
+->
+âame_off
+);
+
+893 
+r_Çme
+.
+size
+ = (
+ušt32_t
+)
+	`¡¾’
+((*ì_Çme.
+d©a
+) + 1;
+
+896 
+fid_dbt
+.
+d©a
+ = 
+dbp
+->
+fžeid
+;
+
+897 
+fid_dbt
+.
+size
+ = 
+DB_FILE_ID_LEN
+;
+
+899 
+Ý
+ = !
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_OPEN_CALLED
+)
+
+900 ? 
+DBREG_PREOPEN
+
+
+901 : (
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_INMEM
+)
+
+902 ? (
+	`f2_is£t
+(
+dbp
+, 
+DB2_AM_EXCL
+è? 
+DBREG_XREOPEN
+ : 
+DBREG_REOPEN
+)
+
+903 : (
+	`f2_is£t
+(
+dbp
+, 
+DB2_AM_EXCL
+è? 
+DBREG_XOPEN
+ : 
+DBREG_OPEN
+));
+
+904 
+»t
+ = 
+	`__db»g_»gi¡”_log
+(
+
+905 
+’v
+, 
+txn
+, &
+unu£d
+, 
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_NOT_DURABLE
+è? 
+DB_LOG_NOT_DURABLE
+ : 0,
+
+906 
+Ý
+ | 
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_DBREG_MASK
+), 
+r_Çme
+.
+size
+ =ð0 ? 
+NULL
+ : &r_Çme, &
+fid_dbt
+, 
+id
+,
+
+907 
+âp
+->
+s_ty³
+, fÅ->
+m‘a_pgno
+, fÅ->
+ü—‹_txnid
+);
+
+909 ià(
+Ãedlock
+)
+
+910 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+912  
+»t
+;
+
+913 
+	}
+}
+
+	@dbreg_auto.c
+
+3 
+	~"db_cÚfig.h
+"
+
+4 
+	~"db_št.h
+"
+
+5 
+	~"dbšc/üy±o.h
+"
+
+6 
+	~"dbšc/db_·ge.h
+"
+
+7 
+	~"dbšc/db_di¥©ch.h
+"
+
+8 
+	~"dbšc/db_am.h
+"
+
+9 
+	~"dbšc/txn.h
+"
+
+11 
+DB_LOG_RECSPEC
+ 
+	g__db»g_»gi¡”_desc
+[] = {
+
+12 {
+LOGREC_DBOP
+, 
+SSZ
+(
+__db»g_»gi¡”_¬gs
+, 
+Ýcode
+), "opcode", ""},
+
+13 {
+LOGREC_DBT
+, 
+SSZ
+(
+__db»g_»gi¡”_¬gs
+, 
+Çme
+), "name", ""},
+
+14 {
+LOGREC_DBT
+, 
+SSZ
+(
+__db»g_»gi¡”_¬gs
+, 
+uid
+), "uid", ""},
+
+15 {
+LOGREC_ARG
+, 
+SSZ
+(
+__db»g_»gi¡”_¬gs
+, 
+fžeid
+), "fileid", "%ld"},
+
+16 {
+LOGREC_ARG
+, 
+SSZ
+(
+__db»g_»gi¡”_¬gs
+, 
+áy³
+), "ftype", "%lx"},
+
+17 {
+LOGREC_ARG
+, 
+SSZ
+(
+__db»g_»gi¡”_¬gs
+, 
+m‘a_pgno
+), "meta_pgno", "%lu"},
+
+18 {
+LOGREC_ARG
+, 
+SSZ
+(
+__db»g_»gi¡”_¬gs
+, 
+id
+), "id", "%lx"},
+
+19 {
+LOGREC_DÚe
+, 0, "", ""}};
+
+20 
+	$__db»g_š™_»cov”
+(
+ENV
+ *
+’v
+, 
+DB_DISTAB
+ *
+dbp
+)
+
+22 
+»t
+;
+
+24 ià((
+»t
+ = 
+	`__db_add_»cov”y_št
+(
+’v
+, 
+dbp
+, 
+__db»g_»gi¡”_»cov”
+, 
+DB___db»g_»gi¡”
+)) !=
+
+26  
+»t
+;
+
+28 
+	}
+}
+
+	@dbreg_autop.c
+
+3 
+	~"db_cÚfig.h
+"
+
+5 
+	~"db_št.h
+"
+
+6 
+	~"dbšc/üy±o.h
+"
+
+7 
+	~"dbšc/db_·ge.h
+"
+
+8 
+	~"dbšc/db_di¥©ch.h
+"
+
+9 
+	~"dbšc/db_am.h
+"
+
+10 
+	~"dbšc/txn.h
+"
+
+12 
+__db»g_»gi¡”_´št
+(
+ENV
+ *
+’v
+, 
+DBT
+ *
+db
+, 
+DB_LSN
+ *
+l¢p
+,
+
+13 
+db_»cÝs
+ 
+nÙu£d2
+ 
+__©Œibu‹__
+((
+unu£d
+)), *
+šfo
+)
+
+15  (
+__log_´št_»cÜd
+(
+’v
+, 
+db
+, 
+l¢p
+, "__db»g_»gi¡”", 
+__db»g_»gi¡”_desc
+, 
+šfo
+));
+
+18 
+	$__db»g_š™_´št
+Ð
+ENV
+ *
+’v
+, 
+DB_DISTAB
+ *
+dbp
+)
+
+20 
+»t
+;
+
+22 ià((
+»t
+ = 
+	`__db_add_»cov”y_št
+(
+’v
+, 
+dbp
+, 
+__db»g_»gi¡”_´št
+, 
+DB___db»g_»gi¡”
+)) != 0)
+
+23  
+»t
+;
+
+25 
+	}
+}
+
+	@dbreg_rec.c
+
+37 
+	~"db_cÚfig.h
+"
+
+39 
+	~"db_št.h
+"
+
+40 
+	~"dbšc/db_·ge.h
+"
+
+41 
+	~"dbšc/db_am.h
+"
+
+42 
+	~"dbšc/txn.h
+"
+
+44 
+__db»g_Ý’_fže
+ 
+__P
+((
+ENV
+ *, 
+DB_TXN
+ *, 
+__db»g_»gi¡”_¬gs
+ *, *));
+
+45 
+	$__db»g_»gi¡”_»cov”
+(
+ENV
+ *
+’v
+, 
+DBT
+ *
+db
+, 
+DB_LSN
+ *
+l¢p
+, 
+db_»cÝs
+ 
+Ý
+, *
+šfo
+)
+
+47 
+__db»g_»gi¡”_¬gs
+ *
+¬gp
+;
+
+48 
+DB_ENTRY
+ *
+dbe
+;
+
+49 
+DB_LOG
+ *
+dbÍ
+;
+
+50 
+DB
+ *
+dbp
+;
+
+51 
+ušt32_t
+ 
+Ýcode
+, 
+¡©us
+;
+
+52 
+do_þo£
+, 
+do_Ý’
+, 
+do_»m
+, 
+»t
+, 
+t_»t
+;
+
+54 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+55 
+dbp
+ = 
+NULL
+;
+
+57 #ifdeà
+DEBUG_RECOVER
+
+
+58 
+	`REC_PRINT
+(
+__db»g_»gi¡”_´št
+);
+
+60 
+do_Ý’
+ = 
+do_þo£
+ = 0;
+
+61 ià((
+»t
+ = 
+	`__db»g_»gi¡”_»ad
+(
+’v
+, 
+db
+->
+d©a
+, &
+¬gp
+)) != 0)
+
+62 
+out
+;
+
+64 
+Ýcode
+ = 
+	`æd_is£t
+(
+¬gp
+->Ýcode, 
+DBREG_OP_MASK
+);
+
+65 
+Ýcode
+) {
+
+66 
+DBREG_OPEN
+:
+
+67 
+DBREG_PREOPEN
+:
+
+68 
+DBREG_REOPEN
+:
+
+69 
+DBREG_XOPEN
+:
+
+70 
+DBREG_XREOPEN
+:
+
+77 ià((
+	`DB_REDO
+(
+Ý
+è|| o°=ð
+DB_TXN_OPENFILES
+ || o°=ð
+DB_TXN_POPENFILES
+))
+
+78 
+do_Ý’
+ = 1;
+
+79 ià(
+Ýcode
+ !ð
+DBREG_REOPEN
+ && opcod!ð
+DBREG_XREOPEN
+)
+
+80 
+do_þo£
+ = 1;
+
+82 
+DBREG_CLOSE
+:
+
+83 ià(
+	`DB_UNDO
+(
+Ý
+))
+
+84 
+do_Ý’
+ = 1;
+
+86 
+do_þo£
+ = 1;
+
+88 
+DBREG_RCLOSE
+:
+
+97 ià(
+	`DB_UNDO
+(
+Ý
+è|| o°=ð
+DB_TXN_POPENFILES
+)
+
+98 
+do_Ý’
+ = 1;
+
+100 
+do_þo£
+ = 1;
+
+102 
+DBREG_CHKPNT
+:
+
+103 
+DBREG_XCHKPNT
+:
+
+104 ià(
+	`DB_UNDO
+(
+Ý
+è|| o°=ð
+DB_TXN_OPENFILES
+ || o°=ð
+DB_TXN_POPENFILES
+)
+
+105 
+do_Ý’
+ = 1;
+
+108 
+»t
+ = 
+	`__db_unknown_·th
+(
+’v
+, "__dbreg_register_recover");
+
+109 
+out
+;
+
+112 ià(
+do_Ý’
+) {
+
+117 ià(
+Ý
+ =ð
+DB_TXN_OPENFILES
+ && 
+Ýcode
+ !ð
+DBREG_CHKPNT
+ && opcod!ð
+DBREG_XCHKPNT
+)
+
+118 
+	`f_£t
+(&
+dbÍ
+->
+æags
+, 
+DBLOG_FORCE_OPEN
+);
+
+125 
+»t
+ = 
+	`__db»g_Ý’_fže
+(
+
+126 
+’v
+, 
+Ý
+ =ð
+DB_TXN_ABORT
+ || o°=ð
+DB_TXN_POPENFILES
+ ? 
+¬gp
+->
+txÅ
+ : 
+NULL
+,‡rgp, 
+šfo
+);
+
+127 ià(
+»t
+ =ð
+DB_PAGE_NOTFOUND
+ && 
+¬gp
+->
+m‘a_pgno
+ !ð
+PGNO_BASE_MD
+)
+
+128 
+»t
+ = 
+ENOENT
+;
+
+129 ià(
+»t
+ =ð
+ENOENT
+ ||„‘ =ð
+EINVAL
+) {
+
+137 ià(
+	`DB_REDO
+(
+Ý
+è&& 
+¬gp
+->
+txÅ
+ !ð0 && 
+dbÍ
+->
+db’Œy
+[¬gp->
+fžeid
+].
+d–‘ed
+) {
+
+138 
+dbÍ
+->
+db’Œy
+[
+¬gp
+->
+fžeid
+].
+d–‘ed
+ = 0;
+
+139 
+»t
+ = 
+	`__db»g_Ý’_fže
+(
+’v
+, 
+NULL
+, 
+¬gp
+, 
+šfo
+);
+
+140 ià(
+»t
+ =ð
+DB_PAGE_NOTFOUND
+ && 
+¬gp
+->
+m‘a_pgno
+ !ð
+PGNO_BASE_MD
+)
+
+141 
+»t
+ = 
+ENOENT
+;
+
+158 ià(
+»t
+ =ð
+ENOENT
+ ||„‘ =ð
+EINVAL
+)
+
+159 
+»t
+ = 0;
+
+161 
+	`f_þ—r
+(&
+dbÍ
+->
+æags
+, 
+DBLOG_FORCE_OPEN
+);
+
+164 ià(
+do_þo£
+) {
+
+177 
+do_»m
+ = 0;
+
+178 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, dbÍ->mtx_db»g, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+179  
+DB_RUNRECOVERY
+;
+
+180 ià(
+¬gp
+->
+fžeid
+ < 
+dbÍ
+->
+db’Œy_út
+) {
+
+197 
+dbe
+ = &
+dbÍ
+->
+db’Œy
+[
+¬gp
+->
+fžeid
+];
+
+198 ià(
+dbe
+->
+dbp
+ =ð
+NULL
+ && !dbe->
+d–‘ed
+) {
+
+200 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+201  
+DB_RUNRECOVERY
+;
+
+202 
+dÚe
+;
+
+206 ià((
+dbp
+ = 
+dbe
+->dbpè!ð
+NULL
+) {
+
+217 
+do_»m
+ = (
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+è|| 
+	`f2_is£t
+(dbp, 
+DB2_AM_EXCL
+))
+
+218 ? 
+Ý
+ !ð
+DB_TXN_ABORT
+
+
+219 : 
+Ý
+ =ð
+DB_TXN_ABORT
+;
+
+220 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+221  
+DB_RUNRECOVERY
+;
+
+222 } ià(
+dbe
+->
+d–‘ed
+) {
+
+223 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+224  
+DB_RUNRECOVERY
+;
+
+225 ià((
+»t
+ = 
+	`__db»g_»m_db’Œy
+(
+dbÍ
+, 
+¬gp
+->
+fžeid
+)) != 0)
+
+226 
+out
+;
+
+229 dØ{ ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dbÍ->mtx_db»gè!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+248 ià(
+do_»m
+ && 
+dbp
+ !ð
+NULL
+) {
+
+249 ià(
+¬gp
+->
+id
+ !ð
+TXN_INVALID
+) {
+
+250 ià((
+»t
+ = 
+	`__db_txÆi¡_fšd
+(
+’v
+, 
+šfo
+, 
+¬gp
+->
+txÅ
+->
+txnid
+, &
+¡©us
+)) !=
+
+251 
+DB_NOTFOUND
+ &&
+
+252 
+»t
+ != 0)
+
+253 
+out
+;
+
+254 ià(
+»t
+ =ð
+DB_NOTFOUND
+ || 
+¡©us
+ !ð
+TXN_COMMIT
+)
+
+255 
+	`f_£t
+(&
+dbp
+->
+æags
+, 
+DB_AM_DISCARD
+);
+
+256 
+»t
+ = 0;
+
+259 ià(
+Ý
+ =ð
+DB_TXN_ABORT
+) {
+
+260 ià((
+t_»t
+ = 
+	`__db_»äesh
+(
+dbp
+, 
+NULL
+, 
+DB_NOSYNC
+, NULL, 0)è!ð0 && 
+»t
+ == 0)
+
+261 
+»t
+ = 
+t_»t
+;
+
+263 ià((
+t_»t
+ = 
+	`__db_þo£
+(
+dbp
+, 
+NULL
+, 
+DB_NOSYNC
+)è!ð0 && 
+»t
+ == 0)
+
+264 
+»t
+ = 
+t_»t
+;
+
+268 
+dÚe
+:
+
+269 ià(
+»t
+ == 0)
+
+270 *
+l¢p
+ = 
+¬gp
+->
+´ev_l¢
+;
+
+271 
+out
+:
+
+272 ià(
+¬gp
+ !ð
+NULL
+)
+
+273 
+	`__os_ä“
+(
+¬gp
+);
+
+274  
+»t
+;
+
+275 
+	}
+}
+
+282 
+	$__db»g_Ý’_fže
+(
+ENV
+ *
+’v
+, 
+DB_TXN
+ *
+txn
+, 
+__db»g_»gi¡”_¬gs
+ *
+¬gp
+, *
+šfo
+)
+
+284 
+DB
+ *
+dbp
+;
+
+285 
+DB_ENTRY
+ *
+dbe
+;
+
+286 
+DB_LOG
+ *
+dbÍ
+;
+
+287 
+ušt32_t
+ 
+id
+, 
+Ýcode
+, 
+¡©us
+;
+
+288 
+»t
+;
+
+290 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+291 
+Ýcode
+ = 
+	`æd_is£t
+(
+¬gp
+->Ýcode, 
+DBREG_OP_MASK
+);
+
+298 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, dbÍ->mtx_db»g, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+299  
+DB_RUNRECOVERY
+;
+
+300 ià(
+¬gp
+->
+fžeid
+ !ð
+DB_LOGFILEID_INVALID
+ &&‡rgp->fžeid < 
+dbÍ
+->
+db’Œy_út
+)
+
+301 
+dbe
+ = &
+dbÍ
+->
+db’Œy
+[
+¬gp
+->
+fžeid
+];
+
+303 
+dbe
+ = 
+NULL
+;
+
+305 ià(
+dbe
+ !ð
+NULL
+) {
+
+306 ià(
+dbe
+->
+d–‘ed
+) {
+
+307 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+308  
+DB_RUNRECOVERY
+;
+
+309  
+ENOENT
+;
+
+327 ià((
+dbp
+ = 
+dbe
+->dbpè!ð
+NULL
+) {
+
+328 ià(
+Ýcode
+ =ð
+DBREG_REOPEN
+ || opcod=ð
+DBREG_XREOPEN
+ ||
+
+329 !
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_OPEN_CALLED
+è|| dbp->
+m‘a_pgno
+ !ð
+¬gp
+->meta_pgno ||
+
+330 
+¬gp
+->
+Çme
+.
+size
+ =ð0 || 
+	`memcmp
+(
+dbp
+->
+fžeid
+,‡rgp->
+uid
+.
+d©a
+, 
+DB_FILE_ID_LEN
+) != 0) {
+
+331 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+332  
+DB_RUNRECOVERY
+;
+
+333 ()
+	`__db»g_»voke_id
+(
+dbp
+, 0, 
+DB_LOGFILEID_INVALID
+);
+
+334 ià(
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+))
+
+335 ()
+	`__db_þo£
+(
+dbp
+, 
+NULL
+, 
+DB_NOSYNC
+);
+
+336 
+»Ý’
+;
+
+339 
+	`DB_ASSERT
+(
+’v
+, 
+dbe
+->
+dbp
+ == dbp);
+
+340 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+341  
+DB_RUNRECOVERY
+;
+
+348 ià(
+¬gp
+ !ð
+NULL
+ &&‡rgp->
+id
+ !ð
+TXN_INVALID
+ &&
+
+349 (
+»t
+ = 
+	`__db_txÆi¡_upd©e
+(
+’v
+, 
+šfo
+, 
+¬gp
+->
+id
+, 
+TXN_EXPECTED
+, 
+NULL
+, &
+¡©us
+, 1)) !=
+
+351  
+»t
+;
+
+356 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+357  
+DB_RUNRECOVERY
+;
+
+359 
+»Ý’
+:
+
+367 ià(
+¬gp
+->
+Çme
+.
+size
+ == 0) {
+
+368 ()
+	`__db»g_add_db’Œy
+(
+’v
+, 
+dbÍ
+, 
+NULL
+, 
+¬gp
+->
+fžeid
+);
+
+369  
+ENOENT
+;
+
+376 ià(
+txn
+ !ð
+NULL
+) {
+
+377 
+id
+ = 
+txn
+->
+txnid
+;
+
+378 
+	`mem£t
+(
+txn
+, 0, (
+DB_TXN
+));
+
+379 
+txn
+->
+txnid
+ = 
+id
+;
+
+380 
+txn
+->
+mg½
+ = 
+’v
+->
+’v_tx_hªdË
+;
+
+383  (
+	`__db»g_do_Ý’
+(
+’v
+, 
+txn
+, 
+dbÍ
+, 
+¬gp
+->
+uid
+.
+d©a
+,‡rgp->
+Çme
+.d©a,‡rgp->
+áy³
+,
+
+384 
+¬gp
+->
+fžeid
+,‡rgp->
+m‘a_pgno
+, 
+šfo
+,‡rgp->
+id
+, 
+Ýcode
+));
+
+385 
+	}
+}
+
+	@dbreg_stat.c
+
+9 
+	~"db_cÚfig.h
+"
+
+11 
+	~"db_št.h
+"
+
+12 
+	~"dbšc/db_·ge.h
+"
+
+13 
+	~"dbšc/db_am.h
+"
+
+14 
+	~"dbšc/txn.h
+"
+
+16 #ifdeà
+HAVE_STATISTICS
+
+
+17 
+__db»g_´št_®l
+(
+ENV
+ *, 
+ušt32_t
+);
+
+22 
+	$__db»g_¡©_´št
+(
+ENV
+ *
+’v
+, 
+ušt32_t
+ 
+æags
+)
+
+24 
+»t
+;
+
+26 ià(
+	`æags_is£t
+(
+æags
+, 
+DB_STAT_ALL
+è&& (
+»t
+ = 
+	`__db»g_´št_®l
+(
+’v
+, flags)) != 0)
+
+27  
+»t
+;
+
+30 
+	}
+}
+
+35 
+	$__db»g_´št_âame
+(
+ENV
+ *
+’v
+, 
+FNAME
+ *
+âp
+)
+
+37 cÚ¡ 
+FN
+ 
+â
+[] = {{
+DB_FNAME_DURABLE
+, "DB_FNAME_DURABLE"},
+
+38 {
+DB_FNAME_NOTLOGGED
+, "DB_FNAME_NOTLOGGED"},
+
+39 {
+DB_FNAME_CLOSED
+, "DB_FNAME_CLOSED"},
+
+40 {
+DB_FNAME_RECOVER
+, "DB_FNAME_RECOVER"},
+
+41 {0, 
+NULL
+}};
+
+43 
+	`__db_msg
+(
+’v
+, "%s", 
+	`DB_GLOBAL
+(
+gl_db_lše
+));
+
+44 
+	`__db_msg
+(
+’v
+, "DB handle FNAME contents:");
+
+45 
+	`STAT_LONG
+("log ID", 
+âp
+->
+id
+);
+
+46 
+	`STAT_ULONG
+("M‘¨pgno", 
+âp
+->
+m‘a_pgno
+);
+
+47 
+	`__db_´št_fžeid
+(
+’v
+, 
+âp
+->
+ufid
+, "\tFile ID");
+
+48 
+	`STAT_ULONG
+("ü—‹xn", 
+âp
+->
+ü—‹_txnid
+);
+
+49 
+	`STAT_ULONG
+("»fcouÁ", 
+âp
+->
+txn_»f
+);
+
+50 
+	`__db_´æags
+(
+’v
+, 
+NULL
+, 
+âp
+->
+æags
+, 
+â
+, NULL, "\tFlags");
+
+51 
+	}
+}
+
+56 
+	$__db»g_´št_®l
+(
+ENV
+ *
+’v
+, 
+ušt32_t
+ 
+æags
+)
+
+58 
+DB
+ *
+dbp
+;
+
+59 
+DB_LOG
+ *
+dbÍ
+;
+
+60 
+FNAME
+ *
+âp
+;
+
+61 
+LOG
+ *
+Í
+;
+
+62 
+št32_t
+ *
+¡ack
+;
+
+63 
+d–
+, 
+fœ¡
+;
+
+64 
+ušt32_t
+ 
+i
+;
+
+66 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+67 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+69 
+	`__db_msg
+(
+’v
+, "LOG FNAME†ist:");
+
+70 
+	`__mu‹x_´št_debug_sšgË
+(
+’v
+, "FžÇmmu‹x", 
+Í
+->
+mtx_fž–i¡
+, 
+æags
+);
+
+72 
+	`STAT_LONG
+("Fid max", 
+Í
+->
+fid_max
+);
+
+73 
+	`STAT_LONG
+("Log bufã¸size", 
+Í
+->
+bufãr_size
+);
+
+75 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+76  
+DB_RUNRECOVERY
+;
+
+77 
+fœ¡
+ = 1;
+
+78 
+	`SH_TAILQ_FOREACH
+(
+âp
+, &
+Í
+->
+fq
+, 
+q
+, 
+__âame
+)
+
+80 ià(
+fœ¡
+) {
+
+81 
+fœ¡
+ = 0;
+
+82 
+	`__db_msg
+(
+’v
+, "ID\tName\t\tType\tPgno\tPid\tTxnid\tFlags\tRef\tDBP-info");
+
+84 
+dbp
+ = 
+âp
+->
+id
+ >ð
+dbÍ
+->
+db’Œy_út
+ ? 
+NULL
+ : dbÍ->
+db’Œy
+[fnp->id].dbp;
+
+85 
+d–
+ = 
+âp
+->
+id
+ >ð
+dbÍ
+->
+db’Œy_út
+ ? 0 : dbÍ->
+db’Œy
+[âp->id].
+d–‘ed
+;
+
+86 
+	`__db_msg
+(
+
+87 
+’v
+, "%ld\t%-8s%s%-8s%s\t%lu\t%lu\t%lx\t%lx\t%lx\t%s", ()
+âp
+->
+id
+,
+
+88 
+âp
+->
+âame_off
+ =ð
+INVALID_ROFF
+ ? "" : (*)
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, fnp->fname_off),
+
+89 
+âp
+->
+dÇme_off
+ =ð
+INVALID_ROFF
+ ? "" : ":",
+
+90 
+âp
+->
+dÇme_off
+ =ð
+INVALID_ROFF
+ ? "" : (*)
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, fnp->dname_off),
+
+91 
+	`__db_dbty³_to_¡ršg
+(
+âp
+->
+s_ty³
+), (
+u_lÚg
+)âp->
+m‘a_pgno
+, (u_lÚg)âp->
+pid
+,
+
+92 (
+u_lÚg
+)
+âp
+->
+ü—‹_txnid
+, (u_lÚg)âp->
+æags
+, (u_lÚg)âp->
+txn_»f
+,
+
+93 
+dbp
+ =ð
+NULL
+ ? "No DBP" : "DBP");
+
+94 ià(
+dbp
+ !ð
+NULL
+)
+
+95 
+	`__db_msg
+(
+’v
+, " (%d %lx %lx)", 
+d–
+, 
+	`P_TO_ULONG
+(
+dbp
+),
+
+96 (
+u_lÚg
+)(
+dbp
+ =ð
+NULL
+ ? 0 : dbp->
+æags
+));
+
+98 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+99  
+DB_RUNRECOVERY
+;
+
+101 
+	`__db_msg
+(
+’v
+, "%s", 
+	`DB_GLOBAL
+(
+gl_db_lše
+));
+
+102 
+	`__db_msg
+(
+’v
+, "LOG„egion†ist of free IDs.");
+
+103 ià(
+Í
+->
+ä“_fid_¡ack
+ =ð
+INVALID_ROFF
+)
+
+104 
+	`__db_msg
+(
+’v
+, "Free id stack isƒmpty.");
+
+106 
+	`STAT_ULONG
+("F»id‡¼ay size", 
+Í
+->
+ä“_fids_®loûd
+);
+
+107 
+	`STAT_ULONG
+("Numb” oàid Úhä“ sck", 
+Í
+->
+ä“_fids
+);
+
+108 
+¡ack
+ = 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, 
+Í
+->
+ä“_fid_¡ack
+);
+
+109 
+i
+ = 0; i < 
+Í
+->
+ä“_fids
+; i++)
+
+110 
+	`STAT_LONG
+("fid", 
+¡ack
+[
+i
+]);
+
+114 
+	}
+}
+
+	@dbreg_util.c
+
+9 
+	~"db_cÚfig.h
+"
+
+11 
+	~"db_št.h
+"
+
+12 
+	~"dbšc/db_·ge.h
+"
+
+13 
+	~"dbšc/db_am.h
+"
+
+14 
+	~"dbšc/fÝ.h
+"
+
+15 
+	~"dbšc/mp.h
+"
+
+16 
+	~"dbšc/txn.h
+"
+
+18 
+__db»g_check_ma¡”
+(
+ENV
+ *, 
+ušt8_t
+ *, *);
+
+23 
+	$__db»g_add_db’Œy
+(
+ENV
+ *
+’v
+, 
+DB_LOG
+ *
+dbÍ
+, 
+DB
+ *
+dbp
+, 
+št32_t
+ 
+ndx
+)
+
+25 
+št32_t
+ 
+i
+;
+
+26 
+»t
+;
+
+28 
+»t
+ = 0;
+
+30 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, dbÍ->mtx_db»g, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+31  
+DB_RUNRECOVERY
+;
+
+38 ià(
+dbÍ
+->
+db’Œy_út
+ <ð
+ndx
+) {
+
+39 ià((
+»t
+ = 
+	`__os_»®loc
+(
+’v
+, (
+size_t
+)(
+ndx
+ + 
+DB_GROW_SIZE
+è* (
+DB_ENTRY
+),
+
+40 &
+dbÍ
+->
+db’Œy
+)) != 0)
+
+41 
+”r
+;
+
+44 
+i
+ = 
+dbÍ
+->
+db’Œy_út
+; i < 
+ndx
+ + 
+DB_GROW_SIZE
+; i++) {
+
+45 
+dbÍ
+->
+db’Œy
+[
+i
+].
+dbp
+ = 
+NULL
+;
+
+46 
+dbÍ
+->
+db’Œy
+[
+i
+].
+d–‘ed
+ = 0;
+
+48 
+dbÍ
+->
+db’Œy_út
+ = 
+i
+;
+
+51 
+	`DB_ASSERT
+(
+’v
+, 
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+dbp
+ =ð
+NULL
+);
+
+52 
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+d–‘ed
+ = 
+dbp
+ =ð
+NULL
+;
+
+53 
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+dbp
+ = dbp;
+
+55 
+”r
+:
+
+56 dØ{ ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dbÍ->mtx_db»gè!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+57  
+»t
+;
+
+58 
+	}
+}
+
+63 
+	$__db»g_»m_db’Œy
+(
+DB_LOG
+ *
+dbÍ
+, 
+št32_t
+ 
+ndx
+)
+
+65 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(dbÍ->
+’v
+, dbÍ->mtx_db»g, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+66  
+DB_RUNRECOVERY
+;
+
+67 ià(
+dbÍ
+->
+db’Œy_út
+ > 
+ndx
+) {
+
+68 
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+dbp
+ = 
+NULL
+;
+
+69 
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+d–‘ed
+ = 0;
+
+71 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(dbÍ->
+’v
+, dblp->mtx_dbreg) != 0)
+
+72  
+DB_RUNRECOVERY
+;
+
+75 
+	}
+}
+
+80 
+	$__db»g_log_fžes
+(
+ENV
+ *
+’v
+, 
+ušt32_t
+ 
+Ýcode
+)
+
+82 
+DBT
+ *
+db
+, 
+fid_dbt
+, 
+t
+;
+
+83 
+DB_LOG
+ *
+dbÍ
+;
+
+84 
+DB_LSN
+ 
+r_unu£d
+;
+
+85 
+FNAME
+ *
+âp
+;
+
+86 
+LOG
+ *
+Í
+;
+
+87 
+ušt32_t
+ 
+lÝcode
+;
+
+88 
+»t
+;
+
+90 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+91 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+93 
+»t
+ = 0;
+
+95 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+96  
+DB_RUNRECOVERY
+;
+
+98 
+	`SH_TAILQ_FOREACH
+(
+âp
+, &
+Í
+->
+fq
+, 
+q
+, 
+__âame
+)
+
+101 ià(
+âp
+->
+id
+ =ð
+DB_LOGFILEID_INVALID
+)
+
+103 ià(
+âp
+->
+âame_off
+ =ð
+INVALID_ROFF
+)
+
+104 
+db
+ = 
+NULL
+;
+
+106 
+	`mem£t
+(&
+t
+, 0, (t));
+
+107 
+t
+.
+d©a
+ = 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, 
+âp
+->
+âame_off
+);
+
+108 
+t
+.
+size
+ = (
+ušt32_t
+)
+	`¡¾’
+Ñ.
+d©a
+) + 1;
+
+109 
+db
+ = &
+t
+;
+
+111 
+	`mem£t
+(&
+fid_dbt
+, 0, (fid_dbt));
+
+112 
+fid_dbt
+.
+d©a
+ = 
+âp
+->
+ufid
+;
+
+113 
+fid_dbt
+.
+size
+ = 
+DB_FILE_ID_LEN
+;
+
+122 
+lÝcode
+ = 
+Ýcode
+;
+
+123 ià(
+Ýcode
+ =ð
+DBREG_CHKPNT
+ && 
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DBREG_EXCL
+))
+
+124 
+lÝcode
+ = 
+DBREG_XCHKPNT
+;
+
+125 ià((
+»t
+ = 
+	`__db»g_»gi¡”_log
+(
+’v
+, 
+NULL
+, &
+r_unu£d
+,
+
+126 
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_DURABLE
+è? 0 : 
+DB_LOG_NOT_DURABLE
+,
+
+127 
+lÝcode
+ | 
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_DBREG_MASK
+), 
+db
+, &
+fid_dbt
+,
+
+128 
+âp
+->
+id
+, fÅ->
+s_ty³
+, fÅ->
+m‘a_pgno
+, 
+TXN_INVALID
+)) != 0)
+
+132 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+133  
+DB_RUNRECOVERY
+;
+
+135  
+»t
+;
+
+136 
+	}
+}
+
+138 
+	$__db»g_log_nofžes
+(
+ENV
+ *
+’v
+)
+
+140 
+DB_LOG
+ *
+dbÍ
+;
+
+141 
+LOG
+ *
+Í
+;
+
+143 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+144 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+146  (
+	`SH_TAILQ_EMPTY
+(&
+Í
+->
+fq
+));
+
+147 
+	}
+}
+
+155 
+	$__db»g_þo£_fžes
+(
+ENV
+ *
+’v
+, 
+do_»¡Üed
+)
+
+157 
+DB
+ *
+dbp
+;
+
+158 
+DB_LOG
+ *
+dbÍ
+;
+
+159 
+»t
+, 
+t_»t
+;
+
+160 
+št32_t
+ 
+i
+;
+
+163 ià(!
+	`LOGGING_ON
+(
+’v
+))
+
+166 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+167 
+»t
+ = 0;
+
+169 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, dbÍ->mtx_db»g, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+170  
+DB_RUNRECOVERY
+;
+
+171 
+i
+ = 0; i < 
+dbÍ
+->
+db’Œy_út
+; i++) {
+
+180 ià((
+dbp
+ = 
+dbÍ
+->
+db’Œy
+[
+i
+].dbpè!ð
+NULL
+) {
+
+196 ià(
+do_»¡Üed
+ && !
+	`f_is£t
+((
+dbp
+->
+log_fž’ame
+)->
+æags
+, 
+DB_FNAME_RESTORED
+))
+
+198 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+199  
+DB_RUNRECOVERY
+;
+
+200 ià(
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+))
+
+201 
+t_»t
+ = 
+	`__db_þo£
+(
+dbp
+, 
+NULL
+, dbp->
+mpf
+ =ðNULL ? 
+DB_NOSYNC
+ : 0);
+
+203 
+t_»t
+ = 
+	`__db»g_»voke_id
+(
+dbp
+, 0, 
+DB_LOGFILEID_INVALID
+);
+
+204 ià(
+»t
+ == 0)
+
+205 
+»t
+ = 
+t_»t
+;
+
+206 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, dbÍ->mtx_db»g, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+207  
+DB_RUNRECOVERY
+;
+
+210 
+dbÍ
+->
+db’Œy
+[
+i
+].
+d–‘ed
+ = 0;
+
+211 
+dbÍ
+->
+db’Œy
+[
+i
+].
+dbp
+ = 
+NULL
+;
+
+213 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+214  
+DB_RUNRECOVERY
+;
+
+215  
+»t
+;
+
+216 
+	}
+}
+
+221 
+	$__db»g_þo£_fže
+(
+ENV
+ *
+’v
+, 
+FNAME
+ *
+âp
+)
+
+223 
+DB
+ *
+dbp
+;
+
+224 
+DB_LOG
+ *
+dbÍ
+;
+
+226 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+228 
+dbp
+ = 
+dbÍ
+->
+db’Œy
+[
+âp
+->
+id
+].dbp;
+
+229 ià(
+dbp
+ =ð
+NULL
+)
+
+231 
+	`DB_ASSERT
+(
+’v
+, 
+dbp
+->
+log_fž’ame
+ =ð
+âp
+);
+
+232 
+	`DB_ASSERT
+(
+’v
+, 
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+));
+
+233  (
+	`__db_þo£
+(
+dbp
+, 
+NULL
+, 
+DB_NOSYNC
+));
+
+234 
+	}
+}
+
+241 
+	$__db»g_m¬k_»¡Üed
+(
+ENV
+ *
+’v
+)
+
+243 
+DB_LOG
+ *
+dbÍ
+;
+
+244 
+FNAME
+ *
+âp
+;
+
+245 
+LOG
+ *
+Í
+;
+
+248 ià(!
+	`LOGGING_ON
+(
+’v
+))
+
+251 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+252 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+254 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+255  
+DB_RUNRECOVERY
+;
+
+256 
+	`SH_TAILQ_FOREACH
+(
+âp
+, &
+Í
+->
+fq
+, 
+q
+, 
+__âame
+)
+
+257 ià(
+âp
+->
+id
+ !ð
+DB_LOGFILEID_INVALID
+)
+
+258 
+	`f_£t
+(&
+âp
+->
+æags
+, 
+DB_FNAME_RESTORED
+);
+
+260 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+261  
+DB_RUNRECOVERY
+;
+
+263 
+	}
+}
+
+270 
+	$__db»g_šv®id©e_fžes
+(
+ENV
+ *
+’v
+, 
+do_»¡Üed
+)
+
+272 
+DB_LOG
+ *
+dbÍ
+;
+
+273 
+FNAME
+ *
+âp
+;
+
+274 
+LOG
+ *
+Í
+;
+
+275 
+»t
+;
+
+278 ià(!
+	`LOGGING_ON
+(
+’v
+))
+
+281 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+282 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+284 
+»t
+ = 0;
+
+285 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+286  
+DB_RUNRECOVERY
+;
+
+287 
+	`SH_TAILQ_FOREACH
+(
+âp
+, &
+Í
+->
+fq
+, 
+q
+, 
+__âame
+)
+
+294 ià(
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_RESTORED
+è&& !
+do_»¡Üed
+)
+
+296 ià(!
+	`f_is£t
+(
+âp
+->
+æags
+, 
+DB_FNAME_RESTORED
+è&& 
+do_»¡Üed
+)
+
+298 ià(
+âp
+->
+id
+ !ð
+DB_LOGFILEID_INVALID
+) {
+
+299 ià((
+»t
+ = 
+	`__db»g_log_þo£
+(
+’v
+, 
+âp
+, 
+NULL
+, 
+DBREG_RCLOSE
+)) != 0)
+
+300 
+”r
+;
+
+301 
+âp
+->
+Þd_id
+ = fÅ->
+id
+;
+
+302 
+âp
+->
+id
+ = 
+DB_LOGFILEID_INVALID
+;
+
+305 
+”r
+:
+
+306 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+307  
+»t
+;
+
+308 
+	}
+}
+
+313 
+	$__db»g_id_to_db
+(
+ENV
+ *
+’v
+, 
+DB_TXN
+ *
+txn
+, 
+DB
+ **
+dbµ
+, 
+št32_t
+ 
+ndx
+, 
+ŒyÝ’
+)
+
+315 
+DB_LOG
+ *
+dbÍ
+;
+
+316 
+FNAME
+ *
+âame
+;
+
+317 
+»t
+;
+
+318 *
+Çme
+;
+
+320 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+321 
+»t
+ = 0;
+
+323 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+, dbÍ->mtx_db»g, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+324  
+DB_RUNRECOVERY
+;
+
+340 ià(
+ndx
+ >ð
+dbÍ
+->
+db’Œy_út
+ ||
+
+341 (!
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+d–‘ed
+ && dbÍ->db’Œy[ndx].
+dbp
+ =ð
+NULL
+)) {
+
+342 ià(!
+ŒyÝ’
+ || 
+	`f_is£t
+(
+dbÍ
+->
+æags
+, 
+DBLOG_RECOVER
+)) {
+
+343 
+»t
+ = 
+ENOENT
+;
+
+344 
+”r
+;
+
+353 ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dblp->mtx_dbreg) != 0)
+
+354  
+DB_RUNRECOVERY
+;
+
+356 ià(
+	`__db»g_id_to_âame
+(
+dbÍ
+, 
+ndx
+, 0, &
+âame
+) != 0)
+
+363  
+ENOENT
+;
+
+372 
+Çme
+ = 
+âame
+->
+âame_off
+ =ð
+INVALID_ROFF
+ ? 
+NULL
+ : 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, fname->fname_off);
+
+382 ià((
+»t
+ = 
+	`__db»g_do_Ý’
+(
+
+383 
+’v
+, 
+txn
+, 
+dbÍ
+, 
+âame
+->
+ufid
+, 
+Çme
+, fÇme->
+s_ty³
+, 
+ndx
+, fÇme->
+m‘a_pgno
+, 
+NULL
+,
+
+384 
+TXN_INVALID
+, 
+	`f_is£t
+(
+âame
+->
+æags
+, 
+DB_FNAME_INMEM
+è? 
+DBREG_REOPEN
+ : 
+DBREG_OPEN
+)) != 0)
+
+385  
+»t
+;
+
+387 *
+dbµ
+ = 
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+dbp
+;
+
+388 ià(*
+dbµ
+ =ð
+NULL
+)
+
+389  
+DB_DELETED
+;
+
+401 ià(!
+	`f_is£t
+((*
+dbµ
+)->
+æags
+, 
+DB_AM_OPEN_CALLED
+)) {
+
+402 *
+dbµ
+ = 
+NULL
+;
+
+403  
+ENOENT
+;
+
+411 ià(
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+d–‘ed
+) {
+
+412 
+»t
+ = 
+DB_DELETED
+;
+
+413 
+”r
+;
+
+417 ià((*
+dbµ
+ = 
+dbÍ
+->
+db’Œy
+[
+ndx
+].
+dbp
+è=ð
+NULL
+)
+
+418 
+»t
+ = 
+ENOENT
+;
+
+419 ià(!
+	`f_is£t
+((*
+dbµ
+)->
+æags
+, 
+DB_AM_OPEN_CALLED
+)) {
+
+421 *
+dbµ
+ = 
+NULL
+;
+
+422 
+»t
+ = 
+ENOENT
+;
+
+433 ià((*
+dbµ
+)->
+mpf
+ !ð
+NULL
+ && (*dbµ)->mpf->
+må
+ != NULL)
+
+434 (*
+dbµ
+)->
+mpf
+->
+må
+->
+fže_wr™‹n
+ = 1;
+
+436 
+”r
+:
+
+437 dØ{ ià((
+dbÍ
+->
+mtx_db»g
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+, dbÍ->mtx_db»gè!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+438  
+»t
+;
+
+439 
+	}
+}
+
+445 
+	$__db»g_id_to_âame
+(
+DB_LOG
+ *
+dbÍ
+, 
+št32_t
+ 
+id
+, 
+have_lock
+, 
+FNAME
+ **
+âam•
+)
+
+447 
+ENV
+ *
+’v
+;
+
+448 
+FNAME
+ *
+âp
+;
+
+449 
+LOG
+ *
+Í
+;
+
+450 
+»t
+;
+
+452 
+’v
+ = 
+dbÍ
+->env;
+
+453 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+455 
+»t
+ = -1;
+
+457 ià(!
+have_lock
+)
+
+458 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+459 
+	`SH_TAILQ_FOREACH
+(
+âp
+, &
+Í
+->
+fq
+, 
+q
+, 
+__âame
+)
+
+460 ià(
+âp
+->
+id
+ == id) {
+
+461 *
+âam•
+ = 
+âp
+;
+
+462 
+»t
+ = 0;
+
+465 ià(!
+have_lock
+)
+
+466 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+468  
+»t
+;
+
+469 
+	}
+}
+
+474 
+	$__db»g_fid_to_âame
+(
+DB_LOG
+ *
+dbÍ
+, 
+ušt8_t
+ *
+fid
+, 
+have_lock
+, 
+FNAME
+ **
+âam•
+)
+
+476 
+ENV
+ *
+’v
+;
+
+477 
+FNAME
+ *
+âp
+;
+
+478 
+LOG
+ *
+Í
+;
+
+479 
+»t
+;
+
+481 
+’v
+ = 
+dbÍ
+->env;
+
+482 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+484 
+»t
+ = -1;
+
+486 ià(!
+have_lock
+)
+
+487 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+488 
+	`SH_TAILQ_FOREACH
+(
+âp
+, &
+Í
+->
+fq
+, 
+q
+, 
+__âame
+)
+
+489 ià(
+	`memcmp
+(
+âp
+->
+ufid
+, 
+fid
+, 
+DB_FILE_ID_LEN
+) == 0) {
+
+490 *
+âam•
+ = 
+âp
+;
+
+491 
+»t
+ = 0;
+
+494 ià(!
+have_lock
+)
+
+495 dØ{ ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_fž–i¡è!ð0è 
+DB_RUNRECOVERY
+; } 0);
+
+497  
+»t
+;
+
+498 
+	}
+}
+
+505 
+	$__db»g_g‘_Çme
+(
+ENV
+ *
+’v
+, 
+ušt8_t
+ *
+fid
+, **
+âam•
+, **
+dÇm•
+)
+
+507  (
+	`__db»g_g‘_Çme_locked
+(
+’v
+, 
+fid
+, 
+âam•
+, 
+dÇm•
+, 0));
+
+508 
+	}
+}
+
+527 
+	$__db»g_g‘_Çme_locked
+(
+ENV
+ *
+’v
+, 
+ušt8_t
+ *
+fid
+, **
+âam•
+, **
+dÇm•
+, 
+have_lock
+)
+
+529 
+DB_LOG
+ *
+dbÍ
+;
+
+530 
+FNAME
+ *
+âp
+;
+
+532 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+534 ià(
+dbÍ
+ !ð
+NULL
+ && 
+	`__db»g_fid_to_âame
+(dbÍ, 
+fid
+, 
+have_lock
+, &
+âp
+) == 0) {
+
+535 *
+âam•
+ = 
+âp
+->
+âame_off
+ =ð
+INVALID_ROFF
+ ? 
+NULL
+ : 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, fnp->fname_off);
+
+536 *
+dÇm•
+ = 
+âp
+->
+dÇme_off
+ =ð
+INVALID_ROFF
+ ? 
+NULL
+ : 
+	`R_ADDR
+(&
+dbÍ
+->
+»gšfo
+, fnp->dname_off);
+
+540 *
+âam•
+ = *
+dÇm•
+ = 
+NULL
+;
+
+542 
+	}
+}
+
+548 
+	$__db»g_do_Ý’
+(
+ENV
+ *
+’v
+, 
+DB_TXN
+ *
+txn
+, 
+DB_LOG
+ *
+Í
+, 
+ušt8_t
+ *
+uid
+, *
+Çme
+, 
+DBTYPE
+ 
+áy³
+,
+
+549 
+št32_t
+ 
+ndx
+, 
+db_pgno_t
+ 
+m‘a_pgno
+, *
+šfo
+, 
+ušt32_t
+ 
+id
+, ušt32_ˆ
+Ýcode
+)
+
+551 
+DB
+ *
+dbp
+;
+
+552 
+ušt32_t
+ 
+c¡©
+, 
+»t_¡©
+;
+
+553 
+»t
+, 
+t_»t
+, 
+Œy_šmem
+;
+
+554 *
+dÇme
+, *
+âame
+;
+
+556 
+c¡©
+ = 
+TXN_EXPECTED
+;
+
+557 
+âame
+ = 
+Çme
+;
+
+558 
+dÇme
+ = 
+NULL
+;
+
+559 
+Œy_šmem
+ = 0;
+
+561 
+»Œy_šmem
+:
+
+562 ià((
+»t
+ = 
+	`__db_ü—‹_š‹º®
+(&
+dbp
+, 
+Í
+->
+’v
+, 0)) != 0)
+
+563  
+»t
+;
+
+579 
+	`f_£t
+(&
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+);
+
+580 ià(
+m‘a_pgno
+ !ð
+PGNO_BASE_MD
+) {
+
+581 
+	`memýy
+(
+dbp
+->
+fžeid
+, 
+uid
+, 
+DB_FILE_ID_LEN
+);
+
+582 
+dbp
+->
+m‘a_pgno
+ = meta_pgno;
+
+585 ià(
+Ýcode
+ =ð
+DBREG_PREOPEN
+) {
+
+586 
+dbp
+->
+ty³
+ = 
+áy³
+;
+
+587 ià((
+»t
+ = 
+	`__db»g_£tup
+(
+dbp
+, 
+Çme
+, 
+NULL
+, 
+id
+)) != 0)
+
+588 
+”r
+;
+
+589 
+	`MAKE_INMEM
+(
+dbp
+);
+
+590 
+sk_Ý’
+;
+
+593 ià(
+Ýcode
+ =ð
+DBREG_REOPEN
+ || opcod=ð
+DBREG_XREOPEN
+ || 
+Œy_šmem
+) {
+
+594 
+	`MAKE_INMEM
+(
+dbp
+);
+
+595 
+âame
+ = 
+NULL
+;
+
+596 
+dÇme
+ = 
+Çme
+;
+
+599 ià(
+Ýcode
+ =ð
+DBREG_XOPEN
+ || opcod=ð
+DBREG_XCHKPNT
+ || opcod=ð
+DBREG_XREOPEN
+)
+
+600 
+	`f2_£t
+(
+dbp
+, 
+DB2_AM_EXCL
+ | 
+DB2_AM_INTEXCL
+);
+
+602 ià((
+»t
+ = 
+	`__db_Ý’
+(
+dbp
+, 
+NULL
+, 
+txn
+, 
+âame
+, 
+dÇme
+, 
+áy³
+, 
+DB_DURABLE_UNKNOWN
+ | 
+DB_ODDFILESIZE
+,
+
+603 
+DB_MODE_600
+, 
+m‘a_pgno
+)) == 0) {
+
+604 
+sk_Ý’
+:
+
+609 ià((
+m‘a_pgno
+ !ð
+PGNO_BASE_MD
+ && 
+	`__db»g_check_ma¡”
+(
+’v
+, 
+uid
+, 
+Çme
+) != 0) ||
+
+610 
+	`memcmp
+(
+uid
+, 
+dbp
+->
+fžeid
+, 
+DB_FILE_ID_LEN
+) != 0)
+
+611 
+c¡©
+ = 
+TXN_UNEXPECTED
+;
+
+613 
+c¡©
+ = 
+TXN_EXPECTED
+;
+
+616 ià((
+»t
+ = 
+	`__db»g_assign_id
+(
+dbp
+, 
+ndx
+, 0)) != 0)
+
+617 
+”r
+;
+
+625 ià(
+txn
+ !ð
+NULL
+ && (
+»t
+ = 
+	`__txn_»cÜd_âame
+(
+’v
+,xn, 
+dbp
+->
+log_fž’ame
+)) != 0)
+
+626 
+”r
+;
+
+627 --
+dbp
+->
+log_fž’ame
+->
+txn_»f
+;
+
+635 ià(
+id
+ !ð
+TXN_INVALID
+)
+
+636 
+»t
+ = 
+	`__db_txÆi¡_upd©e
+(
+’v
+, 
+šfo
+, 
+id
+, 
+c¡©
+, 
+NULL
+, &
+»t_¡©
+, 1);
+
+638 
+”r
+:
+
+639 ià(
+c¡©
+ =ð
+TXN_UNEXPECTED
+)
+
+640 
+nÙ_right
+;
+
+641  
+»t
+;
+
+642 } ià(
+»t
+ =ð
+ENOENT
+ ||„‘ =ð
+EINVAL
+) {
+
+667 ià(
+»t
+ =ð
+EINVAL
+)
+
+668 
+sk_šmem
+;
+
+669 ià(
+Œy_šmem
+ =ð0 && 
+Ýcode
+ !ð
+DBREG_PREOPEN
+ && opcod!ð
+DBREG_REOPEN
+ &&
+
+670 
+Ýcode
+ !ð
+DBREG_XREOPEN
+) {
+
+671 ià((
+»t
+ = 
+	`__db_þo£
+(
+dbp
+, 
+NULL
+, 
+DB_NOSYNC
+)) != 0)
+
+672  
+»t
+;
+
+673 
+Œy_šmem
+ = 1;
+
+674 
+»Œy_šmem
+;
+
+675 } ià(
+Œy_šmem
+ != 0)
+
+676 
+	`CLR_INMEM
+(
+dbp
+);
+
+678 
+sk_šmem
+:
+
+684 ià(
+id
+ !ð
+TXN_INVALID
+ &&
+
+685 (
+»t
+ = 
+	`__db_txÆi¡_upd©e
+(
+’v
+, 
+šfo
+, 
+id
+, 
+TXN_UNEXPECTED
+, 
+NULL
+, &
+»t_¡©
+, 1)) != 0)
+
+686 
+nÙ_right
+;
+
+696 ià(
+dbp
+->
+log_fž’ame
+ =ð
+NULL
+ && (
+»t
+ = 
+	`__db»g_£tup
+(dbp, 
+Çme
+, NULL, 
+id
+)) != 0)
+
+697  
+»t
+;
+
+698 
+»t
+ = 
+	`__db»g_assign_id
+(
+dbp
+, 
+ndx
+, 1);
+
+699  
+»t
+;
+
+701 
+nÙ_right
+:
+
+702 ià((
+t_»t
+ = 
+	`__db_þo£
+(
+dbp
+, 
+NULL
+, 
+DB_NOSYNC
+)) != 0)
+
+703  
+»t
+ =ð0 ? 
+t_»t
+ :„et;
+
+706 ià((
+t_»t
+ = 
+	`__db»g_add_db’Œy
+(
+’v
+, 
+Í
+, 
+NULL
+, 
+ndx
+)è!ð0 && 
+»t
+ == 0)
+
+707 
+»t
+ = 
+t_»t
+;
+
+708  
+»t
+;
+
+709 
+	}
+}
+
+711 
+	$__db»g_check_ma¡”
+(
+ENV
+ *
+’v
+, 
+ušt8_t
+ *
+uid
+, *
+Çme
+)
+
+713 
+DB
+ *
+dbp
+;
+
+714 
+»t
+;
+
+716 ià((
+»t
+ = 
+	`__db_ü—‹_š‹º®
+(&
+dbp
+, 
+’v
+, 0)) != 0)
+
+717  
+»t
+;
+
+718 
+	`f_£t
+(&
+dbp
+->
+æags
+, 
+DB_AM_RECOVER
+);
+
+719 
+»t
+ = 
+	`__db_Ý’
+(
+dbp
+, 
+NULL
+, NULL, 
+Çme
+, NULL, 
+DB_BTREE
+, 0, 
+DB_MODE_600
+, 
+PGNO_BASE_MD
+);
+
+721 ià(
+»t
+ =ð0 && 
+	`memcmp
+(
+uid
+, 
+dbp
+->
+fžeid
+, 
+DB_FILE_ID_LEN
+) != 0)
+
+722 
+»t
+ = 
+EINVAL
+;
+
+724 ()
+	`__db_þo£
+(
+dbp
+, 
+NULL
+, 0);
+
+725  
+»t
+;
+
+726 
+	}
+}
+
+743 
+	$__db»g_Ïzy_id
+(
+DB
+ *
+dbp
+)
+
+745 
+DB_LOG
+ *
+dbÍ
+;
+
+746 
+DB_TXN
+ *
+txn
+;
+
+747 
+ENV
+ *
+’v
+;
+
+748 
+FNAME
+ *
+âp
+;
+
+749 
+LOG
+ *
+Í
+;
+
+750 
+št32_t
+ 
+id
+;
+
+751 
+»t
+;
+
+753 
+’v
+ = 
+dbp
+->env;
+
+755 
+	`DB_ASSERT
+(
+’v
+, 
+	`IS_REP_MASTER
+Ónvè|| 
+	`f_is£t
+(
+dbp
+->
+æags
+, 
+DB_AM_NOT_DURABLE
+));
+
+757 
+’v
+ = 
+dbp
+->env;
+
+758 
+dbÍ
+ = 
+’v
+->
+’v_lg_hªdË
+;
+
+759 
+Í
+ = 
+dbÍ
+->
+»gšfo
+.
+´im¬y
+;
+
+760 
+âp
+ = 
+dbp
+->
+log_fž’ame
+;
+
+763 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_lock
+(
+’v
+,†p->mtx_fž–i¡, 
+__FILE__
+, 
+__LINE__
+) != 0)
+
+764  
+DB_RUNRECOVERY
+;
+
+765 ià(
+âp
+->
+id
+ !ð
+DB_LOGFILEID_INVALID
+) {
+
+766 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+767  
+DB_RUNRECOVERY
+;
+
+770 
+id
+ = 
+DB_LOGFILEID_INVALID
+;
+
+776 ià(
+âp
+->
+Þd_id
+ !ð
+DB_LOGFILEID_INVALID
+ &&
+
+777 (
+»t
+ = 
+	`__db»g_»voke_id
+(
+dbp
+, 1, 
+DB_LOGFILEID_INVALID
+)) != 0)
+
+778 
+”r
+;
+
+779 ià((
+»t
+ = 
+	`__txn_begš
+(
+’v
+, 
+NULL
+, NULL, &
+txn
+, 
+DB_IGNORE_LEASE
+)) != 0)
+
+780 
+”r
+;
+
+782 ià((
+»t
+ = 
+	`__db»g_g‘_id
+(
+dbp
+, 
+txn
+, &
+id
+)) != 0) {
+
+783 ()
+	`__txn_abÜt
+(
+txn
+);
+
+784 
+”r
+;
+
+787 ià((
+»t
+ = 
+	`__txn_comm™
+(
+txn
+, 
+DB_TXN_NOSYNC
+)) != 0)
+
+788 
+”r
+;
+
+800 
+âp
+->
+id
+ = id;
+
+801 
+”r
+:
+
+802 ià(
+»t
+ !ð0 && 
+id
+ !ð
+DB_LOGFILEID_INVALID
+)
+
+803 ()
+	`__db»g_»voke_id
+(
+dbp
+, 1, 
+id
+);
+
+804 ià((
+Í
+->
+mtx_fž–i¡
+è!ð
+MUTEX_INVALID
+ && 
+	`mu‹x_uÆock
+(
+’v
+,†p->mtx_filelist) != 0)
+
+805  
+DB_RUNRECOVERY
+;
+
+806  
+»t
+;
+
+807 
+	}
+}
+
+	@
+1
+.
+1
+/usr/include
+6
+73
+dbreg.c
+dbreg_auto.c
+dbreg_autop.c
+dbreg_rec.c
+dbreg_stat.c
+dbreg_util.c

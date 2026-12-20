@@ -14,6 +14,8 @@
 #ifndef _DB_REP_H_
 #define _DB_REP_H_
 
+#include "dbinc/db_repmgr_stat.h"
+
 #include "dbinc/db_lsn.h"
 
 #include "dbinc/db_env.h"
