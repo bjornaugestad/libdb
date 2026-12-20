@@ -321,8 +321,8 @@ done:
             __db_errx(env, Alloc_err, meta->pagesize);
             goto err;
         }
-        memset(&key, 0, sizeof(key));
-        memset(&data, 0, sizeof(data));
+        memset(&key, 0, sizeof key);
+        memset(&data, 0, sizeof data);
         data.data = part->data;
         data.ulen = meta->pagesize;
         data.flags = DB_DBT_USERMEM;

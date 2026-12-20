@@ -24,6 +24,38 @@
 #include "dbinc/db_page.h"
 #include "dbinc_auto/db_ext.h"
 
+/* This is the maximum number of tokens in a DB_CONFIG line. */
+#undef CFG_SLOTS
+#define CFG_SLOTS 10
+
+#undef CFG_GET_INT
+#define CFG_GET_INT(s, vp)                                                                         \
+    do {                                                                                           \
+        int __ret;                                                                                 \
+        if ((__ret = __db_getlong(env->env_dbenv, NULL, s, 0, INT_MAX, vp)) != 0)                      \
+            return __ret;                                                                        \
+    } while (0)
+#undef CFG_GET_LONG
+#define CFG_GET_LONG(s, vp)                                                                        \
+    do {                                                                                           \
+        int __ret;                                                                                 \
+        if ((__ret = __db_getlong(env->env_dbenv, NULL, s, 0, LONG_MAX, vp)) != 0)                     \
+            return __ret;                                                                        \
+    } while (0)
+#undef CFG_GET_UINT
+#define CFG_GET_UINT(s, vp)                                                                        \
+    do {                                                                                           \
+        int __ret;                                                                                 \
+        if ((__ret = __db_getulong(env->env_dbenv, NULL, s, 0, UINT_MAX, vp)) != 0)                    \
+            return __ret;                                                                        \
+    } while (0)
+#undef CFG_GET_UINT32
+#define CFG_GET_UINT32(s, vp)                                                                      \
+    do {                                                                                           \
+        if (__db_getulong(env->env_dbenv, NULL, s, 0, UINT32_MAX, vp) != 0)                            \
+            return EINVAL;                                                                       \
+    } while (0)
+
 /*
  * DB_CONFIG lines are processed primarily by interpreting the command
  * description tables initialized below.
@@ -237,85 +269,63 @@ static const FN config_set_verbose[] = {{DB_VERB_BACKUP, "db_verb_backup"},
                                         {DB_VERB_REPMGR_MISC, "db_verb_repmgr_misc"},
                                         {DB_VERB_WAITSFOR, "db_verb_waitsfor"},
                                         {0, NULL}};
-
-static int __config_parse(ENV *, char *, int);
-static int __config_scan(char *, char **, const CFG_DESC **);
-static int cmp_cfg_name(const void *, const void *element);
-
-/*
- *	Read the DB_CONFIG file.
+/* 
+ *	Bsearch comparison function for CFG_DESC.name, for looking up
+ *	the names of simple commmands.
  */
-int __env_read_db_config(ENV *env)
+static int cmp_cfg_name(const void *sought, const void *element)
 {
-    FILE *fp;
-    int lc, ret;
-    char *p, buf[256];
-
-    /* Parse the config file. */
-    p = NULL;
-    if ((ret = __db_appname(env, DB_APP_NONE, "DB_CONFIG", NULL, &p)) != 0)
-        return ret;
-    if (p == NULL)
-        fp = NULL;
-    else {
-        fp = fopen(p, "r");
-        free(p);
-    }
-
-    if (fp == NULL)
-        return 0;
-
-    for (lc = 1; fgets(buf, sizeof(buf), fp) != NULL; ++lc) {
-        if ((p = strchr(buf, '\n')) == NULL)
-            p = buf + strlen(buf);
-        if (p > buf && p[-1] == '\r')
-            --p;
-        *p = '\0';
-        for (p = buf; *p != '\0' && isspace((int)*p); ++p)
-            ;
-        if (*p == '\0' || *p == '#')
-            continue;
-
-        ret = __config_parse(env, p, lc);
-        if (ret != 0)
-            break;
-    }
-    (void)fclose(fp);
-
-    return ret;
+    return (strcmp((const char *)sought, ((const CFG_DESC *)element)->name));
 }
 
-#undef CFG_GET_INT
-#define CFG_GET_INT(s, vp)                                                                         \
-    do {                                                                                           \
-        int __ret;                                                                                 \
-        if ((__ret = __db_getlong(env->env_dbenv, NULL, s, 0, INT_MAX, vp)) != 0)                      \
-            return __ret;                                                                        \
-    } while (0)
-#undef CFG_GET_LONG
-#define CFG_GET_LONG(s, vp)                                                                        \
-    do {                                                                                           \
-        int __ret;                                                                                 \
-        if ((__ret = __db_getlong(env->env_dbenv, NULL, s, 0, LONG_MAX, vp)) != 0)                     \
-            return __ret;                                                                        \
-    } while (0)
-#undef CFG_GET_UINT
-#define CFG_GET_UINT(s, vp)                                                                        \
-    do {                                                                                           \
-        int __ret;                                                                                 \
-        if ((__ret = __db_getulong(env->env_dbenv, NULL, s, 0, UINT_MAX, vp)) != 0)                    \
-            return __ret;                                                                        \
-    } while (0)
-#undef CFG_GET_UINT32
-#define CFG_GET_UINT32(s, vp)                                                                      \
-    do {                                                                                           \
-        if (__db_getulong(env->env_dbenv, NULL, s, 0, UINT32_MAX, vp) != 0)                            \
-            return EINVAL;                                                                       \
-    } while (0)
 
-/* This is the maximum number of tokens in a DB_CONFIG line. */
-#undef CFG_SLOTS
-#define CFG_SLOTS 10
+/*
+ *      Split DB_CONFIG lines into fields. Usually each whitespace separated
+ *	field is scanned as a distinct argument. However, if the command is
+ *	recognized as one needing a single string value, then the rest of the
+ *	line is returned as the one argument. That supports strings which
+ *	contain whitespaces, such as some directory paths.
+ *
+ *	This returns the number of fields. It sets *descptr to the command
+ *	descriptor (if it is recognized), or NULL.
+ */
+static int __config_scan(char *input, char *argv[CFG_SLOTS], const CFG_DESC **descptr)
+{
+    int count;
+    char **ap;
+
+    size_t tablecount = sizeof(config_descs) / sizeof(config_descs[0]);
+    *descptr = NULL;
+    for (count = 0, ap = argv; (*ap = strsep(&input, " \t\n")) != NULL;) {
+        /* Empty tokens are adjacent whitespaces; skip them. */
+        if (**ap == '\0')
+            continue;
+        /* Accept a non-empty token as the next field. */
+        count++;
+        ap++;
+        /*
+         * If that was the first token, look it up in the simple command
+         * table. If it is there and takes a single string value, then
+         * return the remainder of the line (after skipping over any
+         * leading whitespaces) without splitting it further.
+         */
+        if (count == 1) {
+            *descptr =
+                bsearch(argv[0], config_descs, tablecount, sizeof(config_descs[0]), cmp_cfg_name);
+            if (*descptr != NULL && (*descptr)->type == CFG_STRING) {
+                count++;
+                while (isspace(*input))
+                    input++;
+                *ap++ = input;
+                break;
+            }
+        }
+        /* Stop scanning if the line has too many tokens. */
+        if (count >= CFG_SLOTS)
+            break;
+    }
+    return count;
+}
 
 /*
  *	Parse a single NAME VALUE pair.
@@ -638,60 +648,46 @@ format:
     __db_errx(env, DB_STR_A("1585", "unrecognized name-value pair: %s", "%s"), s);
     return EINVAL;
 }
-
-/* cmp_cfg_name --
- *	Bsearch comparison function for CFG_DESC.name, for looking up
- *	the names of simple commmands.
- */
-static int cmp_cfg_name(const void *sought, const void *element)
-{
-    return (strcmp((const char *)sought, ((const CFG_DESC *)element)->name));
-}
-
 /*
- *      Split DB_CONFIG lines into fields. Usually each whitespace separated
- *	field is scanned as a distinct argument. However, if the command is
- *	recognized as one needing a single string value, then the rest of the
- *	line is returned as the one argument. That supports strings which
- *	contain whitespaces, such as some directory paths.
- *
- *	This returns the number of fields. It sets *descptr to the command
- *	descriptor (if it is recognized), or NULL.
+ *	Read the DB_CONFIG file.
  */
-static int __config_scan(char *input, char *argv[CFG_SLOTS], const CFG_DESC **descptr)
+int __env_read_db_config(ENV *env)
 {
-    int count;
-    char **ap;
+    FILE *fp;
+    int lc, ret;
+    char *p, buf[256];
 
-    size_t tablecount = sizeof(config_descs) / sizeof(config_descs[0]);
-    *descptr = NULL;
-    for (count = 0, ap = argv; (*ap = strsep(&input, " \t\n")) != NULL;) {
-        /* Empty tokens are adjacent whitespaces; skip them. */
-        if (**ap == '\0')
+    /* Parse the config file. */
+    p = NULL;
+    if ((ret = __db_appname(env, DB_APP_NONE, "DB_CONFIG", NULL, &p)) != 0)
+        return ret;
+    if (p == NULL)
+        fp = NULL;
+    else {
+        fp = fopen(p, "r");
+        free(p);
+    }
+
+    if (fp == NULL)
+        return 0;
+
+    for (lc = 1; fgets(buf, sizeof(buf), fp) != NULL; ++lc) {
+        if ((p = strchr(buf, '\n')) == NULL)
+            p = buf + strlen(buf);
+        if (p > buf && p[-1] == '\r')
+            --p;
+        *p = '\0';
+        for (p = buf; *p != '\0' && isspace((int)*p); ++p)
+            ;
+        if (*p == '\0' || *p == '#')
             continue;
-        /* Accept a non-empty token as the next field. */
-        count++;
-        ap++;
-        /*
-         * If that was the first token, look it up in the simple command
-         * table. If it is there and takes a single string value, then
-         * return the remainder of the line (after skipping over any
-         * leading whitespaces) without splitting it further.
-         */
-        if (count == 1) {
-            *descptr =
-                bsearch(argv[0], config_descs, tablecount, sizeof(config_descs[0]), cmp_cfg_name);
-            if (*descptr != NULL && (*descptr)->type == CFG_STRING) {
-                count++;
-                while (isspace(*input))
-                    input++;
-                *ap++ = input;
-                break;
-            }
-        }
-        /* Stop scanning if the line has too many tokens. */
-        if (count >= CFG_SLOTS)
+
+        ret = __config_parse(env, p, lc);
+        if (ret != 0)
             break;
     }
-    return count;
+    (void)fclose(fp);
+
+    return ret;
 }
+

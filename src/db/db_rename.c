@@ -207,7 +207,8 @@ int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
     const char *newname, uint32_t flags)
 {
     int ret;
-    char *old, *real_name;
+    const char *old;
+    char *real_name;
 
     ENV *env = dbp->env;
     real_name = NULL;
@@ -233,13 +234,13 @@ int __db_rename_int(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, const char 
      * Find the real name of the file.
      */
     if (f_isset(dbp->flags, DB_AM_INMEM)) {
-        old = (char *)subdb;
+        old = subdb;
         real_name = (char *)subdb;
     } else {
         ret = __db_appname(env, DB_APP_DATA, name, &dbp->dirname, &real_name);
         if (ret != 0)
             goto err;
-        old = (char *)name;
+        old = name;
     }
     DB_ASSERT(env, old != NULL);
 

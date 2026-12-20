@@ -217,9 +217,9 @@ found:
 /*
  *	Put back a VRFY_PAGEINFO that we're done with.
  */
-int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
+int __db_vrfy_putpageinfo(ENV *env __attribute__((unused)), VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
 {
-    DBT key, data;
+    DBT key = { 0 }, data = { 0 };
     VRFY_PAGEINFO *p;
     int ret;
 
@@ -227,8 +227,6 @@ int __db_vrfy_putpageinfo(ENV *env, VRFY_DBINFO *vdp, VRFY_PAGEINFO *pip)
         return 0;
 
     struct db *pgdbp = vdp->pgdbp;
-    memset(&key, 0, sizeof(DBT));
-    memset(&data, 0, sizeof(DBT));
 
     key.data = &pip->pgno;
     key.size = sizeof(db_pgno_t);
