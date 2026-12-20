@@ -1,0 +1,34 @@
+BasedOnStyle: LLVM
+Language: Cpp
+
+ColumnLimit: 100
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+
+BreakBeforeBraces: Linux
+PointerAlignment: Right
+DerivePointerAlignment: false
+SpaceBeforeParens: ControlStatements
+
+IndentCaseLabels: false
+IndentGotoLabels: false
+IndentPPDirectives: None
+
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignConsecutiveMacros: None
+
+MaxEmptyLinesToKeep: 1
+ReflowComments: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+
+InsertBraces: false
+RemoveBracesLLVM: false
