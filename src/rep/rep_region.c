@@ -50,6 +50,7 @@ int __rep_open(ENV *env)
         memset(rep, 0, sizeof(*rep));
         atomic_init(&rep->rep_flags, 0);
         atomic_init(&rep->rep_master_id, DB_EID_INVALID);
+        atomic_init(&rep->rep_gen, 0);
         rep_statistics_init(&rep->rep_stat);
 
         /*
@@ -494,9 +495,16 @@ static int __rep_gen_init(ENV *env, REP *rep)
          */
         if ((ret = __os_open(env, p, 0, DB_OSO_RDONLY, DB_MODE_600, &fhp)) != 0)
             goto err;
-        if ((ret = __os_read(env, fhp, &rep->rep_gen, sizeof(uint32_t), &cnt)) < 0 || cnt == 0)
+        uint32_t gen;
+        ret = __os_read(env, fhp, &gen, sizeof(gen), &cnt);
+        if (ret != 0)
             goto err1;
-        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in gen %lu", (unsigned long)rep->rep_gen));
+        if (cnt != sizeof(gen)) {
+            ret = EIO;
+            goto err1;
+        }
+        SET_GEN(gen);
+        RPRINT(env, (env, DB_VERB_REP_MISC, "Read in gen %lu", (unsigned long)gen));
 err1:
         (void)__os_closehandle(env, fhp);
     }

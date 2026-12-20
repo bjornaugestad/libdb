@@ -384,7 +384,7 @@ typedef struct __rep {       /* SHARED */
     uint32_t rep_version;        /* Current replication version. */
     uint32_t rep_egen;           /* Replication election generation. */
     uint32_t rep_spent_egen;     /* Egen satisfied by rep_elect call. */
-    uint32_t rep_gen;            /* Replication generation number. */
+    _Atomic uint32_t rep_gen;    /* Replication generation number. */
     uint32_t rep_mgen;           /* Master gen seen by client. */
     uint32_t rep_asites;         /* Space allocated for sites. */
     uint32_t rep_nsites;         /* Number of sites in group. */
@@ -578,9 +578,9 @@ _Static_assert(sizeof(_Atomic int) == sizeof(int),
 _Static_assert(_Alignof(_Atomic int) == _Alignof(int),
     "Replication master ID alignment mismatch");
 _Static_assert(sizeof(_Atomic uint32_t) == sizeof(uint32_t),
-    "Replication flags size mismatch");
+    "Replication uint32_t atomic size mismatch");
 _Static_assert(_Alignof(_Atomic uint32_t) == _Alignof(uint32_t),
-    "Replication flags alignment mismatch");
+    "Replication uint32_t atomic alignment mismatch");
 
 /* Information about a thread waiting in txn_applied(). */
 typedef enum {
