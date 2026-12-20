@@ -295,7 +295,7 @@ err:
     return ret;
 }
 
-void __lock_list_print(ENV *env, DB_MSGBUF *mbp, struct db_dbt *list)
+void __lock_list_print(ENV *env, struct db_msgbuf *mbp, struct db_dbt *list)
 {
     DB_LOCK_ILOCK *lock;
     db_pgno_t pgno;

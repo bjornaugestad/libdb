@@ -1,3 +1,4 @@
+#include "dbinc/db_msgbuf.h"
 #include <stdint.h>
 #include <time.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */
@@ -49,7 +50,7 @@ int __mutex_stat_pp(DB_ENV *, struct db_mutex_stat **, uint32_t);
 int __mutex_stat_print_pp(DB_ENV *, uint32_t);
 int __mutex_stat_print(ENV *, uint32_t);
 void __mutex_print_debug_single(ENV *, const char *, db_mutex_t, uint32_t);
-void __mutex_print_debug_stats(ENV *, DB_MSGBUF *, db_mutex_t, uint32_t);
+void __mutex_print_debug_stats(ENV *, struct db_msgbuf *, db_mutex_t, uint32_t);
 void __mutex_set_wait_info(ENV *, db_mutex_t, uintmax_t *, uintmax_t *);
 void __mutex_clear(ENV *, db_mutex_t);
 int __db_tas_mutex_init(ENV *, db_mutex_t, uint32_t);

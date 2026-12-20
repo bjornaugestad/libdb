@@ -5,14 +5,14 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-#include "dbinc/db_forwards.h"
+struct __env;
 
 /*
  * Structure used for callback message aggregation.
  *
  * Display values in XXX_stat_print calls.
  */
-struct __db_msgbuf {
+struct db_msgbuf {
     char *buf;			/* Heap allocated buffer. */
     char *cur;			/* Current end of message. */
     size_t len;			/* Allocated length of buffer. */
@@ -22,15 +22,15 @@ struct __db_msgbuf {
 extern "C" {
 #endif
 
-void db_msgbuf_init(DB_MSGBUF *mbp);
-void db_msgbuf_clear(DB_MSGBUF *mbp);
-void db_msgbuf_flush(const ENV *env, DB_MSGBUF *mbp);
-bool db_msgbuf_is_empty(const DB_MSGBUF *mbp);
-const char *db_msgbuf_get_buf(const DB_MSGBUF *mbp);
+void db_msgbuf_init(struct db_msgbuf *mbp);
+void db_msgbuf_clear(struct db_msgbuf *mbp);
+void db_msgbuf_flush(const struct __env *env, struct db_msgbuf *mbp);
+bool db_msgbuf_is_empty(const struct db_msgbuf *mbp);
+const char *db_msgbuf_get_buf(const struct db_msgbuf *mbp);
 
-void __db_msgadd(ENV *env, DB_MSGBUF *mbp, const char *fmt, ...)
+void __db_msgadd(struct __env *env, struct db_msgbuf *mbp, const char *fmt, ...)
     __attribute__((__format__(__printf__, 3, 4)));
-void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap);
+void __db_msgadd_ap(struct __env *env, struct db_msgbuf *mbp, const char *fmt, va_list ap);
 
 #if defined(__cplusplus)
 }

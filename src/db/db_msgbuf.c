@@ -16,20 +16,20 @@
 #include "db_int.h"
 #include "dbinc/db_msgbuf.h"
 
-void db_msgbuf_init(DB_MSGBUF *mbp)
+void db_msgbuf_init(struct db_msgbuf *mbp)
 {
     mbp->buf = NULL;
     mbp->cur = NULL;
     mbp->len = 0;
 }
 
-void db_msgbuf_clear(DB_MSGBUF *mbp)
+void db_msgbuf_clear(struct db_msgbuf *mbp)
 {
     free(mbp->buf);
     db_msgbuf_init(mbp);
 }
 
-void db_msgbuf_flush(const ENV *env, DB_MSGBUF *mbp)
+void db_msgbuf_flush(const struct __env *env, struct db_msgbuf *mbp)
 {
     if (mbp->buf != NULL) {
         if (!db_msgbuf_is_empty(mbp))
@@ -38,12 +38,12 @@ void db_msgbuf_flush(const ENV *env, DB_MSGBUF *mbp)
     }
 }
 
-bool db_msgbuf_is_empty(const DB_MSGBUF *mbp)
+bool db_msgbuf_is_empty(const struct db_msgbuf *mbp)
 {
     return mbp->cur == mbp->buf;
 }
 
-const char *db_msgbuf_get_buf(const DB_MSGBUF *mbp)
+const char *db_msgbuf_get_buf(const struct db_msgbuf *mbp)
 {
     return mbp->buf;
 }
@@ -52,7 +52,7 @@ const char *db_msgbuf_get_buf(const DB_MSGBUF *mbp)
  *	Aggregate a set of strings into a buffer for the callback API.
  */
 void
-__db_msgadd(ENV *env, DB_MSGBUF *mbp, const char *fmt, ...)
+__db_msgadd(struct __env *env, struct db_msgbuf *mbp, const char *fmt, ...)
 {
     va_list ap;
 
@@ -64,7 +64,7 @@ __db_msgadd(ENV *env, DB_MSGBUF *mbp, const char *fmt, ...)
 /*
  *	Aggregate a set of strings into a buffer for the callback API.
  */
-void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
+void __db_msgadd_ap(struct __env *env, struct db_msgbuf *mbp, const char *fmt, va_list ap)
 {
     size_t len, olen;
     char buf[2048]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
@@ -72,7 +72,7 @@ void __db_msgadd_ap(ENV *env, DB_MSGBUF *mbp, const char *fmt, va_list ap)
     len = (size_t)vsnprintf(buf, sizeof(buf), fmt, ap);
 
     /*
-     * There's a heap buffer in the ENV handle we use to aggregate the
+     * There's a heap buffer in the struct __env handle we use to aggregate the
      * message chunks.  We maintain a pointer to the buffer, the next slot
      * to be filled in in the buffer, and a total buffer length.
      */

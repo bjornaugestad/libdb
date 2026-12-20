@@ -573,7 +573,7 @@ static int __memp_print_hash(ENV *env, DB_MPOOL *dbmp, REGINFO *reginfo, roff_t 
 {
     BH *bhp, *vbhp;
     DB_MPOOL_HASH *hp;
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     uint32_t bucket;
 
     MPOOL *c_mp = reginfo->primary;
@@ -627,7 +627,7 @@ static void __memp_print_bh(ENV *env, DB_MPOOL *dbmp, const char *prefix, BH *bh
                             {BH_EXCLUSIVE, "exclusive"},  {BH_FREED, "freed"},
                             {BH_FROZEN, "frozen"},        {BH_TRASH, "trash"},
                             {BH_THAWED, "thawed"},        {0, NULL}};
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     int i;
 
     db_msgbuf_init(&mb);

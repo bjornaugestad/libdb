@@ -134,7 +134,7 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
 static int __repmgr_print_sites(ENV *env)
 {
     DB_REPMGR_SITE *list;
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     unsigned int count, i;
     int ret;
 

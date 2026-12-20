@@ -1,3 +1,4 @@
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_dbt.h"
 #include <stddef.h>
 #include <stdint.h>
@@ -43,7 +44,7 @@ int __lock_freelocker(DB_LOCKTAB *, DB_LOCKER *);
 int __lock_familyremove(DB_LOCKTAB *, DB_LOCKER *);
 int __lock_fix_list(ENV *, struct db_dbt *, uint32_t);
 int __lock_get_list(ENV *, DB_LOCKER *, uint32_t, db_lockmode_t, struct db_dbt *);
-void __lock_list_print(ENV *, DB_MSGBUF *, struct db_dbt *);
+void __lock_list_print(ENV *, struct db_msgbuf *, struct db_dbt *);
 int __lock_env_create(DB_ENV *);
 void __lock_env_destroy(DB_ENV *);
 int __lock_get_lk_conflicts(DB_ENV *, const uint8_t **, int *);
@@ -73,8 +74,8 @@ size_t __lock_region_size(ENV *, size_t);
 int __lock_stat_pp(DB_ENV *, struct db_lock_stat **, uint32_t);
 int __lock_stat_print_pp(DB_ENV *, uint32_t);
 int __lock_stat_print(ENV *, uint32_t);
-void __lock_printlock(DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int);
-void __lock_printlock_fl(DB_LOCKTAB *, DB_MSGBUF *mbp, struct __db_lock *, int, int);
+void __lock_printlock(DB_LOCKTAB *, struct db_msgbuf *mbp, struct __db_lock *, int);
+void __lock_printlock_fl(DB_LOCKTAB *, struct db_msgbuf *mbp, struct __db_lock *, int, int);
 int __lock_set_timeout(ENV *, DB_LOCKER *, db_timeout_t, uint32_t);
 int __lock_set_timeout_internal(ENV *, DB_LOCKER *, db_timeout_t, uint32_t);
 int __lock_inherit_timeout(ENV *, DB_LOCKER *, DB_LOCKER *);

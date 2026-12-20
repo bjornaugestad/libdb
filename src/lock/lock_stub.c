@@ -441,7 +441,7 @@ struct db_dbt *list;
 }
 
 void __lock_list_print(env, mbp, list) ENV *env;
-DB_MSGBUF *mbp;
+struct db_msgbuf *mbp;
 struct db_dbt *list;
 {
 }

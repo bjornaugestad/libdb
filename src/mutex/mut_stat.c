@@ -238,7 +238,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
         {DB_MUTEX_ALLOCATED, "alloc"},       {DB_MUTEX_LOCKED, "locked"},
         {DB_MUTEX_LOGICAL_LOCK, "logical"},  {DB_MUTEX_PROCESS_ONLY, "process-private"},
         {DB_MUTEX_SELF_BLOCK, "self-block"}, {0, NULL}};
-    DB_MSGBUF mb, *mbp;
+    struct db_msgbuf mb, *mbp;
     DB_MUTEX *mutexp;
     db_mutex_t i;
     void *chunk;
@@ -305,7 +305,7 @@ static int __mutex_print_all(ENV *env, uint32_t flags)
  */
 void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uint32_t flags)
 {
-    DB_MSGBUF mb, *mbp;
+    struct db_msgbuf mb, *mbp;
 
     db_msgbuf_init(&mb);
     mbp = &mb;
@@ -321,7 +321,7 @@ void __mutex_print_debug_single(ENV *env, const char *tag, db_mutex_t mutex, uin
  *	Print mutex internal debugging statistics, that is, the statistics
  *	in the [] square brackets.
  */
-void __mutex_print_debug_stats(ENV *env, DB_MSGBUF *mbp, db_mutex_t mutex, uint32_t flags)
+void __mutex_print_debug_stats(ENV *env, struct db_msgbuf *mbp, db_mutex_t mutex, uint32_t flags)
 {
     DB_ENV *dbenv;
     DB_MUTEX *mutexp;

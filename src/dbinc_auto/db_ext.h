@@ -1,3 +1,4 @@
+#include "dbinc/db_msgbuf.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include <stdio.h>
@@ -226,9 +227,9 @@ const FN *__db_get_flags_fn(void);
 int __db_prnpage(struct db *, DB_TXN *, db_pgno_t);
 int __db_prpage(struct db *, PAGE *, uint32_t);
 const char *__db_lockmode_to_string(db_lockmode_t);
-int __db_prpage_int(ENV *, DB_MSGBUF *, struct db *, char *, PAGE *, uint32_t, uint8_t *, uint32_t);
-void __db_prbytes(ENV *, DB_MSGBUF *, uint8_t *, uint32_t);
-void __db_prflags(ENV *, DB_MSGBUF *, uint32_t, const FN *, const char *, const char *);
+int __db_prpage_int(ENV *, struct db_msgbuf *, struct db *, char *, PAGE *, uint32_t, uint8_t *, uint32_t);
+void __db_prbytes(ENV *, struct db_msgbuf *, uint8_t *, uint32_t);
+void __db_prflags(ENV *, struct db_msgbuf *, uint32_t, const FN *, const char *, const char *);
 int __db_name_to_val(FN const *, char *);
 const char *__db_pagetype_to_string(uint32_t);
 int __db_dump_pp(struct db *, const char *, int (*)(void *, const void *), void *, int, int);
@@ -262,7 +263,7 @@ int __db_relink_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void
 int __db_merge_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __db_pgno_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 void __db_pglist_swap(uint32_t, void *);
-void __db_pglist_print(ENV *, DB_MSGBUF *, struct db_dbt *);
+void __db_pglist_print(ENV *, struct db_msgbuf *, struct db_dbt *);
 int __db_traverse_big(DBC *, db_pgno_t, int (*)(DBC *, PAGE *, void *, int *), void *);
 int __db_reclaim_callback(DBC *, PAGE *, void *, int *);
 int __db_truncate_callback(DBC *, PAGE *, void *, int *);

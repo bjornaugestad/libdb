@@ -31,7 +31,7 @@ int __log_print_record(ENV *env, struct db_dbt *recbuf, struct db_lsn *lsnp, cha
     DB_LOG_RECSPEC *sp, *np;
     DB_LOG *dblp;
     struct db_lsn prev_lsn;
-    DB_MSGBUF msgbuf;
+    struct db_msgbuf msgbuf;
     LOG *lp;
     PAGE *hdrstart, *hdrtmp;
     int32_t inttmp;

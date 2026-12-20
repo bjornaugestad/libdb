@@ -28,7 +28,7 @@ static int __txn_print_stats(ENV *, uint32_t);
 static int __txn_stat(ENV *, struct db_txn_stat **, uint32_t);
 static char *__txn_status(DB_TXN_ACTIVE *);
 static char *__txn_xa_status(DB_TXN_ACTIVE *);
-static void __txn_gid(ENV *, DB_MSGBUF *, DB_TXN_ACTIVE *);
+static void __txn_gid(ENV *, struct db_msgbuf *, DB_TXN_ACTIVE *);
 
 /*
  *	DB_ENV->txn_stat pre/post processing.
@@ -181,7 +181,7 @@ int __txn_stat_print(ENV *env, uint32_t flags)
 static int __txn_print_stats(ENV *env, uint32_t flags)
 {
     DB_ENV *dbenv;
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     DB_TXN_ACTIVE *txn;
     struct db_txn_stat *sp;
     uint32_t i;
@@ -356,7 +356,7 @@ static char *__txn_xa_status(DB_TXN_ACTIVE *txn)
     return "no xa state";
 }
 
-static void __txn_gid(ENV *env, DB_MSGBUF *mbp, DB_TXN_ACTIVE *txn)
+static void __txn_gid(ENV *env, struct db_msgbuf *mbp, DB_TXN_ACTIVE *txn)
 {
     uint32_t v, *xp;
     unsigned int i;

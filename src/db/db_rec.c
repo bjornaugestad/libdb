@@ -2848,7 +2848,7 @@ void __db_pglist_swap(uint32_t size, void *list)
 /*
  * print a list of freelist pages.
  */
-void __db_pglist_print(ENV *env, DB_MSGBUF *mbp, struct db_dbt *list)
+void __db_pglist_print(ENV *env, struct db_msgbuf *mbp, struct db_dbt *list)
 {
 
     uint32_t nelem = list->size / sizeof(db_pglist_t);

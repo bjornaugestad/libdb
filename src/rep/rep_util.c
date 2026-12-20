@@ -1897,7 +1897,7 @@ __rep_print(ENV *env, uint32_t verbose, const char *fmt, ...)
  */
 static int __rep_print_int(ENV *env, uint32_t verbose, const char *fmt, va_list ap)
 {
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     REP *rep;
     struct timespec ts;
     pid_t pid;

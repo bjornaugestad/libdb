@@ -7,7 +7,6 @@
  * Forward structure declarations, so we can declare pointers and
  * applications can get type checking.
  */
-struct __db_msgbuf;    typedef struct __db_msgbuf DB_MSGBUF;
 struct __db_env;	typedef struct __db_env DB_ENV;
 struct __channel;	typedef struct __channel CHANNEL;
 struct db;

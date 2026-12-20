@@ -245,7 +245,7 @@ static int __env_print_dbenv_all(ENV *env, uint32_t flags)
                              {DB_VERB_REPMGR_MISC, "DB_VERB_REPMGR_MISC"},
                              {DB_VERB_WAITSFOR, "DB_VERB_WAITSFOR"},
                              {0, NULL}};
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     char **p;
 
     DB_ENV *dbenv = env->env_dbenv;
@@ -589,7 +589,7 @@ void __db_print_fh(ENV *env, const char *tag, DB_FH *fh, uint32_t flags)
  */
 void __db_print_fileid(ENV *env, uint8_t *id, const char *suffix)
 {
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     int i;
 
     if (id == NULL) {
@@ -690,7 +690,7 @@ const char *__env_regenv_tag(ENV *env, db_mutex_t mutex, char *buf, size_t len)
  */
 void __db_dl_pct(ENV *env, const char *msg, unsigned long value, int pct, const char *tag)
 {
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
 
     db_msgbuf_init(&mb);
 
@@ -715,7 +715,7 @@ void __db_dl_pct(ENV *env, const char *msg, unsigned long value, int pct, const 
  */
 void __db_dlbytes(ENV *env, const char *msg, unsigned long gbytes, unsigned long mbytes, unsigned long bytes)
 {
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     const char *sep;
 
     db_msgbuf_init(&mb);

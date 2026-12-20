@@ -24,8 +24,8 @@
 #include "dbinc/db_am.h"
 
 #ifdef HAVE_STATISTICS
-static int __lock_dump_locker(ENV *, DB_MSGBUF *, DB_LOCKTAB *, DB_LOCKER *);
-static int __lock_dump_object(DB_LOCKTAB *, DB_MSGBUF *, DB_LOCKOBJ *, int);
+static int __lock_dump_locker(ENV *, struct db_msgbuf *, DB_LOCKTAB *, DB_LOCKER *);
+static int __lock_dump_object(DB_LOCKTAB *, struct db_msgbuf *, DB_LOCKOBJ *, int);
 static int __lock_print_all(ENV *, uint32_t);
 static int __lock_print_stats(ENV *, uint32_t);
 static void __lock_print_header(ENV *);
@@ -411,7 +411,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     DB_LOCKER *lip;
     DB_LOCKOBJ *op;
     DB_LOG *dblp;
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     LOG *lg;
     int fl_locked, i, j;
     uint32_t k;
@@ -497,7 +497,7 @@ static int __lock_print_all(ENV *env, uint32_t flags)
     return 0;
 }
 
-static int __lock_dump_locker(ENV *env, DB_MSGBUF *mbp, DB_LOCKTAB *lt, DB_LOCKER *lip)
+static int __lock_dump_locker(ENV *env, struct db_msgbuf *mbp, DB_LOCKTAB *lt, DB_LOCKER *lip)
 {
     DB_LOCKREGION *lrp;
     struct __db_lock *lp;
@@ -557,7 +557,7 @@ retry:
 
 static int __lock_dump_object(
     DB_LOCKTAB *lt,
-    DB_MSGBUF *mbp,
+    struct db_msgbuf *mbp,
     DB_LOCKOBJ *op,
     int fl_locked) /* Caller already holds mtx_filelist. */
 {
@@ -586,7 +586,7 @@ static void __lock_print_header(ENV *env)
 /*
  *	Print one lock.  Resolves the file name itself, taking mtx_filelist.
  */
-void __lock_printlock(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int ispgno)
+void __lock_printlock(DB_LOCKTAB *lt, struct db_msgbuf *mbp, struct __db_lock *lp, int ispgno)
 {
     __lock_printlock_fl(lt, mbp, lp, ispgno, 0);
 }
@@ -595,11 +595,11 @@ void __lock_printlock(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int 
  * Print a lock. The caller may already hold mtx_filelist, which must be
  * acquired before the object locks.
  */
-void __lock_printlock_fl(DB_LOCKTAB *lt, DB_MSGBUF *mbp, struct __db_lock *lp, int ispgno,
+void __lock_printlock_fl(DB_LOCKTAB *lt, struct db_msgbuf *mbp, struct __db_lock *lp, int ispgno,
     int fl_locked)
 {
     DB_LOCKOBJ *lockobj;
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     ENV *env;
     db_pgno_t pgno;
     uint32_t *fidp, type;

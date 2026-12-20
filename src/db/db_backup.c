@@ -299,7 +299,7 @@ static void save_error(const DB_ENV *dbenv, const char *prefix __attribute__((un
 static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *dir,
     const char *backup_dir, uint32_t flags)
 {
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     ENV *env;
     FILE *savefile;
     int fcnt, ret;

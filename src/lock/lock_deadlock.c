@@ -952,7 +952,7 @@ err:
 static void __dd_debug(ENV *env, locker_info *idmap, uint32_t *bitmap, uint32_t nlockers,
     uint32_t nalloc)
 {
-    DB_MSGBUF mb;
+    struct db_msgbuf mb;
     uint32_t i, j, *mymap;
 
     db_msgbuf_init(&mb);
