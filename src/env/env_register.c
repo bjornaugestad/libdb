@@ -431,7 +431,7 @@ add:
             return ret;
         if (nr == PID_LEN && !PID_ISEMPTY(buf))
             continue;
-        pos = (off_t)lcnt * PID_LEN;
+        off_t pos = (off_t)lcnt * PID_LEN;
         if (REGISTRY_LOCK(env, pos, 1) == 0) {
             if (fld_isset(dbenv->verbose, DB_VERB_REGISTER))
                 __db_msg(env,

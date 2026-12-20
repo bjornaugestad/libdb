@@ -1,3 +1,4 @@
+#include "dbinc/db_lsn.h"
 #ifndef DB_DISTAB_H
 #define DB_DISTAB_H
 

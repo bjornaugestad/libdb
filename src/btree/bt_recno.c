@@ -1,3 +1,4 @@
+#include "dbinc/db_lsn.h"
 #include <errno.h>
 #include <stdbool.h>
 #include <stdio.h>

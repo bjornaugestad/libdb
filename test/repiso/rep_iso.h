@@ -1,3 +1,4 @@
+#include "dbinc/db_lsn.h"
 #include <stdint.h>
 /*-
  * Copyright (c) 2026 libdb contributors.  All rights reserved.

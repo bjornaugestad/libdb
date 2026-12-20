@@ -1,3 +1,4 @@
+#include "dbinc/db_lsn.h"
 #ifndef DB_STAT_PRINT_H
 #define DB_STAT_PRINT_H
 

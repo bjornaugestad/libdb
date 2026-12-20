@@ -1,3 +1,4 @@
+#include "dbinc/db_lsn.h"
 /*-
  * See the file LICENSE for redistribution information.
  *
