@@ -37,10 +37,11 @@ struct report {
     int dbt_count;
     struct db_dbt dbt[MAX_SEGS];
 
-    int msg_count;
+    atomic_int msg_count;
     char *msg[MAX_MSGS];
 
-    int done, ret;
+    atomic_bool done;
+    int ret;
 };
 
 struct reports {
@@ -51,7 +52,8 @@ struct reports {
 
 struct env_info {
     struct report *rpt;
-    struct reports *rpts;
+    pthread_mutex_t msg_mutex;
+    _Atomic(struct reports *) rpts;
     struct channel_test_globals *g;
     atomic_bool startupdone;
     atomic_bool is_master;
@@ -122,16 +124,26 @@ static void myerrcall(const DB_ENV *dbenv, const char *errpfx,
     const char *msg)
 {
     (void)errpfx;
-    struct report *rpt = get_rpt(dbenv);
+    struct env_info *info = dbenv->app_private;
+    struct report *rpt = info->rpt;
 
-    if (rpt->msg_count >= MAX_MSGS)
+    if (pthread_mutex_lock(&info->msg_mutex) != 0)
+        abort();
+
+    int count = atomic_load(&rpt->msg_count);
+    if (count >= MAX_MSGS)
         abort();
 
     char *s = strdup(msg);
     if (s == NULL)
         abort();
 
-    rpt->msg[rpt->msg_count++] = s;
+    /* Publish the message before making the new count visible. */
+    rpt->msg[count] = s;
+    atomic_store(&rpt->msg_count, count + 1);
+
+    if (pthread_mutex_unlock(&info->msg_mutex) != 0)
+        abort();
 }
 
 static int fortify(DB_ENV *dbenv, struct channel_test_globals *g)
@@ -147,8 +159,16 @@ static int fortify(DB_ENV *dbenv, struct channel_test_globals *g)
         free(info);
         return ENOMEM;
     }
+    int ret = pthread_mutex_init(&info->msg_mutex, NULL);
+    if (ret != 0) {
+        free(rpt);
+        free(info);
+        return ret;
+    }
+    atomic_init(&rpt->msg_count, 0);
+    atomic_init(&rpt->done, false);
     info->rpt = rpt;
-    info->rpts = NULL;
+    atomic_init(&info->rpts, NULL);
     info->g = g;
     atomic_init(&info->startupdone, false);
     atomic_init(&info->is_master, false);
@@ -264,6 +284,7 @@ static void td(DB_ENV *dbenv)
     dbenv->close(dbenv, 0);
     if (info != NULL) {
         clear_rpt_int(info->rpt);
+        pthread_mutex_destroy(&info->msg_mutex);
         free(info->rpt);
         free(info);
     }
@@ -279,17 +300,21 @@ static void clear_rpt_int(struct report *rpt)
 
     for (i = 0; i < rpt->msg_count; i++)
         free(rpt->msg[i]);
-    rpt->msg_count = 0;
+    atomic_store(&rpt->msg_count, 0);
 
-    rpt->done = 0;
+    rpt->ret = 0;
+    atomic_store(&rpt->done, false);
 }
 
 static void clear_rpt(DB_ENV *dbenv)
 {
 
     struct env_info *info = dbenv->app_private;
-    struct report *rpt = info->rpt;
-    clear_rpt_int(rpt);
+    if (pthread_mutex_lock(&info->msg_mutex) != 0)
+        abort();
+    clear_rpt_int(info->rpt);
+    if (pthread_mutex_unlock(&info->msg_mutex) != 0)
+        abort();
 }
 
 static int env_done(void *ctx)
@@ -297,13 +322,13 @@ static int env_done(void *ctx)
     DB_ENV *dbenv = ctx;
     struct report *rpt = get_rpt(dbenv);
 
-    return rpt->done;
+    return atomic_load(&rpt->done);
 }
 
 static void await_done(DB_ENV *dbenv)
 {
-    await_condition(env_done, dbenv, 60);
-    assert(env_done(dbenv));
+    if (!await_condition(env_done, dbenv, 60))
+        abort();
 }
 
 static int has_msgs(void *ctx)
@@ -312,7 +337,7 @@ static int has_msgs(void *ctx)
     DB_ENV *dbenv = inf->dbenv;
     struct report *rpt = get_rpt(dbenv);
 
-    return rpt->msg_count == inf->count;
+    return atomic_load(&rpt->msg_count) == inf->count;
 }
 
 static struct report *get_rpt(const DB_ENV *dbenv)
@@ -470,7 +495,7 @@ int TestChannelFeature(CuTest *ct)
     /* Wait til dbenv2 has reported 1 msg. */
     info.dbenv = dbenv2;
     info.count = 1;
-    await_condition(has_msgs, &info, 60);
+    CuAssertTrue(ct, await_condition(has_msgs, &info, 60));
     rpt = get_rpt(dbenv2);
     CuAssertTrue(ct, rpt->msg_count == 1);
     CuAssertTrue(ct, mystrcmp(rpt->msg[0],
@@ -482,7 +507,7 @@ int TestChannelFeature(CuTest *ct)
     CuAssertTrue(ct, ret == DB_NOSERVER);
     if (resp.data != NULL)
         free(resp.data);
-    await_condition(has_msgs, &info, 60);
+    CuAssertTrue(ct, await_condition(has_msgs, &info, 60));
     CuAssertTrue(ct, rpt->msg_count == 1);
     CuAssertTrue(ct, mystrcmp(rpt->msg[0],
                               "No message dispatch call-back function has been configured") == 0);
@@ -496,6 +521,8 @@ int TestChannelFeature(CuTest *ct)
     if (resp.data != NULL)
         free(resp.data);
     await_done(dbenv2);
+    /* The replication layer reports a missing response after dispatch returns. */
+    CuAssertTrue(ct, await_condition(has_msgs, &info, 60));
     CuAssertTrue(ct, rpt->msg_count == 1);
     CuAssertTrue(ct, mystrcmp(rpt->msg[0], "Application failed to provide a response") == 0);
 
@@ -561,6 +588,7 @@ int TestChannelFeature(CuTest *ct)
     printf("9. send USERMEM request with DB_MULTIPLE\n");
     clear_rpt(dbenv2);
     CuAssertTrue(ct, (ret = ch->send_request(ch, rdbts, 2, &resp, 0, DB_MULTIPLE)) == 0);
+    await_done(dbenv2);
     pointer = db_multiple_init(&resp);
     db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, rpt->ret == 0);
@@ -667,6 +695,7 @@ int TestChannelFeature(CuTest *ct)
     printf("13. send-to-self request\n");
     clear_rpt(dbenv2);
     CuAssertTrue(ct, (ret = ch->send_request(ch, rdbts, 2, &resp, 0, DB_MULTIPLE)) == 0);
+    await_done(dbenv2);
     pointer = db_multiple_init(&resp);
     db_multiple_next(&pointer, &resp, &vp, &sz);
     CuAssertTrue(ct, rpt->ret == 0);
@@ -749,9 +778,13 @@ int TestChannelFeature(CuTest *ct)
     CuAssertTrue(ct, (ret = dbenv2->repmgr_channel(dbenv2, eid, &ch, 0)) == 0);
     rpt = get_rpt(dbenv3);
     clear_rpt(dbenv3);
-    ((struct env_info *)dbenv2->app_private)->rpts = &rpts;
     memset(&rpts, 0, sizeof(rpts));
+    for (size_t i = 0; i < sizeof rpts.rpt / sizeof rpts.rpt[0]; i++) {
+        atomic_init(&rpts.rpt[i].msg_count, 0);
+        atomic_init(&rpts.rpt[i].done, false);
+    }
     CuAssertIntEquals(ct, 0, pthread_mutex_init(&rpts.m, NULL));
+    atomic_store(&((struct env_info *)dbenv2->app_private)->rpts, &rpts);
     CuAssertTrue(ct, (ret = ch->send_msg(ch, rdbts, 1, 0)) == 0);
     await_done(dbenv3);
     CuAssertTrue(ct, rpt->ret == 0);
@@ -796,6 +829,7 @@ int TestChannelFeature(CuTest *ct)
     free(buffer);
 
     td(dbenv2);
+    pthread_mutex_destroy(&rpts.m);
     td(dbenv3);
 #else
     printf("TestChannelFeature is not supported by the build.\n");
@@ -806,9 +840,15 @@ int TestChannelFeature(CuTest *ct)
 static int two_done(void *ctx)
 {
     DB_ENV *dbenv = ctx;
-    struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
+    struct reports *rpts = atomic_load(&((struct env_info *)dbenv->app_private)->rpts);
 
-    return rpts->count == 2 && rpts->rpt[0].done && rpts->rpt[1].done;
+    if (pthread_mutex_lock(&rpts->m) != 0)
+        abort();
+    int count = rpts->count;
+    if (pthread_mutex_unlock(&rpts->m) != 0)
+        abort();
+    return count == 2 && atomic_load(&rpts->rpt[0].done) &&
+        atomic_load(&rpts->rpt[1].done);
 }
 
 /* return 1 ("true") for a match, 0 ("false") otherwise */
@@ -865,6 +905,8 @@ static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint
 {
     CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
+    if (atomic_load(&rpt->done))
+        abort();
     struct db_dbt answer, mult[3];
     char *p;
     size_t sz;
@@ -927,13 +969,15 @@ static void msg_disp(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint
         }
     }
     rpt->ret = ret;
-    rpt->done = 1;
+    atomic_store(&rpt->done, true);
 }
 
 static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint32_t nseg, uint32_t flags)
 {
     CuTest *ct;
     struct report *rpt = get_rpt(dbenv);
+    if (atomic_load(&rpt->done))
+        abort();
     struct db_dbt answer;
     const char *p;
     char buf[100];
@@ -961,13 +1005,15 @@ static void msg_disp2(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uin
         ret = ch->send_msg(ch, &answer, 1, 0);
     }
     rpt->ret = ret;
-    rpt->done = 1;
+    atomic_store(&rpt->done, true);
 }
 
 /* Test async replies to (async) messages. */
 static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint32_t nseg, uint32_t flags)
 {
     struct report *rpt = get_rpt(dbenv);
+    if (atomic_load(&rpt->done))
+        abort();
     struct db_dbt answer;
     size_t sz;
     uint32_t i;
@@ -1001,19 +1047,23 @@ static void msg_disp3(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uin
         ret = ch->send_msg(ch, &answer, 1, 0);
     }
     rpt->ret = ret;
-    rpt->done = 1;
+    atomic_store(&rpt->done, true);
 }
 static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), struct db_dbt *request, uint32_t nseg, uint32_t flags)
 {
-    struct reports *rpts = ((struct env_info *)dbenv->app_private)->rpts;
+    struct reports *rpts = atomic_load(&((struct env_info *)dbenv->app_private)->rpts);
     size_t sz;
     uint32_t i;
 
     CuTest *ct = ((struct env_info *)dbenv->app_private)->g->test;
     if (pthread_mutex_lock(&rpts->m) != 0)
         abort();
+    if (rpts->count >= 2)
+        abort();
     struct report *rpt = &rpts->rpt[rpts->count++];
     if (pthread_mutex_unlock(&rpts->m) != 0)
+        abort();
+    if (atomic_load(&rpt->done))
         abort();
 
     CuAssertTrue(ct, !(flags & DB_REPMGR_NEED_RESPONSE));
@@ -1027,12 +1077,14 @@ static void msg_disp4(DB_ENV *dbenv, DB_CHANNEL *ch __attribute__((unused)), str
         rpt->dbt_count++;
     }
 
-    rpt->done = 1;
+    atomic_store(&rpt->done, true);
 }
 
 static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uint32_t nseg, uint32_t flags __attribute__((unused)))
 {
     struct report *rpt = get_rpt(dbenv);
+    if (atomic_load(&rpt->done))
+        abort();
     struct db_dbt answer;
     uint8_t buf[100];
     int ret;
@@ -1052,7 +1104,7 @@ static void msg_disp5(DB_ENV *dbenv, DB_CHANNEL *ch, struct db_dbt *request, uin
     answer.size = (uint32_t)strlen(p) + 1;
     ret = ch->send_msg(ch, &answer, 1, 0);
 
-    rpt->done = 1;
+    atomic_store(&rpt->done, true);
 }
 
 static void test_data_init(struct db_dbt *dbt, char *data)
@@ -1103,6 +1155,7 @@ static void test_zeroes(
     printf("6. send zero-segment request\n");
     clear_rpt(dest);
     CuAssertTrue(ct, (ret = ch->send_request(ch, rdbts, 0, &resp, 0, 0)) == 0);
+    await_done(dest);
     CuAssertTrue(ct, rpt->dbt_count == 0);
     CuAssertTrue(ct, rpt->msg_count == 0);
     check_dbt_string(&resp, "this is the answer to the request");
