@@ -1647,8 +1647,7 @@ int __db_prfooter(void *handle, int (*callback)(void *, const void *))
  */
 int __db_pr_callback(void *handle, const void *str_arg)
 {
-
-    const char *str = (char *)str_arg;
+    const char *str = str_arg;
     FILE *f = (FILE *)handle;
 
     if (fprintf(f, "%s", str) != (int)strlen(str))
