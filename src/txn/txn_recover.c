@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_preplist.h"
 #include "dbinc/db_log_cursor.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
@@ -28,7 +29,7 @@
 /*
  *	ENV->txn_recover pre/post processing.
  */
-int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *retp, uint32_t flags)
+int __txn_recover_pp(DB_ENV *dbenv, struct db_preplist *preplist, long count, long *retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int ret;
@@ -57,7 +58,7 @@ int __txn_recover_pp(DB_ENV *dbenv, DB_PREPLIST *preplist, long count, long *ret
 /*
  *	ENV->txn_recover.
  */
-int __txn_recover(ENV *env, DB_PREPLIST *txns, long count, long *retp, uint32_t flags)
+int __txn_recover(ENV *env, struct db_preplist *txns, long count, long *retp, uint32_t flags)
 {
     /*
      * Public API to retrieve the list of prepared, but not yet committed
@@ -79,7 +80,7 @@ int __txn_recover(ENV *env, DB_PREPLIST *txns, long count, long *retp, uint32_t 
 int __txn_get_prepared(
     ENV *env,
     XID *xids,
-    DB_PREPLIST *txns,
+    struct db_preplist *txns,
     long count, /* This is long for XA compatibility. */
     long *retp,
     uint32_t flags)
@@ -92,7 +93,7 @@ int __txn_get_prepared(
 
     *retp = 0;
     lsn_set_max(&min);
-    DB_PREPLIST *prepp = txns;
+    struct db_preplist *prepp = txns;
     XID *xidp = xids;
     restored = ret = 0;
 

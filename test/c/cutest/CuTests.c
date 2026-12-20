@@ -259,7 +259,22 @@ static int RunDbSequenceTests(CuString *output)
     return count;
 }
 
+static int RunDbPreplistTests(CuString *output)
+{
+    CuSuite *suite = CuSuiteNew("TestDbPreplist", NULL, NULL);
+
+    SUITE_ADD_TEST(suite, TestPreplistRecover, NULL, TestDbPreplistTeardown);
+
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    int count = suite->failCount;
+    CuSuiteDelete(suite);
+    return count;
+}
+
 TestSuite g_suites[] = {
+    {"TestDbPreplist", RunDbPreplistTests},
     {"TestDbSequence", RunDbSequenceTests},
     {"TestDbSeqRecord", RunDbSeqRecordTests},
     {"TestDbLsn", RunDbLsnTests},

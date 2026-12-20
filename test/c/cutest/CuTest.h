@@ -231,6 +231,8 @@ int TestSeqRecordSwap(CuTest *ct);
 int TestDbSequenceTeardown(CuTest *ct);
 int TestSequenceReopen(CuTest *ct);
 int TestSequenceDescendingWrap(CuTest *ct);
+int TestDbPreplistTeardown(CuTest *ct);
+int TestPreplistRecover(CuTest *ct);
 int TestDbtInit(CuTest *ct);
 int TestDbtOwnership(CuTest *ct);
 int TestDbtBulkData(CuTest *ct);

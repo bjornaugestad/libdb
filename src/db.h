@@ -52,6 +52,7 @@
 #include "dbinc/db_log_stat.h"
 #include "dbinc/db_mpool_fstat.h"
 #include "dbinc/db_mpool_stat.h"
+#include "dbinc/db_preplist.h"
 #include "dbinc/db_queue_stat.h"
 #include "dbinc/db_rep_stat.h"
 #include "dbinc/db_repmgr_conn_err.h"
@@ -355,13 +356,6 @@ struct __db_txn {
     uint32_t	xa_thr_status;
 
     uint32_t	flags;
-};
-
-
-/* Structure used for the two-phase commit interface. */
-struct __db_preplist {
-    DB_TXN	*txn;
-    uint8_t gid[DB_GID_SIZE];
 };
 
 
@@ -1209,7 +1203,7 @@ struct __db_env {
     int  (*stat_print) (DB_ENV *, uint32_t);
     int  (*txn_begin) (DB_ENV *, DB_TXN *, DB_TXN **, uint32_t);
     int  (*txn_checkpoint) (DB_ENV *, uint32_t, uint32_t, uint32_t);
-    int  (*txn_recover) (DB_ENV *, DB_PREPLIST *, long, long *, uint32_t);
+    int  (*txn_recover) (DB_ENV *, struct db_preplist *, long, long *, uint32_t);
     int  (*txn_stat) (DB_ENV *, struct db_txn_stat **, uint32_t);
     int  (*txn_stat_print) (DB_ENV *, uint32_t);
     /* DB_ENV PUBLIC HANDLE LIST END */

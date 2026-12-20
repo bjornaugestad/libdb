@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_preplist.h"
 #include "dbinc/txn.h"
 #include "dbinc_auto/xa_ext.h"
 
@@ -254,7 +255,7 @@ static int __xa_thread_enter(ENV *env, DB_THREAD_INFO **ipp)
 static int __xa_txn_get_prepared(
     ENV *env,
     XID *xids,
-    DB_PREPLIST *txns,
+    struct db_preplist *txns,
     long count, /* This is long for XA compatibility. */
     long *retp,
     uint32_t flags)

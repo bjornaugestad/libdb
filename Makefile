@@ -15,7 +15,7 @@ PUBLIC_HEADERS := src/db.h $(addprefix src/dbinc/, \
 	db_forwards.h db_hash_stat.h db_heap_rid.h db_heap_stat.h db_key_range.h \
 	db_limits.h db_lock.h db_lock_hstat.h db_lock_ilock.h db_lock_pstat.h \
 	db_lock_stat.h db_lockreq.h db_log_cursor.h db_log_stat.h db_lsn.h \
-	db_mpool_fstat.h db_mpool_stat.h db_mutex.h db_queue_stat.h db_recops.h \
+	db_mpool_fstat.h db_mpool_stat.h db_mutex.h db_preplist.h db_queue_stat.h db_recops.h \
 	db_rep_stat.h db_repmgr_conn_err.h db_repmgr_site.h db_repmgr_stat.h \
 	db_seq_record.h db_sequence.h db_sequence_stat.h db_txn_active.h \
 	db_txn_stat.h db_txn_token.h \
@@ -239,6 +239,7 @@ OBJ = \
 	src/db/db_log_stat.o \
 	src/db/db_mpool_fstat.o \
 	src/db/db_mpool_stat.o \
+	src/db/db_preplist.o \
 	src/db/db_queue_stat.o \
 	src/db/db_rep_stat.o \
 	src/db/db_repmgr_conn_err.o \
@@ -467,6 +468,7 @@ TEST_OBJ = \
 	test/c/suites/TestDbLsn.o \
 	test/c/suites/TestDbSeqRecord.o \
 	test/c/suites/TestDbSequence.o \
+	test/c/suites/TestDbPreplist.o \
 	test/c/suites/TestDbDbt.o \
 	test/c/suites/TestDbHotBackup.o \
 	test/c/suites/TestDbTuner.o \

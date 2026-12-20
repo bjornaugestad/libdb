@@ -10,6 +10,7 @@
 #include "dbinc/db_lock.h"
 
 #include "dbinc/db_txn_stat.h"
+#include "dbinc/db_preplist.h"
 #include "dbinc/db_txn_token.h"
 
 #if defined(__cplusplus)
@@ -65,9 +66,9 @@ int __txn_restore_txn(ENV *, struct db_lsn *, __txn_prepare_args *);
 int __txn_recycle_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __txn_regop_42_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __txn_ckp_42_recover(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
-int __txn_recover_pp(DB_ENV *, DB_PREPLIST *, long, long *, uint32_t);
-int __txn_recover(ENV *, DB_PREPLIST *, long, long *, uint32_t);
-int __txn_get_prepared(ENV *, XID *, DB_PREPLIST *, long, long *, uint32_t);
+int __txn_recover_pp(DB_ENV *, struct db_preplist *, long, long *, uint32_t);
+int __txn_recover(ENV *, struct db_preplist *, long, long *, uint32_t);
+int __txn_get_prepared(ENV *, XID *, struct db_preplist *, long, long *, uint32_t);
 int __txn_openfiles(ENV *, DB_THREAD_INFO *, struct db_lsn *, int);
 int __txn_open(ENV *);
 int __txn_findlastckp(ENV *, struct db_lsn *, struct db_lsn *);

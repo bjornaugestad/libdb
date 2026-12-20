@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_preplist.h"
 #include "dbinc/db_log_cursor.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
@@ -1251,7 +1252,7 @@ static int __rep_abort_prepared(ENV *env)
 {
 #define PREPLISTSIZE 50
     DB_LOG *dblp;
-    DB_PREPLIST prep[PREPLISTSIZE], *p;
+    struct db_preplist prep[PREPLISTSIZE], *p;
     int ret;
     long count, i;
 

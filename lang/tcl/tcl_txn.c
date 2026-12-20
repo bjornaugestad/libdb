@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_preplist.h"
 #include "dbinc/db_txn_active.h"
 #include "dbinc/db_txn_stat.h"
 #include <tcl.h>
@@ -811,7 +812,7 @@ for (i = 0; i < count; i++) {						\
 }
 
     DBTCL_INFO *ip;
-    DB_PREPLIST prep[DBTCL_PREP], *p;
+    struct db_preplist prep[DBTCL_PREP], *p;
     Tcl_Obj *res;
     int result, ret;
     long count, i;

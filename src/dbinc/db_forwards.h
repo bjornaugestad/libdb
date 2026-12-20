@@ -21,7 +21,6 @@ struct __db_mpoolfile;	typedef struct __db_mpoolfile DB_MPOOLFILE;
 struct db_mutex_stat;
 struct __db_mutex_t;	typedef struct __db_mutex_t DB_MUTEX;
 struct __db_mutexmgr;	typedef struct __db_mutexmgr DB_MUTEXMGR;
-struct __db_preplist;	typedef struct __db_preplist DB_PREPLIST;
 struct __db_rep;	typedef struct __db_rep DB_REP;
 struct __db_site;	typedef struct __db_site DB_SITE;
 struct __db_thread_info;typedef struct __db_thread_info DB_THREAD_INFO;
