@@ -103,7 +103,7 @@ int __repmgr_setup_gmdb_op(ENV *, DB_THREAD_INFO *, DB_TXN **, uint32_t);
 int __repmgr_cleanup_gmdb_op(ENV *, int);
 int __repmgr_hold_master_role(ENV *, REPMGR_CONNECTION *);
 int __repmgr_rlse_master_role(ENV *);
-void __repmgr_set_sites(ENV *);
+int __repmgr_set_sites(ENV *);
 int __repmgr_connect(ENV *, repmgr_netaddr_t *, REPMGR_CONNECTION **, int *);
 int __repmgr_send(DB_ENV *, const struct db_dbt *, const struct db_dbt *, const struct db_lsn *, int, uint32_t);
 int __repmgr_sync_siteaddr(ENV *);

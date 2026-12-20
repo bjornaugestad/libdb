@@ -889,9 +889,11 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
     ret = __repmgr_set_membership(env, addr.host, addr.port, status);
-    if (ret != 0)
-        goto out;
-    __repmgr_set_sites(env);
+    if (ret != DB_RUNRECOVERY) {
+        t_ret = __repmgr_set_sites(env);
+        if (ret == 0 || t_ret == DB_RUNRECOVERY)
+            ret = t_ret;
+    }
 
 out:
     if (locked)
@@ -928,7 +930,6 @@ int __repmgr_update_membership(
     db_rep = env->env_rep_handle;
 
 retry:
-    txn = NULL;
     locked = FALSE;
     DB_ASSERT(env, db_rep->gmdb_busy);
     if ((ret = __repmgr_setup_gmdb_op(env, ip, NULL, 0)) != 0)
@@ -992,7 +993,9 @@ retry:
     ret = __repmgr_set_membership(env, addr.host, addr.port, pstatus);
     if (ret != 0)
         goto err;
-    __repmgr_set_sites(env);
+    ret = __repmgr_set_sites(env);
+    if (ret != 0)
+        goto rollback;
 
     /*
      * Hint to our send() function that we want to know the result of ack
@@ -1004,14 +1007,14 @@ retry:
     locked = FALSE;
 
     if ((ret = __txn_begin(env, ip, NULL, &txn, DB_IGNORE_LEASE)) != 0)
-        goto err;
+        goto rollback;
     marshal_site_data(env, pstatus, status_buf, &data_dbt);
     ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0);
     if (ret != 0)
-        goto err;
+        goto abort;
     ret = incr_gm_version(env, ip, txn);
     if (ret != 0)
-        goto err;
+        goto abort;
 
     /*
      * Add some information to the log for this txn.  This is an annotation,
@@ -1023,11 +1026,10 @@ retry:
     ret = __repmgr_member_log(env, txn, &lsn, 0, db_rep->membership_version, orig_status,
                                    pstatus, &logrec.host, logrec.port);
     if (ret != 0)
-        goto err;
+        goto abort;
     ret = __txn_commit(txn, 0);
-    txn = NULL;
     if (ret != 0)
-        goto err;
+        goto rollback;
 
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
@@ -1057,21 +1059,44 @@ retry:
     LOCK_MUTEX(db_rep->mutex);
     locked = TRUE;
     ret = __repmgr_set_membership(env, addr.host, addr.port, ult_status);
-    __repmgr_set_sites(env);
+    if (ret != DB_RUNRECOVERY) {
+        t_ret = __repmgr_set_sites(env);
+        if (ret == 0 || t_ret == DB_RUNRECOVERY)
+            ret = t_ret;
+    }
+    goto err;
+
+abort:
+    t_ret = __txn_abort(txn);
+    if (t_ret != 0) {
+        ret = t_ret;
+        goto err;
+    }
+
+rollback:
+    /*
+     * The first phase did not commit.  Restore the provisional membership
+     * and site count under the mutex.  A panic leaves the transaction state
+     * uncertain; do not attempt a normal rollback in that case.
+     */
+    if (ret == DB_RUNRECOVERY)
+        goto err;
+    if (!locked) {
+        LOCK_MUTEX(db_rep->mutex);
+        locked = TRUE;
+    }
+    t_ret = __repmgr_set_membership(env, addr.host, addr.port, orig_status);
+    if (t_ret == 0)
+        t_ret = __repmgr_set_sites(env);
+    if (t_ret != 0) {
+        UNLOCK_MUTEX(db_rep->mutex);
+        locked = FALSE;
+        ret = t_ret == DB_RUNRECOVERY ? t_ret : __env_panic(env, t_ret);
+    }
 
 err:
     if (locked)
         UNLOCK_MUTEX(db_rep->mutex);
-    if (txn != NULL) {
-        DB_ASSERT(env, ret != 0);
-        (void)__txn_abort(txn);
-        /*
-         * We've just aborted the txn which moved the site info from
-         * orig_status to something else, so restore that value now so
-         * that we keep in sync.
-         */
-        __repmgr_set_membership(env, addr.host, addr.port, orig_status);
-    }
     if ((t_ret = __repmgr_cleanup_gmdb_op(env, do_close)) != 0 && ret == 0)
         ret = t_ret;
     if (ret == DB_LOCK_DEADLOCK || ret == DB_LOCK_NOTGRANTED)
@@ -1116,7 +1141,11 @@ retry:
     /* Track modified membership status in our in-memory sites array. */
     LOCK_MUTEX(db_rep->mutex);
     ret = __repmgr_set_membership(env, addr.host, addr.port, new_status);
-    __repmgr_set_sites(env);
+    if (ret != DB_RUNRECOVERY) {
+        t_ret = __repmgr_set_sites(env);
+        if (ret == 0 || t_ret == DB_RUNRECOVERY)
+            ret = t_ret;
+    }
     UNLOCK_MUTEX(db_rep->mutex);
 
 err:
@@ -1163,7 +1192,8 @@ int __repmgr_set_gm_version(ENV *env, DB_THREAD_INFO *ip, DB_TXN *txn, uint32_t 
     dbt_init(&key.host, NULL, 0);
     key.port = 0;
     int ret = __repmgr_membership_key_marshal(env, &key, key_buf, sizeof(key_buf), &len);
-    DB_ASSERT(env, ret == 0);
+    if (ret != 0)
+        return ret;
     dbt_init(&key_dbt, key_buf, len);
 
     ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0);
@@ -1313,7 +1343,7 @@ int __repmgr_cleanup_gmdb_op(ENV *env, int do_close)
     ret = __rep_clear_apilockout(env);
 
     if (do_close && db_rep->gmdb != NULL) {
-        if ((t_ret = __db_close(db_rep->gmdb, NULL, DB_NOSYNC) != 0) && ret == 0)
+        if ((t_ret = __db_close(db_rep->gmdb, NULL, DB_NOSYNC)) != 0 && ret == 0)
             ret = t_ret;
         db_rep->gmdb = NULL;
     }
@@ -1458,7 +1488,7 @@ static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, struct db
 /*
  * Caller must hold mutex.
  */
-void __repmgr_set_sites(ENV *env)
+int __repmgr_set_sites(ENV *env)
 {
     uint32_t n;
     unsigned int i;
@@ -1469,7 +1499,5 @@ void __repmgr_set_sites(ENV *env)
         if (db_rep->sites[i].membership > 0)
             n++;
     }
-    int ret = __rep_set_nsites_int(env, n);
-    // TODO: Don't fvcking assert here. boa
-    DB_ASSERT(env, ret == 0);
+    return __rep_set_nsites_int(env, n);
 }

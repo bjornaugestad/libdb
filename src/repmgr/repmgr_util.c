@@ -1601,7 +1601,7 @@ int __repmgr_find_site(ENV *env, const char *host, unsigned int port, int *eidp)
  * accordingly.
  *
  *
- * Caller must host db_rep mutex, and be in env_enter context.
+ * Caller must hold db_rep mutex, and be in env_enter context.
  */
 int __repmgr_set_membership(ENV *env, const char *host, unsigned int port, uint32_t status)
 {
