@@ -870,14 +870,14 @@ int TestQueue(CuTest *ct)
 
     void *list;
     int fc, tc; /* tc is total count, fc is failed count */
-    int eval, i, t, result;
+    int eval, result;
 
     eval = 0;
-    for (t = 0; t < sizeof(qfns) / sizeof(qfns[0]); ++t) {
+    for (size_t t = 0; t < sizeof(qfns) / sizeof(qfns[0]); ++t) {
         fc = tc = 0;
         printf("TESTING: %s\n", qfns[t].name);
 
-        for (i = 0; i < sizeof(ops) / sizeof(ops[0]); i++) {
+        for (size_t i = 0; i < sizeof(ops) / sizeof(ops[0]); i++) {
             list = qfns[t].f_init(ops[i].init);
             result = qfns[t].f_verify(list, ops[i].init);
             if (result == 0) {
@@ -924,7 +924,7 @@ int TestQueue(CuTest *ct)
                 putchar('.');
             } else {
                 putchar('*'); /* * means failed after op */
-                printf("\ncase %d %s in %s init: \"%s\" desired: \"%s\" elem: \"%s\" insert: "
+                printf("\ncase %zu %s in %s init: \"%s\" desired: \"%s\" elem: \"%s\" insert: "
                        "\"%s\" got: %s - %s\n",
                        i, op_names[ops[i].op], qfns[t].name, ops[i].init, ops[i].final, ops[i].elem,
                        ops[i].insert, qfns[t].f_as_string(list), failure_reason_names[result]);
