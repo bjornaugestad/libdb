@@ -362,7 +362,8 @@ static int __bam_page(DBC *dbc, EPG *pp, EPG *cp)
      * up the tree badly, because we've violated the rule of always locking
      * down the tree, and never up.
      */
-    lp = malloc(dbp->pgsize * 2);
+    /* page_init does not initialize the entire page header. */
+    lp = calloc(2, dbp->pgsize);
     ret = lp == NULL ? ENOMEM : 0;
     if (ret != 0)
         goto err;
