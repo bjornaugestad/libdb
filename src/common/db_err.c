@@ -405,29 +405,27 @@ void __db_errcall(const DB_ENV *dbenv, int error, db_error_set_t error_set, cons
 void __db_errfile(const DB_ENV *dbenv, int error, db_error_set_t error_set, const char *fmt,
     va_list ap)
 {
-    FILE *fp;
-    int need_sep;
     char sysbuf[1024]; /* !!!: END OF THE STACK DON'T TRUST SPRINTF. */
 
-    fp = dbenv == NULL || dbenv->db_errfile == NULL ? stderr : dbenv->db_errfile;
-    need_sep = 0;
+    FILE *fp = dbenv == NULL || dbenv->db_errfile == NULL ? stderr : dbenv->db_errfile;
+    int need_sep = 0;
 
     if (dbenv != NULL && dbenv->db_errpfx != NULL) {
-        (void)fprintf(fp, "%s", dbenv->db_errpfx);
+        fprintf(fp, "%s", dbenv->db_errpfx);
         need_sep = 1;
     }
     if (fmt != NULL && fmt[0] != '\0') {
         if (need_sep)
-            (void)fprintf(fp, ": ");
+            fprintf(fp, ": ");
         need_sep = 1;
-        (void)vfprintf(fp, fmt, ap);
+        vfprintf(fp, fmt, ap);
     }
     if (error_set != DB_ERROR_NOT_SET)
-        (void)fprintf(fp, "%s%s", need_sep ? ": " : "",
+        fprintf(fp, "%s%s", need_sep ? ": " : "",
                       error_set == DB_ERROR_SET ? db_strerror(error)
                                                 : strerror_r(error, sysbuf, sizeof(sysbuf)));
-    (void)fprintf(fp, "\n");
-    (void)fflush(fp);
+    fprintf(fp, "\n");
+    fflush(fp);
 }
 
 /*
