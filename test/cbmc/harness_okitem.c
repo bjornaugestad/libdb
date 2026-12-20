@@ -1,3 +1,4 @@
+#include <assert.h>
 #include "dbinc/db_lsn.h"
 /*-
  * Copyright (c) 2026 libdb contributors.  All rights reserved.
@@ -205,12 +206,14 @@ static inline uint16_t p_overhead(const struct db *dbp)
          f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
 }
 
-static inline db_indx_t *p_inp(const struct db *dbp, PAGE *pg)
+static inline db_indx_t *p_inp(const struct db *dbp, void *pg)
 {
-    return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
+    void *offsets = (uint8_t *)pg + p_overhead(dbp);
+    assert((uintptr_t)offsets % sizeof(db_indx_t) == 0);
+    return (db_indx_t *)offsets;
 }
 
-static inline uint8_t *p_entry(const struct db *dbp, PAGE *pg, ptrdiff_t indx)
+static inline void *p_entry(const struct db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (uint8_t *)pg + p_inp(dbp, pg)[indx];
 }
@@ -298,7 +301,7 @@ uint32_t nondet_u32(void);
 
 void harness(void)
 {
-    static uint8_t page[PGSIZE];
+    static _Alignas(PAGE) uint8_t page[PGSIZE];
     struct db db;
     PAGE *h = (PAGE *)page;
     uint32_t indx = nondet_u32();

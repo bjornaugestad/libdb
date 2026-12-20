@@ -83,7 +83,7 @@ int __os_open(ENV *env, const char *name, uint32_t page_size __attribute__((unus
         return ret;
 
     /* Open the file. */
-        ret = __os_openhandle(env, name, oflags, mode, &fhp);
+    ret = __os_openhandle(env, name, oflags, mode, &fhp);
     if (ret != 0)
         return ret;
 

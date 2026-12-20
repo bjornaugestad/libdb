@@ -984,9 +984,9 @@ noprefix:
             return 0;
 
         /* Add a new record for the right page. */
-        dbt_set(&hdr, &ri, RINTERNAL_SIZE);
         ri.pgno = rchild->pgno;
         ri.nrecs = nrecs;
+        dbt_set(&hdr, &ri, RINTERNAL_SIZE);
         size = RINTERNAL_SIZE;
         data.size = 0;
         /*

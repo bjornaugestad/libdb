@@ -481,7 +481,7 @@ int __db_byteswap(struct db *dbp, db_pgno_t pg, PAGE *h, size_t pagesize, int pg
             if (pgin)
                 M_16_SWAP(inp[i]);
 
-            if (p_entry(dbp, h, i) >= pgend)
+            if (inp[i] >= pagesize)
                 continue;
 
             switch (HPAGE_TYPE(dbp, h, i)) {

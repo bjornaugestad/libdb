@@ -483,7 +483,7 @@ int __ham_insertpair(DBC *dbc, PAGE *p, db_indx_t *indxp, const struct db_dbt *k
         if (indx == 0)
             distance = dbp->pgsize - page_get_hf_offset(p);
         else
-            distance = (uint32_t)(p_entry(dbp, p, indx - 1) - offset);
+            distance = (uint32_t)(inp[indx - 1] - page_get_hf_offset(p));
         memmove(offset - increase, offset, distance);
 
         /* Shuffle the index array */

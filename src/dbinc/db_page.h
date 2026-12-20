@@ -1,4 +1,5 @@
 #include "dbinc/db_lsn.h"
+#include <assert.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -325,9 +326,14 @@ static inline uint16_t p_overhead(const struct db *dbp)
          f_isset(dbp->flags, DB_AM_CHKSUM) ? sizeof(PG_CHKSUM) : 0));
 }
 
-static inline db_indx_t *p_inp(const struct db *dbp, PAGE *pg)
+/* Both PAGE and HEAPPG have the same index-table layout. */
+static inline db_indx_t *p_inp(const struct db *dbp, void *pg)
 {
-    return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
+    void *offsets = (uint8_t *)pg + p_overhead(dbp);
+
+    /* The three header lengths are 26, 32 and 64 bytes. */
+    assert((uintptr_t)offsets % sizeof(db_indx_t) == 0);
+    return (db_indx_t *)offsets;
 }
 
 static inline uint8_t *p_iv(const struct db *dbp, PAGE *pg)
@@ -581,13 +587,12 @@ static inline void heap_page_init(HEAPPG *pg, uint32_t pg_size,
     pg->type = type;
 }
 
-/* Preserve the offset calculation used by p_inp/p_entry. */
 static inline db_indx_t *heap_page_offsettbl(const struct db *dbp, HEAPPG *pg)
 {
-    return (db_indx_t *)((uint8_t *)pg + p_overhead(dbp));
+    return p_inp(dbp, pg);
 }
 
-static inline uint8_t *heap_page_entry(const struct db *dbp, HEAPPG *pg,
+static inline void *heap_page_entry(const struct db *dbp, HEAPPG *pg,
     ptrdiff_t indx)
 {
     return (uint8_t *)pg + heap_page_offsettbl(dbp, pg)[indx];
@@ -796,8 +801,12 @@ static inline size_t p_freespace(const struct db *dbp, const PAGE *pg)
     return pg->hf_offset - loffset(dbp, pg);
 }
 
-/* Get a pointer to the bytes at a specific index. */
-static inline uint8_t *p_entry(const struct db *dbp, PAGE *pg, ptrdiff_t indx)
+/*
+ * Return the address of the item at indx.  Btree and heap items are
+ * placed on four-byte boundaries; hash items may be byte-aligned.
+ * The caller must know the item format before choosing a pointed-to type.
+ */
+static inline void *p_entry(const struct db *dbp, PAGE *pg, ptrdiff_t indx)
 {
     return (uint8_t *)pg + p_inp(dbp, pg)[indx];
 }
@@ -855,7 +864,7 @@ static inline uint32_t p_ovflspace(const struct db *dbp, uint32_t psize, const P
  * structures, there's a pair of macros.
  */
 #define HPAGE_PTYPE(p) (*(uint8_t *)(p))
-#define HPAGE_TYPE(dbp, pg, indx) (*p_entry(dbp, pg, indx))
+#define HPAGE_TYPE(dbp, pg, indx) HPAGE_PTYPE(p_entry(dbp, pg, indx))
 
 /*
  * The first and second types are H_KEYDATA and H_DUPLICATE, represented
@@ -911,8 +920,17 @@ typedef struct _hkeydata {
 #define H_NUMPAIRS(pg) (page_get_entries(pg) / 2)
 #define H_KEYINDEX(indx) (indx)
 #define H_DATAINDEX(indx) ((indx) + 1)
-#define H_PAIRKEY(dbp, pg, indx) p_entry(dbp, pg, H_KEYINDEX(indx))
-#define H_PAIRDATA(dbp, pg, indx) p_entry(dbp, pg, H_DATAINDEX(indx))
+/* Hash pairs retain their byte-oriented interface. */
+static inline uint8_t *H_PAIRKEY(const struct db *dbp, PAGE *pg, ptrdiff_t indx)
+{
+    return (uint8_t *)p_entry(dbp, pg, indx);
+}
+
+static inline uint8_t *H_PAIRDATA(const struct db *dbp, PAGE *pg, ptrdiff_t indx)
+{
+    return (uint8_t *)p_entry(dbp, pg, indx + 1);
+}
+
 #define H_PAIRSIZE(dbp, pg, psize, indx)                                                           \
     (LEN_HITEM(dbp, pg, psize, H_KEYINDEX(indx)) + LEN_HITEM(dbp, pg, psize, H_DATAINDEX(indx)))
 #define LEN_HDATA(dbp, p, psize, indx) LEN_HKEYDATA(dbp, p, psize, H_DATAINDEX(indx))

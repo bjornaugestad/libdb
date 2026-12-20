@@ -167,7 +167,7 @@ int __db_ret(DBC *dbc, PAGE *h, uint32_t indx, struct db_dbt *dbt, void **memp, 
         data = HKEYDATA_DATA(hk);
         break;
     case P_HEAP:
-        hdr = (HEAPHDR *)p_entry(dbp, h, indx);
+        hdr = p_entry(dbp, h, indx);
         if (f_isset(hdr->flags, (HEAP_RECSPLIT | HEAP_RECFIRST)))
             return (__heapc_gsplit(dbc, dbt, memp, memsize));
         len = hdr->size;

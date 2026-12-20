@@ -632,7 +632,7 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
     if (DBC_LOGGING(dbc)) {
         new_dbt.data = &od;
         new_dbt.size = HOFFDUP_SIZE;
-        HKEYDATA *hk = (HKEYDATA *)p_entry(dbp, pagep, ndx);
+        HKEYDATA *hk = p_entry(dbp, pagep, ndx);
         if (hk->type == H_KEYDATA || hk->type == H_DUPLICATE) {
             old_dbt.data = hk->data;
             old_dbt.size = LEN_HITEM(dbp, pagep, dbp->pgsize, ndx) - SSZA(HKEYDATA, data);

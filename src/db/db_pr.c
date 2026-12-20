@@ -671,8 +671,7 @@ int __db_prpage_int(ENV *env, struct db_msgbuf *mbp, struct db *dbp, char *lead,
     for (i = 0; i < max; i++) {
         if (page_get_type(h) == P_HEAP && inp[i] == 0)
             continue;
-        if ((uintptr_t)(p_entry(dbp, h, i) - (uint8_t *)h) < (uintptr_t)(p_overhead(dbp)) ||
-            (size_t)(p_entry(dbp, h, i) - (uint8_t *)h) >= pagesize) {
+        if (inp[i] < p_overhead(dbp) || inp[i] >= pagesize) {
             __db_msg(env, "ILLEGAL PAGE OFFSET: indx: %lu of %lu", (unsigned long)i, (unsigned long)inp[i]);
             ret = EINVAL;
             continue;

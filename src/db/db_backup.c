@@ -286,11 +286,13 @@ done:
     return ret;
 }
 
-static void save_error(const DB_ENV *dbenv, const char *prefix __attribute__((unused)),
-    const char *errstr)
+static void save_error(const DB_ENV *dbenv __attribute__((unused)),
+    const char *prefix __attribute__((unused)), const char *errstr)
 {
+    /* __os_strdup can report an allocation error through this callback. */
+    char *saved = strdup(errstr);
     free(DB_GLOBAL(gl_saved_errstr));
-    (void)__os_strdup(dbenv->env, errstr, &DB_GLOBAL(gl_saved_errstr));
+    DB_GLOBAL(gl_saved_errstr) = saved;
 }
 
 /*
@@ -398,6 +400,10 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         dbenv->db_errcall = savecall;
         dbenv->db_errfile = savefile;
 
+        /* The saved error belongs only to the file just processed. */
+        char *saved_errstr = DB_GLOBAL(gl_saved_errstr);
+        DB_GLOBAL(gl_saved_errstr) = NULL;
+
         /* The file might not be a database. */
         if (ret == ENOENT || ret == EINVAL) {
             if (fld_isset(dbenv->verbose, DB_VERB_BACKUP)) {
@@ -411,14 +417,11 @@ static int backup_read_data_dir(DB_ENV *dbenv, DB_THREAD_INFO *ip, const char *d
         } else if (fld_isset(dbenv->verbose, DB_VERB_BACKUP))
             db_msgbuf_flush(env, &mb);
 
-        if (ret != 0) {
-            if (DB_GLOBAL(gl_saved_errstr) != NULL) {
-                __db_errx(env, "%s", DB_GLOBAL(gl_saved_errstr));
-                free(DB_GLOBAL(gl_saved_errstr));
-                DB_GLOBAL(gl_saved_errstr) = NULL;
-            }
+        if (ret != 0 && saved_errstr != NULL)
+            __db_errx(env, "%s", saved_errstr);
+        free(saved_errstr);
+        if (ret != 0)
             break;
-        }
     }
 
     __os_dirfree(names, fcnt);

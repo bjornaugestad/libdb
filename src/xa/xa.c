@@ -596,7 +596,7 @@ static int __db_xa_end(XID *xid, int rmid, long arg_flags)
  */
 static void corrupted_env(ENV *env, int rmid)
 {
-    char *home;
+    char *home = NULL;
     ENV *env2;
 
     int ret = 0;
