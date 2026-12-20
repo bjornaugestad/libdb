@@ -855,6 +855,7 @@ int __bam_pinsert(DBC *dbc, EPG *parent, uint32_t split, PAGE *lchild, PAGE *rch
                     return ret;
             } else
                 bo.pgno = child_bo->pgno;
+            memset(&bi, 0, sizeof(bi));
             bi.len = BOVERFLOW_SIZE;
             b_tset(&(bi.type), B_OVERFLOW);
             bi.pgno = rchild->pgno;
@@ -1274,7 +1275,7 @@ int __bam_copy(struct db *dbp, PAGE *pp, PAGE *cp, uint32_t nxt, uint32_t stop)
         bi = get_binternal(dbp, pp, nxt);
         if (off == 0 && nxt != 0 && page_get_type(pp) == P_IBTREE) {
             internal.len = 0;
-            UMRW_SET(internal.unused);
+            internal.unused = 0;
             internal.type = B_KEYDATA;
             internal.pgno = bi->pgno;
             internal.nrecs = bi->nrecs;

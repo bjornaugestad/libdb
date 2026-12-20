@@ -136,9 +136,7 @@ int __log_archive(ENV *env, char ***listp, uint32_t flags)
         ret = __log_cursor(env, &logc);
         if (ret != 0)
             goto err;
-#ifdef UMRW
         lsn_set_zero(&stable_lsn);
-#endif
         ret = __logc_get(logc, &stable_lsn, &rec, DB_LAST);
         if ((t_ret = __logc_close(logc)) != 0 && ret == 0)
             ret = t_ret;

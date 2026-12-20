@@ -219,6 +219,7 @@ static int __repmgr_propose_version(ENV *env, REPMGR_CONNECTION *conn)
     versions.min = DB_REPMGR_MIN_VERSION;
     versions.max = DB_REPMGR_VERSION;
     __repmgr_version_proposal_marshal(env, &versions, p);
+    buf[rec_length - 1] = '\0';
 
     ret = __repmgr_send_v1_handshake(env, conn, buf, rec_length);
     free(buf);

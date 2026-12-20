@@ -1653,7 +1653,7 @@ int __bam_stkrel(DBC *dbc, uint32_t flags)
          * but are not logically ready to have the pages
          * visible.
          */
-        if (flags_isset(flags, STK_PGONLY))
+        if (flags_isset(flags, STK_PGONLY) || !lock_isset(&epg->lock))
             continue;
         if (flags_isset(flags, STK_NOLOCK) &&
             (epg->lock.mode == DB_LOCK_READ || atomic_read(&mpf->mfp->multiversion) == 0)) {

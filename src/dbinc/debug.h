@@ -41,17 +41,6 @@ extern "C" {
 
 
 /*
- * Purify and other run-time tools complain about uninitialized reads/writes
- * of structure fields whose only purpose is padding, as well as when heap
- * memory that was never initialized is written to disk.
- */
-#ifdef UMRW
-#define UMRW_SET(v) (v) = 0
-#else
-#define UMRW_SET(v) NOP_STATEMENT
-#endif
-
-/*
  * Errors are in one of two areas: a Berkeley struct db error, or a system-level
  * error.  We use db_strerror to translate the former and strerror_r to
  * translate the latter.

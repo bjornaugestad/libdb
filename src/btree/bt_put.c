@@ -246,9 +246,9 @@ static int __bam_ovput(DBC *dbc, uint32_t type, db_pgno_t pgno, PAGE *h, uint32_
 {
     BOVERFLOW bo;
 
-    UMRW_SET(bo.unused1);
+    bo.unused1 = 0;
     b_tset(&(bo.type), type);
-    UMRW_SET(bo.unused2);
+    bo.unused2 = 0;
 
     /*
      * If we're creating an overflow item, do so and acquire the page

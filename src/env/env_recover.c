@@ -202,9 +202,7 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_
      *
      * If we can't find any log records, we're kind of done.
      */
-#ifdef UMRW
     lsn_set_zero(&last_lsn);
-#endif
     memset(&data, 0, sizeof(data));
     /*
      * Pass #0

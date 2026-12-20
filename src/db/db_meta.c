@@ -1115,7 +1115,7 @@ int __db_lget(DBC *dbc, int action, db_pgno_t pgno, db_lockmode_t mode, uint32_t
         couple[0].obj = NULL;
         couple[0].lock = *lockp;
         couple[0].mode = DB_LOCK_WWRITE;
-        UMRW_SET(couple[0].timeout);
+        couple[0].timeout = 0;
         i++;
         /* FALLTHROUGH */
     case LCK_COUPLE:
@@ -1123,7 +1123,7 @@ do_couple:
         couple[i].op = has_timeout ? DB_LOCK_GET_TIMEOUT : DB_LOCK_GET;
         couple[i].obj = &dbc->lock_dbt;
         couple[i].mode = mode;
-        UMRW_SET(couple[i].timeout);
+        couple[i].timeout = 0;
         i++;
         if (has_timeout)
             couple[0].timeout = f_isset(dbc->flags, DBC_RECOVER) ? 0 : txn->lock_timeout;
@@ -1234,7 +1234,7 @@ int __db_lput(DBC *dbc, struct db_lock *lockp)
         couple[0].obj = NULL;
         couple[0].mode = DB_LOCK_WWRITE;
         couple[0].lock = *lockp;
-        UMRW_SET(couple[0].timeout);
+        couple[0].timeout = 0;
         couple[1].op = DB_LOCK_PUT;
         couple[1].lock = *lockp;
         ret = __lock_vec(env, dbc->locker, 0, couple, 2, &reqp);

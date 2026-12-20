@@ -275,9 +275,9 @@ int __ham_dup_convert(DBC *dbc)
     case H_OFFPAGE:
         /* Simple case, one key on page; move it to dup page. */
         memcpy(&ho, p_entry(dbp, hcp->common.page, H_DATAINDEX(hcp->common.indx)), HOFFPAGE_SIZE);
-        UMRW_SET(bo.unused1);
+        bo.unused1 = 0;
         b_tset(&(bo.type), ho.type);
-        UMRW_SET(bo.unused2);
+        bo.unused2 = 0;
         bo.pgno = ho.pgno;
         bo.tlen = ho.tlen;
         dbt.size = BOVERFLOW_SIZE;
@@ -623,9 +623,9 @@ static int __ham_move_offpage(DBC *dbc, PAGE *pagep, uint32_t ndx, db_pgno_t pgn
 
     struct db *dbp = dbc->dbp;
     od.type = H_OFFDUP;
-    UMRW_SET(od.unused[0]);
-    UMRW_SET(od.unused[1]);
-    UMRW_SET(od.unused[2]);
+    od.unused[0] = 0;
+    od.unused[1] = 0;
+    od.unused[2] = 0;
     od.pgno = pgno;
     int ret = 0;
 

@@ -2267,9 +2267,9 @@ int __ham_add_el(DBC *dbc, const struct db_dbt *key, const struct db_dbt *val, u
     f_clear(&hcp->flags, H_DELETED);
     if (is_keybig) {
         koff.type = H_OFFPAGE;
-        UMRW_SET(koff.unused[0]);
-        UMRW_SET(koff.unused[1]);
-        UMRW_SET(koff.unused[2]);
+        koff.unused[0] = 0;
+        koff.unused[1] = 0;
+        koff.unused[2] = 0;
         ret = __db_poff(dbc, key, &koff.pgno);
         if (ret != 0)
             return ret;
@@ -2285,9 +2285,9 @@ int __ham_add_el(DBC *dbc, const struct db_dbt *key, const struct db_dbt *val, u
 
     if (is_databig) {
         doff.type = H_OFFPAGE;
-        UMRW_SET(doff.unused[0]);
-        UMRW_SET(doff.unused[1]);
-        UMRW_SET(doff.unused[2]);
+        doff.unused[0] = 0;
+        doff.unused[1] = 0;
+        doff.unused[2] = 0;
         ret = __db_poff(dbc, val, &doff.pgno);
         if (ret != 0)
             return ret;
