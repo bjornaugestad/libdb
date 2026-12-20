@@ -287,7 +287,7 @@ static int __partition_setup_keys(DBC *dbc, DB_PARTITION *part, DBMETA *meta, ui
 
     if (flags_isset(flags, DB_CREATE) && have_keys == 0) {
         /* Insert the keys into the master database. */
-        for (int i = 0; i < part->nparts - 1; i++) {
+        for (uint32_t i = 0; i < part->nparts - 1; i++) {
             ret = __db_put(dbp, dbc->thread_info, dbc->txn, &part->keys[i], &data, 0);
             if (ret != 0)
                 goto err;

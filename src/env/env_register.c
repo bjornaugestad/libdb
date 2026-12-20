@@ -200,7 +200,7 @@ err:
  */
 static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
 {
-    off_t pos, dead;
+    off_t dead;
     size_t nr, nw;
     uint32_t mbytes, orig_flags;
     int need_recovery, ret, t_ret;
@@ -404,7 +404,7 @@ sig_proc:
             if ((ret = __os_read(env, dbenv->registry, buf, PID_LEN, &nr)) != 0)
                 return ret;
 
-            pos = (off_t)lcnt * PID_LEN;
+            off_t pos = (off_t)lcnt * PID_LEN;
             /* do not notify on dead process */
             if (pos != dead) {
                 pid = (pid_t)strtoul(buf, NULL, 10);
