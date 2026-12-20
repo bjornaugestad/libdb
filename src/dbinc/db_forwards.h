@@ -1,7 +1,6 @@
 #ifndef DB_FORWARDS_H
 #define DB_FORWARDS_H
 
-#include "dbinc/db_dbt.h"
 
 
 /*

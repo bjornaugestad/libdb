@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include <complex.h>
 #include <errno.h>
 #include <stdio.h>

@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include <stddef.h>
 #include <stdint.h>
 /* DO NOT EDIT: automatically built by dist/s_include. */

@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include <stdint.h>
 #include <time.h>
 /*-

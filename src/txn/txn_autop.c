@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 /* Do not edit: automatically built by gen_rec.awk. */
 

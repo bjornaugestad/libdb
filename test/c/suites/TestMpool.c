@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 /*-
  * See the file LICENSE for redistribution information.
  */

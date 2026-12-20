@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include <stdint.h>
 /* Do not edit: automatically built by gen_msg.awk. */

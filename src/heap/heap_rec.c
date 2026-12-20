@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include <stddef.h>
 #include <string.h>
 /*-

@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #ifndef _DB_ENV_H_
 #define _DB_ENV_H_
 

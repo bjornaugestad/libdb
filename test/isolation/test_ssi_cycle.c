@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include <time.h>
 /*-
  * Copyright (c) 2026 libdb contributors.  All rights reserved.

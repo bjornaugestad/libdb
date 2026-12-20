@@ -1,3 +1,4 @@
+#include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #ifndef _common_ext_h_
 #define _common_ext_h_
