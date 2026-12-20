@@ -1,12 +1,18 @@
-.clangd
 
 /.build/
-/x
-/.build/
+/.cache/
+.clangd
+/compile_commands.json
+/cscope.files
+/cscope.in.out
+/cscope.out
+/cscope.po.out
 /docs-build/
+/sint
+/sl
+/tags
+/TAGS
+/tsan.err
+/txn
 /x
 /z
-/txn
-/tsan.err
-/sl
-/sint
