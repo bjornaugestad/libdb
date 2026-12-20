@@ -34,6 +34,7 @@
 #include "dbinc/db_limits.h"
 #include "dbinc/db_errno.h"
 #include "dbinc/db_version.h"
+#include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
 
@@ -227,20 +228,6 @@ struct __db_lockreq {
 /*******************************************************
  * Logging.
  *******************************************************/
-
-/*
- * A DB_LSN has two parts, a fileid which identifies a specific file, and an
- * offset within that file.  The fileid is an unsigned 4-byte quantity that
- * uniquely identifies a file within the log directory -- currently a simple
- * counter inside the log.  The offset is also an unsigned 4-byte value.  The
- * log manager guarantees the offset is never more than 4 bytes by switching
- * to a new log file before the maximum length imposed by an unsigned 4-byte
- * offset is reached.
- */
-struct __db_lsn { /* SHARED */
-    uint32_t	file;		/* File ID. */
-    uint32_t	offset;		/* File offset. */
-};
 
 
 /*
@@ -2022,7 +2009,6 @@ int db_env_set_func_unlink (int (*)(const char *));
 int db_env_set_func_write (ssize_t (*)(int, const void *, size_t));
 int db_env_set_func_yield (int (*)(unsigned long, unsigned long));
 int db_env_create (DB_ENV **, uint32_t);
-int log_compare (const DB_LSN *, const DB_LSN *);
 int db_sequence_create (DB_SEQUENCE **, struct db *, uint32_t);
 
 void dblist_init(struct __dblist *head);

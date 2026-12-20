@@ -11,7 +11,7 @@
 /*-
  * test/pbt/pbt_log_compare.c
  *	Property-based tests for log_compare() (public API, db.h;
- *	src/log/log_compare.c).
+ *	src/db/db_lsn.c).
  *
  * Contract from the source comment:
  *	"Compare two LSN's; return 1, 0, -1 if first is >, == or < second."

@@ -1,6 +1,8 @@
 #ifndef DB_FORWARDS_H
 #define DB_FORWARDS_H
 
+#include "dbinc/db_lsn.h"
+
 /*
  * Forward structure declarations, so we can declare pointers and
  * applications can get type checking.
@@ -29,7 +31,6 @@ struct __db_locktab;	typedef struct __db_locktab DB_LOCKTAB;
 struct __db_log;	typedef struct __db_log DB_LOG;
 struct __db_log_cursor;	typedef struct __db_log_cursor DB_LOGC;
 struct db_log_stat;
-struct __db_lsn;	typedef struct __db_lsn DB_LSN;
 struct __db_mpool;	typedef struct __db_mpool DB_MPOOL;
 struct db_mpool_fstat;
 struct db_mpool_stat;
