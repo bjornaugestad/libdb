@@ -226,6 +226,8 @@ int TestCursorPartialPGet(CuTest *ct);
 int TestQueue(CuTest *ct);
 int TestLsnSentinels(CuTest *ct);
 int TestLsnOrder(CuTest *ct);
+int TestSeqRecordLayout(CuTest *ct);
+int TestSeqRecordSwap(CuTest *ct);
 int TestDbtInit(CuTest *ct);
 int TestDbtOwnership(CuTest *ct);
 int TestDbtBulkData(CuTest *ct);

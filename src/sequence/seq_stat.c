@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_seq_record.h"
 #include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -30,7 +31,7 @@ int __seq_stat(DB_SEQUENCE *seq, struct db_sequence_stat **spp, uint32_t flags)
 {
     struct db_dbt data;
     struct db_sequence_stat *sp;
-    DB_SEQ_RECORD record;
+    struct db_seq_record record;
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
 

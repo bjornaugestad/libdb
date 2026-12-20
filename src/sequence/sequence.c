@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_seq_record.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -32,30 +33,22 @@
  * Version 1 always stored things in native format so if we detect this we
  * upgrade on the fly and write the record back at open time.
  */
-#define SEQ_SWAP(rp)                                                                               \
-    do {                                                                                           \
-        M_32_SWAP((rp)->seq_version);                                                              \
-        M_32_SWAP((rp)->flags);                                                                    \
-        M_64_SWAP((rp)->seq_value);                                                                \
-        M_64_SWAP((rp)->seq_max);                                                                  \
-        M_64_SWAP((rp)->seq_min);                                                                  \
-    } while (0)
+static void seq_swap_in(const ENV *env, DB_SEQUENCE *seq)
+{
+    if (!env_isset_flags(env, ENV_LITTLEENDIAN)) {
+        memcpy(&seq->seq_record, seq->seq_data.data, sizeof(seq->seq_record));
+        db_seq_record_swap(&seq->seq_record);
+    }
+}
 
-#define SEQ_SWAP_IN(env, seq)                                                                      \
-    do {                                                                                           \
-        if (!env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                   \
-            memcpy(&seq->seq_record, seq->seq_data.data, sizeof(seq->seq_record));                 \
-            SEQ_SWAP(&seq->seq_record);                                                            \
-        }                                                                                          \
-    } while (0)
-
-#define SEQ_SWAP_OUT(env, seq)                                                                     \
-    do {                                                                                           \
-        if (!env_isset_flags((env), ENV_LITTLEENDIAN)) {                                                   \
-            memcpy(seq->seq_data.data, &seq->seq_record, sizeof(seq->seq_record));                 \
-            SEQ_SWAP((DB_SEQ_RECORD *)seq->seq_data.data);                                         \
-        }                                                                                          \
-    } while (0)
+static void seq_swap_out(const ENV *env, DB_SEQUENCE *seq)
+{
+    if (!env_isset_flags(env, ENV_LITTLEENDIAN)) {
+        struct db_seq_record record = seq->seq_record;
+        db_seq_record_swap(&record);
+        memcpy(seq->seq_data.data, &record, sizeof(record));
+    }
+}
 
 static int __seq_chk_cachesize(ENV *, int32_t, db_seq_t, db_seq_t);
 static int __seq_close(DB_SEQUENCE *, uint32_t);
@@ -140,7 +133,7 @@ int db_sequence_create(DB_SEQUENCE **seqp, struct db *dbp, uint32_t flags)
 static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, struct db_dbt *keyp, uint32_t flags)
 {
     struct db *dbp;
-    DB_SEQ_RECORD *rp;
+    struct db_seq_record *rp;
     DB_THREAD_INFO *ip;
     ENV *env;
     uint32_t tflags;
@@ -256,7 +249,7 @@ retry:
             ret = EINVAL;
             goto err;
         } else {
-            SEQ_SWAP_OUT(env, seq);
+            seq_swap_out(env, seq);
             /* Create local transaction as necessary. */
             if (IS_DB_AUTO_COMMIT(dbp, txn)) {
                 if ((ret = __txn_begin(env, ip, NULL, &txn, 0)) != 0)
@@ -302,7 +295,7 @@ oldver:
                 goto retry;
             }
             memcpy(&seq->seq_record, rp, sizeof(seq->seq_record));
-            SEQ_SWAP_OUT(env, seq);
+            seq_swap_out(env, seq);
         }
         ret = __db_put(dbp, ip, txn, &seq->seq_key, &seq->seq_data, 0);
         if (ret != 0)
@@ -310,7 +303,7 @@ oldver:
     }
     rp = seq->seq_rp;
 
-    SEQ_SWAP_IN(env, seq);
+    seq_swap_in(env, seq);
 
     if (rp->seq_version != DB_SEQUENCE_VERSION) {
         /*
@@ -326,7 +319,7 @@ oldver:
             goto oldver;
         M_32_SWAP(rp->seq_version);
         if (rp->seq_version == DB_SEQUENCE_OLDVER) {
-            SEQ_SWAP(rp);
+            db_seq_record_swap(rp);
             goto oldver;
         }
         M_32_SWAP(rp->seq_version);
@@ -419,7 +412,7 @@ static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
     int ret;
 
     ENV *env = seq->seq_dbp->env;
-    DB_SEQ_RECORD *rp = seq->seq_rp;
+    struct db_seq_record *rp = seq->seq_rp;
 
     SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->set_flags");
 
@@ -444,7 +437,7 @@ static int __seq_initial_value(DB_SEQUENCE *seq, db_seq_t value)
     ENV *env = seq->seq_dbp->env;
     SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->initial_value");
 
-    DB_SEQ_RECORD *rp = seq->seq_rp;
+    struct db_seq_record *rp = seq->seq_rp;
     if (f_isset(rp->flags, DB_SEQ_RANGE_SET) && (value > rp->seq_max || value < rp->seq_min)) {
         __db_errx(env, DB_STR("4008", "Sequence value out of range"));
         return EINVAL;
@@ -476,7 +469,7 @@ static int __seq_set_range(DB_SEQUENCE *seq, db_seq_t min, db_seq_t max)
     ENV *env = seq->seq_dbp->env;
     SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->set_range");
 
-    DB_SEQ_RECORD *rp = seq->seq_rp;
+    struct db_seq_record *rp = seq->seq_rp;
     if (min >= max) {
         __db_errx(
             env, DB_STR("4009", "Minimum sequence value must be less than maximum sequence value"));
@@ -494,7 +487,7 @@ static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32
     uint32_t flags)
 {
     struct db_dbt *data, ldata;
-    DB_SEQ_RECORD *rp;
+    struct db_seq_record *rp;
     int32_t adjust;
     int ret, txn_local, need_mutex;
 
@@ -570,7 +563,7 @@ retry:
     }
     if (env_isset_flags(env, ENV_LITTLEENDIAN))
         seq->seq_rp = seq->seq_data.data;
-    SEQ_SWAP_IN(env, seq);
+    seq_swap_in(env, seq);
     rp = seq->seq_rp;
 
     if (f_isset(rp->flags, DB_SEQ_WRAPPED))
@@ -628,7 +621,7 @@ overflow:
     }
 
     rp->seq_value += adjust;
-    SEQ_SWAP_OUT(env, seq);
+    seq_swap_out(env, seq);
     ret = __db_put(dbp, ip, txn, &seq->seq_key, &seq->seq_data, 0);
     rp->seq_value -= adjust;
     if (ret != 0) {
@@ -658,7 +651,7 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
 
     struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
-    DB_SEQ_RECORD *rp = seq->seq_rp;
+    struct db_seq_record *rp = seq->seq_rp;
     ret = 0;
 
     STRIP_AUTO_COMMIT(flags);

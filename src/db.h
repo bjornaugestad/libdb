@@ -57,6 +57,7 @@
 #include "dbinc/db_repmgr_conn_err.h"
 #include "dbinc/db_repmgr_site.h"
 #include "dbinc/db_repmgr_stat.h"
+#include "dbinc/db_seq_record.h"
 #include "dbinc/db_sequence_stat.h"
 #include "dbinc/db_txn_active.h"
 #include "dbinc/db_txn_stat.h"
@@ -367,24 +368,13 @@ struct __db_preplist {
  * Sequences.
  *******************************************************/
 /*
- * The storage record for a sequence.
- */
-struct __db_seq_record {
-    uint32_t	seq_version;	/* Version size/number. */
-    uint32_t	flags;		/* DB_SEQ_XXX Flags. */
-    db_seq_t	seq_value;	/* Current value. */
-    db_seq_t	seq_max;	/* Max permitted. */
-    db_seq_t	seq_min;	/* Min permitted. */
-};
-
-/*
  * Handle for a sequence object.
  */
 struct __db_sequence {
     struct db		*seq_dbp;	/* struct db handle for this sequence. */
     db_mutex_t	mtx_seq;	/* Mutex if sequence is threaded. */
-    DB_SEQ_RECORD	*seq_rp;	/* Pointer to current data. */
-    DB_SEQ_RECORD	seq_record;	/* Data from DB_SEQUENCE. */
+    struct db_seq_record	*seq_rp;	/* Pointer to current data. */
+    struct db_seq_record	seq_record;	/* Data from DB_SEQUENCE. */
     int32_t		seq_cache_size; /* Number of values cached. */
     db_seq_t	seq_last_value;	/* Last value cached. */
     db_seq_t	seq_prev_value;	/* Last value returned. */

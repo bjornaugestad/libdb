@@ -23,7 +23,6 @@ struct __db_mutex_t;	typedef struct __db_mutex_t DB_MUTEX;
 struct __db_mutexmgr;	typedef struct __db_mutexmgr DB_MUTEXMGR;
 struct __db_preplist;	typedef struct __db_preplist DB_PREPLIST;
 struct __db_rep;	typedef struct __db_rep DB_REP;
-struct __db_seq_record; typedef struct __db_seq_record DB_SEQ_RECORD;
 struct __db_site;	typedef struct __db_site DB_SITE;
 struct __db_sequence;	typedef struct __db_sequence DB_SEQUENCE;
 struct __db_thread_info;typedef struct __db_thread_info DB_THREAD_INFO;
