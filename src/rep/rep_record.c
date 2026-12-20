@@ -456,7 +456,18 @@ int __rep_process_message_int(ENV *env, struct db_dbt *control, struct db_dbt *r
             /*
              * Ignore this message, retransmit if needed.
              */
-            if (__rep_check_doreq(env, rep))
+            if (rep->rep_mtx_clientdb != MUTEX_INVALID &&
+                mutex_lock(env, rep->rep_mtx_clientdb, __FILE__, __LINE__) != 0) {
+                ret = DB_RUNRECOVERY;
+                goto errlock;
+            }
+            int do_req = __rep_check_doreq(env, rep);
+            if (rep->rep_mtx_clientdb != MUTEX_INVALID &&
+                mutex_unlock(env, rep->rep_mtx_clientdb) != 0) {
+                ret = DB_RUNRECOVERY;
+                goto errlock;
+            }
+            if (do_req)
                 (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
             goto errlock;
         }
@@ -2253,15 +2264,16 @@ int __rep_check_missing(ENV *env, uint32_t gen, struct db_lsn *master_perm_lsn)
      */
     if (!f_isset(rep->rep_flags, REP_F_CLIENT) || rep->rep_master_id == DB_EID_INVALID || gen != rep->rep_gen ||
         fld_isset(rep->rep_lockout_flags, REP_LOCKOUT_MSG)) {
-        REP_SYSTEM_UNLOCK(env);
-        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
-            return DB_RUNRECOVERY;
         /*
          * If this client is out-of-date, ask the master to identify
          * itself so that this client will synchronize with the
          * master's later generation.
          */
-        if (gen > rep->rep_gen && __rep_check_doreq(env, rep))
+        do_req = gen > rep->rep_gen && __rep_check_doreq(env, rep);
+        REP_SYSTEM_UNLOCK(env);
+        if ((rep->rep_mtx_clientdb) != MUTEX_INVALID && mutex_unlock(env, rep->rep_mtx_clientdb) != 0)
+            return DB_RUNRECOVERY;
+        if (do_req)
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
         goto out;
     }
