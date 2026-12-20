@@ -1304,8 +1304,9 @@ static int __bam_merge_internal(DBC *dbc, DBC *ndbc, int level, struct db_compac
      * will be room for the new key on all the parents in the stack.
      * If not, move less data.
      */
-    BINTERNAL *bip, *fip = NULL;
+    BINTERNAL *fip = NULL;
     if (page_get_type(pg) == P_IBTREE) {
+        BINTERNAL *bip;
         /* See where we run out of space. This does not yet include
          * whatever extra pages are needed if an overflow key is
          * going to be added to one or more parent pages. It would be
@@ -1386,7 +1387,7 @@ fits:
     do {
         uint16_t size;
         if (dbc->dbtype == DB_BTREE) {
-            bip = get_binternal(dbp, npg, 0);
+            BINTERNAL *bip = get_binternal(dbp, npg, 0);
             size = fip == NULL ? binternal_size(bip->len) : binternal_size(fip->len);
             if (p_freespace(dbp, pg) < size + sizeof(db_indx_t))
                 break;
@@ -1460,6 +1461,7 @@ fits:
             goto err;
         pind++;
         if (fip != NULL) {
+            BINTERNAL *bip = get_binternal(dbp, npg, 0);
             if (b_type(bip->type) == B_OVERFLOW &&
                 (ret = __db_doff(dbc, ((BOVERFLOW *)bip->data)->pgno)) != 0)
                 goto err;

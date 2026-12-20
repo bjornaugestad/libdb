@@ -611,9 +611,7 @@ bad_format:
  */
 int __db_reopen(DBC *arg_dbc)
 {
-    BTREE *bt;
     DB_TXN *txn;
-    HASH *ht;
     struct db_lock new_lock, old_lock;
     PAGE *new_page, *old_page;
     db_pgno_t newpgno, oldpgno;
@@ -650,13 +648,9 @@ int __db_reopen(DBC *arg_dbc)
      */
 
     const int is_hash = dbp->type == DB_HASH;
-    if (is_hash) {
-        ht = (HASH *)dbp->h_internal;
-        oldpgno = ht->meta_pgno;
-    } else {
-        bt = (BTREE *)dbp->bt_internal;
-        oldpgno = bt->bt_root;
-    }
+    HASH *ht = is_hash ? dbp->h_internal : NULL;
+    BTREE *bt = is_hash ? NULL : dbp->bt_internal;
+    oldpgno = is_hash ? ht->meta_pgno : bt->bt_root;
     if (STD_LOCKING(dbc) && (ret = __db_lget(dbc, 0, oldpgno, DB_LOCK_READ, 0, &old_lock)) != 0)
         goto err;
 

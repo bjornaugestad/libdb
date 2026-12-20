@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <stdio.h>
 /*-
  * See the file LICENSE for redistribution information.
  *
@@ -249,6 +250,32 @@ int TestSetTransactionTimeout(CuTest *ct)
     CuAssertTrue(ct, dbenv->get_timeout(dbenv, &timeout, DB_SET_TXN_TIMEOUT) == 0);
     CuAssertTrue(ct, timeout == 63);
     CuAssertTrue(ct, dbenv->close(dbenv, 0) == 0);
+    return 0;
+}
+
+int TestConfigMpool(CuTest *ct)
+{
+    FILE *fp = fopen(TEST_ENV "/DB_CONFIG", "w");
+    CuAssertPtrNotNull(ct, fp);
+    int written = fputs("set_mp_max_write 17 1234\n"
+                        "set_mp_mmapsize 1048576\n", fp);
+    int closed = fclose(fp);
+    CuAssertTrue(ct, written >= 0 && closed == 0);
+
+    DB_ENV *dbenv = NULL;
+    CuAssertTrue(ct, db_env_create(&dbenv, 0) == 0);
+    int ret = dbenv->open(dbenv, TEST_ENV, DB_CREATE | DB_INIT_MPOOL, 0666);
+    int maxwrite = 0;
+    db_timeout_t write_delay = 0;
+    size_t mmapsize = 0;
+    if (ret == 0)
+        ret = dbenv->get_mp_max_write(dbenv, &maxwrite, &write_delay);
+    if (ret == 0)
+        ret = dbenv->get_mp_mmapsize(dbenv, &mmapsize);
+    int close_ret = dbenv->close(dbenv, 0);
+    CuAssertTrue(ct, ret == 0 && close_ret == 0);
+    CuAssertTrue(ct, maxwrite == 17 && write_delay == 1234);
+    CuAssertTrue(ct, mmapsize == 1048576);
     return 0;
 }
 

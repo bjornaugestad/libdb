@@ -77,31 +77,32 @@ typedef enum {
     CFG_INT,   /* The argument is 1 signed integer. */
     CFG_LONG,  /* The argument is 1 signed long int. */
     CFG_UINT,  /* The argument is 1 unsigned integer. */
-    CFG_2INT,  /* The arguments are 2 signed integers. */
+    CFG_INT_UINT, /* The arguments are a signed integer and a timeout. */
+    CFG_SIZE,  /* The argument is size_t. */
     CFG_2UINT, /* The arguments are 2 unsigned integers. */
     CFG_STRING /* The rest of the line is a string. */
 } __db_config_type;
 
-typedef struct __db_config_desc {
-    char *name;            /* The name of a simple DB_CONFIG command. */
-    __db_config_type type; /* The enum describing its argument type(s). */
-    int (*func)();         /* The function to call with the argument(s). */
-} CFG_DESC;
-
-/* These typedefs help eliminate lint warnings where "func" above is used. */
-typedef int (*CFG_FUNC_STRING)(DB_ENV *, const char *);
-typedef int (*CFG_FUNC_INT)(DB_ENV *, int);
-typedef int (*CFG_FUNC_LONG)(DB_ENV *, long);
-typedef int (*CFG_FUNC_UINT)(DB_ENV *, uint32_t);
-typedef int (*CFG_FUNC_2INT)(DB_ENV *, int, int);
-typedef int (*CFG_FUNC_2UINT)(DB_ENV *, uint32_t, uint32_t);
+struct db_config_desc {
+    const char *name;
+    __db_config_type type;
+    union {
+        int (*string)(DB_ENV *, const char *);
+        int (*integer)(DB_ENV *, int);
+        int (*long_integer)(DB_ENV *, long);
+        int (*uint32)(DB_ENV *, uint32_t);
+        int (*size)(DB_ENV *, size_t);
+        int (*int_uint)(DB_ENV *, int, db_timeout_t);
+        int (*two_uint)(DB_ENV *, uint32_t, uint32_t);
+    } func;
+};
 
 /*
  * This table lists the simple DB_CONFIG configuration commands. It is sorted by
  * the command name, so that __config_scan() can bsearch() it.  After making an
  * addition to this table, please be sure that it remains sorted.  With vi or
  * vim, the following command line will do it:
- *	:/^static const CFG_DESC config_descs/+1, /^}/-1 ! sort
+ *	:/^static const struct db_config_desc config_descs/+1, /^}/-1 ! sort
  *
  * This table can contain aliases.  Aliases have different names with identical
  * types and functions. At this time there are four aliases:
@@ -111,48 +112,48 @@ typedef int (*CFG_FUNC_2UINT)(DB_ENV *, uint32_t, uint32_t);
  *	db_tmp_dir		set_tmp_dir
  *	set_tas_spins		mutex_set_tas_spins
  */
-static const CFG_DESC config_descs[] = {
-    {"add_data_dir", CFG_STRING, __env_add_data_dir},
-    {"db_data_dir", CFG_STRING, __env_set_data_dir},
-    {"db_log_dir", CFG_STRING, __log_set_lg_dir},
-    {"db_tmp_dir", CFG_STRING, __env_set_tmp_dir},
-    {"mutex_set_align", CFG_UINT, __mutex_set_align},
-    {"mutex_set_increment", CFG_UINT, __mutex_set_increment},
-    {"mutex_set_init", CFG_UINT, __mutex_set_init},
-    {"mutex_set_max", CFG_UINT, __mutex_set_max},
-    {"mutex_set_tas_spins", CFG_UINT, __mutex_set_tas_spins},
-    {"rep_set_clockskew", CFG_2UINT, __rep_set_clockskew},
-    {"rep_set_limit", CFG_2UINT, __rep_set_limit},
-    {"rep_set_nsites", CFG_UINT, __rep_set_nsites_pp},
-    {"rep_set_priority", CFG_UINT, __rep_set_priority},
-    {"rep_set_request", CFG_2UINT, __rep_set_request},
-    {"set_cache_max", CFG_2UINT, __memp_set_cache_max},
-    {"set_create_dir", CFG_STRING, __env_set_create_dir},
-    {"set_data_dir", CFG_STRING, __env_set_data_dir},
-    {"set_data_len", CFG_UINT, __env_set_data_len},
-    {"set_intermediate_dir_mode", CFG_STRING, __env_set_intermediate_dir_mode},
-    {"set_lg_bsize", CFG_UINT, __log_set_lg_bsize},
-    {"set_lg_dir", CFG_STRING, __log_set_lg_dir},
-    {"set_lg_filemode", CFG_INT, __log_set_lg_filemode},
-    {"set_lg_max", CFG_UINT, __log_set_lg_max},
-    {"set_lg_regionmax", CFG_UINT, __log_set_lg_regionmax},
-    {"set_lk_max_lockers", CFG_UINT, __lock_set_lk_max_lockers},
-    {"set_lk_max_locks", CFG_UINT, __lock_set_lk_max_locks},
-    {"set_lk_max_objects", CFG_UINT, __lock_set_lk_max_objects},
-    {"set_lk_partitions", CFG_UINT, __lock_set_lk_partitions},
-    {"set_lk_tablesize", CFG_UINT, __lock_set_lk_tablesize},
-    {"set_memory_max", CFG_2UINT, __env_set_memory_max},
-    {"set_metadata_dir", CFG_STRING, __env_set_metadata_dir},
-    {"set_mp_max_openfd", CFG_INT, __memp_set_mp_max_openfd},
-    {"set_mp_max_write", CFG_2INT, __memp_set_mp_max_write},
-    {"set_mp_mmapsize", CFG_UINT, __memp_set_mp_mmapsize},
-    {"set_mp_mtxcount", CFG_UINT, __memp_set_mp_mtxcount},
-    {"set_mp_pagesize", CFG_UINT, __memp_set_mp_pagesize},
-    {"set_shm_key", CFG_LONG, __env_set_shm_key},
-    {"set_tas_spins", CFG_UINT, __mutex_set_tas_spins},
-    {"set_thread_count", CFG_UINT, __env_set_thread_count},
-    {"set_tmp_dir", CFG_STRING, __env_set_tmp_dir},
-    {"set_tx_max", CFG_UINT, __txn_set_tx_max}};
+static const struct db_config_desc config_descs[] = {
+    {"add_data_dir", CFG_STRING, {.string = __env_add_data_dir}},
+    {"db_data_dir", CFG_STRING, {.string = __env_set_data_dir}},
+    {"db_log_dir", CFG_STRING, {.string = __log_set_lg_dir}},
+    {"db_tmp_dir", CFG_STRING, {.string = __env_set_tmp_dir}},
+    {"mutex_set_align", CFG_UINT, {.uint32 = __mutex_set_align}},
+    {"mutex_set_increment", CFG_UINT, {.uint32 = __mutex_set_increment}},
+    {"mutex_set_init", CFG_UINT, {.uint32 = __mutex_set_init}},
+    {"mutex_set_max", CFG_UINT, {.uint32 = __mutex_set_max}},
+    {"mutex_set_tas_spins", CFG_UINT, {.uint32 = __mutex_set_tas_spins}},
+    {"rep_set_clockskew", CFG_2UINT, {.two_uint = __rep_set_clockskew}},
+    {"rep_set_limit", CFG_2UINT, {.two_uint = __rep_set_limit}},
+    {"rep_set_nsites", CFG_UINT, {.uint32 = __rep_set_nsites_pp}},
+    {"rep_set_priority", CFG_UINT, {.uint32 = __rep_set_priority}},
+    {"rep_set_request", CFG_2UINT, {.two_uint = __rep_set_request}},
+    {"set_cache_max", CFG_2UINT, {.two_uint = __memp_set_cache_max}},
+    {"set_create_dir", CFG_STRING, {.string = __env_set_create_dir}},
+    {"set_data_dir", CFG_STRING, {.string = __env_set_data_dir}},
+    {"set_data_len", CFG_UINT, {.uint32 = __env_set_data_len}},
+    {"set_intermediate_dir_mode", CFG_STRING, {.string = __env_set_intermediate_dir_mode}},
+    {"set_lg_bsize", CFG_UINT, {.uint32 = __log_set_lg_bsize}},
+    {"set_lg_dir", CFG_STRING, {.string = __log_set_lg_dir}},
+    {"set_lg_filemode", CFG_INT, {.integer = __log_set_lg_filemode}},
+    {"set_lg_max", CFG_UINT, {.uint32 = __log_set_lg_max}},
+    {"set_lg_regionmax", CFG_UINT, {.uint32 = __log_set_lg_regionmax}},
+    {"set_lk_max_lockers", CFG_UINT, {.uint32 = __lock_set_lk_max_lockers}},
+    {"set_lk_max_locks", CFG_UINT, {.uint32 = __lock_set_lk_max_locks}},
+    {"set_lk_max_objects", CFG_UINT, {.uint32 = __lock_set_lk_max_objects}},
+    {"set_lk_partitions", CFG_UINT, {.uint32 = __lock_set_lk_partitions}},
+    {"set_lk_tablesize", CFG_UINT, {.uint32 = __lock_set_lk_tablesize}},
+    {"set_memory_max", CFG_2UINT, {.two_uint = __env_set_memory_max}},
+    {"set_metadata_dir", CFG_STRING, {.string = __env_set_metadata_dir}},
+    {"set_mp_max_openfd", CFG_INT, {.integer = __memp_set_mp_max_openfd}},
+    {"set_mp_max_write", CFG_INT_UINT, {.int_uint = __memp_set_mp_max_write}},
+    {"set_mp_mmapsize", CFG_SIZE, {.size = __memp_set_mp_mmapsize}},
+    {"set_mp_mtxcount", CFG_UINT, {.uint32 = __memp_set_mp_mtxcount}},
+    {"set_mp_pagesize", CFG_UINT, {.uint32 = __memp_set_mp_pagesize}},
+    {"set_shm_key", CFG_LONG, {.long_integer = __env_set_shm_key}},
+    {"set_tas_spins", CFG_UINT, {.uint32 = __mutex_set_tas_spins}},
+    {"set_thread_count", CFG_UINT, {.uint32 = __env_set_thread_count}},
+    {"set_tmp_dir", CFG_STRING, {.string = __env_set_tmp_dir}},
+    {"set_tx_max", CFG_UINT, {.uint32 = __txn_set_tx_max}}};
 
 /*
  * Here are the option-name to option-value mappings used by complex commands.
@@ -270,12 +271,12 @@ static const FN config_set_verbose[] = {{DB_VERB_BACKUP, "db_verb_backup"},
                                         {DB_VERB_WAITSFOR, "db_verb_waitsfor"},
                                         {0, NULL}};
 /* 
- *	Bsearch comparison function for CFG_DESC.name, for looking up
+ *	Bsearch comparison function for struct db_config_desc.name, for looking up
  *	the names of simple commmands.
  */
 static int cmp_cfg_name(const void *sought, const void *element)
 {
-    return (strcmp((const char *)sought, ((const CFG_DESC *)element)->name));
+    return (strcmp((const char *)sought, ((const struct db_config_desc *)element)->name));
 }
 
 
@@ -289,7 +290,7 @@ static int cmp_cfg_name(const void *sought, const void *element)
  *	This returns the number of fields. It sets *descptr to the command
  *	descriptor (if it is recognized), or NULL.
  */
-static int __config_scan(char *input, char *argv[CFG_SLOTS], const CFG_DESC **descptr)
+static int __config_scan(char *input, char *argv[CFG_SLOTS], const struct db_config_desc **descptr)
 {
     int count;
     char **ap;
@@ -339,7 +340,7 @@ static int __config_parse(ENV *env, char *s, int lc)
     unsigned int port;
     int i, nf, onoff, bad, ret, t_ret;
     char *argv[CFG_SLOTS];
-    const CFG_DESC *desc;
+    const struct db_config_desc *desc;
 
     bad = 0;
     dbenv = env->env_dbenv;
@@ -365,29 +366,37 @@ format:
             if (nf != 2)
                 goto format;
             CFG_GET_INT(argv[1], &lv1);
-            ret = ((CFG_FUNC_INT)desc->func)(dbenv, (int)lv1);
+            ret = desc->func.integer(dbenv, (int)lv1);
             break;
 
         case CFG_LONG: /* <command> <long int> */
             if (nf != 2)
                 goto format;
             CFG_GET_LONG(argv[1], &lv1);
-            ret = ((CFG_FUNC_LONG)desc->func)(dbenv, lv1);
+            ret = desc->func.long_integer(dbenv, lv1);
             break;
 
         case CFG_UINT: /* <command> <unsigned int> */
             if (nf != 2)
                 goto format;
             CFG_GET_UINT(argv[1], &uv1);
-            ret = ((CFG_FUNC_UINT)desc->func)(dbenv, (uint32_t)uv1);
+            ret = desc->func.uint32(dbenv, (uint32_t)uv1);
             break;
 
-        case CFG_2INT: /* <command> <int1> <int2> */
+        case CFG_SIZE: /* <command> <size> */
+            if (nf != 2)
+                goto format;
+            /* Preserve the existing DB_CONFIG input range. */
+            CFG_GET_UINT(argv[1], &uv1);
+            ret = desc->func.size(dbenv, (size_t)uv1);
+            break;
+
+        case CFG_INT_UINT: /* <command> <int> <timeout> */
             if (nf != 3)
                 goto format;
             CFG_GET_INT(argv[1], &lv1);
             CFG_GET_INT(argv[2], &lv2);
-            ret = ((CFG_FUNC_2INT)desc->func)(dbenv, (int)lv1, (int)lv2);
+            ret = desc->func.int_uint(dbenv, (int)lv1, (db_timeout_t)lv2);
             break;
 
         case CFG_2UINT: /* <command> <uint1> <uint2> */
@@ -395,11 +404,11 @@ format:
                 goto format;
             CFG_GET_UINT(argv[1], &uv1);
             CFG_GET_UINT(argv[2], &uv2);
-            ret = ((CFG_FUNC_2UINT)desc->func)(dbenv, (uint32_t)uv1, (uint32_t)uv2);
+            ret = desc->func.two_uint(dbenv, (uint32_t)uv1, (uint32_t)uv2);
             break;
 
         case CFG_STRING: /* <command> <rest of line as string> */
-            ret = ((CFG_FUNC_STRING)desc->func)(dbenv, argv[1]);
+            ret = desc->func.string(dbenv, argv[1]);
             break;
         }
         return ret;

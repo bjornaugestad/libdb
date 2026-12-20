@@ -1073,14 +1073,11 @@ err: /* Don't pass DB_DBT_ISSET back to application level, error or no. */
  *	Get the current key and data so that we can correctly update the
  *	secondary and foreign databases.
  */
-static inline int __dbc_put_resolve_key(DBC *dbc, struct db_dbt *oldkey, struct db_dbt *olddata, uint32_t *put_statep,
-    uint32_t flags)
+static inline int __dbc_put_resolve_key(DBC *dbc, struct db_dbt *oldkey, struct db_dbt *olddata, uint32_t *put_statep)
 {
     int ret, rmw;
 
     rmw = fld_isset(*put_statep, DBC_PUT_RMW) ? DB_RMW : 0;
-
-    DB_ASSERT(dbc->dbp->env, flags == DB_CURRENT);
 
     /*
      * This is safe to do on the cursor we already have;
@@ -1106,8 +1103,7 @@ static inline int __dbc_put_resolve_key(DBC *dbc, struct db_dbt *oldkey, struct 
 /*
  *	Handle an append to a primary.
  */
-static inline int __dbc_put_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t *put_statep,
-    uint32_t flags)
+static inline int __dbc_put_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t *put_statep)
 {
     int ret, t_ret;
 
@@ -1115,8 +1111,6 @@ static inline int __dbc_put_append(DBC *dbc, struct db_dbt *key, struct db_dbt *
     ENV *env = dbp->env;
     ret = 0;
     DBC *dbc_n = NULL;
-
-    DB_ASSERT(env, flags == DB_APPEND);
 
     /*
      * With DB_APPEND, we need to do the insert to populate the key value.
@@ -1193,7 +1187,7 @@ err:
  *      Otherwise we could break the secondary constraints.
  */
 static inline int __dbc_put_partial(DBC *dbc, struct db_dbt *pkey, struct db_dbt *data, struct db_dbt *orig_data, struct db_dbt *out_data,
-    uint32_t *put_statep, uint32_t flags)
+    uint32_t *put_statep, uint32_t flags __attribute__((unused)))
 {
     DBC *pdbc;
     int ret, rmw, t_ret;
@@ -1332,7 +1326,10 @@ static inline int __dbc_put_secondaries(DBC *dbc, struct db_dbt *pkey, struct db
      */
     for (ret = __db_s_first(dbp, &sdbp), skeyp = s_keys_buf; sdbp != NULL && ret == 0;
          ret = __db_s_next(&sdbp, dbc->txn), ++skeyp) {
-        DB_ASSERT(env, skeyp - s_keys_buf < s_count);
+        if (skeyp - s_keys_buf >= s_count) {
+            ret = EINVAL;
+            goto err;
+        }
         /*
          * Don't process this secondary if the key is immutable and we
          * know that the old record exists.  This optimization can't be
@@ -1680,12 +1677,12 @@ static int __dbc_put_primary(DBC *dbc, struct db_dbt *key, struct db_dbt *data, 
 
     /* Resolve the primary key if required (Step 1). */
     if (flags == DB_CURRENT) {
-        ret = __dbc_put_resolve_key(dbc, &oldkey, &olddata, &put_state, flags);
+        ret = __dbc_put_resolve_key(dbc, &oldkey, &olddata, &put_state);
         if (ret != 0)
             goto err;
         key = &oldkey;
     } else if (flags == DB_APPEND) {
-        ret = __dbc_put_append(dbc, key, data, &put_state, flags);
+        ret = __dbc_put_append(dbc, key, data, &put_state);
         if (ret != 0)
             goto err;
     }
@@ -1774,7 +1771,10 @@ static int __dbc_put_primary(DBC *dbc, struct db_dbt *key, struct db_dbt *data, 
 
     for (ret = __db_s_first(dbp, &sdbp), skeyp = all_skeys; sdbp != NULL && ret == 0;
          ret = __db_s_next(&sdbp, dbc->txn), skeyp++) {
-        DB_ASSERT(env, skeyp - all_skeys < s_count);
+        if (skeyp - all_skeys >= s_count) {
+            ret = EINVAL;
+            goto err;
+        }
         /*
          * Don't process this secondary if the key is immutable.  We
          * know that the old record exists, so this optimization can

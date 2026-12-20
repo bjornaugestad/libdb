@@ -800,7 +800,7 @@ int __bam_search(DBC *dbc, db_pgno_t root_pgno, const struct db_dbt *key, uint32
     uint32_t get_mode, wait;
     uint8_t level, saved_level;
     db_pgno_t snap_child;
-    struct db_lsn snap_lsn;
+    struct db_lsn snap_lsn = { 0 };
     BH_SAMPLE opt_parent;
 
     if (f_isset(dbc->flags, DBC_OPD))

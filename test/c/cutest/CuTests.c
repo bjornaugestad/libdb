@@ -107,6 +107,7 @@ static int RunEnvConfigTests(CuString *output)
     SUITE_ADD_TEST(suite, TestSetTransactionTimeout, TestEnvConfigTestSetup,
                    TestEnvConfigTestTeardown);
     SUITE_ADD_TEST(suite, TestSetCachesize, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
+    SUITE_ADD_TEST(suite, TestConfigMpool, TestEnvConfigTestSetup, TestEnvConfigTestTeardown);
 
     CuSuiteRun(suite);
     CuSuiteSummary(suite, output);

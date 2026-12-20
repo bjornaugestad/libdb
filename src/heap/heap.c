@@ -130,7 +130,7 @@ int __heapc_init(DBC *dbc)
 
 static int __heap_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
 {
-    struct db_heap_rid prev_rid, rid;
+    struct db_heap_rid rid;
     struct db_dbt sdata;
     PAGE *pg;
     db_lockmode_t lock_type;
@@ -142,6 +142,7 @@ static int __heap_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
     ret = 0;
     struct db *dbp = dbc->dbp;
     HEAP_CURSOR *cp = (HEAP_CURSOR *)dbc->internal;
+    struct db_heap_rid prev_rid = { .pgno = cp->common.pgno, .indx = cp->common.indx };
     HEAPHDR *hdr = NULL;
     HEAPSPLITHDR *shdr = NULL;
 
@@ -165,6 +166,7 @@ static int __heap_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
     /* Build the offset/size table from the end up. */
     offp = (int32_t *)((uint8_t *)dbuf + data->ulen);
     offp--;
+    int32_t *first_offp = offp;
 
     /*
      * key_size and data_size hold the 32-bit aligned size of the key and
@@ -221,7 +223,8 @@ next_pg:
         }
 
         if (is_key) {
-            memcpy(np, &rid, key_size);
+            memcpy(np, &rid, DB_HEAP_RID_SZ);
+            memset(np + DB_HEAP_RID_SZ, 0, key_size - DB_HEAP_RID_SZ);
             *offp-- = (int32_t)(np - dbuf);
             *offp-- = (int32_t)DB_HEAP_RID_SZ;
             np += key_size;
@@ -274,6 +277,8 @@ next_pg:
     }
 
     DB_ASSERT(dbp->env, (ret == 0 || ret == DB_PAGE_NOTFOUND));
+    if (offp == first_offp)
+        return DB_NOTFOUND;
     cp->common.indx = prev_rid.indx;
     cp->common.pgno = prev_rid.pgno;
 

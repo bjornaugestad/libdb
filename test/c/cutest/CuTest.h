@@ -199,6 +199,7 @@ int TestSetLockMaxObjects(CuTest *ct);
 int TestSetLockTimeout(CuTest *ct);
 int TestSetTransactionTimeout(CuTest *ct);
 int TestSetCachesize(CuTest *ct);
+int TestConfigMpool(CuTest *ct);
 int TestSetThreadCount(CuTest *ct); /* SKIP */
 int TestLeaseTableResize(CuTest *ct);
 int TestKeyExistErrorReturn(CuTest *ct);

@@ -1478,6 +1478,7 @@ again:
 
     case UPGRADE:
 upgrade:
+        action = UPGRADE;
         lp = R_ADDR(&lt->reginfo, lock->off);
         DB_ASSERT(env, lock->gen == lp->gen);
         if (lock_is_write(lock_mode) && !lock_is_write(lp->mode))
