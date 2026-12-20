@@ -2198,10 +2198,10 @@ void __rep_msg(const ENV *env, const char *msg)
     DB_FH *fhp = db_rep->diagfile[i];
 
     if (db_rep->diag_off != rep->rep_diag_off)
-        (void)__os_seek((ENV *)env, fhp, 0, 0, rep->rep_diag_off);
-    if (__os_write((ENV *)env, fhp, (void *)msg, strlen(msg), &cnt) != 0)
+        (void)__os_seek(env, fhp, 0, 0, rep->rep_diag_off);
+    if (__os_write(env, fhp, msg, strlen(msg), &cnt) != 0)
         return;
-    if (__os_write((ENV *)env, fhp, &nl, 1, &nlcnt) != 0)
+    if (__os_write(env, fhp, &nl, 1, &nlcnt) != 0)
         return;
     db_rep->diag_off = rep->rep_diag_off += (cnt + nlcnt);
     /*
