@@ -37,6 +37,7 @@
 #include <unistd.h>
 
 #include "db.h"
+#include "dbinc/db_limits.h"
 
 #include "dbinc/queue.h"
 #include "dbinc/shqueue.h"
@@ -53,18 +54,6 @@ extern "C" {
 #undef	TRUE
 #define	TRUE		(!FALSE)
 
-#define	MEGABYTE	1048576
-#define	GIGABYTE	1073741824
-
-#define	NS_PER_MS	1000000		/* Nanoseconds in a millisecond */
-#define	NS_PER_US	1000		/* Nanoseconds in a microsecond */
-#define	NS_PER_SEC	1000000000	/* Nanoseconds in a second */
-#define	US_PER_MS	1000		/* Microseconds in a millisecond */
-#define	US_PER_SEC	1000000		/* Microseconds in a second */
-#define	MS_PER_SEC	1000		/* Milliseconds in a second */
-
-#define	RECNO_OOB	0		/* Illegal record number. */
-
 /*
  * Define a macro which has no runtime effect, yet avoids triggering empty
  * statement compiler warnings. Use it as the text of conditionally-null macros.
@@ -77,23 +66,11 @@ static inline bool is_power_of_two_or_zero(uintmax_t value)
     return (value & (value - 1)) == 0;
 }
 
-/* Test for valid page sizes. */
-#define	DB_MIN_PGSIZE	0x000200	/* Minimum page size (512). */
-#define	DB_MAX_PGSIZE	0x010000	/* Maximum page size (65536). */
 static inline bool is_valid_pagesize(uintmax_t value)
 {
     return value >= DB_MIN_PGSIZE && value <= DB_MAX_PGSIZE &&
         is_power_of_two_or_zero(value);
 }
-
-/* Minimum number of pages cached, by default. */
-#define	DB_MINPAGECACHE	16
-
-/*
- * If we are unable to determine the underlying filesystem block size, use
- * 8K on the grounds that most OS's use less than 8K for a VM page size.
- */
-#define	DB_DEF_IOSIZE	(8 * 1024)
 
 /* Align an integer to a specific boundary. */
 #undef	DB_ALIGN
@@ -370,18 +347,6 @@ static inline uint32_t flags_clear(uint32_t *flags, uint32_t mask)
 #endif
 
 /*******************************************************
- * Files.
- *******************************************************/
-/*
- * We use 1024 as the maximum path length.  It's too hard to figure out what
- * the real path length is, as it was traditionally stored in <sys/param.h>,
- * and that file isn't always available.
- */
-#define	DB_MAXPATHLEN	1024
-
-#define	PATH_DOT	"."	/* Current working directory. */
-
-/*******************************************************
  * Environment.
  *******************************************************/
 /* Type passed to __db_appname(). */
@@ -442,7 +407,6 @@ typedef struct __pin_list {
     roff_t b_ref;		/* offset to buffer. */
     int region;		/* region containing buffer. */
 } PIN_LIST;
-#define	PINMAX 4
 
 struct __db_thread_info { /* SHARED */
     pid_t		dbth_pid;
@@ -612,14 +576,6 @@ static inline void compact_truncate(DB_COMPACT *c_data)
 /*******************************************************
  * Mpool.
  *******************************************************/
-/*
- * File types for struct db access methods.  Negative numbers are reserved to struct db.
- */
-#define	DB_FTYPE_SET		-1		/* Call pgin/pgout functions. */
-#define	DB_FTYPE_NOTSET		 0		/* Don't call... */
-#define	DB_LSN_OFF_NOTSET	-1		/* Not yet set. */
-#define	DB_CLEARLEN_NOTSET	UINT32_MAX	/* Not yet set. */
-
 /* Structure used as the struct db pgin/pgout pgcookie. */
 typedef struct __dbpginfo {
     uint32_t db_pagesize;		/* Underlying page size. */
@@ -654,18 +610,6 @@ static inline bool txn_is_subtransaction(const DB_TXN *txn)
 {
     return txn != NULL && txn->parent != NULL;
 }
-
-/*******************************************************
- * Crypto.
- *******************************************************/
-#define	DB_IV_BYTES     16		/* Bytes per IV */
-#define	DB_MAC_KEY	20		/* Bytes per MAC checksum */
-
-/*******************************************************
- * Compression
- *******************************************************/
-#define	CMP_INT_SPARE_VAL	0xFC	/* Smallest byte value that the integer
-                       compression algorithm doesn't use */
 
 #if defined(__cplusplus)
 }

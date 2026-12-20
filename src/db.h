@@ -30,6 +30,8 @@
 #include <unistd.h>
 #include <pthread.h>
 
+#include "dbinc/db_types.h"
+#include "dbinc/db_limits.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
 
@@ -57,59 +59,6 @@ extern "C" {
 #define	DB_VERSION_FULL_STRING	"libdb 2026.10.7.3 (November 4, 2026)"
 
 /*
- * !!!
- * Berkeley struct db uses specifically sized types.  If they're not provided by
- * the system, typedef them here.
- *
- * We protect them against multiple inclusion using __BIT_TYPES_DEFINED__,
- * as does BIND and Kerberos, since we don't know for sure what #include
- * files the user is using.
- */
-
-/*
- * Missing ANSI types.
- *
- * uintmax_t --
- * Largest unsigned type, used to align structures in memory.  We don't store
- * floating point types in structures, so integral types should be sufficient
- * (and we don't have to worry about systems that store floats in other than
- * power-of-2 numbers of bytes).  Additionally this fixes compilers that rewrite
- * structure assignments and ANSI C memcpy calls to be in-line instructions
- * that happen to require alignment.
- *
- * uintptr_t --
- * Unsigned type that's the same size as a pointer.  There are places where
- * struct db modifies pointers by discarding the bottom bits to guarantee alignment.
- * We can't use uintmax_t, it may be larger than the pointer, and compilers
- * get upset about that.  So far we haven't run on any machine where there's
- * no unsigned type the same size as a pointer -- here's hoping.
- */
-
-
-typedef size_t db_size_t;
-
-typedef ssize_t db_ssize_t;
-
-
-/*
- * Sequences are only available on machines with 64-bit integral types.
- */
-typedef int64_t db_seq_t;
-
-/* Thread and process identification. */
-typedef pthread_t db_threadid_t;
-
-/* Basic types that are exported or quasi-exported. */
-typedef	uint32_t	db_pgno_t;	/* Page number type. */
-typedef	uint16_t	db_indx_t;	/* Page offset type. */
-#define	DB_MAX_PAGES	0xffffffff	/* >= # of pages in a file */
-
-typedef	uint32_t	db_recno_t;	/* Record number type. */
-#define	DB_MAX_RECORDS	0xffffffff	/* >= # of records in a tree */
-
-
-
-/*
  * The Berkeley struct db API flags are automatically-generated -- the following flag
  * names are no longer used, but remain for compatibility reasons.
  */
@@ -128,30 +77,13 @@ struct __db_dbt {
 
     void *app_data;
 
-#define	DB_DBT_APPMALLOC	0x001	/* Callback allocated memory. */
-#define	DB_DBT_BULK		0x002	/* Internal: Insert if duplicate. */
-#define	DB_DBT_DUPOK		0x004	/* Internal: Insert if duplicate. */
-#define	DB_DBT_ISSET		0x008	/* Lower level calls set value. */
-#define	DB_DBT_MALLOC		0x010	/* Return in malloc'd memory. */
-#define	DB_DBT_MULTIPLE		0x020	/* References multiple records. */
-#define	DB_DBT_PARTIAL		0x040	/* Partial put/get. */
-#define	DB_DBT_REALLOC		0x080	/* Return in realloc'd memory. */
-#define	DB_DBT_READONLY		0x100	/* Readonly, don't update. */
-#define	DB_DBT_STREAMING	0x200	/* Internal: DBT is being streamed. */
-#define	DB_DBT_USERCOPY		0x400	/* Use the user-supplied callback. */
-#define	DB_DBT_USERMEM		0x800	/* Return in user's memory. */
     uint32_t flags;
 };
-
-/* This is the length of the buffer passed to DB_ENV->thread_id_string() */
-#define	DB_THREADID_STRLEN	128
 
 /*******************************************************
  * Locking.
  *******************************************************/
 #define	DB_LOCKVERSION	1
-
-#define	DB_FILE_ID_LEN		20	/* Unique file ID length. */
 
 /*
  * Deadlock detector modes; used in the DB_ENV structure to configure the
@@ -822,12 +754,7 @@ struct __db_txn {
 
 #define	TXN_SYNC_FLAGS (TXN_SYNC | TXN_NOSYNC | TXN_WRITE_NOSYNC)
 
-/*
- * Structure used for two phase commit interface.
- * We set the size of our global transaction id (gid) to be 128 in order
- * to match that defined by the XA X/Open standard.
- */
-#define	DB_GID_SIZE	128
+/* Structure used for the two-phase commit interface. */
 struct __db_preplist {
     DB_TXN	*txn;
     uint8_t gid[DB_GID_SIZE];
@@ -888,7 +815,6 @@ struct db_txn_stat {
 #endif
 };
 
-#define	DB_TXN_TOKEN_SIZE		20
 struct __db_txn_token {
     uint8_t buf[DB_TXN_TOKEN_SIZE];
 };
@@ -1273,15 +1199,6 @@ typedef enum {
 #define	DB_TXN_CKP		(-30888)/* Encountered ckp record in log. */
 #define	DB_VERIFY_FATAL		(-30887)/* struct db->verify cannot proceed. */
 
-/*
- * Number of partitions the per-handle cursor free/active queues are sharded
- * into.  Must be a power of two so the partition index can be a mask of the
- * thread id.  A threaded (DB_THREAD) handle allocates this many extra
- * process-only mutexes; non-threaded handles allocate none (the queues are
- * accessed without locking, as before).
- */
-#define	DB_CURSOR_NPART		8
-
 /* Database handle. */
 struct db {
     /*******************************************************
@@ -1317,7 +1234,6 @@ struct db {
 
     uint32_t adj_fileid;		/* File's unique ID for curs. adj. */
 
-#define	DB_LOGFILEID_INVALID	-1
     FNAME *log_filename;		/* File's naming info for logging. */
 
     db_pgno_t meta_pgno;		/* Meta page number */

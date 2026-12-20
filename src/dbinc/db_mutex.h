@@ -5,12 +5,6 @@
 
 #include "dbinc/db_types.h"
 
-/*
- * When mixed size addressing is supported mutexes need to be the same size
- * independent of the process address size is.
- */
-typedef uintptr_t	db_mutex_t;
-
 struct db_mutex_stat { /* SHARED */
     /* The following fields are maintained in the region's copy. */
     uint32_t st_mutex_align;	/* Mutex alignment */
