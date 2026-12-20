@@ -22,6 +22,7 @@
 #include "dbinc/db_compact.h"
 
 #include "dbinc/db_txn_token.h"
+#include "dbinc/db_repmgr_conn_err.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -67,8 +68,8 @@ typedef struct dbtcl_event_info {
     int removed_eid;
     pid_t attached_process;
     int connected_eid;
-    DB_REPMGR_CONN_ERR conn_broken_info;
-    DB_REPMGR_CONN_ERR conn_failed_try_info;
+    struct db_repmgr_conn_err conn_broken_info;
+    struct db_repmgr_conn_err conn_failed_try_info;
     struct db_lsn sync_point;
 } DBTCL_EVENT_INFO;
 

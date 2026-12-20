@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_repmgr_site.h"
 #include "dbinc/db_txn_token.h"
 #include "dbinc/db_retok.h"
 #include <tcl.h>
@@ -1359,7 +1360,7 @@ tcl_RepMgrSiteList(interp, objc, objv, dbenv)
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DB_ENV *dbenv;
 {
-    DB_REPMGR_SITE *sp;
+    struct db_repmgr_site *sp;
     Tcl_Obj *myobjv[5], *res, *thislist;
     unsigned int count, i;
     char *pr, *st;

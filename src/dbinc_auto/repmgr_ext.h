@@ -8,6 +8,7 @@
 #define _repmgr_ext_h_
 
 #include "dbinc/db_repmgr_stat.h"
+#include "dbinc/db_repmgr_site.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -171,7 +172,7 @@ int __repmgr_write_some(ENV *, REPMGR_CONNECTION *);
 int __repmgr_stat_pp(DB_ENV *, struct db_repmgr_stat **, uint32_t);
 int __repmgr_stat_print_pp(DB_ENV *, uint32_t);
 int __repmgr_stat_print(ENV *, uint32_t);
-int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
+int __repmgr_site_list(DB_ENV *, unsigned int *, struct db_repmgr_site **);
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_close(ENV *);
 #endif
@@ -191,7 +192,7 @@ int __repmgr_site_by_eid(DB_ENV *, int, DB_SITE **);
 int __repmgr_local_site(DB_ENV *, DB_SITE **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
+int __repmgr_site_list(DB_ENV *, unsigned int *, struct db_repmgr_site **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_start(DB_ENV *, int, uint32_t);

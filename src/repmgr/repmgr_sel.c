@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_repmgr_conn_err.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 
@@ -456,7 +457,7 @@ static void *__repmgr_connector_thread(void *argsp)
 static int __repmgr_connector_main(ENV *env, REPMGR_RUNNABLE *th)
 {
     REPMGR_CONNECTION *conn;
-    DB_REPMGR_CONN_ERR info;
+    struct db_repmgr_conn_err info;
     SITE_STRING_BUFFER site_string;
     int err, ret, t_ret;
 

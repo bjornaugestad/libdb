@@ -10,6 +10,7 @@
 #include "dbinc/db_log_cursor.h"
 
 #include "dbinc/db_repmgr_stat.h"
+#include "dbinc/db_repmgr_site.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -141,7 +142,7 @@ int __repmgr_site_by_eid(DB_ENV *, int, DB_SITE **);
 int __repmgr_local_site(DB_ENV *, DB_SITE **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
-int __repmgr_site_list(DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
+int __repmgr_site_list(DB_ENV *, unsigned int *, struct db_repmgr_site **);
 #endif
 #ifndef HAVE_REPLICATION_THREADS
 int __repmgr_start(DB_ENV *, int, uint32_t);

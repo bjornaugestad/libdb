@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_repmgr_conn_err.h"
 #include "dbinc/db_heap_rid.h"
 #include "dbinc/db_retok.h"
 #include <tcl.h>
@@ -580,7 +581,7 @@ _EventFunc(dbenv, event, info)
          * broken, and the system error code indicating the reason.
          */
         ip->i_event_info->conn_broken_info =
-            *(DB_REPMGR_CONN_ERR *)info;
+            *(struct db_repmgr_conn_err *)info;
         break;
     case DB_EVENT_REP_CONNECT_ESTD:
         /*
@@ -595,7 +596,7 @@ _EventFunc(dbenv, event, info)
          * reason.
          */
         ip->i_event_info->conn_failed_try_info =
-            *(DB_REPMGR_CONN_ERR *)info;
+            *(struct db_repmgr_conn_err *)info;
         break;
     case DB_EVENT_REP_NEWMASTER:
         /*

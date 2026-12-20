@@ -54,6 +54,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_repmgr_site.h"
 
 #include <signal.h>
 
@@ -426,7 +427,7 @@ static void repmgr_knobs(dbenv) DB_ENV *dbenv;
 static void repmgr_before_start(dbenv) DB_ENV *dbenv;
 {
     DB_CHANNEL *chan;
-    DB_REPMGR_SITE *list;
+    struct db_repmgr_site *list;
     struct db_repmgr_stat *rstat;
     unsigned int count;
 

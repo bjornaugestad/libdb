@@ -16,10 +16,30 @@ PUBLIC_HEADERS := src/db.h $(addprefix src/dbinc/, \
 	db_limits.h db_lock.h db_lock_hstat.h db_lock_ilock.h db_lock_pstat.h \
 	db_lock_stat.h db_lockreq.h db_log_cursor.h db_log_stat.h db_lsn.h \
 	db_mpool_fstat.h db_mpool_stat.h db_mutex.h db_queue_stat.h db_recops.h \
-	db_rep_stat.h db_repmgr_stat.h db_sequence_stat.h db_txn_active.h \
+	db_rep_stat.h db_repmgr_conn_err.h db_repmgr_site.h db_repmgr_stat.h \
+	db_sequence_stat.h db_txn_active.h \
 	db_txn_stat.h db_txn_token.h \
 	db_typedefs.h db_types.h db_version.h shqueue.h)
 HEADERS := $(CONFIG_HEADER) src/db_int.h $(PUBLIC_HEADERS)
+
+# Public leaf headers and the extracted internal message buffer header.
+# Umbrella and transitional headers are excluded until they are standalone.
+STANDALONE_HEADERS := $(filter-out src/db.h \
+	src/dbinc/db_distab.h src/dbinc/db_env.h src/dbinc/db_forwards.h \
+	src/dbinc/db_mutex.h src/dbinc/db_recops.h src/dbinc/db_typedefs.h \
+	src/dbinc/shqueue.h,$(PUBLIC_HEADERS)) src/dbinc/db_msgbuf.h
+
+.PHONY: check-headers
+check-headers:
+	@set -e; for header in $(STANDALONE_HEADERS); do \
+		echo "Checking $$header"; \
+		printf '#include "%s"\ntypedef int libdb_header_check;\n' "$${header#src/}" | \
+			$(GCC) -std=gnu17 -D_DEFAULT_SOURCE -D_GNU_SOURCE -Isrc \
+			-Wall -Wextra -Wpedantic -Werror -x c -fsyntax-only -; \
+		printf '#include "%s"\ntypedef int libdb_header_check;\n' "$${header#src/}" | \
+			$(CLANG) -std=gnu17 -D_DEFAULT_SOURCE -D_GNU_SOURCE -Isrc \
+			-Wall -Wextra -Wpedantic -Werror -x c -fsyntax-only -; \
+	done
 
 # Keep clean separate from builds and installation.
 ifneq ($(filter clean,$(MAKECMDGOALS)),)
@@ -221,6 +241,8 @@ OBJ = \
 	src/db/db_mpool_stat.o \
 	src/db/db_queue_stat.o \
 	src/db/db_rep_stat.o \
+	src/db/db_repmgr_conn_err.o \
+	src/db/db_repmgr_site.o \
 	src/db/db_repmgr_stat.o \
 	src/db/db_sequence_stat.o \
 	src/db/db_txn_active.o \

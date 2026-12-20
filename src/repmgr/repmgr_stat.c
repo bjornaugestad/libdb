@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_repmgr_site.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_msgbuf.h"
 
@@ -133,7 +134,7 @@ static int __repmgr_print_stats(ENV *env, uint32_t flags)
 
 static int __repmgr_print_sites(ENV *env)
 {
-    DB_REPMGR_SITE *list;
+    struct db_repmgr_site *list;
     struct db_msgbuf mb;
     unsigned int count, i;
     int ret;
@@ -185,7 +186,7 @@ int __repmgr_stat_print_pp(DB_ENV *dbenv, uint32_t flags __attribute__((unused))
 }
 #endif
 
-int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, DB_REPMGR_SITE **listp)
+int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, struct db_repmgr_site **listp)
 {
     REP *rep;
     DB_THREAD_INFO *ip;
@@ -239,10 +240,10 @@ int __repmgr_site_list(DB_ENV *dbenv, unsigned int *countp, DB_REPMGR_SITE **lis
     }
     if (count == 0)
         goto err;
-    array_size = sizeof(DB_REPMGR_SITE) * count;
+    array_size = sizeof(struct db_repmgr_site) * count;
     total_size += array_size;
 
-    DB_REPMGR_SITE *status = malloc(total_size);
+    struct db_repmgr_site *status = malloc(total_size);
     ret = status == NULL ? ENOMEM : 0;
     if (ret != 0)
         goto err;

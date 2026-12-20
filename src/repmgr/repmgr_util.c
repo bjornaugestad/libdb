@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_repmgr_conn_err.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
@@ -1456,7 +1457,7 @@ int __repmgr_defer_op(ENV *env, uint32_t op)
 
 void __repmgr_fire_conn_err_event(ENV *env, REPMGR_CONNECTION *conn, int err)
 {
-    DB_REPMGR_CONN_ERR info;
+    struct db_repmgr_conn_err info;
 
     DB_REP *db_rep = env->env_rep_handle;
     if (conn->type == REP_CONNECTION && IS_VALID_EID(conn->eid)) {

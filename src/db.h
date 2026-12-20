@@ -54,6 +54,8 @@
 #include "dbinc/db_mpool_stat.h"
 #include "dbinc/db_queue_stat.h"
 #include "dbinc/db_rep_stat.h"
+#include "dbinc/db_repmgr_conn_err.h"
+#include "dbinc/db_repmgr_site.h"
 #include "dbinc/db_repmgr_stat.h"
 #include "dbinc/db_sequence_stat.h"
 #include "dbinc/db_txn_active.h"
@@ -360,27 +362,6 @@ struct __db_preplist {
     uint8_t gid[DB_GID_SIZE];
 };
 
-
-/*******************************************************
- * Replication.
- *******************************************************/
-
-/* Replication Manager site status. */
-struct __db_repmgr_site {
-    int eid;
-    char *host;
-    unsigned int port;
-
-    uint32_t status;
-
-    uint32_t flags;
-};
-
-/* Replication Manager connection error. */
-struct __db_repmgr_conn_err {
-    int		eid;		/* Replication Environment ID. */
-    int		error;		/* System networking error code. */
-};
 
 /*******************************************************
  * Sequences.
@@ -1217,7 +1198,7 @@ struct __db_env {
     int  (*repmgr_set_ack_policy) (DB_ENV *, int);
     int  (*repmgr_site) (DB_ENV *, const char *, unsigned int, DB_SITE**, uint32_t);
     int  (*repmgr_site_by_eid) (DB_ENV *, int, DB_SITE**);
-    int  (*repmgr_site_list) (DB_ENV *, unsigned int *, DB_REPMGR_SITE **);
+    int  (*repmgr_site_list) (DB_ENV *, unsigned int *, struct db_repmgr_site **);
     int  (*repmgr_start) (DB_ENV *, int, uint32_t);
     int  (*repmgr_stat) (DB_ENV *, struct db_repmgr_stat **, uint32_t);
     int  (*repmgr_stat_print) (DB_ENV *, uint32_t);

@@ -61,7 +61,7 @@ int TestDbtOwnership(CuTest *ct)
 int TestDbtBulkData(CuTest *ct)
 {
     /* Deliberately misalign the payload and the native-endian metadata. */
-    _Alignas(uint32_t) unsigned char buffer[65];
+    _Alignas(uint32_t) unsigned char buffer[65] = {0};
     struct db_dbt dbt;
     void *data;
     uint32_t len;
@@ -123,7 +123,7 @@ int TestDbtBulkLimits(CuTest *ct)
 
 int TestDbtBulkKey(CuTest *ct)
 {
-    _Alignas(uint32_t) unsigned char buffer[97];
+    _Alignas(uint32_t) unsigned char buffer[97] = {0};
     struct db_dbt dbt;
     uint32_t keylen, len;
     void *key, *data;
@@ -151,7 +151,7 @@ int TestDbtBulkKey(CuTest *ct)
 
 int TestDbtBulkRecno(CuTest *ct)
 {
-    _Alignas(uint32_t) unsigned char buffer[65];
+    _Alignas(uint32_t) unsigned char buffer[65] = {0};
     struct db_dbt dbt;
     db_recno_t recno;
     uint32_t len;

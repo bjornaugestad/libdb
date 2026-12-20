@@ -12,6 +12,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_repmgr_site.h"
 
 /*
  * If the library wasn't compiled with replication support, various routines
@@ -77,7 +78,7 @@ DB_SITE **dbsitep;
 int __repmgr_site_list(dbenv, countp, listp)
 DB_ENV *dbenv;
 unsigned int *countp;
-DB_REPMGR_SITE **listp;
+struct db_repmgr_site **listp;
 {
     return (__db_norepmgr(dbenv));
 }
