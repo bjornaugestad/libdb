@@ -49,6 +49,7 @@ int __rep_open(ENV *env)
             return ret;
         memset(rep, 0, sizeof(*rep));
         atomic_init(&rep->rep_flags, 0);
+        atomic_init(&rep->rep_master_id, DB_EID_INVALID);
         rep_statistics_init(&rep->rep_stat);
 
         /*
@@ -90,7 +91,6 @@ int __rep_open(ENV *env)
         rep->rep_tally_off = INVALID_ROFF;
         rep->rep_v2tally_off = INVALID_ROFF;
         rep->rep_eid = db_rep->eid;
-        rep->rep_master_id = DB_EID_INVALID;
         rep->rep_version = DB_REPVERSION;
 
         SH_TAILQ_INIT(&rep->waiters);

@@ -2213,9 +2213,10 @@ static int __rep_skip_msg(ENV *env, REP *rep, int eid, uint32_t rectype)
          * to client), then send a rerequest back to the sender so
          * the sender can rerequest it elsewhere, if we are a client.
          */
-        if (rep->rep_master_id == DB_EID_INVALID) /* Case 1. */
+        int master = rep->rep_master_id;
+        if (master == DB_EID_INVALID) /* Case 1. */
             (void)__rep_send_message(env, DB_EID_BROADCAST, REP_MASTER_REQ, NULL, NULL, 0, 0);
-        else if (eid == rep->rep_master_id) /* Case 2. */
+        else if (eid == master) /* Case 2. */
             ret = __rep_resend_req(env, 0);
         else if (f_isset(rep->rep_flags, REP_F_CLIENT)) /* Case 3. */
             (void)__rep_send_message(env, eid, REP_REREQUEST, NULL, NULL, 0, 0);

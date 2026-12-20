@@ -1434,11 +1434,12 @@ static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
     db_rep = env->env_rep_handle;
     rep = db_rep->region;
 
-    if (IS_KNOWN_REMOTE_SITE(rep->rep_master_id)) {
-        msg_type = REPMGR_GM_FORWARD;
-        LOCK_MUTEX(db_rep->mutex);
-        addr = SITE_FROM_EID(rep->rep_master_id)->net_addr;
+    LOCK_MUTEX(db_rep->mutex);
+    int master = rep->rep_master_id;
+    if (IS_KNOWN_REMOTE_SITE(master)) {
+        addr = SITE_FROM_EID(master)->net_addr;
         UNLOCK_MUTEX(db_rep->mutex);
+        msg_type = REPMGR_GM_FORWARD;
         RPRINT(env, (env, DB_VERB_REPMGR_MISC, "Forwarding request to master %s",
                      __repmgr_format_addr_loc(&addr, site_string)));
         fwd.host.data = addr.host;
@@ -1449,6 +1450,7 @@ static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
         if (ret != 0)
             return ret;
     } else {
+        UNLOCK_MUTEX(db_rep->mutex);
         RPRINT(env,
                (env, DB_VERB_REPMGR_MISC, "Rejecting membership request with no known master"));
         msg_type = REPMGR_GM_FAILURE;

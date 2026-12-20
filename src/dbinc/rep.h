@@ -380,7 +380,7 @@ typedef struct __rep {       /* SHARED */
     roff_t rep_tally_off;        /* Offset of the tally region. */
     roff_t rep_v2tally_off;      /* Offset of the vote2 tally region. */
     int rep_eid;                 /* Environment id. */
-    int rep_master_id;           /* ID of the master site. */
+    _Atomic int rep_master_id;   /* ID of the master site. */
     uint32_t rep_version;        /* Current replication version. */
     uint32_t rep_egen;           /* Replication election generation. */
     uint32_t rep_spent_egen;     /* Egen satisfied by rep_elect call. */
@@ -572,7 +572,11 @@ typedef struct __rep {       /* SHARED */
 } REP;
 
 _Static_assert(ATOMIC_INT_LOCK_FREE == 2,
-    "Replication flags require lock-free integer atomics");
+    "Replication state requires lock-free integer atomics");
+_Static_assert(sizeof(_Atomic int) == sizeof(int),
+    "Replication master ID size mismatch");
+_Static_assert(_Alignof(_Atomic int) == _Alignof(int),
+    "Replication master ID alignment mismatch");
 _Static_assert(sizeof(_Atomic uint32_t) == sizeof(uint32_t),
     "Replication flags size mismatch");
 _Static_assert(_Alignof(_Atomic uint32_t) == _Alignof(uint32_t),

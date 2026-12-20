@@ -2233,8 +2233,9 @@ static int __rep_nextfile(ENV *env, int eid, REP *rep)
      * regardless of where the current response came from.  The application
      * can always still redirect it to another client.
      */
-    if (rep->rep_master_id != DB_EID_INVALID)
-        eid = rep->rep_master_id;
+    int master = rep->rep_master_id;
+    if (master != DB_EID_INVALID)
+        eid = master;
 
     while (rep->rep_curfile < rep->rep_nfiles) {
         /* Set curinfo to next file and examine it. */
