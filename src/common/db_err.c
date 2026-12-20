@@ -135,7 +135,7 @@ int __env_panic_msg(ENV *env)
 /*
  *	Lock out the database environment due to unrecoverable error.
  */
-int __env_panic(ENV *env, int errval)
+int __env_panic(const ENV *env, int errval)
 {
 
     if (env != NULL) {

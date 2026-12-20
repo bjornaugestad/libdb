@@ -29,7 +29,7 @@ int __db_pgfmt(ENV *, db_pgno_t);
 void __db_assert(const ENV *, const char *, const char *, int);
 #endif
 int __env_panic_msg(ENV *);
-int __env_panic(ENV *, int);
+int __env_panic(const ENV *, int);
 char *__db_unknown_error(int);
 void __db_syserr (const ENV *, int, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));
 void __db_err (const ENV *, int, const char *, ...) __attribute__ ((__format__ (__printf__, 3, 4)));

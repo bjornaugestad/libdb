@@ -311,11 +311,7 @@ const char *__db_lockmode_to_string(db_lockmode_t mode)
 /*
  *	Dump the tree to a file.
  */
-int __db_dumptree(dbp, txn, op, name, first, last)
-struct db *dbp;
-DB_TXN *txn;
-char *op, *name;
-db_pgno_t first, last;
+int __db_dumptree(struct db *dbp, DB_TXN *txn __attribute__((unused)), char *op __attribute__((unused)), char *name __attribute__((unused)), db_pgno_t first __attribute__((unused)), db_pgno_t last __attribute__((unused)))
 {
     return (__db_stat_not_built(dbp->env));
 }
@@ -323,7 +319,7 @@ db_pgno_t first, last;
 /*
  *	Return the __db_flags_fn array.
  */
-const FN *__db_get_flags_fn()
+const FN *__db_get_flags_fn(void)
 {
     /*
      * !!!
@@ -1652,7 +1648,7 @@ int __db_prfooter(void *handle, int (*callback)(void *, const void *))
 int __db_pr_callback(void *handle, const void *str_arg)
 {
 
-    char *str = (char *)str_arg;
+    const char *str = (char *)str_arg;
     FILE *f = (FILE *)handle;
 
     if (fprintf(f, "%s", str) != (int)strlen(str))
