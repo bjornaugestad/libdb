@@ -1,4 +1,5 @@
 #include "dbinc/db_dbt.h"
+#include "dbinc/db_sequence.h"
 #include <stdint.h>
 /*-
  * See the file LICENSE for redistribution information.
@@ -30,7 +31,7 @@ main(argc, argv)
 {
     extern int optind;
     struct db *dbp;
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
     struct db_dbt key;
     int ch, i, ret, rflag;
     db_seq_t seqnum;

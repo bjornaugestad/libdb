@@ -1,4 +1,5 @@
 #include "dbinc/db_dbt.h"
+#include "dbinc/db_sequence.h"
 /*-
  * See the file LICENSE for redistribution information.
  *
@@ -49,7 +50,19 @@ WRAPPED_CLASS(Db, DbImp, struct db)
 WRAPPED_CLASS(DbChannel, DbChannelImp, DB_CHANNEL)
 WRAPPED_CLASS(DbEnv, DbEnvImp, DB_ENV)
 WRAPPED_CLASS(DbMpoolFile, DbMpoolFileImp, DB_MPOOLFILE)
-WRAPPED_CLASS(DbSequence, DbSequenceImp, DB_SEQUENCE)
+class DbSequenceImp
+{
+};
+
+inline struct db_sequence *unwrap(DbSequence *val)
+{
+    return val ? val->get_DB_SEQUENCE() : 0;
+}
+
+inline const struct db_sequence *unwrapConst(const DbSequence *val)
+{
+    return val ? val->get_const_DB_SEQUENCE() : 0;
+}
 WRAPPED_CLASS(DbSite, DbSiteImp, DB_SITE)
 WRAPPED_CLASS(DbTxn, DbTxnImp, DB_TXN)
 

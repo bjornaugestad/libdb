@@ -18,6 +18,7 @@
 
 #include "db_int.h"
 #include "dbinc/db_dbt.h"
+#include "dbinc/db_sequence.h"
 #include <tcl.h>
 #include "dbinc/db_page.h"
 #include "dbinc/hash.h"
@@ -36,7 +37,7 @@ static int	bdb_DbRemove (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_DbRename (Tcl_Interp *, int, Tcl_Obj * CONST*);
 static int	bdb_Version (Tcl_Interp *, int, Tcl_Obj * CONST*);
 
-static int	bdb_SeqOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, DB_SEQUENCE **);
+static int	bdb_SeqOpen (Tcl_Interp *, int, Tcl_Obj * CONST*, DBTCL_INFO *, struct db_sequence **);
 
 static int	heap_callback (struct db *dbp, const struct db_dbt *, const struct db_dbt *, struct db_dbt *);
 
@@ -192,7 +193,7 @@ berkdb_Cmd(notused, interp, objc, objv)
     static int seq_id = 0;
 
     struct db *dbp, *hrdbp, *hsdbp;
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
 #ifdef CONFIG_TEST
     DBM *ndbmp;
     static int ndbm_id = 0;
@@ -2927,7 +2928,7 @@ bdb_SeqOpen(interp, objc, objv, ip, seqp)
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
     DBTCL_INFO *ip;			/* Our internal info */
-    DB_SEQUENCE **seqp;		/* DB_SEQUENCE handle */
+    struct db_sequence **seqp;		/* struct db_sequence handle */
 {
     static const char *seqopen[] = {
         "-cachesize",

@@ -1039,36 +1039,36 @@ public:
 	Db *get_db();
 	Dbt *get_key();
 
-	virtual DB_SEQUENCE *get_DB_SEQUENCE()
+	virtual struct db_sequence *get_DB_SEQUENCE()
 	{
 		return imp_;
 	}
 
-	virtual const DB_SEQUENCE *get_const_DB_SEQUENCE() const
+	virtual const struct db_sequence *get_const_DB_SEQUENCE() const
 	{
 		return imp_;
 	}
 
-	static DbSequence* get_DbSequence(DB_SEQUENCE *seq)
+	static DbSequence* get_DbSequence(struct db_sequence *seq)
 	{
 		return (DbSequence *)seq->api_internal;
 	}
 
-	static const DbSequence* get_const_DbSequence(const DB_SEQUENCE *seq)
+	static const DbSequence* get_const_DbSequence(const struct db_sequence *seq)
 	{
 		return (const DbSequence *)seq->api_internal;
 	}
 
 	// For internal use only.
-	static DbSequence* wrap_DB_SEQUENCE(DB_SEQUENCE *seq);
+	static DbSequence* wrap_DB_SEQUENCE(struct db_sequence *seq);
 
 private:
-	DbSequence(DB_SEQUENCE *seq);
+	DbSequence(struct db_sequence *seq);
 	// no copying
 	DbSequence(const DbSequence &);
 	DbSequence &operator = (const DbSequence &);
 
-	DB_SEQUENCE *imp_;
+	struct db_sequence *imp_;
 	DBT key_;
 };
 

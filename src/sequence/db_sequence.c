@@ -17,6 +17,7 @@
 
 #include "db_int.h"
 #include "dbinc/db_seq_record.h"
+#include "dbinc/db_sequence.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc/lock.h"
@@ -33,7 +34,7 @@
  * Version 1 always stored things in native format so if we detect this we
  * upgrade on the fly and write the record back at open time.
  */
-static void seq_swap_in(const ENV *env, DB_SEQUENCE *seq)
+static void seq_swap_in(const ENV *env, struct db_sequence *seq)
 {
     if (!env_isset_flags(env, ENV_LITTLEENDIAN)) {
         memcpy(&seq->seq_record, seq->seq_data.data, sizeof(seq->seq_record));
@@ -41,7 +42,7 @@ static void seq_swap_in(const ENV *env, DB_SEQUENCE *seq)
     }
 }
 
-static void seq_swap_out(const ENV *env, DB_SEQUENCE *seq)
+static void seq_swap_out(const ENV *env, struct db_sequence *seq)
 {
     if (!env_isset_flags(env, ENV_LITTLEENDIAN)) {
         struct db_seq_record record = seq->seq_record;
@@ -50,30 +51,35 @@ static void seq_swap_out(const ENV *env, DB_SEQUENCE *seq)
     }
 }
 
+bool db_sequence_is_open(const struct db_sequence *seq)
+{
+    return seq->seq_key.data != NULL;
+}
+
 static int __seq_chk_cachesize(ENV *, int32_t, db_seq_t, db_seq_t);
-static int __seq_close(DB_SEQUENCE *, uint32_t);
-static int __seq_close_pp(DB_SEQUENCE *, uint32_t);
-static int __seq_get(DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
-static int __seq_get_cachesize(DB_SEQUENCE *, int32_t *);
-static int __seq_get_db(DB_SEQUENCE *, struct db **);
-static int __seq_get_flags(DB_SEQUENCE *, uint32_t *);
-static int __seq_get_key(DB_SEQUENCE *, struct db_dbt *);
-static int __seq_get_range(DB_SEQUENCE *, db_seq_t *, db_seq_t *);
-static int __seq_initial_value(DB_SEQUENCE *, db_seq_t);
-static int __seq_open_pp(DB_SEQUENCE *, DB_TXN *, struct db_dbt *, uint32_t);
-static int __seq_remove(DB_SEQUENCE *, DB_TXN *, uint32_t);
-static int __seq_set_cachesize(DB_SEQUENCE *, int32_t);
-static int __seq_set_flags(DB_SEQUENCE *, uint32_t);
-static int __seq_set_range(DB_SEQUENCE *, db_seq_t, db_seq_t);
+static int __seq_close(struct db_sequence *, uint32_t);
+static int __seq_close_pp(struct db_sequence *, uint32_t);
+static int __seq_get(struct db_sequence *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
+static int __seq_get_cachesize(struct db_sequence *, int32_t *);
+static int __seq_get_db(struct db_sequence *, struct db **);
+static int __seq_get_flags(struct db_sequence *, uint32_t *);
+static int __seq_get_key(struct db_sequence *, struct db_dbt *);
+static int __seq_get_range(struct db_sequence *, db_seq_t *, db_seq_t *);
+static int __seq_initial_value(struct db_sequence *, db_seq_t);
+static int __seq_open_pp(struct db_sequence *, DB_TXN *, struct db_dbt *, uint32_t);
+static int __seq_remove(struct db_sequence *, DB_TXN *, uint32_t);
+static int __seq_set_cachesize(struct db_sequence *, int32_t);
+static int __seq_set_flags(struct db_sequence *, uint32_t);
+static int __seq_set_range(struct db_sequence *, db_seq_t, db_seq_t);
 
 /*
- *	DB_SEQUENCE constructor.
+ *	struct db_sequence constructor.
  *
- * EXTERN: int db_sequence_create (DB_SEQUENCE **, struct db *, uint32_t);
+ * EXTERN: int db_sequence_create (struct db_sequence **, struct db *, uint32_t);
  */
-int db_sequence_create(DB_SEQUENCE **seqp, struct db *dbp, uint32_t flags)
+int db_sequence_create(struct db_sequence **seqp, struct db *dbp, uint32_t flags)
 {
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
     ENV *env;
     int ret;
 
@@ -127,10 +133,10 @@ int db_sequence_create(DB_SEQUENCE **seqp, struct db *dbp, uint32_t flags)
 
 /*
  * __seq_open --
- *	DB_SEQUENCE->open method.
+ *	struct db_sequence->open method.
  *
  */
-static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, struct db_dbt *keyp, uint32_t flags)
+static int __seq_open_pp(struct db_sequence *seq, DB_TXN *txn, struct db_dbt *keyp, uint32_t flags)
 {
     struct db *dbp;
     struct db_seq_record *rp;
@@ -145,7 +151,8 @@ static int __seq_open_pp(DB_SEQUENCE *seq, DB_TXN *txn, struct db_dbt *keyp, uin
     txn_local = 0;
 
     STRIP_AUTO_COMMIT(flags);
-    SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->open");
+    if (db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->open", 1);
 
     int enter_ret = env_enter(env, &ip);
     if (enter_ret != 0)
@@ -357,20 +364,21 @@ err:
 }
 
 /*
- *	Accessor for value passed into DB_SEQUENCE->set_cachesize call.
+ *	Accessor for value passed into struct db_sequence->set_cachesize call.
  */
-static int __seq_get_cachesize(DB_SEQUENCE *seq, int32_t *cachesize)
+static int __seq_get_cachesize(struct db_sequence *seq, int32_t *cachesize)
 {
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_cachesize");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->get_cachesize", 0);
 
     *cachesize = seq->seq_cache_size;
     return 0;
 }
 
 /*
- *	DB_SEQUENCE->set_cachesize.
+ *	struct db_sequence->set_cachesize.
  */
-static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
+static int __seq_set_cachesize(struct db_sequence *seq, int32_t cachesize)
 {
     int ret;
 
@@ -384,7 +392,7 @@ static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
     /*
      * It's an error to specify a cache larger than the range of sequences.
      */
-    if (SEQ_IS_OPEN(seq) && (ret = __seq_chk_cachesize(env, cachesize, seq->seq_rp->seq_max,
+    if (db_sequence_is_open(seq) && (ret = __seq_chk_cachesize(env, cachesize, seq->seq_rp->seq_max,
                                                        seq->seq_rp->seq_min)) != 0)
         return ret;
 
@@ -394,27 +402,29 @@ static int __seq_set_cachesize(DB_SEQUENCE *seq, int32_t cachesize)
 
 #define SEQ_SET_FLAGS (DB_SEQ_WRAP | DB_SEQ_INC | DB_SEQ_DEC)
 /*
- *	Accessor for flags passed into DB_SEQUENCE->open call
+ *	Accessor for flags passed into struct db_sequence->open call
  */
-static int __seq_get_flags(DB_SEQUENCE *seq, uint32_t *flagsp)
+static int __seq_get_flags(struct db_sequence *seq, uint32_t *flagsp)
 {
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_flags");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->get_flags", 0);
 
     *flagsp = f_isset((seq->seq_rp)->flags, SEQ_SET_FLAGS);
     return 0;
 }
 
 /*
- *	DB_SEQUENCE->set_flags.
+ *	struct db_sequence->set_flags.
  */
-static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
+static int __seq_set_flags(struct db_sequence *seq, uint32_t flags)
 {
     int ret;
 
     ENV *env = seq->seq_dbp->env;
     struct db_seq_record *rp = seq->seq_rp;
 
-    SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->set_flags");
+    if (db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->set_flags", 1);
 
     if ((ret = __db_fchk(env, "DB_SEQUENCE->set_flags", flags, SEQ_SET_FLAGS)) != 0)
         return ret;
@@ -429,13 +439,14 @@ static int __seq_set_flags(DB_SEQUENCE *seq, uint32_t flags)
 }
 
 /*
- *	DB_SEQUENCE->initial_value.
+ *	struct db_sequence->initial_value.
  */
-static int __seq_initial_value(DB_SEQUENCE *seq, db_seq_t value)
+static int __seq_initial_value(struct db_sequence *seq, db_seq_t value)
 {
 
     ENV *env = seq->seq_dbp->env;
-    SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->initial_value");
+    if (db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->initial_value", 1);
 
     struct db_seq_record *rp = seq->seq_rp;
     if (f_isset(rp->flags, DB_SEQ_RANGE_SET) && (value > rp->seq_max || value < rp->seq_min)) {
@@ -449,11 +460,12 @@ static int __seq_initial_value(DB_SEQUENCE *seq, db_seq_t value)
 }
 
 /*
- *	Accessor for range passed into DB_SEQUENCE->set_range call
+ *	Accessor for range passed into struct db_sequence->set_range call
  */
-static int __seq_get_range(DB_SEQUENCE *seq, db_seq_t *minp, db_seq_t *maxp)
+static int __seq_get_range(struct db_sequence *seq, db_seq_t *minp, db_seq_t *maxp)
 {
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_range");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->get_range", 0);
 
     *minp = seq->seq_rp->seq_min;
     *maxp = seq->seq_rp->seq_max;
@@ -463,11 +475,12 @@ static int __seq_get_range(DB_SEQUENCE *seq, db_seq_t *minp, db_seq_t *maxp)
 /*
  *	SEQUENCE->set_range.
  */
-static int __seq_set_range(DB_SEQUENCE *seq, db_seq_t min, db_seq_t max)
+static int __seq_set_range(struct db_sequence *seq, db_seq_t min, db_seq_t max)
 {
 
     ENV *env = seq->seq_dbp->env;
-    SEQ_ILLEGAL_AFTER_OPEN(seq, "DB_SEQUENCE->set_range");
+    if (db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->set_range", 1);
 
     struct db_seq_record *rp = seq->seq_rp;
     if (min >= max) {
@@ -483,7 +496,7 @@ static int __seq_set_range(DB_SEQUENCE *seq, db_seq_t min, db_seq_t max)
     return 0;
 }
 
-static int __seq_update(DB_SEQUENCE *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32_t delta,
+static int __seq_update(struct db_sequence *seq, DB_THREAD_INFO *ip, DB_TXN *txn, int32_t delta,
     uint32_t flags)
 {
     struct db_dbt *data, ldata;
@@ -644,7 +657,7 @@ err:
     return (txn_local ? __db_txn_auto_resolve(env, txn, flags_isset(flags, DB_TXN_NOSYNC), ret) : ret);
 }
 
-static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *retp, uint32_t flags)
+static int __seq_get(struct db_sequence *seq, DB_TXN *txn, int32_t delta, db_seq_t *retp, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
@@ -655,7 +668,8 @@ static int __seq_get(DB_SEQUENCE *seq, DB_TXN *txn, int32_t delta, db_seq_t *ret
     ret = 0;
 
     STRIP_AUTO_COMMIT(flags);
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->get", 0);
 
     if (delta < 0 || (delta == 0 && !flags_isset(flags, DB_CURRENT))) {
         __db_errx(env, "Sequence delta must be greater than 0");
@@ -726,18 +740,19 @@ err:
 /*
  *	Accessor for dbp passed into db_sequence_create call
  */
-static int __seq_get_db(DB_SEQUENCE *seq, struct db **dbpp)
+static int __seq_get_db(struct db_sequence *seq, struct db **dbpp)
 {
     *dbpp = seq->seq_dbp;
     return 0;
 }
 
 /*
- *	Accessor for key passed into DB_SEQUENCE->open call
+ *	Accessor for key passed into struct db_sequence->open call
  */
-static int __seq_get_key(DB_SEQUENCE *seq, struct db_dbt *key)
+static int __seq_get_key(struct db_sequence *seq, struct db_dbt *key)
 {
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->get_key");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->get_key", 0);
 
     if (f_isset(key->flags, DB_DBT_USERCOPY))
         return (
@@ -752,7 +767,7 @@ static int __seq_get_key(DB_SEQUENCE *seq, struct db_dbt *key)
 /*
  *	Close a sequence pre/post processing
  */
-static int __seq_close_pp(DB_SEQUENCE *seq, uint32_t flags)
+static int __seq_close_pp(struct db_sequence *seq, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     ENV *env = seq->seq_dbp->env;
@@ -769,7 +784,7 @@ static int __seq_close_pp(DB_SEQUENCE *seq, uint32_t flags)
 /*
  *	Close a sequence
  */
-static int __seq_close(DB_SEQUENCE *seq, uint32_t flags)
+static int __seq_close(struct db_sequence *seq, uint32_t flags)
 {
     int ret, t_ret;
 
@@ -797,7 +812,7 @@ static int __seq_close(DB_SEQUENCE *seq, uint32_t flags)
 /*
  *	Remove a sequence from the database.
  */
-static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
+static int __seq_remove(struct db_sequence *seq, DB_TXN *txn, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret, txn_local;
@@ -806,7 +821,8 @@ static int __seq_remove(DB_SEQUENCE *seq, DB_TXN *txn, uint32_t flags)
     ENV *env = dbp->env;
     txn_local = 0;
 
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->remove");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->remove", 0);
 
     /*
      * Flags can only be 0, unless the database has DB_AUTO_COMMIT enabled.

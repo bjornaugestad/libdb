@@ -58,6 +58,7 @@
 #include "dbinc/db_repmgr_site.h"
 #include "dbinc/db_repmgr_stat.h"
 #include "dbinc/db_seq_record.h"
+#include "dbinc/db_sequence.h"
 #include "dbinc/db_sequence_stat.h"
 #include "dbinc/db_txn_active.h"
 #include "dbinc/db_txn_stat.h"
@@ -363,45 +364,6 @@ struct __db_preplist {
     uint8_t gid[DB_GID_SIZE];
 };
 
-
-/*******************************************************
- * Sequences.
- *******************************************************/
-/*
- * Handle for a sequence object.
- */
-struct __db_sequence {
-    struct db		*seq_dbp;	/* struct db handle for this sequence. */
-    db_mutex_t	mtx_seq;	/* Mutex if sequence is threaded. */
-    struct db_seq_record	*seq_rp;	/* Pointer to current data. */
-    struct db_seq_record	seq_record;	/* Data from DB_SEQUENCE. */
-    int32_t		seq_cache_size; /* Number of values cached. */
-    db_seq_t	seq_last_value;	/* Last value cached. */
-    db_seq_t	seq_prev_value;	/* Last value returned. */
-    struct db_dbt		seq_key;	/* struct db_dbt pointing to sequence key. */
-    struct db_dbt		seq_data;	/* struct db_dbt pointing to seq_record. */
-
-    /* API-private structure: used by C++ and Java. */
-    void		*api_internal;
-
-    /* DB_SEQUENCE PUBLIC HANDLE LIST BEGIN */
-    int		(*close) (DB_SEQUENCE *, uint32_t);
-    int		(*get) (DB_SEQUENCE *, DB_TXN *, int32_t, db_seq_t *, uint32_t);
-    int		(*get_cachesize) (DB_SEQUENCE *, int32_t *);
-    int		(*get_db) (DB_SEQUENCE *, struct db **);
-    int		(*get_flags) (DB_SEQUENCE *, uint32_t *);
-    int		(*get_key) (DB_SEQUENCE *, struct db_dbt *);
-    int		(*get_range) (DB_SEQUENCE *, db_seq_t *, db_seq_t *);
-    int		(*initial_value) (DB_SEQUENCE *, db_seq_t);
-    int		(*open) (DB_SEQUENCE *, DB_TXN *, struct db_dbt *, uint32_t);
-    int		(*remove) (DB_SEQUENCE *, DB_TXN *, uint32_t);
-    int		(*set_cachesize) (DB_SEQUENCE *, int32_t);
-    int		(*set_flags) (DB_SEQUENCE *, uint32_t);
-    int		(*set_range) (DB_SEQUENCE *, db_seq_t, db_seq_t);
-    int		(*stat) (DB_SEQUENCE *, struct db_sequence_stat **, uint32_t);
-    int		(*stat_print) (DB_SEQUENCE *, uint32_t);
-    /* DB_SEQUENCE PUBLIC HANDLE LIST END */
-};
 
 /*******************************************************
  * Access methods.
@@ -1337,7 +1299,6 @@ struct __db_site {
 #define	db_version db_version
 #define	db_full_version db_full_version
 #define	log_compare log_compare
-#define	db_sequence_create db_sequence_create
 
 #endif /* !_DB_EXT_DEF_IN_ */
 
@@ -1372,7 +1333,6 @@ int db_env_set_func_unlink (int (*)(const char *));
 int db_env_set_func_write (ssize_t (*)(int, const void *, size_t));
 int db_env_set_func_yield (int (*)(unsigned long, unsigned long));
 int db_env_create (DB_ENV **, uint32_t);
-int db_sequence_create (DB_SEQUENCE **, struct db *, uint32_t);
 
 void dblist_init(struct __dblist *head);
 void dblist_remove(struct __dblist *head, struct db *elem);

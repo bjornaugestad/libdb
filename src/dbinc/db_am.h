@@ -354,19 +354,6 @@ struct __db_foreign_info {
     } while (0)
 
 /*
- * Sequence macros, shared between sequence.c and seq_stat.c
- */
-#define SEQ_IS_OPEN(seq) ((seq)->seq_key.data != NULL)
-
-#define SEQ_ILLEGAL_AFTER_OPEN(seq, name)                                                          \
-    if (SEQ_IS_OPEN(seq))                                                                          \
-        return (__db_mi_open((seq)->seq_dbp->env, name, 1));
-
-#define SEQ_ILLEGAL_BEFORE_OPEN(seq, name)                                                         \
-    if (!SEQ_IS_OPEN(seq))                                                                         \
-        return (__db_mi_open((seq)->seq_dbp->env, name, 0));
-
-/*
  * Flags to __db_chk_meta.
  */
 #define DB_CHK_META 0x01  /* Checksum the meta page. */

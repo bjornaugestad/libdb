@@ -1,4 +1,5 @@
 #include "dbinc/db_dbt.h"
+#include "dbinc/db_sequence.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -23,12 +24,12 @@
 /*
  * Prototypes for procedures defined later in this file:
  */
-static int	tcl_SeqClose (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *, DBTCL_INFO *);
-static int	tcl_SeqGet (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
-static int	tcl_SeqRemove (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *, DBTCL_INFO *);
-static int	tcl_SeqStat (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
-static int	tcl_SeqStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
-static int	tcl_SeqGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, DB_SEQUENCE *);
+static int	tcl_SeqClose (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db_sequence *, DBTCL_INFO *);
+static int	tcl_SeqGet (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db_sequence *);
+static int	tcl_SeqRemove (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db_sequence *, DBTCL_INFO *);
+static int	tcl_SeqStat (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db_sequence *);
+static int	tcl_SeqStatPrint (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db_sequence *);
+static int	tcl_SeqGetFlags (Tcl_Interp *, int, Tcl_Obj * CONST*, struct db_sequence *);
 
 /*
  *	Implements the "seq" widget.
@@ -68,13 +69,13 @@ seq_Cmd(
     struct db *dbp;
     struct db_dbt key;
     DBTCL_INFO *dbip, *ip;
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
     Tcl_Obj *myobjv[2], *res;
     db_seq_t min, max;
     int cmdindex, ncache, result, ret;
 
     Tcl_ResetResult(interp);
-    seq = (DB_SEQUENCE *)clientData;
+    seq = (struct db_sequence *)clientData;
     result = TCL_OK;
     dbip = NULL;
     if (objc <= 1) {
@@ -185,7 +186,7 @@ tcl_SeqStat(interp, objc, objv, seq)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    DB_SEQUENCE *seq;		/* Database pointer */
+    struct db_sequence *seq;		/* Database pointer */
 {
     struct db_sequence_stat *sp;
     uint32_t flag;
@@ -254,7 +255,7 @@ tcl_SeqStatPrint(interp, objc, objv, seq)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    DB_SEQUENCE *seq;		/* Environment pointer */
+    struct db_sequence *seq;		/* Environment pointer */
 {
     static const char *seqstatprtopts[] = {
         "-clear",
@@ -305,7 +306,7 @@ tcl_SeqClose(interp, objc, objv, seq, ip)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    DB_SEQUENCE *seq;		/* Database pointer */
+    struct db_sequence *seq;		/* Database pointer */
     DBTCL_INFO *ip;			/* Info pointer */
 {
     int result, ret;
@@ -329,7 +330,7 @@ tcl_SeqGet(interp, objc, objv, seq)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    DB_SEQUENCE *seq;		/* Sequence pointer */
+    struct db_sequence *seq;		/* Sequence pointer */
 {
     static const char *seqgetopts[] = {
         "-nosync",
@@ -426,7 +427,7 @@ tcl_SeqRemove(interp, objc, objv, seq, ip)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    DB_SEQUENCE *seq;		/* Sequence pointer */
+    struct db_sequence *seq;		/* Sequence pointer */
     DBTCL_INFO *ip;			/* Info pointer */
 {
     static const char *seqgetopts[] = {
@@ -510,7 +511,7 @@ tcl_SeqGetFlags(interp, objc, objv, seq)
     Tcl_Interp *interp;		/* Interpreter */
     int objc;			/* How many arguments? */
     Tcl_Obj *CONST objv[];		/* The argument objects */
-    DB_SEQUENCE *seq;		/* Sequence pointer */
+    struct db_sequence *seq;		/* Sequence pointer */
 {
     int i, ret, result;
     uint32_t flags;

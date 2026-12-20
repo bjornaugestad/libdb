@@ -1,4 +1,5 @@
 #include "dbinc/db_dbt.h"
+#include "dbinc/db_sequence.h"
 #include <stdint.h>
 /*-
  * Copyright (c) 2026 libdb contributors.  All rights reserved.
@@ -261,16 +262,16 @@ static int db_open_t(DB_ENV *dbenv, struct db **dbpp, const char *fname, DBTYPE 
     return 0;
 }
 
-/* ---------------------------------------------------------- DB_SEQUENCE */
+/* ---------------------------------------------------------- struct db_sequence */
 
 /*
  *	A sequence on KEY in DBP, with SFLAGS set through set_flags and the
  *	given initial value / optional range.
  */
-static int seq_open(struct db *dbp, DB_SEQUENCE **seqp, const char *keystr, uint32_t sflags,
+static int seq_open(struct db *dbp, struct db_sequence **seqp, const char *keystr, uint32_t sflags,
                     db_seq_t initial, int set_range, db_seq_t lo, db_seq_t hi)
 {
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
     struct db_dbt key;
     int ret;
 
@@ -306,7 +307,7 @@ static int m_seq_dir(const char *name, const char *arm)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
     db_seq_t v[4];
     uint32_t sflags;
     int i, ret, inc, ok;
@@ -368,7 +369,7 @@ static int m_seq_wrap(const char *name)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
     db_seq_t v, first, wrapped;
     int i, ret, nowrap_err, wrap_ok;
 
@@ -446,7 +447,7 @@ out:
 }
 
 /*
- *	DB_SEQ_RANGE_SET is set internally by DB_SEQUENCE->set_range; the
+ *	DB_SEQ_RANGE_SET is set internally by struct db_sequence->set_range; the
  *	observable is that the declared bounds are ENFORCED.  Asserted against
  *	a sequence with NO set_range call, which must produce far more values
  *	from the same start without error.
@@ -455,7 +456,7 @@ static int m_seq_range(const char *name)
 {
     DB_ENV *dbenv;
     struct db *dbp;
-    DB_SEQUENCE *seq;
+    struct db_sequence *seq;
     db_seq_t v;
     int i, ret, bounded, unbounded;
 

@@ -1,4 +1,5 @@
 #include "dbinc/db_dbt.h"
+#include "dbinc/db_sequence.h"
 #include "dbinc/db_lsn.h"
 #include <stdio.h>
 #include <stddef.h>
@@ -206,7 +207,7 @@ extern DBTCL_GLOBAL __dbtcl_global;
 #define NAME_TO_LOCK(name) (struct db_lock *)_NameToPtr((name))
 #define NAME_TO_MP(name) (DB_MPOOLFILE *)_NameToPtr((name))
 #define NAME_TO_TXN(name) (DB_TXN *)_NameToPtr((name))
-#define NAME_TO_SEQUENCE(name) (DB_SEQUENCE *)_NameToPtr((name))
+#define NAME_TO_SEQUENCE(name) (struct db_sequence *)_NameToPtr((name))
 
 /*
  * MAKE_STAT_LIST appends a {name value} pair to a result list that MUST be

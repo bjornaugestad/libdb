@@ -244,7 +244,23 @@ static int RunDbSeqRecordTests(CuString *output)
     return count;
 }
 
+static int RunDbSequenceTests(CuString *output)
+{
+    CuSuite *suite = CuSuiteNew("TestDbSequence", NULL, NULL);
+
+    SUITE_ADD_TEST(suite, TestSequenceReopen, NULL, TestDbSequenceTeardown);
+    SUITE_ADD_TEST(suite, TestSequenceDescendingWrap, NULL, TestDbSequenceTeardown);
+
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    int count = suite->failCount;
+    CuSuiteDelete(suite);
+    return count;
+}
+
 TestSuite g_suites[] = {
+    {"TestDbSequence", RunDbSequenceTests},
     {"TestDbSeqRecord", RunDbSeqRecordTests},
     {"TestDbLsn", RunDbLsnTests},
     {"TestDbDbt", RunDbDbtTests},

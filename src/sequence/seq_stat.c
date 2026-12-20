@@ -15,19 +15,20 @@
 
 #include "db_int.h"
 #include "dbinc/db_seq_record.h"
+#include "dbinc/db_sequence.h"
 #include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
 #include "dbinc_auto/sequence_ext.h"
 
 #ifdef HAVE_STATISTICS
-static int __seq_print_all(DB_SEQUENCE *, uint32_t);
-static int __seq_print_stats(DB_SEQUENCE *, uint32_t);
+static int __seq_print_all(struct db_sequence *, uint32_t);
+static int __seq_print_stats(struct db_sequence *, uint32_t);
 
 /*
  *	Get statistics from the sequence.
  */
-int __seq_stat(DB_SEQUENCE *seq, struct db_sequence_stat **spp, uint32_t flags)
+int __seq_stat(struct db_sequence *seq, struct db_sequence_stat **spp, uint32_t flags)
 {
     struct db_dbt data;
     struct db_sequence_stat *sp;
@@ -38,7 +39,8 @@ int __seq_stat(DB_SEQUENCE *seq, struct db_sequence_stat **spp, uint32_t flags)
     struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
 
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->stat");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->stat", 0);
 
     switch (flags) {
     case DB_STAT_CLEAR:
@@ -113,7 +115,7 @@ err:
 /*
  *	Print statistics from the sequence.
  */
-int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
+int __seq_stat_print(struct db_sequence *seq, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     int handle_check, ret, t_ret;
@@ -121,7 +123,8 @@ int __seq_stat_print(DB_SEQUENCE *seq, uint32_t flags)
     struct db *dbp = seq->seq_dbp;
     ENV *env = dbp->env;
 
-    SEQ_ILLEGAL_BEFORE_OPEN(seq, "DB_SEQUENCE->stat_print");
+    if (!db_sequence_is_open(seq))
+        return __db_mi_open(seq->seq_dbp->env, "DB_SEQUENCE->stat_print", 0);
 
     int enter_ret = env_enter(env, &ip);
     if (enter_ret != 0)
@@ -167,7 +170,7 @@ const FN *__db_get_seq_flags_fn(void)
 /*
  *	Display sequence stat structure.
  */
-static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
+static int __seq_print_stats(struct db_sequence *seq, uint32_t flags)
 {
     struct db_sequence_stat *sp;
     int ret;
@@ -194,19 +197,19 @@ static int __seq_print_stats(DB_SEQUENCE *seq, uint32_t flags)
  *	Display sequence debugging information - none for now.
  *	(The name seems a bit strange, no?)
  */
-static int __seq_print_all(DB_SEQUENCE *seq __attribute__((unused)), uint32_t flags __attribute__((unused)))
+static int __seq_print_all(struct db_sequence *seq __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return 0;
 }
 
 #else  /* !HAVE_STATISTICS */
 
-int __seq_stat( DB_SEQUENCE *seq, struct db_sequence_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
+int __seq_stat( struct db_sequence *seq, struct db_sequence_stat **statp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return (__db_stat_not_built(seq->seq_dbp->env));
 }
 
-int __seq_stat_print( DB_SEQUENCE *seq, uint32_t flags __attribute__((unused)))
+int __seq_stat_print( struct db_sequence *seq, uint32_t flags __attribute__((unused)))
 {
 
     return (__db_stat_not_built(seq->seq_dbp->env));
