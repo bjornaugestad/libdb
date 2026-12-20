@@ -532,7 +532,7 @@ int __envreg_xunlock(ENV *env)
  */
 static int __envreg_pid_compare(const void *key, const void *membr)
 {
-    return (*(pid_t *)key - *(pid_t *)membr);
+    return (*(const pid_t *)key - *(const pid_t *)membr);
 }
 
 /*
