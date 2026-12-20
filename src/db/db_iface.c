@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_key_range.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -1104,7 +1105,7 @@ static int __db_join_arg(struct db *primary, DBC **curslist, uint32_t flags)
 /*
  *	struct db->key_range pre/post processing.
  */
-int __db_key_range_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, DB_KEY_RANGE *kr, uint32_t flags)
+int __db_key_range_pp(struct db *dbp, DB_TXN *txn, struct db_dbt *key, struct db_key_range *kr, uint32_t flags)
 {
     DBC *dbc;
     DB_THREAD_INFO *ip;

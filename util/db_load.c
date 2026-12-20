@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_heap_rid.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -299,7 +300,7 @@ int *existedp;
     DBC *dbc;
     struct db_dbt key, rkey, data, *part_keys, *readp, *writep;
     DBTYPE dbtype;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DB_TXN *ctxn, *txn;
     db_recno_t recno, datarecno;
     uint32_t put_flags;
@@ -471,7 +472,7 @@ retry_db:
         } else
             key.data = &recno;
     } else if (dbtype == DB_HEAP) {
-        key.size = sizeof(DB_HEAP_RID);
+        key.size = sizeof(struct db_heap_rid);
         key.data = &rid;
     } else
 key_data:

@@ -555,7 +555,7 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
     struct db_dbt *data, *key;
     struct db_dbt reply[REPCMD_MAX_DBT];
     DB_TXN *txn;
-    DB_TXN_TOKEN t;
+    struct db_txn_token t;
     uint32_t i, reply_ndbt;
     int ret;
 
@@ -595,7 +595,7 @@ put_op(dbenv, chan, cmd, global, reqdbts, ndbt)
     }
     if (cmd == REPCMD_PUTSYNC) {
         reply[1].data = &t;
-        reply[1].size = sizeof(DB_TXN_TOKEN);
+        reply[1].size = sizeof(struct db_txn_token);
         reply_ndbt = 2;
     } else
         reply_ndbt = 1;
@@ -707,7 +707,7 @@ process_reply(dbenv, cmd, resp)
              */
             db_multiple_next(&p, resp, &dp, &dlen);
             ret = dbenv->txn_applied(dbenv,
-                (DB_TXN_TOKEN *)dp, REPLY_TOKEN_TIMEOUT, 0);
+                (struct db_txn_token *)dp, REPLY_TOKEN_TIMEOUT, 0);
             if (ret == DB_NOTFOUND)
                 fprintf(stderr,
                     "%s: Token never expected to arrive.\n",

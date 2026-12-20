@@ -15,6 +15,8 @@
 #ifndef _DB_TCL_DB_H_
 #define _DB_TCL_DB_H_
 
+#include "dbinc/db_txn_token.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -112,7 +114,7 @@ typedef struct dbtcl_info {
         db_pgno_t pgno;               /* For I_MP. */
         uint32_t lockid;              /* For I_LOCK. */
         DBTCL_EVENT_INFO *event_info; /* For I_ENV. */
-        DB_TXN_TOKEN *commit_token;   /* For I_TXN. */
+        struct db_txn_token *commit_token;   /* For I_TXN. */
     } und;
     union data2 {
         int anydata;

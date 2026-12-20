@@ -89,7 +89,7 @@ static int cds_method_slots(const char *home)
 {
     DB_ENV *dbenv;
     DB_TXN *txn;
-    DB_TXN_TOKEN token;
+    struct db_txn_token token;
     struct db_lsn *rlsnp, *lsnp;
     uint32_t priority;
     int ret;

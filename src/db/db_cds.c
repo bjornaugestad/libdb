@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_txn_token.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_am.h"
@@ -102,7 +103,7 @@ static int __cdsgroup_set_priority( DB_TXN *txn, uint32_t priority __attribute__
     return (__cdsgroup_notsup(txn->mgrp->env, "set_priority"));
 }
 
-static int __cdsgroup_set_commit_token( DB_TXN *txn, DB_TXN_TOKEN *tokenp __attribute__((unused)))
+static int __cdsgroup_set_commit_token( DB_TXN *txn, struct db_txn_token *tokenp __attribute__((unused)))
 {
     return (__cdsgroup_notsup(txn->mgrp->env, "set_commit_token"));
 }

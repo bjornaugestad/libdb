@@ -16,6 +16,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_txn_token.h"
 #include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
@@ -1582,7 +1583,7 @@ tcl_RepApplied(interp, objc, objv, dbenv)
     }
 
     _debug_check();
-    ret = dbenv->txn_applied(dbenv, (DB_TXN_TOKEN*)arg, timeout, 0);
+    ret = dbenv->txn_applied(dbenv, (struct db_txn_token*)arg, timeout, 0);
     result = _ReturnSetup(interp, ret , db_retok_txnapplied(ret),
         "txn_applied");
     return result;

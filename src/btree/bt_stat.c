@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_key_range.h"
 #include "dbinc/db_stat_print.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -423,7 +424,7 @@ int __bam_stat_print( DBC *dbc, uint32_t flags __attribute__((unused)))
  *	Return proportion of keys relative to given key.  The numbers are
  *	slightly skewed due to on page duplicates.
  */
-int __bam_key_range(DBC *dbc, struct db_dbt *dbt, DB_KEY_RANGE *kp, uint32_t flags __attribute__((unused)))
+int __bam_key_range(DBC *dbc, struct db_dbt *dbt, struct db_key_range *kp, uint32_t flags __attribute__((unused)))
 {
     EPG *sp;
     int exact, ret;

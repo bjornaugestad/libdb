@@ -38,7 +38,9 @@
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_btree_stat.h"
 #include "dbinc/db_hash_stat.h"
+#include "dbinc/db_heap_rid.h"
 #include "dbinc/db_heap_stat.h"
+#include "dbinc/db_key_range.h"
 #include "dbinc/db_lock_hstat.h"
 #include "dbinc/db_lock_pstat.h"
 #include "dbinc/db_lock_stat.h"
@@ -49,6 +51,7 @@
 #include "dbinc/db_rep_stat.h"
 #include "dbinc/db_repmgr_stat.h"
 #include "dbinc/db_sequence_stat.h"
+#include "dbinc/db_txn_token.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
 
@@ -434,7 +437,7 @@ struct __db_txn {
         struct db **tqh_last;
     } femfs;
 
-    DB_TXN_TOKEN	*token_buffer;	/* User's commit token buffer. */
+    struct db_txn_token	*token_buffer;	/* User's commit token buffer. */
     void	*api_internal;		/* C++ API private. */
     void	*xml_internal;		/* XML API private. */
 
@@ -448,7 +451,7 @@ struct __db_txn {
     int	  (*get_priority) (DB_TXN *, uint32_t *);
     uint32_t (*id) (DB_TXN *);
     int	  (*prepare) (DB_TXN *, uint8_t *);
-    int	  (*set_commit_token) (DB_TXN *, DB_TXN_TOKEN *);
+    int	  (*set_commit_token) (DB_TXN *, struct db_txn_token *);
     int	  (*set_name) (DB_TXN *, const char *);
     int	  (*set_priority) (DB_TXN *, uint32_t);
     int	  (*set_timeout) (DB_TXN *, db_timeout_t, uint32_t);
@@ -513,10 +516,6 @@ struct db_txn_stat {
     roff_t	  st_regsize;		/* Region size. */
     DB_TXN_ACTIVE *st_txnarray;	/* array of active transactions */
 #endif
-};
-
-struct __db_txn_token {
-    uint8_t buf[DB_TXN_TOKEN_SIZE];
 };
 
 /*******************************************************
@@ -867,7 +866,7 @@ struct db {
     int  (*get_type) (struct db *, DBTYPE *);
     int  (*join) (struct db *, DBC **, DBC **, uint32_t);
     int  (*key_range)
-        (struct db *, DB_TXN *, struct db_dbt *, DB_KEY_RANGE *, uint32_t);
+        (struct db *, DB_TXN *, struct db_dbt *, struct db_key_range *, uint32_t);
     int  (*open) (struct db *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t, int);
     int  (*pget) (struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_dbt *, uint32_t);
     int  (*put) (struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, uint32_t);
@@ -953,12 +952,6 @@ struct db {
     uint32_t orig_flags2;		   /* Second flags word; for refresh */
     uint32_t flags2;		   /* Second flags word */
 };
-
-struct __db_heap_rid {
-    db_pgno_t pgno;			/* Page number. */
-    db_indx_t indx;			/* Index in the offset table. */
-};
-#define DB_HEAP_RID_SZ	(sizeof(db_pgno_t) + sizeof(db_indx_t))
 
 /*******************************************************
  * Access method cursors.
@@ -1073,13 +1066,6 @@ struct __dbc {
  * be required. DB_DONTLOCK is also used if the whole database is locked.
  */
     uint32_t flags;
-};
-
-/* Key range statistics structure */
-struct __key_range {
-    double less;
-    double equal;
-    double greater;
 };
 
 struct __db_compact {
@@ -1459,7 +1445,7 @@ struct __db_env {
     int  (*set_tx_max) (DB_ENV *, uint32_t);
     int  (*set_tx_timestamp) (DB_ENV *, time_t *);
     int  (*set_verbose) (DB_ENV *, uint32_t, int);
-    int  (*txn_applied) (DB_ENV *, DB_TXN_TOKEN *, db_timeout_t, uint32_t);
+    int  (*txn_applied) (DB_ENV *, struct db_txn_token *, db_timeout_t, uint32_t);
     int  (*stat_print) (DB_ENV *, uint32_t);
     int  (*txn_begin) (DB_ENV *, DB_TXN *, DB_TXN **, uint32_t);
     int  (*txn_checkpoint) (DB_ENV *, uint32_t, uint32_t, uint32_t);

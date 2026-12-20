@@ -220,7 +220,7 @@ public:
 	virtual int get_transactional();
 	virtual int get_type(DBTYPE *);
 	virtual int join(Dbc **curslist, Dbc **dbcp, uint32_t flags);
-	virtual int key_range(DbTxn *, Dbt *, DB_KEY_RANGE *, uint32_t);
+	virtual int key_range(DbTxn *, Dbt *, struct db_key_range *, uint32_t);
 	virtual int open(DbTxn *txnid,
 	    const char *, const char *subname, DBTYPE, uint32_t, int);
 	virtual int pget(DbTxn *txnid,
@@ -856,7 +856,7 @@ private:
 //
 // Heap record id
 //
-class _exported DbHeapRecordId : private DB_HEAP_RID
+class _exported DbHeapRecordId : private db_heap_rid
 {
 public:
 	db_pgno_t get_pgno() const		{ return pgno; }
@@ -865,13 +865,13 @@ public:
 	db_indx_t get_indx() const		{ return indx; }
 	void set_indx(db_indx_t value)		{ indx = value; }
 
-	DB_HEAP_RID *get_DB_HEAP_RID()		{ return (DB_HEAP_RID *)this; }
-	const DB_HEAP_RID *get_const_DB_HEAP_RID() const 
-					{ return (const DB_HEAP_RID *)this; }
+	struct db_heap_rid *get_DB_HEAP_RID()		{ return (struct db_heap_rid *)this; }
+	const struct db_heap_rid *get_const_DB_HEAP_RID() const
+					{ return (const struct db_heap_rid *)this; }
 
-	static DbHeapRecordId* get_DbHeapRecordId(DB_HEAP_RID *rid) 
+	static DbHeapRecordId* get_DbHeapRecordId(struct db_heap_rid *rid)
 					{ return (DbHeapRecordId *)rid; }
-	static const DbHeapRecordId* get_const_DbHeapRecordId(DB_HEAP_RID *rid)
+	static const DbHeapRecordId* get_const_DbHeapRecordId(struct db_heap_rid *rid)
 					{ return (const DbHeapRecordId *)rid; }
 
 	DbHeapRecordId(db_pgno_t pgno, db_indx_t indx);

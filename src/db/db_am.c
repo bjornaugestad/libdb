@@ -14,6 +14,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_heap_rid.h"
 #include "dbinc/db_retok.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_env.h"
@@ -491,7 +492,7 @@ err:
  */
 int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key, struct db_dbt *data, uint32_t flags)
 {
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DBC *dbc;
     struct db_dbt tdata, tkey;
     void *bulk_kptr, *bulk_ptr;
@@ -592,7 +593,7 @@ int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key
             if (bulk_kptr == NULL || bulk_ptr == NULL)
                 break;
             if (dbp->type == DB_HEAP) {
-                memcpy(&rid, tkey.data, sizeof(DB_HEAP_RID));
+                memcpy(&rid, tkey.data, sizeof(struct db_heap_rid));
                 tkey.data = &rid;
             }
             ret = __dbc_put(dbc, &tkey, &tdata, flags_isset(flags, DB_OPFLAGS_MASK));
@@ -616,7 +617,7 @@ int __db_put(struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key
             if (bulk_ptr == NULL)
                 break;
             if (dbp->type == DB_HEAP) {
-                memcpy(&rid, tkey.data, sizeof(DB_HEAP_RID));
+                memcpy(&rid, tkey.data, sizeof(struct db_heap_rid));
                 tkey.data = &rid;
             }
             ret = __dbc_put(dbc, &tkey, &tdata, flags_isset(flags, DB_OPFLAGS_MASK));
@@ -640,7 +641,7 @@ err: /* Close the cursor. */
  */
 int __db_del( struct db *dbp, DB_THREAD_INFO *ip, DB_TXN *txn, struct db_dbt *key, uint32_t flags)
 {
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DBC *dbc;
     struct db_dbt data, tkey;
     void *bulk_ptr;
@@ -709,7 +710,7 @@ bulk_next:
         if (bulk_ptr == NULL)
             goto err;
         if (dbp->type == DB_HEAP) {
-            memcpy(&rid, tkey.data, sizeof(DB_HEAP_RID));
+            memcpy(&rid, tkey.data, sizeof(struct db_heap_rid));
             tkey.data = &rid;
         }
     }

@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_key_range.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_verify.h"
@@ -1284,7 +1285,7 @@ int __part_fileid_reset( ENV *env, DB_THREAD_INFO *ip, const char *fname, uint32
 /*
  *	Return proportion of keys relative to given key.
  */
-int __part_key_range( DBC *dbc, struct db_dbt *dbt, DB_KEY_RANGE *kp, uint32_t flags)
+int __part_key_range( DBC *dbc, struct db_dbt *dbt, struct db_key_range *kp, uint32_t flags)
 {
     DBC *new_dbc;
     PAGE *h;

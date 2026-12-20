@@ -157,7 +157,7 @@ struct __db_dbt;	typedef struct __db_dbt DBT;
 struct __db_distab;	typedef struct __db_distab DB_DISTAB;
 struct __db_env;	typedef struct __db_env DB_ENV;
 struct db_hash_stat;
-struct __db_heap_rid;	typedef struct __db_heap_rid DB_HEAP_RID;
+struct db_heap_rid;
 struct db_heap_stat;
 struct __db_ilock;	typedef struct __db_ilock DB_LOCK_ILOCK;
 struct db_lock_hstat;
@@ -194,14 +194,14 @@ struct __db_thread_info;typedef struct __db_thread_info DB_THREAD_INFO;
 struct __db_txn;	typedef struct __db_txn DB_TXN;
 struct __db_txn_active;	typedef struct __db_txn_active DB_TXN_ACTIVE;
 struct db_txn_stat;
-struct __db_txn_token;	typedef struct __db_txn_token DB_TXN_TOKEN;
+struct db_txn_token;
 struct __db_txnmgr;	typedef struct __db_txnmgr DB_TXNMGR;
 struct __dbc;		typedef struct __dbc DBC;
 struct __dbc_internal;	typedef struct __dbc_internal DBC_INTERNAL;
 struct __env;		typedef struct __env ENV;
 struct __fh_t;		typedef struct __fh_t DB_FH;
 struct __fname;		typedef struct __fname FNAME;
-struct __key_range;	typedef struct __key_range DB_KEY_RANGE;
+struct db_key_range;
 struct __mpoolfile;	typedef struct __mpoolfile MPOOLFILE;
 struct __db_logvrfy_config;
 typedef struct __db_logvrfy_config DB_LOG_VERIFY_CONFIG;
@@ -904,7 +904,7 @@ struct __db_txn {
 		DB **tqh_last;
 	} femfs;
 
-	DB_TXN_TOKEN	*token_buffer;	/* User's commit token buffer. */
+	struct db_txn_token	*token_buffer;	/* User's commit token buffer. */
 	void	*api_internal;		/* C++ API private. */
 	void	*xml_internal;		/* XML API private. */
 
@@ -918,7 +918,7 @@ struct __db_txn {
 	int	  (*get_priority) __P((DB_TXN *, uint32_t *));
 	uint32_t (*id) __P((DB_TXN *));
 	int	  (*prepare) __P((DB_TXN *, uint8_t *));
-	int	  (*set_commit_token) __P((DB_TXN *, DB_TXN_TOKEN *));
+	int	  (*set_commit_token) __P((DB_TXN *, struct db_txn_token *));
 	int	  (*set_name) __P((DB_TXN *, const char *));
 	int	  (*set_priority) __P((DB_TXN *, uint32_t));
 	int	  (*set_timeout) __P((DB_TXN *, db_timeout_t, uint32_t));
@@ -1026,7 +1026,7 @@ struct db_txn_stat {
 };
 
 #define	DB_TXN_TOKEN_SIZE		20
-struct __db_txn_token {
+struct db_txn_token {
 	uint8_t buf[DB_TXN_TOKEN_SIZE];
 };
 
@@ -1698,7 +1698,7 @@ struct __db {
 	int  (*get_type) __P((DB *, DBTYPE *));
 	int  (*join) __P((DB *, DBC **, DBC **, uint32_t));
 	int  (*key_range)
-		__P((DB *, DB_TXN *, DBT *, DB_KEY_RANGE *, uint32_t));
+		__P((DB *, DB_TXN *, DBT *, struct db_key_range *, uint32_t));
 	int  (*open) __P((DB *,
 		DB_TXN *, const char *, const char *, DBTYPE, uint32_t, int));
 	int  (*pget) __P((DB *, DB_TXN *, DBT *, DBT *, DBT *, uint32_t));
@@ -1884,7 +1884,7 @@ void db_multiple_recno_reserve_next(void **pointer, DBT *dbt, db_recno_t recno,
 void db_multiple_recno_write_next(void **pointer, DBT *dbt, db_recno_t recno,
     const void *data, size_t len);
 
-struct __db_heap_rid {
+struct db_heap_rid {
 	db_pgno_t pgno;			/* Page number. */
 	db_indx_t indx;			/* Index in the offset table. */
 };
@@ -2027,7 +2027,7 @@ struct __dbc {
 };
 
 /* Key range statistics structure */
-struct __key_range {
+struct db_key_range {
 	double less;
 	double equal;
 	double greater;
@@ -2553,7 +2553,7 @@ struct __db_env {
 	int  (*set_tx_timestamp) __P((DB_ENV *, time_t *));
 	int  (*set_verbose) __P((DB_ENV *, uint32_t, int));
 	int  (*txn_applied) __P((DB_ENV *,
-		DB_TXN_TOKEN *, db_timeout_t, uint32_t));
+		struct db_txn_token *, db_timeout_t, uint32_t));
 	int  (*stat_print) __P((DB_ENV *, uint32_t));
 	int  (*txn_begin) __P((DB_ENV *, DB_TXN *, DB_TXN **, uint32_t));
 	int  (*txn_checkpoint) __P((DB_ENV *, uint32_t, uint32_t, uint32_t));

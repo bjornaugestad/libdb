@@ -6,6 +6,8 @@
 #ifndef _btree_ext_h_
 #define _btree_ext_h_
 
+#include "dbinc/db_key_range.h"
+
 #include <stdbool.h>
 
 #if defined(__cplusplus)
@@ -122,7 +124,7 @@ int __bam_stat(DBC *, void *, uint32_t);
 int __bam_stat_print(DBC *, uint32_t);
 int __bam_stat_callback(DBC *, PAGE *, void *, int *);
 void __bam_print_cursor(DBC *);
-int __bam_key_range(DBC *, struct db_dbt *, DB_KEY_RANGE *, uint32_t);
+int __bam_key_range(DBC *, struct db_dbt *, struct db_key_range *, uint32_t);
 int __bam_traverse(DBC *, db_lockmode_t, db_pgno_t, int (*)(DBC *, PAGE *, void *, int *), void *);
 int __bam_30_btreemeta(struct db *, char *, uint8_t *);
 int __bam_31_btreemeta(struct db *, char *, uint32_t, DB_FH *, PAGE *, int *);

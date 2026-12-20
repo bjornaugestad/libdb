@@ -8,6 +8,8 @@
 #ifndef _db_ext_h_
 #define _db_ext_h_
 
+#include "dbinc/db_key_range.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -155,7 +157,7 @@ int __db_fd_pp(struct db *, int *);
 int __db_get_pp(struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, uint32_t);
 int __db_get(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, uint32_t);
 int __db_join_pp(struct db *, DBC **, DBC **, uint32_t);
-int __db_key_range_pp(struct db *, DB_TXN *, struct db_dbt *, DB_KEY_RANGE *, uint32_t);
+int __db_key_range_pp(struct db *, DB_TXN *, struct db_dbt *, struct db_key_range *, uint32_t);
 int __db_open_pp(struct db *, DB_TXN *, const char *, const char *, DBTYPE, uint32_t, int);
 int __db_pget_pp(struct db *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_dbt *, uint32_t);
 int __db_pget(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, struct db_dbt *, uint32_t);
@@ -347,7 +349,7 @@ int __part_truncate(DBC *, uint32_t *);
 int __part_compact(struct db *, DB_THREAD_INFO *, DB_TXN *, struct db_dbt *, struct db_dbt *, DB_COMPACT *, uint32_t, struct db_dbt *);
 int __part_lsn_reset(struct db *, DB_THREAD_INFO *);
 int __part_fileid_reset(ENV *, DB_THREAD_INFO *, const char *, uint32_t, int);
-int __part_key_range(DBC *, struct db_dbt *, DB_KEY_RANGE *, uint32_t);
+int __part_key_range(DBC *, struct db_dbt *, struct db_key_range *, uint32_t);
 int __part_remove(struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, uint32_t);
 int __part_rename(struct db *, DB_THREAD_INFO *, DB_TXN *, const char *, const char *, const char *);
 int __part_verify(struct db *, VRFY_DBINFO *, const char *, void *, int (*)(void *, const void *),

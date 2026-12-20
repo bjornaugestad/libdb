@@ -362,19 +362,19 @@ insert_heap(dbp, dbenv, numrecs, start, test_var)
     DB_ENV *dbenv;
     int numrecs, start, test_var;
 {
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     struct db_dbt key, data;
     char buf[BUFFER_LEN];
     int cnt, ret;
 
-    memset(&rid, 0, sizeof(DB_HEAP_RID));
+    memset(&rid, 0, sizeof(struct db_heap_rid));
     memset(&key, 0, sizeof(struct db_dbt));
     memset(&data, 0, sizeof(struct db_dbt));
 
     ret = 0;
 
     key.data = &rid;
-    key.size = key.ulen = sizeof(DB_HEAP_RID);
+    key.size = key.ulen = sizeof(struct db_heap_rid);
     key.flags = DB_DBT_USERMEM;
     data.data = buf;
     data.flags = DB_DBT_USERMEM;

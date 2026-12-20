@@ -495,7 +495,7 @@ static void txn_applied_paths(dbenv) DB_ENV *dbenv;
 {
     struct db *dbp;
     DB_TXN *txn;
-    DB_TXN_TOKEN token;
+    struct db_txn_token token;
     struct db_dbt key, data;
     int ret;
 

@@ -129,7 +129,7 @@ static void fillval(char *buf, int n)
  *
  *	Three per-method facts this had to learn the hard way, kept here because
  *	each one produced a WRONG verdict first:
- *	  - HEAP keys are DB_HEAP_RID, not db_recno_t, so the DB_APPEND key
+ *	  - HEAP keys are struct db_heap_rid, not db_recno_t, so the DB_APPEND key
  *	    buffer must be sized for the RID or the put fails DB_BUFFER_SMALL.
  *	  - RECNO and HEAP report a deleted record as DB_KEYEMPTY, not
  *	    DB_NOTFOUND.  Both mean "gone"; accepting only DB_NOTFOUND reported
@@ -146,7 +146,7 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
     char fname[64], vbuf[VALBYTES];
     union {
         db_recno_t recno;
-        DB_HEAP_RID rid;
+        struct db_heap_rid rid;
     } kbuf, kslot[NRECS];
     uint32_t ksize;
     int i, ret, nread, appended;
@@ -176,7 +176,7 @@ static void am_roundtrip(DB_ENV *dbenv, const char *name, DBTYPE type)
     }
 
     appended = (type == DB_RECNO || type == DB_QUEUE || type == DB_HEAP);
-    ksize = type == DB_HEAP ? (uint32_t)sizeof(DB_HEAP_RID) : (uint32_t)sizeof(db_recno_t);
+    ksize = type == DB_HEAP ? (uint32_t)sizeof(struct db_heap_rid) : (uint32_t)sizeof(db_recno_t);
 
     if ((ret = dbenv->txn_begin(dbenv, NULL, &txn, 0)) != 0) {
         report(name, "FAIL", "txn_begin: %s", db_strerror(ret));

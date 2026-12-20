@@ -962,7 +962,7 @@ static void txn_getters(dbenv) DB_ENV *dbenv;
 {
     struct db *dbp;
     DB_TXN *txn, *child;
-    DB_TXN_TOKEN token;
+    struct db_txn_token token;
     struct db_dbt key, data;
     const char *name;
     uint32_t a;

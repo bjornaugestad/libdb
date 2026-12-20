@@ -49,6 +49,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_txn_token.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
 #include "dbinc/crypto.h"
@@ -125,7 +126,7 @@ static int __txn_discard(DB_TXN *, uint32_t);
 static int __txn_end(DB_TXN *, int);
 static int __txn_isvalid(const DB_TXN *, txnop_t);
 static int __txn_undo(DB_TXN *);
-static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *);
+static int __txn_set_commit_token(DB_TXN *txn, struct db_txn_token *);
 static void __txn_set_txn_lsnp(DB_TXN *, struct db_lsn **, struct db_lsn **);
 
 #define TxnAlloc "Unable to allocate a transaction handle"
@@ -1098,7 +1099,7 @@ static int __txn_close_cursors(DB_TXN *txn)
 /*
  *	Store a pointer to user's commit token buffer, for later use.
  */
-static int __txn_set_commit_token(DB_TXN *txn, DB_TXN_TOKEN *tokenp)
+static int __txn_set_commit_token(DB_TXN *txn, struct db_txn_token *tokenp)
 {
 
     ENV *env = txn->mgrp->env;
@@ -2176,7 +2177,7 @@ static void __txn_set_txn_lsnp(DB_TXN *txn, struct db_lsn **blsnp, struct db_lsn
         *blsnp = &td->begin_lsn;
 }
 
-int __txn_applied_pp(DB_ENV *dbenv, DB_TXN_TOKEN *token, db_timeout_t timeout, uint32_t flags)
+int __txn_applied_pp(DB_ENV *dbenv, struct db_txn_token *token, db_timeout_t timeout, uint32_t flags)
 {
     DB_THREAD_INFO *ip;
     DB_COMMIT_INFO commit_info;

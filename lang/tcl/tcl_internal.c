@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_heap_rid.h"
 #include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
@@ -266,7 +267,7 @@ int
 _SetListHeapElem(interp, list, elem1, elem2, e2size)
     Tcl_Interp *interp;
     Tcl_Obj *list;
-    DB_HEAP_RID elem1;
+    struct db_heap_rid elem1;
     unsigned char *elem2;
     uint32_t e2size;
 {
@@ -666,7 +667,7 @@ int
 _GetRid(interp, obj, rid)
     Tcl_Interp *interp;
     Tcl_Obj *obj;
-    DB_HEAP_RID *rid;
+    struct db_heap_rid *rid;
 {
     Tcl_Obj **myobjv;
     char msg[MSG_SIZE];

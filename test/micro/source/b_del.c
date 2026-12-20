@@ -24,7 +24,7 @@ int b_del(int argc, char *argv[])
     struct db_dbt key, data;
     DBTYPE type;
 #if DB_VERSION_MAJOR > 5 || (DB_VERSION_MAJOR == 5 && DB_VERSION_MINOR >= 2)
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
 #endif
     db_recno_t recno;
     uint32_t cachesize;

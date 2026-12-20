@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_heap_rid.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_page.h"
 #include "dbinc/btree.h"
@@ -128,7 +129,7 @@ int __heapc_init(DBC *dbc)
 
 static int __heap_bulk(DBC *dbc, struct db_dbt *data, uint32_t flags)
 {
-    DB_HEAP_RID prev_rid, rid;
+    struct db_heap_rid prev_rid, rid;
     struct db_dbt sdata;
     PAGE *pg;
     db_lockmode_t lock_type;
@@ -298,7 +299,7 @@ static int __heapc_close(DBC *dbc, db_pgno_t root_pgno __attribute__((unused)),
 
 static int __heapc_del(DBC *dbc, uint32_t flags __attribute__((unused)))
 {
-    DB_HEAP_RID next_rid, orig_rid;
+    struct db_heap_rid next_rid, orig_rid;
     struct db_dbt hdr_dbt, log_dbt;
     HEAPHDR *hdr;
     db_pgno_t region_pgno;
@@ -484,7 +485,7 @@ static int __heapc_destroy(DBC *dbc)
 static int __heapc_get(DBC *dbc, struct db_dbt *key, struct db_dbt *data, uint32_t flags,
     db_pgno_t *pgnop __attribute__((unused)))
 {
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DB_LOCK meta_lock;
     struct db_dbt tmp_val;
     HEAPHDR *hdr;
@@ -795,8 +796,8 @@ last:
     case DB_GET_BOTH:
     case DB_SET_RANGE:
     case DB_SET:
-        pgno = ((DB_HEAP_RID *)key->data)->pgno;
-        indx = ((DB_HEAP_RID *)key->data)->indx;
+        pgno = ((struct db_heap_rid *)key->data)->pgno;
+        indx = ((struct db_heap_rid *)key->data)->indx;
 
         /* First make sure we're trying to get a data page. */
         if (pgno == PGNO_BASE_MD || pgno == HEAP_REGION_PGNO(dbp, pgno)) {
@@ -892,7 +893,7 @@ err:
 static int __heapc_reloc_partial(DBC *dbc, struct db_dbt *data)
 {
     struct db_dbt hdr_dbt, log_dbt, t_data, t_key;
-    DB_HEAP_RID last_rid, next_rid;
+    struct db_heap_rid last_rid, next_rid;
     HEAPSPLITHDR new_hdr;
     int add_bytes, ret;
     uint32_t buflen, data_size, dlen, doff, left, old_size;
@@ -1216,7 +1217,7 @@ next_pg:
      */
     if (left > 0) {
         memset(&t_key, 0, sizeof(struct db_dbt));
-        t_key.size = t_key.ulen = sizeof(DB_HEAP_RID);
+        t_key.size = t_key.ulen = sizeof(struct db_heap_rid);
         t_key.data = &next_rid;
         t_key.flags = DB_DBT_USERMEM;
         t_data.size = left;
@@ -1272,7 +1273,7 @@ err:
 static int __heapc_reloc(DBC *dbc, struct db_dbt *data)
 {
     struct db_dbt hdr_dbt, log_dbt, t_data, t_key;
-    DB_HEAP_RID last_rid, next_rid;
+    struct db_heap_rid last_rid, next_rid;
     HEAPSPLITHDR new_hdr;
     int is_first, ret;
     uint32_t left, old_size, size;
@@ -1419,7 +1420,7 @@ next_pg:
      */
     if (left > 0) {
         memset(&t_key, 0, sizeof(struct db_dbt));
-        t_key.size = t_key.ulen = sizeof(DB_HEAP_RID);
+        t_key.size = t_key.ulen = sizeof(struct db_heap_rid);
         t_key.data = &next_rid;
         t_key.flags = DB_DBT_USERMEM;
         t_data.size = left;
@@ -2020,7 +2021,7 @@ err:
 int __heap_append(DBC *dbc, struct db_dbt *key, struct db_dbt *data)
 {
     struct db_dbt tmp_dbt;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     HEAPHDR hdr;
     db_pgno_t region_pgno;
     int ret, space, t_ret;
@@ -2107,7 +2108,7 @@ err:
 static int __heapc_split(DBC *dbc, struct db_dbt *key, struct db_dbt *data, int is_first)
 {
     struct db_dbt hdr_dbt, t_data;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     HEAPSPLITHDR hdrs;
     db_pgno_t region_pgno;
     int ret, spacebits, t_ret;
@@ -2370,7 +2371,7 @@ int __heapc_dup(DBC *orig_dbc, DBC *new_dbc)
  */
 int __heapc_gsplit(DBC *dbc, struct db_dbt *dbt, void **bpp, uint32_t *bpsz)
 {
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DB_LOCK data_lock;
     db_indx_t bytes;
     uint32_t curoff, needed, start, tlen;

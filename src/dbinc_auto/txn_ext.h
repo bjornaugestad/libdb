@@ -7,6 +7,8 @@
 #ifndef _txn_ext_h_
 #define _txn_ext_h_
 
+#include "dbinc/db_txn_token.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -29,7 +31,7 @@ int __txn_activekids(ENV *, uint32_t, DB_TXN *);
 int __txn_force_abort(ENV *, uint8_t *);
 int __txn_preclose(ENV *);
 int __txn_reset(ENV *);
-int __txn_applied_pp(DB_ENV *, DB_TXN_TOKEN *, db_timeout_t, uint32_t);
+int __txn_applied_pp(DB_ENV *, struct db_txn_token *, db_timeout_t, uint32_t);
 int __txn_init_recover(ENV *, DB_DISTAB *);
 int __txn_regop_42_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);
 int __txn_regop_print(ENV *, struct db_dbt *, struct db_lsn *, db_recops, void *);

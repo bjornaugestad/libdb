@@ -5,6 +5,8 @@
 #ifndef _tcl_ext_h_
 #define _tcl_ext_h_
 
+#include "dbinc/db_heap_rid.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
@@ -46,7 +48,7 @@ int _SetListElem(Tcl_Interp *, Tcl_Obj *, void *, uint32_t, void *, uint32_t);
 int _SetListElemInt(Tcl_Interp *, Tcl_Obj *, void *, long);
 int _SetListElemWideInt(Tcl_Interp *, Tcl_Obj *, void *, int64_t);
 int _SetListRecnoElem(Tcl_Interp *, Tcl_Obj *, db_recno_t, unsigned char *, uint32_t);
-int _SetListHeapElem(Tcl_Interp *, Tcl_Obj *, DB_HEAP_RID, unsigned char *, uint32_t);
+int _SetListHeapElem(Tcl_Interp *, Tcl_Obj *, struct db_heap_rid, unsigned char *, uint32_t);
 int _Set3DBTList(Tcl_Interp *, Tcl_Obj *, struct db_dbt *, int, struct db_dbt *, int, struct db_dbt *);
 int _SetMultiList(Tcl_Interp *, Tcl_Obj *, struct db_dbt *, struct db_dbt *, DBTYPE, uint32_t, DBC *);
 int _GetGlobPrefix(char *, char **);
@@ -57,7 +59,7 @@ void _ErrorFunc(const DB_ENV *, CONST char *, const char *);
 void _EventFunc(DB_ENV *, uint32_t, void *);
 #endif
 int _GetLsn(Tcl_Interp *, Tcl_Obj *, struct db_lsn *);
-int _GetRid(Tcl_Interp *, Tcl_Obj *, DB_HEAP_RID *);
+int _GetRid(Tcl_Interp *, Tcl_Obj *, struct db_heap_rid *);
 int _GetUInt32(Tcl_Interp *, Tcl_Obj *, uint32_t *);
 Tcl_Obj *_GetFlagsList(Tcl_Interp *, uint32_t, const FN *);
 void _debug_check(void);

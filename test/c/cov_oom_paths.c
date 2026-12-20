@@ -338,7 +338,7 @@ static int workload()
     if (db_create(&dbp, dbenv, 0) == 0) {
         if (dbp->open(dbp, NULL, "oom_hp.db", NULL, DB_HEAP, DB_CREATE | DB_AUTO_COMMIT, 0600) ==
             0) {
-            DB_HEAP_RID rid;
+            struct db_heap_rid rid;
             memset(&key, 0, sizeof(key));
             memset(&data, 0, sizeof(data));
             key.data = &rid;

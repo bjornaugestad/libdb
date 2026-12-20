@@ -17,6 +17,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_heap_rid.h"
 #include "dbinc/db_dbt.h"
 #include "dbinc/db_page.h"
 #include "dbinc/db_msgbuf.h"
@@ -1054,7 +1055,7 @@ int __db_dump(struct db *dbp, const char *subname, int (*callback)(void *, const
     DBC *dbcp;
     struct db_dbt key, data;
     struct db_dbt keyret, dataret;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     db_recno_t recno;
     int is_recno, is_heap, ret, t_ret;
     void *pointer;
@@ -1089,7 +1090,7 @@ int __db_dump(struct db *dbp, const char *subname, int (*callback)(void *, const
     if (dbp->type == DB_HEAP) {
         is_heap = 1;
         key.data = &rid;
-        key.size = key.ulen = sizeof(DB_HEAP_RID);
+        key.size = key.ulen = sizeof(struct db_heap_rid);
         key.flags = DB_DBT_USERMEM;
     }
 
@@ -1151,7 +1152,7 @@ int __db_prdbt(struct db_dbt *dbtp, int checkprint, const char *prefix, void *ha
 {
     static const unsigned char hex[] = "0123456789abcdef";
     db_recno_t recno;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     size_t len;
     int ret;
 #define DBTBUFLEN 100

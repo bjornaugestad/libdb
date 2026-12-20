@@ -15,6 +15,7 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_heap_rid.h"
 #include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
@@ -145,7 +146,7 @@ tcl_DbcHeapDel(interp, dbc)
 {
     struct db *dbp, *hrdbp, *hsdbp;
     struct db_dbt hkey, key, tmpdata;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     db_recno_t recno;
     int result, ret, t_ret;
 
@@ -155,7 +156,7 @@ tcl_DbcHeapDel(interp, dbc)
 
     memset(&hkey, 0, sizeof(struct db_dbt));
     hkey.data = &rid;
-    hkey.size = hkey.ulen = sizeof(DB_HEAP_RID);
+    hkey.size = hkey.ulen = sizeof(struct db_heap_rid);
     hkey.flags = DB_DBT_USERMEM;
     memset(&tmpdata, 0, sizeof(struct db_dbt));
     tmpdata.flags = DB_DBT_PARTIAL | DB_DBT_USERMEM;
@@ -219,7 +220,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
     struct db_dbt data, hkey, key, tmpdata;
     DBTCL_INFO *dbcip, *dbip;
     DBTYPE type;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     Tcl_Obj **elemv, *res;
     void *dtmp, *ktmp;
     db_recno_t recno;
@@ -407,7 +408,7 @@ tcl_DbcPut(interp, objc, objv, dbc)
                 "dbc put");
     } else {
         hkey.data = &rid;
-        hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+        hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
         hkey.flags = DB_DBT_USERMEM;
         hrdbp = ((DBTCL_INFO *)thisdbp->api_internal)->hrdbp;
         if (flag != DB_CURRENT) {
@@ -539,7 +540,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         DBCGET_SETRECNO
     };
     struct db *hrdbp, *hsdbp, *pdbp, *phrdbp, *phsdbp, *thisdbp;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     struct db_dbt hkey, key, data, pdata, rkey, rdata, tmpdata;
     DBTCL_INFO *dbcip, *dbip;
     DBTYPE ptype, type;
@@ -928,7 +929,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
             free(NULL, key.data);
         memset(&key, 0, sizeof(struct db_dbt));
         key.data = &rid;
-        key.ulen = key.size = sizeof(DB_HEAP_RID);
+        key.ulen = key.size = sizeof(struct db_heap_rid);
         key.flags |= DB_DBT_USERMEM;
 
         /*
@@ -961,7 +962,7 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
             free(NULL, data.data);
         memset(&data, 0, sizeof(struct db_dbt));
         data.data = &rid;
-        data.size = data.ulen = sizeof(DB_HEAP_RID);
+        data.size = data.ulen = sizeof(struct db_heap_rid);
         data.flags = DB_DBT_USERMEM;
         ret = phrdbp->get(phrdbp, dbc->txn, &rkey, &data, heapflag);
         if (ret != 0) {
@@ -976,8 +977,8 @@ tcl_DbcGet(interp, objc, objv, dbc, ispget)
         f_set(&(&pdata)->flags, DB_DBT_MALLOC);
         ret = dbc->pget(dbc, &key, &data, &pdata, flag);
         if (ret == 0 && ptype == DB_HEAP) {
-            rid.pgno = ((DB_HEAP_RID *)data.data)->pgno;
-            rid.indx = ((DB_HEAP_RID *)data.data)->indx;
+            rid.pgno = ((struct db_heap_rid *)data.data)->pgno;
+            rid.indx = ((struct db_heap_rid *)data.data)->indx;
             hkey.data = &rid;
             hkey.ulen = hkey.size = data.size;
             hkey.flags = DB_DBT_USERMEM;

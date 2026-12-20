@@ -17,6 +17,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_heap_rid.h"
+#include "dbinc/db_key_range.h"
 #include "dbinc/db_retok.h"
 #include <tcl.h>
 #include "dbinc/db_page.h"
@@ -1000,7 +1002,7 @@ tcl_DbPut(interp, objc, objv, dbp)
     struct db_dbt data, hkey, key, rkey;
     DBTYPE type;
     struct db *recdbp;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DB_TXN *txn;
     Tcl_Obj **delemv, **elemv, *res;
     void *dtmp, *ktmp, *ptr;
@@ -1186,7 +1188,7 @@ tcl_DbPut(interp, objc, objv, dbp)
         memset(&key, 0, sizeof(key));
         if (type == DB_HEAP)
             key.ulen = DB_ALIGN(
-                (uint32_t)elemc * sizeof(DB_HEAP_RID) +
+                (uint32_t)elemc * sizeof(struct db_heap_rid) +
                 (uint32_t)elemc * sizeof(uint32_t) * 2, 1024UL);
         else
             key.ulen = DB_ALIGN((uint32_t)klen +
@@ -1222,7 +1224,7 @@ tcl_DbPut(interp, objc, objv, dbp)
              */
             memset(&hkey, 0, sizeof(hkey));
             hkey.data = &rid;
-            hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+            hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
             hkey.flags = DB_DBT_USERMEM;
             rid.pgno = 0;
             rid.indx = 0;
@@ -1293,7 +1295,7 @@ tcl_DbPut(interp, objc, objv, dbp)
             /* Need to make sure there's room for RIDs. */
             key.ulen = DB_ALIGN(
                 (uint32_t)klen +
-                (uint32_t)elemc * sizeof(DB_HEAP_RID) +
+                (uint32_t)elemc * sizeof(struct db_heap_rid) +
                 (uint32_t)elemc * sizeof(uint32_t) * 4, 1024UL);
         } else {
             key.ulen = DB_ALIGN((uint32_t)klen +
@@ -1323,7 +1325,7 @@ tcl_DbPut(interp, objc, objv, dbp)
              */
             memset(&hkey, 0, sizeof(hkey));
             hkey.data = &rid;
-            hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+            hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
             hkey.flags = DB_DBT_USERMEM;
             rid.pgno = 0;
             rid.indx = 0;
@@ -1401,7 +1403,7 @@ tcl_DbPut(interp, objc, objv, dbp)
          */
         memset(&hkey, 0, sizeof(hkey));
         hkey.data = &rid;
-        hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+        hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
         hkey.flags = DB_DBT_USERMEM;
         rid.pgno = 0;
         rid.indx = 0;
@@ -1569,7 +1571,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
     DBC *dbc;
     struct db_dbt key, hkey, pkey, data, rdata, save;
     DBTYPE ptype, type;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DB_TXN *txn;
     Tcl_Obj **elemv, *retlist;
     db_recno_t precno, recno;
@@ -1839,7 +1841,7 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
      */
     if (type == DB_HEAP || ptype == DB_HEAP) {
         hflag = flag;
-        rdata.ulen = sizeof(DB_HEAP_RID);
+        rdata.ulen = sizeof(struct db_heap_rid);
         rdata.flags = DB_DBT_USERMEM;
         ret = __os_malloc(dbp->env, rdata.ulen, &rdata.data);
         if (ret != 0) {
@@ -2015,8 +2017,8 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
              * the auxiliary database.
              */
             if (ptype == DB_HEAP && flag != DB_GET_BOTH) {
-                rid.pgno = ((DB_HEAP_RID *)rdata.data)->pgno;
-                rid.indx = ((DB_HEAP_RID *)rdata.data)->indx;
+                rid.pgno = ((struct db_heap_rid *)rdata.data)->pgno;
+                rid.indx = ((struct db_heap_rid *)rdata.data)->indx;
                 hkey.data = &rid;
                 hkey.ulen = hkey.size = rdata.size;
                 hkey.flags = DB_DBT_USERMEM;
@@ -2045,10 +2047,10 @@ tcl_DbGet(interp, objc, objv, dbp, ispget)
                 txn, &key, &rdata, hflag | rmw);
             if (ret == 0) {
                 /* The rdata will be the key for the heap get. */
-                rid.pgno = ((DB_HEAP_RID *)rdata.data)->pgno;
-                rid.indx = ((DB_HEAP_RID *)rdata.data)->indx;
+                rid.pgno = ((struct db_heap_rid *)rdata.data)->pgno;
+                rid.indx = ((struct db_heap_rid *)rdata.data)->indx;
                 hkey.data = &rid;
-                hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+                hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
                 hkey.flags = DB_DBT_USERMEM;
                 ret = dbp->get(dbp,
                     txn, &hkey, &data, flag | rmw | mflag);
@@ -2303,7 +2305,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
     DBC *dbc;
     struct db_dbt key, data, hkey, rdata, rkey;
     DBTYPE type;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     DB_TXN *txn;
     Tcl_Obj **elemv;
     void *dtmp, *ktmp, *ptr, *rptr;
@@ -2476,7 +2478,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
             memset(&rkey, 0, sizeof(rkey));
             if (type == DB_HEAP) {
                 key.ulen = DB_ALIGN((uint32_t)elemc *
-                    (sizeof(DB_HEAP_RID) +
+                    (sizeof(struct db_heap_rid) +
                     sizeof(uint32_t) * 2),
                     1024UL);
                 rkey.ulen = DB_ALIGN((uint32_t)klen +
@@ -2519,7 +2521,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
                  */
                 memset(&hkey, 0, sizeof(hkey));
                 hkey.data = &rid;
-                hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+                hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
                 hkey.flags = DB_DBT_USERMEM;
                 rid.pgno = 0;
                 rid.indx = 0;
@@ -2590,7 +2592,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
             memset(&rkey, 0, sizeof(rkey));
             if (type == DB_HEAP) {
                 key.ulen = DB_ALIGN((uint32_t)klen +
-                    (uint32_t)elemc * sizeof(DB_HEAP_RID) +
+                    (uint32_t)elemc * sizeof(struct db_heap_rid) +
                     (uint32_t)elemc * sizeof(uint32_t) * 2,
                     1024UL);
                 rkey.ulen = DB_ALIGN((uint32_t)klen +
@@ -2635,7 +2637,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
                  */
                 memset(&hkey, 0, sizeof(hkey));
                 hkey.data = &rid;
-                hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+                hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
                 hkey.flags = DB_DBT_USERMEM;
                 rid.pgno = 0;
                 rid.indx = 0;
@@ -2731,7 +2733,7 @@ tcl_DbDelete(interp, objc, objv, dbp)
             ret = dbp->del(dbp, txn, &key, dflag | multiflag);
         } else {
             /* set up the recno data, which will be heap key */
-            rdata.ulen = sizeof(DB_HEAP_RID);
+            rdata.ulen = sizeof(struct db_heap_rid);
             rdata.flags = DB_DBT_USERMEM;
             if (rdata.data == NULL) {
                 ret = __os_malloc(dbp->env,
@@ -2756,10 +2758,10 @@ tcl_DbDelete(interp, objc, objv, dbp)
             }
 
             /* Set up the key for heap */
-            rid.pgno = ((DB_HEAP_RID *)rdata.data)->pgno;
-            rid.indx = ((DB_HEAP_RID *)rdata.data)->indx;
+            rid.pgno = ((struct db_heap_rid *)rdata.data)->pgno;
+            rid.indx = ((struct db_heap_rid *)rdata.data)->indx;
             hkey.data = &rid;
-            hkey.ulen = hkey.size = sizeof(DB_HEAP_RID);
+            hkey.ulen = hkey.size = sizeof(struct db_heap_rid);
             hkey.flags = DB_DBT_USERMEM;
             /* 2nd: Delete from recno db */
             _debug_check();
@@ -3763,7 +3765,7 @@ tcl_DbCount(interp, objc, objv, dbp)
     struct db_dbt key, data, hkey;
     Tcl_Obj *res;
     void *ktmp;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     db_recno_t count, recno;
     int freekey, result, ret;
 
@@ -3801,7 +3803,7 @@ tcl_DbCount(interp, objc, objv, dbp)
                 hkey.size = sizeof(db_recno_t);
 
                 key.data = &rid;
-                key.ulen = key.size = sizeof(DB_HEAP_RID);
+                key.ulen = key.size = sizeof(struct db_heap_rid);
                 key.flags = DB_DBT_USERMEM;
             } else {
                 key.data = &recno;
@@ -3882,7 +3884,7 @@ tcl_DbKeyRange(interp, objc, objv, dbp)
         DBKEYR_TXN
     };
     DB_TXN *txn;
-    DB_KEY_RANGE range;
+    struct db_key_range range;
     struct db_dbt key;
     DBTYPE type;
     Tcl_Obj *myobjv[3], *retlist;

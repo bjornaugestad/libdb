@@ -465,7 +465,7 @@ static void queue_heap_workload(dbenv) DB_ENV *dbenv;
     struct db *dbp;
     DB_TXN *txn;
     struct db_dbt key, data;
-    DB_HEAP_RID rid;
+    struct db_heap_rid rid;
     char kbuf[32];
     db_recno_t rno;
     int i;
