@@ -297,10 +297,7 @@ void __ham_print_cursor(DBC *dbc)
 
 #else /* !HAVE_STATISTICS */
 
-int __ham_stat(dbc, spp, flags)
-DBC *dbc;
-void *spp;
-uint32_t flags;
+int __ham_stat(const DBC *dbc, void *spp __attribute__((unused)), uint32_t flags __attribute__((unused)))
 {
     return (__db_stat_not_built(dbc->env));
 }

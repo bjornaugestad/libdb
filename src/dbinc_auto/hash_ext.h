@@ -108,7 +108,7 @@ int __ham_metagroup_42_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *)
 int __ham_groupalloc_42_recover(ENV *, DBT *, struct db_lsn *, db_recops, void *);
 int __ham_reclaim(struct db *, DB_THREAD_INFO *, DB_TXN *txn, uint32_t);
 int __ham_truncate(DBC *, uint32_t *);
-int __ham_stat(DBC *, void *, uint32_t);
+int __ham_stat(const DBC *, void *, uint32_t);
 int __ham_stat_print(DBC *, uint32_t);
 void __ham_print_cursor(DBC *);
 int __ham_traverse(DBC *, db_lockmode_t, int (*)(DBC *, PAGE *, void *, int *), void *, int);
