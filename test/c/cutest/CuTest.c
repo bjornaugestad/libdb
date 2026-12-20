@@ -217,6 +217,7 @@ void CuTestDelete(CuTest *t)
     if (!t)
         return;
     free(t->name);
+    free(t->message);
     free(t);
 }
 
@@ -255,8 +256,10 @@ static void CuFailInternal(CuTest *tc, const char *file, int line, CuString *str
          *       threaded use at some stage.
          */
         fprintf(stderr, "struct db internal assert: %s\n", string->buffer);
+        free(string->buffer);
     } else {
         tc->failed = 1;
+        free(tc->message);
         tc->message = string->buffer;
         if (tc->jumpBuf != 0)
             longjmp(*(tc->jumpBuf), 0);

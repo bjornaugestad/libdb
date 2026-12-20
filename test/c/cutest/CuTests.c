@@ -8,6 +8,7 @@
 
 /* This is auto-generated code. Edit at your own peril. */
 #include <stdlib.h>
+#include <string.h>
 #include "CuTest.h"
 
 
@@ -273,7 +274,45 @@ static int RunDbPreplistTests(CuString *output)
     return count;
 }
 
+static int IntentionalFailure(CuTest *ct)
+{
+    CuFail(ct, "intentional failure");
+    return 0;
+}
+
+static int TestFailureMessage(CuTest *ct)
+{
+    CuTest *inner = CuTestNew("intentional failure", IntentionalFailure, NULL, NULL);
+    CuAssertPtrNotNull(ct, inner);
+    CuTestRun(inner);
+    int first_ok = inner->failed && inner->message != NULL &&
+        strstr(inner->message, "intentional failure") != NULL;
+
+    CuFail(inner, "replacement failure");
+    int second_ok = inner->failed && inner->message != NULL &&
+        strstr(inner->message, "replacement failure") != NULL;
+    CuTestDelete(inner);
+
+    CuAssertTrue(ct, first_ok);
+    CuAssertTrue(ct, second_ok);
+    return 0;
+}
+
+static int RunCuTestTests(CuString *output)
+{
+    CuSuite *suite = CuSuiteNew("TestCuTest", NULL, NULL);
+
+    SUITE_ADD_TEST(suite, TestFailureMessage, NULL, NULL);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    int count = suite->failCount;
+    CuSuiteDelete(suite);
+    return count;
+}
+
 TestSuite g_suites[] = {
+    {"TestCuTest", RunCuTestTests},
     {"TestDbPreplist", RunDbPreplistTests},
     {"TestDbSequence", RunDbSequenceTests},
     {"TestDbSeqRecord", RunDbSeqRecordTests},

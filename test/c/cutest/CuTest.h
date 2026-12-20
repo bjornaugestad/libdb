@@ -61,11 +61,7 @@ struct CuTest {
     int (*TestTeardown)(CuTest *);
     int failed;
     int ran;
-    /*
-     * TODO: Change message from a const char * to a CuString, so that
-     *       test cases can add content.
-     */
-    const char *message;
+    char *message; /* Owned failure message. */
     CuSuite *suite;
     jmp_buf *jumpBuf;
     void *context; /* For private use by individual test. */
