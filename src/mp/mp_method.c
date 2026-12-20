@@ -520,7 +520,6 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     MPOOL *mp;
     MPOOLFILE *mfp;
     roff_t newname_off;
-    uint32_t bucket;
     int locked, ret;
     size_t nlen;
     void *p;
@@ -540,7 +539,8 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
 
     dbmp = env->env_mp_handle;
     mp = dbmp->reginfo[0].primary;
-    hp = R_ADDR(dbmp->reginfo, mp->ftab);
+    DB_MPOOL_HASH *ftab = R_ADDR(dbmp->reginfo, mp->ftab);
+    hp = ftab;
 
     if (!op_is_remove) {
         nlen = strlen(newname);
@@ -564,11 +564,8 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
     if (inmem) {
         DB_ASSERT(env, fullold != NULL);
         hp += FNBUCKET(fullold, strlen(fullold));
-        if (!op_is_remove) {
-            bucket = FNBUCKET(newname, nlen);
-            nhp = R_ADDR(dbmp->reginfo, mp->ftab);
-            nhp += bucket;
-        }
+        if (!op_is_remove)
+            nhp = ftab + FNBUCKET(newname, nlen);
     } else
         hp += FNBUCKET(fileid, DB_FILE_ID_LEN);
 
@@ -641,7 +638,7 @@ int __memp_nameop(ENV *env, uint8_t *fileid, const char *newname, const char *fu
         if (inmem && hp != nhp) {
             DB_ASSERT(env, nhp != NULL);
             SH_TAILQ_REMOVE(&hp->hash_bucket, mfp, q, __mpoolfile);
-            mfp->bucket = bucket;
+            mfp->bucket = (uint32_t)(nhp - ftab);
             SH_TAILQ_INSERT_TAIL(&nhp->hash_bucket, mfp, q);
         }
     }

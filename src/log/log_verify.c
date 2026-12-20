@@ -65,7 +65,8 @@ int __log_verify_pp(DB_ENV *dbenv, const DB_LOG_VERIFY_CONFIG *lvconfig)
     int enter_ret = env_enter(dbenv->env, &ip);
     if (enter_ret != 0)
         return enter_ret;
-    ret = __log_verify(dbenv, lvconfig, ip);
+    DB_LOG_VERIFY_CONFIG config = *lvconfig;
+    ret = __log_verify(dbenv, &config, ip);
     env_leave(dbenv->env, ip);
 err:
     return ret;
@@ -80,7 +81,7 @@ int __log_verify(DB_ENV *dbenv, DB_LOG_VERIFY_CONFIG *lvconfig, DB_THREAD_INFO *
     struct db_lsn key, start, start2, stop, stop2, verslsn;
     uint32_t newversion, version;
     int cmp, fwdscroll, goprev, ret, tret;
-    DB_LOG_VRFY_INFO *logvrfy_hdl;
+    DB_LOG_VRFY_INFO *logvrfy_hdl = NULL;
 
     const char *okmsg = NULL;
     fwdscroll = 1;

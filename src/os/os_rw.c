@@ -198,7 +198,7 @@ int __os_read(ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nrp)
 /*
  *	Write to a file handle.
  */
-int __os_write(const ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
+int __os_write(const ENV *env, DB_FH *fhp, const void *addr, size_t len, size_t *nwp)
 {
     DB_ASSERT(env, fh_isset_flags(fhp, DB_FH_OPENED) && fhp->fd != -1);
 
@@ -216,11 +216,11 @@ int __os_write(const ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
 /*
  *	Physical write to a file handle.
  */
-int __os_physwrite(const ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *nwp)
+int __os_physwrite(const ENV *env, DB_FH *fhp, const void *addr, size_t len, size_t *nwp)
 {
     size_t offset;
     ssize_t nw;
-    uint8_t *taddr;
+    const uint8_t *taddr;
 
     DB_ENV *dbenv = env == NULL ? NULL : env->env_dbenv;
     int ret = 0;
@@ -257,7 +257,7 @@ int __os_physwrite(const ENV *env, DB_FH *fhp, void *addr, size_t len, size_t *n
 
     for (taddr = addr, offset = 0; offset < len; taddr += nw, offset += (uint32_t)nw) {
         LAST_PANIC_CHECK_BEFORE_IO(env);
-        RETRY_CHK(((nw = write(fhp->fd, CHAR_STAR_CAST taddr, len - offset)) < 0 ? 1 : 0), ret);
+        RETRY_CHK(((nw = write(fhp->fd, taddr, len - offset)) < 0 ? 1 : 0), ret);
         if (ret != 0)
             break;
     }

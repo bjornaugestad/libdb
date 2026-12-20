@@ -1177,7 +1177,6 @@ static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
     uint8_t data_buf[__REPMGR_MEMBERSHIP_DATA_SIZE];
     uint8_t key_buf[MAX_MSG_BUF];
     uint8_t metadata_buf[__REPMGR_MEMBER_METADATA_SIZE];
-    char *host;
     size_t bufsize, len;
     uint32_t gen;
     int ret, t_ret;
@@ -1211,13 +1210,19 @@ static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
     if ((ret = __dbc_get(dbc, &key_dbt, &data_dbt, DB_NEXT)) != 0)
         goto err;
     ret = __repmgr_membership_key_unmarshal(env, &key, key_buf, key_dbt.size, NULL);
-    DB_ASSERT(env, ret == 0);
-    DB_ASSERT(env, key.host.size == 0);
-    DB_ASSERT(env, key.port == 0);
+    if (ret != 0)
+        goto err;
+    if (key.host.size != 0 || key.port != 0) {
+        ret = EINVAL;
+        goto err;
+    }
     ret = __repmgr_member_metadata_unmarshal(env, &metadata, metadata_buf, data_dbt.size, NULL);
-    DB_ASSERT(env, ret == 0);
-    DB_ASSERT(env, metadata.format == REPMGR_GMDB_FMT_VERSION);
-    DB_ASSERT(env, metadata.version > 0);
+    if (ret != 0)
+        goto err;
+    if (metadata.format != REPMGR_GMDB_FMT_VERSION || metadata.version == 0) {
+        ret = EINVAL;
+        goto err;
+    }
 
     bufsize = 1000; /* Initial guess. */
     buf = malloc(bufsize);
@@ -1233,16 +1238,23 @@ static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
     data_dbt.ulen = sizeof(data_buf);
     while ((ret = __dbc_get(dbc, &key_dbt, &data_dbt, DB_NEXT)) == 0) {
         ret = __repmgr_membership_key_unmarshal(env, &key, key_buf, key_dbt.size, NULL);
-        DB_ASSERT(env, ret == 0);
-        DB_ASSERT(env, key.host.size <= MAXHOSTNAMELEN + 1 && key.host.size > 1);
-        host = (char *)key.host.data;
-        DB_ASSERT(env, host[key.host.size - 1] == '\0');
-        DB_ASSERT(env, key.port > 0);
+        if (ret != 0)
+            goto err;
+        const char *host = key.host.data;
+        if (key.host.size <= 1 || key.host.size > MAXHOSTNAMELEN + 1 ||
+            host == NULL || host[key.host.size - 1] != '\0' || key.port == 0) {
+            ret = EINVAL;
+            goto err;
+        }
 
         ret =
             __repmgr_membership_data_unmarshal(env, &member_status, data_buf, data_dbt.size, NULL);
-        DB_ASSERT(env, ret == 0);
-        DB_ASSERT(env, member_status.flags != 0);
+        if (ret != 0)
+            goto err;
+        if (member_status.flags == 0) {
+            ret = EINVAL;
+            goto err;
+        }
 
         site_info.host = key.host;
         site_info.port = key.port;
@@ -1256,8 +1268,9 @@ static int read_gmdb(ENV *env, DB_THREAD_INFO *ip, uint8_t **bufp, size_t *lenp)
                 goto err;
             p = &buf[len];
             ret = __repmgr_site_info_marshal(env, &site_info, p, (size_t)(&buf[bufsize] - p), &len);
-            DB_ASSERT(env, ret == 0);
         }
+        if (ret != 0)
+            goto err;
         p += len;
     }
     len = (size_t)(p - buf);

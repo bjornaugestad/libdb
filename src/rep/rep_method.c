@@ -344,7 +344,7 @@ int __rep_set_config(DB_ENV *dbenv, uint32_t which, int on)
     return ret;
 }
 
-static void __rep_config_map(ENV *env, uint32_t *inflagsp, uint32_t *outflagsp)
+static void __rep_config_map(ENV *env __attribute__((unused)), uint32_t *inflagsp, uint32_t *outflagsp)
 {
 
     if (fld_isset(*inflagsp, DB_REP_CONF_AUTOINIT)) {

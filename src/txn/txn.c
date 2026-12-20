@@ -335,7 +335,7 @@ int __txn_begin(ENV *env, DB_THREAD_INFO *ip, DB_TXN *parent, DB_TXN **txnpp, ui
              */
             uint32_t nobj = lkreg->stat.st_objects;
             if (nobj != 0 &&
-                atomic_read_relaxed(&lkreg->nsireaders) > nobj / SI_CLEANUP_TRIGGER_DIV)
+                atomic_read_relaxed(&lkreg->nsireaders) > (int64_t)nobj / SI_CLEANUP_TRIGGER_DIV)
                 (void)__lock_sicleanup(env);
         }
     }

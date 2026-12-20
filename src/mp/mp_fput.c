@@ -370,7 +370,8 @@ int __memp_wire(DB_MPOOLFILE *dbmfp, void *pgaddr, int *wiredp)
     ENV *env = dbmfp->env;
     DB_MPOOL *dbmp = env->env_mp_handle;
     MPOOL *c_mp = dbmp->reginfo[bhp->region].primary;
-    if (atomic_read_relaxed(&c_mp->wired_pages) >= c_mp->pages * MPOOL_WIRED_MAX_PCT / 100)
+    int64_t limit = (int64_t)c_mp->pages * MPOOL_WIRED_MAX_PCT / 100;
+    if (atomic_read_relaxed(&c_mp->wired_pages) >= limit)
         return 0;
 
     bhp->wired = 1;

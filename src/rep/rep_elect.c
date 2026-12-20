@@ -635,7 +635,6 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
     __rep_egen_args egen_arg;
     __rep_vote_info_v5_args tmpvi5;
     __rep_vote_info_args tmpvi, *vi;
-    uint32_t egen;
     int elected, master, resend, ret;
     uint8_t buf[__REP_MAXMSG_SIZE];
     size_t len;
@@ -716,6 +715,7 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
         __rep_elect_done(env, rep);
         rep->rep_egen = vi->egen;
     }
+    uint32_t egen = rep->rep_egen;
 
     /*
      * If this site (sender of the VOTE1) is the first to the party, simply
@@ -784,7 +784,6 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
         if (rep->rep_full_elect && fld_isset((rep)->rep_elect_flags, REP_E_PHASE1)) {
             resend = 1;
             vote1 = rep->rep_vote1;
-            egen = rep->rep_egen;
         }
     } else {
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Not in election, but received vote1 0x%x 0x%x",
@@ -799,7 +798,6 @@ int __rep_vote1(ENV *env, __rep_control_args *rp, struct db_dbt *rec, int eid)
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Phase1 election done"));
         RPRINT(env, (env, DB_VERB_REP_ELECT, "Voting for %d%s", master,
                      master == rep->rep_eid ? "(self)" : ""));
-        egen = rep->rep_egen;
         fld_set(&(rep->rep_elect_flags), REP_E_PHASE2);
         fld_clear(&(rep->rep_elect_flags), REP_E_PHASE1);
         if (master == rep->rep_eid) {

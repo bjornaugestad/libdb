@@ -218,7 +218,7 @@ out:
 /*
  * Release use of this transaction.
  */
-static void __xa_put_txn(ENV *env, DB_TXN *txnp)
+static void __xa_put_txn(ENV *env __attribute__((unused)), DB_TXN *txnp)
 {
 
     DB_THREAD_INFO *ip = txnp->thread_info;

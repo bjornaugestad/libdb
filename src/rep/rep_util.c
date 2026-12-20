@@ -1361,12 +1361,15 @@ int __rep_lockout_msg(ENV *env, REP *rep, uint32_t msg_th)
  *	Assumes the caller holds the region mutex.
  */
 static int __rep_lockout_int(ENV *env, REP *rep, uint32_t *fieldp, uint32_t field_val,
-    const char *msg, uint32_t lockout_flag)
+    const char *msg __attribute__((unused)), uint32_t lockout_flag)
 {
-    int ret, wait_cnt;
+    int ret;
+#ifndef NDEBUG
+    int wait_cnt = 0;
+#endif
 
     fld_set(&(rep->rep_lockout_flags), lockout_flag);
-    for (wait_cnt = 0; *fieldp > field_val;) {
+    while (*fieldp > field_val) {
         ret = __rep_notify_threads(env, LOCKOUT);
         if (ret != 0)
             return ret;

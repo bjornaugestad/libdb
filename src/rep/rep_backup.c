@@ -3044,7 +3044,9 @@ static int __rep_get_file_list(ENV *env, DB_FH *fhp, uint32_t fvers, uint32_t *d
     int i, ret;
 
     /* At most 2 file lists: old and new. */
+    *dbtvers = DB_REPVERSION_46;
     dbt->data = NULL;
+    dbt->size = 0;
     uint32_t mvers = DB_REPVERSION_46;
     uint32_t length = 0;
 #ifdef HAVE_REPLICATION_THREADS

@@ -173,7 +173,7 @@ int __create_log_vrfy_info(const DB_LOG_VERIFY_CONFIG *cfg, DB_LOG_VRFY_INFO **l
 
     return 0;
 err:
-    if (lvinfop->dbenv && ret != 0)
+    if (lvinfop != NULL && lvinfop->dbenv != NULL && ret != 0)
         __db_err(lvinfop->dbenv->env, ret, "__create_log_vrfy_info");
     (void)__destroy_log_vrfy_info(lvinfop);
 
@@ -359,7 +359,7 @@ static int __lv_ui32_cmp(struct db *db __attribute__((unused)), const struct db_
 }
 
 /* Btree compare function for a struct db_lsn type of key. */
-static int __lv_lsn_cmp(struct db *db, const struct db_dbt *dbt1, const struct db_dbt *dbt2)
+static int __lv_lsn_cmp(struct db *db __attribute__((unused)), const struct db_dbt *dbt1, const struct db_dbt *dbt2)
 {
     struct db_lsn lsn1, lsn2;
 
@@ -385,7 +385,8 @@ int __put_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TXN_INFO *txn
     struct db_dbt key, data;
 
     int ret = __lv_pack_txn_vrfy_info(txninfop, &key, &data);
-    DB_ASSERT(lvinfo->dbenv->env, ret == 0);
+    if (ret != 0)
+        return ret;
 
     BDBOP2(lvinfo->dbenv, __db_put(lvinfo->txninfo, lvinfo->ip, NULL, &key, &data, 0),
            "__put_txn_vrfy_info");
@@ -1327,7 +1328,7 @@ int __put_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TIMESTAMP_IN
     return 0;
 }
 
-static int __lv_txnrgns_lsn_cmp(struct db *db, const struct db_dbt *d1, const struct db_dbt *d2)
+static int __lv_txnrgns_lsn_cmp(struct db *db __attribute__((unused)), const struct db_dbt *d1, const struct db_dbt *d2)
 {
     struct __lv_txnrange r1, r2;
 

@@ -112,7 +112,7 @@ void __db_assert(const ENV *env, const char *e, const char *file, int line)
 /*
  *	Just report that someone else paniced.
  */
-int __env_panic_msg(ENV *env)
+int __env_panic_msg(const ENV *env)
 {
     DB_ENV *dbenv = env->env_dbenv;
     int ret = DB_RUNRECOVERY;
