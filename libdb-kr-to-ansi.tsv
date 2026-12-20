@@ -1,0 +1,531 @@
+file	line	function	status	reason
+examples/c/csv/code.c	381	type_to_string	SKIP	promotion-sensitive/unresolved: datatype type
+examples/c/ex_apprec/ex_apprec.c	227	apprec_dispatch	SKIP	promotion-sensitive/unresolved: db_recops op
+examples/c/ex_apprec/ex_apprec_autop.c	16	ex_apprec_mkdir_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+examples/c/ex_apprec/ex_apprec_rec.c	34	ex_apprec_mkdir_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+examples/c/ex_heap.c	345	file_size	SKIP	promotion-sensitive/unresolved: DBTYPE dbtype
+examples/c/ex_heap.c	577	open_db	SKIP	promotion-sensitive/unresolved: DBTYPE dbtype
+examples/c/ex_rep/base/rep_net.c	129	machtab_add	SKIP	promotion-sensitive/unresolved: socket_t fd
+examples/c/ex_rep/base/rep_net.c	364	listen_socket_accept	SKIP	promotion-sensitive/unresolved: socket_t s
+examples/c/ex_rep/base/rep_net.c	485	get_next_message	SKIP	promotion-sensitive/unresolved: socket_t fd
+examples/c/ex_rep/base/rep_net.c	553	readn	SKIP	promotion-sensitive/unresolved: socket_t fd
+examples/c/ex_rep/base/rep_net.c	700	quote_send_one	SKIP	promotion-sensitive/unresolved: socket_t fd
+examples/c/ex_tpcb.c	491	random_id	SKIP	promotion-sensitive/unresolved: FTYPE type
+examples/sql/c/ex_sql_utils.c	260	load_table_from_file	SKIP	promotion-sensitive/unresolved: sample_data data
+examples/sql/c/ex_sql_utils.c	300	register_thread_id	SKIP	promotion-sensitive/unresolved: os_thread_t pid
+src/btree/bt_cursor.c	190	__bamc_init	SKIP	promotion-sensitive/unresolved: DBTYPE dbtype
+src/btree/bt_rec.c	29	__bam_split_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	362	__bam_split_48_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	693	__bam_split_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	994	__bam_rsplit_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1108	__bam_adj_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1178	__bam_cadjust_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1262	__bam_cdel_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1335	__bam_repl_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1451	__bam_irep_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1521	__bam_root_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1586	__bam_curadj_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1648	__bam_rcuradj_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1733	__bam_merge_44_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_rec.c	1911	__bam_relink_43_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/btree/bt_recno.c	896	__ram_ca	SKIP	promotion-sensitive/unresolved: ca_recno_arg op
+src/btree/bt_stat.c	571	__bam_traverse	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/btree/btree_autop.c	17	__bam_split_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	34	__bam_split_48_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	51	__bam_split_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	68	__bam_rsplit_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	85	__bam_adj_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	102	__bam_cadjust_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	119	__bam_cdel_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	136	__bam_repl_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	153	__bam_irep_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	170	__bam_root_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	187	__bam_curadj_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	204	__bam_rcuradj_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	221	__bam_relink_43_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/btree/btree_autop.c	238	__bam_merge_44_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/clib/memmove.c	64	memcpy	SKIP	comment, literal or directive in signature
+src/clib/memmove.c	73	memmove	SKIP	comment, literal or directive in signature
+src/clib/memmove.c	76	bcopy	SKIP	comment, literal or directive in signature
+src/clib/printf.c	99	vfprintf	SKIP	promotion-sensitive/unresolved: va_list ap
+src/clib/snprintf.c	74	vsnprintf	SKIP	promotion-sensitive/unresolved: va_list ap
+src/common/db_err.c	502	__db_errcall	SKIP	promotion-sensitive/unresolved: db_error_set_t error_set, va_list ap
+src/common/db_err.c	533	__db_errfile	SKIP	promotion-sensitive/unresolved: db_error_set_t error_set, va_list ap
+src/common/db_err.c	604	__db_msgadd_ap	SKIP	promotion-sensitive/unresolved: va_list ap
+src/common/db_err.c	691	__db_msgcall	SKIP	promotion-sensitive/unresolved: va_list ap
+src/common/db_err.c	708	__db_msgfile	SKIP	promotion-sensitive/unresolved: va_list ap
+src/common/db_err.c	750	__db_unknown_type	SKIP	promotion-sensitive/unresolved: DBTYPE type
+src/common/db_err.c	1110	__db_failed	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+src/crypto/mersenne/mt19937db.c	125	__db_lsgenrand	SKIP	comment, literal or directive in signature
+src/crypto/rijndael/rijndael-alg-fst.c	736	__db_rijndaelKeySetupEnc	SKIP	comment, literal or directive in signature
+src/crypto/rijndael/rijndael-alg-fst.c	832	__db_rijndaelKeySetupDec	SKIP	comment, literal or directive in signature
+src/crypto/rijndael/rijndael-alg-fst.c	882	__db_rijndaelEncrypt	SKIP	comment, literal or directive in signature
+src/crypto/rijndael/rijndael-alg-fst.c	1074	__db_rijndaelDecrypt	SKIP	comment, literal or directive in signature
+src/crypto/rijndael/rijndael-alg-fst.c	1268	__db_rijndaelEncryptRound	SKIP	comment, literal or directive in signature
+src/crypto/rijndael/rijndael-alg-fst.c	1372	__db_rijndaelDecryptRound	SKIP	comment, literal or directive in signature
+src/db/crdel_autop.c	17	__crdel_metasub_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/crdel_autop.c	34	__crdel_inmem_create_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/crdel_autop.c	51	__crdel_inmem_rename_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/crdel_autop.c	68	__crdel_inmem_remove_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/crdel_rec.c	26	__crdel_metasub_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/crdel_rec.c	127	__crdel_inmem_create_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/crdel_rec.c	229	__crdel_inmem_rename_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/crdel_rec.c	273	__crdel_inmem_remove_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db.c	154	__db_master_update	SKIP	promotion-sensitive/unresolved: DBTYPE type, mu_action action
+src/db/db_am.c	115	__db_cursor_int	SKIP	promotion-sensitive/unresolved: DBTYPE dbtype
+src/db/db_am.c	1221	__dbc_set_priority	SKIP	promotion-sensitive/unresolved: DB_CACHE_PRIORITY priority
+src/db/db_autop.c	17	__db_addrem_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	34	__db_addrem_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	50	__db_big_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	67	__db_big_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	84	__db_ovref_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	101	__db_relink_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	118	__db_debug_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	135	__db_noop_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	152	__db_pg_alloc_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	169	__db_pg_alloc_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	186	__db_pg_free_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	203	__db_pg_free_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	220	__db_cksum_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	237	__db_pg_freedata_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	254	__db_pg_freedata_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	271	__db_pg_init_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	288	__db_pg_sort_44_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	305	__db_pg_trunc_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	322	__db_realloc_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	339	__db_relink_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	356	__db_merge_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_autop.c	373	__db_pgno_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/db/db_dispatch.c	68	__db_dispatch	SKIP	comment, literal or directive in signature
+src/db/db_dispatch.c	700	__db_txnlist_find_internal	SKIP	promotion-sensitive/unresolved: db_txnlist_type type
+src/db/db_iface.c	1328	__db_open_pp	SKIP	promotion-sensitive/unresolved: DBTYPE type
+src/db/db_iface.c	1464	__db_open_arg	SKIP	promotion-sensitive/unresolved: DBTYPE type
+src/db/db_meta.c	1148	__db_lget	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/db/db_meta.c	1331	__db_haslock	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/db/db_meta.c	1364	__db_has_pagelock	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/db/db_method.c	1118	__db_set_priority	SKIP	promotion-sensitive/unresolved: DB_CACHE_PRIORITY priority
+src/db/db_open.c	52	__db_open	SKIP	promotion-sensitive/unresolved: DBTYPE type
+src/db/db_pr.c	338	__db_lockmode_to_string	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/db/db_pr.c	1939	__db_dbtype_to_string	SKIP	promotion-sensitive/unresolved: DBTYPE type
+src/db/db_rec.c	38	__db_addrem_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	135	__db_addrem_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	206	__db_big_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	364	__db_big_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	522	__db_ovref_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	579	__db_debug_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	609	__db_noop_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	660	__db_pg_alloc_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	894	__db_pg_free_recover_int	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1120	__db_pg_free_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1155	__db_pg_freedata_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1190	__db_cksum_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1233	__db_pg_init_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1316	__db_pg_trunc_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1513	__db_realloc_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1631	__db_pg_sort_44_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1785	__db_pg_alloc_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	1951	__db_pg_free_recover_42_int	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	2088	__db_pg_free_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	2122	__db_pg_freedata_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	2156	__db_relink_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	2293	__db_relink_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	2407	__db_merge_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/db_rec.c	2708	__db_pgno_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/db/partition.c	264	__partition_open	SKIP	promotion-sensitive/unresolved: DBTYPE type
+src/dbreg/dbreg_autop.c	17	__dbreg_register_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/dbreg/dbreg_rec.c	51	__dbreg_register_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/dbreg/dbreg_util.c	636	__dbreg_do_open	SKIP	promotion-sensitive/unresolved: DBTYPE ftype
+src/env/env_backup.c	35	__env_get_backup_config	SKIP	promotion-sensitive/unresolved: DB_BACKUP_CONFIG config
+src/env/env_backup.c	73	__env_set_backup_config	SKIP	promotion-sensitive/unresolved: DB_BACKUP_CONFIG config
+src/env/env_failchk.c	398	__env_set_state	SKIP	promotion-sensitive/unresolved: DB_THREAD_STATE state
+src/env/env_failchk.c	547	__env_thread_id_string	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+src/env/env_method.c	505	__env_get_memory_init	SKIP	promotion-sensitive/unresolved: DB_MEM_CONFIG type
+src/env/env_method.c	578	__env_set_memory_init	SKIP	promotion-sensitive/unresolved: DB_MEM_CONFIG type
+src/env/env_method.c	1666	__env_get_shm_key	SKIP	comment, literal or directive in signature
+src/env/env_method.c	1681	__env_set_shm_key	SKIP	comment, literal or directive in signature
+src/env/env_name.c	116	__db_appname	SKIP	promotion-sensitive/unresolved: APPNAME appname
+src/env/env_register.c	607	__envreg_isalive	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+src/env/env_stat.c	503	__env_thread_state_print	SKIP	promotion-sensitive/unresolved: DB_THREAD_STATE state
+src/env/env_stat.c	765	__env_regenv_tag	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/env/env_stat.c	919	__reg_type	SKIP	promotion-sensitive/unresolved: reg_type_t t
+src/fileops/fileops_autop.c	17	__fop_create_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fileops_autop.c	34	__fop_create_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fileops_autop.c	51	__fop_remove_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fileops_autop.c	68	__fop_write_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fileops_autop.c	85	__fop_write_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fileops_autop.c	102	__fop_rename_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fileops_autop.c	119	__fop_rename_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fileops_autop.c	136	__fop_file_remove_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/fileops/fop_basic.c	58	__fop_create	SKIP	promotion-sensitive/unresolved: APPNAME appname
+src/fileops/fop_basic.c	122	__fop_remove	SKIP	promotion-sensitive/unresolved: APPNAME appname
+src/fileops/fop_basic.c	184	__fop_write	SKIP	promotion-sensitive/unresolved: APPNAME appname
+src/fileops/fop_basic.c	263	__fop_rename	SKIP	promotion-sensitive/unresolved: APPNAME appname
+src/fileops/fop_rec.c	61	__fop_create_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	136	__fop_create_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	202	__fop_remove_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	242	__fop_write_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	282	__fop_write_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	326	__fop_rename_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	337	__fop_rename_noundo_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	348	__fop_rename_recover_int	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	470	__fop_rename_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	481	__fop_rename_noundo_46_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	492	__fop_rename_42_recover_int	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_rec.c	600	__fop_file_remove_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/fileops/fop_util.c	98	__fop_lock_handle	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash.c	1884	__ham_lookup	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash.c	2161	__hamc_update	SKIP	promotion-sensitive/unresolved: db_ham_curadj operation
+src/hash/hash_autop.c	19	__ham_insdel_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	36	__ham_insdel_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	53	__ham_newpage_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	70	__ham_splitdata_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	87	__ham_replace_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	104	__ham_replace_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	121	__ham_copypage_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	138	__ham_metagroup_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	155	__ham_metagroup_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	172	__ham_groupalloc_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	189	__ham_groupalloc_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	206	__ham_changeslot_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	223	__ham_contract_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	240	__ham_curadj_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_autop.c	257	__ham_chgpg_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/hash/hash_page.c	79	__ham_item	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_page.c	226	__ham_item_last	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_page.c	248	__ham_item_first	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_page.c	275	__ham_item_prev	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_page.c	393	__ham_item_next	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_page.c	2837	__ham_get_cpage	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_page.c	2959	__ham_lock_bucket	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_page.c	3161	__hamc_delpg	SKIP	promotion-sensitive/unresolved: db_ham_mode op
+src/hash/hash_rec.c	65	__ham_insdel_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	165	__ham_insdel_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	276	__ham_newpage_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	419	__ham_replace_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	539	__ham_replace_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	640	__ham_splitdata_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	746	__ham_copypage_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	853	__ham_metagroup_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	1071	__ham_contract_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	1136	__ham_groupalloc_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	1314	__ham_changeslot_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	1370	__ham_curadj_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	1544	__ham_chgpg_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	1581	__ham_metagroup_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_rec.c	1764	__ham_groupalloc_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_stat.c	373	__ham_traverse	SKIP	promotion-sensitive/unresolved: db_lockmode_t mode
+src/hash/hash_stub.c	226	__ham_metagroup_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/hash/hash_stub.c	250	__ham_groupalloc_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/heap/heap_rec.c	23	__heap_addrem_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/heap/heap_rec.c	105	__heap_pg_alloc_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/heap/heap_rec.c	272	__heap_trunc_meta_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/heap/heap_rec.c	336	__heap_trunc_page_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/heap/heap_verify.c	407	__heap_safe_gsplit	SKIP	promotion-sensitive/unresolved: db_indx_t i
+src/lock/lock.c	852	__lock_get_pp	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/lock/lock.c	886	__lock_get_api	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/lock/lock.c	920	__lock_get	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/lock/lock.c	988	__lock_si_wconflict	SKIP	promotion-sensitive/unresolved: roff_t sh_off
+src/lock/lock.c	1103	__lock_si_rconflict	SKIP	promotion-sensitive/unresolved: roff_t sh_off
+src/lock/lock.c	1169	__lock_get_internal	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/lock/lock.c	2123	__lock_downgrade	SKIP	promotion-sensitive/unresolved: db_lockmode_t new_mode
+src/lock/lock.c	2883	__lock_remove_waiter	SKIP	promotion-sensitive/unresolved: db_status_t status
+src/lock/lock_id.c	197	__lock_set_thread_id	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+src/lock/lock_list.c	216	__lock_get_list	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/lock/lock_stat.c	692	__lock_dump_object	SKIP	comment, literal or directive in signature
+src/lock/lock_stub.c	193	__lock_get_pp	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/lock/lock_stub.c	430	__lock_get	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/lock/lock_stub.c	545	__lock_downgrade	SKIP	promotion-sensitive/unresolved: db_lockmode_t new_mode
+src/lock/lock_stub.c	574	__lock_set_thread_id	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+src/lock/lock_stub.c	593	__lock_get_list	SKIP	promotion-sensitive/unresolved: db_lockmode_t lock_mode
+src/log/log_debug.c	61	__log_printf_pp	SKIP	promotion-sensitive/unresolved: va_list ap
+src/log/log_debug.c	120	__log_printf_int	SKIP	promotion-sensitive/unresolved: va_list ap
+src/log/log_verify_int.c	196	__log_vrfy_proc	SKIP	comment, literal or directive in signature
+src/log/log_verify_int.c	498	__lv_log_mismatch	SKIP	promotion-sensitive/unresolved: DBTYPE dbtype, DBTYPE exp_dbtype
+src/log/log_verify_int.c	585	__crdel_metasub_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	620	__crdel_inmem_create_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	653	__crdel_inmem_rename_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	686	__crdel_inmem_remove_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	719	__db_addrem_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	754	__db_big_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	789	__db_ovref_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	824	__db_relink_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	856	__db_debug_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	889	__db_noop_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	923	__db_pg_alloc_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	955	__db_pg_alloc_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	990	__db_pg_free_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1022	__db_pg_free_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1057	__db_cksum_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1090	__db_pg_freedata_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1122	__db_pg_freedata_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1157	__db_pg_init_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1192	__db_pg_sort_44_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1224	__db_pg_trunc_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1256	__db_realloc_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1291	__db_relink_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1326	__db_merge_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1361	__db_pgno_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1466	__lv_dbtype_str	SKIP	promotion-sensitive/unresolved: DBTYPE dbtype
+src/log/log_verify_int.c	1497	__dbreg_register_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1756	__bam_split_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1796	__bam_split_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1828	__bam_rsplit_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1865	__bam_adj_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1902	__bam_irep_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1939	__bam_cadjust_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	1976	__bam_cdel_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2013	__bam_repl_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2050	__bam_root_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2085	__bam_curadj_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2121	__bam_rcuradj_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2157	__bam_relink_43_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2189	__bam_merge_44_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2221	__fop_create_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2252	__fop_create_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2285	__fop_remove_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2318	__fop_write_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2348	__fop_write_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2380	__fop_rename_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2411	__fop_rename_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2477	__fop_file_remove_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2511	__ham_insdel_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2547	__ham_newpage_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2584	__ham_splitdata_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2621	__ham_replace_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2659	__ham_copypage_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2695	__ham_metagroup_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2727	__ham_metagroup_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2763	__ham_groupalloc_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2795	__ham_groupalloc_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2855	__ham_changeslot_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2892	__ham_contract_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2928	__ham_curadj_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	2965	__ham_chgpg_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3003	__heap_addrem_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3037	__heap_pg_alloc_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3071	__heap_trunc_meta_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3106	__heap_trunc_page_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3142	__qam_incfirst_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3178	__qam_mvptr_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3214	__qam_del_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3250	__qam_add_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3286	__qam_delext_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3323	__txn_regop_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3354	__txn_regop_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3472	__txn_ckp_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3503	__txn_ckp_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3660	__txn_child_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3803	__txn_xa_regop_42_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3833	__txn_prepare_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_int.c	3916	__txn_recycle_verify	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/log/log_verify_util.c	334	__lv_open_db	SKIP	promotion-sensitive/unresolved: btcmp_funct cmpf, dupcmp_funct dupcmpf
+src/log/log_verify_util.c	734	__iterate_txninfo	SKIP	promotion-sensitive/unresolved: TXNINFO_HANDLER handler
+src/log/log_verify_util.c	1308	__add_dbregid	SKIP	promotion-sensitive/unresolved: DBTYPE dbtype
+src/log/log_verify_util.c	1764	__add_txnrange	SKIP	comment, literal or directive in signature
+src/mp/mp_fmethod.c	476	__memp_set_priority	SKIP	promotion-sensitive/unresolved: DB_CACHE_PRIORITY priority
+src/mp/mp_fput.c	55	__memp_fput_pp	SKIP	promotion-sensitive/unresolved: DB_CACHE_PRIORITY priority
+src/mp/mp_fput.c	91	__memp_fput	SKIP	promotion-sensitive/unresolved: DB_CACHE_PRIORITY priority
+src/mp/mp_fset.c	24	__memp_dirty	SKIP	promotion-sensitive/unresolved: DB_CACHE_PRIORITY priority
+src/mutex/mut_alloc.c	305	__mutex_refresh	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_fcntl.c	23	__db_fcntl_mutex_init	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_fcntl.c	40	__db_fcntl_mutex_lock_int	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_fcntl.c	171	__db_fcntl_mutex_lock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_fcntl.c	186	__db_fcntl_mutex_trylock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_fcntl.c	200	__db_fcntl_mutex_unlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_fcntl.c	240	__db_fcntl_mutex_destroy	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_method.c	49	__mutex_free_pp	SKIP	promotion-sensitive/unresolved: db_mutex_t indx
+src/mutex/mut_method.c	82	__mutex_lock_pp	SKIP	promotion-sensitive/unresolved: db_mutex_t indx
+src/mutex/mut_method.c	108	__mutex_unlock_pp	SKIP	promotion-sensitive/unresolved: db_mutex_t indx
+src/mutex/mut_method.c	461	atomic_compare_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/mutex/mut_order.c	262	lo_alloc_id	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_order.c	429	__db_lo_check	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_order.c	502	__db_lo_acquire	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_order.c	563	__db_lo_release	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_order.c	604	__db_lo_check	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_order.c	617	__db_lo_acquire	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_order.c	630	__db_lo_release	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	75	__db_pthread_mutex_init	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	234	__db_pthread_mutex_prep	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	299	__db_pthread_mutex_condwait	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	368	__db_pthread_mutex_lock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	476	__db_pthread_mutex_readlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	547	__db_hybrid_mutex_suspend	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	623	__db_pthread_mutex_unlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_pthread.c	707	__db_pthread_mutex_destroy	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stat.c	361	__mutex_print_debug_single	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stat.c	388	__mutex_print_debug_stats	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stat.c	531	__mutex_set_wait_info	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stat.c	556	__mutex_clear	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stat.c	638	__db_regenv_prof_lock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stub.c	61	__mutex_clear	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stub.c	70	__mutex_free_pp	SKIP	promotion-sensitive/unresolved: db_mutex_t indx
+src/mutex/mut_stub.c	125	__mutex_lock_pp	SKIP	promotion-sensitive/unresolved: db_mutex_t indx
+src/mutex/mut_stub.c	134	__mutex_print_debug_single	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stub.c	147	__mutex_print_debug_stats	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stub.c	214	__mutex_set_wait_info	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_stub.c	245	__mutex_unlock_pp	SKIP	promotion-sensitive/unresolved: db_mutex_t indx
+src/mutex/mut_tas.c	77	__db_tas_mutex_init	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	124	__db_tas_mutex_lock_int	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	336	__db_tas_mutex_lock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	358	__db_tas_mutex_trylock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	372	__db_tas_mutex_readlock_int	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	509	__db_tas_mutex_readlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	525	__db_tas_mutex_tryreadlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	545	__db_tas_mutex_unlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_tas.c	642	__db_tas_mutex_destroy	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	86	__db_win32_mutex_lock_int	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	259	__db_win32_mutex_init	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	280	__db_win32_mutex_lock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	295	__db_win32_mutex_trylock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	308	__db_win32_mutex_readlock_int	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	440	__db_win32_mutex_readlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	456	__db_win32_mutex_tryreadlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	471	__db_win32_mutex_unlock	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/mutex/mut_win32.c	556	__db_win32_mutex_destroy	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+src/os/os_atomic.c	145	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	208	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	264	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	319	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	338	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	357	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	432	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	473	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	538	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	582	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	602	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	622	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	703	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	752	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	841	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	882	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	911	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	942	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1012	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1064	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1164	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	1207	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1242	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1277	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1344	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1394	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1491	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	1536	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1572	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1608	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1676	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1716	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1782	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	1808	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1831	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1861	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1919	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	1961	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2024	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	2048	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2071	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2093	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2203	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2238	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2304	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	2336	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2362	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2388	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2443	__os_atomic_init	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2476	__os_atomic_store	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2530	__os_atomic_cas	SKIP	promotion-sensitive/unresolved: atomic_value_t oldval, atomic_value_t newval
+src/os/os_atomic.c	2553	__os_atomic_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2573	__os_atomic_fetch_add	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_atomic.c	2596	__os_atomic_exchange	SKIP	promotion-sensitive/unresolved: atomic_value_t val
+src/os/os_yield.c	26	__os_yield	SKIP	comment, literal or directive in signature
+src/os/os_yield.c	69	__os_sleep	SKIP	comment, literal or directive in signature
+src/os_windows/os_map.c	204	__os_unique_name	SKIP	promotion-sensitive/unresolved: HANDLE hfile
+src/os_windows/os_yield.c	18	__os_yield	SKIP	comment, literal or directive in signature
+src/qam/qam.c	38	__qam_position	SKIP	comment, literal or directive in signature
+src/qam/qam_autop.c	19	__qam_incfirst_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/qam/qam_autop.c	36	__qam_mvptr_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/qam/qam_autop.c	53	__qam_del_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/qam/qam_autop.c	70	__qam_add_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/qam/qam_autop.c	87	__qam_delext_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/qam/qam_files.c	31	__qam_fprobe	SKIP	promotion-sensitive/unresolved: qam_probe_mode mode, DB_CACHE_PRIORITY priority
+src/qam/qam_files.c	843	__qam_nameop	SKIP	promotion-sensitive/unresolved: qam_name_op op
+src/qam/qam_method.c	302	__qam_rr	SKIP	promotion-sensitive/unresolved: qam_name_op op
+src/qam/qam_rec.c	87	__qam_incfirst_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/qam/qam_rec.c	182	__qam_mvptr_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/qam/qam_rec.c	315	__qam_del_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/qam/qam_rec.c	436	__qam_delext_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/qam/qam_rec.c	563	__qam_add_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/rep/rep_backup.c	3397	__rep_remove_by_prefix	SKIP	comment, literal or directive in signature
+src/rep/rep_method.c	1153	__rep_client_dbinit	SKIP	promotion-sensitive/unresolved: repdb_t which
+src/rep/rep_stat.c	613	__rep_syncstate_to_string	SKIP	promotion-sensitive/unresolved: repsync_t state
+src/rep/rep_util.c	2155	__rep_print_int	SKIP	promotion-sensitive/unresolved: va_list ap
+src/rep/rep_util.c	2508	__rep_notify_threads	SKIP	promotion-sensitive/unresolved: rep_waitreason_t wake_reason
+src/repmgr/repmgr_autop.c	17	__repmgr_member_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/repmgr/repmgr_msg.c	1011	__repmgr_update_membership	SKIP	comment, literal or directive in signature
+src/repmgr/repmgr_net.c	176	__repmgr_finish_connect	SKIP	promotion-sensitive/unresolved: socket_t s
+src/repmgr/repmgr_net.c	1707	__repmgr_getaddr	SKIP	comment, literal or directive in signature
+src/repmgr/repmgr_posix.c	99	__repmgr_set_nonblocking	SKIP	promotion-sensitive/unresolved: socket_t fd
+src/repmgr/repmgr_posix.c	139	__repmgr_await_cond	SKIP	promotion-sensitive/unresolved: PREDICATE pred
+src/repmgr/repmgr_posix.c	574	__repmgr_writev	SKIP	promotion-sensitive/unresolved: socket_t fd
+src/repmgr/repmgr_posix.c	596	__repmgr_readv	SKIP	promotion-sensitive/unresolved: socket_t fd
+src/repmgr/repmgr_rec.c	24	__repmgr_member_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/repmgr/repmgr_util.c	160	__repmgr_new_connection	SKIP	promotion-sensitive/unresolved: socket_t s
+src/repmgr/repmgr_util.c	764	__repmgr_each_connection	SKIP	promotion-sensitive/unresolved: CONNECTION_ACTION callback
+src/repmgr/repmgr_windows.c	99	__repmgr_set_nonblocking	SKIP	promotion-sensitive/unresolved: SOCKET s
+src/repmgr/repmgr_windows.c	162	__repmgr_await_cond	SKIP	promotion-sensitive/unresolved: PREDICATE pred
+src/repmgr/repmgr_windows.c	595	__repmgr_writev	SKIP	promotion-sensitive/unresolved: socket_t fd
+src/repmgr/repmgr_windows.c	612	__repmgr_readv	SKIP	promotion-sensitive/unresolved: socket_t fd
+src/txn/txn.c	1769	__txn_isvalid	SKIP	promotion-sensitive/unresolved: txnop_t op
+src/txn/txn_autop.c	18	__txn_regop_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_autop.c	35	__txn_regop_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_autop.c	52	__txn_ckp_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_autop.c	69	__txn_ckp_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_autop.c	86	__txn_child_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_autop.c	103	__txn_xa_regop_42_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_autop.c	120	__txn_prepare_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_autop.c	137	__txn_recycle_print	SKIP	promotion-sensitive/unresolved: db_recops notused2
+src/txn/txn_rec.c	54	__txn_regop_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/txn/txn_rec.c	138	__txn_prepare_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/txn/txn_rec.c	255	__txn_ckp_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/txn/txn_rec.c	287	__txn_child_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/txn/txn_rec.c	476	__txn_recycle_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/txn/txn_rec.c	512	__txn_regop_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/txn/txn_rec.c	594	__txn_ckp_42_recover	SKIP	promotion-sensitive/unresolved: db_recops op
+src/txn/txn_recover.c	97	__txn_get_prepared	SKIP	comment, literal or directive in signature
+src/txn/txn_region.c	696	__txn_remove_buffer	SKIP	promotion-sensitive/unresolved: db_mutex_t hash_mtx
+src/xa/xa.c	268	__xa_txn_get_prepared	SKIP	comment, literal or directive in signature
+test/bench/opt_deadpin.c	67	is_alive	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+test/c/cov_api_surface.c	185	my_isalive	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+test/c/cov_api_surface.c	213	my_thread_id_string	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+test/c/cov_api_surface.c	245	my_app_dispatch	SKIP	promotion-sensitive/unresolved: db_recops op
+test/c/cov_codecs.c	79	one_value	SKIP	comment, literal or directive in signature
+test/c/suites/TestChannel.c	839	await_condition	SKIP	promotion-sensitive/unresolved: PRED pred
+test/c/suites/TestChannel.c	1137	test_zeroes	SKIP	comment, literal or directive in signature
+test/c/suites/TestDbHotBackup.c	319	setup_test	SKIP	promotion-sensitive/unresolved: ENV_CONF_T envconf
+test/c/suites/TestDbHotBackup.c	363	open_dbp	SKIP	promotion-sensitive/unresolved: ENV_CONF_T envconf
+test/c/suites/TestDbHotBackup.c	498	store_records	SKIP	promotion-sensitive/unresolved: ENV_CONF_T envconf
+test/c/suites/TestDbHotBackup.c	603	verify_db	SKIP	promotion-sensitive/unresolved: ENV_CONF_T envconf
+test/c/suites/TestDbHotBackup.c	681	verify_log	SKIP	promotion-sensitive/unresolved: ENV_CONF_T envconf
+test/c/suites/TestDbHotBackup.c	746	verify_dbconfig	SKIP	promotion-sensitive/unresolved: ENV_CONF_T envconf
+test/c/suites/TestDbHotBackup.c	862	make_dbconfig	SKIP	promotion-sensitive/unresolved: ENV_CONF_T envconf
+test/db/mvcc_mtx_doublefree.c	58	my_isalive	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+test/micro/source/b_latch.c	56	time_latches	SKIP	promotion-sensitive/unresolved: db_mutex_t mutex
+test/sim/mp_failchk_pilot.c	66	mp_is_alive	SKIP	promotion-sensitive/unresolved: db_threadid_t tid
+test/sim/sim_scenario.h	74	sim_run_crash_child	SKIP	promotion-sensitive/unresolved: sim_populate_fn populate
+test/sim/test_sim_recovery_undo_crash.c	45	mkrec	SKIP	promotion-sensitive/unresolved: char tag
+test/sim/test_sim_recovery_undo_crash.c	80	batch	SKIP	promotion-sensitive/unresolved: char tag
+util/db_hotbackup.c	376	env_init	SKIP	promotion-sensitive/unresolved: enum which_open which
+util/db_load.c	290	load	SKIP	promotion-sensitive/unresolved: DBTYPE argtype
+util/db_log_verify.c	253	db_log_verify_app_record	SKIP	promotion-sensitive/unresolved: db_recops op
+util/db_printlog.c	587	db_printlog_print_app_record	SKIP	promotion-sensitive/unresolved: db_recops op
+util/db_sql_codegen/buildpt.c	291	sqlite3StartTable	SKIP	comment, literal or directive in signature
+util/db_sql_codegen/buildpt.c	631	sqlite3AddPrimaryKey	SKIP	comment, literal or directive in signature
+util/db_sql_codegen/buildpt.c	657	sqlite3ExprListAppend	SKIP	comment, literal or directive in signature
+util/db_sql_codegen/buildpt.c	719	sqlite3SrcListAppend	SKIP	comment, literal or directive in signature
+util/db_sql_codegen/buildpt.c	785	sqlite3CreateForeignKey	SKIP	comment, literal or directive in signature
+util/db_sql_codegen/buildpt.c	816	sqlite3CreateIndex	SKIP	comment, literal or directive in signature
+util/db_sql_codegen/buildpt.c	892	sqlite3EndTable	SKIP	comment, literal or directive in signature
+util/db_sql_codegen/generation_utils.c	123	iterate_over_attributes	SKIP	promotion-sensitive/unresolved: attribute_operation a_op
+util/db_sql_codegen/generation_utils.c	135	iterate_over_entities	SKIP	promotion-sensitive/unresolved: enter_entity_operation e_enter_op, exit_entity_operation e_exit_op, attribute_operation a_op
+util/db_sql_codegen/generation_utils.c	157	iterate_over_indexes	SKIP	promotion-sensitive/unresolved: index_operation i_op
+util/db_sql_codegen/hint_comment.c	110	split	SKIP	promotion-sensitive/unresolved: char delimiter
+util/db_stat.c	397	db_init	SKIP	promotion-sensitive/unresolved: test_t ttype

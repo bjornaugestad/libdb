@@ -224,5 +224,13 @@ int TestDbPartialPGet(CuTest *ct);
 int TestCursorPartialGet(CuTest *ct);
 int TestCursorPartialPGet(CuTest *ct);
 int TestQueue(CuTest *ct);
+int TestLsnSentinels(CuTest *ct);
+int TestLsnOrder(CuTest *ct);
+int TestDbtInit(CuTest *ct);
+int TestDbtOwnership(CuTest *ct);
+int TestDbtBulkData(CuTest *ct);
+int TestDbtBulkLimits(CuTest *ct);
+int TestDbtBulkKey(CuTest *ct);
+int TestDbtBulkRecno(CuTest *ct);
 
 #endif /* CU_TEST_H */

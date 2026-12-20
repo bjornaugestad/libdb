@@ -9,6 +9,7 @@
 
 #include "dbinc/db_lock.h"
 
+#include "dbinc/db_txn_stat.h"
 #include "dbinc/db_txn_token.h"
 
 #if defined(__cplusplus)

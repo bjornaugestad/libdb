@@ -199,7 +199,39 @@ static int RunQueueTests(CuString *output)
     return count;
 }
 
+static int RunDbLsnTests(CuString *output)
+{
+    CuSuite *suite = CuSuiteNew("TestDbLsn", NULL, NULL);
+    SUITE_ADD_TEST(suite, TestLsnSentinels, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestLsnOrder, NULL, NULL);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    int count = suite->failCount;
+    CuSuiteDelete(suite);
+    return count;
+}
+
+static int RunDbDbtTests(CuString *output)
+{
+    CuSuite *suite = CuSuiteNew("TestDbDbt", NULL, NULL);
+    SUITE_ADD_TEST(suite, TestDbtInit, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestDbtOwnership, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestDbtBulkData, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestDbtBulkLimits, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestDbtBulkKey, NULL, NULL);
+    SUITE_ADD_TEST(suite, TestDbtBulkRecno, NULL, NULL);
+    CuSuiteRun(suite);
+    CuSuiteSummary(suite, output);
+    CuSuiteDetails(suite, output);
+    int count = suite->failCount;
+    CuSuiteDelete(suite);
+    return count;
+}
+
 TestSuite g_suites[] = {
+    {"TestDbLsn", RunDbLsnTests},
+    {"TestDbDbt", RunDbDbtTests},
     {"TestChannel", RunChannelTests},
     {"TestDbHotBackup", RunDbHotBackupTests},
     {"TestDbTuner", RunDbTunerTests},

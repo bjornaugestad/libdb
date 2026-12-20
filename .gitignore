@@ -1,1 +1,12 @@
 .clangd
+
+/.build/
+/x
+/.build/
+/docs-build/
+/x
+/z
+/txn
+/tsan.err
+/sl
+/sint

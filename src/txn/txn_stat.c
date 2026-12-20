@@ -13,6 +13,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_txn_active.h"
+#include "dbinc/db_txn_stat.h"
 #include "dbinc/db_stat_print.h"
 #include "dbinc/db_lsn.h"
 #include "dbinc/db_env.h"
@@ -26,9 +28,9 @@ static int __txn_compare(const void *, const void *);
 static int __txn_print_all(ENV *, uint32_t);
 static int __txn_print_stats(ENV *, uint32_t);
 static int __txn_stat(ENV *, struct db_txn_stat **, uint32_t);
-static char *__txn_status(DB_TXN_ACTIVE *);
-static char *__txn_xa_status(DB_TXN_ACTIVE *);
-static void __txn_gid(ENV *, struct db_msgbuf *, DB_TXN_ACTIVE *);
+static char *__txn_status(struct db_txn_active *);
+static char *__txn_xa_status(struct db_txn_active *);
+static void __txn_gid(ENV *, struct db_msgbuf *, struct db_txn_active *);
 
 /*
  *	DB_ENV->txn_stat pre/post processing.
@@ -70,7 +72,7 @@ static int __txn_stat(ENV *env, struct db_txn_stat **statp, uint32_t flags)
 
     TXN_SYSTEM_LOCK(env);
     maxtxn = region->curtxns;
-    size_t nbytes = sizeof(struct db_txn_stat) + sizeof(DB_TXN_ACTIVE) * maxtxn;
+    size_t nbytes = sizeof(struct db_txn_stat) + sizeof(struct db_txn_active) * maxtxn;
     ret = __os_umalloc(env, nbytes, &stats);
     if (ret != 0) {
         TXN_SYSTEM_UNLOCK(env);
@@ -81,7 +83,7 @@ static int __txn_stat(ENV *env, struct db_txn_stat **statp, uint32_t flags)
     stats->st_last_txnid = region->last_txnid;
     stats->st_last_ckp = region->last_ckp;
     stats->st_time_ckp = region->time_ckp;
-    stats->st_txnarray = (DB_TXN_ACTIVE *)&stats[1];
+    stats->st_txnarray = (struct db_txn_active *)&stats[1];
 
     for (ndx = 0, td = SH_TAILQ_FIRST(&region->active_txn, __txn_detail);
          td != NULL && ndx < maxtxn; td = SH_TAILQ_NEXT(td, links, __txn_detail), ++ndx) {
@@ -182,7 +184,7 @@ static int __txn_print_stats(ENV *env, uint32_t flags)
 {
     DB_ENV *dbenv;
     struct db_msgbuf mb;
-    DB_TXN_ACTIVE *txn;
+    struct db_txn_active *txn;
     struct db_txn_stat *sp;
     uint32_t i;
     int ret;
@@ -318,7 +320,7 @@ static int __txn_print_all(ENV *env, uint32_t flags)
     return 0;
 }
 
-static char *__txn_status(DB_TXN_ACTIVE *txn)
+static char *__txn_status(struct db_txn_active *txn)
 {
     switch (txn->status) {
     case TXN_ABORTED:
@@ -337,7 +339,7 @@ static char *__txn_status(DB_TXN_ACTIVE *txn)
     return "unknown state";
 }
 
-static char *__txn_xa_status(DB_TXN_ACTIVE *txn)
+static char *__txn_xa_status(struct db_txn_active *txn)
 {
     switch (txn->xa_status) {
     case TXN_XA_ACTIVE:
@@ -356,7 +358,7 @@ static char *__txn_xa_status(DB_TXN_ACTIVE *txn)
     return "no xa state";
 }
 
-static void __txn_gid(ENV *env, struct db_msgbuf *mbp, DB_TXN_ACTIVE *txn)
+static void __txn_gid(ENV *env, struct db_msgbuf *mbp, struct db_txn_active *txn)
 {
     uint32_t v, *xp;
     unsigned int i;
@@ -379,8 +381,8 @@ static void __txn_gid(ENV *env, struct db_msgbuf *mbp, DB_TXN_ACTIVE *txn)
 static int __txn_compare(const void *a1, const void *b1)
 {
 
-    const DB_TXN_ACTIVE *a = a1;
-    const DB_TXN_ACTIVE *b = b1;
+    const struct db_txn_active *a = a1;
+    const struct db_txn_active *b = b1;
 
     if (a->txnid > b->txnid)
         return 1;

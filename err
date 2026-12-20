@@ -1,0 +1,9 @@
+=== gcc/debug ===
+src/txn/txn.c: In function ‘__txn_begin’:
+src/txn/txn.c:335:57: warning: comparison of integer expressions of different signedness: ‘int’ and ‘uint32_t’ {aka ‘unsigned int’} [-Wsign-compare]
+  335 |                 atomic_read_relaxed(&lkreg->nsireaders) > nobj / SI_CLEANUP_TRIGGER_DIV)
+      |                                                         ^
+src/rep/rep_util.c: In function ‘__rep_msg’:
+src/rep/rep_util.c:2202:30: warning: cast discards ‘const’ qualifier from pointer target type [-Wcast-qual]
+ 2202 |     if (__os_write(env, fhp, (void *)msg, strlen(msg), &cnt) != 0)
+      |                              ^

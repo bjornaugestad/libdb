@@ -16,7 +16,8 @@ PUBLIC_HEADERS := src/db.h $(addprefix src/dbinc/, \
 	db_limits.h db_lock.h db_lock_hstat.h db_lock_ilock.h db_lock_pstat.h \
 	db_lock_stat.h db_lockreq.h db_log_cursor.h db_log_stat.h db_lsn.h \
 	db_mpool_fstat.h db_mpool_stat.h db_mutex.h db_queue_stat.h db_recops.h \
-	db_rep_stat.h db_repmgr_stat.h db_sequence_stat.h db_txn_token.h \
+	db_rep_stat.h db_repmgr_stat.h db_sequence_stat.h db_txn_active.h \
+	db_txn_stat.h db_txn_token.h \
 	db_typedefs.h db_types.h db_version.h shqueue.h)
 HEADERS := $(CONFIG_HEADER) src/db_int.h $(PUBLIC_HEADERS)
 
@@ -222,6 +223,8 @@ OBJ = \
 	src/db/db_rep_stat.o \
 	src/db/db_repmgr_stat.o \
 	src/db/db_sequence_stat.o \
+	src/db/db_txn_active.o \
+	src/db/db_txn_stat.o \
 	src/db/db_txn_token.o \
 	src/db/db_meta.o \
 	src/db/db_method.o \
@@ -438,6 +441,8 @@ TEST_OBJ = \
 	test/c/cutest/CuTests.o \
 	test/c/cutest/Runner.o \
 	test/c/suites/TestChannel.o \
+	test/c/suites/TestDbLsn.o \
+	test/c/suites/TestDbDbt.o \
 	test/c/suites/TestDbHotBackup.o \
 	test/c/suites/TestDbTuner.o \
 	test/c/suites/TestEncryption.o \

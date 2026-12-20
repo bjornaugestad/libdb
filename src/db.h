@@ -56,6 +56,8 @@
 #include "dbinc/db_rep_stat.h"
 #include "dbinc/db_repmgr_stat.h"
 #include "dbinc/db_sequence_stat.h"
+#include "dbinc/db_txn_active.h"
+#include "dbinc/db_txn_stat.h"
 #include "dbinc/db_txn_token.h"
 #include "dbinc/db_env.h"
 #include "dbinc/db_forwards.h"
@@ -358,50 +360,6 @@ struct __db_preplist {
     uint8_t gid[DB_GID_SIZE];
 };
 
-/* Transaction statistics structure. */
-struct __db_txn_active {
-    uint32_t txnid;		/* Transaction ID */
-    uint32_t parentid;		/* Transaction ID of parent */
-    pid_t     pid;			/* Process owning txn ID */
-    db_threadid_t tid;		/* Thread owning txn ID */
-
-    struct db_lsn	  lsn;			/* LSN when transaction began */
-
-    struct db_lsn	  read_lsn;		/* Read LSN for MVCC */
-    uint32_t mvcc_ref;		/* MVCC reference count */
-
-    uint32_t priority;		/* Deadlock resolution priority */
-
-    uint32_t status;		/* Status of the transaction */
-
-    uint32_t xa_status;		/* XA status */
-
-    uint8_t  gid[DB_GID_SIZE];	/* Global transaction ID */
-    char	  name[51];		/* 50 bytes of name, nul termination */
-};
-
-struct db_txn_stat {
-    uint32_t st_nrestores;		/* number of restored transactions
-                       after recovery. */
-#ifndef __TEST_DB_NO_STATISTICS
-    struct db_lsn	  st_last_ckp;		/* lsn of the last checkpoint */
-    time_t	  st_time_ckp;		/* time of last checkpoint */
-    uint32_t st_last_txnid;	/* last transaction id given out */
-    uint32_t st_inittxns;		/* inital txns allocated */
-    uint32_t st_maxtxns;		/* maximum txns possible */
-    uintmax_t st_naborts;		/* number of aborted transactions */
-    uintmax_t st_nbegins;		/* number of begun transactions */
-    uintmax_t st_ncommits;		/* number of committed transactions */
-    uint32_t st_nactive;		/* number of active transactions */
-    uint32_t st_nsnapshot;		/* number of snapshot transactions */
-    uint32_t st_maxnactive;	/* maximum active transactions */
-    uint32_t st_maxnsnapshot;	/* maximum snapshot transactions */
-    uintmax_t st_region_wait;	/* Region lock granted after wait. */
-    uintmax_t st_region_nowait;	/* Region lock granted without wait. */
-    roff_t	  st_regsize;		/* Region size. */
-    DB_TXN_ACTIVE *st_txnarray;	/* array of active transactions */
-#endif
-};
 
 /*******************************************************
  * Replication.

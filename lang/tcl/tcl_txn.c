@@ -15,6 +15,8 @@
 #include "db_config.h"
 
 #include "db_int.h"
+#include "dbinc/db_txn_active.h"
+#include "dbinc/db_txn_stat.h"
 #include <tcl.h>
 #include "dbinc/tcl_db.h"
 
@@ -385,7 +387,7 @@ tcl_TxnStat(interp, objc, objv, dbenv)
     DB_ENV *dbenv;			/* Environment pointer */
 {
     DBTCL_INFO *ip;
-    DB_TXN_ACTIVE *p;
+    struct db_txn_active *p;
     struct db_txn_stat *sp;
     Tcl_Obj *myobjv[2], *res, *thislist, *lsnlist;
     uint32_t i;
