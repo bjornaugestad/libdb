@@ -2759,6 +2759,10 @@ int __bamc_cmp(DBC *dbc, DBC *other_dbc, int *result)
     DB_ASSERT(env, bcp->common.pgno == obcp->common.pgno);
     DB_ASSERT(env, bcp->common.indx == obcp->common.indx);
 
+#ifdef NDEBUG
+    (void)env;
+#endif
+
     /* Check to see if both cursors have the same deleted flag. */
     *result = ((f_isset(bcp->flags, C_DELETED)) == f_isset(obcp->flags, C_DELETED)) ? 0 : 1;
     return 0;

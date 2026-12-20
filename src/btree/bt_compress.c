@@ -2016,6 +2016,8 @@ static int __bam_compress_check_sort_multiple_key(struct db *dbp, struct db_dbt 
         data2.size = data1.size;
     }
 #else
+    (void)dbp; // Unused
+    (void)key; // Unused
 #endif
     return 0;
 }
@@ -2056,6 +2058,9 @@ static int __bam_compress_check_sort_multiple(struct db *dbp, struct db_dbt *key
         data2.size = data1.size;
     }
 #else
+    (void)dbp;
+    (void)key;
+    (void)data;
 #endif
     return 0;
 }
@@ -2090,6 +2095,8 @@ static int __bam_compress_check_sort_multiple_keyonly(struct db *dbp, struct db_
         key2.size = key1.size;
     }
 #else
+    (void)dbp;
+    (void)key;
 #endif
     return 0;
 }
