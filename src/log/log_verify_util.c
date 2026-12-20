@@ -51,6 +51,7 @@
         }                                                                                          \
     } while (0)
 
+// TODO: Kill this mf and all its friends. boa
 #define BDBOP3(dbenv, op, excpt, funct)                                                            \
     do {                                                                                           \
         ret = (op);                                                                                \
@@ -453,10 +454,8 @@ static size_t __lv_dbt_arrsz(const struct db_dbt *arr, uint32_t arrlen)
 int __get_txn_vrfy_info(const DB_LOG_VRFY_INFO *lvinfo, uint32_t txnid, VRFY_TXN_INFO **txninfopp)
 {
     int ret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
     key.data = &txnid;
     key.size = sizeof(txnid);
 
@@ -539,21 +538,19 @@ err:
  */
 int __add_recycle_lsn_range(DB_LOG_VRFY_INFO *lvinfo, const struct db_lsn *lsn, uint32_t min, uint32_t max)
 {
-    int ret, tret;
+    int tret;
     uint32_t i;
-    struct db_dbt key2, data2;
-    struct __add_recycle_params param;
+    struct db_dbt key2 = { 0 }, data2 = { 0 };
+    struct __add_recycle_params param = { 0 };
 
     DBC *csr = NULL;
-    ret = tret = 0;
-    memset(&key2, 0, sizeof(struct db_dbt));
-    memset(&data2, 0, sizeof(struct db_dbt));
-    memset(&param, 0, sizeof(param));
+    tret = 0;
 
-    ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TXN_INFO *) * (param.ti2ul = 1024),
+    int ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TXN_INFO *) * (param.ti2ul = 1024),
                            &(param.ti2u));
     if (ret != 0)
         goto err;
+
     param.ti2ui = 0;
     param.recycle_lsn = *lsn;
     param.min = min;
@@ -604,7 +601,6 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
     int ret, tret;
     uint32_t retkl, retdl;
     void *retk, *retd;
-    struct db_dbt key, data, data2;
     void *p;
 
     DBC *csr = NULL;
@@ -617,9 +613,7 @@ int __iterate_txninfo(DB_LOG_VRFY_INFO *lvinfo, uint32_t min, uint32_t max, TXNI
     char *btbuf = NULL;
     retk = retd = NULL;
 
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
-    memset(&data2, 0, sizeof(struct db_dbt));
+    struct db_dbt key = { 0 }, data = { 0 }, data2 = { 0 };
 
     uint32_t pgsz = lvinfo->txninfo->pgsize;
     DB_ASSERT(env, ret == 0);
@@ -969,13 +963,12 @@ err:
 
 int __del_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid)
 {
-    int ret;
-    struct db_dbt key;
+    struct db_dbt key = { 0 };
 
-    memset(&key, 0, sizeof(struct db_dbt));
     key.data = &(dbregid);
     key.size = sizeof(dbregid);
 
+    int ret;
     if ((ret = __db_del(lvinfo->dbregids, lvinfo->ip, NULL, &key, 0)) != 0)
         goto err;
 
@@ -985,16 +978,14 @@ err:
 
 int __put_filelife(const DB_LOG_VRFY_INFO *lvinfo, VRFY_FILELIFE *pflife)
 {
-    int ret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
     key.data = &(pflife->dbregid);
     key.size = sizeof(pflife->dbregid);
     data.data = pflife;
     data.size = sizeof(VRFY_FILELIFE);
 
+    int ret;
     if ((ret = __db_put(lvinfo->dbregids, lvinfo->ip, NULL, &key, &data, 0)) != 0)
         goto err;
 
@@ -1004,23 +995,23 @@ err:
 
 int __get_filelife(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, VRFY_FILELIFE **flifepp)
 {
-    struct db_dbt key, data;
-
-    int ret = 0;
-    VRFY_FILELIFE *flifep = NULL;
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
-
+    struct db_dbt key = { 0 }, data = { 0 };
     key.data = &dbregid;
     key.size = sizeof(dbregid);
+
+    int ret = 0;
     if ((ret = __db_get(lvinfo->dbregids, lvinfo->ip, NULL, &key, &data, 0)) != 0)
         goto err;
+
+    VRFY_FILELIFE *flifep = NULL;
     ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_FILELIFE), &flifep);
     if (ret != 0)
         goto err;
+
     DB_ASSERT(lvinfo->dbenv->env, flifep != NULL);
     memcpy(flifep, data.data, sizeof(VRFY_FILELIFE));
     *flifepp = flifep;
+
 err:
     return ret;
 }
@@ -1029,11 +1020,9 @@ int __get_filereg_by_dbregid(const DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid,
     VRFY_FILEREG_INFO **freginfopp)
 {
     int ret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
     char uid[DB_FILE_ID_LEN];
 
-    memset(&data, 0, sizeof(struct db_dbt));
-    memset(&key, 0, sizeof(struct db_dbt));
     key.data = &dbregid;
     key.size = sizeof(dbregid);
 
@@ -1201,11 +1190,8 @@ int __free_filereg_info(VRFY_FILEREG_INFO *p)
 int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, VRFY_CKP_INFO **ckpinfopp)
 {
     int ret;
-    struct db_dbt key, data;
-    VRFY_CKP_INFO *ckpinfo;
+    struct db_dbt key = { 0 }, data = { 0 };
 
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
     key.data = &lsn;
     key.size = sizeof(struct db_lsn);
     BDBOP3(lvinfo->dbenv, __db_get(lvinfo->ckps, lvinfo->ip, NULL, &key, &data, 0), DB_NOTFOUND,
@@ -1214,6 +1200,7 @@ int __get_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, VRFY_CKP_I
     if (ret == DB_NOTFOUND)
         goto err;
 
+    VRFY_CKP_INFO *ckpinfo;
     ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_CKP_INFO), &ckpinfo);
     if (ret != 0)
         goto err;
@@ -1254,10 +1241,8 @@ err:
 int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
 {
     int ret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
     key.data = (void *)&ckpinfo->lsn;
     key.size = sizeof(struct db_lsn);
     data.data = (void *)ckpinfo;
@@ -1271,11 +1256,9 @@ int __put_ckp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_CKP_INFO *ckpinfo)
 int __get_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, VRFY_TIMESTAMP_INFO **tsinfopp)
 {
     int ret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
     VRFY_TIMESTAMP_INFO *tsinfo;
 
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
     key.data = &lsn;
     key.size = sizeof(struct db_lsn);
     BDBOP3(lvinfo->dbenv, __db_get(lvinfo->lsntime, lvinfo->ip, NULL, &key, &data, 0), DB_NOTFOUND,
@@ -1300,15 +1283,12 @@ err:
 int __get_latest_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn,
     VRFY_TIMESTAMP_INFO **tsinfopp)
 {
-    int ret, tret;
-    struct db_dbt key, data;
-    VRFY_TIMESTAMP_INFO *tsinfo;
+    int ret = 0;
 
     DBC *csr = NULL;
-    ret = tret = 0;
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
+    int tret = 0;
 
+    struct db_dbt key = { 0 }, data = { 0 };
     key.data = &lsn;
     key.size = sizeof(lsn);
     BDBOP(__db_cursor(lvinfo->lsntime, lvinfo->ip, NULL, &csr, 0));
@@ -1316,6 +1296,7 @@ int __get_latest_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, struct db_lsn ls
     BDBOP(__dbc_get(csr, &key, &data, DB_SET));
     BDBOP(__dbc_get(csr, &key, &data, DB_PREV));
 
+    VRFY_TIMESTAMP_INFO *tsinfo;
     ret = __os_malloc(lvinfo->dbenv->env, sizeof(VRFY_TIMESTAMP_INFO), &tsinfo);
     if (ret != 0)
         goto err;
@@ -1334,10 +1315,8 @@ err:
 int __put_timestamp_info(const DB_LOG_VRFY_INFO *lvinfo, const VRFY_TIMESTAMP_INFO *tsinfo)
 {
     int ret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
     key.data = (void *)&(tsinfo->lsn);
     key.size = sizeof(struct db_lsn);
     data.data = (void *)tsinfo;
@@ -1369,12 +1348,10 @@ int __find_lsnrg_by_timerg(DB_LOG_VRFY_INFO *lvinfo, time_t begin, time_t end, s
 {
     int ret, tret;
     struct __lv_timestamp_info *t1, *t2;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
     ret = tret = 0;
     DBC *csr = NULL;
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
 
     BDBOP(__db_cursor(lvinfo->timelsn, lvinfo->ip, NULL, &csr, 0));
 
@@ -1437,16 +1414,12 @@ int __add_txnrange(
     int32_t when,
     int ishead) /* Whether it's the 1st log of the txn. */
 {
-    int ret, tret;
-    struct __lv_txnrange tr, *ptr;
-    struct db_dbt key, data;
+    int tret;
+    struct __lv_txnrange tr = { 0 }, *ptr = NULL;
+    struct db_dbt key = { 0 }, data = { 0 };
 
     DBC *csr = NULL;
-    ret = 0;
-    ptr = NULL;
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
-    memset(&tr, 0, sizeof(tr));
+    int ret = 0;
 
     key.data = &txnid;
     key.size = sizeof(txnid);
@@ -1486,13 +1459,11 @@ err:
 int __get_aborttxn(DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn)
 {
     int ret, tret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
     DBC *csr = NULL;
     uint32_t txnid = 0;
     ret = tret = 0;
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
 
     key.data = &lsn;
     key.size = sizeof(lsn);
@@ -1521,14 +1492,11 @@ err:
 int __txn_started(DB_LOG_VRFY_INFO *lvinfo, struct db_lsn lsn, uint32_t txnid, int *res)
 {
     int ret, tret;
-    struct db_dbt key, data;
-    struct __lv_txnrange *ptr, tr;
+    struct db_dbt key = { 0 }, data = { 0 };
+    struct __lv_txnrange *ptr, tr = { 0 };
 
     ret = *res = 0;
     DBC *csr = NULL;
-    memset(&tr, 0, sizeof(tr));
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
     key.data = &txnid;
     key.size = sizeof(txnid);
 
@@ -1552,15 +1520,13 @@ err:
 int __set_logvrfy_dbfuid(DB_LOG_VRFY_INFO *lvinfo)
 {
     int ret;
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
     const char *p = NULL;
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
 
     /* So far we only support verifying a specific db file. */
     p = lvinfo->lv_config->dbfile;
-    size_t buflen = (strlen(p) + 1);
+    size_t buflen = strlen(p) + 1;
     key.data = (char *)p;
     key.size = (uint32_t)buflen;
 
@@ -1579,7 +1545,7 @@ int __set_logvrfy_dbfuid(DB_LOG_VRFY_INFO *lvinfo)
 int __add_page_to_txn(DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, db_pgno_t pgno, uint32_t txnid,
     uint32_t *otxn, int *result)
 {
-    struct db_dbt key, data;
+    struct db_dbt key = { 0 }, data = { 0 };
 
     if (txnid < TXN_MINIMUM) {
         *result = 0;
@@ -1592,8 +1558,6 @@ int __add_page_to_txn(DB_LOG_VRFY_INFO *lvinfo, int32_t dbregid, db_pgno_t pgno,
     size_t buflen = sizeof(uint8_t) * DB_FILE_ID_LEN + sizeof(db_pgno_t);
     BDBOP(__os_malloc(lvinfo->dbenv->env, buflen, &buf));
     memset(buf, 0, buflen);
-    memset(&key, 0, sizeof(struct db_dbt));
-    memset(&data, 0, sizeof(struct db_dbt));
 
     /*
      * We use the file uid as key because a single db file can have
