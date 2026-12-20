@@ -110,12 +110,11 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
     DB_REP *db_rep;
     REP *rep;
     struct timespec deadline;
-    struct timespec failtime, now, repstart_time, target, wait_til;
+    struct timespec failtime, now, repstart_time, target;
     db_timeout_t delay_time, response_time, tmp_time;
     unsigned long sec, usec;
     uint32_t flags;
     int done_repstart, ret, suppress_election;
-    enum { ELECTION, REPSTART } action;
 
 
     db_rep = env->env_rep_handle;
@@ -235,7 +234,7 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
         if (db_rep->preferred_elect_thr != th)
             goto unlock;
 
-        timespecclear(&wait_til);
+        enum { WAIT_RETRY, ELECTION, REPSTART } action;
         __os_gettime(env, &now, CLOCK_MONOTONIC);
 
         /*
@@ -261,21 +260,21 @@ static int __repmgr_elect_main(ENV *env, REPMGR_RUNNABLE *th)
             /* Seen a recent new connection, let's do rep_start. */
             action = REPSTART;
         } else
-            wait_til = target;
+            action = WAIT_RETRY;
 
-        if (!timespecisset(&wait_til)) {
+        if (action != WAIT_RETRY) {
             response_time = __repmgr_compute_response_time(env);
             target = repstart_time;
             timespec_add_timeout(&target, response_time);
             if (timespec_cmp(&now, &target) < 0) {
                 /* We haven't waited long enough. */
-                wait_til = target;
+                action = WAIT_RETRY;
             }
         }
 
-        if (timespecisset(&wait_til)) {
-            deadline.tv_sec = wait_til.tv_sec;
-            deadline.tv_nsec = wait_til.tv_nsec;
+        if (action == WAIT_RETRY) {
+            deadline.tv_sec = target.tv_sec;
+            deadline.tv_nsec = target.tv_nsec;
             if ((ret = pthread_cond_timedwait(&db_rep->check_election, db_rep->mutex, &deadline)) !=
                     ETIMEDOUT &&
                 ret != 0)

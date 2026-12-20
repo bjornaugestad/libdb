@@ -975,7 +975,7 @@ retry:
 int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
 {
     DB_FH *fhp;
-    DB_MPOOL_HASH *hp;
+    DB_MPOOL_HASH *hp = NULL;
     MPOOL *mp;
     int ret, t_ret;
     char *rpath;
@@ -1005,8 +1005,8 @@ int __memp_mf_sync(DB_MPOOL *dbmp, MPOOLFILE *mfp, int locked)
         free(rpath);
     }
 
-    if (!locked)
-        do { if ((hp->mtx_hash) != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0) return DB_RUNRECOVERY; } while (0);
+    if (hp != NULL && hp->mtx_hash != MUTEX_INVALID && mutex_unlock(env, hp->mtx_hash) != 0)
+        return DB_RUNRECOVERY;
 
     return ret;
 }

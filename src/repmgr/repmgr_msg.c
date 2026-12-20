@@ -27,8 +27,8 @@ static int finish_gmdb_update __P((ENV *, DB_THREAD_INFO *, struct db_dbt *, uin
                                    __repmgr_member_args *));
 static int incr_gm_version(ENV *, DB_THREAD_INFO *, DB_TXN *);
 static void marshal_site_data(ENV *, uint32_t, uint8_t *, struct db_dbt *);
-static void marshal_site_key __P((ENV *, repmgr_netaddr_t *, uint8_t *, struct db_dbt *,
-                                  __repmgr_member_args *));
+static int marshal_site_key(ENV *, repmgr_netaddr_t *, uint8_t *, struct db_dbt *,
+    __repmgr_member_args *);
 static int message_loop(ENV *, REPMGR_RUNNABLE *);
 static int process_message(ENV *, struct db_dbt *, struct db_dbt *, int);
 static int reject_fwd(ENV *, REPMGR_CONNECTION *);
@@ -68,10 +68,8 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
 {
     REPMGR_MESSAGE *msg;
     REPMGR_CONNECTION *conn;
-    REPMGR_SITE *site;
     __repmgr_permlsn_args permlsn;
     int incremented, ret, t_ret;
-    uint32_t membership;
 
     DB_REP *db_rep = env->env_rep_handle;
     REP *rep = db_rep->region;
@@ -88,16 +86,17 @@ static int message_loop(ENV *env, REPMGR_RUNNABLE *th)
             db_rep->non_rep_th++;
             incremented = TRUE;
         }
+        int member_present = 0;
         if (msg->msg_hdr.type == REPMGR_REP_MESSAGE) {
             DB_ASSERT(env, IS_VALID_EID(msg->v.repmsg.originating_eid));
-            site = SITE_FROM_EID(msg->v.repmsg.originating_eid);
-            membership = site->membership;
+            REPMGR_SITE *site = SITE_FROM_EID(msg->v.repmsg.originating_eid);
+            member_present = site->membership == SITE_PRESENT;
         }
         UNLOCK_MUTEX(db_rep->mutex);
 
         switch (msg->msg_hdr.type) {
         case REPMGR_REP_MESSAGE:
-            if (membership != SITE_PRESENT)
+            if (!member_present)
                 break;
             while ((ret = process_message(env, &msg->v.repmsg.control, &msg->v.repmsg.rec,
                                           msg->v.repmsg.originating_eid)) == DB_LOCK_DEADLOCK)
@@ -814,7 +813,9 @@ static int resolve_limbo_int(ENV *env, DB_THREAD_INFO *ip)
         goto out;
     site = SITE_FROM_EID(eid);
     addr = site->net_addr;
-    marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
+    ret = marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
+    if (ret != 0)
+        goto out;
     orig_status = site->membership;
     if (orig_status == SITE_PRESENT || orig_status == 0)
         goto out;
@@ -973,6 +974,9 @@ retry:
     if ((orig_status = site->membership) == NEXT_STATUS(pstatus))
         goto err;
     addr = site->net_addr;
+    ret = marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
+    if (ret != 0)
+        goto err;
 
     /*
      * Anticipate modified membership status in our in-memory sites array.
@@ -1001,7 +1005,6 @@ retry:
 
     if ((ret = __txn_begin(env, ip, NULL, &txn, DB_IGNORE_LEASE)) != 0)
         goto err;
-    marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
     marshal_site_data(env, pstatus, status_buf, &data_dbt);
     ret = __db_put(db_rep->gmdb, ip, txn, &key_dbt, &data_dbt, 0);
     if (ret != 0)
@@ -1103,7 +1106,9 @@ retry:
     addr = site->net_addr;
     UNLOCK_MUTEX(db_rep->mutex);
 
-    marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
+    ret = marshal_site_key(env, &addr, key_buf, &key_dbt, &logrec);
+    if (ret != 0)
+        goto err;
     ret = finish_gmdb_update(env, ip, &key_dbt, cur_status, new_status, &logrec);
     if (ret != 0)
         goto err;
@@ -1424,7 +1429,7 @@ static int reject_fwd(ENV *env, REPMGR_CONNECTION *conn)
 /*
  * The length of "buf" must be at least MAX_GMDB_KEY.
  */
-static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, struct db_dbt *dbt,
+static int marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, struct db_dbt *dbt,
     __repmgr_member_args *logrec)
 {
     __repmgr_membership_key_args key;
@@ -1435,9 +1440,10 @@ static void marshal_site_key(ENV *env, repmgr_netaddr_t *addr, uint8_t *buf, str
     key.port = addr->port;
     logrec->port = key.port;
     int ret = __repmgr_membership_key_marshal(env, &key, buf, MAX_MSG_BUF, &len);
-    // TODO: Don't fvcking assert here. boa
-    DB_ASSERT(env, ret == 0);
+    if (ret != 0)
+        return ret;
     dbt_init(dbt, buf, len);
+    return 0;
 }
 
 static void marshal_site_data(ENV *env, uint32_t status, uint8_t *buf, struct db_dbt *dbt)

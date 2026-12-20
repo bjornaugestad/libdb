@@ -649,7 +649,8 @@ int __db_reopen(DBC *arg_dbc)
      * it cannot change.
      */
 
-    if (dbp->type == DB_HASH) {
+    const int is_hash = dbp->type == DB_HASH;
+    if (is_hash) {
         ht = (HASH *)dbp->h_internal;
         oldpgno = ht->meta_pgno;
     } else {
@@ -682,7 +683,7 @@ int __db_reopen(DBC *arg_dbc)
                                   MU_OPEN, NULL, 0)) != 0)
         goto err;
 
-    if (dbp->type == DB_HASH)
+    if (is_hash)
         newpgno = ht->meta_pgno = dbp->meta_pgno;
     else {
         bt->bt_meta = dbp->meta_pgno;
@@ -703,7 +704,7 @@ int __db_reopen(DBC *arg_dbc)
         goto err;
 
 done:
-    if (dbp->type == DB_HASH)
+    if (is_hash)
         ht->revision = dbp->mpf->mfp->revision;
     else
         bt->revision = dbp->mpf->mfp->revision;

@@ -200,11 +200,11 @@ err:
  */
 static int __envreg_add(ENV *env, int *need_recoveryp, uint32_t flags)
 {
-    off_t dead;
+    off_t dead = -1;
     size_t nr, nw;
     uint32_t mbytes, orig_flags;
     int need_recovery, ret, t_ret;
-    char *p, buf[PID_LEN + 10], pid_buf[PID_LEN + 10];
+    char buf[PID_LEN + 10], pid_buf[PID_LEN + 10];
 
     DB_ENV *dbenv = env->env_dbenv;
     need_recovery = 0;
@@ -247,7 +247,9 @@ kill_all: /*
          * previously un-registered process was interrupted while
          * registering.
          */
+        off_t pos = (off_t)lcnt * PID_LEN;
         if (nr != PID_LEN) {
+            dead = pos;
             need_recovery = 1;
             break;
         }
@@ -272,11 +274,12 @@ kill_all: /*
             return EINVAL;
         }
 
-        if (fld_isset(dbenv->verbose, DB_VERB_REGISTER)) {
-            for (p = buf; *p == ' ';)
-                ++p;
+        buf[nr] = '\0';
+        if (buf[nr - 1] == '\n')
             buf[nr - 1] = '\0';
-        }
+        const char *p = buf;
+        while (*p == ' ')
+            ++p;
 
 #if DB_ENVREG_KILL_ALL
         if (need_recovery) {
@@ -288,7 +291,6 @@ kill_all: /*
             continue;
         }
 #endif
-        off_t pos = (off_t)lcnt * PID_LEN;
         if (REGISTRY_LOCK(env, pos, 1) == 0) {
             if ((ret = REGISTRY_UNLOCK(env, pos)) != 0)
                 return ret;
@@ -356,7 +358,7 @@ kill_all: /*
             /* Detach from environment and deregister thread. */
             if ((t_ret = __env_refresh(dbenv, orig_flags, 0)) != 0 && ret == 0)
                 ret = t_ret;
-            if (ret == 0) {
+            if (ret == 0 && dead >= 0) {
                 if ((ret = __os_seek(env, dbenv->registry, 0, 0, (uint32_t)dead)) != 0 ||
                     (ret = __os_write(env, dbenv->registry, PID_EMPTY, PID_LEN, &nw)) != 0)
                     return ret;

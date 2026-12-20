@@ -382,7 +382,8 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
     uint32_t lflag;
     int hash, ret, t_ret;
     db_pgno_t *list, *lp;
-    uint32_t nelem, position, start;
+    uint32_t nelem, start;
+    uint32_t position = 0;
 
     struct db *dbp = dbc->dbp;
     DB_MPOOLFILE *mpf = dbp->mpf;
@@ -465,7 +466,6 @@ int __db_free(DBC *dbc, PAGE *h, uint32_t flags)
          * will extend the list, make room and insert the page in
          * the list.
          */
-        position = 0;
         if (nelem != 0) {
             __db_freelist_pos(h->pgno, list, nelem, &position);
 

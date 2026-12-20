@@ -711,12 +711,10 @@ int __ram_root(DBC *dbc, PAGE *rootp, PAGE *lp, PAGE *rp)
     /* Initialize the page. */
     page_init(rootp, dbp->pgsize, root_pgno, PGNO_INVALID, PGNO_INVALID, lp->level + 1, P_IRECNO);
 
-    /* Initialize the header. */
-    dbt_set(&hdr, &ri, RINTERNAL_SIZE);
-
     /* Insert the left and right keys, set the header information. */
     ri.pgno = lp->pgno;
     ri.nrecs = __bam_total(dbp, lp);
+    dbt_set(&hdr, &ri, RINTERNAL_SIZE);
     if ((ret = __db_pitem_nolog(dbc, rootp, 0, RINTERNAL_SIZE, &hdr, NULL)) != 0)
         return ret;
     re_nrec_set(rootp, ri.nrecs);

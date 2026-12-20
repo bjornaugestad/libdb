@@ -59,7 +59,6 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_
     REGINFO *infop;
     __txn_ckp_args *ckp_args;
     time_t now, tlow;
-    double nfiles;
     uint32_t hi_txn, log_size, txnid;
     int32_t low;
     int all_recovered, progress, rectype, ret, t_ret;
@@ -312,16 +311,15 @@ int __db_apprec(ENV *env, DB_THREAD_INFO *ip, struct db_lsn *max_lsn, struct db_
         goto err;
     }
 
-    if (dbenv->db_feedback != NULL) {
-        if (last_lsn.file == first_lsn.file)
-            nfiles = (double)(last_lsn.offset - first_lsn.offset) / log_size;
-        else
-            nfiles = (double)(last_lsn.file - first_lsn.file) +
-                     (double)((log_size - first_lsn.offset) + last_lsn.offset) / log_size;
-        /* We are going to divide by nfiles; make sure it isn't 0. */
-        if (nfiles < 0.001)
-            nfiles = 0.001;
-    }
+    double nfiles;
+    if (last_lsn.file == first_lsn.file)
+        nfiles = (double)(last_lsn.offset - first_lsn.offset) / log_size;
+    else
+        nfiles = (double)(last_lsn.file - first_lsn.file) +
+                 (double)((log_size - first_lsn.offset) + last_lsn.offset) / log_size;
+    /* We are going to divide by nfiles; make sure it isn't 0. */
+    if (nfiles < 0.001)
+        nfiles = 0.001;
 
     /* Find a low txnid. */
     ret = 0;
